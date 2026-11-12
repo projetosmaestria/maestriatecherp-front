@@ -93,6 +93,18 @@ $data = function (string $campo, string $rotulo) use ($bloqueio) {
                 </div>
             </div>
 
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Implantação</h2></div>
+                <div class="card-body pb-1">
+                    <div class="row">
+                        <div class="col-6 col-md-3"><?= $data('data_visita_tecnica', 'Visita técnica (VT)') ?></div>
+                        <div class="col-6 col-md-3"><?= $data('data_survey', 'Survey') ?></div>
+                        <div class="col-6 col-md-3"><?= $data('data_projeto', 'Projeto concluído') ?></div>
+                    </div>
+                    <div class="ajuda mb-3">Datas em que a visita técnica, o survey (levantamento no local) e o projeto foram feitos. Em branco = ainda não feito. Valem para todos os pedidos ligados a este projeto e aparecem na Previsão de carregamento do PPCP.</div>
+                </div>
+            </div>
+
             <div class="secoes-recolhiveis">
                 <div class="card">
                     <div class="card-header">

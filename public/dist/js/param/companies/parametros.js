@@ -70,10 +70,10 @@ async function carregarRegras(id) {
         : login ? `No SAX Web, neste login, valem os parâmetros da empresa ${login}.` : "");
 }
 
-/** Grava as regras alteradas; sem a permissão mostra o aviso padrão. Devolve false se não gravou. */
+/** Grava as regras alteradas; sem a permissão mostra o aviso padrão. Devolve false se não gravou, ou o que gravou. */
 async function gravarRegras(id) {
     const corpo = regras.mudancas();
-    if (!Object.keys(corpo).length) return true;
+    if (!Object.keys(corpo).length) return {};
     const aviso = avisoPermissao("empresa");
     if (aviso) {
         await Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
@@ -84,10 +84,20 @@ async function gravarRegras(id) {
         await avisarErroApi(r, "Não foi possível gravar as regras da empresa");
         return false;
     }
-    return true;
+    return corpo;
 }
 let listaStatusGlobal = [];
-let statusSeparacaoGrid = [];
+
+/*
+ * Listas de status da aba Parâmetros Aplicativo: separação no aplicativo de celular e conferência no SAX Separação.
+ * Cada uma tem o seu card (ids com o sufixo) e vai para a API no campo de mesmo nome (POST /empresa_parametros).
+ */
+const LISTAS_STATUS = {
+    status_separacao: { sufixo: "separacao", botao: "#btnAdicionarStatusSeparacao", itens: [] },
+    status_conferencia: { sufixo: "conferencia", botao: "#btnAdicionarStatusConferencia", itens: [] },
+};
+const seletorAdicionar = (lista) => `#select_adicionar_status_${lista.sufixo}`;
+const codigoStatus = (s) => parseInt(s.codigo || s.id || s.status_id, 10);
 
 $(document).ready(function () {
     const empresaId = $("#id_empresa").val();
@@ -99,9 +109,9 @@ $(document).ready(function () {
     });
     carregarDadosEmpresa(empresaId);
 
-    // Eventos do Grid de Status de Separação
-    $("#btnAdicionarStatusSeparacao").on("click", function () {
-        adicionarStatusAoGrid();
+    // Botões "Adicionar" das listas de status (separação e conferência)
+    Object.values(LISTAS_STATUS).forEach((lista) => {
+        $(lista.botao).on("click", () => adicionarStatusAoGrid(lista));
     });
 
     $("#btnSalvarParametros").on("click", function () {
@@ -122,7 +132,7 @@ $(document).ready(function () {
         if ($(e.target).attr('href') === '#tab-aplicativo') {
             inicializarSelect2Status("#status_iniciar_separacao");
             inicializarSelect2Status("#status_finalizar_separacao");
-            inicializarSelect2Status("#select_adicionar_status_separacao");
+            Object.values(LISTAS_STATUS).forEach((lista) => inicializarSelect2Status(seletorAdicionar(lista)));
         }
     });
 
@@ -289,11 +299,11 @@ function carregarStatusSistema() {
 function popularSelectsStatus(statusList) {
     const selIniciar = $("#status_iniciar_separacao");
     const selFinalizar = $("#status_finalizar_separacao");
-    const selAdicionar = $("#select_adicionar_status_separacao");
+    const selAdicionar = $(Object.values(LISTAS_STATUS).map(seletorAdicionar).join(", "));
 
     selIniciar.find('option:not(:first)').remove();
     selFinalizar.find('option:not(:first)').remove();
-    selAdicionar.find('option:not(:first)').remove();
+    selAdicionar.each(function () { $(this).find('option:not(:first)').remove(); });
 
     statusList.forEach((st) => {
         const cod = st.codigo || st.id;
@@ -308,15 +318,15 @@ function popularSelectsStatus(statusList) {
 
     inicializarSelect2Status("#status_iniciar_separacao");
     inicializarSelect2Status("#status_finalizar_separacao");
-    inicializarSelect2Status("#select_adicionar_status_separacao");
+    Object.values(LISTAS_STATUS).forEach((lista) => inicializarSelect2Status(seletorAdicionar(lista)));
 }
 
-function renderizarGridStatusSeparacao() {
-    const tbody = $("#tbody_status_separacao");
+function renderizarGridStatus(lista) {
+    const tbody = $(`#tbody_status_${lista.sufixo}`);
     tbody.empty();
 
-    const total = statusSeparacaoGrid.length;
-    $("#badge_total_status_separacao").text(`${total} configurado${total === 1 ? '' : 's'}`);
+    const total = lista.itens.length;
+    $(`#badge_total_status_${lista.sufixo}`).text(`${total} configurado${total === 1 ? '' : 's'}`);
 
     if (total === 0) {
         tbody.html(`
@@ -329,7 +339,7 @@ function renderizarGridStatusSeparacao() {
         return;
     }
 
-    statusSeparacaoGrid.forEach((st, index) => {
+    lista.itens.forEach((st, index) => {
         const cod = st.codigo || st.id || st.status_id;
         const stObj = listaStatusGlobal.find(item => String(item.codigo || item.id) === String(cod));
         const desc = st.descricao || stObj?.descricao || `Status ${cod}`;
@@ -346,7 +356,7 @@ function renderizarGridStatusSeparacao() {
                     </div>
                 </td>
                 <td class="text-center">
-                    <button type="button" class="btn btn-sm btn-outline-danger btn-remover-status-separacao" data-index="${index}" title="Remover">
+                    <button type="button" class="btn btn-sm btn-outline-danger btn-remover-status" data-index="${index}" title="Remover">
                         <i class="fas fa-trash-alt"></i>
                     </button>
                 </td>
@@ -355,29 +365,29 @@ function renderizarGridStatusSeparacao() {
         tbody.append(tr);
     });
 
-    tbody.find('.btn-remover-status-separacao').on('click', function () {
+    tbody.find('.btn-remover-status').on('click', function () {
         const idx = $(this).data('index');
-        statusSeparacaoGrid.splice(idx, 1);
-        renderizarGridStatusSeparacao();
+        lista.itens.splice(idx, 1);
+        renderizarGridStatus(lista);
     });
 }
 
-function adicionarStatusAoGrid() {
-    const select = $("#select_adicionar_status_separacao");
+function adicionarStatusAoGrid(lista) {
+    const select = $(seletorAdicionar(lista));
     const statusId = select.val();
     if (!statusId) {
         toastr.warning("Selecione um status para adicionar ao grid.");
         return;
     }
 
-    const jaExiste = statusSeparacaoGrid.some(s => String(s.codigo || s.id || s.status_id) === String(statusId));
+    const jaExiste = lista.itens.some(s => String(codigoStatus(s)) === String(statusId));
     if (jaExiste) {
         toastr.info("Este status já está adicionado ao grid.");
         return;
     }
 
     const stObj = listaStatusGlobal.find(s => String(s.codigo || s.id) === String(statusId));
-    statusSeparacaoGrid.push({
+    lista.itens.push({
         codigo: parseInt(statusId, 10),
         id: parseInt(statusId, 10),
         status_id: parseInt(statusId, 10),
@@ -386,7 +396,7 @@ function adicionarStatusAoGrid() {
     });
 
     select.val("").trigger('change');
-    renderizarGridStatusSeparacao();
+    renderizarGridStatus(lista);
 }
 
 function carregarParametrosEmpresa(id) {
@@ -421,8 +431,10 @@ function carregarParametrosEmpresa(id) {
 
             preencherWhatsapp(params);
 
-            statusSeparacaoGrid = Array.isArray(params.status_separacao) ? [...params.status_separacao] : [];
-            renderizarGridStatusSeparacao();
+            Object.entries(LISTAS_STATUS).forEach(([campo, lista]) => {
+                lista.itens = Array.isArray(params[campo]) ? [...params[campo]] : [];
+                renderizarGridStatus(lista);
+            });
         })
         .catch((error) => {
             console.error("Erro ao carregar parâmetros do aplicativo:", error);
@@ -456,7 +468,8 @@ async function salvarParametrosCompletos(empresaId) {
 
     try {
         // 0. Regras das telas (parâmetros do desktop por empresa): sem permissão ou com erro, não grava o resto
-        if (!(await gravarRegras(empresaId))) {
+        const regrasGravadas = await gravarRegras(empresaId);
+        if (!regrasGravadas) {
             btn.prop("disabled", false).html(textoOriginal);
             return;
         }
@@ -470,10 +483,20 @@ async function salvarParametrosCompletos(empresaId) {
             nomenclatura_caixa: $("#nomenclatura_caixa").val().trim() || 'Caixa',
             status_iniciar_separacao: $("#status_iniciar_separacao").val() || null,
             status_finalizar_separacao: $("#status_finalizar_separacao").val() || null,
-            status_separacao: statusSeparacaoGrid.map(s => parseInt(s.codigo || s.id || s.status_id, 10)),
+            ...Object.fromEntries(Object.entries(LISTAS_STATUS).map(([campo, lista]) => [campo, lista.itens.map(codigoStatus)])),
             foto_obrigatoria_faturamento_entrada: $("#foto_obrigatoria_faturamento_entrada").is(":checked") ? 'S' : 'N',
             ...dadosWhatsapp()
         };
+        // O carrinho obrigatório e as listas de status (separação e conferência) também estão nas Regras das telas:
+        // o que foi mudado lá prevalece (senão esta aba gravaria de volta o valor antigo)
+        if (regrasGravadas.habilitar_separacao_caixa !== undefined) {
+            dadosApp.habilitar_separacao_caixa = regrasGravadas.habilitar_separacao_caixa;
+        }
+        Object.keys(LISTAS_STATUS).forEach((campo) => {
+            if (regrasGravadas[campo] !== undefined) {
+                dadosApp[campo] = String(regrasGravadas[campo] || "").split(",").filter(Boolean).map(Number);
+            }
+        });
 
         // A API devolve o motivo (403 com o caminho da permissão 315.03, 404 se a empresa não está liberada, 422 nos campos)
         const salvarApp = await api_requisicao("POST", "/empresa_parametros", dadosApp);

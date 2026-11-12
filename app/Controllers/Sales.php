@@ -100,9 +100,8 @@ class Sales extends BaseController
      */
     public function details($id)
     {
-        $resposta = $this->curl->request('GET', 'pedidos_venda/' . (int) $id, ['http_errors' => false]);
-        $registro = json_decode((string) $resposta->getBody());
-        if ($resposta->getStatusCode() !== 200 || empty($registro->codigo)) {
+        [$status, $registro] = $this->registroVenda($id);
+        if ($status !== 200 || empty($registro->codigo)) {
             session()->setFlashdata('error_permissao', $registro->message ?? 'Registro de venda não encontrado.');
             return redirect()->to(base_url('general/sales'));
         }
@@ -115,6 +114,63 @@ class Sales extends BaseController
             return $negado;
         }
         return $this->formulario((int) $id, $registro, (string) $registro->tipo === '3' ? '3' : '1', $aprovado ? 'dados_gerais' : 'completo');
+    }
+
+    /**
+     * Dados do formulário (sales/budget, sales/m_budget e sales/checklist) a partir de GET /pedidos_venda/:id?formulario=1,
+     * no formato que as views já usavam com o GET /pedido/:id antigo (que deixa de ser usado aqui). A leitura nova traz os
+     * cadastros mesmo inativos (com `inativo`) e todos os itens gravados, por sequência; a antiga escondia os de produto
+     * inativo, e salvar a edição apagava esses itens.
+     */
+    private function vendaDoRegistro($registro)
+    {
+        if (empty($registro->codigo) || empty($registro->formulario)) {
+            return null;
+        }
+        $venda = clone $registro->formulario;
+        $venda->codigo = $registro->codigo;
+        $venda->tipo = $registro->tipo;
+        $venda->situacao = $registro->situacao;
+        $venda->observacoes = $registro->observacoes ?? '';
+        $venda->transacao = $registro->transacao ?? null;
+        // Cadastro inativo: o nome aparece com a marca, para o usuário saber por que ele não está nas buscas
+        $marca = fn($o, $campo) => ($o && !empty($o->inativo) && isset($o->$campo)) ? ($o->$campo . ' (inativo)') : ($o->$campo ?? null);
+        foreach (['cliente' => 'nome', 'filial' => 'razao_social', 'vendedor' => 'apelido', 'setor' => 'nome', 'tabela' => 'descricao',
+            'centro_custo' => 'nome', 'tipo_pedido' => 'tipo', 'transportadora' => 'nome_fantasia', 'intermediador_marketplace' => 'nome_fantasia',
+            'intermediador_pagamento' => 'nome_fantasia', 'forma_pagamento' => 'descricao', 'prod_clie' => 'descricao'] as $chave => $campo) {
+            if (!empty($venda->$chave) && is_object($venda->$chave)) {
+                if ($campo === 'apelido' && empty($venda->$chave->apelido)) {
+                    $venda->$chave->apelido = $venda->$chave->nome ?? '';
+                }
+                if ($campo === 'nome_fantasia' && empty($venda->$chave->nome_fantasia)) {
+                    $venda->$chave->nome_fantasia = $venda->$chave->razao_social ?? '';
+                }
+                $venda->$chave->$campo = $marca($venda->$chave, $campo);
+            }
+        }
+        $venda->produtos = array_map(fn($i) => (object) [
+            'sequencia' => $i->sequencia, 'codigo' => $i->produto_codigo, 'quantidade' => $i->quantidade, 'unitario' => $i->unitario,
+            'desconto' => $i->desconto, 'unidade' => $i->unidade, 'complemento' => $i->complemento ?? '', 'total_liq' => $i->total,
+            'produto' => (object) ['codigo' => $i->produto_codigo, 'descricao' => $i->descricao],
+        ], $registro->itens ?? []);
+        $venda->servicos = array_map(fn($s) => (object) [
+            'sequencia' => $s->sequencia, 'codigo' => $s->servico_codigo, 'quantidade' => $s->quantidade, 'unitario' => $s->unitario,
+            'desconto' => $s->desconto, 'complemento' => $s->complemento ?? '', 'aplicacao' => $s->descricao,
+            'servico' => (object) ['codigo' => $s->servico_codigo, 'aplicacao' => $s->descricao],
+        ], $registro->servicos ?? []);
+        $venda->parcelas = array_map(fn($p) => (object) [
+            'parcela' => $p->parcela, 'valor' => $p->valor, 'vencimento' => $p->vencimento,
+            'tipo_receb' => (object) ['codigo' => $p->tipo_recebimento_codigo ?? 0, 'nome' => $p->tipo_recebimento ?? ''],
+        ], $registro->parcelas ?? []);
+        return $venda;
+    }
+
+    /** GET /pedidos_venda/:id com os dados do formulário; null se não encontrar. */
+    private function registroVenda($id)
+    {
+        $resposta = $this->curl->request('GET', 'pedidos_venda/' . (int) $id . '?formulario=1', ['http_errors' => false]);
+        $registro = json_decode((string) $resposta->getBody());
+        return [$resposta->getStatusCode(), $registro];
     }
 
     /** Monta o formulário sales/budget (novo ou edição). */
@@ -143,8 +199,7 @@ class Sales extends BaseController
             $this->context['registro'] = $registro;
         }
         if ($id) {
-            $response = $this->curl->request('GET', 'pedido/' . $id, ['http_errors' => false]);
-            $this->context['venda'] = json_decode((string) $response->getBody());
+            $this->context['venda'] = $this->vendaDoRegistro($registro);
         }
         $this->context['pagetitle'] = $id ? ($registro->entidade . ' nº ' . $id) : ($tipo === '3' ? 'Nova ordem de serviço' : 'Novo orçamento');
 
@@ -154,21 +209,19 @@ class Sales extends BaseController
     /**
      * Visualização de um pedido, orçamento ou ordem de serviço: o formulário refeito (sales/budget) com os campos
      * bloqueados, a situação, a barra de ações (API /pedidos_venda), o histórico de status e o de alterações.
-     * Os dados do formulário vêm de GET /pedido/:id; a situação, as permissões e os históricos de GET /pedidos_venda/:id
+     * Os dados do formulário, a situação, as permissões e os históricos vêm de GET /pedidos_venda/:id?formulario=1
      * (que também confere a permissão de consulta da tela em que o registro aparece).
      */
     public function details_view($id)
     {
-        $resposta = $this->curl->request('GET', 'pedidos_venda/' . (int) $id, ['http_errors' => false]);
-        $registro = json_decode((string) $resposta->getBody());
-        if ($resposta->getStatusCode() !== 200 || empty($registro->codigo)) {
+        [$status, $registro] = $this->registroVenda($id);
+        if ($status !== 200 || empty($registro->codigo)) {
             session()->setFlashdata('error_permissao', $registro->message ?? 'Registro de venda não encontrado.');
             return redirect()->to(base_url('general/sales'));
         }
         $tela = $registro->entidade === 'Pedido de venda' ? 'pedidos' : ((string) $registro->tipo === '3' ? 'os' : 'orcamentos');
 
-        $response = $this->curl->request('GET', 'pedido/' . (int) $id, ['http_errors' => false]);
-        $this->context['venda'] = json_decode((string) $response->getBody());
+        $this->context['venda'] = $this->vendaDoRegistro($registro);
         $this->context['registro'] = $registro;
         $this->context['tela'] = $tela;
         $this->context['ver'] = true;
@@ -190,14 +243,11 @@ class Sales extends BaseController
         $this->context['scripts_m'] = $this->scripts_m;
         $this->context['scripts'] = $this->scripts;
 
-        $client = $this->curl;
-        $response = $client->request('GET', 'pedido/' . $id);
-        $code = $response->getStatusCode(); // 200
-        $reason = $response->getReasonPhrase(); // OK
-        $body = $response->getBody();
-
-        $body = json_decode($body);
-        $this->context['venda'] = $body;
+        // Leitura completa (GET /pedidos_venda/:id?formulario=1): todos os itens, mesmo de produto inativo, e a transação,
+        // o consumidor final e a presença gravados, para o cálculo dos impostos da tela
+        [$status, $registro] = $this->registroVenda($id);
+        $this->context['registro'] = $status === 200 ? $registro : null;
+        $this->context['venda'] = $status === 200 ? $this->vendaDoRegistro($registro) : null;
         $this->context['baseURI'] = api_url_empresa(true);
 
         return view('sales/checklist', $this->context);

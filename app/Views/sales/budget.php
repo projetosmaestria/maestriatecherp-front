@@ -15,6 +15,12 @@ $qtde = fn($v) => number_format((float) $v, $casasQtde, ',', '.');
 $dataCadastro = $novo ? date('Y-m-d') : $venda->data_cadastro;
 $horaCadastro = $novo ? date('H:i:s') : $venda->hora_cadastro;
 $ocultoTecnico = $tecnico ? 'd-none' : '';
+// Etapa 6 do cálculo de impostos: transação, consumidor final e presença (código da NF-e) vêm de GET /pedidos_venda/:id
+// ($registro, na edição e na visualização); o GET /pedido/:id antigo traz a presença no índice do desktop (6 = 9)
+$transacaoGravada = isset($registro) && !empty($registro->transacao) ? $registro->transacao : null;
+$consumidorFinal = isset($registro) ? ($registro->consumidor_final ?? 'N') : ($novo ? '' : ($venda->consumidor_final ?? 'N'));
+$presencaAtual = isset($registro) && isset($registro->indicador_presenca) ? $registro->indicador_presenca
+    : ($novo ? null : ((int) ($venda->indicador_presenca ?? -1) === 6 ? 9 : ($venda->indicador_presenca ?? null)));
 
 // Visualização (Sales::details_view): mesmos campos, bloqueados, com situação, ações e históricos
 $ver = !empty($ver) && isset($registro);
@@ -351,6 +357,21 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                                 </div>
                                 <div class="col-12 col-md-6 col-xl-4">
                                     <?php $campoBusca('tabela', 'Tabela de preços', $venda->tabela->codigo ?? '', $venda->tabela->descricao ?? '') ?>
+                                </div>
+                                <div class="col-12 col-md-6 col-xl-4<?= $ver && !$transacaoGravada ? ' d-none' : '' ?>" id="grupo_transacao">
+                                    <div class="form-group">
+                                        <label for="transacao">Transação</label>
+                                        <select class="form-control" id="transacao">
+                                            <option value=""><?= $ver ? 'Sem transação' : 'Sem transação (escolha antes de finalizar)' ?></option>
+                                            <?php if ($transacaoGravada): ?>
+                                                <option value="<?= (int) $transacaoGravada->codigo ?>" selected><?= esc($transacaoGravada->codigo . ' - ' . $transacaoGravada->nome) ?></option>
+                                            <?php endif ?>
+                                        </select>
+                                        <input type="hidden" id="transacao_parametro" value="">
+                                        <input type="hidden" id="transacao_gravada" value="<?= $transacaoGravada ? (int) $transacaoGravada->codigo : '' ?>" data-nome="<?= esc($transacaoGravada->nome ?? '') ?>">
+                                        <input type="hidden" id="filial_gravada" value="<?= $novo ? '' : esc((string) ($venda->filial->codigo ?? '')) ?>">
+                                        <small class="ajuda d-block" id="transacao_ajuda"></small>
+                                    </div>
                                 </div>
                                 <div class="col-6 col-md-6 col-xl-4">
                                     <div class="form-group">
@@ -705,7 +726,7 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                             <div class="card">
                                 <div class="card-header">
                                     <a data-toggle="collapse" href="#collapseObservacoes" role="button" aria-expanded="false" aria-controls="collapseObservacoes">
-                                        Observações e intermediadores <span id="iColObservacoes"><i class="fas fa-angle-down"></i></span>
+                                        Observações, consumidor final e presença <span id="iColObservacoes"><i class="fas fa-angle-down"></i></span>
                                     </a>
                                 </div>
                                 <div id="collapseObservacoes" class="collapse">
@@ -738,9 +759,19 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                                                             9 => '9 - Operação não presencial, outros',
                                                         ];
                                                         foreach ($indicadores as $codigoIndicador => $descricaoIndicador): ?>
-                                                            <option value="<?= $codigoIndicador ?>" <?= (!$novo && $venda->indicador_presenca == $codigoIndicador) ? 'selected' : '' ?>><?= $descricaoIndicador ?></option>
+                                                            <option value="<?= $codigoIndicador ?>" <?= ($presencaAtual !== null && (int) $presencaAtual === $codigoIndicador) ? 'selected' : '' ?>><?= $descricaoIndicador ?></option>
                                                         <?php endforeach ?>
                                                     </select>
+                                                </div>
+                                            </div>
+                                            <div class="col-12 col-md-6 col-xl-4">
+                                                <div class="form-group">
+                                                    <label for="consumidor_final">Consumidor final</label>
+                                                    <select class="form-control" id="consumidor_final" data-segmentos>
+                                                        <option value="S" <?= $consumidorFinal === 'S' ? 'selected' : '' ?>>Sim</option>
+                                                        <option value="N" <?= $consumidorFinal !== 'S' ? 'selected' : '' ?>>Não</option>
+                                                    </select>
+                                                    <small class="ajuda d-block">Vem do cadastro do cliente. Muda o cálculo dos impostos (ex.: IPI na base do ICMS, DIFAL).</small>
                                                 </div>
                                             </div>
                                             <div class="col-12 col-md-6 col-xl-4 parametro_campo" id="campo_intermediador_marketplace">
@@ -883,9 +914,10 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                                             <input class="custom-control-input" type="checkbox" id="tributos" <?= ($novo || $venda->tributos == 'S') ? 'checked' : '' ?>>
                                             <label for="tributos" class="custom-control-label">Calcular tributos</label>
                                         </div>
-                                        <div id="dvTributos" <?= (!$novo && $venda->tributos != 'S') ? 'style="display:none"' : '' ?>>
+                                        <div id="dvTributos">
                                             <?php
-                                            $campoValor = function (string $id, string $rotulo, $conteudo, string $extra = '') use ($moeda, $novo) { ?>
+                                            // Valores calculados pela API (POST /fiscal/impostos); na gravação ela recalcula e ignora o que a tela mandar
+                                            $campoValor = function (string $id, string $rotulo, $conteudo, string $extra = 'readonly') use ($moeda, $novo) { ?>
                                                 <div class="col-6 col-md-4 col-xl-3">
                                                     <div class="form-group">
                                                         <label for="<?= $id ?>"><?= $rotulo ?></label>
@@ -894,6 +926,7 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                                                 </div>
                                             <?php };
                                             ?>
+                                            <p class="ajuda">Calculados pela transação, pelo cliente e pelos produtos a cada alteração. Ao gravar, os impostos são calculados de novo.</p>
                                             <h3 class="h6 text-muted">Federais</h3>
                                             <div class="row">
                                                 <?php $campoValor('base_ipi', 'Base de IPI', $venda->base_ipi ?? 0) ?>
@@ -901,13 +934,15 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                                                 <?php $campoValor('confins_dest', 'Valor de COFINS', $venda->confins_dest ?? 0) ?>
                                                 <?php $campoValor('pis_dest', 'Valor de PIS/PASEP', $venda->pis_dest ?? 0) ?>
                                                 <?php $campoValor('csll_dest', 'Total de CSLL', $venda->csll_dest ?? 0) ?>
+                                                <?php $campoValor('valor_ibs', 'IBS', 0) ?>
+                                                <?php $campoValor('valor_cbs', 'CBS', 0) ?>
                                                 <div class="col-6 col-md-4 col-xl-3">
                                                     <div class="form-group">
                                                         <div class="custom-control custom-checkbox">
                                                             <input class="custom-control-input" type="checkbox" id="subtr_irff" <?= (!$novo && $venda->subtr_irff == 'S') ? 'checked' : '' ?>>
                                                             <label for="subtr_irff" class="custom-control-label">Subtrair IRRF</label>
                                                         </div>
-                                                        <input type="text" inputmode="decimal" class="form-control decimalMoeda" id="irrf" aria-label="Total de IRRF" value="<?= $novo ? '0,00' : $moeda($venda->irrf) ?>" <?= ($novo || $venda->subtr_irff == 'N') ? 'readonly' : '' ?>>
+                                                        <input type="text" inputmode="decimal" class="form-control decimalMoeda" id="irrf" aria-label="Total de IRRF" value="<?= $novo ? '0,00' : $moeda($venda->irrf) ?>" readonly>
                                                     </div>
                                                 </div>
                                                 <div class="col-6 col-md-4 col-xl-3">
@@ -916,7 +951,7 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                                                             <input class="custom-control-input" type="checkbox" id="subtr_inss" <?= (!$novo && $venda->subtr_inss == 'S') ? 'checked' : '' ?>>
                                                             <label for="subtr_inss" class="custom-control-label">Subtrair INSS</label>
                                                         </div>
-                                                        <input type="text" inputmode="decimal" class="form-control decimalMoeda" id="inss" aria-label="Total de INSS" value="<?= $novo ? '0,00' : $moeda($venda->inss) ?>" <?= ($novo || $venda->subtr_inss == 'N') ? 'readonly' : '' ?>>
+                                                        <input type="text" inputmode="decimal" class="form-control decimalMoeda" id="inss" aria-label="Total de INSS" value="<?= $novo ? '0,00' : $moeda($venda->inss) ?>" readonly>
                                                     </div>
                                                 </div>
                                             </div>
@@ -929,7 +964,9 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                                                 <?php $campoValor('valor_icms_rec', 'ICMS recolhimento', $venda->valor_icms_rec ?? 0) ?>
                                                 <?php $campoValor('base_fcp', 'Base de FCP', $venda->base_fcp ?? 0) ?>
                                                 <?php $campoValor('valor_fcp', 'Valor de FCP', $venda->valor_fcp ?? 0) ?>
-                                                <?php $campoValor('valor_difal', 'DIFAL', 0, 'readonly') ?>
+                                                <?php $campoValor('base_fcpst', 'Base de FCP-ST', $venda->base_fcpst ?? 0) ?>
+                                                <?php $campoValor('valor_fcpst', 'Valor de FCP-ST', $venda->valor_fcpst ?? 0) ?>
+                                                <?php $campoValor('valor_difal', 'DIFAL', 0) ?>
                                             </div>
                                             <h3 class="h6 text-muted">Municipais</h3>
                                             <div class="row">
@@ -1128,6 +1165,13 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                                     </div>
                                 </div>
 
+                                <div class="form-group">
+                                    <label for="impostos_total">Impostos e retenções no total</label>
+                                    <input type="text" class="form-control form-control-sm decimalMoeda" id="impostos_total" value="0,00" readonly>
+                                    <small class="ajuda d-block">IPI, ICMS ST, FCP-ST e ICMS recolhido somados; retenções descontadas.</small>
+                                </div>
+                                <div id="avisos_impostos" class="alert alert-warning small d-none" role="status" aria-live="polite"></div>
+
                                 <div class="form-group total-geral mb-0">
                                     <label for="total_geral">Total<?= $ver && $tela !== 'orcamentos' ? '' : ' do orçamento' ?></label>
                                     <input type="text" class="form-control decimalMoeda" id="total_geral" value="<?= $novo ? '0,00' : $moeda($venda->total_geral) ?>" readonly>
@@ -1161,6 +1205,9 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                         <div class="dropdown-menu dropdown-menu-right">
                             <a class="dropdown-item" href="#" id="btnImprimir"><i class="fas fa-print fa-fw mr-2"></i>Imprimir / enviar por WhatsApp</a>
                             <a class="dropdown-item" href="#" id="btnEnviarEmail"><i class="fas fa-envelope fa-fw mr-2"></i>Enviar por e-mail</a>
+                            <?php $semEtiqueta = has_permission('322.01') || has_permission('017.27') ? '' : bloqueio_permissao('017.27'); /* etiquetas: 322.01 ou 017.27 */ ?>
+                            <a class="dropdown-item" href="#" id="btnEtiquetas" <?= $semEtiqueta ?>><i class="fas fa-tags fa-fw mr-2"></i>Imprimir etiquetas</a>
+                            <?php if ($tela === 'pedidos'): ?><a class="dropdown-item" href="#" id="btnEtiquetasCaixas" <?= $semEtiqueta ?>><i class="fas fa-box fa-fw mr-2"></i>Etiquetas das caixas da separação</a><?php endif ?>
                             <?php if ($registro->situacao !== 'CA'): ?>
                                 <a class="dropdown-item" href="#" data-acao="status" <?= bloqueio_permissao('017.53') ?>><i class="fas fa-tag fa-fw mr-2"></i>Alterar status</a>
                             <?php endif ?>

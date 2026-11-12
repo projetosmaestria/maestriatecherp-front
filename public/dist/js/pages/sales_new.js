@@ -2,7 +2,15 @@ import { api_get } from "../helpers/api/get.js";
 import { api_post } from "../helpers/api/post.js";
 import { api_put } from "../helpers/api/put.js";
 import { api_requisicao, avisarErroApi } from "../helpers/api/requisicao.js";
-import { GetImpostos, Impostos } from "./sales_modules/impostos.js";
+import { Impostos, lerItens, ativarCalculo } from "./sales_modules/impostos.js";
+import {
+  iniciarCamposFiscais,
+  carregarTransacoes,
+  consumidorDoCliente,
+  definirPresenca,
+  camposFiscaisGravacao,
+  faltaTransacaoParaFinalizar,
+} from "./sales_modules/campos_fiscais.js";
 import { GetVendedorId, GetVendedorMobile } from "./sales_modules/vendedor.js";
 import {
   GetTecnicoExId,
@@ -33,9 +41,13 @@ import {
   SetParcelas,
 } from "./sales_modules/helper_form_sale.js";
 
+// Impostos pela API (POST /fiscal/impostos) nesta tela
+ativarCalculo();
+
+// Presença padrão (empresa/cliente) no índice do desktop: 6 vira 9 ("outros") no select, que usa o código da NF-e
 function SelectIndicadorPresenca(id) {
   if (!$("#indicador_presenca").val() || !$("#cliente_id").val()) {
-    $("#indicador_presenca").val(id);
+    definirPresenca(id);
   }
   // if($('#cliente_id').val() == ''){
   //     let options = $('#indicador_presenca')[0].children
@@ -95,7 +107,8 @@ function GetEmpresaIdData(response) {
     SelectIndicadorPresenca(response.indicador_presenca);
     GetSerie();
     SetEmpresaDecimal(response.codigo);
-    Impostos();
+    // Transações da empresa (e a padrão, que esconde o campo); recalcula os impostos ao terminar
+    carregarTransacoes();
   } else {
     $("#filial_id").val("");
     $("#filial").text("");
@@ -169,10 +182,11 @@ function GetClienteId(aplicarPadroes = true) {
           GetVendedorId();
         }
 
-        // indicador de presença
+        // indicador de presença (índice do desktop → código da NF-e) e consumidor final do cadastro
         if (response.indicador_presenca >= 0) {
-          $("#indicador_presenca").val(response.indicador_presenca);
+          definirPresenca(response.indicador_presenca);
         }
+        consumidorDoCliente(response);
 
         // transportadora
         if (response.transportadora != null) {
@@ -819,9 +833,10 @@ function SalvarValidaCampos() {
   // Ordem de serviço pode ser salva sem pagamento (definido ao finalizar)
   if ($("#tipo_venda").val() !== "3") exigir("#forma_pagamento_id", "#forma_pagamento", "Forma de pagamento");
 
+  // Intermediadores (presença 2 a 9): só quando os campos estão ligados para a empresa (campos parametrizados)
   if ($("#indicador_presenca").val() >= 2) {
-    exigir("#intermediador_marketplace_id", "#intermediador_marketplace", "Marketplace/Intermediador");
-    exigir("#intermediador_pagamento_id", "#intermediador_pagamento", "Intermediador de pagamentos");
+    if ($("#campo_intermediador_marketplace").css("display") !== "none") exigir("#intermediador_marketplace_id", "#intermediador_marketplace", "Marketplace/Intermediador");
+    if ($("#campo_intermediador_pagamento").css("display") !== "none") exigir("#intermediador_pagamento_id", "#intermediador_pagamento", "Intermediador de pagamentos");
   }
 
   if (pendencias.length > 0) {
@@ -1109,169 +1124,39 @@ async function Salvar(situacao = "EA") {
     return;
   }
 
-  let prod_id = $(".produtos_id");
-  let prod_seq = $(".produtos_seq");
-  let prod_qtd = $(".produtos_qtd");
-  let prod_preco = $(".produtos_preco");
-  let prod_desc = $(".produtos_desc");
-  let prod_total = $(".produtos_total");
-
-  let erroImposto = false;
-  let produtosSemImposto = [];
-  let impostos = null;
-
-  if (prod_id.length > 0) {
-    try {
-      impostos = await GetImpostos();
-      if (!impostos || impostos.erro || !impostos.produtos || !Array.isArray(impostos.produtos)) {
-        erroImposto = true;
-      }
-    } catch (eImp) {
-      console.warn("⚠️ [Salvar] Erro ao buscar impostos:", eImp);
-      erroImposto = true;
-    }
-  }
-
-  let produtos = [];
-  for (let i = 0; i < prod_id.length; i++) {
-    let qtd = numeroTexto(prod_qtd[i]);
-    let produto_item = {
-      sequencia: prod_seq[i].value,
-      produto: prod_id[i].value,
-      quantidade: qtd,
-      qtde_separada: 0,
-      qtd_separada: 0,
-      qtde_faturada: 0,
-      qtd_faturada: 0,
-      desconto: numeroTexto(prod_desc[i]) * qtd,
-      unitario: numeroTexto(prod_preco[i]),
-      total_liq: numeroTexto(prod_total[i]),
-      tabela_preco: $("#tabela_id").val() || 0,
-      grade: 0,
-      padronizado: 0,
-      complemento: "",
-      unidade: "UND",
-      item_unid: 1,
-      frete: 0,
-      peso: 0,
-      // Valores tributários padrão (sem imposto)
-      regra_pis_cofins: 0,
-      aliquota_pis: 0,
-      incidencia_pis: 0,
-      base_pis: 0,
-      valor_pis: 0,
-      cst_pis: "99",
-      aliquota_cofins: 0,
-      incidencia_cofins: 0,
-      base_cofins: 0,
-      valor_cofins: 0,
-      cst_cofins: "99",
-      aliquota_difal: 0,
-      base_difal: 0,
-      valor_difal: 0,
-      regra_icms: 0,
-      aliquota_icms: 0,
-      incidencia_icms: 0,
-      base_icms: 0,
-      valor_icms: 0,
-      cst: "090",
-      aliquota_icms_subtracao: 0,
-      incidencia_icms_subtracao: 0,
-      aliquota_icmsst: 0,
-      incidencia_icmsst: 0,
-      margem_icmsst: 0,
-      pauta_icmsst: 0,
-      base_icmsst: 0,
-      valor_icmsst: 0,
-      regra_ipi: 0,
-      cst_ipi: "",
-      tipo_tributo_ipi: "A",
-      aliq_val_ipi: 0,
-      subtrai_desconto_base_ipi: "N",
-      regra_fcp: 0,
-      aliquota_fcp: 0,
-      base_fcp: 0,
-      valor_fcp: 0,
-      valor_recolhimento: 0,
-      difer: 0,
-    };
-
-    let itemCalculado = false;
-    if (impostos != null && impostos.produtos && Array.isArray(impostos.produtos)) {
-      let prodImp = impostos.produtos.find(p => p && p.produto_id == prod_id[i].value);
-
-      if (prodImp) {
-        itemCalculado = true;
-        produto_item.regra_pis_cofins = prodImp.regra_pis_cofins || 0;
-        produto_item.aliquota_pis = prodImp.aliquota_pis || 0;
-        produto_item.incidencia_pis = prodImp.incidencia_pis || 0;
-        produto_item.base_pis = prodImp.base_pis || 0;
-        produto_item.valor_pis = prodImp.valor_pis || 0;
-        produto_item.cst_pis = prodImp.cst_pis || "99";
-        produto_item.aliquota_cofins = prodImp.aliquota_cofins || 0;
-        produto_item.incidencia_cofins = prodImp.incidencia_cofins || 0;
-        produto_item.base_cofins = prodImp.base_cofins || 0;
-        produto_item.valor_cofins = prodImp.valor_cofins || 0;
-        produto_item.cst_cofins = prodImp.cst_cofins || "99";
-        produto_item.aliquota_difal = prodImp.aliquota_difal || 0;
-        produto_item.base_difal = prodImp.base_difal || 0;
-        produto_item.valor_difal = prodImp.valor_difal || 0;
-        produto_item.regra_icms = prodImp.regra_icms || 0;
-        produto_item.aliquota_icms = prodImp.aliquota_icms || 0;
-        produto_item.incidencia_icms = prodImp.incidencia_icms || 0;
-        produto_item.base_icms = prodImp.base_icms || 0;
-        produto_item.valor_icms = prodImp.valor_icms || 0;
-        produto_item.cst = prodImp.cst_icms || "090";
-        produto_item.aliquota_icms_subtracao = prodImp.aliquota_icms_subtracao || 0;
-        produto_item.incidencia_icms_subtracao = prodImp.incidencia_icms_subtracao || 0;
-        produto_item.aliquota_icmsst = prodImp.aliquota_icmsst || 0;
-        produto_item.incidencia_icmsst = prodImp.incidencia_icmsst || 0;
-        produto_item.margem_icmsst = prodImp.margem_icmsst || 0;
-        produto_item.pauta_icmsst = prodImp.pauta_icmsst || 0;
-        produto_item.base_icmsst = prodImp.base_icmsst || 0;
-        produto_item.valor_icmsst = prodImp.valor_icmsst || 0;
-        produto_item.regra_ipi = prodImp.regra_ipi || 0;
-        produto_item.cst_ipi = prodImp.cst_ipi || "";
-        produto_item.tipo_tributo_ipi = prodImp.tipo_tributo_ipi || "A";
-        produto_item.aliq_val_ipi = prodImp.aliquota_ipi || prodImp.valor_ipi || 0;
-        produto_item.regra_fcp = prodImp.regra_fcp || 0;
-        produto_item.aliquota_fcp = prodImp.aliquota_fcp || 0;
-        produto_item.base_fcp = prodImp.base_fcp || 0;
-        produto_item.valor_fcp = prodImp.valor_fcp || 0;
-        produto_item.valor_recolhimento = prodImp.valor_recolhimento || 0;
-        produto_item.total_liq = prodImp.valor_total_liquido || produto_item.total_liq;
-        produto_item.difer = prodImp.diferimento_icms || 0;
-      }
-    }
-
-    if (!itemCalculado) {
-      erroImposto = true;
-      let nomeProd = prod_id[i].closest('tr') ? $(prod_id[i].closest('tr')).find('td:nth-child(4)').text().trim() : '';
-      produtosSemImposto.push(prod_id[i].value + (nomeProd ? ` (${nomeProd})` : ''));
-    }
-
-    produtos.push(produto_item);
-  }
-
-  let serv_id = $(".servicos_id");
-  let serv_seq = $(".servicos_seq");
-  let serv_qtd = $(".servicos_qtd");
-  let serv_preco = $(".servicos_preco");
-  let serv_desc = $(".servicos_desc");
-  let serv_total = $(".servicos_total");
-
-  let servicos = [];
-  for (let i = 0; i < serv_id.length; i++) {
-    let qtd = numeroTexto(serv_qtd[i]);
-    servicos.push({
-      servico: serv_id[i].value,
-      sequencia: serv_seq[i].value,
-      quantidade: qtd,
-      unitario: numeroTexto(serv_preco[i]),
-      desconto: numeroTexto(serv_desc[i]) * qtd,
-      complemento: "",
+  // Sem transação (e sem a transação padrão da empresa) a API não finaliza: avisa antes de mandar
+  if (situacao === "AI" && faltaTransacaoParaFinalizar()) {
+    RestaurarBotoesSalvar();
+    Swal.fire({
+      icon: "warning",
+      title: "Escolha a transação",
+      text: "Para finalizar (virar pedido), escolha a transação no campo Transação, ou preencha a transação padrão em Empresas > Parâmetros da empresa > Vendas.",
+    }).then(() => {
+      const campo = document.getElementById("transacao");
+      if (campo) { campo.scrollIntoView({ behavior: "smooth", block: "center" }); campo.focus(); }
     });
+    return;
   }
+
+  // Itens: desconto total do item = quantidade × unitário − total da linha (a mesma leitura do cálculo dos impostos).
+  // Os impostos não vão no corpo: a API recalcula na gravação (POST/PUT /pedidos_venda) e grava regras e alíquotas.
+  const produtos = lerItens("produtos").map((p) => ({
+    sequencia: p.sequencia,
+    produto: p.codigo,
+    quantidade: p.quantidade,
+    unitario: p.unitario,
+    desconto: p.desconto,
+    tabela_preco: $("#tabela_id").val() || 0,
+    complemento: "",
+  }));
+  const servicos = lerItens("servicos").map((s) => ({
+    servico: s.codigo,
+    sequencia: s.sequencia,
+    quantidade: s.quantidade,
+    unitario: s.unitario,
+    desconto: s.desconto,
+    complemento: "",
+  }));
 
   let parcelas_seq = $(".parcelas_seq");
   let parcelas_valor = $(".parcelas_valor");
@@ -1313,7 +1198,6 @@ async function Salvar(situacao = "EA") {
       observacoes2: $("#observacoes2").val(),
       complemento: $("#complemento").val(),
       serie_id: $("#serie").val() || 0,
-      indicador_presenca: $("#indicador_presenca").val(),
       intermediador_marketplace_id: $("#intermediador_marketplace_id").val(),
       intermediador_pagamento_id: $("#intermediador_pagamento_id").val(),
 
@@ -1339,25 +1223,12 @@ async function Salvar(situacao = "EA") {
       estado_reboque_2: $("#estado_reboque_2").val(),
       rntc_reboque_2: $("#rntc_reboque_2").val(),
 
-      // TOTAIS
+      // TRIBUTOS: os valores são calculados pela API na gravação (os da tela são só para conferência)
       tributos: $("#tributos").is(":checked") ? "S" : "N",
-      base_ipi: numero("#base_ipi"),
-      total_ipi: numero("#total_ipi"),
       subtr_irff: $("#subtr_irff").is(":checked") ? "S" : "N",
-      irrf: numero("#irrf"),
       subtr_inss: $("#subtr_inss").is(":checked") ? "S" : "N",
-      inss: numero("#inss"),
-      confins_dest: numero("#confins_dest"),
-      pis_dest: numero("#pis_dest"),
-      csll_dest: numero("#csll_dest"),
-      base_icms_sub: numero("#base_icms_sub"),
-      valor_icms_sub: numero("#valor_icms_sub"),
-      valor_icms_rec: numero("#valor_icms_rec"),
-      base_fcp: numero("#base_fcp"),
-      valor_fcp: numero("#valor_fcp"),
-      base_issqn: numero("#base_issqn"),
-      issqn: numero("#issqn"),
-      issqn_retido: numero("#issqn_retido"),
+      // Transação escolhida, consumidor final e presença (código da NF-e)
+      ...camposFiscaisGravacao(),
 
       frete_seguro: numero("#frete_seguro"),
       outras_despesas: numero("#outras_despesas"),
@@ -1414,45 +1285,27 @@ async function Salvar(situacao = "EA") {
       return;
     }
     window.formularioVendaSalvo = true;
-    const result = resposta.dados;
-
-    {
-      toastr["success"](resposta.mensagem || "Salvo.", "Sucesso");
-      if ($("#tecnico_id").val() != undefined && $("#imprimir").is(":checked")) {
-        window.open("../print_tec/" + result.codigo, "_blank");
-      }
-
-      if (erroImposto) {
-        let msgImposto = "O orçamento #" + (result.codigo || $("#codigo").val()) + " foi gravado com sucesso, porém <b>não foi possível calcular os impostos automaticamente</b> (problema na API de impostos ou produto sem dados fiscais).<br><br>";
-        if (produtosSemImposto.length > 0) {
-          msgImposto += `Produtos afetados: <b>${produtosSemImposto.join(', ')}</b>.<br><br>`;
-        }
-        msgImposto += "Os itens foram gravados sem impostos.<br><span class='text-danger font-weight-bold'>Por favor, confira os impostos do pedido!</span>";
-
-        if (typeof Swal !== "undefined") {
-          Swal.fire({
-            icon: "warning",
-            title: "Atenção: Conferir Impostos",
-            html: msgImposto,
-            confirmButtonText: "Entendido",
-            confirmButtonColor: "#3085d6"
-          }).then(() => {
-            location.href = getSalesRedirectUrl("sales/details_view/" + result.codigo);
-          });
-        } else {
-          toastr["warning"](
-            "Não foi possível calcular os impostos. O pedido foi gravado sem impostos. Por favor, confira os impostos!",
-            "Conferir Impostos",
-            { timeOut: 12000, closeButton: true }
-          );
-          setTimeout(() => {
-            location.href = getSalesRedirectUrl("sales/details_view/" + result.codigo);
-          }, 3500);
-        }
-      } else {
-        location.href = getSalesRedirectUrl("sales/details_view/" + result.codigo);
-      }
+    const result = resposta.dados || {};
+    const destino = getSalesRedirectUrl("sales/details_view/" + (result.codigo || pedido.codigo));
+    if ($("#tecnico_id").val() != undefined && $("#imprimir").is(":checked")) {
+      window.open("../print_tec/" + (result.codigo || pedido.codigo), "_blank");
     }
+
+    // Avisos do cálculo feito na gravação (ex.: sem transação, sem regra de ICMS) e o aviso do pedido (ex.: troca de
+    // frete em pedido aprovado, orçamento em aberto do cliente)
+    const avisos = [...(Array.isArray(result.avisos_impostos) ? result.avisos_impostos : [])];
+    if (avisos.length) {
+      const escapar = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      await Swal.fire({
+        icon: "warning",
+        title: "Gravado. Confira os avisos dos impostos",
+        html: "<p>" + escapar(resposta.mensagem || "Salvo.") + "</p><ul class='text-left mb-0'>" + avisos.map((e) => "<li>" + escapar(e) + "</li>").join("") + "</ul>",
+        confirmButtonText: "Entendido",
+      });
+    } else {
+      toastr["success"](resposta.mensagem || "Salvo.", "Sucesso");
+    }
+    location.href = destino;
   }
 }
 
@@ -1681,7 +1534,9 @@ async function BuscarFotos() {
   }
 
   try {
-    const response = await api_get("/pedido/" + codigoPedido);
+    // Leitura nova (GET /pedidos_venda/:id?formulario=1): tipo no registro, fotos em formulario.caminho_fotos
+    const registro = await api_get("/pedidos_venda/" + codigoPedido, { formulario: 1 });
+    const response = { tipo: String(registro.tipo), caminho_fotos: (registro.formulario && registro.formulario.caminho_fotos) || "" };
 
     if (response.tipo !== "3") {
       $("#caminho_fotos").html(
@@ -1990,17 +1845,8 @@ $(document).ready(function () {
     GetTabelaPrecoId();
   });
 
-  // Recalcular impostos quando o valor do frete for alterado
-  $("#valor_frete").on("change", function () {
-    // Verificar se há produtos no pedido
-    if ($(".produtos_id").length > 0) {
-      // Aguardar um pequeno delay para garantir que o valor foi atualizado
-      setTimeout(() => {
-        console.log("Recalculando impostos com frete...");
-        Impostos();
-      }, 500);
-    }
-  });
+  // Transação, consumidor final, presença, frete, despesas, descontos e caixas dos tributos: recalculam os impostos
+  iniciarCamposFiscais();
 
   GetEmpresaId();
   GetSerie();
@@ -2067,30 +1913,9 @@ $(document).ready(function () {
         elem.value = Decimal(parseFloat(elem.value.replaceAll('.','').replace(',','.')), $('#decimal_prod_qtde_vendas').val())
     })*/
 
-  $("#tributos").on("change", () => {
-    if ($("#tributos")[0].checked) {
-      Impostos();
-      $("#dvTributos").show();
-    } else {
-      $("#dvTributos").hide();
-    }
-  });
-
-  $("#subtr_irff").on("change", () => {
-    if ($("#subtr_irff")[0].checked) {
-      $("#irrf").removeAttr("readonly");
-    } else {
-      $("#irrf").attr("readonly", "readonly");
-    }
-  });
-
-  $("#subtr_inss").on("change", () => {
-    if ($("#subtr_inss")[0].checked) {
-      $("#inss").removeAttr("readonly");
-    } else {
-      $("#inss").attr("readonly", "readonly");
-    }
-  });
+  // Os valores de IRRF e INSS vêm do cálculo; as caixas só dizem se saem do total (recalcula em iniciarCamposFiscais).
+  // A caixa "Tributos" desmarcada também vai ao cálculo (ICMS, IPI, PIS/COFINS, ISS e retenções zerados; IBS/CBS pela
+  // regra), então o quadro continua visível com o que será gravado
 
   $(".total_geral").on("change", () => {
     TotalGeral();

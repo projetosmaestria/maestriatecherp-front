@@ -3,6 +3,7 @@ import { avisoPermissao } from "../../../helpers/permissao.js";
 import { escapar, moeda, dataBr, base, itensMenu as montarItens, janela, consultar, falhou, cartao, tabela } from "../../../helpers/acoes_registro.js";
 import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { imprimirVenda } from "./imprimir_venda.js";
+import { abrirGeracaoEtiquetas } from "../../../helpers/etiquetas.js";
 
 /*
  * Menu "Mais ações" de Vendas > Orçamentos, Ordens de serviço e Pedidos (linha da grid e rodapé da prévia).
@@ -59,6 +60,11 @@ function grupos(r, tela) {
             ["imprimir", "fa-print", "Imprimir / enviar por WhatsApp"],
             ["email","fa-envelope", "Enviar por e-mail"],
             ["whatsapp", "fab fa-whatsapp", "Enviar por WhatsApp"],
+        ]],
+        // Etiquetas (Parâmetros > Configurações de etiquetas): do pedido e das caixas da separação
+        ["Etiquetas", [
+            ["etiquetas", "fa-tags", "Imprimir etiquetas"],
+            ...(pedido ? [["etiquetas-caixas", "fa-box", "Etiquetas das caixas da separação"]] : []),
         ]],
     ];
 }
@@ -246,6 +252,8 @@ export function ligarAcoesVenda({ tela, regras, registro, aoConcluir }) {
             case "imprimir": imprimirVenda(codigo); break;
             case "email": email(codigo); break;
             case "whatsapp": whatsapp(codigo, tela); break;
+            case "etiquetas": abrirGeracaoEtiquetas({ origem: "PEDIDO", ids: [codigo] }); break;
+            case "etiquetas-caixas": abrirGeracaoEtiquetas({ origem: "CAIXA", ids: [codigo], titulo: "Etiquetas das caixas da separação" }); break;
             default: break;
         }
     });

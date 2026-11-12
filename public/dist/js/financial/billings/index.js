@@ -8,6 +8,7 @@ import { abrirExportacao } from "../../helpers/exportacao.js";
 import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
 import { carregarResumo, desenharResumo } from "./utils/detalhe.js";
 import { ligarAcoesFaturamento } from "./utils/acoes.js";
+import { abrirGeracaoEtiquetas } from "../../helpers/etiquetas.js";
 
 const CHAVE_FILTROS = "faturamentos_filtros";
 const CHAVE_AVANCADO = "faturamentos_filtro_avancado";
@@ -139,6 +140,7 @@ $(async function () {
         $("#btnAbrirRemover").prop("disabled", qtd === 0).html(
             `<i class="fas fa-trash-alt mr-1"></i> Excluir${qtd ? ` (${qtd})` : " selecionados"}`
         );
+        $("#btnEtiquetas").html(`<i class="fas fa-tags mr-1"></i> Etiquetas${qtd ? ` (${qtd})` : ""}`);
     };
 
     // Grid com as colunas escolhidas pelo usuário; recriada quando ele muda as colunas
@@ -202,6 +204,14 @@ $(async function () {
         $("#nota_id").val($(this).data("id"));
     });
     $("#transmitirButton").on("click", () => Transmitir($("#nota_id").val()));
+
+    // Etiquetas das notas selecionadas (helpers/etiquetas.js; a API confere 112.01 ou 033.11)
+    $("#btnEtiquetas").on("click", function () {
+        if ($(this).is("[data-sem-permissao]")) return;
+        const ids = tabela.column(0).checkboxes.selected().toArray();
+        if (!ids.length) return toastr["info"]("Marque na grid as notas para imprimir as etiquetas.");
+        abrirGeracaoEtiquetas({ origem: "FATURAMENTO", ids });
+    });
 
     // Exporta todos os faturamentos com os filtros e a ordem atuais da grid
     $(".btn-exportar").on("click", function (e) {

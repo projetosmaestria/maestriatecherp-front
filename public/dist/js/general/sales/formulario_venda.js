@@ -210,7 +210,10 @@ function prepararDadosGerais() {
         $botao.prop("disabled", false);
         if (!resposta.ok) return avisarErroApi(resposta, "Não foi possível salvar");
         window.formularioVendaSalvo = true;
-        toastr["success"](resposta.mensagem || "Salvo.", "Sucesso");
+        // Pedido aprovado não recalcula os impostos: ao trocar a modalidade do frete a API devolve um aviso
+        const aviso = resposta.dados && resposta.dados.aviso;
+        if (aviso) await Swal.fire({ icon: "warning", title: "Pedido salvo", text: aviso, confirmButtonText: "Entendido" });
+        else toastr["success"](resposta.mensagem || "Salvo.", "Sucesso");
         location.href = `${window.base_url || ""}/sales/details_view/${$("#codigo").val()}`;
     });
 }

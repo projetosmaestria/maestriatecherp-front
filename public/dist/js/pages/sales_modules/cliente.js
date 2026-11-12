@@ -1,6 +1,8 @@
 import { GetListSpan } from "./helper.js"
 import { api_get } from "../../helpers/api/get.js";
 import { configurarListagemModalMobile } from "./helper_modal_paginacao.js";
+import { definirPresenca, consumidorDoCliente } from "./campos_fiscais.js";
+import { Impostos } from "./impostos.js";
 
 function GetClienteId(idInformado = null){
     let rawId = idInformado || $('#cliente_id').val();
@@ -32,10 +34,11 @@ function GetClienteId(idInformado = null){
                 }
             }
             
-            // indicador de presença
+            // indicador de presença (índice do desktop → código da NF-e) e consumidor final do cadastro
             if(response.indicador_presenca >= 0){
-                $('#indicador_presenca').val(response.indicador_presenca)
+                definirPresenca(response.indicador_presenca)
             }
+            consumidorDoCliente(response)
 
             // transportadora
             if(response.transportadora != null){
@@ -88,8 +91,9 @@ function GetClienteId(idInformado = null){
 
             // Indicador de presença
             if(!$('#indicador_presenca').val() || !$('#cliente_id').val()){
-                $('#indicador_presenca').val(response.indicador_presenca)
+                definirPresenca(response.indicador_presenca)
             }
+            Impostos()
         }else{
             $('#cliente_id').val('')
             $('#cliente').text('')

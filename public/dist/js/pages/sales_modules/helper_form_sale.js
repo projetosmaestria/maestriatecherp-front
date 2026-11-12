@@ -1,6 +1,6 @@
 import { api_get } from "../../helpers/api/get.js";
 import { Decimal, getDecimal, DecimalInterno, DecimalToFloat } from "./helper.js"
-import { GetImpostos, Impostos } from "./impostos.js"
+import { Impostos, totalCalculado, agendarImpostos, definirTotal, modalImpostosProduto, lerItens, calculoAtivo } from "./impostos.js"
 import { datatable as dtFornecedor } from "../../general/providers/utils/datatable.js";
 import { datatable as dtFormaPagamento } from "../../financial/payment_form/utils/datatable.js";
 
@@ -41,9 +41,9 @@ $(document).on('click', '.remover_servico', function (event) {
     let target = event.target.closest ? event.target.closest('.remover_servico') : event.target;
     servicoRemove(target.id)
 });
-$(document).on('click', '.impostos_produto', function (event) {
-    let strct = event.target.id.split('_')
-    modalImpostosProduto(strct[strct.length-1])
+// Impostos do item pela sequência (o mesmo produto pode estar em mais de uma linha)
+$(document).on('click', '.impostos_produto', function () {
+    modalImpostosProduto($(this).closest('.produto_tr').find('.produtos_seq').val())
 });
 
 $('#tabela').on('click',()=>{ getTabPreco() })
@@ -716,14 +716,24 @@ function ProdutoTotais(loadTotal = true){
     let desconto = 0;
     let quantidade = 0;
 
+    // Telas de venda: desconto do item = quantidade × unitário − total da linha (no checklist a coluna de desconto já é a
+    // do item); as demais (ex.: nota de entrada) seguem com o desconto unitário × quantidade
     let produtos_qtd = $('.produtos_qtd');
-    let produtos_preco = $('.produtos_preco');
-    let produtos_desc = $('.produtos_desc');
-    for(let i = 0; i < produtos_qtd.length; i++){
-        let qtd = DecimalToFloat(produtos_qtd[i].innerText) || 0
-        quantidade += qtd
-        preco += (DecimalToFloat(produtos_preco[i].innerText) || 0) * qtd
-        desconto += (DecimalToFloat(produtos_desc[i].innerText) || 0) * qtd
+    if (calculoAtivo()) {
+        for (const item of lerItens('produtos')) {
+            quantidade += item.quantidade
+            preco += item.bruto
+            desconto += item.desconto
+        }
+    } else {
+        let produtos_preco = $('.produtos_preco');
+        let produtos_desc = $('.produtos_desc');
+        for(let i = 0; i < produtos_qtd.length; i++){
+            let qtd = DecimalToFloat(produtos_qtd[i].innerText) || 0
+            quantidade += qtd
+            preco += (DecimalToFloat(produtos_preco[i].innerText) || 0) * qtd
+            desconto += (DecimalToFloat(produtos_desc[i].innerText) || 0) * qtd
+        }
     }
 
     let per_desconto_produto = 0
@@ -746,18 +756,30 @@ function ProdutoTotais(loadTotal = true){
 }
 
 function TotalGeral(){
+    // Pedido aprovado (só dados gerais): itens, impostos e total ficam como foram gravados
+    if ($('#modo_edicao').val() === 'dados_gerais') return
     const valor = (seletor) => DecimalToFloat($(seletor).val()) || 0
 
-    let total_produtos = valor('#total_produtos') - valor('#desconto_produto')
-    let total_servicos = valor('#total_servico') - valor('#desconto_servico')
-
-    let total = valor('#total_ipi') +
+    // Total do cálculo da API (POST /fiscal/impostos: produtos, serviços, IPI, ICMS ST, FCP-ST, ICMS recolhido,
+    // retenções, frete, seguro e outras), o mesmo que a API grava em TOTAL_GERAL, + o acréscimo financeiro.
+    // Enquanto o cálculo não volta (ou sem "Calcular tributos"), a soma simples, sem impostos.
+    let calculado = totalCalculado()
+    let semImpostos = valor('#total_produtos') - valor('#desconto_produto') +
+        valor('#total_servico') - valor('#desconto_servico') +
         valor('#valor_frete') +
         valor('#valor_seguro') +
-        valor('#outras_despesas') +
-        total_produtos +
-        total_servicos +
-        valor('#adic_financeiro')
+        valor('#outras_despesas')
+    let total
+    if (!calculoAtivo()) {
+        // Telas sem o cálculo da API (ex.: nota de entrada): IPI digitado + itens + despesas, como antes
+        total = semImpostos + valor('#total_ipi') + valor('#adic_financeiro')
+    } else if (calculado !== null) {
+        total = calculado + valor('#adic_financeiro')
+    } else {
+        total = semImpostos + valor('#adic_financeiro')
+        agendarImpostos()
+    }
+    $('#impostos_total').val(DecimalInterno(calculado !== null ? calculado - semImpostos : 0, 2))
 
     $('#total_geral').val(getDecimal(total))
     $('#total_geral_barra').text(DecimalInterno(total, 2))
@@ -1424,24 +1446,21 @@ function ServicoTotais(loadTotal = true){
     let quantidade = 0;
 
     let servicos_qtd = $('.servicos_qtd');
-    for(let i = 0; i < servicos_qtd.length; i++){
-        quantidade += parseFloat(servicos_qtd[i].innerText.replace(/\./g,'').replace(',','.')) || 0;
-    }
-    
-    let servicos_preco = $('.servicos_preco');
-    for(let i = 0; i < servicos_preco.length; i++){
-        preco += (
-            (parseFloat(servicos_preco[i].innerText.replace(/\./g,'').replace(',','.')) || 0) *
-            (parseFloat(servicos_qtd[i].innerText.replace(/\./g,'').replace(',','.')) || 0)
-        );
-    }
-
-    let servicos_desc = $('.servicos_desc');
-    for(let i = 0; i < servicos_desc.length; i++){
-        desconto += (
-            (parseFloat(servicos_desc[i].innerText.replace(/\./g,'').replace(',','.')) || 0) *
-            (parseFloat(servicos_qtd[i].innerText.replace(/\./g,'').replace(',','.')) || 0)
-        );
+    if (calculoAtivo()) {
+        for (const item of lerItens('servicos')) {
+            quantidade += item.quantidade
+            preco += item.bruto
+            desconto += item.desconto
+        }
+    } else {
+        let servicos_preco = $('.servicos_preco');
+        let servicos_desc = $('.servicos_desc');
+        for(let i = 0; i < servicos_qtd.length; i++){
+            let qtd = DecimalToFloat(servicos_qtd[i].innerText) || 0
+            quantidade += qtd
+            preco += (DecimalToFloat(servicos_preco[i] && servicos_preco[i].innerText) || 0) * qtd
+            desconto += (DecimalToFloat(servicos_desc[i] && servicos_desc[i].innerText) || 0) * qtd
+        }
     }
 
     let per_desconto_servico = 0;
@@ -1472,61 +1491,6 @@ function ServicoTotais(loadTotal = true){
     if(loadTotal){
         TotalGeral();
     }
-}
-
-async function modalImpostosProduto(id) {
-    let imposto = await GetImpostos(id);
-    
-    if (imposto && imposto.produtos.length > 0) {
-        let produto = imposto.produtos.find(p => p.produto_id == id);
-        
-        if (produto) {
-            // Tributos Federais
-            $('#m_base_ipi').text(Decimal(produto.base_ipi, $('#decimal_prod_valor_vendas').val()));
-            $('#m_valor_ipi').text(Decimal(produto.valor_ipi, $('#decimal_prod_valor_vendas').val()));
-            $('#m_regra_pis_cofins').text(produto.regra_pis_cofins);
-            $('#m_aliquota_pis').text(Decimal(produto.aliquota_pis, $('#decimal_prod_valor_vendas').val()));
-            $('#m_incidencia_pis').text(Decimal(produto.incidencia_pis, $('#decimal_prod_valor_vendas').val()));
-            $('#m_base_pis').text(Decimal(produto.base_pis, $('#decimal_prod_valor_vendas').val()));
-            $('#m_valor_pis').text(Decimal(produto.valor_pis, $('#decimal_prod_valor_vendas').val()));
-            $('#m_cst_pis').text(produto.cst_pis);
-            $('#m_aliquota_cofins').text(Decimal(produto.aliquota_cofins, $('#decimal_prod_valor_vendas').val()));
-            $('#m_incidencia_cofins').text(Decimal(produto.incidencia_cofins, $('#decimal_prod_valor_vendas').val()));
-            $('#m_base_cofins').text(Decimal(produto.base_cofins, $('#decimal_prod_valor_vendas').val()));
-            $('#m_valor_cofins').text(Decimal(produto.valor_cofins, $('#decimal_prod_valor_vendas').val()));
-            $('#m_cst_cofins').text(produto.cst_cofins);
-
-            // Tributos Estaduais
-            $('#m_regra_icms').text(produto.regra_icms);
-            $('#m_aliquota_icms').text(Decimal(produto.aliquota_icms, $('#decimal_prod_valor_vendas').val()));
-            $('#m_incidencia_icms').text(Decimal(produto.incidencia_icms, $('#decimal_prod_valor_vendas').val()));
-            $('#m_base_icms').text(Decimal(produto.base_icms, $('#decimal_prod_valor_vendas').val()));
-            $('#m_valor_icms').text(Decimal(produto.valor_icms, $('#decimal_prod_valor_vendas').val()));
-            $('#m_cst_icms').text(produto.cst_icms);
-            $('#m_aliquota_icms_subtracao').text(Decimal(produto.aliquota_icms_subtracao, $('#decimal_prod_valor_vendas').val()));
-            $('#m_incidencia_icms_subtracao').text(Decimal(produto.incidencia_icms_subtracao, $('#decimal_prod_valor_vendas').val()));
-            $('#m_aliquota_icmsst').text(Decimal(produto.aliquota_icmsst, $('#decimal_prod_valor_vendas').val()));
-            $('#m_incidencia_icmsst').text(Decimal(produto.incidencia_icmsst, $('#decimal_prod_valor_vendas').val()));
-            $('#m_margem_icmsst').text(Decimal(produto.margem_icmsst, $('#decimal_prod_valor_vendas').val()));
-            $('#m_pauta_icmsst').text(Decimal(produto.pauta_icmsst, $('#decimal_prod_valor_vendas').val()));
-            $('#m_base_icmsst').text(Decimal(produto.base_icmsst, $('#decimal_prod_valor_vendas').val()));
-            $('#m_valor_icmsst').text(Decimal(produto.valor_icmsst, $('#decimal_prod_valor_vendas').val()));
-            $('#m_cst_icmsst').text(produto.cst_icmsst);
-            $('#m_regra_fcp').text(produto.regra_fcp);
-            $('#m_aliquota_fcp').text(Decimal(produto.aliquota_fcp, $('#decimal_prod_valor_vendas').val()));
-            $('#m_base_fcp').text(Decimal(produto.base_fcp, $('#decimal_prod_valor_vendas').val()));
-            $('#m_valor_fcp').text(Decimal(produto.valor_fcp, $('#decimal_prod_valor_vendas').val()));
-            $('#m_aliquota_difal').text(Decimal(produto.aliquota_difal, $('#decimal_prod_valor_vendas').val()));
-            $('#m_base_difal').text(Decimal(produto.base_difal, $('#decimal_prod_valor_vendas').val()));
-            $('#m_valor_difal').text(Decimal(produto.valor_difal, $('#decimal_prod_valor_vendas').val()));
-        } else {
-            console.warn("Produto não encontrado na resposta do imposto.");
-        }
-    } else {
-        console.warn("Nenhum imposto encontrado para o produto especificado.");
-    }
-
-    $('#modal-impostos').modal('show');
 }
 
 function GetTransportadoraId(){
@@ -1928,5 +1892,7 @@ $(document).ready(function () {
   sincronizarFotosProdutosTabela();
 });
 setTimeout(sincronizarFotosProdutosTabela, 300);
+
+definirTotal(TotalGeral)
 
 export { TotalGeral, ProdutoTotais, ServicoTotais, CalculaValorParcelas, SetParcelas, SetProduto, CalculaValoresProduto }

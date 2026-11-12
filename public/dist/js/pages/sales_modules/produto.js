@@ -1,4 +1,6 @@
-import { GetListSpan } from "./helper.js"
+import { GetListSpan, DecimalToFloat, DecimalInterno } from "./helper.js"
+import { lerItens, totalCalculado, agendarImpostos, Impostos } from "./impostos.js";
+import { CalculaValorParcelas } from "./forma_pagamento.js";
 import { api_get } from "../../helpers/api/get.js";
 
 function getBaseUrlApi() {
@@ -423,11 +425,12 @@ function GetAddProdutoMobile() {
     });
 }
 
-function ModalProduto(id = null){
+// `posicao`: linha da lista (o mesmo produto pode estar em mais de uma); sem ela, a primeira linha do produto
+function ModalProduto(id = null, posicao = null){
     const apiBase = getBaseUrlApi();
     if(id != null){
-        let pos = null;
-        for(let i = 0; i < $('.produtos_id').length; i++){
+        let pos = Number.isInteger(posicao) && posicao >= 0 ? posicao : null;
+        for(let i = 0; pos === null && i < $('.produtos_id').length; i++){
             if($('.produtos_id')[i].value == id){
                 pos = i;
                 break;
@@ -452,7 +455,7 @@ function ModalProduto(id = null){
         $('#produto_id').val(prod_id);
         $('#produto').text(prod_desc_txt);
         $('#produto_ref').text(prod_id + (prod_desc_txt ? ' / ' + prod_desc_txt : ''));
-        $('#m_quantidade').val(parseInt(prod_qtd) || 1);
+        $('#m_quantidade').val(prod_qtd || 1);
         $('#m_preco').val(prod_preco);
         $('#m_per_desc').val(prod_p_desc);
         $('#m_desconto').val(prod_desc);
@@ -685,7 +688,8 @@ async function ProdutoSalvar(item){
     }
 }
 
-function ProdutoRemover(id){
+// `linha`: o elemento da lista (o mesmo produto pode estar em mais de uma linha) ou, nas chamadas antigas, o código
+function ProdutoRemover(linha){
     Swal.fire({
         title: "Tem certeza que deseja remover este produto?",
         showCancelButton: true,
@@ -693,37 +697,35 @@ function ProdutoRemover(id){
         cancelButtonText: `Não`
     }).then((result) => {
         if (result.isConfirmed) {
-            $('#'+id).remove()
+            (typeof linha === 'object' ? $(linha) : $('#'+linha)).first().remove()
+            ProdutoTotais()
+            Impostos()
         }
     });
 }
 
 function ProdutoTotais(){
-    let qtde = 0;
-    let total = 0;
-    let produtos = $('.produtos_total')
-    let quantidades = $('.produtos_qtd')
-    if (produtos.length > 0)
+    // Totais pelos itens da tela (desconto do item = quantidade × unitário − total da linha), como a gravação
+    const itens = lerItens('produtos')
+    if (itens.length > 0)
     {
-        for (let i = 0; i < quantidades.length; i++)
-        {
-            qtde += parseFloat(quantidades[i].innerText.replaceAll('.','').replaceAll(',','.'))
-        }
-        
-        for (let i = 0; i < produtos.length; i++)
-        {
-            total += parseFloat(produtos[i].innerText.replaceAll('.','').replaceAll(',','.'))
-        }
+        const qtde = itens.reduce((t, i) => t + i.quantidade, 0)
+        const bruto = itens.reduce((t, i) => t + i.bruto, 0)
+        const desconto = itens.reduce((t, i) => t + i.desconto, 0)
 
         $('#total_produtos_div').show();
-        $('#total_produtos_lista').text(total.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
+        $('#total_produtos_lista').text(DecimalInterno(bruto - desconto, 2))
 
-        $('#qtde_produtos').val(qtde.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
-        $('#total_produtos').val(total.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
+        $('#qtde_produtos').val(DecimalInterno(qtde, parseInt($('#decimal_prod_qtde_vendas').val(), 10) || 2))
+        $('#total_produtos').val(DecimalInterno(bruto, 2))
+        $('#desconto_produto').val(DecimalInterno(desconto, 2))
+        $('#per_desconto_produto').val(DecimalInterno(bruto > 0 ? desconto / bruto * 100 : 0, 2))
     }
     else
     {
         $('#total_produtos_div').hide();
+        $('#total_produtos').val('0,00')
+        $('#desconto_produto').val('0,00')
     }
 }
 
@@ -740,8 +742,7 @@ async function ModalProdutoSalvar(){
     await ProdutoSalvar(item)
                 
     ProdutoTotais()
-    // Impostos()
-    // TotalGeral()
+    Impostos()
     
     if($('#position').val() != ''){
         $('#modal-produto').modal('hide')
@@ -751,29 +752,26 @@ async function ModalProdutoSalvar(){
 }
 
 function TotalGeral(){
-    // A OS do celular não tem todos os campos de totais: campo ausente vale "0" (antes dava erro em .replace de undefined)
-    const campo = (seletor) => { const v = $(seletor).val(); return v === undefined || v === null ? '0' : v }
-    let ipi = campo('#total_ipi').replace('.','').replace(',','.')
-    let frete_seguro = campo('#frete_seguro').replace('.','').replace(',','.')
-    let outras_despesas = campo('#outras_despesas').replace('.','').replace(',','.')
-
-    let total_produtos = campo('#total_produtos').replace('.','').replace(',','.') - campo('#desconto_produto').replace('.','').replace(',','.')
-    let total_servicos = campo('#total_servico').replace('.','').replace(',','.') - campo('#desconto_servico').replace('.','').replace(',','.')
-
-    let adic_financeiro = campo('#adic_financeiro').replace('.','').replace(',','.')
-
-    $('#total_geral').val(
-        (
-            parseFloat(ipi) +
-            parseFloat(frete_seguro) + 
-            parseFloat(outras_despesas) + 
-            parseFloat(total_produtos) + 
-            parseFloat(total_servicos) + 
-            parseFloat(adic_financeiro)
-        ).toFixed($('#decimal_prod_unit_vendas').val()).replace('.',',')
-    )
-
-    //CalculaValorParcelas()
+    // Total do cálculo da API (o mesmo TOTAL_GERAL que ela grava, com IPI, ICMS ST, FCP-ST, ICMS recolhido e retenções)
+    // + o acréscimo financeiro; enquanto o cálculo não volta, a soma simples, sem impostos. Campo ausente vale 0.
+    const valor = (seletor) => DecimalToFloat($(seletor).val()) || 0
+    const calculado = totalCalculado()
+    const semImpostos = valor('#total_produtos') - valor('#desconto_produto') + valor('#total_servico') - valor('#desconto_servico')
+        + valor('#valor_frete') + valor('#valor_seguro') + valor('#outras_despesas')
+    let total
+    if (calculado !== null) {
+        total = calculado + valor('#adic_financeiro')
+    } else {
+        total = semImpostos + valor('#adic_financeiro')
+        agendarImpostos()
+    }
+    const texto = DecimalInterno(total, 2)
+    $('#total_geral_barra').text(texto)
+    $('#impostos_total_texto').text(DecimalInterno(calculado !== null ? calculado - semImpostos : 0, 2))
+    if ($('#total_geral').val() !== texto) {
+        $('#total_geral').val(texto)
+        CalculaValorParcelas()
+    }
 }
 
 export {

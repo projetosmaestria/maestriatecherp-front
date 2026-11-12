@@ -2,6 +2,7 @@ import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { avisoPermissao } from "../../helpers/permissao.js";
 import { iniciarHistorico } from "../../helpers/historico.js";
 import { Transmitir } from "./transmitir.js";
+import { abrirGeracaoEtiquetas } from "../../helpers/etiquetas.js";
 import { SITUACOES_NFE } from "./utils/listagem.js";
 import { lerExif } from "../../helpers/exif.js";
 
@@ -440,4 +441,7 @@ $(function () {
 
     $("#btn_transmitir").on("click", () => $("#nota_id").val(nota ? nota.codigo : ""));
     $("#transmitirButton").on("click", () => Transmitir($("#nota_id").val()));
+    $("#btn_etiquetas").on("click", function () {
+        if (!$(this).is("[data-sem-permissao]")) abrirGeracaoEtiquetas({ origem: "FATURAMENTO", ids: [$("#id").val()] });
+    });
 });

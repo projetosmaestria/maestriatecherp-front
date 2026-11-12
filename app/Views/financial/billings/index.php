@@ -1,6 +1,10 @@
 <?= $this->extend('templates/admin_template') ?>
 
 <?= $this->section('content') ?>
+<?php
+// Etiquetas de faturamento: 112.01 Etiquetas - Faturamentos ou 033.11 Gerenciador > Etiquetas
+$avisoEtiquetas = has_permission('112.01') || has_permission('033.11') ? '' : bloqueio_permissao('033.11');
+?>
 
 <div class="content-header">
     <div class="container-fluid">
@@ -10,6 +14,9 @@
                 <?= botao_ajuda('saxweb-gerenciador-de-faturamentos', 'o gerenciador de faturamentos') ?>
                 <button type="button" class="btn btn-outline-danger" <?= $pode_excluir ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao('033.09') ?>>
                     <i class="fas fa-trash-alt mr-1"></i> Excluir selecionados
+                </button>
+                <button type="button" class="btn btn-outline-secondary" id="btnEtiquetas" <?= $avisoEtiquetas ?> title="Imprimir etiquetas das notas selecionadas (Parâmetros &gt; Configurações de etiquetas)">
+                    <i class="fas fa-tags mr-1"></i> Etiquetas
                 </button>
                 <div class="btn-group">
                     <button <?= bloqueio_permissao('033.05') ?> type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
@@ -36,6 +43,7 @@ $avisosAcoes = [
     'transmitir' => '033.20', 'xml' => '033.20', 'xml-cancelamento' => '033.20', 'email' => '033.20', 'pagar' => '115.01',
 ];
 $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bloqueio_permissao($codigos, 'data-aviso-' . $acao), array_keys($avisosAcoes), $avisosAcoes)));
+if ($avisoEtiquetas !== '') $atributosAvisos .= ' ' . bloqueio_permissao('033.11', 'data-aviso-etiquetas');
 ?>
 <div class="content tela" <?= $atributosAvisos ?>>
     <div class="container-fluid">

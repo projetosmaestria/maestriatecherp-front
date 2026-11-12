@@ -221,7 +221,7 @@
                                                     <div class="d-flex justify-content-between align-items-start mb-2">
                                                         <div>
                                                             <h6 class="font-weight-bold text-dark mb-1">
-                                                                <i class="fas fa-box text-success mr-1"></i> Habilitar Separação por Caixa
+                                                                <i class="fas fa-box text-success mr-1"></i> Separação com carrinho obrigatória
                                                             </h6>
                                                             <span class="badge badge-light border text-muted">Vínculo de Logística</span>
                                                         </div>
@@ -231,7 +231,7 @@
                                                         </div>
                                                     </div>
                                                     <p class="text-muted small mb-0">
-                                                        Quando <b>habilitado</b>, exige a leitura do QR Code do caixa ou carrinho antes de iniciar a separação, vinculando o recipiente ao usuário logado e ao pedido com registro de histórico completo.
+                                                        <b>Sim:</b> o separador precisa ler o carrinho (caixa) no aplicativo de celular para começar a separação, e a conferência e a embalagem no SAX Separação começam pela leitura desse carrinho. <b>Não:</b> separa sem carrinho — o aplicativo não pede nem vincula carrinho e o SAX Separação separa pelo número do pedido.
                                                     </p>
                                                 </div>
                                             </div>
@@ -303,20 +303,20 @@
                                             </div>
                                         </div>
 
-                                        <!-- Card: Grid de Status Permitidos para Separação no Aplicativo -->
+                                        <!-- Card: Status disponíveis para separação no aplicativo de celular (empresa_param_status_separacao) -->
                                         <div class="col-12 mb-3 card-parametro-app">
                                             <div class="card border shadow-none">
                                                 <div class="card-header bg-light py-2">
                                                     <div class="d-flex justify-content-between align-items-center">
                                                         <h6 class="font-weight-bold text-dark mb-0">
-                                                            <i class="fas fa-list-ol text-primary mr-1"></i> Status Visíveis para Separação no Aplicativo
+                                                            <i class="fas fa-list-ol text-primary mr-1"></i> Status disponíveis para separação (aplicativo de celular)
                                                         </h6>
                                                         <span class="badge badge-primary" id="badge_total_status_separacao">0 configurados</span>
                                                     </div>
                                                 </div>
                                                 <div class="card-body">
                                                     <p class="text-muted small mb-3">
-                                                        Defina abaixo quais status de pedidos devem ser mostrados na lista de separação do aplicativo. Se a lista estiver vazia, todos os pedidos liberados serão exibidos.
+                                                        Status dos pedidos que aparecem para separar (buscar os produtos no estoque) na lista do aplicativo de celular. Se a lista estiver vazia, todos os pedidos liberados aparecem. A conferência e a embalagem no SAX Separação seguem a lista de status para conferência, abaixo.
                                                     </p>
                                                     
                                                     <div class="row align-items-end mb-3">
@@ -343,6 +343,58 @@
                                                                 </tr>
                                                             </thead>
                                                             <tbody id="tbody_status_separacao">
+                                                                <tr>
+                                                                    <td colspan="3" class="text-center text-muted py-3">
+                                                                        <i class="fas fa-info-circle mr-1"></i> Nenhum status restritivo configurado. Todos os pedidos liberados serão exibidos.
+                                                                    </td>
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Card: Status disponíveis para conferência no SAX Separação (empresa_param_status_conferencia) -->
+                                        <div class="col-12 mb-3 card-parametro-app">
+                                            <div class="card border shadow-none">
+                                                <div class="card-header bg-light py-2">
+                                                    <div class="d-flex justify-content-between align-items-center">
+                                                        <h6 class="font-weight-bold text-dark mb-0">
+                                                            <i class="fas fa-clipboard-check text-primary mr-1"></i> Status disponíveis para conferência (SAX Separação)
+                                                        </h6>
+                                                        <span class="badge badge-primary" id="badge_total_status_conferencia">0 configurados</span>
+                                                    </div>
+                                                </div>
+                                                <div class="card-body">
+                                                    <p class="text-muted small mb-3">
+                                                        Status dos pedidos que aparecem para conferir e embalar no SAX Separação (Windows), na lista e na busca pelo número do pedido. Se a lista estiver vazia, todos os pedidos liberados aparecem. F4 mostra também os outros status; abrir um deles exige a permissão 580.04 (Separar pedido fora dos status disponíveis). A conferência pela leitura de um carrinho já separado no celular não depende destes status.
+                                                    </p>
+                                                    
+                                                    <div class="row align-items-end mb-3">
+                                                        <div class="col-md-8 col-12 mb-2 mb-md-0">
+                                                            <label class="font-weight-bold small text-muted">Selecionar Status para Adicionar:</label>
+                                                            <select class="form-control" id="select_adicionar_status_conferencia">
+                                                                <option value="">Selecione um status...</option>
+                                                            </select>
+                                                        </div>
+                                                        <div class="col-md-4 col-12">
+                                                            <button type="button" class="btn btn-outline-primary btn-block font-weight-bold" id="btnAdicionarStatusConferencia">
+                                                                <i class="fas fa-plus mr-1"></i> Adicionar Status ao Grid
+                                                            </button>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="table-responsive border rounded">
+                                                        <table class="table table-sm table-striped table-hover mb-0" id="tabela_status_conferencia">
+                                                            <thead class="thead-light">
+                                                                <tr>
+                                                                    <th style="width: 80px;" class="text-center">Código</th>
+                                                                    <th>Descrição do Status</th>
+                                                                    <th style="width: 100px;" class="text-center">Ações</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody id="tbody_status_conferencia">
                                                                 <tr>
                                                                     <td colspan="3" class="text-center text-muted py-3">
                                                                         <i class="fas fa-info-circle mr-1"></i> Nenhum status restritivo configurado. Todos os pedidos liberados serão exibidos.

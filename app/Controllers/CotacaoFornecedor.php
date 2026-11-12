@@ -169,6 +169,8 @@ class CotacaoFornecedor extends BaseController
                 'headers' => [
                     'Accept' => 'application/json',
                     'x-chave-front' => $chaveFront,
+                    // API própria de cliente com várias empresas no mesmo banco: a empresa do link
+                    'x-empresa' => $link['cnpj'] ?? '',
                     'x-ip-visitante' => $this->request->getIPAddress(),
                     'x-navegador-visitante' => mb_substr((string) $this->request->getUserAgent(), 0, 255),
                 ],

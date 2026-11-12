@@ -20,9 +20,20 @@ function controle(nivel, c, valor) {
             <label class="custom-control-label" for="${id}">${valor === "S" ? "Sim" : "Não"}</label>
         </div>`;
     }
-    if (c.tipo === "lista") {
+    // "transacao": transações da empresa vindas da API em `opcoes` (0 = em branco); sem `opcoes`, campo numérico
+    // "etiqueta_modelo": modelos de etiqueta de faturamento vindos da API em `opcoes` (0 = o modelo padrão)
+    const comLista = ["transacao", "etiqueta_modelo"].includes(c.tipo) && c.opcoes;
+    // "status_lista": vários status (códigos separados por vírgula; vazio = todos), opções vindas da API
+    if (c.tipo === "status_lista") {
+        const escolhidos = String(valor ?? "").split(",").filter(Boolean);
+        return `<select multiple class="form-control campo-parametro campo-parametro-multiplo" ${attrs} aria-label="${escapar(c.rotulo)}" data-placeholder="Todos os status">
+            ${Object.entries(c.opcoes || {}).map(([v, t]) => `<option value="${escapar(v)}" ${escolhidos.includes(String(v)) ? "selected" : ""}>${escapar(t)}</option>`).join("")}
+        </select>`;
+    }
+    if (c.tipo === "lista" || comLista) {
+        const atual = comLista && (valor === null || valor === undefined || valor === "") ? "0" : valor;
         return `<select class="form-control campo-parametro" ${attrs} aria-label="${escapar(c.rotulo)}">
-            ${Object.entries(c.opcoes).map(([v, t]) => `<option value="${escapar(v)}" ${String(v) === String(valor) ? "selected" : ""}>${escapar(t)}</option>`).join("")}
+            ${Object.entries(c.opcoes).map(([v, t]) => `<option value="${escapar(v)}" ${String(v) === String(atual) ? "selected" : ""}>${escapar(t)}</option>`).join("")}
         </select>`;
     }
     if (c.tipo === "texto") {
@@ -62,6 +73,7 @@ export function criarEditorParametros({ container, nivel, busca = null, vazio = 
                     </div>`).join("")}
                 </div>
             </div>`).join("") || '<p class="text-muted">Nenhum parâmetro neste nível.</p>');
+        if ($.fn.select2) $c.find(".campo-parametro-multiplo").select2({ width: "100%", placeholder: "Todos os status", allowClear: true });
         filtrar();
     }
 
@@ -81,7 +93,10 @@ export function criarEditorParametros({ container, nivel, busca = null, vazio = 
 
     $c.on("change input", ".campo-parametro", function () {
         const chave = $(this).data("chave");
-        atual[chave] = this.type === "checkbox" ? (this.checked ? "S" : "N") : $(this).val();
+        const v = $(this).val();
+        // Lista de vários valores (status): códigos em ordem, separados por vírgula
+        atual[chave] = this.type === "checkbox" ? (this.checked ? "S" : "N")
+            : Array.isArray(v) ? v.map(Number).sort((a, b) => a - b).join(",") : v;
         if (this.type === "checkbox") $(this).next("label").text(this.checked ? "Sim" : "Não");
     });
     if (busca) $(busca).on("input", filtrar);

@@ -163,6 +163,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('service_groups/edit/(:num)', 'Service_groups::edit/$1');
         $routes->get('service_groups/view/(:num)', 'Service_groups::view/$1');
         $routes->get('service_groups/exportar/(:alpha)', 'Service_groups::exportar/$1');
+        $routes->get('services', 'Services::index');
+        $routes->get('services/create', 'Services::create');
+        $routes->get('services/edit/(:num)', 'Services::edit/$1');
+        $routes->get('services/view/(:num)', 'Services::view/$1');
+        $routes->get('services/exportar/(:alpha)', 'Services::exportar/$1');
 
         $routes->get('service_types', 'Service_types::index');
         $routes->get('service_types/create', 'Service_types::create');
@@ -174,6 +179,48 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('products/create', 'Products::create');
         $routes->get('products/edit/(:num)', 'Products::edit/$1');
         $routes->get('products/view/(:num)', 'Products::view/$1');
+        $routes->get('standard_kits', 'Standard_kits::index');
+        $routes->get('standard_kits/create', 'Standard_kits::create');
+        $routes->get('standard_kits/edit/(:num)', 'Standard_kits::edit/$1');
+        $routes->get('standard_kits/view/(:num)', 'Standard_kits::view/$1');
+        $routes->get('standard_kits/exportar/(:alpha)', 'Standard_kits::exportar/$1');
+        $routes->get('commission_rules', 'Commission_rules::index');
+        $routes->get('commission_rules/create', 'Commission_rules::create');
+        $routes->get('commission_rules/edit/(:num)', 'Commission_rules::edit/$1');
+        $routes->get('commission_rules/view/(:num)', 'Commission_rules::view/$1');
+        $routes->get('commission_rules/exportar/(:alpha)', 'Commission_rules::exportar/$1');
+        $routes->get('characteristics', 'Characteristics::index');
+        $routes->get('characteristics/create', 'Characteristics::create');
+        $routes->get('characteristics/edit/(:num)', 'Characteristics::edit/$1');
+        $routes->get('characteristics/view/(:num)', 'Characteristics::view/$1');
+        $routes->get('characteristics/exportar/(:alpha)', 'Characteristics::exportar/$1');
+        $routes->get('product_classifications', 'Product_classifications::index');
+        $routes->get('product_classifications/create', 'Product_classifications::create');
+        $routes->get('product_classifications/edit/(:num)', 'Product_classifications::edit/$1');
+        $routes->get('product_classifications/view/(:num)', 'Product_classifications::view/$1');
+        $routes->get('product_classifications/exportar/(:alpha)', 'Product_classifications::exportar/$1');
+        $routes->get('localities', 'Localities::index');
+        $routes->get('localities/create', 'Localities::create');
+        $routes->get('localities/edit/(:num)', 'Localities::edit/$1');
+        $routes->get('localities/view/(:num)', 'Localities::view/$1');
+        $routes->get('localities/exportar/(:alpha)', 'Localities::exportar/$1');
+        $routes->get('os_types', 'Os_types::index');
+        $routes->get('os_types/create', 'Os_types::create');
+        $routes->get('os_types/edit/(:num)', 'Os_types::edit/$1');
+        $routes->get('os_types/view/(:num)', 'Os_types::view/$1');
+        $routes->get('os_types/exportar/(:alpha)', 'Os_types::exportar/$1');
+        $routes->get('product_labels', 'Product_labels::index');
+        $routes->get('product_labels/create', 'Product_labels::create');
+        $routes->get('product_labels/edit/(:num)', 'Product_labels::edit/$1');
+        $routes->get('product_labels/view/(:num)', 'Product_labels::view/$1');
+        $routes->get('product_labels/exportar/(:alpha)', 'Product_labels::exportar/$1');
+        $routes->get('product_models', 'Product_models::index');
+        $routes->get('product_models/create', 'Product_models::create');
+        $routes->get('product_models/edit/(:num)', 'Product_models::edit/$1');
+        $routes->get('product_models/view/(:num)', 'Product_models::view/$1');
+        $routes->get('product_models/exportar/(:alpha)', 'Product_models::exportar/$1');
+        $routes->get('products_bulk', 'Products_bulk::index');
+        $routes->get('products_bulk/exportar/(:alpha)', 'Products_bulk::exportar/$1');
         $routes->get('products/exportar/(:alpha)', 'Products::exportar/$1');
         $routes->get('products/estrutura/(:num)/(:alpha)', 'Products::estrutura/$1/$2');
         // Endereços das telas antigas de produtos e grades
@@ -407,6 +454,19 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('receipts/exportar/(:alpha)', 'Receipts::exportar/$1');
         $routes->get('receipts/recibo/(:num)', 'Receipts::recibo/$1');
 
+        // Descontos de duplicatas
+        $routes->get('bill_discounts', 'Bill_discounts::index');
+        $routes->get('bill_discounts/create', 'Bill_discounts::create');
+        $routes->get('bill_discounts/edit/(:num)', 'Bill_discounts::edit/$1');
+        $routes->get('bill_discounts/view/(:num)', 'Bill_discounts::view/$1');
+        $routes->get('bill_discounts/exportar/(:alpha)', 'Bill_discounts::exportar/$1');
+        $routes->get('bill_discounts/bordero/(:num)', 'Bill_discounts::bordero/$1');
+        $routes->get('bill_discounts/relatorio/(:num)', 'Bill_discounts::relatorio/$1');
+
+        // Links de pagamento (XKEY Pagamentos e PIX Sicredi)
+        $routes->get('payment_links', 'Payment_links::index');
+        $routes->get('payment_links/exportar/(:alpha)', 'Payment_links::exportar/$1');
+
         // Pagamentos (contas a pagar)
         $routes->get('payments', 'Payments::index');
         $routes->get('payments/create', 'Payments::create');
@@ -439,6 +499,41 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Financeiro > Cadastros > Alçadas de aprovação (1021): uma tela com abas; cadastros na API (/alcadas)
         $routes->get('approval_levels', 'Approval_levels::index');
         $routes->get('approval_levels/exportar/(:alpha)', 'Approval_levels::exportar/$1');
+
+        // Financeiro > Cadastros > Índice financeiro
+        $routes->get('financial_indexes', 'Financial_indexes::index');
+        $routes->get('financial_indexes/create', 'Financial_indexes::create');
+        $routes->get('financial_indexes/edit/(:num)', 'Financial_indexes::edit/$1');
+        $routes->get('financial_indexes/view/(:num)', 'Financial_indexes::view/$1');
+        $routes->get('financial_indexes/exportar/(:alpha)', 'Financial_indexes::exportar/$1');
+
+        // Financeiro > Cadastros > Despesas de viagem
+        $routes->get('travel_expenses', 'Travel_expenses::index');
+        $routes->get('travel_expenses/create', 'Travel_expenses::create');
+        $routes->get('travel_expenses/edit/(:num)', 'Travel_expenses::edit/$1');
+        $routes->get('travel_expenses/view/(:num)', 'Travel_expenses::view/$1');
+        $routes->get('travel_expenses/exportar/(:alpha)', 'Travel_expenses::exportar/$1');
+
+        // Financeiro > Cadastros > Feriados
+        $routes->get('holidays', 'Holidays::index');
+        $routes->get('holidays/create', 'Holidays::create');
+        $routes->get('holidays/edit/(:num)', 'Holidays::edit/$1');
+        $routes->get('holidays/view/(:num)', 'Holidays::view/$1');
+        $routes->get('holidays/exportar/(:alpha)', 'Holidays::exportar/$1');
+
+        // Financeiro > Cadastros > Cotação de sucata
+        $routes->get('scrap_quotes', 'Scrap_quotes::index');
+        $routes->get('scrap_quotes/create', 'Scrap_quotes::create');
+        $routes->get('scrap_quotes/edit/(:num)', 'Scrap_quotes::edit/$1');
+        $routes->get('scrap_quotes/view/(:num)', 'Scrap_quotes::view/$1');
+        $routes->get('scrap_quotes/exportar/(:alpha)', 'Scrap_quotes::exportar/$1');
+
+        // Financeiro > Cadastros > Redes e bandeiras
+        $routes->get('card_brands', 'Card_brands::index');
+        $routes->get('card_brands/create', 'Card_brands::create');
+        $routes->get('card_brands/edit/(:num)', 'Card_brands::edit/$1');
+        $routes->get('card_brands/view/(:num)', 'Card_brands::view/$1');
+        $routes->get('card_brands/exportar/(:alpha)', 'Card_brands::exportar/$1');
 
         // Conciliação bancária (extrato OFX/Open Finance e lançamentos)
         $routes->get('conciliations', 'Conciliations::index');
@@ -535,6 +630,20 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('stock_adjustments/create', 'Stock_adjustments::create');
         $routes->get('stock_adjustments/view/(:num)', 'Stock_adjustments::view/$1');
         $routes->get('stock_adjustments/exportar/(:alpha)', 'Stock_adjustments::exportar/$1');
+        $routes->get('stock_transfers', 'Stock_transfers::index');
+        $routes->get('stock_transfers/create', 'Stock_transfers::create');
+        $routes->get('stock_transfers/edit/(:num)', 'Stock_transfers::edit/$1');
+        $routes->get('stock_transfers/view/(:num)', 'Stock_transfers::view/$1');
+        $routes->get('stock_transfers/imprimir', 'Stock_transfers::imprimir');
+        $routes->get('stock_transfers/exportar/(:alpha)', 'Stock_transfers::exportar/$1');
+        // Compras e Estoque > Requisições (material para consumo, movinterno TIPO_MOV 'Q')
+        $routes->get('stock_requisitions', 'Stock_requisitions::index');
+        $routes->get('stock_requisitions/create', 'Stock_requisitions::create');
+        $routes->get('stock_requisitions/edit/(:num)', 'Stock_requisitions::edit/$1');
+        $routes->get('stock_requisitions/view/(:num)', 'Stock_requisitions::view/$1');
+        $routes->get('stock_requisitions/abrir/(:num)', 'Stock_requisitions::abrir/$1');
+        $routes->get('stock_requisitions/imprimir', 'Stock_requisitions::imprimir');
+        $routes->get('stock_requisitions/exportar/(:alpha)', 'Stock_requisitions::exportar/$1');
 
         $routes->get('addressing', 'Addressing::index');
         $routes->get('addressing/create', 'Addressing::create');
@@ -569,6 +678,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('boxes/history/(:num)', 'Boxes::history/$1');
 
         $routes->get('parameters', 'Parameters::index');
+        // Parâmetros > Configurações de etiquetas (modelos e editor; 085)
+        $routes->get('label_models', 'Label_models::index');
+        $routes->get('label_models/create', 'Label_models::create');
+        $routes->get('label_models/edit/(:num)', 'Label_models::edit/$1');
+        $routes->get('label_models/view/(:num)', 'Label_models::view/$1');
+        $routes->get('label_models/exportar/(:alpha)', 'Label_models::exportar/$1');
         $routes->get('user_log', 'UserLog::index');
         $routes->get('user_log/exportar/(:alpha)', 'UserLog::exportar/$1');
     });
@@ -606,6 +721,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('production_orders/duplicate/(:num)', 'ProductionOrders::duplicate/$1');
         $routes->get('production_orders/exportar/(:alpha)', 'ProductionOrders::exportar/$1');
         $routes->get('production_orders/relatorio/(:num)', 'ProductionOrders::relatorio/$1');
+        // PPCP > Previsão de carregamento (1028, recurso exclusivo: Config\Empresas 'previsao_carregamento')
+        $routes->get('loading_forecast', 'LoadingForecast::index');
+        $routes->get('loading_forecast/exportar/(:alpha)', 'LoadingForecast::exportar/$1');
+        $routes->get('loading_forecast/checklist', 'LoadingForecast::checklist');
         $routes->get('production_orders/etiquetas/(:num)', 'ProductionOrders::etiquetas/$1');
         $routes->get('operations_panel', 'OperationsPanel::index');
         $routes->match(['GET', 'POST'], 'operations_panel/etiqueta_retalho', 'OperationsPanel::etiquetaRetalho');
@@ -668,6 +787,17 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('properties/view/(:num)', 'Properties::view/$1');
         $routes->get('properties/exportar/(:alpha)', 'Properties::exportar/$1');
         $routes->get('properties/exportar/(:alpha)/(:alpha)', 'Properties::relatorio/$1/$2');
+        $routes->get('administration_contracts', 'Administration_contracts::index');
+        $routes->get('administration_contracts/create', 'Administration_contracts::create');
+        $routes->get('administration_contracts/edit/(:num)', 'Administration_contracts::edit/$1');
+        $routes->get('administration_contracts/view/(:num)', 'Administration_contracts::view/$1');
+        $routes->get('administration_contracts/exportar/(:alpha)', 'Administration_contracts::exportar/$1');
+        $routes->get('administration_contracts/documento/(:alpha)/(:num)', 'Administration_contracts::documento/$1/$2');
+        $routes->get('administration_extras', 'Administration_extras::index');
+        $routes->get('administration_extras/create', 'Administration_extras::create');
+        $routes->get('administration_extras/edit/(:num)', 'Administration_extras::edit/$1');
+        $routes->get('administration_extras/view/(:num)', 'Administration_extras::view/$1');
+        $routes->get('administration_extras/exportar/(:alpha)', 'Administration_extras::exportar/$1');
         $routes->get('activity_branches', 'Activity_branches::index');
         $routes->get('activity_branches/create', 'Activity_branches::create');
         $routes->get('activity_branches/edit/(:num)', 'Activity_branches::edit/$1');
@@ -678,6 +808,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('income_tax_tables/edit/(:num)', 'Income_tax_tables::edit/$1');
         $routes->get('income_tax_tables/view/(:num)', 'Income_tax_tables::view/$1');
         $routes->get('income_tax_tables/exportar/(:alpha)', 'Income_tax_tables::exportar/$1');
+        $routes->get('income_tax_reductions', 'Income_tax_reductions::index');
+        $routes->get('income_tax_reductions/create', 'Income_tax_reductions::create');
+        $routes->get('income_tax_reductions/edit/(:num)', 'Income_tax_reductions::edit/$1');
+        $routes->get('income_tax_reductions/view/(:num)', 'Income_tax_reductions::view/$1');
+        $routes->get('income_tax_reductions/exportar/(:alpha)', 'Income_tax_reductions::exportar/$1');
     });
 
     $routes->group('api', function($routes) {

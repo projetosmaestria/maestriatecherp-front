@@ -62,7 +62,7 @@ class Dashboard extends BaseController
      */
     public function index()
     {
-        $rotas = service('routes')->getRoutes('get');
+        $rotas = service('routes')->getRoutes('GET');
         $this->context['atalhos'] = array_values(array_filter(self::ATALHOS, fn($a) => self::telaExiste($a[0], $rotas)));
         $this->context['styles'] = ['/dist/css/telas_iniciais.css?' . @filemtime(FCPATH . 'dist/css/telas_iniciais.css')];
         $this->context['scripts'] = ['/plugins/chart.js/Chart.min.js'];

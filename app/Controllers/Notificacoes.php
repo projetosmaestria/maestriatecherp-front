@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Libraries\ArquivosGerados;
+use App\Libraries\CurlExportacao;
 use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
 use CodeIgniter\HTTP\RedirectResponse;
@@ -55,13 +56,17 @@ class Notificacoes extends BaseController
     public const LIMITE_IMEDIATO = 1000;
     private const ROTA_EXPORTACAO = '#^[a-z_]+(/[a-z_]+)*/exportar(/[a-z]+)?/(csv|xlsx|pdf)$#';
 
-    /** Controller, método e argumentos da rota GET de exportação (a mesma que o navegador usaria). */
+    /**
+     * Controller, método e argumentos da rota GET de exportação (a mesma que o navegador usaria): a rota explícita de
+     * Config/Routes.php ou, sem ela, a rota automática (autoRoute), como em general/providers/exportar/xlsx ->
+     * App\Controllers\General\Providers::exportar('xlsx'). Desde o CodeIgniter 4.5 os verbos das rotas são em maiúsculas.
+     */
     private function rotaExportacao(string $rota): ?array
     {
         if (!preg_match(self::ROTA_EXPORTACAO, $rota)) {
             return null;
         }
-        foreach (service('routes')->getRoutes('get') as $de => $para) {
+        foreach (service('routes')->getRoutes('GET') as $de => $para) {
             if (!is_string($para) || !preg_match('#^' . $de . '$#', $rota, $m)) {
                 continue;
             }
@@ -70,7 +75,15 @@ class Notificacoes extends BaseController
             $partes = explode('/', $resto);
             return ['\\' . $classe, array_shift($partes), $partes];
         }
-        return null;
+        // Rota automática: pastas e controller antes de "exportar" (com a inicial maiúscula, como o roteador)
+        [$caminho, $argumentos] = explode('/exportar/', $rota, 2);
+        $classe = '\\App\\Controllers\\' . implode('\\', array_map('ucfirst', explode('/', $caminho)));
+        // method_exists + público (is_callable com o nome da classe é falso para método de instância desde o PHP 8)
+        if (!class_exists($classe) || !is_subclass_of($classe, BaseController::class) || !method_exists($classe, 'exportar')
+            || !(new \ReflectionMethod($classe, 'exportar'))->isPublic()) {
+            return null;
+        }
+        return [$classe, 'exportar', explode('/', $argumentos)];
     }
 
     /**
@@ -82,7 +95,14 @@ class Notificacoes extends BaseController
     {
         $corpo = $this->request->getJSON(true) ?? [];
         $rota = trim((string) ($corpo['rota'] ?? ''), '/');
+        // Instalação em subpasta ou endereço base diferente do da página: a rota pode chegar com um prefixo
+        // (ex.: "subpasta/general/clients/exportar/xlsx"); descarta os segmentos do começo até achar a exportação.
+        $recebida = $rota;
+        while (!$this->rotaExportacao($rota) && strpos($rota, '/') !== false) {
+            $rota = substr($rota, strpos($rota, '/') + 1);
+        }
         if (!$this->rotaExportacao($rota)) {
+            log_message('error', 'Exportação em segundo plano não reconhecida: rota recebida "{rota}"', ['rota' => mb_substr($recebida, 0, 300)]);
             return $this->response->setStatusCode(422)->setJSON(['message' => 'Exportação não reconhecida.']);
         }
         $formato = strtoupper(substr($rota, strrpos($rota, '/') + 1));
@@ -140,6 +160,9 @@ class Notificacoes extends BaseController
             // Os mesmos filtros da tela, como se a exportação fosse aberta pelo navegador
             $this->request->setGlobal('get', (array) ($n->parametros->query ?? []));
             Exportacao::$destinoPadrao = $caminho;
+            // A tela pega o cliente compartilhado (Services::curlrequest): aqui ele espera a API sem o limite de 120 s
+            // do download na hora (o $this->curl desta classe continua o de antes)
+            \Config\Services::injectMock('curlrequest', CurlExportacao::criar(curl_opts()));
             $controller = new $classe();
             $controller->initController($this->request, service('response'), service('logger'));
             $retorno = $controller->{$metodo}(...$argumentos);
@@ -152,7 +175,11 @@ class Notificacoes extends BaseController
         } catch (\Throwable $e) {
             Exportacao::$destinoPadrao = null;
             log_message('error', 'Exportação em segundo plano ({id}): {erro}', ['id' => $id, 'erro' => $e->getMessage()]);
-            $erro = 'Erro inesperado ao gerar o arquivo. Tente novamente com mais filtros.';
+            $erro = stripos($e->getMessage(), 'timed out') !== false
+                ? 'O servidor demorou demais para enviar os dados. Tente novamente com mais filtros.'
+                : 'Erro inesperado ao gerar o arquivo. Tente novamente com mais filtros.';
+        } finally {
+            \Config\Services::resetSingle('curlrequest');
         }
 
         if ($erro === null) {

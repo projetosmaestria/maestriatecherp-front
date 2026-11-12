@@ -189,6 +189,10 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Clientes &gt; 1012 - Alterações dinâmicas de clientes',
                 'funcoes' => ['01' => ['usar as alterações dinâmicas de clientes', 'Acessar/Efetuar']],
             ],
+            '363' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 363 - Alteração dinâmica',
+                'funcoes' => ['01' => ['usar a alteração dinâmica de produtos', 'Acessar']],
+            ],
             '396' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Tabelas de preço &gt; 396 - Tabela Preços do Funcionario',
                 'funcoes' => ['01' => ['liberar tabelas de preço ao colaborador', 'Acessar']],
@@ -205,13 +209,18 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; 464 - Conta Corrente do Vendedor',
                 'funcoes' => ['01' => ['consultar a conta corrente do vendedor', 'Acessar']],
             ],
+            '015' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 015 - Padronizados', 'objeto' => 'padronizados'],
+            '079' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 079 - Características', 'objeto' => 'características de produtos'],
+            '058' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 058 - Tipos de O.S.', 'objeto' => 'tipos de OS'],
+            '369' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 369 - Localidades', 'objeto' => 'localidades'],
+            '360' => ['caminho' => 'Aba Venda e Faturamento &gt; 360 - Regras de aplicação de comissão', 'objeto' => 'regras de comissão'],
             '009' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 009 - Cadastro', 'objeto' => 'produtos', 'funcoes' => ['09' => ['incluir ou remover fotos de produtos', 'Foto'], '10' => ['ver produtos inativos', 'Ver produtos inativos'], '11' => ['ver os custos dos produtos', 'Visualizar custos'], '17' => ['alterar preços, nível e desconto máximo de produtos', 'Acessar a guia Custos Preços'], '22' => ['alterar preços e promoções de produtos', 'Preços/promoções do produto'],
                 '07' => ['ver os clientes que compraram o produto', 'Clientes que compraram este produto'], '12' => ['ver os fornecedores do produto', 'Fornecedores deste produto (baseado nas últimas compras)'],
                 '20' => ['ver as regras de ICMS do produto', 'Regras de tributação do ICMS aplicáveis a este produto'], '21' => ['duplicar produtos', 'Duplicar produto'], '08' => ['consultar a estrutura (composição) dos produtos', 'Subprodutos que compõe este produto'], '24' => ['alterar o custo médio pela composição', 'Alterar custo médio através da composição'],
                 '30' => ['ver as regras de IPI e II do produto', 'Regras de tributação do IPI e II aplicáveis a este produto'], '34' => ['ver a movimentação do produto', 'Movimentações'],
                 '23' => ['ver a distribuição do produto nos lotes e séries', 'Distribuição do produto nas(os) Séries/Lotes'], '27' => ['consultar o histórico (observações) do produto', 'Consultar observações'],
                 '28' => ['incluir observações no histórico do produto', 'Inserir observações'], '29' => ['excluir observações do histórico do produto', 'Excluir observações'],
-                '45' => ['ver os orçamentos com o produto', 'Consultar - Acesso Orçamentos']]],
+                '45' => ['ver os orçamentos com o produto', 'Consultar - Acesso Orçamentos'], '41' => ['usar a classificação de produtos', 'Classificação de Produtos']]],
             '300' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; Grades &gt; 300 - Cadastro', 'objeto' => 'grades de produtos'],
             '057' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; Grades &gt; 057 - Características', 'objeto' => 'características de grade'],
             '010' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 010 - Editoras / Marcas', 'objeto' => 'marcas de produtos'],
@@ -221,6 +230,7 @@ if (!function_exists('permissoes_grupos')) {
             '1003' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 1003 - Unidades de medida', 'objeto' => 'unidades de medida'],
             '1015' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 1015 - Ambientes', 'objeto' => 'ambientes'],
             '1016' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 1016 - Garantias', 'objeto' => 'garantias'],
+            '013' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Serviços &gt; 013 - Cadastro', 'objeto' => 'serviços', 'funcoes' => ['05' => ['exportar a lista de serviços', 'Relatórios'], '06' => ['ver os clientes que compraram o serviço', 'Clientes que compraram este serviço'], '07' => ['ver os fornecedores do serviço', 'Fornecedores deste serviço']]],
             '014' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Serviços &gt; 014 - Grupos', 'objeto' => 'grupos de serviços'],
             // Imobiliária > Cadastros > Tipos de administração (no desktop: 444 - Tipo de Loja/Box)
             '444' => ['caminho' => 'Aba Imobiliária &gt; Cadastros &gt; 444 - Tipo de Loja/Box', 'objeto' => 'tipos de administração'],
@@ -228,8 +238,17 @@ if (!function_exists('permissoes_grupos')) {
             '445' => ['caminho' => 'Aba Imobiliária &gt; Cadastros &gt; 445 - Box/Imóvel', 'objeto' => 'imóveis'],
             // Imobiliária > Cadastros > Ramos de atividade (no desktop: 446 - Ramo de atividade)
             '446' => ['caminho' => 'Aba Imobiliária &gt; Cadastros &gt; 446 - Ramo de atividade', 'objeto' => 'ramos de atividade'],
-            // Imobiliária > Cadastros > Tabela do imposto de renda - pessoa física (no desktop: 447 - Tabela IR PF)
-            '447' => ['caminho' => 'Aba Imobiliária &gt; Cadastros &gt; 447 - Tabela IR PF', 'objeto' => 'tabelas do imposto de renda'],
+            // Imobiliária > Cadastros > Tabela do imposto de renda - pessoa física e Tabela de isenção e redução do IR
+            // (no desktop as duas usam 447 - Tabela IR PF)
+            '447' => ['caminho' => 'Aba Imobiliária &gt; Cadastros &gt; 447 - Tabela IR PF', 'objeto' => 'tabelas do imposto de renda e de redução do IR'],
+            // Imobiliária > Contratos de administração (no desktop: 448 - Contrato de Adm)
+            '448' => [
+                'caminho' => 'Aba Imobiliária &gt; Contratos &gt; 448 - Contrato de Adm',
+                'objeto' => 'contratos de administração',
+                'funcoes' => ['06' => ['cancelar contratos de administração', 'Cancelar contrato'], '07' => ['duplicar contratos de administração', 'Duplicar contrato']],
+            ],
+            // Imobiliária > Contratos de administração > Lançamentos extras do proprietário (no desktop: 450 - Extras do Contrato de Adm)
+            '450' => ['caminho' => 'Aba Imobiliária &gt; Contratos &gt; 448 - Contrato de Administração &gt; 450 - Extras Contrato Administração', 'objeto' => 'lançamentos extras do proprietário'],
             '454' => ['caminho' => 'Aba Imobiliária &gt; Contratos &gt; 449 - Contrato de Locação &gt; 454 - Reajuste de Aluguel', 'objeto' => 'reajustes de aluguel'],
             '705' => ['caminho' => 'Aba Shopping &gt; Cadastros &gt; 705 - Histórico Box', 'objeto' => 'histórico do box'],
             // Compras / Estoque > Custos e preços (o desktop confere a 005 nos níveis; o SAX Web usa a 372)
@@ -297,6 +316,16 @@ if (!function_exists('permissoes_grupos')) {
             '1008' => ['caminho' => 'Aba PPCP &gt; Cadastro &gt; 1008 - Motivos de perda', 'objeto' => 'motivos de perda'],
             '1009' => ['caminho' => 'Aba PPCP &gt; Cadastro &gt; 1009 - Operadores', 'objeto' => 'operadores'],
             '1010' => ['caminho' => 'Aba PPCP &gt; Cadastro &gt; 1010 - Lotes de produção', 'objeto' => 'lotes de produção'],
+            // PPCP > Previsão de carregamento (recurso exclusivo previsao_carregamento, Config\Empresas)
+            '1028' => [
+                'caminho' => 'Aba PPCP &gt; Producao &gt; 1028 - Previsão de carregamento',
+                'objeto' => 'a previsão de carregamento',
+                'funcoes' => [
+                    '01' => ['consultar a previsão de carregamento', 'Consultar'],
+                    '02' => ['gerar o checklist de carregamento', 'Checklist de carregamento'],
+                    '03' => ['exportar a previsão de carregamento', 'Relatórios'],
+                ],
+            ],
             '087' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Legislações &gt; Federais &gt; 087 - Classificações fiscais', 'objeto' => 'classificações fiscais'],
             // O mesmo item 473 libera a Tabela Camex e a Tabela CEST
             '473' => [
@@ -399,6 +428,59 @@ if (!function_exists('permissoes_grupos')) {
             ],
             // Financeiro > Cadastros > Projetos (obras) (o desktop não tem permissão para o cadastro de projetos)
             '1023' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 1023 - Projetos (obras)', 'objeto' => 'projetos (obras)'],
+            // Financeiro > Cadastros > Índice financeiro (desktop: .01 Acessar, .02 Novo, .03 Alterar, .04 Excluir, .05 Relatórios)
+            '066' => [
+                'caminho' => 'Aba Financeiro &gt; Cadastros &gt; 066 - Índice financeiro',
+                'objeto' => 'índices financeiros',
+                'funcoes' => ['01' => ['acessar o cadastro de índices financeiros', 'Acessar']],
+            ],
+            // Financeiro > Cadastros > Despesas de viagem (desktop: só .01 Cadastra, .02 Altera, .03 Exclui; a consulta é livre)
+            '200' => [
+                'caminho' => 'Aba Financeiro &gt; Cadastros &gt; 200 - Despesas de Viagem',
+                'objeto' => 'despesas de viagem',
+                'funcoes' => [
+                    '01' => ['cadastrar despesas de viagem', 'Cadastra'],
+                    '02' => ['alterar despesas de viagem', 'Altera'],
+                    '03' => ['excluir despesas de viagem', 'Exclui'],
+                ],
+            ],
+            // Financeiro > Cadastros > Cotação de sucata (desktop: .01 Consulta, .02 Novo, .03 Alterar, .04 Excluir; sem Relatórios)
+            '717' => [
+                'caminho' => 'Aba Financeiro &gt; Cadastros &gt; 717 - Cotação de Sucata',
+                'objeto' => 'cotações de sucata',
+                'funcoes' => ['01' => ['consultar as cotações de sucata', 'Consulta']],
+            ],
+            // Financeiro > Cadastros > Redes e bandeiras de cartão (o desktop não tem permissão para a tela)
+            '1025' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 1025 - Redes e bandeiras de cartão', 'objeto' => 'redes e bandeiras de cartão'],
+            // Financeiro > Cadastros > Feriados (o desktop não tem permissão para a tela)
+            '1026' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 1026 - Feriados', 'objeto' => 'feriados'],
+            // Financeiro > Movimentação > Descontos de duplicatas (funções do desktop)
+            '129' => [
+                'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 129 - Descontos de duplicatas',
+                'objeto' => 'descontos de duplicatas',
+                'funcoes' => [
+                    '01' => ['consultar os descontos de duplicatas', 'Acessar'],
+                    '02' => ['cadastrar descontos de duplicatas', 'Novo'],
+                    '03' => ['alterar descontos de duplicatas', 'Alterar'],
+                    '04' => ['efetuar descontos de duplicatas', 'Efetuar'],
+                    '05' => ['estornar descontos de duplicatas', 'Estornar'],
+                    '06' => ['excluir descontos de duplicatas', 'Excluir'],
+                    '07' => ['imprimir o borderô e exportar os descontos de duplicatas', 'Imprimir'],
+                ],
+            ],
+            // Financeiro > Recebimentos > Links de pagamento (o desktop abre a consulta sem permissão)
+            '1027' => [
+                'caminho' => 'Aba Financeiro &gt; Recebimentos &gt; 1027 - Links de pagamento',
+                'objeto' => 'links de pagamento',
+                'funcoes' => [
+                    '01' => ['consultar os links de pagamento', 'Consultar'],
+                    '02' => ['atualizar a situação e efetivar links de pagamento', 'Atualizar situação e efetivar'],
+                    '03' => ['enviar links de pagamento ao cliente', 'Enviar ao cliente'],
+                    '04' => ['excluir links de pagamento', 'Excluir'],
+                    '05' => ['exportar os links de pagamento', 'Relatórios'],
+                    '06' => ['informar o cartão do pagamento de links de pagamento', 'Informar cartão do pagamento'],
+                ],
+            ],
             // Função "DRE" do desktop, no item 149 - Análise financeira
             '149' => [
                 'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 149 - Análise financeira',
@@ -476,7 +558,21 @@ if (!function_exists('permissoes_grupos')) {
                     '20' => ['transmitir, baixar o XML ou enviar por e-mail a nota fiscal eletrônica (NF-e)', 'Nota Fiscal Eletrônica (NF-e)'],
                     '17' => ['ver faturamentos de outros compradores/vendedores', 'Ver Faturamentos de outros compradores/vendedores'],
                     '43' => ['excluir faturamentos lançados antes de um balanço', 'Excluir Faturamento Lançado Anterior Ao Balanço'],
+                    '11' => ['imprimir etiquetas de faturamentos', 'Etiquetas'],
                 ],
+            ],
+            // Etiquetas (Parâmetros > Configurações de etiquetas e geração a partir de pedidos, faturamentos e caixas)
+            '085' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Configurações &gt; 085 - Configurações de etiquetas',
+                'objeto' => 'modelos de etiqueta',
+            ],
+            '322' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Utilitários &gt; Etiquetas &gt; 322 - Pedidos',
+                'funcoes' => ['01' => ['imprimir etiquetas de pedidos e das caixas da separação', 'Acessar']],
+            ],
+            '112' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Utilitários &gt; Etiquetas &gt; 112 - Faturamentos',
+                'funcoes' => ['01' => ['imprimir etiquetas de faturamentos', 'Acessar']],
             ],
             // Pagamentos (contas a pagar)
             '115' => [
@@ -557,6 +653,7 @@ if (!function_exists('permissoes_grupos')) {
                     '72' => ['vender abaixo do custo', 'Permitir venda abaixo do custo'],
                     '11' => ['aprovar orçamentos e ordens de serviço (transformar em pedido)', 'Finalizar'],
                     '53' => ['alterar o status de orçamentos, ordens de serviço e pedidos', 'Alterar status do orçamento'],
+                    '27' => ['imprimir etiquetas de pedidos e das caixas da separação', 'Etiquetas'],
                 ],
             ],
             // Vendas > Pedidos (cad_orca aprovados em diante)
@@ -643,6 +740,23 @@ if (!function_exists('permissoes_grupos')) {
                     '03' => ['exportar e imprimir os relatórios de acertos de estoque', 'Relatórios'],
                 ],
             ],
+            // 053 vale para as requisições e as transferências; Copiar usa o Novo (02) e Estornar o Cancelar (05)
+            '053' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; Movimentação interna &gt; 053 - Requisições e Transferências',
+                'funcoes' => [
+                    '01' => ['consultar as requisições e as transferências entre setores', 'Consultar'],
+                    '02' => ['incluir e copiar requisições e transferências entre setores', 'Novo'],
+                    '03' => ['alterar requisições e transferências entre setores', 'Alterar'],
+                    '04' => ['imprimir e exportar as requisições e as transferências entre setores', 'Relatórios'],
+                    '05' => ['cancelar, estornar e marcar como aguardando requisições e transferências entre setores', 'Cancelar'],
+                    '06' => ['efetuar requisições e transferências entre setores', 'Efetuar'],
+                    '07' => ['efetuar requisições e transferências com estoque insuficiente', 'Efetuar com estoque insuficiente na origem'],
+                    '08' => ['ver o custo no relatório da requisição e da transferência', 'Visualizar relatório com o custo médio do produto'],
+                    '09' => ['ver o preço de venda no relatório da requisição e da transferência', 'Visualizar relatório com o preço de venda do produto'],
+                    '11' => ['efetuar a transferência sendo o responsável', 'Efetuar transferência sendo o Responsável'],
+                    '12' => ['transferir sem informar a ordem de produção', 'Não Obrigatório informar ordem de produção para efetuar transferência entre setores'],
+                ],
+            ],
             '051' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; 051 - Produtos nos setores',
                 'funcoes' => [
@@ -671,6 +785,15 @@ if (!function_exists('permissoes_grupos')) {
                 'funcoes' => [
                     '01' => ['consultar o log de usuários', 'Acessar'],
                     '03' => ['emitir relatórios do log de usuários', 'Relatórios'],
+                ],
+            ],
+            // Separação de pedidos (SAX Separação no Windows e aplicativo): 580.04 é do SAX Web (script_separacao_fora_status_permissao.sql)
+            '580' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Venda &gt; 580 - Separação de Produtos',
+                'objeto' => 'a separação de pedidos',
+                'funcoes' => [
+                    '02' => ['encerrar a separação sem separar todos os produtos', 'Finalizar a separação de mercadorias sem separar todos os produtos do pedido'],
+                    '04' => ['separar pedidos fora dos status disponíveis para separação', 'Separar pedido fora dos status disponíveis'],
                 ],
             ],
             // Vendas > Relatórios gerenciais > Ocorrências da separação (log da aplicação SAX Separação)
