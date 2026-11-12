@@ -247,6 +247,8 @@ if (!function_exists('permissoes_grupos')) {
                 'objeto' => 'contratos de administração',
                 'funcoes' => ['06' => ['cancelar contratos de administração', 'Cancelar contrato'], '07' => ['duplicar contratos de administração', 'Duplicar contrato']],
             ],
+            // Imobiliária > Contratos de administração > Lançamentos extras do proprietário (no desktop: 450 - Extras do Contrato de Adm)
+            '450' => ['caminho' => 'Aba Imobiliária &gt; Contratos &gt; 448 - Contrato de Administração &gt; 450 - Extras Contrato Administração', 'objeto' => 'lançamentos extras do proprietário'],
             '454' => ['caminho' => 'Aba Imobiliária &gt; Contratos &gt; 449 - Contrato de Locação &gt; 454 - Reajuste de Aluguel', 'objeto' => 'reajustes de aluguel'],
             '705' => ['caminho' => 'Aba Shopping &gt; Cadastros &gt; 705 - Histórico Box', 'objeto' => 'histórico do box'],
             // Compras / Estoque > Custos e preços (o desktop confere a 005 nos níveis; o SAX Web usa a 372)

@@ -1539,7 +1539,7 @@
 				]],
 				['Contratos de administração', 'fa-file-signature', [
 					['Lista de contratos de administração', 'fa-list', 'realty/administration_contracts', '448.01', '\App\Controllers\Realty\Administration_contracts'],
-					['Lançamentos extras do proprietário', 'fa-plus-circle'],
+					['Lançamentos extras do proprietário', 'fa-plus-circle', 'realty/administration_extras', '450.01', '\App\Controllers\Realty\Administration_extras'],
 				]],
 				['Contratos de locação', 'fa-file-contract', [
 					['Lista de locações', 'fa-list'],
