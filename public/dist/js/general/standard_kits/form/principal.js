@@ -8,6 +8,7 @@ import { iniciarCaracteristicas, coletarCaracteristicas } from "./caracteristica
 import { iniciarFotos } from "./fotos.js";
 import { menuAcoes, ligarAcoes } from "../utils/acoes.js";
 import { seloAtivo } from "../utils/listagem.js";
+import { comTipo, ehServico, nomeItem, rota } from "../utils/tipo.js";
 
 /*
  * Padronizado (Novo, Alterar e Ver), como o TCad_Padronizado do desktop: dados, produtos (itens com tabela, unidade,
@@ -103,7 +104,7 @@ function validar(d) {
     const p = [];
     if (!d.descricao) p.push(["#descricao", "Descrição"]);
     if (!d.identificacao) p.push(["#identificacao", "Identificação"]);
-    if (!quantidadeItens()) p.push(["#btn_adicionar_item", "Ao menos um produto"]);
+    if (!quantidadeItens()) p.push(["#btn_adicionar_item", `Ao menos um ${nomeItem()}`]);
     if (!p.length) return true;
     p.forEach(([c]) => $(c).addClass("is-invalid"));
     Swal.fire({ icon: "warning", title: "Revise os campos", html: `<ul class="text-left mb-0">${p.map(([, t]) => `<li>${escapar(t)}</li>`).join("")}</ul>` }).then(() => $(p[0][0]).trigger("focus"));
@@ -114,7 +115,7 @@ async function salvar(modo, confirmarIdentificacao = false) {
     const d = coletar();
     if (!validar(d)) return;
     const $b = $("#btn_salvar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Gravando...');
-    const corpo = { ...d, confirmar_identificacao: confirmarIdentificacao };
+    const corpo = comTipo({ ...d, confirmar_identificacao: confirmarIdentificacao });
     const r = modo === "edit" ? await api_requisicao("PUT", `/padronizado_cadastro/${tela().data("id")}`, corpo) : await api_requisicao("POST", "/padronizado_cadastro/", corpo);
     $b.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
     if (!r.ok) {
@@ -128,12 +129,12 @@ async function salvar(modo, confirmarIdentificacao = false) {
     }
     alterado = false;
     toastr["success"](r.dados.message, "Sucesso");
-    setTimeout(() => (location.href = `${base()}/general/standard_kits/view/${r.dados.codigo}`), 700);
+    setTimeout(() => (location.href = `${base()}/${rota()}/view/${r.dados.codigo}`), 700);
 }
 
 export function iniciarFormulario(modo) {
     $(async function () {
-        const filtros = await api_get("/padronizado_cadastro/filtros").catch(() => null);
+        const filtros = await api_get("/padronizado_cadastro/filtros", comTipo()).catch(() => null);
         $("#origem").html(((filtros && filtros.origens) || [{ codigo: "0", texto: "0 - Nacional" }]).map((o) => `<option value="${o.codigo}">${escapar(o.texto)}</option>`).join(""));
         const caracteristicas = await api_get("/padronizado_cadastro/caracteristicas").then((r) => (r && r.data) || []).catch(() => []);
 
@@ -141,10 +142,12 @@ export function iniciarFormulario(modo) {
             const r = await api_requisicao("GET", `/padronizado_cadastro/${tela().data("id")}`);
             if (!r.ok || !r.dados) {
                 await avisarErroApi(r.status ? r : { status: 404, mensagem: "Padronizado não encontrado." }, "Padronizado não disponível");
-                location.href = `${base()}/general/standard_kits`;
+                location.href = `${base()}/${rota()}`;
                 return;
             }
             registro = r.dados;
+            // Padronizado do outro tipo (ex.: link do log): abre na tela certa (produtos ou serviços)
+            if ((registro.prod_serv === "S") !== ehServico()) { location.replace(`${base()}/general/${registro.prod_serv === "S" ? "service_kits" : "standard_kits"}/${modo}/${registro.codigo}`); return; }
             await preencher(registro);
             await iniciarItens({ lista: registro.itens, modo, aoAlterar: marcarAlterado });
             iniciarCaracteristicas({ caracteristicas: registro.caracteristicas, modo, aoAlterar: marcarAlterado });
@@ -169,7 +172,7 @@ export function iniciarFormulario(modo) {
 
         if (modo === "view") {
             $("#menu_padronizado").html(menuAcoes(registro));
-            ligarAcoes({ registro: () => registro, aoConcluir: () => { location.href = `${base()}/general/standard_kits`; } });
+            ligarAcoes({ registro: () => registro, aoConcluir: () => { location.href = `${base()}/${rota()}`; } });
             return;
         }
         $("#form-cadastro").on("click", "[data-busca]", function () { if (!$(this).prop("disabled")) BUSCAS[$(this).data("busca")](); });

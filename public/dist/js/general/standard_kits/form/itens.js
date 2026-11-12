@@ -2,12 +2,15 @@ import { api_get } from "../../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { buscarProduto } from "../../../helpers/buscas/produto.js";
+import { buscarServico } from "../../../helpers/buscas/servico.js";
 import { escapar, moeda, qtd } from "../../../helpers/acoes_registro.js";
+import { comTipo, ehServico, nomeItem } from "../utils/tipo.js";
 
 /*
  * Produtos do padronizado (grid de itens do CadPadronizado do desktop): produto, unidade de saída, tabela de preço,
  * quantidade, valor unitário (vem da tabela), desconto em % ou R$ e total. A regra do preço mínimo e a da tabela
- * aparecem na linha para os itens novos ou alterados (a API confere de novo ao salvar).
+ * aparecem na linha para os itens novos ou alterados (a API confere de novo ao salvar). Nos padronizados de serviços o
+ * item é um serviço: sem unidade e sem tabela, e o valor unitário vem do preço de venda do serviço.
  */
 
 let itens = [];
@@ -39,7 +42,7 @@ const alterado = (i) => !i.original || i.original !== chaveOriginal(i);
 
 /** Avisos da linha (só itens novos ou alterados, como a API). */
 function avisos(i) {
-    if (!alterado(i)) return [];
+    if (!alterado(i) || ehServico()) return [];
     const lista = [];
     const liquido = i.quantidade > 0 ? i.valor_total / i.quantidade : 0;
     if (!permissoes.pode_abaixo_minimo && i.preco_minimo !== null && i.preco_minimo !== undefined && liquido < i.preco_minimo - 0.005) {
@@ -59,21 +62,23 @@ function desenhar() {
     const total = r2(itens.reduce((s, i) => s + i.valor_total, 0));
     $("#total_itens").text(valor2(total));
     $("#valor_total").val(moeda(total));
-    $("#resumo_itens").text(itens.length ? `· ${itens.length} produto(s)` : "");
+    const nome = nomeItem();
+    $("#resumo_itens").text(itens.length ? `· ${itens.length} ${nome}(s)` : "");
     if (!itens.length) {
-        $("#lista_itens").html(`<tr><td colspan="10" class="text-muted">${leitura ? "Nenhum produto." : 'Nenhum produto ainda. Use "Adicionar produto".'}</td></tr>`);
+        $("#lista_itens").html(`<tr><td colspan="10" class="text-muted">${leitura ? `Nenhum ${nome}.` : `Nenhum ${nome} ainda. Use "Adicionar ${nome}".`}</td></tr>`);
         return;
     }
+    const servico = ehServico();
     $("#lista_itens").html(itens.map((i, n) => {
         const av = avisos(i);
         const d = leitura ? "disabled" : "";
         return `
         <tr data-indice="${n}">
             <td class="text-nowrap" data-rotulo="Item">${String(n + 1).padStart(3, "0")}</td>
-            <td class="item-produto"><div class="grid-titulo">${escapar(i.produto_nome)}</div><div class="grid-subtitulo">Cód. ${escapar(i.produto)}${i.preco_tabela !== null && i.preco_tabela !== undefined ? ` · tabela hoje ${moeda(i.preco_tabela)}` : ""}</div>
+            <td class="item-produto"><div class="grid-titulo">${escapar(i.produto_nome)}</div><div class="grid-subtitulo">Cód. ${escapar(i.produto)}${i.preco_tabela !== null && i.preco_tabela !== undefined ? ` · ${servico ? "preço" : "tabela"} hoje ${moeda(i.preco_tabela)}` : ""}</div>
                 ${av.length ? `<div class="item-aviso text-danger">${av.map(escapar).join("<br>")}</div>` : ""}</td>
-            <td data-rotulo="Unidade"><select class="form-control form-control-sm it-unidade" ${d}>${opcoesUnidade(i)}</select></td>
-            <td data-rotulo="Tabela"><select class="form-control form-control-sm it-tabela" ${d}>${opcoesTabela(i.tabela, i.tabela_nome)}</select></td>
+            ${servico ? "" : `<td data-rotulo="Unidade"><select class="form-control form-control-sm it-unidade" ${d}>${opcoesUnidade(i)}</select></td>
+            <td data-rotulo="Tabela"><select class="form-control form-control-sm it-tabela" ${d}>${opcoesTabela(i.tabela, i.tabela_nome)}</select></td>`}
             <td data-rotulo="Quantidade"><input class="form-control form-control-sm text-right it-quantidade" inputmode="decimal" value="${escapar(qtd(i.quantidade, 7))}" ${d}></td>
             <td data-rotulo="Unitário"><input class="form-control form-control-sm text-right it-unitario" inputmode="decimal" value="${valor2(i.valor_unitario)}" ${d}></td>
             <td data-rotulo="Desc. %"><input class="form-control form-control-sm text-right it-percentual" inputmode="decimal" value="${valor2(i.percentual_desconto)}" ${d}></td>
@@ -87,8 +92,17 @@ function desenhar() {
     }).join(""));
 }
 
+/** Serviço: o preço de venda atual (cad_serv.VALOR); com `aplicarPreco`, vira o unitário. */
+async function atualizarPrecoServico(i, aplicarPreco) {
+    const r = await api_requisicao("GET", `/padronizado_cadastro/servico_item?servico=${i.produto}`);
+    if (!r.ok) return avisarErroApi(r, "Não foi possível consultar o serviço");
+    Object.assign(i, { unidade: 0, tabela: 0, preco_minimo: null, preco_tabela: r.dados.preco });
+    if (aplicarPreco) { i.valor_unitario = r.dados.preco; recalcular(i, "percentual"); }
+}
+
 /** Busca na API o preço da tabela para a unidade e o preço mínimo; com `aplicarPreco`, troca o unitário. */
 async function atualizarPreco(i, aplicarPreco) {
+    if (ehServico()) return atualizarPrecoServico(i, aplicarPreco);
     const r = await api_requisicao("GET", `/padronizado_cadastro/produto_item?produto=${i.produto}&unidade=${i.unidade}&tabela=${i.tabela}`);
     if (!r.ok) return avisarErroApi(r, "Não foi possível consultar o produto");
     const p = r.dados;
@@ -98,13 +112,14 @@ async function atualizarPreco(i, aplicarPreco) {
 
 async function adicionar(produto) {
     if (itens.some((i) => Number(i.produto) === Number(produto.codigo))) {
-        toastr["warning"](`O produto ${produto.codigo} já está no item ${String(itens.findIndex((i) => Number(i.produto) === Number(produto.codigo)) + 1).padStart(3, "0")}.`);
+        toastr["warning"](`O ${nomeItem()} ${produto.codigo} já está no item ${String(itens.findIndex((i) => Number(i.produto) === Number(produto.codigo)) + 1).padStart(3, "0")}.`);
         return;
     }
-    const tabela = Number($("#tabela_padrao").val()) || permissoes.padrao || 0;
-    const item = { produto: Number(produto.codigo), produto_nome: produto.descricao || produto.nome || `Produto ${produto.codigo}`, unidade: 0, tabela, quantidade: 1, valor_unitario: 0, percentual_desconto: 0, valor_desconto: 0, original: null };
+    const tabela = ehServico() ? 0 : Number($("#tabela_padrao").val()) || permissoes.padrao || 0;
+    const item = { produto: Number(produto.codigo), produto_nome: produto.descricao || produto.nome || `${ehServico() ? "Serviço" : "Produto"} ${produto.codigo}`, unidade: 0, tabela, quantidade: 1, valor_unitario: 0, percentual_desconto: 0, valor_desconto: 0, original: null };
     await atualizarPreco(item, true);
-    if (item.valor_unitario === 0 && item.preco_tabela === null) toastr["info"]("O produto não tem preço nesta tabela: informe o valor unitário.");
+    if (!ehServico() && item.valor_unitario === 0 && item.preco_tabela === null) toastr["info"]("O produto não tem preço nesta tabela: informe o valor unitário.");
+    if (ehServico() && item.valor_unitario === 0) toastr["info"]("O serviço está sem preço de venda: informe o valor unitário.");
     recalcular(item);
     itens.push(item);
     desenhar();
@@ -128,7 +143,7 @@ export async function iniciarItens({ lista = [], modo, aoAlterar = () => {} }) {
     aoMudar = aoAlterar;
     itens = lista.map((i) => ({ ...i }));
     itens.forEach((i) => { i.original = chaveOriginal(i); });
-    if (!leitura) {
+    if (!leitura && !ehServico()) {
         const r = await api_get("/padronizado_cadastro/tabelas").catch(() => null);
         if (r && Array.isArray(r.data)) {
             tabelas = r.data;
@@ -169,13 +184,15 @@ export async function iniciarItens({ lista = [], modo, aoAlterar = () => {} }) {
         desenhar();
         aoMudar();
     });
-    $("#btn_adicionar_item").on("click", () => buscarProduto({ titulo: "Produto do padronizado", aoSelecionar: adicionar }));
+    $("#btn_adicionar_item").on("click", () => (ehServico()
+        ? buscarServico({ titulo: "Serviço do padronizado", aoSelecionar: adicionar })
+        : buscarProduto({ titulo: "Produto do padronizado", aoSelecionar: adicionar })));
     $("#btn_copiar_itens").on("click", () => abrirBusca({
-        titulo: "Copiar os produtos de outro padronizado", endpoint: "/padronizado_cadastro/", params: { mostrar_inativos: "1" }, placeholder: "Descrição, identificação ou código",
+        titulo: `Copiar os ${nomeItem()}s de outro padronizado`, endpoint: "/padronizado_cadastro/", params: comTipo({ mostrar_inativos: "1" }), placeholder: "Descrição, identificação ou código",
         item: (p) => ({ codigo: p.codigo, titulo: p.descricao, subtitulo: `${p.identificacao || ""} · ${p.qtd_itens} item(ns) · ${moeda(p.valor_total)}`, selo: p.ativo === "N" ? { texto: "Inativo", cor: "warning" } : null }),
         aoSelecionar: async (p) => {
             if (itens.length) {
-                const ok = await Swal.fire({ icon: "question", title: "Substituir os produtos?", text: `Os produtos deste padronizado serão trocados pelos do padronizado ${p.codigo} - ${p.descricao}.`, showCancelButton: true, confirmButtonText: "Substituir", cancelButtonText: "Voltar", confirmButtonColor: "#375265" });
+                const ok = await Swal.fire({ icon: "question", title: `Substituir os ${nomeItem()}s?`, text: `Os ${nomeItem()}s deste padronizado serão trocados pelos do padronizado ${p.codigo} - ${p.descricao}.`, showCancelButton: true, confirmButtonText: "Substituir", cancelButtonText: "Voltar", confirmButtonColor: "#375265" });
                 if (!ok.isConfirmed) return;
             }
             await copiarDe(p.codigo);

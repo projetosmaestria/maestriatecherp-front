@@ -413,6 +413,7 @@
 			<?php
 			$menu_open = in_array($controller, [
 				"\App\Controllers\General\Services",
+				"\App\Controllers\General\Service_kits",
 				"\App\Controllers\General\Service_groups",
 				"\App\Controllers\General\Service_types"
 			]);
@@ -430,6 +431,12 @@
 						<a <?= bloqueio_permissao('013.01') ?> href="<?= base_url('general/services') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Services") ? 'active' : '' ?>">
 							<i class="fas fa-wrench nav-icon"></i>
 							<p>Serviços</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('015.01') ?> href="<?= base_url('general/service_kits') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Service_kits") ? 'active' : '' ?>">
+							<i class="fas fa-toolbox nav-icon"></i>
+							<p>Serviços padronizados</p>
 						</a>
 					</li>
 					<li class="nav-item">

@@ -3,6 +3,7 @@ import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { formatarValor, prioridadeColuna } from "../../../helpers/colunas_grid.js";
 import { botaoMaisAcoes, escapar } from "../../../helpers/acoes_registro.js";
 import { menuAcoes } from "./acoes.js";
+import { rota } from "./tipo.js";
 
 /*
  * Grid de Venda e Faturamento > Cadastros > Padronizados, com as colunas escolhidas pelo usuário
@@ -18,7 +19,7 @@ function colunaAcoes(r) {
     const base = window.base_url || "";
     return `
         <div class="btn-group">
-            <a href="${base}/general/standard_kits/view/${r.codigo}" class="btn btn-sm btn-light border">Ver</a>
+            <a href="${base}/${rota()}/view/${r.codigo}" class="btn btn-sm btn-light border">Ver</a>
             ${botaoMaisAcoes(menuAcoes(r))}
         </div>`;
 }

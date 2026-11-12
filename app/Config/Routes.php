@@ -184,6 +184,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('standard_kits/edit/(:num)', 'Standard_kits::edit/$1');
         $routes->get('standard_kits/view/(:num)', 'Standard_kits::view/$1');
         $routes->get('standard_kits/exportar/(:alpha)', 'Standard_kits::exportar/$1');
+        $routes->get('service_kits', 'Service_kits::index');
+        $routes->get('service_kits/create', 'Service_kits::create');
+        $routes->get('service_kits/edit/(:num)', 'Service_kits::edit/$1');
+        $routes->get('service_kits/view/(:num)', 'Service_kits::view/$1');
+        $routes->get('service_kits/exportar/(:alpha)', 'Service_kits::exportar/$1');
         $routes->get('commission_rules', 'Commission_rules::index');
         $routes->get('commission_rules/create', 'Commission_rules::create');
         $routes->get('commission_rules/edit/(:num)', 'Commission_rules::edit/$1');

@@ -1,5 +1,6 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { itensMenu, escapar, base } from "../../../helpers/acoes_registro.js";
+import { rota } from "./tipo.js";
 
 /*
  * Menu "Mais ações" dos padronizados (linha da grid, prévia e tela do padronizado): ver, alterar, copiar para um novo
@@ -44,9 +45,9 @@ export function ligarAcoes({ registro = () => null, aoConcluir }) {
         const r = registro(codigo) || {};
         const url = (caminho) => { location.href = `${base()}/${caminho}`; };
         switch (acao) {
-            case "ver": return url(`general/standard_kits/view/${codigo}`);
-            case "alterar": return url(`general/standard_kits/edit/${codigo}`);
-            case "copiar": return url(`general/standard_kits/create?copiar=${codigo}`);
+            case "ver": return url(`${rota()}/view/${codigo}`);
+            case "alterar": return url(`${rota()}/edit/${codigo}`);
+            case "copiar": return url(`${rota()}/create?copiar=${codigo}`);
             case "excluir":
                 if (await excluir([codigo], `o padronizado ${r.descricao ? `"${r.descricao}"` : codigo}`)) aoConcluir({ excluido: true });
                 return;
