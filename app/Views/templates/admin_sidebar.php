@@ -1602,7 +1602,7 @@
 					['Lançamentos extras do proprietário', 'fa-plus-circle', 'realty/administration_extras', '450.01', '\App\Controllers\Realty\Administration_extras'],
 				]],
 				['Contratos de locação', 'fa-file-contract', [
-					['Lista de locações', 'fa-list'],
+					['Lista de locações', 'fa-list', 'realty/leases', '449.01', '\App\Controllers\Realty\Leases'],
 					['Lançamentos extras da locação', 'fa-plus-circle'],
 					['Faturamento de loja', 'fa-store'],
 					['Contratos de locação vencidos', 'fa-calendar-times'],

@@ -7,6 +7,8 @@ $avisosAcoes = [
     'importar' => '120.02', 'alterar' => '120.03', 'excluir' => '120.04', 'relatorios' => '120.05', 'conciliar' => '120.06', 'desconciliar' => '120.07',
     'detalhes' => '120.08', 'origem' => '120.09', 'data' => '120.10', 'documento' => '120.13', 'regras' => '122.03', 'transferencia' => '125.01',
     'receber' => '001.01', 'pagar' => '115.01', 'recebimentos' => '102.01',
+    // aba Saldos: informar e buscar saldo (120.02), excluir saldo informado à mão (120.04), recalcular saldos da conta (131.01)
+    'informar_saldo' => '120.02', 'excluir_saldo' => '120.04', 'recalcular' => '131.01',
 ];
 $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => bloqueio_permissao($codigo, 'data-aviso-' . $acao), array_keys($avisosAcoes), $avisosAcoes)));
 ?>
@@ -36,7 +38,18 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
     .conc-card .cc-valor { font-size: 1.125rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .conc-card .cc-acoes { display: flex; gap: 6px; margin-top: 10px; }
     .conc-card .cc-acoes .btn-confirmar { flex: 1 1 auto; min-height: 44px; font-weight: 600; }
+    /* aba Saldos: resumo, causas da prévia do dia e cartões do celular */
+    .sld-resumo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; }
+    .sld-causa { border: 1px solid var(--tn-borda, #e3e8ee); border-radius: 10px; padding: .5rem .65rem; margin-bottom: .5rem; }
+    .sld-itens { list-style: none; padding: 0; margin: .4rem 0; font-size: .85rem; }
+    .sld-itens li { padding: .25rem 0; border-top: 1px dashed #e5e9f0; }
+    .sld-cards { display: none; }
+    .sld-grade .badge { white-space: normal; text-align: left; }
+    .sld-card { cursor: pointer; }
+    @media (max-width: 991.98px) { .sld-resumo { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 767.98px) {
+        .sld-grade { display: none; }
+        .sld-cards { display: block; }
         #filtros-conciliacao .tn-segmentos { flex-wrap: wrap; }
         #filtros-conciliacao .tn-segmento { flex: 1 1 30%; white-space: nowrap; }
         .conc-extrato-grade { display: none; }
@@ -50,7 +63,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
         <header class="tela-cabecalho">
             <div class="tn-titulo">
                 <h1>Conciliação bancária</h1>
-                <p>Extrato do banco (arquivo OFX e Open Finance) e lançamentos da conta</p>
+                <p>Extrato do banco (arquivo OFX e Open Finance), lançamentos da conta e saldos dia a dia</p>
             </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-conciliacao-bancaria', 'a conciliação bancária') ?>
@@ -87,6 +100,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
                 <ul class="nav nav-tabs conc-abas mb-3" role="tablist">
                     <li class="nav-item"><a class="nav-link active" href="#" data-aba="extrato" role="tab" aria-selected="true"><i class="fas fa-file-invoice-dollar mr-1"></i> Extrato do banco</a></li>
                     <li class="nav-item"><a class="nav-link" href="#" data-aba="lancamentos" role="tab" aria-selected="false"><i class="fas fa-list mr-1"></i> Lançamentos da conta</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" data-aba="saldos" role="tab" aria-selected="false"><i class="fas fa-balance-scale mr-1"></i> Saldos</a></li>
                 </ul>
                 <form id="filtros-conciliacao" class="tela-filtros" onsubmit="return false" role="search">
                     <div class="form-group filtro-largo">
@@ -101,7 +115,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
                         <label for="filtro_data_final">Até</label>
                         <input type="date" id="filtro_data_final" class="form-control">
                     </div>
-                    <div class="form-group filtro-largo">
+                    <div class="form-group filtro-largo nao-saldos">
                         <label for="filtro_texto">Buscar</label>
                         <div class="campo-busca-icone">
                             <i class="fas fa-search" aria-hidden="true"></i>
@@ -133,6 +147,20 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
                             <option value="">Todas</option>
                             <option value="C">Entradas</option>
                             <option value="D">Saídas</option>
+                        </select>
+                    </div>
+                    <div class="form-group so-saldos d-none">
+                        <label for="filtro_so_diferenca">Mostrar</label>
+                        <select id="filtro_so_diferenca" class="form-control" data-segmentos>
+                            <option value="" selected>Todos os dias</option>
+                            <option value="1">Com diferença</option>
+                        </select>
+                    </div>
+                    <div class="form-group so-saldos d-none">
+                        <label for="filtro_comparar">Comparar com</label>
+                        <select id="filtro_comparar" class="form-control" data-segmentos>
+                            <option value="conciliado" selected>Conciliado</option>
+                            <option value="lancado">Lançado</option>
                         </select>
                     </div>
                     <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
@@ -167,7 +195,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
                 </div>
                 <div class="alert alert-warning mt-2 mb-0 d-none" id="aviso_listagem" role="status"></div>
                 <div class="border-top mt-3 pt-2">
-                    <div class="conc-saldos" id="barra_saldos" aria-live="polite"></div>
+                    <div class="conc-saldos nao-saldos" id="barra_saldos" aria-live="polite"></div>
                     <div class="conc-of mt-1" id="barra_open_finance"></div>
                 </div>
             </div>
@@ -195,6 +223,36 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
                 </div>
                 <div id="area_lancamentos" class="d-none">
                     <div id="grade_lancamentos"></div>
+                </div>
+                <div class="conc-selecao mb-2 so-saldos d-none">
+                    <span class="text-muted small" id="qtd_selecionados_saldos">Clique no dia para ver as causas da diferença</span>
+                    <button type="button" class="btn btn-outline-primary btn-sm ml-auto" <?= has_permission('120.02') ? 'id="btnInformarSaldo"' : bloqueio_permissao('120.02') ?> title="Informar o saldo do banco de um dia (extrato, internet banking)">
+                        <i class="fas fa-edit mr-1"></i> Informar saldo do banco
+                    </button>
+                    <button type="button" class="btn btn-outline-primary btn-sm" <?= has_permission('120.02') ? 'id="btnBuscarSaldo"' : bloqueio_permissao('120.02') ?>>
+                        <i class="fas fa-cloud-download-alt mr-1"></i> Buscar saldo agora
+                    </button>
+                </div>
+                <div id="area_saldos" class="d-none" aria-busy="false">
+                    <div class="sld-resumo mb-3" id="saldos_resumo" aria-live="polite"></div>
+                    <div class="alert alert-warning d-none" id="saldos_aviso_gravado" role="status"></div>
+                    <div class="sld-grade" id="grade_saldos"></div>
+                    <div class="sld-cards" id="cards_saldos"></div>
+                    <div class="secoes-recolhiveis mt-3">
+                        <div class="card mb-0">
+                            <div class="card-header p-0">
+                                <button class="btn btn-link btn-block text-left collapsed" type="button" data-toggle="collapse" data-target="#secao_saldos_informados" aria-expanded="false" aria-controls="secao_saldos_informados">
+                                    <i class="fas fa-university mr-1"></i> Saldos informados no período <span class="badge badge-light border" id="saldos_informados_qtd">0</span>
+                                </button>
+                            </div>
+                            <div id="secao_saldos_informados" class="collapse">
+                                <div class="card-body">
+                                    <p class="small text-muted">Pontos de partida do saldo do banco: arquivo OFX (contábil e disponível), Open Finance (disponível, lido depois de cada sincronização) e saldos informados à mão. Só o informado à mão pode ser excluído.</p>
+                                    <div id="saldos_informados"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

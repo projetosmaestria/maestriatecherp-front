@@ -323,6 +323,7 @@ $titulo = $duplicar ? 'Duplicar contrato de administração'
                                 <p class="ajuda mb-2">JPG, JPEG ou PDF de até 1,5 MB. O arquivo só é gravado ao salvar o contrato.</p>
                             <?php endif ?>
                             <div id="lista_anexos"></div>
+                            <div id="previa_anexo" class="mt-2 d-none text-center"></div>
                         </div>
                     </div>
                 </div>

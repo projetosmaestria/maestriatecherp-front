@@ -310,7 +310,7 @@ async function desfazer(linhas) {
     if (g) { toastr.success(g.message, "Conciliação"); ctx.recarregar(); }
 }
 
-function historico(tabelaNome, registroId, titulo) {
+export function historico(tabelaNome, registroId, titulo) {
     const modelo = document.getElementById("modelo_historico");
     if (!modelo) return Swal.fire({ icon: "info", title: "Histórico", text: "O histórico de alterações aparece para quem tem a permissão de Parâmetros > Log de usuário (065.01)." });
     const $m = janela(titulo, "Quem alterou, quando e o que mudou", "modal-lg");
