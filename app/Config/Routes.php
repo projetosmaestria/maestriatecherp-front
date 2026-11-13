@@ -841,6 +841,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('administration_extras/edit/(:num)', 'Administration_extras::edit/$1');
         $routes->get('administration_extras/view/(:num)', 'Administration_extras::view/$1');
         $routes->get('administration_extras/exportar/(:alpha)', 'Administration_extras::exportar/$1');
+        $routes->get('leases', 'Leases::index');
+        $routes->get('leases/create', 'Leases::create');
+        $routes->get('leases/edit/(:num)', 'Leases::edit/$1');
+        $routes->get('leases/view/(:num)', 'Leases::view/$1');
+        $routes->get('leases/exportar/(:alpha)', 'Leases::exportar/$1');
         $routes->get('activity_branches', 'Activity_branches::index');
         $routes->get('activity_branches/create', 'Activity_branches::create');
         $routes->get('activity_branches/edit/(:num)', 'Activity_branches::edit/$1');

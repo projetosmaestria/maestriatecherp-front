@@ -252,6 +252,20 @@ if (!function_exists('permissoes_grupos')) {
             ],
             // Imobiliária > Contratos de administração > Lançamentos extras do proprietário (no desktop: 450 - Extras do Contrato de Adm)
             '450' => ['caminho' => 'Aba Imobiliária &gt; Contratos &gt; 448 - Contrato de Administração &gt; 450 - Extras Contrato Administração', 'objeto' => 'lançamentos extras do proprietário'],
+            // Imobiliária > Contratos de locação (no desktop: 449 - Contrato de Locação) e as ações do menu Mais ações
+            '449' => [
+                'caminho' => 'Aba Imobiliária &gt; Contratos &gt; 449 - Contrato de Locação',
+                'objeto' => 'contratos de locação',
+                'funcoes' => [
+                    '06' => ['cancelar, ativar ou desativar contratos de locação', 'Cancelar contrato'],
+                    '07' => ['duplicar contratos de locação', 'Duplicar contrato'],
+                    '08' => ['registrar observações nos contratos de locação', 'Registrar histórico de observações'],
+                    '09' => ['ver o histórico de observações dos contratos de locação', 'Visualizar histórico de observações'],
+                    '10' => ['alterar a contabilidade personalizada dos contratos de locação', 'Contabilidade personalizada'],
+                    '11' => ['alterar ou atualizar a Res Sperata', 'Alterar/Atualizar Res Sperata'],
+                    '12' => ['alterar o valor da parcela do contrato de locação', 'Alterar Valor da Parcela'],
+                ],
+            ],
             '454' => ['caminho' => 'Aba Imobiliária &gt; Contratos &gt; 449 - Contrato de Locação &gt; 454 - Reajuste de Aluguel', 'objeto' => 'reajustes de aluguel'],
             '705' => ['caminho' => 'Aba Shopping &gt; Cadastros &gt; 705 - Histórico Box', 'objeto' => 'histórico do box'],
             // Compras / Estoque > Custos e preços (o desktop confere a 005 nos níveis; o SAX Web usa a 372)
