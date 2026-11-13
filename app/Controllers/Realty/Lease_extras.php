@@ -192,7 +192,7 @@ class Lease_extras extends BaseController
             'Cód. serviço', 'Serviço', 'Parcela', 'Cobrança/desconto', 'Valor', 'Situação', 'Repassar', 'Somar na base do IR', 'Situação do repasse',
             'Ordem de aluguel', 'Observação']];
         foreach ($dados->data as $r) {
-            $linhas[] = [(int) $r->codigo, self::data($r->vencimento), (int) $r->locacao, (int) $r->locatario, self::locatario($r), (int) $r->filial,
+            $linhas[] = [(int) ($r->numero ?? $r->codigo), self::data($r->vencimento), (int) $r->locacao, (int) $r->locatario, self::locatario($r), (int) $r->filial,
                 $r->empresa_nome, (int) $r->imovel, $r->imovel_nome, (int) $r->servico, $r->servico_nome, (int) $r->parcela, $debCre($r), (float) $r->valor,
                 $situacao($r), $simNao($r->repassar), $simNao($r->soma_base_ir), $situacaoRepasse($r), $r->ordem ?: '', $r->observacao];
         }

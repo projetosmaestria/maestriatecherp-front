@@ -62,7 +62,7 @@ export function desenharResumo(r) {
                 <div class="pd-indicador"><small>Valor</small><strong>${valorDc(r)}</strong><small>${r.deb_cre === "D" ? "abate do aluguel" : "soma ao aluguel"}</small></div>
                 <div class="pd-indicador"><small>Vencimento</small><strong>${dataBr(r.vencimento)}</strong><small>parcela ${escapar(r.parcela)}</small></div>
             </div>
-            ${linha("Número", `<span class="grid-numero">${escapar(r.codigo)}</span>`)}
+            ${linha("Número", `<span class="grid-numero">${escapar(r.numero || r.codigo)}</span>`)}
             ${linha("Cobrança ou desconto", escapar(DEB_CRE[r.deb_cre === "D" ? "D" : "C"].explicacao))}
             ${linha("Serviço", escapar(`${r.servico} - ${r.servico_nome}`))}
             ${linha("Imóvel", escapar(`${String(r.imovel).padStart(4, "0")} / ${r.imovel_nome || ""}${r.tipo_imovel === "S" ? " (sub-box)" : ""}`))}
