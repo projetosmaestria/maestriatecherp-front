@@ -791,6 +791,12 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a <?= bloqueio_permissao('060.01') ?> href="<?= base_url('purchase/purchase_needs') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Purchase_needs") ? 'active' : '' ?>">
+							<i class="fas fa-cart-arrow-down nav-icon"></i>
+							<p>Necessidade de compra</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a <?= bloqueio_permissao('051.01') ?> href="<?= base_url('purchase/stock_movement') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Stock_movement") ? 'active' : '' ?>">
 							<i class="fas fa-boxes nav-icon"></i>
 							<p>Movimentação de Estoque</p>

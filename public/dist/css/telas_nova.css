@@ -324,8 +324,8 @@ body.tela-nova .painel-detalhe .badge {
     display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px;
     font-family: var(--tn-fonte); font-size: 0.7188rem; font-weight: 500; line-height: 1.6; letter-spacing: 0;
 }
-body.tela-nova :is(.tela, .painel-detalhe) :is(.badge-success, .badge-secondary, .badge-danger, .badge-warning, .badge-info) { border: 0; }
-body.tela-nova :is(.tela, .painel-detalhe) :is(.badge-success, .badge-secondary, .badge-danger, .badge-warning)::before {
+body.tela-nova :is(.tela, .painel-detalhe) :is(.badge-success, .badge-secondary, .badge-danger, .badge-warning, .badge-info, .badge-primary) { border: 0; }
+body.tela-nova :is(.tela, .painel-detalhe) :is(.badge-success, .badge-secondary, .badge-danger, .badge-warning, .badge-primary)::before {
     content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor;
 }
 body.tela-nova :is(.tela, .painel-detalhe) .badge-success { background: #e7f5ec; color: var(--tn-ok); }
@@ -333,6 +333,8 @@ body.tela-nova :is(.tela, .painel-detalhe) .badge-secondary { background: #eef1f
 body.tela-nova :is(.tela, .painel-detalhe) .badge-danger { background: #fdecea; color: var(--tn-erro); }
 body.tela-nova :is(.tela, .painel-detalhe) .badge-warning { background: #fff4e5; color: #9a5b00; }
 body.tela-nova :is(.tela, .painel-detalhe) .badge-info { background: var(--tn-claro); color: var(--tn-principal); }
+/* Azul entre o amarelo de "aguardando" e o verde de "concluído" (ex.: solicitação "Em compra") */
+body.tela-nova :is(.tela, .painel-detalhe) .badge-primary { background: #e8f0fe; color: #1d4ed8; }
 body.tela-nova :is(.tela, .painel-detalhe) .badge-light { background: #f8fafb; color: var(--tn-texto-2); }
 
 /* Rodapé da grid: itens por página, total e paginação */

@@ -174,8 +174,21 @@ async function aprovar(o) {
     if (d.situacao === "EA" && d.aprovacao) {
         return Swal.fire({ icon: "info", title: "Orçamento já aprovado", html: `Este orçamento já foi aprovado em <b>${dataBr(d.aprovacao.data)}</b>${d.aprovacao.usuario ? ` por ${escapar(d.aprovacao.usuario)}` : ""}.<br>Para transformá-lo em pedido, use <b>Finalizar</b>.` });
     }
-    if (!(await confirmar({ titulo: `Aprovar o orçamento ${o.codigo}?`, texto: "Ele continua em aberto, marcado como aprovado; use Finalizar para transformá-lo em pedido.", botao: "Aprovar", cor: "#16a34a" }))) return;
-    await gravarVirandoPedido(URL(o.codigo, "/aprovar"), { origem: "web" }, "Não foi possível aprovar", o);
+    // Quem também pode finalizar (027.08) é perguntado logo depois de aprovar se já transforma o orçamento em pedido
+    const podeFinalizar = !avisoPermissao("finalizar");
+    const texto = podeFinalizar
+        ? "Ele fica em aberto, marcado como aprovado. Em seguida você pode finalizá-lo e transformá-lo em pedido."
+        : "Ele continua em aberto, marcado como aprovado; use Finalizar para transformá-lo em pedido.";
+    if (!(await confirmar({ titulo: `Aprovar o orçamento ${o.codigo}?`, texto, botao: "Aprovar", cor: "#16a34a" }))) return;
+    const dados = await gravarVirandoPedido(URL(o.codigo, "/aprovar"), { origem: "web" }, "Não foi possível aprovar", o);
+    // Aprovado e ainda em aberto (sem a conversão automática do parâmetro): oferece finalizar agora
+    if (!dados || !podeFinalizar || (dados.situacao || "EA") !== "EA") return;
+    const r = await Swal.fire({
+        icon: "question", title: "Finalizar e converter em pedido?",
+        html: `O orçamento <b>${escapar(o.codigo)}</b> foi aprovado.<br>Deseja finalizá-lo agora e transformá-lo em pedido de compra?`,
+        showCancelButton: true, confirmButtonText: "Finalizar e converter", cancelButtonText: "Agora não", confirmButtonColor: "#16a34a",
+    });
+    if (r.isConfirmed) await finalizar(o, { jaConfirmado: true });
 }
 
 async function reprovar(o) {
@@ -184,13 +197,13 @@ async function reprovar(o) {
     await gravar("POST", URL(o.codigo, "/reprovar"), { origem: "web", motivo }, "Não foi possível reprovar", o);
 }
 
-async function finalizar(o) {
+async function finalizar(o, { jaConfirmado = false } = {}) {
     const d = await resumo(o);
     if (!d) return;
     if (d.situacao !== "EA" || !d.aprovacao) {
         return Swal.fire({ icon: "info", title: "Finalizar", text: "Não é possível Finalizar um Orçamento Não Aprovado! Aprove o orçamento no SAX desktop (ou deixe o parâmetro de aprovação automática ligado) e finalize depois." });
     }
-    if (!(await confirmar({ titulo: "Finalizar o orçamento?", texto: `Tem certeza que deseja finalizar o orçamento ${o.codigo} e transformá-lo em pedido?`, botao: "Finalizar", cor: "#16a34a" }))) return;
+    if (!jaConfirmado && !(await confirmar({ titulo: "Finalizar o orçamento?", texto: `Tem certeza que deseja finalizar o orçamento ${o.codigo} e transformá-lo em pedido?`, botao: "Finalizar", cor: "#16a34a" }))) return;
     const corpo = { recalcular_vencimentos: false, atualizar_data_pedido: true, atualizar_previsao: false };
     const pergunta = async (t, html) => (await Swal.fire({ icon: "question", title: t, html, showCancelButton: true, confirmButtonText: "Sim", cancelButtonText: "Não", confirmButtonColor: "#758da6" })).isConfirmed;
     if (d.data_cadastro && d.data_cadastro < hoje() && d.parcelas.length) {

@@ -175,6 +175,8 @@ class Group_mesh extends BaseController
                 'rede'         => fn($c) => [['Rede/grupo', fn($r) => $r->nome, false], ['E-mail', fn($r) => $r->email ?? '', false]],
                 'centro_custo' => fn($c) => [['Centro de custo', $centro, false]],
                 'situacao'     => fn($c) => [['Situação', $situacao, false]],
+                // Miniatura da logo na grid: na planilha, se a rede tem logo
+                'logo'         => fn($c) => [['Tem logo', fn($r) => ($r->tem_logo ?? 'N') === 'S' ? 'Sim' : 'Não', false]],
             ]);
             if ($linhas) {
                 return $formato === 'csv'
@@ -193,6 +195,52 @@ class Group_mesh extends BaseController
         return $formato === 'csv'
             ? $exportacao->csv($arquivo, $linhas)
             : $exportacao->xlsx($arquivo, 'Redes e grupos', $linhas, $descricaoFiltros, [], 'C2');
+    }
+
+    /**
+     * Logo / imagem da rede (GET rede_grupo/:id/logo da API, que pede o token): repassada para o <img> da listagem, do
+     * cadastro e da Previsão de carregamento. Só imagens; 204 sem logo; ETag/304 e cache privado como a API devolve.
+     * GET general/group_mesh/logo/{id}?v={logo_versao}
+     */
+    public function logo($id)
+    {
+        // A imagem não usa a sessão: libera o bloqueio para as miniaturas da grid carregarem em paralelo
+        session_write_close();
+
+        $cabecalhos = [];
+        $etag = $this->request->getHeaderLine('If-None-Match');
+        if ($etag !== '') {
+            $cabecalhos['If-None-Match'] = $etag;
+        }
+        $versao = preg_replace('/\D/', '', (string) $this->request->getGet('v'));
+        $resposta = $this->curl->request('GET', 'rede_grupo/' . rawurlencode((string) $id) . '/logo', [
+            'http_errors' => false,
+            'headers' => $cabecalhos,
+            'query' => $versao !== '' ? ['v' => $versao] : [],
+        ]);
+
+        $status = $resposta->getStatusCode();
+        $tipo = strtolower(trim(explode(';', $resposta->getHeaderLine('Content-Type'))[0]));
+        // Cabeçalhos de cache da API (o último, quando vierem repetidos); sem os "no-cache" que a sessão do PHP põe
+        header_remove('Pragma');
+        header_remove('Expires');
+        foreach (['ETag', 'Last-Modified', 'Cache-Control'] as $cabecalho) {
+            $valor = $resposta->header($cabecalho);
+            if (is_array($valor)) {
+                $valor = end($valor);
+            }
+            if ($valor) {
+                $this->response->setHeader($cabecalho, $valor->getValueLine());
+            }
+        }
+        $this->response->setHeader('X-Content-Type-Options', 'nosniff');
+        if ($status === 304) {
+            return $this->response->setStatusCode(304)->setBody('');
+        }
+        if ($status !== 200 || !in_array($tipo, ['image/png', 'image/jpeg', 'image/gif', 'image/webp'], true)) {
+            return $this->response->setStatusCode($status === 404 ? 404 : 204)->setBody('');
+        }
+        return $this->response->setContentType($tipo, '')->setBody((string) $resposta->getBody());
     }
 
     private function tela(string $view) {

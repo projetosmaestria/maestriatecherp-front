@@ -2,10 +2,13 @@
 
 <?= $this->section('content') ?>
 <?php
-// Ações da tela: sem a permissão o botão aparece e o clique mostra o aviso
+// Ações da tela: sem a permissão o botão aparece e o clique mostra o aviso.
+// Edição na grid: survey = alterar Projetos (obras) 1023.03; data programada = alterar Ordem de Produção 424.03
 $atributosAvisos = implode(' ', array_filter([
     bloqueio_permissao('1028.02', 'data-aviso-checklist'),
     bloqueio_permissao('1028.03', 'data-aviso-exportar'),
+    bloqueio_permissao('1023.03', 'data-aviso-survey'),
+    bloqueio_permissao('424.03', 'data-aviso-programada'),
 ]));
 ?>
 
@@ -30,6 +33,11 @@ $atributosAvisos = implode(' ', array_filter([
     .pc-chip { font-size: .75rem; padding: .1rem .45rem; border-radius: 999px; border: 1px solid #d1d5db; background: #f9fafb; white-space: nowrap; }
     .pc-chip.ok { border-color: #a7d7b5; background: #ecf8ef; color: #1e7e34; }
     .pc-chip.pend { border-color: #f1d18a; background: #fff8e6; color: #8a5a00; }
+    /* Survey e data programada editáveis na grid (lápis discreto) */
+    .pc-editavel { cursor: pointer; font: inherit; }
+    .pc-chip.pc-editavel { font-size: .75rem; }
+    .pc-lapis { font-size: .65em; opacity: .45; }
+    .pc-editavel:hover .pc-lapis, .pc-editavel:focus .pc-lapis { opacity: 1; }
     .pc-cab-acoes { display: flex; align-items: center; gap: .35rem; margin-left: auto; }
     .pc-cab-acoes .pc-seta { transition: transform .15s; }
     .pc-pedido.aberto .pc-seta { transform: rotate(180deg); }
@@ -75,6 +83,11 @@ $atributosAvisos = implode(' ', array_filter([
                         <a class="dropdown-item btn-exportar" href="#" data-formato="xlsx"><i class="fas fa-file-excel text-success mr-2"></i>Planilha Excel (XLSX)</a>
                         <a class="dropdown-item btn-exportar" href="#" data-formato="csv"><i class="fas fa-file-csv text-secondary mr-2"></i>CSV</a>
                         <a class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item" href="#" id="btnPlanilhaCarregamento" title="Um bloco por pedido em cada dia, com as cores da rede (dealer), a partir da data &quot;Programada de&quot; (ou de hoje)">
+                            <i class="fas fa-truck-loading text-success mr-2"></i>Planilha de carregamento (Excel)
+                            <small class="d-block text-muted pl-4">Por dia, a partir de <span id="planilha_desde">hoje</span></small>
+                        </a>
                     </div>
                 </div>
                 <button type="button" class="btn btn-primary" id="btnChecklistSelecionados" <?= bloqueio_permissao('1028.02') ?> title="Checklist de carregamento dos pedidos marcados (até 10 por vez)">

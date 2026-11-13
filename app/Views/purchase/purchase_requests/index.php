@@ -6,6 +6,7 @@
 $avisosAcoes = [
     'alterar' => '343.03', 'atender' => '343.06', 'rejeitar' => '343.06', 'aguardar' => '343.06',
     'excluir' => '343.04', 'cotacao' => '029.02', 'abrir-cotacao' => '029.01', 'ver-produto' => '009.01', 'associar' => '343.03',
+    'vincular' => '343.03', 'desvincular' => '343.03', 'abrir-orcamento' => '027.01', 'abrir-pedido' => '028.01', 'ver-nota' => '033.01',
 ];
 $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bloqueio_permissao($codigos, 'data-aviso-' . $acao), array_keys($avisosAcoes), $avisosAcoes)));
 ?>
@@ -15,7 +16,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
         <header class="tela-cabecalho">
             <div class="tn-titulo">
                 <h1>Solicitações de compra</h1>
-                <p>Produtos e serviços pedidos pela equipe, do pedido até a cotação e o orçamento</p>
+                <p>Produtos e serviços pedidos pela equipe, da solicitação ao orçamento, ao pedido e à nota de entrada</p>
             </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-solicitacoes-de-compra', 'as solicitações de compra') ?>
@@ -71,8 +72,10 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
                     </div>
                     <div class="form-group">
                         <label for="filtro_situacao">Situação</label>
-                        <select id="filtro_situacao" class="form-control" data-segmentos>
-                            <option value="W" selected>Aguardando</option>
+                        <select id="filtro_situacao" class="form-control">
+                            <option value="W,C" selected title="Aguardando e em compra">Pendentes</option>
+                            <option value="W">Aguardando</option>
+                            <option value="C">Em compra</option>
                             <option value="A">Atendidas</option>
                             <option value="R">Rejeitadas</option>
                             <option value="todas">Todas</option>

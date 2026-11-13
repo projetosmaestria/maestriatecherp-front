@@ -24,12 +24,15 @@ class Purchase_requests extends BaseController
     private const PERMISSAO_ALTERAR = '343.03';
     private const PERMISSAO_RELATORIOS = '343.05';
 
-    private const ORDENACOES = ['codigo', 'data', 'produto', 'produto_codigo', 'quantidade', 'solicitante', 'data_expec_receb', 'empresa', 'cotacao', 'situacao', 'geracao', 'tipo'];
+    private const ORDENACOES = ['codigo', 'data', 'produto', 'produto_codigo', 'quantidade', 'solicitante', 'data_expec_receb', 'empresa', 'cotacao', 'situacao', 'geracao', 'tipo',
+        'compra_numero', 'compra_tipo', 'compra_situacao', 'compra_fornecedor', 'previsao_entrega', 'nota_entrada', 'data_atendimento', 'qtde_recebida'];
 
     public const TIPOS = ['P' => 'Produto', 'S' => 'Serviço'];
 
+    // Situação calculada pela API (situacao_calculada): "Em compra" entre aguardando e atendida
     public const SITUACOES = [
         'W' => ['Aguardando', '#f59e0b'],
+        'C' => ['Em compra', '#1d4ed8'],
         'A' => ['Atendida', '#16a34a'],
         'R' => ['Rejeitada', '#dc2626'],
     ];
@@ -162,9 +165,9 @@ class Purchase_requests extends BaseController
                 ['titulo' => 'Item (produto ou serviço)', 'largura' => '24%'],
                 ['titulo' => 'Quantidade', 'largura' => '10%', 'classe' => 'num'],
                 ['titulo' => 'Solicitante / empresa', 'largura' => '18%'],
-                ['titulo' => 'Data esperada', 'largura' => '9%'],
-                ['titulo' => 'Cotação', 'largura' => '7%', 'classe' => 'num'],
-                ['titulo' => 'Situação', 'largura' => '12%'],
+                ['titulo' => 'Data esperada', 'largura' => '8%'],
+                ['titulo' => 'Cotação', 'largura' => '6%', 'classe' => 'num'],
+                ['titulo' => 'Situação', 'largura' => '14%'],
             ];
             $linhas = array_map(fn($s) => [
                 self::numero($s),
@@ -175,7 +178,7 @@ class Purchase_requests extends BaseController
                 ['texto' => $s->solicitante_nome ?? '', 'sub' => $s->empresa ?: ('Empresa ' . $s->filial)],
                 self::data($s->data_expec_receb ?? null),
                 $s->cotacao ?? '',
-                ['texto' => self::situacao($s), 'cor' => self::SITUACOES[$s->situacao][1] ?? '#6b7280'],
+                ['texto' => self::SITUACOES[self::sc($s)][0] ?? self::sc($s), 'sub' => self::linhaSituacao($s), 'cor' => self::SITUACOES[self::sc($s)][1] ?? '#6b7280'],
             ], $dados->data);
             return $exportacao->pdf($arquivo, 'Relação de solicitações de compra', $colunas, $linhas, $descricaoFiltros, 'landscape');
         }
@@ -193,6 +196,16 @@ class Purchase_requests extends BaseController
                 'quantidade_unidade' => fn($c) => [['Quantidade', fn($o) => (float) ($o->quantidade ?? 0), false], ['Unidade', fn($o) => $o->unidade ?? '', true]],
                 'cotacao_ligada'     => fn($c) => [['Cotação', fn($o) => $o->cotacao ?? '', false]],
                 'situacao_solicitacao' => fn($c) => [['Situação', fn($o) => self::situacao($o), false]],
+                'compra_ligada'      => fn($c) => [
+                    ['Orçamento/pedido', fn($o) => $o->compra_numero ?? '', false],
+                    ['Orçamento ou pedido', fn($o) => $o->compra_tipo ?? '', false],
+                    ['Fornecedor da compra', fn($o) => $o->compra_fornecedor ?? '', true],
+                ],
+                'previsao_entrega'   => fn($c) => [['Previsão de entrega', fn($o) => self::data($o->previsao_entrega ?? null), false]],
+                'recebido'           => fn($c) => [
+                    ['Quantidade pedida', fn($o) => isset($o->compra->quantidade_pedida) ? (float) $o->compra->quantidade_pedida : '', false],
+                    ['Quantidade recebida', fn($o) => isset($o->compra->quantidade_recebida) ? (float) $o->compra->quantidade_recebida : '', false],
+                ],
                 'geracao'            => fn($c) => [['Origem', fn($o) => $o->geracao_nome ?? '', false]],
             ]);
             if ($linhas) {
@@ -204,7 +217,8 @@ class Purchase_requests extends BaseController
 
         $linhas = [[
             'Número', 'Data', 'Empresa', 'Solicitante', 'Tipo do item', 'Código do item', 'Item', 'Referência', 'Quantidade', 'Unidade',
-            'Data esperada', 'Cotação', 'Situação', 'Motivo da rejeição', 'Origem', 'Observação', 'Escopo do serviço', 'Local de execução',
+            'Data esperada', 'Cotação', 'Situação', 'Orçamento/pedido', 'Orçamento ou pedido', 'Fornecedor da compra', 'Previsão de entrega',
+            'Quantidade recebida', 'Nota de entrada', 'Atendida em', 'Motivo da rejeição', 'Origem', 'Observação', 'Escopo do serviço', 'Local de execução',
         ]];
         foreach ($dados->data as $s) {
             $servico = ($s->tipo ?? 'P') === 'S';
@@ -222,6 +236,13 @@ class Purchase_requests extends BaseController
                 self::data($s->data_expec_receb ?? null),
                 $s->cotacao ?? '',
                 self::situacao($s),
+                $s->compra_numero ?? '',
+                $s->compra_tipo ?? '',
+                $s->compra_fornecedor ?? '',
+                self::data($s->previsao_entrega ?? null),
+                isset($s->qtde_recebida) ? (float) $s->qtde_recebida : '',
+                $s->nota_entrada ?? '',
+                self::data($s->data_atendimento ?? null),
                 $s->motivo_rejeicao ?? '',
                 $s->geracao_nome ?? '',
                 $s->observacao ?? '',
@@ -231,7 +252,7 @@ class Purchase_requests extends BaseController
         }
         return $formato === 'csv'
             ? $exportacao->csv($arquivo, $linhas)
-            : $exportacao->xlsx($arquivo, 'Solicitações de compra', $linhas, $descricaoFiltros, [7, 8, 16, 17, 18], 'B2');
+            : $exportacao->xlsx($arquivo, 'Solicitações de compra', $linhas, $descricaoFiltros, [7, 8, 16, 23, 24, 25], 'B2');
     }
 
     /** Filtros e ordem da listagem vindos da URL. */
@@ -239,6 +260,7 @@ class Purchase_requests extends BaseController
     {
         $g = fn($nome) => trim((string) $this->request->getGet($nome));
         $data = fn($nome) => preg_match('/^\d{4}-\d{2}-\d{2}$/', $g($nome)) ? $g($nome) : '';
+        // Situação calculada (W, C, A, R; "W,C" = pendentes); sem nenhuma válida, todas
         $situacoes = array_values(array_intersect(explode(',', strtoupper($g('situacao'))), array_keys(self::SITUACOES)));
         $colunas = preg_match('/^[a-z_,]+$/', $g('colunas')) ? $g('colunas') : '';
         return [
@@ -276,7 +298,7 @@ class Purchase_requests extends BaseController
 
     private function descreverFiltros(array $f): string
     {
-        $nomes = ['W' => 'Aguardando', 'A' => 'Atendidas', 'R' => 'Rejeitadas'];
+        $nomes = ['W' => 'Aguardando', 'C' => 'Em compra', 'A' => 'Atendidas', 'R' => 'Rejeitadas'];
         $partes = [$f['situacao'] !== 'todas' ? implode(', ', array_map(fn($s) => $nomes[$s] ?? $s, explode(',', $f['situacao']))) : 'Todas as situações'];
         if ($f['tipo'] !== '') $partes[] = $f['tipo'] === 'S' ? 'Só serviços' : 'Só produtos';
         if ($f['filial'] !== '') $partes[] = 'Empresa ' . $f['filial'];
@@ -299,13 +321,30 @@ class Purchase_requests extends BaseController
         return implode(' · ', $partes);
     }
 
+    /** Situação calculada pela API (a gravada só se a API não mandar a calculada). */
+    private static function sc($s): string
+    {
+        return (string) ($s->situacao_calculada ?? $s->situacao ?? '');
+    }
+
+    /** Linha secundária: "pedido 8919 · entrega 17/06/2025", "nota 4-45085 · 30/06/2025", "pedido X cancelado" ou o motivo da rejeição. */
+    private static function linhaSituacao($s): string
+    {
+        $sc = self::sc($s);
+        if ($sc === 'R') {
+            return (string) ($s->motivo_rejeicao ?? '');
+        }
+        if ($sc === 'W') {
+            return (string) ($s->aviso_compra ?? '');
+        }
+        return (string) ($s->linha_situacao ?? '');
+    }
+
     private static function situacao($s): string
     {
-        $nome = self::SITUACOES[$s->situacao][0] ?? $s->situacao;
-        if (($s->situacao ?? '') === 'R' && !empty($s->motivo_rejeicao)) {
-            $nome .= ': ' . $s->motivo_rejeicao;
-        }
-        return $nome;
+        $nome = self::SITUACOES[self::sc($s)][0] ?? self::sc($s);
+        $linha = self::linhaSituacao($s);
+        return $linha !== '' ? $nome . ': ' . $linha : $nome;
     }
 
     /** Número exibido: o puro para produto e "S-12" para serviço. */

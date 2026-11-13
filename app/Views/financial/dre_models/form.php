@@ -142,6 +142,42 @@ $titulo = ['create' => 'Novo modelo de DRE', 'edit' => 'Editar modelo de DRE', '
                 </div>
             </div>
 
+            <!-- Filtros que o DRE Gerencial já preenche ao escolher este modelo -->
+            <div class="card mb-3" id="card-filtros-padrao">
+                <div class="card-header"><h2 class="card-title">Filtros padrão no DRE</h2></div>
+                <div class="card-body pb-1">
+                    <p class="ajuda mb-3">
+                        <i class="fas fa-info-circle mr-1"></i> Ao escolher este modelo no <b>DRE Gerencial</b>, os filtros de empresas, projetos e centros de custo
+                        já vêm preenchidos com o que estiver aqui. É só o preenchimento inicial: no DRE o usuário pode trocar ou limpar esses filtros antes de gerar.
+                        Deixe em branco para o DRE não mexer no filtro.
+                    </p>
+                    <div class="row">
+                        <div class="col-12 col-lg-4">
+                            <div class="form-group">
+                                <label for="filtro_empresas">Empresas</label>
+                                <select class="form-control" id="filtro_empresas" multiple <?= $bloqueio ?>></select>
+                                <div class="ajuda" id="ajuda_filtro_empresas">Só as empresas liberadas para você aparecem na lista.</div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-lg-4">
+                            <div class="form-group">
+                                <label for="filtro_projetos">Projetos</label>
+                                <select class="form-control" id="filtro_projetos" multiple <?= $bloqueio ?>></select>
+                            </div>
+                        </div>
+                        <div class="col-12 col-lg-4">
+                            <div class="form-group">
+                                <label for="filtro_centros_custo">Centros de custo</label>
+                                <select class="form-control" id="filtro_centros_custo" multiple <?= $bloqueio ?>></select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="campo-alerta d-none mb-3" id="filtros_padrao_indisponivel">
+                        <i class="fas fa-exclamation-triangle mr-1"></i> Os filtros padrão ainda não estão disponíveis nesta base: falta a atualização do banco de dados (peça ao suporte).
+                    </div>
+                </div>
+            </div>
+
             <?php if ($method != 'create'): ?>
                 <div class="secoes-recolhiveis mt-3">
                     <?= $this->include('includes/historico_alteracoes') ?>

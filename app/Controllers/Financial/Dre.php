@@ -59,6 +59,7 @@ class Dre extends BaseController
     /**
      * Exporta o DRE apurado (mesmos filtros da tela): XLSX, CSV ou PDF.
      * GET financial/dre/exportar/{xlsx|csv|pdf}?modelo=&de=&ate=&regime=&situacao=&filial=&projeto=&centro_custo=&transacoes=&custo=&descontar_devolucoes=
+     * (filial, projeto e centro_custo aceitam vários códigos separados por vírgula)
      */
     public function exportar($formato = 'xlsx')
     {
@@ -242,10 +243,16 @@ class Dre extends BaseController
             'Período: ' . $periodo,
             'Regime: ' . (self::REGIMES[$f->regime] ?? $f->regime),
             'Situação: ' . (self::SITUACOES[$f->situacao] ?? $f->situacao),
-            'Empresa: ' . (!empty($f->filial) ? $f->filial : (isset($f->filiais) && is_array($f->filiais) ? 'liberadas (' . implode(', ', $f->filiais) . ')' : 'todas')),
         ];
-        if (!empty($f->projeto)) $partes[] = 'Projeto: ' . $f->projeto;
-        if (!empty($f->centrosCusto)) $partes[] = 'Centros de custo: ' . implode(', ', (array) $f->centrosCusto);
+        // Nomes das empresas, projetos e centros de custo escolhidos (a API devolve em "rotulos")
+        $rotulos = $dre->rotulos ?? null;
+        $empresas = $rotulos && !empty($rotulos->empresas) ? (array) $rotulos->empresas : (array) ($f->empresas ?? []);
+        $partes[] = ($empresas !== [] ? (count($empresas) > 1 ? 'Empresas: ' : 'Empresa: ') . implode(', ', $empresas)
+            : 'Empresas: ' . (isset($f->filiais) && is_array($f->filiais) ? 'liberadas (' . implode(', ', $f->filiais) . ')' : 'todas'));
+        $projetos = $rotulos && !empty($rotulos->projetos) ? (array) $rotulos->projetos : (array) ($f->projetos ?? []);
+        if ($projetos !== []) $partes[] = (count($projetos) > 1 ? 'Projetos: ' : 'Projeto: ') . implode(', ', $projetos);
+        $centros = $rotulos && !empty($rotulos->centros_custo) ? (array) $rotulos->centros_custo : (array) ($f->centrosCusto ?? []);
+        if ($centros !== []) $partes[] = 'Centros de custo: ' . implode(', ', $centros);
         if (!empty($dre->cmv)) $partes[] = 'CMV: ' . (($f->custo ?? 'medio') === 'ultimo' ? 'último custo' : 'custo médio') . (($f->descontarDevolucoes ?? true) ? ', menos devoluções' : '');
         if ($baseNome !== '') $partes[] = '% sobre: ' . $baseNome;
         return implode(' · ', $partes);

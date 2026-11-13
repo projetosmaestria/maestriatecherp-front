@@ -93,6 +93,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('group_mesh/edit/(:num)', 'Group_mesh::edit/$1');
         $routes->get('group_mesh/view/(:num)', 'Group_mesh::view/$1');
         $routes->get('group_mesh/exportar/(:alpha)', 'Group_mesh::exportar/$1');
+        // Logo / imagem da rede (proxy da API, que pede o token; usada também na Previsão de carregamento)
+        $routes->get('group_mesh/logo/(:segment)', 'Group_mesh::logo/$1');
 
         $routes->get('activities', 'Activities::index');
         $routes->get('activities/create', 'Activities::create');
@@ -610,6 +612,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('purchase_requests/servico/edit/(:num)', 'Purchase_requests::editServico/$1');
         $routes->get('purchase_requests/servico/view/(:num)', 'Purchase_requests::viewServico/$1');
         $routes->get('purchase_requests/exportar/(:alpha)', 'Purchase_requests::exportar/$1');
+        // Necessidade de compra (060): listagem calculada na API, prévia e ações em lote
+        $routes->get('purchase_needs', 'Purchase_needs::index');
+        $routes->get('purchase_needs/exportar/(:alpha)', 'Purchase_needs::exportar/$1');
         // Custos e preços
         $routes->get('margin_levels', 'Margin_levels::index');
         $routes->get('margin_levels/create', 'Margin_levels::create');
@@ -743,6 +748,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('production_orders/relatorio/(:num)', 'ProductionOrders::relatorio/$1');
         // PPCP > Previsão de carregamento (1028, recurso exclusivo: Config\Empresas 'previsao_carregamento')
         $routes->get('loading_forecast', 'LoadingForecast::index');
+        $routes->get('loading_forecast/exportar/carregamento/xlsx', 'LoadingForecast::planilhaCarregamento');
         $routes->get('loading_forecast/exportar/(:alpha)', 'LoadingForecast::exportar/$1');
         $routes->get('loading_forecast/checklist', 'LoadingForecast::checklist');
         $routes->get('production_orders/etiquetas/(:num)', 'ProductionOrders::etiquetas/$1');

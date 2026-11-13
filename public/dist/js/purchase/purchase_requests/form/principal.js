@@ -6,9 +6,9 @@ import { escapar, dataBr, base } from "../../../helpers/acoes_registro.js";
 import { buscarProduto } from "../../../helpers/buscas/produto.js";
 import { buscarServico, textoServico } from "../../../helpers/buscas/servico.js";
 import { buscarColaborador, textoColaborador } from "../../../helpers/buscas/colaborador.js";
-import { SITUACOES } from "../utils/listagem.js";
-import { itensMenu, ligarAcoesSolicitacao, avisar } from "../utils/acoes.js";
-import "../utils/detalhe.js"; // abre os anexos (.abrir-anexo-servico)
+import { SITUACOES, situacaoDe } from "../utils/listagem.js";
+import { itensMenu, ligarAcoesSolicitacao, avisar, vincularCompra, desvincularCompra } from "../utils/acoes.js";
+import { htmlCompra, htmlFaturamento } from "../utils/detalhe.js"; // também abre os anexos (.abrir-anexo-servico)
 
 /*
  * Compras > Solicitações de compra: formulário único (create/edit/view) para produtos e serviços.
@@ -22,7 +22,9 @@ import "../utils/detalhe.js"; // abre os anexos (.abrir-anexo-servico)
  *     cotação). Tabela solic_servico, só da web.
  * Antes de gravar avisa (sem bloquear) se já há solicitação aguardando do mesmo produto ou serviço.
  * Editar: só aguardando e sem cotação; o tipo é fixo pela rota (purchase_requests/edit|view ou servico/edit|view).
- * Visualizar: andamento (situação, motivo, cotação, associação), Mais ações e o histórico.
+ * Visualizar: andamento (situação, motivo, cotação, associação), Compra (orçamento/pedido, fornecedor, previsão de entrega,
+ * recebido X de Y, com "Vincular a orçamento/pedido" e "Desvincular" — 343.03), Faturamento (notas de entrada do pedido),
+ * Mais ações e o histórico. A situação mostrada é a calculada pela API (aguardando, em compra, atendida, rejeitada).
  */
 
 const LIMITE_ANEXOS = 5;
@@ -454,9 +456,43 @@ async function salvar() {
 
 // ---------- Visualização ----------
 
+/** Aviso no topo: em compra no pedido X (fornecedor), entrega prevista; atendida pela nota; voltou a aguardar. */
+function textoAviso(s) {
+    const c = s.compra;
+    const sc = situacaoDe(s);
+    if (sc === "C" && c) {
+        const rotulo = c.tipo === "P" ? "pedido" : "orçamento";
+        return `<i class="fas fa-shopping-cart mr-1"></i>Em compra no ${rotulo} <b>${escapar(c.numero)}</b>${c.fornecedor_nome ? ` (${escapar(c.fornecedor_nome)})` : ""}${c.tipo === "O" && c.situacao === "EA" ? ", aguardando aprovação" : ""}${c.previsao_entrega ? `, entrega prevista para <b>${dataBr(c.previsao_entrega)}</b>${c.previsao_vencida ? ' <span class="badge badge-danger">vencida</span>' : ""}` : ""}${c.quantidade_recebida > 0 ? `; ${escapar(s.recebido_texto || "")}` : ""}.`;
+    }
+    if (sc === "A" && s.atendimento && s.atendimento.por_nota) return `<i class="fas fa-check-circle text-success mr-1"></i>Atendida em <b>${dataBr(s.atendimento.data)}</b> pela nota de entrada ${escapar(s.atendimento.nota || "")}${c ? ` do ${c.tipo === "P" ? "pedido" : "orçamento"} ${escapar(c.numero)}` : ""}.`;
+    if (sc === "W" && s.aviso_compra) return `<i class="fas fa-exclamation-triangle text-warning mr-1"></i>Voltou a aguardar: ${escapar(s.aviso_compra)}. Use <b>Mais ações &gt; Voltar para aguardando</b> para soltá-la e levar a outra cotação ou orçamento.`;
+    return "";
+}
+
+/** Cards Compra e Faturamento (visualização) e os botões Vincular/Desvincular. */
+function desenharCompra() {
+    const s = registro;
+    const c = s.compra;
+    const casasQtd = s.tipo === "S" ? 2 : casas;
+    const sc = situacaoDe(s);
+    const podeVincular = sc === "W" && s.situacao !== "R" && !s.em_cotacao && !(s.tipo === "S" && s.nao_cadastrado);
+    const podeDesvincular = !!(c && c.origem === "vinculo" && sc === "C");
+    const html = c ? htmlCompra(s, { casas: casasQtd, titulo: false })
+        : podeVincular ? '<p class="text-muted mb-2">Ainda não está em orçamento nem em pedido de compra. Leve a uma cotação ou use <b>Vincular a orçamento/pedido</b> quando a compra já foi feita sem cotação.</p>' : "";
+    $("#compra").html(html);
+    $("#card_compra").toggleClass("d-none", !html);
+    $("#btn_vincular").toggleClass("d-none", !podeVincular);
+    $("#btn_desvincular").toggleClass("d-none", !podeDesvincular);
+    const fat = htmlFaturamento(s, { casas: casasQtd, titulo: false });
+    $("#faturamento").html(fat);
+    $("#card_faturamento").toggleClass("d-none", !fat);
+    const aviso = textoAviso(s);
+    $("#aviso_situacao").html(aviso).toggleClass("d-none", !aviso);
+}
+
 function desenharAndamento() {
     const s = registro;
-    const [nome, cor] = SITUACOES[s.situacao] || [s.situacao_nome, "secondary"];
+    const [nome, cor] = SITUACOES[situacaoDe(s)] || [s.situacao_nome, "secondary"];
     const selos = [`<span class="badge badge-${cor} p-2">${escapar(nome)}</span>`];
     if (s.tipo === "S") selos.unshift('<span class="badge badge-info p-2">Serviço</span>');
     if (s.nao_cadastrado) selos.push('<span class="badge badge-warning p-2">Serviço não cadastrado</span>');
@@ -475,8 +511,13 @@ function desenharAndamento() {
     if (s.situacao === "R" && s.motivo_rejeicao) linhas.push(`<div class="col-12"><div class="form-group"><label>Motivo da rejeição</label><div class="text-danger" style="white-space:pre-line">${escapar(s.motivo_rejeicao)}</div></div></div>`);
     $("#andamento").html(`<div class="row">${linhas.join("")}</div>`);
     $("#card_andamento").removeClass("d-none");
+    if (s.situacao_gravada && s.situacao_gravada !== situacaoDe(s)) {
+        linhas.push(`<div class="col-12"><p class="ajuda mb-2">No SAX desktop esta solicitação aparece como <b>${escapar(String(s.situacao_gravada_nome || "").toLowerCase())}</b>: lá a situação não acompanha o pedido e a nota de entrada.</p></div>`);
+        $("#andamento").html(`<div class="row">${linhas.join("")}</div>`);
+    }
     $("#menu_mais_acoes").html(itensMenu(s));
     $("#btn_editar").toggleClass("d-none", !!s.bloqueio_alteracao);
+    desenharCompra();
 }
 
 async function carregarRegistro() {
@@ -555,9 +596,18 @@ export async function iniciarFormulario(modoTela) {
 
         if (modo === "view") {
             desenharAndamento();
+            const recarregar = async () => { if (await carregarRegistro()) { desenharItens(); desenharAndamento(); } };
             ligarAcoesSolicitacao({
-                alterou: async () => { if (await carregarRegistro()) { desenharItens(); desenharAndamento(); } },
+                alterou: recarregar,
                 excluiu: () => { location.href = `${base()}/purchase/purchase_requests`; },
+            });
+            $("#btn_vincular").on("click", async function () {
+                if ($(this).is("[data-sem-permissao]")) return;
+                if (await vincularCompra(registro)) recarregar();
+            });
+            $("#btn_desvincular").on("click", async function () {
+                if ($(this).is("[data-sem-permissao]")) return;
+                if (await desvincularCompra(registro)) recarregar();
             });
             return;
         }
