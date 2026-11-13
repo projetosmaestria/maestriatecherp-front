@@ -201,6 +201,21 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('discount_rules/edit/(:num)', 'Discount_rules::edit/$1');
         $routes->get('discount_rules/view/(:num)', 'Discount_rules::view/$1');
         $routes->get('discount_rules/exportar/(:alpha)', 'Discount_rules::exportar/$1');
+        $routes->get('sale_block_exceptions', 'Sale_block_exceptions::index');
+        $routes->get('sale_block_exceptions/create', 'Sale_block_exceptions::create');
+        $routes->get('sale_block_exceptions/edit/(:num)', 'Sale_block_exceptions::edit/$1');
+        $routes->get('sale_block_exceptions/view/(:num)', 'Sale_block_exceptions::view/$1');
+        $routes->get('sale_block_exceptions/exportar/(:alpha)', 'Sale_block_exceptions::exportar/$1');
+        $routes->get('sales_goals', 'Sales_goals::index');
+        $routes->get('sales_goals/create', 'Sales_goals::create');
+        $routes->get('sales_goals/edit/(:num)', 'Sales_goals::edit/$1');
+        $routes->get('sales_goals/view/(:num)', 'Sales_goals::view/$1');
+        $routes->get('sales_goals/exportar/(:alpha)', 'Sales_goals::exportar/$1');
+        $routes->get('vehicle_types', 'Vehicle_types::index');
+        $routes->get('vehicle_types/create', 'Vehicle_types::create');
+        $routes->get('vehicle_types/edit/(:num)', 'Vehicle_types::edit/$1');
+        $routes->get('vehicle_types/view/(:num)', 'Vehicle_types::view/$1');
+        $routes->get('vehicle_types/exportar/(:alpha)', 'Vehicle_types::exportar/$1');
         $routes->get('characteristics', 'Characteristics::index');
         $routes->get('characteristics/create', 'Characteristics::create');
         $routes->get('characteristics/edit/(:num)', 'Characteristics::edit/$1');
@@ -470,6 +485,13 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('receipts/view/(:num)', 'Receipts::view/$1');
         $routes->get('receipts/exportar/(:alpha)', 'Receipts::exportar/$1');
         $routes->get('receipts/recibo/(:num)', 'Receipts::recibo/$1');
+
+        // Recebimentos > Cobranças (113): carta de cobrança, 2ª via do boleto, duplicata, recibo e tipo de recebimento (API /cobranca)
+        $routes->get('collections', 'Collections::index');
+        $routes->get('collections/exportar/(:alpha)', 'Collections::exportar/$1');
+        $routes->post('collections/boleto', 'Collections::boleto');
+        $routes->post('collections/duplicata', 'Collections::duplicata');
+        $routes->post('collections/recibo', 'Collections::recibo');
 
         // Descontos de duplicatas
         $routes->get('bill_discounts', 'Bill_discounts::index');

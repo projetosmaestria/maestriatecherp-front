@@ -215,6 +215,8 @@ if (!function_exists('permissoes_grupos')) {
             '369' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 369 - Localidades', 'objeto' => 'localidades'],
             '360' => ['caminho' => 'Aba Venda e Faturamento &gt; 360 - Regras de aplicação de comissão', 'objeto' => 'regras de comissão'],
             '487' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 487 - Regras de desconto', 'objeto' => 'regras de desconto'],
+            '361' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 361 - Regras de liberação de venda', 'objeto' => 'exceções de bloqueio de vendas'],
+            '393' => ['caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; 393 - Metas de Vendas', 'objeto' => 'metas de vendas'],
             '009' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 009 - Cadastro', 'objeto' => 'produtos', 'funcoes' => ['09' => ['incluir ou remover fotos de produtos', 'Foto'], '10' => ['ver produtos inativos', 'Ver produtos inativos'], '11' => ['ver os custos dos produtos', 'Visualizar custos'], '17' => ['alterar preços, nível e desconto máximo de produtos', 'Acessar a guia Custos Preços'], '22' => ['alterar preços e promoções de produtos', 'Preços/promoções do produto'],
                 '07' => ['ver os clientes que compraram o produto', 'Clientes que compraram este produto'], '12' => ['ver os fornecedores do produto', 'Fornecedores deste produto (baseado nas últimas compras)'],
                 '20' => ['ver as regras de ICMS do produto', 'Regras de tributação do ICMS aplicáveis a este produto'], '21' => ['duplicar produtos', 'Duplicar produto'], '08' => ['consultar a estrutura (composição) dos produtos', 'Subprodutos que compõe este produto'], '24' => ['alterar o custo médio pela composição', 'Alterar custo médio através da composição'],
@@ -467,6 +469,15 @@ if (!function_exists('permissoes_grupos')) {
                     '05' => ['estornar descontos de duplicatas', 'Estornar'],
                     '06' => ['excluir descontos de duplicatas', 'Excluir'],
                     '07' => ['imprimir o borderô e exportar os descontos de duplicatas', 'Imprimir'],
+                ],
+            ],
+            // Financeiro > Recebimentos > Cobranças (desktop: ImprimeDuplicatas, funções do desktop)
+            '113' => [
+                'caminho' => 'Aba Financeiro &gt; Recebimentos &gt; Cobrança &gt; 113 - Bloquetos e arquivos de remessa para cobrança',
+                'objeto' => 'cobranças',
+                'funcoes' => [
+                    '01' => ['acessar as cobranças', 'Acessar'],
+                    '02' => ['alterar o tipo de recebimento dos títulos', 'Alterar tipo de recebimentos'],
                 ],
             ],
             // Financeiro > Recebimentos > Links de pagamento (o desktop abre a consulta sem permissão)

@@ -66,6 +66,7 @@
 				"\App\Controllers\General\Status",
 				"\App\Controllers\General\Drivers",
 				"\App\Controllers\General\Vehicles_brands",
+				"\App\Controllers\General\Vehicle_types",
 				"\App\Controllers\General\Vehicles_models",
 				"\App\Controllers\General\Vehicles",
 				"\App\Controllers\General\Transactions",
@@ -75,6 +76,8 @@
 				"\App\Controllers\General\Boxes",
 				"\App\Controllers\General\Commission_rules",
 				"\App\Controllers\General\Discount_rules",
+				"\App\Controllers\General\Sale_block_exceptions",
+				"\App\Controllers\General\Sales_goals",
 				"\App\Controllers\General\Localities",
 			]);
 			?>
@@ -151,6 +154,18 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a <?= bloqueio_permissao('361.01') ?> href="<?= base_url('general/sale_block_exceptions') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sale_block_exceptions") ? 'active' : '' ?>">
+							<i class="fas fa-unlock-alt nav-icon"></i>
+							<p>Exceções de bloqueio de vendas</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('393.01') ?> href="<?= base_url('general/sales_goals') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales_goals") ? 'active' : '' ?>">
+							<i class="fas fa-bullseye nav-icon"></i>
+							<p>Metas de vendas</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a <?= bloqueio_permissao('369.01') ?> href="<?= base_url('general/localities') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Localities") ? 'active' : '' ?>">
 							<i class="fas fa-map-marker-alt nav-icon"></i>
 							<p>Localidades</p>
@@ -186,6 +201,12 @@
 						<a <?= bloqueio_permissao('008.01') ?> href="<?= base_url('general/vehicles_models') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Vehicles_models") ? 'active' : '' ?>">
 							<i class="fas fa-car-side nav-icon"></i>
 							<p>Modelos de veículos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="<?= base_url('general/vehicle_types') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Vehicle_types") ? 'active' : '' ?>">
+							<i class="fas fa-truck-moving nav-icon"></i>
+							<p>Tipos de veículo</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -1124,6 +1145,7 @@
 				"\App\Controllers\Financial\Conciliations",
 				"\App\Controllers\Financial\Card_reconciliation",
 				"\App\Controllers\Financial\Title_grouping",
+				"\App\Controllers\Financial\Collections",
 				"\App\Controllers\Financial"
 			]);
 			?>
@@ -1140,6 +1162,12 @@
 						<a href="<?= base_url('financial/receipts') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Receipts") ? 'active' : '' ?>">
 							<i class="fas fa-download nav-icon"></i>
 							<p>Recebimentos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('113.01') ?> href="<?= base_url('financial/collections') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Collections") ? 'active' : '' ?>">
+							<i class="fas fa-envelope-open-text nav-icon"></i>
+							<p>Cobranças</p>
 						</a>
 					</li>
 					<li class="nav-item">
