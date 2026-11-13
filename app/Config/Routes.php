@@ -206,6 +206,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('sale_block_exceptions/edit/(:num)', 'Sale_block_exceptions::edit/$1');
         $routes->get('sale_block_exceptions/view/(:num)', 'Sale_block_exceptions::view/$1');
         $routes->get('sale_block_exceptions/exportar/(:alpha)', 'Sale_block_exceptions::exportar/$1');
+        $routes->get('sales_goals', 'Sales_goals::index');
+        $routes->get('sales_goals/create', 'Sales_goals::create');
+        $routes->get('sales_goals/edit/(:num)', 'Sales_goals::edit/$1');
+        $routes->get('sales_goals/view/(:num)', 'Sales_goals::view/$1');
+        $routes->get('sales_goals/exportar/(:alpha)', 'Sales_goals::exportar/$1');
         $routes->get('vehicle_types', 'Vehicle_types::index');
         $routes->get('vehicle_types/create', 'Vehicle_types::create');
         $routes->get('vehicle_types/edit/(:num)', 'Vehicle_types::edit/$1');
