@@ -93,7 +93,8 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
     </div>
 </div>
 
-<div class="content tela" <?= $atributosAvisos ?>>
+<?php // Filtros da tela guardados no navegador por empresa e usuário (continuar de onde parou em outra aba ou outro dia) ?>
+<div class="content tela" <?= $atributosAvisos ?> data-chave-filtros="<?= esc(empresa_cnpj() . ':' . (int) ((session()->get('user_data') ?? [])['id'] ?? 0), 'attr') ?>">
     <div class="container-fluid">
         <div class="card tn-card-filtros">
             <div class="card-body pb-2">
