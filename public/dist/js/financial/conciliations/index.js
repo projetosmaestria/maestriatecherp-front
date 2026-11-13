@@ -8,18 +8,22 @@ import { criarGradeExtrato, desenharCards } from "./utils/extrato.js";
 import { criarGradeLancamentos } from "./utils/lancamentos.js";
 import { ligarAcoes, confirmarLinhas, abrirLinha } from "./utils/acoes.js";
 import { abrirRegras } from "./utils/regras.js";
+import { criarAbaSaldos } from "./utils/saldos.js";
 
 /*
- * Financeiro > Conciliação bancária: abas Extrato do banco (OFX e Open Finance) e Lançamentos da conta, sempre por conta
+ * Financeiro > Conciliação bancária: abas Extrato do banco (OFX e Open Finance), Lançamentos da conta e Saldos (banco x
+ * sistema dia a dia, utils/saldos.js, sem filtro avançado), sempre por conta
  * e período. As sugestões vêm prontas da API (gravadas na linha); a confirmação em lote é tudo ou nada. Filtros, aba e
- * conta ficam no sessionStorage ("conciliacao_*"). Links do Log de usuário: ?linha=, ?lancamento=, ?regra=.
+ * conta ficam no sessionStorage ("conciliacao_*"). Links do Log de usuário: ?linha=, ?lancamento=, ?regra=, ?saldo=.
  */
 
 const CHAVE_FILTROS = "conciliacao_filtros";
 const CHAVE_AVANCADO = "conciliacao_filtro_avancado";
 const hoje = () => new Date().toLocaleDateString("en-CA");
 const somaDias = (iso, n) => { const d = new Date(`${iso}T12:00:00`); d.setDate(d.getDate() + n); return d.toLocaleDateString("en-CA"); };
-const PADRAO = () => ({ aba: "extrato", situacao: "pendentes", situacao_lanc: "pendentes", tipo: "", texto: "", data_inicial: somaDias(hoje(), -30), data_final: hoje() });
+const PADRAO = () => ({ aba: "extrato", situacao: "pendentes", situacao_lanc: "pendentes", tipo: "", texto: "", comparar: "conciliado", so_diferenca: "", data_inicial: somaDias(hoje(), -30), data_final: hoje() });
+const ABAS = ["extrato", "lancamentos", "saldos"];
+const TELA_COLUNAS = { extrato: "conciliacao_extrato", lancamentos: "conciliacao_lancamentos", saldos: "conciliacao_saldos" };
 
 const estado = {
     aba: "extrato", contas: [], openFinance: {}, ultimaResposta: null,
@@ -33,12 +37,14 @@ function ler(chave) { try { return JSON.parse(sessionStorage.getItem(chave) || "
 /** Filtros comuns + os da aba (sem o avançado). */
 function filtrosRapidos(aba = estado.aba) {
     const f = { conta: String($("#filtro_conta").val() || ""), data_inicial: $("#filtro_data_inicial").val(), data_final: $("#filtro_data_final").val(), texto: String($("#filtro_texto").val() || "").trim() };
+    if (aba === "saldos") return { conta: f.conta, data_inicial: f.data_inicial, data_final: f.data_final, comparar: $("#filtro_comparar").val() || "conciliado", so_diferenca: $("#filtro_so_diferenca").val() || "" };
     if (aba === "extrato") f.situacao = $("#filtro_situacao").val();
     else { f.situacao = $("#filtro_situacao_lanc").val(); f.tipo = $("#filtro_tipo").val(); }
     return f;
 }
 function filtros(aba = estado.aba) {
     const f = filtrosRapidos(aba);
+    if (aba === "saldos") return f;
     const d = estado.avancado[aba] && estado.avancado[aba].definicao();
     if (d) f.avancado = JSON.stringify(d);
     return f;
@@ -46,24 +52,29 @@ function filtros(aba = estado.aba) {
 export function contaAtual() { return estado.contas.find((c) => String(c.codigo) === String($("#filtro_conta").val())) || null; }
 
 function salvarFiltros() {
-    guardar(CHAVE_FILTROS, { aba: estado.aba, ...filtrosRapidos("extrato"), situacao_lanc: $("#filtro_situacao_lanc").val(), tipo: $("#filtro_tipo").val() });
+    guardar(CHAVE_FILTROS, { aba: estado.aba, ...filtrosRapidos("extrato"), situacao_lanc: $("#filtro_situacao_lanc").val(), tipo: $("#filtro_tipo").val(), comparar: $("#filtro_comparar").val(), so_diferenca: $("#filtro_so_diferenca").val() });
     guardar(CHAVE_AVANCADO, { extrato: estado.avancado.extrato && estado.avancado.extrato.estado(), lancamentos: estado.avancado.lancamentos && estado.avancado.lancamentos.estado() });
 }
 
 export function recarregar(manterPagina = false) {
     salvarFiltros();
-    const t = estado.tabelas[estado.aba];
     if (!$("#filtro_conta").val()) return;
+    if (estado.aba === "saldos") { estado.saldos.recarregar(); return; }
+    const t = estado.tabelas[estado.aba];
     if (t) t.ajax.reload(null, !manterPagina);
 }
 
 function trocarAba(aba) {
-    estado.aba = aba === "lancamentos" ? "lancamentos" : "extrato";
+    estado.aba = ABAS.includes(aba) ? aba : "extrato";
+    if (estado.aba !== "saldos" && estado.saldos) estado.saldos.fechar();
     $(".conc-abas .nav-link").each(function () { const a = $(this).data("aba") === estado.aba; $(this).toggleClass("active", a).attr("aria-selected", a ? "true" : "false"); });
     $(".so-extrato").toggleClass("d-none", estado.aba !== "extrato");
     $(".so-lancamentos").toggleClass("d-none", estado.aba !== "lancamentos");
     $("#area_extrato").toggleClass("d-none", estado.aba !== "extrato");
     $("#area_lancamentos").toggleClass("d-none", estado.aba !== "lancamentos");
+    $(".so-saldos").toggleClass("d-none", estado.aba !== "saldos");
+    $(".nao-saldos").toggleClass("d-none", estado.aba === "saldos");
+    $("#area_saldos").toggleClass("d-none", estado.aba !== "saldos");
     salvarFiltros();
     montarGrade(estado.aba);
 }
@@ -162,6 +173,11 @@ estado.lancamentos = new Map();
 
 function montarGrade(aba) {
     if (!estado.colunas[aba]) return;
+    if (aba === "saldos") {
+        estado.saldos.montar(colunasEscolhidas(estado.colunas.saldos));
+        if ($("#filtro_conta").val()) estado.saldos.recarregar();
+        return;
+    }
     if (estado.tabelas[aba]) { estado.tabelas[aba].destroy(); estado.tabelas[aba] = null; }
     const colunas = colunasEscolhidas(estado.colunas[aba]);
     if (aba === "extrato") {
@@ -260,9 +276,25 @@ export async function recalcularSugestoes() {
     recarregar(true);
 }
 
-/** Links do Log de usuário (financial/conciliations?linha=55 / ?lancamento=900 / ?regra=3). */
+/** Atalho da aba Saldos: abre a aba Extrato ou Lançamentos no dia e na situação. */
+function irPara(aba, { data, situacao }) {
+    $("#filtro_data_inicial").val(data); $("#filtro_data_final").val(data); $("#filtro_texto").val("");
+    if (aba === "extrato") $("#filtro_situacao").val(situacao || "pendentes");
+    else $("#filtro_situacao_lanc").val(situacao || "todos");
+    trocarAba(aba);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/** Links do Log de usuário (financial/conciliations?linha=55 / ?lancamento=900 / ?regra=3 / ?saldo=7). */
 async function abrirPeloLink() {
     const p = new URLSearchParams(location.search);
+    if (p.get("saldo")) {
+        const r = await api_requisicao("GET", `/conciliacao_bancaria/saldos/informados/${Number(p.get("saldo"))}`);
+        if (!r.ok) return avisarErroApi(r, "Saldo informado");
+        $("#filtro_conta").val(String(r.dados.conta.codigo));
+        $("#filtro_data_inicial").val(somaDias(r.dados.data, -15)); $("#filtro_data_final").val(somaDias(r.dados.data, 15) > hoje() ? hoje() : somaDias(r.dados.data, 15));
+        return trocarAba("saldos");
+    }
     if (p.get("regra")) return abrirRegras({ editar: Number(p.get("regra")), aoMudar: recalcularSugestoes });
     if (p.get("linha")) {
         const r = await api_requisicao("GET", `/conciliacao_bancaria/extrato/linhas/${Number(p.get("linha"))}`);
@@ -289,33 +321,38 @@ $(async function () {
     $("#filtro_data_inicial").val(salvos.data_inicial); $("#filtro_data_final").val(salvos.data_final);
     $("#filtro_texto").val(salvos.texto || ""); $("#filtro_situacao").val(salvos.situacao || "pendentes");
     $("#filtro_situacao_lanc").val(salvos.situacao_lanc || "pendentes"); $("#filtro_tipo").val(salvos.tipo || "");
+    $("#filtro_comparar").val(salvos.comparar || "conciliado"); $("#filtro_so_diferenca").val(salvos.so_diferenca || "");
     $("#data_conciliacao").val(hoje());
     criarAvancados();
     const av = ler(CHAVE_AVANCADO) || {};
-    const [ec, el] = await Promise.all([
-        carregarColunasGrid("conciliacao_extrato"), carregarColunasGrid("conciliacao_lancamentos"),
+    estado.saldos = criarAbaSaldos({ contaAtual, filtros: () => filtrosRapidos("saldos"), irPara });
+    const [ec, el, es] = await Promise.all([
+        carregarColunasGrid("conciliacao_extrato"), carregarColunasGrid("conciliacao_lancamentos"), carregarColunasGrid("conciliacao_saldos"),
         estado.avancado.extrato.restaurar(av.extrato || null), estado.avancado.lancamentos.restaurar(av.lancamentos || null), carregarContas(salvos.conta),
     ]);
     estado.colunas.extrato = ec;
     estado.colunas.lancamentos = el;
+    estado.colunas.saldos = es;
     ligarAcoes({ estado, recarregar: aposGravar, recalcular: recalcularSugestoes, contaAtual });
-    trocarAba(new URLSearchParams(location.search).get("lancamento") ? "lancamentos" : salvos.aba);
+    const link = new URLSearchParams(location.search);
+    trocarAba(link.get("lancamento") ? "lancamentos" : link.get("saldo") ? "saldos" : salvos.aba);
     abrirPeloLink();
 
     $(document).on("conc:selecao", atualizarSelecao);
     $(".conc-abas").on("click", ".nav-link", function (e) { e.preventDefault(); trocarAba($(this).data("aba")); });
     let temporizador = null;
     $("#filtro_texto").on("input", () => { clearTimeout(temporizador); temporizador = setTimeout(() => recarregar(), 350); });
-    $("#filtro_conta, #filtro_data_inicial, #filtro_data_final, #filtro_situacao, #filtro_situacao_lanc, #filtro_tipo").on("change", () => recarregar());
+    $("#filtro_conta, #filtro_data_inicial, #filtro_data_final, #filtro_situacao, #filtro_situacao_lanc, #filtro_tipo, #filtro_comparar, #filtro_so_diferenca").on("change", () => recarregar());
     $("#btnLimparFiltros").on("click", () => {
         const p = PADRAO();
-        estado.avancado[estado.aba].limpar();
+        if (estado.avancado[estado.aba]) estado.avancado[estado.aba].limpar();
+        $("#filtro_comparar").val(p.comparar); $("#filtro_so_diferenca").val(p.so_diferenca);
         $("#filtro_data_inicial").val(p.data_inicial); $("#filtro_data_final").val(p.data_final); $("#filtro_texto").val("");
         $("#filtro_situacao").val(p.situacao); $("#filtro_situacao_lanc").val(p.situacao_lanc); $("#filtro_tipo").val("");
         recarregar();
     });
     $("#btnColunasGrid").on("click", () => abrirSeletorColunas({
-        tela: estado.aba === "extrato" ? "conciliacao_extrato" : "conciliacao_lancamentos", estado: estado.colunas[estado.aba],
+        tela: TELA_COLUNAS[estado.aba], estado: estado.colunas[estado.aba],
         aoAplicar: () => montarGrade(estado.aba),
     }));
 
@@ -361,6 +398,12 @@ $(async function () {
     $(".btn-exportar").on("click", function (e) {
         e.preventDefault();
         const aba = estado.aba;
+        if (aba === "saldos") {
+            const f = filtrosRapidos("saldos");
+            const extras = { aba, colunas: (estado.colunas.saldos.atuais || []).join(",") };
+            const url = `${window.base_url || ""}/financial/conciliations/exportar/${$(this).data("formato")}?${new URLSearchParams({ ...f, ...extras })}`;
+            return abrirExportacao({ url, formato: $(this).data("formato"), tabela: estado.saldos.tabela(), titulo: "Conciliação bancária - saldos" });
+        }
         const t = estado.tabelas[aba];
         const [coluna, direcao] = (t && t.order()[0]) || [1, "asc"];
         const f = filtros(aba);

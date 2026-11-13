@@ -86,7 +86,7 @@ export function acoesLinha(l, { grande = false } = {}) {
 const valorHtml = (l) => `<span class="grid-numero font-weight-bold conc-valor ${l.tipo}">${l.tipo === "D" ? "−" : "+"}${moeda(l.valor)}</span>`;
 
 const DESENHOS = {
-    extrato_descricao: (l) => `<div class="grid-titulo">${escapar(l.descricao)}</div><div class="grid-subtitulo">${[l.documento ? `doc. ${escapar(l.documento)}` : "", l.cnpj_cpf ? escapar(l.cnpj_cpf) : "", l.origem === "F" ? "Open Finance" : ""].filter(Boolean).join(" · ")}</div>`,
+    extrato_descricao: (l) => `<div class="grid-titulo">${escapar(l.descricao)}</div><div class="grid-subtitulo">${[l.documento ? `doc. ${escapar(l.documento)}` : "", l.cnpj_cpf ? escapar(l.cnpj_cpf) : "", l.origem === "F" ? "Open Finance" : ""].filter(Boolean).join(" · ")}${l.situacao_banco === "P" ? ' <span class="badge badge-light border" title="Transação ainda pendente no banco: fica fora do saldo do banco e só pode ser conciliada depois de lançada">Pendente no banco</span>' : ""}</div>`,
     extrato_valor: valorHtml,
     sugestao: sugestaoHtml,
     origem_extrato: (l) => (l.origem === "F" ? "Open Finance" : "Arquivo OFX"),

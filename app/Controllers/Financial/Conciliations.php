@@ -68,6 +68,7 @@ class Conciliations extends BaseController
 
     /**
      * Exporta a aba (extrato ou lançamentos) da conta com os filtros e a ordem atuais.
+     * Aba saldos: exportarSaldos() (aba=saldos&conta=&data_inicial=&data_final=&comparar=&so_diferenca=&colunas=).
      * GET financial/conciliations/exportar/{csv|xlsx|pdf}?aba=extrato|lancamentos&conta=&situacao=&data_inicial=&data_final=&texto=&avancado=&colunas=&ordem=&direcao=
      */
     public function exportar($formato = 'xlsx')
@@ -81,6 +82,9 @@ class Conciliations extends BaseController
         }
         $g = fn($n) => trim((string) $this->request->getGet($n));
         $data = fn($n) => preg_match('/^\d{4}-\d{2}-\d{2}$/', $g($n)) ? $g($n) : '';
+        if ($g('aba') === 'saldos') {
+            return $this->exportarSaldos($formato, $g, $data);
+        }
         $aba = $g('aba') === 'lancamentos' ? 'lancamentos' : 'extrato';
         $situacoes = $aba === 'extrato' ? self::SITUACOES_EXTRATO : self::SITUACOES_LANC;
         $f = [
@@ -209,6 +213,78 @@ class Conciliations extends BaseController
                 (string) ($l->centro_nome ?? ''), (float) $l->entrada, (float) $l->saida, ($l->conciliado ?? 'N') === 'S' ? 'Sim' : 'Não', self::data($l->data_conciliacao ?? '')];
         }
         return $formato === 'csv' ? $exportacao->csv($arquivo, $linhas) : $exportacao->xlsx($arquivo, $titulo, $linhas, $filtros, [4], 'C2');
+    }
+
+    private const SELOS = ['informado' => 'Informado', 'calculado' => 'Calculado', 'estimado' => 'Estimado', 'sem_dado' => 'Sem saldo'];
+    private const CATEGORIAS = [
+        'sem_par' => 'No banco e não no sistema', 'sugerida' => 'Sugerida, não confirmada', 'so_sistema' => 'No sistema e não no banco',
+        'sem_extrato' => 'Conciliado sem extrato', 'valor' => 'Valor diferente', 'data' => 'Data trocada', 'ignorada' => 'Ignorada',
+        'pendente' => 'Pendente no banco', 'incompleto' => 'Extrato incompleto', 'anterior' => 'Diferença anterior',
+    ];
+
+    /**
+     * Aba Saldos: um dia por linha, com todas as datas do período (filtros: conta, período, comparar, só com diferença).
+     * XLSX/CSV seguem as colunas escolhidas pelo usuário (tela conciliacao_saldos); o PDF traz conta, período, totais e os dias.
+     */
+    private function exportarSaldos(string $formato, callable $g, callable $data)
+    {
+        $comparar = $g('comparar') === 'lancado' ? 'lancado' : 'conciliado';
+        $f = ['conta' => ctype_digit($g('conta')) ? $g('conta') : '', 'data_inicial' => $data('data_inicial'), 'data_final' => $data('data_final'), 'comparar' => $comparar];
+        if ($g('so_diferenca') === '1') {
+            $f['so_diferenca'] = '1';
+        }
+        $colunas = preg_match('/^[a-z_,]+$/', $g('colunas')) ? $g('colunas') : '';
+        $resposta = $this->curl->request('GET', 'conciliacao_bancaria/saldos', ['http_errors' => false, 'timeout' => 120, 'query' => array_filter($f, fn($v) => $v !== '')]);
+        $dados = json_decode((string) $resposta->getBody());
+        if (in_array($resposta->getStatusCode(), [403, 404, 422], true)) {
+            return $this->response->setStatusCode($resposta->getStatusCode())->setBody(strip_tags(str_replace(['<br>', '<br/>'], ' ', $dados->message ?? 'Não foi possível exportar.')) . ' Volte e ajuste os filtros.');
+        }
+        if ($resposta->getStatusCode() !== 200 || !isset($dados->data)) {
+            return $this->response->setStatusCode(502)->setBody('Não foi possível gerar a exportação dos saldos agora. Volte e tente novamente.');
+        }
+        $r = $dados->resumo ?? null;
+        $fim = $r->no_fim ?? null;
+        $filtros = implode(' · ', array_filter([
+            'Conta: ' . ($dados->conta->nome ?? $f['conta']),
+            'Período ' . self::data($dados->periodo->data_inicial ?? '') . ' a ' . self::data($dados->periodo->data_final ?? ''),
+            'Comparando com o ' . ($comparar === 'lancado' ? 'lançado' : 'conciliado'),
+            isset($f['so_diferenca']) ? 'Só dias com diferença' : '',
+            $fim && $fim->banco_saldo !== null ? 'Em ' . self::data($fim->data) . ': banco ' . self::moeda($fim->banco_saldo) . ', ' . ($comparar === 'lancado' ? 'lançado ' . self::moeda($fim->lanc_saldo) : 'conciliado ' . self::moeda($fim->conc_saldo)) . ', diferença ' . self::moeda($fim->diferenca) : '',
+            $r ? ($r->dias_com_diferenca ?? 0) . ' de ' . ($r->dias ?? 0) . ' dias com diferença' . (!empty($r->dias_sem_extrato) ? ', ' . $r->dias_sem_extrato . ' sem extrato' : '') : '',
+        ]));
+        $titulo = 'Conciliação bancária - saldos';
+        $arquivo = 'conciliacao-saldos-' . date('Ymd-His');
+        $selo = fn($d) => (self::SELOS[$d->selo ?? ''] ?? '') . (($d->selo ?? '') === 'informado' && !empty($d->ponto) ? ' (' . ['O' => 'OFX', 'F' => 'Open Finance', 'M' => 'à mão'][$d->ponto->origem] . ')' : '');
+        $pend = fn($d) => implode(', ', array_map(fn($k, $n) => (self::CATEGORIAS[$k] ?? $k) . ($n > 1 ? " ($n)" : ''), array_keys((array) ($d->pendencias ?? [])), (array) ($d->pendencias ?? [])));
+        $num = fn($v) => $v === null ? '' : (float) $v;
+        $exportacao = new Exportacao($this->curl);
+        if ($formato === 'pdf') {
+            $cols = [
+                ['titulo' => 'Data', 'largura' => '9%'], ['titulo' => 'Entradas do banco', 'largura' => '10%', 'classe' => 'num'], ['titulo' => 'Saídas do banco', 'largura' => '10%', 'classe' => 'num'],
+                ['titulo' => 'Saldo do banco', 'largura' => '14%', 'classe' => 'num'], ['titulo' => $comparar === 'lancado' ? 'Lançado' : 'Saldo conciliado', 'largura' => '12%', 'classe' => 'num'],
+                ['titulo' => 'Diferença', 'largura' => '11%', 'classe' => 'num'], ['titulo' => 'Pendências', 'largura' => '34%'],
+            ];
+            $linhas = array_map(fn($d) => [
+                self::data($d->data), (float) $d->banco_entradas ? self::moeda($d->banco_entradas) : '', (float) $d->banco_saidas ? self::moeda($d->banco_saidas) : '',
+                ['texto' => $d->banco_saldo === null ? '—' : self::moeda($d->banco_saldo), 'sub' => $selo($d)],
+                self::moeda($comparar === 'lancado' ? $d->lanc_saldo : $d->conc_saldo), $d->diferenca === null ? '—' : self::moeda($d->diferenca), $pend($d),
+            ], $dados->data);
+            return $exportacao->pdf($arquivo, $titulo, $cols, $linhas, $filtros, 'landscape');
+        }
+        $colunasTexto = [];
+        $linhas = $colunas !== '' ? $exportacao->linhasDasColunas('conciliacao_saldos', explode(',', $colunas), $dados->data, $colunasTexto, [
+            'saldo_banco' => fn($c) => [['Saldo do banco', fn($d) => $num($d->banco_saldo), false], ['Origem do saldo do banco', $selo, false]],
+            'diferenca' => fn($c) => [[$c->rotulo, fn($d) => $num($d->{$c->dado} ?? null), false]],
+            'pendencias' => fn($c) => [['Pendências', $pend, false]],
+        ]) : [];
+        if (!$linhas) {
+            $linhas = [['Data', 'Entradas do banco', 'Saídas do banco', 'Saldo do banco', 'Origem do saldo do banco', 'Saldo conciliado', 'Lançado no sistema', 'A conciliar', 'Diferença', 'Mudança no dia', 'Pendências']];
+            foreach ($dados->data as $d) {
+                $linhas[] = [self::data($d->data), (float) $d->banco_entradas, (float) $d->banco_saidas, $num($d->banco_saldo), $selo($d), (float) $d->conc_saldo, (float) $d->lanc_saldo,
+                    (float) $d->a_conciliar, $num($d->diferenca), $num($d->mudanca), $pend($d)];
+            }
+        }
+        return $formato === 'csv' ? $exportacao->csv($arquivo, $linhas) : $exportacao->xlsx($arquivo, $titulo, $linhas, $filtros, $colunasTexto, 'B2');
     }
 
     private static function situacao($l): string

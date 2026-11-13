@@ -136,6 +136,7 @@ class UserLog extends BaseController
         'cad_extratobanco_linhas' => ['nome' => 'Linhas do extrato bancário', 'tela' => 'financial/conciliations?linha='],
         'cad_extratobanco_tabela' => ['nome' => 'Extratos bancários importados (OFX)', 'tela' => null],
         'cad_extratobanco_texto' => ['nome' => 'Regras de texto do extrato (textos padrão)', 'tela' => 'financial/conciliations?regra='],
+        'cad_extratobanco_saldo' => ['nome' => 'Saldos do banco informados (conciliação)', 'tela' => 'financial/conciliations?saldo='],
         'ct_pagar' => ['nome' => 'Contas a pagar', 'tela' => 'financial/payments/view/'],
         'pagamento_remessa' => ['nome' => 'Remessas de pagamento', 'tela' => 'financial/payment_remittance?abrir='],
         'pagamento_convenio' => ['nome' => 'Convênios de pagamento', 'tela' => 'financial/payment_remittance?convenio='],
