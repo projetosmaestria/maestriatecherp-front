@@ -65,6 +65,7 @@ class UserLog extends BaseController
         'regras_fcp' => ['nome' => 'Regras de FCP', 'tela' => 'general/fcp_rules/view/'],
         'regras_ipi_ii' => ['nome' => 'Regras de IPI e II', 'tela' => 'general/ipi_rules/view/'],
         'cad_tipoveiculo' => ['nome' => 'Tipos de veículo', 'tela' => 'general/vehicle_types/view/'],
+        'regras_liberacao' => ['nome' => 'Exceções de bloqueio de vendas', 'tela' => 'general/sale_block_exceptions/view/'],
         'cad_anp' => ['nome' => 'Tabela ANP', 'tela' => 'general/anp_table/view/'],
         'cad_cest' => ['nome' => 'Tabela CEST', 'tela' => 'general/cest_table/view/'],
         'tipos_serv' => ['nome' => 'Tipos de serviços', 'tela' => 'general/service_types/view/'],
