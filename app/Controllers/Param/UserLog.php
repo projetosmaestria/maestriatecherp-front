@@ -65,6 +65,7 @@ class UserLog extends BaseController
         'regras_fcp' => ['nome' => 'Regras de FCP', 'tela' => 'general/fcp_rules/view/'],
         'regras_ipi_ii' => ['nome' => 'Regras de IPI e II', 'tela' => 'general/ipi_rules/view/'],
         'regras_icms' => ['nome' => 'Regras de ICMS', 'tela' => 'general/icms_rules/view/'],
+        'regras_cfop' => ['nome' => 'Regras de CFOP', 'tela' => 'general/cfop_rules/view/'],
         'regra_ibscbs' => ['nome' => 'Regras de IBS e CBS', 'tela' => 'general/ibs_cbs_rules/view/'],
         'cad_tipoveiculo' => ['nome' => 'Tipos de veículo', 'tela' => 'general/vehicle_types/view/'],
         'regras_liberacao' => ['nome' => 'Exceções de bloqueio de vendas', 'tela' => 'general/sale_block_exceptions/view/'],

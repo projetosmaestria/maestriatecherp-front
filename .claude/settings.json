@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "ClaudeInChromeDomain(localhost:8095)",
+      "ClaudeInChromeDomain(127.0.0.1:8095)",
+      "ClaudeInChromeDomain(demo.localhost:8095)",
+      "ClaudeInChromeDomain(localhost:8080)",
+      "Bash(sh tools/conferir_sintaxe.sh:*)",
+      "Bash(docker exec saxweb30-app-1 php -l:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)"
+    ]
+  },
+  "extraKnownMarketplaces": {
+    "xkey": {
+      "source": {
+        "source": "git",
+        "url": "git@ssh.bitbucket.org:projetos-xkey/saxweb-ia.git"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "saxweb-ia@xkey": true
+  }
+}
