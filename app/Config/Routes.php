@@ -862,6 +862,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('leases/edit/(:num)', 'Leases::edit/$1');
         $routes->get('leases/view/(:num)', 'Leases::view/$1');
         $routes->get('leases/exportar/(:alpha)', 'Leases::exportar/$1');
+        $routes->get('lease_extras', 'Lease_extras::index');
+        $routes->get('lease_extras/create', 'Lease_extras::create');
+        $routes->get('lease_extras/edit/(:num)', 'Lease_extras::edit/$1');
+        $routes->get('lease_extras/view/(:num)', 'Lease_extras::view/$1');
+        $routes->get('lease_extras/exportar/(:alpha)', 'Lease_extras::exportar/$1');
         $routes->get('activity_branches', 'Activity_branches::index');
         $routes->get('activity_branches/create', 'Activity_branches::create');
         $routes->get('activity_branches/edit/(:num)', 'Activity_branches::edit/$1');
