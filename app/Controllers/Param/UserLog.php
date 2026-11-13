@@ -67,6 +67,8 @@ class UserLog extends BaseController
         'regra_ibscbs' => ['nome' => 'Regras de IBS e CBS', 'tela' => 'general/ibs_cbs_rules/view/'],
         'cad_tipoveiculo' => ['nome' => 'Tipos de veículo', 'tela' => 'general/vehicle_types/view/'],
         'regras_liberacao' => ['nome' => 'Exceções de bloqueio de vendas', 'tela' => 'general/sale_block_exceptions/view/'],
+        // Parâmetros de bloqueio de vendas (um registro só: o código é ignorado)
+        'bloq_venda' => ['nome' => 'Parâmetros de bloqueio de vendas', 'tela' => 'general/sale_block_parameters#'],
         'metas' => ['nome' => 'Metas de vendas', 'tela' => 'general/sales_goals/view/'],
         'cad_anp' => ['nome' => 'Tabela ANP', 'tela' => 'general/anp_table/view/'],
         'cad_cest' => ['nome' => 'Tabela CEST', 'tela' => 'general/cest_table/view/'],
