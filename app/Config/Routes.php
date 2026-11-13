@@ -206,6 +206,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('sale_block_exceptions/edit/(:num)', 'Sale_block_exceptions::edit/$1');
         $routes->get('sale_block_exceptions/view/(:num)', 'Sale_block_exceptions::view/$1');
         $routes->get('sale_block_exceptions/exportar/(:alpha)', 'Sale_block_exceptions::exportar/$1');
+        $routes->get('sale_block_parameters', 'Sale_block_parameters::index');
         $routes->get('sales_goals', 'Sales_goals::index');
         $routes->get('sales_goals/create', 'Sales_goals::create');
         $routes->get('sales_goals/edit/(:num)', 'Sales_goals::edit/$1');
@@ -355,6 +356,16 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('ipi_rules/edit/(:num)', 'Ipi_rules::edit/$1');
         $routes->get('ipi_rules/view/(:num)', 'Ipi_rules::view/$1');
         $routes->get('ipi_rules/exportar/(:alpha)', 'Ipi_rules::exportar/$1');
+        $routes->get('icms_rules', 'Icms_rules::index');
+        $routes->get('icms_rules/create', 'Icms_rules::create');
+        $routes->get('icms_rules/edit/(:num)', 'Icms_rules::edit/$1');
+        $routes->get('icms_rules/view/(:num)', 'Icms_rules::view/$1');
+        $routes->get('icms_rules/exportar/(:alpha)', 'Icms_rules::exportar/$1');
+        $routes->get('ibs_cbs_rules', 'Ibs_cbs_rules::index');
+        $routes->get('ibs_cbs_rules/create', 'Ibs_cbs_rules::create');
+        $routes->get('ibs_cbs_rules/edit/(:num)', 'Ibs_cbs_rules::edit/$1');
+        $routes->get('ibs_cbs_rules/view/(:num)', 'Ibs_cbs_rules::view/$1');
+        $routes->get('ibs_cbs_rules/exportar/(:alpha)', 'Ibs_cbs_rules::exportar/$1');
 
         $routes->get('anp_table', 'Anp_table::index');
         $routes->get('anp_table/create', 'Anp_table::create');
@@ -841,6 +852,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('administration_extras/edit/(:num)', 'Administration_extras::edit/$1');
         $routes->get('administration_extras/view/(:num)', 'Administration_extras::view/$1');
         $routes->get('administration_extras/exportar/(:alpha)', 'Administration_extras::exportar/$1');
+        $routes->get('leases', 'Leases::index');
+        $routes->get('leases/create', 'Leases::create');
+        $routes->get('leases/edit/(:num)', 'Leases::edit/$1');
+        $routes->get('leases/view/(:num)', 'Leases::view/$1');
+        $routes->get('leases/exportar/(:alpha)', 'Leases::exportar/$1');
         $routes->get('activity_branches', 'Activity_branches::index');
         $routes->get('activity_branches/create', 'Activity_branches::create');
         $routes->get('activity_branches/edit/(:num)', 'Activity_branches::edit/$1');

@@ -216,6 +216,7 @@ if (!function_exists('permissoes_grupos')) {
             '360' => ['caminho' => 'Aba Venda e Faturamento &gt; 360 - Regras de aplicação de comissão', 'objeto' => 'regras de comissão'],
             '487' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 487 - Regras de desconto', 'objeto' => 'regras de desconto'],
             '361' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 361 - Regras de liberação de venda', 'objeto' => 'exceções de bloqueio de vendas'],
+            '362' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 362 - Parâmetros de bloqueio de vendas', 'objeto' => 'parâmetros de bloqueio de vendas'],
             '393' => ['caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; 393 - Metas de Vendas', 'objeto' => 'metas de vendas'],
             '009' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 009 - Cadastro', 'objeto' => 'produtos', 'funcoes' => ['09' => ['incluir ou remover fotos de produtos', 'Foto'], '10' => ['ver produtos inativos', 'Ver produtos inativos'], '11' => ['ver os custos dos produtos', 'Visualizar custos'], '17' => ['alterar preços, nível e desconto máximo de produtos', 'Acessar a guia Custos Preços'], '22' => ['alterar preços e promoções de produtos', 'Preços/promoções do produto'],
                 '07' => ['ver os clientes que compraram o produto', 'Clientes que compraram este produto'], '12' => ['ver os fornecedores do produto', 'Fornecedores deste produto (baseado nas últimas compras)'],
@@ -252,6 +253,20 @@ if (!function_exists('permissoes_grupos')) {
             ],
             // Imobiliária > Contratos de administração > Lançamentos extras do proprietário (no desktop: 450 - Extras do Contrato de Adm)
             '450' => ['caminho' => 'Aba Imobiliária &gt; Contratos &gt; 448 - Contrato de Administração &gt; 450 - Extras Contrato Administração', 'objeto' => 'lançamentos extras do proprietário'],
+            // Imobiliária > Contratos de locação (no desktop: 449 - Contrato de Locação) e as ações do menu Mais ações
+            '449' => [
+                'caminho' => 'Aba Imobiliária &gt; Contratos &gt; 449 - Contrato de Locação',
+                'objeto' => 'contratos de locação',
+                'funcoes' => [
+                    '06' => ['cancelar, ativar ou desativar contratos de locação', 'Cancelar contrato'],
+                    '07' => ['duplicar contratos de locação', 'Duplicar contrato'],
+                    '08' => ['registrar observações nos contratos de locação', 'Registrar histórico de observações'],
+                    '09' => ['ver o histórico de observações dos contratos de locação', 'Visualizar histórico de observações'],
+                    '10' => ['alterar a contabilidade personalizada dos contratos de locação', 'Contabilidade personalizada'],
+                    '11' => ['alterar ou atualizar a Res Sperata', 'Alterar/Atualizar Res Sperata'],
+                    '12' => ['alterar o valor da parcela do contrato de locação', 'Alterar Valor da Parcela'],
+                ],
+            ],
             '454' => ['caminho' => 'Aba Imobiliária &gt; Contratos &gt; 449 - Contrato de Locação &gt; 454 - Reajuste de Aluguel', 'objeto' => 'reajustes de aluguel'],
             '705' => ['caminho' => 'Aba Shopping &gt; Cadastros &gt; 705 - Histórico Box', 'objeto' => 'histórico do box'],
             // Compras / Estoque > Custos e preços (o desktop confere a 005 nos níveis; o SAX Web usa a 372)
@@ -641,7 +656,9 @@ if (!function_exists('permissoes_grupos')) {
             '1018' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 1018 - Seguradoras', 'objeto' => 'seguradoras'],
             '1019' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 1019 - Centros de distribuição', 'objeto' => 'centros de distribuição'],
             '1020' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Municipais &gt; 1020 - Regras de tributação do ISS', 'objeto' => 'regras de ISS'],
+            '034' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Estaduais &gt; 034 - Regras de tributação do ICMS', 'objeto' => 'regras de ICMS'],
             '357' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 357 - Regras de tributação do IPI e II', 'objeto' => 'regras de IPI e II'],
+            '716' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 716 - Regras IBS/CBS', 'objeto' => 'regras de IBS e CBS'],
             '391' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 391 - Regras de tributação do Fundo de Combate a Pobreza',
                 'objeto' => 'regras de FCP',

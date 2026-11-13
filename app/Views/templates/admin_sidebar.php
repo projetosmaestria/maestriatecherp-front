@@ -77,6 +77,7 @@
 				"\App\Controllers\General\Commission_rules",
 				"\App\Controllers\General\Discount_rules",
 				"\App\Controllers\General\Sale_block_exceptions",
+				"\App\Controllers\General\Sale_block_parameters",
 				"\App\Controllers\General\Sales_goals",
 				"\App\Controllers\General\Localities",
 			]);
@@ -157,6 +158,12 @@
 						<a <?= bloqueio_permissao('361.01') ?> href="<?= base_url('general/sale_block_exceptions') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sale_block_exceptions") ? 'active' : '' ?>">
 							<i class="fas fa-unlock-alt nav-icon"></i>
 							<p>Exceções de bloqueio de vendas</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('362.01') ?> href="<?= base_url('general/sale_block_parameters') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sale_block_parameters") ? 'active' : '' ?>">
+							<i class="fas fa-user-lock nav-icon"></i>
+							<p>Parâmetros de bloqueio de vendas</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -483,7 +490,7 @@
 			</li>
 
 			<!-- Tributações -->
-			<?php $menu_tributacoes_open = in_array($controller, ["\App\Controllers\General\Tax_class", "\App\Controllers\General\Camex", "\App\Controllers\General\Gnre_revenues", "\App\Controllers\General\Gnre_products", "\App\Controllers\General\Gnre_details", "\App\Controllers\General\Gnre_extra_fields", "\App\Controllers\General\Gnre_documents","\App\Controllers\General\Iss_rules", "\App\Controllers\General\Fcp_rules", "\App\Controllers\General\Ipi_rules", "\App\Controllers\General\Anp_table", "\App\Controllers\General\Cest_table"]); ?>
+			<?php $menu_tributacoes_open = in_array($controller, ["\App\Controllers\General\Tax_class", "\App\Controllers\General\Camex", "\App\Controllers\General\Gnre_revenues", "\App\Controllers\General\Gnre_products", "\App\Controllers\General\Gnre_details", "\App\Controllers\General\Gnre_extra_fields", "\App\Controllers\General\Gnre_documents","\App\Controllers\General\Icms_rules", "\App\Controllers\General\Iss_rules", "\App\Controllers\General\Fcp_rules", "\App\Controllers\General\Ipi_rules", "\App\Controllers\General\Ibs_cbs_rules", "\App\Controllers\General\Anp_table", "\App\Controllers\General\Cest_table"]); ?>
 			<li class="nav-item <?= $menu_tributacoes_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_tributacoes_open ? 'active' : '' ?>">
 					<i class="fas fa-balance-scale nav-icon"></i>
@@ -548,6 +555,12 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a <?= bloqueio_permissao('034.01') ?> href="<?= base_url('general/icms_rules') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Icms_rules") ? 'active' : '' ?>">
+							<i class="fas fa-file-invoice-dollar nav-icon"></i>
+							<p>Regras de ICMS</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a <?= bloqueio_permissao('1020.01') ?> href="<?= base_url('general/iss_rules') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Iss_rules") ? 'active' : '' ?>">
 							<i class="fas fa-percent nav-icon"></i>
 							<p>Regras de ISS</p>
@@ -563,6 +576,12 @@
 						<a <?= bloqueio_permissao('357.01') ?> href="<?= base_url('general/ipi_rules') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Ipi_rules") ? 'active' : '' ?>">
 							<i class="fas fa-industry nav-icon"></i>
 							<p>Regras de IPI e II</p>
+						</a>
+					</li>
+<li class="nav-item">
+						<a <?= bloqueio_permissao('716.01') ?> href="<?= base_url('general/ibs_cbs_rules') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Ibs_cbs_rules") ? 'active' : '' ?>">
+							<i class="fas fa-balance-scale nav-icon"></i>
+							<p>Regras de IBS e CBS</p>
 						</a>
 					</li>
 				</ul>
@@ -1596,7 +1615,7 @@
 					['Lançamentos extras do proprietário', 'fa-plus-circle', 'realty/administration_extras', '450.01', '\App\Controllers\Realty\Administration_extras'],
 				]],
 				['Contratos de locação', 'fa-file-contract', [
-					['Lista de locações', 'fa-list'],
+					['Lista de locações', 'fa-list', 'realty/leases', '449.01', '\App\Controllers\Realty\Leases'],
 					['Lançamentos extras da locação', 'fa-plus-circle'],
 					['Faturamento de loja', 'fa-store'],
 					['Contratos de locação vencidos', 'fa-calendar-times'],

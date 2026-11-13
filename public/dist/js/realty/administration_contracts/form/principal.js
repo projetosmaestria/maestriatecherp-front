@@ -349,6 +349,7 @@ function escolherNbs() {
 // ---------------------------------------------------------------- anexos
 
 const tamanhoTexto = (b) => (b >= 1048576 ? `${num(b / 1048576, 1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
+const ehImagem = (tipo) => [".JPG", ".JPEG"].includes(String(tipo || "").toUpperCase());
 const iconeAnexo = (tipo) => (tipo === ".PDF" ? "fa-file-pdf text-danger" : "fa-file-image text-primary");
 const cartaoAnexo = (icone, titulo, sub, botoes) => `<div class="d-flex align-items-center border rounded p-2 mb-2" style="gap:.6rem">
     <i class="fas ${icone} fa-lg fa-fw"></i>
@@ -360,13 +361,22 @@ function desenharAnexos() {
     const remover = (classe, atributo) => (leitura() ? "" : `<button type="button" class="btn btn-sm btn-light border ${classe}" ${atributo} title="Remover"><i class="fas fa-times text-danger"></i></button>`);
     const itens = [
         ...visiveis.map((a) => cartaoAnexo(iconeAnexo(a.tipo), escapar(a.descricao), `${escapar(a.tipo)} · ${tamanhoTexto(a.tamanho)}${a.data_cadastro ? ` · ${dataBr(a.data_cadastro)}` : ""}`,
-            `<button type="button" class="btn btn-sm btn-light border btn-abrir-anexo" data-id="${a.id}" title="Abrir"><i class="fas fa-external-link-alt"></i><span class="d-none d-md-inline ml-1">Abrir</span></button>${remover("btn-remover-anexo", `data-id="${a.id}"`)}`)),
+            `${ehImagem(a.tipo) ? `<button type="button" class="btn btn-sm btn-light border btn-ver-anexo" data-id="${a.id}" title="Ver a imagem"><i class="fas fa-eye"></i></button>` : ""}
+            <button type="button" class="btn btn-sm btn-light border btn-abrir-anexo" data-id="${a.id}" title="Abrir ou baixar"><i class="fas fa-download"></i><span class="d-none d-md-inline ml-1">Baixar</span></button>${remover("btn-remover-anexo", `data-id="${a.id}"`)}`)),
         ...anexosOrigem.map((a, i) => cartaoAnexo(iconeAnexo(a.tipo), `${escapar(a.descricao)} <span class="badge badge-info">do contrato ${duplicadoDe()}</span>`, `${escapar(a.tipo)} · ${tamanhoTexto(a.tamanho)}`,
             remover("btn-remover-anexo-origem", `data-i="${i}"`))),
         ...anexosNovos.map((a, i) => cartaoAnexo(iconeAnexo(a.tipo), `${escapar(a.descricao)} <span class="badge badge-warning">a gravar</span>`, `${escapar(a.arquivo)} · ${tamanhoTexto(a.tamanho)}`,
-            remover("btn-remover-anexo-novo", `data-i="${i}"`))),
+            `${ehImagem(a.tipo) ? `<button type="button" class="btn btn-sm btn-light border btn-ver-anexo-novo" data-i="${i}" title="Ver a imagem"><i class="fas fa-eye"></i></button>` : ""}${remover("btn-remover-anexo-novo", `data-i="${i}"`)}`)),
     ];
     $("#lista_anexos").html(itens.join("") || '<p class="text-muted mb-2">Nenhum anexo.</p>');
+}
+
+function mostrarPrevia(url, descricao) {
+    $("#previa_anexo").removeClass("d-none").html(`<img src="${url}" alt="${escapar(descricao)}" class="img-fluid border rounded" style="max-height:360px"><div class="grid-subtitulo mt-1">${escapar(descricao)}</div>`);
+}
+
+function esconderPrevia() {
+    $("#previa_anexo").addClass("d-none").empty();
 }
 
 function adicionarAnexo() {
@@ -381,23 +391,30 @@ function adicionarAnexo() {
     if (problemas.length) return revisar("Revise o anexo", problemas);
     const leitor = new FileReader();
     leitor.onload = () => {
-        anexosNovos.push({ descricao, tipo: extensao, arquivo: arquivo.name, tamanho: arquivo.size, conteudo: String(leitor.result).replace(/^data:[^,]*,/, "") });
+        const dataUrl = String(leitor.result);
+        anexosNovos.push({ descricao, tipo: extensao, arquivo: arquivo.name, tamanho: arquivo.size, dataUrl, conteudo: dataUrl.replace(/^data:[^,]*,/, "") });
         $("#anexo_descricao").val("");
         $("#anexo_arquivo").val("");
         marcarAlterado();
         desenharAnexos();
+        if (ehImagem(extensao)) mostrarPrevia(dataUrl, descricao);
     };
     leitor.onerror = () => toastr["error"]("Não foi possível ler o arquivo.");
     leitor.readAsDataURL(arquivo);
 }
 
-/** Abre o anexo gravado numa nova aba (a API devolve o arquivo; o pedido leva o token do usuário). */
+/** Arquivo gravado (a API devolve o conteúdo; o pedido leva o token do usuário). */
+async function baixarAnexo(id) {
+    const resposta = await fetch(`${window.api_url}/contrato_adm/${encodeURIComponent(registro.codigo)}/anexo/${encodeURIComponent(id)}`, { headers: { ...window.headers, Accept: "*/*" } });
+    if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+    return URL.createObjectURL(await resposta.blob());
+}
+
+/** Abre o anexo gravado numa nova aba (o navegador mostra o PDF ou a imagem, ou baixa o arquivo). */
 async function abrirAnexo(id) {
     const aba = window.open("", "_blank");
     try {
-        const resposta = await fetch(`${window.api_url}/contrato_adm/${encodeURIComponent(registro.codigo)}/anexo/${id}`, { headers: { ...window.headers, Accept: "*/*" } });
-        if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
-        const url = URL.createObjectURL(await resposta.blob());
+        const url = await baixarAnexo(id);
         if (aba) aba.location.href = url;
         else window.open(url, "_blank");
         setTimeout(() => URL.revokeObjectURL(url), 60000);
@@ -405,6 +422,12 @@ async function abrirAnexo(id) {
         if (aba) aba.close();
         toastr["error"]("Não foi possível abrir o anexo agora. Tente novamente.");
     }
+}
+
+/** Mostra a imagem gravada na própria tela, abaixo da lista. */
+async function verAnexo(id) {
+    const a = anexosExistentes.find((x) => String(x.id) === String(id));
+    try { mostrarPrevia(await baixarAnexo(id), a ? a.descricao : ""); } catch (e) { toastr["error"]("Não foi possível carregar a imagem agora."); }
 }
 
 // ---------------------------------------------------------------- carga
@@ -604,6 +627,8 @@ export function iniciarFormulario(modoTela) {
         desenharAnexos();
 
         $("#lista_anexos").on("click", ".btn-abrir-anexo", function () { abrirAnexo($(this).data("id")); });
+        $("#lista_anexos").on("click", ".btn-ver-anexo", function () { verAnexo($(this).data("id")); });
+        $("#lista_anexos").on("click", ".btn-ver-anexo-novo", function () { const a = anexosNovos[Number($(this).data("i"))]; if (a) mostrarPrevia(a.dataUrl, a.descricao); });
         if (leitura()) return;
 
         $("#btn_buscar_imovel, #imovel_texto").on("click", escolherImovel);
@@ -628,8 +653,8 @@ export function iniciarFormulario(modoTela) {
         $("#btn_item_servico, #item_servico_texto").on("click", escolherItemServico);
         $("#btn_item_nbs, #item_servico_nbs_texto").on("click", escolherNbs);
         $("#btn_adicionar_anexo").on("click", adicionarAnexo);
-        $("#lista_anexos").on("click", ".btn-remover-anexo", function () { anexosRemover.push(Number($(this).data("id"))); marcarAlterado(); desenharAnexos(); });
-        $("#lista_anexos").on("click", ".btn-remover-anexo-novo", function () { anexosNovos.splice(Number($(this).data("i")), 1); desenharAnexos(); });
+        $("#lista_anexos").on("click", ".btn-remover-anexo", function () { anexosRemover.push(Number($(this).data("id"))); marcarAlterado(); desenharAnexos(); esconderPrevia(); });
+        $("#lista_anexos").on("click", ".btn-remover-anexo-novo", function () { anexosNovos.splice(Number($(this).data("i")), 1); desenharAnexos(); esconderPrevia(); });
         $("#lista_anexos").on("click", ".btn-remover-anexo-origem", function () { anexosOrigem.splice(Number($(this).data("i")), 1); marcarAlterado(); desenharAnexos(); });
 
         $("#form-contrato").on("input change", marcarAlterado);

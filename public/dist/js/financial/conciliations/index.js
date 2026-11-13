@@ -13,12 +13,17 @@ import { criarAbaSaldos } from "./utils/saldos.js";
 /*
  * Financeiro > Conciliação bancária: abas Extrato do banco (OFX e Open Finance), Lançamentos da conta e Saldos (banco x
  * sistema dia a dia, utils/saldos.js, sem filtro avançado), sempre por conta
- * e período. As sugestões vêm prontas da API (gravadas na linha); a confirmação em lote é tudo ou nada. Filtros, aba e
- * conta ficam no sessionStorage ("conciliacao_*"). Links do Log de usuário: ?linha=, ?lancamento=, ?regra=, ?saldo=.
+ * e período. As sugestões vêm prontas da API (gravadas na linha); a confirmação em lote é tudo ou nada. Links do Log de
+ * usuário: ?linha=, ?lancamento=, ?regra=, ?saldo=.
+ * Continuar de onde parou: filtros, aba e conta ficam no localStorage por empresa e usuário (data-chave-filtros da .tela),
+ * e cada conta guarda o próprio período, situação e página do extrato ("conciliacao_por_conta"). Conta sem nada guardado
+ * abre no período das linhas pendentes (pendentes_periodo da API); depois de sincronizar o Open Finance, o período passa
+ * a cobrir o que foi trazido (of_periodo) — as linhas já ficam gravadas no banco, então a mesma busca lista tudo de novo.
  */
 
 const CHAVE_FILTROS = "conciliacao_filtros";
 const CHAVE_AVANCADO = "conciliacao_filtro_avancado";
+const CHAVE_POR_CONTA = "conciliacao_por_conta";
 const hoje = () => new Date().toLocaleDateString("en-CA");
 const somaDias = (iso, n) => { const d = new Date(`${iso}T12:00:00`); d.setDate(d.getDate() + n); return d.toLocaleDateString("en-CA"); };
 const PADRAO = () => ({ aba: "extrato", situacao: "pendentes", situacao_lanc: "pendentes", tipo: "", texto: "", comparar: "conciliado", so_diferenca: "", data_inicial: somaDias(hoje(), -30), data_final: hoje() });
@@ -31,8 +36,45 @@ const estado = {
 };
 window._conciliacao = estado;
 
-function guardar(chave, valor) { try { sessionStorage.setItem(chave, JSON.stringify(valor)); } catch (e) { /* sem armazenamento */ } }
-function ler(chave) { try { return JSON.parse(sessionStorage.getItem(chave) || "null"); } catch (e) { return null; } }
+// Guardados por empresa e usuário no localStorage (valem em outra aba e em outro dia); o sessionStorage antigo é lido uma vez
+const chaveUsuario = () => document.querySelector(".tela")?.getAttribute("data-chave-filtros") || "";
+function guardar(chave, valor) { try { localStorage.setItem(`${chave}:${chaveUsuario()}`, JSON.stringify(valor)); } catch (e) { /* sem armazenamento */ } }
+function ler(chave) {
+    try { return JSON.parse(localStorage.getItem(`${chave}:${chaveUsuario()}`) || sessionStorage.getItem(chave) || "null"); } catch (e) { return null; }
+}
+
+/** Período, situação e página guardados de cada conta. */
+const porConta = () => ler(CHAVE_POR_CONTA) || {};
+function guardarDaConta(conta, dados) {
+    if (!conta) return;
+    const todos = porConta();
+    todos[conta] = { ...(todos[conta] || {}), ...dados };
+    guardar(CHAVE_POR_CONTA, todos);
+}
+
+/**
+ * Período e situação da conta ao abrir: os que ela tinha (continuar de onde parou); senão o período das linhas pendentes
+ * (da primeira até hoje); senão o da última sincronização do Open Finance; senão os últimos 30 dias.
+ */
+function aplicarFiltrosDaConta(codigo, { ignorarGuardados = false } = {}) {
+    const g = ignorarGuardados ? null : porConta()[codigo];
+    const c = estado.contas.find((x) => String(x.codigo) === String(codigo)) || {};
+    if (g && g.data_inicial !== undefined) {
+        $("#filtro_data_inicial").val(g.data_inicial || ""); $("#filtro_data_final").val(g.data_final || "");
+        if (g.situacao) $("#filtro_situacao").val(g.situacao);
+        if (g.situacao_lanc) $("#filtro_situacao_lanc").val(g.situacao_lanc);
+        estado.paginaRestaurar = Number(g.pagina) || 0;
+        return;
+    }
+    const p = PADRAO();
+    const pend = c.pendentes_periodo;
+    const sinc = c.of_periodo;
+    const inicio = pend && pend.desde ? pend.desde : sinc && sinc.inicio ? sinc.inicio : p.data_inicial;
+    const fimDados = [pend && pend.ate, sinc && sinc.fim, p.data_final].filter(Boolean).sort().pop();
+    $("#filtro_data_inicial").val(inicio); $("#filtro_data_final").val(fimDados);
+    $("#filtro_situacao").val(p.situacao);
+    estado.paginaRestaurar = 0;
+}
 
 /** Filtros comuns + os da aba (sem o avançado). */
 function filtrosRapidos(aba = estado.aba) {
@@ -53,10 +95,14 @@ export function contaAtual() { return estado.contas.find((c) => String(c.codigo)
 
 function salvarFiltros() {
     guardar(CHAVE_FILTROS, { aba: estado.aba, ...filtrosRapidos("extrato"), situacao_lanc: $("#filtro_situacao_lanc").val(), tipo: $("#filtro_tipo").val(), comparar: $("#filtro_comparar").val(), so_diferenca: $("#filtro_so_diferenca").val() });
+    const f = filtrosRapidos("extrato");
+    guardarDaConta(f.conta, { data_inicial: f.data_inicial, data_final: f.data_final, situacao: f.situacao, situacao_lanc: $("#filtro_situacao_lanc").val() });
     guardar(CHAVE_AVANCADO, { extrato: estado.avancado.extrato && estado.avancado.extrato.estado(), lancamentos: estado.avancado.lancamentos && estado.avancado.lancamentos.estado() });
 }
 
-export function recarregar(manterPagina = false) {
+export function recarregar(manterPagina = false, { restaurarPagina = false } = {}) {
+    // Filtro mudado pelo usuário: começa da primeira página (a página guardada só volta ao abrir a conta)
+    if (!manterPagina && !restaurarPagina) estado.paginaRestaurar = 0;
     salvarFiltros();
     if (!$("#filtro_conta").val()) return;
     if (estado.aba === "saldos") { estado.saldos.recarregar(); return; }
@@ -79,6 +125,19 @@ function trocarAba(aba) {
     montarGrade(estado.aba);
 }
 
+/** "hoje às 16:30" / "amanhã às 00:00" / "em 15/11 às 08:00" a partir do ISO com fuso que a API devolve. */
+function horaLiberada(iso) {
+    const quando = new Date(iso);
+    if (isNaN(quando)) return "";
+    const dia = (d) => d.toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
+    const hora = quando.toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" });
+    const agora = new Date();
+    const amanha = new Date(agora.getTime() + 24 * 60 * 60 * 1000);
+    if (dia(quando) === dia(agora)) return `hoje às ${hora}`;
+    if (dia(quando) === dia(amanha)) return `amanhã às ${hora}`;
+    return `em ${quando.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit" })} às ${hora}`;
+}
+
 /** Saldos (banco x conciliado no SAX) e Open Finance da conta escolhida. */
 function desenharBarra(resposta) {
     const s = resposta && resposta.saldos;
@@ -98,11 +157,18 @@ function desenharBarra(resposta) {
         $("#btnSincronizar").prop("disabled", !c || Number(c.open_finance) !== 1);
         return;
     }
-    $("#btnSincronizar").prop("disabled", false);
+    // Limite do Open Finance (1 busca de extrato a cada 6 horas por conta; a contagem recomeça à meia-noite): com o extrato
+    // do último protocolo já lido, a API devolve of_proxima_sinc e o botão fica bloqueado até lá
+    const $botao = $("#btnSincronizar");
+    if ($botao.length && $botao.attr("data-titulo") === undefined) $botao.attr("data-titulo", $botao.attr("title") || "");
+    const proxima = c.of_situacao !== "P" && c.of_proxima_sinc ? horaLiberada(c.of_proxima_sinc) : "";
+    $botao.prop("disabled", c.of_situacao === "P" || !!proxima)
+        .attr("title", proxima ? `Próxima sincronização liberada ${proxima}. O Open Finance permite 1 busca de extrato a cada 6 horas por conta (a contagem recomeça à meia-noite).` : $botao.attr("data-titulo"));
     const sit = { O: '<i class="fas fa-check-circle text-success mr-1"></i>', E: '<i class="fas fa-exclamation-circle text-danger mr-1"></i>', P: '<span class="spinner-border spinner-border-sm mr-1"></span>' }[c.of_situacao] || '<i class="fas fa-plug mr-1"></i>';
     const venc = c.of_consentimento_ate;
     const vencendo = venc && venc <= somaDias(hoje(), 15);
-    $("#barra_open_finance").html(`${sit}Open Finance: ${c.of_ultima_sinc ? `sincronizado em ${dataBr(c.of_ultima_sinc)}` : "ainda não sincronizado"}${c.of_mensagem ? ` · ${escapar(c.of_mensagem)}` : ""}${venc ? ` · <span class="${vencendo ? "text-danger font-weight-bold" : ""}">consentimento até ${dataBr(venc)}</span>` : ""}`);
+    $("#barra_open_finance").html(`${sit}Open Finance: ${c.of_ultima_sinc ? `sincronizado em ${dataBr(c.of_ultima_sinc)}` : "ainda não sincronizado"}${c.of_mensagem ? ` · ${escapar(c.of_mensagem)}` : ""}${venc ? ` · <span class="${vencendo ? "text-danger font-weight-bold" : ""}">consentimento até ${dataBr(venc)}</span>` : ""}`
+        + (proxima ? ` · <span class="text-muted" title="O Open Finance permite 1 busca de extrato a cada 6 horas por conta (a contagem recomeça à meia-noite)."><i class="fas fa-clock mr-1"></i>próxima sincronização ${proxima}</span>` : ""));
 }
 
 export async function carregarContas(selecionada) {
@@ -193,7 +259,19 @@ function montarGrade(aba) {
         });
         estado.tabelas.extrato = r.tabela;
         estado.ordenacao.extrato = r.ordenacao;
-        r.tabela.on("draw", () => { descrever(r.tabela.page.info().recordsDisplay, "extrato"); atualizarSelecao(); });
+        r.tabela.on("draw", () => {
+            const info = r.tabela.page.info();
+            // Volta à página em que o usuário parou nesta conta (uma vez, ao abrir a conta). O primeiro desenho, ainda sem
+            // dados, não conta nem regrava a página guardada
+            if (estado.paginaRestaurar > 0) {
+                if (!info.recordsDisplay) { descrever(info.recordsDisplay, "extrato"); atualizarSelecao(); return; }
+                const pagina = Math.min(estado.paginaRestaurar, info.pages - 1);
+                estado.paginaRestaurar = 0;
+                if (pagina > info.page) { r.tabela.page(pagina).draw("page"); return; }
+            }
+            guardarDaConta(String($("#filtro_conta").val() || ""), { pagina: info.page });
+            descrever(info.recordsDisplay, "extrato"); atualizarSelecao();
+        });
         r.tabela.on("select deselect", atualizarSelecao);
     } else {
         const r = criarGradeLancamentos({
@@ -317,7 +395,8 @@ async function abrirPeloLink() {
 }
 
 $(async function () {
-    const salvos = { ...PADRAO(), ...(ler(CHAVE_FILTROS) || {}) };
+    const guardados = ler(CHAVE_FILTROS);
+    const salvos = { ...PADRAO(), ...(guardados || {}) };
     $("#filtro_data_inicial").val(salvos.data_inicial); $("#filtro_data_final").val(salvos.data_final);
     $("#filtro_texto").val(salvos.texto || ""); $("#filtro_situacao").val(salvos.situacao || "pendentes");
     $("#filtro_situacao_lanc").val(salvos.situacao_lanc || "pendentes"); $("#filtro_tipo").val(salvos.tipo || "");
@@ -335,6 +414,13 @@ $(async function () {
     estado.colunas.saldos = es;
     ligarAcoes({ estado, recarregar: aposGravar, recalcular: recalcularSugestoes, contaAtual });
     const link = new URLSearchParams(location.search);
+    // Continuar de onde parou: sem filtros guardados (primeira vez) a conta abre no período das pendências; com eles, volta
+    // também à página do extrato em que o usuário estava
+    const contaInicial = String($("#filtro_conta").val() || "");
+    if (!link.toString()) {
+        if (!guardados) aplicarFiltrosDaConta(contaInicial);
+        else estado.paginaRestaurar = Number((porConta()[contaInicial] || {}).pagina) || 0;
+    }
     trocarAba(link.get("lancamento") ? "lancamentos" : link.get("saldo") ? "saldos" : salvos.aba);
     abrirPeloLink();
 
@@ -342,13 +428,19 @@ $(async function () {
     $(".conc-abas").on("click", ".nav-link", function (e) { e.preventDefault(); trocarAba($(this).data("aba")); });
     let temporizador = null;
     $("#filtro_texto").on("input", () => { clearTimeout(temporizador); temporizador = setTimeout(() => recarregar(), 350); });
-    $("#filtro_conta, #filtro_data_inicial, #filtro_data_final, #filtro_situacao, #filtro_situacao_lanc, #filtro_tipo, #filtro_comparar, #filtro_so_diferenca").on("change", () => recarregar());
+    $("#filtro_data_inicial, #filtro_data_final, #filtro_situacao, #filtro_situacao_lanc, #filtro_tipo, #filtro_comparar, #filtro_so_diferenca").on("change", () => recarregar());
+    // Outra conta: abre no período, situação e página em que o usuário parou nela (ou no período das pendências)
+    $("#filtro_conta").on("change", () => {
+        aplicarFiltrosDaConta(String($("#filtro_conta").val() || ""));
+        recarregar(false, { restaurarPagina: true });
+    });
     $("#btnLimparFiltros").on("click", () => {
         const p = PADRAO();
         if (estado.avancado[estado.aba]) estado.avancado[estado.aba].limpar();
         $("#filtro_comparar").val(p.comparar); $("#filtro_so_diferenca").val(p.so_diferenca);
-        $("#filtro_data_inicial").val(p.data_inicial); $("#filtro_data_final").val(p.data_final); $("#filtro_texto").val("");
-        $("#filtro_situacao").val(p.situacao); $("#filtro_situacao_lanc").val(p.situacao_lanc); $("#filtro_tipo").val("");
+        $("#filtro_texto").val(""); $("#filtro_situacao_lanc").val(p.situacao_lanc); $("#filtro_tipo").val("");
+        // Período padrão da conta: o das linhas pendentes (ou da última sincronização), senão os últimos 30 dias
+        aplicarFiltrosDaConta(String($("#filtro_conta").val() || ""), { ignorarGuardados: true });
         recarregar();
     });
     $("#btnColunasGrid").on("click", () => abrirSeletorColunas({
@@ -362,8 +454,16 @@ $(async function () {
     $("#btnSincronizar").on("click", async () => {
         const c = contaAtual();
         if (!c) return;
+        // Trava o botão já no clique (evita pedidos repetidos enquanto a API responde)
+        $("#btnSincronizar").prop("disabled", true);
         const r = await api_requisicao("POST", "/conciliacao_bancaria/open_finance/sincronizar", { conta: c.codigo });
-        if (!r.ok) return avisarErroApi(r, "Não foi possível sincronizar");
+        if (!r.ok) {
+            await carregarContas(c.codigo);
+            desenharBarra(estado.ultimaResposta);
+            // 429: limite do Open Finance (1 busca de extrato a cada 6 horas por conta) — a mensagem traz a hora liberada
+            if (r.status === 429) return Swal.fire({ icon: "info", title: "Sincronização ainda não liberada", text: r.mensagem });
+            return avisarErroApi(r, "Não foi possível sincronizar");
+        }
         toastr.info(r.dados.message, "Open Finance");
         // Acompanha a situação da conta até terminar (o sino também avisa)
         for (let i = 0; i < 40; i++) {
@@ -376,6 +476,16 @@ $(async function () {
         const fim = contaAtual();
         if (fim && fim.of_situacao === "E") Swal.fire({ icon: "error", title: "Open Finance", text: fim.of_mensagem || "A sincronização falhou." });
         else if (fim) toastr.success(fim.of_mensagem || "Sincronização concluída.", "Open Finance");
+        // O período passa a cobrir o que foi sincronizado (e as pendências mais antigas), na situação "pendentes"
+        if (fim && fim.of_situacao === "O" && fim.of_periodo) {
+            const pend = fim.pendentes_periodo;
+            const inicio = [fim.of_periodo.inicio, pend && pend.desde, $("#filtro_data_inicial").val()].filter(Boolean).sort()[0];
+            const final = [fim.of_periodo.fim, pend && pend.ate, $("#filtro_data_final").val()].filter(Boolean).sort().pop();
+            $("#filtro_data_inicial").val(inicio); $("#filtro_data_final").val(final);
+            $("#filtro_situacao").val("pendentes");
+            if (estado.aba !== "extrato") trocarAba("extrato"); else recarregar();
+            return;
+        }
         recarregar(true);
     });
 
