@@ -77,7 +77,7 @@ $chave = function (string $campo, string $rotulo, string $ajuda, bool $da06 = fa
                     <div class="row">
                         <div class="col-12 col-md-4"><?= $chave('est_atual', 'Compõe o estoque atual', 'Marcação de setor de estoque atual, a mesma do SAX desktop.', true) ?></div>
                         <div class="col-12 col-md-4"><?= $chave('estoque_real_vendas', 'Estoque real nas vendas', 'Marcação de estoque real para vendas, a mesma do SAX desktop.') ?></div>
-                        <div class="col-12 col-md-4"><?= $chave('considerar_necessidade_compra', 'Considerar na necessidade de compra', 'O setor entra na necessidade de compra do SAX desktop.') ?></div>
+                        <div class="col-12 col-md-4"><?= $chave('considerar_necessidade_compra', 'Considerar na necessidade de compra', 'O setor entra na necessidade de compra do SAX desktop e do SAX Web (Compras > Necessidade de compra).') ?></div>
                     </div>
                 </div>
             </div>

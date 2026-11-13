@@ -697,6 +697,16 @@ if (!function_exists('permissoes_grupos')) {
                     '07' => ['fazer solicitações de compra em nome de outro colaborador', 'Fazer solicitação em nome de outro usuário'],
                 ],
             ],
+            // Necessidade de compra (desktop VENDAS/NecCompra.pas): .01 abre, consulta, exporta e é exigida pelas ações em
+            // lote (que conferem também a permissão da tela de destino); .02 libera a transferência entre setores
+            '060' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Compra &gt; 060 - Necessidade de compra',
+                'objeto' => 'a necessidade de compra',
+                'funcoes' => [
+                    '01' => ['consultar e exportar a necessidade de compra', 'Acessar'],
+                    '02' => ['transferir estoque entre setores pela necessidade de compra', 'Acessar Transferência De Estoque'],
+                ],
+            ],
             // Cotações de compra: gerar orçamentos exige também 027.02 (Novo orçamento de compra)
             '029' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Compra &gt; 029 - Cotação',
