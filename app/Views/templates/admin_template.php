@@ -278,12 +278,13 @@
         }
 
         /* Empresa conectada, ao lado do botão do menu lateral (mesmo visual do topo da tela de módulos) */
-        .main-header .empresa-conectada {
+        /* .navbar-nav .nav-item no seletor: o AdminLTE zera a margem de .main-header .navbar-nav .nav-item */
+        .main-header .navbar-nav .nav-item.empresa-conectada {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
+            gap: 10px;
             height: 36px;
-            margin: 2px 0 0 20px;
+            margin: 2px 0 0 18px;
             color: #5b6b7c;
             font-size: 0.8125rem;
             min-width: 0;
@@ -293,7 +294,7 @@
         .main-header .empresa-conectada i { color: #8796a5; }
         .main-header .empresa-conectada span { overflow: hidden; text-overflow: ellipsis; }
         @media (max-width: 767.98px) {
-            .main-header .empresa-conectada { display: none; }
+            .main-header .navbar-nav .nav-item.empresa-conectada { display: none; }
         }
 
         /* Estilos para o modal modernizado */
