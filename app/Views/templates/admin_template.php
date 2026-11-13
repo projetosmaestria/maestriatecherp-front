@@ -6,6 +6,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <?= $this->include('includes/tamanho_fonte_head') ?>
+    <?= $this->include('includes/tema_escuro') ?>
     <link rel="icon" href="<?= base_url() ?>/dist/img/xkey-05.png">
     <title>SAX ERP | <?= $pagetitle ?></title>
 
@@ -276,6 +277,27 @@
             .main-header .botao-menu-lateral { padding: 0 10px !important; }
         }
 
+        /* Empresa conectada, ao lado do botão do menu lateral (mesmo visual do topo da tela de módulos) */
+        .main-header .empresa-conectada {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            height: 36px;
+            margin: 2px 0 0 12px;
+            padding-left: 12px;
+            border-left: 1px solid #d7dde4;
+            color: #5b6b7c;
+            font-size: 0.8125rem;
+            min-width: 0;
+            max-width: 40vw;
+            white-space: nowrap;
+        }
+        .main-header .empresa-conectada i { color: #8796a5; }
+        .main-header .empresa-conectada span { overflow: hidden; text-overflow: ellipsis; }
+        @media (max-width: 767.98px) {
+            .main-header .empresa-conectada { display: none; }
+        }
+
         /* Estilos para o modal modernizado */
         .modal-icon-container {
             width: 50px;
@@ -378,6 +400,14 @@
                     </a>
                 </li>
                 <?php endif; ?>
+                <?php /* Empresa conectada (a do CNPJ do login, na sessão), ao lado do botão do menu lateral */ ?>
+                <?php $empresaNome = trim((string) (session()->get('empresa')['nome'] ?? '')); ?>
+                <?php if ($empresaNome !== ''): ?>
+                <li class="nav-item empresa-conectada" title="Empresa conectada: <?= esc($empresaNome, 'attr') ?>">
+                    <i class="fas fa-building" aria-hidden="true"></i>
+                    <span><?= esc($empresaNome) ?></span>
+                </li>
+                <?php endif; ?>
                 <?php /*
                 <li class="nav-item">
                     <a class="nav-link" href="https://app.powerbi.com/reportEmbed?reportId=49a2f6eb-ed24-4f2d-b74d-819f6105d087&appId=921620f6-bae1-463e-a108-9485179c113f&autoAuth=true&ctid=659894bd-dc39-4e5a-b7c1-7ab8ed5d16f2&config=eyJjbHVzdGVyVXJsIjoiaHR0cHM6Ly93YWJpLWJyYXppbC1zb3V0aC1iLXByaW1hcnktcmVkaXJlY3QuYW5hbHlzaXMud2luZG93cy5uZXQvIn0%3D" target="_blank" role="button"><i class="fab fa-windows"></i> Power BI</a>
@@ -387,6 +417,12 @@
 
             <!-- Right navbar links -->
             <ul class="navbar-nav ml-auto">
+                <!-- Tema claro/escuro (includes/tema_escuro.php): sol no claro, lua no escuro -->
+                <li class="nav-item">
+                    <a class="nav-link" href="#" role="button" data-acao="alternar-tema" title="Tema claro ativo: clique para usar o tema escuro" aria-label="Tema claro ativo: clique para usar o tema escuro">
+                        <i class="fas fa-sun" aria-hidden="true"></i>
+                    </a>
+                </li>
                 <!-- Notificações (public/dist/js/helpers/notificacoes.js): relatórios em segundo plano e avisos do sistema -->
                 <li class="nav-item dropdown notificacoes" id="notificacoes">
                     <a class="nav-link" data-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false" aria-label="Notificações" title="Notificações">

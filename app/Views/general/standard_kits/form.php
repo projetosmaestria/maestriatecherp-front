@@ -5,7 +5,10 @@
 $leitura = $method == 'view';
 $novo = $method == 'create';
 $bloqueio = $leitura ? 'disabled' : '';
-$titulo = ['create' => 'Novo padronizado', 'edit' => 'Alterar padronizado', 'view' => 'Padronizado'][$method] ?? '';
+$kit = $kit ?? ['tipo' => 'P', 'rota' => 'general/standard_kits', 'titulo' => 'Padronizados', 'tela_grid' => 'padronizados', 'ajuda' => 'saxweb-padronizados', 'item' => 'produto'];
+$servico = $kit['tipo'] === 'S';
+$sufixo = $servico ? ' de serviços' : '';
+$titulo = ['create' => 'Novo padronizado' . $sufixo, 'edit' => 'Alterar padronizado' . $sufixo, 'view' => 'Padronizado' . $sufixo][$method] ?? '';
 
 /** Seção recolhível (como no cadastro de produtos). */
 $secao = function (string $id, string $tituloSecao, string $resumo, string $corpo, bool $aberta = false) {
@@ -55,7 +58,7 @@ $campoBusca = fn(string $id, string $rotulo, string $placeholder = 'Clique para 
     </div>
 </div>
 
-<div class="content tela" data-modo="<?= esc($method) ?>" data-id="<?= esc($id ?? '') ?>" data-copiar="<?= (int) ($copiar ?? 0) ?>"
+<div class="content tela" data-tipo="<?= esc($kit['tipo']) ?>" data-rota="<?= esc($kit['rota']) ?>" data-item="<?= esc($kit['item']) ?>" data-modo="<?= esc($method) ?>" data-id="<?= esc($id ?? '') ?>" data-copiar="<?= (int) ($copiar ?? 0) ?>"
     <?= bloqueio_permissao('015.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('015.02', 'data-aviso-copiar') ?> <?= bloqueio_permissao('015.04', 'data-aviso-excluir') ?>>
     <div class="container-fluid">
         <form id="form-cadastro" novalidate onsubmit="return false">
@@ -101,13 +104,15 @@ $campoBusca = fn(string $id, string $rotulo, string $placeholder = 'Clique para 
 
             <div class="card">
                 <div class="card-header d-flex flex-wrap align-items-center justify-content-between" style="gap:.5rem">
-                    <h2 class="card-title mb-0">Produtos do padronizado <small class="text-muted" id="resumo_itens"></small></h2>
+                    <h2 class="card-title mb-0"><?= $servico ? 'Serviços' : 'Produtos' ?> do padronizado <small class="text-muted" id="resumo_itens"></small></h2>
                     <?php if (!$leitura): ?>
                         <div class="d-flex flex-wrap align-items-center" style="gap:.5rem">
-                            <label for="tabela_padrao" class="mb-0 small text-muted">Tabela de preço</label>
-                            <select id="tabela_padrao" class="form-control form-control-sm" style="width:auto"></select>
+                            <?php if (!$servico): ?>
+                                <label for="tabela_padrao" class="mb-0 small text-muted">Tabela de preço</label>
+                                <select id="tabela_padrao" class="form-control form-control-sm" style="width:auto"></select>
+                            <?php endif ?>
                             <button type="button" class="btn btn-sm btn-outline-secondary" id="btn_copiar_itens"><i class="fas fa-copy mr-1"></i> Copiar de outro padronizado</button>
-                            <button type="button" class="btn btn-sm btn-primary" id="btn_adicionar_item"><i class="fas fa-plus mr-1"></i> Adicionar produto</button>
+                            <button type="button" class="btn btn-sm btn-primary" id="btn_adicionar_item"><i class="fas fa-plus mr-1"></i> Adicionar <?= esc($kit['item']) ?></button>
                         </div>
                     <?php endif ?>
                 </div>
@@ -116,16 +121,20 @@ $campoBusca = fn(string $id, string $rotulo, string $placeholder = 'Clique para 
                         <table class="table table-sm grid-padrao itens-padronizado mb-1">
                             <thead>
                                 <tr>
-                                    <th>Item</th><th>Produto</th><th>Unidade</th><th>Tabela</th>
+                                    <th>Item</th><th><?= $servico ? 'Serviço' : 'Produto' ?></th><?php if (!$servico): ?><th>Unidade</th><th>Tabela</th><?php endif ?>
                                     <th class="text-right">Quantidade</th><th class="text-right">Unitário</th><th class="text-right">Desc. %</th><th class="text-right">Desc. R$</th>
                                     <th class="text-right">Total</th><th></th>
                                 </tr>
                             </thead>
                             <tbody id="lista_itens"></tbody>
-                            <tfoot><tr><td colspan="8">Total do padronizado</td><td class="text-right" id="total_itens">0,00</td><td></td></tr></tfoot>
+                            <tfoot><tr><td colspan="<?= $servico ? 6 : 8 ?>">Total do padronizado</td><td class="text-right" id="total_itens">0,00</td><td></td></tr></tfoot>
                         </table>
                     </div>
+                    <?php if ($servico): ?>
+                    <p class="ajuda mb-0" id="ajuda_itens">O valor unitário vem do preço de venda do serviço e pode ser ajustado. O desconto vai em % ou em R$.</p>
+                    <?php else: ?>
                     <p class="ajuda mb-0" id="ajuda_itens">O valor vem da tabela de preço escolhida. Itens novos ou alterados não podem ficar abaixo do preço mínimo sem a permissão 017.14; usar outra tabela que não a sua padrão exige a 017.36.</p>
+                    <?php endif ?>
                 </div>
             </div>
 
@@ -187,14 +196,14 @@ $campoBusca = fn(string $id, string $rotulo, string $placeholder = 'Clique para 
 
             <div class="barra-acoes">
                 <?php if ($leitura): ?>
-                    <a href="<?= base_url('general/standard_kits') ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i> Voltar</a>
+                    <a href="<?= base_url($kit['rota']) ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i> Voltar</a>
                     <div class="btn-group dropup">
                         <button type="button" class="btn btn-light border dropdown-toggle" data-toggle="dropdown" aria-expanded="false"><i class="fas fa-ellipsis-h mr-1"></i> Mais ações</button>
                         <div class="dropdown-menu dropdown-menu-right menu-acoes-registro" id="menu_padronizado"></div>
                     </div>
-                    <a <?= bloqueio_permissao('015.03') ?> href="<?= base_url('general/standard_kits/edit/' . ($id ?? '')) ?>" class="btn btn-primary"><i class="fas fa-pen mr-1"></i> Alterar</a>
+                    <a <?= bloqueio_permissao('015.03') ?> href="<?= base_url($kit['rota'] . '/edit/' . ($id ?? '')) ?>" class="btn btn-primary"><i class="fas fa-pen mr-1"></i> Alterar</a>
                 <?php else: ?>
-                    <a href="<?= base_url('general/standard_kits' . ($novo ? '' : '/view/' . ($id ?? ''))) ?>" class="btn btn-outline-secondary">Cancelar</a>
+                    <a href="<?= base_url($kit['rota'] . ($novo ? '' : '/view/' . ($id ?? ''))) ?>" class="btn btn-outline-secondary">Cancelar</a>
                     <button type="button" id="btn_salvar" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Salvar</button>
                 <?php endif ?>
             </div>

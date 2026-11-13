@@ -74,6 +74,7 @@
 				"\App\Controllers\General\Distribution_centers",
 				"\App\Controllers\General\Boxes",
 				"\App\Controllers\General\Commission_rules",
+				"\App\Controllers\General\Discount_rules",
 				"\App\Controllers\General\Localities",
 			]);
 			?>
@@ -141,6 +142,12 @@
 						<a <?= bloqueio_permissao('360.01') ?> href="<?= base_url('general/commission_rules') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Commission_rules") ? 'active' : '' ?>">
 							<i class="fas fa-percent nav-icon"></i>
 							<p>Regras de comissão</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('487.01') ?> href="<?= base_url('general/discount_rules') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Discount_rules") ? 'active' : '' ?>">
+							<i class="fas fa-tags nav-icon"></i>
+							<p>Regras de desconto</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -413,6 +420,7 @@
 			<?php
 			$menu_open = in_array($controller, [
 				"\App\Controllers\General\Services",
+				"\App\Controllers\General\Service_kits",
 				"\App\Controllers\General\Service_groups",
 				"\App\Controllers\General\Service_types"
 			]);
@@ -433,6 +441,12 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a <?= bloqueio_permissao('015.01') ?> href="<?= base_url('general/service_kits') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Service_kits") ? 'active' : '' ?>">
+							<i class="fas fa-toolbox nav-icon"></i>
+							<p>Serviços padronizados</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a <?= bloqueio_permissao('014.01') ?> href="<?= base_url('general/service_groups') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Service_groups") ? 'active' : '' ?>">
 							<i class="fas fa-layer-group nav-icon"></i>
 							<p>Grupos de serviços</p>
@@ -448,7 +462,7 @@
 			</li>
 
 			<!-- Tributações -->
-			<?php $menu_tributacoes_open = in_array($controller, ["\App\Controllers\General\Tax_class", "\App\Controllers\General\Camex", "\App\Controllers\General\Gnre_revenues", "\App\Controllers\General\Gnre_products", "\App\Controllers\General\Gnre_details", "\App\Controllers\General\Gnre_extra_fields", "\App\Controllers\General\Gnre_documents","\App\Controllers\General\Iss_rules", "\App\Controllers\General\Fcp_rules", "\App\Controllers\General\Anp_table", "\App\Controllers\General\Cest_table"]); ?>
+			<?php $menu_tributacoes_open = in_array($controller, ["\App\Controllers\General\Tax_class", "\App\Controllers\General\Camex", "\App\Controllers\General\Gnre_revenues", "\App\Controllers\General\Gnre_products", "\App\Controllers\General\Gnre_details", "\App\Controllers\General\Gnre_extra_fields", "\App\Controllers\General\Gnre_documents","\App\Controllers\General\Iss_rules", "\App\Controllers\General\Fcp_rules", "\App\Controllers\General\Ipi_rules", "\App\Controllers\General\Anp_table", "\App\Controllers\General\Cest_table"]); ?>
 			<li class="nav-item <?= $menu_tributacoes_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_tributacoes_open ? 'active' : '' ?>">
 					<i class="fas fa-balance-scale nav-icon"></i>
@@ -522,6 +536,12 @@
 						<a <?= bloqueio_permissao('391.01') ?> href="<?= base_url('general/fcp_rules') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Fcp_rules") ? 'active' : '' ?>">
 							<i class="fas fa-hand-holding-usd nav-icon"></i>
 							<p>Regras de FCP</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('357.01') ?> href="<?= base_url('general/ipi_rules') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Ipi_rules") ? 'active' : '' ?>">
+							<i class="fas fa-industry nav-icon"></i>
+							<p>Regras de IPI e II</p>
 						</a>
 					</li>
 				</ul>
@@ -1544,8 +1564,8 @@
 					['Tabela de isenção e redução do IR', 'fa-table', 'realty/income_tax_reductions', '447.01', '\App\Controllers\Realty\Income_tax_reductions'],
 				]],
 				['Contratos de administração', 'fa-file-signature', [
-					['Lista de contratos de administração', 'fa-list'],
-					['Lançamentos extras do proprietário', 'fa-plus-circle'],
+					['Lista de contratos de administração', 'fa-list', 'realty/administration_contracts', '448.01', '\App\Controllers\Realty\Administration_contracts'],
+					['Lançamentos extras do proprietário', 'fa-plus-circle', 'realty/administration_extras', '450.01', '\App\Controllers\Realty\Administration_extras'],
 				]],
 				['Contratos de locação', 'fa-file-contract', [
 					['Lista de locações', 'fa-list'],

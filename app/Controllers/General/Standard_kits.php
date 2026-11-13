@@ -9,7 +9,8 @@ use CodeIgniter\Exceptions\PageNotFoundException;
 /**
  * Venda e Faturamento > Cadastros > Padronizados (TForm_Padronizados / TCad_Padronizado do desktop, permissão 015):
  * kits de produtos lançados de uma vez na venda e anunciados no e-commerce. Os dados e as regras ficam na API
- * /padronizado_cadastro. Só os padronizados de produtos (os de serviços não são usados).
+ * /padronizado_cadastro. Esta classe atende os de produtos (PROD_SERV = 'P'); Service_kits estende e troca só o tipo,
+ * a rota e os textos para os de serviços (o desktop usa o mesmo cadastro para os dois).
  */
 class Standard_kits extends BaseController
 {
@@ -27,12 +28,22 @@ class Standard_kits extends BaseController
     private const LIMITE_PDF = 500;
     private const ORDENACOES = ['codigo', 'descricao', 'identificacao', 'cadastro', 'valor_total', 'ativo', 'qtd_itens'];
 
+    // Tipo do padronizado e o que muda na tela por causa dele (Service_kits troca)
+    protected const TIPO = 'P';
+    protected const ROTA = 'general/standard_kits';
+    protected const TITULO = 'Padronizados';
+    protected const TELA_GRID = 'padronizados';
+    protected const AJUDA = 'saxweb-padronizados';
+    protected const ITEM = 'produto';
+    protected const ARQUIVO = 'padronizados';
+
     public function __construct()
     {
         $this->styles = ['/plugins/toastr/toastr.min.css'];
         $this->scripts = ['/plugins/inputmask/jquery.inputmask.min.js', '/plugins/toastr/toastr.min.js'];
         $this->context = [
-            'pagetitle' => 'Padronizados',
+            'pagetitle' => static::TITULO,
+            'kit' => ['tipo' => static::TIPO, 'rota' => static::ROTA, 'titulo' => static::TITULO, 'tela_grid' => static::TELA_GRID, 'ajuda' => static::AJUDA, 'item' => static::ITEM],
             'controller' => service('router')->controllerName(),
             'method' => service('router')->methodName(),
         ];
@@ -47,10 +58,10 @@ class Standard_kits extends BaseController
         }
         session()->setFlashdata('error_permissao', aviso_permissao($codigo));
         if ($codigo !== self::PERMISSAO_CONSULTAR && has_permission(self::PERMISSAO_CONSULTAR)) {
-            return redirect()->to(base_url('general/standard_kits'));
+            return redirect()->to(base_url(static::ROTA));
         }
         $anterior = url_anterior();
-        return redirect()->to($anterior && strpos($anterior, 'general/standard_kits') === false ? $anterior : base_url('modulos'));
+        return redirect()->to($anterior && strpos($anterior, static::ROTA) === false ? $anterior : base_url('modulos'));
     }
 
     public function index()
@@ -126,6 +137,7 @@ class Standard_kits extends BaseController
             'texto' => $g('texto'),
             'mostrar_inativos' => $g('mostrar_inativos') === '1' ? '1' : '',
             'avancado' => $g('avancado'),
+            'tipo' => static::TIPO === 'S' ? 'S' : '',
         ], fn($v) => $v !== '');
 
         $resposta = $this->curl->request('GET', 'padronizado_cadastro/', [
@@ -143,7 +155,7 @@ class Standard_kits extends BaseController
         }
 
         $exportacao = new Exportacao($this->curl);
-        $arquivo = 'padronizados-' . date('Ymd-Hi');
+        $arquivo = static::ARQUIVO . '-' . date('Ymd-Hi');
         $partes = [isset($filtros['mostrar_inativos']) ? 'Ativos e inativos' : 'Só os ativos'];
         if (isset($filtros['texto'])) $partes[] = 'Busca: "' . $filtros['texto'] . '"';
         if (isset($filtros['avancado'])) $partes[] = 'Filtro avançado: ' . mb_strimwidth($g('avancado_texto') ?: 'sim', 0, 400, '…');
@@ -164,23 +176,23 @@ class Standard_kits extends BaseController
                 $r->codigo, ['texto' => (string) $r->descricao, 'sub' => (string) ($r->identificacao ?? '')], self::data($r->cadastro ?? null),
                 (int) $r->qtd_itens, $r->ativo === 'N' ? 'Inativo' : 'Ativo', number_format((float) $r->valor_total, 2, ',', '.'),
             ], $dados->data);
-            return $exportacao->pdf($arquivo, 'Padronizados', $colunasPdf, $linhas, $descricao, 'portrait');
+            return $exportacao->pdf($arquivo, static::TITULO, $colunasPdf, $linhas, $descricao, 'portrait');
         }
         if ($colunas !== '') {
-            $linhas = $exportacao->linhasDasColunas('padronizados', explode(',', $colunas), $dados->data, $colunasTexto, [
+            $linhas = $exportacao->linhasDasColunas(static::TELA_GRID, explode(',', $colunas), $dados->data, $colunasTexto, [
                 'padronizado' => fn($c) => [['Descrição', fn($r) => (string) $r->descricao, false], ['Identificação', fn($r) => (string) ($r->identificacao ?? ''), false]],
                 'ativo' => fn($c) => [[$c->rotulo, fn($r) => $r->ativo === 'N' ? 'Inativo' : 'Ativo', false]],
                 'moeda' => fn($c) => [[$c->rotulo, fn($r) => isset($r->{$c->dado}) ? (float) $r->{$c->dado} : '', false]],
             ]);
             if ($linhas) {
-                return $formato === 'csv' ? $exportacao->csv($arquivo, $linhas) : $exportacao->xlsx($arquivo, 'Padronizados', $linhas, $descricao, $colunasTexto, 'C2');
+                return $formato === 'csv' ? $exportacao->csv($arquivo, $linhas) : $exportacao->xlsx($arquivo, static::TITULO, $linhas, $descricao, $colunasTexto, 'C2');
             }
         }
         $linhas = [['Código', 'Descrição', 'Identificação', 'Cadastro', 'Itens', 'Situação', 'Valor total']];
         foreach ($dados->data as $r) {
             $linhas[] = [$r->codigo, (string) $r->descricao, (string) ($r->identificacao ?? ''), self::data($r->cadastro ?? null), (int) $r->qtd_itens, $r->ativo === 'N' ? 'Inativo' : 'Ativo', (float) $r->valor_total];
         }
-        return $formato === 'csv' ? $exportacao->csv($arquivo, $linhas) : $exportacao->xlsx($arquivo, 'Padronizados', $linhas, $descricao, ['C'], 'C2');
+        return $formato === 'csv' ? $exportacao->csv($arquivo, $linhas) : $exportacao->xlsx($arquivo, static::TITULO, $linhas, $descricao, ['C'], 'C2');
     }
 
     private static function data($data): string

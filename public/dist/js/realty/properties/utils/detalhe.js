@@ -50,7 +50,9 @@ function contrato(r) {
     const c = r.contrato_adm;
     if (c && c.bloqueado) return bloqueado("Contrato de administração: sem permissão", c.mensagem);
     if (!c) return '<p class="text-muted mb-0">Sem contrato de administração ativo.</p>';
-    return `${linha("Contrato", `<span class="grid-numero">${escapar(c.codigo)}</span>`)}${linha("Vigência", periodo(c.inicio, c.fim))}${c.taxa ? linha("Taxa de administração", `${num(c.taxa)}%`) : ""}`;
+    // O número abre o contrato (Imobiliária > Contratos de administração)
+    const numero = `<a href="${base()}/realty/administration_contracts/view/${encodeURIComponent(c.codigo)}" class="grid-numero">${escapar(c.codigo)}</a>`;
+    return `${linha("Contrato", numero)}${linha("Vigência", periodo(c.inicio, c.fim))}${c.taxa ? linha("Taxa de administração", `${num(c.taxa)}%`) : ""}`;
 }
 
 function valores(r) {

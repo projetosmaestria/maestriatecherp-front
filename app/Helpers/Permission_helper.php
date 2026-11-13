@@ -214,6 +214,7 @@ if (!function_exists('permissoes_grupos')) {
             '058' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 058 - Tipos de O.S.', 'objeto' => 'tipos de OS'],
             '369' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 369 - Localidades', 'objeto' => 'localidades'],
             '360' => ['caminho' => 'Aba Venda e Faturamento &gt; 360 - Regras de aplicação de comissão', 'objeto' => 'regras de comissão'],
+            '487' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 487 - Regras de desconto', 'objeto' => 'regras de desconto'],
             '009' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 009 - Cadastro', 'objeto' => 'produtos', 'funcoes' => ['09' => ['incluir ou remover fotos de produtos', 'Foto'], '10' => ['ver produtos inativos', 'Ver produtos inativos'], '11' => ['ver os custos dos produtos', 'Visualizar custos'], '17' => ['alterar preços, nível e desconto máximo de produtos', 'Acessar a guia Custos Preços'], '22' => ['alterar preços e promoções de produtos', 'Preços/promoções do produto'],
                 '07' => ['ver os clientes que compraram o produto', 'Clientes que compraram este produto'], '12' => ['ver os fornecedores do produto', 'Fornecedores deste produto (baseado nas últimas compras)'],
                 '20' => ['ver as regras de ICMS do produto', 'Regras de tributação do ICMS aplicáveis a este produto'], '21' => ['duplicar produtos', 'Duplicar produto'], '08' => ['consultar a estrutura (composição) dos produtos', 'Subprodutos que compõe este produto'], '24' => ['alterar o custo médio pela composição', 'Alterar custo médio através da composição'],
@@ -241,6 +242,14 @@ if (!function_exists('permissoes_grupos')) {
             // Imobiliária > Cadastros > Tabela do imposto de renda - pessoa física e Tabela de isenção e redução do IR
             // (no desktop as duas usam 447 - Tabela IR PF)
             '447' => ['caminho' => 'Aba Imobiliária &gt; Cadastros &gt; 447 - Tabela IR PF', 'objeto' => 'tabelas do imposto de renda e de redução do IR'],
+            // Imobiliária > Contratos de administração (no desktop: 448 - Contrato de Adm)
+            '448' => [
+                'caminho' => 'Aba Imobiliária &gt; Contratos &gt; 448 - Contrato de Adm',
+                'objeto' => 'contratos de administração',
+                'funcoes' => ['06' => ['cancelar contratos de administração', 'Cancelar contrato'], '07' => ['duplicar contratos de administração', 'Duplicar contrato']],
+            ],
+            // Imobiliária > Contratos de administração > Lançamentos extras do proprietário (no desktop: 450 - Extras do Contrato de Adm)
+            '450' => ['caminho' => 'Aba Imobiliária &gt; Contratos &gt; 448 - Contrato de Administração &gt; 450 - Extras Contrato Administração', 'objeto' => 'lançamentos extras do proprietário'],
             '454' => ['caminho' => 'Aba Imobiliária &gt; Contratos &gt; 449 - Contrato de Locação &gt; 454 - Reajuste de Aluguel', 'objeto' => 'reajustes de aluguel'],
             '705' => ['caminho' => 'Aba Shopping &gt; Cadastros &gt; 705 - Histórico Box', 'objeto' => 'histórico do box'],
             // Compras / Estoque > Custos e preços (o desktop confere a 005 nos níveis; o SAX Web usa a 372)
@@ -621,6 +630,7 @@ if (!function_exists('permissoes_grupos')) {
             '1018' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 1018 - Seguradoras', 'objeto' => 'seguradoras'],
             '1019' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 1019 - Centros de distribuição', 'objeto' => 'centros de distribuição'],
             '1020' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Municipais &gt; 1020 - Regras de tributação do ISS', 'objeto' => 'regras de ISS'],
+            '357' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 357 - Regras de tributação do IPI e II', 'objeto' => 'regras de IPI e II'],
             '391' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 391 - Regras de tributação do Fundo de Combate a Pobreza',
                 'objeto' => 'regras de FCP',

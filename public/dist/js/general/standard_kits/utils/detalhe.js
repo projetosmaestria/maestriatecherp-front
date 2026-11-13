@@ -4,6 +4,7 @@ import { rodapePrevia, moeda, dataBr, escapar, base, qtd } from "../../../helper
 import { linkPermitido } from "../../../helpers/permissao.js";
 import { menuAcoes } from "./acoes.js";
 import { seloAtivo, registros } from "./listagem.js";
+import { rota } from "./tipo.js";
 
 /*
  * Prévia do padronizado na listagem (GET /padronizado_cadastro/:id): itens com quantidade e valor, total, integrações
@@ -32,8 +33,8 @@ function desenhar(d) {
             bloco("Uso em vendas", `<p class="mb-0 small">${usos ? `Lançado em ${usos}: não pode ser excluído (inative para tirar das vendas).` : "Ainda não foi usado em vendas."}</p>`),
         ].join(""),
         rodape: rodapePrevia({
-            abrir: `${base()}/general/standard_kits/view/${d.codigo}`, rotuloAbrir: "Abrir padronizado",
-            editar: linkPermitido(`${base()}/general/standard_kits/edit/${d.codigo}`, "alterar"), menu: menuAcoes(d),
+            abrir: `${base()}/${rota()}/view/${d.codigo}`, rotuloAbrir: "Abrir padronizado",
+            editar: linkPermitido(`${base()}/${rota()}/edit/${d.codigo}`, "alterar"), menu: menuAcoes(d),
         }),
     };
 }

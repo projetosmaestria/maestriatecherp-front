@@ -538,8 +538,8 @@ $(async function () {
         try {
             if (typeof Swal !== "undefined") {
                 Swal.fire({
-                    title: "Verificando Habilitação",
-                    text: "Consultando status do Open Finance junto ao provedor bancário...",
+                    title: "Verificando Vínculo e Protocolo",
+                    text: "Confirmando habilitação no Open Finance e gerando protocolo de busca de extratos...",
                     allowOutsideClick: false,
                     didOpen: () => {
                         Swal.showLoading();
@@ -557,16 +557,28 @@ $(async function () {
             openfinanceIdCapturado = null;
             $("#modalOpenFinanceConnector").modal("hide");
 
+            const protocoloOk = responseConfirm.protocoloGerado !== false;
+            const textoProtocolo = protocoloOk
+                ? (responseConfirm.protocoloJaAtivo
+                    ? "Protocolo de busca de extrato já ativo."
+                    : "Protocolo de busca de extrato gerado com sucesso.")
+                : `Não foi possível gerar o protocolo agora (${escapar(responseConfirm.protocoloMensagem || "tente sincronizar novamente em instantes")}).`;
+
             if (typeof Swal !== "undefined") {
                 Swal.fire({
-                    icon: "success",
-                    title: "Open Finance Habilitado",
-                    text: responseConfirm.message || "A conta foi ativada com sucesso para o Open Finance!",
-                    timer: 2500,
-                    showConfirmButton: false
+                    icon: protocoloOk ? "success" : "warning",
+                    title: protocoloOk ? "Open Finance Habilitado" : "Vínculo Concluído com Atenção",
+                    html: `<div class="text-left">
+                        <p class="mb-2"><i class="fas fa-check-circle text-success mr-1"></i> <b>Vínculo da conta:</b> Concluído com sucesso.</p>
+                        <p class="mb-0"><i class="fas ${protocoloOk ? "fa-check-circle text-success" : "fa-exclamation-triangle text-warning"} mr-1"></i> <b>Protocolo de extrato:</b> ${textoProtocolo}</p>
+                    </div>`,
+                    timer: protocoloOk ? 3500 : undefined,
+                    showConfirmButton: !protocoloOk,
+                    confirmButtonText: "Entendi"
                 });
             } else if (typeof toastr !== "undefined") {
-                toastr.success(responseConfirm.message || "Conta ativada com sucesso para o Open Finance!");
+                const fnToast = protocoloOk ? toastr.success : toastr.warning;
+                fnToast.call(toastr, responseConfirm.message || "Conta ativada com sucesso para o Open Finance!");
             }
 
             dataTable.ajax.reload(null, false);
