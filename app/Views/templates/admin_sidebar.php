@@ -66,6 +66,7 @@
 				"\App\Controllers\General\Status",
 				"\App\Controllers\General\Drivers",
 				"\App\Controllers\General\Vehicles_brands",
+				"\App\Controllers\General\Vehicle_types",
 				"\App\Controllers\General\Vehicles_models",
 				"\App\Controllers\General\Vehicles",
 				"\App\Controllers\General\Transactions",
@@ -186,6 +187,12 @@
 						<a <?= bloqueio_permissao('008.01') ?> href="<?= base_url('general/vehicles_models') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Vehicles_models") ? 'active' : '' ?>">
 							<i class="fas fa-car-side nav-icon"></i>
 							<p>Modelos de veículos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="<?= base_url('general/vehicle_types') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Vehicle_types") ? 'active' : '' ?>">
+							<i class="fas fa-truck-moving nav-icon"></i>
+							<p>Tipos de veículo</p>
 						</a>
 					</li>
 					<li class="nav-item">

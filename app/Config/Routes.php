@@ -199,6 +199,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('discount_rules/edit/(:num)', 'Discount_rules::edit/$1');
         $routes->get('discount_rules/view/(:num)', 'Discount_rules::view/$1');
         $routes->get('discount_rules/exportar/(:alpha)', 'Discount_rules::exportar/$1');
+        $routes->get('vehicle_types', 'Vehicle_types::index');
+        $routes->get('vehicle_types/create', 'Vehicle_types::create');
+        $routes->get('vehicle_types/edit/(:num)', 'Vehicle_types::edit/$1');
+        $routes->get('vehicle_types/view/(:num)', 'Vehicle_types::view/$1');
+        $routes->get('vehicle_types/exportar/(:alpha)', 'Vehicle_types::exportar/$1');
         $routes->get('characteristics', 'Characteristics::index');
         $routes->get('characteristics/create', 'Characteristics::create');
         $routes->get('characteristics/edit/(:num)', 'Characteristics::edit/$1');
