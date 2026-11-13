@@ -3,11 +3,13 @@ import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
 import { avisoPermissao } from "../../helpers/permissao.js";
 import { desenharPedido, desenharIndicadores, escapar } from "./utils/listagem.js";
+import { editarSurvey, editarDataProgramada, mostrarHistorico } from "./utils/datas.js";
 
 /*
  * PPCP > Previsão de carregamento: filtros rápidos (busca, data programada, pedido, cliente, dealer, situação do item,
  * pedidos em aberto ou todos, empresa), filtro avançado, colunas da tabela de itens, indicadores, pedidos agrupados
  * (expandir/recolher), seleção de pedidos para o checklist e a exportação. API: GET /previsao_carregamento.
+ * Survey e data programada editáveis na grid, com o histórico simplificado (utils/datas.js).
  */
 
 const CHAVE_FILTROS = "previsao_carregamento_filtros";
@@ -229,7 +231,7 @@ $(async function () {
         if (abrir) abertos.add(codigo); else { abertos.delete(codigo); todosAbertos = false; }
     };
     $("#lista_pedidos").on("click", ".pc-cab", function (e) {
-        if ($(e.target).closest(".custom-control, .pc-checklist").length) return;
+        if ($(e.target).closest(".custom-control, .pc-checklist, .pc-editar-survey, .pc-historico").length) return;
         alternar($(this).closest(".pc-pedido"));
     });
     $("#lista_pedidos").on("keydown", ".pc-cab", function (e) {
@@ -237,6 +239,33 @@ $(async function () {
         e.preventDefault();
         alternar($(this).closest(".pc-pedido"));
     });
+    // Edição direta: survey (cabeçalho) e data programada (item); depois de gravar, recarrega a página atual da lista
+    // (situação, atraso e indicadores dependem das datas), mantendo os pedidos abertos e a posição
+    const pedidoDe = (el) => ultimo.data.find((p) => p.pedido === Number($(el).closest(".pc-pedido").data("pedido")));
+    const itemDe = (el, pedido) => pedido && pedido.itens[Number($(el).closest("tr").data("item"))];
+    const recarregar = async (gravou) => { if (gravou) await carregar({ manterPagina: true }); };
+    $("#lista_pedidos").on("click", ".pc-editar-survey", async function (e) {
+        e.stopPropagation();
+        const pedido = pedidoDe(this);
+        if (pedido) recarregar(await editarSurvey(pedido));
+    });
+    $("#lista_pedidos").on("click", ".pc-editar-programada", async function () {
+        const pedido = pedidoDe(this);
+        const item = itemDe(this, pedido);
+        if (item) recarregar(await editarDataProgramada(pedido, item));
+    });
+    $("#lista_pedidos").on("click", ".pc-historico", function (e) {
+        e.stopPropagation();
+        const pedido = pedidoDe(this);
+        if (!pedido) return;
+        if ($(this).data("campo") === "survey") {
+            mostrarHistorico({ campo: "survey", pedido: pedido.pedido, titulo: `Histórico do survey · pedido ${pedido.pedido_numero}` });
+            return;
+        }
+        const item = itemDe(this, pedido);
+        if (item) mostrarHistorico({ campo: "programada", pedido: pedido.pedido, produto: item.produto, titulo: `Histórico da data programada · item ${item.sequencia}` });
+    });
+
     $("#btnExpandirTodos").on("click", () => { todosAbertos = true; desenhar(); });
     $("#btnRecolherTodos").on("click", () => { todosAbertos = false; abertos.clear(); desenhar(); });
 
@@ -287,6 +316,28 @@ $(async function () {
             formato,
             total: total === null ? selecionados.size : total,
             titulo: "Previsão de carregamento",
+        });
+    });
+
+    // Planilha de carregamento (formato do "Baixar Excel" do Controle de Obras): dias a partir da data "Programada de"
+    // (sem ela, de hoje), com os filtros atuais ou só os pedidos marcados
+    const desdePlanilha = () => {
+        const d = $("#filtro_data_de").val();
+        $("#planilha_desde").text(d ? d.split("-").reverse().join("/") : "hoje");
+    };
+    $(".tn-exportar").on("show.bs.dropdown", desdePlanilha);
+    desdePlanilha();
+    $("#btnPlanilhaCarregamento").on("click", function (e) {
+        e.preventDefault();
+        const p = parametros();
+        delete p.ordem;
+        delete p.direcao;
+        if (selecionados.size) p.ids = [...selecionados].join(",");
+        abrirExportacao({
+            url: `${window.base_url || ""}/ppcp/loading_forecast/exportar/carregamento/xlsx?${new URLSearchParams(p)}`,
+            formato: "xlsx",
+            total: selecionados.size ? selecionados.size : Number((ultimo.indicadores || {}).itens || 0),
+            titulo: "Planilha de carregamento",
         });
     });
 

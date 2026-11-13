@@ -24,14 +24,26 @@ const DESENHOS = {
     centro_custo: (r) => (r.centro_custo_id ? escapar(`${r.centro_custo_id} - ${r.centro_custo_nome || ""}`) : '<span class="grid-subtitulo">—</span>'),
     situacao: (r) => (r.ativo === "N" ? '<span class="badge badge-secondary">Inativa</span>' : '<span class="badge badge-success">Ativa</span>'),
 };
+// Cores da marca (tipo "cor"): amostra + código; vazia = a padrão da planilha de carregamento
+const COR_PADRAO = { cor_fundo: "#BFBFBF", cor_texto: "#000000" };
+DESENHOS.cor = (r, c) => {
+    const valor = r[c.dado];
+    const cor = valor || COR_PADRAO[c.dado] || "#FFFFFF";
+    return `<span class="d-inline-block align-middle mr-1" style="width:1rem;height:1rem;border:1px solid #6c757d;border-radius:3px;background:${escapar(cor)}"></span>`
+        + (valor ? `<span class="grid-numero">${escapar(valor)}</span>` : '<span class="grid-subtitulo">Padrão</span>');
+};
+// Logo / imagem (tipo "logo"): miniatura pela rota do SAX Web, que repassa a imagem da API com o token
+DESENHOS.logo = (r) => (r.tem_logo === "S"
+    ? `<img class="logo-rede-mini" src="${window.base_url || ""}/general/group_mesh/logo/${encodeURIComponent(r.codigo)}?v=${encodeURIComponent(r.logo_versao || "")}" alt="Logo de ${escapar(r.nome)}" loading="lazy" onerror="this.replaceWith(document.createTextNode('—'))">`
+    : '<span class="grid-subtitulo">—</span>');
 // Colunas principais (1 a 3) são as últimas a ir para o "+"; as demais seguem a ordem escolhida (prioridadeColuna)
-const PRIORIDADE = { rede: 1, codigo: 4, qtd_clientes: 5, centro_custo: 6, ativo: 7 };
+const PRIORIDADE = { rede: 1, codigo: 4, qtd_clientes: 5, centro_custo: 6, ativo: 7, logo: 8 };
 const DIREITA = new Set(["moeda", "quantidade"]);
 
 function desenharCelula(c, r) {
     if (c.coluna === "codigo") return `<span class="grid-numero">${escapar(r.codigo)}</span>`;
     if (c.coluna === "qtd_clientes") return `<span class="grid-numero">${Number(r.qtd_clientes) || 0}</span>`;
-    if (DESENHOS[c.tipo]) return DESENHOS[c.tipo](r);
+    if (DESENHOS[c.tipo]) return DESENHOS[c.tipo](r, c);
     return formatarValor(c, r[c.dado]);
 }
 

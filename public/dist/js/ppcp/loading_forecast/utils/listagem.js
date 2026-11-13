@@ -3,7 +3,8 @@ import { avisoPermissao } from "../../../helpers/permissao.js";
 
 /*
  * PPCP > Previsão de carregamento: desenho dos pedidos (cabeçalho com cliente, dealer, região, VT, survey, projeto e a
- * contagem por situação) e da tabela de itens com as colunas escolhidas pelo usuário.
+ * contagem por situação) e da tabela de itens com as colunas escolhidas pelo usuário. Survey e data programada são
+ * editáveis (utils/datas.js): sem a permissão, o botão leva data-sem-permissao (aviso do template).
  */
 
 export const SITUACOES = {
@@ -29,6 +30,58 @@ function chipEtapa(rotulo, data) {
         : `<span class="pc-chip pend" title="${escapar(rotulo)} ainda não feita (cadastro do projeto)"><i class="far fa-clock mr-1"></i>${escapar(rotulo)} pendente</span>`;
 }
 
+/**
+ * Ícone do selo da rede: a miniatura da logo cadastrada em Clientes > Rede e Grupos (pela rota do SAX Web, que repassa
+ * a imagem da API com o token), na altura do selo; sem logo (ou se a imagem não carregar), a etiqueta de sempre.
+ */
+function iconeRede(pedido) {
+    const etiqueta = '<i class="fas fa-tag mr-1"></i>';
+    if (pedido.rede_tem_logo !== "S" || !pedido.dealer_id) return etiqueta;
+    const url = `${window.base_url || ""}/general/group_mesh/logo/${encodeURIComponent(pedido.dealer_id)}?v=${encodeURIComponent(pedido.rede_logo_versao || "")}`;
+    return `<img class="logo-rede-selo" src="${url}" alt="" loading="lazy" onerror="this.outerHTML='${etiqueta.replace(/"/g, "&quot;")}'">`;
+}
+
+/** Atributo do aviso de permissão (o clique mostra o "Acesso Negado" do template). */
+const semPermissao = (acao) => {
+    const aviso = avisoPermissao(acao);
+    return aviso ? ` data-sem-permissao="${escapar(aviso)}"` : "";
+};
+
+/** Ícone discreto de "data já alterada": abre o histórico simplificado (não depende da permissão de alterar). */
+const iconeHistorico = (campo, titulo, extra = "") =>
+    `<button type="button" class="btn btn-link btn-sm p-0 ml-1 text-muted pc-historico" data-campo="${campo}"${extra} title="${escapar(titulo)}" aria-label="${escapar(titulo)}"><i class="fas fa-history"></i></button>`;
+
+/** Survey no cabeçalho: selo clicável (editar) e o ícone do histórico quando já foi alterado. */
+function chipSurvey(pedido) {
+    const data = pedido.data_survey;
+    const titulo = pedido.projeto_id
+        ? `Survey ${data ? `feito em ${dataBr(data)}` : "pendente"}: clique para alterar (grava no projeto do pedido)`
+        : "O pedido não tem projeto: vincule um projeto ao pedido para informar o survey";
+    const conteudo = data ? `<i class="fas fa-check mr-1"></i>Survey ${dataBr(data)}` : '<i class="far fa-clock mr-1"></i>Survey pendente';
+    return `<button type="button" class="pc-chip pc-editavel ${data ? "ok" : "pend"} pc-editar-survey"${pedido.projeto_id ? semPermissao("survey") : ""} title="${escapar(titulo)}">${conteudo}<i class="fas fa-pen ml-1 pc-lapis" aria-hidden="true"></i></button>`
+        + (pedido.survey_alterado ? iconeHistorico("survey", "Survey já alterado: ver o histórico") : "");
+}
+
+/** Coluna "Projeto" (como na planilha): data em verde, "FALTA PROJETO" em vermelho, "Entregue" em cinza. */
+function seloProjeto(valor) {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(String(valor || ""))) return `<span class="badge badge-success" title="Projeto concluído em ${dataBr(valor)}">${dataBr(valor)}</span>`;
+    if (valor === "Entregue") return '<span class="badge badge-secondary" title="Item carregado ou concluído sem a data do projeto">Entregue</span>';
+    if (valor) return `<span class="badge badge-danger" title="Pedido sem projeto ou projeto sem a data de conclusão">${escapar(valor)}</span>`;
+    return '<span class="grid-subtitulo">—</span>';
+}
+
+/** Data programada: valor clicável (editar) e o ícone do histórico; item sem OP não tem o que editar. */
+function dataProgramada(item) {
+    const valor = item.data_programada;
+    if (!Number(item.ops)) return '<span class="grid-subtitulo" title="Item sem ordem de produção">—</span>';
+    const vencida = item.atrasado === "S" && valor;
+    const texto = valor ? `${dataBr(valor)}${vencida ? ' <i class="fas fa-exclamation-circle"></i>' : ""}` : "Programar";
+    const titulo = `${vencida ? "Data programada vencida. " : ""}Clique para alterar a data programada (previsão das OPs do item)`;
+    // Botão e ícone juntos (no celular a célula vira "rótulo ... valor")
+    return `<span class="text-nowrap"><button type="button" class="btn btn-link btn-sm p-0 pc-editavel pc-editar-programada${vencida ? " text-danger font-weight-bold" : ""}"${semPermissao("programada")} data-produto="${escapar(item.produto)}" title="${escapar(titulo)}">${texto}<i class="fas fa-pen ml-1 pc-lapis" aria-hidden="true"></i></button>`
+        + (item.programada_alterada ? iconeHistorico("programada", "Data programada já alterada: ver o histórico", ` data-produto="${escapar(item.produto)}"`) : "") + "</span>";
+}
+
 function celula(coluna, item) {
     const valor = item[coluna.dado];
     switch (coluna.tipo) {
@@ -40,8 +93,10 @@ function celula(coluna, item) {
             return `<span class="grid-titulo">${escapar(item.descricao || "")}</span>${item.complemento ? `<span class="grid-subtitulo">${escapar(item.complemento)}</span>` : ""}`;
         case "etapas":
             return item.etapas ? `<span class="grid-numero">${item.etapas_finalizadas}/${item.etapas}</span>` : '<span class="grid-subtitulo">—</span>';
+        case "projeto_planilha":
+            return seloProjeto(valor);
         case "data":
-            if (coluna.dado === "data_programada" && item.atrasado === "S" && valor) return `<span title="Data programada vencida">${dataBr(valor)} <i class="fas fa-exclamation-circle"></i></span>`;
+            if (coluna.dado === "data_programada") return dataProgramada(item);
             return formatarValor(coluna, valor);
         default:
             return formatarValor(coluna, valor);
@@ -51,8 +106,8 @@ function celula(coluna, item) {
 /** Tabela de itens do pedido com as colunas escolhidas. */
 function tabelaItens(pedido, colunas) {
     const cabecalho = colunas.map((c) => `<th class="${["numero", "quantidade"].includes(c.tipo) ? "text-right" : ""}">${escapar(c.rotulo)}</th>`).join("");
-    const linhas = pedido.itens.map((item) => `<tr>${colunas.map((c) => {
-        const classes = [["numero", "quantidade"].includes(c.tipo) ? "text-right text-nowrap" : "", c.tipo === "data" ? "text-nowrap" : "", c.dado === "data_programada" && item.atrasado === "S" ? "vencida" : ""].filter(Boolean).join(" ");
+    const linhas = pedido.itens.map((item, indice) => `<tr data-item="${indice}">${colunas.map((c) => {
+        const classes = [["numero", "quantidade"].includes(c.tipo) ? "text-right text-nowrap" : "", ["data", "projeto_planilha"].includes(c.tipo) ? "text-nowrap" : "", c.dado === "data_programada" && item.atrasado === "S" ? "vencida" : ""].filter(Boolean).join(" ");
         return `<td class="${classes}" data-rotulo="${escapar(c.rotulo)}">${celula(c, item)}</td>`;
     }).join("")}</tr>`).join("");
     return `<table class="table grid-padrao mb-0"><thead><tr>${cabecalho}</tr></thead><tbody>${linhas}</tbody></table>`;
@@ -81,9 +136,9 @@ export function desenharPedido(pedido, { colunas, aberto, marcado }) {
                     ${pedido.situacao_pedido_texto ? ` · ${escapar(pedido.situacao_pedido_texto)}` : ""}
                 </span>
                 <div class="pc-chips">
-                    ${pedido.dealer ? `<span class="pc-chip" title="Dealer / marca (rede do cliente)"><i class="fas fa-tag mr-1"></i>${escapar(pedido.dealer)}</span>` : ""}
+                    ${pedido.dealer ? `<span class="pc-chip" title="Dealer / marca (rede do cliente)">${iconeRede(pedido)}${escapar(pedido.dealer)}</span>` : ""}
                     ${pedido.projeto ? `<span class="pc-chip" title="Projeto do pedido"><i class="fas fa-drafting-compass mr-1"></i>${escapar(pedido.projeto)}</span>` : '<span class="pc-chip pend" title="O pedido não tem projeto: VT, survey e projeto ficam pendentes">Sem projeto</span>'}
-                    ${chipEtapa("VT", pedido.data_vt)} ${chipEtapa("Survey", pedido.data_survey)} ${chipEtapa("Projeto", pedido.data_projeto)}
+                    ${chipEtapa("VT", pedido.data_vt)} <span class="text-nowrap">${chipSurvey(pedido)}</span> ${chipEtapa("Projeto", pedido.data_projeto)}
                 </div>
             </div>
             <div class="pc-cab-acoes">

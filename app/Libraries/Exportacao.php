@@ -107,6 +107,21 @@ class Exportacao
     }
 
     /**
+     * Planilha com layout próprio da tela, já montada (ex.: App\Libraries\PlanilhaCarregamento): entregue ao navegador
+     * como $arquivo.xlsx ou gravada no destino em disco (exportação em segundo plano).
+     */
+    public function planilha(string $arquivo, Spreadsheet $planilha)
+    {
+        $saida = fopen('php://temp', 'r+');
+        (new Xlsx($planilha))->save($saida);
+        rewind($saida);
+        $conteudo = stream_get_contents($saida);
+        fclose($saida);
+
+        return $this->entregar($arquivo . '.xlsx', $conteudo, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    }
+
+    /**
      * Linhas da planilha/CSV pelas colunas escolhidas na grid (catálogo em GET /grid_preferencia/<tela>), na ordem.
      * $desenhos: tipo próprio da tela => fn($coluna) devolvendo [[cabeçalho, fn($registro), texto?], ...] (uma
      * coluna da grid pode virar várias na planilha). Os demais tipos seguem o padrão (sn, data, moeda, número,

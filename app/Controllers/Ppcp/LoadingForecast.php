@@ -4,6 +4,7 @@ namespace App\Controllers\Ppcp;
 
 use App\Controllers\BaseController;
 use App\Libraries\Exportacao;
+use App\Libraries\PlanilhaCarregamento;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
@@ -166,7 +167,7 @@ class LoadingForecast extends BaseController
             ['Cidade', fn($r) => (string) ($r->cidade ?? ''), true],
             ['UF', fn($r) => (string) ($r->uf ?? ''), true],
             ['Região', fn($r) => (string) ($r->regiao ?? ''), true],
-            ['Projeto', fn($r) => (string) ($r->projeto ?? ''), true],
+            ['Projeto (obra)', fn($r) => (string) ($r->projeto ?? ''), true],
             ['Visita técnica (VT)', fn($r) => $dataBr($r->data_vt ?? ''), false],
             ['Survey', fn($r) => $dataBr($r->data_survey ?? ''), false],
             ['Projeto concluído', fn($r) => $dataBr($r->data_projeto ?? ''), false],
@@ -178,14 +179,19 @@ class LoadingForecast extends BaseController
             'tipo_item' => fn($c) => [[$c->rotulo, fn($r) => (string) ($r->tipo ?? ''), true]],
             'produto' => fn($c) => [[$c->rotulo, fn($r) => trim(($r->descricao ?? '') . (!empty($r->complemento) ? ' - ' . $r->complemento : '')), true]],
             'etapas' => fn($c) => [[$c->rotulo, fn($r) => $r->etapas ? $r->etapas_finalizadas . '/' . $r->etapas : '', true]],
+            // "Projeto": a data do projeto em dd/mm/aaaa, "Entregue" ou "FALTA PROJETO" (como na planilha de carregamento)
+            'projeto_planilha' => fn($c) => [[$c->rotulo, fn($r) => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($r->projeto_planilha ?? '')) ? $dataBr($r->projeto_planilha) : (string) ($r->projeto_planilha ?? ''), true]],
         ]) : [];
         if (!$itens) {
             // Sem colunas escolhidas (ou catálogo indisponível): as colunas padrão do item
-            $itens = [['Item', 'Código', 'Tipo', 'Descrição', 'UM', 'Quantidade', 'Data programada', 'Situação', 'Data finalizada']];
+            $itens = [['Item', 'Código', 'OP', 'Projeto', 'Tipo', 'Descrição', 'UM', 'Quantidade', 'Etapa atual', 'Data programada', 'Data finalizada', 'Situação', 'Observações']];
             foreach ($dados->data as $r) {
-                $itens[] = [$r->sequencia, $r->produto, $r->tipo ?? '', $r->descricao ?? '', $r->unidade ?? '', (float) $r->quantidade, $dataBr($r->data_programada ?? ''), self::SITUACOES[$r->situacao] ?? '', $dataBr($r->data_finalizada ?? '')];
+                $projeto = (string) ($r->projeto_planilha ?? '');
+                $itens[] = [$r->sequencia, $r->produto, (string) ($r->ops_lista ?? ''), preg_match('/^\d{4}-\d{2}-\d{2}$/', $projeto) ? $dataBr($projeto) : $projeto,
+                    $r->tipo ?? '', $r->descricao ?? '', $r->unidade ?? '', (float) $r->quantidade, (string) ($r->etapa_atual ?? ''),
+                    $dataBr($r->data_programada ?? ''), $dataBr($r->data_finalizada ?? ''), self::SITUACOES[$r->situacao] ?? '', (string) ($r->observacoes ?? '')];
             }
-            $colunasTexto = [3, 4];
+            $colunasTexto = [3, 4, 5, 6, 7, 9, 13];
         }
         $linhas = [array_merge(array_column($fixas, 0), $itens[0])];
         foreach ($dados->data as $i => $r) {
@@ -197,6 +203,47 @@ class LoadingForecast extends BaseController
         return $formato === 'csv'
             ? $exportacao->csv($arquivo, $linhas)
             : $exportacao->xlsx($arquivo, 'Previsão de carregamento', $linhas, $descricaoFiltros, $colunasTexto, 'B2');
+    }
+
+    /**
+     * GET ppcp/loading_forecast/exportar/carregamento/xlsx: "Planilha de carregamento (Excel)", no formato do "Baixar Excel"
+     * do Controle de Obras (App\Libraries\PlanilhaCarregamento). Itens dos filtros atuais (ou dos pedidos selecionados)
+     * programados a partir da data "Programada de" da tela (sem ela, de hoje), um bloco por pedido em cada dia.
+     * Acima de 1.000 itens a tela agenda a geração em segundo plano (Notificacoes::exportar), que chama este método.
+     */
+    public function planilhaCarregamento()
+    {
+        if ($this->semRecurso()) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+        if ($negado = sem_permissao(self::RELATORIOS, 'ppcp/loading_forecast')) {
+            return $negado;
+        }
+
+        // "A partir de": a data inicial do filtro de data programada ou hoje
+        $dataDe = trim((string) $this->request->getGet('data_de'));
+        $desde = preg_match('/^\d{4}-\d{2}-\d{2}$/', $dataDe) && strtotime($dataDe) ? $dataDe : date('Y-m-d');
+        $query = array_merge($this->parametros(), ['ordem' => 'carregamento', 'data_de' => $desde]);
+        unset($query['direcao'], $query['ordem_itens']);
+
+        $resposta = $this->curl->request('GET', 'previsao_carregamento', ['http_errors' => false, 'timeout' => 180, 'query' => $query]);
+        $dados = json_decode((string) $resposta->getBody());
+        if ($resposta->getStatusCode() === 422) {
+            return $this->response->setStatusCode(422)->setBody(strip_tags($dados->message ?? 'Filtro avançado inválido.') . ' Volte, ajuste o filtro e exporte de novo.');
+        }
+        if ($resposta->getStatusCode() === 403) {
+            session()->setFlashdata('error_permissao', aviso_permissao(self::CONSULTAR));
+            return redirect()->to(base_url('ppcp/home'));
+        }
+        if ($resposta->getStatusCode() !== 200 || !isset($dados->data)) {
+            return $this->response->setStatusCode(502)->setBody('Não foi possível gerar a planilha de carregamento agora. Volte e tente novamente.');
+        }
+
+        $planilha = (new PlanilhaCarregamento())->montar($dados->data, $desde);
+        if (!$planilha) {
+            return $this->response->setStatusCode(422)->setBody('Nenhum item programado a partir de ' . date('d/m/Y', strtotime($desde)) . ' com os filtros atuais. Volte, ajuste a data "Programada de" ou os filtros e exporte de novo.');
+        }
+        return (new Exportacao($this->curl))->planilha('Planilha de Carregamento ' . PlanilhaCarregamento::nome($desde), $planilha);
     }
 
     /**
