@@ -61,7 +61,9 @@ class Notificacoes extends BaseController
         if (!preg_match(self::ROTA_EXPORTACAO, $rota)) {
             return null;
         }
-        foreach (service('routes')->getRoutes('get') as $de => $para) {
+        // Verbo em maiúsculas desde o CodeIgniter 4.5 ('get' nas versões anteriores)
+        $rotas = service('routes')->getRoutes('GET') ?: service('routes')->getRoutes('get');
+        foreach ($rotas as $de => $para) {
             if (!is_string($para) || !preg_match('#^' . $de . '$#', $rota, $m)) {
                 continue;
             }
