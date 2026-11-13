@@ -283,9 +283,7 @@
             align-items: center;
             gap: 8px;
             height: 36px;
-            margin: 2px 0 0 12px;
-            padding-left: 12px;
-            border-left: 1px solid #d7dde4;
+            margin: 2px 0 0 20px;
             color: #5b6b7c;
             font-size: 0.8125rem;
             min-width: 0;
