@@ -128,3 +128,9 @@ nb-configuration.xml
 
 # Configuração local da API (contém tokens)
 .env-example copy
+
+# Claude Code: a configuração da equipe (.claude/settings.json) é versionada; a pessoal não
+.claude/settings.local.json
+.claude/worktrees/
+*.code-workspace
+writable/reajuste/

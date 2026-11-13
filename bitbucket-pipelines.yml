@@ -1,0 +1,28 @@
+# Verificação automática do SAX Web: sintaxe de PHP e de JS em todo pull request e em cada envio ao master.
+# Os testes de tela (Playwright contra o ambiente demo) rodam à parte: ver tests/telas/README.md.
+definitions:
+  steps:
+    - step: &php
+        name: Sintaxe PHP
+        image: php:8.2-cli
+        script:
+          - apt-get update -qq && apt-get install -y -qq git > /dev/null
+          - git config --global --add safe.directory "$BITBUCKET_CLONE_DIR"
+          - sh tools/conferir_sintaxe.sh php
+    - step: &js
+        name: Sintaxe JS
+        image: node:20
+        script:
+          - sh tools/conferir_sintaxe.sh js
+
+pipelines:
+  pull-requests:
+    '**':
+      - parallel:
+          - step: *php
+          - step: *js
+  branches:
+    master:
+      - parallel:
+          - step: *php
+          - step: *js
