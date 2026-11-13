@@ -77,6 +77,7 @@
 				"\App\Controllers\General\Commission_rules",
 				"\App\Controllers\General\Discount_rules",
 				"\App\Controllers\General\Sale_block_exceptions",
+				"\App\Controllers\General\Sale_block_parameters",
 				"\App\Controllers\General\Sales_goals",
 				"\App\Controllers\General\Localities",
 			]);
@@ -157,6 +158,12 @@
 						<a <?= bloqueio_permissao('361.01') ?> href="<?= base_url('general/sale_block_exceptions') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sale_block_exceptions") ? 'active' : '' ?>">
 							<i class="fas fa-unlock-alt nav-icon"></i>
 							<p>Exceções de bloqueio de vendas</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('362.01') ?> href="<?= base_url('general/sale_block_parameters') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sale_block_parameters") ? 'active' : '' ?>">
+							<i class="fas fa-user-lock nav-icon"></i>
+							<p>Parâmetros de bloqueio de vendas</p>
 						</a>
 					</li>
 					<li class="nav-item">
