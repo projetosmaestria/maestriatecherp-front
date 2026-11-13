@@ -3,6 +3,7 @@ import { avisoPermissao } from "../../../helpers/permissao.js";
 import { api_get } from "../../../helpers/api/get.js";
 import { escapar, base, itensMenu as montarItens } from "../../../helpers/acoes_registro.js";
 import { buscarServico, textoServico } from "../../../helpers/buscas/servico.js";
+import { buscarOrcamentoCompra } from "../../../helpers/buscas/orcamento_compra.js";
 
 /*
  * "Mais ações" da solicitação de compra (linha da grid, prévia e tela da solicitação) e as ações em lote da listagem,
@@ -13,6 +14,11 @@ import { buscarServico, textoServico } from "../../../helpers/buscas/servico.js"
  *
  * Produtos e serviços: os registros e as ações usam a chave tipada ("P-123" / "S-12"). Serviço não cadastrado (descrição
  * livre) ganha "Associar ao cadastro" (343.03): escolher pela busca de serviços ou cadastrar na hora (013.02).
+ *
+ * Situação "Em compra" (calculada pela API): "Vincular a orçamento/pedido" (aguardando fora de cotação) e "Desvincular"
+ * (vínculo direto), os dois com 343.03; "Abrir o orçamento/pedido" (027.01/028.01); "Voltar para aguardando" (343.06)
+ * vale para a atendida à mão, a rejeitada e a que teve o orçamento/pedido cancelado, reprovado, baixado sem entrada ou
+ * excluído (a API desfaz o vínculo). Em compra e atendida pela nota não voltam.
  */
 
 export const CHAVE_COTACAO = "cotacao_compra_solicitacoes";
@@ -30,18 +36,29 @@ export function lembrar(o) {
     registros.set(k, { ...(registros.get(k) || {}), ...o });
 }
 
+const sc = (o) => o.situacao_calculada || o.situacao;
+const atendidaPelaNota = (o) => sc(o) === "A" && o.atendimento && o.atendimento.por_nota;
+/** Pode voltar para aguardando: atendida à mão, rejeitada ou com o orçamento/pedido desfeito (a API confere de novo). */
+const podeVoltar = (o) => sc(o) !== "C" && !atendidaPelaNota(o) && (o.situacao !== "W" || !!o.aviso_compra);
+
 function grupos(o) {
     const servico = o.tipo === "S";
-    const andamento = o.situacao === "W"
-        ? [["atender", "fa-check", "Marcar como atendida"], ["rejeitar", "fa-ban", "Rejeitar"]]
-        : [["aguardar", "fa-undo", "Voltar para aguardando"]];
+    const andamento = [];
+    if (o.situacao === "W" && sc(o) === "W") andamento.push(["atender", "fa-check", "Marcar como atendida"], ["rejeitar", "fa-ban", "Rejeitar"]);
+    if (podeVoltar(o)) andamento.push(["aguardar", "fa-undo", "Voltar para aguardando"]);
     if (servico && o.nao_cadastrado && o.situacao === "W" && !o.em_cotacao) andamento.unshift(["associar", "fa-link", "Associar ao cadastro de serviços"]);
     const consultar = servico ? [] : [["ver-produto", "fa-box", "Ver o produto"]];
+    const c = o.compra;
+    if (c && c.existe) consultar.unshift([c.tipo === "P" ? "abrir-pedido" : "abrir-orcamento", "fa-file-invoice-dollar", `Abrir o ${c.tipo === "P" ? "pedido" : "orçamento"} ${c.numero}`]);
     if (o.cotacao) consultar.unshift(["abrir-cotacao", "fa-balance-scale", `Abrir a cotação ${o.cotacao}`]);
-    else if (o.situacao === "W" && !(servico && o.nao_cadastrado)) andamento.push(["cotacao", "fa-balance-scale", "Criar cotação com esta solicitação"]);
-    const lista = [["Andamento", andamento]];
+    else if (o.situacao === "W" && sc(o) === "W" && !(servico && o.nao_cadastrado)) andamento.push(["cotacao", "fa-balance-scale", "Criar cotação com esta solicitação"]);
+    // Vínculo direto com orçamento/pedido, sem cotação (343.03)
+    if (sc(o) === "W" && o.situacao !== "R" && !o.em_cotacao && !(servico && o.nao_cadastrado)) andamento.push(["vincular", "fa-link", "Vincular a orçamento/pedido"]);
+    if (c && c.origem === "vinculo" && sc(o) === "C") andamento.push(["desvincular", "fa-unlink", `Desvincular do ${c.tipo === "P" ? "pedido" : "orçamento"} ${c.numero}`]);
+    const lista = [];
+    if (andamento.length) lista.push(["Andamento", andamento]);
     if (consultar.length) lista.push(["Consultar", consultar]);
-    if (!o.em_cotacao) lista.push(["Outras", [["excluir", "fa-trash-alt", "Excluir"]]]);
+    if (!o.em_cotacao && sc(o) !== "C" && !atendidaPelaNota(o)) lista.push(["Outras", [["excluir", "fa-trash-alt", "Excluir"]]]);
     return lista;
 }
 
@@ -50,13 +67,14 @@ export function itensMenu(o) {
     return montarItens(grupos(o), { atributo: "acao-solicitacao", codigo: chaveDe(o) });
 }
 
-/** Itens do menu "Marcadas" (ações em lote). */
-export function itensLote() {
+/** Itens do menu "Marcadas" (ações em lote), com a quantidade marcada. */
+export function itensLote(qtd = 0) {
+    const n = qtd ? ` (${qtd})` : "";
     return montarItens([["Para as marcadas", [
-        ["atender", "fa-check", "Marcar como atendidas"],
-        ["rejeitar", "fa-ban", "Rejeitar"],
-        ["aguardar", "fa-undo", "Voltar para aguardando"],
-        ["cotacao", "fa-balance-scale", "Criar cotação com as marcadas"],
+        ["atender", "fa-check", `Marcar como atendidas${n}`],
+        ["rejeitar", "fa-ban", `Rejeitar${n}`],
+        ["aguardar", "fa-undo", `Voltar para aguardando${n}`],
+        ["cotacao", "fa-balance-scale", `Criar cotação com as marcadas${n}`],
     ]]], { atributo: "acao-lote", codigo: "" });
 }
 
@@ -88,7 +106,7 @@ export async function mudarSituacao(codigos, situacao) {
     const textos = {
         A: { titulo: `Marcar ${alvo} como ${plural(n, "atendida", "atendidas")}?`, texto: "O solicitante é avisado no sino. Use quando a compra foi resolvida fora da cotação.", botao: "Marcar como atendida", cor: "#375265" },
         R: { titulo: `Rejeitar ${alvo}?`, texto: "", botao: "Rejeitar", cor: "#dc2626" },
-        W: { titulo: `Voltar ${alvo} para aguardando?`, texto: "Só vale para solicitações que não estão ligadas a uma cotação.", botao: "Voltar para aguardando", cor: "#375265" },
+        W: { titulo: `Voltar ${alvo} para aguardando?`, texto: "Vale para as atendidas à mão, as rejeitadas e as que tiveram o orçamento ou pedido cancelado, reprovado, baixado sem entrada ou excluído (o vínculo com ele é desfeito). Em compra e atendidas pela nota não voltam.", botao: "Voltar para aguardando", cor: "#375265" },
     }[situacao];
     const opcoes = {
         icon: situacao === "R" ? "warning" : "question", title: textos.titulo, text: textos.texto, showCancelButton: true,
@@ -140,6 +158,50 @@ export async function criarCotacao(codigos) {
         return;
     }
     location.href = `${base()}/purchase/quotations/create`;
+}
+
+/* ---------- Vínculo direto com orçamento/pedido (sem cotação) ---------- */
+
+/** "Vincular a orçamento/pedido": busca os orçamentos e pedidos em aberto da empresa com o item e grava. Devolve true se gravou. */
+export function vincularCompra(o) {
+    const chave = chaveDe(o);
+    return new Promise((resolve) => {
+        let escolheu = false;
+        buscarOrcamentoCompra({
+            titulo: `Vincular a solicitação ${numeroDaChave(chave)} a um orçamento ou pedido`,
+            params: { chave },
+            aoSelecionar: async (k) => {
+                escolheu = true;
+                const ok = await Swal.fire({
+                    icon: "question", title: `Vincular ao ${k.pedido ? "pedido" : "orçamento"} ${escapar(k.codigo)}?`,
+                    html: `<p class="text-left">${escapar(k.fornecedor_nome || "")}${k.quantidade !== null ? ` · ${escapar(String(k.quantidade).replace(".", ","))} ${escapar(k.unidade || "")} no ${k.pedido ? "pedido" : "orçamento"}` : ""}</p>
+                        <p class="text-left small text-muted mb-0">A solicitação passa a <b>Em compra</b> e o solicitante é avisado. Ela fica atendida quando a nota de entrada do pedido for lançada.</p>`,
+                    showCancelButton: true, confirmButtonText: "Vincular", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+                });
+                if (!ok.isConfirmed) return resolve(false);
+                const resp = await api_requisicao("POST", "/solicitacoes_compra/vinculo", { chave, orcamento: k.codigo });
+                if (!resp.ok) { await avisar(resp, "Não foi possível vincular"); return resolve(false); }
+                toastr["success"](resp.mensagem || "Solicitação vinculada.", "Sucesso");
+                resolve(true);
+            },
+        });
+        $("#modal-busca-padrao").one("hidden.bs.modal", () => setTimeout(() => { if (!escolheu) resolve(false); }, 0));
+    });
+}
+
+/** "Desvincular": tira o vínculo direto e volta para aguardando. Devolve true se gravou. */
+export async function desvincularCompra(o) {
+    const c = o.compra || {};
+    const r = await Swal.fire({
+        icon: "warning", title: `Desvincular a solicitação ${escapar(numeroDaChave(chaveDe(o)))}?`,
+        text: `Ela sai do ${c.tipo === "P" ? "pedido" : "orçamento"} ${c.numero || ""} e volta para aguardando. O ${c.tipo === "P" ? "pedido" : "orçamento"} não muda.`,
+        showCancelButton: true, confirmButtonText: "Desvincular", cancelButtonText: "Voltar", confirmButtonColor: "#dc2626",
+    });
+    if (!r.isConfirmed) return false;
+    const resp = await api_requisicao("POST", "/solicitacoes_compra/vinculo/desvincular", { chave: chaveDe(o) });
+    if (!resp.ok) { await avisar(resp, "Não foi possível desvincular"); return false; }
+    toastr["success"](resp.mensagem || "Solicitação desvinculada.", "Sucesso");
+    return true;
 }
 
 /* ---------- Associar ao cadastro (serviço com descrição livre) ---------- */
@@ -230,6 +292,10 @@ export function ligarAcoesSolicitacao({ alterou, excluiu } = {}) {
             case "associar": if (await associarServico(o)) aoAlterar(chave); break;
             case "cotacao": criarCotacao(codigos); break;
             case "abrir-cotacao": location.href = `${base()}/purchase/quotations/view/${encodeURIComponent(o.cotacao)}`; break;
+            case "abrir-orcamento":
+            case "abrir-pedido": if (o.compra) location.href = `${base()}/purchase/${acao === "abrir-pedido" ? "purchase_orders" : "purchase_quotes"}/view/${encodeURIComponent(o.compra.numero)}`; break;
+            case "vincular": if (await vincularCompra(o)) aoAlterar(chave); break;
+            case "desvincular": if (await desvincularCompra(o)) aoAlterar(chave); break;
             case "ver-produto": window.open(`${base()}/general/products/view/${encodeURIComponent(o.produto_link || o.produto)}`, "_blank", "noopener"); break;
             case "excluir": if (await excluirSolicitacoes(codigos)) (excluiu || aoAlterar)(chave); break;
             default: break;

@@ -278,6 +278,11 @@ export async function gerarOrcamentos(todos) {
             <div class="row">
                 ${campo("nc_orc_setor", "Setor que vai receber", `<select id="nc_orc_setor" class="form-control">${opcoesSelect(opcoesTela.setores, setorPadrao(), (s) => `${s.nome} (${s.empresa || `empresa ${s.filial}`})`)}</select>`, { obrigatorio: true, ajuda: "A empresa dos orçamentos é a do setor." })}
                 <div class="col-12 col-md-6"><div class="alert alert-info small mb-3">Um orçamento em aberto por fornecedor, com os <b>preços zerados</b> para o comprador negociar. Depois, siga a aprovação normal em Orçamentos de compra.</div></div>
+                <div class="col-12"><div class="custom-control custom-checkbox mb-3">
+                    <input type="checkbox" class="custom-control-input" id="nc_orc_vincular" checked>
+                    <label class="custom-control-label" for="nc_orc_vincular">Vincular as solicitações de compra aguardando destes produtos aos orçamentos</label>
+                    <small class="ajuda d-block">As solicitações da mesma empresa que não estão em cotação passam a <b>Em compra</b> e o solicitante é avisado.</small>
+                </div></div>
             </div>
             <div id="nc_orc_grupos">${desenhar()}</div>`;
         let feito = false;
@@ -293,6 +298,7 @@ export async function gerarOrcamentos(todos) {
             });
             const r = await api_requisicao("POST", "/necessidade_compra/orcamentos", {
                 filial: setor ? setor.filial : 0, setor: setor ? setor.codigo : 0,
+                vincular_solicitacoes: $("#nc_orc_vincular").is(":checked"),
                 grupos: [...porForn.entries()].map(([fornecedor, lista]) => ({ fornecedor, itens: lista })),
             });
             if (!r.ok) { await avisar(r, "Não foi possível gerar os orçamentos"); return false; }
@@ -300,7 +306,7 @@ export async function gerarOrcamentos(todos) {
             const gerados = (r.dados && r.dados.orcamentos) || [];
             Swal.fire({
                 icon: "success", title: plural(gerados.length, "orçamento gerado", "orçamentos gerados"),
-                html: `<ul class="text-left mb-0">${gerados.map((g) => `<li><a href="${base()}/purchase/purchase_quotes/view/${g.codigo}">Orçamento ${g.codigo}</a> · ${escapar(g.nome)} (${plural(g.itens, "produto", "produtos")})</li>`).join("")}</ul>`,
+                html: `<ul class="text-left mb-0">${gerados.map((g) => `<li><a href="${base()}/purchase/purchase_quotes/view/${g.codigo}">Orçamento ${g.codigo}</a> · ${escapar(g.nome)} (${plural(g.itens, "produto", "produtos")})${g.solicitacoes && g.solicitacoes.length ? ` · ${plural(g.solicitacoes.length, "solicitação vinculada", "solicitações vinculadas")}` : ""}</li>`).join("")}</ul>`,
                 confirmButtonText: "Entendi", confirmButtonColor: "#375265",
             });
             return true;

@@ -1,7 +1,7 @@
 import { api_requisicao } from "../../../helpers/api/requisicao.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
 import { escapar, moeda, qtd, dataBr, base, rodapePrevia } from "../../../helpers/acoes_registro.js";
-import { SITUACOES, urlDe } from "./listagem.js";
+import { SITUACOES, urlDe, situacaoDe, urlCompra } from "./listagem.js";
 import { itensMenu, lembrar } from "./acoes.js";
 
 /*
@@ -12,6 +12,10 @@ import { itensMenu, lembrar } from "./acoes.js";
  *
  * Serviço (chave "S-12", GET /solicitacoes_compra/servico/:id/resumo): escopo, local, prazo, anexos, últimas contratações,
  * fornecedores que já prestaram o serviço (último custo só com 009.11), outras aguardando e a cotação ligada.
+ *
+ * Os dois: seções "Compra" (orçamento/pedido ligado, fornecedor, situação, previsão de entrega, pedida e recebida) e
+ * "Faturamento" (notas de entrada do pedido), da situação calculada pela API (htmlCompra/htmlFaturamento, usadas também
+ * na tela da solicitação). Links: orçamento 027.01, pedido 028.01 e nota 033.01 (sem a permissão, o clique mostra o aviso).
  */
 
 const textoValido = (t) => (/[\p{L}\p{N}]/u.test(String(t ?? "")) ? String(t).trim() : "");
@@ -54,6 +58,38 @@ function cotacao(o) {
         ${linha("Cotação", `<a href="${base()}/purchase/quotations/view/${k.codigo}">${k.codigo}</a> · ${escapar(k.situacao_nome)}`)}
         ${linha("Quantidade cotada", k.quantidade !== null ? `${qtd(k.quantidade, o.decimais_quantidade)} ${escapar(o.unidade)}` : "")}
         ${linha("Orçamento gerado", orc)}
+    </section>`;
+}
+
+/** Seção "Compra": orçamento ou pedido (link), fornecedor, situação, datas, previsão de entrega e recebido X de Y. */
+export function htmlCompra(o, { casas = 3, titulo = true } = {}) {
+    const c = o.compra;
+    if (!c) return "";
+    const rotulo = c.tipo === "P" ? "Pedido" : "Orçamento";
+    const link = c.existe ? `<a ${linkPermitido(urlCompra(c), c.tipo === "P" ? "abrir-pedido" : "abrir-orcamento")}>${rotulo} ${escapar(c.numero)}</a>` : `${rotulo} ${escapar(c.numero)}`;
+    const previsao = c.previsao_entrega ? `${dataBr(c.previsao_entrega)}${c.previsao_hora ? ` às ${escapar(c.previsao_hora)}` : ""}${c.previsao_vencida ? ' <span class="badge badge-danger">vencida</span>' : ""}` : "";
+    const aviso = situacaoDe(o) === "W" && o.aviso_compra
+        ? `<div class="alert alert-warning py-1 px-2 small mb-2"><i class="fas fa-exclamation-triangle mr-1"></i>A solicitação voltou a aguardar: ${escapar(o.aviso_compra)}. Use <b>Voltar para aguardando</b> para soltá-la e levar a outra cotação ou orçamento.</div>`
+        : "";
+    return `<section class="pd-secao">${titulo ? "<h3>Compra</h3>" : ""}${aviso}
+        ${linha(rotulo, `${link} · ${escapar(String(c.situacao_nome || "").toLowerCase())}${c.origem === "vinculo" ? '<div class="grid-subtitulo">vinculada direto, sem cotação</div>' : ""}`)}
+        ${linha("Fornecedor", escapar(c.fornecedor_nome || ""))}
+        ${linha(c.tipo === "P" ? "Data do pedido" : "Cadastrado em", dataBr(c.tipo === "P" ? c.data_pedido || c.data : c.data))}
+        ${linha("Previsão de entrega", previsao)}
+        ${c.quantidade_pedida !== null && c.quantidade_pedida !== undefined ? linha("Pedido / recebido", `<span class="grid-numero text-nowrap">${qtd(c.quantidade_pedida, casas)} / ${qtd(c.quantidade_recebida, casas)}</span>${c.unidade ? ` <span class="grid-subtitulo">${escapar(c.unidade)}</span>` : ""}`) : ""}
+    </section>`;
+}
+
+/** Seção "Faturamento": uma linha por nota de entrada do pedido (série-número com link, entrada, emissão, fornecedor, quantidade). */
+export function htmlFaturamento(o, { casas = 3, titulo = true } = {}) {
+    const notas = o.faturamento || [];
+    if (!notas.length) return "";
+    const atend = o.atendimento && o.atendimento.por_nota ? `<p class="small mb-2"><i class="fas fa-check-circle text-success mr-1"></i>Atendida em <b>${dataBr(o.atendimento.data)}</b> pela nota ${escapar(o.atendimento.nota || "")}.</p>` : "";
+    return `<section class="pd-secao">${titulo ? "<h3>Faturamento</h3>" : ""}${atend}
+        ${notas.map((n) => linha(
+            `<a ${linkPermitido(`${base()}/financial/billings/view/${encodeURIComponent(n.codigo)}`, "ver-nota")}>Nota ${escapar(n.nota)}</a>${n.cancelada ? ' <span class="badge badge-danger">cancelada</span>' : ""}
+                <div class="grid-subtitulo">${n.entrada ? `entrada ${dataBr(n.entrada)}` : ""}${n.entrada && n.emissao ? " · " : ""}${n.emissao ? `emissão ${dataBr(n.emissao)}` : ""}${n.fornecedor ? ` · ${escapar(n.fornecedor)}` : ""}</div>`,
+            n.quantidade !== null && n.quantidade !== undefined ? `<span class="grid-numero text-nowrap">${qtd(n.quantidade, casas)}</span>` : "")).join("")}
     </section>`;
 }
 
@@ -120,7 +156,7 @@ function cotacaoServico(o) {
 }
 
 function desenharServico(o) {
-    const [nomeSituacao, cor] = SITUACOES[o.situacao] || [o.situacao_nome, "secondary"];
+    const [nomeSituacao, cor] = SITUACOES[situacaoDe(o)] || [o.situacao_nome, "secondary"];
     const titulo = escapar(o.descricao || "Serviço");
     const subtitulo = `Solicitação ${escapar(o.numero)} · ${qtd(o.quantidade, 2)} ${escapar(o.unidade || "")}<br>
         <span class="badge badge-info">Serviço</span> <span class="badge badge-${cor}">${escapar(nomeSituacao)}</span>${o.nao_cadastrado ? ' <span class="badge badge-warning">Serviço não cadastrado</span>' : ""}${o.data_vencida ? ' <span class="badge badge-danger">data desejada vencida</span>' : ""}`;
@@ -152,6 +188,8 @@ function desenharServico(o) {
         ${o.situacao === "R" && o.motivo_rejeicao ? `<section class="pd-secao"><h3>Motivo da rejeição</h3><div class="small text-danger" style="white-space:pre-line">${escapar(o.motivo_rejeicao)}</div></section>` : ""}
         ${o.anexos && o.anexos.length ? `<section class="pd-secao"><h3>Anexos</h3>${htmlAnexos(o, o.anexos)}</section>` : ""}
         ${cotacaoServico(o)}
+        ${htmlCompra(o, { casas: 2 })}
+        ${htmlFaturamento(o, { casas: 2 })}
         ${o.servico ? `<section class="pd-secao"><h3>Últimas contratações</h3>${contratacoes || '<p class="text-muted mb-0">Nenhum orçamento ou pedido de compra com este serviço nas empresas liberadas para você.</p>'}</section>
         <section class="pd-secao"><h3>Fornecedores que já prestaram</h3>${fornecedores || '<p class="text-muted mb-0">Nenhum fornecedor registrado para este serviço.</p>'}</section>` : ""}
         ${outrasS ? `<section class="pd-secao"><h3>Outras aguardando deste serviço</h3>${outrasS}</section>` : ""}`;
@@ -168,7 +206,7 @@ const bloqueado_ = (m) => bloqueado(m);
 export function desenharResumo(o) {
     lembrar(o);
     if (o.tipo === "S") return desenharServico(o);
-    const [nomeSituacao, cor] = SITUACOES[o.situacao] || [o.situacao_nome, "secondary"];
+    const [nomeSituacao, cor] = SITUACOES[situacaoDe(o)] || [o.situacao_nome, "secondary"];
     const casas = o.decimais_quantidade ?? 3;
     const titulo = escapar(o.descricao || `Produto ${o.produto}`);
     const subtitulo = `Solicitação ${escapar(o.codigo)} · ${qtd(o.quantidade, casas)} ${escapar(o.unidade)}<br>
@@ -184,6 +222,8 @@ export function desenharResumo(o) {
         ${textoValido(o.observacao) ? `<section class="pd-secao"><h3>Observação</h3><div class="small" style="white-space:pre-line">${escapar(o.observacao)}</div></section>` : ""}
         ${o.situacao === "R" && o.motivo_rejeicao ? `<section class="pd-secao"><h3>Motivo da rejeição</h3><div class="small text-danger" style="white-space:pre-line">${escapar(o.motivo_rejeicao)}</div></section>` : ""}
         ${cotacao(o)}
+        ${htmlCompra(o, { casas })}
+        ${htmlFaturamento(o, { casas })}
         <section class="pd-secao"><h3>Estoque por setor</h3>${estoque(o, casas)}</section>
         ${outras(o)}
         ${compras(o)}`;

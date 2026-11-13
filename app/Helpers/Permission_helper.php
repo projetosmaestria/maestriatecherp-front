@@ -696,12 +696,14 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Compra &gt; 698 - Custos Pedido de Compra',
                 'funcoes' => ['01' => ['consultar os custos do pedido de compra', 'Acessar']],
             ],
-            // Solicitações de compra (o desktop confere a exclusão com .03 e o relatório com .04; a web usa .04 e .05)
+            // Solicitações de compra (o desktop confere a exclusão com .03 e o relatório com .04; a web usa .04 e .05).
+            // .03 também vale para "Vincular a orçamento/pedido" e "Desvincular" (situação "Em compra", 13/11/2026)
             '343' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Compra &gt; 343 - Solicitações de compra',
                 'objeto' => 'solicitações de compra',
                 'funcoes' => [
                     '02' => ['incluir solicitações de compra', 'Nova'],
+                    '03' => ['alterar solicitações de compra e vinculá-las ou desvinculá-las de orçamentos e pedidos', 'Alterar'],
                     '05' => ['exportar e imprimir solicitações de compra', 'Relatórios'],
                     '06' => ['atender, rejeitar ou voltar solicitações de compra para aguardando', 'Alterar situação'],
                     '07' => ['fazer solicitações de compra em nome de outro colaborador', 'Fazer solicitação em nome de outro usuário'],

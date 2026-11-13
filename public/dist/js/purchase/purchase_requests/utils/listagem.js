@@ -8,13 +8,23 @@ import { itensMenu } from "./acoes.js";
 /*
  * Grid da listagem de Compras > Solicitações de compra (API /solicitacoes_compra), com as colunas escolhidas pelo usuário.
  * Produtos e serviços juntos: a coluna 0 (caixas de seleção, prévia, data-codigo) leva a chave tipada "P-123" / "S-12".
+ *
+ * Situação: a CALCULADA pela API (situacao_calculada: W aguardando, C em compra, A atendida, R rejeitada), a partir do
+ * orçamento/pedido ligado (pela cotação ou vínculo direto) e das notas de entrada; a gravada no banco do desktop vem em
+ * situacao_gravada. Linha secundária: "pedido 8919 · entrega 17/06/2025", "nota 4-45085 · 30/06/2025" ou "pedido X cancelado".
  */
 
 export const SITUACOES = {
     W: ["Aguardando", "warning"],
+    C: ["Em compra", "primary"],
     A: ["Atendida", "success"],
     R: ["Rejeitada", "danger"],
 };
+
+/** Situação que vale na tela: a calculada (a gravada só quando a API ainda não mandou a calculada). */
+export const situacaoDe = (o) => o.situacao_calculada || o.situacao;
+/** Endereço do orçamento (027) ou do pedido (028) de compra. */
+export const urlCompra = (c) => `${base()}/purchase/${c.tipo === "P" ? "purchase_orders" : "purchase_quotes"}/view/${encodeURIComponent(c.numero)}`;
 
 const dataBr = (d) => (/^\d{4}-\d{2}-\d{2}/.test(String(d || "")) && String(d) > "1900" ? String(d).slice(0, 10).split("-").reverse().join("/") : "");
 const qtd = (v) => (parseFloat(v) || 0).toLocaleString("pt-BR", { maximumFractionDigits: 5 });
@@ -22,13 +32,40 @@ const base = () => window.base_url || "";
 /** Endereço da solicitação (produto ou serviço). */
 export const urlDe = (o, acao = "view") => `${base()}/purchase/purchase_requests/${o.tipo === "S" ? "servico/" : ""}${acao}/${encodeURIComponent(o.codigo)}`;
 
-/** Selo da situação; rejeitada mostra o motivo abaixo. */
+/** Selo da situação calculada com a linha secundária (pedido e entrega, nota, motivo da rejeição ou o aviso do pedido desfeito). */
 export function seloSituacao(o) {
-    const [nome, cor] = SITUACOES[o.situacao] || [o.situacao_nome || o.situacao, "secondary"];
+    const sc = situacaoDe(o);
+    const [nome, cor] = SITUACOES[sc] || [o.situacao_nome || sc, "secondary"];
     let html = `<span class="badge badge-${cor}">${escapar(nome)}</span>`;
-    if (o.situacao === "R" && o.motivo_rejeicao) html += `<div class="grid-subtitulo mt-1 grid-quebra">${escapar(o.motivo_rejeicao)}</div>`;
-    else if (o.situacao === "W" && o.em_cotacao) html += '<div class="grid-subtitulo mt-1">em cotação</div>';
+    if (sc === "R" && o.motivo_rejeicao) html += `<div class="grid-subtitulo mt-1 grid-quebra">${escapar(o.motivo_rejeicao)}</div>`;
+    else if (sc === "W" && o.aviso_compra) html += `<div class="grid-subtitulo mt-1 text-danger"><i class="fas fa-exclamation-circle mr-1"></i>${escapar(o.aviso_compra)}</div>`;
+    else if (sc === "W" && o.em_cotacao) html += '<div class="grid-subtitulo mt-1">em cotação</div>';
+    else if ((sc === "C" || sc === "A") && o.linha_situacao) html += `<div class="grid-subtitulo mt-1 grid-quebra">${escapar(o.linha_situacao)}</div>`;
     return html;
+}
+
+/** Orçamento/pedido ligado (link para a tela dele) com a situação dele. */
+function colunaCompra(o) {
+    const c = o.compra;
+    if (!c) return '<span class="grid-subtitulo">—</span>';
+    const rotulo = c.tipo === "P" ? "Pedido" : "Orçamento";
+    const numero = c.existe
+        ? `<a ${linkPermitido(urlCompra(c), c.tipo === "P" ? "abrir-pedido" : "abrir-orcamento")} class="grid-numero" title="Abrir o ${rotulo.toLowerCase()} ${escapar(c.numero)}">${escapar(c.numero)}</a>`
+        : `<span class="grid-numero">${escapar(c.numero)}</span>`;
+    const origem = c.origem === "vinculo" ? ' · <span title="Vinculada direto, sem cotação">vínculo</span>' : "";
+    return `${numero}<div class="grid-subtitulo">${escapar(rotulo)} · ${escapar(String(c.situacao_nome || "").toLowerCase())}${origem}</div>${c.fornecedor_nome ? `<div class="grid-subtitulo grid-quebra">${escapar(c.fornecedor_nome)}</div>` : ""}`;
+}
+
+function colunaPrevisao(o) {
+    const c = o.compra;
+    if (!c || situacaoDe(o) !== "C" || !c.previsao_entrega) return '<span class="grid-subtitulo">—</span>';
+    return `<span class="text-nowrap">${dataBr(c.previsao_entrega)}</span>${c.previsao_vencida ? '<div class="grid-subtitulo text-danger"><i class="fas fa-exclamation-circle mr-1"></i>vencida</div>' : ""}`;
+}
+
+function colunaRecebido(o) {
+    const c = o.compra;
+    if (!c || c.quantidade_pedida === null || c.quantidade_pedida === undefined) return '<span class="grid-subtitulo">—</span>';
+    return `<span class="grid-numero text-nowrap">${qtd(c.quantidade_recebida)} de ${qtd(c.quantidade_pedida)}</span>${c.unidade ? ` <span class="grid-subtitulo">${escapar(c.unidade)}</span>` : ""}`;
 }
 
 const colunaNumero = (o) => `<div class="grid-titulo grid-numero">${escapar(o.numero || o.codigo)}</div><div class="grid-subtitulo text-nowrap">${dataBr(o.data)}</div>`;
@@ -68,7 +105,7 @@ function colunaCotacao(o) {
 const colunaGeracao = (o) => (o.geracao === "A" ? '<span class="badge badge-info">Automática</span>' : '<span class="grid-subtitulo">Manual</span>');
 
 function colunaAcoes(o) {
-    const editar = o.situacao === "W" && !o.em_cotacao
+    const editar = o.situacao === "W" && situacaoDe(o) === "W" && !o.em_cotacao
         ? `<a ${linkPermitido(urlDe(o, "edit"), "alterar")} class="btn btn-sm btn-light border" title="Editar"><i class="fas fa-pen"></i></a>`
         : "";
     return `
@@ -88,9 +125,12 @@ const DESENHOS = {
     cotacao_ligada: colunaCotacao,
     situacao_solicitacao: seloSituacao,
     geracao: colunaGeracao,
+    compra_ligada: colunaCompra,
+    previsao_entrega: colunaPrevisao,
+    recebido: colunaRecebido,
 };
-const PRIORIDADE = { numero: 4, tipo_item: 10, produto: 1, situacao: 5, quantidade: 6, solicitante: 7, data_expec_receb: 8, cotacao: 9 };
-const DIREITA = new Set(["moeda", "quantidade", "quantidade_unidade"]);
+const PRIORIDADE = { numero: 4, tipo_item: 11, produto: 1, situacao: 5, quantidade: 6, solicitante: 8, data_expec_receb: 9, cotacao: 10, compra_numero: 7, previsao_entrega: 12 };
+const DIREITA = new Set(["moeda", "quantidade", "quantidade_unidade", "recebido"]);
 
 function desenharCelula(c, o) {
     if (DESENHOS[c.tipo]) return DESENHOS[c.tipo](o);
@@ -145,7 +185,7 @@ export function criarListagem({ getFiltros, aoCarregar, colunas }) {
                 targets: i + 1,
                 orderable: !!c.ordem,
                 responsivePriority: prioridadeColuna(PRIORIDADE, c, i),
-                className: DIREITA.has(c.tipo) ? "text-right text-nowrap" : ["texto", "produto_solicitado", "situacao_solicitacao"].includes(c.tipo) ? "grid-quebra" : "",
+                className: DIREITA.has(c.tipo) ? "text-right text-nowrap" : ["texto", "produto_solicitado", "situacao_solicitacao", "compra_ligada"].includes(c.tipo) ? "grid-quebra" : "",
             })),
             { targets: ultima, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },
         ],

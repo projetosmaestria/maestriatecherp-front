@@ -15,6 +15,7 @@ $rotaRegistro = 'purchase/purchase_requests/' . ($servico ? 'servico/' : '');
 $avisos = [
     'alterar' => '343.03', 'atender' => '343.06', 'rejeitar' => '343.06', 'aguardar' => '343.06', 'excluir' => '343.04',
     'cotacao' => '029.02', 'abrir-cotacao' => '029.01', 'ver-produto' => '009.01', 'outro' => '343.07', 'associar' => '343.03',
+    'vincular' => '343.03', 'desvincular' => '343.03', 'abrir-orcamento' => '027.01', 'abrir-pedido' => '028.01', 'ver-nota' => '033.01',
 ];
 $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bloqueio_permissao($codigos, 'data-aviso-' . $acao), array_keys($avisos), $avisos)));
 ?>
@@ -106,6 +107,21 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
                 <div class="card d-none" id="card_andamento">
                     <div class="card-header"><h2 class="card-title">Andamento</h2></div>
                     <div class="card-body pb-1" id="andamento"></div>
+                </div>
+                <?php // Compra (orçamento/pedido ligado pela cotação ou vínculo direto) e Faturamento (notas de entrada do pedido): situação calculada pela API ?>
+                <div class="card d-none" id="card_compra">
+                    <div class="card-header d-flex flex-wrap align-items-center" style="gap:.5rem">
+                        <h2 class="card-title mr-auto">Compra</h2>
+                        <?php if ($leitura): ?>
+                            <button type="button" id="btn_vincular" class="btn btn-sm btn-outline-secondary d-none" <?= bloqueio_permissao('343.03') ?>><i class="fas fa-link mr-1"></i> Vincular a orçamento/pedido</button>
+                            <button type="button" id="btn_desvincular" class="btn btn-sm btn-outline-danger d-none" <?= bloqueio_permissao('343.03') ?>><i class="fas fa-unlink mr-1"></i> Desvincular</button>
+                        <?php endif ?>
+                    </div>
+                    <div class="card-body pb-1" id="compra"></div>
+                </div>
+                <div class="card d-none" id="card_faturamento">
+                    <div class="card-header"><h2 class="card-title">Faturamento</h2></div>
+                    <div class="card-body pb-1" id="faturamento"></div>
                 </div>
                 <div class="secoes-recolhiveis">
                     <?= $this->include('includes/historico_alteracoes') ?>

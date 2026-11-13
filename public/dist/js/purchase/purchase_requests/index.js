@@ -17,8 +17,9 @@ import { ligarAcoesSolicitacao, excluirSolicitacoes, mudarSituacao, criarCotacao
 const CHAVE_FILTROS = "solicitacoes_compra_filtros";
 const CHAVE_AVANCADO = "solicitacoes_compra_filtro_avancado";
 let filtroAvancado = null;
-const PADRAO = { texto: "", tipo: "", situacao: "W", filial: "", solicitante: "", solicitante_nome: "", em_cotacao: "", data_inicio: "", data_fim: "" };
-const NOMES_SITUACAO = { W: "aguardando", A: "atendidas", R: "rejeitadas", todas: "todas as situações" };
+// Ao abrir: "Pendentes" = aguardando + em compra (situação calculada pela API; o "W" guardado antes continua valendo)
+const PADRAO = { texto: "", tipo: "", situacao: "W,C", filial: "", solicitante: "", solicitante_nome: "", em_cotacao: "", data_inicio: "", data_fim: "" };
+const NOMES_SITUACAO = { "W,C": "pendentes (aguardando e em compra)", W: "aguardando", C: "em compra", A: "atendidas", R: "rejeitadas", todas: "todas as situações" };
 const ehServico = (chave) => String(chave).toUpperCase().startsWith("S-");
 const codigoDa = (chave) => String(chave).replace(/^[PS]-/i, "");
 /** Endereço da solicitação pela chave tipada (P-123 / S-12). */
@@ -28,7 +29,7 @@ function lerFiltrosRapidos() {
     return {
         texto: $("#filtro_texto").val().trim(),
         tipo: $("#filtro_tipo").val() || "",
-        situacao: $("#filtro_situacao").val() || "W",
+        situacao: $("#filtro_situacao").val() || "W,C",
         filial: $("#filtro_filial").val() || "",
         solicitante: $("#filtro_solicitante").val() || "",
         solicitante_nome: $("#filtro_solicitante").val() ? $("#filtro_solicitante_texto").text() : "",
@@ -53,7 +54,8 @@ function definirSolicitante(codigo, texto) {
 function aplicarFiltros(f) {
     $("#filtro_texto").val(f.texto || "");
     $("#filtro_tipo").val(f.tipo || "");
-    $("#filtro_situacao").val(f.situacao || "W");
+    const situacao = f.situacao || "W,C";
+    $("#filtro_situacao").val($(`#filtro_situacao option[value="${situacao}"]`).length ? situacao : "W,C");
     $("#filtro_filial").val(f.filial || "");
     definirSolicitante(f.solicitante, f.solicitante_nome);
     $("#filtro_em_cotacao").val(f.em_cotacao || "");
@@ -130,6 +132,7 @@ $(async function () {
     const atualizarSelecao = () => {
         const qtd = selecionados().length;
         $("#qtd_remover, #qtd_lote").text(qtd ? `(${qtd})` : "");
+        $("#menu_lote").html(itensLote(qtd));
         $("#btnLote").prop("disabled", !qtd);
         if (!$("#btnRemoverSelecionados").is("[data-sem-permissao]")) $("#btnRemoverSelecionados").prop("disabled", !qtd);
     };
