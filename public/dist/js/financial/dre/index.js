@@ -3,11 +3,13 @@ import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
 import { listaPaginada, abrirTelaFiltrada, escapar, moeda, dataBr } from "../../helpers/acoes_registro.js";
 import { recalcular } from "./calculo.js";
+import { configBuscaProjeto, configBuscaCentroCusto, selecaoMultipla, marcarSelecionados, selecionados } from "../../helpers/buscas/financeiro.js";
 
 /*
  * Financeiro > DRE Gerencial: a API apura o modelo no período (GET /dre_modelo/:id/apurar) com as empresas
  * liberadas ao usuário; a tela mostra mês a mês, acumulado e % sobre a receita líquida, deixa digitar as
  * variáveis "digitadas no DRE" (gravadas por modelo, mês e empresa) e abre os títulos que compõem cada linha.
+ * Ao escolher o modelo, as empresas, os projetos e os centros de custo vêm dos filtros padrão dele (selo "do modelo").
  */
 
 const CHAVE_FILTROS = "dre_gerencial_filtros";
@@ -43,8 +45,8 @@ function lerFiltros() {
         ate: $("#ate").val() || "",
         regime: $("#regime").val(),
         situacao: $("#situacao").val(),
-        filial: $("#filial").val() || "",
-        projeto: $("#projeto").val() || "",
+        filial: ($("#filial").val() || []).join(","),
+        projeto: ($("#projeto").val() || []).join(","),
         centro_custo: ($("#centro_custo").val() || []).join(","),
         transacoes: ($("#transacoes").val() || []).join(","),
         custo: $("#custo").val(),
@@ -62,7 +64,9 @@ function parametros(f = lerFiltros()) {
 }
 
 function guardarFiltros() {
-    try { sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify(lerFiltros())); } catch (e) { /* sem armazenamento */ }
+    // Projetos e centros de custo vêm da busca na API: guarda também os nomes para mostrar ao voltar
+    const dados = { ...lerFiltros(), projetos_itens: selecionados($("#projeto")), centros_itens: selecionados($("#centro_custo")) };
+    try { sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify(dados)); } catch (e) { /* sem armazenamento */ }
 }
 
 function aplicarPadrao() {
@@ -71,8 +75,8 @@ function aplicarPadrao() {
     $("#ate").val(mes);
     $("#regime").val(opcoes ? opcoes.regime_padrao : "competencia");
     $("#situacao").val(opcoes && opcoes.regime_padrao === "pagamento" ? "pagos" : "todos");
-    $("#filial, #projeto").val("");
-    $("#centro_custo").val([]).trigger("change");
+    $("#filial, #projeto, #centro_custo").val([]).trigger("change");
+    $(".selo-modelo").addClass("d-none");
     $("#transacoes").val(opcoes ? opcoes.transacoes.map((t) => t.valor) : []).trigger("change");
     $("#custo").val("medio");
     $("#descontar_devolucoes").prop("checked", true);
@@ -85,9 +89,9 @@ function restaurarFiltros() {
     if (!f) return;
     if (f.modelo && $(`#modelo option[value="${f.modelo}"]`).length) $("#modelo").val(f.modelo).trigger("change");
     ["de", "ate", "regime", "situacao", "custo"].forEach((c) => { if (f[c]) $("#" + c).val(f[c]); });
-    if (f.filial && $(`#filial option[value="${f.filial}"]`).length) $("#filial").val(f.filial);
-    if (f.projeto && $(`#projeto option[value="${f.projeto}"]`).length) $("#projeto").val(f.projeto);
-    if (f.centro_custo) $("#centro_custo").val(f.centro_custo.split(",")).trigger("change");
+    if (f.filial) $("#filial").val(String(f.filial).split(",").filter((c) => $(`#filial option[value="${c}"]`).length)).trigger("change");
+    if (Array.isArray(f.projetos_itens)) marcarSelecionados($("#projeto"), f.projetos_itens);
+    if (Array.isArray(f.centros_itens)) marcarSelecionados($("#centro_custo"), f.centros_itens);
     if (f.transacoes) $("#transacoes").val(f.transacoes.split(",")).trigger("change");
     $("#descontar_devolucoes").prop("checked", f.descontar_devolucoes !== "N");
 }
@@ -106,8 +110,11 @@ function descreverFiltros() {
     if (f.de) partes.push(f.de === f.ate || !f.ate ? rotuloMes(f.de) : `${rotuloMes(f.de)} a ${rotuloMes(f.ate)}`);
     partes.push($("#regime option:selected").text());
     if (f.situacao !== "todos") partes.push($("#situacao option:selected").text().toLowerCase());
-    partes.push(f.filial ? $("#filial option:selected").text() : "empresas liberadas");
-    if (f.projeto) partes.push($("#projeto option:selected").text());
+    const empresas = f.filial ? f.filial.split(",") : [];
+    partes.push(empresas.length === 1 ? $("#filial option:selected").text() : empresas.length ? `${empresas.length} empresas` : "empresas liberadas");
+    const projetos = f.projeto ? f.projeto.split(",") : [];
+    if (projetos.length === 1) partes.push($("#projeto option:selected").text());
+    else if (projetos.length) partes.push(`${projetos.length} projetos`);
     if (f.centro_custo) partes.push(`${f.centro_custo.split(",").length} centro(s) de custo`);
     $("#resumo_filtros").text(partes.join(" · "));
 }
@@ -116,11 +123,9 @@ function descreverFiltros() {
 // Opções e listas
 
 async function carregarOpcoes() {
-    const [resp, modelos, projetos, centros] = await Promise.all([
+    const [resp, modelos] = await Promise.all([
         api_requisicao("GET", "/dre_modelo/opcoes"),
         api_get("/dre_modelo/", { ativo: "S", limit: 1000, ordem: JSON.stringify([{ campo: "nome", ordem: "asc" }]) }).catch(() => null),
-        api_get("/projeto/", { ativo: "S" }).catch(() => null),
-        api_get("/centro_custo/", { ativo: "S", limit: 1000 }).catch(() => null),
     ]);
     if (!resp.ok) {
         avisarErroApi(resp, "Não foi possível abrir o DRE");
@@ -130,18 +135,54 @@ async function carregarOpcoes() {
     }
     const $modelo = $("#modelo").empty().append(new Option("Selecione o modelo", "", true, false));
     ((modelos && modelos.data) || []).forEach((m) => $modelo.append(new Option(m.nome, m.codigo)));
-    const $filial = $("#filial").empty().append(new Option(opcoes.todas_liberadas ? "Todas" : "Todas as liberadas", ""));
+    const $filial = $("#filial").empty();
     opcoes.empresas.forEach((e) => $filial.append(new Option(`${e.codigo} - ${e.nome}${e.ativo === "N" ? " (inativa)" : ""}`, e.codigo)));
-    const $projeto = $("#projeto").empty().append(new Option("Todos", ""));
-    ((projetos && projetos.data) || []).forEach((p) => $projeto.append(new Option(p.descricao, p.id_projeto)));
-    const $centros = $("#centro_custo").empty();
-    ((centros && centros.data) || []).forEach((c) => $centros.append(new Option(c.nome, c.codigo)));
     const $tx = $("#transacoes").empty();
     opcoes.transacoes.forEach((t) => $tx.append(new Option(`${String(t.filial).padStart(2, "0")}/${t.codigo} - ${t.nome}`, t.valor)));
 
     $("#modelo").select2({ theme: "bootstrap4", width: "100%", language: "pt-BR" });
-    $("#centro_custo").select2({ theme: "bootstrap4", width: "100%", language: "pt-BR", placeholder: "Todos", allowClear: true });
+    $("#filial").select2({ theme: "bootstrap4", width: "100%", language: "pt-BR", placeholder: opcoes.todas_liberadas ? "Todas" : "Todas as liberadas", allowClear: true, closeOnSelect: false });
+    // Projetos e centros de custo: busca compartilhada (helpers/buscas/financeiro.js), com vários escolhidos
+    selecaoMultipla($("#projeto"), configBuscaProjeto(), { placeholder: "Todos" });
+    selecaoMultipla($("#centro_custo"), configBuscaCentroCusto(), { placeholder: "Todos" });
     $("#transacoes").select2({ theme: "bootstrap4", width: "100%", language: "pt-BR", placeholder: "Nenhuma (CMV zerado)" });
+}
+
+/**
+ * Filtros padrão do modelo escolhido: preenchem Empresas, Projetos e Centros de custo (o usuário pode trocar depois).
+ * Modelo sem filtro padrão não mexe nos filtros; empresa do modelo não liberada ao usuário é ignorada com um aviso.
+ */
+async function aplicarFiltrosDoModelo(codigo) {
+    if (!codigo) return;
+    const resp = await api_requisicao("GET", `/dre_modelo/${codigo}/filtros_padrao`);
+    if (!resp.ok || !resp.dados || !resp.dados.tem_filtros || $("#modelo").val() !== String(codigo)) return;
+    const f = resp.dados;
+    const campos = [];
+    // Se nenhuma empresa do modelo estiver liberada, o filtro de empresas fica como está (só o aviso)
+    if (f.empresas.length) {
+        $("#filial").val(f.empresas.map((e) => String(e.codigo)).filter((c) => $(`#filial option[value="${c}"]`).length)).trigger("change");
+        campos.push(["filial", f.empresas.length === 1 ? "1 empresa" : `${f.empresas.length} empresas`]);
+    }
+    if (f.projetos.length) {
+        $("#projeto").val([]);
+        marcarSelecionados($("#projeto"), f.projetos);
+        campos.push(["projeto", f.projetos.length === 1 ? "1 projeto" : `${f.projetos.length} projetos`]);
+    }
+    if (f.centros_custo.length) {
+        $("#centro_custo").val([]);
+        marcarSelecionados($("#centro_custo"), f.centros_custo);
+        campos.push(["centro_custo", f.centros_custo.length === 1 ? "1 centro de custo" : `${f.centros_custo.length} centros de custo`]);
+    }
+    const ignoradas = Number(f.empresas_ignoradas) || 0;
+    if (!campos.length) {
+        if (ignoradas) toastr["info"]("As empresas do filtro padrão deste modelo não estão liberadas para você; os filtros não foram alterados.", "Filtros do modelo");
+        return;
+    }
+    $(".selo-modelo").addClass("d-none");
+    campos.forEach(([campo]) => $(`.selo-modelo[data-campo="${campo}"]`).removeClass("d-none"));
+    descreverFiltros();
+    const aviso = ignoradas ? ` ${ignoradas === 1 ? "1 empresa do modelo não está liberada para você e foi ignorada" : `${ignoradas} empresas do modelo não estão liberadas para você e foram ignoradas`}.` : "";
+    toastr["info"](`Filtros padrão do modelo aplicados (${campos.map(([, t]) => t).join(", ")}). Você pode trocá-los antes de gerar.${aviso}`, "Filtros do modelo");
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -323,7 +364,10 @@ function desenharNotas() {
         notas.push(`CMV (${dre.filtros.custo === "ultimo" ? "último custo" : "custo médio"}): ${c.notas.toLocaleString("pt-BR")} nota(s) de venda e ${c.itens.toLocaleString("pt-BR")} item(ns) pela data de saída, de ${dre.cmv.transacoes.length} transação(ões)`
             + (dre.filtros.descontarDevolucoes ? `; devoluções abatidas: ${moeda(c.devolucoes)} (${c.nd} nota(s))` : "; devoluções não abatidas") + ". O CMV não é filtrado por centro de custo nem projeto.");
     }
-    if (dre.linhas.some((l) => l.editavel)) notas.push(`Variáveis digitadas valem para este modelo, mês e ${dre.filtros.filial ? `empresa ${dre.filtros.filial}` : "\"todas as empresas\""}; clique em <strong>Salvar valores digitados</strong> para gravar.`);
+    if (dre.linhas.some((l) => l.editavel)) {
+        const varias = !dre.filtros.filial && dre.filtros.empresas && dre.filtros.empresas.length > 1;
+        notas.push(`Variáveis digitadas valem para este modelo, mês e ${dre.filtros.filial ? `empresa ${dre.filtros.filial}` : "\"todas as empresas\""}${varias ? " (com mais de uma empresa escolhida, os valores digitados são os de \"todas as empresas\")" : ""}; clique em <strong>Salvar valores digitados</strong> para gravar.`);
+    }
     (dre.avisos || []).forEach((a) => notas.push(`<span class="text-warning"><i class="fas fa-exclamation-triangle mr-1"></i>${escapar(a)}</span>`));
     $("#notas-dre").html(notas.map((n) => `<div class="grid-subtitulo">${n}</div>`).join(""));
     $("#legenda-dre").html(`<strong>${escapar(dre.modelo.nome)}</strong> · ${rotuloMes(dre.periodos[0])}${dre.periodos.length > 1 ? ` a ${rotuloMes(dre.periodos[dre.periodos.length - 1])}` : ""} · ${$("#regime option:selected").text()}`);
@@ -459,7 +503,10 @@ function abrirTitulos(ordem, periodo, plano) {
             { campo: "plano_financeiro", operador: "em", valor: Object.keys(rotulos), rotulos },
             { campo: campoData, operador: "entre", valor: [de, ate] },
         ];
-        if (dre.filtros.filial) itens.push({ campo: "filial", operador: "em", valor: [String(dre.filtros.filial)], rotulos: { [String(dre.filtros.filial)]: $("#filial option:selected").text() } });
+        const empresas = (dre.filtros.empresas || []).map(String);
+        if (empresas.length) {
+            itens.push({ campo: "filial", operador: "em", valor: empresas, rotulos: Object.fromEntries(empresas.map((c) => [c, $(`#filial option[value="${c}"]`).text() || c])) });
+        }
         const condicao = { op: "E", itens };
         const situacao = { todos: "todos", pagos: $(this).data("tela") === "recebimentos" ? "recebidos" : "pagos", abertos: "pendentes" }[dre.filtros.situacao];
         if ($(this).data("tela") === "recebimentos") {
@@ -488,6 +535,11 @@ $(async function () {
     $("#btn-gerar").on("click", gerar);
     $("#regime").on("change", () => { ajustarSituacao(); descreverFiltros(); });
     $("#filtros-dre, #opcoes-cmv").on("change", "select, input", descreverFiltros);
+    // Modelo escolhido pelo usuário: filtros padrão dele; mexer no filtro tira o selo "do modelo"
+    $("#modelo").on("select2:select", () => aplicarFiltrosDoModelo($("#modelo").val()));
+    $("#filial, #projeto, #centro_custo").on("select2:select select2:unselect select2:clear", function () {
+        $(`.selo-modelo[data-campo="${this.id}"]`).addClass("d-none");
+    });
     $("#btnLimparFiltros").on("click", () => {
         aplicarPadrao();
         ajustarSituacao();

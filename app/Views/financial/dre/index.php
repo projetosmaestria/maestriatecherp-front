@@ -94,16 +94,16 @@
                             <option value="abertos">Em aberto</option>
                         </select>
                     </div>
-                    <div class="form-group">
-                        <label for="filial">Empresa</label>
-                        <select class="form-control" id="filial"><option value="">Todas as liberadas</option></select>
-                    </div>
-                    <div class="form-group">
-                        <label for="projeto">Projeto</label>
-                        <select class="form-control" id="projeto"><option value="">Todos</option></select>
+                    <div class="form-group filtro-largo">
+                        <label for="filial">Empresas <span class="badge badge-info ml-1 selo-modelo d-none" data-campo="filial" title="Preenchido pelos filtros padrão do modelo">do modelo</span></label>
+                        <select class="form-control" id="filial" multiple></select>
                     </div>
                     <div class="form-group filtro-largo">
-                        <label for="centro_custo">Centros de custo</label>
+                        <label for="projeto">Projetos <span class="badge badge-info ml-1 selo-modelo d-none" data-campo="projeto" title="Preenchido pelos filtros padrão do modelo">do modelo</span></label>
+                        <select class="form-control" id="projeto" multiple></select>
+                    </div>
+                    <div class="form-group filtro-largo">
+                        <label for="centro_custo">Centros de custo <span class="badge badge-info ml-1 selo-modelo d-none" data-campo="centro_custo" title="Preenchido pelos filtros padrão do modelo">do modelo</span></label>
                         <select class="form-control" id="centro_custo" multiple></select>
                     </div>
                     <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
