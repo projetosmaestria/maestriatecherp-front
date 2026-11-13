@@ -483,7 +483,7 @@
 			</li>
 
 			<!-- Tributações -->
-			<?php $menu_tributacoes_open = in_array($controller, ["\App\Controllers\General\Tax_class", "\App\Controllers\General\Camex", "\App\Controllers\General\Gnre_revenues", "\App\Controllers\General\Gnre_products", "\App\Controllers\General\Gnre_details", "\App\Controllers\General\Gnre_extra_fields", "\App\Controllers\General\Gnre_documents","\App\Controllers\General\Iss_rules", "\App\Controllers\General\Fcp_rules", "\App\Controllers\General\Ipi_rules", "\App\Controllers\General\Anp_table", "\App\Controllers\General\Cest_table"]); ?>
+			<?php $menu_tributacoes_open = in_array($controller, ["\App\Controllers\General\Tax_class", "\App\Controllers\General\Camex", "\App\Controllers\General\Gnre_revenues", "\App\Controllers\General\Gnre_products", "\App\Controllers\General\Gnre_details", "\App\Controllers\General\Gnre_extra_fields", "\App\Controllers\General\Gnre_documents","\App\Controllers\General\Iss_rules", "\App\Controllers\General\Fcp_rules", "\App\Controllers\General\Ipi_rules", "\App\Controllers\General\Ibs_cbs_rules", "\App\Controllers\General\Anp_table", "\App\Controllers\General\Cest_table"]); ?>
 			<li class="nav-item <?= $menu_tributacoes_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_tributacoes_open ? 'active' : '' ?>">
 					<i class="fas fa-balance-scale nav-icon"></i>
@@ -563,6 +563,12 @@
 						<a <?= bloqueio_permissao('357.01') ?> href="<?= base_url('general/ipi_rules') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Ipi_rules") ? 'active' : '' ?>">
 							<i class="fas fa-industry nav-icon"></i>
 							<p>Regras de IPI e II</p>
+						</a>
+					</li>
+<li class="nav-item">
+						<a <?= bloqueio_permissao('716.01') ?> href="<?= base_url('general/ibs_cbs_rules') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Ibs_cbs_rules") ? 'active' : '' ?>">
+							<i class="fas fa-balance-scale nav-icon"></i>
+							<p>Regras de IBS e CBS</p>
 						</a>
 					</li>
 				</ul>
