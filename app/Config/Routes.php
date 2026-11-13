@@ -356,6 +356,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('ipi_rules/edit/(:num)', 'Ipi_rules::edit/$1');
         $routes->get('ipi_rules/view/(:num)', 'Ipi_rules::view/$1');
         $routes->get('ipi_rules/exportar/(:alpha)', 'Ipi_rules::exportar/$1');
+        $routes->get('icms_rules', 'Icms_rules::index');
+        $routes->get('icms_rules/create', 'Icms_rules::create');
+        $routes->get('icms_rules/edit/(:num)', 'Icms_rules::edit/$1');
+        $routes->get('icms_rules/view/(:num)', 'Icms_rules::view/$1');
+        $routes->get('icms_rules/exportar/(:alpha)', 'Icms_rules::exportar/$1');
         $routes->get('ibs_cbs_rules', 'Ibs_cbs_rules::index');
         $routes->get('ibs_cbs_rules/create', 'Ibs_cbs_rules::create');
         $routes->get('ibs_cbs_rules/edit/(:num)', 'Ibs_cbs_rules::edit/$1');
