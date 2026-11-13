@@ -470,6 +470,15 @@ if (!function_exists('permissoes_grupos')) {
                     '07' => ['imprimir o borderô e exportar os descontos de duplicatas', 'Imprimir'],
                 ],
             ],
+            // Financeiro > Recebimentos > Cobranças (desktop: ImprimeDuplicatas, funções do desktop)
+            '113' => [
+                'caminho' => 'Aba Financeiro &gt; Recebimentos &gt; Cobrança &gt; 113 - Bloquetos e arquivos de remessa para cobrança',
+                'objeto' => 'cobranças',
+                'funcoes' => [
+                    '01' => ['acessar as cobranças', 'Acessar'],
+                    '02' => ['alterar o tipo de recebimento dos títulos', 'Alterar tipo de recebimentos'],
+                ],
+            ],
             // Financeiro > Recebimentos > Links de pagamento (o desktop abre a consulta sem permissão)
             '1027' => [
                 'caminho' => 'Aba Financeiro &gt; Recebimentos &gt; 1027 - Links de pagamento',
