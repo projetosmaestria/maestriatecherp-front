@@ -1145,6 +1145,7 @@
 				"\App\Controllers\Financial\Conciliations",
 				"\App\Controllers\Financial\Card_reconciliation",
 				"\App\Controllers\Financial\Title_grouping",
+				"\App\Controllers\Financial\Collections",
 				"\App\Controllers\Financial"
 			]);
 			?>
@@ -1161,6 +1162,12 @@
 						<a href="<?= base_url('financial/receipts') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Receipts") ? 'active' : '' ?>">
 							<i class="fas fa-download nav-icon"></i>
 							<p>Recebimentos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('113.01') ?> href="<?= base_url('financial/collections') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Collections") ? 'active' : '' ?>">
+							<i class="fas fa-envelope-open-text nav-icon"></i>
+							<p>Cobranças</p>
 						</a>
 					</li>
 					<li class="nav-item">

@@ -486,6 +486,13 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('receipts/exportar/(:alpha)', 'Receipts::exportar/$1');
         $routes->get('receipts/recibo/(:num)', 'Receipts::recibo/$1');
 
+        // Recebimentos > Cobranças (113): carta de cobrança, 2ª via do boleto, duplicata, recibo e tipo de recebimento (API /cobranca)
+        $routes->get('collections', 'Collections::index');
+        $routes->get('collections/exportar/(:alpha)', 'Collections::exportar/$1');
+        $routes->post('collections/boleto', 'Collections::boleto');
+        $routes->post('collections/duplicata', 'Collections::duplicata');
+        $routes->post('collections/recibo', 'Collections::recibo');
+
         // Descontos de duplicatas
         $routes->get('bill_discounts', 'Bill_discounts::index');
         $routes->get('bill_discounts/create', 'Bill_discounts::create');
