@@ -8,7 +8,10 @@ import { avisar } from "../utils/acoes.js";
  * responde sem login (página cotacao/<código>, App\Controllers\CotacaoFornecedor).
  *
  *   Gerar link / Gerar novo link   POST purchase/quotations/link/:cotacao/:fornecedor { acao: 'gerar' } (o anterior deixa de valer)
- *   WhatsApp                       abre wa.me com a mensagem padrão (Empresas > Parâmetros da empresa) e registra o envio
+ *   WhatsApp                       com o XKEYchat ativo na empresa da cotação: envia pela fila do XKEYchat (purchase/quotations/link
+ *                                  { acao: 'whatsapp' } → POST /cotacoes_compra/:id/link/:fornecedor/whatsapp), depois de mostrar
+ *                                  o caminho, o celular e a mensagem; sem ele: abre o WhatsApp Web (wa.me) com a mensagem padrão
+ *                                  (Empresas > Parâmetros da empresa) e registra o envio. O botão já diz por qual caminho vai.
  *   E-mail                         envia pelo SMTP da empresa ({ acao: 'email' }); sem SMTP, abre o mailto: e registra
  *   Copiar link                    copia e registra o envio
  *   Revogar link                   POST /cotacoes_compra/:id/link/:fornecedor/revogar
@@ -21,7 +24,28 @@ import { avisar } from "../utils/acoes.js";
 const gerados = new Map(); // fornecedor -> resposta do gerar (url, mensagem, whatsapp_url, fornecedor...)
 // Só o caminho da base (mesma origem da página): o base_url pode vir com outro esquema atrás de proxy
 const urlBase = () => { try { return new URL(window.base_url || "/", location.href).pathname.replace(/\/$/, ""); } catch (e) { return ""; } };
-const CANAIS = { W: "WhatsApp", C: "link copiado", E: "e-mail" };
+const CANAIS = { W: "WhatsApp", X: "WhatsApp pelo XKEYchat", C: "link copiado", E: "e-mail" };
+// XKEYchat ativo por empresa (GET /xkeychat/ativo?empresa=): true envia pela fila do XKEYchat; false abre o WhatsApp Web
+const xkeychatAtivo = new Map();
+const viaXkeychat = (cot) => xkeychatAtivo.get(Number((cot && cot.filial) || 0)) === true;
+const rotuloWhatsapp = (cot) => (viaXkeychat(cot) ? "WhatsApp (XKEYchat)" : "WhatsApp Web");
+const dicaWhatsapp = (cot) => (viaXkeychat(cot)
+    ? "Envia pelo XKEYchat da empresa (fila de envios), sem sair desta tela"
+    : "Abre o WhatsApp Web com a mensagem pronta (a empresa não tem o XKEYchat ativo)");
+
+/** Consulta uma vez por empresa se o XKEYchat está ativo e atualiza os botões já na tela. */
+async function conferirXkeychat(cot) {
+    const filial = Number((cot && cot.filial) || 0);
+    if (xkeychatAtivo.has(filial)) return;
+    xkeychatAtivo.set(filial, false);
+    if (!filial) return;
+    try {
+        const r = await fetch(`${api_url}/xkeychat/ativo?empresa=${filial}`, { headers });
+        const dados = r.ok ? await r.json() : {};
+        xkeychatAtivo.set(filial, !!dados.ativo);
+    } catch (e) { /* sem resposta: WhatsApp Web */ }
+    $('.cl-acao[data-acao-link="whatsapp"]').attr("title", dicaWhatsapp(cot)).find(".cl-rotulo").text(rotuloWhatsapp(cot));
+}
 const dataHoraBr = (d) => (/^\d{4}-\d{2}-\d{2}/.test(String(d || "")) ? `${String(d).slice(0, 10).split("-").reverse().join("/")} ${String(d).slice(11, 16)}`.trim() : "");
 
 let cotacaoAtual = null;
@@ -51,13 +75,14 @@ export function htmlLink(cot, f) {
     const aberta = cot.situacao === "EA";
     const aviso = avisoPermissao("link");
     const sem = aviso ? ` data-sem-permissao="${escapar(aviso)}"` : "";
-    const b = (acao, icone, rotulo, classe = "btn-light border") => `<button type="button" class="btn ${classe} cl-acao" data-acao-link="${acao}" data-fornecedor="${f.fornecedor}"${sem}><i class="${icone} mr-1"></i>${rotulo}</button>`;
+    const b = (acao, icone, rotulo, classe = "btn-light border", dica = "") => `<button type="button" class="btn ${classe} cl-acao" data-acao-link="${acao}" data-fornecedor="${f.fornecedor}"${sem}${dica ? ` title="${escapar(dica)}"` : ""}><i class="${icone} mr-1"></i><span class="cl-rotulo">${rotulo}</span></button>`;
     const respondeu = ["C", "D"].includes((f.resposta || {}).situacao) && (f.resposta || {}).respondido_por === "F";
     let botoes = "";
     if (aberta) {
+        conferirXkeychat(cot);
         const ativo = (f.link || {}).ativo;
         botoes = [
-            b("whatsapp", "fab fa-whatsapp text-success", "WhatsApp"),
+            b("whatsapp", "fab fa-whatsapp text-success", rotuloWhatsapp(cot), "btn-light border", dicaWhatsapp(cot)),
             b("email", "fas fa-envelope", "E-mail"),
             b("copiar", "fas fa-copy", "Copiar link"),
             ativo ? b("gerar", "fas fa-sync-alt", "Gerar novo link") : (respondeu ? "" : b("gerar", "fas fa-link", "Gerar link")),
@@ -139,7 +164,7 @@ async function mostrarLink(f, g) {
             <input type="text" class="form-control mb-2" id="cl_url" readonly value="${escapar(g.url)}" aria-label="Link do fornecedor">
             <div class="d-flex flex-wrap justify-content-center" style="gap:.4rem">
                 <button type="button" class="btn btn-light border" id="cl_copiar"><i class="fas fa-copy mr-1"></i>Copiar</button>
-                <button type="button" class="btn btn-light border" id="cl_whatsapp"><i class="fab fa-whatsapp text-success mr-1"></i>WhatsApp</button>
+                <button type="button" class="btn btn-light border" id="cl_whatsapp" title="${escapar(dicaWhatsapp(cotacaoAtual))}"><i class="fab fa-whatsapp text-success mr-1"></i>${rotuloWhatsapp(cotacaoAtual)}</button>
                 <button type="button" class="btn btn-light border" id="cl_email"><i class="fas fa-envelope mr-1"></i>E-mail</button>
             </div>`,
         confirmButtonText: "Fechar",
@@ -149,11 +174,49 @@ async function mostrarLink(f, g) {
                 if (await copiarTexto(g.url)) { toastr["success"]("Link copiado."); await registrarEnvio(f, "C", ""); }
                 else toastr["warning"]("Não foi possível copiar: selecione o link e copie.");
             });
-            el.querySelector("#cl_whatsapp").addEventListener("click", () => { Swal.close(); abrirWhatsapp(f, g); });
+            el.querySelector("#cl_whatsapp").addEventListener("click", () => { Swal.close(); enviarWhatsapp(f, g); });
             el.querySelector("#cl_email").addEventListener("click", () => { Swal.close(); enviarEmail(f, g); });
         },
     });
     return r;
+}
+
+/** WhatsApp pelo caminho da empresa: XKEYchat (fila) quando ativo, senão o WhatsApp Web. */
+async function enviarWhatsapp(f, g, janela = null) {
+    if (g.xkeychat !== undefined) xkeychatAtivo.set(Number(cotacaoAtual.filial || 0), !!g.xkeychat);
+    if (!viaXkeychat(cotacaoAtual)) return abrirWhatsapp(f, g, janela || window.open("about:blank", "_blank"));
+    if (janela && !janela.closed) janela.close();
+    const celular = (g.fornecedor || {}).celular || f.celular || "";
+    const r = await Swal.fire({
+        icon: "question", title: "Enviar pelo XKEYchat", confirmButtonColor: "#375265", width: 620,
+        html: `<p class="text-left mb-2"><i class="fab fa-whatsapp text-success mr-1"></i>A mensagem vai pelo <b>XKEYchat</b> da empresa (fila de envios), sem abrir o WhatsApp. A situação aparece em Integrações &gt; Envios do XKEYchat.</p>
+            <label for="cl_celular" class="d-block text-left small mb-1">Celular de ${escapar(f.nome)}</label>
+            <input type="tel" id="cl_celular" class="form-control mb-2" maxlength="20" value="${escapar(celular)}" aria-label="Celular do fornecedor">
+            <div class="text-left small text-muted mb-1">Mensagem</div>
+            <div class="text-left border rounded p-2 small" style="white-space:pre-wrap;max-height:12rem;overflow:auto">${escapar(g.mensagem || "")}</div>`,
+        showCancelButton: true, confirmButtonText: "Enviar", cancelButtonText: "Voltar",
+        preConfirm: () => {
+            const v = document.getElementById("cl_celular").value.trim();
+            if (String(v).replace(/\D/g, "").length < 10) { Swal.showValidationMessage("Informe o celular com DDD."); return false; }
+            return v;
+        },
+    });
+    if (!r.isConfirmed) return;
+    Swal.fire({ title: "Enviando…", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    const resp = await postFront(`purchase/quotations/link/${cotacaoAtual.codigo}/${f.fornecedor}`, { acao: "whatsapp", link: g.url, para: r.value });
+    Swal.close();
+    if (resp.ok) {
+        toastr["success"](resp.mensagem || "Link na fila de envio do XKEYchat.", "Sucesso");
+        await aoMudar();
+        return;
+    }
+    if (resp.status === 409 && resp.dados.sem_xkeychat) {
+        // O XKEYchat foi desligado nesse meio tempo: segue pelo WhatsApp Web
+        xkeychatAtivo.set(Number(cotacaoAtual.filial || 0), false);
+        toastr["info"](resp.mensagem);
+        return abrirWhatsapp(f, g, window.open("about:blank", "_blank"));
+    }
+    await avisar(resp, "Não foi possível enviar pelo XKEYchat");
 }
 
 async function abrirWhatsapp(f, g, janela = null) {
@@ -229,8 +292,8 @@ export function ligarLinks({ obterCotacao, recarregar }) {
             if (g) { await aoMudar(); await mostrarLink(f, g); }
             return;
         }
-        // WhatsApp: abre a janela já no clique (bloqueador de pop-up) e manda para o wa.me depois de gerar
-        const janela = acao === "whatsapp" && gerados.has(f.fornecedor) ? null : (acao === "whatsapp" ? window.open("about:blank", "_blank") : null);
+        // WhatsApp Web: abre a janela já no clique (bloqueador de pop-up) e manda para o wa.me depois de gerar; pelo XKEYchat não abre nada
+        const janela = acao === "whatsapp" && !viaXkeychat(cotacaoAtual) ? window.open("about:blank", "_blank") : null;
         const novo = !gerados.has(f.fornecedor);
         const g = await obterLink(f);
         if (!g) { if (janela) janela.close(); return; }
@@ -240,7 +303,7 @@ export function ligarLinks({ obterCotacao, recarregar }) {
             await aoMudar();
             return;
         }
-        if (acao === "whatsapp") return abrirWhatsapp(f, g, janela);
+        if (acao === "whatsapp") return enviarWhatsapp(f, g, janela);
         if (acao === "email") { if (novo) await aoMudar(); return enviarEmail(f, g); }
     });
 }

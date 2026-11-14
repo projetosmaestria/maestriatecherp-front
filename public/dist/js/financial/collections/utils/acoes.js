@@ -96,7 +96,7 @@ async function carta(titulos, aoConcluir) {
     const c = await carregarCartas(filial);
     if (!c) return;
     if (!c.data.some((m) => m.disponivel_web)) {
-        return Swal.fire({ icon: "info", title: "Nenhum modelo de carta", html: `A empresa ${filial} não tem modelo de carta de cobrança de e-mail ou de WhatsApp preenchido. Os modelos são cadastrados no SAX desktop.` });
+        return Swal.fire({ icon: "info", title: "Nenhum modelo de carta", html: `A empresa ${filial} não tem modelo de carta de cobrança de e-mail ou de WhatsApp preenchido. Cadastre um em <a href="${window.base_url || ""}/financial/collection_letters">Financeiro &gt; Modelos de carta de cobrança</a>.` });
     }
     const montar = () => {
         const canal = $("input[name=canal_envio]:checked").val();

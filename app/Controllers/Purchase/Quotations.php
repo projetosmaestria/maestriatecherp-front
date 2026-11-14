@@ -202,6 +202,8 @@ class Quotations extends BaseController
      *   { acao: 'gerar' }          gera um link novo na API (o anterior deixa de valer), cifra o token com o CNPJ
      *                              (LinkPublico, chave LINK_PUBLICO_CHAVE) e devolve a URL, a mensagem padrão preenchida
      *                              e o endereço do WhatsApp (wa.me). O link só existe neste momento: o banco guarda o hash.
+     *   { acao: 'whatsapp', link, para }  envia o link pelo XKEYchat da empresa (fila de envios da API); mesma conferência
+     *                              do link do e-mail. Sem o XKEYchat ativo, 409 com sem_xkeychat (o JS abre o WhatsApp Web).
      *   { acao: 'email', link, para }  envia o link pelo SMTP da empresa (API); só aceita um link desta instalação e
      *                              desta empresa. Sem SMTP, a resposta traz sem_smtp + assunto/corpo para o mailto:.
      * Exige 029.03 (a API confere de novo).
@@ -244,6 +246,22 @@ class Quotations extends BaseController
                 'mensagem' => $mensagem,
                 'whatsapp_url' => 'https://wa.me/' . ($whatsapp !== '' ? $whatsapp : '') . '?text=' . rawurlencode($mensagem),
             ]));
+        }
+
+        if ($acao === 'whatsapp') {
+            // Pelo XKEYchat da empresa da cotação (a API responde 409 com sem_xkeychat quando ele não está ativo)
+            $url = trim((string) ($corpo['link'] ?? ''));
+            $prefixo = base_url('cotacao/');
+            $link = strpos($url, $prefixo) === 0 ? LinkPublico::decifrar(substr($url, strlen($prefixo))) : null;
+            if (!$link || $link['cnpj'] !== empresa_cnpj()) {
+                return $this->response->setStatusCode(422)->setJSON(['message' => 'Link inválido. Gere o link de novo.']);
+            }
+            $resposta = $this->curl->request('POST', "cotacoes_compra/{$cotacao}/link/{$fornecedor}/whatsapp", [
+                'http_errors' => false,
+                'json' => ['link' => $url, 'para' => mb_substr((string) ($corpo['para'] ?? ''), 0, 20)],
+            ]);
+            return $this->response->setStatusCode($resposta->getStatusCode())
+                ->setJSON(json_decode((string) $resposta->getBody(), true) ?: ['message' => 'Não foi possível enviar pelo XKEYchat.']);
         }
 
         if ($acao === 'email') {
