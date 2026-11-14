@@ -161,6 +161,16 @@ function atualizarBotoes() {
 
 function recarregar() { if (tabela) tabela.ajax.reload(null, false); }
 
+/** Quantidade de cada integração no filtro: refeita depois de enviar ou excluir. */
+async function atualizarContagens() {
+    const r = await api_requisicao("GET", "/pendencias_integracao/apis");
+    if (!r.ok) return;
+    (r.dados.data || []).forEach((a) => {
+        $("#filtro_api option").filter((_, o) => o.value === a.codigo).text(`${a.nome} (${Number(a.quantidade).toLocaleString("pt-BR")})`);
+    });
+    $("#filtro_api option").filter((_, o) => o.value && !(r.dados.data || []).some((a) => a.codigo === o.value)).each((_, o) => { o.text = o.text.replace(/\(\d[\d.]*\)$/, "(0)"); });
+}
+
 async function reprocessar() {
     const ids = selecionados();
     if (!ids.length || $("#btnReprocessar").is("[data-sem-permissao]")) return;
@@ -176,6 +186,7 @@ async function reprocessar() {
     }
     tabela.column(0).checkboxes.deselectAll();
     recarregar();
+    atualizarContagens();
 }
 
 async function excluir() {
@@ -192,6 +203,7 @@ async function excluir() {
     toastr.success(r.dados.message);
     tabela.column(0).checkboxes.deselectAll();
     recarregar();
+    atualizarContagens();
 }
 
 function exportar(formato) {
@@ -237,6 +249,8 @@ async function iniciar() {
     }
     $("#filtro_api").val(apiPedida);
     criarGrid();
+    // A caixa de seleção nem sempre dispara select/deselect da grid: confere os botões também no clique da caixa
+    $("#grid_pendencias").on("change", "input[type=checkbox]", () => setTimeout(atualizarBotoes));
     $("#btnColunasGrid").on("click", () => abrirSeletorColunas({ tela: TELA, estado: colunasGrid, aoAplicar: criarGrid }));
     $("#filtro_busca, #filtro_empresa").on("input", () => { clearTimeout(espera); espera = setTimeout(() => { guardar(); recarregar(); }, 400); });
     $("#filtro_api, #filtro_situacao").on("change", () => { guardar(); recarregar(); });

@@ -1089,6 +1089,7 @@
 				"\App\Controllers\Financial\Check_books",
 				"\App\Controllers\Financial\Costs_center",
 				"\App\Controllers\Financial\Projects",
+				"\App\Controllers\Financial\ProjectActivities",
 				"\App\Controllers\Financial\Financial_plan",
 				"\App\Controllers\Financial\Receipt_type",
 				"\App\Controllers\Financial\Payment_form",
@@ -1145,6 +1146,12 @@
 						<a <?= bloqueio_permissao('1023.01') ?> href="<?= base_url('financial/projects') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Projects") ? 'active' : '' ?>">
 							<i class="fas fa-hard-hat nav-icon"></i>
 							<p>Projetos (obras)</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1033.01') ?> href="<?= base_url('financial/project_activities') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\ProjectActivities") ? 'active' : '' ?>">
+							<i class="fas fa-tasks nav-icon"></i>
+							<p>Atividades do projeto</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -1229,6 +1236,7 @@
 				"\App\Controllers\Financial\Card_reconciliation",
 				"\App\Controllers\Financial\Title_grouping",
 				"\App\Controllers\Financial\Collections",
+				"\App\Controllers\Financial\Collection_letters",
 				"\App\Controllers\Financial"
 			]);
 			?>
@@ -1251,6 +1259,12 @@
 						<a <?= bloqueio_permissao('113.01') ?> href="<?= base_url('financial/collections') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Collections") ? 'active' : '' ?>">
 							<i class="fas fa-envelope-open-text nav-icon"></i>
 							<p>Cobranças</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('110.01') ?> href="<?= base_url('financial/collection_letters') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Collection_letters") ? 'active' : '' ?>">
+							<i class="fas fa-file-signature nav-icon"></i>
+							<p>Modelos de carta de cobrança</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -1953,6 +1967,13 @@
 								</li>
 							<?php endif ?>
 						<?php endforeach ?>
+						<!-- Pendências de todas as integrações (também em Parâmetros) -->
+						<li class="nav-item">
+							<a <?= \App\Controllers\Param\Integracoes::bloqueioAlguma(['433.108', '433.112', '1014.01']) ?> href="<?= base_url('param/integracoes/pendencias') ?>" class="nav-link">
+								<i class="fas fa-stream nav-icon"></i>
+								<p>Pendências de integração</p>
+							</a>
+						</li>
 					</ul>
 				</li>
 			<?php endif ?>

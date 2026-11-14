@@ -448,6 +448,8 @@ if (!function_exists('permissoes_grupos')) {
             ],
             // Financeiro > Cadastros > Projetos (obras) (o desktop não tem permissão para o cadastro de projetos)
             '1023' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 1023 - Projetos (obras)', 'objeto' => 'projetos (obras)'],
+            // Financeiro > Cadastros > Atividades do projeto (o desktop não confere permissão na tela de atividades)
+            '1033' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 1033 - Atividades do projeto', 'objeto' => 'atividades do projeto'],
             // Financeiro > Cadastros > Índice financeiro (desktop: .01 Acessar, .02 Novo, .03 Alterar, .04 Excluir, .05 Relatórios)
             '066' => [
                 'caminho' => 'Aba Financeiro &gt; Cadastros &gt; 066 - Índice financeiro',
@@ -486,6 +488,14 @@ if (!function_exists('permissoes_grupos')) {
                     '05' => ['estornar descontos de duplicatas', 'Estornar'],
                     '06' => ['excluir descontos de duplicatas', 'Excluir'],
                     '07' => ['imprimir o borderô e exportar os descontos de duplicatas', 'Imprimir'],
+                ],
+            ],
+            // Financeiro > Modelos de carta de cobrança (desktop: Configuração de carta de cobrança; só a função Acessar)
+            '110' => [
+                'caminho' => 'Aba Financeiro &gt; Configurações &gt; 110 - Configurar Carta de Cobrança',
+                'objeto' => 'modelos de carta de cobrança',
+                'funcoes' => [
+                    '01' => ['consultar, cadastrar, alterar, excluir e exportar os modelos de carta de cobrança', 'Acessar'],
                 ],
             ],
             // Financeiro > Recebimentos > Cobranças (desktop: ImprimeDuplicatas, funções do desktop)

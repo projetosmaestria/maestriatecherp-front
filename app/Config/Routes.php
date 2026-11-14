@@ -425,6 +425,13 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('projects/view/(:num)', 'Projects::view/$1');
         $routes->get('projects/exportar/(:alpha)', 'Projects::exportar/$1');
 
+        // Financeiro > Cadastros > Atividades do projeto (1033)
+        $routes->get('project_activities', 'ProjectActivities::index');
+        $routes->get('project_activities/create', 'ProjectActivities::create');
+        $routes->get('project_activities/edit/(:num)', 'ProjectActivities::edit/$1');
+        $routes->get('project_activities/view/(:num)', 'ProjectActivities::view/$1');
+        $routes->get('project_activities/exportar/(:alpha)', 'ProjectActivities::exportar/$1');
+
         // Financeiro > Clientes > Créditos de clientes
         $routes->get('client_credits', 'Client_credits::index');
         $routes->get('client_credits/create', 'Client_credits::create');
@@ -509,6 +516,13 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->post('collections/boleto', 'Collections::boleto');
         $routes->post('collections/duplicata', 'Collections::duplicata');
         $routes->post('collections/recibo', 'Collections::recibo');
+
+        // Modelos de carta de cobrança (110): e-mail, WhatsApp texto e modelos aprovados do XKEYchat (API /modelo_carta)
+        $routes->get('collection_letters', 'Collection_letters::index');
+        $routes->get('collection_letters/create', 'Collection_letters::create');
+        $routes->get('collection_letters/edit/(:num)', 'Collection_letters::edit/$1');
+        $routes->get('collection_letters/view/(:num)', 'Collection_letters::view/$1');
+        $routes->get('collection_letters/exportar/(:alpha)', 'Collection_letters::exportar/$1');
 
         // Descontos de duplicatas
         $routes->get('bill_discounts', 'Bill_discounts::index');

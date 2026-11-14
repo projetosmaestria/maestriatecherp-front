@@ -184,7 +184,11 @@ class Integracoes extends BaseController
     public function pendencias()
     {
         if (!self::algumaPermissao(['433.108', '433.112', '1014.01'])) {
-            return sem_permissao('433.108', 'modulos');
+            // Abrir a tela vale com qualquer uma das três; o aviso mostra a de enviar e cita as outras
+            session()->setFlashdata('error_permissao', aviso_permissao('433.108')
+                . '<br><small>Também abrem esta tela: Excluir Pendências ProJuris (433.112) ou Parâmetros das integrações (1014.01).</small>');
+            $anterior = url_anterior();
+            return redirect()->to($anterior !== '' ? $anterior : base_url('modulos'));
         }
         $this->context['pagetitle'] = 'Pendências de integração';
         $this->context['api_inicial'] = preg_match('/^[A-Z0-9_]{1,30}$/', (string) $this->request->getGet('api')) ? (string) $this->request->getGet('api') : '';

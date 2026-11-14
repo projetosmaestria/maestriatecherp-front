@@ -126,6 +126,23 @@ $data = function (string $campo, string $rotulo) use ($bloqueio) {
                     </div>
                 </div>
                 <?php if ($method != 'create'): ?>
+                    <div class="card">
+                        <div class="card-header">
+                            <a data-toggle="collapse" href="#secao_atividades" role="button" aria-expanded="false" aria-controls="secao_atividades">
+                                <span>Atividades do projeto <small class="d-none d-md-inline" id="atividades_resumo">· etapas da obra</small></span>
+                                <i class="fas fa-angle-down"></i>
+                            </a>
+                        </div>
+                        <div id="secao_atividades" class="collapse">
+                            <div class="card-body">
+                                <ul class="list-unstyled mb-2" id="lista_atividades"><li class="text-muted">Carregando...</li></ul>
+                                <div>
+                                    <a <?= bloqueio_permissao('1033.01') ?> href="<?= base_url('financial/project_activities?projeto=' . $id) ?>" class="btn btn-outline-secondary btn-sm mr-2 mb-1"><i class="fas fa-list mr-1"></i> Ver todas</a>
+                                    <a <?= bloqueio_permissao('1033.02') ?> href="<?= base_url('financial/project_activities/create?projeto=' . $id) ?>" class="btn btn-outline-primary btn-sm mb-1"><i class="fas fa-plus mr-1"></i> Nova atividade</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                     <?= $this->include('includes/historico_alteracoes') ?>
                 <?php endif ?>
             </div>
