@@ -217,7 +217,7 @@ function desenharVariacoes() {
                     <td data-rotulo="Código de barras"><input type="text" class="form-control form-control-sm var-barras" id="var_barras_${i}" maxlength="80" style="text-transform: uppercase" value="${escapar(v.num_fabricante || "")}" placeholder="${v.produto ? String(v.produto).padStart(6, "0") : "automático"}" aria-label="Código de barras" ${dis}></td>
                     <td data-rotulo="Peso (kg)"><input type="text" inputmode="decimal" class="form-control form-control-sm text-right var-peso" id="var_peso_${i}" value="${v.peso === null || v.peso === undefined || v.peso === "" ? "" : escapar(formatarNumero(v.peso, 4, 0))}" placeholder="${escapar(pesoGrade)}" aria-label="Peso" ${dis}></td>
                     <td data-rotulo="Produto">${v.produto
-                        ? `<a href="${urlBase()}/general/products/view/${v.produto}" target="_blank" rel="noopener" title="${escapar(v.descricao || "")}">${v.produto}</a>${Number(v.estoque) ? ` <small class="text-muted">estoque ${formatarNumero(v.estoque, 3, 0)}</small>` : ""}`
+                        ? `<a href="${urlBase()}/general/products/view/${v.produto}" target="_blank" rel="noopener" title="${escapar(v.descricao || "")}">${v.produto}</a>${Number(v.estoque) ? ` <small class="text-muted" title="Soma de todos os setores, inclusive os que não entram no estoque atual (a prévia da listagem mostra só o estoque atual)">estoque em todos os setores ${formatarNumero(v.estoque, 3, 0)}</small>` : ""}`
                         : '<span class="badge badge-info">Nova</span>'}</td>
                     <td data-rotulo="Ativa">
                         <div class="custom-control custom-switch">
