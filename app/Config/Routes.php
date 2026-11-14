@@ -262,6 +262,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('grades/edit/(:num)', 'Grades::edit/$1');
         $routes->get('grades/view/(:num)', 'Grades::view/$1');
         $routes->get('grades/exportar/(:alpha)', 'Grades::exportar/$1');
+        $routes->get('grades/estrutura/(:num)', 'Grades::estrutura/$1');
 
         $routes->get('grade_characteristics', 'Grade_characteristics::index');
         $routes->get('grade_characteristics/create', 'Grade_characteristics::create');

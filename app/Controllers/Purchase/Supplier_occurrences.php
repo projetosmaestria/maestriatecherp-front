@@ -202,11 +202,11 @@ class Supplier_occurrences extends BaseController
         }
 
         $linhas = [['Nº', 'Data', 'Cód. fornecedor', 'Fornecedor', 'Razão social', 'CNPJ/CPF', 'Tipo', 'Gravidade', 'Descrição', 'Pedido de compra',
-            'Nota fiscal', 'Plano de ação', 'Prazo do plano', 'Situação', 'Encerrada em', 'Encerrada por', 'Registrada por', 'Cadastrada em']];
+            'Nota fiscal', 'Plano de ação', 'Prazo do plano', 'Resultado', 'Situação', 'Encerrada em', 'Encerrada por', 'Registrada por', 'Cadastrada em']];
         foreach ($dados->data as $r) {
             $linhas[] = [(int) $r->id, self::data($r->data), (int) $r->fornecedor, self::nome($r), (string) $r->fornecedor_razao, (string) $r->fornecedor_documento,
                 self::TIPOS[$r->tipo] ?? $r->tipo, (string) $r->gravidade_rotulo, (string) $r->descricao, $r->pedido ? (int) $r->pedido : '', (string) $r->nota_texto,
-                (string) $r->plano_acao, self::data($r->prazo_plano), self::SITUACOES[$r->situacao] ?? '', self::data($r->encerrada_em), (string) $r->encerrada_por,
+                (string) $r->plano_acao, self::data($r->prazo_plano), (string) ($r->resultado ?? ''), self::SITUACOES[$r->situacao] ?? '', self::data($r->encerrada_em), (string) $r->encerrada_por,
                 (string) $r->usuario_nome, (string) $r->data_cadastro];
         }
         return $formato === 'csv'

@@ -269,10 +269,11 @@
 .tabela-variacoes select, .tabela-variacoes input[type=text] { min-width: 7rem; }
 @media (max-width: 767.98px) {
     .tabela-variacoes thead { display: none; }
+    .tabela-variacoes, .tabela-variacoes tbody { display: block; width: 100%; }
     .tabela-variacoes tr { display: block; border: 1px solid #e3e6ea; border-radius: .5rem; margin-bottom: .5rem; padding: .25rem .5rem; }
     .tabela-variacoes td { display: flex; justify-content: space-between; align-items: center; border: 0; padding: .3rem 0; }
     .tabela-variacoes td[data-rotulo]::before { content: attr(data-rotulo); font-weight: 600; margin-right: .75rem; }
-    .tabela-variacoes td select, .tabela-variacoes td input[type=text] { max-width: 60%; }
+    .tabela-variacoes td select, .tabela-variacoes td input[type=text] { max-width: 60%; min-width: 0; }
 }
 
 /* ---------- Paginação das grids no celular: só anterior, atual e próxima (sem rolagem lateral) ---------- */

@@ -10,8 +10,10 @@ import { escapar } from "../utils/listagem.js";
 let codigo = 0;
 let fotos = [];
 let leitura = false;
+// Cadastro dono das fotos na API: "produto" (padrão) ou "grade" (cadastro de grades, mesmas rotas)
+let recurso = "produto";
 
-const urlFoto = (f) => `${window.api_url}/produto/foto/arquivo/${f.codigo}?v=${f.seq}`;
+const urlFoto = (f) => `${window.api_url}/${recurso}/foto/arquivo/${f.codigo}?v=${f.seq}`;
 
 // Envio de arquivo: os headers da API sem o Content-Type JSON
 function headersArquivo() {
@@ -66,13 +68,14 @@ async function enviar(arquivos) {
         const form = new FormData();
         form.append("foto", arquivo);
         $("#btn_adicionar_foto").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Enviando...');
-        await aplicar(await requisitar("POST", `/produto/${codigo}/fotos`, form), "Não foi possível incluir a foto");
+        await aplicar(await requisitar("POST", `/${recurso}/${codigo}/fotos`, form), "Não foi possível incluir a foto");
     }
     $("#btn_adicionar_foto").prop("disabled", false).html('<i class="fas fa-camera mr-1"></i> Adicionar fotos');
 }
 
-export function iniciarFotos({ produto, lista = [], modo, situacao = null }) {
+export function iniciarFotos({ produto, lista = [], modo, situacao = null, base = "produto" }) {
     codigo = produto;
+    recurso = base;
     fotos = lista;
     leitura = modo === "view";
     if (situacao) {
@@ -95,12 +98,12 @@ export function iniciarFotos({ produto, lista = [], modo, situacao = null }) {
     $("#lista_fotos").on("click", ".foto-principal", async function () {
         const escolhida = Number($(this).closest(".foto-produto").data("codigo"));
         const ordem = [escolhida, ...fotos.map((f) => f.codigo).filter((c) => c !== escolhida)];
-        await aplicar(await requisitar("PUT", `/produto/${codigo}/fotos/ordem`, { ordem }), "Não foi possível mudar a foto principal");
+        await aplicar(await requisitar("PUT", `/${recurso}/${codigo}/fotos/ordem`, { ordem }), "Não foi possível mudar a foto principal");
     });
     $("#lista_fotos").on("click", ".foto-remover", async function () {
         const foto = Number($(this).closest(".foto-produto").data("codigo"));
         const confirmacao = await Swal.fire({ icon: "question", title: "Remover a foto?", showCancelButton: true, confirmButtonText: "Remover", cancelButtonText: "Cancelar" });
         if (!(confirmacao.isConfirmed || confirmacao.value)) return;
-        await aplicar(await requisitar("DELETE", `/produto/${codigo}/fotos/${foto}`), "Não foi possível remover a foto");
+        await aplicar(await requisitar("DELETE", `/${recurso}/${codigo}/fotos/${foto}`), "Não foi possível remover a foto");
     });
 }

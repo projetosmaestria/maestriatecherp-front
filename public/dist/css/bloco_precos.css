@@ -1,0 +1,47 @@
+/*
+ * Bloco de preços (demonstrativo do cálculo por tabela de preço) do cadastro de grades: o mesmo componente do
+ * cadastro de produtos (public/dist/js/general/products/form/precos.js; em Produtos o CSS ainda está na própria view).
+ */
+.bloco-precos .pr-custos { display: flex; gap: 1.5rem; justify-content: flex-end; margin-bottom: .5rem; }
+.bloco-precos .pr-custos > div { display: flex; flex-direction: column; text-align: right; }
+.bloco-precos .pr-rotulo { font-size: .8rem; color: #6c757d; }
+.bloco-precos .pr-destaque .grid-numero { font-weight: 600; font-size: 1.05rem; }
+.bloco-precos .pr-demo { border: 1px solid #e3e7eb; border-radius: 8px; overflow: hidden; }
+.bloco-precos .pr-linha { display: grid; grid-template-columns: minmax(150px, 1.5fr) repeat(3, minmax(0, 1fr)); gap: .5rem; align-items: center; padding: .3rem .75rem; border-top: 1px solid #eef1f4; }
+.bloco-precos .pr-linha:first-child { border-top: 0; }
+.bloco-precos .pr-cabecalho { background: #f6f8fa; font-size: .8rem; color: #6c757d; font-weight: 600; }
+.bloco-precos .pr-valor, .bloco-precos .pr-perc { text-align: right; font-variant-numeric: tabular-nums; position: relative; }
+.bloco-precos .pr-sinal { display: inline-block; width: 1.1rem; color: #6c757d; font-weight: 600; }
+.bloco-precos .pr-subtotal { background: #fafbfc; }
+.bloco-precos .pr-total { background: #eef4f7; font-size: 1.05rem; }
+.bloco-precos .pr-discreta { color: #6c757d; font-size: .9rem; }
+.bloco-precos .pr-sigla { display: none; }
+.bloco-precos .pr-rotulo-col { display: none; }
+.bloco-precos .pr-campo { max-width: 9rem; margin-left: auto; }
+.bloco-precos .pr-alterado { border-color: #375265; background: #f3f8fb; }
+.bloco-precos .pr-apagado { opacity: .55; }
+.bloco-precos .pr-unidades { display: grid; gap: .25rem; }
+.bloco-precos .pr-unidade { display: grid; grid-template-columns: minmax(120px, 1.3fr) repeat(4, minmax(0, 1fr)); gap: .5rem; align-items: center; padding: .3rem .5rem; border: 1px solid #eef1f4; border-radius: 6px; text-align: right; }
+.bloco-precos .pr-unidade .pr-nome { text-align: left; }
+.bloco-precos .pr-unidade .pr-rotulo-col { display: block; font-size: .7rem; color: #6c757d; }
+.bloco-precos .pr-unidade .pr-campo, .bloco-precos .form-group .pr-campo { max-width: none; }
+.bloco-precos .pr-outras-busca { max-width: 16rem; }
+.bloco-precos .pr-outra { cursor: pointer; }
+@media (max-width: 575.98px) {
+    .bloco-precos .pr-custos { justify-content: space-between; }
+    .bloco-precos .pr-linha { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: .4rem .5rem; }
+    .bloco-precos .pr-linha .pr-nome { grid-column: 1 / -1; }
+    .bloco-precos .pr-cabecalho .pr-valor, .bloco-precos .pr-cabecalho .pr-perc { display: none; }
+    .bloco-precos .pr-rotulo-col { display: block; font-size: .7rem; color: #6c757d; }
+    .bloco-precos .pr-linha.pr-simples { grid-template-columns: minmax(0, 1fr) auto; }
+    .bloco-precos .pr-linha.pr-simples .pr-nome { grid-column: auto; }
+    .bloco-precos .pr-linha.pr-simples .pr-perc { display: none; }
+    .bloco-precos .pr-linha.pr-simples .pr-valor::before { display: none; }
+    .bloco-precos .pr-linha.pr-simples .pr-campo { width: 9rem; }
+    .bloco-precos .pr-valor::before { content: "R$"; display: block; font-size: .7rem; color: #6c757d; }
+    .bloco-precos .pr-perc:empty, .bloco-precos .pr-linha .pr-perc:not(:has(*)) { visibility: hidden; }
+    .bloco-precos .pr-campo { max-width: none; }
+    .bloco-precos .pr-unidade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .bloco-precos .pr-unidade .pr-nome { grid-column: 1 / -1; }
+    .bloco-precos .pr-outras-busca { max-width: none; }
+}

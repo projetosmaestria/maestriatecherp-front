@@ -762,6 +762,9 @@
 			<!-- Fornecedores -->
 			<?php $menu_open = in_array($controller, [
 				"\App\Controllers\General\Providers",
+				"\App\Controllers\Purchase\Supplier_rating",
+				"\App\Controllers\Purchase\Supplier_occurrences",
+				"\App\Controllers\Purchase\Supplier_rating_settings",
 			]); ?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
@@ -806,9 +809,6 @@
 				"\App\Controllers\Purchase\Purchase_quotes",
 				"\App\Controllers\Purchase\Purchase_orders",
 				"\App\Controllers\Purchase\Purchase_requests",
-				"\App\Controllers\Purchase\Supplier_rating",
-				"\App\Controllers\Purchase\Supplier_occurrences",
-				"\App\Controllers\Purchase\Supplier_rating_settings",
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">

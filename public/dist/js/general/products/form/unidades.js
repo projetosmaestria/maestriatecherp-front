@@ -167,6 +167,22 @@ export function iniciarUnidades({ lista = [], modo, alterou, tributaria: comTrib
     });
 }
 
+/**
+ * Troca a lista pelas unidades de outro cadastro ("Copiar unidades de outra grade", btnCopiarUnidadeDeMediaClick do
+ * desktop): `acrescentar` mantém as atuais (com as marcações de padrão delas) e inclui as que ainda não estão.
+ */
+export function trocarUnidades(lista, { acrescentar = false } = {}) {
+    const novas = lista.map((u) => ({ ...novaUnidade(), ...u, codigo: 0 }));
+    if (acrescentar) {
+        novas.filter((u) => !unidades.some((x) => Number(x.codunid) === Number(u.codunid)))
+            .forEach((u) => unidades.push({ ...u, padr_ent: unidades.length ? "N" : u.padr_ent, padr_sai: unidades.length ? "N" : u.padr_sai }));
+    } else {
+        unidades = novas;
+    }
+    desenhar();
+    aoAlterar();
+}
+
 /** Unidades para gravar; os problemas encontrados vão para a lista de pendências. */
 export function coletarUnidades(pendencias) {
     if (!unidades.length) pendencias.push({ campo: "#btn_adicionar_unidade", texto: "Ao menos uma unidade de medida" });

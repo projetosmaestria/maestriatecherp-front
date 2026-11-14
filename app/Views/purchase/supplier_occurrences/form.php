@@ -142,7 +142,7 @@ $titulo = ['create' => 'Nova ocorrência de fornecedor', 'edit' => 'Editar ocorr
                                 <label for="plano_acao">O que será feito</label>
                                 <textarea class="form-control" id="plano_acao" name="plano_acao" rows="4" maxlength="5000" <?= $bloqueio ?>
                                     placeholder="Ação combinada com o fornecedor ou interna, responsável e como será conferida"></textarea>
-                                <div class="ajuda">Ao encerrar, o resultado é acrescentado ao final deste texto.</div>
+                                <div class="ajuda">Ao encerrar, o resultado é registrado no campo "Resultado", abaixo.</div>
                             </div>
                         </div>
                         <div class="col-12 col-sm-6 col-lg-3">
@@ -154,6 +154,11 @@ $titulo = ['create' => 'Nova ocorrência de fornecedor', 'edit' => 'Editar ocorr
                         </div>
                     </div>
                     <?php if ($method != 'create'): ?>
+                        <div class="form-group d-none" id="grupo_resultado">
+                            <label for="resultado">Resultado</label>
+                            <textarea class="form-control" id="resultado" rows="3" readonly></textarea>
+                            <div class="ajuda">Informado ao encerrar o plano de ação. Ao reabrir, continua registrado e pode ser revisto no próximo encerramento.</div>
+                        </div>
                         <div class="d-flex flex-wrap align-items-center mb-3" style="gap:.75rem">
                             <div class="small text-muted" id="info_encerramento"></div>
                             <button type="button" id="btn_encerrar" class="btn btn-outline-primary d-none"><i class="fas fa-check-circle mr-1"></i> Encerrar plano de ação</button>

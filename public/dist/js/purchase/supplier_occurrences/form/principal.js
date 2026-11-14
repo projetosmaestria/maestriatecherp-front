@@ -104,6 +104,8 @@ function preencher(r) {
     $("#descricao").val(r.descricao || "");
     $("#plano_acao").val(r.plano_acao || "");
     $("#prazo_plano").val(r.prazo_plano || "");
+    $("#resultado").val(r.resultado || "");
+    $("#grupo_resultado").toggleClass("d-none", !r.resultado);
     $("#selo_situacao").html(seloSituacao(r));
     $("#aviso_avaliacao_desligada").toggleClass("d-none", !!r.avaliacao_ativa);
 
@@ -207,6 +209,7 @@ function ligarEncerramento() {
             input: "textarea",
             inputLabel: "Resultado",
             inputPlaceholder: "O que foi feito e como ficou (ex.: fornecedor trocou a embalagem; sem reincidência nos últimos recebimentos)",
+            inputValue: $("#resultado").val() || "",
             inputAttributes: { maxlength: 2000 },
             inputValidator: (v) => (!String(v || "").trim() ? "Informe o resultado para encerrar." : undefined),
             showCancelButton: true, confirmButtonText: "Encerrar", cancelButtonText: "Cancelar", confirmButtonColor: "#375265",
@@ -220,7 +223,7 @@ function ligarEncerramento() {
     $("#btn_reabrir").on("click", async () => {
         if (semPermissao()) return;
         const c = await Swal.fire({
-            icon: "question", title: "Reabrir a ocorrência?", text: "Ela volta a aceitar alterações. O resultado já registrado continua no plano de ação.",
+            icon: "question", title: "Reabrir a ocorrência?", text: "Ela volta a aceitar alterações. O resultado já registrado continua guardado e pode ser revisto no próximo encerramento.",
             showCancelButton: true, confirmButtonText: "Reabrir", cancelButtonText: "Cancelar", confirmButtonColor: "#375265",
         });
         if (!c.isConfirmed) return;
