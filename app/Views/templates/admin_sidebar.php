@@ -824,6 +824,12 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a <?= bloqueio_permissao('028.09') ?> href="<?= base_url('purchase/receiving_check') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Receiving_check") ? 'active' : '' ?>">
+							<i class="fas fa-barcode nav-icon"></i>
+							<p>Conferência do recebimento</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a <?= bloqueio_permissao('343.01') ?> href="<?= base_url('purchase/purchase_requests') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Purchase_requests") ? 'active' : '' ?>">
 							<i class="fas fa-clipboard-list nav-icon"></i>
 							<p>Solicitações de compra</p>

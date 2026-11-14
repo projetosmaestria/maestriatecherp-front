@@ -2,7 +2,7 @@ import { api_requisicao } from "../../../helpers/api/requisicao.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
 import { escapar, moeda, qtd, dataBr, base, rodapePrevia } from "../../../helpers/acoes_registro.js";
 import { SITUACOES, corStatus } from "./listagem.js";
-import { itensMenu, lembrar, urlRegistro } from "./acoes.js";
+import { itensMenu, lembrar, urlRegistro, conferivel, urlConferencia } from "./acoes.js";
 
 /*
  * Prévia do orçamento/pedido de compra na listagem (painel lateral, helpers/painel_detalhe.js), com os dados de
@@ -20,6 +20,9 @@ export async function carregarResumo(codigo) {
     if (!r.ok) throw { status: r.status, mensagem: r.mensagem || "Não foi possível carregar a prévia agora. Tente novamente; se continuar, avise o suporte." };
     return r.dados;
 }
+
+// Situação da conferência do recebimento (cad_comp.SIT_SEPAR, a "separação" do pedido de compra no desktop)
+const CONFERENCIA = { N: "Não conferido", P: "Conferido em parte", I: "Conferido" };
 
 const linha = (rotulo, valor) => (valor ? `<div class="pd-linha"><span>${rotulo}</span><span>${valor}</span></div>` : "");
 const bloqueado = (texto, mensagem) => `<a href="#" class="pd-bloqueado" data-sem-permissao="${escapar(mensagem || "")}"><i class="fas fa-lock mr-1"></i>${texto}</a>`;
@@ -88,7 +91,7 @@ function andamento(o) {
         ${linha("Previsão de entrega", entrega)}
         ${linha("Informações da entrega", escapar(textoValido(e.info)))}
         ${linha("Cancelamento", dataBr(o.data_cancelamento))}
-        ${linha("Separação", o.tipo === "pedido" && o.sit_separ !== "N" ? escapar(o.separacao) : "")}
+        ${linha("Conferência do recebimento", o.tipo === "pedido" ? (CONFERENCIA[o.sit_separ] || CONFERENCIA.N) : "")}
         ${linha("Pedido no fornecedor", escapar(textoValido(o.numero_pedido_fornecedor)))}`;
 }
 
@@ -146,5 +149,9 @@ export function desenharResumo(o) {
         editar: o.situacao === "EA" ? linkPermitido(urlRegistro(o, "edit"), "alterar") : "",
         menu: itensMenu(o),
     });
-    return { titulo, subtitulo, corpo, rodape };
+    // Conferência do recebimento (028.09) direto no rodapé, para o pedido que ainda pode ser conferido
+    const conferir = o.tipo === "pedido" && conferivel(o)
+        ? `<a ${linkPermitido(urlConferencia(o), "conferir")} class="btn btn-light border"><i class="fas fa-barcode mr-1"></i>Conferir recebimento</a>`
+        : "";
+    return { titulo, subtitulo, corpo, rodape: conferir ? rodape.replace('<div class="btn-group dropup', `${conferir}<div class="btn-group dropup`) : rodape };
 }

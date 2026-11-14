@@ -54,6 +54,12 @@ export async function avisarQueVirouPedido(o, mensagem) {
     return false;
 }
 
+/** Pedido que pode ter o recebimento conferido (Compras > Pedidos > Conferência do recebimento). */
+export const conferivel = (o) => ["AI", "AP", "FP"].includes(o && o.situacao);
+
+/** Endereço da tela de conferência do recebimento do pedido. */
+export const urlConferencia = (o) => `${base()}/purchase/receiving_check/${encodeURIComponent(o.codigo)}`;
+
 function grupos(o) {
     const destacado = o.destacar === true || o.destacar === "S";
     if (ehPedido(o)) {
@@ -65,6 +71,8 @@ function grupos(o) {
                 ["custos", "fa-coins", "Custos do pedido"],
             ]],
             ["Andamento", [
+                // Conferência do recebimento (028.09): só pedido aprovado, aprovado em parte ou faturado em parte
+                ...(conferivel(o) ? [["conferir", "fa-barcode", "Conferir recebimento"]] : []),
                 ["baixar", "fa-check-double", "Baixar pedido"],
                 ["reabrir", "fa-undo", "Reabrir pedido"],
                 ["cancelar", "fa-ban", "Cancelar"],
@@ -386,6 +394,7 @@ export function ligarAcoesCompra({ alterou } = {}) {
         const o = registros.get(String($(this).data("codigo"))) || { codigo: $(this).data("codigo") };
         if (negado(acao)) return;
         switch (acao) {
+            case "conferir": location.href = urlConferencia(o); break;
             case "imprimir": case "imprimir-pedido": imprimirOrcamentos([{ ...o, tipo: acao === "imprimir-pedido" ? "pedido" : "orcamento" }]); break;
             case "observacoes": case "observacoes-pedido": observacoes(o, acao.endsWith("-pedido")); break;
             case "dados": case "dados-pedido": dados(o, acao.endsWith("-pedido")); break;

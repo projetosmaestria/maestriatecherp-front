@@ -128,6 +128,8 @@ class Purchase_quotes extends BaseController
             'observacoes-pedido' => '028.11', 'dados-pedido' => '028.11', 'obs-inserir-pedido' => '028.12', 'obs-excluir-pedido' => '028.13',
             'dados-editar-pedido' => '028.14', 'status-pedido' => '028.14', 'destacar-pedido' => '028.12',
             'baixar' => '028.07', 'reabrir' => '028.08', 'custos' => '698.01',
+            // Conferência do recebimento (Separar produtos do desktop): tela purchase/receiving_check
+            'conferir' => '028.09',
             // Imprimir (Visualizar no desktop): orçamento 027.06, pedido 028.04
             'imprimir' => '027.06', 'imprimir-pedido' => '028.04',
         ];

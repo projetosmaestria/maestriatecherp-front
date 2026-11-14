@@ -630,6 +630,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('purchase_orders/edit/(:num)', 'Purchase_orders::edit/$1');
         $routes->get('purchase_orders/view/(:num)', 'Purchase_orders::view/$1');
         $routes->get('purchase_orders/exportar/(:alpha)', 'Purchase_orders::exportar/$1');
+        // Conferência do recebimento dos pedidos de compra (028.09 Separar produtos): busca do pedido e a conferência
+        $routes->get('receiving_check', 'Receiving_check::index');
+        $routes->get('receiving_check/(:num)', 'Receiving_check::conferir/$1');
         // Cotações de compra (029)
         $routes->get('quotations', 'Quotations::index');
         $routes->get('quotations/create', 'Quotations::create');

@@ -716,6 +716,9 @@ if (!function_exists('permissoes_grupos')) {
                     '03' => ['exportar os pedidos de compra', 'Relatórios'],
                     '07' => ['baixar pedidos de compra', 'Baixar'],
                     '08' => ['reabrir pedidos de compra', 'Reabrir pedido'],
+                    // Conferência do recebimento (a "Separar produtos" do desktop nos pedidos de compra)
+                    '09' => ['conferir o recebimento (separar os produtos) dos pedidos de compra', 'Separar produtos'],
+                    '10' => ['trocar o setor na conferência do recebimento', 'Alterar Setor durante a separação'],
                     '11' => ['consultar as observações e os dados de pedidos de compra', 'Consultar dados do pedido'],
                     '12' => ['incluir observações e destacar pedidos de compra', 'Inserir observações adicionais'],
                     '13' => ['excluir observações de pedidos de compra', 'Excluir observações adicionais'],
