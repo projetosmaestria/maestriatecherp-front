@@ -46,6 +46,7 @@ class Dashboard extends BaseController
         ['purchase/purchase_orders', 'Pedidos de compra', 'Aprovados, a receber e recebidos', 'fa-truck-loading', '028.01'],
         ['purchase/receiving_check', 'Conferência do recebimento', 'Conferir o que chegou do fornecedor', 'fa-barcode', '028.09'],
         ['purchase/purchase_requests', 'Solicitações de compra', 'Pedidos internos de compra', 'fa-clipboard-list', '343.01'],
+        ['purchase/supplier_rating', 'Avaliação de fornecedores', 'Nota (IQF) e classe A, B, C ou D de cada fornecedor', 'fa-medal', '1029.01'],
         ['purchase/assembly_batch', 'Lotes de montagem', 'Consultar e acompanhar os lotes', 'fa-tasks', '063.01'],
         ['purchase/stock_movement', 'Movimentação de estoque', 'Entradas e saídas por produto', 'fa-exchange-alt', '051.01'],
         ['general/products', 'Produtos', 'Cadastro, estoque e custos', 'fa-box', '009.01'],

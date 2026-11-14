@@ -23,6 +23,9 @@ async function carregar() {
     $("#parametros_status").addClass("d-none");
     $("#form-parametros").removeClass("d-none");
     editor.carregar(r.dados.assuntos.filter((a) => a.sistema.length), r.dados.sistema);
+    // ?busca=... (links de outras telas, ex.: Avaliação de fornecedores) já abre filtrado pelo assunto
+    const busca = new URLSearchParams(location.search).get("busca");
+    if (busca && !$("#busca_parametro").val()) $("#busca_parametro").val(busca).trigger("input");
 }
 
 async function salvar() {

@@ -793,6 +793,8 @@
 				"\App\Controllers\Purchase\Stock_transfers",
 				"\App\Controllers\Purchase\Stock_requisitions",
 				"\App\Controllers\Purchase\Lot_series",
+				"\App\Controllers\Purchase\Supplier_rating",
+				"\App\Controllers\Purchase\Supplier_rating_settings",
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -839,6 +841,18 @@
 						<a <?= bloqueio_permissao('060.01') ?> href="<?= base_url('purchase/purchase_needs') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Purchase_needs") ? 'active' : '' ?>">
 							<i class="fas fa-cart-arrow-down nav-icon"></i>
 							<p>Necessidade de compra</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1029.01') ?> href="<?= base_url('purchase/supplier_rating') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Supplier_rating") ? 'active' : '' ?>">
+							<i class="fas fa-medal nav-icon"></i>
+							<p>Avaliação de fornecedores</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1031.01') ?> href="<?= base_url('purchase/supplier_rating_settings') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Supplier_rating_settings") ? 'active' : '' ?>">
+							<i class="fas fa-sliders-h nav-icon"></i>
+							<p>Parametrização da avaliação</p>
 						</a>
 					</li>
 					<li class="nav-item">

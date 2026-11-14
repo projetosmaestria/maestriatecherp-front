@@ -753,6 +753,34 @@ if (!function_exists('permissoes_grupos')) {
                     '02' => ['transferir estoque entre setores pela necessidade de compra', 'Acessar Transferência De Estoque'],
                 ],
             ],
+            // Avaliação de fornecedores (IQF), decisões de 13/11/2026 (saxweb-ia/decisoes/compras/avaliacao_fornecedores.md)
+            '1029' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Compra &gt; 1029 - Avaliação de fornecedores',
+                'objeto' => 'a avaliação de fornecedores',
+                'funcoes' => [
+                    '01' => ['consultar a avaliação de fornecedores', 'Consultar'],
+                    '02' => ['exportar a avaliação de fornecedores e emitir o scorecard', 'Relatórios e scorecard'],
+                    '03' => ['recalcular a avaliação de fornecedores', 'Recalcular'],
+                    '04' => ['justificar atraso de entrega causado pela empresa', 'Justificar atraso causado pela empresa'],
+                    '05' => ['comprar de fornecedor classe D', 'Comprar de fornecedor classe D'],
+                    '06' => ['aprovar compra de fornecedor classe C', 'Aprovar compra de fornecedor classe C'],
+                ],
+            ],
+            '1030' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Compra &gt; 1030 - Ocorrências de fornecedor',
+                'objeto' => 'ocorrências de fornecedor',
+                'funcoes' => [
+                    '06' => ['encerrar o plano de ação de ocorrências de fornecedor', 'Encerrar plano de ação'],
+                ],
+            ],
+            '1031' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Compra &gt; 1031 - Parametrização da avaliação de fornecedores',
+                'objeto' => 'a parametrização da avaliação de fornecedores',
+                'funcoes' => [
+                    '01' => ['consultar a parametrização da avaliação de fornecedores', 'Consultar'],
+                    '02' => ['alterar a parametrização da avaliação de fornecedores', 'Alterar'],
+                ],
+            ],
             // Cotações de compra: gerar orçamentos exige também 027.02 (Novo orçamento de compra)
             '029' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Compra &gt; 029 - Cotação',
