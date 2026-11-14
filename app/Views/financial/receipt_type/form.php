@@ -187,6 +187,8 @@ $momentos = ['juros' => 'Juros', 'multa' => 'Multa', 'desconto' => 'Desconto'];
                 </div>
             </div>
 
+            <?= $this->include('includes/campo_projuris') ?>
+
             <div class="secoes-recolhiveis">
                 <div class="card">
                     <div class="card-header">

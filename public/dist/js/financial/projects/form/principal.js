@@ -4,6 +4,7 @@ import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { configBuscaCliente, textoCliente } from "../../../helpers/buscas/cliente.js";
 import { configBuscaColaborador, textoColaborador } from "../../../helpers/buscas/colaborador.js";
 import { escapar } from "../utils/listagem.js";
+import { iniciarCampoProjuris, preencherProjuris, valorProjuris, problemaProjuris } from "../../../helpers/projuris_campo.js";
 
 /*
  * Cadastro de Projetos (obras): um módulo para criar, editar e visualizar (iniciarFormulario(modo)).
@@ -65,6 +66,9 @@ function coletar() {
         ativo: $("#ativo").is(":checked") ? "S" : "N",
     };
     DATAS.forEach((c) => (dados[c] = $("#" + c).val() || ""));
+    // Só com a integração com o ProJuris ligada (campo visível)
+    const projuris = valorProjuris();
+    if (projuris !== undefined) dados.projuris_id = projuris;
     return dados;
 }
 
@@ -73,6 +77,7 @@ function validar() {
     const d = coletar();
     const pendentes = [];
     if (!d.descricao) pendentes.push({ campo: "#descricao", texto: "Informe a descrição" });
+    if (problemaProjuris()) pendentes.push({ campo: "#projuris_id", texto: problemaProjuris() });
     if (exigirResponsavel && !Number(d.responsavel_id)) pendentes.push({ campo: "#responsavel_id_texto", texto: "Informe o responsável pelo projeto" });
     [["data_inicio_estimado", "data_fim_estimado"], ["data_inicio_real", "data_fim_real"]].forEach(([ini, fim]) => {
         if (d[ini] && d[fim] && d[fim] < d[ini]) pendentes.push({ campo: "#" + fim, texto: `${ROTULOS[fim]} não pode ser antes do ${ROTULOS[ini].toLowerCase()}` });
@@ -126,6 +131,7 @@ async function carregar() {
     // Datas "0000-00-00" do desktop ficam em branco
     DATAS.forEach((c) => $("#" + c).val(r[c] && String(r[c]) > "1900" ? String(r[c]).slice(0, 10) : ""));
     $("#observacao").val(r.observacao ?? "");
+    preencherProjuris(r.projuris_id);
     if (String(r.observacao || "").trim()) {
         $("#secao_observacao").addClass("show");
         $('[href="#secao_observacao"]').attr("aria-expanded", "true");
@@ -141,6 +147,7 @@ export function iniciarFormulario(modo) {
             if (!(await carregar())) return;
             iniciarHistorico({ tabela: "projeto", registroId: $("#id").val() });
         }
+        iniciarCampoProjuris({ lista: "unidades", nivel: 2, modo });
         if (modo === "view") return;
 
         // Parâmetro do sistema: responsável obrigatório (a API confere de novo)

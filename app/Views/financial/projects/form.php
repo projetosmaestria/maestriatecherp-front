@@ -105,6 +105,8 @@ $data = function (string $campo, string $rotulo) use ($bloqueio) {
                 </div>
             </div>
 
+            <?= $this->include('includes/campo_projuris') ?>
+
             <div class="secoes-recolhiveis">
                 <div class="card">
                     <div class="card-header">

@@ -2,6 +2,7 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { iniciarHistorico } from "../../../helpers/historico.js";
 import { escapar } from "../utils/listagem.js";
 import { abrirBuscaCampo, codigoNome } from "./buscas.js";
+import { iniciarCampoProjuris, preencherProjuris, valorProjuris } from "../../../helpers/projuris_campo.js";
 
 let alterado = false;
 
@@ -49,6 +50,9 @@ function coletar() {
     // Conta de dinheiro/cartão só vale com a espécie marcada (o desktop grava 0 para "sem conta")
     if (dados.dinheiro !== "S") dados.conta_dinheiro = "";
     if (dados.cartao !== "S") dados.conta_cartao = "";
+    // Tipo de pagamento do ProJuris: só com a integração ligada (campo visível)
+    const projuris = valorProjuris();
+    if (projuris !== undefined) dados.projuris_id = projuris;
     return dados;
 }
 
@@ -120,6 +124,7 @@ function preencher(r) {
     MARCACOES.forEach((campo) => $("#" + campo).prop("checked", r[campo] === "S"));
     NUMEROS.forEach((campo) => mostrarNumero(campo, r[campo]));
     $("#ativo").prop("checked", r.ativo !== "N");
+    preencherProjuris(r.projuris_id);
     atualizarEspecies();
 }
 
@@ -149,6 +154,7 @@ export function iniciarFormulario(modo) {
             if (!(await carregar())) return;
             iniciarHistorico({ tabela: "tip_rece", registroId: $("#id").val() });
         }
+        iniciarCampoProjuris({ lista: "tipos_pagamento", modo });
         if (modo === "view") return;
 
         $(".especie").on("change", atualizarEspecies);

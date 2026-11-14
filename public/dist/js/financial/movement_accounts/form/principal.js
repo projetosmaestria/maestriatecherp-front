@@ -4,6 +4,7 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { iniciarHistorico } from "../../../helpers/historico.js";
 import { ModalFilial, ModalBancos, ModalConciliadora, ModalVinculo } from "./buscas.js";
 import { preencherConciliadora, dadosConciliadora, carregarCartoes, pendenciasCartoes, salvarCartoes } from "./conciliadora.js";
+import { iniciarCampoProjuris, preencherProjuris, valorProjuris, problemaProjuris } from "../../../helpers/projuris_campo.js";
 
 const urlBase = () => window.base_url || "";
 
@@ -56,6 +57,7 @@ function preencherDesktop(conta, modo) {
     $("#limite").val(Number(conta.limite) ? Number(conta.limite).toFixed(2) : "");
     $("#nextop_id").val(Number(conta.nextop_id) || "");
     $("#id_interna").val(Number(conta.id_interna) || "");
+    preencherProjuris(conta.projuris_id);
     atualizarPix();
 
     original = { tipo: conta.tipo_conta || "", temCartoes: !!conta.tem_cartoes };
@@ -196,6 +198,8 @@ function validar() {
         pendencias.push({ id: "id_interna", mensagem: "ID interna: informe um número inteiro." });
     }
 
+    if (problemaProjuris()) pendencias.push({ id: "projuris_id", mensagem: problemaProjuris() + "." });
+
     for (const p of pendenciasCartoes()) pendencias.push(p);
 
     if (pendencias.length > 0) {
@@ -246,6 +250,9 @@ async function salvar(modo, id) {
         ...Object.fromEntries(VINCULOS.map((c) => [c, $("#" + c).val() || ""])),
         ...dadosConciliadora()
     };
+    // Conta do ProJuris: só com a integração ligada (campo visível)
+    const projuris = valorProjuris();
+    if (projuris !== undefined) payload.projuris_id = projuris;
 
     // A API confere a permissão (Novo 122.02 / Alterar 122.03); em erro, os dados continuam na tela
     const resultado = modo === "create"
@@ -313,6 +320,8 @@ function iniciarFormulario(modo) {
             $("#secao_conciliadora").collapse("show");
             setTimeout(() => document.getElementById("card_conciliadora").scrollIntoView({ behavior: "smooth" }), 300);
         }
+
+        iniciarCampoProjuris({ lista: "contas", modo });
 
         if (modo === "create") {
             preCarregarEmpresaPadrao();
