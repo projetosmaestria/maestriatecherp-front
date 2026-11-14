@@ -1884,6 +1884,12 @@
 							<p>Loja de integrações</p>
 						</a>
 					</li>
+					<li class="nav-item">
+						<a <?= \App\Controllers\Param\Integracoes::bloqueioAlguma(['433.108', '433.112', '1014.01']) ?> href="<?= base_url('param/integracoes/pendencias') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Integracoes" && ($method ?? '') == 'pendencias') ? 'active' : '' ?>">
+							<i class="fas fa-stream nav-icon"></i>
+							<p>Pendências de integração</p>
+						</a>
+					</li>
 				</ul>
 			</li>
 
@@ -1892,7 +1898,7 @@
 			$integracoesMenu = \App\Controllers\Param\Integracoes::itensMenu();
 			?>
 			<?php if ($integracoesMenu): ?>
-				<?php $menu_open = $controller == "\App\Controllers\Param\Integracoes" && ($method ?? '') != 'loja'; ?>
+				<?php $menu_open = $controller == "\App\Controllers\Param\Integracoes" && !in_array($method ?? '', ['loja', 'pendencias'], true); ?>
 				<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>" id="menu_integracoes">
 					<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
 						<i class="nav-icon fas fa-plug"></i>

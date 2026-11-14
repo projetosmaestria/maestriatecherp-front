@@ -163,6 +163,110 @@ class Integracoes extends BaseController
         return $this->tela('param/integracoes/conciliadora');
     }
 
+    /** GET param/integracoes/projuris[/empresa] — ProJuris (sistema jurídico): acesso, sincronizações, títulos com erro e diferenças. */
+    public function projuris($empresa = null)
+    {
+        if (!self::algumaPermissao(['1014.01', '315.01'])) {
+            return sem_permissao('1014.01', 'modulos');
+        }
+        $this->context['pagetitle'] = 'ProJuris';
+        $this->context['empresa'] = $empresa !== null && ctype_digit((string) $empresa) ? (int) $empresa : null;
+        $this->context['bloqueio_alterar'] = self::bloqueioAlguma(['1014.03', '315.03']);
+        $this->context['bloqueio_testar'] = self::bloqueioAlguma(['1014.06', '315.03']);
+        $this->context['bloqueio_clientes'] = bloqueio_permissao('433.106');
+        $this->context['bloqueio_titulos'] = bloqueio_permissao('433.107');
+        $this->context['bloqueio_fila'] = self::bloqueioAlguma(['433.108', '433.112', '1014.01']);
+        $this->scripts_m[] = '/dist/js/param/integracoes/projuris.js';
+        return $this->tela('param/integracoes/projuris');
+    }
+
+    /** GET param/integracoes/pendencias — Pendências de integração (fila do desktop; reprocessar/excluir as do ProJuris). */
+    public function pendencias()
+    {
+        if (!self::algumaPermissao(['433.108', '433.112', '1014.01'])) {
+            return sem_permissao('433.108', 'modulos');
+        }
+        $this->context['pagetitle'] = 'Pendências de integração';
+        $this->context['api_inicial'] = preg_match('/^[A-Z0-9_]{1,30}$/', (string) $this->request->getGet('api')) ? (string) $this->request->getGet('api') : '';
+        $this->context['bloqueio_reprocessar'] = bloqueio_permissao('433.108');
+        $this->context['bloqueio_excluir'] = bloqueio_permissao('433.112');
+        $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
+        array_unshift($this->scripts,
+            '/plugins/datatables/jquery.dataTables.min.js',
+            '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
+            '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
+            '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
+            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js'
+        );
+        $this->scripts_m[] = '/dist/js/param/integracoes/pendencias.js';
+        return $this->tela('param/integracoes/pendencias');
+    }
+
+    /** GET param/integracoes/pendencias/exportar/{xlsx|csv|pdf} — todas as pendências dos filtros atuais. */
+    public function pendenciasExportar($formato = 'xlsx')
+    {
+        $formato = strtolower((string) $formato);
+        if (!in_array($formato, ['csv', 'xlsx', 'pdf'], true)) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+        }
+        if (!self::algumaPermissao(['433.108', '433.112', '1014.01'])) {
+            return sem_permissao('433.108', 'modulos');
+        }
+        $filtros = [
+            'busca' => trim((string) $this->request->getGet('busca')),
+            'api' => preg_match('/^[A-Z0-9_]{1,30}$/', (string) $this->request->getGet('api')) ? (string) $this->request->getGet('api') : '',
+            'situacao' => in_array($this->request->getGet('situacao'), ['erro', 'aguardando'], true) ? (string) $this->request->getGet('situacao') : '',
+            'empresa' => ctype_digit((string) $this->request->getGet('empresa')) ? (string) $this->request->getGet('empresa') : '',
+        ];
+        $ordem = (string) $this->request->getGet('ordem');
+        $curl = \Config\Services::curlrequest(curl_opts());
+        $resposta = $curl->request('GET', 'pendencias_integracao', [
+            'http_errors' => false,
+            'query' => array_merge($filtros, ['offset' => 0, 'limit' => 500, 'ordem' => $ordem]),
+        ]);
+        $dados = json_decode((string) $resposta->getBody());
+        if ($resposta->getStatusCode() !== 200 || !isset($dados->data)) {
+            return $this->response->setStatusCode(502)->setBody('Não foi possível gerar a exportação das pendências agora. Volte e tente novamente.');
+        }
+        $registros = $dados->data;
+        // A API devolve até 500 por página: busca o restante
+        for ($offset = 500; $offset < (int) ($dados->total ?? 0); $offset += 500) {
+            $r = $curl->request('GET', 'pendencias_integracao', ['http_errors' => false, 'query' => array_merge($filtros, ['offset' => $offset, 'limit' => 500, 'ordem' => $ordem])]);
+            $p = json_decode((string) $r->getBody());
+            if ($r->getStatusCode() !== 200 || empty($p->data)) {
+                break;
+            }
+            $registros = array_merge($registros, $p->data);
+        }
+        $partes = [];
+        if ($filtros['api'] !== '') { $partes[] = 'Integração: ' . $filtros['api']; }
+        if ($filtros['situacao'] !== '') { $partes[] = $filtros['situacao'] === 'erro' ? 'Com erro' : 'Aguardando envio'; }
+        if ($filtros['empresa'] !== '') { $partes[] = 'Empresa: ' . $filtros['empresa']; }
+        if ($filtros['busca'] !== '') { $partes[] = 'Busca: "' . $filtros['busca'] . '"'; }
+        $descricao = $partes ? implode(' · ', $partes) : 'Todas as pendências';
+        $data = fn($v) => $v ? date('d/m/Y H:i', strtotime($v)) : '';
+        $exportacao = new \App\Libraries\Exportacao($curl);
+        $arquivo = 'pendencias-integracao-' . date('Ymd-Hi');
+        if ($formato === 'pdf') {
+            $colunas = [
+                ['titulo' => 'Integração', 'largura' => '12%'], ['titulo' => 'Registro', 'largura' => '22%'], ['titulo' => 'Empresa', 'largura' => '8%', 'classe' => 'num'],
+                ['titulo' => 'Desde', 'largura' => '12%'], ['titulo' => 'Situação', 'largura' => '10%'], ['titulo' => 'Mensagem', 'largura' => '36%'],
+            ];
+            $linhas = array_map(fn($p) => [
+                $p->api_nome,
+                $p->objeto_nome . ' ' . $p->id_objeto . ($p->documento ? ' · doc. ' . $p->documento : '') . ($p->cliente_nome ? ' · ' . $p->cliente_nome : ''),
+                $p->empresa, $data($p->data_cadastro), $p->situacao === 'erro' ? 'Com erro' : 'Aguardando', $p->resultado ?: '—',
+            ], $registros);
+            return $exportacao->pdf($arquivo, 'Pendências de integração', $colunas, $linhas, $descricao, 'landscape');
+        }
+        $linhas = [['Código', 'Integração', 'Objeto', 'Código do registro', 'Documento', 'Cliente', 'Valor', 'Empresa', 'Desde', 'Última tentativa', 'Situação', 'Tentativas', 'Origem', 'Mensagem']];
+        foreach ($registros as $p) {
+            $linhas[] = [$p->id, $p->api_nome, $p->objeto_nome, $p->id_objeto, $p->documento, $p->cliente_nome, $p->valor, $p->empresa, $data($p->data_cadastro),
+                $data($p->data_integracao), $p->situacao === 'erro' ? 'Com erro' : 'Aguardando', $p->tentativas, $p->origem, $p->resultado];
+        }
+        return $formato === 'csv' ? $exportacao->csv($arquivo, $linhas) : $exportacao->xlsx($arquivo, 'Pendências de integração', $linhas, $descricao);
+    }
+
     private function tela(string $view)
     {
         $this->context['styles'] = $this->styles;

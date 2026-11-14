@@ -758,6 +758,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('label_models/exportar/(:alpha)', 'Label_models::exportar/$1');
         $routes->get('user_log', 'UserLog::index');
         $routes->get('user_log/exportar/(:alpha)', 'UserLog::exportar/$1');
+        // Integrações > ProJuris e Pendências de integração
+        $routes->get('integracoes/projuris', 'Integracoes::projuris');
+        $routes->get('integracoes/projuris/(:num)', 'Integracoes::projuris/$1');
+        $routes->get('integracoes/pendencias', 'Integracoes::pendencias');
+        $routes->get('integracoes/pendencias/exportar/(:alpha)', 'Integracoes::pendenciasExportar/$1');
     });
 
     $routes->group('ppcp', ["namespace" => "App\Controllers\Ppcp"], function($routes) {

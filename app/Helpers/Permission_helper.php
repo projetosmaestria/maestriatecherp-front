@@ -955,6 +955,7 @@ if (!function_exists('permissoes_grupos')) {
                     '19' => ['ver os detalhes do faturamento de origem', 'Detalhes do Faturamento'],
                     '23' => ['excluir históricos de cobrança', 'Excluir Histórico de Cobrança'],
                     '33' => ['ver o rateio de títulos', 'Ratear'],
+                    '38' => ['alterar o vínculo de títulos com o ProJuris', 'Alterar Projuris'],
                     '39' => ['ver os recebimentos de vendedores de todos os departamentos', 'Ver recebimentos de outros vendedores de todos Departamentos'],
                 ],
             ],
@@ -991,12 +992,16 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Financeiro &gt; Movimentação &gt; Movimento de cartões &gt; 158 - Conciliar',
                 'funcoes' => ['01' => ['consultar o movimento de cartões', 'Consultar'], '03' => ['estornar conciliações de cartão', 'Estornar']],
             ],
-            // Integrações do desktop: só as funções da Conciliadora (Financeiro > Conciliação de cartões)
+            // Integrações do desktop: funções da Conciliadora (Financeiro > Conciliação de cartões) e do ProJuris
             '433' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Configurações &gt; 433 - Integrações SAX',
                 'funcoes' => [
                     '87' => ['consultar e conciliar os pagamentos de cartão da Conciliadora', 'Conciliar Dados XKEY Conciliação'],
                     '88' => ['estornar conciliações de cartão da Conciliadora', 'Estornar Dados XKEY Conciliação'],
+                    '106' => ['sincronizar os clientes do ProJuris', 'Sincronizar Clientes ProJuris'],
+                    '107' => ['sincronizar o contas a receber do ProJuris', 'Sincronizar Contas a Receber ProJuris'],
+                    '108' => ['enviar as pendências de integração do ProJuris', 'Dados ProJuris'],
+                    '112' => ['excluir pendências de integração do ProJuris', 'Excluir Pendências ProJuris'],
                 ],
             ],
             '146' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 146 - Centros de custo', 'objeto' => 'centros de custo'],

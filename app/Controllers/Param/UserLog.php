@@ -188,6 +188,11 @@ class UserLog extends BaseController
         // Integração com a Conciliadora (registro = código da empresa; aba Integrações do Parâm. da Empresa)
         'integracao_conciliadora' => ['nome' => 'Integração Conciliadora', 'tela' => 'param/integracoes/conciliadora/'],
         'integracao_empresa' => ['nome' => 'Loja de integrações', 'tela' => 'param/integracoes/loja/'],
+        // ProJuris: integração da empresa (registro = empresa), vínculo do título, diferenças confirmadas e pendências excluídas
+        'integracao_projuris' => ['nome' => 'Integração ProJuris', 'tela' => 'param/integracoes/projuris/'],
+        'ct_receb_projuris' => ['nome' => 'Vínculo ProJuris do título', 'tela' => 'financial/receipts/view/'],
+        'projuris_diferenca' => ['nome' => 'Diferença ProJuris', 'tela' => 'param/integracoes/projuris?diferenca='],
+        'pendencias_integracao' => ['nome' => 'Pendência de integração', 'tela' => 'param/integracoes/pendencias?pendencia='],
         // Cartões da conta movimento (dados da Conciliadora; o cartão não tem tela própria no SAX Web)
         'ct_cartao' => ['nome' => 'Cartões das contas movimento', 'tela' => null],
         'conciliacao_manual_conciliadora' => ['nome' => 'Vínculos manuais da Conciliadora', 'tela' => null],
