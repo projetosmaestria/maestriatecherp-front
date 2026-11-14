@@ -1,9 +1,12 @@
 import { escapar, moeda, qtd, dataBr, base, itensMenu as montarItens, janela, consultar, falhou, tabela, abrirTelaFiltrada, condicaoEm } from "../../../helpers/acoes_registro.js";
+import { botoesRecebimento } from "./recebimento.js";
 
 /*
  * Menu "Mais ações" do fornecedor no painel da avaliação (linha da grid e rodapé da prévia):
  *   - Recebimentos avaliados (1029.01, a da própria tela): janela com os recebimentos da janela de cálculo
  *     (GET /avaliacao_fornecedor/:fornecedor/recebimentos, até 500, mais recentes primeiro);
+ *   - Registrar ocorrência (1030.02) e Ocorrências do fornecedor (1030.01): Compras > Ocorrências de fornecedor, nova já
+ *     com o fornecedor ou a listagem filtrada por ele;
  *   - Pedidos de compra do fornecedor (028.01): abre Compras > Pedidos de compra com o filtro avançado do fornecedor
  *     e todas as situações.
  * Sem a permissão o item aparece e o clique mostra o aviso (data-aviso-pedidos da .tela); a API confere de novo.
@@ -21,7 +24,9 @@ const nomeDe = (r) => String(r.fornecedor_nome || r.nome || r.fornecedor_razao |
 export function itensMenu(r) {
     lembrar(r);
     return montarItens([
-        ["Consultas", [["recebimentos", "fa-truck-loading", "Recebimentos avaliados"]]],
+        ["Consultas", [["recebimentos", "fa-truck-loading", "Recebimentos avaliados"], ["homologacao", "fa-id-card", "Homologação e documentos"]]],
+        ["Relatórios", [["scorecard", "fa-file-pdf", "Scorecard do fornecedor (PDF)"]]],
+        ["Ocorrências", [["registrar_ocorrencia", "fa-plus-circle", "Registrar ocorrência"], ["ocorrencias", "fa-exclamation-triangle", "Ocorrências do fornecedor"]]],
         ["Outras telas", [["pedidos", "fa-file-invoice-dollar", "Pedidos de compra do fornecedor"]]],
     ], { atributo: "acao-avaliacao", codigo: r.fornecedor });
 }
@@ -64,12 +69,13 @@ async function recebimentos(r) {
             <td>${prazo(x)}${x.justificativa ? `<div class="grid-subtitulo">${escapar(x.justificativa)}</div>` : ""}</td>
             <td class="text-right text-nowrap">${qtd(x.qtd_recebida)} de ${qtd(x.qtd_pedida)}${Number(x.qtd_rejeitada) ? `<div class="text-danger small">${qtd(x.qtd_rejeitada)} rejeitada(s)</div>` : ""}</td>
             <td>${divergencias(x)}</td>
-            <td class="text-right text-nowrap">${moeda(x.valor)}${x.preco_relativo !== null && x.preco_relativo !== undefined ? `<div class="grid-subtitulo" title="Preço pago em % da referência (média das cotações ou último preço pago a outro fornecedor)">${Number(x.preco_relativo).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% da ref.</div>` : ""}</td>
+            <td class="text-right text-nowrap">${moeda(x.valor)}${x.preco_relativo !== null && x.preco_relativo !== undefined ? `<div class="grid-subtitulo" title="Preço pago (líquido dos descontos) em % da referência (média das cotações ou último preço pago a outro fornecedor)">${Number(x.preco_relativo).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% da ref.</div>` : ""}</td>
+            <td class="text-right">${botoesRecebimento(x)}</td>
         </tr>`);
     $m.find(".modal-body").html(`
         <p class="tela-resumo mb-2">${lista.length.toLocaleString("pt-BR")} recebimento${lista.length === 1 ? "" : "s"} avaliado${lista.length === 1 ? "" : "s"}${lista.length >= 500 ? " (os 500 mais recentes)" : ""}.
             A entrega é a data da conferência do recebimento ou, sem conferência, a da entrada da nota.</p>
-        ${tabela([["Pedido"], ["Categoria"], ["Previsão"], ["Entrega"], ["Prazo"], ["Recebido", true], ["Divergências"], ["Valor", true]], linhas,
+        ${tabela([["Pedido"], ["Categoria"], ["Previsão"], ["Entrega"], ["Prazo"], ["Recebido", true], ["Divergências"], ["Valor", true], ["", true]], linhas,
         "Nenhum recebimento deste fornecedor foi avaliado ainda.")}`);
 }
 
@@ -81,12 +87,28 @@ function pedidos(r) {
     });
 }
 
+/** Compras > Ocorrências de fornecedor já filtrada pelo fornecedor (todas as situações). */
+function ocorrencias(r) {
+    return abrirTelaFiltrada({
+        chave: "fornecedor_ocorrencia", rota: "purchase/supplier_occurrences",
+        condicao: { op: "E", itens: [{ campo: "fornecedor_codigo", operador: "igual", valor: Number(r.fornecedor) }] },
+        filtros: { texto: "" },
+    });
+}
+
 export function ligarAcoesAvaliacao() {
     $(document).on("click", "[data-acao-avaliacao]", function (e) {
         e.preventDefault();
         const acao = $(this).data("acao-avaliacao");
         const r = fornecedores.get(String($(this).data("codigo"))) || { fornecedor: $(this).data("codigo") };
         if (acao === "recebimentos") recebimentos(r);
+        if (acao === "homologacao") import("./homologacao.js").then((m) => m.abrirHomologacao(r.fornecedor, { nome: nomeDe(r) }));
+        if (acao === "scorecard") {
+            const periodo = $("#filtro_periodo").val() || "";
+            window.open(`${base()}/purchase/supplier_rating/scorecard/${encodeURIComponent(r.fornecedor)}${periodo ? `?periodo=${encodeURIComponent(periodo)}` : ""}`, "_blank", "noopener");
+        }
         if (acao === "pedidos") pedidos(r);
+        if (acao === "ocorrencias") ocorrencias(r);
+        if (acao === "registrar_ocorrencia") location.href = `${base()}/purchase/supplier_occurrences/create?fornecedor=${encodeURIComponent(r.fornecedor)}`;
     });
 }

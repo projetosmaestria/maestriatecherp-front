@@ -2,6 +2,7 @@ import { api_requisicao } from "../../../helpers/api/requisicao.js";
 import { escapar, dataBr, rodapePrevia } from "../../../helpers/acoes_registro.js";
 import { seloClasse, nota, tendencia, CLASSES, urlFornecedor } from "./listagem.js";
 import { itensMenu, lembrar, prazo, divergencias, linkPedido } from "./acoes.js";
+import { botoesRecebimento } from "./recebimento.js";
 
 /*
  * Prévia do fornecedor no painel da avaliação (painel lateral, helpers/painel_detalhe.js), com os dados de
@@ -118,7 +119,7 @@ function indicadores(c) {
         ${linha("Atraso médio dos atrasados", c.atraso_medio === null || c.atraso_medio === undefined ? "—" : `${num(c.atraso_medio)} dia(s)`)}
         ${linha("Recebimentos com previsão", d.recebimentos_com_previsao !== undefined ? `${escapar(d.recebimentos_com_previsao)} de ${escapar(d.recebimentos)}` : "—", "Sem previsão de entrega o recebimento não conta no prazo")}
         ${linha("Aceitação (sem rejeição)", pct(c.aceitacao ?? i.aceitacao) + notaDe(i.nota_aceitacao))}
-        ${linha("Preço pago (% da referência)", i.preco_relativo === null || i.preco_relativo === undefined ? "—" : `${pct(i.preco_relativo)} <span class="grid-subtitulo">em ${escapar(i.recebimentos_com_preco)} receb.</span>`, "Referência: média das cotações dos últimos 12 meses ou, sem cotação, o último preço pago a outro fornecedor. Abaixo de 100% = pagou menos que a referência")}
+        ${linha("Preço pago (% da referência)", i.preco_relativo === null || i.preco_relativo === undefined ? "—" : `${pct(i.preco_relativo)} <span class="grid-subtitulo">em ${escapar(i.recebimentos_com_preco)} receb.</span>`, "Preços já com os descontos. Referência: média das cotações dos últimos 12 meses ou, sem cotação, o último preço pago a outro fornecedor. Abaixo de 100% = pagou menos que a referência")}
         ${linha("Notas sem divergência com o pedido", pct(i.sem_divergencia) + notaDe(i.nota_divergencia))}
         ${linha("Notas manuais", `${escapar(i.notas_atendimento || 0)} de atendimento · ${escapar(i.notas_conformidade || 0)} de conformidade`)}
         ${d.tolerancia !== undefined ? linha("Tolerância de atraso", `${escapar(d.tolerancia)} dia(s)`) : ""}
@@ -171,12 +172,13 @@ function evolucao(lista, periodo) {
 function ultimosRecebimentos(lista) {
     if (!lista || !lista.length) return '<p class="text-muted small mb-0">Nenhum recebimento avaliado ainda.</p>';
     return `<div class="table-responsive"><table class="af-calculo">
-        <thead><tr><th>Pedido</th><th>Entrega</th><th>Prazo</th><th>Divergências</th></tr></thead>
+        <thead><tr><th>Pedido</th><th>Entrega</th><th>Prazo</th><th>Divergências</th><th class="sr-only">Ações</th></tr></thead>
         <tbody>${lista.map((x) => `<tr>
             <td>${linkPedido(x.pedido)}${x.categoria ? `<div class="grid-subtitulo">${escapar(x.categoria)}</div>` : ""}</td>
             <td class="text-nowrap">${dataBr(x.entrega)}</td>
-            <td>${prazo(x)}</td>
+            <td>${prazo(x)}${x.atraso_empresa === "S" && x.justificativa ? `<div class="grid-subtitulo">${escapar(x.justificativa)}</div>` : ""}</td>
             <td>${divergencias(x)}</td>
+            <td class="text-right">${botoesRecebimento(x)}</td>
         </tr>`).join("")}</tbody></table></div>`;
 }
 
@@ -211,7 +213,8 @@ export function desenharResumo(r) {
         ${f.documento ? linha("CNPJ/CPF", `<span class="grid-numero">${escapar(f.documento)}</span>`) : ""}
         ${f.cidade || f.uf ? linha("Cidade/UF", escapar([f.cidade, f.uf].filter(Boolean).join("/"))) : ""}
         ${f.telefone && !ehPreenchimento(f.telefone) ? linha("Telefone", `<a href="tel:${escapar(String(f.telefone).replace(/\D/g, ""))}">${escapar(f.telefone)}</a>`) : ""}
-        ${linha("Homologação", r.homologacao && r.homologacao.rotulo ? escapar(r.homologacao.rotulo) : '<span class="grid-subtitulo">sem homologação</span>')}`;
+        ${linha("Homologação", `${r.homologacao && r.homologacao.rotulo ? escapar(r.homologacao.rotulo) : '<span class="grid-subtitulo">sem homologação</span>'}
+            <button type="button" class="btn btn-sm btn-link p-0 ml-1" data-af-homologacao="${escapar(f.codigo)}" data-nome="${escapar(textoValido(f.nome) || "")}">documentos</button>`)}`;
 
     if (!g) {
         const corpo = `

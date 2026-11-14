@@ -778,6 +778,24 @@
 							<p>Fornecedores</p>
 						</a>
 					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1029.01') ?> href="<?= base_url('purchase/supplier_rating') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Supplier_rating") ? 'active' : '' ?>">
+							<i class="fas fa-medal nav-icon"></i>
+							<p>Avaliação de fornecedores</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1030.01') ?> href="<?= base_url('purchase/supplier_occurrences') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Supplier_occurrences") ? 'active' : '' ?>">
+							<i class="fas fa-exclamation-triangle nav-icon"></i>
+							<p>Ocorrências de fornecedor</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1031.01') ?> href="<?= base_url('purchase/supplier_rating_settings') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Supplier_rating_settings") ? 'active' : '' ?>">
+							<i class="fas fa-sliders-h nav-icon"></i>
+							<p>Parametrização da avaliação</p>
+						</a>
+					</li>
 				</ul>
 			</li>
 
@@ -788,12 +806,8 @@
 				"\App\Controllers\Purchase\Purchase_quotes",
 				"\App\Controllers\Purchase\Purchase_orders",
 				"\App\Controllers\Purchase\Purchase_requests",
-				"\App\Controllers\Purchase\Stock_movement",
-				"\App\Controllers\Purchase\Stock_adjustments",
-				"\App\Controllers\Purchase\Stock_transfers",
-				"\App\Controllers\Purchase\Stock_requisitions",
-				"\App\Controllers\Purchase\Lot_series",
 				"\App\Controllers\Purchase\Supplier_rating",
+				"\App\Controllers\Purchase\Supplier_occurrences",
 				"\App\Controllers\Purchase\Supplier_rating_settings",
 			]);
 			?>
@@ -843,18 +857,28 @@
 							<p>Necessidade de compra</p>
 						</a>
 					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1029.01') ?> href="<?= base_url('purchase/supplier_rating') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Supplier_rating") ? 'active' : '' ?>">
-							<i class="fas fa-medal nav-icon"></i>
-							<p>Avaliação de fornecedores</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1031.01') ?> href="<?= base_url('purchase/supplier_rating_settings') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Supplier_rating_settings") ? 'active' : '' ?>">
-							<i class="fas fa-sliders-h nav-icon"></i>
-							<p>Parametrização da avaliação</p>
-						</a>
-					</li>
+				</ul>
+			</li>
+
+			<!-- Estoque -->
+			<?php
+			$menu_open = in_array($controller, [
+				"\App\Controllers\Purchase\Stock_movement",
+				"\App\Controllers\Purchase\Stock_adjustments",
+				"\App\Controllers\Purchase\Stock_transfers",
+				"\App\Controllers\Purchase\Stock_requisitions",
+				"\App\Controllers\Purchase\Lot_series",
+			]);
+			?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-warehouse"></i>
+					<p>
+						Estoque
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
 					<li class="nav-item">
 						<a <?= bloqueio_permissao('051.01') ?> href="<?= base_url('purchase/stock_movement') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Stock_movement") ? 'active' : '' ?>">
 							<i class="fas fa-boxes nav-icon"></i>

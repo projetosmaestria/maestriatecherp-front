@@ -191,6 +191,12 @@ class Providers extends BaseController
         return redirect()->to(base_url('general/providers' . ($acao === 'create' ? '/create' : '')));
     }
 
+    // Classe da avaliação de fornecedores (coluna "Classe da avaliação", com o parâmetro ligado)
+    private const CLASSES_AVALIACAO = [
+        'A' => 'A - Preferencial', 'B' => 'B - Aprovado', 'C' => 'C - Aprovado com restrição',
+        'D' => 'D - Bloqueado ou em reavaliação', 'O' => 'Em observação', 'SEM' => 'Sem avaliação',
+    ];
+
     private const ATIVIDADES = [
         'D' => 'Distribuidora', 'I' => 'Indústria', 'R' => 'Revendedora', 'P' => 'Prestadora de serviços', 'O' => 'O.N.G.',
         'M' => 'Órgão público municipal', 'E' => 'Órgão público estadual', 'F' => 'Órgão público federal', 'U' => 'Outro',
@@ -268,6 +274,7 @@ class Providers extends BaseController
                 'cidade'     => fn($c) => [['Cidade', fn($f) => trim((string) ($f->cidade ?? '')), false], ['UF', fn($f) => trim((string) ($f->estado ?? '')), false]],
                 'telefone'   => fn($c) => [[$c->rotulo, fn($f) => $this->telefoneValido($f->{$c->dado} ?? ''), true]],
                 'atividade'  => fn($c) => [[$c->rotulo, fn($f) => self::ATIVIDADES[$f->ativ_empr ?? ''] ?? '', false]],
+                'avaliacao'  => fn($c) => [[$c->rotulo, fn($f) => self::CLASSES_AVALIACAO[$f->{$c->dado} ?? ''] ?? '', false]],
             ]);
             if ($linhas) {
                 return $formato === 'csv'

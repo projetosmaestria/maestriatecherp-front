@@ -48,7 +48,21 @@ function fornecedor(o) {
         <div class="grid-titulo">${escapar(textoValido(f.nome) || `Fornecedor ${f.codigo}`)}</div>
         <div class="grid-subtitulo mb-1">${[razao && razao !== textoValido(f.nome) ? escapar(razao) : "", escapar(f.documento || ""), escapar(local)].filter(Boolean).join(" · ")}</div>
         ${contatos}
-        ${textoValido(o.contato) ? `<div class="grid-subtitulo mt-1">Contato: ${escapar(o.contato)}</div>` : ""}`;
+        ${textoValido(o.contato) ? `<div class="grid-subtitulo mt-1">Contato: ${escapar(o.contato)}</div>` : ""}
+        ${avaliacao(o.avaliacao_fornecedor)}`;
+}
+
+const CLASSE_COR = { A: "#1b7a4b", B: "#2f6f9f", C: "#b7791f", D: "#b42318", O: "#6b7c8c" };
+/** Selo da avaliação de fornecedores e o que vai impedir a finalização (homologação, classe C/D pelos parâmetros). */
+function avaliacao(av) {
+    if (!av || !av.ativa) return "";
+    const s = av.selo || {};
+    const iqf = s.iqf !== null && s.iqf !== undefined ? ` · IQF ${Number(s.iqf).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}` : "";
+    const selo = s.classe
+        ? `<span class="badge" style="background:${CLASSE_COR[s.classe] || "#6b7c8c"};color:#fff">${s.classe === "O" ? "Em observação" : `Classe ${escapar(s.classe)}`}${iqf}</span> <span class="small text-muted">${escapar(s.rotulo || "")}</span>`
+        : '<span class="badge badge-light border">Sem avaliação</span>';
+    const avisos = (av.avisos || []).map((t) => `<div class="alert alert-warning py-1 px-2 small mb-1 mt-1">${escapar(t)}</div>`).join("");
+    return `<div class="mt-2">${selo}<span class="small text-muted"> · ${escapar(s.homologacao_rotulo || "Sem homologação")}</span></div>${avisos}`;
 }
 
 function valores(o) {

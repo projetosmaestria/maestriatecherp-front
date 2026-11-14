@@ -1,6 +1,8 @@
 import { criarListagem, urlFornecedor } from "./utils/listagem.js";
 import { carregarResumo, desenharResumo, configurarPrevia, nomeMes } from "./utils/detalhe.js";
 import { ligarAcoesAvaliacao } from "./utils/acoes.js";
+import { ligarRecebimentos } from "./utils/recebimento.js";
+import { abrirHomologacao } from "./utils/homologacao.js";
 import { api_get } from "../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
@@ -175,6 +177,21 @@ $(async function () {
     });
     const salvo = painel.salvo();
     if (salvo && situacao.ativa !== false) painel.abrir(salvo);
+    // Homologação e documentos (etapa 3): pela prévia ou pelo link do aviso de vencimento (?homologacao=<fornecedor>)
+    const reabrirPrevia = () => { if (painel.aberto()) painel.abrir(painel.atual()); };
+    $(document).on("click", "[data-af-homologacao]", function (e) {
+        e.preventDefault();
+        abrirHomologacao($(this).data("af-homologacao"), { nome: $(this).data("nome") || "", alterou: reabrirPrevia });
+    });
+    const pedidoHomologacao = new URLSearchParams(location.search).get("homologacao");
+    if (pedidoHomologacao && /^\d+$/.test(pedidoHomologacao)) abrirHomologacao(pedidoHomologacao, { alterou: reabrirPrevia });
+    // Justificar atraso e notas do pedido (prévia e janela de recebimentos): o recálculo do fornecedor leva alguns segundos
+    ligarRecebimentos({
+        aoAtualizar: () => setTimeout(() => {
+            recarregar();
+            if (painel.aberto()) painel.abrir(painel.atual());
+        }, 2500),
+    });
 
     // Exporta todos os fornecedores com os filtros e a ordem atuais da grid
     $(".btn-exportar").on("click", function (e) {

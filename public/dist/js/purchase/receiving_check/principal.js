@@ -2,6 +2,7 @@ import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { avisoPermissao } from "../../helpers/permissao.js";
 import { abrirBusca } from "../../helpers/modal_busca.js";
 import { escapar, dataBr, base } from "../../helpers/acoes_registro.js";
+import { pedirNota } from "../../helpers/nota_fornecedor.js";
 
 /*
  * Compras > Conferência do recebimento (API /conferencia_recebimento; regras em api/services/compra/conferencia_recebimento.js),
@@ -642,7 +643,7 @@ function problemasDaTela(lista) {
     return p;
 }
 
-async function gravar(encerrar = false) {
+async function gravar(encerrar = false, extra = {}) {
     const lista = itensAlterados();
     const setorMudou = setorEscolhido() !== (Number(pedido.setor) || 0);
     if (!encerrar && !lista.length && !setorMudou && !leituras) {
@@ -663,6 +664,7 @@ async function gravar(encerrar = false) {
         itens: lista.map((i) => ({ sequencia: i.sequencia, quantidade: arred(i.conf), lotes: i.controla_lote ? i.lotesAtuais.filter((l) => l.quantidade > 0).map(loteParaApi) : [] })),
         leituras,
         encerrar: !!encerrar,
+        ...extra,
     };
     const setor = setorEscolhido();
     if (setor) corpo.setor = setor;
@@ -715,7 +717,14 @@ async function encerrar() {
         showCancelButton: true, confirmButtonText: "Encerrar", cancelButtonText: "Continuar conferindo", confirmButtonColor: "#375265",
     });
     if (!c.isConfirmed) return;
-    const d = await gravar(true);
+    // Nota de conformidade da entrega (avaliação de fornecedores): pedida quando a avaliação está ligada
+    const extra = {};
+    if (pedido.nota_conformidade && pedido.nota_conformidade.ativa) {
+        const nota = await pedirNota({ situacao: pedido.nota_conformidade, titulo: "Como chegou a entrega?" });
+        if (nota === undefined) return;
+        if (nota) extra.nota_conformidade = nota;
+    }
+    const d = await gravar(true, extra);
     if (!d) return;
     saindo = true;
     const avisos = (d.avisos || []).map((a) => `<li>${escapar(typeof a === "string" ? a : a.motivo || "")}</li>`).join("");

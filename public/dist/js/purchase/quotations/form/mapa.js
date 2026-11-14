@@ -5,6 +5,8 @@ import { escapar } from "../utils/listagem.js";
  * por unidade (desconto e IPI), total do item, prazo e marca; o menor preço destacado e o vencedor escolhido. No
  * computador é uma matriz; no celular, um cartão por item. Produtos e serviços ficam em blocos separados ("Serviços" abaixo,
  * com o prazo de execução); os rádios levam data-tipo (P/S) e data-codigo (produto ou serviço) para a tela gravar.
+ * Com a avaliação de fornecedores ligada (cotacao.avaliacao), mostra o selo de cada fornecedor e a nota ponderada de cada
+ * preço (decisão 12 de 13/11/2026), com a conta na dica.
  */
 
 const ehServico = (i) => i.tipo === "S";
@@ -16,6 +18,30 @@ const moeda = (v, casas = 2) => (Number(v) || 0).toLocaleString("pt-BR", { style
 const qtd = (v, casas = 3) => (Number(v) || 0).toLocaleString("pt-BR", { maximumFractionDigits: casas });
 const dataBr = (d) => (/^\d{4}-\d{2}-\d{2}/.test(String(d || "")) ? String(d).slice(0, 10).split("-").reverse().join("/") : "");
 const FRETES = { C: "CIF", F: "FOB" };
+const CLASSE_COR = { A: "#1b7a4b", B: "#2f6f9f", C: "#b7791f", D: "#b42318", O: "#6b7c8c" };
+const CLASSE_ROTULO = { A: "Preferencial", B: "Aprovado", C: "Aprovado com restrição", D: "Bloqueado ou em reavaliação", O: "Em observação (poucos recebimentos)" };
+
+/** Selo da avaliação do fornecedor (classe e IQF), quando a avaliação está ligada. */
+function selo(av, fornecedor) {
+    if (!av || !av.ativa) return "";
+    const s = (av.fornecedores || {})[fornecedor] || {};
+    if (!s.classe) return '<div><span class="badge badge-light border" title="Fornecedor ainda sem avaliação">sem avaliação</span></div>';
+    const iqf = s.iqf !== null && s.iqf !== undefined ? ` · IQF ${Number(s.iqf).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}` : "";
+    const homolog = s.homologacao_rotulo ? ` · ${s.homologacao_rotulo}` : "";
+    return `<div><span class="badge" style="background:${CLASSE_COR[s.classe] || "#6b7c8c"};color:#fff" title="${escapar(`${CLASSE_ROTULO[s.classe] || ""}${homolog}${s.eliminatorio ? ` · ${s.eliminatorio}` : ""}`)}">${s.classe === "O" ? "Em obs." : `Classe ${s.classe}`}${iqf}</span></div>`;
+}
+
+/** Nota ponderada da oferta (decisão 12), com a conta na dica. */
+function notaOferta(av, item, fornecedor) {
+    if (!av || !av.ativa) return "";
+    const n = (av.notas || []).find((x) => x.tipo === (ehServico(item) ? "S" : "P") && x.codigo === Number(codigoItem(item)) && x.fornecedor === Number(fornecedor));
+    if (!n || n.nota === null) return "";
+    const f1 = (v) => Number(v).toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+    const conta = n.iqf === null
+        ? `Nota ${f1(n.nota)} = só o preço (fornecedor sem avaliação ou em observação). O menor preço do item vale 100: ${moeda(n.menor_preco)} ÷ ${moeda(n.custo)} × 100.`
+        : `Nota ${f1(n.nota)} = ${n.peso_preco}% × nota do preço ${f1(n.nota_preco)} + ${n.peso_iqf}% × IQF ${f1(n.iqf)}${n.iqf_neutro ? " (IQF neutro: o fornecedor ainda não tem avaliação ou está em observação, então vale o mínimo da classe B)" : ""}. O menor preço do item vale 100 (${moeda(n.menor_preco)}).`;
+    return `<div class="small${n.melhor ? " text-success font-weight-bold" : " text-muted"}" title="${escapar(conta)}">nota ${f1(n.nota)}${n.melhor ? " · melhor nota" : ""} <i class="far fa-question-circle"></i></div>`;
+}
 
 function detalheOferta(o, servico = false) {
     if (servico) return [o.desconto ? `desc. ${moeda(o.desconto)}` : "", o.prazo_entrega_dias ? `execução em ${o.prazo_entrega_dias} dias` : ""].filter(Boolean).join(" · ");
@@ -23,7 +49,7 @@ function detalheOferta(o, servico = false) {
         .filter(Boolean).join(" · ");
 }
 
-function celula(item, f, o, { editavel, casas }) {
+function celula(item, f, o, { editavel, casas, av }) {
     if (!o || (!o.cotado && !o.indisponivel)) return '<td class="mc-oferta text-muted small">sem preço</td>';
     if (o.indisponivel) return `<td class="mc-oferta text-muted small">${ehServico(item) ? "não faz" : "não tem"}</td>`;
     const classes = ["mc-oferta", o.menor ? "mc-menor" : "", o.vencedor ? "mc-vencedor" : ""].filter(Boolean).join(" ");
@@ -34,7 +60,7 @@ function celula(item, f, o, { editavel, casas }) {
     return `<td class="${classes}"><label class="mc-escolha">${radio}<span>
         <span class="mc-preco">${moeda(o.custo, ehServico(item) ? 2 : casas)}</span>${o.menor ? ' <span class="badge badge-success">menor</span>' : ""}
         <div class="grid-subtitulo">total ${moeda(o.total)}</div>
-        ${detalhe ? `<div class="grid-subtitulo">${detalhe}</div>` : ""}</span></label></td>`;
+        ${detalhe ? `<div class="grid-subtitulo">${detalhe}</div>` : ""}${notaOferta(av, item, f.fornecedor)}</span></label></td>`;
 }
 
 function rodapeFornecedor(f, resumo) {
@@ -57,12 +83,13 @@ export function desenharMapa(cotacao, { editavel = false } = {}) {
     const casas = cotacao.regras ? cotacao.regras.decimais_unitario : 2;
     const casasQtd = cotacao.regras ? cotacao.regras.decimais_quantidade : 3;
     const fornecedores = cotacao.fornecedores;
+    const av = cotacao.avaliacao;
     if (!m.itens.length || !fornecedores.length) return '<p class="text-muted mb-0">Inclua produtos ou serviços e fornecedores para comparar os preços.</p>';
     const resumo = new Map(m.fornecedores.map((f) => [Number(f.fornecedor), f]));
     const produtos = m.itens.filter((i) => !ehServico(i));
     const servicos = m.itens.filter(ehServico);
 
-    const cabecalho = fornecedores.map((f) => `<th class="mc-oferta">${escapar(f.nome)}
+    const cabecalho = fornecedores.map((f) => `<th class="mc-oferta">${escapar(f.nome)}${selo(av, f.fornecedor)}
         ${f.orcamento ? `<div><a href="${window.base_url || ""}/purchase/purchase_quotes/view/${f.orcamento}" class="small">orçamento ${f.orcamento}</a></div>` : ""}
         ${editavel && resumo.get(f.fornecedor).itens_cotados ? `<div><a href="#" class="small mc-todos" data-fornecedor="${f.fornecedor}">escolher todos deste</a></div>` : ""}</th>`).join("");
     const subtituloItem = (i) => (ehServico(i)
@@ -71,7 +98,7 @@ export function desenharMapa(cotacao, { editavel = false } = {}) {
     const linhas = (lista) => lista.map((i) => `<tr>
         <td><div class="grid-titulo" style="font-size:inherit">${escapar(i.descricao)}</div><div class="grid-subtitulo">${subtituloItem(i)}</div>
             ${editavel && i.vencedores.length ? `<a href="#" class="small mc-limpar" ${dadosItem(i)}>tirar escolha</a>` : ""}</td>
-        ${fornecedores.map((f) => celula(i, f, i.ofertas[f.fornecedor], { editavel, casas })).join("")}</tr>`).join("");
+        ${fornecedores.map((f) => celula(i, f, i.ofertas[f.fornecedor], { editavel, casas, av })).join("")}</tr>`).join("");
     const rodape = `<tr><th>Totais por fornecedor${servicos.length && produtos.length ? " (produtos e serviços)" : ""}</th>${fornecedores.map((f) => `<td class="mc-oferta">${rodapeFornecedor(f, resumo.get(f.fornecedor))}</td>`).join("")}</tr>`;
     const tituloBloco = (texto) => `<tr><th colspan="${fornecedores.length + 1}" class="mapa-bloco-titulo bg-light">${texto}</th></tr>`;
     const corpo = [
@@ -87,7 +114,7 @@ export function desenharMapa(cotacao, { editavel = false } = {}) {
         const ofertas = fornecedores.map((f) => ({ f, o: i.ofertas[f.fornecedor] })).filter(({ o }) => o && o.cotado).sort((a, b) => a.o.custo - b.o.custo);
         const linhasItem = ofertas.map(({ f, o }) => `<label class="mc-linha mc-escolha ${o.menor ? "mc-menor" : ""} ${o.vencedor ? "mc-vencedor" : ""}">
             <span class="d-flex" style="gap:.4rem">${editavel ? `<input type="radio" name="${nomeRadio("vencm", i)}" class="mt-1 mc-radio" ${dadosItem(i)} data-fornecedor="${f.fornecedor}" ${o.vencedor ? "checked" : ""}>` : ""}
-                <span><b>${escapar(f.nome)}</b>${detalheOferta(o, servico) ? `<div class="grid-subtitulo">${detalheOferta(o, servico)}</div>` : ""}</span></span>
+                <span><b>${escapar(f.nome)}</b>${selo(av, f.fornecedor)}${detalheOferta(o, servico) ? `<div class="grid-subtitulo">${detalheOferta(o, servico)}</div>` : ""}${notaOferta(av, i, f.fornecedor)}</span></span>
             <span class="text-right text-nowrap"><span class="mc-preco">${moeda(o.custo, servico ? 2 : casas)}</span><div class="grid-subtitulo">${moeda(o.total)}</div></span></label>`).join("");
         const sem = fornecedores.length - ofertas.length;
         return `<div class="mapa-cartao mapa-cotacao"><div class="grid-titulo" style="font-size:inherit">${escapar(i.descricao)}${servico ? ' <span class="badge badge-light border">serviço</span>' : ""}</div>
@@ -100,7 +127,10 @@ export function desenharMapa(cotacao, { editavel = false } = {}) {
         const forn = fornecedores.find((x) => x.fornecedor === Number(f.fornecedor)) || {};
         return `<div class="mapa-cartao"><b>${escapar(forn.nome || "")}</b>${rodapeFornecedor(forn, f)}</div>`;
     }).join("")}</div>`;
-    return `${matriz}<div class="d-md-none">${cartoes}</div>${totais}`;
+    const legenda = av && av.ativa
+        ? `<p class="small text-muted mt-2 mb-0"><i class="fas fa-star-half-alt mr-1"></i>Avaliação de fornecedores: nota de cada preço = ${av.peso_preco}% preço (o menor do item vale 100) + ${av.peso_iqf}% IQF do fornecedor${av.iqf_neutro !== null && av.iqf_neutro !== undefined ? ` (sem avaliação ou em observação: IQF ${Number(av.iqf_neutro).toLocaleString("pt-BR")}, o mínimo da classe B)` : ""}. Passe o mouse sobre a nota para ver a conta.</p>`
+        : "";
+    return `${matriz}<div class="d-md-none">${cartoes}</div>${totais}${legenda}`;
 }
 
 /** Texto do resumo do mapa (cabeçalho do card). */

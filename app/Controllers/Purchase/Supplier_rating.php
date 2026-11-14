@@ -199,6 +199,72 @@ class Supplier_rating extends BaseController
             : $exportacao->xlsx($arquivo, $titulo, $linhas, $descricao, [4], 'C2');
     }
 
+    /**
+     * Scorecard do fornecedor em PDF (etapa 5): IQF e classe do mês, "como foi calculado" por critério, indicadores,
+     * evolução de 12 meses, recebimentos, ocorrências e homologação — para enviar ao fornecedor ou levar à reunião.
+     * GET purchase/supplier_rating/scorecard/{fornecedor}?periodo=AAAA-MM (1029.02; a API confere de novo).
+     */
+    public function scorecard($fornecedor = null)
+    {
+        if ($negado = $this->semPermissao(self::PERMISSAO_RELATORIOS)) {
+            return $negado;
+        }
+        $codigo = (int) $fornecedor;
+        if ($codigo <= 0) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+        $periodo = (string) $this->request->getGet('periodo');
+        $periodo = preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $periodo) ? $periodo : date('Y-m');
+
+        $get = function (string $url, array $query = []) {
+            $r = $this->curl->request('GET', $url, ['http_errors' => false, 'timeout' => 60, 'query' => $query]);
+            return [$r->getStatusCode(), json_decode((string) $r->getBody())];
+        };
+        [$status, $resumo] = $get('avaliacao_fornecedor/' . $codigo . '/resumo', ['periodo' => $periodo]);
+        if ($status === 403) {
+            session()->setFlashdata('error_permissao', $resumo->message ?? aviso_permissao(self::PERMISSAO_CONSULTAR));
+            return redirect()->to(base_url(self::TELA));
+        }
+        if ($status === 404) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+        if ($status !== 200 || !isset($resumo->fornecedor)) {
+            return $this->response->setStatusCode(502)->setBody('Não foi possível gerar o scorecard agora. Volte e tente novamente.');
+        }
+        [, $receb] = $get('avaliacao_fornecedor/' . $codigo . '/recebimentos');
+        [$stOc, $ocorr] = $get('fornecedor_ocorrencia', ['fornecedor' => $codigo, 'limit' => 20, 'offset' => 0]);
+        [$stHom, $homolog] = $get('fornecedor_homologacao/' . $codigo);
+
+        $janela = $resumo->geral->detalhe->janela ?? null;
+        $recebimentos = array_values(array_filter($receb->data ?? [], function ($x) use ($janela) {
+            return !$janela || ((string) $x->entrega >= (string) $janela->inicio && (string) $x->entrega <= (string) $janela->fim);
+        }));
+
+        [$ano, $mes] = array_map('intval', explode('-', $periodo));
+        $corpo = view('purchase/supplier_rating/scorecard_pdf', [
+            'r'            => $resumo,
+            'mes'          => self::MESES[$mes] . ' de ' . $ano,
+            'recebimentos' => array_slice($recebimentos, 0, 25),
+            'totalReceb'   => count($recebimentos),
+            'ocorrencias'  => $stOc === 200 ? ($ocorr->data ?? []) : null,
+            'homologacao'  => $stHom === 200 ? $homolog : null,
+            'cores'        => self::CORES,
+            'classes'      => self::CLASSES,
+        ]);
+        $nome = self::nome((object) ['fornecedor_nome' => $resumo->fornecedor->nome ?? '', 'fornecedor' => $codigo]);
+        $exportacao = new Exportacao($this->curl);
+        $arquivo = 'scorecard-' . preg_replace('/[^a-z0-9]+/', '-', strtolower(iconv('UTF-8', 'ASCII//TRANSLIT', $nome) ?: 'fornecedor')) . '-' . $periodo;
+        return $exportacao->pdf($arquivo, 'Scorecard do fornecedor', [], [], $nome . ' · ' . self::MESES[$mes] . ' de ' . $ano, 'portrait', [
+            'corpo' => $corpo,
+            'estilos' => '.sc-bloco{margin:0 0 10px;page-break-inside:avoid} .sc-bloco h3{font-size:11px;margin:8px 0 4px;color:#375265;border-bottom:1px solid #d5dde5;padding-bottom:2px}
+                .sc-topo td{vertical-align:top} .sc-iqf{font-size:26px;font-weight:bold;color:#16283a} .sc-selo{display:inline-block;padding:3px 8px;border-radius:8px;color:#fff;font-weight:bold}
+                .sc-tab{width:100%;border-collapse:collapse;font-size:8.5px} .sc-tab th{background:#eef2f5;text-align:left;padding:3px} .sc-tab td{border-bottom:1px solid #e6ecf2;padding:3px}
+                .sc-num{text-align:right} .sc-muted{color:#6b7c8c} .sc-alerta{background:#fdecea;color:#8a1c12;padding:4px 6px;border-radius:4px;margin:4px 0}
+                .sc-barra{display:inline-block;height:7px;background:#375265} .sc-fundo{display:inline-block;width:60px;height:7px;background:#e6ecf2}',
+            'total' => 1,
+        ]);
+    }
+
     /** Filtros da listagem vindos na URL (exportação). */
     private function lerFiltros(): array
     {

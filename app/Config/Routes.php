@@ -654,7 +654,14 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Avaliação de fornecedores (IQF, 1029) e a parametrização (1031); a API manda o link do painel nas notificações do recálculo
         $routes->get('supplier_rating', 'Supplier_rating::index');
         $routes->get('supplier_rating/exportar/(:alpha)', 'Supplier_rating::exportar/$1');
+        $routes->get('supplier_rating/scorecard/(:num)', 'Supplier_rating::scorecard/$1');
         $routes->get('supplier_rating_settings', 'Supplier_rating_settings::index');
+        // Ocorrências de fornecedor (1030): reclamação, elogio, não conformidade, fraude e auditoria, com plano de ação
+        $routes->get('supplier_occurrences', 'Supplier_occurrences::index');
+        $routes->get('supplier_occurrences/create', 'Supplier_occurrences::create');
+        $routes->get('supplier_occurrences/edit/(:num)', 'Supplier_occurrences::edit/$1');
+        $routes->get('supplier_occurrences/view/(:num)', 'Supplier_occurrences::view/$1');
+        $routes->get('supplier_occurrences/exportar/(:alpha)', 'Supplier_occurrences::exportar/$1');
         // Custos e preços
         $routes->get('margin_levels', 'Margin_levels::index');
         $routes->get('margin_levels/create', 'Margin_levels::create');

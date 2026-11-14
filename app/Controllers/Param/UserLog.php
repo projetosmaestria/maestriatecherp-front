@@ -28,6 +28,11 @@ class UserLog extends BaseController
         'fornecedor_avaliacao_categoria' => ['nome' => 'Avaliação de fornecedores: categorias', 'tela' => 'purchase/supplier_rating_settings#'],
         'fornecedor_avaliacao_faixa' => ['nome' => 'Avaliação de fornecedores: faixas, penalidades e classes', 'tela' => 'purchase/supplier_rating_settings#'],
         'fornecedor_avaliacao_documento' => ['nome' => 'Avaliação de fornecedores: documentos da homologação', 'tela' => 'purchase/supplier_rating_settings#'],
+        'fornecedor_ocorrencia' => ['nome' => 'Ocorrências de fornecedor', 'tela' => 'purchase/supplier_occurrences/view/'],
+        'fornecedor_homologacao' => ['nome' => 'Homologação do fornecedor', 'tela' => 'purchase/supplier_rating?homologacao='],
+        'fornecedor_documento' => ['nome' => 'Documentos do fornecedor (homologação)', 'tela' => 'purchase/supplier_rating#'],
+        'fornecedor_avaliacao_nota' => ['nome' => 'Notas do fornecedor no pedido de compra', 'tela' => 'purchase/purchase_orders/view/'],
+        'fornecedor_avaliacao_item' => ['nome' => 'Justificativa de atraso do recebimento', 'tela' => 'purchase/purchase_orders/view/'],
         'cad_status' => ['nome' => 'Status', 'tela' => 'general/status/view/'],
         'etiqueta_modelo' => ['nome' => 'Modelos de etiqueta', 'tela' => 'param/label_models/view/'],
         // Um único registro (a matriz inteira): o link abre a tela, sem o código

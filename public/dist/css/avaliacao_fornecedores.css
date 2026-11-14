@@ -101,3 +101,30 @@ body.tela-nova .af-faixa-linha input.form-control { width: 3.7rem; min-width: 0;
     .af-faixas { grid-template-columns: minmax(0, 1fr); }
     .af-pesos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Compras > Ocorrências de fornecedor: selo do tipo e textos longos da grid */
+.fo-tipo {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    padding: .15rem .55rem;
+    border-radius: 999px;
+    font-size: .8rem;
+    font-weight: 600;
+    white-space: nowrap;
+    border: 1px solid transparent;
+}
+.fo-tipo-reclamacao { background: #fff4d6; color: #7a5a00; border-color: #f2c94c; }
+.fo-tipo-nao-conformidade { background: #fde8e8; color: #9b1c1c; border-color: #f5b5b5; }
+.fo-tipo-fraude { background: #f3e5f5; color: #6a1b9a; border-color: #ce93d8; }
+.fo-tipo-elogio { background: #e6f4ea; color: #1e6b34; border-color: #a8d5b5; }
+.fo-tipo-auditoria { background: #e8f0fb; color: #1d4f8a; border-color: #b3cdee; }
+.fo-texto {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-width: 12rem;
+    max-width: 22rem;
+    white-space: normal;
+}

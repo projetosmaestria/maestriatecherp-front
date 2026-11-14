@@ -2,6 +2,7 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { escapar, moeda, dataBr, base, itensMenu as montarItens, janela, consultar, falhou, tabela, cartao } from "../../../helpers/acoes_registro.js";
 import { imprimirOrcamentos } from "./impressao.js";
+import { pedirNota, avaliarPedido } from "../../../helpers/nota_fornecedor.js";
 
 /*
  * Menu "Mais ações" do orçamento/pedido de compra (linha da listagem, prévia e tela do registro), com as ações do menu de contexto da
@@ -69,6 +70,8 @@ function grupos(o) {
                 ["observacoes-pedido", "fa-comments", "Observações"],
                 ["dados-pedido", "fa-truck", "Dados do pedido"],
                 ["custos", "fa-coins", "Custos do pedido"],
+                // Avaliação de fornecedores: notas de 1 a 5 de atendimento e da entrega (a API diz se está ligada)
+                ["avaliar-fornecedor", "fa-star-half-alt", "Avaliar o fornecedor (notas)"],
             ]],
             ["Andamento", [
                 // Conferência do recebimento (028.09): só pedido aprovado, aprovado em parte ou faturado em parte
@@ -157,9 +160,11 @@ async function gravar(metodo, url, corpo, falha, o) {
 }
 
 /** Aprovar e finalizar: o registro vira pedido; avisa e oferece abrir o pedido antes de recarregar a tela. */
-async function gravarVirandoPedido(url, corpo, falha, o) {
+async function gravarVirandoPedido(url, corpo, falha, o, tratarErro = null) {
     const r = await api_requisicao("POST", url, corpo);
     if (!r.ok) {
+        // tratarErro(r) devolve true quando completou o corpo e a gravação deve ser tentada de novo
+        if (tratarErro && await tratarErro(r)) return gravarVirandoPedido(url, corpo, falha, o, tratarErro);
         await avisarErroApi(r, falha);
         if (r.status === 409) aoAlterar(o.codigo);
         return null;
@@ -223,7 +228,26 @@ async function finalizar(o, { jaConfirmado = false } = {}) {
     if (d.data_cadastro !== hoje() && d.fornecedor && d.fornecedor.prazo_entrega > 0) {
         corpo.atualizar_previsao = await pergunta("Previsão de entrega", `Deseja atualizar a previsão de entrega do pedido pelo prazo do fornecedor (${d.fornecedor.prazo_entrega} dias a partir de hoje)?`);
     }
-    await gravarVirandoPedido(URL(o.codigo, "/finalizar"), corpo, "Não foi possível finalizar", o);
+    // Nota de atendimento do fornecedor (avaliação de fornecedores ligada; obrigatória pelo parâmetro)
+    const n = await api_requisicao("GET", `/avaliacao_fornecedor/pedido/${encodeURIComponent(o.codigo)}/notas`);
+    const atendimento = n.ok && n.dados && n.dados.tipos ? n.dados.tipos.A : null;
+    if (atendimento && atendimento.ativa) {
+        const nota = await pedirNota({ situacao: atendimento, titulo: "Como foi o atendimento do fornecedor?" });
+        if (nota === undefined) return;
+        if (nota) corpo.nota_atendimento = nota;
+    }
+    // Fornecedor classe D com o bloqueio ligado: quem tem a permissão 1029.05 compra com justificativa (a API pede com 422)
+    const justificarClasseD = async (r) => {
+        if (!(r.status === 422 && r.dados && r.dados.campo === "justificativa_classe_d")) return false;
+        const texto = await pedirTexto({
+            titulo: "Fornecedor classe D", rotulo: "Por que a compra precisa ser feita com este fornecedor? (fica no histórico do pedido)",
+            botao: "Finalizar mesmo assim", cor: "#dc2626", obrigatorio: "Conte o motivo (pelo menos 10 caracteres).",
+        });
+        if (!texto) return false;
+        corpo.justificativa_classe_d = texto;
+        return true;
+    };
+    await gravarVirandoPedido(URL(o.codigo, "/finalizar"), corpo, "Não foi possível finalizar", o, justificarClasseD);
 }
 
 async function cancelar(o) {
@@ -399,6 +423,7 @@ export function ligarAcoesCompra({ alterou } = {}) {
             case "observacoes": case "observacoes-pedido": observacoes(o, acao.endsWith("-pedido")); break;
             case "dados": case "dados-pedido": dados(o, acao.endsWith("-pedido")); break;
             case "custos": custos(o); break;
+            case "avaliar-fornecedor": avaliarPedido(o.codigo).then((g) => { if (g) aoAlterar(o.codigo); }); break;
             case "aprovar": aprovar(o); break;
             case "reprovar": reprovar(o); break;
             case "finalizar": finalizar(o); break;
