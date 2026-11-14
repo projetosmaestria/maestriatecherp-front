@@ -13,6 +13,10 @@ $titulo = ['create' => 'Novo modelo de carta de cobrança', 'edit' => 'Editar mo
             <div>
                 <h1><?= $titulo ?><?= isset($id) ? ' <small class="text-muted">nº ' . esc($id) . '</small>' : '' ?></h1>
             </div>
+            <div class="custom-control custom-switch" title="Modelo inativo não aparece para escolha nas regras de cobrança automática nem no envio de cobranças; onde ele já é usado, continua valendo">
+                <input type="checkbox" class="custom-control-input" id="ativo" name="ativo" checked <?= $bloqueio ?>>
+                <label class="custom-control-label" for="ativo">Modelo ativo</label>
+            </div>
         </div>
     </div>
 </div>
@@ -177,7 +181,7 @@ $titulo = ['create' => 'Novo modelo de carta de cobrança', 'edit' => 'Editar mo
             <div class="barra-acoes">
                 <?php if ($leitura): ?>
                     <a href="<?= base_url('financial/collection_letters') ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i> Voltar</a>
-                    <a <?= bloqueio_permissao('110.01') ?> href="<?= base_url('financial/collection_letters/edit/' . $id) ?>" class="btn btn-primary"><i class="fas fa-pen mr-1"></i> Editar</a>
+                    <a <?= bloqueio_permissao('110.03') ?> href="<?= base_url('financial/collection_letters/edit/' . $id) ?>" class="btn btn-primary"><i class="fas fa-pen mr-1"></i> Editar</a>
                 <?php else: ?>
                     <a href="<?= base_url('financial/collection_letters') ?>" class="btn btn-outline-secondary">Cancelar</a>
                     <button type="button" id="btn_salvar" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Salvar</button>

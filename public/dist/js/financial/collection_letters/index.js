@@ -9,7 +9,8 @@ import { abrirTelaFiltrada } from "../../helpers/acoes_registro.js";
 /*
  * Financeiro > Modelos de carta de cobrança (desktop: Configuração de carta de cobrança). Listagem com filtros na tela,
  * colunas do usuário, filtro avançado, seleção para remover (tudo ou nada: a API responde 409 com os modelos em uso),
- * exportação e "Mais ações" (duplicar e envios no XKEYchat). Permissão 110.01 para tudo; a API confere de novo.
+ * exportação e "Mais ações" (duplicar e envios no XKEYchat). Permissão 110 por função (.01 consultar, .02 novo/duplicar,
+ * .03 alterar, .04 excluir, .05 exportar); a API confere de novo. Situação: começa em "Ativos".
  */
 
 const TELA = "modelos_carta_cobranca";
@@ -18,14 +19,18 @@ const CHAVE_AVANCADO = "modelos_carta_cobranca_filtro_avancado";
 const FORMATOS = {
     EMAIL_HTML: "E-mail", WHATSAPP_TEXT: "WhatsApp texto", WHATSAPP_OFICIAL: "WhatsApp oficial", WHATSAPP_MODELO_MENSAGEM: "Modelo de mensagem",
 };
+const SITUACOES = { A: "ativos", I: "inativos" };
+const SITUACAO_PADRAO = "A";
 let filtroAvancado = null;
 
 function lerFiltrosRapidos() {
     const filtros = { texto: $("#filtro_texto").val().trim() };
     const filial = $("#filtro_filial").val() ?? "";
     const formato = $("#filtro_formato").val() ?? "";
+    const situacao = $("#filtro_situacao").val() ?? "";
     if (filial !== "") filtros.filial = filial;
     if (formato !== "") filtros.formato = formato;
+    if (situacao !== "") filtros.situacao = situacao;
     return filtros;
 }
 
@@ -38,7 +43,7 @@ function lerFiltros() {
 
 function guardarFiltros() {
     try {
-        sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify(lerFiltrosRapidos()));
+        sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify({ situacao: "", ...lerFiltrosRapidos() }));
         sessionStorage.setItem(CHAVE_AVANCADO, JSON.stringify(filtroAvancado ? filtroAvancado.estado() : null));
     } catch (e) { /* armazenamento indisponível */ }
 }
@@ -48,6 +53,8 @@ const lerSalvo = (chave, padrao) => { try { return JSON.parse(sessionStorage.get
 function restaurarFiltros(salvos) {
     $("#filtro_texto").val(salvos.texto || "");
     $("#filtro_formato").val(FORMATOS[salvos.formato] ? salvos.formato : "");
+    // Sem filtro salvo: só os ativos; "Todos" fica salvo como situacao vazia
+    $("#filtro_situacao").val(salvos.situacao === undefined ? SITUACAO_PADRAO : (SITUACOES[salvos.situacao] ? salvos.situacao : ""));
     $("#filtro_filial").val(salvos.filial ?? "");
     if ($("#filtro_filial").val() === null) $("#filtro_filial").val("");
 }
@@ -58,6 +65,7 @@ function descreverFiltros(total) {
     if (f.texto) partes.push(`"${f.texto}"`);
     if (f.filial) partes.push(`empresa ${$("#filtro_filial option:selected").text()}`);
     if (f.formato) partes.push(FORMATOS[f.formato]);
+    if (f.situacao) partes.push(SITUACOES[f.situacao]);
     if (f.avancado) partes.push("filtro avançado");
     const qtd = total.toLocaleString("pt-BR");
     const nome = total === 1 ? "modelo" : "modelos";
@@ -113,7 +121,7 @@ $(async function () {
         clearTimeout(temporizador);
         temporizador = setTimeout(recarregar, 350);
     });
-    $("#filtro_filial, #filtro_formato").on("change", recarregar);
+    $("#filtro_filial, #filtro_formato, #filtro_situacao").on("change", recarregar);
 
     $("#btnLimparFiltros").on("click", () => {
         filtroAvancado.limpar();

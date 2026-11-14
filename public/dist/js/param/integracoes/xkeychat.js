@@ -182,7 +182,9 @@ async function editarRegra(regra) {
     const [equipes, atendentes, robos] = await Promise.all([lista("equipes"), lista("atendentes"), lista("chatbots")]);
     const r = regra || { condicao: "DEPOIS", dias: 1, parametro: "VENCIMENTO", ativo: "S", anexar_boleto: "S", todos_tipos: "S", tipos: [], agrupa: "N", dias_uteis: "N", retroativo: "N" };
     const opt = (itens, valor, vazio) => `<option value="">${vazio}</option>` + itens.map((i) => `<option value="${escapar(i.id)}"${i.id === valor ? " selected" : ""}>${escapar(i.nome)}</option>`).join("");
-    const modelos = (cobranca.modelos || []).map((m) => `<option value="${m.id}"${m.id === r.carta ? " selected" : ""}>${escapar(m.descricao)} (${escapar(m.formato_nome)})${m.vazio ? " — vazio" : ""}</option>`).join("");
+    // Modelo inativo só aparece na regra que já o usa (a API recusa escolhê-lo de novo)
+    const modelos = (cobranca.modelos || []).filter((m) => m.ativo !== false || m.id === r.carta)
+        .map((m) => `<option value="${m.id}"${m.id === r.carta ? " selected" : ""}>${escapar(m.descricao)} (${escapar(m.formato_nome)})${m.vazio ? " — vazio" : ""}${m.ativo === false ? " — inativo" : ""}</option>`).join("");
     const tipos = (cobranca.tipos_recebimento || []).map((t) => `<option value="${t.codigo}"${(r.tipos || []).includes(Number(t.codigo)) ? " selected" : ""}>${escapar(t.nome)}</option>`).join("");
     const sn = (id, rotulo, v) => `<div class="custom-control custom-checkbox mb-1"><input type="checkbox" class="custom-control-input" id="${id}"${v === "S" ? " checked" : ""}><label class="custom-control-label" for="${id}">${rotulo}</label></div>`;
     const { value, isConfirmed } = await Swal.fire({

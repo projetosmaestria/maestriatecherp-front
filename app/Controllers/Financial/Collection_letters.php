@@ -10,7 +10,8 @@ use CodeIgniter\Exceptions\PageNotFoundException;
  * _Shared/forms_cadastro/u_cadastroConfiguracaoCartaCobranca.pas). Monta as páginas e a exportação; a listagem, a prévia
  * e a gravação são feitas pelo JS na API (/modelo_carta), que confere as permissões de novo.
  *
- * Permissão: o desktop só tem 110.01 (Acessar) para a tela; ela vale para consultar, cadastrar, alterar, excluir e exportar.
+ * Permissão 110 por função (script_carta_cobranca_ajustes.sql): .01 Acessar (consultar), .02 Novo, .03 Alterar, .04 Excluir
+ * e .05 Relatórios (exportar). O desktop só confere a 110.01.
  */
 class Collection_letters extends BaseController
 {
@@ -21,9 +22,10 @@ class Collection_letters extends BaseController
     protected $curl;
 
     // Parâmetros > Colaboradores > Configurar Permissões > Aba Financeiro > Configurações > 110 - Configurar Carta de Cobrança
-    private const PERMISSAO = '110.01';
+    private const PERMISSAO = ['consultar' => '110.01', 'novo' => '110.02', 'alterar' => '110.03', 'excluir' => '110.04', 'relatorios' => '110.05'];
 
-    private const ORDENACOES = ['codigo', 'descricao', 'formato', 'empresa', 'regras', 'modelo'];
+    private const ORDENACOES = ['codigo', 'descricao', 'formato', 'empresa', 'regras', 'modelo', 'situacao'];
+    private const SITUACOES = ['A' => 'Ativos', 'I' => 'Inativos'];
     private const FORMATOS = [
         'EMAIL_HTML' => 'E-mail (HTML)',
         'WHATSAPP_TEXT' => 'WhatsApp (texto)',
@@ -46,14 +48,17 @@ class Collection_letters extends BaseController
         $this->curl = \Config\Services::curlrequest(curl_opts());
     }
 
-    private function semPermissao()
+    private function semPermissao(string $funcao = 'consultar')
     {
-        if (has_permission(self::PERMISSAO)) {
+        $codigo = self::PERMISSAO[$funcao];
+        if (has_permission($codigo)) {
             return null;
         }
-        session()->setFlashdata('error_permissao', aviso_permissao(self::PERMISSAO));
+        session()->setFlashdata('error_permissao', aviso_permissao($codigo));
         $anterior = url_anterior();
-        return redirect()->to($anterior && strpos($anterior, self::TELA) === false ? $anterior : base_url('modulos'));
+        // Sem a consulta, volta para fora da tela; sem as demais, para a listagem
+        $volta = $funcao === 'consultar' || !has_permission(self::PERMISSAO['consultar']) ? base_url('modulos') : base_url(self::TELA);
+        return redirect()->to($anterior && strpos($anterior, self::TELA) === false ? $anterior : $volta);
     }
 
     public function index() {
@@ -79,7 +84,7 @@ class Collection_letters extends BaseController
     }
 
     public function create() {
-        if ($negado = $this->semPermissao()) {
+        if ($negado = $this->semPermissao('novo')) {
             return $negado;
         }
         // "Duplicar" (Mais ações) abre o cadastro com os dados de outro modelo
@@ -91,7 +96,7 @@ class Collection_letters extends BaseController
     }
 
     public function edit($id) {
-        if ($negado = $this->semPermissao()) {
+        if ($negado = $this->semPermissao('alterar')) {
             return $negado;
         }
         return $this->formulario('edit', $id);
@@ -106,7 +111,7 @@ class Collection_letters extends BaseController
 
     /**
      * Exporta os modelos com os mesmos filtros e ordem da listagem.
-     * GET financial/collection_letters/exportar/{csv|xlsx|pdf}?texto=&filial=&filial_texto=&formato=&avancado=&avancado_texto=&colunas=&ordem=&direcao=
+     * GET financial/collection_letters/exportar/{csv|xlsx|pdf}?texto=&filial=&filial_texto=&formato=&situacao=&avancado=&avancado_texto=&colunas=&ordem=&direcao=
      */
     public function exportar($formato = 'xlsx')
     {
@@ -114,16 +119,18 @@ class Collection_letters extends BaseController
         if (!in_array($formato, ['csv', 'xlsx', 'pdf'], true)) {
             throw PageNotFoundException::forPageNotFound();
         }
-        if ($negado = $this->semPermissao()) {
+        if ($negado = $this->semPermissao('relatorios')) {
             return $negado;
         }
 
         $formatoFiltro = (string) $this->request->getGet('formato');
+        $situacaoFiltro = (string) $this->request->getGet('situacao');
         $filtros = [
             'texto'    => trim((string) $this->request->getGet('texto')),
             'filial'   => ctype_digit((string) $this->request->getGet('filial')) ? (string) $this->request->getGet('filial') : '',
             'filial_texto' => trim((string) $this->request->getGet('filial_texto')),
             'formato'  => isset(self::FORMATOS[$formatoFiltro]) ? $formatoFiltro : '',
+            'situacao' => isset(self::SITUACOES[$situacaoFiltro]) ? $situacaoFiltro : '',
             'avancado' => trim((string) $this->request->getGet('avancado')),
             'avancado_texto' => trim((string) $this->request->getGet('avancado_texto')),
         ];
@@ -136,7 +143,7 @@ class Collection_letters extends BaseController
             'http_errors' => false,
             'timeout' => 120,
             'query' => array_filter([
-                'avancado' => $filtros['avancado'], 'colunas' => $colunas, 'filial' => $filtros['filial'], 'formato' => $filtros['formato'],
+                'avancado' => $filtros['avancado'], 'colunas' => $colunas, 'filial' => $filtros['filial'], 'formato' => $filtros['formato'], 'situacao' => $filtros['situacao'],
             ], fn($v) => $v !== '') + [
                 'texto'  => $filtros['texto'],
                 'offset' => 0,
@@ -159,17 +166,19 @@ class Collection_letters extends BaseController
         $empresa = fn($m) => trim($m->filial . ' - ' . ($m->empresa_nome ?? ''), ' -');
         $modelo = fn($m) => !empty($m->modelo_aprovado) ? (string) ($m->template_nome ?: $m->template_id) : '';
         $conteudo = fn($m) => !empty($m->modelo_aprovado) ? $modelo($m) : (string) ($m->resumo ?? '');
+        $situacao = fn($m) => isset($m->ativo) && $m->ativo === false ? 'Inativo' : 'Ativo';
 
         if ($formato === 'pdf') {
             $colunasPdf = [
                 ['titulo' => 'Cód.', 'largura' => '7%', 'classe' => 'num'],
-                ['titulo' => 'Modelo', 'largura' => '27%'],
+                ['titulo' => 'Modelo', 'largura' => '21%'],
+                ['titulo' => 'Situação', 'largura' => '6%'],
                 ['titulo' => 'Formato', 'largura' => '17%'],
                 ['titulo' => 'Empresa', 'largura' => '17%'],
                 ['titulo' => 'Texto / modelo do XKEYchat', 'largura' => '24%'],
                 ['titulo' => 'Regras', 'largura' => '8%', 'classe' => 'num'],
             ];
-            $linhas = array_map(fn($m) => [$m->codigo, $m->descricao, $m->formato_nome, $empresa($m), $conteudo($m), (int) $m->regras], $dados->data);
+            $linhas = array_map(fn($m) => [$m->codigo, $m->descricao, $situacao($m), $m->formato_nome, $empresa($m), $conteudo($m), (int) $m->regras], $dados->data);
             return $exportacao->pdf($arquivo, 'Modelos de carta de cobrança', $colunasPdf, $linhas, $descricaoFiltros, 'landscape');
         }
 
@@ -180,6 +189,7 @@ class Collection_letters extends BaseController
                 'modelo_carta'  => fn($c) => [['Modelo', fn($m) => (string) $m->descricao, false]],
                 'formato_carta' => fn($c) => [['Formato', fn($m) => (string) $m->formato_nome, false]],
                 'empresa'       => fn($c) => [['Empresa', $empresa, false]],
+                'situacao_modelo' => fn($c) => [['Situação', $situacao, false]],
                 'contagem'      => fn($c) => [[$c->rotulo, fn($m) => (int) ($m->{$c->dado} ?? 0), false]],
             ]);
             if ($linhas) {
@@ -189,9 +199,9 @@ class Collection_letters extends BaseController
             }
         }
 
-        $linhas = [['Código', 'Modelo', 'Formato', 'Empresa', 'Modelo do XKEYchat', 'Anexo', 'Regras automáticas', 'Texto']];
+        $linhas = [['Código', 'Modelo', 'Situação', 'Formato', 'Empresa', 'Modelo do XKEYchat', 'Anexo', 'Regras automáticas', 'Texto']];
         foreach ($dados->data as $m) {
-            $linhas[] = [$m->codigo, $m->descricao, $m->formato_nome, $empresa($m), $modelo($m), !empty($m->modelo_aprovado) ? $m->anexo_nome : '', (int) $m->regras, !empty($m->modelo_aprovado) ? '' : (string) $m->resumo];
+            $linhas[] = [$m->codigo, $m->descricao, $situacao($m), $m->formato_nome, $empresa($m), $modelo($m), !empty($m->modelo_aprovado) ? $m->anexo_nome : '', (int) $m->regras, !empty($m->modelo_aprovado) ? '' : (string) $m->resumo];
         }
 
         return $formato === 'csv'
@@ -210,6 +220,9 @@ class Collection_letters extends BaseController
         }
         if ($filtros['formato'] !== '') {
             $partes[] = 'Formato: ' . self::FORMATOS[$filtros['formato']];
+        }
+        if ($filtros['situacao'] !== '') {
+            $partes[] = 'Situação: ' . self::SITUACOES[$filtros['situacao']];
         }
         if ($filtros['avancado'] !== '') {
             $partes[] = 'Filtro avançado: ' . mb_strimwidth($filtros['avancado_texto'] !== '' ? $filtros['avancado_texto'] : 'sim', 0, 400, '…');

@@ -490,12 +490,17 @@ if (!function_exists('permissoes_grupos')) {
                     '07' => ['imprimir o borderô e exportar os descontos de duplicatas', 'Imprimir'],
                 ],
             ],
-            // Financeiro > Modelos de carta de cobrança (desktop: Configuração de carta de cobrança; só a função Acessar)
+            // Financeiro > Modelos de carta de cobrança (desktop: Configuração de carta de cobrança; o desktop só confere a .01;
+            // .02 a .05 criadas pelo SAX Web em script_carta_cobranca_ajustes.sql)
             '110' => [
                 'caminho' => 'Aba Financeiro &gt; Configurações &gt; 110 - Configurar Carta de Cobrança',
                 'objeto' => 'modelos de carta de cobrança',
                 'funcoes' => [
-                    '01' => ['consultar, cadastrar, alterar, excluir e exportar os modelos de carta de cobrança', 'Acessar'],
+                    '01' => ['consultar os modelos de carta de cobrança', 'Acessar'],
+                    '02' => ['cadastrar modelos de carta de cobrança', 'Novo'],
+                    '03' => ['alterar modelos de carta de cobrança', 'Alterar'],
+                    '04' => ['excluir modelos de carta de cobrança', 'Excluir'],
+                    '05' => ['exportar os modelos de carta de cobrança', 'Relatórios'],
                 ],
             ],
             // Financeiro > Recebimentos > Cobranças (desktop: ImprimeDuplicatas, funções do desktop)

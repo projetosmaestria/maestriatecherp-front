@@ -29,9 +29,9 @@ export function menuAcoes(m) {
     ], { atributo: "acao-modelo", codigo: m.codigo });
 }
 
-function quantidade(qtd) {
+function quantidade(qtd, vazio = "Nenhuma") {
     const n = Number(qtd) || 0;
-    return n ? `<span class="grid-numero">${n.toLocaleString("pt-BR")}</span>` : '<span class="grid-subtitulo">Nenhuma</span>';
+    return n ? `<span class="grid-numero">${n.toLocaleString("pt-BR")}</span>` : `<span class="grid-subtitulo">${vazio}</span>`;
 }
 
 function colunaAcoes(m) {
@@ -48,11 +48,12 @@ function colunaAcoes(m) {
 // Desenho das colunas próprias da tela (tipos do catálogo de GET /grid_preferencia/modelos_carta_cobranca)
 const DESENHOS = {
     codigo: (m) => `<span class="grid-numero">${escapar(m.codigo)}</span>`,
-    modelo_carta: (m) => `<div class="grid-titulo">${escapar(m.descricao)}${m.preenchido ? "" : ' <span class="badge badge-warning">Vazio</span>'}</div>`
+    modelo_carta: (m) => `<div class="grid-titulo">${escapar(m.descricao)}${m.preenchido ? "" : ' <span class="badge badge-warning">Vazio</span>'}${m.ativo === false ? ' <span class="badge badge-secondary">Inativo</span>' : ""}</div>`
         + `<div class="grid-subtitulo">${escapar(m.resumo || "")}</div>`,
     formato_carta: (m) => seloFormato(m),
     empresa: (m) => `<span class="grid-numero">${escapar(m.filial)}</span> ${escapar(m.empresa_nome)}`,
-    contagem: (m, c) => quantidade(m[c.dado]),
+    contagem: (m, c) => quantidade(m[c.dado], c.coluna === "envios" ? "Nenhum" : "Nenhuma"),
+    situacao_modelo: (m) => (m.ativo === false ? '<span class="badge badge-secondary">Inativo</span>' : '<span class="badge badge-success">Ativo</span>'),
 };
 const PRIORIDADE = { descricao: 1, formato: 2, empresa: 3 };
 const DIREITA = new Set(["moeda", "quantidade", "contagem"]);
@@ -106,7 +107,7 @@ export function criarListagem({ getFiltros, aoCarregar, colunas }) {
                 targets: i + 1,
                 orderable: !!c.ordem,
                 responsivePriority: prioridadeColuna(PRIORIDADE, c, i),
-                className: DIREITA.has(c.tipo) ? "text-right text-nowrap" : ["codigo", "formato_carta"].includes(c.tipo) ? "text-nowrap" : "",
+                className: DIREITA.has(c.tipo) ? "text-right text-nowrap" : ["codigo", "formato_carta", "situacao_modelo"].includes(c.tipo) ? "text-nowrap" : "",
             })),
             { targets: ultima, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },
         ],

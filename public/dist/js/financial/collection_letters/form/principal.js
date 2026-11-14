@@ -9,7 +9,8 @@ import { escapar } from "../utils/listagem.js";
  *   - WhatsApp oficial e modelo de mensagem: o modelo aprovado e o canal buscados no XKEYchat da empresa (API
  *     /modelo_carta/xkeychat), o valor de cada variável do modelo e o anexo (boleto);
  *   - prévia com um título fictício montada pela API (o mesmo motor do envio).
- * A API confere tudo de novo (422 com a lista, 403 com o caminho da permissão 110.01, 404 de empresa não liberada).
+ *   - situação (interruptor "Modelo ativo"): o inativo some da escolha nas regras e no envio de cobranças.
+ * A API confere tudo de novo (422 com a lista, 403 com o caminho da permissão 110.02/110.03, 404 de empresa não liberada).
  */
 
 const FORMATOS_MODELO = ["WHATSAPP_OFICIAL", "WHATSAPP_MODELO_MENSAGEM"];
@@ -174,6 +175,7 @@ function conferirTexto() {
 function dadosDoModelo() {
     return {
         descricao: $("#descricao").val().trim(),
+        ativo: $("#ativo").is(":checked") ? "S" : "N",
         filial: $("#filial").val(),
         formato: formato(),
         texto: $("#texto").val(),
@@ -290,7 +292,7 @@ async function carregarEmpresas() {
 function usoTexto(m) {
     const usos = m.usos_texto || [];
     return usos.length
-        ? `<ul class="mb-1">${usos.map((u) => `<li>${escapar(u)}</li>`).join("")}</ul><p class="ajuda mb-0">Modelo em uso não pode ser excluído. Para deixar de usar, troque o modelo nas regras de cobrança automática ou mude a descrição (ex.: "Não usar").</p>`
+        ? `<ul class="mb-1">${usos.map((u) => `<li>${escapar(u)}</li>`).join("")}</ul><p class="ajuda mb-0">Modelo em uso não pode ser excluído. Para deixar de usar, desligue "Modelo ativo": ele some da escolha nas regras de cobrança automática e no envio de cobranças, e o que já foi enviado continua com ele.</p>`
         : "Nenhuma regra de cobrança automática usa este modelo e ele ainda não foi enviado.";
 }
 
@@ -305,6 +307,8 @@ async function carregar(id, copia) {
     original = copia ? { ...m, regras: 0 } : m;
     if (!$(`#filial option[value="${m.filial}"]`).length) $("#filial").append(`<option value="${m.filial}">${escapar(`${m.filial} - ${m.empresa_nome || ""}`)}</option>`);
     $("#descricao").val(copia ? `${m.descricao} (cópia)`.slice(0, 100) : m.descricao);
+    // A cópia começa ativa
+    $("#ativo").prop("checked", copia || m.ativo !== false);
     $("#filial").val(String(m.filial));
     $("#formato").val(m.formato);
     $("#texto").val(m.texto || "");
@@ -334,7 +338,7 @@ export function iniciarFormulario(modoTela) {
         $("#btn_previa").on("click", atualizarPrevia);
         if (modo === "view") return;
 
-        $("#form-modelo").on("input change", () => (alterado = true));
+        $("#form-modelo, #ativo").on("input change", () => (alterado = true));
         $("#formato").on("change", aplicarFormato);
         $("#filial").on("change", () => { if (ehModelo()) carregarXkeychat(); agendarPrevia(); });
         $("#template_id").on("change", () => mostrarModelo(true));
