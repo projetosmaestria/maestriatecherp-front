@@ -56,6 +56,7 @@ function selos(i) {
     if (i.ativada) s.push('<span class="badge badge-success"><i class="fas fa-check mr-1"></i>Ativada</span>');
     if (i.ligada) s.push('<span class="badge badge-outline-success border border-success text-success">Ligada</span>');
     if (i.web === "a_refatorar") s.push('<span class="badge badge-warning">A refatorar</span>');
+    if (i.web === "descontinuada") s.push('<span class="badge badge-secondary">Descontinuada</span>');
     if (i.web === "refeita" && !i.ativada) s.push('<span class="badge badge-primary">Disponível no SAX Web</span>');
     return s.join("");
 }
@@ -73,6 +74,10 @@ function botoes(i) {
         } else {
             principal = `<button type="button" class="btn btn-success btn-sm btn-principal btn-ativar" ${dataI}${atrBloqueio}><i class="fas fa-plus mr-1"></i> Ativar</button>`;
         }
+    } else if (i.web === "descontinuada") {
+        // Versão antiga (ex.: XKEYchat v1/V2): sem ativar; o aviso diz para qual passar
+        principal = `<button type="button" class="btn btn-outline-secondary btn-sm btn-principal btn-desktop" ${dataI}><i class="fas fa-info-circle mr-1"></i> Saiba mais</button>`;
+        if (i.registrada && !i.ligada) menu = `<a class="dropdown-item text-danger btn-desativar" href="#" ${dataI}${atrBloqueio}><i class="fas fa-power-off mr-2"></i>Desativar nesta empresa</a>`;
     } else if (i.web === "a_refatorar") {
         principal = i.ativada
             ? `<button type="button" class="btn btn-outline-secondary btn-sm btn-principal btn-desktop" ${dataI}><i class="fas fa-desktop mr-1"></i> Onde configurar</button>`
@@ -160,7 +165,7 @@ function avisoDesktop(i) {
 }
 
 function saibaMais(i) {
-    if (i.web === "a_refatorar") return avisoDesktop(i);
+    if (i.web === "a_refatorar" || i.web === "descontinuada") return avisoDesktop(i);
     const onde = i.web === "refeita"
         ? `Depois de ativada, a ${escapar(i.nome)} aparece no menu <b>Integrações</b>, onde você liga e configura a integração para cada empresa.`
         : i.tela ? `Fica configurada em <b>${escapar(i.local)}</b> e vale ${i.nivel === "conta" ? "por conta ou tipo de recebimento" : "para todas as empresas"}.`

@@ -32,6 +32,7 @@ export function itensMenu(f) {
             ["xml", "fa-file-code", "Baixar o XML da NF-e"],
             ...(situacaoDa(f) === "C" ? [["xml-cancelamento", "fa-file-excel", "Baixar o XML do cancelamento"]] : []),
             ["email", "fa-envelope", "Enviar a NF-e por e-mail"],
+            ...(entrada ? [] : [["whatsapp", "fab fa-whatsapp", "Enviar o XML pelo WhatsApp (XKEYchat)"]]),
         ]],
         // Etiquetas (Parâmetros > Configurações de etiquetas): DANFE simplificado, Correios...
         ["Etiquetas", [["etiquetas", "fa-tags", "Imprimir etiquetas"]]],
@@ -163,6 +164,19 @@ async function enviarEmail(codigo) {
     });
 }
 
+/** XML da NF-e autorizada para o celular do cliente pelo XKEYchat (fila de envios). */
+async function enviarWhatsapp(codigo) {
+    const { value, isConfirmed } = await Swal.fire({
+        title: "Enviar o XML pelo WhatsApp", input: "textarea", inputLabel: "Mensagem (opcional)", inputAttributes: { maxlength: 2000 },
+        html: '<p class="small text-muted mb-0">Vai para o celular do cliente pelo XKEYchat da empresa da nota. O DANFE em PDF continua sendo enviado pelo SAX desktop.</p>',
+        showCancelButton: true, confirmButtonText: '<i class="fab fa-whatsapp mr-1"></i> Enviar', cancelButtonText: "Cancelar",
+    });
+    if (!isConfirmed) return;
+    const r = await api_requisicao("POST", `/faturamentos/${encodeURIComponent(codigo)}/whatsapp`, { mensagem: value || "" });
+    if (!r.ok) return avisarErroApi(r, "Não foi possível enviar pelo WhatsApp");
+    toastr["success"](r.mensagem || r.dados.message || "Na fila de envio do XKEYchat.");
+}
+
 export function ligarAcoesFaturamento() {
     $(document).on("click", "[data-acao-faturamento]", function (e) {
         e.preventDefault();
@@ -175,6 +189,7 @@ export function ligarAcoesFaturamento() {
             case "xml": baixarXml(codigo, false); break;
             case "xml-cancelamento": baixarXml(codigo, true); break;
             case "email": enviarEmail(codigo); break;
+            case "whatsapp": enviarWhatsapp(codigo); break;
             case "etiquetas": abrirGeracaoEtiquetas({ origem: "FATURAMENTO", ids: [codigo] }); break;
             default: break;
         }

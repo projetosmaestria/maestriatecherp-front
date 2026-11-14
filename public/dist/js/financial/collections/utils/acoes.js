@@ -62,8 +62,9 @@ function mostrarResultado(r, objeto) {
     Swal.fire({
         icon: falhas.length ? (enviados.length ? "warning" : "error") : "success",
         title: d.message || "Envio concluído",
-        html: (enviados.length ? `<p class="mb-1 text-left"><b>Enviados</b></p>${lista(enviados.map((e) => `${escapar(e.titulo)} → ${escapar(e.para)}`))}` : "")
-            + (falhas.length ? `<p class="mb-1 mt-2 text-left"><b>Não enviados</b></p>${lista(falhas.map((f) => `${escapar(f.titulo)}: ${escapar(f.motivo)}`))}` : ""),
+        html: (enviados.length ? `<p class="mb-1 text-left"><b>${d.xkeychat ? "Na fila do XKEYchat" : "Enviados"}</b></p>${lista(enviados.map((e) => `${escapar(e.titulo)} → ${escapar(e.para)}`))}` : "")
+            + (falhas.length ? `<p class="mb-1 mt-2 text-left"><b>Não enviados</b></p>${lista(falhas.map((f) => `${f.bloqueado ? '<i class="fas fa-ban text-danger mr-1" title="Não recebe WhatsApp"></i>' : ""}${escapar(f.titulo)}: ${escapar(f.motivo)}`))}` : "")
+            + (d.xkeychat && enviados.length ? `<p class="small text-muted text-left mt-2 mb-0">A situação de cada mensagem (enviada, entregue, lida ou com falha) fica em <a href="${window.base_url || ""}/param/integracoes/xkeychat/envios" target="_blank" rel="noopener">Integrações &gt; Envios do XKEYchat</a>.</p>` : ""),
         width: 720,
     });
 }
@@ -75,16 +76,16 @@ async function carregarCartas(filial) {
 }
 
 function opcoesCartas(modelos, canal, { opcional = false } = {}) {
-    const validos = modelos.filter((m) => m.disponivel_web && (canal !== "whatsapp" || m.formato === "WHATSAPP_TEXT"));
+    const validos = modelos.filter((m) => m.disponivel_web && (canal === "whatsapp" ? m.whatsapp : !m.modelo_aprovado));
     return (opcional ? '<option value="">Sem modelo (texto padrão)</option>' : "")
         + validos.map((m) => `<option value="${m.id}">${escapar(m.descricao)} · ${escapar(m.formato_nome)}</option>`).join("")
-        + modelos.filter((m) => !validos.includes(m)).map((m) => `<option value="" disabled>${escapar(m.descricao)} · ${escapar(m.formato_nome)}${m.vazio ? " (vazio)" : canal === "whatsapp" && m.formato === "EMAIL_HTML" ? " (só e-mail)" : " (só no desktop)"}</option>`).join("");
+        + modelos.filter((m) => !validos.includes(m)).map((m) => `<option value="" disabled>${escapar(m.descricao)} · ${escapar(m.formato_nome)}${m.vazio ? " (vazio)" : canal === "whatsapp" && m.formato === "EMAIL_HTML" ? " (só e-mail)" : m.modelo_aprovado ? " (só WhatsApp)" : " (só no desktop)"}</option>`).join("");
 }
 
 function htmlCanal(whatsapp) {
     return `<div class="btn-group btn-group-toggle d-flex mb-3" data-toggle="buttons">
         <label class="btn btn-outline-primary active flex-fill"><input type="radio" name="canal_envio" value="email" checked> <i class="fas fa-envelope mr-1"></i>E-mail</label>
-        <label class="btn btn-outline-primary flex-fill${whatsapp ? "" : " disabled"}" title="${whatsapp ? "" : "Envio por WhatsApp (PlugZap) não configurado para esta empresa"}"><input type="radio" name="canal_envio" value="whatsapp"${whatsapp ? "" : " disabled"}> <i class="fab fa-whatsapp mr-1"></i>WhatsApp</label>
+        <label class="btn btn-outline-primary flex-fill${whatsapp ? "" : " disabled"}" title="${whatsapp ? "Pelo XKEYchat da empresa" : "O XKEYchat não está ativo para esta empresa (Parâmetros > Integrações > XKEYchat)"}"><input type="radio" name="canal_envio" value="whatsapp"${whatsapp ? "" : " disabled"}> <i class="fab fa-whatsapp mr-1"></i>WhatsApp</label>
     </div>`;
 }
 
@@ -95,7 +96,7 @@ async function carta(titulos, aoConcluir) {
     const c = await carregarCartas(filial);
     if (!c) return;
     if (!c.data.some((m) => m.disponivel_web)) {
-        return Swal.fire({ icon: "info", title: "Nenhum modelo de carta", html: `A empresa ${filial} não tem modelo de carta de cobrança de e-mail ou WhatsApp (texto) preenchido. Os modelos são cadastrados no SAX desktop.` });
+        return Swal.fire({ icon: "info", title: "Nenhum modelo de carta", html: `A empresa ${filial} não tem modelo de carta de cobrança de e-mail ou de WhatsApp preenchido. Os modelos são cadastrados no SAX desktop.` });
     }
     const montar = () => {
         const canal = $("input[name=canal_envio]:checked").val();
@@ -109,7 +110,7 @@ async function carta(titulos, aoConcluir) {
         const r = await api_requisicao("POST", "/cobranca/carta/previa", { codigos: titulos.slice(0, 1).map((t) => t.codigo), carta: Number(id) });
         if (!r.ok) return $("#carta_previa").html(`<p class="text-danger small mb-0">${escapar(r.mensagem || "Não foi possível montar a carta.")}</p>`);
         const p = r.dados.data[0];
-        const destino = $("input[name=canal_envio]:checked").val() === "whatsapp" ? (p.celular || "sem celular") : (p.email || "sem e-mail");
+        const destino = $("input[name=canal_envio]:checked").val() === "whatsapp" ? (p.nao_receber_whatsapp ? "não recebe WhatsApp (cadastro do cliente)" : (p.celular || "sem celular")) : (p.email || "sem e-mail");
         $("#carta_previa").html(`<p class="small text-muted mb-1">${escapar(p.titulo)} · ${escapar(p.cliente)} · para: ${escapar(destino)}</p><iframe sandbox="" title="Prévia da carta"></iframe>`);
         $("#carta_previa iframe")[0].srcdoc = p.html;
     };

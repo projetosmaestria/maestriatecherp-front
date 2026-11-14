@@ -929,6 +929,19 @@ if (!function_exists('permissoes_grupos')) {
                 'objeto' => 'a loja de integrações',
                 'funcoes' => ['02' => ['ativar ou desativar integrações na loja', 'Ativar/desativar']],
             ],
+            // XKEYchat (WhatsApp oficial): configuração, envios, mensagens e cobrança automática (a API confere de novo)
+            '1032' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Configurações &gt; 1032 - XKEYchat',
+                'objeto' => 'o XKEYchat',
+                'funcoes' => [
+                    '01' => ['consultar os envios do XKEYchat', 'Consultar envios'],
+                    '02' => ['configurar a integração com o XKEYchat', 'Configurar a integração'],
+                    '03' => ['enviar mensagens pelo XKEYchat', 'Enviar mensagens'],
+                    '04' => ['reenviar e cancelar envios do XKEYchat', 'Reenviar e cancelar envios'],
+                    '05' => ['exportar os envios do XKEYchat', 'Relatórios'],
+                    '06' => ['configurar a cobrança automática pelo XKEYchat', 'Configurar a cobrança automática'],
+                ],
+            ],
             '1014' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Supervisor &gt; 1014 - Parâmetros das integrações',
                 'objeto' => 'os parâmetros das integrações',

@@ -1,3 +1,4 @@
+import { abrirMensagemXkeychat } from "../../helpers/xkeychat_mensagem.js";
 import { criarListagem, vinculo, ORIGENS } from "./utils/listagem.js";
 import { ligarAcoesAniversariante, clienteDe } from "./utils/acoes.js";
 import { api_get } from "../../helpers/api/get.js";
@@ -268,6 +269,14 @@ $(async function () {
     ligarAcoesAniversariante({ abrirPrevia: (chave) => { previa.mostrar(chave); painel.elemento[0].focus({ preventScroll: true }); } });
 
     // Exporta todos os aniversariantes com os filtros e a ordem atuais da grid
+    // WhatsApp em lote pelo XKEYchat aos aniversariantes marcados (1032.03; a API confere de novo)
+    $("#btnWhatsappLote").on("click", () => {
+        const marcados = tabela ? tabela.column(0).checkboxes.selected().toArray() : [];
+        abrirMensagemXkeychat({
+            clientes: marcados.map((chave) => String(chave).split("-")[0]), origem: "aniversario", titulo: "Parabéns pelo WhatsApp (XKEYchat)",
+            textoPadrao: "Olá, {primeiro_nome}! Feliz aniversário! Desejamos muitas felicidades.",
+        });
+    });
     $(".btn-exportar").on("click", function (e) {
         e.preventDefault();
         const formato = $(this).data("formato");

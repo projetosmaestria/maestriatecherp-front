@@ -764,6 +764,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('integracoes/projuris/(:num)', 'Integracoes::projuris/$1');
         $routes->get('integracoes/pendencias', 'Integracoes::pendencias');
         $routes->get('integracoes/pendencias/exportar/(:alpha)', 'Integracoes::pendenciasExportar/$1');
+        // Integrações > XKEYchat (configuração, cobrança automática e envios)
+        $routes->get('integracoes/xkeychat', 'Xkeychat::index');
+        $routes->get('integracoes/xkeychat/envios', 'Xkeychat::envios');
+        $routes->get('integracoes/xkeychat/envios/exportar/(:alpha)', 'Xkeychat::exportar/$1');
+        $routes->get('integracoes/xkeychat/(:num)', 'Xkeychat::index/$1');
     });
 
     $routes->group('ppcp', ["namespace" => "App\Controllers\Ppcp"], function($routes) {

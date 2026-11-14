@@ -415,7 +415,7 @@
                                                         <h6 class="font-weight-bold text-dark mb-0">
                                                             <i class="fab fa-whatsapp text-success mr-1"></i> WhatsApp do faturamento de entrada
                                                         </h6>
-                                                        <span id="whatsapp_estado_helena"></span>
+                                                        <span id="whatsapp_estado_xkeychat"></span>
                                                     </div>
                                                 </div>
                                                 <div class="card-body">
@@ -431,7 +431,7 @@
                                                             <label class="custom-control-label" for="whatsapp_faturamento_entrada"></label>
                                                         </div>
                                                     </div>
-                                                    <div class="alert alert-warning small py-2 d-none" id="whatsapp_aviso_helena" role="status"></div>
+                                                    <div class="alert alert-warning small py-2 d-none" id="whatsapp_aviso_xkeychat" role="status"></div>
 
                                                     <div class="row">
                                                         <div class="col-lg-7 col-12">

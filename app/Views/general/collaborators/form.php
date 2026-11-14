@@ -187,6 +187,9 @@ $avisoSup = $supervisor ? '' : $avisoSupervisor;
                 </div>
             </div>
 
+            <?= $this->include('includes/campo_projuris') ?>
+            <?= $this->include('includes/campo_xkeychat_colaborador') ?>
+
             <div class="secoes-recolhiveis">
                 <!-- Recursos humanos: permissão 1011 (sem ela o card aparece com cadeado e a API não devolve os dados) -->
                 <div class="card">

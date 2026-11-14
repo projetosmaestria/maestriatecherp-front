@@ -1,3 +1,4 @@
+import { iniciarCamposXkeychat, preencherXkeychat, valoresXkeychat } from "../../../helpers/xkeychat_campos.js";
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
 import { corDoTexto } from "../../../general/status/utils/cores.js";
@@ -26,6 +27,7 @@ function coletar() {
         descricao: String($("#descricao").val() ?? "").trim(),
         cor: $("#cor").val(),
         ativo: $("#ativo").is(":checked") ? "S" : "N",
+        ...valoresXkeychat(),
     };
 }
 
@@ -75,14 +77,19 @@ async function carregar() {
     $("#descricao").val(d.descricao ?? "");
     $("#cor").val(/^#[0-9a-f]{6}$/i.test(d.cor || "") ? d.cor.toLowerCase() : "#000000");
     $("#ativo").prop("checked", d.ativo !== "N");
+    departamentoXkeychat = d;
+    preencherXkeychat(d);
     const usos = Array.isArray(d.usos) ? d.usos : [];
     $("#uso").text(usos.length ? usos.join(", ") : "Não está em uso");
     atualizarPrevia();
     return true;
 }
 
+let departamentoXkeychat = null;
+
 export function iniciarFormulario(modo) {
     $(async function () {
+        iniciarCamposXkeychat().then((ok) => { if (ok) preencherXkeychat(departamentoXkeychat); });
         if (modo !== "create") {
             if (!(await carregar())) return;
             iniciarHistorico({ tabela: "departamento", registroId: $("#id").val() });

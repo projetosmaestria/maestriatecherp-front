@@ -15,24 +15,24 @@ function escapar(texto) {
     return String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
-function estadoHelena(h) {
-    const helena = h || {};
+function estadoXkeychat(x) {
+    const xk = x || {};
     let selo;
     let aviso = "";
-    if (!helena.configurado) {
+    if (!xk.configurado) {
         selo = '<span class="badge badge-secondary">XKEYchat não configurado</span>';
-        aviso = "A integração XKEYchat desta empresa ainda não foi cadastrada (feita no SAX desktop: Supervisor > Cadastro/parâmetros de empresas > botão direito na empresa > Integrações > XKEY Chat > Xkey Chat Oficial). Enquanto isso, nenhuma mensagem é enviada.";
-    } else if (helena.ativo !== "S") {
+        aviso = "A integração XKEYchat desta empresa ainda não foi cadastrada (Parâmetros > Integrações > XKEYchat). Enquanto isso, nenhuma mensagem é enviada.";
+    } else if (xk.ativo !== "S") {
         selo = '<span class="badge badge-warning">XKEYchat inativo</span>';
         aviso = "A integração XKEYchat desta empresa está inativa. Nenhuma mensagem é enviada até ela ser ativada.";
-    } else if (!helena.acesso_configurado) {
+    } else if (!xk.acesso_configurado) {
         selo = '<span class="badge badge-warning">XKEYchat sem token</span>';
         aviso = "A integração XKEYchat está ativa, mas sem o token de acesso. Cadastre o token para as mensagens serem enviadas.";
     } else {
         selo = '<span class="badge badge-success"><i class="fas fa-check mr-1"></i>XKEYchat ativo · token configurado</span>';
     }
-    $("#whatsapp_estado_helena").html(`${selo}${helena.url ? ` <small class="text-muted ml-1">${escapar(helena.url)}</small>` : ""}`);
-    $("#whatsapp_aviso_helena").toggleClass("d-none", !aviso).text(aviso);
+    $("#whatsapp_estado_xkeychat").html(`${selo}${xk.url ? ` <small class="text-muted ml-1">${escapar(xk.url)}</small>` : ""}`);
+    $("#whatsapp_aviso_xkeychat").toggleClass("d-none", !aviso).text(aviso);
 }
 
 function contar() {
@@ -90,7 +90,7 @@ export function preencherWhatsapp(params) {
     $("#whatsapp_webhook_url").val(p.whatsapp_webhook_url || "");
     const marcadores = Array.isArray(p.marcadores_mensagem) ? p.marcadores_mensagem : [];
     $("#whatsapp_marcadores").html(marcadores.map((m) => `<button type="button" class="btn btn-sm btn-light border btn-marcador" data-marcador="${escapar(m)}">${escapar(m)}</button>`).join(""));
-    estadoHelena(p.helena);
+    estadoXkeychat(p.xkeychat);
     contar();
     atualizarPrevia();
 }

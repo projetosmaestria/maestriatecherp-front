@@ -8,6 +8,7 @@
             <h1>Aniversariantes</h1>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-aniversariantes', 'a consulta de aniversariantes') ?>
+                <button type="button" class="btn btn-outline-success" id="btnWhatsappLote" <?= bloqueio_permissao('1032.03') ?> title="Mensagem de parabéns pelo XKEYchat para os aniversariantes marcados"><i class="fab fa-whatsapp mr-1"></i> WhatsApp aos marcados</button>
                 <div class="btn-group">
                     <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
                         <i class="fas fa-file-export mr-1"></i> Exportar

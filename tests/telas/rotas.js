@@ -169,6 +169,7 @@ const ROTAS = [
   { rota: 'param/label_models', modulo: 11, nome: 'Configurações de etiquetas' },
   { rota: 'param/user_log', modulo: 11, nome: 'Log de usuário' },
   { rota: 'param/integracoes/pendencias', modulo: 11, nome: 'Pendências de integração' },
+  { rota: 'param/integracoes/xkeychat/envios', modulo: 11, nome: 'Envios do XKEYchat' },
 ];
 
 // Têm <table class="grid-padrao">, mas não são telas de listagem: ficam fora do teste, com o motivo.

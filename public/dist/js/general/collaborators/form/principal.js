@@ -4,6 +4,10 @@ import { iniciarHistorico } from "../../../helpers/historico.js";
 import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { configBuscaCliente } from "../../../helpers/buscas/cliente.js";
 import { configBuscaFornecedor, textoFornecedor } from "../../../helpers/buscas/fornecedor.js";
+import { iniciarCampoProjuris, preencherProjuris, valorProjuris, problemaProjuris } from "../../../helpers/projuris_campo.js";
+import { iniciarCamposXkeychat, preencherXkeychat, valoresXkeychat } from "../../../helpers/xkeychat_campos.js";
+
+let colaboradorXkeychat = null; // atendente e carteira no XKEYchat (preenchidos quando a lista do XKEYchat chega)
 
 /*
  * Cadastro de colaborador (criar, editar e visualizar) em página única. As regras valem na API: campos só de
@@ -110,6 +114,9 @@ function preencher(c) {
     if (c.colaborador_supervisor_id) definirBusca("colaborador_supervisor_id", c.colaborador_supervisor_id, `${c.colaborador_supervisor_id}`);
     if (c.comissao_fornecedor_id) definirBusca("comissao_fornecedor_id", c.comissao_fornecedor_id, `${c.comissao_fornecedor_id}`);
     nomesDasBuscas(c);
+    preencherProjuris(c.projuris_id);
+    colaboradorXkeychat = c;
+    preencherXkeychat(c);
     if (!c.rh_bloqueado) RH.forEach((k) => { if (c[k] !== undefined && c[k] !== null) $("#" + k).val(String(c[k])); });
     $("#info_saldo").text(c.saldo_conta_corrente !== null && c.saldo_conta_corrente !== undefined
         ? Number(c.saldo_conta_corrente).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : "—");
@@ -148,6 +155,11 @@ function coletar() {
     BUSCAS.forEach((k) => (d[k] = $("#" + k).val() || 0));
     RH.forEach((k) => { const $c = $("#" + k); if ($c.length && !$c.prop("disabled")) d[k] = $c.val(); });
     if (d.estado) d.estado = d.estado.toUpperCase();
+    // Usuário do ProJuris: só com a integração ligada (campo visível)
+    const projuris = valorProjuris();
+    if (projuris !== undefined) d.projuris_id = projuris;
+    // Atendente e carteira no XKEYchat: só com o XKEYchat ativo (card visível)
+    Object.assign(d, valoresXkeychat());
     return d;
 }
 
@@ -168,6 +180,7 @@ function validar() {
     if (!$("#estado").val()) pendentes.push(["#estado", "UF"]);
     const email = String($("#email").val()).trim();
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) pendentes.push(["#email", "E-mail inválido"]);
+    if (problemaProjuris()) pendentes.push(["#projuris_id", problemaProjuris()]);
     if (!pendentes.length) return true;
     pendentes.forEach(([campo]) => $(campo).addClass("is-invalid"));
     Swal.fire({ icon: "warning", title: "Revise os campos", html: `<ul class="text-left mb-0">${pendentes.map(([, t]) => `<li>${t}</li>`).join("")}</ul>` })
@@ -235,6 +248,8 @@ export function iniciarFormulario(modo) {
             $("#idioma_sistema").val("PORTUGUES_BRASIL");
             $("#data_ativacao").val(new Date().toLocaleDateString("sv-SE"));
         }
+        iniciarCampoProjuris({ lista: "usuarios", modo });
+        iniciarCamposXkeychat().then((ok) => { if (ok) preencherXkeychat(colaboradorXkeychat); });
         if (modo === "view") return;
 
         if ($.fn.inputmask) {

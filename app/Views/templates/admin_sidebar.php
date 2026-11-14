@@ -868,6 +868,8 @@
 				"\App\Controllers\Purchase\Stock_transfers",
 				"\App\Controllers\Purchase\Stock_requisitions",
 				"\App\Controllers\Purchase\Lot_series",
+				"\App\Controllers\General\Grades",
+				"\App\Controllers\General\Grade_characteristics",
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -907,6 +909,18 @@
 						<a <?= bloqueio_permissao('051.03') ?> href="<?= base_url('purchase/lot_series') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Lot_series") ? 'active' : '' ?>">
 							<i class="fas fa-layer-group nav-icon"></i>
 							<p>Lotes e séries</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('300.01') ?> href="<?= base_url('general/grades') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Grades") ? 'active' : '' ?>">
+							<i class="fas fa-boxes nav-icon"></i>
+							<p>Grades</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('057.01') ?> href="<?= base_url('general/grade_characteristics') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Grade_characteristics") ? 'active' : '' ?>">
+							<i class="fas fa-swatchbook nav-icon"></i>
+							<p>Características de grade</p>
 						</a>
 					</li>
 				</ul>
@@ -1787,6 +1801,8 @@
 				"\App\Controllers\Ppcp\OpGenerator",
 				"\App\Controllers\Ppcp\Routings",
 				"\App\Controllers\Ppcp\Cadastros",
+				"\App\Controllers\General\Grades",
+				"\App\Controllers\General\Grade_characteristics",
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -1820,6 +1836,18 @@
 						<a <?= bloqueio_permissao('1007.01') ?> href="<?= base_url('ppcp/routings') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\Routings") ? 'active' : '' ?>">
 							<i class="fas fa-route nav-icon"></i>
 							<p>Roteiros de produção</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('300.01') ?> href="<?= base_url('general/grades') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Grades") ? 'active' : '' ?>">
+							<i class="fas fa-boxes nav-icon"></i>
+							<p>Grades</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('057.01') ?> href="<?= base_url('general/grade_characteristics') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Grade_characteristics") ? 'active' : '' ?>">
+							<i class="fas fa-swatchbook nav-icon"></i>
+							<p>Características de grade</p>
 						</a>
 					</li>
 					<?php // Cadastros auxiliares (App\Controllers\Ppcp\Cadastros::CADASTROS)
@@ -1898,7 +1926,7 @@
 			$integracoesMenu = \App\Controllers\Param\Integracoes::itensMenu();
 			?>
 			<?php if ($integracoesMenu): ?>
-				<?php $menu_open = $controller == "\App\Controllers\Param\Integracoes" && !in_array($method ?? '', ['loja', 'pendencias'], true); ?>
+				<?php $menu_open = ($controller == "\App\Controllers\Param\Integracoes" && !in_array($method ?? '', ['loja', 'pendencias'], true)) || $controller == "\App\Controllers\Param\Xkeychat"; ?>
 				<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>" id="menu_integracoes">
 					<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
 						<i class="nav-icon fas fa-plug"></i>
@@ -1910,11 +1938,20 @@
 					<ul class="nav nav-treeview">
 						<?php foreach ($integracoesMenu as $item): ?>
 							<li class="nav-item">
-								<a <?= \App\Controllers\Param\Integracoes::bloqueioItem($item) ?> href="<?= base_url($item['tela']) ?>" class="nav-link <?= ($menu_open && strpos(current_url(), $item['tela']) !== false) ? 'active' : '' ?>">
+								<a <?= \App\Controllers\Param\Integracoes::bloqueioItem($item) ?> href="<?= base_url($item['tela']) ?>" class="nav-link <?= ($menu_open && strpos(current_url(), $item['tela']) !== false && ($method ?? '') != 'envios') ? 'active' : '' ?>">
 									<i class="fas <?= esc($item['icone'], 'attr') ?> nav-icon"></i>
 									<p><?= esc($item['nome']) ?></p>
 								</a>
 							</li>
+							<?php if ($item['chave'] === 'xkeychat'): ?>
+								<!-- XKEYchat: fila e histórico dos envios de WhatsApp (1032.01) -->
+								<li class="nav-item">
+									<a <?= bloqueio_permissao('1032.01') ?> href="<?= base_url('param/integracoes/xkeychat/envios') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Xkeychat" && ($method ?? '') == 'envios') ? 'active' : '' ?>">
+										<i class="fas fa-paper-plane nav-icon"></i>
+										<p>Envios do XKEYchat</p>
+									</a>
+								</li>
+							<?php endif ?>
 						<?php endforeach ?>
 					</ul>
 				</li>
