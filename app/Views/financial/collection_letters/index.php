@@ -4,7 +4,7 @@
 
 <div class="content-header">
     <div class="container-fluid">
-        <div class="tela-cabecalho">
+        <header class="tela-cabecalho">
             <div class="tn-titulo">
                 <h1>Modelos de carta de cobrança</h1>
                 <p>Textos da carta de cobrança por e-mail e WhatsApp e os modelos aprovados do XKEYchat, usados em Cobranças e na cobrança automática.</p>
@@ -29,7 +29,7 @@
                     <i class="fas fa-plus mr-1"></i> Novo modelo
                 </a>
             </div>
-        </div>
+        </header>
     </div>
 </div>
 

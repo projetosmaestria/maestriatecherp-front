@@ -30,7 +30,7 @@ export async function abrirMensagemXkeychat({ clientes, origem = "mensagem", tex
         title: escapar(titulo), width: 640, showCancelButton: true, confirmButtonText: '<i class="fab fa-whatsapp mr-1"></i> Enviar', cancelButtonText: "Cancelar", focusConfirm: false,
         html: `<div class="text-left">
             <p class="small text-muted">${lista.length} cliente(s). A mensagem entra na fila e sai pelo XKEYchat da empresa escolhida; quem pediu para não receber WhatsApp fica de fora.</p>
-            <div class="form-group"><label for="xkm_empresa">Empresa que envia</label><select id="xkm_empresa" class="form-control">${empresas.map((e) => `<option value="${e}">${e}</option>`).join("")}</select></div>
+            <div class="form-group"><label for="xkm_empresa">Empresa que envia</label><select id="xkm_empresa" class="form-control">${empresas.map((e) => { const nome = ((ativo.dados.empresas_nomes || []).find((x) => Number(x.codigo) === Number(e)) || {}).nome; return `<option value="${e}">${e}${nome ? ` - ${$("<span>").text(nome).html()}` : ""}</option>`; }).join("")}</select></div>
             <div class="form-group"><label for="xkm_texto" class="obrigatorio">Mensagem</label><textarea id="xkm_texto" class="form-control" rows="5" maxlength="4000">${escapar(textoPadrao)}</textarea>
                 <p class="ajuda mb-0">Use <code>{nome}</code>, <code>{apelido}</code> ou <code>{primeiro_nome}</code> para personalizar.</p></div>
             <div class="form-group mb-0"><label for="xkm_anexos">Anexos (opcional, até 5, 15 MB cada)</label><input type="file" id="xkm_anexos" class="form-control-file" multiple></div>

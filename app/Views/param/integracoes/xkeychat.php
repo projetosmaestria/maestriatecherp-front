@@ -76,8 +76,8 @@
                 <div class="card-body">
                     <div class="row">
                         <div class="col-lg-6 col-12 form-group">
-                            <label for="xk_url" class="obrigatorio">Endereço da API</label>
-                            <input type="url" class="form-control campo-xk" id="xk_url" maxlength="300" placeholder="https://api.wts.chat">
+                            <label for="xk_url">Endereço da API</label>
+                            <input type="url" class="form-control campo-xk" id="xk_url" maxlength="300" placeholder="https://api.painel.xkeysti.com.br">
                             <p class="ajuda mb-0">Informado pela Xkey. Em branco, vale o endereço padrão.</p>
                         </div>
                         <div class="col-lg-6 col-12 form-group">

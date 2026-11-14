@@ -122,6 +122,8 @@ function criarGrid() {
         },
     });
     tabela.on("select deselect draw", atualizarBotoes);
+    // A caixa de seleção nem sempre dispara select/deselect: confere os botões também no clique da caixa
+    $(tabela.table().container()).on("change", "input[type=checkbox]", () => setTimeout(atualizarBotoes));
     $("#tabela_envios tbody").on("click", "td:not(:first-child)", function () {
         const id = Number(tabela.row($(this).closest("tr")).data()?.[0]);
         if (id) detalhe(id);
