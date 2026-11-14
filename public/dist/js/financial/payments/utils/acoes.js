@@ -180,7 +180,7 @@ async function recibo(t) {
     if (!w) return toastr["warning"]("Libere as janelas pop-up do navegador para imprimir o recibo.");
     w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Recibo ${escapar(r.codigo)}</title>
         <style>body{font-family:Arial,sans-serif;max-width:760px;margin:32px auto;color:#222}h1{text-align:center;letter-spacing:.2em}
-        .valor{float:right;border:2px solid #333;padding:6px 14px;font-size:20px;font-weight:bold}.bloco{margin:28px 0;line-height:1.7}
+        .valor{float:right;border:2px solid #333;padding:6px 14px;font-size:1.25rem;font-weight:bold}.bloco{margin:28px 0;line-height:1.7}
         .assinatura{margin-top:70px;text-align:center}.assinatura div{border-top:1px solid #333;width:60%;margin:0 auto;padding-top:4px}small{color:#555}
         @media print{button{display:none}}</style></head><body>
         <button onclick="print()">Imprimir</button>

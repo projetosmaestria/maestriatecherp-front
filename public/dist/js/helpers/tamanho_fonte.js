@@ -12,6 +12,8 @@
     "use strict";
 
     var NIVEIS = (window.SAX_FONTE && window.SAX_FONTE.niveis) || { pequeno: 90, normal: 100, grande: 112, muito_grande: 125 };
+    // Base do projeto (Fonte_helper.php tamanho_fonte_base): os níveis valem sobre ela
+    var BASE = (window.SAX_FONTE && window.SAX_FONTE.base) || 90;
     var ROTULOS = { pequeno: "Pequeno", normal: "Normal", grande: "Grande", muito_grande: "Muito grande" };
     var COR = "#375265";
 
@@ -24,7 +26,7 @@
         if (!NIVEIS[nivel]) nivel = "normal";
         var h = document.documentElement;
         h.setAttribute("data-fonte", nivel);
-        h.style.fontSize = NIVEIS[nivel] === 100 ? "" : NIVEIS[nivel] + "%";
+        h.style.fontSize = Math.round(BASE * NIVEIS[nivel]) / 100 + "%";
         // Grids (DataTables responsivo), gráficos e menus recalculam a largura
         try { window.dispatchEvent(new Event("resize")); } catch (e) {}
     }
@@ -85,7 +87,7 @@
             var html = '<div class="tf-opcoes" role="radiogroup" aria-label="Tamanho das letras">' +
                 opcao("", "Usar o padrão do sistema", ROTULOS[padrao] + " (" + NIVEIS[padrao] + "%)", 0, marcado === "") +
                 Object.keys(NIVEIS).map(function (n) {
-                    return opcao(n, ROTULOS[n], NIVEIS[n] + "%" + (n === "normal" ? " (tamanho original)" : ""), Math.round(14 * NIVEIS[n] / 100), marcado === n);
+                    return opcao(n, ROTULOS[n], NIVEIS[n] + "%" + (n === "normal" ? " (tamanho original)" : ""), Math.round(14 * BASE / 100 * NIVEIS[n] / 100), marcado === n);
                 }).join("") +
                 "</div>" +
                 '<p class="tf-ajuda">A página muda na hora para você conferir. Ao salvar, o tamanho vale para o seu usuário em qualquer computador.</p>';

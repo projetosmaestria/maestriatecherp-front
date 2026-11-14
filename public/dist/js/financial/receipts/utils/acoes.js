@@ -100,7 +100,7 @@ async function baixa(t) {
         const w = window.open("", "_blank");
         if (!w) return toastr["warning"]("Libere as janelas pop-up do navegador para imprimir.");
         w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Detalhes da baixa - título ${escapar(t.codigo)}</title>
-            <style>body{font-family:Arial,sans-serif;margin:24px;color:#222;font-size:12px}table{width:100%;border-collapse:collapse;margin:8px 0}th,td{border-bottom:1px solid #ddd;padding:4px;text-align:left}
+            <style>body{font-family:Arial,sans-serif;margin:24px;color:#222;font-size:0.75rem}table{width:100%;border-collapse:collapse;margin:8px 0}th,td{border-bottom:1px solid #ddd;padding:4px;text-align:left}
             .text-right{text-align:right}.pd-indicadores{display:flex;gap:24px;margin:12px 0}.pd-indicador small{display:block;color:#666}.d-print-none,button{display:none}</style></head>
             <body><h2>Detalhes da baixa</h2><p>${titulo(t)}${nomeCliente(t) ? ` · ${escapar(nomeCliente(t))}` : ""}</p>${$m.find(".modal-body").html()}</body></html>`);
         w.document.close();

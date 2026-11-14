@@ -9,7 +9,8 @@
     (function () {
         var h = document.documentElement, chave = <?= json_encode(chave_tamanho_fonte()) ?>;
         var niveis = <?= json_encode(tamanho_fonte_niveis()) ?>;
-        window.SAX_FONTE = { chave: chave, niveis: niveis };
+        var base = <?= json_encode(tamanho_fonte_base()) ?>;
+        window.SAX_FONTE = { chave: chave, niveis: niveis, base: base };
         try {
             var nivel = h.getAttribute('data-fonte');
             if (nivel) {
@@ -18,7 +19,7 @@
                 nivel = localStorage.getItem(chave);
                 if (niveis[nivel]) {
                     h.setAttribute('data-fonte', nivel);
-                    if (niveis[nivel] !== 100) h.style.fontSize = niveis[nivel] + '%';
+                    h.style.fontSize = Math.round(base * niveis[nivel]) / 100 + '%';
                 }
             }
         } catch (e) {}

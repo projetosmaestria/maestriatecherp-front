@@ -16,7 +16,7 @@
         align-items: center;
         justify-content: center;
         flex-direction: column;
-        font-size: 14px;
+        font-size: 0.875rem;
         font-weight: bold;
         z-index: 10;
     }

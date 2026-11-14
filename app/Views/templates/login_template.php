@@ -7,7 +7,7 @@ $versaoCss = @filemtime(FCPATH . 'dist/css/login.css');
 $versaoJs = @filemtime(FCPATH . 'dist/js/pages/login.js');
 ?>
 <!doctype html>
-<html lang="pt-br">
+<html lang="pt-br" style="font-size:<?= tamanho_fonte_percentual() ?>%">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
