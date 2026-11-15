@@ -68,7 +68,6 @@ function htmlTabela(colunas) {
  */
 function criarListagem({ getFiltros, aoCarregar, colunas }) {
     $("#grid-lista").html(htmlTabela(colunas));
-    const selecionavel = $(".tela").data("pode-excluir") !== 0;
     const ordenacao = {};
     colunas.forEach((c, i) => { if (c.ordem) ordenacao[i + 1] = c.ordem; });
     const ultima = colunas.length + 1;
@@ -87,7 +86,7 @@ function criarListagem({ getFiltros, aoCarregar, colunas }) {
         language: IDIOMA_DATATABLE,
         sDom: "rt<'d-flex flex-wrap justify-content-between align-items-center mt-2'<'d-flex align-items-center'li>p>",
         columnDefs: [
-            { targets: 0, orderable: false, checkboxes: { selectRow: true }, visible: selecionavel, responsivePriority: 3 },
+            { targets: 0, orderable: false, checkboxes: { selectRow: true }, responsivePriority: 3 },
             ...colunas.map((c, i) => ({
                 targets: i + 1,
                 orderable: !!c.ordem,

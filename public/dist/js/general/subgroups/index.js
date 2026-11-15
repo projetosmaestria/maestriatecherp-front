@@ -91,7 +91,15 @@ $(async function () {
         etiquetas: "#etiquetas_filtro_avancado",
         contar: (definicao) => api_get("/subgrupo/", { ...lerFiltrosRapidos(), avancado: JSON.stringify(definicao), somente_total: 1 })
             .then((r) => (r && r.total !== undefined ? Number(r.total) : null)),
-        aoAplicar: recarregar,
+        // Filtro que olha a situação (ex.: "Inativas com produtos ativos"): a situação da barra passa a "Todas",
+        // senão o filtro rápido "Ativas" esconderia o resultado
+        aoAplicar: (definicao) => {
+            if (definicao && JSON.stringify(definicao).includes('"campo":"ativo"') && $("#filtro_ativo").val() !== "") {
+                $("#filtro_ativo").val("").trigger("change");
+                return;
+            }
+            recarregar();
+        },
     });
     const [, colunasGrid] = await Promise.all([filtroAvancado.restaurar(lerAvancadoSalvo()), carregarColunasGrid(TELA), carregarGrupos()]);
     restaurarFiltros();
