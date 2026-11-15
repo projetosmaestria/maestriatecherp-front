@@ -393,6 +393,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('sales/exportar/(:alpha)', 'Sales::exportar/$1');
         $routes->get('quotes/exportar/(:alpha)', 'Quotes::exportar/$1');
         $routes->get('work_orders/exportar/(:alpha)', 'Work_orders::exportar/$1');
+        // Vendas > Contratos (cad_orca TIPO 4): listagem, exportação, PDF do contrato e envio para assinatura eletrônica
+        $routes->get('sales_contracts', 'Sales_contracts::index');
+        $routes->get('sales_contracts/exportar/(:alpha)', 'Sales_contracts::exportar/$1');
+        $routes->get('sales_contracts/pdf/(:num)', 'Sales_contracts::pdf/$1');
+        $routes->post('sales_contracts/assinatura/(:num)', 'Sales_contracts::assinatura/$1');
 
         $routes->get('boxes', 'Boxes::index');
         $routes->get('boxes/create', 'Boxes::create');
@@ -771,6 +776,14 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('label_models/edit/(:num)', 'Label_models::edit/$1');
         $routes->get('label_models/view/(:num)', 'Label_models::view/$1');
         $routes->get('label_models/exportar/(:alpha)', 'Label_models::exportar/$1');
+        // Parâmetros > Modelos de documentos (editor de orçamento, pedido e contrato de venda; 1034)
+        $routes->get('document_models', 'Document_models::index');
+        $routes->get('document_models/create', 'Document_models::create');
+        $routes->get('document_models/edit/(:num)', 'Document_models::edit/$1');
+        $routes->get('document_models/view/(:num)', 'Document_models::view/$1');
+        $routes->get('document_models/exportar/(:alpha)', 'Document_models::exportar/$1');
+        $routes->post('document_models/pdf', 'Document_models::pdf');
+        $routes->get('document_models/imprimir', 'Document_models::imprimir');
         $routes->get('user_log', 'UserLog::index');
         $routes->get('user_log/exportar/(:alpha)', 'UserLog::exportar/$1');
         // Integrações > ProJuris e Pendências de integração

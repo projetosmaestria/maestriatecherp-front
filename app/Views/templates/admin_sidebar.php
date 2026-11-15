@@ -632,6 +632,12 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a <?= has_permission('017.01') || has_permission('019.01') ? '' : bloqueio_permissao('017.01') ?> href="<?= base_url('general/sales_contracts') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales_contracts") ? 'active' : '' ?>">
+							<i class="fas fa-file-contract nav-icon"></i>
+							<p>Contratos</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a href="<?= base_url('general/pending_separation') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Pending_separation") ? 'active' : '' ?>">
 							<i class="fas fa-boxes nav-icon"></i>
 							<p>Separação Pendentes</p>
@@ -1884,7 +1890,8 @@
 			$menu_open = in_array($controller, [
 				"\App\Controllers\Param\Companies",
 				"\App\Controllers\Param\UserLog",
-				"\App\Controllers\Param\Label_models"
+				"\App\Controllers\Param\Label_models",
+				"\App\Controllers\Param\Document_models"
 			]) || ($controller == "\App\Controllers\Param\Integracoes" && ($method ?? '') == 'loja');
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -1912,6 +1919,12 @@
 						<a <?= bloqueio_permissao('085.01') ?> href="<?= base_url('param/label_models') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Label_models") ? 'active' : '' ?>">
 							<i class="fas fa-tags nav-icon"></i>
 							<p>Configurações de etiquetas</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1034.01') ?> href="<?= base_url('param/document_models') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Document_models") ? 'active' : '' ?>">
+							<i class="fas fa-file-signature nav-icon"></i>
+							<p>Modelos de documentos</p>
 						</a>
 					</li>
 					<li class="nav-item">

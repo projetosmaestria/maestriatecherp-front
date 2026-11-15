@@ -35,6 +35,7 @@ class UserLog extends BaseController
         'fornecedor_avaliacao_item' => ['nome' => 'Justificativa de atraso do recebimento', 'tela' => 'purchase/purchase_orders/view/'],
         'cad_status' => ['nome' => 'Status', 'tela' => 'general/status/view/'],
         'etiqueta_modelo' => ['nome' => 'Modelos de etiqueta', 'tela' => 'param/label_models/view/'],
+        'documento_modelo' => ['nome' => 'Modelos de documentos', 'tela' => 'param/document_models/view/'],
         // Um único registro (a matriz inteira): o link abre a tela, sem o código
         'movimento_status_ordem_servico' => ['nome' => 'Status da ordem de serviço', 'tela' => 'general/os_status_flow?'],
         'tipos_pedidos' => ['nome' => 'Tipos de pedido', 'tela' => 'general/order_types/view/'],
@@ -179,7 +180,7 @@ class UserLog extends BaseController
         'solic_compra' => ['nome' => 'Solicitações de compra', 'tela' => 'purchase/purchase_requests/view/'],
         // Solicitações de serviço (mesma tela, tipo do item Serviço): inclusão, alteração, associação ao cadastro, situação e exclusão
         'solic_servico' => ['nome' => 'Solicitações de serviço', 'tela' => 'purchase/purchase_requests/servico/view/'],
-        'cad_orca' => ['nome' => 'Orçamentos, OS e pedidos de venda', 'tela' => 'sales/details_view/'],
+        'cad_orca' => ['nome' => 'Orçamentos, OS, pedidos e contratos de venda', 'tela' => 'sales/details_view/'],
         'ct_receb' => ['nome' => 'Contas a receber', 'tela' => 'financial/receipts/view/'],
         // Sessões de caixa/balcão: abertura, fechamento, transferências, encerramento e exclusão
         'mov_caixa' => ['nome' => 'Caixas (resumo/movimento)', 'tela' => 'financial/cash_summary/view/'],

@@ -95,6 +95,7 @@ const ROTAS = [
   { rota: 'general/vehicles_models', modulo: 1, nome: 'Modelos de veículos' },
   { rota: 'general/warranties', modulo: 1, nome: 'Garantias' },
   { rota: 'general/work_orders', modulo: 1, nome: 'Ordens de serviço' },
+  { rota: 'general/sales_contracts', modulo: 1, nome: 'Contratos' },
   { rota: 'sales/mdfe', modulo: 1, nome: 'MDF-e' },
   { rota: 'sales/separation_occurrences', modulo: 1, nome: 'Ocorrências da separação' },
 
@@ -169,6 +170,7 @@ const ROTAS = [
   // ---- Módulo 11 · Parâmetros e Configurações ----
   { rota: 'param/companies', modulo: 11, nome: 'Empresas' },
   { rota: 'param/label_models', modulo: 11, nome: 'Configurações de etiquetas' },
+  { rota: 'param/document_models', modulo: 11, nome: 'Modelos de documentos' },
   { rota: 'param/user_log', modulo: 11, nome: 'Log de usuário' },
   { rota: 'param/integracoes/pendencias', modulo: 11, nome: 'Pendências de integração' },
   { rota: 'param/integracoes/xkeychat/envios', modulo: 11, nome: 'Envios do XKEYchat' },

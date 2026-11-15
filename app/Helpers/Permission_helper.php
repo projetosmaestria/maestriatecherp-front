@@ -628,6 +628,20 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Configurações &gt; 085 - Configurações de etiquetas',
                 'objeto' => 'modelos de etiqueta',
             ],
+            // Parâmetros > Modelos de documentos (orçamento, pedido e contrato de venda; SAX Web, ao lado da 080 no desktop)
+            '1034' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Configurações &gt; 1034 - Modelos de documentos',
+                'objeto' => 'modelos de documentos',
+                'funcoes' => [
+                    '01' => ['consultar os modelos de documentos', 'Consultar'],
+                    '02' => ['cadastrar modelos de documentos', 'Novo'],
+                    '03' => ['alterar modelos de documentos', 'Alterar'],
+                    '04' => ['excluir modelos de documentos', 'Excluir'],
+                    '05' => ['exportar os modelos de documentos', 'Relatórios'],
+                    '06' => ['importar modelos do SAX desktop', 'Importar do desktop'],
+                    '07' => ['definir o modelo padrão', 'Definir como padrão'],
+                ],
+            ],
             '322' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Utilitários &gt; Etiquetas &gt; 322 - Pedidos',
                 'funcoes' => ['01' => ['imprimir etiquetas de pedidos e das caixas da separação', 'Acessar']],
@@ -706,6 +720,7 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Venda &gt; 017 - Contratos (em aberto)/Orçamentos/Ordens de serviço',
                 'objeto' => 'orçamentos e ordens de serviço',
                 'funcoes' => [
+                    '01' => ['consultar contratos de venda em aberto', 'Consultar Contratos (em aberto)'],
                     '03' => ['consultar orçamentos de venda', 'Consultar Orçamentos'],
                     '04' => ['consultar ordens de serviço', 'Consultar Ordens de Serviços'],
                     '05' => ['cadastrar orçamentos, ordens de serviço e pedidos', 'Novo(a)'],
@@ -720,6 +735,13 @@ if (!function_exists('permissoes_grupos')) {
                     '11' => ['aprovar orçamentos e ordens de serviço (transformar em pedido)', 'Finalizar'],
                     '53' => ['alterar o status de orçamentos, ordens de serviço e pedidos', 'Alterar status do orçamento'],
                     '27' => ['imprimir etiquetas de pedidos e das caixas da separação', 'Etiquetas'],
+                    // Contratos (Vendas > Contratos)
+                    '13' => ['ver contratos, orçamentos e OS de outros vendedores', 'Ver Contratos/Orçamentos/O.S. de outros vendedores/técnicos'],
+                    '26' => ['aprovar contratos', 'Aprovar/Não aprovar'],
+                    '56' => ['alterar o status de contratos', 'Alterar status do contrato manualmente'],
+                    '84' => ['reajustar contratos', 'Reajustar contratos'],
+                    '85' => ['renovar contratos', 'Renovar contratos'],
+                    '86' => ['enviar contratos para assinatura eletrônica', 'Enviar contrato para assinatura eletrônica'],
                 ],
             ],
             // Vendas > Pedidos (cad_orca aprovados em diante)
@@ -727,6 +749,7 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Venda &gt; 019 - Contratos (finalizados)/Pedidos',
                 'objeto' => 'pedidos de venda',
                 'funcoes' => [
+                    '01' => ['consultar contratos de venda finalizados', 'Consultar Contratos (finalizados)'],
                     '03' => ['consultar pedidos de venda', 'Consultar Pedidos (orig. de Orçamentos)'],
                     '04' => ['consultar pedidos originados de ordens de serviço', 'Consultar Pedidos (orig. de Ordens de Serviços)'],
                     '05' => ['alterar pedidos de venda', 'Alterar'],
@@ -737,7 +760,8 @@ if (!function_exists('permissoes_grupos')) {
                     '15' => ['consultar as observações de pedidos', 'Consultar observações'],
                     '21' => ['incluir observações em pedidos', 'Inserir observações'],
                     '37' => ['alterar o vendedor de pedidos', 'Altera Vendedor'],
-                    '25' => ['cancelar pedidos de venda', 'Cancelar Pedidos/Serviços/Contratos/Devoluções'],
+                    '25' => ['cancelar pedidos e contratos de venda', 'Cancelar Pedidos/Serviços/Contratos/Devoluções'],
+                    '09' => ['ver contratos e pedidos de outros vendedores', 'Ver Contratos/Pedidos de outros vendedores/técnicos'],
                 ],
             ],
             // Compras > Pedidos de compra (tela separada dos orçamentos, como a aba Pedidos do desktop)

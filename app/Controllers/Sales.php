@@ -91,7 +91,8 @@ class Sales extends BaseController
         if ($negado = sem_permissao('017.05', 'general/quotes')) {
             return $negado;
         }
-        return $this->formulario(null, null, $this->request->getGet('tipo') === '3' ? '3' : '1');
+        $tipo = in_array($this->request->getGet('tipo'), ['3', '4'], true) ? $this->request->getGet('tipo') : '1';
+        return $this->formulario(null, null, $tipo);
     }
 
     /**
@@ -105,6 +106,11 @@ class Sales extends BaseController
             session()->setFlashdata('error_permissao', $registro->message ?? 'Registro de venda não encontrado.');
             return redirect()->to(base_url('general/sales'));
         }
+        // Contrato só para consulta no SAX Web (empresa Educação ou condições de parcelamento por item): abre a visualização
+        if ((string) $registro->tipo === '4' && !empty($registro->contrato->somente_consulta)) {
+            session()->setFlashdata('error_permissao', $registro->contrato->somente_consulta);
+            return redirect()->to(base_url('sales/details_view/' . (int) $id));
+        }
         $aprovado = in_array($registro->situacao, ['AI', 'AP'], true);
         if (!$aprovado && $registro->situacao !== 'EA') {
             session()->setFlashdata('error_permissao', 'Este registro está ' . mb_strtolower($registro->situacao_nome) . ' e não pode ser alterado.');
@@ -113,7 +119,8 @@ class Sales extends BaseController
         if ($negado = sem_permissao($aprovado ? '019.05' : '017.06', 'sales/details_view/' . (int) $id)) {
             return $negado;
         }
-        return $this->formulario((int) $id, $registro, (string) $registro->tipo === '3' ? '3' : '1', $aprovado ? 'dados_gerais' : 'completo');
+        $tipo = in_array((string) $registro->tipo, ['3', '4'], true) ? (string) $registro->tipo : '1';
+        return $this->formulario((int) $id, $registro, $tipo, $aprovado ? 'dados_gerais' : 'completo');
     }
 
     /**
@@ -179,13 +186,17 @@ class Sales extends BaseController
         $this->scripts[] = '/plugins/toastr/toastr.min.js';
         $this->styles[] = '/plugins/toastr/toastr.min.css';
         $this->scripts_m[] = '/dist/js/api_config.js';
-        $mobile = session()->get('mobile') == 'mobile';
+        // Contrato só no formulário do computador (o do celular não tem os cards de contrato)
+        $mobile = session()->get('mobile') == 'mobile' && $tipo !== '4';
         if ($mobile) {
             $this->scripts[] = 'https://cdn.jsdelivr.net/npm/@zxing/library@0.18.6/umd/index.min.js';
             $this->scripts_m[] = '/dist/js/pages/sales_mobile.js';
         } else {
             $this->scripts_m[] = '/dist/js/pages/sales_new.js';
             $this->scripts_m[] = '/dist/js/general/sales/formulario_venda.js';
+            if ($tipo === '4') {
+                $this->scripts_m[] = '/dist/js/general/sales/contrato_form.js';
+            }
         }
         $this->scripts_m[] = $id ? '/dist/js/pages/sales_modules/helper_form_sale.js' : '/dist/js/pages/sales.js';
         $this->context['styles'] = $this->styles;
@@ -201,7 +212,7 @@ class Sales extends BaseController
         if ($id) {
             $this->context['venda'] = $this->vendaDoRegistro($registro);
         }
-        $this->context['pagetitle'] = $id ? ($registro->entidade . ' nº ' . $id) : ($tipo === '3' ? 'Nova ordem de serviço' : 'Novo orçamento');
+        $this->context['pagetitle'] = $id ? ($registro->entidade . ' nº ' . $id) : ($tipo === '4' ? 'Novo contrato' : ($tipo === '3' ? 'Nova ordem de serviço' : 'Novo orçamento'));
 
         return view($mobile ? 'sales/m_budget' : 'sales/budget', $this->context);
     }
@@ -219,7 +230,7 @@ class Sales extends BaseController
             session()->setFlashdata('error_permissao', $registro->message ?? 'Registro de venda não encontrado.');
             return redirect()->to(base_url('general/sales'));
         }
-        $tela = $registro->entidade === 'Pedido de venda' ? 'pedidos' : ((string) $registro->tipo === '3' ? 'os' : 'orcamentos');
+        $tela = (string) $registro->tipo === '4' ? 'contratos' : ($registro->entidade === 'Pedido de venda' ? 'pedidos' : ((string) $registro->tipo === '3' ? 'os' : 'orcamentos'));
 
         $this->context['venda'] = $this->vendaDoRegistro($registro);
         $this->context['registro'] = $registro;

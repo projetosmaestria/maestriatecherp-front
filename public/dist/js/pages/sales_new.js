@@ -831,7 +831,8 @@ function SalvarValidaCampos() {
   exigir("#vendedor_id", "#vendedor", "Vendedor");
   exigir("#setor_id", "#setor", "Setor de estoque");
   // Ordem de serviço pode ser salva sem pagamento (definido ao finalizar)
-  if ($("#tipo_venda").val() !== "3") exigir("#forma_pagamento_id", "#forma_pagamento", "Forma de pagamento");
+  // OS não tem forma de pagamento; o contrato usa a periodicidade (as parcelas vêm da vigência)
+  if (!["3", "4"].includes($("#tipo_venda").val())) exigir("#forma_pagamento_id", "#forma_pagamento", "Forma de pagamento");
 
   // Intermediadores (presença 2 a 9): só quando os campos estão ligados para a empresa (campos parametrizados)
   if ($("#indicador_presenca").val() >= 2) {
@@ -1259,6 +1260,8 @@ async function Salvar(situacao = "EA") {
       tipo: $("#tipo_venda").val() || "1",
       finalizar: situacao === "AI",
       ...(typeof window.camposOrdemServico === "function" ? window.camposOrdemServico() : {}),
+      // Contrato (tipo 4): vigência, cobrança e partes (general/sales/contrato_form.js)
+      ...(typeof window.camposContrato === "function" ? window.camposContrato() : {}),
 
       produtos,
       servicos,
