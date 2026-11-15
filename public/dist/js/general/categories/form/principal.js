@@ -1,6 +1,11 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
 import { escapar } from "../utils/listagem.js";
+import { itensMenu, ligarAcoes } from "../utils/acoes.js";
+
+/*
+ * Cadastro de categoria (criar, editar e visualizar). Site = NO_SITE (fila da AnyMarket ao gravar, na API).
+ */
 
 let alterado = false;
 
@@ -13,11 +18,9 @@ function urlBase() {
 
 function coletar() {
     const dados = {};
-    Object.keys(CAMPOS).forEach((campo) => {
-        const valor = String($("#" + campo).val() ?? "").trim();
-        dados[campo] = valor;
-    });
+    Object.keys(CAMPOS).forEach((campo) => (dados[campo] = String($("#" + campo).val() ?? "").trim()));
     dados.ativo = $("#ativo").is(":checked") ? "S" : "N";
+    dados.no_site = $("#no_site").is(":checked") ? "S" : "N";
     return dados;
 }
 
@@ -46,27 +49,29 @@ async function salvar(modo) {
     $botao.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
 
     if (!resultado.ok) {
-        avisarErroApi(resultado, "Não foi possível salvar a categoria");
+        avisarErroApi(resultado, "Não foi possível salvar");
         return;
     }
     alterado = false;
     const id = resultado.dados.codigo;
-    toastr["success"](modo === "edit" ? "Categoria atualizada." : `Categoria ${id} cadastrada.`, "Sucesso");
+    toastr["success"](modo === "edit" ? "Cadastro atualizado." : `Cadastro ${id} incluído.`, "Sucesso");
     setTimeout(() => (location.href = urlBase() + "/general/categories/view/" + id), 600);
 }
 
 async function carregar() {
     const resultado = await api_requisicao("GET", "/categoria/" + $("#id").val());
     if (!resultado.ok || !resultado.dados) {
-        await avisarErroApi(resultado.status ? resultado : { status: 404, mensagem: "Categoria não encontrada." }, "Categoria não disponível");
+        await avisarErroApi(resultado.status ? resultado : { status: 404, mensagem: "Registro não encontrado." }, "Cadastro não disponível");
         location.href = urlBase() + "/general/categories";
         return false;
     }
     const r = resultado.dados;
     Object.keys(CAMPOS).forEach((campo) => $("#" + campo).val(r[campo] ?? ""));
     $("#ativo").prop("checked", r.ativo !== "N");
-    const qtd = Number(r.qtd_produtos) || 0;
-    $("#uso").text(qtd ? `${qtd.toLocaleString("pt-BR")} produto(s)` : "Nenhum produto");
+    $("#no_site").prop("checked", r.no_site === "S");
+    const n = (v) => (Number(v) || 0).toLocaleString("pt-BR");
+    $("#uso").text(`${n(r.qtd_produtos)} produto(s) · ${n(r.qtd_grupos)} grupo(s) · ${n(r.qtd_grades)} grade(s)`);
+    $("#menu_mais_acoes").html(itensMenu(r));
     return true;
 }
 
@@ -74,6 +79,7 @@ export function iniciarFormulario(modo) {
     $(async function () {
         if (modo !== "create") {
             if (!(await carregar())) return;
+            ligarAcoes();
             iniciarHistorico({ tabela: "cad_categ", registroId: $("#id").val() });
         }
         if (modo === "view") return;

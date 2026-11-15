@@ -22,8 +22,9 @@ if (!function_exists('eh_supervisor')) {
  * A API é quem decide: o que foi liberado ou retirado vale na próxima página, sem novo login.
  * Supervisor e usuário de acesso restrito (login "Acesso restrito") têm acesso total.
  * Se a API não responder, valem os dados que a própria API devolveu no login (sessão).
- * Traz também o tamanho das letras do usuário (Fonte_helper.php).
- * @return array{supervisor: string, restrito: bool, permissoes: string[], tamanho_fonte: ?string}
+ * Traz também o tamanho das letras do usuário (Fonte_helper.php) e se a empresa do login é livraria
+ * (parâmetro "Tipo de sistema" = Livraria: o cadastro de marcas se chama "Editoras / Marcas", ver nome_tela_marcas()).
+ * @return array{supervisor: string, restrito: bool, permissoes: string[], tamanho_fonte: ?string, livraria: bool}
  */
 if (!function_exists('acesso_usuario')) {
     function acesso_usuario(): array
@@ -42,6 +43,8 @@ if (!function_exists('acesso_usuario')) {
             'permissoes' => array_map('strval', (array) ($usuario['permissoes'] ?? [])),
             // Tamanho das letras (Fonte_helper.php): o último que a API devolveu
             'tamanho_fonte' => session()->get('tamanho_fonte'),
+            // Empresa do login é livraria (marcas viram "Editoras / Marcas"): o último que a API devolveu
+            'livraria' => (bool) session()->get('empresa_livraria'),
         ];
         if (!session()->get('token')) {
             return $acesso;
@@ -62,7 +65,11 @@ if (!function_exists('acesso_usuario')) {
                     'restrito'   => $restrito,
                     'permissoes' => array_map('strval', $dados['permissoes']),
                     'tamanho_fonte' => $dados['tamanho_fonte'] ?? $acesso['tamanho_fonte'],
+                    'livraria' => array_key_exists('livraria', $dados) ? !empty($dados['livraria']) : $acesso['livraria'],
                 ];
+                if (array_key_exists('livraria', $dados) && (bool) session()->get('empresa_livraria') !== !empty($dados['livraria'])) {
+                    session()->set('empresa_livraria', !empty($dados['livraria']));
+                }
                 // Guarda o tamanho das letras para as páginas em que a API não responder
                 if (!empty($dados['tamanho_fonte']) && session()->get('tamanho_fonte') !== $dados['tamanho_fonte']) {
                     session()->set('tamanho_fonte', (string) $dados['tamanho_fonte']);
@@ -83,6 +90,17 @@ if (!function_exists('acesso_usuario')) {
  * @param string $code Código da permissão (ex: '001.01')
  * @return bool
  */
+/**
+ * Nome do cadastro de marcas de produtos: "Editoras / Marcas" quando a empresa do login é livraria
+ * (Empresas > Parâmetros da empresa > Produtos > Tipo de sistema da empresa = Livraria, como o desktop), senão "Marcas".
+ */
+if (!function_exists('nome_tela_marcas')) {
+    function nome_tela_marcas(): string
+    {
+        return !empty(acesso_usuario()['livraria']) ? 'Editoras / Marcas' : 'Marcas';
+    }
+}
+
 if (!function_exists('has_permission')) {
     function has_permission(string $code): bool
     {

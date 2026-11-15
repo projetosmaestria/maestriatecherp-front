@@ -402,7 +402,7 @@
 					<li class="nav-item">
 						<a <?= bloqueio_permissao('010.01') ?> href="<?= base_url('general/brands') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Brands") ? 'active' : '' ?>">
 							<i class="far fa-copyright nav-icon"></i>
-							<p>Marcas</p>
+							<p><?= nome_tela_marcas() ?></p>
 						</a>
 					</li>
 					<li class="nav-item">

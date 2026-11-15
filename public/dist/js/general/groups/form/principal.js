@@ -2,8 +2,15 @@ import { api_get } from "../../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
 import { escapar } from "../utils/listagem.js";
+import { itensMenu, ligarAcoes } from "../utils/acoes.js";
+
+/*
+ * Cadastro de grupo (criar, editar e visualizar). Site = NO_SITE (fila das integrações ao gravar, na API);
+ * o código no Xkey Marketplace só aparece e só é enviado com a integração ligada (GET /grupo/contexto).
+ */
 
 let alterado = false;
+let integracoes = {};
 
 // Campos de texto gravados pela tela; os marcados como obrigatórios entram na validação
 const CAMPOS = { nome: { rotulo: "Nome", obrigatorio: true }, nome_reduzido: { rotulo: "Nome reduzido" } };
@@ -20,6 +27,9 @@ function coletar() {
     });
     dados.ativo = $("#ativo").is(":checked") ? "S" : "N";
     dados.categoria_produto_id = Number($("#categoria_produto_id").val()) || 0;
+    dados.no_site = $("#no_site").is(":checked") ? "S" : "N";
+    dados.gerar_loteproducao = $("#gerar_loteproducao").is(":checked") ? "S" : "N";
+    if (integracoes.plug4market) dados.plug4market_id = String($("#plug4market_id").val() ?? "").trim();
     return dados;
 }
 
@@ -102,6 +112,10 @@ async function carregar() {
     const r = resultado.dados;
     Object.keys(CAMPOS).forEach((campo) => $("#" + campo).val(r[campo] ?? ""));
     $("#ativo").prop("checked", r.ativo !== "N");
+    $("#no_site").prop("checked", r.no_site === "S");
+    $("#gerar_loteproducao").prop("checked", r.gerar_loteproducao === "S");
+    $("#plug4market_id").val(r.plug4market_id || "");
+    $("#menu_mais_acoes").html(itensMenu(r));
     await carregarCategorias(r.categoria_produto_id);
     const produtos = Number(r.qtd_produtos) || 0;
     const subgrupos = Number(r.qtd_subgrupos) || 0;
@@ -109,10 +123,19 @@ async function carregar() {
     return true;
 }
 
+/** Integrações ligadas: o código no Xkey Marketplace só com ela ativa. */
+async function carregarContexto() {
+    const r = await api_requisicao("GET", "/grupo/contexto");
+    integracoes = (r.ok && r.dados && r.dados.integracoes) || {};
+    $("#card_integracoes").toggleClass("d-none", !integracoes.plug4market);
+}
+
 export function iniciarFormulario(modo) {
     $(async function () {
+        await carregarContexto();
         if (modo !== "create") {
             if (!(await carregar())) return;
+            ligarAcoes();
             carregarSubgrupos();
             iniciarHistorico({ tabela: "cad_pgru", registroId: $("#id").val() });
         } else {

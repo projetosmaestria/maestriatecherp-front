@@ -3,8 +3,16 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
 import { escapar } from "../utils/listagem.js";
+import { itensMenu, ligarAcoes } from "../utils/acoes.js";
+
+/*
+ * Cadastro de subgrupo (criar, editar e visualizar). O grupo é escolhido só no subgrupo novo (ou no antigo que está
+ * sem grupo): depois fica fixo, como no desktop. Site = NO_SITE; código no Xkey Marketplace só com a integração ligada.
+ */
 
 let alterado = false;
+let integracoes = {};
+let grupoFixo = false;
 
 // Campos de texto gravados pela tela; os marcados como obrigatórios entram na validação
 const CAMPOS = { descricao: { rotulo: "Descrição", obrigatorio: true }, descricao_reduzida: { rotulo: "Descrição reduzida" } };
@@ -21,6 +29,8 @@ function coletar() {
     });
     dados.ativo = $("#ativo").is(":checked") ? "S" : "N";
     dados.cod_grupo = Number($("#cod_grupo").val()) || 0;
+    dados.no_site = $("#no_site").is(":checked") ? "S" : "N";
+    if (integracoes.plug4market) dados.plug4market_id = String($("#plug4market_id").val() ?? "").trim();
     return dados;
 }
 
@@ -65,6 +75,7 @@ function definirGrupo(codigo, texto) {
 }
 
 function buscarGrupo() {
+    if (grupoFixo) return;
     abrirBusca({
         titulo: "Grupo de produtos",
         endpoint: "/grupo/",
@@ -88,15 +99,33 @@ async function carregar() {
     $("#ativo").prop("checked", r.ativo !== "N");
     const qtd = Number(r.qtd_produtos) || 0;
     $("#uso").text(qtd ? `${qtd.toLocaleString("pt-BR")} produto(s)` : "Nenhum produto");
-    definirGrupo(r.cod_grupo, `${r.cod_grupo} - ${r.grupo_nome || ""}`);
-    $("#codigo_grupo").text(r.codigo);
+    const semGrupo = !Number(r.cod_grupo);
+    definirGrupo(semGrupo ? "" : r.cod_grupo, semGrupo ? "" : `${r.cod_grupo} - ${r.grupo_nome || ""}`);
+    $("#cod_grupo_texto").attr("placeholder", semGrupo ? "Sem grupo: escolha o grupo" : "Escolha o grupo");
+    $("#alerta_sem_grupo").toggleClass("d-none", !semGrupo);
+    // Grupo fixo depois de criado (o subgrupo sem grupo pode ganhar um)
+    grupoFixo = !semGrupo;
+    if (grupoFixo) $(".btn-buscar[data-campo=cod_grupo]").closest(".input-group-append").addClass("d-none");
+    $("#codigo_grupo").text(semGrupo ? `${r.codigo} (sem grupo)` : r.codigo);
+    $("#no_site").prop("checked", r.no_site === "S");
+    $("#plug4market_id").val(r.plug4market_id || "");
+    $("#menu_mais_acoes").html(itensMenu(r));
     return true;
+}
+
+/** Integrações ligadas: o código no Xkey Marketplace só com ela ativa. */
+async function carregarContexto() {
+    const r = await api_requisicao("GET", "/subgrupo/contexto");
+    integracoes = (r.ok && r.dados && r.dados.integracoes) || {};
+    $("#card_integracoes").toggleClass("d-none", !integracoes.plug4market);
 }
 
 export function iniciarFormulario(modo) {
     $(async function () {
+        await carregarContexto();
         if (modo !== "create") {
             if (!(await carregar())) return;
+            ligarAcoes();
             iniciarHistorico({ tabela: "subgrupos", registroId: $("#id").val() });
         }
         if (modo === "create" && $("#cod_grupo").val()) {

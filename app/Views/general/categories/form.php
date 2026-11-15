@@ -11,17 +11,17 @@ $titulo = ['create' => 'Nova categoria', 'edit' => 'Editar categoria', 'view' =>
     <div class="container-fluid">
         <div class="tela-cabecalho">
             <div>
-                <h1><?= $titulo ?><?= isset($id) ? ' <small class="text-muted">nº ' . esc($id) . '</small>' : '' ?></h1>
+                <h1><?= esc($titulo) ?><?= isset($id) ? ' <small class="text-muted">nº ' . esc($id) . '</small>' : '' ?></h1>
             </div>
             <div class="custom-control custom-switch">
                 <input type="checkbox" class="custom-control-input" id="ativo" name="ativo" checked <?= $bloqueio ?>>
-                <label class="custom-control-label" for="ativo">Categoria ativa</label>
+                <label class="custom-control-label" for="ativo">Ativa</label>
             </div>
         </div>
     </div>
 </div>
 
-<div class="content tela">
+<div class="content tela" <?= bloqueio_permissao('009.01', 'data-aviso-produtos') ?> <?= bloqueio_permissao('011.01', 'data-aviso-grupos') ?>>
     <div class="container-fluid">
         <form id="form-cadastro" novalidate onsubmit="return false">
             <?php if ($method == 'view' || $method == 'edit'): ?>
@@ -46,6 +46,15 @@ $titulo = ['create' => 'Nova categoria', 'edit' => 'Editar categoria', 'view' =>
                                 </div>
                             </div>
                         <?php endif ?>
+                        <div class="col-12">
+                            <div class="form-group">
+                                <div class="custom-control custom-switch">
+                                    <input type="checkbox" class="custom-control-input" id="no_site" name="no_site" <?= $bloqueio ?>>
+                                    <label class="custom-control-label" for="no_site">Enviar ao site (lojas virtuais e marketplaces)</label>
+                                </div>
+                                <div class="ajuda">Com a marcação, a categoria entra na fila da integração com a AnyMarket (quando ligada), como no desktop.</div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -57,6 +66,12 @@ $titulo = ['create' => 'Nova categoria', 'edit' => 'Editar categoria', 'view' =>
             <?php endif ?>
 
             <div class="barra-acoes">
+                <?php if ($method != 'create'): ?>
+                    <div class="btn-group dropup">
+                        <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false"><i class="fas fa-ellipsis-h mr-1"></i> Mais ações</button>
+                        <div class="dropdown-menu menu-acoes-registro" id="menu_mais_acoes"></div>
+                    </div>
+                <?php endif ?>
                 <?php if ($leitura): ?>
                     <a href="<?= base_url('general/categories') ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i> Voltar</a>
                     <a <?= bloqueio_permissao('1002.03') ?> href="<?= base_url('general/categories/edit/' . $id) ?>" class="btn btn-primary"><i class="fas fa-pen mr-1"></i> Editar</a>
