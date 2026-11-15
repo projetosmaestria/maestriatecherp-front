@@ -375,7 +375,8 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                                         <small class="ajuda d-block" id="transacao_ajuda"></small>
                                     </div>
                                 </div>
-                                <div class="col-6 col-md-6 col-xl-4">
+                                <?php /* Contrato: sem previsão de entrega (no desktop ela só serve de data base das condições de parcelamento por item, que o SAX Web não usa); o campo segue no formulário, oculto, para a gravação não mudar */ ?>
+                                <div class="col-6 col-md-6 col-xl-4<?= $ehContrato ? ' d-none' : '' ?>">
                                     <div class="form-group">
                                         <label for="previsao_entrega">Previsão de entrega</label>
                                         <input type="date" class="form-control" id="previsao_entrega" name="previsao_entrega" value="<?= !$novo && ($venda->previsao_entrega ?? '') > '1900-01-01' ? esc($venda->previsao_entrega) : '' ?>">
@@ -1044,7 +1045,8 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                             </div>
                         <?php endif ?>
 
-                        <!-- Fotos (apenas ordens de serviço) -->
+                        <!-- Fotos (apenas ordens de serviço; o contrato não tem fotos) -->
+                        <?php if (!$ehContrato): ?>
                         <div class="card" id="div_fotos" style="display:none">
                             <div class="card-header d-flex flex-wrap align-items-center justify-content-between" style="gap:.5rem">
                                 <h2 class="card-title">Fotos da ordem de serviço</h2>
@@ -1058,6 +1060,7 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                                 <div id="caminho_fotos"></div>
                             </div>
                         </div>
+                        <?php endif ?>
                     </div>
                 </div>
 
@@ -1078,7 +1081,7 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                                         <?php endif ?>
                                         <?php foreach ([
                                             'Pedido em' => $registro->data_pedido, 'Validade' => $tela !== 'pedidos' ? $registro->data_validade : null,
-                                            'Previsão de entrega' => $registro->previsao_entrega, 'Cancelado em' => $registro->data_cancelamento,
+                                            'Previsão de entrega' => $ehContrato ? null : $registro->previsao_entrega, 'Cancelado em' => $registro->data_cancelamento,
                                         ] as $rotulo => $data): ?>
                                             <?php if ($data): ?><dt><?= $rotulo ?></dt><dd><?= $dataBr($data) ?></dd><?php endif ?>
                                         <?php endforeach ?>
@@ -1182,7 +1185,7 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                                 <div id="avisos_impostos" class="alert alert-warning small d-none" role="status" aria-live="polite"></div>
 
                                 <div class="form-group total-geral mb-0">
-                                    <label for="total_geral">Total<?= $ver && $tela !== 'orcamentos' ? '' : ' do orçamento' ?></label>
+                                    <label for="total_geral">Total<?= $ehContrato ? ' do contrato' : ($ver && $tela !== 'orcamentos' ? '' : ' do orçamento') ?></label>
                                     <input type="text" class="form-control decimalMoeda" id="total_geral" value="<?= $novo ? '0,00' : $moeda($venda->total_geral) ?>" readonly>
                                 </div>
                             </div>

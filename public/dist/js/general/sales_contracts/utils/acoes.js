@@ -27,6 +27,19 @@ function item(acao, permissao, icone, texto, r, classe = "") {
     return `<a class="dropdown-item ${classe}" href="#" ${extra}><i class="fas ${icone} fa-fw mr-2"></i>${texto}</a>`;
 }
 
+/**
+ * Mesma regra do POST /pedidos_venda/:id/contrato/cancelar (api/controllers/vendas/contrato_venda.js): convertido em
+ * pedido (AI, AP, FP) sempre; em aberto só com títulos a receber (gerados ao aprovar). Aprovado numa empresa que não
+ * gera títulos ao aprovar fica sem títulos e não tem o que cancelar (o caminho é Reprovar ou Excluir).
+ * r.titulos: quantidade de títulos (linha da grid) ou a lista de parcelas com o título (prévia).
+ */
+function podeCancelar(r) {
+    if (["AI", "AP", "FP"].includes(r.situacao)) return true;
+    if (r.situacao !== "EA") return false;
+    const titulos = Array.isArray(r.titulos) ? r.titulos.filter((p) => p.titulo).length : Number(r.titulos) || 0;
+    return titulos > 0;
+}
+
 /** HTML do menu completo do contrato. */
 export function menuContrato(r) {
     const s = r.situacao;
@@ -40,7 +53,7 @@ export function menuContrato(r) {
             situacao.push(item("finalizar", "finalizar", "fa-file-invoice", "Finalizar (converter em pedido)", r));
             situacao.push(item("reprovar", "reprovar", "fa-times", "Reprovar", r, "text-danger"));
         }
-        if (["EA", "AI", "AP", "FP"].includes(s)) situacao.push(item("cancelar", "cancelar", "fa-ban", "Cancelar contrato", r, "text-danger"));
+        if (podeCancelar(r)) situacao.push(item("cancelar", "cancelar", "fa-ban", "Cancelar contrato", r, "text-danger"));
         if (s !== "CA") situacao.push(item("status", "status", "fa-tag", "Alterar status", r));
     }
     const ativo = !["CA", "RE"].includes(s);
@@ -149,17 +162,17 @@ async function cancelar(codigo, aoConcluir) {
     const r = await Swal.fire({
         icon: "warning", title: `Cancelar o contrato ${escapar(codigo)}`, width: 640,
         html: `<div class="text-left">
-            <p class="small">Os títulos do contrato <b>sem nada pago</b> são excluídos; os pagos ou parciais ficam. O contrato fica cancelado. Nada é gravado se algum título estiver em remessa ou agrupado.</p>
+            <p class="small">Os títulos do contrato <b>sem nada pago</b> são excluídos; os pagos ou parciais ficam. O contrato fica cancelado. Nada é gravado se algum título estiver em remessa, com boleto registrado no banco ou agrupado.</p>
             <div class="form-group"><label class="obrigatorio" for="cc_motivo">Motivo</label><select id="cc_motivo" class="form-control"><option value="">Escolha</option>${opcoes}</select></div>
             <div class="form-group"><label for="cc_texto">Detalhe do motivo</label><textarea id="cc_texto" class="form-control" rows="2" maxlength="500"></textarea></div>
             <div class="form-row"><div class="form-group col-sm-5"><label class="obrigatorio" for="cc_data">Data do cancelamento</label><input type="date" id="cc_data" class="form-control" value="${hoje()}"></div>
             <div class="form-group col-sm-7"><label class="obrigatorio" for="cc_plano">Plano financeiro</label><select id="cc_plano" class="form-control"><option value="">Escolha</option></select></div></div>
             <div class="custom-control custom-checkbox mb-2"><input type="checkbox" class="custom-control-input" id="cc_multa"><label class="custom-control-label" for="cc_multa">Cobrar multa</label></div>
             <div id="cc_multa_campos" class="form-row d-none">
-                <div class="form-group col-sm-3"><label for="cc_multa_valor">Valor</label><input id="cc_multa_valor" class="form-control" inputmode="decimal"></div>
-                <div class="form-group col-sm-3"><label for="cc_multa_venc">1º vencimento</label><input type="date" id="cc_multa_venc" class="form-control"></div>
-                <div class="form-group col-sm-2"><label for="cc_multa_parc">Parcelas</label><input type="number" min="1" max="24" value="1" id="cc_multa_parc" class="form-control"></div>
-                <div class="form-group col-sm-4"><label for="cc_multa_tipo">Tipo de recebimento</label><select id="cc_multa_tipo" class="form-control"><option value="">Escolha</option></select></div>
+                <div class="form-group col-sm-3"><label class="obrigatorio" for="cc_multa_valor">Valor</label><input id="cc_multa_valor" class="form-control" inputmode="decimal"></div>
+                <div class="form-group col-sm-3"><label class="obrigatorio" for="cc_multa_venc">1º vencimento</label><input type="date" id="cc_multa_venc" class="form-control"></div>
+                <div class="form-group col-sm-2"><label class="obrigatorio" for="cc_multa_parc">Parcelas</label><input type="number" min="1" max="24" value="1" id="cc_multa_parc" class="form-control"></div>
+                <div class="form-group col-sm-4"><label class="obrigatorio" for="cc_multa_tipo">Tipo de recebimento</label><select id="cc_multa_tipo" class="form-control"><option value="">Escolha</option></select></div>
             </div></div>`,
         showCancelButton: true, confirmButtonText: "Cancelar contrato", confirmButtonColor: "#dc2626", cancelButtonText: "Voltar", focusCancel: true,
         didOpen: async () => {

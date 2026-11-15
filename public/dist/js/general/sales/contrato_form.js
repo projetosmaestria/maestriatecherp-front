@@ -65,6 +65,28 @@ function escolher(campo) {
     });
 }
 
+/**
+ * Campos obrigatórios do contrato para a validação única do Salvar (SalvarValidaCampos de pages/sales_new.js, que junta
+ * com cliente, vendedor, empresa e setor numa só mensagem e foca o primeiro pendente). Devolve [{ mensagem, elemento }].
+ */
+window.pendenciasContrato = () => {
+    const pendencias = [];
+    const exigir = (seletor, mensagem) => {
+        const $c = $(seletor);
+        if (String($c.val() ?? "").trim() === "") {
+            $c.addClass("is-invalid");
+            pendencias.push({ mensagem, elemento: $c });
+        }
+    };
+    exigir("#contrato_inicio", "Início da vigência");
+    exigir("#contrato_fim", "Fim da vigência");
+    exigir("#contrato_periodicidade", "Periodicidade");
+    exigir("#contrato_dia", "Dia de vencimento");
+    if ($("#contrato_periodicidade").val() === "Q") exigir("#contrato_dia2", "2º dia de vencimento (quinzenal)");
+    exigir("#contrato_tipo_receb", "Tipo de recebimento");
+    return pendencias;
+};
+
 window.camposContrato = () => ({
     inicio_vigencia: $("#contrato_inicio").val(), fim_vigencia: $("#contrato_fim").val(), periodicidade: $("#contrato_periodicidade").val(),
     dia_vencimento: $("#contrato_dia").val(), dia_limite: $("#contrato_dia_limite").val() || 0, desconto_vencimento: numeroBr($("#contrato_desconto").val()),
@@ -82,7 +104,15 @@ $(async function () {
     $("#contrato_tipo_receb").html(`<option value="">Escolha</option>${opcoesTipo(atual)}`);
     // As parcelas já gravadas passam a oferecer todos os tipos
     $("#tb_parcelas .parcelas_tipo_recebimento").each(function () { const v = $(this).val(); $(this).html(opcoesTipo(v)); });
-    $("#contrato_periodicidade").on("change", function () { $("#grupo_contrato_dia2").toggleClass("d-none", this.value !== "Q"); });
+    $("#contrato_periodicidade").on("change", function () {
+        $("#grupo_contrato_dia2").toggleClass("d-none", this.value !== "Q");
+        // Como o desktop: o segundo dia sugerido é o dia de vencimento + 15
+        const dia = parseInt($("#contrato_dia").val(), 10);
+        if (this.value === "Q" && !$("#contrato_dia2").val() && dia) $("#contrato_dia2").val(Math.min(dia + 15, 30));
+    });
+    $("#contrato_inicio, #contrato_fim, #contrato_periodicidade, #contrato_dia, #contrato_dia2, #contrato_tipo_receb").on("change input", function () {
+        if (String($(this).val() ?? "").trim() !== "") $(this).removeClass("is-invalid");
+    });
     $("#btnGerarParcelasContrato").on("click", gerarParcelas);
     $(document).on("click", "[data-busca-contrato]", function () { escolher($(this).data("busca-contrato")); });
     $("#contrato_tipo_receb").on("change", function () { $("#tb_parcelas .parcelas_tipo_recebimento").val(this.value); });

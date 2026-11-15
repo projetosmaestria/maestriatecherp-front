@@ -833,6 +833,8 @@ function SalvarValidaCampos() {
   // Ordem de serviço pode ser salva sem pagamento (definido ao finalizar)
   // OS não tem forma de pagamento; o contrato usa a periodicidade (as parcelas vêm da vigência)
   if (!["3", "4"].includes($("#tipo_venda").val())) exigir("#forma_pagamento_id", "#forma_pagamento", "Forma de pagamento");
+  // Contrato: vigência, periodicidade, dia de vencimento e tipo de recebimento (general/sales/contrato_form.js)
+  if ($("#tipo_venda").val() === "4" && typeof window.pendenciasContrato === "function") pendencias.push(...window.pendenciasContrato());
 
   // Intermediadores (presença 2 a 9): só quando os campos estão ligados para a empresa (campos parametrizados)
   if ($("#indicador_presenca").val() >= 2) {
@@ -851,6 +853,9 @@ function SalvarValidaCampos() {
     }).then(() => {
       if (primeiro.length) {
         primeiro[0].scrollIntoView({ behavior: "smooth", block: "center" });
+        // Foco no primeiro pendente: o próprio campo ou, nos campos de busca (span), o botão da lupa
+        const alvo = primeiro.is("input, select, textarea, button") ? primeiro : primeiro.closest(".input-group").find("button").first();
+        setTimeout(() => alvo.trigger("focus"), 300);
       }
     });
   }

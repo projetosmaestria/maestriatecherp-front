@@ -466,6 +466,9 @@ button.indicador.ativo { border-color: #3b82f6; box-shadow: inset 3px 0 0 #3b82f
 .pd-linha { display: flex; justify-content: space-between; gap: .75rem; font-size: .9rem; padding: .12rem 0; }
 .pd-linha > span:first-child { color: #64748b; flex-shrink: 0; }
 .pd-linha > span:last-child { text-align: right; min-width: 0; overflow-wrap: anywhere; }
+/* Linha de item (descrição longa): a descrição quebra e o valor fica inteiro à direita */
+.pd-linha.pd-linha-item > span:first-child { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.pd-linha.pd-linha-item > span:last-child { flex: 0 0 auto; white-space: nowrap; }
 .pd-contato { display: flex; align-items: center; gap: .4rem; font-size: .92rem; padding: .15rem 0; overflow-wrap: anywhere; }
 .pd-contato .fa-fw { color: #64748b; }
 .pd-indicadores { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }

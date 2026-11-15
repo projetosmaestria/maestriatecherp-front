@@ -70,7 +70,11 @@ $periodo = $k->periodicidade ?? 'M';
                 <div class="form-group"><label class="obrigatorio" for="contrato_dia">Dia de vencimento</label><input type="number" min="1" max="31" class="form-control" id="contrato_dia" value="<?= $v('dia_vencimento') ?>"></div>
             </div>
             <div class="col-6 col-md-3 <?= $periodo === 'Q' ? '' : 'd-none' ?>" id="grupo_contrato_dia2">
-                <div class="form-group"><label for="contrato_dia2">2º dia (quinzenal)</label><input type="number" min="1" max="31" class="form-control" id="contrato_dia2"></div>
+                <div class="form-group">
+                    <label class="obrigatorio" for="contrato_dia2">2º dia (quinzenal)</label>
+                    <input type="number" min="1" max="31" class="form-control" id="contrato_dia2" value="<?= $v('dia_vencimento_2') ?>">
+                    <small class="ajuda">O outro dia de vencimento do mês. Sugestão: o dia de vencimento + 15.</small>
+                </div>
             </div>
             <div class="col-6 col-md-3">
                 <div class="form-group">

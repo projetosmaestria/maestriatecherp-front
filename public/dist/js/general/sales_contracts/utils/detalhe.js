@@ -19,6 +19,8 @@ const TITULOS = {
 const ASSINATURA = { ENVIADO: ["Aguardando assinatura", "info"], ASSINADO: ["Assinado", "success"], RECUSADO: ["Recusado", "danger"], CANCELADO: ["Assinatura cancelada", "secondary"], ERRO: ["Erro no envio", "danger"] };
 const textoValido = (t) => (/[\p{L}\p{N}]/u.test(String(t ?? "")) ? String(t).trim() : "");
 const linha = (rotulo, valor) => (valor ? `<div class="pd-linha"><span>${rotulo}</span><span>${valor}</span></div>` : "");
+// Item: a descrição quebra em várias linhas e o valor fica sempre inteiro à direita (.pd-linha-item em telas.css)
+const linhaItem = (rotulo, valor) => `<div class="pd-linha pd-linha-item"><span>${rotulo}</span><span>${valor}</span></div>`;
 
 function corStatus(bgr) {
     const n = parseInt(bgr, 10);
@@ -71,8 +73,8 @@ export function desenharResumo(d) {
     const nome = textoValido(d.cliente_nome) || `Cliente ${d.cliente_codigo}`;
     const titulo = `Contrato ${escapar(d.codigo)}`;
     const subtitulo = `${escapar(nome)}<br>${selos}`;
-    const itensHtml = [...d.itens.map((i) => linha(`${escapar(textoValido(i.descricao) || `Produto ${i.produto}`)} <small class="text-muted">· ${qtd(i.quantidade)} ${escapar(i.unidade || "")}</small>`, `<span class="grid-numero">${moeda(i.total)}</span>`)),
-        ...d.servicos.map((s) => linha(`${escapar(textoValido(s.descricao) || `Serviço ${s.servico}`)} <small class="text-muted">· serviço</small>`, `<span class="grid-numero">${moeda(s.total)}</span>`))].join("")
+    const itensHtml = [...d.itens.map((i) => linhaItem(`${escapar(textoValido(i.descricao) || `Produto ${i.produto}`)} <small class="text-muted">· ${qtd(i.quantidade)} ${escapar(i.unidade || "")}</small>`, `<span class="grid-numero">${moeda(i.total)}</span>`)),
+        ...d.servicos.map((s) => linhaItem(`${escapar(textoValido(s.descricao) || `Serviço ${s.servico}`)} <small class="text-muted">· serviço</small>`, `<span class="grid-numero">${moeda(s.total)}</span>`))].join("")
         || '<p class="text-muted mb-0">Sem itens.</p>';
     const adendos = (k.adendos || []).map((a) => `<a href="${base()}/sales/details_view/${a.codigo}" class="badge badge-light border mr-1">${escapar(a.codigo)} · ${moeda(a.total)}</a>`).join("");
     const status = d.status_nome ? `${corSt ? `<i class="fas fa-circle mr-1" style="color:${corSt}"></i>` : ""}${escapar(d.status_nome)}` : "";
