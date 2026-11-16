@@ -209,6 +209,9 @@ const FORA_DO_TESTE = [
   { rota: 'crm/stock_evolution', modulo: 6, nome: 'Evolução do estoque', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
 ];
 
+// Listagens dos módulos contratados à parte instalados ao lado do front (rotas_modulos.js): sem o módulo, nada muda
+ROTAS.push(...require('./rotas_modulos')());
+
 module.exports = ROTAS;
 // Telas do menu que têm grid-padrao mas não são listagens (não entram no teste); o levantar.js as ignora
 module.exports.FORA_DO_TESTE = FORA_DO_TESTE;

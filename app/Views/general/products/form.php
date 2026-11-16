@@ -333,6 +333,9 @@ $secao = function (string $id, string $titulo, string $resumo, string $corpo) {
                     <?php if (!empty($produtoModulo['secao'])): ?>
                         <?= view($produtoModulo['secao'], ['secao' => $secao, 'leitura' => $leitura, 'bloqueio' => $bloqueio, 'method' => $method], ['saveData' => false]) ?>
                     <?php endif ?>
+                    <?php if (!empty($produtoModulo['estilo'])): ?>
+                        <link rel="stylesheet" href="<?= modulo_arquivo_url($nomeModulo, $produtoModulo['estilo']) ?>">
+                    <?php endif ?>
                     <?php if (!empty($produtoModulo['script'])): ?>
                         <script type="module" src="<?= modulo_arquivo_url($nomeModulo, $produtoModulo['script']) ?>"></script>
                     <?php endif ?>

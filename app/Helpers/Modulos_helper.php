@@ -65,15 +65,27 @@ if (!function_exists('modulos_recurso')) {
     }
 }
 
-/** URL de um arquivo estático do módulo (pasta web/public dele), com a versão pela data do arquivo. */
-if (!function_exists('modulo_arquivo_url')) {
-    function modulo_arquivo_url(string $nome, string $caminho): string
+/**
+ * Caminho (relativo à base do site) de um arquivo estático do módulo (pasta web/public dele), com a versão pela data do
+ * arquivo. Serve para a lista $styles do template (que aplica base_url()), ex.: o CSS das telas do módulo no <head>.
+ */
+if (!function_exists('modulo_arquivo_caminho')) {
+    function modulo_arquivo_caminho(string $nome, string $caminho): string
     {
         $modulo = ModulosInstalados::porNome($nome);
         $caminho = ltrim($caminho, '/');
         $arquivo = $modulo ? $modulo['pasta'] . '/public/' . $caminho : '';
         $versao = $arquivo !== '' && is_file($arquivo) ? filemtime($arquivo) : time();
-        return base_url('modulos/arquivo/' . rawurlencode($nome) . '/' . $caminho) . '?v=' . $versao;
+        return 'modulos/arquivo/' . rawurlencode($nome) . '/' . $caminho . '?v=' . $versao;
+    }
+}
+
+/** URL de um arquivo estático do módulo (pasta web/public dele), com a versão pela data do arquivo. */
+if (!function_exists('modulo_arquivo_url')) {
+    function modulo_arquivo_url(string $nome, string $caminho): string
+    {
+        [$rota, $versao] = explode('?', modulo_arquivo_caminho($nome, $caminho), 2);
+        return base_url($rota) . '?' . $versao;
     }
 }
 

@@ -103,6 +103,9 @@
                                     <div class="tab-pane fade" id="tab-modulo-<?= esc($nomeModulo, 'attr') ?>" role="tabpanel" aria-labelledby="tab-modulo-<?= esc($nomeModulo, 'attr') ?>-tab" data-empresa="<?= esc((string) $id, 'attr') ?>" data-modulo="<?= esc($nomeModulo, 'attr') ?>">
                                         <?= !empty($abaModulo['view']) ? view($abaModulo['view'], ['empresa' => $id], ['saveData' => false]) : '' ?>
                                     </div>
+                                    <?php if (!empty($abaModulo['estilo'])): ?>
+                                        <link rel="stylesheet" href="<?= modulo_arquivo_url($nomeModulo, $abaModulo['estilo']) ?>">
+                                    <?php endif ?>
                                     <?php if (!empty($abaModulo['script'])): ?>
                                         <script type="module" src="<?= modulo_arquivo_url($nomeModulo, $abaModulo['script']) ?>"></script>
                                     <?php endif ?>

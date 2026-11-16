@@ -17,12 +17,16 @@ namespace App\Libraries;
  *       'rotas'     => fn ($routes) => ...,   // rotas, dentro do grupo com os filtros auth e modulo (app/Config/Routes.php)
  *       'menu'      => 'Modulos\Exemplo\Views\menu',   // view do menu lateral (recebe $controller)
  *       'permissoes'=> ['NNNN' => [...]],     // grupos para permissoes_grupos() (mesmo formato)
- *       'produto'   => ['secao' => view, 'script' => 'js/produto.js'],          // seção no formulário de produto
- *       'parametros_empresa' => ['titulo', 'icone', 'view', 'script'],          // aba em Empresas > Parâmetros da empresa
+ *       'produto'   => ['secao' => view, 'script' => 'js/produto.js', 'estilo' => 'css/x.css'], // seção no formulário de produto
+ *       'parametros_empresa' => ['titulo', 'icone', 'view', 'script', 'estilo'],                  // aba em Empresas > Parâmetros da empresa
+ *       'pendencias' => ['nome' => 'Exemplo', 'consultar' => [...], 'reprocessar' => [...], 'excluir' => [...]], // Pendências de integração
+ *                                                                                                 // (códigos que liberam a tela e os botões)
  *   ];
  *
  * Arquivos estáticos do módulo (JS e CSS) ficam em <pasta>/web/public e saem por modulos/arquivo/<nome>/<caminho>
- * (App\Controllers\ModulosArquivo; URL por modulo_arquivo_url()).
+ * (App\Controllers\ModulosArquivo; URL por modulo_arquivo_url()). O 'estilo' das seções e abas é o CSS do módulo que a tela
+ * do SAX Web carrega junto (por cima de telas.css + telas_nova.css); nas telas do próprio módulo, o controller põe o CSS em
+ * $styles com modulo_arquivo_caminho(), para ele sair no <head>.
  *
  * A pasta vem de MODULOS_DIR (relativa à raiz do front ou absoluta; padrão ../saxweb-modulos). Sem a pasta, sem módulos:
  * o SAX Web funciona igual. Módulo com erro fica de fora (com o erro no log).

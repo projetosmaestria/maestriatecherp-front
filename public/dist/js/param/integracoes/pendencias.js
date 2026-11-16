@@ -7,8 +7,8 @@ import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 
 /*
  * Parâmetros e Configurações > Pendências de integração (fila pendencias_integracao do SAX desktop).
- * Grid com seleção múltipla; "Enviar de novo" (433.108) e "Excluir" (433.112) só para as do ProJuris (a API recusa as
- * demais). Filtros na tela e filtro avançado, guardados no sessionStorage; colunas escolhidas pelo usuário
+ * Grid com seleção múltipla; "Enviar de novo" (433.108) e "Excluir" (433.112) só para as do ProJuris e as dos módulos
+ * contratados à parte, com as permissões de cada módulo (a API recusa as demais e a seleção que mistura integrações). Filtros na tela e filtro avançado, guardados no sessionStorage; colunas escolhidas pelo usuário
  * (GET /grid_preferencia/pendencias_integracao); exportação XLSX/CSV (com as colunas da grid) e PDF no servidor com
  * todos os filtrados.
  */
@@ -180,7 +180,7 @@ async function reprocessar() {
     if (!r.ok) return avisarErroApi(r, "Não foi possível enviar");
     const erros = (r.dados.itens || []).filter((x) => !x.ok);
     if (erros.length) {
-        Swal.fire({ icon: "warning", title: r.dados.message, html: `<ul class="text-left small mb-0">${erros.map((x) => `<li>Título ${escapar(x.titulo)}: ${escapar(x.mensagem)}</li>`).join("")}</ul>` });
+        Swal.fire({ icon: "warning", title: r.dados.message, html: `<ul class="text-left small mb-0">${erros.map((x) => `<li>${x.titulo !== undefined ? `Título ${escapar(x.titulo)}` : `Pendência ${escapar(x.id)}`}: ${escapar(x.mensagem)}</li>`).join("")}</ul>` });
     } else {
         toastr.success(r.dados.message);
     }
@@ -194,7 +194,7 @@ async function excluir() {
     if (!ids.length || $("#btnExcluir").is("[data-sem-permissao]")) return;
     const c = await Swal.fire({
         icon: "warning", title: `Excluir ${ids.length} pendência(s)?`,
-        html: '<p class="small mb-0">Os títulos não serão mais enviados ao ProJuris por elas (ex.: o que já foi feito à mão no ProJuris). O título no SAX não é alterado.</p>',
+        html: '<p class="small mb-0">Elas saem da fila e não são mais enviadas (ex.: o que já foi resolvido à mão na outra plataforma). O registro no SAX não é alterado.</p>',
         showCancelButton: true, confirmButtonText: "Excluir", cancelButtonText: "Cancelar", confirmButtonColor: "#dc3545",
     });
     if (!c.isConfirmed) return;

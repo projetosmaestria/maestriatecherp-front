@@ -209,6 +209,25 @@ class UserLog extends BaseController
         'conciliacao_manual_conciliadora' => ['nome' => 'Vínculos manuais da Conciliadora', 'tela' => null],
         'cad_extratobanco_linhas' => ['nome' => 'Linhas de extrato bancário', 'tela' => null],
     ];
+
+    /**
+     * Cadastros do log: os do SAX Web e os dos módulos contratados à parte licenciados, que declaram no web/modulo.php
+     * 'cadastros' => ['tabela' => ['nome' => ..., 'tela' => 'rota/do/registro/']] (os do SAX Web prevalecem).
+     */
+    public static function cadastros(): array
+    {
+        $lista = self::CADASTROS;
+        if (function_exists('modulos_licenciados')) {
+            foreach (modulos_licenciados() as $modulo) {
+                foreach ((array) ($modulo['cadastros'] ?? []) as $tabela => $def) {
+                    if (is_string($tabela) && is_array($def) && !isset($lista[$tabela]) && !empty($def['nome'])) {
+                        $lista[$tabela] = ['nome' => (string) $def['nome'], 'tela' => (string) ($def['tela'] ?? '')];
+                    }
+                }
+            }
+        }
+        return $lista;
+    }
     private const ACOES = ['I' => 'Inclusão', 'A' => 'Alteração', 'E' => 'Exclusão'];
     private const ORDENACOES = ['data_hora', 'apelido', 'tabela', 'acao', 'registro_id'];
 
@@ -254,7 +273,7 @@ class UserLog extends BaseController
         $this->context['styles'] = $this->styles;
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
-        $this->context['cadastros'] = self::CADASTROS;
+        $this->context['cadastros'] = self::cadastros();
         return view('param/user_log/index', $this->context);
     }
 
@@ -278,7 +297,7 @@ class UserLog extends BaseController
             'data_fim'    => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $this->request->getGet('data_fim')) ? $this->request->getGet('data_fim') : '',
             'usuario_id'  => (string) (int) $this->request->getGet('usuario_id'),
             'usuario'     => trim((string) $this->request->getGet('usuario')),
-            'tabela'      => array_key_exists((string) $this->request->getGet('tabela'), self::CADASTROS) ? (string) $this->request->getGet('tabela') : '',
+            'tabela'      => array_key_exists((string) $this->request->getGet('tabela'), self::cadastros()) ? (string) $this->request->getGet('tabela') : '',
             'acao'        => array_key_exists((string) $this->request->getGet('acao'), self::ACOES) ? (string) $this->request->getGet('acao') : '',
         ];
         $ordem = in_array($this->request->getGet('ordem'), self::ORDENACOES, true) ? $this->request->getGet('ordem') : 'data_hora';
@@ -320,7 +339,7 @@ class UserLog extends BaseController
                 self::dataHora($l->data_hora),
                 ['texto' => $l->apelido, 'sub' => $l->ip ? 'IP ' . $l->ip : ''],
                 self::ACOES[$l->acao] ?? $l->acao,
-                ['texto' => (self::CADASTROS[$l->tabela]['nome'] ?? $l->tabela) . ' nº ' . $l->registro_id, 'sub' => self::descricao($l->resumo)],
+                ['texto' => (self::cadastros()[$l->tabela]['nome'] ?? $l->tabela) . ' nº ' . $l->registro_id, 'sub' => self::descricao($l->resumo)],
                 $this->textoAlteracoes($l),
             ], $dados->data);
             return $exportacao->pdf($arquivo, 'Log de usuários', $colunas, $linhas, $descricaoFiltros, 'landscape');
@@ -330,7 +349,7 @@ class UserLog extends BaseController
         $linhas = [['Data/hora', 'Usuário', 'Código do usuário', 'IP', 'Ação', 'Cadastro', 'Código do registro', 'Descrição', 'Campo', 'Antes', 'Depois']];
         foreach ($dados->data as $l) {
             $base = [self::dataHora($l->data_hora), $l->apelido, $l->usuario_id, $l->ip, self::ACOES[$l->acao] ?? $l->acao,
-                self::CADASTROS[$l->tabela]['nome'] ?? $l->tabela, $l->registro_id, self::descricao($l->resumo)];
+                self::cadastros()[$l->tabela]['nome'] ?? $l->tabela, $l->registro_id, self::descricao($l->resumo)];
             $alteracoes = $l->alteracoes ?: [(object) ['rotulo' => '', 'de' => '', 'para' => '']];
             foreach ($alteracoes as $c) {
                 $linhas[] = array_merge($base, [$c->rotulo, $c->de, $c->para]);
@@ -366,7 +385,7 @@ class UserLog extends BaseController
             $partes[] = 'Usuário: ' . ($filtros['usuario'] !== '' ? $filtros['usuario'] : $filtros['usuario_id']);
         }
         if ($filtros['tabela'] !== '') {
-            $partes[] = 'Cadastro: ' . self::CADASTROS[$filtros['tabela']]['nome'];
+            $partes[] = 'Cadastro: ' . self::cadastros()[$filtros['tabela']]['nome'];
         }
         if ($filtros['acao'] !== '') {
             $partes[] = 'Ação: ' . self::ACOES[$filtros['acao']];
