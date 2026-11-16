@@ -368,6 +368,9 @@ $presencaSel = fn($codigo) => ($presencaAtual !== null && (int) $presencaAtual =
                                     <input type="hidden" id="transacao_gravada" value="<?= $transacaoGravada ? (int) $transacaoGravada->codigo : '' ?>" data-nome="<?= esc($transacaoGravada->nome ?? '') ?>">
                                     <input type="hidden" id="filial_gravada" value="<?= isset($venda->filial) ? esc((string) $venda->filial->codigo) : '' ?>">
                                     <input type="hidden" id="tipo_venda" value="<?= esc($tipoVenda ?? '1') ?>">
+                                    <?php /* Pedido aprovado: só dados gerais (a API recusa itens e parcelas); versão para a alteração simultânea */ ?>
+                                    <input type="hidden" id="modo_edicao" value="<?= ($edicao ?? 'completo') === 'dados_gerais' ? 'dados_gerais' : 'completo' ?>">
+                                    <input type="hidden" id="versao" value="<?= esc($registro->versao ?? '') ?>">
                                     <small class="ajuda d-block" id="transacao_ajuda"></small>
                                 </div>
 

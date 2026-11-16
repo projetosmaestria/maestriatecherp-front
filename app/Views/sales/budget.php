@@ -309,6 +309,8 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
             <input type="hidden" id="codigo" name="codigo" value="<?= $novo ? '' : esc($venda->codigo) ?>">
             <input type="hidden" id="tipo_venda" value="<?= $tipoVenda ?>">
             <input type="hidden" id="modo_edicao" value="<?= $soDadosGerais ? 'dados_gerais' : 'completo' ?>">
+            <?php /* Versão do registro (GET /pedidos_venda/:id): vai no PUT para a API recusar se outra pessoa alterou */ ?>
+            <input type="hidden" id="versao" value="<?= esc($registro->versao ?? '') ?>">
             <input type="hidden" id="data_cadastro" name="data_cadastro" value="<?= esc($dataCadastro) ?>">
             <input type="hidden" id="hora_cadastro" name="hora_cadastro" value="<?= esc($horaCadastro) ?>">
             <input type="hidden" id="decimal_prod_unit" value="<?= $filial ? $filial->decimal_prod_unit : '2' ?>">

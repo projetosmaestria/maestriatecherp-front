@@ -1,6 +1,7 @@
 import { api_get } from "../helpers/api/get.js";
 import { api_post } from "../helpers/api/post.js";
 import { api_put } from "../helpers/api/put.js";
+import { tratarConflitoVenda, versaoDoFormulario } from "../helpers/conflito_venda.js";
 import { api_requisicao, avisarErroApi } from "../helpers/api/requisicao.js";
 import { Impostos, lerItens, ativarCalculo } from "./sales_modules/impostos.js";
 import {
@@ -1115,6 +1116,8 @@ async function Salvar(situacao = "EA") {
   // Pedido aprovado: só os dados gerais, gravados por general/sales/formulario_venda.js
   if ($("#modo_edicao").val() === "dados_gerais") return;
   if (situacao === "AI" && $("#salvar_finalizar_btn").is("[data-sem-permissao]")) return;
+  // Alteração simultânea: depois do 409, o salvar fica bloqueado até recarregar (helpers/conflito_venda.js)
+  if (window.formularioVendaConflito) return;
   $("#salvar_btn").attr("disabled", true);
   $("#salvar_btn").html(
     '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Salvando...'
@@ -1272,6 +1275,8 @@ async function Salvar(situacao = "EA") {
       servicos,
       parcelas,
     };
+    // Versão lida ao abrir: a API recusa (409) se outra pessoa alterou o registro enquanto ele estava aberto aqui
+    if (pedido.codigo != "" && versaoDoFormulario()) pedido.versao = versaoDoFormulario();
     if ($("#status").val() != undefined) pedido.status = $("#status").val();
     if ($("#tecnico_id").val() != undefined)
       pedido.tecnico_orcamento_os_id = $("#tecnico_id").val();
@@ -1283,6 +1288,7 @@ async function Salvar(situacao = "EA") {
     RestaurarBotoesSalvar();
 
     if (!resposta.ok) {
+      if (await tratarConflitoVenda(resposta)) return;
       const erros = resposta.dados && Array.isArray(resposta.dados.erros) ? resposta.dados.erros : null;
       if (resposta.status === 422 && erros) {
         const escapar = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
