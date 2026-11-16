@@ -183,7 +183,10 @@ class Integracoes extends BaseController
     /** GET param/integracoes/pendencias — Pendências de integração (fila do desktop; reprocessar/excluir as do ProJuris). */
     public function pendencias()
     {
-        if (!self::algumaPermissao(['433.108', '433.112', '1014.01'])) {
+        // Módulos contratados à parte com pendências de integração ('pendencias' no web/modulo.php: api, nome e as permissões
+        // de consultar, reprocessar e excluir as dele, conferidas de novo pela API)
+        $modulos = self::pendenciasDosModulos();
+        if (!self::algumaPermissao(array_merge(['433.108', '433.112', '1014.01'], $modulos['consultar']))) {
             // Abrir a tela vale com qualquer uma das três; o aviso mostra a de enviar e cita as outras
             session()->setFlashdata('error_permissao', aviso_permissao('433.108')
                 . '<br><small>Também abrem esta tela: Excluir Pendências ProJuris (433.112) ou Parâmetros das integrações (1014.01).</small>');
@@ -192,8 +195,9 @@ class Integracoes extends BaseController
         }
         $this->context['pagetitle'] = 'Pendências de integração';
         $this->context['api_inicial'] = preg_match('/^[A-Z0-9_]{1,30}$/', (string) $this->request->getGet('api')) ? (string) $this->request->getGet('api') : '';
-        $this->context['bloqueio_reprocessar'] = bloqueio_permissao('433.108');
-        $this->context['bloqueio_excluir'] = bloqueio_permissao('433.112');
+        $this->context['bloqueio_reprocessar'] = self::bloqueioAlguma(array_merge(['433.108'], $modulos['reprocessar']));
+        $this->context['bloqueio_excluir'] = self::bloqueioAlguma(array_merge(['433.112'], $modulos['excluir']));
+        $this->context['integracoes_web'] = array_merge(['ProJuris'], $modulos['nomes']);
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
         // Filtro avançado: escolha de campos e valores com busca (select2)
         $this->styles[] = '/plugins/select2/css/select2.min.css';
@@ -209,6 +213,23 @@ class Integracoes extends BaseController
         );
         $this->scripts_m[] = '/dist/js/param/integracoes/pendencias.js';
         return $this->tela('param/integracoes/pendencias');
+    }
+
+    /**
+     * Pendências dos módulos licenciados ('pendencias' no web/modulo.php de cada um).
+     * @return array{nomes: string[], consultar: string[], reprocessar: string[], excluir: string[]}
+     */
+    private static function pendenciasDosModulos(): array
+    {
+        $r = ['nomes' => [], 'consultar' => [], 'reprocessar' => [], 'excluir' => []];
+        foreach (modulos_recurso('pendencias') as $p) {
+            $r['nomes'][] = (string) ($p['nome'] ?? $p['modulo']['rotulo'] ?? '');
+            foreach (['consultar', 'reprocessar', 'excluir'] as $acao) {
+                $r[$acao] = array_merge($r[$acao], array_map('strval', (array) ($p[$acao] ?? [])));
+            }
+        }
+        $r['nomes'] = array_values(array_filter($r['nomes']));
+        return $r;
     }
 
     /**

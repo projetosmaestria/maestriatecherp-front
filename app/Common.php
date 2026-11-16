@@ -26,3 +26,6 @@ require_once __DIR__ . '/Helpers/Empresa_helper.php';
 
 // Tamanho das letras do usuário (aplicado no <html> pelos templates).
 require_once __DIR__ . '/Helpers/Fonte_helper.php';
+
+// Módulos contratados à parte instalados ao lado do front (licença, menu, telas): ver App\Libraries\ModulosInstalados.
+require_once __DIR__ . '/Helpers/Modulos_helper.php';

@@ -167,6 +167,14 @@ $versaoJs = @filemtime(FCPATH . 'dist/js/pages/modulos_novo.js');
                         <span class="so-desktop-item"><i class="fas <?= $icone ?>" aria-hidden="true"></i><?= esc($nome) ?></span>
                     <?php endforeach ?>
                 </div>
+                <?php if (!empty($nao_contratados)): ?>
+                    <div class="so-desktop">
+                        <span class="so-desktop-titulo">Módulo não contratado (fale com a XKEY):</span>
+                        <?php foreach ($nao_contratados as [$nome, $icone]): ?>
+                            <span class="so-desktop-item"><i class="fas <?= esc($icone, 'attr') ?>" aria-hidden="true"></i><?= esc($nome) ?></span>
+                        <?php endforeach ?>
+                    </div>
+                <?php endif ?>
             </section>
             <section class="bloco" id="bloco_atalhos" aria-labelledby="titulo_atalhos">
                 <div class="bloco-cabecalho">

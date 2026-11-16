@@ -24,7 +24,7 @@
                 <div class="form-group">
                     <label for="departamento">Departamento</label>
                     <select id="departamento" class="form-control" <?= $bloqueio ?>><option value="">Sem departamento</option></select>
-                    <div class="ajuda">Departamento do SAX (cadastro de departamentos). No Food, agrupa as estações da cozinha e define o que cada usuário vê na tela da cozinha.</div>
+                    <div class="ajuda">Departamento do SAX (cadastro de departamentos). Agrupa as células por departamento e define quais células cada usuário do departamento vê.</div>
                 </div>
             </div>
         </div>

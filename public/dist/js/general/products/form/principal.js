@@ -9,11 +9,17 @@ import { iniciarPrecos, coletarPrecos, coletarEdicoesPreco, aplicarNivel } from 
 import { iniciarFotos } from "./fotos.js";
 import { iniciarBeneficios, coletarBeneficios } from "./beneficios.js";
 import { iniciarFornecedores, coletarFornecedores } from "./fornecedores.js";
-import { iniciarEstrutura, coletarEstrutura, perguntarCustoComposicao } from "./estrutura.js";
+import { iniciarEstrutura, coletarEstrutura, perguntarCustoComposicao, linhasDaEstrutura } from "./estrutura.js";
 import { abrirTelaFiltrada, condicaoEm } from "../../../helpers/acoes_registro.js";
 
 let alterado = false;
 const marcarAlterado = () => (alterado = true);
+
+/**
+ * Módulos contratados à parte (saxweb-modulos) com seção no formulário: o script do módulo, carregado pela view, se registra
+ * em window.SAX_EXTENSOES.produto com { iniciar(contexto), coletar(pendencias) → campos, camposEstrutura }.
+ */
+const extensoesProduto = () => (window.SAX_EXTENSOES && window.SAX_EXTENSOES.produto) || [];
 
 // Campos simples da tela (id = nome na API)
 const TEXTOS = ["descricao", "descr_reduz", "num_fabricante", "num_original", "outro_cod", "msg_produto", "observacoes", "observacoes2", "observacoes3", "aplicacao", "descricao_ecommerce", "informacao_html", "url_video"];
@@ -257,6 +263,7 @@ function coletar(pendencias) {
     dados.beneficios = coletarBeneficios(pendencias);
     dados.fornecedores = coletarFornecedores(pendencias);
     dados.estrutura = coletarEstrutura(pendencias);
+    extensoesProduto().forEach((e) => { if (typeof e.coletar === "function") Object.assign(dados, e.coletar(pendencias) || {}); });
     return dados;
 }
 
@@ -374,6 +381,10 @@ export function iniciarFormulario(modo) {
             lista: produto ? produto.estrutura || [] : [], modo, produto: produto ? produto.codigo : 0, descricao: produto ? produto.descricao : "",
             alterou: marcarAlterado, casasQuantidade: regras.casas_qtde, casasUnitario: regras.casas_unit, ocultos: produto ? !!produto.custos_ocultos : $("#form-cadastro").data("ver-custos") === 0,
             usadoEm: produto ? produto.usado_em : 0,
+        });
+        // Módulos contratados à parte: preenchem a seção deles e acompanham a estrutura
+        extensoesProduto().forEach((e) => {
+            if (typeof e.iniciar === "function") e.iniciar({ produto, modo, leitura, alterou: marcarAlterado, estrutura: linhasDaEstrutura });
         });
         // Sem permissão de preços (009.17 ou 009.22): nível e desconto máximo ficam para consulta (a API confere de novo)
         if (!podePrecos && modo === "edit") $("#nivel, #usar_desc").prop("disabled", true);

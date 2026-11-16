@@ -54,6 +54,14 @@
                                     <i class="fas fa-store mr-1"></i> Loja de integrações
                                 </a>
                             </li>
+                            <?php // Abas dos módulos contratados à parte (saxweb-modulos), só com a licença da empresa
+                            foreach (modulos_recurso('parametros_empresa') as $nomeModulo => $abaModulo): ?>
+                                <li class="nav-item">
+                                    <a class="nav-link" id="tab-modulo-<?= esc($nomeModulo, 'attr') ?>-tab" data-toggle="pill" href="#tab-modulo-<?= esc($nomeModulo, 'attr') ?>" role="tab" aria-controls="tab-modulo-<?= esc($nomeModulo, 'attr') ?>" aria-selected="false">
+                                        <i class="fas <?= esc($abaModulo['icone'] ?? $abaModulo['modulo']['icone'], 'attr') ?> mr-1"></i> <?= esc($abaModulo['titulo'] ?? $abaModulo['modulo']['rotulo']) ?>
+                                    </a>
+                                </li>
+                            <?php endforeach ?>
                         </ul>
                     </div>
                     <div class="card-body">
@@ -89,6 +97,19 @@
                                         </div>
                                     </div>
                                 </div>
+
+                                <?php // Abas dos módulos contratados à parte: a view do módulo (com a empresa em data-empresa) e o script dele
+                                foreach (modulos_recurso('parametros_empresa') as $nomeModulo => $abaModulo): ?>
+                                    <div class="tab-pane fade" id="tab-modulo-<?= esc($nomeModulo, 'attr') ?>" role="tabpanel" aria-labelledby="tab-modulo-<?= esc($nomeModulo, 'attr') ?>-tab" data-empresa="<?= esc((string) $id, 'attr') ?>" data-modulo="<?= esc($nomeModulo, 'attr') ?>">
+                                        <?= !empty($abaModulo['view']) ? view($abaModulo['view'], ['empresa' => $id], ['saveData' => false]) : '' ?>
+                                    </div>
+                                    <?php if (!empty($abaModulo['estilo'])): ?>
+                                        <link rel="stylesheet" href="<?= modulo_arquivo_url($nomeModulo, $abaModulo['estilo']) ?>">
+                                    <?php endif ?>
+                                    <?php if (!empty($abaModulo['script'])): ?>
+                                        <script type="module" src="<?= modulo_arquivo_url($nomeModulo, $abaModulo['script']) ?>"></script>
+                                    <?php endif ?>
+                                <?php endforeach ?>
 
                                 <!-- ABA: LOJA DE INTEGRAÇÕES (página própria; a Conciliadora foi para o menu Integrações) -->
                                 <div class="tab-pane fade" id="tab-integracoes" role="tabpanel" aria-labelledby="tab-integracoes-tab">
