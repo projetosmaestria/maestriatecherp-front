@@ -77,6 +77,7 @@ class UserLog extends BaseController
         'regras_fcp' => ['nome' => 'Regras de FCP', 'tela' => 'general/fcp_rules/view/'],
         'regras_ipi_ii' => ['nome' => 'Regras de IPI e II', 'tela' => 'general/ipi_rules/view/'],
         'regras_icms' => ['nome' => 'Regras de ICMS', 'tela' => 'general/icms_rules/view/'],
+        'regra_icms_cte' => ['nome' => 'Regras de ICMS do CT-e', 'tela' => 'general/cte_icms_rules/view/'],
         'regras_cfop' => ['nome' => 'Regras de CFOP', 'tela' => 'general/cfop_rules/view/'],
         'regras_contribprev' => ['nome' => 'Regras de contribuição previdenciária', 'tela' => 'general/social_security_rules/view/'],
         'regra_ibscbs' => ['nome' => 'Regras de IBS e CBS', 'tela' => 'general/ibs_cbs_rules/view/'],
