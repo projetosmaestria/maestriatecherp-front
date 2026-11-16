@@ -658,6 +658,7 @@ if (!function_exists('permissoes_grupos')) {
             '1020' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Municipais &gt; 1020 - Regras de tributação do ISS', 'objeto' => 'regras de ISS'],
             '034' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Estaduais &gt; 034 - Regras de tributação do ICMS', 'objeto' => 'regras de ICMS'],
             '036' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 036 - Regras de aplicação de CFOPs', 'objeto' => 'regras de CFOP'],
+            '378' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 378 - Regras Contribuição Previdenciária s/Receita Bruta', 'objeto' => 'regras de contribuição previdenciária'],
             '357' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 357 - Regras de tributação do IPI e II', 'objeto' => 'regras de IPI e II'],
             '716' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 716 - Regras IBS/CBS', 'objeto' => 'regras de IBS e CBS'],
             '391' => [

@@ -490,7 +490,7 @@
 			</li>
 
 			<!-- Tributações -->
-			<?php $menu_tributacoes_open = in_array($controller, ["\App\Controllers\General\Tax_class", "\App\Controllers\General\Camex", "\App\Controllers\General\Gnre_revenues", "\App\Controllers\General\Gnre_products", "\App\Controllers\General\Gnre_details", "\App\Controllers\General\Gnre_extra_fields", "\App\Controllers\General\Gnre_documents","\App\Controllers\General\Cfop_rules", "\App\Controllers\General\Icms_rules", "\App\Controllers\General\Iss_rules", "\App\Controllers\General\Fcp_rules", "\App\Controllers\General\Ipi_rules", "\App\Controllers\General\Ibs_cbs_rules", "\App\Controllers\General\Anp_table", "\App\Controllers\General\Cest_table"]); ?>
+			<?php $menu_tributacoes_open = in_array($controller, ["\App\Controllers\General\Tax_class", "\App\Controllers\General\Camex", "\App\Controllers\General\Gnre_revenues", "\App\Controllers\General\Gnre_products", "\App\Controllers\General\Gnre_details", "\App\Controllers\General\Gnre_extra_fields", "\App\Controllers\General\Gnre_documents","\App\Controllers\General\Cfop_rules", "\App\Controllers\General\Social_security_rules", "\App\Controllers\General\Icms_rules", "\App\Controllers\General\Iss_rules", "\App\Controllers\General\Fcp_rules", "\App\Controllers\General\Ipi_rules", "\App\Controllers\General\Ibs_cbs_rules", "\App\Controllers\General\Anp_table", "\App\Controllers\General\Cest_table"]); ?>
 			<li class="nav-item <?= $menu_tributacoes_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_tributacoes_open ? 'active' : '' ?>">
 					<i class="fas fa-balance-scale nav-icon"></i>
@@ -558,6 +558,12 @@
 						<a <?= bloqueio_permissao('036.01') ?> href="<?= base_url('general/cfop_rules') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Cfop_rules") ? 'active' : '' ?>">
 							<i class="fas fa-list-ol nav-icon"></i>
 							<p>Regras de CFOP</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('378.01') ?> href="<?= base_url('general/social_security_rules') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Social_security_rules") ? 'active' : '' ?>">
+							<i class="fas fa-landmark nav-icon"></i>
+							<p>Regras de previdência</p>
 						</a>
 					</li>
 					<li class="nav-item">

@@ -361,6 +361,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('cfop_rules/edit/(:num)', 'Cfop_rules::edit/$1');
         $routes->get('cfop_rules/view/(:num)', 'Cfop_rules::view/$1');
         $routes->get('cfop_rules/exportar/(:alpha)', 'Cfop_rules::exportar/$1');
+        $routes->get('social_security_rules', 'Social_security_rules::index');
+        $routes->get('social_security_rules/create', 'Social_security_rules::create');
+        $routes->get('social_security_rules/edit/(:num)', 'Social_security_rules::edit/$1');
+        $routes->get('social_security_rules/view/(:num)', 'Social_security_rules::view/$1');
+        $routes->get('social_security_rules/exportar/(:alpha)', 'Social_security_rules::exportar/$1');
         $routes->get('icms_rules', 'Icms_rules::index');
         $routes->get('icms_rules/create', 'Icms_rules::create');
         $routes->get('icms_rules/edit/(:num)', 'Icms_rules::edit/$1');
