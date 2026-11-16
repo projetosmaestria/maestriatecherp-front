@@ -69,7 +69,7 @@ function desenharPeriodo() {
 function desenharCalculos() {
     if (modo === "create") {
         let soma = 0;
-        $("#lista_imoveis tbody tr").each(function () {
+        $("#lista_imoveis .linha-imovel").each(function () {
             const valor = numero($(this).find(".valor-imovel").val());
             const { calculado } = calcular(valor);
             if (valor > 0) soma += calculado;
@@ -104,24 +104,27 @@ function desenharImoveis() {
     const $lista = $("#lista_imoveis");
     if (!locacao) { $lista.addClass("text-muted small").text("Escolha antes a locação."); return; }
     if (!locacao.imoveis.length) { $lista.addClass("text-muted small").text("A locação não tem imóvel cadastrado."); return; }
+    // Linhas em grade (e não tabela): no celular cada imóvel vira um bloco, sem rolagem para o lado
     const linhas = locacao.imoveis.map((i, n) => `
-        <tr data-imovel="${i.imovel}" data-tipo="${i.tipo_imovel}">
-            <td><label for="valor_imovel_${n}" class="mb-0 font-weight-normal">${escapar(nomeDoImovel(i))}</label></td>
-            <td style="min-width:150px"><input type="number" id="valor_imovel_${n}" class="form-control form-control-sm text-right valor-imovel" min="0.01" max="99999999.99" step="0.01" inputmode="decimal" placeholder="0,00" aria-label="Faturamento do período de ${escapar(nomeDoImovel(i))}"></td>
-            <td class="text-center">
-                <div class="form-check d-inline-block">
-                    <input type="checkbox" class="form-check-input position-static repassar-imovel" id="repassar_imovel_${n}" aria-label="Repassar ao proprietário o valor de ${escapar(nomeDoImovel(i))}">
+        <div class="row align-items-center border-bottom py-2 mx-0 linha-imovel" data-imovel="${i.imovel}" data-tipo="${i.tipo_imovel}">
+            <div class="col-12 col-md-4 px-1 mb-1 mb-md-0"><label for="valor_imovel_${n}" class="mb-0 nome-imovel">${escapar(nomeDoImovel(i))}</label></div>
+            <div class="col-7 col-md-3 px-1"><input type="number" id="valor_imovel_${n}" class="form-control text-right valor-imovel" min="0.01" max="99999999.99" step="0.01" inputmode="decimal" placeholder="Faturamento (R$)"></div>
+            <div class="col-5 col-md-2 px-1 text-md-center">
+                <div class="custom-control custom-checkbox d-inline-block">
+                    <input type="checkbox" class="custom-control-input repassar-imovel" id="repassar_imovel_${n}">
+                    <label class="custom-control-label" for="repassar_imovel_${n}">Repassar</label>
                 </div>
-            </td>
-            <td class="text-right calculado-imovel"><span class="grid-subtitulo">—</span></td>
-        </tr>`).join("");
+            </div>
+            <div class="col-12 col-md-3 px-1 mt-1 mt-md-0 text-md-right"><span class="d-md-none text-muted small">Valor calculado: </span><span class="calculado-imovel"><span class="grid-subtitulo">—</span></span></div>
+        </div>`).join("");
     $lista.removeClass("text-muted small").html(`
-        <div class="table-responsive">
-            <table class="table table-sm grid-padrao mb-1">
-                <thead><tr><th>Imóvel</th><th class="text-right">Faturamento do período (R$)</th><th class="text-center" title="Repassar o valor calculado ao proprietário do imóvel">Repassar</th><th class="text-right">Valor calculado</th></tr></thead>
-                <tbody>${linhas}</tbody>
-                <tfoot><tr><td colspan="3" class="text-right">Soma do valor calculado</td><td class="text-right"><b id="soma_calculado" class="grid-numero">${moeda(0)}</b></td></tr></tfoot>
-            </table>
+        <div class="row d-none d-md-flex border-bottom py-2 mx-0 small text-muted font-weight-bold">
+            <div class="col-md-4 px-1">Imóvel</div><div class="col-md-3 px-1 text-right">Faturamento do período (R$)</div>
+            <div class="col-md-2 px-1 text-center" title="Repassar o valor calculado ao proprietário do imóvel">Repassar ao proprietário</div><div class="col-md-3 px-1 text-right">Valor calculado</div>
+        </div>
+        ${linhas}
+        <div class="d-flex justify-content-between justify-content-md-end py-2 px-1" style="gap:1rem">
+            <span>Soma do valor calculado</span><b id="soma_calculado" class="grid-numero">${moeda(0)}</b>
         </div>`);
     desenharCalculos();
 }
@@ -246,11 +249,11 @@ function validar() {
     if (!$("#data_refer").val()) pendentes.push({ campo: "#data_refer", texto: "Data de referência" });
     const valorOk = (v) => v > 0 && v <= 99999999.99;
     if (modo === "create") {
-        const preenchidos = $("#lista_imoveis tbody tr").filter(function () { return $(this).find(".valor-imovel").val() !== ""; });
+        const preenchidos = $("#lista_imoveis .linha-imovel").filter(function () { return $(this).find(".valor-imovel").val() !== ""; });
         if (locacao && !preenchidos.length) pendentes.push({ campo: ".valor-imovel:first", texto: "Faturamento do período de pelo menos um imóvel" });
         preenchidos.each(function () {
             const $campo = $(this).find(".valor-imovel");
-            if (!valorOk(numero($campo.val()))) pendentes.push({ campo: `#${$campo.attr("id")}`, texto: `${$(this).find("label").first().text()}: faturamento maior que zero (até 99.999.999,99)` });
+            if (!valorOk(numero($campo.val()))) pendentes.push({ campo: `#${$campo.attr("id")}`, texto: `${$(this).find(".nome-imovel").text()}: faturamento maior que zero (até 99.999.999,99)` });
         });
     } else {
         if (!$("#imovel").val()) pendentes.push({ campo: "#imovel", texto: "Imóvel da locação" });
@@ -269,7 +272,7 @@ function validar() {
 
 /** Itens da inclusão: os imóveis com faturamento informado. */
 function itensDaInclusao() {
-    return $("#lista_imoveis tbody tr").filter(function () { return $(this).find(".valor-imovel").val() !== ""; }).map(function () {
+    return $("#lista_imoveis .linha-imovel").filter(function () { return $(this).find(".valor-imovel").val() !== ""; }).map(function () {
         return {
             imovel: Number($(this).data("imovel")),
             tipo_imovel: String($(this).data("tipo") || "B"),
