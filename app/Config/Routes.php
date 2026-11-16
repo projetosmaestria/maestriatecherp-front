@@ -955,6 +955,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('lease_extras/create', 'Lease_extras::create');
         $routes->get('lease_extras/edit/(:num)', 'Lease_extras::edit/$1');
         $routes->get('lease_extras/view/(:num)', 'Lease_extras::view/$1');
+        $routes->get('store_billings', 'Store_billings::index');
+        $routes->get('store_billings/create', 'Store_billings::create');
+        $routes->get('store_billings/edit/(:num)', 'Store_billings::edit/$1');
+        $routes->get('store_billings/view/(:num)', 'Store_billings::view/$1');
+        $routes->get('store_billings/exportar/(:alpha)', 'Store_billings::exportar/$1');
         $routes->get('lease_extras/exportar/(:alpha)', 'Lease_extras::exportar/$1');
         $routes->get('expired_leases', 'Expired_leases::index');
         $routes->get('expired_leases/exportar/(:alpha)', 'Expired_leases::exportar/$1');

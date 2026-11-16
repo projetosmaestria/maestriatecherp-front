@@ -1761,7 +1761,7 @@
 				['Contratos de locação', 'fa-file-contract', [
 					['Lista de locações', 'fa-list', 'realty/leases', '449.01', '\App\Controllers\Realty\Leases'],
 					['Lançamentos extras da locação', 'fa-plus-circle', 'realty/lease_extras', '451.01', '\App\Controllers\Realty\Lease_extras'],
-					['Faturamento de loja', 'fa-store'],
+					['Faturamento de loja', 'fa-store', 'realty/store_billings', '452.01', '\App\Controllers\Realty\Store_billings'],
 					['Contratos de locação vencidos', 'fa-calendar-times', 'realty/expired_leases', '453.01', '\App\Controllers\Realty\Expired_leases'],
 					['Reajuste anual de aluguel', 'fa-chart-line'],
 				]],
