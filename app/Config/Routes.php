@@ -450,6 +450,23 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('provider_credits/edit/(:num)', 'Provider_credits::edit/$1');
         $routes->get('provider_credits/view/(:num)', 'Provider_credits::view/$1');
         $routes->get('provider_credits/exportar/(:alpha)', 'Provider_credits::exportar/$1');
+
+        // Financeiro > Cartões corporativos (1035): Cartões, Compras e Faturas
+        $routes->get('corporate_cards', 'Corporate_cards::index');
+        $routes->get('corporate_cards/create', 'Corporate_cards::create');
+        $routes->get('corporate_cards/edit/(:num)', 'Corporate_cards::edit/$1');
+        $routes->get('corporate_cards/view/(:num)', 'Corporate_cards::view/$1');
+        $routes->get('corporate_cards/exportar/(:alpha)', 'Corporate_cards::exportar/$1');
+        $routes->get('corporate_card_purchases', 'Corporate_card_purchases::index');
+        $routes->get('corporate_card_purchases/create', 'Corporate_card_purchases::create');
+        $routes->get('corporate_card_purchases/edit/(:num)', 'Corporate_card_purchases::edit/$1');
+        $routes->get('corporate_card_purchases/view/(:num)', 'Corporate_card_purchases::view/$1');
+        $routes->get('corporate_card_purchases/exportar/(:alpha)', 'Corporate_card_purchases::exportar/$1');
+        $routes->get('corporate_card_purchases/comprovante/(:num)/(:num)', 'Corporate_card_purchases::comprovante/$1/$2');
+        $routes->get('corporate_card_invoices', 'Corporate_card_invoices::index');
+        $routes->get('corporate_card_invoices/view/(:num)', 'Corporate_card_invoices::view/$1');
+        $routes->get('corporate_card_invoices/exportar/(:alpha)', 'Corporate_card_invoices::exportar/$1');
+        $routes->get('corporate_card_invoices/pdf/(:num)', 'Corporate_card_invoices::pdf/$1');
         $routes->get('issued_checks', 'Issued_checks::index');
         $routes->get('issued_checks/create', 'Issued_checks::create');
         $routes->get('issued_checks/edit/(:num)', 'Issued_checks::edit/$1');

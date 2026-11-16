@@ -1439,6 +1439,42 @@
 				</ul>
 			</li>
 
+			<!-- Cartões corporativos (cartão de crédito da empresa, a pagar; permissão 1035) -->
+			<?php $menu_open = in_array($controller, [
+				"\App\Controllers\Financial\Corporate_cards",
+				"\App\Controllers\Financial\Corporate_card_purchases",
+				"\App\Controllers\Financial\Corporate_card_invoices",
+			]); ?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-credit-card"></i>
+					<p>
+						Cartões corporativos
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1035.01') ?> href="<?= base_url('financial/corporate_cards') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Corporate_cards") ? 'active' : '' ?>">
+							<i class="far fa-credit-card nav-icon"></i>
+							<p>Cartões</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1035.01') ?> href="<?= base_url('financial/corporate_card_purchases') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Corporate_card_purchases") ? 'active' : '' ?>">
+							<i class="fas fa-shopping-bag nav-icon"></i>
+							<p>Compras</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1035.01') ?> href="<?= base_url('financial/corporate_card_invoices') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Corporate_card_invoices") ? 'active' : '' ?>">
+							<i class="fas fa-file-invoice-dollar nav-icon"></i>
+							<p>Faturas</p>
+						</a>
+					</li>
+				</ul>
+			</li>
+
 			<!-- Utilitários (Financeiro > Utilitários do desktop) -->
 			<?php
 			$utilitarios = [

@@ -471,6 +471,23 @@ if (!function_exists('permissoes_grupos')) {
                     '07' => ['emitir relatórios das remessas', 'Relatórios'],
                 ],
             ],
+            // Financeiro > Cartões corporativos (Cartões, Compras e Faturas; criada pelo SAX Web)
+            '1035' => [
+                'caminho' => 'Aba Financeiro &gt; Pagamentos &gt; 1035 - Cartões corporativos',
+                'objeto' => 'os cartões corporativos',
+                'funcoes' => [
+                    '01' => ['consultar os cartões corporativos, as compras e as faturas', 'Consultar'],
+                    '02' => ['cadastrar cartões corporativos', 'Novo'],
+                    '03' => ['alterar cartões corporativos e os portadores', 'Alterar'],
+                    '04' => ['excluir cartões corporativos e compras', 'Excluir'],
+                    '05' => ['emitir relatórios e exportar os cartões corporativos', 'Relatórios'],
+                    '06' => ['lançar e alterar compras no cartão corporativo', 'Lançar compras'],
+                    '07' => ['fechar, reabrir e lançar encargos e estornos nas faturas do cartão', 'Fechar e reabrir faturas'],
+                    '08' => ['pagar e estornar o pagamento das faturas do cartão', 'Pagar faturas'],
+                    '09' => ['conferir a fatura pelo arquivo do banco (OFX/CSV)', 'Conferir fatura (OFX/CSV)'],
+                    '10' => ['ver e lançar compras de outros portadores', 'Ver compras de todos os portadores'],
+                ],
+            ],
             // Financeiro > Cadastros > Projetos (obras) (o desktop não tem permissão para o cadastro de projetos)
             '1023' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 1023 - Projetos (obras)', 'objeto' => 'projetos (obras)'],
             // Financeiro > Cadastros > Atividades do projeto (o desktop não confere permissão na tela de atividades)

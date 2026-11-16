@@ -62,6 +62,10 @@ class UserLog extends BaseController
         'motivo_reprovacao' => ['nome' => 'Alçadas: motivos de reprovação', 'tela' => 'financial/approval_levels?aba=motivos&abrir='],
         'cred_clie' => ['nome' => 'Créditos de clientes', 'tela' => 'financial/client_credits/view/'],
         'cred_forn' => ['nome' => 'Créditos de fornecedores', 'tela' => 'financial/provider_credits/view/'],
+        // Financeiro > Cartões corporativos
+        'cartao_corporativo' => ['nome' => 'Cartões corporativos', 'tela' => 'financial/corporate_cards/view/'],
+        'cartao_compra' => ['nome' => 'Compras no cartão corporativo', 'tela' => 'financial/corporate_card_purchases/view/'],
+        'cartao_fatura' => ['nome' => 'Faturas do cartão corporativo', 'tela' => 'financial/corporate_card_invoices/view/'],
         'tip_rece' => ['nome' => 'Tipos de pagamento/recebimento', 'tela' => 'financial/receipt_type/view/'],
         'grupo_usuario' => ['nome' => 'Grupos de usuários', 'tela' => 'general/user_groups/view/'],
         'cad_motorista' => ['nome' => 'Motoristas', 'tela' => 'general/drivers/view/'],
