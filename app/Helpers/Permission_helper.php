@@ -273,6 +273,8 @@ if (!function_exists('permissoes_grupos')) {
             '450' => ['caminho' => 'Aba Imobiliária &gt; Contratos &gt; 448 - Contrato de Administração &gt; 450 - Extras Contrato Administração', 'objeto' => 'lançamentos extras do proprietário'],
             // Imobiliária > Contratos de locação > Lançamentos extras da locação (no desktop: 451 - Extras Contrato de Locação)
             '451' => ['caminho' => 'Aba Imobiliária &gt; Contratos &gt; 449 - Contrato de Locação &gt; 451 - Extras Contrato de Locação', 'objeto' => 'lançamentos extras da locação'],
+            // Imobiliária > Contratos de locação > Faturamento de loja (no desktop: 452 - Faturamento de Loja)
+            '452' => ['caminho' => 'Aba Imobiliária &gt; Contratos &gt; 449 - Contrato de Locação &gt; 452 - Faturamento de Loja', 'objeto' => 'o faturamento de loja'],
             // Imobiliária > Contratos de locação (no desktop: 449 - Contrato de Locação) e as ações do menu Mais ações
             '449' => [
                 'caminho' => 'Aba Imobiliária &gt; Contratos &gt; 449 - Contrato de Locação',
