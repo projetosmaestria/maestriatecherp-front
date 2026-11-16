@@ -44,6 +44,7 @@ function desenhar(d) {
             linha("Ciclo", `Fecha dia ${escapar(c.dia_fechamento)} · vence dia ${escapar(c.dia_vencimento)}`),
             linha("Comprovante", c.comprovante_obrigatorio === "S" ? "Obrigatório para fechar a fatura" : "Opcional"),
             linha("Acima do limite", c.limite_acao === "B" ? "Bloqueia a compra" : "Só avisa"),
+            linha("Aprovação por alçada", c.aprovacao_alcada === "F" ? "Pela fatura" : "A cada título (compra)"),
         ].join("")),
         bloco("Portadores", portadores ? `<ul class="mb-0 pl-3">${portadores}</ul>` : '<span class="text-muted">Nenhum portador.</span>'),
         bloco("Faturas recentes", faturas || '<span class="text-muted">Nenhuma fatura ainda.</span>'),

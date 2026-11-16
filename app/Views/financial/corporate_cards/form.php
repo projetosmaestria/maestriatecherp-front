@@ -170,6 +170,16 @@ $titulo = ['create' => 'Novo cartão corporativo', 'edit' => 'Editar cartão cor
                                 </select>
                             </div>
                         </div>
+                        <div class="col-12 col-md-8">
+                            <div class="form-group">
+                                <label for="aprovacao_alcada">Aprovação por alçada</label>
+                                <select id="aprovacao_alcada" class="form-control" data-segmentos <?= $bloqueio ?>>
+                                    <option value="T" selected data-rotulo="A cada compra">A cada título (compra)</option>
+                                    <option value="F" data-rotulo="Pela fatura">Pela fatura</option>
+                                </select>
+                                <div class="ajuda">Vale quando a empresa usa a aprovação de pagamentos por alçada. A cada título: cada compra, encargo e tarifa entra na aprovação, e a fatura fechada também. Pela fatura: as compras do cartão ficam fora da aprovação e só o título da fatura fechada passa por ela.</div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

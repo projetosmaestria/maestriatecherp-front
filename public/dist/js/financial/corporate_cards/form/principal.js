@@ -172,6 +172,7 @@ function coletar() {
         data_inicio: v("#data_inicio") || "",
         comprovante_obrigatorio: v("#comprovante_obrigatorio") || "N",
         limite_acao: v("#limite_acao") || "A",
+        aprovacao_alcada: v("#aprovacao_alcada") === "F" ? "F" : "T",
         ativo: v("#ativo") || "S",
         plano_compras: v("#plano_compras") || "",
         plano_juros: v("#plano_juros") || "",
@@ -274,6 +275,7 @@ async function carregar() {
     $("#data_inicio").val(d.data_inicio || "");
     $("#comprovante_obrigatorio").val(d.comprovante_obrigatorio === "S" ? "S" : "N");
     $("#limite_acao").val(d.limite_acao === "B" ? "B" : "A");
+    $("#aprovacao_alcada").val(d.aprovacao_alcada === "F" ? "F" : "T");
     $("#ativo").val(d.ativo === "N" ? "N" : "S");
     ["plano_compras", "plano_juros", "plano_iof", "plano_multa", "plano_tarifa", "centro_custo"].forEach((c) => definirSelect(`#${c}`, d[c]));
     $("#observacao").val(d.observacao || "");
