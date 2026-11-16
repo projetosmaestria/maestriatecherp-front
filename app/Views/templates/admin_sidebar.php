@@ -1763,7 +1763,7 @@
 					['Lançamentos extras da locação', 'fa-plus-circle', 'realty/lease_extras', '451.01', '\App\Controllers\Realty\Lease_extras'],
 					['Faturamento de loja', 'fa-store', 'realty/store_billings', '452.01', '\App\Controllers\Realty\Store_billings'],
 					['Contratos de locação vencidos', 'fa-calendar-times', 'realty/expired_leases', '453.01', '\App\Controllers\Realty\Expired_leases'],
-					['Reajuste anual de aluguel', 'fa-chart-line'],
+					['Reajuste anual de aluguel', 'fa-chart-line', 'realty/rent_adjustments', '454.01', '\App\Controllers\Realty\Rent_adjustments'],
 				]],
 				['Ordens de faturamento', 'fa-file-invoice-dollar', [
 					['Aluguéis', 'fa-home'],

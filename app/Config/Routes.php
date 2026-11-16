@@ -963,6 +963,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('lease_extras/exportar/(:alpha)', 'Lease_extras::exportar/$1');
         $routes->get('expired_leases', 'Expired_leases::index');
         $routes->get('expired_leases/exportar/(:alpha)', 'Expired_leases::exportar/$1');
+        $routes->get('rent_adjustments', 'Rent_adjustments::index');
+        $routes->get('rent_adjustments/create', 'Rent_adjustments::create');
+        $routes->get('rent_adjustments/edit/(:num)', 'Rent_adjustments::edit/$1');
+        $routes->get('rent_adjustments/view/(:num)', 'Rent_adjustments::view/$1');
+        $routes->get('rent_adjustments/exportar/(:alpha)', 'Rent_adjustments::exportar/$1');
+        $routes->get('rent_adjustments/relatorio/(:num)', 'Rent_adjustments::relatorio/$1');
         $routes->get('activity_branches', 'Activity_branches::index');
         $routes->get('activity_branches/create', 'Activity_branches::create');
         $routes->get('activity_branches/edit/(:num)', 'Activity_branches::edit/$1');
