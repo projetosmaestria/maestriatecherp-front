@@ -38,28 +38,118 @@ async function gravar(rota, corpo, titulo) {
 
 // ---------- confirmação ----------
 
-/** Pergunta como tratar a diferença de valor (nunca quita sem perguntar). Devolve { diferenca, vencimento_restante } ou null. */
-async function escolherDiferenca(l, devido) {
-    const dif = Math.round((l.valor - devido) * 100) / 100;
-    if (dif > 0) {
-        const r = await Swal.fire({
-            icon: "question", title: `O banco tem ${moeda(dif)} a mais`,
-            html: `Linha ${escapar(l.descricao)}: ${moeda(l.valor)} · título: ${moeda(devido)}.<br>Como lançar a diferença no título?`,
-            input: "radio", inputOptions: { juros: "Juros", multa: "Multa" }, inputValue: "juros", showCancelButton: true, confirmButtonText: "Confirmar", cancelButtonText: "Cancelar",
-        });
-        return r.isConfirmed ? { diferenca: r.value } : null;
+const r2 = (v) => Math.round((Number(v) || 0) * 100) / 100;
+const numCampo = (sel) => { const v = parseFloat(String($(sel).val() || "").replace(",", ".")); return Number.isFinite(v) ? r2(v) : 0; };
+
+/**
+ * Revisão da diferença entre o banco e o título (nunca quita sem perguntar), como a tela antiga "Ajustar" e a baixa do
+ * desktop: mostra o título (valor, desconto, juros, multa e outros valores já gravados), deixa o usuário repartir a
+ * diferença entre desconto, juros, multa e outros valores (acréscimo, só no título a receber) e confere o total com o
+ * banco. Se o banco pagou menos que o total ajustado, o restante pode ficar num título novo (baixa parcial).
+ * Devolve { ajuste: { desconto, juros, multa, acrescimo }, diferenca?: "parcial", vencimento_restante? } ou null.
+ */
+async function escolherDiferenca(l, devido, codigoTitulo) {
+    const t = titulos(l);
+    let tit = null;
+    if (codigoTitulo) {
+        try {
+            const d = await consultar(`/conciliacao_bancaria/titulos?tipo=${t.pr}&codigo=${encodeURIComponent(codigoTitulo)}`);
+            tit = d && d.data && d.data[0];
+        } catch (r) { await avisarErroApi(r, "Não foi possível ler o título"); return null; }
     }
+    if (!tit) tit = { codigo: codigoTitulo, documento: "", pessoa: "", vencimento: "", valor_titulo: r2(devido), desconto: 0, juros: 0, multa: 0, acrescimo: 0, valor: r2(devido) };
+    const receber = t.pr === "R";
+    const banco = r2(l.valor);
+    const difInicial = r2(banco - Number(tit.valor));
+    // Sugestão: a mais vira juros, a menos vira desconto (o usuário reparte como quiser)
+    const ini = { desconto: r2(tit.desconto), juros: r2(tit.juros), multa: r2(tit.multa), acrescimo: r2(tit.acrescimo) };
+    if (difInicial > 0) ini.juros = r2(ini.juros + difInicial); else ini.desconto = r2(ini.desconto - difInicial);
+    const campo = (id, rotulo, valor, sinal, ajuda) => `<div class="col-6 ${receber ? "col-md-3" : "col-md-4"} mb-2">
+            <label class="small mb-1" for="${id}">${sinal} ${rotulo}</label>
+            <input type="number" id="${id}" class="form-control form-control-sm text-right conc-ajuste" step="0.01" min="0" value="${valor.toFixed(2)}" inputmode="decimal">
+            ${ajuda ? `<small class="ajuda d-block">${ajuda}</small>` : ""}
+        </div>`;
+    const linhaResumo = (rot, id, cls = "") => `<div class="d-flex justify-content-between ${cls}"><span>${rot}</span><span id="${id}" class="grid-numero"></span></div>`;
+    const vencRest = l.sugestao && l.sugestao.vencimento && l.sugestao.vencimento > hoje() ? l.sugestao.vencimento : (tit.vencimento && tit.vencimento > hoje() ? tit.vencimento : hoje());
     const r = await Swal.fire({
-        icon: "question", title: `O banco tem ${moeda(-dif)} a menos`,
-        html: `Linha ${escapar(l.descricao)}: ${moeda(l.valor)} · título: ${moeda(devido)}.<br>Como tratar a diferença?
-            <div class="text-left mt-3">
-                <div class="custom-control custom-radio"><input type="radio" id="dif_desconto" name="dif" value="desconto" class="custom-control-input" checked><label class="custom-control-label" for="dif_desconto">Desconto: quita o título com ${moeda(-dif)} de desconto</label></div>
-                <div class="custom-control custom-radio mt-1"><input type="radio" id="dif_parcial" name="dif" value="parcial" class="custom-control-input"><label class="custom-control-label" for="dif_parcial">Baixa parcial: o restante (${moeda(-dif)}) fica num título novo em aberto</label></div>
-                <div class="form-group mt-2 mb-0" id="grupo_venc_restante" style="display:none"><label class="small mb-1" for="venc_restante">Vencimento do restante</label><input type="date" id="venc_restante" class="form-control" value="${escapar(l.sugestao && l.sugestao.vencimento && l.sugestao.vencimento > hoje() ? l.sugestao.vencimento : hoje())}"></div>
-            </div>`,
-        didOpen: () => { $("input[name=dif]").on("change", () => $("#grupo_venc_restante").toggle($("#dif_parcial").is(":checked"))); },
+        title: "Revisar a diferença",
+        width: 720,
+        html: `<div class="text-left">
+            <div class="row small mb-2">
+                <div class="col-sm-6 mb-2"><div class="text-muted">Linha do extrato</div><strong>${escapar(l.descricao || "")}</strong><br>${dataBr(l.data)} · <strong>${moeda(banco)}</strong></div>
+                <div class="col-sm-6 mb-2"><div class="text-muted">Título ${t.nome}</div><strong>${escapar(tit.documento || String(tit.codigo || ""))}</strong>${tit.pessoa ? ` · ${escapar(tit.pessoa)}` : ""}<br>${tit.vencimento ? `vence ${dataBr(tit.vencimento)} · ` : ""}valor ${moeda(tit.valor_titulo)}</div>
+            </div>
+            <div class="row">
+                ${campo("aj_desconto", "Desconto", ini.desconto, "(−)")}
+                ${campo("aj_juros", "Juros", ini.juros, "(+)")}
+                ${campo("aj_multa", "Multa", ini.multa, "(+)")}
+                ${receber ? campo("aj_acrescimo", "Outros valores", ini.acrescimo, "(+)", "Acréscimos, tarifas, despesas") : ""}
+            </div>
+            <div class="small mb-2" id="aj_atalhos">Lançar a diferença que falta em:
+                ${[["juros", "Juros"], ["multa", "Multa"], ...(receber ? [["acrescimo", "Outros valores"]] : []), ["desconto", "Desconto"]].map(([k, n]) => `<button type="button" class="btn btn-link btn-sm p-0 ml-2 aj-atalho" data-campo="${k}">${n}</button>`).join("")}
+            </div>
+            <div class="border rounded p-2 small">
+                ${linhaResumo("Valor do título", "aj_r_valor")}
+                ${linhaResumo("(−) Desconto", "aj_r_desconto")}
+                ${linhaResumo("(+) Juros", "aj_r_juros")}
+                ${linhaResumo("(+) Multa", "aj_r_multa")}
+                ${receber ? linhaResumo("(+) Outros valores", "aj_r_acrescimo") : ""}
+                ${linhaResumo("<strong>Total ajustado</strong>", "aj_r_total", "border-top pt-1 mt-1 font-weight-bold")}
+                ${linhaResumo("Valor do banco", "aj_r_banco")}
+                <div id="aj_r_alerta" class="alert mb-0 mt-2 py-1 px-2"></div>
+            </div>
+            <div id="aj_parcial" class="mt-2" style="display:none">
+                <div class="custom-control custom-checkbox"><input type="checkbox" id="aj_usar_parcial" class="custom-control-input"><label class="custom-control-label" for="aj_usar_parcial" id="aj_parcial_rotulo">Baixa parcial</label></div>
+                <div class="form-group mt-2 mb-0" id="aj_grupo_venc" style="display:none"><label class="small mb-1" for="aj_venc_restante">Vencimento do restante</label><input type="date" id="aj_venc_restante" class="form-control form-control-sm" value="${escapar(vencRest)}"></div>
+            </div>
+        </div>`,
+        didOpen: () => {
+            const ler = () => ({ desconto: numCampo("#aj_desconto"), juros: numCampo("#aj_juros"), multa: numCampo("#aj_multa"), acrescimo: receber ? numCampo("#aj_acrescimo") : 0 });
+            const total = (a) => r2(Number(tit.valor_titulo) - a.desconto + a.juros + a.multa + a.acrescimo);
+            const atualizar = () => {
+                const a = ler();
+                const tot = total(a);
+                const resto = r2(banco - tot);
+                $("#aj_r_valor").text(moeda(tit.valor_titulo));
+                ["desconto", "juros", "multa", "acrescimo"].forEach((k) => $(`#aj_r_${k}`).text(moeda(a[k])));
+                $("#aj_r_total").text(moeda(tot));
+                $("#aj_r_banco").text(moeda(banco));
+                const $al = $("#aj_r_alerta").removeClass("alert-success alert-warning alert-danger");
+                if (Math.abs(resto) < 0.005) $al.addClass("alert-success").html('<i class="fas fa-check-circle mr-1"></i>O total ajustado fecha com o banco: o título é quitado.');
+                else if (resto > 0) $al.addClass("alert-danger").html(`<i class="fas fa-exclamation-triangle mr-1"></i>O banco tem ${moeda(resto)} a mais: lance em juros, multa${receber ? " ou outros valores" : ""}.`);
+                else $al.addClass("alert-warning").html(`<i class="fas fa-exclamation-triangle mr-1"></i>O banco tem ${moeda(-resto)} a menos: lance como desconto ou faça a baixa parcial.`);
+                $("#aj_parcial").toggle(resto <= -0.005);
+                $("#aj_parcial_rotulo").text(`Baixa parcial: o restante (${moeda(Math.max(-resto, 0))}) fica num título novo em aberto`);
+                $("#aj_grupo_venc").toggle(resto <= -0.005 && $("#aj_usar_parcial").is(":checked"));
+            };
+            $(".conc-ajuste").on("input change", atualizar);
+            $("#aj_usar_parcial").on("change", atualizar);
+            $(".aj-atalho").on("click", function () {
+                const k = $(this).data("campo");
+                const resto = r2(banco - total(ler()));
+                const $c = $(`#aj_${k}`);
+                const novo = r2(numCampo(`#aj_${k}`) + (k === "desconto" ? -resto : resto));
+                $c.val(Math.max(novo, 0).toFixed(2));
+                atualizar();
+            });
+            atualizar();
+            $("#aj_juros").trigger("focus");
+        },
         showCancelButton: true, confirmButtonText: "Confirmar", cancelButtonText: "Cancelar",
-        preConfirm: () => ({ diferenca: $("#dif_parcial").is(":checked") ? "parcial" : "desconto", vencimento_restante: $("#venc_restante").val() }),
+        preConfirm: () => {
+            const a = { desconto: numCampo("#aj_desconto"), juros: numCampo("#aj_juros"), multa: numCampo("#aj_multa"), acrescimo: receber ? numCampo("#aj_acrescimo") : 0 };
+            const negativo = Object.values(a).some((v) => v < 0);
+            const resto = r2(banco - r2(Number(tit.valor_titulo) - a.desconto + a.juros + a.multa + a.acrescimo));
+            const parcial = resto <= -0.005 && $("#aj_usar_parcial").is(":checked");
+            const pend = [];
+            if (negativo) pend.push("desconto, juros, multa e outros valores não podem ser negativos");
+            if (resto >= 0.005) pend.push(`faltam ${moeda(resto)} para fechar com o banco: lance em juros, multa${receber ? " ou outros valores" : ""}`);
+            if (resto <= -0.005 && !parcial) pend.push(`sobram ${moeda(-resto)}: lance como desconto ou marque a baixa parcial`);
+            if (parcial && !$("#aj_venc_restante").val()) pend.push("informe o vencimento do restante");
+            if (pend.length) { Swal.showValidationMessage(pend.join("; ") + "."); return false; }
+            if (!receber) delete a.acrescimo;
+            return parcial ? { ajuste: a, diferenca: "parcial", vencimento_restante: $("#aj_venc_restante").val() } : { ajuste: a };
+        },
     });
     return r.isConfirmed ? r.value : null;
 }
@@ -76,14 +166,14 @@ export async function confirmarLinhas(linhas) {
                 // No lote, só as sem diferença; as com diferença são revisadas uma a uma
                 continue;
             }
-            const escolha = await escolherDiferenca(l, Number(s.valor) || (l.valor - Number(s.diferenca)));
+            const escolha = await escolherDiferenca(l, Number(s.valor) || (l.valor - Number(s.diferenca)), s.codigo || s.id);
             if (!escolha) return;
             Object.assign(item, escolha);
         }
         itens.push(item);
     }
     const puladas = linhas.length - itens.length;
-    if (!itens.length) return Swal.fire({ icon: "info", title: "Revise uma a uma", text: "As linhas selecionadas têm diferença de valor: use o botão Revisar de cada uma para escolher juros, desconto ou baixa parcial." });
+    if (!itens.length) return Swal.fire({ icon: "info", title: "Revise uma a uma", text: "As linhas selecionadas têm diferença de valor: use o botão Revisar de cada uma para repartir a diferença em desconto, juros, multa e outros valores, ou fazer a baixa parcial." });
     if (linhas.length > 1) {
         const ok = await Swal.fire({
             icon: "question", title: `Confirmar ${itens.length} ${itens.length === 1 ? "linha" : "linhas"}?`,
@@ -119,7 +209,7 @@ async function usarEscolha(l, { tipo, id, devido, rotulo }) {
     if (tipo === "L") return confirmarCom(l, { acao: "lancamento", lancamento: id });
     const corpo = { acao: "titulos", titulos: [{ tipo: titulos(l).pr, codigo: id }] };
     if (devido !== undefined && Math.abs(l.valor - devido) >= 0.005) {
-        const escolha = await escolherDiferenca(l, devido);
+        const escolha = await escolherDiferenca(l, devido, id);
         if (!escolha) return;
         Object.assign(corpo, escolha);
     }
@@ -171,6 +261,20 @@ const campoBusca = (id, rotulo, obrigatorio = false) => `
         </div>
     </div>`;
 
+/** Empresa do título pelo nome (empresas liberadas ao usuário); a da conta vem marcada. */
+const campoEmpresa = (id, filialConta, ajuda) => {
+    const lista = (ctx.estado.empresas || []).slice();
+    if (filialConta && !lista.some((e) => String(e.codigo) === String(filialConta))) lista.unshift({ codigo: Number(filialConta), nome: "" });
+    return `<div class="form-group"><label for="${id}" class="obrigatorio">Empresa</label>
+        <select id="${id}" class="form-control">${lista.map((e) => `<option value="${e.codigo}" ${String(e.codigo) === String(filialConta) ? "selected" : ""}>${escapar(`${e.codigo} - ${e.nome || `Empresa ${e.codigo}`}`)}</option>`).join("")}</select>
+        <div class="ajuda">${ajuda}</div></div>`;
+};
+
+/** Projeto e atividade do título: só com o módulo de projetos do cliente (como o contas a pagar do desktop). */
+const camposProjeto = (prefixo) => (ctx.estado.projetos ? `
+    <div class="col-md-6">${campoBusca(`${prefixo}_projeto`, "Projeto")}</div>
+    <div class="col-md-6">${campoBusca(`${prefixo}_atividade`, "Atividade do projeto")}</div>` : "");
+
 const BUSCAS = {
     // Busca de cliente única do projeto (helpers/buscas/cliente.js)
     cliente: { ...configBuscaCliente({ titulo: "Cliente" }), texto: textoCliente },
@@ -179,6 +283,11 @@ const BUSCAS = {
     plano: { titulo: "Plano financeiro", endpoint: "/plano_financeiro/", params: { ativo: "S" }, placeholder: "Nome ou código", ordem: { campo: "nome", ordem: "asc" },
         item: (r) => ({ codigo: r.codigo, titulo: r.nome, selo: r.receita_despesa === "R" ? { texto: "Receita", cor: "success" } : r.receita_despesa === "D" ? { texto: "Despesa", cor: "danger" } : null }), texto: (r) => `${r.codigo} - ${r.nome}` },
     centro: { titulo: "Centro de custo", endpoint: "/centro_custo/", params: { ativo: "S" }, placeholder: "Nome ou código", ordem: { campo: "nome", ordem: "asc" }, item: (r) => ({ codigo: r.codigo, titulo: r.nome }), texto: (r) => `${r.codigo} - ${r.nome}` },
+    projeto: { titulo: "Projeto", endpoint: "/projeto/", params: { ativo: "S" }, placeholder: "Descrição ou código", ordem: { campo: "id_projeto", ordem: "desc" },
+        item: (r) => ({ codigo: r.id_projeto, titulo: r.descricao }), valor: (r) => r.id_projeto, texto: (r) => `${r.id_projeto} - ${r.descricao}` },
+    // Atividades do projeto escolhido no mesmo quadro (campo <prefixo>_projeto)
+    atividade: { titulo: "Atividade do projeto", endpoint: "/projeto_atividade/", placeholder: "Descrição ou código", ordem: { campo: "id_atividade", ordem: "desc" },
+        item: (r) => ({ codigo: r.id_atividade, titulo: r.descricao }), valor: (r) => r.id_atividade, texto: (r) => `${r.id_atividade} - ${r.descricao}` },
     tipo_recebimento: { titulo: "Tipo de pagamento", endpoint: "/tipo_recebimento/", params: { ativo: "S" }, placeholder: "Nome ou código", ordem: { campo: "nome", ordem: "asc" }, item: (r) => ({ codigo: r.codigo, titulo: r.nome }), texto: (r) => `${r.codigo} - ${r.nome}` },
 };
 
@@ -189,8 +298,19 @@ export function ligarBuscas($m) {
         const qual = $(`#${id}`).data("busca") || id.replace(/^(regra|novo|transf|plano_lanc)_/, "");
         const b = BUSCAS[qual];
         if (!b) return;
+        const prefixo = id.replace(/_[^_]+$/, "");
+        let extra = {};
+        if (qual === "atividade") {
+            const projeto = $(`#${prefixo}_projeto`).val();
+            if (!projeto) return Swal.fire({ icon: "info", title: "Escolha o projeto", text: "A atividade é escolhida dentro do projeto." });
+            extra = { titulo: `Atividades do projeto ${projeto}`, params: { id_projeto: projeto } };
+        }
         abrirBusca({
-            ...b, aoSelecionar: (r) => { $(`#${id}`).val(r.codigo); $(`#${id}_texto`).val(b.texto(r)); },
+            ...b, ...extra, aoSelecionar: (r) => {
+                $(`#${id}`).val(b.valor ? b.valor(r) : r.codigo); $(`#${id}_texto`).val(b.texto(r));
+                // Trocar o projeto limpa a atividade (que é do projeto anterior)
+                if (qual === "projeto") { $(`#${prefixo}_atividade`).val(""); $(`#${prefixo}_atividade_texto`).val(""); }
+            },
             aoLimpar: () => { $(`#${id}`).val(""); $(`#${id}_texto`).val(""); }, temValor: () => !!$(`#${id}`).val(),
         });
     });
@@ -224,7 +344,8 @@ function abrirNovo(l) {
             <div class="col-md-6">${campoBusca("novo_plano", "Plano financeiro", true)}</div>
             <div class="col-md-6">${campoBusca("novo_centro", "Centro de custo")}</div>
             <div class="col-md-6">${campoBusca("novo_tipo_recebimento", t.pr === "R" ? "Tipo de recebimento" : "Tipo de pagamento")}</div>
-            <div class="col-md-6"><div class="form-group"><label for="novo_filial">Empresa</label><input type="number" id="novo_filial" class="form-control" value="${escapar(conta.filial)}" min="1"><div class="ajuda">Empresa do título (a da conta, se não mudar).</div></div></div>
+            <div class="col-md-6">${campoEmpresa("novo_filial", conta.filial, "Empresa do título (a da conta, se não mudar).")}</div>
+            ${camposProjeto("novo")}
             <div class="col-12"><div class="form-group mb-0"><label for="novo_historico">Histórico</label><input type="text" id="novo_historico" class="form-control" value="${escapar(l.descricao)}"></div></div>
         </div>
         <p class="ajuda mt-2 mb-0">O título nasce com o valor e a data da linha do banco e já sai baixado e conciliado nesta conta.${l.cnpj_cpf ? ` CPF/CNPJ no extrato: <strong>${escapar(l.cnpj_cpf)}</strong>.` : ""}</p>`,
@@ -234,8 +355,55 @@ function abrirNovo(l) {
         return !!(await confirmarCom(l, { acao: "novo", novo: {
             pessoa: $m.find(`#${pessoa}`).val(), plano: $m.find("#novo_plano").val(), centro: $m.find("#novo_centro").val(), tipo_recebimento: $m.find("#novo_tipo_recebimento").val(),
             filial: $m.find("#novo_filial").val(), documento: $m.find("#novo_documento").val(), historico: $m.find("#novo_historico").val(),
+            projeto: $m.find("#novo_projeto").val() || "", atividade: $m.find("#novo_atividade").val() || "",
         } }, "Não foi possível criar o título"));
     });
+}
+
+/**
+ * Título novo em lote (ex.: várias "TAR PIX" do mesmo dia ou do mês): um título para cada linha marcada, com o valor e a
+ * data dela, já baixado e conciliado. Pessoa, plano, centro, tipo e empresa valem para todas; documento e histórico em
+ * branco ficam com os de cada linha. Tudo ou nada na API (a mesma confirmação da linha única, com várias linhas).
+ */
+function abrirNovoLote(selecionadasPendentes) {
+    const linhas = selecionadasPendentes.filter((l) => l.situacao_banco !== "P");
+    if (!linhas.length) return Swal.fire({ icon: "info", title: "Nenhuma linha pendente", text: "Marque as linhas pendentes que vão virar títulos novos." });
+    const tipos = [...new Set(linhas.map((l) => l.tipo))];
+    if (tipos.length > 1) return Swal.fire({ icon: "warning", title: "Entradas e saídas misturadas", text: "Marque só saídas (viram títulos a pagar) ou só entradas (viram títulos a receber)." });
+    if (linhas.length > 200) return Swal.fire({ icon: "warning", title: "Muitas linhas", text: "Crie até 200 títulos por vez." });
+    const t = titulos(linhas[0]);
+    const conta = ctx.contaAtual();
+    const total = linhas.reduce((s, l) => s + (Number(l.valor) || 0), 0);
+    const lista = tabela([["Data"], ["Descrição"], ["Valor", true]],
+        linhas.map((l) => `<tr><td>${dataBr(l.data)}</td><td>${escapar(l.descricao)}${l.documento ? `<div class="grid-subtitulo">doc. ${escapar(l.documento)}</div>` : ""}</td><td class="text-right">${moeda(l.valor)}</td></tr>`), "");
+    modalFormulario(`Novos títulos ${t.nome} (${linhas.length})`, `${linhas.length} ${linhas.length === 1 ? "linha" : "linhas"} · total ${moeda(total)} — um título para cada linha, criado, baixado e conciliado de uma vez`, `
+        <div class="conc-lote-lista mb-3" style="max-height:220px;overflow:auto">${lista}</div>
+        <div class="row">
+            <div class="col-md-6">${campoBusca(`novo_${t.pr === "R" ? "cliente" : "fornecedor"}`, t.pessoa, true)}</div>
+            <div class="col-md-6">${campoBusca("novo_plano", "Plano financeiro", true)}</div>
+            <div class="col-md-6">${campoBusca("novo_centro", "Centro de custo")}</div>
+            <div class="col-md-6">${campoBusca("novo_tipo_recebimento", t.pr === "R" ? "Tipo de recebimento" : "Tipo de pagamento")}</div>
+            <div class="col-md-6">${campoEmpresa("novo_filial", conta.filial, "Empresa dos títulos (a da conta, se não mudar).")}</div>
+            <div class="col-md-6"><div class="form-group"><label for="novo_documento">Documento</label><input type="text" id="novo_documento" class="form-control" maxlength="${t.pr === "R" ? 20 : 30}" placeholder="Em branco: o de cada linha"></div></div>
+            ${camposProjeto("novo")}
+            <div class="col-12"><div class="form-group mb-0"><label for="novo_historico">Histórico</label><input type="text" id="novo_historico" class="form-control" placeholder="Em branco: a descrição de cada linha"></div></div>
+        </div>
+        <p class="ajuda mt-2 mb-0">Cada título nasce com o valor e a data da sua linha do banco e já sai baixado e conciliado nesta conta. É tudo ou nada: se um não puder ser criado, nenhum é gravado.</p>`,
+    `Criar ${linhas.length} ${linhas.length === 1 ? "título" : "títulos"} e conciliar`, async ($m) => {
+        const pessoa = `novo_${t.pr === "R" ? "cliente" : "fornecedor"}`;
+        if (pendentes($m, [[pessoa, t.pessoa], ["novo_plano", "Plano financeiro"]])) return false;
+        const novo = {
+            pessoa: $m.find(`#${pessoa}`).val(), plano: $m.find("#novo_plano").val(), centro: $m.find("#novo_centro").val(), tipo_recebimento: $m.find("#novo_tipo_recebimento").val(),
+            filial: $m.find("#novo_filial").val(), documento: String($m.find("#novo_documento").val() || "").trim(), historico: String($m.find("#novo_historico").val() || "").trim(),
+            projeto: $m.find("#novo_projeto").val() || "", atividade: $m.find("#novo_atividade").val() || "",
+        };
+        const r = await gravar("/conciliacao_bancaria/confirmar", { conta: conta.codigo, itens: linhas.map((l) => ({ linha: l.codigo, acao: "novo", novo })) }, "Nenhum título foi criado");
+        if (!r) return false;
+        toastr.success(`${linhas.length} ${linhas.length === 1 ? "título criado" : "títulos criados"}, ${linhas.length === 1 ? "baixado e conciliado" : "baixados e conciliados"}.`, "Conciliação");
+        ctx.recarregar();
+        return true;
+    });
+    return undefined;
 }
 
 function abrirTransferencia(l) {
@@ -297,7 +465,7 @@ async function reconsiderar(linhas) {
 }
 
 async function desfazer(linhas) {
-    const lancou = linhas.some((l) => l.acao && l.acao !== "L");
+    const lancou = linhas.some((l) => l.acao && l.acao !== "L" && l.acao !== "J");
     const r = await Swal.fire({
         icon: "warning", title: `Desfazer ${linhas.length === 1 ? "a conciliação" : `${linhas.length} conciliações`}?`,
         html: `O lançamento volta a ficar não conciliado (saldo conciliado, cheque e comissão como no desktop) e a linha volta a pendente.
@@ -467,6 +635,7 @@ export function ligarAcoes(opcoes) {
         if (ign.length) return reconsiderar(ign);
         return undefined;
     });
+    $("#btnNovoSelecionadas").on("click", () => abrirNovoLote(selecionadas().filter((l) => l.situacao !== "conciliada" && l.situacao !== "ignorada")));
     $("#btnDesfazerSelecionadas").on("click", () => { const c = selecionadas().filter((l) => l.situacao === "conciliada"); if (c.length) desfazer(c); });
     $("#btnConciliarLanc").on("click", () => {
         const ids = selecionadosLanc().filter((i) => (ctx.estado.lancamentos.get(i) || {}).conciliado !== "S");

@@ -207,6 +207,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
                 <div class="conc-selecao mb-2 so-extrato">
                     <span class="text-muted small" id="qtd_selecionadas">Marque as linhas na primeira coluna</span>
                     <button type="button" class="btn btn-success btn-sm" id="btnConfirmarSelecionadas" disabled><i class="fas fa-check mr-1"></i> Confirmar sugestões</button>
+                    <button type="button" class="btn btn-outline-primary btn-sm" id="btnNovoSelecionadas" disabled title="Um título novo para cada linha marcada (ex.: tarifas), criado, baixado e conciliado de uma vez"><i class="fas fa-plus mr-1"></i> Criar títulos</button>
                     <button type="button" class="btn btn-outline-secondary btn-sm" id="btnIgnorarSelecionadas" disabled><i class="fas fa-eye-slash mr-1"></i> Ignorar</button>
                     <button type="button" class="btn btn-outline-danger btn-sm" id="btnDesfazerSelecionadas" disabled><i class="fas fa-undo mr-1"></i> Desfazer</button>
                     <button type="button" class="btn btn-link btn-sm ml-auto" id="btnRecalcular" title="Procurar de novo os pares das linhas pendentes"><i class="fas fa-redo mr-1"></i> Atualizar sugestões</button>
