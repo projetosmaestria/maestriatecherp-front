@@ -158,6 +158,7 @@ const ROTAS = [
   { rota: 'realty/income_tax_reductions', modulo: 8, nome: 'Tabela de isenção e redução do IR' },
   { rota: 'realty/income_tax_tables', modulo: 8, nome: 'Tabela do imposto de renda - pessoa física' },
   { rota: 'realty/properties', modulo: 8, nome: 'Imóveis' },
+  { rota: 'realty/expired_leases', modulo: 8, nome: 'Contratos de locação vencidos' },
 
   // ---- Módulo 9 · PPCP ----
   { rota: 'ppcp/cadastros/celulas', modulo: 9, nome: 'Células de trabalho' },
