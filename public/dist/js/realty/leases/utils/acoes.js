@@ -1,11 +1,12 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { escapar, moeda, dataBr, base, itensMenu as montarItens, janela, consultar, falhou, tabela } from "../../../helpers/acoes_registro.js";
+import { linkPermitido } from "../../../helpers/permissao.js";
 
 /*
  * Menu "Mais ações" do contrato de locação (linha da listagem e prévia), com as ações do menu de contexto da consulta
  * do desktop (u_consultalocacoes.pas) escolhidas para a fase 1 (13/11/2026):
  *   - Consultar: parcelas e descontos, décimo terceiro, histórico de reajustes e histórico de observações (449.09);
- *   - Ações: registrar observação (449.08), duplicar o contrato (449.07 + 449.02), ativar/desativar e cancelar (449.06).
+ *   - Ações: alterar parcelas (449.03, tela realty/leases/parcels), registrar observação (449.08), duplicar o contrato (449.07 + 449.02), ativar/desativar e cancelar (449.06).
  * Sem a permissão o item aparece e o clique mostra o aviso (data-aviso-<ação> da .tela); a API confere de novo.
  * Res Sperata, contabilidade personalizada e limpar aprovação ficam no desktop nesta fase.
  */
@@ -29,7 +30,9 @@ export function lembrar(r) {
 
 export function itensMenu(r) {
     lembrar(r);
-    const acoes = [["observacao", "fa-comment-medical", "Registrar observação"]];
+    const acoes = [];
+    if (r.situacao !== "C") acoes.push(["alterar_parcelas", "fa-edit", "Alterar parcelas"]);
+    acoes.push(["observacao", "fa-comment-medical", "Registrar observação"]);
     if (r.situacao !== "C") acoes.push(["duplicar", "fa-copy", "Duplicar o contrato"]);
     if (r.situacao === "I") acoes.push(["ativar", "fa-toggle-on", "Ativar a locação"]);
     if (r.situacao === "A") acoes.push(["desativar", "fa-toggle-off", "Desativar a locação"]);
@@ -96,6 +99,9 @@ async function parcelas(r) {
         const d = await consultar(`/locacao/${encodeURIComponent(r.codigo)}/parcelas`);
         const descontos = (d && Array.isArray(d.descontos)) ? d.descontos : [];
         $m.find(".modal-body").html(`${tabelaParcelas(lista(d))}<h6 class="mt-3">Descontos concedidos</h6>${tabelaDescontos(descontos)}`);
+        if (r.situacao !== "C") {
+            $m.find(".modal-footer").prepend(`<a ${linkPermitido(`${base()}/realty/leases/parcels/${encodeURIComponent(r.codigo)}`, "alterar_parcelas")} class="btn btn-primary mr-auto"><i class="fas fa-edit mr-1"></i> Alterar parcelas</a>`);
+        }
     } catch (erro) { falhou($m, erro); }
 }
 
@@ -222,6 +228,7 @@ export function ligarAcoesLocacao() {
         const r = contratos.get(String($(this).data("codigo"))) || { codigo: $(this).data("codigo") };
         switch (acao) {
             case "parcelas": parcelas(r); break;
+            case "alterar_parcelas": window.location.href = `${base()}/realty/leases/parcels/${encodeURIComponent(r.codigo)}`; break;
             case "decimos": decimos(r); break;
             case "reajustes": reajustes(r); break;
             case "observacoes": observacoes(r); break;

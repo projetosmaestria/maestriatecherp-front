@@ -950,6 +950,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('leases/create', 'Leases::create');
         $routes->get('leases/edit/(:num)', 'Leases::edit/$1');
         $routes->get('leases/view/(:num)', 'Leases::view/$1');
+        $routes->get('leases/parcels/(:num)', 'Leases::parcelas/$1');
         $routes->get('leases/exportar/(:alpha)', 'Leases::exportar/$1');
         $routes->get('lease_extras', 'Lease_extras::index');
         $routes->get('lease_extras/create', 'Lease_extras::create');
