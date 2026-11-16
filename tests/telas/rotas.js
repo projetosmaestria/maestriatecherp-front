@@ -95,6 +95,7 @@ const ROTAS = [
   { rota: 'general/vehicles_models', modulo: 1, nome: 'Modelos de veículos' },
   { rota: 'general/warranties', modulo: 1, nome: 'Garantias' },
   { rota: 'general/work_orders', modulo: 1, nome: 'Ordens de serviço' },
+  { rota: 'general/sales_contracts', modulo: 1, nome: 'Contratos' },
   { rota: 'sales/mdfe', modulo: 1, nome: 'MDF-e' },
   { rota: 'sales/separation_occurrences', modulo: 1, nome: 'Ocorrências da separação' },
 
@@ -114,6 +115,8 @@ const ROTAS = [
   { rota: 'purchase/sectors', modulo: 2, nome: 'Setores de Estoque' },
   { rota: 'purchase/stock_adjustments', modulo: 2, nome: 'Acertos de estoque' },
   { rota: 'purchase/stock_requisitions', modulo: 2, nome: 'Requisições' },
+  { rota: 'purchase/supplier_rating', modulo: 2, nome: 'Avaliação de fornecedores' },
+  { rota: 'purchase/supplier_occurrences', modulo: 2, nome: 'Ocorrências de fornecedor' },
   { rota: 'purchase/stock_transfers', modulo: 2, nome: 'Transferências entre setores' },
 
   // ---- Módulo 3 · Financeiro ----
@@ -123,6 +126,7 @@ const ROTAS = [
   { rota: 'financial/cash_summary', modulo: 3, nome: 'Resumo de caixa' },
   { rota: 'financial/client_credits', modulo: 3, nome: 'Créditos de clientes' },
   { rota: 'financial/collections', modulo: 3, nome: 'Cobranças' },
+  { rota: 'financial/collection_letters', modulo: 3, nome: 'Modelos de carta de cobrança' },
   { rota: 'financial/costs_center', modulo: 3, nome: 'Centro de Custo' },
   { rota: 'financial/dre_models', modulo: 3, nome: 'Modelos de DRE' },
   { rota: 'financial/dre_variables', modulo: 3, nome: 'Variáveis do DRE' },
@@ -135,6 +139,7 @@ const ROTAS = [
   { rota: 'financial/payment_links', modulo: 3, nome: 'Links de pagamento' },
   { rota: 'financial/payment_remittance', modulo: 3, nome: 'Pagamentos por remessa' },
   { rota: 'financial/payments', modulo: 3, nome: 'Pagamentos' },
+  { rota: 'financial/project_activities', modulo: 3, nome: 'Atividades do projeto' },
   { rota: 'financial/projects', modulo: 3, nome: 'Projetos (obras)' },
   { rota: 'financial/provider_credits', modulo: 3, nome: 'Créditos de fornecedores' },
   { rota: 'financial/receipt_type', modulo: 3, nome: 'Tipo de Pag./Receb.' },
@@ -165,7 +170,10 @@ const ROTAS = [
   // ---- Módulo 11 · Parâmetros e Configurações ----
   { rota: 'param/companies', modulo: 11, nome: 'Empresas' },
   { rota: 'param/label_models', modulo: 11, nome: 'Configurações de etiquetas' },
+  { rota: 'param/document_models', modulo: 11, nome: 'Modelos de documentos' },
   { rota: 'param/user_log', modulo: 11, nome: 'Log de usuário' },
+  { rota: 'param/integracoes/pendencias', modulo: 11, nome: 'Pendências de integração' },
+  { rota: 'param/integracoes/xkeychat/envios', modulo: 11, nome: 'Envios do XKEYchat' },
 ];
 
 // Têm <table class="grid-padrao">, mas não são telas de listagem: ficam fora do teste, com o motivo.

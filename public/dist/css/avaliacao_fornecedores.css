@@ -1,0 +1,130 @@
+/*
+ * Compras > Avaliação de fornecedores (painel e parametrização): só o que é exclusivo da tela. Cabeçalho, filtros,
+ * grid, prévia e formulário seguem telas.css / telas_nova.css.
+ */
+
+/* Selo da classe (A verde, B azul, C amarelo, D vermelho, em observação cinza) */
+.af-classe {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.9rem;
+    height: 1.6rem;
+    padding: 0 .45rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: .85rem;
+    line-height: 1;
+    white-space: nowrap;
+    color: #fff;
+    background: #6c757d;
+}
+.af-classe-A { background: #1e8e3e; }
+.af-classe-B { background: #1d6fb8; }
+.af-classe-C { background: #f2c94c; color: #3d2f00; }
+.af-classe-D { background: #c62828; }
+.af-classe-O { background: #e9ecef; color: #495057; border: 1px solid #ced4da; font-weight: 500; }
+.af-classe-grande { min-width: 2.6rem; height: 2.2rem; font-size: 1.15rem; }
+
+/* Nota de 0 a 100 com barrinha */
+.af-nota { display: inline-flex; flex-direction: column; align-items: flex-end; min-width: 3.6rem; gap: 3px; }
+.af-nota-barra { width: 3.6rem; height: 4px; border-radius: 2px; background: #e9ecef; overflow: hidden; }
+.af-nota-barra > span { display: block; height: 100%; border-radius: 2px; background: #1d6fb8; }
+.af-nota-barra.af-cor-A > span { background: #1e8e3e; }
+.af-nota-barra.af-cor-B > span { background: #1d6fb8; }
+.af-nota-barra.af-cor-C > span { background: #d4a514; }
+.af-nota-barra.af-cor-D > span { background: #c62828; }
+
+/* Variação do IQF sobre o mês anterior */
+.af-sobe { color: #1e8e3e; white-space: nowrap; }
+.af-desce { color: #c62828; white-space: nowrap; }
+.af-igual { color: #6c757d; white-space: nowrap; }
+
+/* Aviso da avaliação desligada (no lugar da grid) */
+.af-desligada .fa-power-off { font-size: 1.6rem; color: #8796a5; }
+
+/* Prévia: IQF grande, categorias e evolução */
+.af-topo { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; }
+.af-iqf-grande { font-size: 2.2rem; font-weight: 600; line-height: 1; color: #1f2a37; }
+.af-iqf-grande small { font-size: .9rem; font-weight: 400; color: #5b6b7c; }
+.af-categorias { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .6rem; }
+.af-categorias .btn { padding: .2rem .65rem; font-size: .85rem; border-radius: 999px; }
+.af-calculo { width: 100%; font-size: .8rem; }
+.af-calculo th, .af-calculo td { padding: .28rem .22rem; border-bottom: 1px solid #eef1f4; vertical-align: middle; }
+.af-calculo td:first-child { word-break: normal; overflow-wrap: anywhere; }
+.af-calculo th { color: #5b6b7c; font-weight: 500; }
+.af-calculo td.num, .af-calculo th.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.af-calculo tr.af-sem-dados td { color: #8796a5; }
+.af-calculo tfoot td { font-weight: 600; border-top: 2px solid #cfd8e2; border-bottom: 0; }
+.af-evolucao { display: flex; align-items: flex-end; gap: 4px; height: 110px; padding-top: 14px; }
+.af-evolucao .af-mes { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+.af-evolucao .af-coluna { width: 100%; max-width: 26px; border-radius: 3px 3px 0 0; background: #1d6fb8; position: relative; min-height: 2px; }
+.af-evolucao .af-coluna.af-cor-A { background: #1e8e3e; }
+.af-evolucao .af-coluna.af-cor-C { background: #d4a514; }
+.af-evolucao .af-coluna.af-cor-D { background: #c62828; }
+.af-evolucao .af-coluna.af-cor-O { background: #adb5bd; }
+.af-evolucao .af-coluna.af-vazio { background: transparent; border-bottom: 2px dashed #ced4da; }
+.af-evolucao .af-valor { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); font-size: .62rem; color: #5b6b7c; white-space: nowrap; }
+.af-evolucao .af-rotulo { font-size: .66rem; color: #8796a5; margin-top: 2px; white-space: nowrap; }
+
+/* Parametrização: tabelas editáveis */
+.af-tabela-edicao { width: 100%; }
+.af-tabela-edicao th { font-size: .8rem; color: #5b6b7c; font-weight: 500; white-space: nowrap; }
+.af-tabela-edicao td, .af-tabela-edicao th { padding: .35rem .3rem; vertical-align: middle; }
+.af-tabela-edicao input.af-peso, .af-tabela-edicao input.af-numero { width: 4.6rem; text-align: right; }
+.af-soma { font-weight: 600; white-space: nowrap; }
+.af-soma.af-soma-erro { color: #c62828; }
+.af-soma.af-soma-ok { color: #1e8e3e; }
+.af-categoria { border: 1px solid #e3e8ee; border-radius: 10px; padding: .75rem; margin-bottom: .75rem; }
+.af-categoria-topo { display: flex; flex-wrap: wrap; gap: .5rem .75rem; align-items: flex-end; }
+.af-categoria-topo .form-group { margin-bottom: .25rem; }
+.af-pesos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .5rem; margin-top: .5rem; }
+.af-pesos .form-group { margin-bottom: 0; }
+.af-pesos label { font-size: .8rem; margin-bottom: .15rem; }
+.af-pesos .af-soma-caixa { display: flex; flex-direction: column; justify-content: flex-end; }
+.af-faixas { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: .75rem; }
+.af-faixa-bloco { border: 1px solid #e3e8ee; border-radius: 10px; padding: .6rem .75rem; }
+.af-faixa-bloco h3 { font-size: .95rem; font-weight: 600; margin: 0 0 .4rem; }
+.af-faixa-linha { display: flex; align-items: center; gap: .25rem; margin-bottom: .35rem; flex-wrap: nowrap; font-size: .85rem; }
+body.tela-nova .af-faixa-linha input.form-control { width: 3.7rem; min-width: 0; padding-left: .4rem; padding-right: .4rem; text-align: right; flex: 0 0 auto; }
+.af-faixa-linha > span { white-space: nowrap; }
+.af-faixa-linha .btn { padding: .15rem .45rem; }
+.af-leitura dt { font-weight: 500; }
+.af-leitura dd { color: #5b6b7c; margin-bottom: .5rem; }
+
+@media (max-width: 767.98px) {
+    .af-pesos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .af-categoria-topo > .form-group { flex: 1 1 100%; }
+    .af-iqf-grande { font-size: 1.9rem; }
+}
+@media (max-width: 420px) {
+    .af-faixas { grid-template-columns: minmax(0, 1fr); }
+    .af-pesos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Compras > Ocorrências de fornecedor: selo do tipo e textos longos da grid */
+.fo-tipo {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    padding: .15rem .55rem;
+    border-radius: 999px;
+    font-size: .8rem;
+    font-weight: 600;
+    white-space: nowrap;
+    border: 1px solid transparent;
+}
+.fo-tipo-reclamacao { background: #fff4d6; color: #7a5a00; border-color: #f2c94c; }
+.fo-tipo-nao-conformidade { background: #fde8e8; color: #9b1c1c; border-color: #f5b5b5; }
+.fo-tipo-fraude { background: #f3e5f5; color: #6a1b9a; border-color: #ce93d8; }
+.fo-tipo-elogio { background: #e6f4ea; color: #1e6b34; border-color: #a8d5b5; }
+.fo-tipo-auditoria { background: #e8f0fb; color: #1d4f8a; border-color: #b3cdee; }
+.fo-texto {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-width: 12rem;
+    max-width: 22rem;
+    white-space: normal;
+}

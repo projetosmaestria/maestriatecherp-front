@@ -139,6 +139,8 @@ $titulo = ['create' => 'Novo plano financeiro', 'edit' => 'Editar plano financei
                 </div>
             <?php endif ?>
 
+            <?= $this->include('includes/campo_projuris') ?>
+
             <div class="secoes-recolhiveis">
                 <div class="card">
                     <div class="card-header">

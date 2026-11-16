@@ -4,6 +4,7 @@ import { linkPermitido } from "../../../helpers/permissao.js";
 import { formatarValor, prioridadeColuna } from "../../../helpers/colunas_grid.js";
 import { botaoMaisAcoes } from "../../../helpers/acoes_registro.js";
 import { itensMenu } from "./acoes.js";
+import { seloAvaliacao } from "../../../helpers/selo_avaliacao.js";
 
 const ATIVIDADES = {
     D: "Distribuidora",
@@ -31,7 +32,9 @@ function colunaFornecedor(f) {
     const razao = String(f.razao_social ?? "").trim();
     const titulo = /[\p{L}\p{N}]/u.test(fantasia) ? fantasia : razao;
     const sub = titulo !== razao && razao ? `<div class="grid-subtitulo">${escapar(razao)}</div>` : "";
-    return `<div class="grid-titulo">${escapar(titulo)}</div>${sub}`;
+    // Avaliação de fornecedores ligada: a classe ao lado do nome (sem avaliação, nada)
+    const classe = f.avaliacao ? seloAvaliacao(f.avaliacao, { iqf: false, semAvaliacao: false }) : "";
+    return `<div class="grid-titulo">${escapar(titulo)}${classe ? ` ${classe}` : ""}</div>${sub}`;
 }
 
 function colunaAcoes(f) {
@@ -51,6 +54,7 @@ const DESENHOS = {
     cidade: (f) => escapar([f.cidade, f.estado].map((x) => String(x ?? "").trim()).filter(Boolean).join(" - ")),
     telefone: (f, c) => escapar(telefoneValido(f[c.dado])),
     atividade: (f) => escapar(ATIVIDADES[f.ativ_empr] || ""),
+    avaliacao: (f, c) => seloAvaliacao({ ...(f.avaliacao || {}), classe: f[c.dado] || (f.avaliacao || {}).classe || "SEM" }, { iqf: false }),
     situacao: (f) => (f.ativo === "S" ? '<span class="badge badge-success">Ativo</span>' : '<span class="badge badge-secondary">Inativo</span>'),
 };
 // Colunas principais (1 a 3) são as últimas a ir para o "+"; as demais seguem a ordem escolhida (prioridadeColuna)

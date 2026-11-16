@@ -198,6 +198,11 @@ $vinculos = function (string $nome, string $rotulo, string $ajuda, bool $comPadr
                             <div class="form-group">
                                 <label for="celular">Celular</label>
                                 <input type="tel" class="form-control campo-telefone" id="celular" name="celular" maxlength="15" autocomplete="off" <?= $bloqueio ?>>
+                                <div class="custom-control custom-checkbox mt-1">
+                                    <input type="checkbox" class="custom-control-input" id="nao_receber_whatsapp" <?= $bloqueio ?>>
+                                    <label class="custom-control-label small" for="nao_receber_whatsapp">Não receber mensagens por WhatsApp</label>
+                                </div>
+                                <div class="campo-alerta d-none" id="aviso_nao_receber_whatsapp">O cliente não recebe cobranças, boletos, pedidos nem avisos pelo WhatsApp (XKEYchat), nem os automáticos.</div>
                             </div>
                         </div>
                         <div class="col-6 col-md-4">
@@ -436,6 +441,8 @@ $vinculos = function (string $nome, string $rotulo, string $ajuda, bool $comPadr
                     <?php endif ?>
                 </div>
             </div>
+
+            <?= $this->include('includes/campo_projuris') ?>
 
             <?php if ($method != 'create'): ?>
                 <div class="secoes-recolhiveis">

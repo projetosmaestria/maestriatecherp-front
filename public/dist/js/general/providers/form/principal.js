@@ -1,4 +1,5 @@
 import { api_get } from "../../../helpers/api/get.js";
+import { seloAvaliacao } from "../../../helpers/selo_avaliacao.js";
 import { api_get_id } from "../../../helpers/api/get_id.js";
 import { api_post } from "../../../helpers/api/post.js";
 import { api_put } from "../../../helpers/api/put.js";
@@ -387,6 +388,8 @@ async function carregar(view) {
         return;
     }
 
+    // Avaliação de fornecedores ligada: a classe ao lado do título
+    if (f.avaliacao) $(".tela-cabecalho h1").first().append(` <span style="font-size:1rem;vertical-align:middle">${seloAvaliacao(f.avaliacao)}</span>`);
     $("#ativo").prop("checked", f.ativo === "S");
     $("#fis_jur").val(f.fis_jur || "J");
     atualizarRotulosPessoa();

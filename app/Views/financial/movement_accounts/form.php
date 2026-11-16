@@ -165,6 +165,8 @@ $titulo = ['create' => 'Nova conta movimento', 'edit' => 'Editar conta movimento
                     . ($ajuda ? '<small class="ajuda d-block">' . $ajuda . '</small>' : '') . '</div>';
             };
             ?>
+            <?= $this->include('includes/campo_projuris') ?>
+
             <div class="secoes-recolhiveis mt-3">
                 <!-- Cobrança bancária (boletos): carteira e convênio, como no desktop -->
                 <div class="card" id="card_cobranca">

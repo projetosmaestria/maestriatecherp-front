@@ -32,7 +32,8 @@ class Brands extends BaseController
         ];
 
         $this->context = [
-            'pagetitle' => "Marcas",
+            // Empresa do login livraria: "Editoras / Marcas", como o desktop (PRODMARCAS.pas)
+            'pagetitle' => nome_tela_marcas(),
             'controller' => service('router')->controllerName(),
             'method' => service('router')->methodName(),
         ];
@@ -62,12 +63,17 @@ class Brands extends BaseController
         }
 
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
+        // Filtro avançado: escolha de campos e valores com busca (select2)
+        $this->styles[] = '/plugins/select2/css/select2.min.css';
+        $this->styles[] = '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css';
         array_unshift($this->scripts,
             '/plugins/datatables/jquery.dataTables.min.js',
             '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
             '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
             '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
-            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js'
+            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js',
+            '/plugins/select2/js/select2.full.min.js',
+            '/plugins/select2/js/i18n/pt-BR.js'
         );
         $this->scripts_m[] = '/dist/js/general/brands/index.js';
         $this->context['pode_excluir'] = has_permission(self::PERMISSAO_EXCLUIR);
@@ -116,27 +122,38 @@ class Brands extends BaseController
 
         $g = fn($c) => trim((string) $this->request->getGet($c));
         $ativo = in_array($g('ativo'), ['S', 'N', ''], true) ? $g('ativo') : 'S';
-        $ordem = in_array($g('ordem'), self::ORDENACOES, true) ? $g('ordem') : 'descricao';
+        // Colunas escolhidas na grid (a API confere pelo catálogo; nada fora dele vira SQL)
+        $colunas = preg_match('/^[a-z_,]+$/', $g('colunas')) ? $g('colunas') : '';
+        $avancado = $g('avancado');
+        $ordem = in_array($g('ordem'), self::ORDENACOES, true) || in_array($g('ordem'), explode(',', $colunas), true) ? $g('ordem') : 'descricao';
         $direcao = $g('direcao') === 'desc' ? 'desc' : 'asc';
 
         $resposta = $this->curl->request('GET', 'marca/', [
             'http_errors' => false,
-            'query' => [
+            'timeout' => 120,
+            'query' => array_filter(['avancado' => $avancado, 'colunas' => $colunas], fn($v) => $v !== '') + [
                 'texto' => $g('texto'), 'ativo' => $ativo,
                 'offset' => 0, 'limit' => -1, 'ordem' => json_encode([['campo' => $ordem, 'ordem' => $direcao]]),
             ],
         ]);
         $dados = json_decode((string) $resposta->getBody());
+        // Filtro avançado inválido: a API explica o problema
+        if ($resposta->getStatusCode() === 422) {
+            return $this->response->setStatusCode(422)->setBody(strip_tags($dados->message ?? 'Filtro avançado inválido.') . ' Volte, ajuste o filtro e exporte de novo.');
+        }
         if ($resposta->getStatusCode() !== 200 || !isset($dados->data)) {
             return $this->response->setStatusCode(502)
                 ->setBody('Não foi possível gerar a exportação de marcas agora. Volte e tente novamente.');
         }
 
         $exportacao = new Exportacao($this->curl);
-        $arquivo = 'marcas-' . date('Ymd-Hi');
+        $arquivo = (nome_tela_marcas() === 'Marcas' ? 'marcas-' : 'editoras-marcas-') . date('Ymd-Hi');
         $partes = [['S' => 'Ativas', 'N' => 'Inativas'][$ativo] ?? 'Ativas e inativas'];
         if ($g('texto') !== '') {
             $partes[] = 'Busca: "' . $g('texto') . '"';
+        }
+        if ($avancado !== '') {
+            $partes[] = 'Filtro avançado: ' . mb_strimwidth($g('avancado_texto') !== '' ? $g('avancado_texto') : 'sim', 0, 400, '…');
         }
         $descricaoFiltros = implode(' · ', $partes);
         $situacao = fn($r) => ($r->ativo ?? 'S') === 'N' ? 'Inativa' : 'Ativa';
@@ -149,7 +166,22 @@ class Brands extends BaseController
                 ['titulo' => 'Situação', 'largura' => '15%'],
             ];
             $linhas = array_map(fn($r) => [$r->codigo, $r->descricao, $r->qtd_produtos ?? 0, $situacao($r)], $dados->data);
-            return $exportacao->pdf($arquivo, 'Relação de marcas', $colunas, $linhas, $descricaoFiltros);
+            return $exportacao->pdf($arquivo, nome_tela_marcas() === 'Marcas' ? 'Relação de marcas' : 'Relação de editoras / marcas', $colunas, $linhas, $descricaoFiltros);
+        }
+
+        // Planilha e CSV com as colunas e a ordem que o usuário escolheu na grid (o PDF mantém o layout do relatório)
+        if ($colunas !== '') {
+            $linhas = $exportacao->linhasDasColunas('marcas_produtos', explode(',', $colunas), $dados->data, $colunasTexto, [
+                'codigo'   => fn($c) => [[$c->rotulo === 'Cód.' ? 'Código' : ($c->rotulo === 'Cód. no grupo' ? 'Código no grupo' : $c->rotulo), fn($r) => (int) $r->codigo, false]],
+                'marca'    => fn($c) => [[$c->rotulo, fn($r) => (string) $r->descricao, false]],
+                'contagem' => fn($c) => [[$c->rotulo, fn($r) => (int) ($r->{$c->dado} ?? 0), false]],
+                'situacao' => fn($c) => [[$c->rotulo, $situacao, false]],
+            ]);
+            if ($linhas) {
+                return $formato === 'csv'
+                    ? $exportacao->csv($arquivo, $linhas)
+                    : $exportacao->xlsx($arquivo, 'Marcas', $linhas, $descricaoFiltros, $colunasTexto, 'C2');
+            }
         }
 
         $linhas = [['Código', 'Marca', 'Produtos', 'Situação']];

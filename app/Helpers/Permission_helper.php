@@ -22,8 +22,9 @@ if (!function_exists('eh_supervisor')) {
  * A API é quem decide: o que foi liberado ou retirado vale na próxima página, sem novo login.
  * Supervisor e usuário de acesso restrito (login "Acesso restrito") têm acesso total.
  * Se a API não responder, valem os dados que a própria API devolveu no login (sessão).
- * Traz também o tamanho das letras do usuário (Fonte_helper.php).
- * @return array{supervisor: string, restrito: bool, permissoes: string[], tamanho_fonte: ?string}
+ * Traz também o tamanho das letras do usuário (Fonte_helper.php) e se a empresa do login é livraria
+ * (parâmetro "Tipo de sistema" = Livraria: o cadastro de marcas se chama "Editoras / Marcas", ver nome_tela_marcas()).
+ * @return array{supervisor: string, restrito: bool, permissoes: string[], tamanho_fonte: ?string, livraria: bool}
  */
 if (!function_exists('acesso_usuario')) {
     function acesso_usuario(): array
@@ -42,6 +43,8 @@ if (!function_exists('acesso_usuario')) {
             'permissoes' => array_map('strval', (array) ($usuario['permissoes'] ?? [])),
             // Tamanho das letras (Fonte_helper.php): o último que a API devolveu
             'tamanho_fonte' => session()->get('tamanho_fonte'),
+            // Empresa do login é livraria (marcas viram "Editoras / Marcas"): o último que a API devolveu
+            'livraria' => (bool) session()->get('empresa_livraria'),
         ];
         if (!session()->get('token')) {
             return $acesso;
@@ -62,7 +65,11 @@ if (!function_exists('acesso_usuario')) {
                     'restrito'   => $restrito,
                     'permissoes' => array_map('strval', $dados['permissoes']),
                     'tamanho_fonte' => $dados['tamanho_fonte'] ?? $acesso['tamanho_fonte'],
+                    'livraria' => array_key_exists('livraria', $dados) ? !empty($dados['livraria']) : $acesso['livraria'],
                 ];
+                if (array_key_exists('livraria', $dados) && (bool) session()->get('empresa_livraria') !== !empty($dados['livraria'])) {
+                    session()->set('empresa_livraria', !empty($dados['livraria']));
+                }
                 // Guarda o tamanho das letras para as páginas em que a API não responder
                 if (!empty($dados['tamanho_fonte']) && session()->get('tamanho_fonte') !== $dados['tamanho_fonte']) {
                     session()->set('tamanho_fonte', (string) $dados['tamanho_fonte']);
@@ -83,6 +90,17 @@ if (!function_exists('acesso_usuario')) {
  * @param string $code Código da permissão (ex: '001.01')
  * @return bool
  */
+/**
+ * Nome do cadastro de marcas de produtos: "Editoras / Marcas" quando a empresa do login é livraria
+ * (Empresas > Parâmetros da empresa > Produtos > Tipo de sistema da empresa = Livraria, como o desktop), senão "Marcas".
+ */
+if (!function_exists('nome_tela_marcas')) {
+    function nome_tela_marcas(): string
+    {
+        return !empty(acesso_usuario()['livraria']) ? 'Editoras / Marcas' : 'Marcas';
+    }
+}
+
 if (!function_exists('has_permission')) {
     function has_permission(string $code): bool
     {
@@ -253,6 +271,8 @@ if (!function_exists('permissoes_grupos')) {
             ],
             // Imobiliária > Contratos de administração > Lançamentos extras do proprietário (no desktop: 450 - Extras do Contrato de Adm)
             '450' => ['caminho' => 'Aba Imobiliária &gt; Contratos &gt; 448 - Contrato de Administração &gt; 450 - Extras Contrato Administração', 'objeto' => 'lançamentos extras do proprietário'],
+            // Imobiliária > Contratos de locação > Lançamentos extras da locação (no desktop: 451 - Extras Contrato de Locação)
+            '451' => ['caminho' => 'Aba Imobiliária &gt; Contratos &gt; 449 - Contrato de Locação &gt; 451 - Extras Contrato de Locação', 'objeto' => 'lançamentos extras da locação'],
             // Imobiliária > Contratos de locação (no desktop: 449 - Contrato de Locação) e as ações do menu Mais ações
             '449' => [
                 'caminho' => 'Aba Imobiliária &gt; Contratos &gt; 449 - Contrato de Locação',
@@ -446,6 +466,8 @@ if (!function_exists('permissoes_grupos')) {
             ],
             // Financeiro > Cadastros > Projetos (obras) (o desktop não tem permissão para o cadastro de projetos)
             '1023' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 1023 - Projetos (obras)', 'objeto' => 'projetos (obras)'],
+            // Financeiro > Cadastros > Atividades do projeto (o desktop não confere permissão na tela de atividades)
+            '1033' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 1033 - Atividades do projeto', 'objeto' => 'atividades do projeto'],
             // Financeiro > Cadastros > Índice financeiro (desktop: .01 Acessar, .02 Novo, .03 Alterar, .04 Excluir, .05 Relatórios)
             '066' => [
                 'caminho' => 'Aba Financeiro &gt; Cadastros &gt; 066 - Índice financeiro',
@@ -484,6 +506,19 @@ if (!function_exists('permissoes_grupos')) {
                     '05' => ['estornar descontos de duplicatas', 'Estornar'],
                     '06' => ['excluir descontos de duplicatas', 'Excluir'],
                     '07' => ['imprimir o borderô e exportar os descontos de duplicatas', 'Imprimir'],
+                ],
+            ],
+            // Financeiro > Modelos de carta de cobrança (desktop: Configuração de carta de cobrança; o desktop só confere a .01;
+            // .02 a .05 criadas pelo SAX Web em script_carta_cobranca_ajustes.sql)
+            '110' => [
+                'caminho' => 'Aba Financeiro &gt; Configurações &gt; 110 - Configurar Carta de Cobrança',
+                'objeto' => 'modelos de carta de cobrança',
+                'funcoes' => [
+                    '01' => ['consultar os modelos de carta de cobrança', 'Acessar'],
+                    '02' => ['cadastrar modelos de carta de cobrança', 'Novo'],
+                    '03' => ['alterar modelos de carta de cobrança', 'Alterar'],
+                    '04' => ['excluir modelos de carta de cobrança', 'Excluir'],
+                    '05' => ['exportar os modelos de carta de cobrança', 'Relatórios'],
                 ],
             ],
             // Financeiro > Recebimentos > Cobranças (desktop: ImprimeDuplicatas, funções do desktop)
@@ -593,6 +628,20 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Configurações &gt; 085 - Configurações de etiquetas',
                 'objeto' => 'modelos de etiqueta',
             ],
+            // Parâmetros > Modelos de documentos (orçamento, pedido e contrato de venda; SAX Web, ao lado da 080 no desktop)
+            '1034' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Configurações &gt; 1034 - Modelos de documentos',
+                'objeto' => 'modelos de documentos',
+                'funcoes' => [
+                    '01' => ['consultar os modelos de documentos', 'Consultar'],
+                    '02' => ['cadastrar modelos de documentos', 'Novo'],
+                    '03' => ['alterar modelos de documentos', 'Alterar'],
+                    '04' => ['excluir modelos de documentos', 'Excluir'],
+                    '05' => ['exportar os modelos de documentos', 'Relatórios'],
+                    '06' => ['importar modelos do SAX desktop', 'Importar do desktop'],
+                    '07' => ['definir o modelo padrão', 'Definir como padrão'],
+                ],
+            ],
             '322' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Utilitários &gt; Etiquetas &gt; 322 - Pedidos',
                 'funcoes' => ['01' => ['imprimir etiquetas de pedidos e das caixas da separação', 'Acessar']],
@@ -672,6 +721,7 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Venda &gt; 017 - Contratos (em aberto)/Orçamentos/Ordens de serviço',
                 'objeto' => 'orçamentos e ordens de serviço',
                 'funcoes' => [
+                    '01' => ['consultar contratos de venda em aberto', 'Consultar Contratos (em aberto)'],
                     '03' => ['consultar orçamentos de venda', 'Consultar Orçamentos'],
                     '04' => ['consultar ordens de serviço', 'Consultar Ordens de Serviços'],
                     '05' => ['cadastrar orçamentos, ordens de serviço e pedidos', 'Novo(a)'],
@@ -686,6 +736,13 @@ if (!function_exists('permissoes_grupos')) {
                     '11' => ['aprovar orçamentos e ordens de serviço (transformar em pedido)', 'Finalizar'],
                     '53' => ['alterar o status de orçamentos, ordens de serviço e pedidos', 'Alterar status do orçamento'],
                     '27' => ['imprimir etiquetas de pedidos e das caixas da separação', 'Etiquetas'],
+                    // Contratos (Vendas > Contratos)
+                    '13' => ['ver contratos, orçamentos e OS de outros vendedores', 'Ver Contratos/Orçamentos/O.S. de outros vendedores/técnicos'],
+                    '26' => ['aprovar contratos', 'Aprovar/Não aprovar'],
+                    '56' => ['alterar o status de contratos', 'Alterar status do contrato manualmente'],
+                    '84' => ['reajustar contratos', 'Reajustar contratos'],
+                    '85' => ['renovar contratos', 'Renovar contratos'],
+                    '86' => ['enviar contratos para assinatura eletrônica', 'Enviar contrato para assinatura eletrônica'],
                 ],
             ],
             // Vendas > Pedidos (cad_orca aprovados em diante)
@@ -693,6 +750,7 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Venda &gt; 019 - Contratos (finalizados)/Pedidos',
                 'objeto' => 'pedidos de venda',
                 'funcoes' => [
+                    '01' => ['consultar contratos de venda finalizados', 'Consultar Contratos (finalizados)'],
                     '03' => ['consultar pedidos de venda', 'Consultar Pedidos (orig. de Orçamentos)'],
                     '04' => ['consultar pedidos originados de ordens de serviço', 'Consultar Pedidos (orig. de Ordens de Serviços)'],
                     '05' => ['alterar pedidos de venda', 'Alterar'],
@@ -703,7 +761,8 @@ if (!function_exists('permissoes_grupos')) {
                     '15' => ['consultar as observações de pedidos', 'Consultar observações'],
                     '21' => ['incluir observações em pedidos', 'Inserir observações'],
                     '37' => ['alterar o vendedor de pedidos', 'Altera Vendedor'],
-                    '25' => ['cancelar pedidos de venda', 'Cancelar Pedidos/Serviços/Contratos/Devoluções'],
+                    '25' => ['cancelar pedidos e contratos de venda', 'Cancelar Pedidos/Serviços/Contratos/Devoluções'],
+                    '09' => ['ver contratos e pedidos de outros vendedores', 'Ver Contratos/Pedidos de outros vendedores/técnicos'],
                 ],
             ],
             // Compras > Pedidos de compra (tela separada dos orçamentos, como a aba Pedidos do desktop)
@@ -715,6 +774,9 @@ if (!function_exists('permissoes_grupos')) {
                     '03' => ['exportar os pedidos de compra', 'Relatórios'],
                     '07' => ['baixar pedidos de compra', 'Baixar'],
                     '08' => ['reabrir pedidos de compra', 'Reabrir pedido'],
+                    // Conferência do recebimento (a "Separar produtos" do desktop nos pedidos de compra)
+                    '09' => ['conferir o recebimento (separar os produtos) dos pedidos de compra', 'Separar produtos'],
+                    '10' => ['trocar o setor na conferência do recebimento', 'Alterar Setor durante a separação'],
                     '11' => ['consultar as observações e os dados de pedidos de compra', 'Consultar dados do pedido'],
                     '12' => ['incluir observações e destacar pedidos de compra', 'Inserir observações adicionais'],
                     '13' => ['excluir observações de pedidos de compra', 'Excluir observações adicionais'],
@@ -747,6 +809,34 @@ if (!function_exists('permissoes_grupos')) {
                 'funcoes' => [
                     '01' => ['consultar e exportar a necessidade de compra', 'Acessar'],
                     '02' => ['transferir estoque entre setores pela necessidade de compra', 'Acessar Transferência De Estoque'],
+                ],
+            ],
+            // Avaliação de fornecedores (IQF), decisões de 13/11/2026 (saxweb-ia/decisoes/compras/avaliacao_fornecedores.md)
+            '1029' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Compra &gt; 1029 - Avaliação de fornecedores',
+                'objeto' => 'a avaliação de fornecedores',
+                'funcoes' => [
+                    '01' => ['consultar a avaliação de fornecedores', 'Consultar'],
+                    '02' => ['exportar a avaliação de fornecedores e emitir o scorecard', 'Relatórios e scorecard'],
+                    '03' => ['recalcular a avaliação de fornecedores', 'Recalcular'],
+                    '04' => ['justificar atraso de entrega causado pela empresa', 'Justificar atraso causado pela empresa'],
+                    '05' => ['comprar de fornecedor classe D', 'Comprar de fornecedor classe D'],
+                    '06' => ['aprovar compra de fornecedor classe C', 'Aprovar compra de fornecedor classe C'],
+                ],
+            ],
+            '1030' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Compra &gt; 1030 - Ocorrências de fornecedor',
+                'objeto' => 'ocorrências de fornecedor',
+                'funcoes' => [
+                    '06' => ['encerrar o plano de ação de ocorrências de fornecedor', 'Encerrar plano de ação'],
+                ],
+            ],
+            '1031' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Compra &gt; 1031 - Parametrização da avaliação de fornecedores',
+                'objeto' => 'a parametrização da avaliação de fornecedores',
+                'funcoes' => [
+                    '01' => ['consultar a parametrização da avaliação de fornecedores', 'Consultar'],
+                    '02' => ['alterar a parametrização da avaliação de fornecedores', 'Alterar'],
                 ],
             ],
             // Cotações de compra: gerar orçamentos exige também 027.02 (Novo orçamento de compra)
@@ -897,6 +987,19 @@ if (!function_exists('permissoes_grupos')) {
                 'objeto' => 'a loja de integrações',
                 'funcoes' => ['02' => ['ativar ou desativar integrações na loja', 'Ativar/desativar']],
             ],
+            // XKEYchat (WhatsApp oficial): configuração, envios, mensagens e cobrança automática (a API confere de novo)
+            '1032' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Configurações &gt; 1032 - XKEYchat',
+                'objeto' => 'o XKEYchat',
+                'funcoes' => [
+                    '01' => ['consultar os envios do XKEYchat', 'Consultar envios'],
+                    '02' => ['configurar a integração com o XKEYchat', 'Configurar a integração'],
+                    '03' => ['enviar mensagens pelo XKEYchat', 'Enviar mensagens'],
+                    '04' => ['reenviar e cancelar envios do XKEYchat', 'Reenviar e cancelar envios'],
+                    '05' => ['exportar os envios do XKEYchat', 'Relatórios'],
+                    '06' => ['configurar a cobrança automática pelo XKEYchat', 'Configurar a cobrança automática'],
+                ],
+            ],
             '1014' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Supervisor &gt; 1014 - Parâmetros das integrações',
                 'objeto' => 'os parâmetros das integrações',
@@ -923,6 +1026,7 @@ if (!function_exists('permissoes_grupos')) {
                     '19' => ['ver os detalhes do faturamento de origem', 'Detalhes do Faturamento'],
                     '23' => ['excluir históricos de cobrança', 'Excluir Histórico de Cobrança'],
                     '33' => ['ver o rateio de títulos', 'Ratear'],
+                    '38' => ['alterar o vínculo de títulos com o ProJuris', 'Alterar Projuris'],
                     '39' => ['ver os recebimentos de vendedores de todos os departamentos', 'Ver recebimentos de outros vendedores de todos Departamentos'],
                 ],
             ],
@@ -959,12 +1063,16 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Financeiro &gt; Movimentação &gt; Movimento de cartões &gt; 158 - Conciliar',
                 'funcoes' => ['01' => ['consultar o movimento de cartões', 'Consultar'], '03' => ['estornar conciliações de cartão', 'Estornar']],
             ],
-            // Integrações do desktop: só as funções da Conciliadora (Financeiro > Conciliação de cartões)
+            // Integrações do desktop: funções da Conciliadora (Financeiro > Conciliação de cartões) e do ProJuris
             '433' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Configurações &gt; 433 - Integrações SAX',
                 'funcoes' => [
                     '87' => ['consultar e conciliar os pagamentos de cartão da Conciliadora', 'Conciliar Dados XKEY Conciliação'],
                     '88' => ['estornar conciliações de cartão da Conciliadora', 'Estornar Dados XKEY Conciliação'],
+                    '106' => ['sincronizar os clientes do ProJuris', 'Sincronizar Clientes ProJuris'],
+                    '107' => ['sincronizar o contas a receber do ProJuris', 'Sincronizar Contas a Receber ProJuris'],
+                    '108' => ['enviar as pendências de integração do ProJuris', 'Dados ProJuris'],
+                    '112' => ['excluir pendências de integração do ProJuris', 'Excluir Pendências ProJuris'],
                 ],
             ],
             '146' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 146 - Centros de custo', 'objeto' => 'centros de custo'],

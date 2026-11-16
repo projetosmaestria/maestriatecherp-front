@@ -11,7 +11,27 @@
  * cópia do navegador (localStorage, script de includes/tamanho_fonte_head.php).
  */
 
-/** Níveis e o percentual aplicado no font-size do <html>. */
+/**
+ * Base do tamanho das letras do projeto (14/11/2026: tudo 10% menor, inclusive o menu). Os níveis do usuário valem
+ * sobre ela: Normal = 90% do tamanho do navegador, Pequeno = 81%, Grande ≈ 101%, Muito grande ≈ 113%.
+ */
+if (!function_exists('tamanho_fonte_base')) {
+    function tamanho_fonte_base(): int
+    {
+        return 90;
+    }
+}
+
+/** Percentual do font-size do <html> para o nível (base × nível). */
+if (!function_exists('tamanho_fonte_percentual')) {
+    function tamanho_fonte_percentual(string $nivel = ''): float
+    {
+        $niveis = tamanho_fonte_niveis();
+        return round(tamanho_fonte_base() * ($niveis[$nivel] ?? 100) / 100, 2);
+    }
+}
+
+/** Níveis (relativos à base) escolhidos pelo usuário. */
 if (!function_exists('tamanho_fonte_niveis')) {
     function tamanho_fonte_niveis(): array
     {
@@ -32,16 +52,13 @@ if (!function_exists('tamanho_fonte')) {
     }
 }
 
-/** Atributos do <html>: data-fonte e, fora do Normal, o font-size em % (ex.: ' data-fonte="grande" style="font-size:112%"'). */
+/** Atributos do <html>: data-fonte e o font-size em % já com a base (ex.: ' data-fonte="grande" style="font-size:100.8%"'). */
 if (!function_exists('atributos_tamanho_fonte')) {
     function atributos_tamanho_fonte(): string
     {
         $nivel = tamanho_fonte();
-        if ($nivel === '') {
-            return '';
-        }
-        $percentual = tamanho_fonte_niveis()[$nivel];
-        return ' data-fonte="' . $nivel . '"' . ($percentual !== 100 ? ' style="font-size:' . $percentual . '%"' : '');
+        $estilo = ' style="font-size:' . tamanho_fonte_percentual($nivel) . '%"';
+        return ($nivel === '' ? '' : ' data-fonte="' . $nivel . '"') . $estilo;
     }
 }
 

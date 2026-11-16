@@ -7,8 +7,9 @@ use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
- * Vendas > Relatórios gerenciais > Ocorrências da separação: leituras recusadas na separação de pedidos por leitor
- * (aplicação SAX Separação), com as estatísticas dos itens que mais geram separação incorreta e de quem as fez.
+ * Vendas > Relatórios gerenciais > Ocorrências da separação: leituras recusadas na separação de pedidos de venda por leitor
+ * (aplicação SAX Separação) e na conferência do recebimento dos pedidos de compra (aplicativo e SAX Web), com as
+ * estatísticas dos itens que mais geram separação incorreta e de quem as fez. Filtro tipo_pedido: V venda, C compra.
  * Só consulta: os dados vêm de GET /separacao_ocorrencia e /separacao_ocorrencia/resumo da API.
  */
 class Separation_occurrences extends BaseController
@@ -25,12 +26,14 @@ class Separation_occurrences extends BaseController
 
     private const ORDENACOES = [
         'data_hora', 'tipo', 'produto', 'produto_descricao', 'produto_referencia', 'colaborador', 'orcamento', 'mensagem', 'codigo_lido',
-        'sequencia', 'qtde_pedido', 'qtde_separada', 'fator_qtde', 'cliente_nome', 'empresa_id', 'estacao', 'resultado', 'sessao_id',
+        'sequencia', 'qtde_pedido', 'qtde_separada', 'fator_qtde', 'cliente_nome', 'tipo_pedido', 'empresa_id', 'estacao', 'resultado', 'sessao_id',
     ];
     private const TIPOS = [
-        'NAO_ENCONTRADO' => 'Código não encontrado', 'FORA_DO_PEDIDO' => 'Item fora do pedido', 'ACIMA_DO_VENDIDO' => 'Acima do vendido',
-        'LOTE_SERIE' => 'Lote / série', 'PRODUTO_INATIVO' => 'Produto inativo', 'OUTRO' => 'Outro',
+        'NAO_ENCONTRADO' => 'Código não encontrado', 'FORA_DO_PEDIDO' => 'Item fora do pedido', 'ACIMA_DO_VENDIDO' => 'Acima do vendido / do pedido',
+        'LOTE_SERIE' => 'Lote / série', 'PRODUTO_INATIVO' => 'Produto inativo', 'AVARIA' => 'Avaria', 'FALTA' => 'Falta no recebimento',
+        'OUTRO' => 'Outro',
     ];
+    private const TIPOS_PEDIDO = ['V' => 'Venda (separação)', 'C' => 'Compra (conferência do recebimento)'];
 
     public function __construct()
     {
@@ -97,6 +100,7 @@ class Separation_occurrences extends BaseController
             'produto' => $lista('produto', '/^\d+$/'),
             'orcamento' => $lista('orcamento', '/^\d+$/'),
             'empresa' => $lista('empresa', '/^\d+$/'),
+            'tipo_pedido' => $lista('tipo_pedido', '/^[VC]$/'),
             'texto' => mb_substr($g('texto'), 0, 100),
             'avancado' => $g('avancado'),
         ], fn($v) => $v !== '');
@@ -155,7 +159,7 @@ class Separation_occurrences extends BaseController
                     ['Código lido', fn($r) => (string) ($r->codigo_lido ?? ''), true],
                 ],
                 'colaborador' => fn($c) => [[$c->rotulo, fn($r) => $r->colaborador ?? '', false]],
-                'pedido' => fn($c) => [[$c->rotulo, fn($r) => (int) ($r->orcamento ?? 0), false], ['Cliente', fn($r) => $r->cliente_nome ?? '', false]],
+                'pedido' => fn($c) => [[$c->rotulo, fn($r) => (int) ($r->orcamento ?? 0), false], ['Cliente / fornecedor', fn($r) => $r->cliente_nome ?? '', false]],
             ]);
             if ($linhas) {
                 return $formato === 'csv'
@@ -164,11 +168,11 @@ class Separation_occurrences extends BaseController
             }
         }
 
-        $linhas = [['Data/hora', 'Ocorrência', 'Produto', 'Descrição', 'Código lido', 'Colaborador', 'Pedido', 'Cliente', 'Empresa', 'Qtde. vendida', 'Qtde. já separada', 'Fator', 'Mensagem']];
+        $linhas = [['Data/hora', 'Ocorrência', 'Produto', 'Descrição', 'Código lido', 'Colaborador', 'Tipo de pedido', 'Pedido', 'Cliente / fornecedor', 'Empresa', 'Qtde. do pedido', 'Qtde. já separada', 'Fator', 'Mensagem']];
         foreach ($dados->data as $r) {
             $linhas[] = [
                 self::dataHora($r->data_hora ?? ''), $r->tipo_rotulo ?? '', (int) ($r->produto ?? 0) ?: '', $r->produto_descricao ?? '', (string) ($r->codigo_lido ?? ''),
-                $r->colaborador ?? '', (int) ($r->orcamento ?? 0), $r->cliente_nome ?? '', $r->empresa_nome ?? '',
+                $r->colaborador ?? '', $r->tipo_pedido_rotulo ?? '', (int) ($r->orcamento ?? 0), $r->cliente_nome ?? '', $r->empresa_nome ?? '',
                 (float) ($r->qtde_pedido ?? 0), (float) ($r->qtde_separada ?? 0), (float) ($r->fator_qtde ?? 1), $r->mensagem ?? '',
             ];
         }
@@ -247,6 +251,9 @@ class Separation_occurrences extends BaseController
         $partes = [];
         if (!empty($f['data_inicial']) || !empty($f['data_final'])) {
             $partes[] = 'Período: ' . (!empty($f['data_inicial']) ? $dataBr($f['data_inicial']) : 'início') . ' a ' . (!empty($f['data_final']) ? $dataBr($f['data_final']) : 'hoje');
+        }
+        if (!empty($f['tipo_pedido'])) {
+            $partes[] = 'Tipo de pedido: ' . (self::TIPOS_PEDIDO[$f['tipo_pedido']] ?? $f['tipo_pedido']);
         }
         if (!empty($f['tipo'])) {
             $partes[] = 'Tipo: ' . implode(', ', array_map(fn($t) => self::TIPOS[$t] ?? $t, explode(',', $f['tipo'])));

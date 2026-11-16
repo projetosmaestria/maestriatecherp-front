@@ -63,6 +63,18 @@ $titulo = ['create' => 'Novo departamento', 'edit' => 'Editar departamento', 'vi
                 </div>
             </div>
 
+            <!-- Equipe no XKEYchat (aparece só com o XKEYchat ativo; public/dist/js/helpers/xkeychat_campos.js) -->
+            <div class="card" id="card_xkeychat" hidden>
+                <div class="card-header"><h2 class="card-title">XKEYchat</h2></div>
+                <div class="card-body pb-1">
+                    <div class="form-group col-12 col-md-6 px-0">
+                        <label for="xkeychat_equipe">Equipe no XKEYchat</label>
+                        <select class="form-control" id="xkeychat_equipe" <?= $bloqueio ?>><option value="">Nenhuma</option></select>
+                        <div class="ajuda">Equipe do XKEYchat que atende as conversas deste departamento.</div>
+                    </div>
+                </div>
+            </div>
+
             <?php if ($method != 'create'): ?>
                 <div class="secoes-recolhiveis">
                     <?= $this->include('includes/historico_alteracoes') ?>

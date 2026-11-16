@@ -5,6 +5,7 @@ import { configBuscaFornecedor, textoFornecedor } from "../../../helpers/buscas/
 import { iniciarHistorico } from "../../../helpers/historico.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { escapar, telefoneValido, textoValido } from "../utils/listagem.js";
+import { iniciarCampoProjuris, preencherProjuris, valorProjuris, problemaProjuris } from "../../../helpers/projuris_campo.js";
 
 let alterado = false;
 let cliente = null;
@@ -434,7 +435,13 @@ function preencher(c) {
         padroes.tipos = c.tipo_recebimento_sugerido.codigo;
     }
     atividades = (l.atividades || []).map((a) => ({ ...a }));
+    preencherProjuris(c.projuris_id);
+    // XKEYchat: "Não receber mensagens por WhatsApp" (respeitado em todos os envios, manuais e automáticos)
+    $("#nao_receber_whatsapp").prop("checked", c.nao_receber_whatsapp === "S");
+    $("#aviso_nao_receber_whatsapp").toggleClass("d-none", c.nao_receber_whatsapp !== "S");
 }
+
+$(document).on("change", "#nao_receber_whatsapp", function () { $("#aviso_nao_receber_whatsapp").toggleClass("d-none", !this.checked); });
 
 function coletar() {
     const dados = { tipo: pessoa(), doc: $("#doc").val().trim() };
@@ -483,6 +490,10 @@ function coletar() {
     const original = JSON.stringify((cliente && cliente.contatos || []).map(comparar));
     const novo = JSON.stringify(lista.map(comparar));
     if (!cliente || original !== novo) dados.contatos = lista;
+    // Pessoa do ProJuris: só com a integração ligada (campo visível)
+    const projuris = valorProjuris();
+    if (projuris !== undefined) dados.projuris_id = projuris;
+    dados.nao_receber_whatsapp = $("#nao_receber_whatsapp").is(":checked") ? "S" : "N";
     return dados;
 }
 
@@ -501,6 +512,7 @@ function validar() {
     });
     if (d.janela_inicio && d.janela_fim && d.janela_inicio > d.janela_fim) pendentes.push({ campo: "#janela_inicio", texto: "Janela de entrega: o início é depois do término" });
     if (d.dia_venc_padrao > 31) pendentes.push({ campo: "#dia_venc_padrao", texto: "Dia de vencimento deve ficar entre 0 e 31" });
+    if (problemaProjuris()) pendentes.push({ campo: "#projuris_id", texto: problemaProjuris() });
 
     // Obrigatórios pelos parâmetros do sistema e da empresa (a API confere de novo ao gravar)
     if (regras) {
@@ -730,6 +742,7 @@ export function iniciarFormulario(modo) {
             if (!(await carregar())) return;
             iniciarInformacoes();
             iniciarHistorico({ tabela: "cad_clie", registroId: $("#id").val() });
+            iniciarCampoProjuris({ lista: "clientes", modo });
         } else {
             // Cliente novo: valores iniciais dos parâmetros (como o desktop)
             $("#pais").val("1058");

@@ -1,0 +1,35 @@
+/*
+ * Financeiro > Modelos de carta de cobrança: só o que é exclusivo da tela (painel de variáveis e prévia da mensagem).
+ * Cabeçalho, filtros, grid, cards e barra de ações seguem telas.css / telas_nova.css.
+ */
+
+/* Texto da carta: fonte fixa, como o editor do desktop */
+.mc-texto { font-family: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace; font-size: .9rem; min-height: 16rem; }
+
+/* Painel de variáveis: grupos com botões que inserem o marcador no campo em edição */
+.mc-variaveis { max-height: 34rem; overflow-y: auto; }
+.mc-grupo + .mc-grupo { margin-top: .75rem; }
+.mc-grupo h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: #5b6b7c; margin: 0 0 .35rem; }
+.mc-grupo .ajuda { margin: 0 0 .35rem; }
+.mc-var { display: flex; width: 100%; align-items: baseline; gap: .5rem; text-align: left; border: 1px solid #dfe5ec; background: #fff; border-radius: 8px; padding: .3rem .55rem; margin-bottom: .25rem; font-size: .85rem; color: #1f2a37; }
+.mc-var:hover, .mc-var:focus-visible { border-color: #375265; background: #f3f6f9; }
+.mc-var code { color: #375265; white-space: nowrap; font-size: .8rem; }
+.mc-var[disabled] { opacity: .55; cursor: not-allowed; }
+
+/* Variáveis do modelo aprovado */
+.mc-tabela-variaveis td { vertical-align: middle; }
+.mc-tabela-variaveis td:first-child { white-space: nowrap; font-weight: 600; }
+
+/* Texto do modelo aprovado (somente leitura) */
+.mc-modelo-texto { white-space: pre-wrap; background: #f6f8fa; border: 1px solid #e3e8ee; border-radius: 8px; padding: .6rem .75rem; min-height: 2.6rem; font-size: .9rem; }
+
+/* Prévia: balão do WhatsApp e quadro do e-mail */
+.mc-previa-whatsapp { background: #efeae2; border-radius: 12px; padding: 1rem; }
+.mc-balao { background: #d9fdd3; border-radius: 10px 10px 10px 2px; padding: .6rem .8rem; max-width: 34rem; white-space: pre-wrap; word-break: break-word; font-size: .92rem; box-shadow: 0 1px 1px rgba(0, 0, 0, .08); }
+.mc-anexo { display: inline-flex; align-items: center; gap: .4rem; background: #fff; border-radius: 8px; padding: .35rem .6rem; margin-bottom: .4rem; font-size: .85rem; }
+.mc-previa-email { width: 100%; min-height: 22rem; border: 1px solid #e3e8ee; border-radius: 8px; background: #fff; }
+
+@media (max-width: 575.98px) {
+    .mc-texto { min-height: 12rem; }
+    .mc-variaveis { max-height: none; }
+}

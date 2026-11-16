@@ -1,6 +1,7 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
 import { escapar } from "../utils/listagem.js";
+import { iniciarCampoProjuris, preencherProjuris, valorProjuris, problemaProjuris } from "../../../helpers/projuris_campo.js";
 
 let alterado = false;
 
@@ -18,6 +19,9 @@ function coletar() {
         dados[campo] = String($("#" + campo).val() ?? "").trim();
     });
     dados.ativo = $("#ativo").is(":checked") ? "S" : "N";
+    // Só com a integração com o ProJuris ligada (campo visível)
+    const projuris = valorProjuris();
+    if (projuris !== undefined) dados.projuris_id = projuris;
     return dados;
 }
 
@@ -25,6 +29,7 @@ function validar() {
     $(".is-invalid").removeClass("is-invalid");
     const d = coletar();
     const pendentes = Object.entries(CAMPOS).filter(([campo, c]) => c.obrigatorio && !d[campo]).map(([campo, c]) => ({ campo: "#" + campo, texto: c.rotulo }));
+    if (problemaProjuris()) pendentes.push({ campo: "#projuris_id", texto: problemaProjuris() });
     if (!pendentes.length) return true;
 
     pendentes.forEach((p) => $(p.campo).addClass("is-invalid"));
@@ -65,6 +70,7 @@ async function carregar() {
     const r = resultado.dados;
     Object.keys(CAMPOS).forEach((campo) => $("#" + campo).val(r[campo] ?? ""));
     $("#ativo").prop("checked", r.ativo !== "N");
+    preencherProjuris(r.projuris_id);
     const usos = Array.isArray(r.usos) ? r.usos : [];
     $("#uso").text(usos.length ? usos.join(", ") : "Não está em uso");
     return true;
@@ -76,6 +82,7 @@ export function iniciarFormulario(modo) {
             if (!(await carregar())) return;
             iniciarHistorico({ tabela: "centro_custo", registroId: $("#id").val() });
         }
+        iniciarCampoProjuris({ lista: "unidades", nivel: 1, modo });
         if (modo === "view") return;
 
         $("#btn_salvar").on("click", () => salvar(modo));

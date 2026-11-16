@@ -33,7 +33,7 @@
         <header class="tela-cabecalho">
             <div class="tn-titulo">
                 <h1>Ocorrências da separação</h1>
-                <p>Leituras recusadas na separação por leitor: itens que mais geram erro e quem os separou</p>
+                <p>Leituras recusadas na separação dos pedidos de venda e na conferência do recebimento dos pedidos de compra: itens que mais geram erro e quem os separou ou conferiu</p>
             </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-ocorrencias-da-separacao', 'as ocorrências da separação') ?>
@@ -62,7 +62,7 @@
                         <label for="filtro_texto">Buscar</label>
                         <div class="campo-busca-icone">
                             <i class="fas fa-search" aria-hidden="true"></i>
-                            <input type="search" id="filtro_texto" class="form-control" autocomplete="off" placeholder="Código lido, produto, cliente, mensagem ou nº do pedido">
+                            <input type="search" id="filtro_texto" class="form-control" autocomplete="off" placeholder="Código lido, produto, cliente, fornecedor, mensagem ou nº do pedido">
                         </div>
                     </div>
                     <div class="form-group">
@@ -72,6 +72,14 @@
                     <div class="form-group">
                         <label for="filtro_data_final">Até</label>
                         <input type="date" id="filtro_data_final" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_tipo_pedido">Tipo de pedido</label>
+                        <select id="filtro_tipo_pedido" class="form-control" data-segmentos>
+                            <option value="">Todos</option>
+                            <option value="V" data-rotulo="Venda">Venda (separação)</option>
+                            <option value="C" data-rotulo="Compra">Compra (conferência do recebimento)</option>
+                        </select>
                     </div>
                     <div class="form-group">
                         <label for="filtro_tipo">Ocorrência</label>
@@ -130,7 +138,7 @@
         <section id="estatisticas" aria-label="Estatísticas do período" aria-live="polite">
             <div class="kpis">
                 <div class="kpi">
-                    <div class="kpi-topo"><span class="kpi-icone"><i class="fas fa-box-open" aria-hidden="true"></i></span><span class="kpi-titulo">Separações</span></div>
+                    <div class="kpi-topo"><span class="kpi-icone"><i class="fas fa-box-open" aria-hidden="true"></i></span><span class="kpi-titulo">Separações e conferências</span></div>
                     <div class="kpi-valor" id="kpi_sessoes">—</div>
                     <div class="kpi-var kpi-neutro" id="kpi_sessoes_det">&nbsp;</div>
                 </div>
@@ -162,7 +170,7 @@
                 <section class="card so-ranking" aria-labelledby="titulo_rank_colab">
                     <div class="card-body">
                         <h2 id="titulo_rank_colab">Colaboradores e taxa de erro</h2>
-                        <p class="so-ajuda">Ocorrências de cada colaborador e a parte das leituras dele que foi recusada. Clique para filtrar.</p>
+                        <p class="so-ajuda">Ocorrências de cada colaborador (na separação e na conferência do recebimento) e a parte das leituras dele que foi recusada. Clique para filtrar.</p>
                         <ol class="so-lista" id="rank_colaboradores"></ol>
                     </div>
                 </section>

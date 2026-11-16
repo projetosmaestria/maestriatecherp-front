@@ -21,7 +21,7 @@ $titulo = ['create' => 'Nova unidade de medida', 'edit' => 'Editar unidade de me
     </div>
 </div>
 
-<div class="content tela">
+<div class="content tela" <?= bloqueio_permissao('009.01', 'data-aviso-produtos') ?>>
     <div class="container-fluid">
         <form id="form-cadastro" novalidate onsubmit="return false">
             <?php if ($method == 'view' || $method == 'edit'): ?>
@@ -35,14 +35,15 @@ $titulo = ['create' => 'Nova unidade de medida', 'edit' => 'Editar unidade de me
                         <div class="col-6 col-md-3">
                             <div class="form-group">
                                 <label for="sigla" class="obrigatorio">Sigla</label>
-                                <input type="text" class="form-control" id="sigla" name="sigla" maxlength="10" autocomplete="off" <?= $bloqueio ?>>
-                                <div class="ajuda">Ex.: UN, KG, M2.</div>
+                                <input type="text" class="form-control" id="sigla" name="sigla" maxlength="10" autocomplete="off" autocapitalize="characters" <?= $bloqueio ?>>
+                                <div class="ajuda">Ex.: UN, KG, M2 (sempre em maiúsculas).</div>
                             </div>
                         </div>
                         <div class="col-12 col-md-9">
                             <div class="form-group">
                                 <label for="descricao" class="obrigatorio">Descrição</label>
                                 <input type="text" class="form-control" id="descricao" name="descricao" maxlength="100" autocomplete="off" <?= $bloqueio ?>>
+                                <div class="ajuda">Diferente da sigla (ex.: sigla KG, descrição Quilograma). Produtos e grades guardam até 50 caracteres dela.</div>
                             </div>
                         </div>
                         <div class="col-6 col-md-3">
@@ -61,8 +62,10 @@ $titulo = ['create' => 'Nova unidade de medida', 'edit' => 'Editar unidade de me
                         <div class="col-12 col-md-4">
                             <div class="form-group">
                                 <label for="tipo_medida">Tipo de medida (CT-e)</label>
-                                <input type="text" class="form-control" id="tipo_medida" name="tipo_medida" maxlength="50" autocomplete="off" <?= $bloqueio ?>>
-                                <div class="ajuda">Ex.: PESO BRUTO, UNIDADE.</div>
+                                <select class="form-control" id="tipo_medida" name="tipo_medida" <?= $bloqueio ?>>
+                                    <option value="">Não informado</option>
+                                </select>
+                                <div class="ajuda">Opcional; usado no conhecimento de transporte (CT-e).</div>
                             </div>
                         </div>
                         <div class="col-6 col-md-4">
@@ -88,10 +91,33 @@ $titulo = ['create' => 'Nova unidade de medida', 'edit' => 'Editar unidade de me
                                 <div class="form-group">
                                     <label>Em uso</label>
                                     <div class="form-control-plaintext" id="uso">—</div>
+                                    <div class="ajuda">Fator e fracionável ficam no cadastro de cada produto.</div>
                                 </div>
                             </div>
                         <?php endif ?>
                     </div>
+                </div>
+            </div>
+
+            <!-- Unidade no XKEY PDV: só aparece com a integração ligada -->
+            <div class="card d-none" id="card_integracoes">
+                <div class="card-header"><h2 class="card-title">XKEY PDV</h2></div>
+                <div class="card-body pb-1">
+                    <div class="row">
+                        <div class="col-12 col-md-6">
+                            <div class="form-group">
+                                <label for="poscontrole_id">Código da unidade no XKEY PDV</label>
+                                <input type="text" class="form-control" id="poscontrole_id" name="poscontrole_id" maxlength="50" autocomplete="off" <?= $bloqueio ?>>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <div class="form-group">
+                                <label for="poscontrole_name">Nome da unidade no XKEY PDV</label>
+                                <input type="text" class="form-control" id="poscontrole_name" name="poscontrole_name" maxlength="10" autocomplete="off" <?= $bloqueio ?>>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="ajuda">No desktop a unidade é escolhida na lista do XKEY PDV; aqui informe o código e o nome iguais aos do PDV.</p>
                 </div>
             </div>
 
@@ -102,6 +128,12 @@ $titulo = ['create' => 'Nova unidade de medida', 'edit' => 'Editar unidade de me
             <?php endif ?>
 
             <div class="barra-acoes">
+                <?php if ($method != 'create'): ?>
+                    <div class="btn-group dropup">
+                        <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false"><i class="fas fa-ellipsis-h mr-1"></i> Mais ações</button>
+                        <div class="dropdown-menu menu-acoes-registro" id="menu_mais_acoes"></div>
+                    </div>
+                <?php endif ?>
                 <?php if ($leitura): ?>
                     <a href="<?= base_url('general/unit_measurement') ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i> Voltar</a>
                     <a <?= bloqueio_permissao('1003.03') ?> href="<?= base_url('general/unit_measurement/edit/' . $id) ?>" class="btn btn-primary"><i class="fas fa-pen mr-1"></i> Editar</a>

@@ -1,6 +1,7 @@
 import { api_get } from "../helpers/api/get.js";
 import { api_post } from "../helpers/api/post.js";
 import { api_put } from "../helpers/api/put.js";
+import { tratarConflitoVenda, versaoDoFormulario } from "../helpers/conflito_venda.js";
 import { api_requisicao, avisarErroApi } from "../helpers/api/requisicao.js";
 import { Impostos, lerItens, ativarCalculo } from "./sales_modules/impostos.js";
 import {
@@ -831,7 +832,10 @@ function SalvarValidaCampos() {
   exigir("#vendedor_id", "#vendedor", "Vendedor");
   exigir("#setor_id", "#setor", "Setor de estoque");
   // Ordem de serviço pode ser salva sem pagamento (definido ao finalizar)
-  if ($("#tipo_venda").val() !== "3") exigir("#forma_pagamento_id", "#forma_pagamento", "Forma de pagamento");
+  // OS não tem forma de pagamento; o contrato usa a periodicidade (as parcelas vêm da vigência)
+  if (!["3", "4"].includes($("#tipo_venda").val())) exigir("#forma_pagamento_id", "#forma_pagamento", "Forma de pagamento");
+  // Contrato: vigência, periodicidade, dia de vencimento e tipo de recebimento (general/sales/contrato_form.js)
+  if ($("#tipo_venda").val() === "4" && typeof window.pendenciasContrato === "function") pendencias.push(...window.pendenciasContrato());
 
   // Intermediadores (presença 2 a 9): só quando os campos estão ligados para a empresa (campos parametrizados)
   if ($("#indicador_presenca").val() >= 2) {
@@ -850,6 +854,9 @@ function SalvarValidaCampos() {
     }).then(() => {
       if (primeiro.length) {
         primeiro[0].scrollIntoView({ behavior: "smooth", block: "center" });
+        // Foco no primeiro pendente: o próprio campo ou, nos campos de busca (span), o botão da lupa
+        const alvo = primeiro.is("input, select, textarea, button") ? primeiro : primeiro.closest(".input-group").find("button").first();
+        setTimeout(() => alvo.trigger("focus"), 300);
       }
     });
   }
@@ -1109,6 +1116,8 @@ async function Salvar(situacao = "EA") {
   // Pedido aprovado: só os dados gerais, gravados por general/sales/formulario_venda.js
   if ($("#modo_edicao").val() === "dados_gerais") return;
   if (situacao === "AI" && $("#salvar_finalizar_btn").is("[data-sem-permissao]")) return;
+  // Alteração simultânea: depois do 409, o salvar fica bloqueado até recarregar (helpers/conflito_venda.js)
+  if (window.formularioVendaConflito) return;
   $("#salvar_btn").attr("disabled", true);
   $("#salvar_btn").html(
     '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Salvando...'
@@ -1259,11 +1268,15 @@ async function Salvar(situacao = "EA") {
       tipo: $("#tipo_venda").val() || "1",
       finalizar: situacao === "AI",
       ...(typeof window.camposOrdemServico === "function" ? window.camposOrdemServico() : {}),
+      // Contrato (tipo 4): vigência, cobrança e partes (general/sales/contrato_form.js)
+      ...(typeof window.camposContrato === "function" ? window.camposContrato() : {}),
 
       produtos,
       servicos,
       parcelas,
     };
+    // Versão lida ao abrir: a API recusa (409) se outra pessoa alterou o registro enquanto ele estava aberto aqui
+    if (pedido.codigo != "" && versaoDoFormulario()) pedido.versao = versaoDoFormulario();
     if ($("#status").val() != undefined) pedido.status = $("#status").val();
     if ($("#tecnico_id").val() != undefined)
       pedido.tecnico_orcamento_os_id = $("#tecnico_id").val();
@@ -1275,6 +1288,7 @@ async function Salvar(situacao = "EA") {
     RestaurarBotoesSalvar();
 
     if (!resposta.ok) {
+      if (await tratarConflitoVenda(resposta)) return;
       const erros = resposta.dados && Array.isArray(resposta.dados.erros) ? resposta.dados.erros : null;
       if (resposta.status === 422 && erros) {
         const escapar = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

@@ -5,6 +5,7 @@ import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
 import { compararCodigos, codigoPai, escapar } from "../utils/listagem.js";
+import { iniciarCampoProjuris, preencherProjuris, valorProjuris, problemaProjuris } from "../../../helpers/projuris_campo.js";
 
 const FORMATO_CODIGO = /^\d+(\.\d+)*$/;
 const TIPOS = { T: "Titular", O: "Operacional" };
@@ -191,6 +192,7 @@ function preencher(p) {
     $("#cod_relacional").val(p.cod_relacional && p.cod_relacional !== "0" ? p.cod_relacional : "");
     $("#ativo").prop("checked", p.ativo !== "N");
     $("#total_result").prop("checked", p.total_result !== "N");
+    preencherProjuris(p.projuris_id);
     aplicarNatureza();
     avisoLegado();
 
@@ -243,6 +245,7 @@ function validar() {
     }
     if (!$("#nome").val().trim()) pendentes.push(["#nome", "Descrição"]);
     if ($("#tipo_conta").val() === "R" && !$("#receita_despesa").val()) pendentes.push(["#receita_despesa", "Receita ou despesa (obrigatório em conta de Resultado)"]);
+    if (problemaProjuris()) pendentes.push(["#projuris_id", problemaProjuris()]);
 
     if (!pendentes.length) return true;
 
@@ -269,6 +272,9 @@ async function salvar() {
         total_result: $("#total_result").is(":checked") ? "S" : "N",
     };
     if (modoAtual === "create") dados.cod_contabil = $("#cod_contabil").val().trim();
+    // Plano de contas do ProJuris: só com a integração ligada (campo visível)
+    const projuris = valorProjuris();
+    if (projuris !== undefined) dados.projuris_id = projuris;
 
     // Troca de código/superior: confirma o resultado antes de gravar (o ID e os lançamentos continuam os mesmos)
     if (codigoMudou()) {
@@ -353,6 +359,7 @@ export function iniciarFormulario(modo) {
     $(function () {
         mostrarSuperior(null);
         if (modo !== "create") carregar();
+        iniciarCampoProjuris({ lista: "planos", modo });
         if (modo === "view") return;
 
         if (modo === "create") iniciarCriacao();

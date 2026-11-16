@@ -269,10 +269,11 @@
 .tabela-variacoes select, .tabela-variacoes input[type=text] { min-width: 7rem; }
 @media (max-width: 767.98px) {
     .tabela-variacoes thead { display: none; }
+    .tabela-variacoes, .tabela-variacoes tbody { display: block; width: 100%; }
     .tabela-variacoes tr { display: block; border: 1px solid #e3e6ea; border-radius: .5rem; margin-bottom: .5rem; padding: .25rem .5rem; }
     .tabela-variacoes td { display: flex; justify-content: space-between; align-items: center; border: 0; padding: .3rem 0; }
     .tabela-variacoes td[data-rotulo]::before { content: attr(data-rotulo); font-weight: 600; margin-right: .75rem; }
-    .tabela-variacoes td select, .tabela-variacoes td input[type=text] { max-width: 60%; }
+    .tabela-variacoes td select, .tabela-variacoes td input[type=text] { max-width: 60%; min-width: 0; }
 }
 
 /* ---------- Paginação das grids no celular: só anterior, atual e próxima (sem rolagem lateral) ---------- */
@@ -465,6 +466,9 @@ button.indicador.ativo { border-color: #3b82f6; box-shadow: inset 3px 0 0 #3b82f
 .pd-linha { display: flex; justify-content: space-between; gap: .75rem; font-size: .9rem; padding: .12rem 0; }
 .pd-linha > span:first-child { color: #64748b; flex-shrink: 0; }
 .pd-linha > span:last-child { text-align: right; min-width: 0; overflow-wrap: anywhere; }
+/* Linha de item (descrição longa): a descrição quebra e o valor fica inteiro à direita */
+.pd-linha.pd-linha-item > span:first-child { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.pd-linha.pd-linha-item > span:last-child { flex: 0 0 auto; white-space: nowrap; }
 .pd-contato { display: flex; align-items: center; gap: .4rem; font-size: .92rem; padding: .15rem 0; overflow-wrap: anywhere; }
 .pd-contato .fa-fw { color: #64748b; }
 .pd-indicadores { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }

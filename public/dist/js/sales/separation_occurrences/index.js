@@ -6,7 +6,8 @@ import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
 
 /*
- * Vendas > Relatórios gerenciais > Ocorrências da separação: filtros na tela (período padrão: últimos 30 dias),
+ * Vendas > Relatórios gerenciais > Ocorrências da separação (venda) e da conferência do recebimento (compra; filtro
+ * "Tipo de pedido"): filtros na tela (período padrão: últimos 30 dias),
  * painel de estatísticas e grid seguindo os mesmos filtros. Clicar num produto ou colaborador do ranking filtra a grid.
  */
 
@@ -19,7 +20,7 @@ function padrao() {
     const hoje = new Date();
     const inicio = new Date(hoje);
     inicio.setDate(inicio.getDate() - 29);
-    return { texto: "", data_inicial: iso(inicio), data_final: iso(hoje), tipo: "", usuario: "", empresa: "", produto: "", orcamento: "" };
+    return { texto: "", data_inicial: iso(inicio), data_final: iso(hoje), tipo_pedido: "", tipo: "", usuario: "", empresa: "", produto: "", orcamento: "" };
 }
 const soDigitos = (v) => String(v || "").replace(/\D/g, "").slice(0, 9);
 
@@ -28,6 +29,7 @@ function lerFiltrosRapidos() {
         texto: $("#filtro_texto").val().trim(),
         data_inicial: $("#filtro_data_inicial").val() || "",
         data_final: $("#filtro_data_final").val() || "",
+        tipo_pedido: $("#filtro_tipo_pedido").val() || "",
         tipo: $("#filtro_tipo").val() || "",
         usuario: $("#filtro_usuario").val() || "",
         empresa: $("#filtro_empresa").val() || "",
@@ -50,7 +52,7 @@ function aplicarFiltros(f) {
     $("#filtro_produto").val(f.produto || "");
     $("#filtro_orcamento").val(f.orcamento || "");
     // Opção que não existe mais na lista volta a "Todos"
-    for (const [id, valor] of [["#filtro_tipo", f.tipo], ["#filtro_usuario", f.usuario], ["#filtro_empresa", f.empresa]]) {
+    for (const [id, valor] of [["#filtro_tipo_pedido", f.tipo_pedido], ["#filtro_tipo", f.tipo], ["#filtro_usuario", f.usuario], ["#filtro_empresa", f.empresa]]) {
         $(id).val(valor || "");
         if ($(id).val() === null) $(id).val("");
     }
@@ -74,6 +76,7 @@ function descreverFiltros(total) {
     const f = lerFiltros();
     const partes = [];
     if (f.data_inicial || f.data_final) partes.push(`${dataBr(f.data_inicial) || "início"} a ${dataBr(f.data_final) || "hoje"}`);
+    if (f.tipo_pedido) partes.push(f.tipo_pedido === "C" ? "pedidos de compra" : "pedidos de venda");
     if (f.tipo) partes.push(textoOpcao("#filtro_tipo"));
     if (f.usuario) partes.push(textoOpcao("#filtro_usuario"));
     if (f.empresa) partes.push(textoOpcao("#filtro_empresa"));
@@ -143,7 +146,7 @@ $(async function () {
         clearTimeout(temporizador);
         temporizador = setTimeout(recarregar, 400);
     });
-    $("#filtro_data_inicial, #filtro_data_final, #filtro_tipo, #filtro_usuario, #filtro_empresa").on("change", recarregar);
+    $("#filtro_data_inicial, #filtro_data_final, #filtro_tipo_pedido, #filtro_tipo, #filtro_usuario, #filtro_empresa").on("change", recarregar);
 
     $("#btnLimparFiltros").on("click", () => {
         filtroAvancado.limpar();

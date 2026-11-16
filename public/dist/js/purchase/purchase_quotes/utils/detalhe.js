@@ -2,7 +2,7 @@ import { api_requisicao } from "../../../helpers/api/requisicao.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
 import { escapar, moeda, qtd, dataBr, base, rodapePrevia } from "../../../helpers/acoes_registro.js";
 import { SITUACOES, corStatus } from "./listagem.js";
-import { itensMenu, lembrar, urlRegistro } from "./acoes.js";
+import { itensMenu, lembrar, urlRegistro, conferivel, urlConferencia } from "./acoes.js";
 
 /*
  * Prévia do orçamento/pedido de compra na listagem (painel lateral, helpers/painel_detalhe.js), com os dados de
@@ -20,6 +20,9 @@ export async function carregarResumo(codigo) {
     if (!r.ok) throw { status: r.status, mensagem: r.mensagem || "Não foi possível carregar a prévia agora. Tente novamente; se continuar, avise o suporte." };
     return r.dados;
 }
+
+// Situação da conferência do recebimento (cad_comp.SIT_SEPAR, a "separação" do pedido de compra no desktop)
+const CONFERENCIA = { N: "Não conferido", P: "Conferido em parte", I: "Conferido" };
 
 const linha = (rotulo, valor) => (valor ? `<div class="pd-linha"><span>${rotulo}</span><span>${valor}</span></div>` : "");
 const bloqueado = (texto, mensagem) => `<a href="#" class="pd-bloqueado" data-sem-permissao="${escapar(mensagem || "")}"><i class="fas fa-lock mr-1"></i>${texto}</a>`;
@@ -45,7 +48,21 @@ function fornecedor(o) {
         <div class="grid-titulo">${escapar(textoValido(f.nome) || `Fornecedor ${f.codigo}`)}</div>
         <div class="grid-subtitulo mb-1">${[razao && razao !== textoValido(f.nome) ? escapar(razao) : "", escapar(f.documento || ""), escapar(local)].filter(Boolean).join(" · ")}</div>
         ${contatos}
-        ${textoValido(o.contato) ? `<div class="grid-subtitulo mt-1">Contato: ${escapar(o.contato)}</div>` : ""}`;
+        ${textoValido(o.contato) ? `<div class="grid-subtitulo mt-1">Contato: ${escapar(o.contato)}</div>` : ""}
+        ${avaliacao(o.avaliacao_fornecedor)}`;
+}
+
+const CLASSE_COR = { A: "#1b7a4b", B: "#2f6f9f", C: "#b7791f", D: "#b42318", O: "#6b7c8c" };
+/** Selo da avaliação de fornecedores e o que vai impedir a finalização (homologação, classe C/D pelos parâmetros). */
+function avaliacao(av) {
+    if (!av || !av.ativa) return "";
+    const s = av.selo || {};
+    const iqf = s.iqf !== null && s.iqf !== undefined ? ` · IQF ${Number(s.iqf).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}` : "";
+    const selo = s.classe
+        ? `<span class="badge" style="background:${CLASSE_COR[s.classe] || "#6b7c8c"};color:#fff">${s.classe === "O" ? "Em observação" : `Classe ${escapar(s.classe)}`}${iqf}</span> <span class="small text-muted">${escapar(s.rotulo || "")}</span>`
+        : '<span class="badge badge-light border">Sem avaliação</span>';
+    const avisos = (av.avisos || []).map((t) => `<div class="alert alert-warning py-1 px-2 small mb-1 mt-1">${escapar(t)}</div>`).join("");
+    return `<div class="mt-2">${selo}<span class="small text-muted"> · ${escapar(s.homologacao_rotulo || "Sem homologação")}</span></div>${avisos}`;
 }
 
 function valores(o) {
@@ -88,7 +105,7 @@ function andamento(o) {
         ${linha("Previsão de entrega", entrega)}
         ${linha("Informações da entrega", escapar(textoValido(e.info)))}
         ${linha("Cancelamento", dataBr(o.data_cancelamento))}
-        ${linha("Separação", o.tipo === "pedido" && o.sit_separ !== "N" ? escapar(o.separacao) : "")}
+        ${linha("Conferência do recebimento", o.tipo === "pedido" ? (CONFERENCIA[o.sit_separ] || CONFERENCIA.N) : "")}
         ${linha("Pedido no fornecedor", escapar(textoValido(o.numero_pedido_fornecedor)))}`;
 }
 
@@ -146,5 +163,9 @@ export function desenharResumo(o) {
         editar: o.situacao === "EA" ? linkPermitido(urlRegistro(o, "edit"), "alterar") : "",
         menu: itensMenu(o),
     });
-    return { titulo, subtitulo, corpo, rodape };
+    // Conferência do recebimento (028.09) direto no rodapé, para o pedido que ainda pode ser conferido
+    const conferir = o.tipo === "pedido" && conferivel(o)
+        ? `<a ${linkPermitido(urlConferencia(o), "conferir")} class="btn btn-light border"><i class="fas fa-barcode mr-1"></i>Conferir recebimento</a>`
+        : "";
+    return { titulo, subtitulo, corpo, rodape: conferir ? rodape.replace('<div class="btn-group dropup', `${conferir}<div class="btn-group dropup`) : rodape };
 }

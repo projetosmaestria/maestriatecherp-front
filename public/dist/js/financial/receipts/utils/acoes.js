@@ -32,6 +32,7 @@ const GRUPOS = [
         ["duplicar", "fa-clone", "Duplicar título"],
         ["agrupar", "fa-object-group", "Agrupar/desmembrar a partir deste título"],
         ["cancelar-agrupamento", "fa-object-ungroup", "Cancelar agrupamento/desmembramento"],
+        ["projuris", "fa-balance-scale", "Vínculo ProJuris"],
     ]],
     ["Desconto de duplicatas", [
         ["cancelar-desconto", "fa-ban", "Cancelar desconto (título devolvido pelo banco)"],
@@ -100,7 +101,7 @@ async function baixa(t) {
         const w = window.open("", "_blank");
         if (!w) return toastr["warning"]("Libere as janelas pop-up do navegador para imprimir.");
         w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Detalhes da baixa - título ${escapar(t.codigo)}</title>
-            <style>body{font-family:Arial,sans-serif;margin:24px;color:#222;font-size:12px}table{width:100%;border-collapse:collapse;margin:8px 0}th,td{border-bottom:1px solid #ddd;padding:4px;text-align:left}
+            <style>body{font-family:Arial,sans-serif;margin:24px;color:#222;font-size:0.75rem}table{width:100%;border-collapse:collapse;margin:8px 0}th,td{border-bottom:1px solid #ddd;padding:4px;text-align:left}
             .text-right{text-align:right}.pd-indicadores{display:flex;gap:24px;margin:12px 0}.pd-indicador small{display:block;color:#666}.d-print-none,button{display:none}</style></head>
             <body><h2>Detalhes da baixa</h2><p>${titulo(t)}${nomeCliente(t) ? ` · ${escapar(nomeCliente(t))}` : ""}</p>${$m.find(".modal-body").html()}</body></html>`);
         w.document.close();
@@ -213,6 +214,68 @@ function whatsapp(t) {
     window.open(`https://wa.me/55${fone}?text=${encodeURIComponent(texto)}`, "_blank", "noopener");
 }
 
+/**
+ * Vínculo do título com o ProJuris (aba ProJuris do título no desktop): título e parcela do ProJuris, baixa enviada,
+ * pendência na fila. Alterar e desligar: 102.38 - Alterar Projuris (a API confere de novo e, com a integração ligada,
+ * confere a parcela no ProJuris).
+ */
+async function vinculoProjuris(t, aoAlterar) {
+    const $m = janela("Vínculo ProJuris", titulo(t), "modal-lg");
+    let d;
+    try { d = await consultar(`/contas_receber/${encodeURIComponent(t.codigo)}/projuris`); } catch (r) { return falhou($m, r); }
+    const p = d.projuris && d.projuris.parcela;
+    const pend = d.pendencia;
+    const info = [
+        !d.integracao_ligada ? '<div class="alert alert-secondary small py-2">A integração com o ProJuris está desligada na empresa deste título: nada é enviado.</div>' : "",
+        d.vinculado ? `<div class="small mb-2">${d.data_baixa ? `<span class="badge badge-success">Baixa enviada ao ProJuris (${dataBr(d.data_baixa)})</span>` : '<span class="badge badge-light border">Em aberto no ProJuris</span>'}
+            ${pend ? ` <span class="badge ${pend.situacao === "erro" ? "badge-danger" : "badge-warning"}">${pend.situacao === "erro" ? "Envio com erro" : "Aguardando envio"} desde ${dataBr(pend.data)}</span>` : ""}</div>` : '<p class="text-muted small">Este título não está ligado a um título do ProJuris.</p>',
+        pend && pend.resultado ? `<div class="alert alert-danger small py-2">${escapar(pend.resultado)} <a href="${base()}/param/integracoes/pendencias?api=PROJURIS" target="_blank" rel="noopener">Pendências de integração</a></div>` : "",
+        d.projuris ? `<div class="border rounded p-2 small mb-3"><b>No ProJuris:</b> ${escapar(d.projuris.identificador)}${d.projuris.documento ? ` · ${escapar(d.projuris.documento)}` : ""}${d.projuris.cliente ? ` · ${escapar(d.projuris.cliente)}` : ""}
+            ${p ? `<br>Parcela ${escapar(p.numero)} de ${escapar(d.projuris.parcelas)}: ${moeda(p.valor)}, vencimento ${dataBr(p.vencimento)}, ${escapar(p.tipo)}${p.conta ? ` (${escapar(p.conta)})` : ""} · ${p.baixado ? "baixada" : "em aberto"}` : "<br>A parcela informada não está no título guardado do ProJuris."}</div>` : "",
+    ].join("");
+    const desabilitado = d.pode_alterar ? "" : "disabled";
+    $m.find(".modal-body").html(`${info}
+        <div class="row">
+            <div class="col-sm-6 form-group"><label for="pj_titulo">Código do título no ProJuris</label><input id="pj_titulo" class="form-control" inputmode="numeric" maxlength="10" value="${escapar(d.projuris_id || "")}" ${desabilitado}></div>
+            <div class="col-sm-6 form-group"><label for="pj_parcela">Código da parcela no ProJuris</label><input id="pj_parcela" class="form-control" inputmode="numeric" maxlength="10" value="${escapar(d.parcela_projuris_id || "")}" ${desabilitado}></div>
+        </div>
+        <p class="ajuda mb-0">${d.pode_alterar ? "Use para ligar um título ao ProJuris ou corrigir o vínculo. Com a integração ligada, o SAX confere a parcela no ProJuris antes de gravar. Se o título já estiver recebido, a baixa entra na fila para o ProJuris." : "Você pode consultar o vínculo. Para alterar, é preciso a permissão 102.38 - Alterar Projuris."}</p>`);
+    const aviso = d.pode_alterar ? "" : `data-sem-permissao="${escapar(avisoPermissao("projuris-alterar") || "")}"`;
+    $m.find(".modal-footer").prepend(`${d.vinculado ? `<button type="button" class="btn btn-outline-danger mr-auto" id="pj_desligar" ${aviso}><i class="fas fa-unlink mr-1"></i> Desligar</button>` : ""}
+        <button type="button" class="btn btn-primary" id="pj_salvar" ${aviso}><i class="fas fa-save mr-1"></i> Salvar</button>`);
+    $m.on("click", "#pj_salvar", async function () {
+        if ($(this).is("[data-sem-permissao]")) return;
+        const projuris_id = $("#pj_titulo").val().trim();
+        const parcela_projuris_id = $("#pj_parcela").val().trim();
+        const pendentes = [];
+        if (!/^\d+$/.test(projuris_id)) pendentes.push(["pj_titulo", "Código do título no ProJuris (só números)"]);
+        if (!/^\d+$/.test(parcela_projuris_id)) pendentes.push(["pj_parcela", "Código da parcela no ProJuris (só números)"]);
+        $m.find(".is-invalid").removeClass("is-invalid");
+        if (pendentes.length) {
+            pendentes.forEach(([id]) => $("#" + id).addClass("is-invalid"));
+            Swal.fire({ icon: "warning", title: "Revise o vínculo", html: `<ul class="text-left mb-0">${pendentes.map(([, m]) => `<li>${m}</li>`).join("")}</ul>` }).then(() => $("#" + pendentes[0][0]).trigger("focus"));
+            return;
+        }
+        const $b = $(this).prop("disabled", true);
+        const r = await api_requisicao("PUT", `/contas_receber/${encodeURIComponent(t.codigo)}/projuris`, { projuris_id, parcela_projuris_id });
+        $b.prop("disabled", false);
+        if (!r.ok) return avisarErroApi(r, "Não foi possível salvar o vínculo");
+        toastr["success"](r.dados.message || "Vínculo salvo.");
+        $m.modal("hide");
+        if (aoAlterar) aoAlterar();
+    });
+    $m.on("click", "#pj_desligar", async function () {
+        if ($(this).is("[data-sem-permissao]")) return;
+        const c = await Swal.fire({ icon: "warning", title: "Desligar do ProJuris?", text: "O título deixa de ser enviado ao ProJuris (baixas e estornos). O título não é alterado.", showCancelButton: true, confirmButtonText: "Desligar", cancelButtonText: "Cancelar" });
+        if (!c.isConfirmed) return;
+        const r = await api_requisicao("DELETE", `/contas_receber/${encodeURIComponent(t.codigo)}/projuris`);
+        if (!r.ok) return avisarErroApi(r, "Não foi possível desligar");
+        toastr["success"](r.dados.message || "Vínculo removido.");
+        $m.modal("hide");
+        if (aoAlterar) aoAlterar();
+    });
+}
+
 export function ligarAcoesReceber({ aoAlterar } = {}) {
     $(document).on("click", "[data-acao-receber]", function (e) {
         e.preventDefault();
@@ -246,6 +309,7 @@ export function ligarAcoesReceber({ aoAlterar } = {}) {
             case "cancelar-agrupamento": cancelarAgrupamento("R", t, aoAlterar); break;
             case "cancelar-desconto": cancelarDesconto(t, aoAlterar); break;
             case "estornar-cancelamento-desconto": estornarCancelamento(t, aoAlterar); break;
+            case "projuris": vinculoProjuris(t, aoAlterar); break;
             default: break;
         }
     });

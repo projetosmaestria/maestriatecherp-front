@@ -3,6 +3,7 @@ import { linkPermitido } from "../../../helpers/permissao.js";
 import { escapar, moeda, dataBr, base, rodapePrevia } from "../../../helpers/acoes_registro.js";
 import { ATIVIDADES } from "./listagem.js";
 import { itensMenu } from "./acoes.js";
+import { seloAvaliacao } from "../../../helpers/selo_avaliacao.js";
 
 /*
  * Prévia do fornecedor na listagem (painel lateral, helpers/painel_detalhe.js), com os dados de
@@ -73,12 +74,27 @@ function financeiro(f) {
     return pagar + (cr.bloqueado ? `<div class="mt-1">${bloqueado("Crédito: sem permissão", cr.mensagem)}</div>` : "");
 }
 
+/** Avaliação de fornecedores (só com o parâmetro ligado): classe, IQF, mês e homologação. */
+function avaliacao(av) {
+    if (!av) return "";
+    const mes = /^\d{4}-\d{2}/.test(String(av.periodo || "")) ? String(av.periodo).slice(0, 7).split("-").reverse().join("/") : "";
+    return `
+        <section class="pd-secao">
+            <h3>Avaliação do fornecedor</h3>
+            ${linha("Classe", seloAvaliacao(av))}
+            ${av.classe ? linha("Mês avaliado", escapar(mes)) : linha("Situação", "Ainda sem recebimentos avaliados")}
+            ${av.eliminatorio ? linha("Critério eliminatório", escapar(av.eliminatorio)) : ""}
+            ${linha("Homologação", escapar(av.homologacao_rotulo || ""))}
+        </section>`;
+}
+
 export function desenharResumo(f) {
     const fantasia = textoValido(f.nome_fantasia);
     const razao = textoValido(f.razao_social);
     const titulo = escapar(fantasia || razao);
     const selo = f.ativo === "N" ? '<span class="badge badge-secondary">Inativo</span>' : '<span class="badge badge-success">Ativo</span>';
-    const subtitulo = `${fantasia && razao && fantasia !== razao ? `${escapar(razao)}<br>` : ""}Cód. ${escapar(f.codigo)} · ${selo}`;
+    const classe = f.avaliacao ? ` ${seloAvaliacao(f.avaliacao, { iqf: false })}` : "";
+    const subtitulo = `${fantasia && razao && fantasia !== razao ? `${escapar(razao)}<br>` : ""}Cód. ${escapar(f.codigo)} · ${selo}${classe}`;
     const contatos = [
         telefone(f.telefone, "fa-phone", "Telefone"),
         telefone(f.celular, "fa-mobile-alt", "Celular"),
@@ -104,6 +120,7 @@ export function desenharResumo(f) {
             ${contatos || '<p class="text-muted mb-0">Sem telefone ou e-mail no cadastro.</p>'}
             ${pessoa}
         </section>
+        ${avaliacao(f.avaliacao)}
         <section class="pd-secao"><h3>Compras</h3>${compras(f)}</section>
         <section class="pd-secao"><h3>Financeiro</h3>${financeiro(f)}</section>
         ${conta || textoValido(f.chave_pix) ? `<section class="pd-secao"><h3>Pagamento</h3>${linha("Conta", conta)}${linha("Chave PIX", escapar(textoValido(f.chave_pix)))}${linha("Titular", escapar(textoValido(f.titular)))}</section>` : ""}

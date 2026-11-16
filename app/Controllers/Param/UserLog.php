@@ -24,8 +24,18 @@ class UserLog extends BaseController
     // Cadastros auditados: nome exibido e tela do registro. Inclua aqui cada nova tela que gravar log.
     public const CADASTROS = [
         'cad_forn'   => ['nome' => 'Fornecedores', 'tela' => 'general/providers/view/'],
+        // Parametrização da avaliação de fornecedores (listas gravadas inteiras: o código do registro é 0 e é ignorado)
+        'fornecedor_avaliacao_categoria' => ['nome' => 'Avaliação de fornecedores: categorias', 'tela' => 'purchase/supplier_rating_settings#'],
+        'fornecedor_avaliacao_faixa' => ['nome' => 'Avaliação de fornecedores: faixas, penalidades e classes', 'tela' => 'purchase/supplier_rating_settings#'],
+        'fornecedor_avaliacao_documento' => ['nome' => 'Avaliação de fornecedores: documentos da homologação', 'tela' => 'purchase/supplier_rating_settings#'],
+        'fornecedor_ocorrencia' => ['nome' => 'Ocorrências de fornecedor', 'tela' => 'purchase/supplier_occurrences/view/'],
+        'fornecedor_homologacao' => ['nome' => 'Homologação do fornecedor', 'tela' => 'purchase/supplier_rating?homologacao='],
+        'fornecedor_documento' => ['nome' => 'Documentos do fornecedor (homologação)', 'tela' => 'purchase/supplier_rating#'],
+        'fornecedor_avaliacao_nota' => ['nome' => 'Notas do fornecedor no pedido de compra', 'tela' => 'purchase/purchase_orders/view/'],
+        'fornecedor_avaliacao_item' => ['nome' => 'Justificativa de atraso do recebimento', 'tela' => 'purchase/purchase_orders/view/'],
         'cad_status' => ['nome' => 'Status', 'tela' => 'general/status/view/'],
         'etiqueta_modelo' => ['nome' => 'Modelos de etiqueta', 'tela' => 'param/label_models/view/'],
+        'documento_modelo' => ['nome' => 'Modelos de documentos', 'tela' => 'param/document_models/view/'],
         // Um único registro (a matriz inteira): o link abre a tela, sem o código
         'movimento_status_ordem_servico' => ['nome' => 'Status da ordem de serviço', 'tela' => 'general/os_status_flow?'],
         'tipos_pedidos' => ['nome' => 'Tipos de pedido', 'tela' => 'general/order_types/view/'],
@@ -37,11 +47,13 @@ class UserLog extends BaseController
         'movinterno' => ['nome' => 'Requisições e transferências entre setores', 'tela' => 'purchase/stock_requisitions/abrir/'],
         'centro_custo' => ['nome' => 'Centros de custo', 'tela' => 'financial/costs_center/view/'],
         'projeto' => ['nome' => 'Projetos (obras)', 'tela' => 'financial/projects/view/'],
+        'projeto_atividades' => ['nome' => 'Atividades do projeto', 'tela' => 'financial/project_activities/view/'],
         'indice_financeiro' => ['nome' => 'Índices financeiros', 'tela' => 'financial/financial_indexes/view/'],
         'despesas_viagem' => ['nome' => 'Despesas de viagem', 'tela' => 'financial/travel_expenses/view/'],
         'feriado' => ['nome' => 'Feriados', 'tela' => 'financial/holidays/view/'],
         'cotacao_sucata' => ['nome' => 'Cotações de sucata', 'tela' => 'financial/scrap_quotes/view/'],
         'ct_cartao_bandeira' => ['nome' => 'Bandeiras de cartão', 'tela' => 'financial/card_brands/view/'],
+        'configuracao_carta_cobranca' => ['nome' => 'Modelos de carta de cobrança', 'tela' => 'financial/collection_letters/view/'],
         'ct_cartao_rede' => ['nome' => 'Redes de cartão', 'tela' => 'financial/card_brands?redes='],
         'alcada_nivel' => ['nome' => 'Alçadas: níveis', 'tela' => 'financial/approval_levels?aba=niveis&abrir='],
         'alcada_regra' => ['nome' => 'Alçadas: regras', 'tela' => 'financial/approval_levels?aba=regras&abrir='],
@@ -111,6 +123,7 @@ class UserLog extends BaseController
         'contrato_adm' => ['nome' => 'Contratos de administração (Imobiliária)', 'tela' => 'realty/administration_contracts/view/'],
         'contrato_adm_extras' => ['nome' => 'Lançamentos extras do proprietário (Imobiliária)', 'tela' => 'realty/administration_extras/view/'],
         'locacoes' => ['nome' => 'Contratos de locação (Imobiliária)', 'tela' => 'realty/leases/view/'],
+        'locacao_extras' => ['nome' => 'Lançamentos extras da locação (Imobiliária)', 'tela' => 'realty/lease_extras/view/'],
         'niveis' => ['nome' => 'Níveis de margem', 'tela' => 'purchase/margin_levels/view/'],
         'comp_margem' => ['nome' => 'Margens adicionais', 'tela' => 'purchase/additional_margins/view/'],
         'tab_precos' => ['nome' => 'Tabelas de preços', 'tela' => 'purchase/price_tables/view/'],
@@ -168,7 +181,7 @@ class UserLog extends BaseController
         'solic_compra' => ['nome' => 'Solicitações de compra', 'tela' => 'purchase/purchase_requests/view/'],
         // Solicitações de serviço (mesma tela, tipo do item Serviço): inclusão, alteração, associação ao cadastro, situação e exclusão
         'solic_servico' => ['nome' => 'Solicitações de serviço', 'tela' => 'purchase/purchase_requests/servico/view/'],
-        'cad_orca' => ['nome' => 'Orçamentos, OS e pedidos de venda', 'tela' => 'sales/details_view/'],
+        'cad_orca' => ['nome' => 'Orçamentos, OS, pedidos e contratos de venda', 'tela' => 'sales/details_view/'],
         'ct_receb' => ['nome' => 'Contas a receber', 'tela' => 'financial/receipts/view/'],
         // Sessões de caixa/balcão: abertura, fechamento, transferências, encerramento e exclusão
         'mov_caixa' => ['nome' => 'Caixas (resumo/movimento)', 'tela' => 'financial/cash_summary/view/'],
@@ -179,6 +192,15 @@ class UserLog extends BaseController
         // Integração com a Conciliadora (registro = código da empresa; aba Integrações do Parâm. da Empresa)
         'integracao_conciliadora' => ['nome' => 'Integração Conciliadora', 'tela' => 'param/integracoes/conciliadora/'],
         'integracao_empresa' => ['nome' => 'Loja de integrações', 'tela' => 'param/integracoes/loja/'],
+        // ProJuris: integração da empresa (registro = empresa), vínculo do título, diferenças confirmadas e pendências excluídas
+        'integracao_projuris' => ['nome' => 'Integração ProJuris', 'tela' => 'param/integracoes/projuris/'],
+        // XKEYchat: configuração por empresa, cobrança automática (ligada na web) e regras
+        'integracao_helena' => ['nome' => 'Integração XKEYchat', 'tela' => 'param/integracoes/xkeychat/'],
+        'xkeychat_configuracao' => ['nome' => 'Cobrança automática (XKEYchat)', 'tela' => 'param/integracoes/xkeychat/'],
+        'parametros_cobranca_automatica' => ['nome' => 'Regra de cobrança automática', 'tela' => ''],
+        'ct_receb_projuris' => ['nome' => 'Vínculo ProJuris do título', 'tela' => 'financial/receipts/view/'],
+        'projuris_diferenca' => ['nome' => 'Diferença ProJuris', 'tela' => 'param/integracoes/projuris?diferenca='],
+        'pendencias_integracao' => ['nome' => 'Pendência de integração', 'tela' => 'param/integracoes/pendencias?pendencia='],
         // Cartões da conta movimento (dados da Conciliadora; o cartão não tem tela própria no SAX Web)
         'ct_cartao' => ['nome' => 'Cartões das contas movimento', 'tela' => null],
         'conciliacao_manual_conciliadora' => ['nome' => 'Vínculos manuais da Conciliadora', 'tela' => null],

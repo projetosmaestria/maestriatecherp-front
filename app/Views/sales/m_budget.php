@@ -368,6 +368,9 @@ $presencaSel = fn($codigo) => ($presencaAtual !== null && (int) $presencaAtual =
                                     <input type="hidden" id="transacao_gravada" value="<?= $transacaoGravada ? (int) $transacaoGravada->codigo : '' ?>" data-nome="<?= esc($transacaoGravada->nome ?? '') ?>">
                                     <input type="hidden" id="filial_gravada" value="<?= isset($venda->filial) ? esc((string) $venda->filial->codigo) : '' ?>">
                                     <input type="hidden" id="tipo_venda" value="<?= esc($tipoVenda ?? '1') ?>">
+                                    <?php /* Pedido aprovado: só dados gerais (a API recusa itens e parcelas); versão para a alteração simultânea */ ?>
+                                    <input type="hidden" id="modo_edicao" value="<?= ($edicao ?? 'completo') === 'dados_gerais' ? 'dados_gerais' : 'completo' ?>">
+                                    <input type="hidden" id="versao" value="<?= esc($registro->versao ?? '') ?>">
                                     <small class="ajuda d-block" id="transacao_ajuda"></small>
                                 </div>
 
@@ -1260,7 +1263,7 @@ $presencaSel = fn($codigo) => ($presencaAtual !== null && (int) $presencaAtual =
                             <!-- Lightbox para exibição da imagem ampliada -->
                             <div id="lightbox" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); justify-content: center; align-items: center; z-index: 99999;">
                                 <div style="position: relative;">
-                                    <button id="close-lightbox" style="position: absolute; top: 10px; right: 10px; background: rgba(0, 0, 0, 0.5); border: none; outline: none; font-size: 25px; color: white; cursor: pointer; border-radius: 50%; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center;"><i class="bi bi-x"></i></button>
+                                    <button id="close-lightbox" style="position: absolute; top: 10px; right: 10px; background: rgba(0, 0, 0, 0.5); border: none; outline: none; font-size: 1.5625rem; color: white; cursor: pointer; border-radius: 50%; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center;"><i class="bi bi-x"></i></button>
                                     <img id="lightbox-img" src="" style="max-width: 95vw; max-height: 95vh; border: 5px solid white; display: block;">
                                 </div>
                             </div>

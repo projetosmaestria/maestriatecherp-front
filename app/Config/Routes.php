@@ -262,6 +262,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('grades/edit/(:num)', 'Grades::edit/$1');
         $routes->get('grades/view/(:num)', 'Grades::view/$1');
         $routes->get('grades/exportar/(:alpha)', 'Grades::exportar/$1');
+        $routes->get('grades/estrutura/(:num)', 'Grades::estrutura/$1');
 
         $routes->get('grade_characteristics', 'Grade_characteristics::index');
         $routes->get('grade_characteristics/create', 'Grade_characteristics::create');
@@ -397,6 +398,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('sales/exportar/(:alpha)', 'Sales::exportar/$1');
         $routes->get('quotes/exportar/(:alpha)', 'Quotes::exportar/$1');
         $routes->get('work_orders/exportar/(:alpha)', 'Work_orders::exportar/$1');
+        // Vendas > Contratos (cad_orca TIPO 4): listagem, exportação, PDF do contrato e envio para assinatura eletrônica
+        $routes->get('sales_contracts', 'Sales_contracts::index');
+        $routes->get('sales_contracts/exportar/(:alpha)', 'Sales_contracts::exportar/$1');
+        $routes->get('sales_contracts/pdf/(:num)', 'Sales_contracts::pdf/$1');
+        $routes->post('sales_contracts/assinatura/(:num)', 'Sales_contracts::assinatura/$1');
 
         $routes->get('boxes', 'Boxes::index');
         $routes->get('boxes/create', 'Boxes::create');
@@ -428,6 +434,13 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('projects/edit/(:num)', 'Projects::edit/$1');
         $routes->get('projects/view/(:num)', 'Projects::view/$1');
         $routes->get('projects/exportar/(:alpha)', 'Projects::exportar/$1');
+
+        // Financeiro > Cadastros > Atividades do projeto (1033)
+        $routes->get('project_activities', 'ProjectActivities::index');
+        $routes->get('project_activities/create', 'ProjectActivities::create');
+        $routes->get('project_activities/edit/(:num)', 'ProjectActivities::edit/$1');
+        $routes->get('project_activities/view/(:num)', 'ProjectActivities::view/$1');
+        $routes->get('project_activities/exportar/(:alpha)', 'ProjectActivities::exportar/$1');
 
         // Financeiro > Clientes > Créditos de clientes
         $routes->get('client_credits', 'Client_credits::index');
@@ -513,6 +526,13 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->post('collections/boleto', 'Collections::boleto');
         $routes->post('collections/duplicata', 'Collections::duplicata');
         $routes->post('collections/recibo', 'Collections::recibo');
+
+        // Modelos de carta de cobrança (110): e-mail, WhatsApp texto e modelos aprovados do XKEYchat (API /modelo_carta)
+        $routes->get('collection_letters', 'Collection_letters::index');
+        $routes->get('collection_letters/create', 'Collection_letters::create');
+        $routes->get('collection_letters/edit/(:num)', 'Collection_letters::edit/$1');
+        $routes->get('collection_letters/view/(:num)', 'Collection_letters::view/$1');
+        $routes->get('collection_letters/exportar/(:alpha)', 'Collection_letters::exportar/$1');
 
         // Descontos de duplicatas
         $routes->get('bill_discounts', 'Bill_discounts::index');
@@ -635,6 +655,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('purchase_orders/edit/(:num)', 'Purchase_orders::edit/$1');
         $routes->get('purchase_orders/view/(:num)', 'Purchase_orders::view/$1');
         $routes->get('purchase_orders/exportar/(:alpha)', 'Purchase_orders::exportar/$1');
+        // Conferência do recebimento dos pedidos de compra (028.09 Separar produtos): busca do pedido e a conferência
+        $routes->get('receiving_check', 'Receiving_check::index');
+        $routes->get('receiving_check/(:num)', 'Receiving_check::conferir/$1');
         // Cotações de compra (029)
         $routes->get('quotations', 'Quotations::index');
         $routes->get('quotations/create', 'Quotations::create');
@@ -653,6 +676,17 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Necessidade de compra (060): listagem calculada na API, prévia e ações em lote
         $routes->get('purchase_needs', 'Purchase_needs::index');
         $routes->get('purchase_needs/exportar/(:alpha)', 'Purchase_needs::exportar/$1');
+        // Avaliação de fornecedores (IQF, 1029) e a parametrização (1031); a API manda o link do painel nas notificações do recálculo
+        $routes->get('supplier_rating', 'Supplier_rating::index');
+        $routes->get('supplier_rating/exportar/(:alpha)', 'Supplier_rating::exportar/$1');
+        $routes->get('supplier_rating/scorecard/(:num)', 'Supplier_rating::scorecard/$1');
+        $routes->get('supplier_rating_settings', 'Supplier_rating_settings::index');
+        // Ocorrências de fornecedor (1030): reclamação, elogio, não conformidade, fraude e auditoria, com plano de ação
+        $routes->get('supplier_occurrences', 'Supplier_occurrences::index');
+        $routes->get('supplier_occurrences/create', 'Supplier_occurrences::create');
+        $routes->get('supplier_occurrences/edit/(:num)', 'Supplier_occurrences::edit/$1');
+        $routes->get('supplier_occurrences/view/(:num)', 'Supplier_occurrences::view/$1');
+        $routes->get('supplier_occurrences/exportar/(:alpha)', 'Supplier_occurrences::exportar/$1');
         // Custos e preços
         $routes->get('margin_levels', 'Margin_levels::index');
         $routes->get('margin_levels/create', 'Margin_levels::create');
@@ -747,8 +781,26 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('label_models/edit/(:num)', 'Label_models::edit/$1');
         $routes->get('label_models/view/(:num)', 'Label_models::view/$1');
         $routes->get('label_models/exportar/(:alpha)', 'Label_models::exportar/$1');
+        // Parâmetros > Modelos de documentos (editor de orçamento, pedido e contrato de venda; 1034)
+        $routes->get('document_models', 'Document_models::index');
+        $routes->get('document_models/create', 'Document_models::create');
+        $routes->get('document_models/edit/(:num)', 'Document_models::edit/$1');
+        $routes->get('document_models/view/(:num)', 'Document_models::view/$1');
+        $routes->get('document_models/exportar/(:alpha)', 'Document_models::exportar/$1');
+        $routes->post('document_models/pdf', 'Document_models::pdf');
+        $routes->get('document_models/imprimir', 'Document_models::imprimir');
         $routes->get('user_log', 'UserLog::index');
         $routes->get('user_log/exportar/(:alpha)', 'UserLog::exportar/$1');
+        // Integrações > ProJuris e Pendências de integração
+        $routes->get('integracoes/projuris', 'Integracoes::projuris');
+        $routes->get('integracoes/projuris/(:num)', 'Integracoes::projuris/$1');
+        $routes->get('integracoes/pendencias', 'Integracoes::pendencias');
+        $routes->get('integracoes/pendencias/exportar/(:alpha)', 'Integracoes::pendenciasExportar/$1');
+        // Integrações > XKEYchat (configuração, cobrança automática e envios)
+        $routes->get('integracoes/xkeychat', 'Xkeychat::index');
+        $routes->get('integracoes/xkeychat/envios', 'Xkeychat::envios');
+        $routes->get('integracoes/xkeychat/envios/exportar/(:alpha)', 'Xkeychat::exportar/$1');
+        $routes->get('integracoes/xkeychat/(:num)', 'Xkeychat::index/$1');
     });
 
     $routes->group('ppcp', ["namespace" => "App\Controllers\Ppcp"], function($routes) {
@@ -867,6 +919,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('leases/edit/(:num)', 'Leases::edit/$1');
         $routes->get('leases/view/(:num)', 'Leases::view/$1');
         $routes->get('leases/exportar/(:alpha)', 'Leases::exportar/$1');
+        $routes->get('lease_extras', 'Lease_extras::index');
+        $routes->get('lease_extras/create', 'Lease_extras::create');
+        $routes->get('lease_extras/edit/(:num)', 'Lease_extras::edit/$1');
+        $routes->get('lease_extras/view/(:num)', 'Lease_extras::view/$1');
+        $routes->get('lease_extras/exportar/(:alpha)', 'Lease_extras::exportar/$1');
         $routes->get('activity_branches', 'Activity_branches::index');
         $routes->get('activity_branches/create', 'Activity_branches::create');
         $routes->get('activity_branches/edit/(:num)', 'Activity_branches::edit/$1');

@@ -2,6 +2,7 @@ import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { lerItens } from "./impostos.js";
 import { DecimalToFloat, getSalesRedirectUrl } from "./helper.js";
 import { camposFiscaisGravacao, faltaTransacaoParaFinalizar } from "./campos_fiscais.js";
+import { tratarConflitoVenda, versaoDoFormulario } from "../../helpers/conflito_venda.js";
 
 /*
  * Gravação do orçamento do celular (sales/m_budget) pela API /pedidos_venda, como o computador (sales_new.js):
@@ -20,6 +21,8 @@ function restaurarBotoes() {
 async function Salvar(situacao = "EA"){
     const finalizar = situacao === "AI";
     if (finalizar && $('#salvar_finalizar_btn').is('[data-sem-permissao]')) return;
+    // Alteração simultânea: depois do 409, o salvar fica bloqueado até recarregar
+    if (window.formularioVendaConflito) return;
 
     $('#salvar_btn, #salvar_finalizar_btn').attr('disabled', true)
         .html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Salvando...');
@@ -112,6 +115,13 @@ async function Salvar(situacao = "EA"){
         parcelas,
     };
     if (!codigo) pedido.tipo = $('#tipo_venda').val() || '1';
+    if (codigo && versaoDoFormulario()) pedido.versao = versaoDoFormulario();
+    // Pedido aprovado: itens e pagamento só estornando (a API responde 409 se vierem as listas)
+    if (codigo && $('#modo_edicao').val() === 'dados_gerais') {
+        delete pedido.produtos;
+        delete pedido.servicos;
+        delete pedido.parcelas;
+    }
     if ($("#status").val() != undefined) pedido.status = $("#status").val();
     if ($("#tecnico_id").val() != undefined) pedido.tecnico_orcamento_os_id = $("#tecnico_id").val();
 
@@ -121,6 +131,7 @@ async function Salvar(situacao = "EA"){
     restaurarBotoes();
 
     if (!resposta.ok) {
+        if (await tratarConflitoVenda(resposta)) return;
         const erros = resposta.dados && Array.isArray(resposta.dados.erros) ? resposta.dados.erros : null;
         if (resposta.status === 422 && erros && erros.length) {
             Swal.fire({ icon: "warning", title: "Corrija antes de salvar", html: "<ul class='text-left mb-0'>" + erros.map((e) => "<li>" + escapar(e) + "</li>").join("") + "</ul>" });

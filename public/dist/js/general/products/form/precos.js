@@ -13,7 +13,7 @@ import { lerNumero, formatarNumero } from "./numeros.js";
  */
 
 const POR_PAGINA = 8;
-let cfg = { produto: "novo", modo: "create", leitura: false, bloqueado: false, verCustos: true, casas: 4, alterou: () => {} };
+let cfg = { produto: "novo", modo: "create", leitura: false, bloqueado: false, verCustos: true, casas: 4, alterou: () => {}, url: "", nome: "produto", corpo: () => ({}) };
 let atual = null;            // resposta da API da tabela escolhida
 let tabelaAtual = null;      // { codigo, nome }
 const edicoes = new Map();   // tabela -> [{ campo, valor, unidade }]
@@ -27,7 +27,9 @@ const podeEditar = () => !cfg.leitura && !cfg.bloqueado;
 const dinheiro = (v) => (v === null || v === undefined ? "—" : formatarNumero(v, Math.max(2, cfg.casas), 2));
 const percentual = (v) => (v === null || v === undefined ? "—" : formatarNumero(v, 4, 2));
 const dataBr = (v) => (v ? String(v).slice(0, 10).split("-").reverse().join("/") : "");
-const urlProduto = () => `/produto/${encodeURIComponent(cfg.produto)}/precos`;
+// O cadastro de grades usa o mesmo bloco com outra rota (url) e manda o custo médio digitado na simulação (corpo)
+const urlProduto = () => cfg.url || `/produto/${encodeURIComponent(cfg.produto)}/precos`;
+const deste = () => (cfg.nome === "grade" ? "desta grade" : "deste produto");
 
 async function chamar(metodo, endpoint, corpo) {
     try {
@@ -68,7 +70,7 @@ function estrutura() {
 }
 
 function custosHtml(d) {
-    if (novo()) return '<div class="ajuda mb-2">Produto novo ainda não tem custo médio: as margens (LBV e LBC) passam a ser calculadas depois da primeira compra.</div>';
+    if (novo()) return cfg.nome === "grade" ? '<div class="ajuda mb-2">Grade nova: informe o preço de venda; as margens (LBV e LBC) são calculadas depois de gravar o custo médio da grade.</div>' : '<div class="ajuda mb-2">Produto novo ainda não tem custo médio: as margens (LBV e LBC) passam a ser calculadas depois da primeira compra.</div>';
     if (cfg.verCustos === false || (d && d.custos_ocultos)) return '<div class="ajuda mb-2">Custos, margens, LBV e LBC só com a permissão "Visualizar custos" (009.11).</div>';
     return `<div class="pr-custos">
         <div><span class="pr-rotulo">Último custo</span><span class="grid-numero" id="pr_ult_custo">${dinheiro(d ? d.ult_custo : null)}</span></div>
@@ -253,7 +255,7 @@ function avisosTabela(r) {
     if (r.tabela.dependentes && r.tabela.dependentes.length) {
         partes.push(`${r.tabela.dependentes.length === 1 ? "A tabela" : "As tabelas"} ${r.tabela.dependentes.map((t) => escapar(t.nome)).join(", ")} ${r.tabela.dependentes.length === 1 ? "usa" : "usam"} esta como base e ${r.tabela.dependentes.length === 1 ? "acompanha" : "acompanham"} o preço novo ao salvar.`);
     }
-    if (r.sem_preco) partes.push("O produto ainda não tem preço nesta tabela: ao salvar com um preço, a linha da tabela é criada.");
+    if (r.sem_preco) partes.push(`${cfg.nome === "grade" ? "A grade" : "O produto"} ainda não tem preço nesta tabela: ao salvar com um preço, a linha da tabela é criada.`);
     if (r.margens && r.margens.length) partes.push(`Margens adicionais ligadas: ${r.margens.map((m) => `${escapar(m.nome)} ${percentual(m.perc)}%`).join(", ")} (altere em Compras &gt; Custos e preços &gt; Margem adicional).`);
     $("#pr_avisos_tabela").html(partes.map((p) => `<div class="ajuda mb-1"><i class="fas fa-info-circle mr-1"></i>${p}</div>`).join(""));
 }
@@ -271,9 +273,10 @@ async function carregarTabela(t) {
     }
     $("#pr_corpo").html('<div class="text-muted py-2"><span class="spinner-border spinner-border-sm mr-2"></span>Calculando…</div>');
     const pendentes = edicoes.get(t.codigo) || [];
+    const extra = cfg.corpo() || {};
     const n = ++requisicao;
-    const r = pendentes.length
-        ? await chamar("POST", `${urlProduto()}/${t.codigo}/simular`, { edicoes: pendentes })
+    const r = pendentes.length || Object.keys(extra).length
+        ? await chamar("POST", `${urlProduto()}/${t.codigo}/simular`, { edicoes: pendentes, ...extra })
         : await chamar("GET", `${urlProduto()}/${t.codigo}`);
     if (n !== requisicao) return;
     if (!r.ok || !r.dados) {
@@ -290,7 +293,7 @@ async function carregarTabela(t) {
 async function simular() {
     if (!tabelaAtual || novo()) return;
     const n = ++requisicao;
-    const r = await chamar("POST", `${urlProduto()}/${tabelaAtual.codigo}/simular`, { edicoes: edicoes.get(tabelaAtual.codigo) || [] });
+    const r = await chamar("POST", `${urlProduto()}/${tabelaAtual.codigo}/simular`, { edicoes: edicoes.get(tabelaAtual.codigo) || [], ...(cfg.corpo() || {}) });
     if (n !== requisicao) return;
     if (!r.ok || !r.dados) {
         $("#pr_avisos").html(`<div><i class="fas fa-exclamation-triangle mr-1"></i>${escapar(r.mensagem ? r.mensagem.replace(/<[^>]+>/g, " ") : "Não foi possível recalcular.")}</div>`);
@@ -365,7 +368,7 @@ function buscarTabela() {
         item: (t) => ({
             codigo: t.tabela,
             titulo: `${t.tabela} - ${t.nome}`,
-            subtitulo: novo() ? "" : (t.tem_preco ? `Preço ${dinheiro(t.preco)}${t.lbv !== null ? ` · LBV ${percentual(t.lbv)}%` : ""}` : "Sem preço deste produto"),
+            subtitulo: novo() ? "" : (t.tem_preco ? `Preço ${dinheiro(t.preco)}${t.lbv !== null ? ` · LBV ${percentual(t.lbv)}%` : ""}` : `Sem preço ${deste()}`),
             detalhes: t.promocao_ativa ? [{ icone: "fa-tag", texto: `Promoção ${dinheiro(t.promocao)}${t.validade_promocao ? ` até ${dataBr(t.validade_promocao)}` : ""}` }] : [],
             selo: t.padrao ? { texto: "Padrão", cor: "info" } : t.dependente ? { texto: "Usa tabela base", cor: "secondary" } : null,
         }),
@@ -403,7 +406,7 @@ async function desenharOutras() {
     const ate = Math.min(pagina.offset + POR_PAGINA, pagina.total);
     $("#pr_outras").html(`
         <div class="d-flex flex-wrap align-items-center justify-content-between mb-1" style="gap:.5rem">
-            <label class="mb-0" for="pr_outras_busca">${novo() ? "Tabelas de preço" : "Preços deste produto nas tabelas"} <small class="text-muted">(${pagina.total})</small></label>
+            <label class="mb-0" for="pr_outras_busca">${novo() ? "Tabelas de preço" : `Preços ${deste()} nas tabelas`} <small class="text-muted">(${pagina.total})</small></label>
             <input type="search" class="form-control form-control-sm pr-outras-busca" id="pr_outras_busca" placeholder="Buscar tabela" value="${escapar(pagina.texto)}" autocomplete="off">
         </div>
         <table class="table grid-padrao table-sm mb-1"><tbody>${lista.map(linhaOutra).join("") || '<tr><td class="text-muted">Nenhuma tabela encontrada.</td></tr>'}</tbody></table>
@@ -449,8 +452,10 @@ function ligarOutras() {
 
 // ---------- Início, nível e coleta ----------
 
-export async function iniciarPrecos({ produto = "novo", modo, alterou, casasValor = 4, bloqueado = false, verCustos = true }) {
-    cfg = { produto: produto || "novo", modo, leitura: modo === "view", bloqueado, verCustos, casas: Math.min(Number(casasValor) || 2, 4), alterou: alterou || (() => {}) };
+export async function iniciarPrecos({ produto = "novo", modo, alterou, casasValor = 4, bloqueado = false, verCustos = true, url = "", nome = "produto", corpo = null, iniciais = [] }) {
+    cfg = { produto: produto || "novo", modo, leitura: modo === "view", bloqueado, verCustos, casas: Math.min(Number(casasValor) || 2, 4), alterou: alterou || (() => {}), url, nome, corpo: corpo || (() => ({})) };
+    // Cadastro novo já preenchido (ex.: Duplicar grade): preço e promoção de cada tabela
+    if (novo()) (iniciais || []).forEach((p) => novos.set(Number(p.tabela), { preco: p.preco ? formatarNumero(p.preco, 4, 2) : "", promocao: p.promocao ? formatarNumero(p.promocao, 4, 2) : "", valid_prom: p.valid_prom || "", promocional: Number(p.promocao) > 0, nome: p.tabela_nome || "" }));
     $("#bloco_precos").html(estrutura());
     $("#pr_custos").html(custosHtml(null));
     ligarEventos();
@@ -460,6 +465,11 @@ export async function iniciarPrecos({ produto = "novo", modo, alterou, casasValo
     await desenharOutras();
     if (primeira && primeira.length) await carregarTabela({ codigo: primeira[0].tabela, nome: primeira[0].nome, padrao: primeira[0].padrao });
     else $("#pr_corpo").html('<p class="text-muted mb-0">Nenhuma tabela de preço ativa liberada para você (Cadastros &gt; Colaboradores &gt; Tabelas de preço).</p>');
+}
+
+/** Refaz o cálculo da tabela escolhida (ex.: o custo médio da grade mudou na tela). */
+export function recalcularPrecos() {
+    if (tabelaAtual && !novo()) carregarTabela(tabelaAtual);
 }
 
 /** Nível trocado no formulário: aplica o LBV padrão do nível na tabela escolhida, como o desktop (ComboBoxNiveisChange). */

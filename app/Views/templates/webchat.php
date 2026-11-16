@@ -46,7 +46,7 @@
         display: flex;
         align-items: center;
         gap: 8px;
-        font-size: 14px;
+        font-size: 0.875rem;
         font-weight: 600;
         color: #f8fafc;
     }
@@ -87,7 +87,7 @@
         align-items: center;
         justify-content: center;
         cursor: pointer;
-        font-size: 13px;
+        font-size: 0.8125rem;
         transition: all 0.2s ease;
     }
 
@@ -126,7 +126,7 @@
         align-items: center;
         gap: 10px;
         cursor: pointer;
-        font-size: 14px;
+        font-size: 0.875rem;
         font-weight: 500;
         transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         border: 1px solid rgba(255, 255, 255, 0.15);
@@ -145,7 +145,7 @@
         margin-left: 6px;
         padding: 2px 4px;
         cursor: pointer;
-        font-size: 12px;
+        font-size: 0.75rem;
         border-radius: 50%;
         transition: color 0.2s;
     }

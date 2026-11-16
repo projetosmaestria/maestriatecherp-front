@@ -51,6 +51,8 @@ $titulo = ['create' => 'Novo centro de custo', 'edit' => 'Editar centro de custo
                 </div>
             </div>
 
+            <?= $this->include('includes/campo_projuris') ?>
+
             <?php if ($method != 'create'): ?>
                 <div class="secoes-recolhiveis">
                     <?= $this->include('includes/historico_alteracoes') ?>

@@ -70,6 +70,28 @@ class ListagemVendas
             'padrao'     => 'AI,AP,FP',
             'data'       => 'Entrega',
         ],
+        // Contratos de venda (TIPO 4) nas duas fases: em aberto (017.01) e finalizados (019.01)
+        'contratos' => [
+            'titulo'     => 'Contratos de venda',
+            'rota'       => 'general/sales_contracts',
+            'singular'   => 'contrato',
+            'plural'     => 'contratos',
+            'arquivo'    => 'contratos-de-venda',
+            'ajuda'      => ['saxweb-contratos-de-venda', 'os contratos de venda'],
+            'novo'       => ['sales/budget?tipo=4', 'Novo contrato', '017.05'],
+            'consultar'  => ['017.01', '019.01'],
+            'relatorios' => '017.08',
+            'situacoes'  => [
+                // Encerrados (FI/BM) e reprovados: "Todas" + filtro avançado pela situação
+                'EA,AI,AP,FP' => 'Ativos',
+                'EA'          => 'Em aberto',
+                'AI,AP,FP'    => 'Convertidos em pedido',
+                'CA'          => 'Cancelados',
+                'todas'       => 'Todas',
+            ],
+            'padrao'     => 'EA,AI,AP,FP',
+            'data'       => 'Fim da vigência',
+        ],
     ];
 
     public const NOMES_SITUACAO = [
@@ -83,7 +105,7 @@ class ListagemVendas
         'CA' => ['Cancelado', '#9ca3af'],
     ];
 
-    private const ORDENACOES = ['codigo', 'data_cadastro', 'data_pedido', 'previsao_entrega', 'cliente', 'vendedor', 'total_geral', 'situacao', 'status', 'empresa'];
+    private const ORDENACOES = ['codigo', 'data_cadastro', 'data_pedido', 'previsao_entrega', 'cliente', 'vendedor', 'total_geral', 'situacao', 'status', 'empresa', 'inicio_vigencia', 'fim_vigencia'];
 
     /** Tem alguma das permissões de consulta da tela (pedidos: origem orçamento ou OS). */
     private static function podeConsultar(array $t): bool
@@ -131,9 +153,9 @@ class ListagemVendas
             $scripts[] = '/plugins/moment/moment.min.js';
             $scripts[] = '/plugins/inputmask/jquery.inputmask.min.js';
         }
-        $entrada = ['pedidos' => 'sales', 'orcamentos' => 'quotes', 'os' => 'work_orders'][$tela];
+        $entrada = ['pedidos' => 'sales', 'orcamentos' => 'quotes', 'os' => 'work_orders', 'contratos' => 'sales_contracts'][$tela];
 
-        return view('general/sales/listagem_vendas', [
+        return view($tela === 'contratos' ? 'general/sales_contracts/index' : 'general/sales/listagem_vendas', [
             'pagetitle'  => $t['titulo'],
             'controller' => service('router')->controllerName(),
             'method'     => service('router')->methodName(),
@@ -183,7 +205,9 @@ class ListagemVendas
             'filial'      => ctype_digit($g('filial')) ? $g('filial') : '',
             'vendedor'    => ctype_digit($g('vendedor')) ? $g('vendedor') : '',
             'origem'      => in_array($g('origem'), ['orcamento', 'os'], true) ? $g('origem') : '',
-            'data_tipo'   => in_array($g('data_tipo'), ['cadastro', 'pedido', 'entrega'], true) ? $g('data_tipo') : 'cadastro',
+            'cliente'     => ctype_digit($g('cliente')) ? $g('cliente') : '',
+            'vencimento'  => $tela === 'contratos' && in_array($g('vencimento'), ['vencendo', 'vencidos', 'vigentes'], true) ? $g('vencimento') : '',
+            'data_tipo'   => in_array($g('data_tipo'), ['cadastro', 'pedido', 'entrega', 'inicio_vigencia', 'fim_vigencia'], true) ? $g('data_tipo') : 'cadastro',
             'data_inicio' => $data('data_inicio'),
             'data_fim'    => $data('data_fim'),
         ];
@@ -215,6 +239,30 @@ class ListagemVendas
         $exportacao = new Exportacao($curl);
         $arquivo = $t['arquivo'] . '-' . date('Ymd-Hi');
         $descricaoFiltros = self::descreverFiltros($t, $filtros, $dados, $g('avancado') !== '' ? $g('avancado_texto') : '');
+
+        if ($formato === 'pdf' && $tela === 'contratos') {
+            $colunas = [
+                ['titulo' => 'Nº', 'largura' => '6%', 'classe' => 'num'],
+                ['titulo' => 'Cliente', 'largura' => '28%'],
+                ['titulo' => 'Vigência', 'largura' => '15%'],
+                ['titulo' => 'Vendedor', 'largura' => '13%'],
+                ['titulo' => 'Valor', 'largura' => '10%', 'classe' => 'num'],
+                ['titulo' => 'Situação', 'largura' => '10%'],
+                ['titulo' => 'Status', 'largura' => '11%'],
+                ['titulo' => 'Adendos', 'largura' => '7%', 'classe' => 'num'],
+            ];
+            $linhas = array_map(fn($r) => [
+                $r->codigo,
+                ['texto' => self::nomeCliente($r), 'sub' => !empty($r->responsavel_nome) ? 'Resp. financeiro: ' . $r->responsavel_nome : self::subtituloCliente($r)],
+                ['texto' => trim(self::data($r->inicio_vigencia ?? null) . ' a ' . self::data($r->fim_vigencia ?? null), ' a'), 'sub' => self::textoVigencia($r)],
+                $r->vendedor_nome ?? '',
+                self::moeda($r->total_geral ?? 0),
+                ['texto' => self::NOMES_SITUACAO[$r->situacao][0] ?? $r->situacao, 'cor' => self::NOMES_SITUACAO[$r->situacao][1] ?? '#6b7280'],
+                $r->status_nome ?? '',
+                (int) ($r->adendos ?? 0),
+            ], $dados->data);
+            return $exportacao->pdf($arquivo, 'Relação de contratos de venda', $colunas, $linhas, $descricaoFiltros, 'landscape');
+        }
 
         if ($formato === 'pdf') {
             $colunas = [
@@ -248,6 +296,25 @@ class ListagemVendas
                     ? $exportacao->csv($arquivo, $linhas)
                     : $exportacao->xlsx($arquivo, $t['titulo'], $linhas, $descricaoFiltros, $colunasTexto, 'B2');
             }
+        }
+
+        if ($tela === 'contratos') {
+            $linhas = [[
+                'Número', 'Data', 'Empresa', 'Cliente', 'CPF/CNPJ', 'Cliente financeiro', 'Responsável financeiro', 'Início da vigência', 'Fim da vigência',
+                'Vigência', 'Vendedor', 'Valor', 'Situação', 'Status', 'Adendos', 'Adendo do contrato', 'Títulos', 'Assinatura',
+            ]];
+            foreach ($dados->data as $r) {
+                $linhas[] = [
+                    $r->codigo, self::data($r->data_cadastro ?? null), trim(($r->filial ?? '') . ' - ' . ($r->empresa ?? ''), ' -'),
+                    $r->cliente_nome ?? '', $r->cliente_documento ?? '', $r->cliente_financeiro_nome ?? '', $r->responsavel_nome ?? '',
+                    self::data($r->inicio_vigencia ?? null), self::data($r->fim_vigencia ?? null), self::textoVigencia($r), $r->vendedor_nome ?? '',
+                    (float) ($r->total_geral ?? 0), self::NOMES_SITUACAO[$r->situacao][0] ?? $r->situacao, $r->status_nome ?? '',
+                    (int) ($r->adendos ?? 0), $r->contrato_pai ?? '', (int) ($r->titulos ?? 0), self::ASSINATURAS[$r->assinatura_situacao ?? ''] ?? '',
+                ];
+            }
+            return $formato === 'csv'
+                ? $exportacao->csv($arquivo, $linhas)
+                : $exportacao->xlsx($arquivo, $t['titulo'], $linhas, $descricaoFiltros, [5], 'B2');
         }
 
         $linhas = [[
@@ -287,8 +354,25 @@ class ListagemVendas
             : $exportacao->xlsx($arquivo, $t['titulo'], $linhas, $descricaoFiltros, [10, 12, 22], 'B2');
     }
 
+    public const ASSINATURAS = ['ENVIADO' => 'Enviado para assinatura', 'ASSINADO' => 'Assinado', 'RECUSADO' => 'Recusado', 'CANCELADO' => 'Cancelado', 'ERRO' => 'Erro no envio'];
+
+    /** "vence em N dias" / "vencido há N dias" / "vigente" do contrato (listagem da API: vigencia_situacao, dias_para_vencer). */
+    private static function textoVigencia($r): string
+    {
+        $dias = isset($r->dias_para_vencer) ? (int) $r->dias_para_vencer : null;
+        switch ($r->vigencia_situacao ?? '') {
+            case 'vencido': return 'Vencido há ' . abs($dias) . ' dia(s)';
+            case 'vencendo': return $dias === 0 ? 'Vence hoje' : 'Vence em ' . $dias . ' dia(s)';
+            case 'vigente': return 'Vigente';
+            case 'futuro': return 'Ainda não começou';
+            case 'encerrado': return 'Encerrado';
+            default: return '';
+        }
+    }
+
     private static function dataDaTela(string $tela, $r)
     {
+        if ($tela === 'contratos') return $r->fim_vigencia ?? null;
         if ($tela === 'orcamentos') return $r->data_validade ?? null;
         return $r->previsao_entrega ?? null;
     }
@@ -320,6 +404,22 @@ class ListagemVendas
                 case 'numero_venda':
                     $saida[] = ['Número', fn($r) => $r->codigo, false];
                     $saida[] = ['Data', fn($r) => self::data($tela === 'pedidos' && !empty($r->data_pedido) ? $r->data_pedido : ($r->data_cadastro ?? null)), false];
+                    break;
+                case 'vigencia':
+                    $saida[] = ['Início da vigência', fn($r) => self::data($r->inicio_vigencia ?? null), false];
+                    $saida[] = ['Fim da vigência', fn($r) => self::data($r->fim_vigencia ?? null), false];
+                    $saida[] = ['Vigência', fn($r) => self::textoVigencia($r), false];
+                    break;
+                case 'adendos':
+                    $saida[] = [$c->rotulo, fn($r) => (int) ($r->adendos ?? 0), false];
+                    break;
+                case 'assinatura':
+                    $saida[] = [$c->rotulo, fn($r) => self::ASSINATURAS[$r->assinatura_situacao ?? ''] ?? '', false];
+                    break;
+                case 'cliente_contrato':
+                    $saida[] = ['Cliente', fn($r) => self::nomeCliente($r), false];
+                    $saida[] = ['CPF/CNPJ', fn($r) => $r->cliente_documento ?? '', true];
+                    $saida[] = ['Responsável financeiro', fn($r) => $r->responsavel_nome ?? '', false];
                     break;
                 case 'cliente':
                     $saida[] = ['Cliente', fn($r) => self::nomeCliente($r), false];
@@ -363,11 +463,14 @@ class ListagemVendas
     private static function descreverFiltros(array $t, array $f, $dados, string $avancado = ''): string
     {
         $partes = [$t['situacoes'][$f['situacao']] ?? $f['situacao']];
+        if (($f['vencimento'] ?? '') !== '') $partes[] = ['vencendo' => 'Vencendo no prazo de aviso', 'vencidos' => 'Vencidos', 'vigentes' => 'Vigentes hoje'][$f['vencimento']];
+        if (($f['cliente'] ?? '') !== '') $partes[] = 'Cliente ' . $f['cliente'];
+        if (($f['vendedor'] ?? '') !== '') $partes[] = 'Vendedor ' . $f['vendedor'];
         if ($f['origem'] !== '') $partes[] = $f['origem'] === 'os' ? 'Origem: ordens de serviço' : 'Origem: orçamentos';
         if ($f['filial'] !== '') $partes[] = 'Empresa ' . $f['filial'];
         if ($f['status'] !== '') $partes[] = 'Status ' . $f['status'];
         if ($f['data_inicio'] !== '' || $f['data_fim'] !== '') {
-            $rotulo = ['cadastro' => 'Cadastro', 'pedido' => 'Pedido', 'entrega' => 'Entrega'][$f['data_tipo']];
+            $rotulo = ['cadastro' => 'Cadastro', 'pedido' => 'Pedido', 'entrega' => 'Entrega', 'inicio_vigencia' => 'Início da vigência', 'fim_vigencia' => 'Fim da vigência'][$f['data_tipo']];
             $partes[] = $rotulo . ' ' . ($f['data_inicio'] !== '' ? 'de ' . self::data($f['data_inicio']) : '')
                 . ($f['data_inicio'] !== '' && $f['data_fim'] !== '' ? ' ' : '')
                 . ($f['data_fim'] !== '' ? 'até ' . self::data($f['data_fim']) : '');

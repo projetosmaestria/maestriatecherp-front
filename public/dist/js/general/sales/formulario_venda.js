@@ -1,5 +1,6 @@
 import { abrirBusca } from "../../helpers/modal_busca.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
+import { tratarConflitoVenda, versaoDoFormulario } from "../../helpers/conflito_venda.js";
 
 /*
  * Complementos do formulário único de Vendas (sales/budget, gravado por pages/sales_new.js em /pedidos_venda):
@@ -200,7 +201,9 @@ function prepararDadosGerais() {
     });
 
     $("#salvar_btn").on("click", async function () {
+        if (window.formularioVendaConflito) return;
         const corpo = {};
+        if (versaoDoFormulario()) corpo.versao = versaoDoFormulario();
         for (const c of DADOS_GERAIS) {
             const $c = $("#" + c);
             if ($c.length) corpo[c] = $c.val();
@@ -208,7 +211,10 @@ function prepararDadosGerais() {
         const $botao = $(this).prop("disabled", true);
         const resposta = await api_requisicao("PUT", `/pedidos_venda/${$("#codigo").val()}`, corpo);
         $botao.prop("disabled", false);
-        if (!resposta.ok) return avisarErroApi(resposta, "Não foi possível salvar");
+        if (!resposta.ok) {
+            if (await tratarConflitoVenda(resposta)) return;
+            return avisarErroApi(resposta, "Não foi possível salvar");
+        }
         window.formularioVendaSalvo = true;
         // Pedido aprovado não recalcula os impostos: ao trocar a modalidade do frete a API devolve um aviso
         const aviso = resposta.dados && resposta.dados.aviso;

@@ -25,11 +25,13 @@ $presencaAtual = isset($registro) && isset($registro->indicador_presenca) ? $reg
 // Visualização (Sales::details_view): mesmos campos, bloqueados, com situação, ações e históricos
 $ver = !empty($ver) && isset($registro);
 // Formulário único: orçamento (1) ou ordem de serviço (3); pedido aprovado edita só os dados gerais
-$tipoVenda = isset($registro) ? ((string) $registro->tipo === '3' ? '3' : '1') : ($tipoVenda ?? '1');
+$tipoVenda = isset($registro) ? (in_array((string) $registro->tipo, ['3', '4'], true) ? (string) $registro->tipo : '1') : ($tipoVenda ?? '1');
 $ehOs = $tipoVenda === '3';
+// Contrato (TIPO 4): cards de contrato (sales/contrato_cards); as parcelas saem da vigência e da periodicidade
+$ehContrato = $tipoVenda === '4';
 $edicao = $edicao ?? 'completo';
 $soDadosGerais = !$ver && $edicao === 'dados_gerais';
-$nomeNovo = $ehOs ? 'Nova ordem de serviço' : 'Novo orçamento';
+$nomeNovo = $ehContrato ? 'Novo contrato' : ($ehOs ? 'Nova ordem de serviço' : 'Novo orçamento');
 $nomeRegistro = isset($registro) ? $registro->entidade . ' nº ' . $registro->codigo : ($novo ? $nomeNovo : 'Orçamento nº ' . ($venda->codigo ?? ''));
 if ($ver) {
     $situacoes = [
@@ -42,7 +44,7 @@ if ($ver) {
     $corStatus = fn($bgr) => sprintf('#%02x%02x%02x', $bgr & 0xff, ($bgr >> 8) & 0xff, ($bgr >> 16) & 0xff);
     $aberto = $registro->situacao === 'EA';
     $aprovado = in_array($registro->situacao, ['AI', 'AP'], true);
-    $rotaLista = ['pedidos' => 'general/sales', 'orcamentos' => 'general/quotes', 'os' => 'general/work_orders'][$tela];
+    $rotaLista = ['pedidos' => 'general/sales', 'orcamentos' => 'general/quotes', 'os' => 'general/work_orders', 'contratos' => 'general/sales_contracts'][$tela];
 }
 
 // Campo de seleção por busca: código oculto + nome exibido + botão de lupa
@@ -307,6 +309,8 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
             <input type="hidden" id="codigo" name="codigo" value="<?= $novo ? '' : esc($venda->codigo) ?>">
             <input type="hidden" id="tipo_venda" value="<?= $tipoVenda ?>">
             <input type="hidden" id="modo_edicao" value="<?= $soDadosGerais ? 'dados_gerais' : 'completo' ?>">
+            <?php /* Versão do registro (GET /pedidos_venda/:id): vai no PUT para a API recusar se outra pessoa alterou */ ?>
+            <input type="hidden" id="versao" value="<?= esc($registro->versao ?? '') ?>">
             <input type="hidden" id="data_cadastro" name="data_cadastro" value="<?= esc($dataCadastro) ?>">
             <input type="hidden" id="hora_cadastro" name="hora_cadastro" value="<?= esc($horaCadastro) ?>">
             <input type="hidden" id="decimal_prod_unit" value="<?= $filial ? $filial->decimal_prod_unit : '2' ?>">
@@ -323,7 +327,7 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                     <!-- Dados do orçamento -->
                     <div class="card <?= $ocultoTecnico ?>">
                         <div class="card-header">
-                            <h2 class="card-title"><?= $ver ? ['pedidos' => 'Dados do pedido', 'orcamentos' => 'Dados do orçamento', 'os' => 'Dados da ordem de serviço'][$tela] : ($ehOs ? 'Dados da ordem de serviço' : 'Dados do orçamento') ?></h2>
+                            <h2 class="card-title"><?= $ver ? ['pedidos' => 'Dados do pedido', 'orcamentos' => 'Dados do orçamento', 'os' => 'Dados da ordem de serviço', 'contratos' => 'Dados do contrato'][$tela] : ($ehContrato ? 'Dados do contrato' : ($ehOs ? 'Dados da ordem de serviço' : 'Dados do orçamento')) ?></h2>
                             <?php if ($soDadosGerais): ?>
                                 <p class="ajuda mb-0">Pedido aprovado: só os dados gerais (contato, previsão de entrega, observações, frete e transporte) podem ser alterados. Para mudar itens ou pagamento, estorne o pedido.</p>
                             <?php endif ?>
@@ -373,7 +377,8 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                                         <small class="ajuda d-block" id="transacao_ajuda"></small>
                                     </div>
                                 </div>
-                                <div class="col-6 col-md-6 col-xl-4">
+                                <?php /* Contrato: sem previsão de entrega (no desktop ela só serve de data base das condições de parcelamento por item, que o SAX Web não usa); o campo segue no formulário, oculto, para a gravação não mudar */ ?>
+                                <div class="col-6 col-md-6 col-xl-4<?= $ehContrato ? ' d-none' : '' ?>">
                                     <div class="form-group">
                                         <label for="previsao_entrega">Previsão de entrega</label>
                                         <input type="date" class="form-control" id="previsao_entrega" name="previsao_entrega" value="<?= !$novo && ($venda->previsao_entrega ?? '') > '1900-01-01' ? esc($venda->previsao_entrega) : '' ?>">
@@ -408,6 +413,10 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                             </div>
                         </div>
                     </div>
+
+                    <?php if ($ehContrato): ?>
+                        <?= $this->include('sales/contrato_cards') ?>
+                    <?php endif ?>
 
                     <?php if ($ver && (string) $registro->tipo === '3'): ?>
                         <!-- Ordem de serviço -->
@@ -673,14 +682,17 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                                 <h2 class="card-title">Pagamento</h2>
                             </div>
                             <div class="card-body">
-                                <?php if (!$tecnico): ?>
+                                <?php if ($ehContrato): ?>
+                                    <p class="text-muted small mb-2">Contrato: as parcelas são geradas pela vigência e pela periodicidade (botão "Gerar parcelas" no card Vigência e cobrança). Cada parcela tem o valor do contrato, salvo com a parcela proporcional.</p>
+                                <?php endif ?>
+                                <?php if (!$tecnico && !$ehContrato): ?>
                                     <div class="row">
                                         <div class="col-12 col-md-8 col-xl-6">
                                             <?php $campoBusca('forma_pagamento', 'Forma de pagamento', $venda->forma_pagamento->codigo ?? '', $venda->forma_pagamento->descricao ?? '', ['obrigatorio' => true]) ?>
                                         </div>
                                     </div>
                                 <?php endif ?>
-                                <p class="parcelas-vazio text-muted small mb-0">As parcelas aparecem depois de escolher a forma de pagamento.</p>
+                                <p class="parcelas-vazio text-muted small mb-0"><?= $ehContrato ? 'As parcelas aparecem depois de "Gerar parcelas".' : 'As parcelas aparecem depois de escolher a forma de pagamento.' ?></p>
                                 <div class="table-responsive">
                                     <table class="table table-sm tabela-parcelas mb-0">
                                         <thead>
@@ -1035,7 +1047,8 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                             </div>
                         <?php endif ?>
 
-                        <!-- Fotos (apenas ordens de serviço) -->
+                        <!-- Fotos (apenas ordens de serviço; o contrato não tem fotos) -->
+                        <?php if (!$ehContrato): ?>
                         <div class="card" id="div_fotos" style="display:none">
                             <div class="card-header d-flex flex-wrap align-items-center justify-content-between" style="gap:.5rem">
                                 <h2 class="card-title">Fotos da ordem de serviço</h2>
@@ -1049,6 +1062,7 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                                 <div id="caminho_fotos"></div>
                             </div>
                         </div>
+                        <?php endif ?>
                     </div>
                 </div>
 
@@ -1069,7 +1083,7 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                                         <?php endif ?>
                                         <?php foreach ([
                                             'Pedido em' => $registro->data_pedido, 'Validade' => $tela !== 'pedidos' ? $registro->data_validade : null,
-                                            'Previsão de entrega' => $registro->previsao_entrega, 'Cancelado em' => $registro->data_cancelamento,
+                                            'Previsão de entrega' => $ehContrato ? null : $registro->previsao_entrega, 'Cancelado em' => $registro->data_cancelamento,
                                         ] as $rotulo => $data): ?>
                                             <?php if ($data): ?><dt><?= $rotulo ?></dt><dd><?= $dataBr($data) ?></dd><?php endif ?>
                                         <?php endforeach ?>
@@ -1173,7 +1187,7 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                                 <div id="avisos_impostos" class="alert alert-warning small d-none" role="status" aria-live="polite"></div>
 
                                 <div class="form-group total-geral mb-0">
-                                    <label for="total_geral">Total<?= $ver && $tela !== 'orcamentos' ? '' : ' do orçamento' ?></label>
+                                    <label for="total_geral">Total<?= $ehContrato ? ' do contrato' : ($ver && $tela !== 'orcamentos' ? '' : ' do orçamento') ?></label>
                                     <input type="text" class="form-control decimalMoeda" id="total_geral" value="<?= $novo ? '0,00' : $moeda($venda->total_geral) ?>" readonly>
                                 </div>
                             </div>
@@ -1203,13 +1217,18 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                             <i class="fas fa-ellipsis-h mr-1"></i> Mais ações
                         </button>
                         <div class="dropdown-menu dropdown-menu-right">
+                            <?php if ($ehContrato): ?>
+                                <a class="dropdown-item" href="<?= base_url('general/sales_contracts/pdf/' . $registro->codigo) ?>" target="_blank" rel="noopener" <?= has_permission('017.08') || has_permission('019.07') ? '' : bloqueio_permissao('017.08') ?>><i class="fas fa-file-pdf fa-fw mr-2"></i>Imprimir contrato (PDF)</a>
+                                <a class="dropdown-item" href="<?= base_url('general/sales_contracts') ?>"><i class="fas fa-list fa-fw mr-2"></i>Aprovar, cancelar, adendo, reajuste, renovação e assinatura: em Contratos &gt; Mais ações</a>
+                                <div class="dropdown-divider"></div>
+                            <?php endif ?>
                             <a class="dropdown-item" href="#" id="btnImprimir"><i class="fas fa-print fa-fw mr-2"></i>Imprimir / enviar por WhatsApp</a>
                             <a class="dropdown-item" href="#" id="btnEnviarEmail"><i class="fas fa-envelope fa-fw mr-2"></i>Enviar por e-mail</a>
                             <?php $semEtiqueta = has_permission('322.01') || has_permission('017.27') ? '' : bloqueio_permissao('017.27'); /* etiquetas: 322.01 ou 017.27 */ ?>
                             <a class="dropdown-item" href="#" id="btnEtiquetas" <?= $semEtiqueta ?>><i class="fas fa-tags fa-fw mr-2"></i>Imprimir etiquetas</a>
                             <?php if ($tela === 'pedidos'): ?><a class="dropdown-item" href="#" id="btnEtiquetasCaixas" <?= $semEtiqueta ?>><i class="fas fa-box fa-fw mr-2"></i>Etiquetas das caixas da separação</a><?php endif ?>
                             <?php if ($registro->situacao !== 'CA'): ?>
-                                <a class="dropdown-item" href="#" data-acao="status" <?= bloqueio_permissao('017.53') ?>><i class="fas fa-tag fa-fw mr-2"></i>Alterar status</a>
+                                <a class="dropdown-item" href="#" data-acao="status" <?= bloqueio_permissao($ehContrato ? '017.56' : '017.53') ?>><i class="fas fa-tag fa-fw mr-2"></i>Alterar status</a>
                             <?php endif ?>
                             <?php if ($aberto): ?>
                                 <div class="dropdown-divider"></div>
@@ -1218,7 +1237,7 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                             <?php if ($aprovado): ?>
                                 <div class="dropdown-divider"></div>
                                 <a class="dropdown-item" href="#" data-acao="estornar" <?= bloqueio_permissao('019.06') ?>><i class="fas fa-undo fa-fw mr-2"></i>Estornar (voltar a <?= (string) $registro->tipo === '3' ? 'OS' : 'orçamento' ?>)</a>
-                                <a class="dropdown-item text-danger" href="#" data-acao="cancelar" <?= bloqueio_permissao('019.25') ?>><i class="fas fa-ban fa-fw mr-2"></i>Cancelar pedido</a>
+                                <?php if (!$ehContrato): ?><a class="dropdown-item text-danger" href="#" data-acao="cancelar" <?= bloqueio_permissao('019.25') ?>><i class="fas fa-ban fa-fw mr-2"></i>Cancelar pedido</a><?php endif ?>
                             <?php endif ?>
                         </div>
                     </div>
@@ -1231,10 +1250,10 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                     <?php endif ?>
                     <?php if ($aberto): ?>
                         <a href="<?= base_url('sales/details/' . $registro->codigo) ?>" class="btn btn-outline-primary" <?= bloqueio_permissao('017.06') ?>><i class="fas fa-pen mr-1"></i> Editar</a>
-                        <button type="button" class="btn btn-success" data-acao="aprovar" <?= bloqueio_permissao('017.11') ?>><i class="fas fa-check mr-1"></i> Aprovar</button>
+                        <button type="button" class="btn btn-success" data-acao="aprovar" <?= bloqueio_permissao('017.11') ?>><i class="fas fa-check mr-1"></i> <?= $ehContrato ? 'Finalizar (converter em pedido)' : 'Aprovar' ?></button>
                     <?php endif ?>
                 <?php else: ?>
-                    <a href="<?= $novo ? base_url($ehOs ? 'general/work_orders' : 'general/quotes') : base_url('sales/details_view/' . $venda->codigo) ?>" class="btn btn-light border" id="cancelar_btn">
+                    <a href="<?= $novo ? base_url($ehContrato ? 'general/sales_contracts' : ($ehOs ? 'general/work_orders' : 'general/quotes')) : base_url('sales/details_view/' . $venda->codigo) ?>" class="btn btn-light border" id="cancelar_btn">
                         <i class="fas fa-times mr-1"></i> Cancelar
                     </a>
                     <button type="button" id="salvar_btn" class="btn <?= $tecnico || $soDadosGerais ? 'btn-primary' : 'btn-outline-primary' ?>">

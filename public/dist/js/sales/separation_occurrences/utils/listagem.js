@@ -3,7 +3,7 @@ import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { formatarValor, prioridadeColuna } from "../../../helpers/colunas_grid.js";
 
 /*
- * Grid de Vendas > Relatórios gerenciais > Ocorrências da separação, com as colunas escolhidas pelo usuário
+ * Grid de Vendas > Relatórios gerenciais > Ocorrências da separação (venda) e da conferência do recebimento (compra), com as colunas escolhidas pelo usuário
  * (GET /grid_preferencia/separacao_ocorrencias). Só consulta: sem abrir registro nem remover.
  */
 
@@ -18,6 +18,8 @@ const SELOS = {
     ACIMA_DO_VENDIDO: "badge-danger",
     LOTE_SERIE: "badge-info",
     PRODUTO_INATIVO: "badge-secondary",
+    AVARIA: "badge-danger",
+    FALTA: "badge-warning",
     OUTRO: "badge-light border",
 };
 
@@ -38,7 +40,7 @@ const DESENHOS = {
         ? `<div class="grid-titulo">${escapar(r.produto_descricao || "Produto " + r.produto)}</div><div class="grid-subtitulo">Cód. ${escapar(r.produto)} · lido ${escapar(r.codigo_lido)}</div>`
         : `<div class="grid-titulo text-muted">Código não cadastrado</div><div class="grid-subtitulo">lido ${escapar(r.codigo_lido)}</div>`),
     colaborador: (r) => `<div>${escapar(r.colaborador)}</div>${r.estacao ? `<div class="grid-subtitulo">${escapar(r.estacao)}</div>` : ""}`,
-    pedido: (r) => `<span class="grid-numero">${escapar(r.orcamento)}</span>${r.cliente_nome ? `<div class="grid-subtitulo">${escapar(r.cliente_nome)}</div>` : ""}`,
+    pedido: (r) => `<span class="grid-numero">${r.tipo_pedido === "C" ? "Compra " : ""}${escapar(r.orcamento)}</span>${r.cliente_nome ? `<div class="grid-subtitulo">${escapar(r.cliente_nome)}</div>` : ""}`,
 };
 const PRIORIDADE = { tipo: 1, produto: 2, data_hora: 3 };
 const DIREITA = new Set(["moeda", "quantidade", "numero"]);

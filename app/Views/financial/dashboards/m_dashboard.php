@@ -22,7 +22,7 @@
         }
 
         body {
-            font-size: 14px;
+            font-size: 0.875rem;
         }
 
         .card-subvalue {
@@ -332,7 +332,7 @@
             }
 
             .form-check {
-                font-size: 13px;
+                font-size: 0.8125rem;
             }
         }
 

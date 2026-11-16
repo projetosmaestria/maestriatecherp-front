@@ -3,6 +3,7 @@ import { avisoPermissao } from "../../../helpers/permissao.js";
 import { escapar, moeda, dataBr, base, itensMenu as montarItens, janela, consultar, falhou, cartao, tabela } from "../../../helpers/acoes_registro.js";
 import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { imprimirVenda } from "./imprimir_venda.js";
+import { imprimirComModelo } from "../../../helpers/documentos.js";
 import { abrirGeracaoEtiquetas } from "../../../helpers/etiquetas.js";
 
 /*
@@ -57,7 +58,8 @@ function grupos(r, tela) {
         ]],
         ["Ações", acoes],
         ["Enviar ao cliente", [
-            ["imprimir", "fa-print", "Imprimir / enviar por WhatsApp"],
+            ["imprimir-modelo", "fa-file-pdf", "Imprimir com modelo (PDF)"],
+            ["imprimir", "fa-print", "Imprimir pelo modelo do SAX desktop / WhatsApp"],
             ["email","fa-envelope", "Enviar por e-mail"],
             ["whatsapp", "fab fa-whatsapp", "Enviar por WhatsApp"],
         ]],
@@ -81,7 +83,7 @@ export function menuVenda(r, tela) {
 const hora = (h) => String(h || "").slice(0, 5);
 const nomeDo = (tela, r) => (tela === "pedidos" ? "pedido" : String(r && r.tipo) === "3" ? "ordem de serviço" : "orçamento");
 
-async function observacoes(codigo, aoConcluir) {
+export async function observacoes(codigo, aoConcluir) {
     const $m = janela("Observações e históricos", `Registro ${escapar(codigo)}`, "modal-lg");
     let d;
     try { d = await consultar(`/pedidos_venda/${encodeURIComponent(codigo)}/observacoes`); } catch (r) { return falhou($m, r); }
@@ -121,7 +123,7 @@ function corStatus(bgr) {
     return `#${hex(n & 0xff)}${hex((n >> 8) & 0xff)}${hex((n >> 16) & 0xff)}`;
 }
 
-async function historicoStatus(codigo) {
+export async function historicoStatus(codigo) {
     const $m = janela("Histórico de status", `Registro ${escapar(codigo)} · trocas de status, mais recentes primeiro`, "modal-lg");
     let d;
     try { d = await consultar(`/pedidos_venda/${encodeURIComponent(codigo)}/historico_status`); } catch (r) { return falhou($m, r); }
@@ -249,6 +251,8 @@ export function ligarAcoesVenda({ tela, regras, registro, aoConcluir }) {
             case "duplicar": duplicar(codigo, tela, regras(), r).then((feito) => { if (feito) aoConcluir(); }); break;
             case "vendedor": alterarVendedor(codigo, aoConcluir); break;
             case "baixar": baixar(codigo, aoConcluir, r); break;
+            // Modelos de documentos do SAX Web (Parâmetros > Modelos de documentos); o do desktop continua ao lado
+            case "imprimir-modelo": imprimirComModelo(codigo); break;
             case "imprimir": imprimirVenda(codigo); break;
             case "email": email(codigo); break;
             case "whatsapp": whatsapp(codigo, tela); break;
