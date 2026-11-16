@@ -20,7 +20,7 @@ class Cte_icms_rules extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // 712 não aparece na árvore de Permissões de Acesso do desktop (hoje só supervisores)
+    // Colaboradores > Permissões de Acesso > Aba Venda e Faturamento > Legislações > Estaduais > 712 - Regras de ICMS do CT-e
     private const PERMISSAO_CONSULTAR = '712.01';
     private const PERMISSAO_NOVA = '712.02';
     private const PERMISSAO_ALTERAR = '712.03';

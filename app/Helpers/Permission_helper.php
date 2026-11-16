@@ -707,6 +707,8 @@ if (!function_exists('permissoes_grupos')) {
             '380' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Municipais &gt; 380 - Cadastro', 'objeto' => 'itens da lista de serviços'],
             '1020' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Municipais &gt; 1020 - Regras de tributação do ISS', 'objeto' => 'regras de ISS'],
             '034' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Estaduais &gt; 034 - Regras de tributação do ICMS', 'objeto' => 'regras de ICMS'],
+            '712' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Estaduais &gt; 712 - Regras de ICMS do CT-e', 'objeto' => 'regras de ICMS do CT-e', 'funcoes' => ['01' => ['consultar regras de ICMS do CT-e', 'Consulta']]],
+            '713' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 713 - Regras de PIS/COFINS do CT-e', 'objeto' => 'regras de PIS/COFINS do CT-e', 'funcoes' => ['01' => ['consultar regras de PIS/COFINS do CT-e', 'Consulta']]],
             '036' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 036 - Regras de aplicação de CFOPs', 'objeto' => 'regras de CFOP'],
             '378' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 378 - Regras Contribuição Previdenciária s/Receita Bruta', 'objeto' => 'regras de contribuição previdenciária'],
             '357' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 357 - Regras de tributação do IPI e II', 'objeto' => 'regras de IPI e II'],

@@ -20,7 +20,7 @@ class Cte_pis_cofins_rules extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // 713 não aparece na árvore de Permissões de Acesso do desktop (hoje só supervisores)
+    // Colaboradores > Permissões de Acesso > Aba Venda e Faturamento > Legislações > Federais > 713 - Regras de PIS/COFINS do CT-e
     private const PERMISSAO_CONSULTAR = '713.01';
     private const PERMISSAO_NOVA = '713.02';
     private const PERMISSAO_ALTERAR = '713.03';
