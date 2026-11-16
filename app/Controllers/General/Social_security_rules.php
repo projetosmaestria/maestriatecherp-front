@@ -121,7 +121,7 @@ class Social_security_rules extends BaseController
         }
         $g = fn($c) => trim((string) $this->request->getGet($c));
         $colunas = preg_match('/^[a-z_,]+$/', $g('colunas')) ? $g('colunas') : '';
-        $ordem = in_array($g('ordem'), self::ORDENACOES, true) || in_array($g('ordem'), explode(',', $colunas), true) ? $g('ordem') : 'prioridade';
+        $ordem = $g('ordem') !== '' && (in_array($g('ordem'), self::ORDENACOES, true) || in_array($g('ordem'), explode(',', $colunas), true)) ? $g('ordem') : 'prioridade';
         $direcao = $g('direcao') === 'desc' ? 'desc' : 'asc';
         $filtros = array_filter(['texto' => $g('texto'), 'vigente' => in_array($g('vigente'), ['S', 'N'], true) ? $g('vigente') : '', 'avancado' => $g('avancado')], fn($v) => $v !== '');
 

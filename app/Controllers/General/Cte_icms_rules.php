@@ -121,7 +121,7 @@ class Cte_icms_rules extends BaseController
         }
         $g = fn($c) => trim((string) $this->request->getGet($c));
         $colunas = preg_match('/^[a-z_,]+$/', $g('colunas')) ? $g('colunas') : '';
-        $ordem = in_array($g('ordem'), self::ORDENACOES, true) || in_array($g('ordem'), explode(',', $colunas), true) ? $g('ordem') : 'codigo';
+        $ordem = $g('ordem') !== '' && (in_array($g('ordem'), self::ORDENACOES, true) || in_array($g('ordem'), explode(',', $colunas), true)) ? $g('ordem') : 'codigo';
         $direcao = $g('direcao') === 'asc' ? 'asc' : 'desc';
         $filtros = array_filter(['texto' => $g('texto'), 'avancado' => $g('avancado')], fn($v) => $v !== '');
 

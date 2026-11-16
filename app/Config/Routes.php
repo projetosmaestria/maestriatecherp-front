@@ -377,6 +377,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('cte_icms_rules/edit/(:num)', 'Cte_icms_rules::edit/$1');
         $routes->get('cte_icms_rules/view/(:num)', 'Cte_icms_rules::view/$1');
         $routes->get('cte_icms_rules/exportar/(:alpha)', 'Cte_icms_rules::exportar/$1');
+        $routes->get('cte_pis_cofins_rules', 'Cte_pis_cofins_rules::index');
+        $routes->get('cte_pis_cofins_rules/create', 'Cte_pis_cofins_rules::create');
+        $routes->get('cte_pis_cofins_rules/edit/(:num)', 'Cte_pis_cofins_rules::edit/$1');
+        $routes->get('cte_pis_cofins_rules/view/(:num)', 'Cte_pis_cofins_rules::view/$1');
+        $routes->get('cte_pis_cofins_rules/exportar/(:alpha)', 'Cte_pis_cofins_rules::exportar/$1');
         $routes->get('ibs_cbs_rules', 'Ibs_cbs_rules::index');
         $routes->get('ibs_cbs_rules/create', 'Ibs_cbs_rules::create');
         $routes->get('ibs_cbs_rules/edit/(:num)', 'Ibs_cbs_rules::edit/$1');
