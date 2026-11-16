@@ -10,7 +10,7 @@ import { botaoMaisAcoes, moeda, dataBr, escapar } from "../../../helpers/acoes_r
  * vínculo das conciliadas. As ações ficam em utils/acoes.js (cliques com data-conc / data-conc-acao).
  */
 
-const ACOES = { L: "Lançamento já existente", T: "Baixa de título", N: "Título novo", D: "Lançamento direto (regra)", P: "Conta a pagar da regra", X: "Transferência" };
+const ACOES = { L: "Lançamento já existente", J: "Já conciliado no SAX", T: "Baixa de título", N: "Título novo", D: "Lançamento direto (regra)", P: "Conta a pagar da regra", X: "Transferência" };
 const NIVEL = { S: "Sugerida", V: "Revisar" };
 
 /** Menu "Mais ações": [acao, ícone, texto, permissão (data-aviso-*)]; sem a permissão o item mostra o aviso. */
@@ -63,7 +63,7 @@ export function sugestaoHtml(l) {
     else if (s.tipo === "L") titulo = `Lançamento ${escapar(s.id)}${s.historico ? ` · ${escapar(String(s.historico).slice(0, 60))}` : ""}`;
     else titulo = `Regra "${escapar(s.descricao || s.codigo)}"${s.plano_nome ? ` · ${escapar(s.plano_nome)}` : ""}${s.gera_pagar === "S" ? " · gera conta a pagar" : ""}`;
     const dif = Number(s.diferenca) || 0;
-    const difTxt = dif ? ` <span class="${dif > 0 ? "text-success" : "text-danger"}">(${dif > 0 ? "+" : "−"}${moeda(Math.abs(dif))}: ${dif > 0 ? "juros/multa" : "desconto ou parcial"})</span>` : "";
+    const difTxt = dif ? ` <span class="${dif > 0 ? "text-success" : "text-danger"}">(${dif > 0 ? "+" : "−"}${moeda(Math.abs(dif))}: ${dif > 0 ? "juros, multa ou outros" : "desconto ou parcial"})</span>` : "";
     const icone = s.tipo === "R" ? "fa-cog" : s.nivel === "S" ? "fa-check" : "fa-not-equal";
     return `<div class="conc-sug ${s.nivel || "V"}"><i class="fas ${icone} conc-ic" title="${NIVEL[s.nivel] || ""}"></i><div><div>${titulo}${difTxt}</div><div class="grid-subtitulo">${escapar(s.motivo || "")}${s.manual ? " · escolhida" : ""}</div></div></div>`;
 }
