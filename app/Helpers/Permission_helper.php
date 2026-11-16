@@ -24,7 +24,8 @@ if (!function_exists('eh_supervisor')) {
  * Se a API não responder, valem os dados que a própria API devolveu no login (sessão).
  * Traz também o tamanho das letras do usuário (Fonte_helper.php) e se a empresa do login é livraria
  * (parâmetro "Tipo de sistema" = Livraria: o cadastro de marcas se chama "Editoras / Marcas", ver nome_tela_marcas()).
- * @return array{supervisor: string, restrito: bool, permissoes: string[], tamanho_fonte: ?string, livraria: bool}
+ * E os módulos contratados à parte que a empresa tem liberados (Modulos_helper.php, modulo_licenciado()).
+ * @return array{supervisor: string, restrito: bool, permissoes: string[], tamanho_fonte: ?string, livraria: bool, modulos: string[]}
  */
 if (!function_exists('acesso_usuario')) {
     function acesso_usuario(): array
@@ -45,6 +46,8 @@ if (!function_exists('acesso_usuario')) {
             'tamanho_fonte' => session()->get('tamanho_fonte'),
             // Empresa do login é livraria (marcas viram "Editoras / Marcas"): o último que a API devolveu
             'livraria' => (bool) session()->get('empresa_livraria'),
+            // Módulos contratados à parte liberados à empresa: os últimos que a API devolveu
+            'modulos' => array_map('strval', (array) (session()->get('modulos_licenciados') ?? [])),
         ];
         if (!session()->get('token')) {
             return $acesso;
@@ -66,7 +69,11 @@ if (!function_exists('acesso_usuario')) {
                     'permissoes' => array_map('strval', $dados['permissoes']),
                     'tamanho_fonte' => $dados['tamanho_fonte'] ?? $acesso['tamanho_fonte'],
                     'livraria' => array_key_exists('livraria', $dados) ? !empty($dados['livraria']) : $acesso['livraria'],
+                    'modulos' => isset($dados['modulos']) && is_array($dados['modulos']) ? array_map('strval', $dados['modulos']) : $acesso['modulos'],
                 ];
+                if (isset($dados['modulos']) && is_array($dados['modulos']) && session()->get('modulos_licenciados') !== $acesso['modulos']) {
+                    session()->set('modulos_licenciados', $acesso['modulos']);
+                }
                 if (array_key_exists('livraria', $dados) && (bool) session()->get('empresa_livraria') !== !empty($dados['livraria'])) {
                     session()->set('empresa_livraria', !empty($dados['livraria']));
                 }
@@ -1116,7 +1123,8 @@ if (!function_exists('permissoes_grupos')) {
                     '06' => ['consultar o histórico de uso de caixas/carrinhos', 'Histórico de uso'],
                 ],
             ],
-        ];
+        // Grupos dos módulos contratados à parte instalados (Modulos_helper.php); os do SAX Web prevalecem
+        ] + modulos_permissoes_grupos();
     }
 }
 
@@ -1216,6 +1224,11 @@ if (!function_exists('tela_inicial_modulo')) {
         $rotas = [1 => 'sales/home', 2 => 'purchase/home', 3 => 'financial/home', 6 => 'crm/home', 7 => 'project/home', 9 => 'ppcp/home'];
         if (isset($rotas[$modulo])) {
             return $rotas[$modulo];
+        }
+        // Módulo contratado à parte (com a licença da empresa): a tela inicial que ele declarou
+        $instalado = function_exists('modulo_instalado_por_id') ? modulo_instalado_por_id($modulo) : null;
+        if ($instalado !== null) {
+            return (string) ($instalado['home'] ?? '');
         }
         if ($modulo === 11 || $modulo === 8) {
             if ($modulo === 11 && has_permission('315.01')) {

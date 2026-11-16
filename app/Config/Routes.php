@@ -964,3 +964,17 @@ $routes->post('cotacao/enviar', 'CotacaoFornecedor::enviar');
 $routes->post('cotacao/recusar', 'CotacaoFornecedor::recusar');
 $routes->post('cotacao/anexo', 'CotacaoFornecedor::anexo');
 $routes->get('cotacao/(:segment)', 'CotacaoFornecedor::index/$1');
+
+// Módulos contratados à parte instalados ao lado do front (App\Libraries\ModulosInstalados): os arquivos estáticos de cada
+// um (JS e CSS da pasta web/public, com login e licença) e as rotas que cada módulo registra, com os filtros auth e modulo.
+// Sem módulos instalados, nada é registrado aqui.
+$routes->group('', ['filter' => 'auth'], function ($routes) {
+    $routes->get('modulos/arquivo/(:segment)/(:any)', 'ModulosArquivo::index/$1/$2');
+});
+$routes->group('', ['filter' => ['auth', 'modulo']], function ($routes) {
+    foreach (\App\Libraries\ModulosInstalados::lista() as $modulo) {
+        if (isset($modulo['rotas']) && is_callable($modulo['rotas'])) {
+            ($modulo['rotas'])($routes);
+        }
+    }
+});

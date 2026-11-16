@@ -42,6 +42,19 @@ class Autoload extends AutoloadConfig
     ];
 
     /**
+     * Módulos contratados à parte instalados ao lado do front (MODULOS_DIR, padrão ../saxweb-modulos): o namespace de
+     * cada um aponta para a pasta web/ dele (controllers e views). Sem módulos, nada muda. Ver App\Libraries\ModulosInstalados.
+     */
+    public function __construct()
+    {
+        require_once APPPATH . 'Libraries/ModulosInstalados.php';
+        foreach (\App\Libraries\ModulosInstalados::namespaces() as $namespace => $pasta) {
+            $this->psr4[$namespace] = $pasta;
+        }
+        parent::__construct();
+    }
+
+    /**
      * -------------------------------------------------------------------
      * Class Map
      * -------------------------------------------------------------------

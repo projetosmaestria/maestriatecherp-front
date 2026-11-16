@@ -24,14 +24,28 @@ const moeda = (v) => (Number(v) || 0).toLocaleString("pt-BR", { style: "currency
 const qtdTexto = (v) => formatarNumero(v, 7, 0);
 const r7 = (v) => Math.round((Number(v) || 0) * 1e7) / 1e7;
 
+/**
+ * Campos que os módulos contratados à parte acrescentam às linhas (window.SAX_EXTENSOES.produto[].camposEstrutura):
+ * vêm da API na linha, ficam na linha da tela (o módulo edita pelo painel dele em #estrutura_extensoes) e voltam ao gravar.
+ */
+const camposExtras = () => ((window.SAX_EXTENSOES && window.SAX_EXTENSOES.produto) || []).flatMap((e) => e.camposEstrutura || []);
+
+/** Avisa os módulos que as linhas mudaram (incluída, removida, trocada de ordem ou de componente). */
+const avisarExtensoes = () => document.dispatchEvent(new CustomEvent("estrutura:alterada", { detail: { linhas } }));
+
+/** Linhas da estrutura na tela (os módulos leem e editam os campos deles nelas). */
+export const linhasDaEstrutura = () => linhas;
+
 /** Linha da tela a partir da linha da API (ou do cabeçalho de um produto escolhido). */
 function linhaDaApi(l) {
-    return {
+    const linha = {
         id: l.id || 0, subproduto: Number(l.subproduto), descricao: l.descricao || "", ativo: l.ativo || "S", unidade: l.unidade || "",
         fracionavel: l.fracionavel || "S", num_original: l.num_original || "", num_fabricante: l.num_fabricante || "",
         quantidade: Number(l.quantidade) || 0, perda: Number(l.perda) || 0, custo_medio: l.custo_medio, ult_custo: l.ult_custo,
         componentes: Number(l.componentes) || 0, base: l.base !== false,
     };
+    camposExtras().forEach((campo) => { if (l[campo] !== undefined) linha[campo] = l[campo]; });
+    return linha;
 }
 
 const perdaPercentual = (l) => (l.quantidade > 0 && l.perda > 0 ? r7((l.perda / l.quantidade) * 100) : 0);
@@ -111,6 +125,7 @@ function desenhar() {
     if (leitura) return;
     $("#lista_estrutura").html(linhas.length ? linhas.map(linhaEditavel).join("") : '<p class="text-muted mb-0">Nenhum componente. Produto sem estrutura não é fabricado pela ordem de produção.</p>');
     atualizarResumo();
+    avisarExtensoes();
 }
 
 /** Cabeçalho de um produto (GET /produto/:id/estrutura) para usá-lo como componente. */
@@ -224,6 +239,7 @@ export function iniciarEstrutura({ lista = [], modo, produto = 0, descricao = ""
     });
     if (leitura) {
         desenharLeitura(produtoAtual);
+        avisarExtensoes();
         return;
     }
     desenhar();
@@ -286,7 +302,10 @@ export function coletarEstrutura(pendencias) {
             // Só nas linhas novas ou alteradas: a API aceita a linha antiga sem mudança
             pendencias.push({ campo: `#es_quantidade_${i}`, texto: `${rotulo}: a unidade ${l.unidade} não é fracionável; use quantidade e perda inteiras` });
         }
-        return { id: l.id || 0, subproduto: l.subproduto, quantidade: r7(l.quantidade), perda: r7(l.perda) };
+        const linha = { id: l.id || 0, subproduto: l.subproduto, quantidade: r7(l.quantidade), perda: r7(l.perda) };
+        // Campos dos módulos contratados à parte (a API só os lê com o módulo ativo)
+        camposExtras().forEach((campo) => { if (l[campo] !== undefined) linha[campo] = l[campo]; });
+        return linha;
     });
 }
 

@@ -60,6 +60,15 @@ class Modulos extends BaseController
             elseif($id == 7) {
                 return redirect()->to('/project/home');
             }
+            // Módulo contratado à parte instalado (saxweb-modulos): só com a licença da empresa
+            elseif (($instalado = modulo_instalado_por_id($id, false)) !== null) {
+                if (!modulo_licenciado($instalado['nome'])) {
+                    session()->remove('modulo');
+                    session()->setFlashdata('error_permissao', 'O módulo ' . esc($instalado['rotulo']) . ' não está disponível para a licença desta empresa.<br><br><b>Fale com a XKEY para contratar.</b>');
+                    return redirect()->to(base_url('modulos'));
+                }
+                return redirect()->to(base_url($instalado['home'] ?? 'modulos'));
+            }
             return redirect()->to('/modulos');
         }
 
@@ -91,7 +100,9 @@ class Modulos extends BaseController
 
         return view('modulos/novo', [
             'telas'        => $telas,
-            'modulos'      => \App\Libraries\MapaTelas::MODULOS,
+            'modulos'      => \App\Libraries\MapaTelas::modulos(),
+            // Módulos contratados à parte instalados sem a licença da empresa: aparecem como "não contratado"
+            'nao_contratados' => \App\Libraries\MapaTelas::naoContratados(),
             'so_desktop'   => \App\Libraries\MapaTelas::SO_DESKTOP,
             'qtd_telas'    => $qtdPorModulo,
             'banner'       => \App\Libraries\BannerXkey::atual(),
@@ -109,7 +120,7 @@ class Modulos extends BaseController
     {
         $id = (int) $id;
         $rota = trim((string) $this->request->getGet('tela'), '/');
-        if (!isset(\App\Libraries\MapaTelas::MODULOS[$id])) {
+        if (!isset(\App\Libraries\MapaTelas::modulos()[$id])) {
             return redirect()->to(base_url('modulos'));
         }
         if ($rota === '' || !\App\Libraries\MapaTelas::existe($id, $rota)) {

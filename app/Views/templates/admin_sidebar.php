@@ -1990,6 +1990,9 @@
 					</ul>
 				</li>
 			<?php endif ?>
+		<?php elseif (($moduloInstalado = modulo_instalado_por_id(session()->get('modulo'))) !== null): // MÓDULO CONTRATADO À PARTE (saxweb-modulos)
+		?>
+			<?= !empty($moduloInstalado['menu']) ? view($moduloInstalado['menu'], ['controller' => $controller ?? '', 'modulo' => $moduloInstalado], ['saveData' => false]) : '' ?>
 		<?php endif; ?>
 
 		<?php if (empresa_recurso('planilhas_tagliari')): ?>
