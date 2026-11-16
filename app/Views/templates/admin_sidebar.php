@@ -490,7 +490,7 @@
 			</li>
 
 			<!-- Tributações -->
-			<?php $menu_tributacoes_open = in_array($controller, ["\App\Controllers\General\Tax_class", "\App\Controllers\General\Camex", "\App\Controllers\General\Gnre_revenues", "\App\Controllers\General\Gnre_products", "\App\Controllers\General\Gnre_details", "\App\Controllers\General\Gnre_extra_fields", "\App\Controllers\General\Gnre_documents","\App\Controllers\General\Cfop_rules", "\App\Controllers\General\Social_security_rules", "\App\Controllers\General\Icms_rules", "\App\Controllers\General\Cte_icms_rules", "\App\Controllers\General\Cte_pis_cofins_rules", "\App\Controllers\General\Iss_rules", "\App\Controllers\General\Fcp_rules", "\App\Controllers\General\Ipi_rules", "\App\Controllers\General\Ibs_cbs_rules", "\App\Controllers\General\Anp_table", "\App\Controllers\General\Cest_table"]); ?>
+			<?php $menu_tributacoes_open = in_array($controller, ["\App\Controllers\General\Tax_class", "\App\Controllers\General\Camex", "\App\Controllers\General\Gnre_revenues", "\App\Controllers\General\Gnre_products", "\App\Controllers\General\Gnre_details", "\App\Controllers\General\Gnre_extra_fields", "\App\Controllers\General\Gnre_documents","\App\Controllers\General\Cfop_rules", "\App\Controllers\General\Social_security_rules", "\App\Controllers\General\Icms_rules", "\App\Controllers\General\Cte_icms_rules", "\App\Controllers\General\Service_list_items", "\App\Controllers\General\Cte_pis_cofins_rules", "\App\Controllers\General\Iss_rules", "\App\Controllers\General\Fcp_rules", "\App\Controllers\General\Ipi_rules", "\App\Controllers\General\Ibs_cbs_rules", "\App\Controllers\General\Anp_table", "\App\Controllers\General\Cest_table"]); ?>
 			<li class="nav-item <?= $menu_tributacoes_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_tributacoes_open ? 'active' : '' ?>">
 					<i class="fas fa-balance-scale nav-icon"></i>
@@ -582,6 +582,12 @@
 						<a <?= bloqueio_permissao('713.01') ?> href="<?= base_url('general/cte_pis_cofins_rules') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Cte_pis_cofins_rules") ? 'active' : '' ?>">
 							<i class="fas fa-truck-loading nav-icon"></i>
 							<p>Regras de PIS/COFINS do CT-e</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('380.01') ?> href="<?= base_url('general/service_list_items') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Service_list_items") ? 'active' : '' ?>">
+							<i class="fas fa-list-alt nav-icon"></i>
+							<p>Itens da lista de serviços</p>
 						</a>
 					</li>
 					<li class="nav-item">

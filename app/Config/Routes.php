@@ -382,6 +382,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('cte_pis_cofins_rules/edit/(:num)', 'Cte_pis_cofins_rules::edit/$1');
         $routes->get('cte_pis_cofins_rules/view/(:num)', 'Cte_pis_cofins_rules::view/$1');
         $routes->get('cte_pis_cofins_rules/exportar/(:alpha)', 'Cte_pis_cofins_rules::exportar/$1');
+        $routes->get('service_list_items', 'Service_list_items::index');
+        $routes->get('service_list_items/create', 'Service_list_items::create');
+        $routes->get('service_list_items/edit/(:num)', 'Service_list_items::edit/$1');
+        $routes->get('service_list_items/view/(:num)', 'Service_list_items::view/$1');
+        $routes->get('service_list_items/exportar/(:alpha)', 'Service_list_items::exportar/$1');
         $routes->get('ibs_cbs_rules', 'Ibs_cbs_rules::index');
         $routes->get('ibs_cbs_rules/create', 'Ibs_cbs_rules::create');
         $routes->get('ibs_cbs_rules/edit/(:num)', 'Ibs_cbs_rules::edit/$1');

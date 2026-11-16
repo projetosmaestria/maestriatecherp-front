@@ -704,6 +704,7 @@ if (!function_exists('permissoes_grupos')) {
             '037' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 037 - Séries', 'objeto' => 'séries'],
             '1018' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 1018 - Seguradoras', 'objeto' => 'seguradoras'],
             '1019' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 1019 - Centros de distribuição', 'objeto' => 'centros de distribuição'],
+            '380' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Municipais &gt; 380 - Cadastro', 'objeto' => 'itens da lista de serviços'],
             '1020' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Municipais &gt; 1020 - Regras de tributação do ISS', 'objeto' => 'regras de ISS'],
             '034' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Estaduais &gt; 034 - Regras de tributação do ICMS', 'objeto' => 'regras de ICMS'],
             '036' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 036 - Regras de aplicação de CFOPs', 'objeto' => 'regras de CFOP'],
