@@ -490,7 +490,7 @@
 			</li>
 
 			<!-- Tributações -->
-			<?php $menu_tributacoes_open = in_array($controller, ["\App\Controllers\General\Tax_class", "\App\Controllers\General\Camex", "\App\Controllers\General\Gnre_revenues", "\App\Controllers\General\Gnre_products", "\App\Controllers\General\Gnre_details", "\App\Controllers\General\Gnre_extra_fields", "\App\Controllers\General\Gnre_documents","\App\Controllers\General\Cfop_rules", "\App\Controllers\General\Social_security_rules", "\App\Controllers\General\Icms_rules", "\App\Controllers\General\Cte_icms_rules", "\App\Controllers\General\Service_list_items", "\App\Controllers\General\Cte_pis_cofins_rules", "\App\Controllers\General\Iss_rules", "\App\Controllers\General\Fcp_rules", "\App\Controllers\General\Ipi_rules", "\App\Controllers\General\Ibs_cbs_rules", "\App\Controllers\General\Anp_table", "\App\Controllers\General\Cest_table"]); ?>
+			<?php $menu_tributacoes_open = in_array($controller, ["\App\Controllers\General\Tax_class", "\App\Controllers\General\Camex", "\App\Controllers\General\Gnre_revenues", "\App\Controllers\General\Gnre_products", "\App\Controllers\General\Gnre_details", "\App\Controllers\General\Gnre_extra_fields", "\App\Controllers\General\Gnre_documents","\App\Controllers\General\Cfop_rules", "\App\Controllers\General\Social_security_rules", "\App\Controllers\General\Icms_rules", "\App\Controllers\General\Cte_icms_rules", "\App\Controllers\General\Service_list_items", "\App\Controllers\General\Cte_pis_cofins_rules", "\App\Controllers\General\Iss_rules", "\App\Controllers\General\Fcp_rules", "\App\Controllers\General\Ipi_rules", "\App\Controllers\General\Cofins_rules", "\App\Controllers\General\Ibs_cbs_rules", "\App\Controllers\General\Anp_table", "\App\Controllers\General\Cest_table"]); ?>
 			<li class="nav-item <?= $menu_tributacoes_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_tributacoes_open ? 'active' : '' ?>">
 					<i class="fas fa-balance-scale nav-icon"></i>
@@ -606,6 +606,12 @@
 						<a <?= bloqueio_permissao('357.01') ?> href="<?= base_url('general/ipi_rules') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Ipi_rules") ? 'active' : '' ?>">
 							<i class="fas fa-industry nav-icon"></i>
 							<p>Regras de IPI e II</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('355.01') ?> href="<?= base_url('general/cofins_rules') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Cofins_rules") ? 'active' : '' ?>">
+							<i class="fas fa-percent nav-icon"></i>
+							<p>Regras de Cofins, PIS/Pasep e CSLL</p>
 						</a>
 					</li>
 <li class="nav-item">

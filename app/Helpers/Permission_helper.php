@@ -711,6 +711,7 @@ if (!function_exists('permissoes_grupos')) {
             '713' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 713 - Regras de PIS/COFINS do CT-e', 'objeto' => 'regras de PIS/COFINS do CT-e', 'funcoes' => ['01' => ['consultar regras de PIS/COFINS do CT-e', 'Consulta']]],
             '036' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 036 - Regras de aplicação de CFOPs', 'objeto' => 'regras de CFOP'],
             '378' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 378 - Regras Contribuição Previdenciária s/Receita Bruta', 'objeto' => 'regras de contribuição previdenciária'],
+            '355' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 355 - Regras de tributação do Cofins, PIS/Pasep e CSLL', 'objeto' => 'regras de Cofins, PIS/Pasep e CSLL'],
             '357' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 357 - Regras de tributação do IPI e II', 'objeto' => 'regras de IPI e II'],
             '716' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 716 - Regras IBS/CBS', 'objeto' => 'regras de IBS e CBS'],
             '391' => [
