@@ -506,6 +506,41 @@ $(async function () {
         recarregar(true);
     });
 
+    // Reprocessar extrato: identifica de novo todas as linhas pendentes da conta, de qualquer data (a sincronização e a abertura da conta só procuram os
+    // pares no período): as já conciliadas fora daqui passam a Conciliadas e as sugestões são refeitas
+    $("#btnReprocessar").on("click", async function () {
+        const f = filtrosRapidos("extrato");
+        if (!f.conta) return toastr.warning("Escolha a conta.", "Reprocessar extrato");
+        const confirma = await Swal.fire({
+            icon: "question",
+            title: "Reprocessar o extrato da conta?",
+            html: `<p class="text-left mb-2">Identifica de novo <b>todas as linhas pendentes</b> já importadas na conta (OFX e Open Finance), de qualquer data, sem buscar no banco:</p>
+                <ul class="text-left small mb-2">
+                    <li>a linha cujo lançamento já foi conciliado (no desktop, na conciliação de cartões ou aqui) passa para <b>Conciliadas</b>;</li>
+                    <li>as sugestões automáticas são apagadas e calculadas de novo (lançamento, título em aberto e regra de texto).</li>
+                </ul>
+                <p class="text-left small text-muted mb-0">Nenhuma linha é apagada nem buscada de novo no banco. As sugestões que você escolheu, as linhas conciliadas e as ignoradas ficam como estão.</p>`,
+            showCancelButton: true, confirmButtonText: "Reprocessar", cancelButtonText: "Cancelar",
+        });
+        if (!confirma.isConfirmed) return;
+        const $b = $(this);
+        const html = $b.html();
+        $b.prop("disabled", true).html('<i class="fas fa-spinner fa-spin mr-1"></i> Reprocessando...');
+        try {
+            const r = await api_requisicao("POST", "/conciliacao_bancaria/reprocessar", { conta: f.conta });
+            if (!r.ok) return avisarErroApi(r, "Não foi possível reprocessar o extrato");
+            await Swal.fire({ icon: r.dados.ja_conciliadas || r.dados.sugeridas ? "success" : "info", title: "Extrato reprocessado", text: r.dados.message });
+            await carregarContas(r.dados.conta.codigo);
+            $("#filtro_conta").val(String(r.dados.conta.codigo));
+            // A lista passa a mostrar o período inteiro das pendentes
+            if (r.dados.inicio) { $("#filtro_data_inicial").val(r.dados.inicio); $("#filtro_data_final").val(r.dados.fim); }
+            $("#filtro_situacao").val("pendentes");
+            recarregar(true);
+        } finally {
+            $b.prop("disabled", false).html(html);
+        }
+    });
+
     $("#btnConfirmarSelecionadas").on("click", () => {
         const ids = estado.tabelas.extrato.column(0).checkboxes.selected().toArray().map(Number);
         const linhas = ids.map((i) => estado.linhas.get(i)).filter((l) => l && l.sugestao && l.situacao !== "conciliada" && l.situacao !== "ignorada");
