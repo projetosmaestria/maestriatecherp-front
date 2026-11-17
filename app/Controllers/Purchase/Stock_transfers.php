@@ -27,7 +27,8 @@ class Stock_transfers extends BaseController
     private const PERMISSAO_RELATORIOS = '053.04';
 
     public const SITUACOES = ['A' => 'Em aberto', 'E' => 'Efetuada', 'C' => 'Cancelada', 'X' => 'Estornada'];
-    private const ORDENACOES = ['codigo', 'data_mov', 'data_efetuacao', 'origem', 'destino', 'requerente', 'responsavel', 'situacao', 'empresa', 'centro_custo', 'producao', 'pedido', 'itens'];
+    private const ORDENACOES = ['codigo', 'data_mov', 'data_efetuacao', 'origem', 'destino', 'requerente', 'responsavel', 'situacao', 'empresa', 'centro_custo', 'producao', 'pedido', 'itens',
+        'data_requisicao', 'data_impressao', 'data_transferencia', 'recebedor'];
     private const ROTA = 'purchase/stock_transfers';
 
     public function __construct() {

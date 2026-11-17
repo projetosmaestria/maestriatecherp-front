@@ -38,6 +38,17 @@
     <?= bloqueio_permissao(['053.06', '053.11'], 'data-aviso-efetuar') ?> <?= bloqueio_permissao('009.01', 'data-aviso-produto') ?>
     <?= bloqueio_permissao('051.01', 'data-aviso-movimentacao') ?>>
     <div class="container-fluid">
+        <div class="card mb-3">
+            <div class="card-body py-2">
+                <form id="form_bipar" class="d-flex flex-wrap align-items-center" style="gap:.5rem" onsubmit="return false" autocomplete="off">
+                    <label for="campo_bipar" class="mb-0 font-weight-bold"><i class="fas fa-barcode mr-1" aria-hidden="true"></i>Receber pelo código de barras</label>
+                    <input type="text" id="campo_bipar" class="form-control" style="max-width:14rem"
+                        inputmode="numeric" maxlength="10" placeholder="Bipe a requisição" aria-describedby="bipar_ajuda">
+                    <span id="bipar_status" class="small font-weight-bold" role="status" aria-live="polite"></span>
+                    <small id="bipar_ajuda" class="text-muted w-100">Bipe o código de barras da requisição impressa: a transferência em aberto é efetuada (o estoque sai da origem e entra no destino) e você fica registrado como quem recebeu.</small>
+                </form>
+            </div>
+        </div>
         <div class="card tn-card-filtros">
             <div class="card-body pb-2">
                 <form id="filtros" class="tela-filtros" onsubmit="return false" role="search">
