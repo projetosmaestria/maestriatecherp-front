@@ -235,6 +235,52 @@
                                             </div>
                                         </div>
 
+                                        <!-- Card: Conferência: Aceitar Código Digitado (SAX Separação) -->
+                                        <div class="col-lg-6 col-12 mb-3 card-parametro-app">
+                                            <div class="card border h-100 shadow-none">
+                                                <div class="card-body">
+                                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                                        <div>
+                                                            <h6 class="font-weight-bold text-dark mb-1">
+                                                                <i class="fas fa-keyboard text-info mr-1"></i> Conferência: Aceitar Código Digitado
+                                                            </h6>
+                                                            <span class="badge badge-light border text-muted">SAX Separação (Windows)</span>
+                                                        </div>
+                                                        <div class="custom-control custom-switch custom-switch-lg">
+                                                            <input type="checkbox" class="custom-control-input" id="conferencia_aceita_digitacao" name="conferencia_aceita_digitacao">
+                                                            <label class="custom-control-label" for="conferencia_aceita_digitacao"></label>
+                                                        </div>
+                                                    </div>
+                                                    <p class="text-muted small mb-0">
+                                                        Quando <b>habilitado</b>, o conferente pode ler o código pelo leitor ou digitá-lo. Quando <b>desabilitado</b>, só a leitura pelo leitor de código de barras é aceita; digitar o código exige a permissão <i>Digitar o código do produto na conferência</i> (580.05).
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Card: Conferência às Cegas (SAX Separação) -->
+                                        <div class="col-lg-6 col-12 mb-3 card-parametro-app">
+                                            <div class="card border h-100 shadow-none">
+                                                <div class="card-body">
+                                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                                        <div>
+                                                            <h6 class="font-weight-bold text-dark mb-1">
+                                                                <i class="fas fa-eye-slash text-info mr-1"></i> Conferência às Cegas
+                                                            </h6>
+                                                            <span class="badge badge-light border text-muted">SAX Separação (Windows)</span>
+                                                        </div>
+                                                        <div class="custom-control custom-switch custom-switch-lg">
+                                                            <input type="checkbox" class="custom-control-input" id="conferencia_cega" name="conferencia_cega">
+                                                            <label class="custom-control-label" for="conferencia_cega"></label>
+                                                        </div>
+                                                    </div>
+                                                    <p class="text-muted small mb-0">
+                                                        Quando <b>habilitado</b>, o SAX Separação não mostra as quantidades já lidas: o conferente conta do zero. Ao finalizar com diferença, mostra os produtos e quanto está diferente, e o conferente escolhe finalizar ou voltar a ler. As diferenças ficam registradas para auditoria. (A "Separação às cegas" acima vale para o aplicativo de celular.)
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+
                                         <!-- Card: Separação por Caixa/Carrinho -->
                                         <div class="col-lg-6 col-12 mb-3 card-parametro-app">
                                             <div class="card border h-100 shadow-none">

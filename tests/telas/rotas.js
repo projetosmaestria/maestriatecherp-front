@@ -34,6 +34,7 @@ const ROTAS = [
   { rota: 'general/anp_table', modulo: 1, nome: 'Tabela ANP' },
   { rota: 'general/birthdays', modulo: 1, nome: 'Aniversariantes' },
   { rota: 'general/boxes', modulo: 1, nome: 'Caixas / carrinhos' },
+  { rota: 'general/standard_boxes', modulo: 1, nome: 'Caixas padronizadas' },
   { rota: 'general/brands', modulo: 1, nome: 'Marcas' },
   { rota: 'general/camex', modulo: 1, nome: 'Tabela Camex' },
   { rota: 'general/categories', modulo: 1, nome: 'Categorias' },
