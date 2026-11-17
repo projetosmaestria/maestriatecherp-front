@@ -972,6 +972,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('store_billings/edit/(:num)', 'Store_billings::edit/$1');
         $routes->get('store_billings/view/(:num)', 'Store_billings::view/$1');
         $routes->get('store_billings/exportar/(:alpha)', 'Store_billings::exportar/$1');
+        $routes->get('lease_orders', 'Lease_orders::index');
+        $routes->get('lease_orders/create', 'Lease_orders::create');
+        $routes->get('lease_orders/edit/(:num)', 'Lease_orders::edit/$1');
+        $routes->get('lease_orders/view/(:num)', 'Lease_orders::view/$1');
+        $routes->get('lease_orders/exportar/(:alpha)', 'Lease_orders::exportar/$1');
         $routes->get('lease_extras/exportar/(:alpha)', 'Lease_extras::exportar/$1');
         $routes->get('expired_leases', 'Expired_leases::index');
         $routes->get('expired_leases/exportar/(:alpha)', 'Expired_leases::exportar/$1');

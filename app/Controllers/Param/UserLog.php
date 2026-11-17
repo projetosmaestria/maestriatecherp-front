@@ -133,6 +133,7 @@ class UserLog extends BaseController
         'locacoes' => ['nome' => 'Contratos de locação (Imobiliária)', 'tela' => 'realty/leases/view/'],
         'locacao_extras' => ['nome' => 'Lançamentos extras da locação (Imobiliária)', 'tela' => 'realty/lease_extras/view/'],
         'locacao_faturloja' => ['nome' => 'Faturamento de loja (Imobiliária)', 'tela' => 'realty/store_billings/view/'],
+        'ordens_locacao_parcelas' => ['nome' => 'Ordens de aluguel (Imobiliária)', 'tela' => 'realty/lease_orders/view/'],
         'reajuste_aluguel' => ['nome' => 'Reajuste anual de aluguel (Imobiliária)', 'tela' => 'realty/rent_adjustments/view/'],
         'niveis' => ['nome' => 'Níveis de margem', 'tela' => 'purchase/margin_levels/view/'],
         'comp_margem' => ['nome' => 'Margens adicionais', 'tela' => 'purchase/additional_margins/view/'],

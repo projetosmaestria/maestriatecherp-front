@@ -282,6 +282,17 @@ if (!function_exists('permissoes_grupos')) {
             '451' => ['caminho' => 'Aba Imobiliária &gt; Contratos &gt; 449 - Contrato de Locação &gt; 451 - Extras Contrato de Locação', 'objeto' => 'lançamentos extras da locação'],
             // Imobiliária > Contratos de locação > Faturamento de loja (no desktop: 452 - Faturamento de Loja)
             '452' => ['caminho' => 'Aba Imobiliária &gt; Contratos &gt; 449 - Contrato de Locação &gt; 452 - Faturamento de Loja', 'objeto' => 'o faturamento de loja'],
+            // Imobiliária > Ordens de faturamento > Aluguéis (no desktop: Faturamento > 455 - Aluguéis). Prévia, definitivo e
+            // estorno (.06 a .08) continuam no SAX desktop; a tela web só mostra o aviso com essas permissões
+            '455' => [
+                'caminho' => 'Aba Imobiliária &gt; Faturamento &gt; 455 - Aluguéis',
+                'objeto' => 'ordens de faturamento de aluguel',
+                'funcoes' => [
+                    '06' => ['fazer a prévia das ordens de faturamento de aluguel', 'Prévia'],
+                    '07' => ['faturar (definitivo) as ordens de faturamento de aluguel', 'Definitivo'],
+                    '08' => ['estornar as ordens de faturamento de aluguel', 'Estornar'],
+                ],
+            ],
             // Imobiliária > Contratos de locação > Contratos de locação vencidos (no desktop: 453 - Contratos Vencidos)
             '453' => ['caminho' => 'Aba Imobiliária &gt; Contratos &gt; 449 - Contrato de Locação &gt; 453 - Contratos Vencidos', 'objeto' => 'os contratos de locação vencidos'],
             // Imobiliária > Contratos de locação (no desktop: 449 - Contrato de Locação) e as ações do menu Mais ações
