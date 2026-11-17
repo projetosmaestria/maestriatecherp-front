@@ -1778,7 +1778,7 @@
 					['Reajuste anual de aluguel', 'fa-chart-line', 'realty/rent_adjustments', '454.01', '\App\Controllers\Realty\Rent_adjustments'],
 				]],
 				['Ordens de faturamento', 'fa-file-invoice-dollar', [
-					['Aluguéis', 'fa-home'],
+					['Aluguéis', 'fa-home', 'realty/lease_orders', '455.01', '\App\Controllers\Realty\Lease_orders'],
 					['Repasse', 'fa-exchange-alt'],
 				]],
 				['Recibos', 'fa-receipt', [
