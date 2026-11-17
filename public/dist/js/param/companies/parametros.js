@@ -317,6 +317,8 @@ function popularSelectsStatus(statusList) {
     });
 
     inicializarSelect2Status("#status_iniciar_separacao");
+    // Sem status ao iniciar a separação: avisa que o pedido não muda de status (a trava do separador vale assim mesmo)
+    $("#status_iniciar_separacao").off("change.aviso").on("change.aviso", function () { $("#aviso_status_iniciar").toggleClass("d-none", !!$(this).val()); });
     inicializarSelect2Status("#status_finalizar_separacao");
     Object.values(LISTAS_STATUS).forEach((lista) => inicializarSelect2Status(seletorAdicionar(lista)));
 }

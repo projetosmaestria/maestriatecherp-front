@@ -294,8 +294,9 @@
                                                         </select>
                                                     </div>
                                                     <small class="text-muted">
-                                                        Quando o operador clicar no pedido para iniciar a separação, o status do pedido será alterado automaticamente para esta opção e será gravado no histórico de observações: <i>"Usuário X, iniciou separação"</i>.
+                                                        Quando o operador inicia a separação no aplicativo, o status do pedido muda para esta opção. Com ou sem status, o pedido fica com um separador só (outra pessoa só assume com a permissão 580.06) e o histórico de observações registra quem iniciou e quem finalizou, com data e hora.
                                                     </small>
+                                                    <div class="campo-alerta mt-1 d-none" id="aviso_status_iniciar">Sem status escolhido, o pedido não muda de status ao iniciar a separação: os outros usuários só vão saber que ele está em separação ao tentar abri-lo.</div>
                                                 </div>
                                             </div>
                                         </div>
