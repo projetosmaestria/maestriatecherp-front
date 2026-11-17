@@ -430,6 +430,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('boxes/view/(:num)', 'Boxes::view/$1');
         $routes->get('boxes/history/(:num)', 'Boxes::history/$1');
         $routes->get('boxes/exportar/(:alpha)', 'Boxes::exportar/$1');
+        // Vendas > Cadastros > Caixas padronizadas (caixa de cada volume na conferência do SAX Separação; 1036)
+        $routes->get('standard_boxes', 'Standard_boxes::index');
+        $routes->get('standard_boxes/create', 'Standard_boxes::create');
+        $routes->get('standard_boxes/edit/(:num)', 'Standard_boxes::edit/$1');
+        $routes->get('standard_boxes/view/(:num)', 'Standard_boxes::view/$1');
+        $routes->get('standard_boxes/exportar/(:alpha)', 'Standard_boxes::exportar/$1');
     });
 
     $routes->group('financial', ["namespace" => "App\Controllers\Financial"], function($routes) {

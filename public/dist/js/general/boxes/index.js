@@ -1,6 +1,7 @@
 import { criarListagem, carregarEmpresas, SITUACOES, ORDENACAO } from "./utils/listagem.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
+import { avisoPermissao } from "../../helpers/permissao.js";
 
 const CHAVE_FILTROS = "caixas_filtros";
 
@@ -97,6 +98,38 @@ $(async function () {
         }
         toastr["success"]("Caixa(s)/carrinho(s) inativado(s).", "Sucesso");
         tabela.column(0).checkboxes.deselectAll();
+        tabela.ajax.reload(null, false);
+    });
+
+    // Liberar manualmente o carrinho em uso no celular ou aguardando conferência (motivo obrigatório; fica no histórico
+    // do carrinho, nas observações do pedido e no log). Sem a 1001.07 mostra o aviso com o caminho da permissão.
+    $("#datatable-caixas-lista").on("click", ".btn-liberar-caixa", async function (e) {
+        e.stopPropagation();
+        const aviso = avisoPermissao("liberar");
+        if (aviso) return Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso });
+        const b = $(this).data();
+        const esc = (v) => $("<div>").text(String(v ?? "")).html();
+        const estado = b.situacao === "AC"
+            ? `está <b>aguardando a conferência</b>${b.pedido ? ` do pedido <b>${esc(b.pedido)}</b>` : ""}. Liberar sem conferir faz o pedido sair da fila da conferência pelo carrinho.`
+            : `está <b>em uso no celular</b>${b.usuario ? ` por <b>${esc(b.usuario)}</b>` : ""}${b.pedido ? ` (pedido <b>${esc(b.pedido)}</b>)` : ""}. A separação continua no celular, mas sem este carrinho.`;
+        const r = await Swal.fire({
+            icon: "warning",
+            title: `Liberar ${esc(b.nome)}?`,
+            html: `O carrinho <b>${esc(b.codigo)}</b> ${estado}<div class="text-left mt-3"><label for="motivo_liberacao" class="obrigatorio small mb-1">Motivo</label></div>`,
+            input: "text",
+            inputAttributes: { id: "motivo_liberacao", maxlength: 200, autocomplete: "off" },
+            inputPlaceholder: "Ex.: pedido cancelado, carrinho esvaziado sem conferir",
+            showCancelButton: true, confirmButtonText: "Liberar", cancelButtonText: "Cancelar",
+            inputValidator: (v) => (String(v || "").trim().length < 3 ? "Informe o motivo da liberação." : undefined),
+        });
+        if (!r.isConfirmed) return;
+        const resultado = await api_requisicao("POST", `/caixa_carrinho/${b.id}/liberar`, { motivo: String(r.value).trim() });
+        if (!resultado.ok) {
+            if (resultado.status === 409 || resultado.status === 422) tabela.ajax.reload(null, false);
+            avisarErroApi(resultado, "Não foi possível liberar o carrinho");
+            return;
+        }
+        toastr["success"](resultado.dados && resultado.dados.message ? resultado.dados.message : "Carrinho liberado.", "Caixas / carrinhos");
         tabela.ajax.reload(null, false);
     });
 

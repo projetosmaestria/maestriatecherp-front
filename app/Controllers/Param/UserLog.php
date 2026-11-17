@@ -154,6 +154,7 @@ class UserLog extends BaseController
         'grades' => ['nome' => 'Grades de produtos', 'tela' => 'general/grades/view/'],
         'carac_grade' => ['nome' => 'Características de grade', 'tela' => 'general/grade_characteristics/view/'],
         'caixa_carrinho' => ['nome' => 'Caixas / carrinhos', 'tela' => 'general/boxes/view/'],
+        'caixa_padrao' => ['nome' => 'Caixas padronizadas', 'tela' => 'general/standard_boxes/view/'],
         'bancos' => ['nome' => 'Bancos', 'tela' => 'financial/banks/view/'],
         'ct_mvto' => ['nome' => 'Contas movimento', 'tela' => 'financial/movement_accounts/view/'],
         'che_emit' => ['nome' => 'Cheques emitidos', 'tela' => 'financial/issued_checks/view/'],

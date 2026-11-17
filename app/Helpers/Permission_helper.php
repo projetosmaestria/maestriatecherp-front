@@ -1147,8 +1147,11 @@ if (!function_exists('permissoes_grupos')) {
                 'funcoes' => [
                     '04' => ['inativar caixas/carrinhos', 'Excluir'],
                     '06' => ['consultar o histórico de uso de caixas/carrinhos', 'Histórico de uso'],
+                    '07' => ['liberar manualmente caixas/carrinhos', 'Liberar carrinho manualmente'],
                 ],
             ],
+            // Vendas > Cadastros > Caixas padronizadas (caixa de cada volume na conferência do SAX Separação)
+            '1036' => ['caminho' => 'Aba Venda e Faturamento &gt; Separação de Pedido &gt; 1036 - Caixas padronizadas', 'objeto' => 'caixas padronizadas'],
         // Grupos dos módulos contratados à parte instalados (Modulos_helper.php); os do SAX Web prevalecem
         ] + modulos_permissoes_grupos();
     }

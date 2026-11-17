@@ -190,6 +190,12 @@
 							<p>Caixas / carrinhos</p>
 						</a>
 					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1036.01') ?> href="<?= base_url('general/standard_boxes') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Standard_boxes") ? 'active' : '' ?>">
+							<i class="fas fa-box nav-icon"></i>
+							<p>Caixas padronizadas</p>
+						</a>
+					</li>
 
 					<!-- Veículos -->
 					<li class="nav-item">
