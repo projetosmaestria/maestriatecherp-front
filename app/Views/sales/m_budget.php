@@ -1284,8 +1284,9 @@ $presencaSel = fn($codigo) => ($presencaAtual !== null && (int) $presencaAtual =
 
                             <button type="button" id="salvar_btn" class="btn btn-primary mr-2">Salvar</button>
 
-                            <?php if (session()->get('user_data')['tipo'] != "T"): ?>
-                                <button type="button" id="salvar_finalizar_btn" class="btn btn-secondary" <?= bloqueio_permissao('017.11') ?>>Salvar e finalizar</button>
+                            <?php // como no aplicativo: sem 017.11 o botão não aparece ?>
+                            <?php if (session()->get('user_data')['tipo'] != "T" && has_permission('017.11')): ?>
+                                <button type="button" id="salvar_finalizar_btn" class="btn btn-secondary">Salvar e finalizar</button>
                             <?php endif ?>
                         </form>
                     </div>

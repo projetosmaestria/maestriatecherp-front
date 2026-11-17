@@ -176,6 +176,9 @@ export async function carregarContas(selecionada) {
     if (!r.ok) { avisarErroApi(r, "Não foi possível carregar as contas"); return; }
     estado.contas = r.dados.contas || [];
     estado.openFinance = r.dados.open_finance || {};
+    // Para o título novo: empresas liberadas (com o nome) e se o cliente tem o módulo de projetos
+    estado.empresas = r.dados.empresas || [];
+    estado.projetos = !!r.dados.projetos;
     $("#aviso_listagem").toggleClass("d-none", !r.dados.aviso).text(r.dados.aviso || "");
     const atual = selecionada || $("#filtro_conta").val();
     $("#filtro_conta").html(estado.contas.map((c) => `<option value="${c.codigo}">${escapar(c.nome)}${c.pendentes ? ` (${c.pendentes} pendente${c.pendentes === 1 ? "" : "s"})` : ""}</option>`).join(""));
@@ -219,6 +222,7 @@ export function atualizarSelecao() {
         const ign = linhas.filter((l) => l.situacao === "ignorada");
         $("#qtd_selecionadas").text(ids.length ? `Selecionadas: ${ids.length}` : "Marque as linhas na primeira coluna");
         $("#btnConfirmarSelecionadas").prop("disabled", !comSug.length).html(`<i class="fas fa-check mr-1"></i> Confirmar sugestões${comSug.length ? ` (${comSug.length})` : ""}`);
+        $("#btnNovoSelecionadas").prop("disabled", !pend.length).html(`<i class="fas fa-plus mr-1"></i> Criar títulos${pend.length ? ` (${pend.length})` : ""}`);
         $("#btnIgnorarSelecionadas").prop("disabled", !(pend.length || ign.length)).html(`<i class="fas fa-eye-slash mr-1"></i> ${ign.length && !pend.length ? "Voltar a considerar" : "Ignorar"}${pend.length || ign.length ? ` (${pend.length || ign.length})` : ""}`);
         $("#btnDesfazerSelecionadas").prop("disabled", !conc.length).html(`<i class="fas fa-undo mr-1"></i> Desfazer${conc.length ? ` (${conc.length})` : ""}`);
         $("#cards_extrato .cc-marcar").each(function () { this.checked = ids.includes(Number($(this).data("codigo"))); });
@@ -425,6 +429,9 @@ $(async function () {
     abrirPeloLink();
 
     $(document).on("conc:selecao", atualizarSelecao);
+    // A caixa de seleção da linha (e o "marcar todos") nem sempre dispara select/deselect da grade: confere a seleção
+    // depois de cada clique para a contagem e os botões da barra (Confirmar, Criar títulos, Ignorar...) acompanharem
+    $(document).on("change", "#grade_extrato input[type=checkbox], #grade_lancamentos input[type=checkbox]", () => setTimeout(atualizarSelecao, 0));
     $(".conc-abas").on("click", ".nav-link", function (e) { e.preventDefault(); trocarAba($(this).data("aba")); });
     let temporizador = null;
     $("#filtro_texto").on("input", () => { clearTimeout(temporizador); temporizador = setTimeout(() => recarregar(), 350); });

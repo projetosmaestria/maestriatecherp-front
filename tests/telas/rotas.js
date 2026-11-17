@@ -142,6 +142,9 @@ const ROTAS = [
   { rota: 'financial/project_activities', modulo: 3, nome: 'Atividades do projeto' },
   { rota: 'financial/projects', modulo: 3, nome: 'Projetos (obras)' },
   { rota: 'financial/provider_credits', modulo: 3, nome: 'Créditos de fornecedores' },
+  { rota: 'financial/corporate_cards', modulo: 3, nome: 'Cartões corporativos' },
+  { rota: 'financial/corporate_card_purchases', modulo: 3, nome: 'Compras no cartão corporativo' },
+  { rota: 'financial/corporate_card_invoices', modulo: 3, nome: 'Faturas do cartão corporativo' },
   { rota: 'financial/receipt_type', modulo: 3, nome: 'Tipo de Pag./Receb.' },
   { rota: 'financial/receipts', modulo: 3, nome: 'Recebimentos' },
   { rota: 'financial/scrap_quotes', modulo: 3, nome: 'Cotação de sucata' },
@@ -155,6 +158,9 @@ const ROTAS = [
   { rota: 'realty/income_tax_reductions', modulo: 8, nome: 'Tabela de isenção e redução do IR' },
   { rota: 'realty/income_tax_tables', modulo: 8, nome: 'Tabela do imposto de renda - pessoa física' },
   { rota: 'realty/properties', modulo: 8, nome: 'Imóveis' },
+  { rota: 'realty/expired_leases', modulo: 8, nome: 'Contratos de locação vencidos' },
+  { rota: 'realty/store_billings', modulo: 8, nome: 'Faturamento de loja' },
+  { rota: 'realty/rent_adjustments', modulo: 8, nome: 'Reajuste anual de aluguel' },
 
   // ---- Módulo 9 · PPCP ----
   { rota: 'ppcp/cadastros/celulas', modulo: 9, nome: 'Células de trabalho' },
@@ -205,6 +211,9 @@ const FORA_DO_TESTE = [
   { rota: 'crm/services', modulo: 6, nome: 'Serviços', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
   { rota: 'crm/stock_evolution', modulo: 6, nome: 'Evolução do estoque', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
 ];
+
+// Listagens dos módulos contratados à parte instalados ao lado do front (rotas_modulos.js): sem o módulo, nada muda
+ROTAS.push(...require('./rotas_modulos')());
 
 module.exports = ROTAS;
 // Telas do menu que têm grid-padrao mas não são listagens (não entram no teste); o levantar.js as ignora

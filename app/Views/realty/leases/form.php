@@ -265,6 +265,9 @@ $campoBusca = function (string $id, string $rotulo, string $placeholder, bool $o
             <div class="card">
                 <div class="card-header d-flex flex-wrap align-items-center" style="gap:.5rem">
                     <h2 class="card-title mr-auto">Parcelas do aluguel</h2>
+                    <?php if ($leitura): ?>
+                        <a <?= bloqueio_permissao('449.03') ?> href="<?= base_url('realty/leases/parcels/' . $id) ?>" class="btn btn-outline-primary btn-sm" id="btn_alterar_parcelas" title="Alterar vencimento, desconto, valor, número e tipo de recebimento das parcelas em aberto"><i class="fas fa-edit mr-1"></i> Alterar parcelas</a>
+                    <?php endif ?>
                     <?php if (!$leitura): ?>
                         <button type="button" class="btn btn-outline-primary btn-sm" id="btn_calcular"><i class="fas fa-calculator mr-1"></i> Calcular parcelas</button>
                     <?php endif ?>

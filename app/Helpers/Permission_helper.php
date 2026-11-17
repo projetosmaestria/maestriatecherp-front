@@ -24,7 +24,8 @@ if (!function_exists('eh_supervisor')) {
  * Se a API não responder, valem os dados que a própria API devolveu no login (sessão).
  * Traz também o tamanho das letras do usuário (Fonte_helper.php) e se a empresa do login é livraria
  * (parâmetro "Tipo de sistema" = Livraria: o cadastro de marcas se chama "Editoras / Marcas", ver nome_tela_marcas()).
- * @return array{supervisor: string, restrito: bool, permissoes: string[], tamanho_fonte: ?string, livraria: bool}
+ * E os módulos contratados à parte que a empresa tem liberados (Modulos_helper.php, modulo_licenciado()).
+ * @return array{supervisor: string, restrito: bool, permissoes: string[], tamanho_fonte: ?string, livraria: bool, modulos: string[]}
  */
 if (!function_exists('acesso_usuario')) {
     function acesso_usuario(): array
@@ -45,6 +46,8 @@ if (!function_exists('acesso_usuario')) {
             'tamanho_fonte' => session()->get('tamanho_fonte'),
             // Empresa do login é livraria (marcas viram "Editoras / Marcas"): o último que a API devolveu
             'livraria' => (bool) session()->get('empresa_livraria'),
+            // Módulos contratados à parte liberados à empresa: os últimos que a API devolveu
+            'modulos' => array_map('strval', (array) (session()->get('modulos_licenciados') ?? [])),
         ];
         if (!session()->get('token')) {
             return $acesso;
@@ -66,7 +69,11 @@ if (!function_exists('acesso_usuario')) {
                     'permissoes' => array_map('strval', $dados['permissoes']),
                     'tamanho_fonte' => $dados['tamanho_fonte'] ?? $acesso['tamanho_fonte'],
                     'livraria' => array_key_exists('livraria', $dados) ? !empty($dados['livraria']) : $acesso['livraria'],
+                    'modulos' => isset($dados['modulos']) && is_array($dados['modulos']) ? array_map('strval', $dados['modulos']) : $acesso['modulos'],
                 ];
+                if (isset($dados['modulos']) && is_array($dados['modulos']) && session()->get('modulos_licenciados') !== $acesso['modulos']) {
+                    session()->set('modulos_licenciados', $acesso['modulos']);
+                }
                 if (array_key_exists('livraria', $dados) && (bool) session()->get('empresa_livraria') !== !empty($dados['livraria'])) {
                     session()->set('empresa_livraria', !empty($dados['livraria']));
                 }
@@ -273,6 +280,10 @@ if (!function_exists('permissoes_grupos')) {
             '450' => ['caminho' => 'Aba Imobiliária &gt; Contratos &gt; 448 - Contrato de Administração &gt; 450 - Extras Contrato Administração', 'objeto' => 'lançamentos extras do proprietário'],
             // Imobiliária > Contratos de locação > Lançamentos extras da locação (no desktop: 451 - Extras Contrato de Locação)
             '451' => ['caminho' => 'Aba Imobiliária &gt; Contratos &gt; 449 - Contrato de Locação &gt; 451 - Extras Contrato de Locação', 'objeto' => 'lançamentos extras da locação'],
+            // Imobiliária > Contratos de locação > Faturamento de loja (no desktop: 452 - Faturamento de Loja)
+            '452' => ['caminho' => 'Aba Imobiliária &gt; Contratos &gt; 449 - Contrato de Locação &gt; 452 - Faturamento de Loja', 'objeto' => 'o faturamento de loja'],
+            // Imobiliária > Contratos de locação > Contratos de locação vencidos (no desktop: 453 - Contratos Vencidos)
+            '453' => ['caminho' => 'Aba Imobiliária &gt; Contratos &gt; 449 - Contrato de Locação &gt; 453 - Contratos Vencidos', 'objeto' => 'os contratos de locação vencidos'],
             // Imobiliária > Contratos de locação (no desktop: 449 - Contrato de Locação) e as ações do menu Mais ações
             '449' => [
                 'caminho' => 'Aba Imobiliária &gt; Contratos &gt; 449 - Contrato de Locação',
@@ -462,6 +473,23 @@ if (!function_exists('permissoes_grupos')) {
                     '05' => ['cancelar pagamentos enviados ao banco', 'Cancelar envio ao banco'],
                     '06' => ['configurar os convênios de pagamento e os feriados bancários', 'Configurar convênios'],
                     '07' => ['emitir relatórios das remessas', 'Relatórios'],
+                ],
+            ],
+            // Financeiro > Cartões corporativos (Cartões, Compras e Faturas; criada pelo SAX Web)
+            '1035' => [
+                'caminho' => 'Aba Financeiro &gt; Pagamentos &gt; 1035 - Cartões corporativos',
+                'objeto' => 'os cartões corporativos',
+                'funcoes' => [
+                    '01' => ['consultar os cartões corporativos, as compras e as faturas', 'Consultar'],
+                    '02' => ['cadastrar cartões corporativos', 'Novo'],
+                    '03' => ['alterar cartões corporativos e os portadores', 'Alterar'],
+                    '04' => ['excluir cartões corporativos e compras', 'Excluir'],
+                    '05' => ['emitir relatórios e exportar os cartões corporativos', 'Relatórios'],
+                    '06' => ['lançar e alterar compras no cartão corporativo', 'Lançar compras'],
+                    '07' => ['fechar, reabrir e lançar encargos e estornos nas faturas do cartão', 'Fechar e reabrir faturas'],
+                    '08' => ['pagar e estornar o pagamento das faturas do cartão', 'Pagar faturas'],
+                    '09' => ['conferir a fatura pelo arquivo do banco (OFX/CSV)', 'Conferir fatura (OFX/CSV)'],
+                    '10' => ['ver e lançar compras de outros portadores', 'Ver compras de todos os portadores'],
                 ],
             ],
             // Financeiro > Cadastros > Projetos (obras) (o desktop não tem permissão para o cadastro de projetos)
@@ -1121,7 +1149,8 @@ if (!function_exists('permissoes_grupos')) {
                     '06' => ['consultar o histórico de uso de caixas/carrinhos', 'Histórico de uso'],
                 ],
             ],
-        ];
+        // Grupos dos módulos contratados à parte instalados (Modulos_helper.php); os do SAX Web prevalecem
+        ] + modulos_permissoes_grupos();
     }
 }
 
@@ -1221,6 +1250,11 @@ if (!function_exists('tela_inicial_modulo')) {
         $rotas = [1 => 'sales/home', 2 => 'purchase/home', 3 => 'financial/home', 6 => 'crm/home', 7 => 'project/home', 9 => 'ppcp/home'];
         if (isset($rotas[$modulo])) {
             return $rotas[$modulo];
+        }
+        // Módulo contratado à parte (com a licença da empresa): a tela inicial que ele declarou
+        $instalado = function_exists('modulo_instalado_por_id') ? modulo_instalado_por_id($modulo) : null;
+        if ($instalado !== null) {
+            return (string) ($instalado['home'] ?? '');
         }
         if ($modulo === 11 || $modulo === 8) {
             if ($modulo === 11 && has_permission('315.01')) {

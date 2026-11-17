@@ -106,6 +106,20 @@ class Leases extends BaseController
     }
 
     /**
+     * Alterar parcelas do contrato (u_cadastroParcelasLocacao.pas): número, tipo de recebimento, valor bruto (449.12),
+     * desconto e vencimento das parcelas em aberto ou em prévia. Exige 449.03; a API (PUT /locacao/:id/parcelas) confere de novo.
+     */
+    public function parcelas($id) {
+        if ($negado = $this->semPermissao(self::PERMISSAO_ALTERAR)) {
+            return $negado;
+        }
+        $this->context['pagetitle'] = 'Parcelas do contrato de locação';
+        $this->context['id'] = $id;
+        $this->scripts_m[] = '/dist/js/realty/leases/parcelas.js';
+        return $this->tela('realty/leases/parcelas');
+    }
+
+    /**
      * Exporta os contratos de locação com os mesmos filtros e ordem da listagem.
      * GET realty/leases/exportar/{csv|xlsx|pdf}?texto=&filial=&situacao=&aprovacao=&vigencia=&avancado=&avancado_texto=&colunas=&ordem=&direcao=
      */

@@ -1256,11 +1256,12 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                     <a href="<?= $novo ? base_url($ehContrato ? 'general/sales_contracts' : ($ehOs ? 'general/work_orders' : 'general/quotes')) : base_url('sales/details_view/' . $venda->codigo) ?>" class="btn btn-light border" id="cancelar_btn">
                         <i class="fas fa-times mr-1"></i> Cancelar
                     </a>
-                    <button type="button" id="salvar_btn" class="btn <?= $tecnico || $soDadosGerais ? 'btn-primary' : 'btn-outline-primary' ?>">
+                    <button type="button" id="salvar_btn" class="btn <?= $tecnico || $soDadosGerais || !has_permission('017.11') ? 'btn-primary' : 'btn-outline-primary' ?>">
                         <i class="fas fa-save mr-1"></i> Salvar
                     </button>
-                    <?php if (!$tecnico && !$soDadosGerais): ?>
-                        <button type="button" id="salvar_finalizar_btn" class="btn btn-primary" <?= bloqueio_permissao('017.11') ?>>
+                    <?php // como no aplicativo: sem 017.11 o botão não aparece ?>
+                    <?php if (!$tecnico && !$soDadosGerais && has_permission('017.11')): ?>
+                        <button type="button" id="salvar_finalizar_btn" class="btn btn-primary">
                             <i class="fas fa-check mr-1"></i> Salvar e finalizar
                         </button>
                     <?php endif ?>

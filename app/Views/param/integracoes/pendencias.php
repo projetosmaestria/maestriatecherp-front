@@ -88,7 +88,8 @@
                 <div class="d-flex flex-wrap mb-2" style="gap:.5rem">
                     <button type="button" class="btn btn-outline-primary" id="btnReprocessar" <?= $bloqueio_reprocessar ?: 'disabled' ?>><i class="fas fa-paper-plane mr-1"></i> Enviar de novo</button>
                     <button type="button" class="btn btn-outline-danger" id="btnExcluir" <?= $bloqueio_excluir ?: 'disabled' ?>><i class="fas fa-trash-alt mr-1"></i> Excluir</button>
-                    <small class="text-muted align-self-center">Pelo SAX Web, só as pendências do ProJuris são enviadas e excluídas; as das outras integrações continuam no SAX desktop (Integrações SAX).</small>
+                    <?php $nomesWeb = $integracoes_web ?? ['ProJuris']; $ultimo = array_pop($nomesWeb); $listaWeb = $nomesWeb ? implode(', ', $nomesWeb) . ' e ' . $ultimo : $ultimo; ?>
+                    <small class="text-muted align-self-center">Pelo SAX Web, só as pendências <?= count($integracoes_web ?? ['ProJuris']) > 1 ? 'das integrações' : 'do' ?> <?= esc($listaWeb) ?> são enviadas e excluídas (uma integração por vez); as das outras integrações continuam no SAX desktop (Integrações SAX).</small>
                 </div>
                 <div id="grid_pendencias"></div>
             </div>

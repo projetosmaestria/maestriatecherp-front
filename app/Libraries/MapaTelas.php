@@ -37,6 +37,32 @@ class MapaTelas
     private static ?array $cache = null;
 
     /**
+     * Módulos da tela inicial: os do SAX Web + os contratados à parte instalados (saxweb-modulos) que a empresa tem
+     * liberados (Modulos_helper.php). Sem a licença, o módulo instalado fica em naoContratados().
+     * @return array<int, array{0:string, 1:string, 2:string}>
+     */
+    public static function modulos(): array
+    {
+        $lista = self::MODULOS;
+        foreach (modulos_licenciados() as $modulo) {
+            $lista[$modulo['id']] = [$modulo['rotulo'], $modulo['icone'], $modulo['descricao']];
+        }
+        return $lista;
+    }
+
+    /** Módulos contratados à parte instalados sem a licença da empresa: id => [nome, ícone] ("não contratado"). */
+    public static function naoContratados(): array
+    {
+        $lista = [];
+        foreach (modulos_instalados() as $modulo) {
+            if (!modulo_licenciado($modulo['nome'])) {
+                $lista[$modulo['id']] = [$modulo['rotulo'], $modulo['icone']];
+            }
+        }
+        return $lista;
+    }
+
+    /**
      * @return array<int, array{m:int, modulo:string, grupo:string, titulo:string, rota:string, icone:string, bloqueio:string}>
      */
     public static function telas(): array
@@ -50,7 +76,7 @@ class MapaTelas
         $base = rtrim(base_url(), '/') . '/';
         $telas = [];
 
-        foreach (self::MODULOS as $id => [$nomeModulo]) {
+        foreach (self::modulos() as $id => [$nomeModulo]) {
             $sessao->set('modulo', $id);
             try {
                 $html = view('templates/admin_sidebar', ['controller' => '', 'method' => ''], ['saveData' => false]);

@@ -33,6 +33,7 @@ export function vigencia(r) {
     const dias = r.situacao === "A" ? diasParaVencer(r.vigencia_final) : null;
     let selo = "";
     if (dias !== null && dias < 0) selo = '<span class="badge badge-danger">Vencida</span>';
+    else if (dias === 0) selo = '<span class="badge badge-warning">Vence hoje</span>';
     else if (dias !== null && dias <= 90) selo = `<span class="badge badge-warning">Vence em ${dias} dia${dias === 1 ? "" : "s"}</span>`;
     return `<div class="text-nowrap">${periodo}</div>${selo ? `<div>${selo}</div>` : ""}`;
 }
@@ -108,13 +109,17 @@ function htmlTabela(colunas) {
 /**
  * Cria a grid com as colunas escolhidas. Devolve { tabela, ordenacao } — ordenacao: índice da coluna -> campo da API.
  * aoLinha(registro) recebe cada contrato carregado (para o menu "Mais ações" e a prévia).
+ * ordemInicial: { coluna, direcao } da ordem ao abrir (padrão: contrato, do mais recente; Contratos de locação vencidos
+ * usa a vigência, do fim mais antigo).
  */
-export function criarListagem({ getFiltros, aoCarregar, colunas, aoLinha }) {
+export function criarListagem({ getFiltros, aoCarregar, colunas, aoLinha, ordemInicial = { coluna: "contrato", direcao: "desc" } }) {
     $("#datatable-list-leases").html(htmlTabela(colunas));
     const ordenacao = {};
     colunas.forEach((c, i) => { if (c.ordem) ordenacao[i + 1] = c.ordem; });
     const ultima = colunas.length + 1;
-    const colunaInicial = Math.max(colunas.findIndex((c) => c.coluna === "contrato"), 0) + 1;
+    const indiceInicial = colunas.findIndex((c) => c.coluna === ordemInicial.coluna);
+    const colunaInicial = (indiceInicial >= 0 ? indiceInicial : Math.max(colunas.findIndex((c) => c.coluna === "contrato"), 0)) + 1;
+    const direcaoInicial = indiceInicial >= 0 ? ordemInicial.direcao : "desc";
 
     const tabela = $("#datatable-locacoes-lista").DataTable({
         responsive: true,
@@ -124,8 +129,8 @@ export function criarListagem({ getFiltros, aoCarregar, colunas, aoLinha }) {
         searching: false,
         pageLength: 25,
         lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
-        // Mais recentes primeiro, como a consulta do desktop
-        order: [[colunaInicial, "desc"]],
+        // Mais recentes primeiro, como a consulta do desktop (ou a ordem pedida pela tela)
+        order: [[colunaInicial, direcaoInicial]],
         language: IDIOMA_DATATABLE,
         sDom: "rt<'d-flex flex-wrap justify-content-between align-items-center mt-2'<'d-flex align-items-center'li>p>",
         columnDefs: [
@@ -140,7 +145,7 @@ export function criarListagem({ getFiltros, aoCarregar, colunas, aoLinha }) {
         ],
         select: { style: "multi", selector: "td:first-child" },
         ajax: (data, callback) => {
-            const ordem = data.order && data.order[0] ? data.order[0] : { column: colunaInicial, dir: "desc" };
+            const ordem = data.order && data.order[0] ? data.order[0] : { column: colunaInicial, dir: direcaoInicial };
             const coluna = colunas[ordem.column - 1];
             const params = {
                 offset: data.start,

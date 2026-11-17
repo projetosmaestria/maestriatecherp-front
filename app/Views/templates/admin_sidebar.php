@@ -1469,6 +1469,42 @@
 				</ul>
 			</li>
 
+			<!-- Cartões corporativos (cartão de crédito da empresa, a pagar; permissão 1035) -->
+			<?php $menu_open = in_array($controller, [
+				"\App\Controllers\Financial\Corporate_cards",
+				"\App\Controllers\Financial\Corporate_card_purchases",
+				"\App\Controllers\Financial\Corporate_card_invoices",
+			]); ?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-credit-card"></i>
+					<p>
+						Cartões corporativos
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1035.01') ?> href="<?= base_url('financial/corporate_cards') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Corporate_cards") ? 'active' : '' ?>">
+							<i class="far fa-credit-card nav-icon"></i>
+							<p>Cartões</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1035.01') ?> href="<?= base_url('financial/corporate_card_purchases') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Corporate_card_purchases") ? 'active' : '' ?>">
+							<i class="fas fa-shopping-bag nav-icon"></i>
+							<p>Compras</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1035.01') ?> href="<?= base_url('financial/corporate_card_invoices') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Corporate_card_invoices") ? 'active' : '' ?>">
+							<i class="fas fa-file-invoice-dollar nav-icon"></i>
+							<p>Faturas</p>
+						</a>
+					</li>
+				</ul>
+			</li>
+
 			<!-- Utilitários (Financeiro > Utilitários do desktop) -->
 			<?php
 			$utilitarios = [
@@ -1731,9 +1767,9 @@
 				['Contratos de locação', 'fa-file-contract', [
 					['Lista de locações', 'fa-list', 'realty/leases', '449.01', '\App\Controllers\Realty\Leases'],
 					['Lançamentos extras da locação', 'fa-plus-circle', 'realty/lease_extras', '451.01', '\App\Controllers\Realty\Lease_extras'],
-					['Faturamento de loja', 'fa-store'],
-					['Contratos de locação vencidos', 'fa-calendar-times'],
-					['Reajuste anual de aluguel', 'fa-chart-line'],
+					['Faturamento de loja', 'fa-store', 'realty/store_billings', '452.01', '\App\Controllers\Realty\Store_billings'],
+					['Contratos de locação vencidos', 'fa-calendar-times', 'realty/expired_leases', '453.01', '\App\Controllers\Realty\Expired_leases'],
+					['Reajuste anual de aluguel', 'fa-chart-line', 'realty/rent_adjustments', '454.01', '\App\Controllers\Realty\Rent_adjustments'],
 				]],
 				['Ordens de faturamento', 'fa-file-invoice-dollar', [
 					['Aluguéis', 'fa-home'],
@@ -2020,6 +2056,9 @@
 					</ul>
 				</li>
 			<?php endif ?>
+		<?php elseif (($moduloInstalado = modulo_instalado_por_id(session()->get('modulo'))) !== null): // MÓDULO CONTRATADO À PARTE (saxweb-modulos)
+		?>
+			<?= !empty($moduloInstalado['menu']) ? view($moduloInstalado['menu'], ['controller' => $controller ?? '', 'modulo' => $moduloInstalado], ['saveData' => false]) : '' ?>
 		<?php endif; ?>
 
 		<?php if (empresa_recurso('planilhas_tagliari')): ?>

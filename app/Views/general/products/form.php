@@ -327,6 +327,20 @@ $secao = function (string $id, string $titulo, string $resumo, string $corpo) {
                         <input type="url" class="form-control" id="url_video" name="url_video" autocomplete="off" ' . $bloqueio . '>
                     </div>') ?>
 
+                <?php /* Seções dos módulos contratados à parte (saxweb-modulos), só com a licença da empresa: a view do módulo usa $secao
+                         e o script dele se registra em window.SAX_EXTENSOES.produto (form/principal.js lê e grava os campos) */ ?>
+                <?php foreach (modulos_recurso('produto') as $nomeModulo => $produtoModulo): ?>
+                    <?php if (!empty($produtoModulo['secao'])): ?>
+                        <?= view($produtoModulo['secao'], ['secao' => $secao, 'leitura' => $leitura, 'bloqueio' => $bloqueio, 'method' => $method], ['saveData' => false]) ?>
+                    <?php endif ?>
+                    <?php if (!empty($produtoModulo['estilo'])): ?>
+                        <link rel="stylesheet" href="<?= modulo_arquivo_url($nomeModulo, $produtoModulo['estilo']) ?>">
+                    <?php endif ?>
+                    <?php if (!empty($produtoModulo['script'])): ?>
+                        <script type="module" src="<?= modulo_arquivo_url($nomeModulo, $produtoModulo['script']) ?>"></script>
+                    <?php endif ?>
+                <?php endforeach ?>
+
                 <?= $secao('secao_beneficios', 'Benefício fiscal', 'código cBenef da NF-e por empresa e CST', '
                     <p class="ajuda mt-0">A NF-e leva o código da linha da <b>empresa emissora</b> que tem o <b>CST do ICMS</b> do item marcado. Cada CST deve estar em uma só linha por empresa.</p>
                     <div id="lista_beneficios" class="lista-editavel"></div>
@@ -363,6 +377,8 @@ $secao = function (string $id, string $titulo, string $resumo, string $corpo) {
                     </div>
                     <div id="lista_estrutura" class="lista-editavel"></div>
                     <div id="estrutura_totais" class="tela-resumo mt-2 d-none"></div>
+                    <?php /* Painéis dos módulos contratados à parte sobre as linhas da estrutura (form/estrutura.js linhasDaEstrutura()) */ ?>
+                    <div id="estrutura_extensoes"></div>
                     <?php if ($method != 'create'): ?><div id="estrutura_usado_em" class="ajuda mt-2"></div><?php endif ?>
                     <div class="row mt-3">
                         <div class="col-6 col-md-3"><?= $numero('valor_unidade_produzida', 'Valor por unidade produzida', 'Pago por unidade no apontamento da produção (PPCP).', 4) ?></div>

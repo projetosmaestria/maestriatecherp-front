@@ -498,7 +498,7 @@
                 <img src="<?= base_url() ?>/dist/img/xkey-05.png" alt="XKEY" class="brand-image" style="opacity: .8">
                 <span class="brand-text font-weight-light"> <?= $pagetitle ?></span>
                 <?php /* Módulo atual: aparece só com dist/css/menu_lateral.css (sem ele, fica oculto) */ ?>
-                <span class="brand-modulo" style="display:none"><small>SAX Web</small><strong><?= esc(\App\Libraries\MapaTelas::MODULOS[(int) session()->get('modulo')][0] ?? 'Módulos') ?></strong></span>
+                <span class="brand-modulo" style="display:none"><small>SAX Web</small><strong><?= esc(\App\Libraries\MapaTelas::modulos()[(int) session()->get('modulo')][0] ?? 'Módulos') ?></strong></span>
             </a>
 
             <!-- Sidebar -->

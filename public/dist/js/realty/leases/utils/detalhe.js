@@ -37,7 +37,11 @@ function contato(r) {
 function imoveis(r) {
     const lista = Array.isArray(r.imoveis) ? r.imoveis : [];
     if (!lista.length) return '<p class="text-muted mb-0">Nenhum imóvel no contrato.</p>';
-    return lista.map((i) => `<div class="pd-linha"><span style="flex-shrink:1;min-width:0">${escapar(i.nome || `Imóvel ${i.imovel}`)}<span class="grid-subtitulo d-block">Cód. ${escapar(i.imovel)}${i.tipo_imovel === "S" ? " · sub-box" : ""}</span></span>
+    // Último reajuste do imóvel no contrato (data, valor anterior e índice aplicado), quando houver
+    const reajuste = (i) => (i.data_ultimo_reajuste && String(i.data_ultimo_reajuste).slice(0, 4) > "1900"
+        ? ` · reajuste ${dataBr(i.data_ultimo_reajuste)}${Number(i.valor_ultimo_reajuste) ? ` (antes ${moeda(i.valor_ultimo_reajuste)})` : ""}${i.indice_reajuste !== null && i.indice_reajuste !== undefined ? ` · índice ${Number(i.indice_reajuste).toLocaleString("pt-BR", { maximumFractionDigits: 3 })}` : ""}`
+        : "");
+    return lista.map((i) => `<div class="pd-linha"><span style="flex-shrink:1;min-width:0">${escapar(i.nome || `Imóvel ${i.imovel}`)}<span class="grid-subtitulo d-block">Cód. ${escapar(i.imovel)}${i.tipo_imovel === "S" ? " · sub-box" : ""}${reajuste(i)}</span></span>
         <span class="grid-numero">${moeda(i.valor_locacao)}</span></div>`).join("");
 }
 
