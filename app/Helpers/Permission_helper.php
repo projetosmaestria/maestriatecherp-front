@@ -739,6 +739,7 @@ if (!function_exists('permissoes_grupos')) {
             '713' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 713 - Regras de PIS/COFINS do CT-e', 'objeto' => 'regras de PIS/COFINS do CT-e', 'funcoes' => ['01' => ['consultar regras de PIS/COFINS do CT-e', 'Consulta']]],
             '036' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 036 - Regras de aplicação de CFOPs', 'objeto' => 'regras de CFOP'],
             '378' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 378 - Regras Contribuição Previdenciária s/Receita Bruta', 'objeto' => 'regras de contribuição previdenciária'],
+            '355' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 355 - Regras de tributação do Cofins, PIS/Pasep e CSLL', 'objeto' => 'regras de Cofins, PIS/Pasep e CSLL'],
             '357' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 357 - Regras de tributação do IPI e II', 'objeto' => 'regras de IPI e II'],
             '716' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 716 - Regras IBS/CBS', 'objeto' => 'regras de IBS e CBS'],
             '391' => [
@@ -1146,8 +1147,11 @@ if (!function_exists('permissoes_grupos')) {
                 'funcoes' => [
                     '04' => ['inativar caixas/carrinhos', 'Excluir'],
                     '06' => ['consultar o histórico de uso de caixas/carrinhos', 'Histórico de uso'],
+                    '07' => ['liberar manualmente caixas/carrinhos', 'Liberar carrinho manualmente'],
                 ],
             ],
+            // Vendas > Cadastros > Caixas padronizadas (caixa de cada volume na conferência do SAX Separação)
+            '1036' => ['caminho' => 'Aba Venda e Faturamento &gt; Separação de Pedido &gt; 1036 - Caixas padronizadas', 'objeto' => 'caixas padronizadas'],
         // Grupos dos módulos contratados à parte instalados (Modulos_helper.php); os do SAX Web prevalecem
         ] + modulos_permissoes_grupos();
     }

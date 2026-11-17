@@ -357,6 +357,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('ipi_rules/edit/(:num)', 'Ipi_rules::edit/$1');
         $routes->get('ipi_rules/view/(:num)', 'Ipi_rules::view/$1');
         $routes->get('ipi_rules/exportar/(:alpha)', 'Ipi_rules::exportar/$1');
+        $routes->get('cofins_rules', 'Cofins_rules::index');
+        $routes->get('cofins_rules/create', 'Cofins_rules::create');
+        $routes->get('cofins_rules/edit/(:num)', 'Cofins_rules::edit/$1');
+        $routes->get('cofins_rules/view/(:num)', 'Cofins_rules::view/$1');
+        $routes->get('cofins_rules/exportar/(:alpha)', 'Cofins_rules::exportar/$1');
         $routes->get('cfop_rules', 'Cfop_rules::index');
         $routes->get('cfop_rules/create', 'Cfop_rules::create');
         $routes->get('cfop_rules/edit/(:num)', 'Cfop_rules::edit/$1');
@@ -425,6 +430,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('boxes/view/(:num)', 'Boxes::view/$1');
         $routes->get('boxes/history/(:num)', 'Boxes::history/$1');
         $routes->get('boxes/exportar/(:alpha)', 'Boxes::exportar/$1');
+        // Vendas > Cadastros > Caixas padronizadas (caixa de cada volume na conferência do SAX Separação; 1036)
+        $routes->get('standard_boxes', 'Standard_boxes::index');
+        $routes->get('standard_boxes/create', 'Standard_boxes::create');
+        $routes->get('standard_boxes/edit/(:num)', 'Standard_boxes::edit/$1');
+        $routes->get('standard_boxes/view/(:num)', 'Standard_boxes::view/$1');
+        $routes->get('standard_boxes/exportar/(:alpha)', 'Standard_boxes::exportar/$1');
     });
 
     $routes->group('financial', ["namespace" => "App\Controllers\Financial"], function($routes) {
@@ -950,6 +961,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('leases/create', 'Leases::create');
         $routes->get('leases/edit/(:num)', 'Leases::edit/$1');
         $routes->get('leases/view/(:num)', 'Leases::view/$1');
+        $routes->get('leases/parcels/(:num)', 'Leases::parcelas/$1');
         $routes->get('leases/exportar/(:alpha)', 'Leases::exportar/$1');
         $routes->get('lease_extras', 'Lease_extras::index');
         $routes->get('lease_extras/create', 'Lease_extras::create');

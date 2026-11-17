@@ -44,10 +44,15 @@ function colunaAcoes(c) {
     const base = window.base_url || "";
     // Sem a permissão Alterar (1001.03) o clique mostra o aviso em vez de abrir a edição
     const editar = `<a ${linkPermitido(`${base}/general/boxes/edit/${c.id}`, "alterar")} class="btn btn-sm btn-light border" title="Editar"><i class="fas fa-pen"></i></a>`;
+    // Em uso no celular ou aguardando conferência: liberar manualmente (1001.07; sem ela o clique mostra o aviso)
+    const liberar = ["U", "AC"].includes(c.situacao)
+        ? `<button type="button" class="btn btn-sm btn-light border btn-liberar-caixa" data-id="${escapar(c.id)}" data-codigo="${escapar(c.codigo)}" data-nome="${escapar(c.nome)}" data-situacao="${escapar(c.situacao)}" data-pedido="${escapar(c.pedido_atual_id || "")}" data-usuario="${escapar(c.usuario_atual ? c.usuario_atual.apelido || c.usuario_atual.nome : "")}" title="Liberar o carrinho"><i class="fas fa-unlock"></i></button>`
+        : "";
     return `
         <div class="btn-group">
             <a href="${base}/general/boxes/view/${c.id}" class="btn btn-sm btn-light border">Ver</a>
             ${editar}
+            ${liberar}
         </div>`;
 }
 

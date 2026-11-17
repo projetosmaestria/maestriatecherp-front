@@ -30,7 +30,7 @@
     </div>
 </div>
 
-<div class="content tela" <?= bloqueio_permissao('449.03', 'data-aviso-alterar') ?>
+<div class="content tela" <?= bloqueio_permissao('449.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('449.03', 'data-aviso-alterar_parcelas') ?>
     <?= bloqueio_permissao('449.06', 'data-aviso-cancelar') ?> <?= bloqueio_permissao('449.06', 'data-aviso-ativar') ?>
     <?= bloqueio_permissao('449.06', 'data-aviso-desativar') ?> <?= bloqueio_permissao(['449.07', '449.02'], 'data-aviso-duplicar') ?>
     <?= bloqueio_permissao('449.08', 'data-aviso-observacao') ?> <?= bloqueio_permissao('449.09', 'data-aviso-observacoes') ?>

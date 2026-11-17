@@ -317,6 +317,8 @@ function popularSelectsStatus(statusList) {
     });
 
     inicializarSelect2Status("#status_iniciar_separacao");
+    // Sem status ao iniciar a separação: avisa que o pedido não muda de status (a trava do separador vale assim mesmo)
+    $("#status_iniciar_separacao").off("change.aviso").on("change.aviso", function () { $("#aviso_status_iniciar").toggleClass("d-none", !!$(this).val()); });
     inicializarSelect2Status("#status_finalizar_separacao");
     Object.values(LISTAS_STATUS).forEach((lista) => inicializarSelect2Status(seletorAdicionar(lista)));
 }
@@ -416,6 +418,9 @@ function carregarParametrosEmpresa(id) {
             $("#habilitar_separacao_caixa").prop("checked", habilitarCaixa);
             $("#nomenclatura_caixa").val(nomenclatura);
             $("#foto_obrigatoria_faturamento_entrada").prop("checked", params.foto_obrigatoria_faturamento_entrada === 'S');
+            // Conferência no SAX Separação (Windows): aceitar código digitado (padrão Sim) e às cegas (padrão Não)
+            $("#conferencia_aceita_digitacao").prop("checked", params.conferencia_aceita_digitacao !== 'N');
+            $("#conferencia_cega").prop("checked", params.conferencia_cega === 'S');
 
             if (params.status_iniciar_separacao !== undefined && params.status_iniciar_separacao !== null) {
                 $("#status_iniciar_separacao").val(params.status_iniciar_separacao).trigger('change');
@@ -478,6 +483,8 @@ async function salvarParametrosCompletos(empresaId) {
         const dadosApp = {
             empresa_id: empresaId,
             separacao_cegas: $("#separacao_cegas").is(":checked") ? 'S' : 'N',
+            conferencia_aceita_digitacao: $("#conferencia_aceita_digitacao").is(":checked") ? 'S' : 'N',
+            conferencia_cega: $("#conferencia_cega").is(":checked") ? 'S' : 'N',
             permitir_encerrar_pendente: $("#permitir_encerrar_pendente").is(":checked") ? 'S' : 'N',
             habilitar_separacao_caixa: $("#habilitar_separacao_caixa").is(":checked") ? 'S' : 'N',
             nomenclatura_caixa: $("#nomenclatura_caixa").val().trim() || 'Caixa',
@@ -489,9 +496,9 @@ async function salvarParametrosCompletos(empresaId) {
         };
         // O carrinho obrigatório e as listas de status (separação e conferência) também estão nas Regras das telas:
         // o que foi mudado lá prevalece (senão esta aba gravaria de volta o valor antigo)
-        if (regrasGravadas.habilitar_separacao_caixa !== undefined) {
-            dadosApp.habilitar_separacao_caixa = regrasGravadas.habilitar_separacao_caixa;
-        }
+        ["habilitar_separacao_caixa", "conferencia_aceita_digitacao", "conferencia_cega"].forEach((campo) => {
+            if (regrasGravadas[campo] !== undefined) dadosApp[campo] = regrasGravadas[campo];
+        });
         Object.keys(LISTAS_STATUS).forEach((campo) => {
             if (regrasGravadas[campo] !== undefined) {
                 dadosApp[campo] = String(regrasGravadas[campo] || "").split(",").filter(Boolean).map(Number);
