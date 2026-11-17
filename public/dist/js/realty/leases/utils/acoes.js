@@ -156,18 +156,22 @@ async function duplicar(r) {
     const resposta = await Swal.fire({
         icon: "question",
         title: `Duplicar o contrato ${escapar(r.codigo)}?`,
-        html: `<p class="mb-2">Cria um contrato novo com o locatário, os imóveis, os fiadores e as condições deste. As parcelas são calculadas para a nova vigência; os descontos e a Res Sperata não são copiados.</p>
+        html: `<p class="mb-2">Cria um contrato novo com o locatário, os imóveis, os fiadores e as condições deste, com a mesma duração. O contrato novo é criado <strong>sem parcelas</strong>: ele abre em seguida para você calcular as parcelas e salvar. Os descontos e a Res Sperata não são copiados.</p>
             <label for="swal_vigencia" class="d-block text-left mb-1">Início da nova vigência</label>
-            <input type="date" id="swal_vigencia" class="form-control" value="${sugestao}">`,
+            <input type="date" id="swal_vigencia" class="form-control mb-2" value="${sugestao}">
+            <div class="custom-control custom-checkbox text-left">
+                <input type="checkbox" class="custom-control-input" id="swal_anexos">
+                <label class="custom-control-label" for="swal_anexos">Copiar também os anexos</label>
+            </div>`,
         preConfirm: () => {
             const v = document.getElementById("swal_vigencia").value;
             if (!v) { Swal.showValidationMessage("Informe o início da nova vigência."); return false; }
-            return v;
+            return { vigencia_inicial: v, copiar_anexos: document.getElementById("swal_anexos").checked ? "S" : "N" };
         },
         showCancelButton: true, confirmButtonText: "Duplicar", cancelButtonText: "Cancelar",
     });
     if (!resposta.isConfirmed) return;
-    const resultado = await api_requisicao("POST", `/locacao/${encodeURIComponent(r.codigo)}/duplicar`, { vigencia_inicial: resposta.value });
+    const resultado = await api_requisicao("POST", `/locacao/${encodeURIComponent(r.codigo)}/duplicar`, resposta.value);
     if (!resultado.ok) return avisarErroApi(resultado, "Não foi possível duplicar o contrato");
     const novo = resultado.dados && (resultado.dados.codigo || resultado.dados.numero);
     toastr["success"](`Contrato ${novo || ""} criado a partir do ${r.codigo}.`, "Sucesso");
@@ -176,16 +180,24 @@ async function duplicar(r) {
 }
 
 async function mudarAtivo(r, ativar) {
+    // A API exige o motivo (fica no histórico de observações do contrato, como no desktop)
     const confirma = await Swal.fire({
         icon: "question",
         title: ativar ? `Ativar a locação ${escapar(r.codigo)}?` : `Desativar a locação ${escapar(r.codigo)}?`,
-        html: ativar
-            ? "Os imóveis do contrato voltam a ficar locados. Imóvel em outra locação ativa impede a ativação."
-            : "Os imóveis do contrato ficam livres para outra locação. O contrato não é cancelado.",
+        html: `<p class="mb-2">${ativar
+            ? "Os imóveis do contrato voltam a ficar locados e o que foi cancelado ao desativar (parcelas, 13º e demais lançamentos não faturados) volta a ficar em aberto. Imóvel em outra locação ativa impede a ativação."
+            : "Os imóveis do contrato ficam livres para outra locação e tudo o que ainda não foi faturado (parcelas, 13º, descontos, extras, faturamento da loja e Res Sperata) é cancelado. O contrato não fica cancelado: pode ser ativado de novo."}</p>
+            <label for="swal_motivo" class="d-block text-left mb-1">Motivo</label>
+            <textarea id="swal_motivo" class="form-control" maxlength="2000" rows="3"></textarea>`,
+        preConfirm: () => {
+            const motivo = document.getElementById("swal_motivo").value.trim();
+            if (!motivo) { Swal.showValidationMessage("Informe o motivo."); return false; }
+            return { motivo };
+        },
         showCancelButton: true, confirmButtonText: ativar ? "Ativar" : "Desativar", cancelButtonText: "Voltar",
     });
     if (!confirma.isConfirmed) return;
-    const resultado = await api_requisicao("POST", `/locacao/${encodeURIComponent(r.codigo)}/${ativar ? "ativar" : "desativar"}`, {});
+    const resultado = await api_requisicao("POST", `/locacao/${encodeURIComponent(r.codigo)}/${ativar ? "ativar" : "desativar"}`, confirma.value);
     if (!resultado.ok) return avisarErroApi(resultado, ativar ? "Não foi possível ativar" : "Não foi possível desativar");
     lembrar({ codigo: r.codigo, situacao: ativar ? "A" : "I" });
     toastr["success"]((resultado.dados && resultado.dados.message) || (ativar ? "Locação ativada." : "Locação desativada."), "Sucesso");
@@ -196,7 +208,7 @@ async function cancelar(r) {
     const resposta = await Swal.fire({
         icon: "warning",
         title: `Cancelar a locação ${escapar(r.codigo)}?`,
-        html: `<p class="mb-2">O contrato fica cancelado e os imóveis ficam livres. As parcelas em aberto depois da data do cancelamento são canceladas.</p>
+        html: `<p class="mb-2">O contrato fica cancelado e os imóveis ficam livres. Tudo o que ainda não foi faturado (parcelas, 13º, descontos, extras, faturamento da loja e Res Sperata) é cancelado. O boleto proporcional do distrato continua sendo gerado no SAX desktop.</p>
             <label for="swal_data" class="d-block text-left mb-1">Data do cancelamento</label>
             <input type="date" id="swal_data" class="form-control mb-2" value="${hojeIso()}">
             <label for="swal_motivo" class="d-block text-left mb-1">Motivo</label>
