@@ -260,7 +260,7 @@ export function avisarBloqueados(bloqueados, mensagem, qtdSelecionadas) {
     return Swal.fire({
         icon: "warning",
         title: "Nenhuma ordem foi removida",
-        html: `<p class="text-left">${bloqueados.length === qtdSelecionadas ? (qtdSelecionadas === 1 ? "A ordem não pode" : "As ordens selecionadas não podem") : `${bloqueados.length} das ${qtdSelecionadas} ordens selecionadas não podem`} ser removidas:</p>
+        html: `<p class="text-left">${bloqueados.length === qtdSelecionadas ? (qtdSelecionadas === 1 ? "A ordem não pode ser removida" : "As ordens selecionadas não podem ser removidas") : `${bloqueados.length} das ${qtdSelecionadas} ordens selecionadas não podem ser removidas`}:</p>
             <ul class="text-left small mb-2" style="max-height:240px;overflow:auto">${itens}</ul>
             <p class="text-left small text-muted mb-0">${qtdSelecionadas > 1 ? "Desmarque essas ordens e remova as demais. " : ""}Ordem faturada só sai depois do estorno, feito no SAX desktop.</p>`,
     });
