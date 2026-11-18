@@ -35,7 +35,7 @@ export function itensLinha(l) {
     const pr = l.tipo === "C" ? "a receber" : "a pagar";
     return [
         ["Par da linha", [
-            ["buscar", "fa-search", `Buscar título ${pr}`, "conciliar"],
+            ["buscar", "fa-search", `Buscar título ${pr} ou lançamento da conta`, "conciliar"],
             ["buscar_lancamento", "fa-list", "Escolher lançamento da conta", "conciliar"],
             ["dividir", "fa-columns", "Dividir em vários títulos", "conciliar"],
             ["novo", "fa-plus", `Novo título ${pr} e conciliar`, "conciliar"],
