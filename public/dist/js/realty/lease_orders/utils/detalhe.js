@@ -47,7 +47,7 @@ function movimento(r) {
     if (!m) return '<p class="text-muted mb-0">Sem informação do movimento.</p>';
     if (m.bloqueado) return bloqueado("Movimento: sem permissão", m.mensagem);
     if (!Number(m.qtd)) {
-        return `<p class="text-muted mb-0">${r.situacao === "A" ? "Ainda sem prévia: o movimento e o IR são gerados na prévia, feita no SAX desktop." : "Nenhum movimento gerado."}</p>`;
+        return `<p class="text-muted mb-0">${r.situacao === "A" ? "Ainda sem prévia: o movimento e o IR são gerados na prévia (Mais ações)." : "Nenhum movimento gerado."}</p>`;
     }
     const tipo = Number(m.definitivo) ? "definitivo" : "prévia";
     return `${linha("Lançamentos", `${qtd(m.qtd)} <span class="grid-subtitulo">(${tipo})</span>`)}
@@ -59,7 +59,7 @@ function titulos(r) {
     const t = r.titulos;
     if (!t) return "";
     if (t.bloqueado) return bloqueado("Títulos: sem permissão", t.mensagem);
-    if (!Number(t.qtd)) return `<p class="text-muted mb-0">${r.situacao === "F" ? "Nenhum título ligado à ordem." : "Os títulos são gerados no faturamento definitivo (SAX desktop)."}</p>`;
+    if (!Number(t.qtd)) return `<p class="text-muted mb-0">${r.situacao === "F" ? "Nenhum título ligado à ordem." : "Os títulos são gerados no faturamento definitivo (Mais ações)."}</p>`;
     return `
         <div class="pd-indicadores">
             <div class="pd-indicador"><small>Títulos</small><strong>${qtd(t.qtd)}</strong><small>${moeda(t.valor)}</small></div>
@@ -72,8 +72,8 @@ function aviso(r) {
     const repasse = r.repasse && Number(r.repasse.qtd) ? ` Já usada em ${qtd(r.repasse.qtd)} repasse(s).` : "";
     if (r.situacao === "F") return `<div class="small text-muted mt-2"><i class="fas fa-lock mr-1"></i>Faturada: não pode ser alterada nem excluída. O estorno é feito no SAX desktop.${repasse}</div>`;
     if (r.situacao === "C") return '<div class="small text-muted mt-2"><i class="fas fa-lock mr-1"></i>Cancelada: não pode ser alterada.</div>';
-    if (r.situacao === "P") return '<div class="small text-info mt-2"><i class="fas fa-info-circle mr-1"></i>Em prévia: o faturamento definitivo é feito no SAX desktop. Mudar os itens apaga a prévia.</div>';
-    return '<div class="small text-muted mt-2"><i class="fas fa-info-circle mr-1"></i>Em aberto: a prévia e o faturamento são feitos no SAX desktop.</div>';
+    if (r.situacao === "P") return '<div class="small text-info mt-2"><i class="fas fa-info-circle mr-1"></i>Em prévia: confira o movimento e fature em definitivo pelo Mais ações. Mudar os itens apaga a prévia.</div>';
+    return '<div class="small text-muted mt-2"><i class="fas fa-info-circle mr-1"></i>Em aberto: faça a prévia ou fature em definitivo pelo Mais ações.</div>';
 }
 
 export function desenharResumo(r) {

@@ -8,8 +8,9 @@ import { escapar, moeda, dataBr, base, itensMenu as montarItens, janela, consult
  * (decisão de 17/11/2026):
  *   - Consultar: locações da ordem (com os proprietários dos imóveis), parcelas, 13º, extras, faturamento de loja,
  *     IRRF e títulos gerados (GET /ordem_locacao/:id/...);
- *   - Ações: alterar (455.03), excluir (455.04) e "Prévia, faturamento e estorno", que só explica que essas rotinas
- *     (455.06, 455.07 e 455.08, além de Editar IRRF e Corrigir ligação) continuam no SAX desktop — nada é gravado.
+ *   - Ações: alterar (455.03), fazer/refazer a prévia (455.06) e faturar em definitivo (455.07) — POST
+ *     /ordem_locacao/:id/faturar, fase 2 (18/11/2026) —, excluir (455.04) e "Estorno e ajustes", que só explica que o
+ *     estorno (455.08), Editar IRRF e Corrigir ligação continuam no SAX desktop — nada é gravado.
  * Sem a permissão o item aparece e o clique mostra o aviso (data-aviso-<ação> da .tela); a API confere de novo.
  * As tabelas dos itens (parcelas, 13º, extras, faturamento de loja) também são usadas pelo formulário.
  */
@@ -40,8 +41,12 @@ export function itensMenu(r, { semAlterar = false } = {}) {
     lembrar(r);
     const acoes = [];
     if (!semAlterar && (r.situacao === "A" || r.situacao === "P")) acoes.push(["alterar", "fa-pen", "Alterar a ordem"]);
+    if (r.situacao === "A" || r.situacao === "P") {
+        acoes.push(["previa", "fa-calculator", r.situacao === "P" ? "Refazer a prévia" : "Fazer a prévia"]);
+        acoes.push(["definitivo", "fa-file-invoice-dollar", "Faturar (definitivo)"]);
+    }
     acoes.push(["excluir", "fa-trash-alt", "Excluir a ordem"]);
-    acoes.push(["faturar_desktop", "fa-desktop", "Prévia, faturamento e estorno (SAX desktop)"]);
+    acoes.push(["faturar_desktop", "fa-desktop", "Estorno e ajustes (SAX desktop)"]);
     return montarItens([
         ["Consultar", [
             ["locacoes", "fa-file-contract", "Locações da ordem"],
@@ -203,7 +208,7 @@ async function irrf(r) {
             <td>${simNao(x.empresa_assume)}</td></tr>`);
         const totalIr = itens.reduce((t, x) => t + (Number(x.valor) || 0), 0);
         $m.find(".modal-body").html(`${tabela([["Locação"], ["Imóvel"], ["Proprietário"], ["Aluguel", 1], ["Base de cálculo", 1], ["13º", 1], ["Valor do IR", 1], ["Empresa assume"]], linhas,
-            r.situacao === "A" ? "Nenhum IRRF: o imposto é calculado na prévia da ordem (SAX desktop)." : "Nenhum IRRF nesta ordem.")}${itens.length ? rodapeTotal("Total do IR", totalIr) : ""}`);
+            r.situacao === "A" ? "Nenhum IRRF: o imposto é calculado na prévia da ordem." : "Nenhum IRRF nesta ordem.")}${itens.length ? rodapeTotal("Total do IR", totalIr) : ""}`);
     } catch (erro) { falhou($m, erro); }
 }
 
@@ -224,11 +229,11 @@ async function titulos(r) {
         });
         const totalTitulos = itens.reduce((t, x) => t + (Number(x.valor) || 0), 0);
         $m.find(".modal-body").html(`${tabela([["Código"], ["Documento"], ["Vencimento"], ["Valor", 1], ["Valor pago", 1], ["Pagamento"], ["Situação"]], linhas,
-            r.situacao === "F" ? "Nenhum título ligado a esta ordem." : "Nenhum título: os títulos são gerados no faturamento definitivo (SAX desktop).")}${itens.length ? rodapeTotal("Total dos títulos", totalTitulos) : ""}`);
+            r.situacao === "F" ? "Nenhum título ligado a esta ordem." : "Nenhum título: os títulos são gerados no faturamento definitivo.")}${itens.length ? rodapeTotal("Total dos títulos", totalTitulos) : ""}`);
     } catch (erro) { falhou($m, erro); }
 }
 
-/** Explica que prévia, faturamento e estornos são feitos no SAX desktop, com as permissões de cada rotina. */
+/** Explica o que ainda é feito no SAX desktop (estorno e ajustes), com as permissões de cada rotina. */
 export function avisoDesktop(r = {}) {
     const permissao = (acao, codigo, nome) => {
         const liberada = !avisoPermissao(acao);
@@ -239,18 +244,56 @@ export function avisoDesktop(r = {}) {
         icon: "info",
         title: "Feito no SAX desktop",
         html: `<div class="text-left">
-            <p>A prévia, o faturamento definitivo e os estornos das ordens de aluguel ainda <b>não são feitos no SAX Web</b>.
-            Use o SAX desktop em <b>Imobiliária &gt; Ordens de Faturamento &gt; Aluguéis</b>${r.codigo ? `, ordem nº <b>${escapar(r.codigo)}</b>${situacao ? ` (${situacao})` : ""}` : ""}.</p>
-            <ul class="small mb-2">
+            <p>A <b>prévia</b> e o <b>faturamento definitivo</b> são feitos aqui, pelo <b>Mais ações</b> da ordem. Os <b>estornos</b>
+            (da ordem inteira ou de um item), <b>Editar o movimento de IRRF</b> e <b>Corrigir a ligação</b> ainda são feitos no SAX desktop,
+            em <b>Imobiliária &gt; Ordens de Faturamento &gt; Aluguéis</b>${r.codigo ? `, ordem nº <b>${escapar(r.codigo)}</b>${situacao ? ` (${situacao})` : ""}` : ""}.</p>
+            <ul class="small mb-0">
                 ${permissao("previa", "455.06", "Prévia")}
                 ${permissao("definitivo", "455.07", "Faturar (definitivo)")}
-                ${permissao("estornar", "455.08", "Estornar (a ordem inteira ou um item)")}
+                ${permissao("estornar", "455.08", "Estornar (no SAX desktop)")}
             </ul>
-            <p class="small text-muted mb-0">Editar o movimento de IRRF e corrigir a ligação da ordem também continuam no SAX desktop.
-            Aqui você cadastra, altera, consulta e exclui as ordens; o que for faturado no desktop aparece nesta tela.</p>
         </div>`,
         confirmButtonText: "Entendi",
     });
+}
+
+/** Prévia (455.06) ou faturamento definitivo (455.07): confirmação, POST /ordem_locacao/:id/faturar e o resumo do que foi gerado. */
+async function faturar(r, definitivo) {
+    const nome = definitivo ? "Faturar a ordem em definitivo" : (r.situacao === "P" ? "Refazer a prévia" : "Fazer a prévia");
+    const texto = definitivo
+        ? `<p class="text-left">Gera o movimento de locação (aluguel, taxa de administração, IRRF, extras e faturamento de loja, rateados por proprietário) e
+            os <b>títulos no contas a receber</b> dos locatários. As parcelas e os demais itens ficam <b>faturados</b>.</p>
+           <p class="text-left small text-muted mb-0">Depois de faturada, a ordem não pode ser alterada nem excluída; para desfazer, é preciso estornar no SAX desktop.</p>`
+        : `<p class="text-left">Calcula o movimento de locação (aluguel, taxa de administração, IRRF, extras e faturamento de loja, rateados por proprietário)
+            para conferência, <b>sem gerar títulos</b>.</p>
+           <p class="text-left small text-muted mb-0">${r.situacao === "P" ? "O movimento da prévia anterior é apagado e calculado de novo." : "A prévia pode ser refeita ou desfeita alterando os itens da ordem."}</p>`;
+    const resposta = await Swal.fire({
+        icon: definitivo ? "warning" : "question",
+        title: `${nome}?`,
+        html: `<p class="text-left mb-2"><b>Ordem ${escapar(r.codigo)}</b>${r.descricao ? ` · ${escapar(r.descricao)}` : ""}</p>${texto}`,
+        showCancelButton: true, confirmButtonText: definitivo ? "Faturar" : "Fazer a prévia", cancelButtonText: "Voltar",
+    });
+    if (!resposta.isConfirmed) return;
+    Swal.fire({ title: definitivo ? "Faturando a ordem…" : "Calculando a prévia…", text: "Aguarde: pode levar alguns segundos.", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    const resultado = await api_requisicao("POST", `/ordem_locacao/${encodeURIComponent(r.codigo)}/faturar`, { definitivo: !!definitivo });
+    Swal.close();
+    if (!resultado.ok) return avisarErroApi(resultado, definitivo ? "Não foi possível faturar a ordem" : "Não foi possível fazer a prévia");
+    const d = resultado.dados || {};
+    const mov = d.movimento || {};
+    const tit = d.titulos || {};
+    const linhas = [
+        `<li>Movimento gerado: <b>${Number(mov.qtd) || 0}</b> lançamento(s), total ${moeda(mov.total)}${Number(mov.ir_total) ? ` · IRRF ${moeda(mov.ir_total)}` : ""}</li>`,
+        definitivo ? `<li>Títulos no contas a receber: <b>${Number(tit.qtd) || 0}</b>, total ${moeda(tit.valor)}${Number(tit.agrupados) ? ` · ${tit.agrupados} agrupado(s) (aluguel + 13º)` : ""}</li>` : "",
+    ].join("");
+    const avisos = (Array.isArray(d.avisos) ? d.avisos : []).map((a) => `<li>${escapar(a)}</li>`).join("");
+    lembrar({ codigo: r.codigo, situacao: d.situacao || (definitivo ? "F" : "P") });
+    await Swal.fire({
+        icon: avisos ? "warning" : "success",
+        title: d.message || (definitivo ? "Ordem faturada" : "Prévia feita"),
+        html: `<ul class="text-left mb-2">${linhas}</ul>${avisos ? `<p class="text-left mb-1"><b>Avisos</b></p><ul class="text-left small mb-0" style="max-height:220px;overflow:auto">${avisos}</ul>` : ""}`,
+        confirmButtonText: "OK",
+    });
+    if (aoMudar) aoMudar(r.codigo, definitivo ? "faturada" : "previa");
 }
 
 /** 409 ao excluir: as ordens que impedem e o motivo (faturada, títulos, repasse, movimento definitivo). */
@@ -304,6 +347,8 @@ export function ligarAcoesOrdem() {
             case "titulos": titulos(r); break;
             case "alterar": window.location.href = `${base()}/realty/lease_orders/edit/${id}`; break;
             case "excluir": excluir(r); break;
+            case "previa": faturar(r, false); break;
+            case "definitivo": faturar(r, true); break;
             case "faturar_desktop": avisoDesktop(r); break;
             default: break;
         }
