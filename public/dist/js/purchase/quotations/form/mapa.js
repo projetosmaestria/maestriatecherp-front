@@ -7,12 +7,17 @@ import { escapar } from "../utils/listagem.js";
  * com o prazo de execução); os rádios levam data-tipo (P/S) e data-codigo (produto ou serviço) para a tela gravar.
  * Com a avaliação de fornecedores ligada (cotacao.avaliacao), mostra o selo de cada fornecedor e a nota ponderada de cada
  * preço (decisão 12 de 13/11/2026), com a conta na dica.
+ * Itens sem cadastro (chave "N:<id>", `sem_cadastro` = id do item): selo "Sem cadastro" e, em cada oferta, a marca, o modelo
+ * e a descrição do que o fornecedor oferece; os rádios levam data-tipo="N" e data-codigo = id do item.
  */
 
 const ehServico = (i) => i.tipo === "S";
-const codigoItem = (i) => (ehServico(i) ? i.servico : i.produto);
-const nomeRadio = (prefixo, i) => `${prefixo}_${ehServico(i) ? "s" : "p"}${codigoItem(i)}`;
-const dadosItem = (i) => `data-tipo="${ehServico(i) ? "S" : "P"}" data-codigo="${codigoItem(i)}"`;
+const ehSemCadastro = (i) => !!i.sem_cadastro;
+const codigoItem = (i) => (ehSemCadastro(i) ? i.sem_cadastro : (ehServico(i) ? i.servico : i.produto));
+const letraItem = (i) => (ehSemCadastro(i) ? "N" : (ehServico(i) ? "S" : "P"));
+const nomeRadio = (prefixo, i) => `${prefixo}_${letraItem(i).toLowerCase()}${codigoItem(i)}`;
+const dadosItem = (i) => `data-tipo="${letraItem(i)}" data-codigo="${codigoItem(i)}"`;
+const seloSemCadastro = (i) => (ehSemCadastro(i) ? ' <span class="badge badge-warning" title="Cadastre ou associe antes de gerar o orçamento">Sem cadastro</span>' : "");
 
 const moeda = (v, casas = 2) => (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 2, maximumFractionDigits: Math.max(2, casas) });
 const qtd = (v, casas = 3) => (Number(v) || 0).toLocaleString("pt-BR", { maximumFractionDigits: casas });
@@ -34,7 +39,8 @@ function selo(av, fornecedor) {
 /** Nota ponderada da oferta (decisão 12), com a conta na dica. */
 function notaOferta(av, item, fornecedor) {
     if (!av || !av.ativa) return "";
-    const n = (av.notas || []).find((x) => x.tipo === (ehServico(item) ? "S" : "P") && x.codigo === Number(codigoItem(item)) && x.fornecedor === Number(fornecedor));
+    const n = (av.notas || []).find((x) => (ehSemCadastro(item) ? (x.sem_cadastro && x.chave === item.chave) : (!x.sem_cadastro && x.tipo === (ehServico(item) ? "S" : "P") && x.codigo === Number(codigoItem(item))))
+        && x.fornecedor === Number(fornecedor));
     if (!n || n.nota === null) return "";
     const f1 = (v) => Number(v).toLocaleString("pt-BR", { maximumFractionDigits: 1 });
     const conta = n.iqf === null
@@ -43,7 +49,15 @@ function notaOferta(av, item, fornecedor) {
     return `<div class="small${n.melhor ? " text-success font-weight-bold" : " text-muted"}" title="${escapar(conta)}">nota ${f1(n.nota)}${n.melhor ? " · melhor nota" : ""} <i class="far fa-question-circle"></i></div>`;
 }
 
-function detalheOferta(o, servico = false) {
+/** Item sem cadastro: o que o fornecedor oferece (marca, modelo, descrição da oferta, código). */
+function ofertaSemCadastro(o) {
+    const linha1 = [o.marca ? escapar(o.marca) : "", o.modelo ? `modelo ${escapar(o.modelo)}` : "", o.codigo_fornecedor ? `cód. ${escapar(o.codigo_fornecedor)}` : ""].filter(Boolean).join(" · ");
+    const desc = String(o.descricao_oferta || "").trim();
+    return `${linha1 ? `<div class="grid-subtitulo">${linha1}</div>` : ""}${desc ? `<div class="grid-subtitulo" title="${escapar(desc)}">${escapar(desc.length > 90 ? `${desc.slice(0, 90)}…` : desc)}</div>` : ""}`;
+}
+
+function detalheOferta(o, servico = false, semCadastro = false) {
+    if (semCadastro) return [o.perc_ipi ? `IPI ${qtd(o.perc_ipi, 2)}%` : "", o.desconto ? `desc. ${moeda(o.desconto)}` : "", o.prazo_entrega_dias ? `${o.prazo_entrega_dias} dias` : ""].filter(Boolean).join(" · ");
     if (servico) return [o.desconto ? `desc. ${moeda(o.desconto)}` : "", o.prazo_entrega_dias ? `execução em ${o.prazo_entrega_dias} dias` : ""].filter(Boolean).join(" · ");
     return [o.perc_ipi ? `IPI ${qtd(o.perc_ipi, 2)}%` : "", o.desconto ? `desc. ${moeda(o.desconto)}` : "", o.prazo_entrega_dias ? `${o.prazo_entrega_dias} dias` : "", o.marca ? escapar(o.marca) : ""]
         .filter(Boolean).join(" · ");
@@ -56,11 +70,11 @@ function celula(item, f, o, { editavel, casas, av }) {
     const radio = editavel
         ? `<input type="radio" name="${nomeRadio("venc", item)}" class="mt-1 mc-radio" ${dadosItem(item)} data-fornecedor="${f.fornecedor}" ${o.vencedor ? "checked" : ""} aria-label="Escolher ${escapar(f.nome)} para ${escapar(item.descricao)}">`
         : (o.vencedor ? '<i class="fas fa-check-circle text-primary mt-1" title="Escolhido"></i>' : "");
-    const detalhe = detalheOferta(o, ehServico(item));
+    const detalhe = detalheOferta(o, ehServico(item), ehSemCadastro(item));
     return `<td class="${classes}"><label class="mc-escolha">${radio}<span>
         <span class="mc-preco">${moeda(o.custo, ehServico(item) ? 2 : casas)}</span>${o.menor ? ' <span class="badge badge-success">menor</span>' : ""}
         <div class="grid-subtitulo">total ${moeda(o.total)}</div>
-        ${detalhe ? `<div class="grid-subtitulo">${detalhe}</div>` : ""}${notaOferta(av, item, f.fornecedor)}</span></label></td>`;
+        ${detalhe ? `<div class="grid-subtitulo">${detalhe}</div>` : ""}${ehSemCadastro(item) ? ofertaSemCadastro(o) : ""}${notaOferta(av, item, f.fornecedor)}</span></label></td>`;
 }
 
 function rodapeFornecedor(f, resumo) {
@@ -92,11 +106,13 @@ export function desenharMapa(cotacao, { editavel = false } = {}) {
     const cabecalho = fornecedores.map((f) => `<th class="mc-oferta">${escapar(f.nome)}${selo(av, f.fornecedor)}
         ${f.orcamento ? `<div><a href="${window.base_url || ""}/purchase/purchase_quotes/view/${f.orcamento}" class="small">orçamento ${f.orcamento}</a></div>` : ""}
         ${editavel && resumo.get(f.fornecedor).itens_cotados ? `<div><a href="#" class="small mc-todos" data-fornecedor="${f.fornecedor}">escolher todos deste</a></div>` : ""}</th>`).join("");
-    const subtituloItem = (i) => (ehServico(i)
-        ? `serviço ${i.servico} · ${qtd(i.quantidade, 2)} ${escapar(i.unidade || "")}`
-        : `${i.produto} · ${qtd(i.quantidade, casasQtd)} ${escapar(i.unidade)}`);
+    const subtituloItem = (i) => (ehSemCadastro(i)
+        ? `${ehServico(i) ? "serviço" : "produto"} sem cadastro · ${qtd(i.quantidade, ehServico(i) ? 2 : casasQtd)} ${escapar(i.unidade || "")}`
+        : ehServico(i)
+            ? `serviço ${i.servico} · ${qtd(i.quantidade, 2)} ${escapar(i.unidade || "")}`
+            : `${i.produto} · ${qtd(i.quantidade, casasQtd)} ${escapar(i.unidade)}`);
     const linhas = (lista) => lista.map((i) => `<tr>
-        <td><div class="grid-titulo" style="font-size:inherit">${escapar(i.descricao)}</div><div class="grid-subtitulo">${subtituloItem(i)}</div>
+        <td><div class="grid-titulo" style="font-size:inherit">${escapar(i.descricao)}${seloSemCadastro(i)}</div><div class="grid-subtitulo">${subtituloItem(i)}</div>
             ${editavel && i.vencedores.length ? `<a href="#" class="small mc-limpar" ${dadosItem(i)}>tirar escolha</a>` : ""}</td>
         ${fornecedores.map((f) => celula(i, f, i.ofertas[f.fornecedor], { editavel, casas, av })).join("")}</tr>`).join("");
     const rodape = `<tr><th>Totais por fornecedor${servicos.length && produtos.length ? " (produtos e serviços)" : ""}</th>${fornecedores.map((f) => `<td class="mc-oferta">${rodapeFornecedor(f, resumo.get(f.fornecedor))}</td>`).join("")}</tr>`;
@@ -114,10 +130,10 @@ export function desenharMapa(cotacao, { editavel = false } = {}) {
         const ofertas = fornecedores.map((f) => ({ f, o: i.ofertas[f.fornecedor] })).filter(({ o }) => o && o.cotado).sort((a, b) => a.o.custo - b.o.custo);
         const linhasItem = ofertas.map(({ f, o }) => `<label class="mc-linha mc-escolha ${o.menor ? "mc-menor" : ""} ${o.vencedor ? "mc-vencedor" : ""}">
             <span class="d-flex" style="gap:.4rem">${editavel ? `<input type="radio" name="${nomeRadio("vencm", i)}" class="mt-1 mc-radio" ${dadosItem(i)} data-fornecedor="${f.fornecedor}" ${o.vencedor ? "checked" : ""}>` : ""}
-                <span><b>${escapar(f.nome)}</b>${selo(av, f.fornecedor)}${detalheOferta(o, servico) ? `<div class="grid-subtitulo">${detalheOferta(o, servico)}</div>` : ""}${notaOferta(av, i, f.fornecedor)}</span></span>
+                <span><b>${escapar(f.nome)}</b>${selo(av, f.fornecedor)}${detalheOferta(o, servico, ehSemCadastro(i)) ? `<div class="grid-subtitulo">${detalheOferta(o, servico, ehSemCadastro(i))}</div>` : ""}${ehSemCadastro(i) ? ofertaSemCadastro(o) : ""}${notaOferta(av, i, f.fornecedor)}</span></span>
             <span class="text-right text-nowrap"><span class="mc-preco">${moeda(o.custo, servico ? 2 : casas)}</span><div class="grid-subtitulo">${moeda(o.total)}</div></span></label>`).join("");
         const sem = fornecedores.length - ofertas.length;
-        return `<div class="mapa-cartao mapa-cotacao"><div class="grid-titulo" style="font-size:inherit">${escapar(i.descricao)}${servico ? ' <span class="badge badge-light border">serviço</span>' : ""}</div>
+        return `<div class="mapa-cartao mapa-cotacao"><div class="grid-titulo" style="font-size:inherit">${escapar(i.descricao)}${servico ? ' <span class="badge badge-light border">serviço</span>' : ""}${seloSemCadastro(i)}</div>
             <div class="grid-subtitulo mb-1">${servico ? `${qtd(i.quantidade, 2)} ${escapar(i.unidade || "")}` : `${qtd(i.quantidade, casasQtd)} ${escapar(i.unidade)}`}${sem ? ` · ${sem} sem preço` : ""}</div>
             ${linhasItem || '<p class="text-muted small mb-0">Nenhum fornecedor informou preço.</p>'}</div>`;
     };

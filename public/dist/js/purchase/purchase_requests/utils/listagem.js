@@ -7,7 +7,8 @@ import { itensMenu } from "./acoes.js";
 
 /*
  * Grid da listagem de Compras > Solicitações de compra (API /solicitacoes_compra), com as colunas escolhidas pelo usuário.
- * Produtos e serviços juntos: a coluna 0 (caixas de seleção, prévia, data-codigo) leva a chave tipada "P-123" / "S-12".
+ * Produtos e serviços juntos: a coluna 0 (caixas de seleção, prévia, data-codigo) leva a chave tipada "P-123" / "S-12" /
+ * "N-12" (produto sem cadastro, com o selo "Sem cadastro").
  *
  * Situação: a CALCULADA pela API (situacao_calculada: W aguardando, C em compra, A atendida, R rejeitada), a partir do
  * orçamento/pedido ligado (pela cotação ou vínculo direto) e das notas de entrada; a gravada no banco do desktop vem em
@@ -30,7 +31,7 @@ const dataBr = (d) => (/^\d{4}-\d{2}-\d{2}/.test(String(d || "")) && String(d) >
 const qtd = (v) => (parseFloat(v) || 0).toLocaleString("pt-BR", { maximumFractionDigits: 5 });
 const base = () => window.base_url || "";
 /** Endereço da solicitação (produto ou serviço). */
-export const urlDe = (o, acao = "view") => `${base()}/purchase/purchase_requests/${o.tipo === "S" ? "servico/" : ""}${acao}/${encodeURIComponent(o.codigo)}`;
+export const urlDe = (o, acao = "view") => `${base()}/purchase/purchase_requests/${({ S: "servico/", N: "sem_cadastro/" })[o.tipo] || ""}${acao}/${encodeURIComponent(o.codigo)}`;
 
 /** Selo da situação calculada com a linha secundária (pedido e entrega, nota, motivo da rejeição ou o aviso do pedido desfeito). */
 export function seloSituacao(o) {
@@ -70,11 +71,22 @@ function colunaRecebido(o) {
 
 const colunaNumero = (o) => `<div class="grid-titulo grid-numero">${escapar(o.numero || o.codigo)}</div><div class="grid-subtitulo text-nowrap">${dataBr(o.data)}</div>`;
 
-const colunaTipo = (o) => (o.tipo === "S" ? '<span class="badge badge-info">Serviço</span>' : '<span class="badge badge-light border">Produto</span>');
+const colunaTipo = (o) => (o.tipo === "S" ? `<span class="badge badge-info">Serviço</span>${o.nao_cadastrado ? '<div class="grid-subtitulo">sem cadastro</div>' : ""}`
+    : `<span class="badge badge-light border">Produto</span>${o.tipo === "N" ? '<div class="grid-subtitulo">sem cadastro</div>' : ""}`);
+
+/** Produto sem cadastro: a descrição pedida, o selo e a especificação (o comprador cadastra ou associa na cotação). */
+function colunaSemCadastro(o) {
+    const esp = String(o.especificacao || "").trim();
+    const resumo = esp.length > 140 ? `${esp.slice(0, 140)}…` : esp;
+    const grupo = o.grupo_sem_cadastro ? (/^\d+$/.test(String(o.grupo_sem_cadastro)) ? `grupo ${o.grupo_sem_cadastro}` : String(o.grupo_sem_cadastro)) : "";
+    const linha = [escapar(grupo), escapar(resumo)].filter(Boolean).join(" · ");
+    return `<div class="grid-titulo">${escapar(o.descricao || "Produto sem cadastro")} <span class="badge badge-warning" title="O produto ainda não está no cadastro: o comprador cota e cadastra ou associa">Sem cadastro</span></div>
+        <div class="grid-subtitulo grid-quebra" title="${escapar(esp)}">${linha || "produto ainda não cadastrado"}</div>`;
+}
 
 function colunaServico(o) {
     const titulo = escapar(o.descricao || (o.servico ? `Serviço ${o.servico}` : "Serviço"));
-    const selo = o.nao_cadastrado ? ' <span class="badge badge-warning" title="Associe a solicitação ao cadastro de serviços antes de levar para a cotação">Serviço não cadastrado</span>' : "";
+    const selo = o.nao_cadastrado ? ' <span class="badge badge-warning" title="O serviço ainda não está no cadastro: associe ao cadastro ou leve para a cotação como item sem cadastro">Sem cadastro</span>' : "";
     const escopo = String(o.escopo || "").trim();
     const resumo = escopo.length > 140 ? `${escopo.slice(0, 140)}…` : escopo;
     const codigo = o.servico ? `<span class="grid-numero">${escapar(o.servico)}</span>${resumo ? " · " : ""}` : "";
@@ -83,6 +95,7 @@ function colunaServico(o) {
 
 function colunaProduto(o) {
     if (o.tipo === "S") return colunaServico(o);
+    if (o.tipo === "N") return colunaSemCadastro(o);
     const codigos = [`<span class="grid-numero">${escapar(o.produto)}</span>`];
     if (o.referencia) codigos.push(`ref. <span class="grid-numero">${escapar(o.referencia)}</span>`);
     else if (o.num_fabricante) codigos.push(`fab. <span class="grid-numero">${escapar(o.num_fabricante)}</span>`);
@@ -213,7 +226,7 @@ export function criarListagem({ getFiltros, aoCarregar, colunas }) {
                         recordsTotal: total,
                         recordsFiltered: total,
                         data: lista.map((o) => {
-                            const chave = o.chave || `${o.tipo === "S" ? "S" : "P"}-${o.codigo}`;
+                            const chave = o.chave || `${["S", "N"].includes(o.tipo) ? o.tipo : "P"}-${o.codigo}`;
                             const linha = { codigo: chave, 0: chave };
                             colunas.forEach((c, i) => { linha[i + 1] = desenharCelula(c, o); });
                             linha[ultima] = colunaAcoes(o);

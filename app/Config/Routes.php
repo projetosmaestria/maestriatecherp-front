@@ -719,6 +719,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('purchase_requests/view/(:num)', 'Purchase_requests::view/$1');
         $routes->get('purchase_requests/servico/edit/(:num)', 'Purchase_requests::editServico/$1');
         $routes->get('purchase_requests/servico/view/(:num)', 'Purchase_requests::viewServico/$1');
+        $routes->get('purchase_requests/sem_cadastro/edit/(:num)', 'Purchase_requests::editSemCadastro/$1');
+        $routes->get('purchase_requests/sem_cadastro/view/(:num)', 'Purchase_requests::viewSemCadastro/$1');
         $routes->get('purchase_requests/exportar/(:alpha)', 'Purchase_requests::exportar/$1');
         // Necessidade de compra (060): listagem calculada na API, prévia e ações em lote
         $routes->get('purchase_needs', 'Purchase_needs::index');
@@ -1036,6 +1038,8 @@ $routes->post('cotacao/rascunho', 'CotacaoFornecedor::rascunho');
 $routes->post('cotacao/enviar', 'CotacaoFornecedor::enviar');
 $routes->post('cotacao/recusar', 'CotacaoFornecedor::recusar');
 $routes->post('cotacao/anexo', 'CotacaoFornecedor::anexo');
+$routes->post('cotacao/anexo_enviar', 'CotacaoFornecedor::anexoEnviar');
+$routes->post('cotacao/anexo_excluir', 'CotacaoFornecedor::anexoExcluir');
 $routes->get('cotacao/(:segment)', 'CotacaoFornecedor::index/$1');
 
 // Módulos contratados à parte instalados ao lado do front (App\Libraries\ModulosInstalados): os arquivos estáticos de cada

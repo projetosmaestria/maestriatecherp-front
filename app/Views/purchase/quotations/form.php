@@ -18,6 +18,8 @@ $busca = function (string $id, string $rotulo, bool $obrigatorio = false, string
 $avisos = [
     'alterar' => '029.03', 'respostas' => '029.03', 'vencedores' => '029.03', 'reabrir' => '029.03', 'cancelar' => '029.03', 'link' => '029.03', 'links' => '029.03',
     'gerar' => ['029.03', '027.02'], 'gerar-fornecedor' => ['029.03', '027.02'], 'duplicar' => '029.02', 'excluir' => '029.04', 'mapa' => '029.01',
+    // Itens sem cadastro: cadastrar exige alterar a cotação e incluir produto/serviço; associar e anexos, só alterar a cotação
+    'cadastrar-produto' => ['029.03', '009.02'], 'cadastrar-servico' => ['029.03', '013.02'], 'associar-item' => '029.03', 'anexos-item' => '029.03',
 ];
 $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bloqueio_permissao($codigos, 'data-aviso-' . $acao), array_keys($avisos), $avisos)));
 ?>
@@ -56,6 +58,9 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
     .grade-respostas .gr-indisponivel .gr-valor { opacity: .4; }
     /* Serviços na grade: a observação ocupa o lugar de IPI, marca e código */
     .grade-respostas .gr-obs { grid-column: span 3; }
+    .item-cotacao .sc-cabecalho { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .35rem; }
+    .grade-respostas .gr-oferta { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr 2fr 1fr; gap: .5rem; }
+    @media (max-width: 991.98px) { .grade-respostas .gr-oferta { grid-template-columns: 1fr 1fr; } .grade-respostas .gr-oferta .gr-largo { grid-column: 1 / -1; } }
     .mapa-bloco-titulo { font-size: .95rem; font-weight: 600; margin: 1rem 0 .4rem; }
     @media (max-width: 991.98px) {
         .grade-respostas .gr-cabecalho { display: none; }
@@ -168,6 +173,22 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
                     <?php if (! $leitura): ?>
                         <div class="d-flex flex-wrap" style="gap:.5rem">
                             <button type="button" class="btn btn-light border" id="btn_adicionar_servico"><i class="fas fa-plus mr-1"></i> Adicionar serviço</button>
+                        </div>
+                    <?php endif ?>
+                </div>
+            </div>
+
+            <!-- Itens sem cadastro (produto ou serviço que ainda não existe no cadastro): só da web, cadastrados ou associados antes do orçamento -->
+            <div class="card" id="card_sem_cadastro" data-tipos-produto="<?= esc(json_encode(\App\Controllers\General\Products::TIPOS, JSON_UNESCAPED_UNICODE), 'attr') ?>">
+                <div class="card-header"><h2 class="card-title">Itens sem cadastro <small class="text-muted" id="resumo_sem_cadastro"></small></h2></div>
+                <div class="card-body pb-2" id="itens_sem_cadastro">
+                    <div id="lista_sem_cadastro"></div>
+                    <p class="text-muted small mb-2 d-none" id="sem_cadastro_vazio">Nenhum item sem cadastro. Use quando o produto ou o serviço ainda não existe no cadastro (ex.: o modelo depende das ofertas): os fornecedores dizem o que oferecem e você cadastra a oferta escolhida antes de gerar o orçamento.</p>
+                    <?php if (! $leitura): ?>
+                        <div class="d-flex flex-wrap" style="gap:.5rem">
+                            <button type="button" class="btn btn-light border" id="btn_adicionar_sc_produto"><i class="fas fa-plus mr-1"></i> Produto sem cadastro</button>
+                            <button type="button" class="btn btn-light border" id="btn_adicionar_sc_servico"><i class="fas fa-plus mr-1"></i> Serviço sem cadastro</button>
+                            <button type="button" class="btn btn-light border d-none" id="btn_juntar_sc"><i class="fas fa-object-group mr-1"></i> Juntar marcados</button>
                         </div>
                     <?php endif ?>
                 </div>

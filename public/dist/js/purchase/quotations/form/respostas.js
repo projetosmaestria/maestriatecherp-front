@@ -8,7 +8,8 @@ import { avisar } from "../utils/acoes.js";
  * prazos de pagamento em dias, frete, validade, prazo de entrega, observação ou a recusa) e, por item, preço unitário,
  * desconto por unidade, IPI %, prazo, marca, código no fornecedor e "não tem". Enter ou Tab descem para o mesmo
  * campo do item seguinte, para preencher a coluna de preços de uma vez. Serviços (quando a cotação tem): preço, desconto
- * por unidade, prazo de execução, observação e "não faz", em 2 casas. Grava em PUT /cotacoes_compra/:id/respostas/:fornecedor.
+ * por unidade, prazo de execução, observação e "não faz", em 2 casas. Itens sem cadastro (abertos): os mesmos valores e o que
+ * o fornecedor oferece (marca, modelo, descrição da oferta, código). Grava em PUT /cotacoes_compra/:id/respostas/:fornecedor.
  */
 
 const numeroTexto = (v, casas) => (Number(v) ? Number(v).toLocaleString("pt-BR", { minimumFractionDigits: Math.min(2, casas), maximumFractionDigits: casas }) : "");
@@ -54,6 +55,32 @@ function linhaServico(s, o, casasQtd) {
     </div>`;
 }
 
+/** Item sem cadastro: valores na linha e, abaixo, o que o fornecedor oferece. */
+function linhaSemCadastro(item, o, casas, casasQtd) {
+    const servico = item.tipo === "S";
+    const indisponivel = o && o.disponivel === "N";
+    const campo = (col, valor, extra = "") => `<input type="text" class="form-control gr-campo ${col === "preco" ? "text-right" : ""}" data-col="${col}" value="${escapar(valor)}" ${extra}>`;
+    const cpr = servico ? 2 : casas;
+    return `<div class="gr-linha ${indisponivel ? "gr-indisponivel" : ""}" data-sem-cadastro="${item.id}">
+        <div class="gr-produto"><div class="grid-titulo" style="font-size:inherit">${escapar(item.descricao)} <span class="badge badge-warning">sem cadastro</span>${servico ? ' <span class="badge badge-light border">serviço</span>' : ""}</div>
+            <div class="grid-subtitulo">${qtd(item.quantidade, servico ? 2 : casasQtd)} ${escapar(item.unidade || "")}</div></div>
+        <div class="gr-valor"><span class="gr-rotulo">Preço unitário</span>${campo("preco", o && o.preco ? numeroTexto(o.preco, cpr) : "", 'inputmode="decimal" aria-label="Preço unitário"')}</div>
+        <div class="gr-valor"><span class="gr-rotulo">Desconto/un (R$)</span>${campo("desconto", o && o.desconto ? numeroTexto(o.desconto, 2) : "", 'inputmode="decimal" aria-label="Desconto por unidade"')}</div>
+        <div class="gr-valor"><span class="gr-rotulo">IPI %</span>${servico ? "" : campo("perc_ipi", o && o.perc_ipi ? numeroTexto(o.perc_ipi, 2) : "", 'inputmode="decimal" aria-label="IPI %"')}</div>
+        <div class="gr-valor"><span class="gr-rotulo">Prazo (dias)</span>${campo("prazo_entrega_dias", o && o.prazo_entrega_dias ? o.prazo_entrega_dias : "", 'inputmode="numeric" aria-label="Prazo em dias"')}</div>
+        <div class="gr-valor"><span class="gr-rotulo">Marca</span>${campo("marca", (o && o.marca) || "", 'maxlength="60" aria-label="Marca"')}</div>
+        <div class="gr-valor"><span class="gr-rotulo">Cód. no fornecedor</span>${campo("codigo_fornecedor", (o && o.codigo_fornecedor) || "", 'maxlength="60" aria-label="Código no fornecedor"')}</div>
+        <div class="pt-1"><div class="custom-control custom-checkbox">
+            <input type="checkbox" class="custom-control-input gr-nao-tem" id="gr_nao_n${item.id}" ${indisponivel ? "checked" : ""}>
+            <label class="custom-control-label small" for="gr_nao_n${item.id}">${servico ? "Não faz" : "Não tem"}</label></div></div>
+        <div class="gr-oferta">
+            <div class="gr-valor"><span class="gr-rotulo d-block">Modelo</span>${campo("modelo", (o && o.modelo) || "", 'maxlength="100" aria-label="Modelo oferecido" placeholder="Modelo"')}</div>
+            <div class="gr-valor gr-largo" style="grid-column: span 2"><span class="gr-rotulo d-block">Descrição da oferta</span>${campo("descricao_oferta", (o && o.descricao_oferta) || "", 'maxlength="500" aria-label="Descrição da oferta" placeholder="O que o fornecedor oferece"')}</div>
+            <div class="gr-valor"><span class="gr-rotulo d-block">Observação</span>${campo("observacao", (o && o.observacao) || "", 'maxlength="500" aria-label="Observação" placeholder="Observação"')}</div>
+        </div>
+    </div>`;
+}
+
 /**
  * Abre a grade de um fornecedor. `cotacao` é o GET /cotacoes_compra/:id; `aoGravar()` recarrega a tela.
  */
@@ -63,9 +90,11 @@ export function abrirGradeRespostas(cotacao, fornecedorCodigo, aoGravar) {
     const casas = cotacao.regras ? cotacao.regras.decimais_unitario : 4;
     const casasQtd = cotacao.regras ? cotacao.regras.decimais_quantidade : 3;
     const r = f.resposta || {};
-    const ofertas = new Map(cotacao.ofertas.filter((o) => o.fornecedor === f.fornecedor && o.tipo !== "S").map((o) => [o.produto, o]));
-    const ofertasServico = new Map(cotacao.ofertas.filter((o) => o.fornecedor === f.fornecedor && o.tipo === "S").map((o) => [o.servico, o]));
+    const ofertas = new Map(cotacao.ofertas.filter((o) => o.fornecedor === f.fornecedor && o.tipo !== "S" && !o.sem_cadastro).map((o) => [o.produto, o]));
+    const ofertasServico = new Map(cotacao.ofertas.filter((o) => o.fornecedor === f.fornecedor && o.tipo === "S" && !o.sem_cadastro).map((o) => [o.servico, o]));
+    const ofertasSemCadastro = new Map(cotacao.ofertas.filter((o) => o.fornecedor === f.fornecedor && o.sem_cadastro).map((o) => [Number(o.sem_cadastro), o]));
     const servicos = cotacao.servicos || [];
+    const semCadastro = (cotacao.itens_sem_cadastro || []).filter((i) => i.situacao === "A");
     const $m = janela(`Resposta de ${escapar(f.nome)}`, `Cotação ${cotacao.codigo} · digitada pelo comprador (telefone, e-mail ou PDF recebido)`);
     $m.find(".modal-body").html(`
         <div class="row">
@@ -100,6 +129,8 @@ export function abrirGradeRespostas(cotacao, fornecedorCodigo, aoGravar) {
             ${cotacao.itens.map((i) => linhaItem(i, ofertas.get(i.produto), casas, casasQtd)).join("")}` : ""}
             ${servicos.length ? `<div class="gr-linha gr-cabecalho"><div>Serviço</div><div>Preço unitário</div><div>Desconto/un</div><div>Execução (dias)</div><div class="gr-obs">Observação</div><div></div></div>
             ${servicos.map((s) => linhaServico(s, ofertasServico.get(s.servico), casasQtd)).join("")}` : ""}
+            ${semCadastro.length ? `<div class="gr-linha gr-cabecalho"><div>Item sem cadastro</div><div>Preço unitário</div><div>Desconto/un</div><div>IPI %</div><div>Prazo (dias)</div><div>Marca</div><div>Cód. no fornecedor</div><div></div></div>
+            ${semCadastro.map((i) => linhaSemCadastro(i, ofertasSemCadastro.get(Number(i.id)), casas, casasQtd)).join("")}` : ""}
         </div>`);
     $m.find(".modal-footer").html(`
         <button type="button" class="btn btn-light border" data-dismiss="modal">Cancelar</button>
@@ -119,7 +150,7 @@ export function abrirGradeRespostas(cotacao, fornecedorCodigo, aoGravar) {
     $m.on("keydown", ".gr-campo", function (e) {
         if (e.key !== "Enter" && e.key !== "Tab") return;
         const col = $(this).data("col");
-        const linhas = $m.find(".gr-linha[data-produto], .gr-linha[data-servico]").filter((_, l) => $(l).find(`[data-col="${col}"]`).length);
+        const linhas = $m.find(".gr-linha[data-produto], .gr-linha[data-servico], .gr-linha[data-sem-cadastro]").filter((_, l) => $(l).find(`[data-col="${col}"]`).length);
         const atual = linhas.index($(this).closest(".gr-linha"));
         const destino = linhas.eq(e.shiftKey ? atual - 1 : atual + 1);
         if ((e.shiftKey && atual === 0) || !destino.length) { if (e.key === "Enter") e.preventDefault(); return; }
@@ -173,7 +204,30 @@ export function abrirGradeRespostas(cotacao, fornecedorCodigo, aoGravar) {
                 observacao: $l.find('[data-col="observacao"]').val().trim(),
             });
         });
+        const semCadastroResposta = [];
+        $m.find(".gr-linha[data-sem-cadastro]").each(function () {
+            const $l = $(this);
+            const item = semCadastro.find((x) => Number(x.id) === Number($l.data("sem-cadastro")));
+            const ler = (col) => {
+                if (!$l.find(`[data-col="${col}"]`).length) return 0;
+                const v = numeroDigitado($l.find(`[data-col="${col}"]`).val());
+                if (Number.isNaN(v)) erros.push(`${item.descricao}: valor inválido.`);
+                return v === "" || Number.isNaN(v) ? 0 : v;
+            };
+            const texto = (col) => String($l.find(`[data-col="${col}"]`).val() || "").trim();
+            const naoTem = $l.find(".gr-nao-tem").is(":checked");
+            const casasItem = item.tipo === "S" ? 100 : 10 ** casas;
+            const preco = Math.round(ler("preco") * casasItem) / casasItem;
+            const desconto = Math.round(ler("desconto") * 100) / 100;
+            if (!naoTem && desconto && desconto >= preco) erros.push(`${item.descricao}: o desconto precisa ser menor que o preço.`);
+            semCadastroResposta.push({
+                id: item.id, disponivel: naoTem ? "N" : "S", preco, desconto, perc_ipi: item.tipo === "S" ? 0 : ler("perc_ipi"),
+                prazo_entrega_dias: Math.round(ler("prazo_entrega_dias")), marca: texto("marca"), modelo: texto("modelo"),
+                descricao_oferta: texto("descricao_oferta"), codigo_fornecedor: texto("codigo_fornecedor"), observacao: texto("observacao"),
+            });
+        });
         const corpo = {
+            itens_sem_cadastro: semCadastroResposta,
             servicos: servicosResposta,
             contato_nome: $m.find("#gr_contato").val().trim(), prazos_dias: $m.find("#gr_prazos").val().trim(),
             condicao_pagamento: $m.find("#gr_condicao").val().trim(), tipo_frete: $m.find("#gr_frete").val(),

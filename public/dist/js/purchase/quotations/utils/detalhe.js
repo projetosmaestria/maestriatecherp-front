@@ -90,6 +90,10 @@ export function desenharResumo(o) {
         <section class="pd-secao"><h3>Fornecedores</h3>${fornecedores(o)}</section>
         ${o.itens.length || !(o.servicos || []).length ? `<section class="pd-secao"><h3>Principais itens</h3>${itens(o)}</section>` : ""}
         ${servicos(o)}
+        ${(o.itens_sem_cadastro || []).length ? `<section class="pd-secao"><h3>Itens sem cadastro</h3>
+            <div class="alert alert-warning py-1 px-2 small mb-2">${o.total_sem_cadastro === 1 ? "1 item precisa" : `${o.total_sem_cadastro} itens precisam`} ser cadastrado(s) ou associado(s) antes do orçamento.</div>
+            ${o.itens_sem_cadastro.map((i) => linha(`${escapar(i.descricao)} <span class="badge badge-warning">sem cadastro</span><div class="grid-subtitulo">${i.tipo === "S" ? "serviço" : "produto"} · ${(Number(i.quantidade) || 0).toLocaleString("pt-BR")} ${escapar(i.unidade || "")}${(i.solicitacoes || []).length ? ` · ${i.solicitacoes.map((c) => `${i.tipo === "S" ? "S" : "N"}-${c}`).join(", ")}` : ""}</div>`,
+                `<span class="grid-subtitulo">${i.cotacoes ? `${i.cotacoes} ${i.cotacoes === 1 ? "oferta" : "ofertas"}` : "sem oferta"}${i.vencedor ? " · escolhido" : ""}</span>`)).join("")}</section>` : ""}
         ${o.orcamentos.length ? `<section class="pd-secao"><h3>Orçamentos gerados</h3>${o.orcamentos.map((x) => linha(
             `<a href="${base()}/purchase/purchase_quotes/view/${x.codigo}">Orçamento ${x.codigo}</a> · ${escapar(x.nome)}`, `<span class="grid-numero">${x.total !== null ? moeda(x.total) : ""}</span>`)).join("")}</section>` : ""}
         ${textoValido(o.observacoes) ? `<section class="pd-secao"><h3>Observação interna</h3><div class="small" style="white-space:pre-line">${escapar(o.observacoes)}</div></section>` : ""}`;

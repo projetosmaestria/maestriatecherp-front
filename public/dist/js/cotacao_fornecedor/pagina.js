@@ -6,6 +6,10 @@
  * Serviços (quando a cotação tem): seção própria com o escopo, o local e a data desejada; o fornecedor informa preço,
  * desconto, prazo de execução e observação (ou "Não faço"), em 2 casas. Anexos que o comprador marcou para o
  * fornecedor baixam por POST cotacao/anexo (o arquivo vem em base64 e é salvo pelo navegador).
+ * Itens sem cadastro (produto ou serviço que o comprador ainda não cadastrou): seção própria com a descrição, a
+ * especificação e os arquivos do comprador; o fornecedor informa preço, desconto, IPI, prazo e o que oferece (marca,
+ * modelo, descrição da oferta, código) e pode anexar foto/ficha técnica (POST cotacao/anexo_enviar, apagar com
+ * cotacao/anexo_excluir; tipos e tamanho de anexo_limites). Para enviar: preço ou "Não tenho" e o que está oferecendo.
  * Gravações: POST JSON com o código e o token do formulário (X-Token-Form) emitido ao abrir. Sem jQuery nem bibliotecas.
  * Todo texto vindo do servidor é escapado.
  */
@@ -156,6 +160,55 @@ function htmlServico(s, n, r) {
     </div>`;
 }
 
+/** Arquivos do item sem cadastro: os do comprador (baixar) e os que o fornecedor enviou (baixar e apagar) + enviar. */
+function htmlAnexosSemCadastro(i, n) {
+    const anexos = (d.anexos || []).filter((a) => a.item && a.item === i.item);
+    const meus = anexos.filter((a) => a.enviado_por_voce).length;
+    const lim = d.anexo_limites || { tamanho_maximo: 5 * 1024 * 1024, por_item: 5, tipos: ["pdf", "jpg", "jpeg", "png", "webp", "gif"] };
+    const kb = (t) => (t ? ` (${t >= 1048576 ? `${(t / 1048576).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} MB` : `${Math.max(1, Math.round(t / 1024))} KB`})` : "");
+    const lista = anexos.map((a) => `<span class="cf-anexo-linha"><a href="#" class="cf-anexo" data-anexo="${esc(a.anexo)}">📎 ${esc(a.nome)}${kb(a.tamanho)}</a>${a.enviado_por_voce
+        ? ` <span class="cf-sub">(enviado por você)</span> <button type="button" class="cf-link-perigo cf-anexo-excluir" data-anexo="${esc(a.anexo)}" data-nome="${esc(a.nome)}">apagar</button>` : ""}</span>`).join("");
+    return `${lista ? `<div class="cf-contatos cf-anexos">${lista}</div>` : ""}
+        <div class="cf-anexo-envio">
+            <label class="cf-btn" for="ns_${n}_arquivo"${meus >= lim.por_item ? ' aria-disabled="true"' : ""}>Anexar foto ou ficha técnica</label>
+            <input type="file" id="ns_${n}_arquivo" class="cf-anexo-arquivo cf-oculto" data-n="${n}" accept="${lim.tipos.map((t) => `.${t}`).join(",")}" ${meus >= lim.por_item ? "disabled" : ""}>
+            <span class="cf-ajuda">${lim.tipos.map((t) => t.toUpperCase()).join(", ")} até ${Math.round(lim.tamanho_maximo / 1048576)} MB · ${meus} de ${lim.por_item} enviados</span>
+        </div>`;
+}
+
+function htmlSemCadastro(i, n, r) {
+    const servico = i.tipo === "servico";
+    const casas = servico ? 2 : d.cotacao.casas_preco;
+    const naoTem = r && r.disponivel === "N";
+    const L = d.limites;
+    const p = `ns_${n}`;
+    const dis = naoTem ? "disabled" : "";
+    return `<div class="cf-item${naoTem ? " nao-tenho" : ""}" data-sem-cadastro="${n}">
+        <div class="cf-item-topo">
+            <div><div class="cf-item-nome">${n + 1}. ${esc(i.descricao)}</div>${i.data_desejada ? `<div class="cf-muted">Para ${dataBr(i.data_desejada)}</div>` : ""}</div>
+            <div class="cf-item-qtd">${esc(Number(i.quantidade).toLocaleString("pt-BR", { maximumFractionDigits: servico ? 2 : d.cotacao.casas_quantidade }))} <span class="cf-sub">${esc(i.unidade || "")}</span></div>
+        </div>
+        ${i.especificacao ? `<div class="cf-mensagem" style="margin:8px 0;white-space:pre-line"><strong>${servico ? "O que deve ser feito" : "O que precisamos"}:</strong>\n${esc(i.especificacao)}</div>` : ""}
+        <div id="${p}_anexos" style="margin-bottom:8px">${htmlAnexosSemCadastro(i, n)}</div>
+        <label class="cf-check"><input type="checkbox" id="${p}_naotem" ${naoTem ? "checked" : ""}> ${servico ? "Não faço / não vou cotar este serviço" : "Não tenho / não vou cotar este item"}</label>
+        <div class="cf-item-valores">
+            <div class="cf-grade">
+                ${campo({ id: `${p}_marca`, rotulo: "Marca", valor: r ? r.marca : "", max: L.marca, extra: dis })}
+                ${campo({ id: `${p}_modelo`, rotulo: "Modelo", valor: r ? r.modelo : "", max: L.modelo || 100, extra: dis })}
+                ${campo({ id: `${p}_codigo`, rotulo: "Seu código do produto", valor: r ? r.codigo_fornecedor : "", max: L.codigo, classe: "meio", extra: dis })}
+                <div class="cf-campo largo"><label for="${p}_oferta">Descrição do que você oferece</label><textarea id="${p}_oferta" maxlength="${L.descricaoOferta || 500}" rows="2" ${dis} placeholder="Ex.: Smart TV 50&quot; 4K, 3 HDMI, Wi-Fi, garantia de 1 ano">${esc(r ? r.descricao_oferta : "")}</textarea>
+                    <span class="cf-ajuda">Informe a marca, o modelo ou a descrição: o comprador precisa saber o que está comprando.</span></div>
+                ${campo({ id: `${p}_preco`, rotulo: `Preço unitário (R$${i.unidade ? ` por ${esc(i.unidade)}` : ""})`, valor: r ? numeroTexto(r.preco, casas, 2) : "", modo: "decimal", max: 20, classe: "meio", extra: dis })}
+                ${servico ? "" : campo({ id: `${p}_ipi`, rotulo: "IPI (%)", valor: r ? numeroTexto(r.perc_ipi, 2, 0) : "", modo: "decimal", max: 6, extra: dis })}
+                ${campo({ id: `${p}_prazo`, rotulo: servico ? "Execução (dias)" : "Entrega (dias)", valor: r && r.prazo_entrega_dias ? r.prazo_entrega_dias : "", modo: "numeric", max: 3, extra: dis })}
+                ${campo({ id: `${p}_desconto`, rotulo: "Desconto por unidade (R$)", valor: r ? numeroTexto(r.desconto, 2, 2) : "", modo: "decimal", max: 20, extra: dis })}
+                ${campo({ id: `${p}_obs`, rotulo: "Observação do item", valor: r ? r.observacao : "", max: L.observacaoItem, classe: "largo" })}
+            </div>
+            <div class="cf-item-total" id="${p}_total"></div>
+        </div>
+    </div>`;
+}
+
 function montar() {
     const e = d.empresa || {};
     const c = d.cotacao;
@@ -163,8 +216,10 @@ function montar() {
     const comp = d.comprador || {};
     const porItem = new Map((r.itens || []).map((x) => [x.item, x]));
     const porServico = new Map((r.servicos || []).map((x) => [x.item, x]));
+    const porSemCadastro = new Map((r.itens_sem_cadastro || []).map((x) => [x.item, x]));
     d.servicos = d.servicos || [];
-    const soServicos = !d.itens.length;
+    d.itens_sem_cadastro = d.itens_sem_cadastro || [];
+    const soServicos = !d.itens.length && !d.itens_sem_cadastro.some((i) => i.tipo !== "servico");
     // Anexos que não são de um serviço específico aparecem no topo dos serviços
     const anexosGerais = (d.anexos || []).filter((a) => !a.servico || !d.servicos.some((s) => s.item === a.servico));
     const local = [e.cidade, e.uf].filter(Boolean).join("/");
@@ -190,6 +245,11 @@ function montar() {
             <h2>${d.servicos.length ? "Produtos" : "Itens"} (${d.itens.length})</h2>
             <p class="cf-sub" style="margin:0 0 12px">Informe o preço de cada item na unidade indicada, ou marque "Não tenho". O total já considera o desconto e o IPI.</p>
             ${d.itens.map((i, n) => htmlItem(i, n, porItem.get(i.item))).join("")}
+        </section>` : ""}
+        ${d.itens_sem_cadastro.length ? `<section class="cf-card">
+            <h2>Itens a definir (${d.itens_sem_cadastro.length})</h2>
+            <p class="cf-sub" style="margin:0 0 12px">Ainda não temos um modelo escolhido para estes itens: leia a descrição e diga o que você oferece (marca, modelo ou descrição) e o preço, ou marque "Não tenho". Se puder, anexe a foto ou a ficha técnica.</p>
+            ${d.itens_sem_cadastro.map((i, n) => htmlSemCadastro(i, n, porSemCadastro.get(i.item))).join("")}
         </section>` : ""}
         ${d.servicos.length ? `<section class="cf-card">
             <h2>Serviços (${d.servicos.length})</h2>
@@ -255,6 +315,15 @@ function coletar() {
                 marca: val(`${p}_marca`), codigo_fornecedor: val(`${p}_codigo`), observacao: val(`${p}_obs`),
             };
         }),
+        itens_sem_cadastro: (d.itens_sem_cadastro || []).map((i, n) => {
+            const p = `ns_${n}`;
+            const naoTem = document.getElementById(`${p}_naotem`).checked;
+            return {
+                item: i.item, disponivel: naoTem ? "N" : "S", preco: naoTem ? "" : numeroOuTexto(`${p}_preco`), desconto: naoTem ? "" : numeroOuTexto(`${p}_desconto`),
+                perc_ipi: naoTem || i.tipo === "servico" ? "" : numeroOuTexto(`${p}_ipi`), prazo_entrega_dias: naoTem ? "" : numeroOuTexto(`${p}_prazo`),
+                marca: val(`${p}_marca`), modelo: val(`${p}_modelo`), descricao_oferta: val(`${p}_oferta`), codigo_fornecedor: val(`${p}_codigo`), observacao: val(`${p}_obs`),
+            };
+        }),
         servicos: (d.servicos || []).map((s, n) => {
             const p = `sv_${n}`;
             const naoFaz = document.getElementById(`${p}_naotem`).checked;
@@ -288,6 +357,12 @@ function recalcular() {
         total += t;
         const el = document.getElementById(`sv_${n}_total`);
         if (el) el.textContent = t > 0 ? `Total do serviço: ${moeda(t)}` : "";
+    });
+    (d.itens_sem_cadastro || []).forEach((i, n) => {
+        const t = totalItem(i, r.itens_sem_cadastro[n]);
+        total += t;
+        const el = document.getElementById(`ns_${n}_total`);
+        if (el) el.textContent = t > 0 ? `Total do item: ${moeda(t)}` : "";
     });
     const frete = typeof r.valor_frete === "number" ? r.valor_frete : 0;
     document.getElementById("cf-total").textContent = moeda(total + frete);
@@ -419,6 +494,19 @@ function pendencias(r) {
         if (!faixa(x.desconto, L.desconto) || (typeof x.desconto === "number" && x.desconto >= x.preco && x.desconto > 0)) prob(`${p}_desconto`, `${nome}: o desconto por unidade precisa ser menor que o preço.`);
         if (!(x.prazo_entrega_dias === "" || (Number.isInteger(x.prazo_entrega_dias) && x.prazo_entrega_dias <= L.prazo && x.prazo_entrega_dias >= 0))) prob(`${p}_prazo`, `${nome}: prazo de execução de 0 a ${L.prazo} dias.`);
     });
+    (d.itens_sem_cadastro || []).forEach((i, n) => {
+        const x = r.itens_sem_cadastro[n];
+        const p = `ns_${n}`;
+        const nome = `Item a definir ${n + 1} (${i.descricao})`;
+        if (x.disponivel === "N") return;
+        if (!(typeof x.preco === "number" && x.preco > 0)) { prob(`${p}_preco`, `${nome}: informe o preço ou marque "Não tenho".`); return; }
+        if (x.preco > L.preco) prob(`${p}_preco`, `${nome}: preço acima do permitido.`);
+        comPreco++;
+        if (!x.marca && !x.modelo && !x.descricao_oferta) prob(`${p}_oferta`, `${nome}: diga o que está oferecendo (marca, modelo ou descrição da oferta).`);
+        if (i.tipo !== "servico" && !faixa(x.perc_ipi, L.ipi)) prob(`${p}_ipi`, `${nome}: IPI de 0 a 100%.`);
+        if (!faixa(x.desconto, L.desconto) || (typeof x.desconto === "number" && x.desconto >= x.preco && x.desconto > 0)) prob(`${p}_desconto`, `${nome}: o desconto por unidade precisa ser menor que o preço.`);
+        if (!(x.prazo_entrega_dias === "" || (Number.isInteger(x.prazo_entrega_dias) && x.prazo_entrega_dias <= L.prazo && x.prazo_entrega_dias >= 0))) prob(`${p}_prazo`, `${nome}: prazo de 0 a ${L.prazo} dias.`);
+    });
     if (!lista.length && !comPreco) lista.push('Nenhum item tem preço. Se não vai cotar nenhum item, use "Recusar cotação".');
     return { lista, primeiro };
 }
@@ -443,10 +531,10 @@ async function enviar() {
         if (primeiro) setTimeout(() => primeiro.focus({ preventScroll: false }), 350);
         return;
     }
-    const todos = [...r.itens, ...(r.servicos || [])];
+    const todos = [...r.itens, ...(r.servicos || []), ...(r.itens_sem_cadastro || [])];
     const cotados = todos.filter((x) => x.disponivel !== "N" && x.preco > 0).length;
     const naoTem = todos.filter((x) => x.disponivel === "N").length;
-    const totalItens = d.itens.length + (d.servicos || []).length;
+    const totalItens = d.itens.length + (d.servicos || []).length + (d.itens_sem_cadastro || []).length;
     const correcao = situacao === "C";
     const dlg = janela(`<h2>${correcao ? "Enviar a correção da proposta?" : "Enviar a proposta?"}</h2>
         <table class="cf-resumo"><tbody>
@@ -469,6 +557,8 @@ async function enviar() {
             situacao = "C";
             const anterior = correcao && d.resposta && d.resposta.enviada_por === "fornecedor" ? d.resposta.enviada_em : "";
             d.resposta = { ...(d.resposta || {}), enviada_em: anterior || `${hojeIso()} ${String(resp.dados.enviada_em || "").slice(11, 16)}`, enviada_por: "fornecedor" };
+            // As pendências de uma tentativa anterior já foram resolvidas
+            document.getElementById("cf-avisos").innerHTML = "";
             atualizarEstado();
             const caixa = document.getElementById("cf-avisos");
             caixa.insertAdjacentHTML("afterbegin", `<div class="cf-aviso ok" role="status"><strong>${esc(resp.dados.message || "Proposta enviada.")}</strong></div>`);
@@ -515,7 +605,7 @@ function recusar() {
 
 function ligar() {
     raiz.addEventListener("input", (ev) => {
-        if (ev.target.matches("input, textarea")) {
+        if (ev.target.matches("input:not([type=file]), textarea")) {
             ev.target.classList.remove("invalido");
             alterado = true;
             mostrarStatus();
@@ -527,8 +617,9 @@ function ligar() {
         if (alvo.id && alvo.id.endsWith("_naotem")) {
             const item = alvo.closest(".cf-item");
             item.classList.toggle("nao-tenho", alvo.checked);
-            item.querySelectorAll(".cf-item-valores input").forEach((x) => { if (!x.id.endsWith("_obs")) x.disabled = alvo.checked; });
+            item.querySelectorAll(".cf-item-valores input, .cf-item-valores textarea").forEach((x) => { if (!x.id.endsWith("_obs")) x.disabled = alvo.checked; });
         }
+        if (alvo.classList.contains("cf-anexo-arquivo")) { enviarArquivo(alvo); return; }
         // Valores: reescreve no formato brasileiro ao sair do campo
         if (/_(preco|desconto)$|^g_frete_valor$/.test(alvo.id)) {
             const n = lerNumero(alvo.value);
@@ -538,6 +629,8 @@ function ligar() {
         agendarRascunho();
     });
     raiz.addEventListener("click", (ev) => {
+        const apagar = ev.target.closest(".cf-anexo-excluir");
+        if (apagar) { ev.preventDefault(); excluirArquivo(apagar); return; }
         const a = ev.target.closest(".cf-anexo");
         if (!a) return;
         ev.preventDefault();
@@ -561,6 +654,63 @@ function ligar() {
                 body: JSON.stringify({ codigo, resposta: coletar() }),
             }).then((r) => { if (r.ok) { alterado = false; mostrarStatus(); } }).catch(() => {});
         } catch (e) { /* sem keepalive: fica para o próximo campo */ }
+    });
+}
+
+/** Redesenha só os arquivos do item sem cadastro (o resto do formulário fica como está). */
+function redesenharAnexos(n) {
+    const caixa = document.getElementById(`ns_${n}_anexos`);
+    if (caixa) caixa.innerHTML = htmlAnexosSemCadastro(d.itens_sem_cadastro[n], n);
+}
+
+/** Envia a foto/ficha técnica escolhida para o item sem cadastro. */
+async function enviarArquivo(input) {
+    const n = Number(input.dataset.n);
+    const item = d.itens_sem_cadastro[n];
+    const arquivo = input.files && input.files[0];
+    input.value = "";
+    if (!item || !arquivo) return;
+    const lim = d.anexo_limites || { tamanho_maximo: 5 * 1024 * 1024, tipos: ["pdf", "jpg", "jpeg", "png", "webp", "gif"] };
+    const ext = (arquivo.name.match(/\.([a-z0-9]+)$/i) || [])[1] || "";
+    if (!lim.tipos.includes(ext.toLowerCase())) { aviso("erro", `O arquivo ${arquivo.name} não é de um tipo aceito (${lim.tipos.map((t) => t.toUpperCase()).join(", ")}).`); return; }
+    if (arquivo.size > lim.tamanho_maximo) { aviso("erro", `O arquivo ${arquivo.name} passa de ${Math.round(lim.tamanho_maximo / 1048576)} MB.`); return; }
+    const conteudo = await new Promise((ok) => {
+        const leitor = new FileReader();
+        leitor.onload = () => ok(String(leitor.result || "").replace(/^data:[^,]*,/, ""));
+        leitor.onerror = () => ok("");
+        leitor.readAsDataURL(arquivo);
+    });
+    if (!conteudo) { aviso("erro", "Não foi possível ler o arquivo."); return; }
+    const caixa = document.getElementById(`ns_${n}_anexos`);
+    if (caixa) caixa.setAttribute("aria-busy", "true");
+    const r = await post("anexo_enviar", { item: item.item, anexo: { nome: arquivo.name, conteudo } });
+    if (caixa) caixa.removeAttribute("aria-busy");
+    if (!r.ok) {
+        if (r.status === 413) aviso("erro", r.dados.message || "Arquivo grande demais.");
+        else if (!tratarFalha(r)) aviso("erro", r.dados.message || "Não foi possível enviar o arquivo agora.", r.dados.erros && r.dados.erros.length > 1 ? r.dados.erros : []);
+        return;
+    }
+    d.anexos = [...(d.anexos || []), { anexo: r.dados.anexo, nome: r.dados.nome || arquivo.name, tamanho: r.dados.tamanho || arquivo.size, item: item.item, enviado_por_voce: true }];
+    redesenharAnexos(n);
+    aviso("ok", r.dados.message || "Arquivo enviado.");
+}
+
+/** Apaga um arquivo que o próprio fornecedor enviou. */
+async function excluirArquivo(botao) {
+    const chave = botao.dataset.anexo;
+    const dlg = janela(`<h2>Apagar o arquivo?</h2><p class="cf-sub">${esc(botao.dataset.nome || "")}</p>`,
+        '<button type="button" class="cf-btn" value="nao">Voltar</button><button type="button" class="cf-btn primario" value="sim">Apagar</button>');
+    dlg.querySelector('[value="nao"]').addEventListener("click", () => dlg.close());
+    dlg.querySelector('[value="sim"]').addEventListener("click", async (ev) => {
+        ev.target.disabled = true;
+        const r = await post("anexo_excluir", { anexo: chave });
+        dlg.close();
+        if (!r.ok && r.status !== 410) { if (!tratarFalha(r)) aviso("erro", r.dados.message || "Não foi possível apagar o arquivo agora."); return; }
+        const a = (d.anexos || []).find((x) => x.anexo === chave);
+        d.anexos = (d.anexos || []).filter((x) => x.anexo !== chave);
+        const n = a ? d.itens_sem_cadastro.findIndex((i) => i.item === a.item) : -1;
+        if (n >= 0) redesenharAnexos(n);
+        if (r.ok) aviso("ok", r.dados.message || "Arquivo apagado.");
     });
 }
 
