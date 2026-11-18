@@ -207,6 +207,7 @@ const FORA_DO_TESTE = [
   { rota: 'crm/customers', modulo: 6, nome: 'Segmentação de clientes', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
   { rota: 'crm/payables', modulo: 6, nome: 'Contas a pagar', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
   { rota: 'crm/products', modulo: 6, nome: 'Segmentação de produtos', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
+  { rota: 'crm/grades', modulo: 6, nome: 'Segmentação de grade', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
   { rota: 'crm/profitability', modulo: 6, nome: 'Lucratividade de pedidos', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
   { rota: 'crm/purchase_orders', modulo: 6, nome: 'Pedidos de compra', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
   { rota: 'crm/receivables', modulo: 6, nome: 'Contas a receber', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
