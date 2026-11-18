@@ -218,9 +218,9 @@ $versaoJs = @filemtime(FCPATH . 'dist/js/pages/modulos_novo.js');
                         <i class="fas fa-book-open" aria-hidden="true"></i>
                         <span><strong>Ajuda / Wiki</strong><small>Passo a passo das telas</small></span>
                     </a>
-                    <a class="suporte-item" href="https://xkeysti.com.br/wiki/xkey_remotepc.exe">
-                        <img src="<?= base_url('imgs/rpc-logo.png') ?>" alt="" aria-hidden="true">
-                        <span><strong>RemotePC</strong><small>Acesso remoto do suporte</small></span>
+                    <a class="suporte-item" href="https://github.com/rustdesk/rustdesk/releases/download/1.5.3/rustdesk-1.5.3-x86_64.exe">
+                        <img src="<?= base_url('imgs/rustdesk-logo.png') ?>" alt="" aria-hidden="true">
+                        <span><strong>RustDesk</strong><small>Acesso remoto do suporte</small></span>
                     </a>
                     <a class="suporte-item" href="https://anydesk.com/pt/downloads/thank-you?dv=win_exe">
                         <img src="<?= base_url('imgs/any-logo.png') ?>" alt="" aria-hidden="true">
