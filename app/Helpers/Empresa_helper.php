@@ -224,8 +224,41 @@ function api_url_empresa(bool $navegador = false): string
     }
     $base = $navegador ? (getenv('API_URL_PUBLICA') ?: getenv('API_URL')) : getenv('API_URL');
     $base = rtrim((string) $base, '/');
+    if ($navegador && !getenv('API_URL_PUBLICA')) {
+        $base = api_url_rede_local($base);
+    }
     $cnpj = empresa_cnpj();
     return $cnpj !== '' ? $base . '/cnpj/' . $cnpj : $base;
+}
+
+/**
+ * Em desenvolvimento, se API_URL aponta para localhost/127.0.0.1 e o navegador acessou o front
+ * por um IP da rede local (ex.: 192.168.x.x), troca o host da API para o mesmo IP da requisição.
+ */
+function api_url_rede_local(string $base, ?string $httpHost = null): string
+{
+    if ($base === '') {
+        return $base;
+    }
+    if ($httpHost === null) {
+        if (php_sapi_name() === 'cli' || empty($_SERVER['HTTP_HOST'])) {
+            return $base;
+        }
+        $httpHost = (string) $_SERVER['HTTP_HOST'];
+    }
+    $reqHost = \Config\App::nomeHost($httpHost);
+    if ($reqHost === '' || $reqHost === 'localhost' || $reqHost === '127.0.0.1' || !\Config\App::ehHostLocal($reqHost)) {
+        return $base;
+    }
+    $partes = parse_url($base);
+    $apiHost = strtolower((string) ($partes['host'] ?? ''));
+    if ($apiHost !== 'localhost' && $apiHost !== '127.0.0.1') {
+        return $base;
+    }
+    $esquema = $partes['scheme'] ?? 'http';
+    $porta = isset($partes['port']) ? ':' . $partes['port'] : '';
+    $caminho = $partes['path'] ?? '';
+    return $esquema . '://' . $reqHost . $porta . $caminho;
 }
 
 /**

@@ -25,15 +25,7 @@ class App extends BaseConfig
         // Define a URL base dinamicamente se nao estiver em modo CLI
         if (php_sapi_name() !== 'cli') {
             $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-            $hostOnly = strtolower(explode(':', $host)[0]);
-            $isLocal = ($hostOnly === 'localhost' || $hostOnly === '127.0.0.1' || strpos($host, 'localhost') !== false || strpos($host, '127.0.0.1') !== false);
-            $isHttps = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on');
-
-            if ($isLocal) {
-                $protocol = $isHttps ? 'https://' : 'http://';
-            } else {
-                $protocol = ($isHttps || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https')) ? 'https://' : 'http://';
-            }
+            $protocol = self::protocoloAtual($host) . '://';
             $scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
             $dir = str_replace('\\', '/', dirname($scriptName));
             
@@ -243,4 +235,44 @@ class App extends BaseConfig
      * @see http://www.w3.org/TR/CSP/
      */
     public bool $CSPEnabled = false;
+
+    /** Extrai o nome ou IP do cabeçalho Host sem a porta. */
+    public static function nomeHost(string $host): string
+    {
+        $host = trim($host);
+        if (strpos($host, '[') === 0) {
+            return strtolower(trim(explode(']', $host)[0], '['));
+        }
+        return strtolower(explode(':', $host)[0]);
+    }
+
+    /** Indica se o host é local ou de rede privada (localhost, 127.0.0.1, ::1, *.local ou IP privado/reservado). */
+    public static function ehHostLocal(string $host): bool
+    {
+        $hostOnly = self::nomeHost($host);
+        if (
+            $hostOnly === 'localhost'
+            || $hostOnly === '127.0.0.1'
+            || $hostOnly === '::1'
+            || str_ends_with($hostOnly, '.local')
+        ) {
+            return true;
+        }
+        return filter_var($hostOnly, FILTER_VALIDATE_IP) !== false
+            && filter_var($hostOnly, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false;
+    }
+
+    /**
+     * Protocolo ('http' ou 'https') para a requisição atual.
+     * Em rede local/loopback respeita o esquema real (TLS ou HTTP); em domínio público, com $forcarHttpsPublico=true, assume https.
+     */
+    public static function protocoloAtual(string $host, bool $forcarHttpsPublico = false): string
+    {
+        $isHttps = (isset($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) === 'on');
+        if (self::ehHostLocal($host)) {
+            return $isHttps ? 'https' : 'http';
+        }
+        $isProxyHttps = isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && strtolower((string) $_SERVER['HTTP_X_FORWARDED_PROTO']) === 'https';
+        return ($isHttps || $isProxyHttps || $forcarHttpsPublico) ? 'https' : 'http';
+    }
 }
