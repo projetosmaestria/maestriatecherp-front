@@ -4,7 +4,7 @@
 
 <style>
     /* Grupos da prévia (exclusivo desta tela): contagem e valor de cada situação, clicáveis */
-    .conc-grupos { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; margin-top: .75rem; }
+    .conc-grupos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .5rem; margin-top: .75rem; }
     .conc-grupo { display: flex; flex-direction: column; align-items: flex-start; gap: .1rem; padding: .55rem .75rem; border: 1px solid var(--tn-borda, #e3e8ee); border-left: 4px solid var(--cor); border-radius: var(--tn-raio-campo, 10px); background: var(--tn-cartao, #fff); text-align: left; color: var(--tn-texto, #1f2a37); font-family: inherit; min-width: 0; }
     .conc-grupo:hover { background: var(--tn-fundo, #f4f6f8); }
     .conc-grupo.ativo { background: var(--tn-claro, #e8eef4); box-shadow: 0 0 0 2px var(--tn-medio, #758da6); }
@@ -48,12 +48,15 @@
                 <button type="button" id="btnConciliar" class="btn btn-primary" disabled>
                     <i class="fas fa-check-double mr-1"></i> Conciliar selecionados
                 </button>
+                <button type="button" id="btnLancarAjustes" class="btn btn-primary d-none" disabled title="Lançar os ajustes da adquirente marcados como despesa na conta de cartão">
+                    <i class="fas fa-file-invoice-dollar mr-1"></i> Lançar despesa
+                </button>
             </div>
         </div>
     </div>
 </div>
 
-<div class="content tela" <?= bloqueio_permissao(['433.88', '158.03'], 'data-aviso-estornar') ?>>
+<div class="content tela" <?= bloqueio_permissao(['433.88', '158.03'], 'data-aviso-estornar') ?> <?= bloqueio_permissao('433.87', 'data-aviso-lancar') ?>>
     <div class="container-fluid">
         <div class="card">
             <div class="card-body pb-2">
@@ -96,6 +99,10 @@
                     </button>
                     <button type="button" class="conc-grupo" data-grupo="nao_localizados" style="--cor:#dc2626">
                         <span class="conc-grupo-titulo">Não localizados</span>
+                        <span class="conc-grupo-qtd">–</span><span class="conc-grupo-valor">&nbsp;</span>
+                    </button>
+                    <button type="button" class="conc-grupo" data-grupo="ajustes" style="--cor:#7c3aed" title="Ajustes e cobranças da adquirente, sem venda (ex.: taxas e encargos por maquininha)">
+                        <span class="conc-grupo-titulo">Ajustes da adquirente</span>
                         <span class="conc-grupo-qtd">–</span><span class="conc-grupo-valor">&nbsp;</span>
                     </button>
                     <button type="button" class="conc-grupo" data-grupo="baixados" style="--cor:#6b7280">

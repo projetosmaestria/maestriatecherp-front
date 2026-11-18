@@ -10,6 +10,8 @@ import { abrirExportacao } from "../../helpers/exportacao.js";
  * manual a um lançamento (candidato ou buscado) e a remoção do vínculo (POST/DELETE /conciliacao_cartao/vinculo).
  * Fase 4: "Conciliar selecionados" (só os prontos sem pendência; POST /conciliacao_cartao/conciliar) e
  * "Conciliações feitas" (lotes, itens e estorno: /conciliacao_cartao/conciliacoes).
+ * Ajustes da adquirente (valor negativo, sem venda): "Lançar despesa" grava cada um como conta a pagar já baixada e
+ * conciliada na conta de cartão escolhida (POST /conciliacao_cartao/ajustes/lancar); o estorno do lote desfaz.
  */
 
 const CHAVE_FILTROS = "conciliacao_cartoes_filtros";
@@ -17,6 +19,7 @@ const GRUPOS = {
     prontos: { rotulo: "Pronto para conciliar", cor: "#16a34a" },
     atencao: { rotulo: "Atenção", cor: "#d97706" },
     nao_localizados: { rotulo: "Não localizado", cor: "#dc2626" },
+    ajustes: { rotulo: "Ajuste da adquirente", cor: "#7c3aed" },
     baixados: { rotulo: "Já baixado", cor: "#6b7280" },
 };
 const PENDENCIAS = {
@@ -78,8 +81,11 @@ const documento = (l) => (l.documento ? l.documento : `Lançamento ${l.id}`);
 
 function textoBusca(i) {
     const l = i.lancamento || (i.candidatos && i.candidatos[0]) || {};
-    return [i.nsu, i.autorizacao, i.produto, i.modalidade, i.adquirente, i.id, l.documento, l.conta, l.cartao, l.id].join(" ").toLowerCase();
+    return [i.nsu, i.autorizacao, i.produto, i.modalidade, i.adquirente, i.id, i.resumo_venda, i.tipo_transacao, i.observacao, l.documento, l.conta, l.cartao, l.id].join(" ").toLowerCase();
 }
+
+/** Tipo e observação do ajuste da adquirente (ex.: "Cancelamento · Ajuste Taxas e encargos"). */
+const textoAjuste = (i) => [i.tipo_transacao, i.observacao].filter(Boolean).join(" · ");
 
 function seloSituacao(i) {
     const g = GRUPOS[i.grupo] || GRUPOS.nao_localizados;
@@ -90,6 +96,8 @@ function seloSituacao(i) {
     } else if (i.grupo === "prontos" && i.pendencias) detalhe = '<div class="grid-subtitulo text-warning"><i class="fas fa-exclamation-triangle mr-1"></i>Com pendência para a baixa</div>';
     else if (i.motivo === "varios_lancamentos") detalhe = `<div class="grid-subtitulo">${i.ocorrencias} lançamentos possíveis</div>`;
     else if (i.motivo === "diferenca_valor") detalhe = `<div class="grid-subtitulo">Diferença de ${reais(Math.abs(i.diferenca))}</div>`;
+    else if (i.motivo === "ajuste_lancado" && i.despesa) detalhe = `<div class="grid-subtitulo">Despesa lançada · lote ${i.despesa.lote}${i.despesa.lote_estornado ? " (estornado no desktop)" : ""}</div>`;
+    else if (i.motivo === "ajuste_adquirente") detalhe = `<div class="grid-subtitulo">${escapar(textoAjuste(i) || "Ajuste sem venda")}</div>`;
     else if (i.motivo === "sem_lancamento") detalhe = `<div class="grid-subtitulo">${i.pix ? "Sem lançamento com este valor e data" : "Sem lançamento com este NSU"}</div>`;
     else if (i.grupo === "baixados" && i.conciliacao_id) detalhe = `<div class="grid-subtitulo">Lote ${i.conciliacao_id}</div>`;
     return `<span class="conc-selo" style="background:${g.cor}">${g.rotulo}</span>${detalhe}`;
@@ -138,7 +146,7 @@ function criarTabela() {
         columnDefs: [{ targets: 0, checkboxes: { selectRow: true }, orderable: false, width: "1%" }],
         select: { style: "multi", selector: "td:first-child" },
         columns: [
-            { data: "id" },
+            { data: "id", responsivePriority: 1 },
             {
                 data: (i) => `${i.data_pagamento || ""}|${i.nsu}`,
                 render: (v, tipo, i) => (tipo !== "display" ? v
@@ -148,7 +156,9 @@ function criarTabela() {
             {
                 data: (i) => i.produto || i.modalidade,
                 render: (v, tipo, i) => (tipo !== "display" ? v
-                    : `<div class="grid-titulo">${escapar(i.produto || i.modalidade)}</div><div class="grid-subtitulo">${escapar(i.adquirente)}${i.produto && i.modalidade ? ` · ${escapar(i.modalidade)}` : ""}</div>`),
+                    : `<div class="grid-titulo">${escapar(i.produto || i.modalidade)}</div><div class="grid-subtitulo">${escapar(i.adquirente)}${i.produto && i.modalidade ? ` · ${escapar(i.modalidade)}` : ""}</div>`
+                        + (i.resumo_venda ? `<div class="grid-subtitulo" title="Resumo de venda">RV ${escapar(i.resumo_venda)}</div>` : "")
+                        + (i.ajuste && textoAjuste(i) ? `<div class="grid-subtitulo">${escapar(textoAjuste(i))}</div>` : "")),
                 responsivePriority: 4,
             },
             {
@@ -220,8 +230,18 @@ function mostrarDetalhe(i) {
             acoes.push('<button type="button" class="btn btn-sm btn-outline-secondary conc-buscar"><i class="fas fa-search mr-1"></i>Trocar lançamento</button>');
             acoes.push('<button type="button" class="btn btn-sm btn-outline-danger conc-desvincular"><i class="fas fa-unlink mr-1"></i>Remover vínculo manual</button>');
         }
+    } else if (i.despesa) {
+        const d = i.despesa;
+        partes.push(`<p class="text-left small">Ajuste da adquirente${textoAjuste(i) ? ` (<b>${escapar(textoAjuste(i))}</b>)` : ""} lançado como despesa no <b>lote ${d.lote}</b>: conta a pagar <b>${d.ct_pagar}</b>${d.documento ? ` (${escapar(d.documento)})` : ""} de ${reais(d.valor)}, já baixada e conciliada em ${data(d.data)} na conta ${d.conta_id} - ${escapar(d.conta)}. Para desfazer, estorne o lote em "Conciliações feitas".</p>`);
+        if (d.lote_estornado) {
+            partes.push(`<div class="alert alert-warning small text-left py-2">O lote ${d.lote} foi estornado no SAX desktop, que não exclui as despesas de ajuste: a conta a pagar ${d.ct_pagar} continua lançada. Para lançar este ajuste de novo, estorne a baixa e exclua essa conta a pagar no SAX desktop.</div>`);
+        }
     } else {
-        if (i.motivo === "sem_lancamento" && i.pix) {
+        if (i.motivo === "ajuste_adquirente") {
+            partes.push(`<p class="text-left small">Ajuste lançado pela adquirente${textoAjuste(i) ? ` (<b>${escapar(textoAjuste(i))}</b>)` : ""}, sem venda nem NSU: não há lançamento de cartão para conciliar. Costuma ser uma cobrança mensal por maquininha (cada resumo de venda é um registro diferente na Conciliadora). Lance-o como despesa na conta de cartão (conta a pagar já baixada e conciliada) ou, se ele corresponde a um lançamento do SAX, busque-o e faça o vínculo.</p>`);
+            partes.push(tabelaComparacao(i, null));
+            acoes.push('<button type="button" class="btn btn-sm btn-primary conc-lancar-ajuste"><i class="fas fa-file-invoice-dollar mr-1"></i>Lançar como despesa</button>');
+        } else if (i.motivo === "sem_lancamento" && i.pix) {
             partes.push('<p class="text-left small">Nenhum lançamento de cartão desta empresa tem este valor bruto na data da venda nem na do pagamento do PIX (quando a Conciliadora informa o terminal, ele também precisa ser igual à autorização do lançamento; lançamentos já conciliados com outro pagamento não entram). Confira se a venda foi lançada no SAX, ou busque o lançamento e faça o vínculo.</p>');
             partes.push(tabelaComparacao(i, null));
         } else if (i.motivo === "sem_lancamento") {
@@ -243,7 +263,7 @@ function mostrarDetalhe(i) {
     const blocoAcoes = acoes.length ? `<div class="d-flex flex-wrap justify-content-end mb-2" style="gap:.5rem">${acoes.join("")}</div>` : "";
     Swal.fire({
         title: `<span class="conc-selo" style="background:${g.cor};font-size:.9rem">${g.rotulo}</span>`,
-        html: totais + partes.join("") + blocoAcoes + `<p class="text-muted small text-left mb-0">ID na Conciliadora: ${escapar(i.id)}${i.id_pagamento ? ` · pagamento ${escapar(i.id_pagamento)}` : ""}</p>`,
+        html: totais + partes.join("") + blocoAcoes + `<p class="text-muted small text-left mb-0">ID na Conciliadora: ${escapar(i.id)}${i.id_pagamento ? ` · pagamento ${escapar(i.id_pagamento)}` : ""}${i.resumo_venda ? ` · resumo de venda ${escapar(i.resumo_venda)}` : ""}</p>`,
         width: 760,
         confirmButtonColor: "#758da6",
         confirmButtonText: "Fechar",
@@ -251,6 +271,7 @@ function mostrarDetalhe(i) {
             $(janela).on("click", ".conc-vincular", function () { vincular(i, Number($(this).data("mov"))); });
             $(janela).on("click", ".conc-buscar", () => buscarLancamento(i));
             $(janela).on("click", ".conc-desvincular", () => desvincular(i));
+            $(janela).on("click", ".conc-lancar-ajuste", () => lancarAjustes([i]));
         },
     });
 }
@@ -321,9 +342,14 @@ function selecionados() {
 }
 
 function atualizarBotaoConciliar() {
-    const aptos = selecionados().filter(podeConciliar).length;
+    const marcados = selecionados();
+    const aptos = marcados.filter(podeConciliar).length;
     $("#btnConciliar").prop("disabled", aptos === 0)
         .html(`<i class="fas fa-check-double mr-1"></i> Conciliar${aptos ? ` (${aptos})` : " selecionados"}`);
+    // "Lançar despesa": no grupo dos ajustes (ou quando há ajustes marcados em "Todos")
+    const ajustes = marcados.filter(podeLancarAjuste).length;
+    $("#btnLancarAjustes").toggleClass("d-none", !(grupoAtual === "ajustes" || ajustes > 0)).prop("disabled", ajustes === 0)
+        .html(`<i class="fas fa-file-invoice-dollar mr-1"></i> Lançar despesa${ajustes ? ` (${ajustes})` : ""}`);
 }
 
 async function conciliarSelecionados() {
@@ -363,6 +389,86 @@ async function conciliarSelecionados() {
     consultar(true);
 }
 
+// ---------- Ajustes da adquirente lançados como despesa ----------
+
+const podeLancarAjuste = (i) => i && i.grupo === "ajustes" && !i.despesa;
+
+function semPermissaoLancar() {
+    const aviso = $(".tela").attr("data-aviso-lancar");
+    if (aviso) Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+    return !!aviso;
+}
+
+function configuracaoConta(c) {
+    if (!c) return "";
+    if (!c.taxa_configurada) {
+        const falta = [c.fornecedor_id ? "" : "fornecedor", c.plano_id ? "" : "plano financeiro", c.tipo_pagamento_id ? "" : "tipo de pagamento"].filter(Boolean).join(", ");
+        return `<div class="alert alert-warning small text-left py-2 mb-0"><i class="fas fa-exclamation-triangle mr-1"></i>A conta ${c.id} está sem ${escapar(falta)} da taxa da Conciliadora, que a despesa usa. <a href="${base()}/financial/movement_accounts/edit/${c.id}#conciliadora" target="_blank">Configurar a conta ${c.id}</a> e depois escolha-a de novo.</div>`;
+    }
+    const linha = (rotulo, valor, codigo) => `<div class="d-flex justify-content-between border-bottom py-1" style="gap:.5rem"><span class="text-muted">${rotulo}</span><span class="text-right" style="overflow-wrap:anywhere">${escapar(valor || "—")}${codigo ? ` <small class="text-muted">(${codigo})</small>` : ""}</span></div>`;
+    return `<div class="small text-left">${linha("Fornecedor", c.fornecedor, c.fornecedor_id)}${linha("Plano financeiro", c.plano, c.plano_id)}${linha("Centro de custo", c.centro_id ? c.centro : "sem centro", c.centro_id)}${linha("Tipo de pagamento", c.tipo_pagamento, c.tipo_pagamento_id)}</div>`;
+}
+
+/** Janela de lançamento: quantidade, total, conta de cartão (com a configuração da taxa) e confirmação. */
+async function lancarAjustes(lista) {
+    const aptos = (lista || selecionados()).filter(podeLancarAjuste);
+    if (!aptos.length || semPermissaoLancar()) return;
+    const params = new URLSearchParams({ empresa: previa.empresa, data_inicial: previa.data_inicial, data_final: previa.data_final });
+    const rc = await api_requisicao("GET", `/conciliacao_cartao/ajustes/contas?${params}`);
+    if (!rc.ok) return avisarErroApi(rc, "Não foi possível listar as contas de cartão");
+    const contas = rc.dados.data || [];
+    if (!contas.length) {
+        return Swal.fire({ icon: "warning", title: "Nenhuma conta de cartão", text: "Nenhuma conta movimento ativa desta empresa tem cartões cadastrados.", confirmButtonColor: "#758da6" });
+    }
+    const total = aptos.reduce((t, i) => t + Math.abs(Number(i.valor_bruto) || 0), 0);
+    const porId = new Map(contas.map((c) => [String(c.id), c]));
+    const ok = await Swal.fire({
+        icon: "question",
+        title: `Lançar ${aptos.length} ajuste(s) como despesa?`,
+        html: `<p class="text-left small mb-2">Cada ajuste vira uma conta a pagar já baixada e conciliada na conta de cartão, pelo valor do ajuste e na data do pagamento, com o fornecedor, o plano, o centro e o tipo de pagamento da taxa da conta — como a taxa na conciliação. O estorno do lote (em "Conciliações feitas") desfaz.</p>
+            <table class="table table-sm small mb-2"><tbody>
+                <tr><th class="text-left">Ajustes</th><td class="text-right">${aptos.length}</td></tr>
+                <tr><th class="text-left">Total das despesas</th><td class="text-right"><b>${reais(total)}</b></td></tr>
+            </tbody></table>
+            <div class="form-group text-left mb-2">
+                <label for="conc_conta_ajuste" class="small mb-1">Conta de cartão</label>
+                <select id="conc_conta_ajuste" class="form-control">${contas.map((c) => `<option value="${c.id}">${c.id} - ${escapar(c.nome)}${c.taxa_configurada ? "" : " (sem a taxa configurada)"}</option>`).join("")}</select>
+            </div>
+            <div id="conc_conta_config"></div>`,
+        showCancelButton: true,
+        confirmButtonText: "Lançar despesa",
+        cancelButtonText: "Voltar",
+        confirmButtonColor: "#375265",
+        width: 600,
+        didOpen: (janela) => {
+            const mostrar = () => {
+                const c = porId.get(String($("#conc_conta_ajuste", janela).val()));
+                $("#conc_conta_config", janela).html(configuracaoConta(c));
+                Swal.getConfirmButton().disabled = !(c && c.taxa_configurada);
+            };
+            if (rc.dados.padrao) $("#conc_conta_ajuste", janela).val(String(rc.dados.padrao));
+            $("#conc_conta_ajuste", janela).on("change", mostrar);
+            mostrar();
+        },
+        preConfirm: () => Number($("#conc_conta_ajuste").val()) || 0,
+    });
+    if (!ok.isConfirmed || !ok.value) return;
+    const r = await api_requisicao("POST", "/conciliacao_cartao/ajustes/lancar", {
+        empresa: previa.empresa, data_inicial: previa.data_inicial, data_final: previa.data_final, ids: aptos.map((i) => i.id), conta: ok.value,
+    });
+    if (!r.ok) {
+        if (r.status === 409 || r.status === 422) {
+            const conta = r.dados && r.dados.configurar ? `<p class="small mb-0"><a href="${base()}/financial/movement_accounts/edit/${r.dados.conta}#conciliadora" target="_blank">Configurar a conta ${r.dados.conta}</a></p>` : "";
+            await Swal.fire({ icon: "warning", title: "Nenhum ajuste foi lançado", html: `<p>${escapar(r.mensagem)}</p>${conta}`, confirmButtonColor: "#758da6" });
+            if (r.status === 409) consultar(true);
+            return;
+        }
+        return avisarErroApi(r, "Não foi possível lançar os ajustes");
+    }
+    await Swal.fire({ icon: "success", title: "Despesas lançadas", text: r.mensagem, confirmButtonColor: "#758da6" });
+    consultar(true);
+}
+
 const SITUACAO_LOTE = { PROCESSADO: ["Processado", "success"], ESTORNADO: ["Estornado", "secondary"] };
 
 async function abrirConciliacoes() {
@@ -374,10 +480,10 @@ async function abrirConciliacoes() {
     const linhas = lotes.map((l) => {
         const [rotulo, cor] = SITUACAO_LOTE[l.status] || [l.status, "secondary"];
         return `<li class="d-flex flex-wrap align-items-center justify-content-between border-bottom py-2" style="gap:.5rem">
-            <span class="text-left"><b>Lote ${l.id}</b> <span class="badge badge-${cor}">${rotulo}</span><br>
-                <small class="text-muted">Pagamentos de ${data(l.data_inicial)} a ${data(l.data_final)} · gravado em ${escapar(l.processado_em.split(" ")[0].split("-").reverse().join("/"))} ${escapar(l.processado_em.split(" ")[1] || "")} · ${l.itens} item(ns) · ${reais(l.valor_bruto)}</small></span>
+            <span class="text-left"><b>Lote ${l.id}</b> <span class="badge badge-${cor}">${rotulo}</span>${l.tipo === "ajustes" ? ' <span class="conc-selo" style="background:#7c3aed">Ajustes da adquirente</span>' : ""}<br>
+                <small class="text-muted">Pagamentos de ${data(l.data_inicial)} a ${data(l.data_final)} · gravado em ${escapar(l.processado_em.split(" ")[0].split("-").reverse().join("/"))} ${escapar(l.processado_em.split(" ")[1] || "")} · ${l.tipo === "ajustes" ? `${l.itens} despesa(s) de ajuste · ${reais(l.valor_despesas)}` : `${l.itens} item(ns) · ${reais(l.valor_bruto)}`}</small></span>
             <span><button type="button" class="btn btn-sm btn-outline-secondary conc-lote-itens" data-lote="${l.id}">Ver itens</button>
-            ${l.status === "PROCESSADO" ? `<button type="button" class="btn btn-sm btn-outline-danger conc-lote-estornar" data-lote="${l.id}"><i class="fas fa-undo mr-1"></i>Estornar</button>` : ""}</span>
+            ${l.status === "PROCESSADO" ? `<button type="button" class="btn btn-sm btn-outline-danger conc-lote-estornar" data-lote="${l.id}" data-tipo="${l.tipo || ""}"><i class="fas fa-undo mr-1"></i>Estornar</button>` : ""}</span>
         </li>`;
     });
     Swal.fire({
@@ -390,7 +496,7 @@ async function abrirConciliacoes() {
         confirmButtonText: "Fechar",
         didOpen: (janela) => {
             $(janela).on("click", ".conc-lote-itens", function () { verItensLote(Number($(this).data("lote"))); });
-            $(janela).on("click", ".conc-lote-estornar", function () { estornarLote(Number($(this).data("lote"))); });
+            $(janela).on("click", ".conc-lote-estornar", function () { estornarLote(Number($(this).data("lote")), $(this).data("tipo")); });
         },
     });
 }
@@ -399,6 +505,19 @@ async function verItensLote(lote) {
     const r = await api_requisicao("GET", `/conciliacao_cartao/conciliacoes/${lote}`);
     if (!r.ok) return avisarErroApi(r, "Não foi possível listar os itens");
     const itens = r.dados.data || [];
+    if (r.dados.tipo === "ajustes") {
+        await Swal.fire({
+            title: `Lote ${lote} · ajustes da adquirente`,
+            html: `<ul class="list-unstyled text-left small mb-0" style="max-height:60vh;overflow:auto">${itens.map((i) => `<li class="border-bottom py-1">
+                <b>${escapar(i.documento || `Ajuste ${i.registro}`)}</b> · ${escapar([i.tipo_transacao, i.observacao].filter(Boolean).join(" · ") || "Ajuste")}<br>
+                Despesa ${reais(i.valor_despesa)} em ${data(i.data_pagamento)} · conta ${i.conta_id} - ${escapar(i.conta)} · conta a pagar ${i.ct_pagar}
+                ${i.titulo_existe ? "" : ' <span class="badge badge-secondary">excluída</span>'} <span class="text-muted">· Conciliadora ${escapar(i.registro)}</span></li>`).join("")}</ul>`,
+            width: 760,
+            confirmButtonColor: "#758da6",
+            confirmButtonText: "Voltar",
+        });
+        return abrirConciliacoes();
+    }
     await Swal.fire({
         title: `Lote ${lote}`,
         html: `<ul class="list-unstyled text-left small mb-0" style="max-height:60vh;overflow:auto">${itens.map((i) => `<li class="border-bottom py-1">
@@ -412,7 +531,7 @@ async function verItensLote(lote) {
     abrirConciliacoes();
 }
 
-async function estornarLote(lote) {
+async function estornarLote(lote, tipo) {
     const aviso = $(".tela").attr("data-aviso-estornar");
     if (aviso) {
         return Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
@@ -420,7 +539,9 @@ async function estornarLote(lote) {
     const ok = await Swal.fire({
         icon: "warning",
         title: `Estornar o lote ${lote}?`,
-        html: `<p class="text-left small mb-0">Apaga os lançamentos do valor bruto, da taxa e da antecipação na conta movimento (acertando os saldos), as contas a pagar da taxa e da antecipação, e desfaz a baixa dos lançamentos de cartão. O lote fica como estornado.</p>`,
+        html: tipo === "ajustes"
+            ? '<p class="text-left small mb-0">Exclui as contas a pagar das despesas de ajuste da adquirente, com os lançamentos na conta movimento (acertando os saldos). Os ajustes voltam para "Ajustes da adquirente". O lote fica como estornado.</p>'
+            : `<p class="text-left small mb-0">Apaga os lançamentos do valor bruto, da taxa e da antecipação na conta movimento (acertando os saldos), as contas a pagar da taxa e da antecipação, e desfaz a baixa dos lançamentos de cartão. O lote fica como estornado.</p>`,
         showCancelButton: true,
         confirmButtonText: "Estornar",
         cancelButtonText: "Voltar",
@@ -438,6 +559,8 @@ function filtrarGrid() {
     const itens = (previa ? previa.itens : []).filter((i) => (!grupoAtual || i.grupo === grupoAtual) && (!texto || textoBusca(i).includes(texto)));
     tabela.column(0).checkboxes.deselectAll();
     tabela.clear().rows.add(itens).draw();
+    // Recalcula as colunas visíveis com o conteúdo novo (sem isso a grid podia passar da largura da tela)
+    tabela.columns.adjust().responsive.recalc();
     $(".conc-grupo").removeClass("ativo").filter(`[data-grupo="${grupoAtual}"]`).addClass("ativo");
     descreverFiltros(itens);
     guardarFiltros();
@@ -565,6 +688,7 @@ $(async function () {
     });
     $("#btnAtualizar").on("click", () => consultar(true));
     $("#btnConciliar").on("click", conciliarSelecionados);
+    $("#btnLancarAjustes").on("click", () => lancarAjustes());
     $("#btnConciliacoes").on("click", abrirConciliacoes);
     tabela.on("select deselect draw", atualizarBotaoConciliar);
     $("#tabela-conciliacao").on("change", "input[type=checkbox]", () => setTimeout(atualizarBotaoConciliar));
