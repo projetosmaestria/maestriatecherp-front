@@ -6,6 +6,7 @@ import { avisoPermissao } from "../../../helpers/permissao.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
 import { janela, consultar, falhou, tabela, moeda, dataBr, escapar, abrirTelaFiltrada, condicaoEm } from "../../../helpers/acoes_registro.js";
 import { abrirRegras } from "./regras.js";
+import { criarEditorRateio } from "../../rateio/rateio.js";
 
 /*
  * Ações da Conciliação bancária (linhas do extrato e lançamentos): confirmar (com a escolha da diferença), buscar título ou
@@ -509,7 +510,7 @@ function pendentes($m, campos) {
 function abrirNovo(l) {
     const t = titulos(l);
     const conta = ctx.contaAtual();
-    modalFormulario(`Novo título ${t.nome}`, `${escapar(l.descricao)} · ${moeda(l.valor)} em ${dataBr(l.data)} — cria, baixa e concilia de uma vez`, `
+    const $janela = modalFormulario(`Novo título ${t.nome}`, `${escapar(l.descricao)} · ${moeda(l.valor)} em ${dataBr(l.data)} — cria, baixa e concilia de uma vez`, `
         <div class="row">
             <div class="col-md-6">${campoBusca(`novo_${t.pr === "R" ? "cliente" : "fornecedor"}`, t.pessoa, true)}</div>
             <div class="col-md-6"><div class="form-group"><label for="novo_documento">Documento</label><input type="text" id="novo_documento" class="form-control" maxlength="${t.pr === "R" ? 20 : 30}" value="${escapar(l.documento || "")}"></div></div>
@@ -519,18 +520,60 @@ function abrirNovo(l) {
             <div class="col-md-6">${campoEmpresa("novo_filial", conta.filial, "Empresa do título (a da conta, se não mudar).")}</div>
             ${camposProjeto("novo")}
             <div class="col-12"><div class="form-group mb-0"><label for="novo_historico">Histórico</label><input type="text" id="novo_historico" class="form-control" value="${escapar(l.descricao)}"></div></div>
+            <div class="col-12">${secaoRateio()}</div>
         </div>
         <p class="ajuda mt-2 mb-0">O título nasce com o valor e a data da linha do banco e já sai baixado e conciliado nesta conta.${l.cnpj_cpf ? ` CPF/CNPJ no extrato: <strong>${escapar(l.cnpj_cpf)}</strong>.` : ""}</p>`,
     "Criar e conciliar", async ($m) => {
         const pessoa = `novo_${t.pr === "R" ? "cliente" : "fornecedor"}`;
         if (pendentes($m, [[pessoa, t.pessoa], ["novo_plano", "Plano financeiro"]])) return false;
+        // Rateio opcional: a soma tem de fechar com o valor da linha do extrato (a API confere de novo)
+        const ratear = $m.find("#novo_ratear").is(":checked") && rateio && rateio.quantidade() > 0;
+        if (ratear) {
+            const pendencia = rateio.pendencia();
+            if (pendencia) { Swal.fire({ icon: "warning", title: "Confira o rateio", html: escapar(pendencia).replace(/\n/g, "<br>") }); return false; }
+        }
         return !!(await confirmarCom(l, { acao: "novo", novo: {
             pessoa: $m.find(`#${pessoa}`).val(), plano: $m.find("#novo_plano").val(), centro: $m.find("#novo_centro").val(), tipo_recebimento: $m.find("#novo_tipo_recebimento").val(),
             filial: $m.find("#novo_filial").val(), documento: $m.find("#novo_documento").val(), historico: $m.find("#novo_historico").val(),
             projeto: $m.find("#novo_projeto").val() || "", atividade: $m.find("#novo_atividade").val() || "",
+            ...(ratear ? { rateio: rateio.linhas() } : {}),
         } }, "Não foi possível criar o título"));
     });
+    // "Ratear": abre com uma linha com o plano, o centro, o projeto e a atividade escolhidos acima, pelo valor da linha
+    let rateio = null;
+    $janela.on("change", "#novo_ratear", function () {
+        const $alvo = $janela.find("#novo_rateio_editor");
+        if (!this.checked) { rateio = null; $alvo.empty(); return; }
+        const campo = (qual) => ({ [qual]: Number($janela.find(`#novo_${qual}`).val()) || 0, [`${qual}_texto`]: $janela.find(`#novo_${qual}_texto`).val() || "" });
+        rateio = criarEditorRateio($alvo, {
+            total: l.valor, projetos: !!ctx.estado.projetos,
+            linhas: [{ ...campo("plano"), ...campo("centro"), ...campo("projeto"), ...campo("atividade"), valor: l.valor, percentual: 100 }],
+        });
+    });
 }
+
+/** Seção recolhível "Ratear" do título novo (dividir o valor da linha entre planos, centros de custo e projetos). */
+const secaoRateio = () => `
+    <div class="secoes-recolhiveis mt-3">
+        <div class="card mb-0">
+            <div class="card-header">
+                <a data-toggle="collapse" href="#novo_rateio_secao" role="button" aria-expanded="false" aria-controls="novo_rateio_secao">
+                    <span>Ratear <small class="d-none d-md-inline">· opcional: dividir o valor entre planos financeiros, centros de custo e projetos</small></span>
+                    <i class="fas fa-angle-down"></i>
+                </a>
+            </div>
+            <div id="novo_rateio_secao" class="collapse">
+                <div class="card-body">
+                    <div class="custom-control custom-checkbox mb-2">
+                        <input type="checkbox" class="custom-control-input" id="novo_ratear">
+                        <label class="custom-control-label" for="novo_ratear">Ratear este título</label>
+                    </div>
+                    <p class="ajuda mt-0">A primeira linha já vem com o plano e o centro escolhidos acima. A soma tem de fechar com o valor da linha do banco; a baixa rateia o lançamento da conta do mesmo jeito.</p>
+                    <div id="novo_rateio_editor"></div>
+                </div>
+            </div>
+        </div>
+    </div>`;
 
 /**
  * Título novo em lote (ex.: várias "TAR PIX" do mesmo dia ou do mês): um título para cada linha marcada, com o valor e a
