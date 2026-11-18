@@ -60,7 +60,7 @@
 <div class="content tela"
      <?= bloqueio_permissao('102.03', 'data-aviso-alterar') ?>
      <?php // Mais ações (linha e prévia): sem a permissão o item aparece e o clique mostra o aviso
-     foreach (['baixa' => '120.08', 'agrupamento' => '102.07', 'rateios' => '102.33', 'cobranca' => '102.06', 'faturamento' => '102.19', 'duplicar' => '102.02',
+     foreach (['baixa' => '120.08', 'agrupamento' => '102.07', 'cobranca' => '102.06', 'faturamento' => '102.19', 'duplicar' => '102.02',
          'baixar' => '102.08', 'estornar-baixa' => '102.09', 'historico-cliente' => '001.01', 'agrupar' => '135.01', 'cancelar-agrupamento' => '102.12', 'cancelar-desconto' => '102.10', 'estornar-cancelamento-desconto' => '102.10'] as $acao => $codigo) echo bloqueio_permissao($codigo, 'data-aviso-' . $acao) . ' '; ?>
      <?= bloqueio_permissao('102.38', 'data-aviso-projuris-alterar') ?>
      data-recibo-baixado="<?= has_permission('142.02') ? '' : esc(aviso_permissao('142.02'), 'attr') ?>"

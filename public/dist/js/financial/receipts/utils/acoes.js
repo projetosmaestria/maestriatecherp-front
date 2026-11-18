@@ -3,6 +3,7 @@ import { escapar, moeda, dataBr, base, itensMenu as montarItens, janela, consult
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { abrirBaixa, estornarBaixa } from "../../baixa/baixa_titulos.js";
 import { abrirAgrupamento, cancelarAgrupamento } from "../../title_grouping/acoes.js";
+import { abrirRateio } from "../../rateio/rateio.js";
 import { cancelarDesconto, estornarCancelamento } from "../../bill_discounts/acoes_titulo.js";
 
 /*
@@ -23,12 +24,12 @@ const GRUPOS = [
     ["Consultar", [
         ["baixa", "fa-receipt", "Detalhes da baixa"],
         ["agrupamento", "fa-object-group", "Agrupamento (origem e destino)"],
-        ["rateios", "fa-chart-pie", "Rateio"],
         ["cobranca", "fa-comment-dollar", "Histórico de cobrança"],
         ["faturamento", "fa-file-invoice", "Faturamento de origem"],
         ["historico-cliente", "fa-user-clock", "Histórico do cliente"],
     ]],
     ["Ações", [
+        ["ratear", "fa-chart-pie", "Ratear"],
         ["duplicar", "fa-clone", "Duplicar título"],
         ["agrupar", "fa-object-group", "Agrupar/desmembrar a partir deste título"],
         ["cancelar-agrupamento", "fa-object-ungroup", "Cancelar agrupamento/desmembramento"],
@@ -119,15 +120,6 @@ async function agrupamento(t) {
     $m.find(".modal-body").html(`
         ${d.origem.length ? `<h6 class="font-weight-bold">Títulos de origem</h6><p class="ajuda mt-0">Este título foi gerado ao agrupar ou desmembrar os títulos abaixo. A baixa dele é feita no SAX desktop, que baixa junto os de origem.</p>${tabela(cab, d.origem.map(linhaTitulo), "")}` : ""}
         ${d.destino.length ? `<h6 class="font-weight-bold mt-3">Títulos de destino</h6><p class="ajuda mt-0">Este título foi agrupado ou desmembrado nos títulos abaixo; ele não é recebido diretamente.</p>${tabela(cab, d.destino.map(linhaTitulo), "")}` : ""}`);
-}
-
-async function rateios(t) {
-    const $m = janela("Rateio do título", `${titulo(t)} · consulta`, "modal-lg");
-    let d;
-    try { d = await consultar(`/contas_receber/${encodeURIComponent(t.codigo)}/rateios`); } catch (r) { return falhou($m, r); }
-    $m.find(".modal-body").html(tabela([["Plano financeiro"], ["Centro de custo"], ["Projeto"], ["%", 1], ["Valor", 1]], d.data.map((l) => `
-        <tr><td>${escapar(l.plano)}</td><td>${escapar(l.centro_custo)}</td><td>${escapar(l.projeto)}</td><td class="text-right grid-numero">${l.percentual.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}</td>
-        <td class="text-right grid-numero">${moeda(l.valor)}</td></tr>`), "Este título não tem rateio: vale o plano financeiro e o centro de custo do título."));
 }
 
 async function cobranca(t, aoAlterar) {
@@ -291,7 +283,7 @@ export function ligarAcoesReceber({ aoAlterar } = {}) {
                 if (!recebido(t)) return toastr["info"]("Este título ainda não foi recebido.");
                 baixa(t); break;
             case "agrupamento": agrupamento(t); break;
-            case "rateios": rateios(t); break;
+            case "ratear": abrirRateio({ tipo: "R", codigo: t.codigo, subtitulo: titulo(t), aoGravar: aoAlterar }); break;
             case "cobranca": cobranca(t, aoAlterar); break;
             case "faturamento":
                 if (!t.cad_nf && !(t.nota && t.nota.codigo)) return toastr["info"]("Este título foi lançado manualmente; não tem faturamento de origem.");
