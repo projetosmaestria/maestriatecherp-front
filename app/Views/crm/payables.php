@@ -54,7 +54,7 @@
                             <option value="personalizado">Personalizado…</option>
                         </select>
                     </div>
-                    <div class="form-group d-none" id="cp_datas">
+                    <div class="form-group filtro-largo d-none" id="cp_datas">
                         <label for="cp_data_inicial">De / até</label>
                         <div class="d-flex" style="gap:.4rem">
                             <input type="date" id="cp_data_inicial" class="form-control" aria-label="Data inicial">
