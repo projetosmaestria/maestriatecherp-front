@@ -105,7 +105,8 @@ async function carregarOpcoes() {
     };
     opcoes.empresas.forEach((e) => $("#filial").append(new Option(`${e.filial} - ${e.nome}`, e.filial)));
     opcoes.tipos.forEach((t) => {
-        const texto = `${t.codigo} - ${t.nome || t.descricao || ""}`;
+        // Filial e tipo: o mesmo nome de tipo pode existir em mais de uma filial
+        const texto = t.texto || `${t.filial !== undefined ? `Filial ${t.filial} · ` : ""}${t.codigo} - ${t.nome || t.descricao || ""}`;
         $("#tipo_recebimento_filtro").append(new Option(texto, t.codigo));
         $("#tipo_recebimento").append(new Option(texto, t.codigo));
     });
