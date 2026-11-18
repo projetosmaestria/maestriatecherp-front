@@ -135,8 +135,11 @@ function desenharIndicadores(d) {
     const produtos = d.base === "produtos";
     const em = (f) => ({ formato: f });
     const html = [
-        cartao("fa-dollar-sign", produtos ? "Faturado (só produtos)" : "Faturado", brl(i.faturado.valor), comparacoes(i.faturado, em(brl)),
-            produtos ? "Valor dos itens de produto das notas menos o desconto, sem serviços, frete e impostos" : "Total das notas (produtos, serviços, frete e impostos)"),
+        cartao("fa-dollar-sign", produtos ? "Faturado (só produtos)" : "Faturado", brl(i.faturado.valor),
+            comparacoes(i.faturado, em(brl)).concat(i.devolucoes && i.devolucoes.valor ? [{ classe: "vn-neutro",
+                html: `líquido de devoluções: <b>${brl(i.devolucoes.valor)}</b>${produtos && i.devolucoes.quantidade ? ` · ${inteiro(i.devolucoes.quantidade)} un. devolvidas` : ` · ${inteiro(i.devolucoes.notas)} nota(s)`}` }] : []),
+            (produtos ? "Valor dos itens de produto das notas menos o desconto, sem serviços, frete e impostos" : "Total das notas (produtos, serviços, frete e impostos)")
+                + ", menos as devoluções de venda do período"),
         i.lucro ? cartao("fa-chart-line", "Lucro (custo médio)", brl(i.lucro.valor), comparacoes(i.lucro, em(brl))) : semPermissao("Lucro (custo médio)", "fa-chart-line"),
         i.margem ? cartao("fa-percent", "Margem", pct(i.margem.valor), comparacoes(i.margem, { formato: pct, pontos: true, base: i.faturado })) : semPermissao("Margem", "fa-percent"),
         cartao("fa-receipt", "Ticket médio", brl(i.ticket.valor), comparacoes(i.ticket, em(brl))),

@@ -118,9 +118,13 @@ function kpi(icone, nome, valor, extra = "", cor = "") {
 function desenharKpis(d) {
     const r = d.resumo;
     const c = r.classes;
-    const fatia = (x) => (r.faturado ? pct((x.faturado / r.faturado) * 100) : "0%");
+    // Classes ABC sobre o ranking (cliente só com devolução no período fica fora dele, mas soma no faturamento)
+    const baseAbc = r.faturado_ranking ?? r.faturado;
+    const fatia = (x) => (baseAbc ? pct((x.faturado / baseAbc) * 100) : "0%");
+    const dev = r.devolucoes || {};
     $("#sc_kpis").html([
-        kpi("fa-dollar-sign", "Faturamento", brl(r.faturado)),
+        kpi("fa-dollar-sign", "Faturamento", brl(r.faturado),
+            dev.valor ? `<span title="Devoluções de venda do período já descontadas">Líquido de devoluções: ${brl(dev.valor)} · ${inteiro(dev.notas)} nota(s) de devolução</span>` : ""),
         kpi("fa-users", "Clientes que compraram", inteiro(r.clientes), `ticket por cliente ${brl(r.ticket_cliente)}`),
         kpi("fa-star", "Classe A", inteiro(c.A.clientes), `${fatia(c.A)} do faturamento · até ${d.pareto}%`, COR.A),
         kpi("fa-star-half-alt", "Classe B", inteiro(c.B.clientes), `${fatia(c.B)} do faturamento · até ${d.limite_b}%`, COR.B),
@@ -147,6 +151,7 @@ function desenharCliente(d) {
             <div><dt>Faturamento no período</dt><dd>${rk ? brl(rk.faturado) : brl(0)}</dd></div>
             <div><dt>% do total / acumulado</dt><dd>${rk ? `${pct(rk.percentual)} / ${pct(rk.acumulado)}` : "—"}</dd></div>
             <div><dt>Notas · ticket médio</dt><dd>${rk ? `${inteiro(rk.notas)} · ${brl(rk.ticket)}` : "—"}</dd></div>
+            ${rk && rk.devolvido ? `<div><dt>Devoluções descontadas</dt><dd>${brl(rk.devolvido)}</dd></div>` : ""}
             <div><dt>Média mensal (12 meses)</dt><dd>${brl(c.media_mensal)}</dd></div>
             <div><dt>Cliente desde</dt><dd>${c.cliente_desde ? dataBr(c.cliente_desde) : "—"}</dd></div>
             <div><dt>Última compra no período</dt><dd>${rk ? dataBr(rk.ultima) : "—"}</dd></div>

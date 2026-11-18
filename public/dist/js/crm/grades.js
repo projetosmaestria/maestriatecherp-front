@@ -140,10 +140,14 @@ function kpi(icone, nome, valor, extra = "", cor = "") {
 function desenharKpis(d) {
     const r = d.resumo;
     const c = r.classes;
-    const fatia = (x) => (r.faturado ? pct((x.faturado / r.faturado) * 100) : "0%");
+    // Classes ABC sobre o ranking (o que ficou zerado/negativo por devolução fica fora dele, mas soma no faturamento)
+    const baseAbc = r.faturado_ranking ?? r.faturado;
+    const fatia = (x) => (baseAbc ? pct((x.faturado / baseAbc) * 100) : "0%");
     const semGrade = r.itens - r.grades;
+    const dev = r.devolucoes || {};
+    const devolucao = dev.valor ? `<br><span title="Devoluções de venda do período já descontadas">Líquido de devoluções: ${brl(dev.valor)} · ${qtd(dev.quantidade)} unidades devolvidas</span>` : "";
     $("#sp_kpis").html([
-        kpi("fa-dollar-sign", "Faturamento", brl(r.faturado), `${qtd(r.quantidade)} unidades vendidas`),
+        kpi("fa-dollar-sign", "Faturamento", brl(r.faturado), `${qtd(r.quantidade)} unidades vendidas${devolucao}`),
         kpi("fa-th", "Grades vendidas", inteiro(r.grades), semGrade > 0 ? `+ ${inteiro(semGrade)} produto(s) sem grade` : ""),
         kpi("fa-star", "Classe A", inteiro(c.A.itens), `${fatia(c.A)} do faturamento · até ${d.pareto}%`, COR.A),
         kpi("fa-star-half-alt", "Classe B", inteiro(c.B.itens), `${fatia(c.B)} do faturamento · até ${d.limite_b}%`, COR.B),
@@ -180,6 +184,7 @@ function desenharGrade(d) {
             <div><dt>Faturamento no período</dt><dd>${rk ? brl(rk.faturado) : brl(0)}</dd></div>
             <div><dt>% do total / acumulado</dt><dd>${rk ? `${pct(rk.percentual)} / ${pct(rk.acumulado)}` : "—"}</dd></div>
             <div><dt>Quantidade · preço médio</dt><dd>${rk ? `${qtd(rk.quantidade)} · ${brl(rk.preco_medio)}` : "—"}</dd></div>
+            ${rk && rk.devolvido ? `<div><dt>Devoluções descontadas</dt><dd>${brl(rk.devolvido)} · ${qtd(rk.devolvido_quantidade)} unidade(s)</dd></div>` : ""}
             <div><dt>Notas · clientes</dt><dd>${rk ? `${inteiro(rk.notas)} · ${inteiro(rk.clientes)}` : "—"}</dd></div>
             ${g.tipo === "grade" ? `<div><dt>Variações vendidas / cadastradas</dt><dd>${rk ? inteiro(rk.variacoes) : 0} / ${inteiro(g.variacoes_cadastradas)}</dd></div>` : ""}
             <div><dt>Média mensal (12 meses)</dt><dd>${brl(g.media_mensal)}</dd></div>
@@ -187,7 +192,7 @@ function desenharGrade(d) {
         ${variacoes.length ? `<h3 class="h6 mt-3 mb-2">Variações que mais faturaram no período</h3>
         <div class="table-responsive"><table class="table table-sm grid-padrao mb-0"><thead><tr><th>Variação</th><th class="text-right">Qtd.</th><th class="text-right">Faturamento</th></tr></thead><tbody>
         ${variacoes.map((v) => `<tr><td><div class="grid-titulo">${escapar(v.caracteristicas || v.nome)}</div><div class="grid-subtitulo">${escapar(`${v.produto} · ${v.nome}`)}</div></td>
-            <td class="text-right grid-numero">${qtd(v.quantidade)}</td><td class="text-right grid-numero">${moeda(v.faturado)}</td></tr>`).join("")}
+            <td class="text-right grid-numero">${qtd(v.quantidade)}${v.devolvido_quantidade ? `<div class="grid-subtitulo" title="Unidades devolvidas no período, já descontadas">${qtd(v.devolvido_quantidade)} devolvida(s)</div>` : ""}</td><td class="text-right grid-numero">${moeda(v.faturado)}</td></tr>`).join("")}
         </tbody></table></div>` : ""}</div>`);
 }
 

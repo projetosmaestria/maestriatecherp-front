@@ -261,7 +261,9 @@ async function iniciar() {
         .prop("disabled", empresas.length < 2)
         .on("change", function () { location.href = `${base()}/param/integracoes/projuris/${encodeURIComponent($(this).val())}`; });
     $("#link_loja, #btn_voltar").attr("href", `${base()}/param/integracoes/loja/${encodeURIComponent(empresa)}`);
-    if (history.replaceState) history.replaceState(null, "", `${base()}/param/integracoes/projuris/${empresa}`);
+    if (history.replaceState) {
+        try { history.replaceState(null, "", `${base()}/param/integracoes/projuris/${empresa}`); } catch (e) { /* ignora origem distinta */ }
+    }
     $("#form_projuris").removeClass("d-none");
 
     $("#form_projuris").on("input change", ".campo-projuris", () => { alterado = true; });

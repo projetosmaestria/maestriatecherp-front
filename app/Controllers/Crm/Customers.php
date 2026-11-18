@@ -94,6 +94,7 @@ class Customers extends BaseController
         $filtros = 'Período: ' . self::data($dados->data_inicial) . ' a ' . self::data($dados->data_final)
             . ' · ' . $r->clientes_pareto . ' cliente(s) (' . self::pct($r->percentual_clientes_pareto) . ') representam ' . $dados->pareto
             . '% do faturamento, totalizando ' . self::moeda($r->faturado_pareto) . ' de ' . self::moeda($r->faturado)
+            . (!empty($r->devolucoes->valor) ? ' (líquido de devoluções de venda: ' . self::moeda($r->devolucoes->valor) . ')' : '')
             . ' · Classe A até ' . $dados->pareto . '%, B até ' . $dados->limite_b . '%, C o restante';
         $extra = trim((string) $this->request->getGet('filtros_texto'));
         if ($extra !== '') {

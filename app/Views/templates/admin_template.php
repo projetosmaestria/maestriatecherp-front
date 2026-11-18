@@ -348,10 +348,8 @@
     ?>
     <script>
         var base_url = '<?= rtrim(base_url(), '/') ?>';
-        if (window.location.protocol === 'http:' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
-            if (base_url.indexOf('https://') === 0) {
-                base_url = base_url.replace('https://', 'http://');
-            }
+        if (window.location.protocol === 'http:' && base_url.indexOf('https://') === 0) {
+            base_url = base_url.replace('https://', 'http://');
         }
         var is_pag_unica = <?= !empty(session()->get('user_data')['pag_unica']) ? 'true' : 'false' ?>;
         var session_token = <?= json_encode($sessToken) ?>;

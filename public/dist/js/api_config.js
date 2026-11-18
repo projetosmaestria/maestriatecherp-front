@@ -1,7 +1,25 @@
 // URL da API (já com /cnpj/<cnpj> quando a instalação atende várias empresas) e token-api-sax vêm do .env
 // do front, injetados pelo template em window.SAX_API (ver api_url_empresa() em app/Helpers/Empresa_helper.php)
 const sax_api = (typeof window !== "undefined" && window.SAX_API) || {};
-const api_url = sax_api.url || "http://localhost:3010";
+
+const api_url = (function (bruta) {
+  const base = bruta || "http://localhost:3010";
+  if (typeof window === "undefined" || !window.location || !window.location.hostname) {
+    return base;
+  }
+  try {
+    const atual = window.location.hostname;
+    if (atual === "localhost" || atual === "127.0.0.1") {
+      return base;
+    }
+    const u = new URL(base);
+    if (u.hostname === "localhost" || u.hostname === "127.0.0.1") {
+      u.hostname = atual;
+      return u.toString().replace(/\/$/, "");
+    }
+  } catch (e) { /* URL inválida ou relativa: mantém a original */ }
+  return base;
+})(sax_api.url);
 
 const key_maps = "AIzaSyD_BJ_pQVjqKYfYTv2DOoI88dnwyau6qWs";
 
