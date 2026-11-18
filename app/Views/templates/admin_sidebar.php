@@ -643,7 +643,8 @@
 				"\App\Controllers\General\Work_orders",
 				"\App\Controllers\General\Pending_separation",
 				"\App\Controllers\General\Order_control",
-				"\App\Controllers\General\Order_lots"
+				"\App\Controllers\General\Order_lots",
+				"\App\Controllers\General\Order_batch_print"
 			];
 			$menu_vendas_open = in_array($controller, $menu_vendas_controllers);
 			?>
@@ -696,6 +697,12 @@
 						<a <?= bloqueio_permissao('331.01') ?> href="<?= base_url('general/order_lots') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Order_lots") ? 'active' : '' ?>">
 							<i class="fas fa-layer-group nav-icon"></i>
 							<p>Formar lote</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= has_permission('017.09') || has_permission('019.08') ? '' : bloqueio_permissao('017.09') ?> href="<?= base_url('general/order_batch_print') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Order_batch_print") ? 'active' : '' ?>">
+							<i class="fas fa-print nav-icon"></i>
+							<p>Impressão de pedidos em lote</p>
 						</a>
 					</li>
 				</ul>

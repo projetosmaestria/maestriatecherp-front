@@ -403,6 +403,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('order_lots/view/(:num)', 'Order_lots::view/$1');
         $routes->get('order_lots/imprimir/(:num)', 'Order_lots::imprimir/$1');
         $routes->get('order_lots/exportar/(:alpha)', 'Order_lots::exportar/$1');
+        // Vendas > Impressão de pedidos em lote (Tfrm_impressaoPedidoLote do desktop)
+        $routes->get('order_batch_print', 'Order_batch_print::index');
+        $routes->post('order_batch_print/imprimir', 'Order_batch_print::imprimir');
+        $routes->get('order_batch_print/exportar/(:alpha)', 'Order_batch_print::exportar/$1');
         $routes->get('ibs_cbs_rules', 'Ibs_cbs_rules::index');
         $routes->get('ibs_cbs_rules/create', 'Ibs_cbs_rules::create');
         $routes->get('ibs_cbs_rules/edit/(:num)', 'Ibs_cbs_rules::edit/$1');
