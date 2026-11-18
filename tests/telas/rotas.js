@@ -188,6 +188,7 @@ const ROTAS = [
 const FORA_DO_TESTE = [
   { rota: 'financial/conciliations', modulo: 3, nome: 'Conciliação bancária', motivo: 'tela de operação com três abas (extrato, lançamentos e saldos); no celular o extrato vira cartões' },
   { rota: 'financial/card_reconciliation', modulo: 3, nome: 'Conciliação de cartões', motivo: 'tela de operação (prévia da conciliação dos cartões com a adquirente, montada de uma vez)' },
+  { rota: 'financial/marketplace_reconciliation', modulo: 3, nome: 'Conciliação marketplace', motivo: 'tela de operação (vendas do relatório de liberações do Mercado Pago montadas de uma vez por conta e período, sem colunas escolhidas nem filtro avançado)' },
   { rota: 'purchase/stock_movement', modulo: 2, nome: 'Movimentação de Estoque', motivo: 'consulta por produto (o filtro principal é o modal de busca do produto)' },
   { rota: 'financial/approval_levels', modulo: 3, nome: 'Alçadas de aprovação', motivo: 'configuração em seis abas, cada uma com a sua grid (não é uma listagem única)' },
   { rota: 'financial/cash_flow', modulo: 3, nome: 'Fluxo de caixa', motivo: 'relatório (grade montada por período, sem DataTables)' },

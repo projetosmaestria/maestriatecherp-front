@@ -1106,6 +1106,16 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Financeiro &gt; Movimentação &gt; Movimento de cartões &gt; 158 - Conciliar',
                 'funcoes' => ['01' => ['consultar o movimento de cartões', 'Consultar'], '03' => ['estornar conciliações de cartão', 'Estornar']],
             ],
+            // Financeiro > Conciliação marketplace (Mercado Livre); .04 criada pelo SAX Web (script_conciliacao_marketplace.sql)
+            '465' => [
+                'caminho' => 'Aba Financeiro &gt; Recebimentos &gt; 465 - Conciliação de Arquivos MarketPlace',
+                'funcoes' => [
+                    '01' => ['consultar a conciliação marketplace', 'Acessar'],
+                    '02' => ['importar o relatório, baixar as vendas e fazer lançamentos da conciliação marketplace', 'Processar'],
+                    '03' => ['estornar lotes da conciliação marketplace', 'Estornar'],
+                    '04' => ['cadastrar as contas do Mercado Livre e os parâmetros da conciliação', 'Conectar conta'],
+                ],
+            ],
             // Integrações do desktop: funções da Conciliadora (Financeiro > Conciliação de cartões) e do ProJuris
             '433' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Configurações &gt; 433 - Integrações SAX',
