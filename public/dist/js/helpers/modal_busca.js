@@ -24,6 +24,11 @@ import { api_get } from "./api/get.js";
  *     endpoint: "/titulos", params, placeholder, item, aoSelecionar, ordem, ordemBusca, // aoSelecionar e ordem da config
  *   }],
  *   abaInicial: 0,                           // opcional: índice da aba aberta primeiro
+ *   periodo: {                               // opcional (rótulo também por aba): datas "de" e "até" que o usuário
+ *     rotulo: "Vencimento",                  // muda no modal; vão nos parâmetros data_inicio e data_fim
+ *     inicio: "2026-08-01", fim: "",         // valores iniciais (vazio = sem limite)
+ *     atalhos: [{ texto: "±7 dias", inicio, fim }], // opcional: botões que preenchem as duas datas
+ *   },
  *   multiplo: {                              // opcional (também por aba): marcar vários registros e confirmar juntos;
  *     resumo: (marcados) => "html",          // texto do rodapé (ex.: soma dos marcados)
  *     rotulo: "Usar os marcados",            // texto do botão
@@ -59,6 +64,7 @@ function criarModal() {
                             <button type="button" id="modal_busca_limpar_texto" class="btn btn-link" aria-label="Limpar busca" hidden><i class="fas fa-times-circle"></i></button>
                         </div>
                         <div id="modal_busca_filtros" class="modal-busca-filtros" hidden></div>
+                        <div id="modal_busca_periodo" class="modal-busca-filtros modal-busca-periodo" hidden></div>
                         <small id="modal_busca_info" class="text-muted" aria-live="polite"></small>
                     </div>
                     <div class="modal-body p-0">
@@ -110,6 +116,20 @@ function criarModal() {
         estado.filtros[$botao.data("filtro")] = String($botao.data("valor") ?? "");
         $botao.siblings().removeClass("active").attr("aria-pressed", "false");
         $botao.addClass("active").attr("aria-pressed", "true");
+        carregar(true);
+        $input.trigger("focus");
+    });
+    $("#modal_busca_periodo").on("change", "input[type=date]", function () {
+        estado.periodo[$(this).data("campo")] = $(this).val() || "";
+        marcarAtalho();
+        carregar(true);
+    });
+    $("#modal_busca_periodo").on("click", "button[data-atalho]", function () {
+        const a = (estado.base.periodo.atalhos || [])[parseInt($(this).data("atalho"), 10)] || {};
+        estado.periodo = { inicio: a.inicio || "", fim: a.fim || "" };
+        $("#modal_busca_de").val(estado.periodo.inicio);
+        $("#modal_busca_ate").val(estado.periodo.fim);
+        marcarAtalho();
         carregar(true);
         $input.trigger("focus");
     });
@@ -183,6 +203,8 @@ async function carregar(reiniciar) {
             ...((termo && config.ordemBusca) || config.ordem ? { ordem: JSON.stringify([(termo && config.ordemBusca) || config.ordem]) } : {}),
             ...extras,
             ...Object.fromEntries(Object.entries(estado.filtros).filter(([, v]) => v !== "")),
+            ...(estado.periodo.inicio ? { data_inicio: estado.periodo.inicio } : {}),
+            ...(estado.periodo.fim ? { data_fim: estado.periodo.fim } : {}),
         });
     } catch (e) {
         resposta = null;
@@ -230,7 +252,36 @@ function usarAba(indice) {
     estado.config = { ...estado.base, ...(abas[estado.aba] || {}) };
     estado.marcados = new Map();
     $("#modal_busca_texto").attr("placeholder", estado.config.placeholder || "Buscar");
+    $("#modal_busca_periodo_rotulo").text((estado.config.periodo || {}).rotulo || "Período");
     atualizarMultiplo();
+}
+
+/** Datas "de" e "até" (config.periodo) e os atalhos; o período vale para todas as abas. */
+function renderizarPeriodo(periodo) {
+    estado.periodo = { inicio: (periodo && periodo.inicio) || "", fim: (periodo && periodo.fim) || "" };
+    if (!periodo) { $("#modal_busca_periodo").prop("hidden", true).html(""); return; }
+    const atalhos = periodo.atalhos || [];
+    $("#modal_busca_periodo").prop("hidden", false).html(`
+        <div class="modal-busca-filtro flex-wrap">
+            <span class="modal-busca-filtro-rotulo" id="modal_busca_periodo_rotulo">${escapar((estado.config.periodo || periodo).rotulo || "Período")}</span>
+            <input type="date" id="modal_busca_de" class="form-control form-control-sm" data-campo="inicio" value="${escapar(estado.periodo.inicio)}" aria-label="De">
+            <span class="modal-busca-filtro-rotulo">até</span>
+            <input type="date" id="modal_busca_ate" class="form-control form-control-sm" data-campo="fim" value="${escapar(estado.periodo.fim)}" aria-label="Até">
+            ${atalhos.length ? `<div class="btn-group btn-group-sm" role="group" aria-label="Atalhos do período">
+                ${atalhos.map((a, i) => `<button type="button" class="btn btn-outline-secondary" data-atalho="${i}" aria-pressed="false">${escapar(a.texto)}</button>`).join("")}
+            </div>` : ""}
+        </div>`);
+    marcarAtalho();
+}
+
+/** Marca o atalho que corresponde às datas escolhidas (nenhum, se o usuário digitou outras). */
+function marcarAtalho() {
+    const atalhos = (estado.base.periodo && estado.base.periodo.atalhos) || [];
+    $("#modal_busca_periodo button[data-atalho]").each(function () {
+        const a = atalhos[parseInt($(this).data("atalho"), 10)] || {};
+        const ativo = (a.inicio || "") === estado.periodo.inicio && (a.fim || "") === estado.periodo.fim;
+        $(this).toggleClass("active", ativo).attr("aria-pressed", String(ativo));
+    });
 }
 
 /** Botões das abas (config.abas), com a aba atual marcada. */
@@ -315,10 +366,11 @@ function selecionar(indice) {
 
 export function abrirBusca(config) {
     criarModal();
-    estado = { base: config, config, aba: 0, registros: [], total: 0, indiceAtivo: -1, ultimaRequisicao: 0, filtros: {}, marcados: new Map() };
+    estado = { base: config, config, aba: 0, registros: [], total: 0, indiceAtivo: -1, ultimaRequisicao: 0, filtros: {}, marcados: new Map(), periodo: { inicio: "", fim: "" } };
     $("#modal_busca_texto").val("");
     usarAba(config.abas ? config.abaInicial || 0 : 0);
     renderizarFiltros(config.filtros || []);
+    renderizarPeriodo(config.periodo);
 
     $("#modal_busca_titulo").text(config.titulo || "Selecionar");
     $("#modal_busca_limpar_texto").prop("hidden", true);
