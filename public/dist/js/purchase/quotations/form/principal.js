@@ -11,6 +11,8 @@ import { itensMenu, ligarAcoesCotacao, gerarOrcamentos, avisar } from "../utils/
 import { desenharMapa, resumoMapa } from "./mapa.js";
 import { abrirGradeRespostas } from "./respostas.js";
 import { htmlLink, ligarLinks } from "./link.js";
+import { desenharItensSemCadastro, ligarItensSemCadastro } from "./sem_cadastro.js";
+import { buscarGrupoProduto, buscarGrupoServico, textoGrupo } from "../../../helpers/buscas/grupo.js";
 
 /*
  * Compras > Cotações: formulário único (create/edit/view) da cotação de compra. Criar/editar: dados, produtos e
@@ -19,6 +21,12 @@ import { htmlLink, ligarLinks } from "./link.js";
  * serviços). A cotação pode ser só de produtos, só de serviços ou mista. Visualizar:
  * fornecedores em cartões com a situação da resposta e "Digitar preços", mapa comparativo com a escolha do fornecedor
  * de cada item, "Marcar menores preços", "Gerar orçamentos", Mais ações e o histórico. API: /cotacoes_compra.
+ *
+ * Itens sem cadastro (decisões de 18/11/2026, api/docs/compras/item_sem_cadastro.md): produto ou serviço que ainda não
+ * existe no cadastro, incluído à mão ou trazido das solicitações (produto sem cadastro "N-12" e serviço com descrição
+ * livre "S-12"); várias solicitações iguais podem ser juntadas num item ("Juntar marcados", somando as quantidades).
+ * Vão no corpo em `itens_sem_cadastro` (com `id` os já gravados); na visualização ficam no card próprio, com a oferta
+ * escolhida, os anexos e "Cadastrar" / "Associar" (form/sem_cadastro.js), e no mapa com a chave "N:<id>".
  */
 
 const urlBase = () => window.base_url || "";
@@ -28,6 +36,7 @@ let cotacao = null;           // GET /cotacoes_compra/:id (view/edit)
 let itens = [];               // [{ produto, nome, unidade, quantidade, data_previsao, solicitacao, solicitante_nome }]
 let servicos = [];            // [{ servico, nome, quantidade, unidade, escopo, local_execucao, data_desejada, solicitacoes: [ids], solicitacoes_info }]
 let fornecedores = [];        // [{ fornecedor, nome, cidade, uf, email, celular, telefone, ... }]
+let semCadastro = [];         // [{ id, tipo P|S, descricao, unidade, grupo, grupo_nome, especificacao, quantidade, data_previsao, solicitacoes: [códigos], solicitacoes_info, anexos }]
 let regras = { decimais_quantidade: 3, decimais_unitario: 4 };
 let setores = [];
 
@@ -318,18 +327,26 @@ async function trazerSolicitacoes() {
     const r = await api_requisicao("GET", `/cotacoes_compra/solicitacoes?filial=${encodeURIComponent(filial)}&cotacao=${cotacao ? cotacao.codigo : 0}`);
     if (!r.ok) { $m.find(".modal-body").html(`<div class="alert alert-warning mb-0">${escapar(r.mensagem || "Não foi possível consultar as solicitações.")}</div>`); return; }
     const jaLigadas = new Set(itens.map((i) => Number(i.solicitacao)).filter(Boolean));
-    const jaLigadasServico = new Set(servicos.flatMap((x) => x.solicitacoes || []).map(Number));
+    const jaLigadasServico = new Set([...servicos.flatMap((x) => x.solicitacoes || []), ...semCadastro.filter((x) => x.tipo === "S").flatMap((x) => x.solicitacoes || [])].map(Number));
+    const jaLigadasN = new Set(semCadastro.filter((x) => x.tipo === "P").flatMap((x) => x.solicitacoes || []).map(Number));
     const disponiveis = r.dados.data.filter((s) => !jaLigadas.has(Number(s.codigo)));
     const servicosDisponiveis = (r.dados.servicos || []).filter((s) => !jaLigadasServico.has(Number(s.codigo)));
-    const marcaveis = disponiveis.length + servicosDisponiveis.filter((s) => !s.nao_cadastrado).length;
-    if (!disponiveis.length && !servicosDisponiveis.length) { $m.find(".modal-body").html('<p class="text-muted mb-0">Nenhuma solicitação de compra ou de serviço aguardando nesta empresa.</p>'); return; }
-    const cartaoServico = (s) => `<label class="border rounded p-2 mb-2 d-flex ${s.nao_cadastrado ? "text-muted" : ""}" style="gap:.6rem;cursor:${s.nao_cadastrado ? "not-allowed" : "pointer"}">
-            <input type="checkbox" class="sol-item mt-1" value="S-${s.codigo}" ${s.nao_cadastrado ? "disabled" : "checked"}>
+    const semCadastroDisponiveis = (r.dados.sem_cadastro || []).filter((s) => !jaLigadasN.has(Number(s.codigo)));
+    const marcaveis = disponiveis.length + servicosDisponiveis.length + semCadastroDisponiveis.length;
+    if (!disponiveis.length && !servicosDisponiveis.length && !semCadastroDisponiveis.length) { $m.find(".modal-body").html('<p class="text-muted mb-0">Nenhuma solicitação de compra ou de serviço aguardando nesta empresa.</p>'); return; }
+    const cartaoServico = (s) => `<label class="border rounded p-2 mb-2 d-flex" style="gap:.6rem;cursor:pointer">
+            <input type="checkbox" class="sol-item mt-1" value="S-${s.codigo}" checked>
             <span class="flex-grow-1"><span class="grid-titulo" style="font-size:inherit">${escapar(s.nao_cadastrado ? s.descricao : `${s.servico} - ${s.descricao}`)}</span>
-                ${s.nao_cadastrado ? ' <span class="badge badge-warning">Serviço não cadastrado</span>' : ""}
+                ${s.nao_cadastrado ? ' <span class="badge badge-warning">Sem cadastro</span>' : ""}
                 <span class="d-block grid-subtitulo">${qtdServico(s.quantidade)} ${escapar(s.unidade || "")} · solicitação S-${s.codigo} de ${dataBr(s.data)}${s.solicitante_nome ? ` · ${escapar(s.solicitante_nome)}` : ""}${s.data_desejada ? ` · para ${dataBr(s.data_desejada)}` : ""}</span>
                 ${textoValido(s.escopo) ? `<span class="d-block small text-muted" style="white-space:pre-line">${escapar(String(s.escopo).slice(0, 300))}</span>` : ""}
-                ${s.nao_cadastrado ? '<span class="d-block small">Associe ao cadastro de serviços em Compras &gt; Solicitações de compra (Mais ações &gt; Associar ao cadastro) para trazê-la.</span>' : ""}</span></label>`;
+                ${s.nao_cadastrado ? '<span class="d-block small">Entra como item sem cadastro: o fornecedor cota pelo escopo e você cadastra ou associa o serviço antes do orçamento.</span>' : ""}</span></label>`;
+    const cartaoSemCadastro = (s) => `<label class="border rounded p-2 mb-2 d-flex" style="gap:.6rem;cursor:pointer">
+            <input type="checkbox" class="sol-item mt-1" value="N-${s.codigo}" checked>
+            <span class="flex-grow-1"><span class="grid-titulo" style="font-size:inherit">${escapar(s.descricao)}</span> <span class="badge badge-warning">Sem cadastro</span>
+                <span class="d-block grid-subtitulo">${qtdTexto(s.quantidade)} ${escapar(s.unidade || "")} · solicitação N-${s.codigo} de ${dataBr(s.data)}${s.solicitante_nome ? ` · ${escapar(s.solicitante_nome)}` : ""}${s.data_expec_receb ? ` · para ${dataBr(s.data_expec_receb)}` : ""}${s.anexos ? ` · ${s.anexos} ${s.anexos === 1 ? "anexo" : "anexos"}` : ""}</span>
+                ${textoValido(s.especificacao) ? `<span class="d-block small text-muted" style="white-space:pre-line">${escapar(String(s.especificacao).slice(0, 300))}</span>` : ""}
+                ${textoValido(s.observacao) ? `<span class="d-block small text-muted">${escapar(s.observacao)}</span>` : ""}</span></label>`;
     $m.find(".modal-body").html(`
         <div class="custom-control custom-checkbox mb-2"><input type="checkbox" class="custom-control-input" id="sol_todas" checked><label class="custom-control-label" for="sol_todas">Marcar todas (${marcaveis})</label></div>
         ${disponiveis.length && servicosDisponiveis.length ? '<h3 class="h6 mt-2">Produtos</h3>' : ""}
@@ -338,19 +355,27 @@ async function trazerSolicitacoes() {
             <span class="flex-grow-1"><span class="grid-titulo" style="font-size:inherit">${escapar(`${s.produto} - ${s.descricao}`)}</span>
                 <span class="d-block grid-subtitulo">${qtdTexto(s.quantidade)} ${escapar(s.unidade || "")} · solicitação ${s.codigo} de ${dataBr(s.data)}${s.solicitante_nome ? ` · ${escapar(s.solicitante_nome)}` : ""}${s.data_expec_receb ? ` · para ${dataBr(s.data_expec_receb)}` : ""}</span>
                 ${textoValido(s.observacao) ? `<span class="d-block small text-muted">${escapar(s.observacao)}</span>` : ""}</span></label>`).join("")}
-        ${servicosDisponiveis.length ? `<h3 class="h6 mt-2">Serviços</h3><p class="small text-muted mb-2">Solicitações do mesmo serviço viram uma linha só, com as quantidades somadas e os escopos juntados.</p>${servicosDisponiveis.map(cartaoServico).join("")}` : ""}`);
+        ${servicosDisponiveis.length ? `<h3 class="h6 mt-2">Serviços</h3><p class="small text-muted mb-2">Solicitações do mesmo serviço viram uma linha só, com as quantidades somadas e os escopos juntados.</p>${servicosDisponiveis.map(cartaoServico).join("")}` : ""}
+        ${semCadastroDisponiveis.length ? `<h3 class="h6 mt-2">Produtos sem cadastro</h3><p class="small text-muted mb-2">Entram como itens sem cadastro (um por solicitação; as de mesma descrição podem ser juntadas).</p>${semCadastroDisponiveis.map(cartaoSemCadastro).join("")}` : ""}`);
     $m.find(".modal-footer").html('<button type="button" class="btn btn-light border" data-dismiss="modal">Cancelar</button><button type="button" class="btn btn-primary" id="sol_adicionar"><i class="fas fa-plus mr-1"></i>Adicionar marcadas</button>');
     $m.on("change", "#sol_todas", function () { $m.find(".sol-item:not(:disabled)").prop("checked", this.checked); });
     $m.on("click", "#sol_adicionar", () => {
         const marcadasTodas = $m.find(".sol-item:checked").map((_, e) => String(e.value)).get();
-        const marcadas = new Set(marcadasTodas.filter((v) => !v.startsWith("S-")).map(Number));
+        const marcadas = new Set(marcadasTodas.filter((v) => !/^[SN]-/.test(v)).map(Number));
         const marcadasServico = new Set(marcadasTodas.filter((v) => v.startsWith("S-")).map((v) => Number(v.slice(2))));
+        const marcadasN = new Set(marcadasTodas.filter((v) => v.startsWith("N-")).map((v) => Number(v.slice(2))));
         const avisos = [];
         let incluidas = 0;
         for (const s of servicosDisponiveis.filter((x) => marcadasServico.has(Number(x.codigo)) && !x.nao_cadastrado)) {
             if (incluirSolicitacaoServico(s)) incluidas++;
         }
         desenharServicos();
+        // Sem cadastro: serviço com descrição livre e produto sem cadastro viram itens sem cadastro
+        lerSemCadastroDaTela();
+        const novos = [];
+        for (const s of servicosDisponiveis.filter((x) => marcadasServico.has(Number(x.codigo)) && x.nao_cadastrado)) { novos.push(semCadastro.length); semCadastro.push(itemDaSolicitacao(s, "S")); incluidas++; }
+        for (const s of semCadastroDisponiveis.filter((x) => marcadasN.has(Number(x.codigo)))) { novos.push(semCadastro.length); semCadastro.push(itemDaSolicitacao(s, "N")); incluidas++; }
+        desenharSemCadastro();
         for (const s of disponiveis.filter((x) => marcadas.has(Number(x.codigo)))) {
             const existente = itens.find((i) => Number(i.produto) === Number(s.produto));
             if (existente && existente.solicitacao) { avisos.push(`${s.produto} - ${s.descricao}: já está na cotação ligada à solicitação ${existente.solicitacao}; a solicitação ${s.codigo} ficou de fora.`); continue; }
@@ -365,6 +390,7 @@ async function trazerSolicitacoes() {
         alterado = alterado || incluidas > 0;
         desenharItens();
         $m.modal("hide");
+        if (novos.length > 1) setTimeout(() => oferecerJuntar(novos), 400);
         if (avisos.length) Swal.fire({ icon: "info", title: `${incluidas} solicitação(ões) incluída(s)`, html: `<ul class="text-left mb-0">${avisos.map((a) => `<li>${escapar(a)}</li>`).join("")}</ul>`, confirmButtonColor: "#758da6" });
         else if (incluidas) toastr["success"](`${incluidas} ${incluidas === 1 ? "solicitação incluída" : "solicitações incluídas"}.`);
     });
@@ -381,7 +407,8 @@ async function receberSolicitacoes() {
         sessionStorage.removeItem("cotacao_compra_solicitacoes");
     } catch (e) { pedido = null; }
     const pedidasServico = new Set(((pedido && Array.isArray(pedido.servicos)) ? pedido.servicos : []).map(Number));
-    if (!pedido || ((!Array.isArray(pedido.codigos) || !pedido.codigos.length) && !pedidasServico.size) || Date.now() - Number(pedido.em || 0) > 10 * 60000) return;
+    const pedidosSemCadastro = pedido && Array.isArray(pedido.itens_sem_cadastro) ? pedido.itens_sem_cadastro : [];
+    if (!pedido || ((!Array.isArray(pedido.codigos) || !pedido.codigos.length) && !pedidasServico.size && !pedidosSemCadastro.length) || Date.now() - Number(pedido.em || 0) > 10 * 60000) return;
     if (pedido.filial) { $("#filial").val(pedido.filial); preencherSetores(); }
     const r = await api_requisicao("GET", `/cotacoes_compra/solicitacoes?filial=${encodeURIComponent($("#filial").val() || "")}&cotacao=0`);
     if (!r.ok) { Swal.fire({ icon: "warning", title: "Solicitações não incluídas", text: r.mensagem || "Use \"Trazer solicitações de compra pendentes\"." }); return; }
@@ -393,13 +420,197 @@ async function receberSolicitacoes() {
     }
     const achadasServico = (r.dados.servicos || []).filter((s) => pedidasServico.has(Number(s.codigo)) && !s.nao_cadastrado);
     achadasServico.forEach(incluirSolicitacaoServico);
-    const achadas = achadasProduto.length + achadasServico.length;
-    const total = pedidas.size + pedidasServico.size;
+    // Produtos sem cadastro e serviços com descrição livre: já vêm no formato do item (um por solicitação)
+    const novos = [];
+    for (const it of pedidosSemCadastro) {
+        novos.push(semCadastro.length);
+        semCadastro.push({
+            ...it, grupo_nome: "", anexos: [], solicitacoes: (it.solicitacoes || []).map(Number),
+            solicitacoes_info: (it.solicitacoes || []).map((c) => ({ codigo: Number(c), numero: `${prefixoSolic(it.tipo)}-${c}` })),
+        });
+    }
+    const achadas = achadasProduto.length + achadasServico.length + pedidosSemCadastro.length;
+    const total = pedidas.size + pedidasServico.size + pedidosSemCadastro.length;
     alterado = achadas > 0;
     desenharItens();
     desenharServicos();
+    desenharSemCadastro();
+    if (novos.length > 1) await oferecerJuntar(novos);
     if (total - achadas) Swal.fire({ icon: "info", title: `${achadas} de ${total} solicitações incluídas`, text: "As demais deixaram de estar aguardando, já entraram em outra cotação ou o serviço não está no cadastro.", confirmButtonColor: "#758da6" });
     else toastr["success"](`${achadas} ${achadas === 1 ? "solicitação incluída" : "solicitações incluídas"}. Agora escolha os fornecedores.`);
+}
+
+// ---------- Itens sem cadastro (criar/editar) ----------
+
+const prefixoSolic = (tipo) => (tipo === "S" ? "S" : "N");
+const normalizar = (t) => String(t || "").trim().toLowerCase().replace(/\s+/g, " ");
+const UNIDADES_PRODUTO = ["UN", "PC", "CX", "KG", "M", "M²", "L", "KIT"];
+
+const seloSolicSc = (i) => (i.solicitacoes || []).map((id) => {
+    const info = (i.solicitacoes_info || []).find((x) => Number(x.codigo) === Number(id)) || {};
+    return `<span class="badge badge-info mr-1" title="Solicitação ${prefixoSolic(i.tipo)}-${id}${info.solicitante_nome ? ` de ${escapar(info.solicitante_nome)}` : ""}">${prefixoSolic(i.tipo)}-${id}</span>`;
+}).join("");
+
+function desenharSemCadastro() {
+    $("#resumo_sem_cadastro").text(semCadastro.length ? `· ${semCadastro.length}` : "");
+    if (modo === "view") {
+        const todos = (cotacao && cotacao.itens_sem_cadastro) || [];
+        $("#card_sem_cadastro").toggleClass("d-none", !todos.length);
+        const abertos = todos.filter((i) => i.situacao === "A").length;
+        $("#resumo_sem_cadastro").text(todos.length ? `· ${abertos ? `${abertos} a cadastrar` : "todos cadastrados"}` : "");
+        $("#lista_sem_cadastro").html(cotacao ? desenharItensSemCadastro(cotacao) : "");
+        return;
+    }
+    $("#sem_cadastro_vazio").toggleClass("d-none", semCadastro.length > 0);
+    $("#btn_juntar_sc").toggleClass("d-none", semCadastro.length < 2);
+    const lista = `<datalist id="unidades_sem_cadastro">${[...new Set([...UNIDADES_PRODUTO, "H", "DIA", "VB"])].map((u) => `<option value="${u}">`).join("")}</datalist>`;
+    $("#lista_sem_cadastro").html(semCadastro.map((i, n) => {
+        const servico = i.tipo === "S";
+        const casas = servico ? 2 : regras.decimais_quantidade;
+        return `<div class="item-cotacao" data-sc="${n}">
+            <div class="sc-cabecalho">
+                <label class="mb-0 d-flex align-items-center" style="gap:.4rem"><input type="checkbox" class="sc-marcar" ${i._marcado ? "checked" : ""} aria-label="Marcar para juntar">
+                    <span class="font-weight-bold">${servico ? "Serviço" : "Produto"} sem cadastro ${n + 1}</span></label>
+                <span>${seloSolicSc(i)}${i.anexos && i.anexos.length ? ` <span class="badge badge-light border" title="Anexos do item e das solicitações"><i class="fas fa-paperclip"></i> ${i.anexos.length}</span>` : ""}
+                    <button type="button" class="btn btn-sm btn-light border sc-remover ml-1" title="Retirar da cotação"><i class="fas fa-trash-alt text-danger"></i></button></span>
+            </div>
+            <div class="row">
+                <div class="col-12 col-lg-6"><div class="form-group">
+                    <label for="sc_descricao_${n}" class="obrigatorio">Descrição</label>
+                    <input type="text" id="sc_descricao_${n}" class="form-control sc-campo" data-campo="descricao" maxlength="255" value="${escapar(i.descricao)}" placeholder="${servico ? "Ex.: instalação de suportes de TV" : "Ex.: TV 50 polegadas 4K"}">
+                </div></div>
+                <div class="col-6 col-lg-2"><div class="form-group">
+                    <label for="sc_quantidade_${n}" class="obrigatorio">Quantidade</label>
+                    <input type="text" id="sc_quantidade_${n}" class="form-control text-right sc-campo" data-campo="quantidade" inputmode="decimal" value="${i.quantidade ? (parseFloat(i.quantidade) || 0).toLocaleString("pt-BR", { maximumFractionDigits: casas }) : ""}">
+                </div></div>
+                <div class="col-6 col-lg-2"><div class="form-group">
+                    <label for="sc_unidade_${n}" class="obrigatorio">Unidade</label>
+                    <input type="text" id="sc_unidade_${n}" class="form-control sc-campo" data-campo="unidade" maxlength="10" list="unidades_sem_cadastro" value="${escapar(i.unidade || "")}">
+                </div></div>
+                <div class="col-12 col-lg-2"><div class="form-group">
+                    <label for="sc_data_${n}">Para quando</label>
+                    <input type="date" id="sc_data_${n}" class="form-control sc-campo" data-campo="data_previsao" value="${escapar(i.data_previsao || "")}">
+                </div></div>
+                <div class="col-12 col-lg-4"><div class="form-group">
+                    <label for="sc_grupo_${n}">Grupo</label>
+                    <div class="input-group">
+                        <span id="sc_grupo_${n}" class="form-control text-truncate sc-grupo" tabindex="0" role="button">${i.grupo ? escapar(i.grupo_nome || `Grupo ${i.grupo}`) : '<span class="text-muted">Não informado</span>'}</span>
+                        <div class="input-group-append"><button type="button" class="btn btn-default sc-grupo" title="Escolher o grupo"><i class="fa fa-search"></i></button></div>
+                    </div>
+                </div></div>
+                <div class="col-12 col-lg-8"><div class="form-group">
+                    <label for="sc_especificacao_${n}">${servico ? "Escopo (o que o fornecedor deve fazer)" : "Especificação"}</label>
+                    <textarea id="sc_especificacao_${n}" class="form-control sc-campo" data-campo="especificacao" rows="2" maxlength="${servico ? 20000 : 5000}">${escapar(i.especificacao || "")}</textarea>
+                    <div class="ajuda">O fornecedor vê a descrição e ${servico ? "o escopo" : "a especificação"} no link e diz o que oferece (marca, modelo, descrição).</div>
+                </div></div>
+            </div>
+        </div>`;
+    }).join("") + lista);
+}
+
+/** Item sem cadastro a partir de uma solicitação (produto sem cadastro "N" ou serviço com descrição livre "S"). */
+function itemDaSolicitacao(s, tipo) {
+    const servico = tipo === "S";
+    return {
+        tipo: servico ? "S" : "P", descricao: servico ? (s.descricao_livre || s.descricao || "") : (s.descricao || ""), unidade: s.unidade || "",
+        grupo: servico ? 0 : (Number(s.grupo) || 0), grupo_nome: "", especificacao: servico ? (s.escopo || "") : (s.especificacao || ""),
+        quantidade: Number(s.quantidade) || 0, data_previsao: (servico ? s.data_desejada : s.data_expec_receb) || "",
+        solicitacoes: [Number(s.codigo)], solicitacoes_info: [{ codigo: Number(s.codigo), numero: `${servico ? "S" : "N"}-${s.codigo}`, solicitante_nome: s.solicitante_nome || "" }],
+        anexos: [],
+    };
+}
+
+/**
+ * Junta itens sem cadastro do mesmo tipo num só (como a API faz em `juntar`): descrição e unidade do primeiro, grupo comum,
+ * especificações com a origem, quantidades somadas, a menor data e todas as solicitações. Devolve o aviso de unidades ou "".
+ */
+function juntarIndices(indices) {
+    const lista = indices.map((n) => semCadastro[n]);
+    const [primeiro] = lista;
+    const servico = primeiro.tipo === "S";
+    const unidades = [...new Set(lista.map((i) => String(i.unidade || "").trim().toUpperCase()).filter(Boolean))];
+    const grupos = [...new Set(lista.map((i) => Number(i.grupo) || 0).filter(Boolean))];
+    const datas = lista.map((i) => i.data_previsao).filter(Boolean).sort();
+    const origem = (i, k) => ((i.solicitacoes || []).length ? (i.solicitacoes || []).map((c) => `${prefixoSolic(i.tipo)}-${c}`).join(", ") : `item ${indices[k] + 1}`);
+    const especs = lista.map((i, k) => ({ i, k })).filter(({ i }) => String(i.especificacao || "").trim());
+    const casas = servico ? 100 : 1e6;
+    const juntado = {
+        ...primeiro,
+        grupo: grupos.length === 1 ? grupos[0] : 0,
+        grupo_nome: grupos.length === 1 ? (lista.find((i) => Number(i.grupo) === grupos[0]) || {}).grupo_nome || "" : "",
+        especificacao: especs.length <= 1 ? (especs[0] ? especs[0].i.especificacao : "")
+            : especs.map(({ i, k }) => (/^Solicitaç(ão|ões) /.test(i.especificacao) ? i.especificacao : `Solicitação ${origem(i, k)}: ${String(i.especificacao).trim()}`)).join("\n\n"),
+        quantidade: Math.round(lista.reduce((t, i) => t + (Number(i.quantidade) || 0), 0) * casas) / casas,
+        data_previsao: datas[0] || "",
+        solicitacoes: [...new Set(lista.flatMap((i) => i.solicitacoes || []))],
+        solicitacoes_info: lista.flatMap((i) => i.solicitacoes_info || []),
+        anexos: lista.flatMap((i) => i.anexos || []),
+        _marcado: false,
+    };
+    // O primeiro já gravado (com id) mantém as ofertas e os anexos; os outros gravados são retirados ao salvar
+    juntado.id = (lista.find((i) => i.id) || {}).id;
+    const fora = new Set(indices);
+    semCadastro = semCadastro.filter((_, n) => !fora.has(n) || n === indices[0]);
+    semCadastro[semCadastro.indexOf(primeiro)] = juntado;
+    return unidades.length > 1 ? `As unidades eram diferentes (${unidades.join(", ")}): confira a quantidade, que foi somada na unidade ${primeiro.unidade}.` : "";
+}
+
+/** "Juntar marcados" (botão). */
+async function juntarMarcados() {
+    lerSemCadastroDaTela();
+    const indices = semCadastro.map((i, n) => (i._marcado ? n : -1)).filter((n) => n >= 0);
+    if (indices.length < 2) { Swal.fire({ icon: "info", title: "Marque dois ou mais itens", text: "Marque os itens iguais (a caixa ao lado do nome) e use \"Juntar marcados\".", confirmButtonColor: "#758da6" }); return; }
+    if (new Set(indices.map((n) => semCadastro[n].tipo)).size > 1) { Swal.fire({ icon: "warning", title: "Tipos diferentes", text: "Junte só produtos com produtos ou serviços com serviços.", confirmButtonColor: "#758da6" }); return; }
+    const gravados = indices.slice(1).filter((n) => semCadastro[n].id).length;
+    const r = await Swal.fire({
+        icon: "question", title: `Juntar ${indices.length} itens num só?`, confirmButtonColor: "#375265",
+        html: `<p class="text-left">Fica um item com a descrição de "${escapar(semCadastro[indices[0]].descricao)}", as quantidades somadas e todas as solicitações.</p>${gravados ? '<p class="text-left small text-warning mb-0">As ofertas e os anexos dos outros itens já gravados são apagados ao salvar.</p>' : ""}`,
+        showCancelButton: true, confirmButtonText: "Juntar", cancelButtonText: "Voltar",
+    });
+    if (!r.isConfirmed) return;
+    const aviso = juntarIndices(indices);
+    alterado = true;
+    desenharSemCadastro();
+    if (aviso) Swal.fire({ icon: "info", title: "Itens juntados", text: aviso, confirmButtonColor: "#758da6" });
+}
+
+/** Depois de trazer solicitações: junta as novas iguais (mesmo tipo e descrição) se o usuário quiser. */
+async function oferecerJuntar(novos) {
+    const grupos = new Map();
+    for (const n of novos) {
+        const k = `${semCadastro[n].tipo}|${normalizar(semCadastro[n].descricao)}`;
+        grupos.set(k, [...(grupos.get(k) || []), n]);
+    }
+    const repetidos = [...grupos.values()].filter((g) => g.length > 1);
+    if (!repetidos.length) return;
+    const r = await Swal.fire({
+        icon: "question", title: "Juntar as solicitações iguais?", confirmButtonColor: "#375265",
+        html: `<p class="text-left">Estas solicitações sem cadastro têm a mesma descrição:</p><ul class="text-left small">${repetidos.map((g) => `<li><b>${escapar(semCadastro[g[0]].descricao)}</b>: ${g.map((n) => semCadastro[n].solicitacoes.map((c) => `${prefixoSolic(semCadastro[n].tipo)}-${c}`).join(", ")).join(", ")}</li>`).join("")}</ul>
+            <p class="text-left small text-muted mb-0">Juntas, viram um item só com as quantidades somadas (o fornecedor cota uma vez).</p>`,
+        showCancelButton: true, confirmButtonText: "Juntar", cancelButtonText: "Deixar separadas",
+    });
+    if (!r.isConfirmed) return;
+    // Do último grupo para o primeiro, para os índices continuarem valendo
+    const avisos = [];
+    for (const g of repetidos.sort((a, b) => b[0] - a[0])) { const a = juntarIndices(g); if (a) avisos.push(a); }
+    desenharSemCadastro();
+    if (avisos.length) Swal.fire({ icon: "info", title: "Solicitações juntadas", html: avisos.map(escapar).join("<br>"), confirmButtonColor: "#758da6" });
+}
+
+function lerSemCadastroDaTela() {
+    semCadastro.forEach((i, n) => {
+        const $c = $(`#lista_sem_cadastro .item-cotacao[data-sc="${n}"]`);
+        if (!$c.length) return;
+        i._marcado = $c.find(".sc-marcar").is(":checked");
+    });
+}
+
+function adicionarSemCadastro(tipo) {
+    lerSemCadastroDaTela();
+    semCadastro.push({ tipo, descricao: "", unidade: tipo === "S" ? "UN" : "UN", grupo: 0, grupo_nome: "", especificacao: "", quantidade: 1, data_previsao: "", solicitacoes: [], solicitacoes_info: [], anexos: [] });
+    alterado = true;
+    desenharSemCadastro();
+    $(`#sc_descricao_${semCadastro.length - 1}`).trigger("focus");
 }
 
 // ---------- Fornecedores ----------
@@ -590,7 +801,11 @@ async function gravarVencedores(vencedores) {
 
 function ligarVisualizacao() {
     // Item do mapa: produto ({ produto }) ou serviço ({ servico }), pelos atributos data-tipo e data-codigo
-    const itemDe = (el) => ($(el).data("tipo") === "S" ? { servico: Number($(el).data("codigo")) } : { produto: Number($(el).data("codigo")) });
+    const itemDe = (el) => {
+        const tipo = $(el).data("tipo");
+        const codigo = Number($(el).data("codigo"));
+        return tipo === "N" ? { sem_cadastro: codigo } : (tipo === "S" ? { servico: codigo } : { produto: codigo });
+    };
     $("#mapa_conteudo").on("change", ".mc-radio", function () {
         gravarVencedores([{ ...itemDe(this), fornecedor: Number($(this).data("fornecedor")) }]);
     });
@@ -602,7 +817,7 @@ function ligarVisualizacao() {
         e.preventDefault();
         const fornecedor = Number($(this).data("fornecedor"));
         const lista = cotacao.mapa.itens.filter((i) => i.ofertas[fornecedor] && i.ofertas[fornecedor].cotado)
-            .map((i) => (i.tipo === "S" ? { servico: i.servico, fornecedor } : { produto: i.produto, fornecedor }));
+            .map((i) => (i.sem_cadastro ? { sem_cadastro: i.sem_cadastro, fornecedor } : (i.tipo === "S" ? { servico: i.servico, fornecedor } : { produto: i.produto, fornecedor })));
         gravarVencedores(lista);
     });
     $("#btn_marcar_menores").on("click", async () => {
@@ -623,6 +838,7 @@ function ligarVisualizacao() {
     });
     ligarAcoesCotacao({ alterou: () => recarregar(), excluiu: () => { location.href = `${urlBase()}/purchase/quotations`; } });
     ligarLinks({ obterCotacao: () => cotacao, recarregar });
+    ligarItensSemCadastro({ obterCotacao: () => cotacao, recarregar });
 }
 
 /** Resposta de um fornecedor sem edição (cotação fechada ou com orçamento gerado). */
@@ -637,9 +853,11 @@ function mostrarResposta(codigo) {
         ${linha("Condição", escapar(r.condicao_pagamento))}${linha("Frete", r.tipo_frete ? `${r.tipo_frete === "C" ? "CIF" : "FOB"}${r.valor_frete ? ` · ${moeda(r.valor_frete)}` : ""}` : "")}
         ${linha("Validade", dataBr(r.validade_proposta))}${linha("Prazo de entrega", r.prazo_entrega_dias ? `${r.prazo_entrega_dias} dias` : "")}${linha("Observação", escapar(r.observacao))}
         <div class="table-responsive mt-2"><table class="table table-sm grid-padrao mb-0"><thead><tr><th>Item</th><th class="text-right">Preço</th><th class="text-right">IPI</th><th>Marca</th></tr></thead><tbody>
-        ${cotacao.itens.map((i) => { const o = ofertas.find((x) => x.tipo !== "S" && x.produto === i.produto) || {}; return `<tr><td>${escapar(i.nome || i.descricao)}</td>
+        ${cotacao.itens.map((i) => { const o = ofertas.find((x) => x.tipo !== "S" && !x.sem_cadastro && x.produto === i.produto) || {}; return `<tr><td>${escapar(i.nome || i.descricao)}</td>
             <td class="text-right">${o.disponivel === "N" ? "não tem" : (o.preco ? moeda(o.preco) : "—")}</td><td class="text-right">${o.perc_ipi ? `${o.perc_ipi}%` : ""}</td><td>${escapar(o.marca || "")}</td></tr>`; }).join("")}
-        ${(cotacao.servicos || []).map((s) => { const o = ofertas.find((x) => x.tipo === "S" && x.servico === s.servico) || {}; return `<tr><td>${escapar(s.descricao)} <span class="badge badge-light border">serviço</span>${o.prazo_entrega_dias ? `<div class="grid-subtitulo">execução em ${o.prazo_entrega_dias} dias</div>` : ""}</td>
+        ${(cotacao.itens_sem_cadastro || []).filter((i) => i.situacao === "A").map((i) => { const o = ofertas.find((x) => x.sem_cadastro === i.id) || {}; return `<tr><td>${escapar(i.descricao)} <span class="badge badge-warning">sem cadastro</span>${[o.modelo ? `modelo ${escapar(o.modelo)}` : "", o.descricao_oferta ? escapar(o.descricao_oferta) : ""].filter(Boolean).map((t) => `<div class="grid-subtitulo">${t}</div>`).join("")}</td>
+            <td class="text-right">${o.disponivel === "N" ? "não tem" : (o.preco ? moeda(o.preco) : "—")}</td><td class="text-right">${o.perc_ipi ? `${o.perc_ipi}%` : ""}</td><td>${escapar(o.marca || "")}</td></tr>`; }).join("")}
+        ${(cotacao.servicos || []).map((s) => { const o = ofertas.find((x) => x.tipo === "S" && !x.sem_cadastro && x.servico === s.servico) || {}; return `<tr><td>${escapar(s.descricao)} <span class="badge badge-light border">serviço</span>${o.prazo_entrega_dias ? `<div class="grid-subtitulo">execução em ${o.prazo_entrega_dias} dias</div>` : ""}</td>
             <td class="text-right">${o.disponivel === "N" ? "não faz" : (o.preco ? moeda(o.preco) : "—")}</td><td></td><td>${escapar(o.observacao || "")}</td></tr>`; }).join("")}
         </tbody></table></div>`);
 }
@@ -652,6 +870,7 @@ function desenharCabecalhoVisualizacao() {
     if (cotacao.situacao === "RE") avisos.push(`<i class="fas fa-ban mr-1"></i>Cancelada${cotacao.cancelada_em ? ` em ${dataHoraBr(cotacao.cancelada_em)}` : ""}${cotacao.cancelada_por_nome ? ` por ${escapar(cotacao.cancelada_por_nome)}` : ""}${cotacao.motivo_cancelamento ? `: ${escapar(cotacao.motivo_cancelamento)}` : ""}. Use <b>Mais ações &gt; Reabrir</b> para voltar a usá-la.`);
     if (cotacao.situacao === "AP") avisos.push('<i class="fas fa-check-circle mr-1 text-success"></i>Aprovada: os orçamentos foram gerados. Para mudar preços ou escolhas, use <b>Mais ações &gt; Reabrir</b>.');
     if (cotacao.orcamentos.length) avisos.push(`Orçamentos gerados: ${cotacao.orcamentos.map((o) => `<a href="${urlBase()}/purchase/purchase_quotes/view/${o.codigo}">${o.codigo}</a> (${escapar(o.nome)})`).join(", ")}.`);
+    if (cotacao.pendentes_cadastro && cotacao.situacao === "EA") avisos.push(`<i class="fas fa-exclamation-triangle mr-1 text-warning"></i>${cotacao.pendentes_cadastro === 1 ? "1 item sem cadastro precisa" : `${cotacao.pendentes_cadastro} itens sem cadastro precisam`} ser cadastrado(s) ou associado(s) antes de gerar o orçamento do fornecedor escolhido. <a href="#itens_sem_cadastro" class="ir-sem-cadastro" style="color:inherit;text-decoration:underline">Ver os itens sem cadastro</a>.`);
     if (!cotacao.filial) avisos.push('<i class="fas fa-exclamation-triangle mr-1 text-warning"></i>Cotação sem empresa (feita no SAX desktop): escolha a empresa em <b>Editar</b> antes de gerar orçamentos.');
     $("#aviso_situacao").toggleClass("d-none", !avisos.length).html(avisos.join("<br>"));
     $("#btn_editar").toggleClass("d-none", cotacao.situacao !== "EA");
@@ -675,6 +894,10 @@ function preencher(c) {
     itens = c.itens.map((i) => ({ ...i, nome: i.descricao }));
     servicos = (c.servicos || []).map((s) => ({ ...s, nome: s.descricao, solicitacoes: [...(s.solicitacoes || [])], solicitacoes_info: [...(s.solicitacoes_info || [])] }));
     fornecedores = c.fornecedores.map((f) => ({ ...f }));
+    // Só os abertos entram na edição (os já cadastrados são itens normais da cotação)
+    semCadastro = (c.itens_sem_cadastro || []).filter((i) => i.situacao === "A").map((i) => ({
+        ...i, grupo_nome: i.grupo ? `${i.grupo} - ${i.grupo_nome || ""}` : "", solicitacoes: [...(i.solicitacoes || [])].map(Number), solicitacoes_info: [...(i.solicitacoes_info || [])], anexos: [...(i.anexos || [])],
+    }));
 }
 
 async function recarregar() {
@@ -694,6 +917,7 @@ async function recarregar() {
     }
     desenharItens();
     desenharServicos();
+    desenharSemCadastro();
     desenharFornecedores();
     alterado = false;
     return true;
@@ -710,7 +934,13 @@ function validar() {
     if (!$("#comprador_id").val()) marcar("#comprador-texto", "Comprador");
     if (!$("#prazo_resposta").val()) marcar("#prazo_resposta", "Prazo para resposta");
     if (!$("#setor").val()) marcar("#setor", "Setor de estoque");
-    if (!itens.length && !servicos.length) erros.push("Ao menos um produto ou um serviço");
+    if (!itens.length && !servicos.length && !semCadastro.length) erros.push("Ao menos um produto ou um serviço");
+    semCadastro.forEach((i, n) => {
+        const r = `Item sem cadastro ${n + 1}`;
+        if (!String(i.descricao || "").trim()) marcar(`#sc_descricao_${n}`, `${r}: descrição`);
+        if (!String(i.unidade || "").trim()) marcar(`#sc_unidade_${n}`, `${r}: unidade`);
+        if (!(Number(i.quantidade) > 0)) marcar(`#sc_quantidade_${n}`, `${r}: quantidade maior que zero`);
+    });
     itens.forEach((i, n) => { if (!(Number(i.quantidade) > 0)) marcar(`#item_quantidade_${n}`, `Quantidade de ${i.nome}`); });
     servicos.forEach((s, n) => { if (!(Number(s.quantidade) > 0)) marcar(`#servico_quantidade_${n}`, `Quantidade de ${s.nome}`); });
     if (erros.length) {
@@ -733,6 +963,12 @@ async function salvar() {
             data_desejada: s.data_desejada || "", solicitacoes: s.solicitacoes || [],
         })),
         fornecedores: fornecedores.map((f) => ({ fornecedor: f.fornecedor })),
+        // Itens sem cadastro abertos: com id os já gravados (mantêm ofertas e anexos); o que não vier é retirado
+        itens_sem_cadastro: semCadastro.map((i) => ({
+            ...(i.id ? { id: i.id } : {}), tipo: i.tipo, descricao: String(i.descricao || "").trim(), unidade: String(i.unidade || "").trim(), grupo: Number(i.grupo) || 0,
+            especificacao: String(i.especificacao || "").trim(), quantidade: Number(i.quantidade) || 0, data_previsao: i.data_previsao || "",
+            solicitacoes: (i.solicitacoes || []).map((c) => `${prefixoSolic(i.tipo)}-${c}`),
+        })),
     };
     if (!corpo.fornecedores.length) {
         const r = await Swal.fire({ icon: "question", title: "Sem fornecedores", text: "A cotação ainda não tem fornecedores. Salvar assim mesmo e incluir depois?", showCancelButton: true, confirmButtonText: "Salvar", cancelButtonText: "Voltar", confirmButtonColor: "#375265" });
@@ -765,6 +1001,7 @@ export async function iniciarFormulario(modoTela) {
             }
             desenharItens();
             desenharServicos();
+            desenharSemCadastro();
             desenharFornecedores();
             await receberSolicitacoes();
         } else {
@@ -779,7 +1016,7 @@ export async function iniciarFormulario(modoTela) {
 
         if (leitura) {
             ligarVisualizacao();
-            if (["#mapa", "#fornecedores"].includes(location.hash)) setTimeout(() => document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "smooth" }), 300);
+            if (["#mapa", "#fornecedores", "#itens_sem_cadastro"].includes(location.hash)) setTimeout(() => document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "smooth" }), 300);
             return;
         }
 
@@ -808,6 +1045,48 @@ export async function iniciarFormulario(modoTela) {
             alterado = true;
         });
         $("#btn_solicitacoes").on("click", trazerSolicitacoes);
+        $("#btn_adicionar_sc_produto").on("click", () => adicionarSemCadastro("P"));
+        $("#btn_adicionar_sc_servico").on("click", () => adicionarSemCadastro("S"));
+        $("#btn_juntar_sc").on("click", juntarMarcados);
+        const $sc = $("#lista_sem_cadastro");
+        const indiceSc = (el) => Number($(el).closest(".item-cotacao").data("sc"));
+        $sc.on("change", ".sc-campo", function () {
+            const i = semCadastro[indiceSc(this)];
+            const campo = $(this).data("campo");
+            if (campo === "quantidade") {
+                const casas = i.tipo === "S" ? 2 : regras.decimais_quantidade;
+                i.quantidade = Math.round(numeroDigitado($(this).val()) * 10 ** casas) / 10 ** casas;
+                $(this).val(i.quantidade ? i.quantidade.toLocaleString("pt-BR", { maximumFractionDigits: casas }) : "");
+            } else {
+                i[campo] = $(this).val();
+            }
+            alterado = true;
+        });
+        $sc.on("change", ".sc-marcar", function () { semCadastro[indiceSc(this)]._marcado = this.checked; });
+        $sc.on("click", ".sc-remover", async function () {
+            const n = indiceSc(this);
+            const i = semCadastro[n];
+            if (i.id || (i.solicitacoes || []).length) {
+                const r = await Swal.fire({
+                    icon: "warning", title: "Retirar este item da cotação?", confirmButtonColor: "#dc2626", showCancelButton: true, confirmButtonText: "Retirar", cancelButtonText: "Voltar",
+                    text: `${i.id ? "Ao salvar, as ofertas dos fornecedores e os anexos do item são apagados. " : ""}${(i.solicitacoes || []).length ? "As solicitações dele voltam a ficar livres para outra cotação." : ""}`,
+                });
+                if (!r.isConfirmed) return;
+            }
+            lerSemCadastroDaTela();
+            semCadastro.splice(n, 1);
+            alterado = true;
+            desenharSemCadastro();
+        });
+        $sc.on("click", ".sc-grupo", function () {
+            const n = indiceSc(this);
+            const i = semCadastro[n];
+            (i.tipo === "S" ? buscarGrupoServico : buscarGrupoProduto)({
+                aoSelecionar: (g) => { lerSemCadastroDaTela(); Object.assign(semCadastro[n], { grupo: Number(g.codigo), grupo_nome: textoGrupo(g) }); alterado = true; desenharSemCadastro(); },
+                aoLimpar: () => { lerSemCadastroDaTela(); Object.assign(semCadastro[n], { grupo: 0, grupo_nome: "" }); alterado = true; desenharSemCadastro(); },
+                temValor: () => !!semCadastro[n].grupo,
+            });
+        });
         $("#btn_adicionar_fornecedor").on("click", buscarFornecedor);
         $("#btn_sugerir_fornecedores").on("click", sugerirFornecedores);
         $("#lista_itens").on("click", ".item-remover", function () {

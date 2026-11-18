@@ -34,6 +34,7 @@ const ROTAS = [
   { rota: 'general/anp_table', modulo: 1, nome: 'Tabela ANP' },
   { rota: 'general/birthdays', modulo: 1, nome: 'Aniversariantes' },
   { rota: 'general/boxes', modulo: 1, nome: 'Caixas / carrinhos' },
+  { rota: 'general/standard_boxes', modulo: 1, nome: 'Caixas padronizadas' },
   { rota: 'general/brands', modulo: 1, nome: 'Marcas' },
   { rota: 'general/camex', modulo: 1, nome: 'Tabela Camex' },
   { rota: 'general/categories', modulo: 1, nome: 'Categorias' },
@@ -160,6 +161,7 @@ const ROTAS = [
   { rota: 'realty/properties', modulo: 8, nome: 'Imóveis' },
   { rota: 'realty/expired_leases', modulo: 8, nome: 'Contratos de locação vencidos' },
   { rota: 'realty/store_billings', modulo: 8, nome: 'Faturamento de loja' },
+  { rota: 'realty/lease_orders', modulo: 8, nome: 'Ordens de faturamento de aluguel' },
   { rota: 'realty/rent_adjustments', modulo: 8, nome: 'Reajuste anual de aluguel' },
 
   // ---- Módulo 9 · PPCP ----
@@ -186,6 +188,7 @@ const ROTAS = [
 const FORA_DO_TESTE = [
   { rota: 'financial/conciliations', modulo: 3, nome: 'Conciliação bancária', motivo: 'tela de operação com três abas (extrato, lançamentos e saldos); no celular o extrato vira cartões' },
   { rota: 'financial/card_reconciliation', modulo: 3, nome: 'Conciliação de cartões', motivo: 'tela de operação (prévia da conciliação dos cartões com a adquirente, montada de uma vez)' },
+  { rota: 'financial/marketplace_reconciliation', modulo: 3, nome: 'Conciliação marketplace', motivo: 'tela de operação (vendas do relatório de liberações do Mercado Pago montadas de uma vez por conta e período, sem colunas escolhidas nem filtro avançado)' },
   { rota: 'purchase/stock_movement', modulo: 2, nome: 'Movimentação de Estoque', motivo: 'consulta por produto (o filtro principal é o modal de busca do produto)' },
   { rota: 'financial/approval_levels', modulo: 3, nome: 'Alçadas de aprovação', motivo: 'configuração em seis abas, cada uma com a sua grid (não é uma listagem única)' },
   { rota: 'financial/cash_flow', modulo: 3, nome: 'Fluxo de caixa', motivo: 'relatório (grade montada por período, sem DataTables)' },
@@ -205,6 +208,7 @@ const FORA_DO_TESTE = [
   { rota: 'crm/customers', modulo: 6, nome: 'Segmentação de clientes', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
   { rota: 'crm/payables', modulo: 6, nome: 'Contas a pagar', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
   { rota: 'crm/products', modulo: 6, nome: 'Segmentação de produtos', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
+  { rota: 'crm/grades', modulo: 6, nome: 'Segmentação de grade', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
   { rota: 'crm/profitability', modulo: 6, nome: 'Lucratividade de pedidos', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
   { rota: 'crm/purchase_orders', modulo: 6, nome: 'Pedidos de compra', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
   { rota: 'crm/receivables', modulo: 6, nome: 'Contas a receber', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },

@@ -68,6 +68,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
                             <option value="" selected>Todos</option>
                             <option value="P">Produtos</option>
                             <option value="S">Serviços</option>
+                            <option value="N" data-rotulo="Sem cadastro">Produtos sem cadastro</option>
                         </select>
                     </div>
                     <div class="form-group">

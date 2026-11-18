@@ -22,7 +22,7 @@ $mensagens = [
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap">
-    <link rel="stylesheet" href="../dist/css/cotacao_fornecedor.css?v=1">
+    <link rel="stylesheet" href="../dist/css/cotacao_fornecedor.css?v=2">
 </head>
 <body>
 <?php if ($estado === 'ok'): ?>
@@ -33,7 +33,7 @@ $mensagens = [
         </div>
     </main>
     <noscript><div class="cf"><div class="cf-card cf-aviso">Ative o JavaScript do navegador para responder a cotação.</div></div></noscript>
-    <script type="module" src="../dist/js/cotacao_fornecedor/pagina.js?v=2"></script>
+    <script type="module" src="../dist/js/cotacao_fornecedor/pagina.js?v=3"></script>
 <?php else: [$titulo, $texto] = $mensagens[$estado] ?? $mensagens['invalido']; ?>
     <main class="cf">
         <div class="cf-card cf-fim">

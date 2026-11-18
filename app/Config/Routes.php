@@ -435,6 +435,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('boxes/view/(:num)', 'Boxes::view/$1');
         $routes->get('boxes/history/(:num)', 'Boxes::history/$1');
         $routes->get('boxes/exportar/(:alpha)', 'Boxes::exportar/$1');
+        // Vendas > Cadastros > Caixas padronizadas (caixa de cada volume na conferência do SAX Separação; 1036)
+        $routes->get('standard_boxes', 'Standard_boxes::index');
+        $routes->get('standard_boxes/create', 'Standard_boxes::create');
+        $routes->get('standard_boxes/edit/(:num)', 'Standard_boxes::edit/$1');
+        $routes->get('standard_boxes/view/(:num)', 'Standard_boxes::view/$1');
+        $routes->get('standard_boxes/exportar/(:alpha)', 'Standard_boxes::exportar/$1');
     });
 
     $routes->group('financial', ["namespace" => "App\Controllers\Financial"], function($routes) {
@@ -665,6 +671,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('card_reconciliation', 'Card_reconciliation::index');
         $routes->get('card_reconciliation/exportar/(:alpha)', 'Card_reconciliation::exportar/$1');
 
+        // Conciliação marketplace (Mercado Livre: relatório de liberações do Mercado Pago)
+        $routes->get('marketplace_reconciliation', 'Marketplace_reconciliation::index');
+        $routes->get('marketplace_reconciliation/exportar/(:alpha)', 'Marketplace_reconciliation::exportar/$1');
+
         $routes->get('dre_variables', 'Dre_variables::index');
         $routes->get('dre_variables/create', 'Dre_variables::create');
         $routes->get('dre_variables/edit/(:num)', 'Dre_variables::edit/$1');
@@ -714,6 +724,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('purchase_requests/view/(:num)', 'Purchase_requests::view/$1');
         $routes->get('purchase_requests/servico/edit/(:num)', 'Purchase_requests::editServico/$1');
         $routes->get('purchase_requests/servico/view/(:num)', 'Purchase_requests::viewServico/$1');
+        $routes->get('purchase_requests/sem_cadastro/edit/(:num)', 'Purchase_requests::editSemCadastro/$1');
+        $routes->get('purchase_requests/sem_cadastro/view/(:num)', 'Purchase_requests::viewSemCadastro/$1');
         $routes->get('purchase_requests/exportar/(:alpha)', 'Purchase_requests::exportar/$1');
         // Necessidade de compra (060): listagem calculada na API, prévia e ações em lote
         $routes->get('purchase_needs', 'Purchase_needs::index');
@@ -906,6 +918,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('customers', 'Customers::index');
         $routes->get('products', 'Products::index');
         $routes->get('products/exportar/(:alpha)', 'Products::exportar/$1');
+        $routes->get('grades', 'Grades::index');
+        $routes->get('grades/exportar/(:alpha)', 'Grades::exportar/$1');
         $routes->get('customers/exportar/(:alpha)', 'Customers::exportar/$1');
         $routes->get('regions', 'Regions::index');
         $routes->get('regions/exportar/(:alpha)', 'Regions::exportar/$1');
@@ -971,6 +985,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('store_billings/edit/(:num)', 'Store_billings::edit/$1');
         $routes->get('store_billings/view/(:num)', 'Store_billings::view/$1');
         $routes->get('store_billings/exportar/(:alpha)', 'Store_billings::exportar/$1');
+        $routes->get('lease_orders', 'Lease_orders::index');
+        $routes->get('lease_orders/create', 'Lease_orders::create');
+        $routes->get('lease_orders/edit/(:num)', 'Lease_orders::edit/$1');
+        $routes->get('lease_orders/view/(:num)', 'Lease_orders::view/$1');
+        $routes->get('lease_orders/exportar/(:alpha)', 'Lease_orders::exportar/$1');
         $routes->get('lease_extras/exportar/(:alpha)', 'Lease_extras::exportar/$1');
         $routes->get('expired_leases', 'Expired_leases::index');
         $routes->get('expired_leases/exportar/(:alpha)', 'Expired_leases::exportar/$1');
@@ -1024,6 +1043,8 @@ $routes->post('cotacao/rascunho', 'CotacaoFornecedor::rascunho');
 $routes->post('cotacao/enviar', 'CotacaoFornecedor::enviar');
 $routes->post('cotacao/recusar', 'CotacaoFornecedor::recusar');
 $routes->post('cotacao/anexo', 'CotacaoFornecedor::anexo');
+$routes->post('cotacao/anexo_enviar', 'CotacaoFornecedor::anexoEnviar');
+$routes->post('cotacao/anexo_excluir', 'CotacaoFornecedor::anexoExcluir');
 $routes->get('cotacao/(:segment)', 'CotacaoFornecedor::index/$1');
 
 // Módulos contratados à parte instalados ao lado do front (App\Libraries\ModulosInstalados): os arquivos estáticos de cada

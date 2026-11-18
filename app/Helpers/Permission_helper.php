@@ -282,6 +282,17 @@ if (!function_exists('permissoes_grupos')) {
             '451' => ['caminho' => 'Aba Imobiliária &gt; Contratos &gt; 449 - Contrato de Locação &gt; 451 - Extras Contrato de Locação', 'objeto' => 'lançamentos extras da locação'],
             // Imobiliária > Contratos de locação > Faturamento de loja (no desktop: 452 - Faturamento de Loja)
             '452' => ['caminho' => 'Aba Imobiliária &gt; Contratos &gt; 449 - Contrato de Locação &gt; 452 - Faturamento de Loja', 'objeto' => 'o faturamento de loja'],
+            // Imobiliária > Ordens de faturamento > Aluguéis (no desktop: Faturamento > 455 - Aluguéis). Prévia, definitivo e
+            // estorno (.06 a .08) continuam no SAX desktop; a tela web só mostra o aviso com essas permissões
+            '455' => [
+                'caminho' => 'Aba Imobiliária &gt; Faturamento &gt; 455 - Aluguéis',
+                'objeto' => 'ordens de faturamento de aluguel',
+                'funcoes' => [
+                    '06' => ['fazer a prévia das ordens de faturamento de aluguel', 'Prévia'],
+                    '07' => ['faturar (definitivo) as ordens de faturamento de aluguel', 'Definitivo'],
+                    '08' => ['estornar as ordens de faturamento de aluguel', 'Estornar'],
+                ],
+            ],
             // Imobiliária > Contratos de locação > Contratos de locação vencidos (no desktop: 453 - Contratos Vencidos)
             '453' => ['caminho' => 'Aba Imobiliária &gt; Contratos &gt; 449 - Contrato de Locação &gt; 453 - Contratos Vencidos', 'objeto' => 'os contratos de locação vencidos'],
             // Imobiliária > Contratos de locação (no desktop: 449 - Contrato de Locação) e as ações do menu Mais ações
@@ -1095,6 +1106,16 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Financeiro &gt; Movimentação &gt; Movimento de cartões &gt; 158 - Conciliar',
                 'funcoes' => ['01' => ['consultar o movimento de cartões', 'Consultar'], '03' => ['estornar conciliações de cartão', 'Estornar']],
             ],
+            // Financeiro > Conciliação marketplace (Mercado Livre); .04 criada pelo SAX Web (script_conciliacao_marketplace.sql)
+            '465' => [
+                'caminho' => 'Aba Financeiro &gt; Recebimentos &gt; 465 - Conciliação de Arquivos MarketPlace',
+                'funcoes' => [
+                    '01' => ['consultar a conciliação marketplace', 'Acessar'],
+                    '02' => ['importar o relatório, baixar as vendas e fazer lançamentos da conciliação marketplace', 'Processar'],
+                    '03' => ['estornar lotes da conciliação marketplace', 'Estornar'],
+                    '04' => ['cadastrar as contas do Mercado Livre e os parâmetros da conciliação', 'Conectar conta'],
+                ],
+            ],
             // Integrações do desktop: funções da Conciliadora (Financeiro > Conciliação de cartões) e do ProJuris
             '433' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Configurações &gt; 433 - Integrações SAX',
@@ -1147,8 +1168,11 @@ if (!function_exists('permissoes_grupos')) {
                 'funcoes' => [
                     '04' => ['inativar caixas/carrinhos', 'Excluir'],
                     '06' => ['consultar o histórico de uso de caixas/carrinhos', 'Histórico de uso'],
+                    '07' => ['liberar manualmente caixas/carrinhos', 'Liberar carrinho manualmente'],
                 ],
             ],
+            // Vendas > Cadastros > Caixas padronizadas (caixa de cada volume na conferência do SAX Separação)
+            '1036' => ['caminho' => 'Aba Venda e Faturamento &gt; Separação de Pedido &gt; 1036 - Caixas padronizadas', 'objeto' => 'caixas padronizadas'],
         // Grupos dos módulos contratados à parte instalados (Modulos_helper.php); os do SAX Web prevalecem
         ] + modulos_permissoes_grupos();
     }

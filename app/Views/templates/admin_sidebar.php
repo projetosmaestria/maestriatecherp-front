@@ -190,6 +190,12 @@
 							<p>Caixas / carrinhos</p>
 						</a>
 					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1036.01') ?> href="<?= base_url('general/standard_boxes') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Standard_boxes") ? 'active' : '' ?>">
+							<i class="fas fa-box nav-icon"></i>
+							<p>Caixas padronizadas</p>
+						</a>
+					</li>
 
 					<!-- Veículos -->
 					<li class="nav-item">
@@ -1276,6 +1282,7 @@
 				"\App\Controllers\Financial\Cash_flow",
 				"\App\Controllers\Financial\Conciliations",
 				"\App\Controllers\Financial\Card_reconciliation",
+				"\App\Controllers\Financial\Marketplace_reconciliation",
 				"\App\Controllers\Financial\Title_grouping",
 				"\App\Controllers\Financial\Collections",
 				"\App\Controllers\Financial\Collection_letters",
@@ -1383,6 +1390,12 @@
 						<?php if (has_permission('433.87')): ?>
 							<script type="module" src="<?= base_url() ?>/dist/js/financial/card_reconciliation/aviso_menu.js"></script>
 						<?php endif ?>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('465.01') ?> href="<?= base_url('financial/marketplace_reconciliation') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Marketplace_reconciliation") ? 'active' : '' ?>">
+							<i class="fas fa-store nav-icon"></i>
+							<p>Conciliação marketplace</p>
+						</a>
 					</li>
 				</ul>
 			</li>
@@ -1586,6 +1599,12 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a <?= bloqueio_permissao('394.01') ?> href="<?= base_url('crm/grades') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Grades") ? 'active' : '' ?>">
+							<i class="fas fa-th nav-icon"></i>
+							<p>Segmentação de grade</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a <?= bloqueio_permissao('394.01') ?> href="<?= base_url('crm/regions') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Regions") ? 'active' : '' ?>">
 							<i class="fas fa-map-marked-alt nav-icon"></i>
 							<p>Vendas por região</p>
@@ -1778,7 +1797,7 @@
 					['Reajuste anual de aluguel', 'fa-chart-line', 'realty/rent_adjustments', '454.01', '\App\Controllers\Realty\Rent_adjustments'],
 				]],
 				['Ordens de faturamento', 'fa-file-invoice-dollar', [
-					['Aluguéis', 'fa-home'],
+					['Aluguéis', 'fa-home', 'realty/lease_orders', '455.01', '\App\Controllers\Realty\Lease_orders'],
 					['Repasse', 'fa-exchange-alt'],
 				]],
 				['Recibos', 'fa-receipt', [

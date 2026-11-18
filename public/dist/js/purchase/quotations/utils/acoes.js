@@ -149,7 +149,12 @@ export async function gerarOrcamentos(codigo, { soUmFornecedor = false, forneced
     const corpo = { tipo_recebimento: Number(r.value) };
     if (fornecedor || soUmFornecedor) corpo.fornecedores = escolhidos.map((f) => f.fornecedor);
     const resp = await api_requisicao("POST", URL(codigo, "/gerar_orcamentos"), corpo);
-    if (!resp.ok) { await avisar(resp, "Não foi possível gerar os orçamentos"); aoAlterar(codigo); return null; }
+    if (!resp.ok) {
+        if (resp.status === 422 && resp.dados && Array.isArray(resp.dados.itens_sem_cadastro) && resp.dados.itens_sem_cadastro.length) await avisarSemCadastro(codigo, resp.dados);
+        else await avisar(resp, "Não foi possível gerar os orçamentos");
+        aoAlterar(codigo);
+        return null;
+    }
     const gerados = resp.dados.orcamentos || [];
     await Swal.fire({
         icon: "success", title: resp.mensagem || "Orçamentos gerados", confirmButtonColor: "#375265", confirmButtonText: "Fechar",
@@ -158,6 +163,32 @@ export async function gerarOrcamentos(codigo, { soUmFornecedor = false, forneced
     });
     aoAlterar(codigo);
     return resp.dados;
+}
+
+/**
+ * Geração bloqueada por item sem cadastro escolhido (422 com `itens_sem_cadastro`): lista os itens (com o fornecedor
+ * escolhido) e leva o usuário até eles — na própria cotação desce até o item; na listagem, abre a cotação nele.
+ */
+async function avisarSemCadastro(codigo, d) {
+    const lista = d.itens_sem_cadastro;
+    const r = await Swal.fire({
+        icon: "warning", title: "Cadastre os itens sem cadastro antes",
+        html: `<p class="text-left">Nada foi gerado. ${lista.length === 1 ? "Este item está escolhido" : "Estes itens estão escolhidos"} no mapa e ainda não ${lista.length === 1 ? "tem" : "têm"} cadastro:</p>
+            <ul class="text-left mb-2">${lista.map((i) => `<li><b>${escapar(i.descricao)}</b> (${i.tipo === "S" ? "serviço" : "produto"}) · ${escapar(i.nome || "")}</li>`).join("")}</ul>
+            <p class="text-left small text-muted mb-0">Em cada item use <b>Cadastrar</b> (cadastro rápido com a oferta escolhida) ou <b>Associar a um existente</b> e gere de novo.</p>`,
+        showCancelButton: true, confirmButtonText: "Ir para os itens", cancelButtonText: "Fechar", confirmButtonColor: "#375265",
+    });
+    if (!r.isConfirmed) return;
+    const alvo = document.getElementById(`item_sc_${lista[0].id}`);
+    if (alvo && String($("#id").val()) === String(codigo)) {
+        // A tela recarrega depois do erro: espera o card ser redesenhado
+        setTimeout(() => {
+            const el = document.getElementById(`item_sc_${lista[0].id}`);
+            if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); lista.forEach((i) => $(`#item_sc_${i.id}`).addClass("border-warning")); }
+        }, 600);
+    } else {
+        location.href = `${base()}/purchase/quotations/view/${encodeURIComponent(codigo)}#itens_sem_cadastro`;
+    }
 }
 
 async function reabrir(o) {

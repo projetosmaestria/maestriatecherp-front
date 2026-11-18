@@ -60,6 +60,12 @@ class UserLog extends BaseController
         'alcada_aprovador' => ['nome' => 'Alçadas: aprovadores', 'tela' => 'financial/approval_levels?aba=aprovadores&abrir='],
         'alcada_substituto' => ['nome' => 'Alçadas: substitutos', 'tela' => 'financial/approval_levels?aba=substitutos&abrir='],
         'motivo_reprovacao' => ['nome' => 'Alçadas: motivos de reprovação', 'tela' => 'financial/approval_levels?aba=motivos&abrir='],
+        // Conciliação marketplace (Mercado Livre): conta, parâmetros por tipo, arquivo importado, lotes (baixa, avulso, estorno) e decisões por venda
+        'marketplace_conta' => ['nome' => 'Conciliação marketplace: contas', 'tela' => 'financial/marketplace_reconciliation?'],
+        'marketplace_parametro' => ['nome' => 'Conciliação marketplace: parâmetros da conta', 'tela' => 'financial/marketplace_reconciliation?'],
+        'marketplace_arquivo' => ['nome' => 'Conciliação marketplace: relatórios importados', 'tela' => 'financial/marketplace_reconciliation?'],
+        'conciliacao_financeiro_marketplace' => ['nome' => 'Conciliação marketplace: lotes', 'tela' => 'financial/marketplace_reconciliation?'],
+        'marketplace_movimento' => ['nome' => 'Conciliação marketplace: decisões por venda', 'tela' => 'financial/marketplace_reconciliation?'],
         'cred_clie' => ['nome' => 'Créditos de clientes', 'tela' => 'financial/client_credits/view/'],
         'cred_forn' => ['nome' => 'Créditos de fornecedores', 'tela' => 'financial/provider_credits/view/'],
         // Financeiro > Cartões corporativos
@@ -134,6 +140,7 @@ class UserLog extends BaseController
         'locacoes' => ['nome' => 'Contratos de locação (Imobiliária)', 'tela' => 'realty/leases/view/'],
         'locacao_extras' => ['nome' => 'Lançamentos extras da locação (Imobiliária)', 'tela' => 'realty/lease_extras/view/'],
         'locacao_faturloja' => ['nome' => 'Faturamento de loja (Imobiliária)', 'tela' => 'realty/store_billings/view/'],
+        'ordens_locacao_parcelas' => ['nome' => 'Ordens de aluguel (Imobiliária)', 'tela' => 'realty/lease_orders/view/'],
         'reajuste_aluguel' => ['nome' => 'Reajuste anual de aluguel (Imobiliária)', 'tela' => 'realty/rent_adjustments/view/'],
         'niveis' => ['nome' => 'Níveis de margem', 'tela' => 'purchase/margin_levels/view/'],
         'comp_margem' => ['nome' => 'Margens adicionais', 'tela' => 'purchase/additional_margins/view/'],
@@ -155,6 +162,7 @@ class UserLog extends BaseController
         'grades' => ['nome' => 'Grades de produtos', 'tela' => 'general/grades/view/'],
         'carac_grade' => ['nome' => 'Características de grade', 'tela' => 'general/grade_characteristics/view/'],
         'caixa_carrinho' => ['nome' => 'Caixas / carrinhos', 'tela' => 'general/boxes/view/'],
+        'caixa_padrao' => ['nome' => 'Caixas padronizadas', 'tela' => 'general/standard_boxes/view/'],
         'bancos' => ['nome' => 'Bancos', 'tela' => 'financial/banks/view/'],
         'ct_mvto' => ['nome' => 'Contas movimento', 'tela' => 'financial/movement_accounts/view/'],
         'che_emit' => ['nome' => 'Cheques emitidos', 'tela' => 'financial/issued_checks/view/'],
@@ -192,6 +200,10 @@ class UserLog extends BaseController
         'solic_compra' => ['nome' => 'Solicitações de compra', 'tela' => 'purchase/purchase_requests/view/'],
         // Solicitações de serviço (mesma tela, tipo do item Serviço): inclusão, alteração, associação ao cadastro, situação e exclusão
         'solic_servico' => ['nome' => 'Solicitações de serviço', 'tela' => 'purchase/purchase_requests/servico/view/'],
+        // Produto pedido sem cadastro (mesma tela, chave N-12): inclusão, alteração, anexos, situação, associação e exclusão
+        'solic_compra_sem_cadastro' => ['nome' => 'Solicitações de produto sem cadastro', 'tela' => 'purchase/purchase_requests/sem_cadastro/view/'],
+        // Item sem cadastro da cotação (o registro é o ID do item, não a cotação): situação, cadastro/associação e anexos; sem tela própria
+        'cotacao_item_sem_cadastro' => ['nome' => 'Itens sem cadastro da cotação de compra', 'tela' => ''],
         'cad_orca' => ['nome' => 'Orçamentos, OS, pedidos e contratos de venda', 'tela' => 'sales/details_view/'],
         'ct_receb' => ['nome' => 'Contas a receber', 'tela' => 'financial/receipts/view/'],
         // Sessões de caixa/balcão: abertura, fechamento, transferências, encerramento e exclusão

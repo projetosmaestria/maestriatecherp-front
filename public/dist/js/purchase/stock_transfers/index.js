@@ -1,6 +1,7 @@
 import { criarListagem, registros } from "./utils/listagem.js";
 import { criarPrevia, carregarTransferencia } from "./utils/detalhe.js";
 import { ligarAcoes, imprimir } from "./utils/acoes.js";
+import { ligarBipar } from "./utils/bipar.js";
 import { api_get } from "../../helpers/api/get.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
 import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
@@ -127,6 +128,14 @@ $(async function () {
         },
     });
 
+    // Receber pelo código de barras da requisição impressa (efetua e registra quem recebeu)
+    ligarBipar({
+        aoEfetuar: (codigo) => {
+            recarregar();
+            previa.abrir(String(codigo));
+        },
+    });
+
     let temporizador = null;
     $("#filtro_texto").on("input", () => {
         clearTimeout(temporizador);
@@ -177,5 +186,6 @@ $(async function () {
     const abrir = new URLSearchParams(location.search).get("abrir");
     if (abrir) previa.abrir(String(abrir));
 
-    $("#filtro_texto").trigger("focus");
+    // Como no SAX desktop, o foco começa no campo do bip (o leitor de código de barras já pode ser usado)
+    $("#campo_bipar").trigger("focus");
 });

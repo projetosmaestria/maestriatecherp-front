@@ -4,6 +4,7 @@ import { api_get } from "../../../helpers/api/get.js";
 import { escapar, base, itensMenu as montarItens } from "../../../helpers/acoes_registro.js";
 import { buscarServico, textoServico } from "../../../helpers/buscas/servico.js";
 import { buscarOrcamentoCompra } from "../../../helpers/buscas/orcamento_compra.js";
+import { buscarProduto, textoProduto } from "../../../helpers/buscas/produto.js";
 
 /*
  * "Mais ações" da solicitação de compra (linha da grid, prévia e tela da solicitação) e as ações em lote da listagem,
@@ -14,6 +15,8 @@ import { buscarOrcamentoCompra } from "../../../helpers/buscas/orcamento_compra.
  *
  * Produtos e serviços: os registros e as ações usam a chave tipada ("P-123" / "S-12"). Serviço não cadastrado (descrição
  * livre) ganha "Associar ao cadastro" (343.03): escolher pela busca de serviços ou cadastrar na hora (013.02).
+ * Produto sem cadastro (chave "N-12"): "Associar a um produto do cadastro" (343.03, só aguardando e fora de cotação; na
+ * cotação, o comprador cadastra ou associa pelo item da cotação). Vínculo direto com orçamento/pedido não vale para ele.
  *
  * Situação "Em compra" (calculada pela API): "Vincular a orçamento/pedido" (aguardando fora de cotação) e "Desvincular"
  * (vínculo direto), os dois com 343.03; "Abrir o orçamento/pedido" (027.01/028.01); "Voltar para aguardando" (343.06)
@@ -26,9 +29,11 @@ const registros = new Map();
 let aoAlterar = () => {};
 
 /** Chave tipada do registro ("P-123" / "S-12"). */
-export const chaveDe = (o) => String(o.chave || `${o.tipo === "S" ? "S" : "P"}-${o.codigo}`);
-/** Número exibido a partir da chave: "123" para produto e "S-12" para serviço. */
-export const numeroDaChave = (chave) => (String(chave).toUpperCase().startsWith("S-") ? String(chave).toUpperCase() : String(chave).replace(/^P-/i, ""));
+export const chaveDe = (o) => String(o.chave || `${["S", "N"].includes(o.tipo) ? o.tipo : "P"}-${o.codigo}`);
+/** Número exibido a partir da chave: "123" para produto, "S-12" para serviço e "N-12" para produto sem cadastro. */
+export const numeroDaChave = (chave) => (/^[SN]-/i.test(String(chave)) ? String(chave).toUpperCase() : String(chave).replace(/^P-/i, ""));
+/** Tipo pela chave tipada (P, S ou N). */
+export const tipoDaChave = (chave) => (/^[SN]-/i.test(String(chave)) ? String(chave).charAt(0).toUpperCase() : "P");
 
 export function lembrar(o) {
     if (!o || o.codigo === undefined) return;
@@ -43,17 +48,19 @@ const podeVoltar = (o) => sc(o) !== "C" && !atendidaPelaNota(o) && (o.situacao !
 
 function grupos(o) {
     const servico = o.tipo === "S";
+    const semCadastro = o.tipo === "N";
     const andamento = [];
     if (o.situacao === "W" && sc(o) === "W") andamento.push(["atender", "fa-check", "Marcar como atendida"], ["rejeitar", "fa-ban", "Rejeitar"]);
     if (podeVoltar(o)) andamento.push(["aguardar", "fa-undo", "Voltar para aguardando"]);
     if (servico && o.nao_cadastrado && o.situacao === "W" && !o.em_cotacao) andamento.unshift(["associar", "fa-link", "Associar ao cadastro de serviços"]);
-    const consultar = servico ? [] : [["ver-produto", "fa-box", "Ver o produto"]];
+    if (semCadastro && o.situacao === "W" && !o.em_cotacao && !o.convertida) andamento.unshift(["associar", "fa-link", "Associar a um produto do cadastro"]);
+    const consultar = servico || semCadastro ? [] : [["ver-produto", "fa-box", "Ver o produto"]];
     const c = o.compra;
     if (c && c.existe) consultar.unshift([c.tipo === "P" ? "abrir-pedido" : "abrir-orcamento", "fa-file-invoice-dollar", `Abrir o ${c.tipo === "P" ? "pedido" : "orçamento"} ${c.numero}`]);
     if (o.cotacao) consultar.unshift(["abrir-cotacao", "fa-balance-scale", `Abrir a cotação ${o.cotacao}`]);
-    else if (o.situacao === "W" && sc(o) === "W" && !(servico && o.nao_cadastrado)) andamento.push(["cotacao", "fa-balance-scale", "Criar cotação com esta solicitação"]);
+    else if (o.situacao === "W" && sc(o) === "W" && !o.convertida) andamento.push(["cotacao", "fa-balance-scale", "Criar cotação com esta solicitação"]);
     // Vínculo direto com orçamento/pedido, sem cotação (343.03)
-    if (sc(o) === "W" && o.situacao !== "R" && !o.em_cotacao && !(servico && o.nao_cadastrado)) andamento.push(["vincular", "fa-link", "Vincular a orçamento/pedido"]);
+    if (sc(o) === "W" && o.situacao !== "R" && !o.em_cotacao && !(servico && o.nao_cadastrado) && !semCadastro) andamento.push(["vincular", "fa-link", "Vincular a orçamento/pedido"]);
     if (c && c.origem === "vinculo" && sc(o) === "C") andamento.push(["desvincular", "fa-unlink", `Desvincular do ${c.tipo === "P" ? "pedido" : "orçamento"} ${c.numero}`]);
     const lista = [];
     if (andamento.length) lista.push(["Andamento", andamento]);
@@ -152,7 +159,11 @@ export async function criarCotacao(codigos) {
     const resp = await api_requisicao("POST", "/solicitacoes_compra/para_cotacao", { codigos });
     if (!resp.ok) { await avisar(resp, "Não dá para criar a cotação com estas solicitações", "Desmarque estas e tente de novo."); return; }
     try {
-        sessionStorage.setItem(CHAVE_COTACAO, JSON.stringify({ filial: resp.dados.filial, codigos: resp.dados.codigos || [], servicos: resp.dados.servicos || [], em: Date.now() }));
+        // Produtos sem cadastro e serviços com descrição livre vão como itens sem cadastro (já no formato do corpo da cotação)
+        sessionStorage.setItem(CHAVE_COTACAO, JSON.stringify({
+            filial: resp.dados.filial, codigos: resp.dados.codigos || [], servicos: resp.dados.servicos || [],
+            itens_sem_cadastro: resp.dados.itens_sem_cadastro || [], em: Date.now(),
+        }));
     } catch (e) {
         Swal.fire({ icon: "error", title: "Não foi possível abrir a cotação", text: "O navegador bloqueou o armazenamento da página. Na cotação nova, use \"Trazer solicitações de compra pendentes\"." });
         return;
@@ -202,6 +213,40 @@ export async function desvincularCompra(o) {
     if (!resp.ok) { await avisar(resp, "Não foi possível desvincular"); return false; }
     toastr["success"](resp.mensagem || "Solicitação desvinculada.", "Sucesso");
     return true;
+}
+
+/* ---------- Associar a um produto do cadastro (produto sem cadastro, fora de cotação) ---------- */
+
+/**
+ * "Associar a um produto do cadastro": o produto já existe (o solicitante não o achou). A API cria a solicitação de
+ * produto aguardando no lugar desta e avisa o solicitante. Devolve o número da solicitação criada ou 0.
+ */
+export function associarProduto(o) {
+    return new Promise((resolve) => {
+        let escolheu = false;
+        buscarProduto({
+            titulo: `Produto do cadastro para "${o.descricao || ""}"`,
+            aoSelecionar: async (p) => {
+                escolheu = true;
+                if (Number(p.grade) > 0) {
+                    await Swal.fire({ icon: "info", title: "Produto com grade", text: "Produtos com grade (tamanho, cor...) ainda são solicitados pelo SAX desktop.", confirmButtonColor: "#758da6" });
+                    return resolve(0);
+                }
+                const ok = await Swal.fire({
+                    icon: "question", title: "Associar a este produto?",
+                    html: `<p class="text-left">O pedido <b>${escapar(o.descricao || "")}</b> (${escapar(numeroDaChave(chaveDe(o)))}) passa a ser do produto <b>${escapar(textoProduto(p))}</b>.</p>
+                        <p class="text-left small text-muted mb-0">Uma solicitação de produto aguardando é criada no lugar desta, com a mesma quantidade, data e observação, e o solicitante é avisado.</p>`,
+                    showCancelButton: true, confirmButtonText: "Associar", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+                });
+                if (!ok.isConfirmed) return resolve(0);
+                const resp = await api_requisicao("POST", `/solicitacoes_compra/sem_cadastro/${encodeURIComponent(o.codigo)}/associar`, { produto: Number(p.codigo) });
+                if (!resp.ok) { await avisar(resp, "Não foi possível associar"); return resolve(0); }
+                toastr["success"](resp.mensagem || "Solicitação associada ao produto.", "Sucesso");
+                resolve(Number(resp.dados && resp.dados.solicitacao_compra) || 0);
+            },
+        });
+        $("#modal-busca-padrao").one("hidden.bs.modal", () => setTimeout(() => { if (!escolheu) resolve(0); }, 0));
+    });
 }
 
 /* ---------- Associar ao cadastro (serviço com descrição livre) ---------- */
@@ -282,14 +327,17 @@ export function ligarAcoesSolicitacao({ alterou, excluiu } = {}) {
         e.preventDefault();
         const acao = String($(this).data("acao-solicitacao"));
         const chave = String($(this).data("codigo"));
-        const o = registros.get(chave) || { chave, codigo: chave.replace(/^[PS]-/i, ""), tipo: chave.toUpperCase().startsWith("S-") ? "S" : "P" };
+        const o = registros.get(chave) || { chave, codigo: chave.replace(/^[PSN]-/i, ""), tipo: tipoDaChave(chave) };
         if (negado(acao)) return;
         const codigos = [chave];
         switch (acao) {
             case "atender": if (await mudarSituacao(codigos, "A")) aoAlterar(chave); break;
             case "rejeitar": if (await mudarSituacao(codigos, "R")) aoAlterar(chave); break;
             case "aguardar": if (await mudarSituacao(codigos, "W")) aoAlterar(chave); break;
-            case "associar": if (await associarServico(o)) aoAlterar(chave); break;
+            case "associar":
+                if (o.tipo === "N") { if (await associarProduto(o)) aoAlterar(chave); }
+                else if (await associarServico(o)) aoAlterar(chave);
+                break;
             case "cotacao": criarCotacao(codigos); break;
             case "abrir-cotacao": location.href = `${base()}/purchase/quotations/view/${encodeURIComponent(o.cotacao)}`; break;
             case "abrir-orcamento":

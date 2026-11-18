@@ -19,13 +19,16 @@ use CodeIgniter\HTTP\ResponseInterface;
  *  - limites por IP (Throttler): 120 requisições a cada 10 min; 10 códigos inválidos em 1 hora bloqueiam o IP por 1 hora
  *    (429). A API tem os limites dela (por IP e por link).
  *  - gravações só por POST com JSON, origem conferida (Origin / Sec-Fetch-Site) e o token do formulário emitido ao
- *    abrir (ligado ao código, 12 h); corpo até 200 KB. Sem sessão nem cookie.
+ *    abrir (ligado ao código, 12 h); corpo até 200 KB (7 MB no envio de foto/ficha técnica de item sem cadastro,
+ *    o mesmo limite da API nessa rota). Sem sessão nem cookie.
  *  - cabeçalhos: noindex, Referrer-Policy no-referrer, Cache-Control no-store, CSP só com os arquivos daqui; a página
  *    não traz dados no HTML (título genérico): tudo vem por JS depois de aberta (a prévia do WhatsApp não vê nada).
  */
 class CotacaoFornecedor extends BaseController
 {
     private const MAX_CORPO = 200 * 1024;
+    // Foto/ficha técnica do fornecedor (item sem cadastro): até 5 MB em base64 mais o resto do corpo, como a API
+    private const MAX_CORPO_ANEXO = 7 * 1024 * 1024;
     private const LIMITE_REQUISICOES = 120;
     private const JANELA_REQUISICOES = 600;
     private const LIMITE_INVALIDOS = 10;
@@ -89,13 +92,34 @@ class CotacaoFornecedor extends BaseController
         return $this->repassar('anexo', false, fn(array $corpo) => ['anexo' => mb_substr((string) ($corpo['anexo'] ?? ''), 0, 40)]);
     }
 
+    /**
+     * POST cotacao/anexo_enviar { codigo, item, anexo: { nome, conteudo } } — foto ou ficha técnica (JPG, PNG, WEBP, GIF
+     * ou PDF até 5 MB) do fornecedor para um item sem cadastro (chave opaca do item); a API confere tipo e conteúdo.
+     */
+    public function anexoEnviar()
+    {
+        return $this->repassar('anexo_enviar', true, function (array $corpo) {
+            $anexo = is_array($corpo['anexo'] ?? null) ? $corpo['anexo'] : [];
+            return [
+                'item' => mb_substr((string) ($corpo['item'] ?? ''), 0, 60),
+                'anexo' => ['nome' => mb_substr((string) ($anexo['nome'] ?? ''), 0, 150), 'conteudo' => (string) ($anexo['conteudo'] ?? '')],
+            ];
+        }, self::MAX_CORPO_ANEXO);
+    }
+
+    /** POST cotacao/anexo_excluir { codigo, anexo } — apaga um arquivo que o próprio fornecedor enviou. */
+    public function anexoExcluir()
+    {
+        return $this->repassar('anexo_excluir', true, fn(array $corpo) => ['anexo' => mb_substr((string) ($corpo['anexo'] ?? ''), 0, 40)]);
+    }
+
     /* ---------------------------------------------------------------- apoio */
 
     /**
      * Confere limites, origem, JSON, código e (nas gravações) o token do formulário; chama a API e devolve a resposta
      * dela (status e JSON). $montar recebe o corpo e devolve os campos repassados à API (lista branca).
      */
-    private function repassar(string $rota, bool $gravacao, callable $montar)
+    private function repassar(string $rota, bool $gravacao, callable $montar, int $maxCorpo = self::MAX_CORPO)
     {
         $this->cabecalhos();
         if ($bloqueio = $this->limites()) {
@@ -105,8 +129,8 @@ class CotacaoFornecedor extends BaseController
             return $this->json(403, ['message' => 'Acesso negado.']);
         }
         $bruto = (string) $this->request->getBody();
-        if (strlen($bruto) > self::MAX_CORPO) {
-            return $this->json(413, ['message' => 'Resposta grande demais.']);
+        if (strlen($bruto) > $maxCorpo) {
+            return $this->json(413, ['message' => $maxCorpo > self::MAX_CORPO ? 'Arquivo grande demais (até 5 MB).' : 'Resposta grande demais.']);
         }
         if (stripos($this->request->getHeaderLine('Content-Type'), 'application/json') !== 0) {
             return $this->json(415, ['message' => 'Formato inválido.']);

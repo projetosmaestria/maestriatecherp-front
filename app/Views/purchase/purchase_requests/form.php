@@ -4,14 +4,18 @@
 <?php
 $leitura = $method == 'view';
 $bloqueio = $leitura ? 'disabled' : '';
-// Tipo do registro: P (produto, solic_compra) ou S (serviço, solic_servico); na inclusão cada linha escolhe o tipo
-$tipo = ($tipo ?? 'P') === 'S' ? 'S' : 'P';
+// Tipo do registro: P (produto, solic_compra), S (serviço, solic_servico) ou N (produto sem cadastro,
+// solic_compra_sem_cadastro); na inclusão cada linha escolhe o tipo
+$tipo = in_array($tipo ?? 'P', ['S', 'N'], true) ? $tipo : 'P';
 $servico = $tipo === 'S';
+$semCadastro = $tipo === 'N';
 $titulo = $servico
     ? (['edit' => 'Editar solicitação de serviço', 'view' => 'Solicitação de serviço'][$method] ?? 'Solicitação de serviço')
-    : (['create' => 'Nova solicitação', 'edit' => 'Editar solicitação de compra', 'view' => 'Solicitação de compra'][$method] ?? 'Solicitação de compra');
-$numero = isset($id) ? ($servico ? 'S-' . $id : $id) : null;
-$rotaRegistro = 'purchase/purchase_requests/' . ($servico ? 'servico/' : '');
+    : ($semCadastro
+        ? (['edit' => 'Editar solicitação de produto sem cadastro', 'view' => 'Solicitação de produto sem cadastro'][$method] ?? 'Solicitação de produto sem cadastro')
+        : (['create' => 'Nova solicitação', 'edit' => 'Editar solicitação de compra', 'view' => 'Solicitação de compra'][$method] ?? 'Solicitação de compra'));
+$numero = isset($id) ? ($servico || $semCadastro ? $tipo . '-' . $id : $id) : null;
+$rotaRegistro = 'purchase/purchase_requests/' . ($servico ? 'servico/' : ($semCadastro ? 'sem_cadastro/' : ''));
 $avisos = [
     'alterar' => '343.03', 'atender' => '343.06', 'rejeitar' => '343.06', 'aguardar' => '343.06', 'excluir' => '343.04',
     'cotacao' => '029.02', 'abrir-cotacao' => '029.01', 'ver-produto' => '009.01', 'outro' => '343.07', 'associar' => '343.03',
@@ -51,6 +55,10 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
             <datalist id="unidades_servico">
                 <option value="UN">Unidade</option><option value="H">Hora</option><option value="DIA">Dia</option>
                 <option value="M²">Metro quadrado</option><option value="M">Metro</option><option value="VB">Verba</option>
+            </datalist>
+            <datalist id="unidades_produto">
+                <option value="UN">Unidade</option><option value="PC">Peça</option><option value="CX">Caixa</option><option value="KG">Quilo</option>
+                <option value="M">Metro</option><option value="M²">Metro quadrado</option><option value="L">Litro</option><option value="KIT">Kit</option>
             </datalist>
 
             <div class="alert alert-light border d-none" id="aviso_situacao" role="status"></div>
@@ -92,11 +100,11 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
             </div>
 
             <div class="card">
-                <div class="card-header"><h2 class="card-title"><?= $method == 'create' ? 'Produtos e serviços' : ($servico ? 'Serviço' : 'Produto') ?> <small class="text-muted" id="resumo_itens"></small></h2></div>
+                <div class="card-header"><h2 class="card-title"><?= $method == 'create' ? 'Produtos e serviços' : ($servico ? 'Serviço' : ($semCadastro ? 'Produto sem cadastro' : 'Produto')) ?> <small class="text-muted" id="resumo_itens"></small></h2></div>
                 <div class="card-body pb-2">
                     <div id="lista_itens"></div>
                     <?php if ($method == 'create'): ?>
-                        <p class="ajuda mb-2">Cada linha vira uma solicitação. Produto: a observação é obrigatória (para que é a compra). Serviço: descreva o escopo (o que deve ser feito); se não achar o serviço no cadastro, descreva-o e o comprador associa ao cadastro.</p>
+                        <p class="ajuda mb-2">Cada linha vira uma solicitação. Produto: a observação é obrigatória (para que é a compra); se o produto ainda não está no cadastro, use "Não achei o produto" e descreva o que precisa (o comprador cota e cadastra). Serviço: descreva o escopo (o que deve ser feito); se não achar o serviço no cadastro, descreva-o e o comprador associa ao cadastro.</p>
                         <button type="button" class="btn btn-light border" id="btn_adicionar_item"><i class="fas fa-plus mr-1"></i> Adicionar produto</button>
                         <button type="button" class="btn btn-light border" id="btn_adicionar_servico"><i class="fas fa-tools mr-1"></i> Adicionar serviço</button>
                     <?php endif ?>
