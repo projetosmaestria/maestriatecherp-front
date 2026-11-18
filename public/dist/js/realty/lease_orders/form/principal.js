@@ -22,7 +22,7 @@ import {
  *   - dados para os títulos: tipo de recebimento (obrigatório quando a empresa não usa o tipo da parcela), plano
  *     financeiro e vencimento dos extras/faturamento de loja (obrigatório quando houver esses itens);
  *   - na alteração os vencimentos ficam bloqueados; faturada ou cancelada abre só para consultar; em prévia, mudar os
- *     itens apaga a prévia (a API avisa). Prévia, faturamento e estorno continuam no SAX desktop.
+ *     itens apaga a prévia (a API avisa). Prévia e faturamento definitivo pelo Mais ações (fase 2); estorno no SAX desktop.
  * A API confere tudo de novo (422 com a lista dos problemas, 409 para ordem faturada).
  */
 
@@ -130,7 +130,7 @@ function desenharEmpresa() {
     const e = empresaAtual();
     const semServicos = e && (e.servicos_configurados === false || e.servicos_configurados === "N");
     $("#alerta_filial").toggleClass("d-none", !semServicos)
-        .text(semServicos ? "Atenção: os serviços de faturamento da Imobiliária não estão configurados para esta empresa (parâmetros contábeis). A ordem pode ser gravada, mas o faturamento no SAX desktop vai pedir a configuração." : "");
+        .text(semServicos ? "Atenção: os serviços de faturamento da Imobiliária não estão configurados para esta empresa (parâmetros contábeis). A ordem pode ser gravada, mas a prévia e o faturamento só são feitos depois da configuração." : "");
 }
 
 /* ---------- Locações ---------- */
@@ -309,10 +309,10 @@ function preencher(r) {
 
     const saibaMais = ' <a href="#" class="alert-link" id="link_aviso_desktop">Saiba mais</a>';
     const avisos = {
-        A: leitura() ? `Ordem em aberto. A prévia e o faturamento são feitos no SAX desktop.${saibaMais}` : "",
+        A: leitura() ? `Ordem em aberto. Faça a prévia ou fature em definitivo pelo <b>Mais ações</b>.${saibaMais}` : "",
         P: leitura()
-            ? `Ordem em prévia. O faturamento definitivo (ou a exclusão da prévia) é feito no SAX desktop.${saibaMais}`
-            : "Ordem em prévia: se você mudar os itens, o movimento da prévia é apagado e a ordem volta para Em aberto — será preciso fazer a prévia de novo no SAX desktop.",
+            ? `Ordem em prévia. Confira o movimento e fature em definitivo (ou refaça a prévia) pelo <b>Mais ações</b>.${saibaMais}`
+            : "Ordem em prévia: se você mudar os itens, o movimento da prévia é apagado e a ordem volta para Em aberto — será preciso fazer a prévia de novo.",
         F: `Ordem faturada: não pode ser alterada nem excluída. O estorno é feito no SAX desktop.${saibaMais}`,
         C: "Ordem cancelada: só pode ser consultada.",
     };
@@ -508,7 +508,13 @@ function ligarEdicao() {
 
 /** Visualização: menu "Mais ações" na barra (consultas, excluir e o aviso da prévia/faturamento no desktop). */
 function ligarMaisAcoes() {
-    configurarAcoes({ depoisDeMudar: (codigo, situacao) => { if (situacao === "excluida") setTimeout(() => (location.href = `${urlBase()}/realty/lease_orders`), 600); } });
+    configurarAcoes({
+        depoisDeMudar: (codigo, situacao) => {
+            if (situacao === "excluida") setTimeout(() => (location.href = `${urlBase()}/realty/lease_orders`), 600);
+            // Prévia ou faturamento: recarrega para mostrar a nova situação, o movimento e os títulos
+            else if (situacao === "previa" || situacao === "faturada") location.reload();
+        },
+    });
     ligarAcoesOrdem();
     $("#menu_mais_acoes").html(itensMenu(registro, { semAlterar: true }));
     $("#btn_mais_acoes").prop("disabled", false);
