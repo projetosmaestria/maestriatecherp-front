@@ -388,11 +388,22 @@ async function usarVariosTitulos(l, marcados) {
  */
 function buscarPar(l) {
     const t = titulos(l);
+    // Período que o usuário pode mudar no modal: vencimento dos títulos ou data dos lançamentos (vazio = todos)
+    const dias = (n) => { const d = new Date(`${String(l.data).slice(0, 10)}T12:00:00`); d.setDate(d.getDate() + n); return d.toLocaleDateString("en-CA"); };
     abrirBusca({
         titulo: `Par da linha de ${moeda(l.valor)} (${l.tipo === "C" ? "entrada" : "saída"})`,
+        periodo: {
+            rotulo: "Vencimento",
+            atalhos: [
+                { texto: "±7 dias", inicio: dias(-7), fim: dias(7) },
+                { texto: "±30 dias", inicio: dias(-30), fim: dias(30) },
+                { texto: "Até a data da linha", inicio: "", fim: dias(0) },
+                { texto: "Todos", inicio: "", fim: "" },
+            ],
+        },
         abas: [
             {
-                ...configTitulo(l), rotulo: `Contas ${t.nome}`,
+                ...configTitulo(l), rotulo: `Contas ${t.nome}`, periodo: { rotulo: "Vencimento" },
                 multiplo: {
                     rotulo: "Usar os marcados",
                     resumo: (m) => {
@@ -404,7 +415,7 @@ function buscarPar(l) {
                     aoConfirmar: (m) => usarVariosTitulos(l, m),
                 },
             },
-            { ...configLancamento(l), rotulo: `Lançamentos da conta (${l.tipo === "C" ? "créditos" : "débitos"})` },
+            { ...configLancamento(l), rotulo: `Lançamentos da conta (${l.tipo === "C" ? "créditos" : "débitos"})`, periodo: { rotulo: "Data do lançamento" } },
         ],
     });
 }

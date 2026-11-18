@@ -57,6 +57,7 @@ export function sugestaoHtml(l) {
     }
     if (l.situacao === "ignorada") return `<div class="conc-sug I"><i class="fas fa-eye-slash conc-ic"></i><div><div>Ignorada</div><div class="grid-subtitulo">${escapar(l.ignorada_motivo || "")}</div></div></div>`;
     const s = l.sugestao;
+    if (!s && l.aviso) return `<div class="conc-sug N"><i class="fas fa-exclamation-triangle conc-ic text-warning"></i><div><div>Sem par</div><div class="grid-subtitulo">${escapar(l.aviso)}. Confira e ignore a linha, ou busque o lançamento.</div></div></div>`;
     if (!s) return '<div class="conc-sug N"><span class="conc-ic">—</span><div><div>Sem par</div><div class="grid-subtitulo">Busque o título, crie um novo ou use uma regra</div></div></div>';
     let titulo = "";
     if (s.tipo === "T") titulo = `Título ${escapar(s.documento || s.codigo)}${s.pessoa ? ` · ${escapar(s.pessoa)}` : ""}`;
