@@ -13,7 +13,7 @@ import { escapar, moeda } from "../../helpers/acoes_registro.js";
  * Imobiliária > Ordens de faturamento > Aluguéis: listagem com filtros na tela (situação, empresa, período de cadastro e
  * mês de referência), filtro avançado, colunas escolhidas, prévia lateral, menu "Mais ações", exportação, total das
  * ordens e remoção das selecionadas (tudo ou nada; faturada, com títulos, no repasse ou com movimento definitivo não
- * sai: 409). Prévia, faturamento e estorno continuam no SAX desktop (fase 1).
+ * sai: 409). Prévia e faturamento definitivo pelo Mais ações (fase 2); estorno no SAX desktop.
  */
 
 const TELA = "ordens_locacao";
