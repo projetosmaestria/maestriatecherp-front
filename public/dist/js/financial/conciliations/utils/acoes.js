@@ -154,6 +154,98 @@ async function escolherDiferenca(l, devido, codigoTitulo) {
     return r.isConfirmed ? r.value : null;
 }
 
+/**
+ * Revisão da diferença com vários títulos para uma linha (ex.: dois títulos pagos com um PIX só, com juros ou desconto):
+ * cada título ganha desconto, juros, multa e outros valores (só no a receber), a partir do que já está gravado nele; a soma
+ * dos totais ajustados precisa fechar com o banco (cada título é quitado — sem baixa parcial com vários títulos).
+ * `marcados` são os registros da busca (/conciliacao_bancaria/titulos: valor_titulo, desconto, juros, multa, acrescimo).
+ * Devolve a lista para o corpo de "titulos" ([{ tipo, codigo, ajuste }]) ou null.
+ */
+async function escolherDiferencaVarios(l, marcados) {
+    const t = titulos(l);
+    const receber = t.pr === "R";
+    const banco = r2(l.valor);
+    const campos = ["desconto", "juros", "multa", ...(receber ? ["acrescimo"] : [])];
+    const nomes = { desconto: "(−) Desconto", juros: "(+) Juros", multa: "(+) Multa", acrescimo: "(+) Outros" };
+    const base = marcados.map((r) => ({
+        codigo: r.codigo, rotulo: `${r.documento || r.codigo}${r.pessoa ? ` · ${r.pessoa}` : ""}`, vencimento: r.vencimento,
+        valor_titulo: r2(r.valor_titulo !== undefined ? r.valor_titulo : r.valor),
+        ini: { desconto: r2(r.desconto), juros: r2(r.juros), multa: r2(r.multa), acrescimo: r2(r.acrescimo) },
+    }));
+    const totalDe = (x, a) => r2(x.valor_titulo - a.desconto + a.juros + a.multa + (receber ? a.acrescimo : 0));
+    // Sugestão: a mais vira juros no primeiro título; a menos vira desconto no título de maior valor (o que comporta o
+    // desconto); o usuário reparte como quiser
+    const difInicial = r2(banco - base.reduce((s2, x) => s2 + totalDe(x, x.ini), 0));
+    const maior = base.reduce((m, x, i) => (totalDe(x, x.ini) > totalDe(base[m], base[m].ini) ? i : m), 0);
+    if (difInicial > 0) base[0].ini.juros = r2(base[0].ini.juros + difInicial); else if (difInicial < 0) base[maior].ini.desconto = r2(base[maior].ini.desconto - difInicial);
+    const input = (i, k, v) => `<input type="number" class="form-control form-control-sm text-right conc-ajv" data-i="${i}" data-k="${k}" step="0.01" min="0" value="${v.toFixed(2)}" inputmode="decimal" aria-label="${escapar(nomes[k])} do título ${i + 1}" style="min-width:86px">`;
+    const r = await Swal.fire({
+        title: `Revisar a diferença · ${base.length} títulos`,
+        width: 980,
+        html: `<div class="text-left">
+            <div class="small mb-2"><span class="text-muted">Linha do extrato:</span> <strong>${escapar(l.descricao || "")}</strong> · ${dataBr(l.data)} · <strong>${moeda(banco)}</strong></div>
+            <div class="table-responsive"><table class="table table-sm mb-2 small">
+                <thead><tr><th>Título ${t.nome}</th><th class="text-right">Valor</th>${campos.map((k) => `<th class="text-right">${nomes[k]}</th>`).join("")}<th class="text-right">Total ajustado</th></tr></thead>
+                <tbody>${base.map((x, i) => `<tr><td><div class="font-weight-bold">${escapar(x.rotulo)}</div>${x.vencimento ? `<div class="text-muted">vence ${dataBr(x.vencimento)}</div>` : ""}</td>
+                    <td class="text-right grid-numero">${moeda(x.valor_titulo)}</td>${campos.map((k) => `<td>${input(i, k, x.ini[k])}</td>`).join("")}
+                    <td class="text-right grid-numero font-weight-bold" id="ajv_tot_${i}"></td></tr>`).join("")}</tbody>
+            </table></div>
+            <div class="small mb-2 d-flex flex-wrap align-items-center" style="gap:.25rem .5rem">Lançar a diferença que falta em:
+                ${[["juros", "Juros"], ["multa", "Multa"], ...(receber ? [["acrescimo", "Outros valores"]] : []), ["desconto", "Desconto"]].map(([k, n]) => `<button type="button" class="btn btn-link btn-sm p-0 ajv-atalho" data-campo="${k}">${n}</button>`).join("")}
+                <span>no título</span>
+                <select id="ajv_titulo" class="form-control form-control-sm d-inline-block w-auto">${base.map((x, i) => `<option value="${i}"${i === (difInicial < 0 ? maior : 0) ? " selected" : ""}>${escapar(x.rotulo)}</option>`).join("")}</select>
+            </div>
+            <div class="border rounded p-2 small">
+                <div class="d-flex justify-content-between"><span>Soma dos títulos ajustados</span><span id="ajv_soma" class="grid-numero font-weight-bold"></span></div>
+                <div class="d-flex justify-content-between"><span>Valor do banco</span><span class="grid-numero">${moeda(banco)}</span></div>
+                <div id="ajv_alerta" class="alert mb-0 mt-2 py-1 px-2"></div>
+            </div>
+            <small class="text-muted d-block mt-2">Com vários títulos cada um é quitado; para deixar um restante em aberto (baixa parcial), concilie um título por vez.</small>
+        </div>`,
+        didOpen: () => {
+            const ler = () => base.map((x, i) => Object.fromEntries(campos.map((k) => [k, numCampo(`.conc-ajv[data-i="${i}"][data-k="${k}"]`)])));
+            const atualizar = () => {
+                const v = ler();
+                let soma = 0;
+                base.forEach((x, i) => { const tot = totalDe(x, { acrescimo: 0, ...v[i] }); soma += tot; $(`#ajv_tot_${i}`).text(moeda(tot)); });
+                soma = r2(soma);
+                $("#ajv_soma").text(moeda(soma));
+                const resto = r2(banco - soma);
+                const $al = $("#ajv_alerta").removeClass("alert-success alert-warning alert-danger");
+                if (Math.abs(resto) < 0.005) $al.addClass("alert-success").html('<i class="fas fa-check-circle mr-1"></i>A soma fecha com o banco: os títulos são quitados.');
+                else if (resto > 0) $al.addClass("alert-danger").html(`<i class="fas fa-exclamation-triangle mr-1"></i>O banco tem ${moeda(resto)} a mais: lance em juros, multa${receber ? " ou outros valores" : ""}.`);
+                else $al.addClass("alert-warning").html(`<i class="fas fa-exclamation-triangle mr-1"></i>O banco tem ${moeda(-resto)} a menos: lance como desconto.`);
+            };
+            $(".conc-ajv").on("input change", atualizar);
+            $(".ajv-atalho").on("click", function () {
+                const k = $(this).data("campo");
+                const i = Number($("#ajv_titulo").val()) || 0;
+                const v = ler();
+                const soma = base.reduce((s2, x, j) => s2 + totalDe(x, { acrescimo: 0, ...v[j] }), 0);
+                const resto = r2(banco - soma);
+                const $c = $(`.conc-ajv[data-i="${i}"][data-k="${k}"]`);
+                $c.val(Math.max(r2(numCampo($c) + (k === "desconto" ? -resto : resto)), 0).toFixed(2));
+                atualizar();
+            });
+            atualizar();
+            $(".conc-ajv").first().trigger("focus");
+        },
+        showCancelButton: true, confirmButtonText: "Baixar e conciliar", cancelButtonText: "Voltar",
+        preConfirm: () => {
+            const v = base.map((x, i) => Object.fromEntries(campos.map((k) => [k, numCampo(`.conc-ajv[data-i="${i}"][data-k="${k}"]`)])));
+            const pend = [];
+            if (v.some((a) => Object.values(a).some((n) => n < 0))) pend.push("desconto, juros, multa e outros valores não podem ser negativos");
+            base.forEach((x, i) => { if (!(totalDe(x, { acrescimo: 0, ...v[i] }) > 0)) pend.push(`o desconto deixa o título ${x.rotulo} sem valor a pagar`); });
+            const resto = r2(banco - base.reduce((s2, x, i) => s2 + totalDe(x, { acrescimo: 0, ...v[i] }), 0));
+            if (resto >= 0.005) pend.push(`faltam ${moeda(resto)} para fechar com o banco: lance em juros, multa${receber ? " ou outros valores" : ""}`);
+            if (resto <= -0.005) pend.push(`sobram ${moeda(-resto)}: lance como desconto`);
+            if (pend.length) { Swal.showValidationMessage(pend.join("; ") + "."); return false; }
+            return base.map((x, i) => ({ tipo: t.pr, codigo: x.codigo, ajuste: v[i] }));
+        },
+    });
+    return r.isConfirmed ? r.value : null;
+}
+
 /** Confirma as sugestões das linhas (uma ou várias): tudo ou nada na API. */
 export async function confirmarLinhas(linhas) {
     if (!linhas.length) return;
@@ -216,9 +308,10 @@ async function usarEscolha(l, { tipo, id, devido, rotulo }) {
     return confirmarCom(l, corpo);
 }
 
-function buscarTitulo(l, aoSelecionar) {
+/** Busca do título da mesma natureza da linha (entrada: a receber; saída: a pagar). */
+function configTitulo(l, aoSelecionar) {
     const t = titulos(l);
-    abrirBusca({
+    return {
         titulo: `Título ${t.nome} para ${moeda(l.valor)}`,
         endpoint: "/conciliacao_bancaria/titulos",
         params: { tipo: t.pr },
@@ -231,11 +324,16 @@ function buscarTitulo(l, aoSelecionar) {
             selo: Math.abs(r.valor - l.valor) < 0.005 ? { texto: "mesmo valor", cor: "success" } : null,
         }),
         aoSelecionar: aoSelecionar || ((r) => usarEscolha(l, { tipo: "T", id: r.codigo, devido: r.valor, rotulo: `Título ${r.documento || r.codigo} · ${r.pessoa || ""} · ${moeda(r.valor)}` })),
-    });
+    };
 }
 
-function buscarLancamento(l) {
-    abrirBusca({
+function buscarTitulo(l, aoSelecionar) {
+    abrirBusca(configTitulo(l, aoSelecionar));
+}
+
+/** Busca do lançamento em aberto da conta com a mesma natureza da linha (entrada: crédito; saída: débito). */
+function configLancamento(l) {
+    return {
         titulo: `Lançamento da conta para ${moeda(l.valor)}`,
         endpoint: "/conciliacao_bancaria/lancamentos_abertos",
         params: { conta: ctx.contaAtual().codigo, tipo: l.tipo },
@@ -245,6 +343,69 @@ function buscarLancamento(l) {
             selo: Math.abs(r.valor - l.valor) < 0.005 ? { texto: "mesmo valor", cor: "success" } : null,
         }),
         aoSelecionar: (r) => usarEscolha(l, { tipo: "L", id: r.id, rotulo: `Lançamento ${r.id} · ${r.historico || ""} · ${moeda(r.valor)}` }),
+    };
+}
+
+function buscarLancamento(l) {
+    abrirBusca(configLancamento(l));
+}
+
+/**
+ * Vários títulos para uma linha (ex.: dois títulos do mesmo fornecedor pagos com um PIX só): cada título é baixado pelo
+ * total dele e a soma precisa fechar com o valor da linha (regra do serviço de baixa). Um só marcado segue o fluxo de
+ * sempre (com a revisão da diferença).
+ */
+async function usarVariosTitulos(l, marcados) {
+    if (marcados.length === 1) {
+        const r = marcados[0];
+        usarEscolha(l, { tipo: "T", id: r.codigo, devido: r.valor, rotulo: `Título ${r.documento || r.codigo} · ${r.pessoa || ""} · ${moeda(r.valor)}` });
+        return true;
+    }
+    const t = titulos(l);
+    const soma = marcados.reduce((x, r) => x + (Number(r.valor) || 0), 0);
+    if (Math.abs(soma - l.valor) >= 0.005) {
+        // Sobra ou falta: revisão da diferença com os títulos marcados (juros, multa, desconto e outros valores de cada um)
+        const lista = await escolherDiferencaVarios(l, marcados);
+        if (!lista) return false;
+        confirmarCom(l, { acao: "titulos", titulos: lista });
+        return true;
+    }
+    const lista = marcados.map((r) => `<li>${escapar(r.documento || r.codigo)} · ${escapar(r.pessoa || "")} · ${moeda(r.valor)}</li>`).join("");
+    const ok = await Swal.fire({
+        icon: "question", title: `Baixar ${marcados.length} títulos ${t.nome}?`,
+        html: `<ul class="text-left mb-2">${lista}</ul><small class="text-muted">Linha: ${escapar(l.descricao)} · ${moeda(l.valor)}</small>`,
+        showCancelButton: true, confirmButtonText: "Baixar e conciliar", cancelButtonText: "Voltar",
+    });
+    if (!ok.isConfirmed) return false;
+    confirmarCom(l, { acao: "titulos", titulos: marcados.map((r) => ({ tipo: t.pr, codigo: r.codigo, valor: r.valor })) });
+    return true;
+}
+
+/**
+ * "Buscar" da linha: um modal com duas abas, os títulos da mesma natureza da linha (entrada: contas a receber; saída:
+ * contas a pagar), com marcação de vários títulos para uma linha só, e os lançamentos da conta da conciliação, também da
+ * mesma natureza (crédito ou débito).
+ */
+function buscarPar(l) {
+    const t = titulos(l);
+    abrirBusca({
+        titulo: `Par da linha de ${moeda(l.valor)} (${l.tipo === "C" ? "entrada" : "saída"})`,
+        abas: [
+            {
+                ...configTitulo(l), rotulo: `Contas ${t.nome}`,
+                multiplo: {
+                    rotulo: "Usar os marcados",
+                    resumo: (m) => {
+                        if (!m.length) return '<span class="text-muted">Marque um ou mais títulos (vários títulos podem ser pagos por uma linha só)</span>';
+                        const soma = m.reduce((x, r) => x + (Number(r.valor) || 0), 0);
+                        const fecha = Math.abs(soma - l.valor) < 0.005;
+                        return `${m.length} marcado(s): <b>${moeda(soma)}</b> de ${moeda(l.valor)} ${fecha ? '<i class="fas fa-check-circle text-success" title="Fecha com o banco"></i>' : `<span class="${m.length > 1 ? "text-danger" : "text-muted"}">(${soma > l.valor ? "sobram" : "faltam"} ${moeda(Math.abs(l.valor - soma))})</span>`}`;
+                    },
+                    aoConfirmar: (m) => usarVariosTitulos(l, m),
+                },
+            },
+            { ...configLancamento(l), rotulo: `Lançamentos da conta (${l.tipo === "C" ? "créditos" : "débitos"})` },
+        ],
     });
 }
 
@@ -600,8 +761,8 @@ export function ligarAcoes(opcoes) {
         const l = ctx.estado.linhas.get(codigo);
         const mv = ctx.estado.lancamentos.get(codigo);
         switch (acao) {
-            case "confirmar": return l && (l.sugestao ? confirmarLinhas([l]) : buscarTitulo(l));
-            case "buscar": return l && buscarTitulo(l);
+            case "confirmar": return l && (l.sugestao ? confirmarLinhas([l]) : buscarPar(l));
+            case "buscar": return l && buscarPar(l);
             case "buscar_lancamento": return l && buscarLancamento(l);
             case "novo": return l && abrirNovo(l);
             case "dividir": return l && abrirDividir(l);
