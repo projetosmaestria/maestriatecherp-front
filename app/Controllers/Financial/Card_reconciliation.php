@@ -26,6 +26,7 @@ class Card_reconciliation extends BaseController
         'prontos' => 'Prontos para conciliar',
         'atencao' => 'Atenção',
         'nao_localizados' => 'Não localizados',
+        'ajustes' => 'Ajustes da adquirente',
         'baixados' => 'Já baixados',
     ];
 
@@ -110,7 +111,7 @@ class Card_reconciliation extends BaseController
         $filtros = $this->descreverFiltros($dados, $grupo, $texto);
 
         if ($formato === 'pdf') {
-            $cores = ['prontos' => '#16a34a', 'atencao' => '#d97706', 'nao_localizados' => '#dc2626', 'baixados' => '#6b7280'];
+            $cores = ['prontos' => '#16a34a', 'atencao' => '#d97706', 'nao_localizados' => '#dc2626', 'ajustes' => '#7c3aed', 'baixados' => '#6b7280'];
             $colunas = [
                 ['titulo' => 'Pagamento', 'largura' => '11%', 'classe' => 'num'],
                 ['titulo' => 'Cartão (Conciliadora)', 'largura' => '22%'],
@@ -122,7 +123,7 @@ class Card_reconciliation extends BaseController
             ];
             $linhas = array_map(fn($i) => [
                 ['texto' => self::data($i->data_pagamento), 'sub' => 'Parcela ' . self::parcela($i)],
-                ['texto' => $i->produto ?: $i->modalidade, 'sub' => $i->adquirente],
+                ['texto' => $i->produto ?: $i->modalidade, 'sub' => $i->adquirente . (!empty($i->resumo_venda) ? ' · RV ' . $i->resumo_venda : '')],
                 ['texto' => $i->nsu ?: '—', 'sub' => $i->autorizacao],
                 self::moeda($i->valor_bruto),
                 self::moeda($i->valor_taxa),
@@ -135,7 +136,7 @@ class Card_reconciliation extends BaseController
         }
 
         $linhas = [[
-            'Data pagamento', 'Data venda', 'Parcela', 'Adquirente', 'Produto', 'Modalidade', 'NSU', 'Autorização', 'Valor bruto',
+            'Data pagamento', 'Data venda', 'Parcela', 'Adquirente', 'Produto', 'Modalidade', 'NSU', 'Autorização', 'Resumo de venda', 'Valor bruto',
             'Taxa (%)', 'Valor taxa', 'Outras despesas', 'Valor líquido', 'Antecipação', 'Situação', 'Motivo / pendência',
             'Lançamento', 'Documento', 'Conta movimento', 'Cartão SAX', 'Valor bruto no SAX', 'Diferença', 'ID Conciliadora',
         ]];
@@ -143,7 +144,7 @@ class Card_reconciliation extends BaseController
             $l = $i->lancamento ?? null;
             $linhas[] = [
                 self::data($i->data_pagamento), self::data($i->data_venda), self::parcela($i), $i->adquirente, $i->produto, $i->modalidade,
-                $i->nsu, $i->autorizacao, $i->valor_bruto, $i->taxa, $i->valor_taxa, $i->outras_despesas, $i->valor_liquido,
+                $i->nsu, $i->autorizacao, $i->resumo_venda ?? '', $i->valor_bruto, $i->taxa, $i->valor_taxa, $i->outras_despesas, $i->valor_liquido,
                 $i->valor_antecipacao, self::situacao($i), self::detalhe($i),
                 $l ? $l->id : '', $l ? self::documento($l) : '', $l ? $l->conta_id . ' - ' . $l->conta : '', $l ? $l->cartao : '',
                 $l ? $l->valor_bruto : '', isset($i->diferenca) ? $i->diferenca : '', $i->id,
@@ -151,7 +152,7 @@ class Card_reconciliation extends BaseController
         }
         return $formato === 'csv'
             ? $exportacao->csv($arquivo, $linhas)
-            : $exportacao->xlsx($arquivo, 'Conciliação de cartões', $linhas, $filtros, [7, 8, 23]);
+            : $exportacao->xlsx($arquivo, 'Conciliação de cartões', $linhas, $filtros, [7, 8, 9, 24]);
     }
 
     private function descreverFiltros($dados, string $grupo, string $texto): string
@@ -169,6 +170,7 @@ class Card_reconciliation extends BaseController
     {
         $l = $i->lancamento ?? null;
         return implode(' ', [$i->nsu, $i->autorizacao, $i->produto, $i->modalidade, $i->adquirente, $i->id,
+            $i->resumo_venda ?? '', $i->tipo_transacao ?? '', $i->observacao ?? '',
             $l ? self::documento($l) . ' ' . $l->conta . ' ' . $l->cartao : '']);
     }
 
@@ -191,10 +193,15 @@ class Card_reconciliation extends BaseController
         if (!empty($i->pendencias)) {
             return implode('; ', array_map(fn($p) => $pendencias[$p] ?? $p, $i->pendencias));
         }
+        if ($i->grupo === 'baixados' && !empty($i->despesa)) {
+            return 'Ajuste lançado como despesa no lote ' . $i->despesa->lote . ' (conta a pagar ' . $i->despesa->ct_pagar . ')'
+                . (!empty($i->despesa->lote_estornado) ? ', lote estornado no SAX desktop' : '');
+        }
         if ($i->grupo === 'baixados') {
             return !empty($i->conciliacao_id) ? 'Conciliado no lote ' . $i->conciliacao_id : 'Lançamento já baixado';
         }
         switch ($i->motivo ?? '') {
+            case 'ajuste_adquirente': return trim(implode(' · ', array_filter([$i->tipo_transacao ?? '', $i->observacao ?? ''])) ?: 'Ajuste sem venda');
             case 'sem_lancamento': return 'Nenhum lançamento de cartão com este NSU/autorização e parcela';
             case 'varios_lancamentos': return ($i->ocorrencias ?? 0) . ' lançamentos possíveis';
             case 'diferenca_valor': return 'Diferença de ' . self::moeda(abs($i->diferenca ?? 0)) . ' no valor bruto';
