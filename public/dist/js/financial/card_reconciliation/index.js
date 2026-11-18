@@ -27,6 +27,10 @@ const PENDENCIAS = {
 };
 const REGRAS = {
     pix: "PIX: data, autorização e valor",
+    pix_venda: "PIX: data da venda e valor",
+    pix_venda_valor: "PIX: data da venda e valor",
+    pix_pagamento: "PIX: data do pagamento e valor",
+    pix_pagamento_valor: "PIX: data do pagamento e valor",
     nsu_autorizacao: "NSU, autorização e parcela",
     nsu_autorizacao_valor: "NSU, autorização, parcela e valor",
     nsu_ou_autorizacao: "NSU (ou autorização, sem NSU no lançamento) e parcela",
@@ -86,7 +90,7 @@ function seloSituacao(i) {
     } else if (i.grupo === "prontos" && i.pendencias) detalhe = '<div class="grid-subtitulo text-warning"><i class="fas fa-exclamation-triangle mr-1"></i>Com pendência para a baixa</div>';
     else if (i.motivo === "varios_lancamentos") detalhe = `<div class="grid-subtitulo">${i.ocorrencias} lançamentos possíveis</div>`;
     else if (i.motivo === "diferenca_valor") detalhe = `<div class="grid-subtitulo">Diferença de ${reais(Math.abs(i.diferenca))}</div>`;
-    else if (i.motivo === "sem_lancamento") detalhe = '<div class="grid-subtitulo">Sem lançamento com este NSU</div>';
+    else if (i.motivo === "sem_lancamento") detalhe = `<div class="grid-subtitulo">${i.pix ? "Sem lançamento com este valor e data" : "Sem lançamento com este NSU"}</div>`;
     else if (i.grupo === "baixados" && i.conciliacao_id) detalhe = `<div class="grid-subtitulo">Lote ${i.conciliacao_id}</div>`;
     return `<span class="conc-selo" style="background:${g.cor}">${g.rotulo}</span>${detalhe}`;
 }
@@ -217,7 +221,10 @@ function mostrarDetalhe(i) {
             acoes.push('<button type="button" class="btn btn-sm btn-outline-danger conc-desvincular"><i class="fas fa-unlink mr-1"></i>Remover vínculo manual</button>');
         }
     } else {
-        if (i.motivo === "sem_lancamento") {
+        if (i.motivo === "sem_lancamento" && i.pix) {
+            partes.push('<p class="text-left small">Nenhum lançamento de cartão desta empresa tem este valor bruto na data da venda nem na do pagamento do PIX (quando a Conciliadora informa o terminal, ele também precisa ser igual à autorização do lançamento; lançamentos já conciliados com outro pagamento não entram). Confira se a venda foi lançada no SAX, ou busque o lançamento e faça o vínculo.</p>');
+            partes.push(tabelaComparacao(i, null));
+        } else if (i.motivo === "sem_lancamento") {
             partes.push('<p class="text-left small">Nenhum lançamento de cartão desta empresa tem este NSU (ou, nos lançamentos sem NSU, esta autorização) com a mesma parcela. Confira se a venda foi lançada no SAX e se o NSU e a autorização foram digitados como no comprovante, ou busque o lançamento e faça o vínculo.</p>');
             partes.push(tabelaComparacao(i, null));
         } else if (i.motivo === "diferenca_valor") {
@@ -228,7 +235,7 @@ function mostrarDetalhe(i) {
             else partes.push('<p class="text-left small">Esse lançamento já está baixado e não pode receber este pagamento. Se a venda foi lançada com outro NSU, use "Buscar outro lançamento".</p>');
         } else if (i.motivo === "varios_lancamentos") {
             const todosBaixados = (i.candidatos || []).every((l) => l.baixado);
-            partes.push(`<p class="text-left small">${i.ocorrencias} lançamentos têm este NSU (ou autorização) e parcela, e o valor não decide entre eles. ${todosBaixados ? "Todos já estão baixados, então nenhum pode receber este pagamento: se a venda foi lançada com outro NSU, use \"Buscar outro lançamento\"." : "Escolha o certo:"}</p>`);
+            partes.push(`<p class="text-left small">${i.ocorrencias} lançamentos têm ${i.pix ? "este valor na mesma data" : "este NSU (ou autorização) e parcela"}, e o valor não decide entre eles. ${todosBaixados ? "Todos já estão baixados, então nenhum pode receber este pagamento: se a venda foi lançada com outro NSU, use \"Buscar outro lançamento\"." : "Escolha o certo:"}</p>`);
             partes.push(`<ul class="list-unstyled text-left small mb-2">${(i.candidatos || []).map((l) => `<li class="d-flex flex-wrap align-items-center justify-content-between border-bottom py-1"><span>${escapar(documento(l))} · ${escapar(l.conta)} · ${escapar(l.cartao)} · aut. ${escapar(l.autorizacao || "—")} · parcela ${l.parcela} · <b>${reais(l.valor_bruto)}</b> · lançado em ${data(l.data_lancamento)}${l.baixado ? " · baixado" : ""}</span>${botaoVincular(l)}</li>`).join("")}</ul>`);
         }
         acoes.push('<button type="button" class="btn btn-sm btn-outline-secondary conc-buscar"><i class="fas fa-search mr-1"></i>Buscar outro lançamento</button>');
