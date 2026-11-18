@@ -17,7 +17,7 @@ const num = (v, casas = 2) => (Number(v) || 0).toLocaleString("pt-BR", { minimum
 const AJUDA = {
     ABERTO: "Lote aberto: dá para mudar os pedidos e confirmá-los. Quando todos estão confirmados, o lote passa a \"Confirmado\".",
     CONFIRMADO: "Pedidos confirmados: a separação dos produtos é feita no SAX desktop. Para mudar os pedidos, estorne a confirmação.",
-    EM_SEPARACAO: "Em separação no SAX desktop. Ao reabrir, a quantidade separada dos produtos dos pedidos volta a zero.",
+    EM_SEPARACAO: "Em separação no SAX desktop. Ao reabrir ou estornar a confirmação, a quantidade separada dos produtos dos pedidos volta a zero.",
     SEPARADO: "Produtos separados. Feche o lote depois da entrega.",
     FECHADO: "Lote fechado: não pode ser alterado nem excluído. Para mudar, reabra o lote.",
 };
