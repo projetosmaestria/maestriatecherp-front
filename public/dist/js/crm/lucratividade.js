@@ -33,10 +33,12 @@ const COLUNAS_VALOR = [
     num("Frete", "frete"),
 ];
 const titulo = (t, sub) => `<div class="grid-titulo">${escapar(t)}</div>${sub ? `<div class="grid-subtitulo">${escapar(sub)}</div>` : ""}`;
+// Nota de devolução de venda (entra com valores negativos)
+const seloDevolucao = (l) => (l.devolucao ? ' <span class="badge badge-warning" title="Devolução de venda: descontada do período">Devolução</span>' : "");
 
 const VISOES = {
     itens: [
-        { titulo: "Nota", campo: "numero_nf", render: (l) => titulo(`NF ${l.numero_nf}`, dataBr(l.data)) },
+        { titulo: "Nota", campo: "numero_nf", render: (l) => titulo(`NF ${l.numero_nf}`, dataBr(l.data)) + seloDevolucao(l) },
         { titulo: "Produto", campo: "descricao", classe: "lv-largo", render: (l) => titulo(l.descricao, [l.produto, l.marca, l.grupo].filter(Boolean).join(" · ")) },
         { titulo: "Cliente", campo: "cliente", classe: "lv-medio", render: (l) => titulo(l.cliente || "—", l.vendedor) },
         num("Qtd.", "quantidade", qtd), num("Vl. unitário", "unitario"),
@@ -46,7 +48,7 @@ const VISOES = {
         COLUNAS_VALOR[3], COLUNAS_VALOR[4], COLUNAS_VALOR[5],
     ],
     notas: [
-        { titulo: "Nota", campo: "numero_nf", render: (l) => titulo(`NF ${l.numero_nf}`, dataBr(l.data)) },
+        { titulo: "Nota", campo: "numero_nf", render: (l) => titulo(`NF ${l.numero_nf}`, dataBr(l.data)) + seloDevolucao(l) },
         { titulo: "Cliente", campo: "cliente", render: (l) => titulo(l.cliente || "—", l.vendedor) },
         num("Itens", "itens", qtd), num("Vl. bruto", "bruto"), ...COLUNAS_VALOR,
     ],
@@ -161,7 +163,8 @@ function desenharKpis(r) {
     const s = r.resumo;
     const corMargem = s.margem === null ? "#9aa5b4" : s.margem < 0 ? "#b91c1c" : s.margem < referencia() ? "#b45309" : "#15803d";
     $("#lv_kpis").html([
-        kpi("fa-dollar-sign", "Vl. líquido", brl(s.liquido), `bruto ${brl(s.bruto)}`),
+        kpi("fa-dollar-sign", "Vl. líquido", brl(s.liquido), `bruto ${brl(s.bruto)}${s.devolvido
+            ? `<br><span title="Devoluções de venda do período já descontadas">Líquido de devoluções: ${brl(s.devolvido)} · ${qtd(s.devolvido_quantidade)} unidades devolvidas</span>` : ""}`),
         kpi("fa-boxes", "Custo médio", brl(s.custo)),
         kpi("fa-chart-line", "Lucro", brl(s.lucro), "", s.lucro < 0 ? "#b91c1c" : ""),
         kpi("fa-percent", "% Lucro", pct(s.margem), `referência ${pct(referencia())}`, corMargem),

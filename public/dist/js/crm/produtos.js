@@ -125,9 +125,13 @@ function kpi(icone, nome, valor, extra = "", cor = "") {
 function desenharKpis(d) {
     const r = d.resumo;
     const c = r.classes;
-    const fatia = (x) => (r.faturado ? pct((x.faturado / r.faturado) * 100) : "0%");
+    // Classes ABC sobre o ranking (o que ficou zerado/negativo por devolução fica fora dele, mas soma no faturamento)
+    const baseAbc = r.faturado_ranking ?? r.faturado;
+    const fatia = (x) => (baseAbc ? pct((x.faturado / baseAbc) * 100) : "0%");
+    const dev = r.devolucoes || {};
+    const devolucao = dev.valor ? `<br><span title="Devoluções de venda do período já descontadas">Líquido de devoluções: ${brl(dev.valor)} · ${qtd(dev.quantidade)} unidades devolvidas</span>` : "";
     $("#sp_kpis").html([
-        kpi("fa-dollar-sign", "Faturamento", brl(r.faturado), `${qtd(r.quantidade)} unidades vendidas`),
+        kpi("fa-dollar-sign", "Faturamento", brl(r.faturado), `${qtd(r.quantidade)} unidades vendidas${devolucao}`),
         kpi("fa-boxes", "Produtos vendidos", inteiro(r.produtos)),
         kpi("fa-star", "Classe A", inteiro(c.A.produtos), `${fatia(c.A)} do faturamento · até ${d.pareto}%`, COR.A),
         kpi("fa-star-half-alt", "Classe B", inteiro(c.B.produtos), `${fatia(c.B)} do faturamento · até ${d.limite_b}%`, COR.B),
@@ -154,6 +158,7 @@ function desenharProduto(d) {
             <div><dt>Faturamento no período</dt><dd>${rk ? brl(rk.faturado) : brl(0)}</dd></div>
             <div><dt>% do total / acumulado</dt><dd>${rk ? `${pct(rk.percentual)} / ${pct(rk.acumulado)}` : "—"}</dd></div>
             <div><dt>Quantidade · preço médio</dt><dd>${rk ? `${qtd(rk.quantidade)} · ${brl(rk.preco_medio)}` : "—"}</dd></div>
+            ${rk && rk.devolvido ? `<div><dt>Devoluções descontadas</dt><dd>${brl(rk.devolvido)} · ${qtd(rk.devolvido_quantidade)} unidade(s)</dd></div>` : ""}
             <div><dt>Notas · clientes</dt><dd>${rk ? `${inteiro(rk.notas)} · ${inteiro(rk.clientes)}` : "—"}</dd></div>
             <div><dt>Média mensal (12 meses)</dt><dd>${brl(p.media_mensal)}</dd></div>
             <div><dt>Vendido desde</dt><dd>${p.vendido_desde ? dataBr(p.vendido_desde) : "—"}</dd></div>
