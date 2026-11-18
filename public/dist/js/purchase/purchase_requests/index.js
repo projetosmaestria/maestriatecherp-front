@@ -11,7 +11,7 @@ import { ligarAcoesSolicitacao, excluirSolicitacoes, mudarSituacao, criarCotacao
 /*
  * Compras > Solicitações de compra: listagem no padrão das telas (filtros, filtro avançado, colunas, exportação,
  * seleção com ações em lote, prévia e Mais ações). Produtos e serviços na mesma grid: cada linha é identificada pela
- * chave tipada ("P-123" / "S-12"), usada nas caixas de seleção, na prévia e nas ações em lote.
+ * chave tipada ("P-123" / "S-12" / "N-12" = produto sem cadastro), usada nas caixas de seleção, na prévia e nas ações em lote.
  */
 
 const CHAVE_FILTROS = "solicitacoes_compra_filtros";
@@ -20,10 +20,10 @@ let filtroAvancado = null;
 // Ao abrir: "Pendentes" = aguardando + em compra (situação calculada pela API; o "W" guardado antes continua valendo)
 const PADRAO = { texto: "", tipo: "", situacao: "W,C", filial: "", solicitante: "", solicitante_nome: "", em_cotacao: "", data_inicio: "", data_fim: "" };
 const NOMES_SITUACAO = { "W,C": "pendentes (aguardando e em compra)", W: "aguardando", C: "em compra", A: "atendidas", R: "rejeitadas", todas: "todas as situações" };
-const ehServico = (chave) => String(chave).toUpperCase().startsWith("S-");
-const codigoDa = (chave) => String(chave).replace(/^[PS]-/i, "");
-/** Endereço da solicitação pela chave tipada (P-123 / S-12). */
-export const urlSolicitacao = (chave, acao = "view") => `${window.base_url || ""}/purchase/purchase_requests/${ehServico(chave) ? "servico/" : ""}${acao}/${encodeURIComponent(codigoDa(chave))}`;
+const prefixo = (chave) => ({ S: "servico/", N: "sem_cadastro/" })[String(chave).charAt(0).toUpperCase()] || "";
+const codigoDa = (chave) => String(chave).replace(/^[PSN]-/i, "");
+/** Endereço da solicitação pela chave tipada (P-123 / S-12 / N-12). */
+export const urlSolicitacao = (chave, acao = "view") => `${window.base_url || ""}/purchase/purchase_requests/${/^[SN]-/i.test(String(chave)) ? prefixo(chave) : ""}${acao}/${encodeURIComponent(codigoDa(chave))}`;
 
 function lerFiltrosRapidos() {
     return {
@@ -76,7 +76,7 @@ const dataBr = (d) => (d ? d.split("-").reverse().join("/") : "");
 function descreverFiltros(total) {
     const f = lerFiltrosRapidos();
     const partes = [NOMES_SITUACAO[f.situacao] || f.situacao];
-    if (f.tipo) partes.push(f.tipo === "S" ? "só serviços" : "só produtos");
+    if (f.tipo) partes.push({ S: "só serviços", N: "só produtos sem cadastro" }[f.tipo] || "só produtos");
     if (f.filial) partes.push($("#filtro_filial option:selected").text());
     if (f.solicitante) partes.push(`de ${f.solicitante_nome}`);
     if (f.em_cotacao) partes.push(f.em_cotacao === "S" ? "em cotação" : "fora de cotação");

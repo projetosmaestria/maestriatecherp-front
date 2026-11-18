@@ -27,7 +27,7 @@ class Purchase_requests extends BaseController
     private const ORDENACOES = ['codigo', 'data', 'produto', 'produto_codigo', 'quantidade', 'solicitante', 'data_expec_receb', 'empresa', 'cotacao', 'situacao', 'geracao', 'tipo',
         'compra_numero', 'compra_tipo', 'compra_situacao', 'compra_fornecedor', 'previsao_entrega', 'nota_entrada', 'data_atendimento', 'qtde_recebida'];
 
-    public const TIPOS = ['P' => 'Produto', 'S' => 'Serviço'];
+    public const TIPOS = ['P' => 'Produto', 'S' => 'Serviço', 'N' => 'Produto sem cadastro'];
 
     // Situação calculada pela API (situacao_calculada): "Em compra" entre aguardando e atendida
     public const SITUACOES = [
@@ -133,6 +133,33 @@ class Purchase_requests extends BaseController
     }
 
     /**
+     * Solicitação de produto sem cadastro (solic_compra_sem_cadastro, chave "N-12"): o mesmo formulário, com o tipo fixo.
+     * As rotas são as dos avisos do sino (purchase/purchase_requests/sem_cadastro/view/:id); depois que o produto é
+     * cadastrado ou associado, a tela abre a solicitação de produto criada no lugar.
+     */
+    public function editSemCadastro($id) {
+        if ($negado = $this->semPermissao(self::PERMISSAO_ALTERAR)) {
+            return $negado;
+        }
+        $this->scripts_m[] = '/dist/js/purchase/purchase_requests/edit.js';
+        $this->context['id'] = (int) $id;
+        $this->context['tipo'] = 'N';
+        $this->context['method'] = 'edit';
+        return $this->tela('purchase/purchase_requests/form');
+    }
+
+    public function viewSemCadastro($id) {
+        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
+            return $negado;
+        }
+        $this->scripts_m[] = '/dist/js/purchase/purchase_requests/view.js';
+        $this->context['id'] = (int) $id;
+        $this->context['tipo'] = 'N';
+        $this->context['method'] = 'view';
+        return $this->tela('purchase/purchase_requests/form');
+    }
+
+    /**
      * Exporta as solicitações com os mesmos filtros e ordem da listagem.
      * GET purchase/purchase_requests/exportar/{csv|xlsx|pdf}?tipo=P|S&texto=&situacao=&filial=&solicitante=&em_cotacao=&data_inicio=&data_fim=&avancado=&colunas=&ordem=&direcao=
      */
@@ -189,8 +216,8 @@ class Purchase_requests extends BaseController
                 'numero_solicitacao' => fn($c) => [['Número', fn($o) => self::numero($o), false], ['Data', fn($o) => self::data($o->data ?? null), false]],
                 'tipo_item'          => fn($c) => [['Tipo do item', fn($o) => self::TIPOS[$o->tipo ?? 'P'] ?? '', false]],
                 'produto_solicitado' => fn($c) => [
-                    ['Código do item', fn($o) => ($o->tipo ?? 'P') === 'S' ? ($o->servico ?: '') : (int) $o->produto, false],
-                    ['Item', fn($o) => ($o->descricao ?? '') . (!empty($o->nao_cadastrado) ? ' (serviço não cadastrado)' : ''), true],
+                    ['Código do item', fn($o) => ($o->tipo ?? 'P') === 'S' ? ($o->servico ?: '') : ((int) ($o->produto ?? 0) ?: ''), false],
+                    ['Item', fn($o) => self::descricaoItem($o), true],
                     ['Referência', fn($o) => $o->referencia ?? '', true],
                 ],
                 'quantidade_unidade' => fn($c) => [['Quantidade', fn($o) => (float) ($o->quantidade ?? 0), false], ['Unidade', fn($o) => $o->unidade ?? '', true]],
@@ -228,8 +255,8 @@ class Purchase_requests extends BaseController
                 trim(($s->filial ?: '') . ' - ' . ($s->empresa ?? ''), ' -'),
                 $s->solicitante_nome ?? '',
                 self::TIPOS[$s->tipo ?? 'P'] ?? '',
-                $servico ? ($s->servico ?: '') : $s->produto,
-                ($s->descricao ?? '') . (!empty($s->nao_cadastrado) ? ' (serviço não cadastrado)' : ''),
+                $servico ? ($s->servico ?: '') : ($s->produto ?: ''),
+                self::descricaoItem($s),
                 $s->referencia ?? '',
                 (float) ($s->quantidade ?? 0),
                 $s->unidade ?? '',
@@ -264,7 +291,7 @@ class Purchase_requests extends BaseController
         $situacoes = array_values(array_intersect(explode(',', strtoupper($g('situacao'))), array_keys(self::SITUACOES)));
         $colunas = preg_match('/^[a-z_,]+$/', $g('colunas')) ? $g('colunas') : '';
         return [
-            'tipo'        => in_array(strtoupper($g('tipo')), ['P', 'S'], true) ? strtoupper($g('tipo')) : '',
+            'tipo'        => in_array(strtoupper($g('tipo')), ['P', 'S', 'N'], true) ? strtoupper($g('tipo')) : '',
             'texto'       => $g('texto'),
             'situacao'    => $situacoes ? implode(',', $situacoes) : 'todas',
             'filial'      => ctype_digit($g('filial')) ? $g('filial') : '',
@@ -300,7 +327,7 @@ class Purchase_requests extends BaseController
     {
         $nomes = ['W' => 'Aguardando', 'C' => 'Em compra', 'A' => 'Atendidas', 'R' => 'Rejeitadas'];
         $partes = [$f['situacao'] !== 'todas' ? implode(', ', array_map(fn($s) => $nomes[$s] ?? $s, explode(',', $f['situacao']))) : 'Todas as situações'];
-        if ($f['tipo'] !== '') $partes[] = $f['tipo'] === 'S' ? 'Só serviços' : 'Só produtos';
+        if ($f['tipo'] !== '') $partes[] = ['S' => 'Só serviços', 'N' => 'Só itens sem cadastro'][$f['tipo']] ?? 'Só produtos';
         if ($f['filial'] !== '') $partes[] = 'Empresa ' . $f['filial'];
         if ($f['solicitante'] !== '') {
             $nome = trim((string) $this->request->getGet('solicitante_nome'));
@@ -350,19 +377,32 @@ class Purchase_requests extends BaseController
     /** Número exibido: o puro para produto e "S-12" para serviço. */
     private static function numero($s): string
     {
-        return (string) ($s->numero ?? (($s->tipo ?? 'P') === 'S' ? 'S-' . $s->codigo : $s->codigo));
+        $tipo = $s->tipo ?? 'P';
+        return (string) ($s->numero ?? ($tipo === 'S' || $tipo === 'N' ? $tipo . '-' . $s->codigo : $s->codigo));
     }
 
     private static function item($s): string
     {
         $codigo = ($s->tipo ?? 'P') === 'S' ? ($s->servico ?: '') : ($s->produto ?? '');
         $texto = trim($codigo . ' - ' . ($s->descricao ?? ''), ' -');
+        if (($s->tipo ?? 'P') === 'N') {
+            return $texto . ' (produto sem cadastro)';
+        }
         return $texto . (!empty($s->nao_cadastrado) ? ' (serviço não cadastrado)' : '');
+    }
+
+    /** Descrição do item com o aviso de "sem cadastro" (produto pedido sem cadastro ou serviço com descrição livre). */
+    private static function descricaoItem($s): string
+    {
+        $tipo = $s->tipo ?? 'P';
+        $aviso = $tipo === 'N' ? ' (produto sem cadastro)' : (!empty($s->nao_cadastrado) ? ' (serviço não cadastrado)' : '');
+        return ($s->descricao ?? '') . $aviso;
     }
 
     private static function observacaoCurta($s): string
     {
-        $obs = trim((string) (($s->tipo ?? 'P') === 'S' ? ($s->escopo ?? '') : ($s->observacao ?? '')));
+        $tipo = $s->tipo ?? 'P';
+        $obs = trim((string) ($tipo === 'S' ? ($s->escopo ?? '') : ($tipo === 'N' && !empty($s->especificacao) ? $s->especificacao : ($s->observacao ?? ''))));
         return $obs !== '' ? mb_strimwidth($obs, 0, 120, '…') : '';
     }
 

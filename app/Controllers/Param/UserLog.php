@@ -193,6 +193,10 @@ class UserLog extends BaseController
         'solic_compra' => ['nome' => 'Solicitações de compra', 'tela' => 'purchase/purchase_requests/view/'],
         // Solicitações de serviço (mesma tela, tipo do item Serviço): inclusão, alteração, associação ao cadastro, situação e exclusão
         'solic_servico' => ['nome' => 'Solicitações de serviço', 'tela' => 'purchase/purchase_requests/servico/view/'],
+        // Produto pedido sem cadastro (mesma tela, chave N-12): inclusão, alteração, anexos, situação, associação e exclusão
+        'solic_compra_sem_cadastro' => ['nome' => 'Solicitações de produto sem cadastro', 'tela' => 'purchase/purchase_requests/sem_cadastro/view/'],
+        // Item sem cadastro da cotação (o registro é o ID do item, não a cotação): situação, cadastro/associação e anexos; sem tela própria
+        'cotacao_item_sem_cadastro' => ['nome' => 'Itens sem cadastro da cotação de compra', 'tela' => ''],
         'cad_orca' => ['nome' => 'Orçamentos, OS, pedidos e contratos de venda', 'tela' => 'sales/details_view/'],
         'ct_receb' => ['nome' => 'Contas a receber', 'tela' => 'financial/receipts/view/'],
         // Sessões de caixa/balcão: abertura, fechamento, transferências, encerramento e exclusão

@@ -147,3 +147,12 @@ dialog.cf-janela::backdrop { background: rgba(16, 24, 40, .45); }
     .cf-barra .cf-btn { width: auto; min-width: 180px; }
     .cf-barra-dentro:has(.cf-oculto) .cf-btn.primario { grid-column: auto; }
 }
+
+/* Itens sem cadastro: arquivos do item (do comprador e do fornecedor) e o envio de foto/ficha técnica */
+.cf-anexos { margin-bottom: 8px; }
+.cf-anexo-linha { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; overflow-wrap: anywhere; }
+.cf-link-perigo { background: none; border: 0; padding: 0 2px; font: inherit; font-size: .85rem; color: var(--tn-erro); text-decoration: underline; cursor: pointer; }
+.cf-anexo-envio { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cf-anexo-envio label.cf-btn { min-height: 36px; padding: 6px 12px; font-size: .85rem; cursor: pointer; }
+.cf-anexo-envio label[aria-disabled="true"] { opacity: .5; pointer-events: none; }
+[aria-busy="true"] .cf-anexo-envio { opacity: .6; }

@@ -6,9 +6,10 @@ import { escapar, dataBr, base } from "../../../helpers/acoes_registro.js";
 import { buscarProduto } from "../../../helpers/buscas/produto.js";
 import { buscarServico, textoServico } from "../../../helpers/buscas/servico.js";
 import { buscarColaborador, textoColaborador } from "../../../helpers/buscas/colaborador.js";
+import { buscarGrupoProduto, textoGrupo } from "../../../helpers/buscas/grupo.js";
 import { SITUACOES, situacaoDe } from "../utils/listagem.js";
 import { itensMenu, ligarAcoesSolicitacao, avisar, vincularCompra, desvincularCompra } from "../utils/acoes.js";
-import { htmlCompra, htmlFaturamento } from "../utils/detalhe.js"; // também abre os anexos (.abrir-anexo-servico)
+import { htmlCompra, htmlFaturamento } from "../utils/detalhe.js"; // também abre os anexos (.abrir-anexo-servico / .abrir-anexo-sc)
 
 /*
  * Compras > Solicitações de compra: formulário único (create/edit/view) para produtos e serviços.
@@ -20,6 +21,11 @@ import { htmlCompra, htmlFaturamento } from "../utils/detalhe.js"; // também ab
  *     quantidade (2 casas), unidade informativa, escopo (obrigatório, mínimo de 20 caracteres), local, setor e centro de
  *     custo (opcionais), data desejada, observação e anexos (até 5 de 5 MB; "enviar ao fornecedor" aparece no link da
  *     cotação). Tabela solic_servico, só da web.
+ *   - produto sem cadastro ("Não achei o produto", tabela solic_compra_sem_cadastro, chave "N-12"): descrição, quantidade,
+ *     unidade e observação obrigatórias; grupo (busca compartilhada helpers/buscas/grupo.js), especificação, link de
+ *     referência e anexos (até 5 de 5 MB) opcionais. O comprador cota e, na cotação, cadastra ou associa o produto; fora
+ *     de cotação, "Associar a um produto" (Mais ações) liga a um produto que já existe. Depois disso a tela abre a
+ *     solicitação de produto criada no lugar (registro.convertida).
  * Antes de gravar avisa (sem bloquear) se já há solicitação aguardando do mesmo produto ou serviço.
  * Editar: só aguardando e sem cotação; o tipo é fixo pela rota (purchase_requests/edit|view ou servico/edit|view).
  * Visualizar: andamento (situação, motivo, cotação, associação), Compra (orçamento/pedido, fornecedor, previsão de entrega,
@@ -31,9 +37,11 @@ const LIMITE_ANEXOS = 5;
 const MAX_ANEXO = 5 * 1024 * 1024;
 const MIN_ESCOPO = 20;
 const ACEITOS = ".pdf,.jpg,.jpeg,.png,.gif,.webp,.doc,.docx,.xls,.xlsx,.txt,.csv,.dwg,.zip";
+// Produto sem cadastro: os tipos que a API aceita (PDF, imagem, Word, Excel e texto)
+const ACEITOS_SC = ".pdf,.jpg,.jpeg,.png,.gif,.webp,.doc,.docx,.xls,.xlsx,.txt";
 
 let modo = "create";
-let tipoRegistro = "P";       // tipo fixo de edit/view (P ou S)
+let tipoRegistro = "P";       // tipo fixo de edit/view (P, S ou N = produto sem cadastro)
 let alterado = false;
 let registro = null;          // GET /solicitacoes_compra/:id ou /solicitacoes_compra/servico/:id (edit/view)
 let itens = [];
@@ -55,6 +63,8 @@ const itemVazio = (tipo = "P") => ({
     tipo, produto: 0, nome: "", unidade: "", referencia: "", quantidade: 0, data_expec_receb: "", observacao: "",
     servico: 0, servico_nome: "", livre: false, descricao_livre: "", escopo: "", local_execucao: "", setor: "", centro_custo: "",
     data_desejada: "", anexos: [], anexos_novos: [], anexos_remover: [], anexos_enviar: {},
+    // Produto sem cadastro (tipo P com sem_cadastro = true)
+    sem_cadastro: false, sc_descricao: "", grupo: 0, grupo_nome: "", especificacao: "", link_referencia: "",
 });
 
 // ---------- Solicitante ----------
@@ -94,6 +104,7 @@ function cabecalhoLinha(i, n) {
 }
 
 function linhaProduto(i, n) {
+    if (i.sem_cadastro) return linhaSemCadastro(i, n);
     const leitura = modo === "view";
     const varios = modo === "create";
     return `
@@ -109,6 +120,7 @@ function linhaProduto(i, n) {
                             </div>`}
                         </div>
                         ${i.referencia ? `<div class="ajuda">Ref. ${escapar(i.referencia)}</div>` : ""}
+                        ${modo === "create" ? '<div class="ajuda"><a href="#" class="item-alternar-sc">Não achei o produto no cadastro</a></div>' : ""}
                     </div>
                 </div>
                 <div class="col-6 col-lg-3">
@@ -133,6 +145,77 @@ function linhaProduto(i, n) {
             </div>`;
 }
 
+/** Produto que ainda não está no cadastro: o solicitante descreve o que precisa (o comprador cota e cadastra). */
+function linhaSemCadastro(i, n) {
+    const leitura = modo === "view";
+    const rotulo = modo === "create" ? `Produto ${n + 1}` : "Produto";
+    const link = String(i.link_referencia || "");
+    const linkSeguro = /^https?:\/\//i.test(link) ? link : "";
+    return `
+            <div class="row">
+                <div class="col-12 col-lg-6">
+                    <div class="form-group">
+                        <label class="obrigatorio" for="item_sc_descricao_${n}">${rotulo} <span class="badge badge-warning">sem cadastro</span></label>
+                        <input type="text" id="item_sc_descricao_${n}" class="form-control item-sc-descricao" maxlength="255" value="${escapar(i.sc_descricao)}" ${leitura ? "disabled" : ""}
+                            placeholder="O que precisa (ex.: TV 50 polegadas 4K)">
+                        ${modo === "create" ? '<div class="ajuda"><a href="#" class="item-alternar-sc">Escolher um produto do cadastro</a></div>' : ""}
+                    </div>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <div class="form-group">
+                        <label for="item_quantidade_${n}" class="obrigatorio">Quantidade</label>
+                        <input type="text" id="item_quantidade_${n}" class="form-control text-right item-quantidade" inputmode="decimal" value="${i.quantidade ? qtdTexto(i.quantidade) : ""}" ${leitura ? "disabled" : ""}>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <div class="form-group">
+                        <label for="item_unidade_${n}" class="obrigatorio">Unidade</label>
+                        <input type="text" id="item_unidade_${n}" class="form-control item-unidade" list="unidades_produto" maxlength="10" value="${escapar(i.unidade || "")}" ${leitura ? "disabled" : ""} placeholder="UN, CX, PC...">
+                    </div>
+                </div>
+                <div class="col-12 col-lg-2">
+                    <div class="form-group">
+                        <label for="item_data_${n}">Data esperada</label>
+                        <input type="date" id="item_data_${n}" class="form-control item-data" min="${escapar(hoje)}" value="${escapar(i.data_expec_receb || "")}" ${leitura ? "disabled" : ""}>
+                    </div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <div class="form-group">
+                        <label for="item_grupo_${n}">Grupo</label>
+                        <div class="input-group">
+                            <span id="item_grupo_${n}" class="form-control text-truncate item-grupo${leitura ? " bg-light" : ""}" tabindex="0" role="button" aria-label="Grupo do produto">${i.grupo ? escapar(i.grupo_nome || `Grupo ${i.grupo}`) : '<span class="text-muted">Não informado</span>'}</span>
+                            ${leitura ? "" : '<div class="input-group-append"><button type="button" class="btn btn-default item-grupo-buscar" title="Escolher o grupo"><i class="fa fa-search"></i></button></div>'}
+                        </div>
+                        ${leitura ? "" : '<div class="ajuda">Opcional: ajuda o comprador a achar os fornecedores certos.</div>'}
+                    </div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <div class="form-group">
+                        <label for="item_link_${n}">Link de referência</label>
+                        ${leitura && linkSeguro
+                            ? `<div class="form-control bg-light text-truncate"><a href="${escapar(linkSeguro)}" target="_blank" rel="noopener noreferrer">${escapar(linkSeguro)}</a></div>`
+                            : `<input type="url" id="item_link_${n}" class="form-control item-link" maxlength="500" value="${escapar(link)}" ${leitura ? "disabled" : ""} placeholder="Endereço de um produto parecido (opcional)">`}
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="form-group">
+                        <label for="item_especificacao_${n}">Especificação</label>
+                        <textarea id="item_especificacao_${n}" class="form-control item-especificacao" rows="3" maxlength="5000" ${leitura ? "disabled" : ""}
+                            placeholder="Características que o produto precisa ter: medidas, potência, conexões, cor...">${escapar(i.especificacao || "")}</textarea>
+                        ${leitura ? "" : '<div class="ajuda">O fornecedor vê a descrição e a especificação no link da cotação.</div>'}
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="form-group">
+                        <label for="item_observacao_${n}" class="obrigatorio">Observação</label>
+                        <textarea id="item_observacao_${n}" class="form-control item-observacao" rows="2" maxlength="2000" ${leitura ? "disabled" : ""}
+                            placeholder="Para que é a compra (obra, setor, cliente, reposição...)">${escapar(i.observacao || "")}</textarea>
+                    </div>
+                </div>
+                <div class="col-12">${anexosLinha(i, n)}</div>
+            </div>`;
+}
+
 /** Setores da empresa escolhida (e o já gravado, mesmo inativo). */
 function opcoesSetor(atual) {
     const filial = String($("#filial").val() || "");
@@ -153,7 +236,7 @@ function anexosLinha(i, n) {
     const enviar = (a) => (i.anexos_enviar[a.id] !== undefined ? i.anexos_enviar[a.id] : a.enviar_fornecedor) === "S";
     const linhasExistentes = existentes.map((a) => `
         <li class="d-flex flex-wrap align-items-center justify-content-between py-1" style="gap:.5rem">
-            <a href="#" class="abrir-anexo-servico" data-solicitacao="${escapar(registro ? registro.codigo : "")}" data-anexo="${escapar(a.id)}" data-nome="${escapar(a.nome)}"><i class="fas fa-paperclip mr-1"></i>${escapar(a.nome)}</a>
+            <a href="#" class="${i.sem_cadastro ? "abrir-anexo-sc" : "abrir-anexo-servico"}" data-solicitacao="${escapar(registro ? registro.codigo : "")}" data-anexo="${escapar(a.id)}" data-nome="${escapar(a.nome)}"><i class="fas fa-paperclip mr-1"></i>${escapar(a.nome)}</a>
             <span class="d-flex align-items-center" style="gap:.75rem">
                 <span class="grid-subtitulo">${tamanho(a.tamanho)}</span>
                 <label class="mb-0 small"><input type="checkbox" class="anexo-enviar" data-anexo="${escapar(a.id)}" ${enviar(a) ? "checked" : ""} ${leitura ? "disabled" : ""}> enviar ao fornecedor</label>
@@ -175,10 +258,10 @@ function anexosLinha(i, n) {
         <div class="d-flex flex-wrap align-items-center justify-content-between" style="gap:.5rem">
             <span class="font-weight-bold small">Anexos <span class="text-muted">(${total} de ${LIMITE_ANEXOS})</span></span>
             ${leitura ? "" : `<label class="btn btn-sm btn-light border mb-0${total >= LIMITE_ANEXOS ? " disabled" : ""}" for="item_anexos_${n}"><i class="fas fa-paperclip mr-1"></i>Incluir arquivos</label>
-                <input type="file" id="item_anexos_${n}" class="d-none item-anexos" multiple accept="${ACEITOS}" ${total >= LIMITE_ANEXOS ? "disabled" : ""}>`}
+                <input type="file" id="item_anexos_${n}" class="d-none item-anexos" multiple accept="${i.sem_cadastro ? ACEITOS_SC : ACEITOS}" ${total >= LIMITE_ANEXOS ? "disabled" : ""}>`}
         </div>
         ${total ? `<ul class="list-unstyled mb-1">${linhasExistentes}${linhasNovas}</ul>` : ""}
-        ${leitura ? "" : '<div class="ajuda">Projeto, foto, desenho ou memorial (até 5 arquivos de 5 MB). Marque "enviar ao fornecedor" para o arquivo aparecer no link da cotação.</div>'}
+        ${leitura ? "" : `<div class="ajuda">${i.sem_cadastro ? "Foto, ficha técnica ou catálogo" : "Projeto, foto, desenho ou memorial"} (até 5 arquivos de 5 MB). Marque "enviar ao fornecedor" para o arquivo aparecer no link da cotação.</div>`}
     </div>`;
 }
 
@@ -294,7 +377,7 @@ function escolherProduto(n) {
                 return;
             }
             lerItensDaTela();
-            Object.assign(itens[n], { produto: Number(p.codigo), nome: String(p.descricao || "").trim(), unidade: p.unidade || "", referencia: p.num_original || "" });
+            Object.assign(itens[n], { produto: Number(p.codigo), nome: String(p.descricao || "").trim(), unidade: p.unidade || "", referencia: p.num_original || "", sem_cadastro: false });
             alterado = true;
             desenharItens();
             $(`#item_quantidade_${n}`).trigger("focus");
@@ -324,6 +407,12 @@ function lerItensDaTela() {
         i.observacao = String($(`#item_observacao_${n}`).val() || "");
         if (i.tipo === "P") {
             i.data_expec_receb = $(`#item_data_${n}`).val() || "";
+            if (i.sem_cadastro) {
+                i.sc_descricao = String($(`#item_sc_descricao_${n}`).val() || "");
+                i.unidade = String($(`#item_unidade_${n}`).val() || "").trim();
+                i.especificacao = String($(`#item_especificacao_${n}`).val() || "");
+                if ($(`#item_link_${n}`).length) i.link_referencia = String($(`#item_link_${n}`).val() || "").trim();
+            }
         } else {
             if ($(`#item_livre_${n}`).length) i.descricao_livre = String($(`#item_livre_${n}`).val() || "");
             i.unidade = String($(`#item_unidade_${n}`).val() || "").trim();
@@ -362,6 +451,9 @@ async function incluirArquivos(n, arquivos) {
 
 // ---------- Gravação ----------
 
+/** Pedaço da rota do registro pelo tipo: serviço (servico/), produto sem cadastro (sem_cadastro/) ou produto. */
+const prefixoRota = (tipo) => ({ S: "servico/", N: "sem_cadastro/" }[String(tipo).toUpperCase()] || "");
+
 function validar() {
     const pendentes = [];
     let foco = null;
@@ -371,8 +463,17 @@ function validar() {
     if (!$("#solicitante_id").val()) marcar("#solicitante-texto", "Solicitante");
     itens.forEach((i, n) => {
         const r = itens.length > 1 ? `${i.tipo === "S" ? "Serviço" : "Produto"} da linha ${n + 1}: ` : "";
+        if (i.tipo === "P" && i.sem_cadastro) {
+            if (!String(i.sc_descricao || "").trim()) marcar(`#item_sc_descricao_${n}`, `${r}descrição do produto`);
+            if (!(i.quantidade > 0)) marcar(`#item_quantidade_${n}`, `${r}quantidade maior que zero`);
+            if (!String(i.unidade || "").trim()) marcar(`#item_unidade_${n}`, `${r}unidade`);
+            if (i.data_expec_receb && hoje && i.data_expec_receb < hoje && !(registro && registro.data_expec_receb === i.data_expec_receb)) marcar(`#item_data_${n}`, `${r}data esperada a partir de hoje`);
+            if (i.link_referencia && !/^(https?:\/\/)?[^\s/]+\.[^\s]+$/i.test(i.link_referencia)) marcar(`#item_link_${n}`, `${r}link de referência válido (ex.: https://loja.com.br/produto)`);
+            if (!String(i.observacao || "").trim()) marcar(`#item_observacao_${n}`, `${r}observação`);
+            return;
+        }
         if (i.tipo === "P") {
-            if (!i.produto) marcar(`#item_produto_${n}`, `${r}produto`);
+            if (!i.produto) marcar(`#item_produto_${n}`, `${r}produto (ou "Não achei o produto no cadastro")`);
             if (!(i.quantidade > 0)) marcar(`#item_quantidade_${n}`, `${r}quantidade maior que zero`);
             if (i.data_expec_receb && hoje && i.data_expec_receb < hoje && !(registro && registro.data_expec_receb === i.data_expec_receb)) marcar(`#item_data_${n}`, `${r}data esperada a partir de hoje`);
             if (!String(i.observacao || "").trim()) marcar(`#item_observacao_${n}`, `${r}observação`);
@@ -395,7 +496,7 @@ function validar() {
 
 /** Aviso do desktop: já existe solicitação aguardando do mesmo produto ou serviço (pergunta se continua). */
 async function confirmarRepetidas() {
-    const produtos = [...new Set(itens.filter((i) => i.tipo === "P").map((i) => i.produto).filter(Boolean))];
+    const produtos = [...new Set(itens.filter((i) => i.tipo === "P" && !i.sem_cadastro).map((i) => i.produto).filter(Boolean))];
     const servicos = [...new Set(itens.filter((i) => i.tipo === "S" && !i.livre).map((i) => i.servico).filter(Boolean))];
     if (!produtos.length && !servicos.length) return true;
     const r = await api_get("/solicitacoes_compra/aguardando", {
@@ -417,6 +518,12 @@ async function confirmarRepetidas() {
 }
 
 const corpoProduto = (i) => ({ tipo: "P", produto: i.produto, quantidade: i.quantidade, data_expec_receb: i.data_expec_receb || "", observacao: i.observacao });
+const corpoSemCadastro = (i) => ({
+    tipo: "N",
+    sem_cadastro: { descricao: String(i.sc_descricao || "").trim(), unidade: String(i.unidade || "").trim(), grupo: Number(i.grupo) || 0, especificacao: i.especificacao || "", link_referencia: i.link_referencia || "" },
+    quantidade: i.quantidade, data_expec_receb: i.data_expec_receb || "", observacao: i.observacao,
+    anexos_novos: i.anexos_novos.map((a) => ({ nome: a.nome, conteudo: a.conteudo, enviar_fornecedor: a.enviar_fornecedor })),
+});
 const corpoServico = (i) => ({
     tipo: "S", servico: i.livre ? 0 : i.servico, descricao_livre: i.livre ? String(i.descricao_livre || "").trim() : (i.descricao_livre || ""),
     quantidade: i.quantidade, unidade: i.unidade, escopo: i.escopo, local_execucao: i.local_execucao, setor: Number(i.setor) || 0,
@@ -431,7 +538,11 @@ async function salvar() {
     const cabecalho = { filial: Number($("#filial").val()), solicitante: Number($("#solicitante_id").val()) };
     let r;
     if (modo === "create") {
-        r = await api_requisicao("POST", "/solicitacoes_compra/", { ...cabecalho, itens: itens.map((i) => (i.tipo === "S" ? corpoServico(i) : corpoProduto(i))) });
+        r = await api_requisicao("POST", "/solicitacoes_compra/", { ...cabecalho, itens: itens.map((i) => (i.tipo === "S" ? corpoServico(i) : (i.sem_cadastro ? corpoSemCadastro(i) : corpoProduto(i)))) });
+    } else if (tipoRegistro === "N") {
+        const i = itens[0];
+        const { tipo, ...dados } = corpoSemCadastro(i);
+        r = await api_requisicao("PUT", `/solicitacoes_compra/sem_cadastro/${registro.codigo}`, { ...cabecalho, ...dados, anexos_remover: i.anexos_remover, anexos_enviar: i.anexos_enviar });
     } else if (tipoRegistro === "S") {
         const i = itens[0];
         const { tipo, ...dados } = corpoServico(i);
@@ -446,10 +557,10 @@ async function salvar() {
     const chaves = (r.dados && r.dados.chaves) || [];
     let destino;
     if (modo === "create") {
-        if (chaves.length === 1) destino = chaves[0].startsWith("S-") ? `servico/view/${chaves[0].slice(2)}` : `view/${chaves[0].slice(2)}`;
+        if (chaves.length === 1) destino = `${prefixoRota(chaves[0].charAt(0))}view/${chaves[0].slice(2)}`;
         else destino = "";
     } else {
-        destino = `${tipoRegistro === "S" ? "servico/" : ""}view/${registro.codigo}`;
+        destino = `${prefixoRota(tipoRegistro)}view/${registro.codigo}`;
     }
     setTimeout(() => { location.href = `${base()}/purchase/purchase_requests${destino ? `/${destino}` : ""}`; }, 600);
 }
@@ -475,9 +586,10 @@ function desenharCompra() {
     const c = s.compra;
     const casasQtd = s.tipo === "S" ? 2 : casas;
     const sc = situacaoDe(s);
-    const podeVincular = sc === "W" && s.situacao !== "R" && !s.em_cotacao && !(s.tipo === "S" && s.nao_cadastrado);
+    const podeVincular = sc === "W" && s.situacao !== "R" && !s.em_cotacao && !(s.tipo === "S" && s.nao_cadastrado) && s.tipo !== "N";
     const podeDesvincular = !!(c && c.origem === "vinculo" && sc === "C");
     const html = c ? htmlCompra(s, { casas: casasQtd, titulo: false })
+        : s.tipo === "N" ? ""
         : podeVincular ? '<p class="text-muted mb-2">Ainda não está em orçamento nem em pedido de compra. Leve a uma cotação ou use <b>Vincular a orçamento/pedido</b> quando a compra já foi feita sem cotação.</p>' : "";
     $("#compra").html(html);
     $("#card_compra").toggleClass("d-none", !html);
@@ -495,7 +607,8 @@ function desenharAndamento() {
     const [nome, cor] = SITUACOES[situacaoDe(s)] || [s.situacao_nome, "secondary"];
     const selos = [`<span class="badge badge-${cor} p-2">${escapar(nome)}</span>`];
     if (s.tipo === "S") selos.unshift('<span class="badge badge-info p-2">Serviço</span>');
-    if (s.nao_cadastrado) selos.push('<span class="badge badge-warning p-2">Serviço não cadastrado</span>');
+    if (s.tipo === "N") selos.unshift('<span class="badge badge-warning p-2">Sem cadastro</span>');
+    if (s.tipo === "S" && s.nao_cadastrado) selos.push('<span class="badge badge-warning p-2">Serviço não cadastrado</span>');
     if (s.geracao === "A") selos.push('<span class="badge badge-info p-2">Automática</span>');
     $("#selos_solicitacao").html(selos.join(" "));
     $("#solicitacao_subtitulo").text(`${s.descricao || ""} · solicitada em ${dataBr(s.data)}${s.solicitante_nome ? ` por ${s.solicitante_nome}` : ""}`);
@@ -507,7 +620,12 @@ function desenharAndamento() {
     ];
     if (s.cotacao_perdida) linhas.push('<div class="col-12"><div class="alert alert-warning py-2 small"><i class="fas fa-exclamation-triangle mr-1"></i>O serviço saiu da cotação em que estava (alterada pelo SAX desktop ou cancelada): a solicitação está livre para outra cotação.</div></div>');
     if (s.tipo === "S" && s.associado_em) linhas.push(`<div class="col-12 col-md-8"><div class="form-group"><label>Associação ao cadastro</label><div>${escapar(s.associado_por_nome || "")} em ${dataBr(s.associado_em)}${s.descricao_livre ? ` · pedido original: ${escapar(s.descricao_livre)}` : ""}</div></div></div>`);
-    if (s.nao_cadastrado && s.situacao === "W") linhas.push('<div class="col-12"><div class="alert alert-warning py-2 small mb-2"><i class="fas fa-link mr-1"></i>O serviço não está no cadastro. Use <b>Mais ações &gt; Associar ao cadastro de serviços</b> antes de levar para a cotação.</div></div>');
+    if (s.tipo === "N" && s.situacao === "W") {
+        linhas.push(s.em_cotacao
+            ? `<div class="col-12"><div class="alert alert-warning py-2 small mb-2"><i class="fas fa-info-circle mr-1"></i>O produto ainda não está no cadastro. Ele está na <a href="${base()}/purchase/quotations/view/${s.cotacao}">cotação ${escapar(s.cotacao)}</a>: o comprador cadastra ou associa o produto lá, com a oferta escolhida.</div></div>`
+            : '<div class="col-12"><div class="alert alert-warning py-2 small mb-2"><i class="fas fa-info-circle mr-1"></i>O produto ainda não está no cadastro. O comprador leva o pedido para uma cotação e cadastra o produto com a oferta escolhida. Se o produto já existe no cadastro, use <b>Mais ações &gt; Associar a um produto do cadastro</b>.</div></div>');
+    }
+    if (s.tipo === "S" && s.nao_cadastrado && s.situacao === "W") linhas.push('<div class="col-12"><div class="alert alert-warning py-2 small mb-2"><i class="fas fa-link mr-1"></i>O serviço não está no cadastro. Use <b>Mais ações &gt; Associar ao cadastro de serviços</b> ou leve-o para uma cotação: lá o comprador cadastra ou associa o serviço com a oferta escolhida.</div></div>');
     if (s.situacao === "R" && s.motivo_rejeicao) linhas.push(`<div class="col-12"><div class="form-group"><label>Motivo da rejeição</label><div class="text-danger" style="white-space:pre-line">${escapar(s.motivo_rejeicao)}</div></div></div>`);
     $("#andamento").html(`<div class="row">${linhas.join("")}</div>`);
     $("#card_andamento").removeClass("d-none");
@@ -522,14 +640,25 @@ function desenharAndamento() {
 
 async function carregarRegistro() {
     const codigo = encodeURIComponent($("#id").val());
-    const r = await api_requisicao("GET", tipoRegistro === "S" ? `/solicitacoes_compra/servico/${codigo}` : `/solicitacoes_compra/${codigo}`);
+    const r = await api_requisicao("GET", tipoRegistro === "S" ? `/solicitacoes_compra/servico/${codigo}`
+        : (tipoRegistro === "N" ? `/solicitacoes_compra/sem_cadastro/${codigo}` : `/solicitacoes_compra/${codigo}`));
     if (!r.ok) {
         await avisar(r, "Não foi possível abrir a solicitação");
         location.href = `${base()}/purchase/purchase_requests`;
         return false;
     }
     registro = r.dados;
-    if (tipoRegistro === "P") casas = registro.decimais_quantidade ?? casas;
+    // Produto sem cadastro que já virou produto: abre a solicitação criada no lugar (a original não muda mais)
+    if (tipoRegistro === "N" && registro.convertida && registro.solicitacao_compra) {
+        const p = registro.produto_cadastrado;
+        await Swal.fire({
+            icon: "info", title: `Agora é a solicitação ${registro.solicitacao_compra}`, confirmButtonColor: "#375265", confirmButtonText: "Abrir a solicitação",
+            text: `O pedido "${registro.descricao}" (${registro.numero}) foi ${p ? `ligado ao produto ${p.codigo} - ${p.descricao}` : "ligado a um produto do cadastro"}: o pedido seguiu como a solicitação de produto ${registro.solicitacao_compra}.`,
+        });
+        location.href = `${base()}/purchase/purchase_requests/view/${registro.solicitacao_compra}`;
+        return false;
+    }
+    if (tipoRegistro !== "S") casas = registro.decimais_quantidade ?? casas;
     if (!$("#filial option").filter((_, o) => o.value === String(registro.filial)).length) {
         $("#filial").append($("<option>").val(registro.filial).text(`${registro.filial} - ${registro.empresa || ""}`));
     }
@@ -542,6 +671,13 @@ async function carregarRegistro() {
             livre: !Number(registro.servico), descricao_livre: registro.descricao_livre || "", livre_original: registro.descricao_livre || "",
             quantidade: registro.quantidade, unidade: registro.unidade || "", escopo: registro.escopo || "", local_execucao: registro.local_execucao || "",
             setor: registro.setor || "", centro_custo: registro.centro_custo || "", data_desejada: registro.data_desejada || "",
+            observacao: registro.observacao || "", anexos: registro.anexos || [],
+        }];
+    } else if (tipoRegistro === "N") {
+        itens = [{
+            ...itemVazio("P"), sem_cadastro: true, sc_descricao: registro.descricao || "", unidade: registro.unidade || "", grupo: Number(registro.grupo) || 0,
+            grupo_nome: registro.grupo ? `${registro.grupo} - ${registro.grupo_nome || ""}` : "", especificacao: registro.especificacao || "",
+            link_referencia: registro.link_referencia || "", quantidade: registro.quantidade, data_expec_receb: registro.data_expec_receb || "",
             observacao: registro.observacao || "", anexos: registro.anexos || [],
         }];
     } else {
@@ -562,9 +698,10 @@ async function lista(endpoint, params) {
 
 export async function iniciarFormulario(modoTela) {
     modo = modoTela;
-    tipoRegistro = $("#tipo_registro").val() === "S" ? "S" : "P";
+    const lerTipo = () => (["S", "N"].includes($("#tipo_registro").val()) ? $("#tipo_registro").val() : "P");
+    tipoRegistro = lerTipo();
     $(async function () {
-        tipoRegistro = $("#tipo_registro").val() === "S" ? "S" : "P";
+        tipoRegistro = lerTipo();
         const [padroes, listaSetores, listaCentros] = await Promise.all([
             api_get("/solicitacoes_compra/padroes", {}).catch(() => null),
             modo === "create" || tipoRegistro === "S" ? lista("/setor/", {}) : [],
@@ -575,6 +712,14 @@ export async function iniciarFormulario(modoTela) {
         empresas = padroes && Array.isArray(padroes.empresas) ? padroes.empresas : [];
         hoje = (padroes && padroes.hoje) || new Date().toISOString().slice(0, 10);
         $("#filial").append(empresas.map((e) => $("<option>").val(e.codigo).text(`${e.codigo} - ${e.nome}`)));
+        // Unidades do cadastro (siglas) para o produto sem cadastro, além das comuns já na lista
+        if (modo !== "view" && (modo === "create" || tipoRegistro === "N")) {
+            lista("/unidade_medida/", { ativo: "S" }).then((unidades) => {
+                const ja = new Set($("#unidades_produto option").map((_, o) => String(o.value).toUpperCase()).get());
+                $("#unidades_produto").append(unidades.filter((u) => u.sigla && !ja.has(String(u.sigla).trim().toUpperCase()))
+                    .map((u) => $("<option>").val(String(u.sigla).trim()).text(u.descricao || "")));
+            });
+        }
 
         if (modo === "create") {
             if (padroes && padroes.filial) $("#filial").val(padroes.filial);
@@ -587,10 +732,10 @@ export async function iniciarFormulario(modoTela) {
             if (!(await carregarRegistro())) return;
             if (modo === "edit" && registro.bloqueio_alteracao) {
                 await Swal.fire({ icon: "info", title: "Solicitação não pode ser alterada", text: registro.bloqueio_alteracao, confirmButtonColor: "#758da6" });
-                location.href = `${base()}/purchase/purchase_requests/${tipoRegistro === "S" ? "servico/" : ""}view/${registro.codigo}`;
+                location.href = `${base()}/purchase/purchase_requests/${prefixoRota(tipoRegistro)}view/${registro.codigo}`;
                 return;
             }
-            if ($("#secao_historico").length) iniciarHistorico({ tabela: tipoRegistro === "S" ? "solic_servico" : "solic_compra", registroId: registro.codigo });
+            if ($("#secao_historico").length) iniciarHistorico({ tabela: { S: "solic_servico", N: "solic_compra_sem_cadastro" }[tipoRegistro] || "solic_compra", registroId: registro.codigo });
         }
         desenharItens();
 
@@ -639,6 +784,25 @@ export async function iniciarFormulario(modoTela) {
             desenharItens();
             if (itens[n].livre) $(`#item_livre_${n}`).trigger("focus"); else escolherServico(n);
         });
+        $l.on("click", ".item-alternar-sc", function (e) {
+            e.preventDefault();
+            const n = indiceDe(this);
+            lerItensDaTela();
+            const atual = itens[n];
+            const sem = !atual.sem_cadastro;
+            itens[n] = { ...itemVazio("P"), sem_cadastro: sem, quantidade: atual.quantidade, observacao: atual.observacao, data_expec_receb: atual.data_expec_receb };
+            alterado = true;
+            desenharItens();
+            if (sem) $(`#item_sc_descricao_${n}`).trigger("focus"); else escolherProduto(n);
+        });
+        const escolherGrupo = (n) => buscarGrupoProduto({
+            titulo: "Grupo do produto",
+            aoSelecionar: (g) => { lerItensDaTela(); Object.assign(itens[n], { grupo: Number(g.codigo), grupo_nome: textoGrupo(g) }); alterado = true; desenharItens(); },
+            aoLimpar: () => { lerItensDaTela(); Object.assign(itens[n], { grupo: 0, grupo_nome: "" }); alterado = true; desenharItens(); },
+            temValor: () => !!itens[n].grupo,
+        });
+        $l.on("click", ".item-grupo-buscar, .item-grupo", function () { escolherGrupo(indiceDe(this)); });
+        $l.on("keydown", ".item-grupo", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); escolherGrupo(indiceDe(this)); } });
         $l.on("change", ".item-tipo-select", function () {
             const n = indiceDe(this);
             lerItensDaTela();
