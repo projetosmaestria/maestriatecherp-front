@@ -89,6 +89,14 @@
                         <select id="lv_grupo" class="form-control"><option value="">Todos</option><option value="0">Sem grupo</option></select>
                     </div>
                     <div class="form-group">
+                        <label for="lv_canal">Canal</label>
+                        <select id="lv_canal" class="form-control">
+                            <option value="">Todos</option>
+                            <option value="direta">Venda direta</option>
+                            <option value="marketplace">Marketplace (todos)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
                         <label for="lv_referencia">Margem de referência</label>
                         <div class="lv-ref">
                             <div class="input-group">
@@ -141,7 +149,7 @@
                     <div id="lv_grid"></div>
                 </div>
             </div>
-            <p class="text-muted small">Itens de produto das notas não canceladas de transações com "Gerar BI". Vl. líquido = valor dos itens menos o desconto; custo pelo custo médio gravado no item da nota; % lucro = lucro ÷ vl. líquido. Frete: o do item ou o da nota rateado pelo valor dos produtos (não entra no lucro). Clique numa linha para detalhar.</p>
+            <p class="text-muted small">Itens de produto das notas não canceladas de transações com "Gerar BI". Vl. líquido = valor dos itens menos o desconto; custo pelo custo médio gravado no item da nota; % lucro = lucro ÷ vl. líquido. Frete: o do item ou o da nota rateado pelo valor dos produtos (não entra no lucro). Canal: pedido marcado como marketplace (com o nome do intermediador) ou venda direta; comissões e tarifas, frete e outros valores do marketplace vêm do pedido (planilha importada, planilha do desktop ou regra de comissão) rateados pelos itens, e o resultado após o marketplace é o lucro menos esses valores. Clique numa linha para detalhar.</p>
         </div>
     </div>
 </div>

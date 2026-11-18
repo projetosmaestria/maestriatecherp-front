@@ -33,24 +33,32 @@ const COLUNAS_VALOR = [
     num("Frete", "frete"),
 ];
 const titulo = (t, sub) => `<div class="grid-titulo">${escapar(t)}</div>${sub ? `<div class="grid-subtitulo">${escapar(sub)}</div>` : ""}`;
+// Valores do marketplace (comissões, tarifas, resultado após o canal): negativos em vermelho
+const sinal = (v) => (v < 0 ? `<span class="lv-negativo">${moeda(v)}</span>` : moeda(v));
+const COLUNAS_MKTP = [
+    { titulo: "Comissões e tarifas", campo: "marketplace", classe: "text-right grid-numero", fmt: sinal },
+    { titulo: "Resultado após o marketplace", campo: "resultado_mktp", classe: "text-right grid-numero", fmt: sinal },
+];
+// Canal da nota (só o marketplace aparece; venda direta fica sem texto)
+const canalDe = (l) => (l.canal && l.canal !== "Venda direta" ? l.canal : "");
 // Nota de devolução de venda (entra com valores negativos)
 const seloDevolucao = (l) => (l.devolucao ? ' <span class="badge badge-warning" title="Devolução de venda: descontada do período">Devolução</span>' : "");
 
 const VISOES = {
     itens: [
-        { titulo: "Nota", campo: "numero_nf", render: (l) => titulo(`NF ${l.numero_nf}`, dataBr(l.data)) + seloDevolucao(l) },
+        { titulo: "Nota", campo: "numero_nf", render: (l) => titulo(`NF ${l.numero_nf}`, [dataBr(l.data), canalDe(l)].filter(Boolean).join(" · ")) + seloDevolucao(l) },
         { titulo: "Produto", campo: "descricao", classe: "lv-largo", render: (l) => titulo(l.descricao, [l.produto, l.marca, l.grupo].filter(Boolean).join(" · ")) },
         { titulo: "Cliente", campo: "cliente", classe: "lv-medio", render: (l) => titulo(l.cliente || "—", l.vendedor) },
         num("Qtd.", "quantidade", qtd), num("Vl. unitário", "unitario"),
         { titulo: "Custo médio un.", campo: "custo_medio", classe: "text-right grid-numero", fmt: moeda },
         { titulo: "Total custo médio", campo: "custo", classe: "text-right grid-numero", fmt: moeda },
         num("Desconto", "desconto"), num("Vl. líquido", "liquido"),
-        COLUNAS_VALOR[3], COLUNAS_VALOR[4], COLUNAS_VALOR[5],
+        COLUNAS_VALOR[3], COLUNAS_VALOR[4], COLUNAS_VALOR[5], ...COLUNAS_MKTP,
     ],
     notas: [
-        { titulo: "Nota", campo: "numero_nf", render: (l) => titulo(`NF ${l.numero_nf}`, dataBr(l.data)) + seloDevolucao(l) },
+        { titulo: "Nota", campo: "numero_nf", render: (l) => titulo(`NF ${l.numero_nf}`, [dataBr(l.data), canalDe(l)].filter(Boolean).join(" · ")) + seloDevolucao(l) },
         { titulo: "Cliente", campo: "cliente", render: (l) => titulo(l.cliente || "—", l.vendedor) },
-        num("Itens", "itens", qtd), num("Vl. bruto", "bruto"), ...COLUNAS_VALOR,
+        num("Itens", "itens", qtd), num("Vl. bruto", "bruto"), ...COLUNAS_VALOR, ...COLUNAS_MKTP,
     ],
     produtos: [
         { titulo: "Produto", campo: "nome", render: (l) => titulo(l.nome || "—", [l.chave, l.marca, l.grupo].filter(Boolean).join(" · ")) },
@@ -59,6 +67,17 @@ const VISOES = {
     marcas: [{ titulo: "Marca", campo: "nome", render: (l) => titulo(l.nome) }, num("Notas", "notas", qtd), num("Qtd.", "quantidade", qtd), ...COLUNAS_VALOR],
     grupos: [{ titulo: "Grupo", campo: "nome", render: (l) => titulo(l.nome) }, num("Notas", "notas", qtd), num("Qtd.", "quantidade", qtd), ...COLUNAS_VALOR],
     vendedores: [{ titulo: "Vendedor", campo: "nome", render: (l) => titulo(l.nome) }, num("Notas", "notas", qtd), num("Qtd.", "quantidade", qtd), ...COLUNAS_VALOR],
+    // Rentabilidade por canal: venda direta e cada marketplace (intermediador do pedido)
+    canais: [
+        { titulo: "Canal", campo: "nome", render: (l) => titulo(l.nome, l.eh_marketplace ? "Marketplace" : "Pedidos sem marketplace") },
+        num("Notas", "notas", qtd), num("Vl. líquido", "liquido"), num("Custo médio", "custo"),
+        { titulo: "Comissões e tarifas", campo: "comissoes", classe: "text-right grid-numero", fmt: sinal },
+        { titulo: "Frete do marketplace", campo: "frete_mktp", classe: "text-right grid-numero", fmt: sinal },
+        { titulo: "Outros descontos/acréscimos", campo: "outros_mktp", classe: "text-right grid-numero", fmt: sinal },
+        { titulo: "Resultado", campo: "resultado_mktp", classe: "text-right grid-numero", fmt: sinal },
+        { titulo: "% Resultado", campo: "margem_mktp", classe: "text-right", fmt: (v) => selo(v) },
+        COLUNAS_VALOR[3], COLUNAS_VALOR[4],
+    ],
     clientes: [
         { titulo: "Cliente", campo: "nome", render: (l) => titulo(l.nome || "—", [l.razao !== l.nome ? l.razao : "", l.cidade].filter(Boolean).join(" · ")) },
         num("Notas", "notas", qtd), num("Qtd.", "quantidade", qtd), ...COLUNAS_VALOR,
@@ -101,6 +120,7 @@ function filtros() {
     const { ini, fim } = periodo();
     const f = { data_inicial: ini, data_final: fim, visao };
     if ($("#lv_filial").val()) f.filial = $("#lv_filial").val();
+    if ($("#lv_canal").val()) f.canal = $("#lv_canal").val();
     if (escopo) f.escopo = escopo;
     for (const [campo, id] of [["vendedor", "#lv_vendedor"], ["marca", "#lv_marca"], ["grupo", "#lv_grupo"]]) {
         if ($(id).val() !== "" && $(id).val() !== null) f[campo] = $(id).val();
@@ -116,7 +136,7 @@ function guardar() {
     try {
         sessionStorage.setItem(CHAVE, JSON.stringify({
             periodo: $("#lv_periodo").val(), ini: $("#lv_data_inicial").val(), fim: $("#lv_data_final").val(), filial: $("#lv_filial").val(),
-            vendedor: $("#lv_vendedor").val(), marca: $("#lv_marca").val(), grupo: $("#lv_grupo").val(), texto: $("#lv_texto").val(),
+            vendedor: $("#lv_vendedor").val(), marca: $("#lv_marca").val(), grupo: $("#lv_grupo").val(), canal: $("#lv_canal").val(), texto: $("#lv_texto").val(),
             referencia: $("#lv_referencia").val(), abaixo: $("#lv_abaixo").is(":checked"), escopo, visao, detalhe,
         }));
     } catch (e) { /* armazenamento indisponível */ }
@@ -132,6 +152,7 @@ function descreverFiltros() {
     const nomes = { minhas: "Minhas vendas", departamento: "Meu departamento", todos: "Todos os vendedores" };
     if (escopo) partes.push(nomes[escopo]);
     if ($("#lv_filial").val()) partes.push(`Empresa: ${$("#lv_filial option:selected").text()}`);
+    if ($("#lv_canal").val()) partes.push(`Canal: ${$("#lv_canal option:selected").text()}`);
     for (const [rotulo, id] of [["Vendedor", "#lv_vendedor"], ["Marca", "#lv_marca"], ["Grupo", "#lv_grupo"]]) {
         if ($(id).val()) partes.push(`${rotulo}: ${$(`${id} option:selected`).text()}`);
         else if ($(id).val() === "0") partes.push($(`${id} option:selected`).text());
@@ -170,6 +191,9 @@ function desenharKpis(r) {
         kpi("fa-percent", "% Lucro", pct(s.margem), `referência ${pct(referencia())}`, corMargem),
         kpi("fa-tags", "Descontos", brl(s.desconto), s.bruto ? `${pct((s.desconto / s.bruto) * 100)} do bruto` : ""),
         kpi("fa-truck", "Frete", brl(s.frete), `${qtd(s.quantidade)} unidades vendidas`),
+        // Marketplace: só quando há valores do canal no período ou o filtro de canal está ligado
+        ...(s.marketplace || $("#lv_canal").val() ? [kpi("fa-store", "Comissões e tarifas do marketplace", brl(s.marketplace),
+            `resultado após o marketplace ${brl(s.resultado_mktp)} (${pct(s.margem_mktp)})`, s.marketplace < 0 ? "#b45309" : "")] : []),
     ].join(""));
 }
 
@@ -191,7 +215,9 @@ function criarGrid() {
         order: [inicial],
         language: { ...IDIOMA_DATATABLE, emptyTable: "Nenhuma venda encontrada com estes filtros", zeroRecords: "Nenhuma venda encontrada com estes filtros" },
         sDom: "rt<'d-flex flex-wrap justify-content-between align-items-center mt-2'<'d-flex align-items-center'li>p>",
-        columnDefs: colunas.map((c, i) => ({ targets: i, className: c.classe || "", responsivePriority: i === 0 ? 1 : c.campo === "margem" ? 2 : c.campo === "lucro" ? 3 : c.campo === "liquido" ? 4 : 10 + i })),
+        // Colunas que ficam por último a recolher no celular (na visão Canais, o resultado após o marketplace)
+        columnDefs: colunas.map((c, i) => ({ targets: i, className: c.classe || "", responsivePriority: i === 0 ? 1 : (visao === "canais"
+            ? { margem_mktp: 2, resultado_mktp: 3, liquido: 4, comissoes: 5 } : { margem: 2, lucro: 3, liquido: 4 })[c.campo] || 10 + i })),
         ajax: (data, callback) => carregarGrid(data, callback),
         createdRow: (linha) => { if (visao !== "itens") $(linha).addClass("lv-abre"); },
     });
@@ -269,6 +295,10 @@ function detalhar(l) {
             if (!$(`#lv_vendedor option[value="${l.chave}"]`).length) $("#lv_vendedor").append(`<option value="${l.chave}">${escapar(l.nome)}</option>`);
             $("#lv_vendedor").val(String(l.chave));
             return mudarVisao("notas");
+        case "canais":
+            $("#lv_canal").val(l.chave === "D" ? "direta" : String(l.chave));
+            if (!$("#lv_canal").val()) $("#lv_canal").append(`<option value="${escapar(l.chave)}">${escapar(l.nome)}</option>`).val(String(l.chave));
+            return mudarVisao("notas");
         case "clientes":
             detalhe.cliente = { valor: l.chave, rotulo: `Cliente: ${l.nome}` };
             return mudarVisao("notas");
@@ -313,6 +343,11 @@ async function carregarOpcoes() {
             preencher(id, lista);
             $(id).val(v);
         }
+        // Canal: Todos, Venda direta e Marketplace (todos) fixos; depois cada marketplace (intermediador)
+        const canal = $("#lv_canal").val();
+        $("#lv_canal").find("option.lv-canal-mktp").remove();
+        $("#lv_canal").append((o.canais || []).map((c) => `<option class="lv-canal-mktp" value="${escapar(c.codigo)}">&nbsp;&nbsp;${escapar(c.nome)}</option>`).join(""));
+        if (canal && $(`#lv_canal option[value="${canal}"]`).length) $("#lv_canal").val(canal);
     } catch (e) { /* os filtros seguem só com "Todos" */ }
 }
 
@@ -338,7 +373,7 @@ $(async function () {
         if (salvos.filial) $("#lv_filial").val(salvos.filial);
     } catch (e) { /* segue com "Todas as minhas" */ }
     await carregarOpcoes();
-    for (const [id, campo] of [["#lv_vendedor", "vendedor"], ["#lv_marca", "marca"], ["#lv_grupo", "grupo"]]) {
+    for (const [id, campo] of [["#lv_vendedor", "vendedor"], ["#lv_marca", "marca"], ["#lv_grupo", "grupo"], ["#lv_canal", "canal"]]) {
         if (salvos[campo] !== undefined && salvos[campo] !== null && $(`${id} option[value="${salvos[campo]}"]`).length) $(id).val(salvos[campo]);
     }
 
@@ -355,7 +390,7 @@ $(async function () {
         $("#lv_datas").toggleClass("d-none", $("#lv_periodo").val() !== "personalizado");
         if ($("#lv_periodo").val() !== "personalizado") recarregar();
     });
-    $("#lv_data_inicial, #lv_data_final, #lv_filial, #lv_vendedor, #lv_marca, #lv_grupo, #lv_abaixo").on("change", recarregar);
+    $("#lv_data_inicial, #lv_data_final, #lv_filial, #lv_vendedor, #lv_marca, #lv_grupo, #lv_canal, #lv_abaixo").on("change", recarregar);
     $(".lv-escopo").on("click", async function () {
         if ($(this).attr("data-aviso")) return avisar($(this).attr("data-aviso"));
         escopo = $(this).data("escopo");
@@ -375,7 +410,7 @@ $(async function () {
     });
     $("#lv_limpar").on("click", () => {
         $("#lv_texto").val("");
-        $("#lv_vendedor, #lv_marca, #lv_grupo, #lv_filial").val("");
+        $("#lv_vendedor, #lv_marca, #lv_grupo, #lv_filial, #lv_canal").val("");
         if (!avisoPeriodo) $("#lv_periodo").val("mes");
         $("#lv_datas").addClass("d-none");
         $("#lv_referencia").val(20);

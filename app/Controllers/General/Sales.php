@@ -58,6 +58,65 @@ class Sales extends BaseController
         return ListagemVendas::exportar('pedidos', (string) $formato, $this->request);
     }
 
+    /**
+     * Mais ações > Comissão marketplace > Imprimir: o demonstrativo do pedido em PDF no modelo de relatório padrão
+     * (GET /pedidos_venda/:id/comissao_marketplace). Permissões 696.01 (Acessar) e 696.06 (Relatório).
+     */
+    public function comissaoMarketplacePdf($id = null)
+    {
+        foreach (['696.01', '696.06'] as $codigo) {
+            if ($negado = sem_permissao($codigo)) {
+                return $negado;
+            }
+        }
+        $id = (int) $id;
+        $curl = \Config\Services::curlrequest(curl_opts());
+        $resposta = $curl->request('GET', 'pedidos_venda/' . $id . '/comissao_marketplace', ['http_errors' => false]);
+        $d = json_decode((string) $resposta->getBody());
+        if ($resposta->getStatusCode() !== 200 || !isset($d->pedido)) {
+            $motivo = isset($d->message) ? strip_tags(str_replace('<br>', ' ', $d->message)) : '';
+            return $this->response->setStatusCode($resposta->getStatusCode() === 403 ? 403 : ($resposta->getStatusCode() === 404 ? 404 : 502))
+                ->setBody('Não foi possível gerar o demonstrativo da comissão marketplace. ' . ($motivo ?: 'Volte e tente novamente.'));
+        }
+        $moeda = fn($v) => ($v < 0 ? '− ' : '') . 'R$ ' . number_format(abs((float) $v), 2, ',', '.');
+        $p = $d->pedido;
+        $r = $d->resumo;
+        $filtros = implode(' · ', array_filter([
+            'Pedido ' . $p->codigo,
+            $p->marketplace ? ($p->intermediador ?: 'Marketplace sem intermediador') : 'Venda sem marketplace',
+            $p->id_interna ? 'Id. interna ' . $p->id_interna : '',
+            $p->pedido_externo ? 'Pedido no canal ' . $p->pedido_externo : '',
+            $p->cliente,
+            'Resultado ' . $moeda($r->resultado) . ($r->margem === null ? '' : ' (margem ' . number_format($r->margem, 1, ',', '.') . '%)'),
+        ]));
+        $colunas = [
+            ['titulo' => 'Quadro', 'largura' => '16%'], ['titulo' => 'Descrição', 'largura' => '44%'],
+            ['titulo' => 'Origem', 'largura' => '22%'], ['titulo' => 'Valor', 'largura' => '18%', 'classe' => 'num direita'],
+        ];
+        $linhas = [];
+        if (!empty($d->sem_dados)) {
+            $linhas[] = ['—', $d->mensagem, '', ''];
+        } else {
+            foreach ($d->quadro_pedido as $l) {
+                $linhas[] = ['Pedido', $l->descricao, $l->origem_rotulo, $moeda($l->valor)];
+            }
+            $linhas[] = ['Pedido', ['texto' => 'Total do pedido', 'sub' => ''], '', $moeda($d->total_pedido)];
+            foreach ($d->detalhes as $l) {
+                $obs = trim(($l->conta ? '' : 'Não somado. ') . ($l->observacao ?? ''));
+                $linhas[] = ['Comissões e detalhes', ['texto' => $l->descricao, 'sub' => $obs], $l->origem_rotulo, $moeda($l->valor)];
+            }
+            $linhas[] = ['Comissões e detalhes', 'Total dos detalhes', '', $moeda($d->total_detalhes)];
+            if (!empty($d->frete)) {
+                $linhas[] = ['Frete', 'Frete real (informado pelo canal)', '', $moeda($d->frete->real)];
+                $linhas[] = ['Frete', 'Cobrado pelo canal', '', $moeda($d->frete->canal)];
+                $linhas[] = ['Frete', 'Empresa' . ($d->frete->empresa_dc === 'C' ? ' (a pagar)' : ' (sobra)'), '', $moeda($d->frete->empresa)];
+            }
+            $linhas[] = ['Resultado', ['texto' => 'Resultado do pedido', 'sub' => 'Margem ' . ($r->margem === null ? '—' : number_format($r->margem, 1, ',', '.') . '%') . ' (resultado ÷ valor de venda)'], '', $moeda($r->resultado)];
+        }
+        $exportacao = new \App\Libraries\Exportacao($curl);
+        return $exportacao->pdf('comissao-marketplace-pedido-' . $p->codigo, 'Comissão marketplace do pedido ' . $p->codigo, $colunas, $linhas, $filtros);
+    }
+
     public function type()
     {
         return view('general/sales/type', $this->context);

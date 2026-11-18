@@ -55,6 +55,8 @@ function grupos(r, tela) {
         ["Consultar", [
             ["observacoes", "fa-comment-dots", "Observações e históricos"],
             ["historico-status", "fa-history", "Histórico de status"],
+            // Demonstrativo do desktop (ORCAMENTOS.pas, "Comissão Marketplace..."), permissão 696.01
+            ...(tela !== "os" ? [["comissao-marketplace", "fa-store", "Comissão marketplace"]] : []),
         ]],
         ["Ações", acoes],
         ["Enviar ao cliente", [
@@ -235,6 +237,84 @@ async function whatsapp(codigo, tela) {
     window.open(`https://wa.me/${numero ? `55${numero}` : ""}?text=${encodeURIComponent(texto)}`, "_blank", "noopener");
 }
 
+/* ---------- Comissão marketplace (GET /pedidos_venda/:id/comissao_marketplace) ---------- */
+
+const pct = (v) => (v === null || v === undefined ? "—" : `${Number(v).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`);
+const CORES_ORIGEM = { regra: "badge-secondary", planilha_desktop: "badge-info", manual: "badge-warning", planilha_web: "badge-primary", pedido: "badge-light border", calculo: "badge-light border" };
+
+function valorDc(v, conta = true) {
+    const classe = !conta ? "text-muted" : v < 0 ? "text-danger" : "text-success";
+    const texto = `${v < 0 ? "− " : v > 0 ? "+ " : ""}${moeda(Math.abs(v))}`;
+    return `<span class="${classe} text-nowrap"${conta ? "" : ' style="text-decoration:line-through" title="Não somado"'}>${texto}</span>`;
+}
+
+function linhaDemonstrativo(l) {
+    const origem = `<span class="badge ${CORES_ORIGEM[l.origem] || "badge-light"} font-weight-normal">${escapar(l.origem_rotulo)}</span>`;
+    return `<tr><td><div class="grid-titulo">${escapar(l.descricao)}</div><div class="grid-subtitulo">${origem}${l.observacao ? ` ${escapar(l.observacao)}` : ""}</div></td>
+        <td class="text-right grid-numero">${valorDc(l.valor, l.conta)}</td></tr>`;
+}
+
+function kpiComissao(nome, valor, extra = "") {
+    return `<div class="kpi"><div class="kpi-titulo">${nome}</div><div class="kpi-valor">${valor}</div>${extra ? `<div class="kpi-var kpi-neutro">${extra}</div>` : ""}</div>`;
+}
+
+export async function comissaoMarketplace(codigo) {
+    const $m = janela("Comissão marketplace", `Pedido ${escapar(codigo)}`, "modal-lg");
+    let d;
+    try { d = await consultar(`/pedidos_venda/${encodeURIComponent(codigo)}/comissao_marketplace`); } catch (r) { return falhou($m, r); }
+    const p = d.pedido;
+    const subtitulo = [`Pedido ${p.codigo}`, p.marketplace ? (p.intermediador || "Marketplace sem intermediador") : "Venda sem marketplace",
+        p.id_interna ? `Id. interna ${p.id_interna}` : "", p.pedido_externo ? `Pedido no canal ${p.pedido_externo}` : "", p.cliente].filter(Boolean);
+    $m.find(".grid-subtitulo").first().text(subtitulo.join(" · "));
+    if (d.sem_dados) {
+        $m.find(".modal-body").html(`<div class="alert alert-info mb-0"><i class="fas fa-info-circle mr-2"></i>${escapar(d.mensagem)}</div>`);
+        return;
+    }
+    const r = d.resumo;
+    const corResultado = r.resultado < 0 ? "text-danger" : "text-success";
+    const detalhes = d.detalhes.map(linhaDemonstrativo);
+    const frete = d.frete ? `
+        <h6 class="text-muted text-uppercase small mt-3">Frete</h6>
+        <table class="table grid-padrao mb-0"><tbody>
+            <tr><td>Frete real (informado pelo canal)</td><td class="text-right grid-numero">${moeda(d.frete.real)}</td></tr>
+            <tr><td>Cobrado pelo canal</td><td class="text-right grid-numero">${moeda(d.frete.canal)}</td></tr>
+            <tr><td>Empresa${d.frete.empresa_dc === "C" ? " (a pagar)" : " (sobra)"}</td><td class="text-right grid-numero">${moeda(d.frete.empresa)}</td></tr>
+        </tbody></table>` : "";
+    const fontes = Object.entries({ regra: "regra", planilha_desktop: "planilha do desktop", manual: "lançamento manual", planilha_web: "planilha importada na web" })
+        .filter(([k]) => d.fontes[k]).map(([, t]) => t);
+    $m.find(".modal-body").html(`
+        ${d.mensagem ? `<div class="alert alert-warning"><i class="fas fa-exclamation-triangle mr-2"></i>${escapar(d.mensagem)}</div>` : ""}
+        <div class="kpis mb-3">
+            ${kpiComissao("Valor de venda", moeda(r.venda), r.frete_cliente ? `+ frete ${moeda(r.frete_cliente)}` : "")}
+            ${kpiComissao("Comissões e tarifas", moeda(r.comissoes), r.outros ? `outros ${moeda(r.outros)}` : "")}
+            ${kpiComissao("Frete do marketplace", moeda(r.frete), d.frete ? "cobrado pelo canal e a pagar" : "")}
+            ${kpiComissao("Custo médio", moeda(r.custo), `${p.itens} item(ns)`)}
+            ${kpiComissao("Resultado", `<span class="${corResultado}">${moeda(r.resultado)}</span>`, `margem ${pct(r.margem)}`)}
+        </div>
+        <h6 class="text-muted text-uppercase small">Pedido (crédito)</h6>
+        <table class="table grid-padrao mb-3"><tbody>
+            ${d.quadro_pedido.map(linhaDemonstrativo).join("") || '<tr><td class="text-muted">Pedido sem valor de produtos.</td><td></td></tr>'}
+            <tr><td class="font-weight-bold">Total do pedido</td><td class="text-right grid-numero font-weight-bold">${moeda(d.total_pedido)}</td></tr>
+        </tbody></table>
+        <h6 class="text-muted text-uppercase small">Comissões e detalhes</h6>
+        <table class="table grid-padrao mb-0"><tbody>
+            ${detalhes.join("")}
+            <tr><td class="font-weight-bold">Total dos detalhes</td><td class="text-right grid-numero font-weight-bold">${valorDc(d.total_detalhes)}</td></tr>
+        </tbody></table>
+        ${frete}
+        <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 p-2 rounded" style="background:var(--tn-claro, #f1f4f8);gap:.5rem">
+            <strong>Resultado do pedido</strong>
+            <span class="${corResultado} font-weight-bold">${moeda(r.resultado)} · margem ${pct(r.margem)}</span>
+        </div>
+        <p class="small text-muted mt-2 mb-0">Fontes: ${fontes.length ? fontes.join(", ") : "nenhuma comissão lançada"}.
+        Quando a mesma comissão vem da planilha e da regra, vale a planilha (valor real cobrado) e a regra aparece como previsto.
+        ${r.recebido_marketplace !== null ? `Líquido recebido do marketplace: ${moeda(r.recebido_marketplace)}.` : ""}
+        Custo = quantidade × custo médio de cada item; margem = resultado ÷ valor de venda.</p>`);
+    const aviso = avisoPermissao("comissao-marketplace-pdf");
+    $m.find(".modal-footer").prepend(`<a class="btn btn-outline-secondary mr-auto" ${aviso ? `href="#" data-sem-permissao="${escapar(aviso)}"`
+        : `href="${base()}/general/sales/comissao_marketplace/pdf/${encodeURIComponent(p.codigo)}" target="_blank" rel="noopener"`}><i class="fas fa-file-pdf mr-1"></i>Imprimir (PDF)</a>`);
+}
+
 /**
  * Liga os itens "data-acao-venda" (grid e prévia). registro(codigo) devolve os dados conhecidos da linha;
  * aoConcluir() recarrega a grid e a prévia.
@@ -248,6 +328,7 @@ export function ligarAcoesVenda({ tela, regras, registro, aoConcluir }) {
         switch (acao) {
             case "observacoes": observacoes(codigo, aoConcluir); break;
             case "historico-status": historicoStatus(codigo); break;
+            case "comissao-marketplace": comissaoMarketplace(codigo); break;
             case "duplicar": duplicar(codigo, tela, regras(), r).then((feito) => { if (feito) aoConcluir(); }); break;
             case "vendedor": alterarVendedor(codigo, aoConcluir); break;
             case "baixar": baixar(codigo, aoConcluir, r); break;
