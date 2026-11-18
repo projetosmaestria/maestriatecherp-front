@@ -397,6 +397,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('nbs_items/edit/(:num)', 'Nbs_items::edit/$1');
         $routes->get('nbs_items/view/(:num)', 'Nbs_items::view/$1');
         $routes->get('nbs_items/exportar/(:alpha)', 'Nbs_items::exportar/$1');
+        $routes->get('order_lots', 'Order_lots::index');
+        $routes->get('order_lots/create', 'Order_lots::create');
+        $routes->get('order_lots/edit/(:num)', 'Order_lots::edit/$1');
+        $routes->get('order_lots/view/(:num)', 'Order_lots::view/$1');
+        $routes->get('order_lots/imprimir/(:num)', 'Order_lots::imprimir/$1');
+        $routes->get('order_lots/exportar/(:alpha)', 'Order_lots::exportar/$1');
         $routes->get('ibs_cbs_rules', 'Ibs_cbs_rules::index');
         $routes->get('ibs_cbs_rules/create', 'Ibs_cbs_rules::create');
         $routes->get('ibs_cbs_rules/edit/(:num)', 'Ibs_cbs_rules::edit/$1');

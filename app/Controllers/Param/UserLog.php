@@ -90,6 +90,7 @@ class UserLog extends BaseController
         'regras_icms' => ['nome' => 'Regras de ICMS', 'tela' => 'general/icms_rules/view/'],
         'lista_servicos' => ['nome' => 'Itens da lista de serviços', 'tela' => 'general/service_list_items/view/'],
         'lista_servicos_nbs' => ['nome' => 'Itens da NBS', 'tela' => 'general/nbs_items/view/'],
+        'lotes_ped' => ['nome' => 'Lotes de pedidos de venda', 'tela' => 'general/order_lots/view/'],
         'regra_icms_cte' => ['nome' => 'Regras de ICMS do CT-e', 'tela' => 'general/cte_icms_rules/view/'],
         'regra_pis_cofins_cte' => ['nome' => 'Regras de PIS/COFINS do CT-e', 'tela' => 'general/cte_pis_cofins_rules/view/'],
         'regras_cfop' => ['nome' => 'Regras de CFOP', 'tela' => 'general/cfop_rules/view/'],

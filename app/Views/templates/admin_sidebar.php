@@ -642,7 +642,8 @@
 				"\App\Controllers\General\Quotes",
 				"\App\Controllers\General\Work_orders",
 				"\App\Controllers\General\Pending_separation",
-				"\App\Controllers\General\Order_control"
+				"\App\Controllers\General\Order_control",
+				"\App\Controllers\General\Order_lots"
 			];
 			$menu_vendas_open = in_array($controller, $menu_vendas_controllers);
 			?>
@@ -689,6 +690,12 @@
 						<a href="<?= base_url('general/order_control') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Order_control") ? 'active' : '' ?>">
 							<i class="fas fa-shopping-basket nav-icon"></i>
 							<p>Controle de Pedidos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('331.01') ?> href="<?= base_url('general/order_lots') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Order_lots") ? 'active' : '' ?>">
+							<i class="fas fa-layer-group nav-icon"></i>
+							<p>Formar lote</p>
 						</a>
 					</li>
 				</ul>

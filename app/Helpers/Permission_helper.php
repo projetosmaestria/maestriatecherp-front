@@ -751,6 +751,7 @@ if (!function_exists('permissoes_grupos')) {
             '036' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 036 - Regras de aplicação de CFOPs', 'objeto' => 'regras de CFOP'],
             '378' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 378 - Regras Contribuição Previdenciária s/Receita Bruta', 'objeto' => 'regras de contribuição previdenciária'],
             '355' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 355 - Regras de tributação do Cofins, PIS/Pasep e CSLL', 'objeto' => 'regras de Cofins, PIS/Pasep e CSLL'],
+            '331' => ['caminho' => 'Aba Venda e Faturamento &gt; Venda &gt; 331 - Lotes de Orçamentos/Pedidos', 'objeto' => 'lotes de pedidos', 'funcoes' => ['06' => ['imprimir lotes de pedidos', 'Visualizar/imprimir'], '07' => ['fechar ou reabrir lotes de pedidos', 'Fechar/reabrir lote']]],
             '357' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 357 - Regras de tributação do IPI e II', 'objeto' => 'regras de IPI e II'],
             '716' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 716 - Regras IBS/CBS', 'objeto' => 'regras de IBS e CBS'],
             '391' => [
