@@ -666,6 +666,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('card_reconciliation', 'Card_reconciliation::index');
         $routes->get('card_reconciliation/exportar/(:alpha)', 'Card_reconciliation::exportar/$1');
 
+        // Conciliação marketplace (Mercado Livre: relatório de liberações do Mercado Pago)
+        $routes->get('marketplace_reconciliation', 'Marketplace_reconciliation::index');
+        $routes->get('marketplace_reconciliation/exportar/(:alpha)', 'Marketplace_reconciliation::exportar/$1');
+
         $routes->get('dre_variables', 'Dre_variables::index');
         $routes->get('dre_variables/create', 'Dre_variables::create');
         $routes->get('dre_variables/edit/(:num)', 'Dre_variables::edit/$1');

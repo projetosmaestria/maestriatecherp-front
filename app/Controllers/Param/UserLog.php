@@ -60,6 +60,12 @@ class UserLog extends BaseController
         'alcada_aprovador' => ['nome' => 'Alçadas: aprovadores', 'tela' => 'financial/approval_levels?aba=aprovadores&abrir='],
         'alcada_substituto' => ['nome' => 'Alçadas: substitutos', 'tela' => 'financial/approval_levels?aba=substitutos&abrir='],
         'motivo_reprovacao' => ['nome' => 'Alçadas: motivos de reprovação', 'tela' => 'financial/approval_levels?aba=motivos&abrir='],
+        // Conciliação marketplace (Mercado Livre): conta, parâmetros por tipo, arquivo importado, lotes (baixa, avulso, estorno) e decisões por venda
+        'marketplace_conta' => ['nome' => 'Conciliação marketplace: contas', 'tela' => 'financial/marketplace_reconciliation?'],
+        'marketplace_parametro' => ['nome' => 'Conciliação marketplace: parâmetros da conta', 'tela' => 'financial/marketplace_reconciliation?'],
+        'marketplace_arquivo' => ['nome' => 'Conciliação marketplace: relatórios importados', 'tela' => 'financial/marketplace_reconciliation?'],
+        'conciliacao_financeiro_marketplace' => ['nome' => 'Conciliação marketplace: lotes', 'tela' => 'financial/marketplace_reconciliation?'],
+        'marketplace_movimento' => ['nome' => 'Conciliação marketplace: decisões por venda', 'tela' => 'financial/marketplace_reconciliation?'],
         'cred_clie' => ['nome' => 'Créditos de clientes', 'tela' => 'financial/client_credits/view/'],
         'cred_forn' => ['nome' => 'Créditos de fornecedores', 'tela' => 'financial/provider_credits/view/'],
         // Financeiro > Cartões corporativos

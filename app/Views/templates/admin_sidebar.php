@@ -1276,6 +1276,7 @@
 				"\App\Controllers\Financial\Cash_flow",
 				"\App\Controllers\Financial\Conciliations",
 				"\App\Controllers\Financial\Card_reconciliation",
+				"\App\Controllers\Financial\Marketplace_reconciliation",
 				"\App\Controllers\Financial\Title_grouping",
 				"\App\Controllers\Financial\Collections",
 				"\App\Controllers\Financial\Collection_letters",
@@ -1383,6 +1384,12 @@
 						<?php if (has_permission('433.87')): ?>
 							<script type="module" src="<?= base_url() ?>/dist/js/financial/card_reconciliation/aviso_menu.js"></script>
 						<?php endif ?>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('465.01') ?> href="<?= base_url('financial/marketplace_reconciliation') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Marketplace_reconciliation") ? 'active' : '' ?>">
+							<i class="fas fa-store nav-icon"></i>
+							<p>Conciliação marketplace</p>
+						</a>
 					</li>
 				</ul>
 			</li>
