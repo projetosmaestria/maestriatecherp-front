@@ -139,7 +139,9 @@ function desenharKpis(d) {
             : [kpi("fa-chart-line", "Lucro (custo do serviço)", brl(i.lucro.valor), comparacoes(i.lucro)),
                 kpi("fa-percent", "Margem", pct(i.margem.valor), comparacoes(i.margem, { pontos: true }))];
     $("#sv_kpis").html([
-        kpi("fa-dollar-sign", "Faturamento de serviços", brl(i.faturado.valor), comparacoes(i.faturado), "Valor dos itens de serviço menos o desconto"),
+        kpi("fa-dollar-sign", "Faturamento de serviços", brl(i.faturado.valor), comparacoes(i.faturado)
+            + (i.devolucoes && i.devolucoes.valor ? `<div class="kpi-var kpi-neutro">Líquido de devoluções: ${brl(i.devolucoes.valor)} · ${qtd(i.devolucoes.quantidade)} devolvido(s)</div>` : ""),
+            "Valor dos itens de serviço menos o desconto e as devoluções de venda do período"),
         kpi("fa-tools", "Quantidade de serviços", qtd(i.quantidade.valor), comparacoes(i.quantidade), `Soma das quantidades dos itens (${inteiro(i.itens.valor)} lançamentos)`),
         kpi("fa-file-invoice", "Notas com serviço", inteiro(i.notas.valor), comparacoes(i.notas)),
         kpi("fa-receipt", "Ticket médio", brl(i.ticket.valor), comparacoes(i.ticket), "Faturamento de serviços ÷ notas com serviço"),

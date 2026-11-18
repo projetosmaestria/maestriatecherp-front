@@ -96,6 +96,7 @@ class Grades extends BaseController
             . ' (ano anterior: ' . self::data($dados->data_inicial_anterior) . ' a ' . self::data($dados->data_final_anterior) . ')'
             . ' · ' . $r->itens_pareto . ' grade(s) (' . self::pct($r->percentual_itens_pareto) . ') representam ' . $dados->pareto
             . '% do faturamento, totalizando ' . self::moeda($r->faturado_pareto) . ' de ' . self::moeda($r->faturado)
+            . (!empty($r->devolucoes->valor) ? ' (líquido de devoluções de venda: ' . self::moeda($r->devolucoes->valor) . ')' : '')
             . ' · Classe A até ' . $dados->pareto . '%, B até ' . $dados->limite_b . '%, C o restante';
         $extra = trim((string) $this->request->getGet('filtros_texto'));
         if ($extra !== '') {

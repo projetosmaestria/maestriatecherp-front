@@ -130,7 +130,8 @@ function desenharKpis(d) {
         ? kpi("fa-percent", "Margem de lucro", r.margem.valor === null ? "—" : pct(r.margem.valor), (r.margem.valor === null ? "" : variacao(r.margem.pontos, true)) + avisoCusto)
         : kpi("fa-percent", "Margem de lucro", '<button type="button" class="btn btn-link p-0 vr-aviso-margem" style="font-size:.9rem">Sem permissão para ver</button>', "", "#9aa5b4");
     $("#vr_kpis").html([
-        kpi("fa-dollar-sign", baseFat === "produtos" ? "Faturamento (só produtos)" : baseFat === "servicos" ? "Faturamento (só serviços)" : "Faturamento", brl(r.faturado.valor), variacao(r.faturado.variacao)),
+        kpi("fa-dollar-sign", baseFat === "produtos" ? "Faturamento (só produtos)" : baseFat === "servicos" ? "Faturamento (só serviços)" : "Faturamento", brl(r.faturado.valor), variacao(r.faturado.variacao)
+            + (r.devolucoes && r.devolucoes.valor ? `<div class="kpi-neutro" title="Devoluções de venda do período já descontadas">Líquido de devoluções: ${brl(r.devolucoes.valor)} · ${inteiro(r.devolucoes.notas)} nota(s)</div>` : "")),
         kpi("fa-file-invoice", baseFat === "produtos" ? "Vendas com produto" : baseFat === "servicos" ? "Vendas com serviço" : "Qtd. vendas", inteiro(r.notas.valor), variacao(r.notas.variacao)),
         kpi("fa-receipt", "Ticket médio", brl(r.ticket.valor), variacao(r.ticket.variacao)),
         margem,
