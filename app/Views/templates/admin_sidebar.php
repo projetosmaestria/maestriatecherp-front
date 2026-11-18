@@ -1586,6 +1586,12 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a <?= bloqueio_permissao('394.01') ?> href="<?= base_url('crm/grades') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Grades") ? 'active' : '' ?>">
+							<i class="fas fa-th nav-icon"></i>
+							<p>Segmentação de grade</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a <?= bloqueio_permissao('394.01') ?> href="<?= base_url('crm/regions') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Regions") ? 'active' : '' ?>">
 							<i class="fas fa-map-marked-alt nav-icon"></i>
 							<p>Vendas por região</p>

@@ -907,6 +907,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('customers', 'Customers::index');
         $routes->get('products', 'Products::index');
         $routes->get('products/exportar/(:alpha)', 'Products::exportar/$1');
+        $routes->get('grades', 'Grades::index');
+        $routes->get('grades/exportar/(:alpha)', 'Grades::exportar/$1');
         $routes->get('customers/exportar/(:alpha)', 'Customers::exportar/$1');
         $routes->get('regions', 'Regions::index');
         $routes->get('regions/exportar/(:alpha)', 'Regions::exportar/$1');
