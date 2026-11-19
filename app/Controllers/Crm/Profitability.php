@@ -26,11 +26,21 @@ class Profitability extends BaseController
             ['Qtd.', 'quantidade', 'qtd'], ['Valor unitário', 'unitario', 'moeda'], ['Custo médio', 'custo_medio', 'moeda'],
             ['Total custo médio', 'custo', 'moeda'], ['Desconto', 'desconto', 'moeda'], ['Vl. líquido', 'liquido', 'moeda'],
             ['Vl. lucro', 'lucro', 'moeda'], ['% Lucro', 'margem', 'pct'], ['Frete', 'frete', 'moeda'],
+            ['Canal', 'canal', 'texto'], ['Pedido', 'pedido', 'texto'], ['Comissões e tarifas', 'marketplace', 'moeda'],
+            ['Resultado após o marketplace', 'resultado_mktp', 'moeda'],
         ],
         'notas' => [
             ['Data', 'data', 'data'], ['NF', 'numero_nf', 'texto'], ['Cliente', 'cliente', 'texto'], ['Vendedor', 'vendedor', 'texto'],
             ['Itens', 'itens', 'qtd'], ['Qtd.', 'quantidade', 'qtd'], ['Vl. bruto', 'bruto', 'moeda'], ['Desconto', 'desconto', 'moeda'],
             ['Vl. líquido', 'liquido', 'moeda'], ['Custo médio', 'custo', 'moeda'], ['Vl. lucro', 'lucro', 'moeda'], ['% Lucro', 'margem', 'pct'], ['Frete', 'frete', 'moeda'],
+            ['Canal', 'canal', 'texto'], ['Pedido', 'pedido', 'texto'], ['Comissões e tarifas', 'marketplace', 'moeda'],
+            ['Resultado após o marketplace', 'resultado_mktp', 'moeda'],
+        ],
+        // Rentabilidade por canal (venda direta e cada marketplace)
+        'canais' => [
+            ['Canal', 'nome', 'texto'], ['Notas', 'notas', 'qtd'], ['Vl. líquido', 'liquido', 'moeda'], ['Custo médio', 'custo', 'moeda'],
+            ['Comissões e tarifas', 'comissoes', 'moeda'], ['Frete do marketplace', 'frete_mktp', 'moeda'], ['Outros descontos/acréscimos', 'outros_mktp', 'moeda'],
+            ['Resultado', 'resultado_mktp', 'moeda'], ['% Resultado', 'margem_mktp', 'pct'], ['Vl. lucro', 'lucro', 'moeda'], ['% Lucro', 'margem', 'pct'],
         ],
         'produtos' => [
             ['Cód.', 'chave', 'texto'], ['Produto', 'nome', 'texto'], ['Marca', 'marca', 'texto'], ['Grupo', 'grupo', 'texto'], ['Notas', 'notas', 'qtd'],
@@ -49,9 +59,9 @@ class Profitability extends BaseController
     ];
     private const VISOES = [
         'itens' => 'Itens', 'notas' => 'Notas', 'produtos' => 'Produtos', 'marcas' => 'Marcas',
-        'grupos' => 'Grupos', 'vendedores' => 'Vendedores', 'clientes' => 'Clientes',
+        'grupos' => 'Grupos', 'vendedores' => 'Vendedores', 'clientes' => 'Clientes', 'canais' => 'Canais',
     ];
-    private const PARAMETROS = ['data_inicial', 'data_final', 'filial', 'escopo', 'visao', 'vendedor', 'marca', 'grupo', 'cliente', 'produto', 'nota', 'texto', 'margem_abaixo', 'ordem', 'direcao'];
+    private const PARAMETROS = ['data_inicial', 'data_final', 'filial', 'escopo', 'visao', 'vendedor', 'marca', 'grupo', 'cliente', 'produto', 'nota', 'texto', 'margem_abaixo', 'ordem', 'direcao', 'canal'];
 
     protected $context = [];
     protected $styles = [];
@@ -134,6 +144,9 @@ class Profitability extends BaseController
         $r = $dados->resumo;
         $filtros .= ' · Vl. líquido ' . self::moeda($r->liquido) . ' · Custo ' . self::moeda($r->custo) . ' · Lucro ' . self::moeda($r->lucro)
             . ' (' . ($r->margem === null ? '—' : number_format($r->margem, 1, ',', '.') . '%') . ')';
+        if (!empty($r->marketplace)) {
+            $filtros .= ' · Comissões e tarifas do marketplace ' . self::moeda($r->marketplace) . ' · Resultado após o marketplace ' . self::moeda($r->resultado_mktp);
+        }
         if (!empty($dados->limitado)) {
             $filtros .= ' · Exportados os primeiros ' . number_format(count($dados->data), 0, ',', '.') . ' de ' . number_format($dados->total, 0, ',', '.') . ' registros';
         }
@@ -147,7 +160,9 @@ class Profitability extends BaseController
             ini_set('memory_limit', '512M');
             set_time_limit(180);
             if ($visao === 'itens') {
-                $colunas = array_values(array_filter($colunas, fn($c) => !in_array($c[1], ['vendedor', 'marca', 'grupo', 'produto', 'custo', 'frete'], true)));
+                $colunas = array_values(array_filter($colunas, fn($c) => !in_array($c[1], ['vendedor', 'marca', 'grupo', 'produto', 'custo', 'frete', 'canal', 'pedido'], true)));
+            } elseif ($visao === 'notas') {
+                $colunas = array_values(array_filter($colunas, fn($c) => !in_array($c[1], ['vendedor', 'frete', 'pedido'], true)));
             }
             $lista = array_slice($dados->data, 0, self::LIMITE_PDF);
             if (count($dados->data) > self::LIMITE_PDF) {

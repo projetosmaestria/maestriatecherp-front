@@ -431,6 +431,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('quotes', 'Quotes::index');
         $routes->get('work_orders', 'Work_orders::index');
         $routes->get('sales/exportar/(:alpha)', 'Sales::exportar/$1');
+        $routes->get('sales/comissao_marketplace/pdf/(:num)', 'Sales::comissaoMarketplacePdf/$1');
         $routes->get('quotes/exportar/(:alpha)', 'Quotes::exportar/$1');
         $routes->get('work_orders/exportar/(:alpha)', 'Work_orders::exportar/$1');
         // Vendas > Contratos (cad_orca TIPO 4): listagem, exportação, PDF do contrato e envio para assinatura eletrônica

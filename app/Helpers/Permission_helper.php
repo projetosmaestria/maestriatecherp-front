@@ -1028,6 +1028,14 @@ if (!function_exists('permissoes_grupos')) {
                     '05' => ['filtrar o período do painel e da lucratividade de vendas', 'Filtrar período'],
                 ],
             ],
+            // Vendas > Pedidos/Orçamentos > Mais ações > Comissão marketplace (demonstrativo do pedido, só leitura)
+            '696' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; Comissões &gt; 696 - Gerenciador de comissão marketplace',
+                'funcoes' => [
+                    '01' => ['consultar a comissão marketplace do pedido', 'Acessar'],
+                    '06' => ['emitir o relatório da comissão marketplace', 'Relatório'],
+                ],
+            ],
             '1013' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Supervisor &gt; 1013 - Loja de integrações',
                 'objeto' => 'a loja de integrações',
