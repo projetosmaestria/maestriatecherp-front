@@ -109,13 +109,18 @@ export function criarPainelDetalhe({ chave, carregar, desenhar, aoFechar }) {
  * em destaque e, ao voltar para a tela, a prévia reabre no último registro visto.
  *
  * ligarPreviaGrid({ painel, container: "#datatable-list-x", grid: "#datatable-x", tabela: () => tabela, abrir: (codigo) => {...} })
+ * chaveLinha (opcional): código do registro a partir dos dados da linha (padrão: a coluna 0); vazio = a linha não
+ * tem prévia e o clique segue para a tela (ex.: visões agrupadas da Lucratividade de pedidos).
  */
-export function ligarPreviaGrid({ painel, container, grid, tabela, abrir }) {
+export function ligarPreviaGrid({ painel, container, grid, tabela, abrir, chaveLinha = (d) => d[0] }) {
+    const chaveDe = (d) => (d ? chaveLinha(d) : null);
+    const temChave = (c) => c !== null && c !== undefined && c !== "";
+    const codigosDaPagina = () => tabela().rows({ page: "current" }).data().toArray().map(chaveDe).filter(temChave).map(String);
     const destacar = (codigo) => {
         $(`${grid} tbody tr`).removeClass("linha-ativa");
         if (codigo === null || !tabela()) return;
         tabela().rows({ page: "current" }).every(function () {
-            if (String(this.data()[0]) === String(codigo)) $(this.node()).addClass("linha-ativa");
+            if (String(chaveDe(this.data())) === String(codigo)) $(this.node()).addClass("linha-ativa");
         });
     };
     const mostrar = (codigo) => { destacar(codigo); painel.abrir(codigo); };
@@ -137,29 +142,29 @@ export function ligarPreviaGrid({ painel, container, grid, tabela, abrir }) {
     $(container)[0]?.addEventListener("click", (e) => {
         const td = e.target.closest?.("td.dtr-control");
         if (!td || ehCaixa(td) || !td.closest(grid) || noIconeMais(e, td)) return;
-        e.stopPropagation();
         const dados = linhaDoEvento(e, td.parentNode);
-        if (!dados) return;
-        mostrar(dados[0]);
+        if (!dados || !temChave(chaveDe(dados))) return;
+        e.stopPropagation();
+        mostrar(chaveDe(dados));
         painel.elemento[0].focus({ preventScroll: true });
     }, true);
 
     $(container).on("click", `${grid} tbody tr`, function (e) {
         const dados = linhaDoEvento(e, this);
-        if (!dados) return;
-        mostrar(dados[0]);
+        if (!dados || !temChave(chaveDe(dados))) return;
+        mostrar(chaveDe(dados));
         painel.elemento[0].focus({ preventScroll: true });
     });
     $(container).on("dblclick", `${grid} tbody tr`, function (e) {
         const dados = linhaDoEvento(e, this);
-        if (dados) abrir(dados[0]);
+        if (dados && temChave(chaveDe(dados))) abrir(chaveDe(dados));
     });
 
     let irPara = null;
     $(container).on("draw.dt", grid, () => {
         destacar(painel.atual());
         if (!irPara) return;
-        const codigos = tabela().rows({ page: "current" }).data().toArray().map((d) => String(d[0]));
+        const codigos = codigosDaPagina();
         if (codigos.length) mostrar(irPara === "primeiro" ? codigos[0] : codigos[codigos.length - 1]);
         irPara = null;
     });
@@ -171,7 +176,7 @@ export function ligarPreviaGrid({ painel, container, grid, tabela, abrir }) {
         if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
         e.preventDefault();
         const t = tabela();
-        const codigos = t.rows({ page: "current" }).data().toArray().map((d) => String(d[0]));
+        const codigos = codigosDaPagina();
         const i = codigos.indexOf(String(painel.atual()));
         const proximo = e.key === "ArrowDown" ? i + 1 : i - 1;
         if (proximo >= 0 && proximo < codigos.length) return mostrar(codigos[proximo]);

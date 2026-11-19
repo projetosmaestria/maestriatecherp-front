@@ -25,37 +25,37 @@ class Profitability extends BaseController
             ['Marca', 'marca', 'texto'], ['Grupo', 'grupo', 'texto'], ['Cód. produto', 'produto', 'texto'], ['Produto', 'descricao', 'texto'],
             ['Qtd.', 'quantidade', 'qtd'], ['Valor unitário', 'unitario', 'moeda'], ['Custo médio', 'custo_medio', 'moeda'],
             ['Total custo médio', 'custo', 'moeda'], ['Desconto', 'desconto', 'moeda'], ['Vl. líquido', 'liquido', 'moeda'],
-            ['Vl. lucro', 'lucro', 'moeda'], ['% Lucro', 'margem', 'pct'], ['Frete', 'frete', 'moeda'],
+            ['Vl. lucro', 'resultado_mktp', 'moeda'], ['% Lucro', 'margem_mktp', 'pct'], ['Frete', 'frete', 'moeda'],
             ['Canal', 'canal', 'texto'], ['Pedido', 'pedido', 'texto'], ['Comissões e tarifas', 'marketplace', 'moeda'],
-            ['Resultado após o marketplace', 'resultado_mktp', 'moeda'],
+            ['Lucro antes do marketplace', 'lucro', 'moeda'],
         ],
         'notas' => [
             ['Data', 'data', 'data'], ['NF', 'numero_nf', 'texto'], ['Cliente', 'cliente', 'texto'], ['Vendedor', 'vendedor', 'texto'],
             ['Itens', 'itens', 'qtd'], ['Qtd.', 'quantidade', 'qtd'], ['Vl. bruto', 'bruto', 'moeda'], ['Desconto', 'desconto', 'moeda'],
-            ['Vl. líquido', 'liquido', 'moeda'], ['Custo médio', 'custo', 'moeda'], ['Vl. lucro', 'lucro', 'moeda'], ['% Lucro', 'margem', 'pct'], ['Frete', 'frete', 'moeda'],
+            ['Vl. líquido', 'liquido', 'moeda'], ['Custo médio', 'custo', 'moeda'], ['Vl. lucro', 'resultado_mktp', 'moeda'], ['% Lucro', 'margem_mktp', 'pct'], ['Frete', 'frete', 'moeda'],
             ['Canal', 'canal', 'texto'], ['Pedido', 'pedido', 'texto'], ['Comissões e tarifas', 'marketplace', 'moeda'],
-            ['Resultado após o marketplace', 'resultado_mktp', 'moeda'],
+            ['Lucro antes do marketplace', 'lucro', 'moeda'],
         ],
         // Rentabilidade por canal (venda direta e cada marketplace)
         'canais' => [
             ['Canal', 'nome', 'texto'], ['Notas', 'notas', 'qtd'], ['Vl. líquido', 'liquido', 'moeda'], ['Custo médio', 'custo', 'moeda'],
             ['Comissões e tarifas', 'comissoes', 'moeda'], ['Frete do marketplace', 'frete_mktp', 'moeda'], ['Outros descontos/acréscimos', 'outros_mktp', 'moeda'],
-            ['Resultado', 'resultado_mktp', 'moeda'], ['% Resultado', 'margem_mktp', 'pct'], ['Vl. lucro', 'lucro', 'moeda'], ['% Lucro', 'margem', 'pct'],
+            ['Vl. lucro', 'resultado_mktp', 'moeda'], ['% Lucro', 'margem_mktp', 'pct'], ['Lucro antes do marketplace', 'lucro', 'moeda'], ['% antes do marketplace', 'margem', 'pct'],
         ],
         'produtos' => [
             ['Cód.', 'chave', 'texto'], ['Produto', 'nome', 'texto'], ['Marca', 'marca', 'texto'], ['Grupo', 'grupo', 'texto'], ['Notas', 'notas', 'qtd'],
             ['Qtd.', 'quantidade', 'qtd'], ['Desconto', 'desconto', 'moeda'], ['Vl. líquido', 'liquido', 'moeda'], ['Custo médio', 'custo', 'moeda'],
-            ['Vl. lucro', 'lucro', 'moeda'], ['% Lucro', 'margem', 'pct'], ['Frete', 'frete', 'moeda'],
+            ['Vl. lucro', 'resultado_mktp', 'moeda'], ['% Lucro', 'margem_mktp', 'pct'], ['Frete', 'frete', 'moeda'],
         ],
         'clientes' => [
             ['Cód.', 'chave', 'texto'], ['Cliente', 'nome', 'texto'], ['Cidade', 'cidade', 'texto'], ['Notas', 'notas', 'qtd'], ['Qtd.', 'quantidade', 'qtd'],
-            ['Desconto', 'desconto', 'moeda'], ['Vl. líquido', 'liquido', 'moeda'], ['Custo médio', 'custo', 'moeda'], ['Vl. lucro', 'lucro', 'moeda'],
-            ['% Lucro', 'margem', 'pct'], ['Frete', 'frete', 'moeda'],
+            ['Desconto', 'desconto', 'moeda'], ['Vl. líquido', 'liquido', 'moeda'], ['Custo médio', 'custo', 'moeda'], ['Vl. lucro', 'resultado_mktp', 'moeda'],
+            ['% Lucro', 'margem_mktp', 'pct'], ['Frete', 'frete', 'moeda'],
         ],
     ];
     private const AGRUPADA = [
         ['Notas', 'notas', 'qtd'], ['Qtd.', 'quantidade', 'qtd'], ['Desconto', 'desconto', 'moeda'], ['Vl. líquido', 'liquido', 'moeda'],
-        ['Custo médio', 'custo', 'moeda'], ['Vl. lucro', 'lucro', 'moeda'], ['% Lucro', 'margem', 'pct'], ['Frete', 'frete', 'moeda'],
+        ['Custo médio', 'custo', 'moeda'], ['Vl. lucro', 'resultado_mktp', 'moeda'], ['% Lucro', 'margem_mktp', 'pct'], ['Frete', 'frete', 'moeda'],
     ];
     private const VISOES = [
         'itens' => 'Itens', 'notas' => 'Notas', 'produtos' => 'Produtos', 'marcas' => 'Marcas',

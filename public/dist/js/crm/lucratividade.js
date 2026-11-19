@@ -1,10 +1,15 @@
 import { api_get } from "../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../helpers/datatable_idioma.js";
+import { criarPainelDetalhe, ligarPreviaGrid } from "../helpers/painel_detalhe.js";
+import { avisoPermissao } from "../helpers/permissao.js";
+import { comissaoMarketplace } from "../general/sales/utils/mais_acoes_vendas.js";
 
 /*
  * CRM e BI > Vendas e Faturamento > Lucratividade de pedidos (GET /lucratividade_vendas).
  * Filtros na tela (guardados na sessão do navegador), grid server-side recriada a cada troca de visão, clique na
- * linha detalha (marca/grupo → produtos, vendedor/cliente → notas, nota/produto → itens) e exportação no servidor.
+ * linha detalha (marca/grupo → produtos, vendedor/cliente → notas, produto → itens) e exportação no servidor.
+ * Nas visões "notas" e "itens" o clique abre a prévia da nota (painel lateral, GET /lucratividade_vendas/nota/:codigo)
+ * com o cálculo e os itens; duplo clique, Enter ou "Ver itens na grade" filtra a visão "itens" pela nota.
  */
 
 const CHAVE = "lucratividade_vendas_filtros";
@@ -28,8 +33,9 @@ let ultimaResposta = null;
 const num = (titulo, campo, fmt = moeda) => ({ titulo, campo, classe: "text-right grid-numero", fmt });
 const COLUNAS_VALOR = [
     num("Desconto", "desconto"), num("Vl. líquido", "liquido"), num("Custo médio", "custo"),
-    { titulo: "Vl. lucro", campo: "lucro", classe: "text-right grid-numero", fmt: (v) => (v < 0 ? `<span class="lv-negativo">${moeda(v)}</span>` : moeda(v)) },
-    { titulo: "% Lucro", campo: "margem", classe: "text-right", fmt: (v) => selo(v) },
+    // Lucro e % já descontando as comissões e tarifas do marketplace (sem marketplace são iguais ao lucro bruto)
+    { titulo: "Vl. lucro", campo: "resultado_mktp", classe: "text-right grid-numero", fmt: (v) => (v < 0 ? `<span class="lv-negativo">${moeda(v)}</span>` : moeda(v)) },
+    { titulo: "% Lucro", campo: "margem_mktp", classe: "text-right", fmt: (v) => selo(v) },
     num("Frete", "frete"),
 ];
 const titulo = (t, sub) => `<div class="grid-titulo">${escapar(t)}</div>${sub ? `<div class="grid-subtitulo">${escapar(sub)}</div>` : ""}`;
@@ -37,7 +43,7 @@ const titulo = (t, sub) => `<div class="grid-titulo">${escapar(t)}</div>${sub ? 
 const sinal = (v) => (v < 0 ? `<span class="lv-negativo">${moeda(v)}</span>` : moeda(v));
 const COLUNAS_MKTP = [
     { titulo: "Comissões e tarifas", campo: "marketplace", classe: "text-right grid-numero", fmt: sinal },
-    { titulo: "Resultado após o marketplace", campo: "resultado_mktp", classe: "text-right grid-numero", fmt: sinal },
+    { titulo: "Lucro antes do marketplace", campo: "lucro", classe: "text-right grid-numero", fmt: sinal },
 ];
 // Canal da nota (só o marketplace aparece; venda direta fica sem texto)
 const canalDe = (l) => (l.canal && l.canal !== "Venda direta" ? l.canal : "");
@@ -74,9 +80,9 @@ const VISOES = {
         { titulo: "Comissões e tarifas", campo: "comissoes", classe: "text-right grid-numero", fmt: sinal },
         { titulo: "Frete do marketplace", campo: "frete_mktp", classe: "text-right grid-numero", fmt: sinal },
         { titulo: "Outros descontos/acréscimos", campo: "outros_mktp", classe: "text-right grid-numero", fmt: sinal },
-        { titulo: "Resultado", campo: "resultado_mktp", classe: "text-right grid-numero", fmt: sinal },
-        { titulo: "% Resultado", campo: "margem_mktp", classe: "text-right", fmt: (v) => selo(v) },
         COLUNAS_VALOR[3], COLUNAS_VALOR[4],
+        { titulo: "Lucro antes do marketplace", campo: "lucro", classe: "text-right grid-numero", fmt: sinal },
+        { titulo: "% antes do marketplace", campo: "margem", classe: "text-right", fmt: (v) => selo(v) },
     ],
     clientes: [
         { titulo: "Cliente", campo: "nome", render: (l) => titulo(l.nome || "—", [l.razao !== l.nome ? l.razao : "", l.cidade].filter(Boolean).join(" · ")) },
@@ -182,18 +188,21 @@ function kpi(icone, nome, valor, extra = "", cor = "") {
 
 function desenharKpis(r) {
     const s = r.resumo;
-    const corMargem = s.margem === null ? "#9aa5b4" : s.margem < 0 ? "#b91c1c" : s.margem < referencia() ? "#b45309" : "#15803d";
+    // Com marketplace no período (ou o filtro de canal ligado), o lucro já desconta as comissões e tarifas do canal
+    const comMktp = !!(s.marketplace || $("#lv_canal").val());
+    const lucro = comMktp ? s.resultado_mktp : s.lucro;
+    const margem = comMktp ? s.margem_mktp : s.margem;
+    const corMargem = margem === null || margem === undefined ? "#9aa5b4" : margem < 0 ? "#b91c1c" : margem < referencia() ? "#b45309" : "#15803d";
+    // Ordem do resultado: bruto, o que sai dele (descontos, frete, marketplace, custo) e o que sobra (lucro e %)
     $("#lv_kpis").html([
-        kpi("fa-dollar-sign", "Vl. líquido", brl(s.liquido), `bruto ${brl(s.bruto)}${s.devolvido
-            ? `<br><span title="Devoluções de venda do período já descontadas">Líquido de devoluções: ${brl(s.devolvido)} · ${qtd(s.devolvido_quantidade)} unidades devolvidas</span>` : ""}`),
-        kpi("fa-boxes", "Custo médio", brl(s.custo)),
-        kpi("fa-chart-line", "Lucro", brl(s.lucro), "", s.lucro < 0 ? "#b91c1c" : ""),
-        kpi("fa-percent", "% Lucro", pct(s.margem), `referência ${pct(referencia())}`, corMargem),
-        kpi("fa-tags", "Descontos", brl(s.desconto), s.bruto ? `${pct((s.desconto / s.bruto) * 100)} do bruto` : ""),
+        kpi("fa-dollar-sign", "Vl. bruto", brl(s.bruto), s.devolvido
+            ? `<span title="Devoluções de venda do período já descontadas">Líquido de devoluções: ${brl(s.devolvido)} · ${qtd(s.devolvido_quantidade)} unidades devolvidas</span>` : ""),
+        kpi("fa-tags", "Descontos", brl(s.desconto), `${s.bruto ? `${pct((s.desconto / s.bruto) * 100)} do bruto · ` : ""}líquido ${brl(s.liquido)}`),
         kpi("fa-truck", "Frete", brl(s.frete), `${qtd(s.quantidade)} unidades vendidas`),
-        // Marketplace: só quando há valores do canal no período ou o filtro de canal está ligado
-        ...(s.marketplace || $("#lv_canal").val() ? [kpi("fa-store", "Comissões e tarifas do marketplace", brl(s.marketplace),
-            `resultado após o marketplace ${brl(s.resultado_mktp)} (${pct(s.margem_mktp)})`, s.marketplace < 0 ? "#b45309" : "")] : []),
+        ...(comMktp ? [kpi("fa-store", "Comissões e tarifas do marketplace", brl(s.marketplace), "", s.marketplace < 0 ? "#b45309" : "")] : []),
+        kpi("fa-boxes", "Custo médio", brl(s.custo)),
+        kpi("fa-chart-line", "Lucro", brl(lucro), comMktp ? `antes do marketplace ${brl(s.lucro)} (${pct(s.margem)})` : "", lucro < 0 ? "#b91c1c" : ""),
+        kpi("fa-percent", "% Lucro", pct(margem), `referência ${pct(referencia())}`, corMargem),
     ].join(""));
 }
 
@@ -219,7 +228,7 @@ function criarGrid() {
         columnDefs: colunas.map((c, i) => ({ targets: i, className: c.classe || "", responsivePriority: i === 0 ? 1 : (visao === "canais"
             ? { margem_mktp: 2, resultado_mktp: 3, liquido: 4, comissoes: 5 } : { margem: 2, lucro: 3, liquido: 4 })[c.campo] || 10 + i })),
         ajax: (data, callback) => carregarGrid(data, callback),
-        createdRow: (linha) => { if (visao !== "itens") $(linha).addClass("lv-abre"); },
+        createdRow: (linha) => { $(linha).addClass(PREVIA.has(visao) ? "lv-previa" : "lv-abre"); },
     });
 }
 
@@ -262,12 +271,14 @@ async function carregarGrid(data, callback) {
         draw: data.draw,
         recordsTotal: r.dados.total,
         recordsFiltered: r.dados.total,
-        data: r.dados.data.map((l) => colunas.map((c) => (c.render ? c.render(l) : c.fmt(l[c.campo])))),
+        // Último valor (sem coluna): a chave da prévia (nota, ou nota:item na visão "itens"); vazio nas outras visões
+        data: r.dados.data.map((l) => [...colunas.map((c) => (c.render ? c.render(l) : c.fmt(l[c.campo]))), chavePrevia(l)]),
     });
     tabela.rows().every(function (i) { $(this.node()).data("linha", r.dados.data[i]); });
 }
 
 function recarregar() {
+    notasCarregadas.clear();
     if (tabela) tabela.ajax.reload();
 }
 
@@ -275,6 +286,7 @@ function recarregar() {
 
 function mudarVisao(nova) {
     visao = nova;
+    if (!PREVIA.has(visao) && painel && painel.aberto()) painel.fechar();
     $(".lv-visao").each(function () {
         const ativo = $(this).data("visao") === visao;
         $(this).attr("aria-pressed", ativo).toggleClass("btn-secondary", ativo).toggleClass("btn-outline-secondary", !ativo);
@@ -305,12 +317,136 @@ function detalhar(l) {
         case "produtos":
             detalhe.produto = { valor: l.chave, rotulo: `Produto: ${l.nome}` };
             return mudarVisao("itens");
-        case "notas":
-            detalhe.nota = { valor: l.chave, rotulo: `NF ${l.numero_nf} (${dataBr(l.data)})` };
-            return mudarVisao("itens");
         default:
             return undefined;
     }
+}
+
+// ---------- Prévia da nota (visões "notas" e "itens") ----------
+
+const PREVIA = new Set(["notas", "itens"]);
+const chavePrevia = (l) => (visao === "notas" ? String(l.chave) : visao === "itens" ? `${l.nota_id}:${l.item}` : "");
+const notasCarregadas = new Map();
+let painel = null;
+
+async function carregarNota(nota) {
+    if (notasCarregadas.has(nota)) return notasCarregadas.get(nota);
+    const params = new URLSearchParams(escopo ? { escopo } : {});
+    let resposta;
+    let dados = null;
+    try {
+        resposta = await fetch(`${window.api_url}/lucratividade_vendas/nota/${encodeURIComponent(nota)}?${params}`, { headers: window.headers });
+        dados = await resposta.json().catch(() => null);
+    } catch (e) {
+        throw { status: 0, mensagem: "Não foi possível carregar a nota agora. Tente novamente." };
+    }
+    if (!resposta.ok) throw { status: resposta.status, mensagem: (dados && dados.message) || "Não foi possível carregar a nota agora. Tente novamente." };
+    notasCarregadas.set(nota, dados);
+    return dados;
+}
+
+const valor = (v) => `<span class="grid-numero${v < 0 ? " lv-negativo" : ""}">${brl(v)}</span>`;
+const linhaCalc = (rotulo, conteudo, classe = "", dica = "") =>
+    `<div class="pd-linha lv-calc-linha ${classe}"${dica ? ` title="${escapar(dica)}"` : ""}><span>${rotulo}</span><span>${conteudo}</span></div>`;
+const linhaInfo = (rotulo, conteudo) => (conteudo ? `<div class="pd-linha"><span>${rotulo}</span><span>${conteudo}</span></div>` : "");
+
+/** Cálculo na ordem dos quadros: bruto − descontos = líquido; frete; marketplace; custo; lucro; % lucro. */
+function calculoNota(d) {
+    const c = d.calculo;
+    const comMktp = !!(d.nota.eh_marketplace || c.marketplace);
+    const lucro = comMktp ? c.resultado_mktp : c.lucro;
+    const margem = comMktp ? c.margem_mktp : c.margem;
+    const mktp = comMktp ? `
+        ${linhaCalc('<i class="fas fa-store fa-fw mr-1" aria-hidden="true"></i>Comissões e tarifas do marketplace', valor(c.marketplace), "lv-calc-sai")}
+        ${linhaCalc("Comissões e tarifas", valor(c.comissoes), "lv-calc-sub")}
+        ${linhaCalc("Frete do marketplace", valor(c.frete_mktp), "lv-calc-sub")}
+        ${linhaCalc("Outros (cupom, devoluções, diferenças)", valor(c.outros_mktp), "lv-calc-sub")}` : "";
+    return `
+        ${linhaCalc('<i class="fas fa-dollar-sign fa-fw mr-1" aria-hidden="true"></i>Vl. bruto', valor(c.bruto))}
+        ${linhaCalc('<i class="fas fa-tags fa-fw mr-1" aria-hidden="true"></i>− Descontos', `${c.bruto ? `<small class="text-muted mr-1">${pct((c.desconto / c.bruto) * 100)}</small>` : ""}${valor(c.desconto)}`, "lv-calc-sai")}
+        ${linhaCalc("= Vl. líquido", valor(c.liquido), "lv-calc-total")}
+        ${linhaCalc('<i class="fas fa-truck fa-fw mr-1" aria-hidden="true"></i>Frete', valor(c.frete), "", "Frete do item ou da nota rateado pelos produtos; não entra no lucro")}
+        ${mktp}
+        ${linhaCalc('<i class="fas fa-boxes fa-fw mr-1" aria-hidden="true"></i>− Custo médio', valor(c.custo), "lv-calc-sai", "Quantidade × custo médio gravado no item da nota")}
+        ${linhaCalc('<i class="fas fa-chart-line fa-fw mr-1" aria-hidden="true"></i>= Lucro', valor(lucro), "lv-calc-total")}
+        ${comMktp ? `<div class="grid-subtitulo text-right">antes do marketplace ${brl(c.lucro)} (${pct(c.margem)})</div>` : ""}
+        ${linhaCalc('<i class="fas fa-percent fa-fw mr-1" aria-hidden="true"></i>% Lucro', selo(margem), "lv-calc-total")}
+        <div class="grid-subtitulo text-right">referência ${pct(referencia())} · % lucro = lucro ÷ vl. líquido</div>`;
+}
+
+function itensNota(d, destaque) {
+    if (!d.itens.length) return '<p class="text-muted mb-0">Sem itens de produto.</p>';
+    return d.itens.map((i) => `
+        <div class="lv-item${destaque !== null && Number(i.item) === destaque ? " ativo" : ""}">
+            <div class="pd-linha pd-linha-item"><span class="font-weight-bold text-body">${escapar(i.descricao || "—")}</span><span>${valor(i.liquido)}</span></div>
+            <div class="grid-subtitulo">Cód. ${escapar(i.produto)} · ${qtd(i.quantidade)} × ${brl(i.unitario)}${i.desconto ? ` · desconto ${brl(i.desconto)}` : ""}</div>
+            <div class="pd-linha pd-linha-item small"><span class="text-muted">Custo médio ${brl(i.custo_medio)} un. · total ${brl(i.custo)}</span>
+                <span><small class="text-muted">lucro</small> ${valor(i.lucro)} ${selo(i.margem)}</span></div>
+        </div>`).join("");
+}
+
+function marketplaceNota(m) {
+    if (!m) return "";
+    const nomes = { regra: "regra de comissão", planilha_desktop: "planilha do desktop", manual: "lançamento manual", planilha_web: "planilha importada na web" };
+    const fontes = Object.entries(nomes).filter(([k]) => m.fontes && m.fontes[k]).map(([, t]) => t);
+    const p = m.pedido_resumo;
+    return `
+        <section class="pd-secao">
+            <h3>Marketplace · pedido ${escapar(m.pedido)}</h3>
+            ${m.mensagem ? `<div class="alert alert-warning py-1 px-2 small mb-2">${escapar(m.mensagem)}</div>` : ""}
+            ${linhaInfo("Canal", escapar(m.intermediador))}
+            ${linhaInfo("Pedido no canal", escapar(m.pedido_externo || ""))}
+            ${linhaInfo("Fontes", escapar(fontes.length ? fontes.join(", ") : "nenhuma comissão lançada"))}
+            ${linhaInfo("Venda do pedido", valor(p.venda))}
+            ${linhaInfo("Comissões e tarifas", valor(p.comissoes))}
+            ${linhaInfo("Frete do marketplace", valor(p.frete))}
+            ${p.outros ? linhaInfo("Outros", valor(p.outros)) : ""}
+            ${linhaInfo("Resultado do pedido", `${valor(p.resultado)} <small class="text-muted">${pct(p.margem)}</small>`)}
+            <div class="grid-subtitulo">Totais do pedido inteiro; a nota leva a parte proporcional ao valor líquido dos itens dela.</div>
+        </section>`;
+}
+
+function desenharNota(d) {
+    const n = d.nota;
+    const selos = [
+        n.devolucao ? '<span class="badge badge-warning" title="Devolução de venda: descontada do período">Devolução</span>' : "",
+        n.eh_marketplace ? `<span class="badge badge-info"><i class="fas fa-store mr-1"></i>${escapar(n.canal || "Marketplace")}</span>` : '<span class="badge badge-secondary">Venda direta</span>',
+    ].filter(Boolean).join(" ");
+    const cliente = n.cliente ? `${escapar(n.cliente)}${n.cliente_razao && n.cliente_razao !== n.cliente ? `<div class="grid-subtitulo">${escapar(n.cliente_razao)}</div>` : ""}${n.cliente_cidade ? `<div class="grid-subtitulo">${escapar(n.cliente_cidade)}</div>` : ""}` : "";
+    const corpo = `
+        <section class="pd-secao">
+            <h3>Identificação</h3>
+            ${linhaInfo("Cliente", cliente)}
+            ${linhaInfo(n.vendedores.length > 1 ? "Vendedores" : "Vendedor", escapar(n.vendedores.map((v) => v.nome).join(", ") || "Sem vendedor"))}
+            ${linhaInfo("Empresa", escapar([n.filial, n.empresa].filter(Boolean).join(" - ")))}
+            ${linhaInfo("Transação", escapar([n.transacao, n.transacao_nome].filter(Boolean).join(" - ")))}
+            ${linhaInfo("Pedido", n.pedido ? `<span class="grid-numero">${escapar(n.pedido)}</span>` : "")}
+        </section>
+        <section class="pd-secao lv-calc"><h3>Cálculo do pedido</h3>${calculoNota(d)}</section>
+        ${marketplaceNota(d.marketplace)}
+        <section class="pd-secao"><h3>Itens <small class="text-muted">· ${d.itens.length}</small></h3>${itensNota(d, d.destaque)}</section>`;
+    let comissao = "";
+    if (n.eh_marketplace && n.pedido) {
+        const aviso = avisoPermissao("comissao-marketplace");
+        comissao = `<a href="#" class="btn btn-light border" ${aviso ? `data-sem-permissao="${escapar(aviso)}"` : `data-lv-comissao="${escapar(n.pedido)}"`}><i class="fas fa-store mr-1"></i>Comissão marketplace</a>`;
+    }
+    const rodape = `<button type="button" class="btn btn-primary" data-lv-ver-itens="${escapar(n.codigo)}"><i class="fas fa-list mr-1"></i>Ver itens na grade</button>${comissao}`;
+    // Item da linha clicada (visão "itens") em destaque e à vista
+    if (d.destaque !== null) setTimeout(() => painel.elemento.find(".lv-item.ativo")[0]?.scrollIntoView({ block: "nearest" }), 60);
+    return {
+        titulo: `NF ${escapar(n.numero_nf)}${n.serie ? `<small class="text-muted"> / série ${escapar(n.serie)}</small>` : ""}`,
+        subtitulo: `${dataBr(n.data)} · ${selos}`,
+        corpo,
+        rodape,
+    };
+}
+
+/** Filtra a visão "itens" pela nota (o detalhamento de antes da prévia). */
+function verItens(nota) {
+    const d = notasCarregadas.get(String(nota));
+    const rotulo = d ? `NF ${d.nota.numero_nf} (${dataBr(d.nota.data)})` : `Nota ${nota}`;
+    detalhe.nota = { valor: Number(nota), rotulo };
+    mudarVisao("itens");
 }
 
 function desenharEscopo() {
@@ -377,7 +513,27 @@ $(async function () {
         if (salvos[campo] !== undefined && salvos[campo] !== null && $(`${id} option[value="${salvos[campo]}"]`).length) $(id).val(salvos[campo]);
     }
 
+    painel = criarPainelDetalhe({
+        chave: "lucratividade_vendas",
+        carregar: async (id) => {
+            const [nota, item] = String(id).split(":");
+            const dados = await carregarNota(nota);
+            return { ...dados, destaque: item !== undefined ? Number(item) : null };
+        },
+        desenhar: desenharNota,
+    });
+    if (!PREVIA.has(visao) && painel.salvo()) painel.fechar();
     mudarVisao(visao);
+    ligarPreviaGrid({
+        painel, container: "#lv_grid", grid: "#lv_tabela", tabela: () => tabela,
+        abrir: (id) => verItens(String(id).split(":")[0]),
+        chaveLinha: (d) => d[d.length - 1],
+    });
+    $(document).on("click", "[data-lv-ver-itens]", function () { verItens($(this).data("lv-ver-itens")); });
+    $(document).on("click", "[data-lv-comissao]", function (e) {
+        e.preventDefault();
+        comissaoMarketplace($(this).data("lv-comissao"));
+    });
 
     let espera = null;
     const aoDigitar = () => { clearTimeout(espera); espera = setTimeout(recarregar, 400); };
