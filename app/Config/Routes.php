@@ -804,6 +804,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('assembly_batch/view/(:num)', 'Assembly_batch::view/$1');
         $routes->get('assembly_batch/imprimir', 'Assembly_batch::imprimir');
         $routes->get('assembly_batch/exportar/(:alpha)', 'Assembly_batch::exportar/$1');
+        // Compras e Estoque > Montagem > Necessidades de montagem (335): itens de pedido a montar; gera ou completa lotes
+        $routes->get('assembly_needs', 'Assembly_needs::index');
+        $routes->get('assembly_needs/exportar/(:alpha)', 'Assembly_needs::exportar/$1');
         // Compras e Estoque > Requisições (material para consumo, movinterno TIPO_MOV 'Q')
         $routes->get('stock_requisitions', 'Stock_requisitions::index');
         $routes->get('stock_requisitions/create', 'Stock_requisitions::create');

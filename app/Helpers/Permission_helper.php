@@ -960,6 +960,11 @@ if (!function_exists('permissoes_grupos')) {
                     '11' => ['alterar a data de abertura do lote de montagem', 'Alterar data de abertura do lote'],
                 ],
             ],
+            // Só a função 01 (como o desktop): gerar e acrescentar a lote usam 063.02/063.03; relatório e exportação, 063.05
+            '335' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Montagem &gt; 335 - Necessidades de montagem',
+                'funcoes' => ['01' => ['consultar as necessidades de montagem', 'Acessar']],
+            ],
             // 064 não tem Excluir: a função 04 é Relatórios
             '064' => [
                 'caminho' => 'Aba Financeiro &gt; Cadastros &gt; 064 - Plano financeiro',
