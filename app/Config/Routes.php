@@ -1027,6 +1027,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('lease_orders/edit/(:num)', 'Lease_orders::edit/$1');
         $routes->get('lease_orders/view/(:num)', 'Lease_orders::view/$1');
         $routes->get('lease_orders/exportar/(:alpha)', 'Lease_orders::exportar/$1');
+        $routes->get('transfer_orders', 'Transfer_orders::index');
+        $routes->get('transfer_orders/create', 'Transfer_orders::create');
+        $routes->get('transfer_orders/edit/(:num)', 'Transfer_orders::edit/$1');
+        $routes->get('transfer_orders/view/(:num)', 'Transfer_orders::view/$1');
+        $routes->get('transfer_orders/exportar/(:alpha)', 'Transfer_orders::exportar/$1');
         $routes->get('lease_extras/exportar/(:alpha)', 'Lease_extras::exportar/$1');
         $routes->get('expired_leases', 'Expired_leases::index');
         $routes->get('expired_leases/exportar/(:alpha)', 'Expired_leases::exportar/$1');

@@ -1,0 +1,330 @@
+<?php
+
+namespace App\Controllers\Realty;
+use App\Controllers\BaseController;
+use App\Libraries\Exportacao;
+use CodeIgniter\Exceptions\PageNotFoundException;
+
+/**
+ * Imobiliária > Ordens de faturamento > Repasse (SAX desktop: IMOBILIARIA/forms_consulta/u_consultaOrdensContratoAdm.pas,
+ * forms_cadastro/u_cadastroOrdensContratoAdm.pas e o data module u_dm_ordensRepasse.pas). Monta as páginas e a
+ * exportação; a listagem, o "Filtrar" e a gravação são feitos pelo JS na API (/ordem_repasse), que confere as
+ * permissões e as empresas liberadas de novo.
+ * Fase 1: a prévia, o faturamento definitivo, os estornos e a NFS-e (456.06, 456.07 e 456.08) continuam no SAX desktop.
+ */
+class Transfer_orders extends BaseController
+{
+    protected $context = [];
+    protected $styles = [];
+    protected $scripts = [];
+    protected $scripts_m = [];
+    protected $curl;
+
+    // Parâmetros > Colaboradores > Configurar Permissões > Imobiliária > Faturamento > 456 - Repasse
+    private const PERMISSAO_CONSULTAR = '456.01';
+    private const PERMISSAO_NOVO = '456.02';
+    private const PERMISSAO_ALTERAR = '456.03';
+    private const PERMISSAO_EXCLUIR = '456.04';
+    private const PERMISSAO_RELATORIOS = '456.05';
+
+    private const ORDENACOES = ['codigo', 'descricao', 'filial', 'situacao', 'data_cadastro', 'data_alteracao', 'data_faturamento',
+        'data_refer_fatur', 'data_pgto_inicial', 'data_pgto_final', 'data_lancamento', 'data_vencimento', 'total_valor', 'plano_financeiro',
+        'tipo_recebimento', 'centro_custo', 'qtd_proprietarios', 'ordem_locacao'];
+    public const SITUACOES = ['A' => 'Em aberto', 'P' => 'Prévia', 'F' => 'Faturada', 'C' => 'Cancelada'];
+    public const CORES = ['A' => '#d39e00', 'P' => '#17a2b8', 'F' => '#28a745', 'C' => '#6c757d'];
+    // O que a ordem repassa (mesma ordem das abas do cadastro)
+    public const OPCOES = [
+        'considerar_titulos' => 'Recebidos', 'considerar_aluguel_garantido' => 'Garantidos', 'decimo_terceiro' => '13º',
+        'decimo_todos' => '13º de todos', 'considerar_extras' => 'Extras do proprietário', 'repassar_extras' => 'Extras da locação',
+        'repassar_faturloja' => 'Fatur. loja', 'repassar_luvas' => 'Res Sperata', 'repassar_cancelados' => 'Cancelados',
+    ];
+    private const TELA = 'realty/transfer_orders';
+
+    public function __construct() {
+        $this->styles = ['/plugins/toastr/toastr.min.css'];
+        $this->scripts = ['/plugins/toastr/toastr.min.js'];
+
+        $this->context = [
+            'pagetitle' => "Ordens de faturamento de repasse",
+            'controller' => service('router')->controllerName(),
+            'method' => service('router')->methodName(),
+        ];
+
+        helper(['url', 'Curl']);
+        $this->curl = \Config\Services::curlrequest(curl_opts());
+    }
+
+    private function semPermissao(string $codigo)
+    {
+        if (has_permission($codigo)) {
+            return null;
+        }
+
+        session()->setFlashdata('error_permissao', aviso_permissao($codigo));
+
+        if ($codigo !== self::PERMISSAO_CONSULTAR && has_permission(self::PERMISSAO_CONSULTAR)) {
+            return redirect()->to(base_url(self::TELA));
+        }
+        $anterior = url_anterior();
+        return redirect()->to($anterior && strpos($anterior, self::TELA) === false ? $anterior : base_url('modulos'));
+    }
+
+    public function index() {
+        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
+            return $negado;
+        }
+
+        $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
+        // Filtro avançado: escolha de campos e valores com busca (select2)
+        $this->styles[] = '/plugins/select2/css/select2.min.css';
+        $this->styles[] = '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css';
+        array_unshift($this->scripts,
+            '/plugins/datatables/jquery.dataTables.min.js',
+            '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
+            '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
+            '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
+            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js',
+            '/plugins/select2/js/select2.full.min.js',
+            '/plugins/select2/js/i18n/pt-BR.js'
+        );
+        $this->scripts_m[] = '/dist/js/realty/transfer_orders/index.js';
+        $this->context['pode_excluir'] = has_permission(self::PERMISSAO_EXCLUIR);
+        return $this->tela('realty/transfer_orders/index');
+    }
+
+    public function create() {
+        if ($negado = $this->semPermissao(self::PERMISSAO_NOVO)) {
+            return $negado;
+        }
+        return $this->formulario('create');
+    }
+
+    public function edit($id) {
+        if ($negado = $this->semPermissao(self::PERMISSAO_ALTERAR)) {
+            return $negado;
+        }
+        return $this->formulario('edit', $id);
+    }
+
+    public function view($id) {
+        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
+            return $negado;
+        }
+        return $this->formulario('view', $id);
+    }
+
+    /**
+     * Exporta as ordens com os mesmos filtros e ordem da listagem. O PDF lista as ordens como a consulta do desktop
+     * (ordem, descrição, empresa, situação, período dos pagamentos, o que repassa, prévia/faturamento e total), com a soma do total.
+     * GET realty/transfer_orders/exportar/{csv|xlsx|pdf}?texto=&situacao=&inicio=&fim=&referencia_inicio=&referencia_fim=&filial=&avancado=&avancado_texto=&colunas=&ordem=&direcao=
+     */
+    public function exportar($formato = 'xlsx')
+    {
+        $formato = strtolower((string) $formato);
+        if (!in_array($formato, ['csv', 'xlsx', 'pdf'], true)) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+        if ($negado = $this->semPermissao(self::PERMISSAO_RELATORIOS)) {
+            return $negado;
+        }
+        $filtros = $this->lerFiltros();
+
+        // Ordem: os campos fixos ou uma das colunas escolhidas na grid (a API confere pelo catálogo)
+        $colunas = preg_match('/^[a-z0-9_,]+$/', (string) $this->request->getGet('colunas')) ? (string) $this->request->getGet('colunas') : '';
+        $ordem = (string) $this->request->getGet('ordem');
+        $ordem = in_array($ordem, self::ORDENACOES, true) || in_array($ordem, explode(',', $colunas), true) ? $ordem : 'codigo';
+        $direcao = $this->request->getGet('direcao') === 'asc' ? 'asc' : 'desc';
+
+        $dados = $this->consultar($filtros, ['colunas' => $colunas, 'ordem' => json_encode([['campo' => $ordem, 'ordem' => $direcao]])]);
+        if (!is_object($dados)) {
+            return $dados;
+        }
+
+        $exportacao = new Exportacao($this->curl);
+        $arquivo = 'ordens-de-repasse-' . date('Ymd-Hi');
+        $total = $dados->totais->total_valor ?? array_sum(array_map(fn($r) => (float) ($r->total_valor ?? 0), $dados->data));
+        $descricaoFiltros = $this->descreverFiltros($filtros) . ' · Total das ordens: R$ ' . self::moeda($total);
+        $situacao = fn($r) => self::SITUACOES[$r->situacao] ?? ($r->situacao_nome ?? '');
+        $simNao = fn($v) => $v === 'S' ? 'Sim' : 'Não';
+
+        if ($formato === 'pdf') {
+            $colunasPdf = [
+                ['titulo' => 'Ordem', 'largura' => '6%', 'classe' => 'num'],
+                ['titulo' => 'Descrição', 'largura' => '21%'],
+                ['titulo' => 'Empresa', 'largura' => '14%'],
+                ['titulo' => 'Situação', 'largura' => '8%'],
+                ['titulo' => 'Pagamentos', 'largura' => '14%', 'classe' => 'num'],
+                ['titulo' => 'Repassa', 'largura' => '18%'],
+                ['titulo' => 'Prévia/fatur.', 'largura' => '8%', 'classe' => 'num'],
+                ['titulo' => 'Total', 'largura' => '11%', 'classe' => 'num direita'],
+            ];
+            $linhas = array_map(fn($r) => [
+                (string) $r->codigo,
+                ['texto' => (string) $r->descricao, 'sub' => self::mesReferencia($r)],
+                (string) ($r->empresa_nome ?: ('Empresa ' . $r->filial)),
+                ['texto' => $situacao($r), 'cor' => self::CORES[$r->situacao] ?? '#6c757d'],
+                trim(self::data($r->data_pgto_inicial) . ' a ' . self::data($r->data_pgto_final), ' a'),
+                self::repassa($r),
+                self::data($r->data_faturamento),
+                self::moeda($r->total_valor),
+            ], $dados->data);
+            return $exportacao->pdf($arquivo, 'Ordens de faturamento de repasse', $colunasPdf, $linhas, $descricaoFiltros, 'landscape');
+        }
+
+        // Planilha e CSV com as colunas e a ordem que o usuário escolheu na grid
+        if ($colunas !== '') {
+            $linhas = $exportacao->linhasDasColunas('ordens_repasse', explode(',', $colunas), $dados->data, $colunasTexto, [
+                'ordem_descricao' => fn($c) => [['Descrição', fn($r) => (string) $r->descricao, false], ['Mês de referência', fn($r) => self::mesReferencia($r), false]],
+                'situacao_ordem'  => fn($c) => [[$c->rotulo, $situacao, false]],
+                'empresa'         => fn($c) => [['Cód. empresa', fn($r) => (int) $r->filial, false], [$c->rotulo, fn($r) => (string) $r->empresa_nome, false]],
+                'periodo'         => fn($c) => [['Pagamentos de', fn($r) => self::data($r->data_pgto_inicial), false], ['Pagamentos até', fn($r) => self::data($r->data_pgto_final), false]],
+                'considera'       => fn($c) => array_map(fn($campo, $rotulo) => [$rotulo, fn($r) => $simNao($r->{$campo} ?? 'N'), false], array_keys(self::OPCOES), self::OPCOES),
+                'codigo'          => fn($c) => [[$c->rotulo, fn($r) => (int) ($r->{$c->dado} ?? 0) ?: '', false]],
+            ]);
+            if ($linhas) {
+                return $formato === 'csv'
+                    ? $exportacao->csv($arquivo, $linhas)
+                    : $exportacao->xlsx($arquivo, 'Ordens de repasse', $linhas, $descricaoFiltros, $colunasTexto, 'B2');
+            }
+        }
+
+        $linhas = [array_merge(['Ordem', 'Descrição', 'Mês de referência', 'Cód. empresa', 'Empresa', 'Situação', 'Pagamentos de', 'Pagamentos até'],
+            array_values(self::OPCOES),
+            ['Contratos inativos', 'Prévia/faturamento', 'Total', 'Lançamento dos títulos', 'Vencimento dos títulos', 'Plano financeiro',
+                'Tipo de pagamento', 'Centro de custo', 'Proprietários no filtro', 'Filtro ordem de aluguel', 'Cadastro', 'Última alteração'])];
+        foreach ($dados->data as $r) {
+            $linhas[] = array_merge(
+                [(int) $r->codigo, (string) $r->descricao, self::mesReferencia($r), (int) $r->filial, (string) $r->empresa_nome, $situacao($r),
+                    self::data($r->data_pgto_inicial), self::data($r->data_pgto_final)],
+                array_map(fn($campo) => $simNao($r->{$campo} ?? 'N'), array_keys(self::OPCOES)),
+                [$simNao($r->considerar_contratos_inativos ?? 'N'), self::data($r->data_faturamento), (float) $r->total_valor,
+                    self::data($r->data_lancamento), self::data($r->data_vencimento),
+                    self::codigoNome($r->plano_financeiro ?? 0, $r->plano_nome ?? ''), self::codigoNome($r->tipo_recebimento ?? 0, $r->tipo_recebimento_nome ?? ''),
+                    self::codigoNome($r->centro_custo ?? 0, $r->centro_custo_nome ?? ''), (int) ($r->qtd_proprietarios ?? 0),
+                    (int) ($r->ordem_locacao ?? 0) ?: '', self::data($r->data_cadastro), self::data($r->data_alteracao)]
+            );
+        }
+
+        return $formato === 'csv'
+            ? $exportacao->csv($arquivo, $linhas)
+            : $exportacao->xlsx($arquivo, 'Ordens de repasse', $linhas, $descricaoFiltros, [], 'B2');
+    }
+
+    /** Ordens da API com os filtros (todas, sem paginar); a resposta de erro pronta quando a API falha. */
+    private function consultar(array $filtros, array $extra)
+    {
+        $resposta = $this->curl->request('GET', 'ordem_repasse/', [
+            'http_errors' => false,
+            'timeout' => 120,
+            'query' => array_filter([
+                'avancado' => $filtros['avancado'], 'colunas' => $extra['colunas'] ?? '', 'filial' => $filtros['filial'], 'situacao' => $filtros['situacao'],
+                'inicio' => $filtros['inicio'], 'fim' => $filtros['fim'], 'referencia_inicio' => $filtros['referencia_inicio'], 'referencia_fim' => $filtros['referencia_fim'],
+            ], fn($v) => $v !== '') + [
+                'texto'  => $filtros['texto'],
+                'offset' => 0,
+                'limit'  => -1,
+                'ordem'  => $extra['ordem'],
+            ],
+        ]);
+        $dados = json_decode((string) $resposta->getBody());
+        if ($resposta->getStatusCode() === 422) {
+            return $this->response->setStatusCode(422)->setBody(strip_tags($dados->message ?? 'Filtro avançado inválido.') . ' Volte, ajuste o filtro e exporte de novo.');
+        }
+        if ($resposta->getStatusCode() !== 200 || !isset($dados->data)) {
+            return $this->response->setStatusCode(502)
+                ->setBody('Não foi possível gerar a exportação das ordens de repasse agora. Volte e tente novamente.');
+        }
+        return $dados;
+    }
+
+    /** Filtros da listagem vindos na URL (exportação). */
+    private function lerFiltros(): array
+    {
+        $situacoes = array_values(array_filter(explode(',', strtoupper((string) $this->request->getGet('situacao'))), fn($s) => isset(self::SITUACOES[$s])));
+        $data = fn($v) => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $v) ? (string) $v : '';
+        return [
+            'texto'    => trim((string) $this->request->getGet('texto')),
+            'filial'   => (int) $this->request->getGet('filial') > 0 ? (string) (int) $this->request->getGet('filial') : '',
+            'filial_nome' => trim((string) $this->request->getGet('filial_nome')),
+            'situacao' => implode(',', $situacoes),
+            'inicio'   => $data($this->request->getGet('inicio')),
+            'fim'      => $data($this->request->getGet('fim')),
+            'referencia_inicio' => $data($this->request->getGet('referencia_inicio')),
+            'referencia_fim'    => $data($this->request->getGet('referencia_fim')),
+            'avancado' => trim((string) $this->request->getGet('avancado')),
+            'avancado_texto' => trim((string) $this->request->getGet('avancado_texto')),
+        ];
+    }
+
+    private function descreverFiltros(array $filtros): string
+    {
+        $partes = [];
+        $periodo = fn($inicio, $fim) => ($inicio !== '' ? 'de ' . self::data($inicio) : '') . ($fim !== '' ? ' até ' . self::data($fim) : '');
+        if ($filtros['texto'] !== '') {
+            $partes[] = 'Busca: "' . $filtros['texto'] . '"';
+        }
+        if ($filtros['situacao'] !== '') {
+            $partes[] = 'Situação: ' . implode(', ', array_map(fn($s) => self::SITUACOES[$s], explode(',', $filtros['situacao'])));
+        }
+        if ($filtros['inicio'] !== '' || $filtros['fim'] !== '') {
+            $partes[] = 'Cadastro: ' . trim($periodo($filtros['inicio'], $filtros['fim']));
+        }
+        if ($filtros['referencia_inicio'] !== '' || $filtros['referencia_fim'] !== '') {
+            $partes[] = 'Mês de referência: ' . trim($periodo($filtros['referencia_inicio'], $filtros['referencia_fim']));
+        }
+        if ($filtros['filial'] !== '') {
+            $partes[] = 'Empresa: ' . ($filtros['filial_nome'] !== '' ? mb_strimwidth($filtros['filial_nome'], 0, 80, '…') : $filtros['filial']);
+        }
+        if ($filtros['avancado'] !== '') {
+            $partes[] = 'Filtro avançado: ' . mb_strimwidth($filtros['avancado_texto'] !== '' ? $filtros['avancado_texto'] : 'sim', 0, 400, '…');
+        }
+        return $partes ? implode(' · ', $partes) : 'Todas as ordens';
+    }
+
+    public static function moeda($v): string
+    {
+        return number_format((float) $v, 2, ',', '.');
+    }
+
+    public static function data($d): string
+    {
+        return $d && substr((string) $d, 0, 4) > '1900' ? date('d/m/Y', strtotime(substr((string) $d, 0, 10))) : '';
+    }
+
+    /** "MM/AAAA" do mês de referência (a API já devolve mes_referencia; sem ele, tira da data de referência). */
+    private static function mesReferencia($r): string
+    {
+        if (!empty($r->mes_referencia)) {
+            return (string) $r->mes_referencia;
+        }
+        $d = (string) ($r->data_refer_fatur ?? '');
+        return substr($d, 0, 4) > '1900' ? substr($d, 5, 2) . '/' . substr($d, 0, 4) : '';
+    }
+
+    /** O que a ordem repassa: "Recebidos, Garantidos, 13º...". */
+    private static function repassa($r): string
+    {
+        $itens = array_values(array_filter(array_map(fn($campo, $rotulo) => ($r->{$campo} ?? '') === 'S' ? $rotulo : '', array_keys(self::OPCOES), self::OPCOES)));
+        return $itens ? implode(', ', $itens) : '—';
+    }
+
+    private static function codigoNome($codigo, $nome): string
+    {
+        return (int) $codigo > 0 ? trim($codigo . ' - ' . $nome, ' -') : '';
+    }
+
+    private function formulario(string $modo, $id = null) {
+        $this->scripts_m[] = '/dist/js/realty/transfer_orders/' . $modo . '.js';
+        if ($id !== null) {
+            $this->context['id'] = $id;
+        }
+        return $this->tela('realty/transfer_orders/form');
+    }
+
+    private function tela(string $view) {
+        $this->context['styles'] = $this->styles;
+        $this->context['scripts'] = $this->scripts;
+        $this->context['scripts_m'] = $this->scripts_m;
+        return view($view, $this->context);
+    }
+}

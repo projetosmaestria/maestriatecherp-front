@@ -1838,7 +1838,7 @@
 				]],
 				['Ordens de faturamento', 'fa-file-invoice-dollar', [
 					['Aluguéis', 'fa-home', 'realty/lease_orders', '455.01', '\App\Controllers\Realty\Lease_orders'],
-					['Repasse', 'fa-exchange-alt'],
+					['Repasse', 'fa-exchange-alt', 'realty/transfer_orders', '456.01', '\App\Controllers\Realty\Transfer_orders'],
 				]],
 				['Recibos', 'fa-receipt', [
 					['Consulta recibos do proprietário', 'fa-search'],

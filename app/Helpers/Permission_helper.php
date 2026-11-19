@@ -293,6 +293,17 @@ if (!function_exists('permissoes_grupos')) {
                     '08' => ['estornar as ordens de faturamento de aluguel', 'Estornar'],
                 ],
             ],
+            // Imobiliária > Ordens de faturamento > Repasse (no desktop: Faturamento > 456 - Repasse). Prévia, definitivo,
+            // estorno e NFS-e (.06 a .08) continuam no SAX desktop; a tela web só mostra o aviso com essas permissões
+            '456' => [
+                'caminho' => 'Aba Imobiliária &gt; Faturamento &gt; 456 - Repasse',
+                'objeto' => 'ordens de faturamento de repasse',
+                'funcoes' => [
+                    '06' => ['fazer a prévia das ordens de faturamento de repasse', 'Prévia'],
+                    '07' => ['faturar (definitivo) as ordens de faturamento de repasse', 'Definitivo'],
+                    '08' => ['estornar as ordens de faturamento de repasse', 'Estornar'],
+                ],
+            ],
             // Imobiliária > Contratos de locação > Contratos de locação vencidos (no desktop: 453 - Contratos Vencidos)
             '453' => ['caminho' => 'Aba Imobiliária &gt; Contratos &gt; 449 - Contrato de Locação &gt; 453 - Contratos Vencidos', 'objeto' => 'os contratos de locação vencidos'],
             // Imobiliária > Contratos de locação (no desktop: 449 - Contrato de Locação) e as ações do menu Mais ações
