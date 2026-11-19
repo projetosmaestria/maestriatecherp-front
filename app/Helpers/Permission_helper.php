@@ -790,6 +790,14 @@ if (!function_exists('permissoes_grupos')) {
                     '86' => ['enviar contratos para assinatura eletrônica', 'Enviar contrato para assinatura eletrônica'],
                 ],
             ],
+            // Vendas > Impressão em lote (faturamentos)
+            '073' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Venda &gt; 073 - Impressão de faturamentos',
+                'objeto' => 'impressão de faturamentos em lote',
+                'funcoes' => [
+                    '01' => ['imprimir faturamentos em lote', 'Acessar'],
+                ],
+            ],
             // Vendas > Pedidos (cad_orca aprovados em diante)
             '019' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Venda &gt; 019 - Contratos (finalizados)/Pedidos',

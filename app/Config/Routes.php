@@ -407,6 +407,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('order_batch_print', 'Order_batch_print::index');
         $routes->post('order_batch_print/imprimir', 'Order_batch_print::imprimir');
         $routes->get('order_batch_print/exportar/(:alpha)', 'Order_batch_print::exportar/$1');
+        // Vendas > Impressão em lote (faturamentos; TForm_ImpressaoFatur do desktop)
+        $routes->get('billing_batch_print', 'Billing_batch_print::index');
+        $routes->get('billing_batch_print/exportar/(:alpha)', 'Billing_batch_print::exportar/$1');
         $routes->get('ibs_cbs_rules', 'Ibs_cbs_rules::index');
         $routes->get('ibs_cbs_rules/create', 'Ibs_cbs_rules::create');
         $routes->get('ibs_cbs_rules/edit/(:num)', 'Ibs_cbs_rules::edit/$1');
