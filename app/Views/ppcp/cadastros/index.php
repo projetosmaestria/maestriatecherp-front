@@ -13,7 +13,7 @@ $base = 'ppcp/cadastros/' . $c['chave'];
         <div class="tela-cabecalho">
             <h1><?= esc($c['titulo']) ?></h1>
             <div class="tela-acoes">
-                <?= botao_ajuda(\App\Controllers\Ppcp\Cadastros::AJUDA, 'os cadastros da produção', $c['ancora']) ?>
+                <?= isset($c['ajuda']) ? botao_ajuda($c['ajuda'], 'o cadastro de ' . mb_strtolower($c['titulo'])) : botao_ajuda(\App\Controllers\Ppcp\Cadastros::AJUDA, 'os cadastros da produção', $c['ancora']) ?>
                 <button type="button" class="btn btn-outline-danger" <?= $pode_excluir ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao($item . '.04') ?>>
                     <i class="fas fa-trash-alt mr-1"></i> Remover selecionados
                 </button>
@@ -37,7 +37,7 @@ $base = 'ppcp/cadastros/' . $c['chave'];
 </div>
 
 <div class="content tela" id="tela_cadastro" data-cadastro="<?= esc($c['chave'], 'attr') ?>" data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>"
-    <?= bloqueio_permissao($item . '.03', 'data-aviso-alterar') ?>>
+    <?= bloqueio_permissao($item . '.03', 'data-aviso-alterar') ?><?php foreach ($c['avisos'] ?? [] as $acao => $codigo): ?> <?= bloqueio_permissao($codigo, 'data-aviso-' . $acao) ?><?php endforeach ?>>
     <div class="container-fluid">
         <div class="card">
             <div class="card-body pb-2">

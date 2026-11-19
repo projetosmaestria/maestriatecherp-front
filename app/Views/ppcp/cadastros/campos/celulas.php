@@ -37,9 +37,9 @@
         <div class="row">
             <div class="col-12 col-md-6 col-xl-4">
                 <div class="form-group">
-                    <label for="calendario" class="obrigatorio">Calendário</label>
+                    <label for="calendario" class="obrigatorio">Horário de trabalho</label>
                     <select id="calendario" class="form-control" <?= $bloqueio ?>><option value="">Selecione...</option></select>
-                    <div class="ajuda">Horário de trabalho da célula (cadastrado no SAX desktop).</div>
+                    <div class="ajuda">Turnos de trabalho da célula (PPCP &gt; Cadastros &gt; Horários de trabalho). Só os horários ativos aparecem para escolha.</div>
                 </div>
             </div>
             <div class="col-6 col-md-3 col-xl-2">

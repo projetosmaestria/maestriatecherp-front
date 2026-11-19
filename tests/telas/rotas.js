@@ -168,6 +168,7 @@ const ROTAS = [
   { rota: 'ppcp/cadastros/celulas', modulo: 9, nome: 'Células de trabalho' },
   { rota: 'ppcp/cadastros/conjuntos', modulo: 9, nome: 'Conjuntos' },
   { rota: 'ppcp/cadastros/ferramentas', modulo: 9, nome: 'Ferramentas' },
+  { rota: 'ppcp/cadastros/horarios', modulo: 9, nome: 'Horários de trabalho' },
   { rota: 'ppcp/cadastros/maquinas', modulo: 9, nome: 'Máquinas' },
   { rota: 'ppcp/cadastros/motivos_perda', modulo: 9, nome: 'Motivos de perda' },
   { rota: 'ppcp/cadastros/operadores', modulo: 9, nome: 'Operadores' },
