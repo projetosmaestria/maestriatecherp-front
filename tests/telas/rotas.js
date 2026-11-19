@@ -175,6 +175,7 @@ const ROTAS = [
   { rota: 'ppcp/cadastros/motivos_perda', modulo: 9, nome: 'Motivos de perda' },
   { rota: 'ppcp/cadastros/operadores', modulo: 9, nome: 'Operadores' },
   { rota: 'ppcp/cadastros/recursos', modulo: 9, nome: 'Recursos' },
+  { rota: 'ppcp/operations_panel', modulo: 9, nome: 'Operações/Apontamentos' },
   { rota: 'ppcp/production_orders', modulo: 9, nome: 'Ordens de produção' },
   { rota: 'ppcp/routings', modulo: 9, nome: 'Roteiros de produção' },
 

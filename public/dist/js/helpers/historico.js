@@ -7,6 +7,10 @@ import { api_get } from "./api/get.js";
  *   iniciarHistorico({ tabela: "cad_forn", registroId: $("#id").val() });
  * A lista só é buscada quando o usuário abre a seção. Sem a permissão do Log de usuário (065.01)
  * a view não inclui a seção e nada é feito aqui.
+ *
+ * Histórico agrupado (registro + partes ligadas a ele, numa lista só): informe o endpoint da API que monta
+ * a lista, no lugar de tabela/registroId. Cada item traz `parte` (ex.: "Entrada"), exibida ao lado da ação:
+ *   iniciarHistorico({ endpoint: `/apontamento/${cod}/historico` });
  */
 
 const POR_PAGINA = 20;
@@ -45,6 +49,7 @@ export function renderizar(item) {
     return `
         <li class="historico-item">
             <div class="historico-cabecalho">
+                ${item.parte ? `<span class="badge badge-secondary historico-parte">${escapar(item.parte)}${item.parte_codigo ? ` ${escapar(item.parte_codigo)}` : ""}</span>` : ""}
                 <span class="badge badge-${acao.cor}">${acao.texto}</span>
                 <strong>${escapar(dataHora(item.data_hora))}</strong>
                 <span>por ${escapar(item.apelido || "usuário " + item.usuario_id)}</span>
@@ -54,7 +59,7 @@ export function renderizar(item) {
         </li>`;
 }
 
-export function iniciarHistorico({ tabela, registroId, secao = "#secao_historico" }) {
+export function iniciarHistorico({ tabela, registroId, endpoint = "", parametros = {}, secao = "#secao_historico" }) {
     const $secao = $(secao);
     if (!$secao.length) return;
     const $lista = $secao.find(".historico-lista");
@@ -65,7 +70,10 @@ export function iniciarHistorico({ tabela, registroId, secao = "#secao_historico
 
     async function carregar() {
         $mais.prop("disabled", true);
-        const resposta = await api_get("/log_alteracao/", { tabela, registro_id: registroId, offset: carregados, limit: POR_PAGINA }).catch(() => null);
+        const pagina = { offset: carregados, limit: POR_PAGINA };
+        const resposta = await (endpoint
+            ? api_get(endpoint, { ...parametros, ...pagina })
+            : api_get("/log_alteracao/", { tabela, registro_id: registroId, ...pagina })).catch(() => null);
         $mais.prop("disabled", false);
 
         if (!resposta || !Array.isArray(resposta.data)) {

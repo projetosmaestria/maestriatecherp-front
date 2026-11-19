@@ -1918,19 +1918,19 @@
 				</a>
 			</li>
 
-			<!-- Painel de Operações -->
+			<!-- Operações/Apontamentos (visões Lista e Kanban) -->
 			<li class="nav-item <?= ($controller == "\App\Controllers\Ppcp\OperationsPanel") ? 'menu-open' : '' ?>">
 				<a <?= bloqueio_permissao('400.01') ?> href="<?= base_url('ppcp/operations_panel') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\OperationsPanel") ? 'active' : '' ?>">
 					<i class="fas fa-th-large nav-icon"></i>
-					<p>Painel de Operações</p>
+					<p>Operações/Apontamentos</p>
 				</a>
 			</li>
 
-			<!-- Apontamento de Produção -->
+			<!-- Apontamento direto -->
 			<li class="nav-item <?= ($controller == "\App\Controllers\Ppcp\OperationAppointment") ? 'menu-open' : '' ?>">
 				<a <?= bloqueio_permissao('400.01') ?> href="<?= base_url('ppcp/operation_appointment') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\OperationAppointment") ? 'active' : '' ?>">
 					<i class="fas fa-stopwatch nav-icon"></i>
-					<p>Apontamento de Produção</p>
+					<p>Apontamento direto</p>
 				</a>
 			</li>
 

@@ -161,6 +161,12 @@ class UserLog extends BaseController
         'producoes' => ['nome' => 'Ordens de produção', 'tela' => 'ppcp/production_orders/view/'],
         'cad_lote' => ['nome' => 'Lotes de montagem', 'tela' => 'purchase/assembly_batch/view/'],
         'operacoes' => ['nome' => 'Roteiros de produção', 'tela' => 'ppcp/routings/view/'],
+        // PPCP > Operações/Apontamentos (API services/ppcp/apontamento.js): o registro do log é a operação da OP
+        // (apontamento.ID_REGISTRO) e, nas tabelas filhas, o ID da entrada, do apontamento ou da pausa
+        'apontamento' => ['nome' => 'Operações da produção (apontamento)', 'tela' => 'ppcp/operations_panel#'],
+        'apontamento_detalhe' => ['nome' => 'Apontamentos de produção', 'tela' => 'ppcp/operations_panel#'],
+        'apontamento_entrada' => ['nome' => 'Entradas nas operações da produção', 'tela' => 'ppcp/operations_panel#'],
+        'apontamento_parada' => ['nome' => 'Pausas das operações da produção', 'tela' => 'ppcp/operations_panel#'],
         'grades' => ['nome' => 'Grades de produtos', 'tela' => 'general/grades/view/'],
         'carac_grade' => ['nome' => 'Características de grade', 'tela' => 'general/grade_characteristics/view/'],
         'caixa_carrinho' => ['nome' => 'Caixas / carrinhos', 'tela' => 'general/boxes/view/'],

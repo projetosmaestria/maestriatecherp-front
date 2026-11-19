@@ -936,7 +936,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('loading_forecast/exportar/(:alpha)', 'LoadingForecast::exportar/$1');
         $routes->get('loading_forecast/checklist', 'LoadingForecast::checklist');
         $routes->get('production_orders/etiquetas/(:num)', 'ProductionOrders::etiquetas/$1');
+        // PPCP > Operações/Apontamentos (visões Lista e Kanban)
         $routes->get('operations_panel', 'OperationsPanel::index');
+        // Relatórios do desktop (u_relOperacoes) em PDF; rota no formato de exportação para a geração em segundo plano
+        $routes->get('operations_panel/exportar/relatorio/pdf', 'OperationsPanel::relatorio');
+        $routes->get('operations_panel/exportar/(:alpha)', 'OperationsPanel::exportar/$1');
         $routes->match(['GET', 'POST'], 'operations_panel/etiqueta_retalho', 'OperationsPanel::etiquetaRetalho');
         $routes->get('operation_appointment', 'OperationAppointment::index');
         $routes->get('operation_labels', 'OperationLabels::index');
