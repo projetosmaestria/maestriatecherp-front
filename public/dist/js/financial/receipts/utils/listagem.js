@@ -259,4 +259,4 @@ function criarCards({ getFiltros, aoCarregar }) {
     return { carregar };
 }
 
-export { criarGrade, criarCards, moeda };
+export { criarGrade, criarCards, moeda, params as paramsFiltros };

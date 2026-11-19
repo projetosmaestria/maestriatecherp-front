@@ -21,6 +21,33 @@
     @media (max-width: 575.98px) {
         .recebimentos-cards { grid-template-columns: 1fr; }
     }
+    /* Alteração dinâmica (painel na listagem; tela cheia no celular): só o que é exclusivo dela */
+    .ad-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+    .ad-campo { border: 1px solid var(--tn-borda, #e3e8ee); border-radius: var(--tn-raio-campo, 8px); padding: .75rem; }
+    .ad-campo.ad-marcado { border-color: var(--tn-principal, #375265); box-shadow: 0 0 0 1px var(--tn-principal, #375265) inset; }
+    .ad-campo > .custom-checkbox:first-child { margin-bottom: .5rem; font-weight: 600; }
+    .ad-busca-texto { background: var(--tn-fundo, #f8fafc); min-height: 40px; }
+    .ad-resumo { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem; }
+    .ad-resumo .ad-numero { border: 1px solid var(--tn-borda, #e3e8ee); border-radius: var(--tn-raio-campo, 8px); padding: .4rem .75rem; min-width: 8rem; }
+    .ad-resumo .ad-numero strong { display: block; font-size: 1.15rem; line-height: 1.25; font-variant-numeric: tabular-nums; }
+    .ad-resumo .ad-numero-largo { flex: 1 1 16rem; }
+    .ad-resumo .ad-numero-largo strong { display: inline; font-size: inherit; }
+    .ad-previa { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 10px; }
+    .ad-cartao { border: 1px solid var(--tn-borda, #e3e8ee); border-left: 4px solid var(--tn-ok, #157f3d); border-radius: var(--tn-raio, 12px); padding: 10px 12px; background: var(--tn-cartao, #fff); }
+    .ad-cartao.ad-cartao-ignorado { border-left-color: var(--tn-borda-forte, #cfd8e2); background: var(--tn-fundo, #f8fafc); }
+    .ad-mudancas { list-style: none; padding: 0; font-size: .875rem; }
+    .ad-mudancas li + li { margin-top: .2rem; }
+    .ad-rotulo { color: var(--tn-texto-2, #5b6b7c); }
+    .ad-de { color: var(--tn-texto-3, #8796a5); text-decoration: line-through; }
+    .ad-para { font-weight: 600; }
+    .ad-ignorado, .ad-motivo { color: var(--tn-texto-2, #5b6b7c); }
+    .ad-aviso { color: #92400e; }
+    @media (max-width: 575.98px) {
+        #painel_alteracao:not(.d-none) { position: fixed; inset: 0; z-index: 1040; margin: 0; border-radius: 0; overflow-y: auto; }
+        body.ad-painel-aberto { overflow: hidden; }
+        .ad-previa { grid-template-columns: 1fr; }
+        #painel_alteracao .barra-acoes-painel .btn, #ad_ver_previa { flex: 1 1 100%; padding: .65rem; }
+    }
 </style>
 
 <div class="content-header">
@@ -34,6 +61,9 @@
                 <?= botao_ajuda('saxweb-contas-a-receber', 'a tela de contas a receber') ?>
                 <button type="button" class="btn btn-outline-success" <?= has_permission('102.08') ? 'id="btnBaixarSelecionados" disabled' : bloqueio_permissao('102.08') ?> title="Receber os títulos selecionados em dinheiro, Pix, cheque, cartão ou crédito do cliente (no caixa aberto ou na conta)">
                     <i class="fas fa-hand-holding-usd mr-1"></i> Baixar selecionados
+                </button>
+                <button type="button" class="btn btn-outline-primary" <?= $pode_alterar_lote ? 'id="btnAlterarSelecionados"' : bloqueio_permissao('153.01') ?> title="Alteração dinâmica: trocar tipo, plano, centro de custo, vendedor, projeto ou vencimento dos marcados ou de todos os filtrados">
+                    <i class="fas fa-random mr-1"></i> Alterar
                 </button>
                 <button type="button" class="btn btn-outline-danger" <?= $pode_excluir ? 'id="btnAbrirRemover" disabled' : bloqueio_permissao('102.04') ?>>
                     <i class="fas fa-trash-alt mr-1"></i> Remover selecionados
@@ -65,7 +95,8 @@
      <?= bloqueio_permissao('102.38', 'data-aviso-projuris-alterar') ?>
      data-recibo-baixado="<?= has_permission('142.02') ? '' : esc(aviso_permissao('142.02'), 'attr') ?>"
      data-recibo-aberto="<?= has_permission('102.15') ? '' : esc(aviso_permissao('102.15'), 'attr') ?>"
-     data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>">
+     data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>"
+     data-abrir-alteracao="<?= !empty($abrir_alteracao) ? 1 : 0 ?>">
     <div class="container-fluid">
         <div class="card tn-card-filtros">
             <div class="card-body pb-2">
@@ -140,6 +171,7 @@
                 <div class="alert alert-warning mt-2 mb-0 d-none" id="aviso_listagem" role="status"></div>
             </div>
         </div>
+        <section id="painel_alteracao" class="card d-none" aria-label="Alteração dinâmica dos títulos"></section>
         <div class="card tn-card-grid">
             <div class="card-body">
                 <div class="d-flex flex-wrap justify-content-between align-items-center mb-2" style="gap:.5rem">

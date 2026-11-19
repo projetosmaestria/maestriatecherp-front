@@ -1156,6 +1156,15 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Financeiro &gt; Recebimentos &gt; Lançamentos/baixas &gt; 154 - Cadastrados manualmente',
                 'funcoes' => ['01' => ['ver os títulos a receber lançados manualmente', 'Visualizar']],
             ],
+            // Financeiro > Contas a receber > Alteração dinâmica (desktop AlteraTipoRecPag.pas; .02 criada pelo SAX Web, script_contas_receber_alteracao_dinamica.sql)
+            '153' => [
+                'caminho' => 'Aba Financeiro &gt; Recebimentos &gt; 153 - Efetuar Alteração Dinâmica',
+                'objeto' => 'a alteração dinâmica dos recebimentos',
+                'funcoes' => [
+                    '01' => ['usar a alteração dinâmica dos recebimentos', 'Acessar'],
+                    '02' => ['alterar o vendedor de títulos de nota fiscal na alteração dinâmica', 'Alterar vendedor de títulos de nota fiscal'],
+                ],
+            ],
             // Financeiro > Movimento de contas > Fluxo de caixa e CRM e BI > Financeiro > Fluxo de caixa realizado
             '150' => [
                 'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 150 - Fluxo de caixa',

@@ -603,6 +603,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('receipts/view/(:num)', 'Receipts::view/$1');
         $routes->get('receipts/exportar/(:alpha)', 'Receipts::exportar/$1');
         $routes->get('receipts/recibo/(:num)', 'Receipts::recibo/$1');
+        // Contas a receber > Alteração dinâmica (153): a listagem com o painel da alteração aberto
+        $routes->get('receipts/alteracao_dinamica', 'Receipts::alteracaoDinamica');
 
         // Recebimentos > Cobranças (113): carta de cobrança, 2ª via do boleto, duplicata, recibo e tipo de recebimento (API /cobranca)
         $routes->get('collections', 'Collections::index');
