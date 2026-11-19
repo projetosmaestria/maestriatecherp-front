@@ -1150,7 +1150,10 @@ if (!function_exists('permissoes_grupos')) {
             '050' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 050 - Setores',
                 'objeto' => 'setores de estoque',
-                'funcoes' => ['06' => ['alterar os setores padrões e de estoque atual', 'Alterar setores padrões e de est. atual']],
+                'funcoes' => [
+                    '06' => ['alterar os setores padrões e de estoque atual', 'Alterar setores padrões e de est. atual'],
+                    '07' => ['ver os produtos do setor', 'Produtos do setor'],
+                ],
             ],
             '407' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 407 - Grupos de Usuários',
