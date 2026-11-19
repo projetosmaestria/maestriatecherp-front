@@ -25,6 +25,9 @@
                         <a class="dropdown-item btn-imprimir-selecionados" href="#"><i class="fas fa-print text-danger mr-2"></i>Imprimir os selecionados</a>
                     </div>
                 </div>
+                <a <?= bloqueio_permissao('335.01') ?> href="<?= base_url('purchase/assembly_needs') ?>" class="btn btn-outline-secondary" title="Itens de pedidos de venda a montar: gere um lote com eles ou acrescente a um lote aberto">
+                    <i class="fas fa-tasks mr-1"></i> Nova necessidade
+                </a>
                 <a <?= bloqueio_permissao('063.02') ?> href="<?= base_url('purchase/assembly_batch/create') ?>" class="btn btn-primary">
                     <i class="fas fa-plus mr-1"></i> Novo lote
                 </a>

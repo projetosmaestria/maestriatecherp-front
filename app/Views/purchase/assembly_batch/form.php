@@ -89,8 +89,11 @@ $titulos = ['create' => 'Novo lote de montagem', 'edit' => 'Alterar lote de mont
                     <div class="card-header"><h2 class="card-title">Produtos a montar <small class="text-muted" id="resumo_itens"></small></h2></div>
                     <div class="card-body pb-2">
                         <div id="lista_itens"></div>
-                        <p class="ajuda mb-2">A composição vem da engenharia do produto × a quantidade; ajuste as quantidades, remova ou acrescente componentes só para este lote. Produto ou componente que controla lote/série pede os lotes ao finalizar.</p>
-                        <button type="button" class="btn btn-light border" id="btn_adicionar_item"><i class="fas fa-plus mr-1"></i> Adicionar produto</button>
+                        <p class="ajuda mb-2">A composição vem da engenharia do produto × a quantidade (ou da composição personalizada do item do pedido de venda, quando o produto vem de um pedido); ajuste as quantidades, remova ou acrescente componentes só para este lote. Produto ou componente que controla lote/série pede os lotes ao finalizar.</p>
+                        <div class="d-flex flex-wrap" style="gap:.5rem">
+                            <button type="button" class="btn btn-light border" id="btn_adicionar_item"><i class="fas fa-plus mr-1"></i> Adicionar produto</button>
+                            <button type="button" class="btn btn-light border" id="btn_trazer_necessidades" <?= bloqueio_permissao('335.01') ?> title="Itens de pedidos de venda do setor do lote que precisam ser montados (Necessidades de montagem)"><i class="fas fa-tasks mr-1"></i> Trazer necessidades</button>
+                        </div>
                     </div>
                 </div>
 

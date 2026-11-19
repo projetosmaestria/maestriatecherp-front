@@ -7,6 +7,7 @@ import { buscarProduto } from "../../../helpers/buscas/produto.js";
 import { buscarColaborador, nomeColaborador } from "../../../helpers/buscas/colaborador.js";
 import { menuAcoes, ligarAcoes, finalizar, avisarErro, mostrarMovimentacao } from "../utils/acoes.js";
 import { seloSituacao, qtd, dataBr } from "../utils/listagem.js";
+import { abrirTrazerNecessidades, CHAVE_LOTE } from "../../assembly_needs/utils/lote.js";
 
 /*
  * Compras e Estoque > Lotes de montagem: um módulo para os três modos (create, edit e view).
@@ -14,7 +15,9 @@ import { seloSituacao, qtd, dataBr } from "../utils/listagem.js";
  * compartilhada helpers/buscas/produto.js) com a quantidade, o pedido de venda, a observação e a composição — que vem
  * da engenharia × quantidade e pode ser ajustada só para o lote — e os responsáveis (helpers/buscas/colaborador.js).
  * Item com produção, componente montado ou lote/série separado (produção pelo desktop) fica travado: só a observação
- * muda. A API grava tudo numa transação e confere de novo. Visualizar: dados, produtos com a composição, movimentos de
+ * muda. A API grava tudo numa transação e confere de novo. Itens de pedido (pedido + item, vindos das Necessidades de
+ * montagem pelo "Gerar lote"/"Acrescentar a um lote aberto" de lá ou pelo "Trazer necessidades" daqui) usam a
+ * composição personalizada do item do pedido (comp_orca), quando houver, e gravam a sequência do item. Visualizar: dados, produtos com a composição, movimentos de
  * estoque, Finalizar, "Mais ações" e o histórico de alterações.
  */
 
@@ -25,6 +28,7 @@ let responsaveis = [];
 let casas = 7;
 let sequencia = 0;
 const engenharia = new Map();
+const composicaoPedido = new Map(); // "pedido:sequencia" => { produto, composicao (por unidade) }
 
 const num = (v) => {
     const t = String(v ?? "").trim().replace(/[^\d,.-]/g, "");
@@ -37,7 +41,7 @@ const n7 = (v) => Math.round((Number(v) || 0) * 1e7) / 1e7;
 const codigoAtual = () => Number($("#id").val()) || 0;
 const setorAtual = () => Number($("#setor").val()) || 0;
 const podeData = () => $("#pode_data").val() === "S";
-const itemVazio = (extra = {}) => ({ uid: ++sequencia, item: 0, produto: null, quantidade: "", pedido: "", observacao: "", composicao: [], travado: false, produzido: 0, ...extra });
+const itemVazio = (extra = {}) => ({ uid: ++sequencia, item: 0, produto: null, quantidade: "", pedido: "", sequencia: 0, observacao: "", composicao: [], travado: false, produzido: 0, ...extra });
 const agora = () => {
     const d = new Date();
     const p = (n) => String(n).padStart(2, "0");
@@ -46,23 +50,30 @@ const agora = () => {
 
 /* ------------------------------------------------------------------ produtos e composição */
 
-/** Dados dos produtos (unidade, lote/série, ativo) e a composição da engenharia (por unidade). */
-async function dadosProdutos(codigos) {
+/**
+ * Dados dos produtos (unidade, lote/série, ativo), a composição da engenharia (por unidade) e, para os itens de pedido
+ * (`pares` = ["pedido:sequencia"]), a composição personalizada do pedido (comp_orca, por unidade).
+ */
+async function dadosProdutos(codigos, pares = []) {
     if (!codigos.length) return new Map();
-    const r = await api_get("/lote_montagem/produtos", { produtos: codigos.join(","), setor: setorAtual() }).catch(() => null);
+    const r = await api_get("/lote_montagem/produtos", { produtos: codigos.join(","), setor: setorAtual(), ...(pares.length ? { pedidos: pares.join(",") } : {}) }).catch(() => null);
     if (!r || !Array.isArray(r.data)) {
         Swal.fire("Produtos do lote", "Não foi possível consultar os produtos agora. Tente novamente.", "error");
         return null;
     }
     if (r.casas !== undefined) casas = Number(r.casas);
     r.data.forEach((p) => engenharia.set(Number(p.codigo), p.composicao || []));
+    Object.entries(r.pedidos || {}).forEach(([k, v]) => composicaoPedido.set(k, v));
     return new Map(r.data.map((p) => [Number(p.codigo), p]));
 }
 
-/** Composição da engenharia × quantidade (o que o lote grava quando o usuário não mexe). */
+/** Composição do item do pedido (quando há) ou da engenharia × quantidade (o que o lote grava quando o usuário não mexe). */
 function composicaoPadrao(it) {
     const q = num(it.quantidade);
-    return (engenharia.get(Number(it.produto && it.produto.codigo)) || []).map((c) => ({ ...c, quantidade: n7(c.quantidade * q), separada: 0, montada: 0 }));
+    const codigo = Number(it.produto && it.produto.codigo);
+    const doPedido = Number(it.pedido) && Number(it.sequencia) ? composicaoPedido.get(`${Number(it.pedido)}:${Number(it.sequencia)}`) : null;
+    const base = doPedido && Number(doPedido.produto) === codigo ? doPedido.composicao : (engenharia.get(codigo) || []);
+    return base.map((c) => ({ ...c, quantidade: n7(c.quantidade * q), separada: 0, montada: 0 }));
 }
 
 function composicaoHtml(it) {
@@ -77,7 +88,7 @@ function composicaoHtml(it) {
         ${linhas ? `<div class="table-responsive"><table class="table table-sm comp-lote mb-1"><tbody>${linhas}</tbody></table></div>` : '<div class="small text-warning mb-1">Sem composição: ao finalizar, só o produto montado entra no estoque.</div>'}
         ${it.travado ? "" : `<div class="d-flex flex-wrap" style="gap:.5rem">
             <button type="button" class="btn btn-sm btn-light border comp-adicionar"><i class="fas fa-plus mr-1"></i>Componente</button>
-            <button type="button" class="btn btn-sm btn-light border comp-engenharia" title="Volta para a composição da engenharia × quantidade"><i class="fas fa-sync-alt mr-1"></i>Recalcular pela engenharia</button>
+            <button type="button" class="btn btn-sm btn-light border comp-engenharia" title="Volta para a composição da engenharia (ou do item do pedido) × quantidade"><i class="fas fa-sync-alt mr-1"></i>${Number(it.pedido) && Number(it.sequencia) && composicaoPedido.has(`${Number(it.pedido)}:${Number(it.sequencia)}`) ? "Recalcular pela composição do pedido" : "Recalcular pela engenharia"}</button>
         </div>`}
     </div>`;
 }
@@ -114,6 +125,7 @@ function linhaHtml(it, n) {
                     <div class="form-group">
                         <label for="item_pedido_${it.uid}">Pedido de venda</label>
                         <input type="text" id="item_pedido_${it.uid}" class="form-control item-pedido" inputmode="numeric" placeholder="Opcional" value="${escapar(it.pedido || "")}" ${trava}>
+                        ${Number(it.pedido) && Number(it.sequencia) ? `<div class="ajuda">Item ${escapar(it.sequencia)} do pedido</div>` : ""}
                     </div>
                 </div>
                 <div class="col-12">
@@ -219,7 +231,7 @@ async function salvar() {
         responsaveis: responsaveis.map((r) => r.codigo),
         produtos: itens.filter((it) => it.produto).map((it) => ({
             ...(it.item ? { item: it.item } : {}),
-            produto: it.produto.codigo, quantidade: num(it.quantidade), pedido: Number(it.pedido) || 0, observacao: String(it.observacao || "").trim(),
+            produto: it.produto.codigo, quantidade: num(it.quantidade), pedido: Number(it.pedido) || 0, sequencia: Number(it.pedido) ? Number(it.sequencia) || 0 : 0, observacao: String(it.observacao || "").trim(),
             ...(it.travado ? {} : { composicao: it.composicao.map((c) => ({ subproduto: c.subproduto, quantidade: num(c.quantidade) })) }),
         })),
     };
@@ -261,10 +273,10 @@ async function iniciarEdicao() {
         if (d.produtos.some((p) => p.travado)) $("#setor").prop("disabled", true).after('<div class="ajuda">O setor não muda: o lote já tem produção.</div>');
         $("#data_abertura").val(d.data_abertura || dia);
         $("#hora_abertura").val(d.hora_abertura || hora);
-        await dadosProdutos(d.produtos.map((p) => p.produto));
+        await dadosProdutos(d.produtos.map((p) => p.produto), d.produtos.filter((p) => p.pedido && p.sequencia).map((p) => `${p.pedido}:${p.sequencia}`));
         itens = d.produtos.map((p) => itemVazio({
             item: p.item, produto: { codigo: p.produto, descricao: p.descricao, unidade: p.unidade, ativo: p.ativo, controla_lote: p.controla_lote, fracionavel: p.fracionavel },
-            quantidade: String(p.quantidade).replace(".", ","), pedido: p.pedido ? String(p.pedido) : "", observacao: p.observacao, travado: p.travado, produzido: p.produzido,
+            quantidade: String(p.quantidade).replace(".", ","), pedido: p.pedido ? String(p.pedido) : "", sequencia: Number(p.sequencia) || 0, observacao: p.observacao, travado: p.travado, produzido: p.produzido,
             composicao: p.composicao.map((c) => ({ ...c, quantidade: c.quantidade })),
         }));
         responsaveis = d.responsaveis.slice();
@@ -324,7 +336,13 @@ async function iniciarEdicao() {
             alterado = true;
             atualizarComposicao(it);
         })
-        .on("input", ".item-pedido", function () { linhaDe(this).pedido = $(this).val(); alterado = true; })
+        .on("input", ".item-pedido", function () {
+            // Outro pedido digitado à mão: deixa de ser o item do pedido que veio das necessidades
+            const it = linhaDe(this);
+            if (String(Number($(this).val()) || "") !== String(Number(it.pedido) || "")) it.sequencia = 0;
+            it.pedido = $(this).val();
+            alterado = true;
+        })
         .on("input", ".item-obs", function () { linhaDe(this).observacao = $(this).val(); alterado = true; })
         .on("input", ".comp-quantidade", function () {
             const it = linhaDe(this);
@@ -344,6 +362,16 @@ async function iniciarEdicao() {
             alterado = true;
             atualizarComposicao(it);
         });
+    $("#btn_trazer_necessidades").on("click", function () {
+        if (this.hasAttribute("data-sem-permissao")) return;
+        if (!setorAtual()) {
+            Swal.fire({ icon: "info", title: "Escolha o setor de origem", text: "As necessidades trazidas são dos pedidos do setor do lote." });
+            $("#setor").trigger("focus");
+            return;
+        }
+        abrirTrazerNecessidades({ setor: setorAtual(), setorNome: $("#setor option:selected").text(), aoTrazer: acrescentarNecessidades });
+    });
+    await trazerDaTela();
     $("#btn_salvar").on("click", salvar);
     window.addEventListener("beforeunload", (e) => {
         if (!alterado) return;
@@ -351,6 +379,67 @@ async function iniciarEdicao() {
         e.returnValue = "";
     });
     $("#setor").trigger("focus");
+}
+
+/* ------------------------------------------------------------------ itens das Necessidades de montagem */
+
+/**
+ * Acrescenta itens de pedido ao formulário, como o "Enviar" da Necessidade de montagem do desktop: o mesmo produto do
+ * mesmo pedido e item (não travado) tem a quantidade atualizada para a nova; os demais entram como produtos novos, com
+ * a composição do item do pedido (ou da engenharia) × quantidade.
+ */
+async function acrescentarNecessidades(lista) {
+    const dados = await dadosProdutos([...new Set(lista.map((x) => Number(x.produto)))], lista.map((x) => `${x.pedido}:${x.sequencia}`));
+    if (!dados) return;
+    itens = itens.filter((it) => it.produto || it.item); // a linha vazia do lote novo sai
+    let novos = 0;
+    let atualizados = 0;
+    let travados = 0;
+    for (const x of lista) {
+        const prod = dados.get(Number(x.produto));
+        if (!prod) continue;
+        const quantidade = String(x.quantidade).replace(".", ",");
+        const igual = itens.find((it) => it.produto && Number(it.produto.codigo) === Number(x.produto) && Number(it.pedido) === Number(x.pedido) && Number(it.sequencia) === Number(x.sequencia));
+        if (igual && igual.travado) travados++;
+        if (igual && !igual.travado) {
+            igual.quantidade = quantidade;
+            igual.composicao = composicaoPadrao(igual);
+            atualizados++;
+            continue;
+        }
+        const it = itemVazio({ produto: prod, quantidade, pedido: String(x.pedido), sequencia: Number(x.sequencia) });
+        it.composicao = composicaoPadrao(it);
+        itens.push(it);
+        novos++;
+    }
+    alterado = true;
+    desenhar();
+    const partes = [novos ? `${novos} ${novos === 1 ? "produto incluído" : "produtos incluídos"}` : "", atualizados ? `${atualizados} com a quantidade atualizada` : "",
+        travados ? `${travados} já com produção (incluído de novo como outro item)` : ""].filter(Boolean);
+    toastr["success"](`Necessidades trazidas: ${partes.join(", ")}. Revise e salve o lote.`);
+}
+
+/** Itens enviados pela tela Necessidades de montagem ("Gerar lote" / "Acrescentar a um lote aberto"). */
+async function trazerDaTela() {
+    if (!/[?&]necessidades=1\b/.test(location.search)) return;
+    let pacote = null;
+    try {
+        pacote = JSON.parse(sessionStorage.getItem(CHAVE_LOTE) || "null");
+        sessionStorage.removeItem(CHAVE_LOTE);
+    } catch (e) { pacote = null; }
+    history.replaceState(null, "", location.pathname);
+    if (!pacote || !Array.isArray(pacote.itens) || !pacote.itens.length) return;
+    if (modo === "edit" && Number(pacote.lote) !== codigoAtual()) return;
+    if (modo === "create" && pacote.setor) {
+        if (!$("#setor").find(`option[value="${pacote.setor}"]`).length) {
+            Swal.fire({ icon: "warning", title: "Setor indisponível", text: "O setor dos itens está inativo ou não está liberado para você: escolha o setor do lote." });
+        } else $("#setor").val(String(pacote.setor));
+    }
+    if (modo === "edit" && setorAtual() !== Number(pacote.setor)) {
+        await Swal.fire({ icon: "warning", title: "Lote de outro setor", text: "Os itens são de pedidos de outro setor: nada foi acrescentado." });
+        return;
+    }
+    await acrescentarNecessidades(pacote.itens);
 }
 
 /* ------------------------------------------------------------------ visualizar */
