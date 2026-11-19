@@ -1,0 +1,98 @@
+/*
+ * PPCP > Operações/Apontamentos: só o que é exclusivo da tela (quadro Kanban e tabelas dos modais). Cabeçalho, filtros,
+ * grid, prévia e modais seguem telas.css / telas_nova.css (carregados pelo template). Carregado por
+ * App\Controllers\Ppcp\OperationsPanel::index.
+ */
+
+.op-gap { gap: .5rem; }
+.op-min0 { min-width: 0; }
+.op-select-curto { max-width: 280px; }
+.op-setor { flex: 1 1 280px; max-width: 480px; }
+.op-col-maquina { min-width: 220px; }
+.op-modal-tabela { max-height: 260px; overflow-y: auto; }
+.op-modal-tabela thead th { position: sticky; top: 0; z-index: 1; background: var(--tn-cartao, #fff); }
+.op-modal-tabela input.form-control-sm { min-width: 80px; }
+
+/* Contagem regressiva da atualização automática no botão */
+.op-atualizacao-texto { font-variant-numeric: tabular-nums; }
+
+/* Prévia: lista de apontamentos/entradas/paradas */
+.op-registro { border: 1px solid var(--tn-borda, #e3e8ee); border-radius: .5rem; padding: .4rem .55rem; margin-bottom: .4rem; font-size: .86rem; }
+.op-registro-topo { display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+.op-cor-motivo { display: inline-block; width: .75rem; height: .75rem; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .15); vertical-align: middle; margin-right: .35rem; }
+
+/* ---------- Kanban ---------- */
+.op-kanban-resumo { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem; }
+.op-kanban-resumo .badge { font-size: .8rem; font-weight: 600; padding: .35rem .6rem; }
+
+/* O quadro rola dentro dele mesmo (na horizontal no celular, cada coluna na vertical): a página nunca rola de lado */
+.op-kanban {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(250px, 1fr));
+    gap: .75rem;
+    max-width: 100%;
+    overflow-x: auto;
+    padding-bottom: .25rem;
+    scroll-snap-type: x proximity;
+}
+.op-kanban-col {
+    background: var(--tn-fundo, #f4f6f8);
+    border: 1px solid var(--tn-borda, #e3e8ee);
+    border-radius: var(--tn-raio, 12px);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    scroll-snap-align: start;
+}
+.op-kanban-col > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: .55rem .75rem;
+    border-bottom: 3px solid var(--op-cor, #8796a5);
+    font-weight: 600;
+}
+.op-kanban-col[data-coluna="PROGRAMADO"] { --op-cor: #8796a5; }
+.op-kanban-col[data-coluna="ATRASADO"] { --op-cor: #b42318; }
+.op-kanban-col[data-coluna="EM_ANDAMENTO"] { --op-cor: #0069d9; }
+.op-kanban-col[data-coluna="FINALIZADO"] { --op-cor: #157f3d; }
+.op-kanban-corpo { padding: .5rem; overflow-y: auto; max-height: 65vh; }
+.op-kanban-vazio { color: var(--tn-texto-3, #8796a5); text-align: center; padding: 1rem .5rem; font-size: .88rem; }
+
+.op-cartao {
+    background: var(--tn-cartao, #fff);
+    border: 1px solid var(--tn-borda, #e3e8ee);
+    border-left: 4px solid var(--op-cor, #8796a5);
+    border-radius: .6rem;
+    padding: .55rem .65rem;
+    margin-bottom: .5rem;
+    cursor: pointer;
+    font-size: .86rem;
+}
+.op-cartao:hover { border-color: var(--tn-borda-forte, #cfd8e2); }
+.op-cartao.selecionado { box-shadow: 0 0 0 2px var(--tn-principal, #375265); }
+.op-cartao.ativo { background: var(--tn-claro, #e8eef4); }
+.op-cartao.inicio-atrasado { border-left-color: #d39e00; }
+.op-cartao-topo { display: flex; align-items: center; gap: .4rem; margin-bottom: .25rem; }
+.op-cartao-topo input[type="checkbox"] { width: 1.1rem; height: 1.1rem; flex: 0 0 auto; }
+.op-cartao-topo .op-prioridade { margin-left: auto; color: var(--tn-texto-3, #8796a5); font-size: .78rem; white-space: nowrap; }
+.op-cartao-nome { font-weight: 600; overflow-wrap: anywhere; }
+.op-cartao-meta { color: var(--tn-texto-2, #5b6b7c); font-size: .8rem; overflow-wrap: anywhere; }
+.op-cartao-tempo { font-variant-numeric: tabular-nums; font-weight: 600; margin-top: .2rem; }
+.op-cartao-tempo.atrasado { color: var(--tn-erro, #b42318); }
+
+.op-cartao-rodape { display: flex; align-items: center; justify-content: space-between; gap: .4rem; margin-top: .3rem; }
+.op-cartao-rodape .op-cartao-meta { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.op-cartao-acoes .btn { padding: .15rem .45rem; }
+.op-kanban-grupo { display: flex; justify-content: space-between; gap: .5rem; font-size: .78rem; font-weight: 600; color: var(--tn-texto-2, #5b6b7c); text-transform: none; margin: .35rem .15rem .3rem; }
+.op-kanban-ferramentas { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: .5rem; }
+.op-kanban-ferramentas .form-control { width: auto; }
+.op-relogio { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--tn-texto-2, #5b6b7c); }
+/* Menu "Mais ações" do cartão, levado para o body para não ser cortado pela coluna que rola */
+.op-menu-flutuante { max-height: 70vh; overflow-y: auto; z-index: 1060; }
+
+@media (max-width: 767.98px) {
+    .op-kanban { grid-template-columns: repeat(4, 82vw); }
+    .op-kanban-corpo { max-height: 60vh; }
+    .op-col-maquina { min-width: 180px; }
+}

@@ -2,10 +2,10 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <title>Etiqueta de Identificação<?= !empty($etiquetas[0]['nome_fantasia']) ? ' - ' . htmlspecialchars($etiquetas[0]['nome_fantasia']) : (!empty($etiquetas[0]['empresa_nome_fantasia']) ? ' - ' . htmlspecialchars($etiquetas[0]['empresa_nome_fantasia']) : ' - Amplisign') ?></title>
+    <title>Etiqueta de Identificação<?= !empty($etiquetas[0]['nome_fantasia']) ? ' - ' . htmlspecialchars($etiquetas[0]['nome_fantasia']) : (!empty($etiquetas[0]['empresa_nome_fantasia']) ? ' - ' . htmlspecialchars($etiquetas[0]['empresa_nome_fantasia']) : '') ?></title>
     <style>
         @page {
-            size: 283.46pt 198.42pt; /* 100mm x 70mm padrão Amplisign */
+            size: 283.46pt 198.42pt; /* 100mm x 70mm */
             margin: 4pt 6pt;
         }
         * {
@@ -19,18 +19,18 @@
             color: #000000;
             background: #ffffff;
         }
-        .card-amplisign {
+        .card-etiqueta {
             border: 3.5pt solid #00a0e9;
             border-radius: 4pt;
             padding: 5pt 7pt 4pt 7pt;
             page-break-after: always;
             background: #ffffff;
         }
-        .card-amplisign:last-child {
+        .card-etiqueta:last-child {
             page-break-after: avoid;
         }
 
-        /* Logotipo AMPLISIGN COMUNICAÇÃO VISUAL */
+        /* Nome da empresa da ordem de produção (sem nome fixo) */
         .logo-wrap {
             text-align: center;
             margin-bottom: 5pt;
@@ -129,11 +129,10 @@
 <body>
     <?php if (!empty($etiquetas) && is_array($etiquetas)): ?>
         <?php foreach ($etiquetas as $etiqueta): ?>
-            <div class="card-amplisign">
+            <div class="card-etiqueta">
                 <!-- Logotipo / Nome Fantasia da Empresa vinculada à OP -->
                 <div class="logo-wrap">
-                    <div class="logo-title"><?= htmlspecialchars(!empty($etiqueta['nome_fantasia']) ? $etiqueta['nome_fantasia'] : (!empty($etiqueta['empresa_nome_fantasia']) ? $etiqueta['empresa_nome_fantasia'] : ($nome_fantasia ?? 'AMPLISIGN'))) ?></div>
-                    <div class="logo-subtitle">COMUNICAÇÃO VISUAL</div>
+                    <div class="logo-title"><?= htmlspecialchars(!empty($etiqueta['nome_fantasia']) ? $etiqueta['nome_fantasia'] : (!empty($etiqueta['empresa_nome_fantasia']) ? $etiqueta['empresa_nome_fantasia'] : ($nome_fantasia ?? ''))) ?></div>
                 </div>
 
                 <!-- Linha 1: CLIENTE e OP -->
@@ -202,7 +201,7 @@
             </div>
         <?php endforeach; ?>
     <?php else: ?>
-        <div class="card-amplisign">
+        <div class="card-etiqueta">
             <div style="text-align: center; padding-top: 50pt; font-size: 10pt;">
                 <strong>Nenhum dado de retalho para impressão.</strong>
             </div>

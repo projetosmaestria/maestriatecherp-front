@@ -1,320 +1,288 @@
 <?= $this->extend('templates/admin_template') ?>
 
 <?= $this->section('content') ?>
-<style>
-  .content-wrapper { min-height: calc(100vh - 114px) !important; display: flex !important; flex-direction: column !important; }
-  .content-wrapper > .content { flex: 1 0 auto; }
-
-  /* ===== BUSCA DE OPERAÇÃO ===== */
-  .scan-card { border-left: 4px solid #375265; }
-  .scan-input {
-    font-size: 1.1rem;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-  }
-
-  /* ===== CARD DA OPERAÇÃO ===== */
-  .op-info-card { display: none; }
-  .op-info-label { font-size: 0.72rem; color: #6c757d; text-transform: uppercase; font-weight: 700; letter-spacing: 0.4px; }
-  .op-info-value { font-size: 0.95rem; color: #212529; font-weight: 600; }
-
-  .situacao-badge { font-size: 0.8rem; padding: 5px 12px; border-radius: 20px; font-weight: 700; }
-  .situacao-NAO_INICIADA, .situacao-NAO.INICIADA { background: #e9ecef; color: #495057; }
-  .situacao-EM.ANDAMENTO { background: #cfe2ff; color: #084298; }
-  .situacao-PAUSADA { background: #fff3cd; color: #997404; }
-  .situacao-FINALIZADO { background: #d1e7dd; color: #0f5132; }
-
-  .op-actions-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
-
-  /* ===== ABAS ===== */
-  .op-tabs-card { display: none; }
-  .table-acoes-col { width: 90px; white-space: nowrap; }
-
-  /* ===== MODAIS (padrão igual ao Painel de Operações) ===== */
-  .loading-overlay {
-    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(0, 0, 0, 0.75); z-index: 99999;
-    display: flex; justify-content: center; align-items: center;
-  }
-  .loading-content { text-align: center; color: white; }
-  .spinner-white {
-    border: 4px solid rgba(255, 255, 255, 0.3); border-top: 4px solid #758DA6;
-    border-radius: 50%; width: 50px; height: 50px;
-    animation: spin 1s linear infinite; margin: 0 auto 20px auto;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .loading-text { font-size: 1.2rem; font-weight: 500; }
-
-  .modal-overlay {
-    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
-    z-index: 9999; align-items: center; justify-content: center;
-  }
-  .modal-overlay.open { display: flex; }
-  .custom-modal {
-    background: #ffffff; border: 1px solid #dee2e6; border-radius: 12px; padding: 24px;
-    max-width: 520px; width: 92%; max-height: 85vh; overflow-y: auto; color: #212529;
-    box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15);
-  }
-  .custom-modal .modal-sub { font-size: 0.85rem; color: #6c757d; margin-bottom: 14px; }
-  .modal-label { font-size: 0.82rem; color: #495057; margin-bottom: 4px; font-weight: 700; }
-  .custom-modal select, .custom-modal input, .custom-modal textarea {
-    width: 100%; background: #ffffff; color: #495057; border: 1px solid #ced4da;
-    padding: 6px 12px; border-radius: 6px; font-size: 0.88rem; font-family: inherit;
-  }
-  .custom-modal select:focus, .custom-modal input:focus, .custom-modal textarea:focus {
-    outline: none; border-color: #80bdff; box-shadow: 0 0 0 0.2rem rgba(0,123,255,0.25);
-  }
-  .modal-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 18px; }
-  .modal-close-btn {
-    background: none; border: none; font-size: 1.4rem; color: #6c757d; cursor: pointer;
-    line-height: 1; padding: 2px 8px; border-radius: 4px;
-  }
-  .modal-close-btn:hover { background: #e9ecef; color: #212529; }
-  .btn-confirm {
-    background: #375265; color: white; border: none; padding: 8px 24px; border-radius: 6px;
-    font-size: 0.88rem; font-weight: 700; cursor: pointer;
-  }
-  .btn-confirm:hover { background: #2e4556; }
-  .btn-cancel {
-    background: #6c757d; border: 1px solid #6c757d; color: #ffffff; padding: 8px 18px;
-    border-radius: 6px; font-size: 0.88rem; cursor: pointer; font-weight: 600;
-  }
-  .btn-cancel:hover { background: #5c636a; border-color: #565e64; color: #ffffff; }
-</style>
+<?php
+/*
+ * PPCP > Apontamento direto (terminal de chão de fábrica). Uma página: leitura do código de barras, dados da operação
+ * com cronômetros e botões grandes (atalhos do desktop F4, F5, F6, F7, F9, F10) e as seções Entradas, Apontamentos,
+ * Paradas, Observações e Histórico. Lógica em public/dist/js/ppcp/operation_appointment.js; CSS exclusivo em
+ * public/dist/css/ppcp_apontamento.css.
+ */
+?>
 
 <div class="content-header">
-  <div class="container-fluid">
-    <div class="row mb-2">
-      <div class="col-sm-6">
-        <h1 class="m-0">Apontamento de Produção</h1>
-      </div>
-      <div class="col-sm-6">
-        <ol class="breadcrumb float-sm-right">
-          <li class="breadcrumb-item"><a href="<?= base_url('modulos') ?>">Módulos</a></li>
-          <li class="breadcrumb-item"><a href="<?= base_url('ppcp/dashboard') ?>">PPCP</a></li>
-          <li class="breadcrumb-item active">Apontamento de Produção</li>
-        </ol>
-      </div>
+    <div class="container-fluid">
+        <header class="tela-cabecalho">
+            <div class="tn-titulo">
+                <h1>Apontamento direto</h1>
+                <p>Leia o código de barras da operação para apontar a produção no chão de fábrica</p>
+            </div>
+            <div class="tela-acoes">
+                <?= botao_ajuda('saxweb-apontamento-direto', 'o apontamento direto') ?>
+                <a href="<?= base_url('ppcp/operations_panel') ?>" class="btn btn-outline-secondary" title="Consulta das operações e dos apontamentos">
+                    <i class="fas fa-list-ul mr-1"></i> Operações/Apontamentos
+                </a>
+            </div>
+        </header>
     </div>
-  </div>
 </div>
 
-<div class="content">
-  <div class="container-fluid">
+<div class="content tela ap-terminal" <?= $atributosAvisos ?>>
+    <div class="container-fluid">
 
-    <!-- Busca da operação pelo código de barras -->
-    <div class="card scan-card">
-      <div class="card-body">
-        <label class="modal-label" for="input-cod-barras"><i class="fas fa-barcode mr-1"></i> Código de barras da operação</label>
-        <div class="input-group">
-          <input type="text" id="input-cod-barras" class="form-control scan-input" placeholder="Bipe ou digite o código de barras e pressione Enter..." autocomplete="off">
-          <div class="input-group-append">
-            <button class="btn btn-primary" type="button" id="btn-buscar-operacao"><i class="fas fa-search mr-1"></i> Buscar</button>
-            <button class="btn btn-outline-secondary" type="button" id="btn-limpar-operacao" title="Limpar"><i class="fas fa-times"></i></button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Dados da operação encontrada -->
-    <div class="card op-info-card" id="card-op-info">
-      <div class="card-body">
-        <div class="row">
-          <div class="col-md-3 mb-2">
-            <div class="op-info-label">Produto</div>
-            <div class="op-info-value" id="op-produto">-</div>
-          </div>
-          <div class="col-md-2 mb-2">
-            <div class="op-info-label">Ordem de Produção</div>
-            <div class="op-info-value" id="op-producao">-</div>
-          </div>
-          <div class="col-md-2 mb-2">
-            <div class="op-info-label">Quantidade</div>
-            <div class="op-info-value" id="op-quantidade">-</div>
-          </div>
-          <div class="col-md-2 mb-2">
-            <div class="op-info-label">Célula / Recurso</div>
-            <div class="op-info-value" id="op-celula">-</div>
-          </div>
-          <div class="col-md-3 mb-2">
-            <div class="op-info-label">Situação</div>
-            <div><span class="situacao-badge" id="op-situacao-badge">-</span></div>
-          </div>
+        <!-- Leitura do código de barras -->
+        <div class="card ap-leitura">
+            <div class="card-body">
+                <form id="form_leitura" novalidate onsubmit="return false">
+                    <label for="cod_barras" class="mb-1"><i class="fas fa-barcode mr-1"></i> Código de barras da operação</label>
+                    <div class="ap-leitura-linha">
+                        <input type="text" id="cod_barras" class="form-control form-control-lg ap-leitura-campo" inputmode="numeric" autocomplete="off"
+                            placeholder="Leia ou digite o código e tecle Enter" aria-describedby="ajuda_leitura">
+                        <button type="submit" class="btn btn-primary btn-lg" id="btn_ler"><i class="fas fa-search mr-1"></i> Abrir</button>
+                        <button type="button" class="btn btn-outline-secondary btn-lg" id="btn_limpar" title="Limpar e ler outra operação"><i class="fas fa-times"></i><span class="d-none d-sm-inline ml-1">Limpar</span></button>
+                    </div>
+                    <small id="ajuda_leitura" class="ajuda d-none d-md-block">Atalhos: F4 iniciar · F5 finalizar apontamento · F6 pausar · F7 retomar · F9 observações · F10 finalizar operação</small>
+                </form>
+            </div>
         </div>
 
-        <div class="op-actions-bar">
-          <button class="btn btn-success" id="btn-iniciar-apontamento"><i class="fas fa-play mr-1"></i> Iniciar Apontamento</button>
-          <button class="btn btn-primary" id="btn-finalizar-apontamento"><i class="fas fa-flag-checkered mr-1"></i> Finalizar Apontamento</button>
-          <button class="btn btn-warning" id="btn-iniciar-pausa"><i class="fas fa-pause mr-1"></i> Iniciar Pausa</button>
-          <button class="btn btn-info" id="btn-finalizar-pausa"><i class="fas fa-play-circle mr-1"></i> Retomar</button>
-          <button class="btn btn-outline-success ml-auto" id="btn-concluir-operacao"><i class="fas fa-check-double mr-1"></i> Concluir Operação</button>
+        <!-- Operação lida -->
+        <div class="card ap-operacao d-none" id="card_operacao">
+            <div class="card-body">
+                <div class="ap-operacao-topo">
+                    <div class="ap-operacao-titulo">
+                        <h2 id="op_produto">-</h2>
+                        <div class="ap-operacao-sub" id="op_subtitulo"></div>
+                    </div>
+                    <span class="badge ap-selo" id="op_situacao">-</span>
+                </div>
+
+                <div class="ap-aviso d-none" id="op_aviso" role="status"></div>
+
+                <dl class="ap-dados">
+                    <div><dt>Ordem de produção</dt><dd id="op_producao">-</dd></div>
+                    <div><dt>Quantidade</dt><dd id="op_quantidade" class="grid-numero">-</dd></div>
+                    <div><dt>Célula de trabalho</dt><dd><span id="op_celula">-</span> <span class="badge" id="op_celula_tipo"></span>
+                        <button type="button" class="btn btn-link btn-sm p-0 ml-1 ap-trocar" id="btn_trocar_celula" title="Alterar a célula desta operação"><i class="fas fa-pen"></i><span class="sr-only">Alterar célula</span></button></dd></div>
+                    <div><dt>Recurso</dt><dd><span id="op_recurso">-</span>
+                        <button type="button" class="btn btn-link btn-sm p-0 ml-1 ap-trocar" id="btn_trocar_recurso" title="Alterar o recurso desta operação"><i class="fas fa-pen"></i><span class="sr-only">Alterar recurso</span></button></dd></div>
+                    <div><dt>Tempo previsto</dt><dd id="op_tempo_previsto" class="grid-numero">-</dd></div>
+                    <div><dt>Produzido / perdido</dt><dd id="op_produzido" class="grid-numero">-</dd></div>
+                </dl>
+
+                <div class="ap-cronometros" aria-live="off">
+                    <div class="ap-cronometro">
+                        <span class="ap-cronometro-rotulo">Tempo decorrido</span>
+                        <span class="ap-cronometro-valor" id="crono_decorrido">00:00:00</span>
+                        <small>desde o início da operação</small>
+                    </div>
+                    <div class="ap-cronometro">
+                        <span class="ap-cronometro-rotulo">Tempo de esforço</span>
+                        <span class="ap-cronometro-valor" id="crono_esforco">00:00:00</span>
+                        <small>soma dos apontamentos</small>
+                    </div>
+                    <div class="ap-cronometro" id="crono_celula_bloco">
+                        <span class="ap-cronometro-rotulo">Tempo restante da célula</span>
+                        <span class="ap-cronometro-valor" id="crono_restante">--:--:--</span>
+                        <small id="crono_celula_total">tempo da célula não informado</small>
+                    </div>
+                </div>
+
+                <div class="ap-botoes">
+                    <button type="button" class="btn btn-success btn-lg" id="btn_iniciar" data-acao="apontar"><i class="fas fa-play"></i><span>Iniciar</span><kbd>F4</kbd></button>
+                    <button type="button" class="btn btn-warning btn-lg" id="btn_pausar" data-acao="apontar"><i class="fas fa-pause"></i><span>Pausar</span><kbd>F6</kbd></button>
+                    <button type="button" class="btn btn-info btn-lg" id="btn_retomar" data-acao="apontar"><i class="fas fa-play-circle"></i><span>Retomar</span><kbd>F7</kbd></button>
+                    <button type="button" class="btn btn-primary btn-lg" id="btn_finalizar_apontamento" data-acao="apontar"><i class="fas fa-flag-checkered"></i><span>Finalizar apontamento</span><kbd>F5</kbd></button>
+                    <button type="button" class="btn btn-outline-success btn-lg" id="btn_finalizar_operacao" data-acao="apontar"><i class="fas fa-check-double"></i><span>Finalizar operação</span><kbd>F10</kbd></button>
+                </div>
+            </div>
         </div>
-      </div>
-    </div>
 
-    <!-- Abas de Entrada / Apontamento / Parada -->
-    <div class="card op-tabs-card" id="card-op-tabs">
-      <div class="card-header p-0 border-bottom-0">
-        <ul class="nav nav-tabs" id="op-tabs" role="tablist">
-          <li class="nav-item">
-            <a class="nav-link active" id="tab-apontamentos-link" data-toggle="tab" href="#tab-apontamentos" role="tab">
-              <i class="fas fa-stopwatch mr-1"></i> Apontamentos
-            </a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" id="tab-entradas-link" data-toggle="tab" href="#tab-entradas" role="tab">
-              <i class="fas fa-dolly mr-1"></i> Entradas
-            </a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" id="tab-paradas-link" data-toggle="tab" href="#tab-paradas" role="tab">
-              <i class="fas fa-pause-circle mr-1"></i> Paradas
-            </a>
-          </li>
-        </ul>
-      </div>
-      <div class="card-body">
-        <div class="tab-content">
-
-          <!-- Apontamentos -->
-          <div class="tab-pane fade show active" id="tab-apontamentos" role="tabpanel">
-            <table class="table table-sm table-hover">
-              <thead>
-                <tr>
-                  <th>Início</th>
-                  <th>Fim</th>
-                  <th class="text-right">Produzido</th>
-                  <th class="text-right">Perdido</th>
-                  <th>Fornecedor</th>
-                  <th>Situação</th>
-                  <th class="table-acoes-col text-center">Ações</th>
-                </tr>
-              </thead>
-              <tbody id="tbody-apontamentos">
-                <tr><td colspan="7" class="text-center text-muted py-3">Nenhum apontamento registrado.</td></tr>
-              </tbody>
-            </table>
-          </div>
-
-          <!-- Entradas -->
-          <div class="tab-pane fade" id="tab-entradas" role="tabpanel">
-            <div class="form-row align-items-end mb-3" id="form-nova-entrada">
-              <div class="col-md-3">
-                <label class="modal-label">Quantidade</label>
-                <input type="number" step="0.0001" min="0" class="form-control form-control-sm" id="input-entrada-quantidade">
-              </div>
-              <div class="col-md-5" id="wrap-entrada-fornecedor">
-                <label class="modal-label">Fornecedor <span class="text-danger" id="label-entrada-fornecedor-obrig" style="display:none;">*</span></label>
-                <select class="form-control form-control-sm select2-fornecedor" id="select-entrada-fornecedor" style="width: 100%;">
-                  <option value="">-- Selecione --</option>
-                </select>
-              </div>
-              <div class="col-md-2">
-                <button class="btn btn-sm btn-success btn-block" id="btn-add-entrada"><i class="fas fa-plus mr-1"></i> Adicionar</button>
-              </div>
+        <div class="d-none" id="secoes_operacao">
+            <!-- Entradas -->
+            <div class="card">
+                <div class="card-header"><h2 class="card-title"><i class="fas fa-dolly mr-1"></i> Entradas <small class="text-muted" id="total_entradas"></small></h2></div>
+                <div class="card-body">
+                    <form id="form_entrada" class="ap-form-linha" novalidate onsubmit="return false">
+                        <div class="form-group">
+                            <label for="entrada_quantidade" class="obrigatorio">Quantidade</label>
+                            <input type="number" step="any" min="0" inputmode="decimal" class="form-control" id="entrada_quantidade">
+                        </div>
+                        <div class="form-group ap-fornecedor d-none">
+                            <label for="entrada_fornecedor_texto" class="obrigatorio">Fornecedor</label>
+                            <div class="input-group">
+                                <input type="hidden" id="entrada_fornecedor">
+                                <input type="text" class="form-control" id="entrada_fornecedor_texto" readonly placeholder="Escolha o fornecedor">
+                                <div class="input-group-append">
+                                    <button type="button" class="btn btn-outline-secondary" id="btn_entrada_fornecedor" title="Buscar fornecedor"><i class="fas fa-search"></i></button>
+                                </div>
+                            </div>
+                            <small class="ajuda">Célula externa (terceirizada): informe quem vai produzir.</small>
+                        </div>
+                        <div class="form-group ap-form-botao">
+                            <button type="submit" class="btn btn-success btn-block" id="btn_add_entrada" data-acao="apontar"><i class="fas fa-plus mr-1"></i> Registrar entrada</button>
+                        </div>
+                    </form>
+                    <div class="table-responsive">
+                        <table class="table grid-padrao ap-tabela">
+                            <thead><tr><th>Data</th><th class="text-right">Quantidade</th><th class="ap-col-externa">Fornecedor</th><th>Cód. barras</th><th class="text-right">Ações</th></tr></thead>
+                            <tbody id="lista_entradas"></tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
 
-            <table class="table table-sm table-hover">
-              <thead>
-                <tr>
-                  <th>Data</th>
-                  <th>Hora</th>
-                  <th class="text-right">Quantidade</th>
-                  <th>Fornecedor</th>
-                  <th>Cód. Barras</th>
-                  <th class="table-acoes-col text-center">Ações</th>
-                </tr>
-              </thead>
-              <tbody id="tbody-entradas">
-                <tr><td colspan="6" class="text-center text-muted py-3">Nenhuma entrada registrada.</td></tr>
-              </tbody>
-            </table>
-          </div>
+            <!-- Apontamentos -->
+            <div class="card">
+                <div class="card-header"><h2 class="card-title"><i class="fas fa-stopwatch mr-1"></i> Apontamentos <small class="text-muted" id="total_apontamentos"></small></h2></div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table grid-padrao ap-tabela">
+                            <thead><tr><th>Início</th><th>Término</th><th class="text-right">Duração</th><th class="text-right">Produzido</th><th class="text-right">Perdido</th><th class="ap-col-externa">Fornecedor</th><th>Situação</th><th class="text-right">Ações</th></tr></thead>
+                            <tbody id="lista_apontamentos"></tbody>
+                        </table>
+                    </div>
 
-          <!-- Paradas -->
-          <div class="tab-pane fade" id="tab-paradas" role="tabpanel">
-            <div class="form-row align-items-end mb-3">
-              <div class="col-md-8">
-                <label class="modal-label">Motivo da parada</label>
-                <select class="form-control form-control-sm select2-motivo" id="select-parada-motivo" style="width: 100%;">
-                  <option value="">-- Selecione um motivo --</option>
-                </select>
-              </div>
-              <div class="col-md-2">
-                <button class="btn btn-sm btn-warning btn-block" id="btn-add-parada"><i class="fas fa-pause mr-1"></i> Pausar</button>
-              </div>
+                    <div class="ap-manual">
+                        <a class="ap-manual-abrir" data-toggle="collapse" href="#bloco_manual" role="button" aria-expanded="false" aria-controls="bloco_manual" id="link_manual">
+                            <i class="fas fa-keyboard mr-1"></i> Apontamento manual <small class="text-muted">· informar início, término e quantidades</small> <i class="fas fa-angle-down ml-1"></i>
+                        </a>
+                        <div class="collapse" id="bloco_manual">
+                            <form id="form_manual" novalidate onsubmit="return false">
+                                <div class="row">
+                                    <div class="col-6 col-md-3 form-group">
+                                        <label for="manual_data_inicio" class="obrigatorio">Data de início</label>
+                                        <input type="date" class="form-control" id="manual_data_inicio">
+                                    </div>
+                                    <div class="col-6 col-md-3 form-group">
+                                        <label for="manual_hora_inicio" class="obrigatorio">Hora de início</label>
+                                        <input type="time" step="1" class="form-control" id="manual_hora_inicio">
+                                    </div>
+                                    <div class="col-6 col-md-3 form-group">
+                                        <label for="manual_data_fim" class="obrigatorio">Data de término</label>
+                                        <input type="date" class="form-control" id="manual_data_fim">
+                                    </div>
+                                    <div class="col-6 col-md-3 form-group">
+                                        <label for="manual_hora_fim" class="obrigatorio">Hora de término</label>
+                                        <input type="time" step="1" class="form-control" id="manual_hora_fim">
+                                    </div>
+                                    <div class="col-6 col-md-3 form-group">
+                                        <label for="manual_produzido">Produzido</label>
+                                        <input type="number" step="any" min="0" inputmode="decimal" class="form-control" id="manual_produzido">
+                                    </div>
+                                    <div class="col-6 col-md-3 form-group">
+                                        <label for="manual_perdido">Perdido</label>
+                                        <input type="number" step="any" min="0" inputmode="decimal" class="form-control" id="manual_perdido" value="0">
+                                    </div>
+                                    <div class="col-12 col-md-6 form-group ap-fornecedor d-none">
+                                        <label for="manual_fornecedor_texto" class="obrigatorio">Fornecedor</label>
+                                        <div class="input-group">
+                                            <input type="hidden" id="manual_fornecedor">
+                                            <input type="text" class="form-control" id="manual_fornecedor_texto" readonly placeholder="Escolha o fornecedor">
+                                            <div class="input-group-append">
+                                                <button type="button" class="btn btn-outline-secondary" id="btn_manual_fornecedor" title="Buscar fornecedor"><i class="fas fa-search"></i></button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-md-6 form-group" id="grupo_manual_entrada">
+                                        <label for="manual_entrada" id="rotulo_manual_entrada">Entrada</label>
+                                        <select class="form-control" id="manual_entrada"></select>
+                                        <small class="ajuda">A entrada (lote recebido na operação) a que este apontamento se refere.</small>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <button type="submit" class="btn btn-primary" id="btn_add_manual" data-acao="manual"><i class="fas fa-save mr-1"></i> Gravar apontamento manual</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <table class="table table-sm table-hover">
-              <thead>
-                <tr>
-                  <th>Motivo</th>
-                  <th>Início</th>
-                  <th>Fim</th>
-                  <th>Situação</th>
-                  <th class="table-acoes-col text-center">Ações</th>
-                </tr>
-              </thead>
-              <tbody id="tbody-paradas">
-                <tr><td colspan="5" class="text-center text-muted py-3">Nenhuma parada registrada.</td></tr>
-              </tbody>
-            </table>
-          </div>
+            <!-- Paradas -->
+            <div class="card">
+                <div class="card-header"><h2 class="card-title"><i class="fas fa-pause-circle mr-1"></i> Paradas <small class="text-muted" id="total_paradas"></small></h2></div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table grid-padrao ap-tabela">
+                            <thead><tr><th>Motivo</th><th>Início</th><th>Término</th><th>Situação</th><th class="text-right">Ações</th></tr></thead>
+                            <tbody id="lista_paradas"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
 
+            <div class="secoes-recolhiveis">
+                <!-- Observações (F9) -->
+                <div class="card">
+                    <div class="card-header">
+                        <a data-toggle="collapse" href="#secao_observacoes" role="button" aria-expanded="false" aria-controls="secao_observacoes" id="link_observacoes">
+                            <span>Observações <small class="d-none d-md-inline">· anotações da operação (F9) <span id="obs_indicador"></span></small></span>
+                            <i class="fas fa-angle-down"></i>
+                        </a>
+                    </div>
+                    <div id="secao_observacoes" class="collapse">
+                        <div class="card-body">
+                            <textarea class="form-control" id="observacao" rows="4" maxlength="5000" placeholder="Anotações sobre a operação (problemas, ajustes, avisos para o próximo turno)"></textarea>
+                            <div class="d-flex justify-content-between align-items-center mt-2">
+                                <small class="ajuda" id="obs_status"></small>
+                                <button type="button" class="btn btn-primary" id="btn_gravar_obs" data-acao="apontar"><i class="fas fa-save mr-1"></i> Gravar observação</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <?= $this->include('includes/historico_alteracoes') ?>
+            </div>
         </div>
-      </div>
     </div>
-
-  </div>
 </div>
 
-<!-- Modal: Finalizar Apontamento -->
-<div class="modal-overlay" id="modal-finalizar-overlay">
-  <div class="custom-modal" style="max-width: 560px;">
-    <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
-      <div>
-        <h3 class="m-0 font-weight-bold text-dark"><i class="fas fa-flag-checkered text-primary mr-2"></i>Finalizar Apontamento</h3>
-        <p class="modal-sub mb-0 mt-1">Informe a quantidade produzida e, se houver, a perda.</p>
-      </div>
-      <button type="button" class="modal-close-btn" id="btn-x-modal-finalizar" title="Fechar">&times;</button>
+<!-- Finalizar apontamento (F5) -->
+<div class="modal fade" id="modal_finalizar" tabindex="-1" role="dialog" aria-labelledby="titulo_finalizar" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <form id="form_finalizar" novalidate onsubmit="return false">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="titulo_finalizar"><i class="fas fa-flag-checkered mr-1"></i> Finalizar apontamento</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Fechar"><span aria-hidden="true">&times;</span></button>
+                </div>
+                <div class="modal-body">
+                    <p class="ajuda mt-0" id="finalizar_resumo"></p>
+                    <div class="row">
+                        <div class="col-6 form-group">
+                            <label for="finalizar_produzido">Produzido</label>
+                            <input type="number" step="any" min="0" inputmode="decimal" class="form-control form-control-lg ap-campo-grande" id="finalizar_produzido">
+                        </div>
+                        <div class="col-6 form-group">
+                            <label for="finalizar_perdido">Perdido</label>
+                            <input type="number" step="any" min="0" inputmode="decimal" class="form-control form-control-lg ap-campo-grande" id="finalizar_perdido" value="0">
+                        </div>
+                    </div>
+                    <div class="form-group ap-fornecedor d-none">
+                        <label for="finalizar_fornecedor_texto" class="obrigatorio">Fornecedor</label>
+                        <div class="input-group">
+                            <input type="hidden" id="finalizar_fornecedor">
+                            <input type="text" class="form-control" id="finalizar_fornecedor_texto" readonly placeholder="Escolha o fornecedor">
+                            <div class="input-group-append">
+                                <button type="button" class="btn btn-outline-secondary" id="btn_finalizar_fornecedor" title="Buscar fornecedor"><i class="fas fa-search"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="custom-control custom-checkbox">
+                        <input type="checkbox" class="custom-control-input" id="finalizar_operacao">
+                        <label class="custom-control-label" for="finalizar_operacao">Finalizar também a operação</label>
+                    </div>
+                    <small class="ajuda">Desmarque se ainda vai apontar mais tempo nesta operação.</small>
+                    <div class="campo-alerta" id="finalizar_alerta" aria-live="polite"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="btn_confirmar_finalizar"><i class="fas fa-check mr-1"></i> Finalizar</button>
+                </div>
+            </form>
+        </div>
     </div>
-
-    <div class="row">
-      <div class="col-md-6 mb-2">
-        <label class="modal-label">Quantidade produzida</label>
-        <input type="number" step="0.0001" min="0" id="input-finalizar-produzido">
-      </div>
-      <div class="col-md-6 mb-2">
-        <label class="modal-label">Quantidade perdida</label>
-        <input type="number" step="0.0001" min="0" id="input-finalizar-perdido" value="0">
-      </div>
-    </div>
-
-    <div class="mb-2" id="wrap-finalizar-fornecedor">
-      <label class="modal-label">Fornecedor <span class="text-danger" id="label-finalizar-fornecedor-obrig" style="display:none;">*</span></label>
-      <select id="select-finalizar-fornecedor" class="select2-fornecedor" style="width: 100%;">
-        <option value="">-- Selecione --</option>
-      </select>
-    </div>
-
-    <div class="custom-control custom-checkbox mb-2">
-      <input type="checkbox" class="custom-control-input" id="chk-finalizar-operacao">
-      <label class="custom-control-label" for="chk-finalizar-operacao">Encerrar a operação após este apontamento (desmarque se ainda vai apontar mais tempo nesta etapa)</label>
-    </div>
-
-    <div class="modal-actions pt-2 border-top">
-      <button class="btn-cancel" id="btn-cancelar-modal-finalizar">Cancelar</button>
-      <button class="btn-confirm" id="btn-confirmar-finalizar"><i class="fas fa-check mr-1"></i> Confirmar</button>
-    </div>
-  </div>
-</div>
-
-<!-- Overlay de Carregamento -->
-<div id="loading" class="loading-overlay" style="display: none;">
-  <div class="loading-content">
-    <div class="spinner-white"></div>
-    <div class="loading-text">Carregando...</div>
-  </div>
 </div>
 
 <?= $this->endSection() ?>
