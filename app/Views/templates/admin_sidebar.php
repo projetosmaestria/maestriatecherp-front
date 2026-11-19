@@ -736,6 +736,12 @@
 							<p>Conta Corrente do Vendedor</p>
 						</a>
 					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('718.01') ?> href="<?= base_url('general/scrap_control') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Scrap_control") ? 'active' : '' ?>">
+							<i class="fas fa-recycle nav-icon"></i>
+							<p>Controle de Sucata</p>
+						</a>
+					</li>
 				</ul>
 			</li>
 			<li class="nav-item <?= ($controller == "\App\Controllers\Financial\Billings") ? 'menu-open' : '' ?>">

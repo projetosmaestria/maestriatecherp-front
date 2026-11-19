@@ -238,6 +238,12 @@ if (!function_exists('permissoes_grupos')) {
                     '10' => ['ver a conta corrente de outros vendedores', 'Visualizar Saldo de Conta Corrente de Outros Vendedores'],
                     '15' => ['ver a conta corrente de vendedores de todos os departamentos', 'Ver Saldo C.Corrente Vendedores todos Departamentos']],
             ],
+            '718' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; 718 - Controle de Sucata',
+                'funcoes' => ['01' => ['consultar o controle de sucata', 'Consulta'], '02' => ['incluir lançamentos de sucata', 'Novo'],
+                    '03' => ['alterar lançamentos de sucata', 'Alterar'], '04' => ['excluir lançamentos de sucata', 'Excluir'],
+                    '06' => ['alterar o vencimento de lançamentos de sucata', 'Alterar vencimento'], '08' => ['aceitar lançamentos de sucata', 'Aceitar lançamento']],
+            ],
             '015' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 015 - Padronizados', 'objeto' => 'padronizados'],
             '079' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 079 - Características', 'objeto' => 'características de produtos'],
             '058' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 058 - Tipos de O.S.', 'objeto' => 'tipos de OS'],

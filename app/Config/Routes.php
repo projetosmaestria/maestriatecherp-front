@@ -428,6 +428,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('qive_service_invoices/exportar/(:alpha)', 'Qive_service_invoices::exportar/$1');
         $routes->get('seller_current_account', 'Seller_current_account::index');
         $routes->get('seller_current_account/exportar/(:alpha)', 'Seller_current_account::exportar/$1');
+        $routes->get('scrap_control', 'Scrap_control::index');
+        $routes->get('scrap_control/exportar/(:alpha)', 'Scrap_control::exportar/$1');
         $routes->get('ibs_cbs_rules', 'Ibs_cbs_rules::index');
         $routes->get('ibs_cbs_rules/create', 'Ibs_cbs_rules::create');
         $routes->get('ibs_cbs_rules/edit/(:num)', 'Ibs_cbs_rules::edit/$1');
