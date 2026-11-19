@@ -244,6 +244,11 @@ if (!function_exists('permissoes_grupos')) {
                     '03' => ['alterar lançamentos de sucata', 'Alterar'], '04' => ['excluir lançamentos de sucata', 'Excluir'],
                     '06' => ['alterar o vencimento de lançamentos de sucata', 'Alterar vencimento'], '08' => ['aceitar lançamentos de sucata', 'Aceitar lançamento']],
             ],
+            '489' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; 489 - Canais de Venda Plug4Market',
+                'funcoes' => ['01' => ['consultar os canais de venda do Xkey Marketplace', 'Consulta'], '02' => ['incluir canais de venda do Xkey Marketplace', 'Novo'],
+                    '03' => ['alterar canais de venda do Xkey Marketplace', 'Alterar'], '04' => ['excluir canais de venda do Xkey Marketplace', 'Excluir']],
+            ],
             '015' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 015 - Padronizados', 'objeto' => 'padronizados'],
             '079' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 079 - Características', 'objeto' => 'características de produtos'],
             '058' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 058 - Tipos de O.S.', 'objeto' => 'tipos de OS'],

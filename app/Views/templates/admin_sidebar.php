@@ -742,6 +742,24 @@
 							<p>Controle de Sucata</p>
 						</a>
 					</li>
+					<li class="nav-item">
+						<a href="<?= base_url('general/xkey_marketplace/categorias') ?>" class="nav-link <?= url_is('general/xkey_marketplace/categorias*') ? 'active' : '' ?>">
+							<i class="fas fa-sitemap nav-icon"></i>
+							<p>Categorias Xkey Marketplace</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="<?= base_url('general/xkey_marketplace/subcategorias') ?>" class="nav-link <?= url_is('general/xkey_marketplace/subcategorias*') ? 'active' : '' ?>">
+							<i class="fas fa-stream nav-icon"></i>
+							<p>SubCategorias Xkey Marketplace</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('489.01') ?> href="<?= base_url('general/xkey_marketplace/canais') ?>" class="nav-link <?= url_is('general/xkey_marketplace/canais*') ? 'active' : '' ?>">
+							<i class="fas fa-store nav-icon"></i>
+							<p>Canais Vendas Xkey Marketplace</p>
+						</a>
+					</li>
 				</ul>
 			</li>
 			<li class="nav-item <?= ($controller == "\App\Controllers\Financial\Billings") ? 'menu-open' : '' ?>">

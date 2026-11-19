@@ -430,6 +430,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('seller_current_account/exportar/(:alpha)', 'Seller_current_account::exportar/$1');
         $routes->get('scrap_control', 'Scrap_control::index');
         $routes->get('scrap_control/exportar/(:alpha)', 'Scrap_control::exportar/$1');
+        $routes->get('xkey_marketplace/(:alpha)', 'Xkey_marketplace::index/$1');
+        $routes->get('xkey_marketplace/(:alpha)/exportar/(:alpha)', 'Xkey_marketplace::exportar/$1/$2');
         $routes->get('ibs_cbs_rules', 'Ibs_cbs_rules::index');
         $routes->get('ibs_cbs_rules/create', 'Ibs_cbs_rules::create');
         $routes->get('ibs_cbs_rules/edit/(:num)', 'Ibs_cbs_rules::edit/$1');
