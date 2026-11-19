@@ -15,6 +15,7 @@ const modo = $tela.data("modo");
 const def = CADASTROS[chave];
 const rota = `${window.base_url || ""}/ppcp/cadastros/${chave}`;
 const listas = {}; // id da lista -> itens
+const inativas = {}; // campo -> { valor: texto } das opções inativas (def.inativos): só aparecem para quem já as usa
 let alterado = false;
 const marcarAlterado = () => (alterado = true);
 
@@ -91,6 +92,7 @@ function coletar() {
     });
     if (def.ativo) dados.ativo = $("#ativo").is(":checked") ? "S" : "N";
     Object.entries(listas).forEach(([id, itens]) => (dados[id] = itens.map((i) => ({ ...i }))));
+    if (def.extras) Object.assign(dados, def.extras.coletar());
     return dados;
 }
 
@@ -105,6 +107,9 @@ function preencher(r) {
             $c.val(codigo);
             $("#" + campo + "-texto").text(codigoNome(codigo, r[(def.nomes || {})[campo]]));
         } else $c.val(valor ?? "");
+        // Opção inativa gravada no registro: aparece só para ele, marcada como inativa
+        const inativa = (inativas[campo] || {})[String(valor ?? "")];
+        if ($c.is("select") && $c.val() === null && inativa) $c.append(new Option(`${inativa} (inativo)`, valor)).val(String(valor));
         // Valor gravado que não está na lista (ex.: código antigo): fica sem seleção
         if ($c.is("select") && $c.val() === null) $c.val($c.find("option:first").val());
     });
@@ -113,13 +118,15 @@ function preencher(r) {
         listas[id] = Array.isArray(r[id]) ? r[id].map((i) => ({ ...i })) : [];
         desenharLista(id);
     });
+    if (def.extras) def.extras.preencher(r);
     if (def.aoMudar) def.aoMudar();
 }
 
 function validar() {
     $(".is-invalid").removeClass("is-invalid");
     const d = coletar();
-    const pendentes = (def.obrigatorios || []).filter(([, , valido]) => !valido(d)).map(([campo, texto]) => ({ campo, texto }));
+    const pendentes = (def.obrigatorios || []).filter(([, , valido]) => !valido(d)).map(([campo, texto]) => ({ campo, texto }))
+        .concat(def.extras && def.extras.validar ? def.extras.validar(d) : []);
     if (!pendentes.length) return true;
     pendentes.forEach((p) => $(p.campo).addClass("is-invalid"));
     Swal.fire({
@@ -153,12 +160,15 @@ async function carregarOpcoes() {
     const resultado = await api_requisicao("GET", `${def.api}/opcoes`);
     const opcoes = resultado.ok && resultado.dados ? resultado.dados : {};
     Object.entries(def.opcoes).forEach(([campo, lista]) => {
-        (opcoes[lista] || []).forEach((o) => $("#" + campo).append(new Option(o.texto, o.valor)));
+        (opcoes[lista] || []).forEach((o) => {
+            if (o.ativo === "N" && (def.inativos || {})[campo]) (inativas[campo] = inativas[campo] || {})[String(o.valor)] = o.texto;
+            else $("#" + campo).append(new Option(o.texto, o.valor));
+        });
     });
 }
 
-async function carregar() {
-    const resultado = await api_requisicao("GET", `${def.api}/${$("#id").val()}`);
+async function carregar(codigo = $("#id").val()) {
+    const resultado = await api_requisicao("GET", `${def.api}/${codigo}`);
     if (!resultado.ok || !resultado.dados) {
         await avisarErroApi(resultado.status ? resultado : { status: 404, mensagem: "Registro não encontrado." }, "Cadastro não disponível");
         location.href = rota;
@@ -190,7 +200,15 @@ function abrirBuscaCampo(campo) {
 
 $(async function () {
     await carregarOpcoes();
-    if (modo === "create") {
+    if (def.extras && def.extras.iniciar) def.extras.iniciar({ modo, marcarAlterado });
+    if (modo === "create" && $tela.data("duplicar")) {
+        // Duplicar (menu Mais ações da listagem): começa com os dados do outro registro, como um cadastro novo
+        if (!(await carregar($tela.data("duplicar")))) return;
+        const $foco = $("#" + def.foco);
+        $foco.val(`${$foco.val()} (cópia)`.slice(0, Number($foco.attr("maxlength")) || 150));
+        if (def.ativo) $("#ativo").prop("checked", true);
+        alterado = true;
+    } else if (modo === "create") {
         preencher({ ...def.padrao });
         // Lista obrigatória com uma opção só (ex.: um calendário): já vem escolhida
         Object.keys(def.opcoes || {}).forEach((campo) => {

@@ -114,6 +114,7 @@ class UserLog extends BaseController
         'conjunto' => ['nome' => 'Conjuntos de ferramentas', 'tela' => 'ppcp/cadastros/conjuntos/view/'],
         'motivo_perda' => ['nome' => 'Motivos de perda', 'tela' => 'ppcp/cadastros/motivos_perda/view/'],
         'operadores' => ['nome' => 'Operadores', 'tela' => 'ppcp/cadastros/operadores/view/'],
+        'horario' => ['nome' => 'Horários de trabalho', 'tela' => 'ppcp/cadastros/horarios/view/'],
         // Parâmetros > Parâmetros do sistema (o código do registro é ignorado: a tela é uma só)
         'parametros' => ['nome' => 'Parâmetros do sistema', 'tela' => 'param/parameters#'],
         'empresas' => ['nome' => 'Empresas', 'tela' => 'param/companies/view/'],

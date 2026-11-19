@@ -10,7 +10,13 @@
  *   obrigatorios [[campo do foco, rótulo, (dados) => válido]]
  *   buscas     campos de busca (modal) do formulário
  *   listas     listas do formulário (ferramentas e conjuntos da máquina, ferramentas do conjunto)
+ *   extras     campos próprios do formulário { coletar(), preencher(r), validar(d) -> [{ campo, texto }], iniciar({ modo, marcarAlterado }) }
+ *   inativos   selects de opções (def.opcoes) cujo inativo aparece só para o registro que já o usa: campo -> campo do nome no registro
+ *   maisAcoes(r)  grupos do menu "Mais ações" da linha ([[título, [[ação, ícone, texto]]]]; ação = data-aviso-<ação> da .tela)
+ *   acao(acao, r) o que cada item do menu faz
  */
+import { extrasHorario, horas } from "./horarios.js";
+import { abrirTelaFiltrada, condicaoEm } from "../../helpers/acoes_registro.js";
 
 export function escapar(texto) {
     return String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -86,9 +92,10 @@ export const CADASTROS = {
         },
         padrao: { tipo: "I", tipo_tempo: "CONTINUO", informar_perda: "S", dispositivo: "N", dispositivo_tipo: "IP", impressora_tipo: "LOCAL", impressora_linguagem: "ZPL", tempo_celula: "00:00" },
         opcoes: { calendario: "calendarios", departamento: "departamentos" },
+        inativos: { calendario: "nome_calendario" },
         obrigatorios: [
             ["#nome", "Nome", (d) => d.nome],
-            ["#calendario", "Calendário", (d) => d.calendario],
+            ["#calendario", "Horário de trabalho", (d) => d.calendario],
             ["#tempo_celula", "Tempo da célula no formato HH:MM (minutos de 00 a 59)", (d) => !d.tempo_celula || /^\d{1,3}:[0-5]\d$/.test(d.tempo_celula)],
             ["#dispositivo_endereco", "Endereço do dispositivo conectado", (d) => d.dispositivo !== "S" || d.dispositivo_endereco],
             ["#dispositivo_porta", "Porta do dispositivo (só números)", (d) => d.dispositivo_tipo !== "IP" || !d.dispositivo_porta || /^\d{1,5}$/.test(d.dispositivo_porta)],
@@ -148,6 +155,7 @@ export const CADASTROS = {
         campos: { nome: "texto", tipo: "texto", cod_tipo: "busca", calendario: "texto" },
         padrao: { tipo: "M" },
         opcoes: { calendario: "calendarios" },
+        inativos: { calendario: "nome_calendario" },
         nomes: { cod_tipo: "nome_tipo" },
         obrigatorios: [
             ["#nome", "Nome", (d) => d.nome],
@@ -244,6 +252,28 @@ export const CADASTROS = {
     },
 };
 
+// Horários de trabalho: menu Mais ações (células e recursos que usam, duplicar)
+CADASTROS.horarios = {
+    api: "/horario_trabalho", tela: "ppcp_horarios", singular: "horário", plural: "horários", genero: "o", ativo: true, foco: "descricao",
+    subtitulo: (r) => (r.dias_texto ? `Trabalha: ${r.dias_texto}` : "Sem turnos cadastrados"),
+    prioridade: { descricao: 1, horas_semana: 3, codigo: 4, ativo: 5 },
+    campos: { descricao: "texto" },
+    padrao: { dias: {} },
+    obrigatorios: [["#descricao", "Descrição", (d) => d.descricao]],
+    extras: extrasHorario,
+    maisAcoes: () => [
+        ["Quem usa", [["celulas", "fa-th-large", "Células que usam"], ["recursos", "fa-user-cog", "Recursos que usam"]]],
+        ["Cadastro", [["novo", "fa-clone", "Duplicar horário"]]],
+    ],
+    acao(acao, r) {
+        const rotulo = `${r.codigo} - ${String(r.descricao || "").trim()}`;
+        const base = window.base_url || "";
+        if (acao === "celulas") abrirTelaFiltrada({ chave: "ppcp_celulas", rota: "ppcp/cadastros/celulas", condicao: condicaoEm("calendario", r.codigo, rotulo), filtros: { texto: "", tipo: "", ativo: "" } });
+        else if (acao === "recursos") abrirTelaFiltrada({ chave: "ppcp_recursos", rota: "ppcp/cadastros/recursos", condicao: condicaoEm("calendario", r.codigo, rotulo), filtros: { texto: "", tipo: "", ativo: "" } });
+        else if (acao === "novo") location.href = `${base}/ppcp/cadastros/horarios/create?duplicar=${encodeURIComponent(r.codigo)}`;
+    },
+};
+
 // Desenho das colunas próprias dos cadastros na grid
 export const DESENHOS = {
     titulo: (c, r, def) => {
@@ -252,6 +282,7 @@ export const DESENHOS = {
         const selo = r.ativo === "N" ? ` <span class="badge badge-secondary align-middle">${def.genero === "a" ? "Inativa" : "Inativo"}</span>` : "";
         return `<div class="grid-titulo">${escapar(r[c.dado] || "—")}${selo}</div>${sub ? `<div class="grid-subtitulo">${escapar(sub)}</div>` : ""}`;
     },
+    horas: (c, r) => `<span class="grid-numero">${horas(Number(r[c.dado]) || 0)}</span>`,
     vida: (c, r) => (Number(r.vida_util) ? `<span class="grid-numero">${numeroBr(r.vida_util)}</span> ${escapar(String(r.tipo_vida || "").toLowerCase())}` : '<span class="grid-subtitulo">—</span>'),
     situacao: (c, r, def) => {
         const a = def.genero === "a" ? "a" : "o";

@@ -337,7 +337,7 @@ if (!function_exists('permissoes_grupos')) {
                 'objeto' => 'reajuste de preços',
                 'funcoes' => ['01' => ['reajustar custos, preços e lucros', 'Acessar']],
             ],
-            // PPCP (Aba PPCP > Cadastro), as permissões do desktop e as do SAX Web (1007 a 1010)
+            // PPCP (Aba PPCP > Cadastro), as permissões do desktop e as do SAX Web (1007 a 1010 e 1037)
             '400' => [
                 'caminho' => 'Aba PPCP &gt; Cadastro &gt; 400 - Lista de Operações',
                 'funcoes' => [
@@ -376,6 +376,7 @@ if (!function_exists('permissoes_grupos')) {
             '1008' => ['caminho' => 'Aba PPCP &gt; Cadastro &gt; 1008 - Motivos de perda', 'objeto' => 'motivos de perda'],
             '1009' => ['caminho' => 'Aba PPCP &gt; Cadastro &gt; 1009 - Operadores', 'objeto' => 'operadores'],
             '1010' => ['caminho' => 'Aba PPCP &gt; Cadastro &gt; 1010 - Lotes de produção', 'objeto' => 'lotes de produção'],
+            '1037' => ['caminho' => 'Aba PPCP &gt; Cadastro &gt; 1037 - Horários de trabalho', 'objeto' => 'horários de trabalho'],
             // PPCP > Previsão de carregamento (recurso exclusivo previsao_carregamento, Config\Empresas)
             '1028' => [
                 'caminho' => 'Aba PPCP &gt; Producao &gt; 1028 - Previsão de carregamento',
