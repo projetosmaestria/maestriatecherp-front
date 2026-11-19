@@ -410,6 +410,14 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Vendas > Impressão em lote (faturamentos; TForm_ImpressaoFatur do desktop)
         $routes->get('billing_batch_print', 'Billing_batch_print::index');
         $routes->get('billing_batch_print/exportar/(:alpha)', 'Billing_batch_print::exportar/$1');
+        // Vendas > Mapa de carga (TForm_MapaCarga do desktop)
+        $routes->get('load_maps', 'Load_maps::index');
+        $routes->get('load_maps/create', 'Load_maps::create');
+        $routes->get('load_maps/edit/(:num)', 'Load_maps::edit/$1');
+        $routes->get('load_maps/view/(:num)', 'Load_maps::view/$1');
+        $routes->get('load_maps/imprimir/(:num)', 'Load_maps::imprimir/$1');
+        $routes->get('load_maps/relatorio', 'Load_maps::relatorio');
+        $routes->get('load_maps/exportar/(:alpha)', 'Load_maps::exportar/$1');
         $routes->get('ibs_cbs_rules', 'Ibs_cbs_rules::index');
         $routes->get('ibs_cbs_rules/create', 'Ibs_cbs_rules::create');
         $routes->get('ibs_cbs_rules/edit/(:num)', 'Ibs_cbs_rules::edit/$1');

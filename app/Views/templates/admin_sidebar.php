@@ -712,6 +712,12 @@
 							<p>Impressão em lote</p>
 						</a>
 					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('356.01') ?> href="<?= base_url('general/load_maps') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Load_maps") ? 'active' : '' ?>">
+							<i class="fas fa-truck-loading nav-icon"></i>
+							<p>Mapa de carga</p>
+						</a>
+					</li>
 				</ul>
 			</li>
 			<li class="nav-item <?= ($controller == "\App\Controllers\Financial\Billings") ? 'menu-open' : '' ?>">

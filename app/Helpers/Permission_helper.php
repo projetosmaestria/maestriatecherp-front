@@ -791,6 +791,15 @@ if (!function_exists('permissoes_grupos')) {
                     '86' => ['enviar contratos para assinatura eletrônica', 'Enviar contrato para assinatura eletrônica'],
                 ],
             ],
+            // Vendas > Mapa de carga
+            '356' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Venda &gt; 356 - Mapas de entrega',
+                'objeto' => 'mapas de carga',
+                'funcoes' => [
+                    '05' => ['gerar relatórios de mapas de carga', 'Relatórios'],
+                    '06' => ['alterar a situação dos mapas de carga', 'Alterar situação'],
+                ],
+            ],
             // Vendas > Impressão em lote (faturamentos)
             '073' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Venda &gt; 073 - Impressão de faturamentos',
