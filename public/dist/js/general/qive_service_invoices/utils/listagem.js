@@ -1,7 +1,7 @@
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { formatarValor, prioridadeColuna } from "../../../helpers/colunas_grid.js";
 import { escapar } from "../../../helpers/acoes_registro.js";
-import { consultarApi } from "../../qive_invoices/utils/listagem.js";
+import { consultarApi } from "../../../helpers/api/consulta.js";
 
 /*
  * Grid das Notas Fiscais de Serviço Qive (GET /nfse_qive), com as colunas escolhidas pelo usuário

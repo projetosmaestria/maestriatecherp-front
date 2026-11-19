@@ -730,6 +730,12 @@
 							<p>Notas Fiscais de Serviço Qive</p>
 						</a>
 					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('464.01') ?> href="<?= base_url('general/seller_current_account') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Seller_current_account") ? 'active' : '' ?>">
+							<i class="fas fa-wallet nav-icon"></i>
+							<p>Conta Corrente do Vendedor</p>
+						</a>
+					</li>
 				</ul>
 			</li>
 			<li class="nav-item <?= ($controller == "\App\Controllers\Financial\Billings") ? 'menu-open' : '' ?>">

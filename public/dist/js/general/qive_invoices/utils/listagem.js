@@ -1,6 +1,7 @@
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { formatarValor, prioridadeColuna } from "../../../helpers/colunas_grid.js";
 import { escapar } from "../../../helpers/acoes_registro.js";
+import { consultarApi } from "../../../helpers/api/consulta.js";
 
 /*
  * Grid das Notas Fiscais Qive (GET /notas_qive), com as colunas escolhidas pelo usuário (GET /grid_preferencia/notas_qive).
@@ -10,18 +11,7 @@ import { escapar } from "../../../helpers/acoes_registro.js";
 
 export const registros = new Map();
 
-/** GET na API sem o aviso de "carregando" da tela toda; devolve { ok, status, dados, mensagem }. */
-export async function consultarApi(endpoint, params = {}) {
-    const busca = new URLSearchParams();
-    Object.entries(params).forEach(([k, v]) => { if (v !== "" && v !== undefined && v !== null) busca.append(k, v); });
-    try {
-        const resposta = await fetch(`${api_url}${endpoint}?${busca}`, { method: "GET", headers });
-        const dados = await resposta.json().catch(() => null);
-        return { ok: resposta.ok, status: resposta.status, dados, mensagem: (dados && dados.message) || "" };
-    } catch (e) {
-        return { ok: false, status: 0, dados: null, mensagem: "" };
-    }
-}
+export { consultarApi };
 
 export const seloSax = (r) => (r.nota_sax
     ? `<span class="selo-sax" title="Já lançada no SAX">${escapar(r.nota_sax)}</span>`
