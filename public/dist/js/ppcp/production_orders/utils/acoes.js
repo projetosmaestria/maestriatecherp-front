@@ -1,6 +1,6 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { escapar, qtd, base, itensMenu as montarItens, janela, consultar, falhou, tabela, listaPaginada } from "../../../helpers/acoes_registro.js";
-import { avisoPermissao } from "../../../helpers/permissao.js";
+import { avisoPermissao, linkPermitido } from "../../../helpers/permissao.js";
 import { textoRoteiroOrigem } from "./detalhe.js";
 import { distribuirLotes, informarLotesPendentes, resumoLotes } from "../../../helpers/buscas/lote_serie.js";
 
@@ -12,6 +12,7 @@ import { distribuirLotes, informarLotesPendentes, resumoLotes } from "../../../h
  *   Editar (424.03, ordem aberta) e Duplicar (424.02), pelo formulário da ordem (ppcp/production_orders/edit|duplicate).
  *   Encerrar (424.06), Estornar encerramento (424.07), Excluir (424.11), Relatório da ordem (424.04), Etiquetas (400.08;
  *   acima da quantidade da OP exige 703.01) e o atalho para o Painel de operações filtrado pela OP.
+ *   Ajuste de empenho (1038.01): abre a tela ppcp/production_orders/:id/empenho (também pelo botão da janela Encerrar).
  *   Encerramento parcial (424.08), Estornar encerramento parcial (424.09) e Separar estoque (424.05) continuam no SAX desktop.
  */
 
@@ -34,8 +35,9 @@ export function itensMenu(op) {
     lembrar(op);
     const encerrada = op.situacao === "E";
     const producao = encerrada
-        ? [["estornar", "fa-undo", "Estornar encerramento (reabrir)"]]
+        ? [["ajuste_empenho", "fa-balance-scale", "Ajuste de empenho (consulta)"], ["estornar", "fa-undo", "Estornar encerramento (reabrir)"]]
         : [
+            ["ajuste_empenho", "fa-balance-scale", "Ajuste de empenho"],
             ["encerrar", "fa-flag-checkered", "Encerrar ordem"],
             ["parcial", "fa-adjust", "Encerramento parcial"],
             ["estornar_parcial", "fa-history", "Estornar encerramento parcial"],
@@ -228,7 +230,10 @@ async function encerrar(op) {
     const $m = janela("Encerrar ordem de produção", `${titulo({ ...op, produto_descricao: d.produto.descricao })} · ${qtd(d.quantidade)} ${escapar(d.produto.unidade || "")}`, "modal-lg");
     $m.find(".modal-body").html(`
         ${abertas}
-        <p class="small mb-2">Confira o <strong>ajuste de empenho</strong>: o utilizado mais o perdido de cada componente sai do estoque do setor do componente. ${d.informa_utilizado_todos ? "Informe o utilizado de todos os componentes." : "Informe o utilizado de pelo menos um componente."}</p>
+        <div class="d-flex flex-wrap align-items-start justify-content-between mb-2" style="gap:.5rem">
+            <p class="small mb-0 flex-fill" style="min-width:14rem">Confira o <strong>ajuste de empenho</strong>: o utilizado mais o perdido de cada componente sai do estoque do setor do componente. ${d.informa_utilizado_todos ? "Informe o utilizado de todos os componentes." : "Informe o utilizado de pelo menos um componente."}</p>
+            <a class="btn btn-outline-secondary btn-sm" ${linkPermitido(`${base()}/ppcp/production_orders/${encodeURIComponent(op.codigo)}/empenho`, "ajuste_empenho")} title="Abre a tela do ajuste de empenho (incluir, trocar e excluir componente, lotes e motivos de perda) sem encerrar"><i class="fas fa-balance-scale mr-1"></i>Ajustar empenho</a>
+        </div>
         ${d.componentes.length ? `<div class="table-responsive"><table class="table table-sm grid-padrao mb-2"><thead><tr><th>Componente</th><th class="text-right">Utilizado</th><th class="text-right">Perdido</th><th>Setor</th></tr></thead><tbody>${linhas}</tbody></table></div>` : '<p class="text-muted">Esta ordem não tem componentes.</p>'}
         <div class="pd-linha"><span>Entrada do produto acabado</span><span>${entrada}</span></div>
         <div class="pd-linha"><span>Setor do produto acabado</span><span>${setorAcabado}</span></div>
@@ -402,6 +407,7 @@ export function ligarAcoesOrdem({ depoisDeAlterar = () => {}, depoisDeExcluir = 
             case "etiquetas": etiquetas(op); break;
             case "etiquetas_operacao": location.href = `${base()}/ppcp/operation_labels?op=${encodeURIComponent(op.codigo)}`; break;
             case "encerrar": encerrar(op); break;
+            case "ajuste_empenho": location.href = `${base()}/ppcp/production_orders/${encodeURIComponent(op.codigo)}/empenho`; break;
             case "estornar": estornar(op); break;
             case "excluir": if (await excluirOrdens([op.codigo])) depoisDeExcluir([op.codigo]); break;
             case "editar": location.href = `${base()}/ppcp/production_orders/edit/${encodeURIComponent(op.codigo)}`; break;

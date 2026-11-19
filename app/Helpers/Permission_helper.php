@@ -396,6 +396,18 @@ if (!function_exists('permissoes_grupos')) {
             '1009' => ['caminho' => 'Aba PPCP &gt; Cadastro &gt; 1009 - Operadores', 'objeto' => 'operadores'],
             '1010' => ['caminho' => 'Aba PPCP &gt; Cadastro &gt; 1010 - Lotes de produção', 'objeto' => 'lotes de produção'],
             '1037' => ['caminho' => 'Aba PPCP &gt; Cadastro &gt; 1037 - Horários de trabalho', 'objeto' => 'horários de trabalho'],
+            // PPCP > Ajuste de empenho (tela de operação por OP, ao lado da 424 - Ordem de Produção)
+            '1038' => [
+                'caminho' => 'Aba PPCP &gt; Cadastro &gt; 1038 - Ajuste de empenho',
+                'objeto' => 'o ajuste de empenho',
+                'funcoes' => [
+                    '01' => ['consultar o ajuste de empenho das ordens de produção', 'Consultar'],
+                    '02' => ['gravar o ajuste de empenho (utilizado, perdido, setor e lotes dos componentes)', 'Gravar o ajuste'],
+                    '03' => ['incluir, trocar ou excluir componentes do empenho da ordem de produção', 'Incluir, trocar e excluir componente'],
+                    '04' => ['registrar ou remover perdas no ajuste de empenho', 'Registrar perdas'],
+                    '05' => ['emitir o relatório do ajuste de empenho', 'Relatórios'],
+                ],
+            ],
             // PPCP > Previsão de carregamento (recurso exclusivo previsao_carregamento, Config\Empresas)
             '1028' => [
                 'caminho' => 'Aba PPCP &gt; Producao &gt; 1028 - Previsão de carregamento',

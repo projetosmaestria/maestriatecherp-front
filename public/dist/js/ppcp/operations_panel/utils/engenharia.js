@@ -8,7 +8,7 @@ import { distribuirLotes, lotesConferem, resumoLotes } from "../../../helpers/bu
  * Engenharia do produto da operação (GET /operacoes/engenharia/:id) com o estoque dos componentes por setor, e as duas
  * ações que saem dela: solicitar transferência dos componentes para o setor da produção (POST /movinterno/transferencia,
  * 424.05; lotes/séries pelo modal compartilhado helpers/buscas/lote_serie.js) e substituir um componente da OP por
- * outro do mesmo grupo (GET /operacoes/produtos-substitutos + POST /operacoes/substituir-produto, 424.03).
+ * outro do mesmo grupo (GET /operacoes/produtos-substitutos + POST /operacoes/substituir-produto, 1038.03).
  * Modais em app/Views/ppcp/operations_panel_modais.php (Bootstrap).
  */
 

@@ -1948,6 +1948,14 @@
 				</a>
 			</li>
 
+			<!-- Ajuste de empenho (1038): abre a busca de OP e a tela do empenho da ordem escolhida -->
+			<li class="nav-item">
+				<a <?= bloqueio_permissao('1038.01') ?> href="<?= base_url('ppcp/production_orders/empenho') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\AllocationAdjustment") ? 'active' : '' ?>">
+					<i class="fas fa-balance-scale nav-icon"></i>
+					<p>Ajuste de empenho</p>
+				</a>
+			</li>
+
 			<!-- Operações/Apontamentos (visões Lista e Kanban) -->
 			<li class="nav-item <?= ($controller == "\App\Controllers\Ppcp\OperationsPanel") ? 'menu-open' : '' ?>">
 				<a <?= bloqueio_permissao('400.01') ?> href="<?= base_url('ppcp/operations_panel') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\OperationsPanel") ? 'active' : '' ?>">
