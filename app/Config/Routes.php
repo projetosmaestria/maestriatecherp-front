@@ -418,6 +418,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('load_maps/imprimir/(:num)', 'Load_maps::imprimir/$1');
         $routes->get('load_maps/relatorio', 'Load_maps::relatorio');
         $routes->get('load_maps/exportar/(:alpha)', 'Load_maps::exportar/$1');
+        // Vendas > Notas Fiscais Qive (TFrmPesquisaNFeQive do desktop)
+        $routes->get('qive_invoices', 'Qive_invoices::index');
+        $routes->get('qive_invoices/danfe', 'Qive_invoices::danfe');
+        $routes->get('qive_invoices/xml', 'Qive_invoices::xml');
+        $routes->get('qive_invoices/exportar/(:alpha)', 'Qive_invoices::exportar/$1');
         $routes->get('ibs_cbs_rules', 'Ibs_cbs_rules::index');
         $routes->get('ibs_cbs_rules/create', 'Ibs_cbs_rules::create');
         $routes->get('ibs_cbs_rules/edit/(:num)', 'Ibs_cbs_rules::edit/$1');

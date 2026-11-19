@@ -1156,7 +1156,7 @@ if (!function_exists('permissoes_grupos')) {
                     '04' => ['cadastrar as contas do Mercado Livre e os parâmetros da conciliação', 'Conectar conta'],
                 ],
             ],
-            // Integrações do desktop: funções da Conciliadora (Financeiro > Conciliação de cartões) e do ProJuris
+            // Integrações do desktop: funções da Conciliadora (Financeiro > Conciliação de cartões), do ProJuris e da Qive
             '433' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Configurações &gt; 433 - Integrações SAX',
                 'funcoes' => [
@@ -1165,6 +1165,7 @@ if (!function_exists('permissoes_grupos')) {
                     '106' => ['sincronizar os clientes do ProJuris', 'Sincronizar Clientes ProJuris'],
                     '107' => ['sincronizar o contas a receber do ProJuris', 'Sincronizar Contas a Receber ProJuris'],
                     '108' => ['enviar as pendências de integração do ProJuris', 'Dados ProJuris'],
+                    '109' => ['consultar as notas fiscais da Qive', 'Notas Fiscais Qive'],
                     '112' => ['excluir pendências de integração do ProJuris', 'Excluir Pendências ProJuris'],
                 ],
             ],

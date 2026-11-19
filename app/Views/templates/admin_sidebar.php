@@ -718,6 +718,12 @@
 							<p>Mapa de carga</p>
 						</a>
 					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('433.109') ?> href="<?= base_url('general/qive_invoices') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Qive_invoices") ? 'active' : '' ?>">
+							<i class="fas fa-cloud-download-alt nav-icon"></i>
+							<p>Notas Fiscais Qive</p>
+						</a>
+					</li>
 				</ul>
 			</li>
 			<li class="nav-item <?= ($controller == "\App\Controllers\Financial\Billings") ? 'menu-open' : '' ?>">
