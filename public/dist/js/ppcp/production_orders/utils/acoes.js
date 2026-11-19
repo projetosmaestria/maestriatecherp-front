@@ -51,7 +51,7 @@ export function itensMenu(op) {
             ["apontamentos", "fa-stopwatch", "Apontamentos"],
             ["pedidos", "fa-file-invoice", "Pedidos de origem"],
         ]],
-        ["Ver desta ordem", [["painel", "fa-th-large", "Ver no Painel de operações"]]],
+        ["Ver desta ordem", [["painel", "fa-th-large", "Ver em Operações/Apontamentos"]]],
         ["Imprimir", [["relatorio", "fa-file-pdf", "Relatório da ordem (PDF)"], ["etiquetas", "fa-tags", "Etiquetas do produto"], ["etiquetas_operacao", "fa-barcode", "Etiquetas das operações"]]],
         ["Produção", producao],
     ];
