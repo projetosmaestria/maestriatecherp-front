@@ -1166,6 +1166,7 @@ if (!function_exists('permissoes_grupos')) {
                     '107' => ['sincronizar o contas a receber do ProJuris', 'Sincronizar Contas a Receber ProJuris'],
                     '108' => ['enviar as pendências de integração do ProJuris', 'Dados ProJuris'],
                     '109' => ['consultar as notas fiscais da Qive', 'Notas Fiscais Qive'],
+                    '116' => ['consultar as notas fiscais de serviço da Qive', 'Notas Fiscais de Serviço Qive'],
                     '112' => ['excluir pendências de integração do ProJuris', 'Excluir Pendências ProJuris'],
                 ],
             ],

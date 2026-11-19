@@ -423,6 +423,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('qive_invoices/danfe', 'Qive_invoices::danfe');
         $routes->get('qive_invoices/xml', 'Qive_invoices::xml');
         $routes->get('qive_invoices/exportar/(:alpha)', 'Qive_invoices::exportar/$1');
+        $routes->get('qive_service_invoices', 'Qive_service_invoices::index');
+        $routes->get('qive_service_invoices/xml', 'Qive_service_invoices::xml');
+        $routes->get('qive_service_invoices/exportar/(:alpha)', 'Qive_service_invoices::exportar/$1');
         $routes->get('ibs_cbs_rules', 'Ibs_cbs_rules::index');
         $routes->get('ibs_cbs_rules/create', 'Ibs_cbs_rules::create');
         $routes->get('ibs_cbs_rules/edit/(:num)', 'Ibs_cbs_rules::edit/$1');

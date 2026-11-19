@@ -724,6 +724,12 @@
 							<p>Notas Fiscais Qive</p>
 						</a>
 					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('433.116') ?> href="<?= base_url('general/qive_service_invoices') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Qive_service_invoices") ? 'active' : '' ?>">
+							<i class="fas fa-file-invoice nav-icon"></i>
+							<p>Notas Fiscais de Serviço Qive</p>
+						</a>
+					</li>
 				</ul>
 			</li>
 			<li class="nav-item <?= ($controller == "\App\Controllers\Financial\Billings") ? 'menu-open' : '' ?>">
