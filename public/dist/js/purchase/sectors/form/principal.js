@@ -8,7 +8,8 @@ import { escapar } from "../utils/listagem.js";
  * As marcações vão e voltam da API em S/N (a API converte para o formato do SAX desktop).
  */
 
-const MARCACOES = ["est_atual", "estoque_real_vendas", "considerar_necessidade_compra", "padrao_venda", "padrao_compra", "padrao_producao"];
+const MARCACOES = ["est_atual", "estoque_real_vendas", "considerar_necessidade_compra", "padrao_venda", "padrao_compra", "padrao_producao",
+    "gerar_loteproducao", "site", "dropship", "gerar_bi"];
 // Valores de um setor novo (os mesmos padrões do banco)
 const PADROES = { est_atual: true, estoque_real_vendas: true, considerar_necessidade_compra: true };
 
@@ -78,6 +79,9 @@ async function carregar() {
     await carregarEmpresas("#filial", { vazio: "Selecione…", selecionada: filial });
     $("#ativo").prop("checked", s.ativo !== "N");
     MARCACOES.forEach((campo) => $("#" + campo).prop("checked", s[campo] === "S"));
+    // Seção recolhida abre quando alguma marcação dela está ligada
+    if (["gerar_loteproducao", "site", "dropship", "gerar_bi"].some((c) => s[c] === "S")) $("#secao_outras").addClass("show");
+    if (["padrao_venda", "padrao_compra", "padrao_producao"].some((c) => s[c] === "S")) $("#secao_padroes").addClass("show");
     const usos = Array.isArray(s.usos) ? s.usos : [];
     $("#uso").text(usos.length ? usos.join(", ") : "Não está em uso");
     // Setor com movimentos não troca de empresa (a API também confere)

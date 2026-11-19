@@ -100,6 +100,24 @@ $chave = function (string $campo, string $rotulo, string $ajuda, bool $da06 = fa
                         </div>
                     </div>
                 </div>
+                <div class="card">
+                    <div class="card-header">
+                        <a href="#secao_outras" data-toggle="collapse" role="button" aria-expanded="false" aria-controls="secao_outras">
+                            <span>Produção, site e BI <small>· marcações do SAX desktop</small></span>
+                            <i class="fas fa-angle-down"></i>
+                        </a>
+                    </div>
+                    <div id="secao_outras" class="collapse">
+                        <div class="card-body pb-1">
+                            <div class="row">
+                                <div class="col-12 col-md-6 col-xl-3"><?= $chave('gerar_loteproducao', 'Gerar lote de produção', 'O estoque dos produtos deste setor é conferido no lote de produção do SAX desktop.') ?></div>
+                                <div class="col-12 col-md-6 col-xl-3"><?= $chave('site', 'Site', 'Setor usado pelas integrações de loja virtual (estoque enviado ao site).') ?></div>
+                                <div class="col-12 col-md-6 col-xl-3"><?= $chave('dropship', 'Dropship', 'Estoque de fornecedor que entrega direto ao cliente (dropshipping).') ?></div>
+                                <div class="col-12 col-md-6 col-xl-3"><?= $chave('gerar_bi', 'Gerar BI', 'O setor entra nos dados enviados ao BI.') ?></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 <?php if ($method != 'create'): ?>
                     <?= $this->include('includes/historico_alteracoes') ?>
                 <?php endif ?>
