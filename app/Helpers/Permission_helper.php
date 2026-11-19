@@ -952,7 +952,13 @@ if (!function_exists('permissoes_grupos')) {
             '063' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Montagem &gt; 063 - Lotes de montagem',
                 'objeto' => 'lotes de montagem',
-                'funcoes' => ['07' => ['finalizar lotes de montagem', 'Finalizar lote']],
+                'funcoes' => [
+                    '05' => ['emitir a ficha e exportar os lotes de montagem', 'Relatórios'],
+                    '07' => ['finalizar lotes de montagem', 'Finalizar lote'],
+                    '08' => ['reabrir lotes de montagem', 'Reabrir lote'],
+                    '09' => ['ver os custos na ficha do lote de montagem', 'Visualizar custos nos relatórios'],
+                    '11' => ['alterar a data de abertura do lote de montagem', 'Alterar data de abertura do lote'],
+                ],
             ],
             // 064 não tem Excluir: a função 04 é Relatórios
             '064' => [

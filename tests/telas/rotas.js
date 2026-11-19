@@ -119,6 +119,7 @@ const ROTAS = [
   { rota: 'purchase/supplier_rating', modulo: 2, nome: 'Avaliação de fornecedores' },
   { rota: 'purchase/supplier_occurrences', modulo: 2, nome: 'Ocorrências de fornecedor' },
   { rota: 'purchase/stock_transfers', modulo: 2, nome: 'Transferências entre setores' },
+  { rota: 'purchase/assembly_batch', modulo: 2, nome: 'Lotes de montagem' },
 
   // ---- Módulo 3 · Financeiro ----
   { rota: 'financial/banks', modulo: 3, nome: 'Bancos' },

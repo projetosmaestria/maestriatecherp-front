@@ -2,449 +2,133 @@
 
 <?= $this->section('content') ?>
 
-<style>
-  /* Paginação do modo celular (montada pelo JS da listagem), nas cores do padrão (telas_nova.css) */
-  #mobile-pagination {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-    justify-content: center;
-    padding: 10px 0;
-  }
-
-  #mobile-pagination a,
-  #mobile-pagination .paginate_button {
-    padding: 5px 10px;
-    border: 1px solid var(--tn-borda-forte);
-    border-radius: 8px;
-    color: var(--tn-principal);
-    text-decoration: none;
-    transition: all 0.2s;
-  }
-
-  #mobile-pagination a.current,
-  #mobile-pagination .paginate_button.current {
-    background-color: var(--tn-principal);
-    color: #fff;
-    border-color: var(--tn-principal);
-  }
-
-  #mobile-pagination a.disabled,
-  #mobile-pagination .paginate_button.disabled,
-  #mobile-pagination .paginate_ellipsis {
-    color: var(--tn-texto-3);
-    pointer-events: none;
-    opacity: 0.7;
-  }
-
-  #mobile-pagination .paginate_button:not(.disabled):not(.current):hover {
-    background-color: var(--tn-fundo);
-    border-color: var(--tn-principal);
-  }
-
-  @media (max-width: 767px) {
-    .card-body p {
-      margin-bottom: 0.5rem;
-    }
-
-    .card-body small {
-      color: var(--tn-texto-3);
-    }
-
-    .filtro {
-      margin-top: 10px;
-    }
-  }
-</style>
-
 <div class="content-header">
-  <div class="container-fluid">
-    <div class="row mb-2">
-      <div class="col-sm-6">
-        <h1 class="m-0">Lote de Montagem</h1>
-      </div><!-- /.col -->
-      <div class="col-sm-6">
-        <ol class="breadcrumb float-sm-right">
-          <li class="breadcrumb-item"><a href="#">Home</a></li>
-          <li class="breadcrumb-item">Lote de Montagem</li>
-          <li class="breadcrumb-item active">Listar Lote de Montagem</li>
-        </ol>
-      </div><!-- /.col -->
-    </div><!-- /.row -->
-  </div><!-- /.container-fluid -->
-</div>
-<!-- /.content-header -->
-
-<!-- Main content -->
-<div class="content">
-  <div class="container-fluid">
-    <div class="row">
-      <div class="col-12">
-        <div class="card">
-          <div class="card-header">
-            <div class="mb-7">
-              <div class="d-flex align-items-center justify-content-between flex-wrap">
-                <div class="d-flex align-items-center flex-wrap mr-1 mb-sm-1">
-                  <span class="mr-2"><?= botao_ajuda('saxweb-lote-de-montagem', 'o lote de montagem') ?></span>
-                  <button type="button" onclick="verificarAcesso('novo', '<?= base_url('purchase/assembly_batch/create') ?>')" class="btn btn-default mr-2">
-                    <i class="fas fa-plus"></i> Novo
-                  </button>
-                  <div class="btn-group">
-                    <button type="button" class="btn btn-default">Outras Opções</button>
-                    <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">
-                      <span class="sr-only">Toggle Dropdown</span>
+    <div class="container-fluid">
+        <div class="tela-cabecalho">
+            <div class="tn-titulo">
+                <h1>Lotes de montagem</h1>
+                <p>Produtos montados a partir dos componentes: o estoque do produto entra e o dos componentes sai quando o lote é finalizado</p>
+            </div>
+            <div class="tela-acoes">
+                <?= botao_ajuda('saxweb-lote-de-montagem', 'os lotes de montagem') ?>
+                <div class="btn-group">
+                    <button <?= bloqueio_permissao('063.05') ?> type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-file-export mr-1"></i> Exportar
                     </button>
-                    <div class="dropdown-menu" role="menu" style="">
-                      <button type="button" class="dropdown-item" data-toggle="modal" data-target="#modalColumns">Colunas</button>
-                      <button type="button" class="dropdown-item" data-toggle="modal" data-target="#modalDelete">Remover</button>
+                    <div class="dropdown-menu dropdown-menu-right">
+                        <h6 class="dropdown-header">Com os filtros aplicados</h6>
+                        <a class="dropdown-item btn-exportar" href="#" data-formato="xlsx"><i class="fas fa-file-excel text-success mr-2"></i>Planilha Excel (XLSX)</a>
+                        <a class="dropdown-item btn-exportar" href="#" data-formato="csv"><i class="fas fa-file-csv text-secondary mr-2"></i>CSV</a>
+                        <a class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Lista em PDF</a>
+                        <div class="dropdown-divider"></div>
+                        <h6 class="dropdown-header">Ficha de cada lote (selecionados, até 10)</h6>
+                        <a class="dropdown-item btn-imprimir-selecionados" href="#"><i class="fas fa-print text-danger mr-2"></i>Imprimir os selecionados</a>
                     </div>
-                  </div>
                 </div>
-                <div class="d-flex align-items-center buttons-grade">
-                  <button type="button" class="btn btn-default mr-2 filtro" data-toggle="modal" data-target="#modalFiltroList">
-                    <i class="fas fa-filter"></i> Filtro (F8)
-                  </button>
-                </div>
-              </div>
+                <a <?= bloqueio_permissao('063.02') ?> href="<?= base_url('purchase/assembly_batch/create') ?>" class="btn btn-primary">
+                    <i class="fas fa-plus mr-1"></i> Novo lote
+                </a>
             </div>
-          </div>
-          <!-- /.card-header -->
-          <div class="card-body">
-            <div class="datatable-container" id="datatable-list-assembly_batch"></div>
-          </div>
-          <!-- /.card-body -->
         </div>
-        <!-- /.card -->
-      </div>
-      <!-- /.col -->
     </div>
-    <!-- /.row -->
-  </div>
-  <!-- /.container-fluid -->
-</div>
-<!-- /.container -->
-
-<!-- Setor de estoque -->
-<div class="modal fade" id="modal-setEstoque" tabindex="-1" role="dialog" aria-labelledby="modalSetorEstoqueLabel" aria-hidden="true">
-  <div class="modal-dialog modal-xl" role="document">
-    <div class="modal-content">
-      <div class="overlay d-none">
-        <i class="fas fa-3x fa-sync fa-spin"></i>
-      </div>
-      <div class="modal-header">
-        <h5 class="modal-title" id="modalSetorEstoqueLabel">Selecionar Setor</h5>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Fechar">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-      <input type="hidden" id="filial_id" name="filial_id" value="">
-      <div class="modal-body">
-        <div class="row mb-3">
-          <div class="col-md-6">
-            <div class="form-group">
-              <label for="empresa_select">Empresa</label>
-              <select class="form-control" id="empresa_select">
-                <option value="">Carregando empresas...</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <table id="datatable-sector" class="table table-striped" style="width:100%;">
-          <thead>
-            <tr>
-              <th>Código</th>
-              <th>Filial</th>
-              <th>Nome</th>
-              <th>Data de Cadastro</th>
-              <th>Ativo</th>
-            </tr>
-          </thead>
-          <tbody style="cursor:pointer !important;"></tbody>
-        </table>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-dismiss="modal">Fechar</button>
-      </div>
-    </div>
-  </div>
 </div>
 
-<!-- Modal de busca de produtos -->
-<div class="modal fade" id="modal-busca-produto" tabindex="-1" role="dialog" aria-labelledby="modalBuscaProdutoLabel" aria-hidden="true">
-  <div class="modal-dialog modal-xl" role="document">
-    <div class="modal-content">
-      <div class="overlay d-none">
-        <i class="fas fa-3x fa-sync fa-spin"></i>
-      </div>
-      <div class="modal-header">
-        <h5 class="modal-title" id="modalBuscaProdutoLabel">Buscar Produto</h5>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Fechar">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-      <div class="modal-body">
-        <table id="datatable-produtos" class="table table-striped" style="width:100%">
-          <thead>
-            <tr>
-              <th>Código</th>
-              <th>Descrição</th>
-              <th>Unidade</th>
-              <th>Estoque</th>
-            </tr>
-          </thead>
-          <tbody style="cursor:pointer !important;"></tbody>
-        </table>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-dismiss="modal">Fechar</button>
-      </div>
+<div class="content tela" <?= bloqueio_permissao('063.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('063.04', 'data-aviso-excluir') ?>
+    <?= bloqueio_permissao('063.05', 'data-aviso-imprimir') ?> <?= bloqueio_permissao('063.07', 'data-aviso-finalizar') ?>
+    <?= bloqueio_permissao('063.08', 'data-aviso-reabrir') ?> <?= bloqueio_permissao('009.01', 'data-aviso-produto') ?>
+    <?= bloqueio_permissao('017.01', 'data-aviso-pedido') ?> <?= bloqueio_permissao('051.01', 'data-aviso-estoque') ?>>
+    <div class="container-fluid">
+        <div class="card tn-card-filtros">
+            <div class="card-body pb-2">
+                <form id="filtros" class="tela-filtros" onsubmit="return false" role="search">
+                    <div class="form-group filtro-largo">
+                        <label for="filtro_texto">Buscar</label>
+                        <div class="campo-busca-icone">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                            <input type="search" id="filtro_texto" class="form-control" autocomplete="off" placeholder="Nº do lote, pedido, usuário, responsável ou produto">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_situacao">Situação</label>
+                        <select id="filtro_situacao" class="form-control" data-segmentos>
+                            <option value="A" selected data-rotulo="Abertos">Aberto</option>
+                            <option value="F" data-rotulo="Finalizados">Finalizado</option>
+                            <option value="">Todos</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_setor">Setor</label>
+                        <select id="filtro_setor" class="form-control">
+                            <option value="" selected>Todos os setores</option>
+                            <option value="0">Sem setor (automático do faturamento)</option>
+                            <?php foreach ($setores as $codigo => $nome): ?>
+                                <option value="<?= esc($codigo) ?>"><?= esc($codigo . ' - ' . $nome) ?></option>
+                            <?php endforeach ?>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_produto_texto">Produto</label>
+                        <div class="input-group">
+                            <input type="text" id="filtro_produto_texto" class="form-control" readonly placeholder="Todos os produtos">
+                            <div class="input-group-append"><button type="button" class="btn btn-default" id="btn_filtro_produto" title="Escolher o produto"><i class="fa fa-search"></i></button></div>
+                        </div>
+                        <input type="hidden" id="filtro_produto">
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_responsavel">Responsável</label>
+                        <select id="filtro_responsavel" class="form-control">
+                            <option value="" selected>Todos</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_tipo_data">Período por</label>
+                        <select id="filtro_tipo_data" class="form-control" data-segmentos>
+                            <option value="abertura" selected>Abertura</option>
+                            <option value="finalizacao">Finalização</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_data_inicial">De</label>
+                        <input type="date" id="filtro_data_inicial" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_data_final">Até</label>
+                        <input type="date" id="filtro_data_final" class="form-control">
+                    </div>
+                    <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
+                    <div class="form-group filtro-botoes">
+                        <div class="btn-group">
+                            <button type="button" id="btnFiltroAvancado" class="btn btn-outline-primary" aria-expanded="false" aria-controls="painel_filtro_avancado"
+                                title="Combine condições com qualquer campo do lote, inclusive os que não aparecem na grid">
+                                <i class="fas fa-sliders-h mr-1"></i> Filtro avançado <span class="badge badge-primary fa-qtd d-none"></span>
+                            </button>
+                            <button type="button" class="btn btn-outline-primary dropdown-toggle dropdown-toggle-split" data-toggle="dropdown" aria-expanded="false" title="Filtros salvos e prontos">
+                                <span class="sr-only">Filtros salvos</span>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-right" id="menu_filtros_salvos"></div>
+                        </div>
+                        <button type="button" id="btnColunasGrid" class="btn btn-outline-secondary" title="Escolher as colunas da grid (vale só para você)">
+                            <i class="fas fa-columns mr-1"></i> Colunas
+                        </button>
+                        <button <?= bloqueio_permissao('063.04') ?> type="button" id="btnRemover" class="btn btn-outline-danger" disabled title="Excluir os lotes marcados (só abertos e sem produção)">
+                            <i class="fas fa-trash-alt mr-1"></i> <span>Excluir</span>
+                        </button>
+                        <button type="button" id="btnLimparFiltros" class="btn btn-light border" title="Limpar todos os filtros">
+                            <i class="fas fa-eraser mr-1"></i> Limpar
+                        </button>
+                    </div>
+                </form>
+                <div id="painel_filtro_avancado" class="filtro-avancado"></div>
+                <div id="etiquetas_filtro_avancado" class="fa-etiquetas d-none"></div>
+            </div>
+        </div>
+
+        <div class="card tn-card-grid">
+            <div class="card-body">
+                <div id="grid-lista"></div>
+            </div>
+        </div>
     </div>
-  </div>
 </div>
-
-<!-- Modal para edição da composição -->
-<div class="modal fade" id="modal-edicao-composicao" tabindex="-1" role="dialog" aria-labelledby="modalEdicaoComposicaoLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
-  <div class="modal-dialog modal-xl" role="document">
-    <div class="modal-content">
-      <div class="overlay d-none">
-        <i class="fas fa-3x fa-sync fa-spin"></i>
-      </div>
-      <div class="modal-header">
-        <h5 class="modal-title" id="modalEdicaoComposicaoLabel">Editar Composição do Produto</h5>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Fechar">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-      <div class="modal-body">
-        <div class="alert alert-info">
-          Editando composição do produto: <strong id="produto-atual-nome"></strong>
-        </div>
-
-        <div class="row">
-          <div class="col-md-4">
-            <div class="form-group">
-              <label>Produto para Adicionar</label>
-              <div class="input-group">
-                <input type="text" id="produto_codigo_comp" class="form-control" placeholder="Código" readonly>
-                <input type="text" id="produto_descricao_comp" class="form-control" placeholder="Descrição" readonly>
-                <div class="input-group-append">
-                  <button type="button" id="btn_busca_produto_comp" class="btn btn-default">
-                    <i class="fa fa-search"></i>
-                  </button>
-                </div>
-              </div>
-              <input type="hidden" id="produto_id_comp">
-            </div>
-          </div>
-          <div class="col-md-2">
-            <div class="form-group">
-              <label>Quantidade</label>
-              <input type="number" id="produto_comp_quantidade" class="form-control" min="0.0001" step="0.0001" value="1">
-            </div>
-          </div>
-          <div class="col-md-2">
-            <div class="form-group">
-              <label>&nbsp;</label>
-              <button type="button" id="btn_adicionar_comp_produto" class="btn btn-primary btn-block">
-                <i class="fas fa-plus"></i> Adicionar
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="table-responsive">
-          <table id="tabela-composicao" class="table table-bordered table-striped">
-            <thead>
-              <tr>
-                <th>Código</th>
-                <th>Descrição</th>
-                <th>Quantidade Original</th>
-                <th>Nova Quantidade</th>
-                <th>Ações</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" id="btn-cancelar-composicao" data-dismiss="modal">
-          <i class="fas fa-times"></i> Cancelar
-        </button>
-        <button type="button" class="btn btn-secondary" id="btn-editar-outro-produto">
-          <i class="fas fa-exchange-alt"></i> Editar Outro Produto
-        </button>
-        <button type="button" class="btn btn-primary" id="btn-confirmar-composicao">
-          <i class="fas fa-check"></i> Confirmar e Finalizar
-        </button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<?= $this->section('filters_content') ?>
-<div class="row">
-  <!-- Situação -->
-  <div class="form-group validated col-sm-12 col-lg-6">
-    <label class="col-form-label">Situação</label>
-    <select name="situacao" class="form-control">
-      <option value="">Todas</option>
-      <option value="A" selected>Aberto</option>
-      <option value="F">Fechado</option>
-    </select>
-  </div>
-
-  <div class="col-sm-6">
-    <div class="form-group">
-      <label for="setor">Setor de estoque</label>
-      <div class="row">
-        <div class="col-sm-2" hidden>
-          <div class="input-group">
-            <input type="text" id="setor_id" name="setor_id" class="form-control">
-            <div id="setor_spin" class="input-group-append" style="display:none">
-              <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
-            </div>
-          </div>
-        </div>
-        <div class="col-sm-12">
-          <div class="input-group">
-            <input class="form-control" id="setor" readonly>
-            <div class="input-group-append">
-              <button type="button" id="setor_btn" class="btn btn-default">
-                <i class="fa fa-search"></i>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-md-6">
-    <div class="form-group">
-      <label>Responsáveis</label>
-      <div class="row">
-        <div class="col-sm-2" hidden>
-          <div class="input-group">
-            <input type="text" id="colaborador_codigo" name="colaborador_codigo" class="form-control">
-            <div id="setor_spin" class="input-group-append" style="display:none">
-              <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
-            </div>
-          </div>
-        </div>
-        <div class="col-sm-12">
-          <div class="input-group">
-            <input class="form-control" id="colaborador_nome" readonly>
-            <div class="input-group-append">
-              <button type="button" id="btn_busca_colaborador" class="btn btn-default">
-                <i class="fa fa-search"></i>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-      <input type="hidden" id="colaborador_id">
-    </div>
-  </div>
-
-  <div class="col-md-6">
-    <div class="form-group">
-      <label>Produto</label>
-      <div class="row">
-        <div class="col-sm-2" hidden>
-          <div class="input-group">
-            <input type="text" id="produto_codigo" name="produto_codigo" class="form-control">
-            <div id="setor_spin" class="input-group-append" style="display:none">
-              <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
-            </div>
-          </div>
-        </div>
-        <div class="col-sm-12">
-          <div class="input-group">
-            <input class="form-control span_input" id="produto_descricao" readonly>
-            <div class="input-group-append">
-              <button type="button" id="btn_busca_produto" class="btn btn-default">
-                <i class="fa fa-search"></i>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-      <input type="hidden" id="produto_id">
-    </div>
-  </div>
-
-  <!-- Data de Abertura -->
-  <div class="form-group validated col-sm-12 col-lg-6">
-    <label class="col-form-label">Data de Abertura (Inicial)</label>
-    <input type="date" name="data_abertura_inicial" class="form-control">
-  </div>
-
-  <div class="form-group validated col-sm-12 col-lg-6">
-    <label class="col-form-label">Data de Abertura (Final)</label>
-    <input type="date" name="data_abertura_final" class="form-control">
-  </div>
-
-  <!-- Data de Fechamento -->
-  <div class="form-group validated col-sm-12 col-lg-6">
-    <label class="col-form-label">Data de Fechamento (Inicial)</label>
-    <input type="date" name="data_fechamento_inicial" class="form-control">
-  </div>
-
-  <div class="form-group validated col-sm-12 col-lg-6">
-    <label class="col-form-label">Data de Fechamento (Final)</label>
-    <input type="date" name="data_fechamento_final" class="form-control">
-  </div>
-</div>
-<?= $this->endSection() ?>
-<?= $this->include('includes/modals/filters_list') ?>
-
-<?= $this->section('columns_content') ?>
-<div class="row">
-  <div class="form-group">
-    <div class="form-check">
-      <input id="codigo" class="form-check-input toggle-vis" type="checkbox" data-column="1" checked>
-      <label for="codigo" class="form-check-label">Código</label>
-    </div>
-    <div class="form-check">
-      <input id="data_abertura" class="form-check-input toggle-vis" type="checkbox" data-column="2" checked>
-      <label for="data_abertura" class="form-check-label">Data Abertura</label>
-    </div>
-    <div class="form-check">
-      <input id="hora_abertura" class="form-check-input toggle-vis" type="checkbox" data-column="3" checked>
-      <label for="hora_abertura" class="form-check-label">Hora Abertura</label>
-    </div>
-    <div class="form-check">
-      <input id="data_fechamento" class="form-check-input toggle-vis" type="checkbox" data-column="4" checked>
-      <label for="data_fechamento" class="form-check-label">Data Fechamento</label>
-    </div>
-    <div class="form-check">
-      <input id="hora_fechamento" class="form-check-input toggle-vis" type="checkbox" data-column="5" checked>
-      <label for="hora_fechamento" class="form-check-label">Hora Fechamento</label>
-    </div>
-    <div class="form-check">
-      <input id="hora_abertura" class="form-check-input toggle-vis" type="checkbox" data-column="6" checked>
-      <label for="hora_abertura" class="form-check-label">Situação</label>
-    </div>
-    <div class="form-check">
-      <input id="situacao" class="form-check-input toggle-vis" type="checkbox" data-column="7" checked>
-      <label for="situacao" class="form-check-label">Usuário</label>
-    </div>
-    <div class="form-check">
-      <input id="origem" class="form-check-input toggle-vis" type="checkbox" data-column="8" checked>
-      <label for="origem" class="form-check-label">Setor de Origem</label>
-    </div>
-  </div>
-</div>
-<?= $this->endSection() ?>
-<?= $this->include('includes/modals/columns') ?>
-
-<?= $this->section('delete_content') ?>
-<div class="row col-sm-12">
-  <p>Deseja realmente remover o(s) item(ns) selecionado(s)?</p>
-</div>
-<?= $this->endSection() ?>
-<?= $this->include('includes/modals/delete') ?>
 
 <?= $this->endSection() ?>
