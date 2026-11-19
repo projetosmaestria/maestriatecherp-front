@@ -1058,7 +1058,7 @@
 					<li class="nav-item">
 						<a <?= bloqueio_permissao('063.01') ?> href="<?= base_url('purchase/assembly_batch') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Assembly_batch") ? 'active' : '' ?>">
 							<i class="fas fa-dolly-flatbed nav-icon"></i>
-							<p>Lote de Montagem</p>
+							<p>Lotes de montagem</p>
 						</a>
 					</li>
 				</ul>
