@@ -337,7 +337,7 @@ if (!function_exists('permissoes_grupos')) {
                 'objeto' => 'reajuste de preços',
                 'funcoes' => ['01' => ['reajustar custos, preços e lucros', 'Acessar']],
             ],
-            // PPCP (Aba PPCP > Cadastro), as permissões do desktop e as do SAX Web (1007 a 1010)
+            // PPCP (Aba PPCP > Cadastro), as permissões do desktop e as do SAX Web (1007 a 1010 e 1037)
             '400' => [
                 'caminho' => 'Aba PPCP &gt; Cadastro &gt; 400 - Lista de Operações',
                 'funcoes' => [
@@ -376,6 +376,7 @@ if (!function_exists('permissoes_grupos')) {
             '1008' => ['caminho' => 'Aba PPCP &gt; Cadastro &gt; 1008 - Motivos de perda', 'objeto' => 'motivos de perda'],
             '1009' => ['caminho' => 'Aba PPCP &gt; Cadastro &gt; 1009 - Operadores', 'objeto' => 'operadores'],
             '1010' => ['caminho' => 'Aba PPCP &gt; Cadastro &gt; 1010 - Lotes de produção', 'objeto' => 'lotes de produção'],
+            '1037' => ['caminho' => 'Aba PPCP &gt; Cadastro &gt; 1037 - Horários de trabalho', 'objeto' => 'horários de trabalho'],
             // PPCP > Previsão de carregamento (recurso exclusivo previsao_carregamento, Config\Empresas)
             '1028' => [
                 'caminho' => 'Aba PPCP &gt; Producao &gt; 1028 - Previsão de carregamento',
@@ -960,7 +961,18 @@ if (!function_exists('permissoes_grupos')) {
             '063' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Montagem &gt; 063 - Lotes de montagem',
                 'objeto' => 'lotes de montagem',
-                'funcoes' => ['07' => ['finalizar lotes de montagem', 'Finalizar lote']],
+                'funcoes' => [
+                    '05' => ['emitir a ficha e exportar os lotes de montagem', 'Relatórios'],
+                    '07' => ['finalizar lotes de montagem', 'Finalizar lote'],
+                    '08' => ['reabrir lotes de montagem', 'Reabrir lote'],
+                    '09' => ['ver os custos na ficha do lote de montagem', 'Visualizar custos nos relatórios'],
+                    '11' => ['alterar a data de abertura do lote de montagem', 'Alterar data de abertura do lote'],
+                ],
+            ],
+            // Só a função 01 (como o desktop): gerar e acrescentar a lote usam 063.02/063.03; relatório e exportação, 063.05
+            '335' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Montagem &gt; 335 - Necessidades de montagem',
+                'funcoes' => ['01' => ['consultar as necessidades de montagem', 'Acessar']],
             ],
             // 064 não tem Excluir: a função 04 é Relatórios
             '064' => [
@@ -1034,6 +1046,14 @@ if (!function_exists('permissoes_grupos')) {
                     '03' => ['ver as vendas de todos os departamentos', 'Visualizar outros departamentos'],
                     '04' => ['ver custos, lucro e margem das vendas', 'Visualizar valores financeiros'],
                     '05' => ['filtrar o período do painel e da lucratividade de vendas', 'Filtrar período'],
+                ],
+            ],
+            // Vendas > Pedidos/Orçamentos > Mais ações > Comissão marketplace (demonstrativo do pedido, só leitura)
+            '696' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; Comissões &gt; 696 - Gerenciador de comissão marketplace',
+                'funcoes' => [
+                    '01' => ['consultar a comissão marketplace do pedido', 'Acessar'],
+                    '06' => ['emitir o relatório da comissão marketplace', 'Relatório'],
                 ],
             ],
             '1013' => [
@@ -1158,7 +1178,10 @@ if (!function_exists('permissoes_grupos')) {
             '050' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 050 - Setores',
                 'objeto' => 'setores de estoque',
-                'funcoes' => ['06' => ['alterar os setores padrões e de estoque atual', 'Alterar setores padrões e de est. atual']],
+                'funcoes' => [
+                    '06' => ['alterar os setores padrões e de estoque atual', 'Alterar setores padrões e de est. atual'],
+                    '07' => ['ver os produtos do setor', 'Produtos do setor'],
+                ],
             ],
             '407' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 407 - Grupos de Usuários',

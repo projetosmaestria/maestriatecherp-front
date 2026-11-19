@@ -6,6 +6,7 @@ import { linkPermitido } from "../../helpers/permissao.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas, formatarValor, prioridadeColuna } from "../../helpers/colunas_grid.js";
 import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
+import { botaoMaisAcoes, itensMenu } from "../../helpers/acoes_registro.js";
 
 /*
  * Listagem dos cadastros auxiliares do PPCP (app/Views/ppcp/cadastros/index.php): busca, filtros rápidos, filtro
@@ -18,7 +19,8 @@ const def = CADASTROS[chave];
 const rota = `${window.base_url || ""}/ppcp/cadastros/${chave}`;
 const CHAVE_FILTROS = `${def.tela}_filtros`;
 const CHAVE_AVANCADO = `${def.tela}_filtro_avancado`;
-const DIREITA = new Set(["moeda", "quantidade", "numero"]);
+const DIREITA = new Set(["moeda", "quantidade", "numero", "horas"]);
+const registros = new Map(); // código -> linha da API (menu Mais ações)
 let filtroAvancado = null;
 
 function lerFiltrosRapidos() {
@@ -77,6 +79,7 @@ function colunaAcoes(r) {
         <div class="btn-group">
             <a href="${rota}/view/${r.codigo}" class="btn btn-sm btn-light border">Ver</a>
             <a ${linkPermitido(`${rota}/edit/${r.codigo}`, "alterar")} class="btn btn-sm btn-light border" title="Editar"><i class="fas fa-pen"></i></a>
+            ${def.maisAcoes ? botaoMaisAcoes(itensMenu(def.maisAcoes(r), { atributo: "acao-cadastro", codigo: r.codigo })) : ""}
         </div>`;
 }
 
@@ -135,6 +138,7 @@ function criarListagem(colunas) {
             api_get(`${def.api}/`, params)
                 .then((resposta) => {
                     const lista = resposta && Array.isArray(resposta.data) ? resposta.data : [];
+                    lista.forEach((r) => registros.set(String(r.codigo), r));
                     const total = resposta && resposta.total ? parseInt(resposta.total, 10) : 0;
                     callback({
                         draw: data.draw, recordsTotal: total, recordsFiltered: total,
@@ -212,6 +216,13 @@ $(async function () {
         if (dados) location.href = `${rota}/view/${dados[0]}`;
     });
     $("#grid-lista").on("change", "#datatable-cadastro-ppcp input[type=checkbox]", () => setTimeout(atualizarBotaoRemover));
+
+    // Menu Mais ações da linha (sem a permissão do item, o clique mostra o aviso: itensMenu)
+    $(document).on("click", "[data-acao-cadastro]", function (e) {
+        e.preventDefault();
+        const r = registros.get(String($(this).data("codigo")));
+        if (r && def.acao) def.acao($(this).data("acao-cadastro"), r);
+    });
 
     // Remoção dos selecionados: tudo ou nada (a API responde 409 com os que estão em uso)
     $("#btnRemover").on("click", async () => {

@@ -434,6 +434,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('quotes', 'Quotes::index');
         $routes->get('work_orders', 'Work_orders::index');
         $routes->get('sales/exportar/(:alpha)', 'Sales::exportar/$1');
+        $routes->get('sales/comissao_marketplace/pdf/(:num)', 'Sales::comissaoMarketplacePdf/$1');
         $routes->get('quotes/exportar/(:alpha)', 'Quotes::exportar/$1');
         $routes->get('work_orders/exportar/(:alpha)', 'Work_orders::exportar/$1');
         // Vendas > Contratos (cad_orca TIPO 4): listagem, exportação, PDF do contrato e envio para assinatura eletrônica
@@ -800,6 +801,16 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('stock_transfers/view/(:num)', 'Stock_transfers::view/$1');
         $routes->get('stock_transfers/imprimir', 'Stock_transfers::imprimir');
         $routes->get('stock_transfers/exportar/(:alpha)', 'Stock_transfers::exportar/$1');
+        // Compras e Estoque > Lotes de montagem (cad_lote, permissão 063)
+        $routes->get('assembly_batch', 'Assembly_batch::index');
+        $routes->get('assembly_batch/create', 'Assembly_batch::create');
+        $routes->get('assembly_batch/edit/(:num)', 'Assembly_batch::edit/$1');
+        $routes->get('assembly_batch/view/(:num)', 'Assembly_batch::view/$1');
+        $routes->get('assembly_batch/imprimir', 'Assembly_batch::imprimir');
+        $routes->get('assembly_batch/exportar/(:alpha)', 'Assembly_batch::exportar/$1');
+        // Compras e Estoque > Montagem > Necessidades de montagem (335): itens de pedido a montar; gera ou completa lotes
+        $routes->get('assembly_needs', 'Assembly_needs::index');
+        $routes->get('assembly_needs/exportar/(:alpha)', 'Assembly_needs::exportar/$1');
         // Compras e Estoque > Requisições (material para consumo, movinterno TIPO_MOV 'Q')
         $routes->get('stock_requisitions', 'Stock_requisitions::index');
         $routes->get('stock_requisitions/create', 'Stock_requisitions::create');

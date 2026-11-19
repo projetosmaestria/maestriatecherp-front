@@ -119,6 +119,8 @@ const ROTAS = [
   { rota: 'purchase/supplier_rating', modulo: 2, nome: 'Avaliação de fornecedores' },
   { rota: 'purchase/supplier_occurrences', modulo: 2, nome: 'Ocorrências de fornecedor' },
   { rota: 'purchase/stock_transfers', modulo: 2, nome: 'Transferências entre setores' },
+  { rota: 'purchase/assembly_batch', modulo: 2, nome: 'Lotes de montagem' },
+  { rota: 'purchase/assembly_needs', modulo: 2, nome: 'Necessidades de montagem' },
 
   // ---- Módulo 3 · Financeiro ----
   { rota: 'financial/banks', modulo: 3, nome: 'Bancos' },
@@ -168,6 +170,7 @@ const ROTAS = [
   { rota: 'ppcp/cadastros/celulas', modulo: 9, nome: 'Células de trabalho' },
   { rota: 'ppcp/cadastros/conjuntos', modulo: 9, nome: 'Conjuntos' },
   { rota: 'ppcp/cadastros/ferramentas', modulo: 9, nome: 'Ferramentas' },
+  { rota: 'ppcp/cadastros/horarios', modulo: 9, nome: 'Horários de trabalho' },
   { rota: 'ppcp/cadastros/maquinas', modulo: 9, nome: 'Máquinas' },
   { rota: 'ppcp/cadastros/motivos_perda', modulo: 9, nome: 'Motivos de perda' },
   { rota: 'ppcp/cadastros/operadores', modulo: 9, nome: 'Operadores' },

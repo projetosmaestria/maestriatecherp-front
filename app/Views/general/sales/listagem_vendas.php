@@ -60,6 +60,8 @@ $avisoEtiquetas = has_permission('322.01') || has_permission('017.27') ? '' : bl
     <?= bloqueio_permissao('017.12', 'data-aviso-duplicar') ?>
     <?= bloqueio_permissao('019.37', 'data-aviso-vendedor') ?>
     <?= bloqueio_permissao('019.12', 'data-aviso-baixar') ?>
+    <?= bloqueio_permissao('696.01', 'data-aviso-comissao-marketplace') ?>
+    <?= bloqueio_permissao('696.06', 'data-aviso-comissao-marketplace-pdf') ?>
     <?= $avisoEtiquetas !== '' ? bloqueio_permissao('017.27', 'data-aviso-etiquetas') . ' ' . bloqueio_permissao('017.27', 'data-aviso-etiquetas-caixas') : '' ?>>
     <div class="container-fluid">
         <div class="card">

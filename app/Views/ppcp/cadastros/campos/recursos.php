@@ -12,8 +12,9 @@
             </div>
             <div class="col-12 col-md-6">
                 <div class="form-group">
-                    <label for="calendario">Calendário</label>
-                    <select id="calendario" class="form-control" <?= $bloqueio ?>><option value="">Sem calendário</option></select>
+                    <label for="calendario">Horário de trabalho</label>
+                    <select id="calendario" class="form-control" <?= $bloqueio ?>><option value="">Sem horário de trabalho</option></select>
+                    <div class="ajuda">Opcional. Só os horários ativos aparecem para escolha (PPCP &gt; Cadastros &gt; Horários de trabalho).</div>
                 </div>
             </div>
             <div class="col-12 col-md-4">

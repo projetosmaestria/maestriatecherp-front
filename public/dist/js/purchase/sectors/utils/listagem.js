@@ -1,58 +1,77 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
+import { formatarValor, prioridadeColuna } from "../../../helpers/colunas_grid.js";
+import { botaoMaisAcoes } from "../../../helpers/acoes_registro.js";
+import { itensMenu } from "./acoes.js";
 
 /*
- * Grid de Compras > Cadastros > Setores de Estoque. A versão antiga (utils/datatable.js) continua como modal
- * de busca de outras telas e não muda.
+ * Grid de Compras > Cadastros > Setores de estoque, com as colunas escolhidas pelo usuário (catálogo em
+ * GET /grid_preferencia/setores_estoque). A versão antiga (utils/datatable.js) continua como modal de busca de outras
+ * telas e não muda.
  */
-
-// Índice da coluna na tabela -> campo de ordenação da API
-const ORDENACAO = { 1: "nome", 2: "filial", 3: "qtd_produtos_estoque", 5: "ativo" };
 
 function escapar(texto) {
     return String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
-/** Empresa do setor: a API devolve o objeto da empresa (codigo, nome_fantasia, razao_social). */
-function empresa(r) {
-    const e = r.filial && typeof r.filial === "object" ? r.filial : { codigo: r.filial };
-    const nome = String(e.nome_fantasia || e.razao_social || "").trim();
-    return { codigo: e.codigo, nome };
+const codigoEmpresa = (r) => (r.filial && typeof r.filial === "object" ? r.filial.codigo : r.filial);
+
+function quantidade(qtd) {
+    const n = Number(qtd) || 0;
+    return n ? `<span class="grid-numero">${n.toLocaleString("pt-BR")}</span>` : '<span class="grid-subtitulo">Nenhum</span>';
 }
 
+/** Resumo das marcações em selos (estoque atual e "padrão" vêm em S/N e X/vazio, como o desktop grava). */
 function marcacoes(r) {
+    const selo = (t) => `<span class="badge badge-light border">${t}</span>`;
     const itens = [];
-    if (r.est_atual === "S") itens.push('<span class="badge badge-light border">Estoque atual</span>');
-    if (r.estoque_real_vendas === "S") itens.push('<span class="badge badge-light border">Real nas vendas</span>');
-    if (r.considerar_necessidade_compra === "S") itens.push('<span class="badge badge-light border">Necessidade de compra</span>');
+    if (r.est_atual === "S") itens.push(selo("Estoque atual"));
+    if (r.estoque_real_vendas === "S") itens.push(selo("Real nas vendas"));
+    if (r.considerar_necessidade_compra === "S") itens.push(selo("Necessidade de compra"));
     const padroes = [["padrao_venda", "vendas"], ["padrao_compra", "compras"], ["padrao_producao", "produção"]].filter(([c]) => r[c] === "X").map(([, t]) => t);
     if (padroes.length) itens.push(`<span class="badge badge-info">Padrão de ${padroes.join(", ")}</span>`);
-    return itens.join(" ") || "—";
+    [["gerar_loteproducao", "Lote de produção"], ["site", "Site"], ["dropship", "Dropship"], ["gerar_bi", "BI"]].forEach(([c, t]) => { if (r[c] === "S") itens.push(selo(t)); });
+    // Selos quebram em linhas (largura limitada) para a grid não esconder as colunas seguintes no "+"
+    return itens.length ? `<div class="d-flex flex-wrap" style="gap:.25rem;max-width:16rem">${itens.join("")}</div>` : '<span class="grid-subtitulo">—</span>';
 }
 
 function colunaAcoes(r) {
     const base = window.base_url || "";
-    // Sem a permissão Alterar (050.03) o clique mostra o aviso em vez de abrir a tela
-    const editar = `<a ${linkPermitido(`${base}/purchase/sectors/edit/${r.codigo}`, "alterar")} class="btn btn-sm btn-light border" title="Editar"><i class="fas fa-pen"></i></a>`;
+    // Sem a permissão Alterar (050.03) o clique mostra o aviso em vez de abrir a tela; ▾ = "Mais ações" (utils/acoes.js)
     return `
         <div class="btn-group">
             <a href="${base}/purchase/sectors/view/${r.codigo}" class="btn btn-sm btn-light border">Ver</a>
-            ${editar}
+            <a ${linkPermitido(`${base}/purchase/sectors/edit/${r.codigo}`, "alterar")} class="btn btn-sm btn-light border" title="Editar"><i class="fas fa-pen"></i></a>
+            ${botaoMaisAcoes(itensMenu(r))}
         </div>`;
 }
 
-function htmlTabela() {
+// Desenho das colunas próprias da tela (pelo tipo do catálogo); as demais usam formatarValor()
+const DESENHOS = {
+    setor: (r) => `<div class="grid-titulo">${escapar(r.nome)}</div><div class="grid-subtitulo">Cód. ${escapar(r.codigo)}</div>`,
+    codigo: (r) => `<span class="grid-numero">${escapar(r.codigo)}</span>`,
+    empresa: (r) => `<div>${escapar(r.empresa_nome || "—")}</div>${codigoEmpresa(r) ? `<div class="grid-subtitulo">Empresa ${escapar(codigoEmpresa(r))}</div>` : ""}`,
+    contagem: (r, c) => quantidade(r[c.dado]),
+    marcacoes,
+    situacao: (r) => (r.ativo === "N" ? '<span class="badge badge-secondary">Inativo</span>' : '<span class="badge badge-success">Ativo</span>'),
+};
+// Colunas principais (1 a 3) são as últimas a ir para o "+"; as demais seguem a ordem escolhida (prioridadeColuna)
+const PRIORIDADE = { setor: 1 };
+const DIREITA = new Set(["moeda", "quantidade", "contagem"]);
+
+function desenharCelula(c, r) {
+    if (DESENHOS[c.tipo]) return DESENHOS[c.tipo](r, c);
+    return formatarValor(c, r[c.dado]);
+}
+
+function htmlTabela(colunas) {
     return `
         <table id="datatable-setores-lista" class="table grid-padrao">
             <thead>
                 <tr>
                     <th></th>
-                    <th>Setor</th>
-                    <th>Empresa</th>
-                    <th class="text-right">Produtos c/ estoque</th>
-                    <th>Marcações</th>
-                    <th>Situação</th>
+                    ${colunas.map((c) => `<th${DIREITA.has(c.tipo) ? ' class="text-right"' : ""}>${escapar(c.rotulo)}</th>`).join("")}
                     <th></th>
                 </tr>
             </thead>
@@ -60,9 +79,16 @@ function htmlTabela() {
         </table>`;
 }
 
-function criarListagem({ getFiltros, aoCarregar }) {
-    $("#grid-lista").html(htmlTabela());
-    const selecionavel = $(".tela").data("pode-excluir") !== 0;
+/**
+ * Cria a grid com as colunas escolhidas (na ordem). Devolve { tabela, ordenacao } — ordenacao: índice da coluna ->
+ * campo de ordenação da API.
+ */
+function criarListagem({ getFiltros, aoCarregar, colunas }) {
+    $("#grid-lista").html(htmlTabela(colunas));
+    const ordenacao = {};
+    colunas.forEach((c, i) => { if (c.ordem) ordenacao[i + 1] = c.ordem; });
+    const ultima = colunas.length + 1;
+    const colunaInicial = Math.max(colunas.findIndex((c) => c.coluna === "setor"), 0) + 1;
 
     const tabela = $("#datatable-setores-lista").DataTable({
         responsive: true,
@@ -72,26 +98,28 @@ function criarListagem({ getFiltros, aoCarregar }) {
         searching: false,
         pageLength: 25,
         lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
-        order: [[1, "asc"]],
+        order: [[colunaInicial, "asc"]],
         language: IDIOMA_DATATABLE,
         sDom: "rt<'d-flex flex-wrap justify-content-between align-items-center mt-2'<'d-flex align-items-center'li>p>",
         columnDefs: [
-            { targets: 0, orderable: false, checkboxes: { selectRow: true }, visible: selecionavel, responsivePriority: 3 },
-            { targets: 1, responsivePriority: 1 },
-            { targets: 2, responsivePriority: 4 },
-            { targets: 3, responsivePriority: 5, className: "text-right" },
-            { targets: 4, orderable: false, responsivePriority: 7 },
-            { targets: 5, responsivePriority: 6 },
-            { targets: 6, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },
+            { targets: 0, orderable: false, checkboxes: { selectRow: true }, responsivePriority: 3 },
+            ...colunas.map((c, i) => ({
+                targets: i + 1,
+                orderable: !!c.ordem,
+                responsivePriority: prioridadeColuna(PRIORIDADE, c, i),
+                className: DIREITA.has(c.tipo) ? "text-right text-nowrap" : ["codigo", "data"].includes(c.tipo) ? "text-nowrap" : "",
+            })),
+            { targets: ultima, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },
         ],
         select: { style: "multi", selector: "td:first-child" },
         ajax: (dt, callback) => {
-            const ordem = dt.order && dt.order[0] ? dt.order[0] : { column: 1, dir: "asc" };
+            const ordem = dt.order && dt.order[0] ? dt.order[0] : { column: colunaInicial, dir: "asc" };
             const params = {
                 offset: dt.start,
                 limit: dt.length,
                 com_uso: "S",
-                ordem: JSON.stringify([{ campo: ORDENACAO[ordem.column] || "nome", ordem: ordem.dir }]),
+                ordem: JSON.stringify([{ campo: ordenacao[ordem.column] || "nome", ordem: ordem.dir }]),
+                colunas: colunas.map((c) => c.coluna).join(","),
             };
             Object.entries(getFiltros()).forEach(([k, v]) => { if (v !== "") params[k] = v; });
 
@@ -103,18 +131,7 @@ function criarListagem({ getFiltros, aoCarregar }) {
                         draw: dt.draw,
                         recordsTotal: total,
                         recordsFiltered: total,
-                        data: lista.map((r) => {
-                            const e = empresa(r);
-                            return [
-                                r.codigo,
-                                `<div class="grid-titulo">${escapar(r.nome)}</div><div class="grid-subtitulo">Cód. ${escapar(r.codigo)}</div>`,
-                                `<div>${escapar(e.nome || "—")}</div>${e.codigo ? `<div class="grid-subtitulo">Empresa ${escapar(e.codigo)}</div>` : ""}`,
-                                `<span class="grid-numero">${(Number(r.qtd_produtos_estoque) || 0).toLocaleString("pt-BR")}</span>`,
-                                marcacoes(r),
-                                r.ativo === "N" ? '<span class="badge badge-secondary">Inativo</span>' : '<span class="badge badge-success">Ativo</span>',
-                                colunaAcoes(r),
-                            ];
-                        }),
+                        data: lista.map((r) => [r.codigo, ...colunas.map((c) => desenharCelula(c, r)), colunaAcoes(r)]),
                     });
                 })
                 .catch(() => {
@@ -125,7 +142,7 @@ function criarListagem({ getFiltros, aoCarregar }) {
     });
     // Resumo pelo desenho da grid: o DataTables descarta respostas antigas quando os filtros mudam rápido
     if (aoCarregar) tabela.on("draw", () => aoCarregar(tabela.page.info().recordsDisplay));
-    return tabela;
+    return { tabela, ordenacao };
 }
 
-export { criarListagem, ORDENACAO, escapar };
+export { criarListagem, escapar };

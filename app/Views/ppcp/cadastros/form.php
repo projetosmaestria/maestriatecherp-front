@@ -42,7 +42,7 @@ $lista = function (string $id, string $botao) use ($leitura) {
 </div>
 
 <div class="content tela" id="tela_cadastro" data-cadastro="<?= esc($c['chave'], 'attr') ?>" data-modo="<?= esc($modo, 'attr') ?>"
-    data-tabela="<?= esc($c['tabela'], 'attr') ?>">
+    data-tabela="<?= esc($c['tabela'], 'attr') ?>"<?= isset($duplicar) ? ' data-duplicar="' . (int) $duplicar . '"' : '' ?>>
     <div class="container-fluid">
         <form id="form-cadastro" novalidate onsubmit="return false">
             <?php if (isset($id)): ?>

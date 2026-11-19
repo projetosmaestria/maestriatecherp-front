@@ -67,12 +67,17 @@ class Sectors extends BaseController
         }
 
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
+        // Filtro avançado: escolha de campos e valores com busca (select2)
+        $this->styles[] = '/plugins/select2/css/select2.min.css';
+        $this->styles[] = '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css';
         array_unshift($this->scripts,
             '/plugins/datatables/jquery.dataTables.min.js',
             '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
             '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
             '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
-            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js'
+            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js',
+            '/plugins/select2/js/select2.full.min.js',
+            '/plugins/select2/js/i18n/pt-BR.js'
         );
         $this->scripts_m[] = '/dist/js/purchase/sectors/index.js';
         $this->context['pode_excluir'] = has_permission(self::PERMISSAO_EXCLUIR);
@@ -107,7 +112,8 @@ class Sectors extends BaseController
 
     /**
      * Exporta os setores com os mesmos filtros e ordem da listagem.
-     * GET purchase/sectors/exportar/{csv|xlsx|pdf}?texto=&filial=&ativo=&ordem=&direcao= (+ filial_nome só para o texto dos filtros)
+     * GET purchase/sectors/exportar/{csv|xlsx|pdf}?texto=&filial=&ativo=&avancado=&avancado_texto=&colunas=&ordem=&direcao=
+     * (+ filial_nome só para o texto dos filtros). XLSX/CSV seguem as colunas escolhidas na grid; o PDF mantém o layout.
      */
     public function exportar($formato = 'xlsx')
     {
@@ -122,17 +128,25 @@ class Sectors extends BaseController
         $g = fn($c) => trim((string) $this->request->getGet($c));
         $ativo = in_array($g('ativo'), ['S', 'N', ''], true) ? $g('ativo') : 'S';
         $filial = ctype_digit($g('filial')) ? $g('filial') : '';
-        $ordem = in_array($g('ordem'), self::ORDENACOES, true) ? $g('ordem') : 'nome';
+        // Colunas escolhidas na grid (a API confere pelo catálogo; nada fora dele vira SQL)
+        $colunas = preg_match('/^[a-z_,]+$/', $g('colunas')) ? $g('colunas') : '';
+        $avancado = $g('avancado');
+        $ordem = in_array($g('ordem'), self::ORDENACOES, true) || in_array($g('ordem'), explode(',', $colunas), true) ? $g('ordem') : 'nome';
         $direcao = $g('direcao') === 'desc' ? 'desc' : 'asc';
 
         $resposta = $this->curl->request('GET', 'setor/', [
             'http_errors' => false,
+            'timeout' => 120,
             'query' => array_filter([
-                'texto' => $g('texto'), 'ativo' => $ativo, 'filial' => $filial, 'com_uso' => 'S',
+                'texto' => $g('texto'), 'ativo' => $ativo, 'filial' => $filial, 'com_uso' => 'S', 'avancado' => $avancado, 'colunas' => $colunas,
                 'offset' => 0, 'limit' => -1, 'ordem' => json_encode([['campo' => $ordem, 'ordem' => $direcao]]),
             ], fn($v) => $v !== ''),
         ]);
         $dados = json_decode((string) $resposta->getBody());
+        // Filtro avançado inválido: a API explica o problema
+        if ($resposta->getStatusCode() === 422) {
+            return $this->response->setStatusCode(422)->setBody(strip_tags($dados->message ?? 'Filtro avançado inválido.') . ' Volte, ajuste o filtro e exporte de novo.');
+        }
         if ($resposta->getStatusCode() !== 200 || !isset($dados->data)) {
             return $this->response->setStatusCode(502)
                 ->setBody('Não foi possível gerar a exportação de setores agora. Volte e tente novamente.');
@@ -147,38 +161,70 @@ class Sectors extends BaseController
         if ($g('texto') !== '') {
             $partes[] = 'Busca: "' . $g('texto') . '"';
         }
+        if ($avancado !== '') {
+            $partes[] = 'Filtro avançado: ' . mb_strimwidth($g('avancado_texto') !== '' ? $g('avancado_texto') : 'sim', 0, 400, '…');
+        }
         $descricaoFiltros = implode(' · ', $partes);
         $sn = fn($v) => $v === 'S' ? 'Sim' : 'Não';
         $situacao = fn($r) => ($r->ativo ?? 'S') === 'N' ? 'Inativo' : 'Ativo';
-        $empresa = fn($r) => is_object($r->filial ?? null)
-            ? trim(($r->filial->codigo ?? '') . ' - ' . (($r->filial->nome_fantasia ?? '') ?: ($r->filial->razao_social ?? '')))
-            : (string) ($r->filial ?? '');
+        $empresa = fn($r) => trim((is_object($r->filial ?? null) ? ($r->filial->codigo ?? '') : (string) ($r->filial ?? '')) . ' - ' . ($r->empresa_nome ?? ''), ' -');
+        $padrao = fn($v) => $v === 'X' ? 'Sim' : 'Não';
+        // Resumo das marcações (coluna "Marcações" da grid)
+        $marcacoes = function ($r) use ($padrao) {
+            $itens = [];
+            if (($r->est_atual ?? '') === 'S') $itens[] = 'Estoque atual';
+            if (($r->estoque_real_vendas ?? '') === 'S') $itens[] = 'Real nas vendas';
+            if (($r->considerar_necessidade_compra ?? '') === 'S') $itens[] = 'Necessidade de compra';
+            foreach (['padrao_venda' => 'Padrão de vendas', 'padrao_compra' => 'Padrão de compras', 'padrao_producao' => 'Padrão de produção'] as $c => $t) {
+                if ($padrao($r->$c ?? '') === 'Sim') $itens[] = $t;
+            }
+            foreach (['gerar_loteproducao' => 'Lote de produção', 'site' => 'Site', 'dropship' => 'Dropship', 'gerar_bi' => 'BI'] as $c => $t) {
+                if (($r->$c ?? '') === 'S') $itens[] = $t;
+            }
+            return implode(', ', $itens);
+        };
 
         if ($formato === 'pdf') {
-            $colunas = [
-                ['titulo' => 'Código', 'largura' => '8%', 'classe' => 'num'],
-                ['titulo' => 'Setor', 'largura' => '24%'],
-                ['titulo' => 'Empresa', 'largura' => '26%'],
-                ['titulo' => 'Produtos c/ estoque', 'largura' => '12%', 'classe' => 'num'],
-                ['titulo' => 'Estoque atual', 'largura' => '10%'],
-                ['titulo' => 'Real nas vendas', 'largura' => '10%'],
-                ['titulo' => 'Situação', 'largura' => '10%'],
+            $colunasPdf = [
+                ['titulo' => 'Código', 'largura' => '7%', 'classe' => 'num'],
+                ['titulo' => 'Setor', 'largura' => '20%'],
+                ['titulo' => 'Empresa', 'largura' => '22%'],
+                ['titulo' => 'Produtos c/ estoque', 'largura' => '11%', 'classe' => 'num'],
+                ['titulo' => 'Marcações', 'largura' => '32%'],
+                ['titulo' => 'Situação', 'largura' => '8%'],
             ];
             $linhas = array_map(fn($r) => [
-                $r->codigo, $r->nome, $empresa($r), (int) ($r->qtd_produtos_estoque ?? 0),
-                $sn($r->est_atual ?? 'N'), $sn($r->estoque_real_vendas ?? 'N'), $situacao($r),
+                $r->codigo, $r->nome, $empresa($r), (int) ($r->qtd_produtos_estoque ?? 0), $marcacoes($r), $situacao($r),
             ], $dados->data);
-            return $exportacao->pdf($arquivo, 'Relação de setores de estoque', $colunas, $linhas, $descricaoFiltros, 'landscape');
+            return $exportacao->pdf($arquivo, 'Relação de setores de estoque', $colunasPdf, $linhas, $descricaoFiltros, 'landscape');
+        }
+
+        // Planilha e CSV com as colunas e a ordem que o usuário escolheu na grid
+        if ($colunas !== '') {
+            $linhas = $exportacao->linhasDasColunas('setores_estoque', explode(',', $colunas), $dados->data, $colunasTexto, [
+                'setor'     => fn($c) => [[$c->rotulo, fn($r) => (string) $r->nome, false]],
+                'codigo'    => fn($c) => [[$c->rotulo, fn($r) => (int) $r->codigo, false]],
+                'empresa'   => fn($c) => [[$c->rotulo, $empresa, false]],
+                'contagem'  => fn($c) => [[$c->rotulo, fn($r) => (int) ($r->{$c->dado} ?? 0), false]],
+                'marcacoes' => fn($c) => [[$c->rotulo, $marcacoes, false]],
+                'situacao'  => fn($c) => [[$c->rotulo, $situacao, false]],
+            ]);
+            if ($linhas) {
+                return $formato === 'csv'
+                    ? $exportacao->csv($arquivo, $linhas)
+                    : $exportacao->xlsx($arquivo, 'Setores de estoque', $linhas, $descricaoFiltros, $colunasTexto, 'C2');
+            }
         }
 
         $linhas = [['Código', 'Setor', 'Empresa', 'Produtos com estoque', 'Compõe o estoque atual', 'Estoque real nas vendas',
-            'Considerar na necessidade de compra', 'Padrão de vendas', 'Padrão de compras', 'Padrão de produção', 'Data de cadastro', 'Situação']];
-        $padrao = fn($v) => $v === 'X' ? 'Sim' : 'Não';
+            'Considerar na necessidade de compra', 'Padrão de vendas', 'Padrão de compras', 'Padrão de produção',
+            'Gerar lote de produção', 'Site', 'Dropship', 'Gerar BI', 'Data de cadastro', 'Situação']];
         foreach ($dados->data as $r) {
             $linhas[] = [
                 $r->codigo, $r->nome, $empresa($r), (int) ($r->qtd_produtos_estoque ?? 0),
                 $sn($r->est_atual ?? 'N'), $sn($r->estoque_real_vendas ?? 'N'), $sn($r->considerar_necessidade_compra ?? 'N'),
                 $padrao($r->padrao_venda ?? ''), $padrao($r->padrao_compra ?? ''), $padrao($r->padrao_producao ?? ''),
+                $sn($r->gerar_loteproducao ?? 'N'), $sn($r->site ?? 'N'), $sn($r->dropship ?? 'N'), $sn($r->gerar_bi ?? 'N'),
                 self::data($r->data_cadastro ?? null), $situacao($r),
             ];
         }

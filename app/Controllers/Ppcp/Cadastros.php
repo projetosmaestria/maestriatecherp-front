@@ -7,8 +7,8 @@ use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
- * PPCP > Cadastros auxiliares: células de trabalho, máquinas, recursos, ferramentas, conjuntos, motivos de perda e
- * operadores. Uma tela de listagem e um formulário (create/edit/view) comuns, configurados por CADASTROS; os campos
+ * PPCP > Cadastros auxiliares: células de trabalho, máquinas, recursos, ferramentas, conjuntos, motivos de perda,
+ * operadores e horários de trabalho. Uma tela de listagem e um formulário (create/edit/view) comuns, configurados por CADASTROS; os campos
  * de cada formulário ficam em app/Views/ppcp/cadastros/campos/<cadastro>.php e o comportamento da tela em
  * public/dist/js/ppcp/cadastros/ (definicoes.js). API: controllers/ppcp/cadastros (um recurso por cadastro).
  *
@@ -20,14 +20,16 @@ class Cadastros extends BaseController
 
     // Permissões: Cadastros > Colaboradores > Permissões de Acesso > Aba PPCP > Cadastro > <item>
     // (427 a 431 no desktop: .01 Visualizar, .02 Inserir, .03 Alterar, .04 Excluir, .06 Relatórios;
-    //  1008 e 1009 do SAX Web: .01 Consultar, .02 Novo, .03 Alterar, .04 Excluir, .05 Relatórios)
+    //  1008, 1009 e 1037 do SAX Web: .01 Consultar, .02 Novo, .03 Alterar, .04 Excluir, .05 Relatórios)
+    // Opcionais: 'ajuda' (slug do post próprio; sem ele, o post comum AJUDA com a âncora) e 'avisos' (data-aviso-<ação>
+    // na .tela para os itens do menu Mais ações: ação => código da permissão)
     public const CADASTROS = [
         'celulas' => [
             'titulo' => 'Células de trabalho', 'singular' => 'célula de trabalho', 'novo' => 'Nova célula', 'artigo' => 'a',
             'api' => 'celula_trabalho', 'tela' => 'ppcp_celulas', 'tabela' => 'celulas_trab', 'item' => '431', 'relatorios' => '06',
             'icone' => 'fa-th-large', 'busca' => 'Nome ou código', 'ordem' => 'nome', 'ancora' => 'celulas-de-trabalho',
             'filtros' => ['tipo' => ['Tipo', ['' => 'Todos', 'I' => 'Interna', 'E' => 'Externa (terceirizada)']], 'ativo' => ['Situação', ['S' => 'Ativas', 'N' => 'Inativas', '' => 'Todas']]],
-            'pdf' => [['Cód.', 'codigo', '7%', 'num'], ['Célula', 'nome', '33%'], ['Tipo', 'tipo_texto', '16%'], ['Calendário', 'nome_calendario', '18%'],
+            'pdf' => [['Cód.', 'codigo', '7%', 'num'], ['Célula', 'nome', '33%'], ['Tipo', 'tipo_texto', '16%'], ['Horário de trabalho', 'nome_calendario', '18%'],
                 ['Tempo', 'tempo_celula', '8%'], ['Máquinas', 'qtd_maquinas', '9%', 'num'], ['Etapas', 'qtd_etapas', '9%', 'num'], ['Situação', 'ativo', '9%', 'situacao']],
             'remover' => 'Células usadas em etapas de roteiro, em ordens de produção, em máquinas ou por colaboradores não podem ser removidas; nesse caso, inative o cadastro.',
         ],
@@ -50,7 +52,7 @@ class Cadastros extends BaseController
             'icone' => 'fa-user-cog', 'busca' => 'Nome, máquina, operador ou código', 'ordem' => 'nome', 'ancora' => 'recursos',
             'filtros' => ['tipo' => ['Tipo', ['' => 'Todos', 'M' => 'Máquina', 'O' => 'Operador']], 'ativo' => ['Situação', ['S' => 'Ativos', 'N' => 'Inativos', '' => 'Todos']]],
             'pdf' => [['Cód.', 'codigo', '7%', 'num'], ['Recurso', 'nome', '30%'], ['Tipo', 'tipo_texto', '11%'], ['Máquina ou operador', 'nome_tipo', '25%'],
-                ['Calendário', 'nome_calendario', '17%'], ['Etapas', 'qtd_etapas', '10%', 'num'], ['Situação', 'ativo', '9%', 'situacao']],
+                ['Horário de trabalho', 'nome_calendario', '17%'], ['Etapas', 'qtd_etapas', '10%', 'num'], ['Situação', 'ativo', '9%', 'situacao']],
             'remover' => 'Recursos usados em etapas de roteiro, em ordens de produção ou em paradas de máquina não podem ser removidos; nesse caso, inative o cadastro.',
         ],
         'ferramentas' => [
@@ -87,6 +89,17 @@ class Cadastros extends BaseController
             'pdf' => [['Cód.', 'codigo', '8%', 'num'], ['Operador', 'descricao', '38%'], ['Colaborador', 'nome_colaborador', '30%'], ['Recursos', 'qtd_recursos', '12%', 'num'],
                 ['Situação', 'ativo', '12%', 'situacao']],
             'remover' => 'Operadores usados em recursos não podem ser removidos; nesse caso, inative o cadastro.',
+        ],
+        'horarios' => [
+            'titulo' => 'Horários de trabalho', 'singular' => 'horário de trabalho', 'novo' => 'Novo horário', 'artigo' => 'o',
+            'api' => 'horario_trabalho', 'tela' => 'ppcp_horarios', 'tabela' => 'horario', 'item' => '1037', 'relatorios' => '05',
+            'icone' => 'fa-business-time', 'busca' => 'Descrição ou código', 'ordem' => 'descricao', 'ancora' => 'horarios-de-trabalho',
+            'ajuda' => 'saxweb-horarios-de-trabalho',
+            'avisos' => ['novo' => '1037.02', 'celulas' => '431.01', 'recursos' => '430.01'],
+            'filtros' => ['ativo' => ['Situação', ['S' => 'Ativos', 'N' => 'Inativos', '' => 'Todos']]],
+            'pdf' => [['Cód.', 'codigo', '7%', 'num'], ['Horário de trabalho', 'descricao', '35%'], ['Horas/semana', 'minutos_semana', '12%', 'horas'],
+                ['Dias trabalhados', 'dias_texto', '22%'], ['Células', 'qtd_celulas', '8%', 'num'], ['Recursos', 'qtd_recursos', '8%', 'num'], ['Situação', 'ativo', '8%', 'situacao']],
+            'remover' => 'Horários usados por células de trabalho ou recursos não podem ser removidos; nesse caso, inative o cadastro. Os turnos dos dias da semana são removidos junto.',
         ],
     ];
 
@@ -181,6 +194,11 @@ class Cadastros extends BaseController
         $contexto['modo'] = $modo;
         if ($id !== null) {
             $contexto['id'] = $id;
+        }
+        // "Duplicar" (menu Mais ações): o novo cadastro começa com os dados de outro registro
+        $duplicar = (int) $this->request->getGet('duplicar');
+        if ($modo === 'create' && $duplicar > 0) {
+            $contexto['duplicar'] = $duplicar;
         }
         return view('ppcp/cadastros/form', $contexto);
     }
@@ -281,7 +299,7 @@ class Cadastros extends BaseController
         if ($formato === 'pdf') {
             $cabecalho = [];
             foreach ($c['pdf'] as $col) {
-                $cabecalho[] = ['titulo' => $col[0], 'largura' => $col[2]] + (in_array($col[3] ?? '', ['num', 'moeda'], true) ? ['classe' => 'num'] : []);
+                $cabecalho[] = ['titulo' => $col[0], 'largura' => $col[2]] + (in_array($col[3] ?? '', ['num', 'moeda', 'horas'], true) ? ['classe' => 'num'] : []);
             }
             $linhas = array_map(function ($r) use ($c, $vida) {
                 return array_map(function ($col) use ($r, $vida) {
@@ -295,6 +313,8 @@ class Cadastros extends BaseController
                             return $valor ? date('d/m/Y', strtotime((string) $valor)) : '';
                         case 'moeda':
                             return number_format((float) $valor, 2, ',', '.');
+                        case 'horas':
+                            return self::horas($valor);
                         case 'num':
                             return is_numeric($valor) ? number_format((float) $valor, 0, ',', '.') : $valor;
                         default:
@@ -310,6 +330,7 @@ class Cadastros extends BaseController
         $linhas = $exportacao->linhasDasColunas($c['tela'], $chaves, $dados->data, $colunasTexto, [
             'titulo' => fn($col) => [[$col->rotulo, fn($r) => trim((string) ($r->{$col->dado} ?? '')), false]],
             'vida'   => fn($col) => [['Vida útil', fn($r) => (float) ($r->vida_util ?? 0), false], ['Unidade da vida útil', fn($r) => (string) ($r->tipo_vida ?? ''), false]],
+            'horas'  => fn($col) => [[$col->rotulo . ' (HH:MM)', fn($r) => self::horas($r->{$col->dado} ?? 0), true]],
         ]);
         if (!$linhas) {
             return $this->response->setStatusCode(502)->setBody('Não foi possível carregar as colunas da listagem agora. Volte e tente novamente.');
@@ -317,6 +338,13 @@ class Cadastros extends BaseController
         return $formato === 'csv'
             ? $exportacao->csv($arquivo, $linhas)
             : $exportacao->xlsx($arquivo, mb_substr($c['titulo'], 0, 31), $linhas, $descricaoFiltros, $colunasTexto, 'C2');
+    }
+
+    // Minutos -> 'HH:MM' (horas por semana/dia dos horários de trabalho)
+    private static function horas($minutos): string
+    {
+        $m = (int) $minutos;
+        return sprintf('%02d:%02d', intdiv($m, 60), $m % 60);
     }
 
     private function colunasPadrao(string $tela): array
