@@ -7,7 +7,17 @@
     .lv-margem { display: inline-block; min-width: 4.2rem; padding: .2rem .45rem; border-radius: .3rem; color: #fff; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
     .lv-margem.boa { background: var(--tn-ok); } .lv-margem.baixa { background: #b45309; } .lv-margem.negativa { background: var(--tn-erro); } .lv-margem.vazia { background: #9aa5b4; }
     .lv-negativo { color: var(--tn-erro); font-weight: 600; }
-    #lv_tabela tbody tr.lv-abre { cursor: pointer; }
+    #lv_tabela tbody tr.lv-abre, #lv_tabela tbody tr.lv-previa { cursor: pointer; }
+    /* Prévia da nota (painel lateral): cálculo na ordem dos quadros e itens em cartões compactos */
+    .lv-calc .lv-calc-linha > span:last-child { white-space: nowrap; }
+    .lv-calc .lv-calc-sai > span:first-child { color: #64748b; }
+    .lv-calc .lv-calc-sub { font-size: .82rem; padding-left: 1.6rem; }
+    .lv-calc .lv-calc-sub .lv-negativo { font-weight: 400; }
+    .lv-calc .lv-calc-total { font-weight: 700; border-top: 1px solid #e5e9f0; margin-top: .15rem; padding-top: .3rem; }
+    .lv-calc .lv-calc-total > span:first-child { color: var(--tn-texto, #1f2937); }
+    .lv-item { border: 1px solid #e2e7ee; border-radius: .5rem; padding: .4rem .55rem; margin-bottom: .4rem; }
+    .lv-item.ativo { border-color: #3d5170; background: #e8f0fe; box-shadow: inset 3px 0 0 #3d5170; }
+    .lv-item .lv-margem { min-width: 3.6rem; padding: .05rem .35rem; font-size: .78rem; }
     /* Largura mínima só nas células de dados: no cabeçalho ela impede o responsive de recolher as colunas com a grid vazia (rolagem lateral) */
     #lv_tabela td.lv-largo { min-width: 240px; } #lv_tabela td.lv-medio { min-width: 150px; }
     .lv-chip { display: inline-flex; align-items: center; gap: .35rem; margin: .15rem .3rem .15rem 0; padding: .15rem .25rem .15rem .6rem; border-radius: 1rem; background: var(--tn-claro); color: var(--tn-texto); font-size: .85rem; font-weight: 600; }
@@ -43,7 +53,7 @@
     </div>
 </div>
 
-<div class="content tela">
+<div class="content tela" <?= bloqueio_permissao('696.01', 'data-aviso-comissao-marketplace') ?> <?= bloqueio_permissao('696.06', 'data-aviso-comissao-marketplace-pdf') ?>>
     <div class="container-fluid">
         <div class="card">
             <div class="card-body pb-2">
@@ -149,7 +159,7 @@
                     <div id="lv_grid"></div>
                 </div>
             </div>
-            <p class="text-muted small">Itens de produto das notas não canceladas de transações com "Gerar BI". Vl. líquido = valor dos itens menos o desconto; custo pelo custo médio gravado no item da nota; % lucro = lucro ÷ vl. líquido. Frete: o do item ou o da nota rateado pelo valor dos produtos (não entra no lucro). Canal: pedido marcado como marketplace (com o nome do intermediador) ou venda direta; comissões e tarifas, frete e outros valores do marketplace vêm do pedido (planilha importada, planilha do desktop ou regra de comissão) rateados pelos itens, e o resultado após o marketplace é o lucro menos esses valores. Clique numa linha para detalhar.</p>
+            <p class="text-muted small">Itens de produto das notas não canceladas de transações com "Gerar BI". Vl. líquido = valor dos itens menos o desconto; custo pelo custo médio gravado no item da nota; % lucro = lucro ÷ vl. líquido. Frete: o do item ou o da nota rateado pelo valor dos produtos (não entra no lucro). Canal: pedido marcado como marketplace (com o nome do intermediador) ou venda direta; comissões e tarifas, frete e outros valores do marketplace vêm do pedido (planilha importada, planilha do desktop ou regra de comissão) rateados pelos itens, e o resultado após o marketplace é o lucro menos esses valores. Clique numa linha para detalhar; nas visões Notas e Itens o clique abre o cálculo da nota ao lado (↑/↓ percorre, Esc fecha, duplo clique mostra os itens na grade).</p>
         </div>
     </div>
 </div>
