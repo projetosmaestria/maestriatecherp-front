@@ -12,6 +12,8 @@ import { buscarFornecedor, textoFornecedor } from "../../helpers/buscas/forneced
  * Token e chaves OAuth nunca voltam da API: em branco, mantêm os atuais.
  * Estoque, preço e situação de volta para a loja (etapas 3 a 5) gravam no mesmo PUT (setores_estoque, tabelas_preco e as
  * opções); a fila de envio à loja vem de GET .../fila (reenviar e "Enviar agora" 433.68, excluir 433.70).
+ * Catálogo (etapa 6) no mesmo PUT: conjunto de atributos (lista do "Testar conexão"), categoria raiz, fotos, códigos dos
+ * atributos, características das medidas e o de-para característica da grade → atributo (atributos_grade).
  * As datas da loja estão em UTC: a tela mostra e grava no horário local.
  */
 
@@ -19,9 +21,11 @@ let empresa = null;
 let atual = null;
 let alterado = false;
 let metodosAlterados = false;
-const listas = { tipos: [], formas: [], setores: [], tabelas: [] };
+const listas = { tipos: [], formas: [], setores: [], tabelas: [], caracteristicas: [], caracGrade: [], conjuntos: [] };
 let filaOffset = 0;
-const SWITCHES = ["integrar_estoque", "integrar_preco", "comentario_faturado", "enviar_fatura", "enviar_rastreio", "enviado_ao_faturar", "enviar_cancelamento", "notificar_cliente", "conferencia_noturna"];
+const SWITCHES = ["integrar_estoque", "integrar_preco", "comentario_faturado", "enviar_fatura", "enviar_rastreio", "enviado_ao_faturar", "enviar_cancelamento", "notificar_cliente", "conferencia_noturna", "enviar_fotos"];
+const ATRIBUTOS = ["marca", "codigo_barras", "largura", "altura", "comprimento"];
+const MEDIDAS = ["largura", "altura", "comprimento"];
 let logOffset = 0;
 
 const escapar = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -57,9 +61,13 @@ function opcoes(sel, lista, texto, vazio) {
 
 async function carregarListas() {
     const pegar = (rota, extra = {}) => api_get(rota, { limit: 300, offset: 0, ...extra }).then((r) => (r && Array.isArray(r.data) ? r.data : [])).catch(() => []);
-    const [setores, tabelas, tipos, formas] = await Promise.all([
+    const [setores, tabelas, tipos, formas, caracteristicas, caracGrade] = await Promise.all([
         pegar("/setor/", { ativo: "S" }), pegar("/tabela_precos/"), pegar("/tipo_recebimento/", { ativo: "S", ordem: JSON.stringify([{ campo: "nome", ordem: "asc" }]) }), pegar("/forma_pagamento/"),
+        pegar("/caracteristica/"), pegar("/carac_grade/"),
     ]);
+    listas.caracteristicas = caracteristicas;
+    listas.caracGrade = caracGrade;
+    for (const m of MEDIDAS) opcoes(`#m2_caracteristica_${m}`, caracteristicas, (c) => `${c.codigo} - ${c.descricao}`, "Não envia");
     listas.setores = setores.filter((s) => s.ativo !== "N").sort((a, b) => Number(a.codigo) - Number(b.codigo));
     listas.tabelas = tabelas.filter((t) => t.ativo !== "N");
     $("#m2_setores_estoque").html(listas.setores.length ? listas.setores.map((s) => `<div class="custom-control custom-checkbox">
@@ -108,6 +116,14 @@ function preencher(c) {
     const base = (c.tabelas_preco || []).find((t) => !t.grupo);
     $("#m2_tabela_base").val(base ? String(base.tabela) : "");
     $("#m2_grupos").html((c.tabelas_preco || []).filter((t) => t.grupo).map(linhaGrupo).join("") || linhaGrupoVazia());
+    // Catálogo (etapa 6)
+    if (c.conjunto_atributos_id && !$(`#m2_conjunto option[value="${c.conjunto_atributos_id}"]`).length) $("#m2_conjunto").append(`<option value="${c.conjunto_atributos_id}">Conjunto ${c.conjunto_atributos_id}</option>`);
+    $("#m2_conjunto").val(c.conjunto_atributos_id ? String(c.conjunto_atributos_id) : "");
+    $("#m2_categoria_raiz").val(c.categoria_raiz_id || "");
+    for (const a of ATRIBUTOS) $(`#m2_atributo_${a}`).val(c[`atributo_${a}`] ?? "");
+    for (const m of MEDIDAS) $(`#m2_caracteristica_${m}`).val(c[`caracteristica_${m}_id`] ? String(c[`caracteristica_${m}_id`]) : "");
+    $("#m2_fator_peso").val(c.fator_peso ? String(c.fator_peso).replace(".", ",") : "");
+    $("#m2_atributos_grade").html((c.atributos_grade || []).map(linhaAtributo).join("") || linhaAtributoVazia());
     const ultima = deUtc(c.ultima_leitura_pedidos);
     $("#m2_ler_desde").val(paraCampoLocal(ultima));
     $("#m2_ultima_leitura").text(ultima ? dataHoraBr(ultima) : "ainda não lidos");
@@ -143,6 +159,14 @@ function dadosTela() {
         ],
     };
     for (const k of SWITCHES) d[k] = $(`#m2_${k}`).is(":checked") ? "S" : "N";
+    d.conjunto_atributos_id = n("#m2_conjunto");
+    d.categoria_raiz_id = n("#m2_categoria_raiz");
+    for (const a of ATRIBUTOS) d[`atributo_${a}`] = $(`#m2_atributo_${a}`).val().trim();
+    for (const m of MEDIDAS) d[`caracteristica_${m}_id`] = n(`#m2_caracteristica_${m}`);
+    d.fator_peso = $("#m2_fator_peso").val().trim() || null;
+    d.atributos_grade = $("#m2_atributos_grade tr").not(".vazio").map(function () {
+        return { caracteristica_id: Number($(this).find(".a-carac").val()) || null, atributo: $(this).find(".a-codigo").val().trim() };
+    }).get();
     for (const k of ["token", "consumer_key", "consumer_secret", "access_token", "token_secret"]) { const v = $(`#m2_${k}`).val().trim(); if (v) d[k] = v; }
     return d;
 }
@@ -161,6 +185,15 @@ function validar(d) {
     if (d.modo_estoque === "MSI" && !d.fonte_estoque) pendencias.push(["m2_fonte", "Com o estoque MSI, informe a fonte de estoque"]);
     if (d.calculo_estoque === "ESTOQUE_CUSTOMIZADO" && !d.formula_estoque) pendencias.push(["m2_formula_estoque", "Com a fórmula própria, informe a fórmula do estoque"]);
     if (d.status_faturado && !/^[a-z0-9_]{1,50}$/.test(d.status_faturado)) pendencias.push(["m2_status_faturado", "Status na loja ao faturar: use o código do status (letras minúsculas, números e _)"]);
+    for (const a of ATRIBUTOS) {
+        if (d[`atributo_${a}`] && !/^[a-z][a-z0-9_]{0,59}$/.test(d[`atributo_${a}`])) pendencias.push([`m2_atributo_${a}`, `Atributo da loja (${$(`label[for=m2_atributo_${a}]`).text() || a}): use o código do atributo (letras minúsculas, números e _)`]);
+    }
+    if (d.fator_peso && !(Number(String(d.fator_peso).replace(",", ".")) > 0)) pendencias.push(["m2_fator_peso", "Fator de peso: informe um número maior que zero"]);
+    d.atributos_grade.forEach((x, i) => {
+        if (!x.caracteristica_id) pendencias.push(["m2_atributos_grade", `Atributos da grade, linha ${i + 1}: escolha a característica`]);
+        if (!/^[a-z][a-z0-9_]{0,59}$/.test(x.atributo)) pendencias.push(["m2_atributos_grade", `Atributos da grade, linha ${i + 1}: informe o código do atributo na loja (letras minúsculas, números e _)`]);
+    });
+    if (new Set(d.atributos_grade.map((x) => x.caracteristica_id)).size !== d.atributos_grade.length) pendencias.push(["m2_atributos_grade", "Atributos da grade: a mesma característica aparece duas vezes"]);
     if (d.integrar_estoque === "S" && d.processado_por === "WEB" && !d.setores_estoque.length) pendencias.push(["m2_setores_estoque", "Para enviar o estoque, marque ao menos um setor de estoque"]);
     const grupos = d.tabelas_preco.filter((t) => t.grupo !== "" || !t.tabela);
     grupos.forEach((t, i) => {
@@ -196,6 +229,10 @@ async function testar() {
     if (!t.ok) return mostrarResultado("danger", `<i class="fas fa-times-circle mr-1"></i> ${escapar(t.motivo)}`);
     const sel = $("#m2_website").val();
     $("#m2_website").html('<option value="">Todos os sites</option>' + (t.websites || []).map((w) => `<option value="${w.id}">${escapar(w.nome)} (${escapar(w.codigo)})</option>`).join("")).val(sel || "");
+    if ((t.conjuntos || []).length) {
+        const conj = $("#m2_conjunto").val();
+        $("#m2_conjunto").html('<option value="">Escolha</option>' + t.conjuntos.map((c) => `<option value="${c.id}">${escapar(`${c.nome} (${c.id})`)}</option>`).join("")).val(conj || "");
+    }
     if (t.msi && $("#m2_modo_estoque").val() !== "MSI") t.avisos = [...(t.avisos || []), `A loja usa várias fontes de estoque (MSI): ${(t.fontes || []).map((f) => f.codigo).join(", ")}.`];
     mostrarResultado(t.avisos && t.avisos.length ? "warning" : "success", `<i class="fas fa-check-circle mr-1"></i> <b>Conectado.</b> ${(t.websites || []).length} site(s) e ${(t.lojas || []).length} loja(s) encontrados.`
         + (t.avisos || []).map((a) => `<br><small>${escapar(a)}</small>`).join("")
@@ -253,10 +290,22 @@ function linhaGrupo(g = {}) {
 }
 const linhaGrupoVazia = () => '<tr class="vazio"><td colspan="3" class="text-muted">Nenhum grupo de cliente: todos pagam o preço da loja.</td></tr>';
 
+// ------------------------------------------------------------------------------------- atributos da grade (catálogo)
+
+function linhaAtributo(a = {}) {
+    const caracs = listas.caracGrade.map((c) => `<option value="${c.codigo}" ${Number(a.caracteristica_id) === Number(c.codigo) ? "selected" : ""}>${escapar(`${c.codigo} - ${c.descricao}`)}</option>`).join("");
+    const extra = a.caracteristica_id && !listas.caracGrade.some((c) => Number(c.codigo) === Number(a.caracteristica_id)) ? `<option value="${a.caracteristica_id}" selected>${a.caracteristica_id}</option>` : "";
+    return `<tr>
+        <td><select class="form-control form-control-sm a-carac" aria-label="Característica da grade"><option value="">Escolha</option>${extra}${caracs}</select></td>
+        <td><input type="text" class="form-control form-control-sm a-codigo" maxlength="60" value="${escapar(a.atributo || "")}" placeholder="size" aria-label="Código do atributo na loja"></td>
+        <td class="text-right"><button type="button" class="btn btn-sm btn-light border btn-atributo-remover" title="Remover" aria-label="Remover"><i class="fas fa-trash"></i></button></td></tr>`;
+}
+const linhaAtributoVazia = () => '<tr class="vazio"><td colspan="3" class="text-muted">Nenhum: as características são procuradas na loja pelo nome.</td></tr>';
+
 // ------------------------------------------------------------------------------------------------ fila
 
 const dataBr = (v) => (v ? dataHoraBr(new Date(String(v).replace(" ", "T"))) : "");
-const SELO_FILA = { aguardando: "badge-info", com_erro: "badge-warning", esgotada: "badge-danger", catalogo: "badge-secondary" };
+const SELO_FILA = { aguardando: "badge-info", com_erro: "badge-warning", esgotada: "badge-danger", catalogo: "badge-secondary" }; // catalogo = serviço padronizado, ainda pelo desktop
 
 function marcadosFila() {
     return $(".m2-fila-item:checked").map(function () { return Number($(this).val()); }).get();
@@ -282,7 +331,7 @@ async function carregarFila(doInicio) {
     if (!$("#m2_fila tr").length) $("#m2_fila").html('<tr><td colspan="5" class="text-muted">Nada na fila: a loja está em dia.</td></tr>');
     filaOffset += lista.length;
     const c = r.dados.contagem || {};
-    $("#m2_fila_resumo").text(`${Number(c.total || 0).toLocaleString("pt-BR")} na fila · ${c.com_erro || 0} com erro · ${c.esgotada || 0} aguardando você · ${c.catalogo || 0} de catálogo`);
+    $("#m2_fila_resumo").text(`${Number(c.total || 0).toLocaleString("pt-BR")} na fila · ${c.com_erro || 0} com erro · ${c.esgotada || 0} aguardando você${c.catalogo ? ` · ${c.catalogo} de serviço padronizado (pelo desktop)` : ""}`);
     $("#btn_fila_mais").toggleClass("d-none", filaOffset >= Number(r.dados.total));
     atualizarBotoesFila();
 }
@@ -433,6 +482,14 @@ async function iniciar() {
     $("#m2_modo_estoque").on("change", avisoMsiReal);
     $("#m2_setores_estoque").on("change", ".m2-setor", () => { alterado = true; });
     $("#btn_grupo_novo").on("click", () => { if (bloqueado("#btn_grupo_novo")) return; $("#m2_grupos tr.vazio").remove(); $("#m2_grupos").append(linhaGrupo()); $("#m2_grupos tr:last .g-tabela").trigger("focus"); alterado = true; });
+    $("#btn_atributo_novo").on("click", function () {
+        if (bloqueado(this)) return;
+        $("#m2_atributos_grade tr.vazio").remove();
+        $("#m2_atributos_grade").append(linhaAtributo());
+        alterado = true;
+    });
+    $("#m2_atributos_grade").on("click", ".btn-atributo-remover", function () { $(this).closest("tr").remove(); if (!$("#m2_atributos_grade tr").length) $("#m2_atributos_grade").html(linhaAtributoVazia()); alterado = true; })
+        .on("change input", "select, input", () => { alterado = true; });
     $("#m2_grupos").on("click", ".btn-grupo-remover", function () { $(this).closest("tr").remove(); if (!$("#m2_grupos tr").length) $("#m2_grupos").html(linhaGrupoVazia()); alterado = true; });
     $("#m2_grupos").on("input change", "input, select", () => { alterado = true; });
     $("#m2_fila_situacao").on("change", () => carregarFila(true));

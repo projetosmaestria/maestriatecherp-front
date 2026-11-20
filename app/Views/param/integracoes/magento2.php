@@ -326,6 +326,72 @@
                 </div>
             </div>
 
+            <div class="card" id="card_catalogo">
+                <div class="card-header d-flex flex-wrap align-items-center" style="gap:.5rem">
+                    <h3 class="card-title mb-0">Catálogo enviado à loja</h3>
+                    <button type="button" class="btn btn-sm btn-outline-primary ml-auto" id="btn_atributo_novo" <?= $bloqueio_alterar ?>><i class="fas fa-plus mr-1"></i> Adicionar atributo da grade</button>
+                </div>
+                <div class="card-body">
+                    <p class="ajuda">O SAX é a fonte do catálogo: marcas, grupos e subgrupos (categorias), produtos, grades (produtos configuráveis) e fotos vão do SAX para a loja pela fila abaixo. Os produtos e grades enviados são os marcados para a loja no cadastro (SAX desktop: Produtos ou Grades &gt; botão direito &gt; Integrações &gt; Magento 2). Preço e estoque continuam pelas opções acima.</p>
+                    <div class="row">
+                        <div class="col-lg-4 col-md-6 col-12 form-group">
+                            <label for="m2_conjunto" class="obrigatorio">Conjunto de atributos dos produtos novos</label>
+                            <select id="m2_conjunto" class="form-control campo-m2"><option value="">Escolha (clique em Testar conexão)</option></select>
+                            <p class="ajuda mb-0">A loja exige um conjunto ao criar o produto. Os produtos que já estão na loja não mudam de conjunto.</p>
+                        </div>
+                        <div class="col-lg-4 col-md-6 col-12 form-group">
+                            <label for="m2_categoria_raiz">Categoria raiz dos grupos</label>
+                            <input type="number" class="form-control campo-m2" id="m2_categoria_raiz" min="1" step="1" placeholder="2">
+                            <p class="ajuda mb-0">Número da categoria da loja onde ficam os grupos do SAX (padrão 2, "Default Category"). O subgrupo fica dentro do grupo.</p>
+                        </div>
+                        <div class="col-lg-4 col-md-6 col-12 form-group">
+                            <div class="custom-control custom-switch mt-md-4">
+                                <input type="checkbox" class="custom-control-input campo-m2" id="m2_enviar_fotos">
+                                <label class="custom-control-label" for="m2_enviar_fotos">Enviar as fotos</label>
+                            </div>
+                            <p class="ajuda mb-0">Só as fotos novas ou alteradas vão; a que sai do cadastro sai da loja. A 1ª foto é a principal.</p>
+                        </div>
+                    </div>
+                    <h4 class="h6 font-weight-bold mt-2">Atributos da loja</h4>
+                    <p class="ajuda">Código de cada atributo na loja. Deixe em branco para não enviar.</p>
+                    <div class="row">
+                        <div class="col-lg-3 col-md-6 col-6 form-group">
+                            <label for="m2_atributo_marca">Marca</label>
+                            <input type="text" class="form-control campo-m2" id="m2_atributo_marca" maxlength="60" placeholder="manufacturer">
+                        </div>
+                        <div class="col-lg-3 col-md-6 col-6 form-group">
+                            <label for="m2_atributo_codigo_barras">Código de barras (Nº do fabricante)</label>
+                            <input type="text" class="form-control campo-m2" id="m2_atributo_codigo_barras" maxlength="60" placeholder="codigo_de_barras">
+                        </div>
+                        <div class="col-lg-3 col-md-6 col-6 form-group">
+                            <label for="m2_fator_peso">Fator de peso</label>
+                            <input type="text" class="form-control campo-m2" id="m2_fator_peso" maxlength="12" inputmode="decimal" placeholder="1">
+                            <p class="ajuda mb-0">Só quando a unidade do peso não está definida nos Parâmetros do sistema (gramas são divididas por 1.000).</p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <?php foreach ([['largura', 'Largura', 'correios_width'], ['altura', 'Altura', 'correios_height'], ['comprimento', 'Comprimento', 'correios_depth']] as [$id, $rotulo, $padrao]): ?>
+                            <div class="col-lg-4 col-md-6 col-12 form-group">
+                                <label for="m2_caracteristica_<?= $id ?>"><?= $rotulo ?></label>
+                                <div class="input-group">
+                                    <select id="m2_caracteristica_<?= $id ?>" class="form-control campo-m2" aria-label="Característica do produto com a <?= strtolower($rotulo) ?>"><option value="">Não envia</option></select>
+                                    <input type="text" class="form-control campo-m2" id="m2_atributo_<?= $id ?>" maxlength="60" placeholder="<?= $padrao ?>" aria-label="Atributo da <?= strtolower($rotulo) ?> na loja">
+                                </div>
+                                <p class="ajuda mb-0">Característica do produto no SAX → atributo na loja.</p>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                    <h4 class="h6 font-weight-bold mt-2">Atributos da grade</h4>
+                    <p class="ajuda">Sem linha, a característica da grade é procurada na loja pelo nome (ex.: "Cor" acha o atributo "Cor"). Use quando o nome é diferente. O atributo precisa ser uma lista suspensa, de escopo global, no conjunto de atributos; os valores que faltam são criados.</p>
+                    <div class="table-responsive">
+                        <table class="table table-sm mb-0">
+                            <thead><tr><th>Característica da grade</th><th>Atributo na loja</th><th style="width:48px"></th></tr></thead>
+                            <tbody id="m2_atributos_grade"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
             <div class="card" id="card_fila">
                 <div class="card-header d-flex flex-wrap align-items-center" style="gap:.5rem">
                     <h3 class="card-title mb-0">Fila de envio à loja</h3>
@@ -341,7 +407,7 @@
                             <option value="com_erro,esgotada">Com erro</option>
                             <option value="esgotada">Aguardando você</option>
                             <option value="aguardando">Aguardando envio</option>
-                            <option value="catalogo">Catálogo (ainda pelo desktop)</option>
+                            <option value="catalogo">Serviço padronizado (ainda pelo desktop)</option>
                         </select>
                         <small class="text-muted" id="m2_fila_resumo"></small>
                         <div class="ml-auto d-flex flex-wrap" style="gap:.5rem">
@@ -356,7 +422,7 @@
                         </table>
                     </div>
                     <button type="button" class="btn btn-sm btn-light border mt-2 d-none" id="btn_fila_mais">Carregar mais</button>
-                    <p class="ajuda mb-0 mt-2">Com erro, o SAX tenta de novo sozinho depois de 5, 15, 60 e 240 minutos; depois de 5 tentativas a pendência espera você reenviar ou excluir. Produto, fotos, marcas e grades (catálogo) ainda são enviados pelo SAX desktop.</p>
+                    <p class="ajuda mb-0 mt-2">Com erro, o SAX tenta de novo sozinho depois de 5, 15, 60 e 240 minutos; depois de 5 tentativas a pendência espera você reenviar ou excluir. Só o serviço padronizado ainda é enviado pelo SAX desktop.</p>
                 </div>
             </div>
 
