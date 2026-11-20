@@ -1,18 +1,40 @@
-import { criarListagem, ORDENACAO } from "./utils/listagem.js";
+import { criarListagem } from "./utils/listagem.js";
+import { ligarAcoesGrupo } from "./utils/acoes.js";
+import { api_get } from "../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
+import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
+import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
 
+const TELA = "grupos_usuario";
 const CHAVE_FILTROS = "grupos_usuario_filtros";
+const CHAVE_AVANCADO = "grupos_usuario_filtro_avancado";
+let filtroAvancado = null;
 
-function lerFiltros() {
+// Filtros rápidos da barra (sem o avançado)
+function lerFiltrosRapidos() {
     return {
         texto: $("#filtro_texto").val().trim(),
         ativo: $("#filtro_ativo").val(),
     };
 }
 
+function lerFiltros() {
+    const filtros = lerFiltrosRapidos();
+    const avancado = filtroAvancado && filtroAvancado.definicao();
+    if (avancado) filtros.avancado = JSON.stringify(avancado);
+    return filtros;
+}
+
 function guardarFiltros() {
-    try { sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify(lerFiltros())); } catch (e) { /* armazenamento indisponível */ }
+    try {
+        sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify(lerFiltrosRapidos()));
+        sessionStorage.setItem(CHAVE_AVANCADO, JSON.stringify(filtroAvancado ? filtroAvancado.estado() : null));
+    } catch (e) { /* armazenamento indisponível */ }
+}
+
+function lerAvancadoSalvo() {
+    try { return JSON.parse(sessionStorage.getItem(CHAVE_AVANCADO) || "null"); } catch (e) { return null; }
 }
 
 function restaurarFiltros() {
@@ -30,21 +52,54 @@ function descreverFiltros(total) {
     if (f.ativo === "S") partes.push("ativos");
     if (f.ativo === "N") partes.push("inativos");
     if (f.texto) partes.push(`"${f.texto}"`);
-
+    if (f.avancado) partes.push("filtro avançado");
     const qtd = total.toLocaleString("pt-BR");
     const nome = total === 1 ? "grupo" : "grupos";
     $("#resumo_filtros").text(partes.length ? `${qtd} ${nome} · ${partes.join(" · ")}` : `${qtd} ${nome}`);
 }
 
-$(function () {
-    restaurarFiltros();
-
-    const tabela = criarListagem({ getFiltros: lerFiltros, aoCarregar: descreverFiltros });
-
+$(async function () {
+    let tabela = null;
+    let ordenacao = {};
     const recarregar = () => {
         guardarFiltros();
-        tabela.ajax.reload();
+        if (tabela) tabela.ajax.reload();
     };
+    ligarAcoesGrupo();
+
+    // Filtro avançado: condições com qualquer campo do grupo (inclusive fora da grid), salvas por usuário ou para todos
+    filtroAvancado = criarFiltroAvancado({
+        tela: TELA,
+        catalogo: "/grupo_usuario/filtros",
+        nomeSingular: "grupo",
+        nomePlural: "grupos",
+        painel: "#painel_filtro_avancado",
+        botao: "#btnFiltroAvancado",
+        menuSalvos: "#menu_filtros_salvos",
+        etiquetas: "#etiquetas_filtro_avancado",
+        contar: (definicao) => api_get("/grupo_usuario/", { ...lerFiltrosRapidos(), avancado: JSON.stringify(definicao), somente_total: 1 })
+            .then((r) => (r && r.total !== undefined ? Number(r.total) : null)),
+        aoAplicar: recarregar,
+    });
+    const [, colunasGrid] = await Promise.all([filtroAvancado.restaurar(lerAvancadoSalvo()), carregarColunasGrid(TELA)]);
+    restaurarFiltros();
+
+    // Botão "Remover" junto da grid, com a quantidade de selecionados
+    const atualizarBotaoRemover = () => {
+        const qtd = tabela.column(0).checkboxes.selected().count();
+        $("#btnAbrirRemover").prop("disabled", qtd === 0).html(
+            `<i class="fas fa-trash-alt mr-1"></i> Remover${qtd ? ` (${qtd})` : " selecionados"}`
+        );
+    };
+
+    // Grid com as colunas escolhidas pelo usuário; recriada quando ele muda as colunas
+    const montarGrid = () => {
+        if (tabela) tabela.destroy();
+        ({ tabela, ordenacao } = criarListagem({ getFiltros: lerFiltros, aoCarregar: descreverFiltros, colunas: colunasEscolhidas(colunasGrid) }));
+        tabela.on("select deselect draw", atualizarBotaoRemover);
+    };
+    montarGrid();
+    $("#btnColunasGrid").on("click", () => abrirSeletorColunas({ tela: TELA, estado: colunasGrid, aoAplicar: montarGrid }));
 
     let temporizador = null;
     $("#filtro_texto").on("input", () => {
@@ -54,33 +109,28 @@ $(function () {
     $("#filtro_ativo").on("change", recarregar);
 
     $("#btnLimparFiltros").on("click", () => {
+        filtroAvancado.limpar();
         $("#filtro_texto").val("");
         $("#filtro_ativo").val("S");
         recarregar();
         $("#filtro_texto").trigger("focus");
     });
 
-    // Clique na linha abre o grupo; caixa de seleção e botões mantêm o próprio comportamento
-    $("#datatable-grupos-lista tbody").on("click", "tr", function (e) {
-        if ($(e.target).closest("td.dt-checkboxes-cell, a, button, input, .dtr-control").length) return;
+    // Clique na linha abre o grupo; caixa de seleção, botões e o "+" do celular mantêm o próprio comportamento
+    $("#datatable-list-user_groups").on("click", "#datatable-grupos-lista tbody tr", function (e) {
+        if ($(e.target).closest("td.dt-checkboxes-cell, a, button, input, .dropdown-menu, tr.child").length) return;
+        if ($(e.target).closest("td.dtr-control").length && $(this).closest("table").hasClass("collapsed")) return;
         const dados = tabela.row(this).data();
         if (dados) location.href = (window.base_url || "") + "/general/user_groups/view/" + dados[0];
     });
 
-    const atualizarBotaoRemover = () => {
-        const qtd = tabela.column(0).checkboxes.selected().count();
-        $("#btnAbrirRemover").prop("disabled", qtd === 0).html(
-            `<i class="fas fa-trash-alt mr-1"></i> Remover${qtd ? ` (${qtd})` : " selecionados"}`
-        );
-    };
-    tabela.on("select deselect draw", atualizarBotaoRemover);
-    $("#datatable-grupos-lista").on("change", "input[type=checkbox]", () => setTimeout(atualizarBotaoRemover));
+    $("#datatable-list-user_groups").on("change", "#datatable-grupos-lista input[type=checkbox]", () => setTimeout(atualizarBotaoRemover));
 
     $("#btnRemover").on("click", async () => {
         const ids = tabela.column(0).checkboxes.selected().toArray().join(",");
         if (!ids) return;
 
-        // A API devolve o motivo (403 com o caminho da permissão, 409 com os vínculos)
+        // A API devolve o motivo (403 com o caminho da permissão, 409 com os grupos que têm colaboradores)
         const resultado = await api_requisicao("DELETE", "/grupo_usuario/" + ids);
         if (!resultado.ok) {
             avisarErroApi(resultado, "Não foi possível remover");
@@ -96,7 +146,11 @@ $(function () {
         e.preventDefault();
         const formato = $(this).data("formato");
         const [coluna, direcao] = tabela.order()[0] || [2, "asc"];
-        const params = new URLSearchParams({ ...lerFiltros(), ordem: ORDENACAO[coluna] || "descricao", direcao });
+        const filtros = lerFiltros();
+        // Planilha e CSV saem com as colunas e a ordem da grid do usuário; o PDF mantém o layout do relatório
+        const extras = { colunas: colunasGrid.atuais.join(",") };
+        if (filtros.avancado) extras.avancado_texto = filtroAvancado.descricao();
+        const params = new URLSearchParams({ ...filtros, ...extras, ordem: ordenacao[coluna] || "descricao", direcao });
         const url = `${window.base_url || ""}/general/user_groups/exportar/${formato}?${params}`;
 
         abrirExportacao({ url, formato, tabela, titulo: $(".tela-cabecalho h1").first().text().trim() });

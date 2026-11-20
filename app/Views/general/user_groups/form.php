@@ -2,9 +2,11 @@
 
 <?= $this->section('content') ?>
 <?php
+// permissions: "Permissões de Acesso" do menu de contexto (407.06) — só a árvore é editável, sem precisar de Alterar (407.03)
+$soPermissoes = $method == 'permissions';
 $leitura = $method == 'view';
-$bloqueio = $leitura ? 'disabled' : '';
-$titulo = ['create' => empty($origem) ? 'Novo grupo de usuários' : 'Duplicar grupo de usuários', 'edit' => 'Editar grupo de usuários', 'view' => 'Grupo de usuários'][$method] ?? 'Grupo de usuários';
+$bloqueio = $leitura || $soPermissoes ? 'disabled' : '';
+$titulo = ['create' => empty($origem) ? 'Novo grupo de usuários' : 'Duplicar grupo de usuários', 'edit' => 'Editar grupo de usuários', 'view' => 'Grupo de usuários', 'permissions' => 'Permissões de acesso do grupo'][$method] ?? 'Grupo de usuários';
 // Sem a permissão "Permissões de Acesso" (407.06) a árvore fica só para consulta
 $editaPermissoes = !$leitura && $permissoes['pode_permissoes'];
 ?>
@@ -26,7 +28,7 @@ $editaPermissoes = !$leitura && $permissoes['pode_permissoes'];
 <div class="content tela">
     <div class="container-fluid">
         <form id="form-grupo" novalidate onsubmit="return false" data-edita-permissoes="<?= $editaPermissoes ? 1 : 0 ?>">
-            <?php if ($method == 'view' || $method == 'edit'): ?>
+            <?php if ($method == 'view' || $method == 'edit' || $soPermissoes): ?>
                 <input type="hidden" name="id" id="id" value="<?= esc($id) ?>">
             <?php endif ?>
             <?php if (!empty($origem)): ?>
@@ -70,7 +72,10 @@ $editaPermissoes = !$leitura && $permissoes['pode_permissoes'];
                 </div>
                 <div class="card-body pb-2">
                     <p class="ajuda mb-2">
-                        <?php if ($editaPermissoes): ?>
+                        <?php if ($soPermissoes): ?>
+                            Escolha um item na árvore e marque o que o grupo pode fazer, ou copie as permissões de outro grupo. As permissões do grupo
+                            só passam para os colaboradores do grupo quando você marca "Atualizar também os colaboradores do grupo" ao salvar.
+                        <?php elseif ($editaPermissoes): ?>
                             Escolha um item na árvore e marque o que o grupo pode fazer, ou copie as permissões de outro grupo.
                         <?php elseif (!$leitura): ?>
                             Seu usuário não tem a permissão "Permissões de Acesso" (407.06): as permissões do grupo ficam só para consulta.
@@ -89,8 +94,18 @@ $editaPermissoes = !$leitura && $permissoes['pode_permissoes'];
             <?php endif ?>
 
             <div class="barra-acoes">
-                <?php if ($leitura): ?>
+                <?php if ($soPermissoes): ?>
+                    <a href="<?= base_url('general/user_groups') ?>" class="btn btn-outline-secondary">Cancelar</a>
+                    <!-- Como no desktop ao fechar a tela de permissões do grupo: trocar as permissões dos colaboradores do grupo
+                         pelas do grupo. Só supervisor (mesma regra de Colaboradores > Permissões de acesso); a API confere. -->
+                    <div class="custom-control custom-checkbox mx-2 align-self-center" <?= $eh_supervisor ? '' : 'data-sem-permissao="' . esc('Somente um supervisor pode atualizar as permissões de acesso dos colaboradores do grupo.', 'attr') . '"' ?>>
+                        <input type="checkbox" class="custom-control-input" id="atualizar_colaboradores" <?= $eh_supervisor ? '' : 'disabled' ?>>
+                        <label class="custom-control-label" for="atualizar_colaboradores">Atualizar também os colaboradores do grupo <span class="text-muted" id="qtd_colaboradores_barra"></span></label>
+                    </div>
+                    <button type="button" id="btn_salvar" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Salvar permissões</button>
+                <?php elseif ($leitura): ?>
                     <a href="<?= base_url('general/user_groups') ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i> Voltar</a>
+                    <a <?= bloqueio_permissao('407.06') ?> href="<?= base_url('general/user_groups/permissions/' . $id) ?>" class="btn btn-outline-primary" title="Permissões de acesso do grupo e dos colaboradores do grupo"><i class="fas fa-user-lock mr-1"></i> Permissões</a>
                     <a <?= bloqueio_permissao(['407.02', '407.06']) ?> href="<?= base_url('general/user_groups/create?origem=' . urlencode($id)) ?>" class="btn btn-outline-primary" title="Novo grupo com as mesmas permissões"><i class="fas fa-copy mr-1"></i> Duplicar</a>
                     <a <?= bloqueio_permissao('407.03') ?> href="<?= base_url('general/user_groups/edit/' . $id) ?>" class="btn btn-primary"><i class="fas fa-pen mr-1"></i> Editar</a>
                 <?php else: ?>

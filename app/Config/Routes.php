@@ -280,6 +280,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('user_groups/create', 'User_groups::create');
         $routes->get('user_groups/edit/(:num)', 'User_groups::edit/$1');
         $routes->get('user_groups/view/(:num)', 'User_groups::view/$1');
+        $routes->get('user_groups/permissions/(:num)', 'User_groups::permissions/$1');
         $routes->get('user_groups/exportar/(:alpha)', 'User_groups::exportar/$1');
 
         $routes->get('collaborators', 'Collaborators::index');

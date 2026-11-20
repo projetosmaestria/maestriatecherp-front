@@ -4,14 +4,14 @@
 
 <div class="content-header">
     <div class="container-fluid">
-        <div class="tela-cabecalho">
-            <h1>Grupos de usuários</h1>
+        <header class="tela-cabecalho">
+            <div class="tn-titulo">
+                <h1>Grupos de usuários</h1>
+                <p>Modelos de permissões de acesso para aplicar aos colaboradores de uma mesma função.</p>
+            </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-cadastro-de-grupos-de-usuarios', 'o cadastro de grupos de usuários') ?>
-                <button type="button" class="btn btn-outline-danger" <?= $permissoes['pode_excluir'] ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao('407.04') ?>>
-                    <i class="fas fa-trash-alt mr-1"></i> Remover selecionados
-                </button>
-                <div class="btn-group">
+                <div class="btn-group tn-exportar">
                     <button <?= bloqueio_permissao('407.05') ?> type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
                         <i class="fas fa-file-export mr-1"></i> Exportar
                     </button>
@@ -22,18 +22,21 @@
                         <a class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
                     </div>
                 </div>
-                <a <?= bloqueio_permissao('407.02') ?> href="<?= base_url('general/user_groups/create') ?>" class="btn btn-primary">
+                <a <?= bloqueio_permissao('407.02') ?> href="<?= base_url('general/user_groups/create') ?>" class="btn btn-primary tn-novo">
                     <i class="fas fa-plus mr-1"></i> Novo grupo
                 </a>
             </div>
-        </div>
+        </header>
     </div>
 </div>
 
-<div class="content tela" <?= bloqueio_permissao('407.03', 'data-aviso-alterar') ?> data-pode-excluir="<?= $permissoes['pode_excluir'] ? 1 : 0 ?>" <?= bloqueio_permissao(['407.02', '407.06'], 'data-aviso-duplicar') ?>>
+<!-- data-aviso-*: sem a permissão, o item aparece e o clique mostra o aviso (linkPermitido / Mais ações) -->
+<div class="content tela" <?= bloqueio_permissao('407.03', 'data-aviso-alterar') ?> data-pode-excluir="<?= $permissoes['pode_excluir'] ? 1 : 0 ?>"
+    <?= bloqueio_permissao(['407.02', '407.06'], 'data-aviso-duplicar') ?> <?= bloqueio_permissao('407.06', 'data-aviso-permissoes') ?>
+    <?= bloqueio_permissao('003.01', 'data-aviso-colaboradores') ?>>
     <div class="container-fluid">
-        <div class="card">
-            <div class="card-body pb-2">
+        <section class="card tn-card-filtros" aria-label="Filtros">
+            <div class="card-body">
                 <form id="filtros-grupos" class="tela-filtros" onsubmit="return false" role="search">
                     <div class="form-group filtro-largo">
                         <label for="filtro_texto">Buscar</label>
@@ -44,6 +47,7 @@
                     </div>
                     <div class="form-group">
                         <label for="filtro_ativo">Situação</label>
+                        <!-- data-segmentos: vira seletor segmentado (dist/js/helpers/segmentos.js); o JS da listagem continua lendo este select -->
                         <select id="filtro_ativo" class="form-control" data-segmentos>
                             <option value="S" selected>Ativos</option>
                             <option value="N">Inativos</option>
@@ -52,16 +56,40 @@
                     </div>
                     <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
                     <div class="form-group filtro-botoes">
-                        <button type="button" id="btnLimparFiltros" class="btn btn-light border" title="Limpar filtros">
+                        <div class="btn-group">
+                            <button type="button" id="btnFiltroAvancado" class="btn btn-outline-primary" aria-expanded="false" aria-controls="painel_filtro_avancado"
+                                title="Combine condições com qualquer campo do grupo, inclusive os que não aparecem na grid">
+                                <i class="fas fa-sliders-h mr-1"></i> Filtro avançado <span class="badge badge-primary fa-qtd d-none"></span>
+                            </button>
+                            <button type="button" class="btn btn-outline-primary dropdown-toggle dropdown-toggle-split" data-toggle="dropdown" aria-expanded="false" title="Filtros salvos e prontos">
+                                <span class="sr-only">Filtros salvos</span>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-right" id="menu_filtros_salvos"></div>
+                        </div>
+                        <button type="button" id="btnColunasGrid" class="btn btn-outline-secondary" title="Escolher as colunas da grid (vale só para você)">
+                            <i class="fas fa-columns mr-1"></i> Colunas
+                        </button>
+                        <button type="button" id="btnLimparFiltros" class="btn btn-light border" title="Limpar todos os filtros">
                             <i class="fas fa-eraser mr-1"></i> Limpar
                         </button>
                     </div>
                 </form>
+                <div id="painel_filtro_avancado" class="filtro-avancado"></div>
+                <div id="etiquetas_filtro_avancado" class="fa-etiquetas d-none"></div>
             </div>
-            <div class="card-body pt-0">
+        </section>
+
+        <section class="card tn-card-grid" aria-label="Grupos de usuários">
+            <div class="card-body">
+                <!-- Ações sobre os grupos marcados na primeira coluna da grid -->
+                <div class="d-flex flex-wrap align-items-center justify-content-end px-3 pt-2 mb-2">
+                    <button type="button" class="btn btn-sm btn-outline-danger tn-remover" <?= $permissoes['pode_excluir'] ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao('407.04') ?>>
+                        <i class="fas fa-trash-alt mr-1"></i> Remover selecionados
+                    </button>
+                </div>
                 <div id="datatable-list-user_groups"></div>
             </div>
-        </div>
+        </section>
     </div>
 </div>
 
@@ -69,7 +97,7 @@
     <?= $this->section('delete_content') ?>
     <div class="row col-sm-12">
         <p class="mb-2">Remover definitivamente o(s) grupo(s) selecionado(s) e as permissões dele(s)?</p>
-        <p class="text-muted small mb-0">Grupos com colaboradores não podem ser removidos; nesses casos, inative o cadastro. As permissões já copiadas para os colaboradores não são alteradas.</p>
+        <p class="text-muted small mb-0">Grupos com colaboradores não podem ser removidos: se algum dos selecionados estiver em uso, nenhum é removido; nesses casos, inative o cadastro. As permissões já copiadas para os colaboradores não são alteradas.</p>
     </div>
     <?= $this->endSection() ?>
     <?= $this->include('includes/modals/delete') ?>

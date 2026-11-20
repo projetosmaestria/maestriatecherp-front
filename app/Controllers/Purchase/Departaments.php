@@ -72,8 +72,13 @@ class Departaments extends BaseController
             '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
             '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
             '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
-            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js'
+            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js',
+            '/plugins/select2/js/select2.full.min.js',
+            '/plugins/select2/js/i18n/pt-BR.js'
         );
+        // Filtro avançado: escolha de campos e valores com busca (select2)
+        $this->styles[] = '/plugins/select2/css/select2.min.css';
+        $this->styles[] = '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css';
         $this->scripts_m[] = '/dist/js/purchase/departaments/index.js';
         $this->context['pode_excluir'] = has_permission(self::PERMISSAO_EXCLUIR);
         return $this->tela('purchase/departaments/index');
@@ -121,17 +126,24 @@ class Departaments extends BaseController
 
         $g = fn($c) => trim((string) $this->request->getGet($c));
         $ativo = in_array($g('ativo'), ['S', 'N', ''], true) ? $g('ativo') : 'S';
-        $ordem = in_array($g('ordem'), self::ORDENACOES, true) ? $g('ordem') : 'descricao';
+        // Ordem: os campos fixos ou uma das colunas escolhidas na grid (a API confere pelo catálogo)
+        $colunas = preg_match('/^[a-z_,]+$/', $g('colunas')) ? $g('colunas') : '';
+        $ordem = in_array($g('ordem'), self::ORDENACOES, true) || in_array($g('ordem'), explode(',', $colunas), true) ? $g('ordem') : 'descricao';
         $direcao = $g('direcao') === 'desc' ? 'desc' : 'asc';
 
         $resposta = $this->curl->request('GET', 'departamento/', [
             'http_errors' => false,
-            'query' => [
+            'timeout' => 120,
+            'query' => array_filter(['avancado' => $g('avancado'), 'colunas' => $colunas], fn($v) => $v !== '') + [
                 'texto' => $g('texto'), 'ativo' => $ativo,
                 'offset' => 0, 'limit' => -1, 'ordem' => json_encode([['campo' => $ordem, 'ordem' => $direcao]]),
             ],
         ]);
         $dados = json_decode((string) $resposta->getBody());
+        // Filtro avançado inválido: a API explica o problema
+        if ($resposta->getStatusCode() === 422) {
+            return $this->response->setStatusCode(422)->setBody(strip_tags($dados->message ?? 'Filtro avançado inválido.') . ' Volte, ajuste o filtro e exporte de novo.');
+        }
         if ($resposta->getStatusCode() !== 200 || !isset($dados->data)) {
             return $this->response->setStatusCode(502)
                 ->setBody('Não foi possível gerar a exportação de departamentos agora. Volte e tente novamente.');
@@ -142,6 +154,9 @@ class Departaments extends BaseController
         $partes = [['S' => 'Ativos', 'N' => 'Inativos'][$ativo] ?? 'Ativos e inativos'];
         if ($g('texto') !== '') {
             $partes[] = 'Busca: "' . $g('texto') . '"';
+        }
+        if ($g('avancado') !== '') {
+            $partes[] = 'Filtro avançado: ' . ($g('avancado_texto') !== '' ? $g('avancado_texto') : 'aplicado');
         }
         $descricaoFiltros = implode(' · ', $partes);
         $situacao = fn($r) => ($r->ativo ?? 'S') === 'N' ? 'Inativo' : 'Ativo';
@@ -164,6 +179,22 @@ class Departaments extends BaseController
                 $situacao($r),
             ], $dados->data);
             return $exportacao->pdf($arquivo, 'Relação de departamentos', $colunas, $linhas, $descricaoFiltros);
+        }
+
+        // Planilha e CSV com as colunas e a ordem que o usuário escolheu na grid
+        if ($colunas !== '') {
+            $linhas = $exportacao->linhasDasColunas('departamentos', explode(',', $colunas), $dados->data, $colunasTexto, [
+                'codigo'       => fn($c) => [['Código', fn($r) => (string) $r->codigo, false]],
+                'departamento' => fn($c) => [['Departamento', fn($r) => (string) $r->descricao, false]],
+                'cor'          => fn($c) => [['Cor', fn($r) => (string) ($r->cor ?? ''), true]],
+                'contagem'     => fn($c) => [[$c->rotulo, fn($r) => (int) ($r->{$c->dado} ?? 0), false]],
+                'data'         => fn($c) => [[$c->rotulo, fn($r) => self::data($r->{$c->dado} ?? null), false]],
+            ]);
+            if ($linhas) {
+                return $formato === 'csv'
+                    ? $exportacao->csv($arquivo, $linhas)
+                    : $exportacao->xlsx($arquivo, 'Departamentos', $linhas, $descricaoFiltros, $colunasTexto, 'C2');
+            }
         }
 
         $linhas = [['Código', 'Departamento', 'Cor', 'Colaboradores', 'Data de cadastro', 'Situação']];
