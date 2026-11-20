@@ -57,7 +57,7 @@ async function produtos(e) {
         $m.find(".modal-body").html(`
             <div class="tela-resumo mb-2">${lista.length.toLocaleString("pt-BR")} produto${lista.length === 1 ? "" : "s"}</div>
             ${tabela([["Produto"], [""], ["Mínimo", true], ["Máximo", true], ["Saldo no setor", true]], linhas, "Nenhum produto neste endereço.")}
-            <p class="ajuda mt-2 mb-0">Mínimo, máximo e saldo na unidade base do produto. O saldo é o do setor de estoque da área. "Principal" é o endereço preferido do produto neste setor de estoque.</p>`);
+            <p class="ajuda mt-2 mb-0">Mínimo, máximo e saldo na unidade base do produto. O saldo é o do setor de estoque da área. "Principal" é o endereço mostrado na separação de pedidos e gravado como local do produto neste setor de estoque (sem principal, vale o primeiro pelo nome).</p>`);
     } catch (r) {
         falhou($m, r);
     }

@@ -242,7 +242,7 @@ async function enderecos(p) {
         const e = v.enderecamento || {};
         return `<tr${v.principal === "S" ? ' class="table-primary"' : ""}>
             <td><a href="${base()}/purchase/addressing/view/${encodeURIComponent(e.codigo)}" class="grid-titulo">${escapar(e.nome)}</a>
-                ${v.principal === "S" ? ' <span class="badge badge-primary" title="Endereço preferido do produto no setor de estoque">Principal</span>' : ""}
+                ${v.principal === "S" ? ' <span class="badge badge-primary" title="Endereço principal: o mostrado na separação de pedidos e gravado como local do produto no setor de estoque">Principal</span>' : ""}
                 ${e.ativo === false ? ' <span class="badge badge-secondary">Inativo</span>' : ""}
                 <div class="grid-subtitulo">${escapar([e.area_descricao, e.setor_descricao].filter(Boolean).join(" / "))}</div></td>
             <td class="text-right grid-numero">${q(v.qtd_minima)}</td>
@@ -252,7 +252,7 @@ async function enderecos(p) {
     $m.find(".modal-body").html(`
         <div class="tela-resumo mb-2">${lista.length.toLocaleString("pt-BR")} endereço${lista.length === 1 ? "" : "s"}</div>
         ${tabela([["Endereço"], ["Mínimo", 1], ["Máximo", 1]], linhas, "O produto não está em nenhum endereço das empresas liberadas para você.")}
-        <p class="ajuda mt-2 mb-0">Mínimo e máximo na unidade base do produto. O principal é o endereço preferido do produto no setor de estoque; para vincular o produto ou trocar o principal, abra o endereço em Compras &gt; Estoque &gt; Endereços.</p>`);
+        <p class="ajuda mt-2 mb-0">Mínimo e máximo na unidade base do produto. O principal é o endereço mostrado na separação de pedidos e gravado como local do produto no setor de estoque (sem principal, vale o primeiro pelo nome); para vincular o produto ou trocar o principal, abra o endereço em Compras &gt; Estoque &gt; Endereços.</p>`);
 }
 
 async function lotes(p) {

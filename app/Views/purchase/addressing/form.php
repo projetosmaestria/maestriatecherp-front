@@ -116,8 +116,9 @@ $titulo = ['create' => 'Novo endereço', 'edit' => 'Editar endereço', 'view' =>
                     <div class="list-group list-group-flush" id="lista_produtos"></div>
                     <p class="ajuda mb-0 mt-2" id="produtos_vazio">Nenhum produto neste endereço.</p>
                     <p class="ajuda mb-0 mt-2">Mínimo, máximo e saldo na unidade base do produto; o saldo é o do setor de estoque da área.
-                        <b>Principal</b>: o endereço preferido do produto neste setor de estoque (quando o produto está em mais de um);
-                        marcar aqui desmarca o principal do produto nos outros endereços do mesmo setor de estoque.</p>
+                        <b>Principal</b>: o endereço mostrado na separação de pedidos e gravado como local do produto neste setor de estoque
+                        (sem principal, vale o primeiro pelo nome); marcar aqui desmarca o principal do produto nos outros endereços do mesmo
+                        setor de estoque.</p>
                 </div>
             </div>
 

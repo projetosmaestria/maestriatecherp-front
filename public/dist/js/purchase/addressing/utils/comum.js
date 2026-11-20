@@ -44,19 +44,16 @@ export async function reposicoesDoEndereco(id, situacao = "P", limit = 50) {
 }
 
 /**
- * Saldo de cada produto no setor de estoque (prod_setor; o fator 0 vale 1), em { produto: saldo }.
- * Produto sem linha no setor fica com 0. Consulta no máximo `limite` produtos (a prévia não precisa de todos).
+ * Saldo de cada produto no setor de estoque (prod_setor; o fator 0 vale 1), em { produto: saldo }, numa consulta só
+ * (GET /prod_setor/saldos: produto sem linha no setor vem com 0, sem erro). Consulta no máximo `limite` produtos (a
+ * prévia não precisa de todos). Falha na consulta: devolve vazio (a tela mostra "—" no saldo).
  */
 export async function saldosNoSetor(produtos, setorEstoque, limite = 40) {
-    const saldos = {};
-    if (!setorEstoque) return saldos;
     const lista = [...new Set(produtos.map(Number).filter(Boolean))].slice(0, limite);
-    await Promise.all(lista.map(async (p) => {
-        const r = await api_get(`/prod_setor/find/${p}/${setorEstoque}`, {}).catch(() => null);
-        const d = r && r.data;
-        saldos[p] = d ? (Number(d.estoque) || 0) * (Number(d.fator_qtde) > 0 ? Number(d.fator_qtde) : 1) : 0;
-    }));
-    return saldos;
+    if (!setorEstoque || !lista.length) return {};
+    const r = await api_get("/prod_setor/saldos", { setor: setorEstoque, produtos: lista.join(",") }).catch(() => null);
+    const dados = r && typeof r === "object" && r.data && typeof r.data === "object" ? r.data : {};
+    return Object.fromEntries(lista.filter((p) => dados[p] !== undefined).map((p) => [p, Number(dados[p]) || 0]));
 }
 
 /**

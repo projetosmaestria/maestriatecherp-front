@@ -39,7 +39,7 @@ function blocoProdutos(e) {
         const minimo = Number(v.qtd_minima) || 0;
         const abaixo = saldo !== undefined && minimo > 0 && saldo < minimo;
         return `<li class="mb-2">
-            <div class="grid-titulo">${escapar(nome)} ${v.principal === "S" ? '<span class="badge badge-primary" title="Endereço preferido do produto neste setor de estoque">Principal</span>' : ""}</div>
+            <div class="grid-titulo">${escapar(nome)} ${v.principal === "S" ? '<span class="badge badge-primary" title="Endereço principal: o mostrado na separação de pedidos e gravado como local do produto neste setor de estoque">Principal</span>' : ""}</div>
             <div class="grid-subtitulo">Mín. ${quantidade(v.qtd_minima)} · Máx. ${quantidade(v.qtd_maxima)}${saldo === undefined ? "" : ` · <span class="${abaixo ? "text-danger" : ""}" title="Saldo no setor de estoque ${escapar(e.setor_estoque_nome || "")}">saldo ${quantidade(saldo)}${abaixo ? " (abaixo do mínimo)" : ""}</span>`}</div>
         </li>`;
     }).join("");
