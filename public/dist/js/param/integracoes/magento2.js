@@ -1,0 +1,346 @@
+import { api_get } from "../../helpers/api/get.js";
+import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
+import { iniciarHistorico } from "../../helpers/historico.js";
+import { buscarColaborador, textoColaborador } from "../../helpers/buscas/colaborador.js";
+import { buscarFornecedor, textoFornecedor } from "../../helpers/buscas/fornecedor.js";
+
+/*
+ * Parâmetros e Configurações > Integrações > Magento 2 — página única no padrão de formulário (molde: XKEYchat).
+ * Empresas: as liberadas ao usuário com o Magento 2 ativado na Loja de integrações (GET /integracoes/ativas).
+ * Grava em PUT /integracao/magento2/empresa/:id e o de-para em PUT .../pagamentos; "Testar conexão" (POST
+ * /integracao/magento2/testar); "Sincronizar pedidos" (POST .../sincronizar, 433.69); log em GET .../log.
+ * Token e chaves OAuth nunca voltam da API: em branco, mantêm os atuais.
+ * As datas da loja estão em UTC: a tela mostra e grava no horário local.
+ */
+
+let empresa = null;
+let atual = null;
+let alterado = false;
+let metodosAlterados = false;
+const listas = { tipos: [], formas: [] };
+let logOffset = 0;
+
+const escapar = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const base = () => window.base_url || "";
+const p2 = (n) => String(n).padStart(2, "0");
+// "AAAA-MM-DD HH:MM:SS" em UTC → Date local
+const deUtc = (v) => (v ? new Date(`${String(v).replace(" ", "T")}Z`) : null);
+const dataHoraBr = (d) => (d ? `${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}` : "");
+const paraCampoLocal = (d) => (d ? `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}` : "");
+const localParaUtc = (v) => (v ? new Date(v).toISOString().slice(0, 19).replace("T", " ") : null);
+const bloqueado = (sel) => $(sel).is("[data-sem-permissao]");
+
+function estado(c) {
+    let selo;
+    if (!c.configurado) selo = '<span class="badge badge-secondary">Não configurado</span>';
+    else if (c.ativo !== "S") selo = '<span class="badge badge-secondary">Desligado</span>';
+    else if (!c.acesso_completo) selo = '<span class="badge badge-warning">Ligado, falta o acesso</span>';
+    else if (c.processado_por !== "WEB") selo = '<span class="badge badge-info">Ligado, pelo SAX desktop</span>';
+    else selo = '<span class="badge badge-success"><i class="fas fa-check mr-1"></i>Ligado, pelo SAX Web</span>';
+    $("#m2_estado").html(selo);
+}
+
+function avisoTrava() {
+    const web = $("input[name=m2_processado]:checked").val() === "WEB";
+    $("#m2_aviso_trava").toggleClass("alert-info", !web).toggleClass("alert-warning", web).html(web
+        ? '<i class="fas fa-exclamation-triangle mr-1"></i><b>Os pedidos desta empresa passam a ser importados pelo SAX Web</b> (a cada 5 minutos e pelo botão "Sincronizar pedidos"). Desligue a importação de pedidos do Magento 2 no SAX desktop desta empresa, para o mesmo pedido não entrar duas vezes.'
+        : '<i class="fas fa-info-circle mr-1"></i>O SAX desktop continua importando os pedidos e enviando os dados. O SAX Web não lê pedidos desta empresa.');
+}
+
+function opcoes(sel, lista, texto, vazio) {
+    $(sel).html(`<option value="">${escapar(vazio)}</option>` + lista.map((x) => `<option value="${x.codigo}">${escapar(texto(x))}</option>`).join(""));
+}
+
+async function carregarListas() {
+    const pegar = (rota, extra = {}) => api_get(rota, { limit: 300, offset: 0, ...extra }).then((r) => (r && Array.isArray(r.data) ? r.data : [])).catch(() => []);
+    const [setores, tabelas, tipos, formas] = await Promise.all([
+        pegar("/setor/", { ativo: "S" }), pegar("/tabela_precos/"), pegar("/tipo_recebimento/", { ativo: "S", ordem: JSON.stringify([{ campo: "nome", ordem: "asc" }]) }), pegar("/forma_pagamento/"),
+    ]);
+    listas.tipos = tipos.filter((t) => !t.filial || Number(t.filial) === Number(empresa));
+    listas.formas = formas.filter((f) => f.ativo !== "N");
+    opcoes("#m2_setor", setores.filter((s) => s.ativo !== "N"), (s) => `${s.codigo} - ${s.nome}`, "1º setor de estoque da integração");
+    opcoes("#m2_tabela", tabelas.filter((t) => t.ativo !== "N"), (t) => `${t.codigo} - ${t.descricao}`, "Nenhuma");
+    opcoes("#m2_tipo_padrao", listas.tipos, (t) => `${t.codigo} - ${t.nome}`, "Escolha");
+    opcoes("#m2_forma_padrao", listas.formas, (f) => `${f.codigo} - ${f.descricao}`, "Nenhuma");
+}
+
+function preencher(c) {
+    atual = c;
+    $("#m2_ativo").prop("checked", c.ativo === "S");
+    $(`input[name=m2_processado][value=${c.processado_por === "WEB" ? "WEB" : "DESKTOP"}]`).prop("checked", true);
+    $("#m2_url").val(c.url || "");
+    $("#m2_autenticacao").val(c.autenticacao || "BEARER").trigger("change");
+    $("#m2_token").val("").attr("placeholder", c.possui_token ? (c.token_do_desktop ? "•••••• o do SAX desktop" : "•••••• configurado") : "Não configurado");
+    for (const k of ["consumer_key", "consumer_secret", "access_token", "token_secret"]) $(`#m2_${k}`).val("").attr("placeholder", c[`possui_${k}`] ? "•••••• configurado" : "Não configurado");
+    if (c.website_id && !$(`#m2_website option[value="${c.website_id}"]`).length) $("#m2_website").append(`<option value="${c.website_id}">Site ${c.website_id}</option>`);
+    $("#m2_website").val(c.website_id ? String(c.website_id) : "");
+    $("#m2_modo_estoque").val(c.modo_estoque || "LEGADO");
+    $("#m2_fonte").val(c.fonte_estoque || "");
+    $("#m2_vendedor").val(c.vendedor_padrao_id || "");
+    $("#m2_vendedor_texto").val(c.vendedor_padrao_id ? `${c.vendedor_padrao_id} - ${c.vendedor_padrao_nome || ""}` : "");
+    $("#m2_transportadora").val(c.transportadora_padrao_id || "");
+    $("#m2_transportadora_texto").val(c.transportadora_padrao_id ? `${c.transportadora_padrao_id} - ${c.transportadora_padrao_nome || ""}` : "");
+    $("#m2_setor").val(c.setor_pedido_id ? String(c.setor_pedido_id) : "");
+    $("#m2_tabela").val(c.tabela_preco_pedido_id ? String(c.tabela_preco_pedido_id) : "");
+    $("#m2_frete").val(c.frete_pedido || "C");
+    $("#m2_atributo").val(c.atributo_documento && c.atributo_documento !== "cpf" ? c.atributo_documento : "");
+    $("#m2_tipo_padrao").val(c.tipo_recebimento_padrao_id ? String(c.tipo_recebimento_padrao_id) : "");
+    $("#m2_forma_padrao").val(c.forma_pagamento_padrao_id ? String(c.forma_pagamento_padrao_id) : "");
+    const ultima = deUtc(c.ultima_leitura_pedidos);
+    $("#m2_ler_desde").val(paraCampoLocal(ultima));
+    $("#m2_ultima_leitura").text(ultima ? dataHoraBr(ultima) : "ainda não lidos");
+    const amb = c.ambiente || {};
+    const avisos = [];
+    if (!amb.chamadas_liberadas) avisos.push("As chamadas a esta loja estão desligadas neste servidor da API (liberação feita pelo suporte da Xkey).");
+    else if (!amb.rotina_agendada) avisos.push("A leitura automática (a cada 5 minutos) está desligada neste servidor: os pedidos só entram pelo botão “Sincronizar pedidos”.");
+    if (amb.cifra_configurada === false) avisos.push("A chave de criptografia das integrações não está configurada no servidor: o token não pode ser gravado. Fale com o suporte da Xkey.");
+    if (c.erro_credenciais) avisos.push(c.erro_credenciais);
+    $("#m2_ambiente").toggleClass("d-none", !avisos.length).html(avisos.map((a) => `<i class="fas fa-info-circle mr-1"></i>${escapar(a)}`).join("<br>"));
+    const cont = c.contagens || {};
+    $("#m2_contagens [data-cont]").each(function () { const v = cont[$(this).data("cont")]; $(this).text(v === undefined || v === null ? "–" : Number(v).toLocaleString("pt-BR")); });
+    estado(c);
+    avisoTrava();
+    alterado = false;
+}
+
+function dadosTela() {
+    const n = (sel) => ($(sel).val() ? Number($(sel).val()) : null);
+    const d = {
+        ativo: $("#m2_ativo").is(":checked") ? "S" : "N", processado_por: $("input[name=m2_processado]:checked").val() || "DESKTOP",
+        url: $("#m2_url").val().trim(), autenticacao: $("#m2_autenticacao").val(), website_id: n("#m2_website"),
+        modo_estoque: $("#m2_modo_estoque").val(), fonte_estoque: $("#m2_fonte").val().trim(),
+        vendedor_padrao_id: n("#m2_vendedor"), transportadora_padrao_id: n("#m2_transportadora"), setor_pedido_id: n("#m2_setor"),
+        tabela_preco_pedido_id: n("#m2_tabela"), frete_pedido: $("#m2_frete").val(), atributo_documento: $("#m2_atributo").val().trim() || "cpf",
+        tipo_recebimento_padrao_id: n("#m2_tipo_padrao"), forma_pagamento_padrao_id: n("#m2_forma_padrao"),
+        ultima_leitura_pedidos: localParaUtc($("#m2_ler_desde").val()),
+    };
+    for (const k of ["token", "consumer_key", "consumer_secret", "access_token", "token_secret"]) { const v = $(`#m2_${k}`).val().trim(); if (v) d[k] = v; }
+    return d;
+}
+
+function validar(d) {
+    const pendencias = [];
+    if (d.url && !/^https?:\/\/\S+/i.test(d.url)) pendencias.push(["m2_url", "Endereço da loja: comece com https://"]);
+    if (d.ativo === "S") {
+        if (!d.url) pendencias.push(["m2_url", "Para ligar, informe o endereço da loja"]);
+        if (d.autenticacao === "BEARER" && !d.token && !(atual && atual.possui_token)) pendencias.push(["m2_token", "Para ligar, informe o token de integração"]);
+        if (d.autenticacao === "OAUTH") {
+            ["consumer_key", "consumer_secret", "access_token", "token_secret"].filter((k) => !d[k] && !(atual && atual[`possui_${k}`]))
+                .forEach((k) => pendencias.push([`m2_${k}`, `Para ligar, informe ${$(`label[for=m2_${k}]`).text()}`]));
+        }
+    }
+    if (d.modo_estoque === "MSI" && !d.fonte_estoque) pendencias.push(["m2_fonte", "Com o estoque MSI, informe a fonte de estoque"]);
+    if (d.processado_por === "WEB") {
+        if (!d.vendedor_padrao_id) pendencias.push(["m2_vendedor_texto", "Para importar pelo SAX Web, escolha o vendedor padrão"]);
+        if (!d.tipo_recebimento_padrao_id) pendencias.push(["m2_tipo_padrao", "Para importar pelo SAX Web, escolha o tipo de recebimento padrão"]);
+    }
+    $("#form_magento2 .is-invalid").removeClass("is-invalid");
+    if (!pendencias.length) return true;
+    pendencias.forEach(([id]) => $("#" + id).addClass("is-invalid"));
+    Swal.fire({ icon: "warning", title: "Revise a integração", html: `<ul class="text-left mb-0">${pendencias.map(([, m]) => `<li>${escapar(m)}</li>`).join("")}</ul>` })
+        .then(() => $("#" + pendencias[0][0]).trigger("focus"));
+    return false;
+}
+
+function mostrarResultado(tipo, html) {
+    $("#m2_resultado_teste").removeClass("d-none alert-success alert-warning alert-danger").addClass(`alert-${tipo}`).html(html);
+}
+
+async function testar() {
+    const d = dadosTela();
+    const $b = $("#btn_m2_testar").prop("disabled", true);
+    mostrarResultado("warning", '<i class="fas fa-spinner fa-spin mr-1"></i> Testando o acesso à loja...');
+    const r = await api_requisicao("POST", "/integracao/magento2/testar", { empresa_id: empresa, ...d });
+    $b.prop("disabled", false);
+    if (!r.ok) return mostrarResultado("danger", `<i class="fas fa-times-circle mr-1"></i> ${escapar((r.dados && r.dados.message) || "Não foi possível testar.")}`);
+    const t = r.dados;
+    if (!t.ok) return mostrarResultado("danger", `<i class="fas fa-times-circle mr-1"></i> ${escapar(t.motivo)}`);
+    const sel = $("#m2_website").val();
+    $("#m2_website").html('<option value="">Todos os sites</option>' + (t.websites || []).map((w) => `<option value="${w.id}">${escapar(w.nome)} (${escapar(w.codigo)})</option>`).join("")).val(sel || "");
+    if (t.msi && $("#m2_modo_estoque").val() !== "MSI") t.avisos = [...(t.avisos || []), `A loja usa várias fontes de estoque (MSI): ${(t.fontes || []).map((f) => f.codigo).join(", ")}.`];
+    mostrarResultado(t.avisos && t.avisos.length ? "warning" : "success", `<i class="fas fa-check-circle mr-1"></i> <b>Conectado.</b> ${(t.websites || []).length} site(s) e ${(t.lojas || []).length} loja(s) encontrados.`
+        + (t.avisos || []).map((a) => `<br><small>${escapar(a)}</small>`).join("")
+        + (alterado ? '<br><small>O teste usou os dados da tela. Clique em <b>Salvar</b> para gravá-los.</small>' : ""));
+    carregarLog(true);
+}
+
+// ------------------------------------------------------------------------------------- de-para de pagamento
+
+function linhaMetodo(m = {}) {
+    const tipo = listas.tipos.map((t) => `<option value="${t.codigo}" ${Number(m.tipo_recebimento_id) === Number(t.codigo) ? "selected" : ""}>${escapar(`${t.codigo} - ${t.nome}`)}</option>`).join("");
+    const forma = listas.formas.map((f) => `<option value="${f.codigo}" ${Number(m.forma_pagamento_id) === Number(f.codigo) ? "selected" : ""}>${escapar(`${f.codigo} - ${f.descricao}`)}</option>`).join("");
+    return `<tr>
+        <td><input type="text" class="form-control form-control-sm m-metodo" maxlength="100" value="${escapar(m.metodo || "")}" placeholder="pagarme_creditcard" aria-label="Método da loja"></td>
+        <td><input type="text" class="form-control form-control-sm m-descricao" maxlength="100" value="${escapar(m.descricao || "")}" aria-label="Descrição"></td>
+        <td><select class="form-control form-control-sm m-tipo" aria-label="Tipo de recebimento"><option value="">Escolha</option>${tipo}</select></td>
+        <td><select class="form-control form-control-sm m-forma" aria-label="Forma de pagamento"><option value="">Pelo tipo de recebimento</option>${forma}</select></td>
+        <td class="text-right"><button type="button" class="btn btn-sm btn-light border btn-metodo-remover" title="Remover" aria-label="Remover"><i class="fas fa-trash"></i></button></td></tr>`;
+}
+
+async function carregarMetodos() {
+    const r = await api_requisicao("GET", `/integracao/magento2/empresa/${empresa}/pagamentos`);
+    if (!r.ok) return $("#m2_metodos").html('<tr><td colspan="5" class="text-danger">Não foi possível carregar os métodos.</td></tr>');
+    const lista = r.dados.data || [];
+    $("#m2_metodos").html(lista.length ? lista.map(linhaMetodo).join("") : '<tr class="vazio"><td colspan="5" class="text-muted">Nenhum método. Todos os pedidos usam o tipo de recebimento padrão.</td></tr>');
+    const sem = r.dados.metodos_sem_depara || [];
+    $("#m2_sem_depara").toggleClass("d-none", !sem.length).html(sem.length
+        ? `<i class="fas fa-exclamation-triangle mr-1"></i><b>Métodos sem de-para</b> nos pedidos importados (entraram com o tipo padrão): ${sem.map((s) => `<a href="#" class="m-adicionar" data-metodo="${escapar(s.metodo)}">${escapar(s.metodo)}</a> (${s.pedidos})`).join(", ")}. Clique para adicionar.`
+        : "");
+    metodosAlterados = false;
+}
+
+function metodosDaTela() {
+    return $("#m2_metodos tr").not(".vazio").map(function () {
+        const $l = $(this);
+        return { metodo: $l.find(".m-metodo").val().trim(), descricao: $l.find(".m-descricao").val().trim(), tipo_recebimento_id: Number($l.find(".m-tipo").val()) || null, forma_pagamento_id: Number($l.find(".m-forma").val()) || null };
+    }).get().filter((m) => m.metodo || m.tipo_recebimento_id);
+}
+
+function adicionarMetodo(metodo = "") {
+    $("#m2_metodos tr.vazio").remove();
+    $("#m2_metodos").append(linhaMetodo({ metodo }));
+    $("#m2_metodos tr:last .m-tipo").trigger("focus");
+    metodosAlterados = true;
+}
+
+// ------------------------------------------------------------------------------------------- gravação
+
+async function carregar() {
+    const c = await api_requisicao("GET", `/integracao/magento2/empresa/${empresa}`);
+    if (!c.ok) {
+        $("#m2_estado").html('<span class="badge badge-danger">Erro ao carregar</span>');
+        return avisarErroApi(c, "Não foi possível carregar a integração");
+    }
+    preencher(c.dados);
+}
+
+async function salvar() {
+    const d = dadosTela();
+    if (!validar(d)) return;
+    const metodos = metodosDaTela();
+    const semTipo = metodos.filter((m) => !m.tipo_recebimento_id || !m.metodo);
+    if (semTipo.length) return Swal.fire({ icon: "warning", title: "Revise os métodos de pagamento", text: "Informe o método da loja e o tipo de recebimento em todas as linhas (ou remova a linha)." });
+    if (d.processado_por === "WEB" && atual && atual.processado_por !== "WEB") {
+        const c = await Swal.fire({
+            icon: "warning", title: "Importar os pedidos pelo SAX Web?", showCancelButton: true, confirmButtonText: "Sim, pelo SAX Web", cancelButtonText: "Voltar",
+            html: "A partir de agora o SAX Web lê os pedidos desta loja. <b>Desligue a importação de pedidos do Magento 2 desta empresa no SAX desktop</b>, para o mesmo pedido não entrar duas vezes.",
+        });
+        if (!c.isConfirmed) return;
+    }
+    const $b = $("#btn_m2_salvar").prop("disabled", true);
+    const r = await api_requisicao("PUT", `/integracao/magento2/empresa/${empresa}`, d);
+    if (!r.ok) { $b.prop("disabled", false); return avisarErroApi(r, "Não foi possível salvar a integração"); }
+    if (metodosAlterados) {
+        const p = await api_requisicao("PUT", `/integracao/magento2/empresa/${empresa}/pagamentos`, { metodos });
+        if (!p.ok) { $b.prop("disabled", false); return avisarErroApi(p, "A conexão foi salva, mas os métodos de pagamento não"); }
+    }
+    $b.prop("disabled", false);
+    toastr.success("Integração Magento 2 salva.");
+    await carregar();
+    carregarMetodos();
+    fetch(`${base()}/param/integracoes/menu/renovar`, { method: "POST", credentials: "same-origin" }).catch(() => null);
+}
+
+async function sincronizar() {
+    if (alterado || metodosAlterados) return Swal.fire({ icon: "info", title: "Salve antes", text: "Há alterações não salvas. Salve a integração antes de sincronizar os pedidos." });
+    const $b = $("#btn_sincronizar").prop("disabled", true).html('<i class="fas fa-spinner fa-spin mr-1"></i> Sincronizando...');
+    const r = await api_requisicao("POST", `/integracao/magento2/empresa/${empresa}/sincronizar`, {});
+    $b.prop("disabled", false).html('<i class="fas fa-sync-alt mr-1"></i> Sincronizar pedidos');
+    if (!r.ok) return avisarErroApi(r, "Não foi possível sincronizar os pedidos");
+    const m = r.dados.mensagens || [];
+    const ver = await Swal.fire({
+        icon: r.dados.com_erro ? "warning" : "success", title: "Pedidos sincronizados", showCancelButton: true, confirmButtonText: "Ver os pedidos", cancelButtonText: "Fechar",
+        html: `${escapar(r.dados.message)}${m.length ? `<ul class="text-left small mt-2">${m.slice(0, 10).map((x) => `<li>${escapar(x)}</li>`).join("")}</ul>` : ""}`,
+    });
+    if (ver.isConfirmed) location.href = `${base()}/param/integracoes/magento2/pedidos`;
+    carregar();
+    carregarLog(true);
+}
+
+// ----------------------------------------------------------------------------------------------- log
+
+async function carregarLog(doInicio) {
+    if (doInicio) { logOffset = 0; $("#m2_log").empty(); }
+    const r = await api_requisicao("GET", `/integracao/magento2/empresa/${empresa}/log?offset=${logOffset}&limit=25${$("#m2_log_erros").is(":checked") ? "&erros=1" : ""}`);
+    if (!r.ok) return $("#m2_log").html('<tr><td colspan="4" class="text-muted">Sem acesso ao log.</td></tr>');
+    const lista = r.dados.data || [];
+    $("#m2_log").append(lista.map((l) => `<tr>
+        <td class="text-nowrap">${dataHoraBr(new Date(String(l.data).replace(" ", "T")))}</td>
+        <td><span class="grid-numero">${escapar(l.metodo)} ${escapar(l.rota)}</span>${l.origem ? `<div class="grid-subtitulo">${escapar(l.origem)}${l.tentativa > 1 ? ` · tentativa ${l.tentativa}` : ""}</div>` : ""}</td>
+        <td>${l.erro ? `<span class="badge badge-danger">${l.status || "sem resposta"}</span> <span class="small">${escapar(l.resumo || "")}</span>` : `<span class="badge badge-success">${l.status}</span>`}</td>
+        <td class="text-right text-nowrap">${(Number(l.duracao_ms) / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} s</td></tr>`).join(""));
+    if (!$("#m2_log tr").length) $("#m2_log").html('<tr><td colspan="4" class="text-muted">Nenhuma chamada registrada.</td></tr>');
+    logOffset += lista.length;
+    $("#m2_log_total").text(`${Number(r.dados.total).toLocaleString("pt-BR")} chamada(s)`);
+    $("#btn_log_mais").toggleClass("d-none", logOffset >= Number(r.dados.total));
+}
+
+// ---------------------------------------------------------------------------------------------- início
+
+function semEmpresa(titulo, texto) {
+    $("#form_magento2").addClass("d-none");
+    $("#sem_empresa_titulo").text(titulo);
+    $("#sem_empresa_texto").text(texto);
+    $("#m2_sem_empresa").removeClass("d-none");
+}
+
+async function iniciar() {
+    const pedida = $("#empresa_inicial").val();
+    const r = await api_requisicao("GET", "/integracoes/ativas");
+    if (!r.ok) {
+        semEmpresa("Não foi possível carregar", "Não foi possível consultar as empresas com o Magento 2 ativado. Tente novamente em instantes.");
+        return avisarErroApi(r, "Não foi possível carregar");
+    }
+    const item = (r.dados.data || []).find((i) => i.chave === "magento2");
+    const empresas = item ? item.empresas : [];
+    if (!empresas.length) return semEmpresa("O Magento 2 não está ativado", "Nenhuma empresa liberada para você tem o Magento 2 ativado. Ative-o na Loja de integrações para configurá-lo aqui.");
+    const escolhida = empresas.find((e) => String(e.codigo) === String(pedida)) || (pedida ? null : empresas[0]);
+    if (!escolhida) {
+        $("#sem_empresa_loja").attr("href", `${base()}/param/integracoes/loja/${encodeURIComponent(pedida)}`);
+        return semEmpresa("O Magento 2 não está ativado para esta empresa", `A empresa ${pedida} não tem o Magento 2 ativado ou não está liberada para você.`);
+    }
+    empresa = escolhida.codigo;
+    $("#m2_empresa").html(empresas.map((e) => `<option value="${e.codigo}">${e.codigo} - ${escapar(e.nome)}</option>`).join("")).val(String(empresa))
+        .prop("disabled", empresas.length < 2)
+        .on("change", function () { location.href = `${base()}/param/integracoes/magento2/${encodeURIComponent($(this).val())}`; });
+    $("#btn_voltar").attr("href", `${base()}/param/integracoes/loja/${encodeURIComponent(empresa)}`);
+    $("#btn_pedidos").attr("href", `${base()}/param/integracoes/magento2/pedidos?empresa=${encodeURIComponent(empresa)}`);
+    try { history.replaceState(null, "", `${base()}/param/integracoes/magento2/${empresa}`); } catch (e) { /* endereço de outra origem (ex.: acesso por IP) */ }
+    $("#form_magento2").removeClass("d-none");
+
+    $("#form_magento2").on("input change", ".campo-m2", () => { alterado = true; });
+    $("#m2_autenticacao").on("change", function () {
+        const oauth = $(this).val() === "OAUTH";
+        $("#m2_bloco_oauth").toggleClass("d-none", !oauth);
+        $("#m2_bloco_bearer").toggleClass("d-none", oauth);
+    });
+    $("input[name=m2_processado]").on("change", avisoTrava);
+    $("#btn_vendedor").on("click", () => buscarColaborador({
+        titulo: "Vendedor padrão dos pedidos da loja",
+        aoSelecionar: (c) => { $("#m2_vendedor").val(c.codigo); $("#m2_vendedor_texto").val(textoColaborador(c)); alterado = true; },
+        aoLimpar: () => { $("#m2_vendedor, #m2_vendedor_texto").val(""); alterado = true; }, temValor: () => !!$("#m2_vendedor").val(),
+    }));
+    $("#btn_transportadora").on("click", () => buscarFornecedor({
+        titulo: "Transportadora padrão",
+        aoSelecionar: (f) => { $("#m2_transportadora").val(f.codigo); $("#m2_transportadora_texto").val(textoFornecedor(f)); alterado = true; },
+        aoLimpar: () => { $("#m2_transportadora, #m2_transportadora_texto").val(""); alterado = true; }, temValor: () => !!$("#m2_transportadora").val(),
+    }));
+    $("#btn_m2_testar").on("click", testar);
+    $("#btn_m2_salvar").on("click", salvar);
+    $("#btn_sincronizar").on("click", () => { if (!bloqueado("#btn_sincronizar")) sincronizar(); });
+    $("#btn_metodo_novo").on("click", () => { if (!bloqueado("#btn_metodo_novo")) adicionarMetodo(); });
+    $("#m2_metodos").on("click", ".btn-metodo-remover", function () { $(this).closest("tr").remove(); metodosAlterados = true; });
+    $("#m2_metodos").on("input change", "input, select", () => { metodosAlterados = true; });
+    $("#m2_sem_depara").on("click", ".m-adicionar", function (e) { e.preventDefault(); adicionarMetodo($(this).data("metodo")); });
+    $("#m2_log_erros").on("change", () => carregarLog(true));
+    $("#btn_log_mais").on("click", () => carregarLog(false));
+    $("#secao_log").one("show.bs.collapse", () => carregarLog(true));
+    window.addEventListener("beforeunload", (e) => { if (alterado || metodosAlterados) { e.preventDefault(); e.returnValue = ""; } });
+
+    await carregarListas();
+    await carregar();
+    carregarMetodos();
+    iniciarHistorico({ tabela: "integracao_magento2", registroId: empresa });
+}
+
+$(iniciar);
