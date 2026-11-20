@@ -8,9 +8,9 @@ import { menuModelo, lembrar } from "./acoes.js";
 const escapar = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const mm = (v) => Number(v || 0).toLocaleString("pt-BR", { maximumFractionDigits: 2 });
 
-export const ORIGENS = { PEDIDO: "Pedido", FATURAMENTO: "Faturamento", CAIXA: "Caixa da separação" };
+export const ORIGENS = { PEDIDO: "Pedido", FATURAMENTO: "Faturamento", CAIXA: "Caixa da separação", ENDERECO: "Endereço do estoque" };
 export const UNIDADES = { DOCUMENTO: "Uma por documento", VOLUME: "Uma por volume", ITEM: "Uma por item", QUANTIDADE: "Uma por unidade" };
-const COR_ORIGEM = { PEDIDO: "primary", FATURAMENTO: "success", CAIXA: "info" };
+const COR_ORIGEM = { PEDIDO: "primary", FATURAMENTO: "success", CAIXA: "info", ENDERECO: "warning" };
 
 export function selos(m) {
     return [

@@ -16,10 +16,10 @@ const base = () => window.base_url || "";
 const num = (v, padrao = 0) => (Number.isFinite(Number(v)) && v !== "" && v !== null ? Number(v) : padrao);
 const arred = (v, casas = 2) => Math.round(v * 10 ** casas) / 10 ** casas;
 const mm = (v) => Number(v || 0).toLocaleString("pt-BR", { maximumFractionDigits: 2 });
-const NOMES = { texto: "Texto", variavel: "Variável", barras: "Código de barras", qrcode: "QR Code", datamatrix: "DataMatrix", imagem: "Imagem", linha: "Linha", retangulo: "Retângulo" };
-const ICONES = { texto: "fa-font", variavel: "fa-code", barras: "fa-barcode", qrcode: "fa-qrcode", datamatrix: "fa-th", imagem: "fa-image", linha: "fa-minus", retangulo: "fa-square" };
+const NOMES = { texto: "Texto", variavel: "Variável", barras: "Código de barras", qrcode: "QR Code", datamatrix: "DataMatrix", imagem: "Imagem", linha: "Linha", retangulo: "Retângulo", seta: "Seta" };
+const ICONES = { texto: "fa-font", variavel: "fa-code", barras: "fa-barcode", qrcode: "fa-qrcode", datamatrix: "fa-th", imagem: "fa-image", linha: "fa-minus", retangulo: "fa-square", seta: "fa-location-arrow" };
 const UNIDADE_AJUDA = {
-    DOCUMENTO: "Uma etiqueta por pedido ou nota, vezes as cópias.",
+    DOCUMENTO: "Uma etiqueta por pedido, nota ou endereço do estoque, vezes as cópias.",
     VOLUME: "Uma por volume (1/3, 2/3…). Sem volumes no documento, a quantidade é informada na geração.",
     ITEM: "Uma por item do documento, vezes as cópias de cada item.",
     QUANTIDADE: "Uma por unidade da quantidade do item (12 peças = 12 etiquetas).",
@@ -253,6 +253,13 @@ function propriedadesDoTipo(e) {
             <div class="ee-linha">${caixa("preenchido", "Preenchido", e.preenchido)}${campo("Cor", `<input type="color" class="form-control" data-prop="cor" value="${escapar(e.cor || "#000000")}">`)}</div>
             <div class="ajuda mb-2">Preenchido de preto + texto branco por cima = faixa invertida.</div>`;
     }
+    if (e.tipo === "seta") {
+        const direcoes = [["{endereco.seta_codigo}", "A do endereço (variável Seta)"], ["C", "Para cima"], ["CD", "Cima e direita"], ["D", "Para a direita"], ["BD", "Baixo e direita"], ["B", "Para baixo"], ["BE", "Baixo e esquerda"], ["E", "Para a esquerda"], ["CE", "Cima e esquerda"]];
+        if (!direcoes.some(([v]) => v === e.valor)) direcoes.unshift([e.valor, e.valor]);
+        return `${campo("Direção", opcoes("valor", direcoes, e.valor))}
+            ${campo("Cor", `<input type="color" class="form-control" data-prop="cor" value="${escapar(e.cor || "#000000")}">`)}
+            <div class="ajuda mb-2">Com "a do endereço", cada etiqueta sai com a seta gravada no cadastro do endereço; endereço sem seta fica sem o desenho. Na diagonal a seta fica um pouco menor para caber inteira.</div>`;
+    }
     return "";
 }
 
@@ -363,6 +370,7 @@ function padraoDo(tipo, extra = {}) {
         imagem: { ...comum, largura: lw(25), altura: lh(12), origem: "logo_empresa", ajuste: "conter" },
         linha: { ...comum, largura: lw(40), altura: 0, espessura: 0.3, cor: "#000000" },
         retangulo: { ...comum, largura: lw(30), altura: lh(15), espessura: 0.3, preenchido: false, raio: 0, cor: "#000000" },
+        seta: { ...comum, largura: lw(12), altura: lh(12), valor: estado.modelo.origem === "ENDERECO" ? "{endereco.seta_codigo}" : "C", cor: "#000000" },
     };
     return { id: novoId(tipo), tipo, ...modelos[tipo], ...extra };
 }
@@ -626,11 +634,11 @@ function corpoPrevia(extra = {}) {
 
 async function previaDocumento() {
     const origem = estado.modelo.origem;
-    const rotulo = origem === "FATURAMENTO" ? "Código da nota (o código interno que aparece em Faturamentos > Ver)" : "Número do pedido";
+    const rotulo = origem === "FATURAMENTO" ? "Código da nota (o código interno que aparece em Faturamentos > Ver)" : origem === "ENDERECO" ? "Código do endereço (coluna Cód. em Compras > Estoque > Endereços)" : "Número do pedido";
     const r = await Swal.fire({ title: "Prévia com um documento real", input: "number", inputLabel: rotulo, inputAttributes: { min: 1 }, showCancelButton: true, confirmButtonText: "Gerar prévia", cancelButtonText: "Cancelar", confirmButtonColor: "#375265", inputValidator: (v) => (!(Number(v) > 0) ? "Informe o código" : undefined) });
     if (!r.isConfirmed) return;
     // Volume: sem volumes no documento, a prévia usa 1
-    previaModelo(corpoPrevia({ registro: Number(r.value) }), `Prévia · ${origem === "FATURAMENTO" ? "nota" : "pedido"} ${r.value}`, midiaAtual());
+    previaModelo(corpoPrevia({ registro: Number(r.value) }), `Prévia · ${{ FATURAMENTO: "nota", ENDERECO: "endereço" }[origem] || "pedido"} ${r.value}`, midiaAtual());
 }
 
 /* ------------------------------------------------------------------ início */

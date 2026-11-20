@@ -3,7 +3,8 @@
  * Segue as regras do PDF da API (api/services/etiquetas/pdf.js): caixa do elemento fica onde foi desenhada e a rotação
  * gira o conteúdo dentro dela; texto com as fontes de mesmas medidas que Helvetica/Times/Courier (Arimo, Tinos,
  * Cousine); "reduzir" diminui a fonte até caber, "cortar" mostra uma linha com reticências. Códigos de barras, QR e
- * DataMatrix são ilustrações (o desenho real sai no "Pré-visualizar PDF").
+ * DataMatrix são ilustrações (o desenho real sai no "Pré-visualizar PDF"). A seta segue o desenho do PDF (mesmos
+ * pontos e ângulos: C 0°, CD 45°, D 90°, BD 135°, B 180°, BE 225°, E 270°, CE 315°).
  */
 
 export const PT_MM = 25.4 / 72;
@@ -66,6 +67,15 @@ function matrizFalsa(valor, lado, qr) {
     return partes.join("");
 }
 
+const ANGULOS_SETA = { C: 0, CD: 45, D: 90, BD: 135, B: 180, BE: 225, E: 270, CE: 315 };
+const TEXTOS_SETA = { CIMA: "C", BAIXO: "B", DIREITA: "D", ESQUERDA: "E", "CIMA E DIREITA": "CD", "CIMA E ESQUERDA": "CE", "BAIXO E DIREITA": "BD", "BAIXO E ESQUERDA": "BE" };
+const PONTOS_SETA = [[0, -0.5], [0.38, -0.08], [0.14, -0.08], [0.14, 0.5], [-0.14, 0.5], [-0.14, -0.08], [-0.38, -0.08]];
+
+function direcaoSeta(valor) {
+    const t = String(valor ?? "").trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+    return ANGULOS_SETA[t] !== undefined ? t : TEXTOS_SETA[t] || "";
+}
+
 /** Conteúdo do elemento numa caixa w × h (mm) com a origem no canto da caixa (sem a rotação). */
 function conteudo(e, valores, w, h, mostrarChaves) {
     if (e.tipo === "texto" || e.tipo === "variavel") {
@@ -104,6 +114,15 @@ function conteudo(e, valores, w, h, mostrarChaves) {
         const fs = Math.min(3, h / 3);
         return `<rect x="0" y="0" width="${w}" height="${h}" fill="#f1f3f5" stroke="#adb5bd" stroke-width="0.2" stroke-dasharray="1 0.6"/>
             <text x="${w / 2}" y="${h / 2 + fs / 3}" font-size="${fs}" text-anchor="middle" fill="#6c757d" font-family="${FONTES.sans}">${e.origem === "arquivo" ? "Imagem" : "Logo da empresa"}</text>`;
+    }
+    if (e.tipo === "seta") {
+        // No modo "variáveis" (sem valores), a seta do endereço aparece para cima
+        const direcao = direcaoSeta(aplicar(e.valor, valores, false)) || (mostrarChaves ? "C" : "");
+        if (!direcao) return "";
+        const angulo = ANGULOS_SETA[direcao];
+        const lado = Math.min(w, h) * (angulo % 90 ? 0.8 : 1);
+        const pontos = PONTOS_SETA.map(([x, y]) => `${(x * lado).toFixed(3)},${(y * lado).toFixed(3)}`).join(" ");
+        return `<g transform="translate(${w / 2} ${h / 2}) rotate(${angulo})"><polygon points="${pontos}" fill="${e.cor || "#000"}"/></g>`;
     }
     if (e.tipo === "retangulo") {
         const r = Number(e.raio) || 0;

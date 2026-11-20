@@ -1,5 +1,6 @@
 import { escapar, base, itensMenu as montarItens, janela, falhou, tabela } from "../../../helpers/acoes_registro.js";
 import { produtosDoEndereco, reposicoesDoEndereco, saldosNoSetor, quantidade, listaReposicao, ligarFinalizar, pedirReposicao } from "./comum.js";
+import { abrirEtiquetasEnderecos } from "./etiquetas.js";
 
 /*
  * Menu "Mais ações" do endereço (linha da grid e rodapé da prévia). O endereçamento não existe no SAX desktop
@@ -8,8 +9,8 @@ import { produtosDoEndereco, reposicoesDoEndereco, saldosNoSetor, quantidade, li
  *   Reposições do endereço    janela com os pedidos (pendentes e finalizados) e "Finalizar" (1039.07)
  *   Vincular produtos         abre a edição na seção "Produtos do endereço" (1039.06)
  *   Pedir reposição           escolhe o produto do endereço e pede a reposição (1039.07)
+ *   Imprimir etiqueta         etiqueta do endereço pelo configurador de etiquetas (1039.05, utils/etiquetas.js)
  *   Abrir área / Abrir setor  cadastro da área (1040.01) e do setor de endereçamento (1041.01)
- * A etiqueta do endereço entra na etapa 4 (configurador de etiquetas) e não aparece no menu até lá.
  * Sem a permissão o item aparece e o clique mostra o aviso (data-aviso-<ação> da .tela); a API confere de novo.
  */
 
@@ -27,6 +28,9 @@ const GRUPOS = [
     ["Ações", [
         ["vincular", "fa-link", "Vincular produtos"],
         ["repor", "fa-bell", "Pedir reposição"],
+    ]],
+    ["Imprimir", [
+        ["etiqueta", "fa-tags", "Imprimir etiqueta"],
     ]],
     ["Abrir", [
         ["abrir_area", "fa-map", "Abrir área"],
@@ -92,6 +96,7 @@ export function ligarAcoesEndereco({ aoAlterar } = {}) {
             case "reposicoes": reposicoes(e, aoAlterar); break;
             case "vincular": location.href = `${base()}/purchase/addressing/edit/${encodeURIComponent(e.codigo)}#produtos`; break;
             case "repor": pedirReposicao({ endereco: e, aoConcluir: aoAlterar }); break;
+            case "etiqueta": abrirEtiquetasEnderecos({ codigos: [e.codigo], descricao: e.nome ? `Endereço ${e.nome}` : "" }); break;
             case "abrir_area":
                 if (e.area_codigo) location.href = `${base()}/purchase/addressing_area/view/${encodeURIComponent(e.area_codigo)}`;
                 else toastr["info"]("Este endereço não tem área.");

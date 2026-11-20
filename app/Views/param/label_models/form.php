@@ -46,7 +46,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
                         <div class="form-group col-12 col-md-6">
                             <label for="nome" class="obrigatorio">Nome</label>
                             <input type="text" class="form-control" id="nome" maxlength="100" autocomplete="off" <?= $bloqueio ?> data-layout>
-                            <div class="ajuda">Único em cada tipo de etiqueta (pedido, faturamento, caixa).</div>
+                            <div class="ajuda">Único em cada tipo de etiqueta (pedido, faturamento, caixa, endereço).</div>
                         </div>
                         <div class="form-group col-12 col-md-6">
                             <label for="descricao">Descrição</label>
@@ -58,6 +58,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
                                 <option value="PEDIDO">Pedidos</option>
                                 <option value="FATURAMENTO">Faturamentos (notas)</option>
                                 <option value="CAIXA">Caixas da separação</option>
+                                <option value="ENDERECO">Endereços do estoque</option>
                             </select>
                             <div class="ajuda">Define as variáveis disponíveis e onde o modelo aparece para gerar.</div>
                         </div>
@@ -171,6 +172,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
                                 <button type="button" class="btn btn-light border" data-novo="imagem" title="Imagem ou logo da empresa"><i class="fas fa-image"></i></button>
                                 <button type="button" class="btn btn-light border" data-novo="linha" title="Linha"><i class="fas fa-minus"></i></button>
                                 <button type="button" class="btn btn-light border" data-novo="retangulo" title="Retângulo (preenchido vira faixa preta)"><i class="far fa-square"></i></button>
+                                <button type="button" class="btn btn-light border" data-novo="seta" title="Seta de direção (ex.: a seta do endereço do estoque)"><i class="fas fa-location-arrow"></i></button>
                             </div>
                             <div class="btn-group btn-group-sm ee-somente-edicao" role="group" aria-label="Desfazer">
                                 <button type="button" class="btn btn-light border" id="ee_desfazer" title="Desfazer (Ctrl+Z)"><i class="fas fa-undo"></i></button>

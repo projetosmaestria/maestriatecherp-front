@@ -34,6 +34,7 @@
 <div class="content tela" <?= $permissoes['pode_alterar'] || $permissoes['pode_vincular'] ? '' : bloqueio_permissao('1039.03', 'data-aviso-alterar') ?>
     <?= bloqueio_permissao('1039.06', 'data-aviso-vincular') ?> <?= bloqueio_permissao('1039.07', 'data-aviso-repor') ?>
     <?= bloqueio_permissao('1040.01', 'data-aviso-abrir_area') ?> <?= bloqueio_permissao('1041.01', 'data-aviso-abrir_setor') ?>
+    <?= bloqueio_permissao('1039.05', 'data-aviso-etiqueta') ?>
     data-pode-excluir="<?= $permissoes['pode_excluir'] ? 1 : 0 ?>">
     <div class="container-fluid">
         <section class="card tn-card-filtros" aria-label="Filtros">
@@ -105,8 +106,12 @@
 
         <section class="card tn-card-grid" aria-label="Endereços">
             <div class="card-body">
-                <!-- Ações sobre os endereços marcados na primeira coluna da grid -->
-                <div class="d-flex flex-wrap align-items-center justify-content-end px-3 pt-2 mb-2">
+                <!-- Ações sobre os endereços marcados na primeira coluna da grid (sem marcados, as etiquetas saem dos filtrados) -->
+                <div class="d-flex flex-wrap align-items-center justify-content-end px-3 pt-2 mb-2" style="gap:.5rem">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="btnEtiquetas" <?= bloqueio_permissao('1039.05') ?>
+                        title="Etiquetas dos endereços marcados ou, sem marcados, dos filtrados (até 500 por vez; só os ativos)">
+                        <i class="fas fa-tags mr-1"></i> <span>Imprimir etiquetas</span>
+                    </button>
                     <button type="button" class="btn btn-sm btn-outline-danger tn-remover" <?= $permissoes['pode_excluir'] ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao('1039.04') ?>>
                         <i class="fas fa-trash-alt mr-1"></i> Remover selecionados
                     </button>

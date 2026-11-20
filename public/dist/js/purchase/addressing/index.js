@@ -1,5 +1,6 @@
 import { criarListagem } from "./utils/listagem.js";
 import { ligarAcoesEndereco } from "./utils/acoes.js";
+import { abrirEtiquetasEnderecos } from "./utils/etiquetas.js";
 import { carregarResumo, desenharResumo } from "./utils/detalhe.js";
 import { api_get } from "../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
@@ -12,7 +13,7 @@ import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalh
  * Compras > Estoque > Endereços (listagem). Filtros na tela (busca, empresa, setor de estoque, área, setor de
  * endereçamento, situação), filtro avançado (inclusive produto vinculado e reposição pendente) e colunas escolhidas
  * (tela "enderecos" na API), prévia com os produtos e as reposições, Mais ações, remoção dos selecionados (tudo ou
- * nada, 409 com os endereços em uso) e exportação no servidor.
+ * nada, 409 com os endereços em uso), etiquetas dos marcados ou dos filtrados (1039.05) e exportação no servidor.
  */
 
 const TELA = "enderecos";
@@ -113,6 +114,7 @@ $(async function () {
     const atualizarBotaoRemover = () => {
         const qtd = tabela.column(0).checkboxes.selected().count();
         $("#btnAbrirRemover").prop("disabled", qtd === 0).html(`<i class="fas fa-trash-alt mr-1"></i> Remover${qtd ? ` (${qtd})` : " selecionados"}`);
+        $("#btnEtiquetas span").text(qtd ? `Imprimir etiquetas (${qtd})` : "Imprimir etiquetas");
     };
 
     const montarGrid = () => {
@@ -166,6 +168,20 @@ $(async function () {
         tabela.column(0).checkboxes.deselectAll();
         if (painel.aberto() && ids.split(",").includes(String(painel.atual()))) painel.fechar();
         tabela.ajax.reload(null, false);
+    });
+
+    // Etiquetas: os marcados ou, sem marcados, os filtrados (na ordem da grid). Sem 1039.05 o botão mostra o aviso.
+    $("#btnEtiquetas").on("click", function () {
+        if ($(this).is("[data-sem-permissao]")) return;
+        const marcados = tabela.column(0).checkboxes.selected().toArray();
+        if (marcados.length) {
+            abrirEtiquetasEnderecos({ codigos: marcados, descricao: `${marcados.length} endereço${marcados.length === 1 ? " marcado" : "s marcados"}` });
+            return;
+        }
+        const [coluna, direcao] = tabela.order()[0] || [1, "asc"];
+        const filtros = { ...lerFiltros(), ordem: JSON.stringify([{ campo: ordenacao[coluna] || "nome", ordem: direcao }]) };
+        const total = tabela.page.info().recordsDisplay;
+        abrirEtiquetasEnderecos({ filtros, descricao: `Endereços dos filtros aplicados (${Number(total || 0).toLocaleString("pt-BR")} na grid; inativos não recebem etiqueta)` });
     });
 
     $(".btn-exportar").on("click", function (e) {
