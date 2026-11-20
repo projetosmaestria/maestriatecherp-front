@@ -236,6 +236,8 @@ class UserLog extends BaseController
         'ct_cartao' => ['nome' => 'Cartões das contas movimento', 'tela' => null],
         'conciliacao_manual_conciliadora' => ['nome' => 'Vínculos manuais da Conciliadora', 'tela' => null],
         'cad_extratobanco_linhas' => ['nome' => 'Linhas de extrato bancário', 'tela' => null],
+        // Gerenciador de comissões (liberar/bloquear, ajuste, pagamento gerado e estornado); a tela é a da etapa 2 (sales/commissions)
+        'comis_pgto' => ['nome' => 'Comissões (gerenciador)', 'tela' => 'sales/commissions#'],
     ];
 
     /**

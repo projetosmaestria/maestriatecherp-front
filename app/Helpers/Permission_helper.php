@@ -254,6 +254,31 @@ if (!function_exists('permissoes_grupos')) {
             '058' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 058 - Tipos de O.S.', 'objeto' => 'tipos de OS'],
             '369' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 369 - Localidades', 'objeto' => 'localidades'],
             '360' => ['caminho' => 'Aba Venda e Faturamento &gt; 360 - Regras de aplicação de comissão', 'objeto' => 'regras de comissão'],
+            // Vendas > Comissões > Gerenciador de comissões (códigos do desktop; a API confere de novo)
+            '072' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; Comissões &gt; 072 - Gerenciador de comissão',
+                'objeto' => 'o gerenciador de comissões',
+                'funcoes' => [
+                    '01' => ['consultar o gerenciador de comissões', 'Acessar'],
+                    '02' => ['ver as comissões de outros vendedores', 'Alterar vendedor'],
+                    '03' => ['alterar comissões (liberar, bloquear, ajustar e gerar ou estornar pagamentos)', 'Alterar valores'],
+                    '04' => ['ver os dados restritos das comissões (faturamento, transação e valores) e liberá-las ou bloqueá-las', 'Visualizar dados restritos'],
+                    '05' => ['ver a base de cálculo efetiva das comissões', 'Visualizar Base de Cálculo efetiva'],
+                    '06' => ['listar os produtos e serviços no relatório de comissões', 'Exibir Produtos e Serviços (Relatório)'],
+                    '07' => ['ver o total com desconto dos itens da comissão', 'Visualizar Base total c/ desconto'],
+                    '08' => ['exportar o gerenciador de comissões', 'Relatórios'],
+                ],
+            ],
+            '344' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; Comissões &gt; 344 - Gerador de comissões',
+                'objeto' => 'o gerador de comissões',
+                'funcoes' => ['01' => ['gerar comissões', 'Acessar']],
+            ],
+            '365' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Relatório Gerencial &gt; 365 - Relatório de comissões',
+                'objeto' => 'o relatório de comissões',
+                'funcoes' => ['01' => ['emitir o relatório de comissões', 'Acessar']],
+            ],
             '487' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 487 - Regras de desconto', 'objeto' => 'regras de desconto'],
             '361' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 361 - Regras de liberação de venda', 'objeto' => 'exceções de bloqueio de vendas'],
             '362' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 362 - Parâmetros de bloqueio de vendas', 'objeto' => 'parâmetros de bloqueio de vendas'],
