@@ -40,6 +40,8 @@ import {
   ServicoTotais,
   CalculaValorParcelas,
   SetParcelas,
+  ligarDescontoGeral,
+  conferirParcelasAntesDeGravar,
 } from "./sales_modules/helper_form_sale.js";
 
 // Impostos pela API (POST /fiscal/impostos) nesta tela
@@ -159,6 +161,13 @@ function GetClienteId(aplicarPadroes = true) {
         let nome = NomeCliente(response);
         $("#cliente").text(response.codigo + " / " + nome);
         $("#cliente_p").text("");
+
+        // Tipo de recebimento padrão do cliente: vale para as parcelas geradas depois (ParcelasEventos), inclusive
+        // quando a forma de pagamento é trocada; as parcelas já gravadas mantêm o tipo delas
+        $("#tb_parcelas").attr(
+          "data-tipo-recebimento-padrao",
+          response.tipo_recebimento_padrao ? response.tipo_recebimento_padrao.codigo : ""
+        );
 
         // Pedido já gravado: só exibe o nome, sem trocar vendedor, tabela, pagamento e itens
         if (!aplicarPadroes) return;
@@ -1147,8 +1156,13 @@ async function Salvar(situacao = "EA") {
     return;
   }
 
+  // Total e parcelas em dia com o que está na tela (mudança de último instante) antes de montar o corpo
+  await conferirParcelasAntesDeGravar();
+
   // Itens: desconto total do item = quantidade × unitário − total da linha (a mesma leitura do cálculo dos impostos).
   // Os impostos não vão no corpo: a API recalcula na gravação (POST/PUT /pedidos_venda) e grava regras e alíquotas.
+  // Sem "complemento": a tela não edita o complemento do item, e mandar "" apagava o do serviço lançado no desktop
+  // (a API mantém o gravado quando ele não vem)
   const produtos = lerItens("produtos").map((p) => ({
     sequencia: p.sequencia,
     produto: p.codigo,
@@ -1156,7 +1170,6 @@ async function Salvar(situacao = "EA") {
     unitario: p.unitario,
     desconto: p.desconto,
     tabela_preco: $("#tabela_id").val() || 0,
-    complemento: "",
   }));
   const servicos = lerItens("servicos").map((s) => ({
     servico: s.codigo,
@@ -1164,7 +1177,6 @@ async function Salvar(situacao = "EA") {
     quantidade: s.quantidade,
     unitario: s.unitario,
     desconto: s.desconto,
-    complemento: "",
   }));
 
   let parcelas_seq = $(".parcelas_seq");
@@ -1504,26 +1516,17 @@ async function EnviarDetalhesCliente() {
           confirmButtonColor: "#28a745",
         }).then((result) => {
           if (result.isConfirmed) {
-            api_post(
-              "/pedido/enviar_email",
-              JSON.stringify({
-                codigo: $("#codigo").val(),
-                email: result.value,
-              })
-            ).catch(() => ({ status: false, mensagem: "Falha ao enviar o e-mail" })).then((response) => {
-              if (response.status) {
-                Swal.fire({
-                  title: "E-mail enviado com sucesso",
-                  confirmButtonColor: "#28a745",
-                  icon: "success",
-                });
-              } else {
-                Swal.fire({
-                  title: response.mensagem,
-                  confirmButtonColor: "#dc3545",
-                  icon: "error",
-                });
-              }
+            // Rota nova: confere a visibilidade e a permissão de imprimir do desktop (017.09 / 019.08); sem ela, o
+            // aviso "Acesso Negado" com o caminho
+            api_requisicao("POST", "/pedidos_venda/" + encodeURIComponent($("#codigo").val()) + "/email", {
+              email: String(result.value || "").trim(),
+            }).then((resposta) => {
+              if (!resposta.ok) return avisarErroApi(resposta, "Não foi possível enviar o e-mail");
+              Swal.fire({
+                title: resposta.mensagem || "E-mail enviado com sucesso",
+                confirmButtonColor: "#28a745",
+                icon: "success",
+              });
             });
           }
         });
@@ -1943,93 +1946,9 @@ $(document).ready(function () {
   //SetParcelas()
   //ParcelasEventos()
 
-  $("#per_desconto_produto").on("change", () => {
-    let perc = $("#per_desconto_produto").val().replace(",", ".");
-    let total = $("#total_produtos").val().replace(",", ".");
-    let desc_max = parseFloat(localStorage.getItem("desconto_maximo"));
-
-    if (perc > desc_max) {
-      perc = desc_max;
-      $("#per_desconto_produto").val(
-        DecimalInterno(desc_max, $("#decimal_prod_unit_vendas").val())
-      );
-    }
-
-    $("#desconto_produto").val(
-      ((perc / 100) * total)
-        .toFixed($("#decimal_prod_unit_vendas").val())
-        .replace(".", ",")
-    );
-  });
-  $("#desconto_produto").on("change", () => {
-    let desc = $("#desconto_produto").val().replace(",", ".");
-    let total = $("#total_produtos").val().replace(",", ".");
-    let desc_max = parseFloat(localStorage.getItem("desconto_maximo"));
-    let perc = (desc / total) * 100;
-
-    if (perc > desc_max) {
-      perc = desc_max;
-      $("#per_desconto_produto").val(
-        DecimalInterno(desc_max, $("#decimal_prod_unit_vendas").val())
-      );
-      $("#desconto_produto").val(
-        ((perc / 100) * total)
-          .toFixed($("#decimal_prod_unit_vendas").val())
-          .replace(".", ",")
-      );
-    } else {
-      $("#per_desconto_produto").val(
-        perc.toFixed($("#decimal_prod_unit_vendas").val()).replace(".", ",")
-      );
-    }
-  });
-
-  $("#per_desconto_servico").on("change", () => {
-    let perc = $("#per_desconto_servico").val().replace(",", ".");
-    let total = $("#total_servico").val().replace(",", ".");
-    let desc_max = parseFloat(localStorage.getItem("desconto_maximo"));
-
-    if (perc > desc_max) {
-      perc = desc_max;
-      $("#per_desconto_servico").val(
-        DecimalInterno(desc_max, $("#decimal_prod_unit_vendas").val())
-      );
-    }
-
-    $("#desconto_servico").val(
-      ((perc / 100) * total)
-        .toFixed($("#decimal_prod_unit_vendas").val())
-        .replace(".", ",")
-    );
-  });
-  $("#desconto_servico").on("change", () => {
-    let desc = $("#desconto_servico").val().replace(",", ".");
-    let total = $("#total_servico").val().replace(",", ".");
-    let desc_max = parseFloat(localStorage.getItem("desconto_maximo"));
-    let perc = (desc / total) * 100;
-
-    if (perc > desc_max) {
-      perc = desc_max;
-      $("#per_desconto_servico").val(
-        DecimalInterno(desc_max, $("#decimal_prod_unit_vendas").val())
-      );
-      $("#desconto_servico").val(
-        ((perc / 100) * total)
-          .toFixed($("#decimal_prod_unit_vendas").val())
-          .replace(".", ",")
-      );
-    } else {
-      $("#per_desconto_servico").val(
-        perc.toFixed($("#decimal_prod_unit_vendas").val()).replace(".", ",")
-      );
-    }
-
-    $("#per_desconto_servico").val(
-      ((desc / total) * 100)
-        .toFixed($("#decimal_prod_unit_vendas").val())
-        .replace(".", ",")
-    );
-  });
+  // Desconto geral (% ou valor) dos produtos e dos serviços: refaz o total, os impostos e as parcelas
+  // (helper_form_sale.js). Antes o % não refazia o total e a gravação recusava as parcelas (422)
+  ligarDescontoGeral(TotalGeral);
 
   document
     .querySelector("#modal-setEstoque .close")

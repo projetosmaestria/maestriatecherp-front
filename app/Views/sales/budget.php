@@ -1222,8 +1222,13 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                                 <a class="dropdown-item" href="<?= base_url('general/sales_contracts') ?>"><i class="fas fa-list fa-fw mr-2"></i>Aprovar, cancelar, adendo, reajuste, renovação e assinatura: em Contratos &gt; Mais ações</a>
                                 <div class="dropdown-divider"></div>
                             <?php endif ?>
-                            <a class="dropdown-item" href="#" id="btnImprimir"><i class="fas fa-print fa-fw mr-2"></i>Imprimir / enviar por WhatsApp</a>
-                            <a class="dropdown-item" href="#" id="btnEnviarEmail"><i class="fas fa-envelope fa-fw mr-2"></i>Enviar por e-mail</a>
+                            <?php
+                            // Imprimir e enviar por e-mail: permissão de impressão do desktop (FuncaoImprimirOrca): 019.08 quando já é pedido, senão 017.09
+                            $jaPedido = in_array($registro->situacao, ['AI', 'AP', 'FP', 'FI', 'BM'], true) || ($registro->situacao === 'CA' && !empty($registro->data_pedido));
+                            $semImprimir = bloqueio_permissao($jaPedido ? '019.08' : '017.09');
+                            ?>
+                            <a class="dropdown-item" href="#" id="btnImprimir" <?= $semImprimir ?>><i class="fas fa-print fa-fw mr-2"></i>Imprimir / enviar por WhatsApp</a>
+                            <a class="dropdown-item" href="#" id="btnEnviarEmail" <?= $semImprimir ?>><i class="fas fa-envelope fa-fw mr-2"></i>Enviar por e-mail</a>
                             <?php $semEtiqueta = has_permission('322.01') || has_permission('017.27') ? '' : bloqueio_permissao('017.27'); /* etiquetas: 322.01 ou 017.27 */ ?>
                             <a class="dropdown-item" href="#" id="btnEtiquetas" <?= $semEtiqueta ?>><i class="fas fa-tags fa-fw mr-2"></i>Imprimir etiquetas</a>
                             <?php if ($tela === 'pedidos'): ?><a class="dropdown-item" href="#" id="btnEtiquetasCaixas" <?= $semEtiqueta ?>><i class="fas fa-box fa-fw mr-2"></i>Etiquetas das caixas da separação</a><?php endif ?>

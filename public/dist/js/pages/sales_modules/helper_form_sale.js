@@ -164,7 +164,8 @@ function modalProduto(pos = null){
         $('#produto_id').val(prod_id)
         $('#m_quantidade').val(prod_qtd.trim())
         $('#m_preco').val(prod_preco)
-        $('#m_per_desc').val(0)
+        // Edição: mantém o desconto da linha (antes o % ia a zero e o recálculo de GetProdutoId zerava o desconto)
+        $('#m_per_desc').val($('.produtos_p_desc')[pos] ? $('.produtos_p_desc')[pos].innerText : 0)
         $('#m_desconto').val(prod_desc)
         $('#m_total').val(prod_total)
 
@@ -220,7 +221,8 @@ function GetProdutoId(override = true){
             SetProduto(response, override)
             $('#produto_p').text('')
 
-            CalculaValoresProduto()
+            // Edição (override = false): o preço digitado fica e o recálculo parte do desconto em R$ da linha
+            CalculaValoresProduto(override ? null : 'desconto')
         }else{
             $('#produto_id').val('')
             $('#produto_ref').text('')
@@ -257,14 +259,15 @@ function CalculaValoresProduto(campo = null){
     let desc_max = parseFloat(localStorage.getItem('desconto_maximo'))
     
     if(campo == 'desconto'){
-        per_desc = desconto/preco*100
+        per_desc = preco > 0 ? desconto/preco*100 : 0
+        $('#m_per_desc').val(DecimalInterno(per_desc || 0, 2))
     }
 
     if(per_desc > desc_max){
         per_desc = desc_max
         $('#m_per_desc').val(DecimalInterno(per_desc, $('#decimal_prod_unit_vendas').val()))
     }
-    desconto = (per_desc / 100 * preco);
+    desconto = (per_desc / 100 * preco) || 0;
     $('#m_desconto').val(DecimalInterno(desconto, $('#decimal_prod_unit_vendas').val()))
     $('#m_total').val(DecimalInterno((preco - parseFloat(desconto)) * quantidade, $('#decimal_prod_unit_vendas').val()))
 }
@@ -784,17 +787,30 @@ function TotalGeral(){
     $('#total_geral').val(getDecimal(total))
     $('#total_geral_barra').text(DecimalInterno(total, 2))
 
-    CalculaValorParcelas()
+    return CalculaValorParcelas()
+}
+
+/**
+ * Antes de montar o corpo da gravação: se algo mudou no último instante (ex.: desconto geral digitado e "Salvar"
+ * clicado em seguida), espera o cálculo dos impostos e, se as parcelas não somam o total, refaz as parcelas — senão a
+ * API recusa (422). Parcelas acertadas à mão que já fecham com o total ficam como estão.
+ */
+async function conferirParcelasAntesDeGravar() {
+    if ($('#modo_edicao').val() === 'dados_gerais' || !$('#forma_pagamento_id').val() || !$('.parcelas_valor').length) return
+    if (calculoAtivo() && totalCalculado() === null) await Impostos()
+    const total = DecimalToFloat($('#total_geral').val()) || 0
+    const soma = $('.parcelas_valor').toArray().reduce((t, e) => t + (DecimalToFloat(e.value) || 0), 0)
+    if (Math.abs(soma - total) > 0.005) await TotalGeral()
 }
 
 function CalculaValorParcelas(start = 0) {
     let formaPagamentoId = $('#forma_pagamento_id').val();
 
     if (!formaPagamentoId) {
-        return;
+        return Promise.resolve();
     }
 
-    api_get(`/forma_pagamento/${formaPagamentoId}`, {}).then(formaPagamento => {
+    return api_get(`/forma_pagamento/${formaPagamentoId}`, {}).then(formaPagamento => {
         if (!formaPagamento) {
             console.error("Forma de pagamento não encontrada para o ID:", formaPagamentoId);
             return;
@@ -1120,7 +1136,7 @@ function modalServico(id = null){
         let decQtde = $('#decimal_prod_qtde_vendas').val() || 2
         $('#m_servico_qtd').val(qtdParsed.toFixed(decQtde).replace('.',','))
         $('#m_servico_preco').val(serv_preco)
-        $('#m_servico_per_desc').val(0)
+        $('#m_servico_per_desc').val($('.servicos_p_desc')[pos] ? $('.servicos_p_desc')[pos].innerText : 0)
         $('#m_servico_desconto').val(serv_desc)
         $('#m_servico_total').val(serv_total)
 
@@ -1136,8 +1152,8 @@ function modalServico(id = null){
         $('#m_servico_per_desc').val('0,00')
         $('#m_servico_desconto').val('0,00')
         $('#m_servico_total').val('')
-        $('#servico_ref').val('')
-        $('#servico_preco_ref').val('')
+        $('#servico_ref').text('')
+        $('#servico_preco_ref').text('')
         
         $('#modal-servico').modal('show')
 
@@ -1301,7 +1317,8 @@ function GetServicoId(override = true){
             SetServico(response, override)
             $('#servico_p').text('')
 
-            CalculaValoresServico()
+            // Edição (override = false): o preço digitado fica e o recálculo parte do desconto em R$ da linha
+            CalculaValoresServico(override ? null : 'desconto')
         }else{
             $('#servico_id').val('')
             $('#m_servico_qtd').val(1)
@@ -1309,9 +1326,9 @@ function GetServicoId(override = true){
             $('#m_servico_per_desc').val('')
             $('#m_servico_desconto').val('')
             $('#m_servico_total').val('')
-            $('#servico_ref').val('')
-            $('#servico_preco_ref').val('')
-            $('#servico_p').text('Servico não encontrado')
+            $('#servico_ref').text('')
+            $('#servico_preco_ref').text('')
+            $('#servico_p').text('Serviço não encontrado')
         }
     })
 }
@@ -1402,33 +1419,37 @@ function getServicos() {
 function SetServico(servico, override = true){
     if(servico != undefined){
         if(servico.codigo != undefined){
+            const valor = parseFloat(servico.valor) || 0 // valor do cadastro (API: "750.00")
             if(override){
-                $('#m_servico_preco').val(0)
+                // Preço do cadastro do serviço (antes ficava zerado); acréscimo/desconto do cliente e da forma: etapa de preços
+                $('#m_servico_preco').val(getDecimal(valor))
                 $('#m_servico_per_desc').val(0)
+                $('#m_servico_desconto').val(0)
                 $("#servico_id").val(servico.codigo)
             }
             $('#servico_ref').text(servico.codigo + ' / ' + servico.aplicacao);
-            $('#preco_ref').text('Preço: R$' + parseFloat(servico.valor).toFixed(2).replace('.',','));
+            $('#servico_preco_ref').text('Preço: R$ ' + DecimalInterno(valor, 2));
         }
     }
 }
 
 function CalculaValoresServico(campo = null){
-    let quantidade = parseFloat($('#m_servico_qtd').val().replace('.','').replace(',','.'))
-    let preco = parseFloat($('#m_servico_preco').val().replace('.','').replace(',','.'))||0
-    let per_desc = parseFloat($('#m_servico_per_desc').val().replace('.','').replace(',','.'))
-    let desconto = parseFloat($('#m_servico_desconto').val().replace('.','').replace(',','.'))
+    let quantidade = DecimalToFloat($('#m_servico_qtd').val()) || 0
+    let preco = DecimalToFloat($('#m_servico_preco').val()) || 0
+    let per_desc = DecimalToFloat($('#m_servico_per_desc').val()) || 0
+    let desconto = DecimalToFloat($('#m_servico_desconto').val()) || 0
     let desc_max = parseFloat(localStorage.getItem('desconto_maximo'))
     
     if(campo == 'desconto'){
-        per_desc = desconto/preco*100
+        per_desc = preco > 0 ? desconto/preco*100 : 0
+        $('#m_servico_per_desc').val(DecimalInterno(per_desc, 2))
     }
 
     if(per_desc > desc_max){
         per_desc = desc_max
         $('#m_servico_per_desc').val(DecimalInterno(per_desc, $('#decimal_prod_unit_vendas').val()))
     }
-    desconto = (per_desc / 100 * preco)
+    desconto = (per_desc / 100 * preco) || 0
     
     $('#m_servico_desconto').val(DecimalInterno(desconto, $('#decimal_prod_unit_vendas').val()))
     $('#m_servico_total').val(DecimalInterno((preco - parseFloat(desconto)) * quantidade, $('#decimal_prod_unit_vendas').val()))
@@ -1843,11 +1864,15 @@ async function ParcelasEventos(){
    
     if(tipo_recebimento != null){
         let parcelas = $('.parcelas_seq')
+        // Parcela gravada: o tipo dela; parcela nova: o tipo de recebimento padrão do cliente (data-tipo-recebimento-padrao,
+        // preenchido ao escolher o cliente), como o desktop. Sem nenhum, a primeira opção, como antes.
+        const padrao = $('#tb_parcelas').attr('data-tipo-recebimento-padrao') || ''
         for(let i = 0; i < parcelas.length; i++){
             let select = ''
+            const escolhido = $('#parcela_tp_receb_'+(i+1)).val() || padrao
             for(let x = 0; x < tipo_recebimento.data.length; x++){
                 let selected = ''
-                if(tipo_recebimento.data[x].codigo == $('#parcela_tp_receb_'+(i+1)).val()){
+                if(tipo_recebimento.data[x].codigo == escolhido){
                     selected = ' selected'
                 }
                 select += "<option value='"+tipo_recebimento.data[x].codigo+"'"+selected+">"+tipo_recebimento.data[x].nome+"</option>"
@@ -1863,6 +1888,39 @@ async function ParcelasEventos(){
             })
         }
     }
+}
+
+/**
+ * Desconto geral do cabeçalho (produtos e serviços): % ↔ valor, limitado ao desconto máximo e ao total dos itens, com
+ * 2 casas. Ao mudar, refaz o total, os impostos e as parcelas (aoMudar = TotalGeral da tela). Antes o % só trocava o
+ * valor, sem refazer o total, e a gravação recusava as parcelas (422: "as parcelas somam ... e o total é ...").
+ */
+function ligarDescontoGeral(aoMudar) {
+    const arred2 = (v) => Math.round(((Number(v) || 0) + Number.EPSILON) * 100) / 100
+    const ligar = (perc, valor, total) => {
+        const calcular = (origem) => {
+            const base = DecimalToFloat($(total).val()) || 0
+            const maximo = parseFloat(localStorage.getItem('desconto_maximo'))
+            let p, d
+            if (origem === 'percentual') {
+                p = Math.max(DecimalToFloat($(perc).val()) || 0, 0)
+                if (p > maximo) p = maximo
+                if (p > 100) p = 100
+                d = arred2(base * p / 100)
+            } else {
+                d = Math.min(Math.max(DecimalToFloat($(valor).val()) || 0, 0), base)
+                p = base > 0 ? d / base * 100 : 0
+                if (p > maximo) { p = maximo; d = arred2(base * p / 100) }
+            }
+            $(perc).val(DecimalInterno(p, 2))
+            $(valor).val(DecimalInterno(d, 2))
+            if (aoMudar) aoMudar()
+        }
+        $(perc).off('change.descontoGeral').on('change.descontoGeral', () => calcular('percentual'))
+        $(valor).off('change.descontoGeral').on('change.descontoGeral', () => calcular('valor'))
+    }
+    ligar('#per_desconto_produto', '#desconto_produto', '#total_produtos')
+    ligar('#per_desconto_servico', '#desconto_servico', '#total_servico')
 }
 
 function SomaFreteSeguro() {
@@ -1895,4 +1953,4 @@ setTimeout(sincronizarFotosProdutosTabela, 300);
 
 definirTotal(TotalGeral)
 
-export { TotalGeral, ProdutoTotais, ServicoTotais, CalculaValorParcelas, SetParcelas, SetProduto, CalculaValoresProduto }
+export { TotalGeral, ProdutoTotais, ServicoTotais, CalculaValorParcelas, SetParcelas, SetProduto, CalculaValoresProduto, ligarDescontoGeral, conferirParcelasAntesDeGravar }

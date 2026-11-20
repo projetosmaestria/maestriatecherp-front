@@ -25,7 +25,7 @@ import { GetFormaPagamento } from "./sales_modules/forma_pagamento.js";
 import { GetBrandsMobile } from "./sales_modules/brands.js";
 import { GetProdClieMobile } from "./sales_modules/prod_clie.js";
 import { Salvar } from "./sales_modules/salvar.js";
-import { SetProduto, CalculaValoresProduto } from "./sales_modules/helper_form_sale.js";
+import { SetProduto, CalculaValoresProduto, ligarDescontoGeral } from "./sales_modules/helper_form_sale.js";
 import { getSalesRedirectUrl } from "./sales_modules/helper.js";
 
 function GetSerie() {
@@ -537,6 +537,8 @@ async function BuscarFotos() {
 $(document).ready(() => {
   // Total do celular (depois de todos os módulos: o helper_form_sale.js carregado à parte também define um)
   definirTotal(TotalGeral);
+  // Desconto geral (% ou valor): refaz o total, os impostos e as parcelas (antes não refazia e a gravação dava 422)
+  ligarDescontoGeral(TotalGeral);
   // Impostos calculados pela API: os campos de tributos são só para conferência
   $("#dvTributos input[type=text]").prop("readonly", true);
   iniciarCamposFiscais();
