@@ -51,8 +51,8 @@ function estado(c) {
 function avisoTrava() {
     const web = $("input[name=m2_processado]:checked").val() === "WEB";
     $("#m2_aviso_trava").toggleClass("alert-info", !web).toggleClass("alert-warning", web).html(web
-        ? '<i class="fas fa-exclamation-triangle mr-1"></i><b>Os pedidos desta empresa passam a ser importados pelo SAX Web</b> (a cada 5 minutos e pelo botão "Sincronizar pedidos"). Desligue a importação de pedidos do Magento 2 no SAX desktop desta empresa, para o mesmo pedido não entrar duas vezes.'
-        : '<i class="fas fa-info-circle mr-1"></i>O SAX desktop continua importando os pedidos e enviando os dados. O SAX Web não lê pedidos desta empresa.');
+        ? '<i class="fas fa-exclamation-triangle mr-1"></i><b>A integração desta empresa passa a ser feita pelo SAX Web</b>: ele importa os pedidos da loja (a cada 5 minutos e pelo botão "Sincronizar pedidos") e envia à loja, pela fila de envio abaixo, o estoque, o preço, a nota, o rastreio e o cancelamento dos pedidos, as marcas, os grupos e subgrupos (categorias), os produtos, as grades e as fotos. Só o serviço padronizado continua sendo enviado pelo SAX desktop. Desligue a importação de pedidos do Magento 2 no SAX desktop desta empresa, para o mesmo pedido não entrar duas vezes.'
+        : '<i class="fas fa-info-circle mr-1"></i>O SAX desktop continua fazendo a integração desta empresa: importa os pedidos da loja e envia a ela o catálogo, as fotos, o estoque, o preço e a situação dos pedidos. O SAX Web não lê pedidos nem envia dados desta empresa à loja.');
 }
 
 function opcoes(sel, lista, texto, vazio) {
@@ -322,12 +322,18 @@ async function carregarFila(doInicio) {
     const r = await api_requisicao("GET", `/integracao/magento2/empresa/${empresa}/fila?offset=${filaOffset}&limit=50${situacao ? `&situacao=${encodeURIComponent(situacao)}` : ""}`);
     if (!r.ok) return $("#m2_fila").html('<tr><td colspan="5" class="text-muted">Sem acesso à fila.</td></tr>');
     const lista = r.dados.data || [];
+    // No celular (abaixo de 768px) só ficam a caixa e "O que": a situação, o último resultado e as datas descem para dentro
+    // dela, para a grid caber na tela sem rolagem lateral.
+    const selo = (l, quebra = "") => `<span class="badge ${quebra}${SELO_FILA[l.situacao] || "badge-secondary"}">${escapar(l.situacao_nome)}</span>`;
+    const datas = (l) => `${dataBr(l.data_cadastro)}${l.data_integracao ? ` · tentado ${dataBr(l.data_integracao)}` : ""}`;
     $("#m2_fila").append(lista.map((l) => `<tr>
         <td><input type="checkbox" class="m2-fila-item" value="${l.id}" aria-label="Marcar"></td>
-        <td><span class="grid-titulo">${escapar(l.objeto_nome)}</span><div class="grid-subtitulo">${escapar(l.descricao || "")}<span class="grid-numero"> · ${l.id_objeto}</span></div></td>
-        <td><span class="badge ${SELO_FILA[l.situacao] || "badge-secondary"}">${escapar(l.situacao_nome)}</span>${l.tentativas ? `<div class="grid-subtitulo">${l.tentativas} tentativa(s)</div>` : ""}</td>
-        <td class="small" style="white-space:normal;min-width:220px">${escapar(l.resultado || "—")}</td>
-        <td class="text-right text-nowrap small">${dataBr(l.data_cadastro)}${l.data_integracao ? `<div class="grid-subtitulo">tentado ${dataBr(l.data_integracao)}</div>` : ""}</td></tr>`).join(""));
+        <td class="text-wrap"><span class="grid-titulo">${escapar(l.objeto_nome)}</span><div class="grid-subtitulo">${escapar(l.descricao || "")}<span class="grid-numero"> · ${l.id_objeto}</span></div>
+            <div class="d-md-none mt-1">${selo(l, "text-wrap text-left ")}${l.tentativas ? ` <small class="text-muted">${l.tentativas} tentativa(s)</small>` : ""}
+            ${l.resultado ? `<div class="small text-break mt-1">${escapar(l.resultado)}</div>` : ""}<div class="grid-subtitulo">Desde ${datas(l)}</div></div></td>
+        <td class="d-none d-md-table-cell">${selo(l)}${l.tentativas ? `<div class="grid-subtitulo">${l.tentativas} tentativa(s)</div>` : ""}</td>
+        <td class="d-none d-md-table-cell small text-wrap text-break" style="min-width:220px">${escapar(l.resultado || "—")}</td>
+        <td class="d-none d-md-table-cell text-right text-nowrap small">${dataBr(l.data_cadastro)}${l.data_integracao ? `<div class="grid-subtitulo">tentado ${dataBr(l.data_integracao)}</div>` : ""}</td></tr>`).join(""));
     if (!$("#m2_fila tr").length) $("#m2_fila").html('<tr><td colspan="5" class="text-muted">Nada na fila: a loja está em dia.</td></tr>');
     filaOffset += lista.length;
     const c = r.dados.contagem || {};
@@ -367,8 +373,8 @@ async function salvar() {
     if (semTipo.length) return Swal.fire({ icon: "warning", title: "Revise os métodos de pagamento", text: "Informe o método da loja e o tipo de recebimento em todas as linhas (ou remova a linha)." });
     if (d.processado_por === "WEB" && atual && atual.processado_por !== "WEB") {
         const c = await Swal.fire({
-            icon: "warning", title: "Importar os pedidos pelo SAX Web?", showCancelButton: true, confirmButtonText: "Sim, pelo SAX Web", cancelButtonText: "Voltar",
-            html: "A partir de agora o SAX Web lê os pedidos desta loja. <b>Desligue a importação de pedidos do Magento 2 desta empresa no SAX desktop</b>, para o mesmo pedido não entrar duas vezes.",
+            icon: "warning", title: "Fazer a integração pelo SAX Web?", showCancelButton: true, confirmButtonText: "Sim, pelo SAX Web", cancelButtonText: "Voltar",
+            html: "A partir de agora o SAX Web importa os pedidos desta loja e envia a ela o catálogo, as fotos, o estoque, o preço e a situação dos pedidos (só o serviço padronizado continua pelo SAX desktop). <b>Desligue a importação de pedidos do Magento 2 desta empresa no SAX desktop</b>, para o mesmo pedido não entrar duas vezes.",
         });
         if (!c.isConfirmed) return;
     }

@@ -4,7 +4,7 @@
 <?php
 /*
  * Integrações > Magento 2: conexão com a loja, trava (SAX Web × SAX desktop), regras dos pedidos importados, de-para dos
- * métodos de pagamento e log das chamadas. Permissões: 1014 (.01 consultar, .03 alterar, .06 testar) ou 315; 433.69
+ * métodos de pagamento, estoque, preço, retorno à loja, catálogo/grade/fotos, fila de envio e log das chamadas. Permissões: 1014 (.01 consultar, .03 alterar, .06 testar) ou 315; 433.69
  * para sincronizar os pedidos. A API confere de novo.
  */
 ?>
@@ -13,7 +13,7 @@
         <div class="tela-cabecalho">
             <div class="tn-titulo">
                 <h1>Magento 2</h1>
-                <p>Loja Magento 2 (Adobe Commerce): os pedidos da loja entram no SAX como pedidos ou orçamentos.</p>
+                <p>Loja Magento 2 (Adobe Commerce): os pedidos da loja entram no SAX como pedidos ou orçamentos; o catálogo, as fotos, o estoque e o preço vão do SAX para a loja, que recebe de volta a nota, o rastreio e os cancelamentos.</p>
             </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-integracao-magento-2', 'a integração com o Magento 2') ?>
@@ -59,7 +59,7 @@
                                     <input type="checkbox" class="custom-control-input campo-m2" id="m2_ativo">
                                     <label class="custom-control-label" for="m2_ativo"><span class="sr-only">Integração ligada</span></label>
                                 </div>
-                                <p class="ajuda mb-0">Ligada, os pedidos da loja entram no SAX (quando processada pelo SAX Web). Desligada, nada é lido da loja nem enviado a ela.</p>
+                                <p class="ajuda mb-0">Ligada, o SAX recebe os pedidos da loja e envia a ela o catálogo, as fotos, o estoque, o preço e a situação dos pedidos, pelo SAX Web ou pelo SAX desktop, conforme "Quem processa". Desligada, nada é lido da loja nem enviado a ela.</p>
                             </div>
                         </div>
                     </div>
@@ -417,7 +417,7 @@
                     </div>
                     <div class="table-responsive">
                         <table class="table table-sm grid-padrao mb-0">
-                            <thead><tr><th style="width:32px"><input type="checkbox" id="m2_fila_todos" aria-label="Marcar todos"></th><th>O que</th><th>Situação</th><th>Último resultado</th><th class="text-right">Desde</th></tr></thead>
+                            <thead><tr><th style="width:32px"><input type="checkbox" id="m2_fila_todos" aria-label="Marcar todos"></th><th>O que</th><th class="d-none d-md-table-cell">Situação</th><th class="d-none d-md-table-cell">Último resultado</th><th class="d-none d-md-table-cell text-right">Desde</th></tr></thead>
                             <tbody id="m2_fila"><tr><td colspan="5" class="text-muted">Carregando...</td></tr></tbody>
                         </table>
                     </div>
@@ -430,7 +430,7 @@
                 <div class="card" id="card_log">
                     <div class="card-header">
                         <a data-toggle="collapse" href="#secao_log" role="button" aria-expanded="false" aria-controls="secao_log">
-                            <span>Log das chamadas à loja <small class="d-none d-md-inline">· leituras de pedidos e testes de conexão</small></span>
+                            <span>Log das chamadas à loja <small class="d-none d-md-inline">· leituras de pedidos, envios da fila e testes de conexão</small></span>
                             <i class="fas fa-angle-down"></i>
                         </a>
                     </div>
