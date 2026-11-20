@@ -227,6 +227,139 @@
                 </div>
             </div>
 
+            <div class="card">
+                <div class="card-header"><h3 class="card-title mb-0">Estoque enviado à loja</h3></div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-lg-3 col-12 form-group">
+                            <label class="d-block" for="m2_integrar_estoque">Enviar o estoque</label>
+                            <div class="custom-control custom-switch">
+                                <input type="checkbox" class="custom-control-input campo-m2" id="m2_integrar_estoque">
+                                <label class="custom-control-label" for="m2_integrar_estoque">Ligado</label>
+                            </div>
+                            <p class="ajuda mb-0">A cada entrada ou saída de estoque, o saldo vai para a loja em até um minuto.</p>
+                        </div>
+                        <div class="col-lg-3 col-6 form-group">
+                            <label for="m2_calculo_estoque">Cálculo do estoque</label>
+                            <select id="m2_calculo_estoque" class="form-control campo-m2">
+                                <option value="ESTOQUE_ATUAL">Saldo atual dos setores</option>
+                                <option value="ESTOQUE_REAL">Estoque real (fórmula do sistema)</option>
+                                <option value="ESTOQUE_CUSTOMIZADO">Fórmula própria</option>
+                            </select>
+                            <p class="ajuda mb-0 d-none" id="m2_aviso_msi_real"><i class="fas fa-info-circle mr-1"></i>Com o estoque em várias fontes (MSI), vai o <b>saldo atual</b>: a loja já reserva os pedidos dela, e o estoque real descontaria o pedido da loja duas vezes.</p>
+                        </div>
+                        <div class="col-lg-6 col-6 form-group d-none" id="m2_bloco_formula">
+                            <label for="m2_formula_estoque" class="obrigatorio">Fórmula própria</label>
+                            <input type="text" class="form-control campo-m2" id="m2_formula_estoque" maxlength="200" placeholder="funEstoqueAtual - funProdVenda">
+                            <p class="ajuda mb-0">As mesmas funções da fórmula de estoque real dos parâmetros do sistema.</p>
+                        </div>
+                    </div>
+                    <label class="obrigatorio d-block mb-1">Setores de estoque somados</label>
+                    <div id="m2_setores_estoque" class="d-flex flex-wrap" style="gap:.25rem 1.25rem"><span class="text-muted small">Carregando...</span></div>
+                    <p class="ajuda mb-0 mt-1">Sem setor marcado nada é enviado (para não zerar a loja). Saldo negativo vai como zero e o produto fica "fora de estoque" na loja.</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header d-flex flex-wrap align-items-center" style="gap:.5rem">
+                    <h3 class="card-title mb-0">Preço enviado à loja</h3>
+                    <button type="button" class="btn btn-sm btn-outline-primary ml-auto" id="btn_grupo_novo" <?= $bloqueio_alterar ?>><i class="fas fa-plus mr-1"></i> Adicionar grupo de cliente</button>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-lg-3 col-12 form-group">
+                            <label class="d-block" for="m2_integrar_preco">Enviar os preços</label>
+                            <div class="custom-control custom-switch">
+                                <input type="checkbox" class="custom-control-input campo-m2" id="m2_integrar_preco">
+                                <label class="custom-control-label" for="m2_integrar_preco">Ligado</label>
+                            </div>
+                        </div>
+                        <div class="col-lg-5 col-12 form-group">
+                            <label for="m2_tabela_base">Tabela do preço na loja</label>
+                            <select id="m2_tabela_base" class="form-control campo-m2"><option value="">Nenhuma</option></select>
+                            <p class="ajuda mb-0">O preço desta tabela é o preço do produto na loja; a promoção marcada vai como preço promocional, até a validade.</p>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm grid-padrao mb-0">
+                            <thead><tr><th>Tabela de preços</th><th>Grupo de cliente na loja</th><th style="width:50px"></th></tr></thead>
+                            <tbody id="m2_grupos"></tbody>
+                        </table>
+                    </div>
+                    <p class="ajuda mb-0 mt-1">Preço especial por grupo de cliente (ex.: atacado): informe o código do grupo na loja (ex.: Wholesale). Os outros preços por quantidade cadastrados na loja são mantidos.</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><h3 class="card-title mb-0">Situação do pedido de volta para a loja</h3></div>
+                <div class="card-body">
+                    <div class="row">
+                        <?php foreach ([
+                            ['comentario_faturado', 'Comentário ao faturar', 'Ao faturar no SAX, o pedido da loja ganha um comentário com o número, a série e a chave da nota.'],
+                            ['enviar_fatura', 'Criar a fatura na loja', 'Com o pedido todo faturado no SAX, cria a fatura (invoice) na loja, se ela ainda não tiver.'],
+                            ['enviar_rastreio', 'Enviar o rastreio', 'O código de rastreio do faturamento cria o envio na loja, com a transportadora.'],
+                            ['enviado_ao_faturar', 'Marcar como enviado ao faturar', 'Sem esperar o rastreio: o envio vai com o número da nota (como o SAX desktop).'],
+                            ['enviar_cancelamento', 'Cancelar na loja', 'Pedido cancelado no SAX é cancelado na loja (se a loja ainda não o faturou).'],
+                            ['notificar_cliente', 'Avisar o cliente por e-mail', 'A loja manda o e-mail da fatura, do envio e do comentário.'],
+                        ] as [$id, $rotulo, $ajuda]): ?>
+                            <div class="col-lg-4 col-md-6 col-12 form-group">
+                                <div class="custom-control custom-switch">
+                                    <input type="checkbox" class="custom-control-input campo-m2" id="m2_<?= $id ?>">
+                                    <label class="custom-control-label" for="m2_<?= $id ?>"><?= $rotulo ?></label>
+                                </div>
+                                <p class="ajuda mb-0"><?= $ajuda ?></p>
+                            </div>
+                        <?php endforeach; ?>
+                        <div class="col-lg-4 col-md-6 col-12 form-group">
+                            <label for="m2_status_faturado">Status na loja ao faturar</label>
+                            <input type="text" class="form-control campo-m2" id="m2_status_faturado" maxlength="50" placeholder="Não muda o status">
+                            <p class="ajuda mb-0">Código de um status da loja (ex.: faturado), junto com o comentário.</p>
+                        </div>
+                        <div class="col-lg-4 col-md-6 col-12 form-group">
+                            <div class="custom-control custom-switch">
+                                <input type="checkbox" class="custom-control-input campo-m2" id="m2_conferencia_noturna">
+                                <label class="custom-control-label" for="m2_conferencia_noturna">Conferência noturna</label>
+                            </div>
+                            <p class="ajuda mb-0">De madrugada, reenvia o estoque e o preço de todos os produtos ligados.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" id="card_fila">
+                <div class="card-header d-flex flex-wrap align-items-center" style="gap:.5rem">
+                    <h3 class="card-title mb-0">Fila de envio à loja</h3>
+                    <div class="ml-auto d-flex flex-wrap" style="gap:.5rem">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="btn_fila_conferir" <?= $bloqueio_dados ?>><i class="fas fa-boxes mr-1"></i> Enviar estoque e preço de todos</button>
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="btn_fila_enviar" <?= $bloqueio_dados ?>><i class="fas fa-paper-plane mr-1"></i> Enviar agora</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex flex-wrap align-items-center mb-2" style="gap:.75rem">
+                        <select id="m2_fila_situacao" class="form-control form-control-sm" style="max-width:260px" aria-label="Situação">
+                            <option value="">Todas</option>
+                            <option value="com_erro,esgotada">Com erro</option>
+                            <option value="esgotada">Aguardando você</option>
+                            <option value="aguardando">Aguardando envio</option>
+                            <option value="catalogo">Catálogo (ainda pelo desktop)</option>
+                        </select>
+                        <small class="text-muted" id="m2_fila_resumo"></small>
+                        <div class="ml-auto d-flex flex-wrap" style="gap:.5rem">
+                            <button type="button" class="btn btn-sm btn-outline-primary" id="btn_fila_reenviar" disabled <?= $bloqueio_dados ?>><i class="fas fa-redo mr-1"></i> Reenviar</button>
+                            <button type="button" class="btn btn-sm btn-outline-danger" id="btn_fila_excluir" disabled <?= $bloqueio_excluir ?>><i class="fas fa-trash mr-1"></i> Excluir</button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm grid-padrao mb-0">
+                            <thead><tr><th style="width:32px"><input type="checkbox" id="m2_fila_todos" aria-label="Marcar todos"></th><th>O que</th><th>Situação</th><th>Último resultado</th><th class="text-right">Desde</th></tr></thead>
+                            <tbody id="m2_fila"><tr><td colspan="5" class="text-muted">Carregando...</td></tr></tbody>
+                        </table>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-light border mt-2 d-none" id="btn_fila_mais">Carregar mais</button>
+                    <p class="ajuda mb-0 mt-2">Com erro, o SAX tenta de novo sozinho depois de 5, 15, 60 e 240 minutos; depois de 5 tentativas a pendência espera você reenviar ou excluir. Produto, fotos, marcas e grades (catálogo) ainda são enviados pelo SAX desktop.</p>
+                </div>
+            </div>
+
             <div class="secoes-recolhiveis mt-3">
                 <div class="card" id="card_log">
                     <div class="card-header">

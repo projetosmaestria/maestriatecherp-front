@@ -8,11 +8,12 @@ use App\Controllers\BaseController;
  * Integrações > Magento 2 (Adobe Commerce / Magento Open Source).
  *
  * - param/integracoes/magento2[/empresa]: configuração da empresa (conexão, trava SAX Web × desktop, pedidos, de-para dos
- *   métodos de pagamento) e o log das chamadas à loja.
+ *   métodos de pagamento, estoque, preço e situação de volta para a loja), a fila de envio à loja e o log das chamadas.
  * - param/integracoes/magento2/pedidos: pedidos lidos da loja (listagem no padrão: filtros, colunas, filtro avançado,
  *   exportação, prévia e Mais ações — abrir o pedido no SAX, reprocessar, descartar pendência).
  * Permissões: 1014 - Parâmetros das integrações (.01 consultar, .03 alterar, .06 testar) ou 315 na transição;
- * 433.69 Sincronizar Pedidos Magento2 (sincronizar e reprocessar) e 433.70 Excluir Pendências Magento2. A API confere de novo.
+ * 433.68 Sincronizar Dados Magento2 (enviar/reenviar a fila), 433.69 Sincronizar Pedidos Magento2 (sincronizar e reprocessar)
+ * e 433.70 Excluir Pendências Magento2. A API confere de novo.
  */
 class Magento2 extends BaseController
 {
@@ -59,6 +60,8 @@ class Magento2 extends BaseController
         $this->context['bloqueio_alterar'] = self::bloqueioAlguma(['1014.03', '315.03']);
         $this->context['bloqueio_testar'] = self::bloqueioAlguma(['1014.06', '315.03']);
         $this->context['bloqueio_sincronizar'] = bloqueio_permissao('433.69');
+        $this->context['bloqueio_dados'] = bloqueio_permissao('433.68');
+        $this->context['bloqueio_excluir'] = bloqueio_permissao('433.70');
         $this->scripts_m[] = '/dist/js/param/integracoes/magento2.js';
         return $this->tela('param/integracoes/magento2');
     }

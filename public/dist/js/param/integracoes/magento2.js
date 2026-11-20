@@ -10,6 +10,8 @@ import { buscarFornecedor, textoFornecedor } from "../../helpers/buscas/forneced
  * Grava em PUT /integracao/magento2/empresa/:id e o de-para em PUT .../pagamentos; "Testar conexão" (POST
  * /integracao/magento2/testar); "Sincronizar pedidos" (POST .../sincronizar, 433.69); log em GET .../log.
  * Token e chaves OAuth nunca voltam da API: em branco, mantêm os atuais.
+ * Estoque, preço e situação de volta para a loja (etapas 3 a 5) gravam no mesmo PUT (setores_estoque, tabelas_preco e as
+ * opções); a fila de envio à loja vem de GET .../fila (reenviar e "Enviar agora" 433.68, excluir 433.70).
  * As datas da loja estão em UTC: a tela mostra e grava no horário local.
  */
 
@@ -17,7 +19,9 @@ let empresa = null;
 let atual = null;
 let alterado = false;
 let metodosAlterados = false;
-const listas = { tipos: [], formas: [] };
+const listas = { tipos: [], formas: [], setores: [], tabelas: [] };
+let filaOffset = 0;
+const SWITCHES = ["integrar_estoque", "integrar_preco", "comentario_faturado", "enviar_fatura", "enviar_rastreio", "enviado_ao_faturar", "enviar_cancelamento", "notificar_cliente", "conferencia_noturna"];
 let logOffset = 0;
 
 const escapar = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -56,6 +60,12 @@ async function carregarListas() {
     const [setores, tabelas, tipos, formas] = await Promise.all([
         pegar("/setor/", { ativo: "S" }), pegar("/tabela_precos/"), pegar("/tipo_recebimento/", { ativo: "S", ordem: JSON.stringify([{ campo: "nome", ordem: "asc" }]) }), pegar("/forma_pagamento/"),
     ]);
+    listas.setores = setores.filter((s) => s.ativo !== "N").sort((a, b) => Number(a.codigo) - Number(b.codigo));
+    listas.tabelas = tabelas.filter((t) => t.ativo !== "N");
+    $("#m2_setores_estoque").html(listas.setores.length ? listas.setores.map((s) => `<div class="custom-control custom-checkbox">
+        <input type="checkbox" class="custom-control-input m2-setor" id="m2_setor_${s.codigo}" value="${s.codigo}"><label class="custom-control-label" for="m2_setor_${s.codigo}">${escapar(`${s.codigo} - ${s.nome}`)}</label></div>`).join("")
+        : '<span class="text-muted small">Nenhum setor de estoque ativo.</span>');
+    opcoes("#m2_tabela_base", listas.tabelas, (t) => `${t.codigo} - ${t.descricao}`, "Nenhuma");
     listas.tipos = tipos.filter((t) => !t.filial || Number(t.filial) === Number(empresa));
     listas.formas = formas.filter((f) => f.ativo !== "N");
     opcoes("#m2_setor", setores.filter((s) => s.ativo !== "N"), (s) => `${s.codigo} - ${s.nome}`, "1º setor de estoque da integração");
@@ -86,6 +96,18 @@ function preencher(c) {
     $("#m2_atributo").val(c.atributo_documento && c.atributo_documento !== "cpf" ? c.atributo_documento : "");
     $("#m2_tipo_padrao").val(c.tipo_recebimento_padrao_id ? String(c.tipo_recebimento_padrao_id) : "");
     $("#m2_forma_padrao").val(c.forma_pagamento_padrao_id ? String(c.forma_pagamento_padrao_id) : "");
+    for (const k of SWITCHES) $(`#m2_${k}`).prop("checked", c[k] === "S");
+    $("#m2_calculo_estoque").val(c.calculo_estoque || "ESTOQUE_ATUAL").trigger("change");
+    $("#m2_formula_estoque").val(c.formula_estoque || "");
+    $("#m2_status_faturado").val(c.status_faturado || "");
+    $(".m2-setor").prop("checked", false);
+    (c.setores_estoque || []).forEach((s) => {
+        if (!$(`#m2_setor_${s.setor}`).length) $("#m2_setores_estoque").append(`<div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input m2-setor" id="m2_setor_${s.setor}" value="${s.setor}"><label class="custom-control-label" for="m2_setor_${s.setor}">${escapar(`${s.setor} - ${s.nome || "inativo"}`)}</label></div>`);
+        $(`#m2_setor_${s.setor}`).prop("checked", true);
+    });
+    const base = (c.tabelas_preco || []).find((t) => !t.grupo);
+    $("#m2_tabela_base").val(base ? String(base.tabela) : "");
+    $("#m2_grupos").html((c.tabelas_preco || []).filter((t) => t.grupo).map(linhaGrupo).join("") || linhaGrupoVazia());
     const ultima = deUtc(c.ultima_leitura_pedidos);
     $("#m2_ler_desde").val(paraCampoLocal(ultima));
     $("#m2_ultima_leitura").text(ultima ? dataHoraBr(ultima) : "ainda não lidos");
@@ -113,7 +135,14 @@ function dadosTela() {
         tabela_preco_pedido_id: n("#m2_tabela"), frete_pedido: $("#m2_frete").val(), atributo_documento: $("#m2_atributo").val().trim() || "cpf",
         tipo_recebimento_padrao_id: n("#m2_tipo_padrao"), forma_pagamento_padrao_id: n("#m2_forma_padrao"),
         ultima_leitura_pedidos: localParaUtc($("#m2_ler_desde").val()),
+        calculo_estoque: $("#m2_calculo_estoque").val(), formula_estoque: $("#m2_formula_estoque").val().trim(), status_faturado: $("#m2_status_faturado").val().trim(),
+        setores_estoque: $(".m2-setor:checked").map(function () { return Number($(this).val()); }).get(),
+        tabelas_preco: [
+            ...($("#m2_tabela_base").val() ? [{ tabela: Number($("#m2_tabela_base").val()), grupo: "" }] : []),
+            ...$("#m2_grupos tr").not(".vazio").map(function () { return { tabela: Number($(this).find(".g-tabela").val()) || null, grupo: $(this).find(".g-grupo").val().trim() }; }).get(),
+        ],
     };
+    for (const k of SWITCHES) d[k] = $(`#m2_${k}`).is(":checked") ? "S" : "N";
     for (const k of ["token", "consumer_key", "consumer_secret", "access_token", "token_secret"]) { const v = $(`#m2_${k}`).val().trim(); if (v) d[k] = v; }
     return d;
 }
@@ -130,6 +159,16 @@ function validar(d) {
         }
     }
     if (d.modo_estoque === "MSI" && !d.fonte_estoque) pendencias.push(["m2_fonte", "Com o estoque MSI, informe a fonte de estoque"]);
+    if (d.calculo_estoque === "ESTOQUE_CUSTOMIZADO" && !d.formula_estoque) pendencias.push(["m2_formula_estoque", "Com a fórmula própria, informe a fórmula do estoque"]);
+    if (d.status_faturado && !/^[a-z0-9_]{1,50}$/.test(d.status_faturado)) pendencias.push(["m2_status_faturado", "Status na loja ao faturar: use o código do status (letras minúsculas, números e _)"]);
+    if (d.integrar_estoque === "S" && d.processado_por === "WEB" && !d.setores_estoque.length) pendencias.push(["m2_setores_estoque", "Para enviar o estoque, marque ao menos um setor de estoque"]);
+    const grupos = d.tabelas_preco.filter((t) => t.grupo !== "" || !t.tabela);
+    grupos.forEach((t, i) => {
+        if (!t.tabela) pendencias.push(["m2_grupos", `Grupo de cliente da linha ${i + 1}: escolha a tabela de preços`]);
+        if (!t.grupo) pendencias.push(["m2_grupos", `Grupo de cliente da linha ${i + 1}: informe o código do grupo na loja`]);
+    });
+    const vistos = grupos.map((t) => t.grupo.toLowerCase()).filter(Boolean);
+    if (new Set(vistos).size !== vistos.length) pendencias.push(["m2_grupos", "Há grupo de cliente repetido nas tabelas de preços"]);
     if (d.processado_por === "WEB") {
         if (!d.vendedor_padrao_id) pendencias.push(["m2_vendedor_texto", "Para importar pelo SAX Web, escolha o vendedor padrão"]);
         if (!d.tipo_recebimento_padrao_id) pendencias.push(["m2_tipo_padrao", "Para importar pelo SAX Web, escolha o tipo de recebimento padrão"]);
@@ -201,6 +240,63 @@ function adicionarMetodo(metodo = "") {
     $("#m2_metodos").append(linhaMetodo({ metodo }));
     $("#m2_metodos tr:last .m-tipo").trigger("focus");
     metodosAlterados = true;
+}
+
+// ------------------------------------------------------------------------------------- grupos de cliente (preço)
+
+function linhaGrupo(g = {}) {
+    const tabelas = listas.tabelas.map((t) => `<option value="${t.codigo}" ${Number(g.tabela) === Number(t.codigo) ? "selected" : ""}>${escapar(`${t.codigo} - ${t.descricao}`)}</option>`).join("");
+    return `<tr>
+        <td><select class="form-control form-control-sm g-tabela" aria-label="Tabela de preços"><option value="">Escolha</option>${tabelas}</select></td>
+        <td><input type="text" class="form-control form-control-sm g-grupo" maxlength="50" value="${escapar(g.grupo || "")}" placeholder="Wholesale" aria-label="Grupo de cliente na loja"></td>
+        <td class="text-right"><button type="button" class="btn btn-sm btn-light border btn-grupo-remover" title="Remover" aria-label="Remover"><i class="fas fa-trash"></i></button></td></tr>`;
+}
+const linhaGrupoVazia = () => '<tr class="vazio"><td colspan="3" class="text-muted">Nenhum grupo de cliente: todos pagam o preço da loja.</td></tr>';
+
+// ------------------------------------------------------------------------------------------------ fila
+
+const dataBr = (v) => (v ? dataHoraBr(new Date(String(v).replace(" ", "T"))) : "");
+const SELO_FILA = { aguardando: "badge-info", com_erro: "badge-warning", esgotada: "badge-danger", catalogo: "badge-secondary" };
+
+function marcadosFila() {
+    return $(".m2-fila-item:checked").map(function () { return Number($(this).val()); }).get();
+}
+function atualizarBotoesFila() {
+    const n = marcadosFila().length;
+    $("#btn_fila_reenviar").prop("disabled", !n).html(`<i class="fas fa-redo mr-1"></i> Reenviar${n ? ` (${n})` : ""}`);
+    $("#btn_fila_excluir").prop("disabled", !n).html(`<i class="fas fa-trash mr-1"></i> Excluir${n ? ` (${n})` : ""}`);
+}
+
+async function carregarFila(doInicio) {
+    if (doInicio) { filaOffset = 0; $("#m2_fila").empty(); $("#m2_fila_todos").prop("checked", false); }
+    const situacao = $("#m2_fila_situacao").val();
+    const r = await api_requisicao("GET", `/integracao/magento2/empresa/${empresa}/fila?offset=${filaOffset}&limit=50${situacao ? `&situacao=${encodeURIComponent(situacao)}` : ""}`);
+    if (!r.ok) return $("#m2_fila").html('<tr><td colspan="5" class="text-muted">Sem acesso à fila.</td></tr>');
+    const lista = r.dados.data || [];
+    $("#m2_fila").append(lista.map((l) => `<tr>
+        <td><input type="checkbox" class="m2-fila-item" value="${l.id}" aria-label="Marcar"></td>
+        <td><span class="grid-titulo">${escapar(l.objeto_nome)}</span><div class="grid-subtitulo">${escapar(l.descricao || "")}<span class="grid-numero"> · ${l.id_objeto}</span></div></td>
+        <td><span class="badge ${SELO_FILA[l.situacao] || "badge-secondary"}">${escapar(l.situacao_nome)}</span>${l.tentativas ? `<div class="grid-subtitulo">${l.tentativas} tentativa(s)</div>` : ""}</td>
+        <td class="small" style="white-space:normal;min-width:220px">${escapar(l.resultado || "—")}</td>
+        <td class="text-right text-nowrap small">${dataBr(l.data_cadastro)}${l.data_integracao ? `<div class="grid-subtitulo">tentado ${dataBr(l.data_integracao)}</div>` : ""}</td></tr>`).join(""));
+    if (!$("#m2_fila tr").length) $("#m2_fila").html('<tr><td colspan="5" class="text-muted">Nada na fila: a loja está em dia.</td></tr>');
+    filaOffset += lista.length;
+    const c = r.dados.contagem || {};
+    $("#m2_fila_resumo").text(`${Number(c.total || 0).toLocaleString("pt-BR")} na fila · ${c.com_erro || 0} com erro · ${c.esgotada || 0} aguardando você · ${c.catalogo || 0} de catálogo`);
+    $("#btn_fila_mais").toggleClass("d-none", filaOffset >= Number(r.dados.total));
+    atualizarBotoesFila();
+}
+
+async function acaoFila(botao, metodo, rota, corpo, titulo) {
+    if (bloqueado(botao)) return;
+    const $b = $(botao).prop("disabled", true);
+    const r = await api_requisicao(metodo, `/integracao/magento2/empresa/${empresa}/fila${rota}`, corpo);
+    $b.prop("disabled", false);
+    if (!r.ok) return avisarErroApi(r, titulo);
+    const itens = (r.dados.itens || []).filter((i) => !i.ok);
+    Swal.fire({ icon: itens.length ? "warning" : "success", title: titulo.replace("Não foi possível ", "").replace(/^./, (x) => x.toUpperCase()),
+        html: `${escapar(r.dados.message)}${itens.length ? `<ul class="text-left small mt-2">${itens.slice(0, 8).map((i) => `<li>${escapar(i.mensagem)}</li>`).join("")}</ul>` : ""}` });
+    carregarFila(true);
 }
 
 // ------------------------------------------------------------------------------------------- gravação
@@ -332,6 +428,30 @@ async function iniciar() {
     $("#m2_metodos").on("click", ".btn-metodo-remover", function () { $(this).closest("tr").remove(); metodosAlterados = true; });
     $("#m2_metodos").on("input change", "input, select", () => { metodosAlterados = true; });
     $("#m2_sem_depara").on("click", ".m-adicionar", function (e) { e.preventDefault(); adicionarMetodo($(this).data("metodo")); });
+    const avisoMsiReal = () => $("#m2_aviso_msi_real").toggleClass("d-none", !($("#m2_calculo_estoque").val() === "ESTOQUE_REAL" && $("#m2_modo_estoque").val() === "MSI"));
+    $("#m2_calculo_estoque").on("change", function () { $("#m2_bloco_formula").toggleClass("d-none", $(this).val() !== "ESTOQUE_CUSTOMIZADO"); avisoMsiReal(); });
+    $("#m2_modo_estoque").on("change", avisoMsiReal);
+    $("#m2_setores_estoque").on("change", ".m2-setor", () => { alterado = true; });
+    $("#btn_grupo_novo").on("click", () => { if (bloqueado("#btn_grupo_novo")) return; $("#m2_grupos tr.vazio").remove(); $("#m2_grupos").append(linhaGrupo()); $("#m2_grupos tr:last .g-tabela").trigger("focus"); alterado = true; });
+    $("#m2_grupos").on("click", ".btn-grupo-remover", function () { $(this).closest("tr").remove(); if (!$("#m2_grupos tr").length) $("#m2_grupos").html(linhaGrupoVazia()); alterado = true; });
+    $("#m2_grupos").on("input change", "input, select", () => { alterado = true; });
+    $("#m2_fila_situacao").on("change", () => carregarFila(true));
+    $("#btn_fila_mais").on("click", () => carregarFila(false));
+    $("#m2_fila").on("change", ".m2-fila-item", atualizarBotoesFila);
+    $("#m2_fila_todos").on("change", function () { $(".m2-fila-item").prop("checked", $(this).is(":checked")); atualizarBotoesFila(); });
+    $("#btn_fila_enviar").on("click", () => acaoFila("#btn_fila_enviar", "POST", "/enviar", {}, "Não foi possível enviar a fila"));
+    $("#btn_fila_reenviar").on("click", () => acaoFila("#btn_fila_reenviar", "POST", "/reenviar", { ids: marcadosFila() }, "Não foi possível reenviar"));
+    $("#btn_fila_conferir").on("click", async () => {
+        if (bloqueado("#btn_fila_conferir")) return;
+        const c = await Swal.fire({ icon: "question", title: "Enviar estoque e preço de todos?", text: "Todos os produtos ligados à loja entram na fila; a loja recebe nos próximos minutos.", showCancelButton: true, confirmButtonText: "Sim, enviar", cancelButtonText: "Voltar" });
+        if (c.isConfirmed) acaoFila("#btn_fila_conferir", "POST", "/conferir", {}, "Não foi possível pôr o estoque e o preço na fila");
+    });
+    $("#btn_fila_excluir").on("click", async () => {
+        if (bloqueado("#btn_fila_excluir")) return;
+        const ids = marcadosFila();
+        const c = await Swal.fire({ icon: "warning", title: `Excluir ${ids.length} pendência(s)?`, text: "O que foi excluído não é enviado à loja. Nota, rastreio e cancelamento excluídos não voltam para a fila.", showCancelButton: true, confirmButtonText: "Excluir", cancelButtonText: "Voltar" });
+        if (c.isConfirmed) acaoFila("#btn_fila_excluir", "DELETE", "", { ids }, "Não foi possível excluir");
+    });
     $("#m2_log_erros").on("change", () => carregarLog(true));
     $("#btn_log_mais").on("click", () => carregarLog(false));
     $("#secao_log").one("show.bs.collapse", () => carregarLog(true));
@@ -340,6 +460,7 @@ async function iniciar() {
     await carregarListas();
     await carregar();
     carregarMetodos();
+    carregarFila(true);
     iniciarHistorico({ tabela: "integracao_magento2", registroId: empresa });
 }
 
