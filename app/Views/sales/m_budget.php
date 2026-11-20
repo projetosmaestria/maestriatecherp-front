@@ -343,9 +343,10 @@ $presencaSel = fn($codigo) => ($presencaAtual !== null && (int) $presencaAtual =
                                     <input type="hidden" id="tabela_id" name="tabela_id" class="form-control" value="<?= (isset($venda->tabela)) ? $venda->tabela->codigo : '' ?>">
 
                                     <div class="input-group">
-                                        <span class="form-control span_input" id="tabela"><?= (isset($venda->tabela)) ? $venda->tabela->descricao : '' ?></span>
+                                        <?php /* Trocar a tabela do orçamento exige 017.36 (como o desktop) */ ?>
+                                        <span class="form-control span_input" id="tabela" <?= bloqueio_permissao('017.36') ?>><?= (isset($venda->tabela)) ? $venda->tabela->descricao : '' ?></span>
                                         <div class="input-group-append">
-                                            <button type="button" id="tabela_btn" class="btn btn-default">
+                                            <button type="button" id="tabela_btn" class="btn btn-default" <?= bloqueio_permissao('017.36') ?>>
                                                 <i class="fa fa-search"></i>
                                             </button>
                                         </div>
@@ -1478,7 +1479,7 @@ $presencaSel = fn($codigo) => ($presencaAtual !== null && (int) $presencaAtual =
 </div>
 
 <!-- Produto -->
-<div class="modal fade" id="modal-produto" tabindex="0" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="modal-produto" tabindex="0" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true" data-aviso-unitario="<?= esc(aviso_permissao('017.61'), 'attr') ?>" data-aviso-tabela="<?= esc(aviso_permissao('017.36'), 'attr') ?>">
     <div class="modal-dialog modal-xl" role="document">
 
         <div class="modal-content">
@@ -1608,6 +1609,9 @@ $presencaSel = fn($codigo) => ($presencaAtual !== null && (int) $presencaAtual =
                         <p id="marca_ref" class="mb-1 text-muted small" style="display: none;"></p>
                         <p id="estoque_ref" class="mb-1 text-muted small" style="display: none;"></p>
                         <p id="preco_ref" class="mb-1 text-muted"></p>
+                        <!-- Preço para o cliente: de onde veio, mínimo e desconto máximo (preco_venda.js) -->
+                        <div id="preco_origem"></div>
+                        <div id="preco_alerta" class="alert alert-danger py-2 px-3 small mb-2" role="alert" style="display:none"></div>
                     </div>
                 </div>
                 <div class="modal-footer">

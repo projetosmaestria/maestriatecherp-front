@@ -46,7 +46,8 @@ function GetSerie() {
 
 function GetParametros() {
   api_get("/parametros/", {}).then((response) => {
-    if (parseFloat(response.desconto_maximo) > 0) {
+    // 100 = sem limite global: o limite é de cada item (POST /pedidos_venda/precos, mostrado no modal do produto)
+    if (parseFloat(response.desconto_maximo) > 0 && parseFloat(response.desconto_maximo) < 100) {
       localStorage.setItem(
         "desconto_maximo",
         parseFloat(response.desconto_maximo)

@@ -798,6 +798,10 @@ if (!function_exists('permissoes_grupos')) {
                     '20' => ['consultar as observações de orçamentos e ordens de serviço', 'Consultar observações'],
                     '24' => ['incluir observações em orçamentos e ordens de serviço', 'Inserir observações'],
                     '72' => ['vender abaixo do custo', 'Permitir venda abaixo do custo'],
+                    // Preço de venda do item (etapa 2 do orçamento): mínimo, tabela do item e valor unitário
+                    '14' => ['vender abaixo do preço mínimo (ou liberar o desconto como supervisor)', 'Preço abaixo do mínimo'],
+                    '36' => ['usar outra tabela de preços no item do orçamento', 'Alterar Tabela de Preços'],
+                    '61' => ['alterar o valor unitário do produto no orçamento', 'Alterar Valor Unitário do Produto'],
                     '11' => ['aprovar orçamentos e ordens de serviço (transformar em pedido)', 'Finalizar'],
                     '53' => ['alterar o status de orçamentos, ordens de serviço e pedidos', 'Alterar status do orçamento'],
                     '27' => ['imprimir etiquetas de pedidos e das caixas da separação', 'Etiquetas'],

@@ -2,6 +2,12 @@ import { GetListSpan, DecimalToFloat, DecimalInterno } from "./helper.js"
 import { lerItens, totalCalculado, agendarImpostos, Impostos } from "./impostos.js";
 import { CalculaValorParcelas } from "./forma_pagamento.js";
 import { api_get } from "../../helpers/api/get.js";
+// Preço de venda do item para o cliente (POST /pedidos_venda/precos): o mesmo do computador (preco_venda.js)
+import { precoNoModal, conferirModal, dadosDaLinha } from "./preco_venda.js";
+
+// Linha do item aberto no modal (null = item novo): tabela do item e liberação do supervisor
+let linhaEmEdicao = null;
+const aplicarPrecoCelular = (override) => precoNoModal({ override, linha: override ? null : linhaEmEdicao, aoAplicar: () => CalculaValoresProdutos(override ? "m_per_desc" : null) });
 
 function getBaseUrlApi() {
     if (typeof api_url !== 'undefined' && api_url) return api_url;
@@ -122,6 +128,8 @@ function GetProdutoId(override = true){
                 $('#m_preco').val(precoFormatado);
                 CalculaValoresProdutos();
             }
+            // Preço para o cliente e a forma de pagamento, mínimo e de onde veio (sobrepõe o da tabela)
+            aplicarPrecoCelular(override);
         } else {
             $('#produto_id').val('');
             $('#produto').text('');
@@ -402,6 +410,7 @@ function GetAddProdutoMobile() {
         }
 
         $('#preco_ref').text('Preço sugerido: R$ ' + preco).show();
+        aplicarPrecoCelular(true);
         
         // Fecha o modal de produtos
         $('#modal-addProduto').modal('hide');
@@ -462,6 +471,8 @@ function ModalProduto(id = null, posicao = null){
         $('#m_total').val(prod_total);
 
         $('#position').val(pos);
+        linhaEmEdicao = { tabela: elTr.find('.produtos_tabela').val() || '', liberacao: elTr.find('.produtos_liberacao').val() || '', liberado: elTr.find('.produtos_liberado').val() || '' };
+        $('#preco_origem').empty(); $('#preco_alerta').hide().empty();
 
         // Exibe a foto imediatamente ao abrir para edição
         if (prod_id) {
@@ -501,6 +512,8 @@ function ModalProduto(id = null, posicao = null){
         $('#m_desconto').val(0);
         $('#m_total').val(0);
         $('#position').val('');
+        linhaEmEdicao = null;
+        $('#preco_origem').empty(); $('#preco_alerta').hide().empty();
         
         $('#produto_img').removeAttr('src').hide();
         
@@ -535,6 +548,8 @@ function CalculaValoresProdutos(id = null){
     total -= desconto;
     
     $('#m_total').val(total.toFixed($('#decimal_prod_unit_vendas').val()).replace('.',','))
+    // Aviso de item abaixo do mínimo (e o botão da liberação do supervisor)
+    conferirModal();
 }
 
 async function ProdutoSalvar(item){
@@ -573,6 +588,10 @@ async function ProdutoSalvar(item){
                     let html = "<li class='list-group-item p-3 mb-2 shadow-sm rounded border produto_tr' id='" + response.codigo + "' data-marca='" + marcaNome + "' data-estoque='" + estqFormatado + "' style='background: #fff;'>";
                     html += "    <input type='hidden' class='produtos_id' value='" + response.codigo + "'>";
                     html += "    <input type='hidden' class='produtos_seq' value='" + sequencia + "'>";
+                    // Tabela do item e liberação do supervisor (preco_venda.js); vão no corpo da gravação
+                    html += "    <input type='hidden' class='produtos_tabela' value='" + String(item.tabela || '').replace(/'/g, '') + "'>";
+                    html += "    <input type='hidden' class='produtos_liberacao' value='" + String(item.liberacao || '').replace(/'/g, '') + "'>";
+                    html += "    <input type='hidden' class='produtos_liberado' value='" + String(item.liberado || '').replace(/'/g, '') + "'>";
 
                     html += "    <div class='d-flex align-items-start justify-content-between'>";
                     html += "        <div class='d-flex align-items-start' style='gap: 12px; flex: 1; min-width: 0; margin-right: 8px;'>";
@@ -676,6 +695,10 @@ async function ProdutoSalvar(item){
                     elTr.find('.produtos_p_desc').text(item.per_desc);
                     elTr.find('.produtos_desc').text(item.desconto);
                     elTr.find('.produtos_total').text(item.total);
+                    for (const [classe, valor] of [['produtos_tabela', item.tabela], ['produtos_liberacao', item.liberacao], ['produtos_liberado', item.liberado]]) {
+                        if (!elTr.find('.' + classe).length) elTr.prepend($("<input type='hidden'>").addClass(classe));
+                        elTr.find('.' + classe).val(valor || '');
+                    }
                     elTr.find('[id^="editar_produto-"]').attr('id', 'editar_produto-' + response.codigo);
                     elTr.find('[id^="impostos_produto-"]').attr('id', 'impostos_produto-' + response.codigo);
                     elTr.find('[id^="remover_produto-"]').attr('id', 'remover_produto-' + response.codigo);
@@ -730,6 +753,10 @@ function ProdutoTotais(){
 }
 
 async function ModalProdutoSalvar(){
+    if (!conferirModal()) {
+        Swal.fire({ icon: 'warning', title: 'Abaixo do mínimo', html: $('<div>').text($('#preco_alerta').text()).html() + '<br><br>Reduza o desconto ou peça a liberação do supervisor (botão no aviso do produto).' });
+        return;
+    }
     let item = {
         id: $('#produto_id').val(),
         quantidade: $('#m_quantidade').val(),
@@ -737,6 +764,7 @@ async function ModalProdutoSalvar(){
         per_desc: $('#m_per_desc').val(),
         desconto: $('#m_desconto').val(),
         total: $('#m_total').val(),
+        ...dadosDaLinha(),
     }
     
     await ProdutoSalvar(item)

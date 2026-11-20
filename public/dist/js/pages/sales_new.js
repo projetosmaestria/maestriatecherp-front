@@ -43,6 +43,8 @@ import {
   ligarDescontoGeral,
   conferirParcelasAntesDeGravar,
 } from "./sales_modules/helper_form_sale.js";
+// Preço de venda do item: tabela do item, liberação do supervisor e aviso de itens abaixo do mínimo
+import { extrasDoItem, conferirAntesDeGravar } from "./sales_modules/preco_venda.js";
 
 // Impostos pela API (POST /fiscal/impostos) nesta tela
 ativarCalculo();
@@ -64,7 +66,8 @@ function SelectIndicadorPresenca(id) {
 
 function GetParametros() {
   api_get("/parametros/", {}).then((response) => {
-    if (parseFloat(response.desconto_maximo) > 0) {
+    // 100 = sem limite global: o limite é de cada item (POST /pedidos_venda/precos, mostrado no modal do produto)
+    if (parseFloat(response.desconto_maximo) > 0 && parseFloat(response.desconto_maximo) < 100) {
       localStorage.setItem(
         "desconto_maximo",
         parseFloat(response.desconto_maximo)
@@ -1159,6 +1162,12 @@ async function Salvar(situacao = "EA") {
   // Total e parcelas em dia com o que está na tela (mudança de último instante) antes de montar o corpo
   await conferirParcelasAntesDeGravar();
 
+  // Itens abaixo do mínimo sem liberação: avisa antes de mandar (a API confere de novo, com o desconto geral rateado)
+  if (!(await conferirAntesDeGravar())) {
+    RestaurarBotoesSalvar();
+    return;
+  }
+
   // Itens: desconto total do item = quantidade × unitário − total da linha (a mesma leitura do cálculo dos impostos).
   // Os impostos não vão no corpo: a API recalcula na gravação (POST/PUT /pedidos_venda) e grava regras e alíquotas.
   // Sem "complemento": a tela não edita o complemento do item, e mandar "" apagava o do serviço lançado no desktop
@@ -1169,7 +1178,8 @@ async function Salvar(situacao = "EA") {
     quantidade: p.quantidade,
     unitario: p.unitario,
     desconto: p.desconto,
-    tabela_preco: $("#tabela_id").val() || 0,
+    // Tabela do item (017.36) e liberação do supervisor guardadas na linha
+    ...extrasDoItem(p.sequencia),
   }));
   const servicos = lerItens("servicos").map((s) => ({
     servico: s.codigo,
