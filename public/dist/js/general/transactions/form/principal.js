@@ -138,7 +138,7 @@ function buscaModelo() {
     });
 }
 
-// Modelo escolhido: os campos da tela começam com os valores dele (o nome ganha "CÓPIA DE")
+// Modelo escolhido: os campos da tela começam com os valores dele (o nome ganha "Cópia de")
 async function aplicarModelo(id) {
     const t = await api_get_id("/transacoes/", id);
     if (!t || !t.id) {
@@ -148,7 +148,7 @@ async function aplicarModelo(id) {
     definir("duplicar_de", t.id, `${t.codigo} - ${t.nome}`);
     $("#filial_modelo").val(String(t.filial));
     await preencher(t);
-    $("#nome").val(`CÓPIA DE ${t.nome}`.slice(0, 50));
+    $("#nome").val(`Cópia de ${t.nome}`.slice(0, 50));
     $("#ativa").prop("checked", true);
     alterado = true;
     $("#nome").trigger("focus");

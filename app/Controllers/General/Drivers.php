@@ -23,7 +23,9 @@ class Drivers extends BaseController
     private const SITUACOES_CNH = ['vencida' => 'CNH vencida', 'a_vencer' => 'CNH vence em até 30 dias', 'valida' => 'CNH válida'];
     // Textos curtos do seletor segmentado do filtro (o resumo e o relatório usam os textos completos acima)
     private const ROTULOS_CNH = ['vencida' => 'Vencida', 'a_vencer' => 'A vencer', 'valida' => 'Válida'];
-    private const ORDENACOES = ['codigo', 'nome', 'validade', 'categoria'];
+    // Situação da CNH calculada pela API (coluna "Situação da CNH" da grid)
+    private const SITUACOES_CNH_API = ['V' => 'Vencida', 'A' => 'Vence em até 30 dias', 'OK' => 'Válida', 'S' => 'Sem validade'];
+    private const ORDENACOES = ['codigo', 'nome', 'validade', 'categoria', 'cnh', 'cpf', 'data_cadastro', 'qtd_veiculos'];
 
     public function __construct() {
         $this->styles = [
@@ -72,12 +74,17 @@ class Drivers extends BaseController
         }
 
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
+        // Filtro avançado: escolha de campos e valores com busca (select2)
+        $this->styles[] = '/plugins/select2/css/select2.min.css';
+        $this->styles[] = '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css';
         array_unshift($this->scripts,
             '/plugins/datatables/jquery.dataTables.min.js',
             '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
             '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
             '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
-            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js'
+            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js',
+            '/plugins/select2/js/select2.full.min.js',
+            '/plugins/select2/js/i18n/pt-BR.js'
         );
         $this->scripts_m[] = '/dist/js/general/drivers/index.js';
         $this->context['situacoes_cnh'] = self::SITUACOES_CNH;
@@ -117,7 +124,8 @@ class Drivers extends BaseController
 
     /**
      * Exporta os motoristas com os mesmos filtros e ordem da listagem.
-     * GET general/drivers/exportar/{csv|xlsx|pdf}?texto=&cnh=&ordem=&direcao=
+     * GET general/drivers/exportar/{csv|xlsx|pdf}?texto=&cnh=&avancado=&avancado_texto=&colunas=&ordem=&direcao=
+     * A planilha e o CSV seguem as colunas e a ordem da grid do usuário; o PDF mantém o layout do relatório.
      */
     public function exportar($formato = 'xlsx')
     {
@@ -132,13 +140,19 @@ class Drivers extends BaseController
         $filtros = [
             'texto' => trim((string) $this->request->getGet('texto')),
             'cnh'   => array_key_exists((string) $this->request->getGet('cnh'), self::SITUACOES_CNH) ? (string) $this->request->getGet('cnh') : '',
+            'avancado' => trim((string) $this->request->getGet('avancado')),
+            'avancado_texto' => trim((string) $this->request->getGet('avancado_texto')),
         ];
-        $ordem = in_array($this->request->getGet('ordem'), self::ORDENACOES, true) ? $this->request->getGet('ordem') : 'nome';
+        // Ordem: os campos fixos ou uma das colunas escolhidas na grid (a API confere pelo catálogo)
+        $colunas = preg_match('/^[a-z_,]+$/', (string) $this->request->getGet('colunas')) ? (string) $this->request->getGet('colunas') : '';
+        $ordem = (string) $this->request->getGet('ordem');
+        $ordem = in_array($ordem, self::ORDENACOES, true) || in_array($ordem, explode(',', $colunas), true) ? $ordem : 'nome';
         $direcao = $this->request->getGet('direcao') === 'desc' ? 'desc' : 'asc';
 
         $resposta = $this->curl->request('GET', 'motorista/', [
             'http_errors' => false,
-            'query' => [
+            'timeout' => 120,
+            'query' => array_filter(['avancado' => $filtros['avancado'], 'colunas' => $colunas], fn($v) => $v !== '') + [
                 'texto'  => $filtros['texto'],
                 'cnh'    => $filtros['cnh'],
                 'offset' => 0,
@@ -147,6 +161,10 @@ class Drivers extends BaseController
             ],
         ]);
         $dados = json_decode((string) $resposta->getBody());
+        // Filtro avançado inválido: a API explica o problema
+        if ($resposta->getStatusCode() === 422) {
+            return $this->response->setStatusCode(422)->setBody(strip_tags($dados->message ?? 'Filtro avançado inválido.') . ' Volte, ajuste o filtro e exporte de novo.');
+        }
         if ($resposta->getStatusCode() !== 200 || !isset($dados->data)) {
             return $this->response->setStatusCode(502)
                 ->setBody('Não foi possível gerar a exportação de motoristas agora. Volte e tente novamente.');
@@ -160,6 +178,9 @@ class Drivers extends BaseController
         }
         if ($filtros['texto'] !== '') {
             $partes[] = 'Busca: "' . $filtros['texto'] . '"';
+        }
+        if ($filtros['avancado'] !== '') {
+            $partes[] = 'Filtro avançado: ' . ($filtros['avancado_texto'] !== '' ? $filtros['avancado_texto'] : 'aplicado');
         }
         $descricaoFiltros = $partes ? implode(' · ', $partes) : 'Todos os motoristas';
 
@@ -181,6 +202,24 @@ class Drivers extends BaseController
                 self::data($m->data_cadastro ?? null),
             ], $dados->data);
             return $exportacao->pdf($arquivo, 'Relação de motoristas', $colunas, $linhas, $descricaoFiltros);
+        }
+
+        // Planilha e CSV com as colunas e a ordem que o usuário escolheu na grid
+        if ($colunas !== '') {
+            $linhas = $exportacao->linhasDasColunas('motoristas', explode(',', $colunas), $dados->data, $colunasTexto, [
+                'codigo'       => fn($c) => [['Código', fn($m) => (int) $m->codigo, false]],
+                'motorista'    => fn($c) => [['Nome', fn($m) => (string) $m->nome, false], ['CPF', fn($m) => (string) ($m->cpf ?? ''), true]],
+                'cnh'          => fn($c) => [['CNH', fn($m) => (string) ($m->cnh ?? ''), true], ['Categoria', fn($m) => (string) ($m->categoria ?? ''), false]],
+                'validade'     => fn($c) => [['Validade da CNH', fn($m) => self::data($m->validade ?? null), false], ['Situação da CNH', fn($m) => self::situacaoCnh($m->validade ?? null, false), false]],
+                'situacao_cnh' => fn($c) => [[$c->rotulo, fn($m) => self::SITUACOES_CNH_API[$m->{$c->dado} ?? ''] ?? '', false]],
+                'contagem'     => fn($c) => [[$c->rotulo, fn($m) => (int) ($m->{$c->dado} ?? 0), false]],
+                'data'         => fn($c) => [[$c->rotulo, fn($m) => self::data($m->{$c->dado} ?? null), false]],
+            ]);
+            if ($linhas) {
+                return $formato === 'csv'
+                    ? $exportacao->csv($arquivo, $linhas)
+                    : $exportacao->xlsx($arquivo, 'Motoristas', $linhas, $descricaoFiltros, $colunasTexto, 'C2');
+            }
         }
 
         $linhas = [['Código', 'Nome', 'CPF', 'CNH', 'Categoria', 'Validade da CNH', 'Situação da CNH', 'Veículos', 'Data de cadastro']];
