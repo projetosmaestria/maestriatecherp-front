@@ -974,6 +974,18 @@ if (!function_exists('permissoes_grupos')) {
                     '12' => ['transferir sem informar a ordem de produção', 'Não Obrigatório informar ordem de produção para efetuar transferência entre setores'],
                 ],
             ],
+            // Endereçamento (Compras > Estoque > Endereços, Áreas e Setores de endereçamento), códigos do SAX Web
+            '1039' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; 1039 - Endereços',
+                'objeto' => 'endereços',
+                'funcoes' => [
+                    '05' => ['emitir relatórios e etiquetas de endereços', 'Relatórios e etiquetas'],
+                    '06' => ['vincular produtos aos endereços e marcar o endereço principal', 'Vincular produtos'],
+                    '07' => ['pedir e finalizar a reposição de produtos nos endereços', 'Reposição'],
+                ],
+            ],
+            '1040' => ['caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; 1040 - Áreas de endereçamento', 'objeto' => 'áreas de endereçamento'],
+            '1041' => ['caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; 1041 - Setores de endereçamento', 'objeto' => 'setores de endereçamento'],
             '051' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; 051 - Produtos nos setores',
                 'funcoes' => [

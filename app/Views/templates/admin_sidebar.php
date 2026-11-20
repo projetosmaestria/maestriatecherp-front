@@ -816,9 +816,6 @@
 				"\App\Controllers\General\Collaborators",
 				"\App\Controllers\Purchase\Departaments",
 				"\App\Controllers\Purchase\Sectors",
-				"\App\Controllers\Purchase\Addressing",
-				"\App\Controllers\Purchase\Addressing_area",
-				"\App\Controllers\Purchase\Addressing_sector",
 				"\App\Controllers\General\Activities",
 			]);
 			?>
@@ -847,24 +844,6 @@
 						<a <?= bloqueio_permissao('050.01') ?> href="<?= base_url('purchase/sectors') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Sectors") ? 'active' : '' ?>">
 							<i class="fas fa-warehouse nav-icon"></i>
 							<p>Setores de Estoque</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a href="<?= base_url('purchase/addressing') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Addressing") ? 'active' : '' ?>">
-							<i class="fas fa-map-marked-alt nav-icon"></i>
-							<p>Endereçamentos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a href="<?= base_url('purchase/addressing_area') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Addressing_area") ? 'active' : '' ?>">
-							<i class="fas fa-map nav-icon"></i>
-							<p>Áreas de Endereçamento</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a href="<?= base_url('purchase/addressing_sector') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Addressing_sector") ? 'active' : '' ?>">
-							<i class="fas fa-th nav-icon"></i>
-							<p>Setores de Endereçamento</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -985,6 +964,9 @@
 				"\App\Controllers\Purchase\Stock_transfers",
 				"\App\Controllers\Purchase\Stock_requisitions",
 				"\App\Controllers\Purchase\Lot_series",
+				"\App\Controllers\Purchase\Addressing",
+				"\App\Controllers\Purchase\Addressing_area",
+				"\App\Controllers\Purchase\Addressing_sector",
 				"\App\Controllers\General\Grades",
 				"\App\Controllers\General\Grade_characteristics",
 			]);
@@ -1026,6 +1008,24 @@
 						<a <?= bloqueio_permissao('051.03') ?> href="<?= base_url('purchase/lot_series') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Lot_series") ? 'active' : '' ?>">
 							<i class="fas fa-layer-group nav-icon"></i>
 							<p>Lotes e séries</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1039.01') ?> href="<?= base_url('purchase/addressing') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Addressing") ? 'active' : '' ?>">
+							<i class="fas fa-map-marked-alt nav-icon"></i>
+							<p>Endereços</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1040.01') ?> href="<?= base_url('purchase/addressing_area') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Addressing_area") ? 'active' : '' ?>">
+							<i class="fas fa-map nav-icon"></i>
+							<p>Áreas de endereçamento</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1041.01') ?> href="<?= base_url('purchase/addressing_sector') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Addressing_sector") ? 'active' : '' ?>">
+							<i class="fas fa-th nav-icon"></i>
+							<p>Setores de endereçamento</p>
 						</a>
 					</li>
 					<li class="nav-item">

@@ -75,6 +75,12 @@ class UserLog extends BaseController
         'tip_rece' => ['nome' => 'Tipos de pagamento/recebimento', 'tela' => 'financial/receipt_type/view/'],
         'grupo_usuario' => ['nome' => 'Grupos de usuários', 'tela' => 'general/user_groups/view/'],
         'cad_motorista' => ['nome' => 'Motoristas', 'tela' => 'general/drivers/view/'],
+        // Endereçamento (Compras > Estoque): produtos do endereço gravam com o código do endereço; a reposição, com o do pedido
+        'enderecamento' => ['nome' => 'Endereços', 'tela' => 'purchase/addressing/view/'],
+        'enderecamento_area' => ['nome' => 'Áreas de endereçamento', 'tela' => 'purchase/addressing_area/view/'],
+        'enderecamento_setor' => ['nome' => 'Setores de endereçamento', 'tela' => 'purchase/addressing_sector/view/'],
+        'vinculo_prod_enderecamento' => ['nome' => 'Produtos do endereço', 'tela' => 'purchase/addressing/view/'],
+        'vinculo_prod_ender_requisicao' => ['nome' => 'Reposição do endereço', 'tela' => 'purchase/addressing#'],
         'cad_marc' => ['nome' => 'Marcas de veículos', 'tela' => 'general/vehicles_brands/view/'],
         'cad_mode' => ['nome' => 'Modelos de veículos', 'tela' => 'general/vehicles_models/view/'],
         'cad_veic' => ['nome' => 'Veículos', 'tela' => 'general/vehicles/view/'],

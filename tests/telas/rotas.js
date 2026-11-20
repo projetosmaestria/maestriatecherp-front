@@ -102,6 +102,9 @@ const ROTAS = [
 
   // ---- Módulo 2 · Compra e Estoque ----
   { rota: 'purchase/additional_margins', modulo: 2, nome: 'Margens adicionais' },
+  { rota: 'purchase/addressing', modulo: 2, nome: 'Endereços' },
+  { rota: 'purchase/addressing_area', modulo: 2, nome: 'Áreas de endereçamento' },
+  { rota: 'purchase/addressing_sector', modulo: 2, nome: 'Setores de endereçamento' },
   { rota: 'purchase/departaments', modulo: 2, nome: 'Departamentos' },
   { rota: 'purchase/lot_series', modulo: 2, nome: 'Lotes e séries' },
   { rota: 'purchase/margin_levels', modulo: 2, nome: 'Níveis de margem' },
