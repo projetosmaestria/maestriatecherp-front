@@ -201,21 +201,34 @@ class Vehicles extends BaseController
         $fornecedor = fn($f) => $f ? ($f->nome_fantasia ?: $f->razao_social) : '';
 
         if ($formato === 'pdf') {
+            // Relatório de veículos do desktop (RelVeiculos.pas): código, cadastro, cliente com contato, placa e veículo.
+            // O desktop mostrava como "Contato" a referência comercial do cliente; aqui vai o telefone dele.
+            $telefone = function ($v) {
+                foreach ([$v->cliente->celular ?? '', $v->cliente->telefone ?? ''] as $t) {
+                    $d = preg_replace('/\D/', '', (string) $t);
+                    if (strlen($d) >= 10 && !preg_match('/^0+$/', substr($d, 2))) {
+                        return trim((string) $t);
+                    }
+                }
+                return '';
+            };
             $colunas = [
-                ['titulo' => 'Placa', 'largura' => '12%', 'classe' => 'num'],
-                ['titulo' => 'Marca / modelo', 'largura' => '28%'],
-                ['titulo' => 'Ano', 'largura' => '7%', 'classe' => 'num'],
-                ['titulo' => 'Combustível', 'largura' => '13%'],
+                ['titulo' => 'Placa', 'largura' => '11%', 'classe' => 'num'],
+                ['titulo' => 'Marca / modelo', 'largura' => '25%'],
+                ['titulo' => 'Ano', 'largura' => '6%', 'classe' => 'num'],
                 ['titulo' => 'Cliente', 'largura' => '28%'],
-                ['titulo' => 'Frota', 'largura' => '12%'],
+                ['titulo' => 'Frota', 'largura' => '10%'],
+                ['titulo' => 'Cadastro', 'largura' => '10%', 'classe' => 'num'],
+                ['titulo' => 'Código', 'largura' => '10%', 'classe' => 'num direita'],
             ];
             $linhas = array_map(fn($v) => [
                 ['texto' => $v->placa, 'sub' => $v->uf_placa ?: ''],
-                ['texto' => $v->modelo->descricao ?: '—', 'sub' => $v->marca->descricao ?: ''],
+                ['texto' => $v->modelo->descricao ?: '—', 'sub' => trim(($v->marca->descricao ?: '') . ($v->combustivel ? ' · ' . mb_convert_case(mb_strtolower($v->combustivel), MB_CASE_TITLE) : ''))],
                 $v->ano ?: '—',
-                $v->combustivel,
-                $cliente($v) ?: '—',
+                ['texto' => $cliente($v) ?: '—', 'sub' => $telefone($v)],
                 $v->frota ?: '—',
+                $v->data_cadastro ? implode('/', array_reverse(explode('-', $v->data_cadastro))) : '—',
+                (string) $v->codigo,
             ], $dados->data);
             return $exportacao->pdf($arquivo, 'Relação de veículos', $colunas, $linhas, $descricaoFiltros, 'landscape');
         }
@@ -252,6 +265,73 @@ class Vehicles extends BaseController
         return $formato === 'csv'
             ? $exportacao->csv($arquivo, $linhas)
             : $exportacao->xlsx($arquivo, 'Veículos', $linhas, $descricaoFiltros, [2, 4], 'C2');
+    }
+
+    /**
+     * Impressão de uma ordem de serviço do veículo ("Mais ações" > Ordens de serviço > Imprimir), no modelo padrão de
+     * PDF. Desktop: CadOrdemServicoEquipamentos.pas, VisualizarImpressao (ordem, situação, produtos, serviços,
+     * observações e o contador do veículo).
+     * GET general/vehicles/ordem_servico/{veiculo}/{ordem}
+     */
+    public function ordem_servico($veiculo = '', $ordem = 0)
+    {
+        if ($negado = $this->semPermissao(self::PERMISSAO_RELATORIOS)) {
+            return $negado;
+        }
+        $resposta = $this->curl->request('GET', 'veiculos/' . rawurlencode((string) $veiculo) . '/ordens_servico/' . (int) $ordem, ['http_errors' => false]);
+        $os = json_decode((string) $resposta->getBody());
+        if ($resposta->getStatusCode() !== 200 || !isset($os->id)) {
+            return $this->response->setStatusCode($resposta->getStatusCode() === 404 ? 404 : 502)
+                ->setBody(strip_tags($os->message ?? 'Não foi possível gerar a impressão da ordem de serviço agora. Volte e tente novamente.'));
+        }
+
+        $data = fn($d) => $d ? implode('/', array_reverse(explode('-', substr((string) $d, 0, 10)))) : '—';
+        $un = ($os->veiculo->unidade ?? 'km') === 'h' ? 'h' : 'km';
+        $contador = fn($n) => (float) $n ? number_format((float) $n, $un === 'h' ? 2 : 0, ',', '.') . ' ' . $un : '—';
+        $qtd = fn($n) => rtrim(rtrim(number_format((float) $n, 2, ',', '.'), '0'), ',');
+        $v = $os->veiculo;
+        $linhaDado = fn($rotulo, $valor) => '<td class="rot">' . esc($rotulo) . '</td><td>' . esc($valor) . '</td>';
+
+        $corpo = '<table class="dados"><tr>' . $linhaDado('Ordem', (string) $os->id) . $linhaDado('Situação', $os->situacao_texto) . $linhaDado('Data da ordem', $data($os->data)) . '</tr>'
+            . '<tr>' . $linhaDado('Veículo', trim(($v->placa ?? '') . ' ' . ($v->uf_placa ?? ''))) . $linhaDado('Marca / modelo', trim(($v->marca ?? '') . ' ' . ($v->modelo ?? ''))) . $linhaDado('Ano / frota', trim(($v->ano ?? '') . (($v->frota ?? '') !== '' ? ' / ' . $v->frota : ''))) . '</tr>'
+            . '<tr>' . $linhaDado('Cliente', $v->cliente ?? '—') . $linhaDado('Previsão do serviço', $data($os->data_servico)) . $linhaDado('Execução', $data($os->data_execucao)) . '</tr>'
+            . '<tr>' . $linhaDado('Contador anterior', $contador($os->contador_anterior) . ($os->data_contador ? ' em ' . $data($os->data_contador) : '')) . $linhaDado('Contador atual', $contador($os->contador)) . $linhaDado('Responsável', $os->mecanico->nome ?? '—') . '</tr>'
+            . '<tr>' . $linhaDado('Fornecedor', $os->fornecedor->nome ?? '—') . '<td colspan="4"></td></tr></table>';
+
+        $tabela = function (string $titulo, array $cab, array $linhas) {
+            if (!$linhas) {
+                return '';
+            }
+            $html = '<h3>' . esc($titulo) . '</h3><table class="lista"><thead><tr>';
+            foreach ($cab as [$t, $classe]) {
+                $html .= '<th class="' . $classe . '">' . esc($t) . '</th>';
+            }
+            $html .= '</tr></thead><tbody>';
+            foreach ($linhas as $l) {
+                $html .= '<tr>' . implode('', array_map(fn($c) => '<td class="' . $c[1] . '">' . $c[0] . '</td>', $l)) . '</tr>';
+            }
+            return $html . '</tbody></table>';
+        };
+        $corpo .= $tabela('Produtos', [['Item', 'num'], ['Produto', ''], ['Quantidade', 'direita']], array_map(fn($p, $i) => [
+            [str_pad((string) ($i + 1), 3, '0', STR_PAD_LEFT), 'num'], [esc($p->produto_id . ' - ' . $p->descricao), ''], [$qtd($p->quantidade), 'direita num'],
+        ], $os->produtos ?? [], array_keys($os->produtos ?? [])));
+        $corpo .= $tabela('Serviços', [['Item', 'num'], ['Serviço', ''], ['Quantidade', 'direita']], array_map(fn($s, $i) => [
+            [str_pad((string) ($i + 1), 3, '0', STR_PAD_LEFT), 'num'],
+            [esc($s->servico_id . ' - ' . $s->descricao) . ($s->observacao !== '' ? '<div class="sub">' . nl2br(esc($s->observacao)) . '</div>' : ''), ''],
+            [$qtd($s->quantidade), 'direita num'],
+        ], $os->servicos ?? [], array_keys($os->servicos ?? [])));
+        if (($os->observacoes ?? '') !== '') {
+            $corpo .= '<h3>Observações</h3><div class="obs">' . nl2br(esc($os->observacoes)) . '</div>';
+        }
+        $corpo .= '<table class="assinaturas"><tr><td>Responsável pela execução</td><td>Cliente / conferência</td></tr></table>';
+        $estilos = 'table.dados{width:100%;border-collapse:collapse;margin-bottom:8px} table.dados td{padding:4px 6px;border:1px solid #dde2e8;vertical-align:top}'
+            . ' table.dados td.rot{background:#f3f6fa;color:#4b5563;width:13%;font-weight:bold} h3{font-size:9pt;color:#3d5170;margin:10px 0 4px}'
+            . ' .obs{border:1px solid #dde2e8;padding:6px;min-height:30px} table.assinaturas{width:100%;margin-top:40px} table.assinaturas td{width:50%;text-align:center;border-top:1px solid #6b7280;padding-top:4px}'
+            . ' table.assinaturas td:first-child{border-right:20px solid #fff}';
+
+        $exportacao = new Exportacao($this->curl);
+        return $exportacao->pdf('ordem-servico-' . (int) $os->id, 'Ordem de serviço ' . (int) $os->id, [], [], 'Veículo ' . ($v->placa ?? ''), 'portrait',
+            ['corpo' => $corpo, 'estilos' => $estilos, 'total' => count($os->produtos ?? []) + count($os->servicos ?? [])]);
     }
 
     private function tela(string $view) {
