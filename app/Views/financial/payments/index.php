@@ -60,7 +60,7 @@
      <?= bloqueio_permissao('115.16', 'data-aviso-aprovar') ?>
      <?= bloqueio_permissao('1022.02', 'data-aviso-reenviar') ?>
      <?php // Mais ações (linha e prévia): sem a permissão o item aparece e o clique mostra o aviso
-     foreach (['baixa' => '120.08', 'agrupamento' => '115.06', 'faturamento' => '102.19', 'duplicar' => '115.02', 'recibo' => '115.12', 'baixar' => '115.07', 'estornar-baixa' => '115.08', 'agrupar' => '136.01', 'cancelar-agrupamento' => '115.10'] as $acao => $codigo) echo bloqueio_permissao($codigo, 'data-aviso-' . $acao) . ' '; ?>
+     foreach (['baixa' => '120.08', 'agrupamento' => '115.06', 'faturamento' => '102.19', 'duplicar' => '115.02', 'recibo' => '115.12', 'baixar' => '115.07', 'estornar-baixa' => '115.08', 'agrupar' => '136.01', 'cancelar-agrupamento' => '115.10', 'comissoes' => '072.01'] as $acao => $codigo) echo bloqueio_permissao($codigo, 'data-aviso-' . $acao) . ' '; ?>
      data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>">
     <div class="container-fluid">
         <div class="card">
