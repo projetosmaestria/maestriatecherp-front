@@ -29,13 +29,13 @@ export function colunasEscolhidas(estado) {
 
 /**
  * responsivePriority de uma coluna escolhida (o DataTables Responsive esconde primeiro o número maior).
- * As principais da tela (prioridade 1 a 3 em `principais`, ex.: o nome) ficam sempre na frente; as demais seguem a
- * ordem escolhida pelo usuário, então as primeiras continuam visíveis e as últimas vão antes para o "+".
- * A seleção e as ações usam 1 a 3 na própria tela.
+ * As principais da tela (prioridade 1 a 3 em `principais`, ex.: o nome) ficam sempre na frente; as que a tela lista com
+ * 4 ou mais (ex.: valor, situação) vêm logo depois, nessa ordem; as demais seguem a ordem escolhida pelo usuário, então
+ * as primeiras continuam visíveis e as últimas vão antes para o "+". A seleção e as ações usam 1 a 3 na própria tela.
  */
 export function prioridadeColuna(principais, coluna, indice) {
     const p = Number((principais || {})[coluna.coluna]);
-    return p >= 1 && p <= 3 ? p : 10 + indice;
+    return p >= 1 && p < 100 ? p : 100 + indice;
 }
 
 /** Valor formatado (HTML seguro) para colunas genéricas. */

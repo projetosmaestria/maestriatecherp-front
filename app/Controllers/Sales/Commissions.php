@@ -11,7 +11,8 @@ use CodeIgniter\Exceptions\PageNotFoundException;
  * Lista as comissões a pagar (principal.comis_pgto), libera/bloqueia à mão, ajusta o valor, gera e estorna o pagamento.
  * Os dados e as ações vêm de /comissao_gerenciador da API, que confere de novo cada permissão:
  *   072.01 acessar · .02 outros vendedores · .03 liberar/bloquear, ajustar, gerar e estornar pagamento · .04 dados restritos ·
- *   .05 base efetiva · .07 total com desconto dos itens · .08 exportação · 365.01 relatório em PDF · 115.04 excluir título (estorno).
+ *   .05 base efetiva · .06 produtos e serviços no relatório em PDF · .07 total com desconto dos itens · .08 exportação ·
+ *   365.01 relatório em PDF · 115.04 excluir título (estorno).
  */
 class Commissions extends BaseController
 {
@@ -26,6 +27,7 @@ class Commissions extends BaseController
     private const PERMISSAO_OUTROS_VENDEDORES = '072.02';
     private const PERMISSAO_RESTRITOS = '072.04';
     private const PERMISSAO_BASE_EFETIVA = '072.05';
+    private const PERMISSAO_ITENS_RELATORIO = '072.06';
     private const PERMISSAO_EXPORTAR = '072.08';
     // Venda e Faturamento > Relatório Gerencial > 365 - Relatório de comissões
     private const PERMISSAO_RELATORIO = '365.01';
@@ -140,10 +142,12 @@ class Commissions extends BaseController
         $direcao = $g('direcao') === 'desc' ? 'desc' : 'asc';
         // O relatório em PDF sai agrupado por vendedor (dentro dele, na ordem da grid)
         $ordemApi = $formato === 'pdf' ? [['campo' => 'vendedor', 'ordem' => 'asc']] : [['campo' => $ordem, 'ordem' => $direcao]];
+        // Com 072.06 o relatório em PDF lista os produtos e serviços de cada comissão (a API confere de novo a 072.06 e a 072.04)
+        $comItens = $formato === 'pdf' && has_permission(self::PERMISSAO_ITENS_RELATORIO);
 
         $resposta = $this->curl->request('GET', 'comissao_gerenciador/', [
             'http_errors' => false,
-            'query' => array_merge($filtros, array_filter(['colunas' => $formato === 'pdf' ? '' : $colunas]), [
+            'query' => array_merge($filtros, array_filter(['colunas' => $formato === 'pdf' ? '' : $colunas, 'itens' => $comItens ? '1' : '']), [
                 'offset' => 0, 'limit' => -1, 'ordem' => json_encode($ordemApi),
             ]),
         ]);
@@ -228,6 +232,9 @@ class Commissions extends BaseController
         $data = fn($v) => !empty($v) && substr((string) $v, 0, 4) > '1900' ? date('d/m/Y', strtotime(substr((string) $v, 0, 10))) : '';
         $restritos = !empty($dados->restritos);
         $baseVenda = ($dados->base_exibida ?? 'venda') === 'venda';
+        // Produtos e serviços de cada comissão (072.06; a API só os devolve com 072.06 e 072.04); total do item só com 072.07
+        $comItens = !empty($dados->itens);
+        $totalItens = !empty($dados->itens_total_visivel);
 
         $grupos = [];
         foreach ($dados->data as $r) {
@@ -262,6 +269,9 @@ class Commissions extends BaseController
                         . '<td class="num">' . $moeda($r->base ?? 0) . '</td><td class="num">' . ($r->percentual === null ? '—' : number_format((float) $r->percentual, 2, ',', '.')) . '</td>'
                         . '<td class="num">' . $moeda($r->comissao ?? null) . '</td><td class="num">' . $moeda($r->comissao_paga ?? null) . '</td>'
                         . '<td>' . $e($data($r->data_pgto ?? '')) . '</td><td>' . $e($liberacao) . '</td></tr>';
+                    if ($comItens) {
+                        $html .= $this->linhaItens($r->itens ?? [], $totalItens);
+                    }
                 }
                 $html .= '</tbody></table>';
             }
@@ -291,11 +301,40 @@ class Commissions extends BaseController
             . 'h3{font-size:10.5px;margin:10px 0 4px;color:#2b3a4a}h3 small{font-weight:normal;color:#5b6b7c}'
             . '.lista{width:100%;border-collapse:collapse;font-size:7.5px}.lista th{background:#eef1f4;text-align:left;padding:3px 4px}'
             . '.lista td{border-bottom:1px solid #e3e8ee;padding:3px 4px;vertical-align:top}.lista .num{text-align:right}.lista .sub{color:#5b6b7c;font-size:7px}'
-            . '.lista tr.neg td{color:#b42318}.subtotal{font-size:8.5px;text-align:right;margin:3px 0 8px;color:#2b3a4a}';
+            . '.lista tr.neg td{color:#b42318}.subtotal{font-size:8.5px;text-align:right;margin:3px 0 8px;color:#2b3a4a}'
+            // Itens da comissão (072.06): tabela leve dentro da linha, sem o cabeçalho escuro da lista
+            . 'table.lista tr.itens td{border-bottom:1px solid #e3e8ee;padding:0 4px 4px;background:#fff}'
+            . 'table.lista table.itens-tabela{width:100%;border-collapse:collapse;font-size:7px;color:#3d4b5a}'
+            . 'table.lista table.itens-tabela th{background:#f3f6fa;color:#5b6b7c;font-size:6.5px;font-weight:normal;text-transform:none;letter-spacing:0;text-align:left;padding:2px 3px}'
+            . 'table.lista table.itens-tabela td{background:#fff;border-bottom:1px dotted #e3e8ee;padding:2px 3px}'
+            . 'table.lista table.itens-tabela .num{text-align:right}';
 
         return $exportacao->pdf($arquivo, 'Relatório de comissões', [], [], $descricaoFiltros, 'landscape', [
             'corpo' => $resumo . $html, 'estilos' => $estilos, 'total' => count($dados->data),
         ]);
+    }
+
+    /** Linha com os produtos e serviços que formaram a comissão (relatório em PDF com 072.06). */
+    private function linhaItens(array $itens, bool $comTotal): string
+    {
+        $e = fn($t) => esc((string) $t);
+        $moeda = fn($v) => number_format((float) $v, 2, ',', '.');
+        if (!$itens) {
+            return '<tr class="itens"><td></td><td colspan="9"><span class="sub">Nenhum produto ou serviço registrado para esta comissão.</span></td></tr>';
+        }
+        $linhas = '';
+        foreach ($itens as $i) {
+            $qtd = $i->quantidade === null ? '' : rtrim(rtrim(number_format((float) $i->quantidade, 4, ',', '.'), '0'), ',');
+            $linhas .= '<tr><td>' . $e($i->tipo ?? '') . '</td><td>' . $e($i->item ?? '') . '</td><td>' . $e($i->descricao ?? '') . '</td>'
+                . '<td class="num">' . $e($qtd) . '</td>'
+                . ($comTotal ? '<td class="num">' . ($i->total === null ? '' : $moeda($i->total)) . '</td>' : '')
+                . '<td class="num">' . $moeda($i->base ?? 0) . '</td><td class="num">' . number_format((float) ($i->percentual ?? 0), 2, ',', '.') . '</td>'
+                . '<td class="num">' . $moeda($i->comissao ?? 0) . '</td></tr>';
+        }
+        return '<tr class="itens"><td></td><td colspan="9"><table class="itens-tabela"><thead><tr><th style="width:9%">Tipo</th><th style="width:11%">Código</th><th>Produto/serviço</th>'
+            . '<th class="num" style="width:8%">Qtd.</th>' . ($comTotal ? '<th class="num" style="width:10%">Total c/ desc.</th>' : '')
+            . '<th class="num" style="width:10%">Base</th><th class="num" style="width:6%">%</th><th class="num" style="width:10%">Comissão</th></tr></thead><tbody>'
+            . $linhas . '</tbody></table></td></tr>';
     }
 
     private function descreverFiltros(array $f, $dados): string

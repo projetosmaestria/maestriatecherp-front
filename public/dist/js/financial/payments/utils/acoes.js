@@ -202,7 +202,10 @@ async function comissoes(t) {
         <div class="grid-subtitulo">${escapar(x.documento || "")}${x.parcela ? ` · parcela ${escapar(x.parcela)}` : ""}</div></td><td class="text-nowrap">${dataBr(x.vencimento)}</td>
         <td class="text-right grid-numero">${moeda(x.valor)}</td><td>${x.bloqueio ? `<span class="grid-subtitulo">${escapar(x.bloqueio)}</span>` : ""}</td></tr>`);
     $m.find(".modal-body").html(`
-        <p class="ajuda mt-0">Pagamento de comissões: excluir este título estorna o pagamento inteiro (todos os títulos abaixo) e as comissões voltam para "sem pagamento". O estorno também pode ser feito em Vendas &gt; Comissões &gt; Gerenciador de comissões.</p>
+        <p class="ajuda mt-0">${d.titulos.length > 1
+        ? `Pagamento de comissões com ${d.titulos.length} títulos (abaixo). Excluir só este título não é permitido: para estornar, exclua todos os títulos do pagamento juntos (marque-os na listagem e use Remover) ou use Vendas &gt; Comissões &gt; Gerenciador de comissões &gt; Estornar pagamento.`
+        : "Pagamento de comissões: excluir este título estorna o pagamento (o mesmo que Vendas &gt; Comissões &gt; Gerenciador de comissões &gt; Estornar pagamento)."}
+        Com o estorno, as comissões voltam para "sem pagamento". Título baixado, com lançamento em conta ou em remessa não pode ser excluído (o motivo aparece ao lado do título).</p>
         ${d.comissoes_ocultas ? `<div class="alert alert-warning">O pagamento tem ${d.comissoes_ocultas} comissão(ões) de empresa ou vendedor que você não pode ver.</div>` : ""}
         <h6 class="font-weight-bold">Comissões <small class="text-muted">· ${d.comissoes.length}</small></h6>
         ${tabela([["Faturamento"], ["Vendedor"], ["Pago em"], ["Comissão", 1]], linhasComissao, "Nenhuma comissão visível para você.")}

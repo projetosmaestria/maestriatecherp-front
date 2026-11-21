@@ -267,7 +267,7 @@ async function gerarPagamento(ids, { linhas, empresas, aoConcluir }) {
                 <label for="pg_filial" class="obrigatorio">Empresa</label>
                 <select id="pg_filial" class="form-control"><option value="">Escolha</option>${empresasOpcoes}</select>
             </div>
-            ${campoBusca("fornecedor", "Fornecedor (quem recebe)", true, "Vem do cadastro do colaborador (aba Comissão).")}
+            ${campoBusca("fornecedor", "Fornecedor (quem recebe)", true, "Vem do cadastro do colaborador, seção “Conta corrente e comissão”.")}
             ${campoBusca("plano", "Plano financeiro", true)}
             ${campoBusca("centro_custo", "Centro de custo")}
             ${campoBusca("projeto", "Projeto")}

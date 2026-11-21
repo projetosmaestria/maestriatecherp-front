@@ -40,14 +40,16 @@ export const nomeCliente = (r) => r.cliente_fantasia || r.cliente_nome || (Numbe
 
 function colunaFaturamento(r) {
     const s = selos(r, { compacto: true });
-    return `<div class="grid-titulo"><span class="grid-numero">${textoFaturamento(r)}</span>${s ? ` ${s}` : ""}</div>
+    // Título que é um número (série e nº): a coluna fica na largura do número e os selos e o cliente quebram linha, para
+    // as colunas padrão caberem a 1366 px
+    return `<div class="grid-titulo grid-numero">${textoFaturamento(r)}</div>${s ? `<div class="text-wrap">${s}</div>` : ""}
         <div class="grid-subtitulo">${escapar(nomeCliente(r))}${r.cidade_uf ? ` · ${escapar(r.cidade_uf)}` : ""}</div>`;
 }
 
 function colunaLiberacao(r) {
     if (r.liberado !== "S") return '<span class="badge badge-secondary">Bloqueada</span>';
     const detalhe = [r.tipo_lib_texto, dataBr(r.data_lib)].filter(Boolean).join(" · ");
-    return `<span class="badge badge-success">Liberada</span>${detalhe ? `<div class="grid-subtitulo">${escapar(detalhe)}</div>` : ""}`;
+    return `<span class="badge badge-success">Liberada</span>${detalhe ? `<div class="grid-subtitulo text-wrap">${escapar(detalhe)}</div>` : ""}`;
 }
 
 const valorRestrito = (v, formatar) => (v === null || v === undefined ? cadeado : formatar(v));
@@ -56,7 +58,7 @@ const numeroCor = (v, texto) => `<span class="grid-numero${Number(v) < 0 ? " tex
 // Desenho das colunas próprias da tela; as demais usam formatarValor() pelo tipo do catálogo
 const DESENHOS = {
     faturamento: colunaFaturamento,
-    vendedor: (r) => `<div>${escapar(r.vendedor_nome || `Colaborador ${r.vendedor}`)}</div>${r.vendedor_tipo === "I" ? '<div class="grid-subtitulo">Indicação</div>' : ""}`,
+    vendedor: (r) => `<div class="text-wrap">${escapar(r.vendedor_nome || `Colaborador ${r.vendedor}`)}</div>${r.vendedor_tipo === "I" ? '<div class="grid-subtitulo">Indicação</div>' : ""}`,
     parcela: (r) => (r.parcela_texto ? `<span class="grid-numero">${escapar(r.parcela_texto)}</span>` : '<span class="grid-subtitulo" title="Comissão pelo faturamento inteiro">—</span>'),
     transacao: (r) => valorRestrito(r.transacao_tipo, (v) => escapar(v)),
     base: (r) => numeroCor(r.base, moeda(r.base)),
@@ -66,18 +68,19 @@ const DESENHOS = {
     data_pgto: (r) => (r.data_pgto ? `<span class="text-nowrap">${dataBr(r.data_pgto)}</span>` : '<span class="grid-subtitulo">—</span>'),
     liberacao: colunaLiberacao,
 };
-// Colunas principais (1 a 3) são as últimas a ir para o "+"
-const PRIORIDADE = { faturamento: 1, comissao: 4, vendedor: 5, liberacao: 6, base: 7 };
+// Colunas principais (1 a 3) são as últimas a ir para o "+"; depois as listadas aqui (4 em diante), nessa ordem; as demais
+// seguem a ordem escolhida pelo usuário (prioridadeColuna)
+const PRIORIDADE = { faturamento: 1, comissao: 4, vendedor: 5, liberacao: 6, vencimento: 7, base: 8 };
 const DIREITA = new Set(["moeda", "quantidade", "numero"]);
 const DIREITA_COLUNA = new Set(["base", "percentual", "comissao", "comissao_paga"]);
 
 function htmlTabela(colunas) {
     return `
-        <table id="datatable-comissoes" class="table grid-padrao">
+        <table id="datatable-comissoes" class="table grid-padrao table-sm">
             <thead>
                 <tr>
                     <th></th>
-                    ${colunas.map((c) => `<th${DIREITA.has(c.tipo) || DIREITA_COLUNA.has(c.coluna) ? ' class="text-right"' : ""}>${escapar(c.rotulo)}</th>`).join("")}
+                    ${colunas.map((c) => `<th${DIREITA.has(c.tipo) || DIREITA_COLUNA.has(c.coluna) ? ' class="text-right"' : ""}>${escapar(c.rotulo).replace(/\//g, "/<wbr>")}</th>`).join("")}
                     <th></th>
                 </tr>
             </thead>
@@ -131,11 +134,14 @@ export function criarListagem({ getFiltros, aoCarregar, colunas }) {
             if (r && r.liberado !== "S" && !(r.selos && r.selos.paga)) tr.classList.add("text-muted");
         },
         drawCallback: function () {
-            // Comissão paga não é marcável (o pagamento já foi gerado)
+            // Comissão paga não é marcável (o pagamento já foi gerado). A cada desenho vale a situação atual da linha:
+            // depois de um estorno (recarga parcial) a comissão volta a "sem pagamento" e a caixa é habilitada de novo
             const api = this.api();
             api.rows({ page: "current" }).every(function () {
                 const r = linhas.get(String(this.data()[0]));
-                if (r && !marcavel(r)) api.cell(this.index(), 0).checkboxes.disable();
+                const celula = api.cell(this.index(), 0).checkboxes;
+                if (r && !marcavel(r)) celula.disable();
+                else celula.enable();
             });
         },
         ajax: async (data, callback) => {

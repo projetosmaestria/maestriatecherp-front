@@ -37,7 +37,7 @@ function secaoComissao(c) {
         ${linha("Liberação", liberacao)}
         ${linha("Cadastro", dataBr(c.data_cadastro))}
         ${linha("Vencimento", dataBr(c.vencimento))}
-        ${linha("Empresa", c.filial ? escapar(c.filial) : "")}
+        ${linha("Empresa", c.filial_nome ? escapar(c.filial_nome) : Number(c.filial) ? escapar(c.filial) : "")}
         ${linha("Formato", Number(c.titulo_receber) > 0 ? `Por parcela${c.parcela_texto ? ` (${escapar(c.parcela_texto)})` : ""}` : "Pelo faturamento")}`;
 }
 
