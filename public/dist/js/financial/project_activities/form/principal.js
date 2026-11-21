@@ -3,7 +3,7 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { iniciarHistorico } from "../../../helpers/historico.js";
 import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { configBuscaProjeto, textoProjeto } from "../../../helpers/buscas/financeiro.js";
-import { escapar, esforco } from "../utils/listagem.js";
+import { escapar, esforco, rotaTela } from "../utils/listagem.js";
 import { iniciarCampoProjuris, preencherProjuris, valorProjuris, problemaProjuris } from "../../../helpers/projuris_campo.js";
 
 /*
@@ -137,14 +137,14 @@ async function salvar(modo) {
     alterado = false;
     const id = resultado.dados.id_atividade;
     toastr["success"](modo === "edit" ? "Atividade atualizada." : `Atividade ${id} cadastrada.`, "Sucesso");
-    setTimeout(() => (location.href = urlBase() + "/financial/project_activities/view/" + id), 600);
+    setTimeout(() => (location.href = urlBase() + "/" + rotaTela() + "/view/" + id), 600);
 }
 
 async function carregar() {
     const resultado = await api_requisicao("GET", "/projeto_atividade/" + $("#id").val());
     if (!resultado.ok || !resultado.dados) {
         await avisarErroApi(resultado.ok ? { status: 404, mensagem: "Atividade não encontrada." } : resultado, "Atividade não disponível");
-        location.href = urlBase() + "/financial/project_activities";
+        location.href = urlBase() + "/" + rotaTela();
         return false;
     }
     const r = resultado.dados;

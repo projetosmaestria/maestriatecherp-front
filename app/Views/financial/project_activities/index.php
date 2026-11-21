@@ -25,7 +25,7 @@
                 <button type="button" class="btn btn-outline-danger tn-remover" <?= $pode_excluir ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao('1033.04') ?>>
                     <i class="fas fa-trash-alt mr-1"></i> Remover selecionadas
                 </button>
-                <a <?= bloqueio_permissao('1033.02') ?> href="<?= base_url('financial/project_activities/create') ?>" class="btn btn-primary tn-novo" id="btnNovaAtividade">
+                <a <?= bloqueio_permissao('1033.02') ?> href="<?= base_url($rota . '/create') ?>" class="btn btn-primary tn-novo" id="btnNovaAtividade">
                     <i class="fas fa-plus mr-1"></i> Nova atividade
                 </a>
             </div>
@@ -33,7 +33,7 @@
     </div>
 </div>
 
-<div class="content tela" <?= bloqueio_permissao('1033.03', 'data-aviso-alterar') ?> data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>">
+<div class="content tela" data-rota="<?= esc($rota, 'attr') ?>" <?= bloqueio_permissao('1033.03', 'data-aviso-alterar') ?> data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>">
     <div class="container-fluid">
         <section class="card tn-card-filtros" aria-label="Filtros">
             <div class="card-body">

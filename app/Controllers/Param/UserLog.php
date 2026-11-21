@@ -46,7 +46,7 @@ class UserLog extends BaseController
         // Requisições (Q) e transferências entre setores (T) na mesma tabela: o link abre a tela pelo tipo gravado
         'movinterno' => ['nome' => 'Requisições e transferências entre setores', 'tela' => 'purchase/stock_requisitions/abrir/'],
         'centro_custo' => ['nome' => 'Centros de custo', 'tela' => 'financial/costs_center/view/'],
-        'projeto' => ['nome' => 'Projetos (obras)', 'tela' => 'financial/projects/view/'],
+        'projeto' => ['nome' => 'Projetos', 'tela' => 'financial/projects/view/'],
         'projeto_atividades' => ['nome' => 'Atividades do projeto', 'tela' => 'financial/project_activities/view/'],
         'indice_financeiro' => ['nome' => 'Índices financeiros', 'tela' => 'financial/financial_indexes/view/'],
         'despesas_viagem' => ['nome' => 'Despesas de viagem', 'tela' => 'financial/travel_expenses/view/'],

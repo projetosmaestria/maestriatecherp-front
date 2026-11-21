@@ -495,7 +495,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('costs_center/view/(:num)', 'Costs_center::view/$1');
         $routes->get('costs_center/exportar/(:alpha)', 'Costs_center::exportar/$1');
 
-        // Financeiro > Cadastros > Projetos (obras) (1023)
+        // Financeiro > Cadastros > Projetos (1023); também em project/projects (módulo 7)
         $routes->get('projects', 'Projects::index');
         $routes->get('projects/create', 'Projects::create');
         $routes->get('projects/edit/(:num)', 'Projects::edit/$1');
@@ -958,6 +958,18 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
     $routes->group('project', ["namespace" => "App\Controllers\Project"], function($routes) {
         $routes->get('home', 'ProjectDashboard::index');
         $routes->get('project_dashboard', 'ProjectDashboard::index');
+
+        // Projetos (1023) e Atividades (1033) no menu do módulo Projetos (7): os mesmos controllers do Financeiro
+        $routes->get('projects', '\App\Controllers\Financial\Projects::index');
+        $routes->get('projects/create', '\App\Controllers\Financial\Projects::create');
+        $routes->get('projects/edit/(:num)', '\App\Controllers\Financial\Projects::edit/$1');
+        $routes->get('projects/view/(:num)', '\App\Controllers\Financial\Projects::view/$1');
+        $routes->get('projects/exportar/(:alpha)', '\App\Controllers\Financial\Projects::exportar/$1');
+        $routes->get('project_activities', '\App\Controllers\Financial\ProjectActivities::index');
+        $routes->get('project_activities/create', '\App\Controllers\Financial\ProjectActivities::create');
+        $routes->get('project_activities/edit/(:num)', '\App\Controllers\Financial\ProjectActivities::edit/$1');
+        $routes->get('project_activities/view/(:num)', '\App\Controllers\Financial\ProjectActivities::view/$1');
+        $routes->get('project_activities/exportar/(:alpha)', '\App\Controllers\Financial\ProjectActivities::exportar/$1');
     });
 
     $routes->group('crm', ["namespace" => "App\Controllers\Crm"], function($routes) {

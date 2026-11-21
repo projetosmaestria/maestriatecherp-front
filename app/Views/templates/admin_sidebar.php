@@ -1269,7 +1269,7 @@
 					<li class="nav-item">
 						<a <?= bloqueio_permissao('1023.01') ?> href="<?= base_url('financial/projects') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Projects") ? 'active' : '' ?>">
 							<i class="fas fa-hard-hat nav-icon"></i>
-							<p>Projetos (obras)</p>
+							<p>Projetos</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -1834,6 +1834,19 @@
 						<a <?= bloqueio_permissao('003.01') ?> href="<?= base_url('general/collaborators') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Collaborators") ? 'active' : '' ?>">
 							<i class="fas fa-user-tie nav-icon"></i>
 							<p>Colaboradores</p>
+						</a>
+					</li>
+					<!-- Mesmas telas de Financeiro > Cadastros, pelas rotas project/* (o menu do módulo fica marcado) -->
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1023.01') ?> href="<?= base_url('project/projects') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Projects") ? 'active' : '' ?>">
+							<i class="fas fa-hard-hat nav-icon"></i>
+							<p>Projetos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1033.01') ?> href="<?= base_url('project/project_activities') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\ProjectActivities") ? 'active' : '' ?>">
+							<i class="fas fa-tasks nav-icon"></i>
+							<p>Atividades</p>
 						</a>
 					</li>
 				</ul>

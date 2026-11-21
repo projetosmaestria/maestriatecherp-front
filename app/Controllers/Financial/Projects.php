@@ -6,8 +6,12 @@ use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
- * Financeiro > Cadastros > Projetos (obras): o mesmo cadastro de projetos do desktop (publico.projeto), com o
- * essencial para o projeto servir de obra nas contas a pagar e nas alçadas de aprovação. Dados pela API /projeto.
+ * Cadastro de projetos (obras): o mesmo cadastro de projetos do desktop (publico.projeto), completo (status,
+ * planejamento, textos, outras informações, interessados, clientes vinculados e cidades). Dados pela API /projeto.
+ * Decisões em ../api/docs/projetos/decisoes.md.
+ *
+ * Abre por dois menus com o mesmo controller: Financeiro > Cadastros > Projetos (financial/projects) e
+ * Gerenciamento de Projetos > Cadastros > Projetos (project/projects); os links da tela seguem a rota usada.
  */
 class Projects extends BaseController
 {
@@ -40,13 +44,20 @@ class Projects extends BaseController
         ];
 
         $this->context = [
-            'pagetitle' => "Projetos (obras)",
+            'pagetitle' => "Projetos",
             'controller' => service('router')->controllerName(),
             'method' => service('router')->methodName(),
         ];
 
         helper(['url', 'Curl']);
         $this->curl = \Config\Services::curlrequest(curl_opts());
+        $this->context['rota'] = self::rota();
+    }
+
+    /** Rota da tela conforme o menu usado: project/projects (módulo Projetos) ou financial/projects (Financeiro). */
+    public static function rota(string $tela = 'projects'): string
+    {
+        return (strpos(trim(uri_string(), '/'), 'project/') === 0 ? 'project/' : 'financial/') . $tela;
     }
 
     private function semPermissao(string $codigo)
@@ -58,10 +69,10 @@ class Projects extends BaseController
         session()->setFlashdata('error_permissao', aviso_permissao($codigo));
 
         if ($codigo !== self::PERMISSAO_CONSULTAR && has_permission(self::PERMISSAO_CONSULTAR)) {
-            return redirect()->to(base_url('financial/projects'));
+            return redirect()->to(base_url(self::rota()));
         }
         $anterior = url_anterior();
-        return redirect()->to($anterior && strpos($anterior, 'financial/projects') === false ? $anterior : base_url('modulos'));
+        return redirect()->to($anterior && strpos($anterior, '/projects') === false ? $anterior : base_url('modulos'));
     }
 
     public function index() {
@@ -167,36 +178,37 @@ class Projects extends BaseController
         if ($formato === 'pdf') {
             $colunasPdf = [
                 ['titulo' => 'Cód.', 'largura' => '7%', 'classe' => 'num'],
-                ['titulo' => 'Projeto (obra)', 'largura' => '30%'],
-                ['titulo' => 'Cliente', 'largura' => '20%'],
-                ['titulo' => 'Responsável', 'largura' => '15%'],
+                ['titulo' => 'Projeto', 'largura' => '26%'],
+                ['titulo' => 'Status', 'largura' => '11%'],
+                ['titulo' => 'Cliente', 'largura' => '17%'],
+                ['titulo' => 'Responsável', 'largura' => '11%'],
                 ['titulo' => 'Início est.', 'largura' => '9%'],
                 ['titulo' => 'Fim est.', 'largura' => '9%'],
                 ['titulo' => 'Situação', 'largura' => '10%'],
             ];
             $linhas = array_map(fn($r) => [
-                $r->id_projeto, $r->descricao, $vinculo($r->lig_id_cliente ?? 0, $r->nome_cliente ?? ''), $vinculo($r->lig_id_responsavel ?? 0, $r->nome_responsavel ?? ''),
-                self::data($r->data_inicio_estimado ?? null), self::data($r->data_fim_estimado ?? null), $situacao($r),
+                $r->id_projeto, $r->descricao, $vinculo($r->lig_id_status ?? 0, $r->nome_status ?? ''), $vinculo($r->lig_id_cliente ?? 0, $r->nome_cliente ?? ''),
+                $vinculo($r->lig_id_responsavel ?? 0, $r->nome_responsavel ?? ''), self::data($r->data_inicio_estimado ?? null), self::data($r->data_fim_estimado ?? null), $situacao($r),
             ], $dados->data);
-            return $exportacao->pdf($arquivo, 'Relação de projetos (obras)', $colunasPdf, $linhas, $descricaoFiltros);
+            return $exportacao->pdf($arquivo, 'Relação de projetos', $colunasPdf, $linhas, $descricaoFiltros);
         }
 
         // Planilha e CSV com as colunas e a ordem que o usuário escolheu na grid
         if ($colunas !== '') {
             $linhas = $exportacao->linhasDasColunas('projetos', explode(',', $colunas), $dados->data, $colunasTexto, [
-                'projeto' => fn($c) => [['Projeto (obra)', fn($r) => $r->descricao, false]],
+                'projeto' => fn($c) => [['Projeto', fn($r) => $r->descricao, false]],
             ]);
             if ($linhas) {
                 return $formato === 'csv'
                     ? $exportacao->csv($arquivo, $linhas)
-                    : $exportacao->xlsx($arquivo, 'Projetos (obras)', $linhas, $descricaoFiltros, $colunasTexto, 'C2');
+                    : $exportacao->xlsx($arquivo, 'Projetos', $linhas, $descricaoFiltros, $colunasTexto, 'C2');
             }
         }
 
-        $linhas = [['Código', 'Projeto (obra)', 'Cliente', 'Centro de custo', 'Responsável', 'Início estimado', 'Fim estimado', 'Início real', 'Fim real', 'Lançamentos', 'Situação', 'Data de cadastro']];
+        $linhas = [['Código', 'Projeto', 'Status', 'Cliente', 'Centro de custo', 'Responsável', 'Início estimado', 'Fim estimado', 'Início real', 'Fim real', 'Lançamentos', 'Situação', 'Data de cadastro']];
         foreach ($dados->data as $r) {
             $linhas[] = [
-                $r->id_projeto, $r->descricao, $vinculo($r->lig_id_cliente ?? 0, $r->nome_cliente ?? ''), $vinculo($r->id_centrocusto ?? 0, $r->nome_centro_custo ?? ''),
+                $r->id_projeto, $r->descricao, $vinculo($r->lig_id_status ?? 0, $r->nome_status ?? ''), $vinculo($r->lig_id_cliente ?? 0, $r->nome_cliente ?? ''), $vinculo($r->id_centrocusto ?? 0, $r->nome_centro_custo ?? ''),
                 $vinculo($r->lig_id_responsavel ?? 0, $r->nome_responsavel ?? ''), self::data($r->data_inicio_estimado ?? null), self::data($r->data_fim_estimado ?? null),
                 self::data($r->data_inicio_real ?? null), self::data($r->data_fim_real ?? null), $r->qtd_lancamentos ?? 0, $situacao($r), self::data($r->data_cadastro ?? null),
             ];
@@ -204,7 +216,7 @@ class Projects extends BaseController
 
         return $formato === 'csv'
             ? $exportacao->csv($arquivo, $linhas)
-            : $exportacao->xlsx($arquivo, 'Projetos (obras)', $linhas, $descricaoFiltros, [], 'C2');
+            : $exportacao->xlsx($arquivo, 'Projetos', $linhas, $descricaoFiltros, [], 'C2');
     }
 
     // Datas "0000-00-00" do desktop ficam em branco

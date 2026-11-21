@@ -1,0 +1,64 @@
+import { base, itensMenu as montarItens, abrirTelaFiltrada, condicaoEm } from "../../../helpers/acoes_registro.js";
+
+/*
+ * Menu "Mais ações" do projeto (linha da listagem e prévia), com o que faz sentido do menu da consulta de projetos do
+ * SAX desktop (decisão 16 de ../api/docs/projetos/decisoes.md): abre Contas a pagar, Contas a receber, Orçamentos e
+ * Pedidos de venda já com o filtro avançado do projeto, as atividades do projeto e uma nova atividade nele.
+ * Sem a permissão da tela de destino o item aparece e o clique mostra o aviso (data-aviso-<ação> da .tela).
+ * O relatório do projeto (Imprimir do desktop) fica para a etapa seguinte.
+ */
+
+const projetos = new Map();
+export function lembrar(p) {
+    const codigo = p && (p.id_projeto ?? p.codigo);
+    if (codigo === undefined || codigo === null) return;
+    projetos.set(String(codigo), { ...(projetos.get(String(codigo)) || {}), codigo, descricao: p.descricao });
+}
+
+const GRUPOS = [
+    ["Ver deste projeto", [
+        ["pagar", "fa-file-invoice-dollar", "Contas a pagar"],
+        ["receber", "fa-hand-holding-usd", "Contas a receber"],
+        ["orcamentos", "fa-file-alt", "Orçamentos de venda"],
+        ["pedidos", "fa-shopping-cart", "Pedidos de venda"],
+        ["atividades", "fa-tasks", "Atividades"],
+    ]],
+    ["Ações", [
+        ["nova-atividade", "fa-plus", "Nova atividade"],
+    ]],
+];
+
+export function itensMenu(p) {
+    lembrar(p);
+    return montarItens(GRUPOS, { atributo: "acao-projeto", codigo: p.id_projeto ?? p.codigo });
+}
+
+// Rota das atividades no mesmo menu (Financeiro ou módulo Projetos) em que a tela foi aberta
+const rotaAtividades = () => (String($(".tela[data-rota]").first().data("rota") || "").startsWith("project/") ? "project" : "financial") + "/project_activities";
+
+function atalho(p, destino) {
+    const condicao = condicaoEm("projeto", p.codigo, `${p.codigo} - ${String(p.descricao || "").trim() || `Projeto ${p.codigo}`}`);
+    switch (destino) {
+        // Todas as situações e sem período: o histórico inteiro do projeto
+        case "pagar":
+            return abrirTelaFiltrada({ chave: "pagamentos", rota: "financial/payments", condicao, filtros: { texto: "", situacao: "todos", aprovado: "", filial: "", data_inicial: "", data_final: "" } });
+        case "receber":
+            return abrirTelaFiltrada({ chave: "recebimentos", rota: "financial/receipts", condicao, filtros: { situacao: "todos", texto: "", filial: "", tipo_data: "vencimento", data_inicial: "", data_final: "", agrupamento: "gerado" } });
+        case "orcamentos": case "pedidos": {
+            const filtros = { texto: "", situacao: "todas", status: "", origem: "", filial: "", data_tipo: "cadastro", data_inicio: "", data_fim: "" };
+            return abrirTelaFiltrada({ chave: `vendas_${destino}`, rota: destino === "pedidos" ? "general/sales" : "general/quotes", condicao, filtros });
+        }
+        default: return null;
+    }
+}
+
+export function ligarAcoesProjeto() {
+    $(document).on("click", "[data-acao-projeto]", function (e) {
+        e.preventDefault();
+        const acao = $(this).data("acao-projeto");
+        const p = projetos.get(String($(this).data("codigo"))) || { codigo: $(this).data("codigo") };
+        if (acao === "atividades") location.href = `${base()}/${rotaAtividades()}?projeto=${encodeURIComponent(p.codigo)}`;
+        else if (acao === "nova-atividade") location.href = `${base()}/${rotaAtividades()}/create?projeto=${encodeURIComponent(p.codigo)}`;
+        else atalho(p, acao);
+    });
+}

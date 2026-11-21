@@ -50,6 +50,8 @@ class ProjectActivities extends BaseController
 
         helper(['url', 'Curl']);
         $this->curl = \Config\Services::curlrequest(curl_opts());
+        // financial/project_activities (Financeiro) ou project/project_activities (módulo Projetos)
+        $this->context['rota'] = Projects::rota('project_activities');
     }
 
     private function semPermissao(string $codigo)
@@ -61,10 +63,10 @@ class ProjectActivities extends BaseController
         session()->setFlashdata('error_permissao', aviso_permissao($codigo));
 
         if ($codigo !== self::PERMISSAO_CONSULTAR && has_permission(self::PERMISSAO_CONSULTAR)) {
-            return redirect()->to(base_url('financial/project_activities'));
+            return redirect()->to(base_url(Projects::rota('project_activities')));
         }
         $anterior = url_anterior();
-        return redirect()->to($anterior && strpos($anterior, 'financial/project_activities') === false ? $anterior : base_url('modulos'));
+        return redirect()->to($anterior && strpos($anterior, '/project_activities') === false ? $anterior : base_url('modulos'));
     }
 
     public function index() {
