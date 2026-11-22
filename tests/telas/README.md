@@ -97,6 +97,8 @@ npx playwright show-report relatorio   # relatório HTML, com print, passos e tr
    - `nome`: o nome da tela no menu.
 2. Se alguma regra **não se aplica** à tela, marque com o motivo (ele aparece no relatório):
    `semBusca`, `semLimpar`, `semColunas`, `semFiltroAvancado`, `semExportar`, `semSelecao`, `semBaixarCsv`.
+   Tela inicial de módulo (`.tela-inicial`, sem grid): `telaInicial: 'motivo'` confere só a abertura, o cabeçalho com
+   Ajuda, o celular sem rolagem lateral e os erros (ex.: `project/home`).
 
    ```js
    { rota: 'general/minha_tela', modulo: 1, nome: 'Minha tela', semSelecao: 'consulta sem ação sobre os registros' },

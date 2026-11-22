@@ -129,13 +129,33 @@ for (const tela of ROTAS) {
         // Sem sessão ou sem módulo não há o que conferir: interrompe o teste desta tela
         expect(caminho, regra(`a tela tem de abrir na própria rota, mas foi parar em "${caminho}" (login, módulos ou acesso negado)`)).toBe(tela.rota);
         expect.soft(resposta && resposta.status(), regra('a página tem de responder HTTP 200')).toBe(200);
-        expect.soft(await page.locator('.content.tela').count(), regra('a página tem de usar <div class="content tela">')).toBe(1);
+        if (tela.telaInicial) {
+          expect.soft(await page.locator('.tela-inicial').count(), regra('a tela inicial tem de usar <div class="tela-inicial">')).toBe(1);
+        } else {
+          expect.soft(await page.locator('.content.tela').count(), regra('a página tem de usar <div class="content tela">')).toBe(1);
+        }
       });
+
+      // ---- Tela inicial de módulo (sem grid): cabeçalho com Ajuda; o resto do padrão de listagem não se aplica ----
+      if (naoSeAplica('telaInicial', 'Padrão de listagem (grid, busca, colunas, filtro avançado, exportação)')) {
+        await test.step('Tela inicial: cabeçalho com título e botão Ajuda', async () => {
+          const topo = page.locator('.ti-cabecalho').first();
+          await expect.soft(topo.locator('h1').first(), regra('o cabeçalho .ti-cabecalho tem de ter o título em <h1>')).toHaveText(/\S/);
+          const ajuda = topo.locator('a.btn-ajuda');
+          expect.soft(await ajuda.count(), regra('botão "Ajuda" no cabeçalho, criado por botao_ajuda()')).toBe(1);
+          if (await ajuda.count()) {
+            await expect.soft(ajuda.first(), regra('o botão "Ajuda" tem de abrir o post da wiki (slug saxweb-...)'))
+              .toHaveAttribute('href', /xkeysti\.com\.br\/wiki\/sax(web|app)-[^/]+\//);
+          }
+          await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {}); // os números da tela
+        });
+      }
 
       // ---- 2. Cabeçalho ----
       const cabecalho = page.locator('.tela-cabecalho').first();
       const menuExportar = cabecalho.locator('.dropdown-toggle', { hasText: 'Exportar' }).first();
       await test.step('Cabeçalho com título, botão Ajuda e menu Exportar', async () => {
+        if (tela.telaInicial) return;
         await expect.soft(cabecalho, regra('cabeçalho .tela-cabecalho visível')).toBeVisible();
         await expect.soft(cabecalho.locator('h1').first(), regra('o cabeçalho tem de ter o título em <h1>')).toHaveText(/\S/);
         const ajuda = cabecalho.locator('a.btn-ajuda');
@@ -151,8 +171,9 @@ for (const tela of ROTAS) {
       });
 
       // ---- 3. Grid ----
-      let grid = null;
+      let grid = { ok: false, total: null };
       await test.step('Grid table.grid-padrao termina de carregar', async () => {
+        if (tela.telaInicial) return;
         // Tela com duas formas de exibição (Grade / Cards) pode abrir em cartões no celular: passa para a grade
         const verGrade = page.locator('.alternar-visao [data-visao="grade"]:not(.active)');
         if (await verGrade.count()) {
@@ -168,6 +189,7 @@ for (const tela of ROTAS) {
 
       // ---- 4. Caixas de seleção (antes de mexer nos filtros, com os registros iniciais) ----
       await test.step('Primeira coluna com caixa de seleção e "marcar todos"', async () => {
+        if (tela.telaInicial) return;
         if (naoSeAplica('semSelecao', 'Caixas de seleção')) return;
         if (!grid.ok) { expect.soft(false, regra('seleção não conferida: a grid não carregou')).toBe(true); return; }
         expect.soft(grid.marcarTodos, regra('o cabeçalho da primeira coluna tem de ter a caixa "marcar todos"')).toBe(true);
@@ -199,6 +221,7 @@ for (const tela of ROTAS) {
       const campoBusca = page.locator('.tela-filtros input[type="search"]:visible').first();
       const botaoLimpar = page.locator('#btnLimparFiltros, .tela-filtros button:has-text("Limpar")').first();
       await test.step('Busca: digitar recarrega a grid', async () => {
+        if (tela.telaInicial) return;
         if (naoSeAplica('semBusca', 'Campo de busca')) return;
         await expect.soft(campoBusca, regra('campo de busca (input type="search") em .tela-filtros')).toBeVisible();
         if (!grid.ok || !(await campoBusca.isVisible())) return;
@@ -216,6 +239,7 @@ for (const tela of ROTAS) {
       });
 
       await test.step('Limpar: restaura os filtros e a grid', async () => {
+        if (tela.telaInicial) return;
         if (naoSeAplica('semLimpar', 'Botão Limpar')) return;
         await expect.soft(botaoLimpar, regra('botão "Limpar" na barra de filtros (#btnLimparFiltros)')).toBeVisible();
         if (!grid.ok || !(await botaoLimpar.isVisible())) return;
@@ -232,6 +256,7 @@ for (const tela of ROTAS) {
 
       // ---- 7. Colunas ----
       await test.step('Botão "Colunas" abre o seletor de colunas', async () => {
+        if (tela.telaInicial) return;
         if (naoSeAplica('semColunas', 'Botão Colunas')) return;
         const botao = page.locator('#btnColunasGrid');
         expect.soft(await botao.count(), regra('botão "Colunas" na barra de filtros (#btnColunasGrid)')).toBe(1);
@@ -248,6 +273,7 @@ for (const tela of ROTAS) {
 
       // ---- 8. Filtro avançado ----
       await test.step('Botão "Filtro avançado" abre o painel', async () => {
+        if (tela.telaInicial) return;
         if (naoSeAplica('semFiltroAvancado', 'Filtro avançado')) return;
         const botao = page.locator('#btnFiltroAvancado');
         expect.soft(await botao.count(), regra('botão "Filtro avançado" na barra de filtros (#btnFiltroAvancado)')).toBe(1);
@@ -267,6 +293,7 @@ for (const tela of ROTAS) {
 
       // ---- 9. Exportação ----
       await test.step('Menu Exportar com XLSX, CSV e PDF', async () => {
+        if (tela.telaInicial) return;
         if (tela.semExportar) return;
         for (const formato of ['xlsx', 'csv', 'pdf']) {
           expect.soft(await cabecalho.locator(`[data-formato="${formato}"]`).count(),
@@ -275,7 +302,7 @@ for (const tela of ROTAS) {
       });
 
       // Baixa o CSV só no desktop (o arquivo é o mesmo no celular) e só quando sai na hora
-      if (!celular && !tela.semExportar) {
+      if (!celular && !tela.semExportar && !tela.telaInicial) {
         await test.step('Exportar CSV baixa um arquivo com conteúdo', async () => {
           if (naoSeAplica('semBaixarCsv', 'Baixar o CSV')) return;
           const itemCsv = cabecalho.locator('[data-formato="csv"]').first();

@@ -695,7 +695,8 @@ $(document).ready(function() {
             offset: (currentPage - 1) * pageSize,
             limit: pageSize,
             texto: query,
-            tipo: '1'
+            tipo: '1',
+            tela: 'ppcp' // escolha de pedidos do PPCP: a API aceita com a 424.02 mesmo sem 017.03/019.03
         };
         if (situacao) {
             params.situacao = situacao;

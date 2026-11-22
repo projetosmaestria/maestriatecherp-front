@@ -1852,6 +1852,26 @@
 				</ul>
 			</li>
 
+			<!-- Consultas (no desktop, menu Projetos > Resumo dos Projetos) -->
+			<?php $menu_open = $controller == "\App\Controllers\Project\ProjectsSummary"; ?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-search"></i>
+					<p>
+						Consultas
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1023.01') ?> href="<?= base_url('project/projects_summary') ?>" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+							<i class="fas fa-table nav-icon"></i>
+							<p>Resumo dos projetos</p>
+						</a>
+					</li>
+				</ul>
+			</li>
+
 		<?php elseif (session()->get('modulo') == 8): // IMOBILIÁRIA
 		?>
 			<?php

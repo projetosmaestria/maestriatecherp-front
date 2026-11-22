@@ -270,30 +270,47 @@
 .tela-inicial .ti-link-acao { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--ti-borda-forte); color: var(--ti-principal); font-size: 0.7812rem; font-weight: 500; white-space: nowrap; }
 .tela-inicial .ti-link-acao:hover { border-color: var(--ti-principal); background: var(--ti-claro); text-decoration: none; }
 
-/* Gerenciamento de Projetos: a tela reaproveita o script atual (mesmos ids) e só ganha o visual */
-.tela-inicial .ti-projeto .card { border: 1px solid var(--ti-borda) !important; border-radius: var(--ti-raio) !important; box-shadow: var(--ti-sombra) !important; }
-.tela-inicial .ti-projeto #projectBanner { background: var(--ti-principal) !important; }
-.tela-inicial .ti-projeto #projectBanner h3 { font-family: var(--ti-fonte); font-weight: 600; font-size: 1.25rem; }
-.tela-inicial .ti-projeto #kpiGrid .info-cards { background: var(--ti-cartao) !important; color: var(--ti-texto) !important; }
-.tela-inicial .ti-projeto #kpiGrid .info-cards .kpi-title { color: var(--ti-texto-2) !important; font-size: 0.7812rem; font-weight: 400 !important; text-transform: none !important; letter-spacing: 0; }
-.tela-inicial .ti-projeto #kpiGrid .info-cards .kpi-value { color: var(--ti-escuro) !important; font-family: var(--ti-fonte); font-weight: 600 !important; font-variant-numeric: tabular-nums; }
-.tela-inicial .ti-projeto #kpiGrid .info-cards .kpi-text { color: var(--ti-texto-3) !important; }
-.tela-inicial .ti-projeto #kpiGrid .info-cards .kpi-icon,
-.tela-inicial .ti-projeto #kpiGrid .info-cards .kpi-icon i { color: var(--ti-medio) !important; opacity: .35; }
-.tela-inicial .ti-projeto .nav-tabs .nav-link { font-family: var(--ti-fonte); font-weight: 500 !important; color: var(--ti-texto-2); }
-.tela-inicial .ti-projeto .nav-tabs .nav-link.active { color: var(--ti-escuro); border-bottom: 2px solid var(--ti-principal); }
-.tela-inicial .ti-projeto .table thead th { font-weight: 500; font-size: 0.75rem; color: var(--ti-texto-2); background: #f8fafb; }
-.tela-inicial .ti-projeto .tab-pane label { text-transform: none !important; font-size: 0.75rem; font-weight: 500 !important; color: var(--ti-texto-2) !important; letter-spacing: 0; }
-.tela-inicial .ti-projeto .tab-pane .form-control { border-radius: var(--ti-raio-campo); border-color: var(--ti-borda-forte); font-family: var(--ti-fonte); font-size: 0.8438rem; }
-.tela-inicial .ti-projeto .badge { font-weight: 500; }
-.tela-inicial .ti-projeto-filtros .ti-campo { flex: 1 1 180px; }
-.tela-inicial .ti-projeto-filtros .ti-campo .form-control { min-width: 0; width: 100%; }
-.tela-inicial .ti-projeto-filtros .select2-container { width: 100% !important; }
+/* Gerenciamento de Projetos: carteira em listas de cartões (sem tabela, para caber no celular), status e "Para acompanhar" */
+.tela-inicial .ti-status-lista { display: flex; flex-wrap: wrap; gap: 6px; margin: -6px 0 18px; }
+.tela-inicial .ti-status-lista:empty { display: none; }
+.tela-inicial .ti-status-lista button {
+    display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 8px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--ti-borda); background: var(--ti-cartao); font-family: var(--ti-fonte); font-size: 0.75rem; color: var(--ti-texto-2);
+}
+.tela-inicial .ti-status-lista button:hover { border-color: #c8d3de; color: var(--ti-texto); }
+.tela-inicial .ti-status-lista button[aria-pressed="true"] { border-color: var(--ti-principal); color: var(--ti-escuro); box-shadow: inset 0 0 0 1px var(--ti-principal); }
+.tela-inicial .ti-status-lista b { font-weight: 600; color: var(--ti-escuro); }
+.tela-inicial .ti-status-cor { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: 0 0 auto; background: var(--ti-texto-3); border: 1px solid rgba(16, 24, 40, .12); }
+.tela-inicial .ti-hoje a[aria-pressed="true"] { border-color: var(--ti-principal); box-shadow: inset 0 0 0 1px var(--ti-principal); }
+.tela-inicial .ti-hoje a.ti-hoje-sem-acesso .ti-hoje-num { background: var(--ti-fundo); color: var(--ti-texto-3); font-size: 0.875rem; }
+.tela-inicial .ti-projetos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.tela-inicial .ti-proj { border: 1px solid var(--ti-borda); border-radius: 10px; padding: 10px 12px; min-width: 0; background: var(--ti-cartao); }
+.tela-inicial .ti-proj:hover { border-color: #c8d3de; background: #fafbfc; }
+.tela-inicial .ti-proj-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.tela-inicial .ti-proj-nome {
+    border: 0; background: none; padding: 0; text-align: left; cursor: pointer; min-width: 0; overflow-wrap: anywhere;
+    font-family: var(--ti-fonte); font-weight: 500; font-size: 0.875rem; color: var(--ti-escuro);
+}
+.tela-inicial .ti-proj-nome:hover, .tela-inicial .ti-proj-nome:focus-visible { color: var(--ti-principal); text-decoration: underline; }
+.tela-inicial .ti-proj-nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 6px 12px; margin: 8px 0 0; }
+.tela-inicial .ti-proj-nums dt { font-weight: 400; font-size: 0.7188rem; color: var(--ti-texto-3); line-height: 1.3; }
+.tela-inicial .ti-proj-nums dd { margin: 0; font-weight: 600; font-size: 0.8125rem; color: var(--ti-escuro); font-variant-numeric: tabular-nums; }
+.tela-inicial .ti-proj-nums dd small { font-weight: 400; color: var(--ti-texto-3); }
+.tela-inicial .ti-proj .ti-sub { display: block; font-size: 0.75rem; color: var(--ti-texto-3); line-height: 1.4; margin-top: 2px; }
+.tela-inicial .ti-proj-rodape { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px; margin-top: 8px; }
+.tela-inicial .ti-lista-cabecalho { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; font-size: 0.8125rem; }
+.tela-inicial .ti-lista-cabecalho strong { font-weight: 500; color: var(--ti-escuro); }
+.tela-inicial .ti-proj .ti-link-acao { height: 28px; }
+.tela-inicial .ti-mais { margin: 10px 0 0; font-size: 0.75rem; color: var(--ti-texto-3); }
 
 @media (max-width: 576px) {
     .tela-inicial .ti-cabecalho-acoes { width: 100%; }
     .tela-inicial .ti-criar .ti-botao-criar:last-child:nth-child(even) { grid-column: 1 / -1; }
     .tela-inicial .ti-campo-segmentos, .tela-inicial .ti-campo-segmentos + .ti-campo-empresa { grid-column: 1 / -1; }
-    .tela-inicial .ti-projeto-filtros .ti-campo { grid-column: 1 / -1; }
+    .tela-inicial .ti-hoje.ti-hoje-duas { grid-template-columns: 1fr 1fr; }
+    .tela-inicial .ti-hoje.ti-hoje-duas a { padding: 8px 10px; gap: 8px; }
+    .tela-inicial .ti-hoje.ti-hoje-duas .ti-hoje-num { min-width: 34px; height: 34px; font-size: 1rem; }
+    .tela-inicial .ti-hoje.ti-hoje-duas .ti-hoje-texto small { display: none; }
+    .tela-inicial .ti-proj-nums { grid-template-columns: 1fr 1fr; }
     .tela-inicial .ti-tabela td.ti-produto { min-width: 160px; }
 }

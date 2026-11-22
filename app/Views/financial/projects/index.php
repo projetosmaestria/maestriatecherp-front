@@ -5,7 +5,7 @@
 // Ações do menu "Mais ações" (linha e prévia), com a permissão da tela de destino: sem ela o item aparece e o clique mostra o aviso
 $avisosAcoes = [
     'alterar' => '1023.03', 'pagar' => '115.01', 'receber' => '102.01', 'orcamentos' => '017.03', 'pedidos' => '019.03',
-    'atividades' => '1033.01', 'nova-atividade' => '1033.02',
+    'ops' => '424.01', 'atividades' => '1033.01', 'nova-atividade' => '1033.02',
 ];
 $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => bloqueio_permissao($codigo, 'data-aviso-' . $acao), array_keys($avisosAcoes), $avisosAcoes)));
 ?>

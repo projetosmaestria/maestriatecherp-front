@@ -957,7 +957,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
 
     $routes->group('project', ["namespace" => "App\Controllers\Project"], function($routes) {
         $routes->get('home', 'ProjectDashboard::index');
-        $routes->get('project_dashboard', 'ProjectDashboard::index');
+        // Endereço antigo da tela inicial: redireciona para project/home
+        $routes->get('project_dashboard', 'ProjectDashboard::antiga');
+        // Consultas > Resumo dos projetos (TFRM_ConsultaResumoProjeto do desktop)
+        $routes->get('projects_summary', 'ProjectsSummary::index');
+        $routes->get('projects_summary/exportar/(:alpha)', 'ProjectsSummary::exportar/$1');
 
         // Projetos (1023) e Atividades (1033) no menu do módulo Projetos (7): os mesmos controllers do Financeiro
         $routes->get('projects', '\App\Controllers\Financial\Projects::index');

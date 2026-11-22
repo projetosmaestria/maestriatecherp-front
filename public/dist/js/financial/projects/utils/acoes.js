@@ -2,8 +2,8 @@ import { base, itensMenu as montarItens, abrirTelaFiltrada, condicaoEm } from ".
 
 /*
  * Menu "Mais ações" do projeto (linha da listagem e prévia), com o que faz sentido do menu da consulta de projetos do
- * SAX desktop (decisão 16 de ../api/docs/projetos/decisoes.md): abre Contas a pagar, Contas a receber, Orçamentos e
- * Pedidos de venda já com o filtro avançado do projeto, as atividades do projeto e uma nova atividade nele.
+ * SAX desktop (decisão 16 de ../api/docs/projetos/decisoes.md): abre Contas a pagar, Contas a receber, Orçamentos,
+ * Pedidos de venda e Ordens de produção já com o filtro avançado do projeto, as atividades do projeto e uma nova atividade nele.
  * Sem a permissão da tela de destino o item aparece e o clique mostra o aviso (data-aviso-<ação> da .tela).
  * O relatório do projeto (Imprimir do desktop) fica para a etapa seguinte.
  */
@@ -21,6 +21,7 @@ const GRUPOS = [
         ["receber", "fa-hand-holding-usd", "Contas a receber"],
         ["orcamentos", "fa-file-alt", "Orçamentos de venda"],
         ["pedidos", "fa-shopping-cart", "Pedidos de venda"],
+        ["ops", "fa-industry", "Ordens de produção"],
         ["atividades", "fa-tasks", "Atividades"],
     ]],
     ["Ações", [
@@ -36,7 +37,8 @@ export function itensMenu(p) {
 // Rota das atividades no mesmo menu (Financeiro ou módulo Projetos) em que a tela foi aberta
 const rotaAtividades = () => (String($(".tela[data-rota]").first().data("rota") || "").startsWith("project/") ? "project" : "financial") + "/project_activities";
 
-function atalho(p, destino) {
+/** Abre a tela de origem (pagar, receber, orcamentos, pedidos, ops) já filtrada pelo projeto (também na tela inicial). */
+export function atalho(p, destino) {
     const condicao = condicaoEm("projeto", p.codigo, `${p.codigo} - ${String(p.descricao || "").trim() || `Projeto ${p.codigo}`}`);
     switch (destino) {
         // Todas as situações e sem período: o histórico inteiro do projeto
@@ -48,6 +50,9 @@ function atalho(p, destino) {
             const filtros = { texto: "", situacao: "todas", status: "", origem: "", filial: "", data_tipo: "cadastro", data_inicio: "", data_fim: "" };
             return abrirTelaFiltrada({ chave: `vendas_${destino}`, rota: destino === "pedidos" ? "general/sales" : "general/quotes", condicao, filtros });
         }
+        // OPs dos pedidos de origem do projeto (campo "Projeto (obra) do pedido" do filtro avançado das OPs), todas as situações
+        case "ops":
+            return abrirTelaFiltrada({ chave: "ordens_producao", rota: "ppcp/production_orders", condicao, filtros: { texto: "", situacao: "", filial: "", data_inicial: "", data_final: "" } });
         default: return null;
     }
 }
