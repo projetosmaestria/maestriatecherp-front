@@ -60,6 +60,14 @@
                         </select>
                     </div>
                     <div class="form-group">
+                        <label for="filtro_automaticos" title="Lotes gerados automaticamente por uma rotina do sistema (ex.: produção na venda)">Automáticos</label>
+                        <select id="filtro_automaticos" class="form-control" data-segmentos>
+                            <option value="" selected>Ocultar</option>
+                            <option value="T">Mostrar</option>
+                            <option value="S" data-rotulo="Só eles">Só automáticos</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
                         <label for="filtro_setor">Setor</label>
                         <select id="filtro_setor" class="form-control">
                             <option value="" selected>Todos os setores</option>

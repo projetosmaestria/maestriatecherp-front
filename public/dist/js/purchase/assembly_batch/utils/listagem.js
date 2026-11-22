@@ -21,6 +21,13 @@ export function seloSituacao(s) {
     return `<span class="badge badge-${s === "F" ? "success" : s === "A" ? "primary" : "light"}">${escapar(SITUACOES[s] || s || "")}</span>`;
 }
 
+/** Selo do lote gerado por rotina (cad_lote.AUTOMATICO): a tela só consulta e imprime. */
+export function seloAutomatico(r) {
+    if (!r || !r.automatico) return "";
+    const origem = r.automatico_origem || "rotina automática";
+    return ` <span class="badge badge-light border" title="Gerado automaticamente (${escapar(origem)}): só a rotina que o criou altera, finaliza ou exclui"><i class="fas fa-robot mr-1" aria-hidden="true"></i>automático</span>`;
+}
+
 /** Setor de origem com a empresa; sem setor = lote automático do faturamento. */
 export function setorHtml(r) {
     if (!Number(r.origem)) return '<div class="grid-titulo text-muted">Sem setor</div><div class="grid-subtitulo">Automático do faturamento</div>';
@@ -52,7 +59,7 @@ function colunaAcoes(r) {
 // Desenho das colunas próprias da tela (pelo tipo do catálogo); as demais usam formatarValor()
 const DESENHOS = {
     data_hora: (r, c) => (c.dado === "data_fechamento" ? dataHora(r.data_fechamento, r.hora_fechamento) : dataHora(r.data_abertura, r.hora_abertura)),
-    situacao_lote: (r) => seloSituacao(r.situacao),
+    situacao_lote: (r) => seloSituacao(r.situacao) + seloAutomatico(r),
     setor_lote: (r) => setorHtml(r),
     produtos_lote: (r) => produtosHtml(r),
 };

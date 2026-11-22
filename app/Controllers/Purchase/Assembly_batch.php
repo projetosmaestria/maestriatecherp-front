@@ -154,7 +154,7 @@ class Assembly_batch extends BaseController
     /**
      * Exporta os lotes com os mesmos filtros, filtro avançado e ordem da listagem (063.05). XLSX/CSV com as colunas da
      * grid do usuário; o PDF é a lista (a ficha de cada lote sai pelo Imprimir).
-     * GET purchase/assembly_batch/exportar/{csv|xlsx|pdf}?texto=&situacao=&setor=&produto=&responsavel=&tipo_data=
+     * GET purchase/assembly_batch/exportar/{csv|xlsx|pdf}?texto=&situacao=&automaticos=&setor=&produto=&responsavel=&tipo_data=
      *     &data_inicial=&data_final=&codigos=&avancado=&avancado_texto=&setor_texto=&produto_texto=&responsavel_texto=&colunas=&ordem=&direcao=
      */
     public function exportar($formato = 'xlsx')
@@ -175,6 +175,7 @@ class Assembly_batch extends BaseController
         $filtros = array_filter([
             'texto' => $g('texto'),
             'situacao' => isset(self::SITUACOES[$g('situacao')]) ? $g('situacao') : '',
+            'automaticos' => in_array($g('automaticos'), ['S', 'T'], true) ? $g('automaticos') : '',
             'setor' => ctype_digit($g('setor')) ? $g('setor') : '',
             'produto' => ctype_digit($g('produto')) ? $g('produto') : '',
             'responsavel' => ctype_digit($g('responsavel')) ? $g('responsavel') : '',
@@ -260,6 +261,7 @@ class Assembly_batch extends BaseController
         $partes = [];
         if (isset($f['codigos'])) $partes[] = count(explode(',', $f['codigos'])) . ' lote(s) selecionado(s)';
         if (isset($f['situacao'])) $partes[] = 'Situação: ' . self::SITUACOES[$f['situacao']];
+        $partes[] = 'Lotes automáticos: ' . (($f['automaticos'] ?? '') === 'S' ? 'só eles' : (($f['automaticos'] ?? '') === 'T' ? 'incluídos' : 'ocultos'));
         if (isset($f['data_inicial']) || isset($f['data_final'])) {
             $partes[] = (($f['tipo_data'] ?? '') === 'finalizacao' ? 'Finalização' : 'Abertura') . ': '
                 . (isset($f['data_inicial']) ? self::data($f['data_inicial']) : 'início') . ' a ' . (isset($f['data_final']) ? self::data($f['data_final']) : 'hoje');
