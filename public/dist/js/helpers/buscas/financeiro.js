@@ -43,13 +43,44 @@ export const configBuscaCentroCusto = ({ titulo = "Centro de custo" } = {}) => (
 });
 export const textoCentroCusto = (r) => `${r.codigo} - ${r.nome}`;
 
-export const configBuscaProjeto = ({ titulo = "Projeto" } = {}) => ({
+const PAPEL_PROJETO = { responsavel: "Você é o responsável", interessado: "Você é interessado", ambos: "Você é o responsável e interessado" };
+const dataProjeto = (d) => (/^\d{4}-\d{2}-\d{2}/.test(String(d || "")) ? String(d).slice(0, 10).split("-").reverse().join("/") : "");
+
+/** Cartão do projeto na busca: cliente, status, responsável, prazo (atraso em destaque) e o papel do usuário. */
+export function itemProjeto(r) {
+    const detalhes = [];
+    if (r.nome_status) detalhes.push({ icone: "fa-flag", texto: r.nome_status });
+    if (r.nome_responsavel) detalhes.push({ icone: "fa-user-tie", texto: `Resp.: ${r.nome_responsavel}` });
+    if (r.data_fim_estimado) detalhes.push({ icone: "fa-calendar-alt", texto: `Fim estimado ${dataProjeto(r.data_fim_estimado)}` });
+    if (r.papel && PAPEL_PROJETO[r.papel]) detalhes.push({ icone: "fa-user-check", texto: PAPEL_PROJETO[r.papel] });
+    const atrasado = r.atrasado === "S" || r.atrasado === true;
+    return {
+        codigo: r.id_projeto,
+        titulo: r.descricao,
+        subtitulo: [`Cód. ${r.id_projeto}`, r.nome_cliente || ""].filter(Boolean).join(" · "),
+        detalhes,
+        selo: r.ativo === "N" ? { texto: "Inativo", cor: "secondary" }
+            : atrasado ? { texto: `${r.dias_atraso} dia${Number(r.dias_atraso) === 1 ? "" : "s"} de atraso`, cor: "danger" } : null,
+    };
+}
+
+/**
+ * Busca de projeto. Com filtros: true (Painel do projeto), botões "Todos / Meus projetos" (responsável ou interessado,
+ * a regra da carteira) e "Ativos / Incluir inativos".
+ */
+export const configBuscaProjeto = ({ titulo = "Projeto", filtros = false } = {}) => ({
     titulo,
     endpoint: "/projeto/",
     params: { ativo: "S" },
-    placeholder: "Descrição do projeto",
+    placeholder: "Descrição ou código do projeto",
     ordem: { campo: "id_projeto", ordem: "desc" },
-    item: (r) => ({ codigo: r.id_projeto, titulo: r.descricao }),
+    item: itemProjeto,
+    ...(filtros ? {
+        filtros: [
+            { nome: "meus", rotulo: "Projetos", padrao: "", opcoes: [{ valor: "", texto: "Todos" }, { valor: "1", texto: "Meus projetos" }] },
+            { nome: "ativo", rotulo: "Situação", padrao: "S", opcoes: [{ valor: "S", texto: "Ativos" }, { valor: "todos", texto: "Incluir inativos" }] },
+        ],
+    } : {}),
 });
 export const textoProjeto = (r) => `${r.id_projeto} - ${r.descricao}`;
 

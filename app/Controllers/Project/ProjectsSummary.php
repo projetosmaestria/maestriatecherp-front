@@ -155,7 +155,7 @@ class ProjectsSummary extends BaseController
         ]);
         if (!$linhas) {
             // Sem a escolha de colunas (ou sem o catálogo): as colunas do relatório
-            $linhas = [['Código', 'Projeto', 'Status', 'Cliente', 'Responsável', 'Meu papel', 'Fim estimado', 'Dias de atraso', 'Pedidos faturados', 'Pedidos não faturados', 'Total de vendas', 'A pagar', 'Pago', 'A receber', 'Recebido', 'Saldo']];
+            $linhas = [['Código', 'Projeto', 'Status', 'Cliente', 'Responsável', 'Meu papel', 'Fim estimado', 'Dias de atraso', 'Pedidos faturados', 'Pedidos a faturar', 'Total vendido', 'A pagar', 'Pago', 'A receber', 'Recebido', 'Saldo']];
             $valor = fn($v) => $v === null ? '' : (float) $v;
             foreach ($dados->data as $r) {
                 $linhas[] = [
@@ -186,7 +186,7 @@ class ProjectsSummary extends BaseController
             ['Responsável', '9%', '', fn($r) => (string) ($r->responsavel_nome ?? ''), fn($t) => '', []],
             ['Fim est.', '6%', '', fn($r) => self::data($r->fim_estimado ?? null) . (($r->atrasado ?? 'N') === 'S' ? ' (' . (int) $r->dias_atraso . 'd)' : ''), fn($t) => '', []],
             ['Ped. fat.', '5%', 'num', fn($r) => $inteiro($r->pedidos_faturados), fn($t) => $inteiro($t->pedidos_faturados ?? null), ['vendas']],
-            ['Ped. não fat.', '5%', 'num', fn($r) => $inteiro($r->pedidos_nao_faturados), fn($t) => $inteiro($t->pedidos_nao_faturados ?? null), ['vendas']],
+            ['Ped. a fat.', '5%', 'num', fn($r) => $inteiro($r->pedidos_nao_faturados), fn($t) => $inteiro($t->pedidos_nao_faturados ?? null), ['vendas']],
             ['Vendas', '7%', 'num', fn($r) => $moeda($r->vendas_total), fn($t) => $moeda($t->vendas_total ?? null), ['vendas']],
             ['A pagar', '7%', 'num', fn($r) => $moeda($r->a_pagar), fn($t) => $moeda($t->a_pagar ?? null), ['pagar']],
             ['Pago', '7%', 'num', fn($r) => $moeda($r->pago), fn($t) => $moeda($t->pago ?? null), ['pagar']],

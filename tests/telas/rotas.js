@@ -148,6 +148,7 @@ const ROTAS = [
   { rota: 'project/project_activities', modulo: 7, nome: 'Atividades (módulo Projetos)' },
   { rota: 'project/projects_summary', modulo: 7, nome: 'Resumo dos projetos' },
   { rota: 'project/home', modulo: 7, nome: 'Tela inicial de Projetos', telaInicial: 'tela inicial (carteira de projetos): sem grid; confere abertura, cabeçalho com Ajuda, erros e o celular' },
+  { rota: 'project/project_panel', modulo: 7, nome: 'Painel do projeto', telaInicial: 'painel de um projeto (consulta no visual das telas iniciais): sem grid; confere abertura, cabeçalho com Ajuda, erros e o celular' },
   { rota: 'financial/provider_credits', modulo: 3, nome: 'Créditos de fornecedores' },
   { rota: 'financial/corporate_cards', modulo: 3, nome: 'Cartões corporativos' },
   { rota: 'financial/corporate_card_purchases', modulo: 3, nome: 'Compras no cartão corporativo' },

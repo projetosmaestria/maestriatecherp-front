@@ -1869,6 +1869,12 @@
 							<p>Resumo dos projetos</p>
 						</a>
 					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1023.01') ?> href="<?= base_url('project/project_panel') ?>" class="nav-link <?= ($controller == "\App\Controllers\Project\ProjectPanel") ? 'active' : '' ?>">
+							<i class="fas fa-chart-line nav-icon"></i>
+							<p>Painel do projeto</p>
+						</a>
+					</li>
 				</ul>
 			</li>
 

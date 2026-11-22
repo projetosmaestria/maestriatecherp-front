@@ -962,6 +962,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Consultas > Resumo dos projetos (TFRM_ConsultaResumoProjeto do desktop)
         $routes->get('projects_summary', 'ProjectsSummary::index');
         $routes->get('projects_summary/exportar/(:alpha)', 'ProjectsSummary::exportar/$1');
+        // Consultas > Painel do projeto: um projeto por vez (?projeto=ID&inicio=&fim=&empresa=), GET /projeto/:id/analise
+        $routes->get('project_panel', 'ProjectPanel::index');
+        // Exportação do painel: relatório do projeto em PDF e planilha XLSX (1023.05; substitui o Relatório de projetos do desktop)
+        $routes->get('project_panel/exportar/(:alpha)', 'ProjectPanel::exportar/$1');
 
         // Projetos (1023) e Atividades (1033) no menu do módulo Projetos (7): os mesmos controllers do Financeiro
         $routes->get('projects', '\App\Controllers\Financial\Projects::index');

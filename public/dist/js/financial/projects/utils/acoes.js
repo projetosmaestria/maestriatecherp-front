@@ -5,6 +5,7 @@ import { base, itensMenu as montarItens, abrirTelaFiltrada, condicaoEm } from ".
  * SAX desktop (decisão 16 de ../api/docs/projetos/decisoes.md): abre Contas a pagar, Contas a receber, Orçamentos,
  * Pedidos de venda e Ordens de produção já com o filtro avançado do projeto, as atividades do projeto e uma nova atividade nele.
  * Sem a permissão da tela de destino o item aparece e o clique mostra o aviso (data-aviso-<ação> da .tela).
+ * "Painel do projeto" abre project/project_panel?projeto=ID (o painel monta o menu sem esse item: semPainel).
  * O relatório do projeto (Imprimir do desktop) fica para a etapa seguinte.
  */
 
@@ -17,6 +18,7 @@ export function lembrar(p) {
 
 const GRUPOS = [
     ["Ver deste projeto", [
+        ["painel", "fa-chart-line", "Painel do projeto"],
         ["pagar", "fa-file-invoice-dollar", "Contas a pagar"],
         ["receber", "fa-hand-holding-usd", "Contas a receber"],
         ["orcamentos", "fa-file-alt", "Orçamentos de venda"],
@@ -29,10 +31,14 @@ const GRUPOS = [
     ]],
 ];
 
-export function itensMenu(p) {
+export function itensMenu(p, { semPainel = false } = {}) {
     lembrar(p);
-    return montarItens(GRUPOS, { atributo: "acao-projeto", codigo: p.id_projeto ?? p.codigo });
+    const grupos = semPainel ? GRUPOS.map(([titulo, itens]) => [titulo, itens.filter(([acao]) => acao !== "painel")]) : GRUPOS;
+    return montarItens(grupos, { atributo: "acao-projeto", codigo: p.id_projeto ?? p.codigo });
 }
+
+/** Endereço do Painel do projeto (módulo Projetos), já com o projeto escolhido. */
+export const urlPainel = (codigo) => `${base()}/project/project_panel?projeto=${encodeURIComponent(codigo)}`;
 
 // Rota das atividades no mesmo menu (Financeiro ou módulo Projetos) em que a tela foi aberta
 const rotaAtividades = () => (String($(".tela[data-rota]").first().data("rota") || "").startsWith("project/") ? "project" : "financial") + "/project_activities";
@@ -62,7 +68,8 @@ export function ligarAcoesProjeto() {
         e.preventDefault();
         const acao = $(this).data("acao-projeto");
         const p = projetos.get(String($(this).data("codigo"))) || { codigo: $(this).data("codigo") };
-        if (acao === "atividades") location.href = `${base()}/${rotaAtividades()}?projeto=${encodeURIComponent(p.codigo)}`;
+        if (acao === "painel") location.href = urlPainel(p.codigo);
+        else if (acao === "atividades") location.href = `${base()}/${rotaAtividades()}?projeto=${encodeURIComponent(p.codigo)}`;
         else if (acao === "nova-atividade") location.href = `${base()}/${rotaAtividades()}/create?projeto=${encodeURIComponent(p.codigo)}`;
         else atalho(p, acao);
     });

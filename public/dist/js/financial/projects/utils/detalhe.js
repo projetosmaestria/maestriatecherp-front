@@ -1,14 +1,16 @@
 import { api_requisicao } from "../../../helpers/api/requisicao.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
 import { escapar, moeda, dataBr, base, rodapePrevia } from "../../../helpers/acoes_registro.js";
-import { itensMenu } from "./acoes.js";
+import { itensMenu, urlPainel } from "./acoes.js";
 import { rotaTela } from "./listagem.js";
 
 /*
  * Prévia do projeto na listagem (painel lateral, helpers/painel_detalhe.js), com GET /projeto/:id/resumo:
  * identificação, status, prazos (atraso), implantação, planejamento, financeiro (contas a pagar e a receber do
  * projeto), vendas (orçamentos/pedidos), atividades, interessados, clientes vinculados e cidades. Blocos sem
- * permissão aparecem com cadeado e o clique mostra o caminho para liberar.
+ * permissão aparecem com cadeado e o clique mostra o caminho para liberar. Planejamento: custo estimado × pago e
+ * receita estimada × recebida (decisão 14 de ../api/docs/projetos/painel_projeto_proposta.md); rodapé com o
+ * botão "Painel do projeto".
  */
 
 const textoValido = (t) => (/[\p{L}\p{N}]/u.test(String(t ?? "")) ? String(t).trim() : "");
@@ -42,16 +44,30 @@ function implantacao(p) {
         ${linha("Visita técnica", dataBr(i.visita_tecnica))}${linha("Survey", dataBr(i.survey))}${linha("Projeto concluído", dataBr(i.projeto))}</section>`;
 }
 
+// Origem do valor estimado (planejamento do cadastro ou soma das atividades), na dica da linha
+const ORIGEM_ESTIMADO = { planejamento: "do planejamento do cadastro", faturamento_estimado: "do faturamento estimado do cadastro", atividades: "da soma das atividades" };
+
 function planejamento(p) {
     const pl = p.planejamento || {};
+    const est = p.estimado || {};
+    const fin = p.financeiro || {};
     const tem = (a, b) => Number(pl[a]) || Number(pl[b]);
     const par = (a, b, f) => `${f(pl[a])} / ${f(pl[b])}`;
     const horas = (v) => `${(Number(v) || 0).toLocaleString("pt-BR", { maximumFractionDigits: 2 })} h`;
     const pct = (v) => `${(Number(v) || 0).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%`;
+    const dica = (x) => (x && ORIGEM_ESTIMADO[x.origem] ? ` title="Estimado ${ORIGEM_ESTIMADO[x.origem]}"` : "");
+    // Custo: estimado × pago no contas a pagar (o "custo real" digitado no cadastro aparece como "informado")
+    const pago = fin.pagar && !fin.pagar.bloqueado ? moeda(fin.pagar.pago) : "—";
+    const custo = est.custo && Number(est.custo.valor)
+        ? `<span${dica(est.custo)}>${moeda(est.custo.valor)}</span> / ${pago}` : (Number(pl.custo_real) ? `— / ${pago}` : "");
+    const recebido = fin.receber && !fin.receber.bloqueado ? moeda(fin.receber.pago) : "—";
+    const receita = est.receita && Number(est.receita.valor) ? `<span${dica(est.receita)}>${moeda(est.receita.valor)}</span> / ${recebido}` : "";
     const linhas = [
         tem("esforco_estimado", "esforco_real") ? linha("Esforço (est. / real)", par("esforco_estimado", "esforco_real", horas)) : "",
-        tem("custo_estimado", "custo_real") ? linha("Custo (est. / real)", par("custo_estimado", "custo_real", moeda)) : "",
-        tem("receita_estimada", "receita_real") ? linha("Receita (est. / real)", par("receita_estimada", "receita_real", pct)) : "",
+        custo ? linha("Custo estimado / pago", custo) : "",
+        Number(pl.custo_real) ? linha("Custo informado", moeda(pl.custo_real)) : "",
+        receita ? linha("Receita estimada / recebida", receita) : "",
+        tem("receita_estimada", "receita_real") ? linha("Receita % (planejada / real)", par("receita_estimada", "receita_real", pct)) : "",
     ].join("");
     return linhas ? `<section class="pd-secao"><h3>Planejamento</h3>${linhas}</section>` : "";
 }
@@ -75,7 +91,9 @@ function vendas(p) {
             <div class="pd-indicador"><small>Orçamentos/pedidos</small><strong>${v.quantidade}</strong><small>${moeda(v.valor_total)}</small></div>
             <div class="pd-indicador"><small>Faturados</small><strong>${v.faturados}</strong><small>${moeda(v.valor_faturados)}</small></div>
         </div>
-        ${linha("Em aberto / aprovados", `${v.em_aberto} / ${v.aprovados}`)}
+        ${linha("Orçamentos em aberto / pedidos a faturar", `${v.em_aberto} / ${v.aprovados}`)}
+        ${v.reprovados ? linha("Reprovados", String(v.reprovados)) : ""}
+        ${v.notas ? linha("Faturado pelas notas", moeda(v.valor_faturado_nf)) : ""}
         ${v.cancelados ? linha("Cancelados", String(v.cancelados)) : ""}
         ${v.so_os_seus || v.so_produtos_do_resumo ? `<div class="grid-subtitulo mt-1">${[v.so_os_seus ? "Só os seus" : "", v.so_produtos_do_resumo ? "só com produtos marcados para o resumo de projetos" : ""].filter(Boolean).join(" · ")}</div>` : ""}`;
 }
@@ -127,6 +145,6 @@ export function desenharResumo(p) {
         abrir: `${rota}/view/${encodeURIComponent(p.codigo)}`,
         editar: linkPermitido(`${rota}/edit/${encodeURIComponent(p.codigo)}`, "alterar"),
         menu: itensMenu({ id_projeto: p.codigo, descricao: p.descricao }),
-    });
+    }) + `<a href="${urlPainel(p.codigo)}" class="btn btn-light border"><i class="fas fa-chart-line mr-1"></i>Painel do projeto</a>`;
     return { titulo: escapar(p.descricao), subtitulo, corpo, rodape };
 }

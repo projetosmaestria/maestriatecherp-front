@@ -268,6 +268,7 @@ $lista = function (string $nome, string $botao, string $vazio, string $ajuda) us
             <div class="barra-acoes">
                 <?php if ($leitura): ?>
                     <a href="<?= base_url($rota) ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i> Voltar</a>
+                    <a href="<?= base_url('project/project_panel?projeto=' . $id) ?>" class="btn btn-outline-secondary"><i class="fas fa-chart-line mr-1"></i> Painel do projeto</a>
                     <a <?= bloqueio_permissao('1023.03') ?> href="<?= base_url($rota . '/edit/' . $id) ?>" class="btn btn-primary"><i class="fas fa-pen mr-1"></i> Editar</a>
                 <?php else: ?>
                     <a href="<?= base_url($rota) ?>" class="btn btn-outline-secondary">Cancelar</a>

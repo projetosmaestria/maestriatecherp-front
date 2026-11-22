@@ -132,7 +132,7 @@ function desenharHoje(h) {
     if (bloqueado(h.vendas)) cards.push(cartaoBloqueado("fa-file-alt", "Orçamentos e pedidos", h.vendas.mensagem));
     else cards.push(cartao("fa-file-alt", "Orçamentos e pedidos", inteiro(h.vendas.quantidade), [
         { html: `${brl(h.vendas.valor_total)} no total` },
-        { html: `${inteiro(h.vendas.faturados)} faturado(s) · ${inteiro(h.vendas.nao_faturados)} não faturado(s)` },
+        { html: `${inteiro(h.vendas.faturados)} faturado(s) · ${inteiro(h.vendas.nao_faturados)} a faturar` },
     ], "Orçamentos e pedidos ligados aos projetos, sem os cancelados"));
     if (bloqueado(h.ops)) cards.push(cartaoBloqueado("fa-industry", "OPs abertas", h.ops.mensagem));
     else cards.push(cartao("fa-industry", "OPs abertas", inteiro(h.ops.abertas), [
@@ -270,7 +270,7 @@ const CARTEIRA = {
         numeros: (p) => [
             ["Lançados no período", `${inteiro(p.lancados_no_periodo)} ${pequeno(brl(p.valor_lancado_no_periodo))}`],
             ["Faturados no período", `${inteiro(p.faturados_no_periodo)} ${pequeno(brl(p.valor_faturado_no_periodo))}`],
-            ["Não faturados", `${inteiro(p.vendas.nao_faturados)} ${pequeno(brl(p.vendas.valor_nao_faturados))}`],
+            ["A faturar", `${inteiro(p.vendas.nao_faturados)} ${pequeno(brl(p.vendas.valor_nao_faturados))}`],
             ["Total", `${inteiro(p.vendas.quantidade)} ${pequeno(brl(p.vendas.valor_total))}`],
         ],
         condicao: { op: "OU", itens: [{ campo: "pedidos_faturados", operador: "maior", valor: 0 }, { campo: "pedidos_nao_faturados", operador: "maior", valor: 0 }] },
