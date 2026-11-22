@@ -70,6 +70,9 @@ export function vincular(o, aoConcluir) {
     });
 }
 
+// Pendente que continuou sem nota, como o usuário a conhece: nota/série do arquivo e a ocorrência (nunca o código interno)
+const linhaContinua = (c) => `<div>• ${c.nota ? `Nota ${escapar(c.nota)}` : "Ocorrência"}${c.descricao ? ` — ${escapar(c.descricao)}` : ""}: ${escapar(c.mensagem || "")}</div>`;
+
 /** Reprocessar: procura de novo a nota das pendentes (as já aplicadas são ignoradas pela API). */
 export async function reprocessar(ids, aoConcluir) {
     const aviso = avisoPermissao("reprocessar");
@@ -80,8 +83,8 @@ export async function reprocessar(ids, aoConcluir) {
     const continuam = Array.isArray(r.dados.continuam) ? r.dados.continuam : [];
     await Swal.fire({
         icon: r.dados.aplicadas ? "success" : "info",
-        title: r.dados.aplicadas ? "Ocorrências vinculadas" : "Nenhuma nota encontrada",
-        html: `${escapar(r.dados.message || "")}${continuam.length ? `<div class="text-left small mt-2">${continuam.slice(0, 10).map((c) => `<div>• Ocorrência ${escapar(c.id)}: ${escapar(c.mensagem || "")}</div>`).join("")}${continuam.length > 10 ? `<div>… e mais ${continuam.length - 10}</div>` : ""}</div>` : ""}`,
+        title: r.dados.aplicadas ? (Number(r.dados.aplicadas) === 1 ? "Ocorrência vinculada" : "Ocorrências vinculadas") : "Nenhuma nota encontrada",
+        html: `${escapar(r.dados.message || "")}${continuam.length ? `<div class="text-left small mt-2">${continuam.slice(0, 10).map(linhaContinua).join("")}${continuam.length > 10 ? `<div>… e mais ${continuam.length - 10}</div>` : ""}</div>` : ""}`,
         confirmButtonColor: "#375265",
     });
     if (aoConcluir) aoConcluir();

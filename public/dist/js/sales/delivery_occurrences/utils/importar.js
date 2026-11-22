@@ -14,6 +14,8 @@ import { mensagemHtml } from "./acoes.js";
 const MAX_BYTES = 5 * 1024 * 1024;
 const SITUACOES = { A: ["Será aplicada", "success"], N: ["Nota não encontrada", "warning"], M: ["Mais de uma nota", "warning"], E: ["Empresa não encontrada", "secondary"], R: ["Repetida (não grava)", "light border"], L: ["Empresa não liberada (não grava)", "light border"] };
 const numero = (v) => (Number(v) || 0).toLocaleString("pt-BR");
+/** "1 linha com erro" / "3 linhas com erro". */
+const plural = (v, um, varios) => `${numero(v)} ${Number(v) === 1 ? um : varios}`;
 const cnpj = (t) => { const d = String(t || "").replace(/\D/g, ""); return d.length === 14 ? d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5") : d; };
 
 function lerBase64(arquivo) {
@@ -75,16 +77,16 @@ function tabelaLinhas(linhas) {
         <details ${linhas.length <= 20 ? "open" : ""}>
             <summary class="small mb-1">O que será feito em cada ocorrência (${numero(linhas.length)})</summary>
             <div class="oe-tabela-previa table-responsive">
-                <table class="table table-sm grid-padrao mb-0">
+                <table class="table table-sm grid-padrao mb-0 w-100">
                     <thead><tr><th>Linha</th><th>Nota</th><th>Ocorrência</th><th>Data/hora</th><th>Situação</th></tr></thead>
                     <tbody>${mostrar.map((l) => {
                         const [texto, cor] = SITUACOES[l.situacao] || [l.situacao_texto, "secondary"];
                         return `<tr>
                             <td class="grid-numero">${escapar(l.linha)}</td>
                             <td><span class="grid-numero">${escapar(l.numero_nf)}${String(l.serie || "").trim() ? `/${escapar(String(l.serie).trim())}` : ""}</span>${l.empresa_nome ? `<div class="grid-subtitulo">${escapar(l.filial)} - ${escapar(l.empresa_nome)}</div>` : ""}</td>
-                            <td><div>${escapar(l.codigo)} - ${escapar(l.descricao)}</div><div class="grid-subtitulo">${seloEfeito(l.efeito, l.efeito_texto)}${l.texto_livre ? ` · ${escapar(l.texto_livre)}` : ""}</div></td>
+                            <td class="grid-quebra"><div>${escapar(l.codigo)} - ${escapar(l.descricao)}</div><div class="grid-subtitulo">${seloEfeito(l.efeito, l.efeito_texto)}${l.texto_livre ? ` · ${escapar(l.texto_livre)}` : ""}</div></td>
                             <td class="text-nowrap">${escapar(dataHoraBr(l.data_hora))}</td>
-                            <td><span class="badge badge-${cor}">${escapar(texto)}</span>${l.mensagem ? `<div class="grid-subtitulo">${escapar(l.mensagem)}</div>` : ""}</td>
+                            <td class="grid-quebra"><span class="badge badge-${cor}">${escapar(texto)}</span>${l.mensagem ? `<div class="grid-subtitulo">${escapar(l.mensagem)}</div>` : ""}</td>
                         </tr>`;
                     }).join("")}</tbody>
                 </table>
@@ -95,7 +97,7 @@ function tabelaLinhas(linhas) {
 
 function errosLinhas(erros) {
     if (!erros || !erros.length) return "";
-    return `<div class="alert alert-warning py-2 small mt-2 mb-0"><strong>${numero(erros.length)} linha(s) com erro</strong> (não são importadas):
+    return `<div class="alert alert-warning py-2 small mt-2 mb-0"><strong>${plural(erros.length, "linha com erro", "linhas com erro")}</strong> (${erros.length === 1 ? "não é importada" : "não são importadas"}):
         <ul class="mb-0 pl-3">${erros.slice(0, 30).map((e) => `<li>Linha ${escapar(e.linha)}: ${escapar(e.mensagem)}</li>`).join("")}</ul>
         ${erros.length > 30 ? `<div>… e mais ${numero(erros.length - 30)}.</div>` : ""}</div>`;
 }
@@ -118,7 +120,7 @@ function cartaoPrevia(i, nome, p) {
             </div>
             ${ja ? `<div class="alert alert-info py-2 small mt-2 mb-0"><i class="fas fa-info-circle mr-1"></i>Este arquivo já foi importado em ${escapar(ja.importado_em)} (arquivo nº ${escapar(ja.id)}, ${escapar(ja.nome)}): não será importado de novo.</div>` : ""}
             ${contagens(p.resumo)}
-            ${p.resumo.pendentes ? `<div class="small text-warning mb-1"><i class="fas fa-exclamation-triangle mr-1"></i>${numero(p.resumo.pendentes)} ocorrência(s) ficarão pendentes de vínculo: depois da importação, use "Vincular à nota" na grid.</div>` : ""}
+            ${p.resumo.pendentes ? `<div class="small text-warning mb-1"><i class="fas fa-exclamation-triangle mr-1"></i>${plural(p.resumo.pendentes, "ocorrência ficará pendente", "ocorrências ficarão pendentes")} de vínculo: depois da importação, use "Vincular à nota" na grid.</div>` : ""}
             ${tabelaLinhas(p.linhas || [])}
             ${errosLinhas(p.erros)}
             <div class="oe-resultado mt-2"></div>
@@ -148,6 +150,9 @@ export function abrirImportacao(aoImportar) {
         const lista = [...this.files];
         $m.find(".custom-file-label").text(lista.length ? lista.map((f) => f.name).join(", ") : "Escolha um ou mais arquivos");
         arquivos = [];
+        // Outra escolha de arquivos: o resultado da importação anterior sai do rodapé
+        $m.find("#oe_resumo_importacao").text("");
+        $m.find("#oe_confirmar").prop("disabled", true).html('<i class="fas fa-check mr-1"></i>Importar');
         const $previas = $m.find("#oe_previas").html('<div class="text-muted"><span class="spinner-border spinner-border-sm mr-2"></span>Lendo os arquivos…</div>');
         const cartoes = [];
         for (const [i, f] of lista.entries()) {
@@ -179,14 +184,14 @@ export function abrirImportacao(aoImportar) {
             if (r.ok) {
                 importados++;
                 $caixa.prop("checked", false).prop("disabled", true);
-                $res.html(`<div class="alert alert-success py-2 small mb-0"><i class="fas fa-check mr-1"></i>${escapar(r.dados.message || "Arquivo importado.")}${r.dados.avisos ? ` ${escapar(numero(r.dados.avisos))} aviso(s) enviado(s) pelo sino.` : ""}</div>`);
+                $res.html(`<div class="alert alert-success py-2 small mb-0"><i class="fas fa-check mr-1"></i>${escapar(r.dados.message || "Arquivo importado.")}${r.dados.avisos ? ` ${escapar(plural(r.dados.avisos, "aviso enviado", "avisos enviados"))} pelo sino.` : ""}</div>`);
             } else {
                 const cor = r.status === 409 ? "info" : "warning";
                 if (r.status === 409) $caixa.prop("checked", false).prop("disabled", true);
                 $res.html(`<div class="alert alert-${cor} py-2 small mb-0">${r.status === 403 ? r.mensagem : mensagemHtml(r.mensagem || "Não foi possível importar o arquivo.")}</div>`);
             }
         }
-        $m.find("#oe_resumo_importacao").text(importados ? `${importados} arquivo(s) importado(s).` : "");
+        $m.find("#oe_resumo_importacao").text(importados ? `${plural(importados, "arquivo importado", "arquivos importados")}.` : "");
         atualizarBotao();
         $botao.prop("disabled", $m.find(".oe-incluir:checked").length === 0);
         if (importados && aoImportar) aoImportar();

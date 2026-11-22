@@ -9,7 +9,7 @@ use CodeIgniter\Exceptions\PageNotFoundException;
 /**
  * Vendas > Ocorrências de entrega: ocorrências do arquivo OCOREN das transportadoras (layouts 3.1 e 5.0) importadas pela
  * tela, com a linha do tempo da nota, o vínculo/reprocessamento das pendentes, o configurador dos códigos e os dois
- * relatórios do desktop (por ocorrência e agrupado). Dados da API /ocorrencias_entrega (decisões em
+ * relatórios do desktop (por nota e agrupado por ocorrência). Dados da API /ocorrencias_entrega (decisões em
  * api/docs/ocoren/decisoes.md). No desktop: Venda e Faturamento > Compra > Arquivos Transportadora > Arquivo OCORREN.
  *
  * Permissão 486 - Arquivo OCORREN: .01 Acessar (importar), .02 Consultar ocorrências, .03 Vincular/reprocessar,
@@ -160,11 +160,12 @@ class Delivery_occurrences extends BaseController
         if ($formato === 'pdf') {
             $colunasPdf = [
                 ['titulo' => 'Data/hora', 'largura' => '10%', 'classe' => 'num'],
-                ['titulo' => 'Ocorrência', 'largura' => '24%'],
-                ['titulo' => 'Nota / pedido', 'largura' => '10%', 'classe' => 'num'],
-                ['titulo' => 'Cliente', 'largura' => '20%'],
-                ['titulo' => 'Transportadora', 'largura' => '16%'],
-                ['titulo' => 'Situação', 'largura' => '10%'],
+                ['titulo' => 'Ocorrência', 'largura' => '23%'],
+                ['titulo' => 'Nota / pedido', 'largura' => '9%', 'classe' => 'num'],
+                ['titulo' => 'Cliente', 'largura' => '18%'],
+                ['titulo' => 'Transportadora', 'largura' => '15%'],
+                // 'num' = sem quebra: o selo "Empresa não encontrada" cabe inteiro numa linha
+                ['titulo' => 'Situação', 'largura' => '15%', 'classe' => 'num'],
                 ['titulo' => 'Entrega', 'largura' => '10%', 'classe' => 'num'],
             ];
             $linhas = array_map(fn($r) => [
@@ -176,7 +177,7 @@ class Delivery_occurrences extends BaseController
                 ['texto' => $r->situacao_texto ?? '', 'cor' => ($r->situacao ?? '') === 'A' ? '#2e7d32' : '#b26a00'],
                 self::dataHora($r->entrega ?? '') ?: '—',
             ], $dados->data);
-            return $exportacao->pdf($arquivo, 'Ocorrências de entrega', $colunasPdf, $linhas, $descricaoFiltros, 'landscape');
+            return $exportacao->pdf($arquivo, 'Ocorrências de entrega', $colunasPdf, $linhas, $descricaoFiltros, 'landscape', ['estilos' => '.selo{white-space:nowrap}']);
         }
 
         if ($colunas !== '') {
@@ -212,6 +213,9 @@ class Delivery_occurrences extends BaseController
     /**
      * Os dois relatórios do desktop em PDF (relatorioOcorrenciasEntrega.fr3 e relatorioOcorrenciasAgrupado.fr3), com os
      * dados de GET /ocorrencias_entrega/relatorio (todo o histórico do rastreio das notas, de qualquer origem).
+     * entregas ("por nota"): cada nota e, abaixo dela, as ocorrências da nota; total de notas no fim.
+     * agrupado: resumo com a quantidade de cada ocorrência, depois cada ocorrência com as notas dela, o total do grupo
+     * e o total geral. Nenhum dos dois mostra as pendentes de vínculo (sem nota não há rastreio): o PDF avisa quantas são.
      * GET sales/delivery_occurrences/relatorio/{entregas|agrupado}?data_inicial=&data_final=&empresa=&transportadora=&ultima=S&previsao=S&origem=
      */
     public function relatorio($formato = 'entregas')
@@ -249,57 +253,119 @@ class Delivery_occurrences extends BaseController
         if (isset($query['origem'])) $partes[] = 'Origem: ' . implode(', ', array_map(fn($o) => self::ORIGENS[$o] ?? $o, explode(',', $query['origem'])));
         if (isset($query['ultima'])) $partes[] = 'Só a última ocorrência de cada nota';
         if (!empty($dados->truncado)) $partes[] = 'ATENÇÃO: limitado às primeiras ' . number_format((int) $dados->total, 0, ',', '.') . ' linhas; reduza o período';
+
+        // Os dois leem o histórico do rastreio das notas: ocorrência ainda sem nota (pendente de vínculo) não tem rastreio
+        $pendentes = (int) ($dados->pendentes ?? 0);
+        $partes[] = 'Só ocorrências já ligadas a uma nota'
+            . ($pendentes > 0 ? ' (' . self::plural($pendentes, 'pendente de vínculo fica de fora', 'pendentes de vínculo ficam de fora') . ')' : '');
         $descricao = implode(' · ', $partes);
 
         $e = fn($t) => esc((string) $t);
+        $n = fn($v) => number_format((int) $v, 0, ',', '.');
         $previsao = isset($query['previsao']);
-        $cabecalho = '<table class="lista"><thead><tr><th style="width:9%">Data/hora</th><th style="width:8%" class="num">Nota</th><th style="width:7%" class="num">Pedido</th>'
-            . '<th style="width:9%">Saída</th>' . ($previsao ? '<th style="width:8%">Previsão</th>' : '')
-            . '<th>Cliente</th><th style="width:20%">Transportadora</th><th style="width:12%">Marketplace</th><th style="width:10%">Usuário</th></tr></thead><tbody>';
-        $colspan = $previsao ? 9 : 8;
-        $linha = fn($l, $comOcorrencia = false) => '<tr><td>' . $e(self::dataHora($l->data_hora ?? '')) . '</td><td class="num">' . $e(($l->numero_nf ?? '') . (($l->serie ?? '') !== '' ? '/' . $l->serie : '')) . '</td>'
-            . '<td class="num">' . $e((int) ($l->pedido ?? 0) ?: '') . '</td><td>' . $e(self::dataBr($l->data_saida ?? '')) . '</td>' . ($previsao ? '<td>' . $e(self::dataBr($l->previsao ?? '')) . '</td>' : '')
-            . '<td>' . $e($l->cliente_nome ?? '') . ($comOcorrencia ? '<div class="sub">' . $e($l->ocorrencia ?? '') . '</div>' : '') . '</td>'
-            . '<td>' . $e($l->transportadora_nome ?? '') . (($l->transportadora_cidade ?? '') !== '' ? '<div class="sub">' . $e(trim($l->transportadora_cidade . ' - ' . ($l->transportadora_uf ?? ''), ' -')) . '</div>' : '') . '</td>'
-            . '<td>' . $e($l->marketplace ?? '') . '</td><td>' . $e($l->usuario ?? '') . '</td></tr>';
-
+        $nota = fn($l) => $e(($l->numero_nf ?? '') . (trim((string) ($l->serie ?? '')) !== '' ? '/' . trim((string) $l->serie) : ''));
+        $empresa = fn($l) => $e((int) ($l->filial ?? 0) ?: '');
+        $transportadora = fn($l) => $e($l->transportadora_nome ?? '')
+            . (($l->transportadora_cidade ?? '') !== '' ? '<div class="sub">' . $e(trim($l->transportadora_cidade . ' - ' . ($l->transportadora_uf ?? ''), ' -')) . '</div>' : '');
+        $total = (int) ($dados->total ?? 0);
+        $totalNotas = (int) ($dados->total_notas ?? 0);
         $html = '';
-        $total = 0;
+
         if ($formato === 'agrupado') {
-            foreach ($dados->grupos ?? [] as $grupo) {
-                $html .= '<h3>' . $e($grupo->ocorrencia) . ' <span class="qtd">(' . number_format((int) $grupo->total, 0, ',', '.') . ')</span></h3>';
-                foreach (array_chunk($grupo->notas, 100) as $bloco) {
-                    $html .= $cabecalho . implode('', array_map(fn($l) => $linha($l), $bloco)) . '</tbody></table>';
+            // Agrupado por ocorrência (relatorioOcorrenciasAgrupado.fr3): resumo com a quantidade de cada ocorrência,
+            // depois cada grupo com as notas dele, o total do grupo e o total geral
+            $grupos = $dados->grupos ?? [];
+            $html .= '<h3>Resumo por ocorrência</h3><table class="lista resumo"><thead><tr><th>Ocorrência</th><th style="width:12%" class="direita">Notas</th>'
+                . '<th style="width:12%" class="direita">Registros</th><th style="width:12%" class="direita">% do total</th></tr></thead><tbody>';
+            foreach ($grupos as $grupo) {
+                $html .= '<tr><td>' . $e($grupo->ocorrencia) . '</td><td class="direita">' . $n($grupo->notas ?? 0) . '</td><td class="direita">' . $n($grupo->total) . '</td>'
+                    . '<td class="direita">' . ($total ? number_format((int) $grupo->total * 100 / $total, 1, ',', '.') . '%' : '—') . '</td></tr>';
+            }
+            if (!$grupos) {
+                $html .= '<tr><td colspan="4">Nenhuma ocorrência com os filtros aplicados.</td></tr>';
+            }
+            $html .= '<tr class="total"><td>Total geral de ocorrências</td><td class="direita">' . $n($totalNotas) . '</td><td class="direita">' . $n($total) . '</td>'
+                . '<td class="direita">' . ($total ? '100,0%' : '—') . '</td></tr></tbody></table>';
+
+            $colspan = $previsao ? 9 : 8;
+            $cabecalho = '<table class="lista"><thead><tr><th style="width:9%" class="num">Nota</th><th style="width:6%" class="num">Empresa</th><th style="width:8%">Saída</th>'
+                . '<th>Cliente</th><th style="width:7%" class="num">Pedido</th><th style="width:22%">Transportadora</th>' . ($previsao ? '<th style="width:8%">Previsão</th>' : '')
+                . '<th style="width:11%">Data/hora do arquivo</th><th style="width:11%">Data/hora do sistema</th></tr></thead><tbody>';
+            foreach ($grupos as $grupo) {
+                $html .= '<h3>' . $e($grupo->ocorrencia) . '</h3>';
+                $blocos = array_chunk($grupo->linhas ?? [], 100);
+                foreach ($blocos as $i => $bloco) {
+                    $html .= $cabecalho;
+                    foreach ($bloco as $l) {
+                        $html .= '<tr><td class="num">' . $nota($l) . '</td><td class="num">' . $empresa($l) . '</td><td>' . $e(self::dataBr($l->data_saida ?? '')) . '</td>'
+                            . '<td>' . $e($l->cliente_nome ?? '') . '</td><td class="num">' . $e((int) ($l->pedido ?? 0) ?: '') . '</td><td>' . $transportadora($l) . '</td>'
+                            . ($previsao ? '<td>' . $e(self::dataBr($l->previsao ?? '')) . '</td>' : '')
+                            . '<td class="num">' . $e(self::dataHora($l->data_hora ?? '')) . '</td><td class="num">' . $e(self::dataHora($l->registrado_em ?? '')) . '</td></tr>';
+                    }
+                    if ($i === count($blocos) - 1) {
+                        $html .= '<tr class="total"><td colspan="' . $colspan . '">Total de registros da ocorrência: ' . $n($grupo->total)
+                            . ' <span class="sub">(' . self::plural((int) ($grupo->notas ?? 0), 'nota', 'notas') . ')</span></td></tr>';
+                    }
+                    $html .= '</tbody></table>';
                 }
-                $total += (int) $grupo->total;
+            }
+            if ($grupos) {
+                $html .= '<p class="geral">Total geral de ocorrências: ' . $n($total) . ' <span class="sub">(' . self::plural($totalNotas, 'nota', 'notas') . ')</span></p>';
             }
         } else {
-            // Por ocorrência (como o desktop): título de cada ocorrência e as notas abaixo
-            $atual = null;
-            $abertas = 0;
-            foreach ($dados->data ?? [] as $l) {
-                if ($l->ocorrencia !== $atual || $abertas >= 100) {
-                    if ($atual !== null) $html .= '</tbody></table>';
-                    if ($l->ocorrencia !== $atual) $html .= '<h3>' . $e($l->ocorrencia ?: '(sem ocorrência)') . '</h3>';
-                    $html .= $cabecalho;
-                    $atual = $l->ocorrencia;
+            // Por nota (relatorioOcorrenciasEntrega.fr3): cada nota numa linha e, abaixo dela, as ocorrências da nota
+            // (da mais recente para a mais antiga), com o total de notas no fim
+            $colspan = $previsao ? 8 : 7;
+            $cabecalho = '<table class="lista"><thead><tr><th style="width:9%" class="num">Nota</th><th style="width:6%" class="num">Empresa</th><th style="width:8%">Saída</th>'
+                . '<th>Cliente</th><th style="width:7%" class="num">Pedido</th><th style="width:24%">Transportadora</th>' . ($previsao ? '<th style="width:8%">Previsão</th>' : '')
+                . '<th style="width:16%">Marketplace</th></tr></thead><tbody>';
+            $abertas = -1;
+            foreach ($dados->notas ?? [] as $l) {
+                if ($abertas < 0 || $abertas >= 100) {
+                    $html .= ($abertas >= 0 ? '</tbody></table>' : '') . $cabecalho;
                     $abertas = 0;
                 }
-                $html .= $linha($l);
+                $html .= '<tr class="nota"><td class="num">' . $nota($l) . '</td><td class="num">' . $empresa($l) . '</td><td>' . $e(self::dataBr($l->data_saida ?? '')) . '</td>'
+                    . '<td>' . $e($l->cliente_nome ?? '') . '</td><td class="num">' . $e((int) ($l->pedido ?? 0) ?: '') . '</td><td>' . $transportadora($l) . '</td>'
+                    . ($previsao ? '<td>' . $e(self::dataBr($l->previsao ?? '')) . '</td>' : '') . '<td>' . $e($l->marketplace ?? '') . '</td></tr>';
                 $abertas++;
-                $total++;
+                foreach ($l->ocorrencias ?? [] as $o) {
+                    $registro = array_filter([
+                        self::dataHora($o->registrado_em ?? '') !== '' ? 'Sistema: ' . self::dataHora($o->registrado_em) : '',
+                        self::ORIGENS[$o->origem ?? ''] ?? ($o->origem ?? ''),
+                        $o->usuario ?? '',
+                    ], fn($v) => $v !== '');
+                    $html .= '<tr class="oc"><td></td><td colspan="3"><span class="sub">Ocorrência:</span> ' . $e($o->ocorrencia ?: '(sem ocorrência)') . '</td>'
+                        . '<td colspan="2" class="num"><span class="sub">Arquivo:</span> ' . $e(self::dataHora($o->data_hora ?? '') ?: '—') . '</td>'
+                        . '<td colspan="' . ($colspan - 6) . '" class="sub">' . $e(implode(' · ', $registro)) . '</td></tr>';
+                    $abertas++;
+                }
             }
-            if ($atual !== null) $html .= '</tbody></table>';
+            if ($abertas < 0) {
+                $html .= $cabecalho . '<tr><td colspan="' . $colspan . '">Nenhuma ocorrência com os filtros aplicados.</td></tr>';
+            }
+            $html .= '</tbody></table>';
+            if ($abertas >= 0) {
+                $html .= '<p class="geral">Total de notas: ' . $n($totalNotas) . ' <span class="sub">(' . self::plural($total, 'ocorrência', 'ocorrências') . ')</span></p>';
+            }
         }
-        if ($total === 0) {
-            $html .= $cabecalho . '<tr><td colspan="' . $colspan . '">Nenhuma ocorrência com os filtros aplicados.</td></tr></tbody></table>';
-        }
-        $estilos = 'h3{font-size:10px;margin:10px 0 3px;color:#2b3a4a}h3 .qtd{color:#5b6b7c;font-weight:normal}'
-            . '.lista{width:100%;border-collapse:collapse;font-size:7.6px;margin-bottom:4px}.lista th{background:#eef1f4;text-align:left;padding:3px 4px}'
-            . '.lista td{border-bottom:1px solid #e3e8ee;padding:3px 4px;vertical-align:top}.lista .num{text-align:right}.sub{color:#5b6b7c;font-size:7px}';
-        $titulo = $formato === 'agrupado' ? 'Ocorrências de entrega agrupadas' : 'Ocorrências de entrega por nota';
+        $html .= '<p class="aviso">Este relatório lê o histórico do rastreio das notas, como o do SAX desktop: ocorrências do arquivo que ainda não foram ligadas a uma nota '
+            . '(pendentes de vínculo) não aparecem. '
+            . ($pendentes > 0
+                ? 'Com estes filtros, ' . self::plural($pendentes, 'ocorrência está pendente', 'ocorrências estão pendentes') . ': veja em Vendas > Ocorrências de entrega, filtro Situação = Pendentes.'
+                : 'Para vê-las, use o filtro Situação = Pendentes da tela.')
+            . '</p>';
+        $estilos = 'h3{font-size:10px;margin:12px 0 3px;color:#2b3a4a;page-break-after:avoid}'
+            . 'table.lista{font-size:7.6px;margin-bottom:4px}table.lista th{padding:3px 4px}table.lista td{padding:3px 4px}'
+            . 'table.lista tr.nota td{background:#eef1f4;font-weight:bold;border-top:1px solid #c4c9d0}table.lista tr.nota td .sub{font-weight:normal}'
+            . 'table.lista tr.oc td{background:#fff;border-bottom:1px solid #eef1f4}'
+            . 'table.lista tr.total td{background:#e3e8ee;font-weight:bold;border-top:1px solid #9aa5b1}'
+            . 'table.resumo{width:70%;font-size:8.5px;margin-bottom:10px}'
+            . '.sub{color:#5b6b7c;font-size:7px}.geral{font-size:9.5px;font-weight:bold;margin:10px 0 0;padding:5px 8px;background:#e3e8ee;border:1px solid #9aa5b1}'
+            . '.geral .sub{font-weight:normal}.aviso{font-size:7.5px;color:#5b6b7c;margin:8px 0 0}';
+        $titulo = $formato === 'agrupado' ? 'Ocorrências de entrega agrupadas por ocorrência' : 'Ocorrências de entrega por nota';
         return (new Exportacao($this->curl))->pdf('ocorrencias-de-entrega-' . $formato . '-' . date('Ymd-Hi'), $titulo, [], [], $descricao, 'landscape', [
-            'corpo' => $html, 'estilos' => $estilos, 'total' => $total,
+            'corpo' => $html, 'estilos' => $estilos, 'total' => $formato === 'agrupado' ? $total : $totalNotas,
         ]);
     }
 
@@ -323,6 +389,12 @@ class Delivery_occurrences extends BaseController
             $partes[] = 'Filtro avançado: ' . mb_strimwidth($g('avancado_texto') !== '' ? $g('avancado_texto') : 'sim', 0, 400, '…');
         }
         return $partes ? implode(' · ', $partes) : 'Todas as ocorrências';
+    }
+
+    /** "1 nota" / "3 notas": número com o singular ou o plural certo. */
+    private static function plural(int $quantidade, string $um, string $varios): string
+    {
+        return number_format($quantidade, 0, ',', '.') . ' ' . ($quantidade === 1 ? $um : $varios);
     }
 
     private static function dataHora(string $valor): string

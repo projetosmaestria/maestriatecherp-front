@@ -7,6 +7,8 @@ import { dataHoraBr, seloSituacao, seloEfeito, textoNota } from "./listagem.js";
  * Prévia da ocorrência (painel lateral, helpers/painel_detalhe.js) com GET /ocorrencias_entrega/:id: a ocorrência, a nota
  * e o pedido, as datas do rastreio (previsão, coleta e entrega) e a linha do tempo da nota (todo o histórico do rastreio,
  * de qualquer origem: arquivo OCOREN, manual, integrações...). Pendente: "Vincular à nota" no rodapé.
+ * O título mostra a nota vinculada (número/série fiscal); quando a série que veio no arquivo é outra (vínculo manual a
+ * uma nota de outra série), ela aparece em "Série no arquivo".
  */
 
 export async function carregarResumo(id) {
@@ -49,6 +51,8 @@ export function desenharResumo({ data: o, linha_tempo: eventos = [] }) {
         </section>
         <section class="pd-secao">
             <h3>Nota e pedido</h3>
+            ${linha("Nota", o.nota_id ? `<span class="grid-numero">${escapar(textoNota(o))}</span>` : "")}
+            ${linha("Série no arquivo", o.serie_diferente ? `<span class="grid-numero">${escapar(o.serie_arquivo)}</span> <span class="text-muted">(a nota vinculada é da série ${escapar(o.serie)})</span>` : "")}
             ${linha("Empresa", escapar(o.empresa_nome) || `<span class="text-muted">CNPJ ${escapar(cnpj(o.cnpj_emissor))} não é empresa do sistema</span>`)}
             ${linha("Cliente", escapar(o.cliente_nome))}
             ${linha("Pedido", o.pedido_id ? `<a href="${base()}/sales/details_view/${encodeURIComponent(o.pedido_id)}">${escapar(o.pedido_id)}</a>` : "")}

@@ -12,10 +12,11 @@ const cnpj = (t) => { const d = String(t || "").replace(/\D/g, ""); return d.len
 
 function desenhar(a) {
     const erros = Array.isArray(a.erros) ? a.erros : [];
+    // [singular, plural, quantidade]; aplicadas e pendentes são as de agora (mudam ao vincular ou reprocessar)
     const contagens = [
-        ["ocorrências", a.qtd_ocorrencias], ["aplicadas", a.qtd_aplicadas], ["pendentes", a.qtd_pendentes], ["repetidas", a.qtd_repetidas],
-        ["empresa não liberada", a.qtd_ignoradas], ["linhas com erro", a.qtd_erros],
-    ].filter(([, v]) => Number(v)).map(([t, v]) => `<span class="badge badge-light border mr-1">${numero(v)} ${t}</span>`).join("");
+        ["ocorrência", "ocorrências", a.qtd_ocorrencias], ["aplicada", "aplicadas", a.qtd_aplicadas], ["pendente", "pendentes", a.qtd_pendentes],
+        ["repetida", "repetidas", a.qtd_repetidas], ["de empresa não liberada", "de empresa não liberada", a.qtd_ignoradas], ["linha com erro", "linhas com erro", a.qtd_erros],
+    ].filter(([, , v]) => Number(v)).map(([um, varios, v]) => `<span class="badge badge-light border mr-1">${numero(v)} ${Number(v) === 1 ? um : varios}</span>`).join("");
     const topo = `<span><strong>${escapar(a.nome)}</strong> <span class="grid-subtitulo">nº ${escapar(a.id)} · OCOREN ${escapar(a.layout)}</span></span>
         <button type="button" class="btn btn-sm btn-light border" data-filtrar-arquivo="${escapar(a.id)}" data-nome="${escapar(a.nome)}"><i class="fas fa-filter mr-1"></i>Ver as ocorrências</button>`;
     const corpo = `

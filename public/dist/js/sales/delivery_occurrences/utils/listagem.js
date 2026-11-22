@@ -8,6 +8,12 @@ import { itensMenu } from "./acoes.js";
  * Grid de Vendas > Ocorrências de entrega com as colunas escolhidas pelo usuário (GET /grid_preferencia/ocorrencias_entrega).
  * Coluna 0: caixa de seleção com o ID da ocorrência (reprocessar as pendentes selecionadas). A API responde 403 com o
  * caminho da permissão quando falta Consultar (486.02): o aviso aparece no lugar da grid.
+ *
+ * Largura: a situação é só o selo (o motivo da pendência fica na dica do selo, na prévia e na coluna opcional "Aviso /
+ * motivo da pendência") — o texto longo alargava a coluna e mandava Cliente e Transportadora para o "+". Ordem em que
+ * as colunas ficam quando falta espaço: ocorrência, nota, data/hora, situação, cliente, transportadora. Quando nota,
+ * data/hora ou situação vão para o "+" (prévia aberta em tela estreita, celular), a célula da ocorrência mostra essas
+ * informações numa linha a mais (.oe-compacto), para a linha continuar identificando o registro.
  */
 
 export function escapar(texto) {
@@ -21,18 +27,46 @@ export const dataHoraBr = (v) => {
 };
 
 const SELOS_SITUACAO = { A: "badge-success", N: "badge-warning", M: "badge-warning", E: "badge-secondary" };
-export const seloSituacao = (r) => `<span class="badge ${SELOS_SITUACAO[r.situacao] || "badge-light border"}">${escapar(r.situacao_texto || r.situacao)}</span>`;
+export const seloSituacao = (r, dica = "") => `<span class="badge ${SELOS_SITUACAO[r.situacao] || "badge-light border"}"${dica ? ` title="${escapar(dica)}"` : ""}>${escapar(r.situacao_texto || r.situacao)}</span>`;
 export const seloEfeito = (efeito, texto) => `<span class="oe-efeito ${escapar(efeito)}"><span class="oe-ponto" aria-hidden="true"></span>${escapar(texto || efeito)}</span>`;
 export const textoNota = (r) => (Number(r.numero_nf) ? `${r.numero_nf}${String(r.serie || "").trim() ? `/${String(r.serie).trim()}` : ""}` : "");
 
 const vazio = '<span class="grid-subtitulo">—</span>';
 const DESENHOS = {
-    datahora: (r, c) => (dataHoraBr(r[c.dado]) ? `<span class="text-nowrap">${escapar(dataHoraBr(r[c.dado]))}</span>` : vazio),
-    ocorrencia: (r) => `<div class="grid-titulo">${escapar(r.descricao)}</div><div class="grid-subtitulo">${seloEfeito(r.efeito, r.efeito_texto)}${r.texto_livre ? ` · ${escapar(r.texto_livre)}` : ""}</div>`,
+    // Data e hora podem ficar uma sobre a outra quando falta largura (cada parte não quebra)
+    datahora: (r, c) => (dataHoraBr(r[c.dado]) ? dataHoraBr(r[c.dado]).split(" ").map((parte) => `<span class="text-nowrap">${escapar(parte)}</span>`).join(" ") : vazio),
+    ocorrencia: (r) => `<div class="grid-titulo">${escapar(r.descricao)}</div><div class="grid-subtitulo">${seloEfeito(r.efeito, r.efeito_texto)}${r.texto_livre ? ` · ${escapar(r.texto_livre)}` : ""}</div>${compacto(r)}`,
     nota: (r) => `<div class="grid-numero">${escapar(textoNota(r))}</div>${r.pedido_id ? `<div class="grid-subtitulo">Pedido ${escapar(r.pedido_id)}</div>` : r.situacao !== "A" ? '<div class="grid-subtitulo">sem vínculo</div>' : ""}`,
-    situacao: (r) => `${seloSituacao(r)}${r.situacao !== "A" && r.mensagem ? `<div class="grid-subtitulo">${escapar(r.mensagem)}</div>` : ""}`,
+    situacao: (r) => seloSituacao(r, r.situacao !== "A" ? r.mensagem : ""),
 };
-const PRIORIDADE = { ocorrencia: 1, nota: 4, situacao: 5, data_hora: 6 };
+const PRIORIDADE = { ocorrencia: 1, nota: 4, data_hora: 5, situacao: 6, cliente: 7, transportadora: 8 };
+
+// Linha a mais na célula da ocorrência com o que foi para o "+" (cada parte aparece só se a coluna dela estiver escondida)
+const COMPACTAS = ["nota", "data_hora", "situacao"];
+function compacto(r) {
+    const partes = [
+        ["nota", textoNota(r) ? `<span class="grid-numero">NF ${escapar(textoNota(r))}</span>` : ""],
+        ["data_hora", escapar(dataHoraBr(r.data_hora))],
+        ["situacao", seloSituacao(r)],
+    ].filter(([, html]) => html);
+    return `<div class="grid-subtitulo oe-compacto d-none">${partes.map(([coluna, html]) => `<span class="d-none mr-2" data-compacta="${coluna}">${html}</span>`).join("")}</div>`;
+}
+
+/** Mostra na célula da ocorrência as partes cujas colunas o modo responsivo escondeu (e esconde as demais). */
+function ajustarCompacto(tabela, colunas) {
+    const visiveis = tabela.columns().responsiveHidden().toArray();
+    const escondidas = COMPACTAS.filter((chave) => {
+        const i = colunas.findIndex((c) => c.coluna === chave);
+        return i >= 0 && visiveis[i + 1] === false;
+    });
+    const $grid = $("#datatable-ocorrencias-entrega");
+    $grid.find(".oe-compacto").toggleClass("d-none", escondidas.length === 0);
+    // d-inline-block: cada parte (nota, data e hora, selo) fica inteira na mesma linha
+    $grid.find("[data-compacta]").each(function () {
+        const mostrar = escondidas.includes($(this).data("compacta"));
+        $(this).toggleClass("d-none", !mostrar).toggleClass("d-inline-block", mostrar);
+    });
+}
 
 function desenharCelula(c, r) {
     if (DESENHOS[c.tipo]) return DESENHOS[c.tipo](r, c);
@@ -91,7 +125,7 @@ export function criarListagem({ getFiltros, aoCarregar, colunas, registros }) {
                 targets: i + 1,
                 orderable: !!c.ordem,
                 responsivePriority: prioridadeColuna(PRIORIDADE, c, i),
-                className: c.tipo === "numero" ? "text-right" : c.tipo === "datahora" ? "text-nowrap" : ["ocorrencia", "cliente", "transportadora"].includes(c.coluna) ? "grid-quebra" : "",
+                className: c.tipo === "numero" ? "text-right" : c.tipo === "datahora" ? "text-wrap" : ["ocorrencia", "cliente", "transportadora", "mensagem", "texto_livre"].includes(c.coluna) ? "grid-quebra" : "",
             })),
             { targets: ultima, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },
         ],
@@ -127,5 +161,6 @@ export function criarListagem({ getFiltros, aoCarregar, colunas, registros }) {
             if (aoCarregar) aoCarregar(total);
         },
     });
+    tabela.on("draw responsive-resize", () => ajustarCompacto(tabela, colunas));
     return { tabela, ordenacao };
 }

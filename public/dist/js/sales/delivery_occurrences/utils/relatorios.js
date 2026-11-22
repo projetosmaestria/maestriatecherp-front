@@ -5,8 +5,10 @@ import { buscarFornecedor, textoFornecedor } from "../../../helpers/buscas/forne
 /*
  * Os dois relatórios de ocorrências do SAX desktop em PDF (486.04), gerados no servidor pelo modelo de relatório do
  * front (Delivery_occurrences::relatorio) com GET /ocorrencias_entrega/relatorio: "Ocorrências por nota" (formato
- * entregas) e "Agrupado por ocorrência" (formato agrupado). Lêem todo o histórico do rastreio das notas (qualquer
- * origem), como o desktop. Período e transportadora começam com os filtros da tela.
+ * entregas: cada nota com as ocorrências dela e o total de notas) e "Agrupado por ocorrência" (formato agrupado: resumo
+ * com a quantidade de cada ocorrência, as notas de cada grupo, total do grupo e total geral). Leem todo o histórico do
+ * rastreio das notas (qualquer origem), como o desktop — por isso as pendentes de vínculo (sem nota) não entram; o PDF
+ * avisa quantas são. Período e transportadora começam com os filtros da tela.
  */
 
 const TITULOS = { entregas: "Ocorrências por nota", agrupado: "Agrupado por ocorrência" };
@@ -27,7 +29,9 @@ export function abrirRelatorio(formato, { filtros, empresas, transportadora }) {
                             <input type="radio" id="oe_rel_${v}" name="oe_rel_formato" value="${v}" class="custom-control-input" ${v === formato ? "checked" : ""}>
                             <label class="custom-control-label" for="oe_rel_${v}">${t}</label></div>`).join("")}
                     </div>
-                    <small class="ajuda">Por nota: cada ocorrência com as notas dela. Agrupado: o total de notas de cada ocorrência.</small>
+                    <small class="ajuda"><strong>Por nota:</strong> cada nota com as ocorrências dela, da mais recente para a mais antiga, e o total de notas.
+                        <strong>Agrupado por ocorrência:</strong> um resumo com a quantidade de cada ocorrência e, em seguida, as notas de cada uma, com o total do grupo e o total geral.
+                        Os dois trazem só as ocorrências já ligadas a uma nota: as pendentes de vínculo ficam na tela (filtro Situação).</small>
                 </div>
                 <div class="form-group col-6 col-md-3"><label for="oe_rel_de">De</label><input type="date" id="oe_rel_de" class="form-control" value="${escapar(filtros.data_inicial || "")}"></div>
                 <div class="form-group col-6 col-md-3"><label for="oe_rel_ate">Até</label><input type="date" id="oe_rel_ate" class="form-control" value="${escapar(filtros.data_final || "")}"></div>
