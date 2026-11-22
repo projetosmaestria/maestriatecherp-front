@@ -49,6 +49,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('separation_occurrences', 'Separation_occurrences::index');
         $routes->get('separation_occurrences/exportar/(:alpha)', 'Separation_occurrences::exportar/$1');
 
+        // Ocorrências de entrega (arquivo OCOREN das transportadoras; API /ocorrencias_entrega)
+        $routes->get('delivery_occurrences', 'Delivery_occurrences::index');
+        $routes->get('delivery_occurrences/exportar/(:alpha)', 'Delivery_occurrences::exportar/$1');
+        $routes->get('delivery_occurrences/relatorio/(:alpha)', 'Delivery_occurrences::relatorio/$1');
+
         $routes->get('mdfe', 'Mdfe::index');
         $routes->get('mdfe/view/(:num)', 'Mdfe::view/$1');
         $routes->get('mdfe/exportar/(:alpha)', 'Mdfe::exportar/$1');
