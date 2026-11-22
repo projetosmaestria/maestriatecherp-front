@@ -187,7 +187,7 @@ class ProjectsSummary extends BaseController
             ['Fim est.', '6%', '', fn($r) => self::data($r->fim_estimado ?? null) . (($r->atrasado ?? 'N') === 'S' ? ' (' . (int) $r->dias_atraso . 'd)' : ''), fn($t) => '', []],
             ['Ped. fat.', '5%', 'num', fn($r) => $inteiro($r->pedidos_faturados), fn($t) => $inteiro($t->pedidos_faturados ?? null), ['vendas']],
             ['Ped. a fat.', '5%', 'num', fn($r) => $inteiro($r->pedidos_nao_faturados), fn($t) => $inteiro($t->pedidos_nao_faturados ?? null), ['vendas']],
-            ['Vendas', '7%', 'num', fn($r) => $moeda($r->vendas_total), fn($t) => $moeda($t->vendas_total ?? null), ['vendas']],
+            ['Total vendido', '7%', 'num', fn($r) => $moeda($r->vendas_total), fn($t) => $moeda($t->vendas_total ?? null), ['vendas']],
             ['A pagar', '7%', 'num', fn($r) => $moeda($r->a_pagar), fn($t) => $moeda($t->a_pagar ?? null), ['pagar']],
             ['Pago', '7%', 'num', fn($r) => $moeda($r->pago), fn($t) => $moeda($t->pago ?? null), ['pagar']],
             ['A receber', '7%', 'num', fn($r) => $moeda($r->a_receber), fn($t) => $moeda($t->a_receber ?? null), ['receber']],
