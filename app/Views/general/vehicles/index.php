@@ -30,7 +30,7 @@
     </div>
 </div>
 
-<div class="content tela" <?= bloqueio_permissao('006.03', 'data-aviso-alterar') ?> data-pode-excluir="<?= $permissoes['pode_excluir'] ? 1 : 0 ?>">
+<div class="content tela" <?= bloqueio_permissao('006.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('006.06', 'data-aviso-historico') ?> <?= bloqueio_permissao('006.07', 'data-aviso-excluir-historico') ?> <?= bloqueio_permissao('006.05', 'data-aviso-relatorios') ?> data-pode-excluir="<?= $permissoes['pode_excluir'] ? 1 : 0 ?>">
     <div class="container-fluid">
         <div class="card">
             <div class="card-body pb-2">
