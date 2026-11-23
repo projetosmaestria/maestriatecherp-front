@@ -743,6 +743,12 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a href="<?= base_url('general/street_sale_settlements') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Street_sale_settlements") ? 'active' : '' ?>">
+							<i class="fas fa-shuttle-van nav-icon"></i>
+							<p>Acerto de Venda Ambulante</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a href="<?= base_url('general/xkey_marketplace/categorias') ?>" class="nav-link <?= url_is('general/xkey_marketplace/categorias*') ? 'active' : '' ?>">
 							<i class="fas fa-sitemap nav-icon"></i>
 							<p>Categorias Xkey Marketplace</p>
