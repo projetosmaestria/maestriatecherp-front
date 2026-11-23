@@ -35,7 +35,7 @@
 </div>
 
 <div class="content tela" <?= bloqueio_permissao('013.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('013.04', 'data-aviso-excluir') ?>
-    <?= bloqueio_permissao('013.06', 'data-aviso-clientes') ?> <?= bloqueio_permissao('013.07', 'data-aviso-fornecedores') ?>>
+    <?= bloqueio_permissao('013.06', 'data-aviso-clientes') ?> <?= bloqueio_permissao('013.07', 'data-aviso-fornecedores') ?> <?= bloqueio_permissao('013.07', 'data-aviso-fornecedores-compras') ?>>
     <div class="container-fluid">
         <div class="card">
             <div class="card-body pb-2">
