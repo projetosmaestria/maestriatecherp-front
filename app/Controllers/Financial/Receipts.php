@@ -25,6 +25,8 @@ class Receipts extends BaseController
     private const PERMISSAO_ALTERAR = '102.03';
     private const PERMISSAO_EXCLUIR = '102.04';
     private const PERMISSAO_RELATORIOS = '102.05';
+    // Aba Financeiro > Recebimentos > 153 - Efetuar Alteração Dinâmica (.02: vendedor de títulos de nota fiscal, conferida na API)
+    private const PERMISSAO_ALTERACAO_DINAMICA = '153.01';
 
     private const SITUACOES = ['pendentes' => 'A receber', 'recebidos' => 'Recebidos', 'todos' => 'A receber e recebidos'];
     private const AGRUPAMENTOS = ['gerado' => 'Sem os agrupados', 'originadores' => 'Só os agrupados', 'todos' => 'Agrupados e não agrupados'];
@@ -80,7 +82,21 @@ class Receipts extends BaseController
         );
         $this->scripts_m[] = '/dist/js/financial/receipts/index.js';
         $this->context['pode_excluir'] = has_permission(self::PERMISSAO_EXCLUIR);
+        $this->context['pode_alterar_lote'] = has_permission(self::PERMISSAO_ALTERACAO_DINAMICA);
         return $this->tela('financial/receipts/index');
+    }
+
+    /**
+     * Financeiro > Alteração dinâmica (desktop: Recebimentos > Efetuar alteração dinâmica, 153.01): a própria listagem de
+     * Contas a receber com o painel da alteração aberto (marcados ou todos os filtrados). A API confere de novo.
+     */
+    public function alteracaoDinamica() {
+        if ($negado = $this->semPermissao(self::PERMISSAO_ALTERACAO_DINAMICA)) {
+            return $negado;
+        }
+        $this->context['abrir_alteracao'] = true;
+        $this->context['pagetitle'] = 'Alteração dinâmica dos recebimentos';
+        return $this->index();
     }
 
     public function create() {

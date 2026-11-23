@@ -1387,9 +1387,15 @@
 				</a>
 				<ul class="nav nav-treeview">
 					<li class="nav-item">
-						<a href="<?= base_url('financial/receipts') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Receipts") ? 'active' : '' ?>">
+						<a href="<?= base_url('financial/receipts') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Receipts" && $method != 'alteracaoDinamica') ? 'active' : '' ?>">
 							<i class="fas fa-download nav-icon"></i>
 							<p>Recebimentos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('153.01') ?> href="<?= base_url('financial/receipts/alteracao_dinamica') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Receipts" && $method == 'alteracaoDinamica') ? 'active' : '' ?>">
+							<i class="fas fa-random nav-icon"></i>
+							<p>Alteração dinâmica</p>
 						</a>
 					</li>
 					<li class="nav-item">
