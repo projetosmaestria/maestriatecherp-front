@@ -38,6 +38,7 @@ $avisosAcoes = [
     'estrutura' => '009.08', 'onde_usado' => '009.08', 'relatorios' => '009.05',
     'lotes' => '009.23', 'historico' => '009.27', 'obs_inserir' => '009.28', 'obs_excluir' => '009.29',
     'enderecos' => '1039.01',
+    'magento2' => '433.68',
 ];
 $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bloqueio_permissao($codigos, 'data-aviso-' . $acao), array_keys($avisosAcoes), $avisosAcoes)));
 ?>

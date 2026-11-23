@@ -912,6 +912,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('integracoes/xkeychat/envios', 'Xkeychat::envios');
         $routes->get('integracoes/xkeychat/envios/exportar/(:alpha)', 'Xkeychat::exportar/$1');
         $routes->get('integracoes/xkeychat/(:num)', 'Xkeychat::index/$1');
+        $routes->get('integracoes/magento2', 'Magento2::index');
+        $routes->get('integracoes/magento2/pedidos', 'Magento2::pedidos');
+        $routes->get('integracoes/magento2/pedidos/exportar/(:alpha)', 'Magento2::exportar/$1');
+        $routes->get('integracoes/magento2/(:num)', 'Magento2::index/$1');
     });
 
     $routes->group('ppcp', ["namespace" => "App\Controllers\Ppcp"], function($routes) {

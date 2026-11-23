@@ -14,6 +14,8 @@ import { abrirEstruturaProduto, abrirOndeUsado } from "./estrutura.js";
  * /produto/:id/observacoes). Distribuição em lotes e séries (LotesSeriesProd.pas, 009.23): saldo por lote e setor
  * (API /produto/:id/lotes), com o atalho para Compras > Estoque > Lotes e séries filtrada pelo produto.
  * Endereços do produto (1039.01): endereços do estoque com o principal destacado (ver enderecos() abaixo).
+ * Enviar à loja Magento 2 (433.68 - Sincronizar Dados Magento2): põe o produto, a grade dele e as fotos na fila da
+ * integração (API POST /integracao/magento2/produto/:id/enviar); a marcação para a loja continua no SAX desktop.
  */
 
 const produtos = new Map();
@@ -40,6 +42,7 @@ const GRUPOS = [
     ]],
     ["Ações", [
         ["duplicar", "fa-clone", "Duplicar produto"],
+        ["magento2", "fa-store", "Enviar à loja Magento 2"],
     ]],
 ];
 
@@ -146,6 +149,15 @@ async function duplicar(p) {
     if (!r.ok) return avisarErroApi(r, "Não foi possível duplicar o produto");
     await Swal.fire({ icon: "success", title: "Produto duplicado", text: `${r.dados.message} Revise o cadastro do produto novo.`, confirmButtonColor: "#3d5170" });
     location.href = `${base()}/general/products/edit/${encodeURIComponent(r.dados.codigo)}`;
+}
+
+// ---------- Enviar à loja Magento 2 (433.68) ----------
+
+/** Põe o produto (e a grade dele, se marcada) com as fotos na fila da loja Magento 2 das empresas em que está marcado. */
+async function enviarMagento2(p) {
+    const r = await api_requisicao("POST", `/integracao/magento2/produto/${encodeURIComponent(p.codigo)}/enviar`, {});
+    if (!r.ok) return avisarErroApi(r, "Não foi possível enviar o produto à loja Magento 2");
+    Swal.fire({ icon: "success", title: "Enviado à fila da loja", text: r.dados.message, confirmButtonColor: "#3d5170" });
 }
 
 // ---------- Histórico (observações) do produto ----------
@@ -295,6 +307,7 @@ export function ligarAcoesProduto() {
             case "historico": historico(p); break;
             case "lotes": lotes(p); break;
             case "enderecos": enderecos(p); break;
+            case "magento2": enviarMagento2(p); break;
             default: break;
         }
     });
