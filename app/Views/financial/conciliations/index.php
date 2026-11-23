@@ -81,7 +81,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
                         <a class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
                     </div>
                 </div>
-                <button type="button" class="btn btn-outline-primary" <?= has_permission('120.02') ? 'id="btnSincronizar"' : bloqueio_permissao('120.02') ?> title="Buscar o extrato da conta pelo Open Finance (em segundo plano; o sino avisa ao terminar)">
+                <button type="button" class="btn btn-outline-primary" <?= has_permission('120.02') ? 'id="btnSincronizar"' : bloqueio_permissao('120.02') ?> title="Trazer o extrato que a sincronização automática do Open Finance já buscou no banco (às 04:00, 10:00 e 14:00). Não consulta o banco na hora.">
                     <i class="fas fa-sync-alt mr-1"></i> Sincronizar
                 </button>
                 <button type="button" class="btn btn-primary" <?= has_permission('120.02') ? 'id="btnImportarOfx"' : bloqueio_permissao('120.02') ?>>
@@ -232,8 +232,8 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
                     <button type="button" class="btn btn-outline-primary btn-sm ml-auto" <?= has_permission('120.02') ? 'id="btnInformarSaldo"' : bloqueio_permissao('120.02') ?> title="Informar o saldo do banco de um dia (extrato, internet banking)">
                         <i class="fas fa-edit mr-1"></i> Informar saldo do banco
                     </button>
-                    <button type="button" class="btn btn-outline-primary btn-sm" <?= has_permission('120.02') ? 'id="btnBuscarSaldo"' : bloqueio_permissao('120.02') ?>>
-                        <i class="fas fa-cloud-download-alt mr-1"></i> Buscar saldo agora
+                    <button type="button" class="btn btn-outline-primary btn-sm" <?= has_permission('120.02') ? 'id="btnBuscarSaldo"' : bloqueio_permissao('120.02') ?> title="Saldo que a sincronização automática do Open Finance trouxe do banco (não consulta o banco na hora)">
+                        <i class="fas fa-cloud-download-alt mr-1"></i> Saldo do Open Finance
                     </button>
                 </div>
                 <div id="area_saldos" class="d-none" aria-busy="false">

@@ -10,7 +10,7 @@ import { historico } from "./acoes.js";
 /*
  * Aba "Saldos" da Conciliação bancária: saldo do banco x saldo do sistema dia a dia (GET /conciliacao_bancaria/saldos).
  * Uma linha por dia (mais recentes primeiro), colunas escolhidas pelo usuário (tela "conciliacao_saldos"), prévia do dia
- * com as causas da diferença e atalhos para as abas Extrato e Lançamentos, saldo informado à mão, "Buscar saldo agora"
+ * com as causas da diferença e atalhos para as abas Extrato e Lançamentos, saldo informado à mão, "Saldo do Open Finance" (o que a sincronização automática trouxe)
  * (Open Finance) e o aviso do saldo conciliado gravado divergente com "Recalcular saldos" (131.01).
  * Sem filtro avançado (decisão 11): a grid é calculada por dia. Permissões sem ocultar nada (data-aviso-* da .tela).
  */
@@ -292,7 +292,7 @@ export function criarAbaSaldos(ctx) {
         if (!c) return;
         const g = await api_requisicao("POST", "/conciliacao_bancaria/saldos/buscar", { conta: c.codigo });
         if (!g.ok) return avisarErroApi(g, "Não foi possível buscar o saldo");
-        Swal.fire({ icon: g.dados.lido ? "success" : "info", title: g.dados.lido ? "Saldo do banco atualizado" : "Saldo ainda não atualizado no banco", text: g.dados.mensagem });
+        Swal.fire({ icon: g.dados.lido ? "success" : "info", title: g.dados.lido ? "Saldo do banco atualizado" : "Saldo da sincronização automática", text: g.dados.mensagem });
         recarregar();
     }
 
