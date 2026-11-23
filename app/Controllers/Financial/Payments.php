@@ -262,6 +262,8 @@ class Payments extends BaseController
             'situacao'     => array_key_exists($g('situacao'), self::SITUACOES) ? $g('situacao') : 'pendentes',
             'aprovado'     => in_array($g('aprovado'), ['S', 'N'], true) ? $g('aprovado') : '',
             'filial'       => ctype_digit($g('filial')) ? $g('filial') : '',
+            // Como o desktop: sem os títulos agrupados/desmembrados em outro título, salvo pedido
+            'agrupamento'  => in_array($g('agrupamento'), ['originadores', 'todos'], true) ? $g('agrupamento') : 'gerado',
             'data_inicial' => $data('data_inicial'),
             'data_final'   => $data('data_final'),
             'avancado'     => $g('avancado'),
@@ -274,6 +276,7 @@ class Payments extends BaseController
         $partes = [self::SITUACOES[$f['situacao']]];
         if ($f['aprovado'] !== '') $partes[] = $f['aprovado'] === 'S' ? 'Aprovados' : 'Aguardando aprovação';
         if ($f['filial'] !== '') $partes[] = 'Empresa ' . $f['filial'];
+        if ($f['agrupamento'] !== 'gerado') $partes[] = $f['agrupamento'] === 'originadores' ? 'Só os agrupados' : 'Com os agrupados';
         if ($f['data_inicial'] !== '' || $f['data_final'] !== '') {
             $partes[] = 'Vencimento ' . trim(self::data($f['data_inicial']) . ' a ' . self::data($f['data_final']), ' a');
         }
