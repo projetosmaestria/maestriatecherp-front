@@ -27,6 +27,13 @@
                     <div class="ajuda">Departamento do SAX (cadastro de departamentos). Agrupa as células por departamento e define quais células cada usuário do departamento vê.</div>
                 </div>
             </div>
+            <div class="col-12 col-md-6" id="grupo_setor_estoque">
+                <div class="form-group">
+                    <label for="setor_estoque">Setor de estoque</label>
+                    <select id="setor_estoque" class="form-control" <?= $bloqueio ?>><option value="">Sem setor próprio</option></select>
+                    <div class="ajuda">Setor onde a célula produz: o Painel de operações o sugere para a entrada da produção, e as rotinas que produzem pela célula baixam os insumos e dão entrada do produto nele. Sem setor próprio, vale o setor padrão de cada rotina.</div>
+                </div>
+            </div>
         </div>
     </div>
 </div>
