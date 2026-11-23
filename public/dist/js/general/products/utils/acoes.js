@@ -13,6 +13,7 @@ import { abrirEstruturaProduto, abrirOndeUsado } from "./estrutura.js";
  * Histórico (observações do produto, ObsProduto.pas): consultar 009.27, gravar 009.28, excluir 009.29 (API
  * /produto/:id/observacoes). Distribuição em lotes e séries (LotesSeriesProd.pas, 009.23): saldo por lote e setor
  * (API /produto/:id/lotes), com o atalho para Compras > Estoque > Lotes e séries filtrada pelo produto.
+ * Endereços do produto (1039.01): endereços do estoque com o principal destacado (ver enderecos() abaixo).
  */
 
 const produtos = new Map();
@@ -32,6 +33,7 @@ const GRUPOS = [
         ["onde_usado", "fa-project-diagram", "Onde é usado (estruturas)"],
         ["historico", "fa-comment-dots", "Histórico (observações)"],
         ["lotes", "fa-layer-group", "Distribuição em lotes e séries"],
+        ["enderecos", "fa-map-marked-alt", "Endereços do produto"],
     ]],
     ["Ver deste produto", [
         ["movimentacao", "fa-exchange-alt", "Movimentação de estoque"],
@@ -225,6 +227,34 @@ function abrirLotesSeries(p) {
     });
 }
 
+/*
+ * Endereços do produto (Compras > Estoque > Endereços, 1039.01): onde o produto está guardado, por setor de estoque,
+ * com mínimo, máximo e o endereço principal em destaque. API GET /vinculo_prod_enderecamento
+ * ?produto_id= (só das empresas liberadas). Só consulta: vincular e marcar o principal é no cadastro do endereço.
+ */
+async function enderecos(p) {
+    const $m = janela("Endereços do produto", `${titulo(p)} · onde o produto está guardado`, "modal-lg");
+    let lista;
+    try { lista = await consultar(`/vinculo_prod_enderecamento?produto_id=${encodeURIComponent(p.codigo)}`); } catch (r) { return falhou($m, r); }
+    lista = Array.isArray(lista) ? lista : [];
+    const q = (v) => qtd(v, 4);
+    const linhas = lista.map((v) => {
+        const e = v.enderecamento || {};
+        return `<tr${v.principal === "S" ? ' class="table-primary"' : ""}>
+            <td><a href="${base()}/purchase/addressing/view/${encodeURIComponent(e.codigo)}" class="grid-titulo">${escapar(e.nome)}</a>
+                ${v.principal === "S" ? ' <span class="badge badge-primary" title="Endereço principal: o mostrado na separação de pedidos e gravado como local do produto no setor de estoque">Principal</span>' : ""}
+                ${e.ativo === false ? ' <span class="badge badge-secondary">Inativo</span>' : ""}
+                <div class="grid-subtitulo">${escapar([e.area_descricao, e.setor_descricao].filter(Boolean).join(" / "))}</div></td>
+            <td class="text-right grid-numero">${q(v.qtd_minima)}</td>
+            <td class="text-right grid-numero">${q(v.qtd_maxima)}</td>
+        </tr>`;
+    });
+    $m.find(".modal-body").html(`
+        <div class="tela-resumo mb-2">${lista.length.toLocaleString("pt-BR")} endereço${lista.length === 1 ? "" : "s"}</div>
+        ${tabela([["Endereço"], ["Mínimo", 1], ["Máximo", 1]], linhas, "O produto não está em nenhum endereço das empresas liberadas para você.")}
+        <p class="ajuda mt-2 mb-0">Mínimo e máximo na unidade base do produto. O principal é o endereço mostrado na separação de pedidos e gravado como local do produto no setor de estoque (sem principal, vale o primeiro pelo nome); para vincular o produto ou trocar o principal, abra o endereço em Compras &gt; Estoque &gt; Endereços.</p>`);
+}
+
 async function lotes(p) {
     if (p.lote_serie === "N") return Swal.fire({ icon: "info", title: "Lotes e séries", text: SEM_LOTE, confirmButtonColor: "#3d5170" });
     const $m = janela("Distribuição em lotes e séries", `${titulo(p)} · saldo por lote/série e setor`);
@@ -264,6 +294,7 @@ export function ligarAcoesProduto() {
             case "onde_usado": abrirOndeUsado(p); break;
             case "historico": historico(p); break;
             case "lotes": lotes(p); break;
+            case "enderecos": enderecos(p); break;
             default: break;
         }
     });

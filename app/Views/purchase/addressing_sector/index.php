@@ -1,118 +1,114 @@
 <?= $this->extend('templates/admin_template') ?>
 
 <?= $this->section('content') ?>
-  <div class="content-header">
-    <div class="container-fluid">
-      <div class="row mb-2">
-        <div class="col-sm-6">
-          <h1 class="m-0">Setores de Endereçamento</h1>
-        </div><!-- /.col -->
-        <div class="col-sm-6">
-          <ol class="breadcrumb float-sm-right">
-            <li class="breadcrumb-item"><a href="#">Home</a></li>
-            <li class="breadcrumb-item">Endereçamento</li>
-            <li class="breadcrumb-item active">Setores</li>
-          </ol>
-        </div><!-- /.col -->
-      </div><!-- /.row -->
-    </div><!-- /.container-fluid -->
-  </div>
-  <!-- /.content-header -->
 
-  <!-- Main content -->
-  <div class="content">
+<div class="content-header">
     <div class="container-fluid">
-      <div class="row">
-        <div class="col-12">
-          <div class="card">
-            <div class="card-header">
-              <div class="mb-7">
-                <div class="d-flex align-items-center justify-content-between flex-wrap">
-                  <div class="d-flex align-items-center flex-wrap mr-1 mb-sm-1">
-                    <a href="<?= base_url('purchase/addressing_sector/create') ?>" class="btn btn-default mr-2">
-                      <i class="fas fa-plus"></i> Novo
-                    </a>
-                    <div class="btn-group">
-                      <button type="button" class="btn btn-default">Outras Opções</button>
-                      <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">
-                        <span class="sr-only">Toggle Dropdown</span>
-                      </button>
-                      <div class="dropdown-menu" role="menu" style="">
-                        <button type="button" class="dropdown-item" data-toggle="modal" data-target="#modalColumns">Colunas</button>
-                        <button type="button" class="dropdown-item" data-toggle="modal" data-target="#modalDelete">Remover</button>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="d-flex align-items-center buttons-grade">
-                    <button type="button" class="btn btn-default mr-2" data-toggle="modal" data-target="#modalFiltroList">
-                      <i class="fas fa-filter"></i> Filtro (F8)
+        <header class="tela-cabecalho">
+            <div class="tn-titulo">
+                <h1>Setores de endereçamento</h1>
+                <p>Divisões de uma área (ruas, corredores, estantes...); cada endereço fica num setor de endereçamento.</p>
+            </div>
+            <div class="tela-acoes">
+                <?= botao_ajuda('saxweb-setores-de-enderecamento', 'os setores de endereçamento') ?>
+                <div class="btn-group tn-exportar">
+                    <button <?= bloqueio_permissao('1041.05') ?> type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-file-export mr-1"></i> Exportar
                     </button>
-                  </div>
+                    <div class="dropdown-menu dropdown-menu-right">
+                        <h6 class="dropdown-header">Com os filtros aplicados</h6>
+                        <a class="dropdown-item btn-exportar" href="#" data-formato="xlsx"><i class="fas fa-file-excel text-success mr-2"></i>Planilha Excel (XLSX)</a>
+                        <a class="dropdown-item btn-exportar" href="#" data-formato="csv"><i class="fas fa-file-csv text-secondary mr-2"></i>CSV</a>
+                        <a class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
+                    </div>
                 </div>
-              </div>
+                <a <?= bloqueio_permissao('1041.02') ?> href="<?= base_url('purchase/addressing_sector/create') ?>" class="btn btn-primary tn-novo">
+                    <i class="fas fa-plus mr-1"></i> Novo setor
+                </a>
             </div>
-            <!-- /.card-header -->
+        </header>
+    </div>
+</div>
+
+<div class="content tela" <?= bloqueio_permissao('1041.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('1039.01', 'data-aviso-enderecos') ?> <?= bloqueio_permissao('1040.01', 'data-aviso-abrir_area') ?> data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>">
+    <div class="container-fluid">
+        <section class="card tn-card-filtros" aria-label="Filtros">
             <div class="card-body">
-              <div class="datatable-container" id="datatable-list-addressing-sector"></div>
-              <div id="mobile-cards-addressing-sector" class="mobile-cards"></div>
+                <form id="filtros-setores" class="tela-filtros" onsubmit="return false" role="search">
+                    <div class="form-group filtro-largo">
+                        <label for="filtro_texto">Buscar</label>
+                        <div class="campo-busca-icone">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                            <input type="search" id="filtro_texto" class="form-control" autocomplete="off" placeholder="Descrição ou código">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_empresa">Empresa</label>
+                        <select id="filtro_empresa" class="form-control">
+                            <option value="">Todas</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_area">Área</label>
+                        <select id="filtro_area" class="form-control">
+                            <option value="">Todas</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_ativo">Situação</label>
+                        <select id="filtro_ativo" class="form-control" data-segmentos>
+                            <option value="S">Ativos</option>
+                            <option value="N">Inativos</option>
+                            <option value="">Todos</option>
+                        </select>
+                    </div>
+                    <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
+                    <div class="form-group filtro-botoes">
+                        <div class="btn-group">
+                            <button type="button" id="btnFiltroAvancado" class="btn btn-outline-primary" aria-expanded="false" aria-controls="painel_filtro_avancado"
+                                title="Combine condições com qualquer campo do setor, inclusive os que não aparecem na grid">
+                                <i class="fas fa-sliders-h mr-1"></i> Filtro avançado <span class="badge badge-primary fa-qtd d-none"></span>
+                            </button>
+                            <button type="button" class="btn btn-outline-primary dropdown-toggle dropdown-toggle-split" data-toggle="dropdown" aria-expanded="false" title="Filtros salvos e prontos">
+                                <span class="sr-only">Filtros salvos</span>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-right" id="menu_filtros_salvos"></div>
+                        </div>
+                        <button type="button" id="btnColunasGrid" class="btn btn-outline-secondary" title="Escolher as colunas da grid (vale só para você)">
+                            <i class="fas fa-columns mr-1"></i> Colunas
+                        </button>
+                        <button type="button" id="btnLimparFiltros" class="btn btn-light border" title="Limpar todos os filtros">
+                            <i class="fas fa-eraser mr-1"></i> Limpar
+                        </button>
+                    </div>
+                </form>
+                <div id="painel_filtro_avancado" class="filtro-avancado"></div>
+                <div id="etiquetas_filtro_avancado" class="fa-etiquetas d-none"></div>
             </div>
-            <!-- /.card-body -->
-          </div>
-          <!-- /.card -->
-        </div>
-        <!-- /.col -->
-      </div>
-      <!-- /.row -->
-    </div>
-    <!-- /.container-fluid -->
-  </div>
-  <!-- /.container -->
+        </section>
 
-  <?= $this->section('filters_content') ?>
-    <div class="row">
-      <div class="form-group validated col-sm-12 col-lg-12">
-        <label class="col-form-label">Ativo</label>
-        <div class="">
-          <select name="ativo" class="form-control">
-            <option value="">Todas</option>
-            <option value="S" selected>Sim</option>
-            <option value="N">Não</option>
-          </select>
-        </div>
-      </div>
+        <section class="card tn-card-grid" aria-label="Setores de endereçamento">
+            <div class="card-body">
+                <!-- Ações sobre os setores marcados na primeira coluna da grid -->
+                <div class="d-flex flex-wrap align-items-center justify-content-end px-3 pt-2 mb-2">
+                    <button type="button" class="btn btn-sm btn-outline-danger tn-remover" <?= $pode_excluir ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao('1041.04') ?>>
+                        <i class="fas fa-trash-alt mr-1"></i> Remover selecionados
+                    </button>
+                </div>
+                <div id="datatable-list-setores"></div>
+            </div>
+        </section>
     </div>
-  <?= $this->endSection() ?>
-  <?= $this->include('includes/modals/filters_list') ?>
+</div>
 
-  <?= $this->section('columns_content') ?>
-    <div class="row">
-      <div class="form-group">
-        <div class="form-check">
-          <input id="codigo" class="form-check-input toggle-vis" type="checkbox" data-column="1" checked>
-          <label for="codigo" class="form-check-label">Código</label>
-        </div>
-        <div class="form-check">
-          <input id="filial" class="form-check-input toggle-vis" type="checkbox" data-column="2" checked>
-          <label for="filial" class="form-check-label">Filial</label>
-        </div>
-        <div class="form-check">
-          <input id="descricao" class="form-check-input toggle-vis" type="checkbox" data-column="3" checked>
-          <label for="descricao" class="form-check-label">Descrição</label>
-        </div>
-        <div class="form-check">
-          <input id="ativo" class="form-check-input toggle-vis" type="checkbox" data-column="4" checked>
-          <label for="ativo" class="form-check-label">Ativo</label>
-        </div>
-      </div>
-    </div>
-  <?= $this->endSection() ?>
-  <?= $this->include('includes/modals/columns') ?>
-
-  <?= $this->section('delete_content') ?>
+<?php if ($pode_excluir): ?>
+    <?= $this->section('delete_content') ?>
     <div class="row col-sm-12">
-      <p>Deseja realmente remover o(s) item(ns) selecionado(s)?</p>
+        <p class="mb-2">Remover definitivamente o(s) setor(es) selecionado(s)?</p>
+        <p class="text-muted small mb-0">Setor com endereços não pode ser removido: se algum dos selecionados estiver em uso, nenhum é removido. Nesse caso, inative o setor.</p>
     </div>
-  <?= $this->endSection() ?>
-  <?= $this->include('includes/modals/delete') ?>
+    <?= $this->endSection() ?>
+    <?= $this->include('includes/modals/delete') ?>
+<?php endif ?>
 
 <?= $this->endSection() ?>

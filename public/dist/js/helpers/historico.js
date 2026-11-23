@@ -88,7 +88,8 @@ export function iniciarHistorico({ tabela, registroId, endpoint = "", parametros
         $status.addClass("d-none");
         $lista.append(resposta.data.map(renderizar).join(""));
         carregados += resposta.data.length;
-        $(".historico-total").text(`· ${resposta.total} ${resposta.total === 1 ? "registro" : "registros"}`);
+        // Total no cabeçalho da própria seção (a tela pode ter mais de um histórico, ex.: Endereços)
+        $secao.closest(".card").find(".historico-total").text(`· ${resposta.total} ${resposta.total === 1 ? "registro" : "registros"}`);
         
         $mais.toggleClass("d-none", carregados >= resposta.total);
     }

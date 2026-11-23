@@ -9,14 +9,16 @@ import { avisarErroApi } from "./api/requisicao.js";
  *     posição inicial na folha, contagem antes de gerar e o PDF.
  *   pdfEtiquetas(rota, corpo) → { ok, blob, total, paginas, avisos } | { ok: false, status, dados, mensagem }
  *   mostrarPdf({ blob, titulo, avisos, total, paginas, midia })
+ *   htmlPosicoes(midia, posicao) — "Começar na etiqueta" (folha já usada em parte), usado também pela tela de Endereços
  *   etiquetasAoFaturar(notaId) → abre o PDF quando a empresa da nota tem "Imprimir etiquetas ao faturar" (Promise<boolean>)
- * Permissões conferidas pela API: pedido e caixa 322.01 ou 017.27; faturamento 112.01 ou 033.11; modelos 085.
+ * Permissões conferidas pela API: pedido e caixa 322.01 ou 017.27; faturamento 112.01 ou 033.11; endereço 1039.05
+ * (tela de Endereços, purchase/addressing/utils/etiquetas.js); modelos 085.
  */
 
 const escapar = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const mm = (v) => Number(v || 0).toLocaleString("pt-BR", { maximumFractionDigits: 2 });
-const ORIGENS = { PEDIDO: "pedidos", FATURAMENTO: "faturamentos", CAIXA: "caixas da separação" };
-const NOME_DOC = { PEDIDO: "pedido", FATURAMENTO: "nota", CAIXA: "pedido" };
+const ORIGENS = { PEDIDO: "pedidos", FATURAMENTO: "faturamentos", CAIXA: "caixas da separação", ENDERECO: "endereços do estoque" };
+const NOME_DOC = { PEDIDO: "pedido", FATURAMENTO: "nota", CAIXA: "pedido", ENDERECO: "endereço" };
 
 function cabecalhos() {
     // `headers` (api_config.js) tem o token do usuário num getter: copiar a cada chamada
@@ -189,7 +191,8 @@ function htmlDocumento(d, origem, emissoes) {
         </div>`;
 }
 
-function htmlPosicoes(midia, posicao) {
+/** Escolha da etiqueta inicial na folha (botões .ge-pos e o campo #ge_posicao); "" no rolo de uma coluna. */
+export function htmlPosicoes(midia, posicao) {
     const total = midia.colunas * midia.linhas;
     if (total <= 1) return "";
     const larg = Math.min(220, 220 * midia.papel.largura / Math.max(midia.papel.largura, midia.papel.altura));
