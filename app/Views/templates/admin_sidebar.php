@@ -645,7 +645,8 @@
 				"\App\Controllers\General\Order_control",
 				"\App\Controllers\General\Order_lots",
 				"\App\Controllers\General\Order_batch_print",
-				"\App\Controllers\General\Billing_batch_print"
+				"\App\Controllers\General\Billing_batch_print",
+				"\App\Controllers\General\Marketplace_commission_types"
 			];
 			$menu_vendas_open = in_array($controller, $menu_vendas_controllers);
 			?>
@@ -764,6 +765,12 @@
 						<a <?= bloqueio_permissao('489.01') ?> href="<?= base_url('general/xkey_marketplace/canais') ?>" class="nav-link <?= url_is('general/xkey_marketplace/canais*') ? 'active' : '' ?>">
 							<i class="fas fa-store nav-icon"></i>
 							<p>Canais Vendas Xkey Marketplace</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('697.01') ?> href="<?= base_url('general/marketplace_commission_types') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Marketplace_commission_types") ? 'active' : '' ?>">
+							<i class="fas fa-percentage nav-icon"></i>
+							<p>Tipos Lançamentos Comissão Marketplace</p>
 						</a>
 					</li>
 				</ul>
