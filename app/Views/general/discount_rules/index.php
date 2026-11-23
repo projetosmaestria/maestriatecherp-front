@@ -16,7 +16,10 @@
 <div class="content-header">
     <div class="container-fluid">
         <div class="tela-cabecalho">
-            <h1>Regras de desconto</h1>
+            <div class="tn-titulo">
+                <h1>Regras de desconto</h1>
+                <p>Descontos por quantidade de produtos aplicados no PDV, por produtos e por empresa, com validade.</p>
+            </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-regras-de-desconto', 'as regras de desconto') ?>
                 <button type="button" class="btn btn-outline-danger" id="btnExcluirSelecionados" disabled <?= bloqueio_permissao('487.04') ?>>

@@ -171,6 +171,7 @@ $titulo = ['create' => 'Nova regra de desconto', 'edit' => 'Alterar regra de des
                             <?php endif ?>
                         </div>
                         <div class="table-responsive mb-3"><table class="table table-sm grid-padrao itens-regra mb-0"><tbody id="lista_empresas"></tbody></table></div>
+                        <p class="ajuda" id="aviso_empresas_ocultas" style="display:none"></p>
                     </div>
                 </div>
             </div>

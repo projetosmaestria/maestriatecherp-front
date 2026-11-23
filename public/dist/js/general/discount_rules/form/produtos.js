@@ -48,8 +48,13 @@ function mostrar() {
     $("#aplicacao_empresa").val(e.tipo);
     $("#parte_empresas").toggle(e.tipo === "ESPECIFICO");
     $("#lista_empresas").html(linhasItens(e.itens, "Nenhuma empresa na lista."));
-    $("#qtd_empresas").text(`${e.itens.length} empresa${e.itens.length === 1 ? "" : "s"}`);
+    $("#qtd_empresas").text(`${e.itens.length} empresa${e.itens.length === 1 ? "" : "s"}${e.ocultas ? ` + ${ocultas(e.ocultas)}` : ""}`);
+    // Empresas da regra que não estão liberadas ao usuário: ele não as vê nem as tira; continuam na regra ao salvar
+    $("#aviso_empresas_ocultas").toggle(e.tipo === "ESPECIFICO" && e.ocultas > 0)
+        .text(e.ocultas ? `A regra também vale para ${ocultas(e.ocultas)}. ${e.ocultas === 1 ? "Ela continua" : "Elas continuam"} na regra ao salvar.` : "");
 }
+const ocultas = (n) => (n ? `${n} empresa${n === 1 ? "" : "s"} não liberada${n === 1 ? "" : "s"} para você` : "");
+
 
 /* ---------- condicional ---------- */
 
@@ -163,7 +168,7 @@ export async function iniciarAplicacao({ meta: m, dados, modo, aoAlterar: altero
     c.tipos = Array.isArray(c.tipos) ? c.tipos : meta.tipos_produto.map(() => false);
     estado.produtos = { tipo: meta.aplicacoes[p.tipo] ? p.tipo : "G", lista: meta.listas[p.lista] ? p.lista : "P", itens: (p.itens || []).map((x) => ({ ...x })), condicional: c };
     const e = (dados && dados.empresas) || {};
-    estado.empresas = { tipo: e.tipo === "ESPECIFICO" ? "ESPECIFICO" : "GERAL", itens: (e.itens || []).map((x) => ({ ...x, aux: 0 })) };
+    estado.empresas = { tipo: e.tipo === "ESPECIFICO" ? "ESPECIFICO" : "GERAL", itens: (e.itens || []).map((x) => ({ ...x, aux: 0 })), ocultas: Number(e.ocultas) || 0 };
 
     $("#lista_produto").html(Object.entries(meta.listas).map(([k, l]) => `<option value="${k}">${escapar(l.rotulo)}</option>`).join("")).val(estado.produtos.lista);
     montarCondicional();

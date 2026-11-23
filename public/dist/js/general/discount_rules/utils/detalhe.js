@@ -46,7 +46,9 @@ function desenhar(d, meta) {
             ].join("")),
             bloco("Aplicação", [
                 linha("Produtos", textoProdutos(d.produtos, meta)),
-                linha("Empresas", d.empresas.tipo === "ESPECIFICO" ? textoItens(d.empresas.itens) : "Todas"),
+                linha("Empresas", d.empresas.tipo === "ESPECIFICO"
+                    ? textoItens(d.empresas.itens) + (d.empresas.ocultas ? ` <span class="text-muted">+ ${d.empresas.ocultas} não liberada${d.empresas.ocultas === 1 ? "" : "s"} para você</span>` : "")
+                    : "Todas"),
             ].join("")),
         ].join(""),
         rodape: rodapePrevia({
