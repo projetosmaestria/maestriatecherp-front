@@ -804,6 +804,13 @@
 					</li>
 				</ul>
 			</li>
+			<!-- Ocorrências de entrega (arquivo OCOREN das transportadoras; no desktop, Compra > Arquivos Transportadora > 486) -->
+			<li class="nav-item">
+				<a <?= has_permission('486.01') || has_permission('486.02') ? '' : bloqueio_permissao('486.02') ?> href="<?= base_url('sales/delivery_occurrences') ?>" class="nav-link <?= ($controller == "\App\Controllers\Sales\Delivery_occurrences") ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-route"></i>
+					<p>Ocorrências de entrega</p>
+				</a>
+			</li>
 			<?php $menu_relatorios_vendas_open = in_array($controller, ["\App\Controllers\Sales\Separation_occurrences", "\App\Controllers\General\Cte_report"], true); ?>
 			<li class="nav-item <?= $menu_relatorios_vendas_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_relatorios_vendas_open ? 'active' : '' ?>">

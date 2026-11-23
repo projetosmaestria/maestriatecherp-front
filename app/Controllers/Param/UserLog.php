@@ -29,6 +29,11 @@ class UserLog extends BaseController
         'fornecedor_avaliacao_faixa' => ['nome' => 'Avaliação de fornecedores: faixas, penalidades e classes', 'tela' => 'purchase/supplier_rating_settings#'],
         'fornecedor_avaliacao_documento' => ['nome' => 'Avaliação de fornecedores: documentos da homologação', 'tela' => 'purchase/supplier_rating_settings#'],
         'fornecedor_ocorrencia' => ['nome' => 'Ocorrências de fornecedor', 'tela' => 'purchase/supplier_occurrences/view/'],
+        // Vendas > Ocorrências de entrega (arquivo OCOREN das transportadoras: sales/delivery_occurrences)
+        'arquivo_ocoren' => ['nome' => 'Ocorrências de entrega: arquivos OCOREN importados', 'tela' => 'sales/delivery_occurrences?arquivo='],
+        'ocorrencia_entrega' => ['nome' => 'Ocorrências de entrega: vínculo e reprocessamento', 'tela' => 'sales/delivery_occurrences?ocorrencia='],
+        'ocorrencia_entrega_codigo' => ['nome' => 'Ocorrências de entrega: códigos (efeito e avisos)', 'tela' => 'sales/delivery_occurrences#'],
+        'codigo_rastreamento' => ['nome' => 'Rastreio da nota (coleta, entrega e previsão)', 'tela' => 'sales/delivery_occurrences?rastreio='],
         'fornecedor_homologacao' => ['nome' => 'Homologação do fornecedor', 'tela' => 'purchase/supplier_rating?homologacao='],
         'fornecedor_documento' => ['nome' => 'Documentos do fornecedor (homologação)', 'tela' => 'purchase/supplier_rating#'],
         'fornecedor_avaliacao_nota' => ['nome' => 'Notas do fornecedor no pedido de compra', 'tela' => 'purchase/purchase_orders/view/'],

@@ -1097,6 +1097,18 @@ if (!function_exists('permissoes_grupos')) {
                     '02' => ['exportar as ocorrências da separação', 'Relatórios'],
                 ],
             ],
+            // Vendas > Ocorrências de entrega (arquivo OCOREN das transportadoras); no desktop, Compras > Arquivos Transportadora
+            '486' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Compra &gt; Arquivos Transportadora &gt; 486 - Arquivo OCORREN',
+                'objeto' => 'as ocorrências de entrega',
+                'funcoes' => [
+                    '01' => ['importar o arquivo OCOREN', 'Acessar'],
+                    '02' => ['consultar as ocorrências de entrega', 'Consultar ocorrências'],
+                    '03' => ['vincular ou reprocessar ocorrências pendentes', 'Vincular/reprocessar'],
+                    '04' => ['emitir relatórios e exportar as ocorrências de entrega', 'Relatórios'],
+                    '05' => ['configurar os códigos de ocorrência (efeito e avisos)', 'Configurar ocorrências'],
+                ],
+            ],
             '341' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Utilitários &gt; Exportação de dados &gt; Gerador de arquivos (personalizado) &gt; 341 - Fornecedores',
                 'funcoes' => ['01' => ['exportar dados de fornecedores', 'Acessar']],
