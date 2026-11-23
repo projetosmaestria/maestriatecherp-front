@@ -164,6 +164,7 @@ const ROTAS = [
   { rota: 'realty/expired_leases', modulo: 8, nome: 'Contratos de locação vencidos' },
   { rota: 'realty/store_billings', modulo: 8, nome: 'Faturamento de loja' },
   { rota: 'realty/lease_orders', modulo: 8, nome: 'Ordens de faturamento de aluguel' },
+  { rota: 'realty/transfer_orders', modulo: 8, nome: 'Ordens de faturamento de repasse' },
   { rota: 'realty/rent_adjustments', modulo: 8, nome: 'Reajuste anual de aluguel' },
 
   // ---- Módulo 9 · PPCP ----
