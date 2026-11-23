@@ -4,17 +4,14 @@
 
 <div class="content-header">
     <div class="container-fluid">
-        <div class="tela-cabecalho">
+        <header class="tela-cabecalho">
             <div class="tn-titulo">
                 <h1>Grupos de serviços</h1>
                 <p>Agrupam os serviços para consultas, regras fiscais e de comissão e transações.</p>
             </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-cadastro-de-grupos-de-servicos', 'o cadastro de grupos de serviços') ?>
-                <button type="button" class="btn btn-outline-danger" <?= $pode_excluir ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao('014.04') ?>>
-                    <i class="fas fa-trash-alt mr-1"></i> Remover selecionados
-                </button>
-                <div class="btn-group">
+                <div class="btn-group tn-exportar">
                     <button <?= bloqueio_permissao('014.05') ?> type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
                         <i class="fas fa-file-export mr-1"></i> Exportar
                     </button>
@@ -25,11 +22,11 @@
                         <a class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
                     </div>
                 </div>
-                <a <?= bloqueio_permissao('014.02') ?> href="<?= base_url('general/service_groups/create') ?>" class="btn btn-primary">
+                <a <?= bloqueio_permissao('014.02') ?> href="<?= base_url('general/service_groups/create') ?>" class="btn btn-primary tn-novo">
                     <i class="fas fa-plus mr-1"></i> Novo grupo
                 </a>
             </div>
-        </div>
+        </header>
     </div>
 </div>
 
@@ -71,6 +68,12 @@
         </div>
         <div class="card tn-card-grid">
             <div class="card-body">
+                <!-- Ações sobre os grupos marcados na primeira coluna da grid -->
+                <div class="d-flex flex-wrap align-items-center justify-content-end px-3 pt-2 mb-2">
+                    <button type="button" class="btn btn-sm btn-outline-danger tn-remover" <?= $pode_excluir ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao('014.04') ?>>
+                        <i class="fas fa-trash-alt mr-1"></i> Remover selecionados
+                    </button>
+                </div>
                 <div id="datatable-list-service_groups"></div>
             </div>
         </div>
