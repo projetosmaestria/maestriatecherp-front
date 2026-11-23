@@ -70,7 +70,7 @@
                         <label for="filtro_texto">Buscar</label>
                         <div class="campo-busca-icone">
                             <i class="fas fa-search" aria-hidden="true"></i>
-                            <input type="search" id="filtro_texto" class="form-control" autocomplete="off" placeholder="Fornecedor, documento ou código (ex.: 120.)">
+                            <input type="search" id="filtro_texto" class="form-control" autocomplete="off" placeholder="Fornecedor, documento ou código">
                         </div>
                     </div>
                     <div class="form-group">
@@ -87,6 +87,14 @@
                             <option value="">Todos</option>
                             <option value="N">Aguardando aprovação</option>
                             <option value="S">Aprovados</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_agrupamento">Agrupamento</label>
+                        <select id="filtro_agrupamento" class="form-control" title="Títulos agrupados/desmembrados em outro título">
+                            <option value="gerado" selected>Sem os agrupados</option>
+                            <option value="originadores">Só os agrupados</option>
+                            <option value="todos">Todos</option>
                         </select>
                     </div>
                     <div class="form-group">
