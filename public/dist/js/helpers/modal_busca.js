@@ -140,6 +140,14 @@ function criarModal() {
         if (config.aoLimpar) config.aoLimpar();
     });
     $modal.on("shown.bs.modal", () => $input.trigger("focus"));
+    // Aberto por cima de outro modal (ex.: janelas do "Mais ações"): fica na frente dele e, ao fechar, devolve a
+    // rolagem do modal de baixo (o Bootstrap 4 tira a classe modal-open do body)
+    $modal.on("show.bs.modal", () => {
+        const abertos = $(".modal.show").not($modal).length;
+        $modal.css("z-index", abertos ? 1060 + abertos * 10 : "");
+        if (abertos) setTimeout(() => $(".modal-backdrop").last().css("z-index", 1055 + abertos * 10));
+    });
+    $modal.on("hidden.bs.modal", () => { if ($(".modal.show").length) $("body").addClass("modal-open"); });
 }
 
 function renderizar(registro, indice) {

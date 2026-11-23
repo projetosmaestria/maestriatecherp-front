@@ -4,14 +4,14 @@
 
 <div class="content-header">
     <div class="container-fluid">
-        <div class="tela-cabecalho">
-            <h1>Motoristas</h1>
+        <header class="tela-cabecalho">
+            <div class="tn-titulo">
+                <h1>Motoristas</h1>
+                <p>Motoristas da frota, com a CNH, a validade e os veículos que dirigem; usados nas pesagens.</p>
+            </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-cadastro-de-motoristas', 'o cadastro de motoristas') ?>
-                <button type="button" class="btn btn-outline-danger" <?= $permissoes['pode_excluir'] ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao('1000.04') ?>>
-                    <i class="fas fa-trash-alt mr-1"></i> Remover selecionados
-                </button>
-                <div class="btn-group">
+                <div class="btn-group tn-exportar">
                     <button <?= bloqueio_permissao('1000.05') ?> type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
                         <i class="fas fa-file-export mr-1"></i> Exportar
                     </button>
@@ -22,18 +22,18 @@
                         <a class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
                     </div>
                 </div>
-                <a <?= bloqueio_permissao('1000.02') ?> href="<?= base_url('general/drivers/create') ?>" class="btn btn-primary">
+                <a <?= bloqueio_permissao('1000.02') ?> href="<?= base_url('general/drivers/create') ?>" class="btn btn-primary tn-novo">
                     <i class="fas fa-plus mr-1"></i> Novo motorista
                 </a>
             </div>
-        </div>
+        </header>
     </div>
 </div>
 
 <div class="content tela" <?= bloqueio_permissao('1000.03', 'data-aviso-alterar') ?> data-pode-excluir="<?= $permissoes['pode_excluir'] ? 1 : 0 ?>">
     <div class="container-fluid">
-        <div class="card">
-            <div class="card-body pb-2">
+        <section class="card tn-card-filtros" aria-label="Filtros">
+            <div class="card-body">
                 <form id="filtros-motoristas" class="tela-filtros" onsubmit="return false" role="search">
                     <div class="form-group filtro-largo">
                         <label for="filtro_texto">Buscar</label>
@@ -44,6 +44,7 @@
                     </div>
                     <div class="form-group">
                         <label for="filtro_cnh">CNH</label>
+                        <!-- data-segmentos: vira seletor segmentado (dist/js/helpers/segmentos.js); o JS da listagem continua lendo este select -->
                         <select id="filtro_cnh" class="form-control" data-segmentos>
                             <option value="" data-rotulo="Todas" title="Qualquer situação da CNH">Qualquer situação</option>
                             <?php foreach ($situacoes_cnh as $valor => $nome): ?>
@@ -53,16 +54,40 @@
                     </div>
                     <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
                     <div class="form-group filtro-botoes">
-                        <button type="button" id="btnLimparFiltros" class="btn btn-light border" title="Limpar filtros">
+                        <div class="btn-group">
+                            <button type="button" id="btnFiltroAvancado" class="btn btn-outline-primary" aria-expanded="false" aria-controls="painel_filtro_avancado"
+                                title="Combine condições com qualquer campo do motorista, inclusive os que não aparecem na grid">
+                                <i class="fas fa-sliders-h mr-1"></i> Filtro avançado <span class="badge badge-primary fa-qtd d-none"></span>
+                            </button>
+                            <button type="button" class="btn btn-outline-primary dropdown-toggle dropdown-toggle-split" data-toggle="dropdown" aria-expanded="false" title="Filtros salvos e prontos">
+                                <span class="sr-only">Filtros salvos</span>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-right" id="menu_filtros_salvos"></div>
+                        </div>
+                        <button type="button" id="btnColunasGrid" class="btn btn-outline-secondary" title="Escolher as colunas da grid (vale só para você)">
+                            <i class="fas fa-columns mr-1"></i> Colunas
+                        </button>
+                        <button type="button" id="btnLimparFiltros" class="btn btn-light border" title="Limpar todos os filtros">
                             <i class="fas fa-eraser mr-1"></i> Limpar
                         </button>
                     </div>
                 </form>
+                <div id="painel_filtro_avancado" class="filtro-avancado"></div>
+                <div id="etiquetas_filtro_avancado" class="fa-etiquetas d-none"></div>
             </div>
-            <div class="card-body pt-0">
+        </section>
+
+        <section class="card tn-card-grid" aria-label="Motoristas">
+            <div class="card-body">
+                <!-- Ações sobre os motoristas marcados na primeira coluna da grid -->
+                <div class="d-flex flex-wrap align-items-center justify-content-end px-3 pt-2 mb-2">
+                    <button type="button" class="btn btn-sm btn-outline-danger tn-remover" <?= $permissoes['pode_excluir'] ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao('1000.04') ?>>
+                        <i class="fas fa-trash-alt mr-1"></i> Remover selecionados
+                    </button>
+                </div>
                 <div id="datatable-list-drivers"></div>
             </div>
-        </div>
+        </section>
     </div>
 </div>
 
@@ -70,7 +95,7 @@
     <?= $this->section('delete_content') ?>
     <div class="row col-sm-12">
         <p class="mb-2">Remover definitivamente o(s) motorista(s) selecionado(s)?</p>
-        <p class="text-muted small mb-0">Motoristas usados em CT-e, pesagens ou lotes de pedidos não podem ser removidos. Os vínculos com veículos saem junto.</p>
+        <p class="text-muted small mb-0">Motoristas usados em pesagens não podem ser removidos: se algum dos selecionados estiver em uso, nenhum é removido. Os vínculos com veículos saem junto.</p>
     </div>
     <?= $this->endSection() ?>
     <?= $this->include('includes/modals/delete') ?>

@@ -35,11 +35,11 @@ async function enviarEmail() {
         cancelButtonText: "Voltar",
     });
     if (!escolha.isConfirmed) return;
-    const resultado = await api_requisicao("POST", "/pedido/enviar_email", { codigo: dados.codigo, email: escolha.value.trim() });
-    if (!resultado.ok || (resultado.dados && resultado.dados.status === false)) {
-        return avisarErroApi(resultado.ok ? { ...resultado, ok: false, mensagem: resultado.dados.mensagem } : resultado, "Não foi possível enviar o e-mail");
-    }
-    toastr["success"]("E-mail enviado.", "Sucesso");
+    // Rota nova (a mesma do "Mais ações" da listagem e do aplicativo): confere a visibilidade e a permissão de imprimir
+    // do desktop (017.09 / 019.08); a antiga /pedido/enviar_email não conferia
+    const resultado = await api_requisicao("POST", `/pedidos_venda/${encodeURIComponent(dados.codigo)}/email`, { email: escolha.value.trim() });
+    if (!resultado.ok) return avisarErroApi(resultado, "Não foi possível enviar o e-mail");
+    toastr["success"](resultado.mensagem || "E-mail enviado.", "Sucesso");
 }
 
 /** Fotos da ordem de serviço (gravadas pelo aplicativo em cad_orca.CAMINHO_FOTOS). */
@@ -96,8 +96,9 @@ $(async function () {
         if (acao === "status") alterarStatus(dados.codigo, await listaStatus, recarregar);
         else executarAcao(acao, dados.codigo, dados.tela, recarregar);
     });
-    $("#btnImprimir").on("click", (e) => { e.preventDefault(); imprimirVenda(dados.codigo); });
-    $("#btnEnviarEmail").on("click", (e) => { e.preventDefault(); enviarEmail(); });
+    // Sem a permissão (017.09 / 019.08) o item continua visível e o clique mostra o aviso (data-sem-permissao)
+    $("#btnImprimir").on("click", (e) => { e.preventDefault(); if (!$(e.currentTarget).is("[data-sem-permissao]")) imprimirVenda(dados.codigo); });
+    $("#btnEnviarEmail").on("click", (e) => { e.preventDefault(); if (!$(e.currentTarget).is("[data-sem-permissao]")) enviarEmail(); });
     // Etiquetas do pedido e das caixas da separação (helpers/etiquetas.js; a API confere 322.01 ou 017.27)
     $("#btnEtiquetas").on("click", (e) => { e.preventDefault(); if (!$(e.currentTarget).is("[data-sem-permissao]")) abrirGeracaoEtiquetas({ origem: "PEDIDO", ids: [dados.codigo] }); });
     $("#btnEtiquetasCaixas").on("click", (e) => { e.preventDefault(); if (!$(e.currentTarget).is("[data-sem-permissao]")) abrirGeracaoEtiquetas({ origem: "CAIXA", ids: [dados.codigo], titulo: "Etiquetas das caixas da separação" }); });

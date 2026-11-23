@@ -8,7 +8,7 @@ import { abrirEngenharia } from "./engenharia.js";
  * menu de contexto da consulta de operações do SAX desktop (u_consultaoperacao: Apont. chão de fábrica, Alterar Recurso,
  * Alterar Célula de Trabalho, Imprimir Etiqueta do Selecionado) e as do painel web (engenharia, transferência,
  * substituição de componente, abrir a OP). Cada item tem a permissão própria (data-aviso-<ação> na .tela); sem ela o
- * item aparece e o clique mostra o aviso. A API confere de novo ao gravar (400.06, 400.07, 424.03, 424.05).
+ * item aparece e o clique mostra o aviso. A API confere de novo ao gravar (400.06, 400.07, 1038.03, 424.05).
  */
 
 // Operações já carregadas (grid, Kanban e prévia), pela chave da linha

@@ -1,4 +1,4 @@
-import { criarListagem, escapar } from "./utils/listagem.js";
+import { criarListagem, escapar, rotaTela } from "./utils/listagem.js";
 import { api_get } from "../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
@@ -34,7 +34,7 @@ function definirProjeto(codigo, texto) {
     $("#filtro_projeto_texto").val(codigo ? texto : "");
     $("#btnLimparProjeto").toggleClass("d-none", !codigo);
     // "Nova atividade" já começa no projeto filtrado
-    const base = (window.base_url || "") + "/financial/project_activities/create";
+    const base = (window.base_url || "") + "/" + rotaTela() + "/create";
     $("#btnNovaAtividade[href]").attr("href", codigo ? `${base}?projeto=${codigo}` : base);
 }
 
@@ -64,6 +64,8 @@ async function restaurarFiltros() {
     } catch (e) { /* armazenamento indisponível */ }
     const pedido = Number(new URLSearchParams(location.search).get("projeto")) || 0;
     if (pedido > 0) {
+        // Atalho com projeto (cadastro ou Mais ações do projeto): o filtro avançado guardado não vale, como em abrirTelaFiltrada
+        try { sessionStorage.removeItem(CHAVE_AVANCADO); } catch (e) { /* armazenamento indisponível */ }
         const p = await api_get("/projeto/" + pedido).catch(() => null);
         aplicarFiltros({ ...PADRAO, projeto_id: pedido, projeto_texto: p && p.id_projeto ? textoProjeto(p) : `Projeto ${pedido}` });
         history.replaceState(null, "", location.pathname);
@@ -163,7 +165,7 @@ $(async function () {
     $("#grid-lista").on("click", "#datatable-atividades-lista tbody tr", function (e) {
         if ($(e.target).closest("td.dt-checkboxes-cell, a, button, input, .dtr-control").length) return;
         const dados = tabela.row(this).data();
-        if (dados) location.href = (window.base_url || "") + "/financial/project_activities/view/" + dados[0];
+        if (dados) location.href = (window.base_url || "") + "/" + rotaTela() + "/view/" + dados[0];
     });
 
     $("#grid-lista").on("change", "#datatable-atividades-lista input[type=checkbox]", () => setTimeout(atualizarBotaoRemover));
@@ -195,7 +197,7 @@ $(async function () {
         if (filtros.avancado) extras.avancado_texto = filtroAvancado.descricao();
         if (filtros.projeto_id) extras.projeto_nome = $("#filtro_projeto_texto").val();
         const params = new URLSearchParams({ ...filtros, ...extras, ordem: ordenacao[coluna] || "descricao", direcao });
-        const url = `${window.base_url || ""}/financial/project_activities/exportar/${formato}?${params}`;
+        const url = `${window.base_url || ""}/${rotaTela()}/exportar/${formato}?${params}`;
 
         abrirExportacao({ url, formato, tabela, titulo: $(".tela-cabecalho h1").first().text().trim() });
     });

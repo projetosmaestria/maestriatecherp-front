@@ -54,7 +54,7 @@ $busca = function (string $campo, string $rotulo, string $placeholder, bool $obr
                                     <select class="form-control" id="filial_modelo"><option value="">Carregando...</option></select>
                                 </div>
                             </div>
-                            <div class="col-12 col-md-8"><?= $busca('duplicar_de', 'Copiar as configurações de', 'Escolha a transação modelo', true, 'A nova transação herda todas as configurações fiscais, financeiras e de estoque do modelo; as que não aparecem nesta tela são ajustadas no SAX desktop.') ?></div>
+                            <div class="col-12 col-md-8"><?= $busca('duplicar_de', 'Copiar as configurações de', 'Escolha a transação modelo', true, 'A nova transação herda todas as configurações fiscais, financeiras e de estoque do modelo, as relações de CFOP e os grupos de serviço (as liberações por colaborador não são copiadas); as configurações que não aparecem nesta tela são ajustadas no SAX desktop.') ?></div>
                         </div>
                     </div>
                 </div>

@@ -29,6 +29,11 @@ class UserLog extends BaseController
         'fornecedor_avaliacao_faixa' => ['nome' => 'Avaliação de fornecedores: faixas, penalidades e classes', 'tela' => 'purchase/supplier_rating_settings#'],
         'fornecedor_avaliacao_documento' => ['nome' => 'Avaliação de fornecedores: documentos da homologação', 'tela' => 'purchase/supplier_rating_settings#'],
         'fornecedor_ocorrencia' => ['nome' => 'Ocorrências de fornecedor', 'tela' => 'purchase/supplier_occurrences/view/'],
+        // Vendas > Ocorrências de entrega (arquivo OCOREN das transportadoras: sales/delivery_occurrences)
+        'arquivo_ocoren' => ['nome' => 'Ocorrências de entrega: arquivos OCOREN importados', 'tela' => 'sales/delivery_occurrences?arquivo='],
+        'ocorrencia_entrega' => ['nome' => 'Ocorrências de entrega: vínculo e reprocessamento', 'tela' => 'sales/delivery_occurrences?ocorrencia='],
+        'ocorrencia_entrega_codigo' => ['nome' => 'Ocorrências de entrega: códigos (efeito e avisos)', 'tela' => 'sales/delivery_occurrences#'],
+        'codigo_rastreamento' => ['nome' => 'Rastreio da nota (coleta, entrega e previsão)', 'tela' => 'sales/delivery_occurrences?rastreio='],
         'fornecedor_homologacao' => ['nome' => 'Homologação do fornecedor', 'tela' => 'purchase/supplier_rating?homologacao='],
         'fornecedor_documento' => ['nome' => 'Documentos do fornecedor (homologação)', 'tela' => 'purchase/supplier_rating#'],
         'fornecedor_avaliacao_nota' => ['nome' => 'Notas do fornecedor no pedido de compra', 'tela' => 'purchase/purchase_orders/view/'],
@@ -46,7 +51,7 @@ class UserLog extends BaseController
         // Requisições (Q) e transferências entre setores (T) na mesma tabela: o link abre a tela pelo tipo gravado
         'movinterno' => ['nome' => 'Requisições e transferências entre setores', 'tela' => 'purchase/stock_requisitions/abrir/'],
         'centro_custo' => ['nome' => 'Centros de custo', 'tela' => 'financial/costs_center/view/'],
-        'projeto' => ['nome' => 'Projetos (obras)', 'tela' => 'financial/projects/view/'],
+        'projeto' => ['nome' => 'Projetos', 'tela' => 'financial/projects/view/'],
         'projeto_atividades' => ['nome' => 'Atividades do projeto', 'tela' => 'financial/project_activities/view/'],
         'indice_financeiro' => ['nome' => 'Índices financeiros', 'tela' => 'financial/financial_indexes/view/'],
         'despesas_viagem' => ['nome' => 'Despesas de viagem', 'tela' => 'financial/travel_expenses/view/'],
@@ -75,6 +80,12 @@ class UserLog extends BaseController
         'tip_rece' => ['nome' => 'Tipos de pagamento/recebimento', 'tela' => 'financial/receipt_type/view/'],
         'grupo_usuario' => ['nome' => 'Grupos de usuários', 'tela' => 'general/user_groups/view/'],
         'cad_motorista' => ['nome' => 'Motoristas', 'tela' => 'general/drivers/view/'],
+        // Endereçamento (Compras > Estoque): produtos do endereço gravam com o código do endereço; a reposição, com o do pedido
+        'enderecamento' => ['nome' => 'Endereços', 'tela' => 'purchase/addressing/view/'],
+        'enderecamento_area' => ['nome' => 'Áreas de endereçamento', 'tela' => 'purchase/addressing_area/view/'],
+        'enderecamento_setor' => ['nome' => 'Setores de endereçamento', 'tela' => 'purchase/addressing_sector/view/'],
+        'vinculo_prod_enderecamento' => ['nome' => 'Produtos do endereço', 'tela' => 'purchase/addressing/view/'],
+        'vinculo_prod_ender_requisicao' => ['nome' => 'Reposição do endereço', 'tela' => 'purchase/addressing#'],
         'cad_marc' => ['nome' => 'Marcas de veículos', 'tela' => 'general/vehicles_brands/view/'],
         'cad_mode' => ['nome' => 'Modelos de veículos', 'tela' => 'general/vehicles_models/view/'],
         'cad_veic' => ['nome' => 'Veículos', 'tela' => 'general/vehicles/view/'],
@@ -143,6 +154,7 @@ class UserLog extends BaseController
         'locacao_extras' => ['nome' => 'Lançamentos extras da locação (Imobiliária)', 'tela' => 'realty/lease_extras/view/'],
         'locacao_faturloja' => ['nome' => 'Faturamento de loja (Imobiliária)', 'tela' => 'realty/store_billings/view/'],
         'ordens_locacao_parcelas' => ['nome' => 'Ordens de aluguel (Imobiliária)', 'tela' => 'realty/lease_orders/view/'],
+        'ordens_contrato_adm' => ['nome' => 'Ordens de repasse (Imobiliária)', 'tela' => 'realty/transfer_orders/view/'],
         'reajuste_aluguel' => ['nome' => 'Reajuste anual de aluguel (Imobiliária)', 'tela' => 'realty/rent_adjustments/view/'],
         'niveis' => ['nome' => 'Níveis de margem', 'tela' => 'purchase/margin_levels/view/'],
         'comp_margem' => ['nome' => 'Margens adicionais', 'tela' => 'purchase/additional_margins/view/'],
@@ -161,6 +173,9 @@ class UserLog extends BaseController
         'producoes' => ['nome' => 'Ordens de produção', 'tela' => 'ppcp/production_orders/view/'],
         'cad_lote' => ['nome' => 'Lotes de montagem', 'tela' => 'purchase/assembly_batch/view/'],
         'operacoes' => ['nome' => 'Roteiros de produção', 'tela' => 'ppcp/routings/view/'],
+        // PPCP > Ajuste de empenho (API services/ppcp/ajuste_empenho.js): o registro do log é o código da OP
+        'ajuste_empenho' => ['nome' => 'Ajuste de empenho (componentes da OP)', 'tela' => 'ppcp/production_orders/empenho/'],
+        'apon_perda' => ['nome' => 'Perdas da ordem de produção', 'tela' => 'ppcp/production_orders/empenho/'],
         // PPCP > Operações/Apontamentos (API services/ppcp/apontamento.js): o registro do log é a operação da OP
         // (apontamento.ID_REGISTRO) e, nas tabelas filhas, o ID da entrada, do apontamento ou da pausa
         'apontamento' => ['nome' => 'Operações da produção (apontamento)', 'tela' => 'ppcp/operations_panel#'],
@@ -227,6 +242,9 @@ class UserLog extends BaseController
         'integracao_projuris' => ['nome' => 'Integração ProJuris', 'tela' => 'param/integracoes/projuris/'],
         // XKEYchat: configuração por empresa, cobrança automática (ligada na web) e regras
         'integracao_helena' => ['nome' => 'Integração XKEYchat', 'tela' => 'param/integracoes/xkeychat/'],
+        'integracao_magento2' => ['nome' => 'Integração Magento 2', 'tela' => 'param/integracoes/magento2/'],
+        'integracao_magento2_pagamento' => ['nome' => 'Magento 2: métodos de pagamento', 'tela' => 'param/integracoes/magento2#'],
+        'pedido_magento2' => ['nome' => 'Magento 2: pedidos da loja', 'tela' => 'param/integracoes/magento2/pedidos#'],
         'xkeychat_configuracao' => ['nome' => 'Cobrança automática (XKEYchat)', 'tela' => 'param/integracoes/xkeychat/'],
         'parametros_cobranca_automatica' => ['nome' => 'Regra de cobrança automática', 'tela' => ''],
         'ct_receb_projuris' => ['nome' => 'Vínculo ProJuris do título', 'tela' => 'financial/receipts/view/'],
@@ -236,6 +254,8 @@ class UserLog extends BaseController
         'ct_cartao' => ['nome' => 'Cartões das contas movimento', 'tela' => null],
         'conciliacao_manual_conciliadora' => ['nome' => 'Vínculos manuais da Conciliadora', 'tela' => null],
         'cad_extratobanco_linhas' => ['nome' => 'Linhas de extrato bancário', 'tela' => null],
+        // Gerenciador de comissões (liberar/bloquear, ajuste, pagamento gerado e estornado); a tela é a da etapa 2 (sales/commissions)
+        'comis_pgto' => ['nome' => 'Comissões (gerenciador)', 'tela' => 'sales/commissions#'],
     ];
 
     /**

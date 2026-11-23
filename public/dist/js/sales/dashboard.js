@@ -56,6 +56,16 @@ function get_result(params_get) {
 
         api_get('/pedido/', params_get).then(response => {
 
+                // GET /pedido exige 017.03 ou 019.03 (403): mostra o aviso com o caminho em vez da lista vazia
+                if (response === 'HTTP error: 403') {
+                        $('.overlay').hide();
+                        const alvo = params_get.status == '9' ? $('.kc-abertos') : $('.kc-executar');
+                        if (!alvo.find('.sem-permissao-pedido').length) {
+                                alvo.find('.content').append('<p class="text-muted sem-permissao-pedido"><i class="fas fa-lock mr-1"></i> Sem permissão para ver orçamentos e pedidos: Vendas &gt; 017 (Consultar orçamentos, 017.03) ou 019 (Consultar pedidos, 019.03).</p>');
+                        }
+                        return;
+                }
+
                 var objs = '';
 
                 $.each(response.data, function (index, value) {

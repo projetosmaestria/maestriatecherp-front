@@ -254,6 +254,31 @@ if (!function_exists('permissoes_grupos')) {
             '058' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 058 - Tipos de O.S.', 'objeto' => 'tipos de OS'],
             '369' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 369 - Localidades', 'objeto' => 'localidades'],
             '360' => ['caminho' => 'Aba Venda e Faturamento &gt; 360 - Regras de aplicação de comissão', 'objeto' => 'regras de comissão'],
+            // Vendas > Comissões > Gerenciador de comissões (códigos do desktop; a API confere de novo)
+            '072' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; Comissões &gt; 072 - Gerenciador de comissão',
+                'objeto' => 'o gerenciador de comissões',
+                'funcoes' => [
+                    '01' => ['consultar o gerenciador de comissões', 'Acessar'],
+                    '02' => ['ver as comissões de outros vendedores', 'Alterar vendedor'],
+                    '03' => ['alterar comissões (liberar, bloquear, ajustar e gerar ou estornar pagamentos)', 'Alterar valores'],
+                    '04' => ['ver os dados restritos das comissões (faturamento, transação e valores) e liberá-las ou bloqueá-las', 'Visualizar dados restritos'],
+                    '05' => ['ver a base de cálculo efetiva das comissões', 'Visualizar Base de Cálculo efetiva'],
+                    '06' => ['listar os produtos e serviços no relatório de comissões', 'Exibir Produtos e Serviços (Relatório)'],
+                    '07' => ['ver o total com desconto dos itens da comissão', 'Visualizar Base total c/ desconto'],
+                    '08' => ['exportar o gerenciador de comissões', 'Relatórios'],
+                ],
+            ],
+            '344' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; Comissões &gt; 344 - Gerador de comissões',
+                'objeto' => 'o gerador de comissões',
+                'funcoes' => ['01' => ['gerar comissões', 'Acessar']],
+            ],
+            '365' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Relatório Gerencial &gt; 365 - Relatório de comissões',
+                'objeto' => 'o relatório de comissões',
+                'funcoes' => ['01' => ['emitir o relatório de comissões', 'Acessar']],
+            ],
             '487' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 487 - Regras de desconto', 'objeto' => 'regras de desconto'],
             '361' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 361 - Regras de liberação de venda', 'objeto' => 'exceções de bloqueio de vendas'],
             '362' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 362 - Parâmetros de bloqueio de vendas', 'objeto' => 'parâmetros de bloqueio de vendas'],
@@ -306,6 +331,17 @@ if (!function_exists('permissoes_grupos')) {
                     '06' => ['fazer a prévia das ordens de faturamento de aluguel', 'Prévia'],
                     '07' => ['faturar (definitivo) as ordens de faturamento de aluguel', 'Definitivo'],
                     '08' => ['estornar as ordens de faturamento de aluguel', 'Estornar'],
+                ],
+            ],
+            // Imobiliária > Ordens de faturamento > Repasse (no desktop: Faturamento > 456 - Repasse). Prévia, definitivo,
+            // estorno e NFS-e (.06 a .08) continuam no SAX desktop; a tela web só mostra o aviso com essas permissões
+            '456' => [
+                'caminho' => 'Aba Imobiliária &gt; Faturamento &gt; 456 - Repasse',
+                'objeto' => 'ordens de faturamento de repasse',
+                'funcoes' => [
+                    '06' => ['fazer a prévia das ordens de faturamento de repasse', 'Prévia'],
+                    '07' => ['faturar (definitivo) as ordens de faturamento de repasse', 'Definitivo'],
+                    '08' => ['estornar as ordens de faturamento de repasse', 'Estornar'],
                 ],
             ],
             // Imobiliária > Contratos de locação > Contratos de locação vencidos (no desktop: 453 - Contratos Vencidos)
@@ -396,6 +432,18 @@ if (!function_exists('permissoes_grupos')) {
             '1009' => ['caminho' => 'Aba PPCP &gt; Cadastro &gt; 1009 - Operadores', 'objeto' => 'operadores'],
             '1010' => ['caminho' => 'Aba PPCP &gt; Cadastro &gt; 1010 - Lotes de produção', 'objeto' => 'lotes de produção'],
             '1037' => ['caminho' => 'Aba PPCP &gt; Cadastro &gt; 1037 - Horários de trabalho', 'objeto' => 'horários de trabalho'],
+            // PPCP > Ajuste de empenho (tela de operação por OP, ao lado da 424 - Ordem de Produção)
+            '1038' => [
+                'caminho' => 'Aba PPCP &gt; Cadastro &gt; 1038 - Ajuste de empenho',
+                'objeto' => 'o ajuste de empenho',
+                'funcoes' => [
+                    '01' => ['consultar o ajuste de empenho das ordens de produção', 'Consultar'],
+                    '02' => ['gravar o ajuste de empenho (utilizado, perdido, setor e lotes dos componentes)', 'Gravar o ajuste'],
+                    '03' => ['incluir, trocar ou excluir componentes do empenho da ordem de produção', 'Incluir, trocar e excluir componente'],
+                    '04' => ['registrar ou remover perdas no ajuste de empenho', 'Registrar perdas'],
+                    '05' => ['emitir o relatório do ajuste de empenho', 'Relatórios'],
+                ],
+            ],
             // PPCP > Previsão de carregamento (recurso exclusivo previsao_carregamento, Config\Empresas)
             '1028' => [
                 'caminho' => 'Aba PPCP &gt; Producao &gt; 1028 - Previsão de carregamento',
@@ -792,12 +840,16 @@ if (!function_exists('permissoes_grupos')) {
                     '06' => ['alterar orçamentos e ordens de serviço', 'Alterar'],
                     '07' => ['excluir orçamentos e ordens de serviço', 'Excluir'],
                     '08' => ['emitir relatórios de orçamentos e ordens de serviço', 'Relatórios'],
-                    '09' => ['imprimir orçamentos, ordens de serviço e contratos em aberto', 'Visualizar'],
+                    '09' => ['imprimir ou enviar por e-mail orçamentos, ordens de serviço e contratos em aberto', 'Visualizar'],
                     '10' => ['reprovar orçamentos e ordens de serviço', 'Reprovar'],
                     '12' => ['duplicar orçamentos, ordens de serviço e pedidos', 'Duplicar Contrato/Orçamento/O.S.'],
                     '20' => ['consultar as observações de orçamentos e ordens de serviço', 'Consultar observações'],
                     '24' => ['incluir observações em orçamentos e ordens de serviço', 'Inserir observações'],
                     '72' => ['vender abaixo do custo', 'Permitir venda abaixo do custo'],
+                    // Preço de venda do item (etapa 2 do orçamento): mínimo, tabela do item e valor unitário
+                    '14' => ['vender abaixo do preço mínimo (ou liberar o desconto como supervisor)', 'Preço abaixo do mínimo'],
+                    '36' => ['usar outra tabela de preços no item do orçamento', 'Alterar Tabela de Preços'],
+                    '61' => ['alterar o valor unitário do produto no orçamento', 'Alterar Valor Unitário do Produto'],
                     '11' => ['aprovar orçamentos e ordens de serviço (transformar em pedido)', 'Finalizar'],
                     '53' => ['alterar o status de orçamentos, ordens de serviço e pedidos', 'Alterar status do orçamento'],
                     '27' => ['imprimir etiquetas de pedidos e das caixas da separação', 'Etiquetas'],
@@ -838,7 +890,7 @@ if (!function_exists('permissoes_grupos')) {
                     '05' => ['alterar pedidos de venda', 'Alterar'],
                     '06' => ['estornar pedidos de venda', 'Estornar'],
                     '07' => ['emitir relatórios de pedidos de venda', 'Relatórios'],
-                    '08' => ['imprimir pedidos de venda', 'Visualizar'],
+                    '08' => ['imprimir ou enviar por e-mail pedidos de venda', 'Visualizar'],
                     '18' => ['separar produtos de pedidos', 'Separar produtos'],
                     '12' => ['baixar pedidos de venda', 'Baixar'],
                     '15' => ['consultar as observações de pedidos', 'Consultar observações'],
@@ -974,6 +1026,18 @@ if (!function_exists('permissoes_grupos')) {
                     '12' => ['transferir sem informar a ordem de produção', 'Não Obrigatório informar ordem de produção para efetuar transferência entre setores'],
                 ],
             ],
+            // Endereçamento (Compras > Estoque > Endereços, Áreas e Setores de endereçamento), códigos do SAX Web
+            '1039' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; 1039 - Endereços',
+                'objeto' => 'endereços',
+                'funcoes' => [
+                    '05' => ['emitir relatórios e etiquetas de endereços', 'Relatórios e etiquetas'],
+                    '06' => ['vincular produtos aos endereços e marcar o endereço principal', 'Vincular produtos'],
+                    '07' => ['pedir e finalizar a reposição de produtos nos endereços', 'Reposição'],
+                ],
+            ],
+            '1040' => ['caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; 1040 - Áreas de endereçamento', 'objeto' => 'áreas de endereçamento'],
+            '1041' => ['caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; 1041 - Setores de endereçamento', 'objeto' => 'setores de endereçamento'],
             '051' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; 051 - Produtos nos setores',
                 'funcoes' => [
@@ -1031,6 +1095,18 @@ if (!function_exists('permissoes_grupos')) {
                 'funcoes' => [
                     '01' => ['consultar as ocorrências da separação', 'Consultar'],
                     '02' => ['exportar as ocorrências da separação', 'Relatórios'],
+                ],
+            ],
+            // Vendas > Ocorrências de entrega (arquivo OCOREN das transportadoras); no desktop, Compras > Arquivos Transportadora
+            '486' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Compra &gt; Arquivos Transportadora &gt; 486 - Arquivo OCORREN',
+                'objeto' => 'as ocorrências de entrega',
+                'funcoes' => [
+                    '01' => ['importar o arquivo OCOREN', 'Acessar'],
+                    '02' => ['consultar as ocorrências de entrega', 'Consultar ocorrências'],
+                    '03' => ['vincular ou reprocessar ocorrências pendentes', 'Vincular/reprocessar'],
+                    '04' => ['emitir relatórios e exportar as ocorrências de entrega', 'Relatórios'],
+                    '05' => ['configurar os códigos de ocorrência (efeito e avisos)', 'Configurar ocorrências'],
                 ],
             ],
             '341' => [
@@ -1156,6 +1232,15 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Financeiro &gt; Recebimentos &gt; Lançamentos/baixas &gt; 154 - Cadastrados manualmente',
                 'funcoes' => ['01' => ['ver os títulos a receber lançados manualmente', 'Visualizar']],
             ],
+            // Financeiro > Contas a receber > Alteração dinâmica (desktop AlteraTipoRecPag.pas; .02 criada pelo SAX Web, script_contas_receber_alteracao_dinamica.sql)
+            '153' => [
+                'caminho' => 'Aba Financeiro &gt; Recebimentos &gt; 153 - Efetuar Alteração Dinâmica',
+                'objeto' => 'a alteração dinâmica dos recebimentos',
+                'funcoes' => [
+                    '01' => ['usar a alteração dinâmica dos recebimentos', 'Acessar'],
+                    '02' => ['alterar o vendedor de títulos de nota fiscal na alteração dinâmica', 'Alterar vendedor de títulos de nota fiscal'],
+                ],
+            ],
             // Financeiro > Movimento de contas > Fluxo de caixa e CRM e BI > Financeiro > Fluxo de caixa realizado
             '150' => [
                 'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 150 - Fluxo de caixa',
@@ -1187,6 +1272,9 @@ if (!function_exists('permissoes_grupos')) {
                     '109' => ['consultar as notas fiscais da Qive', 'Notas Fiscais Qive'],
                     '116' => ['consultar as notas fiscais de serviço da Qive', 'Notas Fiscais de Serviço Qive'],
                     '112' => ['excluir pendências de integração do ProJuris', 'Excluir Pendências ProJuris'],
+                    '68' => ['enviar os dados (produtos, estoque e preços) para a loja Magento 2', 'Sincronizar Dados Magento2'],
+                    '69' => ['sincronizar e reprocessar os pedidos da loja Magento 2', 'Sincronizar Pedidos Magento2'],
+                    '70' => ['descartar pendências da integração Magento 2', 'Excluir Pendências Magento2'],
                 ],
             ],
             '146' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 146 - Centros de custo', 'objeto' => 'centros de custo'],

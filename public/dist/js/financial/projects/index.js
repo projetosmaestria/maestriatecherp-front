@@ -1,9 +1,12 @@
-import { criarListagem, escapar } from "./utils/listagem.js";
+import { criarListagem, escapar, rotaTela } from "./utils/listagem.js";
 import { api_get } from "../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
 import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
+import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
+import { carregarResumo, desenharResumo } from "./utils/detalhe.js";
+import { ligarAcoesProjeto } from "./utils/acoes.js";
 
 const CHAVE_FILTROS = "projetos_filtros";
 const CHAVE_AVANCADO = "projetos_filtro_avancado";
@@ -62,12 +65,15 @@ function descreverFiltros(total) {
     $("#resumo_filtros").text(partes.length ? `${qtd} ${nome} · ${partes.join(" · ")}` : `${qtd} ${nome}`);
 }
 
-/** Projetos em uso (409 da API): nenhum dos selecionados foi removido. */
-function avisarEmUso(mensagem) {
+/** Projetos em uso (409 da API): nenhum dos selecionados foi removido; lista os que impedem. */
+function avisarEmUso(mensagem, bloqueados = [], selecionados = 1) {
+    const lista = bloqueados.length
+        ? `<p class="text-left mb-1"><b>${selecionados > 1 ? "Nenhum dos selecionados foi removido. Estão em uso:" : "Está em uso:"}</b></p><ul class="text-left small mb-2">${bloqueados.map((b) => `<li>${escapar(b)}</li>`).join("")}</ul>`
+        : `<p class="text-left">${escapar(mensagem)}</p>`;
     return Swal.fire({
         icon: "warning",
         title: "Projeto em uso",
-        html: `<p class="text-left">${escapar(mensagem)}</p>`
+        html: lista
             + `<p class="text-left small mb-0">Projeto com movimento ou vínculo não pode ser removido: desmarque-o e remova os demais, ou abra o cadastro e inative-o.</p>`,
         confirmButtonColor: "#758da6",
         confirmButtonText: "Entendi",
@@ -129,11 +135,12 @@ $(async function () {
         $("#filtro_texto").trigger("focus");
     });
 
-    // Clique na linha abre o registro; caixa de seleção e botões mantêm o próprio comportamento
-    $("#grid-lista").on("click", "#datatable-projetos-lista tbody tr", function (e) {
-        if ($(e.target).closest("td.dt-checkboxes-cell, a, button, input, .dtr-control").length) return;
-        const dados = tabela.row(this).data();
-        if (dados) location.href = (window.base_url || "") + "/financial/projects/view/" + dados[0];
+    // Prévia do projeto: o clique na linha abre o painel lateral; duplo clique ou Enter abre o cadastro
+    ligarAcoesProjeto();
+    const painel = criarPainelDetalhe({ chave: "projetos", carregar: carregarResumo, desenhar: desenharResumo });
+    ligarPreviaGrid({
+        painel, container: "#grid-lista", grid: "#datatable-projetos-lista", tabela: () => tabela,
+        abrir: (codigo) => { location.href = `${window.base_url || ""}/${rotaTela()}/view/${codigo}`; },
     });
 
     $("#grid-lista").on("change", "#datatable-projetos-lista input[type=checkbox]", () => setTimeout(atualizarBotaoRemover));
@@ -145,7 +152,7 @@ $(async function () {
         // Se algum selecionado estiver em uso, a API não remove nenhum e responde 409 com onde é usado
         const resultado = await api_requisicao("DELETE", "/projeto/" + ids.join(","));
         if (!resultado.ok) {
-            if (resultado.status === 409) return avisarEmUso(resultado.mensagem || "Projeto em uso.");
+            if (resultado.status === 409) return avisarEmUso(resultado.mensagem || "Projeto em uso.", (resultado.dados && resultado.dados.bloqueados) || [], ids.length);
             avisarErroApi(resultado, "Não foi possível remover");
             return;
         }
@@ -164,7 +171,7 @@ $(async function () {
         const extras = { colunas: colunasGrid.atuais.join(",") };
         if (filtros.avancado) extras.avancado_texto = filtroAvancado.descricao();
         const params = new URLSearchParams({ ...filtros, ...extras, ordem: ordenacao[coluna] || "descricao", direcao });
-        const url = `${window.base_url || ""}/financial/projects/exportar/${formato}?${params}`;
+        const url = `${window.base_url || ""}/${rotaTela()}/exportar/${formato}?${params}`;
 
         abrirExportacao({ url, formato, tabela, titulo: $(".tela-cabecalho h1").first().text().trim() });
     });

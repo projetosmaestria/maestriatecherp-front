@@ -60,7 +60,7 @@
      <?= bloqueio_permissao('115.16', 'data-aviso-aprovar') ?>
      <?= bloqueio_permissao('1022.02', 'data-aviso-reenviar') ?>
      <?php // Mais ações (linha e prévia): sem a permissão o item aparece e o clique mostra o aviso
-     foreach (['baixa' => '120.08', 'agrupamento' => '115.06', 'faturamento' => '102.19', 'duplicar' => '115.02', 'recibo' => '115.12', 'baixar' => '115.07', 'estornar-baixa' => '115.08', 'agrupar' => '136.01', 'cancelar-agrupamento' => '115.10'] as $acao => $codigo) echo bloqueio_permissao($codigo, 'data-aviso-' . $acao) . ' '; ?>
+     foreach (['baixa' => '120.08', 'agrupamento' => '115.06', 'faturamento' => '102.19', 'duplicar' => '115.02', 'recibo' => '115.12', 'baixar' => '115.07', 'estornar-baixa' => '115.08', 'agrupar' => '136.01', 'cancelar-agrupamento' => '115.10', 'comissoes' => '072.01'] as $acao => $codigo) echo bloqueio_permissao($codigo, 'data-aviso-' . $acao) . ' '; ?>
      data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>">
     <div class="container-fluid">
         <div class="card">
@@ -70,7 +70,7 @@
                         <label for="filtro_texto">Buscar</label>
                         <div class="campo-busca-icone">
                             <i class="fas fa-search" aria-hidden="true"></i>
-                            <input type="search" id="filtro_texto" class="form-control" autocomplete="off" placeholder="Fornecedor, documento ou código (ex.: 120.)">
+                            <input type="search" id="filtro_texto" class="form-control" autocomplete="off" placeholder="Fornecedor, documento ou código">
                         </div>
                     </div>
                     <div class="form-group">
@@ -87,6 +87,14 @@
                             <option value="">Todos</option>
                             <option value="N">Aguardando aprovação</option>
                             <option value="S">Aprovados</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_agrupamento">Agrupamento</label>
+                        <select id="filtro_agrupamento" class="form-control" title="Títulos agrupados/desmembrados em outro título">
+                            <option value="gerado" selected>Sem os agrupados</option>
+                            <option value="originadores">Só os agrupados</option>
+                            <option value="todos">Todos</option>
                         </select>
                     </div>
                     <div class="form-group">

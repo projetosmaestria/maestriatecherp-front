@@ -56,7 +56,9 @@ async function salvar(modo) {
     if (!validar()) return;
 
     const $botao = $("#btn_salvar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Salvando...');
-    const dados = Object.fromEntries(CAMPOS.map((c) => [c, $("#" + c).val().trim().toUpperCase()]));
+    // Nome e responsável como digitados; apólice e averbação são códigos da seguradora (maiúsculas)
+    const MAIUSCULAS = ["numero_apolice", "numero_averbacao"];
+    const dados = Object.fromEntries(CAMPOS.map((c) => [c, MAIUSCULAS.includes(c) ? $("#" + c).val().trim().toUpperCase() : $("#" + c).val().trim()]));
     // A API devolve o motivo (403 com o caminho da permissão, 422 com os campos, 409 sem a tabela); os dados ficam na tela
     const resultado = modo === "edit"
         ? await api_requisicao("PUT", "/seguradora/" + $("#id").val(), dados)

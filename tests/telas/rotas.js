@@ -97,11 +97,16 @@ const ROTAS = [
   { rota: 'general/warranties', modulo: 1, nome: 'Garantias' },
   { rota: 'general/work_orders', modulo: 1, nome: 'Ordens de serviço' },
   { rota: 'general/sales_contracts', modulo: 1, nome: 'Contratos' },
+  { rota: 'sales/commissions', modulo: 1, nome: 'Gerenciador de comissões' },
   { rota: 'sales/mdfe', modulo: 1, nome: 'MDF-e' },
   { rota: 'sales/separation_occurrences', modulo: 1, nome: 'Ocorrências da separação' },
+  { rota: 'sales/delivery_occurrences', modulo: 1, nome: 'Ocorrências de entrega' },
 
   // ---- Módulo 2 · Compra e Estoque ----
   { rota: 'purchase/additional_margins', modulo: 2, nome: 'Margens adicionais' },
+  { rota: 'purchase/addressing', modulo: 2, nome: 'Endereços' },
+  { rota: 'purchase/addressing_area', modulo: 2, nome: 'Áreas de endereçamento' },
+  { rota: 'purchase/addressing_sector', modulo: 2, nome: 'Setores de endereçamento' },
   { rota: 'purchase/departaments', modulo: 2, nome: 'Departamentos' },
   { rota: 'purchase/lot_series', modulo: 2, nome: 'Lotes e séries' },
   { rota: 'purchase/margin_levels', modulo: 2, nome: 'Níveis de margem' },
@@ -143,7 +148,12 @@ const ROTAS = [
   { rota: 'financial/payment_remittance', modulo: 3, nome: 'Pagamentos por remessa' },
   { rota: 'financial/payments', modulo: 3, nome: 'Pagamentos' },
   { rota: 'financial/project_activities', modulo: 3, nome: 'Atividades do projeto' },
-  { rota: 'financial/projects', modulo: 3, nome: 'Projetos (obras)' },
+  { rota: 'financial/projects', modulo: 3, nome: 'Projetos' },
+  { rota: 'project/projects', modulo: 7, nome: 'Projetos (módulo Projetos)' },
+  { rota: 'project/project_activities', modulo: 7, nome: 'Atividades (módulo Projetos)' },
+  { rota: 'project/projects_summary', modulo: 7, nome: 'Resumo dos projetos' },
+  { rota: 'project/home', modulo: 7, nome: 'Tela inicial de Projetos', telaInicial: 'tela inicial (carteira de projetos): sem grid; confere abertura, cabeçalho com Ajuda, erros e o celular' },
+  { rota: 'project/project_panel', modulo: 7, nome: 'Painel do projeto', telaInicial: 'painel de um projeto (consulta no visual das telas iniciais): sem grid; confere abertura, cabeçalho com Ajuda, erros e o celular' },
   { rota: 'financial/provider_credits', modulo: 3, nome: 'Créditos de fornecedores' },
   { rota: 'financial/corporate_cards', modulo: 3, nome: 'Cartões corporativos' },
   { rota: 'financial/corporate_card_purchases', modulo: 3, nome: 'Compras no cartão corporativo' },
@@ -164,6 +174,7 @@ const ROTAS = [
   { rota: 'realty/expired_leases', modulo: 8, nome: 'Contratos de locação vencidos' },
   { rota: 'realty/store_billings', modulo: 8, nome: 'Faturamento de loja' },
   { rota: 'realty/lease_orders', modulo: 8, nome: 'Ordens de faturamento de aluguel' },
+  { rota: 'realty/transfer_orders', modulo: 8, nome: 'Ordens de faturamento de repasse' },
   { rota: 'realty/rent_adjustments', modulo: 8, nome: 'Reajuste anual de aluguel' },
 
   // ---- Módulo 9 · PPCP ----
@@ -186,6 +197,7 @@ const ROTAS = [
   { rota: 'param/user_log', modulo: 11, nome: 'Log de usuário' },
   { rota: 'param/integracoes/pendencias', modulo: 11, nome: 'Pendências de integração' },
   { rota: 'param/integracoes/xkeychat/envios', modulo: 11, nome: 'Envios do XKEYchat' },
+  { rota: 'param/integracoes/magento2/pedidos', modulo: 11, nome: 'Pedidos do Magento 2' },
 ];
 
 // Têm <table class="grid-padrao">, mas não são telas de listagem: ficam fora do teste, com o motivo.

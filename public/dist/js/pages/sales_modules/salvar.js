@@ -1,8 +1,9 @@
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
-import { lerItens } from "./impostos.js";
+import { lerItens, Impostos, totalCalculado, calculoAtivo } from "./impostos.js";
 import { DecimalToFloat, getSalesRedirectUrl } from "./helper.js";
 import { camposFiscaisGravacao, faltaTransacaoParaFinalizar } from "./campos_fiscais.js";
 import { tratarConflitoVenda, versaoDoFormulario } from "../../helpers/conflito_venda.js";
+import { extrasDoItem, conferirAntesDeGravar } from "./preco_venda.js";
 
 /*
  * Gravação do orçamento do celular (sales/m_budget) pela API /pedidos_venda, como o computador (sales_new.js):
@@ -43,13 +44,24 @@ async function Salvar(situacao = "EA"){
         return;
     }
 
-    // Itens: desconto do item = quantidade × unitário − total da linha (a mesma leitura do cálculo dos impostos)
+    // Mudança de último instante (ex.: desconto geral): espera o cálculo, que refaz o total e as parcelas (TotalGeral)
+    if (calculoAtivo() && totalCalculado() === null) await Impostos();
+
+    // Itens abaixo do mínimo sem liberação: avisa antes de mandar (a API confere de novo)
+    if (!(await conferirAntesDeGravar())) {
+        restaurarBotoes();
+        return;
+    }
+
+    // Itens: desconto do item = quantidade × unitário − total da linha (a mesma leitura do cálculo dos impostos).
+    // Sem "complemento": a tela não o edita e mandar "" apagava o do serviço lançado no desktop (a API mantém o gravado)
     const produtos = lerItens('produtos').map((p) => ({
         sequencia: p.sequencia, produto: p.codigo, quantidade: p.quantidade, unitario: p.unitario, desconto: p.desconto,
-        tabela_preco: $('#tabela_id').val() || 0, complemento: '',
+        // Tabela do item (017.36) e liberação do supervisor guardadas na linha
+        ...extrasDoItem(p.sequencia),
     }));
     const servicos = lerItens('servicos').map((s) => ({
-        servico: s.codigo, sequencia: s.sequencia, quantidade: s.quantidade, unitario: s.unitario, desconto: s.desconto, complemento: '',
+        servico: s.codigo, sequencia: s.sequencia, quantidade: s.quantidade, unitario: s.unitario, desconto: s.desconto,
     }));
     const parcelas = [];
     $('.parcelas_seq').each(function (i) {

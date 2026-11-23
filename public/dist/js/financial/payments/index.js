@@ -13,8 +13,8 @@ import { abrirBaixa } from "../baixa/baixa_titulos.js";
 const CHAVE_FILTROS = "pagamentos_filtros";
 const CHAVE_VISAO = "pagamentos_visao";
 const CHAVE_AVANCADO = "pagamentos_filtro_avancado";
-const CAMPOS = ["texto", "situacao", "aprovado", "filial", "data_inicial", "data_final"];
-const PADRAO = { situacao: "pendentes" };
+const CAMPOS = ["texto", "situacao", "aprovado", "filial", "data_inicial", "data_final", "agrupamento"];
+const PADRAO = { situacao: "pendentes", agrupamento: "gerado" };
 
 let visao = "grade";
 let tabela = null;
@@ -53,6 +53,8 @@ function descreverFiltros(total, lista) {
     if (f.aprovado) partes.push(f.aprovado === "S" ? "aprovados" : "aguardando aprovação");
     if (f.filial) partes.push($("#filtro_filial option:selected").text());
     if (f.data_inicial || f.data_final) partes.push("vencimento " + [dataBr(f.data_inicial), dataBr(f.data_final)].filter(Boolean).join(" a "));
+    if (f.agrupamento === "originadores") partes.push("só os agrupados");
+    else if (f.agrupamento === "todos") partes.push("com os agrupados");
     if (f.texto) partes.push(`"${f.texto}"`);
     if (f.avancado) partes.push("filtro avançado");
     const qtd = total.toLocaleString("pt-BR");
@@ -222,7 +224,7 @@ $(async function () {
         clearTimeout(temporizador);
         temporizador = setTimeout(recarregar, 350);
     });
-    $("#filtro_situacao, #filtro_aprovado, #filtro_filial, #filtro_data_inicial, #filtro_data_final").on("change", recarregar);
+    $("#filtro_situacao, #filtro_aprovado, #filtro_filial, #filtro_data_inicial, #filtro_data_final, #filtro_agrupamento").on("change", recarregar);
     $("#btnLimparFiltros").on("click", () => {
         filtroAvancado.limpar();
         CAMPOS.forEach((c) => $("#filtro_" + c).val(PADRAO[c] ?? ""));

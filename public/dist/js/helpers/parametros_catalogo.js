@@ -11,9 +11,16 @@
 
 const escapar = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-function controle(nivel, c, valor) {
+// Opções de uma lista que dependem de outro parâmetro (catálogo `opcoesPor: { campo, valores: { X: {...} } }`, ex.: a
+// liberação da comissão conforme "Comissão gerada por"); sem valor do outro, as opções gerais
+function opcoesDe(c, valores) {
+    if (!c.opcoesPor) return c.opcoes;
+    return (c.opcoesPor.valores || {})[String((valores || {})[c.opcoesPor.campo] ?? "")] || c.opcoes;
+}
+
+function controle(nivel, c, valor, valores) {
     const id = `${nivel}_${c.chave}`;
-    const attrs = `id="${id}" data-chave="${c.chave}"`;
+    const attrs = `id="${id}" data-chave="${c.chave}"${c.opcoesPor ? ` data-depende="${escapar(c.opcoesPor.campo)}"` : ""}`;
     if (c.tipo === "sn") {
         return `<div class="custom-control custom-switch mt-1">
             <input type="checkbox" class="custom-control-input campo-parametro" ${attrs} ${valor === "S" ? "checked" : ""}>
@@ -33,7 +40,7 @@ function controle(nivel, c, valor) {
     if (c.tipo === "lista" || comLista) {
         const atual = comLista && (valor === null || valor === undefined || valor === "") ? "0" : valor;
         return `<select class="form-control campo-parametro" ${attrs} aria-label="${escapar(c.rotulo)}">
-            ${Object.entries(c.opcoes).map(([v, t]) => `<option value="${escapar(v)}" ${String(v) === String(atual) ? "selected" : ""}>${escapar(t)}</option>`).join("")}
+            ${Object.entries(opcoesDe(c, valores)).map(([v, t]) => `<option value="${escapar(v)}" ${String(v) === String(atual) ? "selected" : ""}>${escapar(t)}</option>`).join("")}
         </select>`;
     }
     if (c.tipo === "texto") {
@@ -69,7 +76,7 @@ export function criarEditorParametros({ container, nivel, busca = null, vazio = 
                             <label class="font-weight-bold mb-0" for="${nivel}_${c.chave}">${escapar(c.rotulo)}</label>
                             <div class="ajuda mb-0">${escapar(c.ajuda)}</div>
                         </div>
-                        <div class="col-12 col-md-5 mt-1 mt-md-0">${controle(nivel, c, atual[c.chave])}</div>
+                        <div class="col-12 col-md-5 mt-1 mt-md-0">${controle(nivel, c, atual[c.chave], atual)}</div>
                     </div>`).join("")}
                 </div>
             </div>`).join("") || '<p class="text-muted">Nenhum parâmetro neste nível.</p>');
@@ -98,6 +105,19 @@ export function criarEditorParametros({ container, nivel, busca = null, vazio = 
         atual[chave] = this.type === "checkbox" ? (this.checked ? "S" : "N")
             : Array.isArray(v) ? v.map(Number).sort((a, b) => a - b).join(",") : v;
         if (this.type === "checkbox") $(this).next("label").text(this.checked ? "Sim" : "Não");
+        // Mesmo parâmetro em mais de um assunto: os outros campos acompanham
+        $c.find(`.campo-parametro[data-chave="${chave}"]`).not(this).each(function () {
+            if (this.type === "checkbox") { this.checked = atual[chave] === "S"; $(this).next("label").text(this.checked ? "Sim" : "Não"); } else if (!this.multiple) $(this).val(atual[chave]);
+        });
+        // Listas que dependem deste parâmetro trocam as opções (valor que deixou de existir vai para a primeira opção)
+        $c.find(`.campo-parametro[data-depende="${chave}"]`).each(function () {
+            const dep = $(this).data("chave");
+            const def = assuntos.flatMap((a) => a[nivel] || []).find((x) => x.chave === dep);
+            if (!def) return;
+            const opcoes = opcoesDe(def, atual);
+            if (!Object.prototype.hasOwnProperty.call(opcoes, String(atual[dep] ?? ""))) atual[dep] = Object.keys(opcoes)[0];
+            $(this).html(Object.entries(opcoes).map(([v, t]) => `<option value="${escapar(v)}" ${String(v) === String(atual[dep]) ? "selected" : ""}>${escapar(t)}</option>`).join(""));
+        });
     });
     if (busca) $(busca).on("input", filtrar);
 

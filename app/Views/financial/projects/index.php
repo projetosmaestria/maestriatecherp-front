@@ -1,17 +1,25 @@
 <?= $this->extend('templates/admin_template') ?>
 
 <?= $this->section('content') ?>
+<?php
+// Ações do menu "Mais ações" (linha e prévia), com a permissão da tela de destino: sem ela o item aparece e o clique mostra o aviso
+$avisosAcoes = [
+    'alterar' => '1023.03', 'pagar' => '115.01', 'receber' => '102.01', 'orcamentos' => '017.03', 'pedidos' => '019.03',
+    'ops' => '424.01', 'atividades' => '1033.01', 'nova-atividade' => '1033.02',
+];
+$atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => bloqueio_permissao($codigo, 'data-aviso-' . $acao), array_keys($avisosAcoes), $avisosAcoes)));
+?>
 
 <div class="content-header">
     <div class="container-fluid">
-        <div class="tela-cabecalho">
-            <h1>Projetos (obras)</h1>
+        <header class="tela-cabecalho">
+            <div class="tn-titulo">
+                <h1>Projetos</h1>
+                <p>Projetos (obras): status, prazos, planejamento, interessados e o financeiro de cada um</p>
+            </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-cadastro-de-projetos-obras', 'o cadastro de projetos (obras)') ?>
-                <button type="button" class="btn btn-outline-danger" <?= $pode_excluir ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao('1023.04') ?>>
-                    <i class="fas fa-trash-alt mr-1"></i> Remover selecionados
-                </button>
-                <div class="btn-group">
+                <div class="btn-group tn-exportar">
                     <button <?= bloqueio_permissao('1023.05') ?> type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
                         <i class="fas fa-file-export mr-1"></i> Exportar
                     </button>
@@ -22,18 +30,18 @@
                         <a class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
                     </div>
                 </div>
-                <a <?= bloqueio_permissao('1023.02') ?> href="<?= base_url('financial/projects/create') ?>" class="btn btn-primary">
+                <a <?= bloqueio_permissao('1023.02') ?> href="<?= base_url($rota . '/create') ?>" class="btn btn-primary tn-novo">
                     <i class="fas fa-plus mr-1"></i> Novo projeto
                 </a>
             </div>
-        </div>
+        </header>
     </div>
 </div>
 
-<div class="content tela" <?= bloqueio_permissao('1023.03', 'data-aviso-alterar') ?> data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>">
+<div class="content tela" data-rota="<?= esc($rota, 'attr') ?>" <?= $atributosAvisos ?> data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>">
     <div class="container-fluid">
-        <div class="card">
-            <div class="card-body pb-2">
+        <section class="card tn-card-filtros" aria-label="Filtros">
+            <div class="card-body">
                 <form id="filtros" class="tela-filtros" onsubmit="return false" role="search">
                     <div class="form-group filtro-largo">
                         <label for="filtro_texto">Buscar</label>
@@ -73,10 +81,19 @@
                 <div id="painel_filtro_avancado" class="filtro-avancado"></div>
                 <div id="etiquetas_filtro_avancado" class="fa-etiquetas d-none"></div>
             </div>
-            <div class="card-body pt-0">
+        </section>
+
+        <section class="card tn-card-grid" aria-label="Projetos">
+            <div class="card-body">
+                <!-- Ação sobre os selecionados na grid (caixas da primeira coluna) -->
+                <div class="d-flex justify-content-end px-3 pt-2 pb-1">
+                    <button type="button" class="btn btn-sm btn-outline-danger" <?= $pode_excluir ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao('1023.04') ?>>
+                        <i class="fas fa-trash-alt mr-1"></i> Remover selecionados
+                    </button>
+                </div>
                 <div id="grid-lista"></div>
             </div>
-        </div>
+        </section>
     </div>
 </div>
 

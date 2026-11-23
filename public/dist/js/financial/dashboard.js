@@ -127,6 +127,12 @@ function loadContasPagar() {
     .then((response) => {
       const tbody = $("#contasPagarTable tbody");
       const footerTotal = $("#contasPagarTable tfoot .valor-pagar");
+      // GET /contas_pagar exige 115.01 (403): aviso no lugar da lista vazia
+      if (response === "HTTP error: 403") {
+        tbody.html('<tr><td colspan="4" class="text-center text-muted"><i class="fas fa-lock mr-1"></i> Sem permissão para ver o contas a pagar (Pagamentos &gt; Consultar, 115.01)</td></tr>');
+        footerTotal.text("—");
+        return;
+      }
 
       tbody.empty();
 

@@ -1,4 +1,4 @@
-import { criarGrade, criarCards, moeda } from "./utils/listagem.js";
+import { criarGrade, criarCards, moeda, paramsFiltros } from "./utils/listagem.js";
 import { api_get } from "../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
@@ -8,6 +8,7 @@ import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalh
 import { carregarResumo, desenharResumo } from "./utils/detalhe.js";
 import { ligarAcoesReceber } from "./utils/acoes.js";
 import { abrirBaixa } from "../baixa/baixa_titulos.js";
+import { ligarAlteracao } from "./utils/alteracao.js";
 
 /*
  * Financeiro > Contas a receber: listagem no padrão novo (situação em destaque, filtros na tela, filtro avançado,
@@ -29,6 +30,8 @@ let cards = null;
 let ordenacao = {};
 let filtroAvancado = null;
 let colunasGrid = null;
+let totalFiltrado = null;
+let alteracao = null;
 
 // Filtros rápidos da barra (sem o avançado)
 function lerFiltrosRapidos() {
@@ -55,6 +58,7 @@ function ler(chave) {
 const dataBr = (d) => (d ? d.split("-").reverse().join("/") : "");
 
 function descreverFiltros(total) {
+    totalFiltrado = total;
     const f = lerFiltros();
     const partes = [{ pendentes: "a receber", recebidos: "recebidos", todos: "a receber e recebidos" }[f.situacao] || "a receber"];
     if (f.agrupamento === "originadores") partes.push("só os agrupados");
@@ -106,6 +110,8 @@ function atualizarSelecao() {
     const qtd = ids.length;
     $("#btnAbrirRemover").prop("disabled", qtd === 0).html(`<i class="fas fa-trash-alt mr-1"></i> Remover${qtd ? ` (${qtd})` : " selecionados"}`);
     $("#btnBaixarSelecionados").prop("disabled", qtd === 0).html(`<i class="fas fa-hand-holding-usd mr-1"></i> Baixar${qtd ? ` (${qtd})` : " selecionados"}`);
+    $("#btnAlterarSelecionados").html(`<i class="fas fa-random mr-1"></i> Alterar${qtd ? ` (${qtd})` : ""}`);
+    if (alteracao && alteracao.aberto()) alteracao.atualizarAlcance();
     if (visao !== "grade" || !tabela) return $("#totais_grade").text("");
     let pagina = 0;
     tabela.rows({ page: "current" }).data().each((linha) => { const v = valores.get(String(linha[0])); if (v) pagina += v.valor; });
@@ -216,6 +222,16 @@ $(async function () {
         tabela.column(0).checkboxes.deselectAll();
         tabela.ajax.reload(null, false);
     });
+
+    // Alteração dinâmica (153.01): marcados na grade ou todos os filtrados; a API confere permissões e situação de novo
+    alteracao = ligarAlteracao({
+        marcados: () => (visao === "grade" && tabela ? tabela.column(0).checkboxes.selected().toArray().map(String) : []),
+        filtros: () => paramsFiltros(lerFiltros, {}),
+        totalFiltrado: () => totalFiltrado,
+        aoGravar: aposAlterar,
+    });
+    $("#btnAlterarSelecionados").on("click", () => alteracao.abrir());
+    if ($(".tela").data("abrir-alteracao") === 1) alteracao.abrir();
 
     // Exporta todos os títulos com os filtros e a ordem atuais da grade
     $(".btn-exportar").on("click", function (e) {

@@ -21,7 +21,7 @@ $moeda = fn($id, $rotulo, $ajuda = '') => '<div class="form-group"><label for="'
 
 <div class="content tela" data-modo="<?= esc($method) ?>" data-id="<?= esc($id ?? '') ?>"
     <?= bloqueio_permissao('013.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('013.04', 'data-aviso-excluir') ?>
-    <?= bloqueio_permissao('013.06', 'data-aviso-clientes') ?> <?= bloqueio_permissao('013.07', 'data-aviso-fornecedores') ?>>
+    <?= bloqueio_permissao('013.06', 'data-aviso-clientes') ?> <?= bloqueio_permissao('013.07', 'data-aviso-fornecedores') ?> <?= bloqueio_permissao('013.07', 'data-aviso-fornecedores-compras') ?>>
     <div class="container-fluid">
         <form id="form-cadastro" novalidate onsubmit="return false">
             <div class="card">

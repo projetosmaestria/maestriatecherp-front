@@ -86,12 +86,12 @@ export const CADASTROS = {
         subtitulo: (r) => (r.dispositivo === "S" ? `Dispositivo ${r.dispositivo_tipo === "SERIAL" ? "serial" : "de rede"} conectado` : ""),
         prioridade: { nome: 1, codigo: 4, qtd_etapas: 5, ativo: 5 },
         campos: {
-            nome: "texto", tipo: "texto", departamento: "texto", calendario: "texto", tempo_celula: "texto", tipo_tempo: "texto", informar_perda: "sn",
+            nome: "texto", tipo: "texto", departamento: "texto", setor_estoque: "texto", calendario: "texto", tempo_celula: "texto", tipo_tempo: "texto", informar_perda: "sn",
             dispositivo: "sn", dispositivo_tipo: "texto", dispositivo_endereco: "texto", dispositivo_porta: "texto",
             impressora_tipo: "texto", impressora_endereco: "texto", impressora_linguagem: "texto",
         },
         padrao: { tipo: "I", tipo_tempo: "CONTINUO", informar_perda: "S", dispositivo: "N", dispositivo_tipo: "IP", impressora_tipo: "LOCAL", impressora_linguagem: "ZPL", tempo_celula: "00:00" },
-        opcoes: { calendario: "calendarios", departamento: "departamentos" },
+        opcoes: { calendario: "calendarios", departamento: "departamentos", setor_estoque: "setores_estoque" },
         inativos: { calendario: "nome_calendario" },
         obrigatorios: [
             ["#nome", "Nome", (d) => d.nome],

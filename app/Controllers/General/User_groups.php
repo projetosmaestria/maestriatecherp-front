@@ -21,7 +21,7 @@ class User_groups extends BaseController
     private const PERMISSAO_RELATORIOS = '407.05';
     private const PERMISSAO_PERMISSOES = '407.06';
 
-    private const ORDENACOES = ['codigo', 'descricao', 'ativo', 'data_cadastro'];
+    private const ORDENACOES = ['codigo', 'descricao', 'ativo', 'data_cadastro', 'qtd_permissoes', 'qtd_colaboradores'];
 
     public function __construct() {
         $this->styles = [
@@ -60,6 +60,7 @@ class User_groups extends BaseController
     private function permissoesTela(): array
     {
         return [
+            'pode_alterar'    => has_permission(self::PERMISSAO_ALTERAR),
             'pode_excluir'    => has_permission(self::PERMISSAO_EXCLUIR),
             'pode_permissoes' => has_permission(self::PERMISSAO_PERMISSOES),
         ];
@@ -76,8 +77,13 @@ class User_groups extends BaseController
             '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
             '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
             '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
-            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js'
+            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js',
+            '/plugins/select2/js/select2.full.min.js',
+            '/plugins/select2/js/i18n/pt-BR.js'
         );
+        // Filtro avançado: escolha de campos e valores com busca (select2)
+        $this->styles[] = '/plugins/select2/css/select2.min.css';
+        $this->styles[] = '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css';
         $this->scripts_m[] = '/dist/js/general/user_groups/index.js';
         $this->context['permissoes'] = $this->permissoesTela();
         return $this->tela('general/user_groups/index');
@@ -118,6 +124,21 @@ class User_groups extends BaseController
     }
 
     /**
+     * "Permissões de Acesso" do grupo (menu de contexto do desktop, 407.06): a árvore de permissões do grupo, sem
+     * precisar da permissão Alterar (407.03), e a opção de atualizar os colaboradores do grupo (só supervisor).
+     */
+    public function permissions($id) {
+        if ($negado = $this->semPermissao(self::PERMISSAO_PERMISSOES)) {
+            return $negado;
+        }
+        $this->scripts_m[] = '/dist/js/general/user_groups/permissions.js';
+        $this->context['id'] = $id;
+        $this->context['permissoes'] = $this->permissoesTela();
+        $this->context['eh_supervisor'] = (acesso_usuario()['supervisor'] ?? 'N') === 'S';
+        return $this->tela('general/user_groups/form');
+    }
+
+    /**
      * Exporta os grupos com os mesmos filtros e ordem da listagem.
      * GET general/user_groups/exportar/{csv|xlsx|pdf}?texto=&ativo=&ordem=&direcao=
      */
@@ -134,13 +155,19 @@ class User_groups extends BaseController
         $filtros = [
             'texto' => trim((string) $this->request->getGet('texto')),
             'ativo' => in_array($this->request->getGet('ativo'), ['S', 'N', ''], true) ? (string) $this->request->getGet('ativo') : 'S',
+            'avancado' => trim((string) $this->request->getGet('avancado')),
+            'avancado_texto' => trim((string) $this->request->getGet('avancado_texto')),
         ];
-        $ordem = in_array($this->request->getGet('ordem'), self::ORDENACOES, true) ? $this->request->getGet('ordem') : 'descricao';
+        // Ordem: os campos fixos ou uma das colunas escolhidas na grid (a API confere pelo catálogo)
+        $colunas = preg_match('/^[a-z_,]+$/', (string) $this->request->getGet('colunas')) ? (string) $this->request->getGet('colunas') : '';
+        $ordem = (string) $this->request->getGet('ordem');
+        $ordem = in_array($ordem, self::ORDENACOES, true) || in_array($ordem, explode(',', $colunas), true) ? $ordem : 'descricao';
         $direcao = $this->request->getGet('direcao') === 'desc' ? 'desc' : 'asc';
 
         $resposta = $this->curl->request('GET', 'grupo_usuario/', [
             'http_errors' => false,
-            'query' => [
+            'timeout' => 120,
+            'query' => array_filter(['avancado' => $filtros['avancado'], 'colunas' => $colunas], fn($v) => $v !== '') + [
                 'texto'  => $filtros['texto'],
                 'ativo'  => $filtros['ativo'],
                 'offset' => 0,
@@ -149,6 +176,10 @@ class User_groups extends BaseController
             ],
         ]);
         $dados = json_decode((string) $resposta->getBody());
+        // Filtro avançado inválido: a API explica o problema
+        if ($resposta->getStatusCode() === 422) {
+            return $this->response->setStatusCode(422)->setBody(strip_tags($dados->message ?? 'Filtro avançado inválido.') . ' Volte, ajuste o filtro e exporte de novo.');
+        }
         if ($resposta->getStatusCode() !== 200 || !isset($dados->data)) {
             return $this->response->setStatusCode(502)
                 ->setBody('Não foi possível gerar a exportação de grupos de usuários agora. Volte e tente novamente.');
@@ -157,9 +188,10 @@ class User_groups extends BaseController
         $exportacao = new Exportacao($this->curl);
         $arquivo = 'grupos-de-usuarios-' . date('Ymd-Hi');
         $descricaoFiltros = $this->descreverFiltros($filtros);
+        $situacao = fn($g) => ($g->ativo ?? '') === 'S' ? 'Ativo' : 'Inativo';
 
         if ($formato === 'pdf') {
-            $colunas = [
+            $colunasPdf = [
                 ['titulo' => 'Cód.', 'largura' => '8%', 'classe' => 'num'],
                 ['titulo' => 'Grupo de usuários', 'largura' => '44%'],
                 ['titulo' => 'Permissões', 'largura' => '14%', 'classe' => 'num'],
@@ -172,10 +204,25 @@ class User_groups extends BaseController
                 $g->descricao,
                 $g->qtd_permissoes ?? 0,
                 $g->qtd_colaboradores ?? 0,
-                ($g->ativo ?? '') === 'S' ? 'Ativo' : 'Inativo',
+                $situacao($g),
                 self::data($g->data_cadastro ?? null),
             ], $dados->data);
-            return $exportacao->pdf($arquivo, 'Relação de grupos de usuários', $colunas, $linhas, $descricaoFiltros);
+            return $exportacao->pdf($arquivo, 'Relação de grupos de usuários', $colunasPdf, $linhas, $descricaoFiltros);
+        }
+
+        // Planilha e CSV com as colunas e a ordem que o usuário escolheu na grid
+        if ($colunas !== '') {
+            $linhas = $exportacao->linhasDasColunas('grupos_usuario', explode(',', $colunas), $dados->data, $colunasTexto, [
+                'codigo'   => fn($c) => [['Código', fn($g) => (string) $g->codigo, false]],
+                'grupo'    => fn($c) => [['Descrição', fn($g) => (string) $g->descricao, false]],
+                'contagem' => fn($c) => [[$c->rotulo, fn($g) => (int) ($g->{$c->dado} ?? 0), false]],
+                'data'     => fn($c) => [[$c->rotulo, fn($g) => self::data($g->{$c->dado} ?? null), false]],
+            ]);
+            if ($linhas) {
+                return $formato === 'csv'
+                    ? $exportacao->csv($arquivo, $linhas)
+                    : $exportacao->xlsx($arquivo, 'Grupos de usuários', $linhas, $descricaoFiltros, $colunasTexto, 'C2');
+            }
         }
 
         $linhas = [['Código', 'Descrição', 'Permissões concedidas', 'Colaboradores no grupo', 'Situação', 'Data de cadastro']];
@@ -185,7 +232,7 @@ class User_groups extends BaseController
                 $g->descricao,
                 $g->qtd_permissoes ?? 0,
                 $g->qtd_colaboradores ?? 0,
-                ($g->ativo ?? '') === 'S' ? 'Ativo' : 'Inativo',
+                $situacao($g),
                 self::data($g->data_cadastro ?? null),
             ];
         }
@@ -200,6 +247,9 @@ class User_groups extends BaseController
         $partes = [['S' => 'Ativos', 'N' => 'Inativos'][$filtros['ativo']] ?? 'Ativos e inativos'];
         if ($filtros['texto'] !== '') {
             $partes[] = 'Busca: "' . $filtros['texto'] . '"';
+        }
+        if (($filtros['avancado'] ?? '') !== '') {
+            $partes[] = 'Filtro avançado: ' . ($filtros['avancado_texto'] !== '' ? $filtros['avancado_texto'] : 'aplicado');
         }
         return implode(' · ', $partes);
     }

@@ -18,8 +18,8 @@ import { buscarProduto, textoProduto } from "../../helpers/buscas/produto.js";
 
 const CHAVE_FILTROS = "lotes_montagem_filtros";
 const CHAVE_AVANCADO = "lotes_montagem_filtro_avancado";
-const PADRAO = () => ({ texto: "", situacao: "A", setor: "", produto: "", produto_texto: "", responsavel: "", tipo_data: "abertura", data_inicial: "", data_final: "" });
-const CAMPOS = ["situacao", "setor", "responsavel", "tipo_data", "data_inicial", "data_final"];
+const PADRAO = () => ({ texto: "", situacao: "A", automaticos: "", setor: "", produto: "", produto_texto: "", responsavel: "", tipo_data: "abertura", data_inicial: "", data_final: "" });
+const CAMPOS = ["situacao", "automaticos", "setor", "responsavel", "tipo_data", "data_inicial", "data_final"];
 let filtroAvancado = null;
 
 function lerFiltrosRapidos() {
@@ -61,6 +61,7 @@ function descreverFiltros(total) {
     const f = lerFiltros();
     const partes = [];
     partes.push(f.situacao ? `${$("#filtro_situacao option:selected").text().toLowerCase()}s` : "todas as situações");
+    if (f.automaticos) partes.push(f.automaticos === "S" ? "só os automáticos" : "com os automáticos");
     if (f.setor !== "") partes.push($("#filtro_setor option:selected").text());
     if (f.produto) partes.push($("#filtro_produto_texto").val());
     if (f.responsavel) partes.push(`responsável ${$("#filtro_responsavel option:selected").text()}`);

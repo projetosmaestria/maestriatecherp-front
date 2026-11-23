@@ -32,6 +32,7 @@ function preencher(g) {
     $("#ativo").prop("checked", g.ativo === "S");
     const qtd = Number(g.qtd_colaboradores) || 0;
     $("#qtd_colaboradores").text(qtd ? `${qtd.toLocaleString("pt-BR")} ${qtd === 1 ? "colaborador" : "colaboradores"}` : "Nenhum colaborador");
+    $("#qtd_colaboradores_barra").text(`(${qtd.toLocaleString("pt-BR")})`).data("qtd", qtd);
 }
 
 function coletar() {
@@ -57,7 +58,39 @@ function validar() {
     return false;
 }
 
+// "Permissões de Acesso" (407.06): grava só as permissões do grupo e, se marcado (só supervisor), copia para os colaboradores
+async function salvarPermissoes() {
+    const atualizar = $("#atualizar_colaboradores").is(":checked");
+    const qtd = Number($("#qtd_colaboradores_barra").data("qtd")) || 0;
+    if (atualizar) {
+        const confirma = await Swal.fire({
+            icon: "warning",
+            title: "Atualizar os colaboradores do grupo?",
+            html: `As permissões de acesso ${qtd === 1 ? "do colaborador" : `dos ${qtd.toLocaleString("pt-BR")} colaboradores`} deste grupo serão trocadas pelas permissões do grupo: o que só o colaborador tinha será retirado.`,
+            showCancelButton: true,
+            confirmButtonText: "Gravar e atualizar",
+            cancelButtonText: "Cancelar",
+        });
+        if (!confirma.isConfirmed) return;
+    }
+
+    const $botao = $("#btn_salvar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Salvando...');
+    const resultado = await api_requisicao("PUT", `/grupo_usuario/${$("#id").val()}/permissoes`, {
+        permissoes: get_permissoes_selecionadas(),
+        atualizar_colaboradores: atualizar,
+    });
+    if (!resultado.ok) {
+        $botao.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar permissões');
+        avisarErroApi(resultado, "Não foi possível gravar as permissões");
+        return;
+    }
+    alterado = false;
+    toastr["success"]((resultado.dados && resultado.dados.message) || "Permissões do grupo gravadas.", "Sucesso");
+    setTimeout(() => (location.href = urlBase() + "/general/user_groups"), 900);
+}
+
 async function salvar(modo) {
+    if (modo === "permissions") return salvarPermissoes();
     if (!validar()) return;
 
     const $botao = $("#btn_salvar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Salvando...');
@@ -181,6 +214,7 @@ export function iniciarFormulario(modo) {
             $("#form-grupo, #ativo").on("input change", () => (alterado = true));
             $("#btn_salvar").on("click", () => salvar(modo));
             $("#form-grupo").on("keydown", "#descricao", (e) => {
+                if (modo === "permissions") return;
                 if (e.key === "Enter") {
                     e.preventDefault();
                     salvar(modo);

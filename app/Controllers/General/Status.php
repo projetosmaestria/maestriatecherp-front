@@ -29,7 +29,9 @@ class Status extends BaseController
         'mostrar_lead'       => 'CRM: lead',
         'encerra_estrategia' => 'CRM: encerra estratégia',
     ];
-    private const ORDENACOES = ['codigo', 'descricao', 'ordem', 'situacao'];
+    // Campos de ordenação da listagem (as colunas calculadas escolhidas na grid também ordenam; a API confere pelo catálogo)
+    private const ORDENACOES = ['codigo', 'descricao', 'ordem', 'situacao', 'cor', 'data_cadastro', 'data_alteracao',
+        'exibir_em_orcamentos', 'exibir_em_pedidos', 'aprovar_ordem_servico', 'site', 'visivel_cliente_online'];
 
     // Cadastros > Colaboradores > Configurar Permissões > Venda e Faturamento > Cadastros > 1004 - Status
     private const PERMISSAO_CONSULTAR = '1004.01';
@@ -81,12 +83,17 @@ class Status extends BaseController
             return $negado;
         }
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
+        // Filtro avançado: escolha de campos e valores com busca (select2)
+        $this->styles[] = '/plugins/select2/css/select2.min.css';
+        $this->styles[] = '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css';
         array_unshift($this->scripts,
             '/plugins/datatables/jquery.dataTables.min.js',
             '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
             '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
             '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
-            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js'
+            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js',
+            '/plugins/select2/js/select2.full.min.js',
+            '/plugins/select2/js/i18n/pt-BR.js'
         );
         $this->scripts_m[] = '/dist/js/general/status/index.js';
         $this->context['usos'] = self::USOS;
@@ -122,7 +129,8 @@ class Status extends BaseController
 
     /**
      * Exporta os status com os mesmos filtros e ordem da listagem.
-     * GET general/status/exportar/{csv|xlsx|pdf}?texto=&situacao=&uso=&ordem=&direcao=
+     * GET general/status/exportar/{csv|xlsx|pdf}?texto=&situacao=&uso=&avancado=&avancado_texto=&colunas=&ordem=&direcao=
+     * XLSX e CSV seguem as colunas e a ordem da grid do usuário; o PDF mantém o layout do relatório.
      */
     public function exportar($formato = 'xlsx')
     {
@@ -138,13 +146,19 @@ class Status extends BaseController
             'texto'    => trim((string) $this->request->getGet('texto')),
             'situacao' => (string) ($this->request->getGet('situacao') ?? 'True'),
             'uso'      => array_key_exists((string) $this->request->getGet('uso'), self::USOS) ? (string) $this->request->getGet('uso') : '',
+            'avancado' => trim((string) $this->request->getGet('avancado')),
+            'avancado_texto' => trim((string) $this->request->getGet('avancado_texto')),
         ];
-        $ordem = in_array($this->request->getGet('ordem'), self::ORDENACOES, true) ? $this->request->getGet('ordem') : 'ordem';
+        // Ordem: os campos fixos ou uma das colunas escolhidas na grid (a API confere pelo catálogo)
+        $colunas = preg_match('/^[a-z_,]+$/', (string) $this->request->getGet('colunas')) ? (string) $this->request->getGet('colunas') : '';
+        $ordem = (string) $this->request->getGet('ordem');
+        $ordem = in_array($ordem, self::ORDENACOES, true) || in_array($ordem, explode(',', $colunas), true) ? $ordem : 'ordem';
         $direcao = $this->request->getGet('direcao') === 'desc' ? 'desc' : 'asc';
 
         $resposta = $this->curl->request('GET', 'status/', [
             'http_errors' => false,
-            'query' => [
+            'timeout' => 120,
+            'query' => array_filter(['avancado' => $filtros['avancado'], 'colunas' => $colunas], fn($v) => $v !== '') + [
                 'texto'    => $filtros['texto'],
                 'situacao' => $filtros['situacao'],
                 'uso'      => $filtros['uso'],
@@ -154,6 +168,10 @@ class Status extends BaseController
             ],
         ]);
         $dados = json_decode((string) $resposta->getBody());
+        // Filtro avançado inválido: a API explica o problema
+        if ($resposta->getStatusCode() === 422) {
+            return $this->response->setStatusCode(422)->setBody(strip_tags($dados->message ?? 'Filtro avançado inválido.') . ' Volte, ajuste o filtro e exporte de novo.');
+        }
         if ($resposta->getStatusCode() !== 200 || !isset($dados->data)) {
             return $this->response->setStatusCode(502)
                 ->setBody('Não foi possível gerar a exportação de status agora. Volte e tente novamente.');
@@ -179,6 +197,25 @@ class Status extends BaseController
                 ($s->situacao ?? '') === 'True' ? 'Ativo' : 'Inativo',
             ], $dados->data);
             return $exportacao->pdf($arquivo, 'Relação de status', $colunas, $linhas, $descricaoFiltros);
+        }
+
+        // Planilha e CSV com as colunas e a ordem que o usuário escolheu na grid
+        if ($colunas !== '') {
+            $linhas = $exportacao->linhasDasColunas('status', explode(',', $colunas), $dados->data, $colunasTexto, [
+                'codigo'   => fn($c) => [['Código', fn($s) => (int) $s->codigo, false]],
+                'status'   => fn($c) => [['Descrição', fn($s) => (string) $s->descricao, false]],
+                'cor'      => fn($c) => [['Cor (#RRGGBB)', fn($s) => self::corHex($s->cor), true]],
+                'usos'     => fn($c) => [[$c->rotulo, fn($s) => implode(', ', $this->usosMarcados($s)), false]],
+                'ativo'    => fn($c) => [[$c->rotulo, fn($s) => ($s->situacao ?? '') === 'True' ? 'Ativo' : 'Inativo', false]],
+                'contagem' => fn($c) => [[$c->rotulo, fn($s) => (int) ($s->{$c->dado} ?? 0), false]],
+                'data'     => fn($c) => [[$c->rotulo, fn($s) => self::data($s->{$c->dado} ?? null), false]],
+                'numero'   => fn($c) => [[$c->rotulo, fn($s) => isset($s->{$c->dado}) && $s->{$c->dado} !== '' ? (int) $s->{$c->dado} : '', false]],
+            ]);
+            if ($linhas) {
+                return $formato === 'csv'
+                    ? $exportacao->csv($arquivo, $linhas)
+                    : $exportacao->xlsx($arquivo, 'Status', $linhas, $descricaoFiltros, $colunasTexto, 'C2');
+            }
         }
 
         $linhas = [array_merge(['Código', 'Descrição', 'Cor (#RRGGBB)', 'Ordem', 'Situação'],
@@ -225,6 +262,9 @@ class Status extends BaseController
         }
         if ($filtros['texto'] !== '') {
             $partes[] = 'Busca: "' . $filtros['texto'] . '"';
+        }
+        if ($filtros['avancado'] !== '') {
+            $partes[] = 'Filtro avançado: ' . ($filtros['avancado_texto'] !== '' ? $filtros['avancado_texto'] : 'aplicado');
         }
         return implode(' · ', $partes);
     }

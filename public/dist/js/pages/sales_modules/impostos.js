@@ -64,8 +64,10 @@ function ratearDesconto(itens, descontoTotal) {
     if (!itens.length || Math.abs(resto) < 0.005) return itens;
     const base = itens.reduce((t, i) => t + (i.bruto - i.desconto), 0);
     if (base <= 0) return itens;
+    // Proporcional ao líquido de cada item sobre a diferença inteira (igual à API); a sobra fica no último
+    const diferenca = resto;
     itens.forEach((item, n) => {
-        const parte = n === itens.length - 1 ? resto : arred(resto * ((item.bruto - item.desconto) / base));
+        const parte = n === itens.length - 1 ? resto : arred(diferenca * ((item.bruto - item.desconto) / base));
         const aplicado = Math.max(-item.desconto, Math.min(parte, item.bruto - item.desconto));
         item.desconto = arred(item.desconto + aplicado);
         resto = arred(resto - aplicado);

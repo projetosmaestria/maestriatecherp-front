@@ -275,10 +275,21 @@ class Sales extends BaseController
         $url = 'pedido/imprimir/' . $sale_id . '/' . $config_id . '?whatsapp=' . ($whatsappOption ? 'true' : 'false');
 
         try {
-            $response = $client->request('GET', $url);
+            $response = $client->request('GET', $url, ['http_errors' => false]);
             $code = $response->getStatusCode();
             $reason = $response->getReasonPhrase();
             $body = $response->getBody();
+
+            // A API confere a visibilidade e a permissão de imprimir do desktop (017.09 / 019.08): sem ela, o aviso com
+            // o caminho da liberação (403) ou "não encontrado" (404), em vez da impressão
+            if (in_array($code, [403, 404], true)) {
+                $erro = json_decode((string) $body);
+                $mensagem = is_object($erro) && !empty($erro->message) ? strip_tags($erro->message, '<br><b><small>') : 'Registro de venda não encontrado.';
+                return '<div class="alert alert-' . ($code === 403 ? 'warning' : 'danger') . ' m-3">
+                    <h4><i class="fas fa-lock"></i> ' . ($code === 403 ? 'Acesso Negado' : 'Não encontrado') . '</h4>
+                    <p>' . $mensagem . '</p>
+                </div>';
+            }
 
             // A API retorna res.json(data) onde data é uma string HTML — chega como JSON string
             $decoded = json_decode($body);

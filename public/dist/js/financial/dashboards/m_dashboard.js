@@ -1,5 +1,28 @@
 import { api_get } from "../../helpers/api/get.js";
 
+// GET /contas_pagar exige a permissão 115.01 (Pagamentos > Consultar): sem ela a API responde 403 e o painel mostra o
+// aviso com o caminho da permissão (uma vez, no alto da tela) e o cadeado nos quadros do contas a pagar, em vez de
+// lista vazia ou valores zerados.
+const NEGADO = "HTTP error: 403";
+let avisoPagarMostrado = false;
+function negadoPagar(resposta) {
+  if (resposta !== NEGADO) return false;
+  if (!avisoPagarMostrado) {
+    avisoPagarMostrado = true;
+    fetch(api_url + "/contas_pagar/?limit=1", { headers: headers })
+      .then((r) => r.json())
+      .catch(() => null)
+      .then((d) => {
+        const caminho = (d && d.message) || "Você não tem permissão para consultar o contas a pagar (115.01).";
+        const aviso = $('<div class="alert alert-warning" role="status"><i class="fas fa-lock mr-1"></i> Os números do contas a pagar não aparecem: você não tem permissão para consultá-lo. <a href="#" class="alert-link">Ver o caminho da permissão</a></div>');
+        aviso.find("a").attr("data-sem-permissao", caminho);
+        $(".content .container-fluid").first().prepend(aviso);
+      });
+  }
+  return true;
+}
+const SEM_PERMISSAO_PAGAR = '<i class="fas fa-lock mr-1"></i> Sem permissão para ver o contas a pagar (115.01)';
+
 function showLoading() {
   const loading = document.getElementById("loading");
   if (loading) {
@@ -129,6 +152,7 @@ function loadCardsData() {
     })
   ])
   .then(([contasResponse, receberResponse, pagarResponse]) => {
+    if (negadoPagar(pagarResponse)) pagarResponse = { data: [] };
     // Processar dados das contas movimento
     if (contasResponse.data && contasResponse.data.length > 0) {
       let totalSaldoAnterior = 0;
@@ -629,6 +653,11 @@ function loadContasPagar(filial = "", dataDe = "", dataAte = "", projeto = "") {
     .then((response) => {
       const tbody = $("#contasPagarTable tbody");
       const footerTotal = $(".table-footer .valor-pagar");
+      if (negadoPagar(response)) {
+        tbody.html(`<tr><td colspan="4" class="text-center text-muted">${SEM_PERMISSAO_PAGAR}</td></tr>`);
+        footerTotal.text("—");
+        return;
+      }
 
       tbody.empty();
 
@@ -1048,7 +1077,7 @@ function loadCashFlowChart(filial = "", dataDe = "", dataAte = "") {
             return {
               contas: contasResponse.data || [],
               contasReceber: receberResponse.data || [],
-              contasPagar: pagarResponse.data || [],
+              contasPagar: negadoPagar(pagarResponse) ? [] : pagarResponse.data || [],
               chequesReceber: chequeReceberResponse.data || [],
               chequesPagar: chequePagarResponse.data || [],
               cartoesReceber: cartaoReceberResponse.data || [],
@@ -1452,6 +1481,11 @@ function loadExpensePieChart(filial = "", dataDe = "", dataAte = "", projeto = "
 
   api_get("/contas_pagar/", params)
     .then((response) => {
+      if (negadoPagar(response)) {
+        if (loading.parentNode) loading.parentNode.removeChild(loading);
+        $(canvas).before(`<div class="text-center text-muted p-4">${SEM_PERMISSAO_PAGAR}</div>`);
+        return;
+      }
       if (!response.data || response.data.length === 0) {
         throw new Error("Nenhuma conta a pagar encontrada");
       }

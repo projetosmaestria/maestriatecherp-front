@@ -92,11 +92,12 @@ async function Salvar(){
 
     // Itens marcados: desconto do item = quantidade × unitário − total da linha (a coluna de desconto do checklist já é
     // a do item; antes o cálculo multiplicava de novo pela quantidade). Os impostos não vão: a API recalcula na gravação.
+    // Sem "complemento": mandar "" apagava o complemento do serviço lançado no desktop (a API mantém o gravado)
     let produtos = lerItens('produtos').map((p) => ({
-        sequencia: p.sequencia, produto: p.codigo, quantidade: p.quantidade, unitario: p.unitario, desconto: p.desconto, complemento: '',
+        sequencia: p.sequencia, produto: p.codigo, quantidade: p.quantidade, unitario: p.unitario, desconto: p.desconto,
     }))
     let servicos = lerItens('servicos').map((s) => ({
-        servico: s.codigo, sequencia: s.sequencia, quantidade: s.quantidade, unitario: s.unitario, desconto: s.desconto, complemento: '',
+        servico: s.codigo, sequencia: s.sequencia, quantidade: s.quantidade, unitario: s.unitario, desconto: s.desconto,
     }))
 
     let parcelas_seq = $('.parcelas_seq')

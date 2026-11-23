@@ -6,7 +6,7 @@ import { escapar, base, moeda } from "../../../helpers/acoes_registro.js";
 import { buscarProduto } from "../../../helpers/buscas/produto.js";
 import { buscarColaborador, nomeColaborador } from "../../../helpers/buscas/colaborador.js";
 import { menuAcoes, ligarAcoes, finalizar, avisarErro, mostrarMovimentacao } from "../utils/acoes.js";
-import { seloSituacao, qtd, dataBr } from "../utils/listagem.js";
+import { seloSituacao, seloAutomatico, qtd, dataBr } from "../utils/listagem.js";
 import { abrirTrazerNecessidades, CHAVE_LOTE } from "../../assembly_needs/utils/lote.js";
 
 /*
@@ -455,13 +455,14 @@ async function iniciarVisualizacao() {
     const d = r.dados;
     const produzido = d.produtos.reduce((t, p) => t + p.produzido, 0);
     $("#lote_subtitulo").text(Number(d.origem) ? `${d.setor_nome || ""}${d.filial ? ` · empresa ${d.filial}` : ""}` : "Sem setor (lote automático do faturamento)");
-    $("#selos_lote").html(seloSituacao(d.situacao));
+    $("#selos_lote").html(seloSituacao(d.situacao) + seloAutomatico(d));
     const avisos = {
         A: produzido > 0
             ? "Aberto, com produção parcial (feita pelo SAX desktop): ao finalizar, só o que falta produzir é movimentado."
             : "Aberto: o estoque ainda não foi movimentado. Finalize para dar entrada nos produtos montados e baixar os componentes.",
         F: `Finalizado em ${dataBr(d.data_fechamento)} ${escapar(d.hora_fechamento || "")}: o estoque já foi movimentado. Para alterar, reabra o lote (a reabertura não estorna o estoque).`,
     };
+    if (d.automatico) avisos[d.situacao] = `Lote gerado automaticamente (${escapar(d.automatico_origem || "rotina automática")}): pela tela ele pode ser consultado e impresso, mas não alterado, finalizado, reaberto nem excluído — quem faz isso é a rotina que o criou.`;
     if (avisos[d.situacao]) $("#aviso_situacao").removeClass("d-none").html(avisos[d.situacao]);
     $("#dados_lote").html(`<div class="row">
         ${campo("Nº do lote", `<span class="grid-numero">${escapar(d.codigo)}</span>`)}

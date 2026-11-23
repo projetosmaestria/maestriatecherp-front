@@ -2,11 +2,16 @@ import { api_get } from "../../../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
 import { formatarValor, prioridadeColuna } from "../../../helpers/colunas_grid.js";
+import { botaoMaisAcoes } from "../../../helpers/acoes_registro.js";
+import { itensMenu } from "./acoes.js";
 
 /*
- * Grid da listagem de Projetos (obras), com as colunas escolhidas pelo usuário (GET /grid_preferencia/projetos).
+ * Grid da listagem de Projetos, com as colunas escolhidas pelo usuário (GET /grid_preferencia/projetos).
  * O general/projects/utils/datatable.js continua sendo o modal antigo usado por outras telas e não é alterado por esta tela.
  */
+
+// Rota da tela conforme o menu usado: financial/projects ou project/projects (módulo Projetos)
+const rotaTela = () => $(".tela[data-rota]").first().data("rota") || "financial/projects";
 
 const textoValido = (t) => (/[\p{L}\p{N}]/u.test(String(t ?? "")) ? String(t).trim() : "");
 
@@ -15,20 +20,21 @@ function escapar(texto) {
 }
 
 function colunaAcoes(r) {
-    const base = window.base_url || "";
+    const base = `${window.base_url || ""}/${rotaTela()}`;
     // Sem a permissão Alterar (1023.03) o clique mostra o aviso em vez de abrir a tela
     return `
         <div class="btn-group">
-            <a href="${base}/financial/projects/view/${r.id_projeto}" class="btn btn-sm btn-light border">Ver</a>
-            <a ${linkPermitido(`${base}/financial/projects/edit/${r.id_projeto}`, "alterar")} class="btn btn-sm btn-light border" title="Editar"><i class="fas fa-pen"></i></a>
+            <a href="${base}/view/${r.id_projeto}" class="btn btn-sm btn-light border">Ver</a>
+            ${botaoMaisAcoes(itensMenu(r))}
+            <a ${linkPermitido(`${base}/edit/${r.id_projeto}`, "alterar")} class="btn btn-sm btn-light border" title="Editar"><i class="fas fa-pen"></i></a>
         </div>`;
 }
 
 // Desenho das colunas próprias da tela (pelo tipo do catálogo); as demais usam formatarValor()
 const DESENHOS = {
-    // Descrição em destaque com o cliente abaixo
+    // Descrição em destaque com o status e o cliente abaixo
     projeto: (r) => `<div class="grid-titulo">${escapar(r.descricao)}</div>`
-        + (Number(r.lig_id_cliente) > 0 && textoValido(r.nome_cliente) ? `<div class="grid-subtitulo">${escapar(textoValido(r.nome_cliente))}</div>` : ""),
+        + `<div class="grid-subtitulo">${[textoValido(r.nome_status), Number(r.lig_id_cliente) > 0 ? textoValido(r.nome_cliente) : ""].filter(Boolean).map(escapar).join(" · ")}</div>`,
     situacao: (r) => (r.ativo === "N" ? '<span class="badge badge-secondary">Inativo</span>' : '<span class="badge badge-success">Ativo</span>'),
 };
 // Colunas principais são as últimas a ir para o "+"; as demais seguem a ordem escolhida (prioridadeColuna)
@@ -126,4 +132,4 @@ function criarListagem({ getFiltros, aoCarregar, colunas }) {
     return { tabela, ordenacao };
 }
 
-export { criarListagem, escapar };
+export { criarListagem, escapar, rotaTela };

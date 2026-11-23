@@ -1,199 +1,112 @@
 <?= $this->extend('templates/admin_template') ?>
 
 <?= $this->section('content') ?>
-  <div class="content-header">
-    <div class="container-fluid">
-      <div class="row mb-2">
-        <div class="col-sm-6">
-          <h1 class="m-0">Área de Endereçamento</h1>
-        </div><!-- /.col -->
-        <div class="col-sm-6">
-          <ol class="breadcrumb float-sm-right">
-            <li class="breadcrumb-item"><a href="#">Home</a></li>
-            <li class="breadcrumb-item">Endereçamento</li>
-            <li class="breadcrumb-item active"><?= ($method == "create") ? 'Criar' : (($method == "edit") ? 'Editar' : 'Visualizar') ?> Área</li>
-          </ol>
-        </div><!-- /.col -->
-      </div><!-- /.row -->
-    </div><!-- /.container-fluid -->
-  </div>
-  <!-- /.content-header -->
+<?php
+$leitura = $method == 'view';
+$bloqueio = $leitura ? 'disabled' : '';
+$titulo = ['create' => 'Nova área de endereçamento', 'edit' => 'Editar área de endereçamento', 'view' => 'Área de endereçamento'][$method] ?? 'Área de endereçamento';
+?>
 
-  <!-- Main content -->
-  <div class="content">
+<div class="content-header">
     <div class="container-fluid">
-      <div class="row">
-        <div class="col-12">
-          <div class="card">
-            <?php if($method == "create" || $method == "edit"): ?>
-              <form method="post">
+        <div class="tela-cabecalho">
+            <div>
+                <h1><?= $titulo ?><?= isset($id) ? ' <small class="text-muted">nº ' . esc($id) . '</small>' : '' ?></h1>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="content tela" <?= bloqueio_permissao('1039.01', 'data-aviso-enderecos') ?> <?= bloqueio_permissao('1041.01', 'data-aviso-setores') ?>>
+    <div class="container-fluid">
+        <form id="form-area" novalidate onsubmit="return false">
+            <?php if ($method == 'view' || $method == 'edit'): ?>
+                <input type="hidden" name="id" id="id" value="<?= esc($id) ?>">
             <?php endif ?>
-            <?php if($method == "view" || $method == "edit"): ?>
-              <input type="hidden" name="id" id="id" value="<?= $id ?>">
+
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Identificação</h2></div>
+                <div class="card-body pb-1">
+                    <div class="row">
+                        <div class="col-12 col-md-6">
+                            <div class="form-group">
+                                <label for="descricao" class="obrigatorio">Descrição</label>
+                                <input type="text" class="form-control" id="descricao" name="descricao" maxlength="100" autocomplete="off" placeholder="Ex.: Depósito – porta-paletes" <?= $bloqueio ?>>
+                                <div class="ajuda">Não pode repetir no mesmo setor de estoque.</div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <div class="form-group">
+                                <label for="setor_id" class="obrigatorio">Setor de estoque</label>
+                                <select class="form-control" id="setor_id" name="setor_id" <?= $bloqueio ?>>
+                                    <option value="">Selecione</option>
+                                </select>
+                                <div class="ajuda" id="ajuda_setor">O saldo dos produtos nos endereços desta área é o deste setor de estoque.</div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <div class="form-group">
+                                <label for="empresa_nome">Empresa</label>
+                                <input type="text" class="form-control" id="empresa_nome" readonly tabindex="-1">
+                                <div class="ajuda">Vem do setor de estoque escolhido; os setores e endereços da área ficam nesta empresa.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Regras</h2></div>
+                <div class="card-body pb-1">
+                    <div class="row">
+                        <div class="col-12 col-md-6">
+                            <div class="form-group">
+                                <div class="custom-control custom-switch">
+                                    <input type="checkbox" class="custom-control-input" id="exige_qtd_min_max" name="exige_qtd_min_max" <?= $bloqueio ?>>
+                                    <label class="custom-control-label" for="exige_qtd_min_max">Exigir quantidade mínima e máxima</label>
+                                </div>
+                                <div class="ajuda">Ao incluir ou alterar um produto num endereço desta área, o mínimo e o máximo passam a ser obrigatórios.</div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <div class="form-group">
+                                <div class="custom-control custom-switch">
+                                    <input type="checkbox" class="custom-control-input" id="ativo" name="ativo" checked <?= $bloqueio ?>>
+                                    <label class="custom-control-label" for="ativo">Área ativa</label>
+                                </div>
+                                <div class="ajuda">Área inativa não pode receber novos setores nem endereços. Inativar não inativa os setores e endereços que ela já tem.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <?php if ($method != 'create'): ?>
+                        <div class="row" id="uso_area">
+                            <div class="col-12">
+                                <p class="mb-2">
+                                    <span id="uso_setores" class="mr-3"></span>
+                                    <span id="uso_enderecos"></span>
+                                </p>
+                            </div>
+                        </div>
+                    <?php endif ?>
+                </div>
+            </div>
+
+            <?php if ($method != 'create'): ?>
+                <div class="secoes-recolhiveis">
+                    <?= $this->include('includes/historico_alteracoes') ?>
+                </div>
             <?php endif ?>
-              <div class="card-body">
-                <div class="form-group">
-                  <input type="checkbox" name="ativo" checked data-bootstrap-switch data-on-text="Ativo" data-off-text="Inativo" <?= ($method == "view") ? 'disabled' : '' ?>>
-                </div>
-                <div class="row">
-                  <div class="col-sm-6">
-                    <div class="form-group">
-                      <label for="filial">Empresa <span class="text-danger font-weight-bold">*</span></label>
-                      <div class="row">
-                          <div class="col-sm-2" hidden>
-                              <div class="input-group">
-                                  <input type="text" id="filial_id" class="form-control" name="filial_id" value="" required>
-                                  <div id="filial_spin" class="input-group-append" style="display:none">
-                                      <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
-                                  </div>
-                              </div>
-                          </div>
-                          <div class="col-sm-12">
-                              <div class="input-group">
-                                  <span class="form-control span_input" id="filial"></span>
-                                  <div class="input-group-append">
-                                      <button type="button" id="filial_btn" class="btn btn-default" <?= ($method == "view") ? 'disabled' : '' ?>>
-                                          <i class="fa fa-search"></i>
-                                      </button>
-                                  </div>
-                              </div>
-                          </div>
-                      </div>
-                      <p id="empresa_p" class="text-danger"></p>
-                      <div class="invalid-feedback">Por favor preencha o campo!</div>
-                    </div>
-                  </div>
-                  <div class="col-sm-6">
-                    <div class="form-group">
-                      <label for="setor">Setor de estoque <span class="text-danger font-weight-bold">*</span></label>
-                      <div class="row">
-                          <div class="col-sm-2" hidden>
-                              <div class="input-group">
-                                  <input type="text" id="setor_id" name="setor_id" class="form-control" value="" required>
-                                  <div id="setor_spin" class="input-group-append" style="display:none">
-                                      <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
-                                  </div>
-                              </div>
-                          </div>
-                          <div class="col-sm-12">
-                              <div class="input-group">
-                                  <span class="form-control span_input" id="setor"></span>
-                                  <div class="input-group-append">
-                                      <button type="button" id="setor_btn" class="btn btn-default" <?= ($method == "view") ? 'disabled' : '' ?>>
-                                          <i class="fa fa-search"></i>
-                                      </button>
-                                  </div>
-                              </div>
-                          </div>
-                      </div>
-                      <p id="setor_p" class="text-danger"></p>
-                      <div class="invalid-feedback">Por favor preencha o campo!</div>
-                    </div>
-                  </div>
-                </div>
-                
-                <div class="row">
-                  <div class="col-sm-8">
-                    <div class="form-group">
-                      <label for="descricao">Descrição <span class="text-danger font-weight-bold">*</span></label>
-                      <input type="text" class="form-control" name="descricao" value="" required <?= ($method == "view") ? 'disabled' : '' ?>>
-                    </div>
-                  </div>
-                  <div class="col-sm-4">
-                    <div class="form-group">
-                      <label for="exige_qtd_min_max">Informar quantidade mínima e máxima?</label>
-                      <select name="exige_qtd_min_max" id="exige_qtd_min_max" class="form-control" <?= ($method == "view") ? 'disabled' : '' ?>>
-                        <option value="S">Sim</option>
-                        <option value="N" selected>Não</option>
-                      </select>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div class="card-footer">
-                <?php if($method == "create" || $method == "edit"): ?>
-                  <button type="submit" class="btn btn-primary btnSave">Salvar</button>
+
+            <div class="barra-acoes">
+                <?php if ($leitura): ?>
+                    <a href="<?= base_url('purchase/addressing_area') ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i> Voltar</a>
+                    <a <?= bloqueio_permissao('1040.03') ?> href="<?= base_url('purchase/addressing_area/edit/' . $id) ?>" class="btn btn-primary"><i class="fas fa-pen mr-1"></i> Editar</a>
+                <?php else: ?>
+                    <a href="<?= base_url('purchase/addressing_area') ?>" class="btn btn-outline-secondary">Cancelar</a>
+                    <button type="button" id="btn_salvar" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Salvar</button>
                 <?php endif ?>
-                <a href="javascript:window.history.go(-1);" class="btn btn-default">Voltar</a>
-              </div>
-            <?php if($method == "create" || $method == "edit"): ?>
-              </form>
-            <?php endif ?>
-          </div>
-          <!-- /.card -->
-        </div>
-        <!-- /.col -->
-      </div>
-      <!-- /.row -->
-    </div>
-    <!-- /.container-fluid -->
-  </div>
-  <!-- /.container -->
-
-<!-- Empresas -->
-<div class="modal fade" id="modal-empresa" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-xl" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Empresas</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
             </div>
-            <div class="modal-body">
-                <table id="datatable-empresa" class="table" style="cursor:pointer; width: 100%;">
-                    <thead>
-                        <tr>
-                            <th>Código</th>
-                            <th>Razão social</th>
-                            <th>Nome fantasía</th>
-                            <th>CPF/CNPJ</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                    </tbody>
-                </table>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
-            </div>
-        </div>
+        </form>
     </div>
 </div>
-
-<!-- Setor de estoque -->
-<div class="modal fade" id="modal-setEstoque" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-xl" role="document">
-        <div class="modal-content">
-            <div class="overlay d-none">
-                <i class="fas fa-3x fa-sync fa-spin"></i>
-            </div>
-            <div class="modal-header">
-                <h5 class="modal-title">Setor de Estoque</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <table id="datatable-dt_setEstoque" class="table" style="cursor:pointer; width: 100%;">
-                    <thead>
-                        <tr>
-                            <th>Cód.</th>
-                            <th>Filial</th>
-                            <th>Descrição</th>
-                            <th>Data Cadastro</th>
-                            <th>Ativo</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                    </tbody>
-                </table>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
-            </div>
-        </div>
-    </div>
-</div>
-
 <?= $this->endSection() ?>

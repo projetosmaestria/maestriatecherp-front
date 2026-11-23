@@ -49,6 +49,15 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('separation_occurrences', 'Separation_occurrences::index');
         $routes->get('separation_occurrences/exportar/(:alpha)', 'Separation_occurrences::exportar/$1');
 
+        // Comissões > Gerenciador de comissões (API /comissao_gerenciador)
+        $routes->get('commissions', 'Commissions::index');
+        $routes->get('commissions/exportar/(:alpha)', 'Commissions::exportar/$1');
+
+        // Ocorrências de entrega (arquivo OCOREN das transportadoras; API /ocorrencias_entrega)
+        $routes->get('delivery_occurrences', 'Delivery_occurrences::index');
+        $routes->get('delivery_occurrences/exportar/(:alpha)', 'Delivery_occurrences::exportar/$1');
+        $routes->get('delivery_occurrences/relatorio/(:alpha)', 'Delivery_occurrences::relatorio/$1');
+
         $routes->get('mdfe', 'Mdfe::index');
         $routes->get('mdfe/view/(:num)', 'Mdfe::view/$1');
         $routes->get('mdfe/exportar/(:alpha)', 'Mdfe::exportar/$1');
@@ -280,6 +289,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('user_groups/create', 'User_groups::create');
         $routes->get('user_groups/edit/(:num)', 'User_groups::edit/$1');
         $routes->get('user_groups/view/(:num)', 'User_groups::view/$1');
+        $routes->get('user_groups/permissions/(:num)', 'User_groups::permissions/$1');
         $routes->get('user_groups/exportar/(:alpha)', 'User_groups::exportar/$1');
 
         $routes->get('collaborators', 'Collaborators::index');
@@ -504,7 +514,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('costs_center/view/(:num)', 'Costs_center::view/$1');
         $routes->get('costs_center/exportar/(:alpha)', 'Costs_center::exportar/$1');
 
-        // Financeiro > Cadastros > Projetos (obras) (1023)
+        // Financeiro > Cadastros > Projetos (1023); também em project/projects (módulo 7)
         $routes->get('projects', 'Projects::index');
         $routes->get('projects/create', 'Projects::create');
         $routes->get('projects/edit/(:num)', 'Projects::edit/$1');
@@ -612,6 +622,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('receipts/view/(:num)', 'Receipts::view/$1');
         $routes->get('receipts/exportar/(:alpha)', 'Receipts::exportar/$1');
         $routes->get('receipts/recibo/(:num)', 'Receipts::recibo/$1');
+        // Contas a receber > Alteração dinâmica (153): a listagem com o painel da alteração aberto
+        $routes->get('receipts/alteracao_dinamica', 'Receipts::alteracaoDinamica');
 
         // Recebimentos > Cobranças (113): carta de cobrança, 2ª via do boleto, duplicata, recibo e tipo de recebimento (API /cobranca)
         $routes->get('collections', 'Collections::index');
@@ -855,18 +867,19 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('addressing/create', 'Addressing::create');
         $routes->get('addressing/edit/(:num)', 'Addressing::edit/$1');
         $routes->get('addressing/view/(:num)', 'Addressing::view/$1');
-        $routes->get('addressing/link_product', 'Addressing::linkProduct');
-        $routes->get('addressing/link_product_req', 'Addressing::link_product_req');
+        $routes->get('addressing/exportar/(:alpha)', 'Addressing::exportar/$1');
 
         $routes->get('addressing_area', 'Addressing_area::index');
         $routes->get('addressing_area/create', 'Addressing_area::create');
         $routes->get('addressing_area/edit/(:num)', 'Addressing_area::edit/$1');
         $routes->get('addressing_area/view/(:num)', 'Addressing_area::view/$1');
+        $routes->get('addressing_area/exportar/(:alpha)', 'Addressing_area::exportar/$1');
 
         $routes->get('addressing_sector', 'Addressing_sector::index');
         $routes->get('addressing_sector/create', 'Addressing_sector::create');
         $routes->get('addressing_sector/edit/(:num)', 'Addressing_sector::edit/$1');
         $routes->get('addressing_sector/view/(:num)', 'Addressing_sector::view/$1');
+        $routes->get('addressing_sector/exportar/(:alpha)', 'Addressing_sector::exportar/$1');
     });
 
     $routes->group('param', ["namespace" => "App\Controllers\Param"], function($routes) {
@@ -910,6 +923,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('integracoes/xkeychat/envios', 'Xkeychat::envios');
         $routes->get('integracoes/xkeychat/envios/exportar/(:alpha)', 'Xkeychat::exportar/$1');
         $routes->get('integracoes/xkeychat/(:num)', 'Xkeychat::index/$1');
+        $routes->get('integracoes/magento2', 'Magento2::index');
+        $routes->get('integracoes/magento2/pedidos', 'Magento2::pedidos');
+        $routes->get('integracoes/magento2/pedidos/exportar/(:alpha)', 'Magento2::exportar/$1');
+        $routes->get('integracoes/magento2/(:num)', 'Magento2::index/$1');
     });
 
     $routes->group('ppcp', ["namespace" => "App\Controllers\Ppcp"], function($routes) {
@@ -945,6 +962,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('production_orders/duplicate/(:num)', 'ProductionOrders::duplicate/$1');
         $routes->get('production_orders/exportar/(:alpha)', 'ProductionOrders::exportar/$1');
         $routes->get('production_orders/relatorio/(:num)', 'ProductionOrders::relatorio/$1');
+        // PPCP > Ajuste de empenho (1038): tela de operação por OP, sem listagem própria (menu abre a busca de OP);
+        // empenho/(:num) é o mesmo destino, usado pelo link do Log de usuário (tela + código do registro)
+        $routes->get('production_orders/empenho', 'AllocationAdjustment::buscar');
+        $routes->get('production_orders/(:num)/empenho', 'AllocationAdjustment::index/$1');
+        $routes->get('production_orders/empenho/(:num)', 'AllocationAdjustment::index/$1');
+        $routes->get('production_orders/empenho/relatorio/(:num)', 'AllocationAdjustment::relatorio/$1');
         // PPCP > Previsão de carregamento (1028, recurso exclusivo: Config\Empresas 'previsao_carregamento')
         $routes->get('loading_forecast', 'LoadingForecast::index');
         $routes->get('loading_forecast/exportar/carregamento/xlsx', 'LoadingForecast::planilhaCarregamento');
@@ -966,7 +989,27 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
 
     $routes->group('project', ["namespace" => "App\Controllers\Project"], function($routes) {
         $routes->get('home', 'ProjectDashboard::index');
-        $routes->get('project_dashboard', 'ProjectDashboard::index');
+        // Endereço antigo da tela inicial: redireciona para project/home
+        $routes->get('project_dashboard', 'ProjectDashboard::antiga');
+        // Consultas > Resumo dos projetos (TFRM_ConsultaResumoProjeto do desktop)
+        $routes->get('projects_summary', 'ProjectsSummary::index');
+        $routes->get('projects_summary/exportar/(:alpha)', 'ProjectsSummary::exportar/$1');
+        // Consultas > Painel do projeto: um projeto por vez (?projeto=ID&inicio=&fim=&empresa=), GET /projeto/:id/analise
+        $routes->get('project_panel', 'ProjectPanel::index');
+        // Exportação do painel: relatório do projeto em PDF e planilha XLSX (1023.05; substitui o Relatório de projetos do desktop)
+        $routes->get('project_panel/exportar/(:alpha)', 'ProjectPanel::exportar/$1');
+
+        // Projetos (1023) e Atividades (1033) no menu do módulo Projetos (7): os mesmos controllers do Financeiro
+        $routes->get('projects', '\App\Controllers\Financial\Projects::index');
+        $routes->get('projects/create', '\App\Controllers\Financial\Projects::create');
+        $routes->get('projects/edit/(:num)', '\App\Controllers\Financial\Projects::edit/$1');
+        $routes->get('projects/view/(:num)', '\App\Controllers\Financial\Projects::view/$1');
+        $routes->get('projects/exportar/(:alpha)', '\App\Controllers\Financial\Projects::exportar/$1');
+        $routes->get('project_activities', '\App\Controllers\Financial\ProjectActivities::index');
+        $routes->get('project_activities/create', '\App\Controllers\Financial\ProjectActivities::create');
+        $routes->get('project_activities/edit/(:num)', '\App\Controllers\Financial\ProjectActivities::edit/$1');
+        $routes->get('project_activities/view/(:num)', '\App\Controllers\Financial\ProjectActivities::view/$1');
+        $routes->get('project_activities/exportar/(:alpha)', '\App\Controllers\Financial\ProjectActivities::exportar/$1');
     });
 
     $routes->group('crm', ["namespace" => "App\Controllers\Crm"], function($routes) {
@@ -1049,6 +1092,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('lease_orders/edit/(:num)', 'Lease_orders::edit/$1');
         $routes->get('lease_orders/view/(:num)', 'Lease_orders::view/$1');
         $routes->get('lease_orders/exportar/(:alpha)', 'Lease_orders::exportar/$1');
+        $routes->get('transfer_orders', 'Transfer_orders::index');
+        $routes->get('transfer_orders/create', 'Transfer_orders::create');
+        $routes->get('transfer_orders/edit/(:num)', 'Transfer_orders::edit/$1');
+        $routes->get('transfer_orders/view/(:num)', 'Transfer_orders::view/$1');
+        $routes->get('transfer_orders/exportar/(:alpha)', 'Transfer_orders::exportar/$1');
         $routes->get('lease_extras/exportar/(:alpha)', 'Lease_extras::exportar/$1');
         $routes->get('expired_leases', 'Expired_leases::index');
         $routes->get('expired_leases/exportar/(:alpha)', 'Expired_leases::exportar/$1');

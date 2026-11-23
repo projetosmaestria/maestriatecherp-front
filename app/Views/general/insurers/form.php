@@ -31,7 +31,7 @@ $titulo = ['create' => 'Nova seguradora', 'edit' => 'Editar seguradora', 'view' 
                         <div class="col-12 col-lg-6">
                             <div class="form-group">
                                 <label for="nome" class="obrigatorio">Nome</label>
-                                <input type="text" class="form-control text-uppercase" id="nome" name="nome" maxlength="100" autocomplete="off" <?= $bloqueio ?>>
+                                <input type="text" class="form-control" id="nome" name="nome" maxlength="100" autocomplete="off" <?= $bloqueio ?>>
                                 <div class="ajuda">Não pode repetir o de outra seguradora.</div>
                             </div>
                         </div>
@@ -61,7 +61,7 @@ $titulo = ['create' => 'Nova seguradora', 'edit' => 'Editar seguradora', 'view' 
                         <div class="col-12 col-lg-6">
                             <div class="form-group">
                                 <label for="nome_responsavel">Nome</label>
-                                <input type="text" class="form-control text-uppercase" id="nome_responsavel" name="nome_responsavel" maxlength="100" autocomplete="off" <?= $bloqueio ?>>
+                                <input type="text" class="form-control" id="nome_responsavel" name="nome_responsavel" maxlength="100" autocomplete="off" <?= $bloqueio ?>>
                             </div>
                         </div>
                         <div class="col-12 col-md-6 col-lg-3">

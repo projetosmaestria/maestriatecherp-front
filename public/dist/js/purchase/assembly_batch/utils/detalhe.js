@@ -2,7 +2,7 @@ import { criarPainelDetalhe } from "../../../helpers/painel_detalhe.js";
 import { rodapePrevia, escapar, base } from "../../../helpers/acoes_registro.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
 import { menuAcoes, carregarLote } from "./acoes.js";
-import { registros, qtd, dataBr, seloSituacao } from "./listagem.js";
+import { registros, qtd, dataBr, seloSituacao, seloAutomatico } from "./listagem.js";
 
 /*
  * Prévia do lote na listagem (GET /lote_montagem/:codigo/resumo): situação, datas, setor/empresa, usuário,
@@ -34,7 +34,8 @@ function desenhar(d) {
     const entradas = (d.movimentos || []).filter((m) => m.ent_sai === "E").length;
     const saidas = (d.movimentos || []).length - entradas;
     const corpo = [
-        `<div class="mb-2">${seloSituacao(d.situacao)}${!Number(d.origem) ? ' <span class="badge badge-light border">automático do faturamento</span>' : ""}</div>`,
+        `<div class="mb-2">${seloSituacao(d.situacao)}${seloAutomatico(d)}${!Number(d.origem) ? ' <span class="badge badge-light border">automático do faturamento</span>' : ""}</div>`,
+        d.automatico ? `<div class="ajuda mb-2">Gerado automaticamente (${escapar(d.automatico_origem || "rotina automática")}): pela tela ele pode ser consultado e impresso; quem altera, finaliza e estorna é a rotina que o criou.</div>` : "",
         bloco("Lote", [
             linha("Abertura", `${dataBr(d.data_abertura)} ${escapar(d.hora_abertura || "")}`),
             d.data_fechamento ? linha("Finalização", `${dataBr(d.data_fechamento)} ${escapar(d.hora_fechamento || "")}`) : "",
