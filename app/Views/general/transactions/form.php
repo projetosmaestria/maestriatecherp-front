@@ -43,26 +43,33 @@ $busca = function (string $campo, string $rotulo, string $placeholder, bool $obr
             <?php endif ?>
 
             <?php if ($method == 'create'): ?>
-                <!-- Modelo: a transação nova copia todas as configurações dele -->
+                <!-- Como criar: copiando uma transação modelo ou em branco (padrões do SAX desktop) -->
                 <div class="card">
-                    <div class="card-header"><h2 class="card-title">Transação modelo</h2></div>
+                    <div class="card-header"><h2 class="card-title">Como criar</h2></div>
                     <div class="card-body pb-1">
                         <div class="row">
                             <div class="col-12 col-md-4">
                                 <div class="form-group">
-                                    <label for="filial_modelo">Filial</label>
+                                    <label for="filial_modelo" class="obrigatorio">Empresa</label>
                                     <select class="form-control" id="filial_modelo"><option value="">Carregando...</option></select>
                                 </div>
                             </div>
-                            <div class="col-12 col-md-8"><?= $busca('duplicar_de', 'Copiar as configurações de', 'Escolha a transação modelo', true, 'A nova transação herda todas as configurações fiscais, financeiras e de estoque do modelo, as relações de CFOP e os grupos de serviço (as liberações por colaborador não são copiadas); as configurações que não aparecem nesta tela são ajustadas no SAX desktop.') ?></div>
+                            <div class="col-12 col-md-8">
+                                <div class="form-group">
+                                    <label for="modo_criacao">Começar</label>
+                                    <select class="form-control" id="modo_criacao" data-segmentos>
+                                        <option value="modelo" data-rotulo="De um modelo">A partir de uma transação modelo</option>
+                                        <option value="branco" data-rotulo="Em branco">Em branco</option>
+                                    </select>
+                                    <div class="ajuda">Em branco, a transação começa com os valores iniciais do SAX desktop (tipo Venda).</div>
+                                </div>
+                            </div>
+                            <div class="col-12" id="bloco_modelo"><?= $busca('duplicar_de', 'Copiar as configurações de', 'Escolha a transação modelo', true, 'A nova transação herda todas as configurações do modelo, as relações de CFOP e os grupos de serviço (as liberações por colaborador não são copiadas); depois é só ajustar o que muda abaixo.') ?></div>
                         </div>
                     </div>
                 </div>
             <?php else: ?>
-                <div class="alert alert-light border mb-3">
-                    <i class="fas fa-info-circle text-primary mr-1"></i>
-                    Pelo SAX Web você altera os dados principais da transação. As demais configurações (tributos, CFOPs, custos, estoque, comissão…) aparecem em "Todas as configurações" e continuam sendo alteradas no SAX desktop.
-                </div>
+                <div class="alert alert-warning d-none" id="aviso_uso" role="status"></div>
             <?php endif ?>
 
             <!-- Identificação -->
@@ -73,9 +80,9 @@ $busca = function (string $campo, string $rotulo, string $placeholder, bool $obr
                         <?php if ($method != 'create'): ?>
                             <div class="col-12 col-md-4">
                                 <div class="form-group">
-                                    <label>Filial</label>
+                                    <label>Empresa</label>
                                     <div class="form-control-plaintext" id="filial_texto">—</div>
-                                    <div class="ajuda">A filial e o código não mudam depois do cadastro.</div>
+                                    <div class="ajuda">A empresa e o código não mudam depois do cadastro.</div>
                                 </div>
                             </div>
                         <?php endif ?>
@@ -83,6 +90,7 @@ $busca = function (string $campo, string $rotulo, string $placeholder, bool $obr
                             <div class="form-group">
                                 <label for="nome" class="obrigatorio">Nome</label>
                                 <input type="text" class="form-control" id="nome" name="nome" maxlength="50" autocomplete="off" <?= $bloqueio ?>>
+                                <div class="ajuda">Único na empresa.</div>
                             </div>
                         </div>
                         <div class="col-12">
@@ -95,18 +103,19 @@ $busca = function (string $campo, string $rotulo, string $placeholder, bool $obr
                         <div class="col-12 col-md-4">
                             <div class="form-group">
                                 <label for="tipo" class="obrigatorio">Tipo</label>
-                                <select class="form-control" id="tipo" name="tipo" <?= $bloqueio ?>>
+                                <select class="form-control campo-regra" id="tipo" name="tipo" data-campo="tipo" <?= $bloqueio ?>>
                                     <option value="">Selecione</option>
                                     <?php foreach ($tipos as $valor => $nome): ?>
                                         <option value="<?= $valor ?>"><?= esc($nome) ?></option>
                                     <?php endforeach ?>
                                 </select>
+                                <div class="ajuda">O tipo define o que fica livre nas demais opções, como no SAX desktop.</div>
                             </div>
                         </div>
                         <div class="col-6 col-md-4">
                             <div class="form-group">
                                 <label for="ent_sai" class="obrigatorio">Entrada/Saída</label>
-                                <select class="form-control" id="ent_sai" name="ent_sai" <?= $bloqueio ?>>
+                                <select class="form-control campo-regra" id="ent_sai" name="ent_sai" data-campo="ent_sai" <?= $bloqueio ?>>
                                     <option value="">Selecione</option>
                                     <option value="E">Entrada</option>
                                     <option value="S">Saída</option>
@@ -116,7 +125,7 @@ $busca = function (string $campo, string $rotulo, string $placeholder, bool $obr
                         <div class="col-6 col-md-4">
                             <div class="form-group">
                                 <label for="cli_for" class="obrigatorio">Cliente/Fornecedor</label>
-                                <select class="form-control" id="cli_for" name="cli_for" <?= $bloqueio ?>>
+                                <select class="form-control campo-regra" id="cli_for" name="cli_for" data-campo="cli_for" <?= $bloqueio ?>>
                                     <option value="">Selecione</option>
                                     <option value="C">Cliente</option>
                                     <option value="F">Fornecedor</option>
@@ -127,63 +136,12 @@ $busca = function (string $campo, string $rotulo, string $placeholder, bool $obr
                 </div>
             </div>
 
-            <!-- Classificação -->
-            <div class="card">
-                <div class="card-header"><h2 class="card-title">Classificação financeira e setor</h2></div>
-                <div class="card-body pb-1">
-                    <div class="row">
-                        <div class="col-12 col-md-4"><?= $busca('centro_custo', 'Plano de contas', 'Opcional') ?></div>
-                        <div class="col-12 col-md-4"><?= $busca('depart', 'Centro de custo', 'Opcional') ?></div>
-                        <div class="col-12 col-md-4">
-                            <div class="form-group">
-                                <label for="setor">Setor</label>
-                                <select class="form-control" id="setor" name="setor" <?= $bloqueio ?>><option value="0">Nenhum</option></select>
-                                <div class="ajuda">Setores da filial da transação.</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Séries -->
-            <div class="card">
-                <div class="card-header"><h2 class="card-title">Séries</h2></div>
-                <div class="card-body pb-1">
-                    <div class="row">
-                        <?php foreach ([1, 2, 3, 4, 5] as $n): ?>
-                            <div class="col-6 col-md">
-                                <div class="form-group">
-                                    <label for="serie<?= $n ?>">Série <?= $n ?></label>
-                                    <select class="form-control campo-serie" id="serie<?= $n ?>" name="serie<?= $n ?>" <?= $bloqueio ?>><option value="0">Nenhuma</option></select>
-                                </div>
-                            </div>
-                        <?php endforeach ?>
-                    </div>
-                    <p class="ajuda mb-2">Só aparecem as séries da filial da transação.</p>
-                </div>
-            </div>
+            <!-- Configurações por aba do SAX desktop (montadas pelo catálogo da API: GET /transacoes/campos) -->
+            <p class="text-muted" id="secoes_status"><?= $method == 'create' ? 'Escolha a empresa e o modelo (ou "Em branco") para ver as configurações.' : 'Carregando as configurações...' ?></p>
+            <div class="secoes-recolhiveis" id="secoes_transacao"></div>
 
             <?php if ($method != 'create'): ?>
                 <div class="secoes-recolhiveis">
-                    <!-- Todas as configurações (somente leitura) -->
-                    <div class="card">
-                        <div class="card-header">
-                            <a data-toggle="collapse" href="#secao_configuracoes" role="button" aria-expanded="false" aria-controls="secao_configuracoes">
-                                <span>Todas as configurações <small class="d-none d-md-inline">· tributos, CFOPs, custos, estoque, comissão e demais (somente consulta)</small></span>
-                                <i class="fas fa-angle-down"></i>
-                            </a>
-                        </div>
-                        <div id="secao_configuracoes" class="collapse">
-                            <div class="card-body">
-                                <div class="campo-busca-icone mb-3" style="max-width:420px">
-                                    <i class="fas fa-search" aria-hidden="true"></i>
-                                    <input type="search" id="busca_configuracao" class="form-control" autocomplete="off" placeholder="Buscar configuração">
-                                </div>
-                                <p class="text-muted mb-0" id="configuracoes_status">Carregando...</p>
-                                <div id="lista_configuracoes"></div>
-                            </div>
-                        </div>
-                    </div>
                     <?= $this->include('includes/historico_alteracoes') ?>
                 </div>
             <?php endif ?>
