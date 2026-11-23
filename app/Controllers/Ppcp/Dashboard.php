@@ -27,6 +27,7 @@ class Dashboard extends BaseController
      */
     private const ATALHOS = [
         ['ppcp/production_orders', 'Ordens de produção', 'Consultar, criar e encerrar OPs', 'fa-clipboard-list', '424.01'],
+        ['ppcp/production_orders/empenho', 'Ajuste de empenho', 'Utilizado, perdido, setor e lotes dos componentes da OP', 'fa-balance-scale', '1038.01'],
         ['ppcp/operations_panel', 'Operações/Apontamentos', 'Lista e quadro das operações, com apontamento em lote', 'fa-th-large', '400.01'],
         ['ppcp/operation_appointment', 'Apontamento direto', 'Leitura do código de barras: iniciar, pausar e finalizar operações', 'fa-stopwatch', '400.01'],
         ['ppcp/op_generator', 'Gerador de OPs', 'Gerar ordens de produção a partir dos produtos', 'fa-industry', '424.02'],

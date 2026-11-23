@@ -943,6 +943,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('production_orders/duplicate/(:num)', 'ProductionOrders::duplicate/$1');
         $routes->get('production_orders/exportar/(:alpha)', 'ProductionOrders::exportar/$1');
         $routes->get('production_orders/relatorio/(:num)', 'ProductionOrders::relatorio/$1');
+        // PPCP > Ajuste de empenho (1038): tela de operação por OP, sem listagem própria (menu abre a busca de OP);
+        // empenho/(:num) é o mesmo destino, usado pelo link do Log de usuário (tela + código do registro)
+        $routes->get('production_orders/empenho', 'AllocationAdjustment::buscar');
+        $routes->get('production_orders/(:num)/empenho', 'AllocationAdjustment::index/$1');
+        $routes->get('production_orders/empenho/(:num)', 'AllocationAdjustment::index/$1');
+        $routes->get('production_orders/empenho/relatorio/(:num)', 'AllocationAdjustment::relatorio/$1');
         // PPCP > Previsão de carregamento (1028, recurso exclusivo: Config\Empresas 'previsao_carregamento')
         $routes->get('loading_forecast', 'LoadingForecast::index');
         $routes->get('loading_forecast/exportar/carregamento/xlsx', 'LoadingForecast::planilhaCarregamento');

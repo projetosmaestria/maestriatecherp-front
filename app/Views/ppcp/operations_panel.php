@@ -5,7 +5,7 @@
 // Ações do menu "Mais ações" (linha e prévia) e botões montados no JS: sem a permissão o item aparece e o clique mostra o aviso
 $avisosAcoes = [
     'apontamento' => '400.05', 'recurso' => '400.06', 'celula' => '400.07', 'etiqueta' => '400.08', 'apontar' => '400.10',
-    'engenharia' => '400.01', 'transferencia' => '424.05', 'substituir' => '424.03', 'abrir_op' => '424.01',
+    'engenharia' => '400.01', 'transferencia' => '424.05', 'substituir' => '1038.03', 'abrir_op' => '424.01',
 ];
 $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => bloqueio_permissao($codigo, 'data-aviso-' . $acao), array_keys($avisosAcoes), $avisosAcoes)));
 ?>
