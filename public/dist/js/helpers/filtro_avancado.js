@@ -154,7 +154,8 @@ export function criarFiltroAvancado(opcoes) {
         });
         let html = '<option value="">Escolha o campo…</option>';
         grupos.forEach((lista, nome) => {
-            html += `<optgroup label="${escapar(nome)}">${lista.map((c) => `<option value="${c.campo}" ${c.campo === selecionado ? "selected" : ""}>${escapar(c.rotulo)}</option>`).join("")}</optgroup>`;
+            // Campo restrito (ex.: custos sem a permissão): aparece, mas não pode ser escolhido; `bloqueado` traz o motivo
+            html += `<optgroup label="${escapar(nome)}">${lista.map((c) => `<option value="${c.campo}" ${c.campo === selecionado ? "selected" : ""}${c.bloqueado ? ` disabled title="${escapar(c.bloqueado)}"` : ""}>${escapar(c.rotulo)}${c.bloqueado ? " (sem permissão)" : ""}</option>`).join("")}</optgroup>`;
         });
         return html;
     }

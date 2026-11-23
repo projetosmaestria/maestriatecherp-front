@@ -57,8 +57,20 @@ export function formatarValor(coluna, valor) {
     }
 }
 
-/** Modal "Colunas da grid": marcar/desmarcar, buscar, mudar a ordem e restaurar o padrão. */
-export function abrirSeletorColunas({ tela, estado, aoAplicar }) {
+// Textos do modal; a tela pode trocar (ex.: "Personalizar painel" da Movimentação de estoque usa o mesmo seletor)
+const TEXTOS_SELETOR = {
+    titulo: "Colunas da grid",
+    busca: "Buscar coluna",
+    ajuda: "Marque as colunas que quer ver e use as setas para mudar a ordem. A escolha vale só para você.",
+    vazio: "Nenhuma coluna encontrada.",
+    minimo: "Marque ao menos uma coluna.",
+    restaurado: "Colunas padrão restauradas.",
+    padrao: "Volta às colunas e à ordem originais da tela",
+};
+
+/** Modal "Colunas da grid": marcar/desmarcar, buscar, mudar a ordem e restaurar o padrão (`textos` troca os textos). */
+export function abrirSeletorColunas({ tela, estado, aoAplicar, textos = {} }) {
+    const t = { ...TEXTOS_SELETOR, ...textos };
     const porChave = new Map(estado.colunas.map((c) => [c.coluna, c]));
     // Lista de trabalho: as escolhidas na ordem atual, depois as demais na ordem do catálogo
     let lista = [
@@ -72,21 +84,21 @@ export function abrirSeletorColunas({ tela, estado, aoAplicar }) {
             <div class="modal-dialog modal-dialog-scrollable" role="document">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title" id="titulo_colunas_grid">Colunas da grid</h5>
+                        <h5 class="modal-title" id="titulo_colunas_grid">${escapar(t.titulo)}</h5>
                         <button type="button" class="close" data-dismiss="modal" aria-label="Fechar"><span aria-hidden="true">&times;</span></button>
                     </div>
                     <div class="px-3 pt-3">
                         <div class="campo-busca-icone">
                             <i class="fas fa-search" aria-hidden="true"></i>
-                            <input type="search" class="form-control" id="busca_colunas_grid" placeholder="Buscar coluna" autocomplete="off">
+                            <input type="search" class="form-control" id="busca_colunas_grid" placeholder="${escapar(t.busca)}" autocomplete="off">
                         </div>
-                        <p class="ajuda mt-2 mb-0">Marque as colunas que quer ver e use as setas para mudar a ordem. A escolha vale só para você.</p>
+                        <p class="ajuda mt-2 mb-0">${escapar(t.ajuda)}</p>
                     </div>
                     <div class="modal-body pt-2">
                         <ul class="lista-colunas-grid" id="lista_colunas_grid"></ul>
                     </div>
                     <div class="modal-footer justify-content-between">
-                        <button type="button" class="btn btn-link px-0" id="btn_colunas_padrao" title="Volta às colunas e à ordem originais da tela"><i class="fas fa-undo mr-1"></i>Restaurar padrão</button>
+                        <button type="button" class="btn btn-link px-0" id="btn_colunas_padrao" title="${escapar(t.padrao)}"><i class="fas fa-undo mr-1"></i>Restaurar padrão</button>
                         <div>
                             <button type="button" class="btn btn-light border" data-dismiss="modal">Cancelar</button>
                             <button type="button" class="btn btn-primary" id="btn_colunas_aplicar"><i class="fas fa-check mr-1"></i>Aplicar</button>
@@ -117,7 +129,7 @@ export function abrirSeletorColunas({ tela, estado, aoAplicar }) {
                     </div>
                     <div class="lista-colunas-setas">${setas}</div>
                 </li>`;
-        }).join("") || '<li class="text-muted">Nenhuma coluna encontrada.</li>');
+        }).join("") || `<li class="text-muted">${escapar(t.vazio)}</li>`);
     }
 
     // Marcadas sempre antes das desmarcadas, mantendo a ordem relativa
@@ -141,7 +153,7 @@ export function abrirSeletorColunas({ tela, estado, aoAplicar }) {
     });
     $modal.on("click", "#btn_colunas_aplicar", async () => {
         const chaves = lista.filter((c) => c.marcada).map((c) => c.coluna);
-        if (!lista.some((c) => c.marcada && !c.fixa)) return toastr["warning"]("Marque ao menos uma coluna.");
+        if (!lista.some((c) => c.marcada && !c.fixa)) return toastr["warning"](t.minimo);
         const r = await api_requisicao("PUT", `/grid_preferencia/${tela}`, { colunas: chaves });
         if (!r.ok) return avisarErroApi(r, "Não foi possível salvar as colunas");
         estado.atuais = (r.dados && r.dados.escolhidas) || chaves;
@@ -153,7 +165,7 @@ export function abrirSeletorColunas({ tela, estado, aoAplicar }) {
         if (!r.ok) return avisarErroApi(r, "Não foi possível restaurar o padrão");
         estado.atuais = (r.dados && r.dados.escolhidas) || estado.padrao;
         $modal.modal("hide");
-        toastr["success"]("Colunas padrão restauradas.");
+        toastr["success"](t.restaurado);
         aoAplicar(estado.atuais);
     });
     $modal.on("shown.bs.modal", () => $("#busca_colunas_grid").trigger("focus"));

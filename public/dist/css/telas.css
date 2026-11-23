@@ -359,6 +359,7 @@ button.indicador.ativo { border-color: #3b82f6; box-shadow: inset 3px 0 0 #3b82f
     .grid-filtros, .grid-filtros > *, .grid-filtros .campo-busca-icone, .grid-filtros select, .grid-filtros select.filtro-ativo { width: 100%; }
     .grid-cabecalho .btn-group { width: 100%; }
     .grid-cabecalho .btn-group .btn { flex: 1 1 50%; }
+    .grid-cabecalho .btn-group .dropdown-toggle-split { flex: 0 0 auto; } /* "Filtros salvos" ao lado do "Filtro avançado" */
 }
 
 /* ---------- Filtro avançado das listagens (public/dist/js/helpers/filtro_avancado.js) ---------- */

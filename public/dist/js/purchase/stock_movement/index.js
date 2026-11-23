@@ -1,15 +1,37 @@
 import { api_get } from "../../helpers/api/get.js";
 import { abrirBusca } from "../../helpers/modal_busca.js";
-import { escapar, quantidade, data, obter, acessoNegado } from "./utils/formato.js";
-import { renderPainel, painelCarregando, marcarSituacao, redimensionarGrafico } from "./utils/painel.js";
-import { criarGridProdutos, criarGridMovimentos, ORDENACAO_PRODUTOS, ORDENACAO_MOVIMENTOS } from "./utils/grids.js";
+import { definirCasas, escapar, quantidade, data, obter, acessoNegado } from "./utils/formato.js";
+import { renderPainel, painelCarregando, marcarSituacao, redimensionarGrafico, graficosDaApi } from "./utils/painel.js";
+import { criarGridProdutos, criarGridMovimentos } from "./utils/grids.js";
+import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
+import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
+import { abrirExportacao } from "../../helpers/exportacao.js";
 
 /*
  * Compras > Movimentação de estoque: filtros na tela (empresa, setor, produto, tipo, entrada/saída e
  * período) que atualizam o painel e a grid; a grid alterna entre a posição por produto e as movimentações.
+ * Cada grid tem o seu filtro avançado (com filtros salvos) e as suas colunas escolhidas pelo usuário; o painel tem
+ * os indicadores e gráficos escolhidos em "Personalizar painel".
  */
 
 const CHAVE_FILTROS = "estoque_movimentacao_filtros";
+const CHAVE_AVANCADO = "estoque_movimentacao_filtro_avancado"; // { produtos: estado, movimentos: estado }
+// Telas de filtro_salvo / grid_preferencia de cada visão
+const TELAS = { produtos: "estoque_posicao", movimentos: "estoque_movimentos" };
+// Sufixo dos ids do filtro avançado de cada visão na view (#btnFiltroAvancado, #btnFiltroAvancado_movimentos...)
+const SUFIXOS = { produtos: "", movimentos: "_movimentos" };
+const ENDPOINTS = { produtos: "/movimentacao_estoque/produtos", movimentos: "/movimentacao_estoque/movimentos" };
+const COLUNAS_MINIMAS = {
+    produtos: [
+        { coluna: "produto", rotulo: "Produto", tipo: "produto", dado: "descricao", ordem: "descricao" },
+        { coluna: "estoque_atual", rotulo: "Estoque atual", tipo: "quantidade", dado: "estoque_atual", ordem: "estoque_atual" },
+    ],
+    movimentos: [
+        { coluna: "data", rotulo: "Data", tipo: "data_hora", dado: "data", ordem: "data" },
+        { coluna: "produto", rotulo: "Produto", tipo: "produto", dado: "descricao", ordem: "produto" },
+        { coluna: "quantidade", rotulo: "Quantidade", tipo: "quantidade_movimento", dado: "quantidade", ordem: "quantidade" },
+    ],
+};
 const CHAVE_PAINEL = "estoque_movimentacao_painel"; // "fechado" quando o usuário recolheu indicadores e gráficos
 const CAMPOS = ["filial", "setor", "produto", "tipo", "ent_sai", "data_inicial", "data_final", "texto", "situacao", "ativo", "unidade", "lote"];
 // Unidade das quantidades (API: base | entrada | saida; vazio = base, a de fator 1 de cada produto)
@@ -21,7 +43,10 @@ const TEXTO_UNIDADE = {
 const ATIVO_PADRAO = "S"; // posição por produto: só produtos ativos, salvo escolha do usuário
 
 let visao = "produtos";
-let grids = {};
+let grids = {};          // visão -> { tabela, ordenacao }
+const avancados = {};    // visão -> filtro avançado (criarFiltroAvancado)
+const colunasGrids = {}; // visão -> estado das colunas (carregarColunasGrid)
+let painelItens = null;  // estado dos itens do painel (carregarColunasGrid("estoque_painel"))
 let tiposCarregados = false;
 
 const hoje = () => new Date().toLocaleDateString("sv-SE");
@@ -30,6 +55,14 @@ const inicioMes = () => hoje().slice(0, 8) + "01";
 function lerFiltros() {
     const f = {};
     CAMPOS.forEach((c) => (f[c] = String($("#filtro_" + c).val() ?? "").trim()));
+    return f;
+}
+
+/** Filtros da grid de uma visão: os da tela + o filtro avançado dela. */
+function filtrosGrid(v) {
+    const f = lerFiltros();
+    const definicao = avancados[v] && avancados[v].definicao();
+    if (definicao) f.avancado = JSON.stringify(definicao);
     return f;
 }
 
@@ -42,7 +75,12 @@ function filtrosPainel() {
 function guardarFiltros() {
     try {
         sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify({ ...lerFiltros(), produto_texto: $("#filtro_produto_texto").val(), visao }));
+        sessionStorage.setItem(CHAVE_AVANCADO, JSON.stringify(Object.fromEntries(Object.entries(avancados).map(([v, a]) => [v, a.estado()]))));
     } catch (e) { /* armazenamento indisponível */ }
+}
+
+function avancadosSalvos() {
+    try { return JSON.parse(sessionStorage.getItem(CHAVE_AVANCADO) || "null") || {}; } catch (e) { return {}; }
 }
 
 function filtrosSalvos() {
@@ -76,6 +114,7 @@ function descreverGrid(total) {
     }
     if (f.texto) partes.push(`"${f.texto}"`);
     if (visao === "movimentos" && f.lote) partes.push(`lote/série "${f.lote}"`);
+    if (avancados[visao] && avancados[visao].definicao()) partes.push("filtro avançado");
     $("#resumo_grid").text(partes.join(" · "));
 }
 
@@ -131,8 +170,10 @@ async function carregarTipos(selecionado) {
 let ultimaConsulta = 0;
 async function atualizarPainel() {
     const consulta = ++ultimaConsulta;
-    painelCarregando();
-    const r = await obter("/movimentacao_estoque/resumo", filtrosPainel());
+    const itens = painelItens ? painelItens.atuais : null;
+    painelCarregando(itens);
+    // Gráficos opcionais escolhidos pelo usuário que pedem dados a mais (valor por setor, saídas por grupo)
+    const r = await obter("/movimentacao_estoque/resumo", { ...filtrosPainel(), graficos: graficosDaApi(itens) });
     if (consulta !== ultimaConsulta) return; // filtros mudaram antes da resposta
     if (!r.ok || !r.dados) {
         if (r.status === 403) acessoNegado(r.mensagem);
@@ -140,6 +181,7 @@ async function atualizarPainel() {
         $("#indicadores_posicao, #indicadores_periodo").empty();
         return;
     }
+    definirCasas(r.dados.casas_quantidade);
     // Linhas de setor com saldo e fator zerado: entram com o fator da unidade do setor (a consulta do desktop as zera)
     const zerado = r.dados.fator_zerado || {};
     $("#aviso_fator_zerado").prop("hidden", !(zerado.linhas > 0)).text(zerado.linhas > 0
@@ -148,6 +190,7 @@ async function atualizarPainel() {
     renderPainel(r.dados, {
         avisoCustos: document.querySelector(".tela")?.getAttribute("data-aviso-custos") || "",
         situacao: $("#filtro_situacao").val(),
+        itens,
     });
 }
 
@@ -165,13 +208,76 @@ function mostrarVisao(nova, recarregarGrid = true) {
         title: "Digite o código seguido de * (ex.: 306*) para buscar exatamente esse produto",
     });
 
+    // Filtro avançado da visão (cada uma tem o seu, com os filtros salvos dela)
+    $("[data-visao-filtro]").each(function () { $(this).prop("hidden", $(this).data("visao-filtro") !== nova); });
+    Object.keys(TELAS).forEach((v) => $(`#painel_filtro_avancado${SUFIXOS[v]}, #etiquetas_filtro_avancado${SUFIXOS[v]}`).prop("hidden", v !== nova));
+
     if (!grids[nova]) {
-        const criar = nova === "produtos" ? criarGridProdutos : criarGridMovimentos;
-        grids[nova] = criar({ getFiltros: lerFiltros, aoCarregar: descreverGrid });
+        montarGrid(nova);
     } else {
-        if (recarregarGrid) grids[nova].ajax.reload();
-        grids[nova].columns.adjust().responsive.recalc();
+        if (recarregarGrid) grids[nova].tabela.ajax.reload();
+        grids[nova].tabela.columns.adjust().responsive.recalc();
     }
+}
+
+/** Cria (ou recria, ao mudar as colunas) a grid da visão com as colunas escolhidas pelo usuário. */
+function montarGrid(v) {
+    if (grids[v]) {
+        grids[v].tabela.destroy();
+        $(v === "produtos" ? "#grid_produtos" : "#grid_movimentos").empty();
+    }
+    const criar = v === "produtos" ? criarGridProdutos : criarGridMovimentos;
+    let colunas = colunasEscolhidas(colunasGrids[v]);
+    // Catálogo de colunas indisponível (falha na API): grid mínima, para a tela continuar funcionando
+    if (!colunas.length) colunas = COLUNAS_MINIMAS[v];
+    grids[v] = criar({ getFiltros: () => filtrosGrid(v), aoCarregar: descreverGrid, colunas });
+}
+
+/** Filtro avançado de uma visão: campos da API (GET /movimentacao_estoque/filtros/:visao) e contagem antes de aplicar. */
+function iniciarFiltroAvancado(v) {
+    avancados[v] = criarFiltroAvancado({
+        tela: TELAS[v],
+        catalogo: `/movimentacao_estoque/filtros/${v}`,
+        nomeSingular: v === "produtos" ? "produto" : "movimentação",
+        nomePlural: v === "produtos" ? "produtos" : "movimentações",
+        painel: `#painel_filtro_avancado${SUFIXOS[v]}`,
+        botao: `#btnFiltroAvancado${SUFIXOS[v]}`,
+        menuSalvos: `#menu_filtros_salvos${SUFIXOS[v]}`,
+        etiquetas: `#etiquetas_filtro_avancado${SUFIXOS[v]}`,
+        contar: (definicao) => obter(ENDPOINTS[v], { ...lerFiltros(), avancado: JSON.stringify(definicao), somente_total: 1 })
+            .then((r) => (r.ok && r.dados && r.dados.total !== undefined ? Number(r.dados.total) : null)),
+        aoAplicar: () => {
+            guardarFiltros();
+            if (grids[v]) grids[v].tabela.ajax.reload();
+        },
+    });
+    return avancados[v];
+}
+
+/** "Personalizar painel": o mesmo seletor das colunas, com os indicadores e gráficos (tela estoque_painel). */
+function personalizarPainel() {
+    if (!painelItens || !painelItens.colunas.length) {
+        toastr["error"]("Não foi possível carregar os itens do painel. Tente novamente.");
+        return;
+    }
+    abrirSeletorColunas({
+        tela: "estoque_painel",
+        estado: painelItens,
+        aoAplicar: () => {
+            // Painel recolhido: abre para mostrar o resultado
+            if (!$("#painel_estoque").hasClass("show")) $("#painel_estoque").collapse("show");
+            atualizarPainel();
+        },
+        textos: {
+            titulo: "Personalizar painel",
+            busca: "Buscar indicador ou gráfico",
+            ajuda: "Marque os indicadores e gráficos que quer ver e use as setas para mudar a ordem (os indicadores ficam no bloco deles: posição do estoque ou período). Valores em reais aparecem só com a permissão de ver custos. A escolha vale só para você.",
+            vazio: "Nenhum indicador ou gráfico encontrado.",
+            minimo: "Marque ao menos um indicador ou gráfico.",
+            restaurado: "Painel padrão restaurado.",
+            padrao: "Volta aos indicadores e gráficos originais da tela",
+        },
+    });
 }
 
 function recarregar({ painel = true } = {}) {
@@ -179,7 +285,7 @@ function recarregar({ painel = true } = {}) {
     descreverFiltros();
     if (painel) atualizarPainel();
     // A outra visão é recarregada ao voltar para ela (mostrarVisao)
-    if (grids[visao]) grids[visao].ajax.reload();
+    if (grids[visao]) grids[visao].tabela.ajax.reload();
 }
 
 function definirProduto(codigo, texto) {
@@ -220,12 +326,23 @@ function buscarProduto() {
     });
 }
 
-function exportar(visaoExportada, formato) {
-    const grid = grids[visaoExportada];
+/** Total de registros que a exportação vai trazer: o da grid em uso ou, para a outra visão, a contagem da API. */
+async function totalExportacao(v) {
+    if (v === visao && grids[v]) return grids[v].tabela.page.info().recordsDisplay;
+    const r = await obter(ENDPOINTS[v], { ...filtrosGrid(v), somente_total: 1 });
+    return r.ok && r.dados ? Number(r.dados.total) || 0 : 0;
+}
+
+/**
+ * Exporta a visão com os filtros, o filtro avançado, a ordem e as colunas atuais. Até 1.000 registros o arquivo sai
+ * na hora; acima, é gerado em segundo plano pelo mesmo exportar() da tela e o sino avisa (helpers/exportacao.js).
+ */
+async function exportar(visaoExportada, formato) {
+    const grid = grids[visaoExportada] && grids[visaoExportada].tabela;
+    const total = await totalExportacao(visaoExportada);
     // PDF de movimentações tem limite de linhas (conferido também no servidor)
     const limite = parseInt(document.querySelector(".tela")?.dataset.limitePdf, 10) || 0;
-    if (formato === "pdf" && visaoExportada === "movimentos" && limite && visao === "movimentos" && grid) {
-        const total = grid.page.info().recordsDisplay;
+    if (formato === "pdf" && visaoExportada === "movimentos" && limite) {
         if (total > limite) {
             Swal.fire({
                 icon: "info",
@@ -236,9 +353,13 @@ function exportar(visaoExportada, formato) {
             return;
         }
     }
-    const mapa = visaoExportada === "produtos" ? ORDENACAO_PRODUTOS : ORDENACAO_MOVIMENTOS;
-    const [coluna, direcao] = grid && grid.order()[0] ? grid.order()[0] : [0, visaoExportada === "produtos" ? "asc" : "desc"];
-    const f = lerFiltros();
+    const mapa = grids[visaoExportada] ? grids[visaoExportada].ordenacao : {};
+    const [coluna, direcao] = grid && grid.order()[0] ? grid.order()[0] : [-1, visaoExportada === "produtos" ? "asc" : "desc"];
+    const f = filtrosGrid(visaoExportada);
+    // Filtro avançado (descrito nos filtros do relatório) e colunas da grid do usuário (XLSX/CSV; o PDF mantém o layout)
+    const extras = {};
+    if (f.avancado) extras.avancado_texto = avancados[visaoExportada].descricao();
+    if (colunasGrids[visaoExportada]) extras.colunas = colunasGrids[visaoExportada].atuais.join(",");
     if (visaoExportada !== visao && visaoExportada === "movimentos") f.situacao = "";
     if (visaoExportada !== "movimentos") f.lote = "";
     const params = new URLSearchParams({
@@ -249,14 +370,10 @@ function exportar(visaoExportada, formato) {
         setor_nome: textoSelecionado("filtro_setor"),
         produto_nome: f.produto ? $("#filtro_produto_texto").val() : "",
         tipo_nome: textoSelecionado("filtro_tipo"),
+        ...extras,
     });
     const url = `${window.base_url || ""}/purchase/stock_movement/exportar/${visaoExportada}/${formato}?${params}`;
-    if (formato === "pdf") {
-        window.open(url, "_blank");
-    } else {
-        toastr["info"]("Gerando o arquivo. O download começa em instantes.");
-        location.href = url;
-    }
+    abrirExportacao({ url, formato, total, titulo: visaoExportada === "produtos" ? "Posição do estoque" : "Movimentações de estoque" });
 }
 
 /** Indicadores e gráficos recolhíveis: abertos por padrão, com a escolha do usuário guardada na aba. */
@@ -291,13 +408,25 @@ $(async function () {
     ["ent_sai", "texto", "situacao", "unidade", "lote"].forEach((c) => $("#filtro_" + c).val(salvos[c] || ""));
     $("#filtro_ativo").val(salvos.ativo !== undefined ? salvos.ativo : ATIVO_PADRAO);
     definirProduto(salvos.produto, salvos.produto_texto);
-    await Promise.all([carregarEmpresas(salvos.filial), carregarTipos(salvos.tipo)]);
+    // Filtros avançados (restaurados da aba), colunas das grids e itens do painel escolhidos pelo usuário
+    const avancadoSalvo = avancadosSalvos();
+    const restaurar = Object.keys(TELAS).map((v) => iniciarFiltroAvancado(v).restaurar(avancadoSalvo[v]));
+    const [, , colunasProdutos, colunasMovimentos, itensPainel] = await Promise.all([
+        carregarEmpresas(salvos.filial), carregarTipos(salvos.tipo),
+        carregarColunasGrid(TELAS.produtos), carregarColunasGrid(TELAS.movimentos), carregarColunasGrid("estoque_painel"),
+        ...restaurar,
+    ]);
+    Object.assign(colunasGrids, { produtos: colunasProdutos, movimentos: colunasMovimentos });
+    painelItens = itensPainel.colunas.length ? itensPainel : null;
     iniciarBuscaSetor();
     await carregarSetores(salvos.filial, salvos.setor);
 
     descreverFiltros();
     atualizarPainel();
     mostrarVisao(salvos.visao === "movimentos" ? "movimentos" : "produtos");
+
+    $("#btnColunasGrid").on("click", () => abrirSeletorColunas({ tela: TELAS[visao], estado: colunasGrids[visao], aoAplicar: () => montarGrid(visao) }));
+    $("#btnPersonalizarPainel").on("click", personalizarPainel);
 
     $("#filtro_tipo, #filtro_setor, #filtro_unidade").on("change", () => recarregar());
     // "Não movimentou estoque" (ENT_SAI = X) só tem o que mostrar na lista de movimentações
@@ -346,6 +475,7 @@ $(async function () {
     $("#btnBuscarProduto, #filtro_produto_texto").on("click", buscarProduto);
 
     $("#btnLimparFiltros").on("click", async () => {
+        Object.values(avancados).forEach((a) => a.limpar());
         CAMPOS.forEach((c) => $("#filtro_" + c).val(""));
         $("#filtro_ativo").val(ATIVO_PADRAO);
         definirProduto("", "");
@@ -395,5 +525,5 @@ $(async function () {
     });
 
     if (!tiposCarregados) $("#filtro_tipo").prop("disabled", true);
-    $(window).on("resize", () => Object.values(grids).forEach((g) => g.columns.adjust()));
+    $(window).on("resize", () => Object.values(grids).forEach((g) => g.tabela.columns.adjust()));
 });
