@@ -26,6 +26,7 @@ const GRUPOS = [
         ["historicos", "fa-comment-dots", "Históricos"],
         ["faturamento", "fa-file-invoice", "Faturamento de origem"],
         ["envio-banco", "fa-university", "Ver envio ao banco"],
+        ["comissoes", "fa-percentage", "Comissões deste título"],
     ]],
     ["Ações", [
         ["ratear", "fa-chart-pie", "Ratear"],
@@ -186,6 +187,33 @@ async function recibo(t) {
     w.document.close();
 }
 
+// Comissões pagas por este título (gerado pelo Gerenciador de comissões ou pelo desktop: contas_comis), com o pagamento
+// inteiro (todos os títulos e comissões ligados); o estorno fica no Gerenciador de comissões
+async function comissoes(t) {
+    const $m = janela("Comissões deste título", titulo(t), "modal-lg");
+    let d;
+    try { d = await consultar(`/comissao_gerenciador/titulo_pagar/${encodeURIComponent(t.codigo)}`); } catch (r) { return falhou($m, r); }
+    if (!d.comissoes.length && !d.comissoes_ocultas) return $m.find(".modal-body").html('<p class="text-muted mb-0">Este título não é pagamento de comissões.</p>');
+    const fat = (c) => (c.numero_nf === null || c.numero_nf === undefined ? `Faturamento ${escapar(c.nota)}` : `${escapar(c.serie || "")} ${escapar(c.numero_nf)}`);
+    const linhasComissao = d.comissoes.map((c) => `<tr><td><span class="grid-numero">${fat(c)}</span><div class="grid-subtitulo">${escapar(c.cliente_nome || "")}${Number(c.titulo_receber) > 0 ? ` · título a receber ${escapar(c.titulo_receber)}` : ""}</div></td>
+        <td>${escapar(c.vendedor_nome || "")}</td><td class="text-nowrap">${dataBr(c.data_pgto)}</td>
+        <td class="text-right">${c.comissao === null ? '<i class="fas fa-lock text-muted" title="Dado restrito (072.04)"></i>' : `<span class="grid-numero">${moeda(c.comissao)}</span>`}</td></tr>`);
+    const linhasTitulos = d.titulos.map((x) => `<tr><td><a href="${base()}/financial/payments/view/${encodeURIComponent(x.codigo)}" target="_blank" rel="noopener">Título ${escapar(x.codigo)}</a>
+        <div class="grid-subtitulo">${escapar(x.documento || "")}${x.parcela ? ` · parcela ${escapar(x.parcela)}` : ""}</div></td><td class="text-nowrap">${dataBr(x.vencimento)}</td>
+        <td class="text-right grid-numero">${moeda(x.valor)}</td><td>${x.bloqueio ? `<span class="grid-subtitulo">${escapar(x.bloqueio)}</span>` : ""}</td></tr>`);
+    $m.find(".modal-body").html(`
+        <p class="ajuda mt-0">${d.titulos.length > 1
+        ? `Pagamento de comissões com ${d.titulos.length} títulos (abaixo). Excluir só este título não é permitido: para estornar, exclua todos os títulos do pagamento juntos (marque-os na listagem e use Remover) ou use Vendas &gt; Comissões &gt; Gerenciador de comissões &gt; Estornar pagamento.`
+        : "Pagamento de comissões: excluir este título estorna o pagamento (o mesmo que Vendas &gt; Comissões &gt; Gerenciador de comissões &gt; Estornar pagamento)."}
+        Com o estorno, as comissões voltam para "sem pagamento". Título baixado, com lançamento em conta ou em remessa não pode ser excluído (o motivo aparece ao lado do título).</p>
+        ${d.comissoes_ocultas ? `<div class="alert alert-warning">O pagamento tem ${d.comissoes_ocultas} comissão(ões) de empresa ou vendedor que você não pode ver.</div>` : ""}
+        <h6 class="font-weight-bold">Comissões <small class="text-muted">· ${d.comissoes.length}</small></h6>
+        ${tabela([["Faturamento"], ["Vendedor"], ["Pago em"], ["Comissão", 1]], linhasComissao, "Nenhuma comissão visível para você.")}
+        <h6 class="font-weight-bold mt-3">Títulos do pagamento <small class="text-muted">· ${moeda(d.total_titulos)}</small></h6>
+        ${tabela([["Título"], ["Vencimento"], ["Valor", 1], [""]], linhasTitulos, "")}`);
+    return undefined;
+}
+
 export function ligarAcoesPagar({ aoAlterar, aoAlterarAlcada } = {}) {
     $(document).on("click", "[data-acao-pagar]", function (e) {
         e.preventDefault();
@@ -198,6 +226,7 @@ export function ligarAcoesPagar({ aoAlterar, aoAlterarAlcada } = {}) {
                 baixa(t); break;
             case "agrupamento": agrupamento(t); break;
             case "envio-banco": abrirEnviosBanco(t.codigo, titulo(t)); break;
+            case "comissoes": comissoes(t); break;
             case "ratear": abrirRateio({ tipo: "P", codigo: t.codigo, subtitulo: titulo(t), aoGravar: aoAlterar }); break;
             case "historicos": historicos(t); break;
             case "faturamento":

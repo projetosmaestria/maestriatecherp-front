@@ -97,6 +97,7 @@ const ROTAS = [
   { rota: 'general/warranties', modulo: 1, nome: 'Garantias' },
   { rota: 'general/work_orders', modulo: 1, nome: 'Ordens de serviço' },
   { rota: 'general/sales_contracts', modulo: 1, nome: 'Contratos' },
+  { rota: 'sales/commissions', modulo: 1, nome: 'Gerenciador de comissões' },
   { rota: 'sales/mdfe', modulo: 1, nome: 'MDF-e' },
   { rota: 'sales/separation_occurrences', modulo: 1, nome: 'Ocorrências da separação' },
 

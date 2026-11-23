@@ -49,6 +49,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('separation_occurrences', 'Separation_occurrences::index');
         $routes->get('separation_occurrences/exportar/(:alpha)', 'Separation_occurrences::exportar/$1');
 
+        // Comissões > Gerenciador de comissões (API /comissao_gerenciador)
+        $routes->get('commissions', 'Commissions::index');
+        $routes->get('commissions/exportar/(:alpha)', 'Commissions::exportar/$1');
+
         $routes->get('mdfe', 'Mdfe::index');
         $routes->get('mdfe/view/(:num)', 'Mdfe::view/$1');
         $routes->get('mdfe/exportar/(:alpha)', 'Mdfe::exportar/$1');

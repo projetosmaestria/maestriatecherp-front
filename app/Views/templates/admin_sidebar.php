@@ -786,6 +786,24 @@
 					<p>Expedição</p>
 				</a>
 			</li>
+			<?php $menu_comissoes_open = $controller == "\App\Controllers\Sales\Commissions"; ?>
+			<li class="nav-item <?= $menu_comissoes_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_comissoes_open ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-percentage"></i>
+					<p>
+						Comissões
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('072.01') ?> href="<?= base_url('sales/commissions') ?>" class="nav-link <?= $menu_comissoes_open ? 'active' : '' ?>">
+							<i class="fas fa-hand-holding-usd nav-icon"></i>
+							<p>Gerenciador de comissões</p>
+						</a>
+					</li>
+				</ul>
+			</li>
 			<?php $menu_relatorios_vendas_open = in_array($controller, ["\App\Controllers\Sales\Separation_occurrences", "\App\Controllers\General\Cte_report"], true); ?>
 			<li class="nav-item <?= $menu_relatorios_vendas_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_relatorios_vendas_open ? 'active' : '' ?>">
