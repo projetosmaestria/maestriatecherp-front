@@ -451,6 +451,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('cte_report/exportar/(:alpha)', 'Cte_report::exportar/$1');
         $routes->get('marketplace_commission_types', 'Marketplace_commission_types::index');
         $routes->get('marketplace_commission_types/exportar/(:alpha)', 'Marketplace_commission_types::exportar/$1');
+        $routes->get('marketplace_commission_rules', 'Marketplace_commission_rules::index');
+        $routes->get('marketplace_commission_rules/create', 'Marketplace_commission_rules::create');
+        $routes->get('marketplace_commission_rules/edit/(:num)', 'Marketplace_commission_rules::edit/$1');
+        $routes->get('marketplace_commission_rules/view/(:num)', 'Marketplace_commission_rules::view/$1');
+        $routes->get('marketplace_commission_rules/exportar/(:alpha)', 'Marketplace_commission_rules::exportar/$1');
         $routes->get('ibs_cbs_rules', 'Ibs_cbs_rules::index');
         $routes->get('ibs_cbs_rules/create', 'Ibs_cbs_rules::create');
         $routes->get('ibs_cbs_rules/edit/(:num)', 'Ibs_cbs_rules::edit/$1');

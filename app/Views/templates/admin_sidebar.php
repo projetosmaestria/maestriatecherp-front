@@ -646,7 +646,8 @@
 				"\App\Controllers\General\Order_lots",
 				"\App\Controllers\General\Order_batch_print",
 				"\App\Controllers\General\Billing_batch_print",
-				"\App\Controllers\General\Marketplace_commission_types"
+				"\App\Controllers\General\Marketplace_commission_types",
+				"\App\Controllers\General\Marketplace_commission_rules"
 			];
 			$menu_vendas_open = in_array($controller, $menu_vendas_controllers);
 			?>
@@ -771,6 +772,12 @@
 						<a <?= bloqueio_permissao('697.01') ?> href="<?= base_url('general/marketplace_commission_types') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Marketplace_commission_types") ? 'active' : '' ?>">
 							<i class="fas fa-percentage nav-icon"></i>
 							<p>Tipos Lançamentos Comissão Marketplace</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('695.01') ?> href="<?= base_url('general/marketplace_commission_rules') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Marketplace_commission_rules") ? 'active' : '' ?>">
+							<i class="fas fa-hand-holding-usd nav-icon"></i>
+							<p>Regras Comissão Marketplace</p>
 						</a>
 					</li>
 				</ul>
