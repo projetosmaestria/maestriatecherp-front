@@ -437,6 +437,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('street_sale_settlements/edit/(:num)', 'Street_sale_settlements::edit/$1');
         $routes->get('street_sale_settlements/exportar/(:alpha)', 'Street_sale_settlements::exportar/$1');
         $routes->get('street_sale_settlements/relatorio/(:num)/(:alpha)/(:alpha)', 'Street_sale_settlements::relatorio/$1/$2/$3');
+        $routes->get('cte_report', 'Cte_report::index');
+        $routes->get('cte_report/exportar/(:alpha)', 'Cte_report::exportar/$1');
         $routes->get('ibs_cbs_rules', 'Ibs_cbs_rules::index');
         $routes->get('ibs_cbs_rules/create', 'Ibs_cbs_rules::create');
         $routes->get('ibs_cbs_rules/edit/(:num)', 'Ibs_cbs_rules::edit/$1');

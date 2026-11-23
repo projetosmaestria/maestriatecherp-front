@@ -786,7 +786,7 @@
 					<p>Expedição</p>
 				</a>
 			</li>
-			<?php $menu_relatorios_vendas_open = $controller == "\App\Controllers\Sales\Separation_occurrences"; ?>
+			<?php $menu_relatorios_vendas_open = in_array($controller, ["\App\Controllers\Sales\Separation_occurrences", "\App\Controllers\General\Cte_report"], true); ?>
 			<li class="nav-item <?= $menu_relatorios_vendas_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_relatorios_vendas_open ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-chart-bar"></i>
@@ -797,7 +797,13 @@
 				</a>
 				<ul class="nav nav-treeview">
 					<li class="nav-item">
-						<a <?= bloqueio_permissao('1017.01') ?> href="<?= base_url('sales/separation_occurrences') ?>" class="nav-link <?= $menu_relatorios_vendas_open ? 'active' : '' ?>">
+						<a href="<?= base_url('general/cte_report') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Cte_report") ? 'active' : '' ?>">
+							<i class="fas fa-file-invoice nav-icon"></i>
+							<p>Relatório de CT-e</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1017.01') ?> href="<?= base_url('sales/separation_occurrences') ?>" class="nav-link <?= ($controller == "\App\Controllers\Sales\Separation_occurrences") ? 'active' : '' ?>">
 							<i class="fas fa-barcode nav-icon"></i>
 							<p>Ocorrências da separação</p>
 						</a>
