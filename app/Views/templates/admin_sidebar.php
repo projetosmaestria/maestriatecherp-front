@@ -1299,7 +1299,7 @@
 					<li class="nav-item">
 						<a <?= bloqueio_permissao('1023.01') ?> href="<?= base_url('financial/projects') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Projects") ? 'active' : '' ?>">
 							<i class="fas fa-hard-hat nav-icon"></i>
-							<p>Projetos (obras)</p>
+							<p>Projetos</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -1870,6 +1870,45 @@
 						<a <?= bloqueio_permissao('003.01') ?> href="<?= base_url('general/collaborators') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Collaborators") ? 'active' : '' ?>">
 							<i class="fas fa-user-tie nav-icon"></i>
 							<p>Colaboradores</p>
+						</a>
+					</li>
+					<!-- Mesmas telas de Financeiro > Cadastros, pelas rotas project/* (o menu do módulo fica marcado) -->
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1023.01') ?> href="<?= base_url('project/projects') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Projects") ? 'active' : '' ?>">
+							<i class="fas fa-hard-hat nav-icon"></i>
+							<p>Projetos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1033.01') ?> href="<?= base_url('project/project_activities') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\ProjectActivities") ? 'active' : '' ?>">
+							<i class="fas fa-tasks nav-icon"></i>
+							<p>Atividades</p>
+						</a>
+					</li>
+				</ul>
+			</li>
+
+			<!-- Consultas (no desktop, menu Projetos > Resumo dos Projetos) -->
+			<?php $menu_open = $controller == "\App\Controllers\Project\ProjectsSummary"; ?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-search"></i>
+					<p>
+						Consultas
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1023.01') ?> href="<?= base_url('project/projects_summary') ?>" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+							<i class="fas fa-table nav-icon"></i>
+							<p>Resumo dos projetos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1023.01') ?> href="<?= base_url('project/project_panel') ?>" class="nav-link <?= ($controller == "\App\Controllers\Project\ProjectPanel") ? 'active' : '' ?>">
+							<i class="fas fa-chart-line nav-icon"></i>
+							<p>Painel do projeto</p>
 						</a>
 					</li>
 				</ul>

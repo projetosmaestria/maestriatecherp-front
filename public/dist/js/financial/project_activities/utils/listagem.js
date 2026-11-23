@@ -3,6 +3,9 @@ import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
 import { formatarValor, prioridadeColuna } from "../../../helpers/colunas_grid.js";
 
+// Rota da tela conforme o menu usado: financial/project_activities ou project/project_activities (módulo Projetos)
+const rotaTela = () => $(".tela[data-rota]").first().data("rota") || "financial/project_activities";
+
 /*
  * Grid da listagem de Atividades do projeto, com as colunas escolhidas pelo usuário
  * (GET /grid_preferencia/projeto_atividades). O general/projects_ativities/utils/datatable.js continua sendo o modal
@@ -36,8 +39,8 @@ function colunaAcoes(r) {
     // Sem a permissão Alterar (1033.03) o clique mostra o aviso em vez de abrir a tela
     return `
         <div class="btn-group">
-            <a href="${base}/financial/project_activities/view/${r.id_atividade}" class="btn btn-sm btn-light border">Ver</a>
-            <a ${linkPermitido(`${base}/financial/project_activities/edit/${r.id_atividade}`, "alterar")} class="btn btn-sm btn-light border" title="Editar"><i class="fas fa-pen"></i></a>
+            <a href="${base}/${rotaTela()}/view/${r.id_atividade}" class="btn btn-sm btn-light border">Ver</a>
+            <a ${linkPermitido(`${base}/${rotaTela()}/edit/${r.id_atividade}`, "alterar")} class="btn btn-sm btn-light border" title="Editar"><i class="fas fa-pen"></i></a>
         </div>`;
 }
 
@@ -148,4 +151,4 @@ function criarListagem({ getFiltros, aoCarregar, colunas }) {
     return { tabela, ordenacao };
 }
 
-export { criarListagem, escapar, esforco };
+export { criarListagem, escapar, esforco, rotaTela };
