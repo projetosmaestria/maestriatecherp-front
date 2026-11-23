@@ -55,17 +55,19 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
     $obrigatorio = $opcoes['obrigatorio'] ?? false;
     $abreBusca = ($opcoes['abre_busca'] ?? false) ? 'data-abre-busca="#' . $btnId . '"' : '';
     $rotuloExtra = $opcoes['rotulo_extra'] ?? '';
+    // Atributos extras (ex.: bloqueio_permissao(): o campo fica visível e o clique mostra o "Acesso Negado")
+    $atributos = $opcoes['atributos'] ?? '';
     ?>
     <div class="form-group">
         <label for="<?= $btnId ?>"><?= esc($rotulo) ?><?php if ($obrigatorio): ?> <span class="text-danger">*</span><?php endif ?><?= $rotuloExtra ?></label>
         <input type="hidden" id="<?= $idCampo ?>" name="<?= $idCampo ?>" value="<?= esc((string) $codigo) ?>">
         <div class="input-group campo-busca">
-            <span class="form-control span_input" id="<?= $nome ?>" data-placeholder="Buscar <?= esc(mb_strtolower($rotulo)) ?>" <?= $abreBusca ?>><?= esc((string) $texto) ?></span>
+            <span class="form-control span_input" id="<?= $nome ?>" data-placeholder="Buscar <?= esc(mb_strtolower($rotulo)) ?>" <?= $abreBusca ?> <?= $atributos ?>><?= esc((string) $texto) ?></span>
             <div class="input-group-append">
                 <span id="<?= $nome ?>_spin" class="input-group-text bg-white" style="display:none">
                     <span class="spinner-border spinner-border-sm" role="status"></span>
                 </span>
-                <button type="button" id="<?= $btnId ?>" class="btn btn-outline-secondary" title="Buscar <?= esc(mb_strtolower($rotulo)) ?>">
+                <button type="button" id="<?= $btnId ?>" class="btn btn-outline-secondary" title="Buscar <?= esc(mb_strtolower($rotulo)) ?>" <?= $atributos ?>>
                     <i class="fa fa-search"></i>
                 </button>
             </div>
@@ -360,7 +362,8 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                                     <?php $campoBusca('setor', 'Setor de estoque', $venda->setor->codigo ?? '', $venda->setor->nome ?? '', ['obrigatorio' => true, 'abre_busca' => true]) ?>
                                 </div>
                                 <div class="col-12 col-md-6 col-xl-4">
-                                    <?php $campoBusca('tabela', 'Tabela de preços', $venda->tabela->codigo ?? '', $venda->tabela->descricao ?? '') ?>
+                                    <?php /* Trocar a tabela do orçamento exige 017.36 (como o desktop); a padrão vem do cliente, do usuário ou da empresa */ ?>
+                                    <?php $campoBusca('tabela', 'Tabela de preços', $venda->tabela->codigo ?? '', $venda->tabela->descricao ?? '', ['atributos' => bloqueio_permissao('017.36')]) ?>
                                 </div>
                                 <div class="col-12 col-md-6 col-xl-4<?= $ver && !$transacaoGravada ? ' d-none' : '' ?>" id="grupo_transacao">
                                     <div class="form-group">
@@ -1222,8 +1225,13 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                                 <a class="dropdown-item" href="<?= base_url('general/sales_contracts') ?>"><i class="fas fa-list fa-fw mr-2"></i>Aprovar, cancelar, adendo, reajuste, renovação e assinatura: em Contratos &gt; Mais ações</a>
                                 <div class="dropdown-divider"></div>
                             <?php endif ?>
-                            <a class="dropdown-item" href="#" id="btnImprimir"><i class="fas fa-print fa-fw mr-2"></i>Imprimir / enviar por WhatsApp</a>
-                            <a class="dropdown-item" href="#" id="btnEnviarEmail"><i class="fas fa-envelope fa-fw mr-2"></i>Enviar por e-mail</a>
+                            <?php
+                            // Imprimir e enviar por e-mail: permissão de impressão do desktop (FuncaoImprimirOrca): 019.08 quando já é pedido, senão 017.09
+                            $jaPedido = in_array($registro->situacao, ['AI', 'AP', 'FP', 'FI', 'BM'], true) || ($registro->situacao === 'CA' && !empty($registro->data_pedido));
+                            $semImprimir = bloqueio_permissao($jaPedido ? '019.08' : '017.09');
+                            ?>
+                            <a class="dropdown-item" href="#" id="btnImprimir" <?= $semImprimir ?>><i class="fas fa-print fa-fw mr-2"></i>Imprimir / enviar por WhatsApp</a>
+                            <a class="dropdown-item" href="#" id="btnEnviarEmail" <?= $semImprimir ?>><i class="fas fa-envelope fa-fw mr-2"></i>Enviar por e-mail</a>
                             <?php $semEtiqueta = has_permission('322.01') || has_permission('017.27') ? '' : bloqueio_permissao('017.27'); /* etiquetas: 322.01 ou 017.27 */ ?>
                             <a class="dropdown-item" href="#" id="btnEtiquetas" <?= $semEtiqueta ?>><i class="fas fa-tags fa-fw mr-2"></i>Imprimir etiquetas</a>
                             <?php if ($tela === 'pedidos'): ?><a class="dropdown-item" href="#" id="btnEtiquetasCaixas" <?= $semEtiqueta ?>><i class="fas fa-box fa-fw mr-2"></i>Etiquetas das caixas da separação</a><?php endif ?>
@@ -1657,7 +1665,7 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
 </div>
 
 <!-- Produto -->
-<div class="modal fade" id="modal-produto" tabindex="0" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="modal-produto" tabindex="0" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true" data-aviso-unitario="<?= esc(aviso_permissao('017.61'), 'attr') ?>" data-aviso-tabela="<?= esc(aviso_permissao('017.36'), 'attr') ?>">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -1780,6 +1788,9 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                     <div class="col-sm-10">
                         <p id="produto_ref"></p>
                         <p id="preco_ref"></p>
+                        <!-- Preço para o cliente: de onde veio, mínimo e desconto máximo (preco_venda.js) -->
+                        <div id="preco_origem"></div>
+                        <div id="preco_alerta" class="alert alert-danger py-2 px-3 small mb-2" role="alert" style="display:none"></div>
                         <p id="estoque_real_ref"></p>
                     </div>
                 </div>

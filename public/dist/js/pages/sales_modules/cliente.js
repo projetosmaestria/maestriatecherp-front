@@ -84,7 +84,8 @@ function GetClienteId(idInformado = null){
                 $('#forma_pagamento').text(response.forma_pagamento_padrao.descricao)
             }
 
-            // tipo de recebimento
+            // tipo de recebimento: o padrão do cliente vale também para as parcelas geradas depois (ParcelasEventos)
+            $('#tb_parcelas').attr('data-tipo-recebimento-padrao', response.tipo_recebimento_padrao ? response.tipo_recebimento_padrao.codigo : '')
             if(response.tipo_recebimento_padrao != null){
                 $('.parcelas_tipo_recebimento').val(response.tipo_recebimento_padrao.codigo)
             }

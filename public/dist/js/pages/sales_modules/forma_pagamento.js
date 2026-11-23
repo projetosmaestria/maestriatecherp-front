@@ -157,11 +157,14 @@ async function ParcelasEventos(){
     
     if(tipo_recebimento != null){
         let parcelas = $('.parcelas_seq')
+        // Parcela gravada: o tipo dela; parcela nova: o tipo de recebimento padrão do cliente (cliente.js)
+        const padrao = $('#tb_parcelas').attr('data-tipo-recebimento-padrao') || ''
         for(let i = 0; i < parcelas.length; i++){
             let select = ''
+            const escolhido = $('#parcela_tp_receb_'+(i+1)).val() || padrao
             for(let x = 0; x < tipo_recebimento.data.length; x++){
                 let selected = ''
-                if(tipo_recebimento.data[x].codigo == $('#parcela_tp_receb_'+(i+1)).val()){
+                if(tipo_recebimento.data[x].codigo == escolhido){
                     selected = ' selected'
                 }
                 select += "<option value='"+tipo_recebimento.data[x].codigo+"'"+selected+">"+tipo_recebimento.data[x].nome+"</option>"
