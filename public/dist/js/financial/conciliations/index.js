@@ -157,18 +157,15 @@ function desenharBarra(resposta) {
         $("#btnSincronizar").prop("disabled", !c || Number(c.open_finance) !== 1);
         return;
     }
-    // Limite do Open Finance (1 busca de extrato a cada 6 horas por conta; a contagem recomeça à meia-noite): com o extrato
-    // do último protocolo já lido, a API devolve of_proxima_sinc e o botão fica bloqueado até lá
-    const $botao = $("#btnSincronizar");
-    if ($botao.length && $botao.attr("data-titulo") === undefined) $botao.attr("data-titulo", $botao.attr("title") || "");
-    const proxima = c.of_situacao !== "P" && c.of_proxima_sinc ? horaLiberada(c.of_proxima_sinc) : "";
-    $botao.prop("disabled", c.of_situacao === "P" || !!proxima)
-        .attr("title", proxima ? `Próxima sincronização liberada ${proxima}. O Open Finance permite 1 busca de extrato a cada 6 horas por conta (a contagem recomeça à meia-noite).` : $botao.attr("data-titulo"));
+    // Só a sincronização automática da API busca o extrato na TecnoSpeed (04:00, 10:00 e 14:00): o botão "Sincronizar" traz
+    // o que ela já gravou, sem chamar o banco; a barra mostra a próxima automática (of_proxima_automatica)
+    $("#btnSincronizar").prop("disabled", c.of_situacao === "P");
+    const proxima = c.of_proxima_automatica ? horaLiberada(c.of_proxima_automatica) : "";
     const sit = { O: '<i class="fas fa-check-circle text-success mr-1"></i>', E: '<i class="fas fa-exclamation-circle text-danger mr-1"></i>', P: '<span class="spinner-border spinner-border-sm mr-1"></span>' }[c.of_situacao] || '<i class="fas fa-plug mr-1"></i>';
     const venc = c.of_consentimento_ate;
     const vencendo = venc && venc <= somaDias(hoje(), 15);
     $("#barra_open_finance").html(`${sit}Open Finance: ${c.of_ultima_sinc ? `sincronizado em ${dataBr(c.of_ultima_sinc)}` : "ainda não sincronizado"}${c.of_mensagem ? ` · ${escapar(c.of_mensagem)}` : ""}${venc ? ` · <span class="${vencendo ? "text-danger font-weight-bold" : ""}">consentimento até ${dataBr(venc)}</span>` : ""}`
-        + (proxima ? ` · <span class="text-muted" title="O Open Finance permite 1 busca de extrato a cada 6 horas por conta (a contagem recomeça à meia-noite)."><i class="fas fa-clock mr-1"></i>próxima sincronização ${proxima}</span>` : ""));
+        + (proxima ? ` · <span class="text-muted" title="O SAX Web busca o extrato no banco automaticamente às 04:00, 10:00 e 14:00. O botão Sincronizar traz o que a última busca automática gravou."><i class="fas fa-clock mr-1"></i>próxima sincronização automática ${proxima}</span>` : ""));
 }
 
 export async function carregarContas(selecionada) {
@@ -461,33 +458,26 @@ $(async function () {
     $("#btnSincronizar").on("click", async () => {
         const c = contaAtual();
         if (!c) return;
-        // Trava o botão já no clique (evita pedidos repetidos enquanto a API responde)
+        // Não busca no banco: traz o extrato que a sincronização automática da API já gravou (a TecnoSpeed só é chamada
+        // pela rotina automática). Trava o botão no clique para não repetir o pedido enquanto a API responde.
         $("#btnSincronizar").prop("disabled", true);
         const r = await api_requisicao("POST", "/conciliacao_bancaria/open_finance/sincronizar", { conta: c.codigo });
+        await carregarContas(c.codigo);
+        desenharBarra(estado.ultimaResposta);
+        // 409: a sincronização automática ainda não trouxe o extrato da conta (a mensagem traz a próxima)
         if (!r.ok) {
-            await carregarContas(c.codigo);
-            desenharBarra(estado.ultimaResposta);
-            // 429: limite do Open Finance (1 busca de extrato a cada 6 horas por conta) — a mensagem traz a hora liberada
-            if (r.status === 429) return Swal.fire({ icon: "info", title: "Sincronização ainda não liberada", text: r.mensagem });
+            if (r.status === 409) return Swal.fire({ icon: "info", title: "Extrato ainda não sincronizado", text: r.mensagem });
             return avisarErroApi(r, "Não foi possível sincronizar");
         }
-        toastr.info(r.dados.message, "Open Finance");
-        // Acompanha a situação da conta até terminar (o sino também avisa)
-        for (let i = 0; i < 40; i++) {
-            await new Promise((ok) => setTimeout(ok, 1500));
-            await carregarContas(c.codigo);
-            desenharBarra(estado.ultimaResposta);
-            const atual = contaAtual();
-            if (!atual || atual.of_situacao !== "P") break;
-        }
         const fim = contaAtual();
-        if (fim && fim.of_situacao === "E") Swal.fire({ icon: "error", title: "Open Finance", text: fim.of_mensagem || "A sincronização falhou." });
-        else if (fim) toastr.success(fim.of_mensagem || "Sincronização concluída.", "Open Finance");
-        // O período passa a cobrir o que foi sincronizado (e as pendências mais antigas), na situação "pendentes"
-        if (fim && fim.of_situacao === "O" && fim.of_periodo) {
-            const pend = fim.pendentes_periodo;
-            const inicio = [fim.of_periodo.inicio, pend && pend.desde, $("#filtro_data_inicial").val()].filter(Boolean).sort()[0];
-            const final = [fim.of_periodo.fim, pend && pend.ate, $("#filtro_data_final").val()].filter(Boolean).sort().pop();
+        if (fim && fim.of_situacao === "E") Swal.fire({ icon: "warning", title: "Open Finance", text: r.dados.message });
+        else toastr.success(r.dados.message, "Open Finance");
+        // O período passa a cobrir o que a sincronização automática trouxe (e as pendências mais antigas), em "pendentes"
+        const periodo = r.dados.periodo || (fim && fim.of_periodo);
+        if (periodo) {
+            const pend = fim && fim.pendentes_periodo;
+            const inicio = [periodo.inicio, pend && pend.desde, $("#filtro_data_inicial").val()].filter(Boolean).sort()[0];
+            const final = [periodo.fim, pend && pend.ate, $("#filtro_data_final").val()].filter(Boolean).sort().pop();
             $("#filtro_data_inicial").val(inicio); $("#filtro_data_final").val(final);
             $("#filtro_situacao").val("pendentes");
             if (estado.aba !== "extrato") trocarAba("extrato"); else recarregar();
