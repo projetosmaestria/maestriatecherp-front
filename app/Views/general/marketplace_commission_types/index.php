@@ -14,6 +14,7 @@
     .selo-dc { display: inline-block; padding: .1rem .5rem; border-radius: 1rem; font-size: .75rem; font-weight: 600; }
     .selo-dc.DEBITO { background: #fdecea; color: #a93226; }
     .selo-dc.CREDITO { background: #e6f4ea; color: #1e7b34; }
+    #datatable-tlc tbody tr.tipo-inativo td { opacity: .55; }
     #modal_tlc .secao-form { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: #6b7280; margin: .25rem 0 .5rem; }
     #modal_tlc .historico-bloco .card { margin-bottom: 0; }
 </style>

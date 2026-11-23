@@ -42,7 +42,7 @@ export function criarListagem({ getFiltros, aoCarregar, colunas }) {
                 className: c.tipo === "numero" ? "text-right text-nowrap" : c.tipo === "data" ? "text-nowrap" : "",
             })),
         ],
-        createdRow: (linha, dados) => { const r = registros.get(String(dados[0])); if (r && !r.ativo) linha.classList.add("text-muted"); },
+        createdRow: (linha, dados) => { const r = registros.get(String(dados[0])); if (r && !r.ativo) linha.classList.add("tipo-inativo"); },
         ajax: (data, callback) => {
             const ordem = data.order && data.order[0];
             const params = { ...getFiltros(), offset: data.start, limit: data.length };
