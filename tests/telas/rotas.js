@@ -120,7 +120,7 @@ const ROTAS = [
   { rota: 'purchase/quotations', modulo: 2, nome: 'Cotações' },
   { rota: 'purchase/sectors', modulo: 2, nome: 'Setores de Estoque' },
   { rota: 'purchase/stock_adjustments', modulo: 2, nome: 'Acertos de estoque' },
-  { rota: 'purchase/stock_movement', modulo: 2, nome: 'Movimentação de estoque', semSelecao: 'consulta (posição calculada e movimentações), sem ação sobre os registros selecionados' },
+  { rota: 'purchase/stock_movement', modulo: 2, nome: 'Movimentação de estoque' },
   { rota: 'purchase/stock_requisitions', modulo: 2, nome: 'Requisições' },
   { rota: 'purchase/supplier_rating', modulo: 2, nome: 'Avaliação de fornecedores' },
   { rota: 'purchase/supplier_occurrences', modulo: 2, nome: 'Ocorrências de fornecedor' },

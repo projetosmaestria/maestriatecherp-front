@@ -82,13 +82,17 @@ class Stock_movement extends BaseController
         if ($negado = sem_permissao(self::PERMISSAO_CONSULTAR, 'purchase/home')) {
             return $negado;
         }
+        // Seleção múltipla nas grids (caixa na 1ª coluna, com "marcar todos")
+        $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
         array_unshift($this->scripts,
             '/plugins/datatables/jquery.dataTables.min.js',
             '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
             '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
-            '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js'
+            '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
+            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js'
         );
         $this->scripts_m[] = '/dist/js/purchase/stock_movement/index.js';
+        $this->context['avisos_produto'] = self::AVISOS_PRODUTO;
         $this->context['situacoes'] = self::SITUACOES;
         $this->context['unidades'] = self::UNIDADES;
         $this->context['limite_pdf'] = self::LIMITE_PDF_MOVIMENTOS;
@@ -97,6 +101,16 @@ class Stock_movement extends BaseController
         $this->context['scripts_m'] = $this->scripts_m;
         return view('purchase/stock_movement/index', $this->context);
     }
+
+    // Avisos do menu "Mais ações" do produto (linha e prévia, general/products/utils/acoes.js): os mesmos códigos de
+    // Cadastros > Produtos (general/products/index.php); sem a permissão o item aparece e o clique mostra o aviso
+    private const AVISOS_PRODUTO = [
+        'alterar' => '009.03', 'clientes' => '009.07', 'fornecedores' => '009.12', 'orcamentos' => '009.45', 'icms' => '009.20',
+        'ipi' => '009.30', 'movimentacao' => '009.34', 'duplicar' => ['009.21', '009.02'],
+        'estrutura' => '009.08', 'onde_usado' => '009.08', 'relatorios' => '009.05',
+        'lotes' => '009.23', 'historico' => '009.27', 'obs_inserir' => '009.28', 'obs_excluir' => '009.29',
+        'magento2' => '433.68', 'enderecos' => '1039.01',
+    ];
 
     // Tela de colunas configuráveis de cada visão (GET /grid_preferencia/:tela na API)
     private const TELAS_COLUNAS = ['produtos' => 'estoque_posicao', 'movimentos' => 'estoque_movimentos'];
@@ -107,6 +121,8 @@ class Stock_movement extends BaseController
      *     &data_inicial=&data_final=&texto=&situacao=&unidade=&ordem=&direcao= (+ filial_nome, setor_nome, produto_nome, tipo_nome só para o texto dos filtros)
      *     &avancado= (filtro avançado da grid, JSON; avancado_texto só para o texto dos filtros) &colunas=a,b,c (XLSX/CSV com as colunas e
      *     a ordem da grid do usuário; o PDF mantém o layout do relatório)
+     *     &produtos=1,2,3 (vários produtos: "Ver movimentações (n)") &codigos=1,2,3 ("Exportar selecionados": produtos marcados na
+     *     posição ou linhas marcadas nas movimentações)
      */
     public function exportar($visao = 'produtos', $formato = 'xlsx')
     {
@@ -420,10 +436,14 @@ class Stock_movement extends BaseController
         $g = fn($nome) => trim((string) $this->request->getGet($nome));
         $data = fn($nome) => preg_match('/^\d{4}-\d{2}-\d{2}$/', $g($nome)) ? $g($nome) : '';
         $numero = fn($nome) => ctype_digit($g($nome)) ? $g($nome) : '';
+        // Lista de códigos "1,2,3" (só números, sem repetidos; até 5.000, o limite da API)
+        $lista = fn($nome) => implode(',', array_slice(array_values(array_unique(array_filter(explode(',', $g($nome)), fn($c) => ctype_digit(trim($c)) && strlen(trim($c)) <= 10))), 0, 5000));
         return [
             'filial'       => $numero('filial'),
             'setor'        => $numero('setor'),
             'produto'      => $numero('produto'),
+            'produtos'     => $lista('produtos'),
+            'codigos'      => $lista('codigos'),
             'tipo'         => preg_match('/^[A-Z]{1,6}$/', $g('tipo')) ? $g('tipo') : '',
             'ent_sai'      => in_array($g('ent_sai'), ['E', 'S', 'X'], true) ? $g('ent_sai') : '',
             'data_inicial' => $data('data_inicial'),
@@ -447,6 +467,11 @@ class Stock_movement extends BaseController
         $partes[] = $f['filial'] !== '' ? ($nome('filial_nome') ?: 'Empresa ' . $f['filial']) : 'Todas as empresas';
         $partes[] = $f['setor'] !== '' ? ($nome('setor_nome') ?: 'Setor ' . $f['setor']) : 'Todos os setores';
         if ($f['produto'] !== '') $partes[] = $nome('produto_nome') ?: 'Produto ' . $f['produto'];
+        if ($f['produtos'] !== '') $partes[] = $nome('produto_nome') ?: 'Produtos ' . $f['produtos'];
+        if ($f['codigos'] !== '') {
+            $qtd = count(explode(',', $f['codigos']));
+            $partes[] = 'Somente ' . ($qtd === 1 ? ($visao === 'produtos' ? 'o produto selecionado' : 'a movimentação selecionada') : ($visao === 'produtos' ? 'os ' : 'as ') . $qtd . ($visao === 'produtos' ? ' produtos selecionados' : ' movimentações selecionadas'));
+        }
         if ($f['tipo'] !== '') $partes[] = $nome('tipo_nome') ?: 'Tipo ' . $f['tipo'];
         if ($f['ent_sai'] !== '') $partes[] = self::ENT_SAI[$f['ent_sai']];
         if ($visao === 'produtos') {
