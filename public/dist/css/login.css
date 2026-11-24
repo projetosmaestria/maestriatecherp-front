@@ -295,3 +295,60 @@ h1, h2 { margin: 0; font-weight: 600; letter-spacing: -.01em; }
 }
 @keyframes vt-sair { to { opacity: 0; transform: scale(.985); } }
 @keyframes vt-entrar { from { opacity: 0; transform: translateY(10px); } }
+
+/* ---------- Atualizar banco de dados de todas as empresas (Acesso restrito, no lugar da lista de empresas) ---------- */
+/* Painel aberto: a mesma tela de login (com a faixa de divulgação); o cartão só alarga no espaço dele e o painel fica em
+   duas colunas (andamento | lista das empresas) quando cabem, senão em uma */
+.login.atb-aberto .login-cartao, .login.atb-aberto .login-topo, .login.atb-aberto .login-rodape { max-width: 880px; }
+.atb-painel { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; align-items: start; margin-top: 16px; }
+.atb-coluna-lista { display: flex; flex-direction: column; gap: 8px; }
+/* 5 empresas por vez (altura medida pelo atualizar_banco.js); 340px só até a medida */
+.atb-coluna-lista .atb-lista { max-height: 340px; }
+.botao:disabled { opacity: .65; cursor: not-allowed; }
+.atb-resumo { font-size: 0.875rem; line-height: 1.45; color: var(--texto); overflow-wrap: anywhere; }
+.atb-selos { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.atb-selo { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 0.7188rem; font-weight: 500; white-space: nowrap; border: 1px solid transparent; }
+.atb-selo-ok { background: #e7f6ec; color: var(--ok); border-color: #b9e2c7; }
+.atb-selo-erro { background: #fdecea; color: var(--erro); border-color: #f1c4bf; }
+.atb-selo-aviso { background: #fff4e5; color: #9a5b00; border-color: #fbd9a5; }
+.atb-selo-neutro { background: var(--xk-claro); color: var(--texto-2); border-color: var(--borda); }
+.atb-selo-andamento { background: #e8f1fb; color: var(--destaque); border-color: #c3dbf3; }
+.atb-barra { height: 16px; background: var(--xk-claro); border-radius: 8px; overflow: hidden; }
+.atb-barra > div { height: 100%; background: var(--xk-principal); color: #fff; font-size: 0.6875rem; line-height: 16px; text-align: center; transition: width .4s; }
+.atb-agora { padding: 8px 10px; border-radius: 8px; background: #e8f1fb; border: 1px solid #c3dbf3; font-size: 0.8125rem; line-height: 1.4; overflow-wrap: anywhere; }
+.atb-erro { color: var(--erro); }
+.atb-confirmar { margin-bottom: 0; background: #fff4e5; border-color: #fbd9a5; color: #6b4000; }
+.atb-confirmar p { margin: 0 0 10px; }
+.atb-confirmar-acoes { display: flex; gap: 8px; }
+.atb-confirmar-acoes .botao { margin-top: 0; height: 36px; }
+.atb-filtros { display: flex; flex-wrap: wrap; gap: 4px; }
+.atb-filtros button {
+    border: 1px solid var(--borda-campo); background: var(--cartao); color: var(--texto-2); border-radius: 999px;
+    padding: 3px 10px; font-size: 0.75rem; cursor: pointer; font-family: inherit;
+}
+.atb-filtros button[aria-pressed="true"] { background: var(--xk-principal); border-color: var(--xk-principal); color: #fff; }
+.atb-lista li { display: block; padding: 8px 10px; border: 1px solid transparent; border-radius: 8px; background: var(--cartao); font-size: 0.8125rem; line-height: 1.35; }
+.atb-lista li.atb-atual { border-color: #c3dbf3; background: #e8f1fb; }
+.atb-item-topo { display: flex; align-items: flex-start; gap: 8px; }
+.atb-item-topo strong { flex: 1 1 auto; min-width: 0; font-weight: 600; color: var(--texto); overflow-wrap: anywhere; }
+.atb-item-info, .atb-item-detalhe { font-size: 0.75rem; color: var(--texto-3); overflow-wrap: anywhere; }
+.atb-item-detalhe { color: var(--texto-2); margin-top: 2px; }
+.atb-lista-vazia { text-align: center; color: var(--texto-2); }
+/* Marcar as empresas a atualizar */
+.atb-busca {
+    width: 100%; height: 36px; padding: 0 12px 0 36px; font-size: 0.875rem; color: var(--texto);
+    background: var(--cartao); border: 1px solid var(--borda-campo); border-radius: 8px;
+}
+.atb-busca:focus { outline: none; border-color: var(--destaque); box-shadow: var(--foco); }
+.atb-marcar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.8125rem; }
+.atb-marcar label { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--texto-2); cursor: pointer; }
+.atb-marcar small { margin-left: auto; color: var(--texto-3); }
+.atb-lista li.atb-marcavel { padding: 0; }
+.atb-lista li.atb-marcavel > label { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; cursor: pointer; border-radius: 8px; }
+.atb-lista li.atb-marcavel > label:hover { background: var(--xk-claro); }
+.atb-lista li.atb-marcavel input { margin-top: 3px; flex: 0 0 auto; }
+.atb-item-dados { flex: 1 1 auto; min-width: 0; }
+.atb-marcar input, .atb-lista input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--xk-principal); }
+/* Banco atualizado (ou sem histórico): não dá para marcar */
+.atb-lista li.atb-desabilitada > label { cursor: not-allowed; }
+.atb-lista li.atb-desabilitada strong { color: var(--texto-2); }

@@ -151,7 +151,7 @@ class RelatorioClientes
                 ['Bloqueado', fn($c) => ($c->bloqueado ?? '') === 'S' ? 'Sim' : 'Não', false],
                 ['Cadastro', fn($c) => self::data($c->data_cadastro ?? ''), false],
                 ['Primeira compra', fn($c) => self::data($c->primeira_compra ?? ''), false],
-                ['Última compra', fn($c) => self::data($c->ultima_compra ?? ''), false],
+                ['Última compra', fn($c) => self::ultimaCompra($c), false],
             ]);
             if ($tipo === 'ficha') {
                 $colunas[] = ['Limite de crédito', fn($c) => (float) ($c->credito ?? 0), false];
@@ -191,6 +191,12 @@ class RelatorioClientes
     {
         $d = preg_replace('/\D/', '', (string) $t);
         return strlen($d) >= 10 && preg_match('/[1-9]/', substr($d, 2)) ? trim((string) $t) : '';
+    }
+
+    /** Última compra (cadastro): sem a 477.01/477.02 para o cliente a API manda ultima_compra_bloqueada = 'S'. */
+    public static function ultimaCompra($c): string
+    {
+        return ($c->ultima_compra_bloqueada ?? 'N') === 'S' ? 'sem permissão' : self::data($c->ultima_compra ?? '');
     }
 
     public static function data($data): string

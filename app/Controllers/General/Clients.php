@@ -219,6 +219,9 @@ class Clients extends BaseController
                 'documento' => fn($col) => [['Tipo', fn($c) => ($c->tipo ?? '') === 'F' ? 'Física' : 'Jurídica', false], [$col->rotulo, fn($c) => (string) ($c->doc ?? ''), true]],
                 'cidade'    => fn($col) => [['Cidade', fn($c) => trim((string) ($c->cidade ?? '')), false], ['UF', fn($c) => trim((string) ($c->estado ?? '')), false]],
                 'telefone'  => fn($col) => [[$col->rotulo, $col->coluna === 'telefone' ? $telefone : fn($c) => self::telefoneValido($c->{$col->dado} ?? ''), true]],
+                // Última compra e dias sem comprar: '-' = sem a 477.01/477.02 para o cliente
+                'compra_data' => fn($col) => [[$col->rotulo, fn($c) => ($c->{$col->dado} ?? '') === '-' ? 'sem permissão' : self::data($c->{$col->dado} ?? null), false]],
+                'compra_dias' => fn($col) => [[$col->rotulo, fn($c) => ($c->{$col->dado} ?? '') === '-' ? 'sem permissão' : (isset($c->{$col->dado}) && $c->{$col->dado} !== '' ? (int) $c->{$col->dado} : ''), false]],
             ]);
             if ($linhas) {
                 return $formato === 'csv'

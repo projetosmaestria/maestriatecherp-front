@@ -62,6 +62,11 @@ class Clients_bulk extends BaseController
         $this->context['estados'] = get_uf();
         // Sem "Ver clientes de outros vendedores" a lista já vem só com a carteira do usuário
         $this->context['ve_outros'] = has_permission('001.18');
+        // Filtro "Compras" (pelas notas): 477.01; o vendedor que vê outros vendedores precisa também da 477.02 (a API confere)
+        $usuario = session()->get('user_data') ?? [];
+        $vendedor = strtoupper(trim((string) ($usuario['tipo'] ?? ''))) === 'V' && !eh_supervisor($usuario['supervisor'] ?? 'N');
+        $this->context['aviso_compras'] = bloqueio_permissao('477.01', 'data-aviso-compras')
+            ?: ($vendedor && $this->context['ve_outros'] ? bloqueio_permissao('477.02', 'data-aviso-compras') : '');
         return $this->tela('general/clients_bulk/index');
     }
 

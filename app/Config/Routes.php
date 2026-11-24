@@ -1032,6 +1032,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('grades', 'Grades::index');
         $routes->get('grades/exportar/(:alpha)', 'Grades::exportar/$1');
         $routes->get('customers/exportar/(:alpha)', 'Customers::exportar/$1');
+        $routes->get('reactivation', 'Reactivation::index');
+        $routes->get('reactivation/exportar/(:alpha)', 'Reactivation::exportar/$1');
         $routes->get('regions', 'Regions::index');
         $routes->get('regions/exportar/(:alpha)', 'Regions::exportar/$1');
         $routes->get('cross_sell', 'Cross_sell::index');
@@ -1148,6 +1150,11 @@ $routes->group('', ['filter'=>'logged'], function($routes) {
     $routes->get('auth/restrito/sair', 'Auth::restritoSair');
     $routes->post('auth/restrito', 'Auth::restritoEntrar');
     $routes->post('auth/restrito/empresa', 'Auth::restritoEmpresa');
+    // Atualizar banco de dados de todas as empresas (botão na escolha da empresa do Acesso restrito)
+    $routes->post('auth/restrito/atualizar_banco/iniciar', 'Auth::atualizarBancoIniciar');
+    $routes->get('auth/restrito/atualizar_banco/situacao', 'Auth::atualizarBancoSituacao');
+    $routes->post('auth/restrito/atualizar_banco/verificar', 'Auth::atualizarBancoVerificar');
+    $routes->post('auth/restrito/atualizar_banco/parar', 'Auth::atualizarBancoParar');
     // Troca obrigatória da senha vencida ou em branco (primeiro acesso), antes de entrar
     $routes->post('auth/trocar_senha', 'Auth::trocarSenha');
 });

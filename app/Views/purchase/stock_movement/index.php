@@ -12,16 +12,28 @@
                     <button <?= bloqueio_permissao('051.02') ?> type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
                         <i class="fas fa-file-export mr-1"></i> Exportar
                     </button>
-                    <div class="dropdown-menu dropdown-menu-right">
+                    <div class="dropdown-menu dropdown-menu-right" id="menu_exportar">
                         <h6 class="dropdown-header">Posição por produto</h6>
                         <a class="dropdown-item btn-exportar" href="#" data-visao="produtos" data-formato="xlsx"><i class="fas fa-file-excel text-success mr-2"></i>Planilha Excel (XLSX)</a>
                         <a class="dropdown-item btn-exportar" href="#" data-visao="produtos" data-formato="csv"><i class="fas fa-file-csv text-secondary mr-2"></i>CSV</a>
                         <a class="dropdown-item btn-exportar" href="#" data-visao="produtos" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
+                        <div class="exportar-selecionados" data-visao="produtos" hidden>
+                            <h6 class="dropdown-header">Exportar selecionados (<span class="qtd-selecionados">0</span>)</h6>
+                            <a class="dropdown-item btn-exportar" href="#" data-visao="produtos" data-formato="xlsx" data-selecionados="1"><i class="fas fa-file-excel text-success mr-2"></i>Selecionados em XLSX</a>
+                            <a class="dropdown-item btn-exportar" href="#" data-visao="produtos" data-formato="csv" data-selecionados="1"><i class="fas fa-file-csv text-secondary mr-2"></i>Selecionados em CSV</a>
+                            <a class="dropdown-item btn-exportar" href="#" data-visao="produtos" data-formato="pdf" data-selecionados="1"><i class="fas fa-file-pdf text-danger mr-2"></i>Selecionados em PDF</a>
+                        </div>
                         <div class="dropdown-divider"></div>
                         <h6 class="dropdown-header">Movimentações do período</h6>
                         <a class="dropdown-item btn-exportar" href="#" data-visao="movimentos" data-formato="xlsx"><i class="fas fa-file-excel text-success mr-2"></i>Planilha Excel (XLSX)</a>
                         <a class="dropdown-item btn-exportar" href="#" data-visao="movimentos" data-formato="csv"><i class="fas fa-file-csv text-secondary mr-2"></i>CSV</a>
                         <a class="dropdown-item btn-exportar" href="#" data-visao="movimentos" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
+                        <div class="exportar-selecionados" data-visao="movimentos" hidden>
+                            <h6 class="dropdown-header">Exportar selecionados (<span class="qtd-selecionados">0</span>)</h6>
+                            <a class="dropdown-item btn-exportar" href="#" data-visao="movimentos" data-formato="xlsx" data-selecionados="1"><i class="fas fa-file-excel text-success mr-2"></i>Selecionados em XLSX</a>
+                            <a class="dropdown-item btn-exportar" href="#" data-visao="movimentos" data-formato="csv" data-selecionados="1"><i class="fas fa-file-csv text-secondary mr-2"></i>Selecionados em CSV</a>
+                            <a class="dropdown-item btn-exportar" href="#" data-visao="movimentos" data-formato="pdf" data-selecionados="1"><i class="fas fa-file-pdf text-danger mr-2"></i>Selecionados em PDF</a>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -29,7 +41,12 @@
     </div>
 </div>
 
-<div class="content tela" data-limite-pdf="<?= (int) $limite_pdf ?>" <?= bloqueio_permissao('009.11', 'data-aviso-custos') ?> <?= bloqueio_permissao('033.01', 'data-aviso-notas') ?> <?= bloqueio_permissao('049.01', 'data-aviso-acertos') ?>>
+<?php
+// Menu "Mais ações" do produto (linha e prévia, o mesmo de Cadastros > Produtos): sem a permissão o item aparece e
+// o clique mostra o aviso (avisos montados em Stock_movement::index, iguais aos de general/products/index.php)
+$atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bloqueio_permissao($codigos, 'data-aviso-' . $acao), array_keys($avisos_produto), $avisos_produto)));
+?>
+<div class="content tela" data-limite-pdf="<?= (int) $limite_pdf ?>" <?= bloqueio_permissao('009.11', 'data-aviso-custos') ?> <?= bloqueio_permissao('033.01', 'data-aviso-notas') ?> <?= bloqueio_permissao('049.01', 'data-aviso-acertos') ?> <?= $atributosAvisos ?>>
     <div class="container-fluid">
         <div class="card">
             <div class="card-body pb-2">
@@ -196,6 +213,10 @@
                     <?php endforeach ?>
                     <button type="button" id="btnColunasGrid" class="btn btn-outline-secondary" title="Escolher as colunas da grid (vale só para você)">
                         <i class="fas fa-columns mr-1"></i> Colunas
+                    </button>
+                    <!-- Posição por produto: movimentações dos produtos marcados na grid (texto e quantidade por index.js) -->
+                    <button type="button" id="btnVerMovimentacoes" class="btn btn-outline-primary" disabled title="Marque produtos na grid para ver as movimentações deles">
+                        <i class="fas fa-exchange-alt mr-1"></i> Ver movimentações
                     </button>
                 </div>
                 <div class="btn-group btn-group-toggle" role="group" aria-label="Visão da grid">

@@ -3,7 +3,7 @@ import { lerItens, Impostos, totalCalculado, calculoAtivo } from "./impostos.js"
 import { DecimalToFloat, getSalesRedirectUrl } from "./helper.js";
 import { camposFiscaisGravacao, faltaTransacaoParaFinalizar } from "./campos_fiscais.js";
 import { tratarConflitoVenda, versaoDoFormulario } from "../../helpers/conflito_venda.js";
-import { extrasDoItem, conferirAntesDeGravar } from "./preco_venda.js";
+import { extrasDoItem, conferirAntesDeGravar, pedirAutorizacaoDesconto } from "./preco_venda.js";
 
 /*
  * Gravação do orçamento do celular (sales/m_budget) pela API /pedidos_venda, como o computador (sales_new.js):
@@ -137,9 +137,17 @@ async function Salvar(situacao = "EA"){
     if ($("#status").val() != undefined) pedido.status = $("#status").val();
     if ($("#tecnico_id").val() != undefined) pedido.tecnico_orcamento_os_id = $("#tecnico_id").val();
 
-    const resposta = codigo
-        ? await api_requisicao('PUT', '/pedidos_venda/' + codigo, pedido)
-        : await api_requisicao('POST', '/pedidos_venda', pedido);
+    const enviar = () => (codigo
+        ? api_requisicao('PUT', '/pedidos_venda/' + codigo, pedido)
+        : api_requisicao('POST', '/pedidos_venda', pedido));
+    let resposta = await enviar();
+    // Finalizar acima do desconto máximo do vendedor (parâmetro da empresa): pede a autorização e grava de novo
+    const autorizacao = await pedirAutorizacaoDesconto(resposta);
+    if (autorizacao === null) { restaurarBotoes(); return; }
+    if (autorizacao) {
+        pedido.autorizacao_desconto = autorizacao;
+        resposta = await enviar();
+    }
     restaurarBotoes();
 
     if (!resposta.ok) {

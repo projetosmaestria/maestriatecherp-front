@@ -101,7 +101,7 @@ $colunas = [
                 </tr>
                 <tr>
                     <td class="rot">Primeira compra</td><td><?= R::data($c->primeira_compra ?? '') ?></td>
-                    <td class="rot">Última compra</td><td><?= R::data($c->ultima_compra ?? '') ?></td>
+                    <td class="rot">Última compra</td><td><?= R::ultimaCompra($c) ?></td>
                 </tr>
                 <?php if (R::texto($c->observacoes ?? '')): ?><tr><td class="rot">Observações</td><td colspan="3"><?= nl2br(esc(trim($c->observacoes))) ?></td></tr><?php endif ?>
             </table>
@@ -163,7 +163,7 @@ $colunas = [
                     <td><?= esc(R::cidadeUf($c)) ?></td>
                     <td class="num"><?= esc(R::telefone($c->telefone ?? '') ?: (R::telefone($c->celular ?? '') ?: R::telefone($c->telefone_res ?? ''))) ?></td>
                     <td><?= esc($c->vendedor ?? '') ?></td>
-                    <td class="num"><?= R::data($c->ultima_compra ?? '') ?></td>
+                    <td class="num"><?= R::ultimaCompra($c) ?></td>
                 </tr>
                 <?php if (isset($c->produtos)): ?>
                     <tr><td colspan="7" class="produtos">
