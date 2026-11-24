@@ -344,6 +344,9 @@ button.indicador.ativo { border-color: #3b82f6; box-shadow: inset 3px 0 0 #3b82f
 #tabela-estoque-produtos th, #tabela-estoque-produtos td { padding-left: .45rem; padding-right: .45rem; }
 #tabela-estoque-produtos td { font-size: .875rem; }
 #tabela-estoque-produtos td:first-child { min-width: 210px; }
+/* Modo responsivo (colunas recolhidas): a regra acima tirava o recuo do botão "+" e ele ficava sobre o produto */
+#tabela-estoque-produtos.dtr-inline.collapsed > tbody > tr > td.dtr-control,
+#tabela-estoque-movimentos.dtr-inline.collapsed > tbody > tr > td.dtr-control { padding-left: 32px; }
 @media (max-width: 767.98px) {
     .painel-indicadores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
