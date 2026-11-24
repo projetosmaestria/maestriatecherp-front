@@ -6,7 +6,8 @@ import { itensMenu } from "./acoes.js";
 /*
  * Prévia da transação na listagem (painel lateral, helpers/painel_detalhe.js), com os dados de GET /transacoes/:id/resumo:
  * identificação (empresa pelo parâmetro EXIBIR_NOME_FILIAL), vínculos financeiros e de estoque, séries, configuração
- * principal, onde a transação é usada e quantos colaboradores a têm liberada. Rodapé com "Abrir cadastro", "Editar"
+ * principal (com as relações de CFOP e os grupos de serviço aceitos), onde a transação é usada e quantos
+ * colaboradores a têm liberada. Rodapé com "Abrir cadastro", "Editar"
  * (035.03) e o menu "Mais ações" (Duplicar transação, 035.02).
  */
 
@@ -54,6 +55,7 @@ export function desenharResumo(t) {
             ${linha("Exige nota referenciada", simNao(c.referenciar))}
             ${linha("CFOPs preenchidos", numero(t.qtd_cfops))}
             ${linha("Relações de CFOP", numero(t.relacoes_cfop))}
+            ${c.servicos ? linha("Grupos de serviço", (t.grupos_servico || []).length ? escapar(t.grupos_servico.map((g) => g.nome).join(", ")) : '<span class="grid-subtitulo">Todos</span>') : ""}
             ${linha("Entra nos painéis (BI)", simNao(c.gerar_bi))}
             ${linha("Faturar automático", simNao(c.faturar_automatico))}
             <p class="ajuda mb-0">As demais configurações fiscais estão em "Abrir cadastro" (alteradas no SAX desktop).</p>
