@@ -14,6 +14,9 @@ import { DecimalInterno, DecimalToFloat } from "./helper.js";
 let estado = null; // preço do produto aberto no modal (resposta da API) + liberação do supervisor
 let permissoes = null; // { alterar_unitario, abaixo_minimo, trocar_tabela } (a API é a fonte)
 let liberacaoSupervisor = false;
+// Desconto máximo do vendedor (parâmetro da empresa): { ativo, limite, isento }. Acima dele o orçamento é salvo, mas só
+// finaliza com a autorização de um supervisor (pedirAutorizacaoDesconto)
+let descontoVendedor = null;
 
 const casas = () => parseInt($("#decimal_prod_unit_vendas").val(), 10) || 2;
 const moeda = (v, c = 2) => DecimalInterno(Number(v) || 0, c);
@@ -30,6 +33,7 @@ async function consultarPrecos(produtos, servicos = []) {
     if (!resposta.ok) throw Object.assign(new Error((dados && dados.message) || `HTTP ${resposta.status}`), { status: resposta.status });
     permissoes = dados.permissoes || permissoes;
     liberacaoSupervisor = !!dados.liberacao_supervisor;
+    descontoVendedor = dados.desconto_vendedor || null;
     return dados;
 }
 
@@ -64,9 +68,12 @@ function mostrarOrigem() {
     }
     // "Máximo de X%" embaixo do % de desconto: o do item (antes um % único para todos)
     $("#modal-produto .per_desc_max").text(permissoes && permissoes.abaixo_minimo ? "" : (estado.sem_preco ? "" : `Máximo de ${moeda(estado.desconto_maximo_perc, 2)}% além do automático`));
+    const vendedor = descontoVendedor && descontoVendedor.ativo && !descontoVendedor.isento && !estado.sem_preco
+        ? `Seu desconto máximo sem autorização: ${moeda(descontoVendedor.limite, 2)}% além do automático (acima disso o orçamento é salvo, mas só finaliza com a autorização de um supervisor).`
+        : "";
     alvo.html(`<div class="small text-muted"><b>Preço para este cliente: R$ ${moeda(estado.unitario, c)}</b>`
         + `${Number(estado.desconto_perc) > 0 ? ` com ${moeda(estado.desconto_perc, 2)}% de desconto automático` : ""}`
-        + `<ul class="mb-1 pl-3">${linhas}</ul>${limite ? `<div>${limite}</div>` : ""}</div>`);
+        + `<ul class="mb-1 pl-3">${linhas}</ul>${limite ? `<div>${limite}</div>` : ""}${vendedor ? `<div>${vendedor}</div>` : ""}</div>`);
 }
 
 /**
@@ -332,6 +339,43 @@ async function conferirAntesDeGravar() {
 }
 
 /**
+ * "Salvar e finalizar" acima do desconto máximo do vendedor (parâmetro da empresa): a API responde 422 com
+ * codigo = 'autorizacao_desconto' e os itens. Pede o usuário e a senha de quem autoriza (supervisor ou permissão 017.14),
+ * pede a autorização (POST /pedidos_venda/autorizacao_desconto) e devolve o código, que vai em autorizacao_desconto
+ * na gravação de novo. Devolve undefined quando a resposta não é esse caso e null quando o vendedor cancelou.
+ */
+async function pedirAutorizacaoDesconto(resposta) {
+    const d = resposta && resposta.dados;
+    if (!resposta || resposta.status !== 422 || !d || d.codigo !== "autorizacao_desconto") return undefined;
+    const info = d.autorizacao_desconto || {};
+    const itens = (info.itens || []).map((i) => `<li>${i.tipo === "servico" ? "Serviço" : "Produto"} ${esc(i.codigo)}${i.sequencia ? ` (item ${esc(i.sequencia)})` : ""}: ${moeda(i.desconto_perc, 2)}%</li>`).join("");
+    const r = await Swal.fire({
+        title: "Autorização do desconto",
+        icon: "warning",
+        html: `<p class="text-left small">O desconto passa do máximo do vendedor (${moeda(info.limite, 2)}%) em:</p><ul class="text-left small">${itens}</ul>`
+            + `<p class="text-left small">Para finalizar, um supervisor ou um colaborador com a permissão <b>Preço abaixo do mínimo (017.14)</b> informa o usuário e a senha. `
+            + "Ou cancele e reduza o desconto: o orçamento pode ser salvo sem finalizar.</p>"
+            + '<input id="aut_usuario" class="swal2-input" placeholder="Usuário de quem autoriza" autocomplete="off">'
+            + '<input id="aut_senha" type="password" class="swal2-input" placeholder="Senha" autocomplete="new-password">',
+        showCancelButton: true, confirmButtonText: "Autorizar e finalizar", cancelButtonText: "Cancelar", focusConfirm: false,
+        didOpen: () => document.getElementById("aut_usuario").focus(),
+        preConfirm: async () => {
+            const usuario = document.getElementById("aut_usuario").value.trim();
+            const senha = document.getElementById("aut_senha").value;
+            if (!usuario || !senha) { Swal.showValidationMessage("Informe o usuário e a senha de quem autoriza."); return false; }
+            const resp = await fetch(api_url + "/pedidos_venda/autorizacao_desconto", {
+                method: "POST", headers: headers,
+                body: JSON.stringify({ usuario, senha, filial: $("#filial_id").val() || 0, orcamento: $("#codigo").val() || 0, desconto_perc: info.maior }),
+            });
+            const dados = await resp.json().catch(() => null);
+            if (!resp.ok) { Swal.showValidationMessage((dados && dados.message) || `Não foi possível autorizar (HTTP ${resp.status}).`); return false; }
+            return dados;
+        },
+    });
+    return r.isConfirmed && r.value ? r.value.autorizacao : null;
+}
+
+/**
  * Cliente, forma de pagamento ou tabela trocados pelo vendedor: preços dos itens de novo. A primeira interação do
  * usuário marca o ponto de partida (o carregamento de um orçamento gravado não reprecifica nada).
  */
@@ -360,4 +404,4 @@ function ligarReprecificacao() {
     }, 700);
 }
 
-export { novoDesconto, precoNoModal, conferirModal, dadosDaLinha, reprecificarItens, itensAbaixoDoMinimo, liberarComSupervisor, extrasDoItem, conferirAntesDeGravar, ligarReprecificacao };
+export { novoDesconto, precoNoModal, conferirModal, dadosDaLinha, reprecificarItens, itensAbaixoDoMinimo, liberarComSupervisor, extrasDoItem, conferirAntesDeGravar, ligarReprecificacao, pedirAutorizacaoDesconto };

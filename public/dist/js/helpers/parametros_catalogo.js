@@ -53,10 +53,13 @@ function controle(nivel, c, valor, valores) {
     if (c.tipo === "data") {
         return `<input type="date" class="form-control campo-parametro" ${attrs} value="${escapar(valor)}" aria-label="${escapar(c.rotulo)}">`;
     }
-    const passo = c.tipo === "moeda" ? 'step="0.01" inputmode="decimal"' : 'step="1" inputmode="numeric"';
+    // moeda (R$) e percentual (%) aceitam duas casas
+    const decimal = c.tipo === "moeda" || c.tipo === "percentual";
+    const passo = decimal ? 'step="0.01" inputmode="decimal"' : 'step="1" inputmode="numeric"';
     return `<div class="input-group">
         ${c.tipo === "moeda" ? '<div class="input-group-prepend"><span class="input-group-text">R$</span></div>' : ""}
         <input type="number" class="form-control campo-parametro" ${attrs} min="${c.min}" max="${c.max}" ${passo} value="${escapar(valor)}" aria-label="${escapar(c.rotulo)}">
+        ${c.tipo === "percentual" ? '<div class="input-group-append"><span class="input-group-text">%</span></div>' : ""}
     </div>`;
 }
 
