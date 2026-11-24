@@ -13,9 +13,11 @@ import { abrirEstruturaProduto, abrirOndeUsado } from "./estrutura.js";
  * Histórico (observações do produto, ObsProduto.pas): consultar 009.27, gravar 009.28, excluir 009.29 (API
  * /produto/:id/observacoes). Distribuição em lotes e séries (LotesSeriesProd.pas, 009.23): saldo por lote e setor
  * (API /produto/:id/lotes), com o atalho para Compras > Estoque > Lotes e séries filtrada pelo produto.
- * Endereços do produto (1039.01): endereços do estoque com o principal destacado (ver enderecos() abaixo).
  * Enviar à loja Magento 2 (433.68 - Sincronizar Dados Magento2): põe o produto, a grade dele e as fotos na fila da
  * integração (API POST /integracao/magento2/produto/:id/enviar); a marcação para a loja continua no SAX desktop.
+ * Endereços do produto (1039.01): endereços do estoque com o principal destacado (ver enderecos() abaixo).
+ * Outras telas que mostram este menu (ex.: Compras > Movimentação de estoque) podem trocar o rótulo e o que um item
+ * faz, sem copiar o menu: ligarAcoesProduto({ rotulos: { movimentacao: "..." }, acoes: { movimentacao: (p) => ... } }).
  */
 
 const produtos = new Map();
@@ -46,9 +48,13 @@ const GRUPOS = [
     ]],
 ];
 
+// Rótulos e ações trocados pela tela que liga o menu (ligarAcoesProduto); vazio = o padrão de Produtos
+const ajustes = { rotulos: {}, acoes: {} };
+
 export function itensMenu(p) {
     lembrar(p);
-    const html = montarItens(GRUPOS, { atributo: "acao-produto", codigo: p.codigo });
+    const grupos = GRUPOS.map(([nome, itens]) => [nome, itens.map(([acao, icone, texto]) => [acao, icone, ajustes.rotulos[acao] || texto])]);
+    const html = montarItens(grupos, { atributo: "acao-produto", codigo: p.codigo });
     // Produto sem controle de lote/série (quando já se sabe, ex.: na prévia): item apagado; o clique explica, como o desktop
     return p.lote_serie === "N" ? html.replace('class="dropdown-item" href="#" data-acao-produto="lotes"', `class="dropdown-item text-muted" href="#" title="${SEM_LOTE}" data-acao-produto="lotes"`) : html;
 }
@@ -290,11 +296,18 @@ async function lotes(p) {
     $m.on("click", ".ac-abrir-lotes", () => abrirLotesSeries(p));
 }
 
-export function ligarAcoesProduto() {
+/**
+ * Liga os cliques do menu. opcoes (opcional): rotulos { acao: "texto" } e acoes { acao: (produto) => {} } trocam o
+ * texto e o que o item faz na tela atual (ex.: "Movimentações deste produto" troca a visão na Movimentação de estoque).
+ */
+export function ligarAcoesProduto({ rotulos = {}, acoes = {} } = {}) {
+    Object.assign(ajustes.rotulos, rotulos);
+    Object.assign(ajustes.acoes, acoes);
     $(document).on("click", "[data-acao-produto]", function (e) {
         e.preventDefault();
         const acao = $(this).data("acao-produto");
         const p = produtos.get(String($(this).data("codigo"))) || { codigo: $(this).data("codigo") };
+        if (ajustes.acoes[acao]) return ajustes.acoes[acao](p);
         switch (acao) {
             case "clientes": clientes(p); break;
             case "fornecedores": fornecedores(p); break;

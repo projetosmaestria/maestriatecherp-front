@@ -2,12 +2,18 @@ import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
 import { formatarValor, prioridadeColuna } from "../../../helpers/colunas_grid.js";
 import { definirCasas, escapar, quantidade, moeda, data, obter, acessoNegado } from "./formato.js";
+import { botaoMaisAcoes } from "../../../helpers/acoes_registro.js";
+import { itensMenu } from "../../../general/products/utils/acoes.js";
 
 /*
  * Grids da Movimentação de estoque: posição por produto e movimentações do período (serverSide), montadas com as
  * colunas que o usuário escolheu (GET /grid_preferencia/estoque_posicao e estoque_movimentos, botão "Colunas").
  * Colunas de custo (tipo "custo"/"custo_nota", permissão 009.11) continuam visíveis sem a permissão: o cadeado
  * (data-aviso-custos da .tela) mostra o motivo.
+ * Antes das colunas escolhidas fica a caixa de seleção (coluna 0, com "marcar todos"; chave = código do produto na
+ * posição e o código da linha de mvto_produtos nas movimentações) e depois delas a coluna de ações ("Ver" e o menu
+ * "Mais ações" do produto, de general/products/utils/acoes.js). Os dados de cada linha da página ficam guardados
+ * (registro()) para a prévia e o menu.
  */
 
 const SDOM = "rt<'d-flex flex-wrap justify-content-between align-items-center mt-2'<'d-flex align-items-center'li>p>";
@@ -66,27 +72,61 @@ function colunaProduto(p, extras = []) {
     return `<div class="grid-titulo">${escapar(`${p.produto} - ${p.descricao}`)}${inativo}</div>${sub ? `<div class="grid-subtitulo">${escapar(sub)}</div>` : ""}`;
 }
 
+// Dados das linhas da página atual de cada grid (chave da coluna 0 -> registro da API), para a prévia e o menu
+const registros = { produtos: new Map(), movimentos: new Map() };
+const registro = (visao, chave) => registros[visao].get(String(chave)) || null;
+
 function htmlTabela(id, colunas) {
     return `
         <table id="${id}" class="table grid-padrao">
             <thead>
-                <tr>${colunas.map((c) => `<th${DIREITA.has(c.tipo) ? ' class="text-right"' : ""}${TITULOS[c.coluna] ? ` title="${escapar(TITULOS[c.coluna])}"` : ""}>${escapar(c.rotulo)}</th>`).join("")}</tr>
+                <tr><th></th>${colunas.map((c) => `<th${DIREITA.has(c.tipo) ? ' class="text-right"' : ""}${TITULOS[c.coluna] ? ` title="${escapar(TITULOS[c.coluna])}"` : ""}>${escapar(c.rotulo)}</th>`).join("")}<th></th></tr>
             </thead>
             <tbody></tbody>
         </table>`;
 }
 
+/** Coluna 0 = caixa de seleção (fora do catálogo de colunas); as escolhidas vêm depois; a última é a de ações. */
 function definicoesColunas(colunas, prioridades) {
-    return colunas.map((c, i) => ({
-        targets: i,
-        orderable: !!c.ordem,
-        responsivePriority: prioridadeColuna(prioridades, c, i),
-        className: [DIREITA.has(c.tipo) ? "text-right" : "", SEM_QUEBRA.has(c.tipo) ? "text-nowrap" : ""].filter(Boolean).join(" "),
-    }));
+    return [
+        { targets: 0, orderable: false, checkboxes: { selectRow: true }, responsivePriority: 3 },
+        ...colunas.map((c, i) => ({
+            targets: i + 1,
+            orderable: !!c.ordem,
+            responsivePriority: prioridadeColuna(prioridades, c, i),
+            className: [DIREITA.has(c.tipo) ? "text-right" : "", SEM_QUEBRA.has(c.tipo) ? "text-nowrap" : ""].filter(Boolean).join(" "),
+        })),
+        { targets: colunas.length + 1, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },
+    ];
+}
+
+/** Produto para o menu "Mais ações" (general/products/utils/acoes.js). */
+const produtoMenu = (r) => ({ codigo: r.produto, descricao: r.descricao });
+
+/** Ações da linha: "Ver" (o produto ou, nas movimentações, o documento quando houver) e o menu do produto. */
+function colunaAcoes(r, ver) {
+    return `
+        <div class="btn-group">
+            <a ${ver.atributos} class="btn btn-sm btn-light border" title="${escapar(ver.titulo)}">Ver</a>
+            ${botaoMaisAcoes(itensMenu(produtoMenu(r)))}
+        </div>`;
+}
+
+const urlProduto = (codigo) => `${window.base_url || ""}/general/products/view/${encodeURIComponent(codigo)}`;
+
+/**
+ * Destino do movimento (duplo clique, Enter e "Ver"): a nota (Faturamento) ou o acerto de estoque, com o aviso
+ * quando falta a permissão; sem documento, o cadastro do produto.
+ */
+function destinoMovimento(m) {
+    const doc = m.documento || {};
+    if (doc.tipo === "nota") return { url: `${window.base_url || ""}/financial/billings/view/${doc.codigo}`, acao: "notas", titulo: "Abrir a nota" };
+    if (doc.tipo === "acerto") return { url: `${window.base_url || ""}/purchase/stock_adjustments/view/${doc.codigo}`, acao: "acertos", titulo: "Abrir o acerto de estoque" };
+    return { url: urlProduto(m.produto), acao: "", titulo: "Abrir o cadastro do produto" };
 }
 
 function parametros(dt, filtros, ordenacao, padrao, colunas) {
-    const ordem = dt.order && dt.order[0] ? dt.order[0] : { column: 0, dir: "asc" };
+    const ordem = dt.order && dt.order[0] ? dt.order[0] : { column: -1, dir: "asc" };
     return {
         ...filtros,
         offset: dt.start,
@@ -104,10 +144,10 @@ function falha(callback, dt, resultado, texto) {
     else toastr["error"](texto);
 }
 
-/** Índice da coluna -> campo de ordenação da API (para a grid e a exportação). */
+/** Índice da coluna -> campo de ordenação da API (para a grid e a exportação); a coluna 0 é a da seleção. */
 function mapaOrdenacao(colunas) {
     const mapa = {};
-    colunas.forEach((c, i) => { if (c.ordem) mapa[i] = c.ordem; });
+    colunas.forEach((c, i) => { if (c.ordem) mapa[i + 1] = c.ordem; });
     return mapa;
 }
 
@@ -134,7 +174,7 @@ function celulaProduto(c, p, ctx) {
 function criarGridProdutos({ getFiltros, aoCarregar, colunas }) {
     $("#grid_produtos").html(htmlTabela("tabela-estoque-produtos", colunas));
     const ordenacao = mapaOrdenacao(colunas);
-    const inicial = Math.max(colunas.findIndex((c) => c.coluna === "produto"), 0);
+    const inicial = Math.max(colunas.findIndex((c) => c.coluna === "produto"), 0) + 1;
 
     const tabela = $("#tabela-estoque-produtos").DataTable({
         responsive: true,
@@ -148,25 +188,28 @@ function criarGridProdutos({ getFiltros, aoCarregar, colunas }) {
         language: IDIOMA_DATATABLE,
         sDom: SDOM,
         columnDefs: definicoesColunas(colunas, PRIORIDADE_PRODUTOS),
+        select: { style: "multi", selector: "td:first-child" },
         ajax: (dt, callback) => {
             obter("/movimentacao_estoque/produtos", parametros(dt, getFiltros(), ordenacao, "descricao", colunas)).then((r) => {
                 if (!r.ok || !r.dados) return falha(callback, dt, r, "Não foi possível carregar a posição do estoque. Tente novamente.");
                 definirCasas(r.dados.casas_quantidade);
                 const ctx = { formula: r.dados.formula || [], verCustos: !!r.dados.ver_custos };
+                registros.produtos.clear();
                 callback({
                     draw: dt.draw,
                     recordsTotal: r.dados.total,
                     recordsFiltered: r.dados.total,
                     data: r.dados.data.map((p) => {
-                        const linha = colunas.map((c) => celulaProduto(c, p, ctx));
-                        linha.produto = p.produto;
-                        linha.descricao = p.descricao;
-                        return linha;
+                        registros.produtos.set(String(p.produto), { ...p, casas_quantidade: r.dados.casas_quantidade, ver_custos: ctx.verCustos });
+                        return [
+                            p.produto,
+                            ...colunas.map((c) => celulaProduto(c, p, ctx)),
+                            colunaAcoes(p, { atributos: `href="${urlProduto(p.produto)}"`, titulo: "Abrir o cadastro do produto" }),
+                        ];
                     }),
                 });
             });
         },
-        createdRow: (row, linha) => $(row).attr({ "data-produto": linha.produto, "data-descricao": linha.descricao }),
     });
     if (aoCarregar) tabela.on("draw", () => aoCarregar(tabela.page.info().recordsDisplay));
     return { tabela, ordenacao };
@@ -238,7 +281,8 @@ function celulaMovimento(c, m, ctx) {
 function criarGridMovimentos({ getFiltros, aoCarregar, colunas }) {
     $("#grid_movimentos").html(htmlTabela("tabela-estoque-movimentos", colunas));
     const ordenacao = mapaOrdenacao(colunas);
-    const inicial = colunas.findIndex((c) => c.coluna === "data");
+    const posicaoData = colunas.findIndex((c) => c.coluna === "data");
+    const inicial = posicaoData >= 0 ? posicaoData + 1 : -1;
 
     const tabela = $("#tabela-estoque-movimentos").DataTable({
         responsive: true,
@@ -253,6 +297,7 @@ function criarGridMovimentos({ getFiltros, aoCarregar, colunas }) {
         language: IDIOMA_DATATABLE,
         sDom: SDOM,
         columnDefs: definicoesColunas(colunas, PRIORIDADE_MOVIMENTOS),
+        select: { style: "multi", selector: "td:first-child" },
         ajax: (dt, callback) => {
             const params = parametros(dt, getFiltros(), ordenacao, "data", colunas);
             if (!dt.order || !dt.order.length) params.ordem = JSON.stringify([{ campo: "data", ordem: "desc" }]);
@@ -260,11 +305,20 @@ function criarGridMovimentos({ getFiltros, aoCarregar, colunas }) {
                 if (!r.ok || !r.dados) return falha(callback, dt, r, "Não foi possível carregar as movimentações. Tente novamente.");
                 definirCasas(r.dados.casas_quantidade);
                 const ctx = { verCustos: !!r.dados.ver_custos };
+                registros.movimentos.clear();
                 callback({
                     draw: dt.draw,
                     recordsTotal: r.dados.total,
                     recordsFiltered: r.dados.total,
-                    data: r.dados.data.map((m) => colunas.map((c) => celulaMovimento(c, m, ctx))),
+                    data: r.dados.data.map((m) => {
+                        registros.movimentos.set(String(m.codigo), { ...m, casas_quantidade: r.dados.casas_quantidade, ver_custos: ctx.verCustos });
+                        const destino = destinoMovimento(m);
+                        return [
+                            m.codigo,
+                            ...colunas.map((c) => celulaMovimento(c, m, ctx)),
+                            colunaAcoes(m, { atributos: destino.acao ? linkPermitido(destino.url, destino.acao) : `href="${destino.url}"`, titulo: destino.titulo }),
+                        ];
+                    }),
                 });
             });
         },
@@ -273,4 +327,4 @@ function criarGridMovimentos({ getFiltros, aoCarregar, colunas }) {
     return { tabela, ordenacao };
 }
 
-export { criarGridProdutos, criarGridMovimentos };
+export { criarGridProdutos, criarGridMovimentos, registro, destinoMovimento, urlProduto, colunaLotes, BADGE_ENT_SAI };
