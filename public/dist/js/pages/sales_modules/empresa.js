@@ -149,6 +149,8 @@ async function SetEmpresaDecimal(id, decimais = null){
     $('#decimal_prod_qtde_compras').val(decimais.decimal_prod_qtde_compras)
     $('#decimal_prod_unit_vendas').val(decimais.decimal_prod_unit_vendas)
     $('#decimal_prod_qtde_vendas').val(decimais.decimal_prod_qtde_vendas)
+    // Máscaras do valor unitário e da quantidade com as casas desta empresa (helper_form_sale.js)
+    if (typeof window.atualizarMascarasVendas === 'function') window.atualizarMascarasVendas()
 }
 
 // Exportar GetSerie para uso externo
