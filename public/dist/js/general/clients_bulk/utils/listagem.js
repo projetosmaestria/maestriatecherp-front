@@ -32,6 +32,13 @@ const DESENHOS = {
         ? '<span class="text-muted" title="Sem permissão para ver a última compra de clientes de outros vendedores (477.02)"><i class="fas fa-lock"></i></span>'
         : formatarValor({ tipo: "data" }, c.ultima_compra)),
     situacao: (c) => (c.ativo === "N" ? '<span class="badge badge-secondary">Inativo</span>' : '<span class="badge badge-success">Ativo</span>'),
+    // Dias sem comprar pelas notas: '-' = sem a 477.01 (ou a 477.02 para clientes de outros vendedores); vazio = nunca comprou
+    compra_dias: (c, col) => {
+        const v = c[col.dado];
+        if (v === "-") return '<span class="text-muted" title="Sem permissão para ver a última compra deste cliente (477.01 / 477.02)"><i class="fas fa-lock"></i></span>';
+        if (v === null || v === undefined || v === "") return '<span class="grid-subtitulo" title="Sem compra nas empresas liberadas para você">nunca</span>';
+        return formatarValor({ tipo: "numero" }, v);
+    },
 };
 const PRIORIDADE = { cliente: 1, vendedor: 4, codigo: 5, rede_grupo: 6, tabela_preco: 7, ativo: 8 };
 

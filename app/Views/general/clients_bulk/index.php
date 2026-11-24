@@ -77,6 +77,27 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
                             <option value="">Todos</option>
                         </select>
                     </div>
+                    <?php // Compras pelas notas (regra única da API); sem a 477.01 (ou a 477.02, ver o controller) o filtro mostra o aviso e a API recusa ?>
+                    <div class="form-group">
+                        <label for="filtro_compras">Compras</label>
+                        <select id="filtro_compras" class="form-control" <?= $aviso_compras ?>
+                            title="Pelas notas fiscais de saída não canceladas das empresas liberadas para você">
+                            <option value="">Todos</option>
+                            <option value="nunca">Nunca compraram</option>
+                            <option value="sem">Sem comprar há…</option>
+                            <option value="compraram">Compraram nos últimos…</option>
+                            <option value="apos">Compraram a partir de…</option>
+                            <option value="nao_apos">Não compraram a partir de…</option>
+                        </select>
+                    </div>
+                    <div class="form-group filtro-curto d-none" id="grupo_compras_dias">
+                        <label for="filtro_compras_dias">Dias</label>
+                        <input type="number" id="filtro_compras_dias" class="form-control" min="1" max="36500" step="1" value="180" inputmode="numeric">
+                    </div>
+                    <div class="form-group d-none" id="grupo_compras_data">
+                        <label for="filtro_compras_data">Data</label>
+                        <input type="date" id="filtro_compras_data" class="form-control">
+                    </div>
                     <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
                     <div class="form-group filtro-botoes">
                         <div class="btn-group">
@@ -99,6 +120,8 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
                 </form>
                 <div id="painel_filtro_avancado" class="filtro-avancado"></div>
                 <div id="etiquetas_filtro_avancado" class="fa-etiquetas d-none"></div>
+                <?php // Clientes vindos de outra tela (ex.: CRM e BI > Reativação de clientes): selecionados ou os filtros de lá ?>
+                <div id="origem_filtro" class="fa-etiquetas d-none" aria-live="polite"></div>
             </div>
             <div class="card-body pt-0">
                 <div id="grid-clientes-alteracao"></div>
