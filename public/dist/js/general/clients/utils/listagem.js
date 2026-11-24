@@ -39,6 +39,8 @@ function colunaCliente(c) {
     return `<div class="grid-titulo">${escapar(titulo)}</div>${subtitulo.length ? `<div class="grid-subtitulo">${escapar(subtitulo.join(" · "))}</div>` : ""}`;
 }
 
+const CADEADO_COMPRA = '<span class="text-muted" title="Sem permissão para ver a última compra deste cliente (477.01 / 477.02)"><i class="fas fa-lock"></i></span>';
+
 // Desenho das colunas próprias da tela (pelo tipo do catálogo); as demais usam formatarValor()
 const DESENHOS = {
     cliente: (c) => colunaCliente(c),
@@ -50,6 +52,9 @@ const DESENHOS = {
         return t ? `<span class="grid-numero">${escapar(t)}</span>` : "—";
     },
     situacao: (c) => (c.ativo === "N" ? '<span class="badge badge-secondary">Inativo</span>' : '<span class="badge badge-success">Ativo</span>'),
+    // Data e dias da última compra: '-' = sem a 477.01 (ou a 477.02 para clientes de outros vendedores)
+    compra_data: (c, col) => (c[col.dado] === "-" ? CADEADO_COMPRA : formatarValor({ tipo: "data" }, c[col.dado])),
+    compra_dias: (c, col) => (c[col.dado] === "-" ? CADEADO_COMPRA : formatarValor({ tipo: "numero" }, c[col.dado])),
 };
 // Colunas principais (1 a 3) são as últimas a ir para o "+"; as demais seguem a ordem escolhida (prioridadeColuna)
 const PRIORIDADE = { cliente: 1, codigo: 4, doc: 5, cidade: 6, telefone: 7, ativo: 8 };

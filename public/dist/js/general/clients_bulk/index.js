@@ -18,6 +18,10 @@ const CHAVE_FILTROS = "clientes_alteracao_filtros";
 const CHAVE_AVANCADO = "clientes_alteracao_filtro_avancado";
 const LIMITE = 500;
 const SELECTS = ["#filtro_vendedor_id", "#filtro_rede_grupo_id", "#filtro_estado"];
+// Filtro "Compras" (pelas notas, regra única da API): modos que pedem dias ou data
+const COMPRAS_DIAS = { sem: 180, compraram: 30 };
+const COMPRAS_DATA = ["apos", "nao_apos"];
+const NOMES_COMPRAS = { nunca: "nunca compraram", sem: "sem comprar há", compraram: "compraram nos últimos", apos: "compraram a partir de", nao_apos: "não compraram a partir de" };
 const CAMPOS = {
     vendedor: { rotulo: "Vendedor", valor: "#novo_vendedor", texto: "#novo_vendedor_texto", remover: "#remover_vendedor", aviso: "vendedor" },
     tabela: { rotulo: "Tabela de preço padrão", valor: "#nova_tabela", texto: "#nova_tabela_texto" },
@@ -33,17 +37,42 @@ let previa = null;
 let corpoPrevia = null;
 let incluir = [];
 let gridPrevia = null;
+// Clientes vindos de outra tela (Reativação de clientes): { codigos: 'a,b' } ou { reativacao: {...} }, com o texto
+let origem = null;
 
 /* ---------------------------------------------------------------- filtros */
 
 function lerFiltrosRapidos() {
-    return {
+    const compras = $("#filtro_compras").val() || "";
+    const filtros = {
         texto: $("#filtro_texto").val().trim(),
         vendedor_id: $("#filtro_vendedor_id").val() || "",
         rede_grupo_id: $("#filtro_rede_grupo_id").val() || "",
         estado: $("#filtro_estado").val(),
         ativo: $("#filtro_ativo").val(),
+        compras,
+        compras_dias: COMPRAS_DIAS[compras] ? ($("#filtro_compras_dias").val() || String(COMPRAS_DIAS[compras])) : "",
+        compras_data: COMPRAS_DATA.includes(compras) ? ($("#filtro_compras_data").val() || "") : "",
     };
+    if (origem && origem.codigos) filtros.codigos = origem.codigos;
+    if (origem && origem.reativacao) filtros.reativacao = JSON.stringify(origem.reativacao);
+    return filtros;
+}
+
+// Dias ou data conforme o modo do filtro "Compras"
+function mostrarCamposCompras() {
+    const modo = $("#filtro_compras").val() || "";
+    $("#grupo_compras_dias").toggleClass("d-none", !COMPRAS_DIAS[modo]);
+    $("#grupo_compras_data").toggleClass("d-none", !COMPRAS_DATA.includes(modo));
+}
+
+// Compras com data ainda sem a data: não filtra até o usuário informar
+const comprasIncompleto = () => COMPRAS_DATA.includes($("#filtro_compras").val()) && !$("#filtro_compras_data").val();
+
+function desenharOrigem() {
+    if (!origem) return $("#origem_filtro").empty().addClass("d-none");
+    $("#origem_filtro").removeClass("d-none").html(`<span class="fa-etiqueta"><i class="fas fa-user-clock mr-1"></i>${escapar(origem.texto || "Clientes de outra tela")}
+        <button type="button" class="close" id="btnRemoverOrigem" aria-label="Remover" title="Voltar a escolher entre todos os clientes">&times;</button></span>`);
 }
 
 function lerFiltros() {
@@ -55,7 +84,15 @@ function lerFiltros() {
 
 function guardarFiltros() {
     try {
-        sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify(lerFiltrosRapidos()));
+        const filtros = lerFiltrosRapidos();
+        delete filtros.codigos;
+        delete filtros.reativacao;
+        if (origem) {
+            if (origem.codigos) filtros.codigos = origem.codigos;
+            if (origem.reativacao) filtros.reativacao = origem.reativacao;
+            filtros.origem_texto = origem.texto || "";
+        }
+        sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify(filtros));
         sessionStorage.setItem(CHAVE_AVANCADO, JSON.stringify(filtroAvancado ? filtroAvancado.estado() : null));
     } catch (e) { /* armazenamento indisponível */ }
 }
@@ -73,7 +110,19 @@ function restaurarFiltros() {
         $("#filtro_rede_grupo_id").val(salvos.rede_grupo_id ?? "");
         $("#filtro_estado").val(salvos.estado || "");
         $("#filtro_ativo").val(salvos.ativo ?? "S");
+        // Sem a 477.01 o filtro de compras não vale (a API recusaria)
+        if (!$("#filtro_compras").attr("data-aviso-compras")) {
+            $("#filtro_compras").val(salvos.compras || "");
+            if (salvos.compras_dias) $("#filtro_compras_dias").val(salvos.compras_dias);
+            if (salvos.compras_data) $("#filtro_compras_data").val(salvos.compras_data);
+        }
+        if ($("#filtro_compras").val() === null) $("#filtro_compras").val("");
         SELECTS.forEach((s) => { if ($(s).val() === null) $(s).val(""); });
+        // Vindos da Reativação de clientes (selecionados ou filtrados)
+        origem = salvos.codigos || salvos.reativacao
+            ? { codigos: salvos.codigos ? String(salvos.codigos) : "", reativacao: salvos.reativacao || null, texto: salvos.origem_texto || "" }
+            : null;
+        if (origem && !origem.codigos) delete origem.codigos;
     } catch (e) { /* armazenamento indisponível */ }
 }
 
@@ -88,6 +137,12 @@ function descreverFiltros() {
     if ($("#filtro_vendedor_id").prop("disabled")) partes.push("minha carteira");
     if (f.rede_grupo_id !== "") partes.push(f.rede_grupo_id === "0" ? "sem rede/grupo" : `rede ${textoSelecionado("#filtro_rede_grupo_id")}`);
     if (f.estado) partes.push(f.estado);
+    if (f.compras) {
+        const dataBr = (d) => (d ? d.split("-").reverse().join("/") : "…");
+        const valor = COMPRAS_DIAS[f.compras] ? ` ${f.compras_dias} dias` : COMPRAS_DATA.includes(f.compras) ? ` ${dataBr(f.compras_data)}` : "";
+        partes.push(`${NOMES_COMPRAS[f.compras]}${valor}`);
+    }
+    if (origem) partes.push(origem.texto || "clientes de outra tela");
     if (f.texto) partes.push(`"${f.texto}"`);
     if (f.avancado) partes.push(filtroAvancado.descricao());
     return partes;
@@ -422,6 +477,10 @@ $(async function () {
     });
     const [, , colunasGrid] = await Promise.all([carregarListasDosFiltros(), filtroAvancado.restaurar(lerAvancadoSalvo()), carregarColunasGrid("clientes_alteracao")]);
     restaurarFiltros();
+    mostrarCamposCompras();
+    desenharOrigem();
+    // Vindos de outra tela: a grid já traz só esses clientes, então a alteração vale para "todos os filtrados"
+    if (origem) $("#alcance_filtrados").prop("checked", true);
 
     const montarGrid = () => {
         if (tabela) tabela.destroy();
@@ -446,10 +505,38 @@ $(async function () {
         temporizador = setTimeout(recarregar, 350);
     });
     $([...SELECTS, "#filtro_ativo"].join(", ")).on("change", recarregar);
+    // Filtro de compras: sem a 477.01 mostra o aviso; com data, só recarrega depois de informar a data
+    $("#filtro_compras").on("mousedown keydown", function (e) {
+        const aviso = $(this).attr("data-aviso-compras");
+        if (aviso && !(e.type === "keydown" && e.key === "Tab")) { e.preventDefault(); acessoNegado(aviso); }
+    }).on("change", () => {
+        const modo = $("#filtro_compras").val();
+        if (COMPRAS_DIAS[modo] && !$("#filtro_compras_dias").val()) $("#filtro_compras_dias").val(COMPRAS_DIAS[modo]);
+        mostrarCamposCompras();
+        if (comprasIncompleto()) { guardarFiltros(); $("#filtro_compras_data").trigger("focus"); return; }
+        recarregar();
+    });
+    $("#filtro_compras_dias").on("input", () => {
+        clearTimeout(temporizador);
+        temporizador = setTimeout(() => { if (Number($("#filtro_compras_dias").val()) >= 1) recarregar(); }, 450);
+    });
+    $("#filtro_compras_data").on("change", () => { if (!comprasIncompleto()) recarregar(); });
+    $("#origem_filtro").on("click", "#btnRemoverOrigem", () => {
+        origem = null;
+        desenharOrigem();
+        tabela.column(0).checkboxes.deselectAll();
+        recarregar();
+    });
     $("#btnLimparFiltros").on("click", () => {
         filtroAvancado.limpar();
         $("#filtro_texto").val("");
         $(SELECTS.join(", ")).val("");
+        $("#filtro_compras").val("");
+        $("#filtro_compras_dias").val(180);
+        $("#filtro_compras_data").val("");
+        mostrarCamposCompras();
+        origem = null;
+        desenharOrigem();
         $("#filtro_ativo").val("S");
         tabela.column(0).checkboxes.deselectAll();
         recarregar();

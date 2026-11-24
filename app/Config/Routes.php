@@ -1028,6 +1028,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('grades', 'Grades::index');
         $routes->get('grades/exportar/(:alpha)', 'Grades::exportar/$1');
         $routes->get('customers/exportar/(:alpha)', 'Customers::exportar/$1');
+        $routes->get('reactivation', 'Reactivation::index');
+        $routes->get('reactivation/exportar/(:alpha)', 'Reactivation::exportar/$1');
         $routes->get('regions', 'Regions::index');
         $routes->get('regions/exportar/(:alpha)', 'Regions::exportar/$1');
         $routes->get('cross_sell', 'Cross_sell::index');
