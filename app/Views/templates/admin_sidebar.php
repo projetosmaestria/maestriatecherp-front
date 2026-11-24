@@ -1424,6 +1424,7 @@
 				"\App\Controllers\Financial\Card_reconciliation",
 				"\App\Controllers\Financial\Marketplace_reconciliation",
 				"\App\Controllers\Financial\Title_grouping",
+				"\App\Controllers\Financial\Loans",
 				"\App\Controllers\Financial\Collections",
 				"\App\Controllers\Financial\Collection_letters",
 				"\App\Controllers\Financial"
@@ -1472,6 +1473,12 @@
 						<a <?= bloqueio_permissao('129.01') ?> href="<?= base_url('financial/bill_discounts') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Bill_discounts") ? 'active' : '' ?>">
 							<i class="fas fa-percent nav-icon"></i>
 							<p>Descontos de duplicatas</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('124.01') ?> href="<?= base_url('financial/loans') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Loans") ? 'active' : '' ?>">
+							<i class="fas fa-hand-holding-usd nav-icon"></i>
+							<p>Financiamentos e empréstimos</p>
 						</a>
 					</li>
 					<li class="nav-item">

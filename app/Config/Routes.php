@@ -578,6 +578,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('title_grouping/receipts', 'Title_grouping::receipts');
         $routes->get('title_grouping/payments', 'Title_grouping::payments');
 
+        // Financeiro > Movimentação > Financiamentos e empréstimos
+        $routes->get('loans', 'Loans::index');
+
         // Financeiro > Utilitários > Recalcular créditos e saldos
         $routes->get('recalculations/clients', 'Recalculations::clients');
         $routes->get('recalculations/providers', 'Recalculations::providers');
