@@ -16,7 +16,9 @@ const numeroTexto = (v, casas) => (Number(v) ? Number(v).toLocaleString("pt-BR",
 function numeroDigitado(texto) {
     const limpo = String(texto ?? "").trim().replace(/[^\d,.-]/g, "");
     if (!limpo) return "";
-    const n = parseFloat(limpo.includes(",") ? limpo.replace(/\./g, "").replace(",", ".") : limpo);
+    // "3.000" (milhar, como a quantidade é mostrada) vale 3000; "3,5" e "3.5" valem 3,5.
+    const milhar = !limpo.includes(",") && /^-?[1-9]\d{0,2}(\.\d{3})+$/.test(limpo);
+    const n = parseFloat(limpo.includes(",") || milhar ? limpo.replace(/\./g, "").replace(",", ".") : limpo);
     return Number.isFinite(n) ? n : NaN;
 }
 const qtd = (v, casas) => (Number(v) || 0).toLocaleString("pt-BR", { maximumFractionDigits: casas });
