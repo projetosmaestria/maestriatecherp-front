@@ -30,7 +30,8 @@ let config = null;
 
 const escapar = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-async function integracaoAtiva() {
+/** Alguma empresa liberada ao usuário tem a integração com o ProJuris ligada? (uma consulta por página) */
+export async function integracaoAtiva() {
     if (!consulta) {
         consulta = fetch(api_url + "/projuris/ativa", { headers })
             .then((r) => (r.ok ? r.json() : { ativa: false }))

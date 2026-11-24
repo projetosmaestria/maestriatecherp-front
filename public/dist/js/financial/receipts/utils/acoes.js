@@ -5,6 +5,7 @@ import { abrirBaixa, estornarBaixa } from "../../baixa/baixa_titulos.js";
 import { abrirAgrupamento, cancelarAgrupamento } from "../../title_grouping/acoes.js";
 import { abrirRateio } from "../../rateio/rateio.js";
 import { cancelarDesconto, estornarCancelamento } from "../../bill_discounts/acoes_titulo.js";
+import { integracaoAtiva as projurisAtiva } from "../../../helpers/projuris_campo.js";
 
 /*
  * Menu "Mais ações" do título a receber (linha da grid, card e prévia), com as ações do menu da consulta de
@@ -41,6 +42,12 @@ const GRUPOS = [
     ]],
 ];
 
+// Itens de integração só aparecem com a integração ligada (regra dos cadastros base): o "Vínculo ProJuris" depende de
+// alguma empresa liberada ao usuário ter o ProJuris ligado (GET /projuris/ativa, consultada uma vez ao abrir a tela).
+let projurisLigado = false;
+projurisAtiva().then((ativa) => { projurisLigado = ativa; });
+const gruposVisiveis = () => (projurisLigado ? GRUPOS : GRUPOS.map(([nome, itens]) => [nome, itens.filter(([acao]) => acao !== "projuris")]));
+
 const recebido = (t) => t.situacao === "recebido" || Number(t.valor_pago) > 0 || (/^\d{4}-\d{2}-\d{2}/.test(String(t.data_pagamento || "")) && String(t.data_pagamento) > "1900-01-01");
 const digitos = (t) => String(t || "").replace(/\D/g, "");
 const celularDe = (t) => {
@@ -69,7 +76,7 @@ export function itensMenu(t) {
         pago ? "" : item("whatsapp", "fab fa-whatsapp", "Cobrar pelo WhatsApp", "", t.codigo),
         t.linha_digitavel ? item("linha", "fa-barcode", "Copiar linha digitável", "", t.codigo) : "",
     ].join("");
-    return `<h6 class="dropdown-header">Receber</h6>${receber}<div class="dropdown-divider"></div>${montarItens(GRUPOS, { atributo: "acao-receber", codigo: t.codigo })}`;
+    return `<h6 class="dropdown-header">Receber</h6>${receber}<div class="dropdown-divider"></div>${montarItens(gruposVisiveis(), { atributo: "acao-receber", codigo: t.codigo })}`;
 }
 
 const titulo = (t) => `Título ${escapar(t.codigo)}${t.documento ? ` · doc. ${escapar(t.documento)}` : ""}`;
