@@ -647,7 +647,8 @@
 				"\App\Controllers\General\Order_batch_print",
 				"\App\Controllers\General\Billing_batch_print",
 				"\App\Controllers\General\Marketplace_commission_types",
-				"\App\Controllers\General\Marketplace_commission_rules"
+				"\App\Controllers\General\Marketplace_commission_rules",
+				"\App\Controllers\General\Marketplace_commissions"
 			];
 			$menu_vendas_open = in_array($controller, $menu_vendas_controllers);
 			?>
@@ -778,6 +779,12 @@
 						<a <?= bloqueio_permissao('695.01') ?> href="<?= base_url('general/marketplace_commission_rules') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Marketplace_commission_rules") ? 'active' : '' ?>">
 							<i class="fas fa-hand-holding-usd nav-icon"></i>
 							<p>Regras Comissão Marketplace</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('696.01') ?> href="<?= base_url('general/marketplace_commissions') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Marketplace_commissions") ? 'active' : '' ?>">
+							<i class="fas fa-coins nav-icon"></i>
+							<p>Gerenciador de Comissão Marketplace</p>
 						</a>
 					</li>
 				</ul>
