@@ -25,6 +25,9 @@ class Stock_movement extends BaseController
     // O Dompdf não comporta milhares de linhas (memória): acima disso, XLSX/CSV ou um período menor
     public const LIMITE_PDF_MOVIMENTOS = 1500;
 
+    // Casas decimais das quantidades exportadas: DECIMAL_PROD_QTDE da empresa (casas_quantidade na resposta da API)
+    private static int $casas = 3;
+
     // mvto_produtos.ENT_SAI (X = registro que não movimentou estoque)
     private const ENT_SAI = ['E' => 'Entradas', 'S' => 'Saídas', 'X' => 'Não movimentou estoque'];
     private const ENT_SAI_MOVIMENTO = ['E' => 'Entrada', 'S' => 'Saída', 'X' => 'Não movimentou estoque'];
@@ -79,13 +82,17 @@ class Stock_movement extends BaseController
         if ($negado = sem_permissao(self::PERMISSAO_CONSULTAR, 'purchase/home')) {
             return $negado;
         }
+        // Seleção múltipla nas grids (caixa na 1ª coluna, com "marcar todos")
+        $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
         array_unshift($this->scripts,
             '/plugins/datatables/jquery.dataTables.min.js',
             '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
             '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
-            '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js'
+            '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
+            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js'
         );
         $this->scripts_m[] = '/dist/js/purchase/stock_movement/index.js';
+        $this->context['avisos_produto'] = self::AVISOS_PRODUTO;
         $this->context['situacoes'] = self::SITUACOES;
         $this->context['unidades'] = self::UNIDADES;
         $this->context['limite_pdf'] = self::LIMITE_PDF_MOVIMENTOS;
@@ -95,10 +102,27 @@ class Stock_movement extends BaseController
         return view('purchase/stock_movement/index', $this->context);
     }
 
+    // Avisos do menu "Mais ações" do produto (linha e prévia, general/products/utils/acoes.js): os mesmos códigos de
+    // Cadastros > Produtos (general/products/index.php); sem a permissão o item aparece e o clique mostra o aviso
+    private const AVISOS_PRODUTO = [
+        'alterar' => '009.03', 'clientes' => '009.07', 'fornecedores' => '009.12', 'orcamentos' => '009.45', 'icms' => '009.20',
+        'ipi' => '009.30', 'movimentacao' => '009.34', 'duplicar' => ['009.21', '009.02'],
+        'estrutura' => '009.08', 'onde_usado' => '009.08', 'relatorios' => '009.05',
+        'lotes' => '009.23', 'historico' => '009.27', 'obs_inserir' => '009.28', 'obs_excluir' => '009.29',
+        'magento2' => '433.68', 'enderecos' => '1039.01',
+    ];
+
+    // Tela de colunas configuráveis de cada visão (GET /grid_preferencia/:tela na API)
+    private const TELAS_COLUNAS = ['produtos' => 'estoque_posicao', 'movimentos' => 'estoque_movimentos'];
+
     /**
      * Exporta a posição por produto ou as movimentações, com todos os registros dos filtros e da ordem atuais.
      * GET purchase/stock_movement/exportar/{produtos|movimentos}/{csv|xlsx|pdf}?filial=&setor=&produto=&tipo=&ent_sai=
      *     &data_inicial=&data_final=&texto=&situacao=&unidade=&ordem=&direcao= (+ filial_nome, setor_nome, produto_nome, tipo_nome só para o texto dos filtros)
+     *     &avancado= (filtro avançado da grid, JSON; avancado_texto só para o texto dos filtros) &colunas=a,b,c (XLSX/CSV com as colunas e
+     *     a ordem da grid do usuário; o PDF mantém o layout do relatório)
+     *     &produtos=1,2,3 (vários produtos: "Ver movimentações (n)") &codigos=1,2,3 ("Exportar selecionados": produtos marcados na
+     *     posição ou linhas marcadas nas movimentações)
      */
     public function exportar($visao = 'produtos', $formato = 'xlsx')
     {
@@ -111,7 +135,9 @@ class Stock_movement extends BaseController
         }
 
         $filtros = $this->filtros();
-        $ordem = in_array($this->request->getGet('ordem'), self::ORDENACOES[$visao], true)
+        // Ordem: os campos fixos ou uma das colunas escolhidas na grid (a API confere pelo catálogo)
+        $colunasGrid = $filtros['colunas'] !== '' ? explode(',', $filtros['colunas']) : [];
+        $ordem = in_array($this->request->getGet('ordem'), self::ORDENACOES[$visao], true) || in_array($this->request->getGet('ordem'), $colunasGrid, true)
             ? $this->request->getGet('ordem')
             : ($visao === 'produtos' ? 'descricao' : 'data');
         $direcao = $this->request->getGet('direcao') === 'asc' ? 'asc' : 'desc';
@@ -130,6 +156,10 @@ class Stock_movement extends BaseController
             session()->setFlashdata('error_permissao', $dados->message ?? aviso_permissao(self::PERMISSAO_CONSULTAR));
             return redirect()->to(base_url('purchase/stock_movement'));
         }
+        // Filtro avançado inválido (ex.: campo de custo sem a permissão 009.11)
+        if ($resposta->getStatusCode() === 422) {
+            return $this->response->setStatusCode(422)->setBody('Não foi possível aplicar o filtro avançado: ' . ($dados->message ?? 'filtro inválido') . ' Volte, ajuste o filtro e exporte de novo.');
+        }
         if ($resposta->getStatusCode() !== 200 || !isset($dados->data)) {
             return $this->response->setStatusCode(502)
                 ->setBody('Não foi possível gerar a exportação agora. Volte e tente novamente.');
@@ -146,13 +176,126 @@ class Stock_movement extends BaseController
         ini_set('memory_limit', '1024M');
         set_time_limit(300);
 
+        if (isset($dados->casas_quantidade) && is_numeric($dados->casas_quantidade)) {
+            self::$casas = max(0, min(7, (int) $dados->casas_quantidade));
+        }
         $exportacao = new Exportacao($this->curl);
         $descricaoFiltros = $this->descreverFiltros($filtros, $visao);
         $custos = !empty($dados->ver_custos);
 
+        // Planilha e CSV com as colunas e a ordem que o usuário escolheu na grid
+        if ($formato !== 'pdf' && $colunasGrid) {
+            $linhas = $this->linhasDasColunas($visao, $colunasGrid, $dados, $custos, $colunasTexto);
+            if ($linhas) {
+                $arquivo = ($visao === 'produtos' ? 'posicao-estoque-' : 'movimentacoes-estoque-') . date('Ymd-Hi');
+                return $formato === 'csv'
+                    ? $exportacao->csv($arquivo, $linhas)
+                    : $exportacao->xlsx($arquivo, $visao === 'produtos' ? 'Posição do estoque' : 'Movimentações', $linhas, $descricaoFiltros, $colunasTexto, 'C2');
+            }
+        }
+
         return $visao === 'produtos'
             ? $this->exportarProdutos($exportacao, $formato, $dados, $descricaoFiltros, $custos)
             : $this->exportarMovimentos($exportacao, $formato, $dados, $descricaoFiltros, $custos);
+    }
+
+    /**
+     * Linhas da exportação pelas colunas escolhidas na grid (catálogo em GET /grid_preferencia/estoque_posicao ou
+     * estoque_movimentos). Colunas compostas da tela saem em mais de uma coluna (ex.: Produto = Código + Descrição;
+     * Estoque real = cada parte da fórmula + o estoque real). Custos só com a 009.11. Vazio se o catálogo não carregar.
+     */
+    private function linhasDasColunas(string $visao, array $chaves, $dados, bool $custos, ?array &$colunasTexto): array
+    {
+        $colunasTexto = [];
+        $resposta = $this->curl->request('GET', 'grid_preferencia/' . self::TELAS_COLUNAS[$visao], ['http_errors' => false]);
+        $catalogo = json_decode((string) $resposta->getBody());
+        if ($resposta->getStatusCode() !== 200 || empty($catalogo->colunas)) {
+            return [];
+        }
+        $porChave = [];
+        foreach ($catalogo->colunas as $c) {
+            $porChave[$c->coluna] = $c;
+        }
+        $num = fn($v) => $v === null || $v === '' ? '' : (float) $v;
+        $custo = fn($v) => $custos ? $num($v) : '';
+
+        // Cada coluna: [cabeçalho, função que extrai o valor, texto?]
+        $saida = [];
+        foreach ($chaves as $chave) {
+            $c = $porChave[$chave] ?? null;
+            if (!$c) continue;
+            $campo = $c->dado;
+            switch ($c->tipo) {
+                case 'produto':
+                    $saida[] = [$visao === 'produtos' ? 'Código' : 'Código do produto', fn($r) => $r->produto, false];
+                    $saida[] = ['Produto', fn($r) => $r->descricao ?? '', false];
+                    break;
+                case 'estoque_real':
+                    foreach ($dados->formula ?? [] as $parte) {
+                        if ($parte->chave === 'estoque_geral') continue;
+                        $saida[] = [($parte->sinal < 0 ? '(-) ' : '(+) ') . $parte->nome, fn($r) => self::q($r->componentes->{$parte->chave} ?? 0), false];
+                    }
+                    $saida[] = [$c->rotulo, fn($r) => self::q($r->$campo ?? 0), false];
+                    break;
+                case 'data_hora':
+                    $saida[] = ['Data', fn($r) => self::data($r->data ?? ''), false];
+                    $saida[] = ['Hora', fn($r) => $r->hora ?? '', false];
+                    break;
+                case 'tipo_movimento':
+                    $saida[] = ['Tipo', fn($r) => $r->tipo_nome ?? '', false];
+                    $saida[] = ['Entrada/saída', fn($r) => self::ENT_SAI_MOVIMENTO[$r->ent_sai ?? ''] ?? '', false];
+                    break;
+                case 'documento':
+                    $saida[] = ['Documento', fn($r) => $r->documento->texto ?? '', true];
+                    break;
+                case 'setor':
+                    $saida[] = ['Setor', fn($r) => $r->setor_nome ?? '', false];
+                    $saida[] = ['Empresa', fn($r) => $r->filial ?? '', false];
+                    break;
+                case 'quantidade_movimento':
+                    $saida[] = ['Quantidade', fn($r) => self::q($r->quantidade ?? 0), false];
+                    $saida[] = ['Unidade', fn($r) => $r->unidade ?? '', false];
+                    break;
+                case 'lotes':
+                    $saida[] = [$c->rotulo, fn($r) => self::lotes($r), true];
+                    break;
+                case 'custo_nota':
+                    $saida[] = [$c->rotulo, fn($r) => ($r->tipo ?? '') === 'F' ? $custo($r->$campo ?? null) : '', false];
+                    break;
+                case 'custo':
+                    $saida[] = [$c->rotulo, fn($r) => $custo($r->$campo ?? null), false];
+                    break;
+                case 'situacao':
+                    $saida[] = [$c->rotulo, fn($r) => ($r->$campo ?? 'S') === 'N' ? 'Inativo' : 'Ativo', false];
+                    break;
+                case 'sn':
+                    $saida[] = [$c->rotulo, fn($r) => ($r->$campo ?? '') === 'S' ? 'Sim' : 'Não', false];
+                    break;
+                case 'data':
+                    $saida[] = [$c->rotulo, fn($r) => self::data($r->$campo ?? ''), false];
+                    break;
+                case 'quantidade':
+                    $saida[] = [$c->rotulo, fn($r) => ($r->$campo ?? null) === null || $r->$campo === '' ? '' : self::q($r->$campo), false];
+                    break;
+                case 'numero':
+                case 'moeda':
+                    $saida[] = [$c->rotulo, fn($r) => $num($r->$campo ?? null), false];
+                    break;
+                default:
+                    // Códigos (barras, NCM, identificações) como texto, para não perder zeros nem virar notação científica
+                    $saida[] = [$c->rotulo, fn($r) => (string) ($r->$campo ?? ''), true];
+            }
+        }
+        if (!$saida) return [];
+
+        foreach ($saida as $i => $s) {
+            if ($s[2]) $colunasTexto[] = $i + 1;
+        }
+        $linhas = [array_column($saida, 0)];
+        foreach ($dados->data as $r) {
+            $linhas[] = array_map(fn($s) => ($s[1])($r), $saida);
+        }
+        return $linhas;
     }
 
     private function exportarProdutos(Exportacao $exportacao, string $formato, $dados, string $descricaoFiltros, bool $custos)
@@ -218,15 +361,15 @@ class Stock_movement extends BaseController
         foreach ($dados->data as $p) {
             $linha = [
                 $p->produto, $p->descricao, $p->codigo_barras ?? '', $p->referencia, $p->outro_cod ?? '', $p->grupo_nome, $p->unidade, ($p->ativo ?? 'S') === 'N' ? 'Inativo' : 'Ativo',
-                (float) $p->estoque_min, (float) $p->saldo_inicial, (float) $p->entradas, (float) $p->saidas, (float) $p->saldo_final, (int) $p->movimentos,
-                self::data($p->ultimo_movimento), (float) $p->estoque_atual,
+                self::q($p->estoque_min), self::q($p->saldo_inicial), self::q($p->entradas), self::q($p->saidas), self::q($p->saldo_final), (int) $p->movimentos,
+                self::data($p->ultimo_movimento), self::q($p->estoque_atual),
             ];
             foreach ($componentes as $c) {
                 if ($c->chave !== 'estoque_geral') {
-                    $linha[] = (float) ($p->componentes->{$c->chave} ?? 0);
+                    $linha[] = self::q($p->componentes->{$c->chave} ?? 0);
                 }
             }
-            $linha[] = (float) $p->estoque_real;
+            $linha[] = self::q($p->estoque_real);
             if ($custos) {
                 array_push($linha, (float) ($p->custo_medio ?? 0), isset($p->custo_venda) ? (float) $p->custo_venda : '', (float) ($p->valor_estoque ?? 0));
             }
@@ -274,7 +417,7 @@ class Stock_movement extends BaseController
         foreach ($dados->data as $m) {
             $linha = [
                 self::data($m->data), $m->hora, $m->tipo_nome, self::ENT_SAI_MOVIMENTO[$m->ent_sai] ?? $m->ent_sai, $m->produto, $m->descricao, $m->codigo_barras ?? '', $m->referencia, $m->outro_cod ?? '',
-                (float) $m->quantidade, $m->unidade, (float) $m->quantidade_mov, $m->unidade_mov, (float) ($m->fator_qtde ?? 1), $m->setor_nome, $m->filial,
+                self::q($m->quantidade), $m->unidade, self::q($m->quantidade_mov), $m->unidade_mov, (float) ($m->fator_qtde ?? 1), $m->setor_nome, $m->filial,
                 $m->documento->texto ?? '', $m->participante, $m->cfop, self::lotes($m),
             ];
             if ($custos) {
@@ -293,10 +436,14 @@ class Stock_movement extends BaseController
         $g = fn($nome) => trim((string) $this->request->getGet($nome));
         $data = fn($nome) => preg_match('/^\d{4}-\d{2}-\d{2}$/', $g($nome)) ? $g($nome) : '';
         $numero = fn($nome) => ctype_digit($g($nome)) ? $g($nome) : '';
+        // Lista de códigos "1,2,3" (só números, sem repetidos; até 5.000, o limite da API)
+        $lista = fn($nome) => implode(',', array_slice(array_values(array_unique(array_filter(explode(',', $g($nome)), fn($c) => ctype_digit(trim($c)) && strlen(trim($c)) <= 10))), 0, 5000));
         return [
             'filial'       => $numero('filial'),
             'setor'        => $numero('setor'),
             'produto'      => $numero('produto'),
+            'produtos'     => $lista('produtos'),
+            'codigos'      => $lista('codigos'),
             'tipo'         => preg_match('/^[A-Z]{1,6}$/', $g('tipo')) ? $g('tipo') : '',
             'ent_sai'      => in_array($g('ent_sai'), ['E', 'S', 'X'], true) ? $g('ent_sai') : '',
             'data_inicial' => $data('data_inicial'),
@@ -306,6 +453,9 @@ class Stock_movement extends BaseController
             'ativo'        => in_array($g('ativo'), ['S', 'N'], true) ? $g('ativo') : '',
             'unidade'      => array_key_exists($g('unidade'), self::UNIDADES) ? $g('unidade') : '',
             'lote'         => mb_substr($g('lote'), 0, 50),
+            // Filtro avançado (JSON validado pela API pelo catálogo da tela) e colunas escolhidas na grid
+            'avancado'     => mb_substr($g('avancado'), 0, 20000),
+            'colunas'      => preg_match('/^[a-z_,]{1,800}$/', $g('colunas')) ? $g('colunas') : '',
         ];
     }
 
@@ -317,6 +467,11 @@ class Stock_movement extends BaseController
         $partes[] = $f['filial'] !== '' ? ($nome('filial_nome') ?: 'Empresa ' . $f['filial']) : 'Todas as empresas';
         $partes[] = $f['setor'] !== '' ? ($nome('setor_nome') ?: 'Setor ' . $f['setor']) : 'Todos os setores';
         if ($f['produto'] !== '') $partes[] = $nome('produto_nome') ?: 'Produto ' . $f['produto'];
+        if ($f['produtos'] !== '') $partes[] = $nome('produto_nome') ?: 'Produtos ' . $f['produtos'];
+        if ($f['codigos'] !== '') {
+            $qtd = count(explode(',', $f['codigos']));
+            $partes[] = 'Somente ' . ($qtd === 1 ? ($visao === 'produtos' ? 'o produto selecionado' : 'a movimentação selecionada') : ($visao === 'produtos' ? 'os ' : 'as ') . $qtd . ($visao === 'produtos' ? ' produtos selecionados' : ' movimentações selecionadas'));
+        }
         if ($f['tipo'] !== '') $partes[] = $nome('tipo_nome') ?: 'Tipo ' . $f['tipo'];
         if ($f['ent_sai'] !== '') $partes[] = self::ENT_SAI[$f['ent_sai']];
         if ($visao === 'produtos') {
@@ -325,6 +480,7 @@ class Stock_movement extends BaseController
         }
         if ($f['texto'] !== '') $partes[] = 'Busca "' . $f['texto'] . '"';
         if ($visao === 'movimentos' && $f['lote'] !== '') $partes[] = 'Lote/série "' . $f['lote'] . '"';
+        if ($f['avancado'] !== '') $partes[] = 'Filtro avançado: ' . mb_strimwidth($nome('avancado_texto') !== '' ? mb_substr(trim((string) $this->request->getGet('avancado_texto')), 0, 400) : 'sim', 0, 400, '…');
         $partes[] = 'Quantidades na ' . mb_strtolower(self::UNIDADES[$f['unidade']]) . ' de cada produto';
         return implode(' · ', $partes);
     }
@@ -353,10 +509,17 @@ class Stock_movement extends BaseController
         return $data && strtotime($data) > 0 && substr($data, 0, 4) !== '0000' ? date('d/m/Y', strtotime(substr($data, 0, 10))) : '';
     }
 
+    /** Quantidade no relatório: até as casas do parâmetro da empresa (DECIMAL_PROD_QTDE), só as necessárias. */
     private static function qtd($valor): string
     {
-        $v = (float) $valor;
-        return number_format($v, floor($v) == $v ? 0 : 3, ',', '.');
+        $texto = number_format(self::q($valor), self::$casas, ',', '.');
+        return self::$casas > 0 ? rtrim(rtrim($texto, '0'), ',') : $texto;
+    }
+
+    /** Quantidade arredondada nas casas do parâmetro da empresa (planilha e CSV). */
+    private static function q($valor): float
+    {
+        return round((float) $valor, self::$casas);
     }
 
     private static function moeda($valor): string

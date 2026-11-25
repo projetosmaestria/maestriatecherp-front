@@ -44,7 +44,7 @@ import {
   conferirParcelasAntesDeGravar,
 } from "./sales_modules/helper_form_sale.js";
 // Preço de venda do item: tabela do item, liberação do supervisor e aviso de itens abaixo do mínimo
-import { extrasDoItem, conferirAntesDeGravar } from "./sales_modules/preco_venda.js";
+import { extrasDoItem, conferirAntesDeGravar, pedirAutorizacaoDesconto } from "./sales_modules/preco_venda.js";
 
 // Impostos pela API (POST /fiscal/impostos) nesta tela
 ativarCalculo();
@@ -150,6 +150,8 @@ function SetEmpresaDecimal(id) {
       $("#decimal_prod_unit_vendas").val(response.decimal_prod_unit_vendas);
       $("#decimal_prod_qtde_vendas").val(response.decimal_prod_qtde_vendas);
       $("#cobranca_frete").val(response.cobranca_frete);
+      // Máscaras do valor unitário e da quantidade com as casas desta empresa (helper_form_sale.js)
+      if (typeof window.atualizarMascarasVendas === "function") window.atualizarMascarasVendas();
     }
   });
 }
@@ -1304,9 +1306,17 @@ async function Salvar(situacao = "EA") {
       pedido.tecnico_orcamento_os_id = $("#tecnico_id").val();
 
     // Gravação pela API /pedidos_venda (transação, permissões, auditoria e totais conferidos na API)
-    const resposta = pedido.codigo == ""
-      ? await api_requisicao("POST", "/pedidos_venda", pedido)
-      : await api_requisicao("PUT", "/pedidos_venda/" + pedido.codigo, pedido);
+    const enviar = () => (pedido.codigo == ""
+      ? api_requisicao("POST", "/pedidos_venda", pedido)
+      : api_requisicao("PUT", "/pedidos_venda/" + pedido.codigo, pedido));
+    let resposta = await enviar();
+    // Finalizar acima do desconto máximo do vendedor (parâmetro da empresa): pede a autorização e grava de novo
+    const autorizacao = await pedirAutorizacaoDesconto(resposta);
+    if (autorizacao === null) { RestaurarBotoesSalvar(); return; }
+    if (autorizacao) {
+      pedido.autorizacao_desconto = autorizacao;
+      resposta = await enviar();
+    }
     RestaurarBotoesSalvar();
 
     if (!resposta.ok) {

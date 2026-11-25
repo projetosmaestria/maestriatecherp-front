@@ -6,8 +6,15 @@ function escapar(texto) {
     return String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
-/** Quantidade no formato brasileiro, com até 3 casas (só as necessárias). */
-function quantidade(valor, casas = 3) {
+// Casas decimais da quantidade: parâmetro DECIMAL_PROD_QTDE da empresa (casas_quantidade nas respostas da API)
+let casasQuantidade = 3;
+function definirCasas(casas) {
+    const n = parseInt(casas, 10);
+    if (Number.isFinite(n) && n >= 0 && n <= 7) casasQuantidade = n;
+}
+
+/** Quantidade no formato brasileiro, com até as casas do parâmetro da empresa (só as necessárias). */
+function quantidade(valor, casas = casasQuantidade) {
     return (Number(valor) || 0).toLocaleString("pt-BR", { maximumFractionDigits: casas });
 }
 
@@ -50,4 +57,4 @@ function acessoNegado(mensagem) {
     });
 }
 
-export { escapar, quantidade, moeda, inteiro, data, obter, acessoNegado };
+export { definirCasas, escapar, quantidade, moeda, inteiro, data, obter, acessoNegado };

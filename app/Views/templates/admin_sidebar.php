@@ -646,7 +646,9 @@
 				"\App\Controllers\General\Order_lots",
 				"\App\Controllers\General\Order_batch_print",
 				"\App\Controllers\General\Billing_batch_print",
-				"\App\Controllers\General\Marketplace_commission_types"
+				"\App\Controllers\General\Marketplace_commission_types",
+				"\App\Controllers\General\Marketplace_commission_rules",
+				"\App\Controllers\General\Marketplace_commissions"
 			];
 			$menu_vendas_open = in_array($controller, $menu_vendas_controllers);
 			?>
@@ -773,6 +775,18 @@
 							<p>Tipos Lançamentos Comissão Marketplace</p>
 						</a>
 					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('695.01') ?> href="<?= base_url('general/marketplace_commission_rules') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Marketplace_commission_rules") ? 'active' : '' ?>">
+							<i class="fas fa-hand-holding-usd nav-icon"></i>
+							<p>Regras Comissão Marketplace</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('696.01') ?> href="<?= base_url('general/marketplace_commissions') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Marketplace_commissions") ? 'active' : '' ?>">
+							<i class="fas fa-coins nav-icon"></i>
+							<p>Gerenciador de Comissão Marketplace</p>
+						</a>
+					</li>
 				</ul>
 			</li>
 			<li class="nav-item <?= ($controller == "\App\Controllers\Financial\Billings") ? 'menu-open' : '' ?>">
@@ -818,7 +832,7 @@
 					<p>Ocorrências de entrega</p>
 				</a>
 			</li>
-			<?php $menu_relatorios_vendas_open = in_array($controller, ["\App\Controllers\Sales\Separation_occurrences", "\App\Controllers\General\Cte_report"], true); ?>
+			<?php $menu_relatorios_vendas_open = in_array($controller, ["\App\Controllers\Sales\Separation_occurrences", "\App\Controllers\General\Cte_report", "\App\Controllers\General\Mdfe_report"], true); ?>
 			<li class="nav-item <?= $menu_relatorios_vendas_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_relatorios_vendas_open ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-chart-bar"></i>
@@ -832,6 +846,12 @@
 						<a href="<?= base_url('general/cte_report') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Cte_report") ? 'active' : '' ?>">
 							<i class="fas fa-file-invoice nav-icon"></i>
 							<p>Relatório de CT-e</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('033.01') ?> href="<?= base_url('general/mdfe_report') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Mdfe_report") ? 'active' : '' ?>">
+							<i class="fas fa-truck-loading nav-icon"></i>
+							<p>Relatórios MDF-e</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -1404,6 +1424,7 @@
 				"\App\Controllers\Financial\Card_reconciliation",
 				"\App\Controllers\Financial\Marketplace_reconciliation",
 				"\App\Controllers\Financial\Title_grouping",
+				"\App\Controllers\Financial\Loans",
 				"\App\Controllers\Financial\Collections",
 				"\App\Controllers\Financial\Collection_letters",
 				"\App\Controllers\Financial"
@@ -1452,6 +1473,12 @@
 						<a <?= bloqueio_permissao('129.01') ?> href="<?= base_url('financial/bill_discounts') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Bill_discounts") ? 'active' : '' ?>">
 							<i class="fas fa-percent nav-icon"></i>
 							<p>Descontos de duplicatas</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('124.01') ?> href="<?= base_url('financial/loans') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Loans") ? 'active' : '' ?>">
+							<i class="fas fa-hand-holding-usd nav-icon"></i>
+							<p>Financiamentos e empréstimos</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -1684,7 +1711,7 @@
 		<?php elseif (session()->get('modulo') == 6): // CRM E BI
 		?>
 			<!-- Vendas e Faturamento -->
-			<?php $menu_open = in_array($controller, ["\App\Controllers\Crm\Sales_dashboard", "\App\Controllers\Crm\Sellers_dashboard", "\App\Controllers\Crm\Profitability", "\App\Controllers\Crm\Customers", "\App\Controllers\Crm\Products", "\App\Controllers\Crm\Regions", "\App\Controllers\Crm\Cross_sell", "\App\Controllers\Crm\Services"]); ?>
+			<?php $menu_open = in_array($controller, ["\App\Controllers\Crm\Sales_dashboard", "\App\Controllers\Crm\Sellers_dashboard", "\App\Controllers\Crm\Profitability", "\App\Controllers\Crm\Customers", "\App\Controllers\Crm\Reactivation", "\App\Controllers\Crm\Products", "\App\Controllers\Crm\Regions", "\App\Controllers\Crm\Cross_sell", "\App\Controllers\Crm\Services"]); ?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-chart-line"></i>
@@ -1716,6 +1743,12 @@
 						<a <?= bloqueio_permissao('394.01') ?> href="<?= base_url('crm/customers') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Customers") ? 'active' : '' ?>">
 							<i class="fas fa-user-tag nav-icon"></i>
 							<p>Segmentação de clientes</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('394.01') ?> href="<?= base_url('crm/reactivation') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Reactivation") ? 'active' : '' ?>">
+							<i class="fas fa-user-clock nav-icon"></i>
+							<p>Reativação de clientes</p>
 						</a>
 					</li>
 					<li class="nav-item">

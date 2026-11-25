@@ -114,24 +114,34 @@ $('.decimalQtdeCompras').inputmask({
     'placeholder':    '0,00',
     'radixPoint': ','
 });
-$('.decimalUnitVendas').inputmask({
+// Valor unitário e quantidade de venda: casas da empresa (empresas.DECIMAL_PROD_*_VENDAS). O inputmask arredonda o valor
+// colocado no campo para as casas da máscara: montada só ao abrir, ficava com as 2 casas iniciais do orçamento novo e
+// 1580,525 virava 1580,53 (a API calcula com as casas da empresa e recusava a gravação sem a 017.61). Por isso a
+// máscara é refeita sempre que as casas mudam (atualizarMascarasVendas, chamada ao carregar a empresa).
+const mascaraVendas = (campoCasas) => ({
     'alias':          'decimal',
     'groupSeparator': ',',
-    'autoGroup':      true, 
-    'digits':         $('#decimal_prod_unit_vendas').val(),
+    'autoGroup':      true,
+    'digits':         $(campoCasas).val(),
     'digitsOptional': false,
     'placeholder':    '0,00',
     'radixPoint': ','
 });
-$('.decimalQtdeVendas').inputmask({
-    'alias':          'decimal',
-    'groupSeparator': ',',
-    'autoGroup':      true, 
-    'digits':         $('#decimal_prod_qtde_vendas').val(),
-    'digitsOptional': false,
-    'placeholder':    '0,00',
-    'radixPoint': ','
-});
+$('.decimalUnitVendas').inputmask(mascaraVendas('#decimal_prod_unit_vendas'));
+$('.decimalQtdeVendas').inputmask(mascaraVendas('#decimal_prod_qtde_vendas'));
+
+/** Refaz as máscaras de venda com as casas atuais (só nos campos que já tinham máscara, como ao abrir a tela). */
+function atualizarMascarasVendas() {
+    [['.decimalUnitVendas', '#decimal_prod_unit_vendas'], ['.decimalQtdeVendas', '#decimal_prod_qtde_vendas']].forEach(([classe, campoCasas]) => {
+        const casas = String($(campoCasas).val() || '');
+        $(classe).filter((_, el) => el.inputmask && String(el.inputmask.option('digits')) !== casas).each((_, el) => {
+            const valor = DecimalToFloat(el.value);
+            $(el).inputmask(mascaraVendas(campoCasas));
+            if (Number.isFinite(valor)) el.value = valor.toFixed(parseInt(casas, 10) || 2).replace('.', ',');
+        });
+    });
+}
+window.atualizarMascarasVendas = atualizarMascarasVendas;
 
 // Valores monetários (totais, descontos, despesas, parcelas): sempre 2 casas, independente da precisão de preço unitário
 $('.decimalMoeda').inputmask({

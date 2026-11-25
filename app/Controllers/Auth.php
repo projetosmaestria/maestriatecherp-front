@@ -134,6 +134,115 @@ class Auth extends BaseController
         return $resposta;
     }
 
+    /*
+     * Atualizar banco de dados de todas as empresas (painel na escolha da empresa do Acesso restrito, no lugar da lista): os scripts do
+     * desktop (versao_script_sax) no banco de cada empresa, um de cada vez, pela API central (/atualizar_banco). Iniciar
+     * usa o e-mail e a senha do Acesso restrito guardados na escolha da empresa; a API devolve uma chave (12 horas),
+     * guardada na sessão, com que o painel acompanha e para a atualização mesmo depois do tempo da escolha.
+     */
+    private const ATUALIZAR_BANCO_SESSAO = 'atualizar_banco_chave';
+
+    /* POST auth/restrito/atualizar_banco/iniciar { cnpjs }: atualiza as empresas marcadas, com o login do Acesso restrito */
+    public function atualizarBancoIniciar()
+    {
+        $estado = $this->restritoAtual();
+        if (!$estado || $estado['etapa'] !== 'empresa') {
+            return $this->response->setStatusCode(401)->setJSON(['message' => 'O tempo da escolha da empresa acabou. Entre de novo pelo Acesso restrito para iniciar a atualização.']);
+        }
+        $senha = $this->decifrarSenha((string) $estado['senha']);
+        if ($senha === null) {
+            return $this->response->setStatusCode(401)->setJSON(['message' => 'Por segurança, entre de novo pelo Acesso restrito com o seu e-mail e senha.']);
+        }
+        // Empresas marcadas na tela: só as da lista do Acesso restrito
+        $corpoTela = $this->request->getJSON(true) ?? [];
+        $permitidas = array_column($estado['empresas'], 'cnpj');
+        $marcadas = is_array($corpoTela['cnpjs'] ?? null) ? $corpoTela['cnpjs'] : [];
+        $cnpjs = [];
+        foreach ($marcadas as $c) {
+            $c = empresa_normalizar_cnpj((string) $c);
+            if (in_array($c, $permitidas, true) && !in_array($c, $cnpjs, true)) {
+                $cnpjs[] = $c;
+            }
+        }
+        if (!$cnpjs) {
+            return $this->response->setStatusCode(422)->setJSON(['message' => 'Marque ao menos uma empresa da lista para atualizar.']);
+        }
+        [$status, $corpo] = $this->apiAtualizarBanco('POST', 'atualizar_banco/iniciar', ['email' => $estado['usuario'], 'senha' => $senha, 'cnpjs' => $cnpjs]);
+        if ($status === 202 && !empty($corpo['chave'])) {
+            session()->set(self::ATUALIZAR_BANCO_SESSAO, $corpo['chave']);
+            unset($corpo['chave']);
+        }
+        return $this->response->setStatusCode($status)->setJSON($corpo);
+    }
+
+    /* POST auth/restrito/atualizar_banco/verificar: confere em segundo plano o que falta no banco de cada empresa */
+    public function atualizarBancoVerificar()
+    {
+        $estado = $this->restritoAtual();
+        if (!$estado || $estado['etapa'] !== 'empresa') {
+            return $this->response->setStatusCode(401)->setJSON(['message' => 'O tempo da escolha da empresa acabou. Entre de novo pelo Acesso restrito para verificar os bancos.']);
+        }
+        $senha = $this->decifrarSenha((string) $estado['senha']);
+        if ($senha === null) {
+            return $this->response->setStatusCode(401)->setJSON(['message' => 'Por segurança, entre de novo pelo Acesso restrito com o seu e-mail e senha.']);
+        }
+        [$status, $corpo] = $this->apiAtualizarBanco('POST', 'atualizar_banco/verificar', ['email' => $estado['usuario'], 'senha' => $senha]);
+        if ($status === 202 && !empty($corpo['chave'])) {
+            session()->set(self::ATUALIZAR_BANCO_SESSAO, $corpo['chave']);
+            unset($corpo['chave']);
+        }
+        return $this->response->setStatusCode($status)->setJSON($corpo);
+    }
+
+    /* GET auth/restrito/atualizar_banco/situacao */
+    public function atualizarBancoSituacao()
+    {
+        if (!session()->get(self::ATUALIZAR_BANCO_SESSAO)) {
+            return $this->response->setJSON(['situacao' => 'nenhuma']);
+        }
+        [$status, $corpo] = $this->apiAtualizarBanco('GET', 'atualizar_banco');
+        return $this->response->setStatusCode($status)->setJSON($corpo);
+    }
+
+    /* POST auth/restrito/atualizar_banco/parar */
+    public function atualizarBancoParar()
+    {
+        if (!session()->get(self::ATUALIZAR_BANCO_SESSAO)) {
+            return $this->response->setStatusCode(401)->setJSON(['message' => 'Entre de novo pelo Acesso restrito para parar a atualização.']);
+        }
+        [$status, $corpo] = $this->apiAtualizarBanco('POST', 'atualizar_banco/parar');
+        return $this->response->setStatusCode($status)->setJSON($corpo);
+    }
+
+    /** Chamada à API central (API_URL) com a chave da atualização; devolve [status, corpo]. */
+    private function apiAtualizarBanco(string $metodo, string $rota, ?array $corpo = null): array
+    {
+        try {
+            $client = \Config\Services::curlrequest([
+                'baseURI' => rtrim((string) getenv('API_URL'), '/') . '/',
+                'timeout' => 60,
+                'connect_timeout' => 5,
+                'verify' => false,
+            ], null, null, false);
+            $opcoes = [
+                'headers' => ['Accept' => 'application/json', 'x-chave-atualizacao' => (string) session()->get(self::ATUALIZAR_BANCO_SESSAO)],
+                'http_errors' => false,
+            ];
+            if ($corpo !== null) {
+                $opcoes['json'] = $corpo;
+            }
+            $resposta = $client->request($metodo, $rota, $opcoes);
+            $dados = json_decode((string) $resposta->getBody(), true);
+            if ($resposta->getStatusCode() === 401 && is_array($dados) && ($dados['codigo'] ?? '') === 'chave_invalida') {
+                session()->remove(self::ATUALIZAR_BANCO_SESSAO);
+            }
+            return [$resposta->getStatusCode(), is_array($dados) ? $dados : ['message' => 'Resposta inesperada da API.']];
+        } catch (\Exception $e) {
+            log_message('error', 'Atualizar banco: falha ao chamar a API: ' . $e->getMessage());
+            return [503, ['message' => 'Não foi possível conectar à API. Tente novamente em instantes.']];
+        }
+    }
+
     /** Estado do Acesso restrito; a escolha da empresa vencida volta ao login da Xkey */
     private function restritoAtual(): ?array
     {

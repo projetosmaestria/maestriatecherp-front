@@ -605,6 +605,12 @@ if (!function_exists('permissoes_grupos')) {
             '1025' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 1025 - Redes e bandeiras de cartão', 'objeto' => 'redes e bandeiras de cartão'],
             // Financeiro > Cadastros > Feriados (o desktop não tem permissão para a tela)
             '1026' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 1026 - Feriados', 'objeto' => 'feriados'],
+            // Financeiro > Movimentação > Financiamentos/empréstimos (Emprestimo.pas do desktop)
+            '124' => [
+                'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 124 - Financiamentos/empréstimos',
+                'objeto' => 'financiamentos e empréstimos',
+                'funcoes' => ['01' => ['acessar e efetuar financiamentos/empréstimos', 'Acessar']],
+            ],
             // Financeiro > Movimentação > Descontos de duplicatas (funções do desktop)
             '129' => [
                 'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 129 - Descontos de duplicatas',

@@ -449,8 +449,17 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('street_sale_settlements/relatorio/(:num)/(:alpha)/(:alpha)', 'Street_sale_settlements::relatorio/$1/$2/$3');
         $routes->get('cte_report', 'Cte_report::index');
         $routes->get('cte_report/exportar/(:alpha)', 'Cte_report::exportar/$1');
+        $routes->get('mdfe_report', 'Mdfe_report::index');
+        $routes->get('mdfe_report/exportar/(:alpha)', 'Mdfe_report::exportar/$1');
         $routes->get('marketplace_commission_types', 'Marketplace_commission_types::index');
         $routes->get('marketplace_commission_types/exportar/(:alpha)', 'Marketplace_commission_types::exportar/$1');
+        $routes->get('marketplace_commission_rules', 'Marketplace_commission_rules::index');
+        $routes->get('marketplace_commission_rules/create', 'Marketplace_commission_rules::create');
+        $routes->get('marketplace_commission_rules/edit/(:num)', 'Marketplace_commission_rules::edit/$1');
+        $routes->get('marketplace_commission_rules/view/(:num)', 'Marketplace_commission_rules::view/$1');
+        $routes->get('marketplace_commission_rules/exportar/(:alpha)', 'Marketplace_commission_rules::exportar/$1');
+        $routes->get('marketplace_commissions', 'Marketplace_commissions::index');
+        $routes->get('marketplace_commissions/exportar/(:alpha)', 'Marketplace_commissions::exportar/$1');
         $routes->get('ibs_cbs_rules', 'Ibs_cbs_rules::index');
         $routes->get('ibs_cbs_rules/create', 'Ibs_cbs_rules::create');
         $routes->get('ibs_cbs_rules/edit/(:num)', 'Ibs_cbs_rules::edit/$1');
@@ -568,6 +577,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Financeiro > Recebimentos / Pagamentos > Agrupar/desmembrar
         $routes->get('title_grouping/receipts', 'Title_grouping::receipts');
         $routes->get('title_grouping/payments', 'Title_grouping::payments');
+
+        // Financeiro > Movimentação > Financiamentos e empréstimos
+        $routes->get('loans', 'Loans::index');
 
         // Financeiro > Utilitários > Recalcular créditos e saldos
         $routes->get('recalculations/clients', 'Recalculations::clients');
@@ -1023,6 +1035,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('grades', 'Grades::index');
         $routes->get('grades/exportar/(:alpha)', 'Grades::exportar/$1');
         $routes->get('customers/exportar/(:alpha)', 'Customers::exportar/$1');
+        $routes->get('reactivation', 'Reactivation::index');
+        $routes->get('reactivation/exportar/(:alpha)', 'Reactivation::exportar/$1');
         $routes->get('regions', 'Regions::index');
         $routes->get('regions/exportar/(:alpha)', 'Regions::exportar/$1');
         $routes->get('cross_sell', 'Cross_sell::index');
@@ -1142,6 +1156,11 @@ $routes->group('', ['filter'=>'logged'], function($routes) {
     $routes->get('auth/restrito/sair', 'Auth::restritoSair');
     $routes->post('auth/restrito', 'Auth::restritoEntrar');
     $routes->post('auth/restrito/empresa', 'Auth::restritoEmpresa');
+    // Atualizar banco de dados de todas as empresas (botão na escolha da empresa do Acesso restrito)
+    $routes->post('auth/restrito/atualizar_banco/iniciar', 'Auth::atualizarBancoIniciar');
+    $routes->get('auth/restrito/atualizar_banco/situacao', 'Auth::atualizarBancoSituacao');
+    $routes->post('auth/restrito/atualizar_banco/verificar', 'Auth::atualizarBancoVerificar');
+    $routes->post('auth/restrito/atualizar_banco/parar', 'Auth::atualizarBancoParar');
     // Troca obrigatória da senha vencida ou em branco (primeiro acesso), antes de entrar
     $routes->post('auth/trocar_senha', 'Auth::trocarSenha');
 });

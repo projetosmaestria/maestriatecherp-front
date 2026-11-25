@@ -5,14 +5,17 @@ import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
 import { configBuscaPlanoFinanceiro, textoPlanoFinanceiro, configBuscaCentroCusto, textoCentroCusto, configBuscaProjeto, textoProjeto, configBuscaAtividade, textoAtividade } from "../../../helpers/buscas/financeiro.js";
 import { configBuscaFornecedor, textoFornecedor } from "../../../helpers/buscas/fornecedor.js";
+import { configBuscaRegraCfop, textoRegraCfop } from "../../../helpers/buscas/regra_cfop.js";
 import { carregarEmpresas } from "../../boxes/utils/listagem.js";
 import { TIPOS } from "../utils/listagem.js";
 import { aplicarRegras, bloqueioNuncaPermitido } from "./regras.js";
+import { iniciarRelacoes, carregarRelacoes, atualizarRelacoes, coletarRelacoes, pendenciasRelacoes } from "./relacoes.js";
 
 /*
  * Cadastro de transações (criar, editar e visualizar). As configurações das abas do SAX desktop vêm do catálogo da
  * API (GET /transacoes/campos?filial=: seções, campos, opções e os só de consulta) e as regras por tipo são as de
- * ./regras.js (espelho da API, que confere tudo de novo ao gravar).
+ * ./regras.js (espelho da API, que confere tudo de novo ao gravar). O CFOP relacional e os grupos de serviço aceitos
+ * ficam em ./relacoes.js e vão no mesmo POST/PUT.
  */
 
 let modo = "view";
@@ -28,6 +31,16 @@ const urlBase = () => window.base_url || "";
 const escapar = (texto) => String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const ultimoTrecho = (texto) => String(texto || "").split(";").pop().trim();
 const marcarAlterado = () => { alterado = true; };
+
+// Regras de CFOP preenchidas na tela (CFOP01–CFOP08), sem repetir, para o card do CFOP relacional
+function regrasDaTela() {
+    const lista = [];
+    [1, 2, 3, 4, 5, 6, 7, 8].forEach((n) => {
+        const codigo = Number($(`#cfop0${n}`).val()) || 0;
+        if (codigo > 0 && !lista.some((r) => r.codigo === codigo)) lista.push({ n, codigo, texto: String($(`#cfop0${n}_texto`).val() || "") });
+    });
+    return lista;
+}
 
 function definir(campo, valor, texto) {
     $("#" + campo).val(valor || valor === 0 ? valor : "");
@@ -190,6 +203,7 @@ function aplicarNaTela(mudou = null) {
     if (modo === "view") {
         // Visualização: mostra o que está gravado, tudo travado
         $("#form-transacao").find("input, select, button.btn-buscar, button.btn-limpar").not("#busca_configuracao").prop("disabled", true);
+        atualizarRelacoes(regrasDaTela(), lerValores());
         return;
     }
     const antes = lerValores();
@@ -225,6 +239,8 @@ function aplicarNaTela(mudou = null) {
     // "Nunca" só no recálculo personalizado (no manual com bloqueio a opção fica indisponível)
     $('#bloq_prod option[value="N"]').prop("disabled", valores.custo === "M" && !bloqueioNuncaPermitido(valores));
     if (window.iniciarSegmentos) window.iniciarSegmentos(document.getElementById("secoes_transacao"));
+    // CFOP relacional (regra retirada ou trocada: as relações dela saem) e grupos de serviço (só com "Aceita serviços")
+    atualizarRelacoes(regrasDaTela(), lerValores());
 }
 
 // ---------- Listas que dependem da empresa ----------
@@ -281,6 +297,7 @@ function coletar() {
     camposEditaveis().forEach((c) => (dados[c.campo] = v[c.campo]));
     if (v.gerar_entrada !== "S") ["filial_destino", "trans_destino", "fornec_origem"].forEach((c) => (dados[c] = 0));
     dados.ativa = $("#ativa").is(":checked") ? "S" : "N";
+    Object.assign(dados, coletarRelacoes());
     if (modo === "create") {
         if ($("#modo_criacao").val() === "branco") dados.filial = $("#filial_modelo").val();
         else dados.duplicar_de = $("#duplicar_de").val();
@@ -310,6 +327,7 @@ function validar() {
             if (!(Number(d.trans_destino) > 0)) pendentes.push({ campo: "#trans_destino_texto", texto: "Transação de entrada" });
             if (!(Number(d.fornec_origem) > 0)) pendentes.push({ campo: "#fornec_origem_texto", texto: "Fornecedor (empresa origem)" });
         }
+        pendentes.push(...pendenciasRelacoes());
     }
     if (!pendentes.length) return true;
 
@@ -384,19 +402,8 @@ const BUSCAS = {
         return abrirBusca({ ...configBuscaAtividade(projeto), ...vinculo(campo, (r) => ({ codigo: r.id_atividade, texto: textoAtividade(r) })) });
     },
     cfop: (campo) => abrirBusca({
-        titulo: `Regra de CFOP (${$("#ent_sai").val() === "E" ? "entrada" : "saída"})`,
-        endpoint: "/regra_cfop/",
-        params: () => ({ ent_sai: $("#ent_sai").val() }),
-        placeholder: "CFOP ou descrição",
-        ordem: { campo: "codigo", ordem: "asc" },
-        item: (r) => ({
-            codigo: r.codigo,
-            titulo: r.descricao,
-            subtitulo: r.cfop && r.cfop.gerados && r.cfop.gerados.length ? `CFOP ${r.cfop.gerados.join(", ")}` : `CFOP ${(r.cfop && r.cfop.sufixo) || ""}`,
-            detalhes: [{ icone: "fa-filter", texto: r.condicoes || "" }],
-            selo: r.situacao === "Inativa" ? { texto: "Inativa", cor: "secondary" } : null,
-        }),
-        ...vinculo(campo, (r) => ({ codigo: r.codigo, texto: `${(r.cfop && r.cfop.sufixo) || r.codigo} - ${r.descricao}` })),
+        ...configBuscaRegraCfop({ entSai: () => $("#ent_sai").val() }),
+        ...vinculo(campo, (r) => ({ codigo: r.codigo, texto: textoRegraCfop(r) })),
     }),
     class_fiscal: (campo) => abrirBusca({
         titulo: "Classificação fiscal (NCM)",
@@ -482,6 +489,7 @@ async function aplicarModelo(id) {
     preencherConfiguracoes(t, t.vinculos || {});
     await carregarListasDaFilial(t.filial, t);
     anterior = lerValores();
+    carregarRelacoes(t, regrasDaTela(), anterior);
     $("#nome").val(`Cópia de ${t.nome}`.slice(0, 50));
     $("#ativa").prop("checked", true);
     aplicarNaTela(null);
@@ -501,6 +509,7 @@ async function iniciarEmBranco() {
     preencherConfiguracoes(p, {});
     await carregarListasDaFilial(filial, p);
     anterior = lerValores();
+    carregarRelacoes({}, regrasDaTela(), anterior);
     aplicarNaTela(null);
 }
 
@@ -518,6 +527,7 @@ async function carregar() {
     preencherConfiguracoes(t, t.vinculos || {});
     await carregarListasDaFilial(t.filial, t);
     anterior = lerValores();
+    carregarRelacoes(t, regrasDaTela(), anterior);
     // Na visualização a tela mostra o que está gravado; na edição já aplica as regras do tipo (o que será gravado)
     aplicarNaTela(null);
     if (modo === "edit" && Number(t.uso_faturamento) > 0) {
@@ -529,6 +539,7 @@ async function carregar() {
 export function iniciarFormulario(m) {
     modo = m;
     $(async function () {
+        iniciarRelacoes({ modo, aoAlterar: marcarAlterado });
         if (modo !== "create") {
             if (!(await carregar().catch(() => false))) return;
             iniciarHistorico({ tabela: "transacoes", registroId: $("#id").val() });
