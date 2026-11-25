@@ -191,10 +191,12 @@ class Exportacao
      *          para uma segunda linha menor.
      * $extra: layout próprio no lugar da tabela, mantendo cabeçalho, filtros e rodapé do modelo:
      *          ['corpo' => html já escapado, 'estilos' => css, 'total' => quantidade de registros]
+     *          e 'empresa' => objeto da empresa do cabeçalho (codigo, razao_social, nome_fantasia, cnpj...) quando o
+     *          relatório é de um registro de outra empresa (ex.: a empresa da ordem de repasse); sem ele, a primeira ativa.
      */
     public function pdf(string $arquivo, string $titulo, array $colunas, array $linhas, string $filtros, string $orientacao = 'portrait', array $extra = [])
     {
-        $empresa = $this->empresa();
+        $empresa = $extra['empresa'] ?? $this->empresa();
         $html = view('includes/relatorio_pdf', [
             'titulo'   => $titulo,
             'empresa'  => $empresa,
@@ -222,6 +224,37 @@ class Exportacao
         $canvas->page_text($canvas->get_width() - 120, $canvas->get_height() - 24, 'Página {PAGE_NUM} de {PAGE_COUNT}', $fonte, 7, [0.42, 0.45, 0.5]);
 
         return $this->entregar($arquivo . '.pdf', $pdf->output(), 'application/pdf', true);
+    }
+
+    /**
+     * PDF com HTML próprio (documentos com layout que não é o de listagem, ex.: recibos), com a numeração de páginas
+     * do modelo padrão (texto à esquerda em $rodape, opcional). Respeita gravarEm().
+     */
+    public function pdfHtml(string $arquivo, string $html, string $orientacao = 'portrait', string $rodape = '')
+    {
+        $opcoes = new Options();
+        $opcoes->set('defaultFont', 'DejaVu Sans');
+        $opcoes->set('isRemoteEnabled', false);
+        $pdf = new Dompdf($opcoes);
+        $pdf->loadHtml($html, 'UTF-8');
+        $pdf->setPaper('A4', $orientacao);
+        $pdf->render();
+
+        $canvas = $pdf->getCanvas();
+        $fonte = $pdf->getFontMetrics()->getFont('DejaVu Sans');
+        $cor = [0.42, 0.45, 0.5];
+        if ($rodape !== '') {
+            $canvas->page_text(28, $canvas->get_height() - 24, $rodape, $fonte, 7, $cor);
+        }
+        $canvas->page_text($canvas->get_width() - 120, $canvas->get_height() - 24, 'Página {PAGE_NUM} de {PAGE_COUNT}', $fonte, 7, $cor);
+
+        return $this->entregar($arquivo . '.pdf', $pdf->output(), 'application/pdf', true);
+    }
+
+    /** Logo da empresa (código = filial) pronta para o <img> do Dompdf, ou null. */
+    public function logoDaEmpresa($codigo): ?string
+    {
+        return $this->logo($codigo);
     }
 
     // Empresa do cabeçalho: a primeira empresa ativa do usuário (matriz para supervisores)

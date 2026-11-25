@@ -12,8 +12,8 @@ import { moeda } from "../../helpers/acoes_registro.js";
 /*
  * Imobiliária > Ordens de faturamento > Repasse: listagem com filtros na tela (situação, empresa, período de cadastro e
  * mês de referência), filtro avançado, colunas escolhidas, prévia lateral, menu "Mais ações", exportação, total das
- * ordens e remoção das selecionadas (tudo ou nada; faturada ou com movimento definitivo não sai: 409). Fase 1: a prévia, o
- * faturamento definitivo, os estornos e a NFS-e continuam no SAX desktop.
+ * ordens e remoção das selecionadas (tudo ou nada; faturada ou com movimento definitivo não sai: 409). O faturamento,
+ * os relatórios, os ajustes e os estornos ficam no "Mais ações" (utils/acoes.js, faturamento.js e relatorios.js).
  */
 
 const TELA = "ordens_repasse";
@@ -206,14 +206,14 @@ $(async function () {
 
     $("#datatable-list-ordens").on("change", "#datatable-ordens-lista input[type=checkbox]", () => setTimeout(atualizarBotaoRemover));
 
-    // Antes de confirmar a remoção: faturadas não saem (o estorno é feito no SAX desktop); em prévia perdem a prévia
+    // Antes de confirmar a remoção: faturadas não saem (antes é preciso estornar a ordem); em prévia perdem a prévia
     $("#btnAbrirRemover").on("click", async () => {
         const ids = selecionados();
         if (!ids.length) return;
         const faturadas = ids.map(ordem).filter((r) => r && r.situacao === "F");
         if (faturadas.length) {
             return avisarBloqueados(faturadas.map((r) => ({
-                codigo: r.codigo, nome: `Ordem ${r.codigo}${r.descricao ? ` (${r.descricao})` : ""}`, usos: ["faturada — o estorno é feito no SAX desktop"],
+                codigo: r.codigo, nome: `Ordem ${r.codigo}${r.descricao ? ` (${r.descricao})` : ""}`, usos: ["faturada — estorne a ordem antes (Mais ações > Estornos)"],
             })), "", ids.length);
         }
         const emPrevia = ids.map(ordem).filter((r) => r && r.situacao === "P");

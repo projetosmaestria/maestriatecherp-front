@@ -31,7 +31,7 @@
 </div>
 
 <div class="content tela" <?= bloqueio_permissao('456.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('456.04', 'data-aviso-excluir') ?>
-    <?= bloqueio_permissao('456.06', 'data-aviso-previa') ?> <?= bloqueio_permissao('456.07', 'data-aviso-definitivo') ?> <?= bloqueio_permissao('456.08', 'data-aviso-estornar') ?>
+    <?= bloqueio_permissao('456.06', 'data-aviso-previa') ?> <?= bloqueio_permissao('456.07', 'data-aviso-definitivo') ?> <?= bloqueio_permissao('456.08', 'data-aviso-estornar') ?> <?= bloqueio_permissao('456.05', 'data-aviso-relatorios') ?>
     data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>">
     <div class="container-fluid">
         <div class="card tn-card-filtros">
@@ -117,7 +117,7 @@
     <div class="row col-sm-12">
         <p class="mb-2">Remover definitivamente a(s) ordem(ns) selecionada(s)?</p>
         <p class="text-muted small mb-0">Os títulos recebidos, o 13º, os extras e os demais itens das ordens voltam a ficar livres para outra ordem, e o movimento e as pré-notas da prévia são apagados.
-            Ordens faturadas (ou com repasse definitivo, NFS-e ou títulos a pagar) não podem ser removidas — o estorno é feito no SAX desktop; nesse caso nenhuma é removida.</p>
+            Ordens faturadas (ou com repasse definitivo, NFS-e ou títulos a pagar) não podem ser removidas — antes é preciso estorná-las (Mais ações &gt; Estornos); nesse caso nenhuma é removida.</p>
     </div>
     <?= $this->endSection() ?>
     <?= $this->include('includes/modals/delete') ?>

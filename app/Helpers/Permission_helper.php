@@ -333,14 +333,18 @@ if (!function_exists('permissoes_grupos')) {
                     '08' => ['estornar as ordens de faturamento de aluguel', 'Estornar'],
                 ],
             ],
-            // Imobiliária > Ordens de faturamento > Repasse (no desktop: Faturamento > 456 - Repasse). Prévia, definitivo,
-            // estorno e NFS-e (.06 a .08) continuam no SAX desktop; a tela web só mostra o aviso com essas permissões
+            // Imobiliária > Ordens de faturamento > Repasse (no desktop: Faturamento > 456 - Repasse). No menu "Mais ações":
+            // .03 também recalcular pré-nota/total, corrigir ligação e IBS/CBS; .04 também os estornos individuais;
+            // .05 relatório do movimento e recibo; .06 prévia; .07 definitivo e NFS-e; .08 estorno da ordem
             '456' => [
                 'caminho' => 'Aba Imobiliária &gt; Faturamento &gt; 456 - Repasse',
                 'objeto' => 'ordens de faturamento de repasse',
                 'funcoes' => [
+                    '03' => ['alterar e ajustar (recalcular, corrigir ligação, IBS/CBS) as ordens de faturamento de repasse', 'Alterar'],
+                    '04' => ['excluir as ordens de faturamento de repasse e fazer os estornos individuais', 'Excluir'],
+                    '05' => ['emitir os relatórios e o recibo das ordens de faturamento de repasse', 'Relatórios'],
                     '06' => ['fazer a prévia das ordens de faturamento de repasse', 'Prévia'],
-                    '07' => ['faturar (definitivo) as ordens de faturamento de repasse', 'Definitivo'],
+                    '07' => ['faturar (definitivo) e gerar a NFS-e das ordens de faturamento de repasse', 'Definitivo'],
                     '08' => ['estornar as ordens de faturamento de repasse', 'Estornar'],
                 ],
             ],
