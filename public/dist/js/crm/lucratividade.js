@@ -59,8 +59,7 @@ const VISOES = {
         { titulo: "Custo médio un.", campo: "custo_medio", classe: "text-right grid-numero", fmt: moeda },
         { titulo: "Total custo médio", campo: "custo", classe: "text-right grid-numero", fmt: moeda },
         num("Desconto", "desconto"), num("Vl. líquido", "liquido"),
-        // Ver por itens: "Lucro antes do marketplace" ao lado do Vl. lucro e o "% Lucro" no fim (pedido de 25/11/2026)
-        COLUNAS_VALOR[3], COLUNAS_MKTP[1], COLUNAS_VALOR[5], COLUNAS_MKTP[0], COLUNAS_VALOR[4],
+        COLUNAS_VALOR[3], COLUNAS_VALOR[4], COLUNAS_VALOR[5], ...COLUNAS_MKTP,
     ],
     notas: [
         { titulo: "Nota", campo: "numero_nf", render: (l) => titulo(`NF ${l.numero_nf}`, [dataBr(l.data), canalDe(l)].filter(Boolean).join(" · ")) + seloDevolucao(l) },
@@ -225,9 +224,10 @@ function criarGrid() {
         order: [inicial],
         language: { ...IDIOMA_DATATABLE, emptyTable: "Nenhuma venda encontrada com estes filtros", zeroRecords: "Nenhuma venda encontrada com estes filtros" },
         sDom: "rt<'d-flex flex-wrap justify-content-between align-items-center mt-2'<'d-flex align-items-center'li>p>",
-        // Colunas que ficam por último a recolher no celular (na visão Canais, o resultado após o marketplace)
+        // Colunas que ficam por último a recolher em tela menor: o lucro e o % já descontado o marketplace (Vl. lucro e % Lucro;
+        // em 25/11/2026 o "% Lucro" ia para os detalhes da linha e o "Lucro antes do marketplace" ficava visível no lugar dele)
         columnDefs: colunas.map((c, i) => ({ targets: i, className: c.classe || "", responsivePriority: i === 0 ? 1 : (visao === "canais"
-            ? { margem_mktp: 2, resultado_mktp: 3, liquido: 4, comissoes: 5 } : { margem: 2, lucro: 3, liquido: 4 })[c.campo] || 10 + i })),
+            ? { margem_mktp: 2, resultado_mktp: 3, liquido: 4, comissoes: 5 } : { margem_mktp: 2, resultado_mktp: 3, liquido: 4 })[c.campo] || 10 + i })),
         ajax: (data, callback) => carregarGrid(data, callback),
         createdRow: (linha) => { $(linha).addClass(PREVIA.has(visao) ? "lv-previa" : "lv-abre"); },
     });
