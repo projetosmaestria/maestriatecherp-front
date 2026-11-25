@@ -11,8 +11,8 @@
 
 <style>
     .itens-guia td, .itens-guia th { vertical-align: middle; }
-    .itens-guia .campo-valor { max-width: 8.5rem; margin-left: auto; text-align: right; }
-    .itens-guia .campo-aliq { max-width: 6rem; margin-left: auto; text-align: right; }
+    .itens-guia .campo-valor { min-width: 6.5rem; max-width: 8.5rem; margin-left: auto; text-align: right; }
+    .itens-guia .campo-aliq { min-width: 4.5rem; max-width: 6rem; margin-left: auto; text-align: right; }
     .itens-guia tr.com-valor td { background: #fffbea; }
     .itens-guia tr.travado td { color: #6b7280; }
     .selo-item { display: inline-block; padding: .05rem .45rem; border-radius: 1rem; font-size: .72rem; font-weight: 600; white-space: nowrap; background: #eef0f2; color: #5f6b76; }
