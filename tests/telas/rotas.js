@@ -176,6 +176,7 @@ const ROTAS = [
   { rota: 'realty/store_billings', modulo: 8, nome: 'Faturamento de loja' },
   { rota: 'realty/lease_orders', modulo: 8, nome: 'Ordens de faturamento de aluguel' },
   { rota: 'realty/transfer_orders', modulo: 8, nome: 'Ordens de faturamento de repasse' },
+  { rota: 'realty/owner_receipts', modulo: 8, nome: 'Recibos do proprietário' },
   { rota: 'realty/rent_adjustments', modulo: 8, nome: 'Reajuste anual de aluguel' },
 
   // ---- Módulo 9 · PPCP ----
