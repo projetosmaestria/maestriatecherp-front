@@ -1125,6 +1125,13 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('owner_receipts/exportar/(:alpha)', 'Owner_receipts::exportar/$1');
         $routes->get('owner_receipts/recibo', 'Owner_receipts::recibo');
         $routes->post('owner_receipts/enviar', 'Owner_receipts::enviar');
+        $routes->get('custom_transfers', 'Custom_transfers::index');
+        $routes->get('custom_transfers/create', 'Custom_transfers::create');
+        $routes->get('custom_transfers/edit/(:num)', 'Custom_transfers::edit/$1');
+        $routes->get('custom_transfers/view/(:num)', 'Custom_transfers::view/$1');
+        $routes->get('custom_transfers/exportar/(:alpha)', 'Custom_transfers::exportar/$1');
+        $routes->get('custom_transfers/itens/(:num)/(:alpha)', 'Custom_transfers::itens/$1/$2');
+        $routes->get('custom_transfers/relatorio/(:num)', 'Custom_transfers::relatorio/$1');
         $routes->get('lease_extras/exportar/(:alpha)', 'Lease_extras::exportar/$1');
         $routes->get('expired_leases', 'Expired_leases::index');
         $routes->get('expired_leases/exportar/(:alpha)', 'Expired_leases::exportar/$1');
