@@ -75,7 +75,7 @@ export function importarArquivo(ctx) {
             title: d.arquivoRepetido ? "Arquivo já importado" : "Arquivo importado",
             html: `<div class="text-left small">
                 <p class="mb-2">${escapar(r.dados.message)}</p>
-                <div>Relatório ${d.layout === "PT" ? "em português (painel)" : "em inglês"} · liberações de ${dataBr(d.periodo.inicio)} a ${dataBr(d.periodo.fim)}</div>
+                <div>Relatório ${d.layout === "PT" ? "do painel em português" : d.layout === "PI" ? "do painel em inglês" : "da API (em inglês)"} · liberações de ${dataBr(d.periodo.inicio)} a ${dataBr(d.periodo.fim)}</div>
                 <div>Saldo inicial ${c.saldoInicial === null ? "—" : moeda(c.saldoInicial)} + créditos ${moeda(c.creditos)} − débitos ${moeda(c.debitos)} = ${c.calculado === null ? "—" : moeda(c.calculado)}</div>
                 <div>Saldo final do arquivo ${c.saldoFinal === null ? "—" : moeda(c.saldoFinal)}: ${conf}</div>
                 ${(d.avisos || []).length ? `<ul class="mt-2 mb-0">${d.avisos.map((a) => `<li>${escapar(a)}</li>`).join("")}</ul>` : ""}</div>`,
