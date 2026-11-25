@@ -210,6 +210,176 @@ class Transfer_orders extends BaseController
             : $exportacao->xlsx($arquivo, 'Ordens de repasse', $linhas, $descricaoFiltros, [], 'B2');
     }
 
+    /**
+     * Relatório do movimento da ordem (desktop: botão Imprimir, relatorioMvtoOrdemContratoAdm.fr3), com o cabeçalho da
+     * empresa da ordem. Permissão 456.05.
+     * GET realty/transfer_orders/relatorio_movimento/{id}?proprietario=&locatario=&imovel=&nova_pagina=S|N&total_geral=S|N
+     */
+    public function relatorioMovimento($id)
+    {
+        if ($negado = $this->semPermissao(self::PERMISSAO_RELATORIOS)) {
+            return $negado;
+        }
+        $g = fn($k) => (int) $this->request->getGet($k) > 0 ? (int) $this->request->getGet($k) : 0;
+        [$status, $dados] = $this->api('GET', 'ordem_repasse/' . (int) $id . '/relatorio_movimento',
+            ['query' => array_filter(['proprietario' => $g('proprietario'), 'locatario' => $g('locatario'), 'imovel' => $g('imovel')])]);
+        if ($status !== 200 || !isset($dados->proprietarios)) {
+            return $this->erroRelatorio($status, $dados, 'o relatório do movimento da ordem');
+        }
+        $o = $dados->ordem;
+        $f = $dados->filtros;
+        $filtros = implode(' · ', array_filter([
+            'Ordem ' . $o->numero . ' - ' . $o->descricao,
+            'Empresa ' . $o->filial . ($o->empresa_nome ? ' - ' . $o->empresa_nome : ''),
+            $o->situacao_relatorio,
+            $f->proprietario ? 'Proprietário: ' . $f->proprietario . ' - ' . $f->proprietario_nome : '',
+            $f->locatario ? 'Locatário: ' . $f->locatario_nome : '',
+            $f->imovel ? 'Box/imóvel: ' . $f->imovel_nome : '',
+        ]));
+        $corpo = view('realty/transfer_orders/relatorio_movimento', [
+            'd' => $dados,
+            'novaPagina' => $this->request->getGet('nova_pagina') === 'S',
+            'totalGeral' => $this->request->getGet('total_geral') !== 'N',
+        ]);
+        return (new Exportacao($this->curl))->pdf('movimento-ordem-repasse-' . $o->numero, 'Movimento da ordem de repasse ' . $o->numero,
+            [], [], $filtros, 'landscape', ['corpo' => $corpo, 'total' => (int) $dados->qtd_lancamentos, 'empresa' => $dados->empresa]);
+    }
+
+    /**
+     * Recibo do proprietário (desktop: Emissão do Recibo desta Ordem, relatorioReciboProprietario.fr3): um recibo por
+     * proprietário. Com a ordem faturada grava a emissão (data e usuário), como o desktop ao exibir o recibo. Permissão 456.05.
+     * GET realty/transfer_orders/recibo/{id}?data_pagamento=AAAA-MM-DD&proprietario=&tipo_pessoa=0|1|2&data_faturamento=&referencia=
+     */
+    public function recibo($id)
+    {
+        if ($negado = $this->semPermissao(self::PERMISSAO_RELATORIOS)) {
+            return $negado;
+        }
+        $parametros = $this->parametrosRecibo($this->request->getGet());
+        [$status, $dados] = $this->api('GET', 'ordem_repasse/' . (int) $id . '/recibo', ['query' => $parametros]);
+        if ($status !== 200 || !isset($dados->recibos)) {
+            return $this->erroRelatorio($status, $dados, 'o recibo do proprietário');
+        }
+        $exportacao = new Exportacao($this->curl);
+        $resposta = $this->pdfRecibo($exportacao, $dados);
+        // Ordem faturada: grava a emissão do recibo (a API confere a situação)
+        if (($dados->ordem->situacao ?? '') === 'F' && $dados->recibos) {
+            $this->api('POST', 'ordem_repasse/' . (int) $id . '/recibo/emissao', ['json' => [
+                'proprietario' => $parametros['proprietario'] ?? 0, 'tipo_pessoa' => $parametros['tipo_pessoa'] ?? 0,
+                'referencia' => $dados->parametros->referencia, 'data_faturamento' => $dados->parametros->data_faturamento,
+            ]]);
+        }
+        return $resposta;
+    }
+
+    /**
+     * Envia o recibo por e-mail a cada proprietário escolhido (ou a todos os da tela do recibo), um e-mail por proprietário
+     * com o PDF anexo, pelo servidor do financeiro da empresa da ordem (a API envia e grava a data do envio). Permissão 456.05.
+     * POST realty/transfer_orders/recibo_enviar/{id} (JSON ou formulário): { proprietarios: [712] | "712,4" | vazio = todos,
+     *   data_pagamento, tipo_pessoa, data_faturamento, referencia, modelo (id do modelo de e-mail), mensagem, somente_montar }
+     * Resposta: { enviados, falhas: [{ proprietario, nome, motivo }], resultados: [...], message }
+     */
+    public function reciboEnviar($id)
+    {
+        if (!has_permission(self::PERMISSAO_RELATORIOS)) {
+            return $this->response->setStatusCode(403)->setJSON(['message' => aviso_permissao(self::PERMISSAO_RELATORIOS)]);
+        }
+        $corpo = $this->request->getJSON(true) ?: $this->request->getPost();
+        $parametros = $this->parametrosRecibo($corpo);
+        if (empty($parametros['data_pagamento'])) {
+            return $this->response->setStatusCode(422)->setJSON(['message' => 'Você deve digitar uma data para pagamento.']);
+        }
+        unset($parametros['proprietario']);
+        $escolhidos = array_values(array_filter(array_map('intval', is_array($corpo['proprietarios'] ?? null)
+            ? $corpo['proprietarios'] : explode(',', (string) ($corpo['proprietarios'] ?? '')))));
+        $somenteMontar = in_array($corpo['somente_montar'] ?? false, [true, 'S', '1', 1], true);
+        session()->close(); // vários envios: não prende a sessão do usuário
+
+        [$status, $opcoes] = $this->api('GET', 'ordem_repasse/' . (int) $id . '/recibo/opcoes', ['query' => ['tipo_pessoa' => $parametros['tipo_pessoa']]]);
+        if ($status !== 200 || !isset($opcoes->proprietarios)) {
+            return $this->response->setStatusCode($status ?: 502)->setJSON(['message' => strip_tags($opcoes->message ?? 'Não foi possível carregar os proprietários do recibo.')]);
+        }
+        $lista = array_values(array_filter($opcoes->proprietarios, fn($p) => !$escolhidos || in_array((int) $p->proprietario, $escolhidos, true)));
+        if (!$lista) {
+            return $this->response->setStatusCode(422)->setJSON(['message' => 'Nenhum proprietário desta ordem tem recibo para enviar (só entram os proprietários com taxa de administração na pré-nota).']);
+        }
+
+        $resultados = [];
+        $falhas = [];
+        foreach ($lista as $p) {
+            $nome = $p->proprietario . ' - ' . $p->nome;
+            if (empty($p->email_valido)) {
+                $falhas[] = ['proprietario' => (int) $p->proprietario, 'nome' => $p->nome, 'motivo' => 'O proprietário ' . $p->proprietario . '-' . $p->nome . ' não possui um e-mail válido, favor verificar!'];
+                continue;
+            }
+            [$st, $dados] = $this->api('GET', 'ordem_repasse/' . (int) $id . '/recibo', ['query' => ['proprietario' => (int) $p->proprietario] + $parametros]);
+            if ($st !== 200 || empty($dados->recibos)) {
+                $falhas[] = ['proprietario' => (int) $p->proprietario, 'nome' => $p->nome, 'motivo' => $st === 200 ? 'Sem movimento nesta ordem.' : strip_tags($dados->message ?? 'Erro ao montar o recibo.')];
+                continue;
+            }
+            $arquivo = tempnam(sys_get_temp_dir(), 'recibo');
+            $this->pdfRecibo((new Exportacao($this->curl))->gravarEm($arquivo), $dados);
+            $pdf = base64_encode((string) file_get_contents($arquivo));
+            @unlink($arquivo);
+            [$st, $envio] = $this->api('POST', 'ordem_repasse/' . (int) $id . '/recibo/enviar', ['timeout' => 90, 'json' => [
+                'proprietario' => (int) $p->proprietario, 'modelo' => (int) ($corpo['modelo'] ?? 0), 'mensagem' => (string) ($corpo['mensagem'] ?? ''),
+                'pdf' => $pdf, 'somente_montar' => $somenteMontar,
+            ]]);
+            if ($st !== 200) {
+                $falhas[] = ['proprietario' => (int) $p->proprietario, 'nome' => $p->nome, 'motivo' => strip_tags($envio->message ?? 'Erro ao enviar o e-mail.')];
+                continue;
+            }
+            $resultados[] = ['proprietario' => (int) $p->proprietario, 'nome' => $nome, 'enviado' => !empty($envio->enviado), 'mensagem' => $envio->mensagem ?? null];
+        }
+        $enviados = count(array_filter($resultados, fn($r) => $r['enviado']));
+        return $this->response->setJSON([
+            'enviados' => $enviados, 'falhas' => $falhas, 'resultados' => $resultados,
+            'message' => $somenteMontar ? count($resultados) . ' mensagem(ns) montada(s), sem envio.'
+                : ($enviados ? 'Email enviado com sucesso! (' . $enviados . ')' : 'Nenhum e-mail foi enviado.') . ($falhas ? ' ' . count($falhas) . ' proprietário(s) com problema.' : ''),
+        ]);
+    }
+
+    /** Parâmetros do recibo vindos da tela (GET ou corpo do envio), no formato da API. */
+    private function parametrosRecibo($p): array
+    {
+        $p = (array) $p;
+        $data = fn($v) => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $v) ? (string) $v : '';
+        return array_filter([
+            'data_pagamento'   => $data($p['data_pagamento'] ?? ''),
+            'proprietario'     => (int) ($p['proprietario'] ?? 0),
+            'tipo_pessoa'      => in_array((int) ($p['tipo_pessoa'] ?? 0), [1, 2], true) ? (int) $p['tipo_pessoa'] : 0,
+            'data_faturamento' => $data($p['data_faturamento'] ?? ''),
+            'referencia'       => trim((string) ($p['referencia'] ?? '')),
+        ], fn($v) => $v !== '' && $v !== 0) + ['tipo_pessoa' => 0];
+    }
+
+    /** PDF dos recibos (um por proprietário) com o layout próprio, a logo e os dados da empresa da ordem. */
+    private function pdfRecibo(Exportacao $exportacao, $dados)
+    {
+        $html = view('realty/transfer_orders/recibo_pdf', [
+            'd' => $dados,
+            'logo' => $exportacao->logoDaEmpresa($dados->empresa->codigo ?? 0),
+            'usuario' => session()->get('user_data')['nome'] ?? '',
+        ]);
+        return $exportacao->pdfHtml('recibo-proprietario-ordem-' . $dados->ordem->numero, $html, 'portrait', 'Ordem: ' . $dados->ordem->numero);
+    }
+
+    /** Chamada à API: [status, corpo decodificado]. */
+    private function api(string $metodo, string $caminho, array $opcoes = []): array
+    {
+        $resposta = $this->curl->request($metodo, $caminho, ['http_errors' => false, 'timeout' => $opcoes['timeout'] ?? 120] + $opcoes);
+        return [$resposta->getStatusCode(), json_decode((string) $resposta->getBody())];
+    }
+
+    /** Resposta de erro dos relatórios em PDF (a aba mostra a mensagem da API). */
+    private function erroRelatorio(int $status, $dados, string $oque)
+    {
+        $mensagem = strip_tags(str_replace(['<br>', '<br/>'], ' ', (string) ($dados->message ?? '')));
+        return $this->response->setStatusCode(in_array($status, [403, 404, 422], true) ? $status : 502)
+            ->setContentType('text/plain; charset=utf-8')
+            ->setBody($mensagem !== '' ? $mensagem : 'Não foi possível gerar ' . $oque . ' agora. Volte e tente novamente.');
+    }
+
     /** Ordens da API com os filtros (todas, sem paginar); a resposta de erro pronta quando a API falha. */
     private function consultar(array $filtros, array $extra)
     {

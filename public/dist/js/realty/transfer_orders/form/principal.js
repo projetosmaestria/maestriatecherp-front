@@ -5,7 +5,7 @@ import { buscarFornecedor, nomeFornecedor } from "../../../helpers/buscas/fornec
 import { configBuscaPlanoFinanceiro, textoPlanoFinanceiro, configBuscaCentroCusto, textoCentroCusto } from "../../../helpers/buscas/financeiro.js";
 import { escapar, dataBr, moeda } from "../../../helpers/acoes_registro.js";
 import { SITUACOES } from "../utils/listagem.js";
-import { TIPOS, CHAVES, tabelaItens, calcularTotais, itensMenu, ligarAcoesOrdem, configurarAcoes, avisoDesktop } from "../utils/acoes.js";
+import { TIPOS, CHAVES, tabelaItens, calcularTotais, itensMenu, ligarAcoesOrdem, configurarAcoes } from "../utils/acoes.js";
 
 /*
  * Cadastro da ordem de faturamento de repasse (criar, editar e visualizar), como u_cadastroOrdensContratoAdm.pas:
@@ -19,7 +19,8 @@ import { TIPOS, CHAVES, tabelaItens, calcularTotais, itensMenu, ligarAcoesOrdem,
  *   - dados para o contas a pagar: data de lançamento, vencimento (não antes do lançamento), tipo de pagamento, conta
  *     financeira e centro de custo;
  *   - em aberto e em prévia pode ser alterada (em prévia, mudar os itens apaga a prévia — a API avisa); faturada ou
- *     cancelada abre só para consultar. Prévia, faturamento, estornos e NFS-e no SAX desktop.
+ *     cancelada abre só para consultar. Na visualização, o "Mais ações" tem a prévia, o faturamento, a NFS-e, os
+ *     relatórios, os ajustes e os estornos (utils/acoes.js).
  * A API confere tudo de novo (422 com a lista dos problemas, 409 para ordem faturada ou item que outro usuário gravou).
  */
 
@@ -278,20 +279,18 @@ function preencher(r) {
     $("#cadastro_texto").text(dataBr(r.data_cadastro) || "—");
     $("#alteracao_texto").text(dataBr(r.data_alteracao) || "—");
 
-    const saibaMais = ' <a href="#" class="alert-link" id="link_aviso_desktop">Saiba mais</a>';
     const avisos = {
-        A: leitura() ? `Ordem em aberto. A prévia e o faturamento são feitos no SAX desktop.${saibaMais}` : "",
+        A: leitura() ? "Ordem em aberto. Para calcular o repasse, use <b>Mais ações &gt; Faturar &gt; Prévia</b>." : "",
         P: leitura()
-            ? `Ordem em prévia. Confira o movimento pelo <b>Mais ações</b> e fature no SAX desktop.${saibaMais}`
-            : "Ordem em prévia: se você mudar os itens, o movimento e as pré-notas da prévia são apagados e a ordem volta para Em aberto — será preciso fazer a prévia de novo no SAX desktop.",
-        F: `Ordem faturada: não pode ser alterada nem excluída. O estorno é feito no SAX desktop.${saibaMais}`,
+            ? "Ordem em prévia. Confira o movimento e as pré-notas pelo <b>Mais ações</b> e fature em <b>Mais ações &gt; Faturar &gt; Faturar (definitivo)</b>."
+            : "Ordem em prévia: se você mudar os itens, o movimento e as pré-notas da prévia são apagados e a ordem volta para Em aberto — será preciso fazer a prévia de novo.",
+        F: "Ordem faturada: não pode ser alterada nem excluída. Para desfazer, use <b>Mais ações &gt; Estornos &gt; Estornar a ordem</b>.",
         C: "Ordem cancelada: só pode ser consultada.",
     };
     const aviso = avisos[r.situacao] || "";
     if (aviso) {
         $("#aviso_situacao").toggleClass("alert-info", r.situacao !== "P" || leitura()).toggleClass("alert-warning", r.situacao === "P" && !leitura())
             .removeClass("d-none").html(`<i class="fas fa-${r.situacao === "F" || r.situacao === "C" ? "lock" : "info-circle"} mr-1"></i> ${aviso}`);
-        $("#link_aviso_desktop").on("click", (e) => { e.preventDefault(); avisoDesktop(registro); });
     }
     if (r.situacao === "F" || r.situacao === "C") {
         $("#btn_editar").addClass("disabled").attr("aria-disabled", "true").attr("href", "#").removeAttr("data-sem-permissao").on("click", (e) => e.preventDefault());
@@ -307,7 +306,7 @@ async function carregar() {
     }
     preencher(resultado.dados);
     if (modo === "edit" && (registro.situacao === "F" || registro.situacao === "C")) {
-        await Swal.fire({ icon: "info", title: "Ordem não pode ser alterada", text: registro.situacao === "F" ? "A ordem já foi faturada. Para desfazer, estorne a ordem no SAX desktop." : "A ordem está cancelada." });
+        await Swal.fire({ icon: "info", title: "Ordem não pode ser alterada", text: registro.situacao === "F" ? "A ordem já foi faturada. Para desfazer, estorne a ordem pelo Mais ações (Estornos > Estornar a ordem)." : "A ordem está cancelada." });
         location.href = `${urlBase()}/realty/transfer_orders/view/${encodeURIComponent($("#id").val())}`;
         return false;
     }
@@ -511,11 +510,13 @@ function ligarEdicao() {
     });
 }
 
-/** Visualização: menu "Mais ações" na barra (consultas, excluir e o aviso do que é feito no desktop). */
+/** Visualização: menu "Mais ações" na barra (consultas, faturamento, relatórios, ajustes, estornos e excluir). */
 function ligarMaisAcoes() {
     configurarAcoes({
         depoisDeMudar: (codigo, situacao) => {
             if (situacao === "excluida") setTimeout(() => (location.href = `${urlBase()}/realty/transfer_orders`), 600);
+            // Faturamento, estorno ou ajuste: recarrega a ordem (situação, itens, menu e histórico)
+            else setTimeout(() => location.reload(), 600);
         },
     });
     ligarAcoesOrdem();
