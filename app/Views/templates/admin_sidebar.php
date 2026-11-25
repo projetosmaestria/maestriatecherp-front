@@ -2025,7 +2025,7 @@
 				]],
 				['Recibos', 'fa-receipt', [
 					['Consulta recibos do proprietário', 'fa-search', 'realty/owner_receipts', '457.01', '\App\Controllers\Realty\Owner_receipts'],
-					['Relatório recibo do proprietário', 'fa-print'],
+					['Relatório recibo do proprietário', 'fa-print', 'realty/owner_receipt_report', '457.01', '\App\Controllers\Realty\Owner_receipt_report'],
 				]],
 				['Relatórios gerenciais', 'fa-chart-bar', [
 					['Recebimentos por imóvel', 'fa-file-alt'],

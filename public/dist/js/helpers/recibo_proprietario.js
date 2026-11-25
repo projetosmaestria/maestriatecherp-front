@@ -3,10 +3,17 @@ import { escapar } from "./acoes_registro.js";
 
 /*
  * Peças comuns do recibo do proprietário (Imobiliária), usadas pelas Ordens de faturamento de repasse
- * (realty/transfer_orders/utils/relatorios.js) e pela Consulta recibos do proprietário (realty/owner_receipts):
+ * (realty/transfer_orders/utils/relatorios.js), pela Consulta recibos do proprietário (realty/owner_receipts) e pelo
+ * Relatório recibo do proprietário (realty/owner_receipt_report, página única, com os campos embutidos nos cards):
  *
  *   formularioRecibo({ dataFaturamento, referencia, modelos, comProprietario, comTipoPessoa, comFaturamento, comEnvio, aviso })
- *                                  HTML do formulário (data do pagamento obrigatória, como o desktop)
+ *                                  HTML do formulário do modal (data do pagamento obrigatória, como o desktop)
+ *   camposRecibo({ ..., comRestaurar }) só os campos do recibo (data do pagamento, tipo de pessoa, proprietário,
+ *                                  faturamento e referência), para embutir numa página; comRestaurar põe o botão
+ *                                  "Restaurar texto padrão" na referência (ligarReferencia)
+ *   camposEmail({ modelos })       só os campos do e-mail (modelo e mensagem), para embutir numa página
+ *   ligarReferencia($raiz)         liga o "Restaurar texto padrão" (volta ao texto de data-padrao do campo)
+ *   definirReferenciaPadrao(texto) troca o texto padrão (outra ordem) e o valor do campo
  *   lerRecibo()                    { data_pagamento, tipo_pessoa, proprietario, data_faturamento, referencia, modelo, mensagem }
  *   validarRecibo()                confere a data do pagamento (mensagem no campo e foco); true se pode seguir
  *   confirmarEnvio(alvo)           pergunta antes de enviar e lista quem fica de fora por não ter e-mail válido
@@ -19,21 +26,30 @@ export const TIPOS_PESSOA = [["0", "Todos"], ["1", "Jurídica"], ["2", "Física"
 const lista = (v) => (Array.isArray(v) ? v : []);
 const qtd = (n) => Number(n || 0).toLocaleString("pt-BR");
 
-export function formularioRecibo({
-    dataFaturamento = "", referencia = "", modelos = [], comProprietario = false, comTipoPessoa = false, comFaturamento = true, comEnvio = true, aviso = "",
+/** Campos do recibo (ids rc_*), sem o aviso e sem o e-mail. */
+export function camposRecibo({
+    dataFaturamento = "", referencia = "", comProprietario = false, comTipoPessoa = false, comFaturamento = true, comRestaurar = false,
 } = {}) {
+    const campoReferencia = comRestaurar
+        ? `<div class="input-group">
+                <input type="text" id="rc_referencia" class="form-control" maxlength="200" value="${escapar(referencia || "")}" data-padrao="${escapar(referencia || "")}">
+                <div class="input-group-append">
+                    <button type="button" class="btn btn-outline-secondary" id="rc_restaurar_referencia" title="Volta ao texto padrão da ordem" disabled><i class="fas fa-undo mr-1" aria-hidden="true"></i><span class="d-none d-sm-inline">Restaurar texto padrão</span><span class="d-sm-none">Restaurar</span></button>
+                </div>
+            </div>
+            <div class="ajuda">Texto impresso no recibo ("Este recibo refere-se a…"). A alteração fica registrada no log quando a ordem está faturada.</div>`
+        : `<input type="text" id="rc_referencia" class="form-control" maxlength="200" value="${escapar(referencia || "")}">
+            <div class="ajuda">Texto impresso no recibo.</div>`;
     const campoFaturamento = comFaturamento ? `
         <div class="form-group col-12 col-md-6">
             <label for="rc_data_faturamento">Data de faturamento</label>
             <input type="date" id="rc_data_faturamento" class="form-control" value="${escapar(String(dataFaturamento || "").slice(0, 10))}">
         </div>
-        <div class="form-group col-12 col-md-6">
+        <div class="form-group col-12${comRestaurar ? "" : " col-md-6"}">
             <label for="rc_referencia">Referência</label>
-            <input type="text" id="rc_referencia" class="form-control" maxlength="200" value="${escapar(referencia || "")}">
-            <div class="ajuda">Texto impresso no recibo.</div>
+            ${campoReferencia}
         </div>` : "";
     return `
-        ${aviso ? `<div class="alert alert-light border small">${aviso}</div>` : ""}
         <div class="form-row">
             <div class="form-group col-12 col-md-6">
                 <label for="rc_data_pagamento" class="obrigatorio">Data do pagamento</label>
@@ -50,10 +66,12 @@ export function formularioRecibo({
             </div>` : ""}
             ${campoFaturamento}
         </div>
-        <div class="campo-alerta d-none mb-2" id="rc_alerta"></div>
-        ${comEnvio ? `<div>
-            <details class="border rounded p-2">
-                <summary class="font-weight-bold">Envio por e-mail</summary>
+        <div class="campo-alerta d-none mb-2" id="rc_alerta"></div>`;
+}
+
+/** Campos do e-mail (modelo e mensagem). */
+export function camposEmail({ modelos = [] } = {}) {
+    return `
                 <div class="form-row mt-2">
                     <div class="form-group col-12">
                         <label for="rc_modelo">Modelo de e-mail</label>
@@ -64,9 +82,39 @@ export function formularioRecibo({
                         <textarea id="rc_mensagem" class="form-control" rows="3" placeholder="Opcional: acrescentada ao texto do modelo"></textarea>
                         <div class="ajuda">Um e-mail para cada proprietário, com o recibo dele em PDF, pelo servidor de e-mail do financeiro da empresa da ordem.</div>
                     </div>
-                </div>
+                </div>`;
+}
+
+export function formularioRecibo({
+    dataFaturamento = "", referencia = "", modelos = [], comProprietario = false, comTipoPessoa = false, comFaturamento = true, comEnvio = true, aviso = "",
+} = {}) {
+    return `
+        ${aviso ? `<div class="alert alert-light border small">${aviso}</div>` : ""}
+        ${camposRecibo({ dataFaturamento, referencia, comProprietario, comTipoPessoa, comFaturamento })}
+        ${comEnvio ? `<div>
+            <details class="border rounded p-2">
+                <summary class="font-weight-bold">Envio por e-mail</summary>
+                ${camposEmail({ modelos })}
             </details>
         </div>` : ""}`;
+}
+
+/** "Restaurar texto padrão" da referência: habilitado só quando o texto difere do padrão da ordem. */
+export function ligarReferencia($raiz) {
+    const atualizar = () => {
+        const $c = $("#rc_referencia");
+        $("#rc_restaurar_referencia").prop("disabled", String($c.val() || "").trim() === String($c.attr("data-padrao") || "").trim());
+    };
+    $raiz.on("input change", "#rc_referencia", atualizar);
+    $raiz.on("click", "#rc_restaurar_referencia", () => {
+        $("#rc_referencia").val($("#rc_referencia").attr("data-padrao") || "").trigger("change").trigger("focus");
+    });
+    atualizar();
+}
+
+/** Texto padrão da referência (ao trocar de ordem): grava no campo e no data-padrao. */
+export function definirReferenciaPadrao(texto) {
+    $("#rc_referencia").attr("data-padrao", texto || "").val(texto || "").trigger("change");
 }
 
 export const lerRecibo = () => ({
