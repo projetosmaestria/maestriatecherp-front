@@ -59,7 +59,8 @@ const VISOES = {
         { titulo: "Custo médio un.", campo: "custo_medio", classe: "text-right grid-numero", fmt: moeda },
         { titulo: "Total custo médio", campo: "custo", classe: "text-right grid-numero", fmt: moeda },
         num("Desconto", "desconto"), num("Vl. líquido", "liquido"),
-        COLUNAS_VALOR[3], COLUNAS_VALOR[4], COLUNAS_VALOR[5], ...COLUNAS_MKTP,
+        // Ver por itens: "Lucro antes do marketplace" ao lado do Vl. lucro e o "% Lucro" no fim (pedido de 25/11/2026)
+        COLUNAS_VALOR[3], COLUNAS_MKTP[1], COLUNAS_VALOR[5], COLUNAS_MKTP[0], COLUNAS_VALOR[4],
     ],
     notas: [
         { titulo: "Nota", campo: "numero_nf", render: (l) => titulo(`NF ${l.numero_nf}`, [dataBr(l.data), canalDe(l)].filter(Boolean).join(" · ")) + seloDevolucao(l) },
