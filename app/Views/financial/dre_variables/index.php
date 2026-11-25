@@ -7,7 +7,7 @@
         <header class="tela-cabecalho">
             <div class="tn-titulo">
                 <h1>Variáveis de DRE</h1>
-                <p>Valores usados nos modelos: calculados pelo sistema (como o CMV) ou digitados no DRE Gerencial</p>
+                <p>Valores usados nos modelos: calculados pelo sistema (CMV, faturamento e frete) ou digitados no DRE Gerencial</p>
             </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-variaveis-do-dre', 'o cadastro de variáveis de DRE') ?>

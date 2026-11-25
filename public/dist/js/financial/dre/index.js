@@ -362,7 +362,9 @@ function desenharNotas() {
     if (dre.cmv) {
         const c = Object.values(dre.cmv.periodos).reduce((s, p) => ({ notas: s.notas + p.notas, itens: s.itens + p.itens, devolucoes: s.devolucoes + p.devolucoes, nd: s.nd + p.notas_devolucao }), { notas: 0, itens: 0, devolucoes: 0, nd: 0 });
         notas.push(`CMV (${dre.filtros.custo === "ultimo" ? "último custo" : "custo médio"}): ${c.notas.toLocaleString("pt-BR")} nota(s) de venda e ${c.itens.toLocaleString("pt-BR")} item(ns) pela data de saída, de ${dre.cmv.transacoes.length} transação(ões)`
-            + (dre.filtros.descontarDevolucoes ? `; devoluções abatidas: ${moeda(c.devolucoes)} (${c.nd} nota(s))` : "; devoluções não abatidas") + ". O CMV não é filtrado por centro de custo nem projeto.");
+            + (dre.filtros.descontarDevolucoes ? `; devoluções abatidas: ${moeda(c.devolucoes)} (${c.nd} nota(s))` : "; devoluções não abatidas")
+            + (dre.cmv.totais ? `. Das mesmas notas: faturamento ${moeda(dre.cmv.totais.faturamento)} e frete ${moeda(dre.cmv.totais.frete)}` : "")
+            + ". Só transações com \"Gerar BI\". CMV, faturamento e frete não são filtrados por centro de custo nem projeto.");
     }
     if (dre.linhas.some((l) => l.editavel)) {
         const varias = !dre.filtros.filial && dre.filtros.empresas && dre.filtros.empresas.length > 1;
