@@ -79,6 +79,13 @@ function descreverFiltros({ total }) {
     if (f.avancado) partes.push("filtro avançado");
     $("#resumo_filtros").text(`${total.toLocaleString("pt-BR")} ${total === 1 ? "fornecedor" : "fornecedores"} · ${partes.join(" · ")}`);
     const p = (situacao.periodos || []).find((x) => x.periodo === f.periodo);
+    // Ligada sem o "Início do cálculo": a rotina e o Recalcular não calculam nada (a lista fica vazia)
+    const semInicio = situacao.ativa === true && !situacao.inicio;
+    $("#info_calculo").toggleClass("text-danger font-weight-bold", semInicio);
+    if (semInicio) {
+        $("#info_calculo").text("Nada é calculado porque falta o Início do cálculo: informe a data em Parâmetros > Parâmetros do sistema > Compras: avaliação de fornecedores e depois use Recalcular.");
+        return;
+    }
     $("#info_calculo").text(p && p.calculado_em
         ? `Calculado em ${dataBr(p.calculado_em)} · janela de ${situacao.janela || 12} meses · mínimo de ${situacao.minimo || 5} recebimentos para ter classe`
         : "Este mês ainda não foi calculado. A rotina calcula o mês corrente a cada 10 minutos (para o que mudou) e todas as madrugadas; use Recalcular para calcular agora.");
