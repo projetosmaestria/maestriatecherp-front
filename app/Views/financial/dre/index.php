@@ -109,7 +109,7 @@
                     <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
                     <div class="form-group filtro-botoes">
                         <button type="button" class="btn btn-outline-secondary" id="btn-opcoes-cmv" data-toggle="collapse" data-target="#opcoes-cmv" aria-expanded="false" aria-controls="opcoes-cmv"
-                            title="Transações de venda, custo e devoluções usados no CMV calculado pelo sistema">
+                            title="Transações de venda, custo e devoluções usados no CMV, no faturamento e no frete calculados pelo sistema">
                             <i class="fas fa-boxes mr-1"></i> Opções do CMV
                         </button>
                         <button type="button" id="btnLimparFiltros" class="btn btn-light border" title="Voltar os filtros ao padrão">
@@ -120,9 +120,9 @@
                 <div class="collapse mt-2" id="opcoes-cmv">
                     <div class="tela-filtros">
                         <div class="form-group filtro-largo">
-                            <label for="transacoes">Transações de venda do CMV</label>
+                            <label for="transacoes">Transações de venda (CMV, faturamento e frete)</label>
                             <select class="form-control" id="transacoes" multiple></select>
-                            <div class="ajuda">Notas destas transações entram no CMV (padrão: as de venda/saída ativas, como no SAX desktop).</div>
+                            <div class="ajuda">Notas destas transações entram no CMV, no faturamento e no frete. Só aparecem as transações de saída marcadas com "Gerar BI" (cadastro de transações), as mesmas dos painéis de vendas.</div>
                         </div>
                         <div class="form-group">
                             <label for="custo">Custo do CMV</label>
