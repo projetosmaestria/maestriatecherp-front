@@ -117,7 +117,7 @@ function desenharResumo() {
         const debitos = arquivos.reduce((s, a) => s + Number(a.debitos || 0), 0);
         const confere = arquivos.every((a) => a.confere === "S");
         const naoConfere = arquivos.some((a) => a.confere === "N");
-        const dicaArq = arquivos.map((a) => `${a.nome} (${a.layout === "PT" ? "português" : "inglês"}) importado em ${dataHoraBr(a.importado_em)}`).join("\n");
+        const dicaArq = arquivos.map((a) => `${a.nome} (${a.layout === "PT" ? "painel, português" : a.layout === "PI" ? "painel, inglês" : "API, inglês"}) importado em ${dataHoraBr(a.importado_em)}`).join("\n");
         $("#conferencia").html([
             kpi("Saldo inicial", primeiro.saldo_inicial === null ? "—" : moeda(primeiro.saldo_inicial), "", dicaArq),
             kpi("Créditos", moeda(creditos)),
