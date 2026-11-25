@@ -648,7 +648,8 @@
 				"\App\Controllers\General\Billing_batch_print",
 				"\App\Controllers\General\Marketplace_commission_types",
 				"\App\Controllers\General\Marketplace_commission_rules",
-				"\App\Controllers\General\Marketplace_commissions"
+				"\App\Controllers\General\Marketplace_commissions",
+				"\App\Controllers\General\Sales_cleanup"
 			];
 			$menu_vendas_open = in_array($controller, $menu_vendas_controllers);
 			?>
@@ -785,6 +786,24 @@
 						<a <?= bloqueio_permissao('696.01') ?> href="<?= base_url('general/marketplace_commissions') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Marketplace_commissions") ? 'active' : '' ?>">
 							<i class="fas fa-coins nav-icon"></i>
 							<p>Gerenciador de Comissão Marketplace</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('316.01') ?> href="<?= base_url('general/sales_cleanup/quotes') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales_cleanup" && $method == 'quotes') ? 'active' : '' ?>">
+							<i class="fas fa-broom nav-icon"></i>
+							<p>Otimiza Orçamento</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('317.01') ?> href="<?= base_url('general/sales_cleanup/orders') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales_cleanup" && $method == 'orders') ? 'active' : '' ?>">
+							<i class="fas fa-broom nav-icon"></i>
+							<p>Otimiza Pedido de Venda</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('384.01') ?> href="<?= base_url('general/sales_cleanup/invoices') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales_cleanup" && $method == 'invoices') ? 'active' : '' ?>">
+							<i class="fas fa-broom nav-icon"></i>
+							<p>Otimiza Faturamento</p>
 						</a>
 					</li>
 				</ul>

@@ -460,6 +460,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('marketplace_commission_rules/exportar/(:alpha)', 'Marketplace_commission_rules::exportar/$1');
         $routes->get('marketplace_commissions', 'Marketplace_commissions::index');
         $routes->get('marketplace_commissions/exportar/(:alpha)', 'Marketplace_commissions::exportar/$1');
+        $routes->get('sales_cleanup/quotes', 'Sales_cleanup::quotes');
+        $routes->get('sales_cleanup/orders', 'Sales_cleanup::orders');
+        $routes->get('sales_cleanup/invoices', 'Sales_cleanup::invoices');
         $routes->get('ibs_cbs_rules', 'Ibs_cbs_rules::index');
         $routes->get('ibs_cbs_rules/create', 'Ibs_cbs_rules::create');
         $routes->get('ibs_cbs_rules/edit/(:num)', 'Ibs_cbs_rules::edit/$1');
