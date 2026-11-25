@@ -25,9 +25,9 @@ class Profitability extends BaseController
             ['Marca', 'marca', 'texto'], ['Grupo', 'grupo', 'texto'], ['Cód. produto', 'produto', 'texto'], ['Produto', 'descricao', 'texto'],
             ['Qtd.', 'quantidade', 'qtd'], ['Valor unitário', 'unitario', 'moeda'], ['Custo médio', 'custo_medio', 'moeda'],
             ['Total custo médio', 'custo', 'moeda'], ['Desconto', 'desconto', 'moeda'], ['Vl. líquido', 'liquido', 'moeda'],
-            ['Vl. lucro', 'resultado_mktp', 'moeda'], ['Lucro antes do marketplace', 'lucro', 'moeda'], ['Frete', 'frete', 'moeda'],
+            ['Vl. lucro', 'resultado_mktp', 'moeda'], ['% Lucro', 'margem_mktp', 'pct'], ['Frete', 'frete', 'moeda'],
             ['Canal', 'canal', 'texto'], ['Pedido', 'pedido', 'texto'], ['Comissões e tarifas', 'marketplace', 'moeda'],
-            ['% Lucro', 'margem_mktp', 'pct'],
+            ['Lucro antes do marketplace', 'lucro', 'moeda'],
         ],
         'notas' => [
             ['Data', 'data', 'data'], ['NF', 'numero_nf', 'texto'], ['Cliente', 'cliente', 'texto'], ['Vendedor', 'vendedor', 'texto'],
