@@ -348,6 +348,13 @@ if (!function_exists('permissoes_grupos')) {
                     '08' => ['estornar as ordens de faturamento de repasse', 'Estornar'],
                 ],
             ],
+            // Imobiliária > Recibos > Consulta recibos do proprietário (no desktop: Relatórios > 457 - Gerenciais, função única
+            // que libera consultar, exportar, emitir e enviar os recibos por e-mail)
+            '457' => [
+                'caminho' => 'Aba Imobiliária &gt; Relatórios &gt; 457 - Gerenciais',
+                'objeto' => 'os recibos do proprietário',
+                'funcoes' => ['01' => ['consultar, emitir e enviar os recibos do proprietário', 'Acessar']],
+            ],
             // Imobiliária > Contratos de locação > Contratos de locação vencidos (no desktop: 453 - Contratos Vencidos)
             '453' => ['caminho' => 'Aba Imobiliária &gt; Contratos &gt; 449 - Contrato de Locação &gt; 453 - Contratos Vencidos', 'objeto' => 'os contratos de locação vencidos'],
             // Imobiliária > Contratos de locação (no desktop: 449 - Contrato de Locação) e as ações do menu Mais ações

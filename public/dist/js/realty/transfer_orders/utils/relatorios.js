@@ -1,4 +1,4 @@
-import { avisarErroApi } from "../../../helpers/api/requisicao.js";
+import { formularioRecibo, lerRecibo, validarRecibo, ligarValidacaoRecibo, confirmarEnvio, postarEnvio } from "../../../helpers/recibo_proprietario.js";
 import { escapar, dataBr, base, janela, consultar, falhou } from "../../../helpers/acoes_registro.js";
 
 /*
@@ -58,8 +58,6 @@ export async function relatorioMovimento(r) {
 
 /* ---------- Recibo do proprietário ---------- */
 
-const TIPOS_PESSOA = [["0", "Todos"], ["1", "Jurídica"], ["2", "Física"]];
-
 export function reciboProprietario(r) {
     const $m = janela("Recibo do proprietário", `${subtituloOrdem(r)} · um recibo por proprietário`, "modal-lg");
     let proprietarios = [];
@@ -87,49 +85,10 @@ export function reciboProprietario(r) {
         proprietarios = lista(d.proprietarios);
         if (!carregou) {
             carregou = true;
-            const modelos = lista(d.modelos_email);
-            $m.find(".modal-body").html(`
-                <div class="form-row">
-                    <div class="form-group col-12 col-md-6">
-                        <label for="rc_data_pagamento" class="obrigatorio">Data do pagamento</label>
-                        <input type="date" id="rc_data_pagamento" class="form-control">
-                    </div>
-                    <div class="form-group col-12 col-md-6">
-                        <label for="rc_tipo_pessoa">Tipo de pessoa</label>
-                        <select id="rc_tipo_pessoa" class="form-control" data-segmentos>${TIPOS_PESSOA.map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}</select>
-                    </div>
-                    <div class="form-group col-12">
-                        <label for="rc_proprietario">Proprietário</label>
-                        <select id="rc_proprietario" class="form-control"></select>
-                        <div class="ajuda" id="rc_resumo"></div>
-                    </div>
-                    <div class="form-group col-12 col-md-6">
-                        <label for="rc_data_faturamento">Data de faturamento</label>
-                        <input type="date" id="rc_data_faturamento" class="form-control" value="${escapar(String(d.data_faturamento || "").slice(0, 10))}">
-                    </div>
-                    <div class="form-group col-12 col-md-6">
-                        <label for="rc_referencia">Referência</label>
-                        <input type="text" id="rc_referencia" class="form-control" maxlength="200" value="${escapar(d.referencia || "")}">
-                        <div class="ajuda">Texto impresso no recibo.</div>
-                    </div>
-                </div>
-                <div class="campo-alerta d-none mb-2" id="rc_alerta"></div>
-                <div>
-                    <details class="border rounded p-2">
-                        <summary class="font-weight-bold">Envio por e-mail</summary>
-                        <div class="form-row mt-2">
-                            <div class="form-group col-12">
-                                <label for="rc_modelo">Modelo de e-mail</label>
-                                <select id="rc_modelo" class="form-control"><option value="">Sem modelo (texto padrão)</option>${modelos.map((x) => `<option value="${escapar(x.id ?? x.codigo)}">${escapar(x.descricao || x.nome || x.id)}</option>`).join("")}</select>
-                            </div>
-                            <div class="form-group col-12 mb-0">
-                                <label for="rc_mensagem">Mensagem</label>
-                                <textarea id="rc_mensagem" class="form-control" rows="3" placeholder="Opcional: acrescentada ao texto do modelo"></textarea>
-                                <div class="ajuda">Um e-mail para cada proprietário, com o recibo dele em PDF, pelo servidor de e-mail do financeiro da empresa da ordem.</div>
-                            </div>
-                        </div>
-                    </details>
-                </div>`);
+            // Formulário comum do recibo (helpers/recibo_proprietario.js), também usado pela Consulta recibos do proprietário
+            $m.find(".modal-body").html(formularioRecibo({
+                dataFaturamento: d.data_faturamento, referencia: d.referencia, modelos: lista(d.modelos_email), comProprietario: true, comTipoPessoa: true,
+            }));
             if (window.iniciarSegmentos) window.iniciarSegmentos($m.get(0));
             $m.find(".modal-footer").prepend(`
                 <button type="button" class="btn btn-outline-secondary" id="rc_enviar"><i class="fas fa-envelope mr-1"></i>Enviar por e-mail</button>
@@ -139,86 +98,28 @@ export function reciboProprietario(r) {
         desenharProprietarios();
     }
 
-    const parametros = () => ({
-        data_pagamento: $("#rc_data_pagamento").val() || "",
-        tipo_pessoa: $("#rc_tipo_pessoa").val() || "0",
-        proprietario: $("#rc_proprietario").val() || "",
-        data_faturamento: $("#rc_data_faturamento").val() || "",
-        referencia: String($("#rc_referencia").val() || "").trim(),
-    });
-    const validar = () => {
-        $("#rc_data_pagamento").toggleClass("is-invalid", !$("#rc_data_pagamento").val());
-        if ($("#rc_data_pagamento").val()) { $("#rc_alerta").addClass("d-none"); return true; }
-        $("#rc_alerta").removeClass("d-none").text("Informe a data do pagamento.");
-        $("#rc_data_pagamento").trigger("focus");
-        return false;
-    };
-
     $m.on("change", "#rc_tipo_pessoa", carregar);
-    $m.on("input change", "#rc_data_pagamento", () => { if ($("#rc_data_pagamento").val()) validar(); });
+    ligarValidacaoRecibo($m);
     $m.on("click", "#rc_gerar", () => {
-        if (!validar()) return;
-        const p = parametros();
+        if (!validarRecibo()) return;
+        const { modelo, mensagem, ...p } = lerRecibo();
         const params = new URLSearchParams(Object.fromEntries(Object.entries(p).filter(([, v]) => v !== "")));
         abrirAba(`${base()}/realty/transfer_orders/recibo/${encodeURIComponent(r.codigo)}?${params}`);
     });
     $m.on("click", "#rc_enviar", async () => {
-        if (!validar()) return;
-        const p = parametros();
+        if (!validarRecibo()) return;
+        const p = lerRecibo();
         const alvo = p.proprietario ? proprietarios.filter((x) => String(x.proprietario) === String(p.proprietario)) : proprietarios;
         if (!alvo.length) return Swal.fire({ icon: "info", title: "Nada a enviar", text: "Nenhum proprietário com recibo no filtro escolhido." });
-        const semEmail = alvo.filter((x) => !x.email_valido);
-        const ok = await Swal.fire({
-            icon: "question",
-            title: `Enviar o recibo por e-mail para ${alvo.length === 1 ? "1 proprietário" : `${alvo.length.toLocaleString("pt-BR")} proprietários`}?`,
-            html: semEmail.length
-                ? `<p class="text-left mb-1">${semEmail.length === alvo.length ? "Nenhum deles" : `${semEmail.length.toLocaleString("pt-BR")} deles não`} tem e-mail válido no cadastro e ${semEmail.length === 1 ? "fica" : "ficam"} de fora:</p>
-                   <ul class="text-left small mb-0" style="max-height:160px;overflow:auto">${semEmail.map((x) => `<li>${escapar(`${x.proprietario} - ${x.nome || ""}`)}</li>`).join("")}</ul>`
-                : "",
-            showCancelButton: true, confirmButtonText: "Enviar", cancelButtonText: "Voltar",
-        });
-        if (!ok.isConfirmed) return;
-        await enviarRecibo(r, {
+        if (!(await confirmarEnvio(alvo.map((x) => ({ codigo: x.proprietario, nome: x.nome, email_valido: x.email_valido }))))) return;
+        // POST realty/transfer_orders/recibo_enviar/{id} (rota do front, que monta os PDFs e chama a API a cada proprietário)
+        await postarEnvio(`${base()}/realty/transfer_orders/recibo_enviar/${encodeURIComponent(r.codigo)}`, {
             proprietarios: p.proprietario ? [Number(p.proprietario)] : [],
             data_pagamento: p.data_pagamento, tipo_pessoa: Number(p.tipo_pessoa) || 0,
             data_faturamento: p.data_faturamento, referencia: p.referencia,
-            modelo: Number($("#rc_modelo").val()) || 0, mensagem: String($("#rc_mensagem").val() || ""),
-        });
+            modelo: p.modelo, mensagem: p.mensagem,
+        }, $("#rc_enviar"));
         carregar();
     });
     carregar();
-}
-
-/** POST realty/transfer_orders/recibo_enviar/{id} (rota do front, que monta os PDFs e chama a API a cada proprietário). */
-async function enviarRecibo(r, corpo) {
-    const $botao = $("#rc_enviar");
-    const htmlBotao = $botao.html();
-    $botao.prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1" aria-hidden="true"></span>Enviando…');
-    let status = 0;
-    let dados = null;
-    try {
-        const resposta = await fetch(`${base()}/realty/transfer_orders/recibo_enviar/${encodeURIComponent(r.codigo)}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" },
-            body: JSON.stringify(corpo),
-        });
-        status = resposta.status;
-        dados = await resposta.json().catch(() => null);
-    } catch (e) {
-        console.error(e);
-    } finally {
-        $botao.prop("disabled", false).html(htmlBotao);
-    }
-    if (status !== 200 || !dados) {
-        return avisarErroApi({ ok: false, status, dados, mensagem: (dados && dados.message) || "" }, "Não foi possível enviar o recibo");
-    }
-    const falhas = lista(dados.falhas);
-    const enviados = Number(dados.enviados) || 0;
-    return Swal.fire({
-        icon: falhas.length ? (enviados ? "warning" : "error") : "success",
-        title: enviados ? `Recibo enviado (${enviados.toLocaleString("pt-BR")})` : "Nenhum e-mail enviado",
-        html: `<div class="text-left">${escapar(dados.message || "")}
-            ${falhas.length ? `<p class="mt-2 mb-1"><b>Não enviados</b></p><ul class="small mb-0" style="max-height:200px;overflow:auto">${falhas.map((f) => `<li><b>${escapar(`${f.proprietario} - ${f.nome || ""}`)}</b>: ${escapar(f.motivo || "")}</li>`).join("")}</ul>` : ""}
-        </div>`,
-    });
 }

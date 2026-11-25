@@ -2024,7 +2024,7 @@
 					['Repasse', 'fa-exchange-alt', 'realty/transfer_orders', '456.01', '\App\Controllers\Realty\Transfer_orders'],
 				]],
 				['Recibos', 'fa-receipt', [
-					['Consulta recibos do proprietário', 'fa-search'],
+					['Consulta recibos do proprietário', 'fa-search', 'realty/owner_receipts', '457.01', '\App\Controllers\Realty\Owner_receipts'],
 					['Relatório recibo do proprietário', 'fa-print'],
 				]],
 				['Relatórios gerenciais', 'fa-chart-bar', [

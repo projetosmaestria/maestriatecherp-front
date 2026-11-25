@@ -3,14 +3,26 @@
  * Recibo do proprietário (desktop: relatorioReciboProprietario.fr3), um por proprietário em página própria:
  * demonstrativo por locação, totais do proprietário, resumo da pré-nota, valor líquido e o texto do recibo.
  * $d = GET /ordem_repasse/:id/recibo; $logo = logo da empresa da ordem (data URI ou null); $usuario = quem emitiu.
+ * Recibos em lote (Consulta recibos do proprietário, realty/owner_receipts): $docs = documentos de
+ * GET /recibo_proprietario/recibos (um por ordem, mesmo formato de $d) e $logos = [empresa => logo]. Com várias ordens,
+ * cada recibo mostra a ordem e, quando mudam, a empresa e o título do movimento (no cabeçalho fixo ficam os comuns).
  */
 $e = fn($t) => esc((string) $t);
 $m = fn($v) => number_format((float) $v, 2, ',', '.');
 $mz = fn($v) => $v === null || (float) $v == 0 ? '' : number_format((float) $v, 2, ',', '.');
 $br = fn($d) => preg_match('/^(\d{4})-(\d{2})-(\d{2})/', (string) $d, $x) ? "$x[3]/$x[2]/$x[1]" : '';
+$razaoDa = fn($emp) => trim((string) ($emp->razao_social ?? '')) ?: trim((string) ($emp->nome_fantasia ?? ''));
+$docs = isset($docs) && $docs ? array_values($docs) : [$d];
+$d = $docs[0];
+$logos = $logos ?? [];
+$lote = count($docs) > 1;
+$mesmaEmpresa = count(array_unique(array_map(fn($x) => (int) ($x->empresa->codigo ?? 0), $docs))) === 1;
+$mesmoMovimento = count(array_unique(array_map(fn($x) => (string) ($x->parametros->data_faturamento ?? ''), $docs))) === 1;
+$logo = $mesmaEmpresa ? ($logo ?? ($logos[(int) ($d->empresa->codigo ?? 0)] ?? null)) : null;
 $emp = $d->empresa;
 $par = $d->parametros;
-$razaoEmpresa = trim((string) ($emp->razao_social ?? '')) ?: trim((string) ($emp->nome_fantasia ?? ''));
+$razaoEmpresa = $razaoDa($emp);
+$i = 0;
 ?>
 <!doctype html>
 <html lang="pt-br">
@@ -66,21 +78,25 @@ $razaoEmpresa = trim((string) ($emp->razao_social ?? '')) ?: trim((string) ($emp
     <table>
         <tr>
             <?php if ($logo): ?><td class="logo" style="width: 130px"><img src="<?= $logo ?>" alt=""></td><?php endif ?>
-            <td class="empresa"><?= $e($razaoEmpresa) ?><br><?= $e($emp->cnpj ?? '') ?></td>
+            <td class="empresa"><?= $mesmaEmpresa ? $e($razaoEmpresa) . '<br>' . $e($emp->cnpj ?? '') : 'RECIBOS DO PROPRIETÁRIO' ?></td>
             <td class="data">Data: <?= date('d/m/Y') ?><br>Hora: <?= date('H:i:s') ?><?= $usuario ? '<br>Usuário: ' . $e($usuario) : '' ?></td>
         </tr>
     </table>
-    <div class="titulo">** RECIBO PROPRIETÁRIO MOVIMENTO <?= $e($br($par->data_faturamento)) ?> **</div>
+    <div class="titulo"><?= $mesmoMovimento ? '** RECIBO PROPRIETÁRIO MOVIMENTO ' . $e($br($par->data_faturamento)) . ' **' : '** RECIBOS DO PROPRIETÁRIO **' ?></div>
     <div class="subtitulo">DEMONSTRATIVO DE PAGAMENTOS</div>
 </div>
 
-<?php if (empty($d->recibos)): ?>
+<?php if (!array_filter($docs, fn($x) => !empty($x->recibos))): ?>
     <div class="vazio">Nenhum lançamento no movimento desta ordem para os filtros escolhidos.</div>
 <?php endif ?>
 
-<?php foreach ($d->recibos as $i => $r): $p = $r->proprietario; $tt = $r->totais; $rs = $r->resumo; ?>
-<div class="recibo<?= $i === 0 ? ' primeiro' : '' ?>">
+<?php foreach ($docs as $doc): $par = $doc->parametros; ?>
+<?php foreach ($doc->recibos as $r): $p = $r->proprietario; $tt = $r->totais; $rs = $r->resumo; $razaoEmpresa = $razaoDa($doc->empresa); ?>
+<div class="recibo<?= $i++ === 0 ? ' primeiro' : '' ?>">
+    <?php if (!$mesmaEmpresa): ?><div class="subtitulo" style="margin-bottom: 2px"><?= $e($razaoEmpresa) ?> · <?= $e($doc->empresa->cnpj ?? '') ?></div><?php endif ?>
+    <?php if (!$mesmoMovimento): ?><div class="subtitulo" style="margin-bottom: 4px">** RECIBO PROPRIETÁRIO MOVIMENTO <?= $e($br($par->data_faturamento)) ?> **</div><?php endif ?>
     <div class="numero">RECIBO NÚMERO: <?= $e($r->numero_recibo) ?></div>
+    <?php if ($lote): ?><div class="subtitulo" style="margin-bottom: 4px">Ordem de repasse <?= $e($doc->ordem->numero) ?><?= !empty($doc->ordem->descricao) ? ' - ' . $e($doc->ordem->descricao) : '' ?></div><?php endif ?>
     <div class="faixa">
         <table>
             <tr>
@@ -191,6 +207,7 @@ $razaoEmpresa = trim((string) ($emp->razao_social ?? '')) ?: trim((string) ($emp
         <div class="aviso" style="margin-top: 12px">Este proprietário não tem pré-nota de serviço nesta ordem: o resumo e o recibo não são emitidos.</div>
     <?php endif ?>
 </div>
+<?php endforeach ?>
 <?php endforeach ?>
 </body>
 </html>
