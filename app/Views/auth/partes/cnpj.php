@@ -31,4 +31,7 @@
        title="Acesso da equipe XKEY: entra com e-mail e senha e escolhe a empresa">
         <i class="fas fa-lock" aria-hidden="true"></i><span>Acesso restrito</span>
     </a>
+    <a class="botao botao-secundario" href="<?= base_url('auth/conta_xkey') ?>" title="Entrar com o e-mail e a senha da sua conta Xkey">
+        <i class="fas fa-envelope" aria-hidden="true"></i><span>Entrar com a conta Xkey</span>
+    </a>
 </form>

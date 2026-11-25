@@ -32,13 +32,145 @@ class Auth extends BaseController
             'multi_empresa' => multi_empresa(),
             'empresa' => multi_empresa() ? empresa_salva() : null,
             'restrito' => multi_empresa() ? $this->restritoAtual() : null,
+            'xkey' => multi_empresa() ? $this->xkeyAtual() : null,
+            'modo_login' => login_modo(),
         ]);
+    }
+
+    /* ---------- Login pela conta Xkey (primeiro passo do login com várias empresas) ---------- */
+
+    /** Sessão da escolha da empresa no login pela conta Xkey: ['etapa' => 'empresa', chave, empresas, usuario, expira] */
+    private const XKEY_SESSAO = 'login_xkey';
+    private const XKEY_SEGUNDOS = 600;
+
+    private function xkeyAtual(): ?array
+    {
+        $estado = session()->get(self::XKEY_SESSAO);
+        if (!is_array($estado) || empty($estado['etapa'])) {
+            return null;
+        }
+        if (($estado['expira'] ?? 0) < time() || empty($estado['empresas'])) {
+            session()->remove(self::XKEY_SESSAO);
+            session()->setFlashdata('error', 'O tempo para escolher a empresa acabou. Entre de novo com o seu e-mail e senha.');
+            return null;
+        }
+        return $estado;
+    }
+
+    /* GET auth/usuario_senha: "Acesso por usuário e senha" (CNPJ, usuário e senha); fica guardado neste navegador */
+    public function usuarioSenha()
+    {
+        session()->remove(self::XKEY_SESSAO);
+        $this->limparRestrito();
+        login_definir_modo('usuario');
+        return redirect()->to(base_url('auth'));
+    }
+
+    /* GET auth/conta_xkey: volta ao login pela conta Xkey (e-mail e senha da Xkey) */
+    public function contaXkey()
+    {
+        session()->remove(self::XKEY_SESSAO);
+        $this->limparRestrito();
+        login_definir_modo('xkey');
+        return redirect()->to(base_url('auth'));
+    }
+
+    /*
+     * POST auth/xkey { login, password }: confere o e-mail e a senha da Xkey na API central, que acha o colaborador
+     * vinculado (cad_vend.XKEY_USUARIO_ID). Uma empresa: entra; várias: mostra a escolha; sem vínculo: avisa e oferece
+     * o acesso por usuário e senha.
+     */
+    public function xkeyEntrar()
+    {
+        if (!multi_empresa()) {
+            return redirect()->to(base_url('auth'));
+        }
+        session()->remove(self::XKEY_SESSAO);
+        $email = trim((string) $this->request->getPost('login'));
+        $senha = (string) $this->request->getPost('password');
+        if ($email === '' || $senha === '') {
+            session()->setFlashdata('error', 'Informe o e-mail e a senha.');
+            return redirect()->to(base_url('auth'))->withInput();
+        }
+
+        [$body, $erro] = empresa_login_xkey('auth/xkey', ['email' => $email, 'senha' => $senha]);
+        if ($erro) {
+            session()->setFlashdata('error', $erro);
+            return redirect()->to(base_url('auth'))->withInput();
+        }
+        if (!empty($body->sem_vinculo)) {
+            session()->setFlashdata('error', $body->mensagem ?? $body->message ?? 'Seu usuário da Xkey não está vinculado a um colaborador.');
+            session()->setFlashdata('sem_vinculo', true);
+            return redirect()->to(base_url('auth'))->withInput();
+        }
+        if (!empty($body->escolher)) {
+            $lista = [];
+            foreach (($body->empresas ?? []) as $item) {
+                $cnpj = empresa_normalizar_cnpj((string) ($item->cnpj ?? ''));
+                if (strlen($cnpj) === 14) {
+                    $lista[] = ['cnpj' => $cnpj, 'nome' => trim((string) ($item->nome ?? '')) ?: empresa_formatar_cnpj($cnpj), 'colaborador' => (string) ($item->colaborador ?? '')];
+                }
+            }
+            session()->set(self::XKEY_SESSAO, [
+                'etapa' => 'empresa',
+                'chave' => (string) ($body->chave ?? ''),
+                'empresas' => $lista,
+                'usuario' => (string) ($body->usuario->nome ?? '') ?: $email,
+                'expira' => time() + self::XKEY_SEGUNDOS,
+                'mobile' => $this->request->getPost('mobile'),
+            ]);
+            return redirect()->to(base_url('auth'));
+        }
+        return $this->entrarPelaXkey($body, $this->request->getPost('mobile'));
+    }
+
+    /* POST auth/xkey/empresa { cnpj }: entra na empresa escolhida (login pela conta Xkey com várias empresas) */
+    public function xkeyEmpresa()
+    {
+        $estado = $this->xkeyAtual();
+        if (!$estado) {
+            return redirect()->to(base_url('auth'));
+        }
+        $cnpj = empresa_normalizar_cnpj((string) $this->request->getPost('cnpj'));
+        if (!in_array($cnpj, array_column($estado['empresas'], 'cnpj'), true)) {
+            session()->setFlashdata('error', 'Escolha uma das empresas da lista.');
+            return redirect()->to(base_url('auth'));
+        }
+        [$body, $erro] = empresa_login_xkey('auth/xkey/empresa', ['chave' => $estado['chave'], 'cnpj' => $cnpj]);
+        if ($erro || empty($body->auth)) {
+            session()->remove(self::XKEY_SESSAO);
+            session()->setFlashdata('error', $erro ?: ($body->mensagem ?? $body->message ?? 'Não foi possível entrar nesta empresa.'));
+            return redirect()->to(base_url('auth'));
+        }
+        return $this->entrarPelaXkey($body, $estado['mobile'] ?? null);
+    }
+
+    /** Com o login aceito pela API central: guarda a empresa do login e monta a sessão como o login de sempre */
+    private function entrarPelaXkey(object $body, $mobile)
+    {
+        $cnpj = empresa_normalizar_cnpj((string) ($body->empresa->cnpj ?? ''));
+        [$dados, $erro] = strlen($cnpj) === 14 ? $this->consultarEmpresa($cnpj) : [null, 'A API não informou a empresa do login.'];
+        if ($erro) {
+            session()->setFlashdata('error', $erro);
+            return redirect()->to(base_url('auth'));
+        }
+        $this->salvarEmpresa($dados);
+        $this->dadosEmpresa = $dados;
+        $this->curl = \Config\Services::curlrequest(curl_opts(), null, null, false);
+        $resposta = $this->autenticar((string) ($body->xkey->email ?? ''), '', 'xkey', $mobile, $body);
+        if (session()->get('logged_in')) {
+            session()->remove(self::XKEY_SESSAO);
+        } else {
+            esquecer_empresa();
+        }
+        return $resposta;
     }
 
     /* GET auth/restrito: "Acesso restrito" na tela do CNPJ — vai para o login da Xkey (e-mail e senha), sem CNPJ */
     public function restrito()
     {
         $this->limparRestrito();
+        session()->remove(self::XKEY_SESSAO);
         if (multi_empresa()) {
             session()->set(self::RESTRITO_SESSAO, ['etapa' => 'login']);
         }
@@ -437,11 +569,15 @@ class Auth extends BaseController
      * e-mail e senha da Xkey. Grava a sessão e decide a tela de entrada. Usado pelo formulário (check) e pela
      * escolha da empresa no Acesso restrito sem CNPJ (restritoEmpresa).
      */
-    private function autenticar(string $login, string $senha, string $modo, $mobile)
+    private function autenticar(string $login, string $senha, string $modo, $mobile, ?object $respostaPronta = null)
     {
         try {
             $client = $this->curl;
 
+            // Login pela conta Xkey: a API central já conferiu e devolveu o token; o resto é igual ao login de sempre
+            if ($respostaPronta !== null) {
+                $body = $respostaPronta;
+            } else {
             $response = $client->request('POST', 'auth', [
                 'json' => [
                     'usuario' => $login,
@@ -461,6 +597,7 @@ class Auth extends BaseController
 
             if (strpos($response->getHeader('content-type'), 'application/json') !== false) {
                 $body = json_decode($body);
+            }
             }
 
             if (empty($body->auth)) {

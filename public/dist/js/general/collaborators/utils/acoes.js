@@ -24,6 +24,7 @@ const GRUPOS = [
         ["filiais", "fa-building", "Liberação de filial", "supervisor"],
         ["bloquear", "fa-ban", "Bloquear / desbloquear", "supervisor"],
         ["desbloquear-senha", "fa-unlock", "Desbloquear senha incorreta", "supervisor"],
+        ["usuario-xkey", "fa-envelope", "Usuário Xkey (login com e-mail)", "supervisor"],
     ]],
     ["Vendas e financeiro", [
         ["setores", "fa-warehouse", "Setores", "supervisor"],
@@ -96,6 +97,39 @@ async function desbloquearSenha(c, aoAlterar) {
     const r = await Swal.fire({ icon: "question", title: "Desbloquear senha incorreta?", html: `${nome(c)}<br><small class="text-muted">Zera as tentativas de senha errada; o colaborador pode tentar entrar de novo na hora.</small>`, showCancelButton: true, confirmButtonText: "Desbloquear", cancelButtonText: "Cancelar" });
     if (!r.isConfirmed) return;
     const ok = await gravar("POST", `/colaborador/${encodeURIComponent(c.codigo)}/desbloquear_senha`, {}, "Não foi possível desbloquear");
+    if (ok) { toastr["success"](ok.message); if (aoAlterar) aoAlterar(c.codigo); }
+}
+
+// ---------- Usuário Xkey (login pelo e-mail e senha da Xkey) ----------
+
+/*
+ * Vínculo do colaborador com o usuário da Xkey (GET/PUT /colaborador/:id/xkey_usuario): com ele, o colaborador entra no
+ * SAX Web e no aplicativo pelo e-mail e senha da Xkey. A lista vem da Xkey (usuários ligados ao CNPJ da empresa); o
+ * usuário já vinculado a outro colaborador aparece desabilitado.
+ */
+async function usuarioXkey(c, aoAlterar) {
+    const r = await api_requisicao("GET", `/colaborador/${encodeURIComponent(c.codigo)}/xkey_usuario`);
+    if (!r.ok) { avisarErroApi(r, "Não foi possível consultar os usuários da Xkey"); return; }
+    const d = r.dados || {};
+    if (!d.disponivel) { Swal.fire({ icon: "info", title: "Usuário Xkey", text: d.message || "O vínculo com a Xkey ainda não está disponível nesta base." }); return; }
+    const atual = d.vinculo ? Number(d.vinculo.id) : 0;
+    const rotulo = (u) => `${u.nome || "(sem nome)"}${u.email ? ` <${u.email}>` : ""}`;
+    const opcoes = (d.usuarios || []).map((u) => {
+        const outro = u.colaborador && Number(u.colaborador.codigo) !== Number(c.codigo);
+        return `<option value="${escapar(u.id)}"${Number(u.id) === atual ? " selected" : ""}${outro ? " disabled" : ""}>${escapar(rotulo(u))}${outro ? ` (já é do colaborador ${escapar(u.colaborador.apelido)})` : ""}</option>`;
+    }).join("");
+    const foraDaLista = d.vinculo && d.vinculo.fora_do_cnpj ? `<option value="${atual}" selected>Usuário id ${atual} (não está mais ligado a esta empresa na Xkey)</option>` : "";
+    const res = await Swal.fire({
+        title: "Usuário Xkey",
+        html: `<div class="text-left">${nome(c)}
+            <p class="small text-muted mt-2 mb-2">Com o vínculo, o colaborador entra no SAX Web e no aplicativo com o e-mail e a senha da conta Xkey dele. A lista mostra os usuários da Xkey ligados a esta empresa; para incluir alguém, cadastre-o na Xkey.</p>
+            <select id="ac_xkey" class="form-control"><option value="0">Sem vínculo</option>${foraDaLista}${opcoes}</select>
+            ${(d.usuarios || []).length ? "" : '<p class="small text-warning mt-2 mb-0">Nenhum usuário da Xkey está ligado a esta empresa.</p>'}</div>`,
+        showCancelButton: true, confirmButtonText: "Gravar", cancelButtonText: "Cancelar", focusConfirm: false,
+        preConfirm: () => Number(document.getElementById("ac_xkey").value) || 0,
+    });
+    if (!res.isConfirmed || res.value === atual) return;
+    const ok = await gravar("PUT", `/colaborador/${encodeURIComponent(c.codigo)}/xkey_usuario`, { xkey_usuario_id: res.value || null }, "Não foi possível gravar o vínculo");
     if (ok) { toastr["success"](ok.message); if (aoAlterar) aoAlterar(c.codigo); }
 }
 
@@ -314,6 +348,7 @@ export function ligarAcoesColaborador({ aoAlterar } = {}) {
             case "filiais": case "setores": case "contas": case "tabelas": case "aprovacao": lista(c, acao); break;
             case "bloquear": bloquear(c, aoAlterar); break;
             case "desbloquear-senha": desbloquearSenha(c, aoAlterar); break;
+            case "usuario-xkey": usuarioXkey(c, aoAlterar); break;
             case "transacoes": transacoes(c); break;
             case "fornecedores": fornecedores(c); break;
             case "copiar": copiarFornecedor(c); break;

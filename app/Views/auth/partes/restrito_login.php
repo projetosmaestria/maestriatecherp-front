@@ -32,6 +32,6 @@
     </div>
     <button type="submit" class="botao botao-principal">Entrar</button>
     <a class="botao botao-secundario" href="<?= base_url('auth/restrito/sair') ?>" data-efeito-restrito="fechar" data-modelo="modeloCnpj">
-        <i class="fas fa-arrow-left" aria-hidden="true"></i><span>Voltar ao acesso pelo CNPJ</span>
+        <i class="fas fa-arrow-left" aria-hidden="true"></i><span>Voltar</span>
     </a>
 </form>

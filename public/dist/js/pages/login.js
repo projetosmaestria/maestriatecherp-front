@@ -309,6 +309,7 @@
         ligarEnvio($('formLogin'), 'Entrando...');
         ligarEnvio($('formEmpresa'), 'Conferindo...');
         ligarEnvio($('formRestrito'), 'Conferindo...');
+        ligarEnvio($('formXkey'), 'Entrando...');
         ligarBuscaEmpresas();
         focoInicial();
     }
