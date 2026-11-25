@@ -735,6 +735,12 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a <?= bloqueio_permissao('433.115') ?> href="<?= base_url('general/qive_transport_documents') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Qive_transport_documents") ? 'active' : '' ?>">
+							<i class="fas fa-truck-moving nav-icon"></i>
+							<p>Conhecimentos de Transporte Qive</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a <?= bloqueio_permissao('464.01') ?> href="<?= base_url('general/seller_current_account') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Seller_current_account") ? 'active' : '' ?>">
 							<i class="fas fa-wallet nav-icon"></i>
 							<p>Conta Corrente do Vendedor</p>

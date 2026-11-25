@@ -436,6 +436,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('qive_service_invoices', 'Qive_service_invoices::index');
         $routes->get('qive_service_invoices/xml', 'Qive_service_invoices::xml');
         $routes->get('qive_service_invoices/exportar/(:alpha)', 'Qive_service_invoices::exportar/$1');
+        // Vendas > Conhecimentos de Transporte Qive (TFrmPesquisaCTeQive do desktop)
+        $routes->get('qive_transport_documents', 'Qive_transport_documents::index');
+        $routes->get('qive_transport_documents/xml', 'Qive_transport_documents::xml');
+        $routes->get('qive_transport_documents/exportar/(:alpha)', 'Qive_transport_documents::exportar/$1');
         $routes->get('seller_current_account', 'Seller_current_account::index');
         $routes->get('seller_current_account/exportar/(:alpha)', 'Seller_current_account::exportar/$1');
         $routes->get('scrap_control', 'Scrap_control::index');
