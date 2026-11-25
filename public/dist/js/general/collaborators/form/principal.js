@@ -103,6 +103,31 @@ function abrirBuscaCampo(campo) {
     });
 }
 
+// ---------- usuário Xkey (só no cadastro novo; depois, em Mais ações > Usuário Xkey) ----------
+
+let xkeyDisponivel = false;
+
+// Usuários da Xkey ligados ao CNPJ (GET /colaborador/xkey_usuarios); o já vinculado a outro colaborador fica desabilitado.
+// Sem a coluna na base, sem o CNPJ no login ou sem permissão o campo não aparece (a API também não exige).
+async function carregarUsuariosXkey() {
+    const r = await api_requisicao("GET", "/colaborador/xkey_usuarios").catch(() => null);
+    const d = r && r.ok ? r.dados || {} : null;
+    if (!d || !d.disponivel) return;
+    const rotulo = (u) => `${u.nome || "(sem nome)"}${u.email ? ` <${u.email}>` : ""}`;
+    (d.usuarios || []).forEach((u) => {
+        const opcao = new Option(u.colaborador ? `${rotulo(u)} (já é do colaborador ${u.colaborador.apelido})` : rotulo(u), u.id);
+        opcao.disabled = !!u.colaborador;
+        $("#xkey_usuario_id").append(opcao);
+    });
+    if (!(d.usuarios || []).length) $("#ajuda_xkey_usuario").append('<br><span class="text-warning">Nenhum usuário da Xkey está ligado a esta empresa.</span>');
+    xkeyDisponivel = true;
+    $("#linha_xkey_usuario").removeClass("d-none");
+    atualizarXkeyObrigatorio();
+}
+
+const xkeyObrigatorio = () => xkeyDisponivel && $("#acesso").is(":checked");
+const atualizarXkeyObrigatorio = () => $("#rotulo_xkey_usuario").toggleClass("obrigatorio", xkeyObrigatorio());
+
 // ---------- preencher / coletar ----------
 
 function preencher(c) {
@@ -160,6 +185,8 @@ function coletar() {
     if (projuris !== undefined) d.projuris_id = projuris;
     // Atendente e carteira no XKEYchat: só com o XKEYchat ativo (card visível)
     Object.assign(d, valoresXkeychat());
+    // Usuário Xkey: só no cadastro novo, com o campo disponível
+    if (xkeyDisponivel) d.xkey_usuario_id = Number($("#xkey_usuario_id").val()) || null;
     return d;
 }
 
@@ -181,6 +208,7 @@ function validar() {
     const email = String($("#email").val()).trim();
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) pendentes.push(["#email", "E-mail inválido"]);
     if (problemaProjuris()) pendentes.push(["#projuris_id", problemaProjuris()]);
+    if (xkeyObrigatorio() && !Number($("#xkey_usuario_id").val())) pendentes.push(["#xkey_usuario_id", "Usuário Xkey (obrigatório com acesso ao sistema)"]);
     if (!pendentes.length) return true;
     pendentes.forEach(([campo]) => $(campo).addClass("is-invalid"));
     Swal.fire({ icon: "warning", title: "Revise os campos", html: `<ul class="text-left mb-0">${pendentes.map(([, t]) => `<li>${t}</li>`).join("")}</ul>` })
@@ -247,6 +275,7 @@ export function iniciarFormulario(modo) {
             $("#tipo").val("V");
             $("#idioma_sistema").val("PORTUGUES_BRASIL");
             $("#data_ativacao").val(new Date().toLocaleDateString("sv-SE"));
+            await carregarUsuariosXkey();
         }
         iniciarCampoProjuris({ lista: "usuarios", modo });
         iniciarCamposXkeychat().then((ok) => { if (ok) preencherXkeychat(colaboradorXkeychat); });
@@ -260,7 +289,8 @@ export function iniciarFormulario(modo) {
         $("#form-colaborador").on("click", ".btn-buscar, .campo-busca", function () { abrirBuscaCampo($(this).data("campo")); });
         $("#form-colaborador").on("click", ".btn-limpar", function () { definirBusca($(this).data("campo"), "", ""); alterado = true; });
         $("#cep").on("change blur", consultarCep);
-        $("#tipo").on("change", atualizarIndicacao);
+        $("#tipo").on("change", () => { atualizarIndicacao(); atualizarXkeyObrigatorio(); });
+        $("#acesso").on("change", atualizarXkeyObrigatorio);
         $("#form-colaborador").on("input change", () => (alterado = true));
         $("#btn_salvar").on("click", () => salvar(modo));
         $("#form-colaborador").on("keydown", "input", (e) => {

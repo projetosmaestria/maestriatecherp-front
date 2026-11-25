@@ -35,6 +35,7 @@
     <?= bloqueio_permissao('002.02', 'data-aviso-copiar') ?> <?= bloqueio_permissao('464.01', 'data-aviso-conta-corrente') ?>
     <?= bloqueio_permissao('003.08', 'data-aviso-aprovacao') ?> <?= bloqueio_permissao('202.01', 'data-aviso-historicos') ?>
     <?= bloqueio_permissao('202.02', 'data-aviso-historico-incluir') ?> <?= bloqueio_permissao('202.03', 'data-aviso-historico-excluir') ?>
+    <?= bloqueio_permissao('003.02', 'data-aviso-usuario-xkey') ?>
     data-supervisor="<?= $permissoes['supervisor'] ? 1 : 0 ?>" data-pode-excluir="<?= $permissoes['pode_excluir'] ? 1 : 0 ?>">
     <div class="container-fluid">
         <div class="card">

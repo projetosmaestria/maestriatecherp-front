@@ -120,6 +120,16 @@ $avisoSup = $supervisor ? '' : $avisoSupervisor;
                         </div>
                     </div>
                     <?php if ($method == 'create'): ?>
+                        <!-- Usuário Xkey: obrigatório com "Acesso ao sistema" (login pelo e-mail e senha da Xkey); a API confere de novo -->
+                        <div class="row d-none" id="linha_xkey_usuario">
+                            <div class="col-12 col-md-6">
+                                <div class="form-group">
+                                    <label for="xkey_usuario_id" id="rotulo_xkey_usuario">Usuário Xkey</label>
+                                    <select class="form-control" id="xkey_usuario_id" name="xkey_usuario_id"><option value="">Sem vínculo</option></select>
+                                    <div class="ajuda" id="ajuda_xkey_usuario">Com o vínculo, o colaborador entra no SAX Web e no aplicativo com o e-mail e a senha da conta Xkey dele. A lista mostra os usuários da Xkey ligados a esta empresa; para incluir alguém, cadastre-o na Xkey.</div>
+                                </div>
+                            </div>
+                        </div>
                         <p class="ajuda">A senha do colaborador novo começa em branco e já vencida: no primeiro acesso ele cria a própria senha. Um supervisor também pode definir a senha em Mais ações &gt; Alterar senha.</p>
                     <?php endif ?>
                 </div>

@@ -24,7 +24,7 @@ const GRUPOS = [
         ["filiais", "fa-building", "Liberação de filial", "supervisor"],
         ["bloquear", "fa-ban", "Bloquear / desbloquear", "supervisor"],
         ["desbloquear-senha", "fa-unlock", "Desbloquear senha incorreta", "supervisor"],
-        ["usuario-xkey", "fa-envelope", "Usuário Xkey (login com e-mail)", "supervisor"],
+        ["usuario-xkey", "fa-envelope", "Usuário Xkey (login com e-mail)", "usuario-xkey"],
     ]],
     ["Vendas e financeiro", [
         ["setores", "fa-warehouse", "Setores", "supervisor"],
