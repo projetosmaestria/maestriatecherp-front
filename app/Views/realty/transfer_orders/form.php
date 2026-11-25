@@ -31,7 +31,7 @@ $opcoes = [
 </div>
 
 <div class="content tela" data-modo="<?= esc($method) ?>" <?= bloqueio_permissao('456.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('456.04', 'data-aviso-excluir') ?>
-    <?= bloqueio_permissao('456.06', 'data-aviso-previa') ?> <?= bloqueio_permissao('456.07', 'data-aviso-definitivo') ?> <?= bloqueio_permissao('456.08', 'data-aviso-estornar') ?>>
+    <?= bloqueio_permissao('456.06', 'data-aviso-previa') ?> <?= bloqueio_permissao('456.07', 'data-aviso-definitivo') ?> <?= bloqueio_permissao('456.08', 'data-aviso-estornar') ?> <?= bloqueio_permissao('456.05', 'data-aviso-relatorios') ?>>
     <div class="container-fluid">
         <form id="form-ordem" novalidate onsubmit="return false">
             <?php if (!$inclusao): ?>
@@ -209,7 +209,7 @@ $opcoes = [
                             </div>
                         </div>
                     </div>
-                    <div class="ajuda mb-2">Usados nos títulos a pagar dos proprietários, gerados no faturamento definitivo (feito no SAX desktop).</div>
+                    <div class="ajuda mb-2">Usados nos títulos a pagar dos proprietários, gerados no faturamento definitivo (Mais ações &gt; Faturar, na visualização da ordem).</div>
                 </div>
             </div>
 

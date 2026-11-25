@@ -31,13 +31,28 @@ export function qtdUnidade(x, casas = 3) {
     return `${qtd(x && x.quantidade, casas)}${x && x.unidade ? " " + escapar(x.unidade) : ""}${baseUn}`;
 }
 
+/*
+ * Cada item é [ação, ícone, texto, opções?]. Opções: `permissao` (nome do data-aviso-<nome> da .tela, quando várias
+ * ações dividem uma permissão; sem ela vale o nome da ação) e `indisponivel` (motivo de o item não valer para o
+ * registro, ex.: pela situação, como os itens desabilitados do desktop: o item aparece esmaecido e o clique explica).
+ */
 export function itensMenu(grupos, { atributo, codigo }) {
-    return grupos.map(([titulo, itens], g) => `${g ? '<div class="dropdown-divider"></div>' : ""}<h6 class="dropdown-header">${titulo}</h6>${itens.map(([acao, icone, texto]) => {
-        const aviso = avisoPermissao(acao);
-        const atributos = aviso ? `data-sem-permissao="${escapar(aviso)}"` : `data-${atributo}="${acao}" data-codigo="${escapar(codigo)}"`;
+    return grupos.filter(([, itens]) => itens.length).map(([titulo, itens], g) => `${g ? '<div class="dropdown-divider"></div>' : ""}<h6 class="dropdown-header">${titulo}</h6>${itens.map(([acao, icone, texto, opcoes = {}]) => {
+        const aviso = avisoPermissao(opcoes.permissao || acao);
         const classeIcone = icone.startsWith("fab ") ? icone : `fas ${icone}`;
+        if (!aviso && opcoes.indisponivel) {
+            return `<a class="dropdown-item text-muted" href="#" aria-disabled="true" data-indisponivel="${escapar(opcoes.indisponivel)}" title="${escapar(opcoes.indisponivel)}"><i class="${classeIcone} fa-fw mr-2"></i>${texto}</a>`;
+        }
+        const atributos = aviso ? `data-sem-permissao="${escapar(aviso)}"` : `data-${atributo}="${acao}" data-codigo="${escapar(codigo)}"`;
         return `<a class="dropdown-item" href="#" ${atributos}><i class="${classeIcone} fa-fw mr-2 text-muted"></i>${texto}</a>`;
     }).join("")}`).join("");
+}
+if (!window.__itemIndisponivel) {
+    window.__itemIndisponivel = true;
+    $(document).on("click", "[data-indisponivel]", function (e) {
+        e.preventDefault();
+        Swal.fire({ icon: "info", title: "Indisponível para este registro", text: $(this).attr("data-indisponivel"), confirmButtonText: "Entendi" });
+    });
 }
 
 /** Botão ▾ ao lado de "Ver" na linha da grid, com o menu "Mais ações". */

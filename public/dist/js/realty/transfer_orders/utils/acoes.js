@@ -1,17 +1,21 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
-import { avisoPermissao } from "../../../helpers/permissao.js";
 import { escapar, moeda, dataBr, base, itensMenu as montarItens, janela, consultar, falhou, tabela } from "../../../helpers/acoes_registro.js";
+import { faturar, gerarNfse, estornarOrdem, estornosIndividuais, recalcularPrenota, recalcularTotal, corrigirLigacao, alterarIbsCbs } from "./faturamento.js";
+import { relatorioMovimento, reciboProprietario } from "./relatorios.js";
 
 /*
- * Menu "Mais ações" da ordem de faturamento de repasse (linha da listagem, prévia e visualização), com o que as abas e
- * o menu de contexto da consulta do desktop (u_consultaOrdensContratoAdm.pas) mostram e que vale na web na fase 1:
+ * Menu "Mais ações" da ordem de faturamento de repasse (linha da listagem, prévia e visualização), com o que as abas,
+ * os botões e o menu de contexto da consulta do desktop (u_consultaOrdensContratoAdm.pas) fazem:
  *   - Consultar: proprietários do filtro, os itens de cada tipo (recebidos, aluguel garantido, 13º, 13º de todos,
  *     extras do proprietário, repasse de extras, faturamento de loja, Res Sperata, cancelados), o movimento do repasse
  *     gerado na prévia/faturamento, as pré-notas com a NFS-e e os títulos a pagar (GET /ordem_repasse/:id/...);
- *   - Ações: alterar (456.03), excluir (456.04) e "Faturamento, estornos e ajustes", que só explica o que continua no
- *     SAX desktop (prévia 456.06, definitivo e NFS-e 456.07, estornos 456.08, recalcular, corrigir ligação, IBS/CBS,
- *     recibo) — nada é gravado.
- * Sem a permissão o item aparece e o clique mostra o aviso (data-aviso-<ação> da .tela); a API confere de novo.
+ *   - Faturar: prévia (456.06), definitivo e gerar NFS-e (456.07) — utils/faturamento.js;
+ *   - Relatórios (456.05): movimento da ordem e recibo do proprietário — utils/relatorios.js;
+ *   - Ajustes (456.03): recalcular pré-nota, recalcular total, corrigir ligação e IBS/CBS das pré-notas;
+ *   - Estornos: estornar a ordem (456.08) e estornos individuais por proprietário (456.04);
+ *   - Cadastro: alterar (456.03) e excluir (456.04).
+ * Cada item vale para as situações em que o desktop o aceita; fora delas aparece esmaecido e o clique explica o motivo.
+ * Sem a permissão o item aparece e o clique mostra o aviso (data-aviso-<permissão> da .tela); a API confere de novo.
  * As tabelas dos itens também são usadas pelo formulário.
  */
 
@@ -48,13 +52,28 @@ export function lembrar(r) {
 /** Ordem já carregada na grid ou na prévia. */
 export const ordem = (codigo) => ordens.get(String(codigo)) || null;
 
+/*
+ * Quando cada item vale, pela situação da ordem (A em aberto, P prévia, F faturada, C cancelada), como o desktop:
+ * prévia e definitivo só sem o definitivo (btnFaturarClick); NFS-e, estornos e corrigir ligação só faturada
+ * (popGerarNFSe, popEstornarOrdem, popEstornoIndividual*; a ligação é com os títulos do definitivo); relatórios,
+ * recalcular pré-nota e IBS/CBS precisam do movimento/pré-notas da prévia ou do faturamento.
+ */
+const MOTIVO_CANCELADA = "A ordem está cancelada.";
+const quando = (r, situacoes, motivo) => {
+    const s = r.situacao || "A";
+    if (situacoes.includes(s)) return {};
+    return { indisponivel: s === "C" ? MOTIVO_CANCELADA : motivo(s) };
+};
+const semDefinitivo = (r) => quando(r, ["A", "P"], () => "A ordem já foi faturada (definitivo). Para refazer, estorne a ordem antes.");
+const soFaturada = (r) => quando(r, ["F"], () => "Disponível só depois do faturamento definitivo da ordem.");
+const comMovimento = (r) => quando(r, ["P", "F"], () => "A ordem ainda não tem movimento: faça a prévia antes.");
+
 export function itensMenu(r, { semAlterar = false } = {}) {
     lembrar(r);
-    const acoes = [];
-    if (!semAlterar && (r.situacao === "A" || r.situacao === "P")) acoes.push(["alterar", "fa-pen", "Alterar a ordem"]);
-    if (r.situacao !== "F") acoes.push(["excluir", "fa-trash-alt", "Excluir a ordem"]);
-    acoes.push(["desktop", "fa-desktop", "Faturamento, estornos e ajustes (SAX desktop)"]);
     const tipos = CHAVES.filter((c) => r[TIPOS[c].opcao] === "S").map((c) => [`itens:${c}`, TIPOS[c].icone, TIPOS[c].rotulo]);
+    const cadastro = [];
+    if (!semAlterar) cadastro.push(["alterar", "fa-pen", "Alterar a ordem", semDefinitivo(r)]);
+    cadastro.push(["excluir", "fa-trash-alt", "Excluir a ordem", quando(r, ["A", "P", "C"], () => "Ordem faturada não pode ser excluída: estorne a ordem antes (Estornos > Estornar a ordem).")]);
     return montarItens([
         ["Consultar", [
             ["proprietarios", "fa-user-tie", "Proprietários do filtro"],
@@ -63,7 +82,26 @@ export function itensMenu(r, { semAlterar = false } = {}) {
             ["prenotas", "fa-file-invoice", "Pré-notas e NFS-e"],
             ["titulos", "fa-file-invoice-dollar", "Títulos a pagar gerados"],
         ]],
-        ["Ações", acoes],
+        ["Faturar", [
+            ["previa", "fa-calculator", r.situacao === "P" ? "Refazer a prévia" : "Prévia", { permissao: "previa", ...semDefinitivo(r) }],
+            ["definitivo", "fa-check-double", "Faturar (definitivo)", { permissao: "definitivo", ...semDefinitivo(r) }],
+            ["nfse", "fa-file-signature", "Gerar NFS-e", { permissao: "definitivo", ...soFaturada(r) }],
+        ]],
+        ["Relatórios", [
+            ["rel_movimento", "fa-file-pdf", "Movimento da ordem", { permissao: "relatorios", ...comMovimento(r) }],
+            ["recibo", "fa-receipt", "Recibo do proprietário", { permissao: "relatorios", ...comMovimento(r) }],
+        ]],
+        ["Ajustes", [
+            ["recalcular_prenota", "fa-redo", "Recalcular pré-nota", { permissao: "alterar", ...comMovimento(r) }],
+            ["recalcular_total", "fa-equals", "Recalcular total", { permissao: "alterar", ...quando(r, ["A", "P", "F"], () => "") }],
+            ["corrigir_ligacao", "fa-link", "Corrigir ligação", { permissao: "alterar", ...soFaturada(r) }],
+            ["ibscbs", "fa-percent", "Alterar IBS/CBS das pré-notas", { permissao: "alterar", ...comMovimento(r) }],
+        ]],
+        ["Estornos", [
+            ["estornar", "fa-undo-alt", "Estornar a ordem", { permissao: "estornar", ...soFaturada(r) }],
+            ["estornos_individuais", "fa-user-minus", "Estornos individuais", { permissao: "excluir", ...soFaturada(r) }],
+        ]],
+        ["Cadastro", cadastro],
     ], { atributo: "acao-ordem", codigo: r.codigo });
 }
 
@@ -171,7 +209,7 @@ async function movimento(r) {
             <td class="text-right grid-numero ${x.deb_cre === "D" ? "text-danger" : ""}">${x.deb_cre === "D" ? "− " : ""}${moeda(x.valor)}</td>
             <td>${x.definitivo === "S" ? '<span class="badge badge-success">Definitivo</span>' : '<span class="badge badge-info">Prévia</span>'}</td></tr>`);
         $m.find(".modal-body").html(tabela([["Proprietário"], ["Lançamento"], ["Qtd."], ["Valor", 1], ["Tipo"]], linhas,
-            r.situacao === "A" ? "Nenhum movimento: o repasse é calculado na prévia, feita no SAX desktop." : "Nenhum movimento nesta ordem."));
+            r.situacao === "A" ? "Nenhum movimento: o repasse é calculado na prévia (Mais ações > Faturar > Prévia)." : "Nenhum movimento nesta ordem."));
     } catch (erro) { falhou($m, erro); }
 }
 
@@ -188,7 +226,7 @@ async function prenotas(r) {
             <td>${x.definitivo === "S" ? "Definitiva" : "Prévia"}</td>
             <td>${x.nota ? `${escapar(x.numero_nfse || `Nota ${x.nota}`)} <span class="grid-subtitulo">${escapar(x.situacao_nfse_nome)}</span>` : '<span class="grid-subtitulo">Sem nota</span>'}</td></tr>`);
         $m.find(".modal-body").html(tabela([["Pré-nota"], ["Proprietário"], ["Aluguel", 1], ["Taxa (serviço)", 1], ["Repasse", 1], ["Situação"], ["NFS-e"]], linhas,
-            "Nenhuma pré-nota: elas são geradas na prévia e no faturamento, feitos no SAX desktop."));
+            "Nenhuma pré-nota: elas são geradas na prévia e no faturamento (Mais ações > Faturar)."));
     } catch (erro) { falhou($m, erro); }
 }
 
@@ -206,33 +244,8 @@ async function titulos(r) {
             <td>${escapar(x.situacao_nome)}${x.agrupado === "S" ? ' <span class="badge badge-light border">Agrupado</span>' : ""}</td></tr>`);
         const total = itens.filter((x) => x.tipo === "P").reduce((s, x) => s + (Number(x.valor) || 0), 0);
         $m.find(".modal-body").html(`${tabela([["Código"], ["Tipo"], ["Documento"], ["Vencimento"], ["Valor", 1], ["Valor pago", 1], ["Situação"]], linhas,
-            r.situacao === "F" ? "Nenhum título ligado a esta ordem." : "Nenhum título: os títulos são gerados no faturamento definitivo, feito no SAX desktop.")}${itens.length ? rodapeTotal("Total a pagar", total) : ""}`);
+            r.situacao === "F" ? "Nenhum título ligado a esta ordem." : "Nenhum título: os títulos são gerados no faturamento definitivo (Mais ações > Faturar).")}${itens.length ? rodapeTotal("Total a pagar", total) : ""}`);
     } catch (erro) { falhou($m, erro); }
-}
-
-/** Explica o que continua no SAX desktop, com as permissões de cada rotina. */
-export function avisoDesktop(r = {}) {
-    const permissao = (acao, codigo, nome) => {
-        const liberada = !avisoPermissao(acao);
-        return `<li>${nome} <span class="text-muted">(${codigo})</span>: ${liberada ? '<span class="text-success">liberada para você</span>' : '<span class="text-danger">não liberada</span>'}</li>`;
-    };
-    const situacao = { A: "em aberto", P: "em prévia", F: "faturada", C: "cancelada" }[r.situacao];
-    return Swal.fire({
-        icon: "info",
-        title: "Feito no SAX desktop",
-        html: `<div class="text-left">
-            <p>A <b>prévia</b>, o <b>faturamento definitivo</b>, a <b>NFS-e</b>, os <b>estornos</b> (da ordem inteira ou de um proprietário),
-            <b>Recalcular a pré-nota</b>, <b>Recalcular o total</b>, <b>Corrigir a ligação</b>, <b>Alterar o IBS/CBS das pré-notas</b> e a
-            <b>emissão do recibo</b> ainda são feitos no SAX desktop, em <b>Imobiliária &gt; Ordens de Faturamento &gt; Repasse</b>${r.codigo ? `,
-            ordem nº <b>${escapar(r.codigo)}</b>${situacao ? ` (${situacao})` : ""}` : ""}.</p>
-            <ul class="small mb-0">
-                ${permissao("previa", "456.06", "Prévia")}
-                ${permissao("definitivo", "456.07", "Faturar (definitivo) e gerar NFS-e")}
-                ${permissao("estornar", "456.08", "Estornar")}
-            </ul>
-        </div>`,
-        confirmButtonText: "Entendi",
-    });
 }
 
 /** 409 ao excluir: as ordens que impedem e o motivo. */
@@ -244,14 +257,14 @@ export function avisarBloqueados(bloqueados, mensagem, qtdSelecionadas) {
         title: "Nenhuma ordem foi removida",
         html: `<p class="text-left">${bloqueados.length === qtdSelecionadas ? (qtdSelecionadas === 1 ? "A ordem não pode ser removida" : "As ordens selecionadas não podem ser removidas") : `${bloqueados.length} das ${qtdSelecionadas} ordens selecionadas não podem ser removidas`}:</p>
             <ul class="text-left small mb-2" style="max-height:240px;overflow:auto">${itens}</ul>
-            <p class="text-left small text-muted mb-0">${qtdSelecionadas > 1 ? "Desmarque essas ordens e remova as demais. " : ""}Ordem faturada só sai depois do estorno, feito no SAX desktop.</p>`,
+            <p class="text-left small text-muted mb-0">${qtdSelecionadas > 1 ? "Desmarque essas ordens e remova as demais. " : ""}Ordem faturada só sai depois do estorno (Mais ações > Estornos).</p>`,
     });
 }
 
 /** Excluir uma ordem (Mais ações): confirmação e DELETE /ordem_repasse/:id (409 com o que impede). */
 async function excluir(r) {
     if (r.situacao === "F") {
-        return Swal.fire({ icon: "warning", title: "Ordem faturada", text: "Ordem faturada não pode ser excluída. Para desfazer o faturamento, estorne a ordem no SAX desktop." });
+        return Swal.fire({ icon: "warning", title: "Ordem faturada", text: "Ordem faturada não pode ser excluída. Para desfazer o faturamento, estorne a ordem (Mais ações > Estornos > Estornar a ordem)." });
     }
     const resposta = await Swal.fire({
         icon: "warning",
@@ -276,14 +289,29 @@ export function ligarAcoesOrdem() {
         const acao = String($(this).data("acao-ordem"));
         const r = ordens.get(String($(this).data("codigo"))) || { codigo: $(this).data("codigo") };
         if (acao.startsWith("itens:")) return janelaItens(r, acao.slice(6));
+        // Depois de gravar: guarda a nova situação (o menu muda) e recarrega a grid/prévia ou a visualização
+        const depois = (situacao) => {
+            if (situacao) lembrar({ codigo: r.codigo, situacao });
+            if (aoMudar) aoMudar(r.codigo, situacao || "alterada");
+        };
         switch (acao) {
             case "proprietarios": proprietarios(r); break;
             case "movimento": movimento(r); break;
             case "prenotas": prenotas(r); break;
             case "titulos": titulos(r); break;
+            case "previa": faturar(r, false, depois); break;
+            case "definitivo": faturar(r, true, depois); break;
+            case "nfse": gerarNfse(r, depois); break;
+            case "rel_movimento": relatorioMovimento(r); break;
+            case "recibo": reciboProprietario(r); break;
+            case "recalcular_prenota": recalcularPrenota(r, depois); break;
+            case "recalcular_total": recalcularTotal(r, depois); break;
+            case "corrigir_ligacao": corrigirLigacao(r, depois); break;
+            case "ibscbs": alterarIbsCbs(r, depois); break;
+            case "estornar": estornarOrdem(r, depois); break;
+            case "estornos_individuais": estornosIndividuais(r, depois); break;
             case "alterar": window.location.href = `${base()}/realty/transfer_orders/edit/${encodeURIComponent(r.codigo)}`; break;
             case "excluir": excluir(r); break;
-            case "desktop": avisoDesktop(r); break;
             default: break;
         }
     });
