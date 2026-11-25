@@ -3,6 +3,9 @@
 <?php
 /**
  * Tela de login (Auth::index). Passos, conforme a situação:
+ *   0. várias empresas, jeito de entrar "conta Xkey" (o padrão; login_modo()): e-mail e senha da Xkey (POST auth/xkey), que
+ *      entra com o colaborador vinculado (cad_vend.XKEY_USUARIO_ID); com várias empresas, a escolha (POST auth/xkey/empresa).
+ *      "Acesso por usuário e senha" (GET auth/usuario_senha) guarda o outro jeito neste navegador e leva ao passo 1;
  *   1. várias empresas sem empresa guardada: CNPJ (POST auth/empresa), com o botão "Acesso restrito" (GET auth/restrito);
  *   1a. Acesso restrito sem CNPJ: e-mail e senha da Xkey (POST auth/restrito) e depois a escolha da empresa, com
  *       busca pelo nome (POST auth/restrito/empresa, que entra como o Acesso restrito com CNPJ);
@@ -15,8 +18,10 @@ $validacao = session()->getFlashdata('validation');
 $erro = session()->getFlashdata('error');
 $saiu = ($_GET['access'] ?? '') === 'out';
 $etapaRestrito = (string) ($restrito['etapa'] ?? '');
-$passoCnpj = $etapaRestrito === '' && !empty($multi_empresa) && empty($empresa);
-$troca = ($passoCnpj || $etapaRestrito !== '') ? null : session()->get('troca_senha');
+$etapaXkey = $etapaRestrito === '' && !empty($xkey) ? (string) ($xkey['etapa'] ?? '') : '';
+$passoXkey = $etapaRestrito === '' && $etapaXkey === '' && !empty($multi_empresa) && ($modo_login ?? 'xkey') === 'xkey';
+$passoCnpj = $etapaRestrito === '' && $etapaXkey === '' && !$passoXkey && !empty($multi_empresa) && empty($empresa);
+$troca = ($passoCnpj || $passoXkey || $etapaXkey !== '' || $etapaRestrito !== '') ? null : session()->get('troca_senha');
 $banner = \App\Libraries\BannerXkey::atual();
 $whatsapp = 'https://api.whatsapp.com/send?phone=554431234653';
 ?>
@@ -185,6 +190,12 @@ $whatsapp = 'https://api.whatsapp.com/send?phone=554431234653';
             <?php elseif ($etapaRestrito === 'login') : ?>
                 <?= view('auth/partes/restrito_login', ['erro' => $erro ?: ($restrito['aviso'] ?? null)]) ?>
 
+            <?php elseif ($etapaXkey === 'empresa') : ?>
+                <?= view('auth/partes/xkey_empresas', ['xkey' => $xkey, 'erro' => $erro]) ?>
+
+            <?php elseif ($passoXkey) : ?>
+                <?= view('auth/partes/xkey_login', ['erro' => $erro, 'semVinculo' => session()->getFlashdata('sem_vinculo')]) ?>
+
             <?php elseif ($passoCnpj) : ?>
                 <?= view('auth/partes/cnpj', ['erro' => $erro]) ?>
 
@@ -294,6 +305,11 @@ $whatsapp = 'https://api.whatsapp.com/send?phone=554431234653';
                             data-normal="Acesso restrito" data-restrito="Voltar ao acesso normal">
                         <i class="fas fa-lock" aria-hidden="true"></i><span>Acesso restrito</span>
                     </button>
+                    <?php if (!empty($multi_empresa)) : ?>
+                        <a class="botao botao-secundario" href="<?= base_url('auth/conta_xkey') ?>" title="Entrar com o e-mail e a senha da sua conta Xkey">
+                            <i class="fas fa-envelope" aria-hidden="true"></i><span>Entrar com a conta Xkey</span>
+                        </a>
+                    <?php endif ?>
                 </form>
 
                 <details class="esqueci">
@@ -305,10 +321,11 @@ $whatsapp = 'https://api.whatsapp.com/send?phone=554431234653';
             <?php endif; ?>
         </section>
 
-        <?php if ($passoCnpj || $etapaRestrito !== '') : ?>
-            <!-- Modelos para entrar e sair do Acesso restrito sem esperar o servidor (login.js, trocarCartao) -->
+        <?php if ($passoCnpj || $passoXkey || $etapaRestrito !== '') : ?>
+            <!-- Modelos para entrar e sair do Acesso restrito sem esperar o servidor (login.js, trocarCartao); a volta
+                 mostra o primeiro passo do jeito de entrar deste navegador (conta Xkey ou CNPJ) -->
             <template id="modeloRestrito"><?= view('auth/partes/restrito_login', ['erro' => null]) ?></template>
-            <template id="modeloCnpj"><?= view('auth/partes/cnpj', ['erro' => null]) ?></template>
+            <template id="modeloCnpj"><?= ($modo_login ?? 'xkey') === 'xkey' ? view('auth/partes/xkey_login', ['erro' => null]) : view('auth/partes/cnpj', ['erro' => null]) ?></template>
         <?php endif; ?>
 
         <footer class="login-rodape">

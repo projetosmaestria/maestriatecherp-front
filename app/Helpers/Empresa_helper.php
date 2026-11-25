@@ -132,6 +132,66 @@ function empresa_listar_restrito(string $email, string $senha): array
     }
 }
 
+/*
+ * Login pela conta Xkey (primeiro passo do login com várias empresas): POST auth/xkey e auth/xkey/empresa na API
+ * central (API_URL), sem empresa. Devolve [corpo (objeto da API) ou null, mensagem de erro ou null]. O corpo traz
+ * auth (entrou: token, usuario, empresa), escolher (chave e empresas) ou sem_vinculo (mostra o login por usuário e senha).
+ */
+function empresa_login_xkey(string $rota, array $dados): array
+{
+    try {
+        $client = \Config\Services::curlrequest([
+            'baseURI' => rtrim((string) getenv('API_URL'), '/') . '/',
+            'timeout' => 30,
+            'connect_timeout' => 5,
+            'verify' => false,
+        ], null, null, false);
+        $response = $client->request('POST', $rota, [
+            'json' => $dados,
+            'headers' => ['Accept' => 'application/json'],
+            'http_errors' => false, // 401/403/429/503 trazem a mensagem para o usuário
+        ]);
+        $body = json_decode((string) $response->getBody());
+        if (!is_object($body)) {
+            return [null, 'Não foi possível conferir o acesso. Tente novamente ou entre em contato com o suporte.'];
+        }
+        if (empty($body->auth) && empty($body->escolher) && empty($body->sem_vinculo)) {
+            return [null, $body->mensagem ?? $body->message ?? 'Não foi possível conferir o acesso. Tente novamente.'];
+        }
+        return [$body, null];
+    } catch (\Exception $e) {
+        log_message('error', 'Erro no login pela conta Xkey na API: ' . $e->getMessage());
+        return [null, 'Não foi possível conectar ao servidor. Por favor, entre em contato com o suporte técnico.'];
+    }
+}
+
+/** Cookie com o jeito de entrar escolhido neste navegador: 'usuario' (CNPJ, usuário e senha) ou, sem ele, a conta Xkey */
+const LOGIN_MODO_COOKIE = 'saxweb_modo_login';
+
+function login_modo(): string
+{
+    return ($_COOKIE[LOGIN_MODO_COOKIE] ?? '') === 'usuario' ? 'usuario' : 'xkey';
+}
+
+function login_definir_modo(string $modo): void
+{
+    if ($modo === 'usuario') {
+        setcookie(LOGIN_MODO_COOKIE, 'usuario', empresa_opcoes_cookie(time() + 180 * 86400));
+        $_COOKIE[LOGIN_MODO_COOKIE] = 'usuario';
+        return;
+    }
+    if (isset($_COOKIE[LOGIN_MODO_COOKIE])) {
+        setcookie(LOGIN_MODO_COOKIE, '', empresa_opcoes_cookie(time() - 3600));
+        unset($_COOKIE[LOGIN_MODO_COOKIE]);
+    }
+}
+
+/** Recuperação da senha da conta Xkey (saxwebv2) */
+function login_xkey_recuperar_url(): string
+{
+    return (string) (getenv('XKEY_RECUPERAR_SENHA_URL') ?: 'https://app.xkeysti.com.br/v2/auth/forgot_password');
+}
+
 /** Intervalo da conferência do servidor da empresa durante a sessão (segundos) */
 const EMPRESA_CONFERIR_SEG = 300;
 

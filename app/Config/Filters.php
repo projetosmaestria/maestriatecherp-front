@@ -77,8 +77,8 @@ class Filters extends BaseFilters
     public array $globals = [
         'before' => [
             // cotacao/*: página do fornecedor na cotação de compra, sem login (App\Controllers\CotacaoFornecedor)
-            'auth'   => ['except' => ['auth', 'auth/check', 'auth/empresa', 'auth/trocar_empresa', 'auth/trocar_senha', 'auth/restrito', 'auth/restrito/*', 'cotacao', 'cotacao/*']],
-            'modulo' => ['except' => ['modulos', 'modulos/*', 'notificacoes', 'notificacoes/*', 'auth', 'auth/check', 'auth/logout', 'auth/empresa', 'auth/trocar_empresa', 'auth/trocar_senha', 'auth/restrito', 'auth/restrito/*', 'cotacao', 'cotacao/*']],
+            'auth'   => ['except' => ['auth', 'auth/check', 'auth/empresa', 'auth/trocar_empresa', 'auth/trocar_senha', 'auth/restrito', 'auth/restrito/*', 'auth/xkey', 'auth/xkey/*', 'auth/usuario_senha', 'auth/conta_xkey', 'cotacao', 'cotacao/*']],
+            'modulo' => ['except' => ['modulos', 'modulos/*', 'notificacoes', 'notificacoes/*', 'auth', 'auth/check', 'auth/logout', 'auth/empresa', 'auth/trocar_empresa', 'auth/trocar_senha', 'auth/restrito', 'auth/restrito/*', 'auth/xkey', 'auth/xkey/*', 'auth/usuario_senha', 'auth/conta_xkey', 'cotacao', 'cotacao/*']],
             // 'honeypot',
             // 'csrf',
             // 'invalidchars',
