@@ -150,6 +150,8 @@ function SetEmpresaDecimal(id) {
       $("#decimal_prod_unit_vendas").val(response.decimal_prod_unit_vendas);
       $("#decimal_prod_qtde_vendas").val(response.decimal_prod_qtde_vendas);
       $("#cobranca_frete").val(response.cobranca_frete);
+      // Máscaras do valor unitário e da quantidade com as casas desta empresa (helper_form_sale.js)
+      if (typeof window.atualizarMascarasVendas === "function") window.atualizarMascarasVendas();
     }
   });
 }
