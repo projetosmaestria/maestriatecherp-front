@@ -50,7 +50,7 @@ export function importarArquivo(ctx) {
         </div>
         <ul class="small text-muted mb-0 pl-3">
             <li>O saldo inicial + créditos − débitos é conferido com o saldo final do arquivo.</li>
-            <li>O mesmo arquivo, ou um período que se repete em outro arquivo, não duplica os movimentos.</li>
+            <li>Reimportar um arquivo com o mesmo nome substitui o registro anterior do arquivo e os movimentos pendentes do período (sem duplicar os já conciliados).</li>
             <li>Importar não baixa nada: depois você confere as vendas e baixa as conciliáveis.</li>
         </ul>`);
     $m.find(".modal-footer").html('<button type="button" class="btn btn-light border" data-dismiss="modal">Cancelar</button><button type="button" class="btn btn-primary" id="btnEnviarArquivo"><i class="fas fa-file-upload mr-1"></i>Importar</button>');
@@ -68,17 +68,19 @@ export function importarArquivo(ctx) {
         $m.modal("hide");
         const d = r.dados.data;
         const c = d.conferencia;
+        const avisos = Array.isArray(d.avisos) && d.avisos.length ? d.avisos : (Array.isArray(r.dados.avisos) ? r.dados.avisos : []);
+        const temAvisos = avisos.length > 0;
         const conf = c.confere === true ? '<span class="text-success"><i class="fas fa-check-circle mr-1"></i>confere</span>'
             : c.confere === false ? '<span class="text-danger"><i class="fas fa-times-circle mr-1"></i>não fecha</span>' : "sem saldo no arquivo";
         await Swal.fire({
-            icon: d.arquivoRepetido ? "info" : (c.confere === false ? "warning" : "success"),
-            title: d.arquivoRepetido ? "Arquivo já importado" : "Arquivo importado",
+            icon: d.arquivoRepetido ? "info" : (c.confere === false || temAvisos ? "warning" : "success"),
+            title: d.arquivoRepetido ? "Arquivo já importado" : (temAvisos ? "Arquivo importado com avisos" : "Arquivo importado"),
             html: `<div class="text-left small">
                 <p class="mb-2">${escapar(r.dados.message)}</p>
                 <div>Relatório ${d.layout === "PT" ? "do painel em português" : d.layout === "PI" ? "do painel em inglês" : "da API (em inglês)"} · liberações de ${dataBr(d.periodo.inicio)} a ${dataBr(d.periodo.fim)}</div>
                 <div>Saldo inicial ${c.saldoInicial === null ? "—" : moeda(c.saldoInicial)} + créditos ${moeda(c.creditos)} − débitos ${moeda(c.debitos)} = ${c.calculado === null ? "—" : moeda(c.calculado)}</div>
                 <div>Saldo final do arquivo ${c.saldoFinal === null ? "—" : moeda(c.saldoFinal)}: ${conf}</div>
-                ${(d.avisos || []).length ? `<ul class="mt-2 mb-0">${d.avisos.map((a) => `<li>${escapar(a)}</li>`).join("")}</ul>` : ""}</div>`,
+                ${temAvisos ? `<div class="alert alert-warning mt-2 mb-0 py-2"><strong><i class="fas fa-exclamation-triangle mr-1"></i>Avisos da importação:</strong><ul class="mt-1 mb-0 pl-3">${avisos.map((a) => `<li>${escapar(a)}</li>`).join("")}</ul></div>` : ""}</div>`,
             confirmButtonColor: "#375265", confirmButtonText: "Ver as vendas",
         });
         if (d.periodo.inicio) $("#filtro_data_inicial").val(d.periodo.inicio.slice(0, 10));

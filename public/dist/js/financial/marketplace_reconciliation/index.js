@@ -104,12 +104,14 @@ function desenharResumo() {
     const kpi = (titulo, texto, classe = "", dica = "") => `<div class="mkt-kpi ${classe}" title="${escapar(dica)}"><small>${titulo}</small><strong>${texto}</strong></div>`;
     if (!d) {
         $("#conferencia").html("");
+        $("#avisos_arquivos").addClass("d-none").html("");
         $("#situacoes").html("");
         $("#resumo_filtros").html("");
         return;
     }
     if (!arquivos.length) {
         $("#conferencia").html(`<div class="mkt-kpi" style="grid-column: 1 / -1"><small>Conferência do arquivo</small><strong class="text-muted" style="font-size:.9rem;white-space:normal">Nenhum relatório importado com liberações neste período. Use "Importar arquivo".</strong></div>`);
+        $("#avisos_arquivos").addClass("d-none").html("");
     } else {
         const primeiro = arquivos[0];
         const ultimo = arquivos[arquivos.length - 1];
@@ -127,6 +129,13 @@ function desenharResumo() {
                 naoConfere ? '<i class="fas fa-times-circle mr-1"></i>Não fecha' : confere ? '<i class="fas fa-check-circle mr-1"></i>Confere' : "Sem saldo no arquivo",
                 naoConfere ? "erro" : confere ? "ok" : "", "Saldo inicial + créditos − débitos comparado com o saldo final do arquivo"),
         ].join(""));
+        const comAvisos = arquivos.filter((a) => Array.isArray(a.avisos) && a.avisos.length);
+        if (comAvisos.length) {
+            const itens = comAvisos.flatMap((a) => a.avisos.map((av) => `<li>${comAvisos.length > 1 ? `<strong>${escapar(a.nome)}:</strong> ` : ""}${escapar(av)}</li>`)).join("");
+            $("#avisos_arquivos").removeClass("d-none").html(`<strong><i class="fas fa-exclamation-triangle mr-1"></i>Avisos do relatório importado:</strong><ul class="mt-1 mb-0 pl-3">${itens}</ul>`);
+        } else {
+            $("#avisos_arquivos").addClass("d-none").html("");
+        }
     }
     const ordem = ["CONCILIAVEL", "DIFERENCA", "SEM_PEDIDO", "DEVOLVIDA", "DEVOLUCAO_PARCIAL", "OUTROS", "VERIFICAR", "JA_BAIXADA", "CONCILIADA", "IGNORADA"];
     const cartoes = ordem.filter((s) => d.totais[s].quantidade || ["CONCILIAVEL", "CONCILIADA"].includes(s)).map((s) => {
