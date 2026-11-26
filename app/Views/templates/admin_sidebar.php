@@ -753,6 +753,12 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a <?= bloqueio_permissao('394.01') ?> href="<?= base_url('general/sales_ranking') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales_ranking") ? 'active' : '' ?>">
+							<i class="fas fa-trophy nav-icon"></i>
+							<p>Ranqueamento de Vendas</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a <?= bloqueio_permissao('718.01') ?> href="<?= base_url('general/scrap_control') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Scrap_control") ? 'active' : '' ?>">
 							<i class="fas fa-recycle nav-icon"></i>
 							<p>Controle de Sucata</p>
