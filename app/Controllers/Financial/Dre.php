@@ -58,7 +58,7 @@ class Dre extends BaseController
 
     /**
      * Exporta o DRE apurado (mesmos filtros da tela): XLSX, CSV ou PDF.
-     * GET financial/dre/exportar/{xlsx|csv|pdf}?modelo=&de=&ate=&regime=&situacao=&filial=&projeto=&centro_custo=&transacoes=&custo=&descontar_devolucoes=
+     * GET financial/dre/exportar/{xlsx|csv|pdf}?modelo=&de=&ate=&regime=&situacao=&filial=&projeto=&centro_custo=&transacoes=&custo=&descontar_devolucoes=&exibir_zeradas=
      * (filial, projeto e centro_custo aceitam vários códigos separados por vírgula)
      */
     public function exportar($formato = 'xlsx')
@@ -75,7 +75,7 @@ class Dre extends BaseController
             return $this->response->setStatusCode(422)->setBody('Escolha o modelo de DRE antes de exportar.');
         }
         $query = [];
-        foreach (['de', 'ate', 'regime', 'situacao', 'filial', 'projeto', 'centro_custo', 'transacoes', 'custo', 'descontar_devolucoes'] as $campo) {
+        foreach (['de', 'ate', 'regime', 'situacao', 'filial', 'projeto', 'centro_custo', 'transacoes', 'custo', 'descontar_devolucoes', 'exibir_zeradas'] as $campo) {
             $valor = trim((string) $this->request->getGet($campo));
             if ($valor !== '') {
                 $query[$campo] = $valor;
@@ -143,6 +143,116 @@ class Dre extends BaseController
         return $formato === 'csv'
             ? $exportacao->csv($arquivo, $linhas)
             : $exportacao->xlsx($arquivo, 'DRE Gerencial', $linhas, $filtros, [], 'C2');
+    }
+
+    /**
+     * Exporta os títulos (contas a pagar e a receber) que compõem uma linha ou uma conta do DRE — o detalhamento aberto
+     * ao clicar na linha, no mês ou na conta: XLSX, CSV ou PDF, com todos os títulos (não só a página da janela).
+     * GET financial/dre/exportar/titulos/{xlsx|csv|pdf}?modelo=&bloco=&periodo=&plano= + os filtros do DRE
+     */
+    public function exportarTitulos($formato = 'xlsx')
+    {
+        $formato = strtolower((string) $formato);
+        if (!in_array($formato, ['csv', 'xlsx', 'pdf'], true)) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+        if ($negado = sem_permissao(self::PERMISSAO_ACESSAR, 'financial/home')) {
+            return $negado;
+        }
+        $modelo = (int) $this->request->getGet('modelo');
+        if ($modelo <= 0 || (int) $this->request->getGet('bloco') <= 0) {
+            return $this->response->setStatusCode(422)->setBody('Escolha a linha do DRE antes de exportar.');
+        }
+        $query = [];
+        foreach (['de', 'ate', 'regime', 'situacao', 'filial', 'projeto', 'centro_custo', 'bloco', 'periodo', 'plano'] as $campo) {
+            $valor = trim((string) $this->request->getGet($campo));
+            if ($valor !== '') {
+                $query[$campo] = $valor;
+            }
+        }
+
+        // Todas as páginas da API (até 500 por vez)
+        $titulos = [];
+        $dados = null;
+        for ($offset = 0, $volta = 0; $volta < 400; $volta++) {
+            $resposta = $this->curl->request('GET', 'dre_modelo/' . $modelo . '/titulos', [
+                'http_errors' => false, 'timeout' => 180, 'query' => $query + ['limit' => 500, 'offset' => $offset],
+            ]);
+            $pagina = json_decode((string) $resposta->getBody());
+            if ($resposta->getStatusCode() !== 200 || !isset($pagina->data)) {
+                $mensagem = isset($pagina->message) ? strip_tags(str_replace(['<br>', '&gt;'], [' ', '>'], $pagina->message)) : 'Não foi possível buscar os títulos agora. Volte e tente novamente.';
+                return $this->response->setStatusCode(in_array($resposta->getStatusCode(), [403, 404, 422], true) ? $resposta->getStatusCode() : 502)->setBody($mensagem);
+            }
+            $dados = $pagina;
+            $titulos = array_merge($titulos, $pagina->data);
+            $offset += 500;
+            if (count($pagina->data) < 500 || $offset >= (int) $pagina->total) {
+                break;
+            }
+        }
+
+        // Nome do modelo para os filtros do relatório
+        $nomeModelo = '';
+        $respModelo = $this->curl->request('GET', 'dre_modelo/' . $modelo, ['http_errors' => false, 'timeout' => 30]);
+        if ($respModelo->getStatusCode() === 200) {
+            $m = json_decode((string) $respModelo->getBody());
+            $nomeModelo = $m->nome ?? ($m->data->nome ?? '');
+        }
+
+        $conta = $dados->conta ?? null;
+        $assunto = $conta ? $conta->cod_contabil . ' - ' . $conta->nome : ($dados->bloco->nome ?? 'Linha do DRE');
+        $f = $dados->filtros;
+        $periodo = !empty($query['periodo']) ? self::mes($query['periodo']) : self::mes($f->de) . ($f->ate !== $f->de ? ' a ' . self::mes($f->ate) : '');
+        $partes = array_filter([
+            $nomeModelo !== '' ? 'Modelo: ' . $nomeModelo : null,
+            $conta ? 'Linha: ' . ($dados->bloco->nome ?? '') : null,
+            'Período: ' . $periodo,
+            'Regime: ' . (self::REGIMES[$f->regime] ?? $f->regime),
+            'Situação: ' . (self::SITUACOES[$f->situacao] ?? $f->situacao),
+            !empty($f->empresas) ? (count((array) $f->empresas) > 1 ? 'Empresas: ' : 'Empresa: ') . implode(', ', (array) $f->empresas) : 'Empresas: liberadas',
+            !empty($f->projetos) ? 'Projetos: ' . implode(', ', (array) $f->projetos) : null,
+            !empty($query['centro_custo']) ? 'Centros de custo: ' . $query['centro_custo'] : null,
+            'Total no DRE: R$ ' . self::moeda((float) $dados->soma),
+            'Receitas positivas, despesas negativas',
+        ]);
+        $filtros = implode(' · ', $partes);
+        $titulo = 'Títulos de "' . $assunto . '"';
+        $arquivo = 'dre-titulos-' . trim(preg_replace('/[^a-z0-9]+/', '-', strtolower(self::semAcento($assunto))), '-') . '-' . date('Ymd-Hi');
+        $exportacao = new Exportacao($this->curl);
+        $data = fn($d) => preg_match('/^(\d{4})-(\d{2})-(\d{2})/', (string) $d, $x) ? "$x[3]/$x[2]/$x[1]" : '';
+        $tipo = fn($t) => ($t->origem ?? '') === 'R' ? 'Receber' : 'Pagar';
+
+        if ($formato === 'pdf') {
+            $colunas = [
+                ['titulo' => 'Título', 'largura' => '15%'], ['titulo' => 'Cliente / fornecedor', 'largura' => '19%'], ['titulo' => 'Plano', 'largura' => '19%'],
+                ['titulo' => 'Vencimento', 'classe' => 'num'], ['titulo' => 'Pagamento', 'classe' => 'num'],
+                ['titulo' => 'Valor', 'classe' => 'num direita'], ['titulo' => 'Pago', 'classe' => 'num direita'], ['titulo' => 'No DRE', 'classe' => 'num direita'],
+            ];
+            $linhas = array_map(fn($t) => [
+                ['texto' => $tipo($t) . ' ' . $t->codigo, 'sub' => trim(($t->documento ?? '') . (!empty($t->parcela) ? ' · parc. ' . $t->parcela : '') . ' · emp. ' . $t->filial . (!empty($t->rateio) ? ' · rateio' : ''), ' ·')],
+                $t->pessoa ?: '—',
+                $t->plano ?? '',
+                ['texto' => $data($t->vencimento) ?: '—', 'sub' => 'comp. ' . ($t->competencia ?: '—')],
+                $data($t->data_pagamento) ?: '—',
+                self::moeda((float) $t->valor),
+                (float) $t->valor_pago ? self::moeda((float) $t->valor_pago) : '—',
+                self::moeda((float) $t->considerado),
+            ], $titulos);
+            return $exportacao->pdf($arquivo, $titulo, $colunas, $linhas, $filtros, 'landscape');
+        }
+
+        $linhas = [['Tipo', 'Título', 'Documento', 'Parcela', 'Empresa', 'Cliente / fornecedor', 'Plano financeiro', 'Vencimento', 'Competência', 'Pagamento', 'Valor', 'Pago', 'Juros', 'Desconto', 'No DRE', 'Rateio']];
+        foreach ($titulos as $t) {
+            $linhas[] = [
+                $tipo($t), (int) $t->codigo, (string) ($t->documento ?? ''), (string) ($t->parcela ?? ''), (int) $t->filial, (string) ($t->pessoa ?? ''), (string) ($t->plano ?? ''),
+                $data($t->vencimento), (string) ($t->competencia ?? ''), $data($t->data_pagamento),
+                round((float) $t->valor, 2), round((float) $t->valor_pago, 2), round((float) ($t->juros ?? 0), 2), round((float) ($t->desconto ?? 0), 2),
+                round((float) $t->considerado, 2), !empty($t->rateio) ? 'Sim' : 'Não',
+            ];
+        }
+        return $formato === 'csv'
+            ? $exportacao->csv($arquivo, $linhas)
+            : $exportacao->xlsx($arquivo, mb_substr($titulo, 0, 120), $linhas, $filtros, [3, 4], 'C2');
     }
 
     private function corpoPdf($dre, array $periodos, array $rotulos): string
@@ -254,6 +364,7 @@ class Dre extends BaseController
         $centros = $rotulos && !empty($rotulos->centros_custo) ? (array) $rotulos->centros_custo : (array) ($f->centrosCusto ?? []);
         if ($centros !== []) $partes[] = 'Centros de custo: ' . implode(', ', $centros);
         if (!empty($dre->cmv)) $partes[] = 'CMV: ' . (($f->custo ?? 'medio') === 'ultimo' ? 'último custo' : 'custo médio') . (($f->descontarDevolucoes ?? true) ? ', menos devoluções' : '');
+        $partes[] = 'Contas zeradas: ' . (($query['exibir_zeradas'] ?? 'N') === 'S' ? 'exibidas' : 'ocultas');
         if ($baseNome !== '') $partes[] = '% sobre: ' . $baseNome;
         return implode(' · ', $partes);
     }

@@ -3,74 +3,110 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { iniciarHistorico } from "../../../helpers/historico.js";
 
 /*
- * Cadastro de variável de DRE (criar, editar e visualizar). A variável calculada pelo sistema (como o CMV) não
- * troca o identificador nem a origem; a API confere de novo (422 com a lista dos problemas).
+ * Cadastro de variável de DRE (criar, editar e visualizar). Na origem "Calculada pelo sistema" a variável escolhe o
+ * cálculo (CMV, faturamento ou frete; pode haver várias do mesmo cálculo, cada uma com o seu identificador) e de onde
+ * vêm as transações: as marcadas com "Gerar BI" ou uma lista própria (seleção múltipla). A calculada não passa a ser
+ * digitada; a API confere de novo (422 com a lista dos problemas).
  */
 
 let alterado = false;
 let salvando = false;
-let calculaveis = ["cmv", "faturamento", "frete"];
-// Catálogo da API (GET /dre_variavel/calculaveis): { identificador, nome, como_calcula, usada_por }
+// Catálogo da API (GET /dre_variavel/calculaveis): { calculo, nome, como_calcula, variaveis }
 let catalogo = [];
-let travada = false;
+let calculadaGravada = false;
 
 const urlBase = () => window.base_url || "";
 const voltar = () => (location.href = urlBase() + "/financial/dre_variables");
 const dataBr = (iso) => (/^\d{4}-\d{2}-\d{2}/.test(iso || "") ? String(iso).slice(0, 10).split("-").reverse().join("/") : "—");
 const escapar = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const calculada = () => $("#origem").val() === "C";
+const porLista = () => calculada() && $("#transacoes_modo").val() === "L";
 
 async function carregarCatalogo() {
     const r = await api_requisicao("GET", "/dre_variavel/calculaveis").catch(() => null);
-    const lista = r && r.ok ? (Array.isArray(r.dados) ? r.dados : Array.isArray(r.data) ? r.data : null) : null;
-    if (lista) {
-        catalogo = lista;
-        calculaveis = lista.map((c) => c.identificador);
-    } else {
-        catalogo = calculaveis.map((identificador) => ({ identificador, nome: identificador, como_calcula: "", usada_por: null }));
-    }
-    montarLista();
+    catalogo = r && r.ok && Array.isArray(r.dados) ? r.dados.map((c) => ({ ...c, calculo: c.calculo || c.identificador })) : [];
+    const $s = $("#calculo");
+    const atual = $s.val();
+    $s.find("option:not([value=''])").remove();
+    catalogo.forEach((c) => $("<option>").val(c.calculo).text(c.nome).appendTo($s));
+    if (atual) $s.val(atual);
 }
 
-/** Lista das calculadas: a que já tem variável (de outro registro) fica indisponível, com o nome de quem usa. */
-function montarLista() {
-    const atual = $("#identificador").val().trim().toLowerCase();
-    const codigo = String($("#id").val() || "");
-    const $s = $("#identificador_calculado").empty().append('<option value="">Escolha a variável...</option>');
-    catalogo.forEach((c) => {
-        const outra = c.usada_por && String(c.usada_por.codigo) !== codigo;
-        const texto = outra ? `${c.nome} (${c.identificador}) — já cadastrada: ${c.usada_por.nome}` : `${c.nome} (${c.identificador})`;
-        $("<option>").val(c.identificador).text(texto).prop("disabled", !!outra).appendTo($s);
+/** Transações de saída de venda, prestação e outra das empresas liberadas (GET /dre_variavel/transacoes). */
+async function carregarTransacoes() {
+    const r = await api_requisicao("GET", "/dre_variavel/transacoes").catch(() => null);
+    const lista = r && r.ok && Array.isArray(r.dados) ? r.dados : [];
+    const $s = $("#transacoes");
+    const escolhidas = $s.val() || [];
+    $s.empty();
+    // Agrupadas por empresa quando há mais de uma
+    const empresas = [...new Set(lista.map((t) => t.filial))];
+    empresas.forEach((f) => {
+        const daEmpresa = lista.filter((t) => t.filial === f);
+        const $destino = empresas.length > 1 ? $("<optgroup>").attr("label", `${f} - ${daEmpresa[0].empresa || "Empresa " + f}`).appendTo($s) : $s;
+        daEmpresa.forEach((t) => {
+            const selos = [t.tipo_nome, t.gerar_bi === "S" ? "Gerar BI" : "", t.ativa === "N" ? "inativa" : ""].filter(Boolean).join(" · ");
+            $("<option>").val(t.valor).text(`${t.codigo} - ${t.nome} (${selos})`).appendTo($destino);
+        });
     });
-    $s.val(calculaveis.includes(atual) ? atual : "");
+    $s.val(escolhidas);
 }
 
-function explicarOrigem() {
-    const calculada = $("#origem").val() === "C";
-    // Calculada pelo sistema: o identificador vira a lista do que o sistema sabe calcular
-    const lista = calculada && !travada;
-    $("#identificador_calculado").toggleClass("d-none", !lista);
-    $("#grupo_identificador").toggleClass("d-none", lista);
-    $("#ajuda_identificador").toggleClass("d-none", lista);
-    if (lista) $("#identificador_calculado").val(calculaveis.includes($("#identificador").val().trim().toLowerCase()) ? $("#identificador").val().trim().toLowerCase() : "");
-    const escolhida = catalogo.find((c) => c.identificador === $("#identificador").val().trim().toLowerCase());
-    $("#ajuda_origem").text(calculada
-        ? (escolhida && escolhida.como_calcula
-            ? `Calculada: ${escolhida.como_calcula}`
-            : `Calculada: o DRE Gerencial calcula o valor sozinho. Escolha no identificador uma das variáveis que o sistema calcula (${catalogo.map((c) => c.nome).join(", ") || calculaveis.join(", ")}).`)
+/** Inclui na lista as transações gravadas que não vieram nas opções (empresa não liberada, tipo mudado, apagada). */
+function garantirOpcoes(transacoes) {
+    const $s = $("#transacoes");
+    transacoes.forEach((t) => {
+        const valor = `${t.filial}:${t.codigo}`;
+        if ($s.find(`option[value="${valor}"]`).length) return;
+        $("<option>").val(valor).text(`${t.codigo} - ${t.nome}${t.empresa ? ` (${t.empresa})` : ""}`).appendTo($s);
+    });
+}
+
+function iniciarListaTransacoes() {
+    $("#transacoes").select2({
+        theme: "bootstrap4",
+        width: "100%",
+        language: "pt-BR",
+        placeholder: "Escolha uma ou mais transações",
+        closeOnSelect: false,
+    });
+}
+
+function explicar() {
+    const ehCalculada = calculada();
+    $("#bloco_calculo").toggleClass("d-none", !ehCalculada);
+    $("#bloco_transacoes").toggleClass("d-none", !porLista());
+    const escolhido = catalogo.find((c) => c.calculo === $("#calculo").val());
+    $("#ajuda_origem").text(ehCalculada
+        ? "Calculada: o DRE Gerencial calcula o valor sozinho, pelas notas de venda do período, menos as devoluções."
         : "Digitada: o valor é informado no DRE Gerencial, por mês e empresa, e fica gravado para o DRE e a exportação repetirem o número.");
+    let ajuda = escolhido && escolhido.como_calcula ? escolhido.como_calcula : "O que o DRE Gerencial calcula nesta variável.";
+    if (escolhido) {
+        const outras = (escolhido.variaveis || []).filter((v) => String(v.codigo) !== String($("#id").val() || ""));
+        if (outras.length) ajuda += ` Já usam este cálculo: ${outras.map((v) => v.nome).join(", ")}.`;
+    }
+    $("#ajuda_calculo").text(ajuda);
+    $("#ajuda_transacoes_modo").text(porLista()
+        ? "Só as transações escolhidas abaixo, com ou sem \"Gerar BI\"; o filtro de transações de \"Opções do CMV\" no DRE Gerencial não muda esta variável. Devoluções: só as feitas a partir de uma nota de venda destas transações."
+        : "As notas das transações de saída marcadas com \"Gerar BI\" no cadastro de transações (as mesmas dos painéis de vendas). No DRE Gerencial vale também o filtro de transações de \"Opções do CMV\".");
 }
 
-function escolherCalculada() {
-    const id = $("#identificador_calculado").val();
-    $("#identificador").val(id || "");
-    const c = catalogo.find((x) => x.identificador === id);
-    // Só preenche o que está vazio (o usuário pode dar outro nome)
-    if (c && !$("#nome").val().trim()) $("#nome").val(c.nome);
-    explicarOrigem();
+/** Ao escolher o cálculo: sugere nome e identificador quando estão vazios (o identificador é único). */
+function sugerir() {
+    const c = catalogo.find((x) => x.calculo === $("#calculo").val());
+    if (!c) return;
+    if (!$("#nome").val().trim()) $("#nome").val(c.nome);
+    if (!$("#identificador").val().trim()) {
+        const usados = new Set(catalogo.flatMap((x) => (x.variaveis || []).map((v) => String(v.identificador || "").toLowerCase())));
+        let sugestao = c.calculo;
+        for (let n = 2; usados.has(sugestao); n++) sugestao = `${c.calculo}_${n}`;
+        $("#identificador").val(sugestao);
+    }
 }
 
 function validar() {
     $(".is-invalid").removeClass("is-invalid");
+    $("#transacoes").next(".select2").find(".select2-selection").removeClass("border-danger");
     const faltando = [];
     const identificador = $("#identificador").val().trim().toLowerCase();
     if (!$("#nome").val().trim()) {
@@ -84,18 +120,21 @@ function validar() {
         $("#identificador").addClass("is-invalid");
         faltando.push("Identificador: comece com letra e use só letras sem acento, números e sublinhado");
     }
-    if ($("#origem").val() === "C" && !calculaveis.includes(identificador)) {
-        $(travada ? "#origem" : "#identificador_calculado").addClass("is-invalid");
-        faltando.push("Identificador: escolha uma das variáveis calculadas pelo sistema");
+    if (calculada() && !$("#calculo").val()) {
+        $("#calculo").addClass("is-invalid");
+        faltando.push("Cálculo do sistema");
     }
-    // Calculada: o campo visível é a lista
-    if ($("#origem").val() === "C" && !travada && $("#identificador").hasClass("is-invalid")) {
-        $("#identificador").removeClass("is-invalid");
-        $("#identificador_calculado").addClass("is-invalid");
+    if (porLista() && !($("#transacoes").val() || []).length) {
+        $("#transacoes").addClass("is-invalid").next(".select2").find(".select2-selection").addClass("border-danger");
+        faltando.push("Transações da variável: escolha ao menos uma");
     }
     if (!faltando.length) return true;
     Swal.fire({ icon: "warning", title: "Revise os campos", html: `<ul class="text-left mb-0">${faltando.map((f) => `<li>${escapar(f)}</li>`).join("")}</ul>` })
-        .then(() => $(".is-invalid:visible").first().trigger("focus"));
+        .then(() => {
+            const $primeiro = $(".is-invalid").first();
+            if ($primeiro.is("#transacoes")) $primeiro.select2("open");
+            else $primeiro.trigger("focus");
+        });
     return false;
 }
 
@@ -111,6 +150,11 @@ async function salvar(modo) {
         descricao: $("#descricao").val().trim(),
         ativo: $("#ativo").is(":checked") ? "S" : "N",
     };
+    if (calculada()) {
+        dados.calculo = $("#calculo").val();
+        dados.transacoes_modo = $("#transacoes_modo").val() === "L" ? "L" : "B";
+        if (dados.transacoes_modo === "L") dados.transacoes = $("#transacoes").val() || [];
+    }
     // A API devolve o motivo (403 com o caminho da permissão, 422 com os campos); os dados ficam na tela
     const resultado = modo === "edit"
         ? await api_requisicao("PUT", "/dre_variavel/" + $("#id").val(), dados)
@@ -132,34 +176,43 @@ async function carregar(modo) {
         Swal.fire({ icon: "error", title: "Variável não encontrada" }).then(voltar);
         return;
     }
-    if (Array.isArray(v.calculaveis)) calculaveis = v.calculaveis;
     $("#nome").val(v.nome || "");
     $("#identificador").val(v.identificador || "");
     $("#origem").val(v.origem === "C" ? "C" : "D");
+    $("#calculo").val(v.calculo || "");
+    $("#transacoes_modo").val(v.transacoes_modo === "L" ? "L" : "B").trigger("change");
+    const transacoes = Array.isArray(v.transacoes) ? v.transacoes : [];
+    garantirOpcoes(transacoes);
+    $("#transacoes").val(transacoes.map((t) => `${t.filial}:${t.codigo}`)).trigger("change");
     $("#descricao").val(v.descricao || "");
     $("#ativo").prop("checked", v.ativo !== "N");
     $("#data_cadastro").text(dataBr(v.data_cadastro));
     $("#uso_modelos").html(v.modelos ? `${v.modelos} · <span class="grid-subtitulo">${escapar(v.nomes_modelos)}</span>` : '<span class="grid-subtitulo">Nenhum</span>');
     $("#uso_valores").text(v.valores_digitados ? `${Number(v.valores_digitados).toLocaleString("pt-BR")} valor(es)` : "Nenhum");
     if (v.calculada_pelo_sistema) {
-        // Calculada pelo sistema: o identificador e a origem ficam travados (o DRE depende deles)
-        travada = true;
-        $("#identificador, #origem").prop("disabled", true);
-        $("#alerta_identificador").removeClass("d-none").html(`<i class="fas fa-lock mr-1"></i>Calculada pelo sistema: o identificador e a origem não podem ser trocados. ${escapar(v.como_calcula)}`);
+        // Calculada pelo sistema não passa a ser digitada (o cálculo e as transações podem mudar)
+        calculadaGravada = true;
+        $("#origem").prop("disabled", true);
+        $("#alerta_identificador").removeClass("d-none").html('<i class="fas fa-lock mr-1"></i>Calculada pelo sistema: a origem não pode passar a ser digitada.');
     }
-    montarLista();
-    explicarOrigem();
+    explicar();
+    alterado = false;
     if (modo === "view") $("#form-dre-variavel :input").not(".btn, a").prop("disabled", true);
 }
 
 export function iniciarFormulario(modo) {
     $(function () {
-        $("#origem").on("change", explicarOrigem);
-        $("#identificador_calculado").on("change", escolherCalculada);
-        explicarOrigem();
-        const catalogoPronto = carregarCatalogo().then(explicarOrigem);
+        iniciarListaTransacoes();
+        $("#origem").on("change", explicar);
+        $("#transacoes_modo").on("change", explicar);
+        $("#calculo").on("change", () => {
+            if (modo === "create") sugerir();
+            explicar();
+        });
+        explicar();
+        const pronto = Promise.all([carregarCatalogo(), carregarTransacoes()]).then(explicar);
         if (modo !== "create") {
-            catalogoPronto.then(() => carregar(modo));
+            pronto.then(() => carregar(modo));
             iniciarHistorico({ tabela: "dre_variavel", registroId: $("#id").val() });
         }
         if (modo === "view") return;

@@ -94,6 +94,13 @@
                             <option value="abertos">Em aberto</option>
                         </select>
                     </div>
+                    <div class="form-group">
+                        <label for="exibir_zeradas" title="Contas do plano financeiro sem valor em nenhum mês do período">Contas zeradas</label>
+                        <select class="form-control" id="exibir_zeradas" data-segmentos>
+                            <option value="N">Ocultar</option>
+                            <option value="S">Exibir</option>
+                        </select>
+                    </div>
                     <div class="form-group filtro-largo">
                         <label for="filial">Empresas <span class="badge badge-info ml-1 selo-modelo d-none" data-campo="filial" title="Preenchido pelos filtros padrão do modelo">do modelo</span></label>
                         <select class="form-control" id="filial" multiple></select>

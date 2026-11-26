@@ -42,14 +42,11 @@ $titulo = ['create' => 'Nova variável de DRE', 'edit' => 'Editar variável de D
                         <div class="col-12 col-md-6 col-lg-3">
                             <div class="form-group">
                                 <label for="identificador" class="obrigatorio">Identificador</label>
-                                <select class="form-control d-none" id="identificador_calculado" aria-label="Variável calculada pelo sistema" <?= $bloqueio ?>>
-                                    <option value="">Escolha a variável...</option>
-                                </select>
-                                <div class="input-group" id="grupo_identificador">
+                                <div class="input-group">
                                     <div class="input-group-prepend"><span class="input-group-text"><i class="fas fa-code"></i></span></div>
                                     <input type="text" class="form-control" id="identificador" name="identificador" maxlength="50" autocomplete="off" placeholder="ex.: depreciacao" <?= $bloqueio ?>>
                                 </div>
-                                <div class="ajuda" id="ajuda_identificador">Código curto e único: letras sem acento, números e sublinhado (ex.: <code>pro_labore</code>).</div>
+                                <div class="ajuda" id="ajuda_identificador">Código curto e único: letras sem acento, números e sublinhado (ex.: <code>pro_labore</code>, <code>cmv_loja</code>).</div>
                                 <div class="campo-alerta d-none" id="alerta_identificador"></div>
                             </div>
                         </div>
@@ -63,6 +60,37 @@ $titulo = ['create' => 'Nova variável de DRE', 'edit' => 'Editar variável de D
                                 <div class="ajuda" id="ajuda_origem">Digitada: o valor é informado no DRE Gerencial, por mês e empresa, e fica gravado.</div>
                             </div>
                         </div>
+                    </div>
+                    <div class="row d-none" id="bloco_calculo">
+                        <div class="col-12 col-md-6 col-lg-4">
+                            <div class="form-group">
+                                <label for="calculo" class="obrigatorio">Cálculo do sistema</label>
+                                <select class="form-control" id="calculo" name="calculo" <?= $bloqueio ?>>
+                                    <option value="">Escolha o cálculo...</option>
+                                </select>
+                                <div class="ajuda" id="ajuda_calculo">O que o DRE Gerencial calcula nesta variável.</div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6 col-lg-8">
+                            <div class="form-group">
+                                <label for="transacoes_modo" class="obrigatorio">Transações consideradas</label>
+                                <select class="form-control" id="transacoes_modo" name="transacoes_modo" data-segmentos <?= $bloqueio ?>>
+                                    <option value="B" data-rotulo="Marcadas com Vendas/BI">Marcadas com Vendas/BI ("Gerar BI")</option>
+                                    <option value="L">Escolher na lista</option>
+                                </select>
+                                <div class="ajuda" id="ajuda_transacoes_modo">As notas das transações de saída marcadas com "Gerar BI" no cadastro de transações (as mesmas dos painéis de vendas). No DRE Gerencial vale também o filtro de transações de "Opções do CMV".</div>
+                            </div>
+                        </div>
+                        <div class="col-12 d-none" id="bloco_transacoes">
+                            <div class="form-group">
+                                <label for="transacoes" class="obrigatorio">Transações da variável</label>
+                                <select class="form-control" id="transacoes" name="transacoes" multiple <?= $bloqueio ?>></select>
+                                <div class="ajuda">Só as notas destas transações entram nesta variável, com ou sem "Gerar BI", e o filtro de transações do DRE Gerencial não muda o valor dela. As devoluções só são abatidas quando foram feitas a partir de uma nota de venda destas transações (a devolução sem a nota de origem não entra). Aparecem as transações de saída de venda, prestação ou outra das empresas liberadas para você.</div>
+                                <div class="campo-alerta d-none" id="alerta_transacoes"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
                         <div class="col-12">
                             <div class="form-group">
                                 <label for="descricao">Descrição / finalidade</label>
@@ -97,7 +125,7 @@ $titulo = ['create' => 'Nova variável de DRE', 'edit' => 'Editar variável de D
                                 </div>
                             </div>
                         </div>
-                        <p class="ajuda mb-3" id="ajuda_uso">Variável calculada pelo sistema, usada em modelo ou com valores digitados não pode ser excluída; inative o cadastro.</p>
+                        <p class="ajuda mb-3" id="ajuda_uso">Variável usada em modelo ou com valores digitados não pode ser excluída; inative o cadastro.</p>
                     </div>
                 </div>
 
