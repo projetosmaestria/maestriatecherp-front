@@ -42,7 +42,10 @@ $titulo = ['create' => 'Nova variável de DRE', 'edit' => 'Editar variável de D
                         <div class="col-12 col-md-6 col-lg-3">
                             <div class="form-group">
                                 <label for="identificador" class="obrigatorio">Identificador</label>
-                                <div class="input-group">
+                                <select class="form-control d-none" id="identificador_calculado" aria-label="Variável calculada pelo sistema" <?= $bloqueio ?>>
+                                    <option value="">Escolha a variável...</option>
+                                </select>
+                                <div class="input-group" id="grupo_identificador">
                                     <div class="input-group-prepend"><span class="input-group-text"><i class="fas fa-code"></i></span></div>
                                     <input type="text" class="form-control" id="identificador" name="identificador" maxlength="50" autocomplete="off" placeholder="ex.: depreciacao" <?= $bloqueio ?>>
                                 </div>
