@@ -832,6 +832,12 @@
 					<p>MDF-e</p>
 				</a>
 			</li>
+			<li class="nav-item">
+				<a <?= bloqueio_permissao('033.01') ?> href="<?= base_url('general/cte_consultation') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Cte_consultation") ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-shipping-fast"></i>
+					<p>CT-e</p>
+				</a>
+			</li>
 			<li class="nav-item <?= ($controller == "\App\Controllers\General\Expedition") ? 'menu-open' : '' ?>">
 				<a href="<?= base_url('general/expedition') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Expedition") ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-truck"></i>

@@ -457,6 +457,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('street_sale_settlements/relatorio/(:num)/(:alpha)/(:alpha)', 'Street_sale_settlements::relatorio/$1/$2/$3');
         $routes->get('cte_report', 'Cte_report::index');
         $routes->get('cte_report/exportar/(:alpha)', 'Cte_report::exportar/$1');
+        // Vendas > Consulta CTE (TFRM_ConsultaCTE do desktop)
+        $routes->get('cte_consultation', 'Cte_consultation::index');
+        $routes->get('cte_consultation/xml/(:num)', 'Cte_consultation::xml/$1');
+        $routes->get('cte_consultation/exportar/(:alpha)', 'Cte_consultation::exportar/$1');
         $routes->get('mdfe_report', 'Mdfe_report::index');
         $routes->get('mdfe_report/exportar/(:alpha)', 'Mdfe_report::exportar/$1');
         $routes->get('marketplace_commission_types', 'Marketplace_commission_types::index');
