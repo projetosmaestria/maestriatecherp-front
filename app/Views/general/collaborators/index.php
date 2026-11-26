@@ -36,7 +36,10 @@
     <?= bloqueio_permissao('003.08', 'data-aviso-aprovacao') ?> <?= bloqueio_permissao('202.01', 'data-aviso-historicos') ?>
     <?= bloqueio_permissao('202.02', 'data-aviso-historico-incluir') ?> <?= bloqueio_permissao('202.03', 'data-aviso-historico-excluir') ?>
     <?= bloqueio_permissao('003.02', 'data-aviso-usuario-xkey') ?>
-    data-supervisor="<?= $permissoes['supervisor'] ? 1 : 0 ?>" data-pode-excluir="<?= $permissoes['pode_excluir'] ? 1 : 0 ?>">
+    data-supervisor="<?= $permissoes['supervisor'] ? 1 : 0 ?>" data-pode-excluir="<?= $permissoes['pode_excluir'] ? 1 : 0 ?>"
+    data-acessar-como="<?= !empty($permissoes['pode_acessar_como']) ? 1 : 0 ?>"
+    data-restrito="<?= !empty($permissoes['restrito']) ? 1 : 0 ?>"
+    data-usuario-atual="<?= esc((string) (session()->get('user_data')['id'] ?? ''), 'attr') ?>">
     <div class="container-fluid">
         <div class="card">
             <div class="card-body pb-2">

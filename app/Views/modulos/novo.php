@@ -100,6 +100,23 @@ $versaoJs = @filemtime(FCPATH . 'dist/js/pages/modulos_novo.js');
     </div>
 </header>
 
+<?php $acessadoPor = session()->get('user_data')['acessado_por'] ?? null; ?>
+<?php if (!empty($acessadoPor) && is_array($acessadoPor)): ?>
+<div role="status" style="background:#fff3cd;color:#664d03;border-bottom:1px solid #ffecb5;font-size:.875rem">
+    <div style="max-width:1280px;margin:0 auto;padding:10px 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px">
+        <span>
+            <i class="fas fa-user-secret" aria-hidden="true" style="margin-right:.35rem"></i>
+            Acessando como <strong><?= esc($nomeCompleto) ?></strong>
+            (sessão iniciada por <strong><?= esc((string) ($acessadoPor['nome'] ?? $acessadoPor['apelido'] ?? 'Supervisor')) ?></strong>).
+            Alterações serão registradas no log em seu nome utilizando esta conta.
+        </span>
+        <a href="<?= base_url('auth/logout') ?>" style="color:#664d03;font-weight:600;text-decoration:underline;white-space:nowrap">
+            <i class="fas fa-sign-out-alt" aria-hidden="true" style="margin-right:.25rem"></i>Sair desta conta
+        </a>
+    </div>
+</div>
+<?php endif ?>
+
 <main class="pagina">
     <section class="abertura" aria-labelledby="titulo_saudacao">
         <p class="abertura-data"><?= esc($hoje) ?></p>

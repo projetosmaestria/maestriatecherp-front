@@ -15,6 +15,8 @@ $routes->group('', ['filter'=>'auth'], function($routes) {
     // Tela inicial (busca de telas, banner XKEY e notificações): ir/ entra no módulo e abre a tela
     $routes->get('modulos/ir/(:num)', 'Modulos::ir/$1');
     $routes->get('modulos/trocar_empresa', 'Modulos::trocarEmpresa');
+    // Supervisor ou acesso restrito assume a sessão de outro colaborador (desloga atual e loga no alvo)
+    $routes->post('auth/acessar_como', 'Auth::acessarComo');
     // Sino de notificações da barra superior (arquivos gerados em segundo plano só saem por baixar/)
     $routes->get('notificacoes', 'Notificacoes::listar');
     $routes->post('notificacoes/lida/(:num)', 'Notificacoes::lida/$1');

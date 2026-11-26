@@ -45,11 +45,22 @@ const GRUPOS = [
 
 export function itensMenu(c) {
     lembrar(c);
-    return GRUPOS.map(([titulo, itens], g) => `${g ? '<div class="dropdown-divider"></div>' : ""}<h6 class="dropdown-header">${titulo}</h6>${itens.map(([acao, icone, texto, aviso]) => {
-        const msg = aviso ? avisoPermissao(aviso) : "";
-        const atributos = msg ? `data-sem-permissao="${escapar(msg)}"` : `data-acao-colaborador="${acao}" data-codigo="${escapar(c.codigo)}"`;
-        return `<a class="dropdown-item" href="#" ${atributos}><i class="fas ${icone} fa-fw mr-2 text-muted"></i>${texto}</a>`;
-    }).join("")}`).join("");
+    const $tela = $(".tela");
+    const podeAcessarComo = Number($tela.data("acessar-como")) === 1;
+    const restrito = Number($tela.data("restrito")) === 1;
+    const usuarioAtual = String($tela.data("usuario-atual") || "");
+    const mostrarAcessarComo = podeAcessarComo && (restrito || String(c.codigo) !== usuarioAtual);
+
+    return GRUPOS.map(([titulo, itens], g) => {
+        const lista = titulo === "Acesso" && mostrarAcessarComo
+            ? [["acessar-como", "fa-user-secret", "Acessar como este colaborador", ""], ...itens]
+            : itens;
+        return `${g ? '<div class="dropdown-divider"></div>' : ""}<h6 class="dropdown-header">${titulo}</h6>${lista.map(([acao, icone, texto, aviso]) => {
+            const msg = aviso ? avisoPermissao(aviso) : "";
+            const atributos = msg ? `data-sem-permissao="${escapar(msg)}"` : `data-acao-colaborador="${acao}" data-codigo="${escapar(c.codigo)}"`;
+            return `<a class="dropdown-item" href="#" ${atributos}><i class="fas ${icone} fa-fw mr-2 text-muted"></i>${texto}</a>`;
+        }).join("")}`;
+    }).join("");
 }
 
 const nome = (c) => `${escapar(c.codigo)} · ${escapar(c.nome || "")}${c.apelido ? ` (${escapar(c.apelido)})` : ""}`;
@@ -58,6 +69,41 @@ const gravar = async (metodo, url, corpo, titulo) => {
     if (!r.ok) { avisarErroApi(r, titulo); return null; }
     return r.dados;
 };
+
+// ---------- Acessar como colaborador (somente Supervisor=S e Acesso restrito) ----------
+
+async function acessarComo(c) {
+    const r = await Swal.fire({
+        icon: "question",
+        title: "Acessar como este colaborador?",
+        html: `${nome(c)}<br><small class="text-muted">Você será deslogado da sua conta atual e entrará com as permissões, filiais e telas deste colaborador. Qualquer alteração feita será registrada no log em seu nome utilizando a conta dele.</small>`,
+        showCancelButton: true,
+        confirmButtonText: "Acessar como colaborador",
+        cancelButtonText: "Cancelar",
+    });
+    if (!r.isConfirmed) return;
+
+    Swal.fire({ title: "Entrando...", text: "Carregando as permissões do colaborador.", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    try {
+        const resp = await fetch(`${base()}/auth/acessar_como`, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({ colaborador_id: c.codigo }),
+        });
+        const dados = await resp.json().catch(() => ({}));
+        if (!resp.ok || !dados.ok) {
+            Swal.fire({ icon: "error", title: "Não foi possível acessar", text: dados.message || "Tente novamente." });
+            return;
+        }
+        if (dados.token) {
+            try { localStorage.setItem("x-access-token", dados.token); } catch (e) {}
+        }
+        window.location.href = dados.redirect || `${base()}/modulos`;
+    } catch (e) {
+        Swal.fire({ icon: "error", title: "Não foi possível acessar", text: "Falha de comunicação com o servidor. Tente novamente." });
+    }
+}
 
 // ---------- Senha, bloqueios ----------
 
@@ -343,6 +389,7 @@ export function ligarAcoesColaborador({ aoAlterar } = {}) {
         const acao = $(this).data("acao-colaborador");
         const c = colaboradores.get(String($(this).data("codigo"))) || { codigo: $(this).data("codigo") };
         switch (acao) {
+            case "acessar-como": acessarComo(c); break;
             case "senha": alterarSenha(c); break;
             case "permissoes": location.href = `${base()}/general/collaborators/permissions/${encodeURIComponent(c.codigo)}`; break;
             case "filiais": case "setores": case "contas": case "tabelas": case "aprovacao": lista(c, acao); break;

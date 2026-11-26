@@ -61,12 +61,16 @@ class Collaborators extends BaseController
     /** Avisos dos itens que dependem de permissão ou de supervisor (vazios quando liberados). */
     private function permissoesTela(): array
     {
+        $acesso = acesso_usuario();
+        $jaAssumido = !empty(session()->get('user_data')['acessado_por']);
         return [
-            'pode_excluir' => has_permission(self::PERMISSAO_EXCLUIR),
-            'supervisor'   => $this->ehSupervisor(),
-            'aviso_supervisor' => $this->ehSupervisor() ? '' : 'data-aviso-supervisor="' . esc(self::AVISO_SUPERVISOR, 'attr') . '"',
-            'rh_ver'       => has_permission('1011.01'),
-            'rh_alterar'   => has_permission('1011.02'),
+            'pode_excluir'      => has_permission(self::PERMISSAO_EXCLUIR),
+            'supervisor'        => $this->ehSupervisor(),
+            'restrito'          => !empty($acesso['restrito']),
+            'pode_acessar_como' => ($this->ehSupervisor() || !empty($acesso['restrito'])) && !$jaAssumido,
+            'aviso_supervisor'  => $this->ehSupervisor() ? '' : 'data-aviso-supervisor="' . esc(self::AVISO_SUPERVISOR, 'attr') . '"',
+            'rh_ver'            => has_permission('1011.01'),
+            'rh_alterar'        => has_permission('1011.02'),
         ];
     }
 

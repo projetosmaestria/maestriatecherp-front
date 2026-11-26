@@ -387,7 +387,7 @@ class UserLog extends BaseController
             ];
             $linhas = array_map(fn($l) => [
                 self::dataHora($l->data_hora),
-                ['texto' => $l->apelido, 'sub' => $l->ip ? 'IP ' . $l->ip : ''],
+                ['texto' => $l->apelido, 'sub' => implode(' · ', array_filter([self::notaAcesso($l), $l->ip ? 'IP ' . $l->ip : '']))],
                 self::ACOES[$l->acao] ?? $l->acao,
                 ['texto' => (self::cadastros()[$l->tabela]['nome'] ?? $l->tabela) . ' nº ' . $l->registro_id, 'sub' => self::descricao($l->resumo)],
                 $this->textoAlteracoes($l),
@@ -398,7 +398,9 @@ class UserLog extends BaseController
         // Planilhas: uma linha por campo alterado, para filtrar e conferir no Excel
         $linhas = [['Data/hora', 'Usuário', 'Código do usuário', 'IP', 'Ação', 'Cadastro', 'Código do registro', 'Descrição', 'Campo', 'Antes', 'Depois']];
         foreach ($dados->data as $l) {
-            $base = [self::dataHora($l->data_hora), $l->apelido, $l->usuario_id, $l->ip, self::ACOES[$l->acao] ?? $l->acao,
+            $nota = self::notaAcesso($l);
+            $usuarioExport = $nota !== '' ? ($l->apelido . ' (' . $nota . ')') : $l->apelido;
+            $base = [self::dataHora($l->data_hora), $usuarioExport, $l->usuario_id, $l->ip, self::ACOES[$l->acao] ?? $l->acao,
                 self::cadastros()[$l->tabela]['nome'] ?? $l->tabela, $l->registro_id, self::descricao($l->resumo)];
             $alteracoes = $l->alteracoes ?: [(object) ['rotulo' => '', 'de' => '', 'para' => '']];
             foreach ($alteracoes as $c) {
@@ -450,6 +452,15 @@ class UserLog extends BaseController
     private static function descricao(string $resumo): string
     {
         return preg_match('/^[^(]+ \((.*)\) (incluído|alterado|excluído)/u', $resumo, $m) ? $m[1] : '';
+    }
+
+    private static function notaAcesso($l): string
+    {
+        $nota = trim((string) ($l->nota_acesso ?? ''));
+        if ($nota !== '') {
+            return $nota;
+        }
+        return preg_match('/\[(Alteração feita por .+? utilizando a conta de .+?)\]$/u', (string) ($l->resumo ?? ''), $m) ? $m[1] : '';
     }
 
     private static function dataHora(string $valor): string

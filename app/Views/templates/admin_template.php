@@ -509,6 +509,22 @@
 
         <!-- Content Wrapper. Contains page content -->
         <div class="content-wrapper">
+            <?php $acessadoPor = session()->get('user_data')['acessado_por'] ?? null; ?>
+            <?php if (!empty($acessadoPor) && is_array($acessadoPor)): ?>
+                <div class="alert alert-warning mb-0 rounded-0 py-2" role="status" style="padding-left:16px;padding-right:16px;border-left:0;border-right:0;border-top:0">
+                    <div class="container-fluid d-flex flex-wrap align-items-center justify-content-between" style="max-width:1440px;margin:0 auto;padding-left:8px;padding-right:8px;gap:.5rem">
+                        <div class="small">
+                            <i class="fas fa-user-secret mr-1" aria-hidden="true"></i>
+                            Acessando como <b><?= esc((string) (session()->get('user_data')['nome'] ?? 'Colaborador')) ?></b>
+                            (sessão iniciada por <b><?= esc((string) ($acessadoPor['nome'] ?? $acessadoPor['apelido'] ?? 'Supervisor')) ?></b>).
+                            Alterações feitas aqui serão registradas no log em seu nome utilizando esta conta.
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-dark" onclick="Logout()">
+                            <i class="fas fa-sign-out-alt mr-1" aria-hidden="true"></i>Sair desta conta
+                        </button>
+                    </div>
+                </div>
+            <?php endif; ?>
             <?= $this->renderSection('content') ?>
         </div>
         <!-- /.content-wrapper -->

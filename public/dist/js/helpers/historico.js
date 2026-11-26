@@ -55,6 +55,7 @@ export function renderizar(item) {
                 <span>por ${escapar(item.apelido || "usuário " + item.usuario_id)}</span>
                 ${item.ip ? `<small class="text-muted">IP ${escapar(item.ip)}</small>` : ""}
             </div>
+            ${item.nota_acesso ? `<div class="small text-warning font-weight-bold mb-1"><i class="fas fa-user-secret mr-1" aria-hidden="true"></i>${escapar(item.nota_acesso)}</div>` : ""}
             ${linhas ? `<div class="table-responsive"><table class="table table-sm historico-tabela mb-0">${cabecalhoTabela}<tbody>${linhas}</tbody></table></div>` : ""}
         </li>`;
 }

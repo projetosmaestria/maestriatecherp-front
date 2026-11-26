@@ -139,7 +139,7 @@ function criarListagem() {
                             const nome = descricao(l.resumo);
                             return [
                                 `<span class="grid-numero">${escapar(dataHora(l.data_hora))}</span>`,
-                                `<div class="grid-titulo">${escapar(l.apelido || "usuário " + l.usuario_id)}</div>${l.ip ? `<div class="grid-subtitulo">IP ${escapar(l.ip)}</div>` : ""}`,
+                                `<div class="grid-titulo">${escapar(l.apelido || "usuário " + l.usuario_id)}</div>${l.nota_acesso ? `<div class="small text-warning font-weight-bold">${escapar(l.nota_acesso)}</div>` : ""}${l.ip ? `<div class="grid-subtitulo">IP ${escapar(l.ip)}</div>` : ""}`,
                                 `<span class="badge badge-${cor}">${acao}</span>`,
                                 `<div class="grid-titulo">${escapar(nomeCadastro(l.tabela))} nº ${escapar(l.registro_id)}</div>${nome ? `<div class="grid-subtitulo">${escapar(nome)}</div>` : ""}`,
                                 colunaAlteracoes(l),
