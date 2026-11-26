@@ -156,6 +156,7 @@ class UserLog extends BaseController
         'ordens_locacao_parcelas' => ['nome' => 'Ordens de aluguel (Imobiliária)', 'tela' => 'realty/lease_orders/view/'],
         'ordens_contrato_adm' => ['nome' => 'Ordens de repasse (Imobiliária)', 'tela' => 'realty/transfer_orders/view/'],
         'contrato_adm_ct_pagar' => ['nome' => 'Recibos do proprietário (Imobiliária)', 'tela' => null],
+        'ordem_repasse_personalizado' => ['nome' => 'Repasse personalizado (Imobiliária)', 'tela' => 'realty/custom_transfers/view/'],
         'reajuste_aluguel' => ['nome' => 'Reajuste anual de aluguel (Imobiliária)', 'tela' => 'realty/rent_adjustments/view/'],
         'niveis' => ['nome' => 'Níveis de margem', 'tela' => 'purchase/margin_levels/view/'],
         'comp_margem' => ['nome' => 'Margens adicionais', 'tela' => 'purchase/additional_margins/view/'],
