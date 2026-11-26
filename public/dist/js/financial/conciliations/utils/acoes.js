@@ -581,7 +581,7 @@ const secaoRateio = () => `
  * branco ficam com os de cada linha. Tudo ou nada na API (a mesma confirmação da linha única, com várias linhas).
  */
 function abrirNovoLote(selecionadasPendentes) {
-    const linhas = selecionadasPendentes.filter((l) => l.situacao_banco !== "P");
+    const linhas = selecionadasPendentes;
     if (!linhas.length) return Swal.fire({ icon: "info", title: "Nenhuma linha pendente", text: "Marque as linhas pendentes que vão virar títulos novos." });
     const tipos = [...new Set(linhas.map((l) => l.tipo))];
     if (tipos.length > 1) return Swal.fire({ icon: "warning", title: "Entradas e saídas misturadas", text: "Marque só saídas (viram títulos a pagar) ou só entradas (viram títulos a receber)." });
