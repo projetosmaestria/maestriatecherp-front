@@ -443,6 +443,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('qive_transport_documents', 'Qive_transport_documents::index');
         $routes->get('qive_transport_documents/xml', 'Qive_transport_documents::xml');
         $routes->get('qive_transport_documents/exportar/(:alpha)', 'Qive_transport_documents::exportar/$1');
+        // Vendas > Informações p/Guia Recolhimento ICMS-ST (TFRM_CadastroItensGuiaSubstituicaoTributaria do desktop)
+        $routes->get('icms_st_guide', 'Icms_st_guide::index');
+        $routes->get('icms_st_guide/nota/(:num)', 'Icms_st_guide::nota/$1');
+        $routes->get('icms_st_guide/exportar/(:alpha)', 'Icms_st_guide::exportar/$1');
         $routes->get('seller_current_account', 'Seller_current_account::index');
         $routes->get('seller_current_account/exportar/(:alpha)', 'Seller_current_account::exportar/$1');
         $routes->get('scrap_control', 'Scrap_control::index');
@@ -1128,6 +1132,16 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('owner_receipts/exportar/(:alpha)', 'Owner_receipts::exportar/$1');
         $routes->get('owner_receipts/recibo', 'Owner_receipts::recibo');
         $routes->post('owner_receipts/enviar', 'Owner_receipts::enviar');
+        $routes->get('owner_receipt_report', 'Owner_receipt_report::index');
+        $routes->get('owner_receipt_report/recibo/(:num)', 'Owner_receipt_report::recibo/$1');
+        $routes->post('owner_receipt_report/enviar/(:num)', 'Owner_receipt_report::enviar/$1');
+        $routes->get('custom_transfers', 'Custom_transfers::index');
+        $routes->get('custom_transfers/create', 'Custom_transfers::create');
+        $routes->get('custom_transfers/edit/(:num)', 'Custom_transfers::edit/$1');
+        $routes->get('custom_transfers/view/(:num)', 'Custom_transfers::view/$1');
+        $routes->get('custom_transfers/exportar/(:alpha)', 'Custom_transfers::exportar/$1');
+        $routes->get('custom_transfers/itens/(:num)/(:alpha)', 'Custom_transfers::itens/$1/$2');
+        $routes->get('custom_transfers/relatorio/(:num)', 'Custom_transfers::relatorio/$1');
         $routes->get('lease_extras/exportar/(:alpha)', 'Lease_extras::exportar/$1');
         $routes->get('expired_leases', 'Expired_leases::index');
         $routes->get('expired_leases/exportar/(:alpha)', 'Expired_leases::exportar/$1');

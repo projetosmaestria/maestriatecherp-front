@@ -57,7 +57,7 @@ class Auth extends BaseController
         return $estado;
     }
 
-    /* GET auth/usuario_senha: "Acesso por usuário e senha" (CNPJ, usuário e senha); fica guardado neste navegador */
+    /* GET auth/usuario_senha: "Acesso por usuário e senha" (CNPJ, usuário e senha); vale só durante este login */
     public function usuarioSenha()
     {
         session()->remove(self::XKEY_SESSAO);
@@ -812,9 +812,10 @@ class Auth extends BaseController
     public function logout()
     {
         if (session()->has('logged_in')) {
-            // O CNPJ guardado no navegador continua para o próximo login
+            // O CNPJ guardado no navegador continua para o próximo login, que volta a começar pela conta Xkey
             $array_items = ['logged_in', 'user_data', 'empresa', 'token'];
             session()->remove($array_items);
+            login_definir_modo('xkey');
             return redirect()->to(base_url('auth?access=out'))->with('error', 'Você foi deslogado.');
         }
         return redirect()->to(base_url('auth'));

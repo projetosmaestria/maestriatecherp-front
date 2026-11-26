@@ -5,7 +5,8 @@
  * Tela de login (Auth::index). Passos, conforme a situação:
  *   0. várias empresas, jeito de entrar "conta Xkey" (o padrão; login_modo()): e-mail e senha da Xkey (POST auth/xkey), que
  *      entra com o colaborador vinculado (cad_vend.XKEY_USUARIO_ID); com várias empresas, a escolha (POST auth/xkey/empresa).
- *      "Acesso por usuário e senha" (GET auth/usuario_senha) guarda o outro jeito neste navegador e leva ao passo 1;
+ *      "Acesso por usuário e senha" (GET auth/usuario_senha) leva ao passo 1 (só durante este login: a tela nova e o
+ *      logout voltam para a conta Xkey);
  *   1. várias empresas sem empresa guardada: CNPJ (POST auth/empresa), com o botão "Acesso restrito" (GET auth/restrito);
  *   1a. Acesso restrito sem CNPJ: e-mail e senha da Xkey (POST auth/restrito) e depois a escolha da empresa, com
  *       busca pelo nome (POST auth/restrito/empresa, que entra como o Acesso restrito com CNPJ);
