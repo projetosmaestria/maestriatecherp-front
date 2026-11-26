@@ -1129,6 +1129,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('owner_receipts/exportar/(:alpha)', 'Owner_receipts::exportar/$1');
         $routes->get('owner_receipts/recibo', 'Owner_receipts::recibo');
         $routes->post('owner_receipts/enviar', 'Owner_receipts::enviar');
+        $routes->get('owner_receipt_report', 'Owner_receipt_report::index');
+        $routes->get('owner_receipt_report/recibo/(:num)', 'Owner_receipt_report::recibo/$1');
+        $routes->post('owner_receipt_report/enviar/(:num)', 'Owner_receipt_report::enviar/$1');
         $routes->get('lease_extras/exportar/(:alpha)', 'Lease_extras::exportar/$1');
         $routes->get('expired_leases', 'Expired_leases::index');
         $routes->get('expired_leases/exportar/(:alpha)', 'Expired_leases::exportar/$1');
