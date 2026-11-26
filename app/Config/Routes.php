@@ -443,6 +443,13 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('qive_transport_documents', 'Qive_transport_documents::index');
         $routes->get('qive_transport_documents/xml', 'Qive_transport_documents::xml');
         $routes->get('qive_transport_documents/exportar/(:alpha)', 'Qive_transport_documents::exportar/$1');
+        // Vendas > Integração Precode (Transportadoras, Meios de pagamento, Produtos, Exportar e Importar produtos)
+        $routes->get('precode/transportadoras', 'Precode::transportadoras');
+        $routes->get('precode/meios_pagamento', 'Precode::meios_pagamento');
+        $routes->get('precode/produtos', 'Precode::produtos');
+        $routes->get('precode/exportar_produtos', 'Precode::exportar_produtos');
+        $routes->get('precode/exportar/(:alpha)', 'Precode::exportar/$1');
+        $routes->get('precode/importar', 'Precode::importar');
         // Vendas > Informações p/Guia Recolhimento ICMS-ST (TFRM_CadastroItensGuiaSubstituicaoTributaria do desktop)
         $routes->get('icms_st_guide', 'Icms_st_guide::index');
         $routes->get('icms_st_guide/nota/(:num)', 'Icms_st_guide::nota/$1');

@@ -639,6 +639,7 @@
 			<?php
 			$menu_vendas_controllers = [
 				"\App\Controllers\General\Sales",
+				"\App\Controllers\General\Precode",
 				"\App\Controllers\General\Quotes",
 				"\App\Controllers\General\Work_orders",
 				"\App\Controllers\General\Pending_separation",
@@ -738,6 +739,36 @@
 						<a <?= bloqueio_permissao('433.115') ?> href="<?= base_url('general/qive_transport_documents') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Qive_transport_documents") ? 'active' : '' ?>">
 							<i class="fas fa-truck-moving nav-icon"></i>
 							<p>Conhecimentos de Transporte Qive</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('433.01') ?> href="<?= base_url('general/precode/transportadoras') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Precode" && $method == 'transportadoras') ? 'active' : '' ?>">
+							<i class="fas fa-shipping-fast nav-icon"></i>
+							<p>Precode: Transportadoras</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('433.01') ?> href="<?= base_url('general/precode/meios_pagamento') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Precode" && $method == 'meios_pagamento') ? 'active' : '' ?>">
+							<i class="fas fa-money-check-alt nav-icon"></i>
+							<p>Precode: Meios de Pagamento</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('433.01') ?> href="<?= base_url('general/precode/produtos') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Precode" && $method == 'produtos') ? 'active' : '' ?>">
+							<i class="fas fa-boxes nav-icon"></i>
+							<p>Precode: Produtos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('009.01') ?> href="<?= base_url('general/precode/exportar_produtos') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Precode" && $method == 'exportar_produtos') ? 'active' : '' ?>">
+							<i class="fas fa-file-export nav-icon"></i>
+							<p>Precode: Exportar Produtos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('009.02') ?> href="<?= base_url('general/precode/importar') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Precode" && $method == 'importar') ? 'active' : '' ?>">
+							<i class="fas fa-file-import nav-icon"></i>
+							<p>Precode: Importar Produtos/Grades</p>
 						</a>
 					</li>
 					<li class="nav-item">
