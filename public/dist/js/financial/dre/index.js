@@ -51,6 +51,7 @@ function lerFiltros() {
         transacoes: ($("#transacoes").val() || []).join(","),
         custo: $("#custo").val(),
         descontar_devolucoes: $("#descontar_devolucoes").is(":checked") ? "S" : "N",
+        exibir_zeradas: $("#exibir_zeradas").val() === "S" ? "S" : "N",
     };
 }
 
@@ -60,6 +61,8 @@ function parametros(f = lerFiltros()) {
     Object.entries(f).forEach(([k, v]) => { if (k !== "modelo" && v !== "" && v !== null) p[k] = v; });
     const todas = opcoes ? opcoes.transacoes.map((t) => t.valor) : [];
     if (!f.transacoes || f.transacoes.split(",").length === todas.length) delete p.transacoes;
+    // Contas zeradas: ocultas por padrão (a API só recebe quando é para exibir)
+    if (p.exibir_zeradas !== "S") delete p.exibir_zeradas;
     return p;
 }
 
@@ -80,6 +83,7 @@ function aplicarPadrao() {
     $("#transacoes").val(opcoes ? opcoes.transacoes.map((t) => t.valor) : []).trigger("change");
     $("#custo").val("medio");
     $("#descontar_devolucoes").prop("checked", true);
+    $("#exibir_zeradas").val("N").trigger("change");
 }
 
 function restaurarFiltros() {
@@ -94,6 +98,7 @@ function restaurarFiltros() {
     if (Array.isArray(f.centros_itens)) marcarSelecionados($("#centro_custo"), f.centros_itens);
     if (f.transacoes) $("#transacoes").val(f.transacoes.split(",")).trigger("change");
     $("#descontar_devolucoes").prop("checked", f.descontar_devolucoes !== "N");
+    $("#exibir_zeradas").val(f.exibir_zeradas === "S" ? "S" : "N").trigger("change");
 }
 
 function ajustarSituacao() {
@@ -116,6 +121,7 @@ function descreverFiltros() {
     if (projetos.length === 1) partes.push($("#projeto option:selected").text());
     else if (projetos.length) partes.push(`${projetos.length} projetos`);
     if (f.centro_custo) partes.push(`${f.centro_custo.split(",").length} centro(s) de custo`);
+    if (f.exibir_zeradas === "S") partes.push("com contas zeradas");
     $("#resumo_filtros").text(partes.join(" · "));
 }
 
@@ -564,6 +570,8 @@ $(async function () {
     $("#filial, #projeto, #centro_custo").on("select2:select select2:unselect select2:clear", function () {
         $(`.selo-modelo[data-campo="${this.id}"]`).addClass("d-none");
     });
+    // Contas zeradas: com o DRE já na tela, gera de novo na hora
+    $("#exibir_zeradas").on("change", () => { if (dre && validar()) gerar(); });
     $("#btnLimparFiltros").on("click", () => {
         aplicarPadrao();
         ajustarSituacao();

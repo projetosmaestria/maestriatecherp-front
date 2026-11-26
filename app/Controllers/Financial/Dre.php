@@ -58,7 +58,7 @@ class Dre extends BaseController
 
     /**
      * Exporta o DRE apurado (mesmos filtros da tela): XLSX, CSV ou PDF.
-     * GET financial/dre/exportar/{xlsx|csv|pdf}?modelo=&de=&ate=&regime=&situacao=&filial=&projeto=&centro_custo=&transacoes=&custo=&descontar_devolucoes=
+     * GET financial/dre/exportar/{xlsx|csv|pdf}?modelo=&de=&ate=&regime=&situacao=&filial=&projeto=&centro_custo=&transacoes=&custo=&descontar_devolucoes=&exibir_zeradas=
      * (filial, projeto e centro_custo aceitam vários códigos separados por vírgula)
      */
     public function exportar($formato = 'xlsx')
@@ -75,7 +75,7 @@ class Dre extends BaseController
             return $this->response->setStatusCode(422)->setBody('Escolha o modelo de DRE antes de exportar.');
         }
         $query = [];
-        foreach (['de', 'ate', 'regime', 'situacao', 'filial', 'projeto', 'centro_custo', 'transacoes', 'custo', 'descontar_devolucoes'] as $campo) {
+        foreach (['de', 'ate', 'regime', 'situacao', 'filial', 'projeto', 'centro_custo', 'transacoes', 'custo', 'descontar_devolucoes', 'exibir_zeradas'] as $campo) {
             $valor = trim((string) $this->request->getGet($campo));
             if ($valor !== '') {
                 $query[$campo] = $valor;
@@ -364,6 +364,7 @@ class Dre extends BaseController
         $centros = $rotulos && !empty($rotulos->centros_custo) ? (array) $rotulos->centros_custo : (array) ($f->centrosCusto ?? []);
         if ($centros !== []) $partes[] = 'Centros de custo: ' . implode(', ', $centros);
         if (!empty($dre->cmv)) $partes[] = 'CMV: ' . (($f->custo ?? 'medio') === 'ultimo' ? 'último custo' : 'custo médio') . (($f->descontarDevolucoes ?? true) ? ', menos devoluções' : '');
+        $partes[] = 'Contas zeradas: ' . (($query['exibir_zeradas'] ?? 'N') === 'S' ? 'exibidas' : 'ocultas');
         if ($baseNome !== '') $partes[] = '% sobre: ' . $baseNome;
         return implode(' · ', $partes);
     }
