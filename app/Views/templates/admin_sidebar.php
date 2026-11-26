@@ -741,6 +741,12 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a href="<?= base_url('general/icms_st_guide') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Icms_st_guide") ? 'active' : '' ?>">
+							<i class="fas fa-file-invoice-dollar nav-icon"></i>
+							<p>Guia ICMS-ST</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a <?= bloqueio_permissao('464.01') ?> href="<?= base_url('general/seller_current_account') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Seller_current_account") ? 'active' : '' ?>">
 							<i class="fas fa-wallet nav-icon"></i>
 							<p>Conta Corrente do Vendedor</p>
