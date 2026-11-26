@@ -165,21 +165,32 @@ function empresa_login_xkey(string $rota, array $dados): array
     }
 }
 
-/** Cookie com o jeito de entrar escolhido neste navegador: 'usuario' (CNPJ, usuário e senha) ou, sem ele, a conta Xkey */
+/**
+ * Jeito de entrar: a tela sempre começa pela conta Xkey; 'usuario' (CNPJ, usuário e senha) só depois do clique em
+ * "Acesso por usuário e senha", e vale só durante aquele login (sessão; o logout volta para a conta Xkey).
+ */
+const LOGIN_MODO_SESSAO = 'modo_login';
+/** Cookie de 180 dias que guardava o jeito de entrar no navegador (antigo): é apagado de quem ainda o tiver */
 const LOGIN_MODO_COOKIE = 'saxweb_modo_login';
 
 function login_modo(): string
 {
-    return ($_COOKIE[LOGIN_MODO_COOKIE] ?? '') === 'usuario' ? 'usuario' : 'xkey';
+    login_apagar_cookie_modo();
+    return session()->get(LOGIN_MODO_SESSAO) === 'usuario' ? 'usuario' : 'xkey';
 }
 
 function login_definir_modo(string $modo): void
 {
+    login_apagar_cookie_modo();
     if ($modo === 'usuario') {
-        setcookie(LOGIN_MODO_COOKIE, 'usuario', empresa_opcoes_cookie(time() + 180 * 86400));
-        $_COOKIE[LOGIN_MODO_COOKIE] = 'usuario';
+        session()->set(LOGIN_MODO_SESSAO, 'usuario');
         return;
     }
+    session()->remove(LOGIN_MODO_SESSAO);
+}
+
+function login_apagar_cookie_modo(): void
+{
     if (isset($_COOKIE[LOGIN_MODO_COOKIE])) {
         setcookie(LOGIN_MODO_COOKIE, '', empresa_opcoes_cookie(time() - 3600));
         unset($_COOKIE[LOGIN_MODO_COOKIE]);
