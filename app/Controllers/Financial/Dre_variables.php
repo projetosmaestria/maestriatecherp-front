@@ -215,6 +215,10 @@ class Dre_variables extends BaseController
     }
 
     private function formulario(string $modo, $id = null) {
+        // Lista própria de transações da variável calculada (seleção múltipla)
+        $this->styles[] = '/plugins/select2/css/select2.min.css';
+        $this->styles[] = '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css';
+        array_unshift($this->scripts, '/plugins/select2/js/select2.full.min.js', '/plugins/select2/js/i18n/pt-BR.js');
         $this->scripts_m[] = '/dist/js/financial/dre_variables/' . $modo . '.js';
         if ($id !== null) {
             $this->context['id'] = $id;

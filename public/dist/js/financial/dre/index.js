@@ -366,6 +366,12 @@ function desenharNotas() {
             + (dre.cmv.totais ? `. Das mesmas notas: faturamento ${moeda(dre.cmv.totais.faturamento)} e frete ${moeda(dre.cmv.totais.frete)}` : "")
             + ". Só transações com \"Gerar BI\". CMV, faturamento e frete não são filtrados por centro de custo nem projeto.");
     }
+    // Variáveis calculadas com lista própria de transações (o filtro de transações da tela não vale para elas)
+    (dre.cmv_listas || []).forEach((v) => {
+        notas.push(`<strong>${escapar(v.nome)}</strong>: lista própria de ${v.transacoes.length} transação(ões), com ou sem "Gerar BI" (o filtro de transações de "Opções do CMV" não muda esta variável)`
+            + (v.totais ? `; CMV ${moeda(v.totais.cmv)}, faturamento ${moeda(v.totais.faturamento)} e frete ${moeda(v.totais.frete)}` : "")
+            + (dre.filtros.descontarDevolucoes ? "; devoluções abatidas só as feitas a partir de uma nota de venda das transações da lista" : "") + ".");
+    });
     if (dre.linhas.some((l) => l.editavel)) {
         const varias = !dre.filtros.filial && dre.filtros.empresas && dre.filtros.empresas.length > 1;
         notas.push(`Variáveis digitadas valem para este modelo, mês e ${dre.filtros.filial ? `empresa ${dre.filtros.filial}` : "\"todas as empresas\""}${varias ? " (com mais de uma empresa escolhida, os valores digitados são os de \"todas as empresas\")" : ""}; clique em <strong>Salvar valores digitados</strong> para gravar.`);
@@ -493,7 +499,23 @@ function abrirTitulos(ordem, periodo, plano) {
     $m.find(".modal-footer").prepend(`
         <span class="grid-subtitulo mr-auto">Títulos com rateio aparecem nas telas de contas pelo plano do próprio título.</span>
         <button type="button" class="btn btn-outline-secondary ac-abrir" data-tela="recebimentos"><i class="fas fa-hand-holding-usd mr-1"></i> Abrir em Contas a receber</button>
-        <button type="button" class="btn btn-outline-secondary ac-abrir" data-tela="pagamentos"><i class="fas fa-file-invoice-dollar mr-1"></i> Abrir em Pagamentos</button>`);
+        <button type="button" class="btn btn-outline-secondary ac-abrir" data-tela="pagamentos"><i class="fas fa-file-invoice-dollar mr-1"></i> Abrir em Pagamentos</button>
+        <div class="btn-group dropup tn-exportar">
+            <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false"><i class="fas fa-file-export mr-1"></i> Exportar</button>
+            <div class="dropdown-menu dropdown-menu-right">
+                <h6 class="dropdown-header">Todos os títulos desta lista</h6>
+                <a class="dropdown-item ac-exportar-titulos" href="#" data-formato="xlsx"><i class="fas fa-file-excel text-success mr-2"></i>Planilha Excel (XLSX)</a>
+                <a class="dropdown-item ac-exportar-titulos" href="#" data-formato="csv"><i class="fas fa-file-csv text-secondary mr-2"></i>CSV</a>
+                <a class="dropdown-item ac-exportar-titulos" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
+            </div>
+        </div>`);
+    // Exportação no servidor com todos os títulos da linha/conta (não só a página da janela), nos filtros do DRE
+    $m.on("click", ".ac-exportar-titulos", function (e) {
+        e.preventDefault();
+        const formato = $(this).data("formato");
+        const url = `${window.base_url || ""}/financial/dre/exportar/titulos/${formato}?${new URLSearchParams({ modelo: dre.modelo.codigo, ...Object.fromEntries(params) })}`;
+        abrirExportacao({ url, formato, total: ultimo ? Number(ultimo.total) : 0, titulo: conta ? `Títulos de ${conta.cod_contabil} - ${conta.nome}` : `Títulos de ${linha.nome}` });
+    });
     $m.on("click", ".ac-abrir", function () {
         if (!ultimo) return;
         const de = `${(periodo || dre.periodos[0])}-01`;

@@ -712,6 +712,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // DRE Gerencial (149.01): tela e exportação XLSX/CSV/PDF calculadas na API
         $routes->get('dre', 'Dre::index');
         $routes->get('dre/exportar/(:alpha)', 'Dre::exportar/$1');
+        $routes->get('dre/exportar/titulos/(:alpha)', 'Dre::exportarTitulos/$1');
 
         $routes->get('dre_models', 'Dre_models::index');
         $routes->get('dre_models/create', 'Dre_models::create');
