@@ -650,7 +650,10 @@
 				"\App\Controllers\General\Marketplace_commission_types",
 				"\App\Controllers\General\Marketplace_commission_rules",
 				"\App\Controllers\General\Marketplace_commissions",
-				"\App\Controllers\General\Sales_cleanup"
+				"\App\Controllers\General\Sales_cleanup",
+				"\App\Controllers\General\Agenda",
+				"\App\Controllers\General\Service_sheets",
+				"\App\Controllers\General\Product_import"
 			];
 			$menu_vendas_open = in_array($controller, $menu_vendas_controllers);
 			?>
@@ -853,6 +856,24 @@
 						<a <?= bloqueio_permissao('384.01') ?> href="<?= base_url('general/sales_cleanup/invoices') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales_cleanup" && $method == 'invoices') ? 'active' : '' ?>">
 							<i class="fas fa-broom nav-icon"></i>
 							<p>Otimiza Faturamento</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('578.01') ?> href="<?= base_url('general/agenda') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Agenda") ? 'active' : '' ?>">
+							<i class="fas fa-calendar-alt nav-icon"></i>
+							<p>Agenda</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('019.04') ?> href="<?= base_url('general/service_sheets') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Service_sheets") ? 'active' : '' ?>">
+							<i class="fas fa-file-import nav-icon"></i>
+							<p>Importação Planilha de Serviços</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('009.02') ?> href="<?= base_url('general/product_import') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Product_import") ? 'active' : '' ?>">
+							<i class="fas fa-file-upload nav-icon"></i>
+							<p>Importação de Produtos</p>
 						</a>
 					</li>
 				</ul>

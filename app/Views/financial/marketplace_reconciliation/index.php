@@ -99,6 +99,7 @@
                 </form>
 
                 <div class="mkt-conferencia" id="conferencia" aria-label="Conferência do arquivo"></div>
+                <div class="alert alert-warning small py-2 mt-2 mb-0 d-none" id="avisos_arquivos" role="alert"></div>
                 <div class="mkt-situacoes" id="situacoes" role="group" aria-label="Situação das vendas"></div>
                 <div class="alert alert-warning small py-2 mt-3 mb-0 d-none" id="aviso_conta" role="status"></div>
             </div>

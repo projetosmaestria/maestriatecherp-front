@@ -471,6 +471,14 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('cte_consultation', 'Cte_consultation::index');
         $routes->get('cte_consultation/xml/(:num)', 'Cte_consultation::xml/$1');
         $routes->get('cte_consultation/exportar/(:alpha)', 'Cte_consultation::exportar/$1');
+        // Vendas > Utilitários > Agenda, Importação Planilha de Serviços e Importação de Produtos
+        $routes->get('agenda', 'Agenda::index');
+        $routes->get('service_sheets', 'Service_sheets::index');
+        $routes->get('service_sheets/modelo', 'Service_sheets::modelo');
+        $routes->post('service_sheets/ler', 'Service_sheets::ler');
+        $routes->get('product_import', 'Product_import::index');
+        $routes->get('product_import/modelo', 'Product_import::modelo');
+        $routes->post('product_import/ler', 'Product_import::ler');
         $routes->get('mdfe_report', 'Mdfe_report::index');
         $routes->get('mdfe_report/exportar/(:alpha)', 'Mdfe_report::exportar/$1');
         $routes->get('marketplace_commission_types', 'Marketplace_commission_types::index');
