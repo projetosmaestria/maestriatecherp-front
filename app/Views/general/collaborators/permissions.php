@@ -97,6 +97,21 @@
         <div class="card">
           <div class="card-header">
             <h3 class="card-title">Colaborador: <span id="nome-colaborador">carregando...</span></h3>
+            <?php if (!empty($id)): ?>
+              <div class="card-tools">
+                <div class="btn-group tn-exportar">
+                  <button type="button" class="btn btn-outline-secondary btn-sm dropdown-toggle" data-toggle="dropdown" aria-expanded="false" title="Todas as permissões liberadas para o colaborador, para auditoria">
+                    <i class="fas fa-clipboard-list mr-1"></i> Relatório de permissões
+                  </button>
+                  <div class="dropdown-menu dropdown-menu-right">
+                    <h6 class="dropdown-header">Permissões gravadas</h6>
+                    <a class="dropdown-item btn-relatorio-permissoes" href="<?= base_url('general/collaborators/relatorio_permissoes/' . (int) $id . '/pdf') ?>" target="_blank" rel="noopener"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
+                    <a class="dropdown-item btn-relatorio-permissoes" href="<?= base_url('general/collaborators/relatorio_permissoes/' . (int) $id . '/xlsx') ?>"><i class="fas fa-file-excel text-success mr-2"></i>Planilha Excel (XLSX)</a>
+                    <a class="dropdown-item btn-relatorio-permissoes" href="<?= base_url('general/collaborators/relatorio_permissoes/' . (int) $id . '/csv') ?>"><i class="fas fa-file-csv text-secondary mr-2"></i>CSV</a>
+                  </div>
+                </div>
+              </div>
+            <?php endif ?>
           </div>
           <div class="card-body p-0">
             <!-- Loading -->

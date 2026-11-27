@@ -12,6 +12,14 @@ import {
 let colaborador = {};
 
 $(function () {
+  // Relatório de permissões: sai das permissões gravadas; avisa quando há alterações ainda não salvas
+  $(".btn-relatorio-permissoes").on("click", function () {
+    const { adicionar, remover } = get_diferenca_permissoes();
+    if (adicionar.length || remover.length) {
+      toastr["warning"]("O relatório mostra as permissões gravadas: salve antes para incluir as alterações feitas na tela.");
+    }
+  });
+
   // Carrega os dados e permissões do colaborador
   api_get_id("/colaborador/", $("#id").val()).then((response) => {
     colaborador = response;

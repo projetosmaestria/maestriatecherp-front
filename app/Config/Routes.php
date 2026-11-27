@@ -302,6 +302,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('collaborators/edit/(:num)', 'Collaborators::edit/$1');
         $routes->get('collaborators/view/(:num)', 'Collaborators::view/$1');
         $routes->get('collaborators/permissions/(:num)', 'Collaborators::permissions/$1');
+        $routes->get('collaborators/relatorio_permissoes/(:num)/(:alpha)', 'Collaborators::relatorioPermissoes/$1/$2');
         $routes->get('collaborators/exportar/(:alpha)', 'Collaborators::exportar/$1');
 
         $routes->get('group_mesh', 'Group_mesh::index');
