@@ -452,6 +452,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Vendas > Integração Precode (Transportadoras, Meios de pagamento, Produtos, Exportar e Importar produtos)
         $routes->get('precode/transportadoras', 'Precode::transportadoras');
         $routes->get('precode/meios_pagamento', 'Precode::meios_pagamento');
+        // Vendas > Integração Mercos > Produtos (TFrmProdutosMercos do desktop)
+        $routes->get('mercos/produtos', 'Mercos::produtos');
         $routes->get('precode/produtos', 'Precode::produtos');
         $routes->get('precode/exportar_produtos', 'Precode::exportar_produtos');
         $routes->get('precode/exportar/(:alpha)', 'Precode::exportar/$1');

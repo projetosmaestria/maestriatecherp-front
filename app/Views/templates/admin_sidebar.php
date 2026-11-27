@@ -639,6 +639,7 @@
 			<?php
 			$menu_vendas_controllers = [
 				"\App\Controllers\General\Sales",
+				"\App\Controllers\General\Mercos",
 				"\App\Controllers\General\Precode",
 				"\App\Controllers\General\Quotes",
 				"\App\Controllers\General\Work_orders",
@@ -750,6 +751,12 @@
 						<a <?= bloqueio_permissao('433.115') ?> href="<?= base_url('general/qive_transport_documents') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Qive_transport_documents") ? 'active' : '' ?>">
 							<i class="fas fa-truck-moving nav-icon"></i>
 							<p>Conhecimentos de Transporte Qive</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('433.11') ?> href="<?= base_url('general/mercos/produtos') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Mercos" && $method == 'produtos') ? 'active' : '' ?>">
+							<i class="fas fa-boxes nav-icon"></i>
+							<p>Mercos: Produtos</p>
 						</a>
 					</li>
 					<li class="nav-item">
