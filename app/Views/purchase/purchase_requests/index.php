@@ -63,6 +63,13 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
                         </div>
                     </div>
                     <div class="form-group">
+                        <label for="filtro_visao" title="Lista das solicitações ou somadas por grupo do produto, com a opção de expandir cada grupo">Visualizar</label>
+                        <select id="filtro_visao" class="form-control" data-segmentos>
+                            <option value="lista" selected>Lista</option>
+                            <option value="grupo">Por grupo</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
                         <label for="filtro_tipo">Tipo do item</label>
                         <select id="filtro_tipo" class="form-control" data-segmentos>
                             <option value="" selected>Todos</option>
@@ -139,9 +146,15 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
             </div>
         </section>
 
-        <section class="card tn-card-grid" aria-label="Solicitações de compra">
+        <section class="card tn-card-grid" aria-label="Solicitações de compra" id="secao_lista">
             <div class="card-body">
                 <div id="datatable-list-solicitacoes"></div>
+            </div>
+        </section>
+
+        <section class="card tn-card-grid d-none" aria-label="Solicitações de compra por grupo" id="secao_grupos">
+            <div class="card-body">
+                <div id="visao_grupos"></div>
             </div>
         </section>
     </div>
