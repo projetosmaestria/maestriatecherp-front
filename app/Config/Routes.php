@@ -428,6 +428,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('billing_batch_print/exportar/(:alpha)', 'Billing_batch_print::exportar/$1');
         // Vendas > Gestão de Vendas > Parâmetros (TFRM_CadastroParametrosGestaoVendas do desktop)
         $routes->get('sales_management/parametros', 'Sales_management::parametros');
+        $routes->get('sales_management/catalogos', 'Sales_management::catalogos');
+        $routes->get('sales_management/frotas', 'Sales_management::frotas');
+        $routes->get('sales_management/lotes', 'Sales_management::lotes');
+        $routes->get('sales_management/modelos', 'Sales_management::modelos');
+        $routes->get('sales_management/email', 'Sales_management::email');
+        $routes->get('sales_management/exportar/(:segment)/(:segment)', 'Sales_management::exportar/$1/$2');
         // Vendas > Separação de Faturamento (TForm_SeparacaoFatur do desktop)
         $routes->get('billing_separation', 'Billing_separation::index');
         $routes->get('billing_separation/exportar/(:alpha)', 'Billing_separation::exportar/$1');

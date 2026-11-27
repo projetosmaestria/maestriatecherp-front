@@ -959,6 +959,36 @@
 				</a>
 				<ul class="nav nav-treeview">
 					<li class="nav-item">
+						<a <?= bloqueio_permissao('479.01') ?> href="<?= base_url('general/sales_management/catalogos') ?>" class="nav-link <?= ($menu_gestao_vendas_open && $method == 'catalogos') ? 'active' : '' ?>">
+							<i class="fas fa-book-open nav-icon"></i>
+							<p>Catálogos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('480.01') ?> href="<?= base_url('general/sales_management/lotes') ?>" class="nav-link <?= ($menu_gestao_vendas_open && $method == 'lotes') ? 'active' : '' ?>">
+							<i class="fas fa-boxes nav-icon"></i>
+							<p>Catálogos - Lotes</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('481.01') ?> href="<?= base_url('general/sales_management/frotas') ?>" class="nav-link <?= ($menu_gestao_vendas_open && $method == 'frotas') ? 'active' : '' ?>">
+							<i class="fas fa-truck nav-icon"></i>
+							<p>Frotas</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('484.01') ?> href="<?= base_url('general/sales_management/modelos') ?>" class="nav-link <?= ($menu_gestao_vendas_open && $method == 'modelos') ? 'active' : '' ?>">
+							<i class="fas fa-envelope-open-text nav-icon"></i>
+							<p>Configuração de Email</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('477.03') ?> href="<?= base_url('general/sales_management/email') ?>" class="nav-link <?= ($menu_gestao_vendas_open && $method == 'email') ? 'active' : '' ?>">
+							<i class="fas fa-paper-plane nav-icon"></i>
+							<p>Enviar Email Personalizado</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a <?= bloqueio_permissao('709.01') ?> href="<?= base_url('general/sales_management/parametros') ?>" class="nav-link <?= ($menu_gestao_vendas_open && $method == 'parametros') ? 'active' : '' ?>">
 							<i class="fas fa-sliders-h nav-icon"></i>
 							<p>Parâmetros</p>
