@@ -989,6 +989,12 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a <?= bloqueio_permissao('482.05') ?> href="<?= base_url('general/sales_management/contatos_efetuados') ?>" class="nav-link <?= ($menu_gestao_vendas_open && $method == 'contatos_efetuados') ? 'active' : '' ?>">
+							<i class="fas fa-headset nav-icon"></i>
+							<p>Relatório Contatos Efetuados</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a <?= bloqueio_permissao('709.01') ?> href="<?= base_url('general/sales_management/parametros') ?>" class="nav-link <?= ($menu_gestao_vendas_open && $method == 'parametros') ? 'active' : '' ?>">
 							<i class="fas fa-sliders-h nav-icon"></i>
 							<p>Parâmetros</p>

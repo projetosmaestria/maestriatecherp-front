@@ -16,6 +16,7 @@ use CodeIgniter\Exceptions\PageNotFoundException;
  *   lotes       Catálogos - Lotes (TFRM_ConsultaCatalogosLote, cadastro e etiquetas)   480.01 (relatórios 480.05)
  *   modelos     Configuração de Email (TFRM_ConsultaConfiguracaoModelosEmail)           484.01
  *   email       Enviar Email Personalizado (TFRM_EnviarEmailPersonalizado)              477.03
+ *   contatos_efetuados  Relatório Contatos Efetuados (TFRM_RelatorioContatosEfetuados)      482.05 (482.09 = outros vendedores)
  */
 class Sales_management extends BaseController
 {
@@ -112,6 +113,86 @@ class Sales_management extends BaseController
         }
         return $this->pagina('email', 'Enviar Email Personalizado', 'email', [], false);
     }
+
+    public function contatos_efetuados()
+    {
+        if ($negado = sem_permissao(self::CONTATOS_PERMISSAO)) {
+            return $negado;
+        }
+        return $this->pagina('contatos_efetuados', 'Relatório Contatos Efetuados', 'contatos_efetuados');
+    }
+
+    private const CONTATOS_PERMISSAO = '482.05';
+    /** Filtros da tela repassados à API /gestao_vendas/contatos_efetuados/relatorio. */
+    private const CONTATOS_FILTROS = ['de', 'ate', 'empresa', 'vendedor', 'cliente', 'canal', 'agrupar'];
+
+    public static function dataBr($v): string
+    {
+        return $v ? date('d/m/Y', strtotime(substr((string) $v, 0, 10))) : '';
+    }
+
+    /** Vendas com as casas decimais dos Parâmetros de Ranque de Vendas (o FForm_valor do desktop). */
+    public static function valor($v, int $casas): string
+    {
+        return number_format((float) $v, $casas, ',', '.');
+    }
+
+    /**
+     * Relatório Contatos Efetuados em PDF (o Imprimir do desktop, relatorioContatosEfetuadosClientes.fr3), planilha ou CSV.
+     * GET general/sales_management/contatos_efetuados/exportar/{pdf|xlsx|csv}?de=&ate=&empresa=&vendedor=&cliente=&canal=&agrupar=
+     */
+    public function exportar_contatos($formato = 'pdf')
+    {
+        $formato = strtolower((string) $formato);
+        if (!in_array($formato, ['pdf', 'csv', 'xlsx'], true)) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+        if ($negado = sem_permissao(self::CONTATOS_PERMISSAO)) {
+            return $negado;
+        }
+        $query = ['formato' => $formato];
+        foreach (self::CONTATOS_FILTROS as $f) {
+            $query[$f] = mb_substr(trim((string) $this->request->getGet($f)), 0, 20);
+        }
+        $resposta = $this->curl->request('GET', 'gestao_vendas/contatos_efetuados/relatorio', ['http_errors' => false, 'query' => $query, 'timeout' => 300]);
+        $dados = json_decode((string) $resposta->getBody());
+        if ($resposta->getStatusCode() !== 200 || !isset($dados->linhas)) {
+            $mensagem = strip_tags(str_replace('<br>', ' ', $dados->message ?? 'Não foi possível gerar o relatório agora.'));
+            return $this->response->setStatusCode(in_array($resposta->getStatusCode(), [403, 422], true) ? $resposta->getStatusCode() : 502)->setBody($mensagem . ' Volte, ajuste e tente de novo.');
+        }
+        $p = $dados->parametros;
+        $nota = $p->divisor > 1 ? ' · Vendas divididas por ' . number_format($p->divisor, 0, ',', '.') : '';
+        $limite = $dados->limitado ? ' · Só os primeiros ' . number_format(count($dados->linhas), 0, ',', '.') . ' de ' . number_format($dados->total, 0, ',', '.') . ' contatos: refine os filtros.' : '';
+        $exportacao = new Exportacao($this->curl);
+        $arquivo = 'contatos-efetuados-' . date('Ymd-Hi');
+        if ($formato === 'pdf') {
+            $corpo = view('general/sales_management/contatos_efetuados_pdf', ['dados' => $dados]);
+            return $exportacao->pdf($arquivo, 'Contatos Efetuados', [], [], $dados->descricao . $nota . $limite, 'landscape', [
+                'corpo' => $corpo, 'estilos' => self::ESTILOS_CONTATOS, 'total' => count($dados->linhas),
+            ]);
+        }
+        $grupos = [];
+        foreach ($dados->grupos as $g) {
+            $grupos[$g->chave] = $g->rotulo;
+        }
+        $agrupado = $dados->agrupar !== 'nenhum';
+        $cabecalho = ['Data', 'Hora', 'Cliente', 'Nome do cliente', 'Vendedor', 'Nome do vendedor', 'Canal', 'Efetivado', 'Mensagem', 'Lançado para (clientes)'];
+        $linhas = [$agrupado ? array_merge(['Grupo'], $cabecalho) : $cabecalho];
+        foreach ($dados->linhas as $l) {
+            $linha = [self::dataBr($l->data), $l->hora, (int) $l->cliente, $l->cliente_nome, (int) $l->vendedor, $l->vendedor_nome, $l->canal_nome,
+                $l->efetivado ? 'Sim' : 'Não', $l->mensagem, (int) $l->clientes];
+            $linhas[] = $agrupado ? array_merge([$grupos[$l->grupo] ?? ''], $linha) : $linha;
+        }
+        return $formato === 'csv' ? $exportacao->csv($arquivo, $linhas)
+            : $exportacao->xlsx($arquivo, 'Contatos efetuados', $linhas, $dados->descricao . $nota . $limite, [], $agrupado ? 'B2' : 'A2');
+    }
+
+    public const ESTILOS_CONTATOS = 'table.ce{width:100%;border-collapse:collapse;margin-bottom:8px;font-size:7.5pt;table-layout:fixed}
+        table.ce th{background:#eef2f6;text-align:left;padding:3px 4px;font-size:7pt}table.ce td{padding:2px 4px;vertical-align:top;border-top:1px solid #e5e9ef}
+        table.ce tr{page-break-inside:avoid}table.ce .num{text-align:right;white-space:nowrap}table.ce .msg{word-wrap:break-word}
+        .ce-grupo{font-weight:bold;font-size:9pt;margin:8px 0 3px;color:#3d5170;overflow:hidden}.ce-grupo span{float:right;font-weight:normal}
+        table.ce tr.ce-total td{border-top:1.5px solid #3d5170;font-weight:bold;padding-top:4px}
+        table.ce-geral{width:100%;border-collapse:collapse;font-size:8.5pt;margin-top:4px}table.ce-geral td{padding:4px;font-weight:bold;border-top:2px solid #3d5170}';
 
     /**
      * Exporta a lista com os filtros da tela. GET general/sales_management/exportar/{catalogos|frotas|lotes}/{csv|xlsx|pdf}
