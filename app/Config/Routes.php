@@ -433,6 +433,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('sales_management/lotes', 'Sales_management::lotes');
         $routes->get('sales_management/modelos', 'Sales_management::modelos');
         $routes->get('sales_management/email', 'Sales_management::email');
+        $routes->get('sales_management/contatos_efetuados', 'Sales_management::contatos_efetuados');
+        $routes->get('sales_management/contatos_efetuados/exportar/(:segment)', 'Sales_management::exportar_contatos/$1');
         $routes->get('sales_management/exportar/(:segment)/(:segment)', 'Sales_management::exportar/$1/$2');
         // Vendas > Separação de Faturamento (TForm_SeparacaoFatur do desktop)
         $routes->get('billing_separation', 'Billing_separation::index');
