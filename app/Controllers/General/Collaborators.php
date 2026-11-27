@@ -268,6 +268,127 @@ class Collaborators extends BaseController
             : $exportacao->xlsx($arquivo, 'Colaboradores', $linhas, $descricao, [5, 6, 7, 8, 15], 'C2');
     }
 
+    /**
+     * Relatório das permissões de acesso do colaborador (auditoria): todas as funções liberadas, agrupadas pelo item
+     * da árvore de permissões, com o caminho no menu. PDF agrupado por item; XLSX/CSV com uma linha por função.
+     * GET general/collaborators/relatorio_permissoes/{id}/{pdf|xlsx|csv} — só supervisor, como a tela de permissões.
+     */
+    public function relatorioPermissoes($id = null, $formato = 'pdf')
+    {
+        $formato = strtolower((string) $formato);
+        if (!in_array($formato, ['csv', 'xlsx', 'pdf'], true) || (int) $id <= 0) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+        if (!$this->ehSupervisor()) {
+            session()->setFlashdata('error_permissao', self::AVISO_SUPERVISOR);
+            return redirect()->to(base_url('general/collaborators'));
+        }
+        $ler = function (string $rota) {
+            $resposta = $this->curl->request('GET', $rota, ['http_errors' => false, 'timeout' => 120]);
+            return [$resposta->getStatusCode(), json_decode((string) $resposta->getBody())];
+        };
+        [$status, $colab] = $ler('colaborador/' . (int) $id);
+        if ($status !== 200 || empty($colab->nome)) {
+            return $this->response->setStatusCode($status === 404 ? 404 : 502)->setBody($colab->message ?? 'Não foi possível carregar o colaborador agora. Volte e tente novamente.');
+        }
+        [$statusArvore, $arvore] = $ler('permissoes_arvore/');
+        if ($statusArvore !== 200 || !isset($arvore->data)) {
+            return $this->response->setStatusCode(502)->setBody('Não foi possível carregar a árvore de permissões agora. Volte e tente novamente.');
+        }
+
+        // Funções liberadas ao colaborador (permissoes.OPCOES, na API "operacoes", ex.: "002.01")
+        $liberadas = [];
+        foreach ((array) ($colab->permissoes ?? []) as $p) {
+            $codigo = trim((string) (is_object($p) ? ($p->operacoes ?? $p->opcoes ?? $p->OPCOES ?? '') : $p));
+            if ($codigo !== '') $liberadas[$codigo] = true;
+        }
+
+        // Catálogo: item (código) → nome, funções e caminhos no menu (o mesmo item aparece em mais de um módulo)
+        $itens = [];
+        $limpar = fn($nome) => trim(preg_replace('/^\d{3,4}\s*-\s*/', '', trim(str_replace("\t", ' ', (string) $nome))));
+        $visitar = function ($nos, string $caminho, int $ordem) use (&$visitar, &$itens, $limpar) {
+            foreach ((array) $nos as $no) {
+                $nome = $limpar($no->nome ?? '');
+                if (!empty($no->funcoes) && !empty($no->opcao)) {
+                    $cod = trim((string) $no->opcao);
+                    $itens[$cod] ??= ['nome' => $nome, 'caminhos' => [], 'funcoes' => []];
+                    $itens[$cod]['caminhos'][$caminho] = $ordem;
+                    foreach ($no->funcoes as $f) {
+                        $itens[$cod]['funcoes'][trim((string) $f->item_idx)] = trim((string) $f->item);
+                    }
+                }
+                if (!empty($no->children)) $visitar($no->children, $caminho . ' > ' . $nome, $ordem);
+            }
+        };
+        foreach ($arvore->data as $modulo) {
+            $visitar($modulo->children ?? [], trim((string) $modulo->nome), (int) $modulo->id);
+        }
+
+        // Itens com alguma função liberada (e os códigos liberados que não estão mais no catálogo)
+        $grupos = [];
+        $noCatalogo = [];
+        foreach ($itens as $cod => $item) {
+            $funcoes = array_filter($item['funcoes'], fn($f, $idx) => isset($liberadas[$idx]), ARRAY_FILTER_USE_BOTH);
+            if (!$funcoes) continue;
+            ksort($funcoes, SORT_NATURAL);
+            foreach ($funcoes as $idx => $f) $noCatalogo[$idx] = true;
+            // Caminhos na ordem dos módulos da tela (abas), depois pelo nome
+            $ordens = $item['caminhos'];
+            uksort($ordens, fn($x, $y) => [$ordens[$x], $x] <=> [$ordens[$y], $y]);
+            $caminhos = array_keys($ordens);
+            $grupos[] = ['codigo' => $cod, 'nome' => $item['nome'], 'caminhos' => $caminhos, 'ordem' => reset($ordens), 'funcoes' => $funcoes, 'total' => count($item['funcoes'])];
+        }
+        usort($grupos, fn($a, $b) => [$a['ordem'], $a['caminhos'][0], (int) $a['codigo']] <=> [$b['ordem'], $b['caminhos'][0], (int) $b['codigo']]);
+        $fora = array_values(array_diff(array_keys($liberadas), array_keys($noCatalogo)));
+        sort($fora, SORT_NATURAL);
+        $totalFuncoes = array_sum(array_map(fn($g) => count($g['funcoes']), $grupos)) + count($fora);
+
+        $supervisor = ($colab->supervisor ?? 'N') === 'S';
+        $filtros = implode(' · ', array_filter([
+            'Colaborador: ' . (int) $id . ' - ' . $colab->nome . (!empty($colab->apelido) ? ' (' . $colab->apelido . ')' : ''),
+            'Supervisor: ' . ($supervisor ? 'sim — tem acesso total, mesmo sem as permissões marcadas' : 'não'),
+            isset($colab->acesso) ? 'Acesso ao sistema: ' . ($colab->acesso === 'S' ? 'sim' : 'não') : null,
+            ($colab->bloqueado ?? 'N') === 'S' ? 'Bloqueado' : null,
+            count($grupos) . ' item(ns) e ' . $totalFuncoes . ' função(ões) liberadas',
+            'Permissões gravadas (alterações não salvas na tela não entram)',
+        ]));
+        $titulo = 'Permissões de acesso — ' . $colab->nome;
+        $arquivo = 'permissoes-' . (int) $id . '-' . trim(preg_replace('/[^a-z0-9]+/', '-', strtolower(iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', (string) $colab->nome) ?: 'colaborador')), '-') . '-' . date('Ymd-Hi');
+        $exportacao = new Exportacao($this->curl);
+
+        if ($formato === 'pdf') {
+            $colunas = [
+                ['titulo' => 'Item', 'largura' => '24%'],
+                ['titulo' => 'Onde fica no menu', 'largura' => '30%'],
+                ['titulo' => 'Funções liberadas'],
+                ['titulo' => 'Liberadas', 'largura' => '8%', 'classe' => 'num direita'],
+            ];
+            $linhas = array_map(fn($g) => [
+                ['texto' => $g['codigo'] . ' - ' . $g['nome'], 'sub' => ''],
+                implode('; ', $g['caminhos']),
+                implode(' · ', array_map(fn($idx, $f) => substr($idx, strrpos($idx, '.') + 1) . ' ' . $f, array_keys($g['funcoes']), $g['funcoes'])),
+                count($g['funcoes']) . ' de ' . $g['total'],
+            ], $grupos);
+            foreach ($fora as $idx) {
+                $linhas[] = [['texto' => $idx, 'sub' => 'não está mais no catálogo de permissões'], '—', 'Código liberado sem item correspondente', '1'];
+            }
+            return $exportacao->pdf($arquivo, $titulo, $colunas, $linhas, $filtros, 'landscape');
+        }
+
+        $linhas = [['Código do item', 'Item', 'Onde fica no menu', 'Código da função', 'Função']];
+        foreach ($grupos as $g) {
+            foreach ($g['funcoes'] as $idx => $f) {
+                $linhas[] = [$g['codigo'], $g['nome'], implode('; ', $g['caminhos']), $idx, $f];
+            }
+        }
+        foreach ($fora as $idx) {
+            $linhas[] = [substr($idx, 0, strpos($idx, '.') ?: strlen($idx)), '(não está no catálogo)', '', $idx, ''];
+        }
+        return $formato === 'csv'
+            ? $exportacao->csv($arquivo, $linhas)
+            : $exportacao->xlsx($arquivo, 'Permissões de acesso', $linhas, $filtros, [1, 4], 'B2');
+    }
+
     private function tela(string $view) {
         $this->context['styles'] = $this->styles;
         $this->context['scripts'] = $this->scripts;
