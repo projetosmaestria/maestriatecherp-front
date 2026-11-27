@@ -941,6 +941,24 @@
 					</li>
 				</ul>
 			</li>
+			<?php $menu_gestao_vendas_open = $controller == "\App\Controllers\General\Sales_management"; ?>
+			<li class="nav-item <?= $menu_gestao_vendas_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_gestao_vendas_open ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-briefcase"></i>
+					<p>
+						Gestão de Vendas
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('709.01') ?> href="<?= base_url('general/sales_management/parametros') ?>" class="nav-link <?= ($menu_gestao_vendas_open && $method == 'parametros') ? 'active' : '' ?>">
+							<i class="fas fa-sliders-h nav-icon"></i>
+							<p>Parâmetros</p>
+						</a>
+					</li>
+				</ul>
+			</li>
 			<!-- Ocorrências de entrega (arquivo OCOREN das transportadoras; no desktop, Compra > Arquivos Transportadora > 486) -->
 			<li class="nav-item">
 				<a <?= has_permission('486.01') || has_permission('486.02') ? '' : bloqueio_permissao('486.02') ?> href="<?= base_url('sales/delivery_occurrences') ?>" class="nav-link <?= ($controller == "\App\Controllers\Sales\Delivery_occurrences") ? 'active' : '' ?>">

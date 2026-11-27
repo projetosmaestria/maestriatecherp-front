@@ -426,6 +426,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Vendas > Impressão em lote (faturamentos; TForm_ImpressaoFatur do desktop)
         $routes->get('billing_batch_print', 'Billing_batch_print::index');
         $routes->get('billing_batch_print/exportar/(:alpha)', 'Billing_batch_print::exportar/$1');
+        // Vendas > Gestão de Vendas > Parâmetros (TFRM_CadastroParametrosGestaoVendas do desktop)
+        $routes->get('sales_management/parametros', 'Sales_management::parametros');
         // Vendas > Separação de Faturamento (TForm_SeparacaoFatur do desktop)
         $routes->get('billing_separation', 'Billing_separation::index');
         $routes->get('billing_separation/exportar/(:alpha)', 'Billing_separation::exportar/$1');
