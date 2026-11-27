@@ -77,6 +77,7 @@ export function htmlCompra(o, { casas = 3, titulo = true } = {}) {
     return `<section class="pd-secao">${titulo ? "<h3>Compra</h3>" : ""}${aviso}
         ${linha(rotulo, `${link} · ${escapar(String(c.situacao_nome || "").toLowerCase())}${c.origem === "vinculo" ? '<div class="grid-subtitulo">vinculada direto, sem cotação</div>' : ""}`)}
         ${linha("Fornecedor", escapar(c.fornecedor_nome || ""))}
+        ${c.comprador_nome ? linha("Comprador", escapar(c.comprador_nome)) : ""}
         ${linha(c.tipo === "P" ? "Data do pedido" : "Cadastrado em", dataBr(c.tipo === "P" ? c.data_pedido || c.data : c.data))}
         ${linha("Previsão de entrega", previsao)}
         ${c.quantidade_pedida !== null && c.quantidade_pedida !== undefined ? linha("Pedido / recebido", `<span class="grid-numero text-nowrap">${qtd(c.quantidade_pedida, casas)} / ${qtd(c.quantidade_recebida, casas)}</span>${c.unidade ? ` <span class="grid-subtitulo">${escapar(c.unidade)}</span>` : ""}`) : ""}
