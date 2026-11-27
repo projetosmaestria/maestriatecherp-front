@@ -653,7 +653,8 @@
 				"\App\Controllers\General\Sales_cleanup",
 				"\App\Controllers\General\Agenda",
 				"\App\Controllers\General\Service_sheets",
-				"\App\Controllers\General\Product_import"
+				"\App\Controllers\General\Product_import",
+				"\App\Controllers\General\Weighing"
 			];
 			$menu_vendas_open = in_array($controller, $menu_vendas_controllers);
 			?>
@@ -874,6 +875,12 @@
 						<a <?= bloqueio_permissao('009.02') ?> href="<?= base_url('general/product_import') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Product_import") ? 'active' : '' ?>">
 							<i class="fas fa-file-upload nav-icon"></i>
 							<p>Importação de Produtos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('203.01') ?> href="<?= base_url('general/weighing') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Weighing") ? 'active' : '' ?>">
+							<i class="fas fa-weight nav-icon"></i>
+							<p>Pesagem (Balança)</p>
 						</a>
 					</li>
 				</ul>
