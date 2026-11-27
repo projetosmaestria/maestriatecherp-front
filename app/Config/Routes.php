@@ -481,6 +481,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('product_import', 'Product_import::index');
         $routes->get('product_import/modelo', 'Product_import::modelo');
         $routes->post('product_import/ler', 'Product_import::ler');
+        // Vendas > Utilitários > Pesagem (Balança) (TfrmPesagem do desktop)
+        $routes->get('weighing', 'Weighing::index');
+        $routes->get('weighing/exportar/(:alpha)', 'Weighing::exportar/$1');
         $routes->get('mdfe_report', 'Mdfe_report::index');
         $routes->get('mdfe_report/exportar/(:alpha)', 'Mdfe_report::exportar/$1');
         $routes->get('marketplace_commission_types', 'Marketplace_commission_types::index');
