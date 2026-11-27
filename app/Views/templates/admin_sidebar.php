@@ -640,6 +640,7 @@
 			$menu_vendas_controllers = [
 				"\App\Controllers\General\Sales",
 				"\App\Controllers\General\Precode",
+				"\App\Controllers\General\Mailing_prelist",
 				"\App\Controllers\General\Quotes",
 				"\App\Controllers\General\Work_orders",
 				"\App\Controllers\General\Pending_separation",
@@ -780,6 +781,12 @@
 						<a <?= bloqueio_permissao('009.02') ?> href="<?= base_url('general/precode/importar') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Precode" && $method == 'importar') ? 'active' : '' ?>">
 							<i class="fas fa-file-import nav-icon"></i>
 							<p>Precode: Importar Produtos/Grades</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('433.20') ?> href="<?= base_url('general/mailing_prelist') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Mailing_prelist") ? 'active' : '' ?>">
+							<i class="fas fa-shipping-fast nav-icon"></i>
+							<p>Correios: Pré-Lista de Postagem</p>
 						</a>
 					</li>
 					<li class="nav-item">

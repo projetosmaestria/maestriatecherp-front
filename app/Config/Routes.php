@@ -449,6 +449,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('qive_transport_documents', 'Qive_transport_documents::index');
         $routes->get('qive_transport_documents/xml', 'Qive_transport_documents::xml');
         $routes->get('qive_transport_documents/exportar/(:alpha)', 'Qive_transport_documents::exportar/$1');
+        // Vendas > Integração Correios > Pré-Lista de Postagem de Objetos (TFrmConsultaPLP do desktop)
+        $routes->get('mailing_prelist', 'Mailing_prelist::index');
+        $routes->get('mailing_prelist/xml/(:num)', 'Mailing_prelist::xml/$1');
+        $routes->get('mailing_prelist/exportar/(:alpha)', 'Mailing_prelist::exportar/$1');
         // Vendas > Integração Precode (Transportadoras, Meios de pagamento, Produtos, Exportar e Importar produtos)
         $routes->get('precode/transportadoras', 'Precode::transportadoras');
         $routes->get('precode/meios_pagamento', 'Precode::meios_pagamento');
