@@ -154,7 +154,7 @@ function montar(salvo) {
     $("#formatos").html(radios("formato", tela.formatos));
     const grupos = { empresa: "Dados da empresa", cliente: "Dados do cliente/fornecedor", outros: "Outros" };
     $("#tags").html(Object.entries(grupos).map(([g, titulo]) => `<div class="small font-weight-bold mt-2 mb-1">${titulo}</div>
-        <div class="btn-group-vertical btn-group-sm w-100">${Object.entries(tela.tags[g] || {}).map(([c, t]) => `<button type="button" class="btn btn-light border btn-tag" data-tag="${c}">
+        <div class="list-group">${Object.entries(tela.tags[g] || {}).map(([c, t]) => `<button type="button" class="list-group-item list-group-item-action btn-tag" data-tag="${c}" title="Inserir a tag ${c}">
             <code>${c}</code> ${escapar(t)}</button>`).join("")}</div>`).join(""));
     const f = salvo || {};
     $("#filtro_texto").val(f.texto || "");

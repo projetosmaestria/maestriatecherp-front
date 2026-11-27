@@ -13,8 +13,9 @@
     #datatable-modelos tbody tr { cursor: pointer; }
     .texto-modelo { white-space: pre-wrap; font-family: var(--font-monospace, monospace); font-size: .85rem; background: #f8f9fa; border-radius: .25rem; padding: .5rem; max-height: 50vh; overflow: auto; }
     #configuracao { font-family: var(--font-monospace, monospace); font-size: .9rem; min-height: 320px; }
-    .lista-tags .btn { text-align: left; white-space: normal; }
-    .lista-tags code { font-size: .75rem; }
+    #tags { max-height: 340px; overflow: auto; }
+    #tags .list-group-item { padding: .25rem .6rem; font-size: .85rem; }
+    #tags code { display: inline-block; min-width: 1.6rem; font-size: .75rem; }
     #previa_html { width: 100%; min-height: 320px; border: 1px solid #dee2e6; border-radius: .25rem; background: #fff; }
 </style>
 
