@@ -244,3 +244,6 @@ export function criarListagem({ getFiltros, aoCarregar, colunas }) {
     if (aoCarregar) tabela.on("draw", () => aoCarregar(tabela.page.info().recordsDisplay));
     return { tabela, ordenacao, linhas: () => pagina };
 }
+
+// Desenhos usados também pela visão por grupo (utils/grupos.js)
+export { colunaNumero, colunaProduto, colunaQuantidade, colunaDataEsperada, colunaAcoes };

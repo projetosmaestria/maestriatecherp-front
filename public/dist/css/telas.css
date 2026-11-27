@@ -549,3 +549,25 @@ table.grid-padrao tbody tr.linha-ativa > td:first-child { box-shadow: inset 3px 
     .logo-rede-area { width: 100%; max-width: 240px; height: 140px; }
     .logo-rede-botoes .btn { flex: 1 1 auto; }
 }
+
+/* Compras > Solicitações de compra, visão "Por grupo": grupos recolhíveis com as solicitações de cada um */
+.sg-lista { display: flex; flex-direction: column; gap: 8px; }
+.sg-grupo { border: 1px solid var(--tn-borda, #dee2e6); border-radius: 10px; background: var(--tn-fundo-card, #fff); overflow: hidden; }
+.sg-cabecalho { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; border: 0; background: transparent; text-align: left; cursor: pointer; }
+.sg-cabecalho:hover { background: rgba(55, 82, 101, .05); }
+.sg-cabecalho:focus-visible { outline: 2px solid #375265; outline-offset: -2px; }
+.sg-seta { transition: transform .15s; color: #6c757d; width: 12px; }
+.sg-grupo.aberto .sg-seta { transform: rotate(90deg); }
+.sg-nome { flex: 1 1 auto; min-width: 0; }
+.sg-selos { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+.sg-itens { border-top: 1px solid var(--tn-borda, #dee2e6); }
+.sg-mais { text-align: center; }
+@media (max-width: 575.98px) {
+    .sg-cabecalho { flex-wrap: wrap; }
+    .sg-selos { width: 100%; justify-content: flex-start; padding-left: 24px; }
+}
+
+.sg-totalizador { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 14px; margin-bottom: 10px; border-radius: 10px; background: rgba(55, 82, 101, .06); }
+.sg-totalizador .sg-total { font-size: 1rem; }
+.sg-totalizador .sg-selos { flex: 1 1 auto; justify-content: flex-start; }
+.sg-totalizador .sg-acoes { margin-left: auto; white-space: nowrap; }

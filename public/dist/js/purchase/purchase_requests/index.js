@@ -1,4 +1,5 @@
 import { criarListagem } from "./utils/listagem.js";
+import { criarVisaoGrupos } from "./utils/grupos.js";
 import { api_get } from "../../helpers/api/get.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
 import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
@@ -18,7 +19,7 @@ const CHAVE_FILTROS = "solicitacoes_compra_filtros";
 const CHAVE_AVANCADO = "solicitacoes_compra_filtro_avancado";
 let filtroAvancado = null;
 // Ao abrir: "Pendentes" = aguardando + em compra (situação calculada pela API; o "W" guardado antes continua valendo)
-const PADRAO = { texto: "", tipo: "", situacao: "W,C", filial: "", solicitante: "", solicitante_nome: "", em_cotacao: "", data_inicio: "", data_fim: "" };
+const PADRAO = { visao: "lista", texto: "", tipo: "", situacao: "W,C", filial: "", solicitante: "", solicitante_nome: "", em_cotacao: "", data_inicio: "", data_fim: "" };
 const NOMES_SITUACAO = { "W,C": "pendentes (aguardando e em compra)", W: "aguardando", C: "em compra", A: "atendidas", R: "rejeitadas", todas: "todas as situações" };
 const prefixo = (chave) => ({ S: "servico/", N: "sem_cadastro/" })[String(chave).charAt(0).toUpperCase()] || "";
 const codigoDa = (chave) => String(chave).replace(/^[PSN]-/i, "");
@@ -27,6 +28,7 @@ export const urlSolicitacao = (chave, acao = "view") => `${window.base_url || ""
 
 function lerFiltrosRapidos() {
     return {
+        visao: $("#filtro_visao").val() === "grupo" ? "grupo" : "lista",
         texto: $("#filtro_texto").val().trim(),
         tipo: $("#filtro_tipo").val() || "",
         situacao: $("#filtro_situacao").val() || "W,C",
@@ -52,6 +54,7 @@ function definirSolicitante(codigo, texto) {
 }
 
 function aplicarFiltros(f) {
+    $("#filtro_visao").val(f.visao === "grupo" ? "grupo" : "lista");
     $("#filtro_texto").val(f.texto || "");
     $("#filtro_tipo").val(f.tipo || "");
     const situacao = f.situacao || "W,C";
@@ -73,7 +76,7 @@ function guardarFiltros() {
 const lerSalvo = (chave) => { try { return JSON.parse(sessionStorage.getItem(chave) || "null"); } catch (e) { return null; } };
 const dataBr = (d) => (d ? d.split("-").reverse().join("/") : "");
 
-function descreverFiltros(total) {
+function descreverFiltros(total, grupos = null) {
     const f = lerFiltrosRapidos();
     const partes = [NOMES_SITUACAO[f.situacao] || f.situacao];
     if (f.tipo) partes.push({ S: "só serviços", N: "só produtos sem cadastro" }[f.tipo] || "só produtos");
@@ -85,7 +88,8 @@ function descreverFiltros(total) {
     }
     if (f.texto) partes.push(`"${f.texto}"`);
     if (filtroAvancado && filtroAvancado.definicao()) partes.push("filtro avançado");
-    $("#resumo_filtros").text(`${total.toLocaleString("pt-BR")} ${total === 1 ? "solicitação" : "solicitações"} · ${partes.join(" · ")}`);
+    const emGrupos = grupos === null ? "" : ` em ${grupos.toLocaleString("pt-BR")} ${grupos === 1 ? "grupo" : "grupos"}`;
+    $("#resumo_filtros").text(`${total.toLocaleString("pt-BR")} ${total === 1 ? "solicitação" : "solicitações"}${emGrupos} · ${partes.join(" · ")}`);
 }
 
 /** Empresas liberadas para o usuário (o filtro só oferece essas). */
@@ -100,9 +104,21 @@ $(async function () {
     let tabela = null;
     let ordenacao = {};
     let linhasPagina = () => [];
+    // Visão "Por grupo": grupos do produto (ou do serviço) recolhíveis, com as solicitações de cada um
+    const grupos = criarVisaoGrupos({ container: "#visao_grupos", getFiltros: lerFiltros, aoCarregar: (total, qtd) => descreverFiltros(total, qtd) });
+    const porGrupo = () => $("#filtro_visao").val() === "grupo";
+    const mostrarVisao = () => {
+        $("#secao_lista").toggleClass("d-none", porGrupo());
+        $("#secao_grupos").toggleClass("d-none", !porGrupo());
+        // Ações sobre a seleção e as colunas valem para a lista
+        $("#btnColunasGrid, #btnRemoverSelecionados").toggleClass("d-none", porGrupo());
+        $("#btnLote").closest(".btn-group").toggleClass("d-none", porGrupo());
+    };
     const recarregar = () => {
         guardarFiltros();
-        if (tabela) tabela.ajax.reload();
+        mostrarVisao();
+        if (porGrupo()) grupos.recarregar();
+        else if (tabela) tabela.ajax.reload();
     };
 
     filtroAvancado = criarFiltroAvancado({
@@ -144,10 +160,13 @@ $(async function () {
 
     const montarGrid = () => {
         if (tabela) tabela.destroy();
-        ({ tabela, ordenacao, linhas: linhasPagina } = criarListagem({ getFiltros: lerFiltros, aoCarregar: descreverFiltros, colunas: colunasEscolhidas(colunasGrid) }));
+        ({ tabela, ordenacao, linhas: linhasPagina } = criarListagem({ getFiltros: lerFiltros, aoCarregar: (total) => { if (!porGrupo()) descreverFiltros(total); }, colunas: colunasEscolhidas(colunasGrid) }));
         tabela.on("select deselect draw", atualizarSelecao);
     };
     montarGrid();
+    mostrarVisao();
+    if (porGrupo()) grupos.recarregar();
+    $("#filtro_visao").on("change", recarregar);
     $("#btnColunasGrid").on("click", () => abrirSeletorColunas({ tela: "solicitacoes_compra", estado: colunasGrid, aoAplicar: montarGrid }));
 
     let temporizador = null;
