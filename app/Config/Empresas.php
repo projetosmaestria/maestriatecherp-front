@@ -17,6 +17,8 @@ class Empresas extends BaseConfig
         'previsao_carregamento' => ['engepad', 'amplisign', 'demo'],
         // Contrato de administração e procuração com o texto do modelo do desktop (Ingá Empreendimentos)
         'contrato_adm_modelos' => ['ingaempreendimentos'],
+        // Cadastro de clientes > seção "Produção" (gestão de fotos do desktop): Zangraf; demo para os prints da wiki
+        'cliente_producao_fotos' => ['zangraf_xkey', 'demo'],
     ];
 
     /**
@@ -36,6 +38,10 @@ class Empresas extends BaseConfig
         'contrato_adm_modelos' => [
             'nome' => 'Contrato de administração e procuração',
             'descricao' => 'Imprime o instrumento de contrato de administração e a procuração do proprietário com o texto próprio da imobiliária.',
+        ],
+        'cliente_producao_fotos' => [
+            'nome' => 'Produção de fotos no cadastro de clientes',
+            'descricao' => 'Seção "Produção" no cadastro de clientes: gestão de fotos, distribuição automática, envio por FTP, padronização dos nomes e correção automática dos arquivos.',
         ],
     ];
 }

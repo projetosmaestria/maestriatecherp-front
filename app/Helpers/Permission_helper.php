@@ -163,6 +163,8 @@ if (!function_exists('permissoes_grupos')) {
                 'objeto' => 'clientes',
                 'funcoes' => [
                     '06' => ['alterar os contatos de clientes', 'Contatos'],
+                    '12' => ['alterar os descontos especiais de produtos do cliente', 'Descontos especiais para produtos'],
+                    '23' => ['alterar os avalistas de clientes', 'Avalistas'],
                     '10' => ['consultar os históricos do cliente', 'Consultar observações'],
                     '11' => ['ver os produtos comprados pelo cliente', 'Produtos comprados por este cliente'],
                     '16' => ['ver os serviços comprados pelo cliente', 'Serviços comprados por este cliente'],
@@ -173,9 +175,13 @@ if (!function_exists('permissoes_grupos')) {
                     '14' => ['alterar o vendedor de clientes', 'Alterar vendedor'],
                     '15' => ['alterar o CPF/CNPJ de clientes', 'Alterar CPF/CNPJ'],
                     '21' => ['alterar o limite de crédito de clientes', 'Alterar Limite de Crédito'],
+                    '25' => ['alterar a data de recadastro de clientes', 'Editar Data de Recadastro'],
+                    '37' => ['alterar o % de desconto adicional financeiro de clientes', '% de desconto (Adicional Financeiro)'],
                     '18' => ['ver clientes de outros vendedores', 'Ver clientes de outros vendedores'],
                     '22' => ['consultar detalhes de clientes de outros vendedores', 'Consultar detalhes de clientes de outros vendedores'],
                     '35' => ['alterar a rede/grupo de clientes', 'Alterar/Atualizar Redes/Grupos'],
+                    '13' => ['ver ou alterar os produtos que o cliente possui', 'Produtos que o cliente possui'],
+                    '34' => ['incluir, alterar ou remover anexos de clientes', 'Alterar/Atualizar Anexos'],
                 ],
             ],
             '364' => [
