@@ -5,7 +5,7 @@
  *
  * Verificação: sempre que a lista é carregada (ao abrir o painel), a API confere em segundo plano quantas
  * versões faltam no banco de cada empresa; a empresa com o banco em dia aparece como "Banco atualizado" e não pode ser
- * marcada (nem a sem histórico de versões, que só o desktop atualiza). A atualização interrompe a verificação, e cada
+ * marcada (nem a com erro na verificação, nem a sem histórico de versões, que só o desktop atualiza). A atualização interrompe a verificação, e cada
  * empresa atualizada tem o resultado refeito.
  *
  * A API central atualiza um banco de cada vez; durante a atualização a lista mostra o andamento das marcadas. O painel
@@ -68,10 +68,16 @@
     const verificacao = () => (estado && estado.verificacao) || { situacao: "nenhuma", bancos: {} };
     const verificando = () => verificacao().situacao === "executando";
     const resultadoDe = (cnpj) => (verificacao().bancos || {})[cnpj] || null;
-    // Banco em dia ou sem histórico de versões (só o desktop atualiza): não dá para marcar
+    // Banco em dia, com erro na verificação (sem conexão, sem a tabela de versões...) ou sem histórico de versões (só o
+    // desktop atualiza): não dá para marcar. A verificação refeita ao abrir o painel libera a empresa quando o erro some
+    const BLOQUEADAS = {
+        em_dia: "Banco atualizado: não há versão pendente",
+        erro: "Erro na verificação do banco: resolva o erro e abra o painel de novo para conferir",
+        sem_historico: "Sem histórico de versões: atualize pelo desktop",
+    };
     const podeMarcar = (cnpj) => {
         const v = resultadoDe(cnpj);
-        return !(v && (v.situacao === "em_dia" || v.situacao === "sem_historico"));
+        return !(v && BLOQUEADAS[v.situacao]);
     };
 
     async function chamar(url, metodo = "GET", corpo = null) {
@@ -161,7 +167,7 @@
 
         if (!s || s.situacao === "nenhuma") {
             $("atbResumo").innerHTML = "Marque ao lado as empresas que vão ter o banco de dados atualizado (ou <strong>Marcar todas</strong>) "
-                + "e clique em <strong>Atualizar banco de dados</strong>. As empresas com o banco atualizado não podem ser marcadas."
+                + "e clique em <strong>Atualizar banco de dados</strong>. As empresas com o banco atualizado ou com erro não podem ser marcadas."
                 + textoVerificacao();
             $("atbBarra").hidden = true;
             $("atbAgora").hidden = true;
@@ -249,7 +255,7 @@
     }
 
     function desenharEmpresas() {
-        // Empresa que ficou em dia (ou sem histórico) deixa de estar marcada
+        // Empresa que ficou em dia, com erro ou sem histórico deixa de estar marcada
         [...marcadas].forEach((c) => { if (!podeMarcar(c)) marcadas.delete(c); });
         const lista = visiveis();
         const modoMarcar = !executando();
@@ -264,7 +270,7 @@
                     <div class="atb-item-topo"><strong>${esc(e.nome)}</strong>${selo(nome, tipo)}</div>
                     <div class="atb-item-info">${info}</div>${detalhe ? `<div class="atb-item-detalhe">${detalhe}</div>` : ""}</li>`;
             }
-            const titulo = e.habilitada ? "" : ` title="${e.grupo === "feitas" ? "Banco atualizado: não há versão pendente" : "Sem histórico de versões: atualize pelo desktop"}"`;
+            const titulo = e.habilitada ? "" : ` title="${esc(BLOQUEADAS[(resultadoDe(e.cnpj) || {}).situacao] || "")}"`;
             return `<li class="atb-marcavel${e.habilitada ? "" : " atb-desabilitada"}"${titulo}><label>
                 <input type="checkbox" data-cnpj="${esc(e.cnpj)}" ${marcadas.has(e.cnpj) ? "checked" : ""} ${e.habilitada ? "" : "disabled"}>
                 <div class="atb-item-dados"><div class="atb-item-topo"><strong>${esc(e.nome)}</strong>${e.selo}</div>
