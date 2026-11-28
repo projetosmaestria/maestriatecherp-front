@@ -37,8 +37,11 @@ function desenhar(c, p) {
     $("#pc_titulo").text(`Posição de ${nome}`);
     $("#pc_subtitulo").text([c.nome !== nome ? c.nome : "", `cód. ${c.codigo}`, c.vendedor ? `vendedor ${c.vendedor}` : "", c.cidade ? `${c.cidade}/${c.estado}` : ""].filter(Boolean).join(" · "));
 
-    const f = c.financeiro;
-    const compras = c.compras;
+    // Movimento (última compra, financeiro) da posição, que só conta as empresas liberadas ao usuário; as permissões
+    // (477.01/477.02 e Contas a receber) vêm do resumo, com a mensagem do caminho de liberação
+    const f = c.financeiro.bloqueado || p.financeiro.bloqueado ? { bloqueado: true, mensagem: c.financeiro.mensagem || "Você não tem permissão para consultar o contas a receber." } : p.financeiro;
+    const compras = c.compras.bloqueado ? c.compras : { ultima: p.ultima_compra?.data || null, valor_ultima: p.ultima_compra?.valor || 0 };
+    $("#pc_filiais").toggleClass("d-none", !Array.isArray(p.filiais));
     $("#pc_kpis").html([
         kpi("fa-shopping-cart", "Compras em 12 meses", moeda(p.compras_12_meses.valor), `${p.compras_12_meses.notas} nota(s) · ticket ${moeda(p.compras_12_meses.ticket)}`),
         compras.bloqueado ? kpiBloqueado("fa-calendar-check", "Última compra", compras.mensagem)
@@ -69,9 +72,9 @@ function desenhar(c, p) {
     }).join(""));
     $("#pc_aberto").on("click", "[data-atalho]", function (e) { e.preventDefault(); abrirFiltrado(c, $(this).data("atalho")); });
 
-    $("#pc_produtos").html(p.produtos.length ? `<table class="table table-sm grid-padrao pc-tabela mb-0"><thead><tr><th>Produto</th><th class="text-right">Quantidade</th><th class="text-right">Total</th><th>Última</th></tr></thead><tbody>
+    $("#pc_produtos").html(p.produtos.length ? `<table class="table table-sm grid-padrao pc-tabela pc-cartoes mb-0"><thead><tr><th>Produto</th><th class="text-right">Quantidade</th><th class="text-right">Total</th><th>Última</th></tr></thead><tbody>
         ${p.produtos.map((x) => `<tr><td><div class="grid-titulo">${escapar(x.descricao)}</div><div class="grid-subtitulo">Cód. ${x.produto}</div></td>
-            <td class="text-right grid-numero">${Number(x.quantidade).toLocaleString("pt-BR", { maximumFractionDigits: 3 })}${x.unidade ? " " + escapar(x.unidade) : ""}</td><td class="text-right grid-numero">${moeda(x.valor)}</td><td>${dataBr(x.ultima)}</td></tr>`).join("")}</tbody></table>`
+            <td class="text-right grid-numero" data-rotulo="Quantidade">${Number(x.quantidade).toLocaleString("pt-BR", { maximumFractionDigits: 3 })}${x.unidade ? " " + escapar(x.unidade) : ""}</td><td class="text-right grid-numero" data-rotulo="Total">${moeda(x.valor)}</td><td data-rotulo="Última">${dataBr(x.ultima)}</td></tr>`).join("")}</tbody></table>`
         : '<p class="text-muted p-3 mb-0">Nenhuma compra nos últimos 12 meses.</p>');
     $("#pc_notas").html(p.notas.length ? `<table class="table table-sm grid-padrao pc-tabela mb-0"><thead><tr><th>Nota</th><th>Data</th><th class="text-right">Valor</th></tr></thead><tbody>
         ${p.notas.map((x) => `<tr><td><a href="${base()}/financial/billings/view/${x.codigo}">NF ${escapar(x.numero)}${x.serie ? ` · ${escapar(x.serie)}` : ""}</a></td><td>${dataBr(x.data)}</td><td class="text-right grid-numero">${moeda(x.valor)}</td></tr>`).join("")}</tbody></table>`
