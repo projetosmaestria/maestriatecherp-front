@@ -2,6 +2,7 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { escapar, moeda, qtd, qtdUnidade, dataBr, base, itensMenu as montarItens, janela, consultar, falhou, tabela, listaPaginada, abrirTelaFiltrada, condicaoEm } from "../../../helpers/acoes_registro.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { abrirEstruturaProduto, abrirOndeUsado } from "./estrutura.js";
+import { abrirTrocaComponente } from "./troca_componente.js";
 
 /*
  * Menu "Mais ações" do produto (linha da listagem e prévia), com as ações do menu de contexto da consulta de
@@ -44,6 +45,7 @@ const GRUPOS = [
     ]],
     ["Ações", [
         ["duplicar", "fa-clone", "Duplicar produto"],
+        ["troca_componente", "fa-exchange-alt", "Alterar item na engenharia"],
         ["magento2", "fa-store", "Enviar à loja Magento 2"],
     ]],
 ];
@@ -315,6 +317,7 @@ export function ligarAcoesProduto({ rotulos = {}, acoes = {} } = {}) {
             case "icms": case "ipi": regras(p, acao); break;
             case "movimentacao": movimentacao(p); break;
             case "duplicar": duplicar(p); break;
+            case "troca_componente": abrirTrocaComponente(p); break;
             case "estrutura": abrirEstruturaProduto(p, { avisoRelatorios: avisoPermissao("relatorios") }); break;
             case "onde_usado": abrirOndeUsado(p); break;
             case "historico": historico(p); break;
