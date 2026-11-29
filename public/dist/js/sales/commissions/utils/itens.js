@@ -6,7 +6,9 @@ import { avisoPermissao } from "../../../helpers/permissao.js";
  * Comissões por item (desktop: Gerenciador de comissão > "Comissões dos produtos/serviços" e "... s/Pedido"), um modal
  * com as abas Produtos e Serviços. GET /comissao_gerenciador/:id/itens traz os itens, a origem (faturamento ou pedido,
  * pela própria comissão), os limites, as comissões a pagar que mudam e a diferença de hoje; PUT grava (072.03 + 072.04).
- * Edição manual do % ou do valor de cada item, sem recalcular pela regra. A API confere tudo de novo (limites, pagamento
+ * Edição manual do % ou do valor de cada item, ou "Recalcular pela regra" (GET .../itens/regra: a regra de hoje, a base, o %
+ * e a comissão antes e depois, calculados pela API como o Gerador de comissões; confirmar grava pelo mesmo PUT com
+ * regra = true, e a API calcula de novo e confere com o que foi mostrado). A API confere tudo de novo (limites, pagamento
  * gerado, comissões afetadas). Comissão por parcela com os itens só da nota inteira: o novo total vai para as parcelas sem
  * pagamento gerado, na proporção da base (a janela mostra cada parcela, hoje e depois; as pagas ficam como estão).
  * Sem a 072.03 o botão "Gravar itens" aparece e o clique mostra o "Acesso Negado" (regra das telas: nunca ocultar).
@@ -38,6 +40,7 @@ function janela(subtitulo) {
                     <div class="modal-body"><div class="text-muted"><span class="spinner-border spinner-border-sm mr-2"></span>Carregando…</div></div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-light border" data-dismiss="modal">Fechar</button>
+                        <button type="button" class="btn btn-outline-secondary btn-recalcular-regra d-none"><i class="fas fa-calculator mr-1"></i>Recalcular pela regra</button>
                         <button type="button" class="btn btn-primary btn-gravar-itens d-none"><i class="fas fa-check mr-1"></i>Gravar itens</button>
                     </div>
                 </div>
@@ -163,6 +166,85 @@ function atualizarTotais($m) {
     return ok;
 }
 
+const setaValor = (antes, depois, fmt) => (Math.abs(Number(antes) - Number(depois)) < 0.005
+    ? `<span class="grid-numero">${fmt(depois)}</span>`
+    : `<span class="text-muted grid-numero"><s>${fmt(antes)}</s></span><br><b class="grid-numero">${fmt(depois)}</b>`);
+const pct = (v) => `${numeroBr(v)}%`;
+
+/** Tabela do antes e depois de uma aba (produtos ou serviços) do recálculo pela regra. */
+function tabelaRecalculo(titulo, itens, tot) {
+    if (!itens.length) return "";
+    const linhas = itens.map((i) => {
+        const regra = i.sem_calculo ? '<span class="text-muted">sem cálculo (fica como está)</span>'
+            : i.regra ? `<span class="badge badge-light border">${escapar(i.regra.codigo)}</span> ${escapar(i.regra.descricao || "")}`
+                : `<span class="text-muted">${i.bloqueio ? "item sem comissão na transação" : "nenhuma regra"}</span>`;
+        const selos = [i.empate ? '<span class="badge badge-warning">empate de regras</span>' : "", i.faixa ? '<span class="badge badge-info">faixa de valores</span>' : "", i.credito ? '<span class="badge badge-secondary">crédito ao cliente</span>' : ""].filter(Boolean).join(" ");
+        return `<tr class="${i.mudou ? "" : "text-muted"}">
+            <td><span class="grid-titulo">${escapar(i.descricao || `${i.tipo_texto} ${i.sequencia}`)}</span><div class="grid-subtitulo">item ${escapar(i.sequencia)}${i.pedido ? ` · pedido ${escapar(i.pedido)}` : ""} · ${regra} ${selos}<span class="d-sm-none"> · ${pct(i.antes.percentual)} → <b>${pct(i.depois.percentual)}</b></span></div></td>
+            <td class="text-right text-nowrap">${setaValor(i.antes.base, i.depois.base, moeda)}</td>
+            <td class="text-right text-nowrap d-none d-sm-table-cell">${setaValor(i.antes.percentual, i.depois.percentual, pct)}</td>
+            <td class="text-right text-nowrap">${setaValor(i.antes.comissao, i.depois.comissao, moeda)}</td>
+        </tr>`;
+    }).join("");
+    return `<h6 class="mt-2 mb-1 text-left">${titulo}</h6><div class="table-responsive"><table class="table table-sm grid-padrao mb-1 text-left">
+        <thead><tr><th>Item e regra de hoje</th><th class="text-right">Base</th><th class="text-right d-none d-sm-table-cell">%</th><th class="text-right">Comissão</th></tr></thead>
+        <tbody>${linhas}</tbody>
+        <tfoot><tr><th>Total</th><th class="text-right text-nowrap">${setaValor(tot.base_antes, tot.base_depois, moeda)}</th><th class="d-none d-sm-table-cell"></th><th class="text-right text-nowrap">${setaValor(tot.comissao_antes, tot.comissao_depois, moeda)}</th></tr></tfoot>
+    </table></div>`;
+}
+
+/*
+ * "Recalcular pela regra": mostra o antes e o depois de cada item (regra de hoje, base, % e comissão), os avisos (faixa
+ * de valores, empate de regras, crédito) e grava pelo PUT com regra = true. A API calcula de novo na gravação e, se o
+ * resultado mudou desde a tela (regra ou cadastro alterados), responde 409.
+ */
+async function recalcularPelaRegra($m, codigo, d, aoConcluir) {
+    const $b = $m.find(".btn-recalcular-regra").prop("disabled", true);
+    const r = await api_requisicao("GET", `/comissao_gerenciador/${encodeURIComponent(codigo)}/itens/regra`);
+    $b.prop("disabled", false);
+    if (!r.ok) {
+        if (r.status === 403) return avisarErroApi(r, "Não foi possível recalcular pela regra");
+        return Swal.fire({ icon: "warning", title: "Não foi possível recalcular pela regra", html: escapar(r.mensagem || "Tente novamente.") });
+    }
+    const rc = r.dados.recalculo;
+    if (!rc.aplicavel) return Swal.fire({ icon: "info", title: "Recalcular pela regra", html: escapar(rc.motivo || "O cálculo pela regra não se aplica a esta comissão.") });
+    const produtos = rc.itens.filter((i) => i.tipo === "P");
+    const servicos = rc.itens.filter((i) => i.tipo === "S");
+    const avisos = rc.avisos.map((a) => `<div class="alert alert-warning small text-left mb-2">${escapar(a.texto)}</div>`).join("");
+    const erros = rc.erros && rc.erros.length ? `<div class="alert alert-danger small text-left mb-2"><b>A gravação seria recusada:</b><ul class="mb-0 pl-3">${rc.erros.map((e) => `<li>${escapar(e)}</li>`).join("")}</ul></div>` : "";
+    const outras = (r.dados.alvos || []).filter((c) => Number(c.codigo) !== Number(d.codigo));
+    const extra = [
+        outras.length ? `Também ${outras.length === 1 ? "muda a comissão de outra nota ou parcela" : `mudam ${outras.length} comissões de outras notas ou parcelas`} (listadas na janela).` : "",
+        r.dados.diferenca ? `A comissão de hoje (${moeda(r.dados.diferenca.comissao_atual)}) passa a ser a soma dos itens recalculados.` : "",
+    ].filter(Boolean).map((t) => `<p class="small text-left mb-1">${escapar(t)}</p>`).join("");
+    const podeGravar = rc.muda && !(rc.erros && rc.erros.length) && r.dados.editavel;
+    const c = await Swal.fire({
+        title: "Recalcular pela regra", width: "64rem",
+        html: `<p class="small text-left mb-2">Calculado como o Gerador de comissões do SAX desktop, com as regras de comissão, os parâmetros e os cadastros de hoje. Os itens em cinza não mudam.</p>
+            ${avisos}${erros}${tabelaRecalculo("Produtos", produtos, rc.totais.produtos)}${tabelaRecalculo("Serviços", servicos, rc.totais.servicos)}${extra}
+            ${rc.muda ? "" : '<p class="small text-left mb-0"><b>Nada muda:</b> os itens já estão como a regra de hoje.</p>'}`,
+        showCancelButton: true, showConfirmButton: podeGravar, confirmButtonText: "Gravar pela regra", cancelButtonText: podeGravar ? "Voltar" : "Fechar",
+        confirmButtonColor: "#375265", focusCancel: true,
+    });
+    if (!c.isConfirmed) return undefined;
+    const esperado = rc.itens.filter((i) => !i.sem_calculo).map((i) => ({ chave: i.chave, base: i.depois.base, comissao: i.depois.comissao }));
+    const g = await api_requisicao("PUT", `/comissao_gerenciador/${encodeURIComponent(codigo)}/itens`, {
+        regra: true, esperado, confirmar: (r.dados.alvos || []).map((x) => x.codigo), confirmar_diferenca: !!r.dados.diferenca,
+    });
+    if (!g.ok) {
+        if (g.status === 403) return avisarErroApi(g, "Não foi possível gravar pela regra");
+        const lista = g.dados && Array.isArray(g.dados.erros) ? g.dados.erros : [];
+        return Swal.fire({
+            icon: "warning", title: "Não foi possível gravar pela regra",
+            html: lista.length > 1 ? `<ul class="text-left small mb-0">${lista.map((e) => `<li>${escapar(e)}</li>`).join("")}</ul>` : String(g.mensagem || "Tente novamente.").split("<br>").map(escapar).join("<br>"),
+        });
+    }
+    $m.modal("hide");
+    toastr["success"](g.dados.message || "Itens recalculados pela regra.");
+    if (aoConcluir) aoConcluir();
+    return undefined;
+}
+
 export async function abrirItens(codigo, { aoConcluir, subtitulo } = {}) {
     const aviso = avisoPermissao("itens");
     if (aviso) return Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
@@ -208,13 +290,14 @@ export async function abrirItens(codigo, { aoConcluir, subtitulo } = {}) {
             ${painelAba("produtos", d.produtos, d.limites.produtos, d, editar, d.produtos.length || !d.servicos.length)}
             ${painelAba("servicos", d.servicos, d.limites.servicos, d, editar, !d.produtos.length && d.servicos.length)}
         </div>
-        ${editar ? '<p class="ajuda mb-0">Informe o % ou o valor de cada item (um recalcula o outro). Os valores não são recalculados pela regra de comissão. O % vai até 100 e o valor até a base do item.</p>' : ""}` : ""}`);
+        ${editar ? '<p class="ajuda mb-0">Informe o % ou o valor de cada item (um recalcula o outro). O % vai até 100 e o valor até a base do item. "Recalcular pela regra" mostra a base, o % e a comissão que a regra de comissão de hoje dá para cada item, antes de gravar.</p>' : ""}` : ""}`);
     atualizarTotais($m);
     atualizarParcelas($m, d);
     if (editar) {
-        $m.find(".btn-gravar-itens").removeClass("d-none");
-        if (avisoGravar) $m.find(".btn-gravar-itens").attr("data-sem-permissao", avisoGravar);
+        $m.find(".btn-gravar-itens, .btn-recalcular-regra").removeClass("d-none");
+        if (avisoGravar) $m.find(".btn-gravar-itens, .btn-recalcular-regra").attr("data-sem-permissao", avisoGravar);
     }
+    $m.on("click", ".btn-recalcular-regra:not([data-sem-permissao])", () => recalcularPelaRegra($m, codigo, d, aoConcluir));
 
     // % ↔ valor
     $m.on("input", ".it-pct", function () {

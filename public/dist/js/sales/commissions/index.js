@@ -306,7 +306,8 @@ $(async function () {
 
 /*
  * Opções do relatório em PDF e da planilha (como o Relatório de comissões do SAX desktop): produtos e serviços de cada
- * comissão (072.06 com os dados restritos; na planilha, a aba "Itens"), uma página por vendedor e a coluna da parcela
+ * comissão (072.06 com os dados restritos; na planilha, a aba "Itens") e, com eles, a regra de comissão de hoje em cada
+ * item ("Exibir regra" do desktop, calculada pela API), uma página por vendedor e a coluna da parcela
  * (só PDF), clientes de atacado ou de varejo e "Contas a receber do vendedor" (títulos dos clientes com o CPF do
  * vendedor, com a situação e os períodos do desktop; 072.04 + 102.01: sem elas a opção aparece e avisa). O CSV sai
  * direto. Devolve os parâmetros ou null (cancelado).
@@ -327,6 +328,7 @@ async function opcoesExportacao(formato) {
         title: pdf ? "Relatório de comissões" : "Planilha das comissões",
         html: `<div class="text-left">
             ${itens ? caixa("ex_itens", pdf ? "Listar os produtos e serviços de cada comissão" : "Incluir a aba \"Itens\" (produtos e serviços de cada comissão)", pdf) : ""}
+            ${itens ? `<div id="ex_regra_bloco" class="ml-4">${caixa("ex_regra", "Exibir a regra de comissão de hoje em cada item", false, "A regra e o % que o cálculo aplica hoje (como o Gerador de comissões), ao lado do que está gravado. Deixa o relatório mais lento.")}</div>` : ""}
             ${pdf ? caixa("ex_pagina", "Uma página por vendedor", false) : ""}
             ${pdf ? caixa("ex_parcela", "Mostrar o nº da parcela", true) : ""}
             <label for="ex_atacado" class="mt-1">Clientes</label>
@@ -345,6 +347,14 @@ async function opcoesExportacao(formato) {
             </div>
         </div>`,
         didOpen: () => {
+            // A regra vale só com os itens listados
+            const regraConformeItens = () => {
+                const com = $("#ex_itens").is(":checked");
+                $("#ex_regra").prop("disabled", !com);
+                if (!com) $("#ex_regra").prop("checked", false);
+            };
+            $("#ex_itens").on("change", regraConformeItens);
+            regraConformeItens();
             $("#ex_receber").on("change", function () {
                 $("#ex_receber_opcoes").toggleClass("d-none", !this.checked);
                 // Sem a 072.04 ou a 102.01 a opção continua visível: marcar mostra o aviso com o caminho da liberação
@@ -357,6 +367,7 @@ async function opcoesExportacao(formato) {
         preConfirm: () => {
             const o = {};
             if (itens && $("#ex_itens").is(":checked")) o.com_itens = "1";
+            if (itens && $("#ex_itens").is(":checked") && $("#ex_regra").is(":checked")) o.exibir_regra = "1";
             if (pdf && $("#ex_pagina").is(":checked")) o.pagina_vendedor = "1";
             if (pdf) o.mostrar_parcela = $("#ex_parcela").is(":checked") ? "1" : "0";
             const av = $("#ex_atacado").val();
