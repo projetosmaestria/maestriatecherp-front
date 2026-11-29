@@ -1106,6 +1106,14 @@ if (!function_exists('permissoes_grupos')) {
                     '04' => ['separar pedidos fora dos status disponíveis para separação', 'Separar pedido fora dos status disponíveis'],
                 ],
             ],
+            // Vendas > Relatórios gerenciais > Pedidos por produto (desktop PedidosProduto.pas; só a função Acessar)
+            '026' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Relatório Gerencial &gt; 026 - Relatório de pedidos por produto',
+                'objeto' => 'o relatório de pedidos por produto',
+                'funcoes' => [
+                    '01' => ['consultar e exportar o relatório de pedidos por produto', 'Acessar'],
+                ],
+            ],
             // Vendas > Relatórios gerenciais > Ocorrências da separação (log da aplicação SAX Separação)
             '1017' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Relatório Gerencial &gt; 1017 - Ocorrências da separação',
