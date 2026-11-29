@@ -64,6 +64,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('orders_by_product', 'Orders_by_product::index');
         $routes->get('orders_by_product/exportar/(:alpha)', 'Orders_by_product::exportar/$1');
 
+        // Relatórios gerenciais > Produtos locados (API /produtos_locados; desktop RelProdutosLocados.pas, permissão 1042)
+        $routes->get('rented_products', 'Rented_products::index');
+        $routes->get('rented_products/exportar/(:alpha)', 'Rented_products::exportar/$1');
+
         $routes->get('mdfe', 'Mdfe::index');
         $routes->get('mdfe/view/(:num)', 'Mdfe::view/$1');
         $routes->get('mdfe/exportar/(:alpha)', 'Mdfe::exportar/$1');

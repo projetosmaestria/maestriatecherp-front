@@ -102,6 +102,7 @@ const ROTAS = [
   { rota: 'sales/separation_occurrences', modulo: 1, nome: 'Ocorrências da separação' },
   { rota: 'sales/delivery_occurrences', modulo: 1, nome: 'Ocorrências de entrega' },
   { rota: 'sales/orders_by_product', modulo: 1, nome: 'Pedidos por produto' },
+  { rota: 'sales/rented_products', modulo: 1, nome: 'Produtos locados' },
 
   // ---- Módulo 2 · Compra e Estoque ----
   { rota: 'purchase/additional_margins', modulo: 2, nome: 'Margens adicionais' },

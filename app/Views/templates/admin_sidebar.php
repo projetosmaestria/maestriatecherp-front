@@ -1009,7 +1009,7 @@
 					<p>Ocorrências de entrega</p>
 				</a>
 			</li>
-			<?php $menu_relatorios_vendas_open = in_array($controller, ["\App\Controllers\Sales\Separation_occurrences", "\App\Controllers\General\Cte_report", "\App\Controllers\General\Mdfe_report", "\App\Controllers\Sales\Orders_by_product"], true); ?>
+			<?php $menu_relatorios_vendas_open = in_array($controller, ["\App\Controllers\Sales\Separation_occurrences", "\App\Controllers\General\Cte_report", "\App\Controllers\General\Mdfe_report", "\App\Controllers\Sales\Orders_by_product", "\App\Controllers\Sales\Rented_products"], true); ?>
 			<li class="nav-item <?= $menu_relatorios_vendas_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_relatorios_vendas_open ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-chart-bar"></i>
@@ -1041,6 +1041,12 @@
 						<a <?= bloqueio_permissao('026.01') ?> href="<?= base_url('sales/orders_by_product') ?>" class="nav-link <?= ($controller == "\App\Controllers\Sales\Orders_by_product") ? 'active' : '' ?>">
 							<i class="fas fa-boxes nav-icon"></i>
 							<p>Pedidos por produto</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1042.01') ?> href="<?= base_url('sales/rented_products') ?>" class="nav-link <?= ($controller == "\App\Controllers\Sales\Rented_products") ? 'active' : '' ?>">
+							<i class="fas fa-people-carry nav-icon"></i>
+							<p>Produtos locados</p>
 						</a>
 					</li>
 				</ul>
