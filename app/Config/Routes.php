@@ -681,6 +681,13 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('billings', 'Billings::index');
         $routes->get('billings/view/(:num)', 'Billings::view/$1');
         $routes->get('billings/exportar/(:alpha)', 'Billings::exportar/$1');
+        // Gerenciador de faturamentos: PDFs, e-mail do faturamento não fiscal e informações fiscais (Billing_documents)
+        $routes->get('billing_documents/faturamento/(:num)', 'Billing_documents::faturamento/$1');
+        $routes->get('billing_documents/declaracao/(:num)', 'Billing_documents::declaracao/$1');
+        $routes->get('billing_documents/remessa/(:num)', 'Billing_documents::remessa/$1');
+        $routes->get('billing_documents/envio/(:num)', 'Billing_documents::envio/$1');
+        $routes->post('billing_documents/email/(:num)', 'Billing_documents::email/$1');
+        $routes->get('billing_documents/exportar/fiscais/(:alpha)', 'Billing_documents::exportar/$1');
         $routes->get('billings/type_note', 'Billings::type_note');
         $routes->get('billings/entry_note', 'Billings::entry_note');
         $routes->get('billings/exit_note', 'Billings::exit_note');

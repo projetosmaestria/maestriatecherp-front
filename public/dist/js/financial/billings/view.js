@@ -5,6 +5,8 @@ import { Transmitir } from "./transmitir.js";
 import { abrirGeracaoEtiquetas } from "../../helpers/etiquetas.js";
 import { SITUACOES_NFE } from "./utils/listagem.js";
 import { lerExif } from "../../helpers/exif.js";
+import { itensMenu, lembrar, ligarAcoesFaturamento } from "./utils/acoes.js";
+import { alterarCfopItem, alterarCustoItem, abrirDestino } from "./utils/alteracoes.js";
 
 /*
  * Financeiro > Gerenciador de faturamentos > visualização: cabeçalho, itens, resumo, parcelas com a
@@ -116,19 +118,55 @@ function quantidadeItem(i) {
     return `${numero(i.quantidade, 4)}${i.unidade ? " " + escapar(i.unidade) : ""}${base}`;
 }
 
+// Lotes/séries do item (033.14; sem a permissão a API devolve lotes: null e o aviso em lotes_bloqueado)
+function lotesItem(i) {
+    if (!Array.isArray(i.lotes) || !i.lotes.length) return i.lotes === null ? '<div class="grid-subtitulo"><i class="fas fa-lock" aria-hidden="true"></i> lotes/séries</div>' : "";
+    return `<div class="grid-subtitulo">${i.lotes.map((l) => [l.lote ? `lote ${escapar(l.lote)}` : "", l.serie ? `série ${escapar(l.serie)}` : "",
+        l.validade ? `val. ${data(l.validade)}` : "", `${numero(l.quantidade, 4)}`].filter(Boolean).join(" ")).join(" · ")}</div>`;
+}
+
+// Menu do item: CFOP (033.15 produto / 033.16 serviço) e custo (033.16); bloqueados na API com a NF-e autorizada
+function menuItem(tipo, i) {
+    return `<div class="btn-group">
+        <button type="button" class="btn btn-sm btn-light border dropdown-toggle" data-toggle="dropdown" data-boundary="window" aria-expanded="false" title="Ações do item"><span class="sr-only">Ações do item</span></button>
+        <div class="dropdown-menu dropdown-menu-right">
+            <a class="dropdown-item rf-item" href="#" data-acao="cfop" data-tipo="${tipo}" data-item="${escapar(i.item)}"><i class="fas fa-exchange-alt fa-fw mr-2 text-muted"></i>Alterar o CFOP</a>
+            <a class="dropdown-item rf-item" href="#" data-acao="custo" data-tipo="${tipo}" data-item="${escapar(i.item)}"><i class="fas fa-coins fa-fw mr-2 text-muted"></i>Alterar o custo</a>
+        </div></div>`;
+}
+
 function preencherItens(itens) {
     const lista = Array.isArray(itens) ? itens : [];
     $("#itens_total").text(lista.length ? `· ${lista.length} ${lista.length === 1 ? "item" : "itens"}` : "");
     $("#tabela_itens tbody").html(lista.length ? lista.map((i) => `
         <tr>
             <td class="grid-numero">${escapar(i.item)}</td>
-            <td><div class="grid-titulo">${escapar(i.descricao || "Produto " + i.produto_id)}</div><div class="grid-subtitulo">cód. ${escapar(i.produto_id)}${i.unidade ? " · " + escapar(i.unidade) : ""}<span class="d-sm-none"> · ${numero(i.quantidade)} × ${moeda(i.valor_unitario)}</span></div></td>
+            <td><div class="grid-titulo">${escapar(i.descricao || "Produto " + i.produto_id)}</div><div class="grid-subtitulo">cód. ${escapar(i.produto_id)}${i.unidade ? " · " + escapar(i.unidade) : ""}<span class="d-sm-none"> · ${numero(i.quantidade)} × ${moeda(i.valor_unitario)}</span></div>${lotesItem(i)}</td>
             <td class="grid-numero d-none d-md-table-cell">${escapar(i.cfop || "")}</td>
             <td class="text-right grid-numero">${quantidadeItem(i)}</td>
             <td class="text-right grid-numero d-none d-sm-table-cell">${moeda(i.valor_unitario)}</td>
             <td class="text-right grid-numero d-none d-md-table-cell">${parseFloat(i.valor_desconto) ? moeda(i.valor_desconto) : "—"}</td>
             <td class="text-right grid-numero font-weight-bold">${moeda(i.total)}</td>
-        </tr>`).join("") : '<tr><td colspan="7" class="text-muted text-center">Nenhum item lançado nesta nota.</td></tr>');
+            <td class="text-right">${menuItem("P", i)}</td>
+        </tr>`).join("") : '<tr><td colspan="8" class="text-muted text-center">Nenhum item lançado nesta nota.</td></tr>');
+    const aviso = nota && nota.lotes_bloqueado;
+    $("#aviso_lotes").toggleClass("d-none", !aviso).html(aviso || "");
+}
+
+function preencherServicos(servicos) {
+    const lista = Array.isArray(servicos) ? servicos : [];
+    $("#card_servicos").toggleClass("d-none", !lista.length);
+    $("#servicos_total").text(lista.length ? `· ${lista.length}` : "");
+    $("#tabela_servicos tbody").html(lista.map((i) => `
+        <tr>
+            <td class="grid-numero">${escapar(i.item)}</td>
+            <td><div class="grid-titulo">${escapar(i.descricao)}</div>${i.complemento ? `<div class="grid-subtitulo">${escapar(i.complemento)}</div>` : ""}</td>
+            <td class="grid-numero d-none d-md-table-cell">${escapar(i.cfop || "")}</td>
+            <td class="text-right grid-numero">${numero(i.quantidade, 4)}</td>
+            <td class="text-right grid-numero d-none d-sm-table-cell">${moeda(i.valor_unitario)}</td>
+            <td class="text-right grid-numero font-weight-bold">${moeda(i.total)}</td>
+            <td class="text-right">${menuItem("S", i)}</td>
+        </tr>`).join(""));
 }
 
 function preencherResumo(n) {
@@ -192,6 +230,7 @@ function preencherParcelas(parcelas) {
                     <div>
                         <div class="grid-titulo">Parcela ${escapar(p.parcela)}${lista.length > 1 ? "/" + lista.length : ""} · <span class="grid-numero">${moeda(p.valor)}</span></div>
                         <div class="grid-subtitulo">Vencimento ${data(p.vencimento)} · doc. ${escapar(p.documento)} · título ${escapar(p.codigo)}</div>
+                        ${p.agrup_destino ? `<div class="grid-subtitulo">Agrupada em outro título · <a href="#" class="rf-destino" data-agrup="${escapar(p.agrup_destino)}">ver o destino</a></div>` : ""}
                     </div>
                     <div class="text-right">
                         <span class="badge badge-${s.cor}">${s.texto}</span>
@@ -405,7 +444,11 @@ async function carregar() {
     nota = resultado.dados;
     preencherCabecalho(nota);
     preencherItens(nota.itens);
+    preencherServicos(nota.servicos);
     preencherResumo(nota);
+    // Mais ações da barra: as mesmas da listagem (vendedores, dados, rastreamento, XML...)
+    lembrar({ ...nota, numero: nota.numero_nf, situacao_nfe: nota.situacao_nfe, tipo: nota.transacao_info && nota.transacao_info.ent_sai });
+    $("#menu_mais_acoes").html(itensMenu({ ...nota, numero: nota.numero_nf, tipo: nota.transacao_info && nota.transacao_info.ent_sai }));
     preencherParcelas(nota.parcelas);
     preencherWhatsapp(nota.whatsapp);
     preencherFotos(nota.fotos);
@@ -420,6 +463,27 @@ async function carregar() {
 
 $(function () {
     carregar();
+    ligarAcoesFaturamento();
+    // Depois de uma alteração pelo Mais ações ou pelos itens, recarrega a nota (e o histórico)
+    document.addEventListener("faturamento-alterado", () => carregar());
+
+    const itemDa = (tipo, numeroItem) => {
+        const lista = tipo === "S" ? nota.servicos : nota.itens;
+        const i = (lista || []).find((x) => String(x.item) === String(numeroItem)) || {};
+        return { ...i, item: numeroItem, tipo, descricao: i.descricao || "" };
+    };
+    const cfopsDaNota = () => [...(nota.itens || []), ...(nota.servicos || [])].map((x) => x.cfop);
+    $("#conteudo_nota").on("click", ".rf-item", function (e) {
+        e.preventDefault();
+        const item = itemDa($(this).data("tipo"), $(this).data("item"));
+        const aoMudar = () => document.dispatchEvent(new CustomEvent("faturamento-alterado", { detail: { codigo: nota.codigo } }));
+        if ($(this).data("acao") === "cfop") alterarCfopItem(nota.codigo, item, cfopsDaNota(), aoMudar);
+        else alterarCustoItem(nota.codigo, item, aoMudar);
+    });
+    $("#lista_parcelas").on("click", ".rf-destino", function (e) {
+        e.preventDefault();
+        abrirDestino(nota.codigo, $(this).data("agrup"), `NF ${nota.numero_nf}`);
+    });
     iniciarHistorico({ tabela: "cad_nf", registroId: $("#id").val() });
 
     $("#lista_parcelas").on("click", ".btn-aprovacao[data-codigo]", function () {

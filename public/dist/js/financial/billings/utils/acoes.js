@@ -1,6 +1,8 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { escapar, moeda, dataBr, base, itensMenu as montarItens, janela, tabela, abrirTelaFiltrada } from "../../../helpers/acoes_registro.js";
 import { abrirGeracaoEtiquetas } from "../../../helpers/etiquetas.js";
+import { abrirVendedores, abrirDados, abrirRastreamento, abrirAvaliacao, abrirChave } from "./alteracoes.js";
+import { abrirTributos, imprimirFaturamento, imprimirDeclaracao, imprimirRemessa, imprimirDeclaracaoEnvio, enviarFaturamentoEmail } from "./documentos.js";
 
 /*
  * Menu "Mais ações" do faturamento (linha da listagem e rodapé da prévia), com as ações do menu de contexto da
@@ -8,6 +10,8 @@ import { abrirGeracaoEtiquetas } from "../../../helpers/etiquetas.js";
  * e envio por e-mail. Sem a permissão o item aparece e o clique mostra o aviso (data-aviso-<ação> da .tela); a API
  * confere de novo (GET /faturamentos/:id/xml e POST /faturamentos/:id/email exigem 033.20).
  * O DANFE não tem gerador no SAX Web: continua sendo impresso pelo SAX desktop.
+ * Alterações (./alteracoes.js): vendedores, outros dados, rastreamento, avaliação e chave da NF-e. Depois de gravar, o
+ * evento "faturamento-alterado" (no document) avisa a tela para recarregar a grid ou a visualização.
  */
 
 const notas = new Map();
@@ -33,6 +37,22 @@ export function itensMenu(f) {
             ...(situacaoDa(f) === "C" ? [["xml-cancelamento", "fa-file-excel", "Baixar o XML do cancelamento"]] : []),
             ["email", "fa-envelope", "Enviar a NF-e por e-mail"],
             ...(entrada ? [] : [["whatsapp", "fab fa-whatsapp", "Enviar o XML pelo WhatsApp (XKEYchat)"]]),
+        ]],
+        // Impressos gerados pelo SAX Web (./documentos.js); o DANFE continua no SAX desktop
+        ["Impressos", [
+            ["imprimir", "fa-print", "Imprimir faturamento"],
+            ["declaracao", "fa-file-signature", "Declaração de isenção de CSLL e PIS/Pasep"],
+            ["remessa", "fa-dolly", "Formulário de remessa"],
+            ["envio", "fa-box", "Declaração de conteúdo (envio)"],
+            ["email-faturamento", "fa-paper-plane", "Enviar faturamento por e-mail"],
+        ]],
+        ["Tributos", [["tributos", "fa-percent", "Tributos do faturamento"], ["tributos-espelho", "fa-clone", "Tributos do faturamento espelho"]]],
+        ["Alterar", [
+            ["dados", "fa-edit", "Alterar outros dados"],
+            ["vendedores", "fa-user-tie", "Vendedores / compradores"],
+            ["rastreio", "fa-shipping-fast", "Código de rastreamento"],
+            ["avaliacao", "fa-star-half-alt", "Avaliação da nota"],
+            ...(situacaoDa(f) === "N" ? [["chave", "fa-key", "Chave da NF-e"]] : []),
         ]],
         // Etiquetas (Parâmetros > Configurações de etiquetas): DANFE simplificado, Correios...
         ["Etiquetas", [["etiquetas", "fa-tags", "Imprimir etiquetas"]]],
@@ -177,6 +197,12 @@ async function enviarWhatsapp(codigo) {
     toastr["success"](r.mensagem || r.dados.message || "Na fila de envio do XKEYchat.");
 }
 
+const tituloDe = (codigo) => {
+    const f = notas.get(String(codigo)) || {};
+    return `NF ${escapar(f.numero || f.numero_nf || codigo)}`;
+};
+const avisarMudanca = (codigo) => document.dispatchEvent(new CustomEvent("faturamento-alterado", { detail: { codigo } }));
+
 export function ligarAcoesFaturamento() {
     $(document).on("click", "[data-acao-faturamento]", function (e) {
         e.preventDefault();
@@ -191,6 +217,18 @@ export function ligarAcoesFaturamento() {
             case "email": enviarEmail(codigo); break;
             case "whatsapp": enviarWhatsapp(codigo); break;
             case "etiquetas": abrirGeracaoEtiquetas({ origem: "FATURAMENTO", ids: [codigo] }); break;
+            case "imprimir": imprimirFaturamento(codigo); break;
+            case "declaracao": imprimirDeclaracao(codigo); break;
+            case "remessa": imprimirRemessa(codigo); break;
+            case "envio": imprimirDeclaracaoEnvio(codigo); break;
+            case "email-faturamento": enviarFaturamentoEmail(codigo); break;
+            case "tributos": abrirTributos(codigo, false); break;
+            case "tributos-espelho": abrirTributos(codigo, true); break;
+            case "dados": abrirDados(codigo, tituloDe(codigo), () => avisarMudanca(codigo)); break;
+            case "vendedores": abrirVendedores(codigo, tituloDe(codigo), () => avisarMudanca(codigo)); break;
+            case "rastreio": abrirRastreamento(codigo, tituloDe(codigo), () => avisarMudanca(codigo)); break;
+            case "avaliacao": abrirAvaliacao(codigo, tituloDe(codigo)); break;
+            case "chave": abrirChave(codigo, tituloDe(codigo), (notas.get(String(codigo)) || {}).chave_nfe || "", () => avisarMudanca(codigo)); break;
             default: break;
         }
     });

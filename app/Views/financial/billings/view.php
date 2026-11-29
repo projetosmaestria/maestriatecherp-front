@@ -14,10 +14,19 @@
     </div>
 </div>
 
-<div class="content tela"
-     data-tipo=""
-     <?= bloqueio_permissao('115.16', 'data-aviso-aprovar') ?>
-     <?= bloqueio_permissao('032.01', 'data-aviso-fotos') ?>>
+<?php
+// Avisos das ações montadas no JS (itens, Mais ações): sem a permissão o botão aparece e o clique mostra o aviso
+$avisosAcoes = [
+    'aprovar' => '115.16', 'fotos' => '032.01', 'transmitir' => '033.20', 'xml' => '033.20', 'xml-cancelamento' => '033.20', 'email' => '033.20',
+    'pagar' => '115.01', 'vendedor-alterar' => '033.06', 'vendedor-excluir' => '033.13', 'chave' => '033.07',
+    'imprimir' => '033.02', 'declaracao' => '033.18', 'remessa' => '033.02', 'envio' => '033.02', 'email-faturamento' => '033.20',
+    'tributos' => '033.19', 'tributos-espelho' => '033.35', 'impostos-xml' => '033.44', 'exportar-fiscais' => '033.05',
+    'cfop-produto' => '033.15', 'cfop-servico' => '033.16', 'custo' => '033.16',
+];
+$atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bloqueio_permissao($codigos, 'data-aviso-' . $acao), array_keys($avisosAcoes), $avisosAcoes)));
+if (!(has_permission('112.01') || has_permission('033.11'))) $atributosAvisos .= ' ' . bloqueio_permissao('033.11', 'data-aviso-etiquetas');
+?>
+<div class="content tela" data-tipo="" <?= $atributosAvisos ?>>
     <div class="container-fluid">
         <input type="hidden" id="id" value="<?= esc($id) ?>">
 
@@ -82,6 +91,31 @@
                                     <th class="text-right d-none d-sm-table-cell">Unitário</th>
                                     <th class="text-right d-none d-md-table-cell">Desconto</th>
                                     <th class="text-right">Total</th>
+                                    <th class="text-right"><span class="sr-only">Ações do item</span></th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <div class="alert alert-light border small m-2 d-none" id="aviso_lotes"></div>
+                </div>
+            </div>
+
+            <!-- Serviços -->
+            <div class="card d-none" id="card_servicos">
+                <div class="card-header"><h2 class="card-title">Serviços <small class="text-muted" id="servicos_total"></small></h2></div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table grid-padrao mb-0" id="tabela_servicos">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Serviço</th>
+                                    <th class="d-none d-md-table-cell">CFOP</th>
+                                    <th class="text-right">Qtde.</th>
+                                    <th class="text-right d-none d-sm-table-cell">Unitário</th>
+                                    <th class="text-right">Total</th>
+                                    <th class="text-right"><span class="sr-only">Ações do serviço</span></th>
                                 </tr>
                             </thead>
                             <tbody></tbody>
@@ -151,6 +185,12 @@
             <button type="button" class="btn btn-outline-secondary" id="btn_etiquetas" <?= has_permission('112.01') || has_permission('033.11') ? '' : bloqueio_permissao('033.11') ?>>
                 <i class="fas fa-tags mr-1"></i> Etiquetas
             </button>
+            <div class="btn-group dropup">
+                <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false" id="btn_mais_acoes">
+                    <i class="fas fa-ellipsis-h mr-1"></i> Mais ações
+                </button>
+                <div class="dropdown-menu dropdown-menu-right menu-acoes-registro" id="menu_mais_acoes"></div>
+            </div>
             <button type="button" class="btn btn-primary d-none" id="btn_transmitir" data-toggle="modal" data-target="#modal-transmitir" <?= bloqueio_permissao('033.20') ?>>
                 <i class="fas fa-paper-plane mr-1"></i> Transmitir NF-e
             </button>

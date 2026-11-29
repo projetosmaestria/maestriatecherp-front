@@ -15,6 +15,10 @@ $avisoEtiquetas = has_permission('112.01') || has_permission('033.11') ? '' : bl
                 <button type="button" class="btn btn-outline-danger" <?= $pode_excluir ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao('033.09') ?>>
                     <i class="fas fa-trash-alt mr-1"></i> Excluir selecionados
                 </button>
+                <!-- Transmissão de NF-e/NFS-e em lote das notas marcadas (471.02 + 033.20) -->
+                <button type="button" class="btn btn-outline-secondary" id="btnTransmitirLote" <?= bloqueio_permissao(['471.02', '033.20']) ?> title="Transmitir as notas marcadas na grid, uma a uma">
+                    <i class="fas fa-paper-plane mr-1"></i> Transmitir
+                </button>
                 <button type="button" class="btn btn-outline-secondary" id="btnEtiquetas" <?= $avisoEtiquetas ?> title="Imprimir etiquetas das notas selecionadas (Parâmetros &gt; Configurações de etiquetas)">
                     <i class="fas fa-tags mr-1"></i> Etiquetas
                 </button>
@@ -27,6 +31,11 @@ $avisoEtiquetas = has_permission('112.01') || has_permission('033.11') ? '' : bl
                         <a class="dropdown-item btn-exportar" href="#" data-formato="xlsx"><i class="fas fa-file-excel text-success mr-2"></i>Planilha Excel (XLSX)</a>
                         <a class="dropdown-item btn-exportar" href="#" data-formato="csv"><i class="fas fa-file-csv text-secondary mr-2"></i>CSV</a>
                         <a class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
+                        <div class="dropdown-divider"></div>
+                        <h6 class="dropdown-header">Itens das notas filtradas</h6>
+                        <a class="dropdown-item" href="#" id="btnExportarFiscais"><i class="fas fa-file-invoice text-secondary mr-2"></i>Informações fiscais dos produtos</a>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item" href="#" id="btnImpostosXml"><i class="fas fa-file-import text-secondary mr-2"></i>Atualizar impostos via XML</a>
                     </div>
                 </div>
                 <a <?= bloqueio_permissao('032.01') ?> href="<?= base_url('financial/billings/entry_note') ?>" class="btn btn-primary">
@@ -41,6 +50,9 @@ $avisoEtiquetas = has_permission('112.01') || has_permission('033.11') ? '' : bl
 // Ações do menu "Mais ações" (linha e prévia): sem a permissão o item aparece e o clique mostra o aviso
 $avisosAcoes = [
     'transmitir' => '033.20', 'xml' => '033.20', 'xml-cancelamento' => '033.20', 'email' => '033.20', 'pagar' => '115.01',
+    'vendedor-alterar' => '033.06', 'vendedor-excluir' => '033.13', 'chave' => '033.07',
+    'imprimir' => '033.02', 'declaracao' => '033.18', 'remessa' => '033.02', 'envio' => '033.02', 'email-faturamento' => '033.20',
+    'tributos' => '033.19', 'tributos-espelho' => '033.35', 'impostos-xml' => '033.44', 'exportar-fiscais' => '033.05', 'transmitir-lote' => ['471.02', '033.20'],
 ];
 $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bloqueio_permissao($codigos, 'data-aviso-' . $acao), array_keys($avisosAcoes), $avisosAcoes)));
 if ($avisoEtiquetas !== '') $atributosAvisos .= ' ' . bloqueio_permissao('033.11', 'data-aviso-etiquetas');

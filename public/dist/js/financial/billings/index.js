@@ -9,6 +9,9 @@ import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalh
 import { carregarResumo, desenharResumo } from "./utils/detalhe.js";
 import { ligarAcoesFaturamento } from "./utils/acoes.js";
 import { abrirGeracaoEtiquetas } from "../../helpers/etiquetas.js";
+import { transmitirLote } from "./utils/alteracoes.js";
+import { exportarInformacoesFiscais, atualizarImpostosXml } from "./utils/documentos.js";
+import { avisoPermissao } from "../../helpers/permissao.js";
 
 const CHAVE_FILTROS = "faturamentos_filtros";
 const CHAVE_AVANCADO = "faturamentos_filtro_avancado";
@@ -68,7 +71,7 @@ function dataBr(d) {
     return d ? d.split("-").reverse().join("/") : "";
 }
 
-function descreverFiltros(total) {
+function descreverFiltros(total, totais) {
     const f = lerFiltros();
     const partes = [];
     if (f.ent_sai) partes.push(f.ent_sai === "E" ? "entradas" : "saídas");
@@ -79,9 +82,16 @@ function descreverFiltros(total) {
     if (f.texto) partes.push(`"${f.texto}"`);
     if (f.avancado) partes.push("filtro avançado");
 
-    const qtd = total.toLocaleString("pt-BR");
+    // Totais como o desktop: registros só com 033.22 e soma do total das notas só com 033.23 (sem eles, o cadeado mostra o aviso)
+    const t = totais || {};
+    const cadeado = (aviso, texto) => `<a href="#" class="text-muted" data-sem-permissao="${escapar(aviso)}">${texto} <i class="fas fa-lock" aria-hidden="true"></i></a>`;
     const nome = total === 1 ? "faturamento" : "faturamentos";
-    $("#resumo_filtros").text(partes.length ? `${qtd} ${nome} · ${partes.join(" · ")}` : `${qtd} ${nome}`);
+    const qtd = !totais || t.registros !== null ? `${total.toLocaleString("pt-BR")} ${nome}` : cadeado(t.aviso_registros, "Total de registros");
+    const valor = !totais ? "" : t.valores !== null
+        ? `total ${Number(t.valores).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}` : cadeado(t.aviso_valores, "Soma dos valores");
+    $("#resumo_filtros").html([qtd, valor, ...partes.map(escapar)].filter(Boolean).join(" · "));
+    // Sem 033.22 o contador do rodapé da grid também some
+    $("#datatable-list-faturamentos .dataTables_info").toggleClass("invisible", !!totais && t.registros === null);
 }
 
 async function carregarEmpresas(selecionada) {
@@ -141,6 +151,7 @@ $(async function () {
             `<i class="fas fa-trash-alt mr-1"></i> Excluir${qtd ? ` (${qtd})` : " selecionados"}`
         );
         $("#btnEtiquetas").html(`<i class="fas fa-tags mr-1"></i> Etiquetas${qtd ? ` (${qtd})` : ""}`);
+        $("#btnTransmitirLote").html(`<i class="fas fa-paper-plane mr-1"></i> Transmitir${qtd ? ` (${qtd})` : ""}`);
     };
 
     // Grid com as colunas escolhidas pelo usuário; recriada quando ele muda as colunas
@@ -204,6 +215,35 @@ $(async function () {
         $("#nota_id").val($(this).data("id"));
     });
     $("#transmitirButton").on("click", () => Transmitir($("#nota_id").val()));
+
+    // Itens fiscais das notas filtradas (033.05) e atualização dos impostos pelos XML (033.44)
+    const negar = (acao) => {
+        const aviso = avisoPermissao(acao);
+        if (aviso) Swal.fire({ icon: "warning", title: "Acesso Negado", html: aviso });
+        return !!aviso;
+    };
+    $("#btnExportarFiscais").on("click", (e) => {
+        e.preventDefault();
+        if (negar("exportar-fiscais")) return;
+        const filtros = lerFiltros();
+        if (filtros.avancado) filtros.avancado_texto = filtroAvancado.descricao();
+        exportarInformacoesFiscais(filtros);
+    });
+    $("#btnImpostosXml").on("click", (e) => {
+        e.preventDefault();
+        if (!negar("impostos-xml")) atualizarImpostosXml().then(() => tabela.ajax.reload(null, false));
+    });
+
+    // Transmissão em lote das notas marcadas (471.02 + 033.20; a API confere a 033.20 em cada nota)
+    $("#btnTransmitirLote").on("click", function () {
+        if ($(this).is("[data-sem-permissao]")) return;
+        transmitirLote(tabela.column(0).checkboxes.selected().toArray(), () => tabela.ajax.reload(null, false));
+    });
+    // Alterações pelo "Mais ações" (vendedores, dados, rastreamento, chave...): atualiza a grid e a prévia
+    document.addEventListener("faturamento-alterado", () => {
+        tabela.ajax.reload(null, false);
+        if (painel.aberto()) painel.abrir(painel.atual());
+    });
 
     // Etiquetas das notas selecionadas (helpers/etiquetas.js; a API confere 112.01 ou 033.11)
     $("#btnEtiquetas").on("click", function () {
