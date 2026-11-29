@@ -274,6 +274,11 @@ if (!function_exists('permissoes_grupos')) {
                 'objeto' => 'o gerador de comissões',
                 'funcoes' => ['01' => ['gerar comissões', 'Acessar']],
             ],
+            '321' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Relatório Gerencial &gt; 321 - Relatório de venda/custo/lucro - Produtos',
+                'objeto' => 'o relatório de vendas, custos e lucros',
+                'funcoes' => ['01' => ['ver vendas, custos e lucros dos produtos', 'Acessar']],
+            ],
             '365' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Relatório Gerencial &gt; 365 - Relatório de comissões',
                 'objeto' => 'o relatório de comissões',

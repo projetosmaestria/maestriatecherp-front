@@ -1009,7 +1009,7 @@
 					<p>Ocorrências de entrega</p>
 				</a>
 			</li>
-			<?php $menu_relatorios_vendas_open = in_array($controller, ["\App\Controllers\Sales\Separation_occurrences", "\App\Controllers\General\Cte_report", "\App\Controllers\General\Mdfe_report"], true); ?>
+			<?php $menu_relatorios_vendas_open = in_array($controller, ["\App\Controllers\Sales\Separation_occurrences", "\App\Controllers\General\Cte_report", "\App\Controllers\General\Mdfe_report", "\App\Controllers\Sales\Sales_cost_profit"], true); ?>
 			<li class="nav-item <?= $menu_relatorios_vendas_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_relatorios_vendas_open ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-chart-bar"></i>
@@ -1035,6 +1035,12 @@
 						<a <?= bloqueio_permissao('1017.01') ?> href="<?= base_url('sales/separation_occurrences') ?>" class="nav-link <?= ($controller == "\App\Controllers\Sales\Separation_occurrences") ? 'active' : '' ?>">
 							<i class="fas fa-barcode nav-icon"></i>
 							<p>Ocorrências da separação</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('321.01') ?> href="<?= base_url('sales/sales_cost_profit') ?>" class="nav-link <?= ($controller == "\App\Controllers\Sales\Sales_cost_profit") ? 'active' : '' ?>">
+							<i class="fas fa-balance-scale nav-icon"></i>
+							<p>Vendas, custos e lucros</p>
 						</a>
 					</li>
 				</ul>

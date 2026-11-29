@@ -50,6 +50,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('dashboard_sellers', 'Dashboard_sellers::index');
         $routes->get('separation_occurrences', 'Separation_occurrences::index');
         $routes->get('separation_occurrences/exportar/(:alpha)', 'Separation_occurrences::exportar/$1');
+        // Relatórios gerenciais > Vendas, custos e lucros (321; desktop VENDAS/RelVendaCustoLucroProd.pas; API /vendas_custos_lucros)
+        $routes->get('sales_cost_profit', 'Sales_cost_profit::index');
+        $routes->get('sales_cost_profit/exportar/(:alpha)', 'Sales_cost_profit::exportar/$1');
 
         // Comissões > Gerenciador de comissões (API /comissao_gerenciador)
         $routes->get('commissions', 'Commissions::index');
