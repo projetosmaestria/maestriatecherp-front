@@ -63,6 +63,13 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('mdfe', 'Mdfe::index');
         $routes->get('mdfe/view/(:num)', 'Mdfe::view/$1');
         $routes->get('mdfe/exportar/(:alpha)', 'Mdfe::exportar/$1');
+
+        // Documentos fiscais recebidos (MD-e e Distribuição DF-e de NF-e e CT-e; API /dfe)
+        $routes->get('received_documents', 'Received_documents::index');
+        $routes->get('received_documents/configuracao', 'Received_documents::configuracao');
+        $routes->get('received_documents/danfe/(:num)', 'Received_documents::danfe/$1');
+        $routes->get('received_documents/xml/(:num)', 'Received_documents::xml/$1');
+        $routes->get('received_documents/exportar/(:alpha)', 'Received_documents::exportar/$1');
     });
 
     $routes->group('general', ["namespace" => "App\Controllers\General"], function($routes) {

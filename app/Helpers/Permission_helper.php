@@ -748,6 +748,19 @@ if (!function_exists('permissoes_grupos')) {
                     '11' => ['imprimir etiquetas de faturamentos', 'Etiquetas'],
                 ],
             ],
+            // Documentos fiscais recebidos (MD-e e Distribuição DF-e de NF-e e CT-e; SAX Web, ao lado da 033 no desktop)
+            '1043' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; 1043 - Documentos fiscais recebidos (MD-e)',
+                'objeto' => 'os documentos fiscais recebidos',
+                'funcoes' => [
+                    '01' => ['consultar os documentos fiscais recebidos', 'Consultar'],
+                    '02' => ['buscar os documentos fiscais recebidos na SEFAZ', 'Buscar na SEFAZ'],
+                    '03' => ['manifestar os documentos fiscais recebidos (ciência, confirmação, desconhecimento, operação não realizada e desacordo do CT-e)', 'Manifestar'],
+                    '04' => ['lançar a entrada a partir dos documentos fiscais recebidos', 'Lançar entrada'],
+                    '05' => ['emitir relatórios e exportar os documentos fiscais recebidos', 'Relatórios'],
+                    '06' => ['configurar o certificado digital e os documentos fiscais recebidos', 'Certificado e configuração'],
+                ],
+            ],
             // Etiquetas (Parâmetros > Configurações de etiquetas e geração a partir de pedidos, faturamentos e caixas)
             '085' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Configurações &gt; 085 - Configurações de etiquetas',

@@ -169,6 +169,9 @@ class UserLog extends BaseController
         'municipios' => ['nome' => 'Localidades', 'tela' => 'general/localities/view/'],
         'classificacao_produto' => ['nome' => 'Classificação de produtos', 'tela' => 'general/product_classifications/view/'],
         'caracteristicas' => ['nome' => 'Características de produtos', 'tela' => 'general/characteristics/view/'],
+        // Documentos fiscais recebidos: manifestações e XML completo (registro = nfe_destinadas.ID) e a configuração por empresa
+        'nfe_destinadas' => ['nome' => 'Documentos fiscais recebidos', 'tela' => 'sales/received_documents#'],
+        'dfe_configuracao' => ['nome' => 'Configuração dos documentos fiscais recebidos', 'tela' => 'sales/received_documents/configuracao?empresa='],
         'regras_comis' => ['nome' => 'Regras de comissão', 'tela' => 'general/commission_rules/view/'],
         'regras_desconto' => ['nome' => 'Regras de desconto', 'tela' => 'general/discount_rules/view/'],
         'obs_prod' => ['nome' => 'Histórico (observações) do produto', 'tela' => 'general/products/view/'],

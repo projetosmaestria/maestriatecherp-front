@@ -913,6 +913,12 @@
 				</a>
 			</li>
 			<li class="nav-item">
+				<a <?= bloqueio_permissao('1043.01') ?> href="<?= base_url('sales/received_documents') ?>" class="nav-link <?= ($controller == "\App\Controllers\Sales\Received_documents") ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-inbox"></i>
+					<p>Documentos recebidos</p>
+				</a>
+			</li>
+			<li class="nav-item">
 				<a <?= bloqueio_permissao('033.01') ?> href="<?= base_url('sales/mdfe') ?>" class="nav-link <?= ($controller == "\App\Controllers\Sales\Mdfe") ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-truck-moving"></i>
 					<p>MDF-e</p>
