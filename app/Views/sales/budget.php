@@ -245,6 +245,10 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                         <?= esc($registro->entidade) ?> nº <?= esc($registro->codigo) ?>
                         <span class="badge badge-<?= $situacaoCor ?> align-middle ml-1" style="font-size: .8rem"><?= esc($situacaoNome) ?></span>
                         <?php if ($tela === 'pedidos' && (string) $registro->tipo === '3'): ?><span class="badge badge-light border align-middle" style="font-size: .8rem">Origem OS</span><?php endif ?>
+                        <?php // Marcações do "Mais ações", com os mesmos selos da prévia da listagem ?>
+                        <?php if (($registro->destacar ?? 'N') === 'S'): ?><span class="badge badge-warning align-middle" style="font-size: .8rem">Destacado</span><?php endif ?>
+                        <?php if (($registro->pronta_entrega ?? 'N') === 'S'): ?><span class="badge badge-info align-middle" style="font-size: .8rem">Pronta-entrega</span><?php endif ?>
+                        <?php if (!empty($registro->aprovado_cliente_em)): ?><span class="badge badge-success align-middle" style="font-size: .8rem">Aprovado pelo cliente em <?= esc($dataBr($registro->aprovado_cliente_em)) ?></span><?php endif ?>
                     </h1>
                     <small class="text-muted">
                         Cadastro em <?= $dataBr($registro->data_cadastro) ?> às <?= substr((string) $registro->hora_cadastro, 0, 5) ?>
