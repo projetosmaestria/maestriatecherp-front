@@ -91,7 +91,7 @@ $sw = function (string $id, string $rotulo, string $ajuda = '') {
                         </div>
                     </div>
                     <div class="alert alert-info small py-2 mt-2" id="xm_aviso_trava" role="status"></div>
-                    <?= $sw('integracao_automatica', 'Integração automática', 'Ligada, a integração roda sozinha (no SAX desktop pelo serviço do Windows; no SAX Web pela rotina agendada, que entra nas próximas etapas). Desligada, só quando alguém pedir.') ?>
+                    <?= $sw('integracao_automatica', 'Integração automática', 'Ligada, a integração roda sozinha: no SAX desktop pelo serviço do Windows; no SAX Web a cada 3 minutos, lendo os pedidos novos e enviando o estoque, o preço e a situação dos pedidos. Desligada, só quando alguém pedir (Sincronizar agora ou Sincronizar pedidos).') ?>
                 </div>
             </div>
 

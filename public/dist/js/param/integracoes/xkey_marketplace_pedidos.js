@@ -102,17 +102,21 @@ function menuDoPedido(p) {
 
 const DESENHOS = {
     pedido_mkt: (p) => `<div class="grid-titulo grid-numero">${escapar(p.numero)}</div><div class="grid-subtitulo">${escapar(p.status_marketplace_nome || "")}${p.pedido_canal ? ` · <span class="grid-numero">${escapar(p.pedido_canal)}</span>` : ""}</div>`,
-    cliente_mkt: (p) => `<div class="grid-titulo">${escapar(p.cliente_nome)}</div>${p.cliente_documento ? `<div class="grid-subtitulo grid-numero">${escapar(p.cliente_documento)}</div>` : ""}`,
-    situacao_mkt: (p) => `<span class="badge ${SELO[p.situacao] || "badge-light"}">${escapar(p.situacao_nome)}</span>${p.pendencia ? `<div class="grid-subtitulo ${p.situacao === "E" ? "text-danger" : "text-warning"}" title="${escapar(p.pendencia)}">${escapar(String(p.pendencia).slice(0, 70))}${String(p.pendencia).length > 70 ? "…" : ""}</div>` : ""}${p.situacao === "E" && p.proxima_tentativa ? `<div class="grid-subtitulo">nova tentativa ${dataLocal(p.proxima_tentativa)}</div>` : ""}`,
+    canal_mkt: (p) => (p.canal_nome ? `<div class="text-truncate" style="max-width:8rem" title="${escapar(p.canal_nome)}">${escapar(p.canal_nome)}</div>` : '<span class="grid-subtitulo">—</span>'),
+    cliente_mkt: (p) => `<div class="grid-titulo text-truncate" style="max-width:12rem" title="${escapar(p.cliente_nome)}">${escapar(p.cliente_nome)}</div>${p.cliente_documento ? `<div class="grid-subtitulo grid-numero">${escapar(p.cliente_documento)}</div>` : ""}`,
+    // Selo curto; a pendência fica numa linha só, cortada em 10rem (texto inteiro no title e na prévia), para a coluna não
+    // tomar a largura da grid e empurrar Data, Canal, Cliente e Total para o "+"
+    situacao_mkt: (p) => `<span class="badge ${SELO[p.situacao] || "badge-light"}">${escapar(p.situacao_nome)}</span>${p.pendencia ? `<div class="grid-subtitulo text-truncate ${p.situacao === "E" ? "text-danger" : "text-warning"}" style="max-width:10rem" title="${escapar(p.pendencia)}">${escapar(p.pendencia)}</div>` : ""}${p.situacao === "E" && p.proxima_tentativa ? `<div class="grid-subtitulo">nova tentativa ${dataLocal(p.proxima_tentativa)}</div>` : ""}`,
     pedido_sax: (p) => (p.pedido_id
         ? `<div class="d-flex align-items-center" style="gap:.35rem"><div><span class="grid-numero">${p.pedido_id}</span> <span class="badge ${SELO_SAX[p.pedido_situacao] || "badge-light"}">${escapar(p.pedido_situacao_nome)}</span></div>
             <div class="btn-group ml-auto"><a href="${base()}/sales/details_view/${p.pedido_id}" class="btn btn-sm btn-light border">Ver</a>${menuDoPedido(p) ? botaoMaisAcoes(menuDoPedido(p)) : ""}</div></div>`
         : `<div class="d-flex align-items-center"><span class="grid-subtitulo">—</span>${menuDoPedido(p) ? `<div class="btn-group ml-auto">${botaoMaisAcoes(menuDoPedido(p))}</div>` : ""}</div>`),
     datahora: (p, c) => (c.dado === "data_pedido" ? dataLoja(p[c.dado]) : dataLocal(p[c.dado])) || '<span class="grid-subtitulo">—</span>',
 };
-const PRIORIDADE = { pedido_mkt: 1, pedido_sax: 2, situacao: 3, cliente: 4 };
+// Ordem em que as colunas somem nas telas estreitas: a 1280 px ficam Pedido, Data, Canal, Cliente, Total e Situação
+const PRIORIDADE = { pedido_mkt: 1, situacao: 2, data_pedido: 3, cliente: 4, valor_total: 5, canal: 6, pedido_sax: 7 };
 const DIREITA = new Set(["moeda", "quantidade", "numero"]);
-const celula = (c, p) => (DESENHOS[c.tipo] ? DESENHOS[c.tipo](p, c) : formatarValor(c, p[c.dado]));
+const celula = (c, p) => (c.coluna === "canal" ? DESENHOS.canal_mkt(p) : DESENHOS[c.tipo] ? DESENHOS[c.tipo](p, c) : formatarValor(c, p[c.dado]));
 
 function criarGrid() {
     const colunas = colunasEscolhidas(colunasGrid);
@@ -126,7 +130,7 @@ function criarGrid() {
         lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]], order: [], language: IDIOMA_DATATABLE,
         sDom: "rt<'d-flex flex-wrap justify-content-between align-items-center mt-2'<'d-flex align-items-center'li>p>",
         columnDefs: [
-            { targets: 0, orderable: false, checkboxes: { selectRow: true }, responsivePriority: 2 },
+            { targets: 0, orderable: false, checkboxes: { selectRow: true }, responsivePriority: 1 },
             ...colunas.map((c, i) => ({
                 targets: i + 1, orderable: !!c.ordem, responsivePriority: prioridadeColuna(PRIORIDADE, c, i),
                 className: DIREITA.has(c.tipo) ? "text-right text-nowrap" : ["datahora", "data"].includes(c.tipo) ? "text-nowrap" : "",
@@ -153,6 +157,10 @@ function criarGrid() {
         },
     });
     tabela.on("select deselect draw", atualizarBotoes);
+    // Abrir/recolher o menu lateral muda a largura sem "resize": recalcula as colunas visíveis depois da animação
+    $(document).off("collapsed.lte.pushmenu.xmped shown.lte.pushmenu.xmped").on("collapsed.lte.pushmenu.xmped shown.lte.pushmenu.xmped", () => {
+        setTimeout(() => { if (tabela) tabela.columns.adjust().responsive.recalc(); }, 350);
+    });
     $(tabela.table().container()).on("change", "input[type=checkbox]", () => setTimeout(atualizarBotoes));
 }
 

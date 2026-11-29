@@ -52,7 +52,7 @@ function estado(c) {
 function avisoTrava() {
     const web = $("input[name=xm_processado]:checked").val() === "WEB";
     $("#xm_aviso_trava").toggleClass("alert-info", !web).toggleClass("alert-warning", web).html(web
-        ? '<i class="fas fa-exclamation-triangle mr-1"></i><b>A integração desta empresa passa a ser feita pelo SAX Web.</b> O SAX desktop deixa de processar esta empresa — nunca os dois ao mesmo tempo, para o mesmo pedido não entrar duas vezes nem o estoque ser enviado em dobro. A importação dos pedidos e o envio do estoque, do preço e da situação pelo SAX Web entram nas próximas etapas; o cadastro e os anúncios continuam no SAX desktop.'
+        ? '<i class="fas fa-exclamation-triangle mr-1"></i><b>A integração desta empresa passa a ser feita pelo SAX Web.</b> O SAX desktop deixa de processar esta empresa — nunca os dois ao mesmo tempo, para o mesmo pedido não entrar duas vezes nem o estoque ser enviado em dobro. Pelo SAX Web: a importação dos pedidos dos canais, o envio do estoque e do preço e o retorno dos pedidos aos canais (confirmação, nota com a etiqueta, rastreio e entrega). Continuam no SAX desktop o catálogo (cadastro dos produtos, anúncios e fotos) e o fulfillment (Estoca).'
         : '<i class="fas fa-info-circle mr-1"></i>O SAX desktop continua fazendo a integração desta empresa (pedidos, estoque, preço, situação, anúncios e fotos). O SAX Web só guarda a configuração e testa a conexão.');
 }
 
