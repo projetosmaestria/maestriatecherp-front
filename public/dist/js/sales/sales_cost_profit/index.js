@@ -318,7 +318,7 @@ function desenharQuadros(s, anterior) {
             "", a && variacao(s.devolvido, a.devolvido, { inverter: true })),
     ].join(""));
     const unidades = (s.unidades || []).filter((u) => Number(u.quantidade));
-    $("#vcl_unidades").text(unidades.length ? `Quantidade vendida: ${unidades.map((u) => `${qtd(u.quantidade)} ${u.unidade === "—" ? "sem unidade" : u.unidade}`).join(" · ")}` : "");
+    $("#vcl_unidades").text(unidades.length ? `Quantidade vendida: ${unidades.map((u) => `${qtd(u.quantidade)} ${u.unidade === "—" ? "sem unidade" : u.unidade === "serviços" ? "em serviços" : u.unidade}`).join(" · ")}` : "");
     // Faturamento sem custo lançado (comum em serviços): o lucro desses itens aparece igual ao faturamento
     const semCusto = Number(s.sem_custo || 0);
     const parte = s.liquido > 0 ? (semCusto / s.liquido) * 100 : 0;
