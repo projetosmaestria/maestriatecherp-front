@@ -21,8 +21,7 @@ import {
   GetTecnicoOsId,
   GetTecnicoOsMobile,
 } from "./sales_modules/tecnicoos.js";
-import { datatable as dtCliente } from "../general/clients/utils/datatable.js";
-import { criarBuscaCliente } from "./sales_modules/busca_cliente.js";
+import { buscarCliente } from "../helpers/buscas/cliente.js";
 import { datatable as dtFilial } from "../param/companies/utils/datatable.js";
 import { datatable as dtVendedor } from "../general/collaborators/utils/datatable.js";
 import { datatable as dtTecnicoEx } from "../general/collaborators/utils/datatable.js";
@@ -278,8 +277,6 @@ function GetClienteId(aplicarPadroes = true) {
   );
 }
 
-let buscaCliente = null;
-
 // Fantasia preenchida só com símbolos (ex.: "********") é ignorada
 function NomeCliente(cliente) {
   const fantasia = /[\p{L}\p{N}]/u.test(cliente.apelido || "") ? cliente.apelido.trim() : "";
@@ -297,44 +294,28 @@ function SelecionarCliente(cliente) {
   GetTabelaPrecoId();
 }
 
+// Busca de cliente comum do SAX Web (helpers/buscas/cliente.js): ativos, a carteira do vendedor conferida pela API
+// (vendedor_id = o logado, como a busca antiga do lançamento) e o botão de alterar o cadastro sem sair da tela.
+// Ao escolher: SelecionarCliente (vendedor, setor, tabela e preços do cliente, como antes).
 function getCliente() {
-  if ($("#lista_busca_cliente").length) {
-    buscaCliente = buscaCliente || criarBuscaCliente({ onSelecionar: SelecionarCliente });
-    buscaCliente.abrir();
-    return;
-  }
-
-  $("#modal-cliente").modal("show");
-  $("#datatable-cliente").DataTable().destroy();
-  dtCliente(true, "#datatable-cliente");
-
-  $("#datatable-cliente tbody").on("click", "td", function () {
-    var columnIndex = $(this).index();
-
-    if (columnIndex === 1 || columnIndex === 2 || columnIndex === 3) {
-      var row = $(this).closest("tr");
-      var rowNodes = row[0].childNodes;
-
-      SetCliente(rowNodes);
-      GetTabelaPrecoId();
-      // Impostos();
-
-      $("#modal-cliente").modal("hide");
-    }
+  buscarCliente({
+    titulo: "Selecionar cliente",
+    params: { ativo: "S", vendedor_id: window.userId },
+    aoSelecionar: SelecionarCliente,
+    aoEditar: (cliente) => {
+      // O modal de edição abre por cima da busca (que fica aberta para escolher o cliente depois)
+      $("#modal-edit_cliente")
+        .one("shown.bs.modal", function () {
+          $(this).css("z-index", 1075);
+          $(".modal-backdrop").last().css("z-index", 1070);
+        })
+        .one("hidden.bs.modal", function () {
+          $(this).css("z-index", "");
+          if ($(".modal.show").length) $("body").addClass("modal-open");
+        });
+      EdicaoCliente(cliente.codigo);
+    },
   });
-}
-
-function SetCliente(data) {
-  $("#cliente_id").val(data[0].innerText);
-  $("#cliente").text(
-    data[0].innerText + " / " + data[3].innerText + " / " + data[2].innerText
-  );
-  $("#pc_cliente_id").val(data[0].innerText);
-  $("#pc_cliente").text(
-    data[0].innerText + " / " + data[3].innerText + " / " + data[2].innerText
-  );
-
-  GetClienteId();
 }
 
 async function ClienteProdutoTabPreco(tabelas) {

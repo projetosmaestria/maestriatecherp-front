@@ -69,6 +69,13 @@ function avisarErroApi(resultado, titulo) {
         });
     }
     if (resultado.status === 409 || resultado.status === 422) {
+        const erros = resultado.dados && Array.isArray(resultado.dados.erros) ? resultado.dados.erros.filter((e) => typeof e === "string") : [];
+        if (erros.length && resultado.mensagem.includes("<br>")) {
+            // Lista de pendências (ex.: "Corrija antes de finalizar"): monta a lista escapada em vez de mostrar o <br> como texto
+            const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+            const cabecalho = String(resultado.mensagem || "Revise os dados e tente novamente.").split("<br>")[0];
+            return Swal.fire({ icon: "warning", title: titulo, html: esc(cabecalho) + "<ul style=\"text-align:left;margin:.5rem 0 0\">" + erros.map((e) => "<li>" + esc(e) + "</li>").join("") + "</ul>" });
+        }
         return Swal.fire({ icon: "warning", title: titulo, text: resultado.mensagem || "Revise os dados e tente novamente." });
     }
     if (resultado.status === 404) {

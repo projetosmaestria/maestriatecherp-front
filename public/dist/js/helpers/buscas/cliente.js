@@ -4,12 +4,14 @@ import { abrirBusca } from "../modal_busca.js";
  * Busca de cliente única do SAX Web: toda tela que escolhe um cliente usa este módulo, para o modal ser igual em
  * todo lugar (mesmo título, mesmos detalhes no cartão, mesma ordem) e uma mudança aqui valer em todas as telas.
  *
- *   buscarCliente({ titulo, aoSelecionar, aoLimpar, temValor, params })   abre o modal (ativos por padrão)
- *   configBuscaCliente({ titulo, params })   só a configuração, para telas que já têm um "campo de busca" próprio
+ *   buscarCliente({ titulo, aoSelecionar, aoLimpar, temValor, params, aoEditar })   abre o modal (ativos por padrão)
+ *   configBuscaCliente({ titulo, params, aoEditar })   só a configuração, para telas que já têm um "campo de busca" próprio
  *                                            (ex.: { ...configBuscaCliente(), ...campo("cliente_id", ...) })
  *   itemCliente(r)       cartão do resultado (fantasia em destaque, razão social abaixo, CPF/CNPJ, cidade/UF e telefone)
  *   nomeCliente(r)       razão social ou, sem ela, o nome fantasia
  *   textoCliente(r)      "código - nome", o texto gravado no campo da tela
+ * aoEditar(r) (opcional): botão "Alterar cadastro do cliente" em cada cartão, sem escolher o cliente (lançamento de
+ * orçamento/pedido, que edita o cadastro num modal sem sair da tela).
  */
 
 const textoValido = (t) => (/[\p{L}\p{N}]/u.test(String(t ?? "")) ? String(t).trim() : "");
@@ -43,8 +45,9 @@ export function itemCliente(r) {
 }
 
 /** Configuração do modal de busca de cliente (sem o que fazer ao escolher). */
-export function configBuscaCliente({ titulo = "Selecionar cliente", params = { ativo: "S" } } = {}) {
+export function configBuscaCliente({ titulo = "Selecionar cliente", params = { ativo: "S" }, aoEditar = null } = {}) {
     return {
+        ...(aoEditar ? { acaoItem: { icone: "fa-pen", titulo: "Alterar cadastro do cliente", aoClicar: aoEditar } } : {}),
         titulo,
         endpoint: "/cliente/",
         params,
@@ -57,6 +60,6 @@ export function configBuscaCliente({ titulo = "Selecionar cliente", params = { a
 }
 
 /** Abre o modal de busca de cliente. */
-export function buscarCliente({ titulo, params, aoSelecionar, aoLimpar, temValor } = {}) {
-    return abrirBusca({ ...configBuscaCliente({ titulo, params }), aoSelecionar, aoLimpar, temValor });
+export function buscarCliente({ titulo, params, aoSelecionar, aoLimpar, temValor, aoEditar } = {}) {
+    return abrirBusca({ ...configBuscaCliente({ titulo, params, aoEditar }), aoSelecionar, aoLimpar, temValor });
 }

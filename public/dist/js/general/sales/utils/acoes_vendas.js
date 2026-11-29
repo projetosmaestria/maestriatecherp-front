@@ -1,14 +1,18 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
+import { pedirAutorizacaoDesconto } from "./autorizacao_desconto.js";
 
 /*
- * Ações de Vendas > Pedidos, Orçamentos e OS pela API /pedidos_venda (aprovar, reprovar, estornar, cancelar e
+ * Ações de Vendas > Pedidos, Orçamentos e OS pela API /pedidos_venda (finalizar, reprovar, estornar, cancelar e
  * alterar status), usadas pela listagem (utils/listagem_vendas.js) e pela visualização (visualizar.js).
+ * "Finalizar (virar pedido)" (POST /:id/aprovar, como o "Finalizar (converter em Pedido)" do desktop) passa pelas mesmas
+ * conferências do "Salvar e finalizar": a API responde 422 com o que corrigir ou pede a autorização do desconto do
+ * vendedor (autorizacao_desconto.js), e a tela grava de novo com ela.
  * tela: pedidos | orcamentos | os (muda o texto das perguntas); aoConcluir: recarrega a grid ou a página.
  */
 
 const ACOES = {
-    aprovar: { titulo: "Aprovar", pergunta: (tela, n) => (tela === "contratos" ? `Finalizar o contrato ${n}? Ele é convertido em pedido.` : tela === "orcamentos" ? `Aprovar o orçamento ${n}? Ele passa a ser um pedido de venda.` : `Aprovar a ordem de serviço ${n}? Ela passa para Pedidos.`), botao: "Aprovar", cor: "#16a34a" },
+    aprovar: { titulo: "Finalizar (virar pedido)", pergunta: (tela, n) => (tela === "contratos" ? `Finalizar o contrato ${n}? Ele é convertido em pedido.` : tela === "os" ? `Finalizar a ordem de serviço ${n}? Ela vira pedido e passa para Pedidos.` : `Finalizar o orçamento ${n}? Ele vira pedido de venda.`), botao: "Finalizar", cor: "#16a34a", ajuda: "São conferidos a transação, as parcelas com o total, as regras dos parâmetros e o desconto máximo do vendedor, como no \"Salvar e finalizar\"." },
     reprovar: { titulo: "Reprovar", pergunta: (tela, n) => `Reprovar ${tela === "os" ? "a ordem de serviço" : tela === "contratos" ? "o contrato" : "o orçamento"} ${n}?`, botao: "Reprovar", cor: "#dc2626", motivo: true },
     estornar: { titulo: "Estornar pedido", pergunta: (tela, n) => `Estornar o pedido ${n}? Ele volta a ficar em aberto (orçamento ou OS).`, botao: "Estornar", cor: "#d97706", motivo: true },
     cancelar: { titulo: "Cancelar pedido", pergunta: (tela, n) => `Cancelar o pedido ${n}? Esta ação não pode ser desfeita pelo SAX Web.`, botao: "Cancelar pedido", cor: "#dc2626", motivo: true },
@@ -16,31 +20,14 @@ const ACOES = {
 
 const escapar = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-/**
- * Aprovar pela listagem/visualização não exige transação (decisão de 11/11/2026), mas avisa: sem transação gravada e
- * sem a transação padrão da empresa, os impostos ficam sem CFOP e sem as regras que dependem dela. Falha = sem aviso.
- */
-async function avisoSemTransacao(codigo) {
-    try {
-        const r = await api_requisicao("GET", `/pedidos_venda/${codigo}`);
-        if (!r.ok || !r.dados || r.dados.transacao) return "";
-        const t = await api_requisicao("GET", `/pedidos_venda/transacoes?filial=${encodeURIComponent(r.dados.filial)}`);
-        if (t.ok && t.dados && t.dados.parametro) return "";
-        return "Este registro está sem transação: os impostos ficam calculados sem CFOP e sem as regras que dependem da transação. Para escolher a transação, edite o registro antes de aprovar.";
-    } catch (e) {
-        return "";
-    }
-}
-
-export async function executarAcao(acao, codigo, tela, aoConcluir, regras = null) {
+export async function executarAcao(acao, codigo, tela, aoConcluir, regras = null, filial = 0) {
     const a = ACOES[acao];
-    const aviso = acao === "aprovar" ? await avisoSemTransacao(codigo) : "";
     // MOTIVO_EXCLUIR_REPROVAR_ORC: a reprovação exige um motivo com pelo menos 10 caracteres (a API confere de novo)
     const minimo = acao === "reprovar" && regras && regras.motivo_exclusao_reprovacao ? 10 : 1;
     const resposta = await Swal.fire({
         icon: "question",
         title: a.titulo,
-        html: `<p class="mb-0">${escapar(a.pergunta(tela, codigo))}</p>${aviso ? `<div class="alert alert-warning text-left small mt-3 mb-0">${escapar(aviso)}</div>` : ""}`,
+        html: `<p class="mb-0">${escapar(a.pergunta(tela, codigo))}</p>${a.ajuda ? `<p class="small text-muted text-left mt-3 mb-0">${escapar(a.ajuda)}</p>` : ""}`,
         input: a.motivo ? "textarea" : undefined,
         inputLabel: a.motivo ? "Motivo" : undefined,
         inputPlaceholder: a.motivo ? "Explique o motivo (fica nas observações do registro)" : undefined,
@@ -53,9 +40,42 @@ export async function executarAcao(acao, codigo, tela, aoConcluir, regras = null
         focusCancel: !a.motivo,
     });
     if (!resposta.isConfirmed) return;
+    if (acao === "aprovar") return finalizar(codigo, filial, aoConcluir);
     const resultado = await api_requisicao("POST", `/pedidos_venda/${codigo}/${acao}`, a.motivo ? { motivo: String(resposta.value).trim() } : {});
     if (!resultado.ok) return avisarErroApi(resultado, `Não foi possível ${a.titulo.toLowerCase()}`);
     toastr["success"](resultado.mensagem || "Feito.", "Sucesso");
+    aoConcluir();
+}
+
+/**
+ * Finalizar (POST /pedidos_venda/:id/aprovar): 422 com a lista do que corrigir (como o "Salvar e finalizar"); desconto
+ * acima do máximo do vendedor pede a autorização e finaliza de novo com ela; os avisos dos impostos aparecem no fim.
+ */
+async function finalizar(codigo, filial, aoConcluir) {
+    let resultado = await api_requisicao("POST", `/pedidos_venda/${codigo}/aprovar`, {});
+    const autorizacao = await pedirAutorizacaoDesconto(resultado, { filial, orcamento: codigo });
+    if (autorizacao === null) return;
+    if (autorizacao) resultado = await api_requisicao("POST", `/pedidos_venda/${codigo}/aprovar`, { autorizacao_desconto: autorizacao });
+    if (!resultado.ok) {
+        const erros = resultado.dados && Array.isArray(resultado.dados.erros) ? resultado.dados.erros : null;
+        if (resultado.status === 422 && erros && erros.length) {
+            return Swal.fire({
+                icon: "warning", title: "Corrija antes de finalizar",
+                html: `<ul class="text-left mb-2">${erros.map((e) => `<li>${escapar(e)}</li>`).join("")}</ul><p class="small text-left mb-0">Edite o registro para corrigir e finalize de novo (ou use "Salvar e finalizar" no formulário).</p>`,
+            });
+        }
+        return avisarErroApi(resultado, "Não foi possível finalizar");
+    }
+    const avisos = resultado.dados && Array.isArray(resultado.dados.avisos_impostos) ? resultado.dados.avisos_impostos : [];
+    if (avisos.length) {
+        await Swal.fire({
+            icon: "warning", title: "Finalizado. Confira os avisos dos impostos",
+            html: `<p>${escapar(resultado.mensagem)}</p><ul class="text-left mb-0">${avisos.map((e) => `<li>${escapar(e)}</li>`).join("")}</ul>`,
+            confirmButtonText: "Entendido",
+        });
+    } else {
+        toastr["success"](resultado.mensagem || "Finalizado.", "Sucesso");
+    }
     aoConcluir();
 }
 

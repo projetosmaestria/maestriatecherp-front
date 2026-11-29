@@ -12,6 +12,11 @@ $aberta = !$pedidos;
 $alterar = $pedidos ? '019.05' : '017.06';
 // Etiquetas (pedido e caixas da separação): 322.01 Etiquetas - Pedidos ou 017.27 Orçamentos > Etiquetas
 $avisoEtiquetas = has_permission('322.01') || has_permission('017.27') ? '' : bloqueio_permissao('017.27');
+// Exportar: PDF com a permissão de relatórios e XLSX/CSV com a de planilha (orçamentos: 017.64, como o desktop); o menu
+// só fica bloqueado sem nenhuma das duas
+$permPlanilha = \App\Libraries\ListagemVendas::permissaoExportacao($t, 'xlsx');
+$permPdf = \App\Libraries\ListagemVendas::permissaoExportacao($t, 'pdf');
+$avisoExportar = has_permission($permPlanilha) || has_permission($permPdf) ? '' : bloqueio_permissao($permPdf);
 ?>
 
 <div class="content-header">
@@ -29,14 +34,14 @@ $avisoEtiquetas = has_permission('322.01') || has_permission('017.27') ? '' : bl
                     <i class="fas fa-tags mr-1"></i> Etiquetas
                 </button>
                 <div class="btn-group">
-                    <button <?= bloqueio_permissao($t['relatorios']) ?> type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
+                    <button <?= $avisoExportar ?> type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
                         <i class="fas fa-file-export mr-1"></i> Exportar
                     </button>
                     <div class="dropdown-menu dropdown-menu-right">
                         <h6 class="dropdown-header">Com os filtros aplicados</h6>
-                        <a class="dropdown-item btn-exportar" href="#" data-formato="xlsx"><i class="fas fa-file-excel text-success mr-2"></i>Planilha Excel (XLSX)</a>
-                        <a class="dropdown-item btn-exportar" href="#" data-formato="csv"><i class="fas fa-file-csv text-secondary mr-2"></i>CSV</a>
-                        <a class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
+                        <a class="dropdown-item btn-exportar" href="#" data-formato="xlsx" <?= bloqueio_permissao($permPlanilha) ?>><i class="fas fa-file-excel text-success mr-2"></i>Planilha Excel (XLSX)</a>
+                        <a class="dropdown-item btn-exportar" href="#" data-formato="csv" <?= bloqueio_permissao($permPlanilha) ?>><i class="fas fa-file-csv text-secondary mr-2"></i>CSV</a>
+                        <a class="dropdown-item btn-exportar" href="#" data-formato="pdf" <?= bloqueio_permissao($permPdf) ?>><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
                     </div>
                 </div>
                 <a <?= bloqueio_permissao($t['novo'][2]) ?> href="<?= base_url($t['novo'][0]) ?>" class="btn btn-primary">
@@ -63,6 +68,10 @@ $avisoEtiquetas = has_permission('322.01') || has_permission('017.27') ? '' : bl
     <?= bloqueio_permissao($pedidos ? '019.08' : '017.09', 'data-aviso-imprimir-modelo') ?>
     <?= bloqueio_permissao($pedidos ? '019.08' : '017.09', 'data-aviso-email') ?>
     <?= bloqueio_permissao('019.37', 'data-aviso-vendedor') ?>
+    <?php /* Mais ações do menu da consulta do desktop: permissão da fase (orçamento/OS em aberto ou pedido) */ ?>
+    <?= bloqueio_permissao($pedidos ? '019.24' : '017.43', 'data-aviso-destacar') ?>
+    <?= bloqueio_permissao($pedidos ? '019.13' : '017.19', 'data-aviso-pronta-entrega') ?>
+    <?= bloqueio_permissao('017.26', 'data-aviso-aprovacao-cliente') ?>
     <?= bloqueio_permissao('019.12', 'data-aviso-baixar') ?>
     <?= bloqueio_permissao('696.01', 'data-aviso-comissao-marketplace') ?>
     <?= bloqueio_permissao('696.06', 'data-aviso-comissao-marketplace-pdf') ?>

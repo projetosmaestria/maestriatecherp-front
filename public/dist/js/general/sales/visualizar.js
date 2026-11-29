@@ -94,7 +94,7 @@ $(async function () {
         if ($(this).is("[data-sem-permissao]")) return;
         const acao = $(this).data("acao");
         if (acao === "status") alterarStatus(dados.codigo, await listaStatus, recarregar);
-        else executarAcao(acao, dados.codigo, dados.tela, recarregar);
+        else executarAcao(acao, dados.codigo, dados.tela, recarregar, null, dados.filial || 0);
     });
     // Sem a permissão (017.09 / 019.08) o item continua visível e o clique mostra o aviso (data-sem-permissao)
     $("#btnImprimir").on("click", (e) => { e.preventDefault(); if (!$(e.currentTarget).is("[data-sem-permissao]")) imprimirVenda(dados.codigo); });

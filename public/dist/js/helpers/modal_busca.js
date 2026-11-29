@@ -13,6 +13,8 @@ import { api_get } from "./api/get.js";
  *   ordemBusca: { campo: "nome", ordem: "asc" }, // opcional: ordenação enquanto busca (padrão: a mesma de "ordem")
  *   item: (r) => ({ codigo, titulo, subtitulo, detalhes: [{ icone: "fa-map-marker-alt", texto }], selo: { texto, cor } }),
  *   aoSelecionar: (registro) => { ... },
+ *   acaoItem: { icone: "fa-pen", titulo: "Alterar cadastro", aoClicar: (registro) => { ... } }, // opcional: botão no cartão
+ *                                            // de cada resultado (ex.: editar o cliente no lançamento), sem selecionar
  *   aoLimpar: () => { ... },                 // opcional: mostra "Remover seleção" quando o campo já tem valor
  *   temValor: () => !!$("#campo").val(),     // opcional, junto com aoLimpar
  *   filtros: [{                              // opcional: botões de filtro abaixo da busca (o valor vai nos parâmetros)
@@ -102,7 +104,15 @@ function criarModal() {
     });
 
     $("#modal_busca_limpar_texto").on("click", () => $input.val("").trigger("input").trigger("focus"));
-    $("#modal_busca_lista").on("click", ".modal-busca-item", function () { selecionar(parseInt($(this).data("indice"), 10)); });
+    $("#modal_busca_lista").on("click", ".modal-busca-item", function (e) {
+        // Botão próprio do cartão (config.acaoItem): faz a ação dele, sem escolher o registro
+        if ($(e.target).closest(".modal-busca-acao-item").length) {
+            const registro = estado.registros[parseInt($(this).data("indice"), 10)];
+            if (registro && estado.config.acaoItem) estado.config.acaoItem.aoClicar(registro);
+            return;
+        }
+        selecionar(parseInt($(this).data("indice"), 10));
+    });
     $("#modal_busca_mais").on("click", () => carregar(false));
     $("#modal_busca_filtros").on("click", "button[data-aba]", function () {
         usarAba(parseInt($(this).data("aba"), 10));
@@ -158,6 +168,8 @@ function renderizar(registro, indice) {
         .join("");
     const selo = item.selo ? `<span class="badge badge-${item.selo.cor || "secondary"}">${escapar(item.selo.texto)}</span>` : "";
     const marcado = estado.config.multiplo && estado.marcados.has(chaveDe(registro));
+    const a = estado.config.acaoItem;
+    const acao = a ? `<button type="button" class="btn btn-sm btn-light border modal-busca-acao-item" title="${escapar(a.titulo)}" aria-label="${escapar(a.titulo)}: ${escapar(item.titulo)}"><i class="fas ${escapar(a.icone || "fa-pen")}" aria-hidden="true"></i></button>` : "";
     const caixa = estado.config.multiplo
         ? `<span class="modal-busca-marca mr-2" aria-hidden="true"><i class="${marcado ? "fas fa-check-square text-primary" : "far fa-square text-muted"}" style="font-size:1.25rem"></i></span>` : "";
 
@@ -171,6 +183,7 @@ function renderizar(registro, indice) {
             <div class="modal-busca-lateral">
                 ${item.codigo !== undefined && item.codigo !== null && item.codigo !== "" ? `<span class="modal-busca-codigo">Cód. ${escapar(item.codigo)}</span>` : ""}
                 ${selo}
+                ${acao}
             </div>
         </li>`;
 }

@@ -1,4 +1,5 @@
 import { DecimalInterno, DecimalToFloat } from "./helper.js";
+import { pedirAutorizacaoDesconto as autorizacaoDesconto } from "../../general/sales/utils/autorizacao_desconto.js";
 
 /*
  * Preço de venda do item para o cliente no formulário de orçamento/pedido/OS (sales/budget e sales/m_budget) —
@@ -339,40 +340,12 @@ async function conferirAntesDeGravar() {
 }
 
 /**
- * "Salvar e finalizar" acima do desconto máximo do vendedor (parâmetro da empresa): a API responde 422 com
- * codigo = 'autorizacao_desconto' e os itens. Pede o usuário e a senha de quem autoriza (supervisor ou permissão 017.14),
- * pede a autorização (POST /pedidos_venda/autorizacao_desconto) e devolve o código, que vai em autorizacao_desconto
- * na gravação de novo. Devolve undefined quando a resposta não é esse caso e null quando o vendedor cancelou.
+ * "Salvar e finalizar" acima do desconto máximo do vendedor (parâmetro da empresa): pede a autorização pela janela
+ * comum (general/sales/utils/autorizacao_desconto.js, a mesma do "Finalizar" da grid) com a empresa e o orçamento do
+ * formulário. Devolve undefined quando a resposta não é esse caso e null quando o vendedor cancelou.
  */
 async function pedirAutorizacaoDesconto(resposta) {
-    const d = resposta && resposta.dados;
-    if (!resposta || resposta.status !== 422 || !d || d.codigo !== "autorizacao_desconto") return undefined;
-    const info = d.autorizacao_desconto || {};
-    const itens = (info.itens || []).map((i) => `<li>${i.tipo === "servico" ? "Serviço" : "Produto"} ${esc(i.codigo)}${i.sequencia ? ` (item ${esc(i.sequencia)})` : ""}: ${moeda(i.desconto_perc, 2)}%</li>`).join("");
-    const r = await Swal.fire({
-        title: "Autorização do desconto",
-        icon: "warning",
-        html: `<p class="text-left small">O desconto passa do máximo do vendedor (${moeda(info.limite, 2)}%) em:</p><ul class="text-left small">${itens}</ul>`
-            + `<p class="text-left small">Para finalizar, um supervisor ou um colaborador com a permissão <b>Preço abaixo do mínimo (017.14)</b> informa o usuário e a senha. `
-            + "Ou cancele e reduza o desconto: o orçamento pode ser salvo sem finalizar.</p>"
-            + '<input id="aut_usuario" class="swal2-input" placeholder="Usuário de quem autoriza" autocomplete="off">'
-            + '<input id="aut_senha" type="password" class="swal2-input" placeholder="Senha" autocomplete="new-password">',
-        showCancelButton: true, confirmButtonText: "Autorizar e finalizar", cancelButtonText: "Cancelar", focusConfirm: false,
-        didOpen: () => document.getElementById("aut_usuario").focus(),
-        preConfirm: async () => {
-            const usuario = document.getElementById("aut_usuario").value.trim();
-            const senha = document.getElementById("aut_senha").value;
-            if (!usuario || !senha) { Swal.showValidationMessage("Informe o usuário e a senha de quem autoriza."); return false; }
-            const resp = await fetch(api_url + "/pedidos_venda/autorizacao_desconto", {
-                method: "POST", headers: headers,
-                body: JSON.stringify({ usuario, senha, filial: $("#filial_id").val() || 0, orcamento: $("#codigo").val() || 0, desconto_perc: info.maior }),
-            });
-            const dados = await resp.json().catch(() => null);
-            if (!resp.ok) { Swal.showValidationMessage((dados && dados.message) || `Não foi possível autorizar (HTTP ${resp.status}).`); return false; }
-            return dados;
-        },
-    });
-    return r.isConfirmed && r.value ? r.value.autorizacao : null;
+    return autorizacaoDesconto(resposta, { filial: $("#filial_id").val() || 0, orcamento: $("#codigo").val() || 0 });
 }
 
 /**

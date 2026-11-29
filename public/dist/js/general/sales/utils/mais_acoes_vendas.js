@@ -10,7 +10,9 @@ import { abrirGeracaoEtiquetas } from "../../../helpers/etiquetas.js";
  * Menu "Mais ações" de Vendas > Orçamentos, Ordens de serviço e Pedidos (linha da grid e rodapé da prévia).
  * Primeiro as ações de situação que a listagem já tinha (data-acao, tratadas em listagem_vendas.js); depois as do menu
  * de contexto da consulta de orçamentos/pedidos do SAX desktop (data-acao-venda, tratadas aqui) pela API
- * /pedidos_venda/:id/... (observações, histórico de status, duplicar, alterar vendedor, baixar, e-mail).
+ * /pedidos_venda/:id/... (observações, histórico de status, duplicar, destacar, pronta-entrega, aprovado pelo cliente,
+ * alterar vendedor, baixar, e-mail), com as permissões do desktop (ORCAMENTOS.pas): destacar 017.43/019.24,
+ * pronta-entrega 017.19/019.13, aprovado pelo cliente 017.26, alterar vendedor 019.37 (também no orçamento).
  * Sem a permissão o item aparece e o clique mostra o aviso (data-aviso-<ação> da .tela).
  */
 
@@ -28,7 +30,8 @@ function itensSituacao(r, tela) {
     if (aberto) {
         const aviso = avisoPermissao("alterar");
         itens.push(`<a class="dropdown-item" ${aviso ? `href="#" data-sem-permissao="${escapar(aviso)}"` : `href="${base()}/sales/details/${r.codigo}"`}><i class="fas fa-pen fa-fw mr-2"></i>Editar</a>`);
-        itens.push(itemAcao("aprovar", "aprovar", "fa-check", tela === "orcamentos" ? "Aprovar (virar pedido)" : "Aprovar", r, "text-success"));
+        // "Finalizar (converter em Pedido)" do desktop: as mesmas conferências do "Salvar e finalizar"
+        itens.push(itemAcao("aprovar", "aprovar", "fa-check", "Finalizar (virar pedido)", r, "text-success"));
         itens.push(itemAcao("reprovar", "reprovar", "fa-times", "Reprovar", r, "text-danger"));
     }
     if (aprovado) {
@@ -45,11 +48,26 @@ function itensSituacao(r, tela) {
     return itens;
 }
 
-/** Grupos do menu do desktop que valem para o registro (alterar vendedor e baixar só em pedidos). */
+const marcado = (v) => String(v || "").toUpperCase() === "S";
+// Aprovado pelo cliente: "aprovado_cliente" na linha da grid, "aprovado_cliente_em" na prévia
+const aprovadoPeloCliente = (r) => marcado(r.aprovado_cliente) || !!r.aprovado_cliente_em;
+
+/** Grupos do menu do desktop que valem para o registro (baixar só em pedidos; aprovado pelo cliente só em aberto). */
 function grupos(r, tela) {
     const pedido = tela === "pedidos";
     const acoes = [["duplicar", "fa-copy", String(r.tipo) === "3" ? "Duplicar OS" : "Duplicar"]];
-    if (pedido && !["CA", "BM", "FI"].includes(r.situacao)) acoes.push(["vendedor", "fa-user-tie", "Alterar vendedor"]);
+    // Destacar e Pronta-entrega: nas duas fases (o desktop confere 017.43/017.19 no orçamento e 019.24/019.13 no pedido)
+    acoes.push(marcado(r.destacar) ? ["destacar", "fa-star", "Retirar destaque", { permissao: "destacar" }] : ["destacar", "fa-star", "Destacar"]);
+    acoes.push(marcado(r.pronta_entrega)
+        ? ["pronta-entrega", "fa-shipping-fast", "Retirar pronta-entrega", { permissao: "pronta-entrega" }]
+        : ["pronta-entrega", "fa-shipping-fast", "Marcar pronta-entrega"]);
+    // Aprovado pelo cliente (017.26): orçamento/OS em aberto, que continua em aberto até o "Finalizar"
+    if (!pedido && r.situacao === "EA" && String(r.tipo) !== "4") {
+        acoes.push(aprovadoPeloCliente(r)
+            ? ["retirar-aprovacao-cliente", "fa-user-times", "Retirar aprovação do cliente", { permissao: "aprovacao-cliente" }]
+            : ["aprovacao-cliente", "fa-user-check", "Aprovado pelo cliente"]);
+    }
+    if (!["CA", "BM", "FI"].includes(r.situacao)) acoes.push(["vendedor", "fa-user-tie", "Alterar vendedor"]);
     if (pedido && ["AI", "AP", "FP"].includes(r.situacao)) acoes.push(["baixar", "fa-check-double", "Baixar pedido"]);
     return [
         ["Consultar", [
@@ -89,7 +107,10 @@ export async function observacoes(codigo, aoConcluir) {
     const $m = janela("Observações e históricos", `Registro ${escapar(codigo)}`, "modal-lg");
     let d;
     try { d = await consultar(`/pedidos_venda/${encodeURIComponent(codigo)}/observacoes`); } catch (r) { return falhou($m, r); }
-    const item = (o) => cartao(`<strong>${dataBr(o.data)} ${hora(o.hora)}</strong><small class="text-muted">${escapar(o.usuario || "")}</small>`,
+    // Excluir (017.25 / 019.22): só as observações; sem a permissão o botão continua e o clique mostra o aviso
+    const excluir = (o) => `<button type="button" class="btn btn-sm btn-link text-danger p-0 ml-2" title="Excluir esta observação"
+        ${d.pode_excluir ? `data-excluir-obs="${escapar(o.codigo)}"` : `data-sem-permissao="${escapar(d.aviso_excluir)}"`}><i class="fas fa-trash-alt"></i><span class="sr-only">Excluir</span></button>`;
+    const item = (o, comExcluir = false) => cartao(`<strong>${dataBr(o.data)} ${hora(o.hora)}</strong><span class="d-flex align-items-center"><small class="text-muted">${escapar(o.usuario || "")}</small>${comExcluir ? excluir(o) : ""}</span>`,
         `<div style="white-space:pre-line">${escapar(o.texto)}</div>`);
     const nova = d.pode_inserir
         ? `<form class="mb-3 obs-nova"><label for="obs_texto" class="font-weight-bold">Nova observação</label>
@@ -100,9 +121,23 @@ export async function observacoes(codigo, aoConcluir) {
     $m.find(".modal-body").html(`
         ${nova}
         <h6 class="text-muted text-uppercase small">Observações (${d.observacoes.length})</h6>
-        ${d.observacoes.map(item).join("") || '<p class="text-muted">Nenhuma observação.</p>'}
+        ${d.observacoes.map((o) => item(o, true)).join("") || '<p class="text-muted">Nenhuma observação.</p>'}
         <h6 class="text-muted text-uppercase small mt-3">Históricos (${d.historicos.length})</h6>
-        ${d.historicos.map(item).join("") || '<p class="text-muted mb-0">Nenhum histórico.</p>'}`);
+        ${d.historicos.map((h) => item(h)).join("") || '<p class="text-muted mb-0">Nenhum histórico.</p>'}`);
+    $m.on("click", "[data-excluir-obs]", async function () {
+        const obs = $(this).data("excluir-obs");
+        const confirmar = await Swal.fire({
+            icon: "warning", title: "Excluir observação", text: "Excluir esta observação? Ela sai do registro também no SAX desktop.",
+            showCancelButton: true, confirmButtonText: "Excluir", confirmButtonColor: "#dc2626", cancelButtonText: "Voltar", focusCancel: true,
+        });
+        if (!confirmar.isConfirmed) return;
+        const r = await api_requisicao("DELETE", `/pedidos_venda/${encodeURIComponent(codigo)}/observacoes/${encodeURIComponent(obs)}`);
+        if (!r.ok) return avisarErroApi(r, "Não foi possível excluir a observação");
+        toastr["success"](r.mensagem || "Observação excluída.", "Sucesso");
+        $m.modal("hide");
+        aoConcluir();
+        setTimeout(() => observacoes(codigo, aoConcluir), 400);
+    });
     $m.on("input", "#obs_texto", function () { $m.find(".obs-contador").text(`${this.value.length}/600`); });
     $m.on("shown.bs.modal", () => $m.find("#obs_texto").trigger("focus"));
     $m.on("submit", ".obs-nova", async (e) => {
@@ -159,9 +194,10 @@ async function duplicar(codigo, tela, regras, r) {
     return true;
 }
 
-function alterarVendedor(codigo, aoConcluir) {
+function alterarVendedor(codigo, aoConcluir, tela, r) {
+    const nome = nomeDo(tela, r);
     abrirBusca({
-        titulo: `Novo vendedor do pedido ${codigo}`,
+        titulo: `Novo vendedor d${nome.startsWith("ordem") ? "a" : "o"} ${nome} ${codigo}`,
         endpoint: "/colaborador/",
         params: { ativo: "S" },
         placeholder: "Nome, apelido ou código",
@@ -170,7 +206,7 @@ function alterarVendedor(codigo, aoConcluir) {
         aoSelecionar: async (v) => {
             const confirmar = await Swal.fire({
                 icon: "question", title: "Alterar vendedor",
-                html: `Trocar o vendedor do pedido <b>${escapar(codigo)}</b> para <b>${escapar(v.codigo)} - ${escapar(v.nome || v.apelido)}</b>?<p class="small text-muted mt-2 mb-0">A troca vale também na lista de vendedores e nas comissões do pedido, onde estava o vendedor anterior.</p>`,
+                html: `Trocar o vendedor d${nome.startsWith("ordem") ? "a" : "o"} ${escapar(nome)} <b>${escapar(codigo)}</b> para <b>${escapar(v.codigo)} - ${escapar(v.nome || v.apelido)}</b>?<p class="small text-muted mt-2 mb-0">A troca vale também na lista de vendedores e nas comissões, onde estava o vendedor anterior.</p>`,
                 showCancelButton: true, confirmButtonText: "Alterar", cancelButtonText: "Voltar",
             });
             if (!confirmar.isConfirmed) return;
@@ -180,6 +216,37 @@ function alterarVendedor(codigo, aoConcluir) {
             aoConcluir();
         },
     });
+}
+
+/** Destacar / Pronta-entrega (PUT /pedidos_venda/:id/destacar | pronta_entrega { campo: S|N }): inverte a marcação atual. */
+async function marcar(codigo, campo, rota, r, aoConcluir) {
+    let atual = r ? r[campo] : null;
+    if (atual === null || atual === undefined) {
+        try { atual = (await consultar(`/pedidos_venda/${encodeURIComponent(codigo)}/resumo`))[campo]; } catch (e) { return avisarErroApi(e, "Não foi possível abrir o registro"); }
+    }
+    const resultado = await api_requisicao("PUT", `/pedidos_venda/${encodeURIComponent(codigo)}/${rota}`, { [campo]: marcado(atual) ? "N" : "S" });
+    if (!resultado.ok) return avisarErroApi(resultado, "Não foi possível gravar");
+    toastr["success"](resultado.mensagem || "Gravado.", "Sucesso");
+    aoConcluir();
+}
+
+/** "Aprovado pelo cliente" / "Retirar aprovação" (017.26): o orçamento/OS continua em aberto. */
+async function aprovacaoCliente(codigo, aprovar, tela, r, aoConcluir) {
+    const nome = nomeDo(tela, r);
+    const o = nome.startsWith("ordem") ? "a" : "o";
+    const confirmar = await Swal.fire({
+        icon: "question",
+        title: aprovar ? "Aprovado pelo cliente" : "Retirar aprovação do cliente",
+        html: aprovar
+            ? `Marcar ${o} ${escapar(nome)} <b>${escapar(codigo)}</b> como aprovad${o} pelo cliente?<p class="small text-muted mt-2 mb-0">Continua em aberto (o desktop chama de "Aprovar"); para virar pedido, use "Finalizar (virar pedido)".</p>`
+            : `Retirar a aprovação do cliente d${o} ${escapar(nome)} <b>${escapar(codigo)}</b>?`,
+        showCancelButton: true, confirmButtonText: aprovar ? "Marcar como aprovado" : "Retirar aprovação", cancelButtonText: "Voltar",
+    });
+    if (!confirmar.isConfirmed) return;
+    const resultado = await api_requisicao(aprovar ? "POST" : "DELETE", `/pedidos_venda/${encodeURIComponent(codigo)}/aprovacao_cliente`);
+    if (!resultado.ok) return avisarErroApi(resultado, "Não foi possível gravar");
+    toastr["success"](resultado.mensagem || "Gravado.", "Sucesso");
+    aoConcluir();
 }
 
 async function baixar(codigo, aoConcluir, r) {
@@ -330,7 +397,11 @@ export function ligarAcoesVenda({ tela, regras, registro, aoConcluir }) {
             case "historico-status": historicoStatus(codigo); break;
             case "comissao-marketplace": comissaoMarketplace(codigo); break;
             case "duplicar": duplicar(codigo, tela, regras(), r).then((feito) => { if (feito) aoConcluir(); }); break;
-            case "vendedor": alterarVendedor(codigo, aoConcluir); break;
+            case "vendedor": alterarVendedor(codigo, aoConcluir, tela, r); break;
+            case "destacar": marcar(codigo, "destacar", "destacar", r, aoConcluir); break;
+            case "pronta-entrega": marcar(codigo, "pronta_entrega", "pronta_entrega", r, aoConcluir); break;
+            case "aprovacao-cliente": aprovacaoCliente(codigo, true, tela, r, aoConcluir); break;
+            case "retirar-aprovacao-cliente": aprovacaoCliente(codigo, false, tela, r, aoConcluir); break;
             case "baixar": baixar(codigo, aoConcluir, r); break;
             // Modelos de documentos do SAX Web (Parâmetros > Modelos de documentos); o do desktop continua ao lado
             case "imprimir-modelo": imprimirComModelo(codigo); break;
