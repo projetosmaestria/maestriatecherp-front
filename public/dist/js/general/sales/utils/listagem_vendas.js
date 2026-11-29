@@ -10,6 +10,7 @@ import { criarPainelDetalhe, ligarPreviaGrid } from "../../../helpers/painel_det
 import { menuVenda, ligarAcoesVenda } from "./mais_acoes_vendas.js";
 import { abrirGeracaoEtiquetas } from "../../../helpers/etiquetas.js";
 import { carregarResumo, desenharResumo, definirTela } from "./detalhe_vendas.js";
+import { abrirAtualizacaoValores } from "./atualizar_valores.js";
 
 /*
  * Listagem comum de Vendas > Pedidos, Orçamentos e Ordens de serviço (API /pedidos_venda?tela=).
@@ -303,6 +304,7 @@ export function iniciarListagemVendas() {
             $("#btnRemover:not([data-sem-permissao])").prop("disabled", qtd === 0);
             $("#btnRemover").html(`<i class="fas fa-trash-alt mr-1"></i> Remover${qtd ? ` (${qtd})` : " selecionados"}`);
             $("#btnEtiquetas").html(`<i class="fas fa-tags mr-1"></i> Etiquetas${qtd ? ` (${qtd})` : ""}`);
+            $("#btnAtualizarValores").html(`<i class="fas fa-sync-alt mr-1"></i> Atualizar valores${qtd ? ` (${qtd})` : ""}`);
         };
 
         // Grid com as colunas escolhidas pelo usuário; recriada quando ele muda as colunas
@@ -426,6 +428,14 @@ export function iniciarListagemVendas() {
             if (!ids.length) return toastr["info"]("Marque na grid os registros para imprimir as etiquetas.");
             abrirGeracaoEtiquetas({ origem: "PEDIDO", ids });
         });
+        // Atualizar custos e valores dos selecionados (017.70): prévia com o antes e o depois, grava ao confirmar
+        $("#btnAtualizarValores").on("click", function () {
+            if ($(this).is("[data-sem-permissao]")) return;
+            const ids = selecionados();
+            if (!ids.length) return toastr["info"]("Marque na grid os registros em aberto para atualizar os custos e valores.");
+            if (ids.length > 50) return toastr["warning"]("Atualize até 50 registros de cada vez.");
+            abrirAtualizacaoValores(ids, aposAcao);
+        });
         $("#btnRemover").on("click", async function () {
             if ($(this).is("[data-sem-permissao]")) return;
             const ids = selecionados();
@@ -473,6 +483,36 @@ export function iniciarListagemVendas() {
             const params = new URLSearchParams({ ...filtros, ...extras, ordem: ordenacao[coluna] || "codigo", direcao });
             const url = `${base()}/${c.rota}/exportar/${formato}?${params}`;
             abrirExportacao({ url, formato, tabela, titulo: $(".tela-cabecalho h1").first().text().trim() });
+        });
+
+        // Produtos e serviços (uma linha por item) dos selecionados ou, sem seleção, dos filtrados; acima de 1.000 itens em
+        // segundo plano (helpers/exportacao.js com o total de itens)
+        $(".btn-exportar-itens").on("click", async function (e) {
+            e.preventDefault();
+            if ($(this).is("[data-sem-permissao]")) return;
+            const formato = $(this).data("formato");
+            const filtros = lerFiltros();
+            const ids = selecionados();
+            const extras = ids.length ? { codigos: ids.join(",") } : {};
+            if (filtros.avancado) extras.avancado_texto = filtroAvancado.descricao();
+            const contagem = await api_get("/pedidos_venda/itens", { ...parametrosApi(c, filtros), ...(ids.length ? { codigos: ids.join(",") } : {}), somente_total: 1 }).catch(() => null);
+            if (contagem && Number(contagem.total) === 0) return toastr["info"]("Os registros escolhidos não têm produtos nem serviços.");
+            const params = new URLSearchParams({ ...filtros, ...extras });
+            abrirExportacao({
+                url: `${base()}/${c.rota}/exportar/itens/${formato}?${params}`, formato,
+                total: contagem ? Number(contagem.total) || 0 : 0, titulo: `Produtos dos ${c.plural}`,
+            });
+        });
+        // Relatório personalizado (botão Imprimir do desktop): página própria, com os filtros e os selecionados da grid
+        $("#btnRelatorioPersonalizado").on("click", function (e) {
+            e.preventDefault();
+            if ($(this).is("[data-sem-permissao]")) return;
+            const filtros = lerFiltros();
+            const ids = selecionados();
+            const params = new URLSearchParams(Object.fromEntries(Object.entries({
+                ...filtros, avancado_texto: filtros.avancado ? filtroAvancado.descricao() : "", codigos: ids.join(","),
+            }).filter(([, v]) => v)));
+            location.href = `${base()}/general/quotes/relatorio?${params}`;
         });
 
         $("#filtro_texto").trigger("focus");

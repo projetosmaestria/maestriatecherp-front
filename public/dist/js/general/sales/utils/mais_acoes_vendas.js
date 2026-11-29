@@ -5,6 +5,8 @@ import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { imprimirVenda } from "./imprimir_venda.js";
 import { imprimirComModelo } from "../../../helpers/documentos.js";
 import { abrirGeracaoEtiquetas } from "../../../helpers/etiquetas.js";
+import { abrirAnexos } from "./anexos_venda.js";
+import { abrirAtualizacaoValores } from "./atualizar_valores.js";
 
 /*
  * Menu "Mais ações" de Vendas > Orçamentos, Ordens de serviço e Pedidos (linha da grid e rodapé da prévia).
@@ -68,11 +70,15 @@ function grupos(r, tela) {
             : ["aprovacao-cliente", "fa-user-check", "Aprovado pelo cliente"]);
     }
     if (!["CA", "BM", "FI"].includes(r.situacao)) acoes.push(["vendedor", "fa-user-tie", "Alterar vendedor"]);
+    // "Atualizar custos e valores" (017.70): orçamento/OS em aberto
+    if (!pedido && r.situacao === "EA" && String(r.tipo) !== "4") acoes.push(["atualizar-valores", "fa-sync-alt", "Atualizar custos e valores"]);
     if (pedido && ["AI", "AP", "FP"].includes(r.situacao)) acoes.push(["baixar", "fa-check-double", "Baixar pedido"]);
     return [
         ["Consultar", [
             ["observacoes", "fa-comment-dots", "Observações e históricos"],
             ["historico-status", "fa-history", "Histórico de status"],
+            // Anexos (anexo_pedido do desktop): consultar é livre; incluir/remover pede 017.77 (em aberto) ou 019.38 (pedido)
+            ["anexos", "fa-paperclip", "Anexos"],
             // Demonstrativo do desktop (ORCAMENTOS.pas, "Comissão Marketplace..."), permissão 696.01
             ...(tela !== "os" ? [["comissao-marketplace", "fa-store", "Comissão marketplace"]] : []),
         ]],
@@ -82,6 +88,11 @@ function grupos(r, tela) {
             ["imprimir", "fa-print", "Imprimir pelo modelo do SAX desktop / WhatsApp"],
             ["email","fa-envelope", "Enviar por e-mail"],
             ["whatsapp", "fab fa-whatsapp", "Enviar por WhatsApp"],
+        ]],
+        // Planilha dos produtos e serviços do registro (botão Excel do desktop; 017.64 em orçamentos)
+        ["Exportar", [
+            ["exportar-itens-xlsx", "fa-file-excel", "Produtos em planilha (XLSX)", { permissao: "exportar-itens" }],
+            ["exportar-itens-csv", "fa-file-csv", "Produtos em CSV", { permissao: "exportar-itens" }],
         ]],
         // Etiquetas (Parâmetros > Configurações de etiquetas): do pedido e das caixas da separação
         ["Etiquetas", [
@@ -263,7 +274,7 @@ async function baixar(codigo, aoConcluir, r) {
     aoConcluir();
 }
 
-async function email(codigo) {
+export async function email(codigo) {
     let d = null;
     try { d = await consultar(`/pedidos_venda/${encodeURIComponent(codigo)}/resumo`); } catch (r) { return avisarErroApi(r, "Não foi possível abrir o registro"); }
     const escolha = await Swal.fire({
@@ -276,9 +287,35 @@ async function email(codigo) {
         showCancelButton: true, confirmButtonText: "Enviar", confirmButtonColor: "#28a745", cancelButtonText: "Voltar",
     });
     if (!escolha.isConfirmed) return;
-    const r = await api_requisicao("POST", `/pedidos_venda/${encodeURIComponent(codigo)}/email`, { email: escolha.value.trim() });
+    // Com RELATORIO_ORCAMENTO_ANEXO_EMAIL da empresa o PDF do modelo de documento vai anexo (gerado no servidor do SAX Web)
+    const r = d.anexar_pdf_email
+        ? await enviarComPdf(codigo, escolha.value.trim())
+        : await api_requisicao("POST", `/pedidos_venda/${encodeURIComponent(codigo)}/email`, { email: escolha.value.trim() });
     if (!r.ok) return avisarErroApi(r, "Não foi possível enviar o e-mail");
-    toastr["success"](r.mensagem || "E-mail enviado.", "Sucesso");
+    toastr[r.dados && r.dados.aviso ? "warning" : "success"](r.mensagem || "E-mail enviado.", r.dados && r.dados.aviso ? "E-mail enviado sem o PDF" : "Sucesso");
+}
+
+/** E-mail com o PDF anexo: o SAX Web gera o PDF do modelo de documento e a API envia (POST general/quotes/email_pdf/:id). */
+async function enviarComPdf(codigo, emailDestino) {
+    toastr["info"]("Gerando o PDF e enviando o e-mail…");
+    try {
+        const resposta = await fetch(`${base()}/general/quotes/email_pdf/${encodeURIComponent(codigo)}`, {
+            method: "POST", headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" }, body: JSON.stringify({ email: emailDestino }),
+        });
+        const dados = await resposta.json().catch(() => ({}));
+        return { ok: resposta.ok, status: resposta.status, dados, mensagem: dados.message || "" };
+    } catch (e) {
+        return { ok: false, status: 0, dados: null, mensagem: "Não foi possível falar com o servidor. Tente novamente." };
+    }
+}
+
+const ROTAS_TELA = { orcamentos: "general/quotes", os: "general/work_orders", pedidos: "general/sales" };
+
+/** Planilha dos produtos e serviços de um registro (GET <rota>/exportar/itens/{xlsx|csv}?codigos=N&situacao=todas). */
+export function exportarItensRegistro(codigo, tela, formato) {
+    const rota = ROTAS_TELA[tela] || ROTAS_TELA.orcamentos;
+    toastr["info"]("Gerando o arquivo. O download começa em instantes.");
+    location.href = `${base()}/${rota}/exportar/itens/${formato}?${new URLSearchParams({ codigos: String(codigo), situacao: "todas" })}`;
 }
 
 async function whatsapp(codigo, tela) {
@@ -394,6 +431,10 @@ export function ligarAcoesVenda({ tela, regras, registro, aoConcluir }) {
         const r = registro(codigo);
         switch (acao) {
             case "observacoes": observacoes(codigo, aoConcluir); break;
+            case "anexos": abrirAnexos(codigo, aoConcluir); break;
+            case "atualizar-valores": abrirAtualizacaoValores([codigo], aoConcluir); break;
+            case "exportar-itens-xlsx": exportarItensRegistro(codigo, tela, "xlsx"); break;
+            case "exportar-itens-csv": exportarItensRegistro(codigo, tela, "csv"); break;
             case "historico-status": historicoStatus(codigo); break;
             case "comissao-marketplace": comissaoMarketplace(codigo); break;
             case "duplicar": duplicar(codigo, tela, regras(), r).then((feito) => { if (feito) aoConcluir(); }); break;

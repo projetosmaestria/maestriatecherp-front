@@ -1206,6 +1206,17 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                             ?>
                             <a class="dropdown-item" href="#" id="btnImprimir" <?= $semImprimir ?>><i class="fas fa-print fa-fw mr-2"></i>Imprimir / enviar por WhatsApp</a>
                             <a class="dropdown-item" href="#" id="btnEnviarEmail" <?= $semImprimir ?>><i class="fas fa-envelope fa-fw mr-2"></i>Enviar por e-mail</a>
+                            <?php /* Anexos (anexo_pedido do desktop): consultar é livre; incluir/remover pede 017.77 (em aberto) ou 019.38 (pedido) */ ?>
+                            <a class="dropdown-item" href="#" id="btnAnexos"><i class="fas fa-paperclip fa-fw mr-2"></i>Anexos</a>
+                            <?php if (!$ehContrato): ?>
+                                <?php /* Produtos e serviços em planilha (botão Excel do desktop): 017.64 em orçamentos, 017.08 na OS, 019.07 no pedido */ ?>
+                                <?php $semPlanilha = bloqueio_permissao($tela === 'pedidos' ? '019.07' : ($tela === 'os' ? '017.08' : '017.64')); ?>
+                                <a class="dropdown-item" href="#" data-exportar-itens="xlsx" <?= $semPlanilha ?>><i class="fas fa-file-excel fa-fw mr-2"></i>Produtos em planilha (XLSX)</a>
+                                <a class="dropdown-item" href="#" data-exportar-itens="csv" <?= $semPlanilha ?>><i class="fas fa-file-csv fa-fw mr-2"></i>Produtos em CSV</a>
+                            <?php endif ?>
+                            <?php if ($aberto && !$ehContrato): ?>
+                                <a class="dropdown-item" href="#" id="btnAtualizarValores" <?= bloqueio_permissao('017.70') ?>><i class="fas fa-sync-alt fa-fw mr-2"></i>Atualizar custos e valores</a>
+                            <?php endif ?>
                             <?php $semEtiqueta = has_permission('322.01') || has_permission('017.27') ? '' : bloqueio_permissao('017.27'); /* etiquetas: 322.01 ou 017.27 */ ?>
                             <a class="dropdown-item" href="#" id="btnEtiquetas" <?= $semEtiqueta ?>><i class="fas fa-tags fa-fw mr-2"></i>Imprimir etiquetas</a>
                             <?php if ($tela === 'pedidos'): ?><a class="dropdown-item" href="#" id="btnEtiquetasCaixas" <?= $semEtiqueta ?>><i class="fas fa-box fa-fw mr-2"></i>Etiquetas das caixas da separação</a><?php endif ?>

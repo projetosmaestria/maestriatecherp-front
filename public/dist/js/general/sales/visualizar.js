@@ -1,10 +1,12 @@
 import { api_get } from "../../helpers/api/get.js";
-import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { iniciarHistorico } from "../../helpers/historico.js";
 import { executarAcao, alterarStatus, statusDaFase } from "./utils/acoes_vendas.js";
 import { imprimirVenda } from "./utils/imprimir_venda.js";
 import { abrirGeracaoEtiquetas } from "../../helpers/etiquetas.js";
 import "./utils/separacao.js";
+import { abrirAnexos } from "./utils/anexos_venda.js";
+import { abrirAtualizacaoValores } from "./utils/atualizar_valores.js";
+import { email as enviarPorEmail, exportarItensRegistro } from "./utils/mais_acoes_vendas.js";
 
 /*
  * Visualização de pedido, orçamento ou ordem de serviço (Sales::details_view): o formulário sales/budget com os
@@ -19,27 +21,6 @@ window.table = { ajax: { reload: recarregar } };
 
 function escapar(texto) {
     return String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-}
-
-async function enviarEmail() {
-    const escolha = await Swal.fire({
-        title: "Enviar por e-mail",
-        input: "email",
-        inputLabel: "E-mail do cliente",
-        inputValue: dados.cliente_email || "",
-        inputValidator: (v) => (!String(v || "").trim() ? "Informe o e-mail." : undefined),
-        validationMessage: "Informe um e-mail válido.",
-        showCancelButton: true,
-        confirmButtonText: "Enviar",
-        confirmButtonColor: "#28a745",
-        cancelButtonText: "Voltar",
-    });
-    if (!escolha.isConfirmed) return;
-    // Rota nova (a mesma do "Mais ações" da listagem e do aplicativo): confere a visibilidade e a permissão de imprimir
-    // do desktop (017.09 / 019.08); a antiga /pedido/enviar_email não conferia
-    const resultado = await api_requisicao("POST", `/pedidos_venda/${encodeURIComponent(dados.codigo)}/email`, { email: escolha.value.trim() });
-    if (!resultado.ok) return avisarErroApi(resultado, "Não foi possível enviar o e-mail");
-    toastr["success"](resultado.mensagem || "E-mail enviado.", "Sucesso");
 }
 
 /** Fotos da ordem de serviço (gravadas pelo aplicativo em cad_orca.CAMINHO_FOTOS). */
@@ -98,7 +79,12 @@ $(async function () {
     });
     // Sem a permissão (017.09 / 019.08) o item continua visível e o clique mostra o aviso (data-sem-permissao)
     $("#btnImprimir").on("click", (e) => { e.preventDefault(); if (!$(e.currentTarget).is("[data-sem-permissao]")) imprimirVenda(dados.codigo); });
-    $("#btnEnviarEmail").on("click", (e) => { e.preventDefault(); if (!$(e.currentTarget).is("[data-sem-permissao]")) enviarEmail(); });
+    // Rota nova (a mesma do "Mais ações" da listagem e do aplicativo), com o PDF anexo quando a empresa pede
+    // (RELATORIO_ORCAMENTO_ANEXO_EMAIL); confere a visibilidade e a permissão de imprimir (017.09 / 019.08)
+    $("#btnEnviarEmail").on("click", (e) => { e.preventDefault(); if (!$(e.currentTarget).is("[data-sem-permissao]")) enviarPorEmail(dados.codigo); });
+    $("#btnAnexos").on("click", (e) => { e.preventDefault(); abrirAnexos(dados.codigo); });
+    $("[data-exportar-itens]").on("click", (e) => { e.preventDefault(); if (!$(e.currentTarget).is("[data-sem-permissao]")) exportarItensRegistro(dados.codigo, dados.tela, $(e.currentTarget).data("exportar-itens")); });
+    $("#btnAtualizarValores").on("click", (e) => { e.preventDefault(); if (!$(e.currentTarget).is("[data-sem-permissao]")) abrirAtualizacaoValores([dados.codigo], recarregar); });
     // Etiquetas do pedido e das caixas da separação (helpers/etiquetas.js; a API confere 322.01 ou 017.27)
     $("#btnEtiquetas").on("click", (e) => { e.preventDefault(); if (!$(e.currentTarget).is("[data-sem-permissao]")) abrirGeracaoEtiquetas({ origem: "PEDIDO", ids: [dados.codigo] }); });
     $("#btnEtiquetasCaixas").on("click", (e) => { e.preventDefault(); if (!$(e.currentTarget).is("[data-sem-permissao]")) abrirGeracaoEtiquetas({ origem: "CAIXA", ids: [dados.codigo], titulo: "Etiquetas das caixas da separação" }); });
