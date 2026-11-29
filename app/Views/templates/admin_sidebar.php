@@ -1038,7 +1038,7 @@
 						</a>
 					</li>
 					<li class="nav-item">
-						<a <?= bloqueio_permissao('321.01') ?> href="<?= base_url('sales/sales_cost_profit') ?>" class="nav-link <?= ($controller == "\App\Controllers\Sales\Sales_cost_profit") ? 'active' : '' ?>">
+						<a <?= has_permission('321.01') || has_permission('337.01') ? '' : bloqueio_permissao('321.01') ?> href="<?= base_url('sales/sales_cost_profit') ?>" class="nav-link <?= ($controller == "\App\Controllers\Sales\Sales_cost_profit") ? 'active' : '' ?>">
 							<i class="fas fa-balance-scale nav-icon"></i>
 							<p>Vendas, custos e lucros</p>
 						</a>

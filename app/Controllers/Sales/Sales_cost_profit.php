@@ -8,12 +8,14 @@ use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
  * Vendas > Relatórios gerenciais > Vendas, custos e lucros. No desktop: Relatório Gerencial > Relatório de
- * venda/custo/lucro - Produtos (VENDAS/RelVendaCustoLucroProd.pas). Dados da API /vendas_custos_lucros: itens de produto
+ * venda/custo/lucro - Produtos (VENDAS/RelVendaCustoLucroProd.pas) e - Serviços (RelVendaCustoLucroServ.pas), juntos
+ * pelo seletor "Itens" (produtos, serviços ou tudo). Dados da API /vendas_custos_lucros: itens de produto
  * das notas do período agrupados pelo que o usuário escolher (produto, marca, grupo, cliente, vendedor, mês...), com
  * faturamento, custo, lucro, lucro esperado pelo preço de tabela, impostos, comissão e curva ABC.
  *
- * Permissão 321 - Relatório de venda/custo/lucro - Produtos: .01 Acessar vale para a consulta e a exportação (o desktop
- * só tem essa função). A API confere de novo em cada chamada e só considera as empresas liberadas ao usuário.
+ * Permissões 321 - Relatório de venda/custo/lucro - Produtos e 337 - ... - Serviços (.01 Acessar, a única função no
+ * desktop): a tela e a exportação abrem com qualquer uma; produtos exige a 321, serviços a 337 e tudo as duas. A API
+ * confere de novo em cada chamada e só considera as empresas liberadas ao usuário.
  */
 class Sales_cost_profit extends BaseController
 {
@@ -24,9 +26,12 @@ class Sales_cost_profit extends BaseController
     protected $curl;
 
     private const PERMISSAO = '321.01';
+    // Relatório de venda/custo/lucro - Serviços (337): os itens "Serviços" e "Tudo"; a tela abre com a 321 ou a 337
+    private const PERMISSAO_SERVICOS = '337.01';
     private const TELA = 'sales/sales_cost_profit';
 
     public const CUSTOS = ['medio' => 'Custo médio', 'ultimo' => 'Último custo'];
+    public const ITENS = ['produtos' => 'Só produtos', 'servicos' => 'Só serviços', 'tudo' => 'Produtos e serviços'];
     public const TRANSACOES = ['bi' => 'Transações com "Gerar BI" e devoluções', 'todas' => 'Todas as transações de venda e devoluções'];
     public const DATAS = ['saida' => 'Data de saída / entrada', 'emissao' => 'Data de emissão'];
     public const BASES_ABC = ['liquido' => 'Faturamento líquido', 'lucro' => 'Lucro bruto', 'quantidade' => 'Quantidade'];
@@ -47,7 +52,7 @@ class Sales_cost_profit extends BaseController
 
     private function semPermissao()
     {
-        if (has_permission(self::PERMISSAO)) {
+        if (has_permission(self::PERMISSAO) || has_permission(self::PERMISSAO_SERVICOS)) {
             return null;
         }
         session()->setFlashdata('error_permissao', aviso_permissao(self::PERMISSAO));
@@ -98,6 +103,7 @@ class Sales_cost_profit extends BaseController
             'data_inicial' => $data('data_inicial'),
             'data_final' => $data('data_final'),
             'tipo_data' => array_key_exists($g('tipo_data'), self::DATAS) ? $g('tipo_data') : '',
+            'itens' => array_key_exists($g('itens'), self::ITENS) ? $g('itens') : '',
             'filial' => preg_match('/^\d+$/', $g('filial')) ? $g('filial') : '',
             'agrupar' => preg_match('/^[a-z_]{2,30}$/', $g('agrupar')) ? $g('agrupar') : '',
             'custo' => array_key_exists($g('custo'), self::CUSTOS) ? $g('custo') : '',
@@ -228,6 +234,7 @@ class Sales_cost_profit extends BaseController
         $g = fn($c) => mb_substr(trim((string) $this->request->getGet($c)), 0, 200);
         $partes = [];
         $partes[] = 'Período: ' . self::dataBr($dados->data_inicial ?? '') . ' a ' . self::dataBr($dados->data_final ?? '') . ' (' . mb_strtolower(self::DATAS[$dados->tipo_data ?? 'saida'] ?? '') . ')';
+        $partes[] = self::ITENS[$dados->itens ?? 'produtos'] ?? '';
         $partes[] = 'Agrupado por ' . mb_strtolower((string) ($dados->agrupamento ?? ''));
         $partes[] = self::CUSTOS[$dados->custo ?? 'medio'] ?? '';
         $partes[] = self::TRANSACOES[$dados->transacoes ?? 'bi'] ?? '';

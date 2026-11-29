@@ -5,6 +5,7 @@ import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas, formatarVa
 import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
 import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
+import { avisoPermissao } from "../../helpers/permissao.js";
 
 /*
  * Vendas > Relatórios gerenciais > Vendas, custos e lucros (relatório 321 do desktop). A API (/vendas_custos_lucros)
@@ -19,14 +20,14 @@ const TELA_ANALISES = "vendas_custos_lucros_analises";
 const CHAVE_FILTROS = "vcl_filtros";
 const CHAVE_AVANCADO = "vcl_filtro_avancado";
 const CHAVE_GRAFICO = "vcl_grafico_aberto";
-const PADRAO = { agrupar: "produto", periodo: "mes", custo: "medio", tipo_data: "saida", transacoes: "bi", comparar: "anterior", abc_base: "liquido", abc_a: 80, abc_b: 15 };
+const PADRAO = { itens: "produtos", agrupar: "produto", periodo: "mes", custo: "medio", tipo_data: "saida", transacoes: "bi", comparar: "anterior", abc_base: "liquido", abc_a: 80, abc_b: 15 };
 const DIREITA = new Set(["moeda", "quantidade", "numero", "percentual"]);
 // Colunas que ficam por último no "+" do celular (o agrupamento sempre visível; depois lucro e % de lucro)
 const PRIORIDADE = { nome: 1, lucro: 2, margem: 3, liquido: 4 };
 // Valores unitários: casas do parâmetro DECIMAL_PROD_UNIT (as demais colunas de dinheiro ficam com 2)
 const UNITARIOS = new Set(["unitario", "preco_tabela_unit", "custo_unit"]);
 // Duplo clique detalha pelo agrupamento seguinte mais comum
-const PROXIMO = { produto: "cliente", cliente: "produto", vendedor: "cliente", vendedor_cliente: "cliente", mes: "produto", dia: "nota", ano: "mes", nota: "produto" };
+const PROXIMO = { tipo_item: "produto", produto: "cliente", cliente: "produto", vendedor: "cliente", vendedor_cliente: "cliente", mes: "produto", dia: "nota", ano: "mes", nota: "produto" };
 
 let filtroAvancado = null;
 let colunasGrid = null;
@@ -53,7 +54,28 @@ const dataBr = (v) => String(v || "").slice(0, 10).split("-").reverse().join("/"
 const brl = (v) => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const pct = (v) => (v === null || v === undefined ? "—" : `${Number(v).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`);
 const qtd = (v) => Number(v || 0).toLocaleString("pt-BR", { maximumFractionDigits: formato.casas_qtde });
-const nomeAgrupamento = (valor) => (agrupamentos.find((a) => a.valor === valor) || { texto: valor }).texto;
+const itensAtuais = () => $("#vcl_itens").val() || PADRAO.itens;
+/** Nome do agrupamento para os itens escolhidos (ex.: "Produto" vira "Serviço" ou "Produto / serviço"). */
+const nomeAgrupamento = (valor) => {
+    const a = agrupamentos.find((x) => x.valor === valor);
+    if (!a) return valor;
+    return (a.rotulos && a.rotulos[itensAtuais()]) || a.texto;
+};
+/** O agrupamento vale para os itens escolhidos (os só de produto não valem em serviços; "Produtos e serviços" só em tudo). */
+const agrupamentoVale = (a, itens = itensAtuais()) => !((itens === "servicos" && a.so_produtos) || (a.so && !a.so.includes(itens)));
+
+/** Aviso de permissão da escolha de itens (vazio quando pode): produtos 321, serviços 337, tudo as duas. */
+const avisoDosItens = (itens) => (itens === "servicos" ? avisoPermissao("servicos") : itens === "tudo" ? (avisoPermissao("produtos") || avisoPermissao("servicos")) : avisoPermissao("produtos"));
+
+/** Monta a lista "Agrupar por" para os itens escolhidos, mantendo a escolha quando ela ainda vale. */
+function desenharAgrupamentos() {
+    const atual = $("#vcl_agrupar").val() || PADRAO.agrupar;
+    const assuntos = {};
+    agrupamentos.filter((a) => agrupamentoVale(a)).forEach((a) => { (assuntos[a.assunto] = assuntos[a.assunto] || []).push(a); });
+    $("#vcl_agrupar").html(Object.entries(assuntos).map(([assunto, lista]) =>
+        `<optgroup label="${escapar(itensAtuais() === "servicos" && assunto === "Produto" ? "Serviço" : assunto)}">${lista.map((a) => `<option value="${escapar(a.valor)}">${escapar(nomeAgrupamento(a.valor))}</option>`).join("")}</optgroup>`).join(""));
+    $("#vcl_agrupar").val($(`#vcl_agrupar option[value="${atual}"]`).length ? atual : PADRAO.agrupar);
+}
 
 // ---------- Filtros ----------
 
@@ -80,6 +102,7 @@ function lerFiltrosBase() {
     const f = {
         data_inicial: ini,
         data_final: fim,
+        itens: itensAtuais(),
         agrupar: $("#vcl_agrupar").val() || PADRAO.agrupar,
         custo: $("#vcl_custo").val() || PADRAO.custo,
         tipo_data: $("#vcl_tipo_data").val() || PADRAO.tipo_data,
@@ -112,7 +135,7 @@ function lerFiltros() {
 /** Configuração da tela (filtros, opções e trilha), a mesma guardada na sessão e nas análises salvas. */
 function configuracao() {
     return {
-        agrupar: $("#vcl_agrupar").val(), periodo: $("#vcl_periodo").val(), ini: $("#vcl_data_inicial").val(), fim: $("#vcl_data_final").val(),
+        itens: itensAtuais(), agrupar: $("#vcl_agrupar").val(), periodo: $("#vcl_periodo").val(), ini: $("#vcl_data_inicial").val(), fim: $("#vcl_data_final").val(),
         filial: $("#vcl_filial").val(), custo: $("#vcl_custo").val(), texto: $("#vcl_texto").val(), tipo_data: $("#vcl_tipo_data").val(),
         transacoes: $("#vcl_transacoes").val(), comparar: $("#vcl_comparar").val(), somar_frete: $("#vcl_somar_frete").is(":checked"),
         abc_base: $("#vcl_abc_base").val(), abc_a: $("#vcl_abc_a").val(), abc_b: $("#vcl_abc_b").val(), detalhe: trilha,
@@ -137,6 +160,8 @@ function escolher(seletor, valor) {
 
 function aplicarConfiguracao(s) {
     if (!s) return;
+    escolher("#vcl_itens", s.itens || PADRAO.itens);
+    desenharAgrupamentos();
     escolher("#vcl_agrupar", s.agrupar);
     escolher("#vcl_periodo", s.periodo);
     $("#vcl_data_inicial").val(s.ini || "");
@@ -160,6 +185,8 @@ function restaurarFiltros() {
 }
 
 function aplicarPadrao() {
+    $("#vcl_itens").val(PADRAO.itens);
+    desenharAgrupamentos();
     $("#vcl_agrupar").val(PADRAO.agrupar);
     $("#vcl_periodo").val(PADRAO.periodo);
     $("#vcl_data_inicial, #vcl_data_final, #vcl_texto, #vcl_filial").val("");
@@ -194,6 +221,7 @@ function atualizarControles() {
 
 function descreverFiltros(total) {
     const partes = [`${Number(total).toLocaleString("pt-BR")} ${total === 1 ? "linha" : "linhas"} por ${nomeAgrupamento($("#vcl_agrupar").val()).toLowerCase()}`];
+    if (itensAtuais() !== "produtos") partes.push(itensAtuais() === "servicos" ? "só serviços" : "produtos e serviços");
     const { ini, fim } = periodo();
     partes.push(`${dataBr(ini)} a ${dataBr(fim)}`);
     if ($("#vcl_filial").val()) partes.push($("#vcl_filial option:selected").text());
@@ -291,6 +319,13 @@ function desenharQuadros(s, anterior) {
     ].join(""));
     const unidades = (s.unidades || []).filter((u) => Number(u.quantidade));
     $("#vcl_unidades").text(unidades.length ? `Quantidade vendida: ${unidades.map((u) => `${qtd(u.quantidade)} ${u.unidade === "—" ? "sem unidade" : u.unidade}`).join(" · ")}` : "");
+    // Faturamento sem custo lançado (comum em serviços): o lucro desses itens aparece igual ao faturamento
+    const semCusto = Number(s.sem_custo || 0);
+    const parte = s.liquido > 0 ? (semCusto / s.liquido) * 100 : 0;
+    $("#vcl_sem_custo").toggleClass("d-none", !(semCusto > 0 && parte >= 0.5)).html(semCusto > 0 && parte >= 0.5
+        ? `<i class="fas fa-exclamation-triangle mr-1"></i><b>${brl(semCusto)}</b> (${pct(parte)} do faturamento) vêm de itens sem custo lançado: o lucro deles aparece igual ao faturamento. `
+          + '<a href="#" id="vcl_ver_sem_custo">Ver esses itens</a>'
+        : "");
     $("#vcl_comparacao").text(anterior
         ? `Comparação com ${$("#vcl_comparar").val() === "ano" ? "o mesmo período do ano anterior" : "o período anterior"} (${dataBr(anterior.ini)} a ${dataBr(anterior.fim)}): faturamento ${brl(a.liquido)}, lucro ${brl(a.lucro)} (${pct(a.margem)}).`
         : "");
@@ -458,6 +493,7 @@ async function carregarPrevia(chave) {
         const base = lerFiltrosBase();
         const avancado = filtroAvancado && filtroAvancado.definicao();
         const r = await consultar({ ...base, ...(avancado ? { avancado: JSON.stringify(avancado) } : {}), agrupar: "mes", detalhe: JSON.stringify(detalhe), colunas: "liquido,lucro,margem", comparar: "nao", ordem: "chave", direcao: "asc", limit: 24 });
+    // (o mesmo "itens" da tela vai em base)
         if (r.ok) meses = r.dados.data;
     }
     return { linha, meses, atual };
@@ -473,10 +509,10 @@ function desenharPrevia({ linha: l, meses, atual }) {
         </div>`).join("");
     const usados = new Set([atual, ...trilha.map((n) => n.agrupar)]);
     const assuntos = {};
-    agrupamentos.filter((a) => !usados.has(a.valor)).forEach((a) => { (assuntos[a.assunto] = assuntos[a.assunto] || []).push(a); });
+    agrupamentos.filter((a) => !usados.has(a.valor) && agrupamentoVale(a)).forEach((a) => { (assuntos[a.assunto] = assuntos[a.assunto] || []).push(a); });
     const botoes = trilha.length >= 5 ? '<p class="text-muted small mb-0">A trilha chegou ao limite de níveis. Volte um nível para detalhar de outro jeito.</p>'
         : Object.entries(assuntos).map(([assunto, lista]) => `<div class="mb-1"><small class="text-muted d-block">${escapar(assunto)}</small>`
-            + lista.map((a) => `<button type="button" class="btn btn-sm btn-outline-secondary mr-1 mb-1 vcl-detalhar" data-agrupar="${escapar(a.valor)}">${escapar(a.texto)}</button>`).join("")
+            + lista.map((a) => `<button type="button" class="btn btn-sm btn-outline-secondary mr-1 mb-1 vcl-detalhar" data-agrupar="${escapar(a.valor)}">${escapar(nomeAgrupamento(a.valor))}</button>`).join("")
             + "</div>").join("");
     const abc = l.abc ? `<span class="vcl-abc ${escapar(l.abc)}">${escapar(l.abc)}</span> ` : "";
     return {
@@ -645,10 +681,7 @@ $(async function () {
     }
     if (opcoes && opcoes.formato) formato = opcoes.formato;
     agrupamentos = (opcoes && opcoes.agrupamentos) || [{ valor: "produto", texto: "Produto", assunto: "Produto" }];
-    const assuntos = {};
-    agrupamentos.forEach((a) => { (assuntos[a.assunto] = assuntos[a.assunto] || []).push(a); });
-    $("#vcl_agrupar").html(Object.entries(assuntos).map(([assunto, lista]) =>
-        `<optgroup label="${escapar(assunto)}">${lista.map((a) => `<option value="${escapar(a.valor)}">${escapar(a.texto)}</option>`).join("")}</optgroup>`).join(""));
+    desenharAgrupamentos();
     ((opcoes && opcoes.empresas) || []).forEach((e) => $("#vcl_filial").append(new Option(e.texto, e.valor)));
 
     // Filtro avançado: condições sobre os itens vendidos (produto, cliente, venda...), salvas por usuário ou para todos
@@ -668,6 +701,8 @@ $(async function () {
     [, colunasGrid] = await Promise.all([filtroAvancado.restaurar(lerAvancadoSalvo()), carregarColunasGrid(TELA)]);
     aplicarPadrao();
     restaurarFiltros();
+    // Quem só tem o relatório de serviços (337) começa em "Serviços"
+    if (avisoDosItens(itensAtuais()) && !avisoDosItens("servicos")) { $("#vcl_itens").val("servicos"); desenharAgrupamentos(); }
     atualizarControles();
     montarGrid();
 
@@ -711,6 +746,30 @@ $(async function () {
     $("#vcl_opcoes").on("click", (e) => e.stopPropagation());
 
     $("#vcl_agrupar").on("change", () => { if (painel) painel.fechar(); recarregar({ voltarOrdem: true }); });
+    // Trocar os itens muda o código das linhas (produto e serviço): a trilha do detalhamento começa de novo.
+    // Produtos exige a 321, serviços a 337 e tudo as duas: sem a permissão, o aviso e a escolha volta
+    let itensAnteriores = itensAtuais();
+    $("#vcl_itens").on("change", () => {
+        const aviso = avisoDosItens(itensAtuais());
+        if (aviso) {
+            $("#vcl_itens").val(itensAnteriores);
+            Swal.fire({ icon: "warning", title: "Acesso Negado", html: aviso });
+            return;
+        }
+        itensAnteriores = itensAtuais();
+        trilha = [];
+        desenharAgrupamentos();
+        if (painel) painel.fechar();
+        recarregar({ voltarOrdem: true });
+    });
+    // "Ver esses itens": aplica o filtro pronto de itens sem custo
+    $(document).on("click", "#vcl_ver_sem_custo", async (e) => {
+        e.preventDefault();
+        const atual = filtroAvancado.definicao();
+        const itens = [...((atual && atual.itens) || []).filter((c) => c.campo !== "sem_custo"), { campo: "sem_custo", operador: "sim" }];
+        await filtroAvancado.restaurar({ aplicado: { op: (atual && atual.op) || "E", itens }, carregado: null });
+        recarregar();
+    });
     $("#vcl_periodo").on("change", () => {
         atualizarControles();
         if ($("#vcl_periodo").val() === "personalizado") {

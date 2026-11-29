@@ -30,7 +30,7 @@
         <div class="tela-cabecalho">
             <div class="tn-titulo">
                 <h1>Vendas, custos e lucros</h1>
-                <p>Faturamento, custo e lucro dos produtos vendidos, agrupados como você escolher, com o lucro esperado pelo preço de tabela e a curva ABC.</p>
+                <p>Faturamento, custo e lucro dos produtos e serviços vendidos, agrupados como você escolher, com o lucro esperado pelo preço de tabela e a curva ABC.</p>
             </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-vendas-custos-e-lucros', 'o relatório de vendas, custos e lucros') ?>
@@ -50,11 +50,19 @@
     </div>
 </div>
 
-<div class="content tela">
+<div class="content tela" <?= bloqueio_permissao('321.01', 'data-aviso-produtos') ?> <?= bloqueio_permissao('337.01', 'data-aviso-servicos') ?>>
     <div class="container-fluid">
         <div class="card tn-card-filtros">
             <div class="card-body pb-2">
                 <form id="vcl_filtros" class="tela-filtros" onsubmit="return false" role="search">
+                    <div class="form-group">
+                        <label for="vcl_itens">Itens</label>
+                        <select id="vcl_itens" class="form-control" data-segmentos>
+                            <option value="produtos">Produtos</option>
+                            <option value="servicos">Serviços</option>
+                            <option value="tudo">Tudo</option>
+                        </select>
+                    </div>
                     <div class="form-group">
                         <label for="vcl_agrupar">Agrupar por</label>
                         <select id="vcl_agrupar" class="form-control"></select>
@@ -182,6 +190,7 @@
         </div>
 
         <div class="kpis mb-2" id="vcl_kpis" aria-live="polite"></div>
+        <div class="alert alert-warning py-2 small d-none" id="vcl_sem_custo" role="status"></div>
         <p class="text-muted small mb-1" id="vcl_unidades"></p>
         <p class="text-muted small mb-3" id="vcl_comparacao"></p>
 
@@ -205,7 +214,7 @@
             </div>
         </div>
         <p class="text-muted small">
-            Itens de produto das notas não canceladas do período. Faturamento líquido = valor dos itens menos o desconto; custo = quantidade × custo
+            Itens de produto e/ou de serviço (em "Itens") das notas não canceladas do período. Faturamento líquido = valor dos itens menos o desconto; custo = quantidade × custo
             gravado no item da nota (médio ou último); % de lucro = lucro ÷ faturamento líquido; lucro esperado = preço de tabela × quantidade − custo.
             Devoluções de venda entram com valores negativos, na data da devolução. Os percentuais da linha de total são calculados sobre os totais.
             Clique numa linha para ver o resumo, o mês a mês e detalhar por outro agrupamento; o duplo clique detalha direto.

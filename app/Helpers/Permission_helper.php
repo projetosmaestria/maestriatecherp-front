@@ -279,6 +279,11 @@ if (!function_exists('permissoes_grupos')) {
                 'objeto' => 'o relatório de vendas, custos e lucros',
                 'funcoes' => ['01' => ['ver vendas, custos e lucros dos produtos', 'Acessar']],
             ],
+            '337' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Relatório Gerencial &gt; 337 - Relatório de venda/custo/lucro - Serviços',
+                'objeto' => 'o relatório de vendas, custos e lucros dos serviços',
+                'funcoes' => ['01' => ['ver vendas, custos e lucros dos serviços', 'Acessar']],
+            ],
             '365' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Relatório Gerencial &gt; 365 - Relatório de comissões',
                 'objeto' => 'o relatório de comissões',
