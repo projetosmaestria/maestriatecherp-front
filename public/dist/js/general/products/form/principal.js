@@ -7,6 +7,7 @@ import { lerNumero, formatarNumero, ligarCamposNumero } from "./numeros.js";
 import { iniciarUnidades, coletarUnidades, conferirUnidadeBase } from "./unidades.js";
 import { iniciarPrecos, coletarPrecos, coletarEdicoesPreco, aplicarNivel } from "./precos.js";
 import { iniciarFotos } from "./fotos.js";
+import { iniciarAnexos } from "./anexos.js";
 import { iniciarBeneficios, coletarBeneficios } from "./beneficios.js";
 import { iniciarFornecedores, coletarFornecedores } from "./fornecedores.js";
 import { iniciarEstrutura, coletarEstrutura, perguntarCustoComposicao, linhasDaEstrutura } from "./estrutura.js";
@@ -354,6 +355,7 @@ export function iniciarFormulario(modo) {
                 carregarCests(produto.class_fiscal, produto.cest, produto.cests)]);
             preencher(produto);
             iniciarFotos({ produto: produto.codigo, lista: produto.fotos, modo, situacao: produto.fotos_situacao });
+            iniciarAnexos(modo, produto.codigo);
             aplicarLote(produto.lote_controle, produto, leitura);
             carregarLocais(produto.setores, produto.local_produto);
             iniciarHistorico({ tabela: "cad_prod", registroId: $("#id").val() });

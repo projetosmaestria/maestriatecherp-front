@@ -158,6 +158,11 @@ $(async function () {
         painel, container: "#grid-lista", grid: "#datatable-produtos-lista", tabela: () => tabela,
         abrir: (codigo) => { location.href = (window.base_url || "") + "/general/products/view/" + codigo; },
     });
+    // Mais ações > Destacar/Remover destaque: redesenha a grid (mesma página) e a prévia aberta do produto
+    document.addEventListener("produto:destaque", (e) => {
+        if (tabela) tabela.ajax.reload(null, false);
+        if (painel.aberto() && String(painel.atual()) === String(e.detail.codigo)) painel.abrir(e.detail.codigo);
+    });
 
     $("#grid-lista").on("change", "#datatable-produtos-lista input[type=checkbox]", () => setTimeout(atualizarBotaoRemover));
 

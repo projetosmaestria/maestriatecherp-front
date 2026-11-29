@@ -37,10 +37,21 @@ $avisosAcoes = [
     'ipi' => '009.30', 'movimentacao' => '009.34', 'duplicar' => ['009.21', '009.02'],
     'estrutura' => '009.08', 'onde_usado' => '009.08', 'troca_componente' => '009.43', 'relatorios' => '009.05',
     'lotes' => '009.23', 'historico' => '009.27', 'obs_inserir' => '009.28', 'obs_excluir' => '009.29',
-    'enderecos' => '1039.01',
-    'magento2' => '433.68',
+    'magento2' => '433.68', 'enderecos' => '1039.01', 'destacar' => '009.44',
+];
+// Atalhos e consultas a partir do estoque (decisões de 28/11/2026): permissão da tela de destino ou da consulta
+$avisosAcoes += [
+    'comprado' => '028.01', 'montando' => '063.01', 'ncm' => '363.01', 'estatisticas' => '394.01',
+    'unidades' => '009.26', 'precos_cliente' => '009.22',
 ];
 $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bloqueio_permissao($codigos, 'data-aviso-' . $acao), array_keys($avisosAcoes), $avisosAcoes)));
+// Pedidos de venda (019.03 ou 019.04) e contratos (017.01 ou 019.01): basta uma das consultas, como as telas de vendas
+if (!has_permission('019.03') && !has_permission('019.04')) {
+    $atributosAvisos .= ' ' . bloqueio_permissao('019.03', 'data-aviso-vendido_pedidos');
+}
+if (!has_permission('017.01') && !has_permission('019.01')) {
+    $atributosAvisos .= ' ' . bloqueio_permissao('017.01', 'data-aviso-vendido_contratos');
+}
 ?>
 <div class="content tela" <?= $atributosAvisos ?> data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>" data-ver-inativos="<?= $ver_inativos ? 1 : 0 ?>">
     <div class="container-fluid">

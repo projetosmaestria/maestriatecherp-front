@@ -3,6 +3,7 @@ import { escapar, moeda, qtd, qtdUnidade, dataBr, base, itensMenu as montarItens
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { abrirEstruturaProduto, abrirOndeUsado } from "./estrutura.js";
 import { abrirTrocaComponente } from "./troca_componente.js";
+import { executarAcaoEstoque, apagarItensEstoque } from "./acoes_estoque.js";
 
 /*
  * Menu "Mais ações" do produto (linha da listagem e prévia), com as ações do menu de contexto da consulta de
@@ -17,6 +18,9 @@ import { abrirTrocaComponente } from "./troca_componente.js";
  * Enviar à loja Magento 2 (433.68 - Sincronizar Dados Magento2): põe o produto, a grade dele e as fotos na fila da
  * integração (API POST /integracao/magento2/produto/:id/enviar); a marcação para a loja continua no SAX desktop.
  * Endereços do produto (1039.01): endereços do estoque com o principal destacado (ver enderecos() abaixo).
+ * Atalhos a partir do estoque (comprado, vendido, montando), NCM, estatísticas, copiar descrição, distribuição por
+ * unidade (009.26) e preços por cliente (009.22): utils/acoes_estoque.js.
+ * Anexar documentos: abre o cadastro na seção Anexos (form/anexos.js). Destacar (009.44): ver destacar() abaixo.
  * Outras telas que mostram este menu (ex.: Compras > Movimentação de estoque) podem trocar o rótulo e o que um item
  * faz, sem copiar o menu: ligarAcoesProduto({ rotulos: { movimentacao: "..." }, acoes: { movimentacao: (p) => ... } }).
  */
@@ -39,14 +43,25 @@ const GRUPOS = [
         ["historico", "fa-comment-dots", "Histórico (observações)"],
         ["lotes", "fa-layer-group", "Distribuição em lotes e séries"],
         ["enderecos", "fa-map-marked-alt", "Endereços do produto"],
+        ["unidades", "fa-balance-scale-left", "Distribuição por unidade"],
+        ["precos_cliente", "fa-tags", "Preços por cliente"],
     ]],
     ["Ver deste produto", [
         ["movimentacao", "fa-exchange-alt", "Movimentação de estoque"],
+        ["comprado", "fa-truck", "Comprado (pedidos de compra)"],
+        ["vendido_pedidos", "fa-shopping-cart", "Vendido (pedidos de venda)"],
+        ["vendido_contratos", "fa-file-signature", "Vendido (contratos)"],
+        ["montando", "fa-tools", "Montando (lotes de montagem)"],
+        ["estatisticas", "fa-chart-bar", "Estatísticas do produto"],
     ]],
     ["Ações", [
+        ["copiar", "fa-copy", "Copiar descrição"],
         ["duplicar", "fa-clone", "Duplicar produto"],
+        ["ncm", "fa-file-invoice", "Alterar o NCM dos produtos com o mesmo NCM"],
         ["troca_componente", "fa-exchange-alt", "Alterar item na engenharia"],
         ["magento2", "fa-store", "Enviar à loja Magento 2"],
+        ["anexos", "fa-paperclip", "Anexar documentos"],
+        ["destacar", "fa-star", "Destacar"],
     ]],
 ];
 
@@ -55,8 +70,8 @@ const ajustes = { rotulos: {}, acoes: {} };
 
 export function itensMenu(p) {
     lembrar(p);
-    const grupos = GRUPOS.map(([nome, itens]) => [nome, itens.map(([acao, icone, texto]) => [acao, icone, ajustes.rotulos[acao] || texto])]);
-    const html = montarItens(grupos, { atributo: "acao-produto", codigo: p.codigo });
+    const grupos = GRUPOS.map(([nome, itens]) => [nome, itens.map(([acao, icone, texto]) => [acao, icone, ajustes.rotulos[acao] || (acao === "destacar" && p.destacar_grid === "S" ? "Remover destaque" : texto)])]);
+    const html = apagarItensEstoque(montarItens(grupos, { atributo: "acao-produto", codigo: p.codigo }), p);
     // Produto sem controle de lote/série (quando já se sabe, ex.: na prévia): item apagado; o clique explica, como o desktop
     return p.lote_serie === "N" ? html.replace('class="dropdown-item" href="#" data-acao-produto="lotes"', `class="dropdown-item text-muted" href="#" title="${SEM_LOTE}" data-acao-produto="lotes"`) : html;
 }
@@ -324,7 +339,24 @@ export function ligarAcoesProduto({ rotulos = {}, acoes = {} } = {}) {
             case "lotes": lotes(p); break;
             case "enderecos": enderecos(p); break;
             case "magento2": enviarMagento2(p); break;
-            default: break;
+            case "anexos": location.href = `${base()}/general/products/view/${encodeURIComponent(p.codigo)}#anexos`; break;
+            case "destacar": destacar(p); break;
+            default: executarAcaoEstoque(acao, p); break;
         }
     });
+}
+
+/*
+ * Destacar / Remover destaque (009.44, DestacarGrid1Click do desktop): alterna cad_prod.DESTACAR_GRID pela API
+ * (PUT /produto/:id/destaque, com o histórico no produto). A tela que mostra o produto ouve "produto:destaque"
+ * (detail: { codigo, destacado }) para redesenhar a grid e a prévia.
+ */
+async function destacar(p) {
+    const r = await api_requisicao("PUT", `/produto/${encodeURIComponent(p.codigo)}/destaque`,
+        // Situação desconhecida (menu aberto por outra tela): a API inverte a gravada
+        p.destacar_grid === undefined ? {} : { destacar: p.destacar_grid !== "S" });
+    if (!r.ok) return avisarErroApi(r, "Não foi possível destacar o produto");
+    lembrar({ codigo: p.codigo, destacar_grid: r.dados.destacar_grid });
+    toastr["success"](r.dados.message);
+    document.dispatchEvent(new CustomEvent("produto:destaque", { detail: { codigo: p.codigo, destacado: r.dados.destacado } }));
 }
