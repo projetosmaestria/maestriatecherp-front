@@ -91,6 +91,8 @@ class Commissions extends BaseController
         $this->context['restritos'] = has_permission(self::PERMISSAO_RESTRITOS);
         $this->context['base_efetiva'] = has_permission(self::PERMISSAO_BASE_EFETIVA);
         $this->context['outros_vendedores'] = has_permission(self::PERMISSAO_OUTROS_VENDEDORES);
+        // Produtos e serviços no relatório e na planilha (072.06, com os dados restritos da 072.04)
+        $this->context['itens_relatorio'] = has_permission(self::PERMISSAO_ITENS_RELATORIO) && $this->context['restritos'];
         $this->context['usuario'] = ['codigo' => (int) ($usuario['id'] ?? 0), 'nome' => (string) ($usuario['nome'] ?? '')];
         $this->context['styles'] = $this->styles;
         $this->context['scripts'] = $this->scripts;
@@ -115,6 +117,8 @@ class Commissions extends BaseController
             'faturamento' => $lista('faturamento', '/^\d{1,12}$/'),
             'parcela' => $lista('parcela', '/^\d{1,4}$/'),
             'base' => $lista('base', '/^(efetiva|venda)$/'),
+            // Opção do relatório e da planilha: clientes de atacado (A) ou de varejo (V)
+            'atacado_varejo' => $lista('atacado_varejo', '/^[AV]$/'),
             'texto' => mb_substr($g('texto'), 0, 100),
             'avancado' => $g('avancado'),
         ], fn($v) => $v !== '');
@@ -123,7 +127,11 @@ class Commissions extends BaseController
     /**
      * Exporta as comissões com os filtros, o filtro avançado e a ordem da grid.
      * GET sales/commissions/exportar/{csv|xlsx|pdf}?<filtros>&colunas=&ordem=&direcao=&avancado_texto=&vendedor_nome=&filial_nome=
-     * Planilha e CSV (072.08) seguem as colunas escolhidas; o PDF (365.01) é o relatório agrupado por vendedor.
+     *     &com_itens=1&pagina_vendedor=1&mostrar_parcela=0|1&atacado_varejo=A|V
+     * Planilha e CSV (072.08) seguem as colunas escolhidas; o PDF (365.01) é o relatório agrupado por vendedor. Opções (modal
+     * antes do PDF e da planilha): com_itens = produtos e serviços de cada comissão (072.06 + 072.04; na planilha, a aba
+     * "Itens"; o CSV não tem itens), pagina_vendedor = uma página por vendedor no PDF, mostrar_parcela = coluna da parcela
+     * no PDF (padrão sim), atacado_varejo = só clientes de atacado ou de varejo.
      */
     public function exportar($formato = 'xlsx')
     {
@@ -142,8 +150,8 @@ class Commissions extends BaseController
         $direcao = $g('direcao') === 'desc' ? 'desc' : 'asc';
         // O relatório em PDF sai agrupado por vendedor (dentro dele, na ordem da grid)
         $ordemApi = $formato === 'pdf' ? [['campo' => 'vendedor', 'ordem' => 'asc']] : [['campo' => $ordem, 'ordem' => $direcao]];
-        // Com 072.06 o relatório em PDF lista os produtos e serviços de cada comissão (a API confere de novo a 072.06 e a 072.04)
-        $comItens = $formato === 'pdf' && has_permission(self::PERMISSAO_ITENS_RELATORIO);
+        // Com 072.06 o PDF e a planilha listam os produtos e serviços de cada comissão quando pedido (a API confere de novo a 072.06 e a 072.04)
+        $comItens = in_array($formato, ['pdf', 'xlsx'], true) && $g('com_itens') === '1' && has_permission(self::PERMISSAO_ITENS_RELATORIO);
 
         $resposta = $this->curl->request('GET', 'comissao_gerenciador/', [
             'http_errors' => false,
@@ -165,7 +173,14 @@ class Commissions extends BaseController
         $descricaoFiltros = $this->descreverFiltros($filtros, $dados);
 
         if ($formato === 'pdf') {
-            return $this->pdf($exportacao, $arquivo, $dados, $descricaoFiltros);
+            return $this->pdf($exportacao, $arquivo, $dados, $descricaoFiltros, [
+                'pagina_vendedor' => $g('pagina_vendedor') === '1', 'parcela' => $g('mostrar_parcela') !== '0',
+            ]);
+        }
+        // Aba "Itens" da planilha: uma linha por produto/serviço de cada comissão
+        $abaItens = null;
+        if ($formato === 'xlsx' && !empty($dados->itens)) {
+            $abaItens = $this->linhasItensPlanilha($dados->data, !empty($dados->itens_total_visivel));
         }
 
         $data = fn($v) => !empty($v) && substr((string) $v, 0, 4) > '1900' ? date('d/m/Y', strtotime(substr((string) $v, 0, 10))) : '';
@@ -189,8 +204,9 @@ class Commissions extends BaseController
                 ],
             ]);
             if ($linhas) {
-                return $formato === 'csv'
-                    ? $exportacao->csv($arquivo, $linhas)
+                if ($formato === 'csv') return $exportacao->csv($arquivo, $linhas);
+                return $abaItens
+                    ? $exportacao->xlsxAbas($arquivo, 'Comissões', ['Comissões' => ['linhas' => $linhas, 'texto' => $colunasTexto, 'congelar' => 'C2'], 'Itens' => $abaItens], $descricaoFiltros)
                     : $exportacao->xlsx($arquivo, 'Comissões', $linhas, $descricaoFiltros, $colunasTexto, 'C2');
             }
         }
@@ -205,9 +221,31 @@ class Commissions extends BaseController
                 $data($r->data_lib ?? ''), self::situacao($r),
             ];
         }
-        return $formato === 'csv'
-            ? $exportacao->csv($arquivo, $linhas)
+        if ($formato === 'csv') return $exportacao->csv($arquivo, $linhas);
+        return $abaItens
+            ? $exportacao->xlsxAbas($arquivo, 'Comissões', ['Comissões' => ['linhas' => $linhas, 'texto' => [3, 6], 'congelar' => 'C2'], 'Itens' => $abaItens], $descricaoFiltros)
             : $exportacao->xlsx($arquivo, 'Comissões', $linhas, $descricaoFiltros, [3, 6], 'C2');
+    }
+
+    /** Aba "Itens" da planilha: a comissão (código, faturamento, vendedor) e cada produto/serviço que a formou. */
+    private function linhasItensPlanilha(array $registros, bool $comTotal): array
+    {
+        $cab = ['Comissão', 'Faturamento', 'Vendedor/indicação', 'Cliente', 'Parcela', 'Tipo', 'Código', 'Produto/serviço', 'Pedido', 'Quantidade'];
+        if ($comTotal) $cab[] = 'Total do item';
+        array_push($cab, 'Base', 'Comis. (%)', 'Comissão do item');
+        $linhas = [$cab];
+        foreach ($registros as $r) {
+            $fat = $r->numero_nf !== null && $r->numero_nf !== '' ? trim(($r->serie ?? '') . ' ' . $r->numero_nf) : '';
+            $cliente = trim((string) ($r->cliente_fantasia ?? '')) !== '' ? $r->cliente_fantasia : (string) ($r->cliente_nome ?? '');
+            foreach ($r->itens ?? [] as $i) {
+                $linha = [(int) $r->codigo, $fat, (string) ($r->vendedor_nome ?? ''), $cliente, (string) ($r->parcela_texto ?? ''), (string) ($i->tipo ?? ''),
+                    (string) ($i->item ?? ''), (string) ($i->descricao ?? ''), $i->pedido ? (int) $i->pedido : '', $i->quantidade === null ? '' : (float) $i->quantidade];
+                if ($comTotal) $linha[] = $i->total === null ? '' : (float) $i->total;
+                array_push($linha, (float) ($i->base ?? 0), (float) ($i->percentual ?? 0), (float) ($i->comissao ?? 0));
+                $linhas[] = $linha;
+            }
+        }
+        return ['linhas' => $linhas, 'texto' => [2, 5, 7], 'congelar' => 'C2'];
     }
 
     /** Selos da linha em texto (paga, devolução, cancelada, faturamento ou título excluído). */
@@ -225,8 +263,10 @@ class Commissions extends BaseController
     }
 
     /** PDF "Relatório de comissões": uma tabela por vendedor/indicação, com o subtotal de cada um e o total geral. */
-    private function pdf(Exportacao $exportacao, string $arquivo, $dados, string $descricaoFiltros)
+    private function pdf(Exportacao $exportacao, string $arquivo, $dados, string $descricaoFiltros, array $opcoes = [])
     {
+        $porPagina = !empty($opcoes['pagina_vendedor']);
+        $comParcela = $opcoes['parcela'] ?? true;
         $e = fn($t) => esc((string) $t);
         $moeda = fn($v) => $v === null ? '—' : number_format((float) $v, 2, ',', '.');
         $data = fn($v) => !empty($v) && substr((string) $v, 0, 4) > '1900' ? date('d/m/Y', strtotime(substr((string) $v, 0, 10))) : '';
@@ -245,14 +285,16 @@ class Commissions extends BaseController
             $grupos[$chave]['linhas'][] = $r;
         }
 
-        $cabecalho = '<table class="lista"><thead><tr><th style="width:8%">Cadastro</th><th style="width:20%">Faturamento / cliente</th><th style="width:7%">Parcela</th>'
+        $cabecalho = '<table class="lista"><thead><tr><th style="width:8%">Cadastro</th><th style="width:' . ($comParcela ? 20 : 27) . '%">Faturamento / cliente</th>' . ($comParcela ? '<th style="width:7%">Parcela</th>' : '')
             . '<th style="width:8%">Vencimento</th><th class="num" style="width:10%">Base</th><th class="num" style="width:6%">%</th><th class="num" style="width:10%">Comissão</th>'
             . '<th class="num" style="width:10%">Paga</th><th style="width:9%">Pago em</th><th>Liberação</th></tr></thead><tbody>';
         $html = '';
         $geral = ['qtd' => 0, 'comissao' => 0.0, 'paga' => 0.0];
+        $primeiroGrupo = true;
         foreach ($grupos ?: [] as $codigo => $grupo) {
             $soma = ['comissao' => 0.0, 'paga' => 0.0];
-            $html .= '<h3>' . $e($codigo . ' - ' . $grupo['nome']) . ($grupo['indicacao'] ? ' <small>(indicação)</small>' : '') . '</h3>';
+            // "Uma página por vendedor": cada vendedor começa numa página nova (o primeiro segue o resumo)
+            $html .= '<h3' . ($porPagina && !$primeiroGrupo ? ' style="page-break-before:always"' : '') . '>' . $e($codigo . ' - ' . $grupo['nome']) . ($grupo['indicacao'] ? ' <small>(indicação)</small>' : '') . '</h3>';
             // Tabelas de até 100 linhas: o Dompdf consome muita memória numa tabela única com milhares de linhas
             foreach (array_chunk($grupo['linhas'], 100) as $bloco) {
                 $html .= $cabecalho;
@@ -265,12 +307,12 @@ class Commissions extends BaseController
                     $liberacao = ($r->liberado ?? '') === 'S' ? 'Liberada' . (!empty($r->tipo_lib_texto) ? ' (' . $r->tipo_lib_texto . ')' : '') . (!empty($r->data_lib) ? ' ' . $data($r->data_lib) : '') : 'Bloqueada';
                     $html .= '<tr' . ((float) ($r->comissao ?? 0) < 0 ? ' class="neg"' : '') . '><td>' . $e($data($r->data_cadastro ?? '')) . '</td>'
                         . '<td>' . $e($fat) . '<div class="sub">' . $e($cliente) . ($situacao !== '' ? ' · ' . $e($situacao) : '') . '</div></td>'
-                        . '<td>' . $e($r->parcela_texto ?? '') . '</td><td>' . $e($data($r->vencimento ?? '')) . '</td>'
+                        . ($comParcela ? '<td>' . $e($r->parcela_texto ?? '') . '</td>' : '') . '<td>' . $e($data($r->vencimento ?? '')) . '</td>'
                         . '<td class="num">' . $moeda($r->base ?? 0) . '</td><td class="num">' . ($r->percentual === null ? '—' : number_format((float) $r->percentual, 2, ',', '.')) . '</td>'
                         . '<td class="num">' . $moeda($r->comissao ?? null) . '</td><td class="num">' . $moeda($r->comissao_paga ?? null) . '</td>'
                         . '<td>' . $e($data($r->data_pgto ?? '')) . '</td><td>' . $e($liberacao) . '</td></tr>';
                     if ($comItens) {
-                        $html .= $this->linhaItens($r->itens ?? [], $totalItens);
+                        $html .= $this->linhaItens($r->itens ?? [], $totalItens, $comParcela ? 9 : 8);
                     }
                 }
                 $html .= '</tbody></table>';
@@ -279,6 +321,7 @@ class Commissions extends BaseController
             $geral['qtd'] += $qtd;
             $geral['comissao'] += $soma['comissao'];
             $geral['paga'] += $soma['paga'];
+            $primeiroGrupo = false;
             $html .= '<p class="subtotal">' . $e($grupo['nome']) . ': ' . $qtd . ' comiss' . ($qtd === 1 ? 'ão' : 'ões')
                 . ($restritos ? ' · comissão <b>' . $moeda($soma['comissao']) . '</b> · paga <b>' . $moeda($soma['paga']) . '</b> · a pagar <b>' . $moeda($soma['comissao'] - $soma['paga']) . '</b>' : '')
                 . '</p>';
@@ -315,23 +358,23 @@ class Commissions extends BaseController
     }
 
     /** Linha com os produtos e serviços que formaram a comissão (relatório em PDF com 072.06). */
-    private function linhaItens(array $itens, bool $comTotal): string
+    private function linhaItens(array $itens, bool $comTotal, int $colunas = 9): string
     {
         $e = fn($t) => esc((string) $t);
         $moeda = fn($v) => number_format((float) $v, 2, ',', '.');
         if (!$itens) {
-            return '<tr class="itens"><td></td><td colspan="9"><span class="sub">Nenhum produto ou serviço registrado para esta comissão.</span></td></tr>';
+            return '<tr class="itens"><td></td><td colspan="' . $colunas . '"><span class="sub">Nenhum produto ou serviço registrado para esta comissão.</span></td></tr>';
         }
         $linhas = '';
         foreach ($itens as $i) {
             $qtd = $i->quantidade === null ? '' : rtrim(rtrim(number_format((float) $i->quantidade, 4, ',', '.'), '0'), ',');
-            $linhas .= '<tr><td>' . $e($i->tipo ?? '') . '</td><td>' . $e($i->item ?? '') . '</td><td>' . $e($i->descricao ?? '') . '</td>'
+            $linhas .= '<tr><td>' . $e($i->tipo ?? '') . '</td><td>' . $e($i->item ?? '') . '</td><td>' . $e($i->descricao ?? '') . (!empty($i->pedido) ? ' <span class="sub">(pedido ' . $e($i->pedido) . ')</span>' : '') . '</td>'
                 . '<td class="num">' . $e($qtd) . '</td>'
                 . ($comTotal ? '<td class="num">' . ($i->total === null ? '' : $moeda($i->total)) . '</td>' : '')
                 . '<td class="num">' . $moeda($i->base ?? 0) . '</td><td class="num">' . number_format((float) ($i->percentual ?? 0), 2, ',', '.') . '</td>'
                 . '<td class="num">' . $moeda($i->comissao ?? 0) . '</td></tr>';
         }
-        return '<tr class="itens"><td></td><td colspan="9"><table class="itens-tabela"><thead><tr><th style="width:9%">Tipo</th><th style="width:11%">Código</th><th>Produto/serviço</th>'
+        return '<tr class="itens"><td></td><td colspan="' . $colunas . '"><table class="itens-tabela"><thead><tr><th style="width:9%">Tipo</th><th style="width:11%">Código</th><th>Produto/serviço</th>'
             . '<th class="num" style="width:8%">Qtd.</th>' . ($comTotal ? '<th class="num" style="width:10%">Total c/ desc.</th>' : '')
             . '<th class="num" style="width:10%">Base</th><th class="num" style="width:6%">%</th><th class="num" style="width:10%">Comissão</th></tr></thead><tbody>'
             . $linhas . '</tbody></table></td></tr>';
@@ -356,6 +399,8 @@ class Commissions extends BaseController
         if (!empty($f['faturamento'])) $partes[] = 'Faturamento: ' . $f['faturamento'];
         if (!empty($f['parcela'])) $partes[] = 'Parcela: ' . $f['parcela'];
         if (!empty($f['texto'])) $partes[] = 'Busca: "' . $f['texto'] . '"';
+        if (!empty($f['atacado_varejo'])) $partes[] = 'Clientes: ' . ($f['atacado_varejo'] === 'A' ? 'atacado' : 'varejo');
+        if (!empty($dados->itens)) $partes[] = 'Com os produtos e serviços';
         if (!empty($f['avancado'])) {
             $partes[] = 'Filtro avançado: ' . mb_strimwidth($g('avancado_texto') !== '' ? $g('avancado_texto') : 'sim', 0, 400, '…');
         }

@@ -9,6 +9,7 @@ import {
 } from "../../../helpers/buscas/financeiro.js";
 import { linhaTituloPagar } from "./acoes.js";
 import { textoFaturamento, nomeCliente } from "./listagem.js";
+import { abrirItens } from "./itens.js";
 
 /*
  * Ações de gravação do Gerenciador de comissões (API /comissao_gerenciador; a API confere de novo cada permissão):
@@ -16,6 +17,7 @@ import { textoFaturamento, nomeCliente } from "./listagem.js";
  *   ajustar              POST /ajustar { ids, percentual } ou { itens: [{ id, comissao, base? }] }               072.03 + 072.04
  *   pagar                GET /pagamento/preparar → POST /pagamento (um vendedor por vez; 422 com o que falta)     072.03
  *   estornar             GET /estorno → confirmação → POST /estorno { ids, confirmar }                           072.03 + 115.04
+ *   itens                GET/PUT /:id/itens — comissões por item (utils/itens.js)                                072.04 (+ 072.03 para gravar)
  *
  *   executarAcao(acao, ids, { linhas, empresas, aoConcluir })
  */
@@ -443,6 +445,10 @@ export function executarAcao(acao, ids, contexto) {
         case "ajustar": return ajustar(ids, contexto);
         case "pagar": return gerarPagamento(ids, contexto);
         case "estornar": return estornar(ids, contexto);
+        case "itens": {
+            const r = contexto.linhas && contexto.linhas.get(String(ids[0]));
+            return abrirItens(ids[0], { aoConcluir: contexto.aoConcluir, subtitulo: r ? `${textoFaturamento(r)} · ${escapar(r.vendedor_nome || "")}` : "" });
+        }
         default: return undefined;
     }
 }

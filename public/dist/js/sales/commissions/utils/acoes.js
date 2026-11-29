@@ -28,6 +28,8 @@ export function itensMenu(r) {
     if (!s.faturamento_excluido) consultar.push(["faturamento", "fa-file-invoice", "Abrir o faturamento"]);
     if (Number(r.titulo_receber) > 0 && !s.titulo_excluido) consultar.push(["receber", "fa-hand-holding-usd", "Abrir o título a receber"]);
     if (s.paga) consultar.push(["pagar_titulo", "fa-file-invoice-dollar", "Títulos a pagar do pagamento"]);
+    // Comissões por item (produtos e serviços): consulta sempre; edição só sem pagamento (a janela explica)
+    if (!s.faturamento_excluido) consultar.push(["itens", "fa-list-ol", "Comissões por item"]);
     if (temHistorico()) consultar.push(["historico", "fa-history", "Histórico de alterações"]);
 
     const acoes = [];

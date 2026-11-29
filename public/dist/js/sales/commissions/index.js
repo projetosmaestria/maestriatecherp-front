@@ -281,10 +281,12 @@ $(async function () {
     });
     $("#btnGerarPagamento").on("click", () => executarAcao("pagar", selecionadas(), contexto));
 
-    // Exporta todos os registros com os filtros e a ordem atuais da grid
-    $(".btn-exportar").on("click", function (e) {
+    // Exporta todos os registros com os filtros e a ordem atuais da grid (PDF e planilha passam antes pelas opções)
+    $(".btn-exportar").on("click", async function (e) {
         e.preventDefault();
         const formato = $(this).data("formato");
+        const opcoes = await opcoesExportacao(formato);
+        if (!opcoes) return;
         const [coluna, direcao] = tabela.order()[0] || [1, "asc"];
         const filtros = lerFiltros();
         const nomes = {};
@@ -293,10 +295,49 @@ $(async function () {
         if (filtros.avancado) nomes.avancado_texto = filtroAvancado.descricao();
         // Planilha e CSV saem com as colunas e a ordem da grid do usuário; o PDF é o relatório agrupado por vendedor
         nomes.colunas = colunasGrid.atuais.join(",");
-        const params = new URLSearchParams({ ...filtros, ...nomes, ordem: ordenacao[coluna] || "data_cadastro", direcao });
+        const params = new URLSearchParams({ ...filtros, ...nomes, ...opcoes, ordem: ordenacao[coluna] || "data_cadastro", direcao });
         const url = `${window.base_url || ""}/sales/commissions/exportar/${formato}?${params}`;
         abrirExportacao({ url, formato, tabela, titulo: "Comissões" });
     });
 
     $("#filtro_texto").trigger("focus");
 });
+
+/*
+ * Opções do relatório em PDF e da planilha (como o Relatório de comissões do SAX desktop): produtos e serviços de cada
+ * comissão (072.06 com os dados restritos; na planilha, a aba "Itens"), uma página por vendedor e a coluna da parcela
+ * (só PDF) e clientes de atacado ou de varejo. O CSV sai direto. Devolve os parâmetros ou null (cancelado).
+ */
+async function opcoesExportacao(formato) {
+    if (formato === "csv") return {};
+    const itens = String($(".tela").data("itens-relatorio")) === "1";
+    const pdf = formato === "pdf";
+    const caixa = (id, texto, marcado, ajuda = "") => `<div class="custom-control custom-checkbox mb-2">
+        <input type="checkbox" class="custom-control-input" id="${id}" ${marcado ? "checked" : ""}>
+        <label class="custom-control-label" for="${id}">${texto}</label>${ajuda ? `<div class="ajuda mt-0">${ajuda}</div>` : ""}</div>`;
+    const r = await Swal.fire({
+        title: pdf ? "Relatório de comissões" : "Planilha das comissões",
+        html: `<div class="text-left">
+            ${itens ? caixa("ex_itens", pdf ? "Listar os produtos e serviços de cada comissão" : "Incluir a aba \"Itens\" (produtos e serviços de cada comissão)", pdf) : ""}
+            ${pdf ? caixa("ex_pagina", "Uma página por vendedor", false) : ""}
+            ${pdf ? caixa("ex_parcela", "Mostrar o nº da parcela", true) : ""}
+            <label for="ex_atacado" class="mt-1">Clientes</label>
+            <select id="ex_atacado" class="form-control">
+                <option value="">Atacado e varejo</option><option value="A">Só atacado</option><option value="V">Só varejo</option>
+            </select>
+            <p class="ajuda mb-0">Vale junto com os filtros da tela. Atacado ou varejo é o que está no cadastro do cliente.</p>
+        </div>`,
+        showCancelButton: true, confirmButtonText: pdf ? "Gerar o relatório" : "Gerar a planilha", cancelButtonText: "Cancelar",
+        confirmButtonColor: "#375265", focusConfirm: true,
+        preConfirm: () => {
+            const o = {};
+            if (itens && $("#ex_itens").is(":checked")) o.com_itens = "1";
+            if (pdf && $("#ex_pagina").is(":checked")) o.pagina_vendedor = "1";
+            if (pdf) o.mostrar_parcela = $("#ex_parcela").is(":checked") ? "1" : "0";
+            const av = $("#ex_atacado").val();
+            if (av) o.atacado_varejo = av;
+            return o;
+        },
+    });
+    return r.isConfirmed ? r.value : null;
+}
