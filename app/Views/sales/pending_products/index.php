@@ -126,7 +126,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
                             </select>
                             <small class="ajuda">Escolhendo um setor, só aparecem os produtos dele.</small>
                         </div>
-                        <div class="form-group">
+                        <div class="form-group filtro-largo">
                             <label for="filtro_transportadora_texto">Transportadora</label>
                             <div class="input-group">
                                 <input type="hidden" id="filtro_transportadora">
@@ -136,8 +136,8 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
                                 </div>
                             </div>
                         </div>
-                        <div class="form-group">
-                            <label for="filtro_ult_fornecedor_texto">Último fornecedor do produto</label>
+                        <div class="form-group filtro-largo">
+                            <label for="filtro_ult_fornecedor_texto" title="Último fornecedor do cadastro do produto">Último fornecedor</label>
                             <div class="input-group">
                                 <input type="hidden" id="filtro_ult_fornecedor">
                                 <span id="filtro_ult_fornecedor_texto" class="form-control text-truncate" tabindex="0" role="button" aria-label="Escolher o último fornecedor">Todos</span>
