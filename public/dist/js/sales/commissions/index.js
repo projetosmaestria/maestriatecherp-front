@@ -7,6 +7,7 @@ import { abrirExportacao } from "../../helpers/exportacao.js";
 import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
 import { buscarColaborador, textoColaborador } from "../../helpers/buscas/colaborador.js";
 import { escapar } from "../../helpers/acoes_registro.js";
+import { avisoPermissao } from "../../helpers/permissao.js";
 import { carregarResumo, desenharResumo } from "./utils/detalhe.js";
 import { ligarAcoesComissao, abrirFaturamento, lembrada } from "./utils/acoes.js";
 import { executarAcao } from "./utils/lote.js";
@@ -306,12 +307,19 @@ $(async function () {
 /*
  * Opções do relatório em PDF e da planilha (como o Relatório de comissões do SAX desktop): produtos e serviços de cada
  * comissão (072.06 com os dados restritos; na planilha, a aba "Itens"), uma página por vendedor e a coluna da parcela
- * (só PDF) e clientes de atacado ou de varejo. O CSV sai direto. Devolve os parâmetros ou null (cancelado).
+ * (só PDF), clientes de atacado ou de varejo e "Contas a receber do vendedor" (títulos dos clientes com o CPF do
+ * vendedor, com a situação e os períodos do desktop; 072.04 + 102.01: sem elas a opção aparece e avisa). O CSV sai
+ * direto. Devolve os parâmetros ou null (cancelado).
  */
 async function opcoesExportacao(formato) {
     if (formato === "csv") return {};
     const itens = String($(".tela").data("itens-relatorio")) === "1";
     const pdf = formato === "pdf";
+    const avisoReceber = avisoPermissao("contas_receber");
+    const periodo = (campo, rotulo) => `<div class="form-row">
+        <div class="col-6 form-group mb-2"><label for="ex_${campo}_inicio" class="small mb-0">${rotulo} de</label><input type="date" class="form-control" id="ex_${campo}_inicio"></div>
+        <div class="col-6 form-group mb-2"><label for="ex_${campo}_fim" class="small mb-0">até</label><input type="date" class="form-control" id="ex_${campo}_fim"></div>
+    </div>`;
     const caixa = (id, texto, marcado, ajuda = "") => `<div class="custom-control custom-checkbox mb-2">
         <input type="checkbox" class="custom-control-input" id="${id}" ${marcado ? "checked" : ""}>
         <label class="custom-control-label" for="${id}">${texto}</label>${ajuda ? `<div class="ajuda mt-0">${ajuda}</div>` : ""}</div>`;
@@ -325,8 +333,25 @@ async function opcoesExportacao(formato) {
             <select id="ex_atacado" class="form-control">
                 <option value="">Atacado e varejo</option><option value="A">Só atacado</option><option value="V">Só varejo</option>
             </select>
-            <p class="ajuda mb-0">Vale junto com os filtros da tela. Atacado ou varejo é o que está no cadastro do cliente.</p>
+            <p class="ajuda">Vale junto com os filtros da tela. Atacado ou varejo é o que está no cadastro do cliente.</p>
+            ${caixa("ex_receber", "Contas a receber do vendedor", false, "Títulos a receber dos clientes com o mesmo CPF do vendedor, depois das comissões de cada um.")}
+            <div id="ex_receber_opcoes" class="d-none">
+                <label for="ex_receber_situacao">Situação dos títulos</label>
+                <select id="ex_receber_situacao" class="form-control mb-2">
+                    <option value="pendentes">Pendentes</option><option value="recebidos">Recebidos</option><option value="perdidos">Perdidos</option>
+                    <option value="caucao">Caução</option><option value="cartorio">Cartório</option><option value="todos">Todos</option>
+                </select>
+                ${periodo("lancamento", "Lançamento")}${periodo("vencimento", "Vencimento")}${periodo("recebimento", "Recebimento")}
+            </div>
         </div>`,
+        didOpen: () => {
+            $("#ex_receber").on("change", function () {
+                $("#ex_receber_opcoes").toggleClass("d-none", !this.checked);
+                // Sem a 072.04 ou a 102.01 a opção continua visível: marcar mostra o aviso com o caminho da liberação
+                if (this.checked && avisoReceber) Swal.showValidationMessage(`<div class="text-left small"><b>Acesso Negado.</b> ${avisoReceber}</div>`);
+                else Swal.resetValidationMessage();
+            });
+        },
         showCancelButton: true, confirmButtonText: pdf ? "Gerar o relatório" : "Gerar a planilha", cancelButtonText: "Cancelar",
         confirmButtonColor: "#375265", focusConfirm: true,
         preConfirm: () => {
@@ -336,6 +361,25 @@ async function opcoesExportacao(formato) {
             if (pdf) o.mostrar_parcela = $("#ex_parcela").is(":checked") ? "1" : "0";
             const av = $("#ex_atacado").val();
             if (av) o.atacado_varejo = av;
+            if ($("#ex_receber").is(":checked")) {
+                if (avisoReceber) {
+                    Swal.showValidationMessage(`<div class="text-left small"><b>Acesso Negado.</b> ${avisoReceber}</div>`);
+                    return false;
+                }
+                o.contas_receber = "1";
+                o.receber_situacao = $("#ex_receber_situacao").val();
+                for (const campo of ["lancamento", "vencimento", "recebimento"]) {
+                    const ini = $(`#ex_${campo}_inicio`).val();
+                    const fim = $(`#ex_${campo}_fim`).val();
+                    if (ini && fim && ini > fim) {
+                        Swal.showValidationMessage(`Contas a receber: a data inicial do ${campo} é depois da final.`);
+                        $(`#ex_${campo}_inicio`).trigger("focus");
+                        return false;
+                    }
+                    if (ini) o[`receber_${campo}_inicio`] = ini;
+                    if (fim) o[`receber_${campo}_fim`] = fim;
+                }
+            }
             return o;
         },
     });

@@ -29,6 +29,9 @@ class Commissions extends BaseController
     private const PERMISSAO_BASE_EFETIVA = '072.05';
     private const PERMISSAO_ITENS_RELATORIO = '072.06';
     private const PERMISSAO_EXPORTAR = '072.08';
+    // Opção "Contas a receber do vendedor" do relatório: consultar o contas a receber (a API confere de novo, com a 072.04)
+    private const PERMISSAO_RECEBER = '102.01';
+    private const SITUACOES_RECEBER = ['pendentes' => 'Pendentes', 'recebidos' => 'Recebidos', 'perdidos' => 'Perdidos', 'caucao' => 'Caução', 'cartorio' => 'Cartório', 'todos' => 'Todos'];
     // Venda e Faturamento > Relatório Gerencial > 365 - Relatório de comissões
     private const PERMISSAO_RELATORIO = '365.01';
 
@@ -128,10 +131,13 @@ class Commissions extends BaseController
      * Exporta as comissões com os filtros, o filtro avançado e a ordem da grid.
      * GET sales/commissions/exportar/{csv|xlsx|pdf}?<filtros>&colunas=&ordem=&direcao=&avancado_texto=&vendedor_nome=&filial_nome=
      *     &com_itens=1&pagina_vendedor=1&mostrar_parcela=0|1&atacado_varejo=A|V
+     *     &contas_receber=1&receber_situacao=pendentes|recebidos|perdidos|caucao|cartorio|todos&receber_<lancamento|vencimento|recebimento>_<inicio|fim>
      * Planilha e CSV (072.08) seguem as colunas escolhidas; o PDF (365.01) é o relatório agrupado por vendedor. Opções (modal
      * antes do PDF e da planilha): com_itens = produtos e serviços de cada comissão (072.06 + 072.04; na planilha, a aba
      * "Itens"; o CSV não tem itens), pagina_vendedor = uma página por vendedor no PDF, mostrar_parcela = coluna da parcela
-     * no PDF (padrão sim), atacado_varejo = só clientes de atacado ou de varejo.
+     * no PDF (padrão sim), atacado_varejo = só clientes de atacado ou de varejo, contas_receber = "Contas a receber do
+     * vendedor" do desktop (títulos dos clientes com o CPF de cada vendedor do relatório; 072.04 + 102.01; no PDF depois
+     * das comissões de cada vendedor, na planilha a aba "Contas a receber").
      */
     public function exportar($formato = 'xlsx')
     {
@@ -168,19 +174,36 @@ class Commissions extends BaseController
             return $this->response->setStatusCode(502)->setBody('Não foi possível gerar a exportação das comissões agora. Volte e tente novamente.');
         }
 
+        // Contas a receber do vendedor (opção do PDF e da planilha): os vendedores do relatório e o do filtro
+        $receber = null;
+        if (in_array($formato, ['pdf', 'xlsx'], true) && $g('contas_receber') === '1') {
+            foreach ([self::PERMISSAO_RESTRITOS, self::PERMISSAO_RECEBER] as $codigo) {
+                if ($negado = $this->semPermissao($codigo)) {
+                    return $negado;
+                }
+            }
+            $receber = $this->contasReceber($dados->data, (int) ($filtros['vendedor'] ?? 0));
+            if (is_string($receber)) {
+                return $this->response->setStatusCode(502)->setBody($receber);
+            }
+        }
+
         $exportacao = new Exportacao($this->curl);
         $arquivo = 'comissoes-' . date('Ymd-Hi');
-        $descricaoFiltros = $this->descreverFiltros($filtros, $dados);
+        $descricaoFiltros = $this->descreverFiltros($filtros, $dados, $receber);
 
         if ($formato === 'pdf') {
             return $this->pdf($exportacao, $arquivo, $dados, $descricaoFiltros, [
-                'pagina_vendedor' => $g('pagina_vendedor') === '1', 'parcela' => $g('mostrar_parcela') !== '0',
+                'pagina_vendedor' => $g('pagina_vendedor') === '1', 'parcela' => $g('mostrar_parcela') !== '0', 'receber' => $receber,
             ]);
         }
-        // Aba "Itens" da planilha: uma linha por produto/serviço de cada comissão
-        $abaItens = null;
+        // Abas a mais da planilha: "Itens" (uma linha por produto/serviço de cada comissão) e "Contas a receber"
+        $abasExtras = [];
         if ($formato === 'xlsx' && !empty($dados->itens)) {
-            $abaItens = $this->linhasItensPlanilha($dados->data, !empty($dados->itens_total_visivel));
+            $abasExtras['Itens'] = $this->linhasItensPlanilha($dados->data, !empty($dados->itens_total_visivel));
+        }
+        if ($formato === 'xlsx' && $receber) {
+            $abasExtras['Contas a receber'] = $this->linhasReceberPlanilha($receber);
         }
 
         $data = fn($v) => !empty($v) && substr((string) $v, 0, 4) > '1900' ? date('d/m/Y', strtotime(substr((string) $v, 0, 10))) : '';
@@ -205,8 +228,8 @@ class Commissions extends BaseController
             ]);
             if ($linhas) {
                 if ($formato === 'csv') return $exportacao->csv($arquivo, $linhas);
-                return $abaItens
-                    ? $exportacao->xlsxAbas($arquivo, 'Comissões', ['Comissões' => ['linhas' => $linhas, 'texto' => $colunasTexto, 'congelar' => 'C2'], 'Itens' => $abaItens], $descricaoFiltros)
+                return $abasExtras
+                    ? $exportacao->xlsxAbas($arquivo, 'Comissões', ['Comissões' => ['linhas' => $linhas, 'texto' => $colunasTexto, 'congelar' => 'C2']] + $abasExtras, $descricaoFiltros)
                     : $exportacao->xlsx($arquivo, 'Comissões', $linhas, $descricaoFiltros, $colunasTexto, 'C2');
             }
         }
@@ -222,9 +245,93 @@ class Commissions extends BaseController
             ];
         }
         if ($formato === 'csv') return $exportacao->csv($arquivo, $linhas);
-        return $abaItens
-            ? $exportacao->xlsxAbas($arquivo, 'Comissões', ['Comissões' => ['linhas' => $linhas, 'texto' => [3, 6], 'congelar' => 'C2'], 'Itens' => $abaItens], $descricaoFiltros)
+        return $abasExtras
+            ? $exportacao->xlsxAbas($arquivo, 'Comissões', ['Comissões' => ['linhas' => $linhas, 'texto' => [3, 6], 'congelar' => 'C2']] + $abasExtras, $descricaoFiltros)
             : $exportacao->xlsx($arquivo, 'Comissões', $linhas, $descricaoFiltros, [3, 6], 'C2');
+    }
+
+    /**
+     * "Contas a receber do vendedor" (desktop RelComiss): GET /comissao_gerenciador/contas_receber_vendedor com os vendedores
+     * das comissões do relatório (e o do filtro, mesmo sem comissão), a situação e os períodos escolhidos. Devolve o objeto
+     * da API ou o texto do erro.
+     */
+    private function contasReceber(array $registros, int $vendedorFiltro)
+    {
+        $g = fn($c) => trim((string) $this->request->getGet($c));
+        $vendedores = array_values(array_unique(array_filter(array_merge(array_map(fn($r) => (int) ($r->vendedor ?? 0), $registros), [$vendedorFiltro]))));
+        if (!$vendedores) {
+            return (object) ['vendedores' => [], 'situacao' => 'pendentes', 'situacao_texto' => 'Pendentes'];
+        }
+        $query = ['vendedores' => implode(',', array_slice($vendedores, 0, 300)),
+            'situacao' => array_key_exists($g('receber_situacao'), self::SITUACOES_RECEBER) ? $g('receber_situacao') : 'pendentes'];
+        foreach (['lancamento', 'vencimento', 'recebimento'] as $campo) {
+            foreach (['inicio', 'fim'] as $ponta) {
+                $v = $g("receber_{$campo}_{$ponta}");
+                if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $v)) $query["{$campo}_{$ponta}"] = $v;
+            }
+        }
+        $resposta = $this->curl->request('GET', 'comissao_gerenciador/contas_receber_vendedor', ['http_errors' => false, 'query' => $query]);
+        $dados = json_decode((string) $resposta->getBody());
+        if ($resposta->getStatusCode() !== 200 || !isset($dados->vendedores)) {
+            return strip_tags(str_replace('<br>', ' ', $dados->message ?? 'Não foi possível ler as contas a receber dos vendedores agora.')) . ' Volte e tente novamente.';
+        }
+        $dados->periodos = array_intersect_key($query, array_flip(['lancamento_inicio', 'lancamento_fim', 'vencimento_inicio', 'vencimento_fim', 'recebimento_inicio', 'recebimento_fim']));
+        return $dados;
+    }
+
+    /** Aba "Contas a receber" da planilha: os títulos de cada vendedor. */
+    private function linhasReceberPlanilha($receber): array
+    {
+        $data = fn($v) => !empty($v) ? date('d/m/Y', strtotime((string) $v)) : '';
+        $linhas = [['Vendedor', 'Cliente', 'Documento', 'Parcela', 'Lançamento', 'Vencimento', 'Valor', 'Juros', 'Acréscimo', 'Desconto', 'Recebimento', 'Valor pago']];
+        foreach ($receber->vendedores ?? [] as $v) {
+            foreach ($v->titulos ?? [] as $t) {
+                $linhas[] = [$v->vendedor . ' - ' . $v->nome, (string) ($t->cliente_nome ?? ''), (string) ($t->documento ?? ''), (string) ($t->parcela ?? ''),
+                    $data($t->lancamento), $data($t->vencimento), (float) $t->valor, (float) $t->juros, (float) $t->acrescimo, (float) $t->desconto,
+                    $data($t->data_pgto), (float) $t->valor_pago];
+            }
+        }
+        return ['linhas' => $linhas, 'texto' => [1, 2, 3, 4], 'congelar' => 'B2'];
+    }
+
+    /** Bloco "Contas a receber do vendedor" do PDF, depois das comissões do vendedor (como o desktop). */
+    private function blocoReceber($v, string $situacao): string
+    {
+        $e = fn($t) => esc((string) $t);
+        $moeda = fn($x) => number_format((float) $x, 2, ',', '.');
+        $data = fn($x) => !empty($x) ? date('d/m/Y', strtotime((string) $x)) : '';
+        $titulo = '<p class="receber-titulo">Contas a receber do vendedor · ' . $e($v->nome) . ' · ' . $e(mb_strtolower($situacao)) . '</p>';
+        if (empty($v->cpf_informado)) {
+            return $titulo . '<p class="sub">Sem CPF no cadastro do vendedor: não há como ligar aos clientes.</p>';
+        }
+        if (empty($v->titulos)) {
+            return $titulo . '<p class="sub">Nenhum título a receber dos clientes com o CPF deste vendedor.</p>';
+        }
+        $html = '';
+        foreach (array_chunk($v->titulos, 100) as $bloco) {
+            $html .= '<table class="lista receber"><thead><tr><th style="width:9%">Lançamento</th><th>Documento / cliente</th><th class="num" style="width:10%">Valor</th>'
+                . '<th class="num" style="width:8%">Juros</th><th class="num" style="width:8%">Acréscimo</th><th class="num" style="width:8%">Desconto</th>'
+                . '<th style="width:9%">Vencimento</th><th style="width:9%">Recebimento</th><th class="num" style="width:10%">Valor pago</th></tr></thead><tbody>';
+            foreach ($bloco as $t) {
+                $html .= '<tr><td>' . $e($data($t->lancamento)) . '</td><td>' . $e($t->documento ?? '') . ($t->parcela ? ' <span class="sub">parcela ' . $e($t->parcela) . '</span>' : '')
+                    . '<div class="sub">' . $e($t->cliente_nome ?? '') . '</div></td><td class="num">' . $moeda($t->valor) . '</td><td class="num">' . $moeda($t->juros) . '</td>'
+                    . '<td class="num">' . $moeda($t->acrescimo) . '</td><td class="num">' . $moeda($t->desconto) . '</td><td>' . $e($data($t->vencimento)) . '</td>'
+                    . '<td>' . $e($data($t->data_pgto)) . '</td><td class="num">' . $moeda($t->valor_pago) . '</td></tr>';
+            }
+            $html .= '</tbody></table>';
+        }
+        // Poucos títulos: o título do bloco não fica sozinho no fim da página
+        $fechar = '';
+        if (count($v->titulos) <= 15) {
+            $html = '<div class="receber-bloco">' . $titulo . $html;
+            $titulo = '';
+            $fechar = '</div>';
+        }
+        $tt = $v->totais;
+        $html .= '<p class="subtotal">Contas a receber: ' . (int) $tt->quantidade . ' título' . ((int) $tt->quantidade === 1 ? '' : 's') . ' · valor <b>' . $moeda($tt->valor) . '</b>'
+            . ' · juros ' . $moeda($tt->juros) . ' · acréscimo ' . $moeda($tt->acrescimo) . ' · desconto ' . $moeda($tt->desconto) . ' · pago <b>' . $moeda($tt->valor_pago) . '</b></p>'
+            . $fechar;
+        return $titulo . $html;
     }
 
     /** Aba "Itens" da planilha: a comissão (código, faturamento, vendedor) e cada produto/serviço que a formou. */
@@ -267,6 +374,12 @@ class Commissions extends BaseController
     {
         $porPagina = !empty($opcoes['pagina_vendedor']);
         $comParcela = $opcoes['parcela'] ?? true;
+        // Contas a receber do vendedor: por código do vendedor (os sem comissão no relatório saem no fim)
+        $receber = $opcoes['receber'] ?? null;
+        $receberPor = [];
+        foreach ($receber->vendedores ?? [] as $v) {
+            $receberPor[(int) $v->vendedor] = $v;
+        }
         $e = fn($t) => esc((string) $t);
         $moeda = fn($v) => $v === null ? '—' : number_format((float) $v, 2, ',', '.');
         $data = fn($v) => !empty($v) && substr((string) $v, 0, 4) > '1900' ? date('d/m/Y', strtotime(substr((string) $v, 0, 10))) : '';
@@ -325,9 +438,19 @@ class Commissions extends BaseController
             $html .= '<p class="subtotal">' . $e($grupo['nome']) . ': ' . $qtd . ' comiss' . ($qtd === 1 ? 'ão' : 'ões')
                 . ($restritos ? ' · comissão <b>' . $moeda($soma['comissao']) . '</b> · paga <b>' . $moeda($soma['paga']) . '</b> · a pagar <b>' . $moeda($soma['comissao'] - $soma['paga']) . '</b>' : '')
                 . '</p>';
+            if (isset($receberPor[$codigo])) {
+                $html .= $this->blocoReceber($receberPor[$codigo], (string) ($receber->situacao_texto ?? ''));
+                unset($receberPor[$codigo]);
+            }
         }
         if (!$grupos) {
             $html .= '<p>Nenhuma comissão com os filtros aplicados.</p>';
+        }
+        foreach ($receberPor as $codigo => $v) {
+            $html .= '<h3>' . $e($codigo . ' - ' . $v->nome) . '</h3>' . $this->blocoReceber($v, (string) ($receber->situacao_texto ?? ''));
+        }
+        if ($receber && !empty($receber->limite_excedido)) {
+            $html .= '<p class="sub">Contas a receber: mostrados os primeiros ' . number_format((int) ($receber->limite ?? 0), 0, ',', '.') . ' títulos; filtre por vendedor ou por período para ver os demais.</p>';
         }
 
         $t = $dados->totais ?? null;
@@ -350,7 +473,10 @@ class Commissions extends BaseController
             . 'table.lista table.itens-tabela{width:100%;border-collapse:collapse;font-size:7px;color:#3d4b5a}'
             . 'table.lista table.itens-tabela th{background:#f3f6fa;color:#5b6b7c;font-size:6.5px;font-weight:normal;text-transform:none;letter-spacing:0;text-align:left;padding:2px 3px}'
             . 'table.lista table.itens-tabela td{background:#fff;border-bottom:1px dotted #e3e8ee;padding:2px 3px}'
-            . 'table.lista table.itens-tabela .num{text-align:right}';
+            . 'table.lista table.itens-tabela .num{text-align:right}'
+            // Contas a receber do vendedor
+            . '.receber-titulo{font-size:8.5px;font-weight:bold;color:#2b3a4a;margin:6px 0 3px;border-top:1px dashed #c8d0da;padding-top:5px}'
+            . '.sub{color:#5b6b7c;font-size:7px}.receber-bloco{page-break-inside:avoid}';
 
         return $exportacao->pdf($arquivo, 'Relatório de comissões', [], [], $descricaoFiltros, 'landscape', [
             'corpo' => $resumo . $html, 'estilos' => $estilos, 'total' => count($dados->data),
@@ -380,7 +506,7 @@ class Commissions extends BaseController
             . $linhas . '</tbody></table></td></tr>';
     }
 
-    private function descreverFiltros(array $f, $dados): string
+    private function descreverFiltros(array $f, $dados, $receber = null): string
     {
         $g = fn($c) => trim((string) $this->request->getGet($c));
         $dataBr = fn($d) => implode('/', array_reverse(explode('-', $d)));
@@ -401,6 +527,16 @@ class Commissions extends BaseController
         if (!empty($f['texto'])) $partes[] = 'Busca: "' . $f['texto'] . '"';
         if (!empty($f['atacado_varejo'])) $partes[] = 'Clientes: ' . ($f['atacado_varejo'] === 'A' ? 'atacado' : 'varejo');
         if (!empty($dados->itens)) $partes[] = 'Com os produtos e serviços';
+        if ($receber) {
+            $periodos = [];
+            $p = (array) ($receber->periodos ?? []);
+            foreach (['lancamento' => 'lançamento', 'vencimento' => 'vencimento', 'recebimento' => 'recebimento'] as $campo => $rotulo) {
+                $ini = $p["{$campo}_inicio"] ?? '';
+                $fim = $p["{$campo}_fim"] ?? '';
+                if ($ini || $fim) $periodos[] = $rotulo . ' ' . ($ini ? 'de ' . $dataBr($ini) : '') . ($ini && $fim ? ' ' : '') . ($fim ? 'até ' . $dataBr($fim) : '');
+            }
+            $partes[] = 'Contas a receber do vendedor: ' . mb_strtolower((string) ($receber->situacao_texto ?? 'pendentes')) . ($periodos ? ' (' . implode('; ', $periodos) . ')' : '');
+        }
         if (!empty($f['avancado'])) {
             $partes[] = 'Filtro avançado: ' . mb_strimwidth($g('avancado_texto') !== '' ? $g('avancado_texto') : 'sim', 0, 400, '…');
         }

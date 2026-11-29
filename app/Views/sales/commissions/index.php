@@ -53,6 +53,8 @@ $avisosAcoes = [
     // Comissões por item: ver exige os dados restritos; gravar, também a 072.03
     'itens' => '072.04', 'itens_gravar' => ['072.03', '072.04'],
     'faturamento' => '033.01', 'receber' => '102.01', 'pagar_titulo' => '115.01',
+    // Opção "Contas a receber do vendedor" do relatório e da planilha: dados restritos e consultar o contas a receber
+    'contas_receber' => ['072.04', '102.01'],
 ];
 $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bloqueio_permissao($codigos, 'data-aviso-' . $acao), array_keys($avisosAcoes), $avisosAcoes)));
 $hoje = date('Y-m-d');
