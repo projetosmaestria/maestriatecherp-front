@@ -117,6 +117,84 @@ class Sales extends BaseController
         return $exportacao->pdf('comissao-marketplace-pedido-' . $p->codigo, 'Comissão marketplace do pedido ' . $p->codigo, $colunas, $linhas, $filtros);
     }
 
+    /**
+     * Mais ações > Laudo técnico > Relatório (PDF): o laudo da OS com as fotos, no modelo de relatório padrão, como o
+     * "Visualizar" do laudo do desktop (LaudoTecnico.pas, 017.46). Dados de GET /pedidos_venda/:id/laudo?impressao=1.
+     */
+    public function laudoPdf($id = null)
+    {
+        foreach (['017.44', '017.46'] as $codigo) {
+            if ($negado = sem_permissao($codigo)) {
+                return $negado;
+            }
+        }
+        $id = (int) $id;
+        $curl = \Config\Services::curlrequest(curl_opts());
+        $resposta = $curl->request('GET', 'pedidos_venda/' . $id . '/laudo', ['http_errors' => false, 'query' => ['impressao' => 1]]);
+        $d = json_decode((string) $resposta->getBody());
+        if ($resposta->getStatusCode() !== 200 || !isset($d->registro)) {
+            $motivo = isset($d->message) ? strip_tags(str_replace('<br>', ' ', $d->message)) : '';
+            return $this->response->setStatusCode(in_array($resposta->getStatusCode(), [403, 404], true) ? $resposta->getStatusCode() : 502)
+                ->setBody('Não foi possível gerar o relatório do laudo técnico. ' . ($motivo ?: 'Volte e tente novamente.'));
+        }
+        $r = $d->registro;
+        $l = $d->laudo;
+        $dataBr = fn($v) => $v ? implode('/', array_reverse(explode('-', substr((string) $v, 0, 10)))) : '';
+        $nome = $r->entidade . ' ' . $r->codigo;
+
+        // Fotos (até 30) como data URI: o Dompdf não busca na API (isRemoteEnabled desligado) e a imagem exige o token
+        $fotos = [];
+        foreach (array_slice($d->fotos ?? [], 0, 30) as $f) {
+            $img = $curl->request('GET', 'pedidos_venda/' . $id . '/laudo/fotos/' . (int) $f->codigo . '/imagem', ['http_errors' => false, 'query' => ['largura' => 900]]);
+            $tipo = strtolower(trim(explode(';', $img->getHeaderLine('Content-Type'))[0]));
+            if ($img->getStatusCode() === 200 && in_array($tipo, ['image/jpeg', 'image/png', 'image/gif'], true)) {
+                $fotos[] = ['src' => 'data:' . $tipo . ';base64,' . base64_encode((string) $img->getBody()), 'descricao' => $f->descricao, 'seq' => $f->seq];
+            } else {
+                $fotos[] = ['src' => null, 'descricao' => $f->descricao, 'seq' => $f->seq];
+            }
+        }
+
+        $e = fn($t) => esc((string) $t);
+        $corpo = '<table class="laudo-dados"><tr>'
+            . '<td><span class="rotulo">Cliente</span>' . $e(trim($r->cliente_codigo . ' - ' . ($r->cliente_nome ?? ''))) . (!empty($r->cliente_documento) ? '<div class="sub">' . $e($r->cliente_documento) . '</div>' : '') . '</td>'
+            . '<td><span class="rotulo">Técnico</span>' . ($l && $l->tecnico ? $e($l->tecnico . ' - ' . $l->tecnico_nome) : '—') . '</td>'
+            . '<td><span class="rotulo">Data e hora do laudo</span>' . ($l ? $e(trim($dataBr($l->data) . ' ' . ($l->hora ?? ''))) : '—') . '</td>'
+            . '</tr></table>';
+        $corpo .= '<h2>Laudo</h2><div class="laudo-texto">' . ($l && trim((string) $l->descricao) !== '' ? nl2br($e($l->descricao)) : '<span class="sub">' . ($l ? 'Laudo sem descrição.' : 'Esta OS ainda não tem laudo.') . '</span>') . '</div>';
+        if ($fotos) {
+            $corpo .= '<h2>Fotos (' . count($fotos) . ')</h2><table class="laudo-fotos">';
+            foreach (array_chunk($fotos, 2) as $par) {
+                $corpo .= '<tr>';
+                foreach ($par as $f) {
+                    $corpo .= '<td>' . ($f['src'] ? '<img src="' . $f['src'] . '" alt="">' : '<div class="sem-imagem">Imagem não encontrada</div>')
+                        . '<div class="legenda">' . (int) $f['seq'] . '. ' . $e($f['descricao']) . '</div></td>';
+                }
+                $corpo .= count($par) === 1 ? '<td></td></tr>' : '</tr>';
+            }
+            $corpo .= '</table>';
+            if (count($d->fotos) > 30) {
+                $corpo .= '<p class="sub">Mostradas as 30 primeiras de ' . count($d->fotos) . ' fotos.</p>';
+            }
+        }
+        $estilos = '.laudo-dados { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+            .laudo-dados td { width: 33%; vertical-align: top; padding: 4px 6px; border: 1px solid #dde2e8; }
+            .rotulo { display: block; font-size: 7pt; text-transform: uppercase; color: #6b7280; }
+            h2 { font-size: 10pt; color: #3d5170; margin: 10px 0 4px; }
+            .laudo-texto { border: 1px solid #dde2e8; padding: 8px; line-height: 1.5; }
+            .laudo-fotos { width: 100%; border-collapse: collapse; }
+            .laudo-fotos td { width: 50%; padding: 4px; vertical-align: top; text-align: center; page-break-inside: avoid; }
+            .laudo-fotos img { max-width: 100%; max-height: 260px; }
+            .legenda { font-size: 7.5pt; color: #374151; margin-top: 2px; }
+            .sem-imagem { padding: 40px 0; border: 1px dashed #c4c9d0; color: #6b7280; }';
+        $filtros = implode(' · ', array_filter([$nome, $r->empresa ?? '', !empty($r->data_cadastro) ? 'Cadastro ' . $dataBr($r->data_cadastro) : '', !empty($r->contato) ? 'Contato ' . $r->contato : '']));
+        $exportacao = new \App\Libraries\Exportacao($curl);
+        $extra = ['corpo' => $corpo, 'estilos' => $estilos, 'total' => 1];
+        if (!empty($d->empresa)) {
+            $extra['empresa'] = $d->empresa;
+        }
+        return $exportacao->pdf('laudo-tecnico-' . $r->codigo, 'Laudo técnico · ' . $nome, [], [], $filtros, 'portrait', $extra);
+    }
+
     public function type()
     {
         return view('general/sales/type', $this->context);

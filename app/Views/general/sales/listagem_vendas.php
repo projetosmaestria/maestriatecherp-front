@@ -58,6 +58,10 @@ $avisoEtiquetas = has_permission('322.01') || has_permission('017.27') ? '' : bl
     <?= bloqueio_permissao('019.18', 'data-aviso-separar') ?>
     <?= bloqueio_permissao($pedidos ? '019.15' : '017.20', 'data-aviso-observacoes') ?>
     <?= bloqueio_permissao('017.12', 'data-aviso-duplicar') ?>
+    <?php /* Janelas de produtos e serviços e laudo técnico, com as permissões do desktop (ORCAMENTOS.pas) */ ?>
+    <?= bloqueio_permissao($pedidos ? '019.11' : '017.17', 'data-aviso-produtos') ?>
+    <?= bloqueio_permissao('019.11', 'data-aviso-servicos') ?>
+    <?= bloqueio_permissao('017.44', 'data-aviso-laudo') ?>
     <?php /* Imprimir e e-mail: permissão de impressão do desktop (FuncaoImprimirOrca), 019.08 em pedidos e 017.09 em orçamentos/OS */ ?>
     <?= bloqueio_permissao($pedidos ? '019.08' : '017.09', 'data-aviso-imprimir') ?>
     <?= bloqueio_permissao($pedidos ? '019.08' : '017.09', 'data-aviso-imprimir-modelo') ?>

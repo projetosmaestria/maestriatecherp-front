@@ -5,12 +5,14 @@ import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { imprimirVenda } from "./imprimir_venda.js";
 import { imprimirComModelo } from "../../../helpers/documentos.js";
 import { abrirGeracaoEtiquetas } from "../../../helpers/etiquetas.js";
+import { laudoTecnico, itensVenda } from "./laudo_vendas.js";
 
 /*
  * Menu "Mais ações" de Vendas > Orçamentos, Ordens de serviço e Pedidos (linha da grid e rodapé da prévia).
  * Primeiro as ações de situação que a listagem já tinha (data-acao, tratadas em listagem_vendas.js); depois as do menu
  * de contexto da consulta de orçamentos/pedidos do SAX desktop (data-acao-venda, tratadas aqui) pela API
- * /pedidos_venda/:id/... (observações, histórico de status, duplicar, alterar vendedor, baixar, e-mail).
+ * /pedidos_venda/:id/... (produtos, serviços, laudo técnico, observações, histórico de status, duplicar, alterar vendedor,
+ * baixar, e-mail).
  * Sem a permissão o item aparece e o clique mostra o aviso (data-aviso-<ação> da .tela).
  */
 
@@ -53,6 +55,11 @@ function grupos(r, tela) {
     if (pedido && ["AI", "AP", "FP"].includes(r.situacao)) acoes.push(["baixar", "fa-check-double", "Baixar pedido"]);
     return [
         ["Consultar", [
+            // Janelas de itens do desktop: produtos em todas as telas; serviços na OS e no pedido
+            ["produtos", "fa-box-open", String(r.tipo) === "3" && !pedido ? "Produtos da OS" : "Produtos"],
+            ...(pedido || tela === "os" ? [["servicos", "fa-tools", String(r.tipo) === "3" && !pedido ? "Serviços da OS" : "Serviços"]] : []),
+            // Laudo técnico (LaudoTecnico.pas): nas ordens de serviço e nos pedidos que vieram de OS
+            ...(String(r.tipo) === "3" ? [["laudo", "fa-clipboard-check", "Laudo técnico e fotos"]] : []),
             ["observacoes", "fa-comment-dots", "Observações e históricos"],
             ["historico-status", "fa-history", "Histórico de status"],
             // Demonstrativo do desktop (ORCAMENTOS.pas, "Comissão Marketplace..."), permissão 696.01
@@ -326,6 +333,9 @@ export function ligarAcoesVenda({ tela, regras, registro, aoConcluir }) {
         const codigo = $(this).data("codigo");
         const r = registro(codigo);
         switch (acao) {
+            case "produtos": itensVenda(codigo, "produtos"); break;
+            case "servicos": itensVenda(codigo, "servicos"); break;
+            case "laudo": laudoTecnico(codigo, aoConcluir); break;
             case "observacoes": observacoes(codigo, aoConcluir); break;
             case "historico-status": historicoStatus(codigo); break;
             case "comissao-marketplace": comissaoMarketplace(codigo); break;
