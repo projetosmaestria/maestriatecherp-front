@@ -283,7 +283,8 @@ function desenharGrafico(d) {
             tooltips: { callbacks: { title: (itens) => (barras[itens[0].index] || {}).nome || "", label: (item) => brl(item.yLabel) } },
             scales: {
                 xAxes: [{ ticks: { autoSkip: true, maxRotation: 60, minRotation: 0 }, gridLines: { display: false } }],
-                yAxes: [{ ticks: { callback: (v) => Number(v).toLocaleString("pt-BR", { notation: "compact", maximumFractionDigits: 1 }) } }],
+                // Sempre a partir do zero: sem isso o Chart.js corta o eixo e exagera a diferença entre as barras
+                yAxes: [{ ticks: { beginAtZero: true, callback: (v) => Number(v).toLocaleString("pt-BR", { notation: "compact", maximumFractionDigits: 1 }) } }],
             },
         },
     });
