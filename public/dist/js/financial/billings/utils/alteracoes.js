@@ -96,6 +96,8 @@ export async function abrirDados(codigo, titulo, aoMudar) {
     const r = await api_requisicao("GET", url(codigo, "/dados"));
     if (!r.ok) return falhou($m, r);
     const { dados: d, travas: t } = r.dados;
+    // Valores de preenchimento do desktop ("00000-000", "0") ficam vazios na tela (e não contam como alteração)
+    ["cep", "endereco", "numero", "complemento", "bairro", "cidade", "estado"].forEach((k) => { if (!/[1-9a-z]/i.test(String(d[k] || ""))) d[k] = ""; });
     const p = t.permissoes;
     if (t.nota_bloqueada) {
         $m.find(".modal-body").html(`<div class="alert alert-warning mb-0">${escapar(t.nota_bloqueada)}</div>`);
