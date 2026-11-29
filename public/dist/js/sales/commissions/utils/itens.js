@@ -212,17 +212,21 @@ async function recalcularPelaRegra($m, codigo, d, aoConcluir) {
     const servicos = rc.itens.filter((i) => i.tipo === "S");
     const avisos = rc.avisos.map((a) => `<div class="alert alert-warning small text-left mb-2">${escapar(a.texto)}</div>`).join("");
     const erros = rc.erros && rc.erros.length ? `<div class="alert alert-danger small text-left mb-2"><b>A gravação seria recusada:</b><ul class="mb-0 pl-3">${rc.erros.map((e) => `<li>${escapar(e)}</li>`).join("")}</ul></div>` : "";
-    const outras = (r.dados.alvos || []).filter((c) => Number(c.codigo) !== Number(d.codigo));
-    const extra = [
-        outras.length ? `Também ${outras.length === 1 ? "muda a comissão de outra nota ou parcela" : `mudam ${outras.length} comissões de outras notas ou parcelas`} (listadas na janela).` : "",
-        r.dados.diferenca ? `A comissão de hoje (${moeda(r.dados.diferenca.comissao_atual)}) passa a ser a soma dos itens recalculados.` : "",
-    ].filter(Boolean).map((t) => `<p class="small text-left mb-1">${escapar(t)}</p>`).join("");
+    // Só as outras comissões que a gravação pela regra de fato muda (a API devolve vazia quando nenhum item muda)
+    const afetadas = new Set((rc.outras_afetadas || []).map(Number));
+    const outras = rc.muda ? (r.dados.alvos || []).filter((c) => afetadas.has(Number(c.codigo))) : [];
+    const listaOutras = outras.length ? `<div class="small text-left mb-1">
+            <b>Também ${outras.length === 1 ? "muda a comissão de outra nota ou parcela" : `mudam ${outras.length} comissões de outras notas ou parcelas`}:</b>
+            <ul class="mb-0 pl-3">${outras.map((c) => `<li>Comissão ${escapar(c.codigo)} · ${escapar(c.faturamento)}${c.parcela ? ` · parcela ${escapar(c.parcela)}` : ""} · hoje ${moeda(c.comissao)}</li>`).join("")}</ul>
+        </div>` : "";
+    const diferenca = rc.muda && r.dados.diferenca
+        ? `<p class="small text-left mb-1">${escapar(`A comissão de hoje (${moeda(r.dados.diferenca.comissao_atual)}) passa a ser a soma dos itens recalculados.`)}</p>` : "";
     const podeGravar = rc.muda && !(rc.erros && rc.erros.length) && r.dados.editavel;
     const c = await Swal.fire({
         title: "Recalcular pela regra", width: "64rem",
         html: `<p class="small text-left mb-2">Calculado como o Gerador de comissões do SAX desktop, com as regras de comissão, os parâmetros e os cadastros de hoje. Os itens em cinza não mudam.</p>
-            ${avisos}${erros}${tabelaRecalculo("Produtos", produtos, rc.totais.produtos)}${tabelaRecalculo("Serviços", servicos, rc.totais.servicos)}${extra}
-            ${rc.muda ? "" : '<p class="small text-left mb-0"><b>Nada muda:</b> os itens já estão como a regra de hoje.</p>'}`,
+            ${avisos}${erros}${tabelaRecalculo("Produtos", produtos, rc.totais.produtos)}${tabelaRecalculo("Serviços", servicos, rc.totais.servicos)}${listaOutras}${diferenca}
+            ${rc.muda ? "" : '<p class="small text-left mb-0"><b>Nada muda pela regra de hoje:</b> os itens já estão com a base, o % e a comissão que a regra calcula.</p>'}`,
         showCancelButton: true, showConfirmButton: podeGravar, confirmButtonText: "Gravar pela regra", cancelButtonText: podeGravar ? "Voltar" : "Fechar",
         confirmButtonColor: "#375265", focusCancel: true,
     });
