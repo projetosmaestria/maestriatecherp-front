@@ -35,6 +35,9 @@ let ordenacao = {};
 let ultimoResumo = null;
 let ultimaResposta = null;
 let avisouErro = false;
+// Número da última consulta da grid: respostas de consultas anteriores (o usuário trocou o filtro antes de chegarem) são
+// ignoradas, para não sobrescrever o resumo e os quadros com números de outro filtro
+let consultaAtual = 0;
 let formato = { casas_qtde: 3, casas_unit: 2, marca: "Marca" };
 let agrupamentos = [];
 let trilha = []; // [{ agrupar, chave, nome }]
@@ -375,6 +378,7 @@ function montarGrid() {
         ],
         select: { style: "multi", selector: "td:first-child" },
         ajax: (data, callback) => {
+            const minha = ++consultaAtual;
             const ordem = data.order && data.order[0] ? data.order[0] : null;
             const params = {
                 ...lerFiltros(),
@@ -385,6 +389,7 @@ function montarGrid() {
             if (ordem && ordenacao[ordem.column]) Object.assign(params, { ordem: ordenacao[ordem.column], direcao: ordem.dir });
             consultar(params)
                 .then((r) => {
+                    if (minha !== consultaAtual) return callback({ draw: data.draw, recordsTotal: 0, recordsFiltered: 0, data: [] });
                     if (!r.ok) {
                         if (!avisouErro || r.status !== 403) avisarErroApi(r, "Não foi possível montar o relatório");
                         avisouErro = true;
@@ -414,6 +419,7 @@ function montarGrid() {
                 })
                 .catch(() => {
                     callback({ draw: data.draw, recordsTotal: 0, recordsFiltered: 0, data: [] });
+                    if (minha !== consultaAtual) return;
                     toastr["error"]("Não foi possível carregar o relatório. Tente novamente.");
                 });
         },
@@ -501,12 +507,14 @@ function desenharPrevia({ linha: l, meses, atual }) {
 
 // ---------- Gráfico ----------
 
+let graficoAtual = 0;
 async function desenharGrafico() {
     if (!$("#vcl_grafico_corpo").hasClass("show")) return;
+    const meu = ++graficoAtual;
     const base = lerFiltrosRapidos();
     const avancado = filtroAvancado && filtroAvancado.definicao();
     const r = await consultar({ ...base, ...(avancado ? { avancado: JSON.stringify(avancado) } : {}), colunas: "liquido,lucro,margem", comparar: "nao", ordem: "lucro", direcao: "desc", limit: 10 });
-    if (!r.ok || !window.Chart) return;
+    if (meu !== graficoAtual || !r.ok || !window.Chart) return;
     const linhas = r.dados.data;
     const rotulos = linhas.map((l) => (l.nome.length > 32 ? `${l.nome.slice(0, 31)}…` : l.nome));
     const dados = {
