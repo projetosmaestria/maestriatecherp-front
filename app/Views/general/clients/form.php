@@ -105,6 +105,7 @@ include __DIR__ . '/form_dados_adicionais.php';
     <?= bloqueio_permissao('001.12', 'data-aviso-descontos') ?>
     <?= bloqueio_permissao('001.25', 'data-aviso-recadastro') ?>
     <?= bloqueio_permissao('001.37', 'data-aviso-desconto-financeiro') ?>
+    <?= bloqueio_permissao('482.08', 'data-aviso-ult-contato') ?>
     <?= bloqueio_permissao('001.21', 'data-aviso-credito') ?>>
     <div class="container-fluid">
         <form id="form-cliente" novalidate onsubmit="return false">

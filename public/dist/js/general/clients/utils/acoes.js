@@ -144,7 +144,7 @@ function compras(c, tipo) {
     const $m = janela(servicos ? "Serviços comprados" : "Produtos comprados", `${nomeCliente(c)} · itens das notas de venda`);
     const estado = { offset: 0, agrupar: true, texto: "", inicial: "", final: "" };
     $m.find(".modal-body").html(`
-        <div class="tela-filtros mb-2" style="grid-template-columns: 2fr 1fr 1fr auto">
+        <div class="tela-filtros filtros-janela mb-2">
             <div class="form-group mb-0"><label for="ac_texto">Buscar</label><input type="search" id="ac_texto" class="form-control" placeholder="${servicos ? "Serviço ou código" : "Produto, código ou código de barras"}" autocomplete="off"></div>
             <div class="form-group mb-0"><label for="ac_inicial">De</label><input type="date" id="ac_inicial" class="form-control"></div>
             <div class="form-group mb-0"><label for="ac_final">Até</label><input type="date" id="ac_final" class="form-control"></div>
@@ -177,7 +177,7 @@ function compras(c, tipo) {
         if (reiniciar || !estado.offset) $m.find("#ac_lista").html(tabela(cabecalho, linhas, servicos ? "Nenhum serviço comprado nestes filtros." : "Nenhum produto comprado nestes filtros."));
         else $m.find("#ac_lista tbody").append(linhas.join(""));
         estado.offset += d.data.length;
-        $m.find("#ac_resumo").text(`${d.total.toLocaleString("pt-BR")} ${estado.agrupar ? (servicos ? "serviços" : "produtos") : "compras"}`);
+        $m.find("#ac_resumo").text(`${d.total.toLocaleString("pt-BR")} ${estado.agrupar ? (servicos ? "serviços" : "produtos") : "compras"}${Array.isArray(d.filiais) ? " · só das empresas liberadas para você (Colaboradores > Liberação de filial)" : ""}`);
         $m.find("#ac_mais").toggleClass("d-none", estado.offset >= d.total);
     }
     let temporizador = null;

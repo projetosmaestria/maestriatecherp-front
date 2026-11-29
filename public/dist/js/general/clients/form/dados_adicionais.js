@@ -108,7 +108,7 @@ export function iniciarDadosAdicionais({ modo, opcoes }) {
     if (modo === "view") return;
 
     // Campos com permissão própria: sem ela o campo não muda e o clique mostra o aviso (nada some da tela)
-    [["#data_recad", "recadastro"], ["#perc_desc_adicional_financeiro", "desconto-financeiro"]].forEach(([seletor, acao]) => {
+    [["#data_recad", "recadastro"], ["#perc_desc_adicional_financeiro", "desconto-financeiro"], ["#data_ult_contato", "ult-contato"]].forEach(([seletor, acao]) => {
         if (!avisoPermissao(acao)) return;
         $(seletor).prop("readonly", true).on("mousedown keydown", (e) => {
             if (e.key === "Tab") return;
@@ -148,7 +148,7 @@ export function preencherDadosAdicionais(c) {
         $(`#${campo}`).val(v || 0);
         $(`#${campo}_texto`).val(v && String(v) !== "0" ? textos[campo] || String(v) : "");
     });
-    // Só consulta: último contato (482.07), último catálogo (479.08), códigos do site
+    // Só consulta: último contato sem a 482.07 (com ela é o campo data_ult_contato), último catálogo (479.08), códigos do site
     const sc = c.somente_consulta || {};
     const info = (id, bloqueado, valor, permissao) => $(id).html(bloqueado
         ? `<span class="text-muted" title="Sem a permissão ${permissao}"><i class="fas fa-lock mr-1"></i>Sem permissão (${permissao})</span>`

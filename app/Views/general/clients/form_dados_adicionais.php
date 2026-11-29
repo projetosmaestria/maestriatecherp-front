@@ -108,7 +108,10 @@ $adicionais['contato'] = $inp('tollfree', 'Toll free (0800)', 'col-6 col-md-4', 
     . $sel('campanha_crm_id', 'Campanha (CRM)', ['0' => 'Nenhuma'], 'col-12 col-md-4', '', 'vinculo')
     . $sel('evento_crm_id', 'Evento (CRM)', ['0' => 'Nenhum'], 'col-12 col-md-4', '', 'vinculo')
     . $inp('data_recad', 'Data de recadastro', 'col-6 col-md-4', 'data', ['ajuda' => 'Passa a ser a data de hoje a cada alteração do cadastro. Informar outra exige a permissão 001.25.'])
-    . '<div class="col-6 col-md-4"><div class="form-group"><label>Último contato</label><div class="form-control-plaintext" id="info_ult_contato">—</div></div></div>'
+    // Último contato: ver com a 482.07 (sem ela, cadeado e o campo não segue no corpo) e alterar com a 482.08, como o desktop
+    . (has_permission('482.07')
+        ? $inp('data_ult_contato', 'Último contato', 'col-6 col-md-4', 'data', ['ajuda' => 'Alterar exige a permissão 482.08.'])
+        : '<div class="col-6 col-md-4"><div class="form-group"><label>Último contato</label><div class="form-control-plaintext" id="info_ult_contato">—</div></div></div>')
     . '<div class="col-6 col-md-4"><div class="form-group"><label>Último catálogo enviado</label><div class="form-control-plaintext" id="info_ult_catalogo">—</div></div></div>';
 
 // Condições comerciais (aberto) com os padrões
