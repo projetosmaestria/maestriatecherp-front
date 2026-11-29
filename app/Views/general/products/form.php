@@ -303,6 +303,8 @@ $secao = function (string $id, string $titulo, string $resumo, string $corpo) {
                         <label class="d-block">Saldo por setor</label>
                         <div id="lista_estoque"></div>
                     </div>') ?>
+                <?php /* Setores (local e estoque mínimo), códigos extras e comissão de montagem: itens do menu de contexto do desktop */ ?>
+                <?= $this->include('general/products/form_secoes_desktop') ?>
 
                 <?= $secao('secao_medidas', 'Medidas e garantia', 'peso, volume, volumes e garantia', '
                     <div class="row">

@@ -289,7 +289,7 @@ if (!function_exists('permissoes_grupos')) {
                 '30' => ['ver as regras de IPI e II do produto', 'Regras de tributação do IPI e II aplicáveis a este produto'], '34' => ['ver a movimentação do produto', 'Movimentações'],
                 '23' => ['ver a distribuição do produto nos lotes e séries', 'Distribuição do produto nas(os) Séries/Lotes'], '27' => ['consultar o histórico (observações) do produto', 'Consultar observações'],
                 '28' => ['incluir observações no histórico do produto', 'Inserir observações'], '29' => ['excluir observações do histórico do produto', 'Excluir observações'],
-                '45' => ['ver os orçamentos com o produto', 'Consultar - Acesso Orçamentos'], '41' => ['usar a classificação de produtos', 'Classificação de Produtos']]],
+                '45' => ['ver os orçamentos com o produto', 'Consultar - Acesso Orçamentos'], '41' => ['usar a classificação de produtos', 'Classificação de Produtos'], '42' => ['alterar o local do produto nos setores', 'Altera Local do Produto']]],
             '300' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; Grades &gt; 300 - Cadastro', 'objeto' => 'grades de produtos'],
             '057' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; Grades &gt; 057 - Características', 'objeto' => 'características de grade'],
             '010' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 010 - Editoras / Marcas', 'objeto' => 'marcas de produtos'],

@@ -85,7 +85,7 @@ function clientes(p) {
     const $m = janela("Clientes que compraram", `${titulo(p)} · notas de venda`);
     let primeira = true;
     const filtros = `
-        <div class="tela-filtros mb-2" style="grid-template-columns: 2fr 1fr 1fr">
+        <div class="tela-filtros filtros-janela sem-botoes mb-2">
             <div class="form-group mb-0"><label for="ac_texto">Buscar cliente</label><input type="search" id="ac_texto" class="form-control ac-filtro-texto" placeholder="Nome, fantasia ou CPF/CNPJ" autocomplete="off"></div>
             <div class="form-group mb-0"><label for="ac_inicial">De</label><input type="date" id="ac_inicial" class="form-control ac-filtro"></div>
             <div class="form-group mb-0"><label for="ac_final">Até</label><input type="date" id="ac_final" class="form-control ac-filtro"></div>

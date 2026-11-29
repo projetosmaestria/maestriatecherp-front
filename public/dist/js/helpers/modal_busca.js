@@ -75,7 +75,7 @@ function criarModal() {
                     </div>
                     <div class="modal-footer justify-content-between" id="modal_busca_rodape" hidden>
                         <button type="button" id="modal_busca_remover" class="btn btn-outline-danger btn-sm"><i class="fas fa-times mr-1"></i> Remover seleção</button>
-                        <div id="modal_busca_multiplo" class="d-flex flex-wrap align-items-center ml-auto" style="gap:.5rem" hidden>
+                        <div id="modal_busca_multiplo" class="d-none flex-wrap align-items-center ml-auto" style="gap:.5rem" hidden>
                             <span id="modal_busca_resumo" class="small" aria-live="polite"></span>
                             <button type="button" id="modal_busca_confirmar" class="btn btn-primary btn-sm" disabled>Usar os marcados</button>
                         </div>
@@ -329,7 +329,8 @@ function chaveDe(registro) {
 /** Rodapé da seleção múltipla: resumo dos marcados e o botão de confirmar. */
 function atualizarMultiplo() {
     const m = estado.config.multiplo;
-    $("#modal_busca_multiplo").prop("hidden", !m);
+    // d-flex (display com !important) venceria o atributo hidden e a d-none: sem trocar as classes, "Usar os marcados" aparecia na seleção simples
+    $("#modal_busca_multiplo").prop("hidden", !m).toggleClass("d-none", !m).toggleClass("d-flex", !!m);
     const remover = !!(estado.base.aoLimpar && estado.base.temValor && estado.base.temValor());
     $("#modal_busca_remover").prop("hidden", !remover);
     $("#modal_busca_rodape").prop("hidden", !m && !remover);
