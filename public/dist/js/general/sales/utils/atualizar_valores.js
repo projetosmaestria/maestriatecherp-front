@@ -15,6 +15,10 @@ const mudou = (a, b, tol = 0.005) => Math.abs((Number(a) || 0) - (Number(b) || 0
 const antesDepois = (a, b, fmt, tol) => (mudou(a, b, tol)
     ? `<span class="text-muted text-nowrap"><s>${fmt(a)}</s></span><div class="text-nowrap font-weight-bold">${fmt(b)}</div>`
     : `<span class="text-nowrap">${fmt(b)}</span>`);
+// Na mesma linha (rodapé do registro): antes riscado, seta e depois em destaque
+const antesDepoisLinha = (a, b, fmt, tol) => (mudou(a, b, tol)
+    ? `<span class="text-nowrap"><s class="text-muted">${fmt(a)}</s><i class="fas fa-arrow-right text-muted mx-1" aria-hidden="true"></i><span class="sr-only">passa para</span><b>${fmt(b)}</b></span>`
+    : `<span class="text-nowrap">${fmt(b)}</span>`);
 
 function linhaItem(i, registro) {
     const manter = i.pode_manter
@@ -50,7 +54,7 @@ function blocoRegistro(r) {
             <tbody>${r.itens.map((i) => linhaItem(i, r)).join("")}</tbody>
         </table></div>
         <div class="d-flex flex-wrap justify-content-end small" style="gap:1rem">
-            <span>Itens: ${antesDepois(t.itens_antes, t.itens_depois, moeda).replace("<div", "<span").replace("</div>", "</span>")}</span>
+            <span>Itens: ${antesDepoisLinha(t.itens_antes, t.itens_depois, moeda)}</span>
             <span>Total do ${String(r.nome).startsWith("OS") ? "registro" : "orçamento"} (estimado): <b>${moeda(t.total_geral_estimado)}</b> <span class="text-muted">antes ${moeda(t.total_geral_antes)}</span></span>
         </div>
     </section>`;

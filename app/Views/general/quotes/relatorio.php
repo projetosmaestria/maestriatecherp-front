@@ -96,7 +96,7 @@ $busca = fn(string $nome, string $rotulo, string $vazio = 'Todos', string $extra
                                 </select>
                             </div>
                         </div>
-                        <div class="col-12 col-md-6 col-xl-3">
+                        <div class="col-12 col-md-6 col-xl-4">
                             <div class="form-group">
                                 <label for="data_exibir">Data exibida</label>
                                 <select class="form-control" id="data_exibir" name="data_exibir" data-segmentos>
@@ -106,7 +106,7 @@ $busca = fn(string $nome, string $rotulo, string $vazio = 'Todos', string $extra
                                 </select>
                             </div>
                         </div>
-                        <div class="col-12 col-xl-9" id="opcoes_exibir">
+                        <div class="col-12 col-xl-8" id="opcoes_exibir">
                             <label class="d-block">Exibir</label>
                             <div class="d-flex flex-wrap" style="gap: .25rem 1.5rem">
                                 <div class="custom-control custom-checkbox">
