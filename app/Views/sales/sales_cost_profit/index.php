@@ -12,6 +12,15 @@
     #vcl_kpis { grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); }
     body.tela-nova #vcl_opcoes.vcl-opcoes { min-width: 320px; padding: .75rem 1rem; }
     #vcl_selecao { font-size: .85rem; margin: -.25rem 0 .5rem; }
+    #vcl_trilha .breadcrumb { background: transparent; padding: 0 0 .5rem; font-size: .9rem; flex-wrap: wrap; }
+    #vcl_grafico_corpo .vcl-grafico { position: relative; height: 340px; }
+    #menu_analises { min-width: 300px; max-height: 60vh; overflow-y: auto; }
+    /* Prévia: faturamento mês a mês em barras */
+    .vcl-mes { display: grid; grid-template-columns: 4.2rem 1fr auto; gap: .5rem; align-items: center; font-size: .8rem; margin-bottom: .2rem; }
+    .vcl-mes-barra { background: #eef2f5; border-radius: .25rem; height: .55rem; overflow: hidden; }
+    .vcl-mes-barra span { display: block; height: 100%; background: var(--tn-principal, #375265); }
+    .vcl-mes-valor { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .vcl-mes-valor small { color: #64748b; margin-left: .35rem; }
     .vcl-opcoes .form-group { margin-bottom: .6rem; }
     @media (max-width: 576px) { #vcl_kpis { grid-template-columns: 1fr 1fr; } #vcl_tabela td.vcl-largo { min-width: 0; } body.tela-nova #vcl_opcoes.vcl-opcoes { min-width: 0; width: calc(100vw - 2rem); } }
 </style>
@@ -110,6 +119,14 @@
                                     </select>
                                     <small class="ajuda">Para tirar ou incluir uma transação (ex.: devolução de sucata, bonificação), use o filtro avançado "Transação".</small>
                                 </div>
+                                <div class="form-group">
+                                    <label for="vcl_comparar">Comparar os quadros com</label>
+                                    <select id="vcl_comparar" class="form-control">
+                                        <?php foreach ($comparacoes as $valor => $nome): ?>
+                                            <option value="<?= $valor ?>"><?= esc($nome) ?></option>
+                                        <?php endforeach ?>
+                                    </select>
+                                </div>
                                 <div class="custom-control custom-checkbox mb-2">
                                     <input type="checkbox" class="custom-control-input" id="vcl_somar_frete">
                                     <label class="custom-control-label" for="vcl_somar_frete">Somar o frete ao faturamento</label>
@@ -145,6 +162,12 @@
                             </button>
                             <div class="dropdown-menu dropdown-menu-right" id="menu_filtros_salvos"></div>
                         </div>
+                        <div class="dropdown">
+                            <button type="button" id="btnAnalises" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false" title="Salvar e abrir análises (agrupamento, colunas, opções e filtros)">
+                                <i class="fas fa-bookmark mr-1"></i> Análises
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-right" id="menu_analises" aria-labelledby="btnAnalises"></div>
+                        </div>
                         <button type="button" id="btnColunasGrid" class="btn btn-outline-secondary" title="Escolher as colunas da grid (vale só para você)">
                             <i class="fas fa-columns mr-1"></i> Colunas
                         </button>
@@ -159,7 +182,22 @@
         </div>
 
         <div class="kpis mb-2" id="vcl_kpis" aria-live="polite"></div>
-        <p class="text-muted small mb-3" id="vcl_unidades"></p>
+        <p class="text-muted small mb-1" id="vcl_unidades"></p>
+        <p class="text-muted small mb-3" id="vcl_comparacao"></p>
+
+        <div class="card mb-3">
+            <div class="card-header py-2">
+                <a href="#vcl_grafico_corpo" class="d-flex align-items-center text-reset" data-toggle="collapse" role="button" aria-expanded="false" aria-controls="vcl_grafico_corpo">
+                    <i class="fas fa-chart-bar mr-2 text-muted"></i><span id="vcl_grafico_titulo">10 maiores por lucro</span>
+                    <i class="fas fa-angle-down ml-auto"></i>
+                </a>
+            </div>
+            <div id="vcl_grafico_corpo" class="collapse">
+                <div class="card-body"><div class="vcl-grafico"><canvas id="vcl_grafico" aria-label="Gráfico dos 10 maiores por lucro"></canvas></div></div>
+            </div>
+        </div>
+
+        <nav id="vcl_trilha" class="d-none" aria-label="Detalhamento"></nav>
 
         <div class="card tn-card-grid">
             <div class="card-body">
@@ -170,6 +208,7 @@
             Itens de produto das notas não canceladas do período. Faturamento líquido = valor dos itens menos o desconto; custo = quantidade × custo
             gravado no item da nota (médio ou último); % de lucro = lucro ÷ faturamento líquido; lucro esperado = preço de tabela × quantidade − custo.
             Devoluções de venda entram com valores negativos, na data da devolução. Os percentuais da linha de total são calculados sobre os totais.
+            Clique numa linha para ver o resumo, o mês a mês e detalhar por outro agrupamento; o duplo clique detalha direto.
         </p>
     </div>
 </div>

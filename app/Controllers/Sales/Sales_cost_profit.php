@@ -30,6 +30,7 @@ class Sales_cost_profit extends BaseController
     public const TRANSACOES = ['bi' => 'Transações com "Gerar BI" e devoluções', 'todas' => 'Todas as transações de venda e devoluções'];
     public const DATAS = ['saida' => 'Data de saída / entrada', 'emissao' => 'Data de emissão'];
     public const BASES_ABC = ['liquido' => 'Faturamento líquido', 'lucro' => 'Lucro bruto', 'quantidade' => 'Quantidade'];
+    public const COMPARACOES = ['anterior' => 'Período anterior (mesmo número de dias)', 'ano' => 'Mesmo período do ano anterior', 'nao' => 'Não comparar'];
 
     public function __construct()
     {
@@ -70,7 +71,8 @@ class Sales_cost_profit extends BaseController
             '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
             '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js',
             '/plugins/select2/js/select2.full.min.js',
-            '/plugins/select2/js/i18n/pt-BR.js'
+            '/plugins/select2/js/i18n/pt-BR.js',
+            '/plugins/chart.js/Chart.min.js'
         );
         $this->scripts_m[] = '/dist/js/sales/sales_cost_profit/index.js';
         $this->context += [
@@ -78,6 +80,7 @@ class Sales_cost_profit extends BaseController
             'transacoes' => self::TRANSACOES,
             'datas' => self::DATAS,
             'bases_abc' => self::BASES_ABC,
+            'comparacoes' => self::COMPARACOES,
             'styles' => $this->styles,
             'scripts' => $this->scripts,
             'scripts_m' => $this->scripts_m,
@@ -105,6 +108,9 @@ class Sales_cost_profit extends BaseController
             'abc_b' => $numero('abc_b'),
             'texto' => mb_substr($g('texto'), 0, 100),
             'avancado' => $g('avancado'),
+            // Caminho do detalhamento (JSON; a API confere cada nível)
+            'detalhe' => mb_strlen($g('detalhe')) <= 4000 ? $g('detalhe') : '',
+            'comparar' => 'nao',
         ], fn($v) => $v !== '');
     }
 
@@ -227,6 +233,7 @@ class Sales_cost_profit extends BaseController
         $partes[] = self::TRANSACOES[$dados->transacoes ?? 'bi'] ?? '';
         if (($dados->somar_frete ?? 'N') === 'S') $partes[] = 'Frete somado ao faturamento';
         if (!empty($f['filial'])) $partes[] = 'Empresa: ' . ($g('filial_nome') !== '' ? $g('filial_nome') : $f['filial']);
+        if (!empty($f['detalhe'])) $partes[] = 'Detalhamento: ' . ($g('detalhe_texto') !== '' ? $g('detalhe_texto') : 'sim');
         if (!empty($f['texto'])) $partes[] = 'Busca: "' . $f['texto'] . '"';
         if (!empty($f['avancado'])) {
             $partes[] = 'Filtro avançado: ' . mb_strimwidth($g('avancado_texto') !== '' ? $g('avancado_texto') : 'sim', 0, 400, '…');

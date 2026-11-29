@@ -1,39 +1,56 @@
 import { api_get } from "../../helpers/api/get.js";
-import { avisarErroApi } from "../../helpers/api/requisicao.js";
+import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { IDIOMA_DATATABLE } from "../../helpers/datatable_idioma.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas, formatarValor, prioridadeColuna } from "../../helpers/colunas_grid.js";
 import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
+import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
 
 /*
  * Vendas > Relatórios gerenciais > Vendas, custos e lucros (relatório 321 do desktop). A API (/vendas_custos_lucros)
  * agrupa os itens vendidos pelo que o usuário escolhe e devolve as linhas com os indicadores, o total geral (quadros e
- * rodapé da grid) e a curva ABC; esta tela só monta os filtros, a grid com as colunas escolhidas e a exportação.
+ * rodapé da grid), o período de comparação e a curva ABC; esta tela monta os filtros, a grid com as colunas escolhidas,
+ * a prévia da linha (com a evolução mês a mês e o "Detalhar por"), a trilha do detalhamento, o gráfico, as análises
+ * salvas e a exportação.
  */
 
 const TELA = "vendas_custos_lucros";
+const TELA_ANALISES = "vendas_custos_lucros_analises";
 const CHAVE_FILTROS = "vcl_filtros";
 const CHAVE_AVANCADO = "vcl_filtro_avancado";
-const PADRAO = { agrupar: "produto", periodo: "mes", custo: "medio", tipo_data: "saida", transacoes: "bi", abc_base: "liquido", abc_a: 80, abc_b: 15 };
+const CHAVE_GRAFICO = "vcl_grafico_aberto";
+const PADRAO = { agrupar: "produto", periodo: "mes", custo: "medio", tipo_data: "saida", transacoes: "bi", comparar: "anterior", abc_base: "liquido", abc_a: 80, abc_b: 15 };
 const DIREITA = new Set(["moeda", "quantidade", "numero", "percentual"]);
 // Colunas que ficam por último no "+" do celular (o agrupamento sempre visível; depois lucro e % de lucro)
 const PRIORIDADE = { nome: 1, lucro: 2, margem: 3, liquido: 4 };
+// Valores unitários: casas do parâmetro DECIMAL_PROD_UNIT (as demais colunas de dinheiro ficam com 2)
+const UNITARIOS = new Set(["unitario", "preco_tabela_unit", "custo_unit"]);
+// Duplo clique detalha pelo agrupamento seguinte mais comum
+const PROXIMO = { produto: "cliente", cliente: "produto", vendedor: "cliente", vendedor_cliente: "cliente", mes: "produto", dia: "nota", ano: "mes", nota: "produto" };
 
 let filtroAvancado = null;
 let colunasGrid = null;
 let tabela = null;
 let ordenacao = {};
 let ultimoResumo = null;
+let ultimaResposta = null;
 let avisouErro = false;
-// Linhas já carregadas (chave -> valores), para somar as selecionadas de qualquer página
+let formato = { casas_qtde: 3, casas_unit: 2, marca: "Marca" };
+let agrupamentos = [];
+let trilha = []; // [{ agrupar, chave, nome }]
+let painel = null;
+let grafico = null;
+// Linhas já carregadas (chave -> valores), para a prévia e para somar as selecionadas de qualquer página
 const linhasCarregadas = new Map();
 
 const escapar = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const p2 = (x) => String(x).padStart(2, "0");
 const iso = (d) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+const dataBr = (v) => String(v || "").slice(0, 10).split("-").reverse().join("/");
 const brl = (v) => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const pct = (v) => (v === null || v === undefined ? "—" : `${Number(v).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`);
-const qtd = (v) => Number(v || 0).toLocaleString("pt-BR", { maximumFractionDigits: 3 });
+const qtd = (v) => Number(v || 0).toLocaleString("pt-BR", { maximumFractionDigits: formato.casas_qtde });
+const nomeAgrupamento = (valor) => (agrupamentos.find((a) => a.valor === valor) || { texto: valor }).texto;
 
 // ---------- Filtros ----------
 
@@ -54,8 +71,8 @@ function periodo() {
     }
 }
 
-/** Filtros da tela sem o avançado (os mesmos da exportação). */
-function lerFiltrosRapidos() {
+/** Filtros da tela sem o avançado e sem a busca (a base da prévia, do gráfico e da contagem). */
+function lerFiltrosBase() {
     const { ini, fim } = periodo();
     const f = {
         data_inicial: ini,
@@ -64,12 +81,19 @@ function lerFiltrosRapidos() {
         custo: $("#vcl_custo").val() || PADRAO.custo,
         tipo_data: $("#vcl_tipo_data").val() || PADRAO.tipo_data,
         transacoes: $("#vcl_transacoes").val() || PADRAO.transacoes,
+        comparar: $("#vcl_comparar").val() || PADRAO.comparar,
         abc_base: $("#vcl_abc_base").val() || PADRAO.abc_base,
         abc_a: Number($("#vcl_abc_a").val()) || PADRAO.abc_a,
         abc_b: $("#vcl_abc_b").val() === "" ? PADRAO.abc_b : Number($("#vcl_abc_b").val()),
     };
     if ($("#vcl_filial").val()) f.filial = $("#vcl_filial").val();
     if ($("#vcl_somar_frete").is(":checked")) f.somar_frete = "S";
+    if (trilha.length) f.detalhe = JSON.stringify(trilha.map((n) => ({ agrupar: n.agrupar, chave: n.chave })));
+    return f;
+}
+
+function lerFiltrosRapidos() {
+    const f = lerFiltrosBase();
     const texto = $("#vcl_texto").val().trim();
     if (texto) f.texto = texto;
     return f;
@@ -82,14 +106,19 @@ function lerFiltros() {
     return f;
 }
 
+/** Configuração da tela (filtros, opções e trilha), a mesma guardada na sessão e nas análises salvas. */
+function configuracao() {
+    return {
+        agrupar: $("#vcl_agrupar").val(), periodo: $("#vcl_periodo").val(), ini: $("#vcl_data_inicial").val(), fim: $("#vcl_data_final").val(),
+        filial: $("#vcl_filial").val(), custo: $("#vcl_custo").val(), texto: $("#vcl_texto").val(), tipo_data: $("#vcl_tipo_data").val(),
+        transacoes: $("#vcl_transacoes").val(), comparar: $("#vcl_comparar").val(), somar_frete: $("#vcl_somar_frete").is(":checked"),
+        abc_base: $("#vcl_abc_base").val(), abc_a: $("#vcl_abc_a").val(), abc_b: $("#vcl_abc_b").val(), detalhe: trilha,
+    };
+}
+
 function guardarFiltros() {
     try {
-        sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify({
-            agrupar: $("#vcl_agrupar").val(), periodo: $("#vcl_periodo").val(), ini: $("#vcl_data_inicial").val(), fim: $("#vcl_data_final").val(),
-            filial: $("#vcl_filial").val(), custo: $("#vcl_custo").val(), texto: $("#vcl_texto").val(), tipo_data: $("#vcl_tipo_data").val(),
-            transacoes: $("#vcl_transacoes").val(), somar_frete: $("#vcl_somar_frete").is(":checked"), abc_base: $("#vcl_abc_base").val(),
-            abc_a: $("#vcl_abc_a").val(), abc_b: $("#vcl_abc_b").val(),
-        }));
+        sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify(configuracao()));
         sessionStorage.setItem(CHAVE_AVANCADO, JSON.stringify(filtroAvancado ? filtroAvancado.estado() : null));
     } catch (e) { /* armazenamento indisponível */ }
 }
@@ -98,28 +127,33 @@ function lerAvancadoSalvo() {
     try { return JSON.parse(sessionStorage.getItem(CHAVE_AVANCADO) || "null"); } catch (e) { return null; }
 }
 
-/** Grava um select só se a opção existir (filtros salvos de outra sessão podem não valer mais). */
+/** Grava um select só se a opção existir (configuração de outra sessão ou análise antiga pode não valer mais). */
 function escolher(seletor, valor) {
     if (valor !== undefined && valor !== null && $(seletor).find(`option[value="${String(valor).replace(/"/g, "")}"]`).length) $(seletor).val(valor);
 }
 
-function restaurarFiltros() {
-    let s = null;
-    try { s = JSON.parse(sessionStorage.getItem(CHAVE_FILTROS) || "null"); } catch (e) { s = null; }
+function aplicarConfiguracao(s) {
     if (!s) return;
     escolher("#vcl_agrupar", s.agrupar);
     escolher("#vcl_periodo", s.periodo);
     $("#vcl_data_inicial").val(s.ini || "");
     $("#vcl_data_final").val(s.fim || "");
+    $("#vcl_filial").val("");
     escolher("#vcl_filial", s.filial);
     escolher("#vcl_custo", s.custo);
     $("#vcl_texto").val(s.texto || "");
     escolher("#vcl_tipo_data", s.tipo_data);
     escolher("#vcl_transacoes", s.transacoes);
+    escolher("#vcl_comparar", s.comparar);
     $("#vcl_somar_frete").prop("checked", !!s.somar_frete);
     escolher("#vcl_abc_base", s.abc_base);
     if (s.abc_a) $("#vcl_abc_a").val(s.abc_a);
     if (s.abc_b !== undefined && s.abc_b !== "") $("#vcl_abc_b").val(s.abc_b);
+    trilha = Array.isArray(s.detalhe) ? s.detalhe.filter((n) => n && agrupamentos.some((a) => a.valor === n.agrupar)).slice(0, 6) : [];
+}
+
+function restaurarFiltros() {
+    try { aplicarConfiguracao(JSON.parse(sessionStorage.getItem(CHAVE_FILTROS) || "null")); } catch (e) { /* armazenamento indisponível */ }
 }
 
 function aplicarPadrao() {
@@ -129,13 +163,15 @@ function aplicarPadrao() {
     $("#vcl_custo").val(PADRAO.custo);
     $("#vcl_tipo_data").val(PADRAO.tipo_data);
     $("#vcl_transacoes").val(PADRAO.transacoes);
+    $("#vcl_comparar").val(PADRAO.comparar);
     $("#vcl_somar_frete").prop("checked", false);
     $("#vcl_abc_base").val(PADRAO.abc_base);
     $("#vcl_abc_a").val(PADRAO.abc_a);
     $("#vcl_abc_b").val(PADRAO.abc_b);
+    trilha = [];
 }
 
-/** Mostra as datas no personalizado, os textos da curva ABC e quantas opções fogem do padrão. */
+/** Mostra as datas no personalizado, os textos da curva ABC, quantas opções fogem do padrão e a trilha. */
 function atualizarControles() {
     $("#vcl_datas").toggleClass("d-none", $("#vcl_periodo").val() !== "personalizado");
     const a = Number($("#vcl_abc_a").val()) || PADRAO.abc_a;
@@ -145,16 +181,18 @@ function atualizarControles() {
     const alteradas = [
         $("#vcl_tipo_data").val() !== PADRAO.tipo_data,
         $("#vcl_transacoes").val() !== PADRAO.transacoes,
+        $("#vcl_comparar").val() !== PADRAO.comparar,
         $("#vcl_somar_frete").is(":checked"),
         $("#vcl_abc_base").val() !== PADRAO.abc_base || a !== PADRAO.abc_a || b !== PADRAO.abc_b,
     ].filter(Boolean).length;
     $("#vcl_opcoes_qtd").text(alteradas).toggleClass("d-none", !alteradas);
+    desenharTrilha();
 }
 
 function descreverFiltros(total) {
-    const partes = [`${Number(total).toLocaleString("pt-BR")} ${total === 1 ? "linha" : "linhas"} por ${$("#vcl_agrupar option:selected").text().toLowerCase()}`];
+    const partes = [`${Number(total).toLocaleString("pt-BR")} ${total === 1 ? "linha" : "linhas"} por ${nomeAgrupamento($("#vcl_agrupar").val()).toLowerCase()}`];
     const { ini, fim } = periodo();
-    partes.push(`${ini.split("-").reverse().join("/")} a ${fim.split("-").reverse().join("/")}`);
+    partes.push(`${dataBr(ini)} a ${dataBr(fim)}`);
     if ($("#vcl_filial").val()) partes.push($("#vcl_filial option:selected").text());
     if ($("#vcl_transacoes").val() === "todas") partes.push("todas as transações de venda");
     if ($("#vcl_somar_frete").is(":checked")) partes.push("com frete");
@@ -163,32 +201,96 @@ function descreverFiltros(total) {
     $("#vcl_resumo").text(partes.join(" · "));
 }
 
+// ---------- Trilha do detalhamento ----------
+
+function textoTrilha() {
+    return trilha.map((n) => `${nomeAgrupamento(n.agrupar)}: ${n.nome}`).join(" › ");
+}
+
+function desenharTrilha() {
+    const $t = $("#vcl_trilha");
+    if (!trilha.length) return $t.addClass("d-none").empty();
+    const itens = [`<li class="breadcrumb-item"><a href="#" data-nivel="0">Todas as vendas</a></li>`];
+    trilha.forEach((n, i) => {
+        const rotulo = `${escapar(nomeAgrupamento(n.agrupar))}: <b>${escapar(n.nome)}</b>`;
+        itens.push(`<li class="breadcrumb-item"><a href="#" data-nivel="${i + 1}" title="Voltar a este nível">${rotulo}</a></li>`);
+    });
+    itens.push(`<li class="breadcrumb-item active" aria-current="page">por ${escapar(nomeAgrupamento($("#vcl_agrupar").val()).toLowerCase())}</li>`);
+    $t.removeClass("d-none").html(`<ol class="breadcrumb mb-0">${itens.join("")}</ol>`);
+}
+
+/** Detalha a linha (chave) do agrupamento atual pelo agrupamento escolhido. */
+function detalhar(chave, novoAgrupamento) {
+    const linha = linhasCarregadas.get(String(chave));
+    const atual = $("#vcl_agrupar").val();
+    if (!linha || !novoAgrupamento || novoAgrupamento === atual || trilha.length >= 6) return;
+    trilha.push({ agrupar: atual, chave: String(chave), nome: linha.nome });
+    $("#vcl_agrupar").val(novoAgrupamento);
+    $("#vcl_texto").val("");
+    if (painel) painel.fechar();
+    recarregar({ voltarOrdem: true });
+}
+
+/** Volta ao nível escolhido da trilha (0 = todas as vendas), com o agrupamento daquele nível. */
+function voltarNivel(nivel) {
+    if (nivel >= trilha.length + 1) return;
+    const agrupar = nivel < trilha.length ? trilha[nivel].agrupar : $("#vcl_agrupar").val();
+    trilha = trilha.slice(0, nivel);
+    $("#vcl_agrupar").val(agrupar);
+    if (painel) painel.fechar();
+    recarregar({ voltarOrdem: true });
+}
+
 // ---------- Quadros ----------
 
-function kpi(icone, nome, valor, extra = "", cor = "") {
+function variacao(atual, anterior, { pontos = false, inverter = false } = {}) {
+    if (anterior === null || anterior === undefined || atual === null || atual === undefined) return "";
+    let valor;
+    let texto;
+    if (pontos) {
+        valor = Number(atual) - Number(anterior);
+        texto = `${valor >= 0 ? "+" : ""}${valor.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} p.p.`;
+    } else {
+        if (!Number(anterior)) return "";
+        valor = ((Number(atual) - Number(anterior)) / Math.abs(Number(anterior))) * 100;
+        texto = `${valor >= 0 ? "+" : ""}${valor.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
+    }
+    const bom = inverter ? valor < 0 : valor > 0;
+    const classe = Math.abs(valor) < 0.05 ? "kpi-neutro" : bom ? "kpi-sobe" : "kpi-desce";
+    return `<span class="${classe}" title="Comparado com o período de comparação">${valor >= 0 ? "▲" : "▼"} ${texto}</span>`;
+}
+
+function kpi(icone, nome, valor, extra = "", cor = "", comparacao = "") {
     return `<div class="kpi">
         <div class="kpi-topo"><span class="kpi-icone" aria-hidden="true"${cor ? ` style="background:${cor}"` : ""}><i class="fas ${icone}"></i></span><span class="kpi-titulo">${nome}</span></div>
-        <div class="kpi-valor">${valor}</div>${extra ? `<div class="kpi-var kpi-neutro">${extra}</div>` : ""}
+        <div class="kpi-valor">${valor}</div>${extra ? `<div class="kpi-var kpi-neutro">${extra}</div>` : ""}${comparacao ? `<div class="kpi-var">${comparacao}</div>` : ""}
     </div>`;
 }
 
-function desenharQuadros(s) {
-    if (!s) return $("#vcl_kpis").empty();
+function desenharQuadros(s, anterior) {
+    if (!s) { $("#vcl_comparacao").text(""); return $("#vcl_kpis").empty(); }
+    const a = anterior ? anterior.resumo : null;
     const custo = $("#vcl_custo").val() === "ultimo" ? "último custo" : "custo médio";
     const notas = s.notas !== null && s.notas !== undefined ? `${Number(s.notas).toLocaleString("pt-BR")} notas · ` : "";
     const vermelho = "#b91c1c";
     $("#vcl_kpis").html([
-        kpi("fa-dollar-sign", "Faturamento líquido", brl(s.liquido), `${notas}bruto ${brl(s.bruto)}`),
-        kpi("fa-boxes", "Custo", brl(s.custo), `pelo ${custo}`),
-        kpi("fa-chart-line", "Lucro bruto", brl(s.lucro), `${pct(s.margem)} de lucro`, s.lucro < 0 ? vermelho : ""),
+        kpi("fa-dollar-sign", "Faturamento líquido", brl(s.liquido), `${notas}bruto ${brl(s.bruto)}`, "", a && variacao(s.liquido, a.liquido)),
+        kpi("fa-boxes", "Custo", brl(s.custo), `pelo ${custo}`, "", a && variacao(s.custo, a.custo, { inverter: true })),
+        kpi("fa-chart-line", "Lucro bruto", brl(s.lucro), `${pct(s.margem)} de lucro`, s.lucro < 0 ? vermelho : "",
+            a && `${variacao(s.lucro, a.lucro)} · margem ${variacao(s.margem, a.margem, { pontos: true })}`),
         s.lucro_esperado === null
             ? kpi("fa-bullseye", "Lucro esperado", "—", "os itens não têm preço de tabela gravado")
             : kpi("fa-bullseye", "Lucro esperado", brl(s.lucro_esperado), `${pct(s.margem_esperada)} pelo preço de tabela`),
-        kpi("fa-tags", "Deixou de ganhar no desconto", s.perda_desconto === null ? "—" : brl(s.perda_desconto), `descontos ${brl(s.desconto)}`, s.perda_desconto > 0 ? "#b45309" : ""),
-        kpi("fa-undo", "Devoluções", brl(s.devolvido), s.notas_devolucao ? `${Number(s.notas_devolucao).toLocaleString("pt-BR")} notas de devolução` : "já descontadas acima"),
+        kpi("fa-tags", "Deixou de ganhar no desconto", s.perda_desconto === null ? "—" : brl(s.perda_desconto), `descontos ${brl(s.desconto)}`,
+            s.perda_desconto > 0 ? "#b45309" : "", a && a.perda_desconto !== null && s.perda_desconto !== null ? variacao(s.perda_desconto, a.perda_desconto, { inverter: true }) : ""),
+        kpi("fa-undo", "Devoluções", brl(s.devolvido), s.notas_devolucao ? `${Number(s.notas_devolucao).toLocaleString("pt-BR")} ${Number(s.notas_devolucao) === 1 ? "nota" : "notas"} de devolução` : "já descontadas acima",
+            "", a && variacao(s.devolvido, a.devolvido, { inverter: true })),
     ].join(""));
     const unidades = (s.unidades || []).filter((u) => Number(u.quantidade));
     $("#vcl_unidades").text(unidades.length ? `Quantidade vendida: ${unidades.map((u) => `${qtd(u.quantidade)} ${u.unidade === "—" ? "sem unidade" : u.unidade}`).join(" · ")}` : "");
+    $("#vcl_comparacao").text(anterior
+        ? `Comparação com ${$("#vcl_comparar").val() === "ano" ? "o mesmo período do ano anterior" : "o período anterior"} (${dataBr(anterior.ini)} a ${dataBr(anterior.fim)}): faturamento ${brl(a.liquido)}, lucro ${brl(a.lucro)} (${pct(a.margem)}).`
+        : "");
 }
 
 // ---------- Grid ----------
@@ -198,14 +300,17 @@ function numero(valor, casas = 2) {
     return `<span class="grid-numero${Number(valor) < 0 ? " vcl-negativo" : ""}">${texto}</span>`;
 }
 
+const vazio = '<span class="grid-subtitulo">—</span>';
 const DESENHOS = {
     agrupamento: (l) => {
         const codigo = l.codigo !== "" && l.codigo !== l.nome && l.codigo !== "0" ? `<span class="grid-numero text-muted mr-1">${escapar(l.codigo)}</span>` : "";
         return `<div class="grid-titulo">${codigo}${escapar(l.nome)}</div>${l.sub ? `<div class="grid-subtitulo">${escapar(l.sub)}</div>` : ""}`;
     },
-    percentual: (l, c) => (l[c.dado] === null || l[c.dado] === undefined ? '<span class="grid-subtitulo">—</span>' : `${numero(l[c.dado], 2)}<span class="grid-subtitulo">%</span>`),
-    abc: (l) => (l.abc ? `<span class="vcl-abc ${escapar(l.abc)}" title="Classe ${escapar(l.abc)} da curva ABC">${escapar(l.abc)}</span>` : '<span class="grid-subtitulo">—</span>'),
-    moeda: (l, c) => (l[c.dado] === null || l[c.dado] === undefined ? '<span class="grid-subtitulo">—</span>' : numero(l[c.dado], 2)),
+    percentual: (l, c) => (l[c.dado] === null || l[c.dado] === undefined ? vazio : `${numero(l[c.dado], 2)}<span class="grid-subtitulo">%</span>`),
+    abc: (l) => (l.abc ? `<span class="vcl-abc ${escapar(l.abc)}" title="Classe ${escapar(l.abc)} da curva ABC">${escapar(l.abc)}</span>` : vazio),
+    moeda: (l, c) => (l[c.dado] === null || l[c.dado] === undefined ? vazio : numero(l[c.dado], UNITARIOS.has(c.coluna) ? formato.casas_unit : 2)),
+    quantidade: (l, c) => (l[c.dado] === null || l[c.dado] === undefined ? vazio
+        : `<span class="grid-numero${Number(l[c.dado]) < 0 ? " vcl-negativo" : ""}">${qtd(l[c.dado])}</span>`),
 };
 
 function desenharCelula(c, l) {
@@ -289,8 +394,10 @@ function montarGrid() {
                         return;
                     }
                     const d = r.dados;
+                    ultimaResposta = d;
                     ultimoResumo = d.resumo;
-                    desenharQuadros(d.resumo);
+                    if (d.formato) formato = d.formato;
+                    desenharQuadros(d.resumo, d.anterior);
                     desenharTotal(colunas, d.resumo);
                     if (d.limitado) toastr["warning"]("O agrupamento passou de 50.000 linhas: só as primeiras entraram. Use um período menor ou outro agrupamento.");
                     callback({
@@ -329,6 +436,184 @@ function resumirSelecionadas() {
         + ' <button type="button" class="btn btn-link btn-sm p-0 ml-1" id="btnLimparSelecao">limpar seleção</button>');
 }
 
+// ---------- Prévia da linha ----------
+
+const linhaPd = (rotulo, valor) => `<div class="pd-linha"><span>${rotulo}</span><span>${valor}</span></div>`;
+const indicador = (rotulo, valor, extra = "") => `<div class="pd-indicador"><small>${rotulo}</small><strong>${valor}</strong>${extra ? `<small>${extra}</small>` : ""}</div>`;
+
+async function carregarPrevia(chave) {
+    const linha = linhasCarregadas.get(String(chave));
+    if (!linha) throw { status: 404, mensagem: "Esta linha não está mais na grid. Atualize a tela." };
+    const atual = $("#vcl_agrupar").val();
+    // Evolução mês a mês da linha: o mesmo relatório agrupado por mês, com a linha no caminho do detalhamento
+    const detalhe = [...trilha.map((n) => ({ agrupar: n.agrupar, chave: n.chave })), { agrupar: atual, chave: String(chave) }];
+    let meses = [];
+    if (atual !== "mes" && atual !== "dia" && atual !== "ano") {
+        const base = lerFiltrosBase();
+        const avancado = filtroAvancado && filtroAvancado.definicao();
+        const r = await consultar({ ...base, ...(avancado ? { avancado: JSON.stringify(avancado) } : {}), agrupar: "mes", detalhe: JSON.stringify(detalhe), colunas: "liquido,lucro,margem", comparar: "nao", ordem: "chave", direcao: "asc", limit: 24 });
+        if (r.ok) meses = r.dados.data;
+    }
+    return { linha, meses, atual };
+}
+
+function desenharPrevia({ linha: l, meses, atual }) {
+    const maximo = Math.max(...meses.map((m) => Math.abs(Number(m.liquido) || 0)), 1);
+    const barras = meses.map((m) => `
+        <div class="vcl-mes">
+            <span class="vcl-mes-nome">${escapar(m.nome)}</span>
+            <span class="vcl-mes-barra"><span style="width:${Math.max(2, Math.round((Math.abs(Number(m.liquido)) / maximo) * 100))}%"></span></span>
+            <span class="vcl-mes-valor">${brl(m.liquido)}<small>${pct(m.margem)}</small></span>
+        </div>`).join("");
+    const usados = new Set([atual, ...trilha.map((n) => n.agrupar)]);
+    const assuntos = {};
+    agrupamentos.filter((a) => !usados.has(a.valor)).forEach((a) => { (assuntos[a.assunto] = assuntos[a.assunto] || []).push(a); });
+    const botoes = trilha.length >= 5 ? '<p class="text-muted small mb-0">A trilha chegou ao limite de níveis. Volte um nível para detalhar de outro jeito.</p>'
+        : Object.entries(assuntos).map(([assunto, lista]) => `<div class="mb-1"><small class="text-muted d-block">${escapar(assunto)}</small>`
+            + lista.map((a) => `<button type="button" class="btn btn-sm btn-outline-secondary mr-1 mb-1 vcl-detalhar" data-agrupar="${escapar(a.valor)}">${escapar(a.texto)}</button>`).join("")
+            + "</div>").join("");
+    const abc = l.abc ? `<span class="vcl-abc ${escapar(l.abc)}">${escapar(l.abc)}</span> ` : "";
+    return {
+        titulo: `${abc}${escapar(l.nome)}`,
+        subtitulo: escapar([nomeAgrupamento(atual), l.codigo && l.codigo !== l.nome && l.codigo !== "0" ? `código ${l.codigo}` : "", l.sub].filter(Boolean).join(" · ")),
+        corpo: `
+            <div class="pd-secao">
+                <div class="pd-indicadores">
+                    ${indicador("Faturamento líquido", brl(l.liquido), l.participacao !== null ? `${pct(l.participacao)} do total` : "")}
+                    ${indicador("Lucro bruto", brl(l.lucro), `${pct(l.margem)} de lucro`)}
+                    ${indicador("Custo", brl(l.custo), l.markup !== null ? `markup ${pct(l.markup)}` : "")}
+                    ${indicador("Deixou de ganhar no desconto", l.perda_desconto === null ? "—" : brl(l.perda_desconto), l.margem_esperada !== null ? `esperado ${pct(l.margem_esperada)}` : "sem preço de tabela")}
+                </div>
+            </div>
+            <div class="pd-secao">
+                <h3>Volume</h3>
+                ${linhaPd("Quantidade", qtd(l.quantidade))}
+                ${linhaPd("Preço médio", l.unitario === null ? "—" : brl(l.unitario))}
+                ${linhaPd("Notas", Number(l.notas || 0).toLocaleString("pt-BR"))}
+                ${linhaPd("Clientes", Number(l.clientes || 0).toLocaleString("pt-BR"))}
+                ${Number(l.devolvido) ? linhaPd("Devoluções", brl(l.devolvido)) : ""}
+            </div>
+            ${meses.length ? `<div class="pd-secao"><h3>Mês a mês</h3>${barras}</div>` : ""}
+            <div class="pd-secao"><h3>Detalhar por</h3>${botoes}</div>`,
+        rodape: `<small class="text-muted">Duplo clique na linha detalha por ${escapar(nomeAgrupamento(PROXIMO[atual] || "produto").toLowerCase())}.</small>`,
+    };
+}
+
+// ---------- Gráfico ----------
+
+async function desenharGrafico() {
+    if (!$("#vcl_grafico_corpo").hasClass("show")) return;
+    const base = lerFiltrosRapidos();
+    const avancado = filtroAvancado && filtroAvancado.definicao();
+    const r = await consultar({ ...base, ...(avancado ? { avancado: JSON.stringify(avancado) } : {}), colunas: "liquido,lucro,margem", comparar: "nao", ordem: "lucro", direcao: "desc", limit: 10 });
+    if (!r.ok || !window.Chart) return;
+    const linhas = r.dados.data;
+    const rotulos = linhas.map((l) => (l.nome.length > 32 ? `${l.nome.slice(0, 31)}…` : l.nome));
+    const dados = {
+        labels: rotulos,
+        datasets: [
+            { label: "Faturamento líquido", data: linhas.map((l) => l.liquido), backgroundColor: "rgba(55, 82, 101, 0.35)", borderColor: "#375265", borderWidth: 1 },
+            { label: "Lucro bruto", data: linhas.map((l) => l.lucro), backgroundColor: "rgba(21, 128, 61, 0.75)", borderColor: "#15803d", borderWidth: 1 },
+        ],
+    };
+    const opcoes = {
+        responsive: true,
+        maintainAspectRatio: false,
+        legend: { position: "bottom" },
+        scales: { xAxes: [{ ticks: { callback: (v) => Number(v).toLocaleString("pt-BR", { notation: "compact" }) } }] },
+        tooltips: {
+            callbacks: {
+                label: (item, d) => `${d.datasets[item.datasetIndex].label}: ${brl(item.xLabel)}${item.datasetIndex === 1 ? ` (${pct(linhas[item.index].margem)})` : ""}`,
+            },
+        },
+    };
+    $("#vcl_grafico_titulo").text(`10 maiores por lucro (${nomeAgrupamento($("#vcl_agrupar").val()).toLowerCase()})`);
+    if (grafico) grafico.destroy();
+    grafico = new Chart(document.getElementById("vcl_grafico").getContext("2d"), { type: "horizontalBar", data: dados, options: opcoes });
+}
+
+// ---------- Análises salvas ----------
+
+async function carregarAnalises() {
+    const $m = $("#menu_analises");
+    $m.html('<span class="dropdown-item-text text-muted small">Carregando…</span>');
+    const r = await api_get("/filtro_salvo/", { tela: TELA_ANALISES }).catch(() => null);
+    const lista = r && Array.isArray(r.data) ? r.data : [];
+    const item = (a) => `
+        <div class="d-flex align-items-center">
+            <a class="dropdown-item vcl-analise flex-grow-1" href="#" data-id="${a.id}" title="Aplicar esta análise">
+                <i class="fas ${a.compartilhado === "S" ? "fa-users" : "fa-user"} text-muted mr-2"></i>${escapar(a.nome)}
+                ${a.meu ? "" : `<small class="text-muted ml-1">(${escapar(a.usuario_nome || "")})</small>`}
+            </a>
+            ${a.pode_alterar ? `<button type="button" class="btn btn-sm btn-link text-danger vcl-analise-excluir" data-id="${a.id}" title="Excluir a análise"><i class="fas fa-trash-alt"></i></button>` : ""}
+        </div>`;
+    $m.html(`
+        <h6 class="dropdown-header">Agrupamento, colunas, opções e filtros</h6>
+        <a class="dropdown-item" href="#" id="btnSalvarAnalise"><i class="fas fa-save mr-2"></i>Salvar a análise atual…</a>
+        <div class="dropdown-divider"></div>
+        ${lista.length ? lista.map(item).join("") : '<span class="dropdown-item-text text-muted small">Nenhuma análise salva.</span>'}`);
+    $m.data("analises", lista);
+}
+
+async function salvarAnalise() {
+    const resposta = await Swal.fire({
+        title: "Salvar análise",
+        html: `<p class="text-muted small mb-2">Guarda o agrupamento, o período, a empresa, o custo, as opções, as colunas, o detalhamento e o filtro avançado atuais.</p>
+            <input id="vcl_analise_nome" class="swal2-input" maxlength="80" placeholder="Nome da análise (ex.: Margem por marca no ano)">
+            <div class="custom-control custom-checkbox text-left mt-2"><input type="checkbox" class="custom-control-input" id="vcl_analise_todos">
+            <label class="custom-control-label" for="vcl_analise_todos">Compartilhar com todos os usuários</label></div>`,
+        showCancelButton: true,
+        confirmButtonText: "Salvar",
+        cancelButtonText: "Cancelar",
+        focusConfirm: false,
+        didOpen: () => document.getElementById("vcl_analise_nome").focus(),
+        preConfirm: () => {
+            const nome = document.getElementById("vcl_analise_nome").value.trim();
+            if (!nome) { Swal.showValidationMessage("Informe o nome da análise."); return false; }
+            return { nome, compartilhado: document.getElementById("vcl_analise_todos").checked ? "S" : "N" };
+        },
+    });
+    if (!resposta.isConfirmed) return;
+    const avancado = filtroAvancado.definicao() || { op: "E", itens: [] };
+    const { texto, ...config } = configuracao();
+    const definicao = { ...avancado, analise: { ...config, texto: texto || "", colunas: colunasGrid.atuais } };
+    const r = await api_requisicao("POST", "/filtro_salvo/", { tela: TELA_ANALISES, nome: resposta.value.nome, compartilhado: resposta.value.compartilhado, definicao });
+    if (!r.ok) return avisarErroApi(r, "Não foi possível salvar a análise");
+    toastr["success"](`Análise "${resposta.value.nome}" salva.`);
+}
+
+async function aplicarAnalise(a) {
+    const def = a.definicao || {};
+    const config = def.analise || {};
+    aplicarConfiguracao(config);
+    if (Array.isArray(config.colunas) && config.colunas.length) {
+        const existentes = new Set(colunasGrid.colunas.map((c) => c.coluna));
+        const validas = config.colunas.filter((c) => existentes.has(c));
+        if (validas.length) colunasGrid.atuais = validas;
+    }
+    const itens = Array.isArray(def.itens) ? def.itens : [];
+    if (itens.length) await filtroAvancado.restaurar({ aplicado: { op: def.op || "E", itens }, carregado: null });
+    else filtroAvancado.limpar();
+    if (painel) painel.fechar();
+    atualizarControles();
+    guardarFiltros();
+    $("#vcl_selecao").remove();
+    montarGrid();
+    desenharGrafico();
+    toastr["info"](`Análise "${a.nome}" aplicada.`);
+}
+
+async function excluirAnalise(a) {
+    const ok = await Swal.fire({ title: "Excluir análise?", text: `A análise "${a.nome}" deixa de aparecer${a.compartilhado === "S" ? " para todos" : ""}.`, icon: "warning",
+        showCancelButton: true, confirmButtonText: "Excluir", cancelButtonText: "Cancelar" });
+    if (!ok.isConfirmed) return;
+    const r = await api_requisicao("DELETE", `/filtro_salvo/${a.id}`);
+    if (!r.ok) return avisarErroApi(r, "Não foi possível excluir a análise");
+    toastr["success"]("Análise excluída.");
+}
+
+// ---------- Recarregar ----------
+
 function recarregar({ voltarOrdem = false } = {}) {
     atualizarControles();
     guardarFiltros();
@@ -339,20 +624,21 @@ function recarregar({ voltarOrdem = false } = {}) {
     $("#vcl_selecao").remove();
     if (voltarOrdem) tabela.order([]);
     tabela.ajax.reload();
+    desenharGrafico();
 }
 
 // ---------- Início ----------
 
 $(async function () {
-    // Agrupamentos e empresas liberadas
+    // Agrupamentos, empresas liberadas e o formato (casas decimais, "Editora/Marca") da empresa do login
     const opcoes = await api_get("/vendas_custos_lucros/opcoes").catch(() => null);
     if (!opcoes || typeof opcoes === "string") {
         avisarErroApi({ status: Number(String(opcoes || "").replace(/\D/g, "")) || 0, dados: null, mensagem: "" }, "Não foi possível abrir o relatório");
     }
+    if (opcoes && opcoes.formato) formato = opcoes.formato;
+    agrupamentos = (opcoes && opcoes.agrupamentos) || [{ valor: "produto", texto: "Produto", assunto: "Produto" }];
     const assuntos = {};
-    ((opcoes && opcoes.agrupamentos) || [{ valor: "produto", texto: "Produto", assunto: "Produto" }]).forEach((a) => {
-        (assuntos[a.assunto] = assuntos[a.assunto] || []).push(a);
-    });
+    agrupamentos.forEach((a) => { (assuntos[a.assunto] = assuntos[a.assunto] || []).push(a); });
     $("#vcl_agrupar").html(Object.entries(assuntos).map(([assunto, lista]) =>
         `<optgroup label="${escapar(assunto)}">${lista.map((a) => `<option value="${escapar(a.valor)}">${escapar(a.texto)}</option>`).join("")}</optgroup>`).join(""));
     ((opcoes && opcoes.empresas) || []).forEach((e) => $("#vcl_filial").append(new Option(e.texto, e.valor)));
@@ -367,7 +653,7 @@ $(async function () {
         botao: "#btnFiltroAvancado",
         menuSalvos: "#menu_filtros_salvos",
         etiquetas: "#etiquetas_filtro_avancado",
-        contar: (definicao) => api_get("/vendas_custos_lucros/", { ...lerFiltrosRapidos(), avancado: JSON.stringify(definicao), somente_total: 1 })
+        contar: (definicao) => api_get("/vendas_custos_lucros/", { ...lerFiltrosRapidos(), avancado: JSON.stringify(definicao), comparar: "nao", somente_total: 1 })
             .then((r) => (r && r.total !== undefined ? Number(r.total) : null)),
         aoAplicar: () => recarregar(),
     });
@@ -377,17 +663,46 @@ $(async function () {
     atualizarControles();
     montarGrid();
 
-    $("#btnColunasGrid").on("click", () => abrirSeletorColunas({ tela: TELA, estado: colunasGrid, aoAplicar: () => { $("#vcl_selecao").remove(); montarGrid(); } }));
+    // Prévia: clique na linha mostra os números, o mês a mês e o "Detalhar por"; duplo clique detalha direto
+    painel = criarPainelDetalhe({ chave: TELA, carregar: carregarPrevia, desenhar: desenharPrevia });
+    ligarPreviaGrid({ painel, container: "#vcl_grid", grid: "#vcl_tabela", tabela: () => tabela, abrir: (chave) => detalhar(chave, PROXIMO[$("#vcl_agrupar").val()] || "produto") });
+    painel.elemento.on("click", ".vcl-detalhar", function () { detalhar(painel.atual(), $(this).data("agrupar")); });
+    $("#vcl_trilha").on("click", "a[data-nivel]", function (e) { e.preventDefault(); voltarNivel(Number($(this).data("nivel"))); });
+
+    $("#btnColunasGrid").on("click", () => abrirSeletorColunas({ tela: TELA, estado: colunasGrid, aoAplicar: () => { $("#vcl_selecao").remove(); montarGrid(); desenharGrafico(); } }));
 
     // Seleção: soma das linhas marcadas
     $("#vcl_grid").on("change", "input[type=checkbox]", () => setTimeout(resumirSelecionadas));
     $("#vcl_grid").on("select.dt deselect.dt", "table", () => setTimeout(resumirSelecionadas));
     $(document).on("click", "#btnLimparSelecao", () => { tabela.column(0).checkboxes.deselectAll(); resumirSelecionadas(); });
 
+    // Gráfico recolhível (lembrado na sessão)
+    let graficoAberto = false;
+    try { graficoAberto = sessionStorage.getItem(CHAVE_GRAFICO) === "1"; } catch (e) { graficoAberto = false; }
+    if (graficoAberto) $("#vcl_grafico_corpo").addClass("show");
+    $("#vcl_grafico_corpo").on("shown.bs.collapse", () => { try { sessionStorage.setItem(CHAVE_GRAFICO, "1"); } catch (e) { /* */ } desenharGrafico(); });
+    $("#vcl_grafico_corpo").on("hidden.bs.collapse", () => { try { sessionStorage.setItem(CHAVE_GRAFICO, "0"); } catch (e) { /* */ } });
+    desenharGrafico();
+
+    // Análises salvas
+    $("#btnAnalises").parent().on("show.bs.dropdown", carregarAnalises);
+    $("#menu_analises").on("click", "#btnSalvarAnalise", (e) => { e.preventDefault(); salvarAnalise(); });
+    $("#menu_analises").on("click", ".vcl-analise", function (e) {
+        e.preventDefault();
+        const a = ($("#menu_analises").data("analises") || []).find((x) => String(x.id) === String($(this).data("id")));
+        if (a) aplicarAnalise(a);
+    });
+    $("#menu_analises").on("click", ".vcl-analise-excluir", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        const a = ($("#menu_analises").data("analises") || []).find((x) => String(x.id) === String($(this).data("id")));
+        if (a) excluirAnalise(a);
+    });
+
     // O painel de opções não fecha ao clicar dentro dele
     $("#vcl_opcoes").on("click", (e) => e.stopPropagation());
 
-    $("#vcl_agrupar").on("change", () => recarregar({ voltarOrdem: true }));
+    $("#vcl_agrupar").on("change", () => { if (painel) painel.fechar(); recarregar({ voltarOrdem: true }); });
     $("#vcl_periodo").on("change", () => {
         atualizarControles();
         if ($("#vcl_periodo").val() === "personalizado") {
@@ -397,7 +712,7 @@ $(async function () {
         }
         recarregar();
     });
-    $("#vcl_data_inicial, #vcl_data_final, #vcl_filial, #vcl_custo, #vcl_tipo_data, #vcl_transacoes, #vcl_somar_frete, #vcl_abc_base").on("change", () => recarregar());
+    $("#vcl_data_inicial, #vcl_data_final, #vcl_filial, #vcl_custo, #vcl_tipo_data, #vcl_transacoes, #vcl_comparar, #vcl_somar_frete, #vcl_abc_base").on("change", () => recarregar());
 
     let temporizador = null;
     const comPausa = () => { clearTimeout(temporizador); temporizador = setTimeout(() => recarregar(), 400); };
@@ -406,21 +721,23 @@ $(async function () {
     $("#btnLimparFiltros").on("click", () => {
         filtroAvancado.limpar();
         aplicarPadrao();
+        if (painel) painel.fechar();
         recarregar({ voltarOrdem: true });
     });
 
-    // Exporta todas as linhas com os filtros, o agrupamento e a ordem atuais
+    // Exporta todas as linhas com os filtros, o agrupamento, o detalhamento e a ordem atuais
     $(".btn-exportar").on("click", function (e) {
         e.preventDefault();
-        const formato = $(this).data("formato");
+        const formatoArquivo = $(this).data("formato");
         const filtros = lerFiltros();
-        const extras = { colunas: colunasGrid.atuais.join(",") };
+        const extras = { colunas: colunasGrid.atuais.join(","), comparar: "nao" };
         const ordem = tabela.order()[0];
         if (ordem && ordenacao[ordem[0]]) Object.assign(extras, { ordem: ordenacao[ordem[0]], direcao: ordem[1] });
         if (filtros.avancado) extras.avancado_texto = filtroAvancado.descricao();
         if (filtros.filial) extras.filial_nome = $("#vcl_filial option:selected").text();
+        if (trilha.length) extras.detalhe_texto = textoTrilha();
         const params = new URLSearchParams({ ...filtros, ...extras });
-        const url = `${window.base_url || ""}/sales/sales_cost_profit/exportar/${formato}?${params}`;
-        abrirExportacao({ url, formato, tabela, titulo: "Vendas, custos e lucros" });
+        const url = `${window.base_url || ""}/sales/sales_cost_profit/exportar/${formatoArquivo}?${params}`;
+        abrirExportacao({ url, formato: formatoArquivo, tabela, titulo: "Vendas, custos e lucros" });
     });
 });
