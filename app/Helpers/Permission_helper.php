@@ -954,6 +954,13 @@ if (!function_exists('permissoes_grupos')) {
                     '07' => ['fazer solicitações de compra em nome de outro colaborador', 'Fazer solicitação em nome de outro usuário'],
                 ],
             ],
+            // Relatório de resumo de faturamentos (desktop VENDAS/RelResumoFatur.pas): o desktop só tem "Acessar", que abre,
+            // consulta e exporta
+            '342' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Relatório Gerencial &gt; 342 - Relatório de resumo de faturamentos',
+                'objeto' => 'o relatório de resumo de faturamentos',
+                'funcoes' => ['01' => ['ver o resumo de faturamentos', 'Acessar']],
+            ],
             // Necessidade de compra (desktop VENDAS/NecCompra.pas): .01 abre, consulta, exporta e é exigida pelas ações em
             // lote (que conferem também a permissão da tela de destino); .02 libera a transferência entre setores
             '060' => [
