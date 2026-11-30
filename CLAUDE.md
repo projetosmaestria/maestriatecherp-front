@@ -182,5 +182,5 @@ Quando o usuário citar um arquivo `.pas` (ex.: `uUsuario.pas`), procure-o em `.
 
 - Localize o arquivo pelo nome (`find ../newsax -iname "<nome>*"`) em vez de varrer o desktop inteiro com `grep -r`: a pasta é grande e a busca recursiva estoura o tempo limite.
 - Cuidado com cópias do mesmo nome em outras pastas (ex.: `../newsax/Projetos/TryIcon/lib/Units/`): vale a de `Forms And Units`, salvo se o usuário indicar outra.
-- Os `.pas` estão em ISO-8859-1 com CRLF: pesquise por nome de coluna e de campo (ex.: `grep -niE "CELULA" uUsuario.pas`).
+- Os `.pas` estão em ISO-8859-1, quase todos com quebra LF (há exceções CRLF e arquivos UTF-8 com BOM, como `VENDAS/NF.pas`: confira cada um com `file` antes de editar): pesquise por nome de coluna e de campo (ex.: `grep -niE "CELULA" uUsuario.pas`).
 - Confira o `.pas` antes de criar ou renomear coluna, e confirme na base de testes quando houver dúvida.
