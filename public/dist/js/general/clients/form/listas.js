@@ -10,7 +10,7 @@ import { escapar, telefoneValido } from "../utils/listagem.js";
  * (controllers/geral/cliente_complemento.js) e confere as permissões de avalistas (001.23) e descontos (001.12).
  *
  *   iniciarListas(modo, leitura)   eventos e opções (especialidades, empresas, transações)
- *   preencherListas(cliente)       listas do cliente lido (cliente.complemento)
+ *   preencherListas(cliente)       listas do cliente lido (cliente.complemento_listas)
  *   coletarListas()                objeto a mesclar no corpo do POST/PUT
  *   validarListas()                pendências [{ campo, texto }] no formato do validar() do formulário
  */
@@ -322,7 +322,7 @@ function mascararTelefone(valor) {
 }
 
 export function preencherListas(cliente) {
-    const c = (cliente && cliente.complemento) || {};
+    const c = (cliente && cliente.complemento_listas) || {};
     estado.socios = (c.socios || []).map((s) => ({ ...s, quota: Number(s.quota) ? String(s.quota).replace(".", ",") : "" }));
     estado.avalistas = (c.avalistas || []).map((a) => ({ ...a, telefone: telefoneValido(a.telefone), celular: telefoneValido(a.celular) }));
     estado.especialidades = (c.especialidades || []).map((e) => ({ ...e }));

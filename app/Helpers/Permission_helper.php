@@ -722,6 +722,14 @@ if (!function_exists('permissoes_grupos')) {
                     '02' => ['ver a última compra de clientes de outros vendedores', 'Visualizar Data da Última Compra, Outros Vendedores'],
                 ],
             ],
+            '482' => [
+                'caminho' => 'Gestão Vendas &gt; 482 - Contatos efetuados',
+                'objeto' => 'contatos efetuados',
+                'funcoes' => [
+                    '07' => ['ver a data do último contato de clientes', 'Visualizar Data Último Contato'],
+                    '08' => ['alterar a data do último contato de clientes', 'Alterar Data Último Contato'],
+                ],
+            ],
             '006' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Veículos &gt; 006 - Cadastro',
                 'objeto' => 'veículos',

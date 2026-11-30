@@ -639,7 +639,7 @@ async function carregarInformacoes() {
     }
     $("#informacoes_status").addClass("d-none");
     $("#lista_informacoes").html(`
-        <table class="table table-sm grid-padrao mb-0">
+        <table class="table table-sm grid-padrao tabela-quebra mb-0">
             <tbody>${resposta.dados.data.map((c) => `
                 <tr class="item-informacao" data-busca="${escapar(`${c.comentario} ${c.coluna}`.toLowerCase())}">
                     <td style="width:45%"><div class="grid-titulo">${escapar(c.comentario || c.coluna)}</div><div class="grid-subtitulo">${escapar(c.coluna)}</div></td>

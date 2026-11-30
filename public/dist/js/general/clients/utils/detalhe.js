@@ -138,6 +138,7 @@ function desenharResumo(c) {
         </section>
         <section class="pd-secao"><h3>Compras</h3>${resumoCompras(c)}</section>
         <section class="pd-secao"><h3>Financeiro</h3>${resumoFinanceiro(c)}</section>
+        ${Array.isArray(c.filiais) ? '<p class="grid-subtitulo mt-n2 mb-3 px-3"><i class="fas fa-building mr-1" aria-hidden="true"></i>Compras e financeiro só das empresas liberadas para você em Colaboradores &gt; Liberação de filial.</p>' : ""}
         <section class="pd-secao"><h3>Endereços</h3>${enderecos(c)}</section>`;
 
     // Sem a permissão Alterar (001.03) o botão continua visível e mostra o aviso

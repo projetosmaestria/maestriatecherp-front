@@ -104,7 +104,7 @@ function compras(f, tipo) {
     const $m = janela(servicos ? "Serviços comprados" : "Produtos comprados", `${titulo(f)} · itens das notas de compra`);
     let agrupar = true;
     const filtros = `
-        <div class="tela-filtros mb-2" style="grid-template-columns: 2fr 1fr 1fr auto">
+        <div class="tela-filtros filtros-janela mb-2">
             <div class="form-group mb-0"><label for="ac_texto">Buscar</label><input type="search" id="ac_texto" class="form-control ac-filtro-texto" placeholder="${servicos ? "Serviço ou código" : "Produto, código ou nº do fabricante"}" autocomplete="off"></div>
             <div class="form-group mb-0"><label for="ac_inicial">De</label><input type="date" id="ac_inicial" class="form-control ac-filtro"></div>
             <div class="form-group mb-0"><label for="ac_final">Até</label><input type="date" id="ac_final" class="form-control ac-filtro"></div>
