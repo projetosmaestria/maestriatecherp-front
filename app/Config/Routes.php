@@ -54,6 +54,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('pending_products', 'Pending_products::index');
         $routes->get('pending_products/exportar/(:alpha)', 'Pending_products::exportar/$1');
 
+        // Relatórios gerenciais > Resumo de faturamentos (342; desktop VENDAS/RelResumoFatur.pas; API /resumo_faturamentos)
+        $routes->get('billing_summary', 'Billing_summary::index');
+        $routes->get('billing_summary/exportar/(:alpha)', 'Billing_summary::exportar/$1');
+
         // Comissões > Gerenciador de comissões (API /comissao_gerenciador)
         $routes->get('commissions', 'Commissions::index');
         $routes->get('commissions/exportar/(:alpha)', 'Commissions::exportar/$1');

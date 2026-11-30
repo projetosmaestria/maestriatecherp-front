@@ -105,6 +105,7 @@ const ROTAS = [
   { rota: 'sales/orders_by_product', modulo: 1, nome: 'Pedidos por produto' },
   { rota: 'sales/rented_products', modulo: 1, nome: 'Produtos locados' },
   { rota: 'sales/pending_products', modulo: 1, nome: 'Produtos pendentes' },
+  { rota: 'sales/billing_summary', modulo: 1, nome: 'Resumo de faturamentos' },
 
   // ---- Módulo 2 · Compra e Estoque ----
   { rota: 'purchase/additional_margins', modulo: 2, nome: 'Margens adicionais' },
