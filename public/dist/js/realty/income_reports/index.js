@@ -8,7 +8,8 @@ import { buscarImovel, textoImovel } from "../../helpers/buscas/imovel.js";
  * Imobiliária > Imposto de renda > Informe de rendimentos (desktop: u_relInformeRendimentos.pas): filtros (empresa, ano,
  * proprietário, locatário e imóvel) e o PDF. Antes de gerar, conta os informes na API: sem nenhum, avisa para gerar o
  * movimento; com muitos proprietários (acima do limite da tela), o PDF vai para segundo plano e o sino avisa; senão abre
- * em outra aba. Aceita ?filial=&ano= na URL (atalho da Consulta imposto de renda).
+ * em outra aba. Aceita ?filial=&ano= na URL (atalho da Consulta imposto de renda) e ?proprietario=&proprietario_nome= (e
+ * locatário/imóvel), atalho da Consulta Dimob.
  */
 
 const base = () => window.base_url || "";
@@ -88,6 +89,11 @@ $(async function () {
     const filial = filialUrl && $(`#filial option[value="${CSS.escape(filialUrl)}"]`).length ? filialUrl : String((r && r.filial_inicial) || "");
     $("#filial").val($(`#filial option[value="${CSS.escape(filial)}"]`).length ? filial : "");
     $("#ano").val(/^\d{4}$/.test(url.get("ano") || "") ? url.get("ano") : (r && r.ano_inicial) || new Date().getFullYear() - 1);
+    // Atalho da Consulta Dimob: ?proprietario=&proprietario_nome= (e locatário/imóvel), já com o texto do campo
+    ["proprietario", "locatario", "imovel"].forEach((campo) => {
+        const codigo = url.get(campo);
+        if (/^\d+$/.test(codigo || "")) mostrar(campo, codigo, url.get(`${campo}_nome`) || codigo);
+    });
     resumir();
 
     $("#filial, #ano").on("change input", resumir);

@@ -1196,6 +1196,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('income_reports/pdf', 'Income_reports::pdf');
         $routes->post('income_reports/agendar', 'Income_reports::agendar');
         $routes->post('income_reports/processar/(:num)', 'Income_reports::processar/$1');
+        $routes->get('dimob', 'Dimob::index');
+        $routes->get('dimob/view/(:num)', 'Dimob::view/$1');
+        $routes->get('dimob/exportar/(:alpha)', 'Dimob::exportar/$1');
         $routes->get('lease_extras/exportar/(:alpha)', 'Lease_extras::exportar/$1');
         $routes->get('expired_leases', 'Expired_leases::index');
         $routes->get('expired_leases/exportar/(:alpha)', 'Expired_leases::exportar/$1');

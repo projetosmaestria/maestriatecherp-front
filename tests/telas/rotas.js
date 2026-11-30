@@ -179,6 +179,7 @@ const ROTAS = [
   { rota: 'realty/owner_receipts', modulo: 8, nome: 'Recibos do proprietário' },
   { rota: 'realty/custom_transfers', modulo: 8, nome: 'Repasse personalizado' },
   { rota: 'realty/income_tax_orders', modulo: 8, nome: 'Consulta imposto de renda' },
+  { rota: 'realty/dimob', modulo: 8, nome: 'Consulta Dimob' },
   { rota: 'realty/rent_adjustments', modulo: 8, nome: 'Reajuste anual de aluguel' },
 
   // ---- Módulo 9 · PPCP ----
