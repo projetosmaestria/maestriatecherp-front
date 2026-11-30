@@ -649,6 +649,7 @@
 				"\App\Controllers\General\Order_lots",
 				"\App\Controllers\General\Order_batch_print",
 				"\App\Controllers\General\Billing_batch_print",
+				"\App\Controllers\General\Batch_export",
 				"\App\Controllers\General\Billing_separation",
 				"\App\Controllers\General\Marketplace_commission_types",
 				"\App\Controllers\General\Marketplace_commission_rules",
@@ -722,6 +723,12 @@
 						<a <?= bloqueio_permissao('073.01') ?> href="<?= base_url('general/billing_batch_print') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Billing_batch_print") ? 'active' : '' ?>">
 							<i class="fas fa-file-invoice nav-icon"></i>
 							<p>Impressão em lote</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('368.01') ?> href="<?= base_url('general/batch_export') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Batch_export") ? 'active' : '' ?>">
+							<i class="fas fa-file-archive nav-icon"></i>
+							<p>Exportação em lote</p>
 						</a>
 					</li>
 					<li class="nav-item">
