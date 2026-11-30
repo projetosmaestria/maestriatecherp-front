@@ -1,4 +1,5 @@
 import { escapar, moeda, qtd, base, janela, consultar, falhou, tabela } from "../../../helpers/acoes_registro.js";
+import { mostrarEstoqueEngenharia } from "./estoque_engenharia.js";
 
 /*
  * Estrutura (composição) do produto em árvore: usada na seção Estrutura do formulário (visualização e "Ver
@@ -111,9 +112,12 @@ export async function abrirEstruturaProduto(p, { avisoRelatorios = "" } = {}) {
     if (!p.descricao && d.produto) $m.find(".grid-subtitulo").first().text(`Cód. ${d.produto.codigo} · ${d.produto.descricao || ""}`);
     $m.find(".modal-body").html(`
         <p class="ajuda mt-0">Componentes para fazer <b>uma unidade</b> do produto${d.produto && d.produto.unidade ? ` (${escapar(d.produto.unidade)})` : ""}. Os que têm estrutura própria abrem no ▸, com a quantidade para uma unidade do produto acima.</p>
-        ${desenharArvore(d)}`);
+        ${desenharArvore(d)}
+        <div class="es-estoque-engenharia mt-4"></div>`);
     if ((d.linhas || []).length) $m.find(".modal-footer").prepend(menuExportarEstrutura(d.produto.codigo, avisoRelatorios));
     ligarArvore($m);
+    // Estoque de engenharia (estoque dos componentes e quantidade possível de produção): utils/estoque_engenharia.js
+    if ((d.linhas || []).length) mostrarEstoqueEngenharia($m.find(".es-estoque-engenharia"), d.produto.codigo);
 }
 
 /** Janela "Onde é usado": produtos que têm este como componente na estrutura (1º nível). */

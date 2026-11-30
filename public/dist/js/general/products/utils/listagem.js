@@ -28,8 +28,12 @@ function colunaProduto(r) {
     const detalhes = [`Cód. ${r.codigo}`];
     if (r.num_original) detalhes.push(`Ref. ${escapar(r.num_original)}`);
     const grade = Number(r.grade) ? ' <span class="badge badge-info" title="Produto gerado por uma grade">Grade</span>' : "";
-    return `<div class="grid-titulo">${escapar(r.descricao)}${grade}</div><div class="grid-subtitulo">${detalhes.join(" · ")}</div>`;
+    return `<div class="grid-titulo">${escapar(r.descricao)}${grade}${seloDestaque(r)}</div><div class="grid-subtitulo">${detalhes.join(" · ")}</div>`;
 }
+
+// "Destacar" do menu Mais ações (009.44, DESTACAR_GRID): selo no nome e a linha com a classe .linha-destacada (telas.css)
+const seloDestaque = (r) => (r.destacar_grid === "S" ? ' <span class="badge badge-destaque" title="Produto destacado (Mais ações &gt; Destacar)"><i class="fas fa-star mr-1" aria-hidden="true"></i>Destacado</span>' : "");
+const destacados = new Set();
 
 function colunaGrupo(r) {
     if (!r.grupo_nome) return "—";
@@ -101,6 +105,7 @@ function criarListagem({ getFiltros, aoCarregar, colunas }) {
             { targets: ultima, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },
         ],
         select: { style: "multi", selector: "td:first-child" },
+        createdRow: (tr, dados) => $(tr).toggleClass("linha-destacada", destacados.has(String(dados[0]))),
         ajax: (data, callback) => {
             const ordem = data.order && data.order[0] ? data.order[0] : { column: 1, dir: "asc" };
             const params = {
@@ -115,6 +120,8 @@ function criarListagem({ getFiltros, aoCarregar, colunas }) {
                 .then((response) => {
                     const lista = response && Array.isArray(response.data) ? response.data : [];
                     const total = response && response.total ? parseInt(response.total, 10) : 0;
+                    destacados.clear();
+                    lista.forEach((r) => { if (r.destacar_grid === "S") destacados.add(String(r.codigo)); });
                     callback({
                         draw: data.draw,
                         recordsTotal: total,

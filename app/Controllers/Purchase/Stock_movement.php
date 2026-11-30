@@ -107,7 +107,7 @@ class Stock_movement extends BaseController
     private const AVISOS_PRODUTO = [
         'alterar' => '009.03', 'clientes' => '009.07', 'fornecedores' => '009.12', 'orcamentos' => '009.45', 'icms' => '009.20',
         'ipi' => '009.30', 'movimentacao' => '009.34', 'duplicar' => ['009.21', '009.02'],
-        'estrutura' => '009.08', 'onde_usado' => '009.08', 'relatorios' => '009.05',
+        'estrutura' => '009.08', 'onde_usado' => '009.08', 'troca_componente' => '009.43', 'relatorios' => '009.05',
         'lotes' => '009.23', 'historico' => '009.27', 'obs_inserir' => '009.28', 'obs_excluir' => '009.29',
         'magento2' => '433.68', 'enderecos' => '1039.01',
     ];

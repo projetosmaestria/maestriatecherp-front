@@ -502,6 +502,14 @@ button.indicador.ativo { border-color: #3b82f6; box-shadow: inset 3px 0 0 #3b82f
 .pd-bloqueado { font-size: .85rem; color: #64748b; }
 .pd-esqueleto { height: .9rem; border-radius: .3rem; background: linear-gradient(90deg, #eef1f5 25%, #f8fafc 50%, #eef1f5 75%); background-size: 200% 100%; animation: pd-brilho 1.2s infinite; margin: .45rem 0; }
 @keyframes pd-brilho { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+/* Registro marcado pelo usuário para ficar em evidência (ex.: Produtos > Mais ações > Destacar, roxo como no desktop):
+   faixa à esquerda e fundo lilás em todas as linhas (pares e ímpares), com hover e seleção um pouco mais fortes;
+   a linha ativa da prévia (abaixo) continua por cima. Acompanhe com o selo .badge-destaque no nome. */
+table.grid-padrao tbody tr.linha-destacada > td { background: #f7f1fc !important; }
+table.grid-padrao tbody tr.linha-destacada > td:first-child { box-shadow: inset 3px 0 0 #7e3fa0; }
+table.grid-padrao tbody tr.linha-destacada:hover > td { background: #f0e6f9 !important; }
+table.grid-padrao tbody tr.linha-destacada.selected > td { background: #e9dcf5 !important; }
+.badge-destaque { background: #7e3fa0; color: #fff; font-weight: 500; }
 /* Linha em destaque na grid enquanto a prévia mostra o registro */
 table.grid-padrao tbody tr.linha-ativa > td { background: #e8f0fe !important; }
 table.grid-padrao tbody tr.linha-ativa > td:first-child { box-shadow: inset 3px 0 0 #3d5170; }

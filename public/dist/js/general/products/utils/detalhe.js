@@ -63,7 +63,8 @@ function movimento(p) {
 export function desenharResumo(p) {
     casas = p.decimais || { quantidade: 3, unitario: 2 };
     const titulo = escapar(p.descricao);
-    const selo = p.ativo === "N" ? '<span class="badge badge-secondary">Inativo</span>' : '<span class="badge badge-success">Ativo</span>';
+    const selo = (p.ativo === "N" ? '<span class="badge badge-secondary">Inativo</span>' : '<span class="badge badge-success">Ativo</span>')
+        + (p.destacar_grid === "S" ? ' <span class="badge badge-destaque" title="Produto destacado (Mais ações &gt; Destacar)"><i class="fas fa-star mr-1" aria-hidden="true"></i>Destacado</span>' : "");
     const subtitulo = `Cód. ${escapar(p.codigo)}${p.referencia ? ` · Ref. ${escapar(p.referencia)}` : ""} · ${selo}`;
     const unidades = (p.unidades || []).map((u) => `${escapar(u.sigla)}${u.fator_qtde !== 1 ? ` (${qtd(u.fator_qtde)})` : ""}${u.entrada && u.saida ? "" : u.entrada ? " · entrada" : u.saida ? " · saída" : ""}`).join(", ");
     const custos = p.custos.bloqueado ? bloqueado("Custos: sem permissão", p.custos.mensagem)

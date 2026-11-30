@@ -436,7 +436,12 @@ $secao = function (string $id, string $titulo, string $resumo, string $corpo) {
                             <button type="button" id="btn_adicionar_foto" class="btn btn-sm btn-outline-primary" ' . bloqueio_permissao('009.09') . '><i class="fas fa-camera mr-1"></i> Adicionar fotos</button>
                             <span class="ajuda ml-2"><span id="fotos_formatos">JPG ou PNG</span> de até 5 MB. As fotos são gravadas na hora, sem precisar salvar.</span>
                         </div>')) ?>
+                <?php endif ?>
 
+                <?php /* Anexos ("Anexar documentos" do desktop): no produto novo só o aviso para salvar antes */ ?>
+                <?= $this->include('general/products/form_anexos') ?>
+
+                <?php if ($method != 'create'): ?>
                     <?= $secao('secao_uso', 'Uso do produto', 'movimentos e vínculos que impedem a exclusão', '
                         <div id="uso" class="text-muted">—</div>') ?>
 
