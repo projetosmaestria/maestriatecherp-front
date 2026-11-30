@@ -356,6 +356,24 @@ if (!function_exists('permissoes_grupos')) {
                 'objeto' => 'os relatórios gerenciais da imobiliária',
                 'funcoes' => ['01' => ['consultar, emitir e enviar os recibos do proprietário e consultar, apurar, imprimir e excluir o repasse personalizado', 'Acessar']],
             ],
+            // Imobiliária > Imposto de renda > Consulta imposto de renda (no desktop: Imposto de Renda > 458 - Consultar IRPF).
+            // .02 inclui e altera a ordem; .04 gera o movimento e corrige as ligações (esta só supervisor)
+            '458' => [
+                'caminho' => 'Aba Imobiliária &gt; Imposto de Renda &gt; 458 - Consultar IRPF',
+                'objeto' => 'as ordens IRPF (consulta do imposto de renda)',
+                'funcoes' => [
+                    '01' => ['consultar as ordens IRPF e o movimento do imposto de renda', 'Consultar'],
+                    '02' => ['incluir e alterar ordens IRPF', 'Novo'],
+                    '03' => ['excluir ordens IRPF e o movimento do ano', 'Excluir'],
+                    '04' => ['gerar o movimento Dimob/informe de rendimentos e corrigir as ligações', 'Gerar Mvto Dimob'],
+                ],
+            ],
+            // Imobiliária > Imposto de renda > Informe de rendimentos (no desktop: Imposto de Renda > 462 - Informe de Rendimentos)
+            '462' => [
+                'caminho' => 'Aba Imobiliária &gt; Imposto de Renda &gt; 462 - Informe de Rendimentos',
+                'objeto' => 'o informe de rendimentos',
+                'funcoes' => ['01' => ['emitir o informe de rendimentos dos proprietários', 'Acessar']],
+            ],
             // Imobiliária > Contratos de locação > Contratos de locação vencidos (no desktop: 453 - Contratos Vencidos)
             '453' => ['caminho' => 'Aba Imobiliária &gt; Contratos &gt; 449 - Contrato de Locação &gt; 453 - Contratos Vencidos', 'objeto' => 'os contratos de locação vencidos'],
             // Imobiliária > Contratos de locação (no desktop: 449 - Contrato de Locação) e as ações do menu Mais ações

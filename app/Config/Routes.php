@@ -1187,6 +1187,15 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('custom_transfers/exportar/(:alpha)', 'Custom_transfers::exportar/$1');
         $routes->get('custom_transfers/itens/(:num)/(:alpha)', 'Custom_transfers::itens/$1/$2');
         $routes->get('custom_transfers/relatorio/(:num)', 'Custom_transfers::relatorio/$1');
+        $routes->get('income_tax_orders', 'Income_tax_orders::index');
+        $routes->get('income_tax_orders/create', 'Income_tax_orders::create');
+        $routes->get('income_tax_orders/edit/(:num)', 'Income_tax_orders::edit/$1');
+        $routes->get('income_tax_orders/view/(:num)', 'Income_tax_orders::view/$1');
+        $routes->get('income_tax_orders/exportar/(:alpha)', 'Income_tax_orders::exportar/$1');
+        $routes->get('income_reports', 'Income_reports::index');
+        $routes->get('income_reports/pdf', 'Income_reports::pdf');
+        $routes->post('income_reports/agendar', 'Income_reports::agendar');
+        $routes->post('income_reports/processar/(:num)', 'Income_reports::processar/$1');
         $routes->get('lease_extras/exportar/(:alpha)', 'Lease_extras::exportar/$1');
         $routes->get('expired_leases', 'Expired_leases::index');
         $routes->get('expired_leases/exportar/(:alpha)', 'Expired_leases::exportar/$1');
