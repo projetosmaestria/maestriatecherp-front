@@ -10,7 +10,17 @@
     .pc-tabela td, .pc-tabela th { white-space: nowrap; }
     .pc-tabela td:first-child { white-space: normal; }
     .pc-aberto { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
-    @media (max-width: 576px) { .pc-aberto { grid-template-columns: 1fr; } .pc-grafico { height: 220px; } }
+    @media (max-width: 576px) {
+        .pc-aberto { grid-template-columns: 1fr; }
+        .pc-grafico { height: 220px; }
+        .pc-linha > .card { flex-basis: 100% !important; }
+        /* Celular: produtos em cartões (nome em cima; quantidade, total e última compra embaixo, com o rótulo) */
+        .pc-cartoes thead { display: none; }
+        .pc-cartoes tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .15rem .5rem; padding: .6rem .75rem; }
+        .pc-cartoes td { display: block; border: 0 !important; padding: 0 !important; text-align: left !important; white-space: normal; }
+        .pc-cartoes td:first-child { grid-column: 1 / -1; margin-bottom: .2rem; }
+        .pc-cartoes td[data-rotulo]::before { content: attr(data-rotulo); display: block; font-size: .72rem; color: #6c757d; font-weight: 400; }
+    }
 </style>
 
 <div class="content-header">
@@ -21,6 +31,7 @@
                 <small class="text-muted" id="pc_subtitulo">Carregando…</small>
             </div>
             <div class="tela-acoes">
+                <?= botao_ajuda('saxweb-posicao-do-cliente', 'a posição do cliente') ?>
                 <a href="<?= base_url('general/clients') ?>" class="btn btn-light border"><i class="fas fa-arrow-left mr-1"></i> Clientes</a>
                 <a href="<?= base_url('general/clients/view/' . $id) ?>" class="btn btn-outline-primary"><i class="fas fa-external-link-alt mr-1"></i> Abrir cadastro</a>
             </div>
@@ -34,6 +45,7 @@
     <div class="container-fluid">
         <div id="pc_erro" class="alert alert-warning d-none" role="alert"></div>
         <div id="pc_painel">
+            <div id="pc_filiais" class="alert alert-info py-2 small d-none" role="status"><i class="fas fa-building mr-1" aria-hidden="true"></i>Os números consideram só as empresas liberadas para você em Colaboradores &gt; Liberação de filial.</div>
             <div class="kpis mb-3" id="pc_kpis"></div>
 
             <div class="card mb-3">
