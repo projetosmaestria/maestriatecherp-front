@@ -370,7 +370,7 @@ if (!function_exists('permissoes_grupos')) {
             '457' => [
                 'caminho' => 'Aba Imobiliária &gt; Relatórios &gt; 457 - Gerenciais',
                 'objeto' => 'os relatórios gerenciais da imobiliária',
-                'funcoes' => ['01' => ['consultar, emitir e enviar os recibos do proprietário e consultar, apurar, imprimir e excluir o repasse personalizado', 'Acessar']],
+                'funcoes' => ['01' => ['consultar, emitir e enviar os recibos do proprietário, consultar, apurar, imprimir e excluir o repasse personalizado e consultar os recebimentos por imóvel', 'Acessar']],
             ],
             // Imobiliária > Imposto de renda > Consulta imposto de renda (no desktop: Imposto de Renda > 458 - Consultar IRPF).
             // .02 inclui e altera a ordem; .04 gera o movimento e corrige as ligações (esta só supervisor)
