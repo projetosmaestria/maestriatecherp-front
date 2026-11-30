@@ -6,6 +6,7 @@ import { abrirAgrupamento, cancelarAgrupamento } from "../../title_grouping/acoe
 import { abrirRateio } from "../../rateio/rateio.js";
 import { cancelarDesconto, estornarCancelamento } from "../../bill_discounts/acoes_titulo.js";
 import { integracaoAtiva as projurisAtiva } from "../../../helpers/projuris_campo.js";
+import { itensBoletoBanco, executarAcaoBanco } from "../../cobranca_bancaria/boleto_banco.js";
 
 /*
  * Menu "Mais ações" do título a receber (linha da grid, card e prévia), com as ações do menu da consulta de
@@ -13,6 +14,9 @@ import { integracaoAtiva as projurisAtiva } from "../../../helpers/projuris_camp
  * cobrança, copiar a linha digitável, detalhes da baixa, agrupamento (origem e destino), rateio, histórico de
  * cobrança, faturamento de origem, histórico do cliente e duplicar. Sem a permissão o item aparece e o clique mostra
  * o aviso (data-aviso-<ação> da .tela); a API confere de novo.
+ * Grupo "Boleto no banco" (cobrança registrada pelo SAX Web, ../../cobranca_bancaria/boleto_banco.js): só aparece
+ * quando a empresa usa a cobrança registrada (a listagem e a prévia devolvem cobranca_registrada) ou o título já tem
+ * boleto do SAX Web, como os itens de integração.
  */
 
 const titulos = new Map();
@@ -48,6 +52,15 @@ let projurisLigado = false;
 projurisAtiva().then((ativa) => { projurisLigado = ativa; });
 const gruposVisiveis = () => (projurisLigado ? GRUPOS : GRUPOS.map(([nome, itens]) => [nome, itens.filter(([acao]) => acao !== "projuris")]));
 
+let cobrancaRegistrada = false;
+/** A empresa usa a cobrança registrada pelo SAX Web (GET /cobranca, GET /contas_receber e o resumo devolvem cobranca_registrada). */
+export function definirCobrancaRegistrada(usa) {
+    if (usa !== undefined) cobrancaRegistrada = !!usa;
+}
+const gruposDoTitulo = (t) => (cobrancaRegistrada || t.boleto_banco
+    ? [["Boleto no banco", itensBoletoBanco(t)], ...gruposVisiveis()]
+    : gruposVisiveis());
+
 const recebido = (t) => t.situacao === "recebido" || Number(t.valor_pago) > 0 || (/^\d{4}-\d{2}-\d{2}/.test(String(t.data_pagamento || "")) && String(t.data_pagamento) > "1900-01-01");
 const digitos = (t) => String(t || "").replace(/\D/g, "");
 const celularDe = (t) => {
@@ -76,7 +89,8 @@ export function itensMenu(t) {
         pago ? "" : item("whatsapp", "fab fa-whatsapp", "Cobrar pelo WhatsApp", "", t.codigo),
         t.linha_digitavel ? item("linha", "fa-barcode", "Copiar linha digitável", "", t.codigo) : "",
     ].join("");
-    return `<h6 class="dropdown-header">Receber</h6>${receber}<div class="dropdown-divider"></div>${montarItens(gruposVisiveis(), { atributo: "acao-receber", codigo: t.codigo })}`;
+    const completo = titulos.get(String(t.codigo)) || t;
+    return `<h6 class="dropdown-header">Receber</h6>${receber}<div class="dropdown-divider"></div>${montarItens(gruposDoTitulo(completo), { atributo: "acao-receber", codigo: t.codigo })}`;
 }
 
 const titulo = (t) => `Título ${escapar(t.codigo)}${t.documento ? ` · doc. ${escapar(t.documento)}` : ""}`;
@@ -309,7 +323,7 @@ export function ligarAcoesReceber({ aoAlterar } = {}) {
             case "cancelar-desconto": cancelarDesconto(t, aoAlterar); break;
             case "estornar-cancelamento-desconto": estornarCancelamento(t, aoAlterar); break;
             case "projuris": vinculoProjuris(t, aoAlterar); break;
-            default: break;
+            default: executarAcaoBanco(acao, t, aoAlterar); break;
         }
     });
 }

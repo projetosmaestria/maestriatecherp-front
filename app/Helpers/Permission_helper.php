@@ -696,6 +696,10 @@ if (!function_exists('permissoes_grupos')) {
                 'funcoes' => [
                     '01' => ['acessar as cobranças', 'Acessar'],
                     '02' => ['alterar o tipo de recebimento dos títulos', 'Alterar tipo de recebimentos'],
+                    // Cobrança registrada pelo SAX Web (boletos pela API do banco)
+                    '03' => ['registrar boletos no banco', 'Registrar no banco'],
+                    '04' => ['alterar ou prorrogar boletos no banco', 'Alterar e prorrogar no banco'],
+                    '05' => ['configurar o convênio de cobrança registrada', 'Configurar o convênio'],
                 ],
             ],
             // Financeiro > Recebimentos > Links de pagamento (o desktop abre a consulta sem permissão)
@@ -1375,6 +1379,7 @@ if (!function_exists('permissoes_grupos')) {
                     '19' => ['ver os detalhes do faturamento de origem', 'Detalhes do Faturamento'],
                     '23' => ['excluir históricos de cobrança', 'Excluir Histórico de Cobrança'],
                     '33' => ['ver o rateio de títulos', 'Ratear'],
+                    '34' => ['baixar o boleto no banco (o título continua em aberto)', 'Baixar Boleto Manualmente no Sistema do Banco (API)'],
                     '38' => ['alterar o vínculo de títulos com o ProJuris', 'Alterar Projuris'],
                     '39' => ['ver os recebimentos de vendedores de todos os departamentos', 'Ver recebimentos de outros vendedores de todos Departamentos'],
                 ],

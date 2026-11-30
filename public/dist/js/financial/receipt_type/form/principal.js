@@ -3,6 +3,7 @@ import { iniciarHistorico } from "../../../helpers/historico.js";
 import { escapar } from "../utils/listagem.js";
 import { abrirBuscaCampo, codigoNome } from "./buscas.js";
 import { iniciarCampoProjuris, preencherProjuris, valorProjuris } from "../../../helpers/projuris_campo.js";
+import { iniciarCobrancaRegistrada, cobrancaPendente } from "./cobranca_registrada.js";
 
 let alterado = false;
 
@@ -87,6 +88,19 @@ function validar() {
 
 async function salvar(modo) {
     if (!validar()) return;
+    // O quadro "Cobrança registrada" tem gravação própria: avisa antes de sair da tela sem gravá-lo
+    if (cobrancaPendente()) {
+        const r = await Swal.fire({
+            icon: "warning", title: "Cobrança registrada não gravada",
+            text: "O quadro \"Cobrança registrada\" tem alterações que não são gravadas pelo Salvar do tipo. Use \"Gravar cobrança registrada\" no quadro, ou salve o tipo e descarte essas alterações.",
+            showCancelButton: true, confirmButtonText: "Salvar o tipo e descartar", cancelButtonText: "Voltar ao quadro", confirmButtonColor: "#375265",
+        });
+        if (!r.isConfirmed) {
+            $("#secao_cobranca_registrada").collapse("show");
+            document.getElementById("card_cobranca_registrada")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            return;
+        }
+    }
 
     const $botao = $("#btn_salvar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Salvando...');
     const resultado = modo === "edit"
@@ -155,6 +169,7 @@ export function iniciarFormulario(modo) {
             iniciarHistorico({ tabela: "tip_rece", registroId: $("#id").val() });
         }
         iniciarCampoProjuris({ lista: "tipos_pagamento", modo });
+        iniciarCobrancaRegistrada($("#id").val());
         if (modo === "view") return;
 
         $(".especie").on("change", atualizarEspecies);
@@ -179,7 +194,8 @@ export function iniciarFormulario(modo) {
                 salvar(modo);
             }
         });
-        $("#form-cadastro").on("input change", "input, select", () => (alterado = true));
+        // Os campos do quadro "Cobrança registrada" têm gravação e aviso próprios (cobranca_registrada.js)
+        $("#form-cadastro").on("input change", "input, select", function () { if (!$(this).hasClass("cr-campo")) alterado = true; });
         $("#ativo").on("change", () => (alterado = true));
         window.addEventListener("beforeunload", (e) => {
             if (!alterado) return;

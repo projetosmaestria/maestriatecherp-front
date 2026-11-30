@@ -162,6 +162,11 @@ class Collections extends BaseController
                     ['E-mail', fn($t) => (string) ($t->contato->email ?? ''), true],
                     ['Celular', fn($t) => (string) ($t->contato->celular ?? ''), true],
                 ],
+                // Cobrança registrada pelo SAX Web: situação do boleto no banco e a mensagem do banco (rejeição)
+                'boleto_banco' => fn($c) => [
+                    ['Boleto no banco', fn($t) => self::boletoBanco($t->boleto_banco ?? null), false],
+                    ['Mensagem do banco', fn($t) => (string) ($t->boleto_banco->mensagem ?? ''), true],
+                ],
             ]);
             if ($linhas) {
                 return $formato === 'csv' ? $exportacao->csv($arquivo, $linhas) : $exportacao->xlsx($arquivo, 'Cobranças', $linhas, $descricao, $colunasTexto, 'C2');
@@ -336,6 +341,18 @@ class Collections extends BaseController
     {
         $texto = trim((string) $texto);
         return preg_match('/[\p{L}\p{N}]/u', $texto) ? $texto : '';
+    }
+
+    private static function boletoBanco($b): string
+    {
+        if (!$b || empty($b->situacao)) {
+            return '';
+        }
+        $texto = ['PENDENTE' => 'Na fila', 'REGISTRADO' => 'Registrado', 'REJEITADO' => 'Rejeitado', 'LIQUIDADO' => 'Pago no banco', 'BAIXADO' => 'Baixado no banco'][$b->situacao] ?? (string) $b->situacao;
+        if (!empty($b->pagamento_avisado) && $b->situacao === 'REGISTRADO') {
+            $texto .= ' (pagamento avisado)';
+        }
+        return $texto;
     }
 
     private static function data($data): string
