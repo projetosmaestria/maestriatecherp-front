@@ -2229,7 +2229,7 @@
 				]],
 				['Imposto de renda', 'fa-landmark', [
 					['Consulta imposto de renda', 'fa-search-dollar', 'realty/income_tax_orders', '458.01', '\App\Controllers\Realty\Income_tax_orders'],
-					['Consulta Dimob', 'fa-search'],
+					['Consulta Dimob', 'fa-search', 'realty/dimob', '461.01', 'AppControllersRealtyDimob'],
 					['Dimob', 'fa-file-export'],
 					['Informe de rendimentos', 'fa-file-invoice', 'realty/income_reports', '462.01', '\App\Controllers\Realty\Income_reports'],
 				]],

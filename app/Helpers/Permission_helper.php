@@ -388,7 +388,16 @@ if (!function_exists('permissoes_grupos')) {
             '462' => [
                 'caminho' => 'Aba Imobiliária &gt; Imposto de Renda &gt; 462 - Informe de Rendimentos',
                 'objeto' => 'o informe de rendimentos',
-                'funcoes' => ['01' => ['emitir o informe de rendimentos dos proprietários', 'Acessar']],
+                'funcoes' => [
+                    '01' => ['emitir o informe de rendimentos dos proprietários', 'Acessar'],
+                    '02' => ['alterar os valores do informe de rendimentos e da Dimob', 'Alterar Valores'],
+                ],
+            ],
+            // Imobiliária > Imposto de renda > Consulta Dimob (no desktop: 461 - Dimob, função única Acessar)
+            '461' => [
+                'caminho' => 'Aba Imobiliária &gt; Imposto de Renda &gt; 461 - Dimob',
+                'objeto' => 'a consulta Dimob',
+                'funcoes' => ['01' => ['consultar a Dimob', 'Acessar']],
             ],
             // Imobiliária > Contratos de locação > Contratos de locação vencidos (no desktop: 453 - Contratos Vencidos)
             '453' => ['caminho' => 'Aba Imobiliária &gt; Contratos &gt; 449 - Contrato de Locação &gt; 453 - Contratos Vencidos', 'objeto' => 'os contratos de locação vencidos'],
