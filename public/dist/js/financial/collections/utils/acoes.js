@@ -167,20 +167,79 @@ async function enviarBoleto(titulos, aoConcluir) {
     if (r.ok) aoConcluir();
 }
 
+/*
+ * Cabeçalho da duplicata (desktop: F4 "Cabeçalho..."): troca os dados do emitente só na impressão, sem gravar no
+ * cadastro da empresa. Fica lembrado enquanto a aba estiver aberta (sessionStorage), como a tela do desktop aberta.
+ */
+const CHAVE_CABECALHO = "cobrancas_cabecalho_duplicata";
+const CAMPOS_CABECALHO = [
+    ["razao_social", "Razão social", 100, "col-12"], ["cnpj", "CNPJ/CPF", 20, "col-6"], ["inscricao", "Inscrição estadual", 20, "col-6"],
+    ["endereco", "Endereço", 150, "col-12"], ["bairro", "Bairro", 60, "col-6"], ["cidade", "Cidade", 60, "col-6"],
+    ["estado", "UF", 2, "col-3"], ["cep", "CEP", 10, "col-4"], ["telefone", "Telefone", 20, "col-5"],
+];
+
+function cabecalhoGuardado() {
+    try { return JSON.parse(sessionStorage.getItem(CHAVE_CABECALHO) || "null"); } catch (e) { return null; }
+}
+
+function guardarCabecalho(c) {
+    try { if (c) sessionStorage.setItem(CHAVE_CABECALHO, JSON.stringify(c)); else sessionStorage.removeItem(CHAVE_CABECALHO); } catch (e) { /* sem armazenamento: vale só nesta impressão */ }
+}
+
+const filialDe = (t) => (t.filial && typeof t.filial === "object" ? t.filial.codigo : t.filial);
+
+async function preencherCabecalhoDaEmpresa(filial) {
+    const r = await api_requisicao("GET", `/cobranca/cabecalho?filial=${encodeURIComponent(filial)}`);
+    if (!r.ok) {
+        $("#dup_cab_aviso").text((r.dados && r.dados.message) || "Não foi possível ler os dados da empresa.").show();
+        return;
+    }
+    $("#dup_cab_aviso").hide();
+    CAMPOS_CABECALHO.forEach(([campo]) => $(`#dup_cab_${campo}`).val(r.dados.data[campo] || ""));
+}
+
 async function duplicata(titulos, aoConcluir) {
+    const guardado = cabecalhoGuardado();
+    const filial = filialDe(titulos[0]);
+    const campos = CAMPOS_CABECALHO.map(([campo, rotulo, max, col]) => `<div class="${col} form-group mb-2"><label for="dup_cab_${campo}" class="small mb-0${campo === "razao_social" ? " obrigatorio" : ""}">${rotulo}</label>
+        <input type="text" id="dup_cab_${campo}" class="form-control form-control-sm" maxlength="${max}" value="${escapar((guardado && guardado[campo]) || "")}"></div>`).join("");
     const resultado = await Swal.fire({
         title: `Duplicata (${titulos.length})`,
+        width: 640,
         html: `<div class="text-left">
             <div class="custom-control custom-radio mb-1"><input type="radio" id="dup_uma" name="dup_modo" value="1" class="custom-control-input" checked><label class="custom-control-label" for="dup_uma">Uma por título (duas por página)</label></div>
             <div class="custom-control custom-radio mb-1"><input type="radio" id="dup_duas" name="dup_modo" value="2" class="custom-control-input"><label class="custom-control-label" for="dup_duas">Duas vias de cada título</label></div>
             <div class="custom-control custom-radio"><input type="radio" id="dup_agrupar" name="dup_modo" value="agrupar" class="custom-control-input"><label class="custom-control-label" for="dup_agrupar">Agrupada: uma duplicata com a soma (mesmo cliente e vencimento)</label></div>
-            <p class="ajuda small mt-2 mb-0">Os títulos ficam marcados como "duplicata impressa". A agrupada não altera os títulos.</p></div>`,
+            <p class="ajuda small mt-2 mb-2">Os títulos ficam marcados como "duplicata impressa". A agrupada não altera os títulos.</p>
+            <div class="custom-control custom-switch mb-2"><input type="checkbox" id="dup_cab_usar" class="custom-control-input"${guardado ? " checked" : ""}><label class="custom-control-label" for="dup_cab_usar">Usar outro cabeçalho (emitente) nesta impressão</label></div>
+            <div id="dup_cab" style="${guardado ? "" : "display:none"}">
+                <p class="ajuda small mb-2">Os dados abaixo saem como emitente em todas as duplicatas. Nada é gravado no cadastro da empresa. <a href="#" id="dup_cab_empresa">Preencher com a empresa do título</a></p>
+                <div class="alert alert-warning small py-1 mb-2" id="dup_cab_aviso" style="display:none"></div>
+                <div class="row">${campos}</div>
+            </div></div>`,
         showCancelButton: true, confirmButtonText: "Gerar PDF", cancelButtonText: "Cancelar",
-        preConfirm: () => $("input[name=dup_modo]:checked").val(),
+        didOpen: () => {
+            $("#dup_cab_usar").on("change", async function () {
+                $("#dup_cab").toggle(this.checked);
+                if (this.checked && !$("#dup_cab_razao_social").val()) await preencherCabecalhoDaEmpresa(filial);
+            });
+            $("#dup_cab_empresa").on("click", (e) => { e.preventDefault(); preencherCabecalhoDaEmpresa(filial); });
+        },
+        preConfirm: () => {
+            const modo = $("input[name=dup_modo]:checked").val();
+            if (!$("#dup_cab_usar").is(":checked")) return { modo, cabecalho: null };
+            const cabecalho = Object.fromEntries(CAMPOS_CABECALHO.map(([campo]) => [campo, String($(`#dup_cab_${campo}`).val() || "").trim()]));
+            cabecalho.estado = cabecalho.estado.toUpperCase();
+            if (!cabecalho.razao_social) { Swal.showValidationMessage("Informe a razão social do cabeçalho ou desligue o cabeçalho."); return false; }
+            return { modo, cabecalho };
+        },
     });
     if (!resultado.isConfirmed) return;
-    const modo = resultado.value;
-    if (await abrirPdf("duplicata", { codigos: titulos.map((t) => t.codigo).join(","), vias: modo === "2" ? "2" : "1", agrupar: modo === "agrupar" ? "S" : "N" })) aoConcluir();
+    const { modo, cabecalho } = resultado.value;
+    guardarCabecalho(cabecalho);
+    const envio = { codigos: titulos.map((t) => t.codigo).join(","), vias: modo === "2" ? "2" : "1", agrupar: modo === "agrupar" ? "S" : "N" };
+    if (cabecalho) envio.cabecalho = JSON.stringify(cabecalho);
+    if (await abrirPdf("duplicata", envio)) aoConcluir();
 }
 
 async function alterarTipo(titulos, aoConcluir) {

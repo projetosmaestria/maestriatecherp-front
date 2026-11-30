@@ -222,7 +222,13 @@ class Collections extends BaseController
             return $negado;
         }
         $agrupar = $this->request->getPost('agrupar') === 'S';
-        $resposta = $this->curl->request('POST', 'cobranca/duplicata', ['http_errors' => false, 'timeout' => 120, 'json' => ['codigos' => $this->codigosPost(), 'agrupar' => $agrupar]]);
+        $corpo = ['codigos' => $this->codigosPost(), 'agrupar' => $agrupar];
+        // Cabeçalho da duplicata (desktop: F4 "Cabeçalho..."): emitente trocado só nesta impressão; a API confere os campos
+        $cabecalho = json_decode((string) $this->request->getPost('cabecalho'), true);
+        if (is_array($cabecalho)) {
+            $corpo['cabecalho'] = $cabecalho;
+        }
+        $resposta = $this->curl->request('POST', 'cobranca/duplicata', ['http_errors' => false, 'timeout' => 120, 'json' => $corpo]);
         $r = json_decode((string) $resposta->getBody());
         if ($resposta->getStatusCode() !== 200 || !isset($r->data)) {
             return $this->erroTexto($resposta, 'Não foi possível gerar as duplicatas agora.');
