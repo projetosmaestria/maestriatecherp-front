@@ -99,6 +99,7 @@ const ROTAS = [
   { rota: 'general/sales_contracts', modulo: 1, nome: 'Contratos' },
   { rota: 'sales/commissions', modulo: 1, nome: 'Gerenciador de comissões' },
   { rota: 'sales/mdfe', modulo: 1, nome: 'MDF-e' },
+  { rota: 'sales/received_documents', modulo: 1, nome: 'Documentos fiscais recebidos' },
   { rota: 'sales/separation_occurrences', modulo: 1, nome: 'Ocorrências da separação' },
   { rota: 'sales/delivery_occurrences', modulo: 1, nome: 'Ocorrências de entrega' },
   { rota: 'sales/orders_by_product', modulo: 1, nome: 'Pedidos por produto' },
