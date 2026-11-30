@@ -64,7 +64,9 @@ function colunaNumero(r, tela) {
     const dias = r.dias_em_aberto > 0 ? ` · há ${r.dias_em_aberto} ${r.dias_em_aberto === 1 ? "dia" : "dias"}` : "";
     const origem = tela === "pedidos" && String(r.tipo) === "3" ? ' <span class="badge badge-light border">OS</span>' : "";
     const data = tela === "pedidos" && r.data_pedido ? dataBr(r.data_pedido) : dataBr(r.data_cadastro);
-    return `<div class="grid-titulo grid-numero">${escapar(r.codigo)}${origem}</div><div class="grid-subtitulo text-nowrap">${data}${dias}</div>`;
+    // Destacado ("Destacar" do Mais ações): estrela ao lado do número e a linha realçada (createdRow)
+    const destaque = r.destacar === "S" ? ' <i class="fas fa-star text-warning" title="Destacado" aria-label="Destacado"></i>' : "";
+    return `<div class="grid-titulo grid-numero">${escapar(r.codigo)}${destaque}${origem}</div><div class="grid-subtitulo text-nowrap">${data}${dias}</div>`;
 }
 
 function colunaCliente(r) {
@@ -86,11 +88,20 @@ function colunaStatus(r) {
     return `${c ? `<i class="fas fa-circle mr-1" style="color:${c}" aria-hidden="true"></i>` : ""}${escapar(r.status_nome)}`;
 }
 
+// Marcações do menu "Mais ações" (aprovado pelo cliente e pronta-entrega) como selos abaixo da situação
+function selosMarcacoes(r) {
+    const selos = [
+        r.aprovado_cliente === "S" ? '<span class="badge badge-light border text-success" title="Marcado como aprovado pelo cliente; continua em aberto até o Finalizar"><i class="fas fa-user-check mr-1"></i>Aprovado pelo cliente</span>' : "",
+        r.pronta_entrega === "S" ? '<span class="badge badge-light border text-info"><i class="fas fa-shipping-fast mr-1"></i>Pronta-entrega</span>' : "",
+    ].filter(Boolean);
+    return selos.length ? `<div class="mt-1 d-flex flex-wrap" style="gap:.25rem">${selos.join("")}</div>` : "";
+}
+
 // Com a coluna Status na grid, a situação não repete o status embaixo
 function colunaSituacao(r, comStatus = true) {
     const [nome, cor] = SITUACOES[r.situacao] || [r.situacao_nome || r.situacao, "secondary"];
     const html = `<span class="badge badge-${cor}">${escapar(nome)}</span>`;
-    return comStatus && r.status_nome ? `${html}<div class="grid-subtitulo mt-1">${colunaStatus(r)}</div>` : html;
+    return `${comStatus && r.status_nome ? `${html}<div class="grid-subtitulo mt-1">${colunaStatus(r)}</div>` : html}${selosMarcacoes(r)}`;
 }
 
 // Telefones de preenchimento do desktop ("(00)0000-0000", "(  )    -") ficam em branco
@@ -325,6 +336,11 @@ export function iniciarListagemVendas() {
                     { targets: colunas.length + 1, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },
                 ],
                 select: { style: "multi", selector: "td:first-child" },
+                // Registro destacado: linha realçada (telas.css .linha-destacada), como a cor do destaque no desktop
+                createdRow: (linha, dados) => {
+                    const r = registros.get(String(dados.codigo));
+                    if (r && r.destacar === "S") $(linha).addClass("linha-destacada");
+                },
                 ajax: (data, callback) => {
                     const ordem = data.order && data.order[0] ? data.order[0] : { column: 1, dir: "desc" };
                     const params = {
@@ -395,8 +411,9 @@ export function iniciarListagemVendas() {
             e.preventDefault();
             const acao = $(this).data("acao");
             const codigo = $(this).data("codigo");
+            const r = registros.get(String(codigo));
             if (acao === "status") alterarStatus(codigo, listaStatus, aposAcao);
-            else executarAcao(acao, codigo, c.tela, aposAcao, regras);
+            else executarAcao(acao, codigo, c.tela, aposAcao, regras, r ? r.filial : 0);
         });
 
         // Remover selecionados (orçamentos e OS): tudo ou nada
@@ -444,6 +461,8 @@ export function iniciarListagemVendas() {
         // Exporta todos os registros com os filtros e a ordem atuais da grid
         $(".btn-exportar").on("click", function (e) {
             e.preventDefault();
+            // XLSX/CSV (017.64 em orçamentos) e PDF (017.08) têm permissões próprias: sem ela o template mostra o aviso
+            if ($(this).is("[data-sem-permissao]")) return;
             const formato = $(this).data("formato");
             const [coluna, direcao] = tabela.order()[0] || [1, "desc"];
             const filtros = lerFiltros();

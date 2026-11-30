@@ -119,6 +119,7 @@ export function desenharResumo(d) {
         `<span class="badge badge-${cor}">${escapar(situacao)}</span>`, status,
         d.destacar === "S" ? '<span class="badge badge-warning">Destacado</span>' : "",
         d.pronta_entrega === "S" ? '<span class="badge badge-info">Pronta-entrega</span>' : "",
+        d.aprovado_cliente_em ? '<span class="badge badge-success">Aprovado pelo cliente</span>' : "",
     ].filter(Boolean).join(" ");
     const titulo = `${escapar(d.entidade)} ${escapar(d.codigo)}`;
     const subtitulo = `${escapar(nome)}${apelido && !nome.toLowerCase().includes(apelido.toLowerCase()) ? ` · ${escapar(apelido)}` : ""}<br>${selos}`;
@@ -144,6 +145,7 @@ export function desenharResumo(d) {
             ${linha("Tipo de pedido", escapar(textoValido(d.tipo_pedido)))}
             ${linha("Identificação interna", escapar(textoValido(d.id_interna)))}
             ${linha("Cadastro", dataBr(d.data_cadastro))}
+            ${linha("Aprovado pelo cliente em", dataBr(d.aprovado_cliente_em))}
             ${linha("Aprovação", dataBr(d.data_pedido))}
             ${linha("Cancelamento", dataBr(d.data_cancelamento))}
             ${linha("Baixa", dataBr(d.data_baixa))}

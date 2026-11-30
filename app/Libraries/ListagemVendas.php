@@ -28,7 +28,9 @@ class ListagemVendas
             'ajuda'      => ['saxweb-orcamentos-de-venda', 'os orçamentos de venda'],
             'novo'       => ['sales/budget', 'Novo orçamento', '017.05'],
             'consultar'  => ['017.03'],
+            // Como o desktop (ORCAMENTOS.pas): relatório em PDF com 017.08 e planilha (XLSX/CSV) com 017.64 Exportação Excel
             'relatorios' => '017.08',
+            'planilha'   => '017.64',
             'situacoes'  => self::SITUACOES_ABERTAS,
             'padrao'     => 'EA',
             'data'       => 'Validade',
@@ -187,8 +189,10 @@ class ListagemVendas
         if (!self::podeConsultar($t)) {
             return self::negar($t['consultar'][0], $t['rota']);
         }
-        if (!has_permission($t['relatorios'])) {
-            session()->setFlashdata('error_permissao', aviso_permissao($t['relatorios']));
+        // PDF com a permissão de relatórios; XLSX/CSV com a de exportação para planilha, quando a tela tem uma própria
+        $permissao = self::permissaoExportacao($t, $formato);
+        if (!has_permission($permissao)) {
+            session()->setFlashdata('error_permissao', aviso_permissao($permissao));
             return redirect()->to(base_url($t['rota']));
         }
 
@@ -352,6 +356,12 @@ class ListagemVendas
         return $formato === 'csv'
             ? $exportacao->csv($arquivo, $linhas)
             : $exportacao->xlsx($arquivo, $t['titulo'], $linhas, $descricaoFiltros, [10, 12, 22], 'B2');
+    }
+
+    /** Permissão da exportação no formato: PDF = relatórios; XLSX/CSV = planilha (orçamentos: 017.64) ou relatórios. */
+    public static function permissaoExportacao(array $t, string $formato): string
+    {
+        return $formato === 'pdf' ? $t['relatorios'] : ($t['planilha'] ?? $t['relatorios']);
     }
 
     public const ASSINATURAS = ['ENVIADO' => 'Enviado para assinatura', 'ASSINADO' => 'Assinado', 'RECUSADO' => 'Recusado', 'CANCELADO' => 'Cancelado', 'ERRO' => 'Erro no envio'];

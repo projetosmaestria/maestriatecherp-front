@@ -154,7 +154,7 @@ async function Salvar(situacao = "EA"){
         if (await tratarConflitoVenda(resposta)) return;
         const erros = resposta.dados && Array.isArray(resposta.dados.erros) ? resposta.dados.erros : null;
         if (resposta.status === 422 && erros && erros.length) {
-            Swal.fire({ icon: "warning", title: "Corrija antes de salvar", html: "<ul class='text-left mb-0'>" + erros.map((e) => "<li>" + escapar(e) + "</li>").join("") + "</ul>" });
+            Swal.fire({ icon: "warning", title: finalizar ? "Corrija antes de finalizar" : "Corrija antes de salvar", html: "<ul class='text-left mb-0'>" + erros.map((e) => "<li>" + escapar(e) + "</li>").join("") + "</ul>" });
         } else {
             avisarErroApi(resposta, "Não foi possível salvar");
         }
