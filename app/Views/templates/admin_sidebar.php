@@ -1022,7 +1022,7 @@
 					<p>Ocorrências de entrega</p>
 				</a>
 			</li>
-			<?php $menu_relatorios_vendas_open = in_array($controller, ["\App\Controllers\Sales\Separation_occurrences", "\App\Controllers\General\Cte_report", "\App\Controllers\General\Mdfe_report", "\App\Controllers\Sales\Orders_by_product", "\App\Controllers\Sales\Rented_products", "\App\Controllers\Sales\Pending_products", "\App\Controllers\Sales\Billing_summary", "\App\Controllers\Sales\Sales_cost_profit"], true); ?>
+			<?php $menu_relatorios_vendas_open = in_array($controller, ["\App\Controllers\Sales\Separation_occurrences", "\App\Controllers\General\Cte_report", "\App\Controllers\General\Billing_report", "\App\Controllers\General\Mdfe_report", "\App\Controllers\Sales\Orders_by_product", "\App\Controllers\Sales\Rented_products", "\App\Controllers\Sales\Pending_products", "\App\Controllers\Sales\Billing_summary", "\App\Controllers\Sales\Sales_cost_profit"], true); ?>
 			<li class="nav-item <?= $menu_relatorios_vendas_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_relatorios_vendas_open ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-chart-bar"></i>
@@ -1036,6 +1036,12 @@
 						<a href="<?= base_url('general/cte_report') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Cte_report") ? 'active' : '' ?>">
 							<i class="fas fa-file-invoice nav-icon"></i>
 							<p>Relatório de CT-e</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('033.05') ?> href="<?= base_url('general/billing_report') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Billing_report") ? 'active' : '' ?>">
+							<i class="fas fa-file-invoice-dollar nav-icon"></i>
+							<p>Gerenciador de faturamento</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -2229,8 +2235,8 @@
 				]],
 				['Imposto de renda', 'fa-landmark', [
 					['Consulta imposto de renda', 'fa-search-dollar', 'realty/income_tax_orders', '458.01', '\App\Controllers\Realty\Income_tax_orders'],
-					['Consulta Dimob', 'fa-search', 'realty/dimob', '461.01', 'AppControllersRealtyDimob'],
-					['Dimob', 'fa-file-export'],
+					['Consulta Dimob', 'fa-search', 'realty/dimob', '461.01', '\App\Controllers\Realty\Dimob'],
+					['Dimob', 'fa-file-export', 'realty/dimob_file', '461.01', '\App\Controllers\Realty\Dimob_file'],
 					['Informe de rendimentos', 'fa-file-invoice', 'realty/income_reports', '462.01', '\App\Controllers\Realty\Income_reports'],
 				]],
 				['Parâmetros gerais', 'fa-sliders-h', [

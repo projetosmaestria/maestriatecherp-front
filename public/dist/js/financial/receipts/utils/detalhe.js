@@ -1,7 +1,8 @@
 import { api_requisicao } from "../../../helpers/api/requisicao.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
 import { escapar, moeda, dataBr, base, rodapePrevia } from "../../../helpers/acoes_registro.js";
-import { itensMenu, lembrar } from "./acoes.js";
+import { itensMenu, lembrar, definirCobrancaRegistrada } from "./acoes.js";
+import { seloBoletoBanco } from "../../cobranca_bancaria/boleto_banco.js";
 
 /*
  * Prévia do título a receber na listagem (painel lateral, helpers/painel_detalhe.js), com os dados de
@@ -26,7 +27,8 @@ const SITUACOES = {
 
 export function desenharResumo(t) {
     const c = t.cliente || {};
-    lembrar({ codigo: t.codigo, documento: t.documento, valor: t.valor, acrescimo: t.acrescimo, valor_pago: t.valor_pago, data_pagamento: t.data_pagamento, vencimento: t.vencimento,
+    definirCobrancaRegistrada(t.cobranca_registrada);
+    lembrar({ boleto_banco: t.boleto_banco, codigo: t.codigo, documento: t.documento, valor: t.valor, acrescimo: t.acrescimo, valor_pago: t.valor_pago, data_pagamento: t.data_pagamento, vencimento: t.vencimento,
         situacao: t.situacao, linha_digitavel: t.linha_digitavel, cad_nf: t.nota ? t.nota.codigo : null, cliente: { codigo: c.codigo, nome: c.nome, apelido: c.apelido, celular: c.celular, telefone: c.telefone } });
     // Nome em destaque conforme o parâmetro do sistema EXIBIR_NOME_CLI_FOR (R = razão social, F = fantasia)
     const [principal, outro] = t.nome_exibido === "F" ? [c.apelido, c.nome] : [c.nome, c.apelido];
@@ -73,6 +75,7 @@ export function desenharResumo(t) {
             <h3>Cobrança e origem</h3>
             ${linha("Bloqueto", escapar(t.num_bloqueto))}
             ${t.linha_digitavel ? `<div class="pd-linha d-block"><span>Linha digitável</span><div class="grid-numero small mt-1" style="word-break:break-all;overflow-wrap:anywhere">${escapar(t.linha_digitavel)}</div></div>` : ""}
+            ${linha("Boleto no banco", seloBoletoBanco(t.boleto_banco))}
             ${linha("Remessa", cobranca.em_remessa ? "enviado em remessa de cobrança" : "")}
             ${linha("Cartório", cobranca.cartorio ? `desde ${dataBr(cobranca.cartorio)}` : "")}
             ${linha("Caução", cobranca.caucao ? `desde ${dataBr(cobranca.caucao)}` : "")}
@@ -88,7 +91,7 @@ export function desenharResumo(t) {
         abrir: `${base()}/financial/receipts/view/${encodeURIComponent(t.codigo)}`,
         rotuloAbrir: "Abrir título",
         editar: linkPermitido(`${base()}/financial/receipts/edit/${encodeURIComponent(t.codigo)}`, "alterar"),
-        menu: itensMenu({ codigo: t.codigo, documento: t.documento, valor: t.valor, acrescimo: t.acrescimo, valor_pago: t.valor_pago, data_pagamento: t.data_pagamento,
+        menu: itensMenu({ boleto_banco: t.boleto_banco, codigo: t.codigo, documento: t.documento, valor: t.valor, acrescimo: t.acrescimo, valor_pago: t.valor_pago, data_pagamento: t.data_pagamento,
             vencimento: t.vencimento, situacao: t.situacao, linha_digitavel: t.linha_digitavel, cad_nf: t.nota ? t.nota.codigo : null,
             cliente: { codigo: c.codigo, nome: c.nome, apelido: c.apelido, celular: c.celular, telefone: c.telefone } }),
     });

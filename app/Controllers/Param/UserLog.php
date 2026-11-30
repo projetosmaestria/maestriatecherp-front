@@ -212,6 +212,8 @@ class UserLog extends BaseController
         'ct_pagar' => ['nome' => 'Contas a pagar', 'tela' => 'financial/payments/view/'],
         'pagamento_remessa' => ['nome' => 'Remessas de pagamento', 'tela' => 'financial/payment_remittance?abrir='],
         'pagamento_convenio' => ['nome' => 'Convênios de pagamento', 'tela' => 'financial/payment_remittance?convenio='],
+        // Cobrança registrada: o registro do log é o tipo de recebimento do convênio
+        'cobranca_convenio' => ['nome' => 'Convênios de cobrança registrada', 'tela' => 'financial/receipt_type/view/'],
         'feriado_bancario' => ['nome' => 'Feriados bancários', 'tela' => 'financial/payment_remittance?feriados='],
         'cad_fpgt' => ['nome' => 'Formas de pagamento', 'tela' => 'financial/payment_form/view/'],
         'class_fiscal' => ['nome' => 'Classificações fiscais', 'tela' => 'general/tax_class/view/'],

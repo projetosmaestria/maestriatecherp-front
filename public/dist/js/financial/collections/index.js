@@ -7,11 +7,14 @@ import { abrirExportacao } from "../../helpers/exportacao.js";
 import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
 import { carregarResumo, desenharResumo } from "../receipts/utils/detalhe.js";
 import { ligarAcoesReceber } from "../receipts/utils/acoes.js";
+import { registrarNoBanco } from "../cobranca_bancaria/boleto_banco.js";
 
 /*
  * Financeiro > Recebimentos > Cobranças (desktop: ImprimeDuplicatas). Listagem com os filtros do desktop, filtro avançado,
  * colunas, prévia e "Mais ações" do título (os de Contas a receber), e as ações sobre os marcados: carta de cobrança,
  * enviar boleto, 2ª via do boleto, duplicata, recibo e alterar tipo de recebimento. Filtros no sessionStorage.
+ * Cobrança registrada pelo SAX Web: "Registrar no banco" dos marcados (113.03) e o grupo "Boleto no banco" do menu
+ * aparecem quando a empresa a usa (GET /cobranca devolve cobranca_registrada).
  */
 
 const CHAVE_FILTROS = "cobranca_filtros";
@@ -125,7 +128,14 @@ $(async function () {
         if (tabela) tabela.destroy();
         ({ tabela, ordenacao, valores } = criarGrade({
             getFiltros: lerFiltros, colunas: colunasEscolhidas(colunasGrid),
-            aoCarregar: (resumo) => { resumoAtual = resumo; descreverFiltros(); atualizarSelecao(); },
+            aoCarregar: (resumo) => {
+                resumoAtual = resumo;
+                $("#btn_registrar_banco").toggleClass("d-none", !resumo.cobranca_registrada);
+                $("#ajuda_desktop").toggleClass("d-none", !!resumo.cobranca_registrada);
+                $("#ajuda_cobranca_registrada").toggleClass("d-none", !resumo.cobranca_registrada);
+                descreverFiltros();
+                atualizarSelecao();
+            },
         }));
         tabela.on("select deselect", atualizarSelecao);
     };
@@ -154,7 +164,11 @@ $(async function () {
     });
     $("#datatable-list-cobranca").on("change", "#datatable-cobranca-lista input[type=checkbox]", () => setTimeout(atualizarSelecao));
 
-    $(".acao-selecao").on("click", function () { executarAcao($(this).data("acao"), titulosSelecionados(), aposAlterar); });
+    $(".acao-selecao").on("click", function () {
+        const acao = $(this).data("acao");
+        if (acao === "registrar-banco") return registrarNoBanco(titulosSelecionados(), aposAlterar);
+        executarAcao(acao, titulosSelecionados(), aposAlterar);
+    });
 
     // Relatório/planilha dos marcados ou, sem marcação, dos filtrados (como o "Relatório" do desktop)
     $(".btn-exportar").on("click", function (e) {

@@ -35,6 +35,8 @@ $avisoEtiquetas = has_permission('112.01') || has_permission('033.11') ? '' : bl
                         <h6 class="dropdown-header">Itens das notas filtradas</h6>
                         <a class="dropdown-item" href="#" id="btnExportarFiscais"><i class="fas fa-file-invoice text-secondary mr-2"></i>Informações fiscais dos produtos</a>
                         <div class="dropdown-divider"></div>
+                        <a class="dropdown-item" href="<?= base_url('general/billing_report') ?>"><i class="fas fa-file-invoice-dollar text-secondary mr-2"></i>Relatório gerenciador de faturamento</a>
+                        <div class="dropdown-divider"></div>
                         <a class="dropdown-item" href="#" id="btnImpostosXml"><i class="fas fa-file-import text-secondary mr-2"></i>Atualizar impostos via XML</a>
                     </div>
                 </div>
