@@ -126,6 +126,9 @@ function htmlTabela(colunas) {
  * Cria a grid com as colunas escolhidas (metadados de GET /grid_preferencia/faturamentos, na ordem).
  * Devolve { tabela, ordenacao } — ordenacao: índice da coluna -> campo de ordenação da API.
  */
+// Totais do rodapé da última consulta (033.22 registros e 033.23 valores; sem a permissão vêm nulos com o aviso)
+let ultimosTotais = null;
+
 function criarListagem({ getFiltros, aoCarregar, colunas }) {
     $("#datatable-list-faturamentos").html(htmlTabela(colunas));
     const ordenacao = {};
@@ -168,6 +171,7 @@ function criarListagem({ getFiltros, aoCarregar, colunas }) {
                 .then((resposta) => {
                     const lista = resposta && Array.isArray(resposta.data) ? resposta.data : [];
                     const total = resposta && resposta.total ? parseInt(resposta.total, 10) : 0;
+                    ultimosTotais = (resposta && resposta.totais) || null;
                     callback({
                         draw: dt.draw,
                         recordsTotal: total,
@@ -187,7 +191,7 @@ function criarListagem({ getFiltros, aoCarregar, colunas }) {
         createdRow: (row, linha) => $(row).attr("data-codigo", linha.codigo),
     });
     // Resumo pelo desenho da grid: o DataTables descarta respostas antigas quando os filtros mudam rápido
-    if (aoCarregar) tabela.on("draw", () => aoCarregar(tabela.page.info().recordsDisplay));
+    if (aoCarregar) tabela.on("draw", () => aoCarregar(tabela.page.info().recordsDisplay, ultimosTotais));
     return { tabela, ordenacao };
 }
 
