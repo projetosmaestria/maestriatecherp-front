@@ -2229,8 +2229,8 @@
 				]],
 				['Imposto de renda', 'fa-landmark', [
 					['Consulta imposto de renda', 'fa-search-dollar', 'realty/income_tax_orders', '458.01', '\App\Controllers\Realty\Income_tax_orders'],
-					['Consulta Dimob', 'fa-search', 'realty/dimob', '461.01', 'AppControllersRealtyDimob'],
-					['Dimob', 'fa-file-export'],
+					['Consulta Dimob', 'fa-search', 'realty/dimob', '461.01', '\App\Controllers\Realty\Dimob'],
+					['Dimob', 'fa-file-export', 'realty/dimob_file', '461.01', '\App\Controllers\Realty\Dimob_file'],
 					['Informe de rendimentos', 'fa-file-invoice', 'realty/income_reports', '462.01', '\App\Controllers\Realty\Income_reports'],
 				]],
 				['Parâmetros gerais', 'fa-sliders-h', [

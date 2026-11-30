@@ -393,11 +393,11 @@ if (!function_exists('permissoes_grupos')) {
                     '02' => ['alterar os valores do informe de rendimentos e da Dimob', 'Alterar Valores'],
                 ],
             ],
-            // Imobiliária > Imposto de renda > Consulta Dimob (no desktop: 461 - Dimob, função única Acessar)
+            // Imobiliária > Imposto de renda > Consulta Dimob e Dimob (arquivo da Receita) (no desktop: 461 - Dimob, função única Acessar)
             '461' => [
                 'caminho' => 'Aba Imobiliária &gt; Imposto de Renda &gt; 461 - Dimob',
-                'objeto' => 'a consulta Dimob',
-                'funcoes' => ['01' => ['consultar a Dimob', 'Acessar']],
+                'objeto' => 'a Dimob',
+                'funcoes' => ['01' => ['consultar a Dimob e gerar o arquivo da Dimob', 'Acessar']],
             ],
             // Imobiliária > Contratos de locação > Contratos de locação vencidos (no desktop: 453 - Contratos Vencidos)
             '453' => ['caminho' => 'Aba Imobiliária &gt; Contratos &gt; 449 - Contrato de Locação &gt; 453 - Contratos Vencidos', 'objeto' => 'os contratos de locação vencidos'],

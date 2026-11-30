@@ -1251,6 +1251,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('dimob', 'Dimob::index');
         $routes->get('dimob/view/(:num)', 'Dimob::view/$1');
         $routes->get('dimob/exportar/(:alpha)', 'Dimob::exportar/$1');
+        $routes->get('dimob_file', 'Dimob_file::index');
         $routes->get('lease_extras/exportar/(:alpha)', 'Lease_extras::exportar/$1');
         $routes->get('expired_leases', 'Expired_leases::index');
         $routes->get('expired_leases/exportar/(:alpha)', 'Expired_leases::exportar/$1');
