@@ -1022,7 +1022,7 @@
 					<p>Ocorrências de entrega</p>
 				</a>
 			</li>
-			<?php $menu_relatorios_vendas_open = in_array($controller, ["\App\Controllers\Sales\Separation_occurrences", "\App\Controllers\General\Cte_report", "\App\Controllers\General\Mdfe_report", "\App\Controllers\Sales\Orders_by_product", "\App\Controllers\Sales\Rented_products", "\App\Controllers\Sales\Pending_products", "\App\Controllers\Sales\Billing_summary"], true); ?>
+			<?php $menu_relatorios_vendas_open = in_array($controller, ["\App\Controllers\Sales\Separation_occurrences", "\App\Controllers\General\Cte_report", "\App\Controllers\General\Mdfe_report", "\App\Controllers\Sales\Orders_by_product", "\App\Controllers\Sales\Rented_products", "\App\Controllers\Sales\Pending_products", "\App\Controllers\Sales\Billing_summary", "\App\Controllers\Sales\Sales_cost_profit"], true); ?>
 			<li class="nav-item <?= $menu_relatorios_vendas_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_relatorios_vendas_open ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-chart-bar"></i>
@@ -1072,6 +1072,12 @@
 						<a <?= bloqueio_permissao('342.01') ?> href="<?= base_url('sales/billing_summary') ?>" class="nav-link <?= $controller == "\App\Controllers\Sales\Billing_summary" ? 'active' : '' ?>">
 							<i class="fas fa-file-invoice-dollar nav-icon"></i>
 							<p>Resumo de faturamentos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= has_permission('321.01') || has_permission('337.01') ? '' : bloqueio_permissao('321.01') ?> href="<?= base_url('sales/sales_cost_profit') ?>" class="nav-link <?= ($controller == "\App\Controllers\Sales\Sales_cost_profit") ? 'active' : '' ?>">
+							<i class="fas fa-balance-scale nav-icon"></i>
+							<p>Vendas, custos e lucros</p>
 						</a>
 					</li>
 				</ul>

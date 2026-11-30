@@ -101,6 +101,7 @@ const ROTAS = [
   { rota: 'sales/mdfe', modulo: 1, nome: 'MDF-e' },
   { rota: 'sales/received_documents', modulo: 1, nome: 'Documentos fiscais recebidos' },
   { rota: 'sales/separation_occurrences', modulo: 1, nome: 'Ocorrências da separação' },
+  { rota: 'sales/sales_cost_profit', modulo: 1, nome: 'Vendas, custos e lucros' },
   { rota: 'sales/delivery_occurrences', modulo: 1, nome: 'Ocorrências de entrega' },
   { rota: 'sales/orders_by_product', modulo: 1, nome: 'Pedidos por produto' },
   { rota: 'sales/rented_products', modulo: 1, nome: 'Produtos locados' },
