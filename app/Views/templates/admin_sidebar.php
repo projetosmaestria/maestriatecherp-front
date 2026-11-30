@@ -2229,7 +2229,7 @@
 					['Relatório recibo do proprietário', 'fa-print', 'realty/owner_receipt_report', '457.01', '\App\Controllers\Realty\Owner_receipt_report'],
 				]],
 				['Relatórios gerenciais', 'fa-chart-bar', [
-					['Recebimentos por imóvel', 'fa-file-alt'],
+					['Recebimentos por imóvel', 'fa-file-alt', 'realty/property_receipts', '457.01', '\App\Controllers\Realty\Property_receipts'],
 					['Movimento de aluguel por período', 'fa-file-alt'],
 					['Repasse personalizado', 'fa-file-invoice-dollar', 'realty/custom_transfers', '457.01', '\App\Controllers\Realty\Custom_transfers'],
 				]],
