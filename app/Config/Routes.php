@@ -60,6 +60,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('delivery_occurrences/exportar/(:alpha)', 'Delivery_occurrences::exportar/$1');
         $routes->get('delivery_occurrences/relatorio/(:alpha)', 'Delivery_occurrences::relatorio/$1');
 
+        // Relatórios gerenciais > Pedidos por produto (API /pedidos_produto; desktop PedidosProduto.pas, permissão 026)
+        $routes->get('orders_by_product', 'Orders_by_product::index');
+        $routes->get('orders_by_product/exportar/(:alpha)', 'Orders_by_product::exportar/$1');
+
         $routes->get('mdfe', 'Mdfe::index');
         $routes->get('mdfe/view/(:num)', 'Mdfe::view/$1');
         $routes->get('mdfe/exportar/(:alpha)', 'Mdfe::exportar/$1');
