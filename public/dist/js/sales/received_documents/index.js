@@ -21,6 +21,8 @@ const CHAVE_AVANCADO = "documentos_recebidos_filtro_avancado";
 const PADRAO = { texto: "", empresa: "", tipo: "", manifesto: "pendentes", de: "", ate: "" };
 let filtroAvancado = null;
 let empresas = [];
+// Usuário só com 033.20 (NF-e) ou 485.01 (CT-e): o tipo fica fixo no que ele pode ver (nem o filtro salvo nem o "Limpar" trocam)
+let tipoFixo = "";
 
 const lerFiltrosRapidos = () => ({
     texto: $("#filtro_texto").val().trim(), empresa: $("#filtro_empresa").val() || "", tipo: $("#filtro_tipo").val() || "",
@@ -42,7 +44,7 @@ function guardarFiltros() {
 function aplicarFiltros(f) {
     $("#filtro_texto").val(f.texto || "");
     $("#filtro_empresa").val(f.empresa || "");
-    $("#filtro_tipo").val(f.tipo || "");
+    $("#filtro_tipo").val(tipoFixo || f.tipo || "");
     $("#filtro_manifesto").val(f.manifesto || "pendentes");
     $("#filtro_de").val(f.de || "");
     $("#filtro_ate").val(f.ate || "");
@@ -72,7 +74,8 @@ async function carregarEmpresas() {
     empresas.forEach((e) => $sel.append(`<option value="${e.filial}">${escapar(`${String(e.filial).padStart(2, "0")} - ${e.nome}`)}</option>`));
     // Usuário só com 033.20 (NF-e) ou 485.01 (CT-e): o tipo fica fixo no que ele pode ver
     if (r && Array.isArray(r.tipos) && r.tipos.length === 1) {
-        $("#filtro_tipo").val(r.tipos[0]).prop("disabled", true);
+        tipoFixo = r.tipos[0];
+        $("#filtro_tipo").prop("disabled", true).val(tipoFixo);
     }
     const web = empresas.filter((e) => e.processado_por === "WEB");
     const $aviso = $("#aviso_empresas");
@@ -166,7 +169,7 @@ $(async function () {
         painel: previa, container: "#grid-lista", grid: "#datatable-documentos-recebidos", tabela: () => tabela,
         abrir: (id) => {
             const r = registros.get(String(id));
-            if (r && r.tipo === "NFE" && r.xml_completo) window.open(`${window.base_url || ""}/sales/received_documents/danfe/${id}`, "_blank");
+            if (r && r.tipo === "NFE" && r.danfe_disponivel) window.open(`${window.base_url || ""}/sales/received_documents/danfe/${id}`, "_blank");
             else previa.abrir(id);
         },
     });
@@ -193,7 +196,6 @@ $(async function () {
     $("#btnLimparFiltros").on("click", () => {
         filtroAvancado.limpar();
         aplicarFiltros(PADRAO);
-        if ($("#filtro_tipo").prop("disabled")) $("#filtro_tipo").val($("#filtro_tipo option:not([value=''])").first().val());
         recarregar();
         $("#filtro_texto").trigger("focus");
     });

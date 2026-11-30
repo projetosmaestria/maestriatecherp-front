@@ -30,6 +30,8 @@ export function motivoIndisponivel(r, evento) {
     const def = EVENTOS[evento];
     if (!def || def.tipo !== r.tipo) return `Não vale para ${r.tipo === "CTE" ? "CT-e" : "NF-e"}.`;
     if (!daWeb(r)) return MOTIVO_DESKTOP;
+    // Motivo calculado pela API (inclui o prazo que a SEFAZ confere: ciência em 10 dias, conclusivas em 90/180, desacordo em 45)
+    if (r.bloqueios && r.bloqueios[evento] !== undefined) return r.bloqueios[evento] || "";
     if (r.situacao === "C") return "O documento foi cancelado pelo emitente.";
     if (r.situacao === "D") return "O uso do documento foi denegado.";
     const sit = Number(r.situacao_manifesto) || 0;
@@ -38,13 +40,17 @@ export function motivoIndisponivel(r, evento) {
     return sit === 0 || sit === 2 ? "" : `A NF-e já tem a manifestação conclusiva "${r.manifesto_rotulo}".`;
 }
 
+/** Motivo de não haver DANFE / XML para baixar ('' = há). Vem da API; sem a informação, deixa tentar. */
+export const motivoSemDanfe = (r) => (r.tipo !== "NFE" ? "" : r.motivo_sem_danfe || "");
+export const motivoSemXml = (r) => r.motivo_sem_xml || "";
+
 export function menuAcoes(r) {
     const eventos = Object.entries(EVENTOS).filter(([, d]) => d.tipo === r.tipo)
         .map(([chave, d]) => [chave, d.icone, d.rotulo, { permissao: "manifestar", indisponivel: motivoIndisponivel(r, chave) }]);
     const documento = [
         ["previa", "fa-columns", "Ver prévia"],
-        ...(r.tipo === "NFE" ? [["xml_completo", "fa-cloud-download-alt", "Baixar o XML completo da SEFAZ", { indisponivel: daWeb(r) ? "" : MOTIVO_DESKTOP }], ["danfe", "fa-file-pdf", "DANFE"]] : []),
-        ["xml", "fa-file-code", "Baixar XML"],
+        ...(r.tipo === "NFE" ? [["xml_completo", "fa-cloud-download-alt", "Baixar o XML completo da SEFAZ", { indisponivel: daWeb(r) ? "" : MOTIVO_DESKTOP }], ["danfe", "fa-file-pdf", "DANFE", { indisponivel: motivoSemDanfe(r) }]] : []),
+        ["xml", "fa-file-code", "Baixar XML", { indisponivel: motivoSemXml(r) }],
     ];
     const lancamento = r.nota_lancada ? [["nota", "fa-file-invoice", "Abrir a nota lançada"]] : [["lancar", "fa-desktop", "Lançar a entrada pelo SAX desktop"]];
     return itensMenu([["Manifestação", eventos], ["Documento", documento], ["Lançamento", lancamento]], { atributo: "acao-dfe", codigo: r.id });
@@ -72,7 +78,7 @@ async function pedirJustificativa(titulo, explicacao) {
     return r.isConfirmed ? r.value : null;
 }
 
-const TEXTO_CIENCIA = "A ciência da operação libera o XML completo da nota, mas obriga a empresa a registrar a manifestação conclusiva (confirmação, desconhecimento ou operação não realizada) dentro do prazo: 90 dias da autorização da nota, ou o prazo reduzido das empresas obrigadas à manifestação.";
+const TEXTO_CIENCIA = "A ciência da operação libera o XML completo da nota, mas obriga a empresa a registrar a manifestação conclusiva (confirmação, desconhecimento ou operação não realizada) dentro do prazo: 90 dias da autorização da nota, ou o prazo reduzido das empresas obrigadas à manifestação. A ciência só é aceita pela SEFAZ até 10 dias da autorização.";
 
 function resumoResultados(r) {
     const linhas = r.resultados.map((x) => `<li class="${x.ok ? "text-success" : "text-danger"}"><i class="fas ${x.ok ? "fa-check" : "fa-times"} mr-1"></i><span class="text-monospace small">${escapar(String(x.chave).slice(25, 34).replace(/^0+/, ""))}</span> — ${escapar(x.mensagem)}</li>`).join("");
@@ -120,6 +126,11 @@ export async function manifestar(docs, evento) {
 /** Baixa o XML completo da NF-e (com a ciência antes, se o usuário aceitar). Devolve true quando gravou algo. */
 export async function xmlCompleto(d) {
     let r = await api_requisicao("POST", `/dfe/documentos/${d.id}/xml_completo`, {});
+    if (!r.ok && r.status === 409 && r.dados && r.dados.ciencia_vencida) {
+        // A SEFAZ não aceita a ciência depois de 10 dias da autorização: o XML só sai depois de uma manifestação conclusiva
+        Swal.fire({ icon: "info", title: "Prazo da ciência vencido", html: `${escapar(r.mensagem)}<p class="small text-muted mt-2 mb-0">Use <b>Mais ações &gt; Confirmação da operação</b> se a mercadoria ou o serviço foi recebido; depois baixe o XML completo.</p>`, confirmButtonColor: "#375265", confirmButtonText: "Entendi" });
+        return false;
+    }
     if (!r.ok && r.status === 409 && r.dados && r.dados.precisa_ciencia) {
         const aviso = avisoPermissao("manifestar");
         if (aviso) { Swal.fire({ icon: "error", title: "Acesso Negado", html: `Para baixar o XML completo é preciso registrar a ciência da operação.<br><br>${aviso}`, confirmButtonColor: "#758da6" }); return false; }

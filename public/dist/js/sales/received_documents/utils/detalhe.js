@@ -1,7 +1,7 @@
 import { api_requisicao } from "../../../helpers/api/requisicao.js";
 import { criarPainelDetalhe } from "../../../helpers/painel_detalhe.js";
 import { escapar, base, moeda, dataBr, qtd } from "../../../helpers/acoes_registro.js";
-import { menuAcoes } from "./acoes.js";
+import { menuAcoes, motivoSemDanfe, motivoSemXml } from "./acoes.js";
 import { registros, seloTipo, seloSituacao, seloManifesto, chaveFormatada, htmlPrazo } from "./listagem.js";
 
 /*
@@ -24,6 +24,7 @@ function htmlPrazos(d) {
         if (p.conclusiva_ate) partes.push(linha("Conclusiva até", dataBr(p.conclusiva_ate)));
     }
     if (p.pendente) partes.push(linha("Pendente", htmlPrazo(p)));
+    else if (p.ciencia_vencida) partes.push('<p class="small text-muted mb-0 mt-1">O prazo da ciência venceu: a SEFAZ não aceita mais a ciência desta nota. A manifestação conclusiva (confirmação, desconhecimento ou operação não realizada) continua aceita até a data acima.</p>');
     return partes.join("");
 }
 
@@ -70,10 +71,15 @@ function desenhar(d) {
         linha("Empresa", escapar(d.empresa_nome)), linha("NSU", ou(d.nsu)), linha("Protocolo", ou(d.protocolo)),
         d.nota ? linha("Nota no SAX", `<a href="${base()}/financial/billings/view/${d.nota.codigo}">${escapar(`${d.nota.serie}/${d.nota.numero}`)}</a>`) : "",
     ].join("");
+    // Sem o XML, o botão fica acinzentado; o clique (e o título) explica o motivo
+    const botao = (motivo, href, classe, icone, texto) => (motivo
+        ? `<a href="#" class="btn ${classe}" style="opacity:.6" aria-disabled="true" data-indisponivel="${escapar(motivo)}" title="${escapar(motivo)}"><i class="fas ${icone} mr-1"></i>${texto}</a>`
+        : `<a href="${href}" target="_blank" rel="noopener" class="btn ${classe}"><i class="fas ${icone} mr-1"></i>${texto}</a>`);
+    const pedirCompleto = d.tipo === "NFE" && !d.danfe_disponivel && d.empresa_web;
     const botoes = [
-        d.tipo === "NFE" && d.xml_completo ? `<a href="${base()}/sales/received_documents/danfe/${d.id}" target="_blank" rel="noopener" class="btn btn-primary"><i class="fas fa-file-pdf mr-1"></i>Ver DANFE</a>` : "",
-        d.tipo === "NFE" && !d.xml_completo && d.empresa_web ? `<a href="#" data-acao-dfe="xml_completo" data-codigo="${d.id}" class="btn btn-primary"><i class="fas fa-cloud-download-alt mr-1"></i>Baixar XML completo</a>` : "",
-        d.tipo === "CTE" || d.xml_completo ? `<a href="${base()}/sales/received_documents/xml/${d.id}" target="_blank" rel="noopener" class="btn btn-light border"><i class="fas fa-file-code mr-1"></i>Baixar XML</a>` : "",
+        pedirCompleto ? `<a href="#" data-acao-dfe="xml_completo" data-codigo="${d.id}" class="btn btn-primary"><i class="fas fa-cloud-download-alt mr-1"></i>Baixar XML completo</a>` : "",
+        d.tipo === "NFE" && !pedirCompleto ? botao(motivoSemDanfe(d), `${base()}/sales/received_documents/danfe/${d.id}`, "btn-primary", "fa-file-pdf", "Ver DANFE") : "",
+        botao(motivoSemXml(d), `${base()}/sales/received_documents/xml/${d.id}`, "btn-light border", "fa-file-code", "Baixar XML"),
     ].join("");
     return {
         titulo: escapar(d.emitente || "(sem nome)"),

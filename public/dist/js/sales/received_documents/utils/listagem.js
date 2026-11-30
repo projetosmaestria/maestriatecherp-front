@@ -21,6 +21,8 @@ export const chaveFormatada = (c) => String(c || "").replace(/(\d{4})(?=\d)/g, "
 
 /** Prazo pendente: { texto, classe } (ou null). */
 export function prazoPendente(p) {
+    // Ciência fora dos 10 dias: não é pendência (a SEFAZ recusa a ciência), mas a lista mostra que venceu
+    if (p && !p.pendente && p.ciencia_vencida) return { texto: `Ciência vencida em ${dataBr(p.ciencia_ate)}`, classe: "text-muted" };
     if (!p || !p.pendente) return null;
     const mapa = { ciencia: ["Ciência", p.ciencia_ate, p.dias_ciencia], conclusiva: ["Conclusiva", p.conclusiva_ate, p.dias_conclusiva], desacordo: ["Desacordo", p.desacordo_ate, p.dias_desacordo] };
     const [rotulo, ate, dias] = mapa[p.pendente] || [];

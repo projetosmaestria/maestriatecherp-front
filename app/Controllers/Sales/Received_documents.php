@@ -224,6 +224,9 @@ class Received_documents extends BaseController
     private static function prazo($r): string
     {
         $p = $r->prazos ?? null;
+        if ($p && empty($p->pendente) && !empty($p->ciencia_vencida)) {
+            return 'Ciência vencida em ' . date('d/m/Y', strtotime($p->ciencia_ate));
+        }
         if (!$p || empty($p->pendente)) {
             return '';
         }

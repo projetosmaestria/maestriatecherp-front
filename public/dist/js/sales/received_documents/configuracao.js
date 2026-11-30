@@ -12,6 +12,10 @@ const filialAtual = Number($("#tela_configuracao").data("empresa")) || 0;
 let atual = null;
 let alterado = false;
 
+// Hora de Brasília (a API devolve o instante em UTC)
+const FORMATO_HORA = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+const horaBrasilia = (v) => { const d = new Date(v); return Number.isNaN(d.getTime()) ? "" : FORMATO_HORA.format(d).replace(",", ""); };
+
 const selo = (texto, classe) => `<span class="badge ${classe}">${escapar(texto)}</span>`;
 const seloProcessado = (e) => (e.processado_por === "WEB" ? selo("SAX Web", "badge-success") : selo("SAX desktop", "badge-light border"));
 function seloCertificado(c) {
@@ -61,7 +65,7 @@ async function carregarLog() {
     const dados = r.dados.dados || [];
     $("#log_chamadas").html(dados.length ? `<div class="table-responsive"><table class="table table-sm small mb-0">
         <thead><tr><th>Quando</th><th>Serviço</th><th>Ambiente</th><th class="text-right">HTTP</th><th class="text-right">cStat</th><th class="text-right">Docs</th><th>Origem</th><th>Resumo</th></tr></thead>
-        <tbody>${dados.map((l) => `<tr><td class="text-nowrap">${escapar(dataBr(String(l.data).replace("T", " ")))}</td><td>${escapar(l.servico)}</td><td>${Number(l.ambiente) === 1 ? "Produção" : "Homologação"}</td>
+        <tbody>${dados.map((l) => `<tr><td class="text-nowrap">${escapar(horaBrasilia(l.data))}</td><td>${escapar(l.servico)}</td><td>${Number(l.ambiente) === 1 ? "Produção" : "Homologação"}</td>
             <td class="text-right">${escapar(l.status_http)}</td><td class="text-right">${escapar(l.cstat ?? "")}</td><td class="text-right">${escapar(l.documentos)}</td><td>${escapar(l.origem || "")}</td><td>${escapar(l.resumo || "")}</td></tr>`).join("")}</tbody></table></div>`
         : '<p class="text-muted small mb-0">Nenhuma chamada nos últimos 30 dias.</p>');
 }
@@ -114,7 +118,7 @@ async function salvar() {
     if (d.processado_por === "WEB" && atual.processado_por !== "WEB") {
         const ok = await Swal.fire({
             icon: "warning", title: "Passar a busca e a manifestação para o SAX Web?",
-            html: "Depois de salvar, o SAX desktop deixa de buscar e manifestar os documentos desta empresa (o ajuste do desktop pula as empresas do SAX Web). Confira o certificado com \"Testar conexão\" antes.",
+            html: "Depois de salvar, quem busca os documentos desta empresa na SEFAZ, faz a manifestação e baixa o XML passa a ser o SAX Web; o SAX desktop deixa de fazer isso para ela (continua consultando e lançando os documentos já baixados). Antes, confira o certificado com \"Testar conexão\".",
             showCancelButton: true, confirmButtonText: "Salvar", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
         });
         if (!ok.isConfirmed) return;
