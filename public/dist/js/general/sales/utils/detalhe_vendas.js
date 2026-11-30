@@ -106,6 +106,10 @@ function observacoes(d) {
     if (d.quantidades.observacoes > 1 && !d.observacoes_bloqueadas) {
         partes.push(`<a href="#" class="small" data-acao-venda="observacoes" data-codigo="${escapar(d.codigo)}">Ver as ${d.quantidades.observacoes} observações</a>`);
     }
+    // Anexos do registro (Mais ações > Anexos)
+    if (d.anexos > 0) {
+        partes.push(`<div class="mt-1"><a href="#" class="small" data-acao-venda="anexos" data-codigo="${escapar(d.codigo)}"><i class="fas fa-paperclip mr-1"></i>${d.anexos} ${d.anexos === 1 ? "anexo" : "anexos"}</a></div>`);
+    }
     return partes.join("") || '<p class="text-muted mb-0">Sem observações.</p>';
 }
 

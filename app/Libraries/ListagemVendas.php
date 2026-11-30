@@ -199,22 +199,7 @@ class ListagemVendas
         helper(['Curl']);
         $curl = \Config\Services::curlrequest(curl_opts());
         $g = fn($nome) => trim((string) $request->getGet($nome));
-        $data = fn($nome) => preg_match('/^\d{4}-\d{2}-\d{2}$/', $g($nome)) ? $g($nome) : '';
-        $situacao = array_key_exists($g('situacao'), $t['situacoes']) ? $g('situacao') : $t['padrao'];
-        $filtros = [
-            'tela'        => $tela,
-            'texto'       => $g('texto'),
-            'situacao'    => $situacao,
-            'status'      => preg_match('/^[\d,]+$/', $g('status')) ? $g('status') : '',
-            'filial'      => ctype_digit($g('filial')) ? $g('filial') : '',
-            'vendedor'    => ctype_digit($g('vendedor')) ? $g('vendedor') : '',
-            'origem'      => in_array($g('origem'), ['orcamento', 'os'], true) ? $g('origem') : '',
-            'cliente'     => ctype_digit($g('cliente')) ? $g('cliente') : '',
-            'vencimento'  => $tela === 'contratos' && in_array($g('vencimento'), ['vencendo', 'vencidos', 'vigentes'], true) ? $g('vencimento') : '',
-            'data_tipo'   => in_array($g('data_tipo'), ['cadastro', 'pedido', 'entrega', 'inicio_vigencia', 'fim_vigencia'], true) ? $g('data_tipo') : 'cadastro',
-            'data_inicio' => $data('data_inicio'),
-            'data_fim'    => $data('data_fim'),
-        ];
+        $filtros = self::filtrosDaRequisicao($tela, $t, $g);
         // Ordem: os campos fixos ou uma das colunas escolhidas na grid (a API confere pelo catálogo)
         $colunasGrid = preg_match('/^[a-z_,]+$/', $g('colunas')) ? $g('colunas') : '';
         $ordem = in_array($g('ordem'), self::ORDENACOES, true) || in_array($g('ordem'), explode(',', $colunasGrid), true) ? $g('ordem') : 'codigo';
@@ -356,6 +341,97 @@ class ListagemVendas
         return $formato === 'csv'
             ? $exportacao->csv($arquivo, $linhas)
             : $exportacao->xlsx($arquivo, $t['titulo'], $linhas, $descricaoFiltros, [10, 12, 22], 'B2');
+    }
+
+    /** Filtros da listagem vindos da URL (os mesmos da grid), validados. */
+    private static function filtrosDaRequisicao(string $tela, array $t, callable $g): array
+    {
+        $data = fn($nome) => preg_match('/^\d{4}-\d{2}-\d{2}$/', $g($nome)) ? $g($nome) : '';
+        $situacao = array_key_exists($g('situacao'), $t['situacoes']) ? $g('situacao') : $t['padrao'];
+        return [
+            'tela'        => $tela,
+            'texto'       => $g('texto'),
+            'situacao'    => $situacao,
+            'status'      => preg_match('/^[\d,]+$/', $g('status')) ? $g('status') : '',
+            'filial'      => ctype_digit($g('filial')) ? $g('filial') : '',
+            'vendedor'    => ctype_digit($g('vendedor')) ? $g('vendedor') : '',
+            'origem'      => in_array($g('origem'), ['orcamento', 'os'], true) ? $g('origem') : '',
+            'cliente'     => ctype_digit($g('cliente')) ? $g('cliente') : '',
+            'vencimento'  => $tela === 'contratos' && in_array($g('vencimento'), ['vencendo', 'vencidos', 'vigentes'], true) ? $g('vencimento') : '',
+            'data_tipo'   => in_array($g('data_tipo'), ['cadastro', 'pedido', 'entrega', 'inicio_vigencia', 'fim_vigencia'], true) ? $g('data_tipo') : 'cadastro',
+            'data_inicio' => $data('data_inicio'),
+            'data_fim'    => $data('data_fim'),
+        ];
+    }
+
+    /**
+     * Planilha dos produtos e serviços ("Produtos do orçamento" e "Produtos dos orçamentos da tela", botão Excel da
+     * consulta do desktop, 017.64): uma linha por item, com os dados do registro. `codigos` = registros escolhidos (o da
+     * prévia ou os selecionados); sem ele, todos os registros dos filtros. Acima de 1.000 itens vai para segundo plano
+     * (Notificacoes::exportar chama este mesmo método).
+     * GET <rota>/exportar/itens/{xlsx|csv}?<filtros da listagem>&codigos=1,2&avancado=&avancado_texto=
+     */
+    public static function exportarItens(string $tela, string $formato, $request)
+    {
+        $t = self::TELAS[$tela];
+        $formato = strtolower($formato);
+        if (!in_array($formato, ['csv', 'xlsx'], true)) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+        if (!self::podeConsultar($t)) {
+            return self::negar($t['consultar'][0], $t['rota']);
+        }
+        $permissao = self::permissaoExportacao($t, $formato);
+        if (!has_permission($permissao)) {
+            session()->setFlashdata('error_permissao', aviso_permissao($permissao));
+            return redirect()->to(base_url($t['rota']));
+        }
+        helper(['Curl']);
+        $curl = \Config\Services::curlrequest(curl_opts());
+        $g = fn($nome) => trim((string) $request->getGet($nome));
+        $filtros = self::filtrosDaRequisicao($tela, $t, $g);
+        $codigos = preg_match('/^[\d,]+$/', $g('codigos')) ? $g('codigos') : '';
+        $resposta = $curl->request('GET', 'pedidos_venda/itens', [
+            'http_errors' => false,
+            'timeout' => 120,
+            'query' => array_merge(array_filter($filtros, fn($v) => $v !== ''), array_filter(['avancado' => $g('avancado'), 'codigos' => $codigos], fn($v) => $v !== '')),
+        ]);
+        $dados = json_decode((string) $resposta->getBody());
+        if (in_array($resposta->getStatusCode(), [403, 422], true)) {
+            return service('response')->setStatusCode($resposta->getStatusCode())
+                ->setBody(strip_tags(str_replace('<br>', ' ', $dados->message ?? 'Não foi possível exportar.')) . ' Volte e ajuste os filtros.');
+        }
+        if ($resposta->getStatusCode() !== 200 || !isset($dados->data)) {
+            return service('response')->setStatusCode(502)
+                ->setBody('Não foi possível gerar a planilha dos produtos agora. Volte e tente novamente.');
+        }
+        $umRegistro = $codigos !== '' && strpos($codigos, ',') === false;
+        $arquivo = ($umRegistro ? 'produtos-' . $t['singular'] . '-' . $codigos : 'produtos-' . $t['arquivo']) . '-' . date('Ymd-Hi');
+        $arquivo = str_replace(['ç', 'ã', 'õ', 'é', ' '], ['c', 'a', 'o', 'e', '-'], $arquivo);
+        $descricaoFiltros = $codigos !== ''
+            ? (($umRegistro ? ucfirst($t['singular']) . ' ' : 'Registros ') . str_replace(',', ', ', mb_strimwidth($codigos, 0, 300, '…')))
+            : self::descreverFiltros($t, $filtros, (object) ['valor_total' => array_sum(array_map(fn($r) => (float) $r->total, $dados->data))], $g('avancado') !== '' ? $g('avancado_texto') : '');
+
+        $linhas = [[
+            'Número', 'Data', 'Validade', 'Empresa', 'Cliente', 'CPF/CNPJ', 'Cidade/UF', 'Vendedor', 'Situação', 'Status',
+            'Tipo do item', 'Sequência', 'Código', 'Descrição', 'Referência', 'Marca', 'Unidade', 'Quantidade', 'Qtde. separada',
+            'Qtde. faturada', 'Fator qtde.', 'Valor unitário', 'Desconto', 'Desconto (%)', 'Total líquido', 'Tabela de preço', 'Complemento',
+        ]];
+        foreach ($dados->data as $r) {
+            $linhas[] = [
+                $r->codigo, self::data($r->data_cadastro ?? null), self::data($r->data_validade ?? null), $r->filial ?? '',
+                self::nomeCliente($r), $r->cliente_documento ?? '', implode('/', array_filter([$r->cliente_cidade ?? '', $r->cliente_uf ?? ''])),
+                $r->vendedor_nome ?? '', self::NOMES_SITUACAO[$r->situacao][0] ?? $r->situacao, $r->status_nome ?? '',
+                $r->item_tipo_nome ?? '', (int) $r->sequencia, (int) $r->item_codigo, $r->descricao ?? '', $r->referencia ?? '', $r->marca ?? '',
+                $r->unidade ?? '', (float) $r->quantidade, (float) $r->separada, (float) $r->faturada, (float) $r->fator_qtde,
+                (float) $r->unitario, (float) $r->desconto, (float) $r->desconto_perc, (float) $r->total,
+                !empty($r->tabela) ? trim($r->tabela . ' - ' . ($r->tabela_nome ?? ''), ' -') : '', $r->complemento ?? '',
+            ];
+        }
+        $exportacao = new Exportacao($curl);
+        return $formato === 'csv'
+            ? $exportacao->csv($arquivo, $linhas)
+            : $exportacao->xlsx($arquivo, 'Produtos', $linhas, $descricaoFiltros, [6, 15], 'C2');
     }
 
     /** Permissão da exportação no formato: PDF = relatórios; XLSX/CSV = planilha (orçamentos: 017.64) ou relatórios. */

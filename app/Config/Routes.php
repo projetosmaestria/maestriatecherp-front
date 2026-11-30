@@ -543,9 +543,20 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('sales', 'Sales::index');
         $routes->get('quotes', 'Quotes::index');
         $routes->get('work_orders', 'Work_orders::index');
+        // Produtos e serviços dos registros (planilha; antes da rota genérica de exportar)
+        $routes->get('sales/exportar/itens/(:alpha)', 'Sales::exportarItens/$1');
+        $routes->get('quotes/exportar/itens/(:alpha)', 'Quotes::exportarItens/$1');
+        $routes->get('work_orders/exportar/itens/(:alpha)', 'Work_orders::exportarItens/$1');
+        // Enviar por e-mail com o PDF do modelo de documento (RELATORIO_ORCAMENTO_ANEXO_EMAIL da empresa)
+        $routes->post('quotes/email_pdf/(:num)', 'Quotes::emailPdf/$1');
         $routes->get('sales/exportar/(:alpha)', 'Sales::exportar/$1');
         $routes->get('sales/comissao_marketplace/pdf/(:num)', 'Sales::comissaoMarketplacePdf/$1');
         $routes->get('quotes/exportar/(:alpha)', 'Quotes::exportar/$1');
+        // Vendas > Orçamentos > Relatório personalizado (botão Imprimir do desktop, 017.08)
+        $routes->get('quotes/relatorio', 'Quotes::relatorio');
+        $routes->get('quotes/relatorio/gerar/(:alpha)', 'Quotes::relatorioGerar/$1');
+        $routes->post('quotes/relatorio/agendar', 'Quotes::relatorioAgendar');
+        $routes->post('quotes/relatorio/processar/(:num)', 'Quotes::relatorioProcessar/$1');
         $routes->get('work_orders/exportar/(:alpha)', 'Work_orders::exportar/$1');
         // Vendas > Contratos (cad_orca TIPO 4): listagem, exportação, PDF do contrato e envio para assinatura eletrônica
         $routes->get('sales_contracts', 'Sales_contracts::index');

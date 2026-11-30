@@ -58,6 +58,11 @@ class Sales extends BaseController
         return ListagemVendas::exportar('pedidos', (string) $formato, $this->request);
     }
 
+    /** Planilha dos produtos e serviços dos registros (filtrados, selecionados ou um só), 017.64 em orçamentos. */
+    public function exportarItens($formato = 'xlsx') {
+        return ListagemVendas::exportarItens('pedidos', (string) $formato, $this->request);
+    }
+
     /**
      * Mais ações > Comissão marketplace > Imprimir: o demonstrativo do pedido em PDF no modelo de relatório padrão
      * (GET /pedidos_venda/:id/comissao_marketplace). Permissões 696.01 (Acessar) e 696.06 (Relatório).

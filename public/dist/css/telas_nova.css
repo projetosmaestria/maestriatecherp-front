@@ -231,6 +231,12 @@ body.tela-nova .tn-segmento {
 }
 body.tela-nova .tn-segmento:hover { color: var(--tn-texto); background: rgba(55, 82, 101, .06); }
 body.tela-nova .tn-segmento[aria-pressed="true"] { background: var(--tn-cartao); color: var(--tn-escuro); font-weight: 500; box-shadow: 0 1px 2px rgba(16, 24, 40, .12); }
+/* Segmentado num campo de formulário (cards de .tela): fica abaixo do rótulo e nunca passa da coluna; se a coluna
+   ficar estreita (ex.: menu lateral aberto), os segmentos encolhem e o texto quebra em vez de invadir o campo ao lado */
+@media (min-width: 576px) {
+    body.tela-nova .tela .card .form-group > .tn-segmentos { display: flex; width: max-content; max-width: 100%; }
+    body.tela-nova .tela .card .form-group > .tn-segmentos > .tn-segmento { min-width: 0; white-space: normal; line-height: 1.1; }
+}
 /* Filtro principal da tela em destaque (ex.: situação em Contas a receber): .filtro-destaque no .form-group do select
    com data-segmentos, em primeiro na barra; o segmento escolhido fica na cor principal */
 body.tela-nova .tela .tela-filtros .filtro-destaque label { font-weight: 600; color: var(--tn-escuro); }
