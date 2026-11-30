@@ -43,11 +43,13 @@ class MapaTelas
      */
     public static function modulos(): array
     {
-        $lista = self::MODULOS;
+        // Módulos contratados à parte (ex.: Food) entram antes de Parâmetros e Configurações, que fica sempre por último
+        $ultimo = [11 => self::MODULOS[11]];
+        $lista = array_diff_key(self::MODULOS, $ultimo);
         foreach (modulos_licenciados() as $modulo) {
             $lista[$modulo['id']] = [$modulo['rotulo'], $modulo['icone'], $modulo['descricao']];
         }
-        return $lista;
+        return $lista + $ultimo;
     }
 
     /** Módulos contratados à parte instalados sem a licença da empresa: id => [nome, ícone] ("não contratado"). */
