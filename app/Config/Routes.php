@@ -50,6 +50,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('dashboard_sellers', 'Dashboard_sellers::index');
         $routes->get('separation_occurrences', 'Separation_occurrences::index');
         $routes->get('separation_occurrences/exportar/(:alpha)', 'Separation_occurrences::exportar/$1');
+        // Relatórios gerenciais > Produtos pendentes (025; desktop VENDAS/RelProdVendidos.pas; API /produtos_pendentes)
+        $routes->get('pending_products', 'Pending_products::index');
+        $routes->get('pending_products/exportar/(:alpha)', 'Pending_products::exportar/$1');
 
         // Comissões > Gerenciador de comissões (API /comissao_gerenciador)
         $routes->get('commissions', 'Commissions::index');

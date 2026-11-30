@@ -1055,6 +1055,15 @@ if (!function_exists('permissoes_grupos')) {
                     '07' => ['fazer solicitações de compra em nome de outro colaborador', 'Fazer solicitação em nome de outro usuário'],
                 ],
             ],
+            // Relatório de produtos pendentes (desktop VENDAS/RelProdVendidos.pas): o desktop só tem "Acessar", que abre,
+            // consulta e exporta (os custos seguem a 009.11)
+            '025' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Relatório Gerencial &gt; 025 - Relatório de produtos pendentes',
+                'objeto' => 'o relatório de produtos pendentes',
+                'funcoes' => [
+                    '01' => ['consultar e exportar o relatório de produtos pendentes', 'Acessar'],
+                ],
+            ],
             // Necessidade de compra (desktop VENDAS/NecCompra.pas): .01 abre, consulta, exporta e é exigida pelas ações em
             // lote (que conferem também a permissão da tela de destino); .02 libera a transferência entre setores
             '060' => [

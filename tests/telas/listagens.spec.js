@@ -34,7 +34,7 @@ function lerGrid() {
   const caixa = 'input[type="checkbox"]';
   const area = tabela.closest('.dataTables_wrapper') || tabela;
   estado.marcarTodos = !!area.querySelector(`thead tr th:first-child ${caixa}`);
-  const linhas = [...tabela.querySelectorAll('tbody tr')].filter((tr) => !tr.querySelector('td.dataTables_empty') && !tr.classList.contains('child'));
+  const linhas = [...tabela.querySelectorAll('tbody tr')].filter((tr) => !tr.querySelector('td.dataTables_empty') && !tr.classList.contains('child') && !tr.classList.contains('dtrg-group')); // linhas de grupo (cabeçalho/subtotal) não são registros
   estado.linhas = linhas.length;
   if (linhas.length) {
     estado.caixaNaLinha = !!linhas[0].querySelector(`td:first-child ${caixa}`);
