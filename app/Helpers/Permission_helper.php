@@ -903,6 +903,14 @@ if (!function_exists('permissoes_grupos')) {
                     '06' => ['alterar a situação dos mapas de carga', 'Alterar situação'],
                 ],
             ],
+            // Faturamento > Exportação em Lote (XML/DANFE dos documentos fiscais)
+            '368' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; 368 - Exportação em Lote',
+                'objeto' => 'exportação de documentos fiscais em lote',
+                'funcoes' => [
+                    '01' => ['exportar documentos fiscais em lote', 'Acessar'],
+                ],
+            ],
             // Vendas > Impressão em lote (faturamentos)
             '073' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Venda &gt; 073 - Impressão de faturamentos',
