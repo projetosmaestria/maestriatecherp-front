@@ -83,11 +83,13 @@ $titulo = ['create' => 'Nova ' . $nome, 'edit' => 'Editar ' . $nome, 'view' => u
                 </div>
             </div>
 
-            <?php if ($method != 'create'): ?>
-                <div class="secoes-recolhiveis">
+            <!-- Fotos da marca (gravam na hora) e histórico -->
+            <div class="secoes-recolhiveis">
+                <?= $this->include('general/brands/form_fotos') ?>
+                <?php if ($method != 'create'): ?>
                     <?= $this->include('includes/historico_alteracoes') ?>
-                </div>
-            <?php endif ?>
+                <?php endif ?>
+            </div>
 
             <div class="barra-acoes">
                 <?php if ($method != 'create'): ?>

@@ -1,5 +1,6 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { showSpinner, hideSpinner } from "../../../helpers/form.js";
+import { iniciarFotosCadastro, enviarArquivo, baixarBlob } from "../../../helpers/fotos_cadastro.js";
 import { buscarProduto, textoProduto } from "../../../helpers/buscas/produto.js";
 import { escapar } from "../utils/listagem.js";
 
@@ -11,12 +12,10 @@ import { escapar } from "../utils/listagem.js";
  */
 
 let cliente = "";
-let fotos = [];
 let anexos = [];
 let produtos = [];
 let regrasProduto = null;
 let opcoesMaquina = { maquinas: [], marcas: [] };
-const urls = new Map();
 
 const container = () => document.getElementById("cliente_arquivos");
 const aviso = (acao) => container()?.getAttribute(`data-aviso-${acao}`) || "";
@@ -24,7 +23,6 @@ const semPermissao = (acao) => {
     const a = aviso(acao);
     return a ? ` data-sem-permissao="${escapar(a)}"` : "";
 };
-const headersArquivo = () => ({ "token-api-sax": window.headers["token-api-sax"], "x-access-token": window.headers["x-access-token"], ...(window.headers["x-empresa"] ? { "x-empresa": window.headers["x-empresa"] } : {}) });
 const dataBr = (d) => (d ? d.split("-").reverse().join("/") : "");
 const tamanho = (b) => (b >= 1048576 ? `${(b / 1048576).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
 const confirmar = async (titulo, texto) => {
@@ -33,134 +31,15 @@ const confirmar = async (titulo, texto) => {
 };
 const contar = (id, qtd) => $(id).text(qtd).toggleClass("d-none", !qtd);
 
-/** Envio multipart direto para a API (os helpers JSON não servem para arquivo). */
-async function enviarArquivo(caminho, form) {
-    showSpinner();
-    try {
-        const resposta = await fetch(window.api_url + caminho, { method: "POST", headers: headersArquivo(), body: form });
-        const dados = await resposta.json().catch(() => null);
-        return { ok: resposta.ok, status: resposta.status, dados, mensagem: (dados && (dados.message || dados.erro)) || "" };
-    } catch (e) {
-        return { ok: false, status: 0, dados: null, mensagem: "" };
-    } finally {
-        hideSpinner();
-    }
-}
-
-/** Conteúdo protegido (foto ou anexo) com o token, como Blob; erro no formato de api_requisicao. */
-async function baixarBlob(caminho) {
-    try {
-        const resposta = await fetch(window.api_url + caminho, { headers: headersArquivo() });
-        if (!resposta.ok) {
-            const dados = await resposta.json().catch(() => null);
-            return { ok: false, status: resposta.status, dados, mensagem: (dados && dados.message) || "" };
-        }
-        return { ok: true, blob: await resposta.blob() };
-    } catch (e) {
-        return { ok: false, status: 0, dados: null, mensagem: "" };
-    }
-}
-
 // ===================================================== Fotos =====================================================
-
-async function urlFoto(f, largura) {
-    const chave = `${f.codigo}-${f.seq}-${largura || 0}`;
-    if (!urls.has(chave)) {
-        const r = await baixarBlob(`/cliente/${cliente}/fotos/${f.codigo}${largura ? `?largura=${largura}` : ""}`);
-        urls.set(chave, r.ok ? URL.createObjectURL(r.blob) : "");
-    }
-    return urls.get(chave);
-}
-
-function desenharFotos() {
-    contar("#fotos_cliente_qtd", fotos.length);
-    if (!fotos.length) {
-        $("#lista_fotos_cliente").html('<p class="text-muted mb-0">Nenhuma foto.</p>');
-        return;
-    }
-    $("#lista_fotos_cliente").html(fotos.map((f) => `
-        <figure class="foto-produto" data-codigo="${f.codigo}">
-            <a href="#" class="foto-ampliar" title="Ampliar"><div class="foto-miniatura text-muted small py-4" style="min-height:120px">Carregando...</div></a>
-            <figcaption>
-                <div class="text-truncate" title="${escapar(f.descricao)}">${escapar(f.descricao) || '<span class="text-muted">Sem descrição</span>'}</div>
-                <button type="button" class="btn btn-link btn-sm p-0 foto-editar" title="Alterar descrição"${semPermissao("fotos")}><i class="fas fa-pen"></i></button>
-                <button type="button" class="btn btn-link btn-sm text-danger p-0 ml-2 foto-remover" title="Remover foto"${semPermissao("fotos")}><i class="fas fa-trash-alt"></i></button>
-            </figcaption>
-        </figure>`).join(""));
-    fotos.forEach(async (f) => {
-        const url = await urlFoto(f, 300);
-        const alvo = $(`#lista_fotos_cliente .foto-produto[data-codigo="${f.codigo}"] .foto-miniatura`);
-        alvo.replaceWith(url
-            ? `<img src="${url}" alt="${escapar(f.descricao || "Foto do cliente")}">`
-            : `<div class="text-muted small py-4" style="min-height:120px">Imagem não encontrada${f.arquivo ? ` na pasta de fotos (${escapar(f.arquivo)})` : ""}</div>`);
-    });
-}
-
-async function carregarFotos() {
-    const r = await api_requisicao("GET", `/cliente/${cliente}/fotos`);
-    if (!r.ok) {
-        $("#lista_fotos_cliente").html(`<p class="text-muted mb-0">${escapar(r.status === 403 ? "Sem permissão para consultar as fotos." : "Não foi possível carregar as fotos.")}</p>`);
-        return;
-    }
-    fotos = r.dados.itens || [];
-    const s = r.dados.situacao || {};
-    $("#fotos_cliente_situacao").text(s.texto || "").toggleClass("d-none", !s.texto);
-    $("#fotos_cliente_aviso").text(s.aviso || "").toggleClass("d-none", !s.aviso);
-    desenharFotos();
-}
-
-function aplicarFotos(r, titulo) {
-    if (!r.ok) return avisarErroApi(r, titulo);
-    fotos = (r.dados && r.dados.itens) || fotos;
-    toastr["success"](r.dados.message || "Gravado.");
-    desenharFotos();
-}
-
-async function incluirFoto(arquivo) {
-    if (arquivo.size > 5 * 1024 * 1024) return Swal.fire({ icon: "warning", title: "Foto grande demais", text: "A foto deve ter até 5 MB." });
-    const { value: descricao, isConfirmed } = await Swal.fire({
-        title: "Incluir foto",
-        input: "text",
-        inputLabel: "Descrição",
-        inputValue: arquivo.name.replace(/\.[^.]+$/, "").slice(0, 50),
-        inputAttributes: { maxlength: 50 },
-        showCancelButton: true, confirmButtonText: "Incluir", cancelButtonText: "Cancelar",
-    });
-    if (!isConfirmed) return;
-    const form = new FormData();
-    form.append("descricao", String(descricao || "").trim());
-    form.append("foto", arquivo);
-    aplicarFotos(await enviarArquivo(`/cliente/${cliente}/fotos`, form), "Não foi possível incluir a foto");
-}
+// Seção comum às fotos de cadastro (helpers/fotos_cadastro.js, também usada nas marcas de produto)
 
 function ligarFotos() {
-    $("#btn_incluir_foto_cliente").on("click", () => $("#foto_cliente_arquivo").trigger("click"));
-    $("#foto_cliente_arquivo").on("change input", async function (e) {
-        // Grava na hora: não conta como alteração pendente do formulário (aviso ao sair)
-        e.stopPropagation();
-        if (e.type !== "change") return;
-        const arquivo = (this.files || [])[0];
-        this.value = "";
-        if (arquivo) await incluirFoto(arquivo);
-    });
-    $("#lista_fotos_cliente").on("click", ".foto-ampliar", async function (e) {
-        e.preventDefault();
-        const f = fotos.find((x) => x.codigo === Number($(this).closest(".foto-produto").data("codigo")));
-        if (!f) return;
-        const url = await urlFoto(f, 0);
-        if (!url) return Swal.fire({ icon: "warning", title: "Foto", text: "Imagem não encontrada." });
-        Swal.fire({ title: escapar(f.descricao || `Foto ${f.seq}`), imageUrl: url, imageAlt: f.descricao || "Foto do cliente", width: "min(900px, 96vw)", confirmButtonText: "Fechar", confirmButtonColor: "#758da6" });
-    });
-    $("#lista_fotos_cliente").on("click", ".foto-editar", async function () {
-        const f = fotos.find((x) => x.codigo === Number($(this).closest(".foto-produto").data("codigo")));
-        const { value, isConfirmed } = await Swal.fire({ title: "Descrição da foto", input: "text", inputValue: f.descricao, inputAttributes: { maxlength: 50 }, showCancelButton: true, confirmButtonText: "Gravar", cancelButtonText: "Cancelar" });
-        if (!isConfirmed) return;
-        aplicarFotos(await api_requisicao("PUT", `/cliente/${cliente}/fotos/${f.codigo}`, { descricao: String(value || "").trim() }), "Não foi possível alterar a foto");
-    });
-    $("#lista_fotos_cliente").on("click", ".foto-remover", async function () {
-        const f = fotos.find((x) => x.codigo === Number($(this).closest(".foto-produto").data("codigo")));
-        if (!(await confirmar("Remover a foto?", f.descricao))) return;
-        aplicarFotos(await api_requisicao("DELETE", `/cliente/${cliente}/fotos/${f.codigo}`), "Não foi possível remover a foto");
+    iniciarFotosCadastro({
+        caminho: `/cliente/${cliente}/fotos`,
+        ids: { lista: "#lista_fotos_cliente", qtd: "#fotos_cliente_qtd", situacao: "#fotos_cliente_situacao", aviso: "#fotos_cliente_aviso", botao: "#btn_incluir_foto_cliente", arquivo: "#foto_cliente_arquivo" },
+        avisoPermissao: () => aviso("fotos"),
+        texto: "Foto do cliente",
     });
 }
 
@@ -442,7 +321,6 @@ export function iniciarArquivos(modo, leitura, idCliente) {
     ligarFotos();
     ligarAnexos();
     ligarProdutos();
-    carregarFotos();
     carregarAnexos();
     carregarProdutos();
 }

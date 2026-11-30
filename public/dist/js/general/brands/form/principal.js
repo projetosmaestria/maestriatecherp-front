@@ -1,11 +1,13 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
+import { iniciarFotosCadastro } from "../../../helpers/fotos_cadastro.js";
 import { escapar } from "../utils/listagem.js";
 import { itensMenu, ligarAcoes } from "../utils/acoes.js";
 
 /*
  * Cadastro de marca (criar, editar e visualizar). Site = NO_SITE (fila das integrações ao gravar, na API);
  * códigos da Wapstore e da VTEX só com a integração ligada (GET /marca/contexto) e só então enviados.
+ * Fotos: seção recolhível comum (helpers/fotos_cadastro.js), gravadas na hora pela API (/marca/:id/fotos).
  */
 
 let alterado = false;
@@ -105,6 +107,13 @@ export function iniciarFormulario(modo) {
             if (!(await carregar())) return;
             ligarAcoes();
             iniciarHistorico({ tabela: "cad_pmar", registroId: $("#id").val() });
+            // Fotos da marca: gravam na hora (também na visualização), conforme a permissão 010.03 conferida na API
+            iniciarFotosCadastro({
+                caminho: `/marca/${$("#id").val()}/fotos`,
+                ids: { lista: "#lista_fotos_marca", qtd: "#fotos_marca_qtd", situacao: "#fotos_marca_situacao", aviso: "#fotos_marca_aviso", botao: "#btn_incluir_foto_marca", arquivo: "#foto_marca_arquivo" },
+                avisoPermissao: () => $("#marca_fotos").attr("data-aviso-fotos") || "",
+                texto: "Foto da marca",
+            });
         }
         if (modo === "view") return;
 
