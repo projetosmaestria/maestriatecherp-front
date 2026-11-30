@@ -74,6 +74,8 @@ $vinculos = function (string $nome, string $rotulo, string $ajuda, bool $comPadr
         . '<div class="ajuda">' . $ajuda . ($comPadrao && !$leitura ? ' Marque a opção padrão em <i class="far fa-dot-circle"></i>.' : '') . '</div>'
         . '</div></div>';
 };
+// Dados adicionais (condições comerciais, CRM, dados pessoais, referências, Serasa...): trechos em $adicionais
+include __DIR__ . '/form_dados_adicionais.php';
 ?>
 
 <div class="content-header">
@@ -99,6 +101,10 @@ $vinculos = function (string $nome, string $rotulo, string $ajuda, bool $comPadr
     <?= bloqueio_permissao('001.15', 'data-aviso-documento') ?>
     <?= bloqueio_permissao('001.35', 'data-aviso-rede') ?>
     <?= bloqueio_permissao('001.06', 'data-aviso-contatos') ?>
+    <?= bloqueio_permissao('001.23', 'data-aviso-avalistas') ?>
+    <?= bloqueio_permissao('001.12', 'data-aviso-descontos') ?>
+    <?= bloqueio_permissao('001.25', 'data-aviso-recadastro') ?>
+    <?= bloqueio_permissao('001.37', 'data-aviso-desconto-financeiro') ?>
     <?= bloqueio_permissao('001.21', 'data-aviso-credito') ?>>
     <div class="container-fluid">
         <form id="form-cliente" novalidate onsubmit="return false">
@@ -179,6 +185,7 @@ $vinculos = function (string $nome, string $rotulo, string $ajuda, bool $comPadr
                         <?= $lista('estrangeiro', 'Estrangeiro', $simNao, 'col-6 col-md-3 col-xl-2') ?>
                         <?= $lista('indicador_presenca', 'Indicador de presença (NF-e)', ['-1' => 'Padrão da empresa', '0' => '0 - Não se aplica', '1' => '1 - Operação presencial', '2' => '2 - Não presencial, pela internet', '3' => '3 - Não presencial, teleatendimento', '4' => '4 - NFC-e com entrega a domicílio', '5' => '5 - Presencial, fora do estabelecimento', '6' => '9 - Não presencial, outros'], 'col-12 col-md-6 col-xl-4') ?>
                         <?= $lista('frete', 'Modalidade do frete', ['' => 'Nenhuma', 'C' => 'Por conta do emitente (CIF)', 'F' => 'Por conta do destinatário (FOB)', 'T' => 'Por conta de terceiros', 'R' => 'Próprio remetente', 'D' => 'Próprio destinatário', 'S' => 'Sem frete'], 'col-12 col-md-6 col-xl-4', 'Sugerida nas vendas e na NF-e deste cliente.') ?>
+                        <?= $adicionais['fiscal'] ?>
                     </div>
                 </div>
             </div>
@@ -230,6 +237,7 @@ $vinculos = function (string $nome, string $rotulo, string $ajuda, bool $comPadr
                                 <input type="text" class="form-control text-lowercase" id="site" name="site" maxlength="50" autocomplete="off" <?= $bloqueio ?>>
                             </div>
                         </div>
+                        <?= $adicionais['contato'] ?>
                     </div>
                 </div>
             </div>
@@ -387,6 +395,8 @@ $vinculos = function (string $nome, string $rotulo, string $ajuda, bool $comPadr
                 </div>
             </div>
 
+            <?= $adicionais['comercial'] ?>
+
             <!-- Cobrança e atividades (recolhidos: pouco usados) -->
             <div class="secoes-recolhiveis mb-3">
                 <div class="card">
@@ -423,7 +433,10 @@ $vinculos = function (string $nome, string $rotulo, string $ajuda, bool $comPadr
                         </div>
                     </div>
                 </div>
+                <?= $this->include('general/clients/form_listas') ?>
             </div>
+
+            <?= $adicionais['recolhiveis'] ?>
 
             <!-- Contatos -->
             <div class="card">
@@ -443,6 +456,8 @@ $vinculos = function (string $nome, string $rotulo, string $ajuda, bool $comPadr
             </div>
 
             <?= $this->include('includes/campo_projuris') ?>
+
+            <?= $this->include('general/clients/form_arquivos') ?>
 
             <?php if ($method != 'create'): ?>
                 <div class="secoes-recolhiveis">

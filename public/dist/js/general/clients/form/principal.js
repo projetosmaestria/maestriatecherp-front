@@ -6,6 +6,9 @@ import { iniciarHistorico } from "../../../helpers/historico.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { escapar, telefoneValido, textoValido } from "../utils/listagem.js";
 import { iniciarCampoProjuris, preencherProjuris, valorProjuris, problemaProjuris } from "../../../helpers/projuris_campo.js";
+import { iniciarListas, preencherListas, coletarListas, validarListas } from "./listas.js";
+import { iniciarArquivos } from "./arquivos.js";
+import { iniciarDadosAdicionais, preencherDadosAdicionais, coletarDadosAdicionais, validarDadosAdicionais } from "./dados_adicionais.js";
 
 let alterado = false;
 let cliente = null;
@@ -439,6 +442,10 @@ function preencher(c) {
     // XKEYchat: "Não receber mensagens por WhatsApp" (respeitado em todos os envios, manuais e automáticos)
     $("#nao_receber_whatsapp").prop("checked", c.nao_receber_whatsapp === "S");
     $("#aviso_nao_receber_whatsapp").toggleClass("d-none", c.nao_receber_whatsapp !== "S");
+    // Sócios, avalistas, especialidades, descontos, inscrições adicionais e transação/série (form/listas.js)
+    preencherListas(c);
+    // Condições comerciais, CRM, dados pessoais, referências, Serasa... (form/dados_adicionais.js)
+    preencherDadosAdicionais(c);
 }
 
 $(document).on("change", "#nao_receber_whatsapp", function () { $("#aviso_nao_receber_whatsapp").toggleClass("d-none", !this.checked); });
@@ -494,6 +501,8 @@ function coletar() {
     const projuris = valorProjuris();
     if (projuris !== undefined) dados.projuris_id = projuris;
     dados.nao_receber_whatsapp = $("#nao_receber_whatsapp").is(":checked") ? "S" : "N";
+    Object.assign(dados, coletarListas());
+    coletarDadosAdicionais(dados, cliente);
     return dados;
 }
 
@@ -510,6 +519,7 @@ function validar() {
     contatos.forEach((c, i) => {
         if (!String(c.nome || "").trim()) pendentes.push({ campo: `.campo-contato[data-indice="${i}"][data-campo="nome"]`, texto: `Nome do contato ${i + 1}` });
     });
+    pendentes.push(...validarListas());
     if (d.janela_inicio && d.janela_fim && d.janela_inicio > d.janela_fim) pendentes.push({ campo: "#janela_inicio", texto: "Janela de entrega: o início é depois do término" });
     if (d.dia_venc_padrao > 31) pendentes.push({ campo: "#dia_venc_padrao", texto: "Dia de vencimento deve ficar entre 0 e 31" });
     if (problemaProjuris()) pendentes.push({ campo: "#projuris_id", texto: problemaProjuris() });
@@ -534,6 +544,7 @@ function validar() {
         if (regras.exigir_rede_grupo && !Number($("#rede_grupo_id").val())) pendentes.push({ campo: "#rede_grupo_id_texto", texto: "Rede/grupo (obrigatória pelos parâmetros)" });
         if (regras.exigir_tabela_preco && !vinculos.tabelas.length) pendentes.push({ campo: "#incluir_tabelas", texto: "Tabela de preço (obrigatória pelos parâmetros)" });
     }
+    validarDadosAdicionais(pendentes);
     if (!pendentes.length) return true;
 
     pendentes.forEach((p) => $(p.campo).addClass("is-invalid"));
@@ -738,11 +749,13 @@ export function iniciarFormulario(modo) {
     $(async function () {
         const leitura = modo === "view";
         await carregarParametros();
+        iniciarDadosAdicionais({ modo, opcoes });
         if (modo !== "create") {
             if (!(await carregar())) return;
             iniciarInformacoes();
             iniciarHistorico({ tabela: "cad_clie", registroId: $("#id").val() });
             iniciarCampoProjuris({ lista: "clientes", modo });
+            iniciarArquivos(modo, leitura, $("#id").val());
         } else {
             // Cliente novo: valores iniciais dos parâmetros (como o desktop)
             $("#pais").val("1058");
@@ -762,6 +775,7 @@ export function iniciarFormulario(modo) {
         desenharContatos(leitura);
         Object.keys(vinculos).forEach((nome) => desenharVinculos(nome, leitura));
         desenharAtividades(leitura);
+        iniciarListas(modo, leitura);
 
         if (leitura) {
             if (cliente.tipo === "J" && !cliente.id_empresa_dest) {
