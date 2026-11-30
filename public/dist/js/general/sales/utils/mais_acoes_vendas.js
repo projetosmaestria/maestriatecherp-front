@@ -7,13 +7,14 @@ import { imprimirComModelo } from "../../../helpers/documentos.js";
 import { abrirGeracaoEtiquetas } from "../../../helpers/etiquetas.js";
 import { abrirAnexos } from "./anexos_venda.js";
 import { abrirAtualizacaoValores } from "./atualizar_valores.js";
+import { laudoTecnico, itensVenda } from "./laudo_vendas.js";
 
 /*
  * Menu "Mais ações" de Vendas > Orçamentos, Ordens de serviço e Pedidos (linha da grid e rodapé da prévia).
  * Primeiro as ações de situação que a listagem já tinha (data-acao, tratadas em listagem_vendas.js); depois as do menu
  * de contexto da consulta de orçamentos/pedidos do SAX desktop (data-acao-venda, tratadas aqui) pela API
- * /pedidos_venda/:id/... (observações, histórico de status, duplicar, destacar, pronta-entrega, aprovado pelo cliente,
- * alterar vendedor, baixar, e-mail), com as permissões do desktop (ORCAMENTOS.pas): destacar 017.43/019.24,
+ * /pedidos_venda/:id/... (produtos, serviços, laudo técnico, observações, histórico de status, duplicar, destacar, pronta-entrega,
+ * aprovado pelo cliente, alterar vendedor, baixar, e-mail), com as permissões do desktop (ORCAMENTOS.pas): destacar 017.43/019.24,
  * pronta-entrega 017.19/019.13, aprovado pelo cliente 017.26, alterar vendedor 019.37 (também no orçamento).
  * Sem a permissão o item aparece e o clique mostra o aviso (data-aviso-<ação> da .tela).
  */
@@ -75,6 +76,11 @@ function grupos(r, tela) {
     if (pedido && ["AI", "AP", "FP"].includes(r.situacao)) acoes.push(["baixar", "fa-check-double", "Baixar pedido"]);
     return [
         ["Consultar", [
+            // Janelas de itens do desktop: produtos em todas as telas; serviços na OS e no pedido
+            ["produtos", "fa-box-open", String(r.tipo) === "3" && !pedido ? "Produtos da OS" : "Produtos"],
+            ...(pedido || tela === "os" ? [["servicos", "fa-tools", String(r.tipo) === "3" && !pedido ? "Serviços da OS" : "Serviços"]] : []),
+            // Laudo técnico (LaudoTecnico.pas): nas ordens de serviço e nos pedidos que vieram de OS
+            ...(String(r.tipo) === "3" ? [["laudo", "fa-clipboard-check", "Laudo técnico e fotos"]] : []),
             ["observacoes", "fa-comment-dots", "Observações e históricos"],
             ["historico-status", "fa-history", "Histórico de status"],
             // Anexos (anexo_pedido do desktop): consultar é livre; incluir/remover pede 017.77 (em aberto) ou 019.38 (pedido)
@@ -430,6 +436,9 @@ export function ligarAcoesVenda({ tela, regras, registro, aoConcluir }) {
         const codigo = $(this).data("codigo");
         const r = registro(codigo);
         switch (acao) {
+            case "produtos": itensVenda(codigo, "produtos"); break;
+            case "servicos": itensVenda(codigo, "servicos"); break;
+            case "laudo": laudoTecnico(codigo, aoConcluir); break;
             case "observacoes": observacoes(codigo, aoConcluir); break;
             case "anexos": abrirAnexos(codigo, aoConcluir); break;
             case "atualizar-valores": abrirAtualizacaoValores([codigo], aoConcluir); break;

@@ -958,6 +958,11 @@ if (!function_exists('permissoes_grupos')) {
                     '84' => ['reajustar contratos', 'Reajustar contratos'],
                     '85' => ['renovar contratos', 'Renovar contratos'],
                     '86' => ['enviar contratos para assinatura eletrônica', 'Enviar contrato para assinatura eletrônica'],
+                    // Janela de produtos e laudo técnico (menu "Mais ações" das listagens)
+                    '17' => ['consultar os produtos de orçamentos e ordens de serviço', 'Produtos do Contrato/Orçamento/O.S.'],
+                    '44' => ['ver o laudo técnico de ordens de serviço', 'Ver Laudo Técnico'],
+                    '45' => ['gravar o laudo técnico de ordens de serviço', 'Gravar Laudo Técnico'],
+                    '46' => ['visualizar o relatório do laudo técnico', 'Visualizar relatório Laudo Técnico'],
                 ],
             ],
             // Vendas > Mapa de carga
@@ -1010,6 +1015,8 @@ if (!function_exists('permissoes_grupos')) {
                     '37' => ['alterar o vendedor de orçamentos e pedidos', 'Altera Vendedor'],
                     '25' => ['cancelar pedidos e contratos de venda', 'Cancelar Pedidos/Serviços/Contratos/Devoluções'],
                     '09' => ['ver contratos e pedidos de outros vendedores', 'Ver Contratos/Pedidos de outros vendedores/técnicos'],
+                    // Desktop: "Produtos do pedido" e "Serviços da O.S./do pedido" usam esta mesma função
+                    '11' => ['consultar os produtos de pedidos e os serviços de ordens de serviço e pedidos', 'Serviços do Contrato/Pedido'],
                 ],
             ],
             // Compras > Pedidos de compra (tela separada dos orçamentos, como a aba Pedidos do desktop)

@@ -1,12 +1,12 @@
 import { api_requisicao } from "../../../helpers/api/requisicao.js";
-import { linkPermitido } from "../../../helpers/permissao.js";
+import { linkPermitido, avisoPermissao } from "../../../helpers/permissao.js";
 import { escapar, moeda, qtd, dataBr, base, rodapePrevia } from "../../../helpers/acoes_registro.js";
 import { menuVenda } from "./mais_acoes_vendas.js";
 
 /*
  * Prévia de orçamento, ordem de serviço ou pedido na listagem de Vendas (painel lateral, helpers/painel_detalhe.js), com
  * os dados de GET /pedidos_venda/:id/resumo: cliente e contato, vendedor, situação e status, valores, principais itens,
- * parcelas, entrega e observações. O rodapé tem Abrir, Editar e o mesmo menu "Mais ações" da linha da grid.
+ * laudo técnico (OS), parcelas, entrega e observações. O rodapé tem Abrir, Editar e o mesmo menu "Mais ações" da linha da grid.
  */
 
 const SITUACOES = {
@@ -69,7 +69,26 @@ function itens(d) {
         <div class="pd-linha"><span><span class="grid-titulo d-block">${escapar(textoValido(s.descricao) || `Serviço ${s.servico}`)}</span>
             <small class="text-muted">${qtd(s.quantidade, 2)} · serviço</small></span><span class="grid-numero">${moeda(s.total)}</span></div>`).join("");
     const resto = [q.itens > d.itens.length ? `${q.itens} produtos no total` : "", q.servicos > d.servicos.length ? `${q.servicos} serviços no total` : ""].filter(Boolean).join(" · ");
-    return `${produtos}${servicos}${resto ? `<div class="grid-subtitulo mt-1">Os de maior valor · ${resto}</div>` : ""}`;
+    // Janelas com todos os itens (menu "Mais ações"); sem a permissão o link mostra o aviso
+    const verTodos = (acao, texto) => {
+        const aviso = avisoPermissao(acao);
+        return `<a href="#" class="small mr-3" ${aviso ? `data-sem-permissao="${escapar(aviso)}"` : `data-acao-venda="${acao}" data-codigo="${escapar(d.codigo)}"`}>${texto}</a>`;
+    };
+    const links = [q.itens ? verTodos("produtos", `Ver os ${q.itens} produto(s)`) : "", q.servicos ? verTodos("servicos", `Ver os ${q.servicos} serviço(s)`) : ""].join("");
+    return `${produtos}${servicos}${resto ? `<div class="grid-subtitulo mt-1">Os de maior valor · ${resto}</div>` : ""}<div class="mt-1">${links}</div>`;
+}
+
+/** Laudo técnico da OS (técnico, data, começo do texto e fotos), com o atalho para a janela do laudo. */
+function laudo(d) {
+    const l = d.laudo;
+    if (l.bloqueado) return bloqueado("Laudo técnico: sem permissão", l.mensagem);
+    const abrir = `<a href="#" class="small" data-acao-venda="laudo" data-codigo="${escapar(d.codigo)}">${l.vazio ? "Preencher o laudo" : "Abrir o laudo e as fotos"}</a>`;
+    if (l.vazio) return `<p class="text-muted mb-1">Sem laudo técnico.</p>${abrir}`;
+    return `${linha("Técnico", escapar(textoValido(l.tecnico)))}
+        ${linha("Data", `${dataBr(l.data)}${l.hora ? ` às ${escapar(l.hora)}` : ""}`)}
+        ${linha("Fotos", l.fotos ? String(l.fotos) : "nenhuma")}
+        ${textoValido(l.descricao) ? `<div class="mt-1" style="white-space:pre-line">${escapar(l.descricao.length >= 400 ? `${l.descricao}…` : l.descricao)}</div>` : ""}
+        <div class="mt-1">${abrir}</div>`;
 }
 
 function parcelas(d) {
@@ -157,6 +176,7 @@ export function desenharResumo(d) {
         </section>
         <section class="pd-secao"><h3>Valores</h3>${valores(d.valores)}</section>
         <section class="pd-secao"><h3>Principais itens</h3>${itens(d)}</section>
+        ${d.laudo ? `<section class="pd-secao"><h3>Laudo técnico</h3>${laudo(d)}</section>` : ""}
         <section class="pd-secao"><h3>Parcelas</h3>${parcelas(d)}</section>
         <section class="pd-secao"><h3>Entrega</h3>${entrega(d)}</section>
         <section class="pd-secao"><h3>Observações</h3>${observacoes(d)}</section>`;

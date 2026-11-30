@@ -566,6 +566,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->post('quotes/email_pdf/(:num)', 'Quotes::emailPdf/$1');
         $routes->get('sales/exportar/(:alpha)', 'Sales::exportar/$1');
         $routes->get('sales/comissao_marketplace/pdf/(:num)', 'Sales::comissaoMarketplacePdf/$1');
+        $routes->get('sales/laudo/pdf/(:num)', 'Sales::laudoPdf/$1');
         $routes->get('quotes/exportar/(:alpha)', 'Quotes::exportar/$1');
         // Vendas > Orçamentos > Relatório personalizado (botão Imprimir do desktop, 017.08)
         $routes->get('quotes/relatorio', 'Quotes::relatorio');
