@@ -251,7 +251,7 @@ if (!function_exists('permissoes_grupos')) {
                     '06' => ['alterar o vencimento de lançamentos de sucata', 'Alterar vencimento'], '08' => ['aceitar lançamentos de sucata', 'Aceitar lançamento']],
             ],
             '489' => [
-                'caminho' => 'Aba Venda e Faturamento &gt; 489 - Canais de Venda Plug4Market',
+                'caminho' => 'Aba Venda e Faturamento &gt; Configurações &gt; 489 - Canais de vendas Plug4Market',
                 'funcoes' => ['01' => ['consultar os canais de venda do Xkey Marketplace', 'Consulta'], '02' => ['incluir canais de venda do Xkey Marketplace', 'Novo'],
                     '03' => ['alterar canais de venda do Xkey Marketplace', 'Alterar'], '04' => ['excluir canais de venda do Xkey Marketplace', 'Excluir']],
             ],
@@ -1355,6 +1355,9 @@ if (!function_exists('permissoes_grupos')) {
                     '68' => ['enviar os dados (produtos, estoque e preços) para a loja Magento 2', 'Sincronizar Dados Magento2'],
                     '69' => ['sincronizar e reprocessar os pedidos da loja Magento 2', 'Sincronizar Pedidos Magento2'],
                     '70' => ['descartar pendências da integração Magento 2', 'Excluir Pendências Magento2'],
+                    '74' => ['enviar os dados (estoque e preços) para a Xkey Marketplace', 'Sincronizar Dados Plug4Market'],
+                    '75' => ['sincronizar os pedidos da Xkey Marketplace', 'Sincronizar Pedidos Plug4Market'],
+                    '76' => ['excluir pendências da integração Xkey Marketplace', 'Excluir Pendências Plug4Market'],
                 ],
             ],
             '146' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 146 - Centros de custo', 'objeto' => 'centros de custo'],

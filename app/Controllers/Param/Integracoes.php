@@ -80,7 +80,7 @@ class Integracoes extends BaseController
                 return is_array($cache['itens'] ?? null) ? $cache['itens'] : [];
             }
             foreach ($dados['data'] as $i) {
-                if (!preg_match('#^[a-z0-9_/]+$#', (string) ($i['tela'] ?? ''))) {
+                if (!preg_match('#^[a-z0-9_/-]+$#', (string) ($i['tela'] ?? ''))) {
                     continue;
                 }
                 $itens[] = [

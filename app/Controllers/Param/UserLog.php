@@ -248,6 +248,10 @@ class UserLog extends BaseController
         'integracao_magento2' => ['nome' => 'Integração Magento 2', 'tela' => 'param/integracoes/magento2/'],
         'integracao_magento2_pagamento' => ['nome' => 'Magento 2: métodos de pagamento', 'tela' => 'param/integracoes/magento2#'],
         'pedido_magento2' => ['nome' => 'Magento 2: pedidos da loja', 'tela' => 'param/integracoes/magento2/pedidos#'],
+        // Xkey Marketplace (Plug4Market): configuração por empresa (registro = empresa) e canais de venda (489)
+        'integracao_plug4market' => ['nome' => 'Integração Xkey Marketplace', 'tela' => 'param/integracoes/xkey-marketplace/'],
+        'canais_vendas_plug4market' => ['nome' => 'Xkey Marketplace: canais de venda', 'tela' => 'param/integracoes/xkey-marketplace#'],
+        'pedido_plug4market' => ['nome' => 'Xkey Marketplace: pedidos', 'tela' => 'param/integracoes/xkey-marketplace/pedidos#'],
         'xkeychat_configuracao' => ['nome' => 'Cobrança automática (XKEYchat)', 'tela' => 'param/integracoes/xkeychat/'],
         'parametros_cobranca_automatica' => ['nome' => 'Regra de cobrança automática', 'tela' => ''],
         'ct_receb_projuris' => ['nome' => 'Vínculo ProJuris do título', 'tela' => 'financial/receipts/view/'],

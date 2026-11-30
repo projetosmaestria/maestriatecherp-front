@@ -2440,7 +2440,7 @@
 			$integracoesMenu = \App\Controllers\Param\Integracoes::itensMenu();
 			?>
 			<?php if ($integracoesMenu): ?>
-				<?php $menu_open = ($controller == "\App\Controllers\Param\Integracoes" && !in_array($method ?? '', ['loja', 'pendencias'], true)) || $controller == "\App\Controllers\Param\Xkeychat"; ?>
+				<?php $menu_open = ($controller == "\App\Controllers\Param\Integracoes" && !in_array($method ?? '', ['loja', 'pendencias'], true)) || $controller == "\App\Controllers\Param\Xkeychat" || $controller == "\App\Controllers\Param\XkeyMarketplace"; ?>
 				<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>" id="menu_integracoes">
 					<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
 						<i class="nav-icon fas fa-plug"></i>
@@ -2452,11 +2452,20 @@
 					<ul class="nav nav-treeview">
 						<?php foreach ($integracoesMenu as $item): ?>
 							<li class="nav-item">
-								<a <?= \App\Controllers\Param\Integracoes::bloqueioItem($item) ?> href="<?= base_url($item['tela']) ?>" class="nav-link <?= ($menu_open && strpos(current_url(), $item['tela']) !== false && ($method ?? '') != 'envios') ? 'active' : '' ?>">
+								<a <?= \App\Controllers\Param\Integracoes::bloqueioItem($item) ?> href="<?= base_url($item['tela']) ?>" class="nav-link <?= ($menu_open && strpos(current_url(), $item['tela']) !== false && !in_array($method ?? '', ['envios', 'pedidos'], true)) ? 'active' : '' ?>">
 									<i class="fas <?= esc($item['icone'], 'attr') ?> nav-icon"></i>
 									<p><?= esc($item['nome']) ?></p>
 								</a>
 							</li>
+							<?php if ($item['chave'] === 'plug4market'): ?>
+								<!-- Xkey Marketplace: pedidos lidos do marketplace (1014.01) -->
+								<li class="nav-item">
+									<a <?= bloqueio_permissao('1014.01') ?> href="<?= base_url('param/integracoes/xkey-marketplace/pedidos') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\XkeyMarketplace" && ($method ?? '') == 'pedidos') ? 'active' : '' ?>">
+										<i class="fas fa-shopping-bag nav-icon"></i>
+										<p>Pedidos do Xkey Marketplace</p>
+									</a>
+								</li>
+							<?php endif ?>
 							<?php if ($item['chave'] === 'xkeychat'): ?>
 								<!-- XKEYchat: fila e histórico dos envios de WhatsApp (1032.01) -->
 								<li class="nav-item">

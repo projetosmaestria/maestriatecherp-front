@@ -1015,6 +1015,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('integracoes/magento2/pedidos', 'Magento2::pedidos');
         $routes->get('integracoes/magento2/pedidos/exportar/(:alpha)', 'Magento2::exportar/$1');
         $routes->get('integracoes/magento2/(:num)', 'Magento2::index/$1');
+        // Integrações > Xkey Marketplace (hub Plug4Market): configuração por empresa, canais de venda e log
+        $routes->get('integracoes/xkey-marketplace', 'XkeyMarketplace::index');
+        $routes->get('integracoes/xkey-marketplace/pedidos', 'XkeyMarketplace::pedidos');
+        $routes->get('integracoes/xkey-marketplace/pedidos/exportar/(:alpha)', 'XkeyMarketplace::exportar/$1');
+        $routes->get('integracoes/xkey-marketplace/(:num)', 'XkeyMarketplace::index/$1');
     });
 
     $routes->group('ppcp', ["namespace" => "App\Controllers\Ppcp"], function($routes) {
