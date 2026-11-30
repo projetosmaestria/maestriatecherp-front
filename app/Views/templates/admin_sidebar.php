@@ -2192,10 +2192,10 @@
 					['Repasse personalizado', 'fa-file-invoice-dollar', 'realty/custom_transfers', '457.01', '\App\Controllers\Realty\Custom_transfers'],
 				]],
 				['Imposto de renda', 'fa-landmark', [
-					['Consulta imposto de renda', 'fa-search-dollar'],
+					['Consulta imposto de renda', 'fa-search-dollar', 'realty/income_tax_orders', '458.01', '\App\Controllers\Realty\Income_tax_orders'],
 					['Consulta Dimob', 'fa-search'],
 					['Dimob', 'fa-file-export'],
-					['Informe de rendimentos', 'fa-file-invoice'],
+					['Informe de rendimentos', 'fa-file-invoice', 'realty/income_reports', '462.01', '\App\Controllers\Realty\Income_reports'],
 				]],
 				['Parâmetros gerais', 'fa-sliders-h', [
 					['Parâmetros gerais', 'fa-cog'],
