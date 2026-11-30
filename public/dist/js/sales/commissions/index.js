@@ -7,6 +7,7 @@ import { abrirExportacao } from "../../helpers/exportacao.js";
 import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
 import { buscarColaborador, textoColaborador } from "../../helpers/buscas/colaborador.js";
 import { escapar } from "../../helpers/acoes_registro.js";
+import { avisoPermissao } from "../../helpers/permissao.js";
 import { carregarResumo, desenharResumo } from "./utils/detalhe.js";
 import { ligarAcoesComissao, abrirFaturamento, lembrada } from "./utils/acoes.js";
 import { executarAcao } from "./utils/lote.js";
@@ -281,10 +282,12 @@ $(async function () {
     });
     $("#btnGerarPagamento").on("click", () => executarAcao("pagar", selecionadas(), contexto));
 
-    // Exporta todos os registros com os filtros e a ordem atuais da grid
-    $(".btn-exportar").on("click", function (e) {
+    // Exporta todos os registros com os filtros e a ordem atuais da grid (PDF e planilha passam antes pelas opções)
+    $(".btn-exportar").on("click", async function (e) {
         e.preventDefault();
         const formato = $(this).data("formato");
+        const opcoes = await opcoesExportacao(formato);
+        if (!opcoes) return;
         const [coluna, direcao] = tabela.order()[0] || [1, "asc"];
         const filtros = lerFiltros();
         const nomes = {};
@@ -293,10 +296,103 @@ $(async function () {
         if (filtros.avancado) nomes.avancado_texto = filtroAvancado.descricao();
         // Planilha e CSV saem com as colunas e a ordem da grid do usuário; o PDF é o relatório agrupado por vendedor
         nomes.colunas = colunasGrid.atuais.join(",");
-        const params = new URLSearchParams({ ...filtros, ...nomes, ordem: ordenacao[coluna] || "data_cadastro", direcao });
+        const params = new URLSearchParams({ ...filtros, ...nomes, ...opcoes, ordem: ordenacao[coluna] || "data_cadastro", direcao });
         const url = `${window.base_url || ""}/sales/commissions/exportar/${formato}?${params}`;
         abrirExportacao({ url, formato, tabela, titulo: "Comissões" });
     });
 
     $("#filtro_texto").trigger("focus");
 });
+
+/*
+ * Opções do relatório em PDF e da planilha (como o Relatório de comissões do SAX desktop): produtos e serviços de cada
+ * comissão (072.06 com os dados restritos; na planilha, a aba "Itens") e, com eles, a regra de comissão de hoje em cada
+ * item ("Exibir regra" do desktop, calculada pela API), uma página por vendedor e a coluna da parcela
+ * (só PDF), clientes de atacado ou de varejo e "Contas a receber do vendedor" (títulos dos clientes com o CPF do
+ * vendedor, com a situação e os períodos do desktop; 072.04 + 102.01: sem elas a opção aparece e avisa). O CSV sai
+ * direto. Devolve os parâmetros ou null (cancelado).
+ */
+async function opcoesExportacao(formato) {
+    if (formato === "csv") return {};
+    const itens = String($(".tela").data("itens-relatorio")) === "1";
+    const pdf = formato === "pdf";
+    const avisoReceber = avisoPermissao("contas_receber");
+    const periodo = (campo, rotulo) => `<div class="form-row">
+        <div class="col-6 form-group mb-2"><label for="ex_${campo}_inicio" class="small mb-0">${rotulo} de</label><input type="date" class="form-control" id="ex_${campo}_inicio"></div>
+        <div class="col-6 form-group mb-2"><label for="ex_${campo}_fim" class="small mb-0">até</label><input type="date" class="form-control" id="ex_${campo}_fim"></div>
+    </div>`;
+    const caixa = (id, texto, marcado, ajuda = "") => `<div class="custom-control custom-checkbox mb-2">
+        <input type="checkbox" class="custom-control-input" id="${id}" ${marcado ? "checked" : ""}>
+        <label class="custom-control-label" for="${id}">${texto}</label>${ajuda ? `<div class="ajuda mt-0">${ajuda}</div>` : ""}</div>`;
+    const r = await Swal.fire({
+        title: pdf ? "Relatório de comissões" : "Planilha das comissões",
+        html: `<div class="text-left">
+            ${itens ? caixa("ex_itens", pdf ? "Listar os produtos e serviços de cada comissão" : "Incluir a aba \"Itens\" (produtos e serviços de cada comissão)", pdf) : ""}
+            ${itens ? `<div id="ex_regra_bloco" class="ml-4">${caixa("ex_regra", "Exibir a regra de comissão de hoje em cada item", false, "A regra e o % que o cálculo aplica hoje (como o Gerador de comissões), ao lado do que está gravado. Deixa o relatório mais lento.")}</div>` : ""}
+            ${pdf ? caixa("ex_pagina", "Uma página por vendedor", false) : ""}
+            ${pdf ? caixa("ex_parcela", "Mostrar o nº da parcela", true) : ""}
+            <label for="ex_atacado" class="mt-1">Clientes</label>
+            <select id="ex_atacado" class="form-control">
+                <option value="">Atacado e varejo</option><option value="A">Só atacado</option><option value="V">Só varejo</option>
+            </select>
+            <p class="ajuda">Vale junto com os filtros da tela. Atacado ou varejo é o que está no cadastro do cliente.</p>
+            ${caixa("ex_receber", "Contas a receber do vendedor", false, "Títulos a receber dos clientes com o mesmo CPF do vendedor, depois das comissões de cada um.")}
+            <div id="ex_receber_opcoes" class="d-none">
+                <label for="ex_receber_situacao">Situação dos títulos</label>
+                <select id="ex_receber_situacao" class="form-control mb-2">
+                    <option value="pendentes">Pendentes</option><option value="recebidos">Recebidos</option><option value="perdidos">Perdidos</option>
+                    <option value="caucao">Caução</option><option value="cartorio">Cartório</option><option value="todos">Todos</option>
+                </select>
+                ${periodo("lancamento", "Lançamento")}${periodo("vencimento", "Vencimento")}${periodo("recebimento", "Recebimento")}
+            </div>
+        </div>`,
+        didOpen: () => {
+            // A regra vale só com os itens listados
+            const regraConformeItens = () => {
+                const com = $("#ex_itens").is(":checked");
+                $("#ex_regra").prop("disabled", !com);
+                if (!com) $("#ex_regra").prop("checked", false);
+            };
+            $("#ex_itens").on("change", regraConformeItens);
+            regraConformeItens();
+            $("#ex_receber").on("change", function () {
+                $("#ex_receber_opcoes").toggleClass("d-none", !this.checked);
+                // Sem a 072.04 ou a 102.01 a opção continua visível: marcar mostra o aviso com o caminho da liberação
+                if (this.checked && avisoReceber) Swal.showValidationMessage(`<div class="text-left small"><b>Acesso Negado.</b> ${avisoReceber}</div>`);
+                else Swal.resetValidationMessage();
+            });
+        },
+        showCancelButton: true, confirmButtonText: pdf ? "Gerar o relatório" : "Gerar a planilha", cancelButtonText: "Cancelar",
+        confirmButtonColor: "#375265", focusConfirm: true,
+        preConfirm: () => {
+            const o = {};
+            if (itens && $("#ex_itens").is(":checked")) o.com_itens = "1";
+            if (itens && $("#ex_itens").is(":checked") && $("#ex_regra").is(":checked")) o.exibir_regra = "1";
+            if (pdf && $("#ex_pagina").is(":checked")) o.pagina_vendedor = "1";
+            if (pdf) o.mostrar_parcela = $("#ex_parcela").is(":checked") ? "1" : "0";
+            const av = $("#ex_atacado").val();
+            if (av) o.atacado_varejo = av;
+            if ($("#ex_receber").is(":checked")) {
+                if (avisoReceber) {
+                    Swal.showValidationMessage(`<div class="text-left small"><b>Acesso Negado.</b> ${avisoReceber}</div>`);
+                    return false;
+                }
+                o.contas_receber = "1";
+                o.receber_situacao = $("#ex_receber_situacao").val();
+                for (const campo of ["lancamento", "vencimento", "recebimento"]) {
+                    const ini = $(`#ex_${campo}_inicio`).val();
+                    const fim = $(`#ex_${campo}_fim`).val();
+                    if (ini && fim && ini > fim) {
+                        Swal.showValidationMessage(`Contas a receber: a data inicial do ${campo} é depois da final.`);
+                        $(`#ex_${campo}_inicio`).trigger("focus");
+                        return false;
+                    }
+                    if (ini) o[`receber_${campo}_inicio`] = ini;
+                    if (fim) o[`receber_${campo}_fim`] = fim;
+                }
+            }
+            return o;
+        },
+    });
+    return r.isConfirmed ? r.value : null;
+}

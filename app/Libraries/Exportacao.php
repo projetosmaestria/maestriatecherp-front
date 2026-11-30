@@ -73,37 +73,45 @@ class Exportacao
      */
     public function xlsx(string $arquivo, string $titulo, array $linhas, string $filtros = '', array $colunasTexto = [], string $congelar = 'B2')
     {
+        return $this->xlsxAbas($arquivo, $titulo, [$titulo => ['linhas' => $linhas, 'texto' => $colunasTexto, 'congelar' => $congelar]], $filtros);
+    }
+
+    /**
+     * Planilha com mais de uma aba no mesmo padrão do xlsx() (cabeçalho, filtro automático, painel congelado).
+     * $abas: [título da aba => ['linhas' => [...], 'texto' => [colunas texto], 'congelar' => 'B2']], na ordem.
+     */
+    public function xlsxAbas(string $arquivo, string $titulo, array $abas, string $filtros = '')
+    {
         $planilha = new Spreadsheet();
         $planilha->getProperties()->setTitle($titulo)->setDescription($filtros ? 'Filtros: ' . $filtros : '');
-        $aba = $planilha->getActiveSheet()->setTitle(mb_substr($titulo, 0, 31));
-
-        foreach ($linhas as $i => $linha) {
-            foreach (array_values($linha) as $j => $valor) {
-                $celula = [$j + 1, $i + 1];
-                if ($i > 0 && in_array($j + 1, $colunasTexto, true)) {
-                    $aba->setCellValueExplicit($celula, (string) $valor, DataType::TYPE_STRING);
-                } else {
-                    $aba->setCellValue($celula, $valor);
+        $primeira = true;
+        foreach ($abas as $nome => $dados) {
+            $aba = $primeira ? $planilha->getActiveSheet() : $planilha->createSheet();
+            $primeira = false;
+            $aba->setTitle(mb_substr((string) $nome, 0, 31));
+            $linhas = $dados['linhas'] ?? [];
+            $colunasTexto = $dados['texto'] ?? [];
+            foreach ($linhas as $i => $linha) {
+                foreach (array_values($linha) as $j => $valor) {
+                    $celula = [$j + 1, $i + 1];
+                    if ($i > 0 && in_array($j + 1, $colunasTexto, true)) {
+                        $aba->setCellValueExplicit($celula, (string) $valor, DataType::TYPE_STRING);
+                    } else {
+                        $aba->setCellValue($celula, $valor);
+                    }
                 }
             }
+            $ultimaColuna = $aba->getHighestColumn();
+            $aba->getStyle("A1:{$ultimaColuna}1")->getFont()->setBold(true)->getColor()->setRGB('FFFFFF');
+            $aba->getStyle("A1:{$ultimaColuna}1")->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('3D5170');
+            $aba->setAutoFilter("A1:{$ultimaColuna}" . max(count($linhas), 1));
+            $aba->freezePane($dados['congelar'] ?? 'B2');
+            foreach (range(1, count($linhas[0] ?? [1])) as $coluna) {
+                $aba->getColumnDimensionByColumn($coluna)->setAutoSize(true);
+            }
         }
-
-        $ultimaColuna = $aba->getHighestColumn();
-        $aba->getStyle("A1:{$ultimaColuna}1")->getFont()->setBold(true)->getColor()->setRGB('FFFFFF');
-        $aba->getStyle("A1:{$ultimaColuna}1")->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('3D5170');
-        $aba->setAutoFilter("A1:{$ultimaColuna}" . max(count($linhas), 1));
-        $aba->freezePane($congelar);
-        foreach (range(1, count($linhas[0] ?? [1])) as $coluna) {
-            $aba->getColumnDimensionByColumn($coluna)->setAutoSize(true);
-        }
-
-        $saida = fopen('php://temp', 'r+');
-        (new Xlsx($planilha))->save($saida);
-        rewind($saida);
-        $conteudo = stream_get_contents($saida);
-        fclose($saida);
-
-        return $this->entregar($arquivo . '.xlsx', $conteudo, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        $planilha->setActiveSheetIndex(0);
+        return $this->planilha($arquivo, $planilha);
     }
 
     /**

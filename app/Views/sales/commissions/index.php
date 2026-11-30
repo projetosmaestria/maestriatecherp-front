@@ -50,14 +50,18 @@
 $avisosAcoes = [
     'liberar' => ['072.03', '072.04'], 'bloquear' => ['072.03', '072.04'], 'ajustar' => ['072.03', '072.04'],
     'pagar' => '072.03', 'estornar' => ['072.03', '115.04'],
+    // Comissões por item: ver exige os dados restritos; gravar, também a 072.03
+    'itens' => '072.04', 'itens_gravar' => ['072.03', '072.04'],
     'faturamento' => '033.01', 'receber' => '102.01', 'pagar_titulo' => '115.01',
+    // Opção "Contas a receber do vendedor" do relatório e da planilha: dados restritos e consultar o contas a receber
+    'contas_receber' => ['072.04', '102.01'],
 ];
 $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bloqueio_permissao($codigos, 'data-aviso-' . $acao), array_keys($avisosAcoes), $avisosAcoes)));
 $hoje = date('Y-m-d');
 ?>
 <div class="content tela" <?= $atributosAvisos ?>
     data-restritos="<?= $restritos ? 1 : 0 ?>" data-base-efetiva="<?= $base_efetiva ? 1 : 0 ?>" data-outros-vendedores="<?= $outros_vendedores ? 1 : 0 ?>"
-    data-historico="<?= has_permission('065.01') ? 1 : 0 ?>" data-usuario="<?= (int) $usuario['codigo'] ?>" data-usuario-nome="<?= esc($usuario['nome'], 'attr') ?>"
+    data-historico="<?= has_permission('065.01') ? 1 : 0 ?>" data-itens-relatorio="<?= !empty($itens_relatorio) ? 1 : 0 ?>" data-usuario="<?= (int) $usuario['codigo'] ?>" data-usuario-nome="<?= esc($usuario['nome'], 'attr') ?>"
     data-aviso-vendedor="<?= $outros_vendedores ? '' : esc(aviso_permissao('072.02'), 'attr') ?>" data-hoje="<?= $hoje ?>">
     <div class="container-fluid">
         <section class="card tn-card-filtros" aria-label="Filtros">

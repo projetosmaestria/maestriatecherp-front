@@ -7,7 +7,8 @@ import { selos, textoFaturamento, nomeCliente } from "./listagem.js";
 /*
  * Prévia da comissão na listagem (painel lateral, helpers/painel_detalhe.js), com GET /comissao_gerenciador/:id/resumo:
  * a comissão (base, %, valor, liberação, pagamento), o faturamento (bloqueado sem 072.04), o título a receber (comissão
- * por parcela), os itens que formaram a comissão (comis_ger; total só com 072.07) e os títulos a pagar do pagamento.
+ * por parcela), os itens que formaram a comissão (do faturamento ou do pedido; total só com 072.07; botão "Editar itens",
+ * utils/itens.js) e os títulos a pagar do pagamento.
  */
 
 export async function carregarResumo(codigo) {
@@ -69,16 +70,24 @@ function secaoTituloReceber(t) {
         </section>`;
 }
 
-function secaoItens(itens) {
+function secaoItens(itens, c) {
     if (!itens) return "";
     if (itens.bloqueado) return `<section class="pd-secao"><h3>Itens da comissão</h3>${bloqueado("Itens: dados restritos", itens.bloqueado)}</section>`;
     const lista = itens.lista || [];
-    const vazio = itens.origem === "pedido"
-        ? "Comissão calculada sobre o pedido: o detalhe por item do pedido ainda não aparece no SAX Web."
-        : "Nenhum item de comissão registrado para este faturamento.";
-    const linhas = lista.map((i) => `<tr><td>${escapar(i.descricao || i.item || "")}<div class="grid-subtitulo">${escapar(i.tipo || "")}${i.item ? ` · ${escapar(i.item)}` : ""}${i.quantidade !== null ? ` · ${qtd(i.quantidade)}` : ""}${itens.total_visivel && i.total !== null ? ` · total ${moeda(i.total)}` : ""}</div></td>
-        <td class="text-right grid-numero">${moeda(i.base)}</td><td class="text-right grid-numero">${pct(i.percentual)}</td><td class="text-right">${valorCor(i.comissao)}</td></tr>`);
-    return `<section class="pd-secao"><h3>Itens da comissão <small class="text-muted">· ${lista.length}</small></h3>${tabela([["Item"], ["Base", 1], ["%", 1], ["Comissão", 1]], linhas, vazio)}</section>`;
+    const vazio = "Nenhum item de comissão registrado para este faturamento.";
+    // Um item por linha (sem tabela: o painel é estreito): descrição e detalhes à esquerda, que quebram em várias linhas;
+    // a comissão sempre inteira à direita, com o % embaixo (.pd-linha-item em telas.css); a base fica nos detalhes
+    const linhas = lista.map((i) => `<div class="pd-linha pd-linha-item">
+        <span>${escapar(i.descricao || i.item || "")}<div class="grid-subtitulo">${escapar(i.tipo || "")}${i.item ? ` · ${escapar(i.item)}` : ""}${i.pedido ? ` · pedido ${escapar(i.pedido)}` : ""}${i.quantidade !== null ? ` · qtd. ${qtd(i.quantidade)}` : ""} · base ${moeda(i.base)}${itens.total_visivel && i.total !== null ? ` · total ${moeda(i.total)}` : ""}</div></span>
+        <span class="text-right">${valorCor(i.comissao)}<div class="grid-subtitulo grid-numero">${pct(i.percentual)}</div></span>
+    </div>`);
+    // Comissões por item: editar (sem pagamento) ou só ver; sem a permissão, o clique mostra o aviso
+    const pago = c && c.selos && c.selos.paga;
+    const aviso = avisoPermissao("itens");
+    const botao = c ? `<button type="button" class="btn btn-sm btn-outline-secondary ml-auto" ${aviso ? `data-sem-permissao="${escapar(aviso)}"` : `data-acao-comissao="itens" data-codigo="${escapar(c.codigo)}"`}><i class="fas ${pago ? "fa-list-ol" : "fa-pen"} mr-1"></i>${pago ? "Ver itens" : "Editar itens"}</button>` : "";
+    const origem = itens.origem === "pedido" ? ' <span class="badge badge-info ml-1">sobre o pedido</span>' : "";
+    // Título e botão na mesma linha (sem float: o primeiro item não fica espremido ao lado do botão)
+    return `<section class="pd-secao"><h3 class="d-flex align-items-center flex-wrap">Itens da comissão <small class="text-muted ml-1">· ${lista.length}</small>${origem}${botao}</h3>${linhas.length ? `<div class="pd-itens-comissao">${linhas.join("")}</div>` : `<p class="text-muted mb-0">${vazio}</p>`}</section>`;
 }
 
 function secaoTitulosPagar(d) {
@@ -108,7 +117,7 @@ export function desenharResumo(d) {
         <section class="pd-secao"><h3>Comissão</h3>${secaoComissao(c)}</section>
         <section class="pd-secao"><h3>Faturamento</h3>${secaoFaturamento(d)}</section>
         ${secaoTituloReceber(d.titulo_receber)}
-        ${secaoItens(d.itens)}
+        ${secaoItens(d.itens, c)}
         ${secaoTitulosPagar(d)}
         ${temHistorico ? `<section class="pd-secao"><button type="button" class="btn btn-sm btn-outline-secondary" data-acao-comissao="historico" data-codigo="${escapar(c.codigo)}"><i class="fas fa-history mr-1"></i>Histórico de alterações</button></section>` : ""}`;
 
