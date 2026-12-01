@@ -494,16 +494,13 @@ $(async function () {
                 }
             }
         } catch (error) {
-            console.error("Erro ao processar Open Finance:", error);
-            // A API confere a permissão Alterar (122.03) e devolve o caminho para liberar
-            if (error.status === 403) {
+            console.error("Erro ao processar Open Finance:", error, error.response?.details || null);
+            // A API confere a permissão Alterar (122.03) e devolve o caminho para liberar (sem details.etapa do provedor)
+            if (error.status === 403 && !error.response?.details?.etapa) {
                 avisarErroApi({ status: 403, mensagem: error.message }, "Open Finance");
                 return;
             }
-            let msg = error.response?.message || error.message || "Não foi possível conectar com o serviço do Open Finance.";
-            if (typeof msg === "string" && (msg.trim().startsWith("<") || msg.includes("<html"))) {
-                msg = "Não foi possível conectar com o serviço da TecnoSpeed (HTTP 403 Forbidden). Verifique a liberação de IP na whitelist da TecnoSpeed.";
-            }
+            const msg = error.response?.message || error.message || "Não foi possível conectar com o serviço do Open Finance.";
             if (typeof Swal !== "undefined") {
                 Swal.fire({
                     icon: "error",
