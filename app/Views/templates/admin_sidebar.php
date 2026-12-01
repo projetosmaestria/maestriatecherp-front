@@ -1678,6 +1678,12 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a <?= bloqueio_permissao('113.01') ?> href="<?= base_url('financial/collection_remittance') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Collection_remittance") ? 'active' : '' ?>">
+							<i class="fas fa-exchange-alt nav-icon"></i>
+							<p>Remessas de cobrança</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a <?= bloqueio_permissao('110.01') ?> href="<?= base_url('financial/collection_letters') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Collection_letters") ? 'active' : '' ?>">
 							<i class="fas fa-file-signature nav-icon"></i>
 							<p>Modelos de carta de cobrança</p>

@@ -702,6 +702,12 @@ if (!function_exists('permissoes_grupos')) {
                     '05' => ['configurar o convênio de cobrança registrada', 'Configurar o convênio'],
                 ],
             ],
+            // Financeiro > Recebimentos > Remessas de cobrança: importar o retorno CNAB da cobrança registrada (desktop: Processamento de arquivos de retorno)
+            '145' => [
+                'caminho' => 'Aba Financeiro &gt; Recebimentos &gt; Cobrança &gt; 145 - Processamento de arquivos de retorno',
+                'objeto' => 'retornos de cobrança',
+                'funcoes' => ['01' => ['importar e consultar os arquivos de retorno da cobrança', 'Acessar']],
+            ],
             // Financeiro > Recebimentos > Links de pagamento (o desktop abre a consulta sem permissão)
             '1027' => [
                 'caminho' => 'Aba Financeiro &gt; Recebimentos &gt; 1027 - Links de pagamento',
