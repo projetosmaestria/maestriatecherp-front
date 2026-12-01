@@ -384,6 +384,12 @@ if (!function_exists('permissoes_grupos')) {
                     '04' => ['gerar o movimento Dimob/informe de rendimentos e corrigir as ligações', 'Gerar Mvto Dimob'],
                 ],
             ],
+            // Imobiliária > Parâmetros gerais (no desktop: Parâmetros Gerais > 460 - Parâmetros): consultar e gravar
+            '460' => [
+                'caminho' => 'Aba Imobiliária &gt; Parâmetros Gerais &gt; 460 - Parâmetros',
+                'objeto' => 'os parâmetros gerais da imobiliária',
+                'funcoes' => ['01' => ['consultar e alterar os parâmetros gerais da imobiliária', 'Acessar']],
+            ],
             // Imobiliária > Imposto de renda > Informe de rendimentos (no desktop: Imposto de Renda > 462 - Informe de Rendimentos)
             '462' => [
                 'caminho' => 'Aba Imobiliária &gt; Imposto de Renda &gt; 462 - Informe de Rendimentos',

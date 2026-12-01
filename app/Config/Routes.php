@@ -1252,6 +1252,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('property_receipts/exportar/(:alpha)', 'Property_receipts::exportar/$1');
         $routes->get('rent_movement', 'Rent_movement::index');
         $routes->get('rent_movement/exportar/(:alpha)', 'Rent_movement::exportar/$1');
+        $routes->get('general_parameters', 'General_parameters::index');
         $routes->get('custom_transfers', 'Custom_transfers::index');
         $routes->get('custom_transfers/create', 'Custom_transfers::create');
         $routes->get('custom_transfers/edit/(:num)', 'Custom_transfers::edit/$1');
