@@ -2230,7 +2230,7 @@
 				]],
 				['Relatórios gerenciais', 'fa-chart-bar', [
 					['Recebimentos por imóvel', 'fa-file-alt', 'realty/property_receipts', '457.01', '\App\Controllers\Realty\Property_receipts'],
-					['Movimento de aluguel por período', 'fa-file-alt'],
+					['Movimento de aluguel por período', 'fa-file-alt', 'realty/rent_movement', '457.01', '\App\Controllers\Realty\Rent_movement'],
 					['Repasse personalizado', 'fa-file-invoice-dollar', 'realty/custom_transfers', '457.01', '\App\Controllers\Realty\Custom_transfers'],
 				]],
 				['Imposto de renda', 'fa-landmark', [

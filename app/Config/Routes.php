@@ -1237,6 +1237,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->post('owner_receipt_report/enviar/(:num)', 'Owner_receipt_report::enviar/$1');
         $routes->get('property_receipts', 'Property_receipts::index');
         $routes->get('property_receipts/exportar/(:alpha)', 'Property_receipts::exportar/$1');
+        $routes->get('rent_movement', 'Rent_movement::index');
+        $routes->get('rent_movement/exportar/(:alpha)', 'Rent_movement::exportar/$1');
         $routes->get('custom_transfers', 'Custom_transfers::index');
         $routes->get('custom_transfers/create', 'Custom_transfers::create');
         $routes->get('custom_transfers/edit/(:num)', 'Custom_transfers::edit/$1');
