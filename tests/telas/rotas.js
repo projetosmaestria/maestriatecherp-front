@@ -184,6 +184,7 @@ const ROTAS = [
   { rota: 'realty/transfer_orders', modulo: 8, nome: 'Ordens de faturamento de repasse' },
   { rota: 'realty/owner_receipts', modulo: 8, nome: 'Recibos do proprietário' },
   { rota: 'realty/custom_transfers', modulo: 8, nome: 'Repasse personalizado' },
+  { rota: 'realty/general_parameters', modulo: 8, nome: 'Parâmetros gerais da Imobiliária' },
   { rota: 'realty/property_receipts', modulo: 8, nome: 'Recebimentos por imóvel' },
   { rota: 'realty/income_tax_orders', modulo: 8, nome: 'Consulta imposto de renda' },
   { rota: 'realty/dimob', modulo: 8, nome: 'Consulta Dimob' },

@@ -2240,7 +2240,7 @@
 					['Informe de rendimentos', 'fa-file-invoice', 'realty/income_reports', '462.01', '\App\Controllers\Realty\Income_reports'],
 				]],
 				['Parâmetros gerais', 'fa-sliders-h', [
-					['Parâmetros gerais', 'fa-cog'],
+					['Parâmetros gerais', 'fa-cog', 'realty/general_parameters', '460.01', '\App\Controllers\Realty\General_parameters'],
 				]],
 				['Auditoria', 'fa-clipboard-check', [
 					['Auditoria locação', 'fa-user-check'],

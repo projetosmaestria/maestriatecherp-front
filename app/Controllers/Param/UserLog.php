@@ -153,6 +153,8 @@ class UserLog extends BaseController
         'locacoes' => ['nome' => 'Contratos de locação (Imobiliária)', 'tela' => 'realty/leases/view/'],
         'locacao_extras' => ['nome' => 'Lançamentos extras da locação (Imobiliária)', 'tela' => 'realty/lease_extras/view/'],
         'locacao_faturloja' => ['nome' => 'Faturamento de loja (Imobiliária)', 'tela' => 'realty/store_billings/view/'],
+        // Código do registro = a empresa (filial); a tela abre na empresa escolhida
+        'contabil_param_imobiliaria' => ['nome' => 'Parâmetros gerais da Imobiliária (por empresa)', 'tela' => 'realty/general_parameters?filial='],
         'ordens_locacao_parcelas' => ['nome' => 'Ordens de aluguel (Imobiliária)', 'tela' => 'realty/lease_orders/view/'],
         'ordens_contrato_adm' => ['nome' => 'Ordens de repasse (Imobiliária)', 'tela' => 'realty/transfer_orders/view/'],
         'contrato_adm_ct_pagar' => ['nome' => 'Recibos do proprietário (Imobiliária)', 'tela' => null],

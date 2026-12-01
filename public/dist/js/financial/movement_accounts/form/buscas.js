@@ -1,5 +1,6 @@
 import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { configBuscaFornecedor, nomeFornecedor } from "../../../helpers/buscas/fornecedor.js";
+import { configBuscaContaContabil, textoContaContabil, configBuscaHistoricoContabil } from "../../../helpers/buscas/contabil.js";
 
 const textoValido = (t) => (/[\p{L}\p{N}]/u.test(String(t ?? "")) ? String(t).trim() : "");
 
@@ -107,21 +108,10 @@ const BUSCAS_CONCILIADORA = {
     },
 };
 
-// Contabilidade (rotas próprias do cadastro de contas movimento na API)
+// Contabilidade: as buscas compartilhadas de conta e histórico contábil (helpers/buscas/contabil.js)
 const BUSCAS_CONTABEIS = {
-    conta_contabil: {
-        titulo: "Conta contábil", endpoint: "/contas_movimento/busca/conta_contabil", placeholder: "Nome, código contábil ou reduzido",
-        item: (r) => ({
-            codigo: r.codigo, titulo: r.nome, subtitulo: r.cod_contabil || "",
-            detalhes: [{ icone: "fa-hashtag", texto: `Reduzido ${r.codigo}` }, { icone: "fa-link", texto: r.cod_relacional && r.cod_relacional !== "0" ? `Ext. ${r.cod_relacional}` : "" }],
-        }),
-        nome: (r) => [r.cod_contabil, r.nome].filter(Boolean).join(" "),
-    },
-    historico: {
-        titulo: "Histórico contábil", endpoint: "/contas_movimento/busca/historico_contabil", placeholder: "Descrição ou código",
-        item: (r) => ({ codigo: r.codigo, titulo: r.nome, detalhes: [{ icone: "fa-link", texto: r.cod_relacional && r.cod_relacional !== "0" ? `Ext. ${r.cod_relacional}` : "" }] }),
-        nome: (r) => r.nome,
-    },
+    conta_contabil: { ...configBuscaContaContabil(), nome: textoContaContabil },
+    historico: { ...configBuscaHistoricoContabil(), nome: (r) => r.nome },
 };
 
 function buscaDoCampo(campo) {
