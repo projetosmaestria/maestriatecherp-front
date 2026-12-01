@@ -475,6 +475,15 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('load_maps/imprimir/(:num)', 'Load_maps::imprimir/$1');
         $routes->get('load_maps/relatorio', 'Load_maps::relatorio');
         $routes->get('load_maps/exportar/(:alpha)', 'Load_maps::exportar/$1');
+        // Venda e Faturamento > Faturamento > Expedição (TForm_Expedicoes do desktop; general/expedition é a das entregas do responsável)
+        $routes->get('expeditions', 'Expeditions::index');
+        $routes->get('expeditions/create', 'Expeditions::create');
+        $routes->get('expeditions/edit/(:num)', 'Expeditions::edit/$1');
+        $routes->get('expeditions/view/(:num)', 'Expeditions::view/$1');
+        $routes->get('expeditions/imprimir/(:num)', 'Expeditions::imprimir/$1');
+        $routes->get('expeditions/roteirizacao/(:num)', 'Expeditions::roteirizacao/$1');
+        $routes->get('expeditions/relatorio/(:alpha)', 'Expeditions::relatorio/$1');
+        $routes->get('expeditions/exportar/(:alpha)', 'Expeditions::exportar/$1');
         // Vendas > Notas Fiscais Qive (TFrmPesquisaNFeQive do desktop)
         $routes->get('qive_invoices', 'Qive_invoices::index');
         $routes->get('qive_invoices/danfe', 'Qive_invoices::danfe');
@@ -1237,6 +1246,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->post('owner_receipt_report/enviar/(:num)', 'Owner_receipt_report::enviar/$1');
         $routes->get('property_receipts', 'Property_receipts::index');
         $routes->get('property_receipts/exportar/(:alpha)', 'Property_receipts::exportar/$1');
+        $routes->get('rent_movement', 'Rent_movement::index');
+        $routes->get('rent_movement/exportar/(:alpha)', 'Rent_movement::exportar/$1');
         $routes->get('custom_transfers', 'Custom_transfers::index');
         $routes->get('custom_transfers/create', 'Custom_transfers::create');
         $routes->get('custom_transfers/edit/(:num)', 'Custom_transfers::edit/$1');

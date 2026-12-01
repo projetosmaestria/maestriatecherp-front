@@ -937,10 +937,17 @@
 					<p>CT-e</p>
 				</a>
 			</li>
-			<li class="nav-item <?= ($controller == "\App\Controllers\General\Expedition") ? 'menu-open' : '' ?>">
-				<a href="<?= base_url('general/expedition') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Expedition") ? 'active' : '' ?>">
+			<li class="nav-item">
+				<a <?= bloqueio_permissao('356.01') ?> href="<?= base_url('general/expeditions') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Expeditions") ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-truck"></i>
 					<p>Expedição</p>
+				</a>
+			</li>
+			<?php /* Entregas do responsável (tela antiga general/expedition: as expedições em que o usuário é o responsável) */ ?>
+			<li class="nav-item">
+				<a href="<?= base_url('general/expedition') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Expedition") ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-shipping-fast"></i>
+					<p>Minhas entregas</p>
 				</a>
 			</li>
 			<?php $menu_comissoes_open = $controller == "\App\Controllers\Sales\Commissions"; ?>
@@ -2230,7 +2237,7 @@
 				]],
 				['Relatórios gerenciais', 'fa-chart-bar', [
 					['Recebimentos por imóvel', 'fa-file-alt', 'realty/property_receipts', '457.01', '\App\Controllers\Realty\Property_receipts'],
-					['Movimento de aluguel por período', 'fa-file-alt'],
+					['Movimento de aluguel por período', 'fa-file-alt', 'realty/rent_movement', '457.01', '\App\Controllers\Realty\Rent_movement'],
 					['Repasse personalizado', 'fa-file-invoice-dollar', 'realty/custom_transfers', '457.01', '\App\Controllers\Realty\Custom_transfers'],
 				]],
 				['Imposto de renda', 'fa-landmark', [
