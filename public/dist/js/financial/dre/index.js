@@ -1,0 +1,612 @@
+import { api_get } from "../../helpers/api/get.js";
+import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
+import { abrirExportacao } from "../../helpers/exportacao.js";
+import { listaPaginada, abrirTelaFiltrada, escapar, moeda, dataBr } from "../../helpers/acoes_registro.js";
+import { recalcular } from "./calculo.js";
+import { configBuscaProjeto, configBuscaCentroCusto, selecaoMultipla, marcarSelecionados, selecionados } from "../../helpers/buscas/financeiro.js";
+
+/*
+ * Financeiro > DRE Gerencial: a API apura o modelo no período (GET /dre_modelo/:id/apurar) com as empresas
+ * liberadas ao usuário; a tela mostra mês a mês, acumulado e % sobre a receita líquida, deixa digitar as
+ * variáveis "digitadas no DRE" (gravadas por modelo, mês e empresa) e abre os títulos que compõem cada linha.
+ * Ao escolher o modelo, as empresas, os projetos e os centros de custo vêm dos filtros padrão dele (selo "do modelo").
+ */
+
+const CHAVE_FILTROS = "dre_gerencial_filtros";
+const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+const TIPOS = { contas: "Contas", variavel: "Variável", formula: "Fórmula" };
+
+let opcoes = null;
+let dre = null; // última apuração (com os valores digitados ainda não gravados)
+let digitados = new Map(); // "variavel|periodo" -> valor
+let gerando = false;
+let salvandoValores = false;
+let abertos = null; // nós da árvore abertos: "b<ordem>" (bloco) e "c<ordem>-<conta>" (conta com subcontas)
+
+const rotuloMes = (p) => `${MESES[Number(p.slice(5, 7)) - 1]}/${p.slice(0, 4)}`;
+const hojeMes = () => new Date().toISOString().slice(0, 7);
+
+/** Número digitado no formato brasileiro ("1.234,56", "1234,56" ou "1234.56"). */
+function lerNumero(texto) {
+    const t = String(texto || "").trim().replace(/\s/g, "");
+    if (!t) return 0;
+    const normal = t.includes(",") ? t.replace(/\./g, "").replace(",", ".") : t;
+    const n = Number(normal);
+    return Number.isFinite(n) ? n : NaN;
+}
+
+const formatar = (v) => (Number(v) || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const pct = (v) => (v === null || v === undefined ? "" : `${Number(v).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`);
+
+function lerFiltros() {
+    return {
+        modelo: $("#modelo").val() || "",
+        de: $("#de").val() || "",
+        ate: $("#ate").val() || "",
+        regime: $("#regime").val(),
+        situacao: $("#situacao").val(),
+        filial: ($("#filial").val() || []).join(","),
+        projeto: ($("#projeto").val() || []).join(","),
+        centro_custo: ($("#centro_custo").val() || []).join(","),
+        transacoes: ($("#transacoes").val() || []).join(","),
+        custo: $("#custo").val(),
+        descontar_devolucoes: $("#descontar_devolucoes").is(":checked") ? "S" : "N",
+        exibir_zeradas: $("#exibir_zeradas").val() === "S" ? "S" : "N",
+    };
+}
+
+/** Parâmetros da API (sem os vazios; transações só quando o usuário mudou a escolha padrão). */
+function parametros(f = lerFiltros()) {
+    const p = {};
+    Object.entries(f).forEach(([k, v]) => { if (k !== "modelo" && v !== "" && v !== null) p[k] = v; });
+    const todas = opcoes ? opcoes.transacoes.map((t) => t.valor) : [];
+    if (!f.transacoes || f.transacoes.split(",").length === todas.length) delete p.transacoes;
+    // Contas zeradas: ocultas por padrão (a API só recebe quando é para exibir)
+    if (p.exibir_zeradas !== "S") delete p.exibir_zeradas;
+    return p;
+}
+
+function guardarFiltros() {
+    // Projetos e centros de custo vêm da busca na API: guarda também os nomes para mostrar ao voltar
+    const dados = { ...lerFiltros(), projetos_itens: selecionados($("#projeto")), centros_itens: selecionados($("#centro_custo")) };
+    try { sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify(dados)); } catch (e) { /* sem armazenamento */ }
+}
+
+function aplicarPadrao() {
+    const mes = hojeMes();
+    $("#de").val(mes);
+    $("#ate").val(mes);
+    $("#regime").val(opcoes ? opcoes.regime_padrao : "competencia");
+    $("#situacao").val(opcoes && opcoes.regime_padrao === "pagamento" ? "pagos" : "todos");
+    $("#filial, #projeto, #centro_custo").val([]).trigger("change");
+    $(".selo-modelo").addClass("d-none");
+    $("#transacoes").val(opcoes ? opcoes.transacoes.map((t) => t.valor) : []).trigger("change");
+    $("#custo").val("medio");
+    $("#descontar_devolucoes").prop("checked", true);
+    $("#exibir_zeradas").val("N").trigger("change");
+}
+
+function restaurarFiltros() {
+    let f = null;
+    try { f = JSON.parse(sessionStorage.getItem(CHAVE_FILTROS) || "null"); } catch (e) { f = null; }
+    aplicarPadrao();
+    if (!f) return;
+    if (f.modelo && $(`#modelo option[value="${f.modelo}"]`).length) $("#modelo").val(f.modelo).trigger("change");
+    ["de", "ate", "regime", "situacao", "custo"].forEach((c) => { if (f[c]) $("#" + c).val(f[c]); });
+    if (f.filial) $("#filial").val(String(f.filial).split(",").filter((c) => $(`#filial option[value="${c}"]`).length)).trigger("change");
+    if (Array.isArray(f.projetos_itens)) marcarSelecionados($("#projeto"), f.projetos_itens);
+    if (Array.isArray(f.centros_itens)) marcarSelecionados($("#centro_custo"), f.centros_itens);
+    if (f.transacoes) $("#transacoes").val(f.transacoes.split(",")).trigger("change");
+    $("#descontar_devolucoes").prop("checked", f.descontar_devolucoes !== "N");
+    $("#exibir_zeradas").val(f.exibir_zeradas === "S" ? "S" : "N").trigger("change");
+}
+
+function ajustarSituacao() {
+    // No regime de caixa só entram os títulos pagos (o valor é o pago, com juros e descontos)
+    const caixa = $("#regime").val() === "pagamento";
+    if (caixa) $("#situacao").val("pagos");
+    $("#situacao").prop("disabled", caixa);
+    if (window.iniciarSegmentos) window.iniciarSegmentos(document.getElementById("filtros-dre"));
+}
+
+function descreverFiltros() {
+    const f = lerFiltros();
+    const partes = [];
+    if (f.de) partes.push(f.de === f.ate || !f.ate ? rotuloMes(f.de) : `${rotuloMes(f.de)} a ${rotuloMes(f.ate)}`);
+    partes.push($("#regime option:selected").text());
+    if (f.situacao !== "todos") partes.push($("#situacao option:selected").text().toLowerCase());
+    const empresas = f.filial ? f.filial.split(",") : [];
+    partes.push(empresas.length === 1 ? $("#filial option:selected").text() : empresas.length ? `${empresas.length} empresas` : "empresas liberadas");
+    const projetos = f.projeto ? f.projeto.split(",") : [];
+    if (projetos.length === 1) partes.push($("#projeto option:selected").text());
+    else if (projetos.length) partes.push(`${projetos.length} projetos`);
+    if (f.centro_custo) partes.push(`${f.centro_custo.split(",").length} centro(s) de custo`);
+    if (f.exibir_zeradas === "S") partes.push("com contas zeradas");
+    $("#resumo_filtros").text(partes.join(" · "));
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Opções e listas
+
+async function carregarOpcoes() {
+    const [resp, modelos] = await Promise.all([
+        api_requisicao("GET", "/dre_modelo/opcoes"),
+        api_get("/dre_modelo/", { ativo: "S", limit: 1000, ordem: JSON.stringify([{ campo: "nome", ordem: "asc" }]) }).catch(() => null),
+    ]);
+    if (!resp.ok) {
+        avisarErroApi(resp, "Não foi possível abrir o DRE");
+        opcoes = { empresas: [], transacoes: [], regime_padrao: "competencia" };
+    } else {
+        opcoes = resp.dados;
+    }
+    const $modelo = $("#modelo").empty().append(new Option("Selecione o modelo", "", true, false));
+    ((modelos && modelos.data) || []).forEach((m) => $modelo.append(new Option(m.nome, m.codigo)));
+    const $filial = $("#filial").empty();
+    opcoes.empresas.forEach((e) => $filial.append(new Option(`${e.codigo} - ${e.nome}${e.ativo === "N" ? " (inativa)" : ""}`, e.codigo)));
+    const $tx = $("#transacoes").empty();
+    opcoes.transacoes.forEach((t) => $tx.append(new Option(`${String(t.filial).padStart(2, "0")}/${t.codigo} - ${t.nome}`, t.valor)));
+
+    $("#modelo").select2({ theme: "bootstrap4", width: "100%", language: "pt-BR" });
+    $("#filial").select2({ theme: "bootstrap4", width: "100%", language: "pt-BR", placeholder: opcoes.todas_liberadas ? "Todas" : "Todas as liberadas", allowClear: true, closeOnSelect: false });
+    // Projetos e centros de custo: busca compartilhada (helpers/buscas/financeiro.js), com vários escolhidos
+    selecaoMultipla($("#projeto"), configBuscaProjeto(), { placeholder: "Todos" });
+    selecaoMultipla($("#centro_custo"), configBuscaCentroCusto(), { placeholder: "Todos" });
+    $("#transacoes").select2({ theme: "bootstrap4", width: "100%", language: "pt-BR", placeholder: "Nenhuma (CMV zerado)" });
+}
+
+/**
+ * Filtros padrão do modelo escolhido: preenchem Empresas, Projetos e Centros de custo (o usuário pode trocar depois).
+ * Modelo sem filtro padrão não mexe nos filtros; empresa do modelo não liberada ao usuário é ignorada com um aviso.
+ */
+async function aplicarFiltrosDoModelo(codigo) {
+    if (!codigo) return;
+    const resp = await api_requisicao("GET", `/dre_modelo/${codigo}/filtros_padrao`);
+    if (!resp.ok || !resp.dados || !resp.dados.tem_filtros || $("#modelo").val() !== String(codigo)) return;
+    const f = resp.dados;
+    const campos = [];
+    // Se nenhuma empresa do modelo estiver liberada, o filtro de empresas fica como está (só o aviso)
+    if (f.empresas.length) {
+        $("#filial").val(f.empresas.map((e) => String(e.codigo)).filter((c) => $(`#filial option[value="${c}"]`).length)).trigger("change");
+        campos.push(["filial", f.empresas.length === 1 ? "1 empresa" : `${f.empresas.length} empresas`]);
+    }
+    if (f.projetos.length) {
+        $("#projeto").val([]);
+        marcarSelecionados($("#projeto"), f.projetos);
+        campos.push(["projeto", f.projetos.length === 1 ? "1 projeto" : `${f.projetos.length} projetos`]);
+    }
+    if (f.centros_custo.length) {
+        $("#centro_custo").val([]);
+        marcarSelecionados($("#centro_custo"), f.centros_custo);
+        campos.push(["centro_custo", f.centros_custo.length === 1 ? "1 centro de custo" : `${f.centros_custo.length} centros de custo`]);
+    }
+    const ignoradas = Number(f.empresas_ignoradas) || 0;
+    if (!campos.length) {
+        if (ignoradas) toastr["info"]("As empresas do filtro padrão deste modelo não estão liberadas para você; os filtros não foram alterados.", "Filtros do modelo");
+        return;
+    }
+    $(".selo-modelo").addClass("d-none");
+    campos.forEach(([campo]) => $(`.selo-modelo[data-campo="${campo}"]`).removeClass("d-none"));
+    descreverFiltros();
+    const aviso = ignoradas ? ` ${ignoradas === 1 ? "1 empresa do modelo não está liberada para você e foi ignorada" : `${ignoradas} empresas do modelo não estão liberadas para você e foram ignoradas`}.` : "";
+    toastr["info"](`Filtros padrão do modelo aplicados (${campos.map(([, t]) => t).join(", ")}). Você pode trocá-los antes de gerar.${aviso}`, "Filtros do modelo");
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Tabela
+
+function celulaValor(l, p) {
+    const v = l.valores[p];
+    const classe = v < 0 ? " valor-negativo" : "";
+    const porc = l.percentuais[p] === null || l.percentuais[p] === undefined ? "" : `<span class="pct">${pct(l.percentuais[p])}</span>`;
+    const titulos = l.tipo === "contas" ? ` celula-titulos" data-ordem="${l.ordem}" data-periodo="${p}" title="Ver os títulos de ${rotuloMes(p)}` : "";
+    return `<td class="valor${classe}${titulos}"><span class="valor-dre" data-ordem="${l.ordem}" data-periodo="${p}">${formatar(v)}</span>${porc}</td>`;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Árvore das contas do plano financeiro dentro de cada bloco de contas
+
+const pctSobre = (valor, base) => (base ? Math.round((valor / base) * 10000) / 100 : null);
+const linhaBase = () => dre.linhas.find((l) => l.ordem === dre.base);
+
+/** Linhas <tr> das contas de um bloco (com as subcontas), na ordem da árvore. */
+function linhasDaArvore(l) {
+    const base = linhaBase();
+    const varios = dre.periodos.length > 1;
+    const html = [];
+    const visitar = (no, nivel, cadeia) => {
+        const chave = `c${l.ordem}-${no.codigo}`;
+        const temFilhos = no.filhos && no.filhos.length > 0;
+        const seta = temFilhos
+            ? `<button type="button" class="btn-arvore" data-no="${chave}" aria-label="Mostrar ou ocultar as subcontas de ${escapar(no.nome)}"><i class="fas fa-chevron-right"></i></button>`
+            : '<span class="btn-arvore-vazio"></span>';
+        const selo = no.ativo === "N" ? ' <span class="badge badge-secondary">inativa</span>' : "";
+        const celulas = dre.periodos.map((p) => {
+            const v = no.valores[p] || 0;
+            const porc = pctSobre(v, base ? base.valores[p] : 0);
+            return `<td class="valor celula-conta${v < 0 ? " valor-negativo" : ""}" data-ordem="${l.ordem}" data-plano="${no.codigo}" data-periodo="${p}" title="Ver os títulos de ${escapar(no.nome)} em ${rotuloMes(p)}">
+                ${formatar(v)}<span class="pct pct-conta" data-periodo="${p}" data-valor="${v}">${porc === null ? "" : pct(porc)}</span></td>`;
+        }).join("");
+        const acumulado = varios ? `<td class="valor${no.acumulado < 0 ? " valor-negativo" : ""}">${formatar(no.acumulado)}</td>` : "";
+        const porcAcum = pctSobre(no.acumulado, base ? base.acumulado : 0);
+        html.push(`<tr class="linha-conta" data-no="${chave}" data-cadeia="${cadeia.join(" ")}">
+            <td class="col-linha conta-titulos" style="padding-left:${0.75 + nivel * 1.1}rem" data-ordem="${l.ordem}" data-plano="${no.codigo}" tabindex="0" role="button" title="Ver os títulos desta conta">
+                ${seta}<span class="grid-numero mr-1">${escapar(no.cod_contabil)}</span><span class="nome-conta">${escapar(no.nome)}</span>${selo}</td>
+            ${celulas}
+            ${acumulado}
+            <td class="valor pct-conta-acum" data-valor="${no.acumulado}">${porcAcum === null ? "—" : pct(porcAcum)}</td>
+        </tr>`);
+        (no.filhos || []).forEach((f) => visitar(f, nivel + 1, [...cadeia, chave]));
+    };
+    (l.arvore || []).forEach((no) => visitar(no, 1, [`b${l.ordem}`]));
+    return html.join("");
+}
+
+/** Valor da variável no item da árvore: campo para digitar (variável digitada) ou o valor calculado pelo sistema. */
+function celulaVariavel(l, p) {
+    if (l.editavel) {
+        const chave = `${l.variavel.codigo}|${p}`;
+        const bruto = digitados.has(chave) ? digitados.get(chave) : l.brutos[p];
+        return `<td class="valor"><input type="text" inputmode="decimal" class="form-control form-control-sm variavel-input" data-variavel="${l.variavel.codigo}" data-periodo="${p}"
+            aria-label="${escapar(l.variavel.nome || l.nome)} em ${rotuloMes(p)}" value="${formatar(bruto)}"></td>`;
+    }
+    const v = Number(l.brutos[p]) || 0;
+    return `<td class="valor${v < 0 ? " valor-negativo" : ""}"><span class="valor-var" data-periodo="${p}">${formatar(v)}</span></td>`;
+}
+
+/** Item da árvore de um bloco de variável: a variável usada, com o valor dela (antes do sinal do bloco). */
+function linhaDaVariavel(l) {
+    const varios = dre.periodos.length > 1;
+    const v = l.variavel || {};
+    const selo = v.ativo === "N" ? ' <span class="badge badge-secondary">inativa</span>' : "";
+    const origem = l.editavel ? "digitada no DRE" : "calculada pelo sistema";
+    const acumulado = dre.periodos.reduce((s, p) => s + (Number(l.brutos[p]) || 0), 0);
+    return `<tr class="linha-conta linha-variavel" data-no="v${l.ordem}" data-bloco="${l.ordem}" data-cadeia="b${l.ordem}">
+        <td class="col-linha" style="padding-left:1.85rem"><span class="btn-arvore-vazio"><i class="fas fa-square-root-alt"></i></span>${v.identificador ? `<span class="grid-numero mr-1">${escapar(v.identificador)}</span>` : ""}<span class="nome-conta">${escapar(v.nome || l.nome)}</span>${selo}
+            <div class="grid-subtitulo">Variável · ${origem}${l.sinal === "-" ? " · entra negativa no bloco" : ""}</div></td>
+        ${dre.periodos.map((p) => celulaVariavel(l, p)).join("")}
+        ${varios ? `<td class="valor valor-var-acum${acumulado < 0 ? " valor-negativo" : ""}">${formatar(acumulado)}</td>` : ""}
+        <td class="valor">—</td>
+    </tr>`;
+}
+
+/** Mostra só as contas cujos "pais" (bloco e contas acima) estão abertos. */
+function aplicarArvore() {
+    $("#tabela-dre-body tr.linha-conta").each(function () {
+        const cadeia = String($(this).data("cadeia") || "").split(" ").filter(Boolean);
+        $(this).toggleClass("d-none", !cadeia.every((c) => abertos.has(c)));
+    });
+    $("#tabela-dre-body .btn-arvore").each(function () {
+        const aberto = abertos.has(String($(this).data("no")));
+        $(this).attr("aria-expanded", aberto ? "true" : "false").find("i").toggleClass("fa-chevron-right", !aberto).toggleClass("fa-chevron-down", aberto);
+    });
+    const temArvore = dre && dre.linhas.some((l) => (l.arvore && l.arvore.length) || l.tipo === "variavel");
+    $("#acoes-arvore").toggleClass("d-none", !temArvore);
+}
+
+/** Abre os blocos (contas do 1º nível) na primeira vez; "tudo" abre também as subcontas. */
+function abrirArvore(tudo) {
+    abertos = new Set();
+    dre.linhas.forEach((l) => {
+        if (l.tipo === "variavel") { abertos.add(`b${l.ordem}`); return; }
+        if (!l.arvore || !l.arvore.length) return;
+        abertos.add(`b${l.ordem}`);
+        if (!tudo) return;
+        const visitar = (no) => { if (no.filhos && no.filhos.length) { abertos.add(`c${l.ordem}-${no.codigo}`); no.filhos.forEach(visitar); } };
+        l.arvore.forEach(visitar);
+    });
+}
+
+function desenhar() {
+    const varios = dre.periodos.length > 1;
+    const base = dre.linhas.find((l) => l.ordem === dre.base);
+    $("#cabecalho-dre").html(`<tr>
+        <th class="col-linha">Linha</th>
+        ${dre.periodos.map((p) => `<th class="valor">${rotuloMes(p)}</th>`).join("")}
+        ${varios ? '<th class="valor">Acumulado</th>' : ""}
+        <th class="valor" title="Percentual do acumulado sobre ${escapar(base ? base.nome : "a base")}">% s/ base</th>
+    </tr>`);
+    const linhas = dre.linhas.map((l) => {
+        const selo = l.variavel && l.variavel.ativo === "N" ? ' <span class="badge badge-secondary">inativa</span>' : "";
+        const origem = l.tipo === "variavel" ? (l.editavel ? " · digitada" : " · calculada pelo sistema") : "";
+        const clicavel = l.tipo === "contas";
+        const seta = (l.arvore && l.arvore.length) || l.tipo === "variavel"
+            ? `<button type="button" class="btn-arvore" data-no="b${l.ordem}" aria-label="Mostrar ou ocultar ${l.tipo === "variavel" ? "a variável" : "as contas"} de ${escapar(l.nome)}"><i class="fas fa-chevron-right"></i></button>`
+            : '<span class="btn-arvore-vazio"></span>';
+        const nome = `${seta}<span class="nome-linha">${escapar(l.nome)}</span>${selo}
+            <div class="grid-subtitulo">${TIPOS[l.tipo] || l.tipo}${origem}${clicavel ? ' · <i class="fas fa-search-dollar"></i> títulos' : ""}</div>`;
+        const acumulado = varios ? `<td class="valor${l.acumulado < 0 ? " valor-negativo" : ""}">${formatar(l.acumulado)}</td>` : "";
+        return `<tr class="${l.destaque ? "destaque" : ""}" data-ordem="${l.ordem}">
+            <td class="col-linha${clicavel ? " linha-titulos" : ""}" data-ordem="${l.ordem}" ${clicavel ? 'title="Ver os títulos que compõem esta linha" tabindex="0" role="button"' : ""}>${nome}</td>
+            ${dre.periodos.map((p) => celulaValor(l, p)).join("")}
+            ${acumulado}
+            <td class="valor">${pct(l.percentual_acumulado) || "—"}</td>
+        </tr>${l.tipo === "contas" ? linhasDaArvore(l) : ""}${l.tipo === "variavel" ? linhaDaVariavel(l) : ""}`;
+    });
+    $("#tabela-dre-body").html(linhas.join("") || `<tr><td colspan="${dre.periodos.length + 3}" class="text-center text-muted py-4">Este modelo não tem blocos.</td></tr>`);
+    if (!abertos) abrirArvore(false);
+    aplicarArvore();
+    desenharNotas();
+}
+
+/** Atualiza só os números (sem redesenhar os campos que o usuário está digitando). */
+function atualizarValores() {
+    recalcular(dre);
+    dre.linhas.forEach((l) => {
+        const $tr = $(`#tabela-dre-body tr[data-ordem="${l.ordem}"]`);
+        dre.periodos.forEach((p, i) => {
+            const $td = $tr.children("td").eq(i + 1);
+            $td.find(".valor-dre").text(formatar(l.valores[p]));
+            $td.toggleClass("valor-negativo", l.valores[p] < 0);
+            $td.find(".pct").text(pct(l.percentuais[p]));
+        });
+        const extra = dre.periodos.length > 1 ? 1 : 0;
+        if (extra) $tr.children("td").eq(dre.periodos.length + 1).text(formatar(l.acumulado)).toggleClass("valor-negativo", l.acumulado < 0);
+        $tr.children("td").last().text(pct(l.percentual_acumulado) || "—");
+    });
+    // Acumulado da variável no item da árvore (o valor digitado muda)
+    dre.linhas.filter((l) => l.tipo === "variavel").forEach((l) => {
+        const acumulado = dre.periodos.reduce((s, p) => s + (Number(l.brutos[p]) || 0), 0);
+        $(`#tabela-dre-body tr.linha-variavel[data-bloco="${l.ordem}"] .valor-var-acum`).text(formatar(acumulado)).toggleClass("valor-negativo", acumulado < 0);
+    });
+    // Percentuais das contas (a base pode ser uma variável digitada)
+    const base = linhaBase();
+    $("#tabela-dre-body .pct-conta").each(function () {
+        const p = $(this).data("periodo");
+        const porc = pctSobre(Number($(this).data("valor")), base ? base.valores[p] : 0);
+        $(this).text(porc === null ? "" : pct(porc));
+    });
+    $("#tabela-dre-body .pct-conta-acum").each(function () {
+        const porc = pctSobre(Number($(this).data("valor")), base ? base.acumulado : 0);
+        $(this).text(porc === null ? "—" : pct(porc));
+    });
+}
+
+function desenharNotas() {
+    const notas = [];
+    const base = dre.linhas.find((l) => l.ordem === dre.base);
+    if (base) notas.push(`Percentuais sobre <strong>${escapar(base.nome)}</strong>${base.base_percentual ? "" : " (o modelo não marca a base do %: vale a linha \"Receita líquida\" ou a primeira)"}.`);
+    if (dre.cmv) {
+        const c = Object.values(dre.cmv.periodos).reduce((s, p) => ({ notas: s.notas + p.notas, itens: s.itens + p.itens, devolucoes: s.devolucoes + p.devolucoes, nd: s.nd + p.notas_devolucao }), { notas: 0, itens: 0, devolucoes: 0, nd: 0 });
+        notas.push(`CMV (${dre.filtros.custo === "ultimo" ? "último custo" : "custo médio"}): ${c.notas.toLocaleString("pt-BR")} nota(s) de venda e ${c.itens.toLocaleString("pt-BR")} item(ns) pela data de saída, de ${dre.cmv.transacoes.length} transação(ões)`
+            + (dre.filtros.descontarDevolucoes ? `; devoluções abatidas: ${moeda(c.devolucoes)} (${c.nd} nota(s))` : "; devoluções não abatidas")
+            + (dre.cmv.totais ? `. Das mesmas notas: faturamento ${moeda(dre.cmv.totais.faturamento)} e frete ${moeda(dre.cmv.totais.frete)}` : "")
+            + ". Só transações com \"Gerar BI\". CMV, faturamento e frete não são filtrados por centro de custo nem projeto.");
+    }
+    // Variáveis calculadas com lista própria de transações (o filtro de transações da tela não vale para elas)
+    (dre.cmv_listas || []).forEach((v) => {
+        notas.push(`<strong>${escapar(v.nome)}</strong>: lista própria de ${v.transacoes.length} transação(ões), com ou sem "Gerar BI" (o filtro de transações de "Opções do CMV" não muda esta variável)`
+            + (v.totais ? `; CMV ${moeda(v.totais.cmv)}, faturamento ${moeda(v.totais.faturamento)} e frete ${moeda(v.totais.frete)}` : "")
+            + (dre.filtros.descontarDevolucoes ? "; devoluções abatidas só as feitas a partir de uma nota de venda das transações da lista" : "") + ".");
+    });
+    if (dre.linhas.some((l) => l.editavel)) {
+        const varias = !dre.filtros.filial && dre.filtros.empresas && dre.filtros.empresas.length > 1;
+        notas.push(`Variáveis digitadas valem para este modelo, mês e ${dre.filtros.filial ? `empresa ${dre.filtros.filial}` : "\"todas as empresas\""}${varias ? " (com mais de uma empresa escolhida, os valores digitados são os de \"todas as empresas\")" : ""}; clique em <strong>Salvar valores digitados</strong> para gravar.`);
+    }
+    (dre.avisos || []).forEach((a) => notas.push(`<span class="text-warning"><i class="fas fa-exclamation-triangle mr-1"></i>${escapar(a)}</span>`));
+    $("#notas-dre").html(notas.map((n) => `<div class="grid-subtitulo">${n}</div>`).join(""));
+    $("#legenda-dre").html(`<strong>${escapar(dre.modelo.nome)}</strong> · ${rotuloMes(dre.periodos[0])}${dre.periodos.length > 1 ? ` a ${rotuloMes(dre.periodos[dre.periodos.length - 1])}` : ""} · ${$("#regime option:selected").text()}`);
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Ações
+
+function validar() {
+    const f = lerFiltros();
+    const faltando = [];
+    if (!f.modelo) faltando.push(["Modelo de DRE", "#modelo"]);
+    if (!f.de) faltando.push(["Mês inicial (De)", "#de"]);
+    if (!f.ate) faltando.push(["Mês final (Até)", "#ate"]);
+    if (f.de && f.ate && f.de > f.ate) faltando.push(["O mês inicial deve ser anterior ao final", "#de"]);
+    if (!faltando.length) return true;
+    Swal.fire({ icon: "warning", title: "Revise os filtros", html: `<ul class="text-left mb-0">${faltando.map(([t]) => `<li>${t}</li>`).join("")}</ul>` })
+        .then(() => (faltando[0][1] === "#modelo" ? $("#modelo").select2("open") : $(faltando[0][1]).trigger("focus")));
+    return false;
+}
+
+async function gerar() {
+    if (gerando || !validar()) return;
+    if (digitados.size && !(await confirmarDescartar())) return;
+    gerando = true;
+    guardarFiltros();
+    descreverFiltros();
+    const $botao = $("#btn-gerar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Gerando...');
+    $("#tabela-dre-body").html('<tr><td class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm mr-2"></span>Apurando o DRE...</td></tr>');
+    const f = lerFiltros();
+    const resp = await api_requisicao("GET", `/dre_modelo/${f.modelo}/apurar?${new URLSearchParams(parametros(f))}`);
+    gerando = false;
+    $botao.prop("disabled", false).html('<i class="fas fa-play mr-1"></i> Gerar DRE');
+    if (!resp.ok) {
+        $("#tabela-dre-body").html('<tr><td class="text-center text-muted py-4">Não foi possível apurar o DRE.</td></tr>');
+        avisarErroApi(resp, "Não foi possível gerar o DRE");
+        return;
+    }
+    dre = resp.dados;
+    digitados = new Map();
+    $("#btn-salvar-valores").addClass("d-none");
+    desenhar();
+}
+
+function confirmarDescartar() {
+    return Swal.fire({
+        icon: "question", title: "Descartar valores digitados?", text: "Há valores digitados que não foram salvos.",
+        showCancelButton: true, confirmButtonText: "Descartar", cancelButtonText: "Voltar",
+    }).then((r) => r.isConfirmed);
+}
+
+async function salvarValores() {
+    if (salvandoValores || !dre || !digitados.size) return;
+    const invalidos = [...digitados.values()].filter((v) => Number.isNaN(v));
+    if (invalidos.length) {
+        Swal.fire({ icon: "warning", title: "Revise os valores", text: "Há valores digitados que não são números (use, por exemplo, 1.234,56)." });
+        return;
+    }
+    salvandoValores = true;
+    const $b = $("#btn-salvar-valores").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Salvando...');
+    const valores = [...digitados.entries()].map(([chave, valor]) => {
+        const [variavel_id, periodo] = chave.split("|");
+        return { variavel_id: Number(variavel_id), periodo, valor };
+    });
+    const resp = await api_requisicao("PUT", `/dre_modelo/${dre.modelo.codigo}/valores`, { filial: dre.filtros.filial || 0, valores });
+    salvandoValores = false;
+    $b.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar valores digitados');
+    if (!resp.ok) {
+        avisarErroApi(resp, "Não foi possível salvar os valores");
+        return;
+    }
+    digitados = new Map();
+    $b.addClass("d-none");
+    toastr["success"](resp.dados.message || "Valores gravados.", "Sucesso");
+}
+
+function aoDigitar(input) {
+    const variavel = Number(input.dataset.variavel);
+    const periodo = input.dataset.periodo;
+    const valor = lerNumero(input.value);
+    $(input).toggleClass("is-invalid", Number.isNaN(valor));
+    digitados.set(`${variavel}|${periodo}`, valor);
+    dre.linhas.filter((l) => l.editavel && Number(l.variavel.codigo) === variavel).forEach((l) => { l.brutos[periodo] = Number.isNaN(valor) ? 0 : valor; });
+    $("#btn-salvar-valores").removeClass("d-none");
+    atualizarValores();
+}
+
+/** Títulos de contas a pagar/receber que compõem a linha (no período inteiro ou num mês). */
+function abrirTitulos(ordem, periodo, plano) {
+    const linha = dre.linhas.find((l) => l.ordem === Number(ordem));
+    if (!linha) return;
+    const f = lerFiltros();
+    const params = new URLSearchParams({ ...parametros(f), bloco: ordem, ...(periodo ? { periodo } : {}), ...(plano ? { plano } : {}) });
+    const acharConta = (nos) => { for (const n of nos || []) { if (n.codigo === Number(plano)) return n; const f2 = acharConta(n.filhos); if (f2) return f2; } return null; };
+    const conta = plano ? acharConta(linha.arvore) : null;
+    const quando = periodo ? rotuloMes(periodo) : `${rotuloMes(dre.periodos[0])}${dre.periodos.length > 1 ? ` a ${rotuloMes(dre.periodos[dre.periodos.length - 1])}` : ""}`;
+    let ultimo = null;
+    const { $m } = listaPaginada({
+        titulo: conta ? `Títulos de "${escapar(conta.cod_contabil)} - ${escapar(conta.nome)}"` : `Títulos de "${escapar(linha.nome)}"`,
+        subtitulo: `${conta ? `Linha ${escapar(linha.nome)} · ` : ""}${quando} · ${escapar($("#regime option:selected").text())} · receitas positivas, despesas negativas`,
+        url: `/dre_modelo/${dre.modelo.codigo}/titulos?${params}`,
+        vazio: "Nenhum título nesta linha com os filtros do DRE.",
+        cabecalho: [["Título"], ["Cliente / fornecedor"], ["Plano"], ["Vencimento"], ["Pagamento"], ["Valor", true], ["Pago", true], ["No DRE", true]],
+        resumo: (d) => {
+            ultimo = d;
+            return `${Number(d.total).toLocaleString("pt-BR")} título(s) · total no DRE ${moeda(d.soma)}`;
+        },
+        desenhar: (t) => `<tr>
+            <td><span class="badge ${t.origem === "R" ? "badge-success" : "badge-warning"}">${t.origem === "R" ? "Receber" : "Pagar"}</span> <span class="grid-numero">${t.codigo}</span>
+                <div class="grid-subtitulo">${escapar(t.documento)}${t.parcela ? ` · parc. ${escapar(t.parcela)}` : ""} · emp. ${t.filial}${t.rateio ? " · rateio" : ""}</div></td>
+            <td>${escapar(t.pessoa) || "—"}</td>
+            <td class="grid-subtitulo">${escapar(t.plano)}</td>
+            <td>${dataBr(t.vencimento) || "—"}<div class="grid-subtitulo">comp. ${escapar(t.competencia) || "—"}</div></td>
+            <td>${dataBr(t.data_pagamento) || "—"}</td>
+            <td class="text-right">${moeda(t.valor)}</td>
+            <td class="text-right">${t.valor_pago ? moeda(t.valor_pago) : "—"}${t.juros || t.desconto ? `<div class="grid-subtitulo">juros ${moeda(t.juros)} · desc. ${moeda(t.desconto)}</div>` : ""}</td>
+            <td class="text-right${t.considerado < 0 ? " text-danger" : ""}">${moeda(t.considerado)}</td>
+        </tr>`,
+    });
+    // Atalhos: Contas a receber / Pagamentos já filtrados pelas contas da linha, pelo período e pela empresa
+    $m.find(".modal-footer").prepend(`
+        <span class="grid-subtitulo mr-auto">Títulos com rateio aparecem nas telas de contas pelo plano do próprio título.</span>
+        <button type="button" class="btn btn-outline-secondary ac-abrir" data-tela="recebimentos"><i class="fas fa-hand-holding-usd mr-1"></i> Abrir em Contas a receber</button>
+        <button type="button" class="btn btn-outline-secondary ac-abrir" data-tela="pagamentos"><i class="fas fa-file-invoice-dollar mr-1"></i> Abrir em Pagamentos</button>
+        <div class="btn-group dropup tn-exportar">
+            <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false"><i class="fas fa-file-export mr-1"></i> Exportar</button>
+            <div class="dropdown-menu dropdown-menu-right">
+                <h6 class="dropdown-header">Todos os títulos desta lista</h6>
+                <a class="dropdown-item ac-exportar-titulos" href="#" data-formato="xlsx"><i class="fas fa-file-excel text-success mr-2"></i>Planilha Excel (XLSX)</a>
+                <a class="dropdown-item ac-exportar-titulos" href="#" data-formato="csv"><i class="fas fa-file-csv text-secondary mr-2"></i>CSV</a>
+                <a class="dropdown-item ac-exportar-titulos" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
+            </div>
+        </div>`);
+    // Exportação no servidor com todos os títulos da linha/conta (não só a página da janela), nos filtros do DRE
+    $m.on("click", ".ac-exportar-titulos", function (e) {
+        e.preventDefault();
+        const formato = $(this).data("formato");
+        const url = `${window.base_url || ""}/financial/dre/exportar/titulos/${formato}?${new URLSearchParams({ modelo: dre.modelo.codigo, ...Object.fromEntries(params) })}`;
+        abrirExportacao({ url, formato, total: ultimo ? Number(ultimo.total) : 0, titulo: conta ? `Títulos de ${conta.cod_contabil} - ${conta.nome}` : `Títulos de ${linha.nome}` });
+    });
+    $m.on("click", ".ac-abrir", function () {
+        if (!ultimo) return;
+        const de = `${(periodo || dre.periodos[0])}-01`;
+        const fim = periodo || dre.periodos[dre.periodos.length - 1];
+        const ate = `${fim}-${String(new Date(Number(fim.slice(0, 4)), Number(fim.slice(5, 7)), 0).getDate()).padStart(2, "0")}`;
+        const campoData = { competencia: "competencia", pagamento: "data_pagamento", vencimento: "vencimento" }[dre.filtros.regime];
+        const rotulos = Object.fromEntries(ultimo.planos_todos.map((p) => [String(p.codigo), p.rotulo]));
+        const itens = [
+            { campo: "plano_financeiro", operador: "em", valor: Object.keys(rotulos), rotulos },
+            { campo: campoData, operador: "entre", valor: [de, ate] },
+        ];
+        const empresas = (dre.filtros.empresas || []).map(String);
+        if (empresas.length) {
+            itens.push({ campo: "filial", operador: "em", valor: empresas, rotulos: Object.fromEntries(empresas.map((c) => [c, $(`#filial option[value="${c}"]`).text() || c])) });
+        }
+        const condicao = { op: "E", itens };
+        const situacao = { todos: "todos", pagos: $(this).data("tela") === "recebimentos" ? "recebidos" : "pagos", abertos: "pendentes" }[dre.filtros.situacao];
+        if ($(this).data("tela") === "recebimentos") {
+            abrirTelaFiltrada({ chave: "recebimentos", rota: "financial/receipts", condicao, filtros: { situacao, texto: "", filial: "", tipo_data: "vencimento", data_inicial: "", data_final: "", agrupamento: "gerado" } });
+        } else {
+            abrirTelaFiltrada({ chave: "pagamentos", rota: "financial/payments", condicao, filtros: { texto: "", situacao, aprovado: "", filial: "", data_inicial: "", data_final: "" } });
+        }
+    });
+}
+
+function exportar(formato) {
+    if (!validar()) return;
+    const f = lerFiltros();
+    guardarFiltros();
+    if (digitados.size) toastr["warning"]("A exportação usa os valores já salvos; salve os valores digitados antes para incluí-los.");
+    const url = `${window.base_url || ""}/financial/dre/exportar/${formato}?${new URLSearchParams({ modelo: f.modelo, ...parametros(f) })}`;
+    abrirExportacao({ url, formato, total: 1, titulo: "DRE Gerencial" });
+}
+
+$(async function () {
+    await carregarOpcoes();
+    restaurarFiltros();
+    ajustarSituacao();
+    descreverFiltros();
+
+    $("#btn-gerar").on("click", gerar);
+    $("#regime").on("change", () => { ajustarSituacao(); descreverFiltros(); });
+    $("#filtros-dre, #opcoes-cmv").on("change", "select, input", descreverFiltros);
+    // Modelo escolhido pelo usuário: filtros padrão dele; mexer no filtro tira o selo "do modelo"
+    $("#modelo").on("select2:select", () => aplicarFiltrosDoModelo($("#modelo").val()));
+    $("#filial, #projeto, #centro_custo").on("select2:select select2:unselect select2:clear", function () {
+        $(`.selo-modelo[data-campo="${this.id}"]`).addClass("d-none");
+    });
+    // Contas zeradas: com o DRE já na tela, gera de novo na hora
+    $("#exibir_zeradas").on("change", () => { if (dre && validar()) gerar(); });
+    $("#btnLimparFiltros").on("click", () => {
+        aplicarPadrao();
+        ajustarSituacao();
+        try { sessionStorage.removeItem(CHAVE_FILTROS); } catch (e) { /* sem armazenamento */ }
+        descreverFiltros();
+    });
+    $(".btn-exportar").on("click", function (e) {
+        e.preventDefault();
+        exportar($(this).data("formato"));
+    });
+    $("#btn-salvar-valores").on("click", salvarValores);
+    $("#tabela-dre-body").on("input", ".variavel-input", function () { aoDigitar(this); });
+    $("#tabela-dre-body").on("blur", ".variavel-input", function () {
+        const v = lerNumero(this.value);
+        if (!Number.isNaN(v)) this.value = formatar(v);
+    });
+    $("#tabela-dre-body").on("click", ".linha-titulos", function () { abrirTitulos($(this).data("ordem")); });
+    $("#tabela-dre-body").on("keydown", ".linha-titulos", function (e) { if (e.key === "Enter") abrirTitulos($(this).data("ordem")); });
+    $("#tabela-dre-body").on("click", ".celula-titulos", function () { abrirTitulos($(this).data("ordem"), $(this).data("periodo")); });
+    // Árvore das contas: a seta abre/fecha; o nome ou o valor da conta abre os títulos dela
+    $("#tabela-dre-body").on("click", ".btn-arvore", function (e) {
+        e.stopPropagation();
+        const no = String($(this).data("no"));
+        if (abertos.has(no)) abertos.delete(no); else abertos.add(no);
+        aplicarArvore();
+    });
+    $("#tabela-dre-body").on("click", ".conta-titulos", function () { abrirTitulos($(this).data("ordem"), null, $(this).data("plano")); });
+    $("#tabela-dre-body").on("keydown", ".conta-titulos", function (e) { if (e.key === "Enter") abrirTitulos($(this).data("ordem"), null, $(this).data("plano")); });
+    $("#tabela-dre-body").on("click", ".celula-conta", function () { abrirTitulos($(this).data("ordem"), $(this).data("periodo"), $(this).data("plano")); });
+    $("#btn-expandir-contas").on("click", () => { if (dre) { abrirArvore(true); aplicarArvore(); } });
+    $("#btn-recolher-contas").on("click", () => { if (dre) { abertos = new Set(); aplicarArvore(); } });
+    $(window).on("beforeunload", (e) => {
+        if (!digitados.size) return undefined;
+        e.preventDefault();
+        return "";
+    });
+    if ($("#modelo").val()) gerar();
+});

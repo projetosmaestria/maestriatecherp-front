@@ -1,0 +1,16 @@
+{
+  "name": "saxweb-teste-telas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Teste automatizado genérico das telas de listagem do SAX Web (Playwright, ambiente de demonstração)",
+  "scripts": {
+    "test": "playwright test",
+    "desktop": "playwright test --project=desktop",
+    "celular": "playwright test --project=celular",
+    "relatorio": "playwright show-report relatorio",
+    "levantar": "node levantar.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0"
+  }
+}

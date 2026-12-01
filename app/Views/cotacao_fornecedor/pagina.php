@@ -1,0 +1,47 @@
+<?php
+/**
+ * Página do fornecedor na cotação de compra (sem login, sem o template administrativo). Não traz nenhum dado da
+ * cotação no HTML: o título é genérico e tudo é carregado por public/dist/js/cotacao_fornecedor/pagina.js depois de
+ * aberta (a prévia do link no WhatsApp não vê nada). Caminhos relativos (a página fica em cotacao/<código>).
+ * $estado: ok | invalido | limite | fora
+ */
+$mensagens = [
+    'invalido' => ['Link inválido ou expirado', 'Este link de cotação não está mais disponível. Peça um novo link ao comprador.'],
+    'limite'   => ['Muitas tentativas', 'Foram feitas muitas tentativas seguidas a partir desta rede. Aguarde e tente de novo mais tarde.'],
+    'fora'     => ['Indisponível no momento', 'Não foi possível abrir a cotação agora. Tente de novo em alguns minutos.'],
+];
+?><!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="referrer" content="no-referrer">
+    <meta name="format-detection" content="telephone=no">
+    <title>Cotação de compra</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="../dist/css/cotacao_fornecedor.css?v=2">
+</head>
+<body>
+<?php if ($estado === 'ok'): ?>
+    <main id="cf" class="cf" data-codigo="<?= esc($codigo, 'attr') ?>" aria-busy="true">
+        <div class="cf-carregando" id="cf-carregando" role="status">
+            <span class="cf-spinner" aria-hidden="true"></span>
+            <span>Abrindo a cotação…</span>
+        </div>
+    </main>
+    <noscript><div class="cf"><div class="cf-card cf-aviso">Ative o JavaScript do navegador para responder a cotação.</div></div></noscript>
+    <script type="module" src="../dist/js/cotacao_fornecedor/pagina.js?v=3"></script>
+<?php else: [$titulo, $texto] = $mensagens[$estado] ?? $mensagens['invalido']; ?>
+    <main class="cf">
+        <div class="cf-card cf-fim">
+            <div class="cf-fim-icone" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+            <h1><?= esc($titulo) ?></h1>
+            <p><?= esc($texto) ?></p>
+        </div>
+    </main>
+<?php endif ?>
+</body>
+</html>

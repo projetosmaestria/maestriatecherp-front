@@ -1,0 +1,29 @@
+import { GetListSpan } from "./helper.js"
+import { api_get } from "../../helpers/api/get.js";
+import { configurarListagemModalMobile } from "./helper_modal_paginacao.js";
+
+const marketplaceModalController = configurarListagemModalMobile({
+    modalId: '#modal-marketplace',
+    inputId: '#m_busca-marketplace',
+    listaId: '#lista-marketplace',
+    endpoint: '/fornecedor/',
+    getExtraParams: () => ({ ativo: 'S' }),
+    placeholder: 'Buscar por código, razão social ou fantasia...',
+    renderItem: (r) => `
+        <li class="list-group-item list-group-item-action" style="cursor: pointer;">
+            <b>Código:</b> <span>${r.codigo}</span><br>
+            <b>Nome:</b> <span>${r.razao_social}</span><br>
+            ${r.nome_fantasia && r.razao_social != r.nome_fantasia ? `<b>Apelido:</b> <span>${r.nome_fantasia}</span><br>` : ''}
+            <b>Para consumo:</b> <span>${r.para_consumo == 'S' ? 'Sim' : 'Não'}</span><br>
+        </li>`,
+    onSelectItem: (r) => {
+        $("#intermediador_marketplace_id").val(r.codigo);
+        $("#intermediador_marketplace").text(`${r.codigo} / ${r.nome_fantasia || r.razao_social}`);
+    }
+});
+
+function GetMarketplace() {
+    marketplaceModalController.abrirModal();
+}
+
+export { GetMarketplace }

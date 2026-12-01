@@ -1,0 +1,221 @@
+<?= $this->extend('templates/admin_template') ?>
+
+<?= $this->section('content') ?>
+  <div class="content-header">
+    <div class="container-fluid">
+      <div class="row mb-2">
+        <div class="col-sm-6">
+          <h1 class="m-0">Vendas</h1>
+        </div><!-- /.col -->
+        <div class="col-sm-6">
+          <ol class="breadcrumb float-sm-right">
+            <li class="breadcrumb-item"><a href="#">Home</a></li>
+            <li class="breadcrumb-item">Vendas</li>
+            <li class="breadcrumb-item active">Listar Vendas</li>
+          </ol>
+        </div><!-- /.col -->
+      </div><!-- /.row -->
+    </div><!-- /.container-fluid -->
+  </div>
+  <!-- /.content-header -->
+
+  <!-- Main content -->
+  <div class="content">
+  	<div class="container-fluid">
+      <?= !empty(session()->getFlashdata('msg')) ? session()->getFlashdata('msg') : '' ?>
+      <div class="row">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-header">
+              <div class="mb-7">
+                <div class="d-flex align-items-center justify-content-between flex-wrap">
+                  <div class="d-flex align-items-center flex-wrap mr-1 mb-sm-1">
+                    <!-- <a href="<?= base_url('sales/create') ?>" class="btn btn-default mr-2">
+                      <i class="fas fa-plus"></i> Novo
+                    </a> -->
+
+                    <a href="<?= base_url('sales/budget') ?>" class="btn btn-default mr-2">
+                      <i class="fas fa-plus"></i> Novo
+                    </a>
+                    <div class="btn-group">
+                      <button type="button" class="btn btn-default">Outras Opções</button>
+                      <button type="button" class="btn btn-default dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">
+                        <span class="sr-only">Toggle Dropdown</span>
+                      </button>
+                      <div class="dropdown-menu" role="menu" style="">
+                        <button type="button" class="dropdown-item" data-toggle="modal" data-target="#modalColumns">Colunas</button>
+                          <button type="button" class="dropdown-item" data-toggle="modal" data-target="#modalDelete">Remover</button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="d-flex align-items-center buttons-grade">
+                    <button type="button" class="btn btn-default mr-2" data-toggle="modal" data-target="#modalFiltroList">
+                      <i class="fas fa-filter"></i> Filtro (F8)
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- /.card-header -->
+            <div class="card-body">
+              <table id="datatable" class="table table-striped">
+                <thead>
+                  <tr>
+                    <th>Cód.</th>
+                    <th>Cód. Interno</th>
+                    <th>Data</th>
+                    <th>Cliente</th>
+                    <th>Vendedor</th>
+                    <th>Produtos</th>
+                    <th>Serviços</th>
+                    <th>Desconto</th>
+                    <th>Total Geral</th>
+                    <th>Situação</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody>
+                
+                </tbody>
+              </table>
+            </div>
+            <!-- /.card-body -->
+          </div>
+          <!-- /.card -->
+        </div>
+        <!-- /.col -->
+      </div>
+      <!-- /.row -->
+    </div>
+    <!-- /.container-fluid -->
+  </div>
+  <!-- /.container -->
+
+  <!-- Modal-->
+  <div class="modal fade" id="modalFiltroList" tabindex="-1" role="dialog" aria-labelledby="staticBackdrop" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+          <div class="modal-content">
+              <div class="modal-header">
+                  <h5 class="modal-title" id="exampleModalLabel">Filtro</h5>
+                  <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                      <i aria-hidden="true" class="ki ki-close"></i>
+                  </button>
+              </div>
+              <div class="modal-body" style="height: 300px;">
+
+                  <div class="row">
+            <div class="col-xl-12">
+              <div class="kt-section kt-section--first">
+                <div class="kt-section__body">
+                  
+                  <div class="row">
+                    <div class="form-group validated col-sm-12 col-lg-12">
+                      <label class="col-form-label">Buscar</label>
+                      <div class="">
+                        <input type="text" class="form-control" name="qtxt" value="">
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="row">
+                    <div class="form-group validated col-sm-12 col-lg-12">
+                      <label class="col-form-label">Situação</label>
+                      <div class="">
+                        <select id="situacao" name="situacao" class="form-control select2" multiple="multiple">
+                          <?php foreach($situacoes as $key_sit => $value_sit): ?>
+                            <option value="<?= $key_sit ?>" 
+                              <?php if($key_sit != "BM" && $key_sit != "CA" && $key_sit != "RE" && $key_sit != "FI" && $key_sit != "AP"): ?>
+                                selected
+                              <?php endif ?>
+                              ><?= $value_sit ?></option>
+                          <?php endforeach; ?>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="row">
+                    <div class="form-group validated col-sm-12 col-lg-12">
+                      <label class="col-form-label">Tipo</label>
+                      <div class="">
+                        <select id="tipo" name="tipo" class="form-control select2" multiple="multiple">
+                          <?php foreach($tipos as $key_tip => $value_tip): ?>
+                            <option value="<?= $key_tip ?>" 
+                              <?php if($key_tip == "1"): ?>
+                                selected
+                              <?php endif ?>
+                              ><?= $value_tip ?></option>
+                          <?php endforeach; ?>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div class="row">
+
+                    <div class="form-group col-sm-12 col-lg-6">
+                      <label class="col-form-label">Data Inicial</label>
+                      <div class="">
+                        <div class="input-group">
+                          <div class="input-group-prepend">
+                            <span class="input-group-text"><i class="far fa-calendar-alt"></i></span>
+                          </div>
+                          <input type="text" id="data_inicial" name="data_inicial" class="form-control" data-inputmask-alias="datetime" data-inputmask-inputformat="dd/mm/yyyy" data-mask>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="form-group col-sm-12 col-lg-6">
+                      <label class="col-form-label">Data Final</label>
+                      <div class="">
+                        <div class="input-group">
+                          <div class="input-group-prepend">
+                            <span class="input-group-text"><i class="far fa-calendar-alt"></i></span>
+                          </div>
+                          <input type="text" id="data_final" name="data_final" class="form-control" data-inputmask-alias="datetime" data-inputmask-inputformat="dd/mm/yyyy" data-mask>
+                        </div>
+                      </div>
+                    </div>                    
+
+                  </div>
+                  
+                </div>
+
+              </div>
+            </div>
+          </div>
+              </div>
+              <div class="modal-footer">
+                  <button type="button" id="btnLimparBusca" class="btn btn-light-primary font-weight-bold" data-dismiss="modal">Limpar</button>
+                  <button type="button" id="btnBuscar" class="btn btn-primary font-weight-bold" data-dismiss="modal">Buscar</button>
+              </div>
+          </div>
+      </div>
+  </div>
+
+  <div class="modal fade" id="printModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="exampleModalLabel">Configuração da impressão</h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <form id="form-sale-print" action="<?= site_url('sales/print') ?>" method="post" target="_blank">
+          <input type="hidden" id="sale_id" name="sale_id" value="">
+          <div class="modal-body">
+
+          </div>
+          <div class="modal-footer">
+            <!-- <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button> -->
+            <button type="submit" class="btn btn-primary" id="printButton">Imprimir</button>
+          </div>
+        </form>
+        <div class="overlay">
+            <i class="fas fa-2x fa-sync fa-spin"></i>
+          </div>
+      </div>
+    </div>
+  </div>
+<?= $this->endSection() ?>

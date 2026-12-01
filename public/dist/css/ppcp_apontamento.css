@@ -1,0 +1,82 @@
+/*
+ * PPCP > Apontamento direto (terminal de chão de fábrica): só o que é exclusivo da tela — leitura do código de barras,
+ * dados da operação, cronômetros e botões grandes para tablet/celular. O restante vem de telas.css/telas_nova.css.
+ */
+
+/* Leitura do código de barras */
+.ap-leitura { border-left: 4px solid #375265; }
+.ap-leitura label { font-weight: 600; }
+.ap-leitura-linha { display: flex; gap: .5rem; align-items: stretch; }
+.ap-leitura-linha .btn { min-height: 3rem; font-size: 1rem; font-weight: 600; white-space: nowrap; border-radius: 10px; }
+.ap-leitura-campo { flex: 1 1 auto; min-width: 0; height: 3rem; }
+body.tela-nova .content-wrapper .ap-leitura-campo { font-size: 1.25rem; font-weight: 600; letter-spacing: .5px; }
+
+/* Operação lida */
+.ap-operacao-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; }
+.ap-operacao-titulo { min-width: 0; }
+.ap-operacao-titulo h2 { font-size: 1.25rem; font-weight: 600; margin: 0; overflow-wrap: anywhere; }
+.ap-operacao-sub { color: #6b7280; font-size: .9rem; margin-top: .15rem; }
+body.tela-nova .tela .badge.ap-selo { font-size: .875rem; padding: .3rem .85rem; white-space: nowrap; }
+.ap-aviso { margin-top: .75rem; padding: .6rem .8rem; border-radius: 8px; background: #fff7e6; color: #8a5a00; font-size: .9rem; }
+.ap-aviso a { font-weight: 600; }
+
+.ap-dados { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .75rem 1.25rem; margin: 1rem 0 0; }
+.ap-dados dt { font-size: .75rem; font-weight: 600; color: #6b7280; text-transform: none; margin: 0; }
+.ap-dados dd { margin: .1rem 0 0; font-size: 1rem; font-weight: 500; color: #111827; overflow-wrap: anywhere; }
+.ap-trocar { color: #375265; vertical-align: baseline; }
+
+/* Cronômetros (tempo decorrido, de esforço e restante da célula, como o desktop) */
+.ap-cronometros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin-top: 1rem; }
+.ap-cronometro { display: flex; flex-direction: column; padding: .75rem 1rem; border: 1px solid #e5e7eb; border-radius: 12px; background: #f8fafc; min-width: 0; }
+.ap-cronometro-rotulo { font-size: .8rem; font-weight: 600; color: #6b7280; }
+.ap-cronometro-valor { font-size: 1.75rem; font-weight: 700; color: #111827; font-variant-numeric: tabular-nums; line-height: 1.2; overflow-wrap: anywhere; }
+.ap-cronometro small { color: #6b7280; }
+.ap-cronometro.ap-rodando { border-color: #9ec5fe; background: #eef5ff; }
+.ap-cronometro.ap-estourado { border-color: #f5c2c7; background: #fdf0f1; }
+.ap-cronometro.ap-estourado .ap-cronometro-valor { color: #b02a37; }
+
+/* Botões grandes do terminal */
+.ap-botoes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .6rem; margin-top: 1rem; }
+.ap-botoes .btn { display: flex; width: 100%; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; min-height: 5rem; font-size: 1rem; font-weight: 600; border-radius: 12px; white-space: normal; line-height: 1.15; }
+.ap-botoes .btn i { font-size: 1.4rem; }
+.ap-botoes kbd { font-size: .7rem; padding: .05rem .35rem; background: rgba(0, 0, 0, .15); color: inherit; box-shadow: none; }
+.ap-botoes .btn:disabled { opacity: .45; }
+
+/* Seções */
+.ap-form-linha { display: flex; flex-wrap: wrap; gap: 0 1rem; align-items: flex-start; }
+.ap-form-linha .form-group:first-child { flex: 0 1 11rem; }
+.ap-form-linha .ap-fornecedor { flex: 1 1 18rem; }
+.ap-form-linha .ap-form-botao { flex: 0 1 13rem; padding-top: 1.85rem; }
+/* posição relativa: os textos .sr-only (absolutos) dos botões ficam dentro da rolagem da tabela, sem rolagem lateral da página */
+.ap-terminal .table-responsive { position: relative; }
+.ap-tabela td, .ap-tabela th { vertical-align: middle; }
+.ap-tabela td.text-right .btn { margin-left: .25rem; }
+.ap-tabela .btn-sm { min-width: 2.25rem; min-height: 2.25rem; }
+.ap-manual { margin-top: .75rem; padding-top: .75rem; border-top: 1px dashed #e5e7eb; }
+.ap-manual-abrir { display: inline-block; font-weight: 600; color: #375265; padding: .4rem 0; }
+.ap-manual-abrir[aria-expanded="true"] .fa-angle-down { transform: rotate(180deg); }
+.ap-manual form { margin-top: .75rem; }
+body.tela-nova .modal .ap-campo-grande { height: 3rem; font-size: 1.2rem; }
+
+/* Tablet */
+@media (max-width: 991.98px) {
+    .ap-botoes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Celular (a partir de ~390px, sem rolagem lateral) */
+@media (max-width: 575.98px) {
+    .ap-leitura-linha { flex-wrap: wrap; }
+    .ap-leitura-campo { flex-basis: 100%; }
+    .ap-leitura-linha .btn { flex: 1 1 40%; }
+    .ap-operacao-topo { flex-direction: column-reverse; align-items: flex-start; }
+    .ap-dados { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ap-cronometros { grid-template-columns: 1fr; }
+    .ap-cronometro { flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: .5rem; }
+    .ap-cronometro-valor { font-size: 1.4rem; }
+    .ap-cronometro small { flex-basis: 100%; }
+    .ap-botoes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ap-botoes .btn { min-height: 4.5rem; }
+    .ap-botoes #btn_finalizar_operacao { grid-column: 1 / -1; }
+    .ap-botoes kbd { display: none; }
+    .ap-form-linha .form-group, .ap-form-linha .form-group:first-child, .ap-form-linha .ap-form-botao { flex: 1 1 100%; padding-top: 0; }
+}

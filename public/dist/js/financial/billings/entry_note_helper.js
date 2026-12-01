@@ -1,0 +1,1418 @@
+import { api_get } from "../../helpers/api/get.js";
+import {
+  Decimal,
+  getDecimal,
+  DecimalInterno,
+  DecimalToFloat,
+} from "../../pages/sales_modules/helper.js";
+import { api_post } from "../../helpers/api/post.js";
+import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
+import { Transmitir } from "./transmitir.js";
+import { distribuirLotes, lotesConferem, resumoLotes } from "../../helpers/buscas/lote_serie.js";
+
+// Tornar produtosSelecionados global
+window.produtosSelecionados = [];
+let cfopsTransacao = [];
+
+/*
+ * Unidade do item (como a nota do desktop): o usuário escolhe entre as unidades do produto, com a padrão de entrada
+ * já marcada, e vê o fator e quanto entra no estoque na unidade base (a de fator 1). A API recebe unidade_id e confere
+ * a unidade, o fracionável e as casas decimais da quantidade. O custo da listagem é por unidade base: o preço sugerido
+ * é o custo × fator da unidade escolhida.
+ */
+const unidadesDosProdutos = new Map(); // código do produto -> unidades da listagem /produto (padrão de entrada primeiro)
+const custoDosProdutos = new Map(); // código do produto -> último custo por unidade base (sem o arredondamento da grid)
+const loteDosProdutos = new Map(); // código do produto -> controla lote/série (cad_prod.CONTR_LOTE_SERIE = 'S')
+
+/** Abre a distribuição em lotes/séries do item (modal compartilhado helpers/buscas/lote_serie.js). */
+async function distribuirLotesDoItem(index) {
+  const item = window.produtosSelecionados[index];
+  if (!item || !item.contr_lote_serie) return;
+  const lotes = await distribuirLotes({
+    produto: { codigo: item.codigo, descricao: item.descricao }, quantidade: item.quantidade, unidade: item.unidade,
+    setor: $("#setor_id").val() || 0, entSai: "E", lotes: item.lotes || [],
+  });
+  if (lotes) {
+    item.lotes = lotes;
+    if (typeof window.atualizarTabelaProdutosHelper === "function") window.atualizarTabelaProdutosHelper();
+  }
+}
+
+const qtdTexto = (v) => (Number(v) || 0).toLocaleString("pt-BR", { maximumFractionDigits: 6 });
+const escaparHtml = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+function unidadeBase(unidades) {
+  return (unidades || []).find((u) => Math.abs(Number(u.fator_qtde) - 1) < 1e-7) || null;
+}
+
+/** Texto da unidade para a listagem e a grid: "UND (×6,25 M2)". */
+function rotuloUnidade(u, unidades) {
+  if (!u) return "";
+  const base = unidadeBase(unidades);
+  const fator = Number(u.fator_qtde) || 1;
+  return fator !== 1 && base ? `${u.sigla} (×${qtdTexto(fator)} ${base.sigla})` : u.sigla;
+}
+
+function unidadeEscolhida() {
+  const opcao = $("#produto-unidade option:selected");
+  if (!opcao.length || !opcao.val()) return null;
+  return { id: Number(opcao.val()), sigla: String(opcao.data("sigla") || ""), fator_qtde: Number(opcao.data("fator")) || 1, fracionavel: String(opcao.data("fracionavel") || "S") };
+}
+
+/** Preenche o seletor de unidade do modal (padrão de entrada marcada, ou a gravada no item ao editar). */
+function prepararUnidades(unidades, selecionada) {
+  const lista = unidades || [];
+  const $sel = $("#produto-unidade");
+  $sel.empty();
+  if (!lista.length) {
+    $sel.append('<option value="">Sem unidade cadastrada</option>').prop("disabled", true);
+  } else {
+    lista.forEach((u) => {
+      const marcas = [u.padr_ent === "S" ? "entrada" : "", u.padr_sai === "S" ? "saída" : ""].filter(Boolean).join(" e ");
+      $sel.append($("<option>").val(u.id).text(`${rotuloUnidade(u, lista)}${marcas ? ` · padrão de ${marcas}` : ""}`)
+        .attr({ "data-sigla": u.sigla, "data-fator": u.fator_qtde, "data-fracionavel": u.fracionavel }));
+    });
+    const padrao = lista.find((u) => String(u.id) === String(selecionada)) || lista.find((u) => u.padr_ent === "S") || lista[0];
+    $sel.val(String(padrao.id)).prop("disabled", lista.length === 1);
+  }
+  $sel.data("unidades", lista);
+}
+
+/** Fator, conversão para a unidade base e regra de fracionável abaixo do seletor. */
+function mostrarConversao() {
+  const u = unidadeEscolhida();
+  const lista = $("#produto-unidade").data("unidades") || [];
+  const base = unidadeBase(lista);
+  const quantidade = parseFloat($("#produto-quantidade").val()) || 0;
+  const partes = [];
+  if (u && base && u.fator_qtde !== 1) {
+    partes.push(`1 ${escaparHtml(u.sigla)} = ${qtdTexto(u.fator_qtde)} ${escaparHtml(base.sigla)}.`);
+    if (quantidade > 0) partes.push(`Entram no estoque <b>${qtdTexto(quantidade * u.fator_qtde)} ${escaparHtml(base.sigla)}</b> (${qtdTexto(quantidade)} ${escaparHtml(u.sigla)}).`);
+  }
+  if (u && u.fracionavel === "N") partes.push("Unidade não fracionável: só quantidade inteira.");
+  $("#produto-unidade-info").html(partes.join(" ")).prop("hidden", !partes.length);
+  $("#produto-quantidade").attr({ step: u && u.fracionavel === "N" ? "1" : "any", min: u && u.fracionavel === "N" ? "1" : "0" });
+}
+
+/** Troca de unidade: o preço sugerido acompanha o fator (custo da listagem por unidade base × fator). */
+function aoTrocarUnidade() {
+  const u = unidadeEscolhida();
+  const base = parseFloat($("#produto-preco-base").val()) || 0;
+  if (u && base > 0) $("#produto-preco").val(formatarMoedaUnidade(base * u.fator_qtde));
+  mostrarConversao();
+  calcularTotalProdutoGlobal();
+}
+
+function formatarMoedaUnidade(valor) {
+  return "R$ " + parseFloat(valor).toFixed(2).replace(".", ",");
+}
+
+let calcularTotalProdutoGlobal = () => {};
+
+// Variáveis para armazenar os estados
+let estadoEmpresa = null;
+let estadoFornecedor = null;
+
+// Função para atualizar o estado do fornecedor a partir do entry_note.js
+export function atualizarEstadoFornecedor(estado) {
+  estadoFornecedor = estado;
+  
+  // Quando o fornecedor é atualizado, reaplica os prefixos nos produtos existentes
+  if (window.produtosSelecionados && window.produtosSelecionados.length > 0) {
+    aplicarPrefixoCFOPaProdutos();
+  }
+}
+
+// Função para buscar o estado da empresa
+async function buscarEstadoEmpresa(filialId) {
+  try {
+    const response = await api_get("/empresa/" + filialId, {});
+    if (response && response.estado) {
+      estadoEmpresa = response.estado;
+      
+      // Quando a empresa é atualizada, reaplica os prefixos nos produtos existentes
+      if (window.produtosSelecionados && window.produtosSelecionados.length > 0) {
+        aplicarPrefixoCFOPaProdutos();
+      }
+    }
+  } catch (error) {
+    console.error("Erro ao buscar estado da empresa:", error);
+  }
+}
+
+// Função para determinar o prefixo do CFOP baseado nos estados
+function determinarPrefixoCFOP() {
+  if (!estadoEmpresa || !estadoFornecedor) {
+    return "";
+  }
+  
+  if (estadoEmpresa === estadoFornecedor) {
+    return "1."; // Mesmo estado
+  } else if (estadoEmpresa === "EX" || estadoFornecedor === "EX") {
+    return "3."; // Estado EX
+  } else {
+    return "2."; // Estados diferentes
+  }
+}
+
+// Função para obter o CFOP com prefixo baseado nos estados
+function getCfopComPrefixo(cfopNumero) {
+  if (!cfopNumero) return "";
+  
+  const prefixo = determinarPrefixoCFOP();
+  if (!prefixo) return cfopNumero.toString();
+  
+  // Remove qualquer prefixo existente
+  const cfopLimpo = cfopNumero.toString().replace(/^[123]\./, "");
+  return prefixo + cfopLimpo;
+}
+
+// Função para aplicar o prefixo aos CFOPs dos produtos
+function aplicarPrefixoCFOPaProdutos() {
+  const prefixo = determinarPrefixoCFOP();
+  
+  if (!prefixo) {
+    return;
+  }
+  
+  let modificados = 0;
+  
+  window.produtosSelecionados.forEach(produto => {
+    if (produto.cfop && produto.cfop.toString().trim() !== "") {
+      // Remove qualquer prefixo existente e aplica o novo
+      const cfopLimpo = produto.cfop.toString().replace(/^[123]\./, "");
+      const novoCfop = prefixo + cfopLimpo;
+      
+      if (produto.cfop !== novoCfop) {
+        produto.cfop = novoCfop;
+        modificados++;
+      }
+    }
+  });
+  
+  if (modificados > 0) {
+    // Atualiza a tabela para mostrar os CFOPs com prefixo
+    atualizarTabelaProdutos();
+  }
+}
+
+$(document).ready(function () {
+  window.produtosSelecionados = [];
+  let tabelasPreco = [];
+  let tabelaPrecoSelecionada = null;
+
+  function init() {
+    window.produtosSelecionados = [];
+    configurarEventos();
+  }
+
+  function configurarEventos() {
+    $("#btn-adicionar-produto").off("click").on("click", abrirModalProdutos);
+
+    $("#filtro-pesquisa").off("keyup").on("keyup", function (e) {
+      if (e.key === "Enter") {
+        filtrarProdutos();
+      }
+    });
+
+    $("#btn-pesquisar").off("click").on("click", filtrarProdutos);
+
+    $(
+      "#produto-quantidade, #produto-preco, #produto-desconto-tipo, #produto-desconto-valor",
+    ).off("input").on("input", calcularTotalProduto);
+    $("#produto-quantidade").on("input", mostrarConversao);
+    $("#produto-unidade").off("change").on("change", aoTrocarUnidade);
+    calcularTotalProdutoGlobal = calcularTotalProduto;
+
+    $("#btn-confirmar-produto").off("click").on("click", function () {
+      const btn = $(this);
+      if (btn.prop("disabled")) return;
+      btn.prop("disabled", true);
+
+      if (adicionarProduto() === false) {
+        btn.prop("disabled", false);
+        return;
+      }
+      $("#modal-quantidade-preco").modal("hide");
+
+      setTimeout(() => {
+        btn.prop("disabled", false);
+      }, 500);
+    });
+
+    // Limpa o índice de edição ao fechar o modal sem confirmar
+    $("#modal-quantidade-preco").off("hidden.bs.modal").on("hidden.bs.modal", function () {
+      $("#btn-confirmar-produto").removeData("editando-index");
+      $("#btn-confirmar-produto").prop("disabled", false);
+    });
+
+    $(".modal").off("show.bs.modal").on("show.bs.modal", function () {
+      $(".modal").not($(this)).modal("hide");
+    });
+  }
+
+  function abrirModalProdutos() {
+    $("#modal-produtos").modal("show");
+    filtrarProdutos();
+  }
+
+  function filtrarProdutos() {
+    // Destruir a tabela existente se já foi inicializada
+    if ($.fn.DataTable.isDataTable("#tabela-selecao-produtos")) {
+      $("#tabela-selecao-produtos").DataTable().destroy();
+    }
+
+    // Configuração do DataTable
+    var params = {
+      responsive: true,
+      lengthChange: true,
+      pageLength: 10,
+      autoWidth: false,
+      ordering: true,
+      language: {
+        url: "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json",
+      },
+      searching: true,
+      processing: true,
+      serverSide: true,
+      columnDefs: [
+        { responsivePriority: 1, targets: 0 },
+        { responsivePriority: 2, targets: 1 },
+        { responsivePriority: 3, targets: 2 },
+        { responsivePriority: 4, targets: 3 },
+      ],
+      lengthMenu: [
+        [10, 25, 50],
+        [10, 25, 50],
+      ],
+      aaSorting: [[0, "desc"]],
+      ajax: async (data, callback) => {
+        var column_to_order = "";
+        if (data.order[0].column == 0) column_to_order = "codigo";
+        if (data.order[0].column == 1) column_to_order = "descricao";
+        if (data.order[0].column == 2) column_to_order = "preco_venda";
+        if (data.order[0].column == 3) column_to_order = "estoque_atual";
+
+        const selectedOption = $("#transacao option:selected");
+        const transacaoData = selectedOption.data();
+        let charArray = transacaoData.tipos_prod
+          ? transacaoData.tipos_prod.split("")
+          : [];
+        let tipos_prod = [];
+        $.each(charArray, function (index, char) {
+          if (char == "S") tipos_prod.push(index);
+        });
+
+        var params_get = {
+          offset: data.start,
+          limit: data.length,
+          ordem: JSON.stringify([
+            { campo: column_to_order, ordem: data.order[0].dir },
+          ]),
+          texto: data.search.value,
+          ativo: "S",
+          tipos_prod: tipos_prod,
+        };
+
+        try {
+          const response = await api_get("/produto/", params_get);
+
+          const objs = [];
+
+          if (response && Array.isArray(response.data)) {
+            $.each(response.data, function (index, value) {
+              // Unidades do produto (padrão de entrada primeiro), usadas no modal de quantidade
+              unidadesDosProdutos.set(String(value.codigo), Array.isArray(value.unidades) ? value.unidades : []);
+              custoDosProdutos.set(String(value.codigo), Number(value.ult_custo) || 0);
+              loteDosProdutos.set(String(value.codigo), String(value.contr_lote_serie || "").toUpperCase() === "S");
+              const entrada = value.unidade_entrada || (value.unidades || [])[0];
+              let obj = [];
+              obj.push(value.codigo);
+              obj.push(value.descricao);
+              obj.push(formatarMoeda(value.ult_custo));
+              obj.push(value.estoque_atual ?? value.estoque ?? 0);
+              obj.push(entrada ? rotuloUnidade(entrada, value.unidades) : (value.unidade || "UN"));
+
+              objs.push(obj);
+            });
+          }
+
+          var json_data = {
+            draw: data.draw,
+            recordsTotal: response.total,
+            recordsFiltered: response.total,
+            data: objs,
+          };
+
+          callback(json_data);
+        } catch (error) {
+          console.error("[ENTRY_NOTE FRONT] Erro ao carregar produtos:", error);
+          toastr.error("Erro ao carregar produtos");
+
+          callback({
+            draw: data.draw,
+            recordsTotal: 0,
+            recordsFiltered: 0,
+            data: [],
+          });
+        }
+      },
+      columns: [
+        { title: "Código" },
+        { title: "Descrição" },
+        { title: "Custo" },
+        { title: "Estoque" },
+        { title: "Unidade de entrada" },
+      ],
+      createdRow: function (row, data, dataIndex) {
+        $(row).css("cursor", "pointer");
+        $(row).hover(
+          function () {
+            $(this).addClass("bg-light");
+          },
+          function () {
+            $(this).removeClass("bg-light");
+          },
+        );
+      },
+      initComplete: function () {
+        $("#tabela-selecao-produtos tbody").off("click", "tr").on("click", "tr", function () {
+          const rowData = $("#tabela-selecao-produtos")
+            .DataTable()
+            .row(this)
+            .data();
+
+          if (!rowData) return;
+
+          const produto = {
+            id: rowData[0],
+            codigo: rowData[0],
+            descricao: rowData[1],
+            preco_venda: custoDosProdutos.has(String(rowData[0])) ? custoDosProdutos.get(String(rowData[0])) : parseFloat(
+              rowData[2].replace(/[^\d,]/g, "").replace(",", "."),
+            ),
+            estoque_atual: rowData[3],
+            unidades: unidadesDosProdutos.get(String(rowData[0])) || [],
+          };
+
+          abrirModalQuantidadePreco(produto, produto.preco_venda);
+        });
+      },
+    };
+
+    $("#tabela-selecao-produtos").DataTable(params);
+  }
+
+  function abrirModalQuantidadePreco(produto, precoTabela) {
+    $("#modal-produtos").modal("hide");
+
+    $("#produto-id").val(produto.id);
+    $("#produto-codigo").val(produto.codigo);
+    $("#produto-descricao").val(produto.descricao);
+    prepararUnidades(produto.unidades, null);
+    // Custo da listagem por unidade base; o preço sugerido é na unidade escolhida (× fator)
+    $("#produto-preco-base").val(precoTabela);
+    const unidade = unidadeEscolhida();
+
+    $("#produto-quantidade").val(1).focus();
+    $("#produto-preco").val(formatarMoeda(precoTabela * (unidade ? unidade.fator_qtde : 1)));
+    mostrarConversao();
+    $("#produto-desconto-tipo").val("porcentagem");
+    $("#produto-desconto-valor").val("0");
+
+    calcularTotalProduto();
+    $("#modal-quantidade-preco").modal("show");
+  }
+
+  function calcularTotalProduto() {
+    const quantidade = parseFloat($("#produto-quantidade").val()) || 0;
+    const preco =
+      parseFloat(
+        $("#produto-preco")
+          .val()
+          .replace(/[^\d,]/g, "")
+          .replace(",", "."),
+      ) || 0;
+    const tipoDesconto = $("#produto-desconto-tipo").val();
+    const valorDesconto =
+      parseFloat(
+        $("#produto-desconto-valor")
+          .val()
+          .replace(/[^\d,]/g, "")
+          .replace(",", "."),
+      ) || 0;
+
+    let desconto = 0;
+    let total = quantidade * preco;
+
+    if (tipoDesconto === "porcentagem") {
+      desconto = total * (valorDesconto / 100);
+    } else {
+      desconto = valorDesconto;
+    }
+
+    total -= desconto;
+
+    $("#produto-total").val(formatarMoeda(total));
+  }
+
+  function adicionarProduto() {
+    // Unidade não fracionável só aceita quantidade inteira (a API confere também as casas decimais da transação/empresa)
+    const unidadeItem = unidadeEscolhida();
+    const qtdDigitada = parseFloat($("#produto-quantidade").val()) || 0;
+    if (unidadeItem && unidadeItem.fracionavel === "N" && !Number.isInteger(qtdDigitada)) {
+      Swal.fire("Quantidade inválida", `A unidade ${escaparHtml(unidadeItem.sigla)} não é fracionável: informe uma quantidade inteira.`, "warning");
+      return false;
+    }
+    // Determina o CFOP base (campo 'cfop' do objeto, não o 'codigo')
+    let cfopBase = "";
+    if (cfopsTransacao.length > 0) {
+      cfopBase = typeof cfopsTransacao[0] === "object"
+        ? cfopsTransacao[0].cfop  // Usando o campo 'cfop' (ex: "101") em vez de 'codigo'
+        : cfopsTransacao[0];
+    }
+    
+    // Aplica o prefixo baseado nos estados
+    const cfopComPrefixo = getCfopComPrefixo(cfopBase);
+
+    const produto = {
+      uniqueKey: Date.now() + '_' + Math.random(), // Chave única para cada linha
+      id: $("#produto-id").val(),
+      codigo: $("#produto-codigo").val(),
+      descricao: $("#produto-descricao").val(),
+      unidades: $("#produto-unidade").data("unidades") || [],
+      unidade_id: (unidadeEscolhida() || {}).id || null,
+      unidade: (unidadeEscolhida() || {}).sigla || "",
+      fator_qtde: (unidadeEscolhida() || {}).fator_qtde || 1,
+      quantidade: parseFloat($("#produto-quantidade").val()) || 0,
+      preco:
+        parseFloat(
+          $("#produto-preco")
+            .val()
+            .replace(/[^\d,]/g, "")
+            .replace(",", "."),
+        ) || 0,
+      descontoTipo: $("#produto-desconto-tipo").val(),
+      descontoValor:
+        parseFloat(
+          $("#produto-desconto-valor")
+            .val()
+            .replace(/[^\d,]/g, "")
+            .replace(",", "."),
+        ) || 0,
+      total:
+        parseFloat(
+          $("#produto-total")
+            .val()
+            .replace(/[^\d,]/g, "")
+            .replace(",", "."),
+        ) || 0,
+      cfop: cfopComPrefixo, // CFOP completo com prefixo (ex: "1.101")
+      contr_lote_serie: loteDosProdutos.get(String($("#produto-id").val())) === true,
+      lotes: [],
+    };
+
+    // Sempre adiciona como nova linha, permitindo o mesmo produto com qtde/preço diferentes
+    // A validação de duplicidade (ver_repetido) é feita pela API ao salvar e também aqui na interface
+    const indexEdicao = $("#btn-confirmar-produto").data("editando-index");
+    if (typeof indexEdicao !== 'undefined' && indexEdicao !== null && indexEdicao !== '') {
+      // Modo edição: substitui o item pelo índice
+      
+      // Validação: ao editar, não pode escolher um produto que já exista em OUTRA linha
+      if (window.empresaVerRepetido === 'S') {
+        const indexExistente = window.produtosSelecionados.findIndex(p => p.id == produto.id);
+        if (indexExistente !== -1 && indexExistente !== indexEdicao) {
+          Swal.fire("Produto Duplicado", "Este produto já foi adicionado na nota e não é permitido repeti-lo.", "error");
+          return;
+        }
+      }
+
+      const anterior = window.produtosSelecionados[indexEdicao];
+      produto.uniqueKey = anterior.uniqueKey;
+      // Lotes já distribuídos continuam no item (mesmo produto); se a quantidade mudou, a grid pede para revisar
+      if (anterior.id == produto.id) {
+        produto.contr_lote_serie = produto.contr_lote_serie || !!anterior.contr_lote_serie;
+        produto.lotes = anterior.lotes || [];
+      }
+      window.produtosSelecionados[indexEdicao] = produto;
+      $("#btn-confirmar-produto").removeData("editando-index");
+    } else {
+      // Modo adição: verifica duplicidade
+      if (window.empresaVerRepetido === 'S') {
+        const produtoExistente = window.produtosSelecionados.find(p => p.id == produto.id);
+        if (produtoExistente) {
+          Swal.fire("Produto Duplicado", "Este produto já foi adicionado na nota e não é permitido repeti-lo.", "error");
+          return;
+        }
+      }
+
+      window.produtosSelecionados.push(produto);
+    }
+
+    atualizarTabelaProdutos();
+
+    // Produto com lote/série: abre a distribuição assim que o modal da quantidade fechar
+    const indice = typeof indexEdicao !== "undefined" && indexEdicao !== null && indexEdicao !== "" ? indexEdicao : window.produtosSelecionados.length - 1;
+    if (produto.contr_lote_serie && !lotesConferem(produto.lotes, produto.quantidade)) {
+      $("#modal-quantidade-preco").one("hidden.bs.modal", () => distribuirLotesDoItem(indice));
+    }
+  }
+
+  function atualizarTabelaProdutos() {
+    const tbody = $("#lista-produtos");
+    tbody.empty();
+
+    let totalGeral = 0;
+    let totalBruto = 0;
+    let totalDesconto = 0;
+
+    window.produtosSelecionados.forEach((produto, index) => {
+      const tr = $("<tr>").attr("data-index", index);
+
+      const desconto =
+        produto.descontoTipo === "porcentagem"
+          ? produto.preco * produto.quantidade * (produto.descontoValor / 100)
+          : produto.descontoValor;
+
+      const total = produto.preco * produto.quantidade - desconto;
+      totalGeral += total;
+      totalBruto += produto.preco * produto.quantidade;
+      totalDesconto += desconto;
+
+      // Criar select de CFOP se houver mais de um CFOP disponível
+      let cfopCell;
+      if (cfopsTransacao.length > 1) {
+        let selectHtml = `<select class="form-control form-control-sm cfop-select" data-index="${index}">`;
+        cfopsTransacao.forEach((cfopObj) => {
+          const cfopNumero = cfopObj.cfop; // Valor do CFOP (ex: "101")
+          
+          // Aplica o prefixo ao CFOP para exibição no select
+          const cfopComPrefixo = getCfopComPrefixo(cfopNumero);
+          
+          // Para comparação, usa o cfop do produto (já com prefixo) mas remove o prefixo para comparar com o número base
+          const cfopAtualSemPrefixo = produto.cfop ? produto.cfop.toString().replace(/^[123]\./, "") : "";
+          const selected = cfopAtualSemPrefixo === cfopNumero.toString() ? "selected" : "";
+          
+          selectHtml += `<option value="${cfopComPrefixo}" ${selected}>${cfopComPrefixo}</option>`;
+        });
+        selectHtml += "</select>";
+        cfopCell = selectHtml;
+      } else if (cfopsTransacao.length === 1) {
+        const cfopObj = cfopsTransacao[0];
+        // Mostra o CFOP com o prefixo aplicado
+        cfopCell = produto.cfop || getCfopComPrefixo(cfopObj.cfop);
+      } else {
+        cfopCell = "-";
+      }
+
+      tr.append(`<td class="grid-numero">${produto.codigo}</td>`);
+      const tdDescricao = $("<td>").text(produto.descricao);
+      if (produto.contr_lote_serie) {
+        const ok = lotesConferem(produto.lotes, produto.quantidade);
+        $("<div>").addClass("mt-1").append(
+          $("<button>").attr({ type: "button", title: "Lotes e séries do item" })
+            .addClass(`btn btn-sm ${ok ? "btn-outline-secondary" : "btn-outline-danger"}`)
+            .html(`<i class="fas fa-layer-group mr-1"></i>${ok ? "Lotes" : "Distribuir em lotes"}`)
+            .on("click", () => distribuirLotesDoItem(index)),
+          ok ? $("<span>").addClass("grid-subtitulo ml-2").text(resumoLotes(produto.lotes))
+            : $("<span>").addClass("text-danger small ml-2").text(produto.lotes && produto.lotes.length ? "a soma dos lotes não confere com a quantidade" : "obrigatório: o produto controla lote/série"),
+        ).appendTo(tdDescricao);
+      }
+      tr.append(tdDescricao);
+      tr.append(`<td class="text-center">${cfopCell}</td>`);
+      const base = unidadeBase(produto.unidades);
+      const conversao = Number(produto.fator_qtde) !== 1 && base
+        ? `<div class="grid-subtitulo">${qtdTexto(produto.quantidade * produto.fator_qtde)} ${escaparHtml(base.sigla)} no estoque</div>` : "";
+      tr.append(
+        `<td class="text-right grid-numero">${qtdTexto(produto.quantidade)} ${escaparHtml(produto.unidade)}${conversao}</td>`,
+      );
+      tr.append(`<td class="text-right grid-numero">${formatarMoeda(produto.preco)}</td>`);
+      tr.append(
+        `<td class="text-right grid-numero">${
+          produto.descontoTipo === "porcentagem"
+            ? produto.descontoValor + "%"
+            : "-"
+        }</td>`,
+      );
+      tr.append(`<td class="text-right grid-numero">${formatarMoeda(desconto)}</td>`);
+      tr.append(`<td class="text-right grid-numero font-weight-bold">${formatarMoeda(total)}</td>`);
+
+      const btnEditar = $("<button>")
+        .attr({ type: "button", title: "Editar item" })
+        .addClass("btn btn-sm btn-light mr-1")
+        .html('<i class="fas fa-pen text-primary"></i>')
+        .click(() => editarProduto(index));
+
+      const btnRemover = $("<button>")
+        .attr({ type: "button", title: "Remover item" })
+        .addClass("btn btn-sm btn-light")
+        .html('<i class="fas fa-trash text-danger"></i>')
+        .click(() => removerProduto(index));
+
+      tr.append($("<td>").addClass("text-right text-nowrap").append(btnEditar).append(btnRemover));
+      tbody.append(tr);
+    });
+
+    // Adicionar evento de change nos selects de CFOP
+    $(".cfop-select").on("change", function () {
+      const index = $(this).data("index");
+      const novoCfop = $(this).val(); // Já vem com o prefixo (ex: "1.101")
+      if (window.produtosSelecionados[index]) {
+        window.produtosSelecionados[index].cfop = novoCfop;
+      }
+    });
+
+    $("#total_geral").val(getDecimal(totalGeral));
+
+    // Resumo lateral e barra de ações
+    $("#itens_count, #resumo_itens").text(window.produtosSelecionados.length);
+    $("#resumo_bruto").text(DecimalInterno(totalBruto, 2));
+    $("#resumo_desconto").text(DecimalInterno(totalDesconto, 2));
+    $("#total_geral_barra").text(DecimalInterno(totalGeral, 2));
+  }
+
+  function editarProduto(index) {
+    const produto = window.produtosSelecionados[index];
+
+    $("#produto-id").val(produto.id);
+    $("#produto-codigo").val(produto.codigo);
+    $("#produto-descricao").val(produto.descricao);
+    prepararUnidades(produto.unidades, produto.unidade_id);
+    // Base do preço sugerido ao trocar a unidade: o preço digitado dividido pelo fator da unidade do item
+    $("#produto-preco-base").val(produto.preco / (Number(produto.fator_qtde) || 1));
+
+    $("#produto-quantidade").val(produto.quantidade);
+    $("#produto-preco").val(formatarMoeda(produto.preco));
+    $("#produto-desconto-tipo").val(produto.descontoTipo);
+    $("#produto-desconto-valor").val(produto.descontoValor);
+
+    // Armazena o índice de edição para que adicionarProduto saiba que é uma edição
+    $("#btn-confirmar-produto").data("editando-index", index);
+    mostrarConversao();
+
+    calcularTotalProduto();
+    $("#modal-quantidade-preco").modal("show");
+  }
+
+  function removerProduto(index) {
+    window.produtosSelecionados.splice(index, 1);
+    atualizarTabelaProdutos();
+  }
+
+  function formatarNumero(valor, decimais = 2) {
+    return parseFloat(valor).toFixed(decimais).replace(".", ",");
+  }
+
+  function formatarMoeda(valor) {
+    return (
+      "R$ " +
+      parseFloat(valor)
+        .toFixed(2)
+        .replace(".", ",")
+        .replace(/(\d)(?=(\d{3})+\,)/g, "$1.")
+    );
+  }
+
+  window.verificarProdutosDuplicadosPorEmpresa = function() {
+    if (window.empresaVerRepetido === 'S' && window.produtosSelecionados && window.produtosSelecionados.length > 0) {
+      let unicos = [];
+      let temDuplicado = false;
+      window.produtosSelecionados.forEach(p => {
+         if (!unicos.find(u => u.id == p.id)) {
+            unicos.push(p);
+         } else {
+            temDuplicado = true;
+         }
+      });
+      if (temDuplicado) {
+         window.produtosSelecionados = unicos;
+         Swal.fire("Produtos Duplicados Removidos", "A nova empresa selecionada não permite itens repetidos. Os produtos duplicados foram removidos da nota.", "warning");
+         atualizarTabelaProdutos();
+      }
+    }
+  };
+
+  // Função pública que será chamada pelo window.atualizarTabelaProdutos
+  window.atualizarTabelaProdutosHelper = atualizarTabelaProdutos;
+
+  init();
+});
+
+function GetTransacao() {
+  const filialId = $("#filial_id").val();
+
+  if (!filialId) {
+    $("#transacao").html(
+      '<option value="">Selecione uma empresa primeiro</option>',
+    );
+    return;
+  }
+
+  // Busca o estado da empresa quando a filial é selecionada
+  buscarEstadoEmpresa(filialId);
+
+  const params = {
+    filial: filialId,
+    ativo: "S",
+    ordem: JSON.stringify([{ campo: "nome", ordem: "asc" }]),
+    ent_sai: "E",
+  };
+
+  api_get("/transacoes/", params)
+    .then((response) => {
+      let html = '<option value="">Selecione...</option>';
+
+      if (response.data && response.data.length > 0) {
+        const transacoesEntrada = response.data.filter(
+          (item) => item.ent_sai === "E",
+        );
+
+        if (transacoesEntrada.length > 0) {
+          transacoesEntrada.forEach((item) => {
+            const series =
+              item.series && Array.isArray(item.series) ? item.series : [];
+
+            const dataAttributes = {
+              series: series,
+              produtos: item.produtos || "S",
+              centro_custo: item.centro_custo || null,
+              depart: item.depart || null,
+              setor: item.setor || null,
+              projeto_id: item.projeto_id || null,
+              atividade_id: item.atividade_id || null,
+              tipos_prod: item.tipos_prod || null,
+              gera_financeiro: item.gera_financeiro === "N" ? "N" : "S",
+            };
+
+            html += `<option value="${item.codigo}" 
+                     data-series='${JSON.stringify(series)}'
+                     data-produtos='${dataAttributes.produtos}'
+                     data-centro_custo='${JSON.stringify(dataAttributes.centro_custo)}'
+                     data-depart='${JSON.stringify(dataAttributes.depart)}'
+                     data-setor='${JSON.stringify(dataAttributes.setor)}'
+                     data-projeto='${JSON.stringify(dataAttributes.projeto_id)}'
+                     data-atividade='${JSON.stringify(dataAttributes.atividade_id)}'
+                     data-tipos_prod='${dataAttributes.tipos_prod}'
+                     data-gera_financeiro='${dataAttributes.gera_financeiro}'>
+                     ${item.nome}</option>`;
+          });
+        } else {
+          html +=
+            '<option value="" disabled>Nenhuma transação de entrada disponível para esta filial</option>';
+        }
+      } else {
+        html +=
+          '<option value="" disabled>Nenhuma transação disponível para esta filial</option>';
+      }
+
+      $("#transacao").html(html);
+      $("#transacao").trigger("change");
+    })
+    .catch((error) => {
+      console.error("Erro ao carregar transações:", error);
+      $("#transacao").html(
+        '<option value="" disabled>Erro ao carregar transações</option>',
+      );
+    });
+}
+
+function SetEmpresaDecimal(id) {
+  api_get("/empresa/" + id, {}).then((response) => {
+    if (response != null) {
+      $("#decimal_prod_unit").val(response.decimal_prod_unit);
+      $("#decimal_prod_qtde").val(response.decimal_prod_qtde);
+      $("#decimal_prod_unit_compras").val(response.decimal_prod_unit_compras);
+      $("#decimal_prod_qtde_compras").val(response.decimal_prod_qtde_compras);
+      $("#decimal_prod_unit_vendas").val(response.decimal_prod_unit_vendas);
+      $("#decimal_prod_qtde_vendas").val(response.decimal_prod_qtde_vendas);
+      $("#cobranca_frete").val(response.cobranca_frete);
+      $("#indicador_presenca").val(response.indicador_presenca);
+      
+      // Atualiza o estado da empresa
+      if (response.estado) {
+        estadoEmpresa = response.estado;
+        
+        // Reaplica os prefixos nos produtos existentes
+        if (window.produtosSelecionados && window.produtosSelecionados.length > 0) {
+          aplicarPrefixoCFOPaProdutos();
+        }
+      }
+    }
+  });
+}
+
+async function carregarSeries(transacaoId) {
+  const filialId = $("#filial_id").val();
+
+  if (!transacaoId || !filialId) {
+    $("#serie").html(
+      '<option value="">Selecione uma transação e filial</option>',
+    );
+    return;
+  }
+
+  try {
+    const response = await api_get(`/transacoes/${transacaoId}/series`, {
+      filial: filialId,
+    });
+
+    let html = '<option value="">Selecione uma série...</option>';
+
+    if (response.data && response.data.length > 0) {
+      response.data
+        .sort((a, b) => a.nome.localeCompare(b.nome))
+        .forEach((serie) => {
+          html += `<option value="${serie.codigo}">${serie.nome}</option>`;
+        });
+    } else {
+      html +=
+        '<option value="" disabled>Nenhuma série disponível para esta filial</option>';
+    }
+
+    $("#serie").html(html);
+  } catch (error) {
+    console.error("Erro ao carregar séries:", error);
+    $("#serie").html(
+      '<option value="" disabled>Erro ao carregar séries</option>',
+    );
+  }
+}
+
+async function carregarCfopsTransacao(transacaoId) {
+  if (!transacaoId) {
+    cfopsTransacao = [];
+    return;
+  }
+
+  try {
+    const response = await api_get(`/transacoes/${transacaoId}/cfops`, {});
+
+    if (response.data && Array.isArray(response.data)) {
+      cfopsTransacao = response.data;
+    } else {
+      cfopsTransacao = [];
+    }
+
+    // Atualizar a tabela de produtos se já existir
+    if (window.produtosSelecionados && window.produtosSelecionados.length > 0) {
+      // Reaplica os prefixos com os novos CFOPs
+      aplicarPrefixoCFOPaProdutos();
+    }
+  } catch (error) {
+    console.error("Erro ao carregar CFOPs da transação:", error);
+    cfopsTransacao = [];
+  }
+}
+
+$("#transacao").off("change.carregar_dados").on("change.carregar_dados", function () {
+  const transacaoId = $(this).val();
+  carregarSeries(transacaoId);
+  carregarCfopsTransacao(transacaoId);
+  atualizarCamposTransacao(transacaoId);
+});
+
+$(document).off("change.configurar_bloco", "#transacao").on("change.configurar_bloco", "#transacao", function () {
+  const selectedOption = $(this).find("option:selected");
+  const seriesData = selectedOption.data("series");
+  const permiteProdutos = selectedOption.data("produtos") === "S";
+  // Parcelas (contas a pagar) só quando a transação gera financeiro (transacoes.GERA_FINANCEIRO)
+  const geraFinanceiro = selectedOption.val() ? selectedOption.data("gera_financeiro") !== "N" : false;
+
+  const produtosSection = $("#campo_bloco_produtos");
+  const parcelasSection = $("#campo_bloco_parcelas");
+  const btnAddProduto = $("#btn-adicionar-produto");
+
+  if (permiteProdutos) {
+    produtosSection.removeClass("disabled-section");
+    btnAddProduto.prop("disabled", false);
+  } else {
+    produtosSection.addClass("disabled-section");
+    btnAddProduto.prop("disabled", true);
+  }
+  parcelasSection.toggleClass("disabled-section", !(permiteProdutos && geraFinanceiro));
+  parcelasSection.find(".aviso-sem-financeiro").remove();
+  if (selectedOption.val() && !geraFinanceiro) {
+    parcelasSection.find(".card-body").prepend(
+      '<div class="alert alert-light border aviso-sem-financeiro" style="pointer-events:auto;opacity:1"><i class="fas fa-info-circle mr-1"></i>Esta transação não gera financeiro: a nota é gravada sem parcelas a pagar.</div>',
+    );
+  }
+
+  let html = '<option value="">Selecione...</option>';
+
+  if (seriesData && Array.isArray(seriesData)) {
+    seriesData
+      .sort((a, b) => a.nome.localeCompare(b.nome))
+      .forEach((serie) => {
+        html += `<option value="${serie.codigo}">${serie.nome}</option>`;
+      });
+  } else {
+    html += '<option value="" disabled>Nenhuma série disponível</option>';
+  }
+
+  $("#serie").html(html);
+});
+
+async function atualizarCamposTransacao(transacaoId) {
+  if (!transacaoId) {
+    $("#plano_financeiro_id").val("");
+    $("#plano_financeiro").text("");
+    $("#centro_custo_id").val("");
+    $("#centro_custo").text("");
+    $("#setor_id").val("");
+    $("#setor").text("");
+    $("#projeto_id").val("");
+    $("#projeto").text("");
+    $("#atividade_id").val("");
+    $("#atividade").text("");
+    return;
+  }
+
+  try {
+    const selectedOption = $("#transacao option:selected");
+    const transacaoData = selectedOption.data();
+
+    if (transacaoData.centro_custo && transacaoData.centro_custo.codigo) {
+      $("#plano_financeiro_id").val(transacaoData.centro_custo.codigo);
+      $("#plano_financeiro").text(
+        `${transacaoData.centro_custo.codigo} / ${
+          transacaoData.centro_custo.nome || ""
+        }`,
+      );
+    } else {
+      $("#plano_financeiro_id").val("");
+      $("#plano_financeiro").text("");
+    }
+
+    if (transacaoData.depart && transacaoData.depart.codigo) {
+      $("#centro_custo_id").val(transacaoData.depart.codigo);
+      $("#centro_custo").text(
+        `${transacaoData.depart.codigo} / ${transacaoData.depart.nome || ""}`,
+      );
+    } else {
+      $("#centro_custo_id").val("");
+      $("#centro_custo").text("");
+    }
+
+    if (transacaoData.setor && transacaoData.setor.codigo) {
+      $("#setor_id").val(transacaoData.setor.codigo);
+      $("#setor").text(
+        `${transacaoData.setor.codigo} / ${transacaoData.setor.nome || ""}`,
+      );
+    } else {
+      $("#setor_id").val("");
+      $("#setor").text("");
+    }
+
+    if (transacaoData.projeto) {
+      api_get("/projeto/" + transacaoData.projeto, { ativo: "S" }).then(
+        (response) => {
+          $("#projeto_spin").hide();
+
+          if (response != null) {
+            $("#projeto_id").val(response.id_projeto);
+            $("#projeto").text(
+              response.id_projeto + " / " + response.descricao,
+            );
+          } else {
+            $("#projeto_id").val("");
+            $("#projeto").text("");
+            $("#projeto_p").text("Projeto não encontrado");
+          }
+        },
+      );
+    } else {
+      $("#projeto_id").val("");
+      $("#projeto").text("");
+    }
+
+    if (transacaoData.projeto && transacaoData.atividade) {
+      api_get("/projeto_atividade/" + transacaoData.atividade, {}).then(
+        (response) => {
+          $("#atividade_spin").hide();
+
+          if (response != null) {
+            $("#atividade_id").val(response.id_atividade);
+            $("#atividade").text(
+              response.id_atividade + " / " + response.descricao,
+            );
+          } else {
+            $("#atividade_id").val("");
+            $("#atividade").text("");
+            $("#atividade_p").text("Atividade não encontrada");
+          }
+        },
+      );
+    } else {
+      $("#atividade_id").val("");
+      $("#atividade").text("");
+    }
+  } catch (error) {
+    console.error("Erro ao processar dados da transação:", error);
+    $("#plano_financeiro_id").val("");
+    $("#plano_financeiro").text("");
+    $("#centro_custo_id").val("");
+    $("#centro_custo").text("");
+    $("#setor_id").val("");
+    $("#setor").text("");
+  }
+}
+
+function SalvarFornecedor() {
+  if (!$("#modal-novo_fornecedor").find('input[name="razao_social"]').val()) {
+    toastr.error("Preencha o campo Razão Social");
+    return;
+  }
+  if (!$("#modal-novo_fornecedor").find('input[name="telefone"]').val()) {
+    toastr.error("Preencha o campo Telefone");
+    return;
+  }
+  if (!$("#modal-novo_fornecedor").find('input[name="email"]').val()) {
+    toastr.error("Preencha o campo e-mail");
+    return;
+  }
+  if (!$("#modal-novo_fornecedor").find('input[name="cep"]').val()) {
+    toastr.error("Preencha o campo CEP");
+    return;
+  }
+  if (!$("#modal-novo_fornecedor").find('input[name="logradouro"]').val()) {
+    toastr.error("Preencha o campo Logradouro");
+    return;
+  }
+  if (!$("#modal-novo_fornecedor").find('input[name="numero"]').val()) {
+    toastr.error("Preencha o campo Número");
+    return;
+  }
+  if (!$("#modal-novo_fornecedor").find('input[name="bairro"]').val()) {
+    toastr.error("Preencha o campo Bairro");
+    return;
+  }
+  if (!$("#modal-novo_fornecedor").find('input[name="cidade"]').val()) {
+    toastr.error("Preencha o campo Cidade");
+    return;
+  }
+  if (!$("#modal-novo_fornecedor").find('select[name="estado"]').val()) {
+    toastr.error("Preencha o campo Estado");
+    return;
+  }
+
+  var body = {
+    fis_jur: $("#modal-novo_fornecedor").find('input[name="tipo"]').val(),
+    razao_social: $("#modal-novo_fornecedor")
+      .find('input[name="razao_social"]')
+      .val(),
+    nome_fantasia: $("#modal-novo_fornecedor")
+      .find('input[name="nome_fantasia"]')
+      .val(),
+    cnpj: $("#modal-novo_fornecedor").find('input[name="doc"]').val(),
+    inscricao: $("#modal-novo_fornecedor")
+      .find('input[name="inscricao"]')
+      .val(),
+    ativo: "S",
+    telefone: $("#modal-novo_fornecedor").find('input[name="telefone"]').val(),
+    email: $("#modal-novo_fornecedor").find('input[name="email"]').val(),
+    cep: $("#modal-novo_fornecedor").find('input[name="cep"]').val(),
+    endereco: $("#modal-novo_fornecedor")
+      .find('input[name="logradouro"]')
+      .val(),
+    numero: $("#modal-novo_fornecedor").find('input[name="numero"]').val(),
+    bairro: $("#modal-novo_fornecedor").find('input[name="bairro"]').val(),
+    complemento: $("#modal-novo_fornecedor")
+      .find('input[name="complemento"]')
+      .val(),
+    cidade: $("#modal-novo_fornecedor").find('input[name="cidade"]').val(),
+    estado: $("#modal-novo_fornecedor").find('select[name="estado"]').val(),
+    codigo_ibge: $("#modal-novo_fornecedor")
+      .find('input[name="codibge"]')
+      .val(),
+    chave_pix: $("#modal-novo_fornecedor")
+      .find('input[name="chave_pix"]')
+      .val(),
+    pais: 1058,
+    regime_tribut: "N",
+    ativ_empr: "U",
+    contrib: "S",
+    suframa: "",
+    para_consumo: "N",
+    transportadora_id: "0",
+    projeto_id: "0",
+    cnae: "0",
+    atividade_id: "0",
+    centro_custo_id: "0",
+    depart_id: "0",
+    banco: "",
+    agencia: "",
+    conta: "",
+    projetoatividade_ct_receb_split: "N",
+  };
+
+  api_post("/fornecedor/", JSON.stringify(body))
+    .then((response) => {
+      toastr["success"](
+        "Fornecedor #" + response.codigo + " salvo.",
+        "Sucesso",
+      );
+
+      $("#fornecedor_id").val(response.codigo);
+      $("#fornecedor").html(response.codigo + " / " + response.nome_fantasia);
+      $("#chave_pix").val(response.chave_pix);
+      
+      // Atualiza o estado do novo fornecedor
+      if (response.estado) {
+        estadoFornecedor = response.estado;
+        
+        // Reaplica os prefixos nos produtos existentes
+        if (window.produtosSelecionados && window.produtosSelecionados.length > 0) {
+          aplicarPrefixoCFOPaProdutos();
+        }
+      }
+
+      $("#modal-novo_fornecedor").modal("hide");
+
+      resetFormFornecedor();
+    })
+    .catch((error) => {
+      toastr["error"]("Erro na comunicação com a API.");
+    });
+}
+
+function resetFormFornecedor() {
+  $("#modal-novo_fornecedor").find('input[name="razao_social"]').val("");
+  $("#modal-novo_fornecedor").find('input[name="nome_fantasia"]').val("");
+  $("#modal-novo_fornecedor").find('input[name="doc"]').val("");
+  $("#modal-novo_fornecedor").find('input[name="inscricao"]').val("");
+  $("#modal-novo_fornecedor").find('input[name="telefone"]').val("");
+  $("#modal-novo_fornecedor").find('input[name="email"]').val("");
+  $("#modal-novo_fornecedor").find('input[name="cep"]').val("");
+  $("#modal-novo_fornecedor").find('input[name="logradouro"]').val("");
+  $("#modal-novo_fornecedor").find('input[name="numero"]').val("");
+  $("#modal-novo_fornecedor").find('input[name="bairro"]').val("");
+  $("#modal-novo_fornecedor").find('input[name="complemento"]').val("");
+  $("#modal-novo_fornecedor").find('input[name="cidade"]').val("");
+  $("#modal-novo_fornecedor").find('select[name="estado"]').val("");
+  $("#modal-novo_fornecedor").find('input[name="codibge"]').val("");
+  $("#modal-novo_fornecedor").find('input[name="chave_pix"]').val("");
+
+  $("#modal-novo_fornecedor").find("#tipo_j").click();
+}
+
+$("#novoFornecedor_btn").off("click").on("click", SalvarFornecedor);
+
+function SalvarEntryNote() {
+  if (!$("#filial_id").val()) {
+    toastr.error("Selecione uma empresa");
+    return;
+  }
+
+  if (!$("#transacao").val()) {
+    toastr.error("Selecione uma transação");
+    return;
+  }
+
+  if (!$("#serie").val()) {
+    toastr.error("Selecione uma série");
+    return;
+  }
+
+  if (!$("#fornecedor_id").val()) {
+    toastr.error("Selecione um fornecedor");
+    return;
+  }
+
+  if (!$("#plano_financeiro_id").val()) {
+    toastr.error("Selecione um plano financeiro");
+    return;
+  }
+
+  if (!$("#setor_id").val()) {
+    toastr.error("Selecione um setor de estoque");
+    return;
+  }
+
+  if (!$("#centro_custo_id").val()) {
+    toastr.error("Selecione um centro de custo");
+    return;
+  }
+
+  const geraFinanceiro = $("#transacao option:selected").data("gera_financeiro") !== "N";
+  if (geraFinanceiro && !$("#forma_pagamento_id").val()) {
+    toastr.error("Selecione uma forma de pagamento");
+    return;
+  }
+
+  const transacaoPermiteProdutos =
+    $("#transacao option:selected").data("produtos") === "S";
+  if (transacaoPermiteProdutos && window.produtosSelecionados.length === 0) {
+    toastr.error("Adicione pelo menos um produto");
+    return;
+  }
+
+  // Verifica se os estados foram carregados
+  if (!estadoEmpresa) {
+    toastr.error("Erro ao carregar estado da empresa. Tente novamente.");
+    return;
+  }
+
+  if (!estadoFornecedor) {
+    toastr.error("Erro ao carregar estado do fornecedor. Tente novamente.");
+    return;
+  }
+
+  // Produtos com lote/série: a soma dos lotes tem de bater com a quantidade (a API confere de novo)
+  const semLotes = window.produtosSelecionados.filter((p) => p.contr_lote_serie && !lotesConferem(p.lotes, p.quantidade));
+  if (semLotes.length) {
+    Swal.fire({
+      icon: "warning", title: "Distribua os lotes",
+      html: `Os produtos abaixo controlam lote/série: use o botão <b>Distribuir em lotes</b> de cada item.<ul class="text-left mt-2 mb-0">${semLotes.map((p) => `<li>${escaparHtml(p.codigo)} - ${escaparHtml(p.descricao)}</li>`).join("")}</ul>`,
+    });
+    return;
+  }
+
+  // Aplica o prefixo aos CFOPs dos produtos antes de salvar (garantia)
+  aplicarPrefixoCFOPaProdutos();
+
+  $("#salvar_nota").attr("disabled", true);
+  $("#salvar_nota").html(
+    '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Salvando...',
+  );
+
+  let totalProdutos = 0;
+  let totalDescontos = 0;
+  let totalNF = 0;
+
+  window.produtosSelecionados.forEach((produto) => {
+    const desconto =
+      produto.descontoTipo === "porcentagem"
+        ? produto.preco * produto.quantidade * (produto.descontoValor / 100)
+        : produto.descontoValor;
+
+    const totalItem = produto.preco * produto.quantidade - desconto;
+
+    totalProdutos += produto.preco * produto.quantidade;
+    totalDescontos += desconto;
+    totalNF += totalItem;
+  });
+
+  let parcelas_seq = $(".parcelas_seq");
+  let parcelas_valor = $(".parcelas_valor");
+  let parcelas_vencimento = $(".parcelas_vencimento");
+  let parcelas_tipo_recebimento = $(".parcelas_tipo_recebimento");
+
+  const dataAtual = new Date();
+  const anoAtual = dataAtual.getFullYear();
+  const mesAtual = String(dataAtual.getMonth() + 1).padStart(2, "0");
+  const diaAtual = String(dataAtual.getDate()).padStart(2, "0");
+  const hojeFormatado = `${anoAtual}-${mesAtual}-${diaAtual}`;
+  const competencia = `${mesAtual}/${anoAtual}`;
+
+  let parcelas = [];
+  for (let i = 0; geraFinanceiro && i < parcelas_seq.length; i++) {
+    parcelas.push({
+      filial: $("#filial_id").val(),
+      documento: $("#serie option:selected").text() + "-",
+      fornecedor: $("#fornecedor_id").val(),
+      comprador: $("#vendedor_id").val(),
+      valor: parcelas_valor[i].value.replace(".", "").replace(",", "."),
+      vencimento: parcelas_vencimento[i].value,
+      centro_custo: $("#plano_financeiro_id").val(),
+      serie: $("#serie").val(),
+      depart: $("#centro_custo_id").val() || null,
+      parcela: parcelas_seq[i].value,
+      data_lancamento: hojeFormatado,
+      tipo_pagamento: parcelas_tipo_recebimento[i].value,
+      historico: $(".container-fluid").find("#chave_pix").val(),
+      competencia: competencia,
+      id_projeto: $("#projeto_id").val() || null,
+    });
+  }
+
+  const notaData = {
+    codigo: "",
+    filial: $("#filial_id").val(),
+    serie: $("#serie").val(),
+    transacao: $("#transacao").val(),
+    cli_for: "F",
+    codigo_cli_for: $("#fornecedor_id").val(),
+    dt_saida_entrada: hojeFormatado,
+    depart: $("#centro_custo_id").val() || null,
+    centro_custo: $("#plano_financeiro_id").val(),
+    setor_id: $("#setor_id").val(),
+    vendedor_id: $("#vendedor_id").val(),
+    usuario_faturamento_id: $("#vendedor_id").val(),
+    observacoes: $("#observacoes").val(),
+    data_cadastro: hojeFormatado,
+    total_produtos: totalProdutos,
+    total_nf: totalNF,
+    desc_prod: totalDescontos,
+    contas_pagar: parcelas,
+    val_prod_manip: totalProdutos - totalDescontos,
+  };
+
+  // Corpo único (api/docs/faturamento_app_whatsapp.md): cabeçalho, itens, tributos e contas a pagar gravados
+  // numa só transação pela API. Não chamar /prod_notas nem /mvto_tributo depois (duplicaria itens e estoque).
+  notaData.itens = window.produtosSelecionados.map((produto) => {
+    const desconto =
+      produto.descontoTipo === "porcentagem"
+        ? produto.preco * produto.quantidade * (produto.descontoValor / 100)
+        : produto.descontoValor;
+    return {
+      produto_id: produto.id,
+      quantidade: produto.quantidade,
+      valor_unitario: produto.preco,
+      valor_desconto: desconto || 0,
+      total: produto.preco * produto.quantidade - (desconto || 0),
+      cfop: produto.cfop, // CFOP completo com prefixo (ex: "1.101")
+      // Unidade escolhida (a API confere se é do produto, o fracionável e as casas decimais)
+      unidade_id: produto.unidade_id || undefined,
+      unidade: produto.unidade || undefined,
+      // Lotes/séries (produto com controle): a rotina de estoque da API valida, cria o lote novo e grava
+      lotes: produto.contr_lote_serie ? (produto.lotes || []).map((l) => ({
+        lote_serie_id: l.lote_serie_id || undefined, lote: l.lote, serie: l.serie, validade: l.validade || undefined,
+        fabricacao: l.fabricacao || undefined, quantidade: l.quantidade,
+      })) : undefined,
+    };
+  });
+  notaData.tributos = {
+    indicador_presenca: $("#indicador_presenca").val(),
+    frete: $("#frete").val(),
+  };
+  if (!geraFinanceiro) delete notaData.contas_pagar;
+
+  api_requisicao("POST", "/faturamentos/", notaData)
+    .then((resultado) => {
+      // 403 com o caminho da permissão (032.01); 422 com a lista do que corrigir. Os dados continuam na tela.
+      if (!resultado.ok || !resultado.dados || !resultado.dados.codigo) {
+        if (resultado.status === 422) {
+          Swal.fire({ icon: "warning", title: "Não foi possível salvar a nota", html: resultado.mensagem || "Revise os dados e tente novamente." });
+        } else {
+          avisarErroApi(resultado, "Não foi possível salvar a nota");
+        }
+        return;
+      }
+      const response = resultado.dados;
+      const semFinanceiro = response.financeiro_gerado === false ? " A transação não gera financeiro: nenhuma parcela foi lançada." : "";
+      toastr.success(
+        `Nota de entrada #${response.numero_nf} salva com sucesso!${semFinanceiro}`,
+        "Sucesso",
+      );
+      $("#modal-transmitir").modal("show");
+      $("#nota_id").val(response.codigo);
+    })
+    .finally(() => {
+      $("#salvar_nota").attr("disabled", false);
+      $("#salvar_nota").html('<i class="fas fa-save mr-1"></i> Salvar nota');
+    });
+}
+
+$("#salvar_nota").off("click").on("click", SalvarEntryNote);
+
+$("#transmitirButton").off("click").on("click", function () {
+  Transmitir($("#nota_id").val());
+});
+
+$("#modal-transmitir").off("hidden.bs.modal").on("hidden.bs.modal", function (e) {
+  setTimeout(() => {
+    window.location.href = `${base_url}/financial/billings`;
+  }, 500);
+});
+
+export { GetTransacao, SetEmpresaDecimal };

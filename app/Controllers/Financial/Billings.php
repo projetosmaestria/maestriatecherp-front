@@ -1,0 +1,390 @@
+<?php
+
+namespace App\Controllers\Financial;
+use App\Controllers\BaseController;
+use App\Libraries\Exportacao;
+use CodeIgniter\Exceptions\PageNotFoundException;
+
+/**
+ * Financeiro > Gerenciador de faturamentos: listagem das notas (entrada e saída), visualização com
+ * itens, parcelas (aprovação do pagamento), histórico e fotos enviadas pelo aplicativo, e o lançamento
+ * da nota de entrada (entry_note). Contrato da API: api/docs/faturamento_app_whatsapp.md.
+ */
+class Billings extends BaseController
+{
+    protected $context = [];
+    protected $styles = [];
+    protected $scripts = [];
+    protected $scripts_m = [];
+    protected $curl;
+
+    // Cadastros > Colaboradores > Configurar Permissões > Venda e Faturamento > Faturamento
+    private const PERMISSAO_CONSULTAR = '033.01';   // 033 - Gerenciador de faturamentos > Consultar
+    private const PERMISSAO_RELATORIOS = '033.05';  // 033 - Gerenciador de faturamentos > Relatórios
+    private const PERMISSAO_NOTA_ENTRADA = '032.01'; // 032 - Entradas > Acessar (lançar a nota e incluir/remover fotos)
+    private const PERMISSAO_APROVAR = '115.16';     // 115 - Pagamentos > Aprovar pagamento
+    private const PERMISSAO_EXCLUIR_SAIDA = '033.04';   // 033 - Gerenciador de faturamentos > Excluir (Saída)
+    private const PERMISSAO_EXCLUIR_ENTRADA = '033.09'; // 033 - Gerenciador de faturamentos > Excluir (Entrada)
+
+    private const SITUACOES_NFE = [
+        'N' => 'Não transmitida', 'T' => 'Transmitida (aguardando Receita)', 'R' => 'Rejeitada', 'P' => 'Pendente',
+        'A' => 'Autorizada', 'D' => 'Denegada', 'C' => 'Cancelada',
+    ];
+    private const ORDENACOES = ['codigo', 'numero_nf', 'dt_saida_entrada', 'cli_for_nome', 'total_nf', 'situacao_nfe', 'filial', 'serie'];
+
+    public function __construct() {
+        $this->styles = [
+            '/plugins/toastr/toastr.min.css',
+        ];
+
+        $this->scripts = [
+            '/plugins/inputmask/jquery.inputmask.min.js',
+            '/plugins/toastr/toastr.min.js',
+        ];
+
+        $this->context = [
+            'pagetitle' => "Ger. de Faturamentos",
+            'controller' => service('router')->controllerName(),
+            'method' => service('router')->methodName(),
+        ];
+
+        helper(['url', 'Curl']);
+        $this->curl = \Config\Services::curlrequest(curl_opts());
+    }
+
+    private function semPermissao(string $codigo)
+    {
+        if (has_permission($codigo)) {
+            return null;
+        }
+
+        session()->setFlashdata('error_permissao', aviso_permissao($codigo));
+
+        if ($codigo !== self::PERMISSAO_CONSULTAR && has_permission(self::PERMISSAO_CONSULTAR)) {
+            return redirect()->to(base_url('financial/billings'));
+        }
+        $anterior = url_anterior();
+        return redirect()->to($anterior && strpos($anterior, 'financial/billings') === false ? $anterior : base_url('modulos'));
+    }
+
+    public function index() {
+        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
+            return $negado;
+        }
+        array_unshift($this->scripts,
+            '/plugins/datatables/jquery.dataTables.min.js',
+            '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
+            '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
+            '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js'
+        );
+        $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
+        $this->scripts[] = '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js';
+        // Filtro avançado: escolha de campos e valores com busca (select2)
+        $this->styles[] = '/plugins/select2/css/select2.min.css';
+        $this->styles[] = '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css';
+        $this->scripts[] = '/plugins/select2/js/select2.full.min.js';
+        $this->scripts[] = '/plugins/select2/js/i18n/pt-BR.js';
+        $this->scripts_m[] = '/dist/js/financial/billings/index.js';
+        $this->context['situacoes'] = self::SITUACOES_NFE;
+        // Entrada e saída têm permissões próprias: a API confere a de cada nota selecionada
+        $this->context['pode_excluir'] = has_permission(self::PERMISSAO_EXCLUIR_ENTRADA) || has_permission(self::PERMISSAO_EXCLUIR_SAIDA);
+        return $this->tela('financial/billings/index');
+    }
+
+    public function view($id) {
+        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
+            return $negado;
+        }
+        $this->scripts_m[] = '/dist/js/financial/billings/view.js';
+        $this->context['id'] = (int) $id;
+        $this->context['situacoes'] = self::SITUACOES_NFE;
+        return $this->tela('financial/billings/view');
+    }
+
+    public function type_note()
+    {
+        $this->context['bloqueio_nota_entrada'] = bloqueio_permissao(self::PERMISSAO_NOTA_ENTRADA);
+        return view('financial/billings/type_note', $this->context);
+    }
+
+    public function entry_note(){
+        if ($negado = sem_permissao(self::PERMISSAO_NOTA_ENTRADA, 'financial/billings')) {
+            return $negado;
+        }
+
+        $this->notaAntiga();
+        $this->styles[] = '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css';
+
+        if(session()->get('mobile'))
+            $this->scripts_m[] = '/dist/js/financial/billings/m_entry_note.js';
+        else
+            $this->scripts_m[] = '/dist/js/financial/billings/entry_note.js';
+
+        $this->context['scripts_m'] = $this->scripts_m;
+        $this->context['styles'] = $this->styles;
+        $this->context['scripts'] = $this->scripts;
+        $this->context['estados'] = get_uf();
+        $this->context['baseURI'] = api_url_empresa(true);
+
+        if (session()->get('mobile')) {
+            return view('financial/billings/m_entry_note', $this->context);
+        }
+        return view('/financial/billings/entry_note', $this->context);
+    }
+
+    public function exit_note(){
+        $this->notaAntiga();
+
+        if(session()->get('mobile'))
+            $this->scripts_m[] = '/dist/js/financial/billings/m_exit_note.js';
+        else
+            $this->scripts_m[] = '/dist/js/financial/billings/exit_note.js';
+
+        $this->context['scripts_m'] = $this->scripts_m;
+        $this->context['styles'] = $this->styles;
+        $this->context['scripts'] = $this->scripts;
+        $this->context['estados'] = get_uf();
+        $this->context['baseURI'] = api_url_empresa(true);
+
+        if (session()->get('mobile')) {
+            return view('financial/billings/m_exit_note', $this->context);
+        }
+        return view('/financial/billings/exit_note', $this->context);
+    }
+
+    // Plugins usados pela digitação da nota (tela antiga, em etapas)
+    private function notaAntiga(): void
+    {
+        $this->styles = array_merge($this->styles, [
+            '/plugins/datatables-bs4/css/dataTables.bootstrap4.min.css',
+            '/plugins/datatables-responsive/css/responsive.bootstrap4.min.css',
+            '/plugins/datatables-buttons/css/buttons.bootstrap4.min.css',
+            '/plugins/bs-stepper/css/bs-stepper.min.css',
+        ]);
+        $this->scripts = array_merge([
+            '/plugins/datatables/jquery.dataTables.min.js',
+            '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
+            '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
+            '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
+            '/plugins/datatables-buttons/js/dataTables.buttons.min.js',
+            '/plugins/datatables-buttons/js/buttons.bootstrap4.min.js',
+            '/plugins/bs-stepper/js/bs-stepper.min.js',
+            '/plugins/moment/moment.min.js',
+            '/plugins/select2/js/select2.full.min.js',
+        ], $this->scripts);
+    }
+
+    /**
+     * Exporta os faturamentos com os mesmos filtros e ordem da listagem.
+     * GET financial/billings/exportar/{csv|xlsx|pdf}?texto=&ent_sai=&filial=&serie=&situacao_nfe=&data_inicial=&data_final=&ordem=&direcao=
+     */
+    public function exportar($formato = 'xlsx')
+    {
+        $formato = strtolower((string) $formato);
+        if (!in_array($formato, ['csv', 'xlsx', 'pdf'], true)) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+        if ($negado = $this->semPermissao(self::PERMISSAO_RELATORIOS)) {
+            return $negado;
+        }
+
+        $filtros = $this->filtros();
+        // Ordem: os campos fixos ou uma das colunas escolhidas na grid (a API confere pelo catálogo)
+        $colunas = preg_match('/^[a-z_,]+$/', (string) $this->request->getGet('colunas')) ? (string) $this->request->getGet('colunas') : '';
+        $ordem = (string) $this->request->getGet('ordem');
+        $ordem = in_array($ordem, self::ORDENACOES, true) || in_array($ordem, explode(',', $colunas), true) ? $ordem : 'codigo';
+        $direcao = $this->request->getGet('direcao') === 'asc' ? 'asc' : 'desc';
+
+        $resposta = $this->curl->request('GET', 'faturamentos/', [
+            'http_errors' => false,
+            'timeout' => 120,
+            'query' => array_merge(array_filter(array_diff_key($filtros, ['avancado_texto' => 1]), fn($v) => $v !== ''), $colunas !== '' ? ['colunas' => $colunas] : [], [
+                'offset' => 0,
+                'limit'  => -1,
+                'ordem'  => json_encode([['campo' => $ordem, 'ordem' => $direcao]]),
+            ]),
+        ]);
+        $dados = json_decode((string) $resposta->getBody());
+        // Filtro avançado inválido: a API explica o problema
+        if ($resposta->getStatusCode() === 422) {
+            return $this->response->setStatusCode(422)->setBody(strip_tags($dados->message ?? 'Filtro avançado inválido.') . ' Volte, ajuste o filtro e exporte de novo.');
+        }
+        if ($resposta->getStatusCode() !== 200 || !isset($dados->data)) {
+            return $this->response->setStatusCode(502)
+                ->setBody('Não foi possível gerar a exportação de faturamentos agora. Volte e tente novamente.');
+        }
+
+        $exportacao = new Exportacao($this->curl);
+        $arquivo = 'faturamentos-' . date('Ymd-Hi');
+        $descricaoFiltros = $this->descreverFiltros($filtros);
+
+        if ($formato === 'pdf') {
+            $colunas = [
+                ['titulo' => 'Nº', 'largura' => '7%', 'classe' => 'num'],
+                ['titulo' => 'Data', 'largura' => '8%'],
+                ['titulo' => 'Tipo / transação', 'largura' => '17%'],
+                ['titulo' => 'Cliente / fornecedor', 'largura' => '30%'],
+                ['titulo' => 'Empresa / série', 'largura' => '12%'],
+                ['titulo' => 'Total', 'largura' => '11%', 'classe' => 'num'],
+                ['titulo' => 'Situação NF-e', 'largura' => '15%'],
+            ];
+            $linhas = array_map(function ($f) {
+                [$nome, $documento] = $this->pessoa($f);
+                return [
+                    $f->numero_nf ?? '',
+                    self::data($f->dt_saida_entrada ?? null),
+                    ['texto' => $this->tipo($f), 'sub' => $f->transacao_info->nome ?? ''],
+                    ['texto' => $nome, 'sub' => $documento],
+                    ['texto' => 'Empresa ' . ($f->filial ?? ''), 'sub' => 'Série ' . ($f->serie->nome ?? '')],
+                    self::moeda($f->total_nf ?? 0),
+                    self::SITUACOES_NFE[$f->situacao_nfe ?? ''] ?? ($f->situacao_nfe ?? ''),
+                ];
+            }, $dados->data);
+            return $exportacao->pdf($arquivo, 'Relação de faturamentos', $colunas, $linhas, $descricaoFiltros, 'landscape');
+        }
+
+        // Planilha e CSV com as colunas e a ordem que o usuário escolheu na grid
+        if ($colunas !== '') {
+            $linhas = $exportacao->linhasDasColunas('faturamentos', explode(',', $colunas), $dados->data, $colunasTexto, [
+                'nota'         => fn($c) => [
+                    ['Número', fn($f) => $f->numero_nf ?? '', false],
+                    ['Série', fn($f) => $f->serie->nome ?? '', false],
+                    ['Empresa', fn($f) => $f->filial ?? '', false],
+                ],
+                'tipo_nota'    => fn($c) => [['Tipo', fn($f) => $this->tipo($f), false], ['Transação', fn($f) => $f->transacao_info->nome ?? '', false]],
+                'pessoa'       => fn($c) => [
+                    ['Cliente/Fornecedor', fn($f) => $this->pessoa($f)[0], false],
+                    ['Razão social', fn($f) => $this->pessoa($f)[2], false],
+                    ['CNPJ/CPF', fn($f) => $this->pessoa($f)[1], true],
+                ],
+                'total'        => fn($c) => [['Total', fn($f) => (float) ($f->total_nf ?? 0), false]],
+                'situacao_nfe' => fn($c) => [['Situação NF-e', fn($f) => self::SITUACOES_NFE[$f->situacao_nfe ?? ''] ?? ($f->situacao_nfe ?? ''), false]],
+            ]);
+            if ($linhas) {
+                return $formato === 'csv'
+                    ? $exportacao->csv($arquivo, $linhas)
+                    : $exportacao->xlsx($arquivo, 'Faturamentos', $linhas, $descricaoFiltros, $colunasTexto, 'C2');
+            }
+        }
+
+        $linhas = [[
+            'Código', 'Empresa', 'Série', 'Número', 'Data de entrada/saída', 'Tipo', 'Transação', 'Cliente/Fornecedor',
+            'Razão social', 'CNPJ/CPF', 'Produtos', 'Serviços', 'Desconto produtos', 'Desconto serviços', 'Frete', 'Total',
+            'Situação NF-e',
+        ]];
+        foreach ($dados->data as $f) {
+            [$nome, $documento, $razao] = $this->pessoa($f);
+            $linhas[] = [
+                $f->codigo,
+                $f->filial ?? '',
+                $f->serie->nome ?? '',
+                $f->numero_nf ?? '',
+                self::data($f->dt_saida_entrada ?? null),
+                $this->tipo($f),
+                $f->transacao_info->nome ?? '',
+                $nome,
+                $razao,
+                $documento,
+                (float) ($f->total_produtos ?? 0),
+                (float) ($f->total_servicos ?? 0),
+                (float) ($f->desc_prod ?? 0),
+                (float) ($f->desc_serv ?? 0),
+                (float) ($f->valor_frete ?? 0),
+                (float) ($f->total_nf ?? 0),
+                self::SITUACOES_NFE[$f->situacao_nfe ?? ''] ?? ($f->situacao_nfe ?? ''),
+            ];
+        }
+
+        return $formato === 'csv'
+            ? $exportacao->csv($arquivo, $linhas)
+            : $exportacao->xlsx($arquivo, 'Faturamentos', $linhas, $descricaoFiltros, [10], 'E2');
+    }
+
+    private function filtros(): array
+    {
+        $g = fn($nome) => trim((string) $this->request->getGet($nome));
+        $data = fn($nome) => preg_match('/^\d{4}-\d{2}-\d{2}$/', $g($nome)) ? $g($nome) : '';
+        return [
+            'texto'        => $g('texto'),
+            'ent_sai'      => in_array($g('ent_sai'), ['E', 'S'], true) ? $g('ent_sai') : '',
+            'filial'       => ctype_digit($g('filial')) ? $g('filial') : '',
+            'serie'        => ctype_digit($g('serie')) ? $g('serie') : '',
+            'situacao_nfe' => array_key_exists($g('situacao_nfe'), self::SITUACOES_NFE) ? $g('situacao_nfe') : '',
+            'data_inicial' => $data('data_inicial'),
+            'data_final'   => $data('data_final'),
+            'avancado'     => $g('avancado'),
+            'avancado_texto' => $g('avancado_texto'),
+        ];
+    }
+
+    private function descreverFiltros(array $f): string
+    {
+        $partes = [['E' => 'Entradas', 'S' => 'Saídas'][$f['ent_sai']] ?? 'Entradas e saídas'];
+        if ($f['filial'] !== '') $partes[] = 'Empresa ' . $f['filial'];
+        if ($f['serie'] !== '') $partes[] = 'Série ' . $f['serie'];
+        if ($f['situacao_nfe'] !== '') $partes[] = 'NF-e ' . mb_strtolower(self::SITUACOES_NFE[$f['situacao_nfe']]);
+        if ($f['data_inicial'] !== '' || $f['data_final'] !== '') {
+            $partes[] = 'Período ' . trim(self::data($f['data_inicial']) . ' a ' . self::data($f['data_final']), ' a');
+        }
+        if ($f['texto'] !== '') $partes[] = 'Busca: "' . $f['texto'] . '"';
+        if ($f['avancado'] !== '') {
+            $partes[] = 'Filtro avançado: ' . mb_strimwidth($f['avancado_texto'] !== '' ? $f['avancado_texto'] : 'sim', 0, 400, '…');
+        }
+        return implode(' · ', $partes);
+    }
+
+    private function tipo($f): string
+    {
+        $entSai = $f->transacao_info->ent_sai ?? '';
+        return $entSai === 'E' ? 'Entrada' : ($entSai === 'S' ? 'Saída' : '');
+    }
+
+    /** [nome em destaque, documento, razão social] do cliente ou fornecedor da nota. */
+    private function pessoa($f): array
+    {
+        $pronto = self::textoValido($f->cli_for_nome ?? '');
+        [$nome, $documento, $razao] = $this->pessoaCadastro($f);
+        return [$pronto ?: $nome, $documento, $razao];
+    }
+
+    private function pessoaCadastro($f): array
+    {
+        if (($f->cli_for ?? '') === 'F' && !empty($f->fornecedor)) {
+            $p = $f->fornecedor;
+            $fantasia = self::textoValido($p->nome_fantasia ?? '');
+            $razao = self::textoValido($p->razao_social ?? '');
+            return [$fantasia ?: $razao, trim((string) ($p->cnpj ?? '')), $razao];
+        }
+        if (($f->cli_for ?? '') === 'C' && !empty($f->cliente)) {
+            $p = $f->cliente;
+            $apelido = self::textoValido($p->apelido ?? '');
+            $nome = self::textoValido($p->nome ?? '');
+            return [$apelido ?: $nome, trim((string) ($p->doc ?? '')), $nome];
+        }
+        $codigo = $f->codigo_cli_for ?? '';
+        return [$codigo ? (($f->cli_for ?? '') === 'F' ? 'Fornecedor ' : 'Cliente ') . $codigo : '', '', ''];
+    }
+
+    private static function textoValido($texto): string
+    {
+        $texto = trim((string) $texto);
+        return preg_match('/[\p{L}\p{N}]/u', $texto) ? $texto : '';
+    }
+
+    private static function data($data): string
+    {
+        return $data && strtotime($data) > 0 && substr($data, 0, 4) !== '0000' ? date('d/m/Y', strtotime(substr($data, 0, 10))) : '';
+    }
+
+    private static function moeda($valor): string
+    {
+        return 'R$ ' . number_format((float) $valor, 2, ',', '.');
+    }
+
+    private function tela(string $view) {
+        $this->context['styles'] = $this->styles;
+        $this->context['scripts'] = $this->scripts;
+        $this->context['scripts_m'] = $this->scripts_m;
+        return view($view, $this->context);
+    }
+}

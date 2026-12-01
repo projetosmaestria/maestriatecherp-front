@@ -1,0 +1,98 @@
+<?php
+
+namespace App\Filters;
+
+use CodeIgniter\Filters\FilterInterface;
+use CodeIgniter\HTTP\RequestInterface;
+use CodeIgniter\HTTP\ResponseInterface;
+
+class AutoPathFilter implements FilterInterface
+{
+    public function before(RequestInterface $request, $arguments = null) {}
+
+    public function after(RequestInterface $request, ResponseInterface $response, $arguments = null)
+    {
+        $body = $response->getBody();
+        $contentType = $response->getHeaderLine('Content-Type');
+
+        // Processa HTML e JSON
+        if (strpos($contentType, 'text/html') === false && strpos($contentType, 'application/json') === false) {
+            return;
+        }
+
+        // Pastas estáticas e rotas cujos links absolutos (http://host/pasta/...) viram caminhos relativos ("/pasta/...")
+        // no HTML. Uma pasta nova fora da lista só fica com o link absoluto, que também funciona.
+        $folders = [
+            'css', 'imgs', 'icones', 'logos', 'dist', 'plugins', 'login2', 'map', 'owlcarousel', 
+            'fullcalendar', 'planilhas', 'assets', 'uploads', 'modulos', 'auth', 'general', 
+            'admin', 'api', 'financial', 'purchase', 'purchases', 'products', 'costs_center', 
+            'users', 'param', 'sales', 'ppcp', 'project', 'crm', 'configs', 'clientes', 'dashboard', 'upload', 'notificacoes', 'realty'
+        ];
+
+        // Detecta a subpasta dinamicamente a partir da execução do servidor
+        $scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
+        $detectedSubfolder = str_replace('\\', '/', dirname($scriptName));
+        
+        // Remove /public se houver no final (comum no CodeIgniter)
+        if (preg_match('/(.*)\/public$/i', $detectedSubfolder, $matches)) {
+            $detectedSubfolder = $matches[1];
+        }
+        
+        if ($detectedSubfolder === '/' || $detectedSubfolder === '\\' || $detectedSubfolder === '.') {
+            $detectedSubfolder = ''; // Está na raiz do domínio
+        }
+        
+        $subfolder = $detectedSubfolder; // Ex: /rjtubos ou vazio
+
+        // Se nao detectou por SCRIPT_NAME, verifica se ha subpasta configurada no App->baseURL
+        if ($subfolder === '') {
+            $appConfig = config('App');
+            if (!empty($appConfig->baseURL)) {
+                $configuredPath = trim(parse_url($appConfig->baseURL, PHP_URL_PATH) ?? '', '/');
+                if (!empty($configuredPath)) {
+                    $subfolder = '/' . $configuredPath;
+                }
+            }
+        }
+
+        // Não adivinhe a subpasta pelo 1º trecho da URL (REQUEST_URI): a instalação é única na raiz e isso tratava
+        // toda pasta de telas fora da lista acima (ex.: /realty) como pasta de cliente (/realty/realty//dist/...).
+
+        // Define o protocolo: usa o esquema real da requisição (respeita HTTPS local via TLS ou proxy),
+        // e só cai para HTTP quando for host local ou IP de rede privada servido sem TLS.
+        $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+        $protocol = \Config\App::protocoloAtual($host, true);
+        
+        $correctBaseUrl = $protocol . "://" . $host . $subfolder;
+
+        // Injeta e corrige as variáveis JS de base
+        $jsBase = "<script>var BASE_URL = '" . $correctBaseUrl . "'; var SUBFOLDER = '" . $subfolder . "';</script>";
+        $body = str_ireplace('</head>', $jsBase . '</head>', $body);
+        
+        // Sobrescreve var base_url se ele foi gerado pelo template para garantir a versão HTTPS
+        $body = preg_replace('/var base_url = \'(.*?)\';/i', "var base_url = '" . $correctBaseUrl . "';", $body);
+
+        // Define a base com barra para a substituição de URLs no HTML
+        $subfolderComBarra = $subfolder !== '' ? $subfolder . '/' : '/';
+        
+        // Substitui URLs absolutas ou relativas pelas URLs corretas com a subpasta
+        // Isso remove o HTTP/HTTPS gerado pelo CodeIgniter e transforma num caminho relativo do tipo "/rjtubos/plugins/..."
+        // O navegador automaticamente assume o protocolo seguro ao carregar os recursos.
+        $hostEscaped = preg_quote($host, '/');
+        $pattern = '/(["\'])(?:https?:\/\/' . $hostEscaped . '(?::\d+)?)?\/(' . implode('|', $folders) . ')([\/"\'\?])/i';
+        $body = preg_replace($pattern, '$1' . $subfolderComBarra . '$2$3', $body);
+        
+        // Limpeza de caminhos relativos legados (../../ ou ../)
+        $body = preg_replace('/(["\'])\.\.\/\.\.\/(' . implode('|', $folders) . ')\//i', '$1' . $subfolderComBarra . '$2/', $body);
+        $body = preg_replace('/(["\'])\.\.\/(' . implode('|', $folders) . ')\//i', '$1' . $subfolderComBarra . '$2/', $body);
+
+        // Limpeza de "public/" caso tenha sobrado
+        if ($subfolder !== '') {
+            $body = str_replace($subfolderComBarra . 'public/', $subfolderComBarra, $body);
+        } else {
+            $body = str_replace('/public/', '/', $body);
+        }
+        
+        $response->setBody($body);
+    }
+}

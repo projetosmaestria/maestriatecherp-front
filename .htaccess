@@ -1,0 +1,41 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # 0. ENDEREÇOS ANTIGOS: cada empresa tinha uma pasta (erp.xkeysti.com.br/rjtubos...). Agora a instalação é
+    # única na raiz e a empresa é escolhida pelo CNPJ no login: qualquer endereço de uma dessas pastas volta
+    # para a raiz. Vem antes da regra 2 para valer mesmo se a pasta ainda existir (desde que ela não tenha
+    # .htaccess próprio, que teria prioridade). Ao incluir uma pasta, confira que o nome não é rota do sistema.
+    RewriteRule ^(rjtubos|dp|amplisign|eletran|aluplom|auctipvc|belka|dismiranda|estafaniadv|homamplisign|nortefer|testes)(/.*)?$ https://erp.xkeysti.com.br/ [R=301,L,NC,QSD]
+
+    # 1. MÁGICA PARA O "PUBLIC": Se o link antigo ainda tiver "public/...", ele busca na raiz
+    RewriteRule ^public/(.*)$ $1 [L,NC]
+
+    # 2. PERMISSÃO AUTOMÁTICA: Em vez de listar pastas, esta regra permite 
+    # AUTOMATICAMENTE qualquer arquivo ou pasta que exista (imgs, icones, css, logos, etc.)
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # 3. Remove a barra no final da URL (SEO)
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [L,R=301]
+
+    # 4. Redireciona para o CodeIgniter apenas se o arquivo/pasta NÃO existir
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^([\s\S]*)$ index.php?/$1 [L,NC,QSA]
+</IfModule>
+
+# Protege arquivos PHP de acesso direto, mas permite os essenciais
+<FilesMatch "\.(php|phtml)$">
+    Order Deny,Allow
+    Deny from all
+</FilesMatch>
+
+# LIBERAÇÃO: Permite acesso direto aos scripts que ficam na raiz
+<FilesMatch "^(index\.php|filemanager\.php|Options\.php)$">
+    Order Allow,Deny
+    Allow from all
+</FilesMatch>

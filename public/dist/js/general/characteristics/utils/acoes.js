@@ -1,0 +1,54 @@
+import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
+import { itensMenu, escapar, base } from "../../../helpers/acoes_registro.js";
+
+/*
+ * Menu "Mais ações" das características (linha da grid, prévia e tela da característica): ver, alterar e excluir.
+ * Sem a permissão (data-aviso-<ação> na .tela) o item aparece e o clique mostra o aviso; a API confere de novo.
+ */
+
+export function menuAcoes(r) {
+    return itensMenu([
+        ["Característica", [["ver", "fa-eye", "Ver característica"], ["alterar", "fa-pen", "Alterar"]]],
+        ["Excluir", [["excluir", "fa-trash-alt", "Excluir"]]],
+    ], { atributo: "acao-caracteristica", codigo: r.codigo });
+}
+
+/** Exclui (tudo ou nada). Devolve true quando excluiu. */
+export async function excluir(codigos, descricao) {
+    const ok = await Swal.fire({
+        icon: "warning", title: "Excluir característica(s)",
+        html: `Excluir definitivamente ${escapar(descricao)}?
+            <p class="small text-muted mt-2 mb-0">A característica com valor em produtos, padronizados ou orçamentos, ou usada no cálculo de peso/volume dos parâmetros, não pode ser excluída. Se alguma não puder, nenhuma é excluída.</p>`,
+        showCancelButton: true, confirmButtonText: "Excluir", cancelButtonText: "Voltar", confirmButtonColor: "#d33",
+    });
+    if (!ok.isConfirmed) return false;
+    const r = await api_requisicao("DELETE", `/caracteristica_cadastro/${codigos.join(",")}`);
+    if (!r.ok) {
+        const itens = (r.dados && Array.isArray(r.dados.erros) && r.dados.erros) || [];
+        if (r.status === 409 && itens.length > 1) {
+            await Swal.fire({ icon: "warning", title: "Nenhuma característica foi excluída", html: `<ul class="text-left small">${itens.map((t) => `<li>${escapar(t)}</li>`).join("")}</ul>`, confirmButtonColor: "#758da6" });
+        } else avisarErroApi(r, "Não foi possível excluir");
+        return false;
+    }
+    toastr["success"](r.dados.message, "Sucesso");
+    return true;
+}
+
+/** Liga os cliques do menu. registro(codigo) devolve a linha; aoConcluir() roda depois de excluir. */
+export function ligarAcoes({ registro = () => null, aoConcluir }) {
+    $(document).on("click", "[data-acao-caracteristica]", async function (e) {
+        e.preventDefault();
+        const acao = $(this).data("acao-caracteristica");
+        const codigo = String($(this).data("codigo"));
+        const r = registro(codigo) || {};
+        const url = (caminho) => { location.href = `${base()}/${caminho}`; };
+        switch (acao) {
+            case "ver": return url(`general/characteristics/view/${codigo}`);
+            case "alterar": return url(`general/characteristics/edit/${codigo}`);
+            case "excluir":
+                if (await excluir([codigo], `a característica ${codigo}${r.descricao ? ` - "${r.descricao}"` : ""}`)) aoConcluir({ excluido: true });
+                return;
+            default:
+        }
+    });
+}

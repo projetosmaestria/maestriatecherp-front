@@ -1,0 +1,51 @@
+/*
+ * Editor visual de etiquetas (Parâmetros > Configurações de etiquetas): área da etiqueta em mm com réguas e grade,
+ * painel de variáveis à esquerda e de propriedades à direita. Só existe nesta tela (o resto segue telas.css).
+ * Abaixo de 1024 px o editor some e fica só a visualização (decisão 14 da análise de etiquetas).
+ */
+.ee-editor { display: none; }
+.ee-pequena { display: block; }
+.ee-pequena-etiqueta { background: #eef1f4; border-radius: 8px; padding: 12px; text-align: center; }
+.ee-pequena-etiqueta svg { max-width: 100%; max-height: 70vh; }
+@media (min-width: 1024px) {
+    .ee-editor { display: block; }
+    .ee-pequena { display: none; }
+}
+
+.ee-barra { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .5rem .75rem; border-bottom: 1px solid #e5e9f0; background: #f8fafc; }
+.ee-barra .btn { min-width: 2.1rem; }
+.ee-corpo { display: grid; grid-template-columns: 240px minmax(0, 1fr) 300px; min-height: 520px; }
+.ee-variaveis, .ee-propriedades { padding: .75rem; overflow-y: auto; max-height: 72vh; background: #fff; }
+.ee-variaveis { border-right: 1px solid #e5e9f0; }
+.ee-propriedades { border-left: 1px solid #e5e9f0; }
+.ee-titulo-painel { font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: #64748b; font-weight: 700; margin-bottom: .4rem; }
+.ee-grupo-var { margin-bottom: .5rem; }
+.ee-grupo-var > button { width: 100%; text-align: left; font-weight: 600; font-size: .85rem; background: none; border: 0; padding: .2rem 0; color: #111827; }
+.ee-var { display: block; width: 100%; text-align: left; background: none; border: 1px solid transparent; border-radius: 6px; padding: .2rem .35rem; font-size: .82rem; line-height: 1.2; color: #1f2937; }
+.ee-var:hover, .ee-var:focus { border-color: #cbd5e1; background: #f1f5f9; outline: none; }
+.ee-var small { display: block; color: #64748b; font-family: Cousine, monospace; font-size: .72rem; overflow-wrap: anywhere; }
+.ee-var.bloqueada { color: #94a3b8; }
+
+.ee-area { display: grid; grid-template-columns: 22px minmax(0, 1fr); grid-template-rows: 22px minmax(0, 1fr); background: #e2e8f0; overflow: auto; max-height: 72vh; position: relative; }
+.ee-canto { background: #f1f5f9; border-right: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1; position: sticky; top: 0; left: 0; z-index: 3; }
+.ee-regua-h { background: #f8fafc; border-bottom: 1px solid #cbd5e1; position: sticky; top: 0; z-index: 2; overflow: hidden; }
+.ee-regua-v { background: #f8fafc; border-right: 1px solid #cbd5e1; position: sticky; left: 0; z-index: 2; overflow: hidden; }
+.ee-regua-h svg, .ee-regua-v svg { display: block; }
+.ee-palco { padding: 24px; outline: none; }
+.ee-palco svg { display: block; box-shadow: 0 1px 4px rgba(15, 23, 42, .25); background: #fff; overflow: visible; }
+.ee-palco .ee-alvo { fill: transparent; stroke: transparent; cursor: move; touch-action: none; }
+.ee-palco .ee-el:hover .ee-alvo { stroke: #94a3b8; stroke-dasharray: 1 .6; }
+.ee-palco .ee-el.selecionado .ee-alvo { stroke: #0d6efd; stroke-dasharray: none; }
+.ee-palco.leitura .ee-alvo { cursor: pointer; }
+.ee-palco .ee-fora { fill: rgba(220, 53, 69, .08); }
+.ee-rodape { padding: .4rem .75rem; border-top: 1px solid #e5e9f0; }
+
+.ee-propriedades .form-group { margin-bottom: .5rem; }
+.ee-propriedades label { font-size: .78rem; margin-bottom: .1rem; }
+.ee-propriedades .form-control { height: 32px; padding: .2rem .5rem; font-size: .85rem; }
+.ee-propriedades textarea.form-control { height: auto; }
+.ee-propriedades .ee-linha { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
+.ee-propriedades .ee-linha4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: .3rem; }
+.ee-elementos-lista button { display: flex; width: 100%; align-items: center; gap: .4rem; background: none; border: 1px solid transparent; border-radius: 6px; padding: .2rem .35rem; font-size: .82rem; text-align: left; }
+.ee-elementos-lista button:hover { background: #f1f5f9; border-color: #cbd5e1; }
+.ee-elementos-lista small { color: #64748b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
