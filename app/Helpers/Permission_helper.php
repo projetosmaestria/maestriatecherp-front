@@ -885,6 +885,7 @@ if (!function_exists('permissoes_grupos')) {
                     '15' => ['baixar pagamentos ainda não aprovados', 'Baixar pagamento sem aprovação'],
                     '10' => ['cancelar agrupamentos/desmembramentos de pagamentos', 'Cancelar agrup./desmemb.'],
                     '18' => ['importar contas a pagar', 'Importar contas a pagar'],
+                    '22' => ['lançar pagamentos acima do teto de gastos', 'Lançamentos acima do teto de gastos'],
                 ],
             ],
             // Financeiro > Utilitários > Emissão de recibo

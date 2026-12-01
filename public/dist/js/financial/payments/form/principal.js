@@ -352,6 +352,14 @@ function validar() {
     return false;
 }
 
+// Teto de gastos (parâmetro ATIVAR_TETO_GASTOS): a API responde 403 com a competência, o teto, o já lançado e o caminho da 115.22
+function avisarGravacao(resultado, titulo) {
+    if (resultado.status === 403 && resultado.dados && resultado.dados.teto_gastos) {
+        return Swal.fire({ icon: "warning", title: "Acima do teto de gastos", html: resultado.mensagem, confirmButtonText: "Entendi" });
+    }
+    return avisarErroApi(resultado, titulo);
+}
+
 // Listagem filtrada pelo documento das parcelas recém-gravadas (filtros padrão, sem filtro avançado)
 function listagemDoDocumento(documento) {
     try {
@@ -380,7 +388,7 @@ async function salvarParcelado() {
         if (resultado.status === 422) {
             Swal.fire({ icon: "warning", title: "Nenhuma parcela foi gravada", html: resultado.mensagem || "Revise os dados e tente novamente." });
         } else {
-            avisarErroApi(resultado, "Não foi possível salvar as parcelas");
+            avisarGravacao(resultado, "Não foi possível salvar as parcelas");
         }
         return;
     }
@@ -406,7 +414,7 @@ async function salvar(modo) {
         if (resultado.status === 422) {
             Swal.fire({ icon: "warning", title: "Não foi possível salvar o pagamento", html: resultado.mensagem || "Revise os dados e tente novamente." });
         } else {
-            avisarErroApi(resultado, "Não foi possível salvar o pagamento");
+            avisarGravacao(resultado, "Não foi possível salvar o pagamento");
         }
         return;
     }
