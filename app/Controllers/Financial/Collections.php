@@ -354,7 +354,8 @@ class Collections extends BaseController
         if (!$b || empty($b->situacao)) {
             return '';
         }
-        $texto = ['PENDENTE' => 'Na fila', 'REGISTRADO' => 'Registrado', 'REJEITADO' => 'Rejeitado', 'LIQUIDADO' => 'Pago no banco', 'BAIXADO' => 'Baixado no banco'][$b->situacao] ?? (string) $b->situacao;
+        $cnab = ($b->canal ?? '') === 'CNAB240';
+        $texto = ['PENDENTE' => $cnab ? 'Na fila da remessa' : 'Na fila', 'ENVIADO' => 'Enviado em remessa', 'REGISTRADO' => 'Registrado', 'REJEITADO' => 'Rejeitado', 'LIQUIDADO' => 'Pago no banco', 'BAIXADO' => 'Baixado no banco'][$b->situacao] ?? (string) $b->situacao;
         if (!empty($b->pagamento_avisado) && $b->situacao === 'REGISTRADO') {
             $texto .= ' (pagamento avisado)';
         }

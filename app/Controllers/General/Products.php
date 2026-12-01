@@ -200,6 +200,8 @@ class Products extends BaseController
         $colunasGrid = preg_match('/^[a-z_,]+$/', $g('colunas')) ? explode(',', $g('colunas')) : [];
         $ordem = in_array($g('ordem'), self::ORDENACOES, true) || in_array($g('ordem'), $colunasGrid, true) ? $g('ordem') : 'descricao';
         $direcao = $g('direcao') === 'desc' ? 'desc' : 'asc';
+        // Unidade em que o estoque sai (a mesma da grid): saída é o padrão
+        $unidade = in_array($g('unidade'), ['saida', 'entrada', 'base'], true) ? $g('unidade') : 'saida';
         $filtros = [];
         foreach (['grupo', 'subgrupo', 'marca', 'categoria', 'tipo'] as $campo) {
             if ($g($campo) !== '' && ctype_digit($g($campo))) {
@@ -211,7 +213,7 @@ class Products extends BaseController
             'http_errors' => false,
             'timeout' => 120,
             'query' => [
-                'texto' => $g('texto'), 'ativo' => $ativo,
+                'texto' => $g('texto'), 'ativo' => $ativo, 'unidade' => $unidade,
                 'offset' => 0, 'limit' => -1, 'ordem' => json_encode([['campo' => $ordem, 'ordem' => $direcao]]),
             ] + $filtros + ($g('avancado') !== '' ? ['avancado' => $g('avancado')] : [])
               + (preg_match('/^[a-z_,]+$/', $g('colunas')) ? ['colunas' => $g('colunas')] : []),
@@ -238,6 +240,7 @@ class Products extends BaseController
         if (isset($filtros['tipo'])) {
             $partes[] = 'Tipo: ' . (self::tiposProduto()[(int) $filtros['tipo']] ?? $filtros['tipo']);
         }
+        $partes[] = 'Estoque na unidade ' . ['saida' => 'de saída', 'entrada' => 'de entrada', 'base' => 'base'][$unidade];
         if ($g('texto') !== '') {
             $partes[] = 'Busca: "' . $g('texto') . '"';
         }

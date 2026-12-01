@@ -9,29 +9,41 @@ import { escapar, moeda, dataBr, base, janela, consultar, falhou, tabela } from 
  * de novo. Itens que não se aplicam ao título ficam desabilitados com a explicação (não somem).
  *
  * O título traz `boleto_banco` (GET /cobranca, GET /contas_receber e o resumo da prévia):
- *   null      = sem boleto do SAX Web;  { situacao, mensagem, nosso_numero, comando_pendente, pagamento_avisado, tem_pix }
+ *   null      = sem boleto do SAX Web;  { situacao, mensagem, nosso_numero, comando_pendente, pagamento_avisado, tem_pix, canal, remessa }
  *   undefined = não informado (a ação confere na API ao clicar).
+ * Canal CNAB240 (arquivo de remessa): PENDENTE = na fila da remessa (o boleto já tem nosso número e linha digitável),
+ * ENVIADO = em remessa, aguardando a confirmação no retorno; prorrogar e baixar vão na próxima remessa (boleto ainda na
+ * fila: só é refeito ou cancelado aqui); a 2ª via do banco não existe (usa-se a 2ª via normal do boleto).
  */
 
 export const SITUACOES_BANCO = {
     PENDENTE: ["Na fila", "warning", "Aguardando o envio ao banco."],
+    ENVIADO: ["Enviado em remessa", "info", "Na remessa enviada ao banco, aguardando a confirmação no retorno."],
     REGISTRADO: ["Registrado", "info", "Boleto registrado no banco."],
     REJEITADO: ["Rejeitado", "danger", "O banco recusou o boleto."],
     LIQUIDADO: ["Pago no banco", "success", "O banco informou o pagamento do boleto."],
     BAIXADO: ["Baixado no banco", "secondary", "O boleto foi baixado no banco."],
 };
 const COMANDOS = { REGISTRAR: "registro na fila", ALTERAR: "alteração na fila", BAIXAR: "baixa na fila" };
+const COMANDOS_CNAB = { REGISTRAR: "entrada na fila da remessa", ALTERAR: "alteração na fila da remessa", BAIXAR: "baixa na fila da remessa" };
+
+/** Boleto do canal arquivo de remessa (CNAB 240)? */
+export const ehCnab = (b) => !!b && b.canal === "CNAB240";
 
 /** Selo da situação do boleto no banco (vazio para título sem boleto do SAX Web). `curto` para a coluna Cobrança. */
 export function seloBoletoBanco(b, { curto = false, vazio = "" } = {}) {
     if (!b || !b.situacao) return vazio;
-    const [texto, cor, dica] = SITUACOES_BANCO[b.situacao] || [b.situacao, "light border", ""];
+    const cnab = ehCnab(b);
+    let [texto, cor, dica] = SITUACOES_BANCO[b.situacao] || [b.situacao, "light border", ""];
+    if (cnab && b.situacao === "PENDENTE") [texto, dica] = ["Na fila da remessa", "Boleto já gerado (nosso número e linha digitável): vai ao banco na próxima remessa."];
+    if (cnab && b.situacao === "ENVIADO" && b.remessa) dica = `${dica} Remessa ${b.remessa}.`;
     const detalhes = [dica, b.nosso_numero ? `Nosso número ${b.nosso_numero}.` : "", b.mensagem || ""].filter(Boolean).join(" ");
-    const CURTOS = { PENDENTE: "na fila", REGISTRADO: "registrado", REJEITADO: "rejeitado", LIQUIDADO: "pago", BAIXADO: "baixado" };
+    const CURTOS = { PENDENTE: cnab ? "na fila da remessa" : "na fila", ENVIADO: "enviado em remessa", REGISTRADO: "registrado", REJEITADO: "rejeitado", LIQUIDADO: "pago", BAIXADO: "baixado" };
     const rotulo = curto ? `Banco: ${CURTOS[b.situacao] || texto.toLowerCase()}` : texto;
     let html = `<span class="badge badge-${cor}" title="${escapar(detalhes)}">${b.situacao === "REJEITADO" ? '<i class="fas fa-exclamation-circle mr-1"></i>' : '<i class="fas fa-university mr-1"></i>'}${escapar(rotulo)}</span>`;
     if (b.pagamento_avisado && b.situacao === "REGISTRADO") html += ' <span class="badge badge-success" title="O banco avisou o pagamento; a baixa entra na próxima conferência."><i class="fas fa-bell mr-1"></i>Pagamento avisado</span>';
-    if (b.comando_pendente && COMANDOS[b.comando_pendente] && b.situacao !== "PENDENTE") html += ` <span class="badge badge-light border" title="Comando aguardando o envio ao banco.">${escapar(COMANDOS[b.comando_pendente])}</span>`;
+    const comandos = cnab ? COMANDOS_CNAB : COMANDOS;
+    if (b.comando_pendente && comandos[b.comando_pendente] && b.situacao !== "PENDENTE") html += ` <span class="badge badge-light border" title="${cnab ? "Vai ao banco na próxima remessa." : "Comando aguardando o envio ao banco."}">${escapar(comandos[b.comando_pendente])}</span>`;
     if (!curto && b.situacao === "REJEITADO" && b.mensagem) html += `<div class="grid-subtitulo text-danger" style="white-space:normal;max-width:240px">${escapar(b.mensagem)}</div>`;
     return html;
 }
@@ -48,16 +60,23 @@ export function itensBoletoBanco(t) {
     const sit = b ? b.situacao : "";
     const semBoleto = "Este título não tem boleto registrado pelo SAX Web na API do banco.";
     const so = (ok, motivo) => (conhecido && !ok ? { indisponivel: motivo } : {});
+    const cnab = ehCnab(b);
     const registrar = recebido(t) ? { indisponivel: "O título já foi recebido." }
-        : so(!["REGISTRADO", "PENDENTE", "LIQUIDADO"].includes(sit), sit === "PENDENTE" ? "O registro deste título já está na fila para o banco." : "O boleto deste título já está registrado no banco.");
-    const registrado = sit === "REGISTRADO";
-    const motivoRegistrado = b ? `O boleto está "${(SITUACOES_BANCO[sit] || [sit])[0].toLowerCase()}": só boleto registrado e em aberto no banco pode ser alterado ou baixado.` : semBoleto;
+        : so(!["REGISTRADO", "PENDENTE", "ENVIADO", "LIQUIDADO"].includes(sit), sit === "PENDENTE"
+            ? (cnab ? "O boleto deste título já está na fila da próxima remessa." : "O registro deste título já está na fila para o banco.")
+            : sit === "ENVIADO" ? "O boleto deste título já foi enviado em remessa: aguarde o retorno do banco." : "O boleto deste título já está registrado no banco.");
+    // No CNAB, o boleto na fila ou já em remessa também pode ser prorrogado ou baixado (vai na próxima remessa)
+    const alteravel = cnab ? ["REGISTRADO", "ENVIADO", "PENDENTE"].includes(sit) : sit === "REGISTRADO";
+    const motivoRegistrado = b ? `O boleto está "${(SITUACOES_BANCO[sit] || [sit])[0].toLowerCase()}": só boleto ${cnab ? "na fila, em remessa ou registrado" : "registrado"} e em aberto no banco pode ser alterado ou baixado.` : semBoleto;
+    const segundaVia = cnab
+        ? { indisponivel: "Na cobrança por arquivo de remessa o banco não emite a 2ª via: use a 2ª via normal do boleto (imprimir o boleto), que tem a mesma linha digitável." }
+        : so(["REGISTRADO", "LIQUIDADO"].includes(sit), b ? "O banco só emite a 2ª via de boleto registrado." : semBoleto);
     return [
         ["registrar-banco", "fa-university", sit === "REJEITADO" || sit === "BAIXADO" ? "Registrar de novo no banco" : "Registrar no banco", registrar],
         ["historico-banco", "fa-history", "Histórico no banco", so(!!b, `${semBoleto} O histórico aparece depois do primeiro envio ao banco.`)],
-        ["prorrogar-banco", "fa-calendar-plus", "Prorrogar no banco", so(registrado && b.comando_pendente !== "BAIXAR", motivoRegistrado)],
-        ["baixar-banco", "fa-ban", "Baixar boleto no banco", so(registrado && b.comando_pendente !== "BAIXAR", b && b.comando_pendente === "BAIXAR" ? "A baixa deste boleto já está na fila para o banco." : motivoRegistrado)],
-        ["segunda-via-banco", "fa-file-pdf", "2ª via do banco (PDF)", so(["REGISTRADO", "LIQUIDADO"].includes(sit), b ? "O banco só emite a 2ª via de boleto registrado." : semBoleto)],
+        ["prorrogar-banco", "fa-calendar-plus", "Prorrogar no banco", so(alteravel && b.comando_pendente !== "BAIXAR", motivoRegistrado)],
+        ["baixar-banco", "fa-ban", "Baixar boleto no banco", so(alteravel && b.comando_pendente !== "BAIXAR", b && b.comando_pendente === "BAIXAR" ? (cnab ? "A baixa deste boleto já está na fila da próxima remessa." : "A baixa deste boleto já está na fila para o banco.") : motivoRegistrado)],
+        ["segunda-via-banco", "fa-file-pdf", "2ª via do banco (PDF)", segundaVia],
     ];
 }
 
@@ -73,7 +92,7 @@ export async function registrarNoBanco(titulos, aoAlterar) {
         icon: "question",
         title: lista.length === 1 ? "Registrar o boleto no banco?" : `Registrar ${lista.length} boletos no banco?`,
         html: `<p class="mb-2">${lista.length === 1 ? titulo(lista[0]) : `${lista.length} títulos marcados`}</p>
-            <p class="small text-muted mb-0">Vão ao banco só os títulos em aberto de tipos de recebimento com a cobrança pelo SAX Web ligada. Boleto rejeitado ou baixado no banco ganha um boleto novo.</p>`,
+            <p class="small text-muted mb-0">Vão ao banco só os títulos em aberto de tipos de recebimento com a cobrança pelo SAX Web ligada. Boleto rejeitado ou baixado no banco ganha um boleto novo. Nos tipos com cobrança por arquivo de remessa (CNAB 240), o boleto é gerado agora e vai ao banco na próxima remessa (Recebimentos &gt; Remessas de cobrança).</p>`,
         showCancelButton: true, confirmButtonText: "Registrar", cancelButtonText: "Cancelar", confirmButtonColor: "#375265",
     });
     if (!c.isConfirmed) return;
@@ -93,15 +112,15 @@ export async function registrarNoBanco(titulos, aoAlterar) {
         icon: enviados === resultado.length ? "success" : enviados ? "warning" : "info",
         title: enviados ? `${enviados} de ${resultado.length} ${resultado.length === 1 ? "título enviado" : "títulos enviados"} para registro` : "Nenhum título enviado ao banco",
         html: `<div class="table-responsive text-left" style="max-height:50vh;overflow:auto"><table class="table table-sm grid-padrao mb-0"><thead><tr><th>Título</th><th class="text-center">Enviado</th><th>Resultado</th></tr></thead><tbody>${linhas.join("")}</tbody></table></div>
-            ${enviados ? '<p class="small text-muted text-left mt-2 mb-0">O envio ao banco leva alguns segundos; a coluna "Boleto no banco" mostra a situação de cada um.</p>' : ""}`,
+            ${enviados ? '<p class="small text-muted text-left mt-2 mb-0">O envio ao banco leva alguns segundos (na cobrança por arquivo, o boleto vai na próxima remessa); a coluna "Boleto no banco" mostra a situação de cada um.</p>' : ""}`,
         width: 760, confirmButtonColor: "#375265",
     });
     if (enviados && aoAlterar) setTimeout(aoAlterar, 1500);
 }
 
 const OPERACOES = { REGISTRAR: "Registro", ALTERAR: "Alteração", BAIXAR: "Baixa" };
-const SIT_COMANDO = { PENDENTE: ["Na fila", "warning"], PROCESSANDO: ["Enviando", "info"], FEITO: ["Feito", "success"], ERRO: ["Com erro", "danger"], CANCELADO: ["Cancelado", "secondary"] };
-const OCORRENCIAS = { LIQUIDACAO: "Pagamento", BAIXA: "Baixa no banco", ALTERACAO: "Alteração", REGISTRO: "Registro", ESTORNO: "Estorno", AVISO: "Aviso de pagamento" };
+const SIT_COMANDO = { PENDENTE: ["Na fila", "warning"], PROCESSANDO: ["Enviando", "info"], EM_REMESSA: ["Em remessa", "info"], FEITO: ["Feito", "success"], ERRO: ["Com erro", "danger"], CANCELADO: ["Cancelado", "secondary"] };
+const OCORRENCIAS = { LIQUIDACAO: "Pagamento", BAIXA: "Baixa no banco", ALTERACAO: "Alteração", REGISTRO: "Registro", ESTORNO: "Estorno", AVISO: "Aviso de pagamento", ENTRADA: "Entrada confirmada", REJEICAO: "Entrada rejeitada", PROTESTO: "Protesto" };
 const ORIGENS = { A: "automático", M: "pelo usuário", D: "do SAX desktop" };
 const dataHora = (d) => {
     if (!d) return "";
@@ -141,12 +160,20 @@ export async function historicoNoBanco(t) {
 export async function prorrogarNoBanco(t, aoAlterar) {
     const hoje = new Date().toLocaleDateString("sv-SE");
     const atual = String(t.vencimento || "").slice(0, 10);
+    const b = t.boleto_banco;
+    const cnab = ehCnab(b);
+    const naFila = cnab && b.situacao === "PENDENTE";
+    const explicacao = !cnab
+        ? "O vencimento do título muda agora e a alteração é enviada ao banco, que atualiza o boleto (a linha digitável continua a mesma)."
+        : naFila
+            ? "O boleto ainda não foi ao banco: o vencimento do título muda agora e o boleto é refeito com a data nova (a linha digitável muda; envie o boleto novo ao cliente). Ele vai ao banco já com o novo vencimento na próxima remessa."
+            : "O vencimento do título muda agora e o pedido de prorrogação vai ao banco na <b>próxima remessa</b> (Recebimentos &gt; Remessas de cobrança). Até o banco processar o arquivo, o boleto continua com o vencimento antigo no banco.";
     const r = await Swal.fire({
         icon: "question", title: "Prorrogar no banco",
         html: `<p class="mb-2">${titulo(t)}${atual ? ` · vence em ${dataBr(atual)}` : ""}</p>
             <label for="sw_vencimento" class="d-block text-left small font-weight-bold mb-1">Novo vencimento</label>
             <input type="date" id="sw_vencimento" class="form-control" min="${hoje}" value="${atual && atual > hoje ? atual : ""}">
-            <p class="small text-muted text-left mt-2 mb-0">O vencimento do título muda agora e a alteração é enviada ao banco, que atualiza o boleto (a linha digitável continua a mesma).</p>`,
+            <p class="small text-muted text-left mt-2 mb-0">${explicacao}</p>`,
         showCancelButton: true, confirmButtonText: "Prorrogar", cancelButtonText: "Cancelar", confirmButtonColor: "#375265",
         didOpen: () => document.getElementById("sw_vencimento")?.focus(),
         preConfirm: () => {
@@ -160,21 +187,29 @@ export async function prorrogarNoBanco(t, aoAlterar) {
     if (!r.isConfirmed) return;
     const res = await api_requisicao("POST", `/cobranca_bancaria/titulo/${encodeURIComponent(t.codigo)}/prorrogar`, { vencimento: r.value });
     if (!res.ok) return avisarErroApi(res, "O boleto não foi prorrogado");
-    toastr["success"](res.dados.mensagem || "Vencimento alterado; a prorrogação foi enviada ao banco.");
+    toastr["success"](!cnab ? (res.dados.mensagem || "Vencimento alterado; a prorrogação foi enviada ao banco.")
+        : naFila ? "Vencimento alterado e boleto refeito. Ele vai ao banco na próxima remessa." : "Vencimento alterado. A prorrogação vai ao banco na próxima remessa.");
     if (aoAlterar) aoAlterar();
 }
 
 /** Baixar só o boleto no banco (102.34): o título continua em aberto. */
 export async function baixarNoBanco(t, aoAlterar) {
+    const b = t.boleto_banco;
+    const cnab = ehCnab(b);
+    const naFila = cnab && b.situacao === "PENDENTE";
+    const quando = !cnab ? "O boleto deixa de valer no banco (o cliente não consegue mais pagá-lo)."
+        : naFila ? "O boleto ainda não foi ao banco: ele é cancelado agora e sai da fila da remessa (não vai ao banco)."
+            : "O pedido de baixa vai ao banco na <b>próxima remessa</b> (Recebimentos &gt; Remessas de cobrança); depois que o banco processar o arquivo, o boleto deixa de valer (o cliente não consegue mais pagá-lo).";
     const c = await Swal.fire({
-        icon: "warning", title: "Baixar o boleto no banco?",
-        html: `<p class="mb-2">${titulo(t)}</p><p class="small text-muted text-left mb-0">O boleto deixa de valer no banco (o cliente não consegue mais pagá-lo). <b>O título continua em aberto</b> no SAX Web — use quando o cliente for pagar de outro jeito; depois, receba o título pela baixa normal.</p>`,
+        icon: "warning", title: naFila ? "Cancelar o boleto antes de ir ao banco?" : "Baixar o boleto no banco?",
+        html: `<p class="mb-2">${titulo(t)}</p><p class="small text-muted text-left mb-0">${quando} <b>O título continua em aberto</b> no SAX Web — use quando o cliente for pagar de outro jeito; depois, receba o título pela baixa normal.</p>`,
         showCancelButton: true, confirmButtonText: "Baixar o boleto", cancelButtonText: "Cancelar", confirmButtonColor: "#d33",
     });
     if (!c.isConfirmed) return;
     const r = await api_requisicao("POST", `/cobranca_bancaria/titulo/${encodeURIComponent(t.codigo)}/baixar_banco`, {});
     if (!r.ok) return avisarErroApi(r, "O boleto não foi baixado no banco");
-    toastr["success"](r.dados.mensagem || "A baixa do boleto foi enviada ao banco. O título continua em aberto.");
+    toastr["success"](!cnab ? (r.dados.mensagem || "A baixa do boleto foi enviada ao banco. O título continua em aberto.")
+        : naFila ? "Boleto cancelado antes de ir ao banco. O título continua em aberto." : "A baixa do boleto vai ao banco na próxima remessa. O título continua em aberto.");
     if (aoAlterar) aoAlterar();
 }
 

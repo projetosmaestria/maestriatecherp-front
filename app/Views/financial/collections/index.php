@@ -195,7 +195,7 @@
                     <div class="totais-grade" id="totais_grade" aria-live="polite"></div>
                 </div>
                 <p class="ajuda small mb-2" id="ajuda_desktop"><i class="fas fa-info-circle mr-1"></i>Gerar o boleto pela primeira vez, o arquivo de remessa, o registro na API do banco e o processamento do retorno continuam no SAX desktop.</p>
-                <p class="ajuda small mb-2 d-none" id="ajuda_cobranca_registrada"><i class="fas fa-info-circle mr-1"></i>Nos tipos de recebimento com a cobrança registrada pelo SAX Web ligada, os boletos são registrados, alterados e baixados direto no banco (coluna "Boleto no banco" e "Registrar no banco"); nos demais, gerar o boleto, a remessa e o retorno continuam no SAX desktop.</p>
+                <p class="ajuda small mb-2 d-none" id="ajuda_cobranca_registrada"><i class="fas fa-info-circle mr-1"></i>Nos tipos de recebimento com a cobrança registrada pelo SAX Web ligada, os boletos são registrados, alterados e baixados no banco pelo SAX Web (coluna "Boleto no banco" e "Registrar no banco"): direto na API do banco ou, nos tipos com arquivo de remessa (CNAB 240), na próxima remessa gerada em <a href="<?= base_url('financial/collection_remittance') ?>">Remessas de cobrança</a>; nos demais, gerar o boleto, a remessa e o retorno continuam no SAX desktop.</p>
                 <div id="datatable-list-cobranca"></div>
             </div>
         </div>

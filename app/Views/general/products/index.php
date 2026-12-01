@@ -100,6 +100,14 @@ if (!has_permission('017.01') && !has_permission('019.01')) {
                             <option value="">Todos</option>
                         </select>
                     </div>
+                    <div class="form-group">
+                        <label for="filtro_unidade">Estoque na unidade</label>
+                        <select id="filtro_unidade" class="form-control" data-segmentos title="Unidade em que a coluna Estoque é exibida">
+                            <option value="saida" data-rotulo="Saída" selected>De saída (venda)</option>
+                            <option value="entrada" data-rotulo="Entrada">De entrada (compra)</option>
+                            <option value="base" data-rotulo="Base">Base (fator 1)</option>
+                        </select>
+                    </div>
                     <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
                     <div class="form-group filtro-botoes">
                         <div class="btn-group">

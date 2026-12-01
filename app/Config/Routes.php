@@ -792,6 +792,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('payment_remittance', 'Payment_remittance::index');
         $routes->get('payment_remittance/exportar/(:alpha)', 'Payment_remittance::exportar/$1');
 
+        // Remessas de cobrança (113/145): remessas CNAB 240 e retornos da cobrança registrada; consultas na API (/cobranca_remessas)
+        $routes->get('collection_remittance', 'Collection_remittance::index');
+        $routes->get('collection_remittance/exportar/(:alpha)', 'Collection_remittance::exportar/$1');
+
         // Resumo de caixa/balcão (155) e Movimento de caixa/balcão (156)
         $routes->get('cash_summary', 'Cash_summary::index');
         $routes->get('cash_summary/view/(:segment)', 'Cash_summary::view/$1');

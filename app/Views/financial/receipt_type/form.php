@@ -134,7 +134,7 @@ $momentos = ['juros' => 'Juros', 'multa' => 'Multa', 'desconto' => 'Desconto'];
                             </div>
                         </div>
                     </div>
-                    <p class="ajuda mb-3"><i class="fas fa-info-circle mr-1"></i>Os layouts de boleto, de remessa e de retorno (CNAB) continuam no SAX desktop. A cobrança registrada pela API do banco (boletos registrados pelo SAX Web) é configurada no quadro <b>Cobrança registrada</b>, mais abaixo<?= $method == 'create' ? ', depois de gravar o tipo' : '' ?>.</p>
+                    <p class="ajuda mb-3"><i class="fas fa-info-circle mr-1"></i>Os layouts de boleto, de remessa e de retorno (CNAB) continuam no SAX desktop. A cobrança registrada pelo SAX Web (boletos registrados pela API do banco ou por arquivo de remessa CNAB 240) é configurada no quadro <b>Cobrança registrada</b>, mais abaixo<?= $method == 'create' ? ', depois de gravar o tipo' : '' ?>.</p>
                 </div>
             </div>
 
@@ -267,7 +267,7 @@ $momentos = ['juros' => 'Juros', 'multa' => 'Multa', 'desconto' => 'Desconto'];
                     <div class="card">
                         <div class="card-header">
                             <a data-toggle="collapse" href="#secao_cobranca_registrada" role="button" aria-expanded="false" aria-controls="secao_cobranca_registrada">
-                                <span>Cobrança registrada <small class="d-none d-md-inline">· boletos registrados pelo SAX Web na API do banco</small></span>
+                                <span>Cobrança registrada <small class="d-none d-md-inline">· boletos registrados pelo SAX Web no banco (API ou arquivo de remessa)</small></span>
                                 <i class="fas fa-angle-down"></i>
                             </a>
                         </div>
@@ -282,7 +282,7 @@ $momentos = ['juros' => 'Juros', 'multa' => 'Multa', 'desconto' => 'Desconto'];
                     <div class="card" id="card_cobranca_registrada">
                         <div class="card-header">
                             <a data-toggle="collapse" href="#secao_cobranca_registrada" role="button" aria-expanded="false" aria-controls="secao_cobranca_registrada">
-                                <span>Cobrança registrada <span id="cr_selo" class="badge badge-light border ml-1"></span> <small class="d-none d-md-inline">· boletos registrados pelo SAX Web na API do banco</small></span>
+                                <span>Cobrança registrada <span id="cr_selo" class="badge badge-light border ml-1"></span> <small class="d-none d-md-inline">· boletos registrados pelo SAX Web no banco (API ou arquivo de remessa)</small></span>
                                 <i class="fas fa-angle-down"></i>
                             </a>
                         </div>
@@ -291,7 +291,7 @@ $momentos = ['juros' => 'Juros', 'multa' => 'Multa', 'desconto' => 'Desconto'];
                                 <div id="cr_carregando" class="text-muted"><span class="spinner-border spinner-border-sm mr-2"></span>Carregando a configuração…</div>
                                 <div id="cr_indisponivel" class="alert alert-secondary d-none" role="status"></div>
                                 <div id="cr_conteudo" class="d-none">
-                                    <p class="ajuda mt-0">Com a cobrança pelo SAX Web ligada, os boletos deste tipo são registrados, alterados e baixados direto na API do banco, e os pagamentos voltam sozinhos. Esta configuração tem gravação própria: use <b>Gravar cobrança registrada</b>, no fim deste quadro.</p>
+                                    <p class="ajuda mt-0">Com a cobrança pelo SAX Web ligada, os boletos deste tipo são registrados, alterados e baixados no banco pelo SAX Web: direto na API do banco (os pagamentos voltam sozinhos) ou por arquivo de remessa CNAB 240 (o arquivo é gerado em Recebimentos &gt; Remessas de cobrança, enviado ao banco pelo Internet Banking, e o retorno do banco é importado na mesma tela). Esta configuração tem gravação própria: use <b>Gravar cobrança registrada</b>, no fim deste quadro.</p>
 
                                     <div class="form-group">
                                         <div class="custom-control custom-switch">
@@ -299,6 +299,15 @@ $momentos = ['juros' => 'Juros', 'multa' => 'Multa', 'desconto' => 'Desconto'];
                                             <label class="custom-control-label font-weight-bold" for="cr_ativo">Cobrança pelo SAX Web</label>
                                         </div>
                                         <div class="ajuda">Ligada: o SAX desktop deixa de gerar boleto novo, arquivo de remessa e registro pela API para este tipo (a 2ª via continua).</div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="cr_canal">Canal</label>
+                                        <select id="cr_canal" class="form-control cr-campo" data-segmentos>
+                                            <option value="API">API do banco</option>
+                                            <option value="CNAB240">Arquivo de remessa (CNAB 240)</option>
+                                        </select>
+                                        <div class="ajuda" id="cr_canal_ajuda"></div>
                                     </div>
 
                                     <h3 class="h6 font-weight-bold mt-3">Banco e contrato</h3>
@@ -337,7 +346,7 @@ $momentos = ['juros' => 'Juros', 'multa' => 'Multa', 'desconto' => 'Desconto'];
                                                 </select>
                                             </div>
                                         </div>
-                                        <div class="col-12 col-md-6 col-xl-2">
+                                        <div class="col-12 col-md-6 col-xl-2" id="cr_grupo_ambiente">
                                             <div class="form-group">
                                                 <label for="cr_ambiente">Ambiente</label>
                                                 <select id="cr_ambiente" class="form-control cr-campo" data-segmentos>
@@ -367,7 +376,7 @@ $momentos = ['juros' => 'Juros', 'multa' => 'Multa', 'desconto' => 'Desconto'];
                                                 <div class="ajuda">Em branco: a partir do dia em que a cobrança for ligada.</div>
                                             </div>
                                         </div>
-                                        <div class="col-6 col-md-3 col-xl-2">
+                                        <div class="col-6 col-md-3 col-xl-2" id="cr_grupo_pix">
                                             <div class="form-group">
                                                 <label for="cr_pix">Pix no boleto</label>
                                                 <select id="cr_pix" class="form-control cr-campo" data-segmentos>
@@ -379,7 +388,7 @@ $momentos = ['juros' => 'Juros', 'multa' => 'Multa', 'desconto' => 'Desconto'];
                                         </div>
                                     </div>
                                     <div class="row">
-                                        <div class="col-12 col-md-6 col-xl-4">
+                                        <div class="col-12 col-md-6 col-xl-4" id="cr_grupo_quem">
                                             <div class="form-group">
                                                 <label for="cr_quem_nosso_numero">Quem gera o nosso número</label>
                                                 <select id="cr_quem_nosso_numero" class="form-control cr-campo" data-segmentos>
@@ -398,6 +407,57 @@ $momentos = ['juros' => 'Juros', 'multa' => 'Multa', 'desconto' => 'Desconto'];
                                         </div>
                                     </div>
 
+                                    <div id="cr_bloco_cnab" class="d-none">
+                                        <h3 class="h6 font-weight-bold mt-2">Arquivo de remessa</h3>
+                                        <div class="row">
+                                            <div class="col-12 col-md-6 col-xl-4">
+                                                <div class="form-group">
+                                                    <label for="cr_arquivo_teste">Remessa de teste (homologação)</label>
+                                                    <select id="cr_arquivo_teste" class="form-control cr-campo" data-segmentos>
+                                                        <option value="N">Não</option>
+                                                        <option value="S">Sim</option>
+                                                    </select>
+                                                    <div class="ajuda">Sim: as remessas saem marcadas como teste, para o banco homologar o arquivo (os boletos não são registrados). Desligue quando o banco liberar a produção.</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-6 col-md-3 col-xl-3">
+                                                <div class="form-group">
+                                                    <label for="cr_seq_remessa">Próximo número de remessa</label>
+                                                    <input type="text" id="cr_seq_remessa" class="form-control text-right" readonly>
+                                                    <div class="ajuda">A mesma sequência do SAX desktop; avança a cada remessa gerada.</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-6 col-md-3 col-xl-3">
+                                                <div class="form-group">
+                                                    <label for="cr_dias_baixa">Baixa automática no banco</label>
+                                                    <input type="text" id="cr_dias_baixa" class="form-control" readonly>
+                                                    <div class="ajuda">"Baixar/devolver" do tipo de recebimento (quadro do SAX desktop).</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <details class="mb-3" id="cr_avancado_cnab">
+                                            <summary class="small font-weight-bold">Avançado: versão do layout</summary>
+                                            <div class="row mt-2">
+                                                <div class="col-6 col-md-3">
+                                                    <div class="form-group">
+                                                        <label for="cr_layout_arquivo">Versão do layout (arquivo)</label>
+                                                        <input type="text" id="cr_layout_arquivo" class="form-control cr-campo" inputmode="numeric" maxlength="3" autocomplete="off">
+                                                    </div>
+                                                </div>
+                                                <div class="col-6 col-md-3">
+                                                    <div class="form-group">
+                                                        <label for="cr_layout_lote">Versão do layout (lote)</label>
+                                                        <input type="text" id="cr_layout_lote" class="form-control cr-campo" inputmode="numeric" maxlength="3" autocomplete="off">
+                                                    </div>
+                                                </div>
+                                                <div class="col-12 col-md-6">
+                                                    <p class="ajuda mb-0" id="cr_layout_ajuda">Em branco = a versão padrão do banco no SAX Web. Só mude se o banco pedir outra versão na homologação.</p>
+                                                </div>
+                                            </div>
+                                        </details>
+                                    </div>
+
+                                    <div id="cr_bloco_api">
                                     <h3 class="h6 font-weight-bold mt-2">Acesso à API do banco</h3>
                                     <div class="row">
                                         <div class="col-12 col-md-6">
@@ -439,6 +499,7 @@ $momentos = ['juros' => 'Juros', 'multa' => 'Multa', 'desconto' => 'Desconto'];
                                             </div>
                                         </div>
                                     </div>
+                                    </div>
 
                                     <div class="d-flex flex-wrap mt-1 mb-3" style="gap:.5rem">
                                         <button type="button" id="cr_gravar" class="btn btn-primary" <?= bloqueio_permissao('113.05') ?>><i class="fas fa-save mr-1"></i> Gravar cobrança registrada</button>
@@ -450,7 +511,7 @@ $momentos = ['juros' => 'Juros', 'multa' => 'Multa', 'desconto' => 'Desconto'];
                                     <h3 class="h6 font-weight-bold mt-2">Situação da cobrança</h3>
                                     <div id="cr_resumo" class="mb-2"></div>
                                     <div class="d-flex flex-wrap mb-3" style="gap:.5rem">
-                                        <button type="button" id="cr_processar" class="btn btn-outline-secondary btn-sm" <?= bloqueio_permissao('113.05') ?> title="Registra no banco os títulos novos e envia agora as alterações e baixas pendentes"><i class="fas fa-play mr-1"></i> Processar agora</button>
+                                        <button type="button" id="cr_processar" class="btn btn-outline-secondary btn-sm" <?= bloqueio_permissao('113.05') ?> title="Registra no banco os títulos novos e envia agora as alterações e baixas pendentes"><i class="fas fa-play mr-1"></i> <span>Processar agora</span></button>
                                         <button type="button" id="cr_conferir" class="btn btn-outline-secondary btn-sm" <?= bloqueio_permissao('113.05') ?> title="Busca agora no banco os pagamentos e baixas e dá baixa nos títulos"><i class="fas fa-sync-alt mr-1"></i> Conferir agora</button>
                                         <button type="button" id="cr_atualizar_resumo" class="btn btn-light border btn-sm"><i class="fas fa-redo mr-1"></i> Atualizar</button>
                                     </div>

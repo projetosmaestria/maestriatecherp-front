@@ -153,6 +153,7 @@ const ROTAS = [
   { rota: 'financial/payment_form', modulo: 3, nome: 'Formas de pagamento' },
   { rota: 'financial/payment_links', modulo: 3, nome: 'Links de pagamento' },
   { rota: 'financial/payment_remittance', modulo: 3, nome: 'Pagamentos por remessa' },
+  { rota: 'financial/collection_remittance', modulo: 3, nome: 'Remessas de cobrança' },
   { rota: 'financial/payments', modulo: 3, nome: 'Pagamentos' },
   { rota: 'financial/project_activities', modulo: 3, nome: 'Atividades do projeto' },
   { rota: 'financial/projects', modulo: 3, nome: 'Projetos' },

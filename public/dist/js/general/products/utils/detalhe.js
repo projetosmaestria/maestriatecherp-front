@@ -35,17 +35,31 @@ function precos(p) {
             : moeda(x.preco)}</span></div>`).join("") + (p.unidade_preco ? `<div class="grid-subtitulo">Preço por ${escapar(p.unidade_preco)}</div>` : "");
 }
 
+/*
+ * Unidade em que o estoque aparece: a mesma escolhida na listagem ("Estoque na unidade": saída, entrada ou base).
+ * O resumo devolve o estoque na unidade base; divide pelo fator da unidade escolhida.
+ */
+function unidadeEstoque(p) {
+    const escolha = $("#filtro_unidade").val() || "saida";
+    const lista = p.unidades || [];
+    const base = lista.find((u) => Math.abs((Number(u.fator_qtde) || 1) - 1) < 1e-7);
+    const u = (escolha === "entrada" ? lista.find((x) => x.entrada) : escolha === "base" ? base : lista.find((x) => x.saida)) || base || lista[0];
+    return { sigla: u ? u.sigla : "", fator: u ? Number(u.fator_qtde) || 1 : 1 };
+}
+
 function estoque(p) {
     if (!p.estoque.length) return '<p class="text-muted mb-0">Sem estoque nas empresas liberadas para você.</p>';
+    const unidade = unidadeEstoque(p);
+    const naUnidade = (v) => v / unidade.fator;
     const empresas = [...new Set(p.estoque.map((e) => e.filial))];
     const porEmpresa = empresas.map((f) => {
         const setores = p.estoque.filter((e) => e.filial === f);
-        const total = setores.reduce((s, e) => s + e.estoque, 0);
+        const total = naUnidade(setores.reduce((s, e) => s + e.estoque, 0));
         return `<div class="mb-1"><div class="pd-linha"><span class="font-weight-bold">${escapar(setores[0].empresa)}</span><span class="grid-numero font-weight-bold${total < 0 ? " text-danger" : ""}">${qtd(total)}</span></div>
-            ${setores.map((e) => `<div class="pd-linha small"><span class="pl-2">${escapar(e.setor_nome || `Setor ${e.setor}`)}</span><span class="grid-numero${e.estoque < 0 ? " text-danger" : ""}">${qtd(e.estoque)}</span></div>`).join("")}</div>`;
+            ${setores.map((e) => `<div class="pd-linha small"><span class="pl-2">${escapar(e.setor_nome || `Setor ${e.setor}`)}</span><span class="grid-numero${e.estoque < 0 ? " text-danger" : ""}">${qtd(naUnidade(e.estoque))}</span></div>`).join("")}</div>`;
     }).join("");
     const abaixo = Number(p.estoque_min) > 0 && p.estoque_total < Number(p.estoque_min);
-    return `${porEmpresa}${abaixo ? `<div class="alert alert-warning py-1 px-2 mb-0 small">Abaixo do estoque mínimo (${qtd(p.estoque_min)}).</div>` : ""}`;
+    return `${porEmpresa}${unidade.sigla ? `<div class="grid-subtitulo">Quantidades em ${escapar(unidade.sigla)}</div>` : ""}${abaixo ? `<div class="alert alert-warning py-1 px-2 mb-0 small">Abaixo do estoque mínimo (${qtd(p.estoque_min)}).</div>` : ""}`;
 }
 
 function movimento(p) {
@@ -82,7 +96,7 @@ export function desenharResumo(p) {
             ${linha("Cadastro", dataBr(p.data_cadastro))}
         </section>
         <section class="pd-secao"><h3>Preços</h3>${precos(p)}</section>
-        <section class="pd-secao"><h3>Estoque <small class="text-muted">· ${qtd(p.estoque_total)}</small></h3>${estoque(p)}</section>
+        <section class="pd-secao"><h3>Estoque <small class="text-muted">· ${qtd(p.estoque_total / unidadeEstoque(p).fator)} ${escapar(unidadeEstoque(p).sigla)}</small></h3>${estoque(p)}</section>
         <section class="pd-secao"><h3>Custos</h3>${custos}</section>
         <section class="pd-secao"><h3>Movimento</h3>${movimento(p)}</section>`;
 
