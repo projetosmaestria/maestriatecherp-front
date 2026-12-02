@@ -167,7 +167,13 @@ async function abrirEscolha() {
             escolhidas.find((d) => !Number.isFinite(d.valor) || d.valor < 0).$tr.find(".cd-valor").trigger("focus");
             return;
         }
-        composicao = escolhidas.map(({ codigo, descricao, tipo, valor: v }) => ({ codigo, descricao, tipo, valor: centavos(v) / 100 }));
+        // Como a gravação: despesa marcada com zero não entra na composição
+        const comValor = escolhidas.filter((d) => centavos(d.valor) > 0);
+        if (!comValor.length) {
+            Swal.fire({ icon: "warning", title: "Informe os valores", text: "As despesas marcadas estão com valor zero. Informe o valor de cada uma, ou use Cancelar." });
+            return;
+        }
+        composicao = comValor.map(({ codigo, descricao, tipo, valor: v }) => ({ codigo, descricao, tipo, valor: centavos(v) / 100 }));
         $m.modal("hide");
         mudar(composicao.reduce((s, d) => s + centavos(d.valor), 0) / 100);
     });
