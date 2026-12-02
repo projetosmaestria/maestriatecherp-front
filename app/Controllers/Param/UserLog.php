@@ -93,6 +93,7 @@ class UserLog extends BaseController
         'cad_mdfe' => ['nome' => 'MDF-e', 'tela' => 'sales/mdfe/view/'],
         'series' => ['nome' => 'Séries', 'tela' => 'general/series/view/'],
         'seguradora' => ['nome' => 'Seguradoras', 'tela' => 'general/insurers/view/'],
+        'comp_outras_desp' => ['nome' => 'Composição de outras despesas', 'tela' => 'general/other_expenses/view/'],
         'centro_distribuicao' => ['nome' => 'Centros de distribuição', 'tela' => 'general/distribution_centers/view/'],
         'regras_issqn' => ['nome' => 'Regras de ISS', 'tela' => 'general/iss_rules/view/'],
         'regras_fcp' => ['nome' => 'Regras de FCP', 'tela' => 'general/fcp_rules/view/'],

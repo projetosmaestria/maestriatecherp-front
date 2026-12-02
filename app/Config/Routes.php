@@ -191,6 +191,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('insurers/view/(:num)', 'Insurers::view/$1');
         $routes->get('insurers/exportar/(:alpha)', 'Insurers::exportar/$1');
 
+        $routes->get('other_expenses', 'Other_expenses::index');
+        $routes->get('other_expenses/create', 'Other_expenses::create');
+        $routes->get('other_expenses/edit/(:num)', 'Other_expenses::edit/$1');
+        $routes->get('other_expenses/view/(:num)', 'Other_expenses::view/$1');
+        $routes->get('other_expenses/exportar/(:alpha)', 'Other_expenses::exportar/$1');
+
         $routes->get('distribution_centers', 'Distribution_centers::index');
         $routes->get('distribution_centers/create', 'Distribution_centers::create');
         $routes->get('distribution_centers/edit/(:num)', 'Distribution_centers::edit/$1');

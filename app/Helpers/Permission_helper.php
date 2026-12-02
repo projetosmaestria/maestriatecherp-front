@@ -936,6 +936,15 @@ if (!function_exists('permissoes_grupos')) {
             '035' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 035 - Transações', 'objeto' => 'transações'],
             '037' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 037 - Séries', 'objeto' => 'séries'],
             '1018' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 1018 - Seguradoras', 'objeto' => 'seguradoras'],
+            '353' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 353 - Composição de Outras Despesas Acessórias',
+                'objeto' => 'a composição de outras despesas',
+                'funcoes' => [
+                    '02' => ['cadastrar despesas na composição de outras despesas', 'Nova'],
+                    '03' => ['alterar despesas da composição de outras despesas', 'Alterar'],
+                    '04' => ['excluir despesas da composição de outras despesas', 'Excluir'],
+                ],
+            ],
             '1019' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 1019 - Centros de distribuição', 'objeto' => 'centros de distribuição'],
             '380' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Municipais &gt; 380 - Cadastro', 'objeto' => 'itens da lista de serviços'],
             '1020' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Municipais &gt; 1020 - Regras de tributação do ISS', 'objeto' => 'regras de ISS'],

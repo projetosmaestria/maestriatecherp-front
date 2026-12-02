@@ -78,6 +78,7 @@
 				"\App\Controllers\General\Discount_rules",
 				"\App\Controllers\General\Sale_block_exceptions",
 				"\App\Controllers\General\Sale_block_parameters",
+				"\App\Controllers\General\Other_expenses",
 				"\App\Controllers\General\Sales_goals",
 				"\App\Controllers\General\Localities",
 			]);
@@ -164,6 +165,12 @@
 						<a <?= bloqueio_permissao('362.01') ?> href="<?= base_url('general/sale_block_parameters') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sale_block_parameters") ? 'active' : '' ?>">
 							<i class="fas fa-user-lock nav-icon"></i>
 							<p>Parâmetros de bloqueio de vendas</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('353.01') ?> href="<?= base_url('general/other_expenses') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Other_expenses") ? 'active' : '' ?>">
+							<i class="fas fa-file-invoice-dollar nav-icon"></i>
+							<p>Composição de outras despesas</p>
 						</a>
 					</li>
 					<li class="nav-item">
