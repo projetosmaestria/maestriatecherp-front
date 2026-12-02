@@ -281,22 +281,35 @@ function getCentroCusto() {
 }
 
 function GetPlanoFinId() {
+  const codigo = String($("#plano_financeiro_id").val() || "").trim();
+  if (!codigo) {
+    $("#plano_financeiro").text("");
+    $("#plano_financeiro_p").text("");
+    return;
+  }
+  const naoEncontrado = () => {
+    $("#plano_financeiro_id").val("");
+    $("#plano_financeiro").text("");
+    $("#plano_financeiro_p").text("Plano financeiro não encontrado");
+  };
   $("#plano_financeiro_spin").show();
-  api_get("/plano_financeiro/" + $("#plano_financeiro_id").val(), {
+  api_get("/plano_financeiro/" + encodeURIComponent(codigo), {
     ativo: "S",
   }).then((response) => {
     $("#plano_financeiro_spin").hide();
 
-    if (response != null) {
+    // O plano financeiro tem "nome" (não "nome_fantasia", que é do fornecedor)
+    if (response && response.codigo != null) {
       $("#plano_financeiro").text(
-        response.codigo + " / " + response.nome_fantasia
+        response.codigo + " / " + (response.nome || response.descricao || "")
       );
       $("#plano_financeiro_p").text("");
     } else {
-      $("#plano_financeiro_id").val("");
-      $("#plano_financeiro").text("");
-      $("#plano_financeiro_p").text("Plano Financeiro não encontrado");
+      naoEncontrado();
     }
+  }).catch(() => {
+    $("#plano_financeiro_spin").hide();
+    naoEncontrado();
   });
 }
 
