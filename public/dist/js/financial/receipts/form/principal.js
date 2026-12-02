@@ -7,6 +7,7 @@ import {
     configBuscaPlanoFinanceiro, textoPlanoFinanceiro, configBuscaCentroCusto, textoCentroCusto, configBuscaProjeto, textoProjeto,
     configBuscaAtividade, textoAtividade,
 } from "../../../helpers/buscas/financeiro.js";
+import * as parcelamento from "./parcelamento.js";
 
 /*
  * Financeiro > Contas a receber: formulário único (create/edit/view) do título a receber.
@@ -14,6 +15,7 @@ import {
  * 142.03; de faturamento: campos pelo 141; data de lançamento só com 102.13) e o bloqueio total (agrupado, descontado,
  * repasse). Esses campos ficam desabilitados com o motivo; a API confere de novo ao gravar (403/422/409).
  * Valor pago, data e caixa nunca são enviados: a baixa é feita pela listagem (serviço único de baixa).
+ * Novo recebimento com 2 ou mais parcelas: grade em form/parcelamento.js, gravada em POST /contas_receber/parcelado.
  */
 
 const urlBase = () => window.base_url || "";
@@ -70,6 +72,17 @@ function configCampo(id, formatar, depois) {
     };
 }
 
+// Centro de custo do título: no parcelamento, as parcelas que estavam com o anterior acompanham a troca
+function centroCustoPrincipal() {
+    const config = configCampo("centro_custo", (r) => ({ valor: r.codigo, texto: textoCentroCusto(r) }));
+    const comTroca = (acao) => (...args) => {
+        const anterior = $("#centro_custo_id").val();
+        acao(...args);
+        parcelamento.centroPrincipalMudou(anterior);
+    };
+    return { ...config, aoSelecionar: comTroca(config.aoSelecionar), aoLimpar: comTroca(config.aoLimpar) };
+}
+
 const nomeCliente = (c) => textoValido(c.nome) || textoValido(c.apelido) || `Cliente ${c.codigo}`;
 
 const BUSCAS = {
@@ -85,7 +98,7 @@ const BUSCAS = {
     }),
     centro_custo: () => abrirBusca({
         ...configBuscaCentroCusto(),
-        ...configCampo("centro_custo", (r) => ({ valor: r.codigo, texto: textoCentroCusto(r) })),
+        ...centroCustoPrincipal(),
     }),
     vendedor: () => abrirBusca({
         titulo: "Vendedor",
@@ -289,12 +302,13 @@ function validar() {
     if (!$("#documento").val().trim()) pendente("#documento", "Documento");
     if (!(numeroDigitado($("#valor").val()) > 0)) pendente("#valor", "Valor (maior que zero)");
     if (!$("#vencimento").val()) pendente("#vencimento", "Vencimento");
-    if (!/^(0[1-9]|1[0-2])\/\d{4}$/.test($("#competencia").val().trim())) pendente("#competencia", "Competência (MM/AAAA)");
+    if (!parcelamento.ativo() && !/^(0[1-9]|1[0-2])\/\d{4}$/.test($("#competencia").val().trim())) pendente("#competencia", "Competência (MM/AAAA)");
     if (!$("#tipo_recebimento").val()) pendente("#tipo_recebimento", "Tipo de recebimento");
     if (!$("#plano_financeiro_id").val()) pendente("#plano_financeiro-texto", "Plano financeiro");
     if (!$("#vendedor_id").val()) pendente("#vendedor-texto", "Vendedor");
     if ($("#atividade_id").val() && !$("#projeto_id").val()) pendente("#projeto-texto", "Projeto (a atividade exige o projeto)");
     ["#acrescimo", "#desconto", "#juros", "#desconto_pontualidade"].forEach((s) => { if (numeroDigitado($(s).val()) < 0) pendente(s, `${$(`label[for=${s.slice(1)}]`).text()} (não pode ser negativo)`); });
+    parcelamento.pendencias().forEach((p) => pendente(p.campo, p.texto));
 
     if (!pendentes.length) return true;
     pendentes.forEach((p) => $(p.campo).addClass("is-invalid"));
@@ -310,8 +324,46 @@ function validar() {
     return false;
 }
 
+// Listagem filtrada pelo documento das parcelas recém-gravadas (filtros padrão, sem filtro avançado)
+function listagemDoDocumento(documento) {
+    try {
+        sessionStorage.setItem("recebimentos_filtros", JSON.stringify({ situacao: "pendentes", texto: documento, filial: "", tipo_data: "vencimento", data_inicial: "", data_final: "", agrupamento: "gerado" }));
+        sessionStorage.removeItem("recebimentos_filtro_avancado");
+    } catch (e) { /* armazenamento indisponível: abre com os filtros que estiverem salvos */ }
+    location.href = urlBase() + "/financial/receipts";
+}
+
+async function salvarParcelado() {
+    const { quantidade, total } = parcelamento.resumoGravacao();
+    const confirmacao = await Swal.fire({
+        icon: "question", title: `Gravar ${quantidade} parcelas?`,
+        html: `Serão lançados ${quantidade} títulos a receber, somando <strong>${moeda(total)}</strong>.${$("#num_bloqueto").val().trim() ? "<br><small>O bloqueto (nosso número) não se repete: as parcelas são gravadas sem ele.</small>" : ""}`,
+        showCancelButton: true, confirmButtonText: "Gravar parcelas", cancelButtonText: "Revisar",
+    });
+    if (!confirmacao.isConfirmed) return;
+
+    const $botao = $("#btn_salvar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Salvando...');
+    const titulo = coletar();
+    ["documento", "parcela", "valor", "vencimento", "competencia", "num_bloqueto"].forEach((c) => delete titulo[c]);
+    const resultado = await api_requisicao("POST", "/contas_receber/parcelado", { titulo, parcelas: parcelamento.paraGravar() });
+    $botao.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
+
+    if (!resultado.ok) {
+        if (resultado.status === 422) {
+            Swal.fire({ icon: "warning", title: "Nenhuma parcela foi gravada", html: resultado.mensagem || "Revise os dados e tente novamente." });
+        } else {
+            avisarErroApi(resultado, "Não foi possível salvar as parcelas");
+        }
+        return;
+    }
+    alterado = false;
+    toastr["success"](`${resultado.dados.quantidade} parcelas cadastradas.`, "Sucesso");
+    setTimeout(() => listagemDoDocumento($("#documento").val().trim()), 600);
+}
+
 async function salvar(modo) {
     if (!validar()) return;
+    if (modo === "create" && parcelamento.ativo()) return salvarParcelado();
 
     const $botao = $("#btn_salvar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Salvando...');
     const dados = coletar();
@@ -402,6 +454,9 @@ export function iniciarFormulario(modo) {
             e.preventDefault();
             return "";
         });
-        if (modo === "create") $("#cliente-texto").trigger("focus");
+        if (modo === "create") {
+            parcelamento.iniciarParcelamento({ alterou: () => (alterado = true) });
+            $("#cliente-texto").trigger("focus");
+        }
     });
 }
