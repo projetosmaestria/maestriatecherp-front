@@ -103,6 +103,12 @@ function atualizarVisibilidade() {
         $("#cr_canal").val("API");
         if (alterado) toastr["info"]("Este banco ainda não tem arquivo de remessa no SAX Web: a cobrança é pela API do banco.");
     }
+    // Só os canais que o banco tem aparecem no seletor (ex.: a Cresol não tem arquivo de remessa; a Caixa não tem API)
+    for (const canal of ["API", "CNAB240"]) {
+        const tem = bancoTem(canal);
+        $(`#cr_canal option[value=${canal}]`).prop("disabled", !tem);
+        $("#cr_canal").prev(".tn-segmentos").find(`.tn-segmento[data-valor=${canal}]`).toggleClass("d-none", !tem);
+    }
     const cnab = ehCnab();
     const cap = capacidades();
     const semPix = cap.pix === false;
@@ -469,13 +475,15 @@ async function confirmarAtivo() {
     const ligar = $("#cr_ativo").is(":checked");
     const automatico = $("#cr_registro").val() === "A";
     const cnab = ehCnab();
+    const semAlterarValor = capacidades().alterarValor === false;
+    const nomeBanco = perfilBanco().nome || "do banco";
     const r = await Swal.fire({
         icon: "question",
         title: ligar ? "Ligar a cobrança pelo SAX Web?" : "Desligar a cobrança pelo SAX Web?",
         html: ligar
             ? `<div class="text-left"><p>${cnab
                 ? `Depois de gravar, o SAX Web gera os boletos deste tipo (com nosso número e linha digitável) e junta os boletos novos, as alterações e as baixas no arquivo de remessa${automatico ? " — todo título novo, de qualquer rotina (faturamento, contratos, lançamento manual, SAX desktop), entra sozinho na fila" : ""}. A remessa é gerada e o retorno importado em Recebimentos &gt; Remessas de cobrança.`
-                : `Depois de gravar, o SAX Web registra, altera e baixa no banco os boletos deste tipo${automatico ? " — todo título novo, de qualquer rotina (faturamento, contratos, lançamento manual, SAX desktop), é registrado sozinho" : ""}.`}</p>
+                : `Depois de gravar, o SAX Web ${semAlterarValor ? "registra e baixa" : "registra, altera e baixa"} no banco os boletos deste tipo${automatico ? " — todo título novo, de qualquer rotina (faturamento, contratos, lançamento manual, SAX desktop), é registrado sozinho" : ""}.${semAlterarValor ? ` A API da ${nomeBanco} não altera o valor do boleto: quando o valor do título muda, o SAX Web baixa o boleto e registra um novo, que precisa ser enviado de novo ao cliente.` : ""}`}</p>
                 <p class="mb-0"><b>O SAX desktop deixa de gerar boleto novo, arquivo de remessa e registro pela API para este tipo.</b> A 2ª via dos boletos continua funcionando nele.</p></div>`
             : `<div class="text-left"><p>${cnab ? "Os boletos já enviados continuam no banco; importe os retornos que o banco ainda devolver em Recebimentos &gt; Remessas de cobrança." : "Os boletos já registrados continuam no banco e as baixas pelo banco continuam chegando até você conferir."}</p><p class="mb-0">Títulos novos deste tipo deixam de ser registrados pelo SAX Web, e o SAX desktop volta a gerar boleto, remessa e registro para este tipo.</p></div>`,
         showCancelButton: true, confirmButtonText: ligar ? "Ligar" : "Desligar", cancelButtonText: "Cancelar", confirmButtonColor: "#375265",
