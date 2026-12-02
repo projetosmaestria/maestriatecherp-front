@@ -349,6 +349,11 @@ h1, h2 { margin: 0; font-weight: 600; letter-spacing: -.01em; }
 .atb-lista li.atb-marcavel input { margin-top: 3px; flex: 0 0 auto; }
 .atb-item-dados { flex: 1 1 auto; min-width: 0; }
 .atb-marcar input, .atb-lista input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--xk-principal); }
+/* Backup de banco de dados (dist/js/pages/backup_banco.js): uma empresa por vez; bancos do backup sem rolagem própria */
+.atb-lista input[type="radio"] { width: 16px; height: 16px; accent-color: var(--xk-principal); }
+.atb-coluna .bkp-bancos { max-height: none; overflow: visible; }
+.bkp-opcoes input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--destaque); }
+.bkp-opcoes label:has(input:disabled) { cursor: not-allowed; opacity: 0.7; }
 /* Banco atualizado (ou sem histórico): não dá para marcar */
 .atb-lista li.atb-desabilitada > label { cursor: not-allowed; }
 .atb-lista li.atb-desabilitada strong { color: var(--texto-2); }

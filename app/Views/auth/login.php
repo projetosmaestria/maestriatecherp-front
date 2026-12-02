@@ -126,6 +126,11 @@ $whatsapp = 'https://api.whatsapp.com/send?phone=554431234653';
                         <i class="fas fa-database" aria-hidden="true"></i><span>Atualizar banco de dados</span>
                     </button>
 
+                    <!-- Backup dos bancos de uma empresa: abre o painel de backup, no lugar da lista -->
+                    <button type="button" class="botao botao-secundario" id="btnBackupBanco">
+                        <i class="fas fa-download" aria-hidden="true"></i><span>Backup de banco de dados</span>
+                    </button>
+
                     <a class="botao botao-secundario" href="<?= base_url('auth/restrito/sair') ?>" data-efeito-restrito="fechar" data-modelo="modeloCnpj">
                         <i class="fas fa-arrow-left" aria-hidden="true"></i><span>Sair do acesso restrito</span>
                     </a>
@@ -187,6 +192,55 @@ $whatsapp = 'https://api.whatsapp.com/send?phone=554431234653';
                     </div>
                 </div>
                 <script src="<?= base_url('dist/js/pages/atualizar_banco.js') ?>?<?= @filemtime(FCPATH . 'dist/js/pages/atualizar_banco.js') ?>" defer></script>
+                <!-- Backup de banco de dados de uma empresa: troca a lista pela escolha da empresa e o andamento, no mesmo cartão
+                     (dist/js/pages/backup_banco.js; Auth::backupBanco*; a API faz o mysqldump dos bancos e o .zip, baixado aqui) -->
+                <div class="atb-painel" id="painelBackup" hidden
+                     data-url-situacao="<?= esc(base_url('auth/restrito/backup_banco/situacao'), 'attr') ?>"
+                     data-url-iniciar="<?= esc(base_url('auth/restrito/backup_banco/iniciar'), 'attr') ?>"
+                     data-url-cancelar="<?= esc(base_url('auth/restrito/backup_banco/cancelar'), 'attr') ?>"
+                     data-empresas="<?= esc(json_encode(array_map(static fn ($e) => ['cnpj' => $e['cnpj'], 'nome' => $e['nome'], 'externo' => !empty($e['servidor_proprio'])], $restrito['empresas'])), 'attr') ?>">
+                    <!-- Coluna da esquerda: resumo, bancos do backup e botões -->
+                    <div class="login-form atb-coluna">
+                        <div id="bkpResumo" class="atb-resumo" aria-live="polite">Carregando…</div>
+                        <div class="atb-agora" id="bkpAgora" role="status" aria-live="polite" hidden></div>
+                        <ul class="lista-empresas atb-lista bkp-bancos" id="bkpBancos" aria-label="Bancos do backup" hidden></ul>
+
+                        <div class="aviso atb-confirmar" id="bkpConfirmar" role="alertdialog" aria-labelledby="bkpConfirmarTexto" hidden>
+                            <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+                            <div>
+                                <p id="bkpConfirmarTexto"></p>
+                                <div class="atb-confirmar-acoes">
+                                    <button type="button" class="botao botao-secundario" id="bkpConfirmarNao">Cancelar</button>
+                                    <button type="button" class="botao botao-principal" id="bkpConfirmarSim"></button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="button" class="botao botao-secundario" id="bkpCancelar" hidden>
+                            <i class="fas fa-stop" aria-hidden="true"></i><span>Cancelar backup</span>
+                        </button>
+                        <button type="button" class="botao botao-secundario" id="bkpVoltar">
+                            <i class="fas fa-arrow-left" aria-hidden="true"></i><span>Voltar à escolha da empresa</span>
+                        </button>
+                        <!-- Download do .zip direto da API (nada fica gravado no servidor); erro volta por postMessage -->
+                        <iframe id="bkpDownload" title="Download do backup" hidden></iframe>
+                    </div>
+                    <!-- Coluna da direita: as empresas para escolher (uma por vez), com rolagem própria -->
+                    <div class="atb-coluna atb-coluna-lista">
+                        <!-- O _xlog (log do sistema) às vezes é enorme e raramente usado: só entra se marcar -->
+                        <div class="atb-marcar bkp-opcoes">
+                            <label><input type="checkbox" id="bkpXlog"> Incluir o banco _xlog (log do sistema)</label>
+                            <small>costuma ser grande</small>
+                        </div>
+                        <div class="campo-busca">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                            <input type="search" id="bkpBusca" class="atb-busca" placeholder="Buscar empresa (nome ou CNPJ)" autocomplete="off" spellcheck="false"
+                                   aria-label="Buscar empresa" aria-controls="bkpEmpresas">
+                        </div>
+                        <ul class="lista-empresas atb-lista" id="bkpEmpresas" aria-label="Empresas para o backup"></ul>
+                    </div>
+                </div>
+                <script src="<?= base_url('dist/js/pages/backup_banco.js') ?>?<?= @filemtime(FCPATH . 'dist/js/pages/backup_banco.js') ?>" defer></script>
 
             <?php elseif ($etapaRestrito === 'login') : ?>
                 <?= view('auth/partes/restrito_login', ['erro' => $erro ?: ($restrito['aviso'] ?? null)]) ?>

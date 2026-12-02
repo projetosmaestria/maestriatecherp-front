@@ -347,7 +347,7 @@ class Auth extends BaseController
     }
 
     /** Chamada à API central (API_URL) com a chave da atualização; devolve [status, corpo]. */
-    private function apiAtualizarBanco(string $metodo, string $rota, ?array $corpo = null): array
+    private function apiAtualizarBanco(string $metodo, string $rota, ?array $corpo = null, string $sessao = self::ATUALIZAR_BANCO_SESSAO): array
     {
         try {
             $client = \Config\Services::curlrequest([
@@ -357,7 +357,7 @@ class Auth extends BaseController
                 'verify' => false,
             ], null, null, false);
             $opcoes = [
-                'headers' => ['Accept' => 'application/json', 'x-chave-atualizacao' => (string) session()->get(self::ATUALIZAR_BANCO_SESSAO)],
+                'headers' => ['Accept' => 'application/json', 'x-chave-atualizacao' => (string) session()->get($sessao)],
                 'http_errors' => false,
             ];
             if ($corpo !== null) {
@@ -366,13 +366,70 @@ class Auth extends BaseController
             $resposta = $client->request($metodo, $rota, $opcoes);
             $dados = json_decode((string) $resposta->getBody(), true);
             if ($resposta->getStatusCode() === 401 && is_array($dados) && ($dados['codigo'] ?? '') === 'chave_invalida') {
-                session()->remove(self::ATUALIZAR_BANCO_SESSAO);
+                session()->remove($sessao);
             }
             return [$resposta->getStatusCode(), is_array($dados) ? $dados : ['message' => 'Resposta inesperada da API.']];
         } catch (\Exception $e) {
             log_message('error', 'Atualizar banco: falha ao chamar a API: ' . $e->getMessage());
             return [503, ['message' => 'Não foi possível conectar à API. Tente novamente em instantes.']];
         }
+    }
+
+    /*
+     * Backup de banco de dados (painel na escolha da empresa do Acesso restrito, abaixo do "Atualizar banco de dados"): os
+     * bancos de uma empresa por vez (mysqldump + .zip pela API central, /atualizar_banco/backup), baixados direto da API
+     * pelo navegador, sem passar nem ficar gravados em servidor nenhum. Iniciar usa o e-mail e a senha do Acesso restrito
+     * guardados na escolha da empresa e devolve à tela o endereço do download (código de uso único, 2 minutos); a chave da
+     * API (12 horas) fica na sessão para acompanhar e cancelar.
+     */
+    private const BACKUP_BANCO_SESSAO = 'backup_banco_chave';
+
+    /* POST auth/restrito/backup_banco/iniciar { cnpj, xlog }: backup da empresa escolhida, com o login do Acesso restrito */
+    public function backupBancoIniciar()
+    {
+        $estado = $this->restritoAtual();
+        if (!$estado || $estado['etapa'] !== 'empresa') {
+            return $this->response->setStatusCode(401)->setJSON(['message' => 'O tempo da escolha da empresa acabou. Entre de novo pelo Acesso restrito para fazer o backup.']);
+        }
+        $senha = $this->decifrarSenha((string) $estado['senha']);
+        if ($senha === null) {
+            return $this->response->setStatusCode(401)->setJSON(['message' => 'Por segurança, entre de novo pelo Acesso restrito com o seu e-mail e senha.']);
+        }
+        // Só uma empresa da lista do Acesso restrito
+        $corpoTela = $this->request->getJSON(true) ?? [];
+        $cnpj = empresa_normalizar_cnpj((string) ($corpoTela['cnpj'] ?? ''));
+        if ($cnpj === '' || !in_array($cnpj, array_column($estado['empresas'], 'cnpj'), true)) {
+            return $this->response->setStatusCode(422)->setJSON(['message' => 'Escolha uma empresa da lista para fazer o backup.']);
+        }
+        [$status, $corpo] = $this->apiAtualizarBanco('POST', 'atualizar_banco/backup/iniciar', ['email' => $estado['usuario'], 'senha' => $senha, 'cnpj' => $cnpj, 'xlog' => ($corpoTela['xlog'] ?? false) === true], self::BACKUP_BANCO_SESSAO);
+        if ($status === 202 && !empty($corpo['chave'])) {
+            session()->set(self::BACKUP_BANCO_SESSAO, $corpo['chave']);
+            // O navegador baixa direto da API (o endereço que ele enxerga): o .zip não passa pelo front
+            $api = getenv('API_URL_PUBLICA') ?: api_url_rede_local(rtrim((string) getenv('API_URL'), '/'));
+            $corpo['download'] = rtrim((string) $api, '/') . '/atualizar_banco/backup/download/' . rawurlencode((string) ($corpo['codigo'] ?? ''));
+        }
+        unset($corpo['chave'], $corpo['codigo']);
+        return $this->response->setStatusCode($status)->setJSON($corpo);
+    }
+
+    /* GET auth/restrito/backup_banco/situacao */
+    public function backupBancoSituacao()
+    {
+        if (!session()->get(self::BACKUP_BANCO_SESSAO)) {
+            return $this->response->setJSON(['situacao' => 'nenhuma']);
+        }
+        [$status, $corpo] = $this->apiAtualizarBanco('GET', 'atualizar_banco/backup', null, self::BACKUP_BANCO_SESSAO);
+        return $this->response->setStatusCode($status)->setJSON($corpo);
+    }
+
+    /* POST auth/restrito/backup_banco/cancelar */
+    public function backupBancoCancelar()
+    {
+        if (!session()->get(self::BACKUP_BANCO_SESSAO)) {
+            return $this->response->setStatusCode(401)->setJSON(['message' => 'Entre de novo pelo Acesso restrito para cancelar o backup.']);
+        }
+        [$status, $corpo] = $this->apiAtualizarBanco('POST', 'atualizar_banco/backup/cancelar', [], self::BACKUP_BANCO_SESSAO);
+        return $this->response->setStatusCode($status)->setJSON($corpo);
     }
 
     /** Estado do Acesso restrito; a escolha da empresa vencida volta ao login da Xkey */
