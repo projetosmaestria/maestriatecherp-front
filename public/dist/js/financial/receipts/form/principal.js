@@ -7,7 +7,7 @@ import {
     configBuscaPlanoFinanceiro, textoPlanoFinanceiro, configBuscaCentroCusto, textoCentroCusto, configBuscaProjeto, textoProjeto,
     configBuscaAtividade, textoAtividade,
 } from "../../../helpers/buscas/financeiro.js";
-import * as parcelamento from "./parcelamento.js";
+import * as parcelamento from "../../../helpers/parcelamento.js";
 
 /*
  * Financeiro > Contas a receber: formulário único (create/edit/view) do título a receber.
@@ -15,7 +15,7 @@ import * as parcelamento from "./parcelamento.js";
  * 142.03; de faturamento: campos pelo 141; data de lançamento só com 102.13) e o bloqueio total (agrupado, descontado,
  * repasse). Esses campos ficam desabilitados com o motivo; a API confere de novo ao gravar (403/422/409).
  * Valor pago, data e caixa nunca são enviados: a baixa é feita pela listagem (serviço único de baixa).
- * Novo recebimento com 2 ou mais parcelas: grade em form/parcelamento.js, gravada em POST /contas_receber/parcelado.
+ * Novo recebimento com 2 ou mais parcelas: grade em helpers/parcelamento.js (compartilhada), gravada em POST /contas_receber/parcelado.
  */
 
 const urlBase = () => window.base_url || "";
@@ -455,7 +455,7 @@ export function iniciarFormulario(modo) {
             return "";
         });
         if (modo === "create") {
-            parcelamento.iniciarParcelamento({ alterou: () => (alterado = true) });
+            parcelamento.iniciarParcelamento({ alterou: () => (alterado = true), tamanhoDocumento: 50, campoCentro: "centro_custo" });
             $("#cliente-texto").trigger("focus");
         }
     });

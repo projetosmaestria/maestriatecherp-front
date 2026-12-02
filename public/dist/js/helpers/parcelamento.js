@@ -1,12 +1,15 @@
-import { abrirBusca } from "../../../helpers/modal_busca.js";
-import { configBuscaCentroCusto, textoCentroCusto } from "../../../helpers/buscas/financeiro.js";
+import { abrirBusca } from "./modal_busca.js";
+import { configBuscaCentroCusto, textoCentroCusto } from "./buscas/financeiro.js";
 
 /*
- * Financeiro > Contas a receber > Novo recebimento: parcelamento (botão "Parcelar" do cadastro do desktop, Receb_Div.pas).
- * Mesmo comportamento do parcelamento de Pagamentos (financial/payments/form/parcelamento.js).
- * Com 2 ou mais parcelas, a tela gera a grade a partir do valor, do vencimento da 1ª parcela e das opções; cada parcela
- * pode ter documento, valor, vencimento, competência e centro de custo próprios. A gravação é única
- * (POST /contas_receber/parcelado): tudo ou nada.
+ * Parcelamento do título novo (botão "Parcelar" do cadastro do desktop: Pagam_Div.pas e Receb_Div.pas), compartilhado por
+ * Financeiro > Pagamentos e Financeiro > Contas a receber. Com 2 ou mais parcelas, a tela gera a grade a partir do valor,
+ * do vencimento da 1ª parcela e das opções; cada parcela pode ter documento, valor, vencimento, competência e centro de
+ * custo próprios. A gravação é única na API (POST /contas_pagar/parcelado ou /contas_receber/parcelado): tudo ou nada.
+ *
+ * A view tem o card "Parcelamento" (#qtd_parcelas, #parcelamento_detalhe, #grid_parcelas...) e os campos do título
+ * #documento, #valor, #vencimento, #centro_custo_id/#centro_custo-texto, #col_parcela e #col_competencia.
+ * O que muda entre as telas vem em iniciarParcelamento(): tamanho do documento e nome do campo do centro de custo na API.
  */
 
 export const MAX_PARCELAS = 120;
@@ -14,6 +17,7 @@ const DIAS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sáb
 
 let parcelas = [];
 let aoAlterar = () => {};
+let opcoes = { tamanhoDocumento: 50, campoCentro: "centro_custo" };
 
 const r2 = (v) => Math.round((Number(v) || 0) * 100) / 100;
 const dois = (n) => String(n).padStart(2, "0");
@@ -127,7 +131,7 @@ function desenhar() {
         const fixa = ultimaFixa && i === q - 1;
         return `<tr data-i="${i}">
             <td class="grid-numero">${dois(i + 1)}</td>
-            <td><input type="text" class="form-control form-control-sm p-documento" maxlength="50" value="${escapar(p.documento)}" aria-label="Documento da parcela ${i + 1}"></td>
+            <td><input type="text" class="form-control form-control-sm p-documento" maxlength="${opcoes.tamanhoDocumento}" value="${escapar(p.documento)}" aria-label="Documento da parcela ${i + 1}"></td>
             <td><input type="text" class="form-control form-control-sm text-right p-valor" inputmode="decimal" value="${valorTexto(p.valor)}" aria-label="Valor da parcela ${i + 1}"${fixa ? ' readonly title="A última parcela fecha o valor total"' : ""}></td>
             <td><input type="date" class="form-control form-control-sm p-vencimento" value="${escapar(p.vencimento)}" aria-label="Vencimento da parcela ${i + 1}"></td>
             <td class="text-nowrap p-dia ${fimDeSemana ? "text-danger font-weight-bold" : ""}">${ds >= 0 ? DIAS[ds] : ""}</td>
@@ -201,17 +205,22 @@ export function pendencias() {
     return lista;
 }
 
-/** Parcelas no formato de POST /contas_receber/parcelado. */
+/** Parcelas no formato da gravação parcelada da API (centro de custo no campo `campoCentro`). */
 export function paraGravar() {
     return parcelas.map((p) => ({
-        documento: p.documento.trim(), valor: p.valor, vencimento: p.vencimento, competencia: p.competencia, centro_custo: parseInt(p.centro, 10) || 0,
+        documento: p.documento.trim(), valor: p.valor, vencimento: p.vencimento, competencia: p.competencia, [opcoes.campoCentro]: parseInt(p.centro, 10) || 0,
     }));
 }
 
 export const resumoGravacao = () => ({ quantidade: parcelas.length, total: r2(parcelas.reduce((s, p) => s + p.valor, 0)) });
 
-export function iniciarParcelamento({ alterou }) {
+/**
+ * Liga o card. `alterou`: avisa a tela de alteração não salva; `tamanhoDocumento`: tamanho do documento no banco
+ * (ct_pagar 30, ct_receb 50); `campoCentro`: nome do centro de custo na parcela enviada à API (depart ou centro_custo).
+ */
+export function iniciarParcelamento({ alterou, tamanhoDocumento, campoCentro } = {}) {
     aoAlterar = alterou || aoAlterar;
+    opcoes = { tamanhoDocumento: tamanhoDocumento || opcoes.tamanhoDocumento, campoCentro: campoCentro || opcoes.campoCentro };
     let temporizador = null;
     const agendar = () => { clearTimeout(temporizador); temporizador = setTimeout(gerar, 250); };
 
