@@ -19,6 +19,7 @@ const r2 = (v) => Math.round((Number(v) || 0) * 100) / 100;
 export const moeda = (v) => (Number(v) || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const dataBr = (d) => (d ? String(d).slice(0, 10).split("-").reverse().join("/") : "");
 
+const PROCESSADAS = new Set(["simulada", "gerada"]);
 export const SITUACOES = {
     simulada: { texto: "Será gerada", classe: "badge-info" },
     gerada: { texto: "Gerada", classe: "badge-success" },
@@ -29,11 +30,12 @@ export const SITUACOES = {
     nao_encontrada: { texto: "Não encontrada", classe: "badge-warning" },
     bloqueada: { texto: "Bloqueada", classe: "badge-danger" },
 };
-const selo = (s) => {
-    const x = SITUACOES[s] || { texto: s, classe: "badge-light" };
+const selo = (s, nota = null) => {
+    // Calculada sem nenhum vendedor na nota: não há comissão a gerar
+    const semVendedor = nota && PROCESSADAS.has(s) && !(nota.vendedores || []).length;
+    const x = semVendedor ? { texto: "Sem vendedor", classe: "badge-warning" } : SITUACOES[s] || { texto: s, classe: "badge-light" };
     return `<span class="badge ${x.classe}">${escapar(x.texto)}</span>`;
 };
-const PROCESSADAS = new Set(["simulada", "gerada"]);
 const sinal = (v) => {
     const n = r2(v);
     if (!n) return '<span class="text-muted">0,00</span>';
@@ -57,7 +59,7 @@ function linhasTabela(notas, { soDiferenca, soPuladas }) {
                 <td class="text-right grid-numero">${v ? moeda(v.atual.comissao) : ""}${v && v.atual.linhas ? `<div class="grid-subtitulo">base ${moeda(v.atual.base)}</div>` : ""}</td>
                 <td class="text-right grid-numero">${v ? moeda(v.novo.comissao) : ""}${v && v.novo.linhas ? `<div class="grid-subtitulo">base ${moeda(v.novo.base)}</div>` : ""}</td>
                 <td class="text-right grid-numero">${v ? sinal(v.diferenca) : ""}</td>
-                ${i === 0 ? `<td rowspan="${vends.length}">${selo(x.situacao)}</td>` : ""}
+                ${i === 0 ? `<td rowspan="${vends.length}">${selo(x.situacao, x)}</td>` : ""}
             </tr>`);
         });
     }
@@ -81,7 +83,7 @@ function resumoHtml(r) {
         ${indicador("Comissão nova", `R$ ${moeda(r.comissao_nova)}`, "pelas regras de hoje")}
         ${indicador("Diferença", sinal(r.diferenca), "")}
     </div>
-    ${puladas.length ? `<p class="small text-muted mb-2">Pulados: ${puladas.map(([k, v]) => `${v} ${escapar((SITUACOES[k] || { texto: k }).texto.toLowerCase())}`).join(" · ")}. As comissões já pagas nunca são alteradas.</p>` : ""}`;
+    ${puladas.length ? `<p class="small text-muted mb-2">Pulados: ${puladas.map(([k, v]) => `${escapar((SITUACOES[k] || { texto: k }).texto)} (${Number(v).toLocaleString("pt-BR")})`).join(" · ")}. As comissões já pagas nunca são alteradas.</p>` : ""}`;
 }
 
 function abrirJanela({ titulo, subtitulo, dados, podeGravar }) {

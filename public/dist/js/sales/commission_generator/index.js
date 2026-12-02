@@ -16,6 +16,7 @@ const CHAVE_FILTROS = "gerador_comissoes_filtros";
 const $tela = () => $(".tela");
 const linhas = new Map();
 let total = 0;
+let ultimoPedido = 0; // a resposta de uma consulta mais antiga que chega depois não muda os totais nem o resumo
 
 function padroes() {
     const hoje = String($tela().data("hoje") || new Date().toISOString().slice(0, 10));
@@ -97,11 +98,11 @@ function desenharTotais(resposta) {
     const t = resposta.totais;
     const p = resposta.parametros || {};
     $("#totais_filtrados").html([
-        indicador("fa-file-invoice", "Faturamentos", Number(t.quantidade || 0).toLocaleString("pt-BR"), "que geram comissão pela transação"),
+        indicador("fa-file-invoice", "Faturamentos", Number(t.quantidade || 0).toLocaleString("pt-BR"),
+            `comissão ${p.tipo === "P" ? "por parcela" : "por faturamento"}${p.faixa ? " com faixa de valores" : ""} · ${Number(p.regras || 0)} regra(s)`),
         indicador("fa-receipt", "Total das notas", `R$ ${moeda(t.total_nf)}`, "devoluções descontadas"),
         indicador("fa-hand-holding-usd", "Comissão gravada", `R$ ${moeda(t.comissao)}`, $("#filtro_vendedor").val() ? "só do vendedor escolhido" : ""),
         indicador("fa-check-double", "Já paga", `R$ ${moeda(t.paga)}`, "não muda ao gerar"),
-        indicador("fa-sliders-h", "Cálculo", p.tipo === "P" ? "Por parcela" : "Por faturamento", p.faixa ? "com faixa de valores" : `${Number(p.regras || 0)} regra(s) de comissão`),
     ].join(""));
     const avisos = resposta.avisos || [];
     $("#aviso_gerador").toggleClass("d-none", !avisos.length).html(avisos.map(escapar).join("<br>"));
@@ -167,6 +168,8 @@ $(async function () {
         ],
         select: { style: "multi", selector: "td:first-child" },
         ajax: async (data, callback) => {
+            ultimoPedido = data.draw;
+            const atrasada = () => data.draw !== ultimoPedido;
             const vazio = () => callback({ draw: data.draw, recordsTotal: 0, recordsFiltered: 0, data: [] });
             const problema = problemaPeriodo();
             if (problema) {
@@ -181,6 +184,7 @@ $(async function () {
             const params = { offset: data.start, limit: data.length, ...lerFiltros() };
             if (ordem && ORDENACAO[ordem.column]) params.ordem = JSON.stringify([{ campo: ORDENACAO[ordem.column], ordem: ordem.dir }]);
             const r = await api_requisicao("GET", `/comissao_gerador?${new URLSearchParams(params)}`);
+            if (atrasada()) return vazio();
             if (!r.ok) {
                 total = 0;
                 vazio();
