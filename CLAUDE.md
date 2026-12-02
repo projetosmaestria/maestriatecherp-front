@@ -163,6 +163,11 @@ Ao finalizar qualquer alteração em arquivos, sempre inclua ao final da sua res
 - Quantidade estimada de linhas adicionadas (+)
 - Quantidade estimada de linhas removidas (-)
 - Breve sumário da modificação
+
+## Novidades: aviso de tela e funcionalidade nova (obrigatório)
+
+Toda tela nova ou funcionalidade nova (correções não entram) leva uma novidade, que aparece em modal para o usuário quando ele entra no módulo. Crie a pasta `../api/novidades/<AAAA-MM-DD>-<assunto>/`, com `novidade.json` e de 1 a 3 prints da tela no ambiente demo, na mesma entrega. A regra completa está no `CLAUDE.md` da API (seção "Novidades") e o formato em `../api/novidades/README.md`. As datas de início e fim são obrigatórias, e a novidade some no dia seguinte ao fim. O modal é `public/dist/js/helpers/novidades.js` (carregado no `admin_template.php`). O cadastro manual fica em Parâmetros e Configurações > Novidades (`param/novidades`).
+
 ## Trabalho em equipe (obrigatório)
 
 - **Fluxo de cada implementação (obrigatório)**: antes de começar, atualize a master local (`git checkout master` + `git pull --no-rebase` do `origin`) e crie o ramo da tarefa a partir dela: `git checkout -b tarefa/<nome-da-tarefa>` (curto, minúsculas e hífens, ex.: `tarefa/conhecimentos-transporte-qive`). Todas as alterações e commits ficam nesse ramo. Ao terminar, commit no ramo e `git push -u origin tarefa/<nome-da-tarefa>`. **Nunca** faça commit, merge ou push na master: ela só recebe o ramo pelo pull request revisado.

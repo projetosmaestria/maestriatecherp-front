@@ -210,6 +210,7 @@ const ROTAS = [
   { rota: 'param/companies', modulo: 11, nome: 'Empresas' },
   { rota: 'param/label_models', modulo: 11, nome: 'Configurações de etiquetas' },
   { rota: 'param/document_models', modulo: 11, nome: 'Modelos de documentos' },
+  { rota: 'param/novidades', modulo: 11, nome: 'Novidades' },
   { rota: 'param/user_log', modulo: 11, nome: 'Log de usuário' },
   { rota: 'param/integracoes/pendencias', modulo: 11, nome: 'Pendências de integração' },
   { rota: 'param/integracoes/xkeychat/envios', modulo: 11, nome: 'Envios do XKEYchat' },

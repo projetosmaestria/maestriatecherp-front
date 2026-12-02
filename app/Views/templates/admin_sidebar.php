@@ -2434,7 +2434,8 @@
 				"\App\Controllers\Param\Companies",
 				"\App\Controllers\Param\UserLog",
 				"\App\Controllers\Param\Label_models",
-				"\App\Controllers\Param\Document_models"
+				"\App\Controllers\Param\Document_models",
+				"\App\Controllers\Param\Novidades"
 			]) || ($controller == "\App\Controllers\Param\Integracoes" && ($method ?? '') == 'loja');
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -2468,6 +2469,12 @@
 						<a <?= bloqueio_permissao('1034.01') ?> href="<?= base_url('param/document_models') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Document_models") ? 'active' : '' ?>">
 							<i class="fas fa-file-signature nav-icon"></i>
 							<p>Modelos de documentos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= \App\Controllers\Param\Novidades::bloqueio() ?> href="<?= base_url('param/novidades') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Novidades") ? 'active' : '' ?>">
+							<i class="fas fa-gift nav-icon"></i>
+							<p>Novidades</p>
 						</a>
 					</li>
 					<li class="nav-item">

@@ -1051,6 +1051,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('document_models/exportar/(:alpha)', 'Document_models::exportar/$1');
         $routes->post('document_models/pdf', 'Document_models::pdf');
         $routes->get('document_models/imprimir', 'Document_models::imprimir');
+        // Novidades: o que aparece no modal ao entrar num módulo (só supervisor e acesso restrito)
+        $routes->get('novidades', 'Novidades::index');
+        $routes->get('novidades/create', 'Novidades::create');
+        $routes->get('novidades/edit/(:num)', 'Novidades::edit/$1');
+        $routes->get('novidades/view/(:num)', 'Novidades::view/$1');
+        $routes->get('novidades/exportar/(:alpha)', 'Novidades::exportar/$1');
         $routes->get('user_log', 'UserLog::index');
         $routes->get('user_log/exportar/(:alpha)', 'UserLog::exportar/$1');
         // Integrações > ProJuris e Pendências de integração

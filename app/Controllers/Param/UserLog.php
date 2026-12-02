@@ -24,6 +24,8 @@ class UserLog extends BaseController
     // Cadastros auditados: nome exibido e tela do registro. Inclua aqui cada nova tela que gravar log.
     public const CADASTROS = [
         'cad_forn'   => ['nome' => 'Fornecedores', 'tela' => 'general/providers/view/'],
+        // Parâmetros e Configurações > Novidades (modal ao entrar no módulo)
+        'novidade' => ['nome' => 'Novidades', 'tela' => 'param/novidades/view/'],
         // Parametrização da avaliação de fornecedores (listas gravadas inteiras: o código do registro é 0 e é ignorado)
         'fornecedor_avaliacao_categoria' => ['nome' => 'Avaliação de fornecedores: categorias', 'tela' => 'purchase/supplier_rating_settings#'],
         'fornecedor_avaliacao_faixa' => ['nome' => 'Avaliação de fornecedores: faixas, penalidades e classes', 'tela' => 'purchase/supplier_rating_settings#'],
