@@ -1338,6 +1338,10 @@ $routes->group('', ['filter'=>'logged'], function($routes) {
     $routes->get('auth/restrito/atualizar_banco/situacao', 'Auth::atualizarBancoSituacao');
     $routes->post('auth/restrito/atualizar_banco/verificar', 'Auth::atualizarBancoVerificar');
     $routes->post('auth/restrito/atualizar_banco/parar', 'Auth::atualizarBancoParar');
+    // Backup de banco de dados de uma empresa (botão abaixo do Atualizar banco de dados)
+    $routes->post('auth/restrito/backup_banco/iniciar', 'Auth::backupBancoIniciar');
+    $routes->get('auth/restrito/backup_banco/situacao', 'Auth::backupBancoSituacao');
+    $routes->post('auth/restrito/backup_banco/cancelar', 'Auth::backupBancoCancelar');
     // Troca obrigatória da senha vencida ou em branco (primeiro acesso), antes de entrar
     $routes->post('auth/trocar_senha', 'Auth::trocarSenha');
 });
