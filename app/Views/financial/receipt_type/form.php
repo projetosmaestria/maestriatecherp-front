@@ -459,7 +459,25 @@ $momentos = ['juros' => 'Juros', 'multa' => 'Multa', 'desconto' => 'Desconto'];
 
                                     <div id="cr_bloco_api">
                                     <h3 class="h6 font-weight-bold mt-2">Acesso à API do banco</h3>
-                                    <div class="row">
+                                    <!-- Banco com acesso por usuário e senha (Cresol): no lugar do client ID e do certificado -->
+                                    <div class="row d-none" id="cr_bloco_login">
+                                        <div class="col-12 col-md-6">
+                                            <div class="form-group">
+                                                <label for="cr_usuario_api" id="cr_rotulo_usuario_api">Usuário da API</label>
+                                                <input type="text" id="cr_usuario_api" class="form-control cr-campo" maxlength="200" autocomplete="off" spellcheck="false">
+                                            </div>
+                                        </div>
+                                        <div class="col-12 col-md-6">
+                                            <div class="form-group">
+                                                <label for="cr_senha_api" id="cr_rotulo_senha_api">Senha da API</label>
+                                                <input type="password" id="cr_senha_api" class="form-control cr-campo" maxlength="200" autocomplete="new-password">
+                                            </div>
+                                        </div>
+                                        <div class="col-12">
+                                            <div class="ajuda mb-3" id="cr_login_ajuda">Usuário e senha de acesso à API de cobrança fornecidos pela Cresol (Governar TI).</div>
+                                        </div>
+                                    </div>
+                                    <div class="row" id="cr_bloco_acesso_certificado">
                                         <div class="col-12 col-md-6">
                                             <div class="form-group">
                                                 <label for="cr_client_id">Client ID</label>
