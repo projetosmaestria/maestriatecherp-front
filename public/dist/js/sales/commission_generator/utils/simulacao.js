@@ -1,0 +1,174 @@
+import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
+import { escapar } from "../../../helpers/acoes_registro.js";
+
+/*
+ * Simulação e geração de comissões pelo motor da API (/comissao_gerador), usada pelo Gerador de comissões e pelo
+ * "Recalcular" do Gerenciador de comissões:
+ *
+ *   simularEGerar({ selecao, vendedor, titulo, aoConcluir })
+ *     selecao: { notas: [...] } (faturamentos da grid) | { comissoes: [...] } (comissões do Gerenciador) | { filtros: {...} }
+ *     vendedor: código do vendedor (opcional: só as comissões dele)
+ *
+ * Primeiro simula (POST /simular, nada é gravado) e mostra o atual × o novo por faturamento e vendedor, com os
+ * faturamentos pulados e o motivo; "Gravar" chama POST /gerar com a mesma seleção. Acima do limite da API a geração vai
+ * para segundo plano (202) e o sino avisa quando terminar. A API confere a permissão 344.01 e as empresas liberadas.
+ */
+
+const MAX_LINHAS = 400;
+const r2 = (v) => Math.round((Number(v) || 0) * 100) / 100;
+export const moeda = (v) => (Number(v) || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const dataBr = (d) => (d ? String(d).slice(0, 10).split("-").reverse().join("/") : "");
+
+export const SITUACOES = {
+    simulada: { texto: "Será gerada", classe: "badge-info" },
+    gerada: { texto: "Gerada", classe: "badge-success" },
+    paga: { texto: "Paga (não muda)", classe: "badge-secondary" },
+    cancelada: { texto: "Cancelada", classe: "badge-secondary" },
+    sem_comissao: { texto: "Sem comissão", classe: "badge-light" },
+    data_invalida: { texto: "Data inválida", classe: "badge-warning" },
+    nao_encontrada: { texto: "Não encontrada", classe: "badge-warning" },
+    bloqueada: { texto: "Bloqueada", classe: "badge-danger" },
+};
+const selo = (s) => {
+    const x = SITUACOES[s] || { texto: s, classe: "badge-light" };
+    return `<span class="badge ${x.classe}">${escapar(x.texto)}</span>`;
+};
+const PROCESSADAS = new Set(["simulada", "gerada"]);
+const sinal = (v) => {
+    const n = r2(v);
+    if (!n) return '<span class="text-muted">0,00</span>';
+    return `<span class="${n > 0 ? "text-success" : "text-danger"} font-weight-bold">${n > 0 ? "+" : "−"}${moeda(Math.abs(n))}</span>`;
+};
+const faturamento = (x) => `${escapar(`${x.serie || ""} ${x.numero_nf || x.numero || ""}`.trim())}`;
+
+function linhasTabela(notas, { soDiferenca, soPuladas }) {
+    const lista = notas.filter((x) => (soPuladas ? !PROCESSADAS.has(x.situacao) : (!soDiferenca || x.mudou)));
+    const html = [];
+    for (const x of lista.slice(0, MAX_LINHAS)) {
+        const cab = `<div class="grid-titulo">${faturamento(x)}</div><div class="grid-subtitulo">${escapar(dataBr(x.saida))}</div>`;
+        const cliente = `<div class="grid-titulo">${escapar(x.cliente_nome || `Cliente ${x.cliente || ""}`)}</div>`
+            + (x.motivo ? `<div class="grid-subtitulo">${escapar(x.motivo)}</div>` : "")
+            + (x.creditos ? `<div class="grid-subtitulo">${x.creditos} crédito(s) ao cliente</div>` : "");
+        const vends = x.vendedores && x.vendedores.length ? x.vendedores : [null];
+        vends.forEach((v, i) => {
+            html.push(`<tr>
+                ${i === 0 ? `<td rowspan="${vends.length}">${cab}</td><td rowspan="${vends.length}">${cliente}</td>` : ""}
+                <td>${v ? escapar(v.nome) : '<span class="text-muted">—</span>'}</td>
+                <td class="text-right grid-numero">${v ? moeda(v.atual.comissao) : ""}${v && v.atual.linhas ? `<div class="grid-subtitulo">base ${moeda(v.atual.base)}</div>` : ""}</td>
+                <td class="text-right grid-numero">${v ? moeda(v.novo.comissao) : ""}${v && v.novo.linhas ? `<div class="grid-subtitulo">base ${moeda(v.novo.base)}</div>` : ""}</td>
+                <td class="text-right grid-numero">${v ? sinal(v.diferenca) : ""}</td>
+                ${i === 0 ? `<td rowspan="${vends.length}">${selo(x.situacao)}</td>` : ""}
+            </tr>`);
+        });
+    }
+    if (!lista.length) {
+        html.push(`<tr><td colspan="7" class="text-center text-muted py-3">${soPuladas ? "Nenhum faturamento pulado." : soDiferenca ? "Nenhum faturamento muda com o cálculo de hoje." : "Nenhum faturamento."}</td></tr>`);
+    } else if (lista.length > MAX_LINHAS) {
+        html.push(`<tr><td colspan="7" class="text-center text-muted small">Mostrando ${MAX_LINHAS} de ${lista.length.toLocaleString("pt-BR")} faturamentos. O resumo acima vale para todos.</td></tr>`);
+    }
+    return html.join("");
+}
+
+const indicador = (rotulo, valor, detalhe = "") => `<div class="indicador"><div class="indicador-rotulo">${rotulo}</div><div class="indicador-valor">${valor}</div><div class="indicador-detalhe">${detalhe || "&nbsp;"}</div></div>`;
+
+function resumoHtml(r) {
+    const s = r.situacoes || {};
+    const processadas = (s.simulada || 0) + (s.gerada || 0);
+    const puladas = Object.entries(s).filter(([k]) => !PROCESSADAS.has(k));
+    return `<div class="painel-indicadores mb-2">
+        ${indicador("Faturamentos", Number(r.total || 0).toLocaleString("pt-BR"), `${processadas.toLocaleString("pt-BR")} calculados · ${r.com_diferenca.toLocaleString("pt-BR")} com diferença`)}
+        ${indicador("Comissão atual", `R$ ${moeda(r.comissao_atual)}`, "o que está gravado")}
+        ${indicador("Comissão nova", `R$ ${moeda(r.comissao_nova)}`, "pelas regras de hoje")}
+        ${indicador("Diferença", sinal(r.diferenca), "")}
+    </div>
+    ${puladas.length ? `<p class="small text-muted mb-2">Pulados: ${puladas.map(([k, v]) => `${v} ${escapar((SITUACOES[k] || { texto: k }).texto.toLowerCase())}`).join(" · ")}. As comissões já pagas nunca são alteradas.</p>` : ""}`;
+}
+
+function abrirJanela({ titulo, subtitulo, dados, podeGravar }) {
+    $("#modal-gerador-simulacao").remove();
+    $("body").append(`
+        <div class="modal fade" id="modal-gerador-simulacao" tabindex="-1" role="dialog" aria-labelledby="titulo_gerador_simulacao" aria-hidden="true">
+            <div class="modal-dialog modal-xl modal-dialog-scrollable" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div><h5 class="modal-title" id="titulo_gerador_simulacao">${escapar(titulo)}</h5><div class="grid-subtitulo">${subtitulo}</div></div>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Fechar"><span aria-hidden="true">&times;</span></button>
+                    </div>
+                    <div class="modal-body">
+                        ${resumoHtml(dados.resumo)}
+                        <div class="d-flex flex-wrap align-items-center mb-2" style="gap:.5rem">
+                            <select id="sim_visao" class="form-control" style="max-width:280px" aria-label="Faturamentos mostrados">
+                                <option value="diferenca">Só os que mudam</option>
+                                <option value="todos">Todos</option>
+                                <option value="puladas">Pulados (com o motivo)</option>
+                            </select>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-sm grid-padrao mb-0">
+                                <thead><tr><th>Faturamento</th><th>Cliente</th><th>Vendedor</th><th class="text-right">Atual</th><th class="text-right">Novo</th><th class="text-right">Diferença</th><th>Situação</th></tr></thead>
+                                <tbody id="sim_linhas"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">${podeGravar ? "Cancelar" : "Fechar"}</button>
+                        ${podeGravar ? `<button type="button" class="btn btn-primary" id="btnSimGravar"><i class="fas fa-save mr-1"></i> Gravar as comissões</button>` : ""}
+                    </div>
+                </div>
+            </div>
+        </div>`);
+    const desenhar = () => {
+        const v = $("#sim_visao").val();
+        $("#sim_linhas").html(linhasTabela(dados.notas, { soDiferenca: v === "diferenca", soPuladas: v === "puladas" }));
+    };
+    $("#sim_visao").on("change", desenhar);
+    if (!dados.resumo.com_diferenca) $("#sim_visao").val("todos");
+    desenhar();
+    const $m = $("#modal-gerador-simulacao");
+    $m.on("hidden.bs.modal", () => $m.remove());
+    $m.modal("show");
+    return $m;
+}
+
+const textoSelecao = (selecao, total) => {
+    const q = Number(total || 0).toLocaleString("pt-BR");
+    if (selecao.comissoes) return `${q} faturamento(s) das comissões marcadas`;
+    if (selecao.notas) return `${q} faturamento(s) marcado(s)`;
+    return `${q} faturamento(s) dos filtros`;
+};
+
+export async function simularEGerar({ selecao, vendedor = "", vendedorNome = "", titulo = "Simulação das comissões", aoConcluir = null, podeGravar = true }) {
+    const corpo = { ...selecao };
+    if (vendedor) corpo.vendedor = vendedor;
+    const r = await api_requisicao("POST", "/comissao_gerador/simular", corpo);
+    if (!r.ok) return avisarErroApi(r, "Não foi possível simular as comissões");
+    const dados = r.dados;
+    const subtitulo = escapar(textoSelecao(selecao, dados.resumo.total) + (vendedor ? ` · só o vendedor ${vendedorNome || vendedor}` : "")
+        + ` · ${dados.parametros && dados.parametros.tipo === "P" ? "comissão por parcela" : "comissão por faturamento"}`);
+    const $m = abrirJanela({ titulo, subtitulo, dados, podeGravar });
+    $m.on("click", "#btnSimGravar", async () => {
+        const confirma = await Swal.fire({
+            icon: "question", title: "Gravar as comissões?",
+            html: `As comissões não pagas de <b>${Number(dados.resumo.total).toLocaleString("pt-BR")}</b> faturamento(s) serão calculadas de novo e gravadas`
+                + `${vendedor ? " (só as do vendedor escolhido)" : ""}. As já pagas não mudam.`,
+            showCancelButton: true, confirmButtonText: "Gravar", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+        });
+        if (!confirma.isConfirmed) return;
+        const g = await api_requisicao("POST", "/comissao_gerador/gerar", corpo);
+        if (!g.ok) return avisarErroApi(g, "Não foi possível gerar as comissões");
+        $m.modal("hide");
+        if (g.status === 202 || (g.dados && g.dados.segundo_plano)) {
+            toastr.success(g.dados.message || "A geração foi para segundo plano. O sino avisa quando terminar.", "Gerador de comissões");
+        } else {
+            const res = g.dados.resumo || {};
+            await Swal.fire({
+                icon: "success", title: "Comissões gravadas",
+                html: `${escapar(g.dados.message || "")}<br><br>Comissão antes <b>R$ ${moeda(res.comissao_atual)}</b> · depois <b>R$ ${moeda(res.comissao_nova)}</b>`,
+                confirmButtonColor: "#375265",
+            });
+        }
+        if (aoConcluir) aoConcluir(g.dados);
+        return undefined;
+    });
+    return undefined;
+}

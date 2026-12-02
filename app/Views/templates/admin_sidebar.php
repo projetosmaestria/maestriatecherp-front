@@ -957,7 +957,7 @@
 					<p>Minhas entregas</p>
 				</a>
 			</li>
-			<?php $menu_comissoes_open = $controller == "\App\Controllers\Sales\Commissions"; ?>
+			<?php $menu_comissoes_open = in_array($controller, ["\App\Controllers\Sales\Commissions", "\App\Controllers\Sales\Commission_generator"], true); ?>
 			<li class="nav-item <?= $menu_comissoes_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_comissoes_open ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-percentage"></i>
@@ -968,9 +968,15 @@
 				</a>
 				<ul class="nav nav-treeview">
 					<li class="nav-item">
-						<a <?= bloqueio_permissao('072.01') ?> href="<?= base_url('sales/commissions') ?>" class="nav-link <?= $menu_comissoes_open ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('072.01') ?> href="<?= base_url('sales/commissions') ?>" class="nav-link <?= $controller == "\App\Controllers\Sales\Commissions" ? 'active' : '' ?>">
 							<i class="fas fa-hand-holding-usd nav-icon"></i>
 							<p>Gerenciador de comissões</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('344.01') ?> href="<?= base_url('sales/commission_generator') ?>" class="nav-link <?= $controller == "\App\Controllers\Sales\Commission_generator" ? 'active' : '' ?>">
+							<i class="fas fa-calculator nav-icon"></i>
+							<p>Gerador de comissões</p>
 						</a>
 					</li>
 				</ul>
