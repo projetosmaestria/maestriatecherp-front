@@ -5,7 +5,10 @@ import { escapar } from "../utils/listagem.js";
 /*
  * Quadro "Cobrança registrada" do tipo de recebimento (visualizar e editar): convênio da cobrança registrada pelo SAX Web
  * (boletos registrados, alterados e baixados no banco). API /cobranca_bancaria/convenio/:tipo. Dois canais:
- *   API      registro direto na API do banco (Sicoob): client ID, certificado, Pix, aviso de pagamento, testar conexão
+ *   API      registro direto na API do banco. O que cada banco tem vem em bancos[].capacidades da API:
+ *            Sicoob (credenciais "certificado"): client ID, certificado A1, Pix, aviso de pagamento, testar conexão;
+ *            Cresol (credenciais "usuario_senha"): usuário e senha da API (ou os do SAX desktop), sem Pix, sem aviso de
+ *            pagamento (conferência de hora em hora) e o nosso número sempre do SAX Web.
  *   CNAB240  arquivo de remessa (Sicoob e Caixa; a Caixa só tem este): o boleto nasce com nosso número e linha digitável
  *            na fila, a remessa é gerada em Recebimentos > Remessas de cobrança e o retorno é importado lá. Pix fica "Não"
  *            e o SAX Web gera o nosso número; client ID, certificado, aviso de pagamento e teste de conexão não se aplicam
@@ -72,10 +75,18 @@ function selo() {
     $("#cr_selo").attr("class", `badge badge-${cor} ml-1`).text(texto);
 }
 
+/** Perfil do banco (nome e capacidades) — o escolhido em #cr_banco, ou o do código informado. */
+function perfilBanco(codigo) {
+    const cod = String(codigo === undefined ? $("#cr_banco").val() : codigo);
+    return ((conv && conv.bancos) || []).find((x) => String(x.codigo) === cod) || {};
+}
+const capacidades = (codigo) => perfilBanco(codigo).capacidades || {};
+/** Como o banco autentica na API: "certificado" (client ID + certificado A1) ou "usuario_senha" (Cresol). */
+const tipoCredencial = (codigo) => capacidades(codigo).credenciais || "certificado";
+
 /** O banco escolhido tem o canal? (capacidades do perfil do banco na API) */
 function bancoTem(canal) {
-    const b = ((conv && conv.bancos) || []).find((x) => String(x.codigo) === String($("#cr_banco").val()));
-    const cap = (b && b.capacidades) || {};
+    const cap = capacidades();
     return canal === "API" ? cap.api !== false : !!cap.cnab240;
 }
 
@@ -92,14 +103,38 @@ function atualizarVisibilidade() {
         $("#cr_canal").val("API");
         if (alterado) toastr["info"]("Este banco ainda não tem arquivo de remessa no SAX Web: a cobrança é pela API do banco.");
     }
+    // Só os canais que o banco tem aparecem no seletor (ex.: a Cresol não tem arquivo de remessa; a Caixa não tem API)
+    for (const canal of ["API", "CNAB240"]) {
+        const tem = bancoTem(canal);
+        $(`#cr_canal option[value=${canal}]`).prop("disabled", !tem);
+        $("#cr_canal").prev(".tn-segmentos").find(`.tn-segmento[data-valor=${canal}]`).toggleClass("d-none", !tem);
+    }
     const cnab = ehCnab();
+    const cap = capacidades();
+    const semPix = cap.pix === false;
+    const semWebhook = cap.webhook === false;
+    const semNossoNumeroBanco = cap.nossoNumeroBanco === false;
+    const nome = perfilBanco().nome || "do banco";
+    // Texto do canal API conforme o banco: sem aviso de pagamento, a conferência é de hora em hora (ex.: Cresol)
+    const textoApi = semWebhook
+        ? `O SAX Web ${cap.alterarValor === false ? "registra e baixa" : "registra, altera e baixa"} cada boleto direto na API da ${nome} e confere os pagamentos de hora em hora (a ${nome} não avisa o pagamento na hora).${cap.alterarValor === false ? " A API não altera o valor do boleto: mudar o valor baixa o boleto e registra um novo." : ""}`
+        : "O SAX Web registra, altera e baixa cada boleto direto na API do banco, na hora, e os pagamentos voltam sozinhos.";
     $("#cr_canal_ajuda").text(cnab
         ? `O SAX Web gera o arquivo de remessa com os boletos novos, as alterações e as baixas (em Recebimentos > Remessas de cobrança); a empresa envia o arquivo pelo Internet Banking e importa o retorno do banco na mesma tela.${temApi ? "" : " Este banco só tem cobrança por arquivo no SAX Web."}`
-        : "O SAX Web registra, altera e baixa cada boleto direto na API do banco, na hora, e os pagamentos voltam sozinhos.");
-    $("#cr_bloco_api, #cr_grupo_ambiente, #cr_grupo_pix, #cr_grupo_quem, #cr_testar, #cr_webhook, #cr_conferir").toggleClass("d-none", cnab);
+        : textoApi);
+    $("#cr_bloco_api, #cr_grupo_ambiente, #cr_testar, #cr_conferir").toggleClass("d-none", cnab);
+    // Pix, aviso de pagamento e "quem gera o nosso número" somem no CNAB e nos bancos que não têm o recurso (é configuração, não permissão)
+    $("#cr_grupo_pix").toggleClass("d-none", cnab || semPix);
+    $("#cr_webhook").toggleClass("d-none", cnab || semWebhook);
+    $("#cr_grupo_quem").toggleClass("d-none", cnab || semNossoNumeroBanco);
     $("#cr_bloco_cnab").toggleClass("d-none", !cnab);
     // No CNAB: sem Pix e o nosso número é sempre do SAX Web (o boleto é impresso antes de ir ao banco)
-    if (cnab) { $("#cr_pix").val("N"); $("#cr_quem_nosso_numero").val("C"); }
+    if (cnab || semPix) $("#cr_pix").val("N");
+    if (cnab || semNossoNumeroBanco) $("#cr_quem_nosso_numero").val("C");
+    // Credenciais da API: client ID + certificado (Sicoob) ou usuário e senha (Cresol)
+    const login = tipoCredencial() === "usuario_senha";
+    $("#cr_bloco_login").toggleClass("d-none", !login);
+    $("#cr_bloco_acesso_certificado").toggleClass("d-none", login);
     const padrao = LAYOUT_PADRAO[$("#cr_banco").val()] || ["", ""];
     $("#cr_layout_arquivo").attr("placeholder", padrao[0] ? `padrão ${padrao[0]}` : "padrão do banco");
     $("#cr_layout_lote").attr("placeholder", padrao[1] ? `padrão ${padrao[1]}` : "padrão do banco");
@@ -123,7 +158,7 @@ function atualizarVisibilidade() {
         ? "O SAX Web numera os boletos em sequência, sem repetir."
         : "O banco devolve o nosso número ao registrar o boleto.");
     const proprio = $("input[name=cr_certificado_origem]:checked").val() !== "D";
-    $("#cr_grupo_certificado").toggleClass("d-none", !proprio);
+    $("#cr_grupo_certificado").toggleClass("d-none", !proprio || login);
 }
 
 function certificadoAtual() {
@@ -174,6 +209,15 @@ function preencher(c) {
         : "Identificação do aplicativo criado no portal do desenvolvedor do banco.");
     $("#cr_certificado_arquivo").val("");
     $("#cr_certificado_senha").val("");
+    // Usuário e senha da API (Cresol): nunca voltam para a tela; em branco mantém os gravados (ou usa os do SAX desktop)
+    const informado = cred.login_api ? "Informado — deixe em branco para manter" : "";
+    $("#cr_usuario_api").val("").attr("placeholder", informado);
+    $("#cr_senha_api").val("").attr("placeholder", informado);
+    $("#cr_login_ajuda").text(cred.login_desktop && !cred.login_api
+        ? "O SAX desktop já tem o usuário e a senha da Cresol deste tipo: deixe em branco para usar os mesmos."
+        : cred.login_api
+            ? "Já informados (não são exibidos por segurança). Preencha os dois só para trocar."
+            : "Usuário e senha de acesso à API de cobrança fornecidos pela Cresol (Governar TI).");
     $("#cr_ativo").prop("checked", !!c.ativo);
     $("#cr_certificado_atual").html(certificadoAtual());
     if (!c.configurado && (sug.numero_cliente || sug.conta_corrente)) {
@@ -243,10 +287,16 @@ async function gravar() {
             layout_arquivo: String($("#cr_layout_arquivo").val() || "").trim(), layout_lote: String($("#cr_layout_lote").val() || "").trim(),
         });
     }
+    const cap = capacidades(d.banco);
+    if (cap.pix === false) d.pix = "N";
+    if (cap.nossoNumeroBanco === false) d.quem_nosso_numero = "C";
     // Credenciais só no canal API (no CNAB os campos ficam ocultos e não vão para a API)
-    const clientId = cnab ? "" : String($("#cr_client_id").val() || "").trim();
-    const arquivo = cnab ? null : $("#cr_certificado_arquivo")[0].files[0];
+    const login = !cnab && tipoCredencial(d.banco) === "usuario_senha";
+    const clientId = cnab || login ? "" : String($("#cr_client_id").val() || "").trim();
+    const arquivo = cnab || login ? null : $("#cr_certificado_arquivo")[0].files[0];
     const senha = String($("#cr_certificado_senha").val() || "");
+    const usuarioApi = login ? String($("#cr_usuario_api").val() || "").trim() : "";
+    const senhaApi = login ? String($("#cr_senha_api").val() || "") : "";
 
     const pendentes = [];
     const exigir = (ok, campo, texto) => { if (!ok) pendentes.push({ campo, texto }); };
@@ -259,7 +309,15 @@ async function gravar() {
         if (d.layout_lote && !/^\d{3}$/.test(d.layout_lote)) pendentes.push({ campo: "#cr_layout_lote", texto: "Versão do layout (lote): 3 números, ou em branco para o padrão do banco" });
         if (pendentes.some((p) => /layout/.test(p.campo))) $("#cr_avancado_cnab").prop("open", true);
     }
-    if (d.ativo === "S" && !cnab) {
+    if (login) {
+        // Digitou um, precisa do outro; em branco os dois = mantém os gravados ou usa os do SAX desktop
+        const digitou = !!(usuarioApi || senhaApi);
+        if (digitou || (d.ativo === "S" && !cred.login_api && !cred.login_desktop)) {
+            const sufixo = digitou ? "" : " (para ligar a cobrança)";
+            exigir(usuarioApi, "#cr_usuario_api", `Usuário da API${sufixo}`);
+            exigir(senhaApi, "#cr_senha_api", `Senha da API${sufixo}`);
+        }
+    } else if (d.ativo === "S" && !cnab) {
         exigir(clientId || cred.client_id, "#cr_client_id", "Client ID (para ligar a cobrança)");
         if (d.certificado_origem === "P") exigir(arquivo || cred.titular, "#cr_certificado_arquivo", "Arquivo do certificado (.pfx) (para ligar a cobrança)");
     }
@@ -271,6 +329,8 @@ async function gravar() {
         return;
     }
     if (clientId) d.client_id = clientId;
+    if (usuarioApi) d.usuario_api = usuarioApi;
+    if (senhaApi) d.senha_api = senhaApi;
     if (arquivo) {
         try {
             d.certificado = { arquivo: await lerArquivo(arquivo), senha };
@@ -291,7 +351,11 @@ async function gravar() {
     preencher(r.dados);
     carregarResumo();
     toastr["success"](ligou
-        ? (r.dados.canal === "CNAB240" ? "Cobrança pelo SAX Web ligada. Os boletos novos entram na fila da remessa (Recebimentos > Remessas de cobrança)." : "Cobrança pelo SAX Web ligada. Teste a conexão e ative o aviso de pagamento.")
+        ? (r.dados.canal === "CNAB240"
+            ? "Cobrança pelo SAX Web ligada. Os boletos novos entram na fila da remessa (Recebimentos > Remessas de cobrança)."
+            : capacidades(r.dados.banco).webhook === false
+                ? "Cobrança pelo SAX Web ligada. Teste a conexão."
+                : "Cobrança pelo SAX Web ligada. Teste a conexão e ative o aviso de pagamento.")
         : "Cobrança registrada gravada.", "Sucesso");
 }
 
@@ -400,7 +464,7 @@ async function carregarResumo() {
         <div class="small mb-2${cnab ? " d-none" : ""}">
             <div><b>Última conferência:</b> ${d.ultima_conferencia ? escapar(dataHora(d.ultima_conferencia)) : "ainda não feita"}${d.conferido_ate ? ` · movimento conferido até ${dataBr(d.conferido_ate)}` : ""}</div>
             ${d.ultima_mensagem ? `<div class="text-muted">${escapar(d.ultima_mensagem)}</div>` : ""}
-            <div><b>Aviso de pagamento:</b> ${webhook.id ? `ativo${webhook.situacao ? ` (${escapar(webhook.situacao)})` : ""}` : "não ativado"}${webhook.url ? `<div class="text-muted" style="word-break:break-all">${escapar(webhook.url)}</div>` : ""}</div>
+            <div${capacidades(conv.banco).webhook === false ? " class=\"d-none\"" : ""}><b>Aviso de pagamento:</b> ${webhook.id ? `ativo${webhook.situacao ? ` (${escapar(webhook.situacao)})` : ""}` : "não ativado"}${webhook.url ? `<div class="text-muted" style="word-break:break-all">${escapar(webhook.url)}</div>` : ""}</div>
         </div>
         <details${ocorr.length ? "" : " class=\"d-none\""}><summary class="small font-weight-bold mb-1">Últimas ocorrências do banco</summary>
             <div class="table-responsive"><table class="table table-sm grid-padrao mb-0"><thead><tr><th>Data</th><th>Ocorrência</th><th>Título</th><th class="text-right">Valor pago</th><th>Mensagem</th></tr></thead><tbody>${linhas}</tbody></table></div>
@@ -411,13 +475,15 @@ async function confirmarAtivo() {
     const ligar = $("#cr_ativo").is(":checked");
     const automatico = $("#cr_registro").val() === "A";
     const cnab = ehCnab();
+    const semAlterarValor = capacidades().alterarValor === false;
+    const nomeBanco = perfilBanco().nome || "do banco";
     const r = await Swal.fire({
         icon: "question",
         title: ligar ? "Ligar a cobrança pelo SAX Web?" : "Desligar a cobrança pelo SAX Web?",
         html: ligar
             ? `<div class="text-left"><p>${cnab
                 ? `Depois de gravar, o SAX Web gera os boletos deste tipo (com nosso número e linha digitável) e junta os boletos novos, as alterações e as baixas no arquivo de remessa${automatico ? " — todo título novo, de qualquer rotina (faturamento, contratos, lançamento manual, SAX desktop), entra sozinho na fila" : ""}. A remessa é gerada e o retorno importado em Recebimentos &gt; Remessas de cobrança.`
-                : `Depois de gravar, o SAX Web registra, altera e baixa no banco os boletos deste tipo${automatico ? " — todo título novo, de qualquer rotina (faturamento, contratos, lançamento manual, SAX desktop), é registrado sozinho" : ""}.`}</p>
+                : `Depois de gravar, o SAX Web ${semAlterarValor ? "registra e baixa" : "registra, altera e baixa"} no banco os boletos deste tipo${automatico ? " — todo título novo, de qualquer rotina (faturamento, contratos, lançamento manual, SAX desktop), é registrado sozinho" : ""}.${semAlterarValor ? ` A API da ${nomeBanco} não altera o valor do boleto: quando o valor do título muda, o SAX Web baixa o boleto e registra um novo, que precisa ser enviado de novo ao cliente.` : ""}`}</p>
                 <p class="mb-0"><b>O SAX desktop deixa de gerar boleto novo, arquivo de remessa e registro pela API para este tipo.</b> A 2ª via dos boletos continua funcionando nele.</p></div>`
             : `<div class="text-left"><p>${cnab ? "Os boletos já enviados continuam no banco; importe os retornos que o banco ainda devolver em Recebimentos &gt; Remessas de cobrança." : "Os boletos já registrados continuam no banco e as baixas pelo banco continuam chegando até você conferir."}</p><p class="mb-0">Títulos novos deste tipo deixam de ser registrados pelo SAX Web, e o SAX desktop volta a gerar boleto, remessa e registro para este tipo.</p></div>`,
         showCancelButton: true, confirmButtonText: ligar ? "Ligar" : "Desligar", cancelButtonText: "Cancelar", confirmButtonColor: "#375265",
