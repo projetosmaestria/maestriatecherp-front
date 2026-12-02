@@ -36,7 +36,7 @@
 </div>
 
 <div class="content tela" <?= bloqueio_permissao('393.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('393.02', 'data-aviso-copiar') ?>
-    <?= bloqueio_permissao('393.04', 'data-aviso-excluir') ?> <?= bloqueio_permissao('393.03', 'data-aviso-ativar') ?> <?= bloqueio_permissao('393.03', 'data-aviso-inativar') ?>>
+    <?= bloqueio_permissao('393.04', 'data-aviso-excluir') ?> <?= bloqueio_permissao('393.03', 'data-aviso-ativar') ?> <?= bloqueio_permissao('393.03', 'data-aviso-inativar') ?> <?= bloqueio_permissao('393.06', 'data-aviso-dashboard') ?>>
     <div class="container-fluid">
         <div class="card">
             <div class="card-body pb-2">

@@ -81,7 +81,7 @@
 				"\App\Controllers\General\Other_expenses",
 				"\App\Controllers\General\Sales_goals",
 				"\App\Controllers\General\Localities",
-			]);
+			]) && !($controller == "\App\Controllers\General\Sales_goals" && ($method ?? '') == 'dashboard');
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
@@ -174,7 +174,7 @@
 						</a>
 					</li>
 					<li class="nav-item">
-						<a <?= bloqueio_permissao('393.01') ?> href="<?= base_url('general/sales_goals') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales_goals") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('393.01') ?> href="<?= base_url('general/sales_goals') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales_goals" && ($method ?? '') != 'dashboard') ? 'active' : '' ?>">
 							<i class="fas fa-bullseye nav-icon"></i>
 							<p>Metas de vendas</p>
 						</a>
@@ -667,7 +667,8 @@
 				"\App\Controllers\General\Product_import",
 				"\App\Controllers\General\Weighing"
 			];
-			$menu_vendas_open = in_array($controller, $menu_vendas_controllers);
+			$menu_vendas_open = in_array($controller, $menu_vendas_controllers)
+				|| ($controller == "\App\Controllers\General\Sales_goals" && ($method ?? '') == 'dashboard'); // Dashboard de metas fica em Vendas
 			?>
 			<li class="nav-item <?= $menu_vendas_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_vendas_open ? 'active' : '' ?>">
@@ -826,6 +827,12 @@
 						<a <?= bloqueio_permissao('394.01') ?> href="<?= base_url('general/sales_ranking') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales_ranking") ? 'active' : '' ?>">
 							<i class="fas fa-trophy nav-icon"></i>
 							<p>Ranqueamento de Vendas</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('393.06') ?> href="<?= base_url('general/sales_goals/dashboard') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales_goals" && ($method ?? '') == 'dashboard') ? 'active' : '' ?>">
+							<i class="fas fa-chart-line nav-icon"></i>
+							<p>Dashboard de metas</p>
 						</a>
 					</li>
 					<li class="nav-item">

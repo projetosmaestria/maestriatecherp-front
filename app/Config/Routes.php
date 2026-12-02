@@ -255,6 +255,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('sales_goals/edit/(:num)', 'Sales_goals::edit/$1');
         $routes->get('sales_goals/view/(:num)', 'Sales_goals::view/$1');
         $routes->get('sales_goals/exportar/(:alpha)', 'Sales_goals::exportar/$1');
+        $routes->get('sales_goals/dashboard', 'Sales_goals::dashboard');
+        $routes->get('sales_goals/dashboard/(:num)', 'Sales_goals::dashboard/$1');
+        $routes->get('sales_goals/exportar_dashboard/(:alpha)', 'Sales_goals::exportarDashboard/$1');
         // Vendas > Ranqueamento de Vendas (TFRM_DashboardRanqueamentoVendas do desktop)
         $routes->get('sales_ranking', 'Sales_ranking::index');
         $routes->get('sales_ranking/exportar/(:alpha)', 'Sales_ranking::exportar/$1');
