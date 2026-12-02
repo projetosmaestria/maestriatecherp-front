@@ -140,7 +140,6 @@ $campoBusca = function (string $nome, string $rotulo, $codigo = '', $texto = '',
             <input type="hidden" id="decimal_prod_qtde_vendas" value="1">
             <input type="hidden" id="cobranca_frete" value="1">
             <input type="hidden" id="valor_frete" name="valor_frete" value="0">
-            <input type="hidden" id="outras_despesas" name="outras_despesas" value="0">
             <input type="hidden" id="valor_seguro" name="valor_seguro" value="0">
             <input type="hidden" id="total_ipi" name="total_ipi" value="0">
             <input type="hidden" id="valor_icms_sub" name="valor_icms_sub" value="0">
@@ -350,6 +349,14 @@ $campoBusca = function (string $nome, string $rotulo, $codigo = '', $texto = '',
                                     <dt>Descontos</dt>
                                     <dd>R$ <span id="resumo_desconto">0,00</span></dd>
                                 </dl>
+                                <div class="form-group mb-3">
+                                    <div class="d-flex justify-content-between align-items-baseline">
+                                        <label for="outras_despesas" class="mb-1">Outras despesas</label>
+                                        <a href="#" role="button" id="btn_composicao_despesas" class="small text-nowrap" title="Montar o valor pelas despesas cadastradas (aduaneiras, IOF e outras)"><i class="fas fa-list-ul mr-1"></i>Composição</a>
+                                    </div>
+                                    <input type="text" class="form-control text-right" id="outras_despesas" name="outras_despesas" value="0,00" inputmode="decimal" autocomplete="off">
+                                    <div class="ajuda" id="resumo_composicao_despesas"></div>
+                                </div>
                                 <div class="form-group total-geral mb-0">
                                     <label for="total_geral">Total da nota</label>
                                     <input type="text" class="form-control" id="total_geral" value="0,00" readonly inputmode="decimal">
