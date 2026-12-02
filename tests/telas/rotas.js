@@ -187,6 +187,7 @@ const ROTAS = [
   { rota: 'realty/owner_receipts', modulo: 8, nome: 'Recibos do proprietário' },
   { rota: 'realty/custom_transfers', modulo: 8, nome: 'Repasse personalizado' },
   { rota: 'realty/general_parameters', modulo: 8, nome: 'Parâmetros gerais da Imobiliária' },
+  { rota: 'realty/lease_history', modulo: 8, nome: 'Histórico de locações' },
   { rota: 'realty/property_receipts', modulo: 8, nome: 'Recebimentos por imóvel' },
   { rota: 'realty/rent_movement', modulo: 8, nome: 'Movimento de aluguel por período' },
   { rota: 'realty/income_tax_orders', modulo: 8, nome: 'Consulta imposto de renda' },

@@ -2263,7 +2263,7 @@
 					['Parâmetros gerais', 'fa-cog', 'realty/general_parameters', '460.01', '\App\Controllers\Realty\General_parameters'],
 				]],
 				['Auditoria', 'fa-clipboard-check', [
-					['Auditoria locação', 'fa-user-check'],
+					['Histórico de locações', 'fa-user-check', 'realty/lease_history', '459.01', '\App\Controllers\Realty\Lease_history'],
 				]],
 			];
 			$item_ativo = static fn (array $item): bool => isset($item[4]) && $controller == $item[4] && (!isset($item[5]) || $method == $item[5]);

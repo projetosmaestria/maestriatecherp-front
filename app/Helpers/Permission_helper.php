@@ -384,6 +384,13 @@ if (!function_exists('permissoes_grupos')) {
                     '04' => ['gerar o movimento Dimob/informe de rendimentos e corrigir as ligações', 'Gerar Mvto Dimob'],
                 ],
             ],
+            // Imobiliária > Auditoria > Histórico de locações (no desktop: Auditoria > 459 - Auditoria locação): só "Acessar",
+            // que vale para consultar, registrar, alterar e excluir observações e imprimir o histórico
+            '459' => [
+                'caminho' => 'Aba Imobiliária &gt; Auditoria &gt; 459 - Auditoria locação',
+                'objeto' => 'o histórico de locações',
+                'funcoes' => ['01' => ['consultar o histórico de locações e registrar, alterar e excluir observações', 'Acessar']],
+            ],
             // Imobiliária > Parâmetros gerais (no desktop: Parâmetros Gerais > 460 - Parâmetros): consultar e gravar
             '460' => [
                 'caminho' => 'Aba Imobiliária &gt; Parâmetros Gerais &gt; 460 - Parâmetros',
