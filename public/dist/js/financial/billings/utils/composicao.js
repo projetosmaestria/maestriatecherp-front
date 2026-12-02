@@ -4,10 +4,10 @@ import { janela, consultar, falhou, tabela, escapar, moeda } from "../../../help
  * Composição das outras despesas acessórias do faturamento (só leitura), como a Consulta de faturamentos do SAX
  * desktop (EditOutrasDesp em modo consulta): as despesas gravadas na nota, o valor de cada uma e os subtotais por tipo.
  * A API (GET /composicao_despesa/faturamento/:id) aplica a visibilidade do Gerenciador de faturamentos e a 033.01.
- * A escolha das despesas de cada nota continua no faturamento do desktop.
+ * A escolha das despesas ao lançar a nota de entrada fica em composicao_nota.js.
  */
 
-const TIPOS = {
+export const TIPOS = {
     A: '<span class="badge badge-info">Aduaneira</span>',
     I: '<span class="badge badge-warning">IOF</span>',
     O: '<span class="badge badge-light border">Outra</span>',

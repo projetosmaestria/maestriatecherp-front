@@ -6,13 +6,13 @@ import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { configBuscaFornecedor, nomeFornecedor, textoFornecedor } from "../../../helpers/buscas/fornecedor.js";
 import { abrirAlcada, seloAlcada, subtituloAlcada, alcadaDaSituacao } from "../utils/alcada.js";
 import { iniciarBoleto } from "./boleto.js";
-import * as parcelamento from "./parcelamento.js";
+import * as parcelamento from "../../../helpers/parcelamento.js";
 
 /*
  * Financeiro > Pagamentos: formulário único (create/edit/view) do título de contas a pagar.
  * O vínculo com o faturamento (chave_mvto) nunca é enviado: a API mantém o do título gerado por nota.
  * Aprovação em PUT /contas_pagar/:id/aprovacao (115.16). Auditoria na tabela ct_pagar.
- * Novo pagamento com 2 ou mais parcelas: grade em form/parcelamento.js, gravada em POST /contas_pagar/parcelado.
+ * Novo pagamento com 2 ou mais parcelas: grade em helpers/parcelamento.js (compartilhada), gravada em POST /contas_pagar/parcelado.
  */
 
 const urlBase = () => window.base_url || "";
@@ -482,7 +482,7 @@ export function iniciarFormulario(modo) {
             return "";
         });
         if (modo === "create") {
-            parcelamento.iniciarParcelamento({ alterou: () => (alterado = true) });
+            parcelamento.iniciarParcelamento({ alterou: () => (alterado = true), tamanhoDocumento: 30, campoCentro: "depart" });
             $("#fornecedor-texto").trigger("focus");
         }
     });

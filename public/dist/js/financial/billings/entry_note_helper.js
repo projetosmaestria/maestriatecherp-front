@@ -9,6 +9,19 @@ import { api_post } from "../../helpers/api/post.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { Transmitir } from "./transmitir.js";
 import { distribuirLotes, lotesConferem, resumoLotes } from "../../helpers/buscas/lote_serie.js";
+import { SetParcelas } from "../../pages/sales_modules/helper_form_sale.js";
+import { iniciarOutrasDespesas, valorOutrasDespesas, dadosOutrasDespesas } from "./utils/composicao_nota.js";
+
+/*
+ * Total da nota = itens (produtos − descontos) + outras despesas, como o desktop. Ao mudar as outras despesas, as
+ * parcelas já sugeridas são refeitas sobre o novo total.
+ */
+let totalItensNota = 0;
+function atualizarTotalNota() {
+  const total = totalItensNota + valorOutrasDespesas();
+  $("#total_geral").val(getDecimal(total));
+  $("#total_geral_barra").text(DecimalInterno(total, 2));
+}
 
 // Tornar produtosSelecionados global
 window.produtosSelecionados = [];
@@ -204,6 +217,17 @@ $(document).ready(function () {
   function init() {
     window.produtosSelecionados = [];
     configurarEventos();
+    // Outras despesas (digitadas ou pela composição): refaz o total e, com a forma de pagamento escolhida, as parcelas
+    let espera = null;
+    iniciarOutrasDespesas({
+      aoMudar: () => {
+        atualizarTotalNota();
+        clearTimeout(espera);
+        espera = setTimeout(() => {
+          if ($("#forma_pagamento_id").val() && $(".parcelas_valor").length) SetParcelas();
+        }, 600);
+      },
+    });
   }
 
   function configurarEventos() {
@@ -662,13 +686,13 @@ $(document).ready(function () {
       }
     });
 
-    $("#total_geral").val(getDecimal(totalGeral));
+    totalItensNota = totalGeral;
+    atualizarTotalNota();
 
     // Resumo lateral e barra de ações
     $("#itens_count, #resumo_itens").text(window.produtosSelecionados.length);
     $("#resumo_bruto").text(DecimalInterno(totalBruto, 2));
     $("#resumo_desconto").text(DecimalInterno(totalDesconto, 2));
-    $("#total_geral_barra").text(DecimalInterno(totalGeral, 2));
   }
 
   function editarProduto(index) {
@@ -1291,6 +1315,9 @@ function SalvarEntryNote() {
     totalDescontos += desconto;
     totalNF += totalItem;
   });
+  // Outras despesas somam no total da nota (a API reparte entre os itens e grava a composição)
+  const outrasDespesas = dadosOutrasDespesas();
+  totalNF += outrasDespesas.valor_outras_despesas;
 
   let parcelas_seq = $(".parcelas_seq");
   let parcelas_valor = $(".parcelas_valor");
@@ -1345,6 +1372,7 @@ function SalvarEntryNote() {
     desc_prod: totalDescontos,
     contas_pagar: parcelas,
     val_prod_manip: totalProdutos - totalDescontos,
+    ...outrasDespesas,
   };
 
   // Corpo único (api/docs/faturamento_app_whatsapp.md): cabeçalho, itens, tributos e contas a pagar gravados

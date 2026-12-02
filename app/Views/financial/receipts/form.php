@@ -64,7 +64,7 @@ $busca = function (string $id, string $rotulo, bool $obrigatorio = false) use ($
                                 <input type="text" id="documento" class="form-control" maxlength="50" autocomplete="off" <?= $bloqueio ?>>
                             </div>
                         </div>
-                        <div class="col-6 col-md-2 col-xl-1">
+                        <div class="col-6 col-md-2 col-xl-1" id="col_parcela">
                             <div class="form-group">
                                 <label for="parcela">Parcela</label>
                                 <input type="number" id="parcela" class="form-control" min="1" step="1" value="1" <?= $method == 'create' ? '' : 'disabled' ?>>
@@ -82,7 +82,7 @@ $busca = function (string $id, string $rotulo, bool $obrigatorio = false) use ($
                                 <input type="date" id="vencimento" class="form-control" <?= $bloqueio ?>>
                             </div>
                         </div>
-                        <div class="col-6 col-md-3 col-xl-2">
+                        <div class="col-6 col-md-3 col-xl-2" id="col_competencia">
                             <div class="form-group" data-campo="competencia">
                                 <label for="competencia" class="obrigatorio">Competência</label>
                                 <input type="text" id="competencia" class="form-control" placeholder="MM/AAAA" inputmode="numeric" maxlength="7" <?= $bloqueio ?>>
@@ -106,6 +106,84 @@ $busca = function (string $id, string $rotulo, bool $obrigatorio = false) use ($
                     </div>
                 </div>
             </div>
+
+            <?php if ($method == 'create'): ?>
+                <!-- Parcelamento: como o botão "Parcelar" do cadastro do desktop -->
+                <div class="card">
+                    <div class="card-header"><h2 class="card-title">Parcelamento</h2></div>
+                    <div class="card-body pb-1">
+                        <div class="row">
+                            <div class="col-6 col-md-3 col-xl-2">
+                                <div class="form-group">
+                                    <label for="qtd_parcelas">Quantidade de parcelas</label>
+                                    <input type="number" id="qtd_parcelas" class="form-control" min="1" max="120" step="1" value="1">
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-9 col-xl-10 d-flex align-items-center">
+                                <p class="ajuda mt-0 mb-3">Com 2 ou mais, o recebimento é gravado em parcelas, cada uma com documento, valor e vencimento próprios.</p>
+                            </div>
+                        </div>
+                        <div id="parcelamento_detalhe" class="d-none">
+                            <div class="row">
+                                <div class="col-12 col-md-6 col-xl-4">
+                                    <div class="form-group">
+                                        <label for="distribuicao_parcelas">Valor informado</label>
+                                        <select id="distribuicao_parcelas" class="form-control" data-segmentos>
+                                            <option value="dividir" data-rotulo="Dividir o total" selected>Dividir o valor total entre as parcelas</option>
+                                            <option value="repetir" data-rotulo="Repetir em cada parcela">Repetir o valor em cada parcela</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-6 col-xl-4">
+                                    <div class="form-group">
+                                        <label for="modo_parcelas">Vencimentos seguintes</label>
+                                        <select id="modo_parcelas" class="form-control" data-segmentos>
+                                            <option value="intervalo" data-rotulo="A cada N dias" selected>Intervalo entre parcelas</option>
+                                            <option value="dia" data-rotulo="Dia fixo do mês">Dia de vencimento</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3 col-xl-2" id="grupo_intervalo">
+                                    <div class="form-group">
+                                        <label for="intervalo_parcelas">Intervalo (dias)</label>
+                                        <input type="number" id="intervalo_parcelas" class="form-control" min="0" step="1" value="30">
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3 col-xl-2 d-none" id="grupo_dia">
+                                    <div class="form-group">
+                                        <label for="dia_parcelas">Dia do vencimento</label>
+                                        <input type="number" id="dia_parcelas" class="form-control" min="1" max="31" step="1">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table grid-padrao table-sm mb-0" id="grid_parcelas">
+                                    <thead>
+                                        <tr>
+                                            <th style="width:60px">Parc.</th>
+                                            <th style="min-width:150px">Documento</th>
+                                            <th class="text-right" style="min-width:110px">Valor</th>
+                                            <th style="min-width:150px">Vencimento</th>
+                                            <th>Dia</th>
+                                            <th style="min-width:100px">Competência</th>
+                                            <th style="min-width:180px">Centro de custo</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <th colspan="2" class="text-right">Soma</th>
+                                            <th class="text-right grid-numero" id="soma_parcelas">R$ 0,00</th>
+                                            <th colspan="4" id="info_parcelas" class="font-weight-normal"></th>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                            <p class="ajuda">A 1ª parcela vence no vencimento informado acima; no "Dia fixo do mês", quando o mês não tem o dia, vale o último dia. Ao mudar o valor de uma parcela, as seguintes são recalculadas para fechar o total. Mudar as opções gera as parcelas de novo. Vencimento em sábado ou domingo fica em destaque.</p>
+                        </div>
+                    </div>
+                </div>
+            <?php endif ?>
 
             <!-- Classificação -->
             <div class="card">
