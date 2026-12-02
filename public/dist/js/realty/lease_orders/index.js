@@ -13,7 +13,7 @@ import { escapar, moeda } from "../../helpers/acoes_registro.js";
  * Imobiliária > Ordens de faturamento > Aluguéis: listagem com filtros na tela (situação, empresa, período de cadastro e
  * mês de referência), filtro avançado, colunas escolhidas, prévia lateral, menu "Mais ações", exportação, total das
  * ordens e remoção das selecionadas (tudo ou nada; faturada, com títulos, no repasse ou com movimento definitivo não
- * sai: 409). Prévia e faturamento definitivo pelo Mais ações (fase 2); estorno no SAX desktop.
+ * sai: 409). Prévia e faturamento definitivo pelo Mais ações (fase 2); estornos e ajustes da ordem faturada também (02/12/2026).
  */
 
 const TELA = "ordens_locacao";
@@ -206,13 +206,13 @@ $(async function () {
 
     $("#datatable-list-ordens").on("change", "#datatable-ordens-lista input[type=checkbox]", () => setTimeout(atualizarBotaoRemover));
 
-    // Antes de confirmar a remoção: faturadas não saem (o estorno é no desktop); em prévia perdem o movimento da prévia
+    // Antes de confirmar a remoção: faturadas não saem (antes, Mais ações > Estornar a ordem); em prévia perdem o movimento da prévia
     $("#btnAbrirRemover").on("click", async () => {
         const ids = selecionados();
         if (!ids.length) return;
         const faturadas = ids.map(ordem).filter((r) => r && r.situacao === "F");
         if (faturadas.length) {
-            return avisarBloqueados(faturadas.map((r) => ({ codigo: r.codigo, nome: `Ordem ${r.codigo}${r.descricao ? ` (${r.descricao})` : ""}`, usos: ["faturada — o estorno é feito no SAX desktop"] })), "", ids.length);
+            return avisarBloqueados(faturadas.map((r) => ({ codigo: r.codigo, nome: `Ordem ${r.codigo}${r.descricao ? ` (${r.descricao})` : ""}`, usos: ["faturada — estorne antes (Mais ações > Estornar a ordem)"] })), "", ids.length);
         }
         const emPrevia = ids.map(ordem).filter((r) => r && r.situacao === "P");
         if (emPrevia.length) {

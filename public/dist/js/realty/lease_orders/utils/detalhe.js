@@ -70,7 +70,7 @@ function titulos(r) {
 
 function aviso(r) {
     const repasse = r.repasse && Number(r.repasse.qtd) ? ` Já usada em ${qtd(r.repasse.qtd)} repasse(s).` : "";
-    if (r.situacao === "F") return `<div class="small text-muted mt-2"><i class="fas fa-lock mr-1"></i>Faturada: não pode ser alterada nem excluída. O estorno é feito no SAX desktop.${repasse}</div>`;
+    if (r.situacao === "F") return `<div class="small text-muted mt-2"><i class="fas fa-lock mr-1"></i>Faturada: não pode ser alterada nem excluída. Para desfazer, use “Estornar a ordem” no Mais ações.${repasse}</div>`;
     if (r.situacao === "C") return '<div class="small text-muted mt-2"><i class="fas fa-lock mr-1"></i>Cancelada: não pode ser alterada.</div>';
     if (r.situacao === "P") return '<div class="small text-info mt-2"><i class="fas fa-info-circle mr-1"></i>Em prévia: confira o movimento e fature em definitivo pelo Mais ações. Mudar os itens apaga a prévia.</div>';
     return '<div class="small text-muted mt-2"><i class="fas fa-info-circle mr-1"></i>Em aberto: faça a prévia ou fature em definitivo pelo Mais ações.</div>';
