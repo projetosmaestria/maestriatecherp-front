@@ -63,6 +63,7 @@ const ROTAS = [
   { rota: 'general/ipi_rules', modulo: 1, nome: 'Regras de IPI e II' },
   { rota: 'general/iss_rules', modulo: 1, nome: 'Regras de ISS' },
   { rota: 'general/localities', modulo: 1, nome: 'Localidades' },
+  { rota: 'general/other_expenses', modulo: 1, nome: 'Composição de outras despesas' },
   { rota: 'general/order_types', modulo: 1, nome: 'Tipos de pedido' },
   { rota: 'general/os_types', modulo: 1, nome: 'Tipos de OS' },
   { rota: 'general/product_classifications', modulo: 1, nome: 'Classificação de produtos' },
