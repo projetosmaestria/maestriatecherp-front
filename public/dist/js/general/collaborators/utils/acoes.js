@@ -112,17 +112,22 @@ async function alterarSenha(c) {
         title: "Alterar senha",
         html: `<p class="mb-2">${nome(c)}</p><p class="small text-muted mb-2">A senha nova vale no SAX Web, no aplicativo e no SAX desktop. Com "Exigir senhas fortes" ligado em Parâmetros do sistema, use 8 ou mais caracteres, com número e caractere especial.</p>
             <input type="password" id="swal_senha" class="swal2-input" placeholder="Senha nova" autocomplete="new-password">
-            <input type="password" id="swal_confirma" class="swal2-input" placeholder="Repita a senha nova" autocomplete="new-password">`,
+            <input type="password" id="swal_confirma" class="swal2-input" placeholder="Repita a senha nova" autocomplete="new-password">
+            <div class="form-check text-left mt-3">
+                <input type="checkbox" class="form-check-input" id="swal_trocar" checked>
+                <label class="form-check-label" for="swal_trocar">Trocar a senha no próximo acesso</label>
+                <p class="small text-muted mb-0">Ao entrar no SAX Web, o colaborador informa a senha recebida e cria a própria senha antes de usar o sistema.</p>
+            </div>`,
         showCancelButton: true, confirmButtonText: "Gravar senha", cancelButtonText: "Cancelar", focusConfirm: false,
         preConfirm: () => {
             const s = $("#swal_senha").val(); const d = $("#swal_confirma").val();
             if (!s) return Swal.showValidationMessage("Informe a senha nova.");
             if (s !== d) return Swal.showValidationMessage("A confirmação não confere com a senha nova.");
-            return s;
+            return { senha: s, trocar_proximo_acesso: $("#swal_trocar").is(":checked") };
         },
     });
     if (!r.isConfirmed) return;
-    const ok = await gravar("POST", `/colaborador/${encodeURIComponent(c.codigo)}/senha`, { senha: r.value }, "Não foi possível alterar a senha");
+    const ok = await gravar("POST", `/colaborador/${encodeURIComponent(c.codigo)}/senha`, r.value, "Não foi possível alterar a senha");
     if (ok) toastr["success"](ok.message, "Senha alterada");
 }
 

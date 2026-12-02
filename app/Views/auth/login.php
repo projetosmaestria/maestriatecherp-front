@@ -202,8 +202,8 @@ $whatsapp = 'https://api.whatsapp.com/send?phone=554431234653';
 
             <?php elseif ($troca) : ?>
                 <!-- Troca obrigatória da senha: vencida ou em branco (primeiro acesso), antes de entrar -->
-                <h1 id="headForm"><?= $troca['motivo'] === 'inicial' ? 'Primeiro acesso' : 'Senha vencida' ?></h1>
-                <p class="login-subtitulo"><?= $troca['motivo'] === 'inicial' ? 'Crie a sua senha para entrar.' : 'A sua senha expirou. Crie uma senha nova para entrar.' ?></p>
+                <h1 id="headForm"><?= $troca['motivo'] === 'inicial' ? 'Primeiro acesso' : ($troca['motivo'] === 'definida' ? 'Troca de senha' : 'Senha vencida') ?></h1>
+                <p class="login-subtitulo"><?= $troca['motivo'] === 'inicial' ? 'Crie a sua senha para entrar.' : ($troca['motivo'] === 'definida' ? 'A sua senha foi definida por um supervisor. Crie a sua própria senha para entrar.' : 'A sua senha expirou. Crie uma senha nova para entrar.') ?></p>
 
                 <?php if (!empty(session()->getFlashdata('erro_troca'))) : ?>
                     <div class="aviso aviso-erro" role="alert"><i class="fas fa-exclamation-circle" aria-hidden="true"></i><div><?= esc(session()->getFlashdata('erro_troca')) ?></div></div>
@@ -219,7 +219,7 @@ $whatsapp = 'https://api.whatsapp.com/send?phone=554431234653';
                     </div>
                     <?php if ($troca['motivo'] !== 'inicial') : ?>
                         <div class="campo">
-                            <label for="senha_atual">Senha atual</label>
+                            <label for="senha_atual"><?= $troca['motivo'] === 'definida' ? 'Senha recebida' : 'Senha atual' ?></label>
                             <div class="campo-senha">
                                 <input type="password" name="senha_atual" id="senha_atual" autocomplete="current-password" required>
                                 <button type="button" class="mostrar-senha" data-mostrar-senha="senha_atual" aria-label="Mostrar senha" aria-pressed="false" title="Mostrar senha"><i class="far fa-eye" aria-hidden="true"></i></button>
