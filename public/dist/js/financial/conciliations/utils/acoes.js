@@ -332,19 +332,58 @@ function buscarTitulo(l, aoSelecionar) {
     abrirBusca(configTitulo(l, aoSelecionar));
 }
 
-/** Busca do lançamento em aberto da conta com a mesma natureza da linha (entrada: crédito; saída: débito). */
+/**
+ * Busca do lançamento da conta com a mesma natureza da linha (entrada: crédito; saída: débito): os em aberto e os já
+ * conciliados (no desktop ou na aba Lançamentos) que ainda não estão ligados a nenhuma linha do extrato, os mais
+ * próximos da data da linha primeiro.
+ */
 function configLancamento(l) {
     return {
         titulo: `Lançamento da conta para ${moeda(l.valor)}`,
         endpoint: "/conciliacao_bancaria/lancamentos_abertos",
-        params: { conta: ctx.contaAtual().codigo, tipo: l.tipo },
+        params: { conta: ctx.contaAtual().codigo, tipo: l.tipo, conciliados: 1, referencia: String(l.data).slice(0, 10) },
         placeholder: "Histórico, valor ou código",
         item: (r) => ({
             codigo: r.id, titulo: `${moeda(r.valor)} · ${dataBr(r.data)}`, subtitulo: r.historico || "",
-            selo: Math.abs(r.valor - l.valor) < 0.005 ? { texto: "mesmo valor", cor: "success" } : null,
+            detalhes: [{ icone: "fa-hashtag", texto: `lançamento ${r.id}` }, ...(r.conciliado === "S" ? [{ icone: "fa-check-double", texto: `conciliado${r.data_conciliacao ? ` em ${dataBr(r.data_conciliacao)}` : ""}, sem linha do extrato` }] : [])],
+            selo: Math.abs(r.valor - l.valor) < 0.005 ? { texto: "mesmo valor", cor: "success" } : r.conciliado === "S" ? { texto: "já conciliado", cor: "info" } : null,
         }),
-        aoSelecionar: (r) => usarEscolha(l, { tipo: "L", id: r.id, rotulo: `Lançamento ${r.id} · ${r.historico || ""} · ${moeda(r.valor)}` }),
+        aoSelecionar: (r) => usarVariosLancamentos(l, [r]),
     };
+}
+
+/**
+ * Um ou vários lançamentos da conta para uma linha (ex.: crédito do banco que no SAX foi baixado em vários lançamentos,
+ * título + juros de cada título). A soma precisa fechar com a linha. Os já conciliados só são ligados à linha (a
+ * conciliação deles não muda); os em aberto são conciliados na data do banco. Um só em aberto segue o fluxo de sempre
+ * (conciliar agora ou deixar como sugestão).
+ */
+async function usarVariosLancamentos(l, marcados) {
+    if (marcados.length === 1 && marcados[0].conciliado !== "S") {
+        const r = marcados[0];
+        usarEscolha(l, { tipo: "L", id: r.id, rotulo: `Lançamento ${r.id} · ${r.historico || ""} · ${moeda(r.valor)}` });
+        return true;
+    }
+    const soma = r2(marcados.reduce((x, r) => x + (Number(r.valor) || 0), 0));
+    if (Math.abs(soma - l.valor) >= 0.005) {
+        await Swal.fire({
+            icon: "warning", title: "A soma não fecha com o banco",
+            html: `Os lançamentos marcados somam <b>${moeda(soma)}</b> e a linha do extrato é de <b>${moeda(l.valor)}</b> (${soma > l.valor ? "sobram" : "faltam"} ${moeda(Math.abs(l.valor - soma))}).<br><small class="text-muted">Marque os lançamentos que, juntos, dão o valor da linha.</small>`,
+        });
+        return false;
+    }
+    const jaConciliados = marcados.filter((r) => r.conciliado === "S").length;
+    const lista = marcados.map((r) => `<li>${escapar(r.id)} · ${dataBr(r.data)} · ${moeda(r.valor)}${r.conciliado === "S" ? ' <span class="badge badge-info">já conciliado</span>' : ""}<br><small class="text-muted">${escapar(r.historico || "")}</small></li>`).join("");
+    const ok = await Swal.fire({
+        icon: "question", title: marcados.length === 1 ? "Ligar a linha a este lançamento?" : `Ligar a linha a ${marcados.length} lançamentos?`,
+        html: `<ul class="text-left mb-2">${lista}</ul><small class="text-muted">Linha: ${escapar(l.descricao)} · ${moeda(l.valor)}<br>`
+            + `${jaConciliados ? `${jaConciliados === marcados.length ? "Todos já estão conciliados: só" : `${jaConciliados} já ${jaConciliados === 1 ? "está conciliado e só é ligado" : "estão conciliados e só são ligados"};`} a linha passa a Conciliadas, sem mudar a conciliação deles.` : ""}`
+            + `${jaConciliados < marcados.length ? ` Os em aberto são conciliados em ${dataBr(l.data)}.` : ""}</small>`,
+        showCancelButton: true, confirmButtonText: "Ligar e conciliar a linha", cancelButtonText: "Voltar",
+    });
+    if (!ok.isConfirmed) return false;
+    confirmarCom(l, { acao: "lancamentos", lancamentos: marcados.map((r) => r.id) });
+    return true;
 }
 
 function buscarLancamento(l) {
@@ -416,7 +455,19 @@ function buscarPar(l) {
                     aoConfirmar: (m) => usarVariosTitulos(l, m),
                 },
             },
-            { ...configLancamento(l), rotulo: `Lançamentos da conta (${l.tipo === "C" ? "créditos" : "débitos"})`, periodo: { rotulo: "Data do lançamento" } },
+            {
+                ...configLancamento(l), rotulo: `Lançamentos da conta (${l.tipo === "C" ? "créditos" : "débitos"})`, periodo: { rotulo: "Data do lançamento" },
+                multiplo: {
+                    rotulo: "Usar os marcados",
+                    resumo: (m) => {
+                        if (!m.length) return '<span class="text-muted">Marque um ou mais lançamentos, inclusive os já conciliados (ex.: título e juros baixados em separado)</span>';
+                        const soma = m.reduce((x, r) => x + (Number(r.valor) || 0), 0);
+                        const fecha = Math.abs(soma - l.valor) < 0.005;
+                        return `${m.length} marcado(s): <b>${moeda(soma)}</b> de ${moeda(l.valor)} ${fecha ? '<i class="fas fa-check-circle text-success" title="Fecha com o banco"></i>' : `<span class="text-danger">(${soma > l.valor ? "sobram" : "faltam"} ${moeda(Math.abs(l.valor - soma))})</span>`}`;
+                    },
+                    aoConfirmar: (m) => usarVariosLancamentos(l, m),
+                },
+            },
         ],
     });
 }
