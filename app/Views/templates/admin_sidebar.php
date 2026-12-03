@@ -1036,7 +1036,7 @@
 					<p>Ocorrências de entrega</p>
 				</a>
 			</li>
-			<?php $menu_relatorios_vendas_open = in_array($controller, ["\App\Controllers\Sales\Separation_occurrences", "\App\Controllers\General\Cte_report", "\App\Controllers\General\Billing_report", "\App\Controllers\General\Mdfe_report", "\App\Controllers\Sales\Orders_by_product", "\App\Controllers\Sales\Rented_products", "\App\Controllers\Sales\Pending_products", "\App\Controllers\Sales\Billing_summary", "\App\Controllers\Sales\Sales_cost_profit"], true); ?>
+			<?php $menu_relatorios_vendas_open = in_array($controller, ["\App\Controllers\Sales\Separation_occurrences", "\App\Controllers\General\Cte_report", "\App\Controllers\General\Billing_report", "\App\Controllers\General\Mdfe_report", "\App\Controllers\Sales\Orders_by_product", "\App\Controllers\Sales\Rented_products", "\App\Controllers\Sales\Pending_products", "\App\Controllers\Sales\Products_without_movement", "\App\Controllers\Sales\Billing_summary", "\App\Controllers\Sales\Sales_cost_profit"], true); ?>
 			<li class="nav-item <?= $menu_relatorios_vendas_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_relatorios_vendas_open ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-chart-bar"></i>
@@ -1086,6 +1086,12 @@
 						<a <?= bloqueio_permissao('025.01') ?> href="<?= base_url('sales/pending_products') ?>" class="nav-link <?= $controller == "\App\Controllers\Sales\Pending_products" ? 'active' : '' ?>">
 							<i class="fas fa-hourglass-half nav-icon"></i>
 							<p>Produtos pendentes</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1044.01') ?> href="<?= base_url('sales/products_without_movement') ?>" class="nav-link <?= $controller == "\App\Controllers\Sales\Products_without_movement" ? 'active' : '' ?>">
+							<i class="fas fa-archive nav-icon"></i>
+							<p>Produtos sem movimentação</p>
 						</a>
 					</li>
 					<li class="nav-item">

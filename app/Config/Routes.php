@@ -53,6 +53,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Relatórios gerenciais > Produtos pendentes (025; desktop VENDAS/RelProdVendidos.pas; API /produtos_pendentes)
         $routes->get('pending_products', 'Pending_products::index');
         $routes->get('pending_products/exportar/(:alpha)', 'Pending_products::exportar/$1');
+        // Relatórios gerenciais > Produtos sem movimentação (1044; desktop u_relProdutosSemMovimentacao.pas; API /produtos_sem_movimento)
+        $routes->get('products_without_movement', 'Products_without_movement::index');
+        $routes->get('products_without_movement/exportar/(:alpha)', 'Products_without_movement::exportar/$1');
 
         // Relatórios gerenciais > Resumo de faturamentos (342; desktop VENDAS/RelResumoFatur.pas; API /resumo_faturamentos)
         $routes->get('billing_summary', 'Billing_summary::index');
