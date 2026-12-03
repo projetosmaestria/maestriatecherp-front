@@ -9,7 +9,7 @@ use CodeIgniter\Exceptions\PageNotFoundException;
 /**
  * Venda e Faturamento > Cadastros > Metas de vendas (TFRM_ConsultaMetasVendas / TFRM_CadastroMetasVendas do desktop,
  * permissão 393): o período, a empresa e o valor da meta de cada vendedor e departamento, com as transações que contam.
- * O Dashboard de vendedores mostra o resultado. Os dados e as regras ficam na API /meta_venda.
+ * O Dashboard de metas (393.06) mostra o realizado de cada meta. Os dados e as regras ficam na API /meta_venda.
  */
 class Sales_goals extends BaseController
 {
@@ -24,6 +24,7 @@ class Sales_goals extends BaseController
     private const PERMISSAO_NOVA = '393.02';
     private const PERMISSAO_ALTERAR = '393.03';
     private const PERMISSAO_RELATORIOS = '393.05';
+    private const PERMISSAO_DASHBOARD = '393.06';
     private const LIMITE_PDF = 500;
     private const ORDENACOES = ['codigo', 'descricao', 'periodo', 'empresa', 'total'];
 
@@ -184,6 +185,90 @@ class Sales_goals extends BaseController
                 $r->metas->transacoes ? (string) $r->metas->transacoes : 'Todas', self::calculo($r)];
         }
         return $formato === 'csv' ? $exportacao->csv($arquivo, $linhas) : $exportacao->xlsx($arquivo, 'Metas de vendas', $linhas, $descricao, ['B'], 'C2');
+    }
+
+    /**
+     * Dashboard de metas (TFRM_DashboardMetasVendas do desktop, 393.06): realizado por vendedor e por departamento,
+     * gráfico acumulado × meta e as notas. Sem código abre a meta vigente. O cálculo e as travas (033.17, empresas
+     * liberadas) ficam na API /meta_venda/:id/dashboard.
+     */
+    public function dashboard($id = null)
+    {
+        if ($negado = $this->semPermissao(self::PERMISSAO_DASHBOARD)) {
+            return $negado;
+        }
+        array_unshift($this->scripts, '/plugins/chart.js/Chart.min.js');
+        $this->scripts_m[] = '/dist/js/general/sales_goals/dashboard.js';
+        $this->context['pagetitle'] = 'Dashboard de metas';
+        $this->context['meta_id'] = (int) $id;
+        return $this->tela('general/sales_goals/dashboard');
+    }
+
+    /**
+     * Exporta o dashboard com os filtros da tela. GET general/sales_goals/exportar_dashboard/{csv|xlsx|pdf}?meta=&empresa=&vendedor=&visao=
+     * XLSX com uma aba para os vendedores e outra para os departamentos; CSV e PDF da visão escolhida.
+     */
+    public function exportarDashboard($formato = 'xlsx')
+    {
+        $formato = strtolower((string) $formato);
+        if (!in_array($formato, ['csv', 'xlsx', 'pdf'], true)) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+        if ($negado = $this->semPermissao(self::PERMISSAO_DASHBOARD)) {
+            return $negado;
+        }
+        $g = fn($c) => trim((string) $this->request->getGet($c));
+        $meta = (int) $g('meta');
+        $query = array_filter(['empresa' => $g('empresa'), 'vendedor' => $g('vendedor')], fn($v) => $v !== '');
+        $resposta = $this->curl->request('GET', 'meta_venda/' . $meta . '/dashboard', ['http_errors' => false, 'query' => $query, 'timeout' => 300]);
+        $d = json_decode((string) $resposta->getBody());
+        if ($resposta->getStatusCode() !== 200 || !isset($d->vendedores)) {
+            $mensagem = strip_tags(str_replace('<br>', ' ', $d->message ?? 'Não foi possível gerar a exportação agora.'));
+            return $this->response->setStatusCode(in_array($resposta->getStatusCode(), [403, 404, 422], true) ? $resposta->getStatusCode() : 502)
+                ->setBody($mensagem . ' Volte, ajuste e exporte de novo.');
+        }
+        $pdf = $formato === 'pdf';
+        $valor = fn($v) => $v === null ? ($pdf ? '—' : '') : ($pdf ? self::moeda($v) : round((float) $v, 2));
+        $percentual = fn($v) => $v === null ? '' : ($pdf ? number_format((float) $v, 1, ',', '.') . '%' : round((float) $v, 2));
+        $situacoes = ['atingida' => 'Atingida', 'no_ritmo' => 'No ritmo', 'abaixo' => 'Abaixo do ritmo', 'nao_atingida' => 'Não atingida', 'futura' => 'Ainda não começou', 'sem_meta' => 'Sem meta'];
+        $comuns = ['Meta', 'Realizado', '% atingido', 'Falta', 'Esperado até hoje', 'Projeção', 'Necessário por dia útil', 'Situação'];
+        $valores = fn($r) => [$valor($r->meta), $valor($r->realizado), $percentual($r->percentual), $valor($r->falta), $valor($r->esperado), $valor($r->projecao), $valor($r->necessario_dia), $situacoes[$r->situacao] ?? $r->situacao];
+        $vendedores = [array_merge(['Código', 'Vendedor', 'Departamento', 'Vendas', 'Devoluções'], $comuns)];
+        foreach ($d->vendedores as $r) {
+            $nome = trim((string) ($r->apelido ?? '')) !== '' ? $r->apelido . ' (' . $r->nome . ')' : $r->nome;
+            $vendedores[] = array_merge([(int) $r->codigo, $nome, (string) ($r->departamento_nome ?? ''), $valor($r->vendas->valor), $valor($r->devolucoes->valor)], $valores($r));
+        }
+        $departamentos = [array_merge(['Código', 'Departamento', 'Vendedores'], $comuns)];
+        foreach ($d->departamentos as $r) {
+            $departamentos[] = array_merge([(int) $r->codigo, $r->nome, (int) $r->vendedores], $valores($r));
+        }
+        $calculo = array_keys(array_filter(['impostos descontados' => $d->meta->calculo->impostos, 'devoluções descontadas' => $d->meta->calculo->devolucoes, 'frete somado' => $d->meta->calculo->fretes]));
+        $descricao = sprintf('Meta %d - %s · %s · Empresa: %s · %s', $d->meta->codigo, $d->meta->descricao, $d->meta->periodo->texto, $d->meta->texto_empresa, $calculo ? ucfirst(implode(', ', $calculo)) : 'Só as vendas');
+        if ($g('descricao_filtros') !== '') {
+            $descricao .= ' · ' . mb_strimwidth($g('descricao_filtros'), 0, 300, '…');
+        }
+        if (!empty($d->filtros->restrito)) {
+            $descricao .= ' · Só as vendas do próprio vendedor (sem a permissão 033.17)';
+        }
+        $arquivo = 'dashboard-meta-' . $d->meta->codigo . '-' . date('Ymd-Hi');
+        $titulo = 'Dashboard de metas';
+        $porDepto = $g('visao') === 'departamento' && count($departamentos) > 1;
+        $linhas = $porDepto ? $departamentos : $vendedores;
+        $exportacao = new Exportacao($this->curl);
+        if ($pdf) {
+            $cabecalho = array_shift($linhas);
+            $texto = $porDepto ? ['Departamento'] : ['Vendedor', 'Departamento'];
+            $colunas = array_map(fn($t) => ['titulo' => $t, 'classe' => in_array($t, $texto, true) || $t === 'Situação' ? '' : 'num'], $cabecalho);
+            return $exportacao->pdf($arquivo, $titulo . ($porDepto ? ' por departamento' : ' por vendedor'), $colunas, $linhas, $descricao, 'landscape');
+        }
+        if ($formato === 'csv') {
+            return $exportacao->csv($arquivo, $linhas);
+        }
+        $abas = ['Vendedores' => ['linhas' => $vendedores, 'congelar' => 'C2']];
+        if (count($departamentos) > 1) {
+            $abas['Departamentos'] = ['linhas' => $departamentos, 'congelar' => 'C2'];
+        }
+        return $exportacao->xlsxAbas($arquivo, $titulo, $abas, $descricao);
     }
 
     private static function data(string $iso): string

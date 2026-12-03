@@ -78,6 +78,7 @@ const ROTAS = [
   { rota: 'general/sale_block_exceptions', modulo: 1, nome: 'Exceções de bloqueio de vendas' },
   { rota: 'general/sales', modulo: 1, nome: 'Pedidos' },
   { rota: 'general/sales_goals', modulo: 1, nome: 'Metas de vendas' },
+  { rota: 'general/sales_goals/dashboard', modulo: 1, nome: 'Dashboard de metas' },
   { rota: 'general/series', modulo: 1, nome: 'Séries' },
   { rota: 'general/service_groups', modulo: 1, nome: 'Grupos de serviços' },
   { rota: 'general/service_kits', modulo: 1, nome: 'Serviços padronizados' },
@@ -110,6 +111,7 @@ const ROTAS = [
   { rota: 'sales/orders_by_product', modulo: 1, nome: 'Pedidos por produto' },
   { rota: 'sales/rented_products', modulo: 1, nome: 'Produtos locados' },
   { rota: 'sales/pending_products', modulo: 1, nome: 'Produtos pendentes' },
+  { rota: 'sales/products_without_movement', modulo: 1, nome: 'Produtos sem movimentação' },
   { rota: 'sales/billing_summary', modulo: 1, nome: 'Resumo de faturamentos' },
 
   // ---- Módulo 2 · Compra e Estoque ----
@@ -190,6 +192,7 @@ const ROTAS = [
   { rota: 'realty/owner_receipts', modulo: 8, nome: 'Recibos do proprietário' },
   { rota: 'realty/custom_transfers', modulo: 8, nome: 'Repasse personalizado' },
   { rota: 'realty/general_parameters', modulo: 8, nome: 'Parâmetros gerais da Imobiliária' },
+  { rota: 'realty/lease_history', modulo: 8, nome: 'Histórico de locações' },
   { rota: 'realty/property_receipts', modulo: 8, nome: 'Recebimentos por imóvel' },
   { rota: 'realty/rent_movement', modulo: 8, nome: 'Movimento de aluguel por período' },
   { rota: 'realty/income_tax_orders', modulo: 8, nome: 'Consulta imposto de renda' },

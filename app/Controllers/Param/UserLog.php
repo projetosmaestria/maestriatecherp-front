@@ -155,6 +155,7 @@ class UserLog extends BaseController
         'contrato_adm_extras' => ['nome' => 'Lançamentos extras do proprietário (Imobiliária)', 'tela' => 'realty/administration_extras/view/'],
         'locacoes' => ['nome' => 'Contratos de locação (Imobiliária)', 'tela' => 'realty/leases/view/'],
         'locacao_extras' => ['nome' => 'Lançamentos extras da locação (Imobiliária)', 'tela' => 'realty/lease_extras/view/'],
+        'locacao_auditoria' => ['nome' => 'Histórico de locações (Imobiliária)', 'tela' => 'realty/lease_history/view/'],
         'locacao_faturloja' => ['nome' => 'Faturamento de loja (Imobiliária)', 'tela' => 'realty/store_billings/view/'],
         // Código do registro = a empresa (filial); a tela abre na empresa escolhida
         'contabil_param_imobiliaria' => ['nome' => 'Parâmetros gerais da Imobiliária (por empresa)', 'tela' => 'realty/general_parameters?filial='],
