@@ -228,12 +228,8 @@ $canSelectOtherSellers = $hasPermissao01783 || $hasPermissao01713;
             <div class="col-sm-6">
                 <h1 class="m-0">Dashboard Vendedores</h1>
             </div>
-            <div class="col-sm-6">
-                <ol class="breadcrumb float-sm-right">
-                    <li class="breadcrumb-item"><a href="#">Home</a></li>
-                    <li class="breadcrumb-item"><a href="#">Financeiro</a></li>
-                    <li class="breadcrumb-item active">Dashboard Vendedores</li>
-                </ol>
+            <div class="col-sm-6 text-sm-right">
+                <?= botao_ajuda('saxweb-dashboard-de-vendedores', 'o dashboard de vendedores') ?>
             </div>
         </div>
     </div>
