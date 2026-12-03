@@ -193,7 +193,7 @@ $whatsapp = 'https://api.whatsapp.com/send?phone=554431234653';
                 </div>
                 <script src="<?= base_url('dist/js/pages/atualizar_banco.js') ?>?<?= @filemtime(FCPATH . 'dist/js/pages/atualizar_banco.js') ?>" defer></script>
                 <!-- Backup de banco de dados de uma empresa: troca a lista pela escolha da empresa e o andamento, no mesmo cartão
-                     (dist/js/pages/backup_banco.js; Auth::backupBanco*; a API faz o mysqldump dos bancos e o .zip, baixado aqui) -->
+                     (dist/js/pages/backup_banco.js; Auth::backupBanco*; a API gera o .zip no servidor dela, baixado aqui e apagado de lá) -->
                 <div class="atb-painel" id="painelBackup" hidden
                      data-url-situacao="<?= esc(base_url('auth/restrito/backup_banco/situacao'), 'attr') ?>"
                      data-url-iniciar="<?= esc(base_url('auth/restrito/backup_banco/iniciar'), 'attr') ?>"
@@ -216,13 +216,16 @@ $whatsapp = 'https://api.whatsapp.com/send?phone=554431234653';
                             </div>
                         </div>
 
+                        <button type="button" class="botao botao-principal" id="bkpBaixar" hidden>
+                            <i class="fas fa-download" aria-hidden="true"></i><span>Baixar o arquivo</span>
+                        </button>
                         <button type="button" class="botao botao-secundario" id="bkpCancelar" hidden>
                             <i class="fas fa-stop" aria-hidden="true"></i><span>Cancelar backup</span>
                         </button>
                         <button type="button" class="botao botao-secundario" id="bkpVoltar">
                             <i class="fas fa-arrow-left" aria-hidden="true"></i><span>Voltar à escolha da empresa</span>
                         </button>
-                        <!-- Download do .zip direto da API (nada fica gravado no servidor); erro volta por postMessage -->
+                        <!-- Download do .zip direto da API (apagado do servidor quando o download termina); erro volta por postMessage -->
                         <iframe id="bkpDownload" title="Download do backup" hidden></iframe>
                     </div>
                     <!-- Coluna da direita: as empresas para escolher (uma por vez), com rolagem própria -->
