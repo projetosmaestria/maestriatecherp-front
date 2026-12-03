@@ -82,11 +82,13 @@ function linhasPedidos(pedidos, { soDiferenca, soPuladas }) {
     for (const x of lista.slice(0, MAX_LINHAS)) {
         const notas = (x.notas || []).map((nt) => escapar(nt.numero)).filter(Boolean);
         const cab = `<div class="grid-titulo grid-numero">Pedido ${escapar(x.pedido)}</div><div class="grid-subtitulo">${escapar(dataBr(x.baixa))}</div>`
-            + `<div class="grid-subtitulo">${notas.length ? `Notas: ${notas.join(", ")}` : "Sem nota"}</div>`;
+            + `<div class="grid-subtitulo">${notas.length ? `Notas: ${notas.join(", ")}` : "Sem nota: comissão só nos itens do pedido"}</div>`;
         const cliente = `<div class="grid-titulo">${escapar(x.cliente_nome || `Cliente ${x.cliente || ""}`)}</div>`
             + (x.motivo ? `<div class="grid-subtitulo">${escapar(x.motivo)}</div>` : "")
             + (x.avisos || []).map((a) => `<div class="grid-subtitulo text-warning"><i class="fas fa-exclamation-triangle mr-1" aria-hidden="true"></i>${escapar(a)}</div>`).join("");
-        const vends = x.vendedores && x.vendedores.length ? x.vendedores : [null];
+        // Pedido sem nota: não há comissão a pagar; mostra a comissão dos itens do pedido por vendedor
+        const doPedido = !notas.length && x.vendedores_pedido && x.vendedores_pedido.length ? x.vendedores_pedido : null;
+        const vends = x.vendedores && x.vendedores.length ? x.vendedores : (doPedido || [null]);
         vends.forEach((v, i) => {
             html.push(`<tr>
                 ${i === 0 ? `<td rowspan="${vends.length}">${cab}</td><td rowspan="${vends.length}">${cliente}</td>` : ""}
