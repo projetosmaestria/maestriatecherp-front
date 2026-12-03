@@ -26,12 +26,12 @@ const CHAVE_AVANCADO = "conciliacao_filtro_avancado";
 const CHAVE_POR_CONTA = "conciliacao_por_conta";
 const hoje = () => new Date().toLocaleDateString("en-CA");
 const somaDias = (iso, n) => { const d = new Date(`${iso}T12:00:00`); d.setDate(d.getDate() + n); return d.toLocaleDateString("en-CA"); };
-const PADRAO = () => ({ aba: "extrato", situacao: "pendentes", situacao_lanc: "pendentes", tipo: "", texto: "", comparar: "conciliado", so_diferenca: "", data_inicial: somaDias(hoje(), -30), data_final: hoje() });
+const PADRAO = () => ({ aba: "lancamentos", situacao: "pendentes", situacao_lanc: "pendentes", tipo: "", texto: "", comparar: "conciliado", so_diferenca: "", data_inicial: somaDias(hoje(), -30), data_final: hoje() });
 const ABAS = ["extrato", "lancamentos", "saldos"];
 const TELA_COLUNAS = { extrato: "conciliacao_extrato", lancamentos: "conciliacao_lancamentos", saldos: "conciliacao_saldos" };
 
 const estado = {
-    aba: "extrato", contas: [], openFinance: {}, ultimaResposta: null,
+    aba: "lancamentos", contas: [], openFinance: {}, ultimaResposta: null,
     tabelas: { extrato: null, lancamentos: null }, ordenacao: { extrato: {}, lancamentos: {} }, colunas: {}, avancado: {},
 };
 window._conciliacao = estado;
@@ -111,7 +111,7 @@ export function recarregar(manterPagina = false, { restaurarPagina = false } = {
 }
 
 function trocarAba(aba) {
-    estado.aba = ABAS.includes(aba) ? aba : "extrato";
+    estado.aba = ABAS.includes(aba) ? aba : "lancamentos";
     if (estado.aba !== "saldos" && estado.saldos) estado.saldos.fechar();
     $(".conc-abas .nav-link").each(function () { const a = $(this).data("aba") === estado.aba; $(this).toggleClass("active", a).attr("aria-selected", a ? "true" : "false"); });
     $(".so-extrato").toggleClass("d-none", estado.aba !== "extrato");
