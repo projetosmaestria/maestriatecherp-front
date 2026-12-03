@@ -1,16 +1,15 @@
 /*
  * Backup de banco de dados, na escolha da empresa do Acesso restrito (app/Views/auth/login.php), abaixo do "Atualizar
  * banco de dados": o botão troca a lista de empresas pelo painel de backup, no mesmo cartão. À direita ficam as empresas
- * da lista do Acesso restrito (com busca) para escolher uma; depois da confirmação, o download do .zip começa na hora:
- * a API faz o mysqldump de cada banco (os do Utilitário que existirem) direto no arquivo que está sendo baixado, sem
- * gravar nada no servidor. O _xlog (log do sistema, às vezes enorme e raramente usado) só entra com "Incluir o banco
- * _xlog" marcado.
+ * da lista do Acesso restrito (com busca) para escolher uma; depois da confirmação, a API gera o .zip numa pasta do
+ * servidor dela (mysqldump de cada banco do Utilitário que existir; o _xlog só com "Incluir o banco _xlog" marcado).
+ * Quando fica pronto, o download começa sozinho (iframe oculto apontando para a API; o botão "Baixar o arquivo" tenta de
+ * novo) e, ao terminar, a API apaga o arquivo do servidor. Não baixado em 30 minutos, o arquivo também é apagado.
  *
- * Um backup por vez: o front pede o início (auth/restrito/backup_banco/iniciar), que devolve o endereço do download na
- * API (código de uso único, 2 minutos); o iframe oculto abre esse endereço e o navegador salva o arquivo como qualquer
- * download. Enquanto isso o painel mostra o andamento de cada banco, consultando a situação a cada 2 segundos. Erro antes
- * do envio volta pela página do iframe (postMessage); erro no meio interrompe o download (o navegador mostra como falho)
- * e aparece aqui. Cancelar o download no navegador cancela o backup.
+ * Um backup por banco: a situação (consultada a cada 2 segundos com o painel aberto) traz os backups em andamento dos
+ * outros usuários; a empresa ocupada aparece na lista com quem está fazendo e, escolhida, mostra o aviso em vez de
+ * começar (a API também recusa com 409 e a mesma mensagem). Erro antes do envio volta pela página do iframe
+ * (postMessage).
  */
 (function () {
     "use strict";
@@ -29,8 +28,10 @@
     const textos = { titulo: titulo ? titulo.textContent : "", subtitulo: subtitulo ? subtitulo.innerHTML : "" };
     const raiz = document.querySelector(".login");
     const AVISO = "Escolha uma empresa: os bancos dela (_financeiro, _pedagogico, _principal, _producao, _publico, _sped_efd e _shopping, "
-        + "os que existirem, e o _xlog se marcar) são exportados com o mysqldump direto num .zip baixado no seu computador. Um backup por vez.";
+        + "os que existirem, e o _xlog se marcar) são exportados com o mysqldump num .zip no servidor; quando fica pronto, o download "
+        + "começa e, ao terminar, o arquivo é apagado do servidor. Um backup por banco de cada vez.";
     const INTERVALO_MS = 2000;
+    const INTERVALO_PARADO_MS = 5000;
     const SITUACOES_BANCO = {
         aguardando: ["Aguardando", "neutro"],
         exportando: ["Exportando", "andamento"],
@@ -54,8 +55,11 @@
     const dataHora = (iso) => (iso ? new Date(iso).toLocaleString("pt-BR") : "");
     const hora = (iso) => (iso ? new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "");
     const selo = (texto, tipo) => `<span class="atb-selo atb-selo-${tipo}">${esc(texto)}</span>`;
-    /** Backup ocupando a vez: esperando o download começar ou sendo enviado. */
-    const ativo = () => !!estado && (estado.situacao === "executando" || estado.situacao === "aguardando");
+    /** Backup de quem está na tela ocupando a vez: gerando, pronto esperando o download ou baixando. */
+    const ativo = () => !!estado && ["gerando", "pronto", "baixando"].includes(estado.situacao);
+    /** Backups em andamento dos outros usuários, por CNPJ. */
+    const ocupados = () => new Map(((estado && estado.outros) || []).map((o) => [o.cnpj, o]));
+    const somaBancos = (s) => (s.bancos || []).reduce((t, b) => t + (Number(b.bytes) || 0), 0);
     const confirmando = () => !$("bkpConfirmar").hidden;
 
     function tamanho(bytes) {
@@ -123,6 +127,7 @@
     function desenharBotoes() {
         const s = estado || {};
         $("bkpCancelar").hidden = !ativo() || confirmando();
+        $("bkpBaixar").hidden = !(s.situacao === "pronto" && s.download) || confirmando();
         $("bkpCancelar").disabled = !!s.cancelar;
         abrir.querySelector("span").textContent = ativo() ? "Backup de banco de dados em andamento" : "Backup de banco de dados";
         $("bkpXlog").disabled = ativo() || iniciando || confirmando();
@@ -137,29 +142,41 @@
         } else if (!s || s.situacao === "nenhuma") {
             $("bkpResumo").innerHTML = "Escolha ao lado a empresa do backup. Depois da confirmação, o download do <strong>.zip</strong> começa na "
                 + "hora e os bancos vão sendo exportados direto nele, um de cada vez.";
-        } else if (s.situacao === "aguardando") {
-            $("bkpResumo").innerHTML = `<strong>Começando o download</strong> — ${empresa}.`
-                + '<div class="atb-item-detalhe">Se o navegador perguntar, permita o download.</div>';
-        } else if (s.situacao === "executando") {
-            $("bkpResumo").innerHTML = `<strong>Backup em andamento</strong> — ${empresa}, iniciado por ${esc(s.usuario)} às ${esc(hora(s.inicio))}.`
-                + `<div class="atb-item-detalhe">${esc(s.arquivo)} · ${esc(tamanho(s.tamanho))} baixados. Acompanhe também nos downloads do navegador; `
-                + "o arquivo só está completo quando o navegador terminar.</div>"
+        } else if (s.situacao === "gerando") {
+            $("bkpResumo").innerHTML = `<strong>Gerando o backup</strong> — ${empresa}, pedido às ${esc(hora(s.criado))}.`
+                + `<div class="atb-item-detalhe">${esc(tamanho(somaBancos(s)))} exportados. Os bancos vão para um .zip no servidor, um de cada vez; `
+                + "quando ficar pronto, o download começa sozinho.</div>"
+                + `${s.cancelar ? ' <span class="atb-erro">Cancelando…</span>' : ""}`;
+        } else if (s.situacao === "pronto") {
+            $("bkpResumo").innerHTML = `<strong>Backup pronto</strong> — ${empresa}.`
+                + `<div class="atb-item-detalhe">${esc(s.arquivo)} · ${esc(tamanho(s.tamanho))}. O download começa sozinho; se não começar, clique em `
+                + `"Baixar o arquivo". Disponível até as ${esc(hora(s.expira))}: depois de baixado, ou nesse horário, o arquivo é apagado do servidor.</div>`;
+        } else if (s.situacao === "baixando") {
+            $("bkpResumo").innerHTML = `<strong>Baixando o backup</strong> — ${empresa}.`
+                + `<div class="atb-item-detalhe">${esc(s.arquivo)} · ${esc(tamanho(s.enviado))} de ${esc(tamanho(s.tamanho))}. Acompanhe nos downloads `
+                + "do navegador; ao terminar, o arquivo é apagado do servidor.</div>"
                 + `${s.cancelar ? ' <span class="atb-erro">Cancelando…</span>' : ""}`;
         } else if (s.situacao === "concluido") {
-            $("bkpResumo").innerHTML = `<strong>Backup concluído</strong> — ${empresa}, ${esc(dataHora(s.fim))}.`
+            $("bkpResumo").innerHTML = `<strong>Backup baixado</strong> — ${empresa}, ${esc(dataHora(s.baixado || s.fim))}.`
                 + `<div class="atb-item-detalhe">${esc(s.arquivo)} · ${esc(tamanho(s.tamanho))}, na pasta de downloads do navegador. `
-                + "Para outra empresa, escolha ao lado.</div>";
+                + "O arquivo foi apagado do servidor. Para outra empresa, escolha ao lado.</div>";
         } else if (s.situacao === "erro") {
             $("bkpResumo").innerHTML = `<strong>Backup não concluído</strong> — ${empresa}.<div class="atb-erro">${esc(s.erro)}</div>`
-                + '<div class="atb-item-detalhe">O arquivo baixado está incompleto: apague-o. Escolha a empresa de novo para tentar outra vez.</div>';
+                + '<div class="atb-item-detalhe">Nada ficou no servidor. Escolha a empresa de novo para tentar outra vez.</div>';
         } else if (s.situacao === "cancelado") {
-            $("bkpResumo").innerHTML = `<strong>Backup cancelado</strong> — ${empresa}. Se algum arquivo ficou nos downloads, está incompleto. `
-                + "Escolha ao lado para fazer outro.";
+            $("bkpResumo").innerHTML = `<strong>Backup cancelado</strong> — ${empresa}. O arquivo foi apagado do servidor; se algum download ficou `
+                + "pela metade, apague-o. Escolha ao lado para fazer outro.";
         } else if (s.situacao === "expirado") {
-            $("bkpResumo").innerHTML = `O download do backup (${empresa}) não começou em 2 minutos. Escolha ao lado para tentar de novo.`;
+            $("bkpResumo").innerHTML = `O backup de ${empresa} não foi baixado em 30 minutos e o arquivo foi apagado do servidor. `
+                + "Escolha ao lado para fazer de novo.";
+        }
+        const outros = (s && s.outros) || [];
+        if (outros.length && !iniciando) {
+            $("bkpResumo").innerHTML += `<div class="atb-item-detalhe">Outros backups em andamento: ${outros.map((o) => `${esc(o.nome)} por `
+                + `<strong>${esc(o.usuario)}</strong>`).join("; ")}.</div>`;
         }
         const agora = $("bkpAgora");
-        agora.hidden = !(s && s.situacao === "executando" && s.atual);
+        agora.hidden = !(s && s.situacao === "gerando" && s.atual);
         if (!agora.hidden) agora.innerHTML = `<i class="fas fa-sync fa-spin" aria-hidden="true"></i> ${esc(s.atual.etapa)}`;
     }
 
@@ -195,11 +212,15 @@
     function desenharEmpresas() {
         const travada = ativo() || iniciando || confirmando();
         const atual = estado && estado.cnpj;
+        const deOutros = ocupados();
         const ul = $("bkpEmpresas");
         ul.innerHTML = visiveis().map((e) => {
-            const info = [e.cnpj, e.externo ? "servidor próprio" : "servidor Xkey"].map(esc).join(" · ");
+            const outro = deOutros.get(e.cnpj);
+            const info = [e.cnpj, e.externo ? "servidor próprio" : "servidor Xkey"].map(esc).join(" · ")
+                + (outro ? `<div class="atb-erro">Backup sendo feito por ${esc(outro.usuario)} desde as ${esc(hora(outro.criado))}</div>` : "");
             const destaque = atual === e.cnpj && estado.situacao !== "nenhuma";
-            const seloAtual = destaque ? selo(ativo() ? "Backup em andamento" : (estado.situacao === "concluido" ? "Último backup" : "Último pedido"), ativo() ? "andamento" : "neutro") : "";
+            const seloAtual = outro ? selo(`Em uso por ${outro.usuario}`, "aviso")
+                : (destaque ? selo(ativo() ? "Backup em andamento" : (estado.situacao === "concluido" ? "Último backup" : "Último pedido"), ativo() ? "andamento" : "neutro") : "");
             return `<li class="atb-marcavel${travada ? " atb-desabilitada" : ""}${destaque && ativo() ? " atb-atual" : ""}"><label>
                 <input type="radio" name="bkpEmpresa" value="${esc(e.cnpj)}" ${destaque && ativo() ? "checked" : ""} ${travada ? "disabled" : ""}>
                 <div class="atb-item-dados"><div class="atb-item-topo"><strong>${esc(e.nome)}</strong>${seloAtual}</div>
@@ -229,7 +250,19 @@
     /** Abre o download direto da API no iframe oculto (o navegador salva o .zip como qualquer download). */
     function baixar(endereco) {
         try { origemDownload = new URL(endereco, window.location.href).origin; } catch (e) { origemDownload = ""; }
+        $("bkpDownload").src = "about:blank";
         $("bkpDownload").src = endereco;
+    }
+
+    /** Arquivo pronto: o download começa sozinho uma vez por backup (depois, pelo botão "Baixar o arquivo"). */
+    function baixarQuandoPronto() {
+        if (!estado || estado.situacao !== "pronto" || !estado.download) return;
+        const marca = `backup_banco_baixou_${estado.id}`;
+        try {
+            if (window.sessionStorage.getItem(marca)) return;
+            window.sessionStorage.setItem(marca, "S");
+        } catch (e) { /* sem armazenamento: baixa assim mesmo */ }
+        baixar(estado.download);
     }
 
     async function atualizarTela() {
@@ -242,16 +275,23 @@
         }
         estado = r.dados;
         desenhar();
-        if (aberto && ativo()) temporizador = setTimeout(atualizarTela, INTERVALO_MS);
+        baixarQuandoPronto();
+        if (aberto) temporizador = setTimeout(atualizarTela, ativo() ? INTERVALO_MS : INTERVALO_PARADO_MS);
         return true;
     }
 
     async function iniciarBackup(empresa) {
         if (iniciando || ativo()) return;
+        const outro = ocupados().get(empresa.cnpj);
+        if (outro) {
+            desenharEmpresas();
+            avisar(`O backup de ${empresa.nome} está sendo feito por ${outro.usuario} desde as ${hora(outro.criado)}. Aguarde terminar para fazer outro.`);
+            return;
+        }
         const xlog = $("bkpXlog").checked;
-        const sim = await confirmar(`Fazer o backup dos bancos de ${empresa.nome} (CNPJ ${empresa.cnpj}), ${xlog ? "com" : "sem"} o _xlog? O download `
-            + "começa na hora e os bancos são exportados direto nele, um de cada vez. Em bancos grandes pode levar alguns minutos: não feche o "
-            + "navegador até terminar.", "Fazer backup");
+        const sim = await confirmar(`Fazer o backup dos bancos de ${empresa.nome} (CNPJ ${empresa.cnpj}), ${xlog ? "com" : "sem"} o _xlog? Os bancos são `
+            + "exportados para um .zip no servidor, um de cada vez; quando ficar pronto, o download começa e, ao terminar, o arquivo é apagado "
+            + "do servidor. Em bancos grandes pode levar alguns minutos.", "Fazer backup");
         if (!sim) {
             desenharEmpresas();
             return;
@@ -260,15 +300,16 @@
         desenhar();
         const r = await chamar(URL_.iniciar, "POST", { cnpj: empresa.cnpj, xlog });
         iniciando = false;
-        if (!r.ok || !r.dados.download) {
-            desenhar();
+        if (!r.ok) {
+            // 409: o banco está com o backup de outro usuário (a mensagem diz quem) ou quem pede já tem um
+            if (r.status === 409) await atualizarTela();
+            else desenhar();
             avisar(r.dados.message || "Não foi possível iniciar o backup.");
             return;
         }
-        const { download, ...situacao } = r.dados;
-        estado = situacao;
+        estado = { ...r.dados, outros: (estado && estado.outros) || [] };
         desenhar();
-        baixar(download);
+        clearTimeout(temporizador);
         temporizador = setTimeout(atualizarTela, INTERVALO_MS);
     }
 
@@ -278,9 +319,18 @@
         atualizarTela();
     });
     $("bkpVoltar").addEventListener("click", () => mostrarPainel(false));
+    $("bkpBaixar").addEventListener("click", () => {
+        if (estado && estado.download) baixar(estado.download);
+        setTimeout(atualizarTela, 1000);
+    });
 
     $("bkpCancelar").addEventListener("click", async () => {
-        const sim = await confirmar("O banco que está sendo exportado é interrompido e o download para (o arquivo baixado fica incompleto).", "Cancelar backup");
+        const texto = {
+            gerando: "A exportação é interrompida e o arquivo é apagado do servidor.",
+            pronto: "O arquivo pronto é apagado do servidor sem ser baixado.",
+            baixando: "O download é interrompido (o arquivo baixado fica incompleto) e o arquivo é apagado do servidor.",
+        }[estado && estado.situacao] || "O backup é cancelado.";
+        const sim = await confirmar(texto, "Cancelar backup");
         if (!sim) return;
         const r = await chamar(URL_.cancelar, "POST");
         if (!r.ok) avisar(r.dados.message || "Não foi possível cancelar.");
@@ -323,12 +373,13 @@
         medida = setTimeout(() => { if (aberto) ajustarAltura($("bkpEmpresas")); }, 150);
     });
 
-    // Backup sendo baixado (iniciado antes, nesta sessão): abre o painel direto para acompanhar
+    // Backup em andamento (pedido antes, nesta sessão): abre o painel direto para acompanhar e baixar
     chamar(URL_.situacao).then((r) => {
-        if (r.ok && r.dados && r.dados.situacao === "executando" && !aberto && !escolha.hidden) {
+        if (r.ok && r.dados && ["gerando", "pronto", "baixando"].includes(r.dados.situacao) && !aberto && !escolha.hidden) {
             mostrarPainel(true);
             estado = r.dados;
             desenhar();
+            baixarQuandoPronto();
             temporizador = setTimeout(atualizarTela, INTERVALO_MS);
         }
     });

@@ -41,7 +41,7 @@ $lista = fn(string $id, string $titulo, string $botao, string $colunaValor, stri
 
 <div class="content tela" data-modo="<?= esc($method) ?>" data-id="<?= esc($id ?? '') ?>" data-copiar="<?= (int) ($copiar ?? 0) ?>"
     <?= bloqueio_permissao('393.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('393.02', 'data-aviso-copiar') ?> <?= bloqueio_permissao('393.04', 'data-aviso-excluir') ?>
-    <?= bloqueio_permissao('393.03', 'data-aviso-ativar') ?> <?= bloqueio_permissao('393.03', 'data-aviso-inativar') ?>>
+    <?= bloqueio_permissao('393.03', 'data-aviso-ativar') ?> <?= bloqueio_permissao('393.03', 'data-aviso-inativar') ?> <?= bloqueio_permissao('393.06', 'data-aviso-dashboard') ?>>
     <div class="container-fluid">
         <form id="form-cadastro" novalidate onsubmit="return false">
             <div class="card">
