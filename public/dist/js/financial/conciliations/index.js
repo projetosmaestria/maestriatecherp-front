@@ -9,11 +9,13 @@ import { criarGradeLancamentos } from "./utils/lancamentos.js";
 import { ligarAcoes, confirmarLinhas, abrirLinha } from "./utils/acoes.js";
 import { abrirRegras } from "./utils/regras.js";
 import { criarAbaSaldos } from "./utils/saldos.js";
+import { criarPrevias } from "./utils/previa.js";
 
 /*
  * Financeiro > Conciliação bancária: abas Extrato do banco (OFX e Open Finance), Lançamentos da conta e Saldos (banco x
  * sistema dia a dia, utils/saldos.js, sem filtro avançado), sempre por conta
- * e período. As sugestões vêm prontas da API (gravadas na linha); a confirmação em lote é tudo ou nada. Links do Log de
+ * e período. Clique na linha (ou no cartão, no celular) abre a prévia do registro (utils/previa.js); duplo clique ou Enter abre
+ * o detalhe. As sugestões vêm prontas da API (gravadas na linha); a confirmação em lote é tudo ou nada. Links do Log de
  * usuário: ?linha=, ?lancamento=, ?regra=, ?saldo=.
  * Continuar de onde parou: filtros, aba e conta ficam no localStorage por empresa e usuário (data-chave-filtros da .tela),
  * e cada conta guarda o próprio período, situação e página do extrato ("conciliacao_por_conta"). Conta sem nada guardado
@@ -123,6 +125,8 @@ function trocarAba(aba) {
     $("#area_saldos").toggleClass("d-none", estado.aba !== "saldos");
     salvarFiltros();
     montarGrade(estado.aba);
+    // Prévia do registro (utils/previa.js): uma por aba; trocar de aba fecha a da outra
+    if (estado.previas) estado.previas.aba(estado.aba);
 }
 
 /** "hoje às 16:30" / "amanhã às 00:00" / "em 15/11 às 08:00" a partir do ISO com fuso que a API devolve. */
@@ -303,6 +307,7 @@ function montarGrade(aba) {
 export async function aposGravar() {
     const t = estado.tabelas[estado.aba];
     if (t) { t.column(0).checkboxes.deselectAll(); t.ajax.reload(null, false); }
+    if (estado.previas) estado.previas.atualizar();
     await carregarContas($("#filtro_conta").val());
 }
 
@@ -426,6 +431,7 @@ $(async function () {
     estado.colunas.lancamentos = el;
     estado.colunas.saldos = es;
     ligarAcoes({ estado, recarregar: aposGravar, recalcular: recalcularSugestoes, contaAtual });
+    estado.previas = criarPrevias(estado);
     const link = new URLSearchParams(location.search);
     // Continuar de onde parou: sem filtros guardados (primeira vez) a conta abre no período das pendências; com eles, volta
     // também à página do extrato em que o usuário estava

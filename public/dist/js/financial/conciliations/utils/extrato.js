@@ -10,7 +10,7 @@ import { botaoMaisAcoes, moeda, dataBr, escapar } from "../../../helpers/acoes_r
  * vínculo das conciliadas. As ações ficam em utils/acoes.js (cliques com data-conc / data-conc-acao).
  */
 
-const ACOES = { L: "Lançamento já existente", J: "Já conciliado no SAX", T: "Baixa de título", N: "Título novo", D: "Lançamento direto (regra)", P: "Conta a pagar da regra", X: "Transferência" };
+export const ACOES = { L: "Lançamento já existente", J: "Já conciliado no SAX", T: "Baixa de título", N: "Título novo", D: "Lançamento direto (regra)", P: "Conta a pagar da regra", X: "Transferência" };
 const NIVEL = { S: "Sugerida", V: "Revisar" };
 
 /** Menu "Mais ações": [acao, ícone, texto, permissão (data-aviso-*)]; sem a permissão o item mostra o aviso. */
@@ -71,6 +71,11 @@ export function sugestaoHtml(l) {
 
 /** Botão principal da linha + menu. */
 export function acoesLinha(l, { grande = false } = {}) {
+    return `<div class="btn-group">${botaoPrincipal(l, { grande })}${botaoMaisAcoes(menu(itensLinha(l), l.codigo))}</div>`;
+}
+
+/** Botão principal da linha (Confirmar, Revisar, Lançar, Buscar/Novo, Considerar ou Ver), também no rodapé da prévia. */
+export function botaoPrincipal(l, { grande = false } = {}) {
     const tam = grande ? "" : "btn-sm";
     let principal = "";
     const sem = avisoPermissao("conciliar");
@@ -81,7 +86,7 @@ export function acoesLinha(l, { grande = false } = {}) {
     else if (l.sugestao.tipo === "R") principal = `<button type="button" class="btn ${tam} btn-success btn-confirmar" ${atr("confirmar")}>Lançar</button>`;
     else if (l.sugestao.nivel === "S" && !Number(l.sugestao.diferenca)) principal = `<button type="button" class="btn ${tam} btn-success btn-confirmar" ${atr("confirmar")}>Confirmar</button>`;
     else principal = `<button type="button" class="btn ${tam} btn-warning btn-confirmar" ${atr("confirmar")}>Revisar</button>`;
-    return `<div class="btn-group">${principal}${botaoMaisAcoes(menu(itensLinha(l), l.codigo))}</div>`;
+    return principal;
 }
 
 const valorHtml = (l) => `<span class="grid-numero font-weight-bold conc-valor ${l.tipo}">${l.tipo === "D" ? "−" : "+"}${moeda(l.valor)}</span>`;
@@ -136,7 +141,7 @@ export function criarGradeExtrato({ container, colunas, getFiltros, aoCarregar }
     return { tabela, ordenacao };
 }
 
-/** Cartões do celular (mesma página da grade), com marcar, valor, sugestão e o botão principal grande. */
+/** Cartões do celular (mesma página da grade), com marcar, valor, sugestão e o botão principal grande; tocar no cartão abre a prévia. */
 export function desenharCards(container, linhas, tabela) {
     const $c = $(container);
     if (!linhas.length) { $c.html('<p class="text-muted text-center my-4">Nenhuma linha com esses filtros.</p>'); return; }
@@ -144,10 +149,10 @@ export function desenharCards(container, linhas, tabela) {
     $c.html(linhas.map((l) => `
         <div class="conc-card ${l.situacao}">
             <div class="cc-topo">
-                <label class="d-flex align-items-start mb-0" style="gap:.5rem">
+                <div class="d-flex align-items-start" style="gap:.5rem">
                     <input type="checkbox" class="cc-marcar mt-1" data-codigo="${l.codigo}" aria-label="Marcar a linha">
                     <span><span class="grid-subtitulo">${dataBr(l.data)}</span><br><span class="grid-titulo">${escapar(l.descricao)}</span></span>
-                </label>
+                </div>
                 <span class="cc-valor conc-valor ${l.tipo}">${l.tipo === "D" ? "−" : "+"}${moeda(l.valor)}</span>
             </div>
             <div class="mt-2">${sugestaoHtml(l)}</div>

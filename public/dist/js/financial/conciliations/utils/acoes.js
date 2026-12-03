@@ -18,7 +18,7 @@ import { criarEditorRateio } from "../../rateio/rateio.js";
 let ctx = null;
 const titulos = (l) => (l.tipo === "C" ? { pr: "R", nome: "a receber", pessoa: "Cliente", endpointPessoa: "/cliente/" } : { pr: "P", nome: "a pagar", pessoa: "Fornecedor", endpointPessoa: "/fornecedor/" });
 const hoje = () => new Date().toLocaleDateString("en-CA");
-const PERMISSAO_BOTAO = { detalhes: "detalhes", origem: "origem", vinculo: "", historico: "", historico_lanc: "" };
+const PERMISSAO_BOTAO = { detalhes: "detalhes", origem: "origem", vinculo: "", historico: "", historico_lanc: "", usar_par: "conciliar" };
 
 // Modais empilhados (busca aberta por cima de um formulário): cada um acima do anterior
 if (!window.__concModais) {
@@ -803,43 +803,56 @@ function abrirTitulo(l) {
 const selecionadas = () => ctx.estado.tabelas.extrato.column(0).checkboxes.selected().toArray().map(Number).map((i) => ctx.estado.linhas.get(i)).filter(Boolean);
 const selecionadosLanc = () => ctx.estado.tabelas.lancamentos.column(0).checkboxes.selected().toArray().map(Number);
 
+/**
+ * Executa uma ação da linha do extrato ou do lançamento (menu "Mais ações", botões da grid e da prévia). `el` é o botão
+ * clicado (para ações que levam dados no próprio botão, como "Usar" de um par da prévia).
+ */
+export function executarAcao(acao, codigo, el = null) {
+    const perm = PERMISSAO_BOTAO[acao];
+    const aviso = perm ? avisoPermissao(perm) : "";
+    if (aviso) return Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso });
+    // Da página da grade ou, se não estiver nela, o que a prévia carregou
+    const extra = ctx.estado.previaRegistros || { linhas: new Map(), lancamentos: new Map() };
+    const l = ctx.estado.linhas.get(codigo) || extra.linhas.get(codigo);
+    const mv = ctx.estado.lancamentos.get(codigo) || extra.lancamentos.get(codigo);
+    switch (acao) {
+        case "confirmar": return l && (l.sugestao ? confirmarLinhas([l]) : buscarPar(l));
+        case "buscar": return l && buscarPar(l);
+        case "buscar_lancamento": return l && buscarLancamento(l);
+        case "novo": return l && abrirNovo(l);
+        case "dividir": return l && abrirDividir(l);
+        case "transferencia": return l && abrirTransferencia(l);
+        case "criar_regra": return l && abrirRegras({ nova: { descricao: String(l.descricao || "").replace(/[\d./-]{5,}/g, "").trim().slice(0, 50), tipoLinha: l.tipo, conta: ctx.contaAtual().codigo }, aoMudar: () => ctx.recalcular() });
+        case "ignorar": return l && ignorar([l]);
+        case "reconsiderar": return l && reconsiderar([l]);
+        case "rejeitar": return l && gravar("/conciliacao_bancaria/sugestao", { conta: ctx.contaAtual().codigo, linha: l.codigo, tipo: null, rejeitar: true }, "Não foi possível").then((g) => g && ctx.recarregar());
+        case "automatico": return l && gravar("/conciliacao_bancaria/sugestao", { conta: ctx.contaAtual().codigo, linha: l.codigo, tipo: null }, "Não foi possível").then((g) => g && ctx.recarregar());
+        case "vinculo": return l && abrirLinha(l);
+        case "desfazer": return l && desfazer([l]);
+        case "historico": return historico("cad_extratobanco_linhas", codigo, `Histórico da linha ${codigo} do extrato`);
+        case "conciliar_lanc": return conciliarLancamentos([codigo]);
+        case "desconciliar_lanc": return desconciliarLancamentos([codigo]);
+        case "detalhes": return detalhes(codigo);
+        case "origem": return origem(codigo);
+        case "documento": return mv && alterarDocumento(mv);
+        case "plano": return mv && alterarPlano(mv);
+        case "excluir_lanc": return mv && excluirLancamento(mv);
+        case "historico_lanc": return historico("mv_conta", codigo, `Histórico do lançamento ${codigo}`);
+        case "abrir_titulo": return mv && abrirTitulo(mv);
+        case "abrir_linha": return l && abrirLinha(l);
+        case "usar_par": {
+            const d = $(el).data();
+            return l && usarEscolha(l, { tipo: d.tipo, id: Number(d.id), devido: d.devido === undefined ? undefined : Number(d.devido), rotulo: String(d.rotulo || "") });
+        }
+        default: return undefined;
+    }
+}
+
 export function ligarAcoes(opcoes) {
     ctx = opcoes;
     $(document).on("click", "[data-conc], [data-conc-acao]", function (e) {
         e.preventDefault();
-        const acao = $(this).data("conc") || $(this).data("conc-acao");
-        const codigo = Number($(this).data("codigo"));
-        const perm = PERMISSAO_BOTAO[acao];
-        const aviso = perm ? avisoPermissao(perm) : "";
-        if (aviso) return Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso });
-        const l = ctx.estado.linhas.get(codigo);
-        const mv = ctx.estado.lancamentos.get(codigo);
-        switch (acao) {
-            case "confirmar": return l && (l.sugestao ? confirmarLinhas([l]) : buscarPar(l));
-            case "buscar": return l && buscarPar(l);
-            case "buscar_lancamento": return l && buscarLancamento(l);
-            case "novo": return l && abrirNovo(l);
-            case "dividir": return l && abrirDividir(l);
-            case "transferencia": return l && abrirTransferencia(l);
-            case "criar_regra": return l && abrirRegras({ nova: { descricao: String(l.descricao || "").replace(/[\d./-]{5,}/g, "").trim().slice(0, 50), tipoLinha: l.tipo, conta: ctx.contaAtual().codigo }, aoMudar: () => ctx.recalcular() });
-            case "ignorar": return l && ignorar([l]);
-            case "reconsiderar": return l && reconsiderar([l]);
-            case "rejeitar": return l && gravar("/conciliacao_bancaria/sugestao", { conta: ctx.contaAtual().codigo, linha: l.codigo, tipo: null, rejeitar: true }, "Não foi possível").then((g) => g && ctx.recarregar());
-            case "automatico": return l && gravar("/conciliacao_bancaria/sugestao", { conta: ctx.contaAtual().codigo, linha: l.codigo, tipo: null }, "Não foi possível").then((g) => g && ctx.recarregar());
-            case "vinculo": return l && abrirLinha(l);
-            case "desfazer": return l && desfazer([l]);
-            case "historico": return historico("cad_extratobanco_linhas", codigo, `Histórico da linha ${codigo} do extrato`);
-            case "conciliar_lanc": return conciliarLancamentos([codigo]);
-            case "desconciliar_lanc": return desconciliarLancamentos([codigo]);
-            case "detalhes": return detalhes(codigo);
-            case "origem": return origem(codigo);
-            case "documento": return mv && alterarDocumento(mv);
-            case "plano": return mv && alterarPlano(mv);
-            case "excluir_lanc": return mv && excluirLancamento(mv);
-            case "historico_lanc": return historico("mv_conta", codigo, `Histórico do lançamento ${codigo}`);
-            case "abrir_titulo": return mv && abrirTitulo(mv);
-            default: return undefined;
-        }
+        return executarAcao($(this).data("conc") || $(this).data("conc-acao"), Number($(this).data("codigo")), this);
     });
 
     $("#btnIgnorarSelecionadas").on("click", () => {
