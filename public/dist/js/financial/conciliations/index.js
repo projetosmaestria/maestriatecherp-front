@@ -206,6 +206,15 @@ function descrever(total, aba) {
     if (f.texto) partes.push(`"${f.texto}"`);
     if (estado.avancado[aba] && estado.avancado[aba].definicao()) partes.push("filtro avançado");
     $("#resumo_filtros").text(`${Number(total).toLocaleString("pt-BR")} ${nome} · ${partes.filter(Boolean).join(" · ")}`);
+    // Lançamentos conciliados: saldo da conta antes do período e no fim dele (a coluna Saldo acumula a partir dele)
+    const s = estado.saldoLanc;
+    if (aba === "lancamentos" && f.situacao === "conciliados" && s && s.saldo_inicial !== undefined) {
+        const valor = (v) => `<strong class="${v < 0 ? "text-danger" : ""}">${moeda(v)}</strong>`;
+        const dica = (t) => escapar(`${t} — soma dos lançamentos conciliados da conta (entradas menos saídas), pela data da conciliação`);
+        $("#resumo_filtros").append(`<div class="conc-saldo-lanc">
+            <span title="${dica(s.data_saldo_inicial ? `Saldo antes de ${dataBr(s.data_saldo_inicial)}` : "Sem data inicial: o saldo começa do zero")}">Saldo inicial da conta: ${valor(s.saldo_inicial)}</span>
+            <span title="${dica(f.data_final ? `Saldo em ${dataBr(f.data_final)}` : "Saldo no fim do período")}">Saldo final: ${valor(s.saldo_final)}</span></div>`);
+    }
 }
 
 export function atualizarSelecao() {
@@ -277,7 +286,10 @@ function montarGrade(aba) {
     } else {
         const r = criarGradeLancamentos({
             container: "#grade_lancamentos", colunas, getFiltros: () => filtros("lancamentos"),
-            aoCarregar: (resposta) => { estado.lancamentos = new Map((resposta.data || []).map((l) => [Number(l.codigo), l])); },
+            aoCarregar: (resposta) => {
+                estado.lancamentos = new Map((resposta.data || []).map((l) => [Number(l.codigo), l]));
+                estado.saldoLanc = resposta.saldo_inicial !== undefined ? { saldo_inicial: resposta.saldo_inicial, saldo_final: resposta.saldo_final, data_saldo_inicial: resposta.data_saldo_inicial } : null;
+            },
         });
         estado.tabelas.lancamentos = r.tabela;
         estado.ordenacao.lancamentos = r.ordenacao;

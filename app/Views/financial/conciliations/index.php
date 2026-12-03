@@ -19,6 +19,9 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
     .conc-saldos strong { color: var(--tn-escuro, #2b3a4a); font-variant-numeric: tabular-nums; font-size: 0.9375rem; }
     .conc-saldos .conc-diferenca.ruim strong { color: var(--tn-erro, #b42318); }
     .conc-saldos .conc-diferenca.boa strong { color: var(--tn-ok, #157f3d); }
+    .conc-saldo-lanc { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-top: 4px; }
+    .conc-saldo-lanc strong { color: var(--tn-escuro, #2b3a4a); font-variant-numeric: tabular-nums; }
+    .conc-saldo-lanc strong.text-danger { color: var(--tn-erro, #b42318) !important; }
     .conc-of { font-size: 0.7812rem; color: var(--tn-texto-2, #5b6b7c); }
     .conc-sug { display: flex; gap: .45rem; align-items: flex-start; }
     .conc-sug .conc-ic { width: 18px; text-align: center; margin-top: 2px; }
@@ -99,8 +102,8 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
         <div class="card tn-card-filtros">
             <div class="card-body pb-2">
                 <ul class="nav nav-tabs conc-abas mb-3" role="tablist">
-                    <li class="nav-item"><a class="nav-link active" href="#" data-aba="extrato" role="tab" aria-selected="true"><i class="fas fa-file-invoice-dollar mr-1"></i> Extrato do banco</a></li>
                     <li class="nav-item"><a class="nav-link" href="#" data-aba="lancamentos" role="tab" aria-selected="false"><i class="fas fa-list mr-1"></i> Lançamentos da conta</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="#" data-aba="extrato" role="tab" aria-selected="true"><i class="fas fa-file-invoice-dollar mr-1"></i> Extrato do banco</a></li>
                     <li class="nav-item"><a class="nav-link" href="#" data-aba="saldos" role="tab" aria-selected="false"><i class="fas fa-balance-scale mr-1"></i> Saldos</a></li>
                 </ul>
                 <form id="filtros-conciliacao" class="tela-filtros" onsubmit="return false" role="search">
