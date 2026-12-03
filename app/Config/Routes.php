@@ -68,6 +68,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Comissões > Gerenciador de comissões (API /comissao_gerenciador)
         $routes->get('commissions', 'Commissions::index');
         $routes->get('commissions/exportar/(:alpha)', 'Commissions::exportar/$1');
+        // Relatórios gerenciais > Comissões (365.01; desktop VENDAS/RelComiss.pas; API /relatorio_comissoes)
+        $routes->get('commission_report', 'Commission_report::index');
+        $routes->get('commission_report/exportar/(:alpha)/(:alpha)', 'Commission_report::exportar/$1/$2');
 
         // Ocorrências de entrega (arquivo OCOREN das transportadoras; API /ocorrencias_entrega)
         $routes->get('delivery_occurrences', 'Delivery_occurrences::index');
