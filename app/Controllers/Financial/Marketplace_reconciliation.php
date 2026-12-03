@@ -124,8 +124,8 @@ class Marketplace_reconciliation extends BaseController
             $colunas = [
                 ['titulo' => 'Liberação', 'largura' => '10%', 'classe' => 'num'],
                 ['titulo' => 'Venda / movimento', 'largura' => '24%'],
-                ['titulo' => 'Título (bruto + desc.)', 'largura' => '12%', 'classe' => 'num'],
-                ['titulo' => 'Tarifas e frete', 'largura' => '11%', 'classe' => 'num'],
+                ['titulo' => 'Título', 'largura' => '12%', 'classe' => 'num'],
+                ['titulo' => 'Tarifas e despesas', 'largura' => '11%', 'classe' => 'num'],
                 ['titulo' => 'Líquido', 'largura' => '10%', 'classe' => 'num'],
                 ['titulo' => 'Pedido no SAX', 'largura' => '15%'],
                 ['titulo' => 'Situação', 'largura' => '18%'],
@@ -143,14 +143,14 @@ class Marketplace_reconciliation extends BaseController
         }
 
         $linhas = [[
-            'Data de liberação', 'Pedido do Mercado Livre', 'Tipo', 'Referência', 'Valor bruto', 'Desconto', 'Valor do título (bruto + desconto)',
-            'Tarifa de venda', 'Frete', 'Parcelamento', 'Impostos', 'Líquido', 'Situação', 'Motivo', 'Pedido no SAX', 'Cliente', 'Títulos', 'Lotes',
+            'Data de liberação', 'Pedido do Mercado Livre', 'Tipo', 'Referência', 'Valor bruto', 'Desconto', 'Valor do título',
+            'Tarifa de venda', 'Frete', 'Parcelamento', 'Impostos', 'Custo de desconto (despesa)', 'Líquido', 'Situação', 'Motivo', 'Pedido no SAX', 'Cliente', 'Títulos', 'Lotes',
         ]];
         foreach ($vendas as $v) {
             $titulos = implode(', ', array_map(fn($t) => ($t->documento ?: $t->id), (array) ($v->titulos ?? [])));
             $linhas[] = [
                 self::data($v->data), $v->numero, $v->tipo_texto, $v->referencia, $v->valor_bruto, $v->desconto, $v->valor_titulo,
-                $v->despesas->comissao ?? 0, $v->despesas->frete ?? 0, $v->despesas->parcelamento ?? 0, $v->despesas->impostos ?? 0, $v->liquido,
+                $v->despesas->comissao ?? 0, $v->despesas->frete ?? 0, $v->despesas->parcelamento ?? 0, $v->despesas->impostos ?? 0, $v->despesas->cupom ?? 0, $v->liquido,
                 self::SITUACOES[$v->situacao] ?? $v->situacao, strip_tags($v->motivo), isset($v->pedido) && $v->pedido ? $v->pedido->id : '',
                 isset($v->pedido) && $v->pedido ? ($v->pedido->cliente_nome ?? '') : '', $titulos, implode(', ', (array) ($v->lotes ?? [])),
             ];

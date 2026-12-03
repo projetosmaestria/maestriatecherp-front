@@ -106,8 +106,8 @@ export async function baixar(ctx, chaves) {
     const ok = await Swal.fire({
         icon: "question", title: `Baixar ${vendas.length} venda(s)?`, confirmButtonText: "Baixar", cancelButtonText: "Cancelar", showCancelButton: true, confirmButtonColor: "#375265",
         html: `<div class="text-left small">
-            <div class="d-flex justify-content-between"><span>Títulos a receber baixados (bruto + desconto)</span><strong>${moeda(total)}</strong></div>
-            <div class="d-flex justify-content-between"><span>Tarifas, frete e parcelamento (títulos a pagar já pagos)</span><strong>−${moeda(despesas)}</strong></div>
+            <div class="d-flex justify-content-between"><span>Títulos a receber baixados</span><strong>${moeda(total)}</strong></div>
+            <div class="d-flex justify-content-between"><span>Tarifas, frete, parcelamento e custo de desconto (títulos a pagar já pagos)</span><strong>−${moeda(despesas)}</strong></div>
             <div class="d-flex justify-content-between border-top mt-1 pt-1"><span>Líquido na conta ${escapar(conta.apelido || "")}</span><strong>${moeda(liquido)}</strong></div>
             <p class="text-muted mt-2 mb-0">Cada título é baixado na data de liberação do dinheiro. Tudo num lote só: se uma venda tiver problema, nenhuma é baixada.</p></div>`,
     });

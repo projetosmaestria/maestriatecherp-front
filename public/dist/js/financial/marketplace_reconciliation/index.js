@@ -201,7 +201,7 @@ function preencherGrid(lista) {
     $("#grid-marketplace").html(`
         <table id="tabela-marketplace" class="table grid-padrao" style="width:100%">
             <thead><tr>
-                <th></th><th>Venda / movimento</th><th class="text-right">Título (bruto + desc.)</th><th class="text-right">Tarifas e frete</th>
+                <th></th><th>Venda / movimento</th><th class="text-right">Título</th><th class="text-right">Tarifas e despesas</th>
                 <th class="text-right">Líquido</th><th>Pedido no SAX</th><th>Situação</th><th class="text-right">Ações</th>
             </tr></thead><tbody></tbody>
         </table>`);
@@ -268,15 +268,16 @@ function desenharPrevia(v) {
     const sec = (titulo, corpo) => `<div class="pd-secao"><h3>${titulo}</h3>${corpo}</div>`;
     const linha = (rotulo, texto) => `<div class="pd-linha"><span>${rotulo}</span><span>${texto}</span></div>`;
     const indicadores = `<div class="pd-indicadores">
-        <div class="pd-indicador"><small>Título (bruto + desconto)</small><strong>${moeda(v.valor_titulo)}</strong></div>
+        <div class="pd-indicador"><small>${v.desconto_como_despesa ? "Título (preço cheio)" : "Título (bruto + desconto)"}</small><strong>${moeda(v.valor_titulo)}</strong></div>
         <div class="pd-indicador ${v.liquido < 0 ? "alerta" : ""}"><small>Líquido no Mercado Pago</small><strong>${moeda(v.liquido)}</strong></div></div>`;
     const despesas = v.numero ? sec("Valores da venda", [
         linha("Valor bruto", moeda(v.valor_bruto)),
-        v.desconto ? linha("Desconto oferecido", moeda(v.desconto)) : "",
+        v.desconto && !v.despesas.cupom ? linha("Desconto oferecido", moeda(v.desconto)) : "",
         linha("Tarifa de venda", v.despesas.comissao ? `−${moeda(v.despesas.comissao)}` : "—"),
         linha("Custo de envio", v.despesas.frete ? `−${moeda(v.despesas.frete)}` : "—"),
         v.despesas.parcelamento ? linha("Parcelamento sem juros", `−${moeda(v.despesas.parcelamento)}`) : "",
         v.despesas.impostos ? linha("Impostos", `−${moeda(v.despesas.impostos)}`) : "",
+        v.despesas.cupom ? linha("Custo de oferecer desconto", `−${moeda(v.despesas.cupom)}`) : "",
     ].join("")) : "";
     const pedido = v.pedido ? sec("Pedido no SAX", [
         linha("Pedido", escapar(v.pedido.id)), v.pedido.cliente_nome ? linha("Cliente", escapar(v.pedido.cliente_nome)) : "",
