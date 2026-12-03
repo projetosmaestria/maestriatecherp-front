@@ -163,7 +163,8 @@ function extenso(valor) {
     return texto || "zero real";
 }
 
-async function recibo(t) {
+// Exportada: a janela de baixa (financial/baixa/pagar.js) oferece o recibo ao concluir, como o desktop
+export async function recibo(t) {
     let r;
     try { r = await consultar(`/contas_pagar/${encodeURIComponent(t.codigo)}/recibo`); } catch (e) { return avisarErroApi(e, "Não foi possível emitir o recibo"); }
     const e = r.empresa;
