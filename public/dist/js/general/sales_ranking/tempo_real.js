@@ -19,6 +19,8 @@ let tela = null;
 let ultimo = null;
 let relogio = null;
 let carregando = false;
+// Filtro trocado enquanto o ranking carregava: consulta de novo ao terminar (senão a tela ficaria com os filtros antigos)
+let pendente = false;
 
 const lerFiltros = () => ({
     periodo: $("#filtro_periodo").val(), agrupar: $("#filtro_agrupar").val(),
@@ -162,7 +164,10 @@ function situacao(r) {
 }
 
 async function atualizar(forcar = true) {
-    if (carregando) return;
+    if (carregando) {
+        pendente = true;
+        return;
+    }
     carregando = true;
     const f = lerFiltros();
     guardar();
@@ -172,6 +177,11 @@ async function atualizar(forcar = true) {
     const r = await consultarApi("/ranqueamento_vendas/tempo_real", { ...f, ...(forcar ? { atualizar: 1 } : {}) });
     $b.prop("disabled", false);
     carregando = false;
+    if (pendente) {
+        pendente = false;
+        atualizar(forcar);
+        return;
+    }
     if (!r.ok) {
         // Na TV um erro passageiro não apaga o ranking: avisa e tenta de novo no próximo ciclo
         if (!ultimo) $("#linhas_ranking").html("");
