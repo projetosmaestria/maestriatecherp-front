@@ -1679,6 +1679,7 @@
 				"\App\Controllers\Financial\Cash_summary",
 				"\App\Controllers\Financial\Cash_movement",
 				"\App\Controllers\Financial\Cash_flow",
+				"\App\Controllers\Financial\Account_transfers",
 				"\App\Controllers\Financial\Conciliations",
 				"\App\Controllers\Financial\Card_reconciliation",
 				"\App\Controllers\Financial\Marketplace_reconciliation",
@@ -1792,6 +1793,12 @@
 						<a <?= bloqueio_permissao('150.01') ?> href="<?= base_url('financial/cash_flow') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Cash_flow") ? 'active' : '' ?>">
 							<i class="fas fa-water nav-icon"></i>
 							<p>Fluxo de caixa</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('125.01') ?> href="<?= base_url('financial/account_transfers') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Account_transfers") ? 'active' : '' ?>">
+							<i class="fas fa-exchange-alt nav-icon"></i>
+							<p>Transferência entre contas</p>
 						</a>
 					</li>
 					<li class="nav-item">

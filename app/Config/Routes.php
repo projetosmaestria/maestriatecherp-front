@@ -819,6 +819,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('cash_summary/tipo_recebimento', 'Cash_summary::tipo_recebimento');
         $routes->get('cash_movement', 'Cash_movement::index');
 
+        // Transferência entre contas (125.01): tela e recibo em PDF
+        $routes->get('account_transfers', 'Account_transfers::index');
+        $routes->get('account_transfers/recibo', 'Account_transfers::recibo');
+
         // DRE Gerencial (149.01): tela e exportação XLSX/CSV/PDF calculadas na API
         $routes->get('dre', 'Dre::index');
         $routes->get('dre/exportar/(:alpha)', 'Dre::exportar/$1');
