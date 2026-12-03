@@ -15,7 +15,11 @@ function escapar(texto) {
 
 function colunaAcoes(m) {
     const base = window.base_url || "";
-    return `<a href="${base}/sales/mdfe/view/${m.codigo}" class="btn btn-sm btn-light border">Ver</a>`;
+    const ver = `<a href="${base}/sales/mdfe/view/${m.codigo}" class="btn btn-sm btn-light border">Ver</a>`;
+    // Alterar: só o MDF-e não transmitido ou rejeitado, sem protocolo (a mesma regra da exclusão)
+    return m.pode_excluir
+        ? `<div class="btn-group">${ver}<a href="${base}/sales/mdfe/edit/${m.codigo}" class="btn btn-sm btn-light border" title="Alterar" aria-label="Alterar o MDF-e ${escapar(m.numero)}"><i class="fas fa-pen"></i></a></div>`
+        : ver;
 }
 
 /** Selo da situação; MDF-e encerrado e depois cancelado mostra os dois. */

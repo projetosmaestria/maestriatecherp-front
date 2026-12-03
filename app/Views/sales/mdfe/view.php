@@ -14,6 +14,7 @@
                     <button <?= bloqueio_permissao('033.20') ?> type="button" class="btn btn-outline-secondary" id="btn_xml"><i class="fas fa-file-code mr-1"></i> Baixar XML</button>
                     <button <?= bloqueio_permissao('033.20') ?> type="button" class="btn btn-outline-secondary d-none" id="btn_xml_cancelamento"><i class="fas fa-file-excel mr-1"></i> XML do cancelamento</button>
                 </div>
+                <a <?= bloqueio_permissao('033.01') ?> href="<?= base_url('sales/mdfe/edit/' . $id) ?>" class="btn btn-outline-primary d-none" id="btn_alterar"><i class="fas fa-pen mr-1"></i> Alterar</a>
                 <?php if ($pode_excluir): ?>
                     <button type="button" class="btn btn-outline-danger d-none" id="btn_excluir"><i class="fas fa-trash-alt mr-1"></i> Excluir</button>
                 <?php endif ?>
@@ -30,7 +31,7 @@
         </div>
         <div class="alert alert-light border small" role="note">
             <i class="fas fa-info-circle text-info mr-1"></i>
-            Transmitir, consultar a situação, cancelar, encerrar e imprimir o DAMDFE continuam no SAX desktop (Gerenciador de Documentos Fiscais - MDF-e).
+            Transmitir, consultar a situação, cancelar, encerrar e imprimir o DAMDFE continuam no SAX desktop (Gerenciador de Documentos Fiscais - MDF-e). Alterar só o MDF-e não transmitido ou rejeitado.
         </div>
 
         <div class="row">
