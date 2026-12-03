@@ -114,6 +114,8 @@ function GetEmpresaIdData(response) {
     SetEmpresaDecimal(response.codigo);
     // Transações da empresa (e a padrão, que esconde o campo); recalcula os impostos ao terminar
     carregarTransacoes();
+    // Projeto/atividade obrigatórios conforme a empresa (general/sales/formulario_venda.js)
+    if (typeof window.aoTrocarEmpresaVenda === "function") window.aoTrocarEmpresaVenda(response.codigo);
   } else {
     $("#filial_id").val("");
     $("#filial").text("");
@@ -449,9 +451,14 @@ function getEstoque() {
   $("#modal-setEstoque").modal("show");
 
   $("#datatable-dt_setEstoque").DataTable().destroy();
-  var dt_setEstoque = datatable_sector(true, "#datatable-dt_setEstoque");
+  // Setores só da empresa do registro com o parâmetro SETOR_ESTOQU_FILIAL_SELECIONADA (sem a 050.08); senão, de todas as
+  // empresas liberadas, como o desktop (regras lidas por general/sales/formulario_venda.js)
+  var dt_setEstoque = datatable_sector(true, "#datatable-dt_setEstoque", {
+    filial: () => (window.regrasFormularioVenda && window.regrasFormularioVenda.setor_da_empresa ? $("#filial_id").val() : ""),
+  });
 
-  $("#datatable-dt_setEstoque tbody").on("click", "tr", function () {
+  $("#datatable-dt_setEstoque tbody").off("click").on("click", "tr", function () {
+    if ($(this).find("td.dataTables_empty").length) return;
     let setorCodigo = this.childNodes[0].innerText.trim();
     let setorNome = this.childNodes[2].innerText.trim();
 
@@ -826,6 +833,9 @@ function SalvarValidaCampos() {
   exigir("#cliente_id", "#cliente", "Cliente");
   exigir("#vendedor_id", "#vendedor", "Vendedor");
   exigir("#setor_id", "#setor", "Setor de estoque");
+  // Projeto e atividade obrigatórios no orçamento pelos parâmetros da empresa (marca * ligada por formulario_venda.js)
+  if (!$("#projeto_obrigatorio").hasClass("d-none")) exigir("#projeto_id", "#projeto", "Projeto");
+  if (!$("#atividade_obrigatoria").hasClass("d-none")) exigir("#atividade_id", "#atividade", "Atividade do projeto");
   // Ordem de serviço pode ser salva sem pagamento (definido ao finalizar)
   // OS não tem forma de pagamento; o contrato usa a periodicidade (as parcelas vêm da vigência)
   if (!["3", "4"].includes($("#tipo_venda").val())) exigir("#forma_pagamento_id", "#forma_pagamento", "Forma de pagamento");
@@ -1203,6 +1213,9 @@ async function Salvar(situacao = "EA") {
       contato: $("#contato").val(),
       setor_id: $("#setor_id").val(),
       centro_custo_id: $("#centro_custo_id").val(),
+      // Projeto e atividade (general/sales/formulario_venda.js; ausentes no formulário do celular = não mexe)
+      projeto_id: $("#projeto_id").val(),
+      atividade_id: $("#atividade_id").val(),
       tabela_id: $("#tabela_id").val(),
       tipo_pedido_id: $("#tipo_pedido_id").val() || 0,
       forma_pagamento_id: $("#forma_pagamento_id").val(),

@@ -371,6 +371,15 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                                 <div class="col-12 col-md-6 col-xl-4 parametro_campo" id="campo_centro_custo">
                                     <?php $campoBusca('centro_custo', 'Centro de custo', $venda->centro_custo->codigo ?? '', $venda->centro_custo->nome ?? '', ['abre_busca' => true]) ?>
                                 </div>
+                                <?php /* Projeto e atividade: só com o módulo Projetos liberado (GET /pedidos_venda/parametros, projeto_ativo), ou quando o registro já tem projeto; obrigatórios no orçamento pelos parâmetros da empresa */ ?>
+                                <?php $temProjeto = !empty($venda->projeto) && is_object($venda->projeto); ?>
+                                <div class="col-12 col-md-6 col-xl-4<?= $temProjeto ? '' : ' d-none' ?>" id="campo_projeto">
+                                    <?php $campoBusca('projeto', 'Projeto', $temProjeto ? $venda->projeto->codigo : '', $temProjeto ? $venda->projeto->codigo . ' - ' . $venda->projeto->descricao : '', ['abre_busca' => true, 'rotulo_extra' => ' <span class="text-danger d-none" id="projeto_obrigatorio">*</span>']) ?>
+                                </div>
+                                <?php $temAtividade = !empty($venda->atividade) && is_object($venda->atividade); ?>
+                                <div class="col-12 col-md-6 col-xl-4<?= $temProjeto ? '' : ' d-none' ?>" id="campo_atividade">
+                                    <?php $campoBusca('atividade', 'Atividade do projeto', $temAtividade ? $venda->atividade->codigo : '', $temAtividade ? $venda->atividade->codigo . ' - ' . $venda->atividade->descricao : '', ['abre_busca' => true, 'rotulo_extra' => ' <span class="text-danger d-none" id="atividade_obrigatoria">*</span>']) ?>
+                                </div>
                                 <div class="col-12 col-md-6 col-xl-4 parametro_campo" id="campo_tipo_pedido">
                                     <?php $campoBusca('tipo_pedido', 'Tipo de pedido', $venda->tipo_pedido->codigo ?? '', $venda->tipo_pedido->tipo ?? '', ['abre_busca' => true]) ?>
                                 </div>
