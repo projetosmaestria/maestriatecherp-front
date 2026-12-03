@@ -110,6 +110,7 @@
                 <div class="mkt-barra-selecao d-none" id="barra_selecao" role="region" aria-label="Ações nas vendas selecionadas">
                     <span class="resumo" id="resumo_selecao"></span>
                     <button type="button" class="btn btn-outline-secondary" id="btnIgnorarSel" <?= bloqueio_permissao('465.02') ?>><i class="fas fa-eye-slash mr-1"></i> <span>Ignorar</span></button>
+                    <button type="button" class="btn btn-outline-secondary" id="btnDevolucaoSel" <?= bloqueio_permissao('465.02') ?> title="Lança na conta do Mercado Pago a venda, o reembolso das tarifas e a devolução ao comprador (líquido zero), como no extrato, e liga ao pedido do SAX"><i class="fas fa-undo-alt mr-1"></i> <span>Conciliar devolução</span></button>
                     <button type="button" class="btn btn-outline-secondary" id="btnAvulsoSel" <?= bloqueio_permissao('465.02') ?>><i class="fas fa-receipt mr-1"></i> <span>Lançar avulso</span></button>
                     <button type="button" class="btn btn-primary" id="btnBaixarSel" <?= bloqueio_permissao('465.02') ?>><i class="fas fa-check-double mr-1"></i> <span>Baixar selecionadas</span></button>
                 </div>
