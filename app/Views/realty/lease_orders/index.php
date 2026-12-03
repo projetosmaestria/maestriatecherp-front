@@ -31,7 +31,7 @@
 </div>
 
 <div class="content tela" <?= bloqueio_permissao('455.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('455.04', 'data-aviso-excluir') ?>
-    <?= bloqueio_permissao('455.06', 'data-aviso-previa') ?> <?= bloqueio_permissao('455.07', 'data-aviso-definitivo') ?> <?= bloqueio_permissao('455.08', 'data-aviso-estornar') ?>
+    <?= bloqueio_permissao('455.06', 'data-aviso-previa') ?> <?= bloqueio_permissao('455.07', 'data-aviso-definitivo') ?> <?= bloqueio_permissao('455.08', 'data-aviso-estornar') ?> <?= bloqueio_permissao('455.05', 'data-aviso-relatorio') ?>
     data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>">
     <div class="container-fluid">
         <div class="card tn-card-filtros">

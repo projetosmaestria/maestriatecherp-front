@@ -26,7 +26,7 @@ $tiposItens = [
 </div>
 
 <div class="content tela" data-modo="<?= esc($method) ?>" <?= bloqueio_permissao('455.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('455.04', 'data-aviso-excluir') ?>
-    <?= bloqueio_permissao('455.06', 'data-aviso-previa') ?> <?= bloqueio_permissao('455.07', 'data-aviso-definitivo') ?> <?= bloqueio_permissao('455.08', 'data-aviso-estornar') ?>>
+    <?= bloqueio_permissao('455.06', 'data-aviso-previa') ?> <?= bloqueio_permissao('455.07', 'data-aviso-definitivo') ?> <?= bloqueio_permissao('455.08', 'data-aviso-estornar') ?> <?= bloqueio_permissao('455.05', 'data-aviso-relatorio') ?>>
     <div class="container-fluid">
         <form id="form-ordem" novalidate onsubmit="return false">
             <?php if (!$inclusao): ?>

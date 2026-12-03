@@ -1260,6 +1260,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('lease_orders/edit/(:num)', 'Lease_orders::edit/$1');
         $routes->get('lease_orders/view/(:num)', 'Lease_orders::view/$1');
         $routes->get('lease_orders/exportar/(:alpha)', 'Lease_orders::exportar/$1');
+        $routes->get('lease_orders/relatorio_movimento/(:num)', 'Lease_orders::relatorioMovimento/$1');
         $routes->get('transfer_orders', 'Transfer_orders::index');
         $routes->get('transfer_orders/create', 'Transfer_orders::create');
         $routes->get('transfer_orders/edit/(:num)', 'Transfer_orders::edit/$1');
