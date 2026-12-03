@@ -824,9 +824,15 @@
 						</a>
 					</li>
 					<li class="nav-item">
-						<a <?= bloqueio_permissao('394.01') ?> href="<?= base_url('general/sales_ranking') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales_ranking") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('394.01') ?> href="<?= base_url('general/sales_ranking') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales_ranking" && ($method ?? '') != 'tempo_real') ? 'active' : '' ?>">
 							<i class="fas fa-trophy nav-icon"></i>
 							<p>Ranqueamento de Vendas</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('394.01') ?> href="<?= base_url('general/sales_ranking/tempo_real') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales_ranking" && ($method ?? '') == 'tempo_real') ? 'active' : '' ?>">
+							<i class="fas fa-tv nav-icon"></i>
+							<p>Ranqueamento em Tempo Real</p>
 						</a>
 					</li>
 					<li class="nav-item">

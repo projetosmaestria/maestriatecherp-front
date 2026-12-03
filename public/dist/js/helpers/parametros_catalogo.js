@@ -18,6 +18,16 @@ function opcoesDe(c, valores) {
     return (c.opcoesPor.valores || {})[String((valores || {})[c.opcoesPor.campo] ?? "")] || c.opcoes;
 }
 
+// Listas de vários valores: tipo → texto quando nada está escolhido
+const MULTIPLOS = { status_lista: "Todos os status", transacoes_ranque: "Todas as transações de venda" };
+
+// Ordena os valores de uma lista múltipla: números (status) ou "empresa-transação"
+const ordenarMultiplo = (v) => [...v].sort((a, b) => {
+    const [a1, a2] = String(a).split("-").map(Number);
+    const [b1, b2] = String(b).split("-").map(Number);
+    return a1 - b1 || (a2 || 0) - (b2 || 0);
+});
+
 function controle(nivel, c, valor, valores) {
     const id = `${nivel}_${c.chave}`;
     const attrs = `id="${id}" data-chave="${c.chave}"${c.opcoesPor ? ` data-depende="${escapar(c.opcoesPor.campo)}"` : ""}`;
@@ -31,9 +41,10 @@ function controle(nivel, c, valor, valores) {
     // "etiqueta_modelo": modelos de etiqueta de faturamento vindos da API em `opcoes` (0 = o modelo padrão)
     const comLista = ["transacao", "etiqueta_modelo"].includes(c.tipo) && c.opcoes;
     // "status_lista": vários status (códigos separados por vírgula; vazio = todos), opções vindas da API
-    if (c.tipo === "status_lista") {
+    // "transacoes_ranque": várias transações "empresa-transação" (vazio = todas as de venda), opções vindas da API
+    if (MULTIPLOS[c.tipo]) {
         const escolhidos = String(valor ?? "").split(",").filter(Boolean);
-        return `<select multiple class="form-control campo-parametro campo-parametro-multiplo" ${attrs} aria-label="${escapar(c.rotulo)}" data-placeholder="Todos os status">
+        return `<select multiple class="form-control campo-parametro campo-parametro-multiplo" ${attrs} aria-label="${escapar(c.rotulo)}" data-placeholder="${escapar(MULTIPLOS[c.tipo])}">
             ${Object.entries(c.opcoes || {}).map(([v, t]) => `<option value="${escapar(v)}" ${escolhidos.includes(String(v)) ? "selected" : ""}>${escapar(t)}</option>`).join("")}
         </select>`;
     }
@@ -83,7 +94,7 @@ export function criarEditorParametros({ container, nivel, busca = null, vazio = 
                     </div>`).join("")}
                 </div>
             </div>`).join("") || '<p class="text-muted">Nenhum parâmetro neste nível.</p>');
-        if ($.fn.select2) $c.find(".campo-parametro-multiplo").select2({ width: "100%", placeholder: "Todos os status", allowClear: true });
+        if ($.fn.select2) $c.find(".campo-parametro-multiplo").each(function () { $(this).select2({ theme: "bootstrap4", width: "100%", placeholder: $(this).data("placeholder"), allowClear: true }); });
         filtrar();
     }
 
@@ -104,9 +115,9 @@ export function criarEditorParametros({ container, nivel, busca = null, vazio = 
     $c.on("change input", ".campo-parametro", function () {
         const chave = $(this).data("chave");
         const v = $(this).val();
-        // Lista de vários valores (status): códigos em ordem, separados por vírgula
+        // Lista de vários valores (status, transações): códigos em ordem, separados por vírgula
         atual[chave] = this.type === "checkbox" ? (this.checked ? "S" : "N")
-            : Array.isArray(v) ? v.map(Number).sort((a, b) => a - b).join(",") : v;
+            : Array.isArray(v) ? ordenarMultiplo(v).join(",") : v;
         if (this.type === "checkbox") $(this).next("label").text(this.checked ? "Sim" : "Não");
         // Mesmo parâmetro em mais de um assunto: os outros campos acompanham
         $c.find(`.campo-parametro[data-chave="${chave}"]`).not(this).each(function () {
