@@ -599,3 +599,15 @@ body.tela-nova .novidade-print-nome { white-space: nowrap; overflow: hidden; tex
 body.tela-nova .novidade-print-info { color: var(--tn-medio); font-size: .78rem; }
 body.tela-nova .novidade-print-acoes { padding: .4rem .6rem .6rem; }
 body.tela-nova .card.novidade-arrastando { outline: 2px dashed var(--tn-principal); outline-offset: -6px; }
+
+/* Barra de totais das listagens financeiras (dist/js/helpers/totais_grade.js): registros, total filtrado e selecionados */
+body.tela-nova .barra-totais { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; align-items: flex-end; padding: .6rem .9rem; margin-top: .75rem; border: 1px solid var(--tn-borda-suave); border-radius: var(--tn-raio); background: var(--tn-fundo); }
+body.tela-nova .barra-totais:empty { display: none; }
+body.tela-nova .barra-totais .bt-item { display: flex; flex-direction: column; min-width: 0; }
+body.tela-nova .barra-totais .bt-rotulo { color: var(--tn-medio); font-size: .75rem; white-space: nowrap; }
+body.tela-nova .barra-totais .bt-valor { color: var(--tn-texto); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+body.tela-nova .barra-totais .bt-destaque .bt-valor { color: var(--tn-principal); }
+@media (max-width: 575.98px) {
+    body.tela-nova .barra-totais { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem .75rem; }
+    body.tela-nova .barra-totais .bt-item:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}

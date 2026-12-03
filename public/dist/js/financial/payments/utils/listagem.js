@@ -162,9 +162,8 @@ function params(getFiltros, extras) {
  * Grade com as colunas escolhidas (metadados de GET /grid_preferencia/contas_pagar, na ordem).
  * Devolve { tabela, ordenacao } — ordenacao: índice da coluna -> campo de ordenação da API.
  */
-function criarGrade({ getFiltros, aoCarregar, colunas }) {
+function criarGrade({ getFiltros, aoCarregar, aoResponder, colunas }) {
     $("#datatable-list-pagamentos").html(htmlTabela(colunas));
-    const selecionavel = $(".tela").data("pode-excluir") !== 0;
     const ordenacao = {};
     colunas.forEach((c, i) => { if (c.ordem) ordenacao[i + 1] = c.ordem; });
     const ultima = colunas.length + 1;
@@ -183,7 +182,7 @@ function criarGrade({ getFiltros, aoCarregar, colunas }) {
         language: IDIOMA_DATATABLE,
         sDom: "rt<'d-flex flex-wrap justify-content-between align-items-center mt-2'<'d-flex align-items-center'li>p>",
         columnDefs: [
-            { targets: 0, orderable: false, checkboxes: { selectRow: true }, visible: selecionavel, responsivePriority: 4 },
+            { targets: 0, orderable: false, checkboxes: { selectRow: true }, responsivePriority: 4 },
             ...colunas.map((c, i) => ({
                 targets: i + 1,
                 orderable: !!c.ordem,
@@ -206,6 +205,7 @@ function criarGrade({ getFiltros, aoCarregar, colunas }) {
                     const total = resposta && resposta.total ? parseInt(resposta.total, 10) : 0;
                     mostrarAviso(resposta);
                     if (resposta && resposta.nome_exibido) nomeExibido = resposta.nome_exibido;
+                    if (aoResponder) aoResponder(resposta);
                     callback({
                         draw: dt.draw,
                         recordsTotal: total,
@@ -270,7 +270,7 @@ function mostrarAviso(resposta) {
 }
 
 /** Cards em sequência, ordenados pelo vencimento, com "Carregar mais". */
-function criarCards({ getFiltros, aoCarregar }) {
+function criarCards({ getFiltros, aoCarregar, aoResponder }) {
     const POR_PAGINA = 24;
     let carregados = 0;
     let total = 0;
@@ -295,6 +295,7 @@ function criarCards({ getFiltros, aoCarregar }) {
         }
         total = parseInt(resposta.total, 10) || 0;
         mostrarAviso(resposta);
+        if (aoResponder) aoResponder(resposta);
         const html = resposta.data.map(card).join("");
         if (reiniciar) $("#lista_cards").html(html); else $("#lista_cards").append(html);
         carregados += resposta.data.length;

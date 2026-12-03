@@ -1,4 +1,5 @@
 import { criarGrade, criarCards } from "./utils/listagem.js";
+import { criarTotaisGrade } from "../../helpers/totais_grade.js";
 import { api_get } from "../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
@@ -94,8 +95,13 @@ function mostrarVisao(nova) {
     atualizarBotaoRemover();
 }
 
+// Totais como a barra de status do desktop: registros, total filtrado e quantidade/total/total com acréscimos dos selecionados
+const totais = criarTotaisGrade("#totais_grade");
+
 function atualizarBotaoRemover() {
-    const qtd = visao === "grade" && tabela ? tabela.column(0).checkboxes.selected().count() : 0;
+    const ids = visao === "grade" && tabela ? tabela.column(0).checkboxes.selected().toArray() : [];
+    const qtd = ids.length;
+    totais.desenhar(ids, { selecao: visao === "grade" });
     $("#btnAbrirRemover").prop("disabled", qtd === 0).html(`<i class="fas fa-trash-alt mr-1"></i> Remover${qtd ? ` (${qtd})` : " selecionados"}`);
     $("#btnBaixarSelecionados").prop("disabled", qtd === 0).html(`<i class="fas fa-hand-holding-usd mr-1"></i> Baixar${qtd ? ` (${qtd})` : " selecionados"}`);
 }
@@ -206,11 +212,11 @@ $(async function () {
     // Grade com as colunas escolhidas pelo usuário; recriada quando ele muda as colunas
     const montarGrade = () => {
         if (tabela) tabela.destroy();
-        ({ tabela, ordenacao } = criarGrade({ getFiltros: lerFiltros, aoCarregar: descreverFiltros, colunas: colunasEscolhidas(colunasGrid) }));
+        ({ tabela, ordenacao } = criarGrade({ getFiltros: lerFiltros, aoCarregar: descreverFiltros, aoResponder: totais.lembrar, colunas: colunasEscolhidas(colunasGrid) }));
         tabela.on("select deselect draw", atualizarBotaoRemover);
     };
     montarGrade();
-    cards = criarCards({ getFiltros: lerFiltros, aoCarregar: descreverFiltros });
+    cards = criarCards({ getFiltros: lerFiltros, aoCarregar: (total, lista) => { descreverFiltros(total, lista); atualizarBotaoRemover(); }, aoResponder: totais.lembrar });
     mostrarVisao(ler(CHAVE_VISAO) || "grade");
     $("#btnColunasGrid").on("click", () => abrirSeletorColunas({
         tela: "contas_pagar", estado: colunasGrid,

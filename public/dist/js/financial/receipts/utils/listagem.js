@@ -122,13 +122,12 @@ function mostrarAviso(resposta) {
 
 /**
  * Grade com as colunas escolhidas (metadados de GET /grid_preferencia/contas_receber, na ordem).
- * Devolve { tabela, ordenacao, valores } — ordenacao: índice da coluna -> campo de ordenação da API;
- * valores: código -> valor do título (para o total dos selecionados).
+ * Devolve { tabela, ordenacao } — ordenacao: índice da coluna -> campo de ordenação da API.
+ * aoResponder(resposta): a cada resposta da listagem (barra de totais: helpers/totais_grade.js).
  */
-function criarGrade({ getFiltros, aoCarregar, colunas }) {
+function criarGrade({ getFiltros, aoCarregar, aoResponder, colunas }) {
     $("#datatable-list-recebimentos").html(htmlTabela(colunas));
     const ordenacao = {};
-    const valores = new Map();
     colunas.forEach((c, i) => { if (c.ordem) ordenacao[i + 1] = c.ordem; });
     const ultima = colunas.length + 1;
     const inicial = colunas.findIndex((c) => c.coluna === "vencimento") + 1 || 1;
@@ -170,13 +169,13 @@ function criarGrade({ getFiltros, aoCarregar, colunas }) {
                     mostrarAviso(resposta);
                     if (resposta && resposta.nome_exibido) nomeExibido = resposta.nome_exibido;
                     definirCobrancaRegistrada(resposta && resposta.cobranca_registrada);
-                    lista.forEach((t) => { valores.set(String(t.codigo), { valor: Number(t.valor) || 0, acrescimo: Number(t.acrescimo) || 0 }); lembrar(t); });
+                    lista.forEach(lembrar);
+                    if (aoResponder) aoResponder(resposta);
                     callback({
                         draw: dt.draw,
                         recordsTotal: total,
                         recordsFiltered: total,
                         data: lista.map((t) => [t.codigo, ...colunas.map((c) => desenharCelula(c, t)), colunaAcoes(t)]),
-                        totalPagina: lista.reduce((s, t) => s + (Number(t.valor) || 0), 0),
                     });
                 })
                 .catch((erro) => {
@@ -188,7 +187,7 @@ function criarGrade({ getFiltros, aoCarregar, colunas }) {
     });
     // Resumo pelo desenho da grid: o DataTables descarta respostas antigas quando os filtros mudam rápido
     if (aoCarregar) tabela.on("draw", () => aoCarregar(tabela.page.info().recordsDisplay));
-    return { tabela, ordenacao, valores };
+    return { tabela, ordenacao };
 }
 
 // ---------- Cards ----------
@@ -223,7 +222,7 @@ function card(t) {
 }
 
 /** Cards em sequência, ordenados pelo vencimento, com "Carregar mais". */
-function criarCards({ getFiltros, aoCarregar }) {
+function criarCards({ getFiltros, aoCarregar, aoResponder }) {
     const POR_PAGINA = 24;
     let carregados = 0;
     let total = 0;
@@ -250,6 +249,7 @@ function criarCards({ getFiltros, aoCarregar }) {
         total = parseInt(resposta.total, 10) || 0;
         mostrarAviso(resposta);
         resposta.data.forEach(lembrar);
+        if (aoResponder) aoResponder(resposta);
         const html = resposta.data.map(card).join("");
         if (reiniciar) $("#lista_cards").html(html); else $("#lista_cards").append(html);
         carregados += resposta.data.length;
