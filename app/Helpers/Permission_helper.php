@@ -1285,6 +1285,15 @@ if (!function_exists('permissoes_grupos')) {
                     '02' => ['exportar o relatório de produtos locados', 'Relatórios'],
                 ],
             ],
+            // Vendas > Relatórios gerenciais > Produtos sem movimentação (desktop u_relProdutosSemMovimentacao.pas, que não tinha permissão)
+            '1044' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Relatório Gerencial &gt; 1044 - Relatório de produtos sem movimentação',
+                'objeto' => 'o relatório de produtos sem movimentação',
+                'funcoes' => [
+                    '01' => ['consultar o relatório de produtos sem movimentação', 'Consultar'],
+                    '02' => ['exportar o relatório de produtos sem movimentação', 'Relatórios'],
+                ],
+            ],
             // Vendas > Relatórios gerenciais > Ocorrências da separação (log da aplicação SAX Separação)
             '1017' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Relatório Gerencial &gt; 1017 - Ocorrências da separação',
