@@ -7,7 +7,7 @@
         <header class="tela-cabecalho">
             <div class="tn-titulo">
                 <h1>Gerador de comissões</h1>
-                <p>Calcula de novo as comissões dos faturamentos pelas regras de comissão de hoje: confira a diferença antes de gravar</p>
+                <p id="subtitulo_gerador">Calcula de novo as comissões dos faturamentos pelas regras de comissão de hoje: confira a diferença antes de gravar</p>
             </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-gerador-de-comissoes', 'o gerador de comissões') ?>
@@ -38,6 +38,13 @@
         <section class="card tn-card-filtros" aria-label="Filtros">
             <div class="card-body">
                 <form id="filtros" class="tela-filtros" onsubmit="return false" role="search">
+                    <div class="form-group d-none" id="grupo_modo">
+                        <label for="filtro_modo">Gerar sobre</label>
+                        <select id="filtro_modo" class="form-control" data-segmentos title="Com a comissão calculada sobre o pedido, o modo Pedidos recalcula os pedidos e leva a comissão às notas deles; o modo Faturamentos trata só as notas sem pedido e as devoluções">
+                            <option value="pedidos">Pedidos</option>
+                            <option value="faturamentos">Faturamentos</option>
+                        </select>
+                    </div>
                     <div class="form-group filtro-largo">
                         <label for="filtro_texto">Buscar</label>
                         <div class="campo-busca-icone">
@@ -46,7 +53,7 @@
                         </div>
                     </div>
                     <div class="form-group">
-                        <label for="filtro_data_inicial" class="obrigatorio">Saída de</label>
+                        <label for="filtro_data_inicial" class="obrigatorio" id="rotulo_data_inicial">Saída de</label>
                         <input type="date" id="filtro_data_inicial" class="form-control" required>
                     </div>
                     <div class="form-group">
@@ -71,7 +78,7 @@
                     </div>
                     <div class="form-group">
                         <label for="filtro_comissao">Comissão gravada</label>
-                        <select id="filtro_comissao" class="form-control">
+                        <select id="filtro_comissao" class="form-control" title="Comissão gravada no faturamento (no modo Pedidos: nos itens do pedido; paga: em alguma nota do pedido)">
                             <option value="">Todas</option>
                             <?php foreach ($comissoes as $valor => $rotulo): ?>
                                 <option value="<?= esc($valor, 'attr') ?>"><?= esc($rotulo) ?></option>
@@ -91,7 +98,7 @@
         <div class="alert alert-warning d-none" id="aviso_gerador" role="status"></div>
         <div class="painel-indicadores" id="totais_filtrados" aria-live="polite" aria-label="Totais dos faturamentos filtrados"></div>
 
-        <section class="card tn-card-grid" aria-label="Faturamentos">
+        <section class="card tn-card-grid" aria-label="Faturamentos ou pedidos">
             <div class="card-body">
                 <div class="tela-resumo mt-0 mb-2" id="resumo_selecionados" aria-live="polite"></div>
                 <div id="grid-lista"></div>
