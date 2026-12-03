@@ -25,6 +25,7 @@ import { GetFormaPagamento } from "./sales_modules/forma_pagamento.js";
 import { GetBrandsMobile } from "./sales_modules/brands.js";
 import { GetProdClieMobile } from "./sales_modules/prod_clie.js";
 import { Salvar } from "./sales_modules/salvar.js";
+import { camposProjeto } from "./sales_modules/projeto.js";
 import { SetProduto, CalculaValoresProduto, ligarDescontoGeral } from "./sales_modules/helper_form_sale.js";
 import { getSalesRedirectUrl } from "./sales_modules/helper.js";
 
@@ -216,6 +217,7 @@ async function SalvarOS(situacao = "EA", tipo = "3") {
       setor_id: $("#setor_id").val(),
       centro_custo_id: $("#centro_custo_id").val(),
       tipo_pedido_id: $("#tipo_pedido_id").val() || 0,
+      ...camposProjeto(),
       tabela_id: 0,
       forma_pagamento_id: 0,
       lig_id_usuario: 1,
@@ -320,7 +322,7 @@ async function SalvarOS(situacao = "EA", tipo = "3") {
       "id_interna", "filial_id", "cliente_id", "vendedor_id", "previsao_entrega", "contato", "setor_id", "centro_custo_id",
       "tipo_pedido_id", "data_inicio", "hora_inicio", "data_termino", "hora_termino", "tecnico_execucao_os_id",
       "tecnico_orcamento_os_id", "cod_prod_os", "caminho_fotos", "observacoes", "observacoes2", "serie_id", "indicador_presenca",
-      "intermediador_marketplace_id", "intermediador_pagamento_id",
+      "intermediador_marketplace_id", "intermediador_pagamento_id", "projeto_id", "atividade_id",
     ];
     const corpo = Object.fromEntries(EDITADOS.filter((c) => pedido[c] !== undefined).map((c) => [c, pedido[c]]));
     corpo.tipo_os = pedido.tipos_os || 0;

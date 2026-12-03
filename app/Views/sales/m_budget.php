@@ -318,6 +318,26 @@ $presencaSel = fn($codigo) => ($presencaAtual !== null && (int) $presencaAtual =
                                     </div>
                                 </div>
 
+                                <?php /* Projeto e atividade: só com o módulo Projetos liberado (sales_modules/projeto.js lê GET /pedidos_venda/parametros), ou quando o registro já tem projeto */ ?>
+                                <?php $temProjeto = !empty($venda->projeto) && is_object($venda->projeto); ?>
+                                <?php $temAtividade = !empty($venda->atividade) && is_object($venda->atividade); ?>
+                                <?php foreach ([['projeto', 'Projeto', $temProjeto ? $venda->projeto : null, 'projeto_obrigatorio'], ['atividade', 'Atividade do projeto', $temAtividade ? $venda->atividade : null, 'atividade_obrigatoria']] as [$campo, $rotulo, $valor, $marca]) : ?>
+                                <div class="<?= $temProjeto ? '' : 'd-none' ?>" id="campo_<?= $campo ?>">
+                                    <div class="form-group">
+                                        <label for="<?= $campo ?>"><?= $rotulo ?> <span class="text-danger d-none" id="<?= $marca ?>">*</span></label>
+                                        <input type="hidden" id="<?= $campo ?>_id" name="<?= $campo ?>_id" value="<?= $valor ? esc($valor->codigo) : '' ?>">
+                                        <div class="input-group">
+                                            <span class="form-control span_input" id="<?= $campo ?>"><?= $valor ? esc($valor->codigo . ' - ' . $valor->descricao) : '' ?></span>
+                                            <div class="input-group-append">
+                                                <button type="button" id="<?= $campo ?>_btn" class="btn btn-default" aria-label="Buscar <?= mb_strtolower($rotulo) ?>">
+                                                    <i class="fa fa-search"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <?php endforeach; ?>
+
                                 <div class="parametro_campo" id="campo_tipo_pedido">
                                     <div class="form-group has-error">
                                         <label for="tipo_pedido">Tipo de pedido</label>

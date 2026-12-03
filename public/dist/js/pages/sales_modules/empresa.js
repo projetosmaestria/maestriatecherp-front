@@ -55,6 +55,8 @@ function GetEmpresaIdData(response) {
 
     // Carregar séries da empresa
     GetSerie();
+    // Regras que dependem da empresa (projeto/atividade obrigatórios no orçamento)
+    if (typeof window.aoTrocarEmpresaVenda === "function") window.aoTrocarEmpresaVenda(response.codigo);
     
     // Ocultar/mostrar campos conforme parâmetros
     $(".parametro_campo").hide();
