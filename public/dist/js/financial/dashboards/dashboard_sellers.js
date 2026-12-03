@@ -55,6 +55,28 @@ function calcularValorFaturamento(item, considerarImpostos, considerarFrete) {
     }
 }
 
+// Metas do mês e do ano pela API /meta_venda/periodo (o mesmo cálculo do Dashboard de metas). Sem resposta: tudo zerado,
+// com o aviso no card.
+function periodoDasMetas(res) {
+    const vazio = { resumo: { meta: 0, realizado: 0, percentual: null, situacao: 'sem_meta' }, meses: [], dias: [], vendedores: [], metas: [] };
+    if (!res || !res.resumo) return { ...vazio, erro: true };
+    return { ...vazio, ...res };
+}
+
+const SITUACOES_META = {
+    atingida: ['Atingida', '#e6f4ea', '#1d6b3a'], no_ritmo: ['No ritmo', '#e6f4ea', '#1d6b3a'], abaixo: ['Abaixo do ritmo', '#fff4e0', '#8a4b00'],
+    nao_atingida: ['Não atingida', '#fdecea', '#a93226'], futura: ['Ainda não começou', '#eef0f2', '#5f6b76'], sem_meta: ['Sem meta', '#eef0f2', '#5f6b76'],
+};
+
+// Selo da situação da meta (as mesmas do Dashboard de metas)
+function seloSituacaoMeta(situacao) {
+    const s = SITUACOES_META[situacao];
+    if (!s) return '';
+    return `<span style="font-size:.72rem;font-weight:600;border-radius:1rem;padding:.1rem .55rem;white-space:nowrap;background:${s[1]};color:${s[2]}">${s[0]}</span>`;
+}
+
+const formatarPct = (v) => `${(Number(v) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
+
 // Exibe a tela de carregamento com animacao de transicao
 function showLoading() {
     const loading = document.getElementById("loading");
@@ -110,7 +132,7 @@ function renderGaugeMeta(percent) {
 }
 
 // Renderiza o gráfico de tendência do mês selecionado (reta de 0 à meta e evolução do faturamento)
-function renderSparklineTrend(labels, dataMeta, dataFaturamento, valorMetaMax, nomeMes) {
+function renderSparklineTrend(labels, dataMeta, dataFaturamento, valorMetaMax, nomeMes, dataRealizadoMeta = []) {
     const ctx = document.getElementById('chartSparklineTrend');
     if (!ctx) return;
 
@@ -118,7 +140,7 @@ function renderSparklineTrend(labels, dataMeta, dataFaturamento, valorMetaMax, n
         chartSparklineInstance.destroy();
     }
 
-    const maxFatVal = Math.max(...dataFaturamento.filter(v => v !== null), 0);
+    const maxFatVal = Math.max(...dataFaturamento.filter(v => v !== null), ...dataRealizadoMeta.filter(v => v !== null), 0);
     const maxEscala = Math.max(valorMetaMax || 0, maxFatVal, 100);
 
     chartSparklineInstance = new Chart(ctx, {
@@ -136,7 +158,21 @@ function renderSparklineTrend(labels, dataMeta, dataFaturamento, valorMetaMax, n
                     pointHoverBackgroundColor: '#00d27a',
                     pointHoverBorderColor: '#ffffff',
                     pointHoverBorderWidth: 2,
-                    tension: 0, // Reta direta que sobe de 0 à meta
+                    tension: 0, // Sobe só nos dias úteis de cada meta
+                    fill: false
+                },
+                {
+                    label: 'Realizado da meta',
+                    data: dataRealizadoMeta,
+                    borderColor: '#d97706', // Laranja = realizado pelas regras da meta (o do % da meta)
+                    borderWidth: 2,
+                    borderDash: [5, 4],
+                    pointRadius: 0,
+                    pointHoverRadius: 5,
+                    pointHoverBackgroundColor: '#d97706',
+                    pointHoverBorderColor: '#ffffff',
+                    pointHoverBorderWidth: 2,
+                    tension: 0.15,
                     fill: false
                 },
                 {
@@ -254,7 +290,7 @@ function renderSparklineTrend(labels, dataMeta, dataFaturamento, valorMetaMax, n
 }
 
 // Renderiza o grafico de evolucao mensal (Faturamento Realizado, Faltante para Meta e Teto da Meta)
-function renderChartEvolucaoMensal(labels, faturamentos, metas, faltantes) {
+function renderChartEvolucaoMensal(labels, faturamentos, metas, faltantes, realizadoMeta = []) {
     const ctx = document.getElementById('chartEvolucaoMensal');
     if (!ctx) return;
 
@@ -268,8 +304,8 @@ function renderChartEvolucaoMensal(labels, faturamentos, metas, faltantes) {
             labels: labels,
             datasets: [
                 {
-                    label: 'Faturamento Realizado',
-                    data: faturamentos,
+                    label: 'Realizado da meta',
+                    data: realizadoMeta,
                     backgroundColor: '#00c853',
                     stack: 'Stack 0',
                     borderRadius: 4
@@ -292,6 +328,17 @@ function renderChartEvolucaoMensal(labels, faturamentos, metas, faltantes) {
                     borderDash: [6, 6],
                     pointBackgroundColor: '#34495e',
                     pointRadius: 4,
+                    fill: false
+                },
+                {
+                    label: 'Faturamento',
+                    data: faturamentos,
+                    type: 'line',
+                    borderColor: '#2c3e50',
+                    borderWidth: 2,
+                    pointBackgroundColor: '#2c3e50',
+                    pointRadius: 3,
+                    tension: 0.2,
                     fill: false
                 }
             ]
@@ -829,10 +876,12 @@ function carregarDashboard() {
             paramsYearFaturamento.vendedor = vendVal;
         }
 
-        const paramsYearMeta = { data_inicial: `${ano}-01-01`, data_final: `${ano}-12-31` };
-        if (filial) paramsYearMeta.filial = filial;
+        // Metas: o mesmo cálculo do Dashboard de metas (API /meta_venda/periodo; travas de vendedor e departamento na API)
+        const paramsPeriodo = { ano, mes: mesFormatado };
+        if (filial) paramsPeriodo.empresa = filial;
+        if (departamento) paramsPeriodo.departamento = departamento;
         if (vendedoresIds !== null) {
-            paramsYearMeta.vendedor = vendedoresIds.length > 0 ? vendedoresIds.join(',') : '-1';
+            paramsPeriodo.vendedores = vendedoresIds.length > 0 ? vendedoresIds.join(',') : '-1';
         }
 
         const paramsPrevYear = { data_inicial: `${anoAnterior}-01-01`, data_final: `${anoAnterior}-12-31`, gerar_bi: 'S', resumo_mensal: 'S', cli_for: 'C', considerar_impostos: paramImpostos, considerar_frete: paramFrete };
@@ -923,7 +972,7 @@ function carregarDashboard() {
         // Executa as chamadas otimizadas em paralelo
         return Promise.all([
             api_get('/faturamentos/', paramsYearFaturamento).catch(() => ({ data: [] })),
-            api_get('/metas/', paramsYearMeta).catch(() => ({ data: [], total_meta: 0 })),
+            api_get('/meta_venda/periodo', paramsPeriodo).catch(() => null),
             api_get('/faturamentos/', paramsPrevYear).catch(() => ({ data: [] })),
             api_get('/geral/departamento/').catch(() => ({ data: [] })),
             api_get('/colaborador/', { limit: -1, ativo: 'S' }).catch(() => ({ data: [] })),
@@ -936,12 +985,12 @@ function carregarDashboard() {
             api_get('/lancamento_conta_corrente/saldo', paramsSaldoPrevAno).catch(() => ({ saldo: 0 })),
             api_get('/cliente/', paramsCarteira).catch(() => ({ total: 0 })),
             api_get('/pedido/dashboard', paramsPedidos).catch(() => ({ total_pedidos: 0, total_geral: 0, valor_total: 0, produtos_vendidos: 0, positivacao: 0 }))
-        ]).then(([resYearFat, resYearMeta, resPrevYear, resDeptos, resColabs, resMonthVendFat, resMonthClientFat, resMonthDailyFat, resMonthFilialFat, resSaldoAtual, resSaldoPrevMes, resSaldoPrevAno, resCarteira, resPedidos]) => {
+        ]).then(([resYearFat, resPeriodo, resPrevYear, resDeptos, resColabs, resMonthVendFat, resMonthClientFat, resMonthDailyFat, resMonthFilialFat, resSaldoAtual, resSaldoPrevMes, resSaldoPrevAno, resCarteira, resPedidos]) => {
             try {
                 const getDataArray = (res) => (res && Array.isArray(res.data) ? res.data : (Array.isArray(res) ? res : []));
 
                 const faturamentosYear = getDataArray(resYearFat);
-                const metasYear = getDataArray(resYearMeta);
+                const periodo = periodoDasMetas(resPeriodo);
                 const faturamentosPrevYear = getDataArray(resPrevYear);
                 const deptosList = getDataArray(resDeptos);
                 const colabsList = getDataArray(resColabs);
@@ -957,19 +1006,8 @@ function carregarDashboard() {
                     somaTotalNfActual = calcularValorFaturamento(itemMesAtual, considerarImpostos, considerarFrete);
                 }
 
-                // Calcula a Meta Total do Mês Selecionado (soma os vendedores filtrados ou todos caso nenhum seja filtrado)
-                let valorMeta = 0;
-                metasYear.forEach((meta) => {
-                    if (meta.data_inicial <= dataFinal && meta.data_final >= dataInicial) {
-                        if (meta.vendedores && meta.vendedores.length > 0) {
-                            meta.vendedores.forEach(v => {
-                                if (vendedoresIds === null || vendedoresIds.includes(String(v.lig_id_vendedor))) {
-                                    valorMeta += parseFloat(v.valor_meta || 0);
-                                }
-                            });
-                        }
-                    }
-                });
+                // Meta do mês: a parte de cada meta que cai no mês (dias úteis), dos vendedores filtrados
+                const valorMeta = periodo.resumo.meta;
 
                 // 2. Processamento do Ano Anterior para o mesmo mês selecionado
                 let somaTotalNfPrevYear = 0;
@@ -982,10 +1020,13 @@ function carregarDashboard() {
                 // Atualiza textos do card principal
                 const formatBRL = (val) => val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
                 $("#card-faturamento-total").text(formatBRL(somaTotalNfActual));
-                $("#card-meta-valor").text(formatBRL(valorMeta));
+                $("#card-meta-valor").text(periodo.erro ? "—" : formatBRL(valorMeta));
+                $("#card-meta-realizado").text(periodo.erro ? "—" : formatBRL(periodo.resumo.realizado));
+                $("#card-meta-situacao").html(periodo.erro ? '<span class="text-danger">Não foi possível calcular as metas</span>' : seloSituacaoMeta(periodo.resumo.situacao));
 
-                const percentMeta = valorMeta > 0 ? (somaTotalNfActual / valorMeta) * 100 : 0;
-                $("#card-meta-percent").text(`${percentMeta.toFixed(2)}%`);
+                // % da meta: realizado pelas regras de cada meta (o mesmo do Dashboard de metas), não o faturamento do card
+                const percentMeta = Number(periodo.resumo.percentual) || 0;
+                $("#card-meta-percent").text(`${percentMeta.toFixed(2).replace(".", ",")}%`);
 
                 let percentVsPrev = 0;
                 if (somaTotalNfPrevYear > 0) {
@@ -1174,28 +1215,19 @@ function carregarDashboard() {
                     }
                 });
 
-                // Agrupa metas por mês somando todas as metas dos vendedores filtrados
-                metasYear.forEach((meta) => {
-                    if (meta.vendedores && meta.vendedores.length > 0) {
-                        const monthStr = String(meta.data_inicial).substring(5, 7);
-                        const m = parseInt(monthStr, 10) - 1;
-                        if (m >= 0 && m < 12) {
-                            meta.vendedores.forEach(v => {
-                                if (vendedoresIds === null || vendedoresIds.includes(String(v.lig_id_vendedor))) {
-                                    monthlyMeta[m] += parseFloat(v.valor_meta || 0);
-                                }
-                            });
-                        }
+                // Meta e realizado da meta de cada mês (meta distribuída pelos dias úteis de cada meta)
+                const monthlyRealizadoMeta = Array(12).fill(0);
+                periodo.meses.forEach((item) => {
+                    const m = parseInt(String(item.mes).substring(5, 7), 10) - 1;
+                    if (m >= 0 && m < 12) {
+                        monthlyMeta[m] = Number(item.meta) || 0;
+                        monthlyRealizadoMeta[m] = Number(item.realizado) || 0;
                     }
                 });
 
-                // Calcula a barra do faltante para o teto da meta
+                // Faltante para a meta: meta − realizado da meta
                 for (let i = 0; i < 12; i++) {
-                    if (monthlyMeta[i] > monthlyFat[i]) {
-                        monthlyFaltante[i] = monthlyMeta[i] - monthlyFat[i];
-                    } else {
-                        monthlyFaltante[i] = 0;
-                    }
+                    monthlyFaltante[i] = Math.max(monthlyMeta[i] - monthlyRealizadoMeta[i], 0);
                 }
 
                 // Limita os meses exibidos até o mês atual caso o ano selecionado seja o ano vigente
@@ -1214,6 +1246,7 @@ function carregarDashboard() {
                 const fatExibidos = monthlyFat.slice(0, maxMonthIndex + 1);
                 const metaExibidos = monthlyMeta.slice(0, maxMonthIndex + 1);
                 const faltantesExibidos = monthlyFaltante.slice(0, maxMonthIndex + 1);
+                const realizadoMetaExibidos = monthlyRealizadoMeta.slice(0, maxMonthIndex + 1);
 
                 // Prepara a evolução do mês selecionado para o gráfico no card Faturamento
                 const totalDiasMes = new Date(parseInt(ano, 10), parseInt(mes, 10), 0).getDate();
@@ -1233,14 +1266,18 @@ function carregarDashboard() {
                 const labelsDias = ['0'];
                 const dataMetaDias = [0];
                 const dataFatDias = [0];
+                const dataRealizadoMetaDias = [0];
+                const diasPeriodo = {};
+                periodo.dias.forEach((x) => { diasPeriodo[parseInt(String(x.dia).substring(8, 10), 10)] = x; });
 
                 let acumuladoFat = 0;
                 for (let d = 1; d <= totalDiasMes; d++) {
                     labelsDias.push(String(d).padStart(2, '0'));
 
-                    // Meta: linha direta que sobe de 0 à meta selecionada
-                    const metaProjetada = valorMeta > 0 ? (d / totalDiasMes) * valorMeta : 0;
-                    dataMetaDias.push(metaProjetada);
+                    // Meta: sobe só nos dias úteis de cada meta; realizado da meta acumulado até hoje
+                    const doDia = diasPeriodo[d];
+                    dataMetaDias.push(doDia ? Number(doDia.meta_acumulada) || 0 : (dataMetaDias[dataMetaDias.length - 1] || 0));
+                    dataRealizadoMetaDias.push(doDia && doDia.realizado_acumulado !== null ? Number(doDia.realizado_acumulado) || 0 : null);
 
                     // Faturamento: acumulado conforme foi crescendo
                     if (isMesAtual && d > diaLimiteHoje) {
@@ -1252,8 +1289,8 @@ function carregarDashboard() {
                 }
 
                 const nomeMesSelecionado = allNomesMeses[parseInt(mes, 10) - 1] || mes;
-                renderSparklineTrend(labelsDias, dataMetaDias, dataFatDias, valorMeta, nomeMesSelecionado);
-                renderChartEvolucaoMensal(labelsExibidos, fatExibidos, metaExibidos, faltantesExibidos);
+                renderSparklineTrend(labelsDias, dataMetaDias, dataFatDias, valorMeta, nomeMesSelecionado, dataRealizadoMetaDias);
+                renderChartEvolucaoMensal(labelsExibidos, fatExibidos, metaExibidos, faltantesExibidos, realizadoMetaExibidos);
 
                 // 5. Processamento de Faturamento por Departamento e por Vendedor
                 const colabDeptMap = {};
@@ -1402,7 +1439,7 @@ function carregarDashboard() {
                 renderTabelaCurvaABC(clientFatList, colabNomeMap, vendedor, considerarImpostos, considerarFrete);
 
                 // Renderiza a Tabela de Desempenho por Vendedor (abaixo da Curva ABC)
-                renderTabelaDesempenhoVendedores(vendedor, colabsList, vendFatList, metasYear, resSaldoAtual, resPedidos, diasTrabalhados, diasUteisTotais, dataInicial, dataFinal, deptoFiltro, considerarImpostos, considerarFrete);
+                renderTabelaDesempenhoVendedores(vendedor, colabsList, vendFatList, periodo, resSaldoAtual, resPedidos, diasTrabalhados, diasUteisTotais, dataInicial, dataFinal, deptoFiltro, considerarImpostos, considerarFrete);
             } catch (renderErr) {
                 console.error("Erro durante a renderização do dashboard:", renderErr);
             }
@@ -1644,7 +1681,7 @@ function renderPaginaVendedores() {
     const pageItems = vendedoresProcessados.slice(start, end);
 
     if (total === 0) {
-        tbody.html('<tr><td colspan="12" class="text-center text-muted py-4">Nenhum vendedor encontrado com os filtros selecionados.</td></tr>');
+        tbody.html('<tr><td colspan="13" class="text-center text-muted py-4">Nenhum vendedor encontrado com os filtros selecionados.</td></tr>');
         tfoot.html('');
         $("#info-paginacao-vendedores").text("Mostrando 0 a 0 de 0 registros");
         $("#paginacao-vendedores").html('');
@@ -1657,6 +1694,7 @@ function renderPaginaVendedores() {
     // Total Geral apurado EXCLUSIVAMENTE sobre os registros da página atual exibida
     let pageFaturamento = 0;
     let pageMeta = 0;
+    let pageRealizadoMeta = 0;
     let pageSaldo = 0;
     let pageVendas = 0;
     let pageClientes = 0;
@@ -1666,24 +1704,22 @@ function renderPaginaVendedores() {
     pageItems.forEach(v => {
         pageFaturamento += v.faturamento;
         pageMeta += v.meta;
+        pageRealizadoMeta += v.realizadoMeta;
         pageSaldo += v.saldo;
         pageVendas += v.vendas;
         pageClientes += v.clientes;
         pageProdVendidos += v.produtos_vendidos;
         pagePositivacao += v.positivacao;
 
-        const isNegativo = v.pctRealVsMeta < 0;
-        const pctClass = isNegativo ? 'text-danger' : 'text-success';
-        const iconSeta = isNegativo ? '<i class="fas fa-arrow-down mr-1"></i>' : (v.pctRealVsMeta > 0 ? '<i class="fas fa-arrow-up mr-1"></i>' : '');
-        const sinalPlus = (!isNegativo && v.pctRealVsMeta > 0) ? '+' : '';
 
         rowsHtml += `
             <tr>
                 <td><span class="badge-nome-vendedor">${v.nome}</span></td>
                 <td class="text-right"><span class="badge-fat-vendedor">${formatBRL(v.faturamento)}</span></td>
-                <td class="text-right"><span class="badge-meta-vendedor">${formatBRL(v.meta)}</span></td>
-                <td class="text-center font-weight-bold ${pctClass}" style="font-size: 0.95rem;">
-                    ${iconSeta}${sinalPlus}${v.pctRealVsMeta.toFixed(2)}%
+                <td class="text-right">${v.meta > 0 ? `<span class="badge-meta-vendedor">${formatBRL(v.meta)}</span>` : '<span class="text-muted small">sem meta</span>'}</td>
+                <td class="text-right font-weight-bold text-dark">${v.meta > 0 ? formatBRL(v.realizadoMeta) : ''}</td>
+                <td class="text-center" style="font-size: 0.95rem;">
+                    ${v.pctAtingido === null ? '' : `<div class="font-weight-bold">${formatarPct(v.pctAtingido)}</div>${seloSituacaoMeta(v.situacaoMeta)}`}
                 </td>
                 <td class="text-right font-weight-bold text-dark">${formatBRL(v.saldo)}</td>
                 <td class="text-center font-weight-bold text-dark">${v.vendas.toLocaleString('pt-BR')}</td>
@@ -1700,27 +1736,20 @@ function renderPaginaVendedores() {
     tbody.html(rowsHtml);
 
     // Cálculos consolidados dos registros da página
-    let pagePctRealVsMeta = 0;
-    if (pageMeta > 0) {
-        pagePctRealVsMeta = ((pageFaturamento - pageMeta) / pageMeta) * 100;
-    } else if (pageFaturamento > 0) {
-        pagePctRealVsMeta = 100;
-    }
+    const pagePctAtingido = pageMeta > 0 ? (pageRealizadoMeta / pageMeta) * 100 : null;
 
     const pageTicketMedio = pageVendas > 0 ? (pageFaturamento / pageVendas) : 0;
     const pageMediaPorDia = vendedoresDiasTrabalhados > 0 ? (pageFaturamento / vendedoresDiasTrabalhados) : 0;
     const pageValorEstimado = pageMediaPorDia * vendedoresDiasUteisTotais;
 
-    const pageIsNegativo = pagePctRealVsMeta < 0;
-    const pagePctClass = pageIsNegativo ? 'text-danger' : 'text-success';
-    const pageSinalPlus = (!pageIsNegativo && pagePctRealVsMeta > 0) ? '+' : '';
 
     const footHtml = `
         <tr class="font-weight-bold" style="border-top: 2px solid #dee2e6; background-color: #fafbfc;">
             <td class="text-dark font-weight-bold" style="font-size: 0.95rem;">Total</td>
             <td class="text-right font-weight-bold text-dark" style="font-size: 0.95rem;">${formatBRL(pageFaturamento)}</td>
             <td class="text-right font-weight-bold text-dark" style="font-size: 0.95rem;">${formatBRL(pageMeta)}</td>
-            <td class="text-center font-weight-bold ${pagePctClass}" style="font-size: 0.95rem;">${pageSinalPlus}${pagePctRealVsMeta.toFixed(2)}%</td>
+            <td class="text-right font-weight-bold text-dark" style="font-size: 0.95rem;">${formatBRL(pageRealizadoMeta)}</td>
+            <td class="text-center font-weight-bold text-dark" style="font-size: 0.95rem;">${pagePctAtingido === null ? '' : formatarPct(pagePctAtingido)}</td>
             <td class="text-right font-weight-bold text-dark" style="font-size: 0.95rem;">${formatBRL(pageSaldo)}</td>
             <td class="text-center font-weight-bold text-dark" style="font-size: 0.95rem;">${pageVendas.toLocaleString('pt-BR')}</td>
             <td class="text-right font-weight-bold text-dark" style="font-size: 0.95rem;">${formatBRL(pageTicketMedio)}</td>
@@ -1785,7 +1814,7 @@ function renderPaginaVendedores() {
 }
 
 // Prepara e carrega os dados da Tabela de Desempenho por Vendedor
-function renderTabelaDesempenhoVendedores(vendedorSelecionado, colabsList, vendFatList, metasYear, resSaldoAtual, resPedidos, diasTrabalhados, diasUteisTotais, dataInicial, dataFinal, deptoFiltro, considerarImpostos, considerarFrete) {
+function renderTabelaDesempenhoVendedores(vendedorSelecionado, colabsList, vendFatList, periodo, resSaldoAtual, resPedidos, diasTrabalhados, diasUteisTotais, dataInicial, dataFinal, deptoFiltro, considerarImpostos, considerarFrete) {
     const $row = $("#row-tabela-vendedores");
     const tbody = $("#table-desempenho-vendedores tbody");
     const tfoot = $("#table-desempenho-vendedores tfoot");
@@ -1838,23 +1867,11 @@ function renderTabelaDesempenhoVendedores(vendedorSelecionado, colabsList, vendF
         });
     }
 
-    // 3. Mapeamento de metas por vendedor
+    // 3. Metas por vendedor (API /meta_venda/periodo: meta do mês, realizado pelas regras da meta, % e situação)
     const metaMap = {};
-    if (Array.isArray(metasYear)) {
-        metasYear.forEach(meta => {
-            if (meta.data_inicial <= dataFinal && meta.data_final >= dataInicial) {
-                if (meta.vendedores && meta.vendedores.length > 0) {
-                    meta.vendedores.forEach(v => {
-                        const rawId = v.lig_id_vendedor || v.vendedor_id;
-                        if (rawId && String(rawId) !== '0') {
-                            const key = getCanonicalKey(rawId);
-                            metaMap[key] = (metaMap[key] || 0) + (parseFloat(v.valor_meta || 0) || 0);
-                        }
-                    });
-                }
-            }
-        });
-    }
+    (periodo && Array.isArray(periodo.vendedores) ? periodo.vendedores : []).forEach(v => {
+        if (v.codigo) metaMap[getCanonicalKey(v.codigo)] = v;
+    });
 
     // 4. Mapeamento de saldos de conta corrente por vendedor
     const saldoMap = {};
@@ -1930,6 +1947,9 @@ function renderTabelaDesempenhoVendedores(vendedorSelecionado, colabsList, vendF
         }
     });
 
+    // 6.3. Quem tem meta no mês entra sempre (mesmo sem faturamento ou sem ser do tipo 'V')
+    Object.keys(metaMap).forEach(key => vendedoresKeys.add(key));
+
     const listaVendedores = [];
     vendedoresKeys.forEach(key => {
         const c = getColab(key);
@@ -1937,14 +1957,18 @@ function renderTabelaDesempenhoVendedores(vendedorSelecionado, colabsList, vendF
         const tipo = c ? String(c.tipo || '').toUpperCase() : '';
         const faturamento = fatMap[key] || 0;
 
-        // Desconsidera colaboradores inativos
-        if (ativo === 'N') return;
+        const daMeta = metaMap[key] || null;
 
-        // Se não for do tipo 'V', só aparece se tiver faturamento no período
-        if (tipo !== 'V' && faturamento <= 0) return;
+        // Desconsidera colaboradores inativos (menos quem tem meta no mês)
+        if (ativo === 'N' && !daMeta) return;
+
+        // Se não for do tipo 'V', só aparece se tiver faturamento no período ou meta no mês
+        if (tipo !== 'V' && faturamento <= 0 && !daMeta) return;
 
         const nome = getNome(key);
-        const meta = metaMap[key] || 0;
+        const meta = daMeta ? Number(daMeta.meta) || 0 : 0;
+        const realizadoMeta = daMeta ? Number(daMeta.realizado) || 0 : 0;
+        const situacaoMeta = daMeta ? daMeta.situacao : 'sem_meta';
         const saldo = saldoMap[key] || 0;
         const pedData = pedMap[key] || { vendas: 0, total_geral: 0, clientes: 0, produtos_vendidos: 0, positivacao: 0 };
         const vendas = pedData.vendas;
@@ -1952,12 +1976,8 @@ function renderTabelaDesempenhoVendedores(vendedorSelecionado, colabsList, vendF
         const produtos_vendidos = pedData.produtos_vendidos;
         const positivacao = pedData.positivacao;
 
-        let pctRealVsMeta = 0;
-        if (meta > 0) {
-            pctRealVsMeta = ((faturamento - meta) / meta) * 100;
-        } else if (faturamento > 0) {
-            pctRealVsMeta = 100;
-        }
+        // % atingido da meta (realizado da meta ÷ meta), como no Dashboard de metas
+        const pctAtingido = meta > 0 ? (realizadoMeta / meta) * 100 : null;
 
         const ticketMedio = vendas > 0 ? (faturamento / vendas) : 0;
         const mediaPorDia = diasTrabalhados > 0 ? (faturamento / diasTrabalhados) : 0;
@@ -1968,7 +1988,9 @@ function renderTabelaDesempenhoVendedores(vendedorSelecionado, colabsList, vendF
             nome,
             faturamento,
             meta,
-            pctRealVsMeta,
+            realizadoMeta,
+            pctAtingido,
+            situacaoMeta,
             saldo,
             vendas,
             ticketMedio,
