@@ -68,6 +68,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Comissões > Gerenciador de comissões (API /comissao_gerenciador)
         $routes->get('commissions', 'Commissions::index');
         $routes->get('commissions/exportar/(:alpha)', 'Commissions::exportar/$1');
+        // Comissões > Gerador de comissões (API /comissao_gerador; desktop GeradorComissao.pas, permissão 344)
+        $routes->get('commission_generator', 'Commission_generator::index');
+        $routes->get('commission_generator/exportar/(:alpha)', 'Commission_generator::exportar/$1');
 
         // Ocorrências de entrega (arquivo OCOREN das transportadoras; API /ocorrencias_entrega)
         $routes->get('delivery_occurrences', 'Delivery_occurrences::index');
@@ -258,6 +261,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('sales_goals/edit/(:num)', 'Sales_goals::edit/$1');
         $routes->get('sales_goals/view/(:num)', 'Sales_goals::view/$1');
         $routes->get('sales_goals/exportar/(:alpha)', 'Sales_goals::exportar/$1');
+        $routes->get('sales_goals/dashboard', 'Sales_goals::dashboard');
+        $routes->get('sales_goals/dashboard/(:num)', 'Sales_goals::dashboard/$1');
+        $routes->get('sales_goals/exportar_dashboard/(:alpha)', 'Sales_goals::exportarDashboard/$1');
         // Vendas > Ranqueamento de Vendas (TFRM_DashboardRanqueamentoVendas do desktop)
         $routes->get('sales_ranking', 'Sales_ranking::index');
         $routes->get('sales_ranking/exportar/(:alpha)', 'Sales_ranking::exportar/$1');
@@ -1238,6 +1244,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('lease_extras/create', 'Lease_extras::create');
         $routes->get('lease_extras/edit/(:num)', 'Lease_extras::edit/$1');
         $routes->get('lease_extras/view/(:num)', 'Lease_extras::view/$1');
+        $routes->get('lease_history', 'Lease_history::index');
+        $routes->get('lease_history/create', 'Lease_history::create');
+        $routes->get('lease_history/edit/(:alphanum)', 'Lease_history::edit/$1');
+        $routes->get('lease_history/view/(:alphanum)', 'Lease_history::view/$1');
+        $routes->get('lease_history/exportar/(:alpha)', 'Lease_history::exportar/$1');
+        $routes->get('lease_history/relatorio/(:num)', 'Lease_history::relatorio/$1');
         $routes->get('store_billings', 'Store_billings::index');
         $routes->get('store_billings/create', 'Store_billings::create');
         $routes->get('store_billings/edit/(:num)', 'Store_billings::edit/$1');

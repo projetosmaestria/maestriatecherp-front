@@ -21,6 +21,7 @@
                         <a class="dropdown-item" href="#" <?= bloqueio_permissao(['072.03', '072.04']) ?: 'data-lote="liberar"' ?>><i class="fas fa-unlock fa-fw mr-2 text-success"></i>Liberar</a>
                         <a class="dropdown-item" href="#" <?= bloqueio_permissao(['072.03', '072.04']) ?: 'data-lote="bloquear"' ?>><i class="fas fa-lock fa-fw mr-2 text-secondary"></i>Bloquear</a>
                         <a class="dropdown-item" href="#" <?= bloqueio_permissao(['072.03', '072.04']) ?: 'data-lote="ajustar"' ?>><i class="fas fa-percentage fa-fw mr-2 text-muted"></i>Ajustar % / valor</a>
+                        <a class="dropdown-item" href="#" <?= bloqueio_permissao('344.01') ?: 'data-lote="recalcular"' ?> title="Calcula de novo pelas regras de hoje (Gerador de comissões), mostra a diferença e grava depois da confirmação"><i class="fas fa-calculator fa-fw mr-2 text-primary"></i>Recalcular pelo gerador</a>
                         <div class="dropdown-divider"></div>
                         <a class="dropdown-item" href="#" data-lote="limpar-selecao"><i class="fas fa-times fa-fw mr-2 text-muted"></i>Desmarcar todas</a>
                     </div>

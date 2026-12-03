@@ -81,7 +81,7 @@
 				"\App\Controllers\General\Other_expenses",
 				"\App\Controllers\General\Sales_goals",
 				"\App\Controllers\General\Localities",
-			]);
+			]) && !($controller == "\App\Controllers\General\Sales_goals" && ($method ?? '') == 'dashboard');
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
@@ -174,7 +174,7 @@
 						</a>
 					</li>
 					<li class="nav-item">
-						<a <?= bloqueio_permissao('393.01') ?> href="<?= base_url('general/sales_goals') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales_goals") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('393.01') ?> href="<?= base_url('general/sales_goals') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales_goals" && ($method ?? '') != 'dashboard') ? 'active' : '' ?>">
 							<i class="fas fa-bullseye nav-icon"></i>
 							<p>Metas de vendas</p>
 						</a>
@@ -667,7 +667,8 @@
 				"\App\Controllers\General\Product_import",
 				"\App\Controllers\General\Weighing"
 			];
-			$menu_vendas_open = in_array($controller, $menu_vendas_controllers);
+			$menu_vendas_open = in_array($controller, $menu_vendas_controllers)
+				|| ($controller == "\App\Controllers\General\Sales_goals" && ($method ?? '') == 'dashboard'); // Dashboard de metas fica em Vendas
 			?>
 			<li class="nav-item <?= $menu_vendas_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_vendas_open ? 'active' : '' ?>">
@@ -829,6 +830,12 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a <?= bloqueio_permissao('393.06') ?> href="<?= base_url('general/sales_goals/dashboard') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales_goals" && ($method ?? '') == 'dashboard') ? 'active' : '' ?>">
+							<i class="fas fa-chart-line nav-icon"></i>
+							<p>Dashboard de metas</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a <?= bloqueio_permissao('718.01') ?> href="<?= base_url('general/scrap_control') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Scrap_control") ? 'active' : '' ?>">
 							<i class="fas fa-recycle nav-icon"></i>
 							<p>Controle de Sucata</p>
@@ -957,7 +964,7 @@
 					<p>Minhas entregas</p>
 				</a>
 			</li>
-			<?php $menu_comissoes_open = $controller == "\App\Controllers\Sales\Commissions"; ?>
+			<?php $menu_comissoes_open = in_array($controller, ["\App\Controllers\Sales\Commissions", "\App\Controllers\Sales\Commission_generator"], true); ?>
 			<li class="nav-item <?= $menu_comissoes_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_comissoes_open ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-percentage"></i>
@@ -968,9 +975,15 @@
 				</a>
 				<ul class="nav nav-treeview">
 					<li class="nav-item">
-						<a <?= bloqueio_permissao('072.01') ?> href="<?= base_url('sales/commissions') ?>" class="nav-link <?= $menu_comissoes_open ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('072.01') ?> href="<?= base_url('sales/commissions') ?>" class="nav-link <?= $controller == "\App\Controllers\Sales\Commissions" ? 'active' : '' ?>">
 							<i class="fas fa-hand-holding-usd nav-icon"></i>
 							<p>Gerenciador de comissões</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('344.01') ?> href="<?= base_url('sales/commission_generator') ?>" class="nav-link <?= $controller == "\App\Controllers\Sales\Commission_generator" ? 'active' : '' ?>">
+							<i class="fas fa-calculator nav-icon"></i>
+							<p>Gerador de comissões</p>
 						</a>
 					</li>
 				</ul>
@@ -2269,7 +2282,7 @@
 					['Parâmetros gerais', 'fa-cog', 'realty/general_parameters', '460.01', '\App\Controllers\Realty\General_parameters'],
 				]],
 				['Auditoria', 'fa-clipboard-check', [
-					['Auditoria locação', 'fa-user-check'],
+					['Histórico de locações', 'fa-user-check', 'realty/lease_history', '459.01', '\App\Controllers\Realty\Lease_history'],
 				]],
 			];
 			$item_ativo = static fn (array $item): bool => isset($item[4]) && $controller == $item[4] && (!isset($item[5]) || $method == $item[5]);
