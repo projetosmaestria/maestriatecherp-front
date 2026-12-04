@@ -71,6 +71,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Comissões > Gerador de comissões (API /comissao_gerador; desktop GeradorComissao.pas, permissão 344)
         $routes->get('commission_generator', 'Commission_generator::index');
         $routes->get('commission_generator/exportar/(:alpha)', 'Commission_generator::exportar/$1');
+        // Relatórios gerenciais > Comissões (365.01; desktop VENDAS/RelComiss.pas; API /relatorio_comissoes)
+        $routes->get('commission_report', 'Commission_report::index');
+        $routes->get('commission_report/exportar/(:alpha)/(:alpha)', 'Commission_report::exportar/$1/$2');
 
         // Ocorrências de entrega (arquivo OCOREN das transportadoras; API /ocorrencias_entrega)
         $routes->get('delivery_occurrences', 'Delivery_occurrences::index');
@@ -87,6 +90,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
 
         $routes->get('mdfe', 'Mdfe::index');
         $routes->get('mdfe/view/(:num)', 'Mdfe::view/$1');
+        $routes->get('mdfe/create', 'Mdfe::create');
+        $routes->get('mdfe/edit/(:num)', 'Mdfe::edit/$1');
         $routes->get('mdfe/exportar/(:alpha)', 'Mdfe::exportar/$1');
 
         // Documentos fiscais recebidos (MD-e e Distribuição DF-e de NF-e e CT-e; API /dfe)
@@ -698,6 +703,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('issued_checks/view/(:num)', 'Issued_checks::view/$1');
         $routes->get('issued_checks/exportar/(:alpha)', 'Issued_checks::exportar/$1');
         $routes->get('issued_checks/relatorio', 'Issued_checks::relatorio');
+        $routes->get('received_cards', 'Received_cards::index');
+        $routes->get('received_cards/conciliar', 'Received_cards::conciliar');
+        $routes->get('received_cards/exportar/(:alpha)', 'Received_cards::exportar/$1');
 
         // Financeiro > Recebimentos / Pagamentos > Agrupar/desmembrar
         $routes->get('title_grouping/receipts', 'Title_grouping::receipts');
@@ -818,6 +826,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('cash_summary/relatorio/(:segment)/(:alpha)', 'Cash_summary::relatorio/$1/$2');
         $routes->get('cash_summary/tipo_recebimento', 'Cash_summary::tipo_recebimento');
         $routes->get('cash_movement', 'Cash_movement::index');
+
+        // Transferência entre contas (125.01): tela e recibo em PDF
+        $routes->get('account_transfers', 'Account_transfers::index');
+        $routes->get('account_transfers/recibo', 'Account_transfers::recibo');
 
         // DRE Gerencial (149.01): tela e exportação XLSX/CSV/PDF calculadas na API
         $routes->get('dre', 'Dre::index');
@@ -1260,6 +1272,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('lease_orders/edit/(:num)', 'Lease_orders::edit/$1');
         $routes->get('lease_orders/view/(:num)', 'Lease_orders::view/$1');
         $routes->get('lease_orders/exportar/(:alpha)', 'Lease_orders::exportar/$1');
+        $routes->get('lease_orders/relatorio_movimento/(:num)', 'Lease_orders::relatorioMovimento/$1');
         $routes->get('transfer_orders', 'Transfer_orders::index');
         $routes->get('transfer_orders/create', 'Transfer_orders::create');
         $routes->get('transfer_orders/edit/(:num)', 'Transfer_orders::edit/$1');

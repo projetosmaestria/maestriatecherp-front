@@ -25,6 +25,7 @@
                         <a class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
                     </div>
                 </div>
+                <a <?= bloqueio_permissao('033.01') ?> href="<?= base_url('sales/mdfe/create') ?>" class="btn btn-primary"><i class="fas fa-plus mr-1"></i> Novo MDF-e</a>
             </div>
         </div>
     </div>

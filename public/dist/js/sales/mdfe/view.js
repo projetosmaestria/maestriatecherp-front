@@ -42,6 +42,8 @@ function preencher(m) {
     $("#btn_xml").toggleClass("d-none", !m.xml.autorizado);
     $("#btn_xml_cancelamento").toggleClass("d-none", !m.xml.cancelamento);
     $("#btn_excluir").toggleClass("d-none", !m.pode_excluir);
+    // Alterar: não transmitido ou rejeitado, sem protocolo (a mesma regra da exclusão)
+    $("#btn_alterar").toggleClass("d-none", !m.pode_excluir);
 
     const tr = m.transmissao;
     $("#secao_transmissao").html(pares([

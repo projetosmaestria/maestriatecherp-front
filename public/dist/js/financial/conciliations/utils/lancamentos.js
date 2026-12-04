@@ -35,12 +35,14 @@ const DESENHOS = {
     lanc_origem: (l) => escapar(ORIGEM[l.origem] || "Lançamento direto"),
     lanc_conciliacao: (l) => (l.conciliado === "S" ? `<span class="badge badge-success">Conciliado</span><div class="grid-subtitulo">${dataBr(l.data_conciliacao)}</div>` : '<span class="badge badge-light border">Não conciliado</span>'),
 };
-const PRIORIDADE = { historico: 1, entrada: 2, saida: 3, conciliacao: 4 };
+const PRIORIDADE = { historico: 1, entrada: 2, saida: 3, saldo: 4, conciliacao: 4 };
 const DIREITA = new Set(["moeda", "numero"]);
 
 function celula(c, l) {
     if (DESENHOS[c.tipo]) return DESENHOS[c.tipo](l);
     if ((c.coluna === "entrada" || c.coluna === "saida") && !Number(l[c.dado])) return '<span class="grid-subtitulo">—</span>';
+    // saldo acumulado da conta: a API só devolve com a situação "Conciliados"
+    if (c.coluna === "saldo") return l.saldo === null || l.saldo === undefined ? '<span class="grid-subtitulo" title="O saldo aparece com a situação Conciliados">—</span>' : `<span class="grid-numero${Number(l.saldo) < 0 ? " text-danger" : ""}">${Number(l.saldo).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>`;
     if (c.coluna === "codigo") return `<span class="grid-numero">${escapar(l.codigo)}</span>`;
     return formatarValor(c, l[c.dado]);
 }
@@ -65,7 +67,7 @@ export function criarGradeLancamentos({ container, colunas, getFiltros, aoCarreg
             const ordem = dt.order && dt.order[0] ? dt.order[0] : { column: inicial, dir: "asc" };
             const p = { offset: dt.start, limit: dt.length, ordem: JSON.stringify([{ campo: ordenacao[ordem.column] || "data_mvto", ordem: ordem.dir }]) };
             Object.entries(f).forEach(([k, v]) => { if (v !== "" && v !== undefined && v !== null) p[k] = v; });
-            if (!p.conta) return callback({ draw: dt.draw, recordsTotal: 0, recordsFiltered: 0, data: [] });
+            if (!p.conta) { aoCarregar({}); return callback({ draw: dt.draw, recordsTotal: 0, recordsFiltered: 0, data: [] }); }
             api_get("/conciliacao_bancaria/lancamentos", p).then((r) => {
                 const lista = (r && r.data) || [];
                 aoCarregar(r || {});

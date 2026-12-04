@@ -25,6 +25,7 @@ class Commission_generator extends BaseController
 
     private const PERMISSAO = '344.01';
     private const ORDENACOES = ['faturamento', 'saida', 'emissao', 'cliente', 'empresa', 'total_nf', 'comissao'];
+    private const ORDENACOES_PEDIDO = ['pedido', 'baixa', 'cliente', 'empresa', 'total', 'comissao'];
     public const COMISSOES = ['com' => 'Com comissão', 'sem' => 'Sem comissão', 'paga' => 'Com comissão paga', 'sem_paga' => 'Sem comissão paga'];
 
     public function __construct()
@@ -94,8 +95,8 @@ class Commission_generator extends BaseController
     }
 
     /**
-     * Exporta os faturamentos dos filtros e da ordem da grid (todos, não só a página).
-     * GET sales/commission_generator/exportar/{csv|xlsx|pdf}?<filtros>&ordem=&direcao=&vendedor_nome=&filial_nome=
+     * Exporta os faturamentos (ou, com modo=pedidos, os pedidos) dos filtros e da ordem da grid (todos, não só a página).
+     * GET sales/commission_generator/exportar/{csv|xlsx|pdf}?<filtros>&modo=&ordem=&direcao=&vendedor_nome=&filial_nome=
      */
     public function exportar($formato = 'xlsx')
     {
@@ -107,11 +108,13 @@ class Commission_generator extends BaseController
             return $negado;
         }
         $g = fn($c) => trim((string) $this->request->getGet($c));
+        $porPedido = $g('modo') === 'pedidos';
         $filtros = $this->filtros();
-        $ordem = in_array($g('ordem'), self::ORDENACOES, true) ? $g('ordem') : 'saida';
+        $ordens = $porPedido ? self::ORDENACOES_PEDIDO : self::ORDENACOES;
+        $ordem = in_array($g('ordem'), $ordens, true) ? $g('ordem') : ($porPedido ? 'baixa' : 'saida');
         $direcao = $g('direcao') === 'desc' ? 'desc' : 'asc';
 
-        $resposta = $this->curl->request('GET', 'comissao_gerador/', [
+        $resposta = $this->curl->request('GET', $porPedido ? 'comissao_gerador/pedidos' : 'comissao_gerador/', [
             'http_errors' => false,
             'timeout' => 300,
             'query' => array_merge($filtros, ['offset' => 0, 'limit' => -1, 'ordem' => json_encode([['campo' => $ordem, 'ordem' => $direcao]])]),
@@ -126,10 +129,13 @@ class Commission_generator extends BaseController
         }
 
         $exportacao = new Exportacao($this->curl);
-        $titulo = 'Faturamentos para gerar comissões';
         $arquivo = 'gerador-comissoes-' . date('Ymd-Hi');
-        $descricaoFiltros = $this->descreverFiltros($filtros);
+        $descricaoFiltros = $this->descreverFiltros($filtros, $porPedido, !empty($dados->parametros->sobre_pedido));
         $dataBr = fn($v) => !empty($v) && substr((string) $v, 0, 4) > '1900' ? date('d/m/Y', strtotime(substr((string) $v, 0, 10))) : '';
+        if ($porPedido) {
+            return $this->exportarPedidos($formato, $dados, $exportacao, $arquivo, $descricaoFiltros, $dataBr);
+        }
+        $titulo = 'Faturamentos para gerar comissões';
         $faturamento = fn($r) => trim(($r->serie ?? '') . ' ' . ($r->numero_nf ?? ''));
         $situacao = fn($r) => self::situacao($r);
 
@@ -165,7 +171,43 @@ class Commission_generator extends BaseController
             : $exportacao->xlsx($arquivo, $titulo, $linhas, $descricaoFiltros, [1], 'D2');
     }
 
-    /** Situação da nota na grid e na exportação (o mesmo texto do JS). */
+    /** Exportação do modo Pedidos (comissão calculada sobre o pedido): GET /comissao_gerador/pedidos. */
+    private function exportarPedidos(string $formato, $dados, Exportacao $exportacao, string $arquivo, string $descricaoFiltros, callable $dataBr)
+    {
+        $titulo = 'Pedidos para gerar comissões';
+        if ($formato === 'pdf') {
+            $colunas = [
+                ['titulo' => 'Pedido', 'largura' => '12%'], ['titulo' => 'Baixa', 'largura' => '8%'], ['titulo' => 'Cliente', 'largura' => '22%'],
+                ['titulo' => 'Vendedores', 'largura' => '15%'], ['titulo' => 'Notas', 'largura' => '12%'],
+                ['titulo' => 'Comissão dos itens', 'largura' => '10%', 'classe' => 'num'], ['titulo' => 'Comissão a pagar', 'largura' => '10%', 'classe' => 'num'],
+                ['titulo' => 'Situação', 'largura' => '11%'],
+            ];
+            $linhas = array_map(fn($r) => [
+                ($r->pedido ?? '') . (trim((string) ($r->empresa ?? '')) !== '' ? ' · ' . $r->empresa : ''), $dataBr($r->baixa ?? ''),
+                trim(($r->cliente ?? '') . ' - ' . ($r->cliente_nome ?? ''), ' -'), $r->vendedores ?? '', $r->notas ?? '',
+                self::moeda($r->comissao ?? 0), self::moeda($r->comissao_notas ?? 0), self::situacao($r),
+            ], $dados->data);
+            $t = $dados->totais ?? null;
+            $totais = $t ? ' · Totais: pedidos R$ ' . self::moeda($t->total ?? 0) . ', comissão dos itens R$ ' . self::moeda($t->comissao ?? 0)
+                . ', a pagar R$ ' . self::moeda($t->comissao_notas ?? 0) : '';
+            return $exportacao->pdf($arquivo, $titulo, $colunas, $linhas, $descricaoFiltros . $totais, 'landscape', ['total' => count($dados->data)]);
+        }
+
+        $linhas = [['Empresa', 'Pedido', 'Situação do pedido', 'Baixa', 'Cliente', 'Nome do cliente', 'Vendedores', 'Notas',
+            'Total do pedido', 'Comissão dos itens', 'Comissão a pagar', 'Pagas', 'Situação']];
+        foreach ($dados->data as $r) {
+            $linhas[] = [
+                $r->empresa ?? '', (int) ($r->pedido ?? 0), $r->situacao_texto ?? '', $dataBr($r->baixa ?? ''), (int) ($r->cliente ?? 0),
+                $r->cliente_nome ?? '', $r->vendedores ?? '', $r->notas ?? '', (float) ($r->total ?? 0), (float) ($r->comissao ?? 0),
+                (float) ($r->comissao_notas ?? 0), (int) ($r->pagas ?? 0), self::situacao($r),
+            ];
+        }
+        return $formato === 'csv'
+            ? $exportacao->csv($arquivo, $linhas)
+            : $exportacao->xlsx($arquivo, $titulo, $linhas, $descricaoFiltros, [1], 'D2');
+    }
+
+    /** Situação da nota (ou do pedido) na grid e na exportação (o mesmo texto do JS). */
     public static function situacao($r): string
     {
         if (($r->cancelada ?? 'N') === 'S') {
@@ -177,6 +219,9 @@ class Commission_generator extends BaseController
         if ((int) ($r->pagas ?? 0) > 0) {
             return 'Comissão paga';
         }
+        if (isset($r->pedido)) {
+            return (float) ($r->comissao ?? 0) != 0 ? 'Com comissão' : 'Sem comissão';
+        }
         return (int) ($r->comissoes ?? 0) > 0 ? 'Com comissão' : 'Sem comissão';
     }
 
@@ -185,11 +230,14 @@ class Commission_generator extends BaseController
         return number_format((float) $v, 2, ',', '.');
     }
 
-    private function descreverFiltros(array $f): string
+    private function descreverFiltros(array $f, bool $porPedido = false, bool $sobrePedido = false): string
     {
         $g = fn($c) => trim((string) $this->request->getGet($c));
         $dataBr = fn($v) => $v ? date('d/m/Y', strtotime($v)) : '…';
-        $partes = ['Saída de ' . $dataBr($f['data_inicial'] ?? '') . ' a ' . $dataBr($f['data_final'] ?? '')];
+        $partes = [($porPedido ? 'Baixa de ' : 'Saída de ') . $dataBr($f['data_inicial'] ?? '') . ' a ' . $dataBr($f['data_final'] ?? '')];
+        if ($sobrePedido && !$porPedido) {
+            $partes[] = 'Só faturamentos sem pedido e devoluções';
+        }
         if (!empty($f['vendedor'])) {
             $partes[] = 'Vendedor: ' . ($g('vendedor_nome') !== '' ? mb_substr($g('vendedor_nome'), 0, 80) : $f['vendedor']);
         }

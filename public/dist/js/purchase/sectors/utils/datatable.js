@@ -1,15 +1,16 @@
 import { api_get } from "../../../helpers/api/get.js";
+import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 
-function get_params_modal(id) {
+// opcoes.filial (modal): função que devolve a empresa para filtrar os setores ("" = todas as liberadas);
+// sem ela, filtra pela empresa do campo #filial_id da tela (comportamento de sempre)
+function get_params_modal(id, opcoes = {}) {
       var params = {
             "responsive": true, 
             "lengthChange": true, 
             "pageLength" : 10,
             "autoWidth": false,
             "ordering": true,
-            "language": {
-                  "url": "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json"
-            },
+            "language": IDIOMA_DATATABLE,
             "searching": true,
             "processing": true,
             "serverSide": true,
@@ -45,7 +46,7 @@ function get_params_modal(id) {
                         ordem: JSON.stringify([{campo : column_to_order, ordem : data.order[0].dir}]),
                         texto : data.search.value,
                         ativo: 'S',
-                        filial: $('#filial_id').val()
+                        filial: typeof opcoes.filial === 'function' ? opcoes.filial() : $('#filial_id').val()
                   };
 
                   api_get('/setor/', params_get).then(response => {
@@ -243,7 +244,7 @@ function datatable_html_sector(is_modal = false) {
       return html;
 }
 
-function datatable_sector(is_modal = false, id = "#datatable-sector") {
+function datatable_sector(is_modal = false, id = "#datatable-sector", opcoes = {}) {
 
       /* gerando parâmetros para listagem em tela */
       if(is_modal == false) {
@@ -251,7 +252,7 @@ function datatable_sector(is_modal = false, id = "#datatable-sector") {
       } 
       /* gerando parâmetros para listagem em modal */
       else {
-            var params = get_params_modal(id);
+            var params = get_params_modal(id, opcoes);
       }
 
       return $(id).DataTable(params);

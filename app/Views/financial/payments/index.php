@@ -152,6 +152,7 @@
                         <button type="button" class="btn btn-outline-secondary d-none" id="cards_mais">Carregar mais</button>
                     </div>
                 </div>
+                <div class="barra-totais" id="totais_grade" aria-live="polite"></div>
             </div>
         </div>
     </div>

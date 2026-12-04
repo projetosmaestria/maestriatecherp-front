@@ -19,6 +19,9 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
     .conc-saldos strong { color: var(--tn-escuro, #2b3a4a); font-variant-numeric: tabular-nums; font-size: 0.9375rem; }
     .conc-saldos .conc-diferenca.ruim strong { color: var(--tn-erro, #b42318); }
     .conc-saldos .conc-diferenca.boa strong { color: var(--tn-ok, #157f3d); }
+    .conc-saldo-lanc { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-top: 4px; }
+    .conc-saldo-lanc strong { color: var(--tn-escuro, #2b3a4a); font-variant-numeric: tabular-nums; }
+    .conc-saldo-lanc strong.text-danger { color: var(--tn-erro, #b42318) !important; }
     .conc-of { font-size: 0.7812rem; color: var(--tn-texto-2, #5b6b7c); }
     .conc-sug { display: flex; gap: .45rem; align-items: flex-start; }
     .conc-sug .conc-ic { width: 18px; text-align: center; margin-top: 2px; }
@@ -46,6 +49,12 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
     .sld-cards { display: none; }
     .sld-grade .badge { white-space: normal; text-align: left; }
     .sld-card { cursor: pointer; }
+    /* Situação do extrato (6 opções com contagem): abaixo de 1200 px ocupa a linha inteira e os botões quebram, sem passar da tela */
+    @media (max-width: 1199.98px) {
+        #filtros-conciliacao .conc-situacao-extrato { flex: 1 1 100%; grid-column: 1 / -1; min-width: 0; max-width: 100%; }
+        #filtros-conciliacao .conc-situacao-extrato > .tn-segmentos { width: 100%; max-width: 100%; height: auto; min-height: var(--tn-altura, 40px); flex-wrap: wrap; }
+        #filtros-conciliacao .conc-situacao-extrato > .tn-segmentos > .tn-segmento { flex: 1 1 auto; min-height: 32px; white-space: nowrap; }
+    }
     @media (max-width: 991.98px) { .sld-resumo { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 767.98px) {
         .sld-grade { display: none; }
@@ -99,8 +108,8 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
         <div class="card tn-card-filtros">
             <div class="card-body pb-2">
                 <ul class="nav nav-tabs conc-abas mb-3" role="tablist">
-                    <li class="nav-item"><a class="nav-link active" href="#" data-aba="extrato" role="tab" aria-selected="true"><i class="fas fa-file-invoice-dollar mr-1"></i> Extrato do banco</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#" data-aba="lancamentos" role="tab" aria-selected="false"><i class="fas fa-list mr-1"></i> Lançamentos da conta</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="#" data-aba="lancamentos" role="tab" aria-selected="true"><i class="fas fa-list mr-1"></i> Lançamentos da conta</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" data-aba="extrato" role="tab" aria-selected="false"><i class="fas fa-file-invoice-dollar mr-1"></i> Extrato do banco</a></li>
                     <li class="nav-item"><a class="nav-link" href="#" data-aba="saldos" role="tab" aria-selected="false"><i class="fas fa-balance-scale mr-1"></i> Saldos</a></li>
                 </ul>
                 <form id="filtros-conciliacao" class="tela-filtros" onsubmit="return false" role="search">
@@ -123,7 +132,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
                             <input type="search" id="filtro_texto" class="form-control" autocomplete="off" placeholder="Histórico, documento, CPF/CNPJ ou valor (ex.: 1.250,00)">
                         </div>
                     </div>
-                    <div class="form-group so-extrato">
+                    <div class="form-group so-extrato conc-situacao-extrato d-none">
                         <label for="filtro_situacao">Situação</label>
                         <select id="filtro_situacao" class="form-control" data-segmentos>
                             <option value="pendentes" selected>Pendentes</option>
@@ -134,7 +143,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
                             <option value="ignoradas">Ignoradas</option>
                         </select>
                     </div>
-                    <div class="form-group so-lancamentos d-none">
+                    <div class="form-group so-lancamentos">
                         <label for="filtro_situacao_lanc">Situação</label>
                         <select id="filtro_situacao_lanc" class="form-control" data-segmentos>
                             <option value="pendentes" selected>Não conciliados</option>
@@ -142,7 +151,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
                             <option value="todos">Todos</option>
                         </select>
                     </div>
-                    <div class="form-group filtro-curto so-lancamentos d-none">
+                    <div class="form-group filtro-curto so-lancamentos">
                         <label for="filtro_tipo">Entrada/saída</label>
                         <select id="filtro_tipo" class="form-control">
                             <option value="">Todas</option>
@@ -167,7 +176,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
                     <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
                     <div class="form-group filtro-botoes">
                         <?php foreach (['extrato' => 'linha do extrato (CPF/CNPJ do Pix, origem, como foi conciliada, motivo de ignorar...)', 'lancamentos' => 'lançamento (plano, centro de custo, título, cliente/fornecedor...)'] as $aba => $dica): ?>
-                        <div class="btn-group so-<?= $aba ?><?= $aba === 'lancamentos' ? ' d-none' : '' ?>">
+                        <div class="btn-group so-<?= $aba ?><?= $aba === 'extrato' ? ' d-none' : '' ?>">
                             <button type="button" id="btnFiltroAvancado_<?= $aba ?>" class="btn btn-outline-primary" aria-expanded="false" aria-controls="painel_filtro_avancado_<?= $aba ?>"
                                 title="Combine condições com qualquer campo da <?= esc($dica, 'attr') ?>">
                                 <i class="fas fa-sliders-h mr-1"></i> Filtro avançado <span class="badge badge-primary fa-qtd d-none"></span>
@@ -186,11 +195,11 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
                         </button>
                     </div>
                 </form>
-                <div class="so-extrato">
+                <div class="so-extrato d-none">
                     <div id="painel_filtro_avancado_extrato" class="filtro-avancado"></div>
                     <div id="etiquetas_filtro_avancado_extrato" class="fa-etiquetas d-none"></div>
                 </div>
-                <div class="so-lancamentos d-none">
+                <div class="so-lancamentos">
                     <div id="painel_filtro_avancado_lancamentos" class="filtro-avancado"></div>
                     <div id="etiquetas_filtro_avancado_lancamentos" class="fa-etiquetas d-none"></div>
                 </div>
@@ -204,7 +213,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
 
         <div class="card tn-card-grid">
             <div class="card-body">
-                <div class="conc-selecao mb-2 so-extrato">
+                <div class="conc-selecao mb-2 so-extrato d-none">
                     <span class="text-muted small" id="qtd_selecionadas">Marque as linhas na primeira coluna</span>
                     <button type="button" class="btn btn-success btn-sm" id="btnConfirmarSelecionadas" disabled><i class="fas fa-check mr-1"></i> Confirmar sugestões</button>
                     <button type="button" class="btn btn-outline-primary btn-sm" id="btnNovoSelecionadas" disabled title="Um título novo para cada linha marcada (ex.: tarifas), criado, baixado e conciliado de uma vez"><i class="fas fa-plus mr-1"></i> Criar títulos</button>
@@ -213,18 +222,18 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
                     <button type="button" class="btn btn-link btn-sm ml-auto" id="btnRecalcular" title="Procurar de novo os pares das linhas pendentes do período filtrado"><i class="fas fa-redo mr-1"></i> Atualizar sugestões</button>
                     <button type="button" class="btn btn-link btn-sm" id="btnReprocessar" title="Identificar de novo as linhas pendentes já importadas (de qualquer data): reconhece as que já foram conciliadas e refaz as sugestões, sem buscar no banco"><i class="fas fa-sync mr-1"></i> Reprocessar extrato</button>
                 </div>
-                <div class="conc-selecao mb-2 so-lancamentos d-none">
+                <div class="conc-selecao mb-2 so-lancamentos">
                     <span class="text-muted small" id="qtd_selecionados_lanc">Marque os lançamentos na primeira coluna</span>
                     <label for="data_conciliacao" class="small mb-0 ml-2">Conciliar em</label>
                     <input type="date" id="data_conciliacao" class="form-control form-control-sm" style="width:auto" <?= has_permission('120.10') ? '' : 'readonly title="Sem a permissão 120.10 a conciliação é sempre na data de hoje"' ?>>
                     <button type="button" class="btn btn-success btn-sm" id="btnConciliarLanc" disabled><i class="fas fa-check mr-1"></i> Conciliar</button>
                     <button type="button" class="btn btn-outline-danger btn-sm" id="btnDesconciliarLanc" disabled><i class="fas fa-undo mr-1"></i> Desconciliar</button>
                 </div>
-                <div id="area_extrato">
+                <div id="area_extrato" class="d-none">
                     <div class="conc-extrato-grade" id="grade_extrato"></div>
                     <div class="conc-cards" id="cards_extrato"></div>
                 </div>
-                <div id="area_lancamentos" class="d-none">
+                <div id="area_lancamentos">
                     <div id="grade_lancamentos"></div>
                 </div>
                 <div class="conc-selecao mb-2 so-saldos d-none">

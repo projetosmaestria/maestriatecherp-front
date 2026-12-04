@@ -4,6 +4,7 @@ import { DecimalToFloat, getSalesRedirectUrl } from "./helper.js";
 import { camposFiscaisGravacao, faltaTransacaoParaFinalizar } from "./campos_fiscais.js";
 import { tratarConflitoVenda, versaoDoFormulario } from "../../helpers/conflito_venda.js";
 import { extrasDoItem, conferirAntesDeGravar, pedirAutorizacaoDesconto } from "./preco_venda.js";
+import { camposProjeto } from "./projeto.js";
 
 /*
  * Gravação do orçamento do celular (sales/m_budget) pela API /pedidos_venda, como o computador (sales_new.js):
@@ -84,6 +85,7 @@ async function Salvar(situacao = "EA"){
         setor_id: $('#setor_id').val(),
         centro_custo_id: $('#centro_custo_id').val() || 0,
         tipo_pedido_id: $('#tipo_pedido_id').val() || 0,
+        ...camposProjeto(),
         tabela_id: $('#tabela_id').val(),
         forma_pagamento_id: $('#forma_pagamento_id').val(),
 
@@ -193,6 +195,9 @@ function SalvarValidaCampos(){
     exigir('#vendedor_id', '#vendedor', 'Vendedor');
     exigir('#setor_id', '#setor', 'Setor de estoque');
     exigir('#forma_pagamento_id', '#forma_pagamento', 'Forma de pagamento');
+    // Projeto e atividade: obrigatórios no orçamento pelos parâmetros da empresa (marcados com * por projeto.js)
+    if (!$('#projeto_obrigatorio').hasClass('d-none')) exigir('#projeto_id', '#projeto', 'Projeto');
+    if (!$('#atividade_obrigatoria').hasClass('d-none')) exigir('#atividade_id', '#atividade', 'Atividade do projeto');
     // Intermediadores (presença 2 a 9): só quando os campos estão ligados para a empresa
     if ($('#indicador_presenca').val() >= 2) {
         if ($('#campo_intermediador_marketplace').css('display') !== 'none') exigir('#intermediador_marketplace_id', '#intermediador_marketplace', 'Marketplace/Intermediador');

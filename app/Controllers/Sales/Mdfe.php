@@ -6,8 +6,9 @@ use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
- * Consulta de MDF-e (SAX desktop: _Shared/uConsMDFe.pas, "Gerenciador de Documentos Fiscais - (MDF-e)").
- * Monta as páginas e a exportação; a listagem, o detalhe, o XML e a exclusão são feitos pelo JS na API (/mdfe),
+ * Consulta de MDF-e (SAX desktop: _Shared/uConsMDFe.pas, "Gerenciador de Documentos Fiscais - (MDF-e)") e o cadastro
+ * (VENDAS/form_cadastro/u_cadastroMDFE.pas, novo e alterar).
+ * Monta as páginas e a exportação; a listagem, o detalhe, o cadastro, o XML e a exclusão são feitos pelo JS na API (/mdfe),
  * que confere as permissões e as empresas liberadas ao usuário de novo.
  */
 class Mdfe extends BaseController
@@ -98,6 +99,38 @@ class Mdfe extends BaseController
         $this->context['id'] = $id;
         $this->context['pode_excluir'] = $this->podeExcluir();
         return $this->tela('sales/mdfe/view');
+    }
+
+    /**
+     * Novo MDF-e (SAX desktop: u_cadastroMDFE.pas). O desktop não confere permissão no cadastro; aqui vale a do
+     * Gerenciador (033.01), conferida de novo pela API ao gravar. Não transmite: a transmissão continua no desktop.
+     */
+    public function create() {
+        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
+            return $negado;
+        }
+        return $this->formulario('create');
+    }
+
+    /** Alterar MDF-e não transmitido ou rejeitado, sem protocolo (a API confere e a tela volta ao detalhe nos demais). */
+    public function edit($id) {
+        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
+            return $negado;
+        }
+        $this->context['id'] = $id;
+        return $this->formulario('edit');
+    }
+
+    private function formulario(string $metodo) {
+        // Cidades com busca (select2)
+        $this->styles[] = '/plugins/select2/css/select2.min.css';
+        $this->styles[] = '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css';
+        $this->scripts[] = '/plugins/select2/js/select2.full.min.js';
+        $this->scripts[] = '/plugins/select2/js/i18n/pt-BR.js';
+        $this->scripts_m[] = '/dist/js/sales/mdfe/' . $metodo . '.js';
+        $this->context['method'] = $metodo;
+        $this->context['pagetitle'] = $metodo === 'edit' ? 'Alterar MDF-e' : 'Novo MDF-e';
+        return $this->tela('sales/mdfe/form');
     }
 
     /**

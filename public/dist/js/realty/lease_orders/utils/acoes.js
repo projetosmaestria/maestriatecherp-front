@@ -63,6 +63,7 @@ export function itensMenu(r, { semAlterar = false } = {}) {
             ["titulos", "fa-file-invoice-dollar", "Títulos gerados"],
         ]],
         ["Ações", acoes],
+        ["Relatórios", [["relatorio", "fa-file-pdf", "Movimento das locações (PDF)", { permissao: "relatorio" }]]],
     ], { atributo: "acao-ordem", codigo: r.codigo });
 }
 
@@ -428,6 +429,51 @@ async function excluir(r) {
     if (aoMudar) aoMudar(r.codigo, "excluida");
 }
 
+/**
+ * Mais ações > Movimento das locações (PDF): o relatorioMvtoOrdemLocacoes.fr3 que a consulta do desktop imprime (455.05).
+ * A janela tem as mesmas opções da do desktop: ordem de impressão, subtotal por proprietário, histórico de observação,
+ * taxa administrativa, só o 13º, só as locações com imposto de renda e o filtro de locatário, proprietário ou imóvel.
+ */
+async function relatorioMovimento(r) {
+    const resposta = await api_requisicao("GET", `/ordem_locacao/${encodeURIComponent(r.codigo)}/relatorio_movimento/opcoes`);
+    if (!resposta.ok) return avisarErroApi(resposta, "Não foi possível abrir o relatório");
+    const op = resposta.dados || {};
+    const opcoes = (lista, rotulo) => ['<option value="">Todos</option>', ...(lista || []).map((x) => `<option value="${escapar(x.codigo)}">${escapar(rotulo(x))}</option>`)].join("");
+    const marcar = (id, texto) => `<div class="custom-control custom-checkbox text-left mb-1"><input type="checkbox" class="custom-control-input" id="${id}"><label class="custom-control-label" for="${id}">${texto}</label></div>`;
+    const nomeLocatario = (x) => `${x.nome || x.fantasia}${x.fantasia && x.fantasia !== x.nome ? ` (${x.fantasia})` : ""}`;
+    const nomeImovel = (x) => `${x.nome || `Imóvel ${x.codigo}`}${x.sub_box ? " (sub-box)" : ""}`;
+    const escolha = await Swal.fire({
+        title: "Movimento das locações",
+        width: 640,
+        html: `<p class="text-left small text-muted mb-2">Ordem ${escapar(r.numero || r.codigo)}${r.descricao ? ` - ${escapar(r.descricao)}` : ""}: os lançamentos da ordem por locação, com os totais.</p>
+            <div class="form-group text-left mb-2"><label for="rel_ordem" class="mb-1">Ordem de impressão</label>
+                <select id="rel_ordem" class="form-control">${(op.ordens_impressao || []).map((o) => `<option value="${escapar(o.valor)}">${escapar(o.texto)}</option>`).join("")}</select></div>
+            <div class="row text-left">
+                <div class="col-12 col-sm-6">${marcar("rel_subtotal", "Subtotal por proprietário")}${marcar("rel_obs", "Histórico de observação")}${marcar("rel_taxa", "Taxa administrativa")}</div>
+                <div class="col-12 col-sm-6">${marcar("rel_decimo", "Somente o 13º")}${marcar("rel_irrf", "Somente os que tiveram imposto de renda")}</div>
+            </div>
+            <div class="form-group text-left mb-2 mt-2"><label for="rel_locatario" class="mb-1">Locatário</label>
+                <select id="rel_locatario" class="form-control">${opcoes(op.locatarios, nomeLocatario)}</select></div>
+            <div class="form-group text-left mb-2"><label for="rel_proprietario" class="mb-1">Proprietário</label>
+                <select id="rel_proprietario" class="form-control">${opcoes(op.proprietarios, (x) => x.nome || x.fantasia)}</select></div>
+            <div class="form-group text-left mb-0"><label for="rel_imovel" class="mb-1">Imóvel</label>
+                <select id="rel_imovel" class="form-control">${opcoes(op.imoveis, nomeImovel)}</select></div>`,
+        showCancelButton: true, confirmButtonText: "Gerar PDF", cancelButtonText: "Cancelar", focusConfirm: false,
+        preConfirm: () => {
+            const valor = (id) => document.getElementById(id).value;
+            const marcado = (id) => (document.getElementById(id).checked ? "S" : "");
+            return {
+                ordem: valor("rel_ordem"), subtotal_proprietario: marcado("rel_subtotal"), observacao: marcado("rel_obs"), taxa: marcado("rel_taxa"),
+                decimo: marcado("rel_decimo"), irrf: marcado("rel_irrf"),
+                locatario: valor("rel_locatario"), proprietario: valor("rel_proprietario"), imovel: valor("rel_imovel"),
+            };
+        },
+    });
+    if (!escolha.isConfirmed) return;
+    const params = new URLSearchParams(Object.entries(escolha.value).filter(([, v]) => v !== ""));
+    window.open(`${base()}/realty/lease_orders/relatorio_movimento/${encodeURIComponent(r.numero || r.codigo)}?${params}`, "_blank", "noopener");
+}
+
 export function ligarAcoesOrdem() {
     $(document).on("click", "[data-acao-ordem]", function (e) {
         e.preventDefault();
@@ -448,6 +494,7 @@ export function ligarAcoesOrdem() {
             case "definitivo": faturar(r, true); break;
             case "estornar": estornarOrdem(r); break;
             case "corrigir_ligacao": corrigirLigacao(r); break;
+            case "relatorio": relatorioMovimento(r); break;
             default: break;
         }
     });

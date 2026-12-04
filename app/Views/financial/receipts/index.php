@@ -16,8 +16,6 @@
     .recebimento-card .rc-acoes { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: auto; }
     .recebimento-card .rc-acoes .btn { flex: 1 1 auto; }
     .alternar-visao .btn.active { background: var(--tn-principal, #375265); color: #fff; border-color: var(--tn-principal, #375265); }
-    .totais-grade { font-size: 0.7812rem; color: var(--tn-texto-2, #5b6b7c); }
-    .totais-grade strong { color: var(--tn-escuro, #2b3a4a); font-variant-numeric: tabular-nums; }
     @media (max-width: 575.98px) {
         .recebimentos-cards { grid-template-columns: 1fr; }
     }
@@ -176,8 +174,7 @@
         <section id="painel_alteracao" class="card d-none" aria-label="Alteração dinâmica dos títulos"></section>
         <div class="card tn-card-grid">
             <div class="card-body">
-                <div class="d-flex flex-wrap justify-content-between align-items-center mb-2" style="gap:.5rem">
-                    <div class="totais-grade" id="totais_grade" aria-live="polite"></div>
+                <div class="d-flex flex-wrap justify-content-end align-items-center mb-2" style="gap:.5rem">
                     <div class="btn-group btn-group-sm alternar-visao" role="group" aria-label="Forma de exibição">
                         <button type="button" class="btn btn-outline-secondary" data-visao="grade"><i class="fas fa-table mr-1"></i> Grade</button>
                         <button type="button" class="btn btn-outline-secondary" data-visao="cards"><i class="fas fa-th-large mr-1"></i> Cards</button>
@@ -193,6 +190,7 @@
                         <button type="button" class="btn btn-outline-secondary d-none" id="cards_mais">Carregar mais</button>
                     </div>
                 </div>
+                <div class="barra-totais" id="totais_grade" aria-live="polite"></div>
             </div>
         </div>
     </div>

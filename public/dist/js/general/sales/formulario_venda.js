@@ -1,12 +1,15 @@
 import { abrirBusca } from "../../helpers/modal_busca.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { tratarConflitoVenda, versaoDoFormulario } from "../../helpers/conflito_venda.js";
+import { configBuscaProjeto, textoProjeto, configBuscaAtividade, textoAtividade } from "../../helpers/buscas/financeiro.js";
 
 /*
  * Complementos do formulário único de Vendas (sales/budget, gravado por pages/sales_new.js em /pedidos_venda):
  *   - seção "Ordem de serviço" (tipo de OS, técnicos e produto do cliente pelo modal de busca padrão);
  *   - pedido aprovado: só os dados gerais ficam editáveis e são gravados aqui (itens e pagamento só estornando);
  *   - fotos da OS: adicionar (reduzidas e enviadas a /uploadsFotos), ver e remover; a lista vai no Salvar (caminho_fotos);
+ *   - projeto e atividade (só com o módulo Projetos liberado; obrigatórios no orçamento pelos parâmetros da empresa);
+ *   - regras dos parâmetros do formulário (window.regrasFormularioVenda: setor_da_empresa usado pela busca de setor);
  *   - aviso de alterações não salvas ao sair.
  */
 
@@ -155,7 +158,47 @@ function campo(nome, texto) {
     };
 }
 
+/** Par campo oculto + texto "código - descrição" (projeto e atividade, o mesmo texto exibido ao abrir o registro). */
+function campoTexto(nome, codigo, texto, aoMudar) {
+    return {
+        aoSelecionar: (r) => {
+            const mudou = String($(`#${nome}_id`).val()) !== String(codigo(r));
+            $(`#${nome}_id`).val(codigo(r)).trigger("change");
+            $(`#${nome}`).text(texto(r));
+            $(`#${nome}`).removeClass("is-invalid");
+            if (mudou && aoMudar) aoMudar();
+        },
+        aoLimpar: () => {
+            $(`#${nome}_id`).val("").trigger("change");
+            $(`#${nome}`).text("");
+            if (aoMudar) aoMudar();
+        },
+        temValor: () => !!$(`#${nome}_id`).val() && $(`#${nome}_id`).val() !== "0",
+    };
+}
+
+// Trocar o projeto limpa a atividade (ela é de um projeto)
+const limparAtividade = () => {
+    $("#atividade_id").val("");
+    $("#atividade").text("");
+};
+
 const BUSCAS = {
+    projeto: () => ({
+        ...configBuscaProjeto({ titulo: "Selecionar projeto" }),
+        ...campoTexto("projeto", (r) => r.id_projeto, textoProjeto, limparAtividade),
+    }),
+    atividade: () => {
+        const projeto = $("#projeto_id").val();
+        if (!projeto || projeto === "0") {
+            Swal.fire({ icon: "info", title: "Escolha o projeto", text: "A atividade é escolhida entre as do projeto: informe o projeto primeiro." });
+            return null;
+        }
+        return {
+            ...configBuscaAtividade(projeto),
+            ...campoTexto("atividade", (r) => r.id_atividade, textoAtividade),
+        };
+    },
     os_tipo: () => ({
         titulo: "Selecionar tipo de OS", endpoint: "/tipo_os/", placeholder: "Descrição ou código",
         ordem: { campo: "descricao", ordem: "asc" },
@@ -188,6 +231,30 @@ function buscaTecnico(nome, titulo) {
         ...campo(nome, (r) => r.nome || r.apelido),
     };
 }
+
+/* ---------- Regras dos parâmetros (GET /pedidos_venda/parametros?filial=) ---------- */
+
+window.regrasFormularioVenda = {};
+
+/** Projeto/atividade: aparecem com o módulo Projetos liberado (ou se o registro já tem projeto); obrigatórios só no orçamento. */
+function aplicarRegrasProjeto(regras) {
+    const temProjeto = !!$("#projeto_id").val() && $("#projeto_id").val() !== "0";
+    const mostrar = !!regras.projeto_ativo || temProjeto;
+    $("#campo_projeto, #campo_atividade").toggleClass("d-none", !mostrar);
+    const orcamento = !["3", "4"].includes($("#tipo_venda").val());
+    $("#projeto_obrigatorio").toggleClass("d-none", !(mostrar && orcamento && regras.projeto_obrigatorio));
+    $("#atividade_obrigatoria").toggleClass("d-none", !(mostrar && orcamento && regras.atividade_obrigatoria));
+}
+
+async function carregarRegras(filial = $("#filial_id").val()) {
+    const r = await api_requisicao("GET", `/pedidos_venda/parametros?filial=${encodeURIComponent(filial || "")}`);
+    if (!r.ok || !r.dados) return;
+    window.regrasFormularioVenda = r.dados;
+    aplicarRegrasProjeto(r.dados);
+}
+
+/** Chamado por pages/sales_new.js ao escolher a empresa: a obrigatoriedade de projeto/atividade é da empresa. */
+window.aoTrocarEmpresaVenda = (filial) => carregarRegras(filial);
 
 /** Pedido aprovado: bloqueia tudo menos os dados gerais e grava só eles. */
 function prepararDadosGerais() {
@@ -227,9 +294,14 @@ function prepararDadosGerais() {
 $(function () {
     for (const [nome, config] of Object.entries(BUSCAS)) {
         if (!$(`#${nome}_btn`).length) continue;
-        $(`#${nome}_btn`).on("click", () => abrirBusca(config()));
-        $(`#${nome}`).on("click", () => abrirBusca(config()));
+        const abrir = () => {
+            const c = config();
+            if (c) abrirBusca(c);
+        };
+        $(`#${nome}_btn`).on("click", abrir);
+        $(`#${nome}`).on("click", abrir);
     }
+    carregarRegras();
     if (soDadosGerais()) prepararDadosGerais();
 
     // Fotos da OS

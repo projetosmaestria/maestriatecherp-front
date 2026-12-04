@@ -199,6 +199,52 @@ class Lease_orders extends BaseController
             : $exportacao->xlsx($arquivo, 'Ordens de aluguel', $linhas, $descricaoFiltros, [], 'B2');
     }
 
+    /**
+     * Relatório "Movimento das locações" da ordem (Mais ações), como o relatorioMvtoOrdemLocacoes.fr3 que a consulta do
+     * desktop imprime: os lançamentos agrupados pela ordem de impressão, com o subtotal por proprietário, o histórico de
+     * observação e a taxa de administração opcionais e os totais. A API (GET /ordem_locacao/:id/relatorio_movimento)
+     * confere a permissão 455.05, a empresa liberada e a 102.01 dos títulos gerados.
+     * GET realty/lease_orders/relatorio_movimento/{ordem}?ordem=imovel|locatario|fantasia|proprietario&subtotal_proprietario=S
+     *     &observacao=S&taxa=S&decimo=S&irrf=S&locatario=&proprietario=&imovel=
+     */
+    public function relatorioMovimento($id)
+    {
+        if ($negado = $this->semPermissao(self::PERMISSAO_RELATORIOS)) {
+            return $negado;
+        }
+        $permitidos = ['ordem', 'subtotal_proprietario', 'observacao', 'taxa', 'decimo', 'irrf', 'locatario', 'proprietario', 'imovel'];
+        $query = array_filter(array_intersect_key((array) $this->request->getGet(), array_flip($permitidos)), fn($v) => is_scalar($v) && $v !== '');
+        $resposta = $this->curl->request('GET', 'ordem_locacao/' . (int) $id . '/relatorio_movimento', ['http_errors' => false, 'timeout' => 180, 'query' => $query]);
+        $dados = json_decode((string) $resposta->getBody());
+        if ($resposta->getStatusCode() !== 200 || !isset($dados->grupos)) {
+            $status = in_array($resposta->getStatusCode(), [403, 404, 422], true) ? $resposta->getStatusCode() : 502;
+            $mensagem = $status === 502 ? 'Não foi possível gerar o relatório agora. Volte e tente novamente.' : ($dados->message ?? 'Não foi possível gerar o relatório.');
+            return $this->response->setStatusCode($status)->setBody(strip_tags(str_replace(['<br>', '&gt;'], [' ', '>'], $mensagem)));
+        }
+        $o = $dados->ordem;
+        $corpo = view('realty/lease_orders/relatorio_movimento', ['dados' => $dados]);
+        $titulo = 'Movimento das locações';
+        return (new Exportacao($this->curl))->pdf('movimento-ordem-aluguel-' . (int) $o->numero . '-' . date('Ymd-Hi'), $titulo, [], [], $dados->filtros_texto, 'landscape', [
+            'corpo' => $corpo, 'estilos' => self::ESTILOS_MOVIMENTO, 'total' => (int) $dados->qtd_lancamentos,
+        ]);
+    }
+
+    public const ESTILOS_MOVIMENTO = '
+        table.dados { width: 100%; border-collapse: collapse; margin: 2px 0 8px; }
+        table.dados td { padding: 2px 6px; border-bottom: 1px solid #dde2e8; }
+        table.dados td.rotulo { color: #6b7280; width: 16%; }
+        h2.grupo { font-size: 9.5pt; color: #2f4256; margin: 10px 0 0; padding: 3px 6px; background: #e8edf3; border-left: 3px solid #375265; }
+        .grupo-sub { font-size: 8pt; color: #4b5563; padding: 1px 6px 3px; }
+        tr.locacao td { background: #f6f8fa !important; font-weight: bold; color: #374151; }
+        tr.obs td { color: #6b7280; font-size: 7.5pt; padding-top: 0; }
+        tr.subtotal td { background: #f1f4f8 !important; font-size: 8pt; }
+        tr.total td { font-weight: bold; background: #eef2f7 !important; border-top: 1px solid #9aa5b1; }
+        .totais { margin-top: 10px; }
+        .totais td { padding: 3px 8px; }
+        .debito { color: #b42318; }
+        .vazio { color: #6b7280; font-style: italic; }
+    ';
+
     /** Ordens da API com os filtros (todas, sem paginar); a resposta de erro pronta quando a API falha. */
     private function consultar(array $filtros, array $extra)
     {
