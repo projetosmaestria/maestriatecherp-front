@@ -2486,6 +2486,7 @@
 				"\App\Controllers\Param\UserLog",
 				"\App\Controllers\Param\Label_models",
 				"\App\Controllers\Param\Document_models",
+				"\App\Controllers\Param\Api_parameters",
 				"\App\Controllers\Param\Novidades"
 			]) || ($controller == "\App\Controllers\Param\Integracoes" && ($method ?? '') == 'loja');
 			?>
@@ -2508,6 +2509,12 @@
 						<a href="<?= base_url('param/parameters') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Parameters") ? 'active' : '' ?>">
 							<i class="fas fa-sliders-h nav-icon"></i>
 							<p>Parâmetros do sistema</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('470.01') ?> href="<?= base_url('param/api_parameters') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Api_parameters") ? 'active' : '' ?>">
+							<i class="fas fa-key nav-icon"></i>
+							<p>Parâmetros da API</p>
 						</a>
 					</li>
 					<li class="nav-item">

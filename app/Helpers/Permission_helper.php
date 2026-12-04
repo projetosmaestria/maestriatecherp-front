@@ -1353,6 +1353,17 @@ if (!function_exists('permissoes_grupos')) {
                 'objeto' => 'empresas',
                 'funcoes' => ['02' => ['cadastrar empresas', 'Nova'], '03' => ['alterar empresas e seus parâmetros (inclusive integrações)', 'Alterar']],
             ],
+            // Parâmetros > Parâmetros da API (tokens da API SAX)
+            '470' => [
+                'caminho' => '470 - API SAX',
+                'objeto' => 'parâmetros da API',
+                'funcoes' => [
+                    '01' => ['consultar os parâmetros da API', 'Acessar'],
+                    '02' => ['cadastrar parâmetros da API', 'Novo'],
+                    '03' => ['alterar parâmetros da API', 'Alterar'],
+                    '04' => ['excluir parâmetros da API', 'Excluir'],
+                ],
+            ],
             '409' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 409 - Departamentos', 'objeto' => 'departamentos'],
             // Tela inicial de Vendas (painel "Visão comercial") e CRM e BI > Lucratividade de pedidos
             '394' => [
