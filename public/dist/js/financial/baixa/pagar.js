@@ -11,7 +11,11 @@ import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
  *     parâmetro "Histórico original na baixa múltipla", cada título fica com o próprio histórico);
  *   - com o caixa aberto, o pagamento sai do dinheiro do caixa e é recusado quando passa do que há nele;
  *   - título gerado por agrupamento/desmembramento baixa junto, em proporção, os títulos originais (aviso na linha);
- *   - recibo ao concluir quando a empresa pede (Empresa > Parâmetros: recibo na baixa), com 115.12.
+ *   - recibo ao concluir quando a empresa pede (Empresa > Parâmetros: recibo na baixa), com 115.12;
+ *   - valor pago: menor que o total = baixa parcial (um título só; o restante vai para um título novo, com o rateio
+ *     refeito, vencendo na data do pagamento ou no vencimento original, parâmetro ATUAL_DATA_PAGAR); maior = troco
+ *     (devolvido pelo fornecedor) e/ou crédito do fornecedor; "Antecipar" (padrão do tipo de pagamento ou do título)
+ *     lança o valor pago como crédito do fornecedor. A janela confirma antes, como o desktop ("baixa PARCIAL/SUPERIOR").
  *
  *   abrirBaixaPagar({ codigos, aoConcluir })
  *   estornarBaixaPagar({ codigo, documento, aoConcluir })
@@ -55,7 +59,9 @@ export async function abrirBaixaPagar({ codigos, aoConcluir }) {
     const podeData = !noCaixa && perm("115.14");
     const historicoTravado = p.parametros.historico_original && titulos.length > 1;
     const fornecedores = [...new Set(titulos.map((t) => String(t.fornecedor)))];
-    const estado = { titulos: titulos.map((t) => ({ ...t, ajusteJuros: false })) };
+    const estado = { titulos: titulos.map((t) => ({ ...t, ajusteJuros: false })), valorEditado: false };
+    const antecipadoPadrao = titulos.some((t) => t.antecipado);
+    const credForn = p.fornecedor_unico;
     const codigosAbertos = estado.titulos.map((t) => String(t.codigo));
 
     const separados = (t) => {
@@ -89,7 +95,7 @@ export async function abrirBaixaPagar({ codigos, aoConcluir }) {
         <form class="modal-content" novalidate onsubmit="return false">
           <div class="modal-header">
             <div><h5 class="modal-title" id="titulo_baixa_p">Pagar títulos</h5>
-              <div class="grid-subtitulo">${titulos.length} ${titulos.length === 1 ? "título" : "títulos"}${fornecedores.length === 1 ? ` · ${esc(titulos[0].fornecedor_nome)}` : " · vários fornecedores"} · baixa total, em dinheiro</div></div>
+              <div class="grid-subtitulo">${titulos.length} ${titulos.length === 1 ? "título" : "títulos"}${fornecedores.length === 1 ? ` · ${esc(titulos[0].fornecedor_nome)}` : " · vários fornecedores"} · em dinheiro</div></div>
             <button type="button" class="close" data-dismiss="modal" aria-label="Fechar"><span aria-hidden="true">&times;</span></button>
           </div>
           <div class="modal-body">
@@ -119,7 +125,23 @@ export async function abrirBaixaPagar({ codigos, aoConcluir }) {
                 <tfoot><tr><th colspan="5" class="text-right">Total a pagar</th><th class="text-right grid-numero" id="bxp_total"></th></tr></tfoot>
               </table>
             </div>
-            <p class="ajuda mt-0">Juros e multa vêm do tipo de pagamento de cada título, pelo atraso até a data do pagamento. Sem baixa parcial: o valor pago é sempre o total do título; para pagar só uma parte, ou com cheque, use o SAX desktop.</p>
+            <p class="ajuda mt-0">Juros e multa vêm do tipo de pagamento de cada título, pelo atraso até a data do pagamento. Pagamento com cheque ou com o crédito do fornecedor ainda é feito no SAX desktop.</p>
+            <div class="form-row mt-2">
+              <div class="form-group col-6 col-lg-3">
+                <label for="bxp_valor" class="obrigatorio">Valor pago</label>
+                <input type="number" id="bxp_valor" class="form-control text-right" min="0.01" step="0.01" inputmode="decimal">
+              </div>
+              <div class="form-group col-6 col-lg-3">
+                <label for="bxp_troco">Troco</label>
+                <input type="number" id="bxp_troco" class="form-control text-right" min="0" step="0.01" inputmode="decimal" value="0.00">
+                <p class="ajuda mt-1 mb-0">Devolvido pelo fornecedor.</p>
+              </div>
+              <div class="form-group col-12 col-lg-6 d-flex align-items-end">
+                <div class="custom-control custom-checkbox mb-2"><input type="checkbox" class="custom-control-input" id="bxp_antecipar" ${antecipadoPadrao ? "checked" : ""}>
+                  <label class="custom-control-label" for="bxp_antecipar">Antecipar <span class="text-muted small">(o valor pago vira crédito do fornecedor)</span></label></div>
+              </div>
+            </div>
+            <div id="bxp_resumo" class="small mb-1" role="status"></div>
             <div id="bxp_aviso_caixa" class="campo-alerta d-none" role="alert"></div>
             <div class="form-group mb-0 mt-2">
               <label for="bxp_historico">Histórico</label>
@@ -137,20 +159,48 @@ export async function abrirBaixaPagar({ codigos, aoConcluir }) {
     const $m = $("#modal-baixa-pagar");
 
     const devido = (t) => r2(Number(t.valor) - num(t.desconto) + num(t.juros) + num(t.multa));
-    const atualizar = () => {
+    const fornecedorTexto = credForn ? `${credForn.nome || "do fornecedor"} (saldo atual ${moeda(credForn.credito)})` : "do fornecedor";
+    // Valores da baixa (Totaliza do desktop): pago = valor entregue − troco; diferença para o total
+    const calcular = () => {
         let total = 0;
+        estado.titulos.forEach((t) => { total = r2(total + devido(t)); });
+        if (!estado.valorEditado) $m.find("#bxp_valor").val(total.toFixed(2));
+        const entregue = r2(num($m.find("#bxp_valor").val()));
+        const troco = r2(num($m.find("#bxp_troco").val()));
+        const pago = r2(entregue - troco);
+        const sobra = r2(pago - total);
+        return { total, entregue, troco, pago, sobra, parcial: sobra < -TOL, credito: sobra > TOL ? sobra : 0, antecipar: $m.find("#bxp_antecipar").is(":checked") };
+    };
+    const atualizar = () => {
         estado.titulos.forEach((t, i) => {
             const v = devido(t);
-            total = r2(total + v);
             $m.find(`tr[data-i="${i}"] .bx-devido`).text(moeda(v)).toggleClass("text-danger", v <= 0);
         });
-        $m.find("#bxp_total").text(moeda(total));
-        $m.find("#bxp_total_botao").text(moeda(total));
-        const semSaldo = noCaixa && total > r2(p.destino.saldo_dinheiro) + TOL;
+        const c = calcular();
+        $m.find("#bxp_total").text(moeda(c.total));
+        $m.find("#bxp_total_botao").text(moeda(c.pago > 0 ? c.pago : c.total));
+        const resumo = [];
+        if (c.troco > 0 && c.pago < c.total - TOL) resumo.push('<span class="text-danger">O troco só existe quando o valor pago passa do total: zere o troco ou corrija o valor.</span>');
+        else if (c.parcial) {
+            resumo.push(estado.titulos.length > 1
+                ? '<span class="text-danger">Baixa parcial só com um título: pague o total ou deixe um título só.</span>'
+                : `<i class="fas fa-cut mr-1 text-info"></i><b>Baixa parcial:</b> o restante de <b>${moeda(-c.sobra)}</b> vai para um título novo, com vencimento ${p.parametros.atual_data_pagar ? "na data do pagamento" : "igual ao deste título"}.`);
+        } else if (c.credito > 0) {
+            resumo.push(c.antecipar
+                ? '<span class="text-danger">Com "Antecipar", o valor pago já vira crédito do fornecedor: informe o valor a mais como troco.</span>'
+                : fornecedores.length > 1
+                    ? '<span class="text-danger">Pagamento a mais só com títulos de um fornecedor: informe o valor a mais como troco.</span>'
+                    : `<i class="fas fa-hand-holding-usd mr-1 text-info"></i>O valor a mais, <b>${moeda(c.credito)}</b>, vira crédito ${esc(fornecedorTexto)}.`);
+        }
+        if (c.antecipar && c.credito <= 0) resumo.push(`<i class="fas fa-forward mr-1 text-info"></i>Antecipar: <b>${moeda(c.pago)}</b> entra como crédito ${esc(fornecedorTexto)}.`);
+        $m.find("#bxp_resumo").html(resumo.join("<br>"));
+        const semSaldo = noCaixa && c.pago > r2(p.destino.saldo_dinheiro) + TOL;
         $m.find("#bxp_aviso_caixa").toggleClass("d-none", !semSaldo)
-            .text(semSaldo ? `O caixa tem ${moeda(p.destino.saldo_dinheiro)} em dinheiro e o pagamento é de ${moeda(total)}.` : "");
-        return total;
+            .text(semSaldo ? `O caixa tem ${moeda(p.destino.saldo_dinheiro)} em dinheiro e o pagamento é de ${moeda(c.pago)}.` : "");
+        return c;
     };
+    $m.on("input", "#bxp_valor", () => { estado.valorEditado = true; atualizar(); });
+    $m.on("input change", "#bxp_troco, #bxp_antecipar", () => atualizar());
 
     $m.on("input", ".bx-ajuste", function () {
         const t = estado.titulos[Number($(this).data("i"))];
@@ -178,7 +228,8 @@ export async function abrirBaixaPagar({ codigos, aoConcluir }) {
 
     $m.find("form").on("submit", async (e) => {
         e.preventDefault();
-        const total = atualizar();
+        const c = atualizar();
+        const total = c.total;
         const faltam = [];
         if (!$m.find("#bxp_data").val()) faltam.push(["#bxp_data", "data do pagamento"]);
         if (!noCaixa && !$m.find("#bxp_conta").val()) faltam.push(["#bxp_conta", "conta da baixa"]);
@@ -187,16 +238,34 @@ export async function abrirBaixaPagar({ codigos, aoConcluir }) {
         const problemas = [];
         if (faltam.length) problemas.push(`Faltam: <b>${faltam.map((f) => f[1]).join(", ")}</b>.`);
         if (estado.titulos.some((t) => devido(t) <= 0)) problemas.push("Há título com valor a pagar zerado ou negativo (desconto maior que o valor).");
-        if (noCaixa && total > r2(p.destino.saldo_dinheiro) + TOL) problemas.push(`Saldo em dinheiro insuficiente no caixa: há ${moeda(p.destino.saldo_dinheiro)} e o pagamento é de ${moeda(total)}.`);
+        if (!(c.entregue > 0)) { problemas.push("Informe o valor pago."); faltam.push(["#bxp_valor", "valor pago"]); }
+        else if (!(c.pago > 0)) problemas.push("O troco não pode ser igual ou maior que o valor pago.");
+        if (c.troco > 0 && c.pago < total - TOL) problemas.push(`O troco só existe quando o valor pago passa do total (${moeda(total)}): zere o troco ou corrija o valor.`);
+        else if (c.parcial && estado.titulos.length > 1) problemas.push("Baixa parcial só com um título: pague o total ou deixe um título só.");
+        if (c.credito > 0 && c.antecipar) problemas.push('Com "Antecipar", o valor pago já vira crédito do fornecedor: informe o valor a mais como troco.');
+        else if (c.credito > 0 && fornecedores.length > 1) problemas.push("Pagamento a mais só com títulos de um fornecedor: informe o valor a mais como troco.");
+        if (noCaixa && c.pago > r2(p.destino.saldo_dinheiro) + TOL) problemas.push(`Saldo em dinheiro insuficiente no caixa: há ${moeda(p.destino.saldo_dinheiro)} e o pagamento é de ${moeda(c.pago)}.`);
         if (problemas.length) {
             await Swal.fire({ icon: "warning", title: "Revise a baixa", html: problemas.join("<br>"), confirmButtonColor: "#3d5170" });
             if (faltam.length) $m.find(faltam[0][0]).trigger("focus");
             return;
         }
+        // Como o desktop: "Você confirma a baixa PARCIAL/SUPERIOR deste documento?"
+        if (c.parcial || c.credito > 0) {
+            const q = await Swal.fire({
+                icon: "question", title: c.parcial ? "Confirmar baixa parcial?" : "Confirmar pagamento a mais?",
+                html: c.parcial
+                    ? `Paga <b>${moeda(c.pago)}</b> de ${moeda(total)}. O restante de <b>${moeda(-c.sobra)}</b> vai para um título novo${p.parametros.atual_data_pagar ? ", vencendo na data do pagamento" : ", com o vencimento deste título"}.`
+                    : `Paga <b>${moeda(c.pago)}</b> por ${moeda(total)}. A diferença de <b>${moeda(c.credito)}</b> vira crédito ${esc(fornecedorTexto)}.`,
+                showCancelButton: true, confirmButtonText: "Confirmar", cancelButtonText: "Voltar", confirmButtonColor: "#3d5170",
+            });
+            if (!q.isConfirmed) return;
+        }
         const corpo = {
             tipo: "P", data: $m.find("#bxp_data").val(), especie: "D",
             historico: historicoTravado ? "" : String($m.find("#bxp_historico").val() || "").trim(),
-            titulos: estado.titulos.map((t) => ({ codigo: String(t.codigo), desconto: r2(t.desconto), juros: r2(t.juros), multa: r2(t.multa), valor_pago: devido(t) })),
+            titulos: estado.titulos.map((t) => ({ codigo: String(t.codigo), desconto: r2(t.desconto), juros: r2(t.juros), multa: r2(t.multa) })),
+            valor: c.entregue, troco: c.troco, antecipar: c.antecipar, parcial: c.parcial, superior: c.credito > 0,
         };
         if (!noCaixa) { corpo.conta = Number($m.find("#bxp_conta").val()); corpo.conciliar = $m.find("#bxp_conciliar").is(":checked"); }
         const $b = $m.find("#bxp_confirmar").prop("disabled", true);
@@ -210,7 +279,10 @@ export async function abrirBaixaPagar({ codigos, aoConcluir }) {
         if (originais) detalhes.push(`${originais} título(s) original(is) do agrupamento baixado(s)`);
         const separadosFeitos = (d.titulos || []).reduce((s, t) => s + ((t.lancamentos_separados || []).length), 0);
         if (separadosFeitos) detalhes.push(`${separadosFeitos} lançamento(s) de juros, multa ou desconto à parte`);
-        const html = `${esc(d.message)}<br><small class="text-muted">Total: ${moeda(total)}${detalhes.length ? ` · ${detalhes.join(" · ")}` : ""}</small>`;
+        const restante = (d.titulos || []).find((t) => t.restante);
+        if (restante) detalhes.push(`título novo ${esc(restante.restante.codigo)} com o restante de ${moeda(restante.restante.valor)}, vence em ${dataBr(restante.restante.vencimento)}`);
+        if (d.troco > 0) detalhes.push(`troco de ${moeda(d.troco)}`);
+        const html = `${esc(d.message)}<br><small class="text-muted">Total: ${moeda(total)} · pago: ${moeda(d.pago ?? c.pago)}${detalhes.length ? ` · ${detalhes.join(" · ")}` : ""}</small>`;
         if (aoConcluir) aoConcluir(d);
         if (!p.parametros.recibo_baixa) return Swal.fire({ icon: "success", title: "Baixa feita", html, confirmButtonColor: "#3d5170" });
         // Empresa com "recibo na baixa": pergunta, como o desktop (Deseja emitir um recibo agora?)
@@ -230,16 +302,23 @@ export async function abrirBaixaPagar({ codigos, aoConcluir }) {
     $m.modal("show");
 }
 
-/** Estorno da baixa de um título a pagar: mostra antes os títulos originais do agrupamento que voltam junto. */
+/** Estorno da baixa de um título a pagar: mostra antes os títulos originais do agrupamento e o crédito que são desfeitos. */
 export async function estornarBaixaPagar({ codigo, documento, aoConcluir }) {
     const previa = await api_requisicao("POST", "/baixa_titulos/estorno", { tipo: "P", codigo: String(codigo), simular: true });
     if (!previa.ok) return avisarErroApi(previa, "Não é possível estornar esta baixa");
     const o = previa.dados.originadores || [];
+    const creditos = previa.dados.creditos || [];
+    const antecipado = Number(previa.dados.antecipado) || 0;
+    const itens = [];
+    if (o.length) itens.push(`${o.length === 1 ? "O título original" : `Os ${o.length} títulos originais`} do agrupamento/desmembramento também voltam a ficar em aberto: ${o.map((x) => `${esc(x.documento || x.codigo)} (${moeda(x.valor)})`).join(", ")}`);
+    if (creditos.length) itens.push(`O crédito do fornecedor gerado pelo valor pago a mais (${moeda(creditos.reduce((s, x) => s + Number(x.valor || 0), 0))}) é desfeito.`);
+    if (antecipado > 0) itens.push(`Pagamento antecipado: entra no crédito do fornecedor um débito "Estorno de crédito" de ${moeda(antecipado)}.`);
     const c = await Swal.fire({
         icon: "warning", title: "Estornar a baixa?",
         html: `<p class="mb-2">Título ${esc(codigo)}${documento ? ` · doc. ${esc(documento)}` : ""}</p>
             <p class="small text-muted mb-1">O título volta a ficar em aberto e os lançamentos da baixa são excluídos do caixa ou da conta em que entraram.</p>
-            ${o.length ? `<ul class="small text-left mb-0"><li>${o.length === 1 ? "O título original" : `Os ${o.length} títulos originais`} do agrupamento/desmembramento também voltam a ficar em aberto: ${o.map((x) => `${esc(x.documento || x.codigo)} (${moeda(x.valor)})`).join(", ")}</li></ul>` : ""}`,
+            ${itens.length ? `<ul class="small text-left mb-0">${itens.map((x) => `<li>${x}</li>`).join("")}</ul>` : ""}
+            <p class="small text-muted mt-2 mb-0">Numa baixa parcial, o título com o restante continua em aberto, como no SAX desktop.</p>`,
         showCancelButton: true, confirmButtonText: "Estornar baixa", cancelButtonText: "Cancelar", confirmButtonColor: "#b42318",
     });
     if (!c.isConfirmed) return;
