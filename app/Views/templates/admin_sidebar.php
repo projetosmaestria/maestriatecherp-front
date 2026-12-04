@@ -2258,6 +2258,130 @@
 				</ul>
 			</li>
 
+		<?php elseif (session()->get('modulo') == 4): // CONTÁBIL E ESCRITA
+		?>
+			<?php
+			// Menu do desktop (u_menucontabil), na mesma ordem. Item com rota abre a tela do SAX Web (as de outros módulos
+			// abrem a mesma tela); sem rota ainda só existe no desktop: aparece com a marca "desktop" e o clique avisa onde fica.
+			// Itens ocultos no desktop (Dashboard gerencial, Parâmetros para integração, Recalcular saldos, EBS, Ledger,
+			// Multifiltros, Domínio) e o "Novo cadastro de cliente" (é o botão Novo de Clientes) ficam de fora.
+			// Item: [título, ícone, rota, permissão, controller, método]
+			$menu_contabil = [
+				['Movimentações de clientes', 'fa-user-friends', [
+					['Clientes', 'fa-users', 'general/clients', '001.01', '\App\Controllers\General\Clients', 'index'],
+					['Redes e grupos', 'fa-sitemap', 'general/group_mesh', '351.01', '\App\Controllers\General\Group_mesh'],
+					['Regiões', 'fa-map', 'general/regions', '347.01', '\App\Controllers\General\Regions'],
+					['Sub-regiões', 'fa-map-marked', 'general/subregions', '348.01', '\App\Controllers\General\Subregions'],
+					['Atividades e profissões', 'fa-briefcase', 'general/activities', '005.01', '\App\Controllers\General\Activities'],
+					['Aniversariantes', 'fa-birthday-cake', 'general/birthdays', '070.01', '\App\Controllers\General\Birthdays'],
+					['Alterações dinâmicas', 'fa-random', 'general/clients_bulk', '1012.01', '\App\Controllers\General\Clients_bulk'],
+				]],
+				['Cadastros', 'fa-book-open', [
+					['Colaboradores', 'fa-user-tie', 'general/collaborators', '003.01', '\App\Controllers\General\Collaborators'],
+					['Plano contábil', 'fa-list-ol'],
+					['Centros de custo', 'fa-project-diagram', 'financial/costs_center', '146.01', '\App\Controllers\Financial\Costs_center'],
+					['Transações', 'fa-exchange-alt', 'general/transactions', '035.01', '\App\Controllers\General\Transactions'],
+					['Séries', 'fa-hashtag', 'general/series', '037.01', '\App\Controllers\General\Series'],
+					['Plano contábil Receita Federal', 'fa-list-ol'],
+				]],
+				['Inventário', 'fa-boxes', [
+					['Inventários', 'fa-clipboard-list'],
+					['Correção inventário SPED', 'fa-tools'],
+				]],
+				['Contabilidade', 'fa-calculator', [
+					['Competências', 'fa-calendar-alt', 'accounting/competences', '163.01', '\App\Controllers\Accounting\Competences'],
+					['Lote de lançamentos', 'fa-layer-group'],
+					['Consulta lançamentos contábeis', 'fa-search-dollar'],
+					['Histórico contábil', 'fa-comment-alt'],
+					['Relatório razão', 'fa-file-alt'],
+					['Relatório diário', 'fa-file-alt'],
+					['Balancete', 'fa-balance-scale'],
+					['Previsão e realização de despesas contábil', 'fa-chart-line'],
+					['Relatório trimestral previsto x realizado', 'fa-file-alt'],
+					['Demonstrativo anual condomínio', 'fa-file-alt'],
+					['Planejamento e realização em publicidade', 'fa-bullhorn'],
+					['Taxa de inadimplência', 'fa-percent'],
+					['Cadastro contas p/ resumo do balancete', 'fa-list'],
+					['Resumo balancete', 'fa-file-alt'],
+					['Condomínio e publicidade a receber', 'fa-file-invoice-dollar'],
+				]],
+				['Livro fiscal', 'fa-book', [
+					['Termos abertura/encerramento', 'fa-file-signature'],
+					['Registros de entrada', 'fa-sign-in-alt'],
+					['Registros de saída', 'fa-sign-out-alt'],
+				]],
+				['SPED', 'fa-file-code', [
+					['Gerar SPED Fiscal', 'fa-file-export'],
+					['Gerar SPED Contribuições', 'fa-file-export'],
+					['Sincronizar', 'fa-sync-alt'],
+					['Auditar', 'fa-clipboard-check'],
+					['Consulta CIAP', 'fa-search'],
+					['Consulta DIME', 'fa-search'],
+				]],
+				['Exportação', 'fa-file-export', [
+					['ADE COFIS 25/2010', 'fa-file-export'],
+					['ISS Fácil', 'fa-file-export'],
+					['Gerar Sintegra', 'fa-file-export'],
+					['NF-S 21/22 (Comunicação e Telecomunicação)', 'fa-file-export'],
+					['Cordilheira', 'fa-file-export'],
+					['Notas de produtor rural', 'fa-tractor'],
+				]],
+				['Documentos', 'fa-file-alt', [
+					['Declaração simples', 'fa-file-alt'],
+				]],
+				['ECF', 'fa-cash-register', [
+					['Testes ECF', 'fa-vial'],
+				]],
+				['Utilitários', 'fa-tools', [
+					['Renumerar plano financeiro', 'fa-sort-numeric-down'],
+				]],
+				['Relatórios gerenciais', 'fa-chart-bar', [
+					['Faturamento detalhado', 'fa-file-alt'],
+					['Apuração do ICMS', 'fa-file-alt'],
+					['Apuração do NCM', 'fa-file-alt'],
+					['Apuração PIS/PASEP', 'fa-file-alt'],
+					['Apuração COFINS', 'fa-file-alt'],
+					['Posição do estoque inventariado', 'fa-file-alt'],
+					['Movimentação de produtos do inventário', 'fa-file-alt'],
+				]],
+				['Parâmetros gerais', 'fa-sliders-h', [
+					['Relatório previsão contábil', 'fa-file-alt'],
+					['Configurar declaração simples', 'fa-cog'],
+					['Configurar cores do sistema', 'fa-palette'],
+				]],
+			];
+			$item_ativo_contabil = static fn (array $item): bool => isset($item[4]) && $controller == $item[4] && (!isset($item[5]) || $method == $item[5]);
+			foreach ($menu_contabil as [$grupo, $icone_grupo, $itens]):
+				$menu_open = (bool) array_filter($itens, $item_ativo_contabil);
+			?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas <?= $icone_grupo ?>"></i>
+					<p>
+						<?= $grupo ?>
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
+					<?php foreach ($itens as $item): ?>
+						<li class="nav-item">
+							<?php if (isset($item[2])): ?>
+								<a <?= bloqueio_permissao($item[3]) ?> href="<?= base_url($item[2]) ?>" class="nav-link <?= $item_ativo_contabil($item) ? 'active' : '' ?>">
+									<i class="fas <?= $item[1] ?> nav-icon"></i>
+									<p><?= $item[0] ?></p>
+								</a>
+							<?php else: ?>
+								<a href="#" class="nav-link so-desktop" data-so-desktop="<?= esc('Contábil e Escrita > ' . $grupo . ' > ' . $item[0], 'attr') ?>">
+									<i class="fas <?= $item[1] ?> nav-icon"></i>
+									<p><?= $item[0] ?> <span class="badge badge-secondary right">desktop</span></p>
+								</a>
+							<?php endif; ?>
+						</li>
+					<?php endforeach; ?>
+				</ul>
+			</li>
+			<?php endforeach; ?>
+
 		<?php elseif (session()->get('modulo') == 8): // IMOBILIÁRIA
 		?>
 			<?php

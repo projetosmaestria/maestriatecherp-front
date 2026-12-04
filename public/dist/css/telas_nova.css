@@ -571,6 +571,8 @@ body.tela-nova .pilulas .btn-secondary:hover { background: var(--tn-principal-ho
 /* Menu lateral: item que ainda só existe no SAX desktop (data-so-desktop, ver admin_sidebar.php) */
 body.tela-nova .nav-sidebar .so-desktop { opacity: .7; }
 body.tela-nova .nav-sidebar .so-desktop .badge { font-weight: 500; text-transform: lowercase; }
+/* A marca segue o nome (fixa à direita, ela cobria os nomes longos, ex.: "Consulta lançamentos contábeis") */
+body.tela-nova .nav-sidebar .so-desktop > p > .badge.right { position: static; margin-left: .35rem; vertical-align: middle; }
 
 /* Novidades: modal ao entrar no módulo (dist/js/helpers/novidades.js) e prints do cadastro (param/novidades) */
 body.tela-nova .modal-novidades .modal-header { align-items: flex-start; border-bottom: 0; padding-bottom: .25rem; }

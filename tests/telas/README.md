@@ -92,7 +92,7 @@ npx playwright show-report relatorio   # relatório HTML, com print, passos e tr
    ```
 
    - `rota`: o caminho de `app/Config/Routes.php`, sem barra no início;
-   - `modulo`: o módulo em cujo menu a tela está — 1 Venda e Faturamento, 2 Compra e Estoque, 3 Financeiro,
+   - `modulo`: o módulo em cujo menu a tela está — 1 Venda e Faturamento, 2 Compra e Estoque, 3 Financeiro, 4 Contábil e Escrita,
      7 Projetos, 8 Imobiliária, 9 PPCP, 11 Parâmetros e Configurações;
    - `nome`: o nome da tela no menu.
 2. Se alguma regra **não se aplica** à tela, marque com o motivo (ele aparece no relatório):

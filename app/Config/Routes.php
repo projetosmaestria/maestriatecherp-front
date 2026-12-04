@@ -1341,6 +1341,15 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('income_tax_reductions/exportar/(:alpha)', 'Income_tax_reductions::exportar/$1');
     });
 
+    // Contábil e Escrita (módulo 4)
+    $routes->group('accounting', ["namespace" => "App\Controllers\Accounting"], function($routes) {
+        $routes->get('competences', 'Competences::index');
+        $routes->get('competences/create', 'Competences::create');
+        $routes->get('competences/edit/(:num)', 'Competences::edit/$1');
+        $routes->get('competences/view/(:num)', 'Competences::view/$1');
+        $routes->get('competences/exportar/(:alpha)', 'Competences::exportar/$1');
+    });
+
     $routes->group('api', function($routes) {
         $routes->get('measurement_unit', 'API::measurement_unit');
         $routes->post('request', 'API::request');
