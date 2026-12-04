@@ -6,7 +6,7 @@ import { itensMenu, ligarAcoes } from "../utils/acoes.js";
 
 /*
  * Cadastro de competência (criar, editar e visualizar), como u_cadastroCompetencia.pas do desktop, com as correções
- * do commit fe8adde43 do desktop:
+ * do commit 38666a228 do desktop:
  *   - empresa (só as liberadas ao usuário), mês e ano (com 4 dígitos) obrigatórios;
  *   - uma competência por empresa, mês e ano;
  *   - competência encerrada não é alterada (estorne o encerramento antes) e, com lotes ou saldos, não muda de período
