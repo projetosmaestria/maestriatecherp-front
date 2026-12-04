@@ -698,6 +698,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('issued_checks/view/(:num)', 'Issued_checks::view/$1');
         $routes->get('issued_checks/exportar/(:alpha)', 'Issued_checks::exportar/$1');
         $routes->get('issued_checks/relatorio', 'Issued_checks::relatorio');
+        $routes->get('received_cards', 'Received_cards::index');
+        $routes->get('received_cards/conciliar', 'Received_cards::conciliar');
+        $routes->get('received_cards/exportar/(:alpha)', 'Received_cards::exportar/$1');
 
         // Financeiro > Recebimentos / Pagamentos > Agrupar/desmembrar
         $routes->get('title_grouping/receipts', 'Title_grouping::receipts');

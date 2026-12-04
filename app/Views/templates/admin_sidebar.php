@@ -1681,6 +1681,7 @@
 				"\App\Controllers\Financial\Cash_flow",
 				"\App\Controllers\Financial\Conciliations",
 				"\App\Controllers\Financial\Card_reconciliation",
+				"\App\Controllers\Financial\Received_cards",
 				"\App\Controllers\Financial\Marketplace_reconciliation",
 				"\App\Controllers\Financial\Title_grouping",
 				"\App\Controllers\Financial\Loans",
@@ -1798,6 +1799,18 @@
 						<a <?= bloqueio_permissao('120.01') ?> href="<?= base_url('financial/conciliations') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Conciliations") ? 'active' : '' ?>">
 							<i class="fas fa-university nav-icon"></i>
 							<p>Conciliação bancária</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('159.01') ?> href="<?= base_url('financial/received_cards') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Received_cards" && ($method ?? '') != 'conciliar') ? 'active' : '' ?>">
+							<i class="far fa-credit-card nav-icon"></i>
+							<p>Cartões recebidos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('158.01') ?> href="<?= base_url('financial/received_cards/conciliar') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Received_cards" && ($method ?? '') == 'conciliar') ? 'active' : '' ?>">
+							<i class="fas fa-check-double nav-icon"></i>
+							<p>Conciliar cartões recebidos</p>
 						</a>
 					</li>
 					<li class="nav-item">

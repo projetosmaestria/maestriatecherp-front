@@ -1460,9 +1460,27 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 150 - Fluxo de caixa',
                 'funcoes' => ['01' => ['consultar o fluxo de caixa', 'Acessar']],
             ],
+            // Financeiro > Cartões recebidos > Conciliação e Movimento (desktop Cartoes.pas)
             '158' => [
                 'caminho' => 'Aba Financeiro &gt; Movimentação &gt; Movimento de cartões &gt; 158 - Conciliar',
-                'funcoes' => ['01' => ['consultar o movimento de cartões', 'Consultar'], '03' => ['estornar conciliações de cartão', 'Estornar']],
+                'funcoes' => [
+                    '01' => ['consultar o movimento de cartões', 'Consultar'],
+                    '02' => ['conciliar cartões recebidos', 'Conciliar'],
+                    '03' => ['estornar conciliações de cartão', 'Estornar'],
+                    '04' => ['exportar os cartões recebidos', 'Relatórios'],
+                    '05' => ['lançar cartões à mão', 'Novo'],
+                    '06' => ['alterar o cartão/bandeira dos lançamentos', 'Alterar'],
+                    '07' => ['excluir lançamentos de cartão', 'Excluir'],
+                    '08' => ['alterar o NSU dos lançamentos de cartão', 'Alterar NSU'],
+                    '09' => ['alterar o código de autorização dos lançamentos de cartão', 'Alterar código de autorização'],
+                ],
+            ],
+            '159' => [
+                'caminho' => 'Aba Financeiro &gt; Movimentação &gt; Movimento de cartões &gt; 159 - Movimento',
+                'funcoes' => [
+                    '01' => ['consultar o movimento de cartões recebidos', 'Acessar'],
+                    '02' => ['exportar o movimento de cartões recebidos', 'Relatórios'],
+                ],
             ],
             // Financeiro > Conciliação marketplace (Mercado Livre); .04 criada pelo SAX Web (script_conciliacao_marketplace.sql)
             '465' => [
