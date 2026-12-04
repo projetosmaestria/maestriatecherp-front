@@ -272,6 +272,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Vendas > Ranqueamento de Vendas (TFRM_DashboardRanqueamentoVendas do desktop)
         $routes->get('sales_ranking', 'Sales_ranking::index');
         $routes->get('sales_ranking/exportar/(:alpha)', 'Sales_ranking::exportar/$1');
+        $routes->get('sales_ranking/tempo_real', 'Sales_ranking::tempo_real');
+        $routes->get('sales_ranking/tempo_real/exportar/(:alpha)', 'Sales_ranking::exportar_tempo_real/$1');
         $routes->get('vehicle_types', 'Vehicle_types::index');
         $routes->get('vehicle_types/create', 'Vehicle_types::create');
         $routes->get('vehicle_types/edit/(:num)', 'Vehicle_types::edit/$1');

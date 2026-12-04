@@ -79,6 +79,8 @@ const ROTAS = [
   { rota: 'general/sales', modulo: 1, nome: 'Pedidos' },
   { rota: 'general/sales_goals', modulo: 1, nome: 'Metas de vendas' },
   { rota: 'general/sales_goals/dashboard', modulo: 1, nome: 'Dashboard de metas' },
+  { rota: 'general/sales_ranking', modulo: 1, nome: 'Ranqueamento de Vendas' },
+  { rota: 'general/sales_ranking/tempo_real', modulo: 1, nome: 'Ranqueamento em Tempo Real' },
   { rota: 'general/series', modulo: 1, nome: 'Séries' },
   { rota: 'general/service_groups', modulo: 1, nome: 'Grupos de serviços' },
   { rota: 'general/service_kits', modulo: 1, nome: 'Serviços padronizados' },

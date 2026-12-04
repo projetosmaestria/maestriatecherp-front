@@ -13,6 +13,10 @@ use CodeIgniter\Exceptions\PageNotFoundException;
  *
  * Permissões (394 - Dashboard de Vendas): .01 acessar; .02 outros vendedores; .03 outros departamentos; .04 valores
  * financeiros; .05 filtrar período.
+ *
+ * Ranqueamento em Tempo Real (TFRM_DashboardRanqueVendasTempoReal do desktop, mesma permissão 394): o ranking de hoje,
+ * da semana ou do mês (ou da meta) com a meta, a média por dia útil, a estimativa, os pedidos e os clientes, para deixar
+ * aberto numa TV com atualização automática. API: GET /ranqueamento_vendas/tempo_real.
  */
 class Sales_ranking extends BaseController
 {
@@ -24,6 +28,7 @@ class Sales_ranking extends BaseController
 
     private const PERMISSAO = '394.01';
     private const FILTROS = ['visao', 'de', 'ate', 'empresa', 'vendedor', 'departamento'];
+    private const FILTROS_TEMPO_REAL = ['periodo', 'agrupar', 'meta', 'empresa', 'vendedor', 'departamento'];
 
     public function __construct()
     {
@@ -109,5 +114,104 @@ class Sales_ranking extends BaseController
         }
         array_unshift($linhas, $cabecalho);
         return $formato === 'csv' ? $exportacao->csv($arquivo, $linhas) : $exportacao->xlsx($arquivo, 'Ranqueamento', $linhas, $descricao, [], 'C2');
+    }
+
+    /** Ranqueamento de Vendas em Tempo Real: GET general/sales_ranking/tempo_real */
+    public function tempo_real()
+    {
+        if ($negado = sem_permissao(self::PERMISSAO)) {
+            return $negado;
+        }
+        $this->context['pagetitle'] = 'Ranqueamento de Vendas em Tempo Real';
+        $this->scripts_m[] = '/dist/js/general/sales_ranking/tempo_real.js';
+        $this->context['styles'] = $this->styles;
+        $this->context['scripts'] = $this->scripts;
+        $this->context['scripts_m'] = $this->scripts_m;
+        return view('general/sales_ranking/tempo_real', $this->context);
+    }
+
+    /**
+     * Exporta o ranking em tempo real com os filtros da tela (por departamento: os vendedores na ordem dos departamentos).
+     * GET general/sales_ranking/tempo_real/exportar/{csv|xlsx|pdf}?<filtros>&descricao_filtros=
+     */
+    public function exportar_tempo_real($formato = 'xlsx')
+    {
+        $formato = strtolower((string) $formato);
+        if (!in_array($formato, ['csv', 'xlsx', 'pdf'], true)) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+        if ($negado = sem_permissao(self::PERMISSAO)) {
+            return $negado;
+        }
+        $g = fn($c) => trim((string) $this->request->getGet($c));
+        $query = ['atualizar' => '1'];
+        foreach (self::FILTROS_TEMPO_REAL as $campo) {
+            if ($g($campo) !== '') {
+                $query[$campo] = $g($campo);
+            }
+        }
+        $resposta = $this->curl->request('GET', 'ranqueamento_vendas/tempo_real', ['http_errors' => false, 'query' => $query, 'timeout' => 300]);
+        $dados = json_decode((string) $resposta->getBody());
+        if ($resposta->getStatusCode() !== 200 || !isset($dados->linhas)) {
+            $mensagem = strip_tags(str_replace('<br>', ' ', $dados->message ?? 'Não foi possível gerar a exportação agora.'));
+            return $this->response->setStatusCode(in_array($resposta->getStatusCode(), [403, 422], true) ? $resposta->getStatusCode() : 502)
+                ->setBody($mensagem . ' Volte, ajuste e exporte de novo.');
+        }
+        $porDepto = ($dados->filtros->agrupar ?? '') === 'departamento' && !empty($dados->departamentos);
+        $valores = (bool) ($dados->valores ?? false);
+        $casas = (int) ($dados->parametros->casas_decimais ?? 2);
+        $apelido = (bool) ($dados->parametros->exibir_apelido ?? false);
+        $numero = fn($v) => number_format((float) $v, $casas, ',', '.');
+        $nome = fn($r) => $apelido && trim((string) ($r->apelido ?? '')) !== '' ? $r->apelido : $r->nome;
+        $periodos = (array) ($dados->periodos ?? []);
+        $arquivo = 'ranqueamento-tempo-real-' . date('Ymd-Hi');
+        $nomePeriodo = !empty($dados->meta) ? (string) ($dados->meta->descricao ?? 'Meta') : ($periodos[$dados->filtros->periodo] ?? '');
+        $titulo = 'Ranqueamento de Vendas em Tempo Real · ' . $nomePeriodo . ($porDepto ? ' por departamento' : '');
+        $descricao = $g('descricao_filtros') !== '' ? mb_strimwidth($g('descricao_filtros'), 0, 600, '…') : 'Com os filtros da tela';
+        $descricao .= sprintf(' · %s a %s · %d de %d dias úteis', date('d/m/Y', strtotime($dados->filtros->de)), date('d/m/Y', strtotime($dados->filtros->ate)),
+            (int) $dados->calendario->decorridos, (int) $dados->calendario->dias_uteis);
+        if (($dados->parametros->divisor ?? 1) > 1) {
+            $descricao .= ' · Valores divididos por ' . number_format((float) $dados->parametros->divisor, 0, ',', '.');
+        }
+
+        $cabecalho = $porDepto ? ['Depto', 'Departamento', 'Posição no depto', 'Vendedor'] : ['Posição', 'Vendedor', 'Departamento'];
+        $colValores = ['Vendas', 'Meta', '% da meta', 'Média por dia', 'Estimado', 'Valor dos pedidos'];
+        if ($valores) {
+            $cabecalho = array_merge($cabecalho, $colValores);
+        }
+        $cabecalho = array_merge($cabecalho, ['Pedidos', 'Clientes', 'Abaixo do mínimo']);
+        $linha = function ($r, array $inicio) use ($valores, $formato, $numero) {
+            if ($valores) {
+                $nums = [$r->liquido, $r->meta, $r->percentual_meta, $r->media_dia, $r->estimado, $r->pedidos_valor];
+                $inicio = array_merge($inicio, $formato === 'pdf'
+                    ? array_map(fn($v, $i) => $v === null ? '' : ($i === 2 ? number_format((float) $v, 2, ',', '.') . '%' : $numero($v)), $nums, array_keys($nums))
+                    : array_map(fn($v) => $v === null ? '' : (float) $v, $nums));
+            }
+            return array_merge($inicio, [(int) ($r->pedidos ?? 0), (int) ($r->clientes ?? 0), !empty($r->abaixo_minimo) ? 'Sim' : 'Não']);
+        };
+        $linhas = [];
+        if ($porDepto) {
+            foreach ($dados->departamentos as $d) {
+                foreach ($d->vendedores as $r) {
+                    $linhas[] = $linha($r, [(int) $d->posicao, (string) $d->nome, (int) $r->posicao_departamento, (string) $nome($r)]);
+                }
+            }
+        } else {
+            foreach ($dados->linhas as $r) {
+                $linhas[] = $linha($r, [(int) $r->posicao, (string) $nome($r), (string) ($r->departamento_nome ?? '')]);
+            }
+        }
+        $exportacao = new Exportacao($this->curl);
+        if ($formato === 'pdf') {
+            $numericas = array_merge($colValores, ['Posição', 'Depto', 'Posição no depto', 'Pedidos', 'Clientes']);
+            $colunas = array_map(fn($t) => array_filter([
+                'titulo' => $t,
+                'largura' => in_array($t, ['Vendedor', 'Departamento'], true) ? '16%' : null,
+                'classe' => in_array($t, $numericas, true) ? 'num' : '',
+            ], fn($v) => $v !== null), $cabecalho);
+            return $exportacao->pdf($arquivo, $titulo, $colunas, $linhas, $descricao, 'landscape');
+        }
+        array_unshift($linhas, $cabecalho);
+        return $formato === 'csv' ? $exportacao->csv($arquivo, $linhas) : $exportacao->xlsx($arquivo, 'Tempo real', $linhas, $descricao, [], 'C2');
     }
 }
