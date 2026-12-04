@@ -1,7 +1,7 @@
 import { api_requisicao, avisarErroApi } from "./api/requisicao.js";
 
 /*
- * Mensagem de WhatsApp pelo XKEYchat para vários clientes (POST /xkeychat/mensagem, permissão 1032.03 conferida na API).
+ * Mensagem de WhatsApp pelo MaestriaTech Chat para vários clientes (POST /xkeychat/mensagem, permissão 1032.03 conferida na API).
  * Usada em Clientes > Aniversariantes e onde houver seleção de clientes. A mensagem vai para a fila de envios; cliente com
  * "Não receber mensagens por WhatsApp" fica de fora (a resposta lista os que não receberão e o motivo).
  *
@@ -18,18 +18,18 @@ const lerArquivo = (arquivo) => new Promise((ok, falha) => {
     leitor.readAsDataURL(arquivo);
 });
 
-export async function abrirMensagemXkeychat({ clientes, origem = "mensagem", textoPadrao = "", titulo = "Mensagem pelo WhatsApp (XKEYchat)" }) {
+export async function abrirMensagemXkeychat({ clientes, origem = "mensagem", textoPadrao = "", titulo = "Mensagem pelo WhatsApp (MaestriaTech Chat)" }) {
     const lista = [...new Set((clientes || []).map(String).filter(Boolean))];
     if (!lista.length) return Swal.fire({ icon: "info", title: "Selecione os clientes", text: "Marque na grid os clientes que vão receber a mensagem." });
     const ativo = await api_requisicao("GET", "/xkeychat/ativo");
     const empresas = ativo.ok ? (ativo.dados.empresas || []) : [];
     if (!empresas.length) {
-        return Swal.fire({ icon: "info", title: "XKEYchat não está ativo", html: "Nenhuma empresa liberada para você tem o XKEYchat ativo. Configure em <b>Parâmetros &gt; Integrações &gt; XKEYchat</b>." });
+        return Swal.fire({ icon: "info", title: "MaestriaTech Chat não está ativo", html: "Nenhuma empresa liberada para você tem o MaestriaTech Chat ativo. Configure em <b>Parâmetros &gt; Integrações &gt; MaestriaTech Chat</b>." });
     }
     const { value, isConfirmed } = await Swal.fire({
         title: escapar(titulo), width: 640, showCancelButton: true, confirmButtonText: '<i class="fab fa-whatsapp mr-1"></i> Enviar', cancelButtonText: "Cancelar", focusConfirm: false,
         html: `<div class="text-left">
-            <p class="small text-muted">${lista.length} cliente(s). A mensagem entra na fila e sai pelo XKEYchat da empresa escolhida; quem pediu para não receber WhatsApp fica de fora.</p>
+            <p class="small text-muted">${lista.length} cliente(s). A mensagem entra na fila e sai pelo MaestriaTech Chat da empresa escolhida; quem pediu para não receber WhatsApp fica de fora.</p>
             <div class="form-group"><label for="xkm_empresa">Empresa que envia</label><select id="xkm_empresa" class="form-control">${empresas.map((e) => { const nome = ((ativo.dados.empresas_nomes || []).find((x) => Number(x.codigo) === Number(e)) || {}).nome; return `<option value="${e}">${e}${nome ? ` - ${$("<span>").text(nome).html()}` : ""}</option>`; }).join("")}</select></div>
             <div class="form-group"><label for="xkm_texto" class="obrigatorio">Mensagem</label><textarea id="xkm_texto" class="form-control" rows="5" maxlength="4000">${escapar(textoPadrao)}</textarea>
                 <p class="ajuda mb-0">Use <code>{nome}</code>, <code>{apelido}</code> ou <code>{primeiro_nome}</code> para personalizar.</p></div>
@@ -53,7 +53,7 @@ export async function abrirMensagemXkeychat({ clientes, origem = "mensagem", tex
     Swal.fire({
         icon: falhas.length ? (r.dados.na_fila ? "warning" : "error") : "success", title: escapar(r.dados.message), width: 640,
         html: (falhas.length ? `<ul class="text-left small mb-2">${falhas.slice(0, 30).map((f) => `<li>${escapar(f.destinatario || `Cliente ${f.cliente}`)}: ${escapar(f.motivo)}</li>`).join("")}</ul>` : "")
-            + `<p class="small text-muted mb-0">Acompanhe em <a href="${window.base_url || ""}/param/integracoes/xkeychat/envios" target="_blank" rel="noopener">Integrações &gt; Envios do XKEYchat</a>.</p>`,
+            + `<p class="small text-muted mb-0">Acompanhe em <a href="${window.base_url || ""}/param/integracoes/xkeychat/envios" target="_blank" rel="noopener">Integrações &gt; Envios do MaestriaTech Chat</a>.</p>`,
     });
     return r.dados;
 }

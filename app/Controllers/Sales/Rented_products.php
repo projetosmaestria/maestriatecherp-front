@@ -11,7 +11,7 @@ use CodeIgniter\Exceptions\PageNotFoundException;
  * (RelProdutosLocados.pas). Dados da API /produtos_locados em três visões: "itens" (uma linha por série locada) e as
  * somadas "por produto" e "por cliente" (o "Totalizar por" do desktop).
  *
- * Permissão 1042 - Relatório de produtos locados (criada pelo SAX Web; o desktop não tinha): .01 Consultar e
+ * Permissão 1042 - Relatório de produtos locados (criada pelo Maestria ERP; o desktop não tinha): .01 Consultar e
  * .02 Relatórios (exportar). A API confere de novo em cada chamada e só mostra as empresas liberadas ao usuário.
  */
 class Rented_products extends BaseController
@@ -327,7 +327,7 @@ class Rented_products extends BaseController
 
     private const ESTILOS_PDF = '
         .grupo { margin-bottom: 8px; page-break-inside: auto; }
-        .grupo-titulo { font-weight: bold; font-size: 8.5pt; background: #eef2f5; padding: 3px 5px; border-left: 3px solid #375265; margin-top: 6px; }
+        .grupo-titulo { font-weight: bold; font-size: 8.5pt; background: #eef2f5; padding: 3px 5px; border-left: 3px solid #1e1d3f; margin-top: 6px; }
         .grupo-titulo .sub, table.dados .sub { font-weight: normal; color: #6b7280; }
         table.dados { width: 100%; border-collapse: collapse; font-size: 7.5pt; }
         table.dados th { text-align: left; border-bottom: 1px solid #9ca3af; padding: 2px 4px; color: #374151; }
@@ -335,7 +335,7 @@ class Rented_products extends BaseController
         table.dados .num { text-align: right; white-space: nowrap; }
         table.dados tr.subtotal td { font-weight: bold; border-top: 1px solid #9ca3af; background: #f9fafb; text-align: right; }
         table.totais { margin-top: 10px; font-size: 8.5pt; font-weight: bold; }
-        table.totais td { border-top: 2px solid #375265; }';
+        table.totais td { border-top: 2px solid #1e1d3f; }';
 
     /** Nota da devolução registrada ou da nota de retorno encontrada ("NF 123 (retorno sem registro)"). */
     private static function notaRetorno($r): string

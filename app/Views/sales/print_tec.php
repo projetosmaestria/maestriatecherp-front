@@ -2,7 +2,7 @@
 <html>
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
-    <link rel="icon" href="<?= base_url() ?>/dist/img/xkey-05.png">
+    <link rel="icon" href="<?= base_url() ?>/maestriatech-icone.png">
     <title>Impressão OS</title>
 </head>
 <body>

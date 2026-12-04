@@ -396,7 +396,7 @@ $campoBusca = function (string $id, string $rotulo, string $placeholder, bool $o
                         <div class="card-body pb-1">
                             <p class="mb-2">Valor da Res Sperata: <b id="valor_res_sperata">R$ 0,00</b></p>
                             <div id="lista_luvas"></div>
-                            <p class="ajuda mt-2 mb-2">Nesta versão do SAX Web a Res Sperata é só consultada; para gerar, alterar ou estornar as parcelas use o SAX desktop.</p>
+                            <p class="ajuda mt-2 mb-2">Nesta versão do Maestria ERP a Res Sperata é só consultada; para gerar, alterar ou estornar as parcelas use o SAX desktop.</p>
                         </div>
                     </div>
                 </div>

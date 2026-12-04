@@ -106,7 +106,7 @@ class Sales extends BaseController
             session()->setFlashdata('error_permissao', $registro->message ?? 'Registro de venda não encontrado.');
             return redirect()->to(base_url('general/sales'));
         }
-        // Contrato só para consulta no SAX Web (empresa Educação ou condições de parcelamento por item): abre a visualização
+        // Contrato só para consulta no Maestria ERP (empresa Educação ou condições de parcelamento por item): abre a visualização
         if ((string) $registro->tipo === '4' && !empty($registro->contrato->somente_consulta)) {
             session()->setFlashdata('error_permissao', $registro->contrato->somente_consulta);
             return redirect()->to(base_url('sales/details_view/' . (int) $id));
@@ -294,9 +294,9 @@ class Sales extends BaseController
             // A API retorna res.json(data) onde data é uma string HTML — chega como JSON string
             $decoded = json_decode($body);
 
-            // Verifica se o retorno é um erro do SAX (objeto com campo "erro" ou "mensagem")
+            // Verifica se o retorno é um erro do Maestria ERP (objeto com campo "erro" ou "mensagem")
             if (is_object($decoded) && (isset($decoded->erro) || isset($decoded->mensagem))) {
-                $mensagem = isset($decoded->mensagem) ? $decoded->mensagem : 'Erro ao gerar impressão no sistema SAX.';
+                $mensagem = isset($decoded->mensagem) ? $decoded->mensagem : 'Erro ao gerar impressão no sistema Maestria ERP.';
                 return '<div class="alert alert-danger m-3">
                     <h4><i class="fas fa-exclamation-triangle"></i> Erro ao gerar impressão</h4>
                     <p><strong>Detalhe:</strong> ' . htmlspecialchars($mensagem) . '</p>

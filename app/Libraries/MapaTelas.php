@@ -15,7 +15,7 @@ namespace App\Libraries;
  */
 class MapaTelas
 {
-    /** Módulos com menu no SAX Web: id => [nome, ícone Font Awesome, o que contém] */
+    /** Módulos com menu no Maestria ERP: id => [nome, ícone Font Awesome, o que contém] */
     public const MODULOS = [
         1  => ['Venda e Faturamento', 'fa-cash-register', 'Pedidos, orçamentos, clientes, produtos e faturamento'],
         2  => ['Compra e Estoque', 'fa-boxes', 'Orçamentos de compra, estoque, margens e lotes de montagem'],
@@ -37,7 +37,7 @@ class MapaTelas
     private static ?array $cache = null;
 
     /**
-     * Módulos da tela inicial: os do SAX Web + os contratados à parte instalados (saxweb-modulos) que a empresa tem
+     * Módulos da tela inicial: os do Maestria ERP + os contratados à parte instalados (saxweb-modulos) que a empresa tem
      * liberados (Modulos_helper.php). Sem a licença, o módulo instalado fica em naoContratados().
      * @return array<int, array{0:string, 1:string, 2:string}>
      */

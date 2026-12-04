@@ -146,7 +146,7 @@ function desenharResumo() {
     });
     const total = d.vendas.length;
     const liquido = d.vendas.reduce((s, v) => s + Number(v.liquido || 0), 0);
-    cartoes.push(`<button type="button" class="mkt-situacao ${estado.situacao === "" ? "ativo" : ""}" data-situacao="" style="--cor:#375265">
+    cartoes.push(`<button type="button" class="mkt-situacao ${estado.situacao === "" ? "ativo" : ""}" data-situacao="" style="--cor:#1e1d3f">
         <span class="mkt-situacao-titulo">Todas</span><span class="mkt-situacao-qtd">${total}</span><span class="mkt-situacao-valor">líquido ${moeda(liquido)}</span></button>`);
     $("#situacoes").html(cartoes.join(""));
 }
@@ -202,7 +202,7 @@ function preencherGrid(lista) {
         <table id="tabela-marketplace" class="table grid-padrao" style="width:100%">
             <thead><tr>
                 <th></th><th>Venda / movimento</th><th class="text-right">Título (bruto + desc.)</th><th class="text-right">Tarifas e frete</th>
-                <th class="text-right">Líquido</th><th>Pedido no SAX</th><th>Situação</th><th class="text-right">Ações</th>
+                <th class="text-right">Líquido</th><th>Pedido no Maestria ERP</th><th>Situação</th><th class="text-right">Ações</th>
             </tr></thead><tbody></tbody>
         </table>`);
     const v = (linha) => estado.porChave.get(String(linha[0])) || {};
@@ -275,7 +275,7 @@ function desenharPrevia(v) {
         v.despesas.parcelamento ? linha("Parcelamento sem juros", `−${moeda(v.despesas.parcelamento)}`) : "",
         v.despesas.impostos ? linha("Impostos", `−${moeda(v.despesas.impostos)}`) : "",
     ].join("")) : "";
-    const pedido = v.pedido ? sec("Pedido no SAX", [
+    const pedido = v.pedido ? sec("Pedido no Maestria ERP", [
         linha("Pedido", escapar(v.pedido.id)), v.pedido.cliente_nome ? linha("Cliente", escapar(v.pedido.cliente_nome)) : "",
         v.pedido.fulfillment ? linha("Logística", "Full (Mercado Livre)") : "",
     ].join("")) : "";

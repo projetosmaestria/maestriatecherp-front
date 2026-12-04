@@ -7,7 +7,7 @@
         <div class="tela-cabecalho">
             <div class="tn-titulo">
                 <h1>Links de pagamento</h1>
-                <p>Links do XKEY Pagamentos e PIX Sicredi gerados pelo contas a receber ou por orçamento/pedido</p>
+                <p>Links do MaestriaTech Pagamentos e PIX Sicredi gerados pelo contas a receber ou por orçamento/pedido</p>
             </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-links-de-pagamento', 'os links de pagamento') ?>

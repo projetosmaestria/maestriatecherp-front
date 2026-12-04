@@ -1,7 +1,7 @@
 import { abrirBusca } from "../modal_busca.js";
 
 /*
- * Busca de grupo de usuários (Cadastros > Colaboradores > Grupos de usuários) compartilhada do SAX Web, pela listagem
+ * Busca de grupo de usuários (Cadastros > Colaboradores > Grupos de usuários) compartilhada do Maestria ERP, pela listagem
  * GET /grupo_usuario (ativos por padrão). Começou no configurador de Vendas > Ocorrências de entrega (grupos avisados
  * pelo sino); toda tela que escolhe um grupo de usuários usa este módulo.
  *

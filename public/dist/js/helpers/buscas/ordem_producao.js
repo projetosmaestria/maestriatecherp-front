@@ -1,7 +1,7 @@
 import { abrirBusca } from "../modal_busca.js";
 
 /*
- * Busca de ordem de produção compartilhada do SAX Web (modal criado na hora, helpers/modal_busca.js): a mesma em todas
+ * Busca de ordem de produção compartilhada do Maestria ERP (modal criado na hora, helpers/modal_busca.js): a mesma em todas
  * as telas que escolhem uma OP, para o cartão ser igual em todo lugar e uma mudança aqui valer em todas. Usa a listagem
  * GET /ordens_producao/lista (texto, situação, total e as empresas/OPs que o usuário pode ver).
  *

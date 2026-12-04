@@ -32,7 +32,7 @@ DESENHOS.cor = (r, c) => {
     return `<span class="d-inline-block align-middle mr-1" style="width:1rem;height:1rem;border:1px solid #6c757d;border-radius:3px;background:${escapar(cor)}"></span>`
         + (valor ? `<span class="grid-numero">${escapar(valor)}</span>` : '<span class="grid-subtitulo">Padrão</span>');
 };
-// Logo / imagem (tipo "logo"): miniatura pela rota do SAX Web, que repassa a imagem da API com o token
+// Logo / imagem (tipo "logo"): miniatura pela rota do Maestria ERP, que repassa a imagem da API com o token
 DESENHOS.logo = (r) => (r.tem_logo === "S"
     ? `<img class="logo-rede-mini" src="${window.base_url || ""}/general/group_mesh/logo/${encodeURIComponent(r.codigo)}?v=${encodeURIComponent(r.logo_versao || "")}" alt="Logo de ${escapar(r.nome)}" loading="lazy" onerror="this.replaceWith(document.createTextNode('—'))">`
     : '<span class="grid-subtitulo">—</span>');

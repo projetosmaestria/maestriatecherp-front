@@ -26,11 +26,11 @@ class Marketplace_reconciliation extends BaseController
     private const SITUACOES = [
         'CONCILIAVEL' => 'Conciliável',
         'DIFERENCA' => 'Diferença de valor',
-        'SEM_PEDIDO' => 'Sem pedido no SAX',
+        'SEM_PEDIDO' => 'Sem pedido no Maestria ERP',
         'DEVOLVIDA' => 'Devolvida',
         'DEVOLUCAO_PARCIAL' => 'Devolução parcial',
         'JA_BAIXADA' => 'Já baixada',
-        'VERIFICAR' => 'Verificar no SAX',
+        'VERIFICAR' => 'Verificar no Maestria ERP',
         'OUTROS' => 'Outros créditos/débitos',
         'CONCILIADA' => 'Conciliada',
         'IGNORADA' => 'Ignorada',
@@ -120,14 +120,14 @@ class Marketplace_reconciliation extends BaseController
 
         if ($formato === 'pdf') {
             $cores = ['CONCILIAVEL' => '#16a34a', 'DIFERENCA' => '#d97706', 'SEM_PEDIDO' => '#dc2626', 'DEVOLVIDA' => '#7c3aed', 'DEVOLUCAO_PARCIAL' => '#a855f7',
-                'JA_BAIXADA' => '#6b7280', 'VERIFICAR' => '#b45309', 'OUTROS' => '#0369a1', 'CONCILIADA' => '#375265', 'IGNORADA' => '#94a3b8'];
+                'JA_BAIXADA' => '#6b7280', 'VERIFICAR' => '#b45309', 'OUTROS' => '#0369a1', 'CONCILIADA' => '#1e1d3f', 'IGNORADA' => '#94a3b8'];
             $colunas = [
                 ['titulo' => 'Liberação', 'largura' => '10%', 'classe' => 'num'],
                 ['titulo' => 'Venda / movimento', 'largura' => '24%'],
                 ['titulo' => 'Título (bruto + desc.)', 'largura' => '12%', 'classe' => 'num'],
                 ['titulo' => 'Tarifas e frete', 'largura' => '11%', 'classe' => 'num'],
                 ['titulo' => 'Líquido', 'largura' => '10%', 'classe' => 'num'],
-                ['titulo' => 'Pedido no SAX', 'largura' => '15%'],
+                ['titulo' => 'Pedido no Maestria ERP', 'largura' => '15%'],
                 ['titulo' => 'Situação', 'largura' => '18%'],
             ];
             $linhas = array_map(fn($v) => [
@@ -144,7 +144,7 @@ class Marketplace_reconciliation extends BaseController
 
         $linhas = [[
             'Data de liberação', 'Pedido do Mercado Livre', 'Tipo', 'Referência', 'Valor bruto', 'Desconto', 'Valor do título (bruto + desconto)',
-            'Tarifa de venda', 'Frete', 'Parcelamento', 'Impostos', 'Líquido', 'Situação', 'Motivo', 'Pedido no SAX', 'Cliente', 'Títulos', 'Lotes',
+            'Tarifa de venda', 'Frete', 'Parcelamento', 'Impostos', 'Líquido', 'Situação', 'Motivo', 'Pedido no Maestria ERP', 'Cliente', 'Títulos', 'Lotes',
         ]];
         foreach ($vendas as $v) {
             $titulos = implode(', ', array_map(fn($t) => ($t->documento ?: $t->id), (array) ($v->titulos ?? [])));

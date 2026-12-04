@@ -31,7 +31,7 @@ function chipEtapa(rotulo, data) {
 }
 
 /**
- * Ícone do selo da rede: a miniatura da logo cadastrada em Clientes > Rede e Grupos (pela rota do SAX Web, que repassa
+ * Ícone do selo da rede: a miniatura da logo cadastrada em Clientes > Rede e Grupos (pela rota do Maestria ERP, que repassa
  * a imagem da API com o token), na altura do selo; sem logo (ou se a imagem não carregar), a etiqueta de sempre.
  */
 function iconeRede(pedido) {

@@ -179,7 +179,7 @@ function atualizarSelecao() {
 }
 
 function acessoNegado(aviso) {
-    Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+    Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
 }
 
 // Sem a permissão do campo (001.03 para todos, 001.14 vendedor, 001.35 rede) a caixa não marca e o aviso mostra o caminho

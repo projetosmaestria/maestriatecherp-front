@@ -144,7 +144,7 @@ async function aprovar(codigo, regras, aoConcluir) {
 async function situacaoSimples(acao, codigo, aoConcluir, regras) {
     const def = {
         reprovar: { titulo: "Reprovar contrato", texto: `Reprovar o contrato <b>${escapar(codigo)}</b>?`, botao: "Reprovar", cor: "#dc2626", motivo: true, minimo: regras && regras.motivo_exclusao_reprovacao ? 10 : 1 },
-        finalizar: { titulo: "Finalizar (converter em pedido)", texto: `Converter o contrato <b>${escapar(codigo)}</b> em pedido? Ele sai de "Em aberto" e passa a ser faturável.`, botao: "Finalizar", cor: "#375265" },
+        finalizar: { titulo: "Finalizar (converter em pedido)", texto: `Converter o contrato <b>${escapar(codigo)}</b> em pedido? Ele sai de "Em aberto" e passa a ser faturável.`, botao: "Finalizar", cor: "#1e1d3f" },
     }[acao];
     const r = await confirmarComMotivo(def);
     if (!r.isConfirmed) return;
@@ -316,13 +316,13 @@ async function assinatura(codigo, aoConcluir) {
     const escolhaModelo = () => !modelos.length ? "" : `<div class="form-group mt-2" style="max-width:420px">
             <label for="ass_modelo" class="small font-weight-bold">Documento enviado</label>
             <select id="ass_modelo" class="form-control">${modelos.map((m, i) => `<option value="${escapar(m.codigo)}"${i === 0 ? " selected" : ""}>${escapar(m.descricao)}${m.padrao ? " (padrão)" : ""}</option>`).join("")}
-                <option value="">Contrato padrão do SAX Web</option></select></div>`;
+                <option value="">Contrato padrão do Maestria ERP</option></select></div>`;
     const desenhar = () => {
         const p = d.plataforma;
         const atual = d.atual;
         const cab = p.ativa
             ? `<div class="alert alert-light border small">Plataforma: <b>${escapar(p.nome)}</b>${p.simulador ? ' <span class="badge badge-info">simulador</span>' : ""}${!p.liberada ? ' <span class="badge badge-warning">envio desligado neste servidor</span>' : ""}</div>`
-            : '<div class="alert alert-warning small">Nenhuma plataforma de assinatura eletrônica ativa para esta empresa (XKEY Assinatura ou D4Sign, em Integrações no SAX desktop).</div>';
+            : '<div class="alert alert-warning small">Nenhuma plataforma de assinatura eletrônica ativa para esta empresa (MaestriaTech Assinatura ou D4Sign, em Integrações no SAX desktop).</div>';
         const situacao = atual
             ? cartao(`<strong>${escapar(atual.situacao_nome)}</strong><span class="grid-subtitulo">${escapar(atual.plataforma)} · enviado em ${dataBr(atual.enviado_em)}${atual.atualizado_em ? ` · atualizado em ${dataBr(atual.atualizado_em)}` : ""}</span>`,
                 `<div class="small">${escapar((atual.signatarios || []).map((s) => `${s.nome || ""} <${s.email}>`).join(", "))}</div>${atual.mensagem ? `<div class="grid-subtitulo">${escapar(atual.mensagem)}</div>` : ""}`)

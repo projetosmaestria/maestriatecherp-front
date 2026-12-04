@@ -64,7 +64,7 @@ class Modulos extends BaseController
             elseif (($instalado = modulo_instalado_por_id($id, false)) !== null) {
                 if (!modulo_licenciado($instalado['nome'])) {
                     session()->remove('modulo');
-                    session()->setFlashdata('error_permissao', 'O módulo ' . esc($instalado['rotulo']) . ' não está disponível para a licença desta empresa.<br><br><b>Fale com a XKEY para contratar.</b>');
+                    session()->setFlashdata('error_permissao', 'O módulo ' . esc($instalado['rotulo']) . ' não está disponível para a licença desta empresa.<br><br><b>Fale com a MaestriaTech para contratar.</b>');
                     return redirect()->to(base_url('modulos'));
                 }
                 return redirect()->to(base_url($instalado['home'] ?? 'modulos'));
@@ -88,7 +88,7 @@ class Modulos extends BaseController
         return $this->telaInicial();
     }
 
-    /** Tela inicial: módulos, busca de telas, favoritos e recentes, banner XKEY e notificações */
+    /** Tela inicial: módulos, busca de telas, favoritos e recentes, banner MaestriaTech e notificações */
     private function telaInicial()
     {
         $userData = session()->get('user_data');

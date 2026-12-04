@@ -4,8 +4,8 @@ import { buscarColaborador, textoColaborador } from "../../helpers/buscas/colabo
 import { buscarFornecedor, textoFornecedor } from "../../helpers/buscas/fornecedor.js";
 
 /*
- * Parâmetros e Configurações > Integrações > Xkey Marketplace (hub Plug4Market) — página única no padrão de formulário
- * (molde: Magento 2). Empresas: as liberadas ao usuário com a Xkey Marketplace ativada na Loja de integrações
+ * Parâmetros e Configurações > Integrações > MaestriaTech Marketplace (hub Plug4Market) — página única no padrão de formulário
+ * (molde: Magento 2). Empresas: as liberadas ao usuário com a MaestriaTech Marketplace ativada na Loja de integrações
  * (GET /integracoes/ativas). Grava em PUT /integracao/plug4market/empresa/:id (1014.03), testa em POST
  * /integracao/plug4market/testar (1014.06), listas em GET .../opcoes, log em GET .../log; canais de venda (489) em
  * /integracao/plug4market/canais (gravados na hora). A senha nunca volta da API: em branco, mantém a atual.
@@ -45,21 +45,21 @@ function estado(c) {
     else if (c.ativo !== "S") selo = '<span class="badge badge-secondary">Desligada</span>';
     else if (!c.acesso_completo) selo = '<span class="badge badge-warning">Ligada, falta o acesso</span>';
     else if (c.processado_por !== "WEB") selo = '<span class="badge badge-info">Ligada, pelo SAX desktop</span>';
-    else selo = '<span class="badge badge-success"><i class="fas fa-check mr-1"></i>Ligada, pelo SAX Web</span>';
+    else selo = '<span class="badge badge-success"><i class="fas fa-check mr-1"></i>Ligada, pelo Maestria ERP</span>';
     $("#xm_estado").html(selo);
 }
 
 function avisoTrava() {
     const web = $("input[name=xm_processado]:checked").val() === "WEB";
     $("#xm_aviso_trava").toggleClass("alert-info", !web).toggleClass("alert-warning", web).html(web
-        ? '<i class="fas fa-exclamation-triangle mr-1"></i><b>A integração desta empresa passa a ser feita pelo SAX Web.</b> O SAX desktop deixa de processar esta empresa — nunca os dois ao mesmo tempo, para o mesmo pedido não entrar duas vezes nem o estoque ser enviado em dobro. Pelo SAX Web: a importação dos pedidos dos canais, o envio do estoque e do preço e o retorno dos pedidos aos canais (confirmação, nota com a etiqueta, rastreio e entrega). Continuam no SAX desktop o catálogo (cadastro dos produtos, anúncios e fotos) e o fulfillment (Estoca).'
-        : '<i class="fas fa-info-circle mr-1"></i>O SAX desktop continua fazendo a integração desta empresa (pedidos, estoque, preço, situação, anúncios e fotos). O SAX Web só guarda a configuração e testa a conexão.');
+        ? '<i class="fas fa-exclamation-triangle mr-1"></i><b>A integração desta empresa passa a ser feita pelo Maestria ERP.</b> O SAX desktop deixa de processar esta empresa — nunca os dois ao mesmo tempo, para o mesmo pedido não entrar duas vezes nem o estoque ser enviado em dobro. Pelo Maestria ERP: a importação dos pedidos dos canais, o envio do estoque e do preço e o retorno dos pedidos aos canais (confirmação, nota com a etiqueta, rastreio e entrega). Continuam no SAX desktop o catálogo (cadastro dos produtos, anúncios e fotos) e o fulfillment (Estoca).'
+        : '<i class="fas fa-info-circle mr-1"></i>O SAX desktop continua fazendo a integração desta empresa (pedidos, estoque, preço, situação, anúncios e fotos). O Maestria ERP só guarda a configuração e testa a conexão.');
 }
 
 function textoToken(t) {
     if (!t) return "";
     const um = (x, nome) => (x && x.possui ? `${nome}: ${x.vencido ? "vencido" : "válido"}${x.validade ? ` até ${dataHoraBr(x.validade)}` : ""}` : "");
-    return [um(t.memoria || t.web, "Token do SAX Web"), um(t.desktop, "Token do SAX desktop")].filter(Boolean).join(" · ") || "Nenhum token obtido ainda.";
+    return [um(t.memoria || t.web, "Token do Maestria ERP"), um(t.desktop, "Token do SAX desktop")].filter(Boolean).join(" · ") || "Nenhum token obtido ainda.";
 }
 
 function montarListas() {
@@ -218,8 +218,8 @@ function preencher(c) {
     $("#xm_bloco_formula").toggleClass("d-none", c.sincronizar_estoque !== "ESTOQUE_CUSTOMIZADO");
     const amb = c.ambiente || {};
     const avisos = [];
-    if (!amb.chamadas_liberadas) avisos.push("As chamadas à Xkey Marketplace estão desligadas neste servidor da API (liberação feita pelo suporte da Xkey).");
-    if (amb.cifra_configurada === false) avisos.push("A chave de criptografia das integrações não está configurada no servidor: a senha não pode ser gravada. Fale com o suporte da Xkey.");
+    if (!amb.chamadas_liberadas) avisos.push("As chamadas à MaestriaTech Marketplace estão desligadas neste servidor da API (liberação feita pelo suporte da MaestriaTech).");
+    if (amb.cifra_configurada === false) avisos.push("A chave de criptografia das integrações não está configurada no servidor: a senha não pode ser gravada. Fale com o suporte da MaestriaTech.");
     if (c.erro_credenciais) avisos.push(c.erro_credenciais);
     $("#xm_ambiente").toggleClass("d-none", !avisos.length).html(avisos.map((a) => `<i class="fas fa-info-circle mr-1"></i>${escapar(a)}`).join("<br>"));
     const cont = c.contagens || {};
@@ -262,17 +262,17 @@ function dadosTela() {
 
 function validar(d) {
     const p = [];
-    if (d.url && !/^https?:\/\/\S+/i.test(d.url)) p.push(["xm_url", "Endereço da Xkey Marketplace: comece com https://"]);
+    if (d.url && !/^https?:\/\/\S+/i.test(d.url)) p.push(["xm_url", "Endereço da MaestriaTech Marketplace: comece com https://"]);
     if (d.ativo === "S") {
-        if (!d.url) p.push(["xm_url", "Para ligar, informe o endereço da Xkey Marketplace"]);
+        if (!d.url) p.push(["xm_url", "Para ligar, informe o endereço da MaestriaTech Marketplace"]);
         if (!d.usuario) p.push(["xm_usuario", "Para ligar, informe o usuário"]);
         if (!d.senha && !(atual && atual.possui_senha)) p.push(["xm_senha", "Para ligar, informe a senha"]);
     }
     if (d.fator_peso && !(Number(String(d.fator_peso).replace(",", ".")) > 0)) p.push(["xm_fator_peso", "Fator de multiplicação do peso: informe um número maior que zero"]);
     if (d.sincronizar_estoque === "ESTOQUE_CUSTOMIZADO" && !d.formula_parcelas.length) p.push(["xm_formula", "Com o estoque customizado, marque ao menos uma parcela da fórmula"]);
     if (d.ativo === "S" && d.processado_por === "WEB") {
-        if ((d.sincronizar_pedidos === "S" || d.sincronizar_orcamentos === "S") && !d.tipo_recebimento_pedido_id) p.push(["xm_tipo_recebimento_pedido_id", "Para importar os pedidos pelo SAX Web, escolha o tipo de recebimento padrão"]);
-        if (d.integrar_estoque === "S" && !d.setores_estoque.length) p.push(["xm_setores_estoque", "Para enviar o estoque pelo SAX Web, marque ao menos um setor de estoque"]);
+        if ((d.sincronizar_pedidos === "S" || d.sincronizar_orcamentos === "S") && !d.tipo_recebimento_pedido_id) p.push(["xm_tipo_recebimento_pedido_id", "Para importar os pedidos pelo Maestria ERP, escolha o tipo de recebimento padrão"]);
+        if (d.integrar_estoque === "S" && !d.setores_estoque.length) p.push(["xm_setores_estoque", "Para enviar o estoque pelo Maestria ERP, marque ao menos um setor de estoque"]);
     }
     const vistos = new Set();
     d.vendedores.forEach((v, i) => {
@@ -305,7 +305,7 @@ function mostrarResultado(tipo, html) {
 async function testar() {
     const d = dadosTela();
     $("#btn_xm_testar, #btn_xm_testar_conexao").prop("disabled", true);
-    mostrarResultado("warning", '<i class="fas fa-spinner fa-spin mr-1"></i> Testando o acesso à Xkey Marketplace...');
+    mostrarResultado("warning", '<i class="fas fa-spinner fa-spin mr-1"></i> Testando o acesso à MaestriaTech Marketplace...');
     const r = await api_requisicao("POST", "/integracao/plug4market/testar", { empresa_id: empresa, url: d.url, usuario: d.usuario, senha: d.senha });
     $("#btn_xm_testar, #btn_xm_testar_conexao").prop("disabled", false);
     if (!r.ok) return mostrarResultado("danger", `<i class="fas fa-times-circle mr-1"></i> ${r.dados && r.dados.message ? r.dados.message : "Não foi possível testar."}`);
@@ -331,9 +331,9 @@ async function salvar() {
     const mudouTrava = atual && atual.processado_por !== d.processado_por;
     if (mudouTrava) {
         const c = await Swal.fire({
-            icon: "warning", title: d.processado_por === "WEB" ? "Passar a integração para o SAX Web?" : "Voltar a integração para o SAX desktop?", showCancelButton: true,
+            icon: "warning", title: d.processado_por === "WEB" ? "Passar a integração para o Maestria ERP?" : "Voltar a integração para o SAX desktop?", showCancelButton: true,
             confirmButtonText: "Sim, passar", cancelButtonText: "Voltar",
-            text: d.processado_por === "WEB" ? "O SAX desktop deixa de processar esta empresa. Nunca os dois ao mesmo tempo." : "O SAX desktop volta a processar esta empresa e o SAX Web para.",
+            text: d.processado_por === "WEB" ? "O SAX desktop deixa de processar esta empresa. Nunca os dois ao mesmo tempo." : "O SAX desktop volta a processar esta empresa e o Maestria ERP para.",
         });
         if (!c.isConfirmed) return;
     }
@@ -422,16 +422,16 @@ async function iniciar() {
     const pedida = $("#empresa_inicial").val();
     const r = await api_requisicao("GET", "/integracoes/ativas");
     if (!r.ok) {
-        semEmpresa("Não foi possível carregar", "Não foi possível consultar as empresas com a Xkey Marketplace ativada. Tente novamente em instantes.");
+        semEmpresa("Não foi possível carregar", "Não foi possível consultar as empresas com a MaestriaTech Marketplace ativada. Tente novamente em instantes.");
         return avisarErroApi(r, "Não foi possível carregar");
     }
     const item = (r.dados.data || []).find((i) => i.chave === "plug4market");
     const empresas = item ? item.empresas : [];
-    if (!empresas.length) return semEmpresa("A Xkey Marketplace não está ativada", "Nenhuma empresa liberada para você tem a Xkey Marketplace ativada. Ative-a na Loja de integrações para configurá-la aqui.");
+    if (!empresas.length) return semEmpresa("A MaestriaTech Marketplace não está ativada", "Nenhuma empresa liberada para você tem a MaestriaTech Marketplace ativada. Ative-a na Loja de integrações para configurá-la aqui.");
     const escolhida = empresas.find((e) => String(e.codigo) === String(pedida)) || (pedida ? null : empresas[0]);
     if (!escolhida) {
         $("#sem_empresa_loja").attr("href", `${base()}/param/integracoes/loja/${encodeURIComponent(pedida)}`);
-        return semEmpresa("A Xkey Marketplace não está ativada para esta empresa", `A empresa ${pedida} não tem a Xkey Marketplace ativada ou não está liberada para você.`);
+        return semEmpresa("A MaestriaTech Marketplace não está ativada para esta empresa", `A empresa ${pedida} não tem a MaestriaTech Marketplace ativada ou não está liberada para você.`);
     }
     empresa = escolhida.codigo;
     $("#xm_empresa").html(empresas.map((e) => `<option value="${e.codigo}">${e.codigo} - ${escapar(e.nome)}</option>`).join("")).val(String(empresa))
@@ -492,7 +492,7 @@ async function iniciar() {
     });
     $("#btn_xm_sincronizar").on("click", async () => {
         if (bloqueado("#btn_xm_sincronizar")) return;
-        const c = await Swal.fire({ icon: "question", title: "Sincronizar agora?", text: "O SAX lê os pedidos novos do marketplace e depois envia o estoque, o preço e a situação dos pedidos.", showCancelButton: true, confirmButtonText: "Sincronizar", cancelButtonText: "Voltar" });
+        const c = await Swal.fire({ icon: "question", title: "Sincronizar agora?", text: "O Maestria ERP lê os pedidos novos do marketplace e depois envia o estoque, o preço e a situação dos pedidos.", showCancelButton: true, confirmButtonText: "Sincronizar", cancelButtonText: "Voltar" });
         if (!c.isConfirmed) return;
         $("#btn_xm_sincronizar").html('<i class="fas fa-spinner fa-spin mr-1"></i> Sincronizando...');
         await acaoFila("#btn_xm_sincronizar", "POST", "/sincronizar", {}, "Não foi possível sincronizar");

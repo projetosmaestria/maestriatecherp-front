@@ -5,7 +5,7 @@
     /* Tabela do DRE: exclusiva desta tela (meses em colunas, subtotais em destaque, valores digitados) */
     .tabela-dre th, .tabela-dre td { white-space: nowrap; vertical-align: middle; }
     .tabela-dre .col-linha { min-width: 220px; white-space: normal; }
-    .tabela-dre tr.destaque td { font-weight: 600; background: var(--tn-claro, #e8eef4); border-top: 1px solid var(--tn-borda-forte, #cfd8e2); }
+    .tabela-dre tr.destaque td { font-weight: 600; background: var(--tn-claro, #e3f5f4); border-top: 1px solid var(--tn-borda-forte, #cfd8e2); }
     .tabela-dre .valor { text-align: right; font-variant-numeric: tabular-nums; }
     .tabela-dre .valor-negativo { color: var(--tn-erro, #b42318); }
     .tabela-dre .pct { display: block; font-size: 0.6875rem; font-weight: 400; color: var(--tn-texto-2, #5b6b7c); }
@@ -15,11 +15,11 @@
     .tabela-dre .celula-titulos:hover { background: var(--tn-fundo, #f4f6f8); }
     .tabela-dre input.variavel-input { width: 120px; text-align: right; display: inline-block; }
     .tabela-dre .col-linha { position: sticky; left: 0; background: var(--tn-cartao, #fff); z-index: 1; }
-    .tabela-dre tr.destaque .col-linha { background: var(--tn-claro, #e8eef4); }
+    .tabela-dre tr.destaque .col-linha { background: var(--tn-claro, #e3f5f4); }
     /* Árvore das contas do plano financeiro dentro dos blocos */
     .tabela-dre .btn-arvore, .tabela-dre .btn-arvore-vazio { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; margin-right: 4px; vertical-align: middle; }
     .tabela-dre .btn-arvore { border: 0; background: transparent; color: var(--tn-texto-2, #5b6b7c); border-radius: 4px; padding: 0; cursor: pointer; font-size: 0.6875rem; }
-    .tabela-dre .btn-arvore:hover { background: var(--tn-fundo, #f4f6f8); color: var(--tn-primaria, #375265); }
+    .tabela-dre .btn-arvore:hover { background: var(--tn-fundo, #f4f6f8); color: var(--tn-primaria, #1e1d3f); }
     .tabela-dre tr.linha-conta td { font-size: 0.8125rem; color: var(--tn-texto-2, #5b6b7c); padding-top: .3rem; padding-bottom: .3rem; }
     .tabela-dre tr.linha-conta td.valor-negativo { color: var(--tn-erro, #b42318); }
     .tabela-dre tr.linha-conta .conta-titulos, .tabela-dre tr.linha-conta .celula-conta { cursor: pointer; }

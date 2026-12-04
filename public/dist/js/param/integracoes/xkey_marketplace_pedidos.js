@@ -8,10 +8,10 @@ import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalh
 import { itensMenu, botaoMaisAcoes, rodapePrevia, moeda } from "../../helpers/acoes_registro.js";
 
 /*
- * Integrações > Xkey Marketplace > Pedidos (pedido_plug4market). Grid com seleção múltipla; "Reprocessar" (433.75) e
+ * Integrações > MaestriaTech Marketplace > Pedidos (pedido_plug4market). Grid com seleção múltipla; "Reprocessar" (433.75) e
  * "Descartar pendência" (433.76) agem nos selecionados (tudo ou nada na API). Clique na linha abre a prévia (canal, itens,
- * totais, pagamento, entrega, retorno ao marketplace e pendências); duplo clique ou Enter abre o pedido no SAX. Mais ações
- * (levantadas do desktop: Integrações SAX e Vendas): abrir o pedido e o cliente no SAX, reprocessar, descartar. Filtros na
+ * totais, pagamento, entrega, retorno ao marketplace e pendências); duplo clique ou Enter abre o pedido no Maestria ERP. Mais ações
+ * (levantadas do desktop: Integrações Maestria ERP e Vendas): abrir o pedido e o cliente no Maestria ERP, reprocessar, descartar. Filtros na
  * tela e filtro avançado no sessionStorage; colunas do usuário (GET /grid_preferencia/plug4market_pedidos); exportação
  * XLSX/CSV (colunas da grid) e PDF no servidor. As datas do marketplace vêm em UTC e aparecem no horário local.
  */
@@ -91,7 +91,7 @@ function menuDoPedido(p) {
     if (p.pedido_id) {
         const sax = [["abrir_sax", "fa-external-link-alt", `Abrir o ${p.pedido_situacao === "EA" ? "orçamento" : "pedido"} ${p.pedido_id}`]];
         if (p.pedido_cliente) sax.push(["abrir_cliente", "fa-user", "Abrir o cliente"]);
-        grupos.push(["Pedido no SAX", sax]);
+        grupos.push(["Pedido no Maestria ERP", sax]);
     }
     const acoes = [];
     if (p.pode_reprocessar) acoes.push(["reprocessar", "fa-redo", "Reprocessar (ler de novo no marketplace)"]);
@@ -193,12 +193,12 @@ async function acao(rota, verbo, ids, texto) {
     if (painel && painel.aberto()) painel.abrir(painel.atual());
 }
 const reprocessar = (ids) => acao("/integracao/plug4market/pedidos/reprocessar", "Reprocessar", ids, "Os pedidos são lidos de novo no marketplace e importados com o cadastro atual.");
-const descartar = (ids) => acao("/integracao/plug4market/pedidos/descartar", "Descartar", ids, "Pedido com erro descartado não entra no SAX; pedido importado só perde o aviso.");
+const descartar = (ids) => acao("/integracao/plug4market/pedidos/descartar", "Descartar", ids, "Pedido com erro descartado não entra no Maestria ERP; pedido importado só perde o aviso.");
 
 async function sincronizar() {
     const empresas = [...new Set($("#filtro_empresa option").map(function () { return this.value; }).get().filter(Boolean))];
     const empresa = $("#filtro_empresa").val() || empresas[0];
-    if (!empresa) return toastr.warning("Nenhuma empresa liberada com a Xkey Marketplace.");
+    if (!empresa) return toastr.warning("Nenhuma empresa liberada com a MaestriaTech Marketplace.");
     const $b = $("#btnSincronizar").prop("disabled", true).html('<i class="fas fa-spinner fa-spin mr-1"></i> Sincronizando...');
     const r = await api_requisicao("POST", `/integracao/plug4market/empresa/${empresa}/pedidos/sincronizar`, {});
     $b.prop("disabled", false).html('<i class="fas fa-sync-alt mr-1"></i> Sincronizar pedidos');
@@ -213,7 +213,7 @@ async function sincronizar() {
 function abrirNoSax(id) {
     const p = linhas.get(Number(id));
     if (p && p.pedido_id) location.href = `${base()}/sales/details_view/${p.pedido_id}`;
-    else toastr.info("Este pedido do marketplace ainda não entrou no SAX.");
+    else toastr.info("Este pedido do marketplace ainda não entrou no Maestria ERP.");
 }
 function abrirCliente(id) {
     const p = linhas.get(Number(id));
@@ -252,7 +252,7 @@ function desenharPrevia(d) {
             ${linha("Frete", moeda(t.frete))}
             ${t.juros ? linha("Juros", moeda(t.juros)) : ""}
             ${linha("<b>Total</b>", `<b>${moeda(t.total ?? d.valor_total)}</b>`)}
-            ${d.pedido_total !== null && d.pedido_total !== undefined ? linha("Total no SAX", moeda(d.pedido_total)) : ""}
+            ${d.pedido_total !== null && d.pedido_total !== undefined ? linha("Total no Maestria ERP", moeda(d.pedido_total)) : ""}
             ${pg.metodo ? linha("Pagamento", `${escapar(pg.metodo)} · ${pg.parcelas || 1}x`) : ""}
         </section>
         ${d.pedido_id ? `<section class="pd-secao"><h3>Retorno ao marketplace</h3>
@@ -263,7 +263,7 @@ function desenharPrevia(d) {
     const menu = menuDoPedido(d);
     return {
         titulo: `Pedido ${escapar(d.numero)}`, subtitulo: `${escapar(d.cliente_nome)} · ${moeda(d.valor_total)}`, corpo,
-        rodape: d.pedido_id ? rodapePrevia({ abrir: `${base()}/sales/details_view/${d.pedido_id}`, menu, rotuloAbrir: `Abrir no SAX (${d.pedido_id})` })
+        rodape: d.pedido_id ? rodapePrevia({ abrir: `${base()}/sales/details_view/${d.pedido_id}`, menu, rotuloAbrir: `Abrir no Maestria ERP (${d.pedido_id})` })
             : (menu ? `<div class="btn-group dropup w-100"><button type="button" class="btn btn-light border dropdown-toggle w-100" data-toggle="dropdown" aria-expanded="false"><i class="fas fa-ellipsis-h mr-1"></i>Mais ações</button><div class="dropdown-menu w-100 menu-acoes-registro">${menu}</div></div>` : ""),
     };
 }
@@ -277,7 +277,7 @@ function exportar(formato) {
     const extras = { colunas: colunasGrid.atuais.join(",") };
     if (f.avancado) extras.avancado_texto = filtroAvancado.descricao();
     const q = new URLSearchParams({ ...f, ...extras, ordem: JSON.stringify(ordem) });
-    abrirExportacao({ url: `${base()}/param/integracoes/xkey-marketplace/pedidos/exportar/${formato}?${q}`, formato, tabela, titulo: "Pedidos do Xkey Marketplace" });
+    abrirExportacao({ url: `${base()}/param/integracoes/xkey-marketplace/pedidos/exportar/${formato}?${q}`, formato, tabela, titulo: "Pedidos do MaestriaTech Marketplace" });
 }
 
 async function iniciar() {

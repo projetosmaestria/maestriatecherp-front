@@ -218,7 +218,7 @@ $(async function () {
     $("#btnImprimirSelecionados").on("click", function () {
         const codigos = selecionados();
         if (!codigos.length) {
-            Swal.fire({ icon: "info", title: `Imprimir ${CONFIG.plural}`, html: `Marque na grid os ${CONFIG.plural} que serão impressos (até <b>${Number($(this).data("limite")) || 10}</b>, um por página).<br><br><small class="text-muted">Para um só, use também <b>Mais ações &gt; Imprimir</b> na linha.</small>`, confirmButtonColor: "#758da6" });
+            Swal.fire({ icon: "info", title: `Imprimir ${CONFIG.plural}`, html: `Marque na grid os ${CONFIG.plural} que serão impressos (até <b>${Number($(this).data("limite")) || 10}</b>, um por página).<br><br><small class="text-muted">Para um só, use também <b>Mais ações &gt; Imprimir</b> na linha.</small>`, confirmButtonColor: "#06afa8" });
             return;
         }
         const linhas = tabela.rows().data().toArray();

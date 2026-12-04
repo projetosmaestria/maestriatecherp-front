@@ -1,6 +1,6 @@
 <?php
 /**
- * Tela inicial do SAX Web (GET modulos, Modulos::index).
+ * Tela inicial do Maestria ERP (GET modulos, Modulos::index).
  * Busca de telas: App\Libraries\MapaTelas (lida do menu lateral). Banner: App\Libraries\BannerXkey
  * (writable/banner_xkey.json). Notificações: rotas notificacoes/*. Comportamento em dist/js/pages/modulos_novo.js.
  */
@@ -22,8 +22,8 @@ $versaoJs = @filemtime(FCPATH . 'dist/js/pages/modulos_novo.js');
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <?= view('includes/tamanho_fonte_head') ?>
     <?= view('includes/tema_escuro') ?>
-    <link rel="icon" href="<?= base_url('xkey-05.png') ?>">
-    <title>Início · SAX Web</title>
+    <link rel="icon" href="<?= base_url('maestriatech-icone.png') ?>">
+    <title>Início · Maestria ERP</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:400,500,600&display=swap">
     <link rel="stylesheet" href="<?= base_url('plugins/fontawesome-free/css/all.min.css') ?>">
     <link rel="stylesheet" href="<?= base_url('plugins/sweetalert2/sweetalert2.min.css') ?>">
@@ -61,14 +61,14 @@ $versaoJs = @filemtime(FCPATH . 'dist/js/pages/modulos_novo.js');
 
 <header class="topo">
     <div class="topo-interno">
-        <a class="topo-logo" href="<?= base_url('modulos') ?>" aria-label="SAX Web, tela inicial">
-            <img src="<?= base_url('imgs/xkey-01.png') ?>" alt="XKEY">
+        <a class="topo-logo" href="<?= base_url('modulos') ?>" aria-label="Maestria ERP, tela inicial">
+            <img src="<?= base_url('imgs/maestriatech-logo.png') ?>" alt="MaestriaTech">
         </a>
         <?php if ($empresa_nome !== ''): ?>
             <span class="topo-empresa" title="Empresa do login"><i class="fas fa-building" aria-hidden="true"></i><?= esc($empresa_nome) ?></span>
         <?php endif ?>
         <nav class="topo-acoes" aria-label="Atalhos">
-            <a class="topo-botao" href="https://www.xkeysti.com.br/wiki/" target="_blank" rel="noopener" title="Ajuda / Wiki (abre em outra aba)">
+            <a class="topo-botao" href="https://maestriatech.com.br/" target="_blank" rel="noopener" title="Ajuda (abre em outra aba)">
                 <i class="fas fa-question-circle" aria-hidden="true"></i><span class="rotulo-largo">Ajuda</span>
             </a>
             <button type="button" class="topo-botao" data-acao="alternar-tema" title="Tema claro ativo: clique para usar o tema escuro" aria-label="Tema claro ativo: clique para usar o tema escuro">
@@ -138,7 +138,7 @@ $versaoJs = @filemtime(FCPATH . 'dist/js/pages/modulos_novo.js');
         <div class="coluna-principal">
             <?php if ($banner): ?>
                 <section class="banner<?= $banner['escuro'] ? ' banner-escuro' : '' ?>" id="banner_xkey" data-id="<?= esc($banner['id'], 'attr') ?>" data-dias="<?= (int) $banner['ocultar_dias'] ?>"
-                         style="--banner-cor: <?= esc($banner['cor'], 'attr') ?>" aria-label="Divulgação XKEY" hidden>
+                         style="--banner-cor: <?= esc($banner['cor'], 'attr') ?>" aria-label="Divulgação MaestriaTech" hidden>
                     <div class="banner-midia" aria-hidden="true">
                         <?php if ($banner['imagem'] !== ''): ?>
                             <img src="<?= esc($banner['imagem'], 'attr') ?>" alt="">
@@ -186,7 +186,7 @@ $versaoJs = @filemtime(FCPATH . 'dist/js/pages/modulos_novo.js');
                 </div>
                 <?php if (!empty($nao_contratados)): ?>
                     <div class="so-desktop">
-                        <span class="so-desktop-titulo">Módulo não contratado (fale com a XKEY):</span>
+                        <span class="so-desktop-titulo">Módulo não contratado (fale com a MaestriaTech):</span>
                         <?php foreach ($nao_contratados as [$nome, $icone]): ?>
                             <span class="so-desktop-item"><i class="fas <?= esc($icone, 'attr') ?>" aria-hidden="true"></i><?= esc($nome) ?></span>
                         <?php endforeach ?>
@@ -228,10 +228,10 @@ $versaoJs = @filemtime(FCPATH . 'dist/js/pages/modulos_novo.js');
                 <div class="suporte">
                     <button type="button" class="suporte-item" id="btn_webchat">
                         <i class="fas fa-comments" aria-hidden="true"></i>
-                        <span><strong>WebChat</strong><small>Fale com o suporte XKEY</small></span>
+                        <span><strong>WebChat</strong><small>Fale com o suporte MaestriaTech</small></span>
                         <span class="contador" id="suporte_qtd" hidden></span>
                     </button>
-                    <a class="suporte-item" href="https://www.xkeysti.com.br/wiki/" target="_blank" rel="noopener">
+                    <a class="suporte-item" href="https://maestriatech.com.br/" target="_blank" rel="noopener">
                         <i class="fas fa-book-open" aria-hidden="true"></i>
                         <span><strong>Ajuda / Wiki</strong><small>Passo a passo das telas</small></span>
                     </a>
@@ -248,13 +248,13 @@ $versaoJs = @filemtime(FCPATH . 'dist/js/pages/modulos_novo.js');
 
             <section class="bloco" aria-labelledby="titulo_produtos">
                 <div class="bloco-cabecalho">
-                    <h2 id="titulo_produtos">Produtos XKEY</h2>
+                    <h2 id="titulo_produtos">Produtos MaestriaTech</h2>
                 </div>
                 <div class="produtos">
-                    <a href="https://bi.xkeysti.com.br" target="_blank" rel="noopener"><i class="fas fa-chart-line" aria-hidden="true"></i>BI XKEY</a>
+                    <a href="https://bi.xkeysti.com.br" target="_blank" rel="noopener"><i class="fas fa-chart-line" aria-hidden="true"></i>BI MaestriaTech</a>
                     <a href="https://recebimentos.xkeysti.com.br" target="_blank" rel="noopener"><i class="fas fa-money-bill-wave" aria-hidden="true"></i>Recebimentos</a>
-                    <a href="https://xkeychat.xkeysti.com.br" target="_blank" rel="noopener"><i class="fas fa-comment-dots" aria-hidden="true"></i>XKEYchat</a>
-                    <a href="https://seller.xkeysti.com.br" target="_blank" rel="noopener"><i class="fas fa-store" aria-hidden="true"></i>XKEY Marketplace</a>
+                    <a href="https://xkeychat.xkeysti.com.br" target="_blank" rel="noopener"><i class="fas fa-comment-dots" aria-hidden="true"></i>MaestriaTech Chat</a>
+                    <a href="https://seller.xkeysti.com.br" target="_blank" rel="noopener"><i class="fas fa-store" aria-hidden="true"></i>MaestriaTech Marketplace</a>
                     <span class="produto-breve" title="Em breve"><i class="fas fa-file-signature" aria-hidden="true"></i>Assinaturas <small>em breve</small></span>
                 </div>
             </section>
@@ -263,7 +263,7 @@ $versaoJs = @filemtime(FCPATH . 'dist/js/pages/modulos_novo.js');
 </main>
 
 <footer class="rodape">
-    <span>SAX Web · XKEY Sistemas</span>
+    <span>Maestria ERP · MaestriaTech</span>
     <a href="<?= base_url('modulos') ?>">Tela inicial atual</a>
 </footer>
 
@@ -314,7 +314,7 @@ $versaoJs = @filemtime(FCPATH . 'dist/js/pages/modulos_novo.js');
 <?php if (!empty($erroPermissao)): ?>
 <script>
     document.addEventListener("DOMContentLoaded", function () {
-        Swal.fire({ icon: 'error', title: 'Acesso Negado', html: <?= json_encode($erroPermissao) ?>, confirmButtonColor: '#375265', confirmButtonText: 'Entendi' });
+        Swal.fire({ icon: 'error', title: 'Acesso Negado', html: <?= json_encode($erroPermissao) ?>, confirmButtonColor: '#1e1d3f', confirmButtonText: 'Entendi' });
     });
 </script>
 <?php endif ?>

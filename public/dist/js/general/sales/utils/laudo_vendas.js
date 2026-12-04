@@ -158,7 +158,7 @@ export async function laudoTecnico(codigo, aoConcluir = () => {}) {
         if (!corpo.data) pendentes.push(["#laudo_data", "Data"]);
         if (!corpo.hora) pendentes.push(["#laudo_hora", "Hora"]);
         if (pendentes.length) {
-            await Swal.fire({ icon: "warning", title: "Preencha os campos obrigatórios", html: pendentes.map(([, n]) => escapar(n)).join("<br>"), confirmButtonColor: "#375265" });
+            await Swal.fire({ icon: "warning", title: "Preencha os campos obrigatórios", html: pendentes.map(([, n]) => escapar(n)).join("<br>"), confirmButtonColor: "#1e1d3f" });
             $m.find(pendentes[0][0]).trigger("focus");
             return;
         }
@@ -173,7 +173,7 @@ export async function laudoTecnico(codigo, aoConcluir = () => {}) {
     });
 
     $m.on("click", ".laudo-incluir-foto", () => {
-        if (!salvo) return Swal.fire({ icon: "info", title: "Grave o laudo primeiro", text: "As fotos entram depois que o laudo estiver gravado.", confirmButtonColor: "#375265" });
+        if (!salvo) return Swal.fire({ icon: "info", title: "Grave o laudo primeiro", text: "As fotos entram depois que o laudo estiver gravado.", confirmButtonColor: "#1e1d3f" });
         $m.find(".laudo-arquivo").trigger("click");
     });
     $m.on("change", ".laudo-arquivo", async function () {

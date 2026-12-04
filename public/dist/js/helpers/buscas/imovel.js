@@ -1,7 +1,7 @@
 import { abrirBusca } from "../modal_busca.js";
 
 /*
- * Busca de imóvel única do SAX Web (mesmo molde de helpers/buscas/fornecedor.js): toda tela que escolhe um imóvel
+ * Busca de imóvel única do Maestria ERP (mesmo molde de helpers/buscas/fornecedor.js): toda tela que escolhe um imóvel
  * (box) da Imobiliária usa este módulo, para o modal ser igual em todo lugar e uma mudança aqui valer em todas.
  *
  *   buscarImovel({ titulo, aoSelecionar, aoLimpar, temValor, params })   abre o modal (ativos por padrão)

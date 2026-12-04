@@ -11,20 +11,20 @@
     .recebimento-card.recebido { border-left-color: var(--tn-ok, #157f3d); opacity: .85; }
     .recebimento-card .rc-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; }
     .recebimento-card .rc-valores { display: flex; justify-content: space-between; align-items: flex-end; gap: .5rem; }
-    .recebimento-card .rc-valor { font-size: 1.25rem; font-weight: 600; color: var(--tn-escuro, #2b3a4a); font-variant-numeric: tabular-nums; }
+    .recebimento-card .rc-valor { font-size: 1.25rem; font-weight: 600; color: var(--tn-escuro, #1e1d3f); font-variant-numeric: tabular-nums; }
     .recebimento-card .rc-vencimento { font-size: 0.9375rem; font-weight: 500; font-variant-numeric: tabular-nums; }
     .recebimento-card .rc-acoes { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: auto; }
     .recebimento-card .rc-acoes .btn { flex: 1 1 auto; }
-    .alternar-visao .btn.active { background: var(--tn-principal, #375265); color: #fff; border-color: var(--tn-principal, #375265); }
+    .alternar-visao .btn.active { background: var(--tn-principal, #1e1d3f); color: #fff; border-color: var(--tn-principal, #1e1d3f); }
     .totais-grade { font-size: 0.7812rem; color: var(--tn-texto-2, #5b6b7c); }
-    .totais-grade strong { color: var(--tn-escuro, #2b3a4a); font-variant-numeric: tabular-nums; }
+    .totais-grade strong { color: var(--tn-escuro, #1e1d3f); font-variant-numeric: tabular-nums; }
     @media (max-width: 575.98px) {
         .recebimentos-cards { grid-template-columns: 1fr; }
     }
     /* Alteração dinâmica (painel na listagem; tela cheia no celular): só o que é exclusivo dela */
     .ad-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
     .ad-campo { border: 1px solid var(--tn-borda, #e3e8ee); border-radius: var(--tn-raio-campo, 8px); padding: .75rem; }
-    .ad-campo.ad-marcado { border-color: var(--tn-principal, #375265); box-shadow: 0 0 0 1px var(--tn-principal, #375265) inset; }
+    .ad-campo.ad-marcado { border-color: var(--tn-principal, #1e1d3f); box-shadow: 0 0 0 1px var(--tn-principal, #1e1d3f) inset; }
     .ad-campo > .custom-checkbox:first-child { margin-bottom: .5rem; font-weight: 600; }
     .ad-busca-texto { background: var(--tn-fundo, #f8fafc); min-height: 40px; }
     .ad-resumo { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem; }
@@ -93,7 +93,7 @@
      foreach (['baixa' => '120.08', 'agrupamento' => '102.07', 'cobranca' => '102.06', 'faturamento' => '102.19', 'duplicar' => '102.02',
          'baixar' => '102.08', 'estornar-baixa' => '102.09', 'historico-cliente' => '001.01', 'agrupar' => '135.01', 'cancelar-agrupamento' => '102.12', 'cancelar-desconto' => '102.10', 'estornar-cancelamento-desconto' => '102.10'] as $acao => $codigo) echo bloqueio_permissao($codigo, 'data-aviso-' . $acao) . ' '; ?>
      <?= bloqueio_permissao('102.38', 'data-aviso-projuris-alterar') ?>
-     <?php // Boleto no banco (cobrança registrada pelo SAX Web): itens do "Mais ações" do título
+     <?php // Boleto no banco (cobrança registrada pelo Maestria ERP): itens do "Mais ações" do título
      foreach (['registrar-banco' => '113.03', 'historico-banco' => '113.01', 'segunda-via-banco' => '113.01', 'prorrogar-banco' => '113.04', 'baixar-banco' => '102.34'] as $acao => $codigo) echo bloqueio_permissao($codigo, 'data-aviso-' . $acao) . ' '; ?>
      data-recibo-baixado="<?= has_permission('142.02') ? '' : esc(aviso_permissao('142.02'), 'attr') ?>"
      data-recibo-aberto="<?= has_permission('102.15') ? '' : esc(aviso_permissao('102.15'), 'attr') ?>"

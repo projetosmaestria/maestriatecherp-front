@@ -52,7 +52,7 @@ function acessoNegado(mensagem) {
         icon: "error",
         title: "Acesso Negado",
         html: mensagem || "Você não tem permissão para esta consulta.",
-        confirmButtonColor: "#758da6",
+        confirmButtonColor: "#06afa8",
         confirmButtonText: "Entendi",
     });
 }

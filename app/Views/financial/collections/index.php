@@ -7,7 +7,7 @@
     .cobranca-acoes { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
     .cobranca-acoes .btn { white-space: nowrap; }
     .totais-grade { font-size: 0.7812rem; color: var(--tn-texto-2, #5b6b7c); }
-    .totais-grade strong { color: var(--tn-escuro, #2b3a4a); font-variant-numeric: tabular-nums; }
+    .totais-grade strong { color: var(--tn-escuro, #1e1d3f); font-variant-numeric: tabular-nums; }
     .selos-cobranca { max-width: 230px; white-space: normal; line-height: 1.6; }
     .selos-cobranca .badge { font-weight: 500; margin: 0 .2rem .2rem 0; white-space: normal; text-align: left; }
     .previa-carta { max-height: 55vh; overflow: auto; border: 1px solid var(--tn-borda, #e3e8ee); border-radius: 8px; padding: 10px; background: #fff; text-align: left; }
@@ -43,7 +43,7 @@
 <div class="content tela"
      <?= bloqueio_permissao('113.02', 'data-aviso-alterar-tipo') ?>
      <?= bloqueio_permissao('102.03', 'data-aviso-alterar') ?>
-     <?php // Boleto no banco (cobrança registrada pelo SAX Web): itens do "Mais ações" do título
+     <?php // Boleto no banco (cobrança registrada pelo Maestria ERP): itens do "Mais ações" do título
      foreach (['registrar-banco' => '113.03', 'historico-banco' => '113.01', 'segunda-via-banco' => '113.01', 'prorrogar-banco' => '113.04', 'baixar-banco' => '102.34'] as $acao => $codigo) echo bloqueio_permissao($codigo, 'data-aviso-' . $acao) . ' '; ?>
      <?php // Mais ações do título (as mesmas de Contas a receber): sem a permissão o item aparece e o clique mostra o aviso
      foreach (['baixa' => '120.08', 'agrupamento' => '102.07', 'cobranca' => '102.06', 'faturamento' => '102.19', 'duplicar' => '102.02',
@@ -188,14 +188,14 @@
                             <i class="fas fa-exchange-alt mr-1"></i> <span>Alterar tipo de recebimento</span>
                         </button>
                         <button type="button" id="btn_registrar_banco" class="btn btn-outline-primary btn-sm acao-selecao d-none" data-acao="registrar-banco" disabled <?= bloqueio_permissao('113.03') ?>
-                            title="Registra no banco os boletos dos títulos marcados (tipos de recebimento com a cobrança pelo SAX Web ligada)">
+                            title="Registra no banco os boletos dos títulos marcados (tipos de recebimento com a cobrança pelo Maestria ERP ligada)">
                             <i class="fas fa-university mr-1"></i> <span>Registrar no banco</span>
                         </button>
                     </div>
                     <div class="totais-grade" id="totais_grade" aria-live="polite"></div>
                 </div>
                 <p class="ajuda small mb-2" id="ajuda_desktop"><i class="fas fa-info-circle mr-1"></i>Gerar o boleto pela primeira vez, o arquivo de remessa, o registro na API do banco e o processamento do retorno continuam no SAX desktop.</p>
-                <p class="ajuda small mb-2 d-none" id="ajuda_cobranca_registrada"><i class="fas fa-info-circle mr-1"></i>Nos tipos de recebimento com a cobrança registrada pelo SAX Web ligada, os boletos são registrados, alterados e baixados direto no banco (coluna "Boleto no banco" e "Registrar no banco"); nos demais, gerar o boleto, a remessa e o retorno continuam no SAX desktop.</p>
+                <p class="ajuda small mb-2 d-none" id="ajuda_cobranca_registrada"><i class="fas fa-info-circle mr-1"></i>Nos tipos de recebimento com a cobrança registrada pelo Maestria ERP ligada, os boletos são registrados, alterados e baixados direto no banco (coluna "Boleto no banco" e "Registrar no banco"); nos demais, gerar o boleto, a remessa e o retorno continuam no SAX desktop.</p>
                 <div id="datatable-list-cobranca"></div>
             </div>
         </div>

@@ -17,7 +17,7 @@ class Margin_levels extends BaseController
     protected $curl;
 
     // Cadastros > Colaboradores > Configurar Permissões > Venda e Faturamento > Cadastros > Produtos > 372 - Níveis
-    // (o desktop confere a 005 por engano; o SAX Web usa a 372)
+    // (o desktop confere a 005 por engano; o Maestria ERP usa a 372)
     private const PERMISSAO_CONSULTAR = '372.01';
     private const PERMISSAO_NOVO = '372.02';
     private const PERMISSAO_ALTERAR = '372.03';

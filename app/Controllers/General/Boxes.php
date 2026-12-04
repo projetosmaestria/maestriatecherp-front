@@ -13,7 +13,7 @@ class Boxes extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Cadastros > Colaboradores > Configurar Permissões > Separação de Pedido > 1001 - Caixas / Carrinhos (faixa do SAX Web)
+    // Cadastros > Colaboradores > Configurar Permissões > Separação de Pedido > 1001 - Caixas / Carrinhos (faixa do Maestria ERP)
     private const PERMISSAO_CONSULTAR = '1001.01';
     private const PERMISSAO_NOVO = '1001.02';
     private const PERMISSAO_ALTERAR = '1001.03';

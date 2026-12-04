@@ -4,14 +4,14 @@
 
 <?php
 /*
- * Vendas > Integração Xkey Marketplace (Categorias, SubCategorias, Canais Vendas): a mesma tela para os três
+ * Vendas > Integração MaestriaTech Marketplace (Categorias, SubCategorias, Canais Vendas): a mesma tela para os três
  * cadastros. O script lê o cadastro de #tela_xkm e monta a grid, o filtro e o formulário pela API.
  */
 $cad = $cadastro;
 $ajudas = [
-    'categorias' => 'As categorias são enviadas ao Xkey Marketplace para classificar os produtos. O "Id Xkey Marketplace" é o código da categoria lá.',
-    'subcategorias' => 'Cada subcategoria pertence a uma categoria. O "Id Xkey Marketplace" é o código da subcategoria lá.',
-    'canais' => 'Os canais de venda ligam o SAX aos marketplaces da integração (Mercado Livre, Shopee, Amazon...): o código Xkey Marketplace identifica o canal nos pedidos, e o cadastro é usado nos produtos e nos parâmetros da integração.',
+    'categorias' => 'As categorias são enviadas ao MaestriaTech Marketplace para classificar os produtos. O "Id MaestriaTech Marketplace" é o código da categoria lá.',
+    'subcategorias' => 'Cada subcategoria pertence a uma categoria. O "Id MaestriaTech Marketplace" é o código da subcategoria lá.',
+    'canais' => 'Os canais de venda ligam o Maestria ERP aos marketplaces da integração (Mercado Livre, Shopee, Amazon...): o código MaestriaTech Marketplace identifica o canal nos pedidos, e o cadastro é usado nos produtos e nos parâmetros da integração.',
 ];
 ?>
 
@@ -28,7 +28,7 @@ $ajudas = [
         <div class="tela-cabecalho">
             <h1><?= esc($cad['titulo']) ?></h1>
             <div class="tela-acoes">
-                <?= botao_ajuda($ajuda, 'os cadastros do Xkey Marketplace') ?>
+                <?= botao_ajuda($ajuda, 'os cadastros do MaestriaTech Marketplace') ?>
                 <button type="button" class="btn btn-outline-danger" id="btnExcluirSelecionados" disabled>
                     <i class="fas fa-trash-alt mr-1"></i> <span>Excluir selecionados</span>
                 </button>
@@ -58,7 +58,7 @@ $ajudas = [
                         <label for="filtro_texto">Buscar</label>
                         <div class="campo-busca-icone">
                             <i class="fas fa-search" aria-hidden="true"></i>
-                            <input type="search" id="filtro_texto" class="form-control" autocomplete="off" placeholder="<?= $cad['chave'] === 'canais' ? 'Descrição ou código Xkey Marketplace' : ($cad['chave'] === 'subcategorias' ? 'Descrição, categoria ou código' : 'Descrição ou código') ?>">
+                            <input type="search" id="filtro_texto" class="form-control" autocomplete="off" placeholder="<?= $cad['chave'] === 'canais' ? 'Descrição ou código MaestriaTech Marketplace' : ($cad['chave'] === 'subcategorias' ? 'Descrição, categoria ou código' : 'Descrição ou código') ?>">
                         </div>
                     </div>
                     <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>

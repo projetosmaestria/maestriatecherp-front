@@ -41,7 +41,7 @@ function cpfValido(cpf) {
 function permitido(acao) {
     const aviso = avisoPermissao(acao);
     if (!aviso) return true;
-    Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+    Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
     return false;
 }
 

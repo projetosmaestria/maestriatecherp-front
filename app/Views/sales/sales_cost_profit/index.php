@@ -7,7 +7,7 @@
     .vcl-abc { display: inline-block; min-width: 1.7rem; padding: .1rem .4rem; border-radius: .3rem; font-weight: 700; text-align: center; color: #fff; }
     .vcl-abc.A { background: var(--tn-ok, #15803d); } .vcl-abc.B { background: #b45309; } .vcl-abc.C { background: #64748b; }
     .vcl-negativo { color: var(--tn-erro, #b91c1c); font-weight: 600; }
-    #vcl_tabela tfoot td { font-weight: 700; border-top: 2px solid var(--tn-principal, #375265); background: var(--tn-claro, #f3f6f9); }
+    #vcl_tabela tfoot td { font-weight: 700; border-top: 2px solid var(--tn-principal, #1e1d3f); background: var(--tn-claro, #f3f6f9); }
     #vcl_tabela td.vcl-largo { min-width: 220px; }
     #vcl_kpis { grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); }
     body.tela-nova #vcl_opcoes.vcl-opcoes { min-width: 320px; padding: .75rem 1rem; }
@@ -18,7 +18,7 @@
     /* Prévia: faturamento mês a mês em barras */
     .vcl-mes { display: grid; grid-template-columns: 4.2rem 1fr auto; gap: .5rem; align-items: center; font-size: .8rem; margin-bottom: .2rem; }
     .vcl-mes-barra { background: #eef2f5; border-radius: .25rem; height: .55rem; overflow: hidden; }
-    .vcl-mes-barra span { display: block; height: 100%; background: var(--tn-principal, #375265); }
+    .vcl-mes-barra span { display: block; height: 100%; background: var(--tn-principal, #1e1d3f); }
     .vcl-mes-valor { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .vcl-mes-valor small { color: #64748b; margin-left: .35rem; }
     .vcl-opcoes .form-group { margin-bottom: .6rem; }

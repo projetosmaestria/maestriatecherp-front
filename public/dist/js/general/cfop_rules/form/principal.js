@@ -123,7 +123,7 @@ async function confirmarInativacao(d) {
     const ok = await Swal.fire({
         icon: "question", title: "Inativar a regra",
         html: `A regra está em ${registro.transacoes.length} transação(ões). Inativa, ela deixa de valer no cálculo dessas transações.<br><small class="text-muted">${escapar(registro.transacoes.slice(0, 5).map(textoTransacao).join(", "))}</small>`,
-        showCancelButton: true, confirmButtonText: "Inativar", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+        showCancelButton: true, confirmButtonText: "Inativar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f",
     });
     return ok.isConfirmed;
 }
@@ -138,7 +138,7 @@ async function salvar(modo) {
         if (r.status === 409 && r.dados && r.dados.conflito) {
             const ok = await Swal.fire({
                 icon: "warning", title: "CFOP já cadastrado", text: r.mensagem || (r.dados && r.dados.message),
-                showCancelButton: true, confirmButtonText: "Ver a outra regra", cancelButtonText: "Voltar e ajustar", confirmButtonColor: "#375265",
+                showCancelButton: true, confirmButtonText: "Ver a outra regra", cancelButtonText: "Voltar e ajustar", confirmButtonColor: "#1e1d3f",
             });
             if (ok.isConfirmed) window.open(`${base()}/general/cfop_rules/view/${r.dados.conflito}`, "_blank");
             return;
@@ -157,7 +157,7 @@ function copiarDeOutra() {
         item: (r) => ({ codigo: r.codigo, titulo: r.descricao || "(sem descrição)", subtitulo: `${r.cfop.rotulo} ${r.cfop.sufixo} · ${r.condicoes} · produtos: ${r.produtos.texto}` }),
         aoSelecionar: async (r) => {
             if (alterado) {
-                const ok = await Swal.fire({ icon: "question", title: "Copiar de outra regra", text: "O que você já preencheu será substituído. Continuar?", showCancelButton: true, confirmButtonText: "Copiar", cancelButtonText: "Voltar", confirmButtonColor: "#375265" });
+                const ok = await Swal.fire({ icon: "question", title: "Copiar de outra regra", text: "O que você já preencheu será substituído. Continuar?", showCancelButton: true, confirmButtonText: "Copiar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f" });
                 if (!ok.isConfirmed) return;
             }
             alterado = false;

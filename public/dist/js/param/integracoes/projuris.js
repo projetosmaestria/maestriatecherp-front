@@ -50,7 +50,7 @@ function preencher(c) {
     }
     const amb = c.ambiente || {};
     const avisos = [];
-    if (!amb.chamadas_liberadas) avisos.push("As chamadas ao ProJuris estão desligadas neste servidor: nada é enviado nem buscado até o suporte da Xkey liberar.");
+    if (!amb.chamadas_liberadas) avisos.push("As chamadas ao ProJuris estão desligadas neste servidor: nada é enviado nem buscado até o suporte da MaestriaTech liberar.");
     else if (!amb.rotina_agendada) avisos.push("A sincronização automática (a cada 10 minutos) está desligada neste servidor: use “Sincronizar agora” e “Enviar” nas pendências.");
     if (amb.chamadas_liberadas && !amb.producao) avisos.push(`Este servidor usa um ProJuris de teste (${escapar(amb.endereco)}).`);
     $("#projuris_ambiente").toggleClass("d-none", !avisos.length).html(avisos.map((a) => `<i class="fas fa-info-circle mr-1"></i>${a}`).join("<br>"));
@@ -142,7 +142,7 @@ async function sincronizar(tipos, comPeriodo) {
         const hoje = new Date().toISOString().slice(0, 10);
         const { value, isConfirmed } = await Swal.fire({
             title: "Títulos a receber de um período",
-            html: `<p class="small text-muted">Pela data de emissão no ProJuris. Os títulos que já estão no SAX não são importados de novo.</p>
+            html: `<p class="small text-muted">Pela data de emissão no ProJuris. Os títulos que já estão no Maestria ERP não são importados de novo.</p>
                 <div class="d-flex" style="gap:.5rem"><input type="date" id="sinc_de" class="form-control" value="${hoje}" aria-label="De"><input type="date" id="sinc_ate" class="form-control" value="${hoje}" aria-label="Até"></div>`,
             showCancelButton: true, confirmButtonText: "Sincronizar", cancelButtonText: "Cancelar",
             preConfirm: () => {

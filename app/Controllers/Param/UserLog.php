@@ -6,7 +6,7 @@ use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
- * Parâmetros > Log de usuário: todas as alterações feitas pelo SAX Web nos cadastros
+ * Parâmetros > Log de usuário: todas as alterações feitas pelo Maestria ERP nos cadastros
  * (xlog.log_alteracao, gravado pela API em utils/auditoria.js).
  */
 class UserLog extends BaseController
@@ -141,7 +141,7 @@ class UserLog extends BaseController
         'ambientes' => ['nome' => 'Ambientes', 'tela' => 'general/environments/view/'],
         'garantia' => ['nome' => 'Garantias', 'tela' => 'general/warranties/view/'],
         'cad_sgru' => ['nome' => 'Grupos de serviços', 'tela' => 'general/service_groups/view/'],
-        // Cadastro de serviços (gravado pela API /servico e pelo "Cadastrar serviço" da solicitação); sem tela de cadastro no SAX Web
+        // Cadastro de serviços (gravado pela API /servico e pelo "Cadastrar serviço" da solicitação); sem tela de cadastro no Maestria ERP
         'cad_serv' => ['nome' => 'Serviços', 'tela' => 'general/services/view/'],
         'box_tipoadmin' => ['nome' => 'Tipos de administração (Imobiliária)', 'tela' => 'realty/administration_types/view/'],
         'ramos' => ['nome' => 'Ramos de atividade (Imobiliária)', 'tela' => 'realty/activity_branches/view/'],
@@ -223,7 +223,7 @@ class UserLog extends BaseController
         'detalhamentos_gnre' => ['nome' => 'Detalhamentos GNRe', 'tela' => 'general/gnre_details/view/'],
         'campoextra_gnre' => ['nome' => 'Campos extras GNRe', 'tela' => 'general/gnre_extra_fields/view/'],
         'documentos_gnre' => ['nome' => 'Documentos GNRe', 'tela' => 'general/gnre_documents/view/'],
-        // Aprovados/reprovados pelo aplicativo; sem tela no SAX Web
+        // Aprovados/reprovados pelo aplicativo; sem tela no Maestria ERP
         // Orçamentos e pedidos de compra: o link abre a tela certa (pedido redireciona para purchase_orders)
         'cad_comp' => ['nome' => 'Orçamentos e pedidos de compra', 'tela' => 'purchase/purchase_quotes/view/'],
         // Cotações de compra: cadastro, respostas digitadas, itens escolhidos, geração de orçamentos, reabrir/cancelar
@@ -249,21 +249,21 @@ class UserLog extends BaseController
         'integracao_empresa' => ['nome' => 'Loja de integrações', 'tela' => 'param/integracoes/loja/'],
         // ProJuris: integração da empresa (registro = empresa), vínculo do título, diferenças confirmadas e pendências excluídas
         'integracao_projuris' => ['nome' => 'Integração ProJuris', 'tela' => 'param/integracoes/projuris/'],
-        // XKEYchat: configuração por empresa, cobrança automática (ligada na web) e regras
-        'integracao_helena' => ['nome' => 'Integração XKEYchat', 'tela' => 'param/integracoes/xkeychat/'],
+        // MaestriaTech Chat: configuração por empresa, cobrança automática (ligada na web) e regras
+        'integracao_helena' => ['nome' => 'Integração MaestriaTech Chat', 'tela' => 'param/integracoes/xkeychat/'],
         'integracao_magento2' => ['nome' => 'Integração Magento 2', 'tela' => 'param/integracoes/magento2/'],
         'integracao_magento2_pagamento' => ['nome' => 'Magento 2: métodos de pagamento', 'tela' => 'param/integracoes/magento2#'],
         'pedido_magento2' => ['nome' => 'Magento 2: pedidos da loja', 'tela' => 'param/integracoes/magento2/pedidos#'],
-        // Xkey Marketplace (Plug4Market): configuração por empresa (registro = empresa) e canais de venda (489)
-        'integracao_plug4market' => ['nome' => 'Integração Xkey Marketplace', 'tela' => 'param/integracoes/xkey-marketplace/'],
-        'canais_vendas_plug4market' => ['nome' => 'Xkey Marketplace: canais de venda', 'tela' => 'param/integracoes/xkey-marketplace#'],
-        'pedido_plug4market' => ['nome' => 'Xkey Marketplace: pedidos', 'tela' => 'param/integracoes/xkey-marketplace/pedidos#'],
-        'xkeychat_configuracao' => ['nome' => 'Cobrança automática (XKEYchat)', 'tela' => 'param/integracoes/xkeychat/'],
+        // MaestriaTech Marketplace (Plug4Market): configuração por empresa (registro = empresa) e canais de venda (489)
+        'integracao_plug4market' => ['nome' => 'Integração MaestriaTech Marketplace', 'tela' => 'param/integracoes/xkey-marketplace/'],
+        'canais_vendas_plug4market' => ['nome' => 'MaestriaTech Marketplace: canais de venda', 'tela' => 'param/integracoes/xkey-marketplace#'],
+        'pedido_plug4market' => ['nome' => 'MaestriaTech Marketplace: pedidos', 'tela' => 'param/integracoes/xkey-marketplace/pedidos#'],
+        'xkeychat_configuracao' => ['nome' => 'Cobrança automática (MaestriaTech Chat)', 'tela' => 'param/integracoes/xkeychat/'],
         'parametros_cobranca_automatica' => ['nome' => 'Regra de cobrança automática', 'tela' => ''],
         'ct_receb_projuris' => ['nome' => 'Vínculo ProJuris do título', 'tela' => 'financial/receipts/view/'],
         'projuris_diferenca' => ['nome' => 'Diferença ProJuris', 'tela' => 'param/integracoes/projuris?diferenca='],
         'pendencias_integracao' => ['nome' => 'Pendência de integração', 'tela' => 'param/integracoes/pendencias?pendencia='],
-        // Cartões da conta movimento (dados da Conciliadora; o cartão não tem tela própria no SAX Web)
+        // Cartões da conta movimento (dados da Conciliadora; o cartão não tem tela própria no Maestria ERP)
         'ct_cartao' => ['nome' => 'Cartões das contas movimento', 'tela' => null],
         'conciliacao_manual_conciliadora' => ['nome' => 'Vínculos manuais da Conciliadora', 'tela' => null],
         'cad_extratobanco_linhas' => ['nome' => 'Linhas de extrato bancário', 'tela' => null],
@@ -272,8 +272,8 @@ class UserLog extends BaseController
     ];
 
     /**
-     * Cadastros do log: os do SAX Web e os dos módulos contratados à parte licenciados, que declaram no web/modulo.php
-     * 'cadastros' => ['tabela' => ['nome' => ..., 'tela' => 'rota/do/registro/']] (os do SAX Web prevalecem).
+     * Cadastros do log: os do Maestria ERP e os dos módulos contratados à parte licenciados, que declaram no web/modulo.php
+     * 'cadastros' => ['tabela' => ['nome' => ..., 'tela' => 'rota/do/registro/']] (os do Maestria ERP prevalecem).
      */
     public static function cadastros(): array
     {

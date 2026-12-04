@@ -87,7 +87,7 @@
                         <button type="button" id="btnLimparFiltros" class="btn btn-light border" title="Voltar aos filtros iniciais"><i class="fas fa-eraser mr-1"></i> Limpar</button>
                     </div>
                 </form>
-                <p class="ajuda mb-0 mt-1">Os CT-e emitidos pelo SAX. Pendentes e transmitidos aguardando retorno sempre aparecem. Clique num CT-e para ver os dados, baixar o XML e,
+                <p class="ajuda mb-0 mt-1">Os CT-e emitidos pelo Maestria ERP. Pendentes e transmitidos aguardando retorno sempre aparecem. Clique num CT-e para ver os dados, baixar o XML e,
                     se ainda não foi transmitido ou foi rejeitado, excluir. Transmitir, cancelar, consultar na SEFAZ, carta de correção, DACTE e e-mail ficam no SAX desktop.</p>
             </div>
             <div class="card-body pt-0">

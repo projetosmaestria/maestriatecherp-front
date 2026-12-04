@@ -7,7 +7,7 @@ use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
- * Vendas > Integração Xkey Marketplace: Categorias, SubCategorias e Canais Vendas (SAX desktop:
+ * Vendas > Integração MaestriaTech Marketplace: Categorias, SubCategorias e Canais Vendas (SAX desktop:
  * _Shared/integracoes/Plug4Market). As três telas usam a mesma view e o mesmo script, guiados pelo cadastro da URL;
  * os dados, as regras e o formulário vêm da API /xkey_marketplace/{cadastro}.
  *
@@ -24,9 +24,9 @@ class Xkey_marketplace extends BaseController
 
     /** Cadastros: título, permissão de acesso (ou null) e o arquivo da exportação. */
     private const CADASTROS = [
-        'categorias' => ['titulo' => 'Categorias Xkey Marketplace', 'permissao' => null, 'arquivo' => 'categorias-xkey-marketplace', 'singular' => 'categoria', 'plural' => 'categorias'],
-        'subcategorias' => ['titulo' => 'SubCategorias Xkey Marketplace', 'permissao' => null, 'arquivo' => 'subcategorias-xkey-marketplace', 'singular' => 'subcategoria', 'plural' => 'subcategorias'],
-        'canais' => ['titulo' => 'Canais Vendas Xkey Marketplace', 'permissao' => '489.01', 'arquivo' => 'canais-vendas-xkey-marketplace', 'singular' => 'canal de venda', 'plural' => 'canais de venda'],
+        'categorias' => ['titulo' => 'Categorias MaestriaTech Marketplace', 'permissao' => null, 'arquivo' => 'categorias-xkey-marketplace', 'singular' => 'categoria', 'plural' => 'categorias'],
+        'subcategorias' => ['titulo' => 'SubCategorias MaestriaTech Marketplace', 'permissao' => null, 'arquivo' => 'subcategorias-xkey-marketplace', 'singular' => 'subcategoria', 'plural' => 'subcategorias'],
+        'canais' => ['titulo' => 'Canais Vendas MaestriaTech Marketplace', 'permissao' => '489.01', 'arquivo' => 'canais-vendas-xkey-marketplace', 'singular' => 'canal de venda', 'plural' => 'canais de venda'],
     ];
     private const AJUDA = 'saxweb-cadastros-xkey-marketplace';
 

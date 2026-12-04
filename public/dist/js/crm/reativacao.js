@@ -12,7 +12,7 @@ import { telefoneValido, textoValido } from "../general/clients/utils/listagem.j
  * CRM e BI > Vendas e Faturamento > Reativação de clientes (GET /clientes_reativacao, /lista e /opcoes).
  * Indicadores e gráficos da carteira pelos dias sem comprar (regra única de compra da API: notas de saída não
  * canceladas das empresas liberadas) e a lista "Clientes para reativar" (grid com seleção, prévia do cliente,
- * mensagem pelo XKEYchat, Alteração dinâmica e exportação). Filtros guardados na sessão do navegador.
+ * mensagem pelo MaestriaTech Chat, Alteração dinâmica e exportação). Filtros guardados na sessão do navegador.
  * Sem 394.04 os valores aparecem com cadeado; sem 477.02 a data dos clientes de outros vendedores também.
  */
 

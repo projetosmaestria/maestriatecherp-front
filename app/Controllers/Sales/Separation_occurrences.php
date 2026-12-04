@@ -8,7 +8,7 @@ use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
  * Vendas > Relatórios gerenciais > Ocorrências da separação: leituras recusadas na separação de pedidos de venda por leitor
- * (aplicação SAX Separação) e na conferência do recebimento dos pedidos de compra (aplicativo e SAX Web), com as
+ * (aplicação SAX Separação) e na conferência do recebimento dos pedidos de compra (aplicativo e Maestria ERP), com as
  * estatísticas dos itens que mais geram separação incorreta e de quem as fez. Filtro tipo_pedido: V venda, C compra.
  * Só consulta: os dados vêm de GET /separacao_ocorrencia e /separacao_ocorrencia/resumo da API.
  */
@@ -233,10 +233,10 @@ class Separation_occurrences extends BaseController
 
         $estilos = '.indicadores{width:100%;border-collapse:separate;border-spacing:6px 0;margin:0 -6px 8px}'
             . '.indicadores td{border:1px solid #d9dee5;border-radius:6px;padding:6px 8px;width:25%}'
-            . '.indicadores span{display:block;font-size:8px;color:#5b6b7c}.indicadores b{font-size:14px;color:#2b3a4a}'
+            . '.indicadores span{display:block;font-size:8px;color:#5b6b7c}.indicadores b{font-size:14px;color:#1e1d3f}'
             . '.tipos{font-size:8.5px;margin:0 0 8px}.rankings{width:100%;border-collapse:collapse;margin-bottom:6px}'
             . '.rankings>tbody>tr>td,.rankings>tr>td{width:50%;vertical-align:top;padding-right:8px}'
-            . 'h3{font-size:10.5px;margin:8px 0 4px;color:#2b3a4a}.lista{width:100%;border-collapse:collapse;font-size:8px}'
+            . 'h3{font-size:10.5px;margin:8px 0 4px;color:#1e1d3f}.lista{width:100%;border-collapse:collapse;font-size:8px}'
             . '.lista th{background:#eef1f4;text-align:left;padding:3px 4px}.lista td{border-bottom:1px solid #e3e8ee;padding:3px 4px}.lista .num{text-align:right}';
 
         return $exportacao->pdf($arquivo, 'Ocorrências da separação', [], [], $descricaoFiltros, 'landscape', [

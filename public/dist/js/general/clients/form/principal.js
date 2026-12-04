@@ -327,7 +327,7 @@ const BUSCAS = {
 function permitido(acao) {
     const aviso = avisoPermissao(acao);
     if (!aviso) return true;
-    Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+    Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
     return false;
 }
 
@@ -439,7 +439,7 @@ function preencher(c) {
     }
     atividades = (l.atividades || []).map((a) => ({ ...a }));
     preencherProjuris(c.projuris_id);
-    // XKEYchat: "Não receber mensagens por WhatsApp" (respeitado em todos os envios, manuais e automáticos)
+    // MaestriaTech Chat: "Não receber mensagens por WhatsApp" (respeitado em todos os envios, manuais e automáticos)
     $("#nao_receber_whatsapp").prop("checked", c.nao_receber_whatsapp === "S");
     $("#aviso_nao_receber_whatsapp").toggleClass("d-none", c.nao_receber_whatsapp !== "S");
     // Sócios, avalistas, especialidades, descontos, inscrições adicionais e transação/série (form/listas.js)

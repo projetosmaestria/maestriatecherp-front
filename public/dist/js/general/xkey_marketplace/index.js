@@ -10,7 +10,7 @@ import { ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
 import { escapar } from "../../helpers/acoes_registro.js";
 
 /*
- * Vendas > Integração Xkey Marketplace: Categorias, SubCategorias e Canais Vendas (o mesmo script para os três,
+ * Vendas > Integração MaestriaTech Marketplace: Categorias, SubCategorias e Canais Vendas (o mesmo script para os três,
  * guiado pelo cadastro de #tela_xkm e pelo que a API descreve em /xkey_marketplace/:cadastro/filtros): busca como a
  * do desktop (cada palavra na descrição, número no código), filtro avançado, colunas, prévia com o uso, formulário em
  * modal (novo e alterar, com histórico), exclusão em lote (recusa o que está em uso) e exportação.

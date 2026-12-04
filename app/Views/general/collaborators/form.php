@@ -102,9 +102,9 @@ $avisoSup = $supervisor ? '' : $avisoSupervisor;
                             <?= $chave('mobile', 'Usa o aplicativo (móbile)') ?>
                         </div>
                         <div class="col-12 col-md-4">
-                            <?= $chave('acesso', 'Acesso ao sistema', 'Pode entrar no SAX Web, no aplicativo e no desktop.', $soSupervisor, $avisoSup) ?>
+                            <?= $chave('acesso', 'Acesso ao sistema', 'Pode entrar no Maestria ERP, no aplicativo e no desktop.', $soSupervisor, $avisoSup) ?>
                             <?= $chave('supervisor', 'Supervisor', 'Acesso total, sem depender das permissões.', $soSupervisor, $avisoSup) ?>
-                            <?= $chave('bloqueado', 'Bloqueado', 'Não entra no SAX Web nem no aplicativo.', $soSupervisor, $avisoSup) ?>
+                            <?= $chave('bloqueado', 'Bloqueado', 'Não entra no Maestria ERP nem no aplicativo.', $soSupervisor, $avisoSup) ?>
                             <?= $chave('gerar_pagamento', 'Gerar crédito em conta', '', $soSupervisor, $avisoSup) ?>
                         </div>
                         <div class="col-12 col-md-4">
@@ -120,13 +120,13 @@ $avisoSup = $supervisor ? '' : $avisoSupervisor;
                         </div>
                     </div>
                     <?php if ($method == 'create'): ?>
-                        <!-- Usuário Xkey: obrigatório com "Acesso ao sistema" (login pelo e-mail e senha da Xkey); a API confere de novo -->
+                        <!-- Usuário MaestriaTech: obrigatório com "Acesso ao sistema" (login pelo e-mail e senha da MaestriaTech); a API confere de novo -->
                         <div class="row d-none" id="linha_xkey_usuario">
                             <div class="col-12 col-md-6">
                                 <div class="form-group">
-                                    <label for="xkey_usuario_id" id="rotulo_xkey_usuario">Usuário Xkey</label>
+                                    <label for="xkey_usuario_id" id="rotulo_xkey_usuario">Usuário MaestriaTech</label>
                                     <select class="form-control" id="xkey_usuario_id" name="xkey_usuario_id"><option value="">Sem vínculo</option></select>
-                                    <div class="ajuda" id="ajuda_xkey_usuario">Com o vínculo, o colaborador entra no SAX Web e no aplicativo com o e-mail e a senha da conta Xkey dele. A lista mostra os usuários da Xkey ligados a esta empresa; para incluir alguém, cadastre-o na Xkey.</div>
+                                    <div class="ajuda" id="ajuda_xkey_usuario">Com o vínculo, o colaborador entra no Maestria ERP e no aplicativo com o e-mail e a senha da conta MaestriaTech dele. A lista mostra os usuários da MaestriaTech ligados a esta empresa; para incluir alguém, cadastre-o na MaestriaTech.</div>
                                 </div>
                             </div>
                         </div>

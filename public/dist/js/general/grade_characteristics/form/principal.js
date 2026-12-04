@@ -7,7 +7,7 @@ import { itensMenu, ligarAcoesCaracteristica } from "../utils/acoes.js";
 /*
  * Formulário único (criar, editar, visualizar) de Cadastros > Produtos > Características de grade: identificação,
  * valores (texto, reduzido, ID externo e a estrutura do item — os subprodutos que compõem o valor) e a seção
- * "Integrações", que só aparece com Mercos, Xkey Marketplace, Magento ou Wapstore ligados. A API confere tudo de novo
+ * "Integrações", que só aparece com Mercos, MaestriaTech Marketplace, Magento ou Wapstore ligados. A API confere tudo de novo
  * (422 com a lista, 409 quando um valor removido está em uso) e mantém o código dos valores ao gravar.
  */
 
@@ -194,7 +194,7 @@ async function salvar(modo) {
     if (!resultado.ok) {
         if (resultado.status === 409 && resultado.dados && Array.isArray(resultado.dados.bloqueados)) {
             return Swal.fire({
-                icon: "warning", title: "Valor em uso", confirmButtonColor: "#375265",
+                icon: "warning", title: "Valor em uso", confirmButtonColor: "#1e1d3f",
                 html: `<p class="text-left mb-1"><b>Nada foi gravado. Estes valores não podem sair da lista:</b></p><ul class="text-left small">${resultado.dados.bloqueados.map((b) => `<li>${escapar(b)}</li>`).join("")}</ul>`
                     + '<p class="text-left small mb-0">Troque o valor nas grades que o usam (ou retire a estrutura do item) antes de removê-lo.</p>',
             });

@@ -81,7 +81,7 @@ async function definitivo(r) {
             <p class="small text-left mb-0">O valor novo passa a valer nos contratos: parcelas e 13º em aberto de ${escapar(dataBr(r.data_reajuste_inicial))} a ${escapar(dataBr(r.data_reajuste_final))} (com o desconto de cada locação),
             valor de cada imóvel na locação, valor sugerido do imóvel e faturamento mínimo. Os valores são calculados de novo com os do dia.
             Para desfazer, use "Estornar".</p>`,
-        showCancelButton: true, confirmButtonText: "Aplicar definitivo", cancelButtonText: "Cancelar", confirmButtonColor: "#375265",
+        showCancelButton: true, confirmButtonText: "Aplicar definitivo", cancelButtonText: "Cancelar", confirmButtonColor: "#1e1d3f",
     });
     if (!resposta.isConfirmed) return;
     await executar(r, "definitivo", "Reajuste aplicado", "Não foi possível aplicar o reajuste");

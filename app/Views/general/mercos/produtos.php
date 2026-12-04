@@ -5,7 +5,7 @@
 <?php
 /*
  * Produtos Mercos (TFrmProdutosMercos do desktop): os produtos cadastrados na Mercos, com saldo e preço de tabela,
- * separados entre os que existem no SAX e os que não existem. Montado por produtos.js.
+ * separados entre os que existem no Maestria ERP e os que não existem. Montado por produtos.js.
  */
 ?>
 
@@ -45,15 +45,15 @@
                     </div>
                 </div>
                 <p class="ajuda mb-0">A consulta lê na Mercos os produtos de cada empresa com a integração ativa (com muitos produtos pode levar alguns minutos) e procura cada
-                    um no SAX pelo código Mercos gravado pela integração.</p>
+                    um no Maestria ERP pelo código Mercos gravado pela integração.</p>
             </div>
         </div>
         <div class="alert alert-info d-none" id="avisos_consulta" role="status"></div>
         <div class="card d-none" id="card_resultado">
             <div class="card-header p-0">
                 <ul class="nav nav-tabs" role="tablist">
-                    <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#aba_cadastrados" role="tab" id="tab_cadastrados">Cadastrados no SAX</a></li>
-                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#aba_nao" role="tab" id="tab_nao">Não cadastrados no SAX</a></li>
+                    <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#aba_cadastrados" role="tab" id="tab_cadastrados">Cadastrados no Maestria ERP</a></li>
+                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#aba_nao" role="tab" id="tab_nao">Não cadastrados no Maestria ERP</a></li>
                 </ul>
             </div>
             <div class="card-body tab-content">

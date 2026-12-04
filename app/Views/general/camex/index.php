@@ -44,12 +44,12 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
 
 <div class="content tela" <?= $atributosAvisos ?> data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>">
     <div class="container-fluid">
-        <!-- Versão da tabela: a atualização pelos scripts da Xkey é feita no SAX desktop -->
+        <!-- Versão da tabela: a atualização pelos scripts da MaestriaTech é feita no SAX desktop -->
         <div class="alert alert-light border d-flex align-items-start mb-3" id="versao_camex" role="status">
             <i class="fas fa-sync-alt text-muted mr-2 mt-1" aria-hidden="true"></i>
             <div>
                 <span id="versao_camex_texto">Carregando a versão da tabela…</span>
-                <div class="ajuda mb-0">A atualização da tabela pelos scripts do SAX é feita no SAX desktop, em Vendas &gt; Tributações &gt; Tabela Camex, botão de atualização.</div>
+                <div class="ajuda mb-0">A atualização da tabela pelos scripts do Maestria ERP é feita no SAX desktop, em Vendas &gt; Tributações &gt; Tabela Camex, botão de atualização.</div>
             </div>
         </div>
 
@@ -68,7 +68,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
                         <select id="filtro_tipo" class="form-control" data-segmentos>
                             <option value="" selected>Todas</option>
                             <option value="M">Manual</option>
-                            <option value="S" data-rotulo="Script">Script do SAX</option>
+                            <option value="S" data-rotulo="Script">Script do Maestria ERP</option>
                         </select>
                     </div>
                     <div class="form-group">

@@ -26,7 +26,7 @@ export async function excluir(codigos, descricao) {
     if (!r.ok) {
         const itens = (r.dados && Array.isArray(r.dados.erros) && r.dados.erros) || [];
         if (r.status === 409 && itens.length > 1) {
-            await Swal.fire({ icon: "warning", title: "Nenhuma característica foi excluída", html: `<ul class="text-left small">${itens.map((t) => `<li>${escapar(t)}</li>`).join("")}</ul>`, confirmButtonColor: "#758da6" });
+            await Swal.fire({ icon: "warning", title: "Nenhuma característica foi excluída", html: `<ul class="text-left small">${itens.map((t) => `<li>${escapar(t)}</li>`).join("")}</ul>`, confirmButtonColor: "#06afa8" });
         } else avisarErroApi(r, "Não foi possível excluir");
         return false;
     }

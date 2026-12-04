@@ -5,13 +5,13 @@ namespace App\Controllers\Param;
 use App\Controllers\BaseController;
 
 /**
- * Integrações > XKEYchat (WhatsApp oficial da Xkey).
+ * Integrações > MaestriaTech Chat (WhatsApp oficial da MaestriaTech).
  *
  * - param/integracoes/xkeychat[/empresa]: configuração da empresa (acesso, canal, nome do contato, webhook) e a
- *   cobrança automática pelo SAX Web (regras de parametros_cobranca_automatica).
+ *   cobrança automática pelo Maestria ERP (regras de parametros_cobranca_automatica).
  * - param/integracoes/xkeychat/envios: fila e histórico dos envios (listagem no padrão: colunas, filtro avançado,
  *   exportação, reenviar e cancelar).
- * Permissão 1032 - XKEYchat (.01 consultar envios, .02 configurar, .03 enviar, .04 reenviar/cancelar, .05 relatórios,
+ * Permissão 1032 - MaestriaTech Chat (.01 consultar envios, .02 configurar, .03 enviar, .04 reenviar/cancelar, .05 relatórios,
  * .06 cobrança automática); a configuração também abre com 1014 - Parâmetros das integrações ou 315. A API confere de novo.
  */
 class Xkeychat extends BaseController
@@ -26,7 +26,7 @@ class Xkeychat extends BaseController
         $this->styles = ['/plugins/toastr/toastr.min.css'];
         $this->scripts = ['/plugins/toastr/toastr.min.js'];
         $this->context = [
-            'pagetitle' => 'XKEYchat',
+            'pagetitle' => 'MaestriaTech Chat',
             'controller' => service('router')->controllerName(),
             'method' => service('router')->methodName(),
         ];
@@ -54,7 +54,7 @@ class Xkeychat extends BaseController
         if (!self::algumaPermissao(['1032.01', '1032.02', '1014.01', '315.01'])) {
             return sem_permissao('1032.01', 'modulos');
         }
-        $this->context['pagetitle'] = 'XKEYchat';
+        $this->context['pagetitle'] = 'MaestriaTech Chat';
         $this->context['empresa'] = $empresa !== null && ctype_digit((string) $empresa) ? (int) $empresa : null;
         $this->context['bloqueio_alterar'] = self::bloqueioAlguma(['1032.02', '1014.03', '315.03']);
         $this->context['bloqueio_cobranca'] = bloqueio_permissao('1032.06');
@@ -69,7 +69,7 @@ class Xkeychat extends BaseController
         if ($negado = sem_permissao('1032.01', 'modulos')) {
             return $negado;
         }
-        $this->context['pagetitle'] = 'Envios do XKEYchat';
+        $this->context['pagetitle'] = 'Envios do MaestriaTech Chat';
         $this->context['bloqueio_reenviar'] = bloqueio_permissao('1032.04');
         $this->context['bloqueio_relatorios'] = bloqueio_permissao('1032.05');
         $this->context['bloqueio_enviar'] = bloqueio_permissao('1032.03');
@@ -156,7 +156,7 @@ class Xkeychat extends BaseController
             $linhas = array_map(fn($e) => [
                 $data($e->data_cadastro), $e->destinatario . ' · ' . $fone($e->telefone), $e->origem_nome, mb_strimwidth((string) $e->resumo, 0, 160, '…'), $e->situacao_nome, $e->erro ?: '—',
             ], $registros);
-            return $exportacao->pdf($arquivo, 'Envios do XKEYchat', $cols, $linhas, $descricao, 'landscape');
+            return $exportacao->pdf($arquivo, 'Envios do MaestriaTech Chat', $cols, $linhas, $descricao, 'landscape');
         }
         if ($colunas !== '') {
             $linhasGrid = $exportacao->linhasDasColunas('xkeychat_envios', explode(',', $colunas), $registros, $colunasTexto, [
@@ -166,7 +166,7 @@ class Xkeychat extends BaseController
                 'datahora' => fn($c) => [[$c->rotulo, fn($e) => $data($e->{$c->dado} ?? ''), false]],
             ]);
             if ($linhasGrid) {
-                return $formato === 'csv' ? $exportacao->csv($arquivo, $linhasGrid) : $exportacao->xlsx($arquivo, 'Envios do XKEYchat', $linhasGrid, $descricao, $colunasTexto);
+                return $formato === 'csv' ? $exportacao->csv($arquivo, $linhasGrid) : $exportacao->xlsx($arquivo, 'Envios do MaestriaTech Chat', $linhasGrid, $descricao, $colunasTexto);
             }
         }
         $linhas = [['Código', 'Data', 'Destinatário', 'Telefone', 'Origem', 'Documento', 'Mensagem', 'Anexo', 'Situação', 'Tentativas', 'Enviada em', 'Motivo da falha', 'Empresa']];
@@ -174,7 +174,7 @@ class Xkeychat extends BaseController
             $linhas[] = [$e->id, $data($e->data_cadastro), $e->destinatario, $fone($e->telefone), $e->origem_nome, $e->documento, $e->resumo, $e->arquivo_nome, $e->situacao_nome,
                 $e->tentativas, $data($e->data_envio), $e->erro, $e->empresa];
         }
-        return $formato === 'csv' ? $exportacao->csv($arquivo, $linhas) : $exportacao->xlsx($arquivo, 'Envios do XKEYchat', $linhas, $descricao);
+        return $formato === 'csv' ? $exportacao->csv($arquivo, $linhas) : $exportacao->xlsx($arquivo, 'Envios do MaestriaTech Chat', $linhas, $descricao);
     }
 
     private function tela(string $view)

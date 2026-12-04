@@ -121,7 +121,7 @@ async function salvar(modo, confirmarIdentificacao = false) {
     if (!r.ok) {
         // Identificação repetida: o desktop pergunta "Deseja continuar?"
         if (r.status === 409 && r.dados && r.dados.tipo === "identificacao") {
-            const ok = await Swal.fire({ icon: "question", title: "Identificação repetida", text: r.mensagem, showCancelButton: true, confirmButtonText: "Gravar mesmo assim", cancelButtonText: "Voltar", confirmButtonColor: "#375265" });
+            const ok = await Swal.fire({ icon: "question", title: "Identificação repetida", text: r.mensagem, showCancelButton: true, confirmButtonText: "Gravar mesmo assim", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f" });
             if (ok.isConfirmed) return salvar(modo, true);
             return $("#identificacao").addClass("is-invalid").trigger("focus");
         }

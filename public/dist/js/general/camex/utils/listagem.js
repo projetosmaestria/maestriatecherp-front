@@ -20,7 +20,7 @@ const aliquota = (v) => (v === null || v === undefined || v === ""
 
 const origem = (t) => (t === "M"
     ? '<span class="badge badge-info">Manual</span>'
-    : '<span class="badge badge-light border">Script do SAX</span>');
+    : '<span class="badge badge-light border">Script do Maestria ERP</span>');
 
 function colunaAcoes(c) {
     const base = window.base_url || "";

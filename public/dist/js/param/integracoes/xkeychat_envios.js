@@ -6,9 +6,9 @@ import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas, formatarVa
 import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 
 /*
- * Integrações > XKEYchat > Envios (fila e histórico em xkeychat_envio). Grid com seleção múltipla; "Reenviar" (falha ou
+ * Integrações > MaestriaTech Chat > Envios (fila e histórico em xkeychat_envio). Grid com seleção múltipla; "Reenviar" (falha ou
  * cancelado) e "Cancelar" (na fila), 1032.04; clique na linha mostra a mensagem inteira e o motivo da falha, com
- * "Atualizar situação" no XKEYchat. Filtros na tela e filtro avançado no sessionStorage; colunas do usuário
+ * "Atualizar situação" no MaestriaTech Chat. Filtros na tela e filtro avançado no sessionStorage; colunas do usuário
  * (GET /grid_preferencia/xkeychat_envios); exportação XLSX/CSV (colunas da grid) e PDF no servidor.
  */
 
@@ -176,7 +176,7 @@ async function detalhe(id) {
     });
     if (resultado.isConfirmed) {
         const s = await api_requisicao("POST", `/xkeychat/envios/${id}/situacao`, {});
-        if (!s.ok) return avisarErroApi(s, "Não foi possível consultar o XKEYchat");
+        if (!s.ok) return avisarErroApi(s, "Não foi possível consultar o MaestriaTech Chat");
         toastr.info(s.dados.situacao_nome ? `Situação: ${s.dados.situacao_nome}` : "Sem mudança.");
         recarregar();
     }
@@ -189,7 +189,7 @@ function exportar(formato) {
     const extras = { colunas: colunasGrid.atuais.join(",") };
     if (f.avancado) extras.avancado_texto = filtroAvancado.descricao();
     const q = new URLSearchParams({ ...f, ...extras, ordem: JSON.stringify(ordem) });
-    abrirExportacao({ url: `${base()}/param/integracoes/xkeychat/envios/exportar/${formato}?${q}`, formato, tabela, titulo: "Envios do XKEYchat" });
+    abrirExportacao({ url: `${base()}/param/integracoes/xkeychat/envios/exportar/${formato}?${q}`, formato, tabela, titulo: "Envios do MaestriaTech Chat" });
 }
 
 async function iniciar() {

@@ -128,7 +128,7 @@ function conferirSite() {
     const aviso = avisoPermissao(marcado ? "site-incluir" : "site-remover");
     if (!aviso) return;
     $("#site").prop("checked", !marcado);
-    Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+    Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
 }
 
 /* ---------- Carregar, validar e salvar ---------- */

@@ -43,7 +43,7 @@ export function itensMenu(o) {
 function negado(chave) {
     const aviso = avisoPermissao(chave);
     if (!aviso) return false;
-    Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+    Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
     return true;
 }
 
@@ -53,7 +53,7 @@ export function avisar(r, titulo) {
     const lista = Array.isArray(d.erros) ? d.erros : Array.isArray(d.impedidas) ? d.impedidas.map((x) => `Cotação ${x.codigo}: ${x.motivo}`) : null;
     if ((r.status === 422 || r.status === 409) && lista && lista.length) {
         const intro = r.status === 409 && d.impedidas ? "<p>Nenhuma cotação foi excluída. Desmarque estas e exclua as demais, ou cancele:</p>" : "";
-        return Swal.fire({ icon: "warning", title: titulo, html: `${intro}<ul class="text-left mb-0">${lista.map((e) => `<li>${escapar(e)}</li>`).join("")}</ul>`, confirmButtonColor: "#758da6" });
+        return Swal.fire({ icon: "warning", title: titulo, html: `${intro}<ul class="text-left mb-0">${lista.map((e) => `<li>${escapar(e)}</li>`).join("")}</ul>`, confirmButtonColor: "#06afa8" });
     }
     return avisarErroApi(r, titulo);
 }
@@ -95,14 +95,14 @@ export async function gerarOrcamentos(codigo, { soUmFornecedor = false, forneced
     const d = await resumo(codigo);
     if (!d) return null;
     if (d.situacao !== "EA") {
-        Swal.fire({ icon: "info", title: "Cotação não está em aberto", text: "Reabra a cotação para gerar orçamentos.", confirmButtonColor: "#758da6" });
+        Swal.fire({ icon: "info", title: "Cotação não está em aberto", text: "Reabra a cotação para gerar orçamentos.", confirmButtonColor: "#06afa8" });
         return null;
     }
     const comItens = d.fornecedores.filter((f) => f.itens_vencedor > 0 && !f.orcamento);
     if (!comItens.length) {
         const ja = d.fornecedores.filter((f) => f.orcamento);
         Swal.fire({
-            icon: "info", title: "Nada para gerar", confirmButtonColor: "#758da6",
+            icon: "info", title: "Nada para gerar", confirmButtonColor: "#06afa8",
             html: ja.length && !d.totais.itens_sem_vencedor
                 ? `Todos os fornecedores escolhidos já têm orçamento: ${ja.map((f) => `<b>${f.orcamento}</b> (${escapar(f.nome)})`).join(", ")}.`
                 : 'Nenhum item está escolhido. Abra o <b>mapa comparativo</b>, use <b>Marcar menores preços</b> ou escolha o fornecedor de cada item.',
@@ -113,7 +113,7 @@ export async function gerarOrcamentos(codigo, { soUmFornecedor = false, forneced
     if (fornecedor) escolhidos = comItens.filter((f) => String(f.fornecedor) === String(fornecedor));
     else if (soUmFornecedor) {
         const r = await Swal.fire({
-            icon: "question", title: "Gerar orçamento para qual fornecedor?", input: "select", confirmButtonColor: "#375265",
+            icon: "question", title: "Gerar orçamento para qual fornecedor?", input: "select", confirmButtonColor: "#1e1d3f",
             inputOptions: Object.fromEntries(comItens.map((f) => [f.fornecedor, `${f.nome} · ${f.itens_vencedor} ${f.itens_vencedor === 1 ? "item" : "itens"} · ${moeda(f.total_vencedor)}`])),
             showCancelButton: true, confirmButtonText: "Continuar", cancelButtonText: "Voltar",
         });
@@ -138,7 +138,7 @@ export async function gerarOrcamentos(codigo, { soUmFornecedor = false, forneced
                 </select>
                 <small class="text-muted d-block mt-1">As parcelas seguem os prazos informados pelo fornecedor (ex.: 30/60/90); sem prazo, 1 parcela com vencimento hoje.</small>
             </div>${avisoPendente}`,
-        showCancelButton: true, confirmButtonText: "Gerar", cancelButtonText: "Voltar", confirmButtonColor: "#375265", focusConfirm: false,
+        showCancelButton: true, confirmButtonText: "Gerar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f", focusConfirm: false,
         preConfirm: () => {
             const v = document.getElementById("ger_tipo_recebimento").value;
             if (!v) { Swal.showValidationMessage("Escolha o tipo de pagamento das parcelas."); return false; }
@@ -157,7 +157,7 @@ export async function gerarOrcamentos(codigo, { soUmFornecedor = false, forneced
     }
     const gerados = resp.dados.orcamentos || [];
     await Swal.fire({
-        icon: "success", title: resp.mensagem || "Orçamentos gerados", confirmButtonColor: "#375265", confirmButtonText: "Fechar",
+        icon: "success", title: resp.mensagem || "Orçamentos gerados", confirmButtonColor: "#1e1d3f", confirmButtonText: "Fechar",
         html: `<ul class="text-left mb-0">${gerados.map((o) => `<li><a href="${base()}/purchase/purchase_quotes/view/${o.codigo}" target="_blank" rel="noopener">Orçamento ${o.codigo}</a> · ${escapar(o.nome)} · ${moeda(o.total)}${o.aprovado_automatico ? " · já aprovado (parâmetro do sistema)" : ""}</li>`).join("")}</ul>
             ${resp.dados.situacao === "AP" ? '<p class="small text-muted mt-2 mb-0">A cotação passou para <b>Aprovada</b>.</p>' : ""}`,
     });
@@ -176,7 +176,7 @@ async function avisarSemCadastro(codigo, d) {
         html: `<p class="text-left">Nada foi gerado. ${lista.length === 1 ? "Este item está escolhido" : "Estes itens estão escolhidos"} no mapa e ainda não ${lista.length === 1 ? "tem" : "têm"} cadastro:</p>
             <ul class="text-left mb-2">${lista.map((i) => `<li><b>${escapar(i.descricao)}</b> (${i.tipo === "S" ? "serviço" : "produto"}) · ${escapar(i.nome || "")}</li>`).join("")}</ul>
             <p class="text-left small text-muted mb-0">Em cada item use <b>Cadastrar</b> (cadastro rápido com a oferta escolhida) ou <b>Associar a um existente</b> e gere de novo.</p>`,
-        showCancelButton: true, confirmButtonText: "Ir para os itens", cancelButtonText: "Fechar", confirmButtonColor: "#375265",
+        showCancelButton: true, confirmButtonText: "Ir para os itens", cancelButtonText: "Fechar", confirmButtonColor: "#1e1d3f",
     });
     if (!r.isConfirmed) return;
     const alvo = document.getElementById(`item_sc_${lista[0].id}`);
@@ -193,7 +193,7 @@ async function avisarSemCadastro(codigo, d) {
 
 async function reabrir(o) {
     const r = await Swal.fire({
-        icon: "question", title: `Reabrir a cotação ${escapar(o.codigo)}?`, confirmButtonColor: "#375265",
+        icon: "question", title: `Reabrir a cotação ${escapar(o.codigo)}?`, confirmButtonColor: "#1e1d3f",
         text: "Ela volta para Em aberto. Orçamentos já gerados continuam ligados a ela.", showCancelButton: true, confirmButtonText: "Reabrir", cancelButtonText: "Voltar",
     });
     if (r.isConfirmed) await gravar("POST", URL(o.codigo, "/reabrir"), {}, "Não foi possível reabrir", o.codigo);
@@ -211,7 +211,7 @@ async function cancelar(o) {
 
 async function duplicar(o) {
     const r = await Swal.fire({
-        icon: "question", title: `Duplicar a cotação ${escapar(o.codigo)}?`, confirmButtonColor: "#375265",
+        icon: "question", title: `Duplicar a cotação ${escapar(o.codigo)}?`, confirmButtonColor: "#1e1d3f",
         text: "Cria uma cotação em aberto com os mesmos produtos e fornecedores ativos, sem preços e sem as solicitações de compra.",
         showCancelButton: true, confirmButtonText: "Duplicar", cancelButtonText: "Voltar",
     });

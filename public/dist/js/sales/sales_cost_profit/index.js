@@ -556,7 +556,7 @@ async function desenharGrafico() {
     const dados = {
         labels: rotulos,
         datasets: [
-            { label: "Faturamento líquido", data: linhas.map((l) => l.liquido), backgroundColor: "rgba(55, 82, 101, 0.35)", borderColor: "#375265", borderWidth: 1 },
+            { label: "Faturamento líquido", data: linhas.map((l) => l.liquido), backgroundColor: "rgba(30, 29, 63, 0.35)", borderColor: "#1e1d3f", borderWidth: 1 },
             { label: "Lucro bruto", data: linhas.map((l) => l.lucro), backgroundColor: "rgba(21, 128, 61, 0.75)", borderColor: "#15803d", borderWidth: 1 },
         ],
     };

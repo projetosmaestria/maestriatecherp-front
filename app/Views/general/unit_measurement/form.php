@@ -99,25 +99,25 @@ $titulo = ['create' => 'Nova unidade de medida', 'edit' => 'Editar unidade de me
                 </div>
             </div>
 
-            <!-- Unidade no XKEY PDV: só aparece com a integração ligada -->
+            <!-- Unidade no MaestriaTech PDV: só aparece com a integração ligada -->
             <div class="card d-none" id="card_integracoes">
-                <div class="card-header"><h2 class="card-title">XKEY PDV</h2></div>
+                <div class="card-header"><h2 class="card-title">MaestriaTech PDV</h2></div>
                 <div class="card-body pb-1">
                     <div class="row">
                         <div class="col-12 col-md-6">
                             <div class="form-group">
-                                <label for="poscontrole_id">Código da unidade no XKEY PDV</label>
+                                <label for="poscontrole_id">Código da unidade no MaestriaTech PDV</label>
                                 <input type="text" class="form-control" id="poscontrole_id" name="poscontrole_id" maxlength="50" autocomplete="off" <?= $bloqueio ?>>
                             </div>
                         </div>
                         <div class="col-12 col-md-6">
                             <div class="form-group">
-                                <label for="poscontrole_name">Nome da unidade no XKEY PDV</label>
+                                <label for="poscontrole_name">Nome da unidade no MaestriaTech PDV</label>
                                 <input type="text" class="form-control" id="poscontrole_name" name="poscontrole_name" maxlength="10" autocomplete="off" <?= $bloqueio ?>>
                             </div>
                         </div>
                     </div>
-                    <p class="ajuda">No desktop a unidade é escolhida na lista do XKEY PDV; aqui informe o código e o nome iguais aos do PDV.</p>
+                    <p class="ajuda">No desktop a unidade é escolhida na lista do MaestriaTech PDV; aqui informe o código e o nome iguais aos do PDV.</p>
                 </div>
             </div>
 

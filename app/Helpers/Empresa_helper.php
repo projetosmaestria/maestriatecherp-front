@@ -1,14 +1,14 @@
 <?php
 
 /*
- * Empresa (cliente) do SAX Web: uma só instalação atende várias empresas (padrão).
+ * Empresa (cliente) do Maestria ERP: uma só instalação atende várias empresas (padrão).
  *
  * O login começa pelo CNPJ: a API localiza o banco da empresa e o CNPJ fica guardado neste navegador
  * (cookie saxweb_empresa) para o próximo login, com a opção "Trocar empresa". Depois do login a empresa
  * fica na sessão (cnpj, nome e prefixo do banco) e vai em toda chamada à API:
  *   - na URL: API_URL/cnpj/<cnpj>/rota (vale também para imagens e links da API no navegador);
  *   - no header x-empresa (curl_opts() em Curl_helper.php).
- * Cliente com servidor próprio (url_node na Xkey, temporário até migrar): a API e o token-api-sax dele vêm
+ * Cliente com servidor próprio (url_node na MaestriaTech, temporário até migrar): a API e o token-api-sax dele vêm
  * da consulta do CNPJ, e todas as chamadas vão para a API dele, com o header x-empresa. O /cnpj/<cnpj> só vai
  * quando a API dele atende várias empresas (o login devolveu a empresa: 'api_cnpj' na sessão); a API antiga,
  * de banco único, não entende o /cnpj/.
@@ -60,7 +60,7 @@ function empresa_salva(): ?array
  * Consulta o CNPJ na API padrão (API_URL, POST auth/empresa): [dados, null] ou [null, mensagem para o usuário].
  * Cliente com servidor próprio (url_node) vem com 'api' e 'token' da API dele.
  * $cache = true aceita os dados guardados pela API (até 10 min, conferência periódica da sessão);
- * o login consulta a Xkey na hora.
+ * o login consulta a MaestriaTech na hora.
  */
 function empresa_consultar(string $cnpj, bool $cache = false): array
 {
@@ -90,8 +90,8 @@ function empresa_consultar(string $cnpj, bool $cache = false): array
 }
 
 /**
- * "Acesso restrito" sem CNPJ: confere o e-mail e a senha na Xkey pela API padrão (API_URL, POST auth/restrito)
- * e devolve [lista, null] com as empresas habilitadas no SaxWeb ([cnpj, nome, servidor_proprio], ordenadas
+ * "Acesso restrito" sem CNPJ: confere o e-mail e a senha na MaestriaTech pela API padrão (API_URL, POST auth/restrito)
+ * e devolve [lista, null] com as empresas habilitadas no Maestria ERP ([cnpj, nome, servidor_proprio], ordenadas
  * pelo nome) ou [null, mensagem para o usuário].
  */
 function empresa_listar_restrito(string $email, string $senha): array
@@ -133,7 +133,7 @@ function empresa_listar_restrito(string $email, string $senha): array
 }
 
 /*
- * Login pela conta Xkey (primeiro passo do login com várias empresas): POST auth/xkey e auth/xkey/empresa na API
+ * Login pela conta MaestriaTech (primeiro passo do login com várias empresas): POST auth/xkey e auth/xkey/empresa na API
  * central (API_URL), sem empresa. Devolve [corpo (objeto da API) ou null, mensagem de erro ou null]. O corpo traz
  * auth (entrou: token, usuario, empresa), escolher (chave e empresas) ou sem_vinculo (mostra o login por usuário e senha).
  */
@@ -160,14 +160,14 @@ function empresa_login_xkey(string $rota, array $dados): array
         }
         return [$body, null];
     } catch (\Exception $e) {
-        log_message('error', 'Erro no login pela conta Xkey na API: ' . $e->getMessage());
+        log_message('error', 'Erro no login pela conta MaestriaTech na API: ' . $e->getMessage());
         return [null, 'Não foi possível conectar ao servidor. Por favor, entre em contato com o suporte técnico.'];
     }
 }
 
 /**
- * Jeito de entrar: a tela sempre começa pela conta Xkey; 'usuario' (CNPJ, usuário e senha) só depois do clique em
- * "Acesso por usuário e senha", e vale só durante aquele login (sessão; o logout volta para a conta Xkey).
+ * Jeito de entrar: a tela sempre começa pela conta MaestriaTech; 'usuario' (CNPJ, usuário e senha) só depois do clique em
+ * "Acesso por usuário e senha", e vale só durante aquele login (sessão; o logout volta para a conta MaestriaTech).
  */
 const LOGIN_MODO_SESSAO = 'modo_login';
 /** Cookie de 180 dias que guardava o jeito de entrar no navegador (antigo): é apagado de quem ainda o tiver */
@@ -197,7 +197,7 @@ function login_apagar_cookie_modo(): void
     }
 }
 
-/** Recuperação da senha da conta Xkey (saxwebv2) */
+/** Recuperação da senha da conta MaestriaTech (saxwebv2) */
 function login_xkey_recuperar_url(): string
 {
     return (string) (getenv('XKEY_RECUPERAR_SENHA_URL') ?: 'https://app.xkeysti.com.br/v2/auth/forgot_password');
@@ -208,7 +208,7 @@ const EMPRESA_CONFERIR_SEG = 300;
 
 /**
  * Confere, no máximo a cada EMPRESA_CONFERIR_SEG, se a API e o token da empresa logada continuam os mesmos
- * (ex.: url_node incluído, alterado ou retirado na Xkey). Se mudaram, atualiza o cookie da empresa e devolve
+ * (ex.: url_node incluído, alterado ou retirado na MaestriaTech). Se mudaram, atualiza o cookie da empresa e devolve
  * true: a sessão precisa entrar de novo (o JWT é da API antiga), só com usuário e senha, sem refazer o CNPJ.
  * Sessão de antes desta conferência (sem conferida_em) é conferida no primeiro acesso.
  * API padrão fora do ar não derruba ninguém: confere de novo no próximo intervalo.

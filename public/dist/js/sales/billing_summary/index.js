@@ -266,7 +266,7 @@ function desenharGrafico(d) {
     const periodo = ["dia", "mes", "ano", "prazo_medio"].includes(d && d.agrupar);
     $("#rf_grafico_titulo").text(barras.length ? (periodo ? `Total com desconto por ${String(d.agrupamento).toLowerCase()}` : `Os ${barras.length} maiores totais por ${String(d.agrupamento).toLowerCase()}`) : "Gráfico");
     if (typeof Chart === "undefined" || $("#rf_grafico_corpo").hasClass("d-none")) return;
-    const cores = barras.map((b) => (Number(b.total) < 0 ? "#b91c1c" : "#375265"));
+    const cores = barras.map((b) => (Number(b.total) < 0 ? "#b91c1c" : "#1e1d3f"));
     const dados = { labels: barras.map((b) => (String(b.nome).length > 28 ? `${String(b.nome).slice(0, 27)}…` : b.nome)), datasets: [{ label: "Total com desconto", data: barras.map((b) => b.total), backgroundColor: cores }] };
     if (grafico) {
         grafico.data = dados;

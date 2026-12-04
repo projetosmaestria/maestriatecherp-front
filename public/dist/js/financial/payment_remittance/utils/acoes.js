@@ -56,7 +56,7 @@ async function liberar(r, aoAlterar) {
         icon: "question", title: "Liberar o lote?",
         html: `<p class="mb-2">${escapar(r.nome_arquivo || `Remessa ${r.id}`)}${r.qtd ? ` · ${plural(r.qtd, "pagamento", "pagamentos")} · ${moeda(r.valor)}` : ""}</p>
             <p class="small text-muted mb-0">Depois de liberado, o arquivo pode ser baixado e enviado ao banco. Se algum título mudou depois de gerada a remessa, a liberação é recusada e a remessa deve ser descartada e gerada de novo.</p>`,
-        showCancelButton: true, confirmButtonText: "Liberar", cancelButtonText: "Cancelar", confirmButtonColor: "#375265",
+        showCancelButton: true, confirmButtonText: "Liberar", cancelButtonText: "Cancelar", confirmButtonColor: "#1e1d3f",
     });
     if (!c.isConfirmed) return;
     const res = await api_requisicao("POST", `/pagamento_remessa/${encodeURIComponent(r.id)}/liberar`, {});
@@ -66,7 +66,7 @@ async function liberar(r, aoAlterar) {
     const depois = await Swal.fire({
         icon: "success", title: "Lote liberado",
         text: "Baixe o arquivo e envie pelo Internet Banking do Sicredi (Pagamentos > Arquivos). A primeira baixa marca a remessa como enviada.",
-        showCancelButton: true, confirmButtonText: "Baixar o arquivo agora", cancelButtonText: "Depois", confirmButtonColor: "#375265",
+        showCancelButton: true, confirmButtonText: "Baixar o arquivo agora", cancelButtonText: "Depois", confirmButtonColor: "#1e1d3f",
     });
     if (depois.isConfirmed) baixarArquivo(daRemessa(r.id), aoAlterar);
 }

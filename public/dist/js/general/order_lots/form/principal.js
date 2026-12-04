@@ -164,7 +164,7 @@ async function salvar(modo) {
     const d = coletar();
     if (!validar(d)) return;
     if (podePedidos && !d.pedidos.length) {
-        const ok = await Swal.fire({ icon: "question", title: "Lote sem pedidos", text: "Nenhum pedido está marcado. Gravar o lote assim mesmo?", showCancelButton: true, confirmButtonText: "Gravar", cancelButtonText: "Voltar", confirmButtonColor: "#375265" });
+        const ok = await Swal.fire({ icon: "question", title: "Lote sem pedidos", text: "Nenhum pedido está marcado. Gravar o lote assim mesmo?", showCancelButton: true, confirmButtonText: "Gravar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f" });
         if (!ok.isConfirmed) return;
     }
     const $b = $("#btn_salvar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Gravando...');
@@ -222,7 +222,7 @@ export function iniciarFormulario(modo) {
             const marcar = $(this).is(":checked");
             const lista = listaAtual();
             if (marcar && lista.length > 20) {
-                const ok = await Swal.fire({ icon: "question", title: "Selecionar todos", text: `Marcar os ${lista.length} pedidos exibidos?`, showCancelButton: true, confirmButtonText: "Marcar", cancelButtonText: "Voltar", confirmButtonColor: "#375265" });
+                const ok = await Swal.fire({ icon: "question", title: "Selecionar todos", text: `Marcar os ${lista.length} pedidos exibidos?`, showCancelButton: true, confirmButtonText: "Marcar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f" });
                 if (!ok.isConfirmed) { $(this).prop("checked", false); return; }
             }
             lista.forEach((p) => (marcar ? selecionados.set(p.codigo, p) : selecionados.delete(p.codigo)));

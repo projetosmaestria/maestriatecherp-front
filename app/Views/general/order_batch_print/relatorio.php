@@ -28,7 +28,7 @@ $empresaTopo = $primeira ? $empresa($primeira) : null;
     @page { margin: <?= $simples ? '6mm 4mm' : '12mm 10mm 14mm' ?>; }
     body { font-family: 'DejaVu Sans', sans-serif; font-size: <?= $simples ? '7.5pt' : '8.5pt' ?>; color: #222; }
     h1 { font-size: 12pt; margin: 0; }
-    .topo { border-bottom: 1.5px solid #375265; padding-bottom: 4px; margin-bottom: 8px; }
+    .topo { border-bottom: 1.5px solid #1e1d3f; padding-bottom: 4px; margin-bottom: 8px; }
     .topo .direita { float: right; text-align: right; font-size: 7.5pt; color: #555; }
     .pedido { border: 1px solid #c9d2da; border-radius: 3px; padding: 6px 8px; margin-bottom: 10px; page-break-inside: avoid; }
     .cabecalho td { padding: 1px 4px 1px 0; vertical-align: top; }

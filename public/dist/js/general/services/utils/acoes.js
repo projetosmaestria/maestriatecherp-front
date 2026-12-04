@@ -40,7 +40,7 @@ export async function excluir(ids, descricao) {
     if (!r.ok) {
         const itens = (r.dados && Array.isArray(r.dados.erros) && r.dados.erros) || [];
         if (r.status === 409 && itens.length > 1) {
-            await Swal.fire({ icon: "warning", title: "Nenhum serviço foi excluído", html: `<ul class="text-left small">${itens.map((t) => `<li>${escapar(t)}</li>`).join("")}</ul>`, confirmButtonColor: "#758da6" });
+            await Swal.fire({ icon: "warning", title: "Nenhum serviço foi excluído", html: `<ul class="text-left small">${itens.map((t) => `<li>${escapar(t)}</li>`).join("")}</ul>`, confirmButtonColor: "#06afa8" });
         } else avisarErroApi(r, "Não foi possível excluir");
         return false;
     }
@@ -54,7 +54,7 @@ export async function mudarSituacao(ids, descricao, ativo) {
     const ok = await Swal.fire({
         icon: "question", title: inativar ? "Inativar serviço(s)" : "Reativar serviço(s)",
         html: `${inativar ? "Inativar" : "Reativar"} ${escapar(descricao)}?${inativar ? '<p class="small text-muted mt-2 mb-0">Inativo, o serviço não aparece mais para vender ou comprar; o que já tem ele continua igual.</p>' : ""}`,
-        showCancelButton: true, confirmButtonText: inativar ? "Inativar" : "Reativar", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+        showCancelButton: true, confirmButtonText: inativar ? "Inativar" : "Reativar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f",
     });
     if (!ok.isConfirmed) return false;
     const r = await api_requisicao("POST", `/servico_cadastro/${inativar ? "inativar" : "reativar"}/${ids.join(",")}`);
@@ -145,7 +145,7 @@ function abrirFornecedores(codigo, r) {
     $m.on("click", ".fs-tirar", async function () {
         const v = registros.get(String($(this).data("fornecedor"))) || {};
         const ok = await Swal.fire({ icon: "question", title: "Tirar o fornecedor do serviço?", text: `${v.nome || ""} deixa de aparecer como fornecedor deste serviço. As compras feitas continuam nas notas.`,
-            showCancelButton: true, confirmButtonText: "Tirar", cancelButtonText: "Voltar", confirmButtonColor: "#375265" });
+            showCancelButton: true, confirmButtonText: "Tirar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f" });
         if (!ok.isConfirmed) return;
         const x = await api_requisicao("DELETE", `/servico_cadastro/${codigo}/fornecedores/${encodeURIComponent($(this).data("fornecedor"))}`);
         if (!x.ok) return avisarErroApi(x, "Não foi possível tirar o fornecedor");

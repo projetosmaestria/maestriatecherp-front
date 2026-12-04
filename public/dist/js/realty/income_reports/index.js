@@ -57,7 +57,7 @@ async function gerar() {
     const confirmacao = await Swal.fire({
         icon: "info", title: "Informe em segundo plano",
         html: `São <strong>${informes.toLocaleString("pt-BR")} informes de ${proprietarios.toLocaleString("pt-BR")} proprietários</strong>: o PDF será gerado em segundo plano.<br>Você pode continuar usando o sistema: o sino <i class="fas fa-bell"></i> no alto da tela avisa quando o arquivo estiver pronto para baixar (ele fica disponível por 2 dias).`,
-        showCancelButton: true, confirmButtonText: "Gerar", cancelButtonText: "Cancelar", confirmButtonColor: "#375265",
+        showCancelButton: true, confirmButtonText: "Gerar", cancelButtonText: "Cancelar", confirmButtonColor: "#1e1d3f",
     });
     if (!confirmacao.isConfirmed) return null;
     let resposta;

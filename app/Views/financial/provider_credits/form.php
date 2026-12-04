@@ -75,7 +75,7 @@ $titulo = ['create' => 'Novo lançamento de crédito', 'edit' => 'Editar lançam
                             <div class="form-group">
                                 <label for="moeda">Moeda</label>
                                 <input type="text" id="moeda" class="form-control" disabled>
-                                <div class="ajuda">Lançamento feito em outra moeda no SAX desktop (o SAX Web lança em reais).</div>
+                                <div class="ajuda">Lançamento feito em outra moeda no SAX desktop (o Maestria ERP lança em reais).</div>
                             </div>
                         </div>
                     </div>

@@ -26,9 +26,9 @@ $rotuloDoc = fn($doc) => strlen(preg_replace('/\D/', '', (string) $doc)) === 14 
     body { font-family: 'DejaVu Sans', sans-serif; font-size: 9.5px; color: #111827; }
     .informe { page-break-inside: avoid; margin-bottom: 18px; }
     .nova-pagina { page-break-before: always; }
-    .fonte { border-bottom: 1.5px solid #375265; padding-bottom: 6px; margin-bottom: 10px; }
+    .fonte { border-bottom: 1.5px solid #1e1d3f; padding-bottom: 6px; margin-bottom: 10px; }
     .fonte .razao { font-size: 13px; font-weight: bold; }
-    .fonte .fantasia { float: right; font-size: 11px; font-weight: bold; color: #375265; }
+    .fonte .fantasia { float: right; font-size: 11px; font-weight: bold; color: #1e1d3f; }
     .fonte div { line-height: 1.45; }
     .quadro { border: 1px solid #6b7280; border-radius: 4px; padding: 7px 9px; margin-bottom: 8px; }
     .quadro .titulo { font-weight: bold; font-size: 10.5px; text-align: center; margin-bottom: 6px; }

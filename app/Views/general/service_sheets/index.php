@@ -80,7 +80,7 @@
                     <div class="form-group col-md-4">
                         <button type="button" id="btnConferir" class="btn btn-primary"><i class="fas fa-tasks mr-1"></i> Conferir planilha</button>
                     </div>
-                    <p class="ajuda col-12 mt-n2">Colunas a partir da linha 2: <?= esc(implode(', ', $colunas)) ?>. A nova filial é o código do cliente no SAX.</p>
+                    <p class="ajuda col-12 mt-n2">Colunas a partir da linha 2: <?= esc(implode(', ', $colunas)) ?>. A nova filial é o código do cliente no Maestria ERP.</p>
                 </div>
                 <div class="form-row">
                     <div class="form-group col-md-6">

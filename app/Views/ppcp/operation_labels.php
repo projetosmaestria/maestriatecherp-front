@@ -3,7 +3,7 @@
 <?= $this->section('content') ?>
 <style>
   .content-wrapper { min-height: calc(100vh - 114px) !important; }
-  .scan-card { border-left: 4px solid #375265; }
+  .scan-card { border-left: 4px solid #1e1d3f; }
   .scan-input { font-size: 1.1rem; font-weight: 700; letter-spacing: 0.5px; }
   .info-label { font-size: 0.72rem; color: #6c757d; text-transform: uppercase; font-weight: 700; letter-spacing: 0.4px; }
   .info-value { font-size: 0.95rem; color: #212529; font-weight: 600; }

@@ -36,7 +36,7 @@ async function carregarEmpresas() {
 export async function abrirContas(ctx, contaInicial = null) {
     const avisoConectar = avisoPermissao("conectar");
     if (avisoConectar && !ctx.estado.contas.length) {
-        return Swal.fire({ icon: "error", title: "Acesso Negado", html: avisoConectar, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+        return Swal.fire({ icon: "error", title: "Acesso Negado", html: avisoConectar, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
     }
     const $m = janela("Contas do Mercado Livre", "Conta cadastrada à mão: os movimentos vêm do relatório importado. A conexão automática pela Loja de integrações vem depois.", "modal-xl");
     const atributoBloqueio = avisoConectar ? `data-sem-permissao="${escapar(avisoConectar)}"` : "";

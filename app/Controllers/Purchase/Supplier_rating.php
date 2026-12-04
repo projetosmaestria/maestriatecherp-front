@@ -27,7 +27,7 @@ class Supplier_rating extends BaseController
     private const ORDENACOES = ['fornecedor', 'classe', 'iqf', 'tendencia', 'otd', 'otif', 'recebimentos', 'nota_qualidade', 'nota_prazo',
         'nota_preco', 'nota_atendimento', 'nota_conformidade', 'atraso_medio', 'aceitacao', 'eliminatorio', 'homologacao', 'fornecedor_cidade', 'calculado_em'];
     public const CLASSES = ['A' => 'A — preferencial', 'B' => 'B — aprovado', 'C' => 'C — com restrição', 'D' => 'D — bloqueado ou em reavaliação', 'O' => 'Em observação'];
-    public const CORES = ['A' => '#1e8e3e', 'B' => '#1d6fb8', 'C' => '#b8860b', 'D' => '#c62828', 'O' => '#6c757d'];
+    public const CORES = ['A' => '#1e8e3e', 'B' => '#06918b', 'C' => '#b8860b', 'D' => '#c62828', 'O' => '#6c757d'];
 
     public function __construct() {
         $this->styles = ['/plugins/toastr/toastr.min.css', '/dist/css/avaliacao_fornecedores.css'];
@@ -256,11 +256,11 @@ class Supplier_rating extends BaseController
         $arquivo = 'scorecard-' . preg_replace('/[^a-z0-9]+/', '-', strtolower(iconv('UTF-8', 'ASCII//TRANSLIT', $nome) ?: 'fornecedor')) . '-' . $periodo;
         return $exportacao->pdf($arquivo, 'Scorecard do fornecedor', [], [], $nome . ' · ' . self::MESES[$mes] . ' de ' . $ano, 'portrait', [
             'corpo' => $corpo,
-            'estilos' => '.sc-bloco{margin:0 0 10px;page-break-inside:avoid} .sc-bloco h3{font-size:11px;margin:8px 0 4px;color:#375265;border-bottom:1px solid #d5dde5;padding-bottom:2px}
+            'estilos' => '.sc-bloco{margin:0 0 10px;page-break-inside:avoid} .sc-bloco h3{font-size:11px;margin:8px 0 4px;color:#1e1d3f;border-bottom:1px solid #d5dde5;padding-bottom:2px}
                 .sc-topo td{vertical-align:top} .sc-iqf{font-size:26px;font-weight:bold;color:#16283a} .sc-selo{display:inline-block;padding:3px 8px;border-radius:8px;color:#fff;font-weight:bold}
                 .sc-tab{width:100%;border-collapse:collapse;font-size:8.5px} .sc-tab th{background:#eef2f5;text-align:left;padding:3px} .sc-tab td{border-bottom:1px solid #e6ecf2;padding:3px}
                 .sc-num{text-align:right} .sc-muted{color:#6b7c8c} .sc-alerta{background:#fdecea;color:#8a1c12;padding:4px 6px;border-radius:4px;margin:4px 0}
-                .sc-barra{display:inline-block;height:7px;background:#375265} .sc-fundo{display:inline-block;width:60px;height:7px;background:#e6ecf2}',
+                .sc-barra{display:inline-block;height:7px;background:#1e1d3f} .sc-fundo{display:inline-block;width:60px;height:7px;background:#e6ecf2}',
             'total' => 1,
         ]);
     }

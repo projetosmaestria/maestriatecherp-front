@@ -165,7 +165,7 @@ function previa(registro = null) {
 }
 
 async function previaRegistro() {
-    // Devolução de venda não tem listagem no SAX Web: o número é digitado (a API confere a visibilidade e o tipo)
+    // Devolução de venda não tem listagem no Maestria ERP: o número é digitado (a API confere a visibilidade e o tipo)
     if (!TELA_DO_TIPO[tipo()]) {
         const r = await Swal.fire({
             title: `Prévia com um ${$("#tipo option:selected").text().toLowerCase()}`, input: "number", inputLabel: "Número do registro (como no SAX desktop)",

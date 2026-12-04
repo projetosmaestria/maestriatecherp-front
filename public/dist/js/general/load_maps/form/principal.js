@@ -8,7 +8,7 @@ import { moeda, num, dataBr } from "../utils/detalhe.js";
 
 /*
  * Mapa de carga (Novo e Alterar), como o TCad_MapaCarga do desktop: responsável, transportadora e veículo, vendedor,
- * características de peso e volume (quando os parâmetros do SAX as usam), observação e os pedidos, escolhidos numa busca
+ * características de peso e volume (quando os parâmetros do Maestria ERP as usam), observação e os pedidos, escolhidos numa busca
  * com os filtros do desktop (período de cadastro, empresa, região, sub-região, transportadora do pedido e texto; o
  * vendedor e as características do mapa também filtram). Os marcados entram na ordem de entrega, que pode ser mudada.
  */
@@ -254,7 +254,7 @@ export function iniciarFormulario(modo) {
             const sim = $(this).is(":checked");
             const lista = listaAtual();
             if (sim && lista.length > 20) {
-                const ok = await Swal.fire({ icon: "question", title: "Selecionar todos", text: `Marcar os ${lista.length} pedidos exibidos?`, showCancelButton: true, confirmButtonText: "Marcar", cancelButtonText: "Voltar", confirmButtonColor: "#375265" });
+                const ok = await Swal.fire({ icon: "question", title: "Selecionar todos", text: `Marcar os ${lista.length} pedidos exibidos?`, showCancelButton: true, confirmButtonText: "Marcar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f" });
                 if (!ok.isConfirmed) { $(this).prop("checked", false); return; }
             }
             lista.forEach((p) => marcar(p, sim));

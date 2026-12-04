@@ -269,7 +269,7 @@ async function removerVariacao(i) {
     }
     if (v.produto) {
         const r = await Swal.fire({
-            icon: "question", title: "Remover a variação?", showCancelButton: true, confirmButtonText: "Remover", cancelButtonText: "Cancelar", confirmButtonColor: "#375265",
+            icon: "question", title: "Remover a variação?", showCancelButton: true, confirmButtonText: "Remover", cancelButtonText: "Cancelar", confirmButtonColor: "#1e1d3f",
             html: `O produto ${v.produto} (${escapar(chave(v))}) será excluído ao salvar.<br><small>Se ele tiver movimento, a grade não é gravada e a variação volta para a lista: nesse caso desmarque <b>Ativa</b>.</small>`,
         });
         if (!(r.isConfirmed || r.value)) return;
@@ -505,7 +505,7 @@ async function enviar(dados) {
     const r = await Swal.fire({
         icon: c.pergunta ? "question" : "warning", title: c.titulo || "Confirme", text: c.message,
         showCancelButton: true, showDenyButton: !!c.pergunta, confirmButtonText: "Sim", denyButtonText: "Não", cancelButtonText: "Cancelar",
-        confirmButtonColor: "#375265",
+        confirmButtonColor: "#1e1d3f",
     });
     if (r.isConfirmed || (r.value && !r.isDenied)) return enviar({ ...dados, [c.pergunta ? c.confirmar : `confirmar_${c.confirmar}`]: true });
     if (r.isDenied && c.pergunta) return enviar({ ...dados, [c.confirmar]: false });
@@ -556,7 +556,7 @@ function copiarUnidades() {
         const pergunta = await Swal.fire({
             icon: "question", title: "Copiar unidades",
             text: "Deseja apagar as unidades de medida atuais antes de trazer as da outra grade?",
-            showCancelButton: true, showDenyButton: true, confirmButtonText: "Sim, trocar", denyButtonText: "Não, acrescentar", cancelButtonText: "Cancelar", confirmButtonColor: "#375265",
+            showCancelButton: true, showDenyButton: true, confirmButtonText: "Sim, trocar", denyButtonText: "Não, acrescentar", cancelButtonText: "Cancelar", confirmButtonColor: "#1e1d3f",
         });
         if (!pergunta.isConfirmed && !pergunta.isDenied) return;
         trocarUnidades(r.dados.unidades, { acrescentar: pergunta.isDenied });

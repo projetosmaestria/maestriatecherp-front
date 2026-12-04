@@ -12,7 +12,7 @@
     .oe-linha-tempo { list-style: none; margin: 0; padding: 0 0 0 .9rem; border-left: 2px solid var(--tn-borda-suave, #e3e8ee); }
     .oe-linha-tempo li { position: relative; padding: 0 0 .7rem .4rem; }
     .oe-linha-tempo li::before { content: ""; position: absolute; left: -1.27rem; top: .3rem; width: .7rem; height: .7rem; border-radius: 50%; background: #fff; border: 2px solid #8796a5; }
-    .oe-linha-tempo li.atual::before { border-color: var(--tn-principal, #375265); background: var(--tn-principal, #375265); }
+    .oe-linha-tempo li.atual::before { border-color: var(--tn-principal, #1e1d3f); background: var(--tn-principal, #1e1d3f); }
     .oe-arquivo-previa { border: 1px solid var(--tn-borda, #d9dee5); border-radius: 12px; padding: .75rem; margin-bottom: .75rem; }
     .oe-contagens { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: .4rem; margin: .5rem 0; }
     .oe-contagens div { border: 1px solid var(--tn-borda-suave, #e3e8ee); border-radius: 8px; padding: .3rem .5rem; }

@@ -10,7 +10,7 @@ import { escapar, moeda } from "../../helpers/acoes_registro.js";
 
 /*
  * Relatórios gerenciais > Relatório de CT-e (TFrm_RelatorioCTE do desktop): os filtros do desktop (empresa, período de
- * emissão, cliente como tomador, remetente ou destinatário, tomador interno/externo, CT-e emitido no SAX ou importado)
+ * emissão, cliente como tomador, remetente ou destinatário, tomador interno/externo, CT-e emitido no Maestria ERP ou importado)
  * mais a situação e a busca; grid com colunas e prévia; planilha, CSV e o relatório em PDF agrupado por empresa.
  */
 

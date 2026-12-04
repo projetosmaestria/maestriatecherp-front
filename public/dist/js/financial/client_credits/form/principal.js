@@ -97,7 +97,7 @@ async function salvar(modo) {
             const ok = await Swal.fire({
                 icon: "question", title: "Saldo ficará negativo",
                 html: `O cliente tem ${moeda(r.dados.saldo)} de crédito. Com este débito de ${moeda(dados.valor)} o saldo fica em <b>${moeda(r.dados.saldo - dados.valor)}</b>. Lançar mesmo assim?`,
-                showCancelButton: true, confirmButtonText: "Lançar", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+                showCancelButton: true, confirmButtonText: "Lançar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f",
             });
             if (!ok.isConfirmed) return;
         }

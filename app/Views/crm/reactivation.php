@@ -194,7 +194,7 @@ if (!has_permission('019.03') && !has_permission('019.04')) {
                         </div>
                         <div class="ml-auto d-flex flex-wrap" style="gap:.5rem">
                             <button type="button" id="rc_xkeychat" class="btn btn-outline-success" <?= bloqueio_permissao('1032.03') ?>>
-                                <i class="fab fa-whatsapp mr-1"></i> Mensagem pelo XKEYchat <span class="rc-qtd"></span>
+                                <i class="fab fa-whatsapp mr-1"></i> Mensagem pelo MaestriaTech Chat <span class="rc-qtd"></span>
                             </button>
                             <button type="button" id="rc_alteracao" class="btn btn-outline-primary" <?= bloqueio_permissao('1012.01') ?>>
                                 <i class="fas fa-random mr-1"></i> Alteração dinâmica <span class="rc-qtd"></span>
@@ -202,7 +202,7 @@ if (!has_permission('019.03') && !has_permission('019.04')) {
                         </div>
                     </div>
                     <div id="rc_grid"></div>
-                    <p class="ajuda mt-2 mb-0">Valor histórico: total comprado nos 12 meses até a última compra. Clique num cliente para ver a prévia; duplo clique abre o cadastro. A mensagem pelo XKEYchat vai para os clientes marcados; a alteração dinâmica vale para os marcados ou, sem nenhum marcado, para todos os da lista.</p>
+                    <p class="ajuda mt-2 mb-0">Valor histórico: total comprado nos 12 meses até a última compra. Clique num cliente para ver a prévia; duplo clique abre o cadastro. A mensagem pelo MaestriaTech Chat vai para os clientes marcados; a alteração dinâmica vale para os marcados ou, sem nenhum marcado, para todos os da lista.</p>
                 </div>
             </div>
         </div>

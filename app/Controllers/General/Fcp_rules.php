@@ -113,7 +113,7 @@ class Fcp_rules extends BaseController
     }
 
     /**
-     * Exporta as regras de FCP com os mesmos filtros e ordem da listagem (sem ordem: prioridade do SAX).
+     * Exporta as regras de FCP com os mesmos filtros e ordem da listagem (sem ordem: prioridade do Maestria ERP).
      * GET general/fcp_rules/exportar/{csv|xlsx|pdf}?texto=&avancado=&avancado_texto=&colunas=&ordem=&direcao=
      */
     public function exportar($formato = 'xlsx')

@@ -161,7 +161,7 @@ async function confirmarCuidado(campo) {
         showCancelButton: true,
         confirmButtonText: "Entendi, liberar",
         cancelButtonText: "Cancelar",
-        confirmButtonColor: "#375265",
+        confirmButtonColor: "#1e1d3f",
         returnFocus: false,
     });
     perguntando = false;
@@ -290,7 +290,7 @@ async function salvar() {
             showCancelButton: true,
             confirmButtonText: "Gravar a mudança",
             cancelButtonText: "Voltar",
-            confirmButtonColor: "#375265",
+            confirmButtonColor: "#1e1d3f",
         });
         if (!resposta.isConfirmed) return;
         dados.cod_contabil = novo;

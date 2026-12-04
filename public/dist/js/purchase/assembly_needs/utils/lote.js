@@ -25,7 +25,7 @@ const MENSAGEM_NEGADO = { gerar: "gerar", acrescentar: "acrescentar", lotes: "lo
 export function negado(acao) {
     const aviso = MENSAGEM_NEGADO[acao] ? avisoPermissao(acao) : "";
     if (!aviso) return false;
-    Swal.fire({ icon: "warning", title: "Acesso Negado", html: aviso, confirmButtonColor: "#375265" });
+    Swal.fire({ icon: "warning", title: "Acesso Negado", html: aviso, confirmButtonColor: "#1e1d3f" });
     return true;
 }
 
@@ -48,23 +48,23 @@ export function itensDe(chaves) {
 /** Confere os itens antes de levar ao lote: setor escolhido, todos do mesmo setor e quantidade > 0. */
 async function conferir(itens, setor) {
     if (!itens.length) {
-        await Swal.fire({ icon: "info", title: "Nenhum item marcado", text: "Marque na grid os itens que vão para o lote.", confirmButtonColor: "#375265" });
+        await Swal.fire({ icon: "info", title: "Nenhum item marcado", text: "Marque na grid os itens que vão para o lote.", confirmButtonColor: "#1e1d3f" });
         return null;
     }
     if (!setor) {
-        await Swal.fire({ icon: "info", title: "Escolha o setor de origem", text: "O lote de montagem é de um setor só: escolha o setor de origem no filtro e marque os itens de novo.", confirmButtonColor: "#375265" });
+        await Swal.fire({ icon: "info", title: "Escolha o setor de origem", text: "O lote de montagem é de um setor só: escolha o setor de origem no filtro e marque os itens de novo.", confirmButtonColor: "#1e1d3f" });
         $("#filtro_setor").trigger("focus");
         return null;
     }
     const outros = itens.filter((i) => Number(i.setor) !== Number(setor));
     if (outros.length) {
-        await Swal.fire({ icon: "warning", title: "Itens de outro setor", text: `${outros.length} ${outros.length === 1 ? "item marcado é" : "itens marcados são"} de pedido de outro setor. Desmarque-os ou troque o filtro de setor.`, confirmButtonColor: "#375265" });
+        await Swal.fire({ icon: "warning", title: "Itens de outro setor", text: `${outros.length} ${outros.length === 1 ? "item marcado é" : "itens marcados são"} de pedido de outro setor. Desmarque-os ou troque o filtro de setor.`, confirmButtonColor: "#1e1d3f" });
         return null;
     }
     const validos = itens.filter((i) => i.quantidade > 0);
     const zerados = itens.length - validos.length;
     if (!validos.length) {
-        await Swal.fire({ icon: "info", title: "Nada a montar", text: "Os itens marcados estão com Montar zerado. Informe a quantidade na coluna Montar.", confirmButtonColor: "#375265" });
+        await Swal.fire({ icon: "info", title: "Nada a montar", text: "Os itens marcados estão com Montar zerado. Informe a quantidade na coluna Montar.", confirmButtonColor: "#1e1d3f" });
         return null;
     }
     if (zerados) toastr["info"](`${zerados} ${zerados === 1 ? "item com Montar zerado ficou de fora" : "itens com Montar zerado ficaram de fora"}.`);

@@ -223,12 +223,12 @@ $(async function () {
             html: `<p class="text-left mb-2">Os recebimentos dos pedidos de compra são coletados de novo desde o início do cálculo e a nota de todos os meses é refeita.</p>
                 <p class="text-left small text-muted mb-0">Roda em segundo plano: você pode continuar usando o sistema e o sino <i class="fas fa-bell"></i> avisa quando terminar.
                 Normalmente não é preciso: a rotina já recalcula o mês corrente a cada 10 minutos e todas as madrugadas.</p>`,
-            showCancelButton: true, confirmButtonText: "Recalcular", cancelButtonText: "Cancelar", confirmButtonColor: "#375265",
+            showCancelButton: true, confirmButtonText: "Recalcular", cancelButtonText: "Cancelar", confirmButtonColor: "#1e1d3f",
         });
         if (!confirmacao.isConfirmed) return;
         const r = await api_requisicao("POST", "/avaliacao_fornecedor/recalcular", {});
         if (!r.ok) return avisarErroApi(r, "Não foi possível recalcular");
-        Swal.fire({ icon: "success", title: "Recálculo iniciado", text: r.mensagem || "Você será avisado no sino quando terminar.", confirmButtonColor: "#375265" });
+        Swal.fire({ icon: "success", title: "Recálculo iniciado", text: r.mensagem || "Você será avisado no sino quando terminar.", confirmButtonColor: "#1e1d3f" });
     });
 
     $("#filtro_texto").trigger("focus");

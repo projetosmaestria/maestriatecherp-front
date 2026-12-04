@@ -7,7 +7,7 @@ import { itensMenu, ligarAcoes } from "../utils/acoes.js";
  * Cadastro de unidade de medida (criar, editar e visualizar). Sigla em maiúsculas (código padronizado), descrição
  * diferente da sigla, tipo de medida opcional. Ao mudar a sigla ou a descrição de uma unidade em uso, a API responde
  * 409 com `confirmar`: a tela pergunta e, confirmado, grava levando a sigla/descrição para os produtos e as grades.
- * A unidade do XKEY PDV só aparece e só é enviada com a integração ligada (GET /unidade_medida/contexto).
+ * A unidade do MaestriaTech PDV só aparece e só é enviada com a integração ligada (GET /unidade_medida/contexto).
  */
 
 let alterado = false;
@@ -131,7 +131,7 @@ function opcaoTipo(valor) {
     $("#tipo_medida").val(valor);
 }
 
-/** Tipos de medida do CT-e e integrações ligadas (unidade do XKEY PDV). */
+/** Tipos de medida do CT-e e integrações ligadas (unidade do MaestriaTech PDV). */
 async function carregarContexto() {
     const r = await api_requisicao("GET", "/unidade_medida/contexto");
     const d = (r.ok && r.dados) || {};

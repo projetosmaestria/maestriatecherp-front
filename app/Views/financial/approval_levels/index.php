@@ -8,7 +8,7 @@ $explicacoes = [
     'regras' => 'Regras sobem o nível exigido para certas empresas, planos financeiros (vale para as contas filhas), centros de custo ou obras: nível mínimo e/ou escalonamento de níveis acima do pelo valor.',
     'aprovadores' => 'Quem decide em cada nível. Alçada plena decide sozinho até o próprio nível (dispensa os passos abaixo); compartilhada aprova só o próprio passo e o título segue a cadeia.',
     'substitutos' => 'Durante o afastamento de um aprovador (férias, licença), o substituto decide no lugar dele, nos mesmos níveis, empresas e centros de custo.',
-    'motivos' => 'Lista de motivos que o aprovador escolhe ao reprovar um título (no SAX Web e no aplicativo); a ordem define a posição na lista.',
+    'motivos' => 'Lista de motivos que o aprovador escolhe ao reprovar um título (no Maestria ERP e no aplicativo); a ordem define a posição na lista.',
 ];
 $novos = ['niveis' => 'Novo nível', 'regras' => 'Nova regra', 'aprovadores' => 'Novo aprovador', 'substitutos' => 'Novo substituto', 'motivos' => 'Novo motivo'];
 $rotulosAbas = ['niveis' => 'Níveis', 'regras' => 'Regras', 'aprovadores' => 'Aprovadores', 'substitutos' => 'Substitutos', 'motivos' => 'Motivos de reprovação'];

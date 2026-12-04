@@ -1,11 +1,11 @@
 <?php
 
 /*
- * Tamanho das letras do SAX Web (app/Common.php inclui este arquivo).
+ * Tamanho das letras do Maestria ERP (app/Common.php inclui este arquivo).
  *
  * Cada usuário escolhe o seu no menu do usuário > Tamanho das letras (public/dist/js/helpers/tamanho_fonte.js,
  * gravado na API em PUT /preferencias_usuario); quem não escolheu segue o padrão de Parâmetros > Parâmetros do
- * sistema > Aparência do SAX Web. O valor que vale vem da API em GET /auth/acesso (acesso_usuario(), uma consulta
+ * sistema > Aparência do Maestria ERP. O valor que vale vem da API em GET /auth/acesso (acesso_usuario(), uma consulta
  * por página), e o template já sai com ele no <html> (font-size em %), antes de desenhar a página. Os CSS do
  * projeto usam rem, então tudo acompanha. Se a API não responder, vale o último guardado na sessão e, sem ele, a
  * cópia do navegador (localStorage, script de includes/tamanho_fonte_head.php).

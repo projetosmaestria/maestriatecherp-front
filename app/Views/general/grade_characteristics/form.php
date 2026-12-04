@@ -91,7 +91,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
                 <div class="card d-none" id="card_integracoes">
                     <div class="card-header">
                         <a data-toggle="collapse" href="#secao_integracoes" role="button" aria-expanded="false" aria-controls="secao_integracoes">
-                            <span>Integrações <small class="d-none d-md-inline">· site, característica visual e tipo no Xkey Marketplace / Mercos</small></span>
+                            <span>Integrações <small class="d-none d-md-inline">· site, característica visual e tipo no MaestriaTech Marketplace / Mercos</small></span>
                             <i class="fas fa-angle-down"></i>
                         </a>
                     </div>
@@ -118,7 +118,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
                                 </div>
                                 <div class="col-12 col-md-4 d-none" id="grupo_tipo_xplug">
                                     <div class="form-group">
-                                        <label for="tipo_xplug">Tipo no Xkey Marketplace / Mercos</label>
+                                        <label for="tipo_xplug">Tipo no MaestriaTech Marketplace / Mercos</label>
                                         <select id="tipo_xplug" class="form-control" <?= $bloqueio ?>>
                                             <option value="">Não informado</option>
                                             <option value="COR">Cor</option>

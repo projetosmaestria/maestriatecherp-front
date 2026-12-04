@@ -336,11 +336,11 @@ class Dre extends BaseController
     {
         $fonte = $meses > 8 ? 6.5 : ($meses > 4 ? 7.5 : 9);
         return "table.dre { width: 100%; border-collapse: collapse; font-size: {$fonte}pt; }
-            table.dre th { background: #375265; color: #fff; padding: 4px 5px; text-align: left; }
+            table.dre th { background: #1e1d3f; color: #fff; padding: 4px 5px; text-align: left; }
             table.dre td { padding: 3px 5px; border-bottom: 1px solid #e3e8ee; }
             table.dre .num { text-align: right; white-space: nowrap; }
             table.dre tr.conta td { color: #4b5563; font-size: 0.92em; padding-top: 2px; padding-bottom: 2px; }
-            table.dre tr.destaque td { font-weight: bold; background: #e8eef4; border-top: 1px solid #cfd8e2; }
+            table.dre tr.destaque td { font-weight: bold; background: #e3f5f4; border-top: 1px solid #cfd8e2; }
             p.nota, p.aviso { font-size: 7.5pt; color: #4b5563; margin: 6px 0 0; }";
     }
 

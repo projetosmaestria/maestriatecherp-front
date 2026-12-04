@@ -334,7 +334,7 @@ function desenharVariaveis() {
 function inserirVariavel(chave) {
     const def = variavelDef(chave);
     if (def && def.bloqueado) {
-        Swal.fire({ icon: "info", title: "Variável restrita", html: def.mensagem, confirmButtonColor: "#375265" });
+        Swal.fire({ icon: "info", title: "Variável restrita", html: def.mensagem, confirmButtonColor: "#1e1d3f" });
         // a variável pode ser usada: sai em branco para quem não tem a permissão
     }
     if (!editavel()) return;
@@ -601,7 +601,7 @@ function validar() {
     ["#ajuste_x", "#ajuste_y"].forEach((s) => { const v = num($(s).val()); if (v < -20 || v > 20) pendentes.push([`Ajuste ${s.slice(-1).toUpperCase()}: entre -20 e 20 mm`, s]); });
     if (!pendentes.length) return true;
     pendentes.forEach(([, s]) => $(s).addClass("is-invalid"));
-    Swal.fire({ icon: "warning", title: "Revise os campos", html: `<ul class="text-left mb-0">${pendentes.map(([t]) => `<li>${escapar(t)}</li>`).join("")}</ul>`, confirmButtonColor: "#375265" })
+    Swal.fire({ icon: "warning", title: "Revise os campos", html: `<ul class="text-left mb-0">${pendentes.map(([t]) => `<li>${escapar(t)}</li>`).join("")}</ul>`, confirmButtonColor: "#1e1d3f" })
         .then(() => $(pendentes[0][1]).trigger("focus"));
     return false;
 }
@@ -611,7 +611,7 @@ async function salvar() {
     const { largura: W, altura: H } = midiaAtual().etiqueta;
     const fora = estado.sistema ? [] : elementos().filter((e) => e.tipo !== "linha" && (e.x < 0 || e.y < 0 || e.x + num(e.largura) > W + 0.01 || e.y + num(e.altura) > H + 0.01));
     if (fora.length) {
-        const ok = await Swal.fire({ icon: "question", title: "Elementos fora da etiqueta", text: `${fora.length} elemento(s) passam da borda da etiqueta e saem cortados (${fora.map((e) => e.id).join(", ")}). Salvar assim mesmo?`, showCancelButton: true, confirmButtonText: "Salvar", cancelButtonText: "Voltar e ajustar", confirmButtonColor: "#375265" });
+        const ok = await Swal.fire({ icon: "question", title: "Elementos fora da etiqueta", text: `${fora.length} elemento(s) passam da borda da etiqueta e saem cortados (${fora.map((e) => e.id).join(", ")}). Salvar assim mesmo?`, showCancelButton: true, confirmButtonText: "Salvar", cancelButtonText: "Voltar e ajustar", confirmButtonColor: "#1e1d3f" });
         if (!ok.isConfirmed) return;
     }
     const $b = $("#btn_salvar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Salvando...');
@@ -635,7 +635,7 @@ function corpoPrevia(extra = {}) {
 async function previaDocumento() {
     const origem = estado.modelo.origem;
     const rotulo = origem === "FATURAMENTO" ? "Código da nota (o código interno que aparece em Faturamentos > Ver)" : origem === "ENDERECO" ? "Código do endereço (coluna Cód. em Compras > Estoque > Endereços)" : "Número do pedido";
-    const r = await Swal.fire({ title: "Prévia com um documento real", input: "number", inputLabel: rotulo, inputAttributes: { min: 1 }, showCancelButton: true, confirmButtonText: "Gerar prévia", cancelButtonText: "Cancelar", confirmButtonColor: "#375265", inputValidator: (v) => (!(Number(v) > 0) ? "Informe o código" : undefined) });
+    const r = await Swal.fire({ title: "Prévia com um documento real", input: "number", inputLabel: rotulo, inputAttributes: { min: 1 }, showCancelButton: true, confirmButtonText: "Gerar prévia", cancelButtonText: "Cancelar", confirmButtonColor: "#1e1d3f", inputValidator: (v) => (!(Number(v) > 0) ? "Informe o código" : undefined) });
     if (!r.isConfirmed) return;
     // Volume: sem volumes no documento, a prévia usa 1
     previaModelo(corpoPrevia({ registro: Number(r.value) }), `Prévia · ${{ FATURAMENTO: "nota", ENDERECO: "endereço" }[origem] || "pedido"} ${r.value}`, midiaAtual());
@@ -741,7 +741,7 @@ function ligarEventos() {
     $("#origem").on("change", async function () {
         const usadas = elementos().length;
         if (usadas) {
-            const ok = await Swal.fire({ icon: "question", title: "Trocar o tipo de etiqueta?", text: "As variáveis mudam com o tipo: as que não existirem no novo tipo serão apontadas ao salvar.", showCancelButton: true, confirmButtonText: "Trocar", cancelButtonText: "Manter", confirmButtonColor: "#375265" });
+            const ok = await Swal.fire({ icon: "question", title: "Trocar o tipo de etiqueta?", text: "As variáveis mudam com o tipo: as que não existirem no novo tipo serão apontadas ao salvar.", showCancelButton: true, confirmButtonText: "Trocar", cancelButtonText: "Manter", confirmButtonColor: "#1e1d3f" });
             if (!ok.isConfirmed) return $(this).val(estado.modelo.origem);
         }
         marcarAlterado();
@@ -776,7 +776,7 @@ function ligarEventos() {
     $("#btn_exportar_configuracao").on("click", async () => {
         if (avisoPermissao("exportar") || !estado.modelo.id) return;
         if (estado.alterado && !estado.leitura) {
-            const r = await Swal.fire({ icon: "question", title: "Exportar configuração", text: "Há alterações não salvas. O arquivo sai com a versão gravada do modelo. Exportar assim mesmo?", showCancelButton: true, confirmButtonText: "Exportar", cancelButtonText: "Cancelar", confirmButtonColor: "#375265" });
+            const r = await Swal.fire({ icon: "question", title: "Exportar configuração", text: "Há alterações não salvas. O arquivo sai com a versão gravada do modelo. Exportar assim mesmo?", showCancelButton: true, confirmButtonText: "Exportar", cancelButtonText: "Cancelar", confirmButtonColor: "#1e1d3f" });
             if (!r.isConfirmed) return;
         }
         exportarConfiguracao({ ids: [estado.modelo.id] });

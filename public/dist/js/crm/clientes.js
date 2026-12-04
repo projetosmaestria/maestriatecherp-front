@@ -328,7 +328,7 @@ function escolherCliente(c) {
 }
 
 function avisar(html) {
-    Swal.fire({ icon: "error", title: "Acesso Negado", html, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+    Swal.fire({ icon: "error", title: "Acesso Negado", html, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
 }
 
 async function carregarVendedores() {

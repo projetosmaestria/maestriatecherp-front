@@ -85,7 +85,7 @@ function avisarBloqueadas(bloqueados, mensagem, selecionadas) {
             ? `<p class="text-left mb-1"><b>${selecionadas > 1 ? "Nenhuma das selecionadas foi excluída. Estão em uso:" : "Está em uso:"}</b></p>${lista(bloqueados)}`
             : `<p>${escapar(mensagem)}</p>`)
         + `<p class="text-left small mb-0">Grade com variação movimentada não pode ser excluída: desmarque-a e exclua as demais, ou abra o cadastro e marque a situação como inativa.</p>`;
-    return Swal.fire({ icon: "warning", title: "Grade em uso", html, confirmButtonColor: "#375265", confirmButtonText: "Entendi" });
+    return Swal.fire({ icon: "warning", title: "Grade em uso", html, confirmButtonColor: "#1e1d3f", confirmButtonText: "Entendi" });
 }
 
 $(async function () {

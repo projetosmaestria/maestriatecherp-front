@@ -3,7 +3,7 @@
 <?= $this->section('content') ?>
 <?php
 /*
- * Integrações > XKEYchat > Envios: fila e histórico das mensagens de WhatsApp do SAX Web (cobranças, boletos, pedidos,
+ * Integrações > MaestriaTech Chat > Envios: fila e histórico das mensagens de WhatsApp do Maestria ERP (cobranças, boletos, pedidos,
  * links de pagamento, mensagens). Consultar 1032.01; reenviar e cancelar 1032.04; exportar 1032.05; mensagem 1032.03.
  */
 ?>
@@ -11,11 +11,11 @@
     <div class="container-fluid">
         <div class="tela-cabecalho">
             <div class="tn-titulo">
-                <h1>Envios do XKEYchat</h1>
-                <p>Mensagens de WhatsApp enviadas pelo SAX Web, a situação de cada uma e o motivo das que falharam.</p>
+                <h1>Envios do MaestriaTech Chat</h1>
+                <p>Mensagens de WhatsApp enviadas pelo Maestria ERP, a situação de cada uma e o motivo das que falharam.</p>
             </div>
             <div class="tela-acoes">
-                <?= botao_ajuda('saxweb-envios-do-xkeychat', 'os envios do XKEYchat') ?>
+                <?= botao_ajuda('saxweb-envios-do-xkeychat', 'os envios do MaestriaTech Chat') ?>
                 <a href="<?= base_url('param/integracoes/xkeychat') ?>" class="btn btn-outline-secondary"><i class="fas fa-cog mr-1"></i> Configuração</a>
                 <div class="btn-group">
                     <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false" <?= $bloqueio_relatorios ?>>

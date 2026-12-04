@@ -36,7 +36,7 @@ export function criarPrevia({ cadastro, tela }) {
             const usos = d.uso ? Object.entries(d.uso).filter(([k]) => !["total", "texto"].includes(k)) : [];
             return {
                 titulo: escapar(d.descricao),
-                subtitulo: `${escapar(tela.titulo.replace(" Xkey Marketplace", ""))} · código ${escapar(d.codigo)}${d.ativo === "N" ? " · inativo" : ""}`,
+                subtitulo: `${escapar(tela.titulo.replace(" MaestriaTech Marketplace", ""))} · código ${escapar(d.codigo)}${d.ativo === "N" ? " · inativo" : ""}`,
                 corpo: [
                     bloco("Cadastro", tela.formulario.filter((c) => c.chave !== "descricao").map((c) => linha(c.rotulo, valor(c, d))).join("")),
                     d.uso ? bloco("Uso", usos.length ? `<div class="small">${escapar(d.uso.texto)}</div>` : "") : "",

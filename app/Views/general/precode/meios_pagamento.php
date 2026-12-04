@@ -4,7 +4,7 @@
 
 <?php
 /*
- * Meios de Pagamento/Recebimento Precode (uFrmMeioPagamentoPrecode do desktop): o tipo de recebimento do SAX de cada
+ * Meios de Pagamento/Recebimento Precode (uFrmMeioPagamentoPrecode do desktop): o tipo de recebimento do Maestria ERP de cada
  * meio de pagamento da Precode, por empresa. Montado por meios_pagamento.js.
  */
 ?>
@@ -33,10 +33,10 @@
                     </div>
                     <div class="form-group col-md-7 tela-resumo" id="resumo" aria-live="polite"></div>
                 </div>
-                <p class="ajuda">Escolha o tipo de recebimento do SAX de cada meio de pagamento da Precode. Ele é usado nas parcelas dos pedidos importados da Precode.</p>
+                <p class="ajuda">Escolha o tipo de recebimento do Maestria ERP de cada meio de pagamento da Precode. Ele é usado nas parcelas dos pedidos importados da Precode.</p>
                 <div class="table-responsive">
                     <table class="table grid-padrao" id="grid">
-                        <thead><tr><th>Código</th><th>Meio de pagamento na Precode</th><th>Tipo de recebimento no SAX</th></tr></thead>
+                        <thead><tr><th>Código</th><th>Meio de pagamento na Precode</th><th>Tipo de recebimento no Maestria ERP</th></tr></thead>
                         <tbody></tbody>
                     </table>
                 </div>

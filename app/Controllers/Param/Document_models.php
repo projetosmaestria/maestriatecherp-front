@@ -8,7 +8,7 @@ use CodeIgniter\Exceptions\PageNotFoundException;
 use App\Libraries\DocumentoPdf;
 
 /**
- * Parâmetros > Modelos de documentos (SAX Web): editor visual (Jodit) dos modelos de orçamento, pedido, contrato,
+ * Parâmetros > Modelos de documentos (Maestria ERP): editor visual (Jodit) dos modelos de orçamento, pedido, contrato,
  * ordem de serviço e devolução de venda, com as variáveis do catálogo da API (/documento_modelo) e o PDF pelo Dompdf. A listagem, o editor e a gravação
  * são feitos pelo JS na API, que confere as permissões de novo; aqui ficam as páginas, a exportação e o PDF.
  *
@@ -288,7 +288,7 @@ class Document_models extends BaseController
         $texto = trim(strip_tags(str_replace(['<br>', '<br/>', '<br />'], "\n", $mensagem)));
         $html = '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
             . '<title>Documento</title><style>body{font-family:Arial,sans-serif;background:#f4f6f8;color:#1f2a37;margin:0;padding:24px}'
-            . '.c{max-width:640px;margin:40px auto;background:#fff;border-radius:12px;padding:24px;box-shadow:0 1px 3px rgba(0,0,0,.1)}h1{font-size:20px;color:#375265}p{white-space:pre-line;line-height:1.5}</style></head>'
+            . '.c{max-width:640px;margin:40px auto;background:#fff;border-radius:12px;padding:24px;box-shadow:0 1px 3px rgba(0,0,0,.1)}h1{font-size:20px;color:#1e1d3f}p{white-space:pre-line;line-height:1.5}</style></head>'
             . '<body><div class="c"><h1>Não foi possível gerar o documento</h1><p>' . esc($texto) . '</p></div></body></html>';
         return $this->response->setStatusCode(in_array($status, [403, 404, 409, 422], true) ? $status : 502)->setBody($html);
     }

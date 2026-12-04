@@ -224,7 +224,7 @@ export async function abrirChave(codigo, titulo, chaveAtual, aoMudar) {
     if (negado("chave")) return;
     const { value, isConfirmed } = await Swal.fire({
         title: "Chave da NF-e", input: "text", inputValue: chaveAtual || "", inputAttributes: { maxlength: 54, inputmode: "numeric", autocomplete: "off" },
-        html: `<p class="small text-muted mb-0">${escapar(titulo)} · 44 dígitos (pode colar com espaços). Só para nota sem NF-e transmitida pelo SAX, como as notas de terceiros lançadas na entrada.</p>`,
+        html: `<p class="small text-muted mb-0">${escapar(titulo)} · 44 dígitos (pode colar com espaços). Só para nota sem NF-e transmitida pelo Maestria ERP, como as notas de terceiros lançadas na entrada.</p>`,
         showCancelButton: true, confirmButtonText: "Gravar", cancelButtonText: "Cancelar",
         inputValidator: (v) => (String(v || "").replace(/\D/g, "").length === 44 ? undefined : "A chave tem 44 dígitos."),
     });

@@ -1,7 +1,7 @@
 <?php
 
 /*
- * Permissões do SAX Web (fonte única; app/Common.php inclui este arquivo).
+ * Permissões do Maestria ERP (fonte única; app/Common.php inclui este arquivo).
  *
  * Regra das telas: a falta de permissão nunca oculta menu, card, atalho ou botão. O item continua
  * visível e o clique mostra o aviso "Acesso Negado" com o caminho e o código que o supervisor
@@ -9,7 +9,7 @@
  * direto pela URL é barrado no controller com sem_permissao() / aviso_permissao().
  */
 
-/** Supervisor no cadastro do SAX: 'S' (aceita espaço e minúscula). */
+/** Supervisor no cadastro do Maestria ERP: 'S' (aceita espaço e minúscula). */
 if (!function_exists('eh_supervisor')) {
     function eh_supervisor($valor): bool
     {
@@ -127,7 +127,7 @@ if (!function_exists('has_permission')) {
 }
 
 /**
- * Grupos de permissão usados pelo SAX Web, com o caminho na tela Permissões de Acesso
+ * Grupos de permissão usados pelo Maestria ERP, com o caminho na tela Permissões de Acesso
  * (conferido em permissoes_item/permissoes_funcoes). Ao proteger uma tela nova, cadastre o grupo aqui.
  *  - caminho: a partir de "Permissões de Acesso"
  *  - objeto:  complemento das funções padrão ("consultar <objeto>", "cadastrar <objeto>"...)
@@ -252,8 +252,8 @@ if (!function_exists('permissoes_grupos')) {
             ],
             '489' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Configurações &gt; 489 - Canais de vendas Plug4Market',
-                'funcoes' => ['01' => ['consultar os canais de venda do Xkey Marketplace', 'Consulta'], '02' => ['incluir canais de venda do Xkey Marketplace', 'Novo'],
-                    '03' => ['alterar canais de venda do Xkey Marketplace', 'Alterar'], '04' => ['excluir canais de venda do Xkey Marketplace', 'Excluir']],
+                'funcoes' => ['01' => ['consultar os canais de venda do MaestriaTech Marketplace', 'Consulta'], '02' => ['incluir canais de venda do MaestriaTech Marketplace', 'Novo'],
+                    '03' => ['alterar canais de venda do MaestriaTech Marketplace', 'Alterar'], '04' => ['excluir canais de venda do MaestriaTech Marketplace', 'Excluir']],
             ],
             '015' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 015 - Padronizados', 'objeto' => 'padronizados'],
             '079' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 079 - Características', 'objeto' => 'características de produtos'],
@@ -417,7 +417,7 @@ if (!function_exists('permissoes_grupos')) {
             ],
             '454' => ['caminho' => 'Aba Imobiliária &gt; Contratos &gt; 449 - Contrato de Locação &gt; 454 - Reajuste de Aluguel', 'objeto' => 'reajustes de aluguel'],
             '705' => ['caminho' => 'Aba Shopping &gt; Cadastros &gt; 705 - Histórico Box', 'objeto' => 'histórico do box'],
-            // Compras / Estoque > Custos e preços (o desktop confere a 005 nos níveis; o SAX Web usa a 372)
+            // Compras / Estoque > Custos e preços (o desktop confere a 005 nos níveis; o Maestria ERP usa a 372)
             '372' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 372 - Níveis', 'objeto' => 'níveis de margem'],
             '024' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 024 - Tabelas de preços',
@@ -443,7 +443,7 @@ if (!function_exists('permissoes_grupos')) {
                 'objeto' => 'reajuste de preços',
                 'funcoes' => ['01' => ['reajustar custos, preços e lucros', 'Acessar']],
             ],
-            // PPCP (Aba PPCP > Cadastro), as permissões do desktop e as do SAX Web (1007 a 1010 e 1037)
+            // PPCP (Aba PPCP > Cadastro), as permissões do desktop e as do Maestria ERP (1007 a 1010 e 1037)
             '400' => [
                 'caminho' => 'Aba PPCP &gt; Cadastro &gt; 400 - Lista de Operações',
                 'funcoes' => [
@@ -609,7 +609,7 @@ if (!function_exists('permissoes_grupos')) {
                     '07' => ['emitir relatórios das remessas', 'Relatórios'],
                 ],
             ],
-            // Financeiro > Cartões corporativos (Cartões, Compras e Faturas; criada pelo SAX Web)
+            // Financeiro > Cartões corporativos (Cartões, Compras e Faturas; criada pelo Maestria ERP)
             '1035' => [
                 'caminho' => 'Aba Financeiro &gt; Pagamentos &gt; 1035 - Cartões corporativos',
                 'objeto' => 'os cartões corporativos',
@@ -677,7 +677,7 @@ if (!function_exists('permissoes_grupos')) {
                 ],
             ],
             // Financeiro > Modelos de carta de cobrança (desktop: Configuração de carta de cobrança; o desktop só confere a .01;
-            // .02 a .05 criadas pelo SAX Web em script_carta_cobranca_ajustes.sql)
+            // .02 a .05 criadas pelo Maestria ERP em script_carta_cobranca_ajustes.sql)
             '110' => [
                 'caminho' => 'Aba Financeiro &gt; Configurações &gt; 110 - Configurar Carta de Cobrança',
                 'objeto' => 'modelos de carta de cobrança',
@@ -696,7 +696,7 @@ if (!function_exists('permissoes_grupos')) {
                 'funcoes' => [
                     '01' => ['acessar as cobranças', 'Acessar'],
                     '02' => ['alterar o tipo de recebimento dos títulos', 'Alterar tipo de recebimentos'],
-                    // Cobrança registrada pelo SAX Web (boletos pela API do banco)
+                    // Cobrança registrada pelo Maestria ERP (boletos pela API do banco)
                     '03' => ['registrar boletos no banco', 'Registrar no banco'],
                     '04' => ['alterar ou prorrogar boletos no banco', 'Alterar e prorrogar no banco'],
                     '05' => ['configurar o convênio de cobrança registrada', 'Configurar o convênio'],
@@ -821,7 +821,7 @@ if (!function_exists('permissoes_grupos')) {
                     '44' => ['atualizar os impostos do faturamento pelo XML', 'Atualizar Impostos via XML'],
                 ],
             ],
-            // Transmissão de NF-e/NFS-e em lote (no SAX Web, pela seleção na grid do Gerenciador de faturamentos)
+            // Transmissão de NF-e/NFS-e em lote (no Maestria ERP, pela seleção na grid do Gerenciador de faturamentos)
             '471' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; 471 - Transmissão de NF em Lote',
                 'objeto' => 'a transmissão em lote',
@@ -830,7 +830,7 @@ if (!function_exists('permissoes_grupos')) {
                     '02' => ['transmitir notas em lote', 'Transmitir'],
                 ],
             ],
-            // Documentos fiscais recebidos (MD-e e Distribuição DF-e de NF-e e CT-e; SAX Web, ao lado da 033 no desktop)
+            // Documentos fiscais recebidos (MD-e e Distribuição DF-e de NF-e e CT-e; Maestria ERP, ao lado da 033 no desktop)
             '1043' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; 1043 - Documentos fiscais recebidos (MD-e)',
                 'objeto' => 'os documentos fiscais recebidos',
@@ -848,7 +848,7 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Configurações &gt; 085 - Configurações de etiquetas',
                 'objeto' => 'modelos de etiqueta',
             ],
-            // Parâmetros > Modelos de documentos (orçamento, pedido e contrato de venda; SAX Web, ao lado da 080 no desktop)
+            // Parâmetros > Modelos de documentos (orçamento, pedido e contrato de venda; Maestria ERP, ao lado da 080 no desktop)
             '1034' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Configurações &gt; 1034 - Modelos de documentos',
                 'objeto' => 'modelos de documentos',
@@ -1184,7 +1184,7 @@ if (!function_exists('permissoes_grupos')) {
                     '12' => ['transferir sem informar a ordem de produção', 'Não Obrigatório informar ordem de produção para efetuar transferência entre setores'],
                 ],
             ],
-            // Endereçamento (Compras > Estoque > Endereços, Áreas e Setores de endereçamento), códigos do SAX Web
+            // Endereçamento (Compras > Estoque > Endereços, Áreas e Setores de endereçamento), códigos do Maestria ERP
             '1039' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; 1039 - Endereços',
                 'objeto' => 'endereços',
@@ -1237,7 +1237,7 @@ if (!function_exists('permissoes_grupos')) {
                     '03' => ['emitir relatórios do log de usuários', 'Relatórios'],
                 ],
             ],
-            // Separação de pedidos (SAX Separação no Windows e aplicativo): 580.04 é do SAX Web (script_separacao_fora_status_permissao.sql)
+            // Separação de pedidos (SAX Separação no Windows e aplicativo): 580.04 é do Maestria ERP (script_separacao_fora_status_permissao.sql)
             '580' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Venda &gt; 580 - Separação de Produtos',
                 'objeto' => 'a separação de pedidos',
@@ -1340,17 +1340,17 @@ if (!function_exists('permissoes_grupos')) {
                 'objeto' => 'a loja de integrações',
                 'funcoes' => ['02' => ['ativar ou desativar integrações na loja', 'Ativar/desativar']],
             ],
-            // XKEYchat (WhatsApp oficial): configuração, envios, mensagens e cobrança automática (a API confere de novo)
+            // MaestriaTech Chat (WhatsApp oficial): configuração, envios, mensagens e cobrança automática (a API confere de novo)
             '1032' => [
-                'caminho' => 'Aba Venda e Faturamento &gt; Configurações &gt; 1032 - XKEYchat',
-                'objeto' => 'o XKEYchat',
+                'caminho' => 'Aba Venda e Faturamento &gt; Configurações &gt; 1032 - MaestriaTech Chat',
+                'objeto' => 'o MaestriaTech Chat',
                 'funcoes' => [
-                    '01' => ['consultar os envios do XKEYchat', 'Consultar envios'],
-                    '02' => ['configurar a integração com o XKEYchat', 'Configurar a integração'],
-                    '03' => ['enviar mensagens pelo XKEYchat', 'Enviar mensagens'],
-                    '04' => ['reenviar e cancelar envios do XKEYchat', 'Reenviar e cancelar envios'],
-                    '05' => ['exportar os envios do XKEYchat', 'Relatórios'],
-                    '06' => ['configurar a cobrança automática pelo XKEYchat', 'Configurar a cobrança automática'],
+                    '01' => ['consultar os envios do MaestriaTech Chat', 'Consultar envios'],
+                    '02' => ['configurar a integração com o MaestriaTech Chat', 'Configurar a integração'],
+                    '03' => ['enviar mensagens pelo MaestriaTech Chat', 'Enviar mensagens'],
+                    '04' => ['reenviar e cancelar envios do MaestriaTech Chat', 'Reenviar e cancelar envios'],
+                    '05' => ['exportar os envios do MaestriaTech Chat', 'Relatórios'],
+                    '06' => ['configurar a cobrança automática pelo MaestriaTech Chat', 'Configurar a cobrança automática'],
                 ],
             ],
             '1014' => [
@@ -1408,7 +1408,7 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Financeiro &gt; Recebimentos &gt; Lançamentos/baixas &gt; 154 - Cadastrados manualmente',
                 'funcoes' => ['01' => ['ver os títulos a receber lançados manualmente', 'Visualizar']],
             ],
-            // Financeiro > Contas a receber > Alteração dinâmica (desktop AlteraTipoRecPag.pas; .02 criada pelo SAX Web, script_contas_receber_alteracao_dinamica.sql)
+            // Financeiro > Contas a receber > Alteração dinâmica (desktop AlteraTipoRecPag.pas; .02 criada pelo Maestria ERP, script_contas_receber_alteracao_dinamica.sql)
             '153' => [
                 'caminho' => 'Aba Financeiro &gt; Recebimentos &gt; 153 - Efetuar Alteração Dinâmica',
                 'objeto' => 'a alteração dinâmica dos recebimentos',
@@ -1426,7 +1426,7 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Financeiro &gt; Movimentação &gt; Movimento de cartões &gt; 158 - Conciliar',
                 'funcoes' => ['01' => ['consultar o movimento de cartões', 'Consultar'], '03' => ['estornar conciliações de cartão', 'Estornar']],
             ],
-            // Financeiro > Conciliação marketplace (Mercado Livre); .04 criada pelo SAX Web (script_conciliacao_marketplace.sql)
+            // Financeiro > Conciliação marketplace (Mercado Livre); .04 criada pelo Maestria ERP (script_conciliacao_marketplace.sql)
             '465' => [
                 'caminho' => 'Aba Financeiro &gt; Recebimentos &gt; 465 - Conciliação de Arquivos MarketPlace',
                 'funcoes' => [
@@ -1438,10 +1438,10 @@ if (!function_exists('permissoes_grupos')) {
             ],
             // Integrações do desktop: funções da Conciliadora (Financeiro > Conciliação de cartões), do ProJuris e da Qive
             '433' => [
-                'caminho' => 'Aba Venda e Faturamento &gt; Configurações &gt; 433 - Integrações SAX',
+                'caminho' => 'Aba Venda e Faturamento &gt; Configurações &gt; 433 - Integrações Maestria ERP',
                 'funcoes' => [
-                    '87' => ['consultar e conciliar os pagamentos de cartão da Conciliadora', 'Conciliar Dados XKEY Conciliação'],
-                    '88' => ['estornar conciliações de cartão da Conciliadora', 'Estornar Dados XKEY Conciliação'],
+                    '87' => ['consultar e conciliar os pagamentos de cartão da Conciliadora', 'Conciliar Dados MaestriaTech Conciliação'],
+                    '88' => ['estornar conciliações de cartão da Conciliadora', 'Estornar Dados MaestriaTech Conciliação'],
                     '106' => ['sincronizar os clientes do ProJuris', 'Sincronizar Clientes ProJuris'],
                     '107' => ['sincronizar o contas a receber do ProJuris', 'Sincronizar Contas a Receber ProJuris'],
                     '108' => ['enviar as pendências de integração do ProJuris', 'Dados ProJuris'],
@@ -1451,9 +1451,9 @@ if (!function_exists('permissoes_grupos')) {
                     '68' => ['enviar os dados (produtos, estoque e preços) para a loja Magento 2', 'Sincronizar Dados Magento2'],
                     '69' => ['sincronizar e reprocessar os pedidos da loja Magento 2', 'Sincronizar Pedidos Magento2'],
                     '70' => ['descartar pendências da integração Magento 2', 'Excluir Pendências Magento2'],
-                    '74' => ['enviar os dados (estoque e preços) para a Xkey Marketplace', 'Sincronizar Dados Plug4Market'],
-                    '75' => ['sincronizar os pedidos da Xkey Marketplace', 'Sincronizar Pedidos Plug4Market'],
-                    '76' => ['excluir pendências da integração Xkey Marketplace', 'Excluir Pendências Plug4Market'],
+                    '74' => ['enviar os dados (estoque e preços) para a MaestriaTech Marketplace', 'Sincronizar Dados Plug4Market'],
+                    '75' => ['sincronizar os pedidos da MaestriaTech Marketplace', 'Sincronizar Pedidos Plug4Market'],
+                    '76' => ['excluir pendências da integração MaestriaTech Marketplace', 'Excluir Pendências Plug4Market'],
                 ],
             ],
             '146' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 146 - Centros de custo', 'objeto' => 'centros de custo'],
@@ -1504,7 +1504,7 @@ if (!function_exists('permissoes_grupos')) {
             ],
             // Vendas > Cadastros > Caixas padronizadas (caixa de cada volume na conferência do SAX Separação)
             '1036' => ['caminho' => 'Aba Venda e Faturamento &gt; Separação de Pedido &gt; 1036 - Caixas padronizadas', 'objeto' => 'caixas padronizadas'],
-        // Grupos dos módulos contratados à parte instalados (Modulos_helper.php); os do SAX Web prevalecem
+        // Grupos dos módulos contratados à parte instalados (Modulos_helper.php); os do Maestria ERP prevalecem
         ] + modulos_permissoes_grupos();
     }
 }

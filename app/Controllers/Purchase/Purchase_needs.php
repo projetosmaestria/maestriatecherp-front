@@ -198,7 +198,7 @@ class Purchase_needs extends BaseController
         }
         $corpo .= '<p><small>Valores pelo último custo do produto (estimativa). Quantidades na unidade de compra; o restante na unidade '
             . (($dados->contexto->unidade ?? 'compra') === 'base' ? 'base' : 'de compra') . '.</small></p>';
-        $estilos = '.grupo{font-size:11px;margin:10px 0 4px;color:#375265}.tabela{width:100%;border-collapse:collapse;font-size:8.5px}'
+        $estilos = '.grupo{font-size:11px;margin:10px 0 4px;color:#1e1d3f}.tabela{width:100%;border-collapse:collapse;font-size:8.5px}'
             . '.tabela th{background:#eef2f6;text-align:left;padding:3px}.tabela td{border-bottom:1px solid #e5e7eb;padding:3px;vertical-align:top}'
             . '.num{text-align:right}.tabela small{color:#6b7280}';
         return $exportacao->pdf($arquivo, 'Necessidade de compra', [], [], $descricaoFiltros, 'landscape', ['corpo' => $corpo, 'estilos' => $estilos, 'total' => count($dados->data)]);

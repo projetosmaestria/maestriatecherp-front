@@ -174,7 +174,7 @@ class Assembly_needs extends BaseController
         }
         $corpo .= '<p><small>Quantidades na unidade base do produto. Disponível = o que sobra do estoque real do setor para o item, '
             . 'consumido da previsão de entrega mais antiga para a mais nova.</small></p>';
-        $estilos = '.grupo{font-size:11px;margin:10px 0 4px;color:#375265}.grupo small{color:#6b7280;font-weight:normal}.tabela{width:100%;border-collapse:collapse;font-size:8.5px}'
+        $estilos = '.grupo{font-size:11px;margin:10px 0 4px;color:#1e1d3f}.grupo small{color:#6b7280;font-weight:normal}.tabela{width:100%;border-collapse:collapse;font-size:8.5px}'
             . '.tabela th{background:#eef2f6;text-align:left;padding:3px}.tabela td{border-bottom:1px solid #e5e7eb;padding:3px;vertical-align:top}'
             . '.num,.tabela th.num{text-align:right}.tabela small{color:#6b7280}';
         $titulo = 'Necessidades de montagem — por ' . ($modelo === 'pedido' ? 'pedido' : 'produto');

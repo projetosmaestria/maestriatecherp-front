@@ -52,7 +52,7 @@ export async function comConfirmacaoDeSaldo(metodo, url, corpo) {
             showCancelButton: true,
             confirmButtonText: "Continuar mesmo assim",
             cancelButtonText: "Voltar",
-            confirmButtonColor: "#375265",
+            confirmButtonColor: "#1e1d3f",
         });
         if (!c.isConfirmed) return null;
         res = await api_requisicao(metodo, url, { ...corpo, confirmar_saldo: true });
@@ -62,7 +62,7 @@ export async function comConfirmacaoDeSaldo(metodo, url, corpo) {
 
 async function sucesso(res, titulo) {
     const avisos = (res.dados.avisos || []).map((a) => `<li>${escapar(a)}</li>`).join("");
-    await Swal.fire({ icon: "success", title: titulo, html: `${escapar(res.dados.message)}${avisos ? `<ul class="text-left small mt-2 mb-0">${avisos}</ul>` : ""}`, confirmButtonColor: "#375265" });
+    await Swal.fire({ icon: "success", title: titulo, html: `${escapar(res.dados.message)}${avisos ? `<ul class="text-left small mt-2 mb-0">${avisos}</ul>` : ""}`, confirmButtonColor: "#1e1d3f" });
 }
 
 export async function efetuar(r, aoConcluir) {
@@ -70,7 +70,7 @@ export async function efetuar(r, aoConcluir) {
         icon: "question",
         title: `Efetuar a transferência ${escapar(r.codigo)}?`,
         html: `Os produtos saem do estoque de <b>${escapar(r.origem_nome || r.origem)}</b> e entram em <b>${escapar(r.destino_nome || r.destino)}</b>, com os lotes escolhidos. Você fica como o responsável. Depois de efetuada, a transferência só pode ser estornada.`,
-        showCancelButton: true, confirmButtonText: "Efetuar", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+        showCancelButton: true, confirmButtonText: "Efetuar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f",
     });
     if (!c.isConfirmed) return;
     const res = await comConfirmacaoDeSaldo("POST", `/transferencia_setores/${r.codigo}/efetuar`, {});
@@ -100,7 +100,7 @@ export async function estornar(r, aoConcluir) {
         html: `<p class="mb-2">Os produtos voltam do estoque de <b>${escapar(r.destino_nome || r.destino)}</b> para <b>${escapar(r.origem_nome || r.origem)}</b>, com os mesmos lotes. Os movimentos originais continuam no histórico do estoque.</p>`,
         input: "textarea", inputLabel: "Motivo do estorno", inputPlaceholder: "Ex.: transferência feita para o setor errado",
         inputAttributes: { maxlength: 200, "aria-label": "Motivo do estorno" },
-        showCancelButton: true, confirmButtonText: "Estornar", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+        showCancelButton: true, confirmButtonText: "Estornar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f",
         inputValidator: (v) => (!String(v || "").trim() ? "Informe o motivo do estorno." : undefined),
     });
     if (!c.isConfirmed) return;
@@ -114,7 +114,7 @@ export async function copiar(r) {
     const c = await Swal.fire({
         icon: "question", title: `Copiar a transferência ${escapar(r.codigo)}?`,
         text: "Será criada uma transferência nova, em aberto, com a data de hoje, os mesmos setores, produtos e lotes.",
-        showCancelButton: true, confirmButtonText: "Copiar", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+        showCancelButton: true, confirmButtonText: "Copiar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f",
     });
     if (!c.isConfirmed) return;
     const res = await api_requisicao("POST", `/transferencia_setores/${r.codigo}/copiar`, {});
@@ -130,7 +130,7 @@ export async function imprimir(codigos) {
     const c = await Swal.fire({
         icon: "question", title: lista.length === 1 ? `Imprimir a transferência ${escapar(lista[0])}` : `Imprimir ${lista.length} transferências`,
         input: "radio", inputOptions: { "": "Sem valores", custo: "Com o custo (053.08)", preco: "Com o preço de venda (053.09)" }, inputValue: "",
-        showCancelButton: true, confirmButtonText: "Gerar PDF", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+        showCancelButton: true, confirmButtonText: "Gerar PDF", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f",
     });
     if (!c.isConfirmed) return;
     window.open(`${base()}/purchase/stock_transfers/imprimir?${new URLSearchParams({ codigos: lista.join(","), valores: c.value || "" })}`, "_blank");

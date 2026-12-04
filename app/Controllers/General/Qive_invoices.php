@@ -8,7 +8,7 @@ use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
  * Venda e Faturamento > Vendas > Notas Fiscais Qive (TFrmPesquisaNFeQive do desktop): consulta as NF-e da empresa na
- * Qive (antiga Arquivei) por período e tipo, mostra a nota já lançada no SAX e confere o que falta para faturar
+ * Qive (antiga Arquivei) por período e tipo, mostra a nota já lançada no Maestria ERP e confere o que falta para faturar
  * (fornecedor e produtos). O "Faturar selecionados" continua no SAX desktop. Os dados e as regras ficam na API
  * /notas_qive; nada é gravado.
  *
@@ -156,14 +156,14 @@ class Qive_invoices extends BaseController
         $moeda = fn($v) => 'R$ ' . number_format((float) $v, 2, ',', '.');
         if ($formato === 'pdf') {
             $colunas = [['titulo' => 'Emissão', 'largura' => '8%'], ['titulo' => 'Número', 'largura' => '7%', 'classe' => 'num'], ['titulo' => 'Emitente', 'largura' => '27%'],
-                ['titulo' => 'Destinatário', 'largura' => '24%'], ['titulo' => 'Valor', 'largura' => '11%', 'classe' => 'num'], ['titulo' => 'Nota fiscal SAX', 'largura' => '12%'],
-                ['titulo' => 'Fornecedor no SAX', 'largura' => '11%']];
+                ['titulo' => 'Destinatário', 'largura' => '24%'], ['titulo' => 'Valor', 'largura' => '11%', 'classe' => 'num'], ['titulo' => 'Nota fiscal Maestria ERP', 'largura' => '12%'],
+                ['titulo' => 'Fornecedor no Maestria ERP', 'largura' => '11%']];
             $linhas = array_map(fn($r) => [$data($r->emissao), $r->numero, $r->emitente . ' (' . $r->emitente_doc . ')', $r->destinatario . ' (' . $r->destinatario_doc . ')',
                 $moeda($r->valor), $r->nota_sax ?: '—', $r->fornecedor ? (string) $r->fornecedor : 'Não cadastrado'], array_slice($dados->data, 0, 2000));
             return $exportacao->pdf($arquivo, 'Notas Fiscais Qive', $colunas, $linhas, $descricao . ' · Total: ' . $moeda($dados->total_valor ?? 0), 'landscape');
         }
         $linhas = [['Chave de acesso', 'Emissão', 'Série', 'Número', 'Natureza da operação', 'Emitente', 'CNPJ/CPF do emitente', 'Destinatário', 'CNPJ/CPF do destinatário',
-            'Valor', 'Itens', 'Nota fiscal SAX', 'Fornecedor no SAX']];
+            'Valor', 'Itens', 'Nota fiscal Maestria ERP', 'Fornecedor no Maestria ERP']];
         foreach ($dados->data as $r) {
             $linhas[] = [(string) $r->chave, $data($r->emissao), $r->serie, $r->numero, (string) $r->natureza, (string) $r->emitente, (string) $r->emitente_doc,
                 (string) $r->destinatario, (string) $r->destinatario_doc, (float) $r->valor, (int) $r->itens, (string) $r->nota_sax, (string) $r->texto_fornecedor];

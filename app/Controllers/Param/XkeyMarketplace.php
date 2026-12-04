@@ -5,15 +5,15 @@ namespace App\Controllers\Param;
 use App\Controllers\BaseController;
 
 /**
- * Integrações > Xkey Marketplace (hub Plug4Market; no código "plug4market").
+ * Integrações > MaestriaTech Marketplace (hub Plug4Market; no código "plug4market").
  *
- * - param/integracoes/xkey-marketplace[/empresa]: configuração da empresa (conexão, quem processa — SAX Web ou SAX
+ * - param/integracoes/xkey-marketplace[/empresa]: configuração da empresa (conexão, quem processa — Maestria ERP ou Maestria ERP
  *   desktop, nunca os dois —, catálogo, estoque, pedidos, vendedores por canal, canais de venda, faturamento por canal,
  *   fotos, integração automática), o log das chamadas e o histórico.
  * - param/integracoes/xkey-marketplace/pedidos: pedidos lidos do marketplace (listagem no padrão: filtros, colunas,
- *   filtro avançado, exportação, prévia e Mais ações — abrir o pedido e o cliente no SAX, reprocessar, descartar).
+ *   filtro avançado, exportação, prévia e Mais ações — abrir o pedido e o cliente no Maestria ERP, reprocessar, descartar).
  * Permissões: 1014 - Parâmetros das integrações (.01 consultar, .03 alterar, .06 testar conexão), 489 - Canais de
- * vendas Plug4Market (.02 novo, .03 alterar, .04 excluir) no cadastro dos canais e, do desktop (433 - Integrações SAX),
+ * vendas Plug4Market (.02 novo, .03 alterar, .04 excluir) no cadastro dos canais e, do desktop (433 - Integrações Maestria ERP),
  * 433.74 Sincronizar Dados Plug4Market (fila e "Sincronizar agora"), 433.75 Sincronizar Pedidos Plug4Market (importar e
  * reprocessar) e 433.76 Excluir Pendências Plug4Market (excluir da fila e descartar pedido). A API confere de novo.
  */
@@ -29,7 +29,7 @@ class XkeyMarketplace extends BaseController
         $this->styles = ['/plugins/toastr/toastr.min.css'];
         $this->scripts = ['/plugins/toastr/toastr.min.js'];
         $this->context = [
-            'pagetitle' => 'Xkey Marketplace',
+            'pagetitle' => 'MaestriaTech Marketplace',
             'controller' => service('router')->controllerName(),
             'method' => service('router')->methodName(),
         ];
@@ -63,7 +63,7 @@ class XkeyMarketplace extends BaseController
         if ($negado = sem_permissao('1014.01', 'modulos')) {
             return $negado;
         }
-        $this->context['pagetitle'] = 'Pedidos do Xkey Marketplace';
+        $this->context['pagetitle'] = 'Pedidos do MaestriaTech Marketplace';
         $this->context['bloqueio_sincronizar'] = bloqueio_permissao('433.75');
         $this->context['bloqueio_descartar'] = bloqueio_permissao('433.76');
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
@@ -152,31 +152,31 @@ class XkeyMarketplace extends BaseController
             $cols = [
                 ['titulo' => 'Data', 'largura' => '10%'], ['titulo' => 'Pedido', 'largura' => '10%'], ['titulo' => 'Canal', 'largura' => '11%'],
                 ['titulo' => 'Cliente', 'largura' => '19%'], ['titulo' => 'Total', 'largura' => '8%', 'classe' => 'num'], ['titulo' => 'Situação', 'largura' => '9%'],
-                ['titulo' => 'No SAX', 'largura' => '11%'], ['titulo' => 'Pendência', 'largura' => '22%'],
+                ['titulo' => 'No Maestria ERP', 'largura' => '11%'], ['titulo' => 'Pendência', 'largura' => '22%'],
             ];
             $linhas = array_map(fn($p) => [
                 $data($p->data_pedido), $p->numero, $p->canal_nome, $p->cliente_nome . ($p->cliente_documento ? ' · ' . $p->cliente_documento : ''),
                 number_format((float) $p->valor_total, 2, ',', '.'), $p->situacao_nome, $sax($p) ?: '—', $p->pendencia ?: '—',
             ], $registros);
-            return $exportacao->pdf($arquivo, 'Pedidos do Xkey Marketplace', $cols, $linhas, $descricao, 'landscape');
+            return $exportacao->pdf($arquivo, 'Pedidos do MaestriaTech Marketplace', $cols, $linhas, $descricao, 'landscape');
         }
         if ($colunas !== '') {
             $linhasGrid = $exportacao->linhasDasColunas('plug4market_pedidos', explode(',', $colunas), $registros, $colunasTexto, [
                 'pedido_mkt' => fn($c) => [['Pedido', fn($p) => (string) $p->numero, true], ['Situação no marketplace', fn($p) => (string) $p->status_marketplace_nome, false]],
                 'cliente_mkt' => fn($c) => [['Cliente', fn($p) => (string) $p->cliente_nome, false], ['CPF/CNPJ', fn($p) => (string) $p->cliente_documento, true]],
                 'situacao_mkt' => fn($c) => [['Situação', fn($p) => (string) $p->situacao_nome, false], ['Pendência', fn($p) => (string) $p->pendencia, false]],
-                'pedido_sax' => fn($c) => [['Pedido no SAX', fn($p) => $p->pedido_id ? (int) $p->pedido_id : '', false], ['Situação no SAX', fn($p) => (string) $p->pedido_situacao_nome, false]],
+                'pedido_sax' => fn($c) => [['Pedido no Maestria ERP', fn($p) => $p->pedido_id ? (int) $p->pedido_id : '', false], ['Situação no Maestria ERP', fn($p) => (string) $p->pedido_situacao_nome, false]],
                 'datahora' => fn($c) => [[$c->rotulo, fn($p) => $data($p->{$c->dado} ?? ''), false]],
             ]);
             if ($linhasGrid) {
-                return $formato === 'csv' ? $exportacao->csv($arquivo, $linhasGrid) : $exportacao->xlsx($arquivo, 'Pedidos do Xkey Marketplace', $linhasGrid, $descricao, $colunasTexto);
+                return $formato === 'csv' ? $exportacao->csv($arquivo, $linhasGrid) : $exportacao->xlsx($arquivo, 'Pedidos do MaestriaTech Marketplace', $linhasGrid, $descricao, $colunasTexto);
             }
         }
-        $linhas = [['Data', 'Pedido', 'Situação no marketplace', 'Canal', 'Pedido no canal', 'Cliente', 'CPF/CNPJ', 'Total', 'Situação', 'Pendência', 'Tentativas', 'Pedido no SAX', 'Situação no SAX', 'Empresa']];
+        $linhas = [['Data', 'Pedido', 'Situação no marketplace', 'Canal', 'Pedido no canal', 'Cliente', 'CPF/CNPJ', 'Total', 'Situação', 'Pendência', 'Tentativas', 'Pedido no Maestria ERP', 'Situação no Maestria ERP', 'Empresa']];
         foreach ($registros as $p) {
             $linhas[] = [$data($p->data_pedido), $p->numero, $p->status_marketplace_nome, $p->canal_nome, $p->pedido_canal, $p->cliente_nome, $p->cliente_documento, (float) $p->valor_total,
                 $p->situacao_nome, $p->pendencia, $p->tentativas, $p->pedido_id, $p->pedido_situacao_nome, $p->empresa];
         }
-        return $formato === 'csv' ? $exportacao->csv($arquivo, $linhas) : $exportacao->xlsx($arquivo, 'Pedidos do Xkey Marketplace', $linhas, $descricao);
+        return $formato === 'csv' ? $exportacao->csv($arquivo, $linhas) : $exportacao->xlsx($arquivo, 'Pedidos do MaestriaTech Marketplace', $linhas, $descricao);
     }
 }

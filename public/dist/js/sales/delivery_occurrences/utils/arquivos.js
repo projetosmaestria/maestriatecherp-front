@@ -30,7 +30,7 @@ function desenhar(a) {
 
 export function abrirArquivos(filtrar) {
     const aviso = avisoPermissao("consultar");
-    if (aviso) return Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+    if (aviso) return Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
     const { $m } = listaPaginada({
         titulo: "Arquivos importados",
         subtitulo: "Arquivos OCOREN das transportadoras, do mais recente ao mais antigo",

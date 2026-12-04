@@ -1,15 +1,15 @@
 <?php
 /**
- * Conteúdo do cartão do Acesso restrito sem CNPJ: e-mail e senha da Xkey (a empresa é escolhida em seguida). Usado
+ * Conteúdo do cartão do Acesso restrito sem CNPJ: e-mail e senha da MaestriaTech (a empresa é escolhida em seguida). Usado
  * na tela (auth/login) e, sem erro, como modelo (<template id="modeloRestrito">) para o botão "Acesso restrito" da
  * tela do CNPJ trocar o cartão sem esperar o servidor.
  *
  * @var string|null $erro
  */
 ?>
-<!-- Acesso restrito sem CNPJ: e-mail e senha da Xkey; a empresa é escolhida em seguida -->
+<!-- Acesso restrito sem CNPJ: e-mail e senha da MaestriaTech; a empresa é escolhida em seguida -->
 <h1 id="headForm">Acesso restrito</h1>
-<p class="login-subtitulo">Acesso da equipe XKEY: entre com o seu e-mail e senha. Em seguida, escolha a empresa.</p>
+<p class="login-subtitulo">Acesso da equipe MaestriaTech: entre com o e-mail e a senha do app.maestriatech.com.br (grupo admin). Em seguida, escolha a empresa.</p>
 
 <?php if (!empty($erro)) : ?>
     <div class="aviso aviso-erro" role="alert"><i class="fas fa-exclamation-circle" aria-hidden="true"></i><div><?= esc($erro) ?></div></div>

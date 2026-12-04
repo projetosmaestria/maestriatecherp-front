@@ -1,6 +1,6 @@
 <?php
 /*
- * Tema escuro do SAX Web (botão sol/lua ao lado do sino). Incluído no <head> de templates/admin_template.php,
+ * Tema escuro do Maestria ERP (botão sol/lua ao lado do sino). Incluído no <head> de templates/admin_template.php,
  * templates/login_template.php e modulos/novo.php.
  *
  * Só visual e sem mexer nas telas: no escuro, a página inteira passa por um filtro que inverte o claro e o escuro

@@ -8,7 +8,7 @@ use CodeIgniter\Exceptions\PageNotFoundException;
 /**
  * Parâmetros > Empresas (tabela empresas do SAX desktop).
  * A criação de empresa é feita pelo suporte (SAX desktop): o botão "Nova empresa" aparece e avisa.
- * O CNPJ não é alterado pelo SAX Web; ativar/inativar só supervisor (a API confere tudo de novo).
+ * O CNPJ não é alterado pelo Maestria ERP; ativar/inativar só supervisor (a API confere tudo de novo).
  */
 class Companies extends BaseController
 {
@@ -85,7 +85,7 @@ class Companies extends BaseController
 
     // A criação de empresa é feita pelo suporte (SAX desktop): o acesso direto volta para a listagem com o aviso
     public function create() {
-        session()->setFlashdata('error_permissao', 'A criação de empresas ainda não é feita pelo SAX Web: ela envolve o certificado digital, as séries, as transações e a liberação do CNPJ no login. Peça ao suporte da Xkey ou cadastre pelo SAX desktop.');
+        session()->setFlashdata('error_permissao', 'A criação de empresas ainda não é feita pelo Maestria ERP: ela envolve o certificado digital, as séries, as transações e a liberação do CNPJ no login. Peça ao suporte da MaestriaTech ou cadastre pelo SAX desktop.');
         return redirect()->to(base_url('param/companies'));
     }
 

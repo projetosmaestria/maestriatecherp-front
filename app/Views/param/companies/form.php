@@ -85,7 +85,7 @@ $recolhivel = function (string $id, string $titulo, string $resumo) {
                 <div class="card-header"><h2 class="card-title">Fiscal</h2></div>
                 <div class="card-body pb-1">
                     <div class="row">
-                        <div class="col-12 col-md-4"><?= $campo('cnpj', 'CNPJ', ['leitura' => true, 'ajuda' => 'O CNPJ não é alterado pelo SAX Web: ele define a empresa usada no login e sai em notas, boletos e relatórios. Para trocar, fale com o suporte da Xkey.']) ?></div>
+                        <div class="col-12 col-md-4"><?= $campo('cnpj', 'CNPJ', ['leitura' => true, 'ajuda' => 'O CNPJ não é alterado pelo Maestria ERP: ele define a empresa usada no login e sai em notas, boletos e relatórios. Para trocar, fale com o suporte da MaestriaTech.']) ?></div>
                         <div class="col-6 col-md-4"><?= $campo('inscricao', 'Inscrição estadual', ['obrigatorio' => true, 'max' => 20, 'ajuda' => 'Ou ISENTO. Para contribuinte de ICMS, conferida pelas regras da UF.']) ?></div>
                         <div class="col-6 col-md-4"><?= $campo('cmc', 'Inscrição municipal', ['obrigatorio' => true, 'max' => 20]) ?></div>
                         <div class="col-12 col-md-4">
@@ -205,7 +205,7 @@ $recolhivel = function (string $id, string $titulo, string $resumo) {
                     <div id="secao_logos" class="collapse">
                         <div class="card-body pb-1">
                             <div class="row">
-                                <?php foreach (['logomarca' => ['Logomarca', 'Cabeçalho dos relatórios, PDFs e documentos do SAX Web e do desktop.'], 'logonfe' => ['Logo da NF-e (DANFE)', 'Impressa no DANFE pelo SAX desktop.']] as $logo => [$rotulo, $ajuda]): ?>
+                                <?php foreach (['logomarca' => ['Logomarca', 'Cabeçalho dos relatórios, PDFs e documentos do Maestria ERP e do desktop.'], 'logonfe' => ['Logo da NF-e (DANFE)', 'Impressa no DANFE pelo SAX desktop.']] as $logo => [$rotulo, $ajuda]): ?>
                                     <div class="col-12 col-md-6">
                                         <div class="form-group">
                                             <label><?= esc($rotulo) ?></label>
@@ -298,7 +298,7 @@ $recolhivel = function (string $id, string $titulo, string $resumo) {
                                 <div class="col-6 col-md-3"><?= $decimais('decimal_prod_unit_servico', 'Valor unitário (serviços)', 2) ?></div>
                                 <div class="col-6 col-md-3"><?= $decimais('decimal_prod_qtde_servico', 'Quantidade (serviços)', 0) ?></div>
                             </div>
-                            <div class="ajuda mb-3">Quantas casas os valores e as quantidades mostram nas telas de pedido, compra e serviço (SAX desktop e SAX Web).</div>
+                            <div class="ajuda mb-3">Quantas casas os valores e as quantidades mostram nas telas de pedido, compra e serviço (SAX desktop e Maestria ERP).</div>
                         </div>
                     </div>
                 </div>

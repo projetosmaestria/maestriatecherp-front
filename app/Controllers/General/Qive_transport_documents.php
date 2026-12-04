@@ -8,7 +8,7 @@ use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
  * Venda e Faturamento > Vendas > Conhecimentos de Transporte Qive (TFrmPesquisaCTeQive do desktop): consulta os CT-e
- * da empresa na Qive por período e tipo (tomador ou não tomador), com o faturamento já lançado no SAX, a prévia com a
+ * da empresa na Qive por período e tipo (tomador ou não tomador), com o faturamento já lançado no Maestria ERP, a prévia com a
  * conferência do faturamento e o XML. Os dados e as regras ficam na API /cte_qive; nada é gravado. O faturamento
  * continua no SAX desktop.
  *
@@ -141,14 +141,14 @@ class Qive_transport_documents extends BaseController
         if ($formato === 'pdf') {
             $colunas = [['titulo' => 'Emissão', 'largura' => '8%'], ['titulo' => 'Número', 'largura' => '7%', 'classe' => 'num'], ['titulo' => 'Emitente (transportadora)', 'largura' => '22%'],
                 ['titulo' => 'Remetente', 'largura' => '19%'], ['titulo' => 'Destinatário', 'largura' => '19%'], ['titulo' => 'Valor', 'largura' => '11%', 'classe' => 'num'],
-                ['titulo' => 'Faturamento SAX', 'largura' => '14%']];
+                ['titulo' => 'Faturamento Maestria ERP', 'largura' => '14%']];
             $linhas = array_map(fn($r) => [$data($r->emissao), $r->numero, $pessoa($r->emitente, $r->emitente_doc), $pessoa($r->remetente, $r->remetente_doc),
                 $pessoa($r->destinatario, $r->destinatario_doc), $moeda($r->valor), $r->nota_sax ?: '—'], array_slice($dados->data, 0, 2000));
             return $exportacao->pdf($arquivo, 'Conhecimentos de Transporte Qive', $colunas, $linhas, $descricao . ' · Total: ' . $moeda($dados->total_valor ?? 0), 'landscape');
         }
         $linhas = [['Chave de acesso', 'Emissão', 'Série', 'Número', 'CFOP', 'Natureza da operação', 'Emitente (transportadora)', 'CNPJ/CPF do emitente',
             'Remetente', 'CNPJ/CPF do remetente', 'Destinatário', 'CNPJ/CPF do destinatário', 'Tomador', 'CNPJ/CPF do tomador', 'Origem', 'Destino', 'Modal',
-            'Produto predominante', 'Valor da carga', 'Valor', 'ICMS', 'Faturamento SAX']];
+            'Produto predominante', 'Valor da carga', 'Valor', 'ICMS', 'Faturamento Maestria ERP']];
         foreach ($dados->data as $r) {
             $linhas[] = [(string) $r->chave, $data($r->emissao), $r->serie, $r->numero, (string) $r->cfop, (string) $r->natureza, (string) $r->emitente, (string) $r->emitente_doc,
                 (string) $r->remetente, (string) $r->remetente_doc, (string) $r->destinatario, (string) $r->destinatario_doc, (string) $r->tomador, (string) $r->tomador_doc,

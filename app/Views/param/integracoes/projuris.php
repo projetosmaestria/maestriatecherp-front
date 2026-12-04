@@ -4,7 +4,7 @@
 <?php
 /*
  * Integrações > ProJuris (sistema jurídico): acesso por empresa (tabela integracao_projuris do SAX desktop), situação das
- * sincronizações, "Sincronizar agora", títulos que não puderam ser importados e diferenças da conferência SAX × ProJuris.
+ * sincronizações, "Sincronizar agora", títulos que não puderam ser importados e diferenças da conferência Maestria ERP × ProJuris.
  * Permissões: 1014 (.01 consultar, .03 alterar, .06 testar) ou 315; 433.106 (clientes), 433.107 (contas a receber),
  * 433.108/433.112 (fila, na tela Pendências de integração).
  */
@@ -14,7 +14,7 @@
         <div class="tela-cabecalho">
             <div>
                 <h1>ProJuris</h1>
-                <small class="text-muted">Traz do ProJuris os clientes, as unidades e os títulos a receber e devolve a ele as baixas e os estornos feitos no SAX.</small>
+                <small class="text-muted">Traz do ProJuris os clientes, as unidades e os títulos a receber e devolve a ele as baixas e os estornos feitos no Maestria ERP.</small>
             </div>
             <div class="tela-acoes align-items-center">
                 <?= botao_ajuda('saxweb-integracao-projuris', 'a integração com o ProJuris') ?>
@@ -83,7 +83,7 @@
                                     <input type="checkbox" class="custom-control-input campo-projuris" id="projuris_automatica">
                                     <label class="custom-control-label" for="projuris_automatica"><span class="sr-only">Integração automática</span></label>
                                 </div>
-                                <p class="ajuda mb-0">Usada só pelo SAX desktop. No SAX Web a sincronização roda sozinha a cada 10 minutos quando ligada no servidor.</p>
+                                <p class="ajuda mb-0">Usada só pelo SAX desktop. No Maestria ERP a sincronização roda sozinha a cada 10 minutos quando ligada no servidor.</p>
                             </div>
                         </div>
                     </div>
@@ -133,7 +133,7 @@
                             <tbody id="projuris_rotinas"><tr><td colspan="4" class="text-muted">Carregando...</td></tr></tbody>
                         </table>
                     </div>
-                    <p class="ajuda mb-0 mt-2">Baixas e estornos feitos no SAX entram na fila na hora e são enviados ao ProJuris logo depois, sem travar a tela. Títulos novos do ProJuris entram a cada 10 minutos; os que já vieram são conferidos aos poucos e as diferenças aparecem abaixo para você confirmar (nada é excluído do SAX).</p>
+                    <p class="ajuda mb-0 mt-2">Baixas e estornos feitos no Maestria ERP entram na fila na hora e são enviados ao ProJuris logo depois, sem travar a tela. Títulos novos do ProJuris entram a cada 10 minutos; os que já vieram são conferidos aos poucos e as diferenças aparecem abaixo para você confirmar (nada é excluído do Maestria ERP).</p>
                 </div>
             </div>
 
@@ -167,7 +167,7 @@
                 <div class="card">
                     <div class="card-header">
                         <a data-toggle="collapse" href="#secao_diferencas" role="button" aria-expanded="false" aria-controls="secao_diferencas">
-                            <span>Diferenças entre o SAX e o ProJuris <small class="d-none d-md-inline">· para conferir e confirmar</small></span>
+                            <span>Diferenças entre o Maestria ERP e o ProJuris <small class="d-none d-md-inline">· para conferir e confirmar</small></span>
                             <i class="fas fa-angle-down"></i>
                         </a>
                     </div>
@@ -183,7 +183,7 @@
                             </div>
                             <div class="table-responsive">
                                 <table class="table table-sm grid-padrao mb-0">
-                                    <thead><tr><th style="width:32px"><input type="checkbox" id="diferencas_todos" aria-label="Marcar todos"></th><th>Título no SAX</th><th>Diferença</th><th>Detalhe</th><th>Desde</th></tr></thead>
+                                    <thead><tr><th style="width:32px"><input type="checkbox" id="diferencas_todos" aria-label="Marcar todos"></th><th>Título no Maestria ERP</th><th>Diferença</th><th>Detalhe</th><th>Desde</th></tr></thead>
                                     <tbody id="lista_diferencas"></tbody>
                                 </table>
                             </div>

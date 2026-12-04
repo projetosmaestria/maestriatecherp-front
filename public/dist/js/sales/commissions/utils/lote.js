@@ -86,7 +86,7 @@ async function liberarOuBloquear(ids, liberar, { linhas, aoConcluir }) {
             <p class="small text-muted mb-0">${liberar
                 ? "A liberação é manual (tipo \"Manual\", com a data de hoje): a comissão passa a poder ser paga."
                 : "A comissão bloqueada não pode ser paga até ser liberada de novo."} Se alguma já tiver o pagamento gerado, nada é gravado.${jaEstao ? ` ${plural(jaEstao, "delas já está", "delas já estão")} ${liberar ? "liberada(s)" : "bloqueada(s)"}.` : ""}</p>`,
-        showCancelButton: true, confirmButtonText: liberar ? "Liberar" : "Bloquear", cancelButtonText: "Cancelar", confirmButtonColor: "#375265",
+        showCancelButton: true, confirmButtonText: liberar ? "Liberar" : "Bloquear", cancelButtonText: "Cancelar", confirmButtonColor: "#1e1d3f",
     });
     if (!c.isConfirmed) return;
     const r = await api_requisicao("POST", `/comissao_gerenciador/${liberar ? "liberar" : "bloquear"}`, { ids: ids.map(Number) });
@@ -397,7 +397,7 @@ async function gerarPagamento(ids, { linhas, empresas, aoConcluir }) {
         await Swal.fire({
             icon: "success", title: "Pagamento gerado",
             html: `<p>${escapar(r.dados.message || "")}</p>${titulos.length ? `<p class="small mb-0">${titulos.map((t) => `<a href="${base()}/financial/payments/view/${encodeURIComponent(t.codigo)}" target="_blank" rel="noopener">Título ${escapar(t.codigo)}</a>${t.valor !== undefined ? ` (${moeda(t.valor)})` : ""}`).join(" · ")}</p>` : ""}`,
-            confirmButtonColor: "#375265",
+            confirmButtonColor: "#1e1d3f",
         });
         aoConcluir(grupo.ids);
         return undefined;

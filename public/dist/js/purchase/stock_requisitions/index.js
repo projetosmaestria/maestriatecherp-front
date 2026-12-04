@@ -167,7 +167,7 @@ $(async function () {
     $(".btn-imprimir-selecionadas").on("click", (e) => {
         e.preventDefault();
         const aviso = avisoPermissao("imprimir");
-        if (aviso) { Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6" }); return; }
+        if (aviso) { Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8" }); return; }
         const selecionados = tabela.column(0).checkboxes.selected().toArray();
         if (!selecionados.length) { Swal.fire({ icon: "info", title: "Selecione as requisições", text: "Marque na primeira coluna da grid as requisições que vão ser impressas (até 10 por vez)." }); return; }
         if (selecionados.length > MAX_IMPRIMIR) { Swal.fire({ icon: "info", title: "Muitas requisições", text: `Imprima até ${MAX_IMPRIMIR} requisições por vez (${selecionados.length} selecionadas).` }); return; }

@@ -29,7 +29,7 @@ export function ligarBipar({ aoEfetuar } = {}) {
 
         const aviso = avisoPermissao("efetuar");
         if (aviso) {
-            await Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6" });
+            await Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8" });
             voltar();
             return;
         }

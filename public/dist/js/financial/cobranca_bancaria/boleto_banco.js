@@ -2,14 +2,14 @@ import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { escapar, moeda, dataBr, base, janela, consultar, falhou, tabela } from "../../helpers/acoes_registro.js";
 
 /*
- * Cobrança registrada pelo SAX Web (boletos registrados na API do banco): o selo "Boleto no banco" e as ações por
+ * Cobrança registrada pelo Maestria ERP (boletos registrados na API do banco): o selo "Boleto no banco" e as ações por
  * título usadas em Recebimentos > Cobranças e em Contas a receber (grid, prévia e "Mais ações").
  * API /cobranca_bancaria: registrar (113.03), histórico e 2ª via do banco (113.01), prorrogar (113.04) e baixar só o
  * boleto (102.34). Sem a permissão o item aparece e o clique mostra o aviso (data-aviso-<ação> da .tela); a API confere
  * de novo. Itens que não se aplicam ao título ficam desabilitados com a explicação (não somem).
  *
  * O título traz `boleto_banco` (GET /cobranca, GET /contas_receber e o resumo da prévia):
- *   null      = sem boleto do SAX Web;  { situacao, mensagem, nosso_numero, comando_pendente, pagamento_avisado, tem_pix }
+ *   null      = sem boleto do Maestria ERP;  { situacao, mensagem, nosso_numero, comando_pendente, pagamento_avisado, tem_pix }
  *   undefined = não informado (a ação confere na API ao clicar).
  */
 
@@ -22,7 +22,7 @@ export const SITUACOES_BANCO = {
 };
 const COMANDOS = { REGISTRAR: "registro na fila", ALTERAR: "alteração na fila", BAIXAR: "baixa na fila" };
 
-/** Selo da situação do boleto no banco (vazio para título sem boleto do SAX Web). `curto` para a coluna Cobrança. */
+/** Selo da situação do boleto no banco (vazio para título sem boleto do Maestria ERP). `curto` para a coluna Cobrança. */
 export function seloBoletoBanco(b, { curto = false, vazio = "" } = {}) {
     if (!b || !b.situacao) return vazio;
     const [texto, cor, dica] = SITUACOES_BANCO[b.situacao] || [b.situacao, "light border", ""];
@@ -46,7 +46,7 @@ export function itensBoletoBanco(t) {
     const b = t.boleto_banco;
     const conhecido = b !== undefined;
     const sit = b ? b.situacao : "";
-    const semBoleto = "Este título não tem boleto registrado pelo SAX Web na API do banco.";
+    const semBoleto = "Este título não tem boleto registrado pelo Maestria ERP na API do banco.";
     const so = (ok, motivo) => (conhecido && !ok ? { indisponivel: motivo } : {});
     const registrar = recebido(t) ? { indisponivel: "O título já foi recebido." }
         : so(!["REGISTRADO", "PENDENTE", "LIQUIDADO"].includes(sit), sit === "PENDENTE" ? "O registro deste título já está na fila para o banco." : "O boleto deste título já está registrado no banco.");
@@ -73,8 +73,8 @@ export async function registrarNoBanco(titulos, aoAlterar) {
         icon: "question",
         title: lista.length === 1 ? "Registrar o boleto no banco?" : `Registrar ${lista.length} boletos no banco?`,
         html: `<p class="mb-2">${lista.length === 1 ? titulo(lista[0]) : `${lista.length} títulos marcados`}</p>
-            <p class="small text-muted mb-0">Vão ao banco só os títulos em aberto de tipos de recebimento com a cobrança pelo SAX Web ligada. Boleto rejeitado ou baixado no banco ganha um boleto novo.</p>`,
-        showCancelButton: true, confirmButtonText: "Registrar", cancelButtonText: "Cancelar", confirmButtonColor: "#375265",
+            <p class="small text-muted mb-0">Vão ao banco só os títulos em aberto de tipos de recebimento com a cobrança pelo Maestria ERP ligada. Boleto rejeitado ou baixado no banco ganha um boleto novo.</p>`,
+        showCancelButton: true, confirmButtonText: "Registrar", cancelButtonText: "Cancelar", confirmButtonColor: "#1e1d3f",
     });
     if (!c.isConfirmed) return;
     const r = await api_requisicao("POST", "/cobranca_bancaria/registrar", { titulos: lista.map((t) => String(t.codigo)) });
@@ -94,7 +94,7 @@ export async function registrarNoBanco(titulos, aoAlterar) {
         title: enviados ? `${enviados} de ${resultado.length} ${resultado.length === 1 ? "título enviado" : "títulos enviados"} para registro` : "Nenhum título enviado ao banco",
         html: `<div class="table-responsive text-left" style="max-height:50vh;overflow:auto"><table class="table table-sm grid-padrao mb-0"><thead><tr><th>Título</th><th class="text-center">Enviado</th><th>Resultado</th></tr></thead><tbody>${linhas.join("")}</tbody></table></div>
             ${enviados ? '<p class="small text-muted text-left mt-2 mb-0">O envio ao banco leva alguns segundos; a coluna "Boleto no banco" mostra a situação de cada um.</p>' : ""}`,
-        width: 760, confirmButtonColor: "#375265",
+        width: 760, confirmButtonColor: "#1e1d3f",
     });
     if (enviados && aoAlterar) setTimeout(aoAlterar, 1500);
 }
@@ -132,7 +132,7 @@ export async function historicoNoBanco(t) {
         <td class="text-right grid-numero">${Number(x.valor_pago) ? moeda(x.valor_pago) : ""}${Number(x.tarifa) ? `<div class="grid-subtitulo">tarifa ${moeda(x.tarifa)}</div>` : ""}</td>
         <td class="small">${escapar(x.mensagem || "")}${x.situacao === "ERRO" ? ' <span class="badge badge-danger">erro</span>' : ""}</td></tr>`);
     $m.find(".modal-body").html(`
-        <h6 class="font-weight-bold">Boletos</h6>${tabela([["Situação"], ["Nosso número"], ["Vencimento"], ["Valor", 1], ["Detalhes"]], boletos, "Este título ainda não teve boleto registrado pelo SAX Web.")}
+        <h6 class="font-weight-bold">Boletos</h6>${tabela([["Situação"], ["Nosso número"], ["Vencimento"], ["Valor", 1], ["Detalhes"]], boletos, "Este título ainda não teve boleto registrado pelo Maestria ERP.")}
         <h6 class="font-weight-bold mt-3">Comandos enviados ao banco</h6>${tabela([["Quando"], ["Comando"], ["Situação"], ["Resposta do banco"]], comandos, "Nenhum comando enviado.")}
         <h6 class="font-weight-bold mt-3">Ocorrências do banco</h6>${tabela([["Data"], ["Ocorrência"], ["Valor pago", 1], ["Mensagem"]], ocorrencias, "Nenhuma ocorrência recebida do banco.")}`);
 }
@@ -147,7 +147,7 @@ export async function prorrogarNoBanco(t, aoAlterar) {
             <label for="sw_vencimento" class="d-block text-left small font-weight-bold mb-1">Novo vencimento</label>
             <input type="date" id="sw_vencimento" class="form-control" min="${hoje}" value="${atual && atual > hoje ? atual : ""}">
             <p class="small text-muted text-left mt-2 mb-0">O vencimento do título muda agora e a alteração é enviada ao banco, que atualiza o boleto (a linha digitável continua a mesma).</p>`,
-        showCancelButton: true, confirmButtonText: "Prorrogar", cancelButtonText: "Cancelar", confirmButtonColor: "#375265",
+        showCancelButton: true, confirmButtonText: "Prorrogar", cancelButtonText: "Cancelar", confirmButtonColor: "#1e1d3f",
         didOpen: () => document.getElementById("sw_vencimento")?.focus(),
         preConfirm: () => {
             const v = document.getElementById("sw_vencimento").value;
@@ -168,7 +168,7 @@ export async function prorrogarNoBanco(t, aoAlterar) {
 export async function baixarNoBanco(t, aoAlterar) {
     const c = await Swal.fire({
         icon: "warning", title: "Baixar o boleto no banco?",
-        html: `<p class="mb-2">${titulo(t)}</p><p class="small text-muted text-left mb-0">O boleto deixa de valer no banco (o cliente não consegue mais pagá-lo). <b>O título continua em aberto</b> no SAX Web — use quando o cliente for pagar de outro jeito; depois, receba o título pela baixa normal.</p>`,
+        html: `<p class="mb-2">${titulo(t)}</p><p class="small text-muted text-left mb-0">O boleto deixa de valer no banco (o cliente não consegue mais pagá-lo). <b>O título continua em aberto</b> no Maestria ERP — use quando o cliente for pagar de outro jeito; depois, receba o título pela baixa normal.</p>`,
         showCancelButton: true, confirmButtonText: "Baixar o boleto", cancelButtonText: "Cancelar", confirmButtonColor: "#d33",
     });
     if (!c.isConfirmed) return;

@@ -89,7 +89,7 @@ async function importar() {
         html: `<p class="mb-2"><strong>${numero(conferencia.validas)}</strong> título(s) somando <strong>${moeda(conferencia.valor)}</strong>.</p>
             ${conferencia.com_aviso ? `<p class="small text-warning mb-2">${numero(conferencia.com_aviso)} linha(s) com aviso (possível título repetido).</p>` : ""}
             <p class="small text-muted mb-0">Os títulos nascem em aberto e aguardando a aprovação do pagamento. A importação é de tudo ou nada.</p>`,
-        showCancelButton: true, confirmButtonText: "Importar", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+        showCancelButton: true, confirmButtonText: "Importar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f",
     });
     if (!c.isConfirmed) return;
     const r = await api_requisicao("POST", "/contas_pagar/importacao", { cabecalho: planilha.cabecalho, linhas: planilha.linhas, numeros: planilha.numeros });
@@ -99,7 +99,7 @@ async function importar() {
         return avisarErroApi(r, "Não foi possível importar");
     }
     await Swal.fire({
-        icon: "success", title: "Importação concluída", confirmButtonText: "Ver contas a pagar", showCancelButton: true, cancelButtonText: "Importar outra planilha", confirmButtonColor: "#375265",
+        icon: "success", title: "Importação concluída", confirmButtonText: "Ver contas a pagar", showCancelButton: true, cancelButtonText: "Importar outra planilha", confirmButtonColor: "#1e1d3f",
         html: `<p>${escapar(r.dados.message)}</p><p class="small text-muted mb-0">Códigos: ${r.dados.titulos.slice(0, 30).map((t) => escapar(t.codigo)).join(", ")}${r.dados.titulos.length > 30 ? "…" : ""}</p>`,
     }).then((x) => { if (x.isConfirmed) location.href = `${urlBase()}/financial/payments`; });
     planilha = null;

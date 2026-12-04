@@ -13,7 +13,7 @@ import { registrarNoBanco } from "../cobranca_bancaria/boleto_banco.js";
  * Financeiro > Recebimentos > Cobranças (desktop: ImprimeDuplicatas). Listagem com os filtros do desktop, filtro avançado,
  * colunas, prévia e "Mais ações" do título (os de Contas a receber), e as ações sobre os marcados: carta de cobrança,
  * enviar boleto, 2ª via do boleto, duplicata, recibo e alterar tipo de recebimento. Filtros no sessionStorage.
- * Cobrança registrada pelo SAX Web: "Registrar no banco" dos marcados (113.03) e o grupo "Boleto no banco" do menu
+ * Cobrança registrada pelo Maestria ERP: "Registrar no banco" dos marcados (113.03) e o grupo "Boleto no banco" do menu
  * aparecem quando a empresa a usa (GET /cobranca devolve cobranca_registrada).
  */
 

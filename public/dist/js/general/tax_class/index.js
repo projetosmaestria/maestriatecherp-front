@@ -66,7 +66,7 @@ function avisarBloqueados(bloqueados, mensagem, selecionados) {
             ? `<p class="text-left mb-1"><b>${selecionados > 1 ? "Nenhuma das selecionadas foi removida. Estão em uso:" : "Está em uso:"}</b></p>${lista(bloqueados)}`
             : `<p>${escapar(mensagem)}</p>`)
         + `<p class="text-left small mb-0">Classificação usada por produto, grade ou regra fiscal não pode ser removida: troque a classificação desses cadastros antes, ou desmarque-a e remova as demais.</p>`;
-    return Swal.fire({ icon: "warning", title: "Classificação fiscal em uso", html, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+    return Swal.fire({ icon: "warning", title: "Classificação fiscal em uso", html, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
 }
 
 $(async function () {
@@ -167,7 +167,7 @@ $(async function () {
         const [coluna, direcao] = tabela.order()[0] || [1, "asc"];
         const total = tabela.page.info().recordsDisplay;
         if (formato === "pdf" && total > 3000) {
-            Swal.fire({ icon: "info", title: "Relatório grande para PDF", text: `São ${total.toLocaleString("pt-BR")} classificações. O PDF aceita até 3.000: refine a busca ou exporte em XLSX/CSV.`, confirmButtonColor: "#758da6" });
+            Swal.fire({ icon: "info", title: "Relatório grande para PDF", text: `São ${total.toLocaleString("pt-BR")} classificações. O PDF aceita até 3.000: refine a busca ou exporte em XLSX/CSV.`, confirmButtonColor: "#06afa8" });
             return;
         }
         const f = lerFiltros();

@@ -28,7 +28,7 @@ const TEXTOS = {
         texto: (r) => `Marcar o mapa de carga ${r.codigo} como entregue? Depois de entregue ele não pode ser alterado nem excluído, e os pedidos dele saem de outros mapas que ainda estejam aguardando entrega.`,
     },
     aguardar: {
-        titulo: "Voltar para aguardando entrega", botao: "Aguardando", cor: "#375265",
+        titulo: "Voltar para aguardando entrega", botao: "Aguardando", cor: "#1e1d3f",
         texto: (r) => `Voltar o mapa de carga ${r.codigo} para "Aguardando entrega"?`,
     },
 };

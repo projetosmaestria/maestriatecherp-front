@@ -57,7 +57,7 @@ function campo(nome, formatar) {
 }
 
 const BUSCAS = {
-    // Buscas compartilhadas do SAX Web (helpers/buscas/)
+    // Buscas compartilhadas do Maestria ERP (helpers/buscas/)
     cliente_id: () => abrirBusca({ ...configBuscaCliente({ titulo: "Cliente do projeto" }), ...campo("cliente_id", textoCliente) }),
     responsavel_id: () => abrirBusca({ ...configBuscaColaborador({ titulo: "Responsável pelo projeto" }), ...campo("responsavel_id", textoColaborador) }),
     fornecedor_id: () => abrirBusca({ ...configBuscaFornecedor({ titulo: "Fornecedor do projeto" }), ...campo("fornecedor_id", textoFornecedor) }),

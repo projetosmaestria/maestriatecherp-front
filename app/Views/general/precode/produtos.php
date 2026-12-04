@@ -5,7 +5,7 @@
 <?php
 /*
  * Produtos Precode (uFrmProdutosPrecode do desktop): os produtos cadastrados na Precode, com saldo e preço, separados
- * entre os que existem no SAX e os que não existem. Montado por produtos.js.
+ * entre os que existem no Maestria ERP e os que não existem. Montado por produtos.js.
  */
 ?>
 
@@ -44,15 +44,15 @@
                         <button type="button" id="btnConsultar" class="btn btn-primary"><i class="fas fa-cloud-download-alt mr-1"></i> Consultar na Precode</button>
                     </div>
                 </div>
-                <p class="ajuda mb-0">A consulta lê na Precode os produtos, o saldo e o preço de cada empresa (pode levar alguns minutos com muitos produtos) e procura cada um no SAX
+                <p class="ajuda mb-0">A consulta lê na Precode os produtos, o saldo e o preço de cada empresa (pode levar alguns minutos com muitos produtos) e procura cada um no Maestria ERP
                     pelo código Precode ou pelo código usado como SKU na empresa.</p>
             </div>
         </div>
         <div class="card d-none" id="card_resultado">
             <div class="card-header p-0">
                 <ul class="nav nav-tabs" role="tablist">
-                    <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#aba_cadastrados" role="tab" id="tab_cadastrados">Cadastrados no SAX</a></li>
-                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#aba_nao" role="tab" id="tab_nao">Não cadastrados no SAX</a></li>
+                    <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#aba_cadastrados" role="tab" id="tab_cadastrados">Cadastrados no Maestria ERP</a></li>
+                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#aba_nao" role="tab" id="tab_nao">Não cadastrados no Maestria ERP</a></li>
                 </ul>
             </div>
             <div class="card-body tab-content">

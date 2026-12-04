@@ -9,8 +9,8 @@
         --color-faturado: #f39c12;
         --color-transito: #9b59b6;
         --color-entregue: #2ecc71;
-        --color-btn: #375265;
-        --color-btn-hover: #2e4556;
+        --color-btn: #1e1d3f;
+        --color-btn-hover: #2d2a5a;
         --color-status-ok: #2ecc71;
         --color-status-warning: #f39c12;
         --color-status-danger: #e74c3c;

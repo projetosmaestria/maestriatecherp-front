@@ -7,8 +7,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <?= $this->include('includes/tamanho_fonte_head') ?>
     <?= $this->include('includes/tema_escuro') ?>
-    <link rel="icon" href="<?= base_url() ?>/dist/img/xkey-05.png">
-    <title>SAX ERP | <?= $pagetitle ?></title>
+    <link rel="icon" href="<?= base_url() ?>/maestriatech-icone.png">
+    <title>Maestria ERP | <?= $pagetitle ?></title>
 
     <!-- Google Font: Source Sans Pro -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
@@ -255,7 +255,7 @@
             padding: 0 12px !important;
             border: 1px solid #d7dde4;
             border-radius: 8px;
-            color: #375265 !important;
+            color: #1e1d3f !important;
             font-weight: 600;
             font-size: 0.875rem;
             line-height: 1;
@@ -265,7 +265,7 @@
         .main-header .botao-menu-lateral:hover,
         .main-header .botao-menu-lateral:focus-visible {
             background-color: #eef3f7;
-            border-color: #375265;
+            border-color: #1e1d3f;
         }
         .main-header .botao-menu-lateral .botao-menu-icone {
             width: 14px;
@@ -493,10 +493,10 @@
         <aside class="main-sidebar sidebar-dark-primary elevation-4">
             <!-- Brand Logo -->
             <a href="<?= base_url() ?>" class="brand-link">
-                <img src="<?= base_url() ?>/dist/img/xkey-05.png" alt="XKEY" class="brand-image" style="opacity: .8">
+                <img src="<?= base_url() ?>/dist/img/maestriatech-icone-branco.png" alt="MaestriaTech" class="brand-image" style="opacity: .8">
                 <span class="brand-text font-weight-light"> <?= $pagetitle ?></span>
                 <?php /* Módulo atual: aparece só com dist/css/menu_lateral.css (sem ele, fica oculto) */ ?>
-                <span class="brand-modulo" style="display:none"><small>SAX Web</small><strong><?= esc(\App\Libraries\MapaTelas::modulos()[(int) session()->get('modulo')][0] ?? 'Módulos') ?></strong></span>
+                <span class="brand-modulo" style="display:none"><small>Maestria ERP</small><strong><?= esc(\App\Libraries\MapaTelas::modulos()[(int) session()->get('modulo')][0] ?? 'Módulos') ?></strong></span>
             </a>
 
             <!-- Sidebar -->
@@ -540,7 +540,7 @@
             <strong>Copyright &copy; <?= date('Y') ?>.</strong>
             All rights reserved.
             <div class="float-right d-none d-sm-inline-block">
-                <b>XKEY STI</b>
+                <b>MaestriaTech</b>
             </div>
         </footer>
     </div>
@@ -887,7 +887,7 @@
                 icon: 'error',
                 title: 'Acesso Negado',
                 html: alvo.getAttribute('data-sem-permissao'),
-                confirmButtonColor: '#758da6',
+                confirmButtonColor: '#06afa8',
                 confirmButtonText: 'Entendi'
             });
         }, true);
@@ -903,8 +903,8 @@
             Swal.fire({
                 icon: 'info',
                 title: 'Disponível no SAX desktop',
-                html: 'Esta tela ainda não está no SAX Web. Use o SAX desktop, no menu:<br>' + caminho.outerHTML,
-                confirmButtonColor: '#758da6',
+                html: 'Esta tela ainda não está no Maestria ERP. Use o SAX desktop, no menu:<br>' + caminho.outerHTML,
+                confirmButtonColor: '#06afa8',
                 confirmButtonText: 'Entendi'
             });
         }, true);
@@ -1167,7 +1167,7 @@
                 title: 'Acesso Negado',
                 html: <?= json_encode(session()->getFlashdata('error_permissao')) ?>,
                 allowOutsideClick: false,
-                confirmButtonColor: '#758da6',
+                confirmButtonColor: '#06afa8',
                 confirmButtonText: 'Entendi'
             })<?= !empty($is_pag_unica) ? '.then(() => { window.location.href = "' . base_url('auth/logout') . '"; })' : '' ?>;
         });

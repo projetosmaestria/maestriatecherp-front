@@ -3,7 +3,7 @@
 <?= $this->section('content') ?>
 <?php
 /*
- * Parâmetros e Configurações > Pendências de integração: fila pendencias_integracao (a mesma do painel Integrações SAX do
+ * Parâmetros e Configurações > Pendências de integração: fila pendencias_integracao (a mesma do painel Integrações Maestria ERP do
  * desktop). Lista as de qualquer integração; pela web, enviar de novo (433.108) e excluir (433.112) só as do ProJuris.
  */
 ?>
@@ -89,7 +89,7 @@
                     <button type="button" class="btn btn-outline-primary" id="btnReprocessar" <?= $bloqueio_reprocessar ?: 'disabled' ?>><i class="fas fa-paper-plane mr-1"></i> Enviar de novo</button>
                     <button type="button" class="btn btn-outline-danger" id="btnExcluir" <?= $bloqueio_excluir ?: 'disabled' ?>><i class="fas fa-trash-alt mr-1"></i> Excluir</button>
                     <?php $nomesWeb = $integracoes_web ?? ['ProJuris']; $ultimo = array_pop($nomesWeb); $listaWeb = $nomesWeb ? implode(', ', $nomesWeb) . ' e ' . $ultimo : $ultimo; ?>
-                    <small class="text-muted align-self-center">Pelo SAX Web, só as pendências <?= count($integracoes_web ?? ['ProJuris']) > 1 ? 'das integrações' : 'do' ?> <?= esc($listaWeb) ?> são enviadas e excluídas (uma integração por vez); as das outras integrações continuam no SAX desktop (Integrações SAX).</small>
+                    <small class="text-muted align-self-center">Pelo Maestria ERP, só as pendências <?= count($integracoes_web ?? ['ProJuris']) > 1 ? 'das integrações' : 'do' ?> <?= esc($listaWeb) ?> são enviadas e excluídas (uma integração por vez); as das outras integrações continuam no SAX desktop (Integrações Maestria ERP).</small>
                 </div>
                 <div id="grid_pendencias"></div>
             </div>

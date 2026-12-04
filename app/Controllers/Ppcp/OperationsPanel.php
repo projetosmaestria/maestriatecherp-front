@@ -209,7 +209,7 @@ class OperationsPanel extends BaseController
     ];
     private const ESTILOS_RELATORIO = '
         .grupo { margin-bottom: 10px; page-break-inside: auto; }
-        table.cab-grupo { width: 100%; border-collapse: collapse; background: #e8eef4; margin-bottom: 2px; }
+        table.cab-grupo { width: 100%; border-collapse: collapse; background: #e3f5f4; margin-bottom: 2px; }
         table.cab-grupo td { padding: 4px 6px; }
         table.cab-grupo tr.sub td { font-size: 7pt; color: #4b5563; padding-top: 0; }
         table.cab-grupo.fornecedor { margin-bottom: 8px; }

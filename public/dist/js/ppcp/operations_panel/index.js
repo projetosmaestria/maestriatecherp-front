@@ -252,7 +252,7 @@ $(async function () {
         painel, container: "#grid-lista", grid: "#datatable-operacoes", tabela: () => tabela,
         abrir: (id) => {
             const aviso = $(".tela").attr("data-aviso-apontamento");
-            if (aviso) return Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6" });
+            if (aviso) return Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8" });
             const op = obter(id);
             if (op && op.cod_barras) location.href = `${window.base_url || ""}/ppcp/operation_appointment?cod_barras=${encodeURIComponent(op.cod_barras)}`;
         },

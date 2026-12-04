@@ -93,7 +93,7 @@ $campoBusca = fn(string $id, string $rotulo, string $placeholder = 'Clique para 
                         <div class="col-12 col-md-6">
                             <div class="custom-control custom-switch mb-3">
                                 <input type="checkbox" class="custom-control-input" id="permitir_venda_sax" checked <?= $bloqueio ?>>
-                                <label class="custom-control-label" for="permitir_venda_sax">Permitir vender no SAX (orçamentos, pedidos e notas)</label>
+                                <label class="custom-control-label" for="permitir_venda_sax">Permitir vender no Maestria ERP (orçamentos, pedidos e notas)</label>
                             </div>
                         </div>
                         <div class="col-6 col-md-3"><div class="form-group"><label>Cadastro</label><input type="text" id="cadastro" class="form-control" disabled></div></div>

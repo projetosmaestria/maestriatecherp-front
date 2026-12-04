@@ -100,7 +100,7 @@ $(async function () {
     $("#btnLimparFiltros").on("click", () => {
         filtroAvancado.limpar();
         $("#filtro_texto").val("");
-        // Volta para a prioridade do SAX
+        // Volta para a prioridade do Maestria ERP
         tabela.order([]);
         recarregar();
         $("#filtro_texto").trigger("focus");
@@ -130,7 +130,7 @@ $(async function () {
         tabela.ajax.reload(null, false);
     });
 
-    // Exporta todas as regras com os filtros e a ordem atuais da grid (sem ordem escolhida: prioridade do SAX)
+    // Exporta todas as regras com os filtros e a ordem atuais da grid (sem ordem escolhida: prioridade do Maestria ERP)
     $(".btn-exportar").on("click", function (e) {
         e.preventDefault();
         const formato = $(this).data("formato");

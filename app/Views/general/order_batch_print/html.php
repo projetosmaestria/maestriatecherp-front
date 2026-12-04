@@ -1,8 +1,8 @@
 <?php
 /**
- * Impressão em lote com a configuração de impressão: junta o HTML que o SAX gerou para cada pedido numa página só, um
+ * Impressão em lote com a configuração de impressão: junta o HTML que o Maestria ERP gerou para cada pedido numa página só, um
  * pedido por folha, e abre a impressão do navegador (como a impressão HTML do desktop). Os estilos de cada documento
- * entram uma vez; a imagem do logotipo usa a do SAX Web, como a impressão do pedido.
+ * entram uma vez; a imagem do logotipo usa a do Maestria ERP, como a impressão do pedido.
  *
  * @var array  $documentos [{ pedido, html }]
  * @var array  $falhas     [{ pedido, motivo }]

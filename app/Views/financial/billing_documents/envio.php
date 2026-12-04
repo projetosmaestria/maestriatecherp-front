@@ -104,6 +104,6 @@ $unidade = $d->unidade_peso ? ' ' . $d->unidade_peso : '';
         <p style="margin-bottom: 0;">II. Constitui crime contra a ordem tributária suprimir ou reduzir tributo, ou contribuição social e qualquer acessório (Lei 8.137/90 Art. 1º, V).</p>
     </div>
     <div class="sub"><b>Atenção:</b> O declarante/remetente é responsável exclusivamente pelas informações declaradas.</div>
-    <div class="rodape-doc">Faturamento nº <?= esc($d->nota->numero) ?> (série <?= esc($d->nota->serie) ?>) · Emitido pelo SAX Web<?= $usuario ? ' por ' . esc($usuario) : '' ?> em <?= esc($emissao) ?>.</div>
+    <div class="rodape-doc">Faturamento nº <?= esc($d->nota->numero) ?> (série <?= esc($d->nota->serie) ?>) · Emitido pelo Maestria ERP<?= $usuario ? ' por ' . esc($usuario) : '' ?> em <?= esc($emissao) ?>.</div>
 </body>
 </html>

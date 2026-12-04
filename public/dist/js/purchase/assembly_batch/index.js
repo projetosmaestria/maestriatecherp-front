@@ -191,7 +191,7 @@ $(async function () {
     $(".btn-imprimir-selecionados").on("click", (e) => {
         e.preventDefault();
         const aviso = avisoPermissao("imprimir");
-        if (aviso) { Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6" }); return; }
+        if (aviso) { Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8" }); return; }
         const selecionados = tabela.column(0).checkboxes.selected().toArray();
         if (!selecionados.length) { Swal.fire({ icon: "info", title: "Selecione os lotes", text: `Marque na primeira coluna da grid os lotes que vão ser impressos (até ${MAX_IMPRIMIR} por vez).` }); return; }
         imprimir(selecionados);

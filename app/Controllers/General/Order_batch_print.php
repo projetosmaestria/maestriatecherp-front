@@ -11,7 +11,7 @@ use Dompdf\Options;
 /**
  * Venda e Faturamento > Vendas > Impressão de pedidos em lote (Tfrm_impressaoPedidoLote do desktop): filtra
  * orçamentos, pedidos, OS, contratos e devoluções e imprime vários de uma vez, com a configuração de impressão (HTML do
- * SAX) ou com os relatórios do lote (relação de pedidos, com grades e simplificado de 80 colunas), marcando os pedidos
+ * Maestria ERP) ou com os relatórios do lote (relação de pedidos, com grades e simplificado de 80 colunas), marcando os pedidos
  * como impressos. Os dados e as regras ficam na API /impressao_pedido_lote.
  *
  * Permissões: as de imprimir o registro, como no desktop: 017.09 (Visualizar, em aberto) ou 019.08 (Visualizar,

@@ -4,7 +4,7 @@ import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
 import { formatarValor, prioridadeColuna } from "../../../helpers/colunas_grid.js";
 
-// Onde o status aparece no SAX Web (campos S/N de cad_status)
+// Onde o status aparece no Maestria ERP (campos S/N de cad_status)
 const USOS = {
     exibir_em_orcamentos: "Orçamentos",
     exibir_em_pedidos: "Pedidos",

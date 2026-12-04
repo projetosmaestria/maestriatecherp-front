@@ -7,7 +7,7 @@ import { montarEmpresas } from "./comum.js";
 
 /*
  * Produtos Precode (GET /precode/produtos?consultar=S), como o uFrmProdutosPrecode do desktop: a lista da Precode com
- * saldo e preço, em duas abas (cadastrados e não cadastrados no SAX), e a exportação da aba aberta (CSV com ";", como
+ * saldo e preço, em duas abas (cadastrados e não cadastrados no Maestria ERP), e a exportação da aba aberta (CSV com ";", como
  * a planilha do desktop).
  */
 
@@ -16,7 +16,7 @@ const COLUNAS = [
     { titulo: "SKU", valor: (p) => p.sku },
     { titulo: "Referência", valor: (p) => p.referencia },
     { titulo: "Descrição na Precode", valor: (p) => p.descricao },
-    { titulo: "Produto no SAX", valor: (p) => (p.produto ? `${p.produto} - ${p.produto_descricao}` : "") },
+    { titulo: "Produto no Maestria ERP", valor: (p) => (p.produto ? `${p.produto} - ${p.produto_descricao}` : "") },
     { titulo: "Estoque", valor: (p) => p.estoque, numero: true },
     { titulo: "Preço de", valor: (p) => p.valor_de, moeda: true },
     { titulo: "Preço por", valor: (p) => p.valor, moeda: true },
@@ -26,7 +26,7 @@ let resultado = null;
 const tabelas = {};
 
 function tabela(id, lista, comSax) {
-    const cols = COLUNAS.filter((c) => comSax || c.titulo !== "Produto no SAX");
+    const cols = COLUNAS.filter((c) => comSax || c.titulo !== "Produto no Maestria ERP");
     if (tabelas[id]) { tabelas[id].destroy(); $(`#${id}`).empty(); }
     tabelas[id] = $(`#${id}`).DataTable({
         data: lista.map((p) => cols.map((c) => (c.moeda ? moeda(c.valor(p)) : c.numero ? Number(c.valor(p) || 0).toLocaleString("pt-BR") : escapar(c.valor(p) ?? "")))),
@@ -39,7 +39,7 @@ function tabela(id, lista, comSax) {
 function exportar() {
     const naoCadastrados = $("#tab_nao").hasClass("active");
     const lista = naoCadastrados ? resultado.nao_cadastrados : resultado.cadastrados;
-    const cols = COLUNAS.filter((c) => !naoCadastrados || c.titulo !== "Produto no SAX");
+    const cols = COLUNAS.filter((c) => !naoCadastrados || c.titulo !== "Produto no Maestria ERP");
     const celula = (v) => { const t = v === null || v === undefined ? "" : (typeof v === "number" ? String(v).replace(".", ",") : String(v)); return /[;"\r\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
     const csv = [cols.map((c) => c.titulo), ...lista.map((p) => cols.map((c) => c.valor(p)))].map((l) => l.map(celula).join(";")).join("\r\n");
     const link = document.createElement("a");
@@ -63,8 +63,8 @@ async function consultar() {
     if (!r.ok) { avisarErroApi(r, "Produtos Precode"); return; }
     resultado = r.dados;
     $("#card_resultado").removeClass("d-none");
-    $("#tab_cadastrados").text(`Cadastrados no SAX (${resultado.cadastrados.length.toLocaleString("pt-BR")})`).tab("show");
-    $("#tab_nao").text(`Não cadastrados no SAX (${resultado.nao_cadastrados.length.toLocaleString("pt-BR")})`).closest("li").toggleClass("d-none", !resultado.nao_cadastrados.length);
+    $("#tab_cadastrados").text(`Cadastrados no Maestria ERP (${resultado.cadastrados.length.toLocaleString("pt-BR")})`).tab("show");
+    $("#tab_nao").text(`Não cadastrados no Maestria ERP (${resultado.nao_cadastrados.length.toLocaleString("pt-BR")})`).closest("li").toggleClass("d-none", !resultado.nao_cadastrados.length);
     tabela("grid_cadastrados", resultado.cadastrados, true);
     tabela("grid_nao", resultado.nao_cadastrados, false);
     $("#btnExportar").prop("disabled", !(resultado.cadastrados.length || resultado.nao_cadastrados.length));

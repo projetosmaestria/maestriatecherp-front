@@ -37,7 +37,7 @@
                         <label class="custom-control-label font-weight-bold" for="registrar_contato_venda">Registrar contato ao efetuar venda</label>
                     </div>
                     <small class="form-text text-muted">Com "Sim", ao faturar uma venda o SAX desktop registra um contato "VENDA/FATURAMENTO" do vendedor com o cliente
-                        (Gestão de Vendas &gt; Contatos efetuados) e atualiza a data do último contato do cliente. O faturamento do SAX Web ainda não registra esse contato.</small>
+                        (Gestão de Vendas &gt; Contatos efetuados) e atualiza a data do último contato do cliente. O faturamento do Maestria ERP ainda não registra esse contato.</small>
                 </div>
             </div>
             <div class="card-footer d-flex justify-content-between align-items-center flex-wrap" style="gap:.5rem">

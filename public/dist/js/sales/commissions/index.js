@@ -363,7 +363,7 @@ async function opcoesExportacao(formato) {
             });
         },
         showCancelButton: true, confirmButtonText: pdf ? "Gerar o relatório" : "Gerar a planilha", cancelButtonText: "Cancelar",
-        confirmButtonColor: "#375265", focusConfirm: true,
+        confirmButtonColor: "#1e1d3f", focusConfirm: true,
         preConfirm: () => {
             const o = {};
             if (itens && $("#ex_itens").is(":checked")) o.com_itens = "1";

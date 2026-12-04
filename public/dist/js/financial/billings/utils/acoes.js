@@ -9,7 +9,7 @@ import { abrirTributos, imprimirFaturamento, imprimirDeclaracao, imprimirRemessa
  * consulta de faturamentos do SAX desktop que fazem sentido na web: pedido de origem, títulos gerados, XML da NF-e
  * e envio por e-mail. Sem a permissão o item aparece e o clique mostra o aviso (data-aviso-<ação> da .tela); a API
  * confere de novo (GET /faturamentos/:id/xml e POST /faturamentos/:id/email exigem 033.20).
- * O DANFE não tem gerador no SAX Web: continua sendo impresso pelo SAX desktop.
+ * O DANFE não tem gerador no Maestria ERP: continua sendo impresso pelo SAX desktop.
  * Alterações (./alteracoes.js): vendedores, outros dados, rastreamento, avaliação e chave da NF-e. Depois de gravar, o
  * evento "faturamento-alterado" (no document) avisa a tela para recarregar a grid ou a visualização.
  */
@@ -36,9 +36,9 @@ export function itensMenu(f) {
             ["xml", "fa-file-code", "Baixar o XML da NF-e"],
             ...(situacaoDa(f) === "C" ? [["xml-cancelamento", "fa-file-excel", "Baixar o XML do cancelamento"]] : []),
             ["email", "fa-envelope", "Enviar a NF-e por e-mail"],
-            ...(entrada ? [] : [["whatsapp", "fab fa-whatsapp", "Enviar o XML pelo WhatsApp (XKEYchat)"]]),
+            ...(entrada ? [] : [["whatsapp", "fab fa-whatsapp", "Enviar o XML pelo WhatsApp (MaestriaTech Chat)"]]),
         ]],
-        // Impressos gerados pelo SAX Web (./documentos.js); o DANFE continua no SAX desktop
+        // Impressos gerados pelo Maestria ERP (./documentos.js); o DANFE continua no SAX desktop
         ["Impressos", [
             ["imprimir", "fa-print", "Imprimir faturamento"],
             ["declaracao", "fa-file-signature", "Declaração de isenção de CSLL e PIS/Pasep"],
@@ -91,7 +91,7 @@ async function pedidoDeOrigem(codigo, escolhido) {
 
 const SELO = { pago: ["success", "Pago"], parcial: ["info", "Pago em parte"], vencido: ["danger", "Vencido"], aberto: ["warning", "Em aberto"] };
 
-/** Saída: títulos de contas a receber numa janela (o SAX Web ainda não tem a tela de Contas a receber). */
+/** Saída: títulos de contas a receber numa janela (o Maestria ERP ainda não tem a tela de Contas a receber). */
 async function titulosGerados(codigo) {
     const f = await resumo(codigo);
     if (!f) return;
@@ -152,7 +152,7 @@ async function enviarEmail(codigo) {
     const f = await resumo(codigo);
     if (!f) return;
     if (!f.email.pode) {
-        return Swal.fire({ icon: "info", title: "Envio por e-mail indisponível", text: f.email.motivo, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+        return Swal.fire({ icon: "info", title: "Envio por e-mail indisponível", text: f.email.motivo, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
     }
     const $m = janela("Enviar a NF-e por e-mail", titulo(f), "");
     $m.find(".modal-body").html(`
@@ -184,17 +184,17 @@ async function enviarEmail(codigo) {
     });
 }
 
-/** XML da NF-e autorizada para o celular do cliente pelo XKEYchat (fila de envios). */
+/** XML da NF-e autorizada para o celular do cliente pelo MaestriaTech Chat (fila de envios). */
 async function enviarWhatsapp(codigo) {
     const { value, isConfirmed } = await Swal.fire({
         title: "Enviar o XML pelo WhatsApp", input: "textarea", inputLabel: "Mensagem (opcional)", inputAttributes: { maxlength: 2000 },
-        html: '<p class="small text-muted mb-0">Vai para o celular do cliente pelo XKEYchat da empresa da nota. O DANFE em PDF continua sendo enviado pelo SAX desktop.</p>',
+        html: '<p class="small text-muted mb-0">Vai para o celular do cliente pelo MaestriaTech Chat da empresa da nota. O DANFE em PDF continua sendo enviado pelo SAX desktop.</p>',
         showCancelButton: true, confirmButtonText: '<i class="fab fa-whatsapp mr-1"></i> Enviar', cancelButtonText: "Cancelar",
     });
     if (!isConfirmed) return;
     const r = await api_requisicao("POST", `/faturamentos/${encodeURIComponent(codigo)}/whatsapp`, { mensagem: value || "" });
     if (!r.ok) return avisarErroApi(r, "Não foi possível enviar pelo WhatsApp");
-    toastr["success"](r.mensagem || r.dados.message || "Na fila de envio do XKEYchat.");
+    toastr["success"](r.mensagem || r.dados.message || "Na fila de envio do MaestriaTech Chat.");
 }
 
 const tituloDe = (codigo) => {

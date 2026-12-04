@@ -315,7 +315,7 @@ table.tempo { width: 100%; border-collapse: collapse; margin-top: 5px; }
 .tempo-texto { color: #374151; }
 .tempo-datas { text-align: right; color: #6b7280; }
 .barra { height: 6px; background: #e5e9ef; margin-top: 2px; }
-.barra-cheia { height: 6px; background: #375265; }
+.barra-cheia { height: 6px; background: #1e1d3f; }
 .barra-atraso { background: #b42318; }
 .selo { padding: 1px 5px; border: 1px solid #c4c9d0; font-weight: bold; font-size: 6.5pt; white-space: nowrap; }
 .selo-ok { background: #e7f4ec; color: #1e6b3c; border-color: #b7dcc5; }
@@ -333,7 +333,7 @@ td.kpi-bloqueado { background: #f6f7f9; }
 .kpi-detalhe { color: #4b5563; font-size: 7pt; line-height: 1.35; }
 table.previsto td { padding: 3px 6px; }
 .barra-pr { height: 8px; }
-.barra-receita { background: #375265; }
+.barra-receita { background: #1e1d3f; }
 .barra-custo { background: #c07a4f; }
 table.secao { font-size: 7.5pt; table-layout: fixed; }
 table.secao td { word-wrap: break-word; }

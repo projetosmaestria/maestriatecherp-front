@@ -56,7 +56,7 @@ export function linkTela(href, acao, texto, extra = "") {
 export function abrirFaturamento(r, novaAba = false) {
     if (r.selos && r.selos.faturamento_excluido) return toastr["info"]("O faturamento desta comissão foi excluído.");
     const aviso = avisoPermissao("faturamento");
-    if (aviso) return Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+    if (aviso) return Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
     const url = `${base()}/financial/billings/view/${encodeURIComponent(r.nota)}`;
     if (novaAba) window.open(url, "_blank", "noopener");
     else location.href = url;
@@ -89,7 +89,7 @@ function historico(r) {
         subtitulo: titulo(r),
         url: `/log_alteracao/?tabela=comis_pgto&registro_id=${encodeURIComponent(r.codigo)}`,
         desenhar: (item) => `<ul class="historico-lista mb-2">${renderizar(item)}</ul>`,
-        vazio: "Nenhuma alteração registrada pelo SAX Web para esta comissão.",
+        vazio: "Nenhuma alteração registrada pelo Maestria ERP para esta comissão.",
     });
 }
 

@@ -109,7 +109,7 @@ export function criarListagem({ getFiltros, aoCarregar, colunas }) {
                     const status = erro && erro.message ? (erro.message.match(/HTTP error: (\d+)/) || [])[1] : "";
                     toastr["error"](status === "403" ? "Você não tem permissão para consultar os documentos fiscais recebidos (1043.01)."
                         : status === "422" ? "O filtro avançado tem uma condição inválida. Revise o filtro."
-                            : status === "409" ? "O banco desta empresa ainda não recebeu a atualização dos documentos fiscais recebidos. Fale com o suporte da Xkey."
+                            : status === "409" ? "O banco desta empresa ainda não recebeu a atualização dos documentos fiscais recebidos. Fale com o suporte da MaestriaTech."
                                 : "Não foi possível carregar os documentos recebidos. Tente novamente.");
                 });
         },

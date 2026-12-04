@@ -19,7 +19,7 @@ const GRUPOS = [
     ["Configurar", [
         ["ver_parametros", "fa-sliders-h", "Parâmetros da empresa"],
         ["ver_conciliadora", "fa-credit-card", "Conciliadora (cartões)"],
-        ["ver_whatsapp", "fab fa-whatsapp", "XKEYchat (WhatsApp)"],
+        ["ver_whatsapp", "fab fa-whatsapp", "MaestriaTech Chat (WhatsApp)"],
         ["integracoes", "fa-plug", "Integrações ativas"],
     ]],
     ["Consultar", [

@@ -19,7 +19,7 @@ export const EVENTOS = {
     desacordo: { rotulo: "Prestação do serviço em desacordo", icone: "fa-truck-loading", tipo: "CTE", justificativa: true },
 };
 
-// Empresas processadas pelo SAX Web (as demais manifestam e baixam o XML pelo desktop); null = ainda não carregado
+// Empresas processadas pelo Maestria ERP (as demais manifestam e baixam o XML pelo desktop); null = ainda não carregado
 let empresasWeb = null;
 export function definirEmpresasWeb(lista) { empresasWeb = new Set(lista.map(Number)); }
 const MOTIVO_DESKTOP = "Esta empresa é processada pelo SAX desktop: manifeste e baixe o XML por lá (ou mude em Certificado digital).";
@@ -61,7 +61,7 @@ async function pedirJustificativa(titulo, explicacao) {
     const r = await Swal.fire({
         icon: "question", title: titulo, input: "textarea", inputLabel: explicacao, inputPlaceholder: "Escreva o motivo (de 15 a 255 caracteres)",
         inputAttributes: { maxlength: 255, "aria-label": "Justificativa" }, showCancelButton: true, confirmButtonText: "Enviar à SEFAZ", cancelButtonText: "Voltar",
-        confirmButtonColor: "#375265",
+        confirmButtonColor: "#1e1d3f",
         didOpen: () => {
             const campo = Swal.getInput();
             const contador = $('<div class="small text-muted text-right mt-1"></div>').insertAfter(campo);
@@ -85,14 +85,14 @@ function resumoResultados(r) {
     return Swal.fire({
         icon: r.recusados ? (r.registrados ? "warning" : "error") : "success",
         title: `${r.rotulo}: ${r.registrados} de ${r.resultados.length} registrada${r.resultados.length === 1 ? "" : "s"}`,
-        html: `<ul class="text-left list-unstyled small mb-0">${linhas}</ul>`, confirmButtonColor: "#375265", confirmButtonText: "Entendi",
+        html: `<ul class="text-left list-unstyled small mb-0">${linhas}</ul>`, confirmButtonColor: "#1e1d3f", confirmButtonText: "Entendi",
     });
 }
 
 /** Envia o evento para os documentos (todos da mesma empresa). Devolve true quando registrou algum. */
 export async function manifestar(docs, evento) {
     const aviso = avisoPermissao("manifestar");
-    if (aviso) { Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6" }); return false; }
+    if (aviso) { Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8" }); return false; }
     const def = EVENTOS[evento];
     const aptos = docs.filter((d) => !motivoIndisponivel(d, evento));
     if (!aptos.length) {
@@ -113,7 +113,7 @@ export async function manifestar(docs, evento) {
         const extra = evento === "ciencia" ? `<p class="small text-muted mt-2 mb-0">${TEXTO_CIENCIA}</p>` : evento === "desconhecimento" ? '<p class="small text-muted mt-2 mb-0">Use quando a empresa não reconhece a operação (nota emitida contra ela por engano ou fraude).</p>' : "";
         const ok = await Swal.fire({
             icon: "question", title: def.rotulo, html: `Registrar "${def.rotulo}" na SEFAZ para ${quais}?${fora ? `<p class="small mt-2 mb-0">${fora} selecionado(s) não aceitam esta manifestação e ficam de fora.</p>` : ""}${extra}`,
-            showCancelButton: true, confirmButtonText: "Enviar à SEFAZ", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+            showCancelButton: true, confirmButtonText: "Enviar à SEFAZ", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f",
         });
         if (!ok.isConfirmed) return false;
     }
@@ -128,16 +128,16 @@ export async function xmlCompleto(d) {
     let r = await api_requisicao("POST", `/dfe/documentos/${d.id}/xml_completo`, {});
     if (!r.ok && r.status === 409 && r.dados && r.dados.ciencia_vencida) {
         // A SEFAZ não aceita a ciência depois de 10 dias da autorização: o XML só sai depois de uma manifestação conclusiva
-        Swal.fire({ icon: "info", title: "Prazo da ciência vencido", html: `${escapar(r.mensagem)}<p class="small text-muted mt-2 mb-0">Use <b>Mais ações &gt; Confirmação da operação</b> se a mercadoria ou o serviço foi recebido; depois baixe o XML completo.</p>`, confirmButtonColor: "#375265", confirmButtonText: "Entendi" });
+        Swal.fire({ icon: "info", title: "Prazo da ciência vencido", html: `${escapar(r.mensagem)}<p class="small text-muted mt-2 mb-0">Use <b>Mais ações &gt; Confirmação da operação</b> se a mercadoria ou o serviço foi recebido; depois baixe o XML completo.</p>`, confirmButtonColor: "#1e1d3f", confirmButtonText: "Entendi" });
         return false;
     }
     if (!r.ok && r.status === 409 && r.dados && r.dados.precisa_ciencia) {
         const aviso = avisoPermissao("manifestar");
-        if (aviso) { Swal.fire({ icon: "error", title: "Acesso Negado", html: `Para baixar o XML completo é preciso registrar a ciência da operação.<br><br>${aviso}`, confirmButtonColor: "#758da6" }); return false; }
+        if (aviso) { Swal.fire({ icon: "error", title: "Acesso Negado", html: `Para baixar o XML completo é preciso registrar a ciência da operação.<br><br>${aviso}`, confirmButtonColor: "#06afa8" }); return false; }
         const ok = await Swal.fire({
             icon: "warning", title: "Registrar a ciência da operação?",
             html: `A SEFAZ só libera o XML completo depois da ciência ou da confirmação da operação.<p class="small text-muted mt-2 mb-0">${TEXTO_CIENCIA}</p>`,
-            showCancelButton: true, confirmButtonText: "Registrar a ciência e baixar", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+            showCancelButton: true, confirmButtonText: "Registrar a ciência e baixar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f",
         });
         if (!ok.isConfirmed) return false;
         r = await api_requisicao("POST", `/dfe/documentos/${d.id}/xml_completo`, { ciencia: true });
@@ -154,7 +154,7 @@ function lancarPeloDesktop(d) {
         icon: "info", title: "Lançar a entrada pelo SAX desktop",
         html: `O lançamento da nota de entrada a partir do ${d.tipo === "CTE" ? "CT-e" : "XML da NF-e"} ainda é feito no SAX desktop:<br><b>${caminho}</b>.
             ${d.tipo === "NFE" ? '<p class="small text-muted mt-2 mb-0">O desktop precisa da nota manifestada e do XML completo: baixe o XML completo aqui antes. Confira na prévia se o fornecedor e os produtos estão cadastrados.</p>' : ""}`,
-        confirmButtonColor: "#375265", confirmButtonText: "Entendi",
+        confirmButtonColor: "#1e1d3f", confirmButtonText: "Entendi",
     });
 }
 

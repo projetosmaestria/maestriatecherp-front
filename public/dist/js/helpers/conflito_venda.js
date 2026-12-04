@@ -1,6 +1,6 @@
 /*
  * Alteração simultânea do orçamento/pedido de venda (decisões de 16/11/2026). O formulário guarda a `versao` que veio
- * do GET /pedidos_venda/:id (campo oculto #versao) e a manda no PUT; se outra pessoa (SAX Web, aplicativo, SAX desktop
+ * do GET /pedidos_venda/:id (campo oculto #versao) e a manda no PUT; se outra pessoa (Maestria ERP, aplicativo, SAX desktop
  * ou alguém aprovando) mudou o registro nesse meio tempo, a API responde 409 com `codigo` 'alterado' ou 'situacao' e
  * não grava nada. Aqui fica a janela com as duas saídas:
  *   - "Recarregar": descarta o que foi digitado e abre de novo (sem o aviso de alterações não salvas);
@@ -49,7 +49,7 @@ export async function tratarConflitoVenda(resposta) {
         showCancelButton: true,
         confirmButtonText: "Recarregar",
         cancelButtonText: "Revisar minhas alterações",
-        confirmButtonColor: "#375265",
+        confirmButtonColor: "#1e1d3f",
         reverseButtons: true,
         allowOutsideClick: false,
     });

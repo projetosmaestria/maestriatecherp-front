@@ -12,7 +12,7 @@ export async function imprimirVenda(codigo) {
     const limite = new Promise((resolver) => setTimeout(() => resolver("tempo"), 20000));
     const resposta = await Promise.race([api_get("/pedido/imprimir/configuracao").catch(() => null), limite]);
     if (resposta === "tempo" || resposta === null) {
-        return Swal.fire({ icon: "error", title: "Impressão indisponível", text: "O SAX não respondeu ao buscar os modelos de impressão. Tente de novo em instantes; se continuar, avise o suporte." });
+        return Swal.fire({ icon: "error", title: "Impressão indisponível", text: "O Maestria ERP não respondeu ao buscar os modelos de impressão. Tente de novo em instantes; se continuar, avise o suporte." });
     }
     const configuracoes = (Array.isArray(resposta.configuracoes) ? resposta.configuracoes : []).filter((c) => c.tipo_documento === "PV");
     if (!configuracoes.length) {
@@ -36,7 +36,7 @@ export async function imprimirVenda(codigo) {
         preConfirm: () => ({ modelo: $("#imprimir_modelo").val(), whatsapp: $("#imprimir_whatsapp").is(":checked") }),
     });
     if (!escolha.isConfirmed) return;
-    // A impressão abre em outra aba (POST para Sales::print, que monta o HTML pelo SAX)
+    // A impressão abre em outra aba (POST para Sales::print, que monta o HTML pelo Maestria ERP)
     const $form = $("<form>", { method: "post", action: `${base()}/sales/print`, target: "_blank" }).appendTo("body");
     $form.append($("<input>", { type: "hidden", name: "sale_id", value: codigo }));
     $form.append($("<input>", { type: "hidden", name: "imprimir_config", value: escolha.value.modelo }));

@@ -91,7 +91,7 @@ function avisarEmUso(mensagem) {
         title: "Atividade em uso",
         html: `<p class="text-left">${escapar(mensagem)}</p>`
             + `<p class="text-left small mb-0">Atividade com movimento ou vínculo não pode ser removida: desmarque-a e remova as demais.</p>`,
-        confirmButtonColor: "#758da6",
+        confirmButtonColor: "#06afa8",
         confirmButtonText: "Entendi",
     });
 }

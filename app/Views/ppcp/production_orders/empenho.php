@@ -216,7 +216,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
     .empenho-lista .emp { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) 9rem 7.5rem 8.5rem; gap: .5rem; align-items: center; padding: .55rem .4rem; border-bottom: 1px solid var(--tn-borda, #e3e8ee); }
     .empenho-lista .emp.cabecalho { font-size: .8rem; color: var(--tn-texto-3, #6c7a89); padding-top: 0; }
     .empenho-lista .emp.acima { background: #fdecea; }
-    .empenho-lista .emp.alterado { box-shadow: inset 3px 0 0 var(--tn-principal, #375265); }
+    .empenho-lista .emp.alterado { box-shadow: inset 3px 0 0 var(--tn-principal, #1e1d3f); }
     .empenho-lista .emp .form-group { margin: 0; }
     .empenho-lista .emp-rotulo { display: none; font-size: .75rem; color: var(--tn-texto-3, #6c7a89); margin-bottom: .15rem; }
     .empenho-lista .emp-info { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .25rem; font-size: .78rem; }

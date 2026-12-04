@@ -134,9 +134,9 @@ $busca = function (string $campo, string $rotulo, string $placeholder, bool $obr
     /* Grade de etapas editável (exclusiva desta tela): um cartão por etapa, campos em grade que quebra no celular */
     .etapas-roteiro .etapa { display: flex; gap: .5rem; border: 1px solid var(--tn-borda, #e3e8ee); border-radius: var(--tn-raio-campo, 10px); padding: .6rem .6rem .1rem; margin-bottom: .6rem; background: #fff; }
     .etapas-roteiro .etapa.arrastando { opacity: .5; }
-    .etapas-roteiro .etapa.alvo { border-color: var(--tn-principal, #375265); box-shadow: 0 0 0 2px rgba(55, 82, 101, .2); }
+    .etapas-roteiro .etapa.alvo { border-color: var(--tn-principal, #1e1d3f); box-shadow: 0 0 0 2px rgba(30, 29, 63, .2); }
     .etapas-roteiro .etapa-ordem { display: flex; flex-direction: column; align-items: center; gap: .25rem; min-width: 2.2rem; }
-    .etapas-roteiro .etapa-numero { font-weight: 600; color: var(--tn-escuro, #2b3a4a); }
+    .etapas-roteiro .etapa-numero { font-weight: 600; color: var(--tn-escuro, #1e1d3f); }
     .etapas-roteiro .etapa-alca { cursor: grab; color: var(--tn-texto-3, #8796a5); padding: .2rem; }
     .etapas-roteiro .etapa-campos { flex: 1; min-width: 0; }
     .etapas-roteiro .etapa-campos .form-group { margin-bottom: .5rem; }

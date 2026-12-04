@@ -4,7 +4,7 @@ import { escapar } from "../../../helpers/acoes_registro.js";
 import { consultarApi } from "../../../helpers/api/consulta.js";
 
 /*
- * Grid dos cadastros do Xkey Marketplace (GET /xkey_marketplace/:cadastro), com as colunas escolhidas pelo usuário
+ * Grid dos cadastros do MaestriaTech Marketplace (GET /xkey_marketplace/:cadastro), com as colunas escolhidas pelo usuário
  * (GET /grid_preferencia/xkm_:cadastro). A 1ª coluna é a seleção (exclusão em lote). Os tipos das colunas vêm da
  * definição do cadastro na API: texto, numero, data, sn, opcao, referencia e uso.
  */

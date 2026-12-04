@@ -4,7 +4,7 @@ import { avisoPermissao } from "../../helpers/permissao.js";
 import { criarEditorParametros } from "../../helpers/parametros_catalogo.js";
 import { iniciarWhatsapp, preencherWhatsapp, dadosWhatsapp } from "./whatsapp.js";
 
-// Dicionário com as descrições técnicas dos impactos de cada campo parametrizável no sistema Sax Web
+// Dicionário com as descrições técnicas dos impactos de cada campo parametrizável no sistema Maestria ERP
 const descricoesCampos = {
     'bloco_produtos': {
         nome: 'Bloco de Produtos',
@@ -66,8 +66,8 @@ async function carregarRegras(id) {
     regras.carregar(r.dados.assuntos, r.dados.valores);
     const login = r.dados.filial_login;
     $("#regras_empresa_login").html(String(login) === String(r.dados.filial)
-        ? '<i class="fas fa-check-circle text-success mr-1"></i>É a empresa que vale para o SAX Web neste login.'
-        : login ? `No SAX Web, neste login, valem os parâmetros da empresa ${login}.` : "");
+        ? '<i class="fas fa-check-circle text-success mr-1"></i>É a empresa que vale para o Maestria ERP neste login.'
+        : login ? `No Maestria ERP, neste login, valem os parâmetros da empresa ${login}.` : "");
 }
 
 /** Grava as regras alteradas; sem a permissão mostra o aviso padrão. Devolve false se não gravou, ou o que gravou. */
@@ -76,7 +76,7 @@ async function gravarRegras(id) {
     if (!Object.keys(corpo).length) return {};
     const aviso = avisoPermissao("empresa");
     if (aviso) {
-        await Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+        await Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
         return false;
     }
     const r = await api_requisicao("PUT", `/parametros_sistema/empresa/${id}`, corpo);
@@ -513,7 +513,7 @@ async function salvarParametrosCompletos(empresaId) {
             return;
         }
 
-        // 2. Salvar Parâmetros de Campos Sax Web que foram alterados
+        // 2. Salvar Parâmetros de Campos Maestria ERP que foram alterados
         const promessasCampos = [];
         const novosCampos = [];
 
@@ -536,7 +536,7 @@ async function salvarParametrosCompletos(empresaId) {
         const falhaCampo = (await Promise.all(promessasCampos)).find((r) => !r.ok);
         if (falhaCampo) {
             btn.prop("disabled", false).html(textoOriginal);
-            await avisarErroApi(falhaCampo, "Não foi possível gravar os campos do SAX Web");
+            await avisarErroApi(falhaCampo, "Não foi possível gravar os campos do Maestria ERP");
             return;
         }
         camposOriginais = novosCampos;

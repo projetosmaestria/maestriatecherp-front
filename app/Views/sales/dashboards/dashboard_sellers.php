@@ -43,7 +43,7 @@ $canSelectOtherSellers = $hasPermissao01783 || $hasPermissao01713;
 </script>
 <style>
     :root {
-        --primary-color: #375265;
+        --primary-color: #1e1d3f;
         --secondary-color: #2ecc71;
         --danger-color: #e74c3c;
         --warning-color: #f39c12;
@@ -86,7 +86,7 @@ $canSelectOtherSellers = $hasPermissao01783 || $hasPermissao01713;
 
     .spinner-white {
         border: 4px solid rgba(255, 255, 255, 0.3);
-        border-top: 4px solid #758DA6;
+        border-top: 4px solid #06afa8;
         border-radius: 50%;
         width: 50px;
         height: 50px;
@@ -191,24 +191,24 @@ $canSelectOtherSellers = $hasPermissao01783 || $hasPermissao01713;
 
     #chkConsiderarImpostos:checked ~ .custom-control-label::before,
     #chkConsiderarFrete:checked ~ .custom-control-label::before {
-        background-color: #375265;
-        border-color: #375265;
+        background-color: #1e1d3f;
+        border-color: #1e1d3f;
     }
 
     .btn-toggle-fat {
-        color: #375265;
-        border-color: #375265;
+        color: #1e1d3f;
+        border-color: #1e1d3f;
         background-color: transparent;
         transition: all 0.2s ease-in-out;
     }
     .btn-toggle-fat:hover {
         background-color: #f0f3f6;
-        color: #2e4556;
-        border-color: #375265;
+        color: #2d2a5a;
+        border-color: #1e1d3f;
     }
     .btn-toggle-fat.active {
-        background-color: #375265 !important;
-        border-color: #375265 !important;
+        background-color: #1e1d3f !important;
+        border-color: #1e1d3f !important;
         color: #ffffff !important;
         box-shadow: none !important;
     }

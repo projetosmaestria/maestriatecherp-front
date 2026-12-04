@@ -3,7 +3,7 @@
 namespace App\Libraries;
 
 /**
- * Banner de divulgação da XKEY na tela inicial (modulos/novo).
+ * Banner de divulgação da MaestriaTech na tela inicial (modulos/novo).
  *
  * Configuração sem programar: o arquivo writable/banner_xkey.json (lista "banners"; vale o primeiro dentro do
  * período). Campos de cada banner:
@@ -47,7 +47,7 @@ class BannerXkey
             if (($inicio !== '' && $hoje < $inicio) || ($fim !== '' && $hoje > $fim)) {
                 continue;
             }
-            $cor = preg_match('/^#[0-9a-f]{6}$/i', (string) ($b['cor'] ?? '')) ? $b['cor'] : '#375265';
+            $cor = preg_match('/^#[0-9a-f]{6}$/i', (string) ($b['cor'] ?? '')) ? $b['cor'] : '#1e1d3f';
             $imagem = trim((string) ($b['imagem'] ?? ''));
             if ($imagem !== '' && !preg_match('#^https?://#i', $imagem)) {
                 $imagem = base_url(ltrim($imagem, '/'));

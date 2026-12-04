@@ -108,7 +108,7 @@
                         <div class="col-lg-4 col-sm-6 col-12 form-group">
                             <label for="conciliadora_valor_margem">Margem de diferença aceita (R$)</label>
                             <input type="text" class="form-control campo-conciliadora" id="conciliadora_valor_margem" inputmode="decimal" maxlength="15" autocomplete="off">
-                            <p class="ajuda mb-0">Diferença de valor até a qual o lançamento do SAX é considerado igual ao da Conciliadora.</p>
+                            <p class="ajuda mb-0">Diferença de valor até a qual o lançamento do Maestria ERP é considerado igual ao da Conciliadora.</p>
                         </div>
                     </div>
                 </div>

@@ -23,7 +23,7 @@ const dataBr = (d) => (/^\d{4}-\d{2}-\d{2}/.test(String(d || "")) ? String(d).sl
 const doisDigitos = (n) => String(n).padStart(2, "0");
 const hojeIso = () => { const d = new Date(); return `${d.getFullYear()}-${doisDigitos(d.getMonth() + 1)}-${doisDigitos(d.getDate())}`; };
 const horaAgora = () => { const d = new Date(); return `${doisDigitos(d.getHours())}:${doisDigitos(d.getMinutes())}:${doisDigitos(d.getSeconds())}`; };
-const COR_BOTAO = "#375265";
+const COR_BOTAO = "#1e1d3f";
 
 const SITUACOES = {
     "NAO INICIADA": { texto: "Não iniciada", cor: "secondary" },
@@ -621,7 +621,7 @@ async function finalizarOperacao() {
         if (escolha.isConfirmed) return abrirFinalizar(aberto.id, { finalizarOperacao: true });
         if (!escolha.isDenied) return;
         const aviso = avisoPermissao("excluir");
-        if (aviso) return Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+        if (aviso) return Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
         if (!(await excluirApontamento(aberto.id, { perguntar: false }))) return recarregar();
         await recarregar();
     }

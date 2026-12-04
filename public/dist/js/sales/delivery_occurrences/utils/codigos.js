@@ -140,7 +140,7 @@ export async function abrirCodigos() {
         };
         const r = await api_requisicao("PUT", `/ocorrencias_entrega/codigos/${encodeURIComponent(editando.codigo)}`, corpo);
         if (!r.ok) {
-            if (r.status === 422) return Swal.fire({ icon: "warning", title: "Não foi possível gravar", html: mensagemHtml(r.mensagem), confirmButtonColor: "#375265" });
+            if (r.status === 422) return Swal.fire({ icon: "warning", title: "Não foi possível gravar", html: mensagemHtml(r.mensagem), confirmButtonColor: "#1e1d3f" });
             return avisarErroApi(r, "Não foi possível gravar");
         }
         const i = codigos.findIndex((x) => x.codigo === editando.codigo);

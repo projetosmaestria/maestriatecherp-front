@@ -138,7 +138,7 @@ export async function abrirApontamentoLote(operacoes, { aoConcluir }) {
         return Swal.fire({
             icon: "warning", title: "Situações diferentes",
             text: "As operações marcadas não aceitam o mesmo apontamento (ex.: finalizadas junto com outras, ou em andamento junto com não iniciadas). Marque operações na mesma situação ou filtre pela situação.",
-            confirmButtonColor: "#758da6",
+            confirmButtonColor: "#06afa8",
         });
     }
     selecionadas = operacoes;
@@ -255,7 +255,7 @@ async function avisarEncerramentos(encerradas) {
         icon: falhas.length ? "warning" : "success",
         title: falhas.length ? "Última etapa finalizada" : "Ordem de produção encerrada",
         html: `<ul class="text-left mb-0">${itensOk}${itensFalha}</ul>`,
-        confirmButtonColor: "#375265",
+        confirmButtonColor: "#1e1d3f",
     });
 }
 
@@ -277,13 +277,13 @@ async function confirmar() {
             return Swal.fire({
                 icon: "warning", title: "Siga a ordem das operações",
                 html: `${escapar(r.mensagem)}<ul class="text-left mt-2 mb-0">${d.operacoes_pendentes.map((o) => `<li>${escapar(o.prioridade)}ª ${escapar(o.descricao)} · cód. barras ${escapar(o.cod_barras)}</li>`).join("")}</ul>`,
-                confirmButtonColor: "#758da6",
+                confirmButtonColor: "#06afa8",
             });
         }
         if (r.status === 422 && Array.isArray(d.lotes_necessarios) && d.lotes_necessarios.length) {
             const resposta = await Swal.fire({
                 icon: "warning", title: "Informe os lotes", text: r.mensagem,
-                showCancelButton: true, confirmButtonText: "Abrir a ordem de produção", cancelButtonText: "Fechar", confirmButtonColor: "#375265",
+                showCancelButton: true, confirmButtonText: "Abrir a ordem de produção", cancelButtonText: "Fechar", confirmButtonColor: "#1e1d3f",
             });
             if (resposta.isConfirmed && d.producao) window.open(`${base()}/ppcp/production_orders/view/${encodeURIComponent(d.producao)}`, "_blank");
             return null;
@@ -301,7 +301,7 @@ async function confirmar() {
         const resposta = await Swal.fire({
             icon: "question", title: "Imprimir a etiqueta do retalho?",
             text: d.retalhos.length === 1 ? "Foi apontado 1 retalho." : `Foram apontados ${d.retalhos.length} retalhos.`,
-            showCancelButton: true, confirmButtonText: "Imprimir", cancelButtonText: "Agora não", confirmButtonColor: "#375265",
+            showCancelButton: true, confirmButtonText: "Imprimir", cancelButtonText: "Agora não", confirmButtonColor: "#1e1d3f",
         });
         if (resposta.isConfirmed) abrirEtiquetaRetalho(d.retalhos);
     }

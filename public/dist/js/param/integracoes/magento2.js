@@ -5,7 +5,7 @@ import { buscarColaborador, textoColaborador } from "../../helpers/buscas/colabo
 import { buscarFornecedor, textoFornecedor } from "../../helpers/buscas/fornecedor.js";
 
 /*
- * Parâmetros e Configurações > Integrações > Magento 2 — página única no padrão de formulário (molde: XKEYchat).
+ * Parâmetros e Configurações > Integrações > Magento 2 — página única no padrão de formulário (molde: MaestriaTech Chat).
  * Empresas: as liberadas ao usuário com o Magento 2 ativado na Loja de integrações (GET /integracoes/ativas).
  * Grava em PUT /integracao/magento2/empresa/:id e o de-para em PUT .../pagamentos; "Testar conexão" (POST
  * /integracao/magento2/testar); "Sincronizar pedidos" (POST .../sincronizar, 433.69); log em GET .../log.
@@ -44,15 +44,15 @@ function estado(c) {
     else if (c.ativo !== "S") selo = '<span class="badge badge-secondary">Desligado</span>';
     else if (!c.acesso_completo) selo = '<span class="badge badge-warning">Ligado, falta o acesso</span>';
     else if (c.processado_por !== "WEB") selo = '<span class="badge badge-info">Ligado, pelo SAX desktop</span>';
-    else selo = '<span class="badge badge-success"><i class="fas fa-check mr-1"></i>Ligado, pelo SAX Web</span>';
+    else selo = '<span class="badge badge-success"><i class="fas fa-check mr-1"></i>Ligado, pelo Maestria ERP</span>';
     $("#m2_estado").html(selo);
 }
 
 function avisoTrava() {
     const web = $("input[name=m2_processado]:checked").val() === "WEB";
     $("#m2_aviso_trava").toggleClass("alert-info", !web).toggleClass("alert-warning", web).html(web
-        ? '<i class="fas fa-exclamation-triangle mr-1"></i><b>A integração desta empresa passa a ser feita pelo SAX Web</b>: ele importa os pedidos da loja (a cada 5 minutos e pelo botão "Sincronizar pedidos") e envia à loja, pela fila de envio abaixo, o estoque, o preço, a nota, o rastreio e o cancelamento dos pedidos, as marcas, os grupos e subgrupos (categorias), os produtos, as grades e as fotos. Só o serviço padronizado continua sendo enviado pelo SAX desktop. Desligue a importação de pedidos do Magento 2 no SAX desktop desta empresa, para o mesmo pedido não entrar duas vezes.'
-        : '<i class="fas fa-info-circle mr-1"></i>O SAX desktop continua fazendo a integração desta empresa: importa os pedidos da loja e envia a ela o catálogo, as fotos, o estoque, o preço e a situação dos pedidos. O SAX Web não lê pedidos nem envia dados desta empresa à loja.');
+        ? '<i class="fas fa-exclamation-triangle mr-1"></i><b>A integração desta empresa passa a ser feita pelo Maestria ERP</b>: ele importa os pedidos da loja (a cada 5 minutos e pelo botão "Sincronizar pedidos") e envia à loja, pela fila de envio abaixo, o estoque, o preço, a nota, o rastreio e o cancelamento dos pedidos, as marcas, os grupos e subgrupos (categorias), os produtos, as grades e as fotos. Só o serviço padronizado continua sendo enviado pelo SAX desktop. Desligue a importação de pedidos do Magento 2 no SAX desktop desta empresa, para o mesmo pedido não entrar duas vezes.'
+        : '<i class="fas fa-info-circle mr-1"></i>O SAX desktop continua fazendo a integração desta empresa: importa os pedidos da loja e envia a ela o catálogo, as fotos, o estoque, o preço e a situação dos pedidos. O Maestria ERP não lê pedidos nem envia dados desta empresa à loja.');
 }
 
 function opcoes(sel, lista, texto, vazio) {
@@ -129,9 +129,9 @@ function preencher(c) {
     $("#m2_ultima_leitura").text(ultima ? dataHoraBr(ultima) : "ainda não lidos");
     const amb = c.ambiente || {};
     const avisos = [];
-    if (!amb.chamadas_liberadas) avisos.push("As chamadas a esta loja estão desligadas neste servidor da API (liberação feita pelo suporte da Xkey).");
+    if (!amb.chamadas_liberadas) avisos.push("As chamadas a esta loja estão desligadas neste servidor da API (liberação feita pelo suporte da MaestriaTech).");
     else if (!amb.rotina_agendada) avisos.push("A leitura automática (a cada 5 minutos) está desligada neste servidor: os pedidos só entram pelo botão “Sincronizar pedidos”.");
-    if (amb.cifra_configurada === false) avisos.push("A chave de criptografia das integrações não está configurada no servidor: o token não pode ser gravado. Fale com o suporte da Xkey.");
+    if (amb.cifra_configurada === false) avisos.push("A chave de criptografia das integrações não está configurada no servidor: o token não pode ser gravado. Fale com o suporte da MaestriaTech.");
     if (c.erro_credenciais) avisos.push(c.erro_credenciais);
     $("#m2_ambiente").toggleClass("d-none", !avisos.length).html(avisos.map((a) => `<i class="fas fa-info-circle mr-1"></i>${escapar(a)}`).join("<br>"));
     const cont = c.contagens || {};
@@ -203,8 +203,8 @@ function validar(d) {
     const vistos = grupos.map((t) => t.grupo.toLowerCase()).filter(Boolean);
     if (new Set(vistos).size !== vistos.length) pendencias.push(["m2_grupos", "Há grupo de cliente repetido nas tabelas de preços"]);
     if (d.processado_por === "WEB") {
-        if (!d.vendedor_padrao_id) pendencias.push(["m2_vendedor_texto", "Para importar pelo SAX Web, escolha o vendedor padrão"]);
-        if (!d.tipo_recebimento_padrao_id) pendencias.push(["m2_tipo_padrao", "Para importar pelo SAX Web, escolha o tipo de recebimento padrão"]);
+        if (!d.vendedor_padrao_id) pendencias.push(["m2_vendedor_texto", "Para importar pelo Maestria ERP, escolha o vendedor padrão"]);
+        if (!d.tipo_recebimento_padrao_id) pendencias.push(["m2_tipo_padrao", "Para importar pelo Maestria ERP, escolha o tipo de recebimento padrão"]);
     }
     $("#form_magento2 .is-invalid").removeClass("is-invalid");
     if (!pendencias.length) return true;
@@ -373,8 +373,8 @@ async function salvar() {
     if (semTipo.length) return Swal.fire({ icon: "warning", title: "Revise os métodos de pagamento", text: "Informe o método da loja e o tipo de recebimento em todas as linhas (ou remova a linha)." });
     if (d.processado_por === "WEB" && atual && atual.processado_por !== "WEB") {
         const c = await Swal.fire({
-            icon: "warning", title: "Fazer a integração pelo SAX Web?", showCancelButton: true, confirmButtonText: "Sim, pelo SAX Web", cancelButtonText: "Voltar",
-            html: "A partir de agora o SAX Web importa os pedidos desta loja e envia a ela o catálogo, as fotos, o estoque, o preço e a situação dos pedidos (só o serviço padronizado continua pelo SAX desktop). <b>Desligue a importação de pedidos do Magento 2 desta empresa no SAX desktop</b>, para o mesmo pedido não entrar duas vezes.",
+            icon: "warning", title: "Fazer a integração pelo Maestria ERP?", showCancelButton: true, confirmButtonText: "Sim, pelo Maestria ERP", cancelButtonText: "Voltar",
+            html: "A partir de agora o Maestria ERP importa os pedidos desta loja e envia a ela o catálogo, as fotos, o estoque, o preço e a situação dos pedidos (só o serviço padronizado continua pelo SAX desktop). <b>Desligue a importação de pedidos do Magento 2 desta empresa no SAX desktop</b>, para o mesmo pedido não entrar duas vezes.",
         });
         if (!c.isConfirmed) return;
     }

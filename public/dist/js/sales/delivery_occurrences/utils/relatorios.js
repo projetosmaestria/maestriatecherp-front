@@ -16,7 +16,7 @@ const ORIGENS = { "": "Todas as origens", ARQUIVO_OCORREN: "Arquivo OCOREN", SAX
 
 export function abrirRelatorio(formato, { filtros, empresas, transportadora }) {
     const aviso = avisoPermissao("relatorios");
-    if (aviso) return Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+    if (aviso) return Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
     const $m = janela(`Relatório: ${TITULOS[formato]}`, "Relatório do SAX desktop em PDF, com todo o histórico do rastreio das notas", "modal-lg");
     let transp = transportadora && transportadora.codigo ? { ...transportadora } : null;
     $m.find(".modal-body").html(`

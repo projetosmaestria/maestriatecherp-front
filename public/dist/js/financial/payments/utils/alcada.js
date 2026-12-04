@@ -31,7 +31,7 @@ const TRILHA = {
     FORA: ["Saiu da aprovação", "fa-sign-out-alt", "bg-secondary"],
 };
 
-const ORIGENS = { WEB: "SAX Web", APP: "aplicativo", WHATSAPP: "WhatsApp", DESKTOP: "SAX desktop" };
+const ORIGENS = { WEB: "Maestria ERP", APP: "aplicativo", WHATSAPP: "WhatsApp", DESKTOP: "SAX desktop" };
 
 const dataHora = (d) => {
     const m = String(d || "").match(/^(\d{4})-(\d{2})-(\d{2})[ T]?(\d{2}:\d{2})?/);

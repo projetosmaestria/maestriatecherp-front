@@ -241,7 +241,7 @@ async function salvar() {
     if (!res.ok) { avisarErro(res, "Não foi possível gravar o lote"); return; }
     alterado = false;
     const extras = (res.dados.avisos || []).map((a) => `<li>${escapar(a)}</li>`).join("");
-    await Swal.fire({ icon: "success", title: "Lote gravado", html: `${escapar(res.dados.message)}${extras ? `<ul class="text-left small mt-2 mb-0">${extras}</ul>` : ""}`, confirmButtonColor: "#375265" });
+    await Swal.fire({ icon: "success", title: "Lote gravado", html: `${escapar(res.dados.message)}${extras ? `<ul class="text-left small mt-2 mb-0">${extras}</ul>` : ""}`, confirmButtonColor: "#1e1d3f" });
     location.href = `${base()}/purchase/assembly_batch/view/${res.dados.codigo}`;
 }
 

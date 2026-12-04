@@ -3,7 +3,7 @@ import { abrirTelaFiltrada } from "../../../helpers/acoes_registro.js";
 import { escapar } from "../utils/listagem.js";
 
 /*
- * Quadro "Cobrança registrada" do tipo de recebimento (visualizar e editar): convênio da cobrança registrada pelo SAX Web
+ * Quadro "Cobrança registrada" do tipo de recebimento (visualizar e editar): convênio da cobrança registrada pelo Maestria ERP
  * (boletos registrados, alterados e baixados na API do banco; etapa 1: Sicoob). API /cobranca_bancaria/convenio/:tipo.
  * Tem gravação própria (botão "Gravar cobrança registrada", permissão 113.05), separada do Salvar do tipo (101.03):
  * o convênio tem log próprio e credenciais que nunca voltam para a tela (só "informado", titular e validade).
@@ -19,7 +19,7 @@ const SITUACOES = [
     ["PENDENTE", "Na fila", "warning", "Aguardando o envio ao banco"],
     ["REGISTRADO", "Registrados", "info", "Registrados no banco e em aberto"],
     ["REJEITADO", "Rejeitados", "danger", "Recusados pelo banco: corrija o título (ex.: endereço do cliente) e registre de novo em Cobranças"],
-    ["LIQUIDADO", "Pagos no banco", "success", "Pagos e baixados pelo SAX Web"],
+    ["LIQUIDADO", "Pagos no banco", "success", "Pagos e baixados pelo Maestria ERP"],
     ["BAIXADO", "Baixados no banco", "secondary", "Boletos baixados no banco"],
 ];
 const OCORRENCIAS = { LIQUIDACAO: "Pagamento", BAIXA: "Baixa no banco", ALTERACAO: "Alteração", REGISTRO: "Registro", ESTORNO: "Estorno" };
@@ -73,7 +73,7 @@ function atualizarVisibilidade() {
     const saxWeb = $("#cr_quem_nosso_numero").val() === "C";
     $("#cr_grupo_proximo").toggleClass("d-none", !saxWeb);
     $("#cr_nosso_numero_ajuda").text(saxWeb
-        ? "O SAX Web numera os boletos em sequência, sem repetir."
+        ? "O Maestria ERP numera os boletos em sequência, sem repetir."
         : "O banco devolve o nosso número ao registrar o boleto.");
     const proprio = $("input[name=cr_certificado_origem]:checked").val() !== "D";
     $("#cr_grupo_certificado").toggleClass("d-none", !proprio);
@@ -134,7 +134,7 @@ async function carregar() {
     const r = await api_requisicao("GET", `/cobranca_bancaria/convenio/${encodeURIComponent(tipoId)}`);
     if (!r.ok) {
         if (r.status === 409 && r.dados && r.dados.sem_script) {
-            return indisponivel('<i class="fas fa-info-circle mr-1"></i>A cobrança registrada pelo SAX Web ainda não foi instalada no banco de dados desta empresa. Fale com o suporte da Xkey para liberar.');
+            return indisponivel('<i class="fas fa-info-circle mr-1"></i>A cobrança registrada pelo Maestria ERP ainda não foi instalada no banco de dados desta empresa. Fale com o suporte da MaestriaTech para liberar.');
         }
         if (r.status === 403) return indisponivel(r.mensagem);
         return indisponivel(`<i class="fas fa-exclamation-triangle mr-1"></i>Não foi possível carregar a configuração da cobrança registrada agora. ${escapar(r.mensagem || "")}`);
@@ -147,7 +147,7 @@ async function carregar() {
     }
     if (!c.configurado && !bancos.some((b) => b.codigo === c.banco)) {
         const nomes = bancos.map((b) => b.nome).join(", ") || "nenhum";
-        return indisponivel(`<i class="fas fa-info-circle mr-1"></i>A conta movimento deste tipo (${escapar(conta.nome || conta.codigo)}${conta.banco ? `, banco ${escapar(conta.banco)}` : ""}) não é de um banco com cobrança registrada pelo SAX Web. Bancos disponíveis por enquanto: ${escapar(nomes)}. Para usar, informe neste tipo a conta movimento do banco.`);
+        return indisponivel(`<i class="fas fa-info-circle mr-1"></i>A conta movimento deste tipo (${escapar(conta.nome || conta.codigo)}${conta.banco ? `, banco ${escapar(conta.banco)}` : ""}) não é de um banco com cobrança registrada pelo Maestria ERP. Bancos disponíveis por enquanto: ${escapar(nomes)}. Para usar, informe neste tipo a conta movimento do banco.`);
     }
     $("#cr_carregando, #cr_indisponivel").addClass("d-none");
     $("#cr_conteudo").removeClass("d-none");
@@ -222,7 +222,7 @@ async function gravar() {
     const ligou = r.dados.ativo && !(conv && conv.ativo);
     preencher(r.dados);
     carregarResumo();
-    toastr["success"](ligou ? "Cobrança pelo SAX Web ligada. Teste a conexão e ative o aviso de pagamento." : "Cobrança registrada gravada.", "Sucesso");
+    toastr["success"](ligou ? "Cobrança pelo Maestria ERP ligada. Teste a conexão e ative o aviso de pagamento." : "Cobrança registrada gravada.", "Sucesso");
 }
 
 function mostrarEtapas(res) {
@@ -251,7 +251,7 @@ async function ativarWebhook() {
     if (!r.ok) return avisarLista(r, "Não foi possível ativar o aviso de pagamento");
     Swal.fire({
         icon: "success", title: "Aviso de pagamento ativado",
-        html: `<p class="mb-2">O banco passa a avisar o SAX Web assim que um boleto for pago, e a baixa do título é antecipada.</p>${r.dados.url ? `<p class="small text-muted mb-1">Endereço cadastrado no banco:</p><code style="word-break:break-all">${escapar(r.dados.url)}</code>` : ""}${r.dados.situacao ? `<p class="small mt-2 mb-0">Situação no banco: <b>${escapar(r.dados.situacao)}</b></p>` : ""}`,
+        html: `<p class="mb-2">O banco passa a avisar o Maestria ERP assim que um boleto for pago, e a baixa do título é antecipada.</p>${r.dados.url ? `<p class="small text-muted mb-1">Endereço cadastrado no banco:</p><code style="word-break:break-all">${escapar(r.dados.url)}</code>` : ""}${r.dados.situacao ? `<p class="small mt-2 mb-0">Situação no banco: <b>${escapar(r.dados.situacao)}</b></p>` : ""}`,
     });
     await carregar();
 }
@@ -330,12 +330,12 @@ async function confirmarAtivo() {
     const automatico = $("#cr_registro").val() === "A";
     const r = await Swal.fire({
         icon: "question",
-        title: ligar ? "Ligar a cobrança pelo SAX Web?" : "Desligar a cobrança pelo SAX Web?",
+        title: ligar ? "Ligar a cobrança pelo Maestria ERP?" : "Desligar a cobrança pelo Maestria ERP?",
         html: ligar
-            ? `<div class="text-left"><p>Depois de gravar, o SAX Web registra, altera e baixa no banco os boletos deste tipo${automatico ? " — todo título novo, de qualquer rotina (faturamento, contratos, lançamento manual, SAX desktop), é registrado sozinho" : ""}.</p>
+            ? `<div class="text-left"><p>Depois de gravar, o Maestria ERP registra, altera e baixa no banco os boletos deste tipo${automatico ? " — todo título novo, de qualquer rotina (faturamento, contratos, lançamento manual, SAX desktop), é registrado sozinho" : ""}.</p>
                 <p class="mb-0"><b>O SAX desktop deixa de gerar boleto novo, arquivo de remessa e registro pela API para este tipo.</b> A 2ª via dos boletos continua funcionando nele.</p></div>`
-            : '<div class="text-left"><p>Os boletos já registrados continuam no banco e as baixas pelo banco continuam chegando até você conferir.</p><p class="mb-0">Títulos novos deste tipo deixam de ser registrados pelo SAX Web, e o SAX desktop volta a gerar boleto, remessa e registro para este tipo.</p></div>',
-        showCancelButton: true, confirmButtonText: ligar ? "Ligar" : "Desligar", cancelButtonText: "Cancelar", confirmButtonColor: "#375265",
+            : '<div class="text-left"><p>Os boletos já registrados continuam no banco e as baixas pelo banco continuam chegando até você conferir.</p><p class="mb-0">Títulos novos deste tipo deixam de ser registrados pelo Maestria ERP, e o SAX desktop volta a gerar boleto, remessa e registro para este tipo.</p></div>',
+        showCancelButton: true, confirmButtonText: ligar ? "Ligar" : "Desligar", cancelButtonText: "Cancelar", confirmButtonColor: "#1e1d3f",
     });
     if (!r.isConfirmed) $("#cr_ativo").prop("checked", !ligar);
     else toastr["info"]("Use \"Gravar cobrança registrada\" para confirmar.");

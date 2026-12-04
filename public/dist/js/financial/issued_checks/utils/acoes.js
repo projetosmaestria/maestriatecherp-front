@@ -127,7 +127,7 @@ async function descontar(codigo, aoConcluir) {
     });
     $m.on("click", "#ac_confirmar", async () => {
         if (pendentes($m) || buscasPendentes($m, [["ac_destino", "Conta de destino"]])) return;
-        const ok = await Swal.fire({ icon: "question", title: "Descontar este cheque?", html: `Saem <b>${moeda($m.find("#ac_valor").val())}</b> da conta ${escapar(c.conta_nome)} e entram em <b>${escapar($m.find("#ac_destino_texto").val())}</b>.`, showCancelButton: true, confirmButtonText: "Descontar", cancelButtonText: "Voltar", confirmButtonColor: "#375265" });
+        const ok = await Swal.fire({ icon: "question", title: "Descontar este cheque?", html: `Saem <b>${moeda($m.find("#ac_valor").val())}</b> da conta ${escapar(c.conta_nome)} e entram em <b>${escapar($m.find("#ac_destino_texto").val())}</b>.`, showCancelButton: true, confirmButtonText: "Descontar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f" });
         if (!ok.isConfirmed) return;
         const feito = await enviar($m, "POST", `/cheque_emitido/${c.codigo}/descontar`, {
             conta: valorCampo($m, "ac_destino"), valor: Number($m.find("#ac_valor").val()), centro: valorCampo($m, "ac_centro"), historico: $m.find("#ac_historico").val(),
@@ -344,7 +344,7 @@ function avisarBloqueados(r, titulo) {
     return Swal.fire({
         icon: "warning", title: itens.length > 1 ? titulo : "Não foi possível",
         html: itens.length > 1 ? `<ul class="text-left small">${itens.map((t) => `<li>${escapar(t)}</li>`).join("")}</ul>` : escapar(r.mensagem),
-        confirmButtonColor: "#758da6", confirmButtonText: "Entendi",
+        confirmButtonColor: "#06afa8", confirmButtonText: "Entendi",
     });
 }
 

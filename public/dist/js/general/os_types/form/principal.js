@@ -81,7 +81,7 @@ async function salvar(modo) {
     };
     if (!validar(d)) return;
     if (modo === "edit" && registro.exigir_status === "S" && d.exigir_status === "N" && registro.status.length) {
-        const ok = await Swal.fire({ icon: "question", title: "Desligar exigir status", text: "A lista de status deste tipo será apagada. As OS já abertas mantêm os status que receberam. Continuar?", showCancelButton: true, confirmButtonText: "Continuar", cancelButtonText: "Voltar", confirmButtonColor: "#375265" });
+        const ok = await Swal.fire({ icon: "question", title: "Desligar exigir status", text: "A lista de status deste tipo será apagada. As OS já abertas mantêm os status que receberam. Continuar?", showCancelButton: true, confirmButtonText: "Continuar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f" });
         if (!ok.isConfirmed) return;
     }
     const $b = $("#btn_salvar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Gravando...');

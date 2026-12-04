@@ -70,8 +70,8 @@
     font-size: .86rem;
 }
 .op-cartao:hover { border-color: var(--tn-borda-forte, #cfd8e2); }
-.op-cartao.selecionado { box-shadow: 0 0 0 2px var(--tn-principal, #375265); }
-.op-cartao.ativo { background: var(--tn-claro, #e8eef4); }
+.op-cartao.selecionado { box-shadow: 0 0 0 2px var(--tn-principal, #1e1d3f); }
+.op-cartao.ativo { background: var(--tn-claro, #e3f5f4); }
 .op-cartao.inicio-atrasado { border-left-color: #d39e00; }
 .op-cartao-topo { display: flex; align-items: center; gap: .4rem; margin-bottom: .25rem; }
 .op-cartao-topo input[type="checkbox"] { width: 1.1rem; height: 1.1rem; flex: 0 0 auto; }

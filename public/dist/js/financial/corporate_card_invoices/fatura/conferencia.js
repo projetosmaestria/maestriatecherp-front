@@ -60,7 +60,7 @@ export function criarConferencia({ getFatura, aoLancar }) {
         const f = getFatura();
         if (!dados || !dados.conferencia) {
             $c.html(`<p class="mb-1">Ainda não conferida. Baixe no site ou aplicativo do banco o arquivo da fatura (OFX ou CSV com data, descrição e valor) e importe aqui:
-                o SAX Web mostra o que bate, o que veio só no arquivo (anuidade, tarifa, IOF, estorno, compra que ninguém lançou) e o que está só no sistema.</p>
+                o Maestria ERP mostra o que bate, o que veio só no arquivo (anuidade, tarifa, IOF, estorno, compra que ninguém lançou) e o que está só no sistema.</p>
                 <p class="ajuda mb-0">O pagamento da fatura anterior que vem no arquivo é ignorado sozinho.</p>`);
             return;
         }

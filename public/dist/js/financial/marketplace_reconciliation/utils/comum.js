@@ -9,13 +9,13 @@ export const dataHoraBr = (v) => (v ? `${dataBr(v)} ${String(v).slice(11, 16)}`.
 export const SITUACOES = {
     CONCILIAVEL: { rotulo: "Conciliável", cor: "#16a34a" },
     DIFERENCA: { rotulo: "Diferença de valor", cor: "#d97706" },
-    SEM_PEDIDO: { rotulo: "Sem pedido no SAX", cor: "#dc2626" },
+    SEM_PEDIDO: { rotulo: "Sem pedido no Maestria ERP", cor: "#dc2626" },
     DEVOLVIDA: { rotulo: "Devolvida", cor: "#7c3aed" },
     DEVOLUCAO_PARCIAL: { rotulo: "Devolução parcial", cor: "#a855f7" },
     OUTROS: { rotulo: "Outros créditos/débitos", cor: "#0369a1" },
-    VERIFICAR: { rotulo: "Verificar no SAX", cor: "#b45309" },
+    VERIFICAR: { rotulo: "Verificar no Maestria ERP", cor: "#b45309" },
     JA_BAIXADA: { rotulo: "Já baixada", cor: "#6b7280" },
-    CONCILIADA: { rotulo: "Conciliada", cor: "#375265" },
+    CONCILIADA: { rotulo: "Conciliada", cor: "#1e1d3f" },
     IGNORADA: { rotulo: "Ignorada", cor: "#94a3b8" },
 };
 
@@ -42,5 +42,5 @@ export function avisarErro(r, titulo) {
     if (r && r.status === 403) html = r.mensagem;
     else if (erros && erros.length) html = `<div class="text-left small">${escapar(String(r.mensagem || "").split("<br>")[0])}<ul class="mb-0 mt-2">${erros.slice(0, 30).map((e) => `<li>${escapar(e)}</li>`).join("")}</ul></div>`;
     else html = escapar(String((r && r.mensagem) || "Não foi possível concluir agora. Tente novamente.").replace(/<br>/g, " "));
-    return Swal.fire({ icon: r && r.status === 403 ? "error" : "warning", title: r && r.status === 403 ? "Acesso Negado" : titulo, html, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+    return Swal.fire({ icon: r && r.status === 403 ? "error" : "warning", title: r && r.status === 403 ? "Acesso Negado" : titulo, html, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
 }

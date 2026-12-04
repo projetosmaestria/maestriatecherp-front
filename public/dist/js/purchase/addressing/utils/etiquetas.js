@@ -44,7 +44,7 @@ export async function abrirEtiquetasEnderecos({ codigos = [], filtros = null, de
     const lista = [...new Set((codigos || []).map(String).filter(Boolean))];
     if (!lista.length && !filtros) return toastr["info"]("Marque ao menos um endereço.");
     if (lista.length > LIMITE) {
-        return Swal.fire({ icon: "warning", title: "Muitos endereços", text: `Marque no máximo ${LIMITE} endereços por vez (${lista.length} marcados).`, confirmButtonColor: "#375265" });
+        return Swal.fire({ icon: "warning", title: "Muitos endereços", text: `Marque no máximo ${LIMITE} endereços por vez (${lista.length} marcados).`, confirmButtonColor: "#1e1d3f" });
     }
     $("#modal-etiquetas-enderecos").remove();
     $("body").append(htmlModal(descricao || (lista.length ? `${lista.length} endereço${lista.length === 1 ? "" : "s"}` : "Endereços dos filtros aplicados")));
@@ -60,7 +60,7 @@ export async function abrirEtiquetasEnderecos({ codigos = [], filtros = null, de
     }
     if (!modelos.length) {
         $m.modal("hide");
-        return Swal.fire({ icon: "info", title: "Sem modelo de etiqueta", html: "Não há modelo ativo de etiquetas de endereço do estoque. Cadastre ou reative em <b>Parâmetros &gt; Configurações de etiquetas</b>.", confirmButtonColor: "#375265" });
+        return Swal.fire({ icon: "info", title: "Sem modelo de etiqueta", html: "Não há modelo ativo de etiquetas de endereço do estoque. Cadastre ou reative em <b>Parâmetros &gt; Configurações de etiquetas</b>.", confirmButtonColor: "#1e1d3f" });
     }
     const inicial = modelos.find((x) => x.padrao === "S" && !x.filial) || modelos.find((x) => x.padrao === "S") || modelos[0];
 

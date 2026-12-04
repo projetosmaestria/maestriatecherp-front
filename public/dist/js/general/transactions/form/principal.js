@@ -106,7 +106,7 @@ function montarSecoes() {
         } else if (s.id === "custos") {
             const itens = daSecao.filter((c) => c.grupo === "itens_custo");
             corpo = daSecao.filter((c) => c.grupo !== "itens_custo").map(htmlCampo).join("")
-                + `<div class="col-12"><h3 class="h6 mt-2">Considerar no cálculo do custo médio</h3><p class="ajuda mt-0">Livres só no recálculo personalizado; nos automáticos o SAX marca conforme a opção, e (-) ICMS vale só no regime normal e (+) DIFAL só no Simples Nacional.</p></div>`
+                + `<div class="col-12"><h3 class="h6 mt-2">Considerar no cálculo do custo médio</h3><p class="ajuda mt-0">Livres só no recálculo personalizado; nos automáticos o Maestria ERP marca conforme a opção, e (-) ICMS vale só no regime normal e (+) DIFAL só no Simples Nacional.</p></div>`
                 + itens.map((c) => htmlCampo({ ...c, ajuda: "" }).replace("col-12 col-md-6 col-xl-4", "col-6 col-md-4 col-xl-3")).join("");
         } else if (s.id === "transferencia") {
             corpo = `<div class="col-12"><div class="form-group"><div class="custom-control custom-switch">

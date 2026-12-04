@@ -9,7 +9,7 @@ import { escapar, moeda } from "../../helpers/acoes_registro.js";
 /*
  * Venda e Faturamento > Vendas > Conhecimentos de Transporte Qive (TFrmPesquisaCTeQive do desktop): empresa com a
  * integração ativa, tipo (tomador ou não tomador), período de entrada na Qive (abre com os últimos 10 dias) e "Apenas
- * o CNPJ da empresa", como o desktop; busca nos conhecimentos consultados, situação no SAX, colunas, exportação e a
+ * o CNPJ da empresa", como o desktop; busca nos conhecimentos consultados, situação no Maestria ERP, colunas, exportação e a
  * prévia com a conferência do faturamento e o XML. O faturamento continua no SAX desktop.
  */
 
@@ -64,7 +64,7 @@ function montarOpcoes(salvo) {
 function mostrarResumo(r) {
     const hora = r.consultado_em ? new Date(r.consultado_em).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "";
     $("#resumo_filtros").text(`${r.total.toLocaleString("pt-BR")} conhecimento${r.total === 1 ? "" : "s"}`);
-    $("#info_consulta").text(`${r.total_qive.toLocaleString("pt-BR")} CT-e na Qive${hora ? `, consultado${r.total_qive === 1 ? "" : "s"} às ${hora}` : ""} · ${r.no_sax.toLocaleString("pt-BR")} já faturado${r.no_sax === 1 ? "" : "s"} no SAX`);
+    $("#info_consulta").text(`${r.total_qive.toLocaleString("pt-BR")} CT-e na Qive${hora ? `, consultado${r.total_qive === 1 ? "" : "s"} às ${hora}` : ""} · ${r.no_sax.toLocaleString("pt-BR")} já faturado${r.no_sax === 1 ? "" : "s"} no Maestria ERP`);
     $("#total_filtrados").text(moeda(r.total_valor));
     const avisos = [];
     if (r.truncado) avisos.push(`A Qive tem mais de ${tela.max_conhecimentos.toLocaleString("pt-BR")} conhecimentos neste período: a lista mostra os ${tela.max_conhecimentos.toLocaleString("pt-BR")} primeiros. Diminua o período para ver todos.`);

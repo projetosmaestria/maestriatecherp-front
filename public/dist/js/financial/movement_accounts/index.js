@@ -80,7 +80,7 @@ async function verificarOpenFinance() {
             try {
                 const formData = new FormData();
                 formData.append("documento", cnpj);
-                formData.append("produto", "SAX - OpenFinance");
+                formData.append("produto", "Maestria ERP - OpenFinance");
 
                 const response = await fetch("https://app.xkeysti.com.br/api/v1/login", {
                     method: "POST",
@@ -166,7 +166,7 @@ async function verificarOpenFinance() {
                 alertsHtml += `
                     <div class="alert alert-success alert-dismissible fade show shadow-sm mb-3" role="alert" style="border-left: 5px solid #28a745; background-color: #d4edda; color: #155724;">
                         <i class="fas fa-bullhorn mr-2"></i>
-                        <span>A Xkey está com novidade: agora você pode ter o Open Finance no seu sistema e ter um controle financeiro automatizado. <a href="javascript:void(0);" class="btn-open-webchat-alert alert-link font-weight-bold" style="color: #0f5132; text-decoration: underline;">Clique aqui para saber mais</a>.</span>
+                        <span>A MaestriaTech está com novidade: agora você pode ter o Open Finance no seu sistema e ter um controle financeiro automatizado. <a href="javascript:void(0);" class="btn-open-webchat-alert alert-link font-weight-bold" style="color: #0f5132; text-decoration: underline;">Clique aqui para saber mais</a>.</span>
                         <button type="button" class="close" data-dismiss="alert" aria-label="Close" style="color: #155724;">
                             <span aria-hidden="true">&times;</span>
                         </button>
@@ -272,7 +272,7 @@ function avisarBloqueados(bloqueados, mensagem, selecionados) {
         icon: "warning",
         title: "Conta movimento em uso",
         html,
-        confirmButtonColor: "#758da6",
+        confirmButtonColor: "#06afa8",
         confirmButtonText: "Entendi",
     });
 }

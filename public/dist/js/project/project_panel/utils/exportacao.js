@@ -52,7 +52,7 @@ async function escolherSecoes(secoes, d, formato) {
         showCancelButton: true,
         confirmButtonText: "Gerar",
         cancelButtonText: "Cancelar",
-        confirmButtonColor: "#375265",
+        confirmButtonColor: "#1e1d3f",
         focusConfirm: true,
         preConfirm: () => Array.from(document.querySelectorAll(".pp-exp-secao:checked")).map((el) => el.value),
     });

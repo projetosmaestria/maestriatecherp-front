@@ -87,16 +87,16 @@ $titulo = ['create' => 'Novo subgrupo', 'edit' => 'Editar subgrupo', 'view' => '
                 </div>
             </div>
 
-            <!-- Código no Xkey Marketplace: só aparece com a integração ligada -->
+            <!-- Código no MaestriaTech Marketplace: só aparece com a integração ligada -->
             <div class="card d-none" id="card_integracoes">
                 <div class="card-header"><h2 class="card-title">Integrações</h2></div>
                 <div class="card-body pb-1">
                     <div class="row">
                         <div class="col-12 col-md-6">
                             <div class="form-group">
-                                <label for="plug4market_id">Código no Xkey Marketplace</label>
+                                <label for="plug4market_id">Código no MaestriaTech Marketplace</label>
                                 <input type="text" class="form-control" id="plug4market_id" name="plug4market_id" maxlength="50" autocomplete="off" <?= $bloqueio ?>>
-                                <div class="ajuda">Categoria correspondente no Xkey Marketplace; altere só com a orientação do suporte.</div>
+                                <div class="ajuda">Categoria correspondente no MaestriaTech Marketplace; altere só com a orientação do suporte.</div>
                             </div>
                         </div>
                     </div>

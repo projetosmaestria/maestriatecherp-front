@@ -1,7 +1,7 @@
 import { avisarErroApi } from "./api/requisicao.js";
 
 /*
- * Etiquetas do SAX Web (api/docs/etiquetas/02_fase1_api.md): PDF gerado na API (/etiquetas/gerar, /previa,
+ * Etiquetas do Maestria ERP (api/docs/etiquetas/02_fase1_api.md): PDF gerado na API (/etiquetas/gerar, /previa,
  * /calibracao), aberto num modal com "Imprimir", "Baixar" e o aviso de imprimir em tamanho real (100%).
  *
  *   abrirGeracaoEtiquetas({ origem: "PEDIDO"|"FATURAMENTO"|"CAIXA", ids: [..], titulo, modeloId? })
@@ -65,7 +65,7 @@ export function avisarErroEtiquetas(r, titulo) {
         return Swal.fire({
             icon: "warning", title: titulo,
             html: itens.length > 1 ? `<ul class="text-left mb-0">${itens.map((p) => `<li>${escapar(p)}</li>`).join("")}</ul>` : `<p class="mb-0">${escapar(itens[0])}</p>`,
-            confirmButtonColor: "#375265",
+            confirmButtonColor: "#1e1d3f",
         });
     }
     return avisarErroApi(r, titulo);
@@ -205,7 +205,7 @@ export function htmlPosicoes(midia, posicao) {
         const usada = i + 1 < posicao;
         return `<button type="button" class="ge-pos" data-pos="${i + 1}" title="Começar na etiqueta ${i + 1}" aria-label="Começar na etiqueta ${i + 1}" aria-pressed="${i + 1 === posicao}"
             style="position:absolute;left:${x}px;top:${y}px;width:${midia.etiqueta.largura * escala}px;height:${midia.etiqueta.altura * escala}px;border:1px solid #8a9bb0;border-radius:2px;padding:0;font-size:9px;line-height:1;
-            background:${i + 1 === posicao ? "#375265" : usada ? "#e9ecef" : "#fff"};color:${i + 1 === posicao ? "#fff" : "#6c757d"}">${usada ? "×" : i + 1}</button>`;
+            background:${i + 1 === posicao ? "#1e1d3f" : usada ? "#e9ecef" : "#fff"};color:${i + 1 === posicao ? "#fff" : "#6c757d"}">${usada ? "×" : i + 1}</button>`;
     }).join("");
     return `
         <div class="form-group mb-2">
@@ -245,11 +245,11 @@ export async function abrirGeracaoEtiquetas({ origem, ids, titulo = null, modelo
     const emissoes = (rEmissoes.ok && rEmissoes.dados && rEmissoes.dados.data) || [];
     if (!documentos.length) {
         $m.modal("hide");
-        return Swal.fire({ icon: "warning", title: "Nada a imprimir", text: `Nenhum ${NOME_DOC[origem]} encontrado (ou de empresa não liberada para você).`, confirmButtonColor: "#375265" });
+        return Swal.fire({ icon: "warning", title: "Nada a imprimir", text: `Nenhum ${NOME_DOC[origem]} encontrado (ou de empresa não liberada para você).`, confirmButtonColor: "#1e1d3f" });
     }
     if (!modelos.length) {
         $m.modal("hide");
-        return Swal.fire({ icon: "info", title: "Sem modelo de etiqueta", html: `Não há modelo ativo de etiquetas de ${ORIGENS[origem]}. Cadastre em <b>Parâmetros &gt; Configurações de etiquetas</b>.`, confirmButtonColor: "#375265" });
+        return Swal.fire({ icon: "info", title: "Sem modelo de etiqueta", html: `Não há modelo ativo de etiquetas de ${ORIGENS[origem]}. Cadastre em <b>Parâmetros &gt; Configurações de etiquetas</b>.`, confirmButtonColor: "#1e1d3f" });
     }
     // Modelo inicial: o pedido, o padrão da empresa dos documentos, o padrão de todas ou o primeiro
     const filial = Number(documentos[0].filial) || 0;

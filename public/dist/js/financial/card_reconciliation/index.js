@@ -123,7 +123,7 @@ function htmlTabela() {
                     <th class="text-right">Bruto</th>
                     <th class="text-right">Taxa</th>
                     <th class="text-right">Líquido</th>
-                    <th>Lançamento no SAX</th>
+                    <th>Lançamento no Maestria ERP</th>
                     <th>Situação</th>
                 </tr>
             </thead>
@@ -195,7 +195,7 @@ function tabelaComparacao(i, l) {
     const igual = (a, b) => String(a ?? "").replace(/^0+(?=\d)/, "").toLowerCase() === String(b ?? "").replace(/^0+(?=\d)/, "").toLowerCase();
     return `
         <table class="table table-sm conc-comparacao mb-2">
-            <thead><tr><th></th><th>Conciliadora</th><th>SAX (lançamento ${l ? l.id : "—"})</th></tr></thead>
+            <thead><tr><th></th><th>Conciliadora</th><th>Maestria ERP (lançamento ${l ? l.id : "—"})</th></tr></thead>
             <tbody>
                 ${linhaComparacao("NSU", escapar(i.nsu || "—"), l ? escapar(l.nsu || "—") : "—", l && !igual(i.nsu, l.nsu))}
                 ${linhaComparacao("Autorização", escapar(i.autorizacao || "—"), l ? escapar(l.autorizacao || "—") : "—", l && !igual(i.autorizacao, l.autorizacao))}
@@ -238,18 +238,18 @@ function mostrarDetalhe(i) {
         }
     } else {
         if (i.motivo === "ajuste_adquirente") {
-            partes.push(`<p class="text-left small">Ajuste lançado pela adquirente${textoAjuste(i) ? ` (<b>${escapar(textoAjuste(i))}</b>)` : ""}, sem venda nem NSU: não há lançamento de cartão para conciliar. Costuma ser uma cobrança mensal por maquininha (cada resumo de venda é um registro diferente na Conciliadora). Lance-o como despesa na conta de cartão (conta a pagar já baixada e conciliada) ou, se ele corresponde a um lançamento do SAX, busque-o e faça o vínculo.</p>`);
+            partes.push(`<p class="text-left small">Ajuste lançado pela adquirente${textoAjuste(i) ? ` (<b>${escapar(textoAjuste(i))}</b>)` : ""}, sem venda nem NSU: não há lançamento de cartão para conciliar. Costuma ser uma cobrança mensal por maquininha (cada resumo de venda é um registro diferente na Conciliadora). Lance-o como despesa na conta de cartão (conta a pagar já baixada e conciliada) ou, se ele corresponde a um lançamento do Maestria ERP, busque-o e faça o vínculo.</p>`);
             partes.push(tabelaComparacao(i, null));
             acoes.push('<button type="button" class="btn btn-sm btn-primary conc-lancar-ajuste"><i class="fas fa-file-invoice-dollar mr-1"></i>Lançar como despesa</button>');
         } else if (i.motivo === "sem_lancamento" && i.pix) {
-            partes.push('<p class="text-left small">Nenhum lançamento de cartão desta empresa tem este valor bruto na data da venda nem na do pagamento do PIX (quando a Conciliadora informa o terminal, ele também precisa ser igual à autorização do lançamento; lançamentos já conciliados com outro pagamento não entram). Confira se a venda foi lançada no SAX, ou busque o lançamento e faça o vínculo.</p>');
+            partes.push('<p class="text-left small">Nenhum lançamento de cartão desta empresa tem este valor bruto na data da venda nem na do pagamento do PIX (quando a Conciliadora informa o terminal, ele também precisa ser igual à autorização do lançamento; lançamentos já conciliados com outro pagamento não entram). Confira se a venda foi lançada no Maestria ERP, ou busque o lançamento e faça o vínculo.</p>');
             partes.push(tabelaComparacao(i, null));
         } else if (i.motivo === "sem_lancamento") {
-            partes.push('<p class="text-left small">Nenhum lançamento de cartão desta empresa tem este NSU (ou, nos lançamentos sem NSU, esta autorização) com a mesma parcela. Confira se a venda foi lançada no SAX e se o NSU e a autorização foram digitados como no comprovante, ou busque o lançamento e faça o vínculo.</p>');
+            partes.push('<p class="text-left small">Nenhum lançamento de cartão desta empresa tem este NSU (ou, nos lançamentos sem NSU, esta autorização) com a mesma parcela. Confira se a venda foi lançada no Maestria ERP e se o NSU e a autorização foram digitados como no comprovante, ou busque o lançamento e faça o vínculo.</p>');
             partes.push(tabelaComparacao(i, null));
         } else if (i.motivo === "diferenca_valor") {
             const l = i.candidatos[0];
-            partes.push(`<p class="text-left small">Há um lançamento com o mesmo NSU e parcela, mas o valor bruto difere em <b>${reais(Math.abs(i.diferenca))}</b>, acima da margem aceita na integração. Confira o valor lançado no SAX. Se ele estiver certo, vincule para aceitar a diferença.</p>`);
+            partes.push(`<p class="text-left small">Há um lançamento com o mesmo NSU e parcela, mas o valor bruto difere em <b>${reais(Math.abs(i.diferenca))}</b>, acima da margem aceita na integração. Confira o valor lançado no Maestria ERP. Se ele estiver certo, vincule para aceitar a diferença.</p>`);
             partes.push(tabelaComparacao(i, l));
             if (!l.baixado) acoes.push(`<button type="button" class="btn btn-sm btn-primary conc-vincular" data-mov="${l.id}"><i class="fas fa-check mr-1"></i>Aceitar a diferença e vincular</button>`);
             else partes.push('<p class="text-left small">Esse lançamento já está baixado e não pode receber este pagamento. Se a venda foi lançada com outro NSU, use "Buscar outro lançamento".</p>');
@@ -265,7 +265,7 @@ function mostrarDetalhe(i) {
         title: `<span class="conc-selo" style="background:${g.cor};font-size:.9rem">${g.rotulo}</span>`,
         html: totais + partes.join("") + blocoAcoes + `<p class="text-muted small text-left mb-0">ID na Conciliadora: ${escapar(i.id)}${i.id_pagamento ? ` · pagamento ${escapar(i.id_pagamento)}` : ""}${i.resumo_venda ? ` · resumo de venda ${escapar(i.resumo_venda)}` : ""}</p>`,
         width: 760,
-        confirmButtonColor: "#758da6",
+        confirmButtonColor: "#06afa8",
         confirmButtonText: "Fechar",
         didOpen: (janela) => {
             $(janela).on("click", ".conc-vincular", function () { vincular(i, Number($(this).data("mov"))); });
@@ -385,7 +385,7 @@ async function conciliarSelecionados() {
         }
         return avisarErroApi(r, "Não foi possível conciliar");
     }
-    await Swal.fire({ icon: "success", title: "Conciliação gravada", text: r.mensagem, confirmButtonColor: "#758da6" });
+    await Swal.fire({ icon: "success", title: "Conciliação gravada", text: r.mensagem, confirmButtonColor: "#06afa8" });
     consultar(true);
 }
 
@@ -395,7 +395,7 @@ const podeLancarAjuste = (i) => i && i.grupo === "ajustes" && !i.despesa;
 
 function semPermissaoLancar() {
     const aviso = $(".tela").attr("data-aviso-lancar");
-    if (aviso) Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+    if (aviso) Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
     return !!aviso;
 }
 
@@ -418,7 +418,7 @@ async function lancarAjustes(lista) {
     if (!rc.ok) return avisarErroApi(rc, "Não foi possível listar as contas de cartão");
     const contas = rc.dados.data || [];
     if (!contas.length) {
-        return Swal.fire({ icon: "warning", title: "Nenhuma conta de cartão", text: "Nenhuma conta movimento ativa desta empresa tem cartões cadastrados.", confirmButtonColor: "#758da6" });
+        return Swal.fire({ icon: "warning", title: "Nenhuma conta de cartão", text: "Nenhuma conta movimento ativa desta empresa tem cartões cadastrados.", confirmButtonColor: "#06afa8" });
     }
     const total = aptos.reduce((t, i) => t + Math.abs(Number(i.valor_bruto) || 0), 0);
     const porId = new Map(contas.map((c) => [String(c.id), c]));
@@ -438,7 +438,7 @@ async function lancarAjustes(lista) {
         showCancelButton: true,
         confirmButtonText: "Lançar despesa",
         cancelButtonText: "Voltar",
-        confirmButtonColor: "#375265",
+        confirmButtonColor: "#1e1d3f",
         width: 600,
         didOpen: (janela) => {
             const mostrar = () => {
@@ -459,13 +459,13 @@ async function lancarAjustes(lista) {
     if (!r.ok) {
         if (r.status === 409 || r.status === 422) {
             const conta = r.dados && r.dados.configurar ? `<p class="small mb-0"><a href="${base()}/financial/movement_accounts/edit/${r.dados.conta}#conciliadora" target="_blank">Configurar a conta ${r.dados.conta}</a></p>` : "";
-            await Swal.fire({ icon: "warning", title: "Nenhum ajuste foi lançado", html: `<p>${escapar(r.mensagem)}</p>${conta}`, confirmButtonColor: "#758da6" });
+            await Swal.fire({ icon: "warning", title: "Nenhum ajuste foi lançado", html: `<p>${escapar(r.mensagem)}</p>${conta}`, confirmButtonColor: "#06afa8" });
             if (r.status === 409) consultar(true);
             return;
         }
         return avisarErroApi(r, "Não foi possível lançar os ajustes");
     }
-    await Swal.fire({ icon: "success", title: "Despesas lançadas", text: r.mensagem, confirmButtonColor: "#758da6" });
+    await Swal.fire({ icon: "success", title: "Despesas lançadas", text: r.mensagem, confirmButtonColor: "#06afa8" });
     consultar(true);
 }
 
@@ -492,7 +492,7 @@ async function abrirConciliacoes() {
             ? `<p class="small text-left text-muted mb-2">Lotes gravados nesta empresa (na web ou no SAX desktop), dos mais recentes para os mais antigos.</p><ul class="list-unstyled mb-0" style="max-height:60vh;overflow:auto">${linhas.join("")}</ul>`
             : '<p class="text-muted mb-0">Nenhuma conciliação gravada para esta empresa.</p>',
         width: 760,
-        confirmButtonColor: "#758da6",
+        confirmButtonColor: "#06afa8",
         confirmButtonText: "Fechar",
         didOpen: (janela) => {
             $(janela).on("click", ".conc-lote-itens", function () { verItensLote(Number($(this).data("lote"))); });
@@ -513,7 +513,7 @@ async function verItensLote(lote) {
                 Despesa ${reais(i.valor_despesa)} em ${data(i.data_pagamento)} · conta ${i.conta_id} - ${escapar(i.conta)} · conta a pagar ${i.ct_pagar}
                 ${i.titulo_existe ? "" : ' <span class="badge badge-secondary">excluída</span>'} <span class="text-muted">· Conciliadora ${escapar(i.registro)}</span></li>`).join("")}</ul>`,
             width: 760,
-            confirmButtonColor: "#758da6",
+            confirmButtonColor: "#06afa8",
             confirmButtonText: "Voltar",
         });
         return abrirConciliacoes();
@@ -525,7 +525,7 @@ async function verItensLote(lote) {
             Bruto ${reais(i.valor_bruto)} · líquido ${reais(i.valor_liquido)} · taxa ${moeda(i.taxa)}%${i.valor_antecipacao ? ` · antecipação ${reais(i.valor_antecipacao)}` : ""}
             ${i.baixado ? "" : ' <span class="badge badge-secondary">não baixado</span>'} <span class="text-muted">· Conciliadora ${escapar(i.registro)}</span></li>`).join("")}</ul>`,
         width: 760,
-        confirmButtonColor: "#758da6",
+        confirmButtonColor: "#06afa8",
         confirmButtonText: "Voltar",
     });
     abrirConciliacoes();
@@ -534,7 +534,7 @@ async function verItensLote(lote) {
 async function estornarLote(lote, tipo) {
     const aviso = $(".tela").attr("data-aviso-estornar");
     if (aviso) {
-        return Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+        return Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
     }
     const ok = await Swal.fire({
         icon: "warning",
@@ -550,7 +550,7 @@ async function estornarLote(lote, tipo) {
     if (!ok.isConfirmed) return abrirConciliacoes();
     const r = await api_requisicao("POST", `/conciliacao_cartao/conciliacoes/${lote}/estornar`);
     if (!r.ok) return avisarErroApi(r, "Não foi possível estornar");
-    await Swal.fire({ icon: "success", title: "Estorno gravado", text: r.mensagem, confirmButtonColor: "#758da6" });
+    await Swal.fire({ icon: "success", title: "Estorno gravado", text: r.mensagem, confirmButtonColor: "#06afa8" });
     if (previa) consultar(true);
 }
 
@@ -590,7 +590,7 @@ function mostrarGrupos() {
         avisos.push(`<i class="fas fa-exclamation-triangle mr-1"></i><b>${r.prontos.com_pendencia}</b> pagamento(s) pronto(s) têm pendência que impedirá a baixa (título sem plano financeiro ou conta movimento sem as contas da taxa/antecipação). Clique no pagamento para ver o que falta.`);
     }
     if (r.atencao.quantidade) {
-        avisos.push(`<i class="fas fa-info-circle mr-1"></i><b>${r.atencao.quantidade}</b> pagamento(s) com lançamento parecido no SAX (valor diferente ou mais de um possível) estão em "Atenção".`);
+        avisos.push(`<i class="fas fa-info-circle mr-1"></i><b>${r.atencao.quantidade}</b> pagamento(s) com lançamento parecido no Maestria ERP (valor diferente ou mais de um possível) estão em "Atenção".`);
     }
     $("#aviso_previa").toggleClass("d-none", !avisos.length).html(avisos.join("<br>"));
 }

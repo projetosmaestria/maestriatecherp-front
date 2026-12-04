@@ -91,7 +91,7 @@ async function trocarEmpresa() {
     const ok = await Swal.fire({
         icon: "question", title: "Trocar a empresa",
         text: `${fora.length} transação(ões) da lista são de outra empresa e saem da meta. Continuar?`,
-        showCancelButton: true, confirmButtonText: "Trocar", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+        showCancelButton: true, confirmButtonText: "Trocar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f",
     });
     if (!ok.isConfirmed) { $("#filial").val($("#filial").data("anterior")); return; }
     estado.transacoes = estado.transacoes.filter((x) => Number(x.filial) === filial);
@@ -188,7 +188,7 @@ async function salvar(modo) {
         if (r.status === 409 && r.dados && r.dados.conflito) {
             const ok = await Swal.fire({
                 icon: "warning", title: "Período já tem meta", text: r.mensagem || r.dados.message,
-                showCancelButton: true, confirmButtonText: "Ver a outra meta", cancelButtonText: "Voltar e ajustar", confirmButtonColor: "#375265",
+                showCancelButton: true, confirmButtonText: "Ver a outra meta", cancelButtonText: "Voltar e ajustar", confirmButtonColor: "#1e1d3f",
             });
             if (ok.isConfirmed) window.open(`${base()}/general/sales_goals/view/${r.dados.conflito}`, "_blank");
             $("#data_inicial, #data_final").addClass("is-invalid");
@@ -209,7 +209,7 @@ function copiarDeOutra() {
         item: (r) => ({ codigo: r.codigo, titulo: r.descricao || "(sem descrição)", subtitulo: `${r.periodo.texto} · ${r.texto_empresa}${r.ativo === "N" ? " · inativa" : ""}` }),
         aoSelecionar: async (r) => {
             if (alterado) {
-                const ok = await Swal.fire({ icon: "question", title: "Copiar de outra meta", text: "O que você já preencheu será substituído. Continuar?", showCancelButton: true, confirmButtonText: "Copiar", cancelButtonText: "Voltar", confirmButtonColor: "#375265" });
+                const ok = await Swal.fire({ icon: "question", title: "Copiar de outra meta", text: "O que você já preencheu será substituído. Continuar?", showCancelButton: true, confirmButtonText: "Copiar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f" });
                 if (!ok.isConfirmed) return;
             }
             alterado = false;

@@ -252,9 +252,9 @@ class Grades extends BaseController
 
     private const ESTILOS_COMPOSICAO = '
         .grade-bloco { margin-bottom: 10px; page-break-inside: avoid; }
-        .grade-bloco h3 { font-size: 10px; margin: 0 0 3px; padding: 4px 6px; background: #eef2f6; border-left: 3px solid #375265; }
+        .grade-bloco h3 { font-size: 10px; margin: 0 0 3px; padding: 4px 6px; background: #eef2f6; border-left: 3px solid #1e1d3f; }
         .grade-bloco h3 small { font-weight: normal; color: #555; }
-        .grade-bloco h4 { font-size: 8.5px; margin: 4px 0 2px; color: #375265; }
+        .grade-bloco h4 { font-size: 8.5px; margin: 4px 0 2px; color: #1e1d3f; }
         .grade-bloco table { width: 100%; border-collapse: collapse; margin-bottom: 2px; }
         .grade-bloco th { font-size: 7.5px; text-align: left; border-bottom: 1px solid #999; padding: 2px 4px; }
         .grade-bloco td { font-size: 8px; border-bottom: 1px solid #e3e3e3; padding: 2px 4px; }

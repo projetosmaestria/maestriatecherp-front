@@ -6,7 +6,7 @@ import { escapar } from "../utils/listagem.js";
 /*
  * Modelo de carta de cobrança (criar, editar e visualizar), como o SAX desktop (u_cadastroConfiguracaoCartaCobranca.pas):
  *   - e-mail (HTML) e WhatsApp texto: o texto com as variáveis da carta (»C1[000]...), inseridas pelos botões do painel;
- *   - WhatsApp oficial e modelo de mensagem: o modelo aprovado e o canal buscados no XKEYchat da empresa (API
+ *   - WhatsApp oficial e modelo de mensagem: o modelo aprovado e o canal buscados no MaestriaTech Chat da empresa (API
  *     /modelo_carta/xkeychat), o valor de cada variável do modelo e o anexo (boleto);
  *   - prévia com um título fictício montada pela API (o mesmo motor do envio).
  *   - situação (interruptor "Modelo ativo"): o inativo some da escolha nas regras e no envio de cobranças.
@@ -16,9 +16,9 @@ import { escapar } from "../utils/listagem.js";
 const FORMATOS_MODELO = ["WHATSAPP_OFICIAL", "WHATSAPP_MODELO_MENSAGEM"];
 const AJUDA_FORMATO = {
     EMAIL_HTML: "Carta enviada por e-mail. O texto é HTML (pode ter tabelas, cores e imagens por endereço).",
-    WHATSAPP_TEXT: "Mensagem de texto pelo XKEYchat. Sem modelo aprovado, o WhatsApp só entrega se o cliente falou com a empresa nas últimas 24 horas.",
-    WHATSAPP_OFICIAL: "Modelo aprovado no WhatsApp oficial (canal da API oficial do XKEYchat). Entrega a qualquer hora e pode levar o boleto.",
-    WHATSAPP_MODELO_MENSAGEM: "Modelo de mensagem de um canal não oficial do XKEYchat.",
+    WHATSAPP_TEXT: "Mensagem de texto pelo MaestriaTech Chat. Sem modelo aprovado, o WhatsApp só entrega se o cliente falou com a empresa nas últimas 24 horas.",
+    WHATSAPP_OFICIAL: "Modelo aprovado no WhatsApp oficial (canal da API oficial do MaestriaTech Chat). Entrega a qualquer hora e pode levar o boleto.",
+    WHATSAPP_MODELO_MENSAGEM: "Modelo de mensagem de um canal não oficial do MaestriaTech Chat.",
 };
 const AJUDA_TEXTO = {
     EMAIL_HTML: "HTML do e-mail. As variáveis viram os dados do título no envio (os valores entram sem formatação HTML). Sem emojis: o SAX desktop não guarda esses caracteres.",
@@ -74,7 +74,7 @@ function inserirVariavel(codigo, laco) {
     $(campo).trigger("input");
 }
 
-// --------------------------------------------------------------------------------------------- XKEYchat
+// --------------------------------------------------------------------------------------------- MaestriaTech Chat
 
 function modeloEscolhido() {
     return xk.modelos.find((m) => m.id === $("#template_id").val()) || null;
@@ -86,31 +86,31 @@ function aviso(texto, tipo = "info") {
     $a.removeClass("d-none alert-info alert-warning").addClass(`alert-${tipo}`).text(texto);
 }
 
-/** Busca canais e modelos aprovados do XKEYchat da empresa (uma vez por empresa + formato, ou ao pedir de novo). */
+/** Busca canais e modelos aprovados do MaestriaTech Chat da empresa (uma vez por empresa + formato, ou ao pedir de novo). */
 async function carregarXkeychat(forcar = false) {
     const filial = $("#filial").val();
     const chave = `${filial}|${formato()}`;
-    if (!filial) { aviso("Escolha a empresa para buscar os modelos aprovados no XKEYchat dela."); preencherModelos(); return; }
+    if (!filial) { aviso("Escolha a empresa para buscar os modelos aprovados no MaestriaTech Chat dela."); preencherModelos(); return; }
     if (!forcar && xk.carregado === chave) return;
-    aviso("Buscando os modelos no XKEYchat…");
+    aviso("Buscando os modelos no MaestriaTech Chat…");
     const r = await api_requisicao("GET", `/modelo_carta/xkeychat?filial=${encodeURIComponent(filial)}&formato=${encodeURIComponent(formato())}`);
     xk = { ativo: false, canais: [], modelos: [], carregado: chave };
-    if (!r.ok) aviso(r.mensagem || "Não foi possível consultar o XKEYchat agora. O modelo já escolhido continua valendo.", "warning");
-    else if (!r.dados.ativo) aviso(r.dados.message || "O XKEYchat não está ativo para esta empresa.", "warning");
+    if (!r.ok) aviso(r.mensagem || "Não foi possível consultar o MaestriaTech Chat agora. O modelo já escolhido continua valendo.", "warning");
+    else if (!r.dados.ativo) aviso(r.dados.message || "O MaestriaTech Chat não está ativo para esta empresa.", "warning");
     else {
         xk = { ativo: true, canais: r.dados.canais || [], modelos: r.dados.modelos || [], carregado: chave };
-        aviso(xk.modelos.length ? "" : "Nenhum modelo aprovado ativo no XKEYchat para este formato (confira o canal e a aprovação do modelo no XKEYchat).", "warning");
+        aviso(xk.modelos.length ? "" : "Nenhum modelo aprovado ativo no MaestriaTech Chat para este formato (confira o canal e a aprovação do modelo no MaestriaTech Chat).", "warning");
     }
     preencherModelos();
 }
 
-/** Opções de modelo e de canal; o modelo/canal gravado que não veio do XKEYchat continua na lista. */
+/** Opções de modelo e de canal; o modelo/canal gravado que não veio do MaestriaTech Chat continua na lista. */
 function preencherModelos() {
     const atual = { id: $("#template_id").val() || (original && original.template_id) || "", nome: (original && original.template_nome) || "" };
     const canalAtual = $("#canal_id").val() || (original && original.canal_id) || "";
     const opcoes = xk.modelos.map((m) => `<option value="${escapar(m.id)}">${escapar(m.nome)}${m.situacao && m.situacao !== "APPROVED" ? ` (${escapar(m.situacao)})` : ""}</option>`);
     if (atual.id && !xk.modelos.some((m) => m.id === atual.id)) {
-        opcoes.unshift(`<option value="${escapar(atual.id)}">${escapar(atual.nome || atual.id)}${xk.ativo ? " (não encontrado no XKEYchat)" : ""}</option>`);
+        opcoes.unshift(`<option value="${escapar(atual.id)}">${escapar(atual.nome || atual.id)}${xk.ativo ? " (não encontrado no MaestriaTech Chat)" : ""}</option>`);
     }
     $("#template_id").html(`<option value="">Escolha o modelo aprovado</option>${opcoes.join("")}`).val(atual.id);
     const canais = xk.canais.map((c) => `<option value="${escapar(c.id)}">${escapar(c.nome)}${c.telefone ? ` · ${escapar(c.telefone)}` : ""}</option>`);
@@ -122,7 +122,7 @@ function preencherModelos() {
 /** Texto do modelo, anexos aceitos e as variáveis (mantendo os valores já preenchidos). */
 function mostrarModelo(escolhaNova) {
     const m = modeloEscolhido();
-    $("#template_texto").text(m ? (m.texto || "(modelo sem texto)") : ($("#template_id").val() ? "Texto disponível quando o XKEYchat responder." : "—"));
+    $("#template_texto").text(m ? (m.texto || "(modelo sem texto)") : ($("#template_id").val() ? "Texto disponível quando o MaestriaTech Chat responder." : "—"));
     if (escolhaNova && m && m.canal) $("#canal_id").val(m.canal);
     // Anexo pelo tipo de arquivo do modelo, como o desktop (localizaTemplate): sem tipo → sem anexo ou boleto; documento → boleto
     const tipo = String((m && m.tipo_arquivo) || "").toUpperCase();
@@ -200,7 +200,7 @@ async function atualizarPrevia() {
         return;
     }
     if (ehModelo() && !m) {
-        $("#previa").html('<span class="text-muted">A prévia do modelo aprovado precisa do texto dele no XKEYchat.</span>');
+        $("#previa").html('<span class="text-muted">A prévia do modelo aprovado precisa do texto dele no MaestriaTech Chat.</span>');
         return;
     }
     let r;
@@ -238,7 +238,7 @@ function validar() {
     if (!d.descricao) marcar("#descricao", "Descrição");
     if (!d.filial) marcar("#filial", "Empresa");
     if (ehModelo()) {
-        if (!d.template_id) marcar("#template_id", "Modelo aprovado do XKEYchat");
+        if (!d.template_id) marcar("#template_id", "Modelo aprovado do MaestriaTech Chat");
         $("#tabela_variaveis input").each(function () { if (!$(this).val().trim()) marcar(this, `Valor da variável ${$(this).data("id")}`); });
     } else {
         if (!d.texto.trim()) marcar("#texto", d.formato === "EMAIL_HTML" ? "HTML do e-mail" : "Texto da mensagem");
@@ -256,7 +256,7 @@ async function confirmarEmUso(d) {
     if (!original || !original.regras || d.formato === original.formato) return true;
     const r = await Swal.fire({
         icon: "warning", title: "Modelo em uso",
-        text: `Este modelo está em ${original.regras} regra(s) de cobrança automática. Mudar o formato muda como essas regras enviam (e-mail fica com o SAX desktop; WhatsApp, com o SAX Web). Continuar?`,
+        text: `Este modelo está em ${original.regras} regra(s) de cobrança automática. Mudar o formato muda como essas regras enviam (e-mail fica com o SAX desktop; WhatsApp, com o Maestria ERP). Continuar?`,
         showCancelButton: true, confirmButtonText: "Salvar mesmo assim", cancelButtonText: "Revisar",
     });
     return r.isConfirmed;

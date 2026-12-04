@@ -5,7 +5,7 @@ import { avisoPermissao } from "../../helpers/permissao.js";
  * Loja de integrações (Parâmetros e Configurações > Parâmetros > Loja de integrações).
  * Catálogo da API: GET /integracoes/catalogo?empresa=; ativar/desativar: POST/DELETE /integracoes/:chave/empresa/:id.
  * Ativar só registra a integração para a empresa (aparece no menu Integrações); ligar é na tela de cada uma.
- * Integrações ainda não refeitas no SAX Web só avisam onde ficam no SAX desktop.
+ * Integrações ainda não refeitas no Maestria ERP só avisam onde ficam no SAX desktop.
  */
 
 const CHAVE_FILTROS = "loja_integracoes_filtros";
@@ -57,7 +57,7 @@ function selos(i) {
     if (i.ligada) s.push('<span class="badge badge-outline-success border border-success text-success">Ligada</span>');
     if (i.web === "a_refatorar") s.push('<span class="badge badge-warning">A refatorar</span>');
     if (i.web === "descontinuada") s.push('<span class="badge badge-secondary">Descontinuada</span>');
-    if (i.web === "refeita" && !i.ativada) s.push('<span class="badge badge-primary">Disponível no SAX Web</span>');
+    if (i.web === "refeita" && !i.ativada) s.push('<span class="badge badge-primary">Disponível no Maestria ERP</span>');
     return s.join("");
 }
 
@@ -75,7 +75,7 @@ function botoes(i) {
             principal = `<button type="button" class="btn btn-success btn-sm btn-principal btn-ativar" ${dataI}${atrBloqueio}><i class="fas fa-plus mr-1"></i> Ativar</button>`;
         }
     } else if (i.web === "descontinuada") {
-        // Versão antiga (ex.: XKEYchat v1/V2): sem ativar; o aviso diz para qual passar
+        // Versão antiga (ex.: MaestriaTech Chat v1/V2): sem ativar; o aviso diz para qual passar
         principal = `<button type="button" class="btn btn-outline-secondary btn-sm btn-principal btn-desktop" ${dataI}><i class="fas fa-info-circle mr-1"></i> Saiba mais</button>`;
         if (i.registrada && !i.ligada) menu = `<a class="dropdown-item text-danger btn-desativar" href="#" ${dataI}${atrBloqueio}><i class="fas fa-power-off mr-2"></i>Desativar nesta empresa</a>`;
     } else if (i.web === "a_refatorar") {
@@ -156,11 +156,11 @@ function filtrar() {
 const integracao = (chave) => dados.blocos.flatMap((b) => b.itens).find((i) => i.chave === chave);
 
 function avisoDesktop(i) {
-    const texto = i.aviso || `Esta integração ainda é configurada no SAX desktop (${i.caminho_desktop}) e será refeita no SAX Web em breve.`;
+    const texto = i.aviso || `Esta integração ainda é configurada no SAX desktop (${i.caminho_desktop}) e será refeita no Maestria ERP em breve.`;
     Swal.fire({
         icon: "info", title: i.nome,
         html: `<p class="mb-2">${escapar(texto)}</p>${i.ativada ? `<p class="small text-muted mb-0">${i.ligada ? "Ela já está ligada para esta empresa no SAX desktop." : "Ela está ativada para esta empresa."}</p>` : ""}`,
-        confirmButtonText: "Entendi", confirmButtonColor: "#758da6",
+        confirmButtonText: "Entendi", confirmButtonColor: "#06afa8",
     });
 }
 
@@ -170,10 +170,10 @@ function saibaMais(i) {
         ? `Depois de ativada, a ${escapar(i.nome)} aparece no menu <b>Integrações</b>, onde você liga e configura a integração para cada empresa.`
         : i.tela ? `Fica configurada em <b>${escapar(i.local)}</b> e vale ${i.nivel === "conta" ? "por conta ou tipo de recebimento" : "para todas as empresas"}.`
             : escapar(i.caminho_desktop || "");
-    Swal.fire({ icon: "info", title: i.nome, html: `<p class="mb-2">${escapar(i.descricao)}</p><p class="mb-0 small">${onde}</p>`, confirmButtonText: "Entendi", confirmButtonColor: "#758da6" });
+    Swal.fire({ icon: "info", title: i.nome, html: `<p class="mb-2">${escapar(i.descricao)}</p><p class="mb-0 small">${onde}</p>`, confirmButtonText: "Entendi", confirmButtonColor: "#06afa8" });
 }
 
-/** Esquece o cache do menu "Integrações" na sessão do SAX Web. */
+/** Esquece o cache do menu "Integrações" na sessão do Maestria ERP. */
 async function renovarMenu() {
     try { await fetch(`${base()}/param/integracoes/menu/renovar`, { method: "POST", credentials: "same-origin" }); } catch (e) { /* o menu se renova em 10 minutos */ }
 }
@@ -224,7 +224,7 @@ async function carregar(empresa) {
     $sel.val(String(dados.empresa.codigo));
     $("#grupo_empresa").toggleClass("d-none", dados.empresas.length < 2);
     $("#aviso_preparo").toggleClass("d-none", dados.preparada).text(dados.preparada ? ""
-        : "A loja ainda não foi preparada no banco desta empresa: dá para consultar, mas ativar fica disponível depois que o suporte da Xkey aplicar a atualização do banco.");
+        : "A loja ainda não foi preparada no banco desta empresa: dá para consultar, mas ativar fica disponível depois que o suporte da MaestriaTech aplicar a atualização do banco.");
     if (history.replaceState) history.replaceState(null, "", `${base()}/param/integracoes/loja/${dados.empresa.codigo}`);
     desenhar();
 }
@@ -274,9 +274,9 @@ $(function () {
         Swal.fire({
             icon: "info", title: $(this).data("nome"),
             html: liberado
-                ? "Este recurso exclusivo está <b>liberado pela Xkey</b> para a sua empresa e já aparece no menu."
-                : "Este é um recurso feito sob medida. Para saber se ele atende a sua empresa, fale com o comercial ou o suporte da Xkey.",
-            confirmButtonText: "Entendi", confirmButtonColor: "#758da6",
+                ? "Este recurso exclusivo está <b>liberado pela MaestriaTech</b> para a sua empresa e já aparece no menu."
+                : "Este é um recurso feito sob medida. Para saber se ele atende a sua empresa, fale com o comercial ou o suporte da MaestriaTech.",
+            confirmButtonText: "Entendi", confirmButtonColor: "#06afa8",
         });
     });
 

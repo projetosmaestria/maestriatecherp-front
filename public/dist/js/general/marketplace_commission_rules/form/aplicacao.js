@@ -192,7 +192,7 @@ function adicionarItem(dim) {
 async function trocarLista(dim, nova) {
     const a = estado[dim.chave];
     if (a.itens.length) {
-        const ok = await Swal.fire({ icon: "question", title: "Trocar a lista", text: `Os ${a.itens.length} item(ns) da lista atual saem. Continuar?`, showCancelButton: true, confirmButtonText: "Trocar", cancelButtonText: "Voltar", confirmButtonColor: "#375265" });
+        const ok = await Swal.fire({ icon: "question", title: "Trocar a lista", text: `Os ${a.itens.length} item(ns) da lista atual saem. Continuar?`, showCancelButton: true, confirmButtonText: "Trocar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f" });
         if (!ok.isConfirmed) { $(`#dim_lista_${dim.chave}`).val(a.lista); return; }
     }
     a.lista = nova;

@@ -1,7 +1,7 @@
 /*
- * Visual das telas do SAX Web (padrão desde 01/11/2026), no padrão aprovado das telas iniciais
+ * Visual das telas do Maestria ERP (padrão desde 01/11/2026), no padrão aprovado das telas iniciais
  * (telas_iniciais.css / vendas_home_nova.css): Poppins, cards de 12px com borda fina e sombra suave, botão principal
- * cheio em azul petróleo #375265, secundários com contorno fino, seletores segmentados e foco visível.
+ * cheio em azul petróleo #1e1d3f, secundários com contorno fino, seletores segmentados e foco visível.
  *
  * Carregado por templates/admin_template.php em todas as páginas, depois de telas.css, com a classe tela-nova no
  * <body>. Trabalha sobre a marcação padrão de telas.css (.tela, .tela-cabecalho, .tela-filtros, .grid-padrao,
@@ -21,11 +21,11 @@
  * dentro de .btn-group e .input-group.
  */
 body.tela-nova {
-    --tn-escuro: #2b3a4a;
-    --tn-principal: #375265;
-    --tn-principal-hover: #2e4556;
-    --tn-medio: #758da6;
-    --tn-claro: #e8eef4;
+    --tn-escuro: #1e1d3f;
+    --tn-principal: #1e1d3f;
+    --tn-principal-hover: #2d2a5a;
+    --tn-medio: #06afa8;
+    --tn-claro: #e3f5f4;
     --tn-fundo: #f4f6f8;
     --tn-cartao: #ffffff;
     --tn-borda: #e3e8ee;
@@ -41,7 +41,7 @@ body.tela-nova {
     --tn-altura: 2.5rem; /* 40px no tamanho Normal; acompanha o tamanho das letras do usuário */
     --tn-sombra: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .04);
     --tn-sombra-flutuante: 0 8px 24px rgba(16, 24, 40, .12);
-    --tn-foco: 0 0 0 3px rgba(29, 111, 184, .30);
+    --tn-foco: 0 0 0 3px rgba(6, 175, 168, .30);
     --tn-fonte: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
@@ -153,7 +153,7 @@ body.tela-nova .modal .custom-select {
 :where(body.tela-nova) :is(.tela, .modal) .custom-select:not([multiple]):not(.custom-select-sm):not(:where(.input-group-sm, .input-group-lg) > *) { height: var(--tn-altura); }
 :where(body.tela-nova) .form-control, :where(body.tela-nova) .custom-select { border-radius: var(--tn-raio-campo); }
 :where(body.tela-nova) .form-control-sm { border-radius: 8px; }
-body.tela-nova .form-control:focus, body.tela-nova .custom-select:focus { border-color: #1d6fb8; box-shadow: var(--tn-foco); }
+body.tela-nova .form-control:focus, body.tela-nova .custom-select:focus { border-color: #06918b; box-shadow: var(--tn-foco); }
 body.tela-nova .form-control:disabled, body.tela-nova .form-control[readonly] { background: #f8fafb; color: var(--tn-texto-2); }
 body.tela-nova .form-control::placeholder { color: var(--tn-texto-3); }
 body.tela-nova .input-group-text { border-color: var(--tn-borda-forte); background: #f8fafb; color: var(--tn-texto-2); }
@@ -168,13 +168,13 @@ body.tela-nova .tela .ajuda { font-size: 0.75rem; color: var(--tn-texto-3); }
 /* Chaves e caixas de seleção na cor da marca */
 body.tela-nova .custom-control-input:checked ~ .custom-control-label::before { background-color: var(--tn-principal); border-color: var(--tn-principal); }
 body.tela-nova .custom-control-input:focus ~ .custom-control-label::before { box-shadow: var(--tn-foco); }
-body.tela-nova .custom-control-input:focus:not(:checked) ~ .custom-control-label::before { border-color: #1d6fb8; }
+body.tela-nova .custom-control-input:focus:not(:checked) ~ .custom-control-label::before { border-color: #06918b; }
 body.tela-nova .custom-control-label { font-weight: 400; color: var(--tn-texto); }
 body.tela-nova input[type=checkbox], body.tela-nova input[type=radio] { accent-color: var(--tn-principal); }
 
 /* select2 (filtro avançado e buscas) */
 body.tela-nova .select2-container--bootstrap4 .select2-selection { border-color: var(--tn-borda-forte); border-radius: var(--tn-raio-campo); font-family: var(--tn-fonte); font-size: 0.8438rem; }
-body.tela-nova .select2-container--bootstrap4.select2-container--focus .select2-selection { border-color: #1d6fb8; box-shadow: var(--tn-foco); }
+body.tela-nova .select2-container--bootstrap4.select2-container--focus .select2-selection { border-color: #06918b; box-shadow: var(--tn-foco); }
 body.tela-nova :is(.tela, .modal) .select2-container--bootstrap4 .select2-selection--single { height: var(--tn-altura) !important; }
 body.tela-nova :is(.tela, .modal) .select2-container--bootstrap4 .select2-selection--single .select2-selection__rendered { line-height: calc(var(--tn-altura) - 2px); }
 body.tela-nova .select2-container--bootstrap4 .select2-dropdown { border-color: var(--tn-borda); border-radius: var(--tn-raio-campo); box-shadow: var(--tn-sombra-flutuante); font-family: var(--tn-fonte); font-size: 0.8438rem; overflow: hidden; }
@@ -229,7 +229,7 @@ body.tela-nova .tn-segmento {
     flex: 1 1 auto; border: 0; background: transparent; padding: 0 14px; border-radius: 7px; cursor: pointer;
     font-family: var(--tn-fonte); font-size: 0.8125rem; font-weight: 400; color: var(--tn-texto-2); white-space: nowrap; line-height: 1.2;
 }
-body.tela-nova .tn-segmento:hover { color: var(--tn-texto); background: rgba(55, 82, 101, .06); }
+body.tela-nova .tn-segmento:hover { color: var(--tn-texto); background: rgba(30, 29, 63, .06); }
 body.tela-nova .tn-segmento[aria-pressed="true"] { background: var(--tn-cartao); color: var(--tn-escuro); font-weight: 500; box-shadow: 0 1px 2px rgba(16, 24, 40, .12); }
 /* Segmentado num campo de formulário (cards de .tela): fica abaixo do rótulo e nunca passa da coluna; se a coluna
    ficar estreita (ex.: menu lateral aberto), os segmentos encolhem e o texto quebra em vez de invadir o campo ao lado */

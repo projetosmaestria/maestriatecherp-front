@@ -146,7 +146,7 @@ $busca = function (string $campo, string $rotulo, string $placeholder, bool $obr
                     <div class="card-header"><a data-toggle="collapse" href="#secao_cfop_relacional" role="button" aria-expanded="false" aria-controls="secao_cfop_relacional">
                         <span>CFOP relacional (importação de XML) <small class="d-none d-md-inline">· CFOPs do documento recebido ligados a cada regra</small></span><i class="fas fa-angle-down"></i></a></div>
                     <div id="secao_cfop_relacional" class="collapse"><div class="card-body pb-1">
-                        <p class="ajuda mt-0">Vale na importação do XML de NF-e ou CT-e recebido com esta transação: o SAX troca o CFOP do documento pela regra de CFOP ligada a ele aqui. Conta o final de 3 dígitos (5102 e 6102 caem na mesma regra), e cada CFOP do documento pode estar em uma regra só.</p>
+                        <p class="ajuda mt-0">Vale na importação do XML de NF-e ou CT-e recebido com esta transação: o Maestria ERP troca o CFOP do documento pela regra de CFOP ligada a ele aqui. Conta o final de 3 dígitos (5102 e 6102 caem na mesma regra), e cada CFOP do documento pode estar em uma regra só.</p>
                         <div class="alert alert-warning d-none" id="aviso_relacoes_cfop" role="status"></div>
                         <div id="lista_relacoes_cfop"><p class="text-muted mb-2">Carregando...</p></div>
                         <div id="relacoes_sem_regra" class="d-none"></div>

@@ -59,7 +59,7 @@ $via = function (int $numero) use ($e, $moeda, $extenso, $referente, $dataExtens
 <style>
     @page { margin: 10mm 14mm; }
     body { font-family: 'DejaVu Sans', sans-serif; color: #1f2a37; font-size: 10.5pt; }
-    .recibo { border: 1.5px solid #375265; border-radius: 6px; padding: 14px 18px; height: 112mm; position: relative; }
+    .recibo { border: 1.5px solid #1e1d3f; border-radius: 6px; padding: 14px 18px; height: 112mm; position: relative; }
     .topo { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
     .topo td { vertical-align: top; }
     .logo { width: 120px; padding-right: 10px; }
@@ -67,8 +67,8 @@ $via = function (int $numero) use ($e, $moeda, $extenso, $referente, $dataExtens
     .emitente-nome { font-size: 12pt; font-weight: bold; }
     .emitente-dados { font-size: 8.5pt; color: #4b5563; line-height: 1.4; }
     .caixa { width: 170px; text-align: right; }
-    .titulo { font-size: 16pt; font-weight: bold; letter-spacing: 3px; color: #375265; }
-    .valor { display: inline-block; margin-top: 4px; border: 2px solid #375265; padding: 4px 10px; font-size: 13pt; font-weight: bold; }
+    .titulo { font-size: 16pt; font-weight: bold; letter-spacing: 3px; color: #1e1d3f; }
+    .valor { display: inline-block; margin-top: 4px; border: 2px solid #1e1d3f; padding: 4px 10px; font-size: 13pt; font-weight: bold; }
     .via { font-size: 8pt; color: #6b7280; margin-top: 4px; }
     .texto { line-height: 1.75; text-align: justify; margin: 10px 0; }
     .data { margin-top: 16px; text-align: right; }

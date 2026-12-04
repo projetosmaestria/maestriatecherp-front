@@ -227,7 +227,7 @@ function atualizarContador() {
 
 function abrirTransferencia() {
     const aviso = avisoPermissao("transferencia");
-    if (aviso) return Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6" });
+    if (aviso) return Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8" });
     if (!resposta || !(resposta.componentes || []).length) return toastr["warning"]("Não há componentes na engenharia para transferir.");
 
     const op = resposta.operacao || {};
@@ -314,7 +314,7 @@ async function confirmarTransferencia() {
         const confirmacao = await Swal.fire({
             icon: "warning", title: "Saldo zerado ou negativo",
             html: `<div class="text-left">No setor <b>${escapar(setor)}</b>:<ul class="mt-2">${lista}</ul>Solicitar a transferência mesmo assim?</div>`,
-            showCancelButton: true, confirmButtonText: "Sim, solicitar", cancelButtonText: "Cancelar", focusCancel: true, confirmButtonColor: "#375265",
+            showCancelButton: true, confirmButtonText: "Sim, solicitar", cancelButtonText: "Cancelar", focusCancel: true, confirmButtonColor: "#1e1d3f",
         });
         if (!confirmacao.isConfirmed) return;
     }
@@ -331,7 +331,7 @@ async function confirmarTransferencia() {
         (r.avisos || []).forEach((aviso) => toastr["warning"](aviso, "Lotes e séries", { timeOut: 10000 }));
         voltarParaEngenharia = false;
         $transf().modal("hide");
-        await Swal.fire({ icon: "success", title: "Transferência solicitada", text: r.message || "A pendência de movimentação interna foi registrada.", confirmButtonColor: "#375265" });
+        await Swal.fire({ icon: "success", title: "Transferência solicitada", text: r.message || "A pendência de movimentação interna foi registrada.", confirmButtonColor: "#1e1d3f" });
         abrirEngenharia(opAtual, {}, setorAtual);
     } finally {
         $botao.prop("disabled", false);
@@ -382,7 +382,7 @@ async function substituir(novoId, novoDesc) {
     const confirmacao = await Swal.fire({
         icon: "question", title: "Substituir o componente?",
         html: `<div class="text-left">Na <b>${escapar(op)}</b>:<br>Sai <b>${escapar(substOriginal.desc)}</b> (cód. ${escapar(substOriginal.id)})<br>Entra <b>${escapar(novoDesc)}</b> (cód. ${escapar(novoId)})</div>`,
-        showCancelButton: true, confirmButtonText: "Substituir", cancelButtonText: "Cancelar", confirmButtonColor: "#375265",
+        showCancelButton: true, confirmButtonText: "Substituir", cancelButtonText: "Cancelar", confirmButtonColor: "#1e1d3f",
     });
     if (!confirmacao.isConfirmed) return;
     const r = await enviar("/operacoes/substituir-produto", { opId: opAtual, produtoOriginalId: substOriginal.id, produtoNovoId: novoId }, "Não foi possível substituir o componente");

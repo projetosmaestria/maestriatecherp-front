@@ -119,7 +119,7 @@ function avisarBloqueados(resultado) {
         title: "Nenhum lançamento foi excluído",
         html: `<p class="text-left">Lançamento gerado ou usado numa baixa de recebimento ou gerado por uma nota fiscal não pode ser excluído aqui. Desmarque estes e exclua os demais:</p>`
             + (itens.length ? `<ul class="text-left small">${itens.map((t) => `<li>${escapar(t)}</li>`).join("")}</ul>` : `<p class="text-left small">${escapar(resultado.mensagem)}</p>`),
-        confirmButtonColor: "#758da6",
+        confirmButtonColor: "#06afa8",
         confirmButtonText: "Entendi",
     });
 }

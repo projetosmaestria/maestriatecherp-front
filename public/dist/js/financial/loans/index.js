@@ -345,7 +345,7 @@ function validar() {
         icon: "warning",
         title: "Revise os campos pendentes",
         html: `<ul class="text-left mb-0">${pendentes.map((p) => `<li>${escapar(p.texto)}</li>`).join("")}</ul>`,
-        confirmButtonColor: "#375265",
+        confirmButtonColor: "#1e1d3f",
     }).then(() => {
         const primeiro = pendentes.find((p) => p.seletor);
         if (primeiro) $(primeiro.seletor).first().trigger("focus");
@@ -364,7 +364,7 @@ async function efetuar() {
         showCancelButton: true,
         confirmButtonText: "Efetuar",
         cancelButtonText: "Voltar",
-        confirmButtonColor: "#375265",
+        confirmButtonColor: "#1e1d3f",
     });
     if (!confirmar.isConfirmed) return;
 
@@ -402,7 +402,7 @@ async function efetuar() {
                 icon: "warning",
                 title: "Não foi possível efetuar",
                 html: `<ul class="text-left mb-0">${erros.map((e) => `<li>${escapar(e)}</li>`).join("")}</ul>`,
-                confirmButtonColor: "#375265",
+                confirmButtonColor: "#1e1d3f",
             });
         }
         return avisarErroApi(r, "Não foi possível efetuar o financiamento/empréstimo");
@@ -414,7 +414,7 @@ async function efetuar() {
     await Swal.fire({
         icon: "success",
         title: "Empréstimo efetuado",
-        confirmButtonColor: "#375265",
+        confirmButtonColor: "#1e1d3f",
         confirmButtonText: "Fechar",
         width: 640,
         html: `<p>${escapar(d.message || "Financiamento/empréstimo registrado com sucesso.")}</p>
@@ -439,7 +439,7 @@ function limparFormulario(confirmar = true) {
             showCancelButton: true,
             confirmButtonText: "Limpar",
             cancelButtonText: "Cancelar",
-            confirmButtonColor: "#375265",
+            confirmButtonColor: "#1e1d3f",
         }).then((r) => { if (r.isConfirmed) limparFormulario(false); });
         return;
     }

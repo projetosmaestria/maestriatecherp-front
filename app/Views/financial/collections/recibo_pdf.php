@@ -11,9 +11,9 @@ $e = fn($t) => esc((string) $t);
     body { font-family: "DejaVu Sans", sans-serif; color: #1f2a37; font-size: 11px; }
     .recibo { page-break-after: always; border: 1px solid #cfd8e2; border-radius: 6px; padding: 16px 18px; }
     .recibo:last-child { page-break-after: auto; }
-    h1 { font-size: 18px; margin: 0 0 4px; color: #375265; }
+    h1 { font-size: 18px; margin: 0 0 4px; color: #1e1d3f; }
     .empresa { font-size: 9px; color: #5b6b7c; }
-    .valor { float: right; border: 2px solid #375265; padding: 6px 14px; font-size: 16px; font-weight: bold; margin: 0 0 14px 14px; }
+    .valor { float: right; border: 2px solid #1e1d3f; padding: 6px 14px; font-size: 16px; font-weight: bold; margin: 0 0 14px 14px; }
     .texto { font-size: 12px; line-height: 1.8; margin-top: 26px; clear: both; }
     .sub { font-size: 9px; color: #5b6b7c; }
     .data { margin-top: 20px; font-size: 12px; }

@@ -12,7 +12,7 @@ import { IDIOMA_DATATABLE } from "../../helpers/datatable_idioma.js";
  * Produtos > Alteração dinâmica de produtos (TForm_AlteraGrupoProd do desktop): 1) escolher os produtos (filtros,
  * filtro avançado da tela Produtos e grid com seleção); 2) marcar o que alterar; 3) ver a prévia de → para
  * (POST /produto_alteracao/previa); 4) confirmar (POST /produto_alteracao, tudo ou nada). O menu "Gerar pendências"
- * reenvia os produtos ao Xkey Marketplace ou à Precode (POST /produto_alteracao/pendencias).
+ * reenvia os produtos ao MaestriaTech Marketplace ou à Precode (POST /produto_alteracao/pendencias).
  */
 
 const CHAVE_FILTROS = "produtos_alteracao_filtros";
@@ -297,7 +297,7 @@ async function efetuar() {
 /* ---------------------------------------------------------------- pendências manuais */
 
 function montarMenuPendencias() {
-    const grupos = [["plug4market", "Xkey Marketplace", opcoes.plug4market.empresas], ["precode", "Precode", opcoes.precode.empresas]].filter(([, , e]) => e.length);
+    const grupos = [["plug4market", "MaestriaTech Marketplace", opcoes.plug4market.empresas], ["precode", "Precode", opcoes.precode.empresas]].filter(([, , e]) => e.length);
     if (!grupos.length) return;
     $("#menu_pendencias").html(grupos.map(([chave, nome]) => `<h6 class="dropdown-header">${nome}</h6>${Object.entries(MANUAIS).filter(([, m]) => m.integracao === chave)
         .map(([tipo, m]) => `<a class="dropdown-item btn-pendencia" href="#" data-tipo="${tipo}"><i class="fas ${m.icone} mr-2 text-muted"></i>${m.rotulo}</a>`).join("")}`).join(""));
@@ -310,7 +310,7 @@ async function gerarPendencias(tipo) {
     const selecao = montarSelecao(pendentes);
     if (pendentes.length) return avisarPendencias(pendentes);
     const empresas = m.integracao === "precode" ? opcoes.precode.empresas : opcoes.plug4market.empresas;
-    const nome = m.integracao === "precode" ? "Precode" : "Xkey Marketplace";
+    const nome = m.integracao === "precode" ? "Precode" : "MaestriaTech Marketplace";
     const qtd = selecao.codigos ? selecao.codigos.length : totalFiltrado;
     const r = await Swal.fire({
         icon: "question", title: `Gerar pendências: ${nome} · ${m.rotulo.toLowerCase()}`,

@@ -50,7 +50,7 @@ export async function recalcularSaldo(fornecedor) {
         showCancelButton: true,
         confirmButtonText: "Recalcular",
         cancelButtonText: "Cancelar",
-        confirmButtonColor: "#375265",
+        confirmButtonColor: "#1e1d3f",
     });
     if (!resposta.isConfirmed) return false;
     const r = await api_requisicao("POST", `/credito_fornecedor/recalcular/${fornecedor}`, {});

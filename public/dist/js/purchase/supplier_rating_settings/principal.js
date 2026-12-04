@@ -35,7 +35,7 @@ const fmt = (v) => (Number.isFinite(Number(v)) ? String(Number(v)).replace(".", 
 function negado() {
     const aviso = avisoPermissao("alterar");
     if (!aviso) return false;
-    Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+    Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
     return true;
 }
 
@@ -396,7 +396,7 @@ function mostrarPendencias(titulo, pendentes, $primeiro) {
         icon: "warning",
         title: titulo,
         html: `<ul class="text-left mb-0">${pendentes.map((p) => `<li>${escapar(p)}</li>`).join("")}</ul>`,
-        confirmButtonColor: "#375265",
+        confirmButtonColor: "#1e1d3f",
         returnFocus: false,
     }).then(() => { if ($primeiro && $primeiro.length) $primeiro.trigger("focus"); });
 }

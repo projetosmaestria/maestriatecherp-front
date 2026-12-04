@@ -12,8 +12,8 @@
 .mc-grupo h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: #5b6b7c; margin: 0 0 .35rem; }
 .mc-grupo .ajuda { margin: 0 0 .35rem; }
 .mc-var { display: flex; width: 100%; align-items: baseline; gap: .5rem; text-align: left; border: 1px solid #dfe5ec; background: #fff; border-radius: 8px; padding: .3rem .55rem; margin-bottom: .25rem; font-size: .85rem; color: #1f2a37; }
-.mc-var:hover, .mc-var:focus-visible { border-color: #375265; background: #f3f6f9; }
-.mc-var code { color: #375265; white-space: nowrap; font-size: .8rem; }
+.mc-var:hover, .mc-var:focus-visible { border-color: #1e1d3f; background: #f3f6f9; }
+.mc-var code { color: #1e1d3f; white-space: nowrap; font-size: .8rem; }
 .mc-var[disabled] { opacity: .55; cursor: not-allowed; }
 
 /* Variáveis do modelo aprovado */

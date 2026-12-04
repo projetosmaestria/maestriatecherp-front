@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="description" content="">
     <meta name="author" content="">
-    <link rel="icon" href="../../xkey-05.png">
+    <link rel="icon" href="../../maestriatech-icone.png">
 
     <title>Buscar OS</title>
 
@@ -68,7 +68,7 @@
                 
                 <!-- logo start -->
                 <a href="#" class="pt-2">
-                    <img src="/imgs/xkey-01.png" class="max-h-130px" alt="" />
+                    <img src="/imgs/maestriatech-logo.png" class="max-h-130px" alt="" />
                 </a>
                 <!-- logo end -->
 
@@ -111,8 +111,8 @@
                     </div>    
 
                     <div class="login-form login-forgot pt-11">
-                        <p class="text-dark font-size-base">Av. Carneiro Leão, 294 - Sala 302 - Zona 01 | Tel. (44) 3026-0038 | Maringá/PR | CEP: 87014-010</p>
-                        <h5 class="text-dark font-size-h5 font-weight-bold">www.xkeysti.com.br | contato@xkeysti.com.br | Skype: contatoxkey</h5>
+                        <p class="text-dark font-size-base">Tel. (43) 99669-6667</p>
+                        <h5 class="text-dark font-size-h5 font-weight-bold"><a href="https://maestriatech.com.br/" target="_blank" rel="noopener" class="text-dark">maestriatech.com.br</a> | contato@maestriatech.com.br</h5>
                     </div>
                 </div>    
                 <!-- login body end -->

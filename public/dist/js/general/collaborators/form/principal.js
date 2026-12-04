@@ -7,7 +7,7 @@ import { configBuscaFornecedor, textoFornecedor } from "../../../helpers/buscas/
 import { iniciarCampoProjuris, preencherProjuris, valorProjuris, problemaProjuris } from "../../../helpers/projuris_campo.js";
 import { iniciarCamposXkeychat, preencherXkeychat, valoresXkeychat } from "../../../helpers/xkeychat_campos.js";
 
-let colaboradorXkeychat = null; // atendente e carteira no XKEYchat (preenchidos quando a lista do XKEYchat chega)
+let colaboradorXkeychat = null; // atendente e carteira no MaestriaTech Chat (preenchidos quando a lista do MaestriaTech Chat chega)
 
 /*
  * Cadastro de colaborador (criar, editar e visualizar) em página única. As regras valem na API: campos só de
@@ -103,11 +103,11 @@ function abrirBuscaCampo(campo) {
     });
 }
 
-// ---------- usuário Xkey (só no cadastro novo; depois, em Mais ações > Usuário Xkey) ----------
+// ---------- usuário MaestriaTech (só no cadastro novo; depois, em Mais ações > Usuário MaestriaTech) ----------
 
 let xkeyDisponivel = false;
 
-// Usuários da Xkey ligados ao CNPJ (GET /colaborador/xkey_usuarios); o já vinculado a outro colaborador fica desabilitado.
+// Usuários da MaestriaTech ligados ao CNPJ (GET /colaborador/xkey_usuarios); o já vinculado a outro colaborador fica desabilitado.
 // Sem a coluna na base, sem o CNPJ no login ou sem permissão o campo não aparece (a API também não exige).
 async function carregarUsuariosXkey() {
     const r = await api_requisicao("GET", "/colaborador/xkey_usuarios").catch(() => null);
@@ -119,7 +119,7 @@ async function carregarUsuariosXkey() {
         opcao.disabled = !!u.colaborador;
         $("#xkey_usuario_id").append(opcao);
     });
-    if (!(d.usuarios || []).length) $("#ajuda_xkey_usuario").append('<br><span class="text-warning">Nenhum usuário da Xkey está ligado a esta empresa.</span>');
+    if (!(d.usuarios || []).length) $("#ajuda_xkey_usuario").append('<br><span class="text-warning">Nenhum usuário da MaestriaTech está ligado a esta empresa.</span>');
     xkeyDisponivel = true;
     $("#linha_xkey_usuario").removeClass("d-none");
     atualizarXkeyObrigatorio();
@@ -183,9 +183,9 @@ function coletar() {
     // Usuário do ProJuris: só com a integração ligada (campo visível)
     const projuris = valorProjuris();
     if (projuris !== undefined) d.projuris_id = projuris;
-    // Atendente e carteira no XKEYchat: só com o XKEYchat ativo (card visível)
+    // Atendente e carteira no MaestriaTech Chat: só com o MaestriaTech Chat ativo (card visível)
     Object.assign(d, valoresXkeychat());
-    // Usuário Xkey: só no cadastro novo, com o campo disponível
+    // Usuário MaestriaTech: só no cadastro novo, com o campo disponível
     if (xkeyDisponivel) d.xkey_usuario_id = Number($("#xkey_usuario_id").val()) || null;
     return d;
 }
@@ -208,7 +208,7 @@ function validar() {
     const email = String($("#email").val()).trim();
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) pendentes.push(["#email", "E-mail inválido"]);
     if (problemaProjuris()) pendentes.push(["#projuris_id", problemaProjuris()]);
-    if (xkeyObrigatorio() && !Number($("#xkey_usuario_id").val())) pendentes.push(["#xkey_usuario_id", "Usuário Xkey (obrigatório com acesso ao sistema)"]);
+    if (xkeyObrigatorio() && !Number($("#xkey_usuario_id").val())) pendentes.push(["#xkey_usuario_id", "Usuário MaestriaTech (obrigatório com acesso ao sistema)"]);
     if (!pendentes.length) return true;
     pendentes.forEach(([campo]) => $(campo).addClass("is-invalid"));
     Swal.fire({ icon: "warning", title: "Revise os campos", html: `<ul class="text-left mb-0">${pendentes.map(([, t]) => `<li>${t}</li>`).join("")}</ul>` })

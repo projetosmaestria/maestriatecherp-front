@@ -182,7 +182,7 @@ function copiarDeOutro() {
                 const r = await Swal.fire({
                     icon: "question", title: "Copiar estrutura",
                     html: `Os <b>${linhas.length}</b> componentes já incluídos serão trocados pelos <b>${origem.length}</b> do produto ${escapar(p.codigo)} - ${escapar(d.produto.descricao)}.<br>Nada é gravado até você salvar.`,
-                    showCancelButton: true, confirmButtonText: "Copiar", cancelButtonText: "Cancelar", confirmButtonColor: "#375265",
+                    showCancelButton: true, confirmButtonText: "Copiar", cancelButtonText: "Cancelar", confirmButtonColor: "#1e1d3f",
                 });
                 if (!r.isConfirmed) return;
             }
@@ -340,11 +340,11 @@ export async function perguntarCustoComposicao(codigo, { manual = false } = {}) 
     const r = await Swal.fire({
         icon: "question", title: "Atualizar o custo médio do produto?",
         html: `${valores}<p class="small text-muted mb-0">Isto atualiza os preços de venda (ou os lucros) deste produto em todas as tabelas de preços, conforme a regra de cada tabela, e o custo dos produtos que usam este na estrutura. As promoções não mudam.</p>`,
-        showCancelButton: true, confirmButtonText: "Atualizar custo", cancelButtonText: "Agora não", confirmButtonColor: "#375265",
+        showCancelButton: true, confirmButtonText: "Atualizar custo", cancelButtonText: "Agora não", confirmButtonColor: "#1e1d3f",
     });
     if (!r.isConfirmed) return;
     const g = await api_requisicao("POST", `/produto/${encodeURIComponent(codigo)}/estrutura/custo`, {});
     if (!g.ok) return avisarErroApi(g, "Não foi possível atualizar o custo");
-    await Swal.fire({ icon: "success", title: "Custo atualizado", text: g.dados.message, confirmButtonColor: "#375265" });
+    await Swal.fire({ icon: "success", title: "Custo atualizado", text: g.dados.message, confirmButtonColor: "#1e1d3f" });
     if (manual) location.reload();
 }

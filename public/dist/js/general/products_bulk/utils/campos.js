@@ -26,7 +26,7 @@ const ultimoTrecho = (texto) => {
 };
 
 export function acessoNegado(aviso) {
-    Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+    Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
 }
 const permissao = () => avisoPermissao("alterar");
 

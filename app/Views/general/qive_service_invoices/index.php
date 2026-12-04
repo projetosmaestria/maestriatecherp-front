@@ -96,7 +96,7 @@
                 </form>
 
                 <div class="alert alert-warning py-2 d-none" id="aviso_consulta" role="status"></div>
-                <p class="ajuda mb-0 mt-1">As notas de serviço vêm da Qive, no padrão nacional ou no da prefeitura. Clique numa nota para ver os dados e baixar o XML. A tela só consulta: nada é gravado no SAX.</p>
+                <p class="ajuda mb-0 mt-1">As notas de serviço vêm da Qive, no padrão nacional ou no da prefeitura. Clique numa nota para ver os dados e baixar o XML. A tela só consulta: nada é gravado no Maestria ERP.</p>
             </div>
             <div class="card-body pt-0">
                 <div id="grid-lista"></div>

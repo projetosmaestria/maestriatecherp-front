@@ -127,7 +127,7 @@
                 </div>
             </div>
 
-            <p class="text-muted small">Recebido e pago: a mesma regra do relatório de fluxo de caixa realizado do SAX — títulos recebidos e pagos pela data do pagamento (sem os descontados, em cartório, caução, inadimplência ou agrupados), cartões creditados e cheques baixados. Saldo: créditos menos débitos conciliados das contas escolhidas até a data, como em Contas movimento.</p>
+            <p class="text-muted small">Recebido e pago: a mesma regra do relatório de fluxo de caixa realizado do Maestria ERP — títulos recebidos e pagos pela data do pagamento (sem os descontados, em cartório, caução, inadimplência ou agrupados), cartões creditados e cheques baixados. Saldo: créditos menos débitos conciliados das contas escolhidas até a data, como em Contas movimento.</p>
         </div>
     </div>
 </div>

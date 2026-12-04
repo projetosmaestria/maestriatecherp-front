@@ -58,7 +58,7 @@ export function itensLote() {
 export function negado(chave) {
     const aviso = avisoPermissao(chave);
     if (!aviso) return false;
-    Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+    Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
     return true;
 }
 
@@ -100,7 +100,7 @@ async function conferirAndamento(itens) {
         html: `<p class="text-left">${plural(lista.length, "produto marcado já tem", "produtos marcados já têm")} solicitação, cotação ou pedido em andamento:</p>
             <ul class="text-left small" style="max-height:40vh;overflow:auto">${linhas}</ul>
             <p class="text-left small text-muted mb-0">A conta já desconta o que a fórmula do estoque real considera. Confira para não comprar em dobro.</p>`,
-        showCancelButton: true, confirmButtonText: "Continuar mesmo assim", cancelButtonText: "Voltar", confirmButtonColor: "#375265", width: 640,
+        showCancelButton: true, confirmButtonText: "Continuar mesmo assim", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f", width: 640,
     });
     return c.isConfirmed;
 }
@@ -221,7 +221,7 @@ export async function criarCotacao(todos) {
             const codigo = r.dados && r.dados.codigo;
             Swal.fire({
                 icon: "success", title: `Cotação ${escapar(codigo)} criada`, html: "A cotação está em aberto. Envie o link aos fornecedores pela tela da cotação.",
-                showCancelButton: true, confirmButtonText: "Abrir a cotação", cancelButtonText: "Continuar aqui", confirmButtonColor: "#375265",
+                showCancelButton: true, confirmButtonText: "Abrir a cotação", cancelButtonText: "Continuar aqui", confirmButtonColor: "#1e1d3f",
             }).then((x) => { if (x.isConfirmed) location.href = `${base()}/purchase/quotations/view/${encodeURIComponent(codigo)}`; });
             return true;
         });
@@ -307,7 +307,7 @@ export async function gerarOrcamentos(todos) {
             Swal.fire({
                 icon: "success", title: plural(gerados.length, "orçamento gerado", "orçamentos gerados"),
                 html: `<ul class="text-left mb-0">${gerados.map((g) => `<li><a href="${base()}/purchase/purchase_quotes/view/${g.codigo}">Orçamento ${g.codigo}</a> · ${escapar(g.nome)} (${plural(g.itens, "produto", "produtos")})${g.solicitacoes && g.solicitacoes.length ? ` · ${plural(g.solicitacoes.length, "solicitação vinculada", "solicitações vinculadas")}` : ""}</li>`).join("")}</ul>`,
-                confirmButtonText: "Entendi", confirmButtonColor: "#375265",
+                confirmButtonText: "Entendi", confirmButtonColor: "#1e1d3f",
             });
             return true;
         }, "modal-xl");
@@ -355,7 +355,7 @@ export async function transferir(todos, filtrosConta) {
             Swal.fire({
                 icon: "success", title: `Transferência ${escapar(r.dados.codigo)} gravada em aberto`,
                 html: `${avisos.length ? `<ul class="text-left small">${avisos.map((a) => `<li>${escapar(a)}</li>`).join("")}</ul>` : ""}Efetue-a na tela de Transferências entre setores.`,
-                showCancelButton: true, confirmButtonText: "Abrir a transferência", cancelButtonText: "Continuar aqui", confirmButtonColor: "#375265",
+                showCancelButton: true, confirmButtonText: "Abrir a transferência", cancelButtonText: "Continuar aqui", confirmButtonColor: "#1e1d3f",
             }).then((x) => { if (x.isConfirmed) location.href = `${base()}/purchase/stock_transfers/view/${encodeURIComponent(r.dados.codigo)}`; });
             return true;
         }, "modal-xl");

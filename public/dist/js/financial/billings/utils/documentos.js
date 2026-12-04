@@ -41,7 +41,7 @@ async function abrirDocumento(codigo, tipo, titulo, confirmar = null) {
             showCancelButton: true,
             confirmButtonText: "Imprimir",
             cancelButtonText: "Cancelar",
-            confirmButtonColor: "#375265",
+            confirmButtonColor: "#1e1d3f",
         });
         if (!resposta.isConfirmed) return;
     }
@@ -87,7 +87,7 @@ export async function enviarFaturamentoEmail(codigo) {
             showCancelButton: true,
             confirmButtonText: "Reenviar",
             cancelButtonText: "Cancelar",
-            confirmButtonColor: "#375265",
+            confirmButtonColor: "#1e1d3f",
         });
         if (!reenviar.isConfirmed) return;
     }
@@ -119,7 +119,7 @@ export async function enviarFaturamentoEmail(codigo) {
         showCancelButton: true,
         confirmButtonText: "Enviar",
         cancelButtonText: "Cancelar",
-        confirmButtonColor: "#375265",
+        confirmButtonColor: "#1e1d3f",
         focusConfirm: false,
         didOpen: () => { if (!opcoes.length) document.getElementById("fe_outros").focus(); },
         preConfirm: async () => {
@@ -264,7 +264,7 @@ export async function atualizarImpostosXml() {
         showCancelButton: true,
         confirmButtonText: "Conferir arquivos",
         cancelButtonText: "Cancelar",
-        confirmButtonColor: "#375265",
+        confirmButtonColor: "#1e1d3f",
         preConfirm: async () => {
             const arquivos = [...(document.getElementById("xml_impostos").files || [])];
             if (!arquivos.length) {
@@ -302,7 +302,7 @@ export async function atualizarImpostosXml() {
         showConfirmButton: true,
         confirmButtonText: encontradas ? "Atualizar impostos" : "Fechar",
         cancelButtonText: "Cancelar",
-        confirmButtonColor: "#375265",
+        confirmButtonColor: "#1e1d3f",
     });
     if (!encontradas || !confirmacao.isConfirmed) return;
 
@@ -317,7 +317,7 @@ export async function atualizarImpostosXml() {
         width: 760,
         html: `<p class="text-left">${r.dados.atualizadas} ${r.dados.atualizadas === 1 ? "nota atualizada" : "notas atualizadas"}. A alteração fica no histórico de cada nota.</p>
             <div class="text-left" style="max-height: 50vh; overflow:auto">${resumoXml(r.dados.resumo || [])}</div>`,
-        confirmButtonColor: "#375265",
+        confirmButtonColor: "#1e1d3f",
     });
 }
 
@@ -342,7 +342,7 @@ export async function exportarInformacoesFiscais(filtros = {}, formato = null) {
             confirmButtonText: '<i class="fas fa-file-excel mr-1"></i>XLSX',
             denyButtonText: '<i class="fas fa-file-csv mr-1"></i>CSV',
             cancelButtonText: "Cancelar",
-            confirmButtonColor: "#375265",
+            confirmButtonColor: "#1e1d3f",
             denyButtonColor: "#5f7a8f",
         });
         if (escolha.isDismissed) return;

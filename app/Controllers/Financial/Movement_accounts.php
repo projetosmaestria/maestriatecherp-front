@@ -284,7 +284,7 @@ class Movement_accounts extends BaseController
         return self::TIPOS_CONTA[$c->tipo_conta ?? ''] ?? (string) ($c->tipo_conta ?? '');
     }
 
-    // Sem banco o SAX grava '000-0'
+    // Sem banco o Maestria ERP grava '000-0'
     private static function semBanco($c): bool
     {
         $banco = trim((string) ($c->banco ?? ''));

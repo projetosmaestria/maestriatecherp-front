@@ -256,11 +256,11 @@ async function salvar() {
         html: `Código da produção <b>${escapar(r.dados.cod_producao || "")}</b>. Criar ou alterar a ordem não mexe no estoque: os componentes saem no encerramento.`,
         showDenyButton: true, showCancelButton: estado.modo !== "edit",
         confirmButtonText: '<i class="fas fa-eye mr-1"></i> Abrir a ordem', denyButtonText: '<i class="fas fa-file-pdf mr-1"></i> Imprimir relatório', cancelButtonText: '<i class="fas fa-plus mr-1"></i> Nova ordem',
-        confirmButtonColor: "#375265", denyButtonColor: "#6c757d", allowOutsideClick: false,
+        confirmButtonColor: "#1e1d3f", denyButtonColor: "#6c757d", allowOutsideClick: false,
     });
     if (resposta.isDenied) {
         const aviso = avisoPermissao("relatorio");
-        if (aviso) await Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6" });
+        if (aviso) await Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8" });
         else window.open(`${urlBase()}/ppcp/production_orders/relatorio/${encodeURIComponent(codigo)}`, "_blank");
     }
     location.href = resposta.dismiss === Swal.DismissReason.cancel ? `${urlBase()}/ppcp/production_orders/create` : `${urlBase()}/ppcp/production_orders/view/${encodeURIComponent(codigo)}`;
@@ -293,7 +293,7 @@ function ligarEventos() {
         if (campo === "responsavel") {
             if (!estado.padroes || !estado.padroes.pode_trocar_responsavel) {
                 const aviso = avisoPermissao("responsavel");
-                Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso || "Para escolher outro responsável é preciso a permissão 400.12 (Visualiza todas as produções).", confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+                Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso || "Para escolher outro responsável é preciso a permissão 400.12 (Visualiza todas as produções).", confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
                 return;
             }
             buscarResponsavel((c) => { definir("responsavel", c.codigo, textos.simples({ codigo: c.codigo, nome: c.apelido || c.nome })); marcarAlterado(); });

@@ -187,7 +187,7 @@ async function salvar(modo) {
         if (r.status === 409 && r.dados && r.dados.conflito) {
             const ok = await Swal.fire({
                 icon: "warning", title: "Já existe uma regra equivalente", text: r.mensagem || (r.dados && r.dados.message),
-                showCancelButton: true, confirmButtonText: "Ver a outra regra", cancelButtonText: "Voltar e ajustar", confirmButtonColor: "#375265",
+                showCancelButton: true, confirmButtonText: "Ver a outra regra", cancelButtonText: "Voltar e ajustar", confirmButtonColor: "#1e1d3f",
             });
             if (ok.isConfirmed) window.open(`${base()}/general/ipi_rules/view/${r.dados.conflito}`, "_blank");
             return;
@@ -206,7 +206,7 @@ function copiarDeOutra() {
         item: (r) => ({ codigo: r.codigo, titulo: r.descricao || "(sem descrição)", subtitulo: `${r.operacao} · CST ${r.cst.codigo} · ${r.texto_ipi} · produtos: ${r.produtos.texto}` }),
         aoSelecionar: async (r) => {
             if (alterado) {
-                const ok = await Swal.fire({ icon: "question", title: "Copiar de outra regra", text: "O que você já preencheu será substituído. Continuar?", showCancelButton: true, confirmButtonText: "Copiar", cancelButtonText: "Voltar", confirmButtonColor: "#375265" });
+                const ok = await Swal.fire({ icon: "question", title: "Copiar de outra regra", text: "O que você já preencheu será substituído. Continuar?", showCancelButton: true, confirmButtonText: "Copiar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f" });
                 if (!ok.isConfirmed) return;
             }
             alterado = false;

@@ -4,7 +4,7 @@ import { iniciarHistorico } from "../../../helpers/historico.js";
 
 /*
  * Cadastro de índice financeiro (criar, editar e visualizar), como o SAX desktop (FINANCEIRO/view/uFrmIndiceFinanceiro.pas):
- * descrição, ativo e os índices mensais (mês mm/aaaa e percentual). No SAX Web os meses são editados na própria tabela e
+ * descrição, ativo e os índices mensais (mês mm/aaaa e percentual). No Maestria ERP os meses são editados na própria tabela e
  * tudo é gravado junto; a API confere de novo a descrição e os meses repetidos (422 com a lista).
  */
 

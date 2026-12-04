@@ -202,14 +202,14 @@ function atualizarResumo() {
 async function gerar(formato) {
     const { mensagem, primeiro } = validar();
     if (mensagem) {
-        await Swal.fire({ icon: "warning", title: "Confira os filtros", html: mensagem, confirmButtonColor: "#758da6" });
+        await Swal.fire({ icon: "warning", title: "Confira os filtros", html: mensagem, confirmButtonColor: "#06afa8" });
         $(`#${primeiro}`).trigger("focus");
         return;
     }
     const r = await contar();
     if (r.erro) { avisarErroApi(r.erro, "Não foi possível gerar o relatório"); return; }
     if (!r.total) {
-        Swal.fire({ icon: "info", title: "Nenhum cliente encontrado", text: "Nenhum cliente atende aos filtros escolhidos. Ajuste os filtros e tente de novo.", confirmButtonColor: "#758da6" });
+        Swal.fire({ icon: "info", title: "Nenhum cliente encontrado", text: "Nenhum cliente atende aos filtros escolhidos. Ajuste os filtros e tente de novo.", confirmButtonColor: "#06afa8" });
         return;
     }
     const parametros = lerParametros();
@@ -243,7 +243,7 @@ async function gerar(formato) {
     } catch (e) { resposta = null; }
     const dados = resposta ? await resposta.json().catch(() => null) : null;
     if (!resposta || !resposta.ok || !dados || !dados.id) {
-        Swal.fire({ icon: "error", title: "Não foi possível iniciar", html: (dados && dados.message) || "Tente novamente em instantes.", confirmButtonColor: "#758da6" });
+        Swal.fire({ icon: "error", title: "Não foi possível iniciar", html: (dados && dados.message) || "Tente novamente em instantes.", confirmButtonColor: "#06afa8" });
         return;
     }
     // keepalive: a geração continua mesmo que o usuário saia da página; o servidor avisa pelo sino

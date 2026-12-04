@@ -88,7 +88,7 @@ $juntar = fn(array $partes, string $sep = ' · ') => implode($sep, array_filter(
 </style>
 </head>
 <body>
-<div class="rodape">Emitido em <?= esc($emissao) ?><?= $usuario ? ' por ' . esc($usuario) : '' ?> · SAX Web</div>
+<div class="rodape">Emitido em <?= esc($emissao) ?><?= $usuario ? ' por ' . esc($usuario) : '' ?> · Maestria ERP</div>
 
 <?php foreach ($orcamentos as $o):
     $e = $o->empresa;

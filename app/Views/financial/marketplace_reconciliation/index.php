@@ -15,7 +15,7 @@
     .mkt-situacoes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .5rem; margin-top: .75rem; }
     .mkt-situacao { display: flex; flex-direction: column; align-items: flex-start; gap: .1rem; padding: .5rem .7rem; border: 1px solid var(--tn-borda, #e3e8ee); border-left: 4px solid var(--cor); border-radius: var(--tn-raio-campo, 10px); background: var(--tn-cartao, #fff); text-align: left; color: var(--tn-texto, #1f2a37); font-family: inherit; min-width: 0; }
     .mkt-situacao:hover { background: var(--tn-fundo, #f4f6f8); }
-    .mkt-situacao.ativo { background: var(--tn-claro, #e8eef4); box-shadow: 0 0 0 2px var(--tn-medio, #758da6); }
+    .mkt-situacao.ativo { background: var(--tn-claro, #e3f5f4); box-shadow: 0 0 0 2px var(--tn-medio, #06afa8); }
     .mkt-situacao-titulo { font-size: .75rem; font-weight: 500; color: var(--tn-texto-2, #5b6b7c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
     .mkt-situacao-qtd { font-size: 1.2rem; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
     .mkt-situacao-valor { font-size: .75rem; color: var(--tn-texto-3, #8796a5); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
@@ -75,7 +75,7 @@
                         <label for="filtro_texto">Buscar</label>
                         <div class="campo-busca-icone">
                             <i class="fas fa-search" aria-hidden="true"></i>
-                            <input type="search" id="filtro_texto" class="form-control" autocomplete="off" placeholder="Pedido do Mercado Livre, pedido do SAX, cliente ou documento">
+                            <input type="search" id="filtro_texto" class="form-control" autocomplete="off" placeholder="Pedido do Mercado Livre, pedido do Maestria ERP, cliente ou documento">
                         </div>
                     </div>
                     <div class="form-group">

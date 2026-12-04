@@ -40,7 +40,7 @@ function preencher(c) {
     mostrarDescricaoNcm(c.ncm_descricao);
     $("#selo_origem").html(c.tipo === "M"
         ? '<span class="badge badge-info" title="Incluído pela tela">Manual</span>'
-        : '<span class="badge badge-light border" title="Carregado pela atualização da tabela no SAX desktop">Script do SAX</span>');
+        : '<span class="badge badge-light border" title="Carregado pela atualização da tabela no SAX desktop">Script do Maestria ERP</span>');
     const produtos = Number(c.produtos) || 0;
     const importados = Number(c.importados) || 0;
     $("#uso_camex").text(produtos

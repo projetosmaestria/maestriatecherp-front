@@ -3,7 +3,7 @@
 <?= $this->section('content') ?>
 <?php
 /*
- * Integrações > Xkey Marketplace > Pedidos: pedidos lidos do marketplace (hub Plug4Market), a situação de cada um no SAX e
+ * Integrações > MaestriaTech Marketplace > Pedidos: pedidos lidos do marketplace (hub Plug4Market), a situação de cada um no Maestria ERP e
  * as pendências. Consultar 1014.01; sincronizar e reprocessar 433.75 (Sincronizar Pedidos Plug4Market); descartar
  * 433.76 (Excluir Pendências Plug4Market). A API confere de novo.
  */
@@ -12,11 +12,11 @@
     <div class="container-fluid">
         <div class="tela-cabecalho">
             <div class="tn-titulo">
-                <h1>Pedidos do Xkey Marketplace</h1>
-                <p>Pedidos dos canais de venda lidos do Xkey Marketplace, o pedido ou orçamento gerado no SAX e as pendências para resolver.</p>
+                <h1>Pedidos do MaestriaTech Marketplace</h1>
+                <p>Pedidos dos canais de venda lidos do MaestriaTech Marketplace, o pedido ou orçamento gerado no Maestria ERP e as pendências para resolver.</p>
             </div>
             <div class="tela-acoes">
-                <?= botao_ajuda('saxweb-integracao-xkey-marketplace', 'a integração com a Xkey Marketplace') ?>
+                <?= botao_ajuda('saxweb-integracao-xkey-marketplace', 'a integração com a MaestriaTech Marketplace') ?>
                 <a href="<?= base_url('param/integracoes/xkey-marketplace') ?>" class="btn btn-outline-secondary" id="btn_configuracao"><i class="fas fa-cog mr-1"></i> Configuração</a>
                 <div class="btn-group">
                     <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
@@ -44,7 +44,7 @@
                         <label for="filtro_busca">Buscar</label>
                         <div class="campo-busca-icone">
                             <i class="fas fa-search" aria-hidden="true"></i>
-                            <input type="search" id="filtro_busca" class="form-control" autocomplete="off" placeholder="Número do pedido, pedido no canal, cliente, CPF/CNPJ, pendência ou código no SAX">
+                            <input type="search" id="filtro_busca" class="form-control" autocomplete="off" placeholder="Número do pedido, pedido no canal, cliente, CPF/CNPJ, pendência ou código no Maestria ERP">
                         </div>
                     </div>
                     <div class="form-group">
@@ -107,7 +107,7 @@
                 <div class="d-flex flex-wrap mb-2" style="gap:.5rem">
                     <button type="button" class="btn btn-outline-primary" id="btnReprocessar" <?= $bloqueio_sincronizar ?: 'disabled' ?>><i class="fas fa-redo mr-1"></i> Reprocessar</button>
                     <button type="button" class="btn btn-outline-danger" id="btnDescartar" <?= $bloqueio_descartar ?: 'disabled' ?>><i class="fas fa-ban mr-1"></i> Descartar pendência</button>
-                    <small class="text-muted align-self-center">Reprocessar lê o pedido de novo no marketplace (depois de corrigir o cadastro, ex.: o SKU do anúncio). Descartar tira o aviso; pedido com erro descartado não entra no SAX.</small>
+                    <small class="text-muted align-self-center">Reprocessar lê o pedido de novo no marketplace (depois de corrigir o cadastro, ex.: o SKU do anúncio). Descartar tira o aviso; pedido com erro descartado não entra no Maestria ERP.</small>
                 </div>
                 <div id="grid_pedidos"></div>
             </div>

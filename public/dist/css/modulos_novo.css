@@ -1,25 +1,25 @@
 /*
  * Nova tela inicial (modulos/novo): página própria, sem AdminLTE/Bootstrap.
- * Cores da identidade XKEY usadas no SAX Web: #375265 (azul petróleo), #2b3a4a, #758da6.
+ * Cores da identidade MaestriaTech usadas no Maestria ERP: #1e1d3f (azul petróleo), #1e1d3f, #06afa8.
  */
 :root {
-    --xk-escuro: #2b3a4a;
-    --xk-principal: #375265;
-    --xk-medio: #758da6;
-    --xk-claro: #e8eef4;
+    --xk-escuro: #1e1d3f;
+    --xk-principal: #1e1d3f;
+    --xk-medio: #06afa8;
+    --xk-claro: #e3f5f4;
     --fundo: #f4f6f8;
     --cartao: #ffffff;
     --borda: #e3e8ee;
     --texto: #1f2a37;
     --texto-2: #5b6b7c;
     --texto-3: #8796a5;
-    --destaque: #1d6fb8;
+    --destaque: #06918b;
     --alerta: #c2410c;
     --erro: #b42318;
     --ok: #157f3d;
     --raio: 12px;
     --sombra: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .04);
-    --foco: 0 0 0 3px rgba(29, 111, 184, .35);
+    --foco: 0 0 0 3px rgba(6, 175, 168, .35);
 }
 
 * { box-sizing: border-box; }
@@ -48,7 +48,7 @@ h1, h2 { margin: 0; font-weight: 600; letter-spacing: -.01em; }
 /* ---------- Topo ---------- */
 .topo { background: var(--cartao); border-bottom: 1px solid var(--borda); position: sticky; top: 0; z-index: 20; }
 .topo-interno { max-width: 1280px; margin: 0 auto; padding: 8px 24px; display: flex; align-items: center; gap: 16px; min-height: 60px; }
-.topo-logo img { height: 46px; display: block; }
+.topo-logo img { height: 34px; display: block; }
 .topo-empresa {
     display: inline-flex; align-items: center; gap: 8px; color: var(--texto-2); font-size: 0.8125rem;
     padding-left: 16px; border-left: 1px solid var(--borda); min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
@@ -155,7 +155,7 @@ h1, h2 { margin: 0; font-weight: 600; letter-spacing: -.01em; }
 /* ---------- Banner ---------- */
 .banner {
     position: relative; display: flex; align-items: center; gap: 22px; padding: 22px 56px 22px 24px; border-radius: var(--raio);
-    background: var(--banner-cor, #375265); color: var(--xk-escuro); overflow: hidden;
+    background: var(--banner-cor, #1e1d3f); color: var(--xk-escuro); overflow: hidden;
 }
 .banner::after {
     content: ""; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%;
@@ -206,7 +206,7 @@ h1, h2 { margin: 0; font-weight: 600; letter-spacing: -.01em; }
     border-radius: var(--raio); text-decoration: none; color: var(--texto); background: var(--cartao);
     transition: border-color .15s, box-shadow .15s, transform .15s;
 }
-.modulo:hover { border-color: var(--xk-medio); box-shadow: 0 6px 18px rgba(55, 82, 101, .12); transform: translateY(-1px); }
+.modulo:hover { border-color: var(--xk-medio); box-shadow: 0 6px 18px rgba(30, 29, 63, .12); transform: translateY(-1px); }
 .modulo:focus-visible { border-radius: var(--raio); }
 .modulo-icone {
     width: 42px; height: 42px; border-radius: 10px; background: var(--xk-claro); color: var(--xk-principal);
@@ -280,7 +280,7 @@ h1, h2 { margin: 0; font-weight: 600; letter-spacing: -.01em; }
 body > .h-widget-container, body > .h-widget-modal, .h-widget-container-backdrop, .h-widget-float { display: none !important; }
 .suporte-flutuante {
     position: fixed; right: 24px; bottom: 24px; width: 56px; height: 56px; border-radius: 50%; border: 0; cursor: pointer; z-index: 40;
-    background: var(--xk-principal); color: #fff; font-size: 1.375rem; box-shadow: 0 8px 20px rgba(43, 58, 74, .3);
+    background: var(--xk-principal); color: #fff; font-size: 1.375rem; box-shadow: 0 8px 20px rgba(30, 29, 63, .3);
 }
 .suporte-flutuante:hover { background: var(--xk-escuro); }
 .suporte-flutuante .contador { position: absolute; top: -2px; right: -2px; border: 2px solid #fff; }
@@ -313,7 +313,7 @@ body > .h-widget-container, body > .h-widget-modal, .h-widget-container-backdrop
 .webchat-toast > i { color: var(--destaque); font-size: 1.25rem; }
 .webchat-toast button { border: 0; background: none; font-size: 1.125rem; cursor: pointer; color: var(--texto-3); margin-left: auto; }
 
-/* SweetAlert com a cor da XKEY */
+/* SweetAlert com a cor da MaestriaTech */
 .swal2-styled.swal2-confirm { background-color: var(--xk-principal) !important; }
 
 /* ---------- Tablet ---------- */
@@ -327,7 +327,7 @@ body > .h-widget-container, body > .h-widget-modal, .h-widget-container-backdrop
 @media (max-width: 640px) {
     body { font-size: 0.875rem; }
     .topo-interno { padding: 6px 12px; gap: 8px; min-height: 54px; }
-    .topo-logo img { height: 38px; }
+    .topo-logo img { height: 28px; }
     .topo-empresa { display: none; }
     .rotulo-largo { display: none; }
     .topo-botao { padding: 0 9px; }

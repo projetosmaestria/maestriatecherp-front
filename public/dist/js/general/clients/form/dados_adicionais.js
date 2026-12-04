@@ -30,7 +30,7 @@ const PESSOAIS = () => $("#secao_pessoais").find("input, select, textarea").map(
 function aviso(acao) {
     const texto = avisoPermissao(acao);
     if (!texto) return true;
-    Swal.fire({ icon: "error", title: "Acesso Negado", html: texto, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+    Swal.fire({ icon: "error", title: "Acesso Negado", html: texto, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
     return false;
 }
 

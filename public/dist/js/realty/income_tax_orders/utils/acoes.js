@@ -56,7 +56,7 @@ function emSegundoPlano(resultado) {
     Swal.fire({
         icon: "info", title: "Em segundo plano",
         html: `${escapar(resultado.dados.message)}<br><br>Você pode continuar usando o sistema: o sino <i class="fas fa-bell"></i> no alto da tela avisa quando terminar.`,
-        confirmButtonText: "Entendi", confirmButtonColor: "#375265",
+        confirmButtonText: "Entendi", confirmButtonColor: "#1e1d3f",
     });
     if (aoMudar) aoMudar();
 }
@@ -70,7 +70,7 @@ export async function gerarMovimento(r, escopo = {}, descricao = "") {
         title: "Gerar movimento Dimob",
         html: `Gerar movimento Dimob referente ao ano-calendário <b>${escapar(r.ano)}</b> da empresa <b>${escapar(r.filial)} - ${escapar(r.empresa_nome)}</b>${descricao ? `, ${descricao}` : ""}?
             <div class="small text-muted mt-2">O movimento ${escopo.proprietario ? "desse escopo" : "do ano"} é apagado e gerado de novo pelos recebimentos e pagamentos. Se der erro, nada muda.</div>`,
-        showCancelButton: true, confirmButtonText: "Gerar", cancelButtonText: "Cancelar", confirmButtonColor: "#375265",
+        showCancelButton: true, confirmButtonText: "Gerar", cancelButtonText: "Cancelar", confirmButtonColor: "#1e1d3f",
     });
     if (!confirmar.isConfirmed) return false;
     const resultado = await api_requisicao("POST", `/imposto_renda/${encodeURIComponent(r.id)}/gerar`, escopo);
@@ -241,7 +241,7 @@ export function corrigirLigacoes(r) {
         const confirmar = await Swal.fire({
             icon: "question", title: "Corrigir ligações",
             html: `Confirma fazer correção das ligações da filial <b>${escapar(r.filial)}</b>${proprietario ? `<br>Proprietário: <b>${escapar(textoFornecedor(proprietario))}</b>` : ""}?`,
-            showCancelButton: true, confirmButtonText: "Corrigir", cancelButtonText: "Cancelar", confirmButtonColor: "#375265",
+            showCancelButton: true, confirmButtonText: "Corrigir", cancelButtonText: "Cancelar", confirmButtonColor: "#1e1d3f",
         });
         if (!confirmar.isConfirmed) return;
         $m.modal("hide");

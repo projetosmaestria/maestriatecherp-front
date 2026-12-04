@@ -6,10 +6,10 @@ use App\Controllers\BaseController;
 
 /**
  * Venda e Faturamento > Integração Mercos (o grupo Integração Mercos do desktop): Produtos (TFrmProdutosMercos), os
- * produtos cadastrados na Mercos com saldo e preço, separados entre os que existem no SAX e os que não existem. Os
+ * produtos cadastrados na Mercos com saldo e preço, separados entre os que existem no Maestria ERP e os que não existem. Os
  * dados e as regras ficam na API /mercos; a sincronização continua no SAX desktop.
  *
- * Permissão: 433.11 (Integrações SAX > Sincronizar Dados Mercos); o desktop não conferia nenhuma nesta tela.
+ * Permissão: 433.11 (Integrações Maestria ERP > Sincronizar Dados Mercos); o desktop não conferia nenhuma nesta tela.
  */
 class Mercos extends BaseController
 {

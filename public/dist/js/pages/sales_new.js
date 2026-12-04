@@ -294,7 +294,7 @@ function SelecionarCliente(cliente) {
   GetTabelaPrecoId();
 }
 
-// Busca de cliente comum do SAX Web (helpers/buscas/cliente.js): ativos, a carteira do vendedor conferida pela API
+// Busca de cliente comum do Maestria ERP (helpers/buscas/cliente.js): ativos, a carteira do vendedor conferida pela API
 // (vendedor_id = o logado, como a busca antiga do lançamento) e o botão de alterar o cadastro sem sair da tela.
 // Ao escolher: SelecionarCliente (vendedor, setor, tabela e preços do cliente, como antes).
 function getCliente() {

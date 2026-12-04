@@ -29,7 +29,7 @@ class Supplier_occurrences extends BaseController
     public const TIPOS = ['RECLAMACAO' => 'Reclamação', 'NAO_CONFORMIDADE' => 'Não conformidade', 'FRAUDE' => 'Fraude', 'ELOGIO' => 'Elogio', 'AUDITORIA' => 'Auditoria'];
     public const GRAVIDADES = ['LEVE' => 'Leve', 'MEDIA' => 'Média', 'GRAVE' => 'Grave', 'GRAVISSIMA' => 'Gravíssima'];
     private const SITUACOES = ['A' => 'Aberta', 'E' => 'Encerrada'];
-    private const CORES = ['RECLAMACAO' => '#b8860b', 'NAO_CONFORMIDADE' => '#c62828', 'FRAUDE' => '#7b1fa2', 'ELOGIO' => '#1e8e3e', 'AUDITORIA' => '#1d6fb8'];
+    private const CORES = ['RECLAMACAO' => '#b8860b', 'NAO_CONFORMIDADE' => '#c62828', 'FRAUDE' => '#7b1fa2', 'ELOGIO' => '#1e8e3e', 'AUDITORIA' => '#06918b'];
 
     public function __construct() {
         $this->styles = ['/plugins/toastr/toastr.min.css', '/dist/css/avaliacao_fornecedores.css'];

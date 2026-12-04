@@ -82,7 +82,7 @@ export function iniciarHistorico({ tabela, registroId, endpoint = "", parametros
             return;
         }
         if (carregados === 0 && resposta.data.length === 0) {
-            $status.text("Nenhuma alteração registrada pelo SAX Web para este registro.").removeClass("d-none");
+            $status.text("Nenhuma alteração registrada pelo Maestria ERP para este registro.").removeClass("d-none");
             return;
         }
 

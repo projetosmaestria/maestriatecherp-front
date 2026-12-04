@@ -161,7 +161,7 @@ async function trazerItensPedido() {
     if (!r || !Array.isArray(r.data)) { Swal.fire("Itens do pedido", "Não foi possível consultar os itens do pedido agora. Tente novamente.", "error"); return; }
     if (!r.data.length) { Swal.fire({ icon: "info", title: "Itens do pedido", text: "O pedido não tem produtos." }); return; }
     if (itens.some((it) => it.produto)) {
-        const c = await Swal.fire({ icon: "question", title: "Trazer os itens do pedido?", text: "Os produtos da lista serão trocados pelos itens do pedido.", showCancelButton: true, confirmButtonText: "Trazer", cancelButtonText: "Voltar", confirmButtonColor: "#375265" });
+        const c = await Swal.fire({ icon: "question", title: "Trazer os itens do pedido?", text: "Os produtos da lista serão trocados pelos itens do pedido.", showCancelButton: true, confirmButtonText: "Trazer", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f" });
         if (!c.isConfirmed) return;
     }
     itens = r.data.map((p) => {
@@ -220,7 +220,7 @@ async function salvar() {
     if (!res.ok) { avisarErro(res, "Não foi possível gravar a requisição"); return; }
     alterado = false;
     const extras = (res.dados.avisos || []).map((a) => `<li>${escapar(a)}</li>`).join("");
-    await Swal.fire({ icon: "success", title: "Requisição gravada", html: `${escapar(res.dados.message)}${extras ? `<ul class="text-left small mt-2 mb-0">${extras}</ul>` : ""}`, confirmButtonColor: "#375265" });
+    await Swal.fire({ icon: "success", title: "Requisição gravada", html: `${escapar(res.dados.message)}${extras ? `<ul class="text-left small mt-2 mb-0">${extras}</ul>` : ""}`, confirmButtonColor: "#1e1d3f" });
     location.href = `${base()}/purchase/stock_requisitions/view/${res.dados.codigo}`;
 }
 

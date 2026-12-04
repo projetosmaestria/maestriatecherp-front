@@ -1,9 +1,9 @@
 import { api_get } from "../api/get.js";
 
 /*
- * Distribuição em lotes/séries compartilhada do SAX Web (modal criado na hora): a mesma em todas as telas que lançam
+ * Distribuição em lotes/séries compartilhada do Maestria ERP (modal criado na hora): a mesma em todas as telas que lançam
  * produto com "Controla lote/série" (nota de entrada e solicitação de transferência do painel de operações do PPCP;
- * a nota de saída e o acerto usam o mesmo quando tiverem tela no SAX Web), para a regra e o visual serem iguais em todo
+ * a nota de saída e o acerto usam o mesmo quando tiverem tela no Maestria ERP), para a regra e o visual serem iguais em todo
  * lugar. A API confere tudo de novo ao gravar (rotina única de estoque).
  *
  *   distribuirLotes({ produto: { codigo, descricao }, quantidade, unidade, setor, entSai: "E" | "S", lotes })

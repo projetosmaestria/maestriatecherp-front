@@ -122,7 +122,7 @@ async function salvar() {
             icon: "warning",
             title: d.situacao === "I" ? "Inativar a empresa?" : "Ativar a empresa?",
             html: d.situacao === "I"
-                ? "A empresa deixa de aparecer nas telas e nos selects de empresa e <b>não pode mais ser usada no login</b> do SAX Web. Notas, títulos e pedidos já lançados continuam gravados."
+                ? "A empresa deixa de aparecer nas telas e nos selects de empresa e <b>não pode mais ser usada no login</b> do Maestria ERP. Notas, títulos e pedidos já lançados continuam gravados."
                 : "A empresa volta a aparecer nas telas e no login.",
             showCancelButton: true,
             confirmButtonText: d.situacao === "I" ? "Inativar" : "Ativar",

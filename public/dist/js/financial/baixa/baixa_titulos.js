@@ -2,7 +2,7 @@ import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { abrirBaixaReceber, estornarBaixaReceber } from "./receber.js";
 
 /*
- * Baixa de títulos pelo SAX Web (Recebimentos e Pagamentos), sobre o serviço único da API (POST /baixa_titulos e
+ * Baixa de títulos pelo Maestria ERP (Recebimentos e Pagamentos), sobre o serviço único da API (POST /baixa_titulos e
  * /baixa_titulos/estorno). Recebimentos (tipo "R") usam a janela de receber.js, com todas as espécies (dinheiro, Pix,
  * cheque, cartão e crédito do cliente), troco, baixa parcial e a mais. Pagamentos (tipo "P"): só dinheiro e sem baixa
  * parcial (o valor pago é sempre o total: valor − desconto + juros + multa + acréscimo). Com o caixa do usuário aberto

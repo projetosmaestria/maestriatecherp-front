@@ -48,7 +48,7 @@ export async function excluir(codigos, descricao) {
     }
     const inativar = await Swal.fire({
         icon: "info", title: "Exceção já usada em vendas", text: r.mensagem || r.dados.message,
-        showCancelButton: true, confirmButtonText: `Inativar ${emUso.length === 1 ? "a exceção" : `as ${emUso.length} exceções`}`, cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+        showCancelButton: true, confirmButtonText: `Inativar ${emUso.length === 1 ? "a exceção" : `as ${emUso.length} exceções`}`, cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f",
     });
     return inativar.isConfirmed ? alterarSituacao(emUso, "N") : false;
 }

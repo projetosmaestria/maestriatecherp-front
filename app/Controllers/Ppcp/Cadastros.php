@@ -20,7 +20,7 @@ class Cadastros extends BaseController
 
     // Permissões: Cadastros > Colaboradores > Permissões de Acesso > Aba PPCP > Cadastro > <item>
     // (427 a 431 no desktop: .01 Visualizar, .02 Inserir, .03 Alterar, .04 Excluir, .06 Relatórios;
-    //  1008, 1009 e 1037 do SAX Web: .01 Consultar, .02 Novo, .03 Alterar, .04 Excluir, .05 Relatórios)
+    //  1008, 1009 e 1037 do Maestria ERP: .01 Consultar, .02 Novo, .03 Alterar, .04 Excluir, .05 Relatórios)
     // Opcionais: 'ajuda' (slug do post próprio; sem ele, o post comum AJUDA com a âncora) e 'avisos' (data-aviso-<ação>
     // na .tela para os itens do menu Mais ações: ação => código da permissão)
     public const CADASTROS = [

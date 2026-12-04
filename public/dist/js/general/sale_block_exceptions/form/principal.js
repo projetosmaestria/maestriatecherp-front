@@ -126,7 +126,7 @@ async function salvar(modo) {
         if (r.status === 409 && r.dados && r.dados.conflito) {
             const ok = await Swal.fire({
                 icon: "warning", title: "Já existe uma exceção equivalente", text: r.mensagem || r.dados.message,
-                showCancelButton: true, confirmButtonText: "Ver a outra exceção", cancelButtonText: "Voltar e ajustar", confirmButtonColor: "#375265",
+                showCancelButton: true, confirmButtonText: "Ver a outra exceção", cancelButtonText: "Voltar e ajustar", confirmButtonColor: "#1e1d3f",
             });
             if (ok.isConfirmed) window.open(`${base()}/general/sale_block_exceptions/view/${r.dados.conflito}`, "_blank");
             return;
@@ -145,7 +145,7 @@ function copiarDeOutra() {
         item: (r) => ({ codigo: r.codigo, titulo: r.descricao || "(sem descrição)", subtitulo: `${textoEtapas(r.etapas)} · clientes: ${r.clientes.texto}${r.ativo === "N" ? " · inativa" : ""}` }),
         aoSelecionar: async (r) => {
             if (alterado) {
-                const ok = await Swal.fire({ icon: "question", title: "Copiar de outra exceção", text: "O que você já preencheu será substituído. Continuar?", showCancelButton: true, confirmButtonText: "Copiar", cancelButtonText: "Voltar", confirmButtonColor: "#375265" });
+                const ok = await Swal.fire({ icon: "question", title: "Copiar de outra exceção", text: "O que você já preencheu será substituído. Continuar?", showCancelButton: true, confirmButtonText: "Copiar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f" });
                 if (!ok.isConfirmed) return;
             }
             alterado = false;

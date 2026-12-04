@@ -80,7 +80,7 @@ function escolherSolicitante() {
     if (modo === "view") return;
     const aviso = avisoPermissao("outro");
     if (aviso) {
-        Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+        Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
         return;
     }
     buscarColaborador({
@@ -370,12 +370,12 @@ function escolherProduto(n) {
         detalhe: (p) => (itens.some((i, k) => k !== n && i.tipo === "P" && String(i.produto) === String(p.codigo)) ? "Já está nesta solicitação" : ""),
         aoSelecionar: (p) => {
             if (Number(p.grade) > 0) {
-                Swal.fire({ icon: "info", title: "Produto com grade", text: "Produtos com grade (tamanho, cor...) ainda são solicitados pelo SAX desktop.", confirmButtonColor: "#758da6" });
+                Swal.fire({ icon: "info", title: "Produto com grade", text: "Produtos com grade (tamanho, cor...) ainda são solicitados pelo SAX desktop.", confirmButtonColor: "#06afa8" });
                 return;
             }
             const outra = itens.findIndex((i, k) => k !== n && i.tipo === "P" && String(i.produto) === String(p.codigo));
             if (outra >= 0) {
-                Swal.fire({ icon: "info", title: "Produto já incluído", text: `Este produto já está na linha ${outra + 1}: some a quantidade nela.`, confirmButtonColor: "#758da6" });
+                Swal.fire({ icon: "info", title: "Produto já incluído", text: `Este produto já está na linha ${outra + 1}: some a quantidade nela.`, confirmButtonColor: "#06afa8" });
                 return;
             }
             lerItensDaTela();
@@ -448,7 +448,7 @@ async function incluirArquivos(n, arquivos) {
         alterado = true;
     }
     desenharItens();
-    if (problemas.length) Swal.fire({ icon: "warning", title: "Alguns arquivos ficaram de fora", html: `<ul class="text-left mb-0">${problemas.map((p) => `<li>${escapar(p)}</li>`).join("")}</ul>`, confirmButtonColor: "#758da6" });
+    if (problemas.length) Swal.fire({ icon: "warning", title: "Alguns arquivos ficaram de fora", html: `<ul class="text-left mb-0">${problemas.map((p) => `<li>${escapar(p)}</li>`).join("")}</ul>`, confirmButtonColor: "#06afa8" });
 }
 
 // ---------- Gravação ----------
@@ -489,7 +489,7 @@ function validar() {
         if (i.data_desejada && hoje && i.data_desejada < hoje && !(registro && registro.data_desejada === i.data_desejada)) marcar(`#item_data_desejada_${n}`, `${r}data desejada a partir de hoje`);
     });
     if (pendentes.length) {
-        Swal.fire({ icon: "warning", title: "Preencha os campos", html: `<ul class="text-left mb-0">${pendentes.map((p) => `<li>${escapar(p)}</li>`).join("")}</ul>`, confirmButtonColor: "#758da6" })
+        Swal.fire({ icon: "warning", title: "Preencha os campos", html: `<ul class="text-left mb-0">${pendentes.map((p) => `<li>${escapar(p)}</li>`).join("")}</ul>`, confirmButtonColor: "#06afa8" })
             .then(() => $(foco).trigger("focus"));
         return false;
     }
@@ -514,7 +514,7 @@ async function confirmarRepetidas() {
             <ul class="text-left small mb-0">${lista.map((s) => `<li><b>${escapar(`${s.produto} - ${s.descricao}`)}</b>: solicitação ${s.codigo} de ${dataBr(s.data)}, ${qtdTexto(s.quantidade)} ${escapar(s.unidade || "")}, ${escapar(s.solicitante_nome || "")} (empresa ${s.filial})${s.cotacao ? `, na cotação ${s.cotacao}` : ""}</li>`).join("")}
             ${listaS.map((s) => `<li><b>${escapar(`${s.servico} - ${s.descricao}`)}</b>: solicitação ${escapar(s.numero)} de ${dataBr(s.data)}, ${qtdTexto(s.quantidade, 2)} ${escapar(s.unidade || "")}, ${escapar(s.solicitante_nome || "")} (empresa ${s.filial})${s.cotacao ? `, na cotação ${s.cotacao}` : ""}${s.escopo ? `<div class="text-muted">${escapar(s.escopo)}</div>` : ""}</li>`).join("")}</ul>
             ${listaS.length ? '<p class="text-left small text-muted mt-2 mb-0">Serviços iguais podem ser pedidos distintos (ex.: manutenção de duas máquinas): confira o escopo.</p>' : ""}`,
-        showCancelButton: true, confirmButtonText: "Gravar assim mesmo", cancelButtonText: "Voltar e revisar", confirmButtonColor: "#375265",
+        showCancelButton: true, confirmButtonText: "Gravar assim mesmo", cancelButtonText: "Voltar e revisar", confirmButtonColor: "#1e1d3f",
     });
     return resp.isConfirmed;
 }
@@ -654,7 +654,7 @@ async function carregarRegistro() {
     if (tipoRegistro === "N" && registro.convertida && registro.solicitacao_compra) {
         const p = registro.produto_cadastrado;
         await Swal.fire({
-            icon: "info", title: `Agora é a solicitação ${registro.solicitacao_compra}`, confirmButtonColor: "#375265", confirmButtonText: "Abrir a solicitação",
+            icon: "info", title: `Agora é a solicitação ${registro.solicitacao_compra}`, confirmButtonColor: "#1e1d3f", confirmButtonText: "Abrir a solicitação",
             text: `O pedido "${registro.descricao}" (${registro.numero}) foi ${p ? `ligado ao produto ${p.codigo} - ${p.descricao}` : "ligado a um produto do cadastro"}: o pedido seguiu como a solicitação de produto ${registro.solicitacao_compra}.`,
         });
         location.href = `${base()}/purchase/purchase_requests/view/${registro.solicitacao_compra}`;
@@ -733,7 +733,7 @@ export async function iniciarFormulario(modoTela) {
         } else {
             if (!(await carregarRegistro())) return;
             if (modo === "edit" && registro.bloqueio_alteracao) {
-                await Swal.fire({ icon: "info", title: "Solicitação não pode ser alterada", text: registro.bloqueio_alteracao, confirmButtonColor: "#758da6" });
+                await Swal.fire({ icon: "info", title: "Solicitação não pode ser alterada", text: registro.bloqueio_alteracao, confirmButtonColor: "#06afa8" });
                 location.href = `${base()}/purchase/purchase_requests/${prefixoRota(tipoRegistro)}view/${registro.codigo}`;
                 return;
             }

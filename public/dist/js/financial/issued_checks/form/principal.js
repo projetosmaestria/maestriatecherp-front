@@ -106,7 +106,7 @@ async function salvar(modo) {
         const ok = await Swal.fire({
             icon: "question", title: "Gravar o cheque?",
             html: `Cheque nº <b>${escapar($("#folha option:selected").text())}</b> de <b>${moeda(d.valor)}</b> para ${escapar($("#fornecedor_texto").val())}. O valor é debitado na conta ${escapar($("#conta_texto").val())}.`,
-            showCancelButton: true, confirmButtonText: "Gravar", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+            showCancelButton: true, confirmButtonText: "Gravar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f",
         });
         if (!ok.isConfirmed) return;
     }

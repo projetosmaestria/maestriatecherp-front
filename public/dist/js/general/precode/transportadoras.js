@@ -6,7 +6,7 @@ import { montarEmpresas, linhaVazia } from "./comum.js";
 
 /*
  * Transportadoras Precode (GET/PUT /precode/transportadoras), como o uFrmTransportadoraPrecode do desktop: escolher o
- * fornecedor do SAX de cada transportadora da Precode e gravar tudo de uma vez.
+ * fornecedor do Maestria ERP de cada transportadora da Precode e gravar tudo de uma vez.
  */
 
 let linhas = [];

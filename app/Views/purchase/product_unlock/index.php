@@ -123,7 +123,7 @@
                 <div class="custom-control custom-checkbox mt-3" id="opcao_compostos">
                     <input type="checkbox" class="custom-control-input" id="ajustar_compostos">
                     <label class="custom-control-label" for="ajustar_compostos">Ajustar também o custo e os preços dos produtos compostos que usam estes produtos</label>
-                    <small class="ajuda d-block">Como no SAX desktop: o custo do composto é a soma dos componentes; com o parâmetro "Custo dos compostos pelo serviço do SAX", o ajuste fica na fila do serviço.</small>
+                    <small class="ajuda d-block">Como no SAX desktop: o custo do composto é a soma dos componentes; com o parâmetro "Custo dos compostos pelo serviço do Maestria ERP", o ajuste fica na fila do serviço.</small>
                 </div>
                 <div id="resumo_ajustes" class="mt-3"></div>
             </div>

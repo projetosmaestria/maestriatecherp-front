@@ -290,7 +290,7 @@ async function salvar() {
         showCancelButton: true,
         confirmButtonText: "Gravar",
         cancelButtonText: "Voltar",
-        confirmButtonColor: "#375265",
+        confirmButtonColor: "#1e1d3f",
     });
     if (!confirmacao.isConfirmed) return;
     const corpo = {
@@ -314,7 +314,7 @@ async function salvar() {
         icon: "success",
         title: "Acerto gravado",
         html: `${escapar(res.dados.message)}${extras ? `<ul class="text-left small mt-2 mb-0">${extras}</ul>` : ""}`,
-        confirmButtonColor: "#375265",
+        confirmButtonColor: "#1e1d3f",
     });
     const primeiroAcerto = res.dados.acertos && res.dados.acertos[0] ? res.dados.acertos[0].item : "";
     location.href = `${base()}/purchase/stock_adjustments${primeiroAcerto ? `?abrir=${primeiroAcerto}` : ""}`;

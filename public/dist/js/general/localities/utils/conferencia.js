@@ -49,7 +49,7 @@ export async function abrirConferencia(aoConcluir) {
         $m.modal("hide");
         if (!a.ok) return avisarErroApi(a, "Não foi possível aplicar a conferência");
         if (a.dados.nao_incluidos.length) {
-            await Swal.fire({ icon: "warning", title: a.dados.message, html: `<ul class="text-left small">${a.dados.nao_incluidos.map((x) => `<li>${escapar(x.nome)}/${escapar(x.uf)}: ${escapar(x.motivo)}</li>`).join("")}</ul>`, confirmButtonColor: "#758da6" });
+            await Swal.fire({ icon: "warning", title: a.dados.message, html: `<ul class="text-left small">${a.dados.nao_incluidos.map((x) => `<li>${escapar(x.nome)}/${escapar(x.uf)}: ${escapar(x.motivo)}</li>`).join("")}</ul>`, confirmButtonColor: "#06afa8" });
         } else toastr["success"](a.dados.message, "Sucesso");
         aoConcluir();
     });

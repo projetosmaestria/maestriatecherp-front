@@ -72,7 +72,7 @@ $opcao = function (string $campo, string $rotulo, string $ajuda, string $valorMa
                 </div>
             </div>
 
-            <!-- Onde aparece no SAX Web -->
+            <!-- Onde aparece no Maestria ERP -->
             <div class="card">
                 <div class="card-header"><h2 class="card-title">Onde o status aparece</h2></div>
                 <div class="card-body pb-1">

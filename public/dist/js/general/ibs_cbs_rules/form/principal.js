@@ -186,7 +186,7 @@ function preencher(d, { copia = false } = {}) {
     $("#titulo_codigo").text(`nº ${d.codigo}`);
     const tx = d.textos.tributacao;
     $("#selos_regra").html(`<span class="badge badge-light border">${d.documento === "CTE" ? "CT-e" : "NF-e"}</span> <span class="badge badge-light border">CST ${escapar(tx.cst)}${tx.classificacao ? ` · ${escapar(tx.classificacao)}` : ""}</span> <span class="badge badge-light border">${escapar(tx.texto)}</span>`);
-    if (d.sem_uf) toastr["info"]("Esta regra não tinha UF gravada: no desktop ela não entrava no cálculo; no SAX Web vale para todas as UFs. Ao salvar, fica gravada com as UFs marcadas aqui.");
+    if (d.sem_uf) toastr["info"]("Esta regra não tinha UF gravada: no desktop ela não entrava no cálculo; no Maestria ERP vale para todas as UFs. Ao salvar, fica gravada com as UFs marcadas aqui.");
 }
 
 function coletar() {
@@ -260,7 +260,7 @@ async function salvar(modo) {
         if (r.status === 409 && r.dados && r.dados.conflito) {
             const ok = await Swal.fire({
                 icon: "warning", title: "Já existe uma regra equivalente", text: r.mensagem || (r.dados && r.dados.message),
-                showCancelButton: true, confirmButtonText: "Ver a outra regra", cancelButtonText: "Voltar e ajustar", confirmButtonColor: "#375265",
+                showCancelButton: true, confirmButtonText: "Ver a outra regra", cancelButtonText: "Voltar e ajustar", confirmButtonColor: "#1e1d3f",
             });
             if (ok.isConfirmed) window.open(`${base()}/general/ibs_cbs_rules/view/${r.dados.conflito}`, "_blank");
             return;
@@ -279,7 +279,7 @@ function copiarDeOutra() {
         item: (r) => ({ codigo: r.codigo, titulo: r.descricao || "(sem descrição)", subtitulo: `${r.operacao} · CST ${r.tributacao.cst} · ${r.tributacao.texto} · produtos: ${r.produtos.texto}` }),
         aoSelecionar: async (r) => {
             if (alterado) {
-                const ok = await Swal.fire({ icon: "question", title: "Copiar de outra regra", text: "O que você já preencheu será substituído. Continuar?", showCancelButton: true, confirmButtonText: "Copiar", cancelButtonText: "Voltar", confirmButtonColor: "#375265" });
+                const ok = await Swal.fire({ icon: "question", title: "Copiar de outra regra", text: "O que você já preencheu será substituído. Continuar?", showCancelButton: true, confirmButtonText: "Copiar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f" });
                 if (!ok.isConfirmed) return;
             }
             alterado = false;

@@ -192,7 +192,7 @@ export async function iniciarItens({ lista = [], modo, aoAlterar = () => {} }) {
         item: (p) => ({ codigo: p.codigo, titulo: p.descricao, subtitulo: `${p.identificacao || ""} · ${p.qtd_itens} item(ns) · ${moeda(p.valor_total)}`, selo: p.ativo === "N" ? { texto: "Inativo", cor: "warning" } : null }),
         aoSelecionar: async (p) => {
             if (itens.length) {
-                const ok = await Swal.fire({ icon: "question", title: `Substituir os ${nomeItem()}s?`, text: `Os ${nomeItem()}s deste padronizado serão trocados pelos do padronizado ${p.codigo} - ${p.descricao}.`, showCancelButton: true, confirmButtonText: "Substituir", cancelButtonText: "Voltar", confirmButtonColor: "#375265" });
+                const ok = await Swal.fire({ icon: "question", title: `Substituir os ${nomeItem()}s?`, text: `Os ${nomeItem()}s deste padronizado serão trocados pelos do padronizado ${p.codigo} - ${p.descricao}.`, showCancelButton: true, confirmButtonText: "Substituir", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f" });
                 if (!ok.isConfirmed) return;
             }
             await copiarDe(p.codigo);

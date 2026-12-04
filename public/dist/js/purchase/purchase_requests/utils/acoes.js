@@ -89,7 +89,7 @@ export function itensLote(qtd = 0) {
 export function negado(chave) {
     const aviso = avisoPermissao(chave);
     if (!aviso) return false;
-    Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+    Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
     return true;
 }
 
@@ -111,9 +111,9 @@ export async function mudarSituacao(codigos, situacao) {
     const n = codigos.length;
     const alvo = n === 1 ? `a solicitação ${escapar(numeroDaChave(codigos[0]))}` : `${n} solicitações`;
     const textos = {
-        A: { titulo: `Marcar ${alvo} como ${plural(n, "atendida", "atendidas")}?`, texto: "O solicitante é avisado no sino. Use quando a compra foi resolvida fora da cotação.", botao: "Marcar como atendida", cor: "#375265" },
+        A: { titulo: `Marcar ${alvo} como ${plural(n, "atendida", "atendidas")}?`, texto: "O solicitante é avisado no sino. Use quando a compra foi resolvida fora da cotação.", botao: "Marcar como atendida", cor: "#1e1d3f" },
         R: { titulo: `Rejeitar ${alvo}?`, texto: "", botao: "Rejeitar", cor: "#dc2626" },
-        W: { titulo: `Voltar ${alvo} para aguardando?`, texto: "Vale para as atendidas à mão, as rejeitadas e as que tiveram o orçamento ou pedido cancelado, reprovado, baixado sem entrada ou excluído (o vínculo com ele é desfeito). Em compra e atendidas pela nota não voltam.", botao: "Voltar para aguardando", cor: "#375265" },
+        W: { titulo: `Voltar ${alvo} para aguardando?`, texto: "Vale para as atendidas à mão, as rejeitadas e as que tiveram o orçamento ou pedido cancelado, reprovado, baixado sem entrada ou excluído (o vínculo com ele é desfeito). Em compra e atendidas pela nota não voltam.", botao: "Voltar para aguardando", cor: "#1e1d3f" },
     }[situacao];
     const opcoes = {
         icon: situacao === "R" ? "warning" : "question", title: textos.titulo, text: textos.texto, showCancelButton: true,
@@ -187,7 +187,7 @@ export function vincularCompra(o) {
                     icon: "question", title: `Vincular ao ${k.pedido ? "pedido" : "orçamento"} ${escapar(k.codigo)}?`,
                     html: `<p class="text-left">${escapar(k.fornecedor_nome || "")}${k.quantidade !== null ? ` · ${escapar(String(k.quantidade).replace(".", ","))} ${escapar(k.unidade || "")} no ${k.pedido ? "pedido" : "orçamento"}` : ""}</p>
                         <p class="text-left small text-muted mb-0">A solicitação passa a <b>Em compra</b> e o solicitante é avisado. Ela fica atendida quando a nota de entrada do pedido for lançada.</p>`,
-                    showCancelButton: true, confirmButtonText: "Vincular", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+                    showCancelButton: true, confirmButtonText: "Vincular", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f",
                 });
                 if (!ok.isConfirmed) return resolve(false);
                 const resp = await api_requisicao("POST", "/solicitacoes_compra/vinculo", { chave, orcamento: k.codigo });
@@ -229,14 +229,14 @@ export function associarProduto(o) {
             aoSelecionar: async (p) => {
                 escolheu = true;
                 if (Number(p.grade) > 0) {
-                    await Swal.fire({ icon: "info", title: "Produto com grade", text: "Produtos com grade (tamanho, cor...) ainda são solicitados pelo SAX desktop.", confirmButtonColor: "#758da6" });
+                    await Swal.fire({ icon: "info", title: "Produto com grade", text: "Produtos com grade (tamanho, cor...) ainda são solicitados pelo SAX desktop.", confirmButtonColor: "#06afa8" });
                     return resolve(0);
                 }
                 const ok = await Swal.fire({
                     icon: "question", title: "Associar a este produto?",
                     html: `<p class="text-left">O pedido <b>${escapar(o.descricao || "")}</b> (${escapar(numeroDaChave(chaveDe(o)))}) passa a ser do produto <b>${escapar(textoProduto(p))}</b>.</p>
                         <p class="text-left small text-muted mb-0">Uma solicitação de produto aguardando é criada no lugar desta, com a mesma quantidade, data e observação, e o solicitante é avisado.</p>`,
-                    showCancelButton: true, confirmButtonText: "Associar", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+                    showCancelButton: true, confirmButtonText: "Associar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f",
                 });
                 if (!ok.isConfirmed) return resolve(0);
                 const resp = await api_requisicao("POST", `/solicitacoes_compra/sem_cadastro/${encodeURIComponent(o.codigo)}/associar`, { produto: Number(p.codigo) });
@@ -263,7 +263,7 @@ async function cadastrarServico(o) {
     const p = await api_get("/servico/cadastro_padroes", {}).catch(() => null);
     if (!p) { Swal.fire({ icon: "error", title: "Não foi possível abrir o cadastro", text: "Tente de novo em instantes." }); return false; }
     if (!p.pode_cadastrar) {
-        Swal.fire({ icon: "error", title: "Acesso Negado", html: p.aviso_permissao, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+        Swal.fire({ icon: "error", title: "Acesso Negado", html: p.aviso_permissao, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
         return false;
     }
     const opcoes = (lista) => `<option value="">Selecione</option>${(lista || []).map((x) => `<option value="${escapar(x.codigo)}">${escapar(x.nome)}</option>`).join("")}`;
@@ -274,7 +274,7 @@ async function cadastrarServico(o) {
             ${campo("cs_descricao", "Descrição", `<input id="cs_descricao" class="form-control" maxlength="255" value="${escapar(o.descricao_livre || o.descricao || "")}">`)}
             ${campo("cs_grupo", "Grupo", `<select id="cs_grupo" class="form-control">${opcoes(p.grupos)}</select>`)}
             ${p.exige_modelo_marca ? campo("cs_marca", "Marca", `<select id="cs_marca" class="form-control">${opcoes(p.marcas)}</select>`) + campo("cs_modelo", "Modelo", `<select id="cs_modelo" class="form-control">${opcoes(p.modelos)}</select>`) : ""}`,
-        showCancelButton: true, confirmButtonText: "Cadastrar e associar", cancelButtonText: "Voltar", confirmButtonColor: "#375265", focusConfirm: false,
+        showCancelButton: true, confirmButtonText: "Cadastrar e associar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f", focusConfirm: false,
         didOpen: () => document.getElementById("cs_descricao").focus(),
         preConfirm: () => {
             const v = (id) => (document.getElementById(id) ? document.getElementById(id).value.trim() : "");
@@ -299,7 +299,7 @@ export async function associarServico(o) {
             <p class="text-left small text-muted mb-0">Escolha o serviço do cadastro que corresponde a este pedido ou cadastre um novo. Só depois disso a solicitação pode ir para a cotação.</p>`,
         showDenyButton: true, showCancelButton: true,
         confirmButtonText: "Escolher do cadastro", denyButtonText: "Cadastrar serviço", cancelButtonText: "Voltar",
-        confirmButtonColor: "#375265", denyButtonColor: "#6b7280",
+        confirmButtonColor: "#1e1d3f", denyButtonColor: "#6b7280",
     });
     if (r.isDenied) return cadastrarServico(o);
     if (!r.isConfirmed) return false;
@@ -311,7 +311,7 @@ export async function associarServico(o) {
                 escolheu = true;
                 const ok = await Swal.fire({
                     icon: "question", title: "Associar a este serviço?", text: textoServico(sv),
-                    showCancelButton: true, confirmButtonText: "Associar", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+                    showCancelButton: true, confirmButtonText: "Associar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f",
                 });
                 resolve(ok.isConfirmed ? await gravarAssociacao(o, "associar", { servico: sv.codigo }) : false);
             },

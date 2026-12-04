@@ -10,7 +10,7 @@ import { itensMenu, botaoMaisAcoes, rodapePrevia, moeda } from "../../helpers/ac
 /*
  * Integrações > Magento 2 > Pedidos importados (pedido_magento2). Grid com seleção múltipla; "Reprocessar" (433.69) e
  * "Descartar pendência" (433.70) agem nos selecionados (tudo ou nada na API). Clique na linha abre a prévia (itens, totais,
- * pagamento, entrega e pendências); duplo clique ou Enter abre o pedido no SAX. Mais ações: abrir no SAX, reprocessar,
+ * pagamento, entrega e pendências); duplo clique ou Enter abre o pedido no Maestria ERP. Mais ações: abrir no Maestria ERP, reprocessar,
  * descartar. Filtros na tela e filtro avançado no sessionStorage; colunas do usuário (GET /grid_preferencia/magento2_pedidos);
  * exportação XLSX/CSV (colunas da grid) e PDF no servidor. As datas da loja vêm em UTC e aparecem no horário local.
  */
@@ -86,7 +86,7 @@ function resumo(total) {
 
 function menuDoPedido(p) {
     const grupos = [];
-    if (p.pedido_id) grupos.push(["Pedido no SAX", [["abrir_sax", "fa-external-link-alt", `Abrir o ${p.pedido_situacao === "EA" ? "orçamento" : "pedido"} ${p.pedido_id}`]]]);
+    if (p.pedido_id) grupos.push(["Pedido no Maestria ERP", [["abrir_sax", "fa-external-link-alt", `Abrir o ${p.pedido_situacao === "EA" ? "orçamento" : "pedido"} ${p.pedido_id}`]]]);
     const acoes = [];
     if (p.pode_reprocessar) acoes.push(["reprocessar", "fa-redo", "Reprocessar (ler de novo na loja)"]);
     if (p.pode_descartar) acoes.push(["descartar", "fa-ban", p.situacao === "I" ? "Descartar a pendência" : "Descartar (não importar)"]);
@@ -179,7 +179,7 @@ async function acao(rota, verbo, ids, texto) {
     if (painel && painel.aberto()) painel.abrir(painel.atual());
 }
 const reprocessar = (ids) => acao("/integracao/magento2/pedidos/reprocessar", "Reprocessar", ids, "Os pedidos são lidos de novo na loja e importados com o cadastro atual.");
-const descartar = (ids) => acao("/integracao/magento2/pedidos/descartar", "Descartar", ids, "Pedido com erro descartado não entra no SAX; pedido importado só perde o aviso.");
+const descartar = (ids) => acao("/integracao/magento2/pedidos/descartar", "Descartar", ids, "Pedido com erro descartado não entra no Maestria ERP; pedido importado só perde o aviso.");
 
 async function sincronizar() {
     const empresas = [...new Set($("#filtro_empresa option").map(function () { return this.value; }).get().filter(Boolean))];
@@ -199,7 +199,7 @@ async function sincronizar() {
 function abrirNoSax(id) {
     const p = linhas.get(Number(id));
     if (p && p.pedido_id) location.href = `${base()}/sales/details_view/${p.pedido_id}`;
-    else toastr.info("Este pedido da loja ainda não entrou no SAX.");
+    else toastr.info("Este pedido da loja ainda não entrou no Maestria ERP.");
 }
 
 function desenharPrevia(d) {
@@ -233,7 +233,7 @@ function desenharPrevia(d) {
             ${linha(`Frete${r.frete && r.frete.descricao ? ` (${escapar(r.frete.descricao)})` : ""}`, moeda(t.frete))}
             ${t.acrescimo ? linha("Juros do parcelamento", moeda(t.acrescimo)) : ""}
             ${linha("<b>Total</b>", `<b>${moeda(t.total ?? d.valor_total)}</b>`)}
-            ${d.pedido_total !== null && d.pedido_total !== undefined ? linha("Total no SAX", moeda(d.pedido_total)) : ""}
+            ${d.pedido_total !== null && d.pedido_total !== undefined ? linha("Total no Maestria ERP", moeda(d.pedido_total)) : ""}
         </section>
         <section class="pd-secao"><h3>Pagamento</h3>
             ${linha("Método", escapar(pg.metodo || d.metodo_pagamento || "—"))}
@@ -243,7 +243,7 @@ function desenharPrevia(d) {
     const menu = menuDoPedido(d);
     return {
         titulo: `Pedido ${escapar(d.increment_id)}`, subtitulo: `${escapar(d.cliente_nome)} · ${moeda(d.valor_total)}`, corpo,
-        rodape: d.pedido_id ? rodapePrevia({ abrir: `${base()}/sales/details_view/${d.pedido_id}`, menu, rotuloAbrir: `Abrir no SAX (${d.pedido_id})` })
+        rodape: d.pedido_id ? rodapePrevia({ abrir: `${base()}/sales/details_view/${d.pedido_id}`, menu, rotuloAbrir: `Abrir no Maestria ERP (${d.pedido_id})` })
             : (menu ? `<div class="btn-group dropup w-100"><button type="button" class="btn btn-light border dropdown-toggle w-100" data-toggle="dropdown" aria-expanded="false"><i class="fas fa-ellipsis-h mr-1"></i>Mais ações</button><div class="dropdown-menu w-100 menu-acoes-registro">${menu}</div></div>` : ""),
     };
 }

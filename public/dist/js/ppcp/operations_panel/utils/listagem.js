@@ -6,7 +6,7 @@ import { linkPermitido } from "../../../helpers/permissao.js";
 import { itensMenu, lembrar } from "./acoes.js";
 
 /*
- * Grid da visão "Lista" de Operações/Apontamentos (GET /operacoes/painel/lista), como a consulta de operações do SAX
+ * Grid da visão "Lista" de Operações/Apontamentos (GET /operacoes/painel/lista), como a consulta de operações do Maestria ERP
  * desktop, com as colunas escolhidas pelo usuário (catálogo em GET /grid_preferencia/ppcp_operacoes). A primeira coluna
  * tem a caixa de seleção (apontar selecionadas); a chave da linha é o código da operação (operacao_producao.ID).
  */

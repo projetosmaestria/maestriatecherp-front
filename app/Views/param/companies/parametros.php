@@ -41,7 +41,7 @@
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link" id="tab-saxweb-tab" data-toggle="pill" href="#tab-saxweb" role="tab" aria-controls="tab-saxweb" aria-selected="false">
-                                    <i class="fas fa-globe mr-1"></i> Parâmetros Sax Web
+                                    <i class="fas fa-globe mr-1"></i> Parâmetros Maestria ERP
                                 </a>
                             </li>
                             <li class="nav-item">
@@ -70,7 +70,7 @@
                                 
                                 <!-- ABA: REGRAS DAS TELAS (parâmetros por empresa do desktop, os mesmos de Empresa > Parâmetros) -->
                                 <div class="tab-pane fade show active" id="tab-regras" role="tabpanel" aria-labelledby="tab-regras-tab">
-                                    <p class="ajuda mt-0">Os mesmos parâmetros por empresa do SAX desktop (Empresa &gt; Parâmetros): alterar aqui vale também lá. Valem para esta empresa; no SAX Web vale a empresa do CNPJ usado no login. Os parâmetros que valem para todas as empresas ficam em <a href="<?= base_url('param/parameters') ?>">Parâmetros do sistema</a>. Alterar exige Empresas &gt; Alterar (315.03).</p>
+                                    <p class="ajuda mt-0">Os mesmos parâmetros por empresa do SAX desktop (Empresa &gt; Parâmetros): alterar aqui vale também lá. Valem para esta empresa; no Maestria ERP vale a empresa do CNPJ usado no login. Os parâmetros que valem para todas as empresas ficam em <a href="<?= base_url('param/parameters') ?>">Parâmetros do sistema</a>. Alterar exige Empresas &gt; Alterar (315.03).</p>
                                     <div class="campo-busca-icone mb-3">
                                         <i class="fas fa-search" aria-hidden="true"></i>
                                         <input type="search" id="busca_regra" class="form-control" autocomplete="off" placeholder="Buscar parâmetro (ex.: crédito, centro de custo, casas decimais)" aria-label="Buscar parâmetro">
@@ -80,7 +80,7 @@
                                     <div id="regras_assuntos"><p class="text-muted"><i class="fas fa-spinner fa-spin mr-1"></i> Carregando…</p></div>
                                 </div>
 
-                                <!-- ABA 1: PARÂMETROS SAX WEB -->
+                                <!-- ABA 1: PARÂMETROS Maestria ERP -->
                                 <div class="tab-pane fade" id="tab-saxweb" role="tabpanel" aria-labelledby="tab-saxweb-tab">
                                     <div class="card card-outline card-secondary shadow-none border mb-4">
                                         <div class="card-header py-2 bg-light">
@@ -119,7 +119,7 @@
                                             <h6 class="font-weight-bold mb-1">Loja de integrações desta empresa</h6>
                                             <p class="text-muted small mb-0">
                                                 As integrações (lojas virtuais, marketplaces, pagamentos, fretes, fiscal, WhatsApp...) são ativadas na <b>Loja de integrações</b>.
-                                                As ativadas que já estão no SAX Web aparecem no menu <b>Integrações</b>, onde são ligadas e configuradas (ex.: a Conciliadora de cartões).
+                                                As ativadas que já estão no Maestria ERP aparecem no menu <b>Integrações</b>, onde são ligadas e configuradas (ex.: a Conciliadora de cartões).
                                                 As demais ainda são configuradas no SAX desktop.
                                             </p>
                                         </div>
@@ -183,7 +183,7 @@
                                                         </div>
                                                     </div>
                                                     <p class="text-muted small mb-0">
-                                                        Quando <b>habilitado</b>, o aplicativo só salva o faturamento de entrada desta empresa com <b>ao menos uma foto</b> (da nota ou da mercadoria), tirada pela câmera ou escolhida na galeria. As fotos são enviadas logo depois de salvar e aparecem no Gerenciador de faturamentos. Notas lançadas pelo SAX Web ou pelo desktop não são afetadas.
+                                                        Quando <b>habilitado</b>, o aplicativo só salva o faturamento de entrada desta empresa com <b>ao menos uma foto</b> (da nota ou da mercadoria), tirada pela câmera ou escolhida na galeria. As fotos são enviadas logo depois de salvar e aparecem no Gerenciador de faturamentos. Notas lançadas pelo Maestria ERP ou pelo desktop não são afetadas.
                                                     </p>
                                                 </div>
                                             </div>
@@ -475,7 +475,7 @@
                                             </div>
                                         </div>
 
-                                        <!-- Card: WhatsApp ao lançar faturamento de entrada pelo aplicativo (XKEYchat) -->
+                                        <!-- Card: WhatsApp ao lançar faturamento de entrada pelo aplicativo (MaestriaTech Chat) -->
                                         <div class="col-12 mb-3 card-parametro-app" id="card_whatsapp_faturamento">
                                             <div class="card border shadow-none">
                                                 <div class="card-header bg-light py-2">
@@ -491,7 +491,7 @@
                                                         <div>
                                                             <label class="font-weight-bold text-dark mb-1" for="whatsapp_faturamento_entrada">Enviar mensagem ao fornecedor ao lançar faturamento de entrada pelo aplicativo</label>
                                                             <p class="text-muted small mb-0">
-                                                                Quando <b>habilitado</b>, cada nota de entrada lançada pelo aplicativo que gerar contas a pagar envia ao celular do fornecedor (cadastro do fornecedor) a mensagem abaixo pela integração XKEYchat. Se o fornecedor responder <b>SIM</b>, os títulos da nota são aprovados para pagamento e a liberação fica anotada no histórico do título. Notas lançadas pelo SAX Web não enviam mensagem.
+                                                                Quando <b>habilitado</b>, cada nota de entrada lançada pelo aplicativo que gerar contas a pagar envia ao celular do fornecedor (cadastro do fornecedor) a mensagem abaixo pela integração MaestriaTech Chat. Se o fornecedor responder <b>SIM</b>, os títulos da nota são aprovados para pagamento e a liberação fica anotada no histórico do título. Notas lançadas pelo Maestria ERP não enviam mensagem.
                                                             </p>
                                                         </div>
                                                         <div class="custom-control custom-switch custom-switch-lg">
@@ -523,7 +523,7 @@
                                                     </div>
 
                                                     <hr>
-                                                    <label class="font-weight-bold small text-muted mb-1" for="whatsapp_webhook_url">Endereço do webhook para cadastrar no XKEYchat</label>
+                                                    <label class="font-weight-bold small text-muted mb-1" for="whatsapp_webhook_url">Endereço do webhook para cadastrar no MaestriaTech Chat</label>
                                                     <div class="input-group">
                                                         <input type="text" class="form-control" id="whatsapp_webhook_url" readonly>
                                                         <div class="input-group-append">
@@ -532,7 +532,7 @@
                                                         </div>
                                                     </div>
                                                     <small class="text-muted d-block mt-1">
-                                                        No XKEYchat, acesse Integrações &gt; Webhooks, cole este endereço e marque o evento <b>Mensagem recebida</b> (MESSAGE_RECEIVED). É por ele que a resposta do fornecedor chega ao SAX.
+                                                        No MaestriaTech Chat, acesse Integrações &gt; Webhooks, cole este endereço e marque o evento <b>Mensagem recebida</b> (MESSAGE_RECEIVED). É por ele que a resposta do fornecedor chega ao Maestria ERP.
                                                     </small>
                                                 </div>
                                             </div>

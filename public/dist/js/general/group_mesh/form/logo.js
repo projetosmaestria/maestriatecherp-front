@@ -5,7 +5,7 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
  * A imagem escolhida (ou arrastada) é reduzida no navegador (lado maior de 512 px; PNG quando tem transparência, senão
  * JPEG 0,85) e fica pendente até o "Salvar": na inclusão vai logo depois de gravar a rede; na edição, depois de gravar os
  * dados. A API confere o formato pelos bytes (JPG, PNG, WebP ou GIF; SVG recusado) e o limite de 1 MB.
- * A exibição usa a rota general/group_mesh/logo/:id do SAX Web, que repassa a imagem da API com o token.
+ * A exibição usa a rota general/group_mesh/logo/:id do Maestria ERP, que repassa a imagem da API com o token.
  */
 
 const LADO_MAXIMO = 512;
@@ -16,7 +16,7 @@ const FORMATOS = ["image/png", "image/jpeg", "image/webp", "image/gif"];
 let estado = { temLogo: false, url: "", pendente: null }; // pendente: null | { acao: "gravar", dataUrl, bytes } | { acao: "remover" }
 let aoAlterar = () => {};
 
-/** URL da logo pelo SAX Web (o <img> não manda o token da API); a versão muda a cada troca e evita o cache antigo. */
+/** URL da logo pelo Maestria ERP (o <img> não manda o token da API); a versão muda a cada troca e evita o cache antigo. */
 export function urlLogo(codigo, versao) {
     return `${window.base_url || ""}/general/group_mesh/logo/${encodeURIComponent(codigo)}${versao ? `?v=${encodeURIComponent(versao)}` : ""}`;
 }

@@ -117,7 +117,7 @@ export async function abrirTrocaComponente(p) {
             if (g.status === 422 && g.dados && g.dados.problemas) return problemas(g.dados.problemas);
             if (!g.ok) return avisarErroApi(g, "Não foi possível trocar o componente");
             $m.modal("hide");
-            await Swal.fire({ icon: "success", title: "Componente trocado", text: g.dados.message, confirmButtonColor: "#375265" });
+            await Swal.fire({ icon: "success", title: "Componente trocado", text: g.dados.message, confirmButtonColor: "#1e1d3f" });
         } finally {
             $b.prop("disabled", false);
         }
@@ -140,7 +140,7 @@ async function confirmar(previa, recalcular) {
             <p class="mb-2">por <b>${nome(previa.novo)}</b> na estrutura de ${previa.produtos} produto(s):</p>
             <ul class="small pl-3 mb-2" style="max-height:220px;overflow:auto">${itens}${mais}</ul>
             <p class="small text-muted mb-0">${custoTexto} Ordens de produção já geradas não mudam.</p>${avisos}</div>`,
-        showCancelButton: true, confirmButtonText: "Trocar", cancelButtonText: "Cancelar", confirmButtonColor: "#375265", focusCancel: true,
+        showCancelButton: true, confirmButtonText: "Trocar", cancelButtonText: "Cancelar", confirmButtonColor: "#1e1d3f", focusCancel: true,
     });
     return r.isConfirmed;
 }

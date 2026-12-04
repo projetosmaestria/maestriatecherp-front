@@ -7,7 +7,7 @@
         <header class="tela-cabecalho">
             <div class="tn-titulo">
                 <h1>Modelos de carta de cobrança</h1>
-                <p>Textos da carta de cobrança por e-mail e WhatsApp e os modelos aprovados do XKEYchat, usados em Cobranças e na cobrança automática.</p>
+                <p>Textos da carta de cobrança por e-mail e WhatsApp e os modelos aprovados do MaestriaTech Chat, usados em Cobranças e na cobrança automática.</p>
             </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-modelos-de-carta-de-cobranca', 'os modelos de carta de cobrança') ?>
@@ -42,7 +42,7 @@
                         <label for="filtro_texto">Buscar</label>
                         <div class="campo-busca-icone">
                             <i class="fas fa-search" aria-hidden="true"></i>
-                            <input type="search" id="filtro_texto" class="form-control" autocomplete="off" placeholder="Descrição, modelo do XKEYchat ou código">
+                            <input type="search" id="filtro_texto" class="form-control" autocomplete="off" placeholder="Descrição, modelo do MaestriaTech Chat ou código">
                         </div>
                     </div>
                     <div class="form-group">

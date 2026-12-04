@@ -81,7 +81,7 @@ async function carregarEmpresas() {
     const $aviso = $("#aviso_empresas");
     if (!empresas.length) return;
     if (!web.length) {
-        $aviso.removeClass("d-none").html('<i class="fas fa-info-circle mr-1"></i>Nenhuma empresa está com a busca e a manifestação pelo SAX Web: os documentos são buscados pelo SAX desktop e aparecem aqui como ele gravou. Para usar o SAX Web, envie o certificado digital A1 em <b>Certificado digital</b>.');
+        $aviso.removeClass("d-none").html('<i class="fas fa-info-circle mr-1"></i>Nenhuma empresa está com a busca e a manifestação pelo Maestria ERP: os documentos são buscados pelo SAX desktop e aparecem aqui como ele gravou. Para usar o Maestria ERP, envie o certificado digital A1 em <b>Certificado digital</b>.');
     } else {
         const alertas = web.filter((e) => e.certificado && e.certificado.dias_para_vencer !== null && e.certificado.dias_para_vencer <= 30)
             .map((e) => `Certificado da empresa ${e.filial} ${e.certificado.vencido ? "vencido" : `vence em ${e.certificado.dias_para_vencer} dia(s)`}.`);
@@ -92,17 +92,17 @@ async function carregarEmpresas() {
 /** "Buscar na SEFAZ": escolhe a empresa processada pela web e respeita a espera da SEFAZ (sem "buscar mesmo assim"). */
 async function buscarNaSefaz(aoConcluir) {
     const aviso = avisoPermissao("buscar");
-    if (aviso) { Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6" }); return; }
+    if (aviso) { Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8" }); return; }
     const web = empresas.filter((e) => e.processado_por === "WEB" && !e.qive_ativa);
     if (!web.length) {
-        Swal.fire({ icon: "info", title: "Buscar na SEFAZ", html: "Nenhuma empresa liberada para você está com a busca pelo SAX Web. As empresas processadas pelo SAX desktop buscam por lá; para mudar, use <b>Certificado digital</b>." });
+        Swal.fire({ icon: "info", title: "Buscar na SEFAZ", html: "Nenhuma empresa liberada para você está com a busca pelo Maestria ERP. As empresas processadas pelo SAX desktop buscam por lá; para mudar, use <b>Certificado digital</b>." });
         return;
     }
     let empresa = web[0];
     if (web.length > 1) {
         const r = await Swal.fire({
             title: "Buscar na SEFAZ", input: "select", inputLabel: "Empresa", inputOptions: Object.fromEntries(web.map((e) => [e.filial, `${String(e.filial).padStart(2, "0")} - ${e.nome}`])),
-            inputValue: $("#filtro_empresa").val() || String(web[0].filial), showCancelButton: true, confirmButtonText: "Continuar", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+            inputValue: $("#filtro_empresa").val() || String(web[0].filial), showCancelButton: true, confirmButtonText: "Continuar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f",
         });
         if (!r.isConfirmed) return;
         empresa = web.find((e) => String(e.filial) === String(r.value));
@@ -114,7 +114,7 @@ async function buscarNaSefaz(aoConcluir) {
         Swal.fire({
             icon: "info", title: "Aguarde para buscar de novo",
             html: `${escapar(tipos[0][2].motivo || "A SEFAZ pede um intervalo entre as buscas.")}${ate ? `<p class="mt-2 mb-0">Nova busca permitida a partir de <b>${escapar(dataBr(ate))}</b>.</p>` : ""}<p class="small text-muted mt-2 mb-0">A busca automática segue de hora em hora. Insistir antes do horário faz a SEFAZ bloquear as consultas da empresa (656).</p>`,
-            confirmButtonColor: "#375265", confirmButtonText: "Entendi",
+            confirmButtonColor: "#1e1d3f", confirmButtonText: "Entendi",
         });
         return;
     }
@@ -125,7 +125,7 @@ async function buscarNaSefaz(aoConcluir) {
         } else avisarErroApi(r, "Não foi possível buscar na SEFAZ");
     } else {
         const linhas = (r.dados.resultados || []).map((x) => `<li>${x.tipo === "CTE" ? "CT-e" : "NF-e"}: ${x.erro ? escapar(x.erro) : `${x.novos} novo(s), ${x.atualizados} atualizado(s), ${x.cancelados} cancelado(s)${x.erro ? "" : ` — ${escapar(`${x.cStat} ${x.mensagem}`)}`}`}</li>`).join("");
-        await Swal.fire({ icon: "success", title: r.dados.message, html: `<ul class="text-left small mb-0">${linhas}</ul>`, confirmButtonColor: "#375265" });
+        await Swal.fire({ icon: "success", title: r.dados.message, html: `<ul class="text-left small mb-0">${linhas}</ul>`, confirmButtonColor: "#1e1d3f" });
     }
     const atual = await api_get("/dfe/documentos/empresas", {}).catch(() => null);
     if (atual && Array.isArray(atual.empresas)) empresas = atual.empresas;

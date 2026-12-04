@@ -5,7 +5,7 @@ import { buscarNota, textoNota as textoDaNota } from "../../../helpers/buscas/no
 
 /*
  * Menu "Mais ações" da ocorrência (linha da grid e rodapé da prévia):
- *   Abrir a nota / Abrir o pedido   telas do SAX Web já existentes
+ *   Abrir a nota / Abrir o pedido   telas do Maestria ERP já existentes
  *   Ocorrências desta nota          filtra a grid pela nota (toda a sequência informada pelas transportadoras)
  *   Ocorrências deste arquivo       filtra a grid pelo arquivo importado
  *   Vincular à nota                 pendente (nota não encontrada, mais de uma nota ou empresa não encontrada): escolhe a
@@ -38,7 +38,7 @@ export const mensagemHtml = (m) => escapar(m).replace(/&lt;br\s*\/?&gt;/gi, "<br
 
 async function avisar(r, titulo) {
     if (r.status === 409 || r.status === 422) {
-        return Swal.fire({ icon: "warning", title: titulo, html: mensagemHtml(r.mensagem || "Revise e tente novamente."), confirmButtonColor: "#375265" });
+        return Swal.fire({ icon: "warning", title: titulo, html: mensagemHtml(r.mensagem || "Revise e tente novamente."), confirmButtonColor: "#1e1d3f" });
     }
     return avisarErroApi(r, titulo);
 }
@@ -46,7 +46,7 @@ async function avisar(r, titulo) {
 /** Vincular à nota: busca compartilhada de notas (da empresa da ocorrência, quando conhecida) e confirmação. */
 export function vincular(o, aoConcluir) {
     const aviso = avisoPermissao("vincular");
-    if (aviso) return Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+    if (aviso) return Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
     buscarNota({
         titulo: `Vincular a ocorrência à nota ${o.numero_nf || ""}`,
         params: o.filial ? { filial: o.filial } : {},
@@ -59,7 +59,7 @@ export function vincular(o, aoConcluir) {
                 showCancelButton: true,
                 confirmButtonText: "Vincular",
                 cancelButtonText: "Cancelar",
-                confirmButtonColor: "#375265",
+                confirmButtonColor: "#1e1d3f",
             });
             if (!confirmacao.isConfirmed) return;
             const r = await api_requisicao("POST", `/ocorrencias_entrega/${encodeURIComponent(o.id)}/vincular`, { nota: nota.codigo });
@@ -76,7 +76,7 @@ const linhaContinua = (c) => `<div>• ${c.nota ? `Nota ${escapar(c.nota)}` : "O
 /** Reprocessar: procura de novo a nota das pendentes (as já aplicadas são ignoradas pela API). */
 export async function reprocessar(ids, aoConcluir) {
     const aviso = avisoPermissao("reprocessar");
-    if (aviso) return Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+    if (aviso) return Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
     if (!ids.length) return;
     const r = await api_requisicao("POST", "/ocorrencias_entrega/reprocessar", { ids: ids.map(Number) });
     if (!r.ok) return avisar(r, "Não foi possível reprocessar");
@@ -85,7 +85,7 @@ export async function reprocessar(ids, aoConcluir) {
         icon: r.dados.aplicadas ? "success" : "info",
         title: r.dados.aplicadas ? (Number(r.dados.aplicadas) === 1 ? "Ocorrência vinculada" : "Ocorrências vinculadas") : "Nenhuma nota encontrada",
         html: `${escapar(r.dados.message || "")}${continuam.length ? `<div class="text-left small mt-2">${continuam.slice(0, 10).map(linhaContinua).join("")}${continuam.length > 10 ? `<div>… e mais ${continuam.length - 10}</div>` : ""}</div>` : ""}`,
-        confirmButtonColor: "#375265",
+        confirmButtonColor: "#1e1d3f",
     });
     if (aoConcluir) aoConcluir();
 }

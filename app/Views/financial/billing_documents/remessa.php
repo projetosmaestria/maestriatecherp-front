@@ -104,6 +104,6 @@ $e = $d->emitente;
             <td></td>
         </tr>
     </table>
-    <div class="rodape-doc">Emitido pelo SAX Web<?= $usuario ? ' por ' . esc($usuario) : '' ?> em <?= esc($emissao) ?>.</div>
+    <div class="rodape-doc">Emitido pelo Maestria ERP<?= $usuario ? ' por ' . esc($usuario) : '' ?> em <?= esc($emissao) ?>.</div>
 </body>
 </html>

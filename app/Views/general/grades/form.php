@@ -350,7 +350,7 @@ $secao = function (string $id, string $titulo, string $resumo, string $corpo) {
                         <div class="col-12">' . $area('informacao_html', 'Informações técnicas (HTML)', 4) . '</div>
                         <div class="col-12 col-md-6">
                             <label class="d-block">Integrações</label>
-                            ' . $chave('integrar_saxweb', 'Integrar com o SAX Web (loja)') . $chave('integrar_corpem', 'Integrar com a CorpEM') . $chave('integrar_wapstore', 'Integrar com a Wapstore') . $chave('integrar_skyhub', 'Integrar com a Skyhub') . '
+                            ' . $chave('integrar_saxweb', 'Integrar com o Maestria ERP (loja)') . $chave('integrar_corpem', 'Integrar com a CorpEM') . $chave('integrar_wapstore', 'Integrar com a Wapstore') . $chave('integrar_skyhub', 'Integrar com a Skyhub') . '
                         </div>
                         <div class="col-6 col-md-3">' . $numero('crossdocking_skyhub', 'Crossdocking Skyhub (dias)', 0) . '</div>
                         <div class="col-6 col-md-3 d-none" id="bloco_wapstore">

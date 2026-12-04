@@ -165,7 +165,7 @@ class Receipts extends BaseController
             . (!empty($e->cnpj) ? 'CNPJ ' . $esc($e->cnpj) : '') . '</small></div></div>'
             . '<p class="recibo-sub">Título ' . $esc($r->codigo) . (!empty($r->documento) ? ' · documento ' . $esc($r->documento) : '') . '</p>'
             . '</div>';
-        $estilos = '.recibo{padding:10px 4px}.recibo-valor{float:right;border:2px solid #375265;color:#1f2a37;padding:6px 14px;font-size:16px;font-weight:bold;margin:0 0 14px 14px}'
+        $estilos = '.recibo{padding:10px 4px}.recibo-valor{float:right;border:2px solid #1e1d3f;color:#1f2a37;padding:6px 14px;font-size:16px;font-weight:bold;margin:0 0 14px 14px}'
             . '.recibo-texto{font-size:12px;line-height:1.8;margin-top:28px}.recibo-data{font-size:12px;margin-top:22px}.recibo-sub{font-size:9px;color:#5b6b7c}'
             . '.recibo-assinatura{margin-top:70px;text-align:center}.recibo-assinatura div{border-top:1px solid #333;width:60%;margin:0 auto;padding-top:4px;font-size:11px}';
 

@@ -1,15 +1,15 @@
 /*
  * Telas iniciais dos módulos (Compras, Financeiro, PPCP e Gerenciamento de Projetos) no visual aprovado para a
  * tela inicial de Vendas (gerado a partir de vendas_home_nova.css, que continua só de Vendas): Poppins, cards de 12px
- * com borda fina e sombra suave, botões cheios em azul petróleo #375265, atalhos com ícone e linha secundária e
+ * com borda fina e sombra suave, botões cheios em azul petróleo #1e1d3f, atalhos com ícone e linha secundária e
  * seletores segmentados. Tudo dentro de .tela-inicial: nada aqui muda o visual das outras telas.
  */
 .tela-inicial {
-    --ti-escuro: #2b3a4a;
-    --ti-principal: #375265;
-    --ti-principal-hover: #2e4556;
-    --ti-medio: #758da6;
-    --ti-claro: #e8eef4;
+    --ti-escuro: #1e1d3f;
+    --ti-principal: #1e1d3f;
+    --ti-principal-hover: #2d2a5a;
+    --ti-medio: #06afa8;
+    --ti-claro: #e3f5f4;
     --ti-fundo: #f4f6f8;
     --ti-cartao: #ffffff;
     --ti-borda: #e3e8ee;
@@ -23,7 +23,7 @@
     --ti-raio-campo: 10px;
     --ti-altura: 40px;
     --ti-sombra: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .04);
-    --ti-foco: 0 0 0 3px rgba(29, 111, 184, .30);
+    --ti-foco: 0 0 0 3px rgba(6, 175, 168, .30);
     --ti-fonte: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
     font-family: var(--ti-fonte);
@@ -88,7 +88,7 @@
     height: var(--ti-altura); border-radius: var(--ti-raio-campo); border-color: var(--ti-borda-forte);
     font-family: var(--ti-fonte); font-size: 0.8438rem; color: var(--ti-texto); min-width: 160px;
 }
-.tela-inicial .ti-campo .form-control:focus { border-color: #1d6fb8; box-shadow: var(--ti-foco); }
+.tela-inicial .ti-campo .form-control:focus { border-color: #06918b; box-shadow: var(--ti-foco); }
 .tela-inicial .ti-campo-empresa .form-control { max-width: 260px; }
 .tela-inicial .ti-datas-campos { display: flex; gap: 6px; }
 .tela-inicial .ti-datas-campos .form-control { min-width: 0; width: 150px; }
@@ -102,7 +102,7 @@
     flex: 1 1 auto; border: 0; background: transparent; padding: 0 12px; border-radius: 7px; cursor: pointer;
     font-family: var(--ti-fonte); font-size: 0.8125rem; font-weight: 400; color: var(--ti-texto-2); white-space: nowrap; line-height: 1.2;
 }
-.tela-inicial .ti-segmento:hover { color: var(--ti-texto); background: rgba(55, 82, 101, .06); }
+.tela-inicial .ti-segmento:hover { color: var(--ti-texto); background: rgba(30, 29, 63, .06); }
 .tela-inicial .ti-segmento[aria-pressed="true"] {
     background: var(--ti-cartao); color: var(--ti-escuro); font-weight: 500; box-shadow: 0 1px 2px rgba(16, 24, 40, .12);
 }
@@ -156,7 +156,7 @@
 .tela-inicial .ti-card-estreito .ti-grafico { height: 316px; } /* mesma altura do card de evolução ao lado */
 .tela-inicial .ti-grafico-rotulo { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 500; color: var(--ti-texto-2); margin: 0 0 4px; }
 .tela-inicial .ti-legenda { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
-.tela-inicial .ti-legenda-atual { background: #375265; }
+.tela-inicial .ti-legenda-atual { background: #1e1d3f; }
 .tela-inicial .ti-legenda-notas { background: #8fa3b5; }
 
 /* Tabelas de marca e grupo */

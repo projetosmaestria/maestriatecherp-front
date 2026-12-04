@@ -3,7 +3,7 @@
 <?= $this->section('content') ?>
 <?php
 /*
- * Integrações > Xkey Marketplace (hub Plug4Market): conexão, quem processa (SAX Web × SAX desktop, nunca os dois),
+ * Integrações > MaestriaTech Marketplace (hub Plug4Market): conexão, quem processa (Maestria ERP × SAX desktop, nunca os dois),
  * catálogo, estoque, pedidos, vendedores por canal, canais de venda (489), faturamento por canal, fotos, log e histórico.
  * Permissões: 1014 (.01 consultar, .03 alterar, .06 testar conexão) e 489 (.02/.03/.04) nos canais. A API confere de novo.
  */
@@ -17,13 +17,13 @@ $sw = function (string $id, string $rotulo, string $ajuda = '') {
     <div class="container-fluid">
         <div class="tela-cabecalho">
             <div class="tn-titulo">
-                <h1>Xkey Marketplace</h1>
-                <p>Hub da Xkey para vender em vários marketplaces: os pedidos dos canais entram no SAX; o estoque, o preço e a situação dos pedidos vão do SAX para os canais.</p>
+                <h1>MaestriaTech Marketplace</h1>
+                <p>Hub da MaestriaTech para vender em vários marketplaces: os pedidos dos canais entram no Maestria ERP; o estoque, o preço e a situação dos pedidos vão do Maestria ERP para os canais.</p>
             </div>
             <div class="tela-acoes">
-                <?= botao_ajuda('saxweb-integracao-xkey-marketplace', 'a integração com a Xkey Marketplace') ?>
+                <?= botao_ajuda('saxweb-integracao-xkey-marketplace', 'a integração com a MaestriaTech Marketplace') ?>
                 <a href="<?= base_url('param/integracoes/xkey-marketplace/pedidos') ?>" class="btn btn-outline-secondary" id="btn_xm_pedidos"><i class="fas fa-shopping-bag mr-1"></i> Pedidos</a>
-                <button type="button" class="btn btn-primary" id="btn_xm_sincronizar" <?= $bloqueio_dados ?> title="Lê os pedidos novos e depois envia o estoque, o preço e a situação dos pedidos (a mesma rodada que o SAX faz sozinho a cada 3 minutos)"><i class="fas fa-sync-alt mr-1"></i> Sincronizar agora</button>
+                <button type="button" class="btn btn-primary" id="btn_xm_sincronizar" <?= $bloqueio_dados ?> title="Lê os pedidos novos e depois envia o estoque, o preço e a situação dos pedidos (a mesma rodada que o Maestria ERP faz sozinho a cada 3 minutos)"><i class="fas fa-sync-alt mr-1"></i> Sincronizar agora</button>
             </div>
         </div>
     </div>
@@ -36,8 +36,8 @@ $sw = function (string $id, string $rotulo, string $ajuda = '') {
         <div id="xm_sem_empresa" class="card d-none">
             <div class="card-body text-center py-5">
                 <i class="fas fa-store fa-2x mb-3 text-muted" style="opacity:.5"></i>
-                <h5 class="font-weight-bold" id="sem_empresa_titulo">A Xkey Marketplace não está ativada</h5>
-                <p class="text-muted mb-3" id="sem_empresa_texto">Ative a Xkey Marketplace na Loja de integrações para configurá-la aqui.</p>
+                <h5 class="font-weight-bold" id="sem_empresa_titulo">A MaestriaTech Marketplace não está ativada</h5>
+                <p class="text-muted mb-3" id="sem_empresa_texto">Ative a MaestriaTech Marketplace na Loja de integrações para configurá-la aqui.</p>
                 <a href="<?= base_url('param/integracoes/loja') ?>" class="btn btn-primary" id="sem_empresa_loja"><i class="fas fa-store mr-1"></i> Abrir a loja de integrações</a>
             </div>
         </div>
@@ -55,7 +55,7 @@ $sw = function (string $id, string $rotulo, string $ajuda = '') {
                         <div class="col-lg-4 col-12 form-group">
                             <label for="xm_empresa">Empresa</label>
                             <select id="xm_empresa" class="form-control"></select>
-                            <p class="ajuda mb-0">Cada empresa é uma loja na Xkey Marketplace, identificada pelo CNPJ.</p>
+                            <p class="ajuda mb-0">Cada empresa é uma loja na MaestriaTech Marketplace, identificada pelo CNPJ.</p>
                         </div>
                         <div class="col-lg-8 col-12 form-group">
                             <label class="d-block" for="xm_ativo">Integração ligada</label>
@@ -64,7 +64,7 @@ $sw = function (string $id, string $rotulo, string $ajuda = '') {
                                     <input type="checkbox" class="custom-control-input campo-xm" id="xm_ativo">
                                     <label class="custom-control-label" for="xm_ativo"><span class="sr-only">Integração ligada</span></label>
                                 </div>
-                                <p class="ajuda mb-0">Ligada, o SAX recebe os pedidos dos canais e envia o estoque, o preço e a situação dos pedidos, pelo SAX Web ou pelo SAX desktop, conforme "Quem processa". Desligada, nada é lido nem enviado.</p>
+                                <p class="ajuda mb-0">Ligada, o Maestria ERP recebe os pedidos dos canais e envia o estoque, o preço e a situação dos pedidos, pelo Maestria ERP ou pelo SAX desktop, conforme "Quem processa". Desligada, nada é lido nem enviado.</p>
                             </div>
                         </div>
                     </div>
@@ -78,7 +78,7 @@ $sw = function (string $id, string $rotulo, string $ajuda = '') {
             </div>
 
             <div class="card">
-                <div class="card-header"><h3 class="card-title mb-0">Quem processa: SAX Web ou SAX desktop</h3></div>
+                <div class="card-header"><h3 class="card-title mb-0">Quem processa: Maestria ERP ou SAX desktop</h3></div>
                 <div class="card-body">
                     <div class="d-flex flex-wrap" style="gap:1.5rem">
                         <div class="custom-control custom-radio">
@@ -87,11 +87,11 @@ $sw = function (string $id, string $rotulo, string $ajuda = '') {
                         </div>
                         <div class="custom-control custom-radio">
                             <input type="radio" id="xm_proc_web" name="xm_processado" value="WEB" class="custom-control-input campo-xm">
-                            <label class="custom-control-label" for="xm_proc_web">SAX Web</label>
+                            <label class="custom-control-label" for="xm_proc_web">Maestria ERP</label>
                         </div>
                     </div>
                     <div class="alert alert-info small py-2 mt-2" id="xm_aviso_trava" role="status"></div>
-                    <?= $sw('integracao_automatica', 'Integração automática', 'Ligada, a integração roda sozinha: no SAX desktop pelo serviço do Windows; no SAX Web a cada 3 minutos, lendo os pedidos novos e enviando o estoque, o preço e a situação dos pedidos. Desligada, só quando alguém pedir (Sincronizar agora ou Sincronizar pedidos).') ?>
+                    <?= $sw('integracao_automatica', 'Integração automática', 'Ligada, a integração roda sozinha: no SAX desktop pelo serviço do Windows; no Maestria ERP a cada 3 minutos, lendo os pedidos novos e enviando o estoque, o preço e a situação dos pedidos. Desligada, só quando alguém pedir (Sincronizar agora ou Sincronizar pedidos).') ?>
                 </div>
             </div>
 
@@ -100,7 +100,7 @@ $sw = function (string $id, string $rotulo, string $ajuda = '') {
                 <div class="card-body">
                     <div class="row">
                         <div class="col-lg-5 col-12 form-group">
-                            <label for="xm_url" class="obrigatorio">Endereço da Xkey Marketplace</label>
+                            <label for="xm_url" class="obrigatorio">Endereço da MaestriaTech Marketplace</label>
                             <input type="url" class="form-control campo-xm" id="xm_url" maxlength="200" placeholder="https://api.plug4market.com.br">
                             <p class="ajuda mb-0">O endereço da API, normalmente <span class="text-nowrap">https://api.plug4market.com.br</span>.</p>
                         </div>
@@ -209,7 +209,7 @@ $sw = function (string $id, string $rotulo, string $ajuda = '') {
                             </div>
                             <?= $sw('sincronizar_orcamentos', 'Importar os pedidos criados (ainda não pagos) como orçamento') ?>
                             <?= $sw('sincronizar_pedidos_integrados', 'Importar de novo os pedidos já integrados') ?>
-                            <?= $sw('sincronizar_cancelados', 'Cancelar no SAX os pedidos cancelados no canal') ?>
+                            <?= $sw('sincronizar_cancelados', 'Cancelar no Maestria ERP os pedidos cancelados no canal') ?>
                             <div class="form-group pl-4">
                                 <label for="xm_data_integracao_cancelados">Cancelados a partir de</label>
                                 <input type="datetime-local" class="form-control campo-xm" id="xm_data_integracao_cancelados">
@@ -354,14 +354,14 @@ $sw = function (string $id, string $rotulo, string $ajuda = '') {
                         <div class="d-flex flex-wrap mb-2" style="gap:1.5rem">
                             <div class="custom-control custom-radio">
                                 <input type="radio" id="xm_fotos_url" name="xm_fotos" value="URL" class="custom-control-input campo-xm">
-                                <label class="custom-control-label" for="xm_fotos_url">Endereço público do SAX (recomendado)</label>
+                                <label class="custom-control-label" for="xm_fotos_url">Endereço público do Maestria ERP (recomendado)</label>
                             </div>
                             <div class="custom-control custom-radio">
                                 <input type="radio" id="xm_fotos_ftp" name="xm_fotos" value="FTP" class="custom-control-input campo-xm">
                                 <label class="custom-control-label" for="xm_fotos_ftp">Servidor FTP (como o SAX desktop)</label>
                             </div>
                         </div>
-                        <p class="ajuda">Com o endereço público, o SAX entrega as fotos direto ao marketplace, sem servidor FTP. O envio das fotos pelo SAX Web entra numa próxima etapa: até lá, as fotos continuam saindo pelo SAX desktop, pelo FTP abaixo.</p>
+                        <p class="ajuda">Com o endereço público, o Maestria ERP entrega as fotos direto ao marketplace, sem servidor FTP. O envio das fotos pelo Maestria ERP entra numa próxima etapa: até lá, as fotos continuam saindo pelo SAX desktop, pelo FTP abaixo.</p>
                         <dl class="row small mb-0" id="xm_ftp"></dl>
                     </div></div>
                 </div>
@@ -425,14 +425,14 @@ $sw = function (string $id, string $rotulo, string $ajuda = '') {
                             </table>
                         </div>
                         <button type="button" class="btn btn-sm btn-light border mt-2 d-none" id="btn_fila_mais">Carregar mais</button>
-                        <p class="ajuda mb-0 mt-2">Só nas empresas processadas pelo SAX Web: o estoque, o preço, a confirmação dos pedidos, a nota fiscal autorizada (com a etiqueta de envio, nos canais que a geram), o rastreio e a entrega. Com erro, o SAX tenta de novo sozinho depois de 5, 15, 60 e 240 minutos; depois de 5 tentativas a pendência espera você reenviar ou excluir, e quem tem a permissão recebe um aviso no sino. Produtos, anúncios e fotos (catálogo) ainda são enviados pelo SAX desktop.</p>
+                        <p class="ajuda mb-0 mt-2">Só nas empresas processadas pelo Maestria ERP: o estoque, o preço, a confirmação dos pedidos, a nota fiscal autorizada (com a etiqueta de envio, nos canais que a geram), o rastreio e a entrega. Com erro, o Maestria ERP tenta de novo sozinho depois de 5, 15, 60 e 240 minutos; depois de 5 tentativas a pendência espera você reenviar ou excluir, e quem tem a permissão recebe um aviso no sino. Produtos, anúncios e fotos (catálogo) ainda são enviados pelo SAX desktop.</p>
                     </div>
                 </div>
 
                 <div class="card" id="card_log">
                     <div class="card-header">
                         <a data-toggle="collapse" href="#secao_log" role="button" aria-expanded="false" aria-controls="secao_log">
-                            <span>Log das chamadas <small class="d-none d-md-inline">· testes de conexão e envios do SAX Web</small></span>
+                            <span>Log das chamadas <small class="d-none d-md-inline">· testes de conexão e envios do Maestria ERP</small></span>
                             <i class="fas fa-angle-down"></i>
                         </a>
                     </div>

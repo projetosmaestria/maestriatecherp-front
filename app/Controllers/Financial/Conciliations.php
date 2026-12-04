@@ -140,7 +140,7 @@ class Conciliations extends BaseController
         }
         $filtros .= ' · Entradas: ' . self::moeda($totalC) . ' · Saídas: ' . self::moeda($totalD);
         if (isset($dados->saldos->banco) && $dados->saldos->banco !== null) {
-            $filtros .= ' · Saldo do banco em ' . self::data($dados->saldos->data_banco) . ': ' . self::moeda($dados->saldos->banco) . ' · Conciliado no SAX: ' . self::moeda($dados->saldos->conciliado_sax);
+            $filtros .= ' · Saldo do banco em ' . self::data($dados->saldos->data_banco) . ': ' . self::moeda($dados->saldos->banco) . ' · Conciliado no Maestria ERP: ' . self::moeda($dados->saldos->conciliado_sax);
         }
         if ($formato === 'pdf') {
             $cols = [

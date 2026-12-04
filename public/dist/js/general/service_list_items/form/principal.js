@@ -99,7 +99,7 @@ async function salvar(modo) {
         if (r.status === 409 && r.dados && r.dados.conflito) {
             const ok = await Swal.fire({
                 icon: "warning", title: "Item já cadastrado", text: r.mensagem || (r.dados && r.dados.message),
-                showCancelButton: true, confirmButtonText: "Ver o item", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+                showCancelButton: true, confirmButtonText: "Ver o item", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f",
             });
             if (ok.isConfirmed) window.open(`${base()}/general/service_list_items/view/${r.dados.conflito}`, "_blank");
             return;

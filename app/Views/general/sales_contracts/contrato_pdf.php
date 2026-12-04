@@ -19,8 +19,8 @@ $titulo = 'Contrato nº ' . $c->codigo . (!empty($k->contrato_pai) ? ' — adend
 <style>
     @page { margin: 28px 34px 44px; }
     body { font-family: 'DejaVu Sans', sans-serif; font-size: 9.5px; color: #1f2937; }
-    h1 { font-size: 15px; margin: 0 0 2px; color: #375265; }
-    h2 { font-size: 11px; margin: 14px 0 5px; padding-bottom: 3px; border-bottom: 1px solid #cbd5e1; color: #375265; }
+    h1 { font-size: 15px; margin: 0 0 2px; color: #1e1d3f; }
+    h2 { font-size: 11px; margin: 14px 0 5px; padding-bottom: 3px; border-bottom: 1px solid #cbd5e1; color: #1e1d3f; }
     .cabecalho td { vertical-align: top; }
     .logo { max-height: 52px; max-width: 160px; }
     .sub { color: #64748b; font-size: 8.5px; }

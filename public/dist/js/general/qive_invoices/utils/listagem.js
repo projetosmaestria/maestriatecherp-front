@@ -14,8 +14,8 @@ export const registros = new Map();
 export { consultarApi };
 
 export const seloSax = (r) => (r.nota_sax
-    ? `<span class="selo-sax" title="Já lançada no SAX">${escapar(r.nota_sax)}</span>`
-    : '<span class="selo-sax selo-fora">Fora do SAX</span>');
+    ? `<span class="selo-sax" title="Já lançada no Maestria ERP">${escapar(r.nota_sax)}</span>`
+    : '<span class="selo-sax selo-fora">Fora do Maestria ERP</span>');
 
 const DESENHOS = {
     regra: (r) => `<div class="grid-titulo">${escapar(r.emitente)}</div><div class="grid-subtitulo">${escapar(r.emitente_doc)}</div>`,

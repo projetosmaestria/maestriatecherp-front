@@ -10,7 +10,7 @@ import { escapar, base } from "../../helpers/acoes_registro.js";
  * Venda e Faturamento > Vendas > Impressão de pedidos em lote (Tfrm_impressaoPedidoLote do desktop): filtros do desktop
  * (tipo, impressos, empresa, situações, período, lote, tipo de pedido, status, vendedor, canal, pronta-entrega,
  * destacados e itens de contrato), filtro avançado, colunas, exportação e a impressão dos marcados ou de todos os
- * filtrados com a configuração de impressão (HTML do SAX) ou os relatórios do lote (PDF).
+ * filtrados com a configuração de impressão (HTML do Maestria ERP) ou os relatórios do lote (PDF).
  */
 
 const CHAVE_FILTROS = "impressao_pedido_lote_filtros";
@@ -116,7 +116,7 @@ async function carregarListas(salvo) {
 
 async function carregarConfiguracoes() {
     if (configuracoes) return configuracoes;
-    $("#imp_configuracao").html('<option value="">Carregando os modelos do SAX…</option>');
+    $("#imp_configuracao").html('<option value="">Carregando os modelos do Maestria ERP…</option>');
     const limite = new Promise((resolver) => setTimeout(() => resolver("tempo"), 20000));
     const resposta = await Promise.race([api_get("/pedido/imprimir/configuracao").catch(() => null), limite]);
     configuracoes = resposta && resposta !== "tempo" && Array.isArray(resposta.configuracoes) ? resposta.configuracoes : [];
@@ -131,7 +131,7 @@ async function mostrarConfiguracoes() {
     $("#imp_configuracao").html(doTipo.length
         ? doTipo.map((c) => `<option value="${escapar(c.id)}" ${c.padrao === "X" ? "selected" : ""}>${escapar(c.descricao)}${doc ? "" : ` (${escapar(c.tipo_documento)})`}</option>`).join("")
         : '<option value="">Nenhum modelo de impressão disponível</option>');
-    $("#ajuda_configuracao").text(lista.length ? "Os modelos de impressão cadastrados no SAX desktop." : "O SAX não respondeu ao buscar os modelos de impressão. Tente de novo em instantes ou use um dos relatórios do lote.");
+    $("#ajuda_configuracao").text(lista.length ? "Os modelos de impressão cadastrados no SAX desktop." : "O Maestria ERP não respondeu ao buscar os modelos de impressão. Tente de novo em instantes ou use um dos relatórios do lote.");
 }
 
 function atualizarModelo() {

@@ -7,7 +7,7 @@ import { itensMenu, ligarAcoes } from "../utils/acoes.js";
 
 /*
  * Cadastro de subgrupo (criar, editar e visualizar). O grupo é escolhido só no subgrupo novo (ou no antigo que está
- * sem grupo): depois fica fixo, como no desktop. Site = NO_SITE; código no Xkey Marketplace só com a integração ligada.
+ * sem grupo): depois fica fixo, como no desktop. Site = NO_SITE; código no MaestriaTech Marketplace só com a integração ligada.
  */
 
 let alterado = false;
@@ -113,7 +113,7 @@ async function carregar() {
     return true;
 }
 
-/** Integrações ligadas: o código no Xkey Marketplace só com ela ativa. */
+/** Integrações ligadas: o código no MaestriaTech Marketplace só com ela ativa. */
 async function carregarContexto() {
     const r = await api_requisicao("GET", "/subgrupo/contexto");
     integracoes = (r.ok && r.dados && r.dados.integracoes) || {};

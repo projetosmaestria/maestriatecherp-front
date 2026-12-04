@@ -78,7 +78,7 @@ function avisarBloqueados(bloqueados, mensagem, selecionados) {
         icon: "warning",
         title: "Forma de pagamento em uso",
         html,
-        confirmButtonColor: "#758da6",
+        confirmButtonColor: "#06afa8",
         confirmButtonText: "Entendi",
     });
 }

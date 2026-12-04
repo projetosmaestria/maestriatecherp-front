@@ -11,14 +11,14 @@
     .pagamento-card.pago { border-left-color: var(--tn-ok, #157f3d); opacity: .85; }
     .pagamento-card .pc-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; }
     .pagamento-card .pc-valores { display: flex; justify-content: space-between; align-items: flex-end; gap: .5rem; }
-    .pagamento-card .pc-valor { font-size: 1.25rem; font-weight: 600; color: var(--tn-escuro, #2b3a4a); font-variant-numeric: tabular-nums; }
+    .pagamento-card .pc-valor { font-size: 1.25rem; font-weight: 600; color: var(--tn-escuro, #1e1d3f); font-variant-numeric: tabular-nums; }
     .pagamento-card .pc-vencimento { font-size: 0.9375rem; font-weight: 500; font-variant-numeric: tabular-nums; }
     .pagamento-card .pc-pix { display: flex; align-items: center; gap: .5rem; background: var(--tn-fundo, #f4f6f8); border: 1px dashed var(--tn-borda-forte, #cfd8e2); border-radius: var(--tn-raio-campo, 10px); padding: .35rem .5rem; }
     .pagamento-card .pc-pix code { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; color: var(--tn-texto, #1f2a37); font-size: 0.8125rem; }
     .pagamento-card .pc-aprovacao { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
     .pagamento-card .pc-acoes { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: auto; }
     .pagamento-card .pc-acoes .btn { flex: 1 1 auto; }
-    .alternar-visao .btn.active { background: var(--tn-principal, #375265); color: #fff; border-color: var(--tn-principal, #375265); }
+    .alternar-visao .btn.active { background: var(--tn-principal, #1e1d3f); color: #fff; border-color: var(--tn-principal, #1e1d3f); }
     @media (max-width: 575.98px) {
         .pagamentos-cards { grid-template-columns: 1fr; }
     }

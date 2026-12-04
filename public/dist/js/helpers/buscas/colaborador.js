@@ -1,7 +1,7 @@
 import { abrirBusca } from "../modal_busca.js";
 
 /*
- * Busca de colaborador compartilhada do SAX Web (comprador, solicitante, vendedor...): modal igual em todas as telas
+ * Busca de colaborador compartilhada do Maestria ERP (comprador, solicitante, vendedor...): modal igual em todas as telas
  * que a usam. Começou em Solicitações de compra; as telas antigas que montam a própria busca em "/colaborador/"
  * devem passar a usar este módulo quando forem revistas.
  *

@@ -14,9 +14,9 @@ import { itensBoletoBanco, executarAcaoBanco } from "../../cobranca_bancaria/bol
  * cobrança, copiar a linha digitável, detalhes da baixa, agrupamento (origem e destino), rateio, histórico de
  * cobrança, faturamento de origem, histórico do cliente e duplicar. Sem a permissão o item aparece e o clique mostra
  * o aviso (data-aviso-<ação> da .tela); a API confere de novo.
- * Grupo "Boleto no banco" (cobrança registrada pelo SAX Web, ../../cobranca_bancaria/boleto_banco.js): só aparece
+ * Grupo "Boleto no banco" (cobrança registrada pelo Maestria ERP, ../../cobranca_bancaria/boleto_banco.js): só aparece
  * quando a empresa usa a cobrança registrada (a listagem e a prévia devolvem cobranca_registrada) ou o título já tem
- * boleto do SAX Web, como os itens de integração.
+ * boleto do Maestria ERP, como os itens de integração.
  */
 
 const titulos = new Map();
@@ -53,7 +53,7 @@ projurisAtiva().then((ativa) => { projurisLigado = ativa; });
 const gruposVisiveis = () => (projurisLigado ? GRUPOS : GRUPOS.map(([nome, itens]) => [nome, itens.filter(([acao]) => acao !== "projuris")]));
 
 let cobrancaRegistrada = false;
-/** A empresa usa a cobrança registrada pelo SAX Web (GET /cobranca, GET /contas_receber e o resumo devolvem cobranca_registrada). */
+/** A empresa usa a cobrança registrada pelo Maestria ERP (GET /cobranca, GET /contas_receber e o resumo devolvem cobranca_registrada). */
 export function definirCobrancaRegistrada(usa) {
     if (usa !== undefined) cobrancaRegistrada = !!usa;
 }
@@ -192,12 +192,12 @@ async function duplicar(t) {
     const c = await Swal.fire({
         icon: "question", title: "Duplicar título",
         html: `<p class="mb-2">${titulo(t)}</p><p class="small text-muted mb-0">O título novo recebe o cliente, o vendedor, o valor, o plano financeiro, o centro de custo e o histórico deste, com o documento terminado em "*" e o vencimento, o lançamento e a competência de hoje. Ele nasce em aberto, sem nota de origem e sem boleto; revise o vencimento.</p>`,
-        showCancelButton: true, confirmButtonText: "Duplicar", cancelButtonText: "Cancelar", confirmButtonColor: "#375265",
+        showCancelButton: true, confirmButtonText: "Duplicar", cancelButtonText: "Cancelar", confirmButtonColor: "#1e1d3f",
     });
     if (!c.isConfirmed) return;
     const r = await api_requisicao("POST", `/contas_receber/${encodeURIComponent(t.codigo)}/duplicar`, {});
     if (!r.ok) return avisarErroApi(r, "Não foi possível duplicar o título");
-    await Swal.fire({ icon: "success", title: "Título duplicado", text: r.dados.message, confirmButtonColor: "#375265" });
+    await Swal.fire({ icon: "success", title: "Título duplicado", text: r.dados.message, confirmButtonColor: "#1e1d3f" });
     location.href = `${base()}/financial/receipts/edit/${encodeURIComponent(r.dados.codigo)}`;
 }
 
@@ -216,7 +216,7 @@ async function copiar(texto, rotulo) {
 
 function whatsapp(t) {
     const fone = celularDe(t);
-    if (!fone) return Swal.fire({ icon: "info", title: "Cliente sem celular", text: "O cadastro do cliente não tem um celular válido para o WhatsApp. Atualize o cadastro do cliente.", confirmButtonColor: "#375265" });
+    if (!fone) return Swal.fire({ icon: "info", title: "Cliente sem celular", text: "O cadastro do cliente não tem um celular válido para o WhatsApp. Atualize o cadastro do cliente.", confirmButtonColor: "#1e1d3f" });
     const venc = String(t.vencimento || "").slice(0, 10);
     const hoje = new Date().toLocaleDateString("sv-SE");
     const quando = venc && venc < hoje ? `venceu em ${dataBr(venc)}` : venc === hoje ? "vence hoje" : `vence em ${dataBr(venc)}`;
@@ -252,7 +252,7 @@ async function vinculoProjuris(t, aoAlterar) {
             <div class="col-sm-6 form-group"><label for="pj_titulo">Código do título no ProJuris</label><input id="pj_titulo" class="form-control" inputmode="numeric" maxlength="10" value="${escapar(d.projuris_id || "")}" ${desabilitado}></div>
             <div class="col-sm-6 form-group"><label for="pj_parcela">Código da parcela no ProJuris</label><input id="pj_parcela" class="form-control" inputmode="numeric" maxlength="10" value="${escapar(d.parcela_projuris_id || "")}" ${desabilitado}></div>
         </div>
-        <p class="ajuda mb-0">${d.pode_alterar ? "Use para ligar um título ao ProJuris ou corrigir o vínculo. Com a integração ligada, o SAX confere a parcela no ProJuris antes de gravar. Se o título já estiver recebido, a baixa entra na fila para o ProJuris." : "Você pode consultar o vínculo. Para alterar, é preciso a permissão 102.38 - Alterar Projuris."}</p>`);
+        <p class="ajuda mb-0">${d.pode_alterar ? "Use para ligar um título ao ProJuris ou corrigir o vínculo. Com a integração ligada, o Maestria ERP confere a parcela no ProJuris antes de gravar. Se o título já estiver recebido, a baixa entra na fila para o ProJuris." : "Você pode consultar o vínculo. Para alterar, é preciso a permissão 102.38 - Alterar Projuris."}</p>`);
     const aviso = d.pode_alterar ? "" : `data-sem-permissao="${escapar(avisoPermissao("projuris-alterar") || "")}"`;
     $m.find(".modal-footer").prepend(`${d.vinculado ? `<button type="button" class="btn btn-outline-danger mr-auto" id="pj_desligar" ${aviso}><i class="fas fa-unlink mr-1"></i> Desligar</button>` : ""}
         <button type="button" class="btn btn-primary" id="pj_salvar" ${aviso}><i class="fas fa-save mr-1"></i> Salvar</button>`);

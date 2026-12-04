@@ -24,7 +24,7 @@ const GRUPOS = [
         ["filiais", "fa-building", "Liberação de filial", "supervisor"],
         ["bloquear", "fa-ban", "Bloquear / desbloquear", "supervisor"],
         ["desbloquear-senha", "fa-unlock", "Desbloquear senha incorreta", "supervisor"],
-        ["usuario-xkey", "fa-envelope", "Usuário Xkey (login com e-mail)", "usuario-xkey"],
+        ["usuario-xkey", "fa-envelope", "Usuário MaestriaTech (login com e-mail)", "usuario-xkey"],
     ]],
     ["Vendas e financeiro", [
         ["setores", "fa-warehouse", "Setores", "supervisor"],
@@ -110,7 +110,7 @@ async function acessarComo(c) {
 async function alterarSenha(c) {
     const r = await Swal.fire({
         title: "Alterar senha",
-        html: `<p class="mb-2">${nome(c)}</p><p class="small text-muted mb-2">A senha nova vale no SAX Web, no aplicativo e no SAX desktop. Com "Exigir senhas fortes" ligado em Parâmetros do sistema, use 8 ou mais caracteres, com número e caractere especial.</p>
+        html: `<p class="mb-2">${nome(c)}</p><p class="small text-muted mb-2">A senha nova vale no Maestria ERP, no aplicativo e no SAX desktop. Com "Exigir senhas fortes" ligado em Parâmetros do sistema, use 8 ou mais caracteres, com número e caractere especial.</p>
             <input type="password" id="swal_senha" class="swal2-input" placeholder="Senha nova" autocomplete="new-password">
             <input type="password" id="swal_confirma" class="swal2-input" placeholder="Repita a senha nova" autocomplete="new-password">`,
         showCancelButton: true, confirmButtonText: "Gravar senha", cancelButtonText: "Cancelar", focusConfirm: false,
@@ -131,7 +131,7 @@ async function bloquear(c, aoAlterar) {
     const bloqueado = String((d && d.bloqueado) || c.bloqueado || "N").toUpperCase() === "S";
     const r = await Swal.fire({
         icon: "question", title: bloqueado ? "Desbloquear o colaborador?" : "Bloquear o colaborador?",
-        html: `${nome(c)}<br><small class="text-muted">${bloqueado ? "Ele volta a entrar no sistema (se tiver acesso)." : "Ele deixa de entrar no SAX Web e no aplicativo, e a sessão aberta é encerrada. O cadastro continua ativo."}</small>`,
+        html: `${nome(c)}<br><small class="text-muted">${bloqueado ? "Ele volta a entrar no sistema (se tiver acesso)." : "Ele deixa de entrar no Maestria ERP e no aplicativo, e a sessão aberta é encerrada. O cadastro continua ativo."}</small>`,
         showCancelButton: true, confirmButtonText: bloqueado ? "Desbloquear" : "Bloquear", cancelButtonText: "Cancelar",
     });
     if (!r.isConfirmed) return;
@@ -146,31 +146,31 @@ async function desbloquearSenha(c, aoAlterar) {
     if (ok) { toastr["success"](ok.message); if (aoAlterar) aoAlterar(c.codigo); }
 }
 
-// ---------- Usuário Xkey (login pelo e-mail e senha da Xkey) ----------
+// ---------- Usuário MaestriaTech (login pelo e-mail e senha da MaestriaTech) ----------
 
 /*
- * Vínculo do colaborador com o usuário da Xkey (GET/PUT /colaborador/:id/xkey_usuario): com ele, o colaborador entra no
- * SAX Web e no aplicativo pelo e-mail e senha da Xkey. A lista vem da Xkey (usuários ligados ao CNPJ da empresa); o
+ * Vínculo do colaborador com o usuário da MaestriaTech (GET/PUT /colaborador/:id/xkey_usuario): com ele, o colaborador entra no
+ * Maestria ERP e no aplicativo pelo e-mail e senha da MaestriaTech. A lista vem da MaestriaTech (usuários ligados ao CNPJ da empresa); o
  * usuário já vinculado a outro colaborador aparece desabilitado.
  */
 async function usuarioXkey(c, aoAlterar) {
     const r = await api_requisicao("GET", `/colaborador/${encodeURIComponent(c.codigo)}/xkey_usuario`);
-    if (!r.ok) { avisarErroApi(r, "Não foi possível consultar os usuários da Xkey"); return; }
+    if (!r.ok) { avisarErroApi(r, "Não foi possível consultar os usuários da MaestriaTech"); return; }
     const d = r.dados || {};
-    if (!d.disponivel) { Swal.fire({ icon: "info", title: "Usuário Xkey", text: d.message || "O vínculo com a Xkey ainda não está disponível nesta base." }); return; }
+    if (!d.disponivel) { Swal.fire({ icon: "info", title: "Usuário MaestriaTech", text: d.message || "O vínculo com a MaestriaTech ainda não está disponível nesta base." }); return; }
     const atual = d.vinculo ? Number(d.vinculo.id) : 0;
     const rotulo = (u) => `${u.nome || "(sem nome)"}${u.email ? ` <${u.email}>` : ""}`;
     const opcoes = (d.usuarios || []).map((u) => {
         const outro = u.colaborador && Number(u.colaborador.codigo) !== Number(c.codigo);
         return `<option value="${escapar(u.id)}"${Number(u.id) === atual ? " selected" : ""}${outro ? " disabled" : ""}>${escapar(rotulo(u))}${outro ? ` (já é do colaborador ${escapar(u.colaborador.apelido)})` : ""}</option>`;
     }).join("");
-    const foraDaLista = d.vinculo && d.vinculo.fora_do_cnpj ? `<option value="${atual}" selected>Usuário id ${atual} (não está mais ligado a esta empresa na Xkey)</option>` : "";
+    const foraDaLista = d.vinculo && d.vinculo.fora_do_cnpj ? `<option value="${atual}" selected>Usuário id ${atual} (não está mais ligado a esta empresa na MaestriaTech)</option>` : "";
     const res = await Swal.fire({
-        title: "Usuário Xkey",
+        title: "Usuário MaestriaTech",
         html: `<div class="text-left">${nome(c)}
-            <p class="small text-muted mt-2 mb-2">Com o vínculo, o colaborador entra no SAX Web e no aplicativo com o e-mail e a senha da conta Xkey dele. A lista mostra os usuários da Xkey ligados a esta empresa; para incluir alguém, cadastre-o na Xkey.</p>
+            <p class="small text-muted mt-2 mb-2">Com o vínculo, o colaborador entra no Maestria ERP e no aplicativo com o e-mail e a senha da conta MaestriaTech dele. A lista mostra os usuários da MaestriaTech ligados a esta empresa; para incluir alguém, cadastre-o na MaestriaTech.</p>
             <select id="ac_xkey" class="form-control"><option value="0">Sem vínculo</option>${foraDaLista}${opcoes}</select>
-            ${(d.usuarios || []).length ? "" : '<p class="small text-warning mt-2 mb-0">Nenhum usuário da Xkey está ligado a esta empresa.</p>'}</div>`,
+            ${(d.usuarios || []).length ? "" : '<p class="small text-warning mt-2 mb-0">Nenhum usuário da MaestriaTech está ligado a esta empresa.</p>'}</div>`,
         showCancelButton: true, confirmButtonText: "Gravar", cancelButtonText: "Cancelar", focusConfirm: false,
         preConfirm: () => Number(document.getElementById("ac_xkey").value) || 0,
     });

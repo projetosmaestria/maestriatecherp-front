@@ -59,7 +59,7 @@
 
       <div class="col-sm-2">
         <div class="form-group has-error">
-          <label for="referencia">Tabela de Preço <span class="text-danger font-weight-bold">*</span> <i class="fas fa-info-circle" data-toggle="tooltip" data-placement="right" title="Campo para controle do produto no SAX" rel="tooltip"></i></label>
+          <label for="referencia">Tabela de Preço <span class="text-danger font-weight-bold">*</span> <i class="fas fa-info-circle" data-toggle="tooltip" data-placement="right" title="Campo para controle do produto no Maestria ERP" rel="tooltip"></i></label>
           <div class="input-group">
               <input type="hidden" name="tabpreco" value="<?= (isset($venda)) ? $venda->tabpreco : '' ?>">
               <input type="search" class="form-control" id="tabpreco" name="" placeholder="Tabela de Preço" value="<?= (isset($produto)) ? $venda->class_fiscal : '' ?>" required>

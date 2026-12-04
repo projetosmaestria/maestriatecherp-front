@@ -150,7 +150,7 @@ function adicionar(chave) {
 async function trocarLista(chave, nova) {
     const p = estado[chave];
     if (p.itens.length) {
-        const ok = await Swal.fire({ icon: "question", title: "Trocar a lista", text: `Os ${p.itens.length} item(ns) de ${rotulo(chave).toLowerCase()} saem. Continuar?`, showCancelButton: true, confirmButtonText: "Trocar", cancelButtonText: "Voltar", confirmButtonColor: "#375265" });
+        const ok = await Swal.fire({ icon: "question", title: "Trocar a lista", text: `Os ${p.itens.length} item(ns) de ${rotulo(chave).toLowerCase()} saem. Continuar?`, showCancelButton: true, confirmButtonText: "Trocar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f" });
         if (!ok.isConfirmed) { $(LISTAS[chave].campoLista).val(p.lista); return; }
     }
     p.lista = nova;

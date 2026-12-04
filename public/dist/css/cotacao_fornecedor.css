@@ -1,14 +1,14 @@
 /*
- * Página do fornecedor na cotação de compra (cotacao/<código>, sem login): visual das telas do SAX Web
- * (telas_nova.css: Poppins, cards de 12px, azul petróleo #375265, contornos finos, foco visível), sem o template
+ * Página do fornecedor na cotação de compra (cotacao/<código>, sem login): visual das telas do Maestria ERP
+ * (telas_nova.css: Poppins, cards de 12px, azul petróleo #1e1d3f, contornos finos, foco visível), sem o template
  * administrativo. Celular primeiro: uma coluna até 720px, itens em cartões; no computador, cartões mais largos.
  */
 :root {
-    --tn-escuro: #2b3a4a;
-    --tn-principal: #375265;
-    --tn-principal-hover: #2e4556;
-    --tn-medio: #758da6;
-    --tn-claro: #e8eef4;
+    --tn-escuro: #1e1d3f;
+    --tn-principal: #1e1d3f;
+    --tn-principal-hover: #2d2a5a;
+    --tn-medio: #06afa8;
+    --tn-claro: #e3f5f4;
     --tn-fundo: #f4f6f8;
     --tn-cartao: #ffffff;
     --tn-borda: #e3e8ee;
@@ -26,7 +26,7 @@
     --tn-raio-campo: 10px;
     --tn-altura: 44px;
     --tn-sombra: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .04);
-    --tn-foco: 0 0 0 3px rgba(29, 111, 184, .30);
+    --tn-foco: 0 0 0 3px rgba(6, 175, 168, .30);
     --tn-fonte: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 

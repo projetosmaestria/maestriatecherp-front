@@ -7,10 +7,10 @@ use App\Controllers\BaseController;
 /**
  * Integrações > Magento 2 (Adobe Commerce / Magento Open Source).
  *
- * - param/integracoes/magento2[/empresa]: configuração da empresa (conexão, trava SAX Web × desktop, pedidos, de-para dos
+ * - param/integracoes/magento2[/empresa]: configuração da empresa (conexão, trava Maestria ERP × desktop, pedidos, de-para dos
  *   métodos de pagamento, estoque, preço e situação de volta para a loja), a fila de envio à loja e o log das chamadas.
  * - param/integracoes/magento2/pedidos: pedidos lidos da loja (listagem no padrão: filtros, colunas, filtro avançado,
- *   exportação, prévia e Mais ações — abrir o pedido no SAX, reprocessar, descartar pendência).
+ *   exportação, prévia e Mais ações — abrir o pedido no Maestria ERP, reprocessar, descartar pendência).
  * Permissões: 1014 - Parâmetros das integrações (.01 consultar, .03 alterar, .06 testar) ou 315 na transição;
  * 433.68 Sincronizar Dados Magento2 (enviar/reenviar a fila), 433.69 Sincronizar Pedidos Magento2 (sincronizar e reprocessar)
  * e 433.70 Excluir Pendências Magento2. A API confere de novo.
@@ -156,7 +156,7 @@ class Magento2 extends BaseController
         if ($formato === 'pdf') {
             $cols = [
                 ['titulo' => 'Data', 'largura' => '11%'], ['titulo' => 'Pedido da loja', 'largura' => '11%'], ['titulo' => 'Cliente', 'largura' => '20%'],
-                ['titulo' => 'Total', 'largura' => '9%', 'classe' => 'num'], ['titulo' => 'Situação', 'largura' => '9%'], ['titulo' => 'No SAX', 'largura' => '12%'],
+                ['titulo' => 'Total', 'largura' => '9%', 'classe' => 'num'], ['titulo' => 'Situação', 'largura' => '9%'], ['titulo' => 'No Maestria ERP', 'largura' => '12%'],
                 ['titulo' => 'Pendência', 'largura' => '28%'],
             ];
             $linhas = array_map(fn($p) => [
@@ -170,14 +170,14 @@ class Magento2 extends BaseController
                 'pedido_loja' => fn($c) => [['Pedido da loja', fn($p) => (string) $p->increment_id, true], ['Status na loja', fn($p) => (string) $p->status_magento, false]],
                 'cliente_m2' => fn($c) => [['Cliente', fn($p) => (string) $p->cliente_nome, false], ['CPF/CNPJ', fn($p) => (string) $p->cliente_documento, true]],
                 'situacao_m2' => fn($c) => [['Situação', fn($p) => (string) $p->situacao_nome, false], ['Pendência', fn($p) => (string) $p->pendencia, false]],
-                'pedido_sax' => fn($c) => [['Pedido no SAX', fn($p) => $p->pedido_id ? (int) $p->pedido_id : '', false], ['Situação no SAX', fn($p) => (string) $p->pedido_situacao_nome, false]],
+                'pedido_sax' => fn($c) => [['Pedido no Maestria ERP', fn($p) => $p->pedido_id ? (int) $p->pedido_id : '', false], ['Situação no Maestria ERP', fn($p) => (string) $p->pedido_situacao_nome, false]],
                 'datahora' => fn($c) => [[$c->rotulo, fn($p) => $data($p->{$c->dado} ?? ''), false]],
             ]);
             if ($linhasGrid) {
                 return $formato === 'csv' ? $exportacao->csv($arquivo, $linhasGrid) : $exportacao->xlsx($arquivo, 'Pedidos do Magento 2', $linhasGrid, $descricao, $colunasTexto);
             }
         }
-        $linhas = [['Data', 'Pedido da loja', 'Status na loja', 'Cliente', 'CPF/CNPJ', 'Total', 'Pagamento', 'Situação', 'Pendência', 'Tentativas', 'Pedido no SAX', 'Situação no SAX', 'Empresa']];
+        $linhas = [['Data', 'Pedido da loja', 'Status na loja', 'Cliente', 'CPF/CNPJ', 'Total', 'Pagamento', 'Situação', 'Pendência', 'Tentativas', 'Pedido no Maestria ERP', 'Situação no Maestria ERP', 'Empresa']];
         foreach ($registros as $p) {
             $linhas[] = [$data($p->data_pedido), $p->increment_id, $p->status_magento, $p->cliente_nome, $p->cliente_documento, (float) $p->valor_total, $p->metodo_pagamento,
                 $p->situacao_nome, $p->pendencia, $p->tentativas, $p->pedido_id, $p->pedido_situacao_nome, $p->empresa];

@@ -9,7 +9,7 @@ import { avisoPermissao } from "../../../helpers/permissao.js";
  * contexto da consulta do desktop (Requisicoes.dfm): Efetuar (com o setor da baixa e os lotes), Aguardar entrada de
  * saldo, Cancelar, Cancelar após efetuar (aqui "Estornar"), Visualizar produtos e Relatório. Da web: Alterar, Voltar
  * para em aberto, Copiar para uma nova, abrir o produto e a Movimentação de estoque. "Corrigir movimentos" (053.10) não
- * existe no SAX Web. Sem a permissão de um item (data-aviso-<ação> na .tela) ele aparece e o clique mostra o aviso; a
+ * existe no Maestria ERP. Sem a permissão de um item (data-aviso-<ação> na .tela) ele aparece e o clique mostra o aviso; a
  * API confere de novo.
  */
 
@@ -52,7 +52,7 @@ async function comConfirmacaoDeSaldo(metodo, url, corpo) {
             icon: "warning",
             title: "Confira o saldo do setor da baixa",
             html: `<p class="mb-2">${escapar(res.mensagem)}</p><ul class="text-left small mb-0">${(res.dados.avisos || []).map((a) => `<li>${escapar(a)}</li>`).join("")}</ul>`,
-            showCancelButton: true, confirmButtonText: "Continuar mesmo assim", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+            showCancelButton: true, confirmButtonText: "Continuar mesmo assim", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f",
         });
         if (!c.isConfirmed) return null;
         res = await api_requisicao(metodo, url, { ...corpo, confirmar_saldo: true });
@@ -62,7 +62,7 @@ async function comConfirmacaoDeSaldo(metodo, url, corpo) {
 
 async function sucesso(res, titulo) {
     const avisos = (res.dados.avisos || []).map((a) => `<li>${escapar(a)}</li>`).join("");
-    await Swal.fire({ icon: "success", title: titulo, html: `${escapar(res.dados.message)}${avisos ? `<ul class="text-left small mt-2 mb-0">${avisos}</ul>` : ""}`, confirmButtonColor: "#375265" });
+    await Swal.fire({ icon: "success", title: titulo, html: `${escapar(res.dados.message)}${avisos ? `<ul class="text-left small mt-2 mb-0">${avisos}</ul>` : ""}`, confirmButtonColor: "#1e1d3f" });
 }
 
 /* ------------------------------------------------------------------ efetuar: setor da baixa e lotes */
@@ -78,7 +78,7 @@ const quando = ($m, evento) => new Promise((ok) => $m.one(evento, () => ok()));
  */
 export async function efetuar(r, aoConcluir) {
     const aviso = avisoPermissao("efetuar");
-    if (aviso) { Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6" }); return; }
+    if (aviso) { Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8" }); return; }
     const [s, detalhe] = await Promise.all([
         api_get("/requisicoes/setores_baixa").catch(() => null),
         r.itens && Array.isArray(r.itens) ? Promise.resolve(r) : api_requisicao("GET", `/requisicoes/${r.codigo}`).then((x) => (x.ok ? x.dados : null)),
@@ -197,7 +197,7 @@ async function mudarAguardando(r, marcar, aoConcluir) {
         icon: "question",
         title: marcar ? `Requisição ${escapar(r.codigo)} aguardando entrada de saldo?` : `Voltar a requisição ${escapar(r.codigo)} para em aberto?`,
         text: marcar ? "Marca que o material ainda não tem saldo (o estoque não é movimentado). Ela continua podendo ser alterada, efetuada ou cancelada." : "Tira a marca de aguardando entrada de saldo.",
-        showCancelButton: true, confirmButtonText: marcar ? "Aguardar entrada de saldo" : "Voltar para em aberto", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+        showCancelButton: true, confirmButtonText: marcar ? "Aguardar entrada de saldo" : "Voltar para em aberto", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f",
     });
     if (!c.isConfirmed) return;
     const res = await api_requisicao("POST", `/requisicoes/${r.codigo}/${marcar ? "aguardar" : "reabrir"}`, {});
@@ -226,7 +226,7 @@ export async function estornar(r, aoConcluir) {
         html: `<p class="mb-2">Os produtos voltam para o estoque de <b>${escapar(r.origem_nome || r.origem || "")}</b> (o setor da baixa), com os mesmos lotes. Os movimentos originais continuam no histórico do estoque.</p>`,
         input: "textarea", inputLabel: "Motivo do estorno", inputPlaceholder: "Ex.: o material não foi usado",
         inputAttributes: { maxlength: 200, "aria-label": "Motivo do estorno" },
-        showCancelButton: true, confirmButtonText: "Estornar", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+        showCancelButton: true, confirmButtonText: "Estornar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f",
         inputValidator: (v) => (!String(v || "").trim() ? "Informe o motivo do estorno." : undefined),
     });
     if (!c.isConfirmed) return;
@@ -240,7 +240,7 @@ export async function copiar(r) {
     const c = await Swal.fire({
         icon: "question", title: `Copiar a requisição ${escapar(r.codigo)}?`,
         text: "Será criada uma requisição nova, em aberto, com a data de hoje, o mesmo setor requisitante e os mesmos produtos (o setor da baixa e os lotes são escolhidos ao efetuar).",
-        showCancelButton: true, confirmButtonText: "Copiar", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+        showCancelButton: true, confirmButtonText: "Copiar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f",
     });
     if (!c.isConfirmed) return;
     const res = await api_requisicao("POST", `/requisicoes/${r.codigo}/copiar`, {});
@@ -256,7 +256,7 @@ export async function imprimir(codigos) {
     const c = await Swal.fire({
         icon: "question", title: lista.length === 1 ? `Imprimir a requisição ${escapar(lista[0])}` : `Imprimir ${lista.length} requisições`,
         input: "radio", inputOptions: { "": "Sem valores", custo: "Com o custo (053.08)", preco: "Com o preço de venda (053.09)" }, inputValue: "",
-        showCancelButton: true, confirmButtonText: "Gerar PDF", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+        showCancelButton: true, confirmButtonText: "Gerar PDF", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f",
     });
     if (!c.isConfirmed) return;
     window.open(`${base()}/purchase/stock_requisitions/imprimir?${new URLSearchParams({ codigos: lista.join(","), valores: c.value || "" })}`, "_blank");

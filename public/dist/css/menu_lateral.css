@@ -1,6 +1,6 @@
 /*
  * Menu lateral no visual da nova tela inicial (app/Views/modulos/novo.php + dist/css/modulos_novo.css):
- * azul petróleo da XKEY, Poppins, raios de 10px, item ativo com fundo suave e marcador.
+ * azul petróleo da MaestriaTech, Poppins, raios de 10px, item ativo com fundo suave e marcador.
  *
  * Só CSS: a marcação do menu (templates/admin_sidebar.php) é lida por App\Libraries\MapaTelas para a busca
  * de telas da tela inicial e não depende deste arquivo.
@@ -8,18 +8,18 @@
 @import url("https://fonts.googleapis.com/css?family=Poppins:400,500,600&display=swap");
 
 .main-sidebar {
-    --ml-fundo: #2b3a4a;
-    --ml-fundo-topo: #243241;
+    --ml-fundo: #1e1d3f;
+    --ml-fundo-topo: #17162f;
     --ml-linha: rgba(255, 255, 255, .08);
     --ml-texto: #d7e0e9;
     --ml-texto-2: #a9b9c8;
-    --ml-icone: #9fb3c6;
+    --ml-icone: #a9b3d6;
     --ml-hover: rgba(255, 255, 255, .06);
     --ml-aberto: rgba(255, 255, 255, .05);
-    --ml-ativo: rgba(159, 195, 230, .18);
-    --ml-marcador: #9ec3e6;
+    --ml-ativo: rgba(156, 215, 212, .18);
+    --ml-marcador: #9cd7d4;
     --ml-raio: 10px;
-    --ml-foco: 0 0 0 3px rgba(158, 195, 230, .45);
+    --ml-foco: 0 0 0 3px rgba(156, 215, 212, .45);
     --ml-fonte: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
@@ -45,7 +45,7 @@
 .main-sidebar .brand-link .brand-image {
     float: none; margin: 0; max-height: 32px; width: auto; opacity: 1 !important; box-shadow: none; flex: 0 0 auto;
 }
-.main-sidebar .brand-link:hover { background: #1f2c39; color: #fff; }
+.main-sidebar .brand-link:hover { background: #141329; color: #fff; }
 .main-sidebar .brand-link:focus-visible { outline: none; box-shadow: inset var(--ml-foco); }
 /* O nome da página já está no título da tela; no topo do menu fica o módulo */
 .main-sidebar .brand-link .brand-text { display: none !important; }

@@ -250,7 +250,7 @@ if (empresa_recurso('cliente_producao_fotos')) {
 $recolhiveis .= $recolhivel('secao_ecommerce', 'E-commerce', 'integração com a loja virtual', '<div class="row" data-grupo-adicional="ecommerce">'
     . $chk('exibir_preco_api_ecommerce', 'Exibir preço no e-commerce', 'col-12 col-md-6')
     . '<div class="col-6 col-md-3"><div class="form-group"><label>Código no site</label><div class="form-control-plaintext" id="info_cod_site">—</div></div></div>'
-    . '<div class="col-6 col-md-3"><div class="form-group"><label>Código SAX Web</label><div class="form-control-plaintext" id="info_id_saxweb">—</div></div></div>'
+    . '<div class="col-6 col-md-3"><div class="form-group"><label>Código Maestria ERP</label><div class="form-control-plaintext" id="info_id_saxweb">—</div></div></div>'
     . '</div>', 'd-none');
 
 $adicionais['recolhiveis'] = '<div class="secoes-recolhiveis mb-3" id="secoes_dados_adicionais">' . $recolhiveis . '</div>'

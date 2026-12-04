@@ -156,7 +156,7 @@ async function etiquetas(op) {
     if (!e.pode_exceder && Number(e.impressas) + quantidade > Number(e.quantidade)) {
         // Mesma regra da API (703.01): mostra o aviso com o caminho sem abrir a aba
         const aviso = document.querySelector(".tela")?.getAttribute("data-aviso-etiquetas_acima") || "";
-        return Swal.fire({ icon: "error", title: "Acesso Negado", html: `As etiquetas já impressas (${e.impressas}) mais as que deseja imprimir (${quantidade}) passam da quantidade da produção (${qtd(e.quantidade)}).${aviso ? `<br><br>${aviso}` : "<br><br>É preciso a permissão 703.01 (Aba PPCP &gt; Producao &gt; 703 - Imprimir quantidade superior de etiquetas)."}`, confirmButtonColor: "#758da6" });
+        return Swal.fire({ icon: "error", title: "Acesso Negado", html: `As etiquetas já impressas (${e.impressas}) mais as que deseja imprimir (${quantidade}) passam da quantidade da produção (${qtd(e.quantidade)}).${aviso ? `<br><br>${aviso}` : "<br><br>É preciso a permissão 703.01 (Aba PPCP &gt; Producao &gt; 703 - Imprimir quantidade superior de etiquetas)."}`, confirmButtonColor: "#06afa8" });
     }
     // Gerar o PDF não registra nada: a impressão só conta (etiquetas já impressas da OP) ao confirmar
     window.open(`${base()}/ppcp/production_orders/etiquetas/${encodeURIComponent(op.codigo)}?${new URLSearchParams({ quantidade, por_etiqueta: por, modelo })}`, "_blank");
@@ -180,7 +180,7 @@ async function oferecerSaldo(op, restante, d) {
     });
     if (!resp.isConfirmed) return;
     const aviso = avisoPermissao("saldo");
-    if (aviso) return Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+    if (aviso) return Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
     const r = await api_requisicao("POST", `/ordens_producao/${encodeURIComponent(op.codigo)}/saldo`, {});
     if (!r.ok) return avisarErroApi(r, "Ordem com o saldo não criada");
     await Swal.fire({ icon: "success", title: "Ordem criada", html: `${escapar(r.mensagem)}<br><a href="${base()}/ppcp/production_orders/view/${r.dados.codigo}">Abrir a ordem ${r.dados.codigo}</a>`, confirmButtonColor: "#3d5170" });

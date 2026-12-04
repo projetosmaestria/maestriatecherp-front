@@ -4,7 +4,7 @@
  */
 
 /* Leitura do código de barras */
-.ap-leitura { border-left: 4px solid #375265; }
+.ap-leitura { border-left: 4px solid #1e1d3f; }
 .ap-leitura label { font-weight: 600; }
 .ap-leitura-linha { display: flex; gap: .5rem; align-items: stretch; }
 .ap-leitura-linha .btn { min-height: 3rem; font-size: 1rem; font-weight: 600; white-space: nowrap; border-radius: 10px; }
@@ -23,7 +23,7 @@ body.tela-nova .tela .badge.ap-selo { font-size: .875rem; padding: .3rem .85rem;
 .ap-dados { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .75rem 1.25rem; margin: 1rem 0 0; }
 .ap-dados dt { font-size: .75rem; font-weight: 600; color: #6b7280; text-transform: none; margin: 0; }
 .ap-dados dd { margin: .1rem 0 0; font-size: 1rem; font-weight: 500; color: #111827; overflow-wrap: anywhere; }
-.ap-trocar { color: #375265; vertical-align: baseline; }
+.ap-trocar { color: #1e1d3f; vertical-align: baseline; }
 
 /* Cronômetros (tempo decorrido, de esforço e restante da célula, como o desktop) */
 .ap-cronometros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin-top: 1rem; }
@@ -53,7 +53,7 @@ body.tela-nova .tela .badge.ap-selo { font-size: .875rem; padding: .3rem .85rem;
 .ap-tabela td.text-right .btn { margin-left: .25rem; }
 .ap-tabela .btn-sm { min-width: 2.25rem; min-height: 2.25rem; }
 .ap-manual { margin-top: .75rem; padding-top: .75rem; border-top: 1px dashed #e5e7eb; }
-.ap-manual-abrir { display: inline-block; font-weight: 600; color: #375265; padding: .4rem 0; }
+.ap-manual-abrir { display: inline-block; font-weight: 600; color: #1e1d3f; padding: .4rem 0; }
 .ap-manual-abrir[aria-expanded="true"] .fa-angle-down { transform: rotate(180deg); }
 .ap-manual form { margin-top: .75rem; }
 body.tela-nova .modal .ap-campo-grande { height: 3rem; font-size: 1.2rem; }

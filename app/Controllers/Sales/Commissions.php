@@ -475,11 +475,11 @@ class Commissions extends BaseController
 
         $estilos = '.indicadores{width:100%;border-collapse:separate;border-spacing:6px 0;margin:0 -6px 8px}'
             . '.indicadores td{border:1px solid #d9dee5;border-radius:6px;padding:6px 8px;width:25%}'
-            . '.indicadores span{display:block;font-size:8px;color:#5b6b7c}.indicadores b{font-size:13px;color:#2b3a4a}.indicadores small{font-size:8px;font-weight:normal}'
-            . 'h3{font-size:10.5px;margin:10px 0 4px;color:#2b3a4a}h3 small{font-weight:normal;color:#5b6b7c}'
+            . '.indicadores span{display:block;font-size:8px;color:#5b6b7c}.indicadores b{font-size:13px;color:#1e1d3f}.indicadores small{font-size:8px;font-weight:normal}'
+            . 'h3{font-size:10.5px;margin:10px 0 4px;color:#1e1d3f}h3 small{font-weight:normal;color:#5b6b7c}'
             . '.lista{width:100%;border-collapse:collapse;font-size:7.5px}.lista th{background:#eef1f4;text-align:left;padding:3px 4px}'
             . '.lista td{border-bottom:1px solid #e3e8ee;padding:3px 4px;vertical-align:top}.lista .num{text-align:right}.lista .sub{color:#5b6b7c;font-size:7px}'
-            . '.lista tr.neg td{color:#b42318}.subtotal{font-size:8.5px;text-align:right;margin:3px 0 8px;color:#2b3a4a}'
+            . '.lista tr.neg td{color:#b42318}.subtotal{font-size:8.5px;text-align:right;margin:3px 0 8px;color:#1e1d3f}'
             // Itens da comissão (072.06): tabela leve dentro da linha, sem o cabeçalho escuro da lista
             . 'table.lista tr.itens td{border-bottom:1px solid #e3e8ee;padding:0 4px 4px;background:#fff}'
             . 'table.lista table.itens-tabela{width:100%;border-collapse:collapse;font-size:7px;color:#3d4b5a}'
@@ -487,7 +487,7 @@ class Commissions extends BaseController
             . 'table.lista table.itens-tabela td{background:#fff;border-bottom:1px dotted #e3e8ee;padding:2px 3px}'
             . 'table.lista table.itens-tabela .num{text-align:right}'
             // Contas a receber do vendedor
-            . '.receber-titulo{font-size:8.5px;font-weight:bold;color:#2b3a4a;margin:6px 0 3px;border-top:1px dashed #c8d0da;padding-top:5px}'
+            . '.receber-titulo{font-size:8.5px;font-weight:bold;color:#1e1d3f;margin:6px 0 3px;border-top:1px dashed #c8d0da;padding-top:5px}'
             . '.sub{color:#5b6b7c;font-size:7px}.receber-bloco{page-break-inside:avoid}';
 
         return $exportacao->pdf($arquivo, 'Relatório de comissões', [], [], $descricaoFiltros, 'landscape', [

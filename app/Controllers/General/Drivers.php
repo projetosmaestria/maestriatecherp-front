@@ -13,7 +13,7 @@ class Drivers extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Cadastros > Colaboradores > Configurar Permissões > Cadastros > Veículos > 1000 - Motoristas (faixa do SAX Web)
+    // Cadastros > Colaboradores > Configurar Permissões > Cadastros > Veículos > 1000 - Motoristas (faixa do Maestria ERP)
     private const PERMISSAO_CONSULTAR = '1000.01';
     private const PERMISSAO_NOVO = '1000.02';
     private const PERMISSAO_ALTERAR = '1000.03';

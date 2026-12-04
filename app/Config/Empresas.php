@@ -23,7 +23,7 @@ class Empresas extends BaseConfig
 
     /**
      * Nome e descrição de cada recurso, para o bloco "Recursos exclusivos" da Loja de integrações
-     * (o cliente só vê: "Liberado pela Xkey" ou "Disponível sob consulta").
+     * (o cliente só vê: "Liberado pela MaestriaTech" ou "Disponível sob consulta").
      * @var array<string, array{nome: string, descricao: string}>
      */
     public $descricoes = [

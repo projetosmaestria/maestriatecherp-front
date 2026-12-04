@@ -57,12 +57,12 @@ function avisarBloqueados(bloqueados, mensagem, selecionados) {
     const html = (bloqueados.length
             ? `<p class="text-left mb-1"><b>${selecionados > 1 ? "Nenhum dos selecionados foi excluído. Não podem ser excluídos:" : "Não pode ser excluído:"}</b></p>${lista(bloqueados)}`
             : `<p>${escapar(mensagem)}</p>`)
-        + `<p class="text-left small mb-0">O SAX Web só exclui notas sem NF-e transmitida, com os títulos em aberto e sem outros movimentos. Desmarque essas notas e exclua as demais; as que têm NF-e autorizada devem ser canceladas, e as com outros movimentos, excluídas pelo SAX desktop.</p>`;
+        + `<p class="text-left small mb-0">O Maestria ERP só exclui notas sem NF-e transmitida, com os títulos em aberto e sem outros movimentos. Desmarque essas notas e exclua as demais; as que têm NF-e autorizada devem ser canceladas, e as com outros movimentos, excluídas pelo SAX desktop.</p>`;
     return Swal.fire({
         icon: "warning",
         title: "Faturamento não excluído",
         html,
-        confirmButtonColor: "#758da6",
+        confirmButtonColor: "#06afa8",
         confirmButtonText: "Entendi",
     });
 }

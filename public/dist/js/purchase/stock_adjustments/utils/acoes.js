@@ -5,7 +5,7 @@ import { informarLotesPendentes } from "../../../helpers/buscas/lote_serie.js";
 /*
  * Menu "Mais ações" de Compras > Estoque > Acertos de estoque (linha da grid, rodapé da prévia e visualização).
  * Do menu de contexto da consulta do desktop (ACERTOS.dfm, PopupMenu1) vem "Séries/Lotes deste acerto"; o
- * "Consultar endereçamento no armazém" fica só no desktop (o SAX Web não tem o armazém). Da web: abrir o produto, a
+ * "Consultar endereçamento no armazém" fica só no desktop (o Maestria ERP não tem o armazém). Da web: abrir o produto, a
  * Movimentação de estoque e os Lotes e séries do produto, e o Estornar (novo acerto no sentido oposto, 049.02).
  * Sem a permissão de um item (data-aviso-<ação> na .tela) ele aparece e o clique mostra o aviso.
  */
@@ -59,7 +59,7 @@ export async function estornarAcerto(r, aoConcluir) {
         showCancelButton: true,
         confirmButtonText: "Estornar",
         cancelButtonText: "Cancelar",
-        confirmButtonColor: "#375265",
+        confirmButtonColor: "#1e1d3f",
         inputValidator: (v) => (!String(v || "").trim() ? "Informe o motivo do estorno." : undefined),
     });
     if (!confirmacao.isConfirmed) return;
@@ -80,7 +80,7 @@ export async function estornarAcerto(r, aoConcluir) {
         icon: "success",
         title: "Acerto estornado",
         html: `${escapar(res.dados.message)}${avisos ? `<ul class="text-left small mt-2 mb-0">${avisos}</ul>` : ""}`,
-        confirmButtonColor: "#375265",
+        confirmButtonColor: "#1e1d3f",
     });
     if (aoConcluir) aoConcluir(res.dados.item);
 }

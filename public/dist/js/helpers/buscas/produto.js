@@ -1,7 +1,7 @@
 import { abrirBusca } from "../modal_busca.js";
 
 /*
- * Busca de produto compartilhada do SAX Web (modal criado na hora, helpers/modal_busca.js): mesma configuração em
+ * Busca de produto compartilhada do Maestria ERP (modal criado na hora, helpers/modal_busca.js): mesma configuração em
  * todas as telas que escolhem um produto para lançar (Cotações e Solicitações de compra), para o cartão ser igual em
  * todo lugar e uma mudança aqui valer em todas.
  *

@@ -8,7 +8,7 @@ use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
  * Financeiro > Recebimentos > Links de pagamento (u_consultaLinkPagamento.pas do desktop, permissão 1027): links do
- * XKEY Pagamentos e do PIX Sicredi gerados pelo contas a receber ou por orçamento/pedido, com a situação, a liquidação,
+ * MaestriaTech Pagamentos e do PIX Sicredi gerados pelo contas a receber ou por orçamento/pedido, com a situação, a liquidação,
  * o QR code, o envio ao cliente, a atualização da situação com a efetivação do pagamento e a exclusão. Os dados e as
  * regras ficam na API /link_pagamento.
  */

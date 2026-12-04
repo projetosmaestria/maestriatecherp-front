@@ -175,7 +175,7 @@ class Collection_letters extends BaseController
                 ['titulo' => 'Situação', 'largura' => '6%'],
                 ['titulo' => 'Formato', 'largura' => '17%'],
                 ['titulo' => 'Empresa', 'largura' => '17%'],
-                ['titulo' => 'Texto / modelo do XKEYchat', 'largura' => '24%'],
+                ['titulo' => 'Texto / modelo do MaestriaTech Chat', 'largura' => '24%'],
                 ['titulo' => 'Regras', 'largura' => '8%', 'classe' => 'num'],
             ];
             $linhas = array_map(fn($m) => [$m->codigo, $m->descricao, $situacao($m), $m->formato_nome, $empresa($m), $conteudo($m), (int) $m->regras], $dados->data);
@@ -199,7 +199,7 @@ class Collection_letters extends BaseController
             }
         }
 
-        $linhas = [['Código', 'Modelo', 'Situação', 'Formato', 'Empresa', 'Modelo do XKEYchat', 'Anexo', 'Regras automáticas', 'Texto']];
+        $linhas = [['Código', 'Modelo', 'Situação', 'Formato', 'Empresa', 'Modelo do MaestriaTech Chat', 'Anexo', 'Regras automáticas', 'Texto']];
         foreach ($dados->data as $m) {
             $linhas[] = [$m->codigo, $m->descricao, $situacao($m), $m->formato_nome, $empresa($m), $modelo($m), !empty($m->modelo_aprovado) ? $m->anexo_nome : '', (int) $m->regras, !empty($m->modelo_aprovado) ? '' : (string) $m->resumo];
         }

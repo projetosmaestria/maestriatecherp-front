@@ -6,7 +6,7 @@ import { iniciarHistorico } from "../../../helpers/historico.js";
 /*
  * Cadastro de ramo de atividade (criar, editar e visualizar), como u_cadastroRamo.pas do desktop:
  *   - descrição obrigatória, até 200 caracteres, sem espaços nas pontas, como o usuário digitou (o desktop força
- *     maiúsculas; o SAX Web não);
+ *     maiúsculas; o Maestria ERP não);
  *   - sem repetir a descrição de outro ramo (sem diferenciar maiúsculas): a tela avisa ao digitar.
  * A API confere tudo de novo (422 com a lista dos problemas).
  */

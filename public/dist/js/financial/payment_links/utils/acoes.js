@@ -9,7 +9,7 @@ import {
 } from "../../../helpers/buscas/financeiro.js";
 
 /*
- * Ações do link de pagamento (botões do desktop): atualizar a situação no XKEY Pagamentos / PIX Sicredi (e efetivar o
+ * Ações do link de pagamento (botões do desktop): atualizar a situação no MaestriaTech Pagamentos / PIX Sicredi (e efetivar o
  * pagamento quando pago), copiar o link, abrir no navegador, enviar ao cliente pelo WhatsApp, abrir o título e excluir.
  * A efetivação pode pedir uma escolha: o cartão do pagamento (quando o sistema não decide sozinho) ou os dados dos títulos
  * novos do agrupamento. Permissões: data-aviso-* da .tela (o clique sem permissão mostra o caminho) e a API confere de novo.
@@ -53,11 +53,11 @@ async function tratarEfetivacao(r, efetivacao, aoConcluir) {
     if (efetivacao.pendencia === "cartao") return escolherCartao(r, efetivacao.cartao, aoConcluir);
     if (efetivacao.pendencia === "dados_novos") return informarDadosNovos(r, efetivacao.dados_novos, aoConcluir);
     if (efetivacao.efetivado) {
-        await Swal.fire({ icon: "success", title: "Pagamento efetivado", html: escapar(efetivacao.mensagem) + listaAvisos(efetivacao.avisos), confirmButtonColor: "#375265" });
+        await Swal.fire({ icon: "success", title: "Pagamento efetivado", html: escapar(efetivacao.mensagem) + listaAvisos(efetivacao.avisos), confirmButtonColor: "#1e1d3f" });
         return true;
     }
     if (efetivacao.erro) {
-        await Swal.fire({ icon: "warning", title: "Efetivação não concluída", text: efetivacao.erro, confirmButtonColor: "#375265" });
+        await Swal.fire({ icon: "warning", title: "Efetivação não concluída", text: efetivacao.erro, confirmButtonColor: "#1e1d3f" });
         return true;
     }
     if (efetivacao.motivo) toastr["info"](efetivacao.motivo);
@@ -88,7 +88,7 @@ async function efetivar(r, corpo, aoConcluir) {
 function escolherCartao(r, dados, aoConcluir) {
     const aviso = avisoPermissao("cartao");
     if (aviso) {
-        Swal.fire({ icon: "info", title: "Informe o cartão do pagamento", html: `O link foi pago com cartão e o sistema não conseguiu definir sozinho qual cartão usar.<br><br>${aviso}`, confirmButtonColor: "#375265" });
+        Swal.fire({ icon: "info", title: "Informe o cartão do pagamento", html: `O link foi pago com cartão e o sistema não conseguiu definir sozinho qual cartão usar.<br><br>${aviso}`, confirmButtonColor: "#1e1d3f" });
         return false;
     }
     const d = dados || {};
@@ -136,7 +136,7 @@ async function informarDadosNovos(r, pend, aoConcluir) {
         </div>`;
     const txt = (cod, nome) => (cod ? `${cod}${nome ? ` - ${nome}` : ""}` : "");
     $m.find(".modal-body").html(`
-        <p class="ajuda mt-0">O link agrupa ${pend.origens || ""} título(s) em ${pend.novos || ""} título(s) novo(s). Os dados abaixo vêm do título do link e dos parâmetros do XKEY Pagamentos; o que ficar vazio segue o título de origem.</p>
+        <p class="ajuda mt-0">O link agrupa ${pend.origens || ""} título(s) em ${pend.novos || ""} título(s) novo(s). Os dados abaixo vêm do título do link e dos parâmetros do MaestriaTech Pagamentos; o que ficar vazio segue o título de origem.</p>
         <div class="form-row">
             <div class="form-group col-md-6">
                 <label for="lp_tipo_recebimento" class="obrigatorio">Tipo de recebimento</label>
@@ -200,16 +200,16 @@ async function informarDadosNovos(r, pend, aoConcluir) {
 
 async function enviar(r, aoConcluir) {
     const ok = await Swal.fire({
-        icon: "question", title: "Enviar ao cliente", confirmButtonColor: "#375265", showCancelButton: true, confirmButtonText: "Enviar", cancelButtonText: "Cancelar",
-        html: `Enviar ${r.pix ? "o Pix Copia e Cola" : "o link de pagamento"} para o celular de <b>${escapar(r.cliente_nome || "cliente")}</b> pelo WhatsApp (XKEYchat)?`,
+        icon: "question", title: "Enviar ao cliente", confirmButtonColor: "#1e1d3f", showCancelButton: true, confirmButtonText: "Enviar", cancelButtonText: "Cancelar",
+        html: `Enviar ${r.pix ? "o Pix Copia e Cola" : "o link de pagamento"} para o celular de <b>${escapar(r.cliente_nome || "cliente")}</b> pelo WhatsApp (MaestriaTech Chat)?`,
     });
     if (!ok.isConfirmed) return;
     const resp = await api_requisicao("POST", `/link_pagamento/${r.id}/enviar`, {});
     if (!resp.ok) {
         if (resp.status === 422 || resp.status === 409 || resp.status === 502) {
-            // Sem XKEYchat ou sem celular: oferece abrir o WhatsApp Web com o texto
+            // Sem MaestriaTech Chat ou sem celular: oferece abrir o WhatsApp Web com o texto
             const r2 = await Swal.fire({
-                icon: "warning", title: "Envio não realizado", text: resp.mensagem, confirmButtonColor: "#375265", showCancelButton: true,
+                icon: "warning", title: "Envio não realizado", text: resp.mensagem, confirmButtonColor: "#1e1d3f", showCancelButton: true,
                 confirmButtonText: '<i class="fab fa-whatsapp mr-1"></i> Abrir no WhatsApp Web', cancelButtonText: "Fechar",
             });
             if (r2.isConfirmed) window.open(`https://wa.me/?text=${encodeURIComponent(r.texto_link || "")}`, "_blank", "noopener");
@@ -231,7 +231,7 @@ export async function excluir(ids, descricao) {
     if (!resp.ok) {
         const impedem = resp.dados && resp.dados.impedem;
         if (resp.status === 409 && impedem && impedem.length && ids.length > 1) {
-            Swal.fire({ icon: "warning", title: "Nenhum link foi excluído", confirmButtonColor: "#375265", html: `${escapar(resp.mensagem)}${listaAvisos(impedem.map((x) => `${x.slug || x.id}: ${x.motivo}`))}` });
+            Swal.fire({ icon: "warning", title: "Nenhum link foi excluído", confirmButtonColor: "#1e1d3f", html: `${escapar(resp.mensagem)}${listaAvisos(impedem.map((x) => `${x.slug || x.id}: ${x.motivo}`))}` });
         } else avisarErroApi(resp, "Excluir link de pagamento");
         return false;
     }

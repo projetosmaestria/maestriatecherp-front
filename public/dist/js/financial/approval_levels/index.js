@@ -184,7 +184,7 @@ $(function () {
         const ok = await Swal.fire({
             icon: "question", title: "Sincronizar a aprovação agora?",
             html: "Inclui na aprovação os títulos a pagar lançados desde a data de corte das empresas com a alçada ativa e refaz as cadeias que aguardam a primeira decisão.<br><small class=\"text-muted\">A rotina automática faz o mesmo a cada 2 minutos.</small>",
-            showCancelButton: true, confirmButtonText: "Sincronizar", cancelButtonText: "Cancelar", confirmButtonColor: "#375265",
+            showCancelButton: true, confirmButtonText: "Sincronizar", cancelButtonText: "Cancelar", confirmButtonColor: "#1e1d3f",
         });
         if (!ok.isConfirmed) return;
         const r = await api_requisicao("POST", "/alcadas/sincronizar", {});

@@ -4,7 +4,7 @@ import { iniciarHistorico } from "../../../helpers/historico.js";
 import { escapar } from "../../../helpers/acoes_registro.js";
 
 /*
- * Formulário dos cadastros do Xkey Marketplace no modal #modal_xkm, montado pelos campos que a API descreve
+ * Formulário dos cadastros do MaestriaTech Marketplace no modal #modal_xkm, montado pelos campos que a API descreve
  * (GET /xkey_marketplace/:cadastro/filtros → tela.formulario): texto, inteiro, data, sn (Sim/Não), opcao (lista) e
  * referencia (busca em /xkey_marketplace/:cadastro/referencias/:campo). Na alteração aparece o histórico.
  *   const form = criarFormulario({ cadastro, tela, aoGravar });  form.abrir(registro?)

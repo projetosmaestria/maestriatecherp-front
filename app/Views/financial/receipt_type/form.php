@@ -134,7 +134,7 @@ $momentos = ['juros' => 'Juros', 'multa' => 'Multa', 'desconto' => 'Desconto'];
                             </div>
                         </div>
                     </div>
-                    <p class="ajuda mb-3"><i class="fas fa-info-circle mr-1"></i>Os layouts de boleto, de remessa e de retorno (CNAB) continuam no SAX desktop. A cobrança registrada pela API do banco (boletos registrados pelo SAX Web) é configurada no quadro <b>Cobrança registrada</b>, mais abaixo<?= $method == 'create' ? ', depois de gravar o tipo' : '' ?>.</p>
+                    <p class="ajuda mb-3"><i class="fas fa-info-circle mr-1"></i>Os layouts de boleto, de remessa e de retorno (CNAB) continuam no SAX desktop. A cobrança registrada pela API do banco (boletos registrados pelo Maestria ERP) é configurada no quadro <b>Cobrança registrada</b>, mais abaixo<?= $method == 'create' ? ', depois de gravar o tipo' : '' ?>.</p>
                 </div>
             </div>
 
@@ -267,7 +267,7 @@ $momentos = ['juros' => 'Juros', 'multa' => 'Multa', 'desconto' => 'Desconto'];
                     <div class="card">
                         <div class="card-header">
                             <a data-toggle="collapse" href="#secao_cobranca_registrada" role="button" aria-expanded="false" aria-controls="secao_cobranca_registrada">
-                                <span>Cobrança registrada <small class="d-none d-md-inline">· boletos registrados pelo SAX Web na API do banco</small></span>
+                                <span>Cobrança registrada <small class="d-none d-md-inline">· boletos registrados pelo Maestria ERP na API do banco</small></span>
                                 <i class="fas fa-angle-down"></i>
                             </a>
                         </div>
@@ -278,11 +278,11 @@ $momentos = ['juros' => 'Juros', 'multa' => 'Multa', 'desconto' => 'Desconto'];
                         </div>
                     </div>
                 <?php else: ?>
-                    <?php // Cobrança registrada pelo SAX Web: gravada pelo botão próprio do quadro (permissão 113.05), separada do Salvar do tipo ?>
+                    <?php // Cobrança registrada pelo Maestria ERP: gravada pelo botão próprio do quadro (permissão 113.05), separada do Salvar do tipo ?>
                     <div class="card" id="card_cobranca_registrada">
                         <div class="card-header">
                             <a data-toggle="collapse" href="#secao_cobranca_registrada" role="button" aria-expanded="false" aria-controls="secao_cobranca_registrada">
-                                <span>Cobrança registrada <span id="cr_selo" class="badge badge-light border ml-1"></span> <small class="d-none d-md-inline">· boletos registrados pelo SAX Web na API do banco</small></span>
+                                <span>Cobrança registrada <span id="cr_selo" class="badge badge-light border ml-1"></span> <small class="d-none d-md-inline">· boletos registrados pelo Maestria ERP na API do banco</small></span>
                                 <i class="fas fa-angle-down"></i>
                             </a>
                         </div>
@@ -291,12 +291,12 @@ $momentos = ['juros' => 'Juros', 'multa' => 'Multa', 'desconto' => 'Desconto'];
                                 <div id="cr_carregando" class="text-muted"><span class="spinner-border spinner-border-sm mr-2"></span>Carregando a configuração…</div>
                                 <div id="cr_indisponivel" class="alert alert-secondary d-none" role="status"></div>
                                 <div id="cr_conteudo" class="d-none">
-                                    <p class="ajuda mt-0">Com a cobrança pelo SAX Web ligada, os boletos deste tipo são registrados, alterados e baixados direto na API do banco, e os pagamentos voltam sozinhos. Esta configuração tem gravação própria: use <b>Gravar cobrança registrada</b>, no fim deste quadro.</p>
+                                    <p class="ajuda mt-0">Com a cobrança pelo Maestria ERP ligada, os boletos deste tipo são registrados, alterados e baixados direto na API do banco, e os pagamentos voltam sozinhos. Esta configuração tem gravação própria: use <b>Gravar cobrança registrada</b>, no fim deste quadro.</p>
 
                                     <div class="form-group">
                                         <div class="custom-control custom-switch">
                                             <input type="checkbox" class="custom-control-input cr-campo" id="cr_ativo">
-                                            <label class="custom-control-label font-weight-bold" for="cr_ativo">Cobrança pelo SAX Web</label>
+                                            <label class="custom-control-label font-weight-bold" for="cr_ativo">Cobrança pelo Maestria ERP</label>
                                         </div>
                                         <div class="ajuda">Ligada: o SAX desktop deixa de gerar boleto novo, arquivo de remessa e registro pela API para este tipo (a 2ª via continua).</div>
                                     </div>
@@ -348,7 +348,7 @@ $momentos = ['juros' => 'Juros', 'multa' => 'Multa', 'desconto' => 'Desconto'];
                                         </div>
                                     </div>
 
-                                    <h3 class="h6 font-weight-bold mt-2">Como o SAX Web registra</h3>
+                                    <h3 class="h6 font-weight-bold mt-2">Como o Maestria ERP registra</h3>
                                     <div class="row">
                                         <div class="col-12 col-md-6 col-xl-4">
                                             <div class="form-group">
@@ -383,7 +383,7 @@ $momentos = ['juros' => 'Juros', 'multa' => 'Multa', 'desconto' => 'Desconto'];
                                             <div class="form-group">
                                                 <label for="cr_quem_nosso_numero">Quem gera o nosso número</label>
                                                 <select id="cr_quem_nosso_numero" class="form-control cr-campo" data-segmentos>
-                                                    <option value="C">SAX Web</option>
+                                                    <option value="C">Maestria ERP</option>
                                                     <option value="B">Banco</option>
                                                 </select>
                                                 <div class="ajuda" id="cr_nosso_numero_ajuda"></div>

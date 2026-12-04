@@ -9,7 +9,7 @@ import { abrirTelaFiltrada } from "../../helpers/acoes_registro.js";
 /*
  * Financeiro > Modelos de carta de cobrança (desktop: Configuração de carta de cobrança). Listagem com filtros na tela,
  * colunas do usuário, filtro avançado, seleção para remover (tudo ou nada: a API responde 409 com os modelos em uso),
- * exportação e "Mais ações" (duplicar e envios no XKEYchat). Permissão 110 por função (.01 consultar, .02 novo/duplicar,
+ * exportação e "Mais ações" (duplicar e envios no MaestriaTech Chat). Permissão 110 por função (.01 consultar, .02 novo/duplicar,
  * .03 alterar, .04 excluir, .05 exportar); a API confere de novo. Situação: começa em "Ativos".
  */
 

@@ -20,7 +20,7 @@ const DESENHOS = {
     situacao: (c, r) => seloSituacao(r),
     tomador: (c, r) => `<div class="grid-titulo">${escapar(r.tomador_nome || "")}</div><div class="grid-subtitulo">${escapar(r.tomador_papel_nome)}${r.tomador_interno ? " · interno" : ""}</div>`,
     trajeto: (c, r) => `<span class="text-nowrap">${escapar(cidade(r.municipio_inicio_nome, r.uf_inicio))}</span> → <span class="text-nowrap">${escapar(cidade(r.municipio_fim_nome, r.uf_fim))}</span>`,
-    origem: (c, r) => (r.importado ? "Importado do XML" : "Emitido no SAX"),
+    origem: (c, r) => (r.importado ? "Importado do XML" : "Emitido no Maestria ERP"),
     moeda: (c, r) => `<span class="grid-numero">${n2(r[c.dado])}</span>`,
     data: (c, r) => (r[c.dado] ? dataBr(r[c.dado]) : ""),
 };

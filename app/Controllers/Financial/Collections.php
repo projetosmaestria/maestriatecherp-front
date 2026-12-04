@@ -162,7 +162,7 @@ class Collections extends BaseController
                     ['E-mail', fn($t) => (string) ($t->contato->email ?? ''), true],
                     ['Celular', fn($t) => (string) ($t->contato->celular ?? ''), true],
                 ],
-                // Cobrança registrada pelo SAX Web: situação do boleto no banco e a mensagem do banco (rejeição)
+                // Cobrança registrada pelo Maestria ERP: situação do boleto no banco e a mensagem do banco (rejeição)
                 'boleto_banco' => fn($c) => [
                     ['Boleto no banco', fn($t) => self::boletoBanco($t->boleto_banco ?? null), false],
                     ['Mensagem do banco', fn($t) => (string) ($t->boleto_banco->mensagem ?? ''), true],

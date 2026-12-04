@@ -126,7 +126,7 @@ async function carregar() {
 }
 
 async function confirmar(titulo, html, rotulo) {
-    const r = await Swal.fire({ icon: "question", title: titulo, html, showCancelButton: true, confirmButtonText: rotulo, cancelButtonText: "Cancelar", confirmButtonColor: "#375265" });
+    const r = await Swal.fire({ icon: "question", title: titulo, html, showCancelButton: true, confirmButtonText: rotulo, cancelButtonText: "Cancelar", confirmButtonColor: "#1e1d3f" });
     return r.isConfirmed;
 }
 

@@ -7,7 +7,7 @@
         <div class="tela-cabecalho">
             <div>
                 <h1>Log de usuário</h1>
-                <small class="text-muted">Inclusões, alterações e exclusões feitas pelo SAX Web nos cadastros.</small>
+                <small class="text-muted">Inclusões, alterações e exclusões feitas pelo Maestria ERP nos cadastros.</small>
             </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-log-de-usuario', 'o log de usuário') ?>

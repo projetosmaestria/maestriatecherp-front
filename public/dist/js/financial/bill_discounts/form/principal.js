@@ -304,7 +304,7 @@ export async function iniciarFormulario(m) {
         $("#titulo_tela").text(`Desconto de duplicatas nº ${detalhe.codigo}`);
         $("#subtitulo_tela").text(`${detalhe.situacao_descricao} · ${detalhe.conta_nome || ""}${detalhe.fornecedor_nome ? ` · ${detalhe.fornecedor_nome}` : ""}`);
         if (modo === "editar" && detalhe.situacao === "D") {
-            await Swal.fire({ icon: "info", title: "Desconto efetuado", text: "Não é possível alterar um desconto efetuado. Estorne o desconto antes.", confirmButtonColor: "#375265" });
+            await Swal.fire({ icon: "info", title: "Desconto efetuado", text: "Não é possível alterar um desconto efetuado. Estorne o desconto antes.", confirmButtonColor: "#1e1d3f" });
             location.href = `${base()}/financial/bill_discounts/view/${id}`;
             return;
         }
@@ -327,7 +327,7 @@ export async function iniciarFormulario(m) {
     $("#t_so_marcados").on("change", desenharTitulos);
     $("#data_desconto").on("change", async () => {
         alterado = true;
-        await Swal.fire({ icon: "info", title: "Juros", text: "Os juros de cada título dependem da diferença entre o vencimento e a data do desconto. Ao mudar a data do desconto, aplique de novo os juros aos títulos.", confirmButtonColor: "#375265" });
+        await Swal.fire({ icon: "info", title: "Juros", text: "Os juros de cada título dependem da diferença entre o vencimento e a data do desconto. Ao mudar a data do desconto, aplique de novo os juros aos títulos.", confirmButtonColor: "#1e1d3f" });
         await pesquisar();
     });
     $("#tabela_titulos").on("change", ".marcar-titulo", function () {

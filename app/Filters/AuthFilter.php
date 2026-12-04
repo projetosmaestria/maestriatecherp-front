@@ -21,7 +21,7 @@ class AuthFilter implements FilterInterface
             return redirect()->to(base_url('auth'))->with('error', 'Faça login novamente.');
         }
 
-        // Servidor da empresa mudou (url_node na Xkey): entra de novo só com usuário e senha, já na API certa.
+        // Servidor da empresa mudou (url_node na MaestriaTech): entra de novo só com usuário e senha, já na API certa.
         // Só ao abrir uma página (não no meio de chamadas AJAX/fetch, que esperam JSON)
         if (multi_empresa() && $this->abrindoPagina($request) && empresa_conferir_sessao()) {
             session()->remove(['logged_in', 'user_data', 'token', 'empresa', 'modulo']);

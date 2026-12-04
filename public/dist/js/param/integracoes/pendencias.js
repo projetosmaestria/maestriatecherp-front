@@ -194,7 +194,7 @@ async function excluir() {
     if (!ids.length || $("#btnExcluir").is("[data-sem-permissao]")) return;
     const c = await Swal.fire({
         icon: "warning", title: `Excluir ${ids.length} pendência(s)?`,
-        html: '<p class="small mb-0">Elas saem da fila e não são mais enviadas (ex.: o que já foi resolvido à mão na outra plataforma). O registro no SAX não é alterado.</p>',
+        html: '<p class="small mb-0">Elas saem da fila e não são mais enviadas (ex.: o que já foi resolvido à mão na outra plataforma). O registro no Maestria ERP não é alterado.</p>',
         showCancelButton: true, confirmButtonText: "Excluir", cancelButtonText: "Cancelar", confirmButtonColor: "#dc3545",
     });
     if (!c.isConfirmed) return;

@@ -184,7 +184,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
 <style>
     /* Só desta tela: "Comprar" editável na grid, painel "Como calcular" e a conta/gráfico da prévia */
     .nc-comprar .input-group { min-width: 130px; max-width: 170px; margin-left: auto; }
-    .nc-comprar.nc-alterado .form-control { border-color: #375265; font-weight: 600; }
+    .nc-comprar.nc-alterado .form-control { border-color: #1e1d3f; font-weight: 600; }
     .nc-como-calcular { border: 1px solid #e5e9f0; border-radius: 12px; padding: .75rem 1rem; margin-top: .75rem; background: #f8fafc; }
     body.tela-nova .tela .nc-como-calcular .tela-filtros { align-items: flex-start; } /* campos na mesma linha mesmo com dicas de tamanhos diferentes */
     .nc-como-calcular .custom-switch { min-height: 2.5rem; display: flex; align-items: center; }
@@ -193,7 +193,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
     .nc-secao.nc-destaque { background: #fff7e0; transition: background .4s; }
     .nc-grafico { display: flex; align-items: flex-end; gap: .5rem; height: 82px; margin-bottom: .5rem; }
     .nc-barra { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; flex: 1; }
-    .nc-barra > div { width: 100%; max-width: 34px; background: #375265; border-radius: 4px 4px 0 0; }
+    .nc-barra > div { width: 100%; max-width: 34px; background: #1e1d3f; border-radius: 4px 4px 0 0; }
     .nc-barra small { font-size: .65rem; color: #64748b; }
 </style>
 <?= $this->endSection() ?>

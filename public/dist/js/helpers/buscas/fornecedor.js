@@ -2,7 +2,7 @@ import { abrirBusca } from "../modal_busca.js";
 import { documento } from "./cliente.js";
 
 /*
- * Busca de fornecedor única do SAX Web (mesmo molde de helpers/buscas/cliente.js): toda tela que escolhe um
+ * Busca de fornecedor única do Maestria ERP (mesmo molde de helpers/buscas/cliente.js): toda tela que escolhe um
  * fornecedor (ou transportadora, proprietário, intermediador, que também são fornecedores) usa este módulo, para o
  * modal ser igual em todo lugar e uma mudança aqui valer em todas as telas.
  *

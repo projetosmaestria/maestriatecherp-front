@@ -3,7 +3,7 @@ import { escapar, base, moeda, dataBr } from "../../../helpers/acoes_registro.js
 import { consultarApi, seloSax } from "./listagem.js";
 
 /*
- * Prévia do conhecimento (GET /cte_qive/conhecimento): dados do CT-e, as partes, os valores, o faturamento no SAX e a
+ * Prévia do conhecimento (GET /cte_qive/conhecimento): dados do CT-e, as partes, os valores, o faturamento no Maestria ERP e a
  * conferência que o SAX desktop faz antes de faturar (remetente e transportadora como fornecedores, destinatário como
  * cliente), com o XML para baixar.
  */
@@ -48,7 +48,7 @@ function desenhar(d) {
                 linha("Emissão", dataBr(r.emissao)), linha("Valor", moeda(r.valor)),
                 r.valor_prestacao !== r.valor ? linha("Total da prestação", moeda(r.valor_prestacao)) : "",
                 linha("ICMS", r.valor_icms ? moeda(r.valor_icms) : ""), linha("CFOP", escapar(r.cfop)), linha("Natureza", escapar(r.natureza)),
-                linha("Tipo", escapar(r.tipo_cte)), linha("Tomador", tomador), linha("Faturamento no SAX", escapar(r.nota_sax || "Ainda não faturado")),
+                linha("Tipo", escapar(r.tipo_cte)), linha("Tomador", tomador), linha("Faturamento no Maestria ERP", escapar(r.nota_sax || "Ainda não faturado")),
                 linha("Protocolo", escapar(r.protocolo)),
                 `<div class="small text-muted mt-1">Chave de acesso</div><div class="small chave-acesso">${escapar(chaveFormatada(d.chave))}</div>`,
             ].join("")),

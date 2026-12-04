@@ -232,11 +232,11 @@ async function selecionarProduto(p, indice) {
         return;
     }
     if (dados.com_grade) {
-        Swal.fire({ icon: "info", title: "Produto com grade", text: "Produtos com grade (tamanho, cor...) ainda são lançados no orçamento pelo SAX desktop.", confirmButtonColor: "#758da6" });
+        Swal.fire({ icon: "info", title: "Produto com grade", text: "Produtos com grade (tamanho, cor...) ainda são lançados no orçamento pelo SAX desktop.", confirmButtonColor: "#06afa8" });
         return;
     }
     if (regras.bloquear_inativo && dados.ativo === "N") {
-        Swal.fire({ icon: "info", title: "Produto inativo", text: "Este produto está inativo!", confirmButtonColor: "#758da6" });
+        Swal.fire({ icon: "info", title: "Produto inativo", text: "Este produto está inativo!", confirmButtonColor: "#06afa8" });
         return;
     }
     const fornecedor = $("#fornecedor_id").val();
@@ -265,7 +265,7 @@ async function selecionarProduto(p, indice) {
         return;
     }
     if (repetido >= 0 && regras.bloquear_repetido) {
-        Swal.fire({ icon: "info", title: "Produto incluso", text: `Este Produto já está incluso: Item ${String(repetido + 1).padStart(3, "0")}`, confirmButtonColor: "#758da6" });
+        Swal.fire({ icon: "info", title: "Produto incluso", text: `Este Produto já está incluso: Item ${String(repetido + 1).padStart(3, "0")}`, confirmButtonColor: "#06afa8" });
         return;
     }
     if (indice === undefined) {
@@ -635,7 +635,7 @@ function mostrarObservacoesAdicionais(lista) {
 function negado(acao) {
     const aviso = avisoPermissao(acao);
     if (!aviso) return false;
-    Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+    Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
     return true;
 }
 
@@ -741,7 +741,7 @@ async function carregar() {
         return;
     }
     if (modo === "edit" && o.situacao !== "EA") {
-        await Swal.fire({ icon: "info", title: "Orçamento não está em aberto", text: `O orçamento ${o.codigo} está ${String(o.situacao_nome || "").toLowerCase()} e não pode mais ser alterado.`, confirmButtonColor: "#758da6" });
+        await Swal.fire({ icon: "info", title: "Orçamento não está em aberto", text: `O orçamento ${o.codigo} está ${String(o.situacao_nome || "").toLowerCase()} e não pode mais ser alterado.`, confirmButtonColor: "#06afa8" });
         location.href = `${urlBase()}/purchase/purchase_quotes/view/${o.codigo}`;
         return;
     }

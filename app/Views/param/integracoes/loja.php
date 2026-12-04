@@ -5,7 +5,7 @@
 /*
  * Loja de integrações por empresa. Ativar só registra a integração para a empresa (ela passa a aparecer no menu
  * Integrações); ligar de verdade é feito na tela de configuração de cada uma. Integrações ainda não refeitas no
- * SAX Web só avisam onde ficam no SAX desktop.
+ * Maestria ERP só avisam onde ficam no SAX desktop.
  */
 ?>
 <style>
@@ -100,7 +100,7 @@
                     <h2>Recursos exclusivos</h2>
                     <span class="badge badge-light border"><?= count($recursos) ?></span>
                 </div>
-                <p>Recursos feitos sob medida para uma empresa. Não são ativados aqui: a liberação é feita pela Xkey.</p>
+                <p>Recursos feitos sob medida para uma empresa. Não são ativados aqui: a liberação é feita pela MaestriaTech.</p>
                 <div class="loja-grade">
                     <?php foreach ($recursos as $r): ?>
                         <div class="loja-cartao loja-recurso <?= $r['liberado'] ? 'ativada' : '' ?>" data-busca="<?= esc(mb_strtolower($r['nome'] . ' ' . $r['descricao']), 'attr') ?>" data-ativada="<?= $r['liberado'] ? 'S' : 'N' ?>">
@@ -112,7 +112,7 @@
                             <div class="loja-selos">
                                 <span class="badge badge-info">Exclusivo</span>
                                 <?php if ($r['liberado']): ?>
-                                    <span class="badge badge-success"><i class="fas fa-check mr-1"></i>Liberado pela Xkey</span>
+                                    <span class="badge badge-success"><i class="fas fa-check mr-1"></i>Liberado pela MaestriaTech</span>
                                 <?php else: ?>
                                     <span class="badge badge-light border">Disponível sob consulta</span>
                                 <?php endif ?>

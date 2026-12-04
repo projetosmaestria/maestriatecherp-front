@@ -71,7 +71,7 @@
         </div>
         <div class="card tn-card-grid">
             <div class="card-body">
-                <p class="text-muted small mb-2"><i class="fas fa-info-circle mr-1"></i>Sem ordenação escolhida, a lista segue a prioridade do SAX: regras específicas (por produto, classificação fiscal ou grupo), depois as condicionais, depois as gerais e, entre elas, as condições mais restritas.</p>
+                <p class="text-muted small mb-2"><i class="fas fa-info-circle mr-1"></i>Sem ordenação escolhida, a lista segue a prioridade do Maestria ERP: regras específicas (por produto, classificação fiscal ou grupo), depois as condicionais, depois as gerais e, entre elas, as condições mais restritas.</p>
                 <div id="datatable-list-fcp_rules"></div>
             </div>
         </div>

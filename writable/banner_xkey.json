@@ -4,16 +4,16 @@
         {
             "id": "conciliacao-cartoes-2026-11",
             "ativo": true,
-            "selo": "Novidade XKEY",
-            "titulo": "Conciliação de cartões no SAX Web",
+            "selo": "Novidade MaestriaTech",
+            "titulo": "Conciliação de cartões no Maestria ERP",
             "texto": "Confira cada venda no cartão com o que a operadora pagou, veja taxas cobradas a mais e recebimentos em atraso, sem planilhas.",
             "imagem": "",
             "icone": "fa-credit-card",
-            "botao_texto": "Saiba como funciona",
-            "botao_link": "https://www.xkeysti.com.br/wiki/saxweb-conciliacao-de-cartoes/",
+            "botao_texto": "Fale com a MaestriaTech",
+            "botao_link": "https://api.whatsapp.com/send?phone=5543996696667",
             "inicio": "2026-11-01",
             "fim": "2026-12-31",
-            "cor": "#375265",
+            "cor": "#1e1d3f",
             "ocultar_dias": 7
         }
     ]

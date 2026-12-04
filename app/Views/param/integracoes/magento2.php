@@ -3,7 +3,7 @@
 <?= $this->section('content') ?>
 <?php
 /*
- * Integrações > Magento 2: conexão com a loja, trava (SAX Web × SAX desktop), regras dos pedidos importados, de-para dos
+ * Integrações > Magento 2: conexão com a loja, trava (Maestria ERP × SAX desktop), regras dos pedidos importados, de-para dos
  * métodos de pagamento, estoque, preço, retorno à loja, catálogo/grade/fotos, fila de envio e log das chamadas. Permissões: 1014 (.01 consultar, .03 alterar, .06 testar) ou 315; 433.69
  * para sincronizar os pedidos. A API confere de novo.
  */
@@ -13,7 +13,7 @@
         <div class="tela-cabecalho">
             <div class="tn-titulo">
                 <h1>Magento 2</h1>
-                <p>Loja Magento 2 (Adobe Commerce): os pedidos da loja entram no SAX como pedidos ou orçamentos; o catálogo, as fotos, o estoque e o preço vão do SAX para a loja, que recebe de volta a nota, o rastreio e os cancelamentos.</p>
+                <p>Loja Magento 2 (Adobe Commerce): os pedidos da loja entram no Maestria ERP como pedidos ou orçamentos; o catálogo, as fotos, o estoque e o preço vão do Maestria ERP para a loja, que recebe de volta a nota, o rastreio e os cancelamentos.</p>
             </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-integracao-magento-2', 'a integração com o Magento 2') ?>
@@ -59,7 +59,7 @@
                                     <input type="checkbox" class="custom-control-input campo-m2" id="m2_ativo">
                                     <label class="custom-control-label" for="m2_ativo"><span class="sr-only">Integração ligada</span></label>
                                 </div>
-                                <p class="ajuda mb-0">Ligada, o SAX recebe os pedidos da loja e envia a ela o catálogo, as fotos, o estoque, o preço e a situação dos pedidos, pelo SAX Web ou pelo SAX desktop, conforme "Quem processa". Desligada, nada é lido da loja nem enviado a ela.</p>
+                                <p class="ajuda mb-0">Ligada, o Maestria ERP recebe os pedidos da loja e envia a ela o catálogo, as fotos, o estoque, o preço e a situação dos pedidos, pelo Maestria ERP ou pelo SAX desktop, conforme "Quem processa". Desligada, nada é lido da loja nem enviado a ela.</p>
                             </div>
                         </div>
                     </div>
@@ -73,7 +73,7 @@
             </div>
 
             <div class="card">
-                <div class="card-header"><h3 class="card-title mb-0">Quem processa: SAX Web ou SAX desktop</h3></div>
+                <div class="card-header"><h3 class="card-title mb-0">Quem processa: Maestria ERP ou SAX desktop</h3></div>
                 <div class="card-body">
                     <div class="d-flex flex-wrap" style="gap:1.5rem">
                         <div class="custom-control custom-radio">
@@ -82,7 +82,7 @@
                         </div>
                         <div class="custom-control custom-radio">
                             <input type="radio" id="m2_proc_web" name="m2_processado" value="WEB" class="custom-control-input campo-m2">
-                            <label class="custom-control-label" for="m2_proc_web">SAX Web</label>
+                            <label class="custom-control-label" for="m2_proc_web">Maestria ERP</label>
                         </div>
                     </div>
                     <div class="alert alert-info small py-2 mt-2 mb-0" id="m2_aviso_trava" role="status"></div>
@@ -147,7 +147,7 @@
             <div class="card">
                 <div class="card-header"><h3 class="card-title mb-0">Pedidos da loja</h3></div>
                 <div class="card-body">
-                    <p class="ajuda">Pedido pago na loja entra como <b>pedido aprovado</b>; aguardando pagamento entra como <b>orçamento</b> e vira pedido quando for pago. Cancelado na loja é cancelado no SAX se ainda não foi faturado.</p>
+                    <p class="ajuda">Pedido pago na loja entra como <b>pedido aprovado</b>; aguardando pagamento entra como <b>orçamento</b> e vira pedido quando for pago. Cancelado na loja é cancelado no Maestria ERP se ainda não foi faturado.</p>
                     <div class="row">
                         <div class="col-lg-4 col-12 form-group">
                             <label for="m2_vendedor_texto" class="obrigatorio">Vendedor padrão</label>
@@ -216,7 +216,7 @@
                     <button type="button" class="btn btn-sm btn-outline-primary ml-auto" id="btn_metodo_novo" <?= $bloqueio_alterar ?>><i class="fas fa-plus mr-1"></i> Adicionar método</button>
                 </div>
                 <div class="card-body">
-                    <p class="ajuda">Cada método da loja vira um tipo de recebimento do SAX (e, se quiser, uma forma de pagamento para os prazos). As parcelas seguem o número informado pela loja.</p>
+                    <p class="ajuda">Cada método da loja vira um tipo de recebimento do Maestria ERP (e, se quiser, uma forma de pagamento para os prazos). As parcelas seguem o número informado pela loja.</p>
                     <div class="alert alert-warning small py-2 d-none" id="m2_sem_depara" role="status"></div>
                     <div class="table-responsive">
                         <table class="table table-sm grid-padrao mb-0">
@@ -295,11 +295,11 @@
                 <div class="card-body">
                     <div class="row">
                         <?php foreach ([
-                            ['comentario_faturado', 'Comentário ao faturar', 'Ao faturar no SAX, o pedido da loja ganha um comentário com o número, a série e a chave da nota.'],
-                            ['enviar_fatura', 'Criar a fatura na loja', 'Com o pedido todo faturado no SAX, cria a fatura (invoice) na loja, se ela ainda não tiver.'],
+                            ['comentario_faturado', 'Comentário ao faturar', 'Ao faturar no Maestria ERP, o pedido da loja ganha um comentário com o número, a série e a chave da nota.'],
+                            ['enviar_fatura', 'Criar a fatura na loja', 'Com o pedido todo faturado no Maestria ERP, cria a fatura (invoice) na loja, se ela ainda não tiver.'],
                             ['enviar_rastreio', 'Enviar o rastreio', 'O código de rastreio do faturamento cria o envio na loja, com a transportadora.'],
                             ['enviado_ao_faturar', 'Marcar como enviado ao faturar', 'Sem esperar o rastreio: o envio vai com o número da nota (como o SAX desktop).'],
-                            ['enviar_cancelamento', 'Cancelar na loja', 'Pedido cancelado no SAX é cancelado na loja (se a loja ainda não o faturou).'],
+                            ['enviar_cancelamento', 'Cancelar na loja', 'Pedido cancelado no Maestria ERP é cancelado na loja (se a loja ainda não o faturou).'],
                             ['notificar_cliente', 'Avisar o cliente por e-mail', 'A loja manda o e-mail da fatura, do envio e do comentário.'],
                         ] as [$id, $rotulo, $ajuda]): ?>
                             <div class="col-lg-4 col-md-6 col-12 form-group">
@@ -332,7 +332,7 @@
                     <button type="button" class="btn btn-sm btn-outline-primary ml-auto" id="btn_atributo_novo" <?= $bloqueio_alterar ?>><i class="fas fa-plus mr-1"></i> Adicionar atributo da grade</button>
                 </div>
                 <div class="card-body">
-                    <p class="ajuda">O SAX é a fonte do catálogo: marcas, grupos e subgrupos (categorias), produtos, grades (produtos configuráveis) e fotos vão do SAX para a loja pela fila abaixo. Os produtos e grades enviados são os marcados para a loja no cadastro (SAX desktop: Produtos ou Grades &gt; botão direito &gt; Integrações &gt; Magento 2). Preço e estoque continuam pelas opções acima.</p>
+                    <p class="ajuda">O Maestria ERP é a fonte do catálogo: marcas, grupos e subgrupos (categorias), produtos, grades (produtos configuráveis) e fotos vão do Maestria ERP para a loja pela fila abaixo. Os produtos e grades enviados são os marcados para a loja no cadastro (SAX desktop: Produtos ou Grades &gt; botão direito &gt; Integrações &gt; Magento 2). Preço e estoque continuam pelas opções acima.</p>
                     <div class="row">
                         <div class="col-lg-4 col-md-6 col-12 form-group">
                             <label for="m2_conjunto" class="obrigatorio">Conjunto de atributos dos produtos novos</label>
@@ -342,7 +342,7 @@
                         <div class="col-lg-4 col-md-6 col-12 form-group">
                             <label for="m2_categoria_raiz">Categoria raiz dos grupos</label>
                             <input type="number" class="form-control campo-m2" id="m2_categoria_raiz" min="1" step="1" placeholder="2">
-                            <p class="ajuda mb-0">Número da categoria da loja onde ficam os grupos do SAX (padrão 2, "Default Category"). O subgrupo fica dentro do grupo.</p>
+                            <p class="ajuda mb-0">Número da categoria da loja onde ficam os grupos do Maestria ERP (padrão 2, "Default Category"). O subgrupo fica dentro do grupo.</p>
                         </div>
                         <div class="col-lg-4 col-md-6 col-12 form-group">
                             <div class="custom-control custom-switch mt-md-4">
@@ -377,7 +377,7 @@
                                     <select id="m2_caracteristica_<?= $id ?>" class="form-control campo-m2" aria-label="Característica do produto com a <?= strtolower($rotulo) ?>"><option value="">Não envia</option></select>
                                     <input type="text" class="form-control campo-m2" id="m2_atributo_<?= $id ?>" maxlength="60" placeholder="<?= $padrao ?>" aria-label="Atributo da <?= strtolower($rotulo) ?> na loja">
                                 </div>
-                                <p class="ajuda mb-0">Característica do produto no SAX → atributo na loja.</p>
+                                <p class="ajuda mb-0">Característica do produto no Maestria ERP → atributo na loja.</p>
                             </div>
                         <?php endforeach; ?>
                     </div>
@@ -422,7 +422,7 @@
                         </table>
                     </div>
                     <button type="button" class="btn btn-sm btn-light border mt-2 d-none" id="btn_fila_mais">Carregar mais</button>
-                    <p class="ajuda mb-0 mt-2">Com erro, o SAX tenta de novo sozinho depois de 5, 15, 60 e 240 minutos; depois de 5 tentativas a pendência espera você reenviar ou excluir. Só o serviço padronizado ainda é enviado pelo SAX desktop.</p>
+                    <p class="ajuda mb-0 mt-2">Com erro, o Maestria ERP tenta de novo sozinho depois de 5, 15, 60 e 240 minutos; depois de 5 tentativas a pendência espera você reenviar ou excluir. Só o serviço padronizado ainda é enviado pelo SAX desktop.</p>
                 </div>
             </div>
 

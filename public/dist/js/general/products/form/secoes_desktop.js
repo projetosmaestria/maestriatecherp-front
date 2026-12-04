@@ -21,7 +21,7 @@ const qtd = (v) => formatarNumero(v, 3, 0);
 const url = (resto) => `/produto/${encodeURIComponent(produto)}${resto}`;
 
 function negar(aviso) {
-    Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+    Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
 }
 
 /** Campo só leitura que mostra o aviso ao clicar ou digitar (Tab continua andando). */
@@ -118,7 +118,7 @@ async function gravarSetores() {
         if (Math.abs(minimo - (Number(atual.estoque_minimo) || 0)) > 1e-7) item.estoque_minimo = minimo;
         if (Object.keys(item).length > 1) mudancas.push(item);
     });
-    if (pendentes.length) return Swal.fire({ icon: "warning", title: "Confira os setores", html: pendentes.map(escapar).join("<br>"), confirmButtonColor: "#375265" });
+    if (pendentes.length) return Swal.fire({ icon: "warning", title: "Confira os setores", html: pendentes.map(escapar).join("<br>"), confirmButtonColor: "#1e1d3f" });
     if (!mudancas.length) return toastr["info"]("Nada foi alterado nos setores.");
     const r = await api_requisicao("PUT", url("/setores"), { setores: mudancas });
     if (!r.ok) return avisarErroApi(r, "Não foi possível gravar os setores");
@@ -166,7 +166,7 @@ async function gravarCodigos() {
         if (c.codigo_extra && vistos.has(chave)) problemas.push(`O código "${c.codigo_extra}" está repetido.`);
         vistos.add(chave);
     });
-    if (problemas.length) return Swal.fire({ icon: "warning", title: "Confira os códigos", html: problemas.map(escapar).join("<br>"), confirmButtonColor: "#375265" });
+    if (problemas.length) return Swal.fire({ icon: "warning", title: "Confira os códigos", html: problemas.map(escapar).join("<br>"), confirmButtonColor: "#1e1d3f" });
     const r = await api_requisicao("PUT", url("/codigos_extras"), { codigos: lista.filter((c) => c.codigo_extra) });
     if (!r.ok) return avisarErroApi(r, "Não foi possível gravar os códigos extras");
     toastr["success"](r.dados.message || "Códigos gravados.", "Sucesso");
@@ -229,7 +229,7 @@ async function gravarComissao() {
         vistos.add(`${filial}:${setor}`);
         lista.push({ filial, setor, valor });
     });
-    if (problemas.length) return Swal.fire({ icon: "warning", title: "Confira a comissão", html: problemas.map(escapar).join("<br>"), confirmButtonColor: "#375265" });
+    if (problemas.length) return Swal.fire({ icon: "warning", title: "Confira a comissão", html: problemas.map(escapar).join("<br>"), confirmButtonColor: "#1e1d3f" });
     const r = await api_requisicao("PUT", url("/comissao_montagem"), { comissoes: lista });
     if (!r.ok) return avisarErroApi(r, "Não foi possível gravar a comissão de montagem");
     toastr["success"](r.dados.message || "Comissão gravada.", "Sucesso");
@@ -344,7 +344,7 @@ function ligar() {
     $("#btn_escolher_classificacao").on("click", () => (avisoClassificacao ? negar(avisoClassificacao) : escolherClassificacao()));
     $("#btn_remover_classificacao").on("click", async () => {
         if (avisoClassificacao) return negar(avisoClassificacao);
-        const r = await Swal.fire({ icon: "question", title: "Tirar a classificação do produto?", showCancelButton: true, confirmButtonText: "Tirar", cancelButtonText: "Cancelar", confirmButtonColor: "#375265" });
+        const r = await Swal.fire({ icon: "question", title: "Tirar a classificação do produto?", showCancelButton: true, confirmButtonText: "Tirar", cancelButtonText: "Cancelar", confirmButtonColor: "#1e1d3f" });
         if (r.isConfirmed) gravarClassificacao(0);
     });
 }

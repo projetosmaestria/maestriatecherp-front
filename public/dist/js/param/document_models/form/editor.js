@@ -3,7 +3,7 @@
  *
  * Três áreas (Documento, Cabeçalho e Rodapé), cada uma num editor com a barra reduzida ao que o Dompdf reproduz:
  * desfazer/refazer, negrito, itálico, sublinhado, tamanho e cor da fonte, alinhamento, listas, tabela, imagem
- * (embutida, data URI), quebra de página e os botões do SAX Web: Condição, Repetir linha e Bordas da tabela.
+ * (embutida, data URI), quebra de página e os botões do Maestria ERP: Condição, Repetir linha e Bordas da tabela.
  * Sem modo código (só para o supervisor, para corrigir algo importado).
  *
  * No editor a variável é uma etiqueta travada <span class="doc-var" data-var="cliente.nome">Cliente › Nome</span>;
@@ -12,7 +12,7 @@
  */
 
 const escapar = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const LOGO_EXEMPLO = "data:image/svg+xml;base64," + btoa(`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="60"><rect width="160" height="60" rx="6" fill="#e8eef3" stroke="#375265" stroke-dasharray="4 3"/><text x="80" y="35" font-family="Arial" font-size="13" text-anchor="middle" fill="#375265">Logomarca</text></svg>`);
+const LOGO_EXEMPLO = "data:image/svg+xml;base64," + btoa(`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="60"><rect width="160" height="60" rx="6" fill="#e8eef3" stroke="#1e1d3f" stroke-dasharray="4 3"/><text x="80" y="35" font-family="Arial" font-size="13" text-anchor="middle" fill="#1e1d3f">Logomarca</text></svg>`);
 const VARIAVEL = /\{\{\s*([a-z_]+\.[a-z0-9_]+)\s*(?:\|\s*([a-z_]+)\s*)?\}\}/g;
 export const AREAS = ["conteudo", "cabecalho", "rodape"];
 const OPERADORES = {
@@ -219,7 +219,7 @@ const botao = (name, tooltip, icone, exec) => ({
     name, tooltip, exec, text: "",
     iconURL: `data:image/svg+xml;base64,${btoa(icone)}`,
 });
-const svg = (d) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#375265" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const svg = (d) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#1e1d3f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const ICONES = {
     condicao: svg('<path d="M4 6h10M4 12h7M4 18h10"/><path d="M17 9l4 3-4 3"/>'),
     repetir: svg('<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>'),

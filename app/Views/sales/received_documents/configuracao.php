@@ -7,7 +7,7 @@
         <div class="tela-cabecalho">
             <div class="tn-titulo">
                 <h1>Certificado digital e configuração</h1>
-                <p>Documentos fiscais recebidos: certificado A1 de cada empresa, quem busca e manifesta (SAX desktop ou SAX Web) e os prazos</p>
+                <p>Documentos fiscais recebidos: certificado A1 de cada empresa, quem busca e manifesta (SAX desktop ou Maestria ERP) e os prazos</p>
             </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-certificado-digital', 'o certificado digital e a configuração dos documentos recebidos') ?>
@@ -40,9 +40,9 @@
                                 </div>
                                 <div class="custom-control custom-radio">
                                     <input type="radio" id="processado_web" name="processado_por" value="WEB" class="custom-control-input">
-                                    <label class="custom-control-label" for="processado_web">SAX Web</label>
+                                    <label class="custom-control-label" for="processado_web">Maestria ERP</label>
                                 </div>
-                                <div class="ajuda">Nunca os dois: com o SAX Web, o desktop deixa de buscar e manifestar os documentos desta empresa. O controle de NSU é o mesmo, então dá para voltar ao desktop sem perder documentos.</div>
+                                <div class="ajuda">Nunca os dois: com o Maestria ERP, o desktop deixa de buscar e manifestar os documentos desta empresa. O controle de NSU é o mesmo, então dá para voltar ao desktop sem perder documentos.</div>
                                 <div id="motivos_desktop" class="campo-alerta d-none"></div>
                             </div>
                             <div class="form-group">
@@ -51,7 +51,7 @@
                                     <option value="2">Homologação (testes, sem valor fiscal)</option>
                                     <option value="1">Produção</option>
                                 </select>
-                                <div class="ajuda">Ambiente usado só pelo SAX Web (o desktop segue com o dele). Comece em homologação.</div>
+                                <div class="ajuda">Ambiente usado só pelo Maestria ERP (o desktop segue com o dele). Comece em homologação.</div>
                             </div>
                             <div class="custom-control custom-switch mb-2">
                                 <input type="checkbox" class="custom-control-input" id="agendado">

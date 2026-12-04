@@ -2,7 +2,7 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { itensMenu, abrirTelaFiltrada, escapar, base } from "../../../helpers/acoes_registro.js";
 
 /*
- * Menu "Mais ações" de Compras no cartão corporativo (linha da grid e rodapé da prévia). Compra é tela nova do SAX Web
+ * Menu "Mais ações" de Compras no cartão corporativo (linha da grid e rodapé da prévia). Compra é tela nova do Maestria ERP
  * (o desktop não tem cartão corporativo): as ações são atalhos para a fatura da parcela, o comprovante (prestação de
  * contas), as outras compras do mesmo portador ou cartão e o cadastro do cartão. Sem a permissão de um item
  * (data-aviso-<ação> na .tela) ele aparece e o clique mostra o aviso; a API confere de novo.
@@ -72,7 +72,7 @@ export function avisarComLista(r, titulo, introducao = "") {
         icon: "warning",
         title: titulo,
         html: `<p class="text-left">${escapar(introducao || r.mensagem)}</p><ul class="text-left small">${itens.map((t) => `<li>${escapar(t)}</li>`).join("")}</ul>`,
-        confirmButtonColor: "#758da6",
+        confirmButtonColor: "#06afa8",
         confirmButtonText: "Entendi",
     });
 }

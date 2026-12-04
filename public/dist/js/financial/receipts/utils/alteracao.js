@@ -309,7 +309,7 @@ async function gravar() {
         icon: "question",
         title: `Alterar ${previa.alterar === 1 ? "1 título" : `${previa.alterar} títulos`}?`,
         html: `Os campos escolhidos serão gravados como mostra a prévia${previa.ignorados ? `; ${previa.ignorados} título(s) ignorado(s) ficam como estão` : ""}.<br><small class="text-muted">Cada título fica com o histórico de alterações. Se algum título mudar antes de gravar (outro usuário baixou ou alterou), nada é gravado e a prévia é refeita.</small>`,
-        showCancelButton: true, confirmButtonText: "Gravar", cancelButtonText: "Cancelar", confirmButtonColor: "#375265",
+        showCancelButton: true, confirmButtonText: "Gravar", cancelButtonText: "Cancelar", confirmButtonColor: "#1e1d3f",
     });
     if (!confirmacao.isConfirmed) return;
     const r = await api_requisicao("POST", "/contas_receber/alteracao_dinamica", { ...corpoPrevia, esperado: previa.esperado });

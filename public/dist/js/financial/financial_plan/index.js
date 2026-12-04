@@ -167,7 +167,7 @@ function avisarBloqueados(bloqueados, mensagem, selecionados) {
             ? `<p class="text-left mb-1"><b>${selecionados > 1 ? "Nenhum dos selecionados foi removido. Não podem ser removidos:" : "Não pode ser removido:"}</b></p>${lista(bloqueados)}`
             : `<p>${escapar(mensagem)}</p>`)
         + `<p class="text-left small mb-0">Plano com lançamentos, usado em outro cadastro ou modelo de DRE, ou com planos abaixo, não pode ser removido: desmarque-o e remova os demais, ou abra o cadastro e desmarque "Plano ativo".</p>`;
-    return Swal.fire({ icon: "warning", title: "Plano financeiro em uso", html, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+    return Swal.fire({ icon: "warning", title: "Plano financeiro em uso", html, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
 }
 
 $(async function () {

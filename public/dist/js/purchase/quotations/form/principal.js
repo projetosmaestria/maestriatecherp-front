@@ -179,12 +179,12 @@ function buscarProduto() {
         }),
         aoSelecionar: (p) => {
             if (Number(p.grade) > 0) {
-                Swal.fire({ icon: "info", title: "Produto com grade", text: "Produtos com grade (tamanho, cor...) ainda são cotados pelo SAX desktop.", confirmButtonColor: "#758da6" });
+                Swal.fire({ icon: "info", title: "Produto com grade", text: "Produtos com grade (tamanho, cor...) ainda são cotados pelo SAX desktop.", confirmButtonColor: "#06afa8" });
                 return;
             }
             const existente = itens.findIndex((i) => String(i.produto) === String(p.codigo));
             if (existente >= 0) {
-                Swal.fire({ icon: "info", title: "Produto já incluído", text: `Este produto já está na linha ${existente + 1}: ajuste a quantidade nela.`, confirmButtonColor: "#758da6" });
+                Swal.fire({ icon: "info", title: "Produto já incluído", text: `Este produto já está na linha ${existente + 1}: ajuste a quantidade nela.`, confirmButtonColor: "#06afa8" });
                 return;
             }
             itens.push({ produto: Number(p.codigo), nome: String(p.descricao || "").trim(), unidade: p.unidade || "UND", quantidade: 1, data_previsao: "", solicitacao: 0, num_original: p.num_original || "" });
@@ -274,7 +274,7 @@ function adicionarServico() {
         aoSelecionar: (s) => {
             const existente = servicos.findIndex((x) => Number(x.servico) === Number(s.codigo));
             if (existente >= 0) {
-                Swal.fire({ icon: "info", title: "Serviço já incluído", text: `Este serviço já está na linha ${existente + 1}: a cotação tem uma linha por serviço; ajuste a quantidade e o escopo nela.`, confirmButtonColor: "#758da6" });
+                Swal.fire({ icon: "info", title: "Serviço já incluído", text: `Este serviço já está na linha ${existente + 1}: a cotação tem uma linha por serviço; ajuste a quantidade e o escopo nela.`, confirmButtonColor: "#06afa8" });
                 return;
             }
             servicos.push({ servico: Number(s.codigo), nome: String(s.descricao || "").trim(), quantidade: 1, unidade: "", escopo: "", local_execucao: "", data_desejada: "", solicitacoes: [], solicitacoes_info: [] });
@@ -322,7 +322,7 @@ function incluirSolicitacaoServico(s) {
 async function trazerSolicitacoes() {
     const filial = $("#filial").val();
     if (!filial) {
-        Swal.fire({ icon: "info", title: "Escolha a empresa", text: "As solicitações pendentes são as da empresa da cotação.", confirmButtonColor: "#758da6" });
+        Swal.fire({ icon: "info", title: "Escolha a empresa", text: "As solicitações pendentes são as da empresa da cotação.", confirmButtonColor: "#06afa8" });
         return;
     }
     const $m = janela("Solicitações de compra pendentes", `Aguardando atendimento na empresa ${escapar($("#filial option:selected").text())}`);
@@ -393,7 +393,7 @@ async function trazerSolicitacoes() {
         desenharItens();
         $m.modal("hide");
         if (novos.length > 1) setTimeout(() => oferecerJuntar(novos), 400);
-        if (avisos.length) Swal.fire({ icon: "info", title: `${incluidas} solicitação(ões) incluída(s)`, html: `<ul class="text-left mb-0">${avisos.map((a) => `<li>${escapar(a)}</li>`).join("")}</ul>`, confirmButtonColor: "#758da6" });
+        if (avisos.length) Swal.fire({ icon: "info", title: `${incluidas} solicitação(ões) incluída(s)`, html: `<ul class="text-left mb-0">${avisos.map((a) => `<li>${escapar(a)}</li>`).join("")}</ul>`, confirmButtonColor: "#06afa8" });
         else if (incluidas) toastr["success"](`${incluidas} ${incluidas === 1 ? "solicitação incluída" : "solicitações incluídas"}.`);
     });
 }
@@ -438,7 +438,7 @@ async function receberSolicitacoes() {
     desenharServicos();
     desenharSemCadastro();
     if (novos.length > 1) await oferecerJuntar(novos);
-    if (total - achadas) Swal.fire({ icon: "info", title: `${achadas} de ${total} solicitações incluídas`, text: "As demais deixaram de estar aguardando, já entraram em outra cotação ou o serviço não está no cadastro.", confirmButtonColor: "#758da6" });
+    if (total - achadas) Swal.fire({ icon: "info", title: `${achadas} de ${total} solicitações incluídas`, text: "As demais deixaram de estar aguardando, já entraram em outra cotação ou o serviço não está no cadastro.", confirmButtonColor: "#06afa8" });
     else toastr["success"](`${achadas} ${achadas === 1 ? "solicitação incluída" : "solicitações incluídas"}. Agora escolha os fornecedores.`);
 }
 
@@ -561,11 +561,11 @@ function juntarIndices(indices) {
 async function juntarMarcados() {
     lerSemCadastroDaTela();
     const indices = semCadastro.map((i, n) => (i._marcado ? n : -1)).filter((n) => n >= 0);
-    if (indices.length < 2) { Swal.fire({ icon: "info", title: "Marque dois ou mais itens", text: "Marque os itens iguais (a caixa ao lado do nome) e use \"Juntar marcados\".", confirmButtonColor: "#758da6" }); return; }
-    if (new Set(indices.map((n) => semCadastro[n].tipo)).size > 1) { Swal.fire({ icon: "warning", title: "Tipos diferentes", text: "Junte só produtos com produtos ou serviços com serviços.", confirmButtonColor: "#758da6" }); return; }
+    if (indices.length < 2) { Swal.fire({ icon: "info", title: "Marque dois ou mais itens", text: "Marque os itens iguais (a caixa ao lado do nome) e use \"Juntar marcados\".", confirmButtonColor: "#06afa8" }); return; }
+    if (new Set(indices.map((n) => semCadastro[n].tipo)).size > 1) { Swal.fire({ icon: "warning", title: "Tipos diferentes", text: "Junte só produtos com produtos ou serviços com serviços.", confirmButtonColor: "#06afa8" }); return; }
     const gravados = indices.slice(1).filter((n) => semCadastro[n].id).length;
     const r = await Swal.fire({
-        icon: "question", title: `Juntar ${indices.length} itens num só?`, confirmButtonColor: "#375265",
+        icon: "question", title: `Juntar ${indices.length} itens num só?`, confirmButtonColor: "#1e1d3f",
         html: `<p class="text-left">Fica um item com a descrição de "${escapar(semCadastro[indices[0]].descricao)}", as quantidades somadas e todas as solicitações.</p>${gravados ? '<p class="text-left small text-warning mb-0">As ofertas e os anexos dos outros itens já gravados são apagados ao salvar.</p>' : ""}`,
         showCancelButton: true, confirmButtonText: "Juntar", cancelButtonText: "Voltar",
     });
@@ -573,7 +573,7 @@ async function juntarMarcados() {
     const aviso = juntarIndices(indices);
     alterado = true;
     desenharSemCadastro();
-    if (aviso) Swal.fire({ icon: "info", title: "Itens juntados", text: aviso, confirmButtonColor: "#758da6" });
+    if (aviso) Swal.fire({ icon: "info", title: "Itens juntados", text: aviso, confirmButtonColor: "#06afa8" });
 }
 
 /** Depois de trazer solicitações: junta as novas iguais (mesmo tipo e descrição) se o usuário quiser. */
@@ -586,7 +586,7 @@ async function oferecerJuntar(novos) {
     const repetidos = [...grupos.values()].filter((g) => g.length > 1);
     if (!repetidos.length) return;
     const r = await Swal.fire({
-        icon: "question", title: "Juntar as solicitações iguais?", confirmButtonColor: "#375265",
+        icon: "question", title: "Juntar as solicitações iguais?", confirmButtonColor: "#1e1d3f",
         html: `<p class="text-left">Estas solicitações sem cadastro têm a mesma descrição:</p><ul class="text-left small">${repetidos.map((g) => `<li><b>${escapar(semCadastro[g[0]].descricao)}</b>: ${g.map((n) => semCadastro[n].solicitacoes.map((c) => `${prefixoSolic(semCadastro[n].tipo)}-${c}`).join(", ")).join(", ")}</li>`).join("")}</ul>
             <p class="text-left small text-muted mb-0">Juntas, viram um item só com as quantidades somadas (o fornecedor cota uma vez).</p>`,
         showCancelButton: true, confirmButtonText: "Juntar", cancelButtonText: "Deixar separadas",
@@ -596,7 +596,7 @@ async function oferecerJuntar(novos) {
     const avisos = [];
     for (const g of repetidos.sort((a, b) => b[0] - a[0])) { const a = juntarIndices(g); if (a) avisos.push(a); }
     desenharSemCadastro();
-    if (avisos.length) Swal.fire({ icon: "info", title: "Solicitações juntadas", html: avisos.map(escapar).join("<br>"), confirmButtonColor: "#758da6" });
+    if (avisos.length) Swal.fire({ icon: "info", title: "Solicitações juntadas", html: avisos.map(escapar).join("<br>"), confirmButtonColor: "#06afa8" });
 }
 
 function lerSemCadastroDaTela() {
@@ -734,7 +734,7 @@ function ultimosServicosHtml(lista, custoBloqueado) {
 /** Fornecedores ativos que já venderam os produtos ou prestaram os serviços da cotação (os que cobrem mais itens primeiro). */
 async function sugerirFornecedores() {
     if (!itens.length && !servicos.length) {
-        Swal.fire({ icon: "info", title: "Inclua os produtos ou serviços antes", text: "A sugestão usa os produtos e os serviços da cotação.", confirmButtonColor: "#758da6" });
+        Swal.fire({ icon: "info", title: "Inclua os produtos ou serviços antes", text: "A sugestão usa os produtos e os serviços da cotação.", confirmButtonColor: "#06afa8" });
         return;
     }
     const $m = janela("Fornecedores que já venderam ou prestaram estes itens", "Pelos fornecedores do produto/serviço e pelas compras dos últimos 2 anos", "modal-lg");
@@ -770,7 +770,7 @@ async function sugerirFornecedores() {
     $m.on("click", ".sug-custo-bloqueado", (e) => {
         e.preventDefault();
         e.stopPropagation();
-        Swal.fire({ icon: "warning", title: "Acesso Negado", html: r.dados.aviso_custo || "Você não tem permissão para ver os custos dos produtos.", confirmButtonColor: "#758da6" });
+        Swal.fire({ icon: "warning", title: "Acesso Negado", html: r.dados.aviso_custo || "Você não tem permissão para ver os custos dos produtos.", confirmButtonColor: "#06afa8" });
     });
     $m.find(".modal-footer").html('<button type="button" class="btn btn-light border" data-dismiss="modal">Cancelar</button><button type="button" class="btn btn-primary" id="sug_adicionar"><i class="fas fa-plus mr-1"></i>Adicionar marcados</button>');
     $m.on("click", "#sug_adicionar", () => {
@@ -793,7 +793,7 @@ function desenharMapaTela() {
 
 async function gravarVencedores(vencedores) {
     if (avisoPermissao("vencedores")) {
-        Swal.fire({ icon: "error", title: "Acesso Negado", html: avisoPermissao("vencedores"), confirmButtonColor: "#758da6" });
+        Swal.fire({ icon: "error", title: "Acesso Negado", html: avisoPermissao("vencedores"), confirmButtonColor: "#06afa8" });
         return;
     }
     const r = await api_requisicao("PUT", `/cotacoes_compra/${cotacao.codigo}/vencedores`, { vencedores });
@@ -823,14 +823,14 @@ function ligarVisualizacao() {
         gravarVencedores(lista);
     });
     $("#btn_marcar_menores").on("click", async () => {
-        if (avisoPermissao("vencedores")) { Swal.fire({ icon: "error", title: "Acesso Negado", html: avisoPermissao("vencedores"), confirmButtonColor: "#758da6" }); return; }
+        if (avisoPermissao("vencedores")) { Swal.fire({ icon: "error", title: "Acesso Negado", html: avisoPermissao("vencedores"), confirmButtonColor: "#06afa8" }); return; }
         const r = await api_requisicao("POST", `/cotacoes_compra/${cotacao.codigo}/marcar_menores`, {});
         if (!r.ok) await avisar(r, "Não foi possível marcar os menores preços");
         else toastr["success"](r.mensagem, "Sucesso");
         await recarregar();
     });
     $("#btn_gerar_orcamentos").on("click", () => {
-        if (avisoPermissao("gerar")) { Swal.fire({ icon: "error", title: "Acesso Negado", html: avisoPermissao("gerar"), confirmButtonColor: "#758da6" }); return; }
+        if (avisoPermissao("gerar")) { Swal.fire({ icon: "error", title: "Acesso Negado", html: avisoPermissao("gerar"), confirmButtonColor: "#06afa8" }); return; }
         gerarOrcamentos(cotacao.codigo);
     });
     $("#lista_fornecedores").on("click", ".fc-digitar:not([data-sem-permissao]), .fc-ver", function () {
@@ -946,7 +946,7 @@ function validar() {
     itens.forEach((i, n) => { if (!(Number(i.quantidade) > 0)) marcar(`#item_quantidade_${n}`, `Quantidade de ${i.nome}`); });
     servicos.forEach((s, n) => { if (!(Number(s.quantidade) > 0)) marcar(`#servico_quantidade_${n}`, `Quantidade de ${s.nome}`); });
     if (erros.length) {
-        Swal.fire({ icon: "warning", title: "Preencha os campos obrigatórios", html: `<ul class="text-left mb-0">${erros.map((e) => `<li>${escapar(e)}</li>`).join("")}</ul>`, confirmButtonColor: "#758da6" })
+        Swal.fire({ icon: "warning", title: "Preencha os campos obrigatórios", html: `<ul class="text-left mb-0">${erros.map((e) => `<li>${escapar(e)}</li>`).join("")}</ul>`, confirmButtonColor: "#06afa8" })
             .then(() => { if (primeiro) $(primeiro).trigger("focus"); });
         return false;
     }
@@ -973,7 +973,7 @@ async function salvar() {
         })),
     };
     if (!corpo.fornecedores.length) {
-        const r = await Swal.fire({ icon: "question", title: "Sem fornecedores", text: "A cotação ainda não tem fornecedores. Salvar assim mesmo e incluir depois?", showCancelButton: true, confirmButtonText: "Salvar", cancelButtonText: "Voltar", confirmButtonColor: "#375265" });
+        const r = await Swal.fire({ icon: "question", title: "Sem fornecedores", text: "A cotação ainda não tem fornecedores. Salvar assim mesmo e incluir depois?", showCancelButton: true, confirmButtonText: "Salvar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f" });
         if (!r.isConfirmed) return;
     }
     const id = $("#id").val();
@@ -1009,7 +1009,7 @@ export async function iniciarFormulario(modoTela) {
         } else {
             if (!(await recarregar())) return;
             if (modo === "edit" && cotacao.situacao !== "EA") {
-                await Swal.fire({ icon: "info", title: "Cotação não está em aberto", text: "Reabra a cotação para alterá-la.", confirmButtonColor: "#758da6" });
+                await Swal.fire({ icon: "info", title: "Cotação não está em aberto", text: "Reabra a cotação para alterá-la.", confirmButtonColor: "#06afa8" });
                 location.href = `${urlBase()}/purchase/quotations/view/${cotacao.codigo}`;
                 return;
             }

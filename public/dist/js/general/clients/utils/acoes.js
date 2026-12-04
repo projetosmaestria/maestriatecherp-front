@@ -246,7 +246,7 @@ async function liberarCredito(c, aoConcluir) {
     const r = await api_requisicao("GET", `/cliente/${encodeURIComponent(c.codigo)}/resumo`);
     if (!r.ok) return avisarErroApi(r, "Não foi possível abrir o crédito do cliente");
     const f = r.dados.financeiro || {};
-    if (f.bloqueado) return Swal.fire({ icon: "error", title: "Acesso Negado", html: f.mensagem, confirmButtonColor: "#758da6" });
+    if (f.bloqueado) return Swal.fire({ icon: "error", title: "Acesso Negado", html: f.mensagem, confirmButtonColor: "#06afa8" });
     if (!(f.credito > 0)) return Swal.fire({ icon: "info", title: "Sem crédito disponível", text: "O cliente não tem crédito (por exemplo, de devoluções) para liberar." });
     const resposta = await Swal.fire({
         title: "Liberar crédito",

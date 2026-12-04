@@ -3,7 +3,7 @@
 use CodeIgniter\Router\RouteCollection;
 
 /**
- * Rotas do SAX Web. A configuração do roteador (controller padrão Modulos, auto-routing antigo ligado)
+ * Rotas do Maestria ERP. A configuração do roteador (controller padrão Modulos, auto-routing antigo ligado)
  * fica em app/Config/Routing.php, e o tipo de auto-routing em app/Config/Feature.php.
  *
  * @var RouteCollection $routes
@@ -12,7 +12,7 @@ use CodeIgniter\Router\RouteCollection;
 $routes->group('', ['filter'=>'auth'], function($routes) {
     $routes->get('modulos', 'Modulos::index');
     $routes->get('modulos/(:num)', 'Modulos::index/$1');
-    // Tela inicial (busca de telas, banner XKEY e notificações): ir/ entra no módulo e abre a tela
+    // Tela inicial (busca de telas, banner MaestriaTech e notificações): ir/ entra no módulo e abre a tela
     $routes->get('modulos/ir/(:num)', 'Modulos::ir/$1');
     $routes->get('modulos/trocar_empresa', 'Modulos::trocarEmpresa');
     // Supervisor ou acesso restrito assume a sessão de outro colaborador (desloga atual e loga no alvo)
@@ -752,7 +752,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->post('collections/duplicata', 'Collections::duplicata');
         $routes->post('collections/recibo', 'Collections::recibo');
 
-        // Modelos de carta de cobrança (110): e-mail, WhatsApp texto e modelos aprovados do XKEYchat (API /modelo_carta)
+        // Modelos de carta de cobrança (110): e-mail, WhatsApp texto e modelos aprovados do MaestriaTech Chat (API /modelo_carta)
         $routes->get('collection_letters', 'Collection_letters::index');
         $routes->get('collection_letters/create', 'Collection_letters::create');
         $routes->get('collection_letters/edit/(:num)', 'Collection_letters::edit/$1');
@@ -768,7 +768,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('bill_discounts/bordero/(:num)', 'Bill_discounts::bordero/$1');
         $routes->get('bill_discounts/relatorio/(:num)', 'Bill_discounts::relatorio/$1');
 
-        // Links de pagamento (XKEY Pagamentos e PIX Sicredi)
+        // Links de pagamento (MaestriaTech Pagamentos e PIX Sicredi)
         $routes->get('payment_links', 'Payment_links::index');
         $routes->get('payment_links/exportar/(:alpha)', 'Payment_links::exportar/$1');
 
@@ -1039,7 +1039,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('integracoes/projuris/(:num)', 'Integracoes::projuris/$1');
         $routes->get('integracoes/pendencias', 'Integracoes::pendencias');
         $routes->get('integracoes/pendencias/exportar/(:alpha)', 'Integracoes::pendenciasExportar/$1');
-        // Integrações > XKEYchat (configuração, cobrança automática e envios)
+        // Integrações > MaestriaTech Chat (configuração, cobrança automática e envios)
         $routes->get('integracoes/xkeychat', 'Xkeychat::index');
         $routes->get('integracoes/xkeychat/envios', 'Xkeychat::envios');
         $routes->get('integracoes/xkeychat/envios/exportar/(:alpha)', 'Xkeychat::exportar/$1');
@@ -1048,7 +1048,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('integracoes/magento2/pedidos', 'Magento2::pedidos');
         $routes->get('integracoes/magento2/pedidos/exportar/(:alpha)', 'Magento2::exportar/$1');
         $routes->get('integracoes/magento2/(:num)', 'Magento2::index/$1');
-        // Integrações > Xkey Marketplace (hub Plug4Market): configuração por empresa, canais de venda e log
+        // Integrações > MaestriaTech Marketplace (hub Plug4Market): configuração por empresa, canais de venda e log
         $routes->get('integracoes/xkey-marketplace', 'XkeyMarketplace::index');
         $routes->get('integracoes/xkey-marketplace/pedidos', 'XkeyMarketplace::pedidos');
         $routes->get('integracoes/xkey-marketplace/pedidos/exportar/(:alpha)', 'XkeyMarketplace::exportar/$1');
@@ -1294,13 +1294,13 @@ $routes->group('', ['filter'=>'logged'], function($routes) {
     // Login com várias empresas: CNPJ primeiro, guardado no navegador (Empresa_helper.php)
     $routes->post('auth/empresa', 'Auth::empresa');
     $routes->get('auth/trocar_empresa', 'Auth::trocarEmpresa');
-    // Login pela conta Xkey (primeiro passo): e-mail e senha da Xkey, colaborador vinculado (cad_vend.XKEY_USUARIO_ID)
+    // Login pela conta MaestriaTech (primeiro passo): e-mail e senha da MaestriaTech, colaborador vinculado (cad_vend.XKEY_USUARIO_ID)
     $routes->post('auth/xkey', 'Auth::xkeyEntrar');
     $routes->post('auth/xkey/empresa', 'Auth::xkeyEmpresa');
-    // Jeito de entrar guardado no navegador: CNPJ, usuário e senha ou a conta Xkey
+    // Jeito de entrar guardado no navegador: CNPJ, usuário e senha ou a conta MaestriaTech
     $routes->get('auth/usuario_senha', 'Auth::usuarioSenha');
     $routes->get('auth/conta_xkey', 'Auth::contaXkey');
-    // Acesso restrito sem CNPJ: login da Xkey (e-mail e senha) e depois a escolha da empresa
+    // Acesso restrito sem CNPJ: login da MaestriaTech (e-mail e senha) e depois a escolha da empresa
     $routes->get('auth/restrito', 'Auth::restrito');
     $routes->get('auth/restrito/sair', 'Auth::restritoSair');
     $routes->post('auth/restrito', 'Auth::restritoEntrar');

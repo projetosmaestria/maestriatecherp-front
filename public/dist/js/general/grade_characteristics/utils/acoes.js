@@ -92,7 +92,7 @@ async function foraDaLista(c) {
             const ok = await Swal.fire({
                 icon: "question", title: "Substituir o valor?",
                 html: `Trocar <b>${escapar(g.valor)}</b> por <b>${escapar(para)}</b> em ${qtd(g.qtd)} variaç${g.qtd === 1 ? "ão" : "ões"} de ${g.grades.length} grade${g.grades.length === 1 ? "" : "s"}? A descrição dos produtos é refeita pelo modelo da grade.`,
-                showCancelButton: true, confirmButtonText: "Substituir", cancelButtonText: "Cancelar", confirmButtonColor: "#375265",
+                showCancelButton: true, confirmButtonText: "Substituir", cancelButtonText: "Cancelar", confirmButtonColor: "#1e1d3f",
             });
             if (!ok.isConfirmed) return;
             const $botao = $(this).prop("disabled", true);

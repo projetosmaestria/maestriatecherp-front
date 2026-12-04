@@ -27,14 +27,14 @@
 .md-folha .jodit-wysiwyg table.doc-sem-borda > tbody > tr > td, .md-folha .jodit-wysiwyg table.doc-sem-borda > tbody > tr > th { border: 1px dashed #d5dbe1; }
 .md-folha .jodit-wysiwyg table.doc-sem-borda th { background: none; }
 .md-folha .jodit-wysiwyg hr { border: 0; border-top: .5pt solid #9aa5b1; }
-.md-folha .jodit-wysiwyg hr.doc-quebra { border-top: 2px dashed #375265; margin: 10px 0; position: relative; overflow: visible; }
-.md-folha .jodit-wysiwyg hr.doc-quebra::after { content: "Quebra de página"; position: absolute; left: 50%; top: -9px; transform: translateX(-50%); background: #fff; color: #375265; font: 600 10px Poppins, Arial, sans-serif; padding: 0 6px; }
+.md-folha .jodit-wysiwyg hr.doc-quebra { border-top: 2px dashed #1e1d3f; margin: 10px 0; position: relative; overflow: visible; }
+.md-folha .jodit-wysiwyg hr.doc-quebra::after { content: "Quebra de página"; position: absolute; left: 50%; top: -9px; transform: translateX(-50%); background: #fff; color: #1e1d3f; font: 600 10px Poppins, Arial, sans-serif; padding: 0 6px; }
 
 /* Variáveis: etiqueta travada */
 .doc-var { display: inline; box-decoration-break: clone; -webkit-box-decoration-break: clone; background: #e3eef7; color: #24465c; border: 1px solid #b7cfe2; border-radius: 4px; padding: 0 4px; font-size: .92em; line-height: 1.6; white-space: normal; cursor: default; user-select: all; }
 .doc-var-erro { background: #fde2e1; color: #8a1c17; border-color: #f2b8b5; }
 .doc-revisar { background: #fff3bf; color: #7a5b00; border: 1px dashed #e0b400; border-radius: 4px; padding: 0 3px; font-family: monospace; }
-img.doc-var-img { outline: 1px dashed #375265; }
+img.doc-var-img { outline: 1px dashed #1e1d3f; }
 
 /* Condições e repetições: marca na margem com o texto da regra */
 .md-folha .jodit-wysiwyg [data-se] { outline: 1px dashed #c48a00; outline-offset: 2px; position: relative; }
@@ -50,12 +50,12 @@ img.doc-var-img { outline: 1px dashed #375265; }
 .md-painel .card { max-height: calc(100vh - 6rem); display: flex; flex-direction: column; }
 .md-painel .card-body { overflow-y: auto; }
 .md-grupo { margin-bottom: .5rem; }
-.md-grupo summary { font-weight: 600; font-size: .85rem; color: #375265; cursor: pointer; padding: .2rem 0; }
+.md-grupo summary { font-weight: 600; font-size: .85rem; color: #1e1d3f; cursor: pointer; padding: .2rem 0; }
 .md-grupo summary small { color: #7b8794; font-weight: 400; }
 .md-var, .md-bloco { display: flex; width: 100%; flex-direction: column; text-align: left; border: 1px solid #dfe5ec; background: #fff; border-radius: 8px; padding: .3rem .55rem; margin-bottom: .25rem; font-size: .85rem; color: #1f2a37; }
 .md-bloco { flex-direction: row; align-items: center; padding: .5rem .6rem; }
 .md-var small { color: #7b8794; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.md-var:hover, .md-var:focus-visible, .md-bloco:hover, .md-bloco:focus-visible { border-color: #375265; background: #f3f6f9; }
+.md-var:hover, .md-var:focus-visible, .md-bloco:hover, .md-bloco:focus-visible { border-color: #1e1d3f; background: #f3f6f9; }
 .md-var[disabled], .md-bloco[disabled] { opacity: .6; cursor: default; }
 
 .md-usuarios { display: flex; flex-wrap: wrap; gap: .35rem; }

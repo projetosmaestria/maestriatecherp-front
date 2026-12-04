@@ -8,7 +8,7 @@ import { avisar } from "../utils/acoes.js";
  * responde sem login (página cotacao/<código>, App\Controllers\CotacaoFornecedor).
  *
  *   Gerar link / Gerar novo link   POST purchase/quotations/link/:cotacao/:fornecedor { acao: 'gerar' } (o anterior deixa de valer)
- *   WhatsApp                       com o XKEYchat ativo na empresa da cotação: envia pela fila do XKEYchat (purchase/quotations/link
+ *   WhatsApp                       com o MaestriaTech Chat ativo na empresa da cotação: envia pela fila do MaestriaTech Chat (purchase/quotations/link
  *                                  { acao: 'whatsapp' } → POST /cotacoes_compra/:id/link/:fornecedor/whatsapp), depois de mostrar
  *                                  o caminho, o celular e a mensagem; sem ele: abre o WhatsApp Web (wa.me) com a mensagem padrão
  *                                  (Empresas > Parâmetros da empresa) e registra o envio. O botão já diz por qual caminho vai.
@@ -24,16 +24,16 @@ import { avisar } from "../utils/acoes.js";
 const gerados = new Map(); // fornecedor -> resposta do gerar (url, mensagem, whatsapp_url, fornecedor...)
 // Só o caminho da base (mesma origem da página): o base_url pode vir com outro esquema atrás de proxy
 const urlBase = () => { try { return new URL(window.base_url || "/", location.href).pathname.replace(/\/$/, ""); } catch (e) { return ""; } };
-const CANAIS = { W: "WhatsApp", X: "WhatsApp pelo XKEYchat", C: "link copiado", E: "e-mail" };
-// XKEYchat ativo por empresa (GET /xkeychat/ativo?empresa=): true envia pela fila do XKEYchat; false abre o WhatsApp Web
+const CANAIS = { W: "WhatsApp", X: "WhatsApp pelo MaestriaTech Chat", C: "link copiado", E: "e-mail" };
+// MaestriaTech Chat ativo por empresa (GET /xkeychat/ativo?empresa=): true envia pela fila do MaestriaTech Chat; false abre o WhatsApp Web
 const xkeychatAtivo = new Map();
 const viaXkeychat = (cot) => xkeychatAtivo.get(Number((cot && cot.filial) || 0)) === true;
-const rotuloWhatsapp = (cot) => (viaXkeychat(cot) ? "WhatsApp (XKEYchat)" : "WhatsApp Web");
+const rotuloWhatsapp = (cot) => (viaXkeychat(cot) ? "WhatsApp (MaestriaTech Chat)" : "WhatsApp Web");
 const dicaWhatsapp = (cot) => (viaXkeychat(cot)
-    ? "Envia pelo XKEYchat da empresa (fila de envios), sem sair desta tela"
-    : "Abre o WhatsApp Web com a mensagem pronta (a empresa não tem o XKEYchat ativo)");
+    ? "Envia pelo MaestriaTech Chat da empresa (fila de envios), sem sair desta tela"
+    : "Abre o WhatsApp Web com a mensagem pronta (a empresa não tem o MaestriaTech Chat ativo)");
 
-/** Consulta uma vez por empresa se o XKEYchat está ativo e atualiza os botões já na tela. */
+/** Consulta uma vez por empresa se o MaestriaTech Chat está ativo e atualiza os botões já na tela. */
 async function conferirXkeychat(cot) {
     const filial = Number((cot && cot.filial) || 0);
     if (xkeychatAtivo.has(filial)) return;
@@ -116,7 +116,7 @@ async function obterLink(f, { forcar = false } = {}) {
     const ativo = (f.link || {}).ativo;
     if (ativo || forcar) {
         const r = await Swal.fire({
-            icon: "question", title: forcar ? "Gerar um novo link?" : "Gerar o link de novo?", confirmButtonColor: "#375265",
+            icon: "question", title: forcar ? "Gerar um novo link?" : "Gerar o link de novo?", confirmButtonColor: "#1e1d3f",
             html: ativo
                 ? `${forcar ? "" : "Por segurança o link não fica guardado no sistema. "}Um novo link será gerado e <b>o link já enviado a ${escapar(f.nome)} deixará de funcionar</b>. O que ele já preencheu continua salvo.`
                 : `Gerar o link de ${escapar(f.nome)}?`,
@@ -159,7 +159,7 @@ async function copiarTexto(texto) {
 
 async function mostrarLink(f, g) {
     const r = await Swal.fire({
-        icon: "success", title: `Link de ${escapar(f.nome)}`, confirmButtonColor: "#375265", width: 620,
+        icon: "success", title: `Link de ${escapar(f.nome)}`, confirmButtonColor: "#1e1d3f", width: 620,
         html: `<p class="small text-muted mb-2">Vale até ${escapar(dataHoraBr(g.expira_em))}. Por segurança ele aparece só agora: envie por WhatsApp, e-mail ou copie.</p>
             <input type="text" class="form-control mb-2" id="cl_url" readonly value="${escapar(g.url)}" aria-label="Link do fornecedor">
             <div class="d-flex flex-wrap justify-content-center" style="gap:.4rem">
@@ -181,15 +181,15 @@ async function mostrarLink(f, g) {
     return r;
 }
 
-/** WhatsApp pelo caminho da empresa: XKEYchat (fila) quando ativo, senão o WhatsApp Web. */
+/** WhatsApp pelo caminho da empresa: MaestriaTech Chat (fila) quando ativo, senão o WhatsApp Web. */
 async function enviarWhatsapp(f, g, janela = null) {
     if (g.xkeychat !== undefined) xkeychatAtivo.set(Number(cotacaoAtual.filial || 0), !!g.xkeychat);
     if (!viaXkeychat(cotacaoAtual)) return abrirWhatsapp(f, g, janela || window.open("about:blank", "_blank"));
     if (janela && !janela.closed) janela.close();
     const celular = (g.fornecedor || {}).celular || f.celular || "";
     const r = await Swal.fire({
-        icon: "question", title: "Enviar pelo XKEYchat", confirmButtonColor: "#375265", width: 620,
-        html: `<p class="text-left mb-2"><i class="fab fa-whatsapp text-success mr-1"></i>A mensagem vai pelo <b>XKEYchat</b> da empresa (fila de envios), sem abrir o WhatsApp. A situação aparece em Integrações &gt; Envios do XKEYchat.</p>
+        icon: "question", title: "Enviar pelo MaestriaTech Chat", confirmButtonColor: "#1e1d3f", width: 620,
+        html: `<p class="text-left mb-2"><i class="fab fa-whatsapp text-success mr-1"></i>A mensagem vai pelo <b>MaestriaTech Chat</b> da empresa (fila de envios), sem abrir o WhatsApp. A situação aparece em Integrações &gt; Envios do MaestriaTech Chat.</p>
             <label for="cl_celular" class="d-block text-left small mb-1">Celular de ${escapar(f.nome)}</label>
             <input type="tel" id="cl_celular" class="form-control mb-2" maxlength="20" value="${escapar(celular)}" aria-label="Celular do fornecedor">
             <div class="text-left small text-muted mb-1">Mensagem</div>
@@ -206,17 +206,17 @@ async function enviarWhatsapp(f, g, janela = null) {
     const resp = await postFront(`purchase/quotations/link/${cotacaoAtual.codigo}/${f.fornecedor}`, { acao: "whatsapp", link: g.url, para: r.value });
     Swal.close();
     if (resp.ok) {
-        toastr["success"](resp.mensagem || "Link na fila de envio do XKEYchat.", "Sucesso");
+        toastr["success"](resp.mensagem || "Link na fila de envio do MaestriaTech Chat.", "Sucesso");
         await aoMudar();
         return;
     }
     if (resp.status === 409 && resp.dados.sem_xkeychat) {
-        // O XKEYchat foi desligado nesse meio tempo: segue pelo WhatsApp Web
+        // O MaestriaTech Chat foi desligado nesse meio tempo: segue pelo WhatsApp Web
         xkeychatAtivo.set(Number(cotacaoAtual.filial || 0), false);
         toastr["info"](resp.mensagem);
         return abrirWhatsapp(f, g, window.open("about:blank", "_blank"));
     }
-    await avisar(resp, "Não foi possível enviar pelo XKEYchat");
+    await avisar(resp, "Não foi possível enviar pelo MaestriaTech Chat");
 }
 
 async function abrirWhatsapp(f, g, janela = null) {
@@ -232,7 +232,7 @@ async function enviarEmail(f, g) {
     const sugestao = (g.fornecedor || {}).email || f.email || "";
     const r = await Swal.fire({
         icon: "question", title: `Enviar o link por e-mail`, input: "email", inputValue: sugestao, inputLabel: `E-mail de ${f.nome}`,
-        inputAttributes: { maxlength: 120, "aria-label": "E-mail do fornecedor" }, confirmButtonColor: "#375265",
+        inputAttributes: { maxlength: 120, "aria-label": "E-mail do fornecedor" }, confirmButtonColor: "#1e1d3f",
         html: g.comprador_email ? `<p class="small text-muted mb-0">Com cópia para você (${escapar(g.comprador_email)}).</p>` : "",
         showCancelButton: true, confirmButtonText: "Enviar", cancelButtonText: "Voltar",
         validationMessage: "Informe um e-mail válido.",
@@ -252,7 +252,7 @@ async function enviarEmail(f, g) {
         const assunto = encodeURIComponent(resp.dados.assunto || `Cotação de compra nº ${cotacaoAtual.codigo}`);
         const corpo = encodeURIComponent(resp.dados.corpo || g.mensagem);
         await Swal.fire({
-            icon: "info", title: "Abrir no seu programa de e-mail", confirmButtonColor: "#375265",
+            icon: "info", title: "Abrir no seu programa de e-mail", confirmButtonColor: "#1e1d3f",
             html: `${escapar(resp.mensagem)}<br><br>Vamos abrir o seu programa de e-mail com a mensagem pronta.`,
             confirmButtonText: "Abrir",
         });
@@ -292,7 +292,7 @@ export function ligarLinks({ obterCotacao, recarregar }) {
             if (g) { await aoMudar(); await mostrarLink(f, g); }
             return;
         }
-        // WhatsApp Web: abre a janela já no clique (bloqueador de pop-up) e manda para o wa.me depois de gerar; pelo XKEYchat não abre nada
+        // WhatsApp Web: abre a janela já no clique (bloqueador de pop-up) e manda para o wa.me depois de gerar; pelo MaestriaTech Chat não abre nada
         const janela = acao === "whatsapp" && !viaXkeychat(cotacaoAtual) ? window.open("about:blank", "_blank") : null;
         const novo = !gerados.has(f.fornecedor);
         const g = await obterLink(f);

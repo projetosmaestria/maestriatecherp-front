@@ -456,8 +456,8 @@ class Purchase_quotes extends BaseController
             . '<title>Impressão do orçamento de compra</title><style>'
             . 'body{font-family:Poppins,Arial,sans-serif;background:#f4f6f8;color:#1f2937;margin:0;padding:16px}'
             . '.caixa{max-width:560px;margin:10vh auto;background:#fff;border-radius:12px;padding:24px;box-shadow:0 2px 10px rgba(0,0,0,.08)}'
-            . 'h1{font-size:18px;margin:0 0 12px;color:#375265}p{line-height:1.5;margin:0 0 16px}'
-            . 'button{background:#375265;color:#fff;border:0;border-radius:8px;padding:10px 18px;font-size:14px;cursor:pointer}</style></head><body>'
+            . 'h1{font-size:18px;margin:0 0 12px;color:#1e1d3f}p{line-height:1.5;margin:0 0 16px}'
+            . 'button{background:#1e1d3f;color:#fff;border:0;border-radius:8px;padding:10px 18px;font-size:14px;cursor:pointer}</style></head><body>'
             . '<div class="caixa" role="alert"><h1>' . ($status === 403 ? 'Acesso Negado' : 'Não foi possível imprimir') . '</h1>'
             . '<p>' . $mensagem . '</p><button type="button" onclick="window.close()">Fechar esta aba</button></div></body></html>';
         return $this->response->setStatusCode($status)->setContentType('text/html')->setBody($html);

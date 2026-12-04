@@ -63,7 +63,7 @@ async function salvar(modo) {
             $("#descricao").addClass("is-invalid");
             const ok = await Swal.fire({
                 icon: "warning", title: "Tipo já cadastrado", text: r.mensagem || r.dados.message,
-                showCancelButton: true, confirmButtonText: "Ver o tipo", cancelButtonText: "Voltar e ajustar", confirmButtonColor: "#375265",
+                showCancelButton: true, confirmButtonText: "Ver o tipo", cancelButtonText: "Voltar e ajustar", confirmButtonColor: "#1e1d3f",
             });
             if (ok.isConfirmed) window.open(`${base()}/general/vehicle_types/view/${r.dados.conflito}`, "_blank");
             return;

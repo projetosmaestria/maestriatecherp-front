@@ -30,9 +30,9 @@ const TEXTOS = {
         titulo: "Estornar a confirmação", botao: "Estornar", cor: "#d33",
         texto: (r) => `Estornar a confirmação do lote ${r.codigo}? A quantidade separada dos produtos dos pedidos volta a zero, as confirmações dos pedidos e os endereços reservados no armazém saem, e o lote volta a "Aberto".`,
     },
-    fechar: { titulo: "Fechar o lote", botao: "Fechar", cor: "#375265", texto: (r) => `Fechar o lote ${r.codigo}? Depois de fechado ele não pode ser alterado nem excluído (pode ser reaberto).` },
+    fechar: { titulo: "Fechar o lote", botao: "Fechar", cor: "#1e1d3f", texto: (r) => `Fechar o lote ${r.codigo}? Depois de fechado ele não pode ser alterado nem excluído (pode ser reaberto).` },
     reabrir: {
-        titulo: "Reabrir o lote", botao: "Reabrir", cor: "#375265",
+        titulo: "Reabrir o lote", botao: "Reabrir", cor: "#1e1d3f",
         texto: (r) => `Reabrir o lote ${r.codigo}? A quantidade separada dos produtos dos pedidos do lote volta a zero.`,
     },
 };

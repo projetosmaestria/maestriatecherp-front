@@ -32,7 +32,7 @@ export async function avisarSeNoBanco(codigos, acao = "baixar") {
         html: `<p>${um ? "Este título foi enviado" : `${presos.length} títulos foram enviados`} ao banco pela remessa de pagamento e não ${um ? "pode" : "podem"} ser ${acao === "excluir" ? (um ? "excluído" : "excluídos") : (um ? "baixado" : "baixados")} aqui: a baixa vem do retorno do banco.</p>
             <ul class="text-left small mb-2">${lista}${presos.length > 10 ? "<li>…</li>" : ""}</ul>
             <p class="small text-muted mb-0">Para pagar de outro jeito, cancele antes o envio em Financeiro &gt; Pagamentos &gt; Pagamentos por remessa.</p>`,
-        confirmButtonColor: "#375265",
+        confirmButtonColor: "#1e1d3f",
     });
     return true;
 }

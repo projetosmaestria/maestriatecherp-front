@@ -7,7 +7,7 @@ import { escapar } from "../../../helpers/acoes_registro.js";
 
 /*
  * Cadastro do tipo de lançamento no modal #modal_tlc (TFrmCadastroTipoLancaComissaoMarketplace do desktop): os dados
- * do tipo (listas com os valores aceitos pelo banco) e os cadastros do lançamento financeiro com as buscas do SAX Web.
+ * do tipo (listas com os valores aceitos pelo banco) e os cadastros do lançamento financeiro com as buscas do Maestria ERP.
  * Como no desktop: na conciliação do tipo Baixa somem o fornecedor e o tipo de pagamento; o tipo de pagamento traz a
  * conta dele; o plano financeiro é só operacional e a conta não pode ser de caixa. Na alteração aparece o histórico.
  *   const form = criarFormulario({ opcoes, aoGravar });  form.abrir(tipo?)

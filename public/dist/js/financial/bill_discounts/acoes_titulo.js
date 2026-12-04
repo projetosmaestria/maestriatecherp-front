@@ -80,7 +80,7 @@ export async function cancelarDesconto(t, aoAlterar = () => {}) {
 
 export async function estornarCancelamento(t, aoAlterar = () => {}) {
     const ok = await Swal.fire({
-        icon: "question", title: "Estornar o cancelamento do desconto", showCancelButton: true, confirmButtonText: "Estornar", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+        icon: "question", title: "Estornar o cancelamento do desconto", showCancelButton: true, confirmButtonText: "Estornar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f",
         html: `O título ${escapar(t.documento || t.codigo)} volta a ficar descontado, o valor volta a entrar na conta do desconto e o pagamento dos juros do cancelamento é excluído.`,
     });
     if (!ok.isConfirmed) return;

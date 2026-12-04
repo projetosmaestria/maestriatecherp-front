@@ -1,7 +1,7 @@
 import { abrirBusca } from "../modal_busca.js";
 
 /*
- * Busca de cliente única do SAX Web: toda tela que escolhe um cliente usa este módulo, para o modal ser igual em
+ * Busca de cliente única do Maestria ERP: toda tela que escolhe um cliente usa este módulo, para o modal ser igual em
  * todo lugar (mesmo título, mesmos detalhes no cartão, mesma ordem) e uma mudança aqui valer em todas as telas.
  *
  *   buscarCliente({ titulo, aoSelecionar, aoLimpar, temValor, params, aoEditar })   abre o modal (ativos por padrão)

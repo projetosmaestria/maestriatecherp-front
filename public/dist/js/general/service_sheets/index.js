@@ -136,7 +136,7 @@ function desenharConferencia() {
     $("#grid-importacao tbody").html(ordenadas.map((l) => {
         const msgs = [...l.erros.map((m) => `<div class="text-danger small">${escapar(m)}</div>`), ...l.avisos.map((m) => `<div class="text-warning small">${escapar(m)}</div>`)].join("");
         return `<tr class="${l.erros.length ? "table-danger" : ""}"><td class="grid-numero">${l.linha}</td>
-            <td class="text-wrap">${escapar(l.servico)}${l.servico_sax ? `<div class="grid-subtitulo">SAX ${l.servico_sax} - ${escapar(l.servico_nome)}</div>` : ""}</td>
+            <td class="text-wrap">${escapar(l.servico)}${l.servico_sax ? `<div class="grid-subtitulo">Maestria ERP ${l.servico_sax} - ${escapar(l.servico_nome)}</div>` : ""}</td>
             <td>${escapar(l.cidade)}${l.estado ? `/${escapar(l.estado)}` : ""}${l.ibge ? `<div class="grid-subtitulo">IBGE ${l.ibge}</div>` : ""}</td>
             <td class="text-nowrap">${escapar(l.pedido)} / ${escapar(l.item_pedido)}</td><td class="text-right">${moeda(l.valor)}</td>
             <td class="text-wrap small">${[l.centro_custo, l.projeto].filter(Boolean).map(escapar).join("<br>") || "—"}</td>

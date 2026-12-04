@@ -78,8 +78,8 @@ export async function lerArquivoModelo(arquivo) {
     if (!arquivo) throw new Error("Escolha o arquivo do modelo.");
     if (arquivo.size > 8 * 1024 * 1024) throw new Error("O arquivo passa de 8 MB.");
     let dados;
-    try { dados = JSON.parse(await arquivo.text()); } catch (e) { throw new Error("O arquivo não é um modelo do SAX Web (JSON inválido)."); }
-    if (!dados || dados.formato !== FORMATO_ARQUIVO) throw new Error("O arquivo não é um modelo de documento exportado pelo SAX Web.");
+    try { dados = JSON.parse(await arquivo.text()); } catch (e) { throw new Error("O arquivo não é um modelo do Maestria ERP (JSON inválido)."); }
+    if (!dados || dados.formato !== FORMATO_ARQUIVO) throw new Error("O arquivo não é um modelo de documento exportado pelo Maestria ERP.");
     if (!dados.tipo || typeof dados.conteudo !== "string") throw new Error("O arquivo está incompleto (sem o tipo ou o texto do modelo).");
     return dados;
 }

@@ -1,7 +1,7 @@
 import { abrirBusca } from "../modal_busca.js";
 
 /*
- * Busca de serviço compartilhada do SAX Web (modal criado na hora, helpers/modal_busca.js): mesma configuração em
+ * Busca de serviço compartilhada do Maestria ERP (modal criado na hora, helpers/modal_busca.js): mesma configuração em
  * todas as telas que escolhem um serviço do cadastro (Solicitações de compra, Cotações, Orçamentos e Pedidos de compra),
  * para o cartão ser igual em todo lugar e uma mudança aqui valer em todas. API: GET /servico/busca.
  *

@@ -1,12 +1,12 @@
 /*
- * Tela de login (auth/login + templates/login_template), no visual novo do SAX Web: mesmas cores e medidas da
+ * Tela de login (auth/login + templates/login_template), no visual novo do Maestria ERP: mesmas cores e medidas da
  * tela inicial (modulos_novo.css). Página própria, sem AdminLTE/Bootstrap.
  */
 :root {
-    --xk-escuro: #2b3a4a;
-    --xk-principal: #375265;
-    --xk-medio: #758da6;
-    --xk-claro: #e8eef4;
+    --xk-escuro: #1e1d3f;
+    --xk-principal: #1e1d3f;
+    --xk-medio: #06afa8;
+    --xk-claro: #e3f5f4;
     --fundo: #f4f6f8;
     --cartao: #ffffff;
     --borda: #e3e8ee;
@@ -14,12 +14,12 @@
     --texto: #1f2a37;
     --texto-2: #5b6b7c;
     --texto-3: #8796a5;
-    --destaque: #1d6fb8;
+    --destaque: #06918b;
     --erro: #b42318;
     --ok: #157f3d;
     --raio: 12px;
     --sombra: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .04);
-    --foco: 0 0 0 3px rgba(29, 111, 184, .35);
+    --foco: 0 0 0 3px rgba(6, 175, 168, .35);
 }
 
 * { box-sizing: border-box; }
@@ -46,7 +46,7 @@ h1, h2 { margin: 0; font-weight: 600; letter-spacing: -.01em; }
     padding: 16px 16px 24px;
 }
 .login-topo { width: 100%; max-width: 440px; display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
-.login-topo-logo { height: 46px; display: block; }
+.login-topo-logo { height: 34px; display: block; }
 .login-atalhos { margin-left: auto; display: flex; gap: 4px; }
 .login-atalhos a {
     display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 10px; border-radius: 8px;
@@ -229,14 +229,14 @@ h1, h2 { margin: 0; font-weight: 600; letter-spacing: -.01em; }
     .login { grid-template-columns: minmax(380px, 42%) 1fr; }
     .login-lado {
         position: relative; display: flex; flex-direction: column; gap: 32px; padding: 40px 48px;
-        background: var(--lado-cor, #375265); color: #fff; overflow: hidden;
+        background: var(--lado-cor, #1e1d3f); color: #fff; overflow: hidden;
     }
     .login-lado::after {
         content: ""; position: absolute; right: -140px; bottom: -140px; width: 420px; height: 420px;
         border-radius: 50%; border: 60px solid rgba(255, 255, 255, .06); pointer-events: none;
     }
     .login-lado-logo {
-        align-self: flex-start; height: 76px; padding: 10px 16px; background: #fff; border-radius: var(--raio);
+        align-self: flex-start; height: 60px; padding: 12px 18px; background: #fff; border-radius: var(--raio);
     }
     .login-lado-conteudo { margin: auto 0; max-width: 460px; position: relative; z-index: 1; }
     .login-lado-selo {

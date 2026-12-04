@@ -4,12 +4,12 @@ namespace App\Libraries;
 
 /**
  * Módulos contratados à parte, instalados ao lado do front (repositório saxweb-modulos). Cada módulo é uma pasta com
- * <pasta>/web/modulo.php, que devolve o que ele oferece ao SAX Web:
+ * <pasta>/web/modulo.php, que devolve o que ele oferece ao Maestria ERP:
  *
  *   return [
  *       'nome'      => 'exemplo',             // chave do módulo: a mesma da licença na API (GET auth/acesso, "modulos")
  *       'rotulo'    => 'Exemplo',             // nome do card e do menu
- *       'id'        => 12,                    // número do módulo na sessão (fora dos do SAX Web, ver MapaTelas::MODULOS)
+ *       'id'        => 12,                    // número do módulo na sessão (fora dos do Maestria ERP, ver MapaTelas::MODULOS)
  *       'icone'     => 'fa-puzzle-piece',     // ícone Font Awesome do card
  *       'descricao' => 'O que o módulo tem',  // texto do card
  *       'namespace' => 'Modulos\Exemplo',     // PSR-4 para a pasta web/ (controllers em web/Controllers, views em web/Views)
@@ -25,16 +25,16 @@ namespace App\Libraries;
  *
  * Arquivos estáticos do módulo (JS e CSS) ficam em <pasta>/web/public e saem por modulos/arquivo/<nome>/<caminho>
  * (App\Controllers\ModulosArquivo; URL por modulo_arquivo_url()). O 'estilo' das seções e abas é o CSS do módulo que a tela
- * do SAX Web carrega junto (por cima de telas.css + telas_nova.css); nas telas do próprio módulo, o controller põe o CSS em
+ * do Maestria ERP carrega junto (por cima de telas.css + telas_nova.css); nas telas do próprio módulo, o controller põe o CSS em
  * $styles com modulo_arquivo_caminho(), para ele sair no <head>.
  *
  * A pasta vem de MODULOS_DIR (relativa à raiz do front ou absoluta; padrão ../saxweb-modulos). Sem a pasta, sem módulos:
- * o SAX Web funciona igual. Módulo com erro fica de fora (com o erro no log).
+ * o Maestria ERP funciona igual. Módulo com erro fica de fora (com o erro no log).
  * Este arquivo é carregado por app/Config/Autoload.php antes do autoloader (não use outras classes do App aqui).
  */
 final class ModulosInstalados
 {
-    /** Números já usados pelos módulos do SAX Web e do desktop (MapaTelas::MODULOS e SO_DESKTOP). */
+    /** Números já usados pelos módulos do Maestria ERP e do desktop (MapaTelas::MODULOS e SO_DESKTOP). */
     private const IDS_RESERVADOS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 
     private static ?array $lista = null;

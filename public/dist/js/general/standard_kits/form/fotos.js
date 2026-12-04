@@ -4,7 +4,7 @@ import { urlFoto } from "../utils/detalhe.js";
 
 /*
  * Fotos do padronizado (aba Fotos do desktop): incluir, remover, tornar principal (a primeira), descrição e as marcas
- * "enviar para" Xkey Marketplace, API SAX e Wapstore. Grava na hora, como as fotos do produto no SAX Web; a API decide
+ * "enviar para" MaestriaTech Marketplace, API Maestria ERP e Wapstore. Grava na hora, como as fotos do produto no Maestria ERP; a API decide
  * onde a foto fica (banco ou pasta de fotos, pelo parâmetro do sistema) e informa em `situacao`.
  */
 
@@ -27,7 +27,7 @@ async function requisitar(metodo, caminho, corpo) {
     }
 }
 
-const MARCAS = [["plug4market", "Xkey Marketplace"], ["api_sax", "API SAX"], ["wapstore", "Wapstore"]];
+const MARCAS = [["plug4market", "MaestriaTech Marketplace"], ["api_sax", "API Maestria ERP"], ["wapstore", "Wapstore"]];
 
 function desenhar() {
     $("#lista_fotos").html(fotos.length ? fotos.map((f, i) => `

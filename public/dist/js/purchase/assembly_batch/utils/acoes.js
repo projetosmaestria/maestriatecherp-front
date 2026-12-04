@@ -34,7 +34,7 @@ export function menuAcoes(r) {
 
 async function sucesso(res, titulo) {
     const avisos = ((res.dados && res.dados.avisos) || []).map((a) => `<li>${escapar(a)}</li>`).join("");
-    await Swal.fire({ icon: "success", title: titulo, html: `${escapar(res.dados.message)}${avisos ? `<ul class="text-left small mt-2 mb-0">${avisos}</ul>` : ""}`, confirmButtonColor: "#375265" });
+    await Swal.fire({ icon: "success", title: titulo, html: `${escapar(res.dados.message)}${avisos ? `<ul class="text-left small mt-2 mb-0">${avisos}</ul>` : ""}`, confirmButtonColor: "#1e1d3f" });
 }
 
 /** Erro da API com a lista dos problemas (422) ou dos bloqueados (409), ou o aviso padrão. */
@@ -75,7 +75,7 @@ export async function finalizar(r, aoConcluir) {
         title: `Finalizar o lote ${escapar(r.codigo)}?`,
         html: `<p class="mb-2">Os produtos montados entram no estoque de <b>${escapar(r.setor_nome || `setor ${r.origem}`)}</b> e os componentes saem dele${parcial ? " (só o que ainda falta produzir: parte já foi produzida)" : ""}. Produto ou componente que controla lote/série pede os lotes.</p>
             <p class="small text-muted mb-0">Depois de finalizado, o lote só pode ser reaberto (a reabertura não estorna o estoque).</p>`,
-        showCancelButton: true, confirmButtonText: "Finalizar", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+        showCancelButton: true, confirmButtonText: "Finalizar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f",
     });
     if (!c.isConfirmed) return;
     const res = await efetivarComLotes(r.codigo);
@@ -90,7 +90,7 @@ export async function reabrir(r, aoConcluir) {
         icon: "warning",
         title: `Reabrir o lote ${escapar(r.codigo)}?`,
         html: `<p class="mb-2">O lote volta para <b>aberto</b> e pode ser alterado e finalizado de novo. Como no SAX desktop, <b>o estoque movimentado na finalização não é estornado</b>: ao finalizar de novo, só o que faltar produzir é movimentado.</p>`,
-        showCancelButton: true, confirmButtonText: "Reabrir", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+        showCancelButton: true, confirmButtonText: "Reabrir", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f",
     });
     if (!c.isConfirmed) return;
     const res = await api_requisicao("POST", `/lote_montagem/${r.codigo}/reabrir`, {});
@@ -124,7 +124,7 @@ export async function imprimir(codigos) {
     const c = await Swal.fire({
         icon: "question", title: lista.length === 1 ? `Ficha do lote ${escapar(lista[0])}` : `Ficha de ${lista.length} lotes`,
         input: "radio", inputOptions: { "": "Sem custos", 1: "Com os custos dos componentes (063.09)" }, inputValue: "",
-        showCancelButton: true, confirmButtonText: "Gerar PDF", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+        showCancelButton: true, confirmButtonText: "Gerar PDF", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f",
     });
     if (!c.isConfirmed) return;
     window.open(`${base()}/purchase/assembly_batch/imprimir?${new URLSearchParams({ codigos: lista.join(","), custos: c.value || "" })}`, "_blank");
@@ -163,7 +163,7 @@ export function mostrarMovimentacao(d) {
     $m.on("click", ".lm-mov-produto", function (e) {
         e.preventDefault();
         const aviso = document.querySelector(".tela") && document.querySelector(".tela").getAttribute("data-aviso-estoque");
-        if (aviso) { Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6" }); return; }
+        if (aviso) { Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8" }); return; }
         try {
             const salvos = JSON.parse(sessionStorage.getItem("estoque_movimentacao_filtros") || "null") || {};
             sessionStorage.setItem("estoque_movimentacao_filtros", JSON.stringify({ ...salvos, produto: String($(this).data("produto")), produto_texto: String($(this).data("texto")), visao: "movimentos", lote: "" }));

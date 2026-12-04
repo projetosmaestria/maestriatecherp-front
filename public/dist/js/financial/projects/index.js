@@ -75,7 +75,7 @@ function avisarEmUso(mensagem, bloqueados = [], selecionados = 1) {
         title: "Projeto em uso",
         html: lista
             + `<p class="text-left small mb-0">Projeto com movimento ou vínculo não pode ser removido: desmarque-o e remova os demais, ou abra o cadastro e inative-o.</p>`,
-        confirmButtonColor: "#758da6",
+        confirmButtonColor: "#06afa8",
         confirmButtonText: "Entendi",
     });
 }

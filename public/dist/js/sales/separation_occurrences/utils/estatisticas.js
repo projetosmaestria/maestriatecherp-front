@@ -4,7 +4,7 @@ import { escapar, seloTipo, dataHoraBr } from "./listagem.js";
 /*
  * Painel de estatísticas (GET /separacao_ocorrencia/resumo) com os mesmos filtros da grid: indicadores, ocorrências
  * por tipo e os rankings de produtos e colaboradores. Clicar num item do ranking chama aoEscolher({ produto | usuario }).
- * Visual: indicadores .kpi (telas.css) e barras de proporção de uma só cor (azul petróleo do SAX Web); o número
+ * Visual: indicadores .kpi (telas.css) e barras de proporção de uma só cor (azul petróleo do Maestria ERP); o número
  * aparece sempre escrito ao lado da barra.
  */
 

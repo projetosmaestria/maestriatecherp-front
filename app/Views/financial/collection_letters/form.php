@@ -79,7 +79,7 @@ $titulo = ['create' => 'Novo modelo de carta de cobrança', 'edit' => 'Editar mo
                     </div>
 
                     <div class="card d-none" id="card_modelo">
-                        <div class="card-header"><h2 class="card-title">Modelo aprovado do XKEYchat</h2></div>
+                        <div class="card-header"><h2 class="card-title">Modelo aprovado do MaestriaTech Chat</h2></div>
                         <div class="card-body pb-1">
                             <div class="alert alert-info d-none" id="aviso_xkeychat" role="status"></div>
                             <div class="row">
@@ -92,11 +92,11 @@ $titulo = ['create' => 'Novo modelo de carta de cobrança', 'edit' => 'Editar mo
                                             </select>
                                             <?php if (!$leitura): ?>
                                                 <div class="input-group-append">
-                                                    <button type="button" class="btn btn-outline-secondary" id="btn_atualizar_modelos" title="Buscar de novo os modelos e canais no XKEYchat"><i class="fas fa-sync-alt"></i><span class="sr-only">Atualizar</span></button>
+                                                    <button type="button" class="btn btn-outline-secondary" id="btn_atualizar_modelos" title="Buscar de novo os modelos e canais no MaestriaTech Chat"><i class="fas fa-sync-alt"></i><span class="sr-only">Atualizar</span></button>
                                                 </div>
                                             <?php endif ?>
                                         </div>
-                                        <div class="ajuda">Modelos ativos aprovados no XKEYchat da empresa, do tipo de canal do formato.</div>
+                                        <div class="ajuda">Modelos ativos aprovados no MaestriaTech Chat da empresa, do tipo de canal do formato.</div>
                                     </div>
                                 </div>
                                 <div class="col-12 col-md-5">
@@ -105,7 +105,7 @@ $titulo = ['create' => 'Novo modelo de carta de cobrança', 'edit' => 'Editar mo
                                         <select class="form-control" id="canal_id" <?= $bloqueio ?>>
                                             <option value="">Canal padrão da integração</option>
                                         </select>
-                                        <div class="ajuda">Número que envia a mensagem. Vem do modelo; troque só se o XKEYchat permitir.</div>
+                                        <div class="ajuda">Número que envia a mensagem. Vem do modelo; troque só se o MaestriaTech Chat permitir.</div>
                                     </div>
                                 </div>
                             </div>
@@ -117,7 +117,7 @@ $titulo = ['create' => 'Novo modelo de carta de cobrança', 'edit' => 'Editar mo
                                 <label>Variáveis do modelo</label>
                                 <div class="table-responsive">
                                     <table class="table table-sm mc-tabela-variaveis mb-1">
-                                        <thead><tr><th>Variável no XKEYchat</th><th>Valor (variáveis da carta)</th></tr></thead>
+                                        <thead><tr><th>Variável no MaestriaTech Chat</th><th>Valor (variáveis da carta)</th></tr></thead>
                                         <tbody id="tabela_variaveis"><tr><td colspan="2" class="text-muted">Escolha o modelo.</td></tr></tbody>
                                     </table>
                                 </div>

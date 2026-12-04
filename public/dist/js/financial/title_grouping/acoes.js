@@ -19,7 +19,7 @@ export async function verOrigem(tipo, codigo) {
     const linhas = (r.dados.origem || []).map((x) => `<tr><td><a href="${base()}/financial/${tela}/view/${encodeURIComponent(x.codigo)}" target="_blank" rel="noopener">${escapar(x.codigo)}</a></td>
         <td>${escapar(x.documento || "")}</td><td>${dataBr(x.vencimento)}</td><td class="text-right">${moeda(x.valor)}</td></tr>`).join("");
     Swal.fire({
-        title: `Origem do título ${escapar(codigo)}`, width: 640, confirmButtonColor: "#375265", confirmButtonText: "Fechar",
+        title: `Origem do título ${escapar(codigo)}`, width: 640, confirmButtonColor: "#1e1d3f", confirmButtonText: "Fechar",
         html: linhas ? `<p class="small text-muted">Este título foi gerado ao agrupar ou desmembrar os títulos abaixo.</p><table class="table table-sm text-left mb-0"><thead><tr><th>Título</th><th>Documento</th><th>Vencimento</th><th class="text-right">Valor</th></tr></thead><tbody>${linhas}</tbody></table>`
             : "Não foram encontrados os títulos de origem deste agrupamento.",
     });
@@ -50,7 +50,7 @@ export async function cancelarAgrupamento(tipo, t, aoConcluir) {
         const impedem = r.dados && Array.isArray(r.dados.impedem) ? r.dados.impedem : null;
         if (r.status === 409 && impedem) {
             return Swal.fire({
-                icon: "warning", title: "Não foi possível cancelar", confirmButtonColor: "#375265",
+                icon: "warning", title: "Não foi possível cancelar", confirmButtonColor: "#1e1d3f",
                 html: `<p>${escapar(r.mensagem)}</p><ul class="text-left mb-0">${impedem.map((x) => `<li>Título ${escapar(x.codigo)}${x.documento ? ` (doc. ${escapar(x.documento)})` : ""}: ${escapar(x.motivo)}</li>`).join("")}</ul>`,
             });
         }
@@ -59,7 +59,7 @@ export async function cancelarAgrupamento(tipo, t, aoConcluir) {
     const d = r.dados;
     const tela = tipo === "R" ? "receipts" : "payments";
     await Swal.fire({
-        icon: "success", title: "Agrupamento cancelado", confirmButtonColor: "#375265", width: 600,
+        icon: "success", title: "Agrupamento cancelado", confirmButtonColor: "#1e1d3f", width: 600,
         html: `<p>${escapar(d.message)}</p>${d.originais.length ? `<p class="mb-1 text-left"><strong>Títulos de origem liberados:</strong></p><ul class="text-left mb-0">${d.originais.map((o) => `<li><a href="${base()}/financial/${tela}/view/${encodeURIComponent(o.codigo)}" target="_blank" rel="noopener">Título ${escapar(o.codigo)}</a>${o.documento ? ` · doc. ${escapar(o.documento)}` : ""} · ${moeda(o.valor)} · vence ${dataBr(o.vencimento)}</li>`).join("")}</ul>` : ""}`,
     });
     if (aoConcluir) aoConcluir();

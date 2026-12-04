@@ -93,7 +93,7 @@ async function salvar(modo) {
         const r = await Swal.fire({
             icon: "warning", title: "Cobrança registrada não gravada",
             text: "O quadro \"Cobrança registrada\" tem alterações que não são gravadas pelo Salvar do tipo. Use \"Gravar cobrança registrada\" no quadro, ou salve o tipo e descarte essas alterações.",
-            showCancelButton: true, confirmButtonText: "Salvar o tipo e descartar", cancelButtonText: "Voltar ao quadro", confirmButtonColor: "#375265",
+            showCancelButton: true, confirmButtonText: "Salvar o tipo e descartar", cancelButtonText: "Voltar ao quadro", confirmButtonColor: "#1e1d3f",
         });
         if (!r.isConfirmed) {
             $("#secao_cobranca_registrada").collapse("show");

@@ -3,7 +3,7 @@ import { escapar, base, moeda, dataBr } from "../../../helpers/acoes_registro.js
 import { consultarApi, seloSax } from "./listagem.js";
 
 /*
- * Prévia da nota (GET /notas_qive/nota): dados da NF-e, a nota no SAX e a conferência para o faturamento como entrada
+ * Prévia da nota (GET /notas_qive/nota): dados da NF-e, a nota no Maestria ERP e a conferência para o faturamento como entrada
  * (o fornecedor do emitente e os produtos que o SAX desktop procura antes de faturar), com o DANFE e o XML.
  */
 
@@ -23,8 +23,8 @@ function conferencia(d) {
             <div class="small" style="min-width:0">
                 <b>${escapar(p.codigo)}</b> ${escapar(p.descricao)}
                 <div class="text-muted">${p.cadastrado
-                    ? `SAX: ${escapar(p.produto ? `${p.produto.codigo} - ${p.produto.descricao}` : "")} (pelo ${escapar(p.achado_por)})`
-                    : "Sem cadastro no SAX"}</div>
+                    ? `Maestria ERP: ${escapar(p.produto ? `${p.produto.codigo} - ${p.produto.descricao}` : "")} (pelo ${escapar(p.achado_por)})`
+                    : "Sem cadastro no Maestria ERP"}</div>
             </div>
         </div>`).join("");
     const resto = d.produtos.length > MAX_PRODUTOS ? `<small class="text-muted">e mais ${d.produtos.length - MAX_PRODUTOS} produto(s)</small>` : "";
@@ -44,7 +44,7 @@ function desenhar(d) {
         corpo: [
             bloco("Nota", [
                 linha("Emissão", dataBr(r.emissao)), linha("Valor", moeda(r.valor)), linha("Natureza", escapar(r.natureza)),
-                linha("Nota no SAX", escapar(r.nota_sax || "Ainda não lançada")), linha("Protocolo", escapar(n.protocolo)),
+                linha("Nota no Maestria ERP", escapar(r.nota_sax || "Ainda não lançada")), linha("Protocolo", escapar(n.protocolo)),
                 `<div class="small text-muted mt-1">Chave de acesso</div><div class="small chave-acesso">${escapar(chaveFormatada(d.chave))}</div>`,
             ].join("")),
             bloco("Emitente", [linha("Nome", escapar(n.emitente.nome)), linha("CNPJ/CPF", escapar(n.emitente.documento)), linha("Município", escapar(municipio(n.emitente)))].join("")),

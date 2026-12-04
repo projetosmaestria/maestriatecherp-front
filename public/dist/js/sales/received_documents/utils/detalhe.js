@@ -69,7 +69,7 @@ function desenhar(d) {
         linha("Número / série", `${escapar(d.numero)}${d.serie ? ` / ${escapar(d.serie)}` : ""}`),
         linha("Emissão", escapar(dataBr(d.emissao))), linha("Autorização", ou(dataBr(d.autorizacao))), linha("Valor", moeda(d.valor)),
         linha("Empresa", escapar(d.empresa_nome)), linha("NSU", ou(d.nsu)), linha("Protocolo", ou(d.protocolo)),
-        d.nota ? linha("Nota no SAX", `<a href="${base()}/financial/billings/view/${d.nota.codigo}">${escapar(`${d.nota.serie}/${d.nota.numero}`)}</a>`) : "",
+        d.nota ? linha("Nota no Maestria ERP", `<a href="${base()}/financial/billings/view/${d.nota.codigo}">${escapar(`${d.nota.serie}/${d.nota.numero}`)}</a>`) : "",
     ].join("");
     // Sem o XML, o botão fica acinzentado; o clique (e o título) explica o motivo
     const botao = (motivo, href, classe, icone, texto) => (motivo

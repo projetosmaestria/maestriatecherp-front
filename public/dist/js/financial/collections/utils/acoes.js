@@ -62,9 +62,9 @@ function mostrarResultado(r, objeto) {
     Swal.fire({
         icon: falhas.length ? (enviados.length ? "warning" : "error") : "success",
         title: d.message || "Envio concluído",
-        html: (enviados.length ? `<p class="mb-1 text-left"><b>${d.xkeychat ? "Na fila do XKEYchat" : "Enviados"}</b></p>${lista(enviados.map((e) => `${escapar(e.titulo)} → ${escapar(e.para)}`))}` : "")
+        html: (enviados.length ? `<p class="mb-1 text-left"><b>${d.xkeychat ? "Na fila do MaestriaTech Chat" : "Enviados"}</b></p>${lista(enviados.map((e) => `${escapar(e.titulo)} → ${escapar(e.para)}`))}` : "")
             + (falhas.length ? `<p class="mb-1 mt-2 text-left"><b>Não enviados</b></p>${lista(falhas.map((f) => `${f.bloqueado ? '<i class="fas fa-ban text-danger mr-1" title="Não recebe WhatsApp"></i>' : ""}${escapar(f.titulo)}: ${escapar(f.motivo)}`))}` : "")
-            + (d.xkeychat && enviados.length ? `<p class="small text-muted text-left mt-2 mb-0">A situação de cada mensagem (enviada, entregue, lida ou com falha) fica em <a href="${window.base_url || ""}/param/integracoes/xkeychat/envios" target="_blank" rel="noopener">Integrações &gt; Envios do XKEYchat</a>.</p>` : ""),
+            + (d.xkeychat && enviados.length ? `<p class="small text-muted text-left mt-2 mb-0">A situação de cada mensagem (enviada, entregue, lida ou com falha) fica em <a href="${window.base_url || ""}/param/integracoes/xkeychat/envios" target="_blank" rel="noopener">Integrações &gt; Envios do MaestriaTech Chat</a>.</p>` : ""),
         width: 720,
     });
 }
@@ -85,7 +85,7 @@ function opcoesCartas(modelos, canal, { opcional = false } = {}) {
 function htmlCanal(whatsapp) {
     return `<div class="btn-group btn-group-toggle d-flex mb-3" data-toggle="buttons">
         <label class="btn btn-outline-primary active flex-fill"><input type="radio" name="canal_envio" value="email" checked> <i class="fas fa-envelope mr-1"></i>E-mail</label>
-        <label class="btn btn-outline-primary flex-fill${whatsapp ? "" : " disabled"}" title="${whatsapp ? "Pelo XKEYchat da empresa" : "O XKEYchat não está ativo para esta empresa (Parâmetros > Integrações > XKEYchat)"}"><input type="radio" name="canal_envio" value="whatsapp"${whatsapp ? "" : " disabled"}> <i class="fab fa-whatsapp mr-1"></i>WhatsApp</label>
+        <label class="btn btn-outline-primary flex-fill${whatsapp ? "" : " disabled"}" title="${whatsapp ? "Pelo MaestriaTech Chat da empresa" : "O MaestriaTech Chat não está ativo para esta empresa (Parâmetros > Integrações > MaestriaTech Chat)"}"><input type="radio" name="canal_envio" value="whatsapp"${whatsapp ? "" : " disabled"}> <i class="fab fa-whatsapp mr-1"></i>WhatsApp</label>
     </div>`;
 }
 

@@ -13,7 +13,7 @@ import {
  */
 
 const COR_PAGO = "#c07a4f";
-const COR_RECEBER_CLARO = "rgba(55, 82, 101, .32)";
+const COR_RECEBER_CLARO = "rgba(30, 29, 63, .32)";
 const COR_PAGAR_CLARO = "rgba(192, 122, 79, .32)";
 const celular = () => window.matchMedia("(max-width: 576px)").matches;
 const valorOuNulo = (v) => (v === null || v === undefined ? null : Number(v));

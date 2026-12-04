@@ -29,7 +29,7 @@ function alternarRedeNova() {
     // Cadastrar rede exige a permissão Novo (1025.02): sem ela, avisa e volta para "(sem rede)"
     const aviso = avisoPermissao("novo");
     if (nova && aviso) {
-        Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+        Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
         $("#rede_id").val(original ? String(original.rede_id) : "0");
         return;
     }

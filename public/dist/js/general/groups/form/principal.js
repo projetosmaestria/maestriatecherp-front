@@ -6,7 +6,7 @@ import { itensMenu, ligarAcoes } from "../utils/acoes.js";
 
 /*
  * Cadastro de grupo (criar, editar e visualizar). Site = NO_SITE (fila das integrações ao gravar, na API);
- * o código no Xkey Marketplace só aparece e só é enviado com a integração ligada (GET /grupo/contexto).
+ * o código no MaestriaTech Marketplace só aparece e só é enviado com a integração ligada (GET /grupo/contexto).
  */
 
 let alterado = false;
@@ -123,7 +123,7 @@ async function carregar() {
     return true;
 }
 
-/** Integrações ligadas: o código no Xkey Marketplace só com ela ativa. */
+/** Integrações ligadas: o código no MaestriaTech Marketplace só com ela ativa. */
 async function carregarContexto() {
     const r = await api_requisicao("GET", "/grupo/contexto");
     integracoes = (r.ok && r.dados && r.dados.integracoes) || {};

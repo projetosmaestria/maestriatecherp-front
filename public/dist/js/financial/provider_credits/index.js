@@ -12,7 +12,7 @@ import { buscarFornecedor, textoFornecedor } from "../../helpers/buscas/forneced
 /*
  * Financeiro > Fornecedores > Créditos de fornecedores (TForm_CreditosFornec do desktop): extrato com saldo anterior,
  * créditos e débitos do período e saldo final, filtros do desktop (texto, fornecedor, período, tipo, valor de/até) e
- * os do SAX Web (origem, filtro avançado, colunas), exclusão em lote, prévia e exportação.
+ * os do Maestria ERP (origem, filtro avançado, colunas), exclusão em lote, prévia e exportação.
  */
 
 const CHAVE_FILTROS = "creditos_fornecedores_filtros";
@@ -137,7 +137,7 @@ function avisarBloqueados(resultado) {
         title: "Nenhum lançamento foi excluído",
         html: `<p class="text-left">Lançamento gerado ou usado numa baixa de pagamento não pode ser excluído aqui (estorne a baixa em Contas a pagar). Desmarque estes e exclua os demais:</p>`
             + (itens.length ? `<ul class="text-left small">${itens.map((t) => `<li>${escapar(t)}</li>`).join("")}</ul>` : `<p class="text-left small">${escapar(resultado.mensagem)}</p>`),
-        confirmButtonColor: "#758da6",
+        confirmButtonColor: "#06afa8",
         confirmButtonText: "Entendi",
     });
 }

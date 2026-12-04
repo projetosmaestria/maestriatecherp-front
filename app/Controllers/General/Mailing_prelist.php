@@ -12,7 +12,7 @@ use CodeIgniter\Exceptions\PageNotFoundException;
  * alteração das etiquetas da aberta, a exclusão, a retirada de etiquetas da integração e o XML do PLP. Os dados e as
  * regras ficam na API /pre_lista_postagem. Fechar nos Correios e pedir o XML (SIGEP Web) continuam no SAX desktop.
  *
- * Permissão: 433.20 (Integrações SAX > Sincronizar Dados Correios); o desktop não conferia nenhuma.
+ * Permissão: 433.20 (Integrações Maestria ERP > Sincronizar Dados Correios); o desktop não conferia nenhuma.
  */
 class Mailing_prelist extends BaseController
 {

@@ -30,8 +30,8 @@ export const rotuloMes = (m) => `${MESES[Number(m.slice(5, 7)) - 1]}/${m.slice(2
 
 // Paleta da marca: azul petróleo (atual), tom claro do mesmo azul (anterior) e um neutro
 export const COR = {
-    atual: "#375265", anterior: "#a9bccd", neutro: "#8fa3b5",
-    grade: "rgba(43, 58, 74, .07)", texto: "#5b6b7c", tooltip: "#2b3a4a",
+    atual: "#1e1d3f", anterior: "#a9bccd", neutro: "#8fa3b5",
+    grade: "rgba(30, 29, 63, .07)", texto: "#5b6b7c", tooltip: "#1e1d3f",
 };
 export const FONTE = '"Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
 export const DIAS_EM_ANDAMENTO = 3;
@@ -137,7 +137,7 @@ export function cartaoBloqueado(icone, titulo, aviso) {
 }
 
 export function avisar(html, titulo = "Acesso Negado") {
-    Swal.fire({ icon: "error", title: titulo, html, confirmButtonColor: "#375265", confirmButtonText: "Entendi" });
+    Swal.fire({ icon: "error", title: titulo, html, confirmButtonColor: "#1e1d3f", confirmButtonText: "Entendi" });
 }
 
 // ---------- Gráficos (Chart.js 2.9) ----------

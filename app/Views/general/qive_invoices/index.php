@@ -84,11 +84,11 @@
                         <label for="filtro_texto">Buscar nas notas consultadas</label>
                         <div class="campo-busca-icone">
                             <i class="fas fa-search" aria-hidden="true"></i>
-                            <input type="search" id="filtro_texto" class="form-control" autocomplete="off" placeholder="Emitente, destinatário, CNPJ, número, chave ou nota do SAX">
+                            <input type="search" id="filtro_texto" class="form-control" autocomplete="off" placeholder="Emitente, destinatário, CNPJ, número, chave ou nota do Maestria ERP">
                         </div>
                     </div>
                     <div class="form-group">
-                        <label for="filtro_situacao_sax">No SAX</label>
+                        <label for="filtro_situacao_sax">No Maestria ERP</label>
                         <select id="filtro_situacao_sax" class="custom-select"></select>
                     </div>
                     <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
@@ -103,7 +103,7 @@
                 </form>
 
                 <div class="alert alert-warning py-2 d-none" id="aviso_consulta" role="status"></div>
-                <p class="ajuda mb-0 mt-1">As notas vêm da Qive. A barra verde à esquerda marca as notas já lançadas no SAX. Clique numa nota para ver a conferência do faturamento, o DANFE e o XML. Para faturar as notas como entrada, use o SAX desktop (<b>Faturar selecionados</b>, em Vendas &gt; Notas Fiscais Qive).</p>
+                <p class="ajuda mb-0 mt-1">As notas vêm da Qive. A barra verde à esquerda marca as notas já lançadas no Maestria ERP. Clique numa nota para ver a conferência do faturamento, o DANFE e o XML. Para faturar as notas como entrada, use o SAX desktop (<b>Faturar selecionados</b>, em Vendas &gt; Notas Fiscais Qive).</p>
             </div>
             <div class="card-body pt-0">
                 <div id="grid-lista"></div>

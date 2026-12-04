@@ -94,7 +94,7 @@ async function incluir() {
             <div class="form-group"><label class="obrigatorio" for="swal_anexo_arquivo">Arquivo</label><input type="file" id="swal_anexo_arquivo" class="form-control-file" accept=".pdf,.jpg,.jpeg,.png,.webp,.gif,.doc,.docx,.xls,.xlsx"><div class="ajuda">PDF, imagens, Word ou Excel até 5 MB.</div></div>
             <div class="form-group mb-0"><label class="obrigatorio" for="swal_anexo_descricao">Descrição</label><input type="text" id="swal_anexo_descricao" class="form-control" maxlength="50" autocomplete="off" placeholder="Ex.: Ficha técnica"><div class="ajuda">Até 50 caracteres. Ao escolher o arquivo, o nome dele é sugerido.</div></div>
         </div>`,
-        showCancelButton: true, confirmButtonText: "Incluir", cancelButtonText: "Cancelar", focusConfirm: false, confirmButtonColor: "#375265",
+        showCancelButton: true, confirmButtonText: "Incluir", cancelButtonText: "Cancelar", focusConfirm: false, confirmButtonColor: "#1e1d3f",
         didOpen: () => {
             const arquivo = document.getElementById("swal_anexo_arquivo");
             const descricao = document.getElementById("swal_anexo_descricao");
@@ -165,7 +165,7 @@ function ligar() {
         const a = anexoDe(this);
         const { isConfirmed, value } = await Swal.fire({
             title: "Descrição do anexo", input: "text", inputValue: a.descricao, inputAttributes: { maxlength: 50 },
-            showCancelButton: true, confirmButtonText: "Salvar", cancelButtonText: "Cancelar", confirmButtonColor: "#375265",
+            showCancelButton: true, confirmButtonText: "Salvar", cancelButtonText: "Cancelar", confirmButtonColor: "#1e1d3f",
             inputValidator: (v) => (!String(v || "").trim() ? "Informe a descrição." : undefined),
         });
         if (!isConfirmed) return;

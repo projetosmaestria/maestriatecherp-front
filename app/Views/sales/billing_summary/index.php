@@ -14,7 +14,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
     .rf-nfe { display: flex; flex-wrap: wrap; gap: .25rem 1rem; padding-top: .35rem; }
     #rf_kpis { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
     .rf-negativo { color: var(--tn-erro, #b91c1c); font-weight: 600; }
-    #rf_tabela tfoot td { font-weight: 700; border-top: 2px solid var(--tn-principal, #375265); background: var(--tn-claro, #f3f6f9); }
+    #rf_tabela tfoot td { font-weight: 700; border-top: 2px solid var(--tn-principal, #1e1d3f); background: var(--tn-claro, #f3f6f9); }
     #rf_tabela td.rf-largo { min-width: 220px; }
     .rf-grafico-area { position: relative; height: 320px; }
     #rf_selecao { font-size: .85rem; margin: .25rem 0 .5rem; }

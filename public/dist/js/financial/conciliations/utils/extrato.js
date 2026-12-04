@@ -10,7 +10,7 @@ import { botaoMaisAcoes, moeda, dataBr, escapar } from "../../../helpers/acoes_r
  * vínculo das conciliadas. As ações ficam em utils/acoes.js (cliques com data-conc / data-conc-acao).
  */
 
-const ACOES = { L: "Lançamento já existente", J: "Já conciliado no SAX", T: "Baixa de título", N: "Título novo", D: "Lançamento direto (regra)", P: "Conta a pagar da regra", X: "Transferência" };
+const ACOES = { L: "Lançamento já existente", J: "Já conciliado no Maestria ERP", T: "Baixa de título", N: "Título novo", D: "Lançamento direto (regra)", P: "Conta a pagar da regra", X: "Transferência" };
 const NIVEL = { S: "Sugerida", V: "Revisar" };
 
 /** Menu "Mais ações": [acao, ícone, texto, permissão (data-aviso-*)]; sem a permissão o item mostra o aviso. */

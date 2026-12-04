@@ -53,7 +53,7 @@ function descreverFiltros(total) {
     const f = lerFiltros();
     const partes = [];
     if (f.texto) partes.push(`"${f.texto}"`);
-    if (f.tipo) partes.push(f.tipo === "M" ? "manuais" : "do script do SAX");
+    if (f.tipo) partes.push(f.tipo === "M" ? "manuais" : "do script do Maestria ERP");
     if (f.uso) partes.push({ S: "com produtos", I: "com produtos importados", N: "sem produtos" }[f.uso]);
     if (f.avancado) partes.push("filtro avançado");
     const qtd = total.toLocaleString("pt-BR");
@@ -61,7 +61,7 @@ function descreverFiltros(total) {
     $("#resumo_filtros").text(partes.length ? `${qtd} ${nome} · ${partes.join(" · ")}` : `${qtd} ${nome}`);
 }
 
-// Versão da tabela no banco da empresa (scripts da Xkey executados pelo SAX desktop)
+// Versão da tabela no banco da empresa (scripts da MaestriaTech executados pelo SAX desktop)
 async function mostrarVersao() {
     const v = await api_get("/camex/versao", {}).catch(() => null);
     if (!v || v.itens === undefined) {
@@ -73,7 +73,7 @@ async function mostrarVersao() {
     const data = v.atualizada_em ? ` em ${v.atualizada_em.slice(0, 10).split("-").reverse().join("/")} às ${v.atualizada_em.slice(11, 16)}` : "";
     $("#versao_camex_texto").html(v.versao
         ? `Versão da tabela: <strong>${escapar(v.versao)}</strong>, atualizada${data} · ${itens}${manuais}.`
-        : `A tabela ainda não foi atualizada pelos scripts do SAX (sem versão registrada) · ${itens}${manuais}.`);
+        : `A tabela ainda não foi atualizada pelos scripts do Maestria ERP (sem versão registrada) · ${itens}${manuais}.`);
 }
 
 $(async function () {

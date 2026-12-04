@@ -168,7 +168,7 @@ async function gravar() {
     const ok = await Swal.fire({
         icon: "question", title: "Guia ICMS-ST",
         text: gerar ? `Confirma a geração do pagamento de ${moeda(total)} referente à guia ICMS-ST?` : `Confirma o total de ${moeda(total)} referente à guia ICMS-ST?`,
-        showCancelButton: true, confirmButtonText: gerar ? "Gerar pagamento" : "Gravar", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+        showCancelButton: true, confirmButtonText: gerar ? "Gerar pagamento" : "Gravar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f",
     });
     if (!ok.isConfirmed) return;
     const $b = $("#btnGravar").prop("disabled", true);

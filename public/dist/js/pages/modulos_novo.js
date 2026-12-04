@@ -1,5 +1,5 @@
 /*
- * Nova tela inicial (modulos/novo): busca de telas, favoritos e recentes, banner XKEY, notificações e WebChat.
+ * Nova tela inicial (modulos/novo): busca de telas, favoritos e recentes, banner MaestriaTech, notificações e WebChat.
  * As telas vêm de window.INICIO.telas (App\Libraries\MapaTelas, lidas do menu lateral). Abrir uma tela passa por
  * modulos/ir/<módulo>?tela=<rota>, que grava o módulo na sessão antes de abrir.
  * Favoritos, recentes e o banner fechado ficam no localStorage, por empresa e usuário (sem eles a tela funciona igual).
@@ -228,7 +228,7 @@
         desenharAtalhos();
     }
 
-    // ---------- Banner XKEY (fechar por alguns dias) ----------
+    // ---------- Banner MaestriaTech (fechar por alguns dias) ----------
     const banner = $("#banner_xkey");
     if (banner) {
         const chave = `banner_${banner.dataset.id}`;

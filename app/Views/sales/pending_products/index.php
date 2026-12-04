@@ -181,7 +181,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
     body.tela-nova .tela .pp-mais-filtros .tela-filtros { align-items: flex-start; }
     .pp-totais { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin-bottom: .5rem; font-size: .85rem; color: #475569; }
     .pp-totais b { color: #1f2937; }
-    tr.pp-grupo td { white-space: normal !important; max-width: 1px; background: #eef2f6 !important; font-weight: 600; color: #375265; border-top: 2px solid #cbd5e1; cursor: default; }
+    tr.pp-grupo td { white-space: normal !important; max-width: 1px; background: #eef2f6 !important; font-weight: 600; color: #1e1d3f; border-top: 2px solid #cbd5e1; cursor: default; }
     tr.pp-grupo .pp-grupo-totais { display: inline-block; font-weight: 400; color: #475569; font-size: .8rem; margin-left: .5rem; }
 </style>
 <?= $this->endSection() ?>

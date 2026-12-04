@@ -46,7 +46,7 @@ export async function avisarQueVirouPedido(o, mensagem) {
         showCancelButton: true,
         confirmButtonText: "Abrir o pedido",
         cancelButtonText: "Continuar aqui",
-        confirmButtonColor: "#375265",
+        confirmButtonColor: "#1e1d3f",
     });
     if (r.isConfirmed) {
         location.href = urlRegistro({ codigo: o.codigo, tipo: "pedido" });
@@ -120,7 +120,7 @@ const hoje = () => { const d = new Date(); return `${d.getFullYear()}-${String(d
 function negado(chave) {
     const aviso = avisoPermissao(chave);
     if (!aviso) return false;
-    Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+    Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
     return true;
 }
 
@@ -131,7 +131,7 @@ async function resumo(o) {
     return r.dados;
 }
 
-async function confirmar({ titulo: t, texto, html, botao, cor = "#758da6", icone = "question" }) {
+async function confirmar({ titulo: t, texto, html, botao, cor = "#06afa8", icone = "question" }) {
     const r = await Swal.fire({ icon: icone, title: t, text: texto, html, showCancelButton: true, confirmButtonText: botao, cancelButtonText: "Voltar", confirmButtonColor: cor });
     return r.isConfirmed;
 }
@@ -218,7 +218,7 @@ async function finalizar(o, { jaConfirmado = false } = {}) {
     }
     if (!jaConfirmado && !(await confirmar({ titulo: "Finalizar o orçamento?", texto: `Tem certeza que deseja finalizar o orçamento ${o.codigo} e transformá-lo em pedido?`, botao: "Finalizar", cor: "#16a34a" }))) return;
     const corpo = { recalcular_vencimentos: false, atualizar_data_pedido: true, atualizar_previsao: false };
-    const pergunta = async (t, html) => (await Swal.fire({ icon: "question", title: t, html, showCancelButton: true, confirmButtonText: "Sim", cancelButtonText: "Não", confirmButtonColor: "#758da6" })).isConfirmed;
+    const pergunta = async (t, html) => (await Swal.fire({ icon: "question", title: t, html, showCancelButton: true, confirmButtonText: "Sim", cancelButtonText: "Não", confirmButtonColor: "#06afa8" })).isConfirmed;
     if (d.data_cadastro && d.data_cadastro < hoje() && d.parcelas.length) {
         corpo.recalcular_vencimentos = await pergunta("Recálculo de vencimentos", `A data de cadastro (${dataBr(d.data_cadastro)}) é diferente da data do pedido (hoje).<br>Deseja recalcular os vencimentos das parcelas a partir da data do pedido?`);
     }
@@ -281,7 +281,7 @@ async function duplicar(o) {
     if (!r.ok) return avisarErroApi(r, "Não foi possível duplicar");
     aoAlterar(o.codigo);
     const novo = r.dados && r.dados.codigo;
-    const abrir = await Swal.fire({ icon: "success", title: "Orçamento duplicado", text: r.mensagem, showCancelButton: !!novo, confirmButtonText: novo ? "Abrir o novo orçamento" : "OK", cancelButtonText: "Ficar na listagem", confirmButtonColor: "#758da6" });
+    const abrir = await Swal.fire({ icon: "success", title: "Orçamento duplicado", text: r.mensagem, showCancelButton: !!novo, confirmButtonText: novo ? "Abrir o novo orçamento" : "OK", cancelButtonText: "Ficar na listagem", confirmButtonColor: "#06afa8" });
     if (abrir.isConfirmed && novo) location.href = urlRegistro({ codigo: novo, tipo: "orcamento" });
 }
 
@@ -361,7 +361,7 @@ function dados(o, pedido) {
             atualizar_parcelas: false,
         };
         if (atual.regras && atual.regras.data_parcelas === "DATA_PREVISAO_ENTREGA" && atual.data_recebimento && corpo.data_recebimento && corpo.data_recebimento !== atual.data_recebimento) {
-            corpo.atualizar_parcelas = (await Swal.fire({ icon: "question", title: "Vencimentos das parcelas", text: "Deseja atualizar o vencimento das parcelas baseado na data de previsão de entrega?", showCancelButton: true, confirmButtonText: "Sim", cancelButtonText: "Não", confirmButtonColor: "#758da6" })).isConfirmed;
+            corpo.atualizar_parcelas = (await Swal.fire({ icon: "question", title: "Vencimentos das parcelas", text: "Deseja atualizar o vencimento das parcelas baseado na data de previsão de entrega?", showCancelButton: true, confirmButtonText: "Sim", cancelButtonText: "Não", confirmButtonColor: "#06afa8" })).isConfirmed;
         }
         const r = await gravar("PUT", URL(o.codigo, "/dados"), corpo, "Não foi possível gravar os dados", o);
         if (r) $m.modal("hide");

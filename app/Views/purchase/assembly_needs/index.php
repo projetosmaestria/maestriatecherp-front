@@ -150,7 +150,7 @@
 <style>
     /* Só desta tela: "Montar" editável na grid */
     .nm-montar .input-group { min-width: 110px; max-width: 150px; margin-left: auto; }
-    .nm-montar.nm-alterado .form-control { border-color: #375265; font-weight: 600; }
+    .nm-montar.nm-alterado .form-control { border-color: #1e1d3f; font-weight: 600; }
     .nm-conta td { border-top: 1px dashed #e5e9f0; padding: .3rem .25rem; }
 </style>
 <?= $this->endSection() ?>

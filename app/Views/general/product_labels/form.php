@@ -15,7 +15,7 @@ $titulo = ['create' => 'Nova etiqueta', 'edit' => 'Alterar etiqueta', 'view' => 
     .previa-etiqueta .real { image-rendering: pixelated; border: 1px dashed #c5cbd3; background: #fff; }
     .previa-etiqueta .ampliada { image-rendering: pixelated; border: 1px solid #c5cbd3; background: #fff; max-width: 100%; }
     .area-arquivo { border: 2px dashed #c5cbd3; border-radius: .5rem; padding: 1rem; text-align: center; cursor: pointer; background: #fafbfc; }
-    .area-arquivo.arrastando { border-color: #375265; background: #eef3f7; }
+    .area-arquivo.arrastando { border-color: #1e1d3f; background: #eef3f7; }
 </style>
 
 <div class="content-header">

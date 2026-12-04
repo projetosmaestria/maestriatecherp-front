@@ -41,8 +41,8 @@ function avisarErroApi(resultado, titulo) {
         return Swal.fire({
             icon: "error",
             title: "Acesso ao servidor não liberado",
-            html: "Este acesso ao SAX Web não está liberado no servidor. Avise o suporte." + detalheTecnico(resultado),
-            confirmButtonColor: "#758da6",
+            html: "Este acesso ao Maestria ERP não está liberado no servidor. Avise o suporte." + detalheTecnico(resultado),
+            confirmButtonColor: "#06afa8",
             confirmButtonText: "Entendi",
         });
     }
@@ -51,7 +51,7 @@ function avisarErroApi(resultado, titulo) {
             icon: "warning",
             title: "Sessão expirada",
             text: "Sua sessão expirou. Entre novamente para continuar.",
-            confirmButtonColor: "#758da6",
+            confirmButtonColor: "#06afa8",
             confirmButtonText: "Entrar novamente",
             showCancelButton: true,
             cancelButtonText: "Agora não",
@@ -64,7 +64,7 @@ function avisarErroApi(resultado, titulo) {
             icon: "error",
             title: "Acesso Negado",
             html: resultado.mensagem || "Você não tem permissão para esta ação.",
-            confirmButtonColor: "#758da6",
+            confirmButtonColor: "#06afa8",
             confirmButtonText: "Entendi",
         });
     }

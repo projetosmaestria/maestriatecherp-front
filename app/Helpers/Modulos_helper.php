@@ -3,7 +3,7 @@
 /*
  * Módulos contratados à parte, instalados ao lado do front (App\Libraries\ModulosInstalados; app/Common.php inclui
  * este arquivo). Um módulo só aparece com a licença da empresa do login, que a API devolve em GET auth/acesso
- * ("modulos", ver acesso_usuario() em Permission_helper.php). Sem módulos instalados, nada daqui muda o SAX Web.
+ * ("modulos", ver acesso_usuario() em Permission_helper.php). Sem módulos instalados, nada daqui muda o Maestria ERP.
  */
 
 use App\Libraries\ModulosInstalados;
@@ -49,7 +49,7 @@ if (!function_exists('modulo_instalado_por_id')) {
 }
 
 /**
- * O que os módulos licenciados oferecem a uma tela do SAX Web (ex.: 'produto', 'parametros_empresa'):
+ * O que os módulos licenciados oferecem a uma tela do Maestria ERP (ex.: 'produto', 'parametros_empresa'):
  * [nome => configuração]. Só entram os que declararam a chave.
  */
 if (!function_exists('modulos_recurso')) {
@@ -89,7 +89,7 @@ if (!function_exists('modulo_arquivo_url')) {
     }
 }
 
-/** Grupos de permissão dos módulos instalados (entram em permissoes_grupos(); os do SAX Web prevalecem). */
+/** Grupos de permissão dos módulos instalados (entram em permissoes_grupos(); os do Maestria ERP prevalecem). */
 if (!function_exists('modulos_permissoes_grupos')) {
     function modulos_permissoes_grupos(): array
     {

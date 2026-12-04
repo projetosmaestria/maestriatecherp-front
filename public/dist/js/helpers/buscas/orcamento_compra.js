@@ -1,7 +1,7 @@
 import { abrirBusca } from "../modal_busca.js";
 
 /*
- * Busca de orçamento/pedido de compra compartilhada do SAX Web (modal criado na hora, helpers/modal_busca.js), para as
+ * Busca de orçamento/pedido de compra compartilhada do Maestria ERP (modal criado na hora, helpers/modal_busca.js), para as
  * telas que escolhem um orçamento ou pedido de compra (hoje: Solicitações de compra > "Vincular a orçamento/pedido").
  * Uma mudança aqui vale em todas. O endpoint muda conforme a tela (ex.: GET /solicitacoes_compra/vinculo/candidatas, que
  * só devolve os em aberto da empresa da solicitação e com o produto dela); o cartão é sempre o mesmo.

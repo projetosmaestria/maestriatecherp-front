@@ -178,7 +178,7 @@ async function gerar() {
     }
     const ok = await Swal.fire({
         icon: "question", title: `Confirma a geração do Dimob do ano-calendário ${c.ano}?`,
-        showCancelButton: true, confirmButtonText: "Gerar", cancelButtonText: "Cancelar", confirmButtonColor: "#375265",
+        showCancelButton: true, confirmButtonText: "Gerar", cancelButtonText: "Cancelar", confirmButtonColor: "#1e1d3f",
     });
     if (!ok.isConfirmed) return;
     const $b = $("#btn_gerar").prop("disabled", true);

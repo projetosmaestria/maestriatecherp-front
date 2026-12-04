@@ -7,7 +7,7 @@
         <header class="tela-cabecalho">
             <div class="tn-titulo">
                 <h1>Departamentos</h1>
-                <p>Departamentos da empresa, usados no cadastro de colaboradores, nas tarefas e metas do CRM e nas equipes do XKEYchat.</p>
+                <p>Departamentos da empresa, usados no cadastro de colaboradores, nas tarefas e metas do CRM e nas equipes do MaestriaTech Chat.</p>
             </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-cadastro-de-departamentos', 'o cadastro de departamentos') ?>

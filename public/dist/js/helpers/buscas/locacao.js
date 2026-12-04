@@ -1,7 +1,7 @@
 import { abrirBusca } from "../modal_busca.js";
 
 /*
- * Busca de locação (contrato de locação da Imobiliária) única do SAX Web, no molde de helpers/buscas/cliente.js e
+ * Busca de locação (contrato de locação da Imobiliária) única do Maestria ERP, no molde de helpers/buscas/cliente.js e
  * fornecedor.js: toda tela que escolhe uma locação usa este módulo, para o modal ser igual em todo lugar e uma
  * mudança aqui valer em todas. API: GET /locacao/ (só as locações das empresas liberadas ao usuário).
  *

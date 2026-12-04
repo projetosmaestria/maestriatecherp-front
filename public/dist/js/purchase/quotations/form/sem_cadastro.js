@@ -39,7 +39,7 @@ function semPermissao(chave) {
 function negado(chave) {
     const aviso = avisoPermissao(chave);
     if (!aviso) return false;
-    Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+    Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
     return true;
 }
 
@@ -196,7 +196,7 @@ async function enviarCadastro(cotacao, item, corpo, $m) {
     }
     const d = r.dados || {};
     if (r.status === 409 && d.confirmar) {
-        const ok = await Swal.fire({ icon: "question", title: d.titulo || "Confirmar", text: r.mensagem, showCancelButton: true, confirmButtonText: "Gravar assim mesmo", cancelButtonText: "Voltar", confirmButtonColor: "#375265" });
+        const ok = await Swal.fire({ icon: "question", title: d.titulo || "Confirmar", text: r.mensagem, showCancelButton: true, confirmButtonText: "Gravar assim mesmo", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f" });
         return ok.isConfirmed ? enviarCadastro(cotacao, item, { ...corpo, [`confirmar_${d.confirmar}`]: true }, $m) : false;
     }
     const lista = Array.isArray(d.problemas) ? d.problemas : (Array.isArray(d.erros) ? d.erros : null);
@@ -206,7 +206,7 @@ async function enviarCadastro(cotacao, item, corpo, $m) {
         return false;
     }
     if (d.cadastrado) {
-        await Swal.fire({ icon: "warning", title: "Cadastro gravado, item não associado", text: r.mensagem, confirmButtonColor: "#758da6" });
+        await Swal.fire({ icon: "warning", title: "Cadastro gravado, item não associado", text: r.mensagem, confirmButtonColor: "#06afa8" });
         return true;
     }
     await avisar(r, `Não foi possível cadastrar o ${nomeTipo(item)}`);
@@ -297,7 +297,7 @@ async function cadastrarProduto(cotacao, item, s, recarregar) {
 async function cadastrarServico(cotacao, item, s, recarregar) {
     const p = await api_get("/servico/cadastro_padroes", {}).catch(() => null);
     if (!p) { Swal.fire({ icon: "error", title: "Não foi possível abrir o cadastro", text: "Tente de novo em instantes." }); return; }
-    if (!p.pode_cadastrar) { Swal.fire({ icon: "error", title: "Acesso Negado", html: p.aviso_permissao, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" }); return; }
+    if (!p.pode_cadastrar) { Swal.fire({ icon: "error", title: "Acesso Negado", html: p.aviso_permissao, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" }); return; }
     const sv = s.servico || {};
     const sel = (id, lista, atual) => `<select id="${id}" class="form-control">${opcoes(lista || [], (x) => x.codigo, (x) => x.nome, atual)}</select>`;
     const $m = janela(`Cadastrar serviço: ${escapar(item.descricao)}`, `Cotação ${cotacao.codigo} · cadastro rápido com a oferta escolhida`, "modal-lg");
@@ -332,7 +332,7 @@ export async function cadastrarItem(cotacao, id, recarregar) {
     if (!r.ok) { await avisar(r, "Não foi possível abrir o cadastro"); if (r.status === 409) recarregar(); return; }
     if (r.dados.permissoes && r.dados.permissoes.cadastrar === false) {
         const chave = item.tipo === "S" ? "cadastrar-servico" : "cadastrar-produto";
-        if (!negado(chave)) Swal.fire({ icon: "error", title: "Acesso Negado", text: `Você não tem permissão para cadastrar ${item.tipo === "S" ? "serviços" : "produtos"}.`, confirmButtonColor: "#758da6" });
+        if (!negado(chave)) Swal.fire({ icon: "error", title: "Acesso Negado", text: `Você não tem permissão para cadastrar ${item.tipo === "S" ? "serviços" : "produtos"}.`, confirmButtonColor: "#06afa8" });
         return;
     }
     if (item.tipo === "S") cadastrarServico(cotacao, item, r.dados, recarregar);
@@ -350,7 +350,7 @@ export function associarItem(cotacao, id, recarregar) {
             icon: "question", title: `Associar a este ${nomeTipo(item)}?`,
             html: `<p class="text-left">"${escapar(item.descricao)}" passa a ser <b>${escapar(texto)}</b> na cotação, com as ofertas e a escolha que já tem.</p>
                 <p class="text-left small text-muted mb-0">${servico ? "As solicitações de serviço juntadas ficam associadas a ele." : "Cada solicitação juntada ganha uma solicitação de produto aguardando, ligada à cotação; o solicitante é avisado."}</p>`,
-            showCancelButton: true, confirmButtonText: "Associar", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+            showCancelButton: true, confirmButtonText: "Associar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f",
         });
         if (!ok.isConfirmed) return;
         const r = await api_requisicao("POST", `/cotacoes_compra/${cotacao.codigo}/itens_sem_cadastro/${item.id}/associar`, servico ? { servico: Number(codigo) } : { produto: Number(codigo) });
@@ -395,7 +395,7 @@ export function ligarItensSemCadastro({ obterCotacao, recarregar }) {
         const arquivo = this.files && this.files[0];
         this.value = "";
         if (!arquivo) return;
-        if (arquivo.size > MAX_ANEXO) { Swal.fire({ icon: "warning", title: "Arquivo grande demais", text: `${arquivo.name} passa de 5 MB.`, confirmButtonColor: "#758da6" }); return; }
+        if (arquivo.size > MAX_ANEXO) { Swal.fire({ icon: "warning", title: "Arquivo grande demais", text: `${arquivo.name} passa de 5 MB.`, confirmButtonColor: "#06afa8" }); return; }
         const item = $(this).data("item");
         const conteudo = await lerBase64(arquivo);
         if (!conteudo) { Swal.fire({ icon: "error", title: "Não foi possível ler o arquivo" }); return; }

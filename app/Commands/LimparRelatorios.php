@@ -13,7 +13,7 @@ use CodeIgniter\CLI\CLI;
  */
 class LimparRelatorios extends BaseCommand
 {
-    protected $group = 'SAX Web';
+    protected $group = 'Maestria ERP';
     protected $name = 'relatorios:limpar';
     protected $description = 'Apaga os relatórios gerados em segundo plano há mais de 2 dias.';
 

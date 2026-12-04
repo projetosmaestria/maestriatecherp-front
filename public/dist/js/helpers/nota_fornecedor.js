@@ -26,7 +26,7 @@ const ESTILO = `<style>
     .nf-estrelas{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;margin:6px 0 10px}
     .nf-estrela{border:0;background:none;font-size:1.75rem;line-height:1;color:#c9d1d8;padding:4px;cursor:pointer;min-width:40px;min-height:40px}
     .nf-estrela.ativa{color:#e0a800}
-    .nf-estrela:focus-visible{outline:2px solid #375265;border-radius:6px}
+    .nf-estrela:focus-visible{outline:2px solid #1e1d3f;border-radius:6px}
     .nf-rotulo{width:100%;text-align:center;font-size:.9rem;color:#4a5560}
 </style>`;
 

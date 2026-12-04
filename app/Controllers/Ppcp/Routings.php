@@ -9,7 +9,7 @@ use CodeIgniter\Exceptions\PageNotFoundException;
 /**
  * PPCP > Cadastros > Roteiros de produção (u_consultaroteiroperacoes / u_cadastroroteirooperacoes do desktop).
  * Os dados vêm da API /operacoes (cabeçalho em operacoes, etapas em itemoperacao); a tela segue o padrão de
- * Cadastros > Fornecedores. Permissões do SAX Web (o desktop não confere permissão nos roteiros):
+ * Cadastros > Fornecedores. Permissões do Maestria ERP (o desktop não confere permissão nos roteiros):
  * Cadastros > Colaboradores > Permissões de Acesso > Aba PPCP > Cadastro > 1007 - Roteiros de produção.
  */
 class Routings extends BaseController

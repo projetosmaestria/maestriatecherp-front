@@ -1,15 +1,15 @@
 /*
  * Tela inicial de Vendas (sales/home) e Dashboard de vendas do CRM e BI (crm/sales_dashboard).
  * Visual alinhado à tela de módulos (modulos_novo.css) e ao menu lateral (menu_lateral.css): Poppins, cantos de 10-12px,
- * azul petróleo #2b3a4a/#375265, cards brancos com sombra suave e seletores segmentados.
+ * azul petróleo #1e1d3f/#1e1d3f, cards brancos com sombra suave e seletores segmentados.
  * Todas as regras ficam dentro de .vendas-nova: nada aqui muda o visual das outras telas.
  */
 .vendas-nova {
-    --vn-escuro: #2b3a4a;
-    --vn-principal: #375265;
-    --vn-principal-hover: #2e4556;
-    --vn-medio: #758da6;
-    --vn-claro: #e8eef4;
+    --vn-escuro: #1e1d3f;
+    --vn-principal: #1e1d3f;
+    --vn-principal-hover: #2d2a5a;
+    --vn-medio: #06afa8;
+    --vn-claro: #e3f5f4;
     --vn-fundo: #f4f6f8;
     --vn-cartao: #ffffff;
     --vn-borda: #e3e8ee;
@@ -23,7 +23,7 @@
     --vn-raio-campo: 10px;
     --vn-altura: 40px;
     --vn-sombra: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .04);
-    --vn-foco: 0 0 0 3px rgba(29, 111, 184, .30);
+    --vn-foco: 0 0 0 3px rgba(6, 175, 168, .30);
     --vn-fonte: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
     font-family: var(--vn-fonte);
@@ -88,7 +88,7 @@
     height: var(--vn-altura); border-radius: var(--vn-raio-campo); border-color: var(--vn-borda-forte);
     font-family: var(--vn-fonte); font-size: 0.8438rem; color: var(--vn-texto); min-width: 160px;
 }
-.vendas-nova .vn-campo .form-control:focus { border-color: #1d6fb8; box-shadow: var(--vn-foco); }
+.vendas-nova .vn-campo .form-control:focus { border-color: #06918b; box-shadow: var(--vn-foco); }
 .vendas-nova #pv_filial { max-width: 260px; }
 .vendas-nova .vn-datas-campos { display: flex; gap: 6px; }
 .vendas-nova .vn-datas-campos .form-control { min-width: 0; width: 150px; }
@@ -102,7 +102,7 @@
     flex: 1 1 auto; border: 0; background: transparent; padding: 0 12px; border-radius: 7px; cursor: pointer;
     font-family: var(--vn-fonte); font-size: 0.8125rem; font-weight: 400; color: var(--vn-texto-2); white-space: nowrap; line-height: 1.2;
 }
-.vendas-nova .vn-segmento:hover { color: var(--vn-texto); background: rgba(55, 82, 101, .06); }
+.vendas-nova .vn-segmento:hover { color: var(--vn-texto); background: rgba(30, 29, 63, .06); }
 .vendas-nova .vn-segmento[aria-pressed="true"] {
     background: var(--vn-cartao); color: var(--vn-escuro); font-weight: 500; box-shadow: 0 1px 2px rgba(16, 24, 40, .12);
 }
@@ -156,7 +156,7 @@
 .vendas-nova .vn-card-estreito .vn-grafico { height: 316px; } /* mesma altura do card de evolução ao lado */
 .vendas-nova .vn-grafico-rotulo { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 500; color: var(--vn-texto-2); margin: 0 0 4px; }
 .vendas-nova .vn-legenda { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
-.vendas-nova .vn-legenda-atual { background: #375265; }
+.vendas-nova .vn-legenda-atual { background: #1e1d3f; }
 .vendas-nova .vn-legenda-notas { background: #8fa3b5; }
 
 /* Tabelas de marca e grupo */

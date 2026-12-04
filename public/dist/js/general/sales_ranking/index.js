@@ -83,7 +83,7 @@ function desenharGrafico(r) {
     if (!r.valores || !r.linhas.length) return;
     const porDepto = r.filtros.visao === "departamento";
     const linhas = r.linhas.slice(0, 30);
-    const cores = linhas.map((l) => (l.abaixo_minimo ? "#e57373" : l.cor || "#375265"));
+    const cores = linhas.map((l) => (l.abaixo_minimo ? "#e57373" : l.cor || "#1e1d3f"));
     $(".grafico-ranking").css("height", `${Math.max(18, linhas.length * 1.6)}rem`);
     if (grafico) grafico.destroy();
     grafico = new Chart(document.getElementById("grafico_ranking").getContext("2d"), {

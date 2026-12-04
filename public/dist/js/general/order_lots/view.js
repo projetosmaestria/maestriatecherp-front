@@ -88,7 +88,7 @@ async function gravarConfirmacao(confirmar) {
     if (confirmar) {
         const r = await Swal.fire({
             title: "Confirmar pedidos", input: "text", inputLabel: `Descrição da confirmação dos ${alvo.length} pedido(s)`, inputAttributes: { maxlength: 255 },
-            showCancelButton: true, confirmButtonText: "Confirmar", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+            showCancelButton: true, confirmButtonText: "Confirmar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f",
             inputValidator: (v) => (!String(v || "").trim() ? "A descrição é obrigatória." : undefined),
         });
         if (!r.isConfirmed) return;

@@ -69,7 +69,7 @@ function avisarEmUso(mensagem) {
         title: "Centro de custo em uso",
         html: `<p class="text-left">${escapar(mensagem)}</p>`
             + `<p class="text-left small mb-0">Centro de custo com movimento ou vínculo não pode ser removido: desmarque-o e remova os demais, ou abra o cadastro e inative-o.</p>`,
-        confirmButtonColor: "#758da6",
+        confirmButtonColor: "#06afa8",
         confirmButtonText: "Entendi",
     });
 }

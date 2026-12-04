@@ -126,7 +126,7 @@ function copiarDeOutra() {
         item: (r) => ({ codigo: r.id, titulo: r.descricao, subtitulo: `${r.tipo_regra_nome} · ${textoComissao(r)} · produtos: ${r.aplicacao.produtos.texto} · vendedores: ${r.aplicacao.vendedores.texto}` }),
         aoSelecionar: async (r) => {
             if (alterado) {
-                const ok = await Swal.fire({ icon: "question", title: "Copiar de outra regra", text: "O que você já preencheu será substituído. Continuar?", showCancelButton: true, confirmButtonText: "Copiar", cancelButtonText: "Voltar", confirmButtonColor: "#375265" });
+                const ok = await Swal.fire({ icon: "question", title: "Copiar de outra regra", text: "O que você já preencheu será substituído. Continuar?", showCancelButton: true, confirmButtonText: "Copiar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f" });
                 if (!ok.isConfirmed) return;
             }
             alterado = false;

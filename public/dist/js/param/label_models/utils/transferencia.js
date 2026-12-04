@@ -37,7 +37,7 @@ function baixar(conteudo, nome) {
  */
 export async function exportarConfiguracao({ ids = [], filtros = null } = {}) {
     if (ids.length > MAX_MODELOS) {
-        return Swal.fire({ icon: "warning", title: "Muitos modelos", text: `O arquivo leva no máximo ${MAX_MODELOS} modelos por vez (${ids.length} selecionados). Desmarque alguns e exporte em partes.`, confirmButtonColor: "#375265" });
+        return Swal.fire({ icon: "warning", title: "Muitos modelos", text: `O arquivo leva no máximo ${MAX_MODELOS} modelos por vez (${ids.length} selecionados). Desmarque alguns e exporte em partes.`, confirmButtonColor: "#1e1d3f" });
     }
     const params = new URLSearchParams(ids.length ? { ids: ids.join(",") } : Object.fromEntries(Object.entries(filtros || {}).filter(([, v]) => v !== undefined && v !== null)));
     const r = await api_requisicao("GET", `/etiquetas/modelos/exportar?${params}`);
@@ -47,7 +47,7 @@ export async function exportarConfiguracao({ ids = [], filtros = null } = {}) {
     let conteudo = JSON.stringify(env, null, 2);
     if (new Blob([conteudo]).size > MAX_BYTES) conteudo = JSON.stringify(env);
     if (new Blob([conteudo]).size > MAX_BYTES) {
-        return Swal.fire({ icon: "warning", title: "Arquivo grande demais", text: `Estes modelos somam mais de 2 MB (imagens incluídas) e o arquivo não poderia ser importado. Exporte menos modelos por vez.`, confirmButtonColor: "#375265" });
+        return Swal.fire({ icon: "warning", title: "Arquivo grande demais", text: `Estes modelos somam mais de 2 MB (imagens incluídas) e o arquivo não poderia ser importado. Exporte menos modelos por vez.`, confirmButtonColor: "#1e1d3f" });
     }
     baixar(conteudo, nomeArquivo(env));
     const qtd = (env.modelos || []).length;
@@ -99,8 +99,8 @@ const dataHora = (t) => (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(String(t || "")) 
 export async function importarConfiguracao({ aoConcluir } = {}) {
     const arquivo = await escolherArquivo();
     if (!arquivo) return;
-    const aviso = (texto) => Swal.fire({ icon: "warning", title: "Não foi possível importar", text: texto, confirmButtonColor: "#375265" });
-    if (!/\.json$/i.test(arquivo.name)) return aviso("Escolha o arquivo .json gerado por \"Exportar configuração\" no SAX Web.");
+    const aviso = (texto) => Swal.fire({ icon: "warning", title: "Não foi possível importar", text: texto, confirmButtonColor: "#1e1d3f" });
+    if (!/\.json$/i.test(arquivo.name)) return aviso("Escolha o arquivo .json gerado por \"Exportar configuração\" no Maestria ERP.");
     if (arquivo.size > MAX_BYTES) return aviso(`O arquivo tem ${(arquivo.size / 1024 / 1024).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} MB; o limite é 2 MB. Exporte menos modelos por vez.`);
     let conteudo;
     try {
@@ -131,7 +131,7 @@ export async function importarConfiguracao({ aoConcluir } = {}) {
         showConfirmButton: true,
         confirmButtonText: a.validos > 0 ? `Importar ${a.validos === 1 ? "1 modelo" : `${a.validos} modelos`}` : "Fechar",
         cancelButtonText: "Cancelar",
-        confirmButtonColor: "#375265",
+        confirmButtonColor: "#1e1d3f",
         focusConfirm: false,
     });
     if (!confirmar.isConfirmed || !a.validos) return;
@@ -151,6 +151,6 @@ export async function importarConfiguracao({ aoConcluir } = {}) {
             <div style="max-height:50vh;overflow:auto">${criados.map((m) => cartao(m, { link: true })).join("")}${recusados.map((m) => cartao(m)).join("")}</div>
             <p class="small text-muted text-left mt-2 mb-0">Confira cada modelo com "Pré-visualizar PDF" e a folha de calibração antes de imprimir: a impressora desta base pode precisar de outro ajuste X/Y.</p>`,
         confirmButtonText: "Fechar",
-        confirmButtonColor: "#375265",
+        confirmButtonColor: "#1e1d3f",
     });
 }

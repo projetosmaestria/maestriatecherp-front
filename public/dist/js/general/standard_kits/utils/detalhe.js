@@ -24,7 +24,7 @@ function desenhar(d) {
         subtitulo: `${escapar(d.identificacao)} · ${moeda(d.valor_total)}`,
         corpo: [
             bloco("Padronizado", [
-                linha("Situação", seloAtivo(d.ativo)), linha("Cadastro", dataBr(d.cadastro)), linha("Venda no SAX", d.permitir_venda_sax === "S" ? "Permitida" : "Não permitida"),
+                linha("Situação", seloAtivo(d.ativo)), linha("Cadastro", dataBr(d.cadastro)), linha("Venda no Maestria ERP", d.permitir_venda_sax === "S" ? "Permitida" : "Não permitida"),
                 linha("Marca", escapar(d.marca_nome || "")), linha("Grupo", escapar([d.grupo_nome, d.subgrupo_nome].filter(Boolean).join(" › "))),
                 linha("Fotos", d.qtd_fotos ? String(d.qtd_fotos) : "Nenhuma"),
             ].join("")),

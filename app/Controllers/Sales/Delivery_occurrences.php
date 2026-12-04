@@ -355,7 +355,7 @@ class Delivery_occurrences extends BaseController
                 ? 'Com estes filtros, ' . self::plural($pendentes, 'ocorrência está pendente', 'ocorrências estão pendentes') . ': veja em Vendas > Ocorrências de entrega, filtro Situação = Pendentes.'
                 : 'Para vê-las, use o filtro Situação = Pendentes da tela.')
             . '</p>';
-        $estilos = 'h3{font-size:10px;margin:12px 0 3px;color:#2b3a4a;page-break-after:avoid}'
+        $estilos = 'h3{font-size:10px;margin:12px 0 3px;color:#1e1d3f;page-break-after:avoid}'
             . 'table.lista{font-size:7.6px;margin-bottom:4px}table.lista th{padding:3px 4px}table.lista td{padding:3px 4px}'
             . 'table.lista tr.nota td{background:#eef1f4;font-weight:bold;border-top:1px solid #c4c9d0}table.lista tr.nota td .sub{font-weight:normal}'
             . 'table.lista tr.oc td{background:#fff;border-bottom:1px solid #eef1f4}'

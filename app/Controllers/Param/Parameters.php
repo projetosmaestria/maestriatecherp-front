@@ -5,7 +5,7 @@ namespace App\Controllers\Param;
 use App\Controllers\BaseController;
 
 /**
- * Parâmetros > Parâmetros do sistema: parâmetros do desktop usados pelas telas do SAX Web que valem para a
+ * Parâmetros > Parâmetros do sistema: parâmetros do desktop usados pelas telas do Maestria ERP que valem para a
  * aplicação inteira, por assunto, com a explicação de cada um (os por empresa ficam em Empresas > Parâmetros da
  * empresa, aba Regras das telas). Os valores são os mesmos do SAX desktop.
  * Dados e gravação: API /parametros_sistema (076.01).

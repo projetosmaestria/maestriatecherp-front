@@ -1,7 +1,7 @@
 import { abrirBusca } from "../modal_busca.js";
 
 /*
- * Busca de grupo compartilhada do SAX Web (modal criado na hora, helpers/modal_busca.js): grupo de produto (cad_pgru,
+ * Busca de grupo compartilhada do Maestria ERP (modal criado na hora, helpers/modal_busca.js): grupo de produto (cad_pgru,
  * GET /grupo/) e grupo de serviço (cad_sgru, GET /grupo_servico/). Usada pelos itens sem cadastro da solicitação e da
  * cotação de compra e pelo cadastro rápido da cotação; uma mudança aqui vale em todas.
  *

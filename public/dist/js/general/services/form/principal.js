@@ -86,7 +86,7 @@ async function salvar(modo) {
     }
     if (modo === "edit" && registro && Math.abs((Number(String(d.custo_medio).replace(/\./g, "").replace(",", ".")) || 0) - registro.custo_medio) > 1e-7 && registro.uso.produtos) {
         const ok = await Swal.fire({ icon: "question", title: "Alterar o custo médio?", html: `O serviço está na estrutura de <b>${registro.uso.produtos.toLocaleString("pt-BR")}</b> produto(s). O custo médio deles (e os preços que dependem dele) será recalculado.`,
-            showCancelButton: true, confirmButtonText: "Gravar e recalcular", cancelButtonText: "Revisar", confirmButtonColor: "#375265" });
+            showCancelButton: true, confirmButtonText: "Gravar e recalcular", cancelButtonText: "Revisar", confirmButtonColor: "#1e1d3f" });
         if (!ok.isConfirmed) return;
     }
     const $b = $("#btn_salvar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Gravando...');

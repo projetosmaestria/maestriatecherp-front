@@ -110,7 +110,7 @@
         const cartao = document.querySelector('.login-cartao');
         const tela = document.querySelector('.login');
         const suave = !reduzirMovimento();
-        // O título só entra na animação quando muda (ex.: "Acesso restrito" -> "Bem-vindo ao SAX Web")
+        // O título só entra na animação quando muda (ex.: "Acesso restrito" -> "Bem-vindo ao Maestria ERP")
         const tituloAtual = cartao.querySelector('h1')?.textContent.trim();
         const tituloNovo = nova.cartao.querySelector('h1')?.textContent.trim();
         const trocaTitulo = tituloAtual !== tituloNovo;

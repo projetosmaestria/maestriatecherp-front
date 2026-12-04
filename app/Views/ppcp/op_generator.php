@@ -233,8 +233,8 @@
 <!-- Estilos Injetados -->
 <style>
     :root {
-        --primary: #375265;
-        --primary-light: #758da6;
+        --primary: #1e1d3f;
+        --primary-light: #06afa8;
         --success: #28a745;
         --info: #17a2b8;
         --warning: #ffc107;
@@ -267,7 +267,7 @@
         background-color: var(--primary);
         color: #fff;
         border-color: var(--primary);
-        box-shadow: 0 0 0 3px rgba(55, 82, 101, 0.25);
+        box-shadow: 0 0 0 3px rgba(30, 29, 63, 0.25);
     }
     
     .step-circle.completed {
@@ -327,7 +327,7 @@
     }
     
     .product-row:hover {
-        background-color: rgba(55, 82, 101, 0.04) !important;
+        background-color: rgba(30, 29, 63, 0.04) !important;
     }
 
     /* Cores dos níveis da hierarquia na TreeTable (Paleta Elegante) */

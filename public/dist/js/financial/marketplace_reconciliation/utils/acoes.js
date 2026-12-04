@@ -14,7 +14,7 @@ import { escapar, moeda, valor, dataBr, dataHoraBr, avisarErro } from "./comum.j
 const semPermissao = (acao) => {
     const aviso = avisoPermissao(acao);
     if (!aviso) return false;
-    Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+    Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
     return true;
 };
 const contaOuAviso = (ctx) => {
@@ -60,7 +60,7 @@ export function importarArquivo(ctx) {
         const corpo = { nome: arquivo.name, conteudo: await lerBase64(arquivo) };
         let r = await api_requisicao("POST", url(conta, "/importar"), corpo);
         if (r.status === 409 && r.dados && r.dados.detalhes && r.dados.detalhes.codigo === "outra_conta") {
-            const ok = await Swal.fire({ icon: "warning", title: "Arquivo de outra conta?", text: r.mensagem, showCancelButton: true, confirmButtonText: "Importar mesmo assim", cancelButtonText: "Cancelar", confirmButtonColor: "#375265" });
+            const ok = await Swal.fire({ icon: "warning", title: "Arquivo de outra conta?", text: r.mensagem, showCancelButton: true, confirmButtonText: "Importar mesmo assim", cancelButtonText: "Cancelar", confirmButtonColor: "#1e1d3f" });
             if (!ok.isConfirmed) return;
             r = await api_requisicao("POST", url(conta, "/importar"), { ...corpo, confirmar_outra_conta: true });
         }
@@ -81,7 +81,7 @@ export function importarArquivo(ctx) {
                 <div>Saldo inicial ${c.saldoInicial === null ? "—" : moeda(c.saldoInicial)} + créditos ${moeda(c.creditos)} − débitos ${moeda(c.debitos)} = ${c.calculado === null ? "—" : moeda(c.calculado)}</div>
                 <div>Saldo final do arquivo ${c.saldoFinal === null ? "—" : moeda(c.saldoFinal)}: ${conf}</div>
                 ${temAvisos ? `<div class="alert alert-warning mt-2 mb-0 py-2"><strong><i class="fas fa-exclamation-triangle mr-1"></i>Avisos da importação:</strong><ul class="mt-1 mb-0 pl-3">${avisos.map((a) => `<li>${escapar(a)}</li>`).join("")}</ul></div>` : ""}</div>`,
-            confirmButtonColor: "#375265", confirmButtonText: "Ver as vendas",
+            confirmButtonColor: "#1e1d3f", confirmButtonText: "Ver as vendas",
         });
         if (d.periodo.inicio) $("#filtro_data_inicial").val(d.periodo.inicio.slice(0, 10));
         if (d.periodo.fim) $("#filtro_data_final").val(d.periodo.fim.slice(0, 10));
@@ -98,13 +98,13 @@ export async function baixar(ctx, chaves) {
     const vendas = chaves.map((c) => ctx.venda(c)).filter(Boolean);
     const pend = vendas.filter((v) => (v.pendencias || []).length);
     if (pend.length) {
-        return Swal.fire({ icon: "warning", title: "Complete os parâmetros", html: `Antes de baixar, preencha em <strong>Contas e parâmetros</strong>:<ul class="text-left small mt-2 mb-0">${[...new Set(pend.flatMap((v) => v.pendencias))].map((p) => `<li>${escapar(p)}</li>`).join("")}</ul>`, confirmButtonColor: "#758da6" });
+        return Swal.fire({ icon: "warning", title: "Complete os parâmetros", html: `Antes de baixar, preencha em <strong>Contas e parâmetros</strong>:<ul class="text-left small mt-2 mb-0">${[...new Set(pend.flatMap((v) => v.pendencias))].map((p) => `<li>${escapar(p)}</li>`).join("")}</ul>`, confirmButtonColor: "#06afa8" });
     }
     const total = vendas.reduce((s, v) => s + v.valor_titulo, 0);
     const despesas = vendas.reduce((s, v) => s + v.total_despesas, 0);
     const liquido = vendas.reduce((s, v) => s + v.liquido, 0);
     const ok = await Swal.fire({
-        icon: "question", title: `Baixar ${vendas.length} venda(s)?`, confirmButtonText: "Baixar", cancelButtonText: "Cancelar", showCancelButton: true, confirmButtonColor: "#375265",
+        icon: "question", title: `Baixar ${vendas.length} venda(s)?`, confirmButtonText: "Baixar", cancelButtonText: "Cancelar", showCancelButton: true, confirmButtonColor: "#1e1d3f",
         html: `<div class="text-left small">
             <div class="d-flex justify-content-between"><span>Títulos a receber baixados (bruto + desconto)</span><strong>${moeda(total)}</strong></div>
             <div class="d-flex justify-content-between"><span>Tarifas, frete e parcelamento (títulos a pagar já pagos)</span><strong>−${moeda(despesas)}</strong></div>
@@ -240,8 +240,8 @@ export async function ignorar(ctx, chaves) {
     const r1 = await Swal.fire({
         icon: "question", title: tratada ? "Marcar como tratada" : `Ignorar ${vendas.length} venda(s)/movimento(s)`,
         html: `<p class="small text-left mb-2">${vendas.slice(0, 8).map((v) => escapar(nomeVenda(v))).join("<br>")}${vendas.length > 8 ? `<br>… e mais ${vendas.length - 8}` : ""}</p><p class="small text-left mb-0">Nada é lançado. Fica fora das pendências até você voltar a considerar.</p>`,
-        input: "text", inputLabel: "Motivo", inputValue: tratada ? "Devolução tratada no SAX" : "", inputPlaceholder: "Ex.: baixada no desktop, devolução tratada no SAX",
-        showCancelButton: true, confirmButtonText: tratada ? "Marcar" : "Ignorar", cancelButtonText: "Cancelar", confirmButtonColor: "#375265",
+        input: "text", inputLabel: "Motivo", inputValue: tratada ? "Devolução tratada no Maestria ERP" : "", inputPlaceholder: "Ex.: baixada no desktop, devolução tratada no Maestria ERP",
+        showCancelButton: true, confirmButtonText: tratada ? "Marcar" : "Ignorar", cancelButtonText: "Cancelar", confirmButtonColor: "#1e1d3f",
         inputValidator: (v) => (String(v || "").trim().length < 3 ? "Informe o motivo." : undefined),
     });
     if (!r1.isConfirmed) return;
@@ -268,7 +268,7 @@ export async function aceitarDiferenca(ctx, v, aceitar) {
     if (!conta) return;
     if (aceitar) {
         const ok = await Swal.fire({
-            icon: "question", title: "Aceitar a diferença?", showCancelButton: true, confirmButtonText: "Aceitar", cancelButtonText: "Cancelar", confirmButtonColor: "#375265",
+            icon: "question", title: "Aceitar a diferença?", showCancelButton: true, confirmButtonText: "Aceitar", cancelButtonText: "Cancelar", confirmButtonColor: "#1e1d3f",
             html: `<p class="small text-left mb-0">O título do ${escapar(nomeVenda(v))} será baixado pelo valor do Mercado Livre (${moeda(v.valor_titulo)}): a diferença de <strong>${moeda(Math.abs(v.diferenca))}</strong> entra como <strong>${v.diferenca > 0 ? "acréscimo" : "desconto"}</strong> no título. Depois, baixe a venda.</p>`,
         });
         if (!ok.isConfirmed) return;

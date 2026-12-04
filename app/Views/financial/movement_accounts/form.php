@@ -235,7 +235,7 @@ $titulo = ['create' => 'Nova conta movimento', 'edit' => 'Editar conta movimento
                     </div>
                     <div id="secao_contabilidade" class="collapse">
                         <div class="card-body pb-1">
-                            <p class="ajuda mb-3">Usado pela integração contábil do SAX desktop (lote contábil): a conta contábil recebe o débito ou o crédito nas baixas de recebimentos e pagamentos desta conta. Deixe em branco se a empresa não usa a contabilidade do SAX.</p>
+                            <p class="ajuda mb-3">Usado pela integração contábil do SAX desktop (lote contábil): a conta contábil recebe o débito ou o crédito nas baixas de recebimentos e pagamentos desta conta. Deixe em branco se a empresa não usa a contabilidade do Maestria ERP.</p>
                             <div class="row">
                                 <div class="col-12"><?= $buscaVinculo('conta_contabil_id', 'Conta contábil', 'conta contábil', false, 'Conta do plano de contas contábil (só contas analíticas ativas).') ?></div>
                                 <div class="col-12 col-md-6"><?= $buscaVinculo('historico_recebimento_id', 'Histórico padrão no recebimento', 'histórico do recebimento') ?></div>
@@ -281,7 +281,7 @@ $titulo = ['create' => 'Nova conta movimento', 'edit' => 'Editar conta movimento
                             <h3 class="h6 font-weight-bold mb-2 mt-2">Outras integrações</h3>
                             <div class="row">
                                 <div class="col-12 col-md-6"><?= $interruptor('tef', 'TEF', 'Conta usada nos pagamentos com cartão por TEF no PDV do SAX desktop.') ?></div>
-                                <div class="col-12 col-md-6"><?= $interruptor('gerar_bi', 'Gerar BI', 'Marca a conta para os indicadores (BI) do SAX, como no cadastro do desktop.') ?></div>
+                                <div class="col-12 col-md-6"><?= $interruptor('gerar_bi', 'Gerar BI', 'Marca a conta para os indicadores (BI) do Maestria ERP, como no cadastro do desktop.') ?></div>
                                 <div class="col-12 col-md-4">
                                     <div class="form-group">
                                         <label for="nextop_id">ID na Nextop</label>
@@ -301,7 +301,7 @@ $titulo = ['create' => 'Nova conta movimento', 'edit' => 'Editar conta movimento
                     </div>
                 </div>
 
-                <!-- Conciliadora (XKEY Conciliação): contas da baixa dos cartões e cartões integrados -->
+                <!-- Conciliadora (MaestriaTech Conciliação): contas da baixa dos cartões e cartões integrados -->
                 <div class="card" id="card_conciliadora">
                     <div class="card-header">
                         <a data-toggle="collapse" href="#secao_conciliadora" role="button" aria-expanded="false" aria-controls="secao_conciliadora">

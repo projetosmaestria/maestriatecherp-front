@@ -138,7 +138,7 @@ function horaLiberada(iso) {
     return `em ${quando.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit" })} às ${hora}`;
 }
 
-/** Saldos (banco x conciliado no SAX) e Open Finance da conta escolhida. */
+/** Saldos (banco x conciliado no Maestria ERP) e Open Finance da conta escolhida. */
 function desenharBarra(resposta) {
     const s = resposta && resposta.saldos;
     const c = contaAtual();
@@ -148,7 +148,7 @@ function desenharBarra(resposta) {
         const classe = dif === null ? "" : Math.abs(dif) < 0.005 ? "boa" : "ruim";
         $("#barra_saldos").html(`
             <span>Saldo do banco${s.data_banco ? ` em ${dataBr(s.data_banco)}` : ""}: <strong>${s.banco === null ? "—" : moeda(s.banco)}</strong></span>
-            <span>Conciliado no SAX${s.data_referencia ? ` até ${dataBr(s.data_referencia)}` : ""}: <strong>${moeda(s.conciliado_sax)}</strong></span>
+            <span>Conciliado no Maestria ERP${s.data_referencia ? ` até ${dataBr(s.data_referencia)}` : ""}: <strong>${moeda(s.conciliado_sax)}</strong></span>
             <span class="conc-diferenca ${classe}">Diferença: <strong>${dif === null ? "—" : moeda(dif)}</strong> ${classe === "ruim" ? '<i class="fas fa-exclamation-triangle text-warning" title="Ainda há linhas do extrato sem conciliar ou lançamentos conciliados que não estão no banco"></i>' : classe === "boa" ? '<i class="fas fa-check-circle text-success"></i>' : ""}</span>
             ${Math.abs(s.divergencia_gravado || 0) >= 0.01 ? `<span class="small text-muted" title="O saldo conciliado gravado na conta (usado pelo desktop) difere da soma dos lançamentos conciliados. A correção dessa conta é feita à parte."><i class="fas fa-info-circle"></i> saldo conciliado gravado na conta difere da soma em ${moeda(s.divergencia_gravado)}</span>` : ""}`);
     }
@@ -165,7 +165,7 @@ function desenharBarra(resposta) {
     const venc = c.of_consentimento_ate;
     const vencendo = venc && venc <= somaDias(hoje(), 15);
     $("#barra_open_finance").html(`${sit}Open Finance: ${c.of_ultima_sinc ? `sincronizado em ${dataBr(c.of_ultima_sinc)}` : "ainda não sincronizado"}${c.of_mensagem ? ` · ${escapar(c.of_mensagem)}` : ""}${venc ? ` · <span class="${vencendo ? "text-danger font-weight-bold" : ""}">consentimento até ${dataBr(venc)}</span>` : ""}`
-        + (proxima ? ` · <span class="text-muted" title="O SAX Web busca o extrato no banco automaticamente às 04:00, 10:00 e 14:00. O botão Sincronizar traz o que a última busca automática gravou."><i class="fas fa-clock mr-1"></i>próxima sincronização automática ${proxima}</span>` : ""));
+        + (proxima ? ` · <span class="text-muted" title="O Maestria ERP busca o extrato no banco automaticamente às 04:00, 10:00 e 14:00. O botão Sincronizar traz o que a última busca automática gravou."><i class="fas fa-clock mr-1"></i>próxima sincronização automática ${proxima}</span>` : ""));
 }
 
 export async function carregarContas(selecionada) {

@@ -20,7 +20,7 @@
     background: #6c757d;
 }
 .af-classe-A { background: #1e8e3e; }
-.af-classe-B { background: #1d6fb8; }
+.af-classe-B { background: #06918b; }
 .af-classe-C { background: #f2c94c; color: #3d2f00; }
 .af-classe-D { background: #c62828; }
 .af-classe-O { background: #e9ecef; color: #495057; border: 1px solid #ced4da; font-weight: 500; }
@@ -29,9 +29,9 @@
 /* Nota de 0 a 100 com barrinha */
 .af-nota { display: inline-flex; flex-direction: column; align-items: flex-end; min-width: 3.6rem; gap: 3px; }
 .af-nota-barra { width: 3.6rem; height: 4px; border-radius: 2px; background: #e9ecef; overflow: hidden; }
-.af-nota-barra > span { display: block; height: 100%; border-radius: 2px; background: #1d6fb8; }
+.af-nota-barra > span { display: block; height: 100%; border-radius: 2px; background: #06918b; }
 .af-nota-barra.af-cor-A > span { background: #1e8e3e; }
-.af-nota-barra.af-cor-B > span { background: #1d6fb8; }
+.af-nota-barra.af-cor-B > span { background: #06918b; }
 .af-nota-barra.af-cor-C > span { background: #d4a514; }
 .af-nota-barra.af-cor-D > span { background: #c62828; }
 
@@ -58,7 +58,7 @@
 .af-calculo tfoot td { font-weight: 600; border-top: 2px solid #cfd8e2; border-bottom: 0; }
 .af-evolucao { display: flex; align-items: flex-end; gap: 4px; height: 110px; padding-top: 14px; }
 .af-evolucao .af-mes { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
-.af-evolucao .af-coluna { width: 100%; max-width: 26px; border-radius: 3px 3px 0 0; background: #1d6fb8; position: relative; min-height: 2px; }
+.af-evolucao .af-coluna { width: 100%; max-width: 26px; border-radius: 3px 3px 0 0; background: #06918b; position: relative; min-height: 2px; }
 .af-evolucao .af-coluna.af-cor-A { background: #1e8e3e; }
 .af-evolucao .af-coluna.af-cor-C { background: #d4a514; }
 .af-evolucao .af-coluna.af-cor-D { background: #c62828; }

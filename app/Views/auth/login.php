@@ -3,17 +3,17 @@
 <?php
 /**
  * Tela de login (Auth::index). Passos, conforme a situação:
- *   0. várias empresas, jeito de entrar "conta Xkey" (o padrão; login_modo()): e-mail e senha da Xkey (POST auth/xkey), que
+ *   0. várias empresas, jeito de entrar "conta MaestriaTech" (o padrão; login_modo()): e-mail e senha da MaestriaTech (POST auth/xkey), que
  *      entra com o colaborador vinculado (cad_vend.XKEY_USUARIO_ID); com várias empresas, a escolha (POST auth/xkey/empresa).
  *      "Acesso por usuário e senha" (GET auth/usuario_senha) leva ao passo 1 (só durante este login: a tela nova e o
- *      logout voltam para a conta Xkey);
+ *      logout voltam para a conta MaestriaTech);
  *   1. várias empresas sem empresa guardada: CNPJ (POST auth/empresa), com o botão "Acesso restrito" (GET auth/restrito);
- *   1a. Acesso restrito sem CNPJ: e-mail e senha da Xkey (POST auth/restrito) e depois a escolha da empresa, com
+ *   1a. Acesso restrito sem CNPJ: e-mail e senha da MaestriaTech (POST auth/restrito) e depois a escolha da empresa, com
  *       busca pelo nome (POST auth/restrito/empresa, que entra como o Acesso restrito com CNPJ);
  *   2. troca obrigatória da senha (vencida ou primeiro acesso): POST auth/trocar_senha;
  *   3. usuário e senha (POST auth/check), com "Acesso restrito" (modo=admin) e "Trocar empresa".
- * O painel lateral (só no desktop) mostra a divulgação da XKEY (App\Libraries\BannerXkey, o mesmo banner da tela
- * inicial) ou, sem banner, uma apresentação do SAX Web.
+ * O painel lateral (só no desktop) mostra a divulgação da MaestriaTech (App\Libraries\BannerXkey, o mesmo banner da tela
+ * inicial) ou, sem banner, uma apresentação do Maestria ERP.
  */
 $validacao = session()->getFlashdata('validation');
 $erro = session()->getFlashdata('error');
@@ -24,13 +24,13 @@ $passoXkey = $etapaRestrito === '' && $etapaXkey === '' && !empty($multi_empresa
 $passoCnpj = $etapaRestrito === '' && $etapaXkey === '' && !$passoXkey && !empty($multi_empresa) && empty($empresa);
 $troca = ($passoCnpj || $passoXkey || $etapaXkey !== '' || $etapaRestrito !== '') ? null : session()->get('troca_senha');
 $banner = \App\Libraries\BannerXkey::atual();
-$whatsapp = 'https://api.whatsapp.com/send?phone=554431234653';
+$whatsapp = 'https://api.whatsapp.com/send?phone=5543996696667';
 ?>
 <div class="login<?= $etapaRestrito !== '' ? ' modo-restrito' : '' ?>">
 
     <aside class="login-lado<?= $banner && !$banner['escuro'] ? ' login-lado-claro' : '' ?>"
-           style="--lado-cor: <?= esc($banner['cor'] ?? '#375265', 'attr') ?>" aria-label="Divulgação XKEY">
-        <img class="login-lado-logo" src="<?= base_url('imgs/xkey-01.png') ?>" alt="XKEY Soluções em Tecnologia da Informação">
+           style="--lado-cor: <?= esc($banner['cor'] ?? '#1e1d3f', 'attr') ?>" aria-label="Divulgação MaestriaTech">
+        <img class="login-lado-logo" src="<?= base_url('imgs/maestriatech-logo.png') ?>" alt="MaestriaTech">
         <div class="login-lado-conteudo">
             <?php if ($banner): ?>
                 <?php if ($banner['selo'] !== ''): ?><span class="login-lado-selo"><?= esc($banner['selo']) ?></span><?php endif ?>
@@ -47,27 +47,26 @@ $whatsapp = 'https://api.whatsapp.com/send?phone=554431234653';
                     </a>
                 <?php endif ?>
             <?php else: ?>
-                <span class="login-lado-selo">SAX Web</span>
+                <span class="login-lado-selo">Maestria ERP</span>
                 <h2>A gestão da sua empresa, de onde você estiver</h2>
                 <ul class="login-lado-lista">
                     <li><i class="fas fa-chart-line" aria-hidden="true"></i>Vendas, compras, financeiro e produção no navegador</li>
                     <li><i class="fas fa-key" aria-hidden="true"></i>A mesma senha do SAX desktop e do aplicativo</li>
-                    <li><i class="fas fa-headset" aria-hidden="true"></i>Suporte da equipe XKEY quando precisar</li>
+                    <li><i class="fas fa-headset" aria-hidden="true"></i>Suporte da equipe MaestriaTech quando precisar</li>
                 </ul>
             <?php endif ?>
         </div>
         <address class="login-lado-contato">
-            Av. Carneiro Leão, 294 - Sala 302 - Zona 01 · Maringá/PR · CEP 87014-010<br>
-            Tel. (44) 3026-0038 · <a href="https://www.xkeysti.com.br" target="_blank" rel="noopener">www.xkeysti.com.br</a> ·
-            <a href="mailto:contato@xkeysti.com.br">contato@xkeysti.com.br</a>
+            Tel. (43) 99669-6667 · <a href="https://maestriatech.com.br/" target="_blank" rel="noopener">maestriatech.com.br</a> ·
+            <a href="mailto:contato@maestriatech.com.br">contato@maestriatech.com.br</a>
         </address>
     </aside>
 
     <main class="login-principal">
         <header class="login-topo">
-            <img class="login-topo-logo" src="<?= base_url('imgs/xkey-01.png') ?>" alt="XKEY">
+            <img class="login-topo-logo" src="<?= base_url('imgs/maestriatech-logo.png') ?>" alt="MaestriaTech">
             <nav class="login-atalhos" aria-label="Ajuda">
-                <a href="https://www.xkeysti.com.br/wiki/" target="_blank" rel="noopener" title="Ajuda / Wiki (abre em outra aba)">
+                <a href="https://maestriatech.com.br/" target="_blank" rel="noopener" title="Ajuda (abre em outra aba)">
                     <i class="fas fa-question-circle" aria-hidden="true"></i>Ajuda
                 </a>
                 <a href="<?= $whatsapp ?>" target="_blank" rel="noopener" title="Suporte técnico pelo WhatsApp (abre em outra aba)">
@@ -79,7 +78,7 @@ $whatsapp = 'https://api.whatsapp.com/send?phone=554431234653';
         <section class="login-cartao" aria-labelledby="headForm">
 
             <?php if ($etapaRestrito === 'empresa') : ?>
-                <!-- Acesso restrito sem CNPJ, login conferido na Xkey: escolha da empresa (busca pelo nome ou CNPJ) -->
+                <!-- Acesso restrito sem CNPJ, login conferido na MaestriaTech: escolha da empresa (busca pelo nome ou CNPJ) -->
                 <h1 id="headForm">Escolha a empresa</h1>
                 <p class="login-subtitulo" id="subtituloEscolha">Acesso restrito como <strong><?= esc($restrito['usuario']) ?></strong>. Em qual empresa você quer entrar?</p>
 
@@ -240,16 +239,16 @@ $whatsapp = 'https://api.whatsapp.com/send?phone=554431234653';
                             <button type="button" class="mostrar-senha" data-mostrar-senha="confirmacao" aria-label="Mostrar senha" aria-pressed="false" title="Mostrar senha"><i class="far fa-eye" aria-hidden="true"></i></button>
                         </div>
                     </div>
-                    <p class="ajuda" id="regraSenha"><?= !empty($troca['forte']) ? 'Use 8 ou mais caracteres, com pelo menos 1 número e 1 caractere especial (por exemplo ! @ # $ %).' : 'A senha não pode ficar em branco.' ?> A senha nova vale no SAX Web, no aplicativo e no SAX desktop.</p>
+                    <p class="ajuda" id="regraSenha"><?= !empty($troca['forte']) ? 'Use 8 ou mais caracteres, com pelo menos 1 número e 1 caractere especial (por exemplo ! @ # $ %).' : 'A senha não pode ficar em branco.' ?> A senha nova vale no Maestria ERP, no aplicativo e no SAX desktop.</p>
                     <button type="submit" class="botao botao-principal">Gravar senha</button>
                     <button type="submit" name="cancelar" value="1" class="botao botao-secundario" formnovalidate>Voltar ao login</button>
                 </form>
 
             <?php else : ?>
-                <h1 id="headForm" data-normal="Bem-vindo ao SAX Web" data-restrito="Acesso restrito">Bem-vindo ao SAX Web</h1>
+                <h1 id="headForm" data-normal="Bem-vindo ao Maestria ERP" data-restrito="Acesso restrito">Bem-vindo ao Maestria ERP</h1>
                 <p class="login-subtitulo" id="subtituloLogin"
                    data-normal="Informe seus dados de acesso para entrar."
-                   data-restrito="Acesso da equipe XKEY: entre com o seu e-mail e senha.">Informe seus dados de acesso para entrar.</p>
+                   data-restrito="Acesso da equipe MaestriaTech: entre com o e-mail e a senha do app.maestriatech.com.br (grupo admin).">Informe seus dados de acesso para entrar.</p>
 
                 <?php if (!empty($erro)) : ?>
                     <div class="aviso <?= $saiu ? 'aviso-info' : 'aviso-erro' ?>" role="alert">
@@ -307,32 +306,32 @@ $whatsapp = 'https://api.whatsapp.com/send?phone=554431234653';
                         <i class="fas fa-lock" aria-hidden="true"></i><span>Acesso restrito</span>
                     </button>
                     <?php if (!empty($multi_empresa)) : ?>
-                        <a class="botao botao-secundario" href="<?= base_url('auth/conta_xkey') ?>" title="Entrar com o e-mail e a senha da sua conta Xkey">
-                            <i class="fas fa-envelope" aria-hidden="true"></i><span>Entrar com a conta Xkey</span>
+                        <a class="botao botao-secundario" href="<?= base_url('auth/conta_xkey') ?>" title="Entrar com o e-mail e a senha da sua conta MaestriaTech">
+                            <i class="fas fa-envelope" aria-hidden="true"></i><span>Entrar com a conta MaestriaTech</span>
                         </a>
                     <?php endif ?>
                 </form>
 
                 <details class="esqueci">
                     <summary>Esqueci minha senha</summary>
-                    <p>A senha do SAX Web é a mesma do SAX desktop e do aplicativo. Peça ao supervisor ou ao responsável pelo SAX
+                    <p>A senha do Maestria ERP é a mesma do SAX desktop e do aplicativo. Peça ao supervisor ou ao responsável pelo Maestria ERP
                         na sua empresa para redefinir a sua senha: com a senha em branco, no próximo acesso o sistema pede para você
-                        criar uma nova. Se precisar, <a href="<?= $whatsapp ?>" target="_blank" rel="noopener">fale com o suporte XKEY</a>.</p>
+                        criar uma nova. Se precisar, <a href="<?= $whatsapp ?>" target="_blank" rel="noopener">fale com o suporte MaestriaTech</a>.</p>
                 </details>
             <?php endif; ?>
         </section>
 
         <?php if ($passoCnpj || $passoXkey || $etapaRestrito !== '') : ?>
             <!-- Modelos para entrar e sair do Acesso restrito sem esperar o servidor (login.js, trocarCartao); a volta
-                 mostra o primeiro passo do jeito de entrar deste navegador (conta Xkey ou CNPJ) -->
+                 mostra o primeiro passo do jeito de entrar deste navegador (conta MaestriaTech ou CNPJ) -->
             <template id="modeloRestrito"><?= view('auth/partes/restrito_login', ['erro' => null]) ?></template>
             <template id="modeloCnpj"><?= ($modo_login ?? 'xkey') === 'xkey' ? view('auth/partes/xkey_login', ['erro' => null]) : view('auth/partes/cnpj', ['erro' => null]) ?></template>
         <?php endif; ?>
 
         <footer class="login-rodape">
-            <span>Tel. (44) 3026-0038 · Maringá/PR</span>
-            <a href="https://www.xkeysti.com.br" target="_blank" rel="noopener">www.xkeysti.com.br</a>
-            <a href="mailto:contato@xkeysti.com.br">contato@xkeysti.com.br</a>
+            <span>Tel. (43) 99669-6667</span>
+            <a href="https://maestriatech.com.br/" target="_blank" rel="noopener">maestriatech.com.br</a>
+            <a href="mailto:contato@maestriatech.com.br">contato@maestriatech.com.br</a>
         </footer>
     </main>
 </div>

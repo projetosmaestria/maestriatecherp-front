@@ -303,7 +303,7 @@ async function salvar(modo) {
         const ok = await Swal.fire({
             icon: "question", title: "Compra acima do limite",
             html: `<ul class="text-left">${simulacao.avisos.filter((a) => /limite/.test(a)).map((a) => `<li>${escapar(a)}</li>`).join("")}</ul><p class="mb-0">Este cartão só avisa. Gravar mesmo assim?</p>`,
-            showCancelButton: true, confirmButtonText: "Gravar", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+            showCancelButton: true, confirmButtonText: "Gravar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f",
         });
         if (!ok.isConfirmed) return;
     }

@@ -17,7 +17,7 @@ class Auth extends BaseController
         $this->curl = \Config\Services::curlrequest(curl_opts());
     }
 
-    /** Sessão do "Acesso restrito" sem CNPJ: ['etapa' => 'login'] ou, conferido na Xkey, a escolha da empresa */
+    /** Sessão do "Acesso restrito" sem CNPJ: ['etapa' => 'login'] ou, conferido na MaestriaTech, a escolha da empresa */
     private const RESTRITO_SESSAO = 'acesso_restrito';
     /** Chave da senha cifrada guardada só no navegador: a sessão sozinha não abre a senha */
     private const RESTRITO_COOKIE = 'saxweb_restrito';
@@ -27,7 +27,7 @@ class Auth extends BaseController
     public function index()
     {
         // Com várias empresas na instalação, o login começa pelo CNPJ (guardado no navegador para o próximo login)
-        // ou pelo "Acesso restrito" sem CNPJ (login da Xkey e depois a escolha da empresa)
+        // ou pelo "Acesso restrito" sem CNPJ (login da MaestriaTech e depois a escolha da empresa)
         return view('auth/login', [
             'multi_empresa' => multi_empresa(),
             'empresa' => multi_empresa() ? empresa_salva() : null,
@@ -37,9 +37,9 @@ class Auth extends BaseController
         ]);
     }
 
-    /* ---------- Login pela conta Xkey (primeiro passo do login com várias empresas) ---------- */
+    /* ---------- Login pela conta MaestriaTech (primeiro passo do login com várias empresas) ---------- */
 
-    /** Sessão da escolha da empresa no login pela conta Xkey: ['etapa' => 'empresa', chave, empresas, usuario, expira] */
+    /** Sessão da escolha da empresa no login pela conta MaestriaTech: ['etapa' => 'empresa', chave, empresas, usuario, expira] */
     private const XKEY_SESSAO = 'login_xkey';
     private const XKEY_SEGUNDOS = 600;
 
@@ -66,7 +66,7 @@ class Auth extends BaseController
         return redirect()->to(base_url('auth'));
     }
 
-    /* GET auth/conta_xkey: volta ao login pela conta Xkey (e-mail e senha da Xkey) */
+    /* GET auth/conta_xkey: volta ao login pela conta MaestriaTech (e-mail e senha da MaestriaTech) */
     public function contaXkey()
     {
         session()->remove(self::XKEY_SESSAO);
@@ -76,7 +76,7 @@ class Auth extends BaseController
     }
 
     /*
-     * POST auth/xkey { login, password }: confere o e-mail e a senha da Xkey na API central, que acha o colaborador
+     * POST auth/xkey { login, password }: confere o e-mail e a senha da MaestriaTech na API central, que acha o colaborador
      * vinculado (cad_vend.XKEY_USUARIO_ID). Uma empresa: entra; várias: mostra a escolha; sem vínculo: avisa e oferece
      * o acesso por usuário e senha.
      */
@@ -99,7 +99,7 @@ class Auth extends BaseController
             return redirect()->to(base_url('auth'))->withInput();
         }
         if (!empty($body->sem_vinculo)) {
-            session()->setFlashdata('error', $body->mensagem ?? $body->message ?? 'Seu usuário da Xkey não está vinculado a um colaborador.');
+            session()->setFlashdata('error', $body->mensagem ?? $body->message ?? 'Seu usuário da MaestriaTech não está vinculado a um colaborador.');
             session()->setFlashdata('sem_vinculo', true);
             return redirect()->to(base_url('auth'))->withInput();
         }
@@ -124,7 +124,7 @@ class Auth extends BaseController
         return $this->entrarPelaXkey($body, $this->request->getPost('mobile'));
     }
 
-    /* POST auth/xkey/empresa { cnpj }: entra na empresa escolhida (login pela conta Xkey com várias empresas) */
+    /* POST auth/xkey/empresa { cnpj }: entra na empresa escolhida (login pela conta MaestriaTech com várias empresas) */
     public function xkeyEmpresa()
     {
         $estado = $this->xkeyAtual();
@@ -166,7 +166,7 @@ class Auth extends BaseController
         return $resposta;
     }
 
-    /* GET auth/restrito: "Acesso restrito" na tela do CNPJ — vai para o login da Xkey (e-mail e senha), sem CNPJ */
+    /* GET auth/restrito: "Acesso restrito" na tela do CNPJ — vai para o login da MaestriaTech (e-mail e senha), sem CNPJ */
     public function restrito()
     {
         $this->limparRestrito();
@@ -184,7 +184,7 @@ class Auth extends BaseController
         return redirect()->to(base_url('auth'));
     }
 
-    /* POST auth/restrito: confere o e-mail e a senha na Xkey e mostra a escolha da empresa */
+    /* POST auth/restrito: confere o e-mail e a senha na MaestriaTech e mostra a escolha da empresa */
     public function restritoEntrar()
     {
         if (!multi_empresa()) {
@@ -206,7 +206,7 @@ class Auth extends BaseController
             return redirect()->to(base_url('auth'))->withInput();
         }
         if (!$lista) {
-            session()->setFlashdata('error', 'Nenhuma empresa está habilitada no SAX Web para acesso.');
+            session()->setFlashdata('error', 'Nenhuma empresa está habilitada no Maestria ERP para acesso.');
             return redirect()->to(base_url('auth'))->withInput();
         }
 
@@ -375,7 +375,7 @@ class Auth extends BaseController
         }
     }
 
-    /** Estado do Acesso restrito; a escolha da empresa vencida volta ao login da Xkey */
+    /** Estado do Acesso restrito; a escolha da empresa vencida volta ao login da MaestriaTech */
     private function restritoAtual(): ?array
     {
         $estado = session()->get(self::RESTRITO_SESSAO);
@@ -566,7 +566,7 @@ class Auth extends BaseController
 
     /**
      * Login na API da empresa já guardada (empresa_salva): usuário e senha ou, no "Acesso restrito" (modo admin),
-     * e-mail e senha da Xkey. Grava a sessão e decide a tela de entrada. Usado pelo formulário (check) e pela
+     * e-mail e senha da MaestriaTech. Grava a sessão e decide a tela de entrada. Usado pelo formulário (check) e pela
      * escolha da empresa no Acesso restrito sem CNPJ (restritoEmpresa).
      */
     private function autenticar(string $login, string $senha, string $modo, $mobile, ?object $respostaPronta = null)
@@ -574,7 +574,7 @@ class Auth extends BaseController
         try {
             $client = $this->curl;
 
-            // Login pela conta Xkey: a API central já conferiu e devolveu o token; o resto é igual ao login de sempre
+            // Login pela conta MaestriaTech: a API central já conferiu e devolveu o token; o resto é igual ao login de sempre
             if ($respostaPronta !== null) {
                 $body = $respostaPronta;
             } else {
@@ -626,7 +626,7 @@ class Auth extends BaseController
 
             log_message('debug', 'PERMISSOES LOGIN: ' . print_r($permissoes, true));
 
-            // Login pelo "Acesso restrito" (modo admin, validado na Xkey): acesso total, como supervisor
+            // Login pelo "Acesso restrito" (modo admin, validado na MaestriaTech): acesso total, como supervisor
             $restrito = $modo === 'admin' || !empty($body->usuario->restrito);
             $supervisor = $restrito || eh_supervisor($body->usuario->supervisor ?? 'N') ? 'S' : 'N';
 
@@ -910,7 +910,7 @@ class Auth extends BaseController
     public function logout()
     {
         if (session()->has('logged_in')) {
-            // O CNPJ guardado no navegador continua para o próximo login, que volta a começar pela conta Xkey
+            // O CNPJ guardado no navegador continua para o próximo login, que volta a começar pela conta MaestriaTech
             $array_items = ['logged_in', 'user_data', 'empresa', 'token', 'modulo', 'tamanho_fonte'];
             session()->remove($array_items);
             login_definir_modo('xkey');

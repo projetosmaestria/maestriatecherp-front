@@ -133,7 +133,7 @@ async function confirmarGravacao(previa) {
         showCancelButton: true,
         confirmButtonText: "Gravar",
         cancelButtonText: "Cancelar",
-        confirmButtonColor: "#375265",
+        confirmButtonColor: "#1e1d3f",
     });
     if (!isConfirmed || !previa.repetidos) return isConfirmed;
 
@@ -145,7 +145,7 @@ async function confirmarGravacao(previa) {
         showCancelButton: true,
         confirmButtonText: "Gravar com repetidos",
         cancelButtonText: "Voltar",
-        confirmButtonColor: "#375265",
+        confirmButtonColor: "#1e1d3f",
     });
     return segunda.isConfirmed;
 }

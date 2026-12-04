@@ -93,7 +93,7 @@ export async function finalizarReposicao(r, aoConcluir) {
         showCancelButton: true,
         confirmButtonText: "Finalizar",
         cancelButtonText: "Voltar",
-        confirmButtonColor: "#375265",
+        confirmButtonColor: "#1e1d3f",
     });
     if (!confirmacao.isConfirmed) return;
     const resultado = await api_requisicao("PUT", `/vinculo_prod_ender_requisicao/${encodeURIComponent(r.id)}/finalizar`);
@@ -144,7 +144,7 @@ export async function pedirReposicao({ endereco, aoConcluir }) {
         showCancelButton: true,
         confirmButtonText: "Pedir reposição",
         cancelButtonText: "Cancelar",
-        confirmButtonColor: "#375265",
+        confirmButtonColor: "#1e1d3f",
         focusConfirm: false,
         didOpen: () => document.getElementById("swal_reposicao_produto").focus(),
         preConfirm: () => {

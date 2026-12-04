@@ -30,7 +30,7 @@
     const subtitulo = $("subtituloEscolha");
     const textos = { titulo: titulo ? titulo.textContent : "", subtitulo: subtitulo ? subtitulo.innerHTML : "" };
     const raiz = document.querySelector(".login");
-    const AVISO = "Ao atualizar o banco de dados, todas as empresas cadastradas no SaxWeb ERP serão atualizadas, antes de realizar este "
+    const AVISO = "Ao atualizar o banco de dados, todas as empresas cadastradas no Maestria ERP serão atualizadas, antes de realizar este "
         + "procedimento consulte os desenvolvedores para confirmar que a api interna está atualizada e as externas também.";
     const INTERVALO_MS = 2000;
     // Andamento da atualização (empresas da atualização em curso)
@@ -262,7 +262,7 @@
         $("atbMarcar").hidden = !modoMarcar;
         if (modoMarcar) atualizarMarcarTodas(lista);
         $("atbEmpresas").innerHTML = lista.map((e) => {
-            const info = [e.cnpj, e.externo ? "servidor próprio" : "servidor Xkey", e.prefixo ? `banco ${e.prefixo}` : "", e.servidor || ""].filter(Boolean).map(esc).join(" · ");
+            const info = [e.cnpj, e.externo ? "servidor próprio" : "servidor MaestriaTech", e.prefixo ? `banco ${e.prefixo}` : "", e.servidor || ""].filter(Boolean).map(esc).join(" · ");
             if (!e.marcavel) {
                 const [nome, tipo] = SITUACOES[e.situacao] || [e.situacao, "neutro"];
                 const detalhe = detalheAndamento(e);

@@ -148,7 +148,7 @@ $(async function () {
         if (ids.length) return exportarConfiguracao({ ids });
         const total = tabela.page.info().recordsDisplay;
         if (total > MAX_MODELOS) {
-            return Swal.fire({ icon: "info", title: "Muitos modelos", text: `Os filtros trazem ${total} modelos e o arquivo leva até ${MAX_MODELOS}. Marque na grid os modelos a exportar ou refine os filtros.`, confirmButtonColor: "#375265" });
+            return Swal.fire({ icon: "info", title: "Muitos modelos", text: `Os filtros trazem ${total} modelos e o arquivo leva até ${MAX_MODELOS}. Marque na grid os modelos a exportar ou refine os filtros.`, confirmButtonColor: "#1e1d3f" });
         }
         exportarConfiguracao({ filtros: lerFiltros() });
     });

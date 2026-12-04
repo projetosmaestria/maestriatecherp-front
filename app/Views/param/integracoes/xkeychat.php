@@ -3,8 +3,8 @@
 <?= $this->section('content') ?>
 <?php
 /*
- * Integrações > XKEYchat (WhatsApp oficial da Xkey): acesso por empresa (tabela de integração do SAX desktop), canal,
- * nome do contato, webhook e a cobrança automática pelo SAX Web. Permissões: 1032 (.01 envios, .02 configurar,
+ * Integrações > MaestriaTech Chat (WhatsApp oficial da MaestriaTech): acesso por empresa (tabela de integração do SAX desktop), canal,
+ * nome do contato, webhook e a cobrança automática pelo Maestria ERP. Permissões: 1032 (.01 envios, .02 configurar,
  * .06 cobrança automática) ou 1014/315 para a configuração. A API confere de novo.
  */
 ?>
@@ -12,13 +12,13 @@
     <div class="container-fluid">
         <div class="tela-cabecalho">
             <div>
-                <h1>XKEYchat</h1>
-                <small class="text-muted">WhatsApp oficial da Xkey: cobranças, boletos, pedidos, links de pagamento e mensagens aos clientes.</small>
+                <h1>MaestriaTech Chat</h1>
+                <small class="text-muted">WhatsApp oficial da MaestriaTech: cobranças, boletos, pedidos, links de pagamento e mensagens aos clientes.</small>
             </div>
             <div class="tela-acoes align-items-center">
-                <?= botao_ajuda('saxweb-integracao-xkeychat', 'a integração com o XKEYchat') ?>
+                <?= botao_ajuda('saxweb-integracao-xkeychat', 'a integração com o MaestriaTech Chat') ?>
                 <a href="<?= base_url('param/integracoes/xkeychat/envios') ?>" class="btn btn-outline-secondary" <?= $bloqueio_envios ?>><i class="fas fa-paper-plane mr-1"></i> Envios</a>
-                <a href="<?= base_url('param/integracoes/pendencias?api=XKEYCHAT') ?>" class="btn btn-outline-secondary"><i class="fas fa-stream mr-1"></i> Pendências de integração</a>
+                <a href="<?= base_url('param/integracoes/pendencias?api=MaestriaTech Chat') ?>" class="btn btn-outline-secondary"><i class="fas fa-stream mr-1"></i> Pendências de integração</a>
             </div>
         </div>
     </div>
@@ -31,8 +31,8 @@
         <div id="xk_sem_empresa" class="card d-none">
             <div class="card-body text-center py-5">
                 <i class="fas fa-store fa-2x mb-3 text-muted" style="opacity:.5"></i>
-                <h5 class="font-weight-bold" id="sem_empresa_titulo">O XKEYchat não está ativado</h5>
-                <p class="text-muted mb-3" id="sem_empresa_texto">Ative o XKEYchat na Loja de integrações para configurá-lo aqui.</p>
+                <h5 class="font-weight-bold" id="sem_empresa_titulo">O MaestriaTech Chat não está ativado</h5>
+                <p class="text-muted mb-3" id="sem_empresa_texto">Ative o MaestriaTech Chat na Loja de integrações para configurá-lo aqui.</p>
                 <a href="<?= base_url('param/integracoes/loja') ?>" class="btn btn-primary" id="sem_empresa_loja"><i class="fas fa-store mr-1"></i> Abrir a loja de integrações</a>
             </div>
         </div>
@@ -50,7 +50,7 @@
                         <div class="col-lg-4 col-12 form-group">
                             <label for="xk_empresa">Empresa</label>
                             <select id="xk_empresa" class="form-control"></select>
-                            <p class="ajuda mb-0">Cada empresa tem a sua conta do XKEYchat. As mensagens de um documento (título, nota, pedido) saem pela empresa dele.</p>
+                            <p class="ajuda mb-0">Cada empresa tem a sua conta do MaestriaTech Chat. As mensagens de um documento (título, nota, pedido) saem pela empresa dele.</p>
                         </div>
                         <div class="col-lg-8 col-12 form-group">
                             <label class="d-block" for="xk_ativo">Integração ligada</label>
@@ -72,13 +72,13 @@
             </div>
 
             <div class="card">
-                <div class="card-header"><h3 class="card-title mb-0">Acesso ao XKEYchat</h3></div>
+                <div class="card-header"><h3 class="card-title mb-0">Acesso ao MaestriaTech Chat</h3></div>
                 <div class="card-body">
                     <div class="row">
                         <div class="col-lg-6 col-12 form-group">
                             <label for="xk_url">Endereço da API</label>
                             <input type="url" class="form-control campo-xk" id="xk_url" maxlength="300" placeholder="https://api.painel.xkeysti.com.br">
-                            <p class="ajuda mb-0">Informado pela Xkey. Em branco, vale o endereço padrão.</p>
+                            <p class="ajuda mb-0">Informado pela MaestriaTech. Em branco, vale o endereço padrão.</p>
                         </div>
                         <div class="col-lg-6 col-12 form-group">
                             <label for="xk_token">Token de acesso</label>
@@ -97,10 +97,10 @@
                         <div class="col-lg-5 col-12 form-group">
                             <label for="xk_canal">Canal padrão (número que envia)</label>
                             <select id="xk_canal" class="form-control campo-xk"><option value="">Canal padrão da conta</option></select>
-                            <p class="ajuda mb-0">Os modelos de carta podem ter um canal próprio. A lista vem do XKEYchat.</p>
+                            <p class="ajuda mb-0">Os modelos de carta podem ter um canal próprio. A lista vem do MaestriaTech Chat.</p>
                         </div>
                         <div class="col-lg-7 col-12 form-group">
-                            <label for="xk_nome_contato">Nome do contato no XKEYchat</label>
+                            <label for="xk_nome_contato">Nome do contato no MaestriaTech Chat</label>
                             <input type="text" class="form-control campo-xk" id="xk_nome_contato" maxlength="500" placeholder="Em branco: o nome do cliente">
                             <p class="ajuda mb-0">O contato do cliente é criado (ou atualizado) a cada envio, na carteira do vendedor. Use: <code>»A1</code> código, <code>»A2</code> nome, <code>»A3</code> apelido do cliente; <code>»B1</code> código, <code>»B2</code> documento, <code>»B3</code> histórico do título.</p>
                         </div>
@@ -111,7 +111,7 @@
             <div class="card">
                 <div class="card-header"><h3 class="card-title mb-0">Webhook (situação das mensagens)</h3></div>
                 <div class="card-body">
-                    <label for="xk_webhook">Endereço para cadastrar no XKEYchat (Ajustes &gt; Integrações &gt; Webhooks)</label>
+                    <label for="xk_webhook">Endereço para cadastrar no MaestriaTech Chat (Ajustes &gt; Integrações &gt; Webhooks)</label>
                     <div class="input-group">
                         <input type="text" class="form-control" id="xk_webhook" readonly>
                         <div class="input-group-append"><button type="button" class="btn btn-outline-secondary" id="btn_copiar_webhook"><i class="far fa-copy mr-1"></i> Copiar</button></div>
@@ -128,13 +128,13 @@
                 <div class="card-body">
                     <div class="row">
                         <div class="col-lg-6 col-12 form-group">
-                            <label class="d-block" for="xk_cobranca_ligada">Cobrança automática pelo SAX Web</label>
+                            <label class="d-block" for="xk_cobranca_ligada">Cobrança automática pelo Maestria ERP</label>
                             <div class="d-flex align-items-start" style="gap:.75rem">
                                 <div class="custom-control custom-switch mt-1">
                                     <input type="checkbox" class="custom-control-input" id="xk_cobranca_ligada" <?= $bloqueio_cobranca ?>>
-                                    <label class="custom-control-label" for="xk_cobranca_ligada"><span class="sr-only">Cobrança automática pelo SAX Web</span></label>
+                                    <label class="custom-control-label" for="xk_cobranca_ligada"><span class="sr-only">Cobrança automática pelo Maestria ERP</span></label>
                                 </div>
-                                <p class="ajuda mb-0">Ligada, as regras de WhatsApp desta empresa passam a ser enviadas pelo SAX Web e o SAX desktop deixa de enviá-las (elas aparecem inativas lá). Regras de e-mail e de cartório continuam no SAX desktop.</p>
+                                <p class="ajuda mb-0">Ligada, as regras de WhatsApp desta empresa passam a ser enviadas pelo Maestria ERP e o SAX desktop deixa de enviá-las (elas aparecem inativas lá). Regras de e-mail e de cartório continuam no SAX desktop.</p>
                             </div>
                         </div>
                         <div class="col-lg-2 col-6 form-group">

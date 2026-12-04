@@ -49,7 +49,7 @@ export const BUSCAS = {
         ordem: { campo: "id_projeto", ordem: "desc" }, item: (r) => ({ codigo: r.id_projeto, titulo: r.descricao }),
         valor: (r) => r.id_projeto, texto: (r) => codigoNome(r.id_projeto, r.descricao),
     },
-    // Busca de colaborador compartilhada do SAX Web (helpers/buscas/colaborador.js)
+    // Busca de colaborador compartilhada do Maestria ERP (helpers/buscas/colaborador.js)
     usuario: { ...configBuscaColaborador({ titulo: "Usuário" }), valor: (r) => r.codigo, texto: textoColaborador },
 };
 

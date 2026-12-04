@@ -25,7 +25,7 @@ export function seloFormato(m) {
 export function menuAcoes(m) {
     return itensMenu([
         ["Modelo", [["novo", "fa-copy", "Duplicar modelo"]]],
-        ["Consultas", [["envios", "fab fa-whatsapp", "Envios no XKEYchat com este modelo"]]],
+        ["Consultas", [["envios", "fab fa-whatsapp", "Envios no MaestriaTech Chat com este modelo"]]],
     ], { atributo: "acao-modelo", codigo: m.codigo });
 }
 

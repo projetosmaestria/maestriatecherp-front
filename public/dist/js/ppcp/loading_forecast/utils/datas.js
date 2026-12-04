@@ -49,7 +49,7 @@ export async function mostrarHistorico({ campo, pedido, produto, titulo }) {
         title: titulo,
         html: `<div class="text-left">${campo === "survey" && h.projeto ? `<p class="small text-muted mb-2">Projeto (obra): ${escapar(h.projeto)}</p>` : ""}${htmlHistorico(h)}</div>`,
         confirmButtonText: "Fechar",
-        confirmButtonColor: "#758da6",
+        confirmButtonColor: "#06afa8",
     });
 }
 
@@ -74,7 +74,7 @@ async function abrirEditor({ titulo, subtitulo, h, valor, aviso = "", podeSalvar
         confirmButtonText: "Salvar",
         denyButtonText: "Limpar a data",
         cancelButtonText: podeSalvar ? "Cancelar" : "Fechar",
-        confirmButtonColor: "#375265",
+        confirmButtonColor: "#1e1d3f",
         reverseButtons: true,
         focusConfirm: false,
         didOpen: (janela) => {
@@ -107,7 +107,7 @@ export async function editarSurvey(pedido) {
             icon: "info",
             title: "Pedido sem projeto",
             text: "O survey é gravado no projeto (obra) do pedido. Vincule um projeto ao pedido para informar a data do survey.",
-            confirmButtonColor: "#758da6",
+            confirmButtonColor: "#06afa8",
         });
         return false;
     }
@@ -138,7 +138,7 @@ export async function editarDataProgramada(pedido, item) {
             icon: "info",
             title: "Item sem ordem de produção",
             text: "A data programada vem da previsão das ordens de produção do item. Gere a OP do item para programá-lo.",
-            confirmButtonColor: "#758da6",
+            confirmButtonColor: "#06afa8",
         });
         return false;
     }

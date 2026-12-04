@@ -204,7 +204,7 @@ class Pending_products extends BaseController
         }
         $corpo .= '<p><small>Quantidades na unidade base do produto. Atendimento: estoque distribuído do pedido mais antigo para o mais novo, entre todos os pedidos pendentes.'
             . ($verCustos ? ' Custo do pendente = pendente × último custo.' : '') . '</small></p>';
-        $estilos = '.grupo{font-size:11px;margin:10px 0 4px;color:#375265}.tabela{width:100%;border-collapse:collapse;font-size:8.5px}'
+        $estilos = '.grupo{font-size:11px;margin:10px 0 4px;color:#1e1d3f}.tabela{width:100%;border-collapse:collapse;font-size:8.5px}'
             . '.tabela th{background:#eef2f6;text-align:left;padding:3px}.tabela td{border-bottom:1px solid #e5e7eb;padding:3px;vertical-align:top}'
             . '.num{text-align:right}.tabela small{color:#6b7280}.tabela tfoot td{border-top:1px solid #9ca3af}';
         return $exportacao->pdf($arquivo, 'Produtos pendentes', [], [], $descricaoFiltros, 'landscape', ['corpo' => $corpo, 'estilos' => $estilos, 'total' => count($dados->data)]);

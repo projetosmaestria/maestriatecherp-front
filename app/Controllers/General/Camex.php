@@ -8,7 +8,7 @@ use CodeIgniter\Exceptions\PageNotFoundException;
 /**
  * Vendas > Tributações > Tabela Camex: listagem, cadastro (criar/editar/visualizar) e exportação.
  * Dados na API (/camex, tabela camex do banco principal, a mesma do SAX desktop). A atualização da tabela pelos
- * scripts da Xkey continua no desktop; a tela só mostra a versão.
+ * scripts da MaestriaTech continua no desktop; a tela só mostra a versão.
  */
 class Camex extends BaseController
 {
@@ -166,7 +166,7 @@ class Camex extends BaseController
         $arquivo = 'tabela-camex-' . date('Ymd-Hi');
         $descricaoFiltros = $this->descreverFiltros($filtros);
         $aliquota = fn($v) => $v === null ? '' : number_format((float) $v, 2, ',', '.') . '%';
-        $origem = fn($t) => $t === 'M' ? 'Manual' : 'Script do SAX';
+        $origem = fn($t) => $t === 'M' ? 'Manual' : 'Script do Maestria ERP';
 
         if ($formato === 'pdf') {
             // A tabela completa tem milhares de itens: o PDF é para recortes (busca ou filtros)
@@ -227,7 +227,7 @@ class Camex extends BaseController
             $partes[] = 'Busca: "' . $f['texto'] . '"';
         }
         if ($f['tipo'] !== '') {
-            $partes[] = 'Origem: ' . ($f['tipo'] === 'M' ? 'manual' : 'script do SAX');
+            $partes[] = 'Origem: ' . ($f['tipo'] === 'M' ? 'manual' : 'script do Maestria ERP');
         }
         if ($f['uso'] !== '') {
             $partes[] = ['S' => 'Com produtos', 'I' => 'Com produtos importados', 'N' => 'Sem produtos'][$f['uso']];

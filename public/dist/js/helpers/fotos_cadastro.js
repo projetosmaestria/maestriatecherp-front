@@ -142,7 +142,7 @@ export function iniciarFotosCadastro({ caminho, ids, avisoPermissao = () => "", 
         if (!f) return;
         const url = await urlFoto(f, 0);
         if (!url) return Swal.fire({ icon: "warning", title: "Foto", text: "Imagem não encontrada." });
-        Swal.fire({ title: escapar(f.descricao || `Foto ${f.seq}`), imageUrl: url, imageAlt: f.descricao || texto, width: "min(900px, 96vw)", confirmButtonText: "Fechar", confirmButtonColor: "#758da6" });
+        Swal.fire({ title: escapar(f.descricao || `Foto ${f.seq}`), imageUrl: url, imageAlt: f.descricao || texto, width: "min(900px, 96vw)", confirmButtonText: "Fechar", confirmButtonColor: "#06afa8" });
     });
     $(ids.lista).on("click", ".foto-editar", async function () {
         const f = daLinha(this);

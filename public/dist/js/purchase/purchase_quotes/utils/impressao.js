@@ -22,7 +22,7 @@ function ehPedido(o) {
 function negado(chave) {
     const aviso = avisoPermissao(chave);
     if (!aviso) return false;
-    Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+    Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
     return true;
 }
 
@@ -34,7 +34,7 @@ export async function imprimirOrcamentos(registros, { limite = LIMITE_IMPRESSAO 
     const lista = (registros || []).filter((r) => r && r.codigo !== undefined && r.codigo !== null && r.codigo !== "");
     if (!lista.length) return;
     if (lista.length > limite) {
-        Swal.fire({ icon: "warning", title: "Muitos registros selecionados", html: `A impressão aceita até <b>${limite}</b> registros por vez. Desmarque ${lista.length - limite} e imprima de novo.`, confirmButtonColor: "#758da6" });
+        Swal.fire({ icon: "warning", title: "Muitos registros selecionados", html: `A impressão aceita até <b>${limite}</b> registros por vez. Desmarque ${lista.length - limite} e imprima de novo.`, confirmButtonColor: "#06afa8" });
         return;
     }
     const pedidos = lista.filter(ehPedido).length;
@@ -66,7 +66,7 @@ export async function imprimirOrcamentos(registros, { limite = LIMITE_IMPRESSAO 
         showCancelButton: true,
         confirmButtonText: '<i class="fas fa-print mr-1"></i> Gerar PDF',
         cancelButtonText: "Cancelar",
-        confirmButtonColor: "#375265",
+        confirmButtonColor: "#1e1d3f",
         focusConfirm: true,
         preConfirm: () => document.querySelector("input[name=impr_precos]:checked")?.value ?? "1",
     });

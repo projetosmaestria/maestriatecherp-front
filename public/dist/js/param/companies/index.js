@@ -116,8 +116,8 @@ $(async function () {
         Swal.fire({
             icon: "info",
             title: "Nova empresa",
-            html: "A criação de empresas ainda não é feita pelo SAX Web: ela envolve o certificado digital, as séries, as transações e a liberação do CNPJ no login.<br><br><b>Peça ao suporte da Xkey ou cadastre pelo SAX desktop.</b> Depois de criada, a empresa aparece aqui para consulta e alteração.",
-            confirmButtonColor: "#758da6",
+            html: "A criação de empresas ainda não é feita pelo Maestria ERP: ela envolve o certificado digital, as séries, as transações e a liberação do CNPJ no login.<br><br><b>Peça ao suporte da MaestriaTech ou cadastre pelo SAX desktop.</b> Depois de criada, a empresa aparece aqui para consulta e alteração.",
+            confirmButtonColor: "#06afa8",
             confirmButtonText: "Entendi",
         });
     });

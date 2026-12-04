@@ -2,8 +2,8 @@ import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { iniciarHistorico } from "../../helpers/historico.js";
 
 /*
- * Parâmetros e Configurações > Integrações > XKEYchat — página única no padrão de formulário (molde: ProJuris).
- * Empresas: as liberadas ao usuário com o XKEYchat ativado na Loja de integrações (GET /integracoes/ativas).
+ * Parâmetros e Configurações > Integrações > MaestriaTech Chat — página única no padrão de formulário (molde: ProJuris).
+ * Empresas: as liberadas ao usuário com o MaestriaTech Chat ativado na Loja de integrações (GET /integracoes/ativas).
  * Grava em PUT /xkeychat/empresa/:id; "Testar conexão" (POST .../testar); canais em GET .../cadastros/canais.
  * Cobrança automática: GET/PUT /xkeychat/cobranca_automatica/:empresa, regras (POST/PUT/DELETE .../regras) e
  * "Executar agora". O token nunca volta da API: em branco, mantém o atual.
@@ -47,7 +47,7 @@ function preencher(c) {
     $("#xk_webhook").val(c.webhook_url || "");
     const amb = c.ambiente || {};
     const avisos = [];
-    if (!amb.chamadas_liberadas) avisos.push("As chamadas ao XKEYchat estão desligadas neste servidor: as mensagens ficam na fila até o suporte da Xkey liberar.");
+    if (!amb.chamadas_liberadas) avisos.push("As chamadas ao MaestriaTech Chat estão desligadas neste servidor: as mensagens ficam na fila até o suporte da MaestriaTech liberar.");
     else if (!amb.rotina_agendada) avisos.push("A rotina automática (fila a cada minuto e cobrança automática) está desligada neste servidor: as mensagens saem na hora do envio, mas as repetições e a cobrança automática dependem do “Executar agora”.");
     $("#xk_ambiente").toggleClass("d-none", !avisos.length).html(avisos.map((a) => `<i class="fas fa-info-circle mr-1"></i>${a}`).join("<br>"));
     const cont = c.contagens || {};
@@ -83,7 +83,7 @@ function mostrarResultado(tipo, html) {
 async function testar() {
     const d = dadosTela();
     const $b = $("#btn_xk_testar").prop("disabled", true);
-    mostrarResultado("warning", '<i class="fas fa-spinner fa-spin mr-1"></i> Testando o acesso ao XKEYchat...');
+    mostrarResultado("warning", '<i class="fas fa-spinner fa-spin mr-1"></i> Testando o acesso ao MaestriaTech Chat...');
     const r = await api_requisicao("POST", `/xkeychat/empresa/${empresa}/testar`, { url: d.url, token: d.token || "" });
     $b.prop("disabled", false);
     if (!r.ok) {
@@ -109,7 +109,7 @@ async function salvar() {
     const r = await api_requisicao("PUT", `/xkeychat/empresa/${empresa}`, d);
     $b.prop("disabled", false);
     if (!r.ok) return avisarErroApi(r, "Não foi possível salvar a integração");
-    toastr.success("Integração com o XKEYchat salva.");
+    toastr.success("Integração com o MaestriaTech Chat salva.");
     preencher(r.dados);
     fetch(`${base()}/param/integracoes/menu/renovar`, { method: "POST", credentials: "same-origin" }).catch(() => null);
 }
@@ -131,13 +131,13 @@ function desenharCobranca(c) {
     $("#xk_cobranca_ligada").prop("checked", !!c.ligada);
     $("#xk_hora_inicio").val(c.hora_inicio || "09:00");
     $("#xk_hora_fim").val(c.hora_fim || "18:00");
-    $("#xk_cobranca_estado").html(c.ligada ? '<span class="badge badge-success">Pelo SAX Web</span>' : '<span class="badge badge-secondary">Pelo SAX desktop</span>');
-    $("#xk_cobranca_ultima").html(c.ultima_execucao ? `<i class="fas fa-history mr-1"></i>Última execução: ${dataHoraBr(c.ultima_execucao)} — ${escapar(String(c.ultima_mensagem || "").split("\n")[0])}` : "Ainda não executada pelo SAX Web.");
+    $("#xk_cobranca_estado").html(c.ligada ? '<span class="badge badge-success">Pelo Maestria ERP</span>' : '<span class="badge badge-secondary">Pelo SAX desktop</span>');
+    $("#xk_cobranca_ultima").html(c.ultima_execucao ? `<i class="fas fa-history mr-1"></i>Última execução: ${dataHoraBr(c.ultima_execucao)} — ${escapar(String(c.ultima_mensagem || "").split("\n")[0])}` : "Ainda não executada pelo Maestria ERP.");
     const regras = c.regras || [];
     $("#xk_regras").html(regras.length ? regras.map((r) => {
         const d = descreverRegra(r);
         const situacao = r.ativo === "S" ? '<span class="badge badge-success">Ativa</span>' : '<span class="badge badge-secondary">Inativa</span>';
-        const onde = r.pela_web ? (c.ligada ? '<span class="badge badge-light border">SAX Web</span>' : '<span class="badge badge-light border">SAX desktop</span>') : `<span class="badge badge-light border" title="${escapar(r.motivo_desktop)}">SAX desktop</span>`;
+        const onde = r.pela_web ? (c.ligada ? '<span class="badge badge-light border">Maestria ERP</span>' : '<span class="badge badge-light border">SAX desktop</span>') : `<span class="badge badge-light border" title="${escapar(r.motivo_desktop)}">SAX desktop</span>`;
         return `<tr data-id="${r.id}"><td><div class="grid-titulo">${escapar(d.quando)}</div><div class="grid-subtitulo">${escapar(r.formato_nome)}</div></td>
             <td>${escapar(r.carta_descricao || r.carta)}</td><td class="small">${escapar(d.opcoes)}</td><td>${situacao} ${onde}</td>
             <td class="text-right text-nowrap"><button type="button" class="btn btn-sm btn-light border btn-regra-editar" title="Alterar" aria-label="Alterar" ${$("#btn_regra_nova").is("[data-sem-permissao]") ? `data-sem-permissao="${escapar($("#btn_regra_nova").attr("data-sem-permissao"))}"` : ""}><i class="fas fa-pen"></i></button>
@@ -158,9 +158,9 @@ async function gravarCobranca() {
     const ligada = $("#xk_cobranca_ligada").is(":checked");
     if (ligada !== !!cobranca.ligada) {
         const { isConfirmed } = await Swal.fire({
-            icon: "question", title: ligada ? "Passar a cobrança automática para o SAX Web?" : "Devolver a cobrança automática ao SAX desktop?",
-            html: ligada ? "As regras de WhatsApp desta empresa deixam de ser enviadas pelo SAX desktop (ficam inativas lá) e passam a sair pelo XKEYchat, dentro do horário escolhido."
-                : "As regras voltam ao SAX desktop como estavam e o SAX Web deixa de enviar a cobrança automática desta empresa.",
+            icon: "question", title: ligada ? "Passar a cobrança automática para o Maestria ERP?" : "Devolver a cobrança automática ao SAX desktop?",
+            html: ligada ? "As regras de WhatsApp desta empresa deixam de ser enviadas pelo SAX desktop (ficam inativas lá) e passam a sair pelo MaestriaTech Chat, dentro do horário escolhido."
+                : "As regras voltam ao SAX desktop como estavam e o Maestria ERP deixa de enviar a cobrança automática desta empresa.",
             showCancelButton: true, confirmButtonText: "Confirmar", cancelButtonText: "Cancelar",
         });
         if (!isConfirmed) { $("#xk_cobranca_ligada").prop("checked", !!cobranca.ligada); return; }
@@ -191,7 +191,7 @@ async function editarRegra(regra) {
         title: regra ? "Alterar regra" : "Nova regra", width: 720, showCancelButton: true, confirmButtonText: "Gravar", cancelButtonText: "Cancelar", focusConfirm: false,
         html: `<div class="text-left">
             <div class="form-group"><label for="rg_carta" class="obrigatorio">Modelo de carta</label><select id="rg_carta" class="form-control"><option value="">Escolha</option>${modelos}</select>
-                <p class="ajuda mb-0">Modelos de WhatsApp (texto ou modelo aprovado do XKEYchat) saem pelo SAX Web; os de e-mail continuam no SAX desktop.</p></div>
+                <p class="ajuda mb-0">Modelos de WhatsApp (texto ou modelo aprovado do MaestriaTech Chat) saem pelo Maestria ERP; os de e-mail continuam no SAX desktop.</p></div>
             <div class="form-row">
                 <div class="form-group col-sm-4"><label for="rg_condicao">Quando</label><select id="rg_condicao" class="form-control"><option value="DEPOIS">Depois</option><option value="ANTES">Antes</option><option value="VENCIMENTO">No dia</option></select></div>
                 <div class="form-group col-sm-3"><label for="rg_dias">Dias</label><input type="number" min="0" max="365" id="rg_dias" class="form-control" value="${Number(r.dias) || 0}"></div>
@@ -269,16 +269,16 @@ async function iniciar() {
     const pedida = $("#empresa_inicial").val();
     const r = await api_requisicao("GET", "/integracoes/ativas");
     if (!r.ok) {
-        semEmpresa("Não foi possível carregar", "Não foi possível consultar as empresas com o XKEYchat ativado. Tente novamente em instantes.");
+        semEmpresa("Não foi possível carregar", "Não foi possível consultar as empresas com o MaestriaTech Chat ativado. Tente novamente em instantes.");
         return avisarErroApi(r, "Não foi possível carregar");
     }
     const item = (r.dados.data || []).find((i) => i.chave === "xkeychat");
     const empresas = item ? item.empresas : [];
-    if (!empresas.length) return semEmpresa("O XKEYchat não está ativado", "Nenhuma empresa liberada para você tem o XKEYchat ativado. Ative-o na Loja de integrações para configurá-lo aqui.");
+    if (!empresas.length) return semEmpresa("O MaestriaTech Chat não está ativado", "Nenhuma empresa liberada para você tem o MaestriaTech Chat ativado. Ative-o na Loja de integrações para configurá-lo aqui.");
     const escolhida = empresas.find((e) => String(e.codigo) === String(pedida)) || (pedida ? null : empresas[0]);
     if (!escolhida) {
         $("#sem_empresa_loja").attr("href", `${base()}/param/integracoes/loja/${encodeURIComponent(pedida)}`);
-        return semEmpresa("O XKEYchat não está ativado para esta empresa", `A empresa ${pedida} não tem o XKEYchat ativado ou não está liberada para você.`);
+        return semEmpresa("O MaestriaTech Chat não está ativado para esta empresa", `A empresa ${pedida} não tem o MaestriaTech Chat ativado ou não está liberada para você.`);
     }
     empresa = escolhida.codigo;
     $("#xk_empresa").html(empresas.map((e) => `<option value="${e.codigo}">${e.codigo} - ${escapar(e.nome)}</option>`).join("")).val(String(empresa))

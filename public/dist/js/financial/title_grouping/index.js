@@ -239,7 +239,7 @@ function avisarSegundoAgrupamento(t) {
     if (!t.gerado_por_agrupamento || estado.avisados.has(String(t.codigo))) return;
     estado.avisados.add(String(t.codigo));
     const comissao = RECEBER && estado.parametros.comissao_por_parcela ? "<br>As operações que envolverem o novo título gerado não serão computadas na comissão." : "";
-    Swal.fire({ icon: "info", title: "Título gerado por agrupamento", html: `O título ${escapar(t.codigo)} é resultado de um agrupamento/desmembramento. Agrupá-lo de novo não poderá ser desfeito pelo cancelamento do agrupamento anterior.${comissao}`, confirmButtonColor: "#375265" });
+    Swal.fire({ icon: "info", title: "Título gerado por agrupamento", html: `O título ${escapar(t.codigo)} é resultado de um agrupamento/desmembramento. Agrupá-lo de novo não poderá ser desfeito pelo cancelamento do agrupamento anterior.${comissao}`, confirmButtonColor: "#1e1d3f" });
 }
 
 // ---------- 2. valores ----------
@@ -480,7 +480,7 @@ async function efetuar() {
         html: `<p class="mb-2">${lista.length} título(s) de origem (${moeda(t.base)}) viram <strong>${estado.parcelas.length} parcela(s)</strong> somando <strong>${moeda(t.total)}</strong>.</p>
             <p class="small text-muted mb-0">Os títulos de origem deixam de ser ${RECEBER ? "recebidos" : "pagos"} diretamente (a baixa passa a ser pelos títulos novos) e ficam com o desconto zerado.
             Para desfazer, use "Cancelar agrupamento/desmembramento" num título gerado, enquanto nenhum deles for baixado.</p>`,
-        showCancelButton: true, confirmButtonText: "Efetuar", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+        showCancelButton: true, confirmButtonText: "Efetuar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f",
     });
     if (!confirmar.isConfirmed) return;
     const corpo = {
@@ -504,7 +504,7 @@ async function efetuar() {
     const d = r.dados;
     const caminho = RECEBER ? "financial/receipts" : "financial/payments";
     await Swal.fire({
-        icon: "success", title: "Agrupamento/desmembramento efetuado", confirmButtonColor: "#375265", confirmButtonText: "Fechar", width: 640,
+        icon: "success", title: "Agrupamento/desmembramento efetuado", confirmButtonColor: "#1e1d3f", confirmButtonText: "Fechar", width: 640,
         html: `<p>${escapar(d.message)}</p><table class="table table-sm text-left mb-0"><thead><tr><th>Título</th><th>Documento</th><th>Vencimento</th><th class="text-right">Valor</th></tr></thead><tbody>
             ${d.gerados.map((g) => `<tr><td><a href="${urlBase()}/${caminho}/view/${encodeURIComponent(g.codigo)}" target="_blank" rel="noopener">${escapar(g.codigo)}</a></td><td>${escapar(g.documento)}</td><td>${dataBr(g.vencimento)}</td><td class="text-right">${moeda(g.valor)}</td></tr>`).join("")}
             </tbody></table>${!RECEBER ? '<p class="small text-muted mt-2 mb-0">Os pagamentos novos aguardam aprovação, como os lançados no desktop.</p>' : ""}`,

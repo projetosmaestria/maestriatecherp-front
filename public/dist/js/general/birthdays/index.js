@@ -269,11 +269,11 @@ $(async function () {
     ligarAcoesAniversariante({ abrirPrevia: (chave) => { previa.mostrar(chave); painel.elemento[0].focus({ preventScroll: true }); } });
 
     // Exporta todos os aniversariantes com os filtros e a ordem atuais da grid
-    // WhatsApp em lote pelo XKEYchat aos aniversariantes marcados (1032.03; a API confere de novo)
+    // WhatsApp em lote pelo MaestriaTech Chat aos aniversariantes marcados (1032.03; a API confere de novo)
     $("#btnWhatsappLote").on("click", () => {
         const marcados = tabela ? tabela.column(0).checkboxes.selected().toArray() : [];
         abrirMensagemXkeychat({
-            clientes: marcados.map((chave) => String(chave).split("-")[0]), origem: "aniversario", titulo: "Parabéns pelo WhatsApp (XKEYchat)",
+            clientes: marcados.map((chave) => String(chave).split("-")[0]), origem: "aniversario", titulo: "Parabéns pelo WhatsApp (MaestriaTech Chat)",
             textoPadrao: "Olá, {primeiro_nome}! Feliz aniversário! Desejamos muitas felicidades.",
         });
     });

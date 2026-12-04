@@ -89,7 +89,7 @@
   }
 }
 .bg-dark-aside {
-  background-color: #375265 !important; 
+  background-color: #1e1d3f !important; 
   border: 1px solid transparent;
   border-top-color: transparent;
   border-right-color: transparent;
@@ -116,26 +116,26 @@
   border-top-width: 0 !important; 
   font-size: 16px !important;
   color: #FFF !important;
-  background-color: #758da6 !important;
-  border: 2px solid #758da6 !important;
+  background-color: #06afa8 !important;
+  border: 2px solid #06afa8 !important;
 }
 
 .list-group-item.active {
-  color: #375265 !important;
-  border: 2px solid #375265 !important;
+  color: #1e1d3f !important;
+  border: 2px solid #1e1d3f !important;
   background-color: #FFF !important;
   font-size: 16px;
 }
 
 .list-group-item-action:hover {
-  color: #375265 !important;
-  border: 2px solid #375265 !important;
+  color: #1e1d3f !important;
+  border: 2px solid #1e1d3f !important;
   background-color: #F9F9F9 !important;
   font-size: 16px;
 }
 
 .brand {
-  background-color: #375265 !important;
+  background-color: #1e1d3f !important;
 }
 
 .list-group-item-action.disabled {

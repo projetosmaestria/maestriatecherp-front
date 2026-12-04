@@ -106,7 +106,7 @@
 <div class="modal fade" id="modalOpenFinanceConnector" tabindex="-1" role="dialog" aria-labelledby="modalOpenFinanceConnectorLabel" aria-hidden="true" data-backdrop="static">
     <div class="modal-dialog modal-lg modal-dialog-centered" role="document" style="max-width: 800px;">
         <div class="modal-content" style="border-radius: 12px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,0.3);">
-            <div class="modal-header text-white" style="background: linear-gradient(135deg, #375265 0%, #2b3a4a 100%);">
+            <div class="modal-header text-white" style="background: linear-gradient(135deg, #1e1d3f 0%, #1e1d3f 100%);">
                 <h5 class="modal-title d-flex align-items-center" id="modalOpenFinanceConnectorLabel">
                     <i class="fas fa-university mr-2 text-info"></i> Conector Open Finance
                 </h5>

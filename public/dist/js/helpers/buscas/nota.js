@@ -1,7 +1,7 @@
 import { abrirBusca } from "../modal_busca.js";
 
 /*
- * Busca de nota fiscal (faturamento) compartilhada do SAX Web (modal criado na hora, helpers/modal_busca.js), pela
+ * Busca de nota fiscal (faturamento) compartilhada do Maestria ERP (modal criado na hora, helpers/modal_busca.js), pela
  * listagem do Gerenciador de faturamentos (GET /faturamentos, com a visibilidade de lá: empresas liberadas e notas de
  * outros vendedores conforme a permissão). Começou em Vendas > Ocorrências de entrega ("Vincular à nota"); toda tela
  * que escolhe uma nota usa este módulo, para o modal ser igual em todo lugar.
@@ -15,7 +15,7 @@ import { abrirBusca } from "../modal_busca.js";
 const dataBr = (d) => (/^\d{4}-\d{2}-\d{2}/.test(String(d || "")) && String(d) > "1900" ? String(d).slice(0, 10).split("-").reverse().join("/") : "");
 const moeda = (v) => (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const textoValido = (t) => (/[\p{L}\p{N}]/u.test(String(t ?? "")) ? String(t).trim() : "");
-// Situação da NF-e gravada pelo SAX (cad_nf.SITUACAO_NFE)
+// Situação da NF-e gravada pelo Maestria ERP (cad_nf.SITUACAO_NFE)
 const SITUACOES = { A: ["Autorizada", "success"], C: ["Cancelada", "danger"], D: ["Denegada", "danger"], R: ["Rejeitada", "warning"], P: ["Em processamento", "info"], T: ["Transmitida", "info"] };
 
 export const serieNota = (r) => textoValido(r && r.serie && typeof r.serie === "object" ? (r.serie.serie ?? r.serie.nome) : r && r.serie);

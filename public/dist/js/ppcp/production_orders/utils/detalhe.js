@@ -29,7 +29,7 @@ export function blocoDatas(op) {
 }
 
 /*
- * Roteiro de origem da OP (operacao_producao.OPERACAO, gravado pelo SAX Web): "Roteiro 1 do produto" ou
+ * Roteiro de origem da OP (operacao_producao.OPERACAO, gravado pelo Maestria ERP): "Roteiro 1 do produto" ou
  * "Roteiro 2 do grupo X"; OP do desktop (sem o roteiro gravado) = "Roteiro não informado".
  */
 export function textoRoteiroOrigem(r) {

@@ -131,7 +131,7 @@ async function mostrarGeradas(geradas, erros) {
         showCancelButton: liberadas.length === 1,
         confirmButtonText: liberadas.length === 1 ? "Baixar o arquivo agora" : "OK",
         cancelButtonText: "Depois",
-        confirmButtonColor: "#375265",
+        confirmButtonColor: "#1e1d3f",
     });
     if (c.isConfirmed && liberadas.length === 1) {
         const id = liberadas[0].r.remessa.id;
@@ -166,7 +166,7 @@ export async function enviarSelecionados(tabela, { pagarHoje, aoConcluir }) {
             ${vencidos ? `<p class="small mb-1">${pagarHoje ? `${plural(vencidos, "título vencido vai", "títulos vencidos vão")} com pagamento hoje (ou no próximo dia útil, depois do horário de corte).` : `<span class="text-danger">${plural(vencidos, "título está vencido", "títulos estão vencidos")}: marque "Pagar hoje os vencidos selecionados" para incluí-los.</span>`}</p>` : ""}
             ${fora ? `<p class="small text-muted mb-0">${plural(fora, "selecionado já enviado fica", "selecionados já enviados ficam")} de fora.</p>` : ""}
             <p class="small text-muted mb-0">Se algum título de um convênio tiver pendência, nada é enviado desse convênio: a lista mostra o que corrigir ou desmarcar.</p>`,
-        showCancelButton: true, confirmButtonText: "Gerar remessa", cancelButtonText: "Cancelar", confirmButtonColor: "#375265",
+        showCancelButton: true, confirmButtonText: "Gerar remessa", cancelButtonText: "Cancelar", confirmButtonColor: "#1e1d3f",
     });
     if (!c.isConfirmed) return;
     const geradas = [];

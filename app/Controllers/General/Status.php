@@ -13,7 +13,7 @@ class Status extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Onde o status aparece no SAX Web (filtro "Usado em" da listagem)
+    // Onde o status aparece no Maestria ERP (filtro "Usado em" da listagem)
     private const USOS = [
         'exibir_em_orcamentos'   => ['nome' => 'Orçamentos'],
         'exibir_em_pedidos'      => ['nome' => 'Pedidos'],

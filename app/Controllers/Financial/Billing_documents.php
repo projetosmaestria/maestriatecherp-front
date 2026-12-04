@@ -9,7 +9,7 @@ use Dompdf\Dompdf;
 use Dompdf\Options;
 
 /**
- * Gerenciador de faturamentos > documentos gerados pelo SAX Web (etapa 2 da migração de VENDAS/ConsNF.pas):
+ * Gerenciador de faturamentos > documentos gerados pelo Maestria ERP (etapa 2 da migração de VENDAS/ConsNF.pas):
  *   faturamento/{codigo}  033.02  PDF do faturamento de nota sem documento fiscal eletrônico (marca IMPRESSO = 'S')
  *   declaracao/{codigo}   033.18  Declaração de isenção de CSLL e PIS/Pasep (texto configurado na empresa)
  *   remessa/{codigo}      033.02  Formulário de remessa (controle de devoluções em garantia)

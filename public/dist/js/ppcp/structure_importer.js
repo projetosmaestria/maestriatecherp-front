@@ -1543,7 +1543,7 @@ $(document).ready(function() {
                                 <span class="product-name text-level-${Math.min(row.level, 5)}" style="font-size: ${fontSize}; font-weight: ${fontWeight};">
                                     ${row.name || '<em class="text-muted">Sem descrição</em>'}
                                 </span>
-                                ${row.codigo_sax ? `<span class="badge badge-light border text-muted ml-2" style="font-size: 0.6875rem;" title="Código no Sax"><i class="fas fa-fingerprint mr-1"></i>SAX: ${row.codigo_sax}</span>` : ''}
+                                ${row.codigo_sax ? `<span class="badge badge-light border text-muted ml-2" style="font-size: 0.6875rem;" title="Código no Sax"><i class="fas fa-fingerprint mr-1"></i>Maestria ERP: ${row.codigo_sax}</span>` : ''}
                                 ${row.peso ? `<span class="badge badge-light border text-muted ml-2" style="font-size: 0.6875rem;" title="Peso"><i class="fas fa-weight-hanging mr-1"></i>${row.peso} kg</span>` : ''}
                                 ${row.marca ? `<span class="badge badge-light border text-muted ml-2" style="font-size: 0.6875rem;" title="Marca"><i class="fas fa-tag mr-1"></i>${row.marca}</span>` : ''}
                                 ${row.modelo ? `<span class="badge badge-light border text-muted ml-2" style="font-size: 0.6875rem;" title="Modelo"><i class="fas fa-info-circle mr-1"></i>Mod: ${row.modelo}</span>` : ''}

@@ -70,7 +70,7 @@ function avisarBloqueadas(bloqueados, mensagem, selecionadas) {
             ? `<p class="text-left mb-1"><b>${selecionadas > 1 ? "Nenhuma das selecionadas foi excluída. Estão em uso:" : "Está em uso:"}</b></p>${lista}`
             : `<p>${escapar(mensagem)}</p>`)
         + '<p class="text-left small mb-0">Desmarque as que estão em uso e exclua as demais. Para tirar uma característica de uso, troque-a nas grades que a usam (Mais ações › Grades que usam esta característica).</p>';
-    return Swal.fire({ icon: "warning", title: "Característica em uso", html, confirmButtonColor: "#375265", confirmButtonText: "Entendi" });
+    return Swal.fire({ icon: "warning", title: "Característica em uso", html, confirmButtonColor: "#1e1d3f", confirmButtonText: "Entendi" });
 }
 
 $(async function () {

@@ -3,12 +3,12 @@
 <?= $this->section('content') ?>
 <style>
     :root {
-        --primary-color: #375265;
+        --primary-color: #1e1d3f;
         --secondary-color: #1f8a4c;
         --danger-color: #c2412d;
         --warning-color: #b7791f;
-        --dark-color: #2b3a4a;
-        --light-color: #e8eef4;
+        --dark-color: #1e1d3f;
+        --light-color: #e3f5f4;
         --info-color: #4a6a82;
         --purple-color: #6b5b95;
     }
@@ -52,7 +52,7 @@
     }
 
     .total-card {
-        background: linear-gradient(135deg, var(--primary-color), #2e4556);
+        background: linear-gradient(135deg, var(--primary-color), #2d2a5a);
         color: white;
     }
 
@@ -67,7 +67,7 @@
     }
 
     .resultado-card {
-        background: linear-gradient(135deg, var(--info-color), #375265);
+        background: linear-gradient(135deg, var(--info-color), #1e1d3f);
         color: white;
     }
 
@@ -262,7 +262,7 @@
 
     .spinner-white {
         border: 4px solid rgba(255, 255, 255, 0.3);
-        border-top: 4px solid #758DA6;
+        border-top: 4px solid #06afa8;
         border-radius: 50%;
         width: 50px;
         height: 50px;
@@ -421,7 +421,7 @@
         left: 0;
         bottom: 0;
         width: 100%;
-        background: linear-gradient(to right, var(--primary-color), #2e4556);
+        background: linear-gradient(to right, var(--primary-color), #2d2a5a);
         color: white;
         padding: 8px 15px;
         text-align: center;

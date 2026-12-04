@@ -18,8 +18,8 @@ class Card_reconciliation extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Cadastros > Colaboradores > Configurar Permissões > Aba Venda e Faturamento > Configurações > 433 - Integrações SAX
-    // (.87 Conciliar Dados XKEY Conciliação: a mesma da tela do desktop, também para exportar a prévia)
+    // Cadastros > Colaboradores > Configurar Permissões > Aba Venda e Faturamento > Configurações > 433 - Integrações Maestria ERP
+    // (.87 Conciliar Dados MaestriaTech Conciliação: a mesma da tela do desktop, também para exportar a prévia)
     private const PERMISSAO_CONSULTAR = '433.87';
 
     private const GRUPOS = [
@@ -118,7 +118,7 @@ class Card_reconciliation extends BaseController
                 ['titulo' => 'NSU / Autorização', 'largura' => '13%', 'classe' => 'num'],
                 ['titulo' => 'Bruto', 'largura' => '9%', 'classe' => 'num'],
                 ['titulo' => 'Taxa', 'largura' => '8%', 'classe' => 'num'],
-                ['titulo' => 'Lançamento no SAX', 'largura' => '22%'],
+                ['titulo' => 'Lançamento no Maestria ERP', 'largura' => '22%'],
                 ['titulo' => 'Situação', 'largura' => '15%'],
             ];
             $linhas = array_map(fn($i) => [
@@ -138,7 +138,7 @@ class Card_reconciliation extends BaseController
         $linhas = [[
             'Data pagamento', 'Data venda', 'Parcela', 'Adquirente', 'Produto', 'Modalidade', 'NSU', 'Autorização', 'Resumo de venda', 'Valor bruto',
             'Taxa (%)', 'Valor taxa', 'Outras despesas', 'Valor líquido', 'Antecipação', 'Situação', 'Motivo / pendência',
-            'Lançamento', 'Documento', 'Conta movimento', 'Cartão SAX', 'Valor bruto no SAX', 'Diferença', 'ID Conciliadora',
+            'Lançamento', 'Documento', 'Conta movimento', 'Cartão Maestria ERP', 'Valor bruto no Maestria ERP', 'Diferença', 'ID Conciliadora',
         ]];
         foreach ($itens as $i) {
             $l = $i->lancamento ?? null;

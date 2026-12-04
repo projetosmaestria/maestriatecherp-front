@@ -23,14 +23,14 @@ export async function mudarSituacao(ids, descricao, ativo) {
             <p class="small text-muted mt-2 mb-0">${inativar
                 ? "Só é possível inativar a classificação sem classificações ativas abaixo e sem produtos. Para inativar um ramo, selecione as de baixo junto."
                 : "A classificação pai precisa estar ativa. Para reativar um ramo, selecione o pai junto."} Se alguma não puder, nenhuma muda.</p>`,
-        showCancelButton: true, confirmButtonText: inativar ? "Inativar" : "Reativar", cancelButtonText: "Voltar", confirmButtonColor: inativar ? "#d33" : "#375265",
+        showCancelButton: true, confirmButtonText: inativar ? "Inativar" : "Reativar", cancelButtonText: "Voltar", confirmButtonColor: inativar ? "#d33" : "#1e1d3f",
     });
     if (!ok.isConfirmed) return false;
     const r = await api_requisicao("POST", `/classificacao_produto/${inativar ? "inativar" : "reativar"}/${ids.join(",")}`);
     if (!r.ok) {
         const itens = (r.dados && Array.isArray(r.dados.erros) && r.dados.erros) || [];
         if (r.status === 409 && itens.length > 1) {
-            await Swal.fire({ icon: "warning", title: r.mensagem, html: `<ul class="text-left small">${itens.map((t) => `<li>${escapar(t)}</li>`).join("")}</ul>`, confirmButtonColor: "#758da6" });
+            await Swal.fire({ icon: "warning", title: r.mensagem, html: `<ul class="text-left small">${itens.map((t) => `<li>${escapar(t)}</li>`).join("")}</ul>`, confirmButtonColor: "#06afa8" });
         } else avisarErroApi(r, inativar ? "Não foi possível inativar" : "Não foi possível reativar");
         return false;
     }

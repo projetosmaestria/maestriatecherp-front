@@ -515,7 +515,7 @@ function abrirLotes(i) {
             const r = await Swal.fire({
                 icon: "question", title: "Soma diferente do conferido",
                 html: `A soma dos lotes/séries é <b>${qtd(s)}</b> e o conferido do item é <b>${qtd(i.conf)}</b>.<br>Usar a soma como quantidade conferida?`,
-                showCancelButton: true, confirmButtonText: `Conferido = ${qtd(s)}`, cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+                showCancelButton: true, confirmButtonText: `Conferido = ${qtd(s)}`, cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f",
             });
             if (!r.isConfirmed) { desenhar(); return; }
             if (!permitirAcima() && s - i.disponivel > EPS) {
@@ -714,7 +714,7 @@ async function encerrar() {
         title: "Encerrar a conferência?",
         html: `${tabelaDiferencas(faltas, sobras, unidades)}${faltas.length ? '<p class="small text-muted mt-2 mb-0">Cada falta fica registrada nas ocorrências (falta no recebimento). A nota de entrada usa o que foi conferido.</p>' : ""}`,
         width: 640,
-        showCancelButton: true, confirmButtonText: "Encerrar", cancelButtonText: "Continuar conferindo", confirmButtonColor: "#375265",
+        showCancelButton: true, confirmButtonText: "Encerrar", cancelButtonText: "Continuar conferindo", confirmButtonColor: "#1e1d3f",
     });
     if (!c.isConfirmed) return;
     // Nota de conformidade da entrega (avaliação de fornecedores): pedida quando a avaliação está ligada
@@ -733,7 +733,7 @@ async function encerrar() {
         title: `Conferência encerrada · ${escapar(d.conferencia_rotulo || "")}`,
         html: `${tabelaDiferencas(d.faltas || [], d.sobras || [], unidades)}${avisos ? `<div class="text-left small mt-2"><b>Avisos</b><ul class="mb-0">${avisos}</ul></div>` : ""}`,
         width: 640,
-        confirmButtonText: "Conferir outro pedido", confirmButtonColor: "#375265",
+        confirmButtonText: "Conferir outro pedido", confirmButtonColor: "#1e1d3f",
     });
     location.href = `${base()}/purchase/receiving_check`;
 }
@@ -776,7 +776,7 @@ async function iniciarConferencia(id) {
     }
     const s = pedido.sessao_em_andamento;
     if (s && !s.minha) {
-        aviso(`<b>${escapar(s.apelido || "Outro colaborador")}</b> está conferindo este pedido desde ${dataBr(s.inicio)}${s.origem === "APLICATIVO" ? " pelo aplicativo" : s.origem === "SAX_WEB" ? " pelo SAX Web" : ""}. Combine com ele antes de continuar: a última gravação é a que vale.`);
+        aviso(`<b>${escapar(s.apelido || "Outro colaborador")}</b> está conferindo este pedido desde ${dataBr(s.inicio)}${s.origem === "APLICATIVO" ? " pelo aplicativo" : s.origem === "SAX_WEB" ? " pelo Maestria ERP" : ""}. Combine com ele antes de continuar: a última gravação é a que vale.`);
     }
     const r = await api_requisicao("POST", URL(pedido.codigo, "/iniciar"), { origem: "SAX_WEB", estacao: (navigator.userAgent || "").slice(0, 60) });
     if (!r.ok) {

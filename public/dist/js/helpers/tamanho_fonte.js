@@ -2,7 +2,7 @@
  * Menu do usuário > Tamanho das letras (templates/admin_template.php e a tela inicial modulos/novo.php).
  *
  * Abre a escolha entre Pequeno (90%), Normal (100%), Grande (112%), Muito grande (125%) ou o padrão do sistema
- * (Parâmetros > Parâmetros do sistema > Aparência do SAX Web). A escolha muda a página na hora (prévia: font-size do
+ * (Parâmetros > Parâmetros do sistema > Aparência do Maestria ERP). A escolha muda a página na hora (prévia: font-size do
  * <html>; os CSS usam rem) e "Salvar" grava na API (PUT /preferencias_usuario), para valer em qualquer computador.
  * "Cancelar" volta ao tamanho de antes. O template já sai com o tamanho certo (app/Helpers/Fonte_helper.php).
  *
@@ -15,7 +15,7 @@
     // Base do projeto (Fonte_helper.php tamanho_fonte_base): os níveis valem sobre ela
     var BASE = (window.SAX_FONTE && window.SAX_FONTE.base) || 90;
     var ROTULOS = { pequeno: "Pequeno", normal: "Normal", grande: "Grande", muito_grande: "Muito grande" };
-    var COR = "#375265";
+    var COR = "#1e1d3f";
 
     function nivelAtual() {
         var n = document.documentElement.getAttribute("data-fonte");
@@ -54,13 +54,13 @@
             ".tf-opcoes { display: grid; gap: 8px; margin: 4px 0 0; text-align: left; }",
             ".tf-opcao { display: flex; align-items: center; gap: 12px; margin: 0; padding: 10px 12px; border: 1px solid #e3e8ee; border-radius: 10px; cursor: pointer; font-weight: 400; }",
             ".tf-opcao:hover { border-color: #cfd8e2; background: #f8fafc; }",
-            ".tf-opcao:has(input:checked) { border-color: " + COR + "; background: #e8eef4; }",
+            ".tf-opcao:has(input:checked) { border-color: " + COR + "; background: #e3f5f4; }",
             ".tf-opcao input { margin: 0; accent-color: " + COR + "; flex: 0 0 auto; }",
-            ".tf-opcao:has(input:focus-visible) { outline: 2px solid #1d6fb8; outline-offset: 2px; }",
+            ".tf-opcao:has(input:focus-visible) { outline: 2px solid #06918b; outline-offset: 2px; }",
             ".tf-texto { flex: 1 1 auto; min-width: 0; line-height: 1.3; }",
-            ".tf-texto strong { display: block; font-weight: 600; color: #2b3a4a; }",
+            ".tf-texto strong { display: block; font-weight: 600; color: #1e1d3f; }",
             ".tf-texto small { display: block; color: #5b6b7c; }",
-            ".tf-amostra { flex: 0 0 auto; color: #2b3a4a; font-weight: 600; line-height: 1; }",
+            ".tf-amostra { flex: 0 0 auto; color: #1e1d3f; font-weight: 600; line-height: 1; }",
             ".tf-ajuda { margin: 10px 0 0; font-size: .8125em; color: #5b6b7c; text-align: left; }",
         ].join("\n");
         document.head.appendChild(css);

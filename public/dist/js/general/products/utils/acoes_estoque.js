@@ -3,7 +3,7 @@ import { escapar, moeda, qtd, dataBr, base, janela, consultar, falhou, tabela, a
 import { buscarCliente, textoCliente } from "../../../helpers/buscas/cliente.js";
 
 /*
- * Itens do "Mais ações" do produto vindos do menu de contexto e da grade de estoques da consulta de produtos do SAX
+ * Itens do "Mais ações" do produto vindos do menu de contexto e da grade de estoques da consulta de produtos do Maestria ERP
  * desktop (_Shared/Produtos.pas), decisões de 28/11/2026. Ligados em acoes.js (GRUPOS e executarAcaoEstoque).
  *
  * Atalhos (abrem a tela de destino já filtrada pelo produto no filtro avançado; permissão = consultar a tela de destino):

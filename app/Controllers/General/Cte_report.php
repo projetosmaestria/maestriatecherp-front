@@ -117,7 +117,7 @@ class Cte_report extends BaseController
                 (string) $r->remetente_nome, (string) $r->destinatario_nome, self::cidade($r->municipio_inicio_nome, $r->uf_inicio), self::cidade($r->municipio_fim_nome, $r->uf_fim),
                 $r->tomador_papel_nome, (string) $r->tomador_nome, (string) $r->tomador_documento, (string) $r->emitente_nome, $r->tipo_nome, $r->modal_nome, $r->servico_nome,
                 $r->situacao_nome, (string) $r->cfop, (string) $r->transacao, (float) $r->total_prestacao, (float) $r->total_carga, (float) $r->total_receber,
-                (string) $r->motorista, (string) $r->placa, (string) $r->renavan, $r->importado ? 'Importado do XML' : 'Emitido no SAX', (string) $r->chave,
+                (string) $r->motorista, (string) $r->placa, (string) $r->renavan, $r->importado ? 'Importado do XML' : 'Emitido no Maestria ERP', (string) $r->chave,
             ];
         }
         $arquivo = 'relatorio-cte-' . date('Ymd-Hi');

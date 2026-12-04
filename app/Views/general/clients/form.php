@@ -210,7 +210,7 @@ include __DIR__ . '/form_dados_adicionais.php';
                                     <input type="checkbox" class="custom-control-input" id="nao_receber_whatsapp" <?= $bloqueio ?>>
                                     <label class="custom-control-label small" for="nao_receber_whatsapp">Não receber mensagens por WhatsApp</label>
                                 </div>
-                                <div class="campo-alerta d-none" id="aviso_nao_receber_whatsapp">O cliente não recebe cobranças, boletos, pedidos nem avisos pelo WhatsApp (XKEYchat), nem os automáticos.</div>
+                                <div class="campo-alerta d-none" id="aviso_nao_receber_whatsapp">O cliente não recebe cobranças, boletos, pedidos nem avisos pelo WhatsApp (MaestriaTech Chat), nem os automáticos.</div>
                             </div>
                         </div>
                         <div class="col-6 col-md-4">

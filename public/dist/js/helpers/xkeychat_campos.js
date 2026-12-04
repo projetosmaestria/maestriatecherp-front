@@ -1,9 +1,9 @@
 import { api_requisicao } from "./api/requisicao.js";
 
 /*
- * Campos do XKEYchat nos cadastros: atendente e carteira do colaborador (include includes/campo_xkeychat_colaborador.php)
- * e equipe do departamento. O card (#card_xkeychat) só aparece quando alguma empresa liberada ao usuário tem o XKEYchat
- * ativo; as listas vêm do XKEYchat dessa empresa (GET /xkeychat/empresa/:id/cadastros/atendentes|carteiras|equipes).
+ * Campos do MaestriaTech Chat nos cadastros: atendente e carteira do colaborador (include includes/campo_xkeychat_colaborador.php)
+ * e equipe do departamento. O card (#card_xkeychat) só aparece quando alguma empresa liberada ao usuário tem o MaestriaTech Chat
+ * ativo; as listas vêm do MaestriaTech Chat dessa empresa (GET /xkeychat/empresa/:id/cadastros/atendentes|carteiras|equipes).
  *
  *   await iniciarCamposXkeychat();      // antes de preencher
  *   preencherXkeychat(registro);        // xkeychat_atendente, xkeychat_carteira, xkeychat_equipe (os que a tela tem)

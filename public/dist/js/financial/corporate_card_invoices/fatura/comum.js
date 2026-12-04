@@ -14,7 +14,7 @@ export function avisarErro(r, titulo) {
             icon: "warning",
             title: titulo,
             html: `<p class="text-left">${escapar(r.mensagem)}</p><ul class="text-left small mb-0">${lista.map((e) => `<li>${escapar(e)}</li>`).join("")}</ul>`,
-            confirmButtonColor: "#758da6",
+            confirmButtonColor: "#06afa8",
             confirmButtonText: "Entendi",
         });
     }

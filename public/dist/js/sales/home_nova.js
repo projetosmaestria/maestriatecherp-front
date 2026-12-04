@@ -33,8 +33,8 @@ const estreito = () => window.matchMedia("(max-width: 576px)").matches;
 
 // Paleta única da marca: azul petróleo (atual), tom claro do mesmo azul (ano anterior) e um neutro (notas)
 const COR = {
-    atual: "#375265", anterior: "#a9bccd", neutro: "#8fa3b5",
-    grade: "rgba(43, 58, 74, .07)", texto: "#5b6b7c", tooltip: "#2b3a4a",
+    atual: "#1e1d3f", anterior: "#a9bccd", neutro: "#8fa3b5",
+    grade: "rgba(30, 29, 63, .07)", texto: "#5b6b7c", tooltip: "#1e1d3f",
 };
 const FONTE = '"Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
 const DIAS_EM_ANDAMENTO = 3;
@@ -351,7 +351,7 @@ async function carregar(atualizar = false) {
 }
 
 function avisar(html) {
-    Swal.fire({ icon: "error", title: "Acesso Negado", html, confirmButtonColor: "#375265", confirmButtonText: "Entendi" });
+    Swal.fire({ icon: "error", title: "Acesso Negado", html, confirmButtonColor: "#1e1d3f", confirmButtonText: "Entendi" });
 }
 
 $(async function () {

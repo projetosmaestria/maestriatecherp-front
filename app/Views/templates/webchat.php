@@ -32,7 +32,7 @@
     }
 
     .webchat-floating-header {
-        background: linear-gradient(135deg, #375265 0%, #2b3a4a 100%);
+        background: linear-gradient(135deg, #1e1d3f 0%, #1e1d3f 100%);
         color: #ffffff;
         padding: 12px 16px;
         display: flex;
@@ -116,7 +116,7 @@
         position: fixed;
         bottom: 25px;
         right: 25px;
-        background: linear-gradient(135deg, #375265 0%, #2b3a4a 100%);
+        background: linear-gradient(135deg, #1e1d3f 0%, #1e1d3f 100%);
         color: #ffffff;
         padding: 10px 18px;
         border-radius: 30px;

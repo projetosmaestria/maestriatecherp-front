@@ -411,7 +411,7 @@ async function editarLinha(chave) {
         denyButtonText: "Recalcular",
         cancelButtonText: "Fechar",
         confirmButtonColor: "#3d5170",
-        denyButtonColor: "#758da6",
+        denyButtonColor: "#06afa8",
         preDeny: () => {
             const { erros } = ajustesDaEdicao(l);
             if (erros.length) { Swal.showValidationMessage(erros.join("; ")); return false; }

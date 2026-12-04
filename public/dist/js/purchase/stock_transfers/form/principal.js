@@ -208,7 +208,7 @@ async function trocarOrigem() {
 /** Substitui a lista pelos itens trazidos (OP ou pedido), depois de confirmar quando já há produtos. */
 async function substituirItens(novos, origemTexto) {
     if (itens.some((it) => it.produto)) {
-        const c = await Swal.fire({ icon: "question", title: `Trazer os itens ${origemTexto}?`, text: "Os produtos da lista serão trocados pelos itens trazidos.", showCancelButton: true, confirmButtonText: "Trazer", cancelButtonText: "Voltar", confirmButtonColor: "#375265" });
+        const c = await Swal.fire({ icon: "question", title: `Trazer os itens ${origemTexto}?`, text: "Os produtos da lista serão trocados pelos itens trazidos.", showCancelButton: true, confirmButtonText: "Trazer", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f" });
         if (!c.isConfirmed) return false;
     }
     itens = novos;
@@ -349,7 +349,7 @@ async function salvar() {
     if (!res.ok) { avisarErro(res, "Não foi possível gravar a transferência"); return; }
     alterado = false;
     const extras = (res.dados.avisos || []).map((a) => `<li>${escapar(a)}</li>`).join("");
-    await Swal.fire({ icon: "success", title: "Transferência gravada", html: `${escapar(res.dados.message)}${extras ? `<ul class="text-left small mt-2 mb-0">${extras}</ul>` : ""}`, confirmButtonColor: "#375265" });
+    await Swal.fire({ icon: "success", title: "Transferência gravada", html: `${escapar(res.dados.message)}${extras ? `<ul class="text-left small mt-2 mb-0">${extras}</ul>` : ""}`, confirmButtonColor: "#1e1d3f" });
     location.href = `${base()}/purchase/stock_transfers/view/${res.dados.codigo}`;
 }
 

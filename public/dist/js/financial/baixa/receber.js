@@ -406,7 +406,7 @@ export async function abrirBaixaReceber({ codigos, aoConcluir }) {
         if (!c) return;
         const lista2 = parcelasCartao(c, { valor: v("#car_valor"), quantidade: $m.find("#car_parcelas").val(), vencimento: $m.find("#car_vencimento").val(), data: $m.find("#bxr_data").val() });
         $m.find("#car_simulacao").html(lista2.map((x) => `<tr><td>${x.parcela}</td><td>${dataBr(x.vencimento)}</td><td class="text-right">${moeda(x.bruto)}</td><td class="text-right">${moeda(x.liquido)}</td></tr>`).join("")
-            + `<tr><td colspan="4" class="text-muted">Taxa ${String(c.taxa).replace(".", ",")}%${c.integrar_conciliadora === "S" ? " · integra com a XKEY Conciliação" : ""}</td></tr>`);
+            + `<tr><td colspan="4" class="text-muted">Taxa ${String(c.taxa).replace(".", ",")}%${c.integrar_conciliadora === "S" ? " · integra com a MaestriaTech Conciliação" : ""}</td></tr>`);
     };
     const prepararCartao = () => {
         const c = cartaoEscolhido();

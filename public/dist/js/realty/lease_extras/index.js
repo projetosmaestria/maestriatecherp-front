@@ -153,7 +153,7 @@ $(async function () {
     /** Relatório agrupado (Mais ações e menu Exportar): os selecionados ou, sem seleção, os filtrados; sem os cancelados. */
     const abrirRelatorioAgrupado = async () => {
         const aviso = avisoPermissao("relatorio");
-        if (aviso) return Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+        if (aviso) return Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
         const ids = selecionados();
         const total = ids.length || (tabela ? tabela.page.info().recordsDisplay : 0);
         const resposta = await Swal.fire({

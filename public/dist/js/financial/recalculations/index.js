@@ -94,7 +94,7 @@ async function recalcular(todos) {
     const c = await Swal.fire({
         icon: "question", title: "Recalcular pelos lançamentos?",
         html: `<p class="mb-2">${numero(qtd)} ${TEXTOS.nome} ${todos ? "com diferença" : "marcado(s)"} terão o saldo regravado com a soma dos lançamentos.</p><p class="small text-muted mb-0">Cada alteração fica no histórico do registro e em Parâmetros &gt; Log de usuário.</p>`,
-        showCancelButton: true, confirmButtonText: "Recalcular", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+        showCancelButton: true, confirmButtonText: "Recalcular", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f",
     });
     if (!c.isConfirmed) return;
     const r = await api_requisicao("POST", `/recalculo/${TIPO}`, todos ? { todos: true } : { codigos: [...marcados] });
@@ -102,7 +102,7 @@ async function recalcular(todos) {
     const d = r.dados;
     const valor = (x) => (TIPO === "contas" ? `sistema ${moeda(x.saldo_sistema)} · conciliado ${moeda(x.saldo_conciliado)}` : `${moeda(x.credito)}${TIPO === "clientes" ? ` (liberado ${moeda(x.liberado)})` : ""}`);
     await Swal.fire({
-        icon: "success", title: "Recálculo concluído", width: 680, confirmButtonColor: "#375265",
+        icon: "success", title: "Recálculo concluído", width: 680, confirmButtonColor: "#1e1d3f",
         html: `<p>${escapar(d.message)}</p>${d.alterados.length ? `<div class="text-left" style="max-height:300px;overflow:auto"><table class="table table-sm mb-0"><thead><tr><th>Registro</th><th>Antes</th><th>Depois</th></tr></thead><tbody>${d.alterados.slice(0, 200).map((a) => `<tr><td>${escapar(a.codigo)} - ${escapar(a.nome)}</td><td class="text-nowrap small">${valor(a.antes)}</td><td class="text-nowrap small">${valor(a.depois)}</td></tr>`).join("")}</tbody></table></div>` : ""}`,
     });
     marcados.clear();

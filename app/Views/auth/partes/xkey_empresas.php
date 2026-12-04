@@ -1,6 +1,6 @@
 <?php
 /**
- * Escolha da empresa no login pela conta Xkey, quando o usuário está vinculado a colaboradores de mais de uma empresa
+ * Escolha da empresa no login pela conta MaestriaTech, quando o usuário está vinculado a colaboradores de mais de uma empresa
  * (POST auth/xkey/empresa). Usa os mesmos ids da escolha do Acesso restrito, para a busca do login.js valer aqui.
  *
  * @var array       $xkey ['usuario', 'empresas' => [['cnpj', 'nome', 'colaborador']]]

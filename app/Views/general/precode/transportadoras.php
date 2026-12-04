@@ -5,7 +5,7 @@
 <?php
 /*
  * Transportadoras Precode (uFrmTransportadoraPrecode do desktop): as transportadoras da Precode da empresa e o
- * fornecedor do SAX ligado a cada uma. Montado por transportadoras.js.
+ * fornecedor do Maestria ERP ligado a cada uma. Montado por transportadoras.js.
  */
 ?>
 
@@ -33,10 +33,10 @@
                     </div>
                     <div class="form-group col-md-7 tela-resumo" id="resumo" aria-live="polite"></div>
                 </div>
-                <p class="ajuda">Ligue cada transportadora da Precode a um fornecedor do SAX. É por esse vínculo que os pedidos importados da Precode ficam com a transportadora certa.</p>
+                <p class="ajuda">Ligue cada transportadora da Precode a um fornecedor do Maestria ERP. É por esse vínculo que os pedidos importados da Precode ficam com a transportadora certa.</p>
                 <div class="table-responsive">
                     <table class="table grid-padrao" id="grid">
-                        <thead><tr><th class="text-right">Código Precode</th><th>Transportadora na Precode</th><th>Fornecedor no SAX</th><th></th></tr></thead>
+                        <thead><tr><th class="text-right">Código Precode</th><th>Transportadora na Precode</th><th>Fornecedor no Maestria ERP</th><th></th></tr></thead>
                         <tbody></tbody>
                     </table>
                 </div>

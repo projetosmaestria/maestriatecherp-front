@@ -418,10 +418,10 @@ async function carregar() {
             : r.status === 404 ? "Projeto não encontrado, ou a empresa escolhida não está liberada para você."
             : r.status === 422 ? (r.mensagem || "Período inválido.") : "Não foi possível calcular o painel agora. Tente novamente.";
         if (r.status === 403) {
-            return Swal.fire({ icon: "error", title: "Acesso Negado", html: (r.dados && (r.dados.mensagem || r.dados.message)) || "Você não tem permissão para consultar projetos.", confirmButtonColor: "#375265" });
+            return Swal.fire({ icon: "error", title: "Acesso Negado", html: (r.dados && (r.dados.mensagem || r.dados.message)) || "Você não tem permissão para consultar projetos.", confirmButtonColor: "#1e1d3f" });
         }
         if (r.status === 404 && !filtros.empresa) { filtros.projeto = null; carregar(); }
-        return Swal.fire({ icon: "warning", title: "Painel do projeto", text: texto, confirmButtonColor: "#375265" });
+        return Swal.fire({ icon: "warning", title: "Painel do projeto", text: texto, confirmButtonColor: "#1e1d3f" });
     }
     dados = r.dados;
     guardarRecente(dados.projeto.codigo);

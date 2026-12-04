@@ -207,7 +207,7 @@ async function abrirGerarRemessa() {
     $m.on("click", "#btn_rodar_rotina", async function () {
         const ok = await Swal.fire({
             icon: "question", title: "Rodar a rotina agora?", text: "Gera as remessas dos títulos prontos e as de cancelamento em todos os convênios ativos.",
-            showCancelButton: true, confirmButtonText: "Rodar", cancelButtonText: "Cancelar", confirmButtonColor: "#375265",
+            showCancelButton: true, confirmButtonText: "Rodar", cancelButtonText: "Cancelar", confirmButtonColor: "#1e1d3f",
         });
         if (!ok.isConfirmed) return;
         const $b = $(this).prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span>Rodando…');
@@ -223,7 +223,7 @@ async function abrirGerarRemessa() {
             html: `${geradas ? `<ul class="text-left mb-2">${geradas}</ul>` : '<p class="mb-2">Nenhuma remessa nova: não há títulos prontos nem pagamentos a cancelar.</p>'}
                 ${d.pendentes ? `<p class="small text-muted mb-1">${plural(d.pendentes, "título com pendência vence", "títulos com pendência vencem")} nos próximos 3 dias (veja em "Títulos a enviar").</p>` : ""}
                 ${(d.erros || []).map((e) => `<p class="small text-danger mb-1">${escapar(e.conta || `Convênio ${e.convenio}`)}: ${escapar(e.mensagem)}</p>`).join("")}`,
-            confirmButtonColor: "#375265",
+            confirmButtonColor: "#1e1d3f",
         });
     });
 
@@ -244,7 +244,7 @@ async function abrirGerarRemessa() {
                 <p class="mb-1">${plural(rem.qtd, "pagamento", "pagamentos")} · ${moeda(rem.valor)}</p>
                 ${r.dados.ignorados ? `<p class="small text-muted mb-1">${plural(r.dados.ignorados, "título com pendência ficou", "títulos com pendência ficaram")} de fora (veja em "Títulos a enviar").</p>` : ""}
                 <p class="small text-muted mb-0">${rem.situacao === "L" ? "A remessa já está liberada: baixe o arquivo e envie pelo Internet Banking." : "A remessa aguarda a liberação do lote pelo Financeiro."}</p>`,
-            showCancelButton: rem.situacao === "L", confirmButtonText: rem.situacao === "L" ? "Baixar o arquivo agora" : "OK", cancelButtonText: "Depois", confirmButtonColor: "#375265",
+            showCancelButton: rem.situacao === "L", confirmButtonText: rem.situacao === "L" ? "Baixar o arquivo agora" : "OK", cancelButtonText: "Depois", confirmButtonColor: "#1e1d3f",
         });
         if (c.isConfirmed && rem.situacao === "L") baixarArquivo({ id: rem.id, situacao: "L" }, aposAlterar);
     });

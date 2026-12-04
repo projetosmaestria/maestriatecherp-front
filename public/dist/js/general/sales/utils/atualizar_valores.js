@@ -115,7 +115,7 @@ export async function abrirAtualizacaoValores(codigos, aoConcluir = () => {}) {
         Swal.fire({
             icon: "warning", title: r.mensagem || "Alguns registros não foram atualizados",
             html: `<ul class="text-left mb-0">${falhas.map((x) => `<li><b>${escapar(x.codigo)}</b>: ${escapar(x.message)}${x.erros && x.erros.length ? `<ul>${x.erros.map((e) => `<li>${escapar(e)}</li>`).join("")}</ul>` : ""}</li>`).join("")}</ul>`,
-            confirmButtonColor: "#758da6",
+            confirmButtonColor: "#06afa8",
         });
     });
 }

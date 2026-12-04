@@ -192,7 +192,7 @@ export async function historicoStatus(codigo) {
 
 async function duplicar(codigo, tela, regras, r) {
     if (regras && regras.duplicar_desabilitado) {
-        return Swal.fire({ icon: "info", title: "Duplicar desativado", text: "A duplicação está desativada nos parâmetros do sistema (Parâmetros do sistema > Vendas > \"Desabilitar duplicar orçamento\"). Peça a um supervisor para mudar o parâmetro, se precisar duplicar.", confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+        return Swal.fire({ icon: "info", title: "Duplicar desativado", text: "A duplicação está desativada nos parâmetros do sistema (Parâmetros do sistema > Vendas > \"Desabilitar duplicar orçamento\"). Peça a um supervisor para mudar o parâmetro, se precisar duplicar.", confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
     }
     const confirmar = await Swal.fire({
         icon: "question", title: "Duplicar",
@@ -270,7 +270,7 @@ async function baixar(codigo, aoConcluir, r) {
     const separado = r && (r.separado || (r.separacao && r.separacao !== "N"));
     const confirmar = await Swal.fire({
         icon: "warning", title: "Baixar pedido",
-        html: `Baixar manualmente o pedido <b>${escapar(codigo)}</b>? Ele sai de "A faturar" e não poderá mais ser faturado pelo SAX Web.${separado ? '<p class="mt-2 mb-0 text-danger small">Este pedido já teve produtos separados: a separação e os lotes/séries reservados serão liberados.</p>' : ""}`,
+        html: `Baixar manualmente o pedido <b>${escapar(codigo)}</b>? Ele sai de "A faturar" e não poderá mais ser faturado pelo Maestria ERP.${separado ? '<p class="mt-2 mb-0 text-danger small">Este pedido já teve produtos separados: a separação e os lotes/séries reservados serão liberados.</p>' : ""}`,
         showCancelButton: true, confirmButtonText: "Baixar", confirmButtonColor: "#d97706", cancelButtonText: "Voltar", focusCancel: true,
     });
     if (!confirmar.isConfirmed) return;
@@ -293,7 +293,7 @@ export async function email(codigo) {
         showCancelButton: true, confirmButtonText: "Enviar", confirmButtonColor: "#28a745", cancelButtonText: "Voltar",
     });
     if (!escolha.isConfirmed) return;
-    // Com RELATORIO_ORCAMENTO_ANEXO_EMAIL da empresa o PDF do modelo de documento vai anexo (gerado no servidor do SAX Web)
+    // Com RELATORIO_ORCAMENTO_ANEXO_EMAIL da empresa o PDF do modelo de documento vai anexo (gerado no servidor do Maestria ERP)
     const r = d.anexar_pdf_email
         ? await enviarComPdf(codigo, escolha.value.trim())
         : await api_requisicao("POST", `/pedidos_venda/${encodeURIComponent(codigo)}/email`, { email: escolha.value.trim() });
@@ -301,7 +301,7 @@ export async function email(codigo) {
     toastr[r.dados && r.dados.aviso ? "warning" : "success"](r.mensagem || "E-mail enviado.", r.dados && r.dados.aviso ? "E-mail enviado sem o PDF" : "Sucesso");
 }
 
-/** E-mail com o PDF anexo: o SAX Web gera o PDF do modelo de documento e a API envia (POST general/quotes/email_pdf/:id). */
+/** E-mail com o PDF anexo: o Maestria ERP gera o PDF do modelo de documento e a API envia (POST general/quotes/email_pdf/:id). */
 async function enviarComPdf(codigo, emailDestino) {
     toastr["info"]("Gerando o PDF e enviando o e-mail…");
     try {
@@ -453,7 +453,7 @@ export function ligarAcoesVenda({ tela, regras, registro, aoConcluir }) {
             case "aprovacao-cliente": aprovacaoCliente(codigo, true, tela, r, aoConcluir); break;
             case "retirar-aprovacao-cliente": aprovacaoCliente(codigo, false, tela, r, aoConcluir); break;
             case "baixar": baixar(codigo, aoConcluir, r); break;
-            // Modelos de documentos do SAX Web (Parâmetros > Modelos de documentos); o do desktop continua ao lado
+            // Modelos de documentos do Maestria ERP (Parâmetros > Modelos de documentos); o do desktop continua ao lado
             case "imprimir-modelo": imprimirComModelo(codigo); break;
             case "imprimir": imprimirVenda(codigo); break;
             case "email": email(codigo); break;

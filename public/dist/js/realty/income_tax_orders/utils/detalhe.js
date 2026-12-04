@@ -44,7 +44,7 @@ export function blocoTotais(r) {
         ${linha("I.R. retido", `<b>${moeda(r.total_ir_informe)}</b>`)}`;
 }
 
-/** Quem gerou e quando (SAX Web) ou a data do movimento gravado (desktop). */
+/** Quem gerou e quando (Maestria ERP) ou a data do movimento gravado (desktop). */
 export function blocoGeracao(r) {
     const web = r.ultima_geracao_web;
     const andamento = r.em_andamento ? '<div class="mb-2"><span class="badge badge-info"><i class="fas fa-spinner fa-spin mr-1"></i>Gerando...</span> o sino avisa quando terminar.</div>' : "";

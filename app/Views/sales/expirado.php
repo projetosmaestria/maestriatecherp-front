@@ -3,8 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="icon" href="<?= base_url() ?>/dist/img/xkey-05.png">
-    <title>SAX ERP | <?= $pagetitle ?></title>
+    <link rel="icon" href="<?= base_url() ?>/maestriatech-icone.png">
+    <title>Maestria ERP | <?= $pagetitle ?></title>
 
     <!-- Google Font: Source Sans Pro -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
@@ -62,7 +62,7 @@
             <ul class="navbar-nav">
                 <li class="nav-item">
                     <div id="logo">
-                        <img src="<?= base_url() ?>/dist/img/xkey-05.png" alt="XKEY" class="brand-image" style="opacity: .8">
+                        <img src="<?= base_url() ?>/dist/img/maestriatech-icone-branco.png" alt="MaestriaTech" class="brand-image" style="opacity: .8">
                         <span class="font-weight"> Serviços</span>
                     </div>
                 </li>
@@ -103,6 +103,6 @@
     <strong>Copyright &copy; <?= date('Y') ?>.</strong>
     All rights reserved.
     <div class="float-right d-none d-sm-inline-block">
-        <b>XKEY STI</b>
+        <b>MaestriaTech</b>
     </div>
 </footer>

@@ -1,4 +1,4 @@
-// Configuração do teste genérico de telas do SAX Web (Playwright).
+// Configuração do teste genérico de telas do Maestria ERP (Playwright).
 // Roda contra o ambiente de demonstração (dados fictícios): http://localhost:8095, ou o endereço em SAXWEB_URL.
 const { defineConfig } = require('@playwright/test');
 

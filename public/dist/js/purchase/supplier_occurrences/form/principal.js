@@ -212,7 +212,7 @@ function ligarEncerramento() {
             inputValue: $("#resultado").val() || "",
             inputAttributes: { maxlength: 2000 },
             inputValidator: (v) => (!String(v || "").trim() ? "Informe o resultado para encerrar." : undefined),
-            showCancelButton: true, confirmButtonText: "Encerrar", cancelButtonText: "Cancelar", confirmButtonColor: "#375265",
+            showCancelButton: true, confirmButtonText: "Encerrar", cancelButtonText: "Cancelar", confirmButtonColor: "#1e1d3f",
         });
         if (!isConfirmed) return;
         const r = await api_requisicao("PUT", `/fornecedor_ocorrencia/${$("#id").val()}/encerrar`, { resultado: String(resultado).trim() });
@@ -224,7 +224,7 @@ function ligarEncerramento() {
         if (semPermissao()) return;
         const c = await Swal.fire({
             icon: "question", title: "Reabrir a ocorrência?", text: "Ela volta a aceitar alterações. O resultado já registrado continua guardado e pode ser revisto no próximo encerramento.",
-            showCancelButton: true, confirmButtonText: "Reabrir", cancelButtonText: "Cancelar", confirmButtonColor: "#375265",
+            showCancelButton: true, confirmButtonText: "Reabrir", cancelButtonText: "Cancelar", confirmButtonColor: "#1e1d3f",
         });
         if (!c.isConfirmed) return;
         const r = await api_requisicao("PUT", `/fornecedor_ocorrencia/${$("#id").val()}/reabrir`, {});

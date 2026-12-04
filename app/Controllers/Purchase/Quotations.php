@@ -202,8 +202,8 @@ class Quotations extends BaseController
      *   { acao: 'gerar' }          gera um link novo na API (o anterior deixa de valer), cifra o token com o CNPJ
      *                              (LinkPublico, chave LINK_PUBLICO_CHAVE) e devolve a URL, a mensagem padrão preenchida
      *                              e o endereço do WhatsApp (wa.me). O link só existe neste momento: o banco guarda o hash.
-     *   { acao: 'whatsapp', link, para }  envia o link pelo XKEYchat da empresa (fila de envios da API); mesma conferência
-     *                              do link do e-mail. Sem o XKEYchat ativo, 409 com sem_xkeychat (o JS abre o WhatsApp Web).
+     *   { acao: 'whatsapp', link, para }  envia o link pelo MaestriaTech Chat da empresa (fila de envios da API); mesma conferência
+     *                              do link do e-mail. Sem o MaestriaTech Chat ativo, 409 com sem_xkeychat (o JS abre o WhatsApp Web).
      *   { acao: 'email', link, para }  envia o link pelo SMTP da empresa (API); só aceita um link desta instalação e
      *                              desta empresa. Sem SMTP, a resposta traz sem_smtp + assunto/corpo para o mailto:.
      * Exige 029.03 (a API confere de novo).
@@ -215,7 +215,7 @@ class Quotations extends BaseController
         }
         if (!LinkPublico::configurado() || strlen((string) getenv('LINK_PUBLICO_CHAVE_FRONT')) < 32) {
             return $this->response->setStatusCode(503)->setJSON([
-                'message' => 'O link para o fornecedor ainda não está configurado nesta instalação (LINK_PUBLICO_CHAVE e LINK_PUBLICO_CHAVE_FRONT no .env do SAX Web e da API). Fale com o suporte.',
+                'message' => 'O link para o fornecedor ainda não está configurado nesta instalação (LINK_PUBLICO_CHAVE e LINK_PUBLICO_CHAVE_FRONT no .env do Maestria ERP e da API). Fale com o suporte.',
             ]);
         }
         $corpo = json_decode((string) $this->request->getBody(), true) ?: [];
@@ -249,7 +249,7 @@ class Quotations extends BaseController
         }
 
         if ($acao === 'whatsapp') {
-            // Pelo XKEYchat da empresa da cotação (a API responde 409 com sem_xkeychat quando ele não está ativo)
+            // Pelo MaestriaTech Chat da empresa da cotação (a API responde 409 com sem_xkeychat quando ele não está ativo)
             $url = trim((string) ($corpo['link'] ?? ''));
             $prefixo = base_url('cotacao/');
             $link = strpos($url, $prefixo) === 0 ? LinkPublico::decifrar(substr($url, strlen($prefixo))) : null;
@@ -261,7 +261,7 @@ class Quotations extends BaseController
                 'json' => ['link' => $url, 'para' => mb_substr((string) ($corpo['para'] ?? ''), 0, 20)],
             ]);
             return $this->response->setStatusCode($resposta->getStatusCode())
-                ->setJSON(json_decode((string) $resposta->getBody(), true) ?: ['message' => 'Não foi possível enviar pelo XKEYchat.']);
+                ->setJSON(json_decode((string) $resposta->getBody(), true) ?: ['message' => 'Não foi possível enviar pelo MaestriaTech Chat.']);
         }
 
         if ($acao === 'email') {

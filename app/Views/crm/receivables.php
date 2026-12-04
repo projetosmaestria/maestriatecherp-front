@@ -112,7 +112,7 @@
                 <div class="card-body p-0"><div class="table-responsive" id="cr_devedores"></div></div>
             </div>
 
-            <p class="text-muted small">Títulos do contas a receber pelo vencimento, sem os agrupados em outro título. Recebido: valor pago dos títulos baixados; em dia quando pagos até o vencimento. A vencer e vencido: títulos em aberto, comparando o vencimento com hoje. Provisão e inadimplência: títulos em aberto do período marcados assim no SAX. Posição hoje e maiores devedores: todos os títulos em aberto, qualquer que seja o vencimento. Atraso médio: dias de atraso dos recebidos, ponderados pelo valor. Comparação com o mesmo período um mês antes.</p>
+            <p class="text-muted small">Títulos do contas a receber pelo vencimento, sem os agrupados em outro título. Recebido: valor pago dos títulos baixados; em dia quando pagos até o vencimento. A vencer e vencido: títulos em aberto, comparando o vencimento com hoje. Provisão e inadimplência: títulos em aberto do período marcados assim no Maestria ERP. Posição hoje e maiores devedores: todos os títulos em aberto, qualquer que seja o vencimento. Atraso médio: dias de atraso dos recebidos, ponderados pelo valor. Comparação com o mesmo período um mês antes.</p>
         </div>
     </div>
 </div>

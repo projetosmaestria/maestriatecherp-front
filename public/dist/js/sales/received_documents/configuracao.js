@@ -4,7 +4,7 @@ import { iniciarHistorico } from "../../helpers/historico.js";
 
 /*
  * Documentos fiscais recebidos > Certificado digital e configuração (permissão 1043.06): por empresa, quem busca e
- * manifesta (SAX desktop ou SAX Web), ambiente, busca automática, CT-e, prazos reduzidos, o certificado A1 (enviado
+ * manifesta (SAX desktop ou Maestria ERP), ambiente, busca automática, CT-e, prazos reduzidos, o certificado A1 (enviado
  * em base64; a senha nunca volta), testar conexão, a situação do NSU e o log da comunicação com a SEFAZ.
  */
 
@@ -17,7 +17,7 @@ const FORMATO_HORA = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_P
 const horaBrasilia = (v) => { const d = new Date(v); return Number.isNaN(d.getTime()) ? "" : FORMATO_HORA.format(d).replace(",", ""); };
 
 const selo = (texto, classe) => `<span class="badge ${classe}">${escapar(texto)}</span>`;
-const seloProcessado = (e) => (e.processado_por === "WEB" ? selo("SAX Web", "badge-success") : selo("SAX desktop", "badge-light border"));
+const seloProcessado = (e) => (e.processado_por === "WEB" ? selo("Maestria ERP", "badge-success") : selo("SAX desktop", "badge-light border"));
 function seloCertificado(c) {
     if (!c) return selo("Sem certificado", "badge-light border");
     if (c.vencido) return selo("Certificado vencido", "badge-danger");
@@ -75,7 +75,7 @@ function preencher(e) {
     $(`input[name=processado_por][value=${e.processado_por}]`).prop("checked", true);
     const motivos = e.motivos_desktop || [];
     $("#processado_web").prop("disabled", e.processado_por !== "WEB" && motivos.length > 0);
-    $("#motivos_desktop").toggleClass("d-none", !motivos.length).html(motivos.length ? `<b>Para usar o SAX Web:</b><ul class="mb-0 pl-3">${motivos.map((m) => `<li>${escapar(m)}</li>`).join("")}</ul>` : "");
+    $("#motivos_desktop").toggleClass("d-none", !motivos.length).html(motivos.length ? `<b>Para usar o Maestria ERP:</b><ul class="mb-0 pl-3">${motivos.map((m) => `<li>${escapar(m)}</li>`).join("")}</ul>` : "");
     $("#ambiente").val(String(e.ambiente));
     $("#agendado").prop("checked", !!e.agendado);
     $("#consultar_cte").prop("checked", !!e.consultar_cte);
@@ -117,9 +117,9 @@ async function salvar() {
     if (!validar(d)) return;
     if (d.processado_por === "WEB" && atual.processado_por !== "WEB") {
         const ok = await Swal.fire({
-            icon: "warning", title: "Passar a busca e a manifestação para o SAX Web?",
-            html: "Depois de salvar, quem busca os documentos desta empresa na SEFAZ, faz a manifestação e baixa o XML passa a ser o SAX Web; o SAX desktop deixa de fazer isso para ela (continua consultando e lançando os documentos já baixados). Antes, confira o certificado com \"Testar conexão\".",
-            showCancelButton: true, confirmButtonText: "Salvar", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+            icon: "warning", title: "Passar a busca e a manifestação para o Maestria ERP?",
+            html: "Depois de salvar, quem busca os documentos desta empresa na SEFAZ, faz a manifestação e baixa o XML passa a ser o Maestria ERP; o SAX desktop deixa de fazer isso para ela (continua consultando e lançando os documentos já baixados). Antes, confira o certificado com \"Testar conexão\".",
+            showCancelButton: true, confirmButtonText: "Salvar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f",
         });
         if (!ok.isConfirmed) return;
     }
@@ -150,7 +150,7 @@ async function enviarCertificado() {
 
 async function removerCertificado() {
     const ok = await Swal.fire({
-        icon: "warning", title: "Remover o certificado?", text: "O arquivo e a senha gravados para esta empresa são apagados do SAX Web.",
+        icon: "warning", title: "Remover o certificado?", text: "O arquivo e a senha gravados para esta empresa são apagados do Maestria ERP.",
         showCancelButton: true, confirmButtonText: "Remover", cancelButtonText: "Voltar", confirmButtonColor: "#d33",
     });
     if (!ok.isConfirmed) return;
@@ -180,7 +180,7 @@ $(async function () {
         return;
     }
     const avisos = [];
-    if (!r.dados.cifra) avisos.push("A chave de criptografia do certificado não está configurada no servidor da API (DFE_CHAVE_CRIPTOGRAFIA): o envio do certificado fica recusado. Fale com o suporte da Xkey.");
+    if (!r.dados.cifra) avisos.push("A chave de criptografia do certificado não está configurada no servidor da API (DFE_CHAVE_CRIPTOGRAFIA): o envio do certificado fica recusado. Fale com o suporte da MaestriaTech.");
     if (!r.dados.liberado) avisos.push("Neste servidor as chamadas à SEFAZ estão desligadas: só o simulador de testes responde.");
     if (avisos.length) $("#aviso_servidor").removeClass("d-none").html(avisos.map(escapar).join("<br>"));
     desenharEmpresas(lista);

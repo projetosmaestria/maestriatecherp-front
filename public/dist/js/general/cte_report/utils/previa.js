@@ -25,7 +25,7 @@ export function criarPrevia() {
             corpo: [
                 bloco("Conhecimento", [
                     linha("Tipo", escapar(c.tipo_nome)), linha("CFOP", escapar(c.cfop)), linha("Transação", escapar(c.transacao)),
-                    linha("Origem", c.importado ? "Importado do XML" : "Emitido no SAX"), linha("Protocolo", escapar(c.protocolo)),
+                    linha("Origem", c.importado ? "Importado do XML" : "Emitido no Maestria ERP"), linha("Protocolo", escapar(c.protocolo)),
                     c.chave ? `<div class="small text-muted text-break mt-1">Chave ${escapar(c.chave)}</div>` : "",
                 ].join("")),
                 bloco("Participantes", [

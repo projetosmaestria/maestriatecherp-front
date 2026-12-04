@@ -16,7 +16,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
     /* Exclusivo desta tela: barra de saldos, célula da sugestão e cartões do extrato no celular */
     .conc-abas .nav-link { font-weight: 500; }
     .conc-saldos { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: baseline; font-size: 0.8125rem; color: var(--tn-texto-2, #5b6b7c); }
-    .conc-saldos strong { color: var(--tn-escuro, #2b3a4a); font-variant-numeric: tabular-nums; font-size: 0.9375rem; }
+    .conc-saldos strong { color: var(--tn-escuro, #1e1d3f); font-variant-numeric: tabular-nums; font-size: 0.9375rem; }
     .conc-saldos .conc-diferenca.ruim strong { color: var(--tn-erro, #b42318); }
     .conc-saldos .conc-diferenca.boa strong { color: var(--tn-ok, #157f3d); }
     .conc-of { font-size: 0.7812rem; color: var(--tn-texto-2, #5b6b7c); }
@@ -25,7 +25,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
     .conc-sug.S .conc-ic { color: var(--tn-ok, #157f3d); }
     .conc-sug.V .conc-ic { color: #b45309; }
     .conc-sug.N .conc-ic, .conc-sug.I .conc-ic { color: var(--tn-texto-2, #8a97a6); }
-    .conc-sug.C .conc-ic { color: var(--tn-principal, #375265); }
+    .conc-sug.C .conc-ic { color: var(--tn-principal, #1e1d3f); }
     .conc-valor.C { color: var(--tn-ok, #157f3d); }
     .conc-valor.D { color: var(--tn-erro, #b42318); }
     .conc-selecao { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -33,7 +33,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
     .conc-card { border: 1px solid var(--tn-borda, #e3e8ee); border-left: 4px solid var(--tn-borda-forte, #cfd8e2); border-radius: var(--tn-raio, 12px); padding: 12px 14px; margin-bottom: 10px; background: var(--tn-cartao, #fff); }
     .conc-card.sugerida { border-left-color: var(--tn-ok, #157f3d); }
     .conc-card.revisar { border-left-color: #d97706; }
-    .conc-card.conciliada { opacity: .85; border-left-color: var(--tn-principal, #375265); }
+    .conc-card.conciliada { opacity: .85; border-left-color: var(--tn-principal, #1e1d3f); }
     .conc-card .cc-topo { display: flex; justify-content: space-between; gap: .5rem; align-items: flex-start; }
     .conc-card .cc-valor { font-size: 1.125rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .conc-card .cc-acoes { display: flex; gap: 6px; margin-top: 10px; }

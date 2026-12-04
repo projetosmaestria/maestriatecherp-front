@@ -13,7 +13,7 @@ $titulo = ['create' => 'Novo item da NBS', 'edit' => 'Alterar item da NBS', 'vie
     #codigo_servico_nbs { font-variant-numeric: tabular-nums; letter-spacing: .05em; }
     .caminho-nbs { list-style: none; padding-left: 0; margin-bottom: 0; }
     .caminho-nbs li { padding: .2rem 0; }
-    .caminho-nbs .codigo { display: inline-block; min-width: 7.5rem; font-variant-numeric: tabular-nums; color: #375265; font-weight: 600; }
+    .caminho-nbs .codigo { display: inline-block; min-width: 7.5rem; font-variant-numeric: tabular-nums; color: #1e1d3f; font-weight: 600; }
 </style>
 
 <div class="content-header">

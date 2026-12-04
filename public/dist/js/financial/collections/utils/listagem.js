@@ -8,7 +8,7 @@ import { formatarValor, prioridadeColuna } from "../../../helpers/colunas_grid.j
 /*
  * Grade de Recebimentos > Cobranças (GET /cobranca, colunas escolhidas pelo usuário em GET /grid_preferencia/cobranca).
  * Os títulos vêm no mesmo formato de Contas a receber, então a prévia e o "Mais ações" são os de lá.
- * boleto_banco: situação do boleto registrado pelo SAX Web na API do banco (coluna "Boleto no banco" e selo na coluna
+ * boleto_banco: situação do boleto registrado pelo Maestria ERP na API do banco (coluna "Boleto no banco" e selo na coluna
  * "Cobrança"); cobranca_registrada: a empresa usa a cobrança registrada (mostra "Registrar no banco" e o grupo do menu).
  */
 
@@ -38,7 +38,7 @@ const SITUACOES = {
 function selosCobranca(t) {
     const c = t.cobranca || {};
     const selos = [];
-    // Boleto da cobrança registrada pelo SAX Web: o selo do banco substitui "Sem boleto" e "Registrado no banco"
+    // Boleto da cobrança registrada pelo Maestria ERP: o selo do banco substitui "Sem boleto" e "Registrado no banco"
     const banco = t.boleto_banco && t.boleto_banco.situacao ? seloBoletoBanco(t.boleto_banco, { curto: true }) : "";
     if (!c.com_boleto && !banco) selos.push(['<i class="fas fa-ban mr-1"></i>Sem boleto', "light border", cobrancaRegistrada ? "O boleto ainda não foi gerado (registre no banco ou gere pelo SAX desktop)" : "O boleto ainda não foi gerado (gere pelo SAX desktop)"]);
     else if (c.com_boleto) {
@@ -65,7 +65,7 @@ const DESENHOS = {
     },
     faturamento: (t) => (t.cad_nf ? `<a href="${window.base_url || ""}/financial/billings/view/${t.cad_nf}">NF ${escapar(t.numero_nf || t.cad_nf)}</a>` : '<span class="grid-subtitulo">manual</span>'),
     cobranca: selosCobranca,
-    boleto_banco: (t) => `<div class="selos-cobranca">${seloBoletoBanco(t.boleto_banco, { vazio: '<span class="grid-subtitulo" title="Sem boleto registrado pelo SAX Web">—</span>' })}</div>`,
+    boleto_banco: (t) => `<div class="selos-cobranca">${seloBoletoBanco(t.boleto_banco, { vazio: '<span class="grid-subtitulo" title="Sem boleto registrado pelo Maestria ERP">—</span>' })}</div>`,
     contato: (t) => {
         const c = t.contato || {};
         const fone = String(c.celular || "").replace(/\D/g, "").length >= 10 ? c.celular : "";

@@ -228,7 +228,7 @@ async function recalcularPelaRegra($m, codigo, d, aoConcluir) {
             ${avisos}${erros}${tabelaRecalculo("Produtos", produtos, rc.totais.produtos)}${tabelaRecalculo("Serviços", servicos, rc.totais.servicos)}${listaOutras}${diferenca}
             ${rc.muda ? "" : '<p class="small text-left mb-0"><b>Nada muda pela regra de hoje:</b> os itens já estão com a base, o % e a comissão que a regra calcula.</p>'}`,
         showCancelButton: true, showConfirmButton: podeGravar, confirmButtonText: "Gravar pela regra", cancelButtonText: podeGravar ? "Voltar" : "Fechar",
-        confirmButtonColor: "#375265", focusCancel: true,
+        confirmButtonColor: "#1e1d3f", focusCancel: true,
     });
     if (!c.isConfirmed) return undefined;
     const esperado = rc.itens.filter((i) => !i.sem_calculo).map((i) => ({ chave: i.chave, base: i.depois.base, comissao: i.depois.comissao }));
@@ -251,7 +251,7 @@ async function recalcularPelaRegra($m, codigo, d, aoConcluir) {
 
 export async function abrirItens(codigo, { aoConcluir, subtitulo } = {}) {
     const aviso = avisoPermissao("itens");
-    if (aviso) return Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+    if (aviso) return Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
     const $m = janela(subtitulo || `Comissão ${escapar(codigo)}`);
     const r = await api_requisicao("GET", `/comissao_gerenciador/${encodeURIComponent(codigo)}/itens`);
     if (!r.ok) {
@@ -355,7 +355,7 @@ export async function abrirItens(codigo, { aoConcluir, subtitulo } = {}) {
             const c = await Swal.fire({
                 icon: "question", title: "Gravar os itens?",
                 html: `A alteração também muda ${mudam.length === 1 ? "a comissão" : `${mudam.length} comissões`} de ${mudam.length === 1 ? "outra nota ou parcela" : "outras notas ou parcelas"} (listadas na janela).${(d.mantidas || []).length ? " As parcelas com o pagamento gerado ficam como estão." : ""}`,
-                showCancelButton: true, confirmButtonText: "Gravar", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+                showCancelButton: true, confirmButtonText: "Gravar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f",
             });
             if (!c.isConfirmed) return undefined;
         }

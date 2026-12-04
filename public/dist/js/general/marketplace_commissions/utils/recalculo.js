@@ -60,7 +60,7 @@ export function criarRecalculo({ opcoes, aoAplicar }) {
         const ok = await Swal.fire({
             icon: "warning", title: "Aplicar o recálculo",
             html: "As comissões calculadas pela regra dos pedidos que mudam serão apagadas e gravadas de novo com as regras de hoje. Os lançamentos manuais e os da conciliação não mudam.",
-            showCancelButton: true, confirmButtonText: "Aplicar", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+            showCancelButton: true, confirmButtonText: "Aplicar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f",
         });
         if (!ok.isConfirmed) return;
         const $b = $("#btnAplicarRecalculo").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Recalculando...');

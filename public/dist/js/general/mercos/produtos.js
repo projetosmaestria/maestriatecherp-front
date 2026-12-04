@@ -6,14 +6,14 @@ import { escapar, moeda } from "../../helpers/acoes_registro.js";
 
 /*
  * Produtos Mercos (GET /mercos/produtos?consultar=S), como o TFrmProdutosMercos do desktop: a lista da Mercos com saldo e
- * preço de tabela, em duas abas (cadastrados e não cadastrados no SAX), e a exportação da aba aberta (CSV com ";").
+ * preço de tabela, em duas abas (cadastrados e não cadastrados no Maestria ERP), e a exportação da aba aberta (CSV com ";").
  */
 
 const COLUNAS = [
     { titulo: "Empresa", valor: (p) => p.empresa },
     { titulo: "Código na Mercos", valor: (p) => p.codigo },
     { titulo: "Descrição na Mercos", valor: (p) => p.descricao },
-    { titulo: "Produto no SAX", valor: (p) => (p.produto ? `${p.produto} - ${p.produto_descricao}` : ""), soSax: true },
+    { titulo: "Produto no Maestria ERP", valor: (p) => (p.produto ? `${p.produto} - ${p.produto_descricao}` : ""), soSax: true },
     { titulo: "Unidade", valor: (p) => p.unidade },
     { titulo: "Estoque", valor: (p) => p.estoque, numero: true },
     { titulo: "Preço de tabela", valor: (p) => p.valor, moeda: true },
@@ -62,8 +62,8 @@ async function consultar() {
     resultado = r.dados;
     $("#avisos_consulta").toggleClass("d-none", !resultado.avisos.length).html(resultado.avisos.map(escapar).join("<br>"));
     $("#card_resultado").removeClass("d-none");
-    $("#tab_cadastrados").text(`Cadastrados no SAX (${resultado.cadastrados.length.toLocaleString("pt-BR")})`).tab("show");
-    $("#tab_nao").text(`Não cadastrados no SAX (${resultado.nao_cadastrados.length.toLocaleString("pt-BR")})`).closest("li").toggleClass("d-none", !resultado.nao_cadastrados.length);
+    $("#tab_cadastrados").text(`Cadastrados no Maestria ERP (${resultado.cadastrados.length.toLocaleString("pt-BR")})`).tab("show");
+    $("#tab_nao").text(`Não cadastrados no Maestria ERP (${resultado.nao_cadastrados.length.toLocaleString("pt-BR")})`).closest("li").toggleClass("d-none", !resultado.nao_cadastrados.length);
     tabela("grid_cadastrados", resultado.cadastrados, true);
     tabela("grid_nao", resultado.nao_cadastrados, false);
     $("#btnExportar").prop("disabled", !(resultado.cadastrados.length || resultado.nao_cadastrados.length));

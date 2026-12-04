@@ -46,14 +46,14 @@ class Integracoes extends BaseController
         return false;
     }
 
-    /** Atributo de bloqueio quando nenhuma das permissões foi liberada (avisa a primeira, a do SAX Web). */
+    /** Atributo de bloqueio quando nenhuma das permissões foi liberada (avisa a primeira, a do Maestria ERP). */
     public static function bloqueioAlguma(array $codigos, string $atributo = 'data-sem-permissao'): string
     {
         return self::algumaPermissao($codigos) ? '' : bloqueio_permissao($codigos[0], $atributo);
     }
 
     /**
-     * Itens do menu "Integrações": integrações refeitas no SAX Web e ativadas em alguma empresa liberada ao usuário.
+     * Itens do menu "Integrações": integrações refeitas no Maestria ERP e ativadas em alguma empresa liberada ao usuário.
      * Consulta leve da API (GET /integracoes/ativas), guardada na sessão por 10 minutos.
      * @return array<int, array{chave: string, nome: string, tela: string, icone: string, permissoes: string[], empresas: array}>
      */

@@ -81,7 +81,7 @@ $(function () {
         const sel = grade.marcados().filter((r) => r.situacao === "EA");
         if (!sel.length) { toastr["info"]("Nenhum orçamento em aberto marcado."); return; }
         const ok = await Swal.fire({ icon: "question", title: "Reprovar orçamentos", text: `Passar ${sel.length} orçamento(s) em aberto para reprovado?`, showCancelButton: true,
-            confirmButtonText: "Reprovar", cancelButtonText: "Voltar", confirmButtonColor: "#375265" });
+            confirmButtonText: "Reprovar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f" });
         if (!ok.isConfirmed) return;
         let total = 0;
         for (let i = 0; i < sel.length; i += 200) {

@@ -188,7 +188,7 @@ class Income_reports extends BaseController
     {
         $html = view('realty/income_reports/informe_pdf', ['d' => $dados, 'emissao' => date('d/m/Y H:i')]);
         $f = $dados->filtros;
-        return $exportacao->pdfHtml('informe-de-rendimentos-' . (int) $f->ano, $html, 'portrait', 'SAX Web · Informe de rendimentos ' . (int) $f->ano . ' · emitido em ' . date('d/m/Y H:i'));
+        return $exportacao->pdfHtml('informe-de-rendimentos-' . (int) $f->ano, $html, 'portrait', 'Maestria ERP · Informe de rendimentos ' . (int) $f->ano . ' · emitido em ' . date('d/m/Y H:i'));
     }
 
     public static function moeda($v): string

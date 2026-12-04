@@ -15,7 +15,7 @@ const ACOES = {
     aprovar: { titulo: "Finalizar (virar pedido)", pergunta: (tela, n) => (tela === "contratos" ? `Finalizar o contrato ${n}? Ele é convertido em pedido.` : tela === "os" ? `Finalizar a ordem de serviço ${n}? Ela vira pedido e passa para Pedidos.` : `Finalizar o orçamento ${n}? Ele vira pedido de venda.`), botao: "Finalizar", cor: "#16a34a", ajuda: "São conferidos a transação, as parcelas com o total, as regras dos parâmetros e o desconto máximo do vendedor, como no \"Salvar e finalizar\"." },
     reprovar: { titulo: "Reprovar", pergunta: (tela, n) => `Reprovar ${tela === "os" ? "a ordem de serviço" : tela === "contratos" ? "o contrato" : "o orçamento"} ${n}?`, botao: "Reprovar", cor: "#dc2626", motivo: true },
     estornar: { titulo: "Estornar pedido", pergunta: (tela, n) => `Estornar o pedido ${n}? Ele volta a ficar em aberto (orçamento ou OS).`, botao: "Estornar", cor: "#d97706", motivo: true },
-    cancelar: { titulo: "Cancelar pedido", pergunta: (tela, n) => `Cancelar o pedido ${n}? Esta ação não pode ser desfeita pelo SAX Web.`, botao: "Cancelar pedido", cor: "#dc2626", motivo: true },
+    cancelar: { titulo: "Cancelar pedido", pergunta: (tela, n) => `Cancelar o pedido ${n}? Esta ação não pode ser desfeita pelo Maestria ERP.`, botao: "Cancelar pedido", cor: "#dc2626", motivo: true },
 };
 
 const escapar = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

@@ -1,7 +1,7 @@
 import { abrirBusca } from "../modal_busca.js";
 
 /*
- * Busca de regra de CFOP compartilhada do SAX Web (modal criado na hora, helpers/modal_busca.js; API GET /regra_cfop/,
+ * Busca de regra de CFOP compartilhada do Maestria ERP (modal criado na hora, helpers/modal_busca.js; API GET /regra_cfop/,
  * que busca por CFOP de 3 ou 4 dígitos, descrição e código). Usada no cadastro de transações (as oito regras e o
  * CFOP relacional); uma mudança aqui vale em todas.
  *

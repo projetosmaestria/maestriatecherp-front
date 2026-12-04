@@ -32,7 +32,7 @@ $titulo = ['create' => 'Novo modelo de DRE', 'edit' => 'Editar modelo de DRE', '
         width: 28px;
         height: 28px;
         border-radius: 50%;
-        background-color: var(--tn-principal, #375265);
+        background-color: var(--tn-principal, #1e1d3f);
         color: #ffffff;
         font-weight: 600;
         font-size: 0.8125rem;

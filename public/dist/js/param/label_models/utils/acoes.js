@@ -37,7 +37,7 @@ export async function copiarModelo(m) {
         title: "Copiar modelo",
         html: `<p class="text-left small mb-2">A cópia sai com o mesmo layout e a mesma mídia, ativa e sem ser padrão. Depois você ajusta no editor.</p>`,
         input: "text", inputLabel: "Nome da cópia", inputValue: `${m.nome} (cópia)`, inputAttributes: { maxlength: 100 },
-        showCancelButton: true, confirmButtonText: "Copiar", cancelButtonText: "Cancelar", confirmButtonColor: "#375265",
+        showCancelButton: true, confirmButtonText: "Copiar", cancelButtonText: "Cancelar", confirmButtonColor: "#1e1d3f",
         inputValidator: (v) => (!String(v || "").trim() ? "Informe o nome" : undefined),
     });
     if (!r.isConfirmed) return;
@@ -78,7 +78,7 @@ export async function excluirModelos(ids, rotulo) {
     const r = await api_requisicao("DELETE", `/etiquetas/modelos/${ids.join(",")}`);
     if (!r.ok) {
         if (r.status === 409 || r.status === 422) {
-            await Swal.fire({ icon: "warning", title: "Não foi possível excluir", text: r.mensagem, confirmButtonColor: "#375265" });
+            await Swal.fire({ icon: "warning", title: "Não foi possível excluir", text: r.mensagem, confirmButtonColor: "#1e1d3f" });
             return false;
         }
         avisarErroApi(r, "Não foi possível excluir");

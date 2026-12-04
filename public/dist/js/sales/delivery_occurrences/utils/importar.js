@@ -136,7 +136,7 @@ function cartaoErro(i, nome, mensagem) {
 /** Abre o modal de importação. `aoImportar()` recarrega a grid depois de importar. */
 export function abrirImportacao(aoImportar) {
     const aviso = avisoPermissao("importar");
-    if (aviso) return Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+    if (aviso) return Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
     const $m = modal();
     let arquivos = [];
 

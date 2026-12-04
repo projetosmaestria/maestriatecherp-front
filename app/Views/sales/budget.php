@@ -354,7 +354,7 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                                         <small class="ajuda d-block" id="transacao_ajuda"></small>
                                     </div>
                                 </div>
-                                <?php /* Contrato: sem previsão de entrega (no desktop ela só serve de data base das condições de parcelamento por item, que o SAX Web não usa); o campo segue no formulário, oculto, para a gravação não mudar */ ?>
+                                <?php /* Contrato: sem previsão de entrega (no desktop ela só serve de data base das condições de parcelamento por item, que o Maestria ERP não usa); o campo segue no formulário, oculto, para a gravação não mudar */ ?>
                                 <div class="col-6 col-md-6 col-xl-4<?= $ehContrato ? ' d-none' : '' ?>">
                                     <div class="form-group">
                                         <label for="previsao_entrega">Previsão de entrega</label>

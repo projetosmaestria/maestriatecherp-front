@@ -65,11 +65,11 @@ $campoBusca = function (string $nome, string $rotulo, $codigo = '', $texto = '',
     .resumo-nota dl { display: grid; grid-template-columns: 1fr auto; gap: .35rem 1rem; margin-bottom: .75rem; font-size: 0.8438rem; }
     .resumo-nota dt { font-weight: 400; color: var(--tn-texto-2, #5b6b7c); }
     .resumo-nota dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
-    .resumo-nota .total-geral input { text-align: right; font-size: 1.25rem; font-weight: 600; color: var(--tn-escuro, #2b3a4a); background: var(--tn-claro, #e8eef4); font-variant-numeric: tabular-nums; }
+    .resumo-nota .total-geral input { text-align: right; font-size: 1.25rem; font-weight: 600; color: var(--tn-escuro, #1e1d3f); background: var(--tn-claro, #e3f5f4); font-variant-numeric: tabular-nums; }
 
     .barra-acoes .barra-total { margin-right: auto; line-height: 1.1; }
     .barra-acoes .barra-total small { display: block; color: var(--tn-texto-3, #8796a5); font-size: 0.75rem; }
-    .barra-acoes .barra-total strong { font-size: 1.25rem; font-weight: 600; color: var(--tn-escuro, #2b3a4a); font-variant-numeric: tabular-nums; }
+    .barra-acoes .barra-total strong { font-size: 1.25rem; font-weight: 600; color: var(--tn-escuro, #1e1d3f); font-variant-numeric: tabular-nums; }
 
     @media (max-width: 767.98px) {
         .itens-card .card-header .btn { flex: 1 1 auto; }

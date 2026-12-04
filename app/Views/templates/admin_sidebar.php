@@ -836,19 +836,19 @@
 					<li class="nav-item">
 						<a href="<?= base_url('general/xkey_marketplace/categorias') ?>" class="nav-link <?= url_is('general/xkey_marketplace/categorias*') ? 'active' : '' ?>">
 							<i class="fas fa-sitemap nav-icon"></i>
-							<p>Categorias Xkey Marketplace</p>
+							<p>Categorias MaestriaTech Marketplace</p>
 						</a>
 					</li>
 					<li class="nav-item">
 						<a href="<?= base_url('general/xkey_marketplace/subcategorias') ?>" class="nav-link <?= url_is('general/xkey_marketplace/subcategorias*') ? 'active' : '' ?>">
 							<i class="fas fa-stream nav-icon"></i>
-							<p>SubCategorias Xkey Marketplace</p>
+							<p>SubCategorias MaestriaTech Marketplace</p>
 						</a>
 					</li>
 					<li class="nav-item">
 						<a <?= bloqueio_permissao('489.01') ?> href="<?= base_url('general/xkey_marketplace/canais') ?>" class="nav-link <?= url_is('general/xkey_marketplace/canais*') ? 'active' : '' ?>">
 							<i class="fas fa-store nav-icon"></i>
-							<p>Canais Vendas Xkey Marketplace</p>
+							<p>Canais Vendas MaestriaTech Marketplace</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -2190,7 +2190,7 @@
 		<?php elseif (session()->get('modulo') == 8): // IMOBILIÁRIA
 		?>
 			<?php
-			// Menu do desktop (u_menuimobiliaria), na mesma ordem. Item com rota abre a tela do SAX Web;
+			// Menu do desktop (u_menuimobiliaria), na mesma ordem. Item com rota abre a tela do Maestria ERP;
 			// sem rota ainda só existe no desktop: aparece com a marca "desktop" e o clique avisa onde fica.
 			// Itens ocultos no desktop (Sub-box, Valores dos índices, Provisão de aluguéis, Corretor de arquivos) ficam de fora.
 			// Item: [título, ícone, rota, permissão, controller, método]
@@ -2472,7 +2472,7 @@
 			</li>
 
 			<?php
-			// Integrações: só as refeitas no SAX Web e ativadas em alguma empresa liberada ao usuário (cache na sessão)
+			// Integrações: só as refeitas no Maestria ERP e ativadas em alguma empresa liberada ao usuário (cache na sessão)
 			$integracoesMenu = \App\Controllers\Param\Integracoes::itensMenu();
 			?>
 			<?php if ($integracoesMenu): ?>
@@ -2494,20 +2494,20 @@
 								</a>
 							</li>
 							<?php if ($item['chave'] === 'plug4market'): ?>
-								<!-- Xkey Marketplace: pedidos lidos do marketplace (1014.01) -->
+								<!-- MaestriaTech Marketplace: pedidos lidos do marketplace (1014.01) -->
 								<li class="nav-item">
 									<a <?= bloqueio_permissao('1014.01') ?> href="<?= base_url('param/integracoes/xkey-marketplace/pedidos') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\XkeyMarketplace" && ($method ?? '') == 'pedidos') ? 'active' : '' ?>">
 										<i class="fas fa-shopping-bag nav-icon"></i>
-										<p>Pedidos do Xkey Marketplace</p>
+										<p>Pedidos do MaestriaTech Marketplace</p>
 									</a>
 								</li>
 							<?php endif ?>
 							<?php if ($item['chave'] === 'xkeychat'): ?>
-								<!-- XKEYchat: fila e histórico dos envios de WhatsApp (1032.01) -->
+								<!-- MaestriaTech Chat: fila e histórico dos envios de WhatsApp (1032.01) -->
 								<li class="nav-item">
 									<a <?= bloqueio_permissao('1032.01') ?> href="<?= base_url('param/integracoes/xkeychat/envios') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Xkeychat" && ($method ?? '') == 'envios') ? 'active' : '' ?>">
 										<i class="fas fa-paper-plane nav-icon"></i>
-										<p>Envios do XKEYchat</p>
+										<p>Envios do MaestriaTech Chat</p>
 									</a>
 								</li>
 							<?php endif ?>

@@ -1,4 +1,4 @@
-// Teste genérico das telas de listagem do SAX Web.
+// Teste genérico das telas de listagem do Maestria ERP.
 //
 // Para cada tela de rotas.js confere as regras do "Padrão visual de telas" (CLAUDE.md): abre sem erro,
 // cabeçalho com Ajuda e Exportar, grid que carrega, busca e "Limpar", "Colunas", "Filtro avançado",
@@ -100,7 +100,7 @@ for (const tela of ROTAS) {
       page.on('response', (resposta) => {
         if (resposta.status() < 500) return;
         const endereco = new URL(resposta.url());
-        if (endereco.hostname !== hostname) return; // só o SAX Web e a API dele (wiki, chat etc. ficam de fora)
+        if (endereco.hostname !== hostname) return; // só o Maestria ERP e a API dele (wiki, chat etc. ficam de fora)
         if (endereco.search.includes('debugbar')) return; // barra de depuração do CodeIgniter (só existe em desenvolvimento)
         const pedido = resposta.request();
         let detalhe = '';

@@ -36,7 +36,7 @@ async function salvar() {
     }
     const aviso = avisoPermissao("sistema");
     if (aviso) {
-        Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+        Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
         return;
     }
     const $botao = $("#btn_salvar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Salvando...');
@@ -46,7 +46,7 @@ async function salvar() {
         await avisarErroApi(r, "Não foi possível gravar os parâmetros do sistema");
         return;
     }
-    toastr["success"]("Parâmetros gravados. Valem no SAX Web e no SAX desktop.", "Sucesso");
+    toastr["success"]("Parâmetros gravados. Valem no Maestria ERP e no SAX desktop.", "Sucesso");
     await carregar();
 }
 

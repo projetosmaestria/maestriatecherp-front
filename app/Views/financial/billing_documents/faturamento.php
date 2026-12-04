@@ -212,6 +212,6 @@ $titulo = $n->ent_sai === 'E' ? 'Faturamento de entrada' : 'Faturamento';
         </div>
     <?php endif; ?>
 
-    <div class="rodape-doc">Emitido pelo SAX Web<?= $usuario ? ' por ' . esc($usuario) : '' ?> em <?= esc($emissao) ?>.</div>
+    <div class="rodape-doc">Emitido pelo Maestria ERP<?= $usuario ? ' por ' . esc($usuario) : '' ?> em <?= esc($emissao) ?>.</div>
 </body>
 </html>

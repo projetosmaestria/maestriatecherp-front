@@ -8,7 +8,7 @@ use App\Libraries\ModulosInstalados;
  * GET modulos/arquivo/<nome>/<caminho> — arquivos estáticos (JS, CSS, imagens) da pasta web/public de um módulo
  * contratado à parte instalado ao lado do front (ver App\Libraries\ModulosInstalados). Só com login (filtro auth) e
  * com a licença da empresa; só tipos estáticos conhecidos e só dentro da pasta public do módulo.
- * Os JS do módulo importam os helpers do SAX Web pelo caminho relativo a esta URL (../../../../dist/js/helpers/...).
+ * Os JS do módulo importam os helpers do Maestria ERP pelo caminho relativo a esta URL (../../../../dist/js/helpers/...).
  */
 class ModulosArquivo extends BaseController
 {
