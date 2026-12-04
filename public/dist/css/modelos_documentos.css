@@ -43,6 +43,9 @@ img.doc-var-img { outline: 1px dashed #375265; }
 .md-folha .jodit-wysiwyg tr[data-se] > td:first-child { box-shadow: inset 4px 0 0 #e0a800; }
 .md-folha .jodit-wysiwyg [data-repetir] { background: #f1f8f1; }
 .md-folha .jodit-wysiwyg tr[data-repetir] > td:first-child { box-shadow: inset 4px 0 0 #3c8d40; }
+/* Grupo de linhas que se repete junto (check-list com os itens dele) */
+.md-folha .jodit-wysiwyg tbody[data-repetir] > tr > td:first-child { box-shadow: inset 8px 0 0 #a9d4ab; }
+.md-folha .jodit-wysiwyg tbody[data-repetir] > tr[data-repetir] > td:first-child { box-shadow: inset 8px 0 0 #a9d4ab, inset 12px 0 0 #3c8d40; }
 .md-folha .jodit-wysiwyg div[data-repetir]::before, .md-folha .jodit-wysiwyg p[data-repetir]::before { content: attr(data-repetir-texto); display: block; font: 600 9px Poppins, Arial, sans-serif; color: #2e6b31; }
 
 /* Painel de variáveis e blocos */

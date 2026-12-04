@@ -115,9 +115,8 @@ async function condicao(editor) {
     if (linha) { const tabela = linha.closest("table"); if (tabela) alvos.push(["tabela", tabela, "A tabela inteira"]); }
     if (!alvos.length) return avisar("Clique dentro de um parágrafo ou de uma tabela.");
     const atual = alvos.map((a) => a[1]).find((e) => e.hasAttribute("data-se"));
-    const escopos = [];
-    const rep = el.closest("[data-repetir]");
-    if (rep) escopos.push((catalogo.listas || []).find((l) => l.chave === rep.getAttribute("data-repetir"))?.escopo);
+    // Todas as repetições em volta (o item do check-list fica dentro do check-list)
+    const escopos = repeticoesEmVolta(el).map((chave) => (catalogo.listas || []).find((l) => l.chave === chave)?.escopo);
     const opcoesVar = (catalogo.grupos || []).filter((g) => g.grupo !== "Página" && (!g.lista || escopos.includes(catalogo.listas.find((l) => l.chave === g.lista)?.escopo)))
         .map((g) => `<optgroup label="${escapar(g.grupo)}">${g.itens.filter((v) => v.tipo !== "imagem").map((v) => `<option value="${escapar(v.chave)}">${escapar(v.rotulo)}</option>`).join("")}</optgroup>`).join("");
     const r = await Swal.fire({
@@ -178,6 +177,43 @@ export function marcarCondicoes(raiz) {
     });
 }
 
+/** Listas das repetições em volta do elemento (a mais próxima primeiro). */
+function repeticoesEmVolta(el) {
+    const listas = [];
+    for (let no = el && el.closest("[data-repetir]"); no; no = no.parentElement && no.parentElement.closest("[data-repetir]")) listas.push(no.getAttribute("data-repetir"));
+    return listas;
+}
+
+/**
+ * Lista com "pai" (item do check-list dentro do check-list): a linha (ou o parágrafo) de cima vira a linha do pai e as
+ * duas passam a se repetir juntas para cada registro do pai, como »»[CHEC] + »»[ITEN] no desktop.
+ */
+function agruparNoPai(alvo, pai) {
+    const anterior = alvo.previousElementSibling && !alvo.previousElementSibling.hasAttribute("data-repetir") ? alvo.previousElementSibling : null;
+    const doc = alvo.ownerDocument;
+    if (alvo.tagName === "TR") {
+        const secao = alvo.parentElement;
+        const grupo = doc.createElement("tbody");
+        grupo.setAttribute("data-repetir", pai);
+        if (/^(TBODY|THEAD|TFOOT)$/.test(secao.tagName)) {
+            // Divide a seção: as linhas de baixo vão para uma seção nova depois do grupo
+            const depois = [];
+            for (let no = alvo.nextElementSibling; no; no = no.nextElementSibling) depois.push(no);
+            secao.after(grupo);
+            if (depois.length) { const resto = doc.createElement("tbody"); depois.forEach((no) => resto.appendChild(no)); grupo.after(resto); }
+        } else (anterior || alvo).before(grupo);
+        if (anterior) grupo.appendChild(anterior);
+        grupo.appendChild(alvo);
+        if (/^(TBODY|THEAD|TFOOT)$/.test(secao.tagName) && !secao.children.length) secao.remove();
+        return;
+    }
+    const grupo = doc.createElement("div");
+    grupo.setAttribute("data-repetir", pai);
+    (anterior || alvo).before(grupo);
+    if (anterior) grupo.appendChild(anterior);
+    grupo.appendChild(alvo);
+}
+
 async function repetir(editor) {
     const el = elementoAtual(editor);
     const alvo = el && (el.closest("tr") || el.closest("p, li, div:not(.jodit-wysiwyg)"));
@@ -186,14 +222,23 @@ async function repetir(editor) {
     const r = await Swal.fire({
         title: alvo.tagName === "TR" ? "Repetir esta linha da tabela" : "Repetir este parágrafo",
         html: `<div class="text-left"><label class="small font-weight-bold" for="rep_lista">Para cada</label>
-            <select id="rep_lista" class="form-control">${(catalogo.listas || []).map((l) => `<option value="${l.chave}"${l.chave === atual ? " selected" : ""}>${escapar(l.rotulo)}</option>`).join("")}</select>
-            <p class="small text-muted mt-2 mb-0">Dentro da linha, use as variáveis do grupo correspondente (Itens, Serviços ou Parcelas). Sem registros, a linha some.</p></div>`,
+            <select id="rep_lista" class="form-control">${(catalogo.listas || []).map((l) => {
+                const pai = l.pai && (catalogo.listas || []).find((x) => x.chave === l.pai);
+                return `<option value="${l.chave}"${l.chave === atual ? " selected" : ""}>${escapar(l.rotulo)}${pai ? ` (dentro de cada ${escapar(pai.rotulo.toLowerCase())})` : ""}</option>`;
+            }).join("")}</select>
+            <p class="small text-muted mt-2 mb-0">Dentro da linha, use as variáveis do grupo correspondente (Itens, Serviços, Parcelas...). Sem registros, a linha some.
+            Item do check-list: a linha de cima vira a linha do check-list e as duas se repetem juntas, com uma linha para cada item marcado.</p></div>`,
         showCancelButton: true, showDenyButton: !!atual, denyButtonText: "Não repetir", confirmButtonText: "Aplicar", cancelButtonText: "Voltar",
         preConfirm: () => $("#rep_lista").val(),
     });
     if (r.isDenied) { alvo.removeAttribute("data-repetir"); alvo.removeAttribute("data-repetir-texto"); return mudou(editor); }
     if (!r.isConfirmed) return;
-    if (alvo.parentElement && alvo.parentElement.closest("[data-repetir]")) return avisar("Esta linha já está dentro de outra repetição.", "warning");
+    const lista = (catalogo.listas || []).find((l) => l.chave === r.value) || {};
+    const acima = alvo.parentElement ? repeticoesEmVolta(alvo.parentElement) : [];
+    if (lista.pai) {
+        if (acima.length && (acima.length > 1 || acima[0] !== lista.pai)) return avisar("Esta linha já está dentro de outra repetição.", "warning");
+        if (!acima.length) agruparNoPai(alvo, lista.pai);
+    } else if (acima.length) return avisar("Esta linha já está dentro de outra repetição.", "warning");
     alvo.setAttribute("data-repetir", r.value);
     marcarCondicoes(editor.editor);
     mudou(editor);
@@ -287,8 +332,7 @@ export function criarEditores({ somenteLeitura, supervisor, aoAlterar, alturas =
             else {
                 if (v.lista) {
                     const el = elementoAtual(ed);
-                    const rep = el && el.closest("[data-repetir]");
-                    if (!rep || rep.getAttribute("data-repetir") !== v.lista) avisar(`"${v.rotulo}" só é trocado dentro de uma linha marcada com "Repetir para cada ${(catalogo.listas.find((l) => l.chave === v.lista) || {}).rotulo || ""}". Use o botão de repetir na linha da tabela.`, "warning");
+                    if (!repeticoesEmVolta(el).includes(v.lista)) avisar(`"${v.rotulo}" só é trocado dentro de uma linha marcada com "Repetir para cada ${(catalogo.listas.find((l) => l.chave === v.lista) || {}).rotulo || ""}". Use o botão de repetir na linha da tabela.`, "warning");
                 }
                 ed.s.insertHTML(`${etiqueta(chave)}&nbsp;`);
             }
