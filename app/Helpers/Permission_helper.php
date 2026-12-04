@@ -317,6 +317,10 @@ if (!function_exists('permissoes_grupos')) {
             '1016' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 1016 - Garantias', 'objeto' => 'garantias'],
             '013' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Serviços &gt; 013 - Cadastro', 'objeto' => 'serviços', 'funcoes' => ['05' => ['exportar a lista de serviços', 'Relatórios'], '06' => ['ver os clientes que compraram o serviço', 'Clientes que compraram este serviço'], '07' => ['ver os fornecedores do serviço', 'Fornecedores deste serviço']]],
             '014' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Serviços &gt; 014 - Grupos', 'objeto' => 'grupos de serviços'],
+            // Contábil > Competências: a 163.01 abre a tela e libera incluir, alterar e excluir, como no desktop (só tem .01 e .02 Encerrar)
+            '163' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 163 - Competências', 'objeto' => 'competências', 'funcoes' => ['01' => ['consultar, cadastrar, alterar e excluir competências', 'Consultar']]],
+            // Contábil > Apuração de Resultados: também libera o estorno do encerramento das competências
+            '176' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 176 - Apuração de Resultados', 'objeto' => 'a apuração de resultados', 'funcoes' => ['01' => ['estornar o encerramento de competências', 'Acessar']]],
             // Imobiliária > Cadastros > Tipos de administração (no desktop: 444 - Tipo de Loja/Box)
             '444' => ['caminho' => 'Aba Imobiliária &gt; Cadastros &gt; 444 - Tipo de Loja/Box', 'objeto' => 'tipos de administração'],
             // Imobiliária > Cadastros > Imóveis (no desktop: 445 - Box/Imóvel) e as consultas do menu Mais ações
@@ -1353,6 +1357,17 @@ if (!function_exists('permissoes_grupos')) {
                 'objeto' => 'empresas',
                 'funcoes' => ['02' => ['cadastrar empresas', 'Nova'], '03' => ['alterar empresas e seus parâmetros (inclusive integrações)', 'Alterar']],
             ],
+            // Parâmetros > Parâmetros da API (tokens da API SAX)
+            '470' => [
+                'caminho' => '470 - API SAX',
+                'objeto' => 'parâmetros da API',
+                'funcoes' => [
+                    '01' => ['consultar os parâmetros da API', 'Acessar'],
+                    '02' => ['cadastrar parâmetros da API', 'Novo'],
+                    '03' => ['alterar parâmetros da API', 'Alterar'],
+                    '04' => ['excluir parâmetros da API', 'Excluir'],
+                ],
+            ],
             '409' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 409 - Departamentos', 'objeto' => 'departamentos'],
             // Tela inicial de Vendas (painel "Visão comercial") e CRM e BI > Lucratividade de pedidos
             '394' => [
@@ -1667,7 +1682,7 @@ if (!function_exists('tela_inicial_modulo')) {
         if ($instalado !== null) {
             return (string) ($instalado['home'] ?? '');
         }
-        if ($modulo === 11 || $modulo === 8) {
+        if ($modulo === 11 || $modulo === 8 || $modulo === 4) {
             if ($modulo === 11 && has_permission('315.01')) {
                 return 'param/companies';
             }

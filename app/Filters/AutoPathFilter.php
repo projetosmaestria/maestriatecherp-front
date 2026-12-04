@@ -26,7 +26,7 @@ class AutoPathFilter implements FilterInterface
             'css', 'imgs', 'icones', 'logos', 'dist', 'plugins', 'login2', 'map', 'owlcarousel', 
             'fullcalendar', 'planilhas', 'assets', 'uploads', 'modulos', 'auth', 'general', 
             'admin', 'api', 'financial', 'purchase', 'purchases', 'products', 'costs_center', 
-            'users', 'param', 'sales', 'ppcp', 'project', 'crm', 'configs', 'clientes', 'dashboard', 'upload', 'notificacoes', 'realty'
+            'users', 'param', 'sales', 'ppcp', 'project', 'crm', 'configs', 'clientes', 'dashboard', 'upload', 'notificacoes', 'realty', 'accounting'
         ];
 
         // Detecta a subpasta dinamicamente a partir da execução do servidor

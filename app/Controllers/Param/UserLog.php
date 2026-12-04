@@ -148,6 +148,7 @@ class UserLog extends BaseController
         'cad_serv' => ['nome' => 'Serviços', 'tela' => 'general/services/view/'],
         'box_tipoadmin' => ['nome' => 'Tipos de administração (Imobiliária)', 'tela' => 'realty/administration_types/view/'],
         'ramos' => ['nome' => 'Ramos de atividade (Imobiliária)', 'tela' => 'realty/activity_branches/view/'],
+        'contabil_competencia' => ['nome' => 'Competências (Contábil)', 'tela' => 'accounting/competences/view/'],
         'tabela_irpf' => ['nome' => 'Tabela do imposto de renda - pessoa física (Imobiliária)', 'tela' => 'realty/income_tax_tables/view/'],
         'tabela_reducao' => ['nome' => 'Tabela de isenção e redução do IR (Imobiliária)', 'tela' => 'realty/income_tax_reductions/view/'],
         'boxes' => ['nome' => 'Imóveis (Imobiliária)', 'tela' => 'realty/properties/view/'],

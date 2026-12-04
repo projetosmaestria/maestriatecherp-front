@@ -1067,6 +1067,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('label_models/view/(:num)', 'Label_models::view/$1');
         $routes->get('label_models/exportar/(:alpha)', 'Label_models::exportar/$1');
         // Parâmetros > Modelos de documentos (editor de orçamento, pedido e contrato de venda; 1034)
+        // Parâmetros da API (470 - API SAX)
+        $routes->get('api_parameters', 'Api_parameters::index');
+        $routes->get('api_parameters/create', 'Api_parameters::create');
+        $routes->get('api_parameters/edit/(:num)', 'Api_parameters::edit/$1');
+        $routes->get('api_parameters/view/(:num)', 'Api_parameters::view/$1');
         $routes->get('document_models', 'Document_models::index');
         $routes->get('document_models/create', 'Document_models::create');
         $routes->get('document_models/edit/(:num)', 'Document_models::edit/$1');
@@ -1339,6 +1344,15 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('income_tax_reductions/edit/(:num)', 'Income_tax_reductions::edit/$1');
         $routes->get('income_tax_reductions/view/(:num)', 'Income_tax_reductions::view/$1');
         $routes->get('income_tax_reductions/exportar/(:alpha)', 'Income_tax_reductions::exportar/$1');
+    });
+
+    // Contábil e Escrita (módulo 4)
+    $routes->group('accounting', ["namespace" => "App\Controllers\Accounting"], function($routes) {
+        $routes->get('competences', 'Competences::index');
+        $routes->get('competences/create', 'Competences::create');
+        $routes->get('competences/edit/(:num)', 'Competences::edit/$1');
+        $routes->get('competences/view/(:num)', 'Competences::view/$1');
+        $routes->get('competences/exportar/(:alpha)', 'Competences::exportar/$1');
     });
 
     $routes->group('api', function($routes) {
