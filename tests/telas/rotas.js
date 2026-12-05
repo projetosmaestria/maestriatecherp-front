@@ -77,6 +77,7 @@ const ROTAS = [
   { rota: 'general/regions', modulo: 1, nome: 'Regiões' },
   { rota: 'general/sale_block_exceptions', modulo: 1, nome: 'Exceções de bloqueio de vendas' },
   { rota: 'general/sales', modulo: 1, nome: 'Pedidos' },
+  { rota: 'general/sales_management/dashboard', modulo: 1, nome: 'Gestão de Vendas: Dashboard (carteira)' },
   { rota: 'general/sales_goals', modulo: 1, nome: 'Metas de vendas' },
   { rota: 'general/sales_goals/dashboard', modulo: 1, nome: 'Dashboard de metas' },
   { rota: 'general/sales_ranking', modulo: 1, nome: 'Ranqueamento de Vendas' },

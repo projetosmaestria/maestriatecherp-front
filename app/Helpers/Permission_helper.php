@@ -794,6 +794,21 @@ if (!function_exists('permissoes_grupos')) {
                     '08' => ['alterar a data do último contato de clientes', 'Alterar Data Último Contato'],
                 ],
             ],
+            // Vendas > Gestão de Vendas > Dashboard (TFRM_DashboardGestaoVendas): 483 para acessar, 478 para escolher o vendedor
+            '483' => [
+                'caminho' => 'Gestão Vendas &gt; Dashboard &gt; 483 - Acessar',
+                'objeto' => 'Dashboard da Gestão de Vendas',
+                'funcoes' => [
+                    '01' => ['acessar o Dashboard da Gestão de Vendas', 'Consultar'],
+                ],
+            ],
+            '478' => [
+                'caminho' => 'Gestão Vendas &gt; Dashboard &gt; 478 - Vendedores',
+                'objeto' => 'vendedores do Dashboard da Gestão de Vendas',
+                'funcoes' => [
+                    '01' => ['escolher outro vendedor no Dashboard da Gestão de Vendas', 'Consultar'],
+                ],
+            ],
             '006' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Veículos &gt; 006 - Cadastro',
                 'objeto' => 'veículos',
