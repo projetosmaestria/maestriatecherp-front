@@ -1005,6 +1005,7 @@ if (!function_exists('permissoes_grupos')) {
                     '36' => ['usar outra tabela de preços no item do orçamento', 'Alterar Tabela de Preços'],
                     '61' => ['alterar o valor unitário do produto no orçamento', 'Alterar Valor Unitário do Produto'],
                     '11' => ['aprovar orçamentos e ordens de serviço (transformar em pedido)', 'Finalizar'],
+                    '21' => ['liberar a venda para cliente bloqueado (crédito, atraso ou bloqueio manual)', 'Liberar venda'],
                     '53' => ['alterar o status de orçamentos, ordens de serviço e pedidos', 'Alterar status do orçamento'],
                     '27' => ['imprimir etiquetas de pedidos e das caixas da separação', 'Etiquetas'],
                     // Contratos (Vendas > Contratos)
@@ -1060,6 +1061,7 @@ if (!function_exists('permissoes_grupos')) {
                     '08' => ['imprimir ou enviar por e-mail pedidos de venda', 'Visualizar'],
                     '18' => ['separar produtos de pedidos', 'Separar produtos'],
                     '12' => ['baixar pedidos de venda', 'Baixar'],
+                    '16' => ['faturar pedidos de venda', 'Faturar'],
                     '15' => ['consultar as observações de pedidos', 'Consultar observações'],
                     '21' => ['incluir observações em pedidos', 'Inserir observações'],
                     '22' => ['excluir observações de pedidos', 'Excluir observações'],

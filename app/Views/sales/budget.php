@@ -1250,6 +1250,10 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                             <i class="fas fa-boxes mr-1"></i> Separar produtos
                         </button>
                     <?php endif ?>
+                    <?php if ($ver && in_array($registro->situacao, ['AI', 'AP', 'FP'], true) && !$ehContrato): ?>
+                        <?php /* Faturar (019.16): gera a nota de saída do pedido (general/sales/utils/faturar_pedido.js) */ ?>
+                        <button type="button" class="btn btn-primary" data-acao="faturar" <?= bloqueio_permissao('019.16') ?>><i class="fas fa-file-invoice mr-1"></i> Faturar</button>
+                    <?php endif ?>
                     <?php if ($aberto): ?>
                         <a href="<?= base_url('sales/details/' . $registro->codigo) ?>" class="btn btn-outline-primary" <?= bloqueio_permissao('017.06') ?>><i class="fas fa-pen mr-1"></i> Editar</a>
                         <button type="button" class="btn btn-success" data-acao="aprovar" <?= bloqueio_permissao('017.11') ?>><i class="fas fa-check mr-1"></i> <?= $ehContrato ? 'Finalizar (converter em pedido)' : 'Finalizar (virar pedido)' ?></button>

@@ -71,6 +71,7 @@ $avisoExportar = has_permission($permPlanilha) || has_permission($permPdf) ? '' 
     <?= bloqueio_permissao($alterar, 'data-aviso-alterar') ?>
     <?= bloqueio_permissao('017.11', 'data-aviso-aprovar') ?>
     <?= bloqueio_permissao('017.10', 'data-aviso-reprovar') ?>
+    <?= bloqueio_permissao('019.16', 'data-aviso-faturar') ?>
     <?= bloqueio_permissao('019.06', 'data-aviso-estornar') ?>
     <?= bloqueio_permissao('019.25', 'data-aviso-cancelar') ?>
     <?= bloqueio_permissao('017.53', 'data-aviso-status') ?>

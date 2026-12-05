@@ -4,6 +4,7 @@ import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas, formatarValor, prioridadeColuna } from "../../../helpers/colunas_grid.js";
 import { criarFiltroAvancado } from "../../../helpers/filtro_avancado.js";
 import { executarAcao, alterarStatus } from "./acoes_vendas.js";
+import { abrirFaturamento } from "./faturar_pedido.js";
 import { abrirExportacao } from "../../../helpers/exportacao.js";
 import { botaoMaisAcoes } from "../../../helpers/acoes_registro.js";
 import { criarPainelDetalhe, ligarPreviaGrid } from "../../../helpers/painel_detalhe.js";
@@ -415,6 +416,7 @@ export function iniciarListagemVendas() {
             const codigo = $(this).data("codigo");
             const r = registros.get(String(codigo));
             if (acao === "status") alterarStatus(codigo, listaStatus, aposAcao);
+            else if (acao === "faturar") abrirFaturamento(codigo, aposAcao);
             else executarAcao(acao, codigo, c.tela, aposAcao, regras, r ? r.filial : 0);
         });
 
