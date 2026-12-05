@@ -1507,7 +1507,7 @@
 					<li class="nav-item">
 						<a href="<?= base_url('financial/dashboard_competence') ?>" <?= bloqueio_permissao('722.01') ?> class="nav-link <?= ($controller == "\App\Controllers\Financial\Dashboard_competence") ? 'active' : '' ?>">
 							<i class="fas fa-balance-scale nav-icon"></i>
-							<p>Dahsboard Competência</p>
+							<p>Dashboard Competência</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -1520,7 +1520,7 @@
 					<li class="nav-item">
 						<a href="<?= base_url('financial/dashboard_cashier') ?>" <?= bloqueio_permissao('724.01') ?> class="nav-link <?= ($controller == "\App\Controllers\Financial\Dashboard_cashier") ? 'active' : '' ?>">
 							<i class="fas fa-chart-bar nav-icon"></i>
-							<p>Dahsboard Caixa</p>
+							<p>Dashboard Caixa</p>
 						</a>
 					</li>
 					<li class="nav-item">

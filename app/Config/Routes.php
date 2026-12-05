@@ -645,9 +645,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('financial/home', 'Dashboard::index');
         $routes->get('financial/dashboard', 'Dashboard::index');
         $routes->get('financial/dashboards/dashboard', 'Dashboard::index');
-         // Dashboard competence
-        $routes->get('financial/dashboard_competence', 'Financial\Dashboard_competence::index');
-        $routes->get('financial/dashboards/dashboard_competence', 'Financial\Dashboard_competence::index');
+        // Dashboards > Dashboard Financeiro (720) e Dashboard Competência (722)
+        $routes->get('dashboard_financial', 'Dashboard_financial::index');
+        $routes->get('dashboard_financial/exportar/(:alpha)', 'Dashboard_financial::exportar/$1');
+        $routes->get('dashboard_competence', 'Dashboard_competence::index');
+        $routes->get('dashboard_competence/exportar/(:alpha)', 'Dashboard_competence::exportar/$1');
 
         $routes->get('costs_center', 'Costs_center::index');
         $routes->get('costs_center/create', 'Costs_center::create');
