@@ -34,13 +34,14 @@
                         <a class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Extrato em PDF</a>
                     </div>
                 </div>
-                <button type="button" class="btn btn-primary d-none" id="btnNovo"><i class="fas fa-plus mr-1"></i> Lançamento direto</button>
+                <button type="button" class="btn btn-primary" id="btnNovo" <?= bloqueio_permissao('718.02') ?>><i class="fas fa-plus mr-1"></i> Lançamento direto</button>
             </div>
         </div>
     </div>
 </div>
 
-<div class="content tela">
+<div class="content tela" <?= bloqueio_permissao('718.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('718.04', 'data-aviso-excluir') ?>
+    <?= bloqueio_permissao('718.06', 'data-aviso-vencimento') ?> <?= bloqueio_permissao('718.08', 'data-aviso-aceitar') ?>>
     <div class="container-fluid">
         <div class="card mb-0">
             <div class="card-body pb-2">
@@ -60,8 +61,8 @@
                         <div class="input-group">
                             <input type="text" id="filtro_vendedor_texto" class="form-control" readonly placeholder="Todos"><input type="hidden" id="filtro_vendedor">
                             <div class="input-group-append">
-                                <button type="button" class="btn btn-outline-secondary" id="btnBuscarVendedor" title="Escolher o vendedor"><i class="fas fa-search"></i></button>
-                                <button type="button" class="btn btn-outline-secondary btn-limpar-busca" data-campo="vendedor" id="btnTodosVendedores" title="Todos os vendedores"><i class="fas fa-times"></i></button>
+                                <button type="button" class="btn btn-outline-secondary" id="btnBuscarVendedor" title="Escolher o vendedor" <?= bloqueio_permissao('464.10') ?>><i class="fas fa-search"></i></button>
+                                <button type="button" class="btn btn-outline-secondary btn-limpar-busca" data-campo="vendedor" id="btnTodosVendedores" title="Todos os vendedores" <?= bloqueio_permissao('464.10') ?>><i class="fas fa-times"></i></button>
                             </div>
                         </div>
                     </div>
@@ -97,6 +98,16 @@
                         <button type="button" id="btnMaisFiltros" class="btn btn-outline-secondary" data-toggle="collapse" data-target="#mais_filtros" aria-expanded="false" aria-controls="mais_filtros">
                             <i class="fas fa-filter mr-1"></i> Mais filtros <span class="badge badge-secondary d-none" id="qtd_mais_filtros"></span>
                         </button>
+                        <div class="btn-group">
+                            <button type="button" id="btnFiltroAvancado" class="btn btn-outline-primary" aria-expanded="false" aria-controls="painel_filtro_avancado"
+                                title="Combine condições com campos do lançamento, do cliente, do faturamento e do financeiro">
+                                <i class="fas fa-sliders-h mr-1"></i> Filtro avançado <span class="badge badge-primary fa-qtd d-none"></span>
+                            </button>
+                            <button type="button" class="btn btn-outline-primary dropdown-toggle dropdown-toggle-split" data-toggle="dropdown" aria-expanded="false" title="Filtros salvos e prontos">
+                                <span class="sr-only">Filtros salvos</span>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-right" id="menu_filtros_salvos"></div>
+                        </div>
                         <button type="button" id="btnColunasGrid" class="btn btn-outline-secondary" title="Escolher as colunas da grid (vale só para você)"><i class="fas fa-columns mr-1"></i> Colunas</button>
                         <button type="button" id="btnLimparFiltros" class="btn btn-light border" title="Voltar aos filtros iniciais"><i class="fas fa-eraser mr-1"></i> Limpar</button>
                     </div>
@@ -128,14 +139,17 @@
                     </div>
                 </div>
 
+                <div id="painel_filtro_avancado" class="filtro-avancado"></div>
+                <div id="etiquetas_filtro_avancado" class="fa-etiquetas d-none"></div>
+
                 <div class="d-flex flex-wrap align-items-center justify-content-between small mb-1" style="gap:.5rem">
                     <div><span class="text-muted">Saldo anterior (quantidade)</span> <span id="saldo_anterior_data"></span>: <b id="saldo_anterior">0</b> <span class="text-muted ml-2" id="cotacao_atual"></span></div>
                     <div class="text-muted"><span class="legenda-cc"><i style="background:#fff4e5;border:1px solid #f0a33a"></i>Não aceito</span></div>
                 </div>
                 <div class="alert alert-light border py-2 d-none align-items-center flex-wrap" id="barra_selecao" role="status">
                     <span id="resumo_selecao" class="mr-2"></span>
-                    <button type="button" class="btn btn-sm btn-primary btn-acao-lote" data-acao="aceitar"><i class="fas fa-check mr-1"></i>Aceitar</button>
-                    <button type="button" class="btn btn-sm btn-light border btn-acao-lote" data-acao="estornar_aceite"><i class="fas fa-undo mr-1"></i>Estornar aceite</button>
+                    <button type="button" class="btn btn-sm btn-primary btn-acao-lote" data-acao="aceitar" <?= bloqueio_permissao('718.08') ?>><i class="fas fa-check mr-1"></i>Aceitar</button>
+                    <button type="button" class="btn btn-sm btn-light border btn-acao-lote" data-acao="estornar_aceite" <?= bloqueio_permissao('718.08') ?>><i class="fas fa-undo mr-1"></i>Estornar aceite</button>
                     <button type="button" class="btn btn-sm btn-link" id="btnDesmarcar">Desmarcar</button>
                 </div>
             </div>

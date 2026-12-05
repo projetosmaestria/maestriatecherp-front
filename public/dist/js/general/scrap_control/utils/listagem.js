@@ -4,8 +4,7 @@ import { escapar, dataBr } from "../../../helpers/acoes_registro.js";
 
 /*
  * Grid do Controle de Sucata (GET /controle_sucata), com as colunas escolhidas pelo usuário
- * (GET /grid_preferencia/controle_sucata). A 1ª coluna é o código: caixa de seleção para quem aceita lançamentos,
- * senão escondida (abre a prévia). Cores do desktop: laranja para o não aceito, vermelho para débitos e saldo negativo.
+ * (GET /grid_preferencia/controle_sucata). A 1ª coluna é o código, com a caixa de seleção (aceite em lote). Cores do desktop: laranja para o não aceito, vermelho para débitos e saldo negativo.
  * O saldo é de QUANTIDADE de sucata.
  */
 
