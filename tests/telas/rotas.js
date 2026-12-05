@@ -24,6 +24,10 @@
 //   semSelecao: 'motivo'          a grid não tem a coluna de caixas de seleção
 //   semBaixarCsv: 'motivo'        não baixar o CSV nesta tela (os itens do menu continuam conferidos)
 //
+// Preparação opcional (não é marcação de pendência):
+//   sessionStorage: { chave: 'valor' }  gravado na aba antes de abrir a tela (ex.: abrir na visão em lista quando a tela
+//                                       começa por outra visão, como o quadro do Controle de pedidos)
+//
 // Hoje só três telas têm marcação (semBaixarCsv: alterações dinâmicas e desbloqueio de produtos); o resto do padrão é cobrado de todas.
 
 const ROTAS = [
@@ -77,6 +81,8 @@ const ROTAS = [
   { rota: 'general/regions', modulo: 1, nome: 'Regiões' },
   { rota: 'general/sale_block_exceptions', modulo: 1, nome: 'Exceções de bloqueio de vendas' },
   { rota: 'general/sales', modulo: 1, nome: 'Pedidos' },
+  { rota: 'general/order_control', modulo: 1, nome: 'Controle de pedidos',
+    sessionStorage: { controle_pedidos_filtros: JSON.stringify({ visao: 'lista' }) } },
   { rota: 'general/sales_goals', modulo: 1, nome: 'Metas de vendas' },
   { rota: 'general/sales_goals/dashboard', modulo: 1, nome: 'Dashboard de metas' },
   { rota: 'general/sales_ranking', modulo: 1, nome: 'Ranqueamento de Vendas' },

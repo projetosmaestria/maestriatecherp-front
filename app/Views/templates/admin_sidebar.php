@@ -710,9 +710,9 @@
 						</a>
 					</li>
 					<li class="nav-item">
-						<a href="<?= base_url('general/order_control') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Order_control") ? 'active' : '' ?>">
+						<a <?= has_permission('019.03') || has_permission('019.04') ? '' : bloqueio_permissao('019.03') ?> href="<?= base_url('general/order_control') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Order_control") ? 'active' : '' ?>">
 							<i class="fas fa-shopping-basket nav-icon"></i>
-							<p>Controle de Pedidos</p>
+							<p>Controle de pedidos</p>
 						</a>
 					</li>
 					<li class="nav-item">
