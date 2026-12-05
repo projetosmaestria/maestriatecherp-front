@@ -17,6 +17,11 @@
     .gv-pd-lista li { padding: .3rem 0; border-top: 1px solid #eef1f5; }
     .gv-pd-lista li:first-child { border-top: 0; }
     #gv_tabela tbody tr { cursor: pointer; }
+    .gv-perde { border: 1px solid transparent; }
+    .gv-perde.vermelho { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+    .gv-perde.amarelo { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .gv-perde.verde { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .gv-emails .input-group + .input-group { margin-top: .4rem; }
     @media (max-width: 576px) { .gv-grafico { height: 240px; } }
 </style>
 
@@ -29,6 +34,9 @@
             </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-dashboard-da-gestao-de-vendas', 'o dashboard da Gestão de Vendas') ?>
+                <button type="button" id="gv_alteracao" class="btn btn-outline-secondary" title="Clientes do vendedor que passam para outro vendedor nos próximos 15 dias">
+                    <i class="fas fa-user-clock mr-1"></i> Alteração automática
+                </button>
                 <div class="btn-group">
                     <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
                         <i class="fas fa-file-export mr-1"></i> Exportar
@@ -53,6 +61,9 @@ $avisosAcoes = [
     'historicos' => '001.10', 'vendedor' => '001.36', 'credito' => '364.01', 'novo-fornecedor' => ['001.28', '002.02'],
     'orcamentos' => '017.03', 'os' => '017.04', 'veiculos' => '006.01', 'valores' => '394.04',
     'outro-vendedor' => '478.01', 'contatos-efetuados' => '482.05', 'email' => '477.03',
+    // Etapa 2: efetuar contato, retorno e telefone/e-mail (482.10 vale para os clientes de outros vendedores)
+    'contatos' => '482.01', 'contatos-novo' => '482.02', 'contatos-excluir' => '482.04', 'contatos-outros' => '482.10',
+    'telefone-email' => '479.09',
 ];
 $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bloqueio_permissao($codigos, 'data-aviso-' . $acao), array_keys($avisosAcoes), $avisosAcoes)));
 if (!has_permission('019.03') && !has_permission('019.04')) {
@@ -117,6 +128,13 @@ if (!has_permission('019.03') && !has_permission('019.04')) {
                                         <i class="fas fa-search" aria-hidden="true"></i>
                                         <input type="search" id="gv_texto" class="form-control" autocomplete="off" placeholder="Nome, fantasia, código, documento, cidade ou telefone">
                                     </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="gv_perde">Troca automática</label>
+                                    <select id="gv_perde" class="form-control" data-segmentos>
+                                        <option value="" data-rotulo="Todos" selected>Todos</option>
+                                        <option value="1" data-rotulo="Perdem em 15 dias">Perdem a carteira em até 15 dias</option>
+                                    </select>
                                 </div>
                                 <div class="form-group">
                                     <label for="gv_frota">Frota</label>

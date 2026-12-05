@@ -8,6 +8,7 @@ import { botaoMaisAcoes, janela, tabela as tabelaHtml } from "../../helpers/acoe
 import { carregarResumo, desenharResumo } from "../clients/utils/detalhe.js";
 import { itensMenu, ligarAcoesCliente, lembrar } from "../clients/utils/acoes.js";
 import { telefoneValido, textoValido } from "../clients/utils/listagem.js";
+import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 
 /*
  * Vendas > Gestão de Vendas > Dashboard (TFRM_DashboardGestaoVendas do desktop). API /gestao_vendas/dashboard/...:
@@ -15,7 +16,9 @@ import { telefoneValido, textoValido } from "../clients/utils/listagem.js";
  *   resumo   dias úteis, vendas e pedidos do mês, meta, estimado, faturamento (394.04), gráfico e limite;
  *   carteira clientes do vendedor classificados em ativos/inativos/nunca compraram (regra da rede/grupo na API),
  *            com o filtro avançado de clientes e as colunas escolhidas (tela "gestao_vendas_carteira");
- *   cliente  contatos, contatos efetuados, frotas e catálogos para a prévia.
+ *   cliente  contatos, contatos efetuados, frotas, catálogos, retorno e a troca automática para a prévia;
+ *   etapa 2  efetuar contato, agendar/reagendar/concluir retorno, atualizar telefone/e-mail e os clientes da
+ *            alteração automática de vendedor (cliente/:id/contatos|retorno|telefone_email, alteracao_automatica).
  * Filtros guardados na sessão do navegador.
  */
 
@@ -69,7 +72,7 @@ function filtrosBase() {
 }
 
 function filtrosCarteira() {
-    const f = { vendedor: $("#gv_vendedor").val() || "", empresa: $("#gv_empresa").val() || "", classe: $("#gv_classe").val() || "A", frota: $("#gv_frota").val() || "", texto: $("#gv_texto").val().trim() };
+    const f = { vendedor: $("#gv_vendedor").val() || "", empresa: $("#gv_empresa").val() || "", classe: $("#gv_classe").val() || "A", frota: $("#gv_frota").val() || "", perde: $("#gv_perde").val() || "", texto: $("#gv_texto").val().trim() };
     const avancado = filtroAvancado && filtroAvancado.definicao();
     if (avancado) f.avancado = JSON.stringify(avancado);
     return Object.fromEntries(Object.entries(f).filter(([, v]) => v !== ""));
@@ -81,6 +84,7 @@ function descreverFiltros() {
     const partes = [`Clientes: ${textoDe("#gv_classe")}`];
     if ($("#gv_empresa").val()) partes.push(`Empresa: ${textoDe("#gv_empresa")}`);
     if ($("#gv_frota").val()) partes.push(`Frota: ${textoDe("#gv_frota")}`);
+    if ($("#gv_perde").val()) partes.push("Perdem a carteira em até 15 dias");
     if ($("#gv_texto").val().trim()) partes.push(`Busca: "${$("#gv_texto").val().trim()}"`);
     if (filtroAvancado && filtroAvancado.definicao()) partes.push(filtroAvancado.descricao());
     return partes;
@@ -90,7 +94,7 @@ function guardar() {
     try {
         sessionStorage.setItem(CHAVE, JSON.stringify({
             vendedor: $("#gv_vendedor").val(), empresa: $("#gv_empresa").val(), mes: $("#gv_mes").val(), classe: $("#gv_classe").val(),
-            frota: $("#gv_frota").val(), texto: $("#gv_texto").val(), aba: $(".gv-abas .nav-link.active").attr("href"),
+            frota: $("#gv_frota").val(), perde: $("#gv_perde").val(), texto: $("#gv_texto").val(), aba: $(".gv-abas .nav-link.active").attr("href"),
         }));
         sessionStorage.setItem(CHAVE_AVANCADO, JSON.stringify(filtroAvancado ? filtroAvancado.estado() : null));
     } catch (e) { /* armazenamento indisponível */ }
@@ -258,6 +262,7 @@ function celulaCliente(c) {
     const selos = [
         `<span class="gv-classe ${c.classe}">${CLASSES[c.classe] || ""}</span>`,
         c.bloqueado === "S" ? '<span class="badge badge-danger">Bloqueado</span>' : "",
+        seloPerde(c.perde_em),
         c.atualizar ? `<span class="badge gv-atualizar" title="Cliente com títulos vencidos e cadastro sem atualização há mais de ${inteiro(ultimaCarteira ? ultimaCarteira.dias_atualizar : 0)} dias: confirme telefone e e-mail">Atualizar cadastro</span>` : "",
     ].filter(Boolean).join(" ");
     return `<div class="grid-titulo">${escapar(titulo)}</div><div class="grid-subtitulo">${sub}</div><div class="mt-1">${selos}</div>`;
@@ -297,6 +302,7 @@ function celula(col, c) {
             const vencido = new Date(String(c[col.dado]).replace(" ", "T")) < new Date();
             return `<span class="text-nowrap${vencido ? " text-danger" : ""}" ${vencido ? 'title="Retorno já passou"' : ""}>${dataHoraBr(c[col.dado])}</span>`;
         }
+        case "perde": return seloPerde(c[col.dado]) || '<span class="grid-subtitulo">—</span>';
         case "moeda": return c[col.dado] === null || c[col.dado] === undefined ? cadeado() : `<span class="grid-numero">${valor(c[col.dado])}</span>`;
         default: return formatarValor(col, c[col.dado]);
     }
@@ -304,13 +310,16 @@ function celula(col, c) {
 
 /** Itens da Gestão de Vendas no "Mais ações" (antes dos de clientes). */
 function itensGestao(c) {
+    const outro = outroVendedor() ? avisoPermissao("contatos-outros") : "";
     const itens = [
-        ["contatos-efetuados", "fa-comments", "Contatos efetuados"],
-        ["email", "fa-envelope", "Enviar e-mail"],
-        ["frotas-catalogos", "fa-book-open", "Frotas e catálogos"],
+        ["efetuar-contato", "fa-phone-alt", "Efetuar contato", avisoPermissao("contatos")],
+        ["retorno", "fa-calendar-check", "Agendar retorno", outro],
+        ["telefone-email", "fa-address-card", "Atualizar telefone/e-mail", avisoPermissao("telefone-email")],
+        ["contatos-efetuados", "fa-comments", "Contatos efetuados", avisoPermissao("contatos-efetuados")],
+        ["email", "fa-envelope", "Enviar e-mail", avisoPermissao("email")],
+        ["frotas-catalogos", "fa-book-open", "Frotas e catálogos", ""],
     ];
-    return `<h6 class="dropdown-header">Gestão de Vendas</h6>${itens.map(([acao, icone, texto]) => {
-        const aviso = acao === "frotas-catalogos" ? "" : avisoPermissao(acao);
+    return `<h6 class="dropdown-header">Gestão de Vendas</h6>${itens.map(([acao, icone, texto, aviso]) => {
         const atributos = aviso ? `data-sem-permissao="${escapar(aviso)}"` : `data-acao-gv="${acao}" data-codigo="${escapar(c.codigo)}"`;
         return `<a class="dropdown-item" href="#" ${atributos}><i class="fas ${icone} fa-fw mr-2 text-muted"></i>${texto}</a>`;
     }).join("")}<div class="dropdown-divider"></div>`;
@@ -386,6 +395,7 @@ function desenharResumoCarteira(r) {
         `${inteiro(n.A)} ativos · ${inteiro(n.I)} inativos · ${inteiro(n.N)} nunca compraram`,
     ];
     if (r.atualizar) partes.push(`<span class="badge gv-atualizar">${inteiro(r.atualizar)} para atualizar o cadastro</span>`);
+    if (r.perdem) partes.push(`<span class="badge gv-perde vermelho">${inteiro(r.perdem)} perdem a carteira em até 15 dias</span>`);
     const filtros = descreverFiltros().slice(1);
     if (filtros.length) partes.push(escapar(filtros.join(" · ")));
     $("#gv_resumo").html(partes.join(" · "));
@@ -404,6 +414,21 @@ function recarregarCarteira() {
 async function carregarPrevia(codigo) {
     const [c, gv] = await Promise.all([carregarResumo(codigo), consultar(`/cliente/${encodeURIComponent(codigo)}`).catch(() => null)]);
     return { ...c, gestao: gv };
+}
+
+function secaoRetorno(c, g) {
+    const r = g.retorno;
+    const acoes = [];
+    const negado = g.pode_retorno ? "" : (avisoPermissao("contatos-outros") || "Sem permissão para clientes de outros vendedores.");
+    const botao = (acao, icone, texto, classe = "btn-light border") => `<button type="button" class="btn btn-sm ${classe}" ${negado ? `data-sem-permissao="${escapar(negado)}"` : `data-acao-gv="${acao}" data-codigo="${escapar(c.codigo)}"`}><i class="fas ${icone} mr-1"></i>${texto}</button>`;
+    if (r && !r.concluido) acoes.push(botao("concluir-retorno", "fa-check-double", "Concluir", "btn-outline-success"), botao("retorno", "fa-calendar-alt", "Reagendar"));
+    else acoes.push(botao("retorno", "fa-calendar-plus", "Agendar retorno"));
+    const situacao = !r ? '<span class="text-muted">Nenhum retorno agendado</span>'
+        : `<span class="${r.vencido ? "text-danger font-weight-bold" : ""}">${dataHoraBr(r.data)}</span> ${r.concluido ? '<span class="badge badge-success">Concluído</span>' : r.vencido ? '<span class="badge badge-danger">Atrasado</span>' : '<span class="badge badge-info">Agendado</span>'}`;
+    return `<section class="pd-secao"><h3>Retorno</h3>
+        <div class="pd-linha"><span>Retorno</span><span>${situacao}</span></div>
+        ${g.perde_em !== null && g.perde_em !== undefined ? `<div class="pd-linha"><span>Troca automática</span><span>${seloPerde(g.perde_em)}</span></div>` : ""}
+        <div class="d-flex flex-wrap mt-2" style="gap:.4rem">${acoes.join("")}</div></section>`;
 }
 
 function secoesGestao(g) {
@@ -431,9 +456,266 @@ function desenharPrevia(c) {
     lembrar(c);
     const d = desenharResumo(c);
     // As seções da Gestão de Vendas vêm antes das do cadastro; o menu ganha os itens da Gestão de Vendas
-    d.corpo = secoesGestao(c.gestao) + d.corpo;
+    d.corpo = (c.gestao ? secaoRetorno(c, c.gestao) : "") + secoesGestao(c.gestao) + d.corpo;
     d.rodape = d.rodape.replace('<div class="dropdown-menu w-100 menu-acoes-cliente">', `<div class="dropdown-menu w-100 menu-acoes-cliente">${itensGestao(c)}`);
     return d;
+}
+
+// ---------- Etapa 2: efetuar contato, retorno, telefone/e-mail e alteração automática ----------
+
+const outroVendedor = () => opcoes && String($("#gv_vendedor").val() || opcoes.usuario.codigo) !== String(opcoes.usuario.codigo);
+const nomeCliente = (c) => escapar(`${c.codigo} - ${textoValido(c.apelido) || c.nome || ""}`);
+const hojeIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+
+/** Selo "Perde em N dias" (troca automática de vendedor), com a cor da lista do desktop. */
+function seloPerde(dias) {
+    if (dias === null || dias === undefined) return "";
+    const cor = dias <= 5 ? "vermelho" : dias <= 10 ? "amarelo" : "verde";
+    const texto = dias === 0 ? "Perde na próxima troca" : `Perde em ${inteiro(dias)} dia(s)`;
+    return `<span class="badge gv-perde ${cor}" title="Pela alteração automática de vendedor, o cliente passa para outro vendedor se não comprar">${texto}</span>`;
+}
+
+/** Atualiza só a linha do cliente na grid (e a prévia, se aberta), sem recarregar a carteira. */
+async function atualizarCliente(codigo) {
+    codigo = String(codigo);
+    if (painel && String(painel.atual()) === codigo) painel.abrir(codigo);
+    if (!tabela) return;
+    const indice = tabela.rows().indexes().toArray().find((i) => String(tabela.row(i).data()[0]) === codigo);
+    if (indice === undefined) return;
+    try {
+        const r = await consultar("/carteira", { ...filtrosCarteira(), texto: codigo, offset: 0, limit: 50 });
+        const c = r.data.find((x) => String(x.codigo) === codigo);
+        if (!c) return;
+        lembrar(c);
+        if (ultimaCarteira) ultimaCarteira.data = ultimaCarteira.data.map((x) => (String(x.codigo) === codigo ? c : x));
+        const colunas = colunasEscolhidas(estadoColunas);
+        tabela.row(indice).data([c.codigo, ...colunas.map((col) => celula(col, c)), colunaAcoes(c)]).invalidate();
+    } catch (e) { /* a linha fica como estava */ }
+}
+
+/** Mensagem de erro dentro do modal (403 vem com o caminho da permissão, em HTML da API). */
+function erroNoModal($m, e) {
+    $m.find(".modal-body").html(`<div class="alert alert-warning mb-0">${e.status === 403 ? (e.mensagem || "Acesso negado.") : escapar(e.mensagem || "Não foi possível carregar agora. Tente novamente.")}</div>`);
+}
+
+function botaoSalvar($m, texto) {
+    $m.find(".modal-footer").html(`<button type="button" class="btn btn-light border" data-dismiss="modal">Cancelar</button><button type="button" class="btn btn-primary gv-salvar"><i class="fas fa-check mr-1"></i>${texto}</button>`);
+    return $m.find(".gv-salvar");
+}
+
+/** Valida campos obrigatórios do modal: lista todos numa mensagem e foca o primeiro. */
+function pendentes(lista) {
+    const faltando = lista.filter(([, ok]) => !ok);
+    if (!faltando.length) return false;
+    Swal.fire({ icon: "warning", title: "Preencha os campos", html: `<ul style="text-align:left;margin:0">${faltando.map(([rotulo]) => `<li>${escapar(rotulo)}</li>`).join("")}</ul>` })
+        .then(() => $(faltando[0][2]).trigger("focus"));
+    return true;
+}
+
+// Efetuar contato
+
+function linhaEfetuado(x, podeExcluir) {
+    return `<li data-id="${x.id}"><div class="d-flex justify-content-between align-items-start">
+        <div><b>${dataBr(x.data)} ${escapar(x.hora || "")}</b> · ${escapar(x.canal_nome)}${x.efetivado ? ' <span class="badge badge-success">Efetivado</span>' : ""}
+        <div class="grid-subtitulo">${escapar(x.usuario_nome || "")}</div>
+        <div style="white-space:pre-wrap">${escapar(x.mensagem || "")}</div></div>
+        ${podeExcluir ? `<button type="button" class="btn btn-sm btn-light border gv-excluir-contato" title="Excluir este contato"><i class="fas fa-trash-alt text-danger"></i><span class="sr-only">Excluir</span></button>` : ""}
+    </div></li>`;
+}
+
+async function efetuarContato(c) {
+    const $m = janela("Efetuar contato", nomeCliente(c), "modal-lg");
+    let d;
+    try { d = await consultar(`/cliente/${encodeURIComponent(c.codigo)}/contatos`); } catch (e) { erroNoModal($m, e); return; }
+    const tel = telefoneValido(d.cliente.celular) || telefoneValido(d.cliente.telefone) || telefoneValido(d.cliente.telefone_res);
+    const compradores = d.compradores.map((x) => {
+        const t = telefoneValido(x.celular) || telefoneValido(x.telefone);
+        return `<li><b>${escapar(x.nome || "—")}</b>${x.setor ? ` <span class="grid-subtitulo">(${escapar(x.setor)})</span>` : ""}<div class="grid-subtitulo">${[t, x.email].filter(Boolean).map(escapar).join(" · ") || "sem telefone ou e-mail"}</div></li>`;
+    });
+    const avisoNovo = avisoPermissao("contatos-novo") || (outroVendedor() ? avisoPermissao("contatos-outros") : "");
+    const formulario = d.pode.novo ? `
+        <form id="gv_form_contato" onsubmit="return false">
+            <div class="form-row">
+                <div class="form-group col-sm-5">
+                    <label for="gv_contato_canal" class="obrigatorio">Canal</label>
+                    <select id="gv_contato_canal" class="form-control"><option value="">Escolha…</option>${Object.entries(d.canais).map(([k, v]) => `<option value="${k}">${escapar(v)}</option>`).join("")}</select>
+                </div>
+                <div class="form-group col-sm-7 d-flex align-items-end">
+                    <div class="custom-control custom-checkbox mb-2">
+                        <input type="checkbox" class="custom-control-input" id="gv_contato_efetivado" checked>
+                        <label class="custom-control-label" for="gv_contato_efetivado">Contato efetivado (falou com o cliente)</label>
+                    </div>
+                </div>
+            </div>
+            <div class="form-group mb-1">
+                <label for="gv_contato_mensagem" class="obrigatorio">O que foi tratado</label>
+                <textarea id="gv_contato_mensagem" class="form-control" rows="4" maxlength="5000"></textarea>
+                <p class="ajuda mb-0">Efetivado atualiza a data do último contato do cliente${d.cliente.rede ? " e de todos os clientes da mesma rede/grupo" : ""}.</p>
+            </div>
+        </form>`
+        : `<button type="button" class="btn btn-outline-primary" data-sem-permissao="${escapar(avisoNovo)}"><i class="fas fa-plus mr-1"></i>Registrar contato</button>`;
+    $m.find(".modal-body").html(`
+        <div class="pd-linha mb-2"><span>Telefone</span><span>${tel ? escapar(tel) : "—"}</span></div>
+        <div class="pd-linha mb-3"><span>Último contato</span><span>${dataBr(d.cliente.ultimo_contato) || "—"}</span></div>
+        <h6>Compradores</h6>
+        ${compradores.length ? `<ul class="gv-pd-lista mb-3">${compradores.join("")}</ul>` : '<p class="text-muted">Nenhum contato marcado como comprador.</p>'}
+        <h6>Novo contato</h6>
+        ${formulario}
+        <h6 class="mt-3">Últimos contatos</h6>
+        <ul class="gv-pd-lista" id="gv_lista_contatos">${d.efetuados.map((x) => linhaEfetuado(x, d.pode.excluir)).join("")}</ul>
+        <p class="text-muted ${d.efetuados.length ? "d-none" : ""}" id="gv_sem_contatos">Nenhum contato registrado.</p>`);
+    if (!d.pode.novo) return;
+    $m.on("shown.bs.modal", () => $("#gv_contato_canal").trigger("focus"));
+    botaoSalvar($m, "Registrar contato").on("click", async function () {
+        const corpo = { canal: $("#gv_contato_canal").val(), mensagem: $("#gv_contato_mensagem").val().trim(), efetivado: $("#gv_contato_efetivado").is(":checked") };
+        if (pendentes([["Canal", corpo.canal, "#gv_contato_canal"], ["O que foi tratado", corpo.mensagem, "#gv_contato_mensagem"]])) return;
+        $(this).prop("disabled", true);
+        const r = await api_requisicao("POST", `${API}/cliente/${encodeURIComponent(c.codigo)}/contatos`, corpo);
+        $(this).prop("disabled", false);
+        if (!r.ok) { avisarErroApi(r, "Não foi possível registrar o contato"); return; }
+        toastr["success"](r.dados.message || "Contato registrado.");
+        const novo = { ...r.dados, hora: String(r.dados.hora || "").slice(0, 5), canal_nome: d.canais[r.dados.canal] || r.dados.canal, usuario_nome: opcoes.usuario.nome };
+        $("#gv_lista_contatos").prepend(linhaEfetuado(novo, d.pode.excluir));
+        $("#gv_sem_contatos").addClass("d-none");
+        $("#gv_contato_mensagem").val("");
+        $("#gv_contato_canal").val("");
+        atualizarCliente(c.codigo);
+    });
+    $m.on("click", ".gv-excluir-contato", async function () {
+        const $li = $(this).closest("li");
+        const ok = await Swal.fire({ icon: "warning", title: "Excluir este contato?", text: "O registro sai do histórico de contatos do cliente.", showCancelButton: true, confirmButtonText: "Excluir", cancelButtonText: "Cancelar", confirmButtonColor: "#b91c1c" });
+        if (!ok.isConfirmed) return;
+        const r = await api_requisicao("DELETE", `${API}/cliente/${encodeURIComponent(c.codigo)}/contatos/${encodeURIComponent($li.data("id"))}`);
+        if (!r.ok) { avisarErroApi(r, "Não foi possível excluir o contato"); return; }
+        toastr["success"](r.dados.message || "Contato excluído.");
+        $li.remove();
+        if (!$("#gv_lista_contatos li").length) $("#gv_sem_contatos").removeClass("d-none");
+        atualizarCliente(c.codigo);
+    });
+}
+
+// Agendar / reagendar / concluir retorno
+
+async function agendarRetorno(c) {
+    const $m = janela("Agendar retorno", nomeCliente(c), "");
+    let d;
+    try { d = await consultar(`/cliente/${encodeURIComponent(c.codigo)}/retorno`); } catch (e) { erroNoModal($m, e); return; }
+    if (!d.pode.gravar) {
+        $m.find(".modal-body").html(`<div class="alert alert-warning mb-0">${avisoPermissao("contatos-outros") || "Sem permissão para agendar retorno de clientes de outros vendedores."}</div>`);
+        return;
+    }
+    const reagendar = Boolean(d.retorno && !d.concluido);
+    $m.find(".modal-title").text(reagendar ? "Reagendar retorno" : "Agendar retorno");
+    const atual = d.retorno ? `<div class="alert ${d.concluido ? "alert-light border" : "alert-info"} py-2">Retorno ${d.concluido ? "concluído" : "agendado"}: <b>${dataHoraBr(d.retorno)}</b>${d.observacao ? `<div class="grid-subtitulo" style="white-space:pre-wrap">${escapar(d.observacao.texto)}${d.observacao.usuario_nome ? ` · ${escapar(d.observacao.usuario_nome)}` : ""}</div>` : ""}</div>` : "";
+    const nome = (r) => `${r.codigo} - ${r.apelido && r.apelido !== r.nome ? r.apelido : r.nome}`;
+    $m.find(".modal-body").html(`${atual}
+        <form id="gv_form_retorno" onsubmit="return false">
+            <div class="form-row">
+                <div class="form-group col-7"><label for="gv_ret_data" class="obrigatorio">Data</label><input type="date" id="gv_ret_data" class="form-control" min="${hojeIso()}"></div>
+                <div class="form-group col-5"><label for="gv_ret_hora" class="obrigatorio">Hora</label><input type="time" id="gv_ret_hora" class="form-control" value="09:00"></div>
+            </div>
+            <div class="form-group"><label for="gv_ret_resp" class="obrigatorio">Responsável</label>
+                <select id="gv_ret_resp" class="form-control">${d.responsaveis.map((r) => `<option value="${r.codigo}" ${r.codigo === d.responsavel_padrao ? "selected" : ""}>${escapar(nome(r))}</option>`).join("")}</select></div>
+            <div class="form-group mb-0"><label for="gv_ret_obs">Observação</label>
+                <textarea id="gv_ret_obs" class="form-control" rows="3" maxlength="5000" placeholder="Vazio: &quot;Agendou retorno para a data e a hora escolhidas&quot;">${reagendar && d.observacao ? escapar(d.observacao.texto) : ""}</textarea>
+                <p class="ajuda mb-0">A data e a hora precisam ser futuras. O retorno aparece na carteira e no aviso do responsável.</p></div>
+        </form>`);
+    $m.on("shown.bs.modal", () => $("#gv_ret_data").trigger("focus"));
+    const $salvar = botaoSalvar($m, reagendar ? "Reagendar" : "Agendar");
+    if (reagendar) {
+        $m.find(".modal-footer").prepend('<button type="button" class="btn btn-outline-success mr-auto gv-concluir"><i class="fas fa-check-double mr-1"></i>Concluir retorno</button>');
+        $m.find(".gv-concluir").on("click", () => { $m.modal("hide"); concluirRetorno(c); });
+    }
+    $salvar.on("click", async function () {
+        const corpo = { data: $("#gv_ret_data").val(), hora: $("#gv_ret_hora").val(), responsavel: $("#gv_ret_resp").val(), observacao: $("#gv_ret_obs").val().trim() };
+        if (pendentes([["Data", corpo.data, "#gv_ret_data"], ["Hora", corpo.hora, "#gv_ret_hora"], ["Responsável", corpo.responsavel, "#gv_ret_resp"]])) return;
+        $(this).prop("disabled", true);
+        const r = await api_requisicao(reagendar ? "PUT" : "POST", `${API}/cliente/${encodeURIComponent(c.codigo)}/retorno`, corpo);
+        $(this).prop("disabled", false);
+        if (!r.ok) { avisarErroApi(r, "Não foi possível agendar o retorno"); return; }
+        toastr["success"](r.dados.message || "Retorno agendado.");
+        $m.modal("hide");
+        atualizarCliente(c.codigo);
+    });
+}
+
+async function concluirRetorno(c) {
+    const ok = await Swal.fire({ icon: "question", title: "Concluir o retorno?", text: "O retorno deixa de aparecer como pendente na carteira.", showCancelButton: true, confirmButtonText: "Concluir", cancelButtonText: "Cancelar", confirmButtonColor: "#375265" });
+    if (!ok.isConfirmed) return;
+    const r = await api_requisicao("POST", `${API}/cliente/${encodeURIComponent(c.codigo)}/retorno/concluir`);
+    if (!r.ok) { avisarErroApi(r, "Não foi possível concluir o retorno"); return; }
+    toastr["success"](r.dados.message || "Retorno concluído.");
+    atualizarCliente(c.codigo);
+}
+
+// Atualizar telefone e e-mail
+
+function linhaEmail(valor = "") {
+    return `<div class="input-group"><input type="email" class="form-control" value="${escapar(valor)}" maxlength="120" autocomplete="off">
+        <div class="input-group-append"><button type="button" class="btn btn-light border gv-tirar-email" title="Tirar este e-mail"><i class="fas fa-times"></i><span class="sr-only">Tirar</span></button></div></div>`;
+}
+
+function listaEmails(id, rotulo, valores) {
+    return `<div class="form-group"><label>${rotulo}</label><div class="gv-emails" id="${id}">${(valores.length ? valores : [""]).map((v) => linhaEmail(v)).join("")}</div>
+        <button type="button" class="btn btn-sm btn-link px-0 gv-mais-email" data-lista="${id}"><i class="fas fa-plus mr-1"></i>Adicionar e-mail</button></div>`;
+}
+
+async function telefoneEmail(c) {
+    const $m = janela("Atualizar telefone e e-mail", nomeCliente(c), "");
+    let d;
+    try { d = await consultar(`/cliente/${encodeURIComponent(c.codigo)}/telefone_email`); } catch (e) { erroNoModal($m, e); return; }
+    $m.find(".modal-body").html(`
+        <form id="gv_form_tel" onsubmit="return false">
+            <div class="form-group"><label for="gv_tel_celular">Celular</label><input type="tel" id="gv_tel_celular" class="form-control" maxlength="15" value="${escapar(d.celular)}" placeholder="(00)00000-0000"></div>
+            ${listaEmails("gv_tel_emails", "E-mails do cliente", d.emails)}
+            ${listaEmails("gv_tel_cobranca", "E-mails de cobrança", d.emails_cobranca)}
+            <p class="ajuda mb-0">Ao salvar, a data de recadastro do cliente passa a ser hoje${d.cliente.recadastro ? ` (último recadastro: ${dataBr(d.cliente.recadastro)})` : ""} e a alteração fica no histórico do cliente.</p>
+        </form>`);
+    $m.on("shown.bs.modal", () => $("#gv_tel_celular").trigger("focus"));
+    $m.on("click", ".gv-mais-email", function () { $(`#${$(this).data("lista")}`).append(linhaEmail()).find("input").last().trigger("focus"); });
+    $m.on("click", ".gv-tirar-email", function () {
+        const $lista = $(this).closest(".gv-emails");
+        if ($lista.children().length > 1) $(this).closest(".input-group").remove(); else $lista.find("input").val("");
+    });
+    const ler = (id) => $(`#${id} input`).map((i, el) => el.value.trim()).get().filter(Boolean);
+    botaoSalvar($m, "Salvar").on("click", async function () {
+        const corpo = { celular: $("#gv_tel_celular").val().trim(), emails: ler("gv_tel_emails"), emails_cobranca: ler("gv_tel_cobranca") };
+        const invalido = [...$m.find(".gv-emails input")].find((el) => el.value.trim() && !/^[^\s@;,]+@[^\s@;,]+\.[^\s@;,]+$/.test(el.value.trim()));
+        if (invalido) { Swal.fire({ icon: "warning", title: "E-mail inválido", text: invalido.value.trim() }).then(() => invalido.focus()); return; }
+        $(this).prop("disabled", true);
+        const r = await api_requisicao("PUT", `${API}/cliente/${encodeURIComponent(c.codigo)}/telefone_email`, corpo);
+        $(this).prop("disabled", false);
+        if (!r.ok) { avisarErroApi(r, "Não foi possível atualizar"); return; }
+        toastr[r.dados.alterado ? "success" : "info"](r.dados.message || "Telefone e e-mails atualizados.");
+        $m.modal("hide");
+        if (r.dados.alterado) atualizarCliente(c.codigo);
+    });
+}
+
+// Clientes para alteração automática de vendedor
+
+async function alteracaoAutomatica() {
+    const vendedor = $("#gv_vendedor option:selected").text().trim();
+    const $m = janela("Clientes para alteração automática de vendedor", escapar(vendedor), "modal-xl");
+    let d;
+    try { d = await consultar("/alteracao_automatica", filtrosBase()); } catch (e) { erroNoModal($m, e); return; }
+    if (!d.ativa) {
+        $m.find(".modal-body").html(`<div class="alert alert-warning mb-0"><i class="fas fa-info-circle mr-1"></i>${escapar(d.motivo)}</div>`);
+        return;
+    }
+    const linhas = d.data.map((x) => `<tr>
+        <td>${seloPerde(x.restantes)}</td>
+        <td><div class="grid-titulo">${escapar(textoValido(x.apelido) || x.nome)}</div><div class="grid-subtitulo">${textoValido(x.apelido) && x.apelido !== x.nome ? `${escapar(x.nome)} · ` : ""}Cód. ${x.codigo}</div></td>
+        <td>${escapar([x.cidade, x.estado].filter(Boolean).join("/")) || "—"}</td>
+        <td>${x.ultima_compra ? dataBr(x.ultima_compra) : '<span class="grid-subtitulo">Nunca</span>'}</td>
+        <td class="text-right grid-numero">${x.dias_vendedor === null ? "—" : inteiro(x.dias_vendedor)}</td>
+        <td>${x.rede_nome ? escapar(x.rede_nome) : "—"}</td>
+        <td class="text-right"><a class="btn btn-sm btn-light border" href="${base()}/general/clients/view/${encodeURIComponent(x.codigo)}">Ver</a></td></tr>`);
+    $m.find(".modal-body").html(`
+        <p class="mb-2">Clientes que passam para <b>${escapar(d.novo_vendedor && d.novo_vendedor.nome ? `${d.novo_vendedor.codigo} - ${d.novo_vendedor.nome}` : "o vendedor dos Parâmetros do sistema")}</b> nos próximos ${inteiro(d.janela)} dias, se não comprarem.
+        A troca acontece depois de ${inteiro(d.dias)} dias sem compra e sem troca de vendedor (na rede/grupo vale o cliente da rede que comprou por último).</p>
+        <p class="small mb-2"><span class="badge gv-perde vermelho">até 5 dias</span> <span class="badge gv-perde amarelo">6 a 10 dias</span> <span class="badge gv-perde verde">11 a 15 dias</span></p>
+        ${tabelaHtml([["Perde em"], ["Cliente"], ["Cidade/UF"], ["Última compra"], ["Dias com o vendedor", true], ["Rede/grupo"], [""]], linhas, "Nenhum cliente do vendedor troca de vendedor nos próximos 15 dias.")}`);
 }
 
 // ---------- Ações da Gestão de Vendas ----------
@@ -474,6 +756,10 @@ function ligarAcoesGestao() {
             case "contatos-efetuados": contatosEfetuados(linha); break;
             case "email": location.href = `${base()}/general/sales_management/email?${new URLSearchParams({ cliente: codigo, nome: linha.nome || "", apelido: linha.apelido || "" })}`; break;
             case "frotas-catalogos": frotasCatalogos(linha); break;
+            case "efetuar-contato": efetuarContato(linha); break;
+            case "retorno": agendarRetorno(linha); break;
+            case "concluir-retorno": concluirRetorno(linha); break;
+            case "telefone-email": telefoneEmail(linha); break;
             default: break;
         }
     });
@@ -511,6 +797,7 @@ $(async function () {
     restaurar("#gv_empresa", salvos.empresa);
     restaurar("#gv_frota", salvos.frota);
     restaurar("#gv_classe", salvos.classe);
+    restaurar("#gv_perde", salvos.perde);
     restaurar("#gv_texto", salvos.texto);
     if (/^\d{4}-\d{2}$/.test(salvos.mes || "") && salvos.mes <= opcoes.mes.mes) $("#gv_mes").val(salvos.mes);
     if (salvos.aba && $(`.gv-abas a[href="${salvos.aba}"]`).length) $(`.gv-abas a[href="${salvos.aba}"]`).tab("show");
@@ -551,11 +838,11 @@ $(async function () {
         carregarResumoVendedor();
     });
     $("#gv_atualizar").on("click", tudo);
-    $("#gv_classe, #gv_frota").on("change", () => { guardar(); recarregarCarteira(); });
+    $("#gv_classe, #gv_frota, #gv_perde").on("change", () => { guardar(); recarregarCarteira(); });
     $("#gv_texto").on("input", () => { clearTimeout(espera); espera = setTimeout(() => { guardar(); recarregarCarteira(); }, 400); });
     $("#gv_limpar").on("click", () => {
         filtroAvancado.limpar();
-        $("#gv_texto, #gv_frota").val("");
+        $("#gv_texto, #gv_frota, #gv_perde").val("");
         $("#gv_classe").val("A");
         guardar();
         recarregarCarteira();
@@ -569,6 +856,7 @@ $(async function () {
         tela: TELA_COLUNAS, estado: estadoColunas,
         aoAplicar: (chaves) => { estadoColunas.atuais = chaves; montarGrid(); },
     }));
+    $("#gv_alteracao").on("click", alteracaoAutomatica);
     $(".btn-exportar").on("click", function (e) {
         e.preventDefault();
         exportar($(this).data("formato"));

@@ -786,12 +786,24 @@ if (!function_exists('permissoes_grupos')) {
                     '02' => ['ver a última compra de clientes de outros vendedores', 'Visualizar Data da Última Compra, Outros Vendedores'],
                 ],
             ],
+            '479' => [
+                'caminho' => 'Gestão Vendas &gt; 479 - Catálogos',
+                'objeto' => 'catálogos',
+                'funcoes' => [
+                    '09' => ['atualizar o telefone e o e-mail do cliente', 'Altera email do cliente'],
+                ],
+            ],
             '482' => [
                 'caminho' => 'Gestão Vendas &gt; 482 - Contatos efetuados',
                 'objeto' => 'contatos efetuados',
                 'funcoes' => [
+                    '01' => ['consultar os contatos efetuados', 'Consultar'],
+                    '02' => ['registrar contatos efetuados', 'Novo'],
+                    '04' => ['excluir contatos efetuados', 'Excluir'],
                     '07' => ['ver a data do último contato de clientes', 'Visualizar Data Último Contato'],
                     '08' => ['alterar a data do último contato de clientes', 'Alterar Data Último Contato'],
+                    '09' => ['ver os contatos efetuados dos clientes de outros vendedores', 'Visualizar Outros Vendedores'],
+                    '10' => ['registrar contatos e retornos dos clientes de outros vendedores', 'Alterar Outros Vendedores'],
                 ],
             ],
             // Vendas > Gestão de Vendas > Dashboard (TFRM_DashboardGestaoVendas): 483 para acessar, 478 para escolher o vendedor

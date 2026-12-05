@@ -285,7 +285,7 @@ class Sales_management extends BaseController
 
     private const DASHBOARD_PERMISSAO = '483.01';
     /** Filtros da carteira repassados à API /gestao_vendas/dashboard/carteira. */
-    private const CARTEIRA_FILTROS = ['vendedor', 'empresa', 'frota', 'classe', 'texto', 'avancado', 'ordem'];
+    private const CARTEIRA_FILTROS = ['vendedor', 'empresa', 'frota', 'classe', 'texto', 'avancado', 'ordem', 'perde'];
     private const CARTEIRA_CLASSES = ['A' => 'Ativo', 'I' => 'Inativo', 'N' => 'Nunca comprou'];
 
     /**
@@ -363,6 +363,7 @@ class Sales_management extends BaseController
                 ['Telefone do contato', fn($r) => $r->contato ? trim((string) ($r->contato->celular ?: $r->contato->telefone)) : '', true]],
             'dias' => fn($c) => [[$c->rotulo, fn($r) => $data($r->{$c->dado} ?? null), false]],
             'data_hora' => fn($c) => [[$c->rotulo, fn($r) => $r->{$c->dado} ? date('d/m/Y H:i', strtotime($r->{$c->dado})) : '', false]],
+            'perde' => fn($c) => [[$c->rotulo, fn($r) => ($r->perde_em ?? null) === null ? '' : ((int) $r->perde_em === 0 ? 'Na próxima troca' : (int) $r->perde_em . ' dia(s)'), false]],
         ]);
         if (!$linhas) {
             return $this->response->setStatusCode(502)->setBody('Não foi possível carregar as colunas da carteira agora. Volte e exporte de novo.');
