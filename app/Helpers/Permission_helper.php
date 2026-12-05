@@ -1237,6 +1237,12 @@ if (!function_exists('permissoes_grupos')) {
                     '03' => ['consultar os lotes e séries', 'Distribuição do estoque deste produto nas(os) Séries/Lotes'],
                 ],
             ],
+            // Compras > Estoque > Planilha do estoque geral (desktop VENDAS/RelEstoqueGeral.pas)
+            '061' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; Relatórios &gt; 061 - Planilha do estoque geral',
+                'objeto' => 'a planilha do estoque geral',
+                'funcoes' => ['01' => ['consultar e exportar a planilha do estoque geral', 'Acessar']],
+            ],
             '059' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; Relatórios &gt; 059 - Movimentação de produtos/séries/lotes',
                 'funcoes' => ['01' => ['exportar os lotes e séries', 'Acessar']],
