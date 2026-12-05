@@ -319,11 +319,11 @@ $momentos = ['juros' => 'Juros', 'multa' => 'Multa', 'desconto' => 'Desconto'];
                                                 <div class="ajuda" id="cr_conta_texto"></div>
                                             </div>
                                         </div>
-                                        <div class="col-6 col-md-3 col-xl-2">
+                                        <div class="col-6 col-md-3 col-xl-2" id="cr_grupo_numero_cliente">
                                             <div class="form-group">
                                                 <label for="cr_numero_cliente" class="obrigatorio">Código do beneficiário</label>
                                                 <input type="text" id="cr_numero_cliente" class="form-control cr-campo" inputmode="numeric" maxlength="20" autocomplete="off">
-                                                <div class="ajuda">Código do cliente no banco (cedente).</div>
+                                                <div class="ajuda" id="cr_numero_cliente_ajuda">Código do cliente no banco (cedente).</div>
                                             </div>
                                         </div>
                                         <div class="col-6 col-md-3 col-xl-2">
@@ -485,7 +485,7 @@ $momentos = ['juros' => 'Juros', 'multa' => 'Multa', 'desconto' => 'Desconto'];
                                                 <div class="ajuda" id="cr_client_id_ajuda">Identificação do aplicativo criado no portal do desenvolvedor do banco.</div>
                                             </div>
                                         </div>
-                                        <div class="col-12 col-md-6">
+                                        <div class="col-12 col-md-6" id="cr_grupo_origem_certificado">
                                             <div class="form-group">
                                                 <span class="d-block mb-1 font-weight-bold" id="cr_rotulo_certificado">Certificado digital</span>
                                                 <div class="custom-control custom-radio">
@@ -496,6 +496,43 @@ $momentos = ['juros' => 'Juros', 'multa' => 'Multa', 'desconto' => 'Desconto'];
                                                     <input type="radio" id="cr_certificado_d" name="cr_certificado_origem" value="D" class="custom-control-input cr-campo">
                                                     <label class="custom-control-label" for="cr_certificado_d">Usar o certificado da empresa enviado em Documentos recebidos (MD-e)</label>
                                                 </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- Bancos com client_secret e certificado do próprio banco em .crt + .key (Itaú e Inter) -->
+                                    <div class="d-none" id="cr_bloco_secreto">
+                                        <div class="row">
+                                            <div class="col-12 col-md-6">
+                                                <div class="form-group">
+                                                    <label for="cr_client_secret">Client secret</label>
+                                                    <input type="password" id="cr_client_secret" class="form-control cr-campo" maxlength="300" autocomplete="new-password" spellcheck="false">
+                                                    <div class="ajuda" id="cr_client_secret_ajuda">Segredo da aplicação criada no portal do banco, junto com o client ID.</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-12 col-md-6 d-none" id="cr_grupo_chave_pix">
+                                                <div class="form-group">
+                                                    <label for="cr_chave_pix">Chave Pix do boleto</label>
+                                                    <input type="text" id="cr_chave_pix" class="form-control cr-campo" maxlength="77" autocomplete="off" spellcheck="false">
+                                                    <div class="ajuda">Chave Pix da conta no banco, usada no QR Code impresso no boleto.</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div id="cr_certificado_pem_atual" class="mb-2"></div>
+                                        <div class="row">
+                                            <div class="col-12 col-md-6">
+                                                <div class="form-group">
+                                                    <label for="cr_certificado_crt" id="cr_rotulo_crt">Certificado da aplicação (.crt)</label>
+                                                    <input type="file" id="cr_certificado_crt" class="form-control-file cr-campo" accept=".crt,.pem,.cer">
+                                                </div>
+                                            </div>
+                                            <div class="col-12 col-md-6">
+                                                <div class="form-group">
+                                                    <label for="cr_certificado_key" id="cr_rotulo_key">Chave do certificado (.key)</label>
+                                                    <input type="file" id="cr_certificado_key" class="form-control-file cr-campo" accept=".key,.pem">
+                                                </div>
+                                            </div>
+                                            <div class="col-12">
+                                                <div class="ajuda mb-3" id="cr_secreto_ajuda">Os dois arquivos que o banco entrega ao criar a aplicação. São guardados criptografados e nunca voltam para a tela.</div>
                                             </div>
                                         </div>
                                     </div>

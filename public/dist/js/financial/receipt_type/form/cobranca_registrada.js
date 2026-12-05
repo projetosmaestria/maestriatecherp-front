@@ -81,7 +81,7 @@ function perfilBanco(codigo) {
     return ((conv && conv.bancos) || []).find((x) => String(x.codigo) === cod) || {};
 }
 const capacidades = (codigo) => perfilBanco(codigo).capacidades || {};
-/** Como o banco autentica na API: "certificado" (client ID + certificado A1) ou "usuario_senha" (Cresol). */
+/** Como o banco autentica na API: "certificado" (client ID + certificado A1), "usuario_senha" (Cresol) ou "cliente_secreto" (Itaú e Inter: client ID + client secret + .crt/.key do banco). */
 const tipoCredencial = (codigo) => capacidades(codigo).credenciais || "certificado";
 
 /** O banco escolhido tem o canal? (capacidades do perfil do banco na API) */
@@ -115,9 +115,10 @@ function atualizarVisibilidade() {
     const semWebhook = cap.webhook === false;
     const semNossoNumeroBanco = cap.nossoNumeroBanco === false;
     const nome = perfilBanco().nome || "do banco";
+    const artigo = /cresol|caixa/i.test(nome) ? "a" : "o";
     // Texto do canal API conforme o banco: sem aviso de pagamento, a conferência é de hora em hora (ex.: Cresol)
     const textoApi = semWebhook
-        ? `O SAX Web ${cap.alterarValor === false ? "registra e baixa" : "registra, altera e baixa"} cada boleto direto na API da ${nome} e confere os pagamentos de hora em hora (a ${nome} não avisa o pagamento na hora).${cap.alterarValor === false ? " A API não altera o valor do boleto: mudar o valor baixa o boleto e registra um novo." : ""}`
+        ? `O SAX Web ${cap.alterarValor === false ? "registra e baixa" : "registra, altera e baixa"} cada boleto direto na API ${artigo === "a" ? "da" : "do"} ${nome} e confere os pagamentos de hora em hora (${artigo} ${nome} não avisa o pagamento na hora).${cap.alterarValor === false ? " A API não altera o valor do boleto: mudar o valor baixa o boleto e registra um novo." : ""}`
         : "O SAX Web registra, altera e baixa cada boleto direto na API do banco, na hora, e os pagamentos voltam sozinhos.";
     $("#cr_canal_ajuda").text(cnab
         ? `O SAX Web gera o arquivo de remessa com os boletos novos, as alterações e as baixas (em Recebimentos > Remessas de cobrança); a empresa envia o arquivo pelo Internet Banking e importa o retorno do banco na mesma tela.${temApi ? "" : " Este banco só tem cobrança por arquivo no SAX Web."}`
@@ -131,10 +132,19 @@ function atualizarVisibilidade() {
     // No CNAB: sem Pix e o nosso número é sempre do SAX Web (o boleto é impresso antes de ir ao banco)
     if (cnab || semPix) $("#cr_pix").val("N");
     if (cnab || semNossoNumeroBanco) $("#cr_quem_nosso_numero").val("C");
-    // Credenciais da API: client ID + certificado (Sicoob) ou usuário e senha (Cresol)
+    // Credenciais da API: client ID + certificado (Sicoob), usuário e senha (Cresol) ou client ID + secret + .crt/.key (Itaú e Inter)
     const login = tipoCredencial() === "usuario_senha";
+    const secreto = tipoCredencial() === "cliente_secreto";
     $("#cr_bloco_login").toggleClass("d-none", !login);
     $("#cr_bloco_acesso_certificado").toggleClass("d-none", login);
+    $("#cr_grupo_origem_certificado").toggleClass("d-none", secreto);
+    $("#cr_bloco_secreto").toggleClass("d-none", !secreto);
+    $("#cr_grupo_chave_pix").toggleClass("d-none", !secreto || !cap.chavePix || $("#cr_pix").val() !== "S");
+    // Código do beneficiário: o Inter identifica a conta pela própria aplicação (não pede); o Itaú usa agência + conta + dígito
+    $("#cr_grupo_numero_cliente").toggleClass("d-none", cap.numeroCliente === false);
+    const rotuloCliente = perfilBanco().rotulo_numero_cliente;
+    $("#cr_numero_cliente_ajuda").text(rotuloCliente ? `Informe ${rotuloCliente}.` : "Código do cliente no banco (cedente).");
+    $("#cr_numero_cliente").attr("maxlength", rotuloCliente ? 12 : 20);
     const padrao = LAYOUT_PADRAO[$("#cr_banco").val()] || ["", ""];
     $("#cr_layout_arquivo").attr("placeholder", padrao[0] ? `padrão ${padrao[0]}` : "padrão do banco");
     $("#cr_layout_lote").attr("placeholder", padrao[1] ? `padrão ${padrao[1]}` : "padrão do banco");
@@ -158,7 +168,7 @@ function atualizarVisibilidade() {
         ? "O SAX Web numera os boletos em sequência, sem repetir."
         : "O banco devolve o nosso número ao registrar o boleto.");
     const proprio = $("input[name=cr_certificado_origem]:checked").val() !== "D";
-    $("#cr_grupo_certificado").toggleClass("d-none", !proprio || login);
+    $("#cr_grupo_certificado").toggleClass("d-none", !proprio || login || secreto);
 }
 
 function certificadoAtual() {
@@ -174,6 +184,22 @@ function certificadoAtual() {
     if (c.dias_para_vencer !== null && c.dias_para_vencer !== undefined && dias < 0) alerta = '<div class="alert alert-danger py-1 px-2 mt-2 mb-0 small"><i class="fas fa-exclamation-triangle mr-1"></i>O certificado está vencido: envie o certificado novo.</div>';
     else if (c.dias_para_vencer !== null && c.dias_para_vencer !== undefined && dias <= 30) alerta = `<div class="alert alert-warning py-1 px-2 mt-2 mb-0 small"><i class="fas fa-exclamation-triangle mr-1"></i>O certificado vence em ${dias} ${dias === 1 ? "dia" : "dias"}: providencie a renovação e envie o novo.</div>`;
     return `<div class="border rounded p-2 small"><i class="fas fa-certificate text-muted mr-1"></i><b>Certificado atual:</b> ${escapar(c.titular)}${c.documento ? ` · ${escapar(documento(c.documento))}` : ""}${c.validade ? ` · válido até ${dataBr(c.validade)}` : ""}${alerta}</div>`;
+}
+
+/** Certificado .crt + .key gravado (Itaú e Inter). */
+function certificadoPemAtual() {
+    const c = (conv && conv.credenciais) || {};
+    if (!c.certificado_pem) {
+        const desk = c.desktop_disponivel ? " O SAX desktop já tem o client ID, o secret e o certificado deste tipo: ao ligar a cobrança em branco, o SAX Web usa os mesmos." : "";
+        $("#cr_rotulo_crt, #cr_rotulo_key").addClass("obrigatorio");
+        return `<p class="ajuda mb-0">Nenhum certificado enviado ainda.${desk}</p>`;
+    }
+    $("#cr_rotulo_crt, #cr_rotulo_key").removeClass("obrigatorio");
+    const dias = Number(c.dias_para_vencer);
+    let alerta = "";
+    if (c.dias_para_vencer !== null && c.dias_para_vencer !== undefined && dias < 0) alerta = '<div class="alert alert-danger py-1 px-2 mt-2 mb-0 small"><i class="fas fa-exclamation-triangle mr-1"></i>O certificado está vencido: gere um novo no portal do banco e envie os dois arquivos.</div>';
+    else if (c.dias_para_vencer !== null && c.dias_para_vencer !== undefined && dias <= 30) alerta = `<div class="alert alert-warning py-1 px-2 mt-2 mb-0 small"><i class="fas fa-exclamation-triangle mr-1"></i>O certificado vence em ${dias} ${dias === 1 ? "dia" : "dias"}: gere um novo no portal do banco e envie os dois arquivos.</div>`;
+    return `<div class="border rounded p-2 small"><i class="fas fa-certificate text-muted mr-1"></i><b>Certificado atual:</b> ${escapar(c.titular || "enviado")}${c.documento ? ` · ${escapar(documento(c.documento))}` : ""}${c.validade ? ` · válido até ${dataBr(c.validade)}` : ""} <span class="text-muted">(envie os dois arquivos só para trocar)</span>${alerta}</div>`;
 }
 
 function preencher(c) {
@@ -209,6 +235,16 @@ function preencher(c) {
         : "Identificação do aplicativo criado no portal do desenvolvedor do banco.");
     $("#cr_certificado_arquivo").val("");
     $("#cr_certificado_senha").val("");
+    // Client secret e certificado .crt/.key (Itaú e Inter): nunca voltam para a tela
+    $("#cr_client_secret").val("").attr("placeholder", cred.possui_secret ? "Informado — deixe em branco para manter" : "Não informado");
+    $("#cr_client_secret_ajuda").text(cred.possui_secret
+        ? "Já informado (não é exibido por segurança). Preencha só para trocar."
+        : cred.desktop_disponivel
+            ? "O SAX desktop já tem o secret deste tipo: deixe em branco para usar o mesmo ao ligar a cobrança."
+            : "Segredo da aplicação criada no portal do banco, junto com o client ID.");
+    $("#cr_chave_pix").val(c.chave_pix || "");
+    $("#cr_certificado_crt, #cr_certificado_key").val("");
+    $("#cr_certificado_pem_atual").html(certificadoPemAtual());
     // Usuário e senha da API (Cresol): nunca voltam para a tela; em branco mantém os gravados (ou usa os do SAX desktop)
     const informado = cred.login_api ? "Informado — deixe em branco para manter" : "";
     $("#cr_usuario_api").val("").attr("placeholder", informado);
@@ -292,8 +328,17 @@ async function gravar() {
     if (cap.nossoNumeroBanco === false) d.quem_nosso_numero = "C";
     // Credenciais só no canal API (no CNAB os campos ficam ocultos e não vão para a API)
     const login = !cnab && tipoCredencial(d.banco) === "usuario_senha";
+    const secreto = !cnab && tipoCredencial(d.banco) === "cliente_secreto";
     const clientId = cnab || login ? "" : String($("#cr_client_id").val() || "").trim();
-    const arquivo = cnab || login ? null : $("#cr_certificado_arquivo")[0].files[0];
+    const arquivo = cnab || login || secreto ? null : $("#cr_certificado_arquivo")[0].files[0];
+    const clientSecret = secreto ? String($("#cr_client_secret").val() || "").trim() : "";
+    const arquivoCrt = secreto ? $("#cr_certificado_crt")[0].files[0] : null;
+    const arquivoKey = secreto ? $("#cr_certificado_key")[0].files[0] : null;
+    if (secreto) {
+        d.certificado_origem = "P";
+        if (cap.chavePix) d.chave_pix = d.pix === "S" ? String($("#cr_chave_pix").val() || "").trim() : (conv.chave_pix || "");
+    }
+    if (cap.numeroCliente === false) d.numero_cliente = d.numero_cliente || "";
     const senha = String($("#cr_certificado_senha").val() || "");
     const usuarioApi = login ? String($("#cr_usuario_api").val() || "").trim() : "";
     const senhaApi = login ? String($("#cr_senha_api").val() || "") : "";
@@ -301,7 +346,7 @@ async function gravar() {
     const pendentes = [];
     const exigir = (ok, campo, texto) => { if (!ok) pendentes.push({ campo, texto }); };
     exigir(d.banco, "#cr_banco", "Banco");
-    exigir(d.numero_cliente, "#cr_numero_cliente", "Código do beneficiário (só números)");
+    if (cap.numeroCliente !== false) exigir(d.numero_cliente, "#cr_numero_cliente", "Código do beneficiário (só números)");
     exigir(d.conta_corrente, "#cr_conta_corrente", "Conta corrente (só números)");
     if (d.quem_nosso_numero === "C") exigir(d.proximo_nosso_numero > 0, "#cr_proximo_nosso_numero", "Próximo nosso número");
     if (cnab) {
@@ -317,6 +362,15 @@ async function gravar() {
             exigir(usuarioApi, "#cr_usuario_api", `Usuário da API${sufixo}`);
             exigir(senhaApi, "#cr_senha_api", `Senha da API${sufixo}`);
         }
+    } else if (secreto) {
+        // Um arquivo sem o outro não serve; ao ligar, o que faltar pode vir do SAX desktop
+        if (!!arquivoCrt !== !!arquivoKey) exigir(false, arquivoCrt ? "#cr_certificado_key" : "#cr_certificado_crt", "Envie os dois arquivos do certificado: o .crt e o .key");
+        if (d.ativo === "S" && !cred.desktop_disponivel) {
+            exigir(clientId || cred.client_id, "#cr_client_id", "Client ID (para ligar a cobrança)");
+            exigir(clientSecret || cred.possui_secret, "#cr_client_secret", "Client secret (para ligar a cobrança)");
+            exigir(arquivoCrt || cred.certificado_pem, "#cr_certificado_crt", "Certificado (.crt) e chave (.key) (para ligar a cobrança)");
+        }
+        if (d.ativo === "S" && cap.chavePix && d.pix === "S") exigir(d.chave_pix, "#cr_chave_pix", "Chave Pix do boleto (ou desligue o Pix no boleto)");
     } else if (d.ativo === "S" && !cnab) {
         exigir(clientId || cred.client_id, "#cr_client_id", "Client ID (para ligar a cobrança)");
         if (d.certificado_origem === "P") exigir(arquivo || cred.titular, "#cr_certificado_arquivo", "Arquivo do certificado (.pfx) (para ligar a cobrança)");
@@ -329,6 +383,15 @@ async function gravar() {
         return;
     }
     if (clientId) d.client_id = clientId;
+    if (clientSecret) d.client_secret = clientSecret;
+    if (arquivoCrt && arquivoKey) {
+        try {
+            d.certificado = { crt: await lerArquivo(arquivoCrt), key: await lerArquivo(arquivoKey) };
+        } catch (e) {
+            Swal.fire({ icon: "error", title: "Certificado não lido", text: "Não foi possível ler os arquivos do certificado. Escolha os dois arquivos de novo." });
+            return;
+        }
+    }
     if (usuarioApi) d.usuario_api = usuarioApi;
     if (senhaApi) d.senha_api = senhaApi;
     if (arquivo) {
@@ -501,6 +564,7 @@ export function iniciarCobrancaRegistrada(id) {
     $card.on("input change", ".cr-campo", function () {
         alterado = true;
         if (this.id === "cr_certificado_arquivo" || this.name === "cr_certificado_origem") $("#cr_certificado_atual").html(certificadoAtual());
+        if (this.id === "cr_banco") $("#cr_certificado_pem_atual").html(certificadoPemAtual());
         atualizarVisibilidade();
     });
     // Enter num campo do quadro não salva o tipo
