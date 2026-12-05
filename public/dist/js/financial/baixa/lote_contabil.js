@@ -15,6 +15,20 @@ import { abrirBusca } from "../../helpers/modal_busca.js";
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const moeda = (v) => (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const r2 = (v) => Math.round((Number(v) || 0) * 100) / 100;
+const num = (v) => {
+    if (typeof v === "number") return v;
+    const t = String(v ?? "").trim();
+    if (!t) return 0;
+    return Number(t.includes(",") ? t.replace(/\./g, "").replace(",", ".") : t) || 0;
+};
+// Campos de valor em texto no formato brasileiro (1.441.883,52): o type="number" do navegador não mostra o separador de milhar.
+const valorCampo = (v) => r2(v).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+$(document).off("blur.bxMoeda").on("blur.bxMoeda", "input[data-moeda]", function () {
+    const t = String($(this).val()).trim();
+    if (!t) return;
+    const f = valorCampo(num(t));
+    if (f !== t) $(this).val(f).trigger("input");
+});
 const mes = (c) => (c ? `${String(c.competencia).padStart(2, "0")}/${c.exercicio}` : "");
 const textoConta = (c) => (c ? `${c.cod_contabil} · ${c.nome}` : "");
 
@@ -101,7 +115,7 @@ function abrirLote(s) {
                     </div>
                     <div class="form-group col-8 col-md-4 mb-2">
                       <label class="small obrigatorio mb-1" for="lc_valor_${i}">Valor</label>
-                      <input type="number" class="form-control form-control-sm text-right lc-valor" id="lc_valor_${i}" data-i="${i}" min="0.01" step="0.01" inputmode="decimal" value="${r2(l.valor).toFixed(2)}">
+                      <input type="text" data-moeda class="form-control form-control-sm text-right lc-valor" id="lc_valor_${i}" data-i="${i}" inputmode="decimal" value="${valorCampo(l.valor)}">
                     </div>
                     <div class="form-group col-4 col-md-2 mb-2 d-flex align-items-end">
                       <button type="button" class="btn btn-sm btn-outline-danger btn-block lc-tirar" data-i="${i}" ${estado.linhas.length === 1 ? "disabled" : ""} aria-label="Tirar débito ${i + 1}"><i class="fas fa-times"></i></button>
@@ -124,7 +138,7 @@ function abrirLote(s) {
             const i = Number($(this).data("i"));
             abrirBusca({ ...configContas("Conta de débito"), aoSelecionar: (c) => { estado.linhas[i].debito = c; desenhar(); } });
         });
-        $m.on("input", ".lc-valor", function () { estado.linhas[Number($(this).data("i"))].valor = r2($(this).val()); resumir(); });
+        $m.on("input", ".lc-valor", function () { estado.linhas[Number($(this).data("i"))].valor = r2(num($(this).val())); resumir(); });
         $m.on("input", ".lc-hist", function () { estado.linhas[Number($(this).data("i"))].historico = $(this).val(); });
         $m.on("click", ".lc-tirar", function () { estado.linhas.splice(Number($(this).data("i")), 1); desenhar(); });
         $m.on("click", "#lc_adicionar", () => {

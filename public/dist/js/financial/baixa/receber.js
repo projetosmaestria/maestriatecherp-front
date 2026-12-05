@@ -22,6 +22,14 @@ const num = (v) => {
     if (!t) return 0;
     return Number(t.includes(",") ? t.replace(/\./g, "").replace(",", ".") : t) || 0;
 };
+// Campos de valor em texto no formato brasileiro (1.441.883,52): o type="number" do navegador não mostra o separador de milhar.
+const valorCampo = (v) => r2(v).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+$(document).off("blur.bxMoeda").on("blur.bxMoeda", "input[data-moeda]", function () {
+    const t = String($(this).val()).trim();
+    if (!t) return;
+    const f = valorCampo(num(t));
+    if (f !== t) $(this).val(f).trigger("input");
+});
 const dataBr = (d) => (/^\d{4}-\d{2}-\d{2}/.test(String(d || "")) && String(d) > "1900-01-01" ? String(d).slice(0, 10).split("-").reverse().join("/") : "");
 const somarDias = (iso, dias) => {
     const d = new Date(`${String(iso).slice(0, 10)}T12:00:00Z`);
@@ -83,8 +91,8 @@ export async function abrirBaixaReceber({ codigos, aoConcluir }) {
 
     const linhaTitulo = (t, i) => {
         const campo = (nome, valor, travado, avisoCampo, extra = "") => `<div class="d-flex align-items-center">
-            <input type="number" class="form-control form-control-sm text-right bx-ajuste" data-i="${i}" data-campo="${nome}" min="0" step="0.01" inputmode="decimal"
-                value="${r2(valor).toFixed(2)}" ${travado ? "readonly" : ""} ${extra} aria-label="${nome} do título ${esc(t.codigo)}">${travado ? cadeado(avisoCampo) : ""}</div>`;
+            <input type="text" data-moeda class="form-control form-control-sm text-right bx-ajuste" data-i="${i}" data-campo="${nome}" inputmode="decimal"
+                value="${valorCampo(valor)}" ${travado ? "readonly" : ""} ${extra} aria-label="${nome} do título ${esc(t.codigo)}">${travado ? cadeado(avisoCampo) : ""}</div>`;
         const maxDesc = !perm("102.17") && p.parametros.desc_max > 0 ? `max="${r2(t.valor * p.parametros.desc_max / 100)}"` : "";
         return `<tr data-i="${i}">
             <td><div class="grid-titulo">${esc(t.cliente_nome || `Cliente ${t.cliente}`)}</div>
@@ -142,12 +150,12 @@ export async function abrirBaixaReceber({ codigos, aoConcluir }) {
             <div class="form-row">
               <div class="col-12 col-md-6 col-xl-4 mb-3"><div class="border rounded p-2 h-100">
                 <label for="bxr_dinheiro" class="font-weight-bold mb-1"><i class="fas fa-money-bill-wave mr-1"></i>Dinheiro</label>
-                <div class="input-group input-group-sm"><input type="number" id="bxr_dinheiro" class="form-control text-right bx-forma" min="0" step="0.01" inputmode="decimal" placeholder="0,00">
+                <div class="input-group input-group-sm"><input type="text" data-moeda id="bxr_dinheiro" class="form-control text-right bx-forma" inputmode="decimal" placeholder="0,00">
                   <div class="input-group-append"><button type="button" class="btn btn-outline-secondary bx-restante" data-alvo="#bxr_dinheiro" title="Preencher com o que falta">Falta</button></div></div>
               </div></div>
               <div class="col-12 col-md-6 col-xl-4 mb-3"><div class="border rounded p-2 h-100 ${noCaixa ? "" : "bg-light"}">
                 <label for="bxr_pix" class="font-weight-bold mb-1"><i class="fas fa-qrcode mr-1"></i>Pix</label>
-                ${noCaixa ? `<div class="input-group input-group-sm mb-1"><input type="number" id="bxr_pix" class="form-control text-right bx-forma" min="0" step="0.01" inputmode="decimal" placeholder="0,00">
+                ${noCaixa ? `<div class="input-group input-group-sm mb-1"><input type="text" data-moeda id="bxr_pix" class="form-control text-right bx-forma" inputmode="decimal" placeholder="0,00">
                     <div class="input-group-append"><button type="button" class="btn btn-outline-secondary bx-restante" data-alvo="#bxr_pix">Falta</button></div></div>
                   <select id="bxr_conta_pix" class="form-control form-control-sm" aria-label="Conta que recebe o Pix">${opcoesContas(p.contas_pix.filter((c) => c.configurada), p.contas_pix.length ? "Conta que recebe o Pix" : "Nenhuma conta movimenta Pix")}</select>`
                 : '<div class="small text-muted">Pix só com o caixa aberto, como no SAX desktop. Sem caixa, lance o valor como dinheiro escolhendo a conta que recebeu o Pix.</div>'}
@@ -157,7 +165,7 @@ export async function abrirBaixaReceber({ codigos, aoConcluir }) {
                 <div id="bxr_credito_info" class="small text-muted mb-1"></div>
                 ${p.parametros.credito_outro_cliente ? `<div class="input-group input-group-sm mb-1"><input type="text" id="bxr_credito_cliente" class="form-control" placeholder="Código de outro cliente" inputmode="numeric" ${podeCredito ? "" : "readonly"}>
                     <div class="input-group-append"><button type="button" class="btn btn-outline-secondary" id="bxr_credito_buscar" ${podeCredito ? "" : "disabled"}>Usar</button></div></div>` : ""}
-                <div class="input-group input-group-sm"><input type="number" id="bxr_credito" class="form-control text-right bx-forma" min="0" step="0.01" inputmode="decimal" placeholder="0,00" ${podeCredito ? "" : "readonly"}>
+                <div class="input-group input-group-sm"><input type="text" data-moeda id="bxr_credito" class="form-control text-right bx-forma" inputmode="decimal" placeholder="0,00" ${podeCredito ? "" : "readonly"}>
                   <div class="input-group-append"><button type="button" class="btn btn-outline-secondary" id="bxr_credito_tudo" ${podeCredito ? "" : "disabled"}>Usar</button></div></div>
               </div></div>
               <div class="col-12 col-lg-6 mb-3"><div class="border rounded p-2 h-100">
@@ -170,9 +178,9 @@ export async function abrirBaixaReceber({ codigos, aoConcluir }) {
                     <div class="form-group col-4 col-sm-3 mb-2"><label class="small mb-0 obrigatorio" for="chq_agencia">Agência</label><input id="chq_agencia" class="form-control form-control-sm" maxlength="10"></div>
                     <div class="form-group col-4 col-sm-3 mb-2"><label class="small mb-0 obrigatorio" for="chq_conta">Conta</label><input id="chq_conta" class="form-control form-control-sm" maxlength="20"></div>
                     <div class="form-group col-6 col-sm-3 mb-2"><label class="small mb-0 obrigatorio" for="chq_numero">Número</label><input id="chq_numero" class="form-control form-control-sm" maxlength="20"></div>
-                    <div class="form-group col-6 col-sm-4 mb-2"><label class="small mb-0 obrigatorio" for="chq_valor">Valor</label><input id="chq_valor" type="number" min="0" step="0.01" inputmode="decimal" class="form-control form-control-sm text-right"></div>
+                    <div class="form-group col-6 col-sm-4 mb-2"><label class="small mb-0 obrigatorio" for="chq_valor">Valor</label><input id="chq_valor" type="text" data-moeda inputmode="decimal" class="form-control form-control-sm text-right"></div>
                     <div class="form-group col-6 col-sm-4 mb-2"><label class="small mb-0 obrigatorio" for="chq_vencimento">Bom para</label><input id="chq_vencimento" type="date" class="form-control form-control-sm" value="${esc(p.data)}"></div>
-                    <div class="form-group col-6 col-sm-4 mb-2"><label class="small mb-0" for="chq_juros">Juros</label><input id="chq_juros" type="number" min="0" step="0.01" inputmode="decimal" class="form-control form-control-sm text-right" value="0.00"></div>
+                    <div class="form-group col-6 col-sm-4 mb-2"><label class="small mb-0" for="chq_juros">Juros</label><input id="chq_juros" type="text" data-moeda inputmode="decimal" class="form-control form-control-sm text-right" value="0,00"></div>
                     <div class="form-group ${p.parametros.empresa_cheque ? "col-12 col-sm-7" : "col-12"} mb-2"><label class="small mb-0 obrigatorio" for="chq_emitente">Emitente</label><input id="chq_emitente" class="form-control form-control-sm" maxlength="100"></div>
                     ${p.parametros.empresa_cheque ? `<div class="form-group col-12 col-sm-5 mb-2"><label class="small mb-0" for="chq_filial">Empresa de depósito</label><select id="chq_filial" class="form-control form-control-sm"><option value="0">—</option>${(p.empresas || []).map((e) => `<option value="${esc(e.filial)}">${esc(e.filial)} - ${esc(e.nome)}</option>`).join("")}</select></div>` : ""}
                   </div>
@@ -188,7 +196,7 @@ export async function abrirBaixaReceber({ codigos, aoConcluir }) {
                   <div class="form-row">
                     <div class="form-group col-12 mb-2"><label class="small mb-0 obrigatorio" for="car_cartao">Cartão</label>
                       <select id="car_cartao" class="form-control form-control-sm">${p.cartoes.map((c) => `<option value="${esc(c.codigo)}">${esc(nomeCartao(c))}</option>`).join("")}</select></div>
-                    <div class="form-group col-6 col-sm-4 mb-2"><label class="small mb-0 obrigatorio" for="car_valor">Valor</label><input id="car_valor" type="number" min="0" step="0.01" inputmode="decimal" class="form-control form-control-sm text-right"></div>
+                    <div class="form-group col-6 col-sm-4 mb-2"><label class="small mb-0 obrigatorio" for="car_valor">Valor</label><input id="car_valor" type="text" data-moeda inputmode="decimal" class="form-control form-control-sm text-right"></div>
                     <div class="form-group col-6 col-sm-3 mb-2"><label class="small mb-0" for="car_parcelas">Parcelas</label><input id="car_parcelas" type="number" min="1" max="99" step="1" class="form-control form-control-sm text-right" value="1"></div>
                     <div class="form-group col-12 col-sm-5 mb-2"><label class="small mb-0" for="car_vencimento">1º crédito</label><input id="car_vencimento" type="date" class="form-control form-control-sm"></div>
                     <div class="form-group col-6 mb-2"><label class="small mb-0" for="car_doc" id="car_doc_rotulo">DOC (comprovante)</label><input id="car_doc" class="form-control form-control-sm" maxlength="20"></div>
@@ -205,7 +213,7 @@ export async function abrirBaixaReceber({ codigos, aoConcluir }) {
                 <div class="col-6 col-md-3 mb-2"><div class="small text-muted">Total a receber</div><div class="font-weight-bold" id="bxr_r_total"></div></div>
                 <div class="col-6 col-md-3 mb-2"><div class="small text-muted">Informado</div><div class="font-weight-bold" id="bxr_r_informado"></div></div>
                 <div class="col-6 col-md-3 mb-2" id="bxr_bloco_troco"><label class="small text-muted mb-0" for="bxr_troco">Troco</label>
-                  <input type="number" id="bxr_troco" class="form-control form-control-sm text-right" min="0" step="0.01" inputmode="decimal" value="0.00"></div>
+                  <input type="text" data-moeda id="bxr_troco" class="form-control form-control-sm text-right" inputmode="decimal" value="0,00"></div>
                 <div class="col-6 col-md-3 mb-2"><div class="small text-muted" id="bxr_r_rotulo">Falta</div><div class="font-weight-bold" id="bxr_r_diferenca"></div></div>
               </div>
               <div id="bxr_r_aviso" class="small"></div>
@@ -264,11 +272,11 @@ export async function abrirBaixaReceber({ codigos, aoConcluir }) {
         if (sobra > TOL) {
             if (estado.trocoManual === null) {
                 troco = p.parametros.campo_credito === "T" || !podeCredito || antecipar || !umCliente ? sobra : 0;
-                $m.find("#bxr_troco").val(troco.toFixed(2));
+                $m.find("#bxr_troco").val(valorCampo(troco));
             }
-            if (troco > sobra) { troco = sobra; $m.find("#bxr_troco").val(troco.toFixed(2)); }
+            if (troco > sobra) { troco = sobra; $m.find("#bxr_troco").val(valorCampo(troco)); }
         } else if (troco !== 0) {
-            troco = 0; estado.trocoManual = null; $m.find("#bxr_troco").val("0.00");
+            troco = 0; estado.trocoManual = null; $m.find("#bxr_troco").val("0,00");
         }
         $m.find("#bxr_troco").prop("disabled", !(sobra > TOL));
         const pago = r2(inf - troco);
@@ -321,8 +329,8 @@ export async function abrirBaixaReceber({ codigos, aoConcluir }) {
             if (n && !t.ajusteJuros) {
                 t.juros = n.juros; t.multa = n.multa; t.dias_atraso = n.dias_atraso;
                 const i = estado.titulos.indexOf(t);
-                $m.find(`tr[data-i="${i}"] [data-campo="juros"]`).val(r2(n.juros).toFixed(2));
-                $m.find(`tr[data-i="${i}"] [data-campo="multa"]`).val(r2(n.multa).toFixed(2));
+                $m.find(`tr[data-i="${i}"] [data-campo="juros"]`).val(valorCampo(n.juros));
+                $m.find(`tr[data-i="${i}"] [data-campo="multa"]`).val(valorCampo(n.multa));
             }
         }
         atualizar();
@@ -342,14 +350,14 @@ export async function abrirBaixaReceber({ codigos, aoConcluir }) {
         const alvo = $(this).data("alvo");
         const atual = v(alvo);
         const falta = r2(totalTitulos() - (informado() - atual));
-        $m.find(alvo).val(falta > 0 ? falta.toFixed(2) : "");
+        $m.find(alvo).val(falta > 0 ? valorCampo(falta) : "");
         estado.trocoManual = null;
         atualizar();
     });
     $m.on("click", "#bxr_credito_tudo", () => {
         if (!estado.credito) return toastr["info"]("Sem crédito disponível.");
         const falta = r2(totalTitulos() - (informado() - v("#bxr_credito")));
-        $m.find("#bxr_credito").val(Math.max(0, Math.min(estado.credito.disponivel, falta)).toFixed(2));
+        $m.find("#bxr_credito").val(valorCampo(Math.max(0, Math.min(estado.credito.disponivel, falta))));
         atualizar();
     });
     $m.on("click", "#bxr_credito_buscar", async () => {
@@ -363,7 +371,7 @@ export async function abrirBaixaReceber({ codigos, aoConcluir }) {
     });
 
     // Cheques
-    const limparCheque = () => { $m.find("#bxr_form_cheque input").not("#chq_vencimento, #chq_juros").val(""); $m.find("#chq_juros").val("0.00"); $m.find("#bxr_form_cheque .is-invalid").removeClass("is-invalid"); };
+    const limparCheque = () => { $m.find("#bxr_form_cheque input").not("#chq_vencimento, #chq_juros").val(""); $m.find("#chq_juros").val("0,00"); $m.find("#bxr_form_cheque .is-invalid").removeClass("is-invalid"); };
     const desenharCheques = () => {
         $m.find("#bxr_lista_cheques").html(estado.cheques.map((c, i) => `<div class="d-flex align-items-center border-bottom py-1">
             <div><b>${moeda(c.valor)}</b> · banco ${esc(c.banco)} ag. ${esc(c.agencia)} cc ${esc(c.conta)} nº ${esc(c.numero)}<div class="text-muted">${esc(c.emitente)} · bom para ${dataBr(c.vencimento)}</div></div>
@@ -373,7 +381,7 @@ export async function abrirBaixaReceber({ codigos, aoConcluir }) {
     $m.on("click", "#bxr_novo_cheque", () => {
         $m.find("#bxr_form_cheque").removeClass("d-none");
         const falta = r2(totalTitulos() - informado());
-        if (falta > 0 && !$m.find("#chq_valor").val()) $m.find("#chq_valor").val(falta.toFixed(2));
+        if (falta > 0 && !$m.find("#chq_valor").val()) $m.find("#chq_valor").val(valorCampo(falta));
         $m.find("#chq_banco").trigger("focus");
     });
     $m.on("click", "#chq_cancelar", () => { limparCheque(); $m.find("#bxr_form_cheque").addClass("d-none"); });
@@ -430,7 +438,7 @@ export async function abrirBaixaReceber({ codigos, aoConcluir }) {
     $m.on("click", "#bxr_novo_cartao", () => {
         $m.find("#bxr_form_cartao").removeClass("d-none");
         const falta = r2(totalTitulos() - informado());
-        if (falta > 0 && !$m.find("#car_valor").val()) $m.find("#car_valor").val(falta.toFixed(2));
+        if (falta > 0 && !$m.find("#car_valor").val()) $m.find("#car_valor").val(valorCampo(falta));
         prepararCartao();
         $m.find("#car_cartao").trigger("focus");
     });
