@@ -11,16 +11,76 @@ import { Transmitir } from "./transmitir.js";
 import { distribuirLotes, lotesConferem, resumoLotes } from "../../helpers/buscas/lote_serie.js";
 import { SetParcelas } from "../../pages/sales_modules/helper_form_sale.js";
 import { iniciarOutrasDespesas, valorOutrasDespesas, dadosOutrasDespesas } from "./utils/composicao_nota.js";
+import { montarEntrada, calcular as calcularImpostos, desenharResumo, resumoDigitado, abrirTributosItem } from "./utils/tributos_nota.js";
+import { avisoPermissao } from "../../helpers/permissao.js";
 
 /*
- * Total da nota = itens (produtos − descontos) + outras despesas, como o desktop. Ao mudar as outras despesas, as
- * parcelas já sugeridas são refeitas sobre o novo total.
+ * Total da nota = o do cálculo de impostos da API (produtos − descontos + outras despesas + IPI, ST, FCP...), o mesmo
+ * que a API grava ao salvar; enquanto o cálculo não volta (ou sem os dados para calcular), itens + outras despesas.
+ * Ao mudar o total, as parcelas já sugeridas são refeitas.
  */
 let totalItensNota = 0;
+let totalComImpostos = null;
 function atualizarTotalNota() {
-  const total = totalItensNota + valorOutrasDespesas();
+  const total = totalComImpostos !== null ? totalComImpostos : totalItensNota + valorOutrasDespesas();
   $("#total_geral").val(getDecimal(total));
   $("#total_geral_barra").text(DecimalInterno(total, 2));
+}
+
+const descontoDoItem = (p) => (p.descontoTipo === "porcentagem" ? p.preco * p.quantidade * (p.descontoValor / 100) : p.descontoValor) || 0;
+
+/** Itens no formato da API (o mesmo do salvar e do cálculo). */
+function itensParaApi() {
+  return window.produtosSelecionados.map((p) => ({
+    produto_id: p.id, quantidade: p.quantidade, valor_unitario: p.preco, valor_desconto: descontoDoItem(p),
+    tributos: p.tributos || undefined,
+  }));
+}
+
+/* Cálculo dos impostos (POST /fiscal/impostos) a cada alteração, com espera; só vale a resposta do último pedido. */
+let esperaImpostos = null;
+let pedidoImpostos = 0;
+function recalcularImpostos() {
+  clearTimeout(esperaImpostos);
+  esperaImpostos = setTimeout(async () => {
+    const entrada = montarEntrada({
+      filial: $("#filial_id").val(), fornecedor: $("#fornecedor_id").val(), transacao: $("#transacao").val(),
+      presenca: $("#indicador_presenca").val(), frete: $("#frete").val(), outras: valorOutrasDespesas(), itens: itensParaApi(),
+    });
+    const numero = ++pedidoImpostos;
+    if (!entrada) {
+      totalComImpostos = null;
+      desenharResumo("#resumo_impostos", null);
+      atualizarTotalNota();
+      return;
+    }
+    desenharResumo("#resumo_impostos", { carregando: true });
+    const r = await calcularImpostos(entrada);
+    if (numero !== pedidoImpostos) return;
+    if (r.ok && r.dados && r.dados.total) {
+      totalComImpostos = Number(r.dados.total.total) || 0;
+      desenharResumo("#resumo_impostos", r.dados);
+    } else {
+      totalComImpostos = null;
+      const erros = (r.dados && Array.isArray(r.dados.erros) && r.dados.erros.length) ? r.dados.erros : [r.mensagem || "Não foi possível calcular os impostos agora."];
+      desenharResumo("#resumo_impostos", { erro: erros.map((e) => $("<div>").text(e).html()).join("<br>") });
+    }
+    atualizarTotalNota();
+    if ($("#forma_pagamento_id").val() && $(".parcelas_valor").length) SetParcelas();
+  }, 500);
+}
+
+/** Impostos digitados do item: transação de impostos digitados ou permissão 033.19 (senão, o aviso "Acesso Negado"). */
+function editarTributosDoItem(index, aoMudar) {
+  const produto = window.produtosSelecionados[index];
+  if (!produto) return;
+  const transacaoDigitada = String($("#transacao option:selected").data("transf_impostos") || "").toUpperCase() === "S";
+  const aviso = avisoPermissao("tributos");
+  if (aviso && !transacaoDigitada) {
+    Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+    return;
+  }
+  abrirTributosItem({ produto, aoSalvar: (tributos) => { produto.tributos = tributos || undefined; aoMudar(); } });
 }
 
 // Tornar produtosSelecionados global
@@ -129,6 +189,7 @@ let estadoFornecedor = null;
 // Função para atualizar o estado do fornecedor a partir do entry_note.js
 export function atualizarEstadoFornecedor(estado) {
   estadoFornecedor = estado;
+  recalcularImpostos();
   
   // Quando o fornecedor é atualizado, reaplica os prefixos nos produtos existentes
   if (window.produtosSelecionados && window.produtosSelecionados.length > 0) {
@@ -222,6 +283,7 @@ $(document).ready(function () {
     iniciarOutrasDespesas({
       aoMudar: () => {
         atualizarTotalNota();
+        recalcularImpostos();
         clearTimeout(espera);
         espera = setTimeout(() => {
           if ($("#forma_pagamento_id").val() && $(".parcelas_valor").length) SetParcelas();
@@ -642,6 +704,12 @@ $(document).ready(function () {
             : $("<span>").addClass("text-danger small ml-2").text(produto.lotes && produto.lotes.length ? "a soma dos lotes não confere com a quantidade" : "obrigatório: o produto controla lote/série"),
         ).appendTo(tdDescricao);
       }
+      if (produto.tributos) {
+        $("<div>").addClass("grid-subtitulo").append(
+          $("<span>").addClass("badge badge-light border mr-1").text("Impostos digitados"),
+          $("<span>").text(resumoDigitado(produto.tributos)),
+        ).appendTo(tdDescricao);
+      }
       tr.append(tdDescricao);
       tr.append(`<td class="text-center">${cfopCell}</td>`);
       const base = unidadeBase(produto.unidades);
@@ -667,13 +735,19 @@ $(document).ready(function () {
         .html('<i class="fas fa-pen text-primary"></i>')
         .click(() => editarProduto(index));
 
+      const btnTributos = $("<button>")
+        .attr({ type: "button", title: "Impostos digitados do item" })
+        .addClass("btn btn-sm btn-light mr-1")
+        .html(`<i class="fas fa-percent ${produto.tributos ? "text-warning" : "text-secondary"}"></i>`)
+        .click(() => editarTributosDoItem(index, atualizarTabelaProdutos));
+
       const btnRemover = $("<button>")
         .attr({ type: "button", title: "Remover item" })
         .addClass("btn btn-sm btn-light")
         .html('<i class="fas fa-trash text-danger"></i>')
         .click(() => removerProduto(index));
 
-      tr.append($("<td>").addClass("text-right text-nowrap").append(btnEditar).append(btnRemover));
+      tr.append($("<td>").addClass("text-right text-nowrap").append(btnEditar).append(btnTributos).append(btnRemover));
       tbody.append(tr);
     });
 
@@ -688,6 +762,7 @@ $(document).ready(function () {
 
     totalItensNota = totalGeral;
     atualizarTotalNota();
+    recalcularImpostos();
 
     // Resumo lateral e barra de ações
     $("#itens_count, #resumo_itens").text(window.produtosSelecionados.length);
@@ -817,7 +892,8 @@ function GetTransacao() {
                      data-projeto='${JSON.stringify(dataAttributes.projeto_id)}'
                      data-atividade='${JSON.stringify(dataAttributes.atividade_id)}'
                      data-tipos_prod='${dataAttributes.tipos_prod}'
-                     data-gera_financeiro='${dataAttributes.gera_financeiro}'>
+                     data-gera_financeiro='${dataAttributes.gera_financeiro}'
+                     data-transf_impostos='${item.transf_impostos === "S" ? "S" : "N"}'>
                      ${item.nome}</option>`;
           });
         } else {
@@ -1389,6 +1465,8 @@ function SalvarEntryNote() {
       valor_desconto: desconto || 0,
       total: produto.preco * produto.quantidade - (desconto || 0),
       cfop: produto.cfop, // CFOP completo com prefixo (ex: "1.101")
+      // Impostos digitados (033.19 ou transação de impostos digitados); sem eles, a API calcula pela regra
+      tributos: produto.tributos || undefined,
       // Unidade escolhida (a API confere se é do produto, o fracionável e as casas decimais)
       unidade_id: produto.unidade_id || undefined,
       unidade: produto.unidade || undefined,
@@ -1422,8 +1500,17 @@ function SalvarEntryNote() {
         `Nota de entrada #${response.numero_nf} salva com sucesso!${semFinanceiro}`,
         "Sucesso",
       );
-      $("#modal-transmitir").modal("show");
       $("#nota_id").val(response.codigo);
+      // Avisos que não impedem a gravação (cálculo dos impostos, parcelas diferentes do total, lotes...)
+      const avisos = Array.isArray(response.avisos) ? response.avisos : [];
+      if (avisos.length) {
+        Swal.fire({
+          icon: "info", title: "Nota salva com avisos",
+          html: `<ul class="text-left mb-0">${avisos.map((a) => `<li>${escaparHtml(a)}</li>`).join("")}</ul>`,
+        }).then(() => $("#modal-transmitir").modal("show"));
+      } else {
+        $("#modal-transmitir").modal("show");
+      }
     })
     .finally(() => {
       $("#salvar_nota").attr("disabled", false);
@@ -1432,6 +1519,9 @@ function SalvarEntryNote() {
 }
 
 $("#salvar_nota").off("click").on("click", SalvarEntryNote);
+
+// Dados que mudam o cálculo dos impostos
+$(document).on("change", "#filial_id, #transacao, #indicador_presenca, #frete", recalcularImpostos);
 
 $("#transmitirButton").off("click").on("click", function () {
   Transmitir($("#nota_id").val());

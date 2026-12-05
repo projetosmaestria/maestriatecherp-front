@@ -129,7 +129,7 @@ $campoBusca = function (string $nome, string $rotulo, $codigo = '', $texto = '',
     </div>
 </div>
 
-<div class="content tela nota-entrada">
+<div class="content tela nota-entrada" <?= bloqueio_permissao('033.19', 'data-aviso-tributos') ?>>
     <div class="container-fluid">
         <form id="form-nota-entrada" novalidate onsubmit="return false">
             <input type="hidden" id="decimal_prod_unit" value="2">
@@ -356,6 +356,10 @@ $campoBusca = function (string $nome, string $rotulo, $codigo = '', $texto = '',
                                     </div>
                                     <input type="text" class="form-control text-right" id="outras_despesas" name="outras_despesas" value="0,00" inputmode="decimal" autocomplete="off">
                                     <div class="ajuda" id="resumo_composicao_despesas"></div>
+                                </div>
+                                <div class="mb-3">
+                                    <div class="font-weight-bold mb-1">Impostos</div>
+                                    <div id="resumo_impostos"><div class="ajuda">Escolha a empresa, a transação, o fornecedor e os produtos para calcular.</div></div>
                                 </div>
                                 <div class="form-group total-geral mb-0">
                                     <label for="total_geral">Total da nota</label>
