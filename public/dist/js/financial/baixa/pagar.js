@@ -1,6 +1,7 @@
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { abrirBusca } from "../../helpers/modal_busca.js";
 import { buscarFornecedor } from "../../helpers/buscas/fornecedor.js";
+import { perguntarLoteContabil } from "./lote_contabil.js";
 
 /*
  * Baixa de títulos a pagar (Financeiro > Pagamentos), como a janela "Baixar pagamento" do SAX desktop (BAIXAR_PAGAR.pas),
@@ -21,7 +22,10 @@ import { buscarFornecedor } from "../../helpers/buscas/fornecedor.js";
  *   - formas de pagamento, juntas na mesma baixa: dinheiro (do caixa ou da conta), crédito do fornecedor (o dos títulos
  *     ou, com o parâmetro "Usar crédito de outro cliente/fornecedor na baixa", outro), cheques emitidos (folha em branco
  *     do talão, que recebe valor e vencimento; sem caixa, o débito entra na conta do cheque no vencimento) e cheques
- *     recebidos em carteira repassados ao fornecedor. O dinheiro começa com o que falta para o total.
+ *     recebidos em carteira repassados ao fornecedor. O dinheiro começa com o que falta para o total;
+ *   - título ainda não aprovado para pagamento: sem 115.15, ao confirmar a janela pede o usuário e a senha de um supervisor,
+ *     que libera a baixa (fica no log), como a tela "Informe o supervisor responsável" do desktop;
+ *   - com a integração contábil ativa, depois da baixa pergunta se faz o lote contábil agora (lote_contabil.js).
  *
  *   abrirBaixaPagar({ codigos, aoConcluir })
  *   estornarBaixaPagar({ codigo, documento, aoConcluir })
@@ -85,6 +89,7 @@ export async function abrirBaixaPagar({ codigos, aoConcluir }) {
             <td><div class="grid-titulo">${esc(t.fornecedor_nome || `Fornecedor ${t.fornecedor}`)}</div>
                 <div class="grid-subtitulo">Título ${esc(t.codigo)}${t.documento ? ` · doc. ${esc(t.documento)}` : ""} · vence ${dataBr(t.vencimento) || "—"}<span class="bx-atraso">${t.dias_atraso > 0 ? ` · <span class="text-danger">${t.dias_atraso} dia(s) de atraso</span>` : ""}</span>${t.tipo_pagamento_nome ? ` · ${esc(t.tipo_pagamento_nome)}` : ""}</div>
                 ${t.originadores && t.originadores.length ? `<div class="small text-info mt-1"><i class="fas fa-object-group mr-1"></i>Gerado por agrupamento/desmembramento: baixa também, proporcionalmente, ${t.originadores.length === 1 ? "o título original" : `os ${t.originadores.length} títulos originais`} ${t.originadores.map((o) => `${esc(o.documento || o.codigo)} (${moeda(o.valor)})`).join(", ")}.</div>` : ""}
+                ${t.liberacao_supervisor ? '<div class="small text-warning mt-1"><i class="fas fa-user-shield mr-1"></i>Ainda não aprovado para pagamento: ao confirmar, um supervisor libera com usuário e senha (115.15 - Baixar pagamento sem aprovação).</div>' : ""}
                 ${separados(t)}</td>
             <td class="text-right grid-numero text-nowrap">${moeda(t.valor)}</td>
             <td style="min-width:110px">${campo("desconto", t.desconto)}</td>
@@ -441,6 +446,13 @@ export async function abrirBaixaPagar({ codigos, aoConcluir }) {
             },
         };
         if (!noCaixa) { corpo.conta = Number($m.find("#bxp_conta").val()); corpo.conciliar = $m.find("#bxp_conciliar").is(":checked"); }
+        // Sem 115.15: um supervisor libera os títulos ainda não aprovados (PAGAR.pas + Responsavel.pas)
+        const naoAprovados = estado.titulos.filter((t) => t.liberacao_supervisor);
+        if (naoAprovados.length) {
+            const lib = await pedirLiberacao(naoAprovados);
+            if (!lib) return;
+            corpo.liberacao = lib;
+        }
         const $b = $m.find("#bxp_confirmar").prop("disabled", true);
         const resp = await api_requisicao("POST", "/baixa_titulos", corpo);
         $b.prop("disabled", false);
@@ -458,8 +470,11 @@ export async function abrirBaixaPagar({ codigos, aoConcluir }) {
         if (d.credito_usado > 0) detalhes.push(`crédito do fornecedor usado: ${moeda(d.credito_usado)}`);
         if ((d.cheques_emitidos || []).length) detalhes.push(`cheque(s) emitido(s) ${d.cheques_emitidos.map((x) => esc(x.numero)).join(", ")}`);
         if ((d.cheques_recebidos || []).length) detalhes.push(`${d.cheques_recebidos.length} cheque(s) recebido(s) repassado(s)`);
+        if (d.liberado_por) detalhes.push(`liberado pelo supervisor ${esc(d.liberado_por.nome)}`);
         const html = `${esc(d.message)}<br><small class="text-muted">Total: ${moeda(total)} · pago: ${moeda(d.pago ?? c.pago)}${detalhes.length ? ` · ${detalhes.join(" · ")}` : ""}</small>`;
         if (aoConcluir) aoConcluir(d);
+        // Integração contábil: "Deseja fazer o lançamento na contabilidade neste momento?" (BAIXAR_PAGAR.pas)
+        if (d.contabil && d.contabil.integrar) await perguntarLoteContabil(d.contabil);
         if (!p.parametros.recibo_baixa) return Swal.fire({ icon: "success", title: "Baixa feita", html, confirmButtonColor: "#3d5170" });
         // Empresa com "recibo na baixa": pergunta, como o desktop (Deseja emitir um recibo agora?)
         const q = await Swal.fire({
@@ -498,6 +513,10 @@ export async function estornarBaixaPagar({ codigo, documento, aoConcluir }) {
     if (emit.length) itens.push(`${emit.length === 1 ? "A folha do cheque emitido" : "As folhas dos cheques emitidos"} ${emit.map((x) => `${esc(x.numero)} (${moeda(x.valor)})`).join(", ")} ${emit.length === 1 ? "volta" : "voltam"} a ficar em branco no talão.`);
     if (receb.length) itens.push(`${receb.length === 1 ? "O cheque recebido" : "Os cheques recebidos"} ${receb.map((x) => `${esc(x.numero)} (${moeda(x.valor)})`).join(", ")} ${receb.length === 1 ? "volta" : "voltam"} para a carteira.`);
     if (cheques.length) itens.push("Numa baixa de vários títulos, os cheques e o crédito só são desfeitos quando o último título da baixa é estornado.");
+    const lotes = previa.dados.lotes_contabeis || [];
+    const encerrado = lotes.find((l) => l.encerrado);
+    if (encerrado) return Swal.fire({ icon: "error", title: "Estorno bloqueado", html: `A baixa tem o lote contábil ${esc(encerrado.id)} encerrado (ou numa competência encerrada): ela não pode ser estornada.`, confirmButtonColor: "#3d5170" });
+    if (lotes.length) itens.push(`${lotes.length === 1 ? "O lote contábil" : "Os lotes contábeis"} ${lotes.map((l) => `${esc(l.id)} (${moeda(l.total)})`).join(", ")} da baixa ${lotes.length === 1 ? "é excluído" : "são excluídos"}.`);
     const c = await Swal.fire({
         icon: "warning", title: "Estornar a baixa?",
         html: `<p class="mb-2">Título ${esc(codigo)}${documento ? ` · doc. ${esc(documento)}` : ""}</p>
@@ -511,4 +530,23 @@ export async function estornarBaixaPagar({ codigo, documento, aoConcluir }) {
     if (!r.ok) return avisarErroApi(r, "Não foi possível estornar a baixa");
     toastr["success"](r.dados.message);
     if (aoConcluir) aoConcluir(r.dados);
+}
+
+/** Usuário e senha do supervisor que libera títulos ainda não aprovados (Responsavel.pas). Devolve { usuario, senha } ou null. */
+async function pedirLiberacao(titulos) {
+    const r = await Swal.fire({
+        title: "Liberação do supervisor",
+        html: `<p class="small text-left">Você não tem a permissão para baixar pagamentos sem aprovação (115.15). ${titulos.length === 1 ? `O título ${esc(titulos[0].documento || titulos[0].codigo)} ainda não foi aprovado` : `${titulos.length} títulos ainda não foram aprovados`}: um supervisor pode liberar a baixa agora. A liberação fica registrada no log.</p>
+            <div class="text-left"><div class="form-group"><label for="lib_usuario" class="obrigatorio">Usuário do supervisor</label><input type="text" id="lib_usuario" class="form-control" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+            <div class="form-group mb-0"><label for="lib_senha" class="obrigatorio">Senha</label><input type="password" id="lib_senha" class="form-control" autocomplete="new-password"></div></div>`,
+        showCancelButton: true, confirmButtonText: "Liberar e pagar", cancelButtonText: "Cancelar", confirmButtonColor: "#3d5170", focusConfirm: false,
+        didOpen: () => $("#lib_usuario").trigger("focus"),
+        preConfirm: () => {
+            const usuario = String($("#lib_usuario").val() || "").trim();
+            const senha = String($("#lib_senha").val() || "");
+            if (!usuario || !senha) { Swal.showValidationMessage("Informe o usuário e a senha do supervisor."); return false; }
+            return { usuario, senha };
+        },
+    });
+    return r.isConfirmed ? r.value : null;
 }

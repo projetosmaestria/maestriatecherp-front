@@ -30,7 +30,7 @@
             <h1>Pagamentos</h1>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-pagamentos', 'a tela de pagamentos') ?>
-                <button type="button" class="btn btn-outline-success" <?= has_permission('115.07') ? 'id="btnBaixarSelecionados" disabled' : bloqueio_permissao('115.07') ?> title="Baixar em dinheiro os títulos selecionados (no caixa aberto ou na conta)">
+                <button type="button" class="btn btn-outline-success" <?= has_permission('115.07') ? 'id="btnBaixarSelecionados" disabled' : bloqueio_permissao('115.07') ?> title="Baixar os títulos selecionados: dinheiro, crédito do fornecedor e cheques (no caixa aberto ou na conta)">
                     <i class="fas fa-hand-holding-usd mr-1"></i> Baixar selecionados
                 </button>
                 <button type="button" class="btn btn-outline-danger" <?= $pode_excluir ? 'id="btnAbrirRemover" disabled' : bloqueio_permissao('115.04') ?>>
