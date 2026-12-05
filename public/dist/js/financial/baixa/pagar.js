@@ -42,6 +42,14 @@ const num = (v) => {
     if (!t) return 0;
     return Number(t.includes(",") ? t.replace(/\./g, "").replace(",", ".") : t) || 0;
 };
+// Campos de valor em texto no formato brasileiro (1.441.883,52): o type="number" do navegador não mostra o separador de milhar.
+const valorCampo = (v) => r2(v).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+$(document).off("blur.bxMoeda").on("blur.bxMoeda", "input[data-moeda]", function () {
+    const t = String($(this).val()).trim();
+    if (!t) return;
+    const f = valorCampo(num(t));
+    if (f !== t) $(this).val(f).trigger("input");
+});
 const dataBr = (d) => (/^\d{4}-\d{2}-\d{2}/.test(String(d || "")) && String(d) > "1900-01-01" ? String(d).slice(0, 10).split("-").reverse().join("/") : "");
 const TOL = 0.004;
 const cadeado = (aviso) => (aviso ? `<button type="button" class="btn btn-link btn-sm p-0 ml-1 text-muted" data-sem-permissao="${esc(aviso)}" title="Sem permissão: clique para ver como liberar"><i class="fas fa-lock"></i></button>` : "");
@@ -83,8 +91,8 @@ export async function abrirBaixaPagar({ codigos, aoConcluir }) {
         return s.length ? `<div class="small text-muted mt-1"><i class="fas fa-stream mr-1"></i>${lista(s.map((k) => k[0].toUpperCase() + k.slice(1)))} em lançamento à parte na conta (plano do tipo de pagamento).</div>` : "";
     };
     const linhaTitulo = (t, i) => {
-        const campo = (nome, valor) => `<input type="number" class="form-control form-control-sm text-right bx-ajuste" data-i="${i}" data-campo="${nome}" min="0" step="0.01" inputmode="decimal"
-            value="${r2(valor).toFixed(2)}" aria-label="${nome} do título ${esc(t.codigo)}">`;
+        const campo = (nome, valor) => `<input type="text" data-moeda class="form-control form-control-sm text-right bx-ajuste" data-i="${i}" data-campo="${nome}" inputmode="decimal"
+            value="${valorCampo(valor)}" aria-label="${nome} do título ${esc(t.codigo)}">`;
         return `<tr data-i="${i}">
             <td><div class="grid-titulo">${esc(t.fornecedor_nome || `Fornecedor ${t.fornecedor}`)}</div>
                 <div class="grid-subtitulo">Título ${esc(t.codigo)}${t.documento ? ` · doc. ${esc(t.documento)}` : ""} · vence ${dataBr(t.vencimento) || "—"}<span class="bx-atraso">${t.dias_atraso > 0 ? ` · <span class="text-danger">${t.dias_atraso} dia(s) de atraso</span>` : ""}</span>${t.tipo_pagamento_nome ? ` · ${esc(t.tipo_pagamento_nome)}` : ""}</div>
@@ -145,18 +153,18 @@ export async function abrirBaixaPagar({ codigos, aoConcluir }) {
             <div class="form-row">
               <div class="form-group col-6 col-lg-3">
                 <label for="bxp_valor">${noCaixa ? "Dinheiro" : "Dinheiro / transferência"}</label>
-                <input type="number" id="bxp_valor" class="form-control text-right" min="0" step="0.01" inputmode="decimal">
+                <input type="text" data-moeda id="bxp_valor" class="form-control text-right" inputmode="decimal">
                 <p class="ajuda mt-1 mb-0">${noCaixa ? "Sai do dinheiro do caixa." : "Sai da conta da baixa."} Começa com o que falta.</p>
               </div>
               <div class="form-group col-6 col-lg-3">
                 <label for="bxp_troco">Troco</label>
-                <input type="number" id="bxp_troco" class="form-control text-right" min="0" step="0.01" inputmode="decimal" value="0.00">
+                <input type="text" data-moeda id="bxp_troco" class="form-control text-right" inputmode="decimal" value="0,00">
                 <p class="ajuda mt-1 mb-0">Devolvido pelo fornecedor, do dinheiro.</p>
               </div>
               <div class="form-group col-12 col-lg-6">
                 <label for="bxp_credito">Crédito do fornecedor</label>
                 <div class="input-group">
-                  <input type="number" id="bxp_credito" class="form-control text-right" min="0" step="0.01" inputmode="decimal" value="0.00">
+                  <input type="text" data-moeda id="bxp_credito" class="form-control text-right" inputmode="decimal" value="0,00">
                   <div class="input-group-append">
                     <button type="button" class="btn btn-outline-secondary" id="bxp_credito_tudo" title="Usar o que falta, até o saldo">Usar</button>
                     ${creditoOutro ? '<button type="button" class="btn btn-outline-secondary" id="bxp_credito_outro" title="Usar o crédito de outro fornecedor"><i class="fas fa-exchange-alt"></i><span class="d-none d-md-inline ml-1">Outro fornecedor</span></button>' : ""}
@@ -200,7 +208,7 @@ export async function abrirBaixaPagar({ codigos, aoConcluir }) {
         const emitidos = soma(estado.emitidos);
         const recebidos = soma(estado.recebidos);
         const outras = r2(credito + emitidos + recebidos);
-        if (!estado.valorEditado) $m.find("#bxp_valor").val(Math.max(0, r2(total - outras)).toFixed(2));
+        if (!estado.valorEditado) $m.find("#bxp_valor").val(valorCampo(Math.max(0, r2(total - outras))));
         const dinheiro = r2(num($m.find("#bxp_valor").val()));
         const entregue = r2(dinheiro + outras);
         const troco = r2(num($m.find("#bxp_troco").val()));
@@ -287,7 +295,7 @@ export async function abrirBaixaPagar({ codigos, aoConcluir }) {
     };
     $m.on("click", "#bxp_credito_tudo", () => {
         if (!estado.credito) return;
-        $m.find("#bxp_credito").val(Math.min(estado.credito.saldo, falta(true)).toFixed(2));
+        $m.find("#bxp_credito").val(valorCampo(Math.min(estado.credito.saldo, falta(true))));
         atualizar();
     });
     $m.on("click", "#bxp_credito_outro", () => buscarFornecedor({
@@ -297,7 +305,7 @@ export async function abrirBaixaPagar({ codigos, aoConcluir }) {
             const resp = await api_requisicao("GET", `/baixa_titulos/pagar/credito?fornecedor=${encodeURIComponent(r.codigo)}`);
             if (!resp.ok) return avisarErroApi(resp, "Não foi possível consultar o crédito");
             estado.credito = { fornecedor: resp.dados.codigo, nome: resp.dados.nome, saldo: Number(resp.dados.credito) || 0 };
-            $m.find("#bxp_credito").val("0.00");
+            $m.find("#bxp_credito").val("0,00");
             infoCredito();
             atualizar();
         },
@@ -315,7 +323,7 @@ export async function abrirBaixaPagar({ codigos, aoConcluir }) {
                 <div class="form-group"><label for="bxe_conta" class="obrigatorio">Conta do talão</label>
                   <select id="bxe_conta" class="form-control"><option value="">Escolha a conta</option>${contas.dados.data.map((c) => `<option value="${esc(c.codigo)}" ${String(c.codigo) === String(ultima) ? "selected" : ""}>${esc(c.codigo)} - ${esc(c.nome)}</option>`).join("")}</select></div>
                 <div class="form-group"><label for="bxe_folha" class="obrigatorio">Número do cheque (folha em branco)</label><select id="bxe_folha" class="form-control"><option value="">Escolha a conta antes</option></select></div>
-                <div class="form-row"><div class="form-group col-6"><label for="bxe_valor" class="obrigatorio">Valor</label><input type="number" id="bxe_valor" class="form-control text-right" min="0.01" step="0.01" value="${falta().toFixed(2)}"></div>
+                <div class="form-row"><div class="form-group col-6"><label for="bxe_valor" class="obrigatorio">Valor</label><input type="text" data-moeda inputmode="decimal" id="bxe_valor" class="form-control text-right" value="${valorCampo(falta())}"></div>
                 <div class="form-group col-6"><label for="bxe_venc" class="obrigatorio">Vencimento</label><input type="date" id="bxe_venc" class="form-control" value="${esc($m.find("#bxp_data").val())}"></div></div>
                 <p class="ajuda mb-0">${noCaixa ? "O cheque sai do caixa como cheque emitido." : "O débito entra na conta do cheque na data do vencimento, sem conciliar."}</p></div>`,
             showCancelButton: true, confirmButtonText: "Incluir", cancelButtonText: "Cancelar", confirmButtonColor: "#3d5170", focusConfirm: false,
@@ -388,8 +396,8 @@ export async function abrirBaixaPagar({ codigos, aoConcluir }) {
             if (!n || t.ajusteJuros) return;
             t.juros = n.juros; t.multa = n.multa; t.dias_atraso = n.dias_atraso;
             const $l = $m.find(`tr[data-i="${i}"]`);
-            $l.find('[data-campo="juros"]').val(r2(n.juros).toFixed(2));
-            $l.find('[data-campo="multa"]').val(r2(n.multa).toFixed(2));
+            $l.find('[data-campo="juros"]').val(valorCampo(n.juros));
+            $l.find('[data-campo="multa"]').val(valorCampo(n.multa));
             $l.find(".bx-atraso").html(n.dias_atraso > 0 ? ` · <span class="text-danger">${n.dias_atraso} dia(s) de atraso</span>` : "");
         });
         atualizar();
