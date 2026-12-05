@@ -156,7 +156,8 @@
             <div class="card-body pt-0">
                 <div id="grid-lista"></div>
             </div>
-            <div id="barra_totais" class="d-flex flex-wrap align-items-center justify-content-end small">
+            <!-- No celular os totais ficam à esquerda: à direita, botões flutuantes do canto cobriam o saldo final -->
+            <div id="barra_totais" class="d-flex flex-wrap align-items-center justify-content-start justify-content-sm-end small">
                 <span><span class="text-muted">Créditos:</span> <b id="total_creditos">0</b></span>
                 <span><span class="text-muted">Débitos:</span> <b id="total_debitos" class="valor-debito">0</b></span>
                 <span><span class="text-muted">Saldo final do período (quantidade):</span> <b id="saldo_final">0</b></span>
