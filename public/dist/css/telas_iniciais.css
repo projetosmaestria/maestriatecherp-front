@@ -429,3 +429,18 @@
     .tela-inicial .pp-tabela .ti-tabela td.pp-acao .ti-link-acao { width: 100%; justify-content: center; }
     .tela-inicial .pp-tabela .ti-tabela tfoot td:empty { display: none; }
 }
+
+/* ---------- Indicadores e linhas que abrem outra tela já filtrada (Financeiro) ---------- */
+.tela-inicial .ti-kpi-link { cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.tela-inicial .ti-kpi-link:hover { border-color: var(--ti-borda-forte); box-shadow: 0 4px 14px rgba(31, 42, 55, .08); }
+.tela-inicial .ti-kpi-link:focus-visible,
+.tela-inicial .ti-linha-link:focus-visible { outline: 2px solid var(--ti-principal); outline-offset: 2px; }
+.tela-inicial .ti-linha-link { cursor: pointer; }
+.tela-inicial .ti-tabela .ti-so-celular { display: none; }
+@media (max-width: 576px) {
+    .tela-inicial .ti-tabela .ti-ocultar-celular { display: none; }
+    .tela-inicial .ti-tabela .ti-so-celular { display: block; }
+    .tela-inicial .ti-tabela td.ti-produto { min-width: 0; }
+    /* Atalhos com nomes parecidos (Dashboard Competência / Competência Anual): o nome quebra em vez de cortar */
+    .tela-inicial .ti-atalhos-quebra .ti-atalho-texto strong { white-space: normal; line-height: 1.25; }
+}
