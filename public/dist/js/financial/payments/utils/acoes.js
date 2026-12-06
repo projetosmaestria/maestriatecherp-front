@@ -55,7 +55,7 @@ export function itensMenu(t) {
 // Baixar (título em aberto) ou Estornar baixa (título pago), pelo serviço único de baixa da API
 function itemBaixa(t) {
     const pago = Number(t.valor_pago) > 0 || /^\d{4}-\d{2}-\d{2}/.test(String(t.data_pagamento || "")) && String(t.data_pagamento) > "1900-01-01";
-    const [acaoBaixa, iconeBaixa, textoBaixa] = pago ? ["estornar-baixa", "fa-undo", "Estornar baixa"] : ["baixar", "fa-hand-holding-usd", "Baixar (dinheiro)"];
+    const [acaoBaixa, iconeBaixa, textoBaixa] = pago ? ["estornar-baixa", "fa-undo", "Estornar baixa"] : ["baixar", "fa-hand-holding-usd", "Baixar"];
     const avisoBaixa = avisoPermissao(acaoBaixa);
     return `<a class="dropdown-item" href="#" ${avisoBaixa ? `data-sem-permissao="${escapar(avisoBaixa)}"` : `data-acao-pagar="${acaoBaixa}" data-codigo="${escapar(t.codigo)}"`}><i class="fas ${iconeBaixa} fa-fw mr-2 text-muted"></i>${textoBaixa}</a>`;
 }

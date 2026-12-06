@@ -157,6 +157,8 @@ const ROTAS = [
   { rota: 'financial/financial_plan', modulo: 3, nome: 'Plano Financeiro' },
   { rota: 'financial/holidays', modulo: 3, nome: 'Feriados' },
   { rota: 'financial/issued_checks', modulo: 3, nome: 'Cheques emitidos' },
+  { rota: 'financial/received_checks', modulo: 3, nome: 'Cheques recebidos' },
+  { rota: 'financial/check_deposits', modulo: 3, nome: 'Depósitos de cheques' },
   { rota: 'financial/movement_accounts', modulo: 3, nome: 'Contas Movimento' },
   { rota: 'financial/payment_form', modulo: 3, nome: 'Formas de pagamento' },
   { rota: 'financial/payment_links', modulo: 3, nome: 'Links de pagamento' },

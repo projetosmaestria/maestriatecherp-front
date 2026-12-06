@@ -1,0 +1,317 @@
+import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
+import { itensMenu, janela, tabela as tabelaHtml, moeda, dataBr, escapar, base } from "../../../helpers/acoes_registro.js";
+import { campoBusca, ligarBuscas, valorCampo } from "./campos.js";
+
+/*
+ * Menu "Mais ações" dos cheques recebidos (linha da grid, prévia e tela do cheque) com o menu de botão direito do
+ * desktop: Origem/Destino, Devolução/Substituição, Desfazer substituição e Trocar, mais Alterar/Excluir.
+ * Antes de abrir uma ação, o cheque é lido de novo (GET /cheque_recebido/:id): se a situação não permitir, aparece o
+ * motivo (o mesmo que a API devolveria). Sem a permissão (data-aviso-<ação> na .tela) o item mostra o aviso.
+ */
+
+const hoje = () => new Date().toLocaleDateString("sv-SE");
+let catalogo = null;
+
+/** Alíneas e regras da devolução (catálogo da API), carregadas uma vez. */
+async function carregarCatalogo() {
+    if (catalogo) return catalogo;
+    const r = await api_requisicao("GET", "/cheque_recebido/filtros");
+    catalogo = r.ok ? r.dados : { alineas: [], alineas_substituto_obrigatorio: [0, 12, 13, 14, 20, 21, 22, 23, 24, 39] };
+    return catalogo;
+}
+const opcoesAlinea = (selecionada) => catalogo.alineas.map((a) => `<option value="${a.codigo}"${Number(selecionada) === a.codigo ? " selected" : ""}>${String(a.codigo).padStart(2, "0")} - ${escapar(a.descricao)}</option>`).join("");
+
+/** HTML dos itens do menu para um cheque (linha da API). */
+export function menuAcoes(r) {
+    // Com o cheque completo (prévia e tela do cheque), o que a situação não permite fica esmaecido com o motivo
+    const se = (acao) => (r.acoes && r.acoes[acao] && !r.acoes[acao].pode ? { indisponivel: r.acoes[acao].motivo } : {});
+    const grupos = [
+        ["Cheque", [
+            ["ver", "fa-eye", "Ver cheque"],
+            ["alterar", "fa-pen", "Alterar", se("alterar")],
+            ["origem_destino", "fa-route", "Origem / destino..."],
+        ]],
+        ["Ocorrências", [
+            ["devolver", "fa-undo-alt", "Devolução / substituição...", se("devolver")],
+            ["desfazer", "fa-history", "Desfazer substituição...", se("desfazer")],
+            ["trocar", "fa-exchange-alt", "Trocar por dinheiro no caixa...", se("trocar")],
+            ["excluir", "fa-trash-alt", "Excluir", se("excluir")],
+        ]],
+    ];
+    if (r.cliente) grupos.push(["Cliente", [["cliente", "fa-user", "Abrir cadastro do cliente"]]]);
+    return itensMenu(grupos, { atributo: "acao-cheque", codigo: r.codigo });
+}
+
+async function lerCheque(codigo) {
+    const r = await api_requisicao("GET", `/cheque_recebido/${codigo}`);
+    if (!r.ok) { avisarErroApi(r, "Não foi possível consultar o cheque"); return null; }
+    return r.dados;
+}
+
+/** Cheque com a ação permitida; senão mostra o motivo e devolve null. */
+async function chequePara(codigo, acao, titulo) {
+    const c = await lerCheque(codigo);
+    if (!c) return null;
+    const a = c.acoes && c.acoes[acao];
+    if (a && !a.pode) {
+        await Swal.fire({ icon: "info", title, text: a.motivo, confirmButtonColor: "#3d5170", confirmButtonText: "Entendi" });
+        return null;
+    }
+    return c;
+}
+
+const cabecalhoCheque = (c) => `
+    <div class="border rounded p-2 mb-3 bg-light">
+        <div class="d-flex flex-wrap justify-content-between" style="gap:.5rem">
+            <div><b>Cheque nº ${escapar(c.numero)}</b> · ${escapar([c.banco, c.agencia, c.conta].filter(Boolean).join(" / "))}</div>
+            <div class="grid-numero">${moeda(c.valor)}</div>
+        </div>
+        <div class="grid-subtitulo">${escapar(c.cliente_nome || c.emitente || "")} · ${escapar(c.situacao_texto)}${c.vencimento ? ` · vencimento ${dataBr(c.vencimento)}` : ""}${c.alinea ? ` · última alínea ${escapar(c.alinea_texto)}` : ""}</div>
+    </div>`;
+
+/** Janela de uma ação com o botão de confirmar no rodapé. Devolve o $modal. */
+function janelaAcao(titulo, c, corpo, rotulo, classe = "btn-primary") {
+    const $m = janela(titulo, `Cheque nº ${escapar(c.numero)}`, "modal-lg");
+    $m.find(".modal-body").html(cabecalhoCheque(c) + corpo);
+    $m.find(".modal-footer").html(`<button type="button" class="btn btn-light border" data-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn ${classe}" id="ac_confirmar">${rotulo}</button>`);
+    ligarBuscas($m);
+    return $m;
+}
+
+/** Campos obrigatórios vazios (visíveis): marca e avisa. `buscas`: [[id, rótulo]] dos campos de busca. */
+function pendentes($m, buscas = []) {
+    $m.find(".is-invalid").removeClass("is-invalid");
+    const faltam = [];
+    $m.find("[data-obrigatorio]:visible").each(function () {
+        if (!String($(this).val() || "").trim()) { $(this).addClass("is-invalid"); faltam.push($(this).data("obrigatorio")); }
+    });
+    buscas.filter(([id]) => $m.find(`#${id}_texto`).is(":visible") && !$m.find(`#${id}`).val()).forEach(([id, rotulo]) => {
+        $m.find(`#${id}_texto`).addClass("is-invalid");
+        faltam.push(rotulo);
+    });
+    if (faltam.length) toastr["warning"](`Preencha: ${[...new Set(faltam)].join(", ")}.`);
+    return faltam.length > 0;
+}
+
+async function enviar($m, metodo, url, dados, rotulo) {
+    const $b = $m ? $m.find("#ac_confirmar") : $();
+    const original = $b.html();
+    $b.prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Gravando...');
+    const r = await api_requisicao(metodo, url, dados);
+    $b.prop("disabled", false).html(original);
+    if (!r.ok) { avisarErroApi(r, `Não foi possível ${rotulo}`); return null; }
+    if ($m) $m.modal("hide");
+    toastr["success"](r.dados.message || r.mensagem || "Gravado.", "Sucesso");
+    return r.dados;
+}
+
+// ---------------------------------------------------------------- devolução / substituição
+
+/** Bloco de um título substituto (recebimento ao cliente ou pagamento ao fornecedor). */
+function blocoTitulo(prefixo, titulo, pessoa) {
+    return `
+        <div class="border rounded p-2 mb-3 d-none" id="ac_bloco_${prefixo}">
+            <div class="form-row">
+                <div class="col-sm-6">${pessoa}</div>
+                <div class="col-sm-6">${campoBusca(`ac_${prefixo}_empresa`, "Empresa", { tipo: "empresa", obrigatorio: true })}</div>
+                <div class="col-sm-4">${campoBusca(`ac_${prefixo}_tipo`, prefixo === "rec" ? "Tipo de recebimento" : "Tipo de pagamento", { tipo: "tipo", obrigatorio: true })}</div>
+                <div class="col-sm-4">${campoBusca(`ac_${prefixo}_plano`, "Plano financeiro", { tipo: "plano", obrigatorio: true })}</div>
+                <div class="col-sm-4">${campoBusca(`ac_${prefixo}_centro`, "Centro de custo", { tipo: "centro" })}</div>
+            </div>
+            <div class="ajuda">${titulo}</div>
+        </div>`;
+}
+
+async function devolver(codigo, aoConcluir) {
+    const c = await chequePara(codigo, "devolver", "Devolução de cheque");
+    if (!c) return;
+    await carregarCatalogo();
+    const op = c.opcoes_devolucao || {};
+    const mv = c.lancamento;
+    const clienteFixo = c.cliente > 0;
+    const fornecedorFixo = c.fornecedor > 0;
+    const $m = janelaAcao("Devolução / substituição de cheque", c, `
+        <div class="form-row">
+            <div class="form-group col-sm-4"><label class="obrigatorio" for="ac_data">Data da devolução</label><input type="date" id="ac_data" class="form-control" value="${hoje()}" data-obrigatorio="Data da devolução"></div>
+            <div class="form-group col-sm-8"><label class="obrigatorio" for="ac_alinea">Alínea</label>
+                ${op.alinea_troca
+                    ? `<input type="text" class="form-control" readonly value="00 - Trocar / substituir (cheque em carteira)"><input type="hidden" id="ac_alinea" value="0">`
+                    : `<select id="ac_alinea" class="form-control">${opcoesAlinea(11)}</select>`}
+            </div>
+        </div>
+        ${op.estorno && mv ? `
+            <div class="form-group mb-1"><label>O valor sai da conta do depósito (${escapar(c.conta_deposito_nome || mv.conta)})</label>
+                <div class="custom-control custom-radio"><input type="radio" class="custom-control-input" name="ac_estorno" id="ac_estorno_debitar" value="debitar" checked><label class="custom-control-label" for="ac_estorno_debitar">Lançar um débito de estorno na conta, na data da devolução</label></div>
+                <div class="custom-control custom-radio"><input type="radio" class="custom-control-input" name="ac_estorno" id="ac_estorno_excluir" value="excluir" ${mv.conciliado === "S" ? "disabled" : ""}><label class="custom-control-label" for="ac_estorno_excluir">Excluir o lançamento do depósito (nº ${escapar(mv.id)} de ${dataBr(mv.data)})${mv.conciliado === "S" ? " — já conciliado, não pode ser excluído" : ""}</label></div>
+            </div>
+            <div id="ac_bloco_estorno">${campoBusca("ac_plano_estorno", "Plano financeiro do estorno", { tipo: "plano", obrigatorio: true, valor: mv.plano || "", texto: mv.plano ? `${mv.plano} - ${mv.plano_nome || ""}` : "" })}</div>` : ""}
+        <hr class="my-2">
+        <div class="custom-control custom-checkbox mb-2">
+            <input type="checkbox" class="custom-control-input" id="ac_tem_rec"><label class="custom-control-label" for="ac_tem_rec">Gerar recebimento substituto ao cliente (conta a receber em aberto)</label>
+        </div>
+        ${blocoTitulo("rec", "O recebimento tem o valor do cheque, vence na data da devolução e leva o número do cheque como documento. O cheque fica Substituído.",
+            campoBusca("ac_rec_cliente", "Cliente", { tipo: "cliente", obrigatorio: true, fixo: clienteFixo, valor: clienteFixo ? c.cliente : "", texto: clienteFixo ? `${c.cliente} - ${c.cliente_nome}` : "" }))}
+        ${op.pagamento ? `
+            <div class="custom-control custom-checkbox mb-2">
+                <input type="checkbox" class="custom-control-input" id="ac_tem_pag"><label class="custom-control-label" for="ac_tem_pag">Gerar pagamento substituto ao fornecedor que recebeu o cheque (conta a pagar em aberto)</label>
+            </div>
+            ${blocoTitulo("pag", "O pagamento tem o valor do cheque, vence na data da devolução e leva o número do cheque como documento.",
+                campoBusca("ac_pag_fornecedor", "Fornecedor", { tipo: "fornecedor", obrigatorio: true, fixo: fornecedorFixo, valor: fornecedorFixo ? c.fornecedor : "", texto: fornecedorFixo ? `${c.fornecedor} - ${c.fornecedor_nome}` : "" }))}` : ""}
+        <div class="alert alert-warning py-1 px-2 small d-none" id="ac_aviso_alinea"></div>
+        <p class="ajuda mb-0" id="ac_sem_substituto">Sem recebimento substituto, o cheque volta para a carteira marcado como devolvido (com a alínea) e pode ser depositado de novo.</p>`,
+    '<i class="fas fa-undo-alt mr-1"></i> Registrar devolução', "btn-danger");
+
+    const alternar = (k) => $m.find(`#ac_bloco_${k}`).toggleClass("d-none", !$m.find(`#ac_tem_${k}`).is(":checked"));
+    $m.on("change", "#ac_tem_rec, #ac_tem_pag", function () { alternar(this.id.replace("ac_tem_", "")); });
+    $m.on("change", "input[name=ac_estorno]", () => $m.find("#ac_bloco_estorno").toggleClass("d-none", $m.find("#ac_estorno_excluir").is(":checked")));
+    const aplicarAlinea = () => {
+        const alinea = Number($m.find("#ac_alinea").val());
+        const obrigatorio = op.alinea_troca || catalogo.alineas_substituto_obrigatorio.includes(alinea);
+        $m.find("#ac_tem_rec").prop("checked", obrigatorio || $m.find("#ac_tem_rec").is(":checked")).prop("disabled", obrigatorio);
+        alternar("rec");
+        $m.find("#ac_sem_substituto").toggleClass("d-none", obrigatorio);
+        $m.find("#ac_aviso_alinea").toggleClass("d-none", !obrigatorio).text(!obrigatorio ? ""
+            : op.alinea_troca ? "Para trocar um cheque em carteira, o recebimento substituto é obrigatório."
+                : `Com a alínea ${String(alinea).padStart(2, "0")} o cheque não pode ser reapresentado: o recebimento substituto é obrigatório.`);
+    };
+    $m.on("change", "#ac_alinea", aplicarAlinea);
+    aplicarAlinea();
+
+    $m.on("click", "#ac_confirmar", async () => {
+        if (pendentes($m, [["ac_plano_estorno", "Plano do estorno"], ["ac_rec_cliente", "Cliente"], ["ac_rec_empresa", "Empresa do recebimento"],
+            ["ac_rec_tipo", "Tipo de recebimento"], ["ac_rec_plano", "Plano do recebimento"], ["ac_pag_fornecedor", "Fornecedor"],
+            ["ac_pag_empresa", "Empresa do pagamento"], ["ac_pag_tipo", "Tipo de pagamento"], ["ac_pag_plano", "Plano do pagamento"]])) return;
+        const marcado = (k) => $m.find(`#ac_tem_${k}`).is(":checked");
+        const titulo = (k) => ({ filial: valorCampo($m, `ac_${k}_empresa`), tipo: valorCampo($m, `ac_${k}_tipo`), plano: valorCampo($m, `ac_${k}_plano`), centro: valorCampo($m, `ac_${k}_centro`) });
+        const ok = await Swal.fire({
+            icon: "warning", title: "Registrar a devolução?",
+            text: `O cheque nº ${c.numero} de ${moeda(c.valor)} fica ${marcado("rec") ? "substituído pelo recebimento" : "em carteira, como devolvido"}.`,
+            showCancelButton: true, confirmButtonText: "Registrar", cancelButtonText: "Voltar", confirmButtonColor: "#d33",
+        });
+        if (!ok.isConfirmed) return;
+        const feito = await enviar($m, "POST", `/cheque_recebido/${c.codigo}/devolver`, {
+            data: $m.find("#ac_data").val(), alinea: Number($m.find("#ac_alinea").val()),
+            estorno: $m.find("#ac_estorno_excluir").is(":checked") ? "excluir" : "debitar", plano_estorno: valorCampo($m, "ac_plano_estorno"),
+            recebimento: marcado("rec") ? { ...titulo("rec"), cliente: valorCampo($m, "ac_rec_cliente") } : null,
+            pagamento: marcado("pag") ? { ...titulo("pag"), fornecedor: valorCampo($m, "ac_pag_fornecedor") } : null,
+        }, "registrar a devolução");
+        if (feito) aoConcluir(feito);
+    });
+}
+
+// ---------------------------------------------------------------- desfazer, trocar, origem/destino, excluir
+
+const textoTitulo = (t, tipo) => (t ? `${tipo} ${t.codigo}${t.excluido ? " (já excluído)" : ` de ${moeda(t.valor)} para ${t.pessoa || ""}${t.baixado ? " — já baixado" : ""}`}` : "");
+
+async function desfazer(codigo, aoConcluir) {
+    const c = await chequePara(codigo, "desfazer", "Desfazer substituição");
+    if (!c) return;
+    const titulos = [textoTitulo(c.recebimento_substituto, "Recebimento"), textoTitulo(c.pagamento_substituto, "Pagamento")].filter(Boolean);
+    const ok = await Swal.fire({
+        icon: "warning", title: "Desfazer a substituição?",
+        html: `Os títulos gerados na devolução do cheque nº ${escapar(c.numero)} são excluídos e o cheque volta para a carteira:<ul class="text-left small mt-2">${titulos.map((t) => `<li>${escapar(t)}</li>`).join("")}</ul>`
+            + '<div class="small text-muted">Título já baixado impede desfazer: estorne a baixa antes. O estorno do depósito, se houve, não é desfeito.</div>',
+        showCancelButton: true, confirmButtonText: "Desfazer", cancelButtonText: "Voltar", confirmButtonColor: "#d33",
+    });
+    if (!ok.isConfirmed) return;
+    const feito = await enviar(null, "POST", `/cheque_recebido/${c.codigo}/desfazer`, {}, "desfazer a substituição");
+    if (feito) aoConcluir(feito);
+}
+
+async function trocar(codigo, aoConcluir) {
+    const c = await chequePara(codigo, "trocar", "Trocar cheque");
+    if (!c) return;
+    const ok = await Swal.fire({
+        icon: "question", title: "Trocar o cheque por dinheiro?",
+        html: `Saem <b>${moeda(c.valor)}</b> em dinheiro do seu caixa (${escapar(c.caixa ? c.caixa.caixa_nome || c.caixa.caixa : "")}) para trocar o cheque nº ${escapar(c.numero)}. O cheque continua no caixa.`,
+        showCancelButton: true, confirmButtonText: "Trocar", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+    });
+    if (!ok.isConfirmed) return;
+    const feito = await enviar(null, "POST", `/cheque_recebido/${c.codigo}/trocar`, {}, "trocar o cheque");
+    if (feito) aoConcluir(feito);
+}
+
+async function origemDestino(codigo) {
+    const $m = janela("Origem / destino do cheque", `Cheque ${escapar(codigo)}`, "modal-xl");
+    const r = await api_requisicao("GET", `/cheque_recebido/${codigo}/origem_destino`);
+    if (!r.ok) {
+        $m.find(".modal-body").html(`<div class="alert alert-warning mb-0">${r.status === 403 ? r.mensagem : escapar(r.mensagem || "Não foi possível carregar a origem e o destino.")}</div>`);
+        return;
+    }
+    const d = r.dados;
+    const c = d.cheque;
+    $m.find("#titulo_acao_registro").next().text(`Cheque nº ${c.numero} · ${moeda(c.valor)}${c.cliente_nome ? ` · ${c.cliente_nome}` : ""} · ${c.situacao_texto}`);
+    const linhasTitulos = (lista, tipo) => lista.map((t) => `<tr><td>${escapar(t.documento || t.titulo)}</td><td>${escapar(t.pessoa)}</td><td>${dataBr(t.vencimento)}</td>`
+        + `<td>${dataBr(t.data_pgto)}</td><td class="text-right">${moeda(t.valor_pago || t.valor)}</td>`
+        + `<td class="text-right"><a class="btn btn-sm btn-light border" href="${base()}/financial/${tipo === "P" ? "payments" : "receipts"}/view/${escapar(t.titulo)}">Abrir</a></td></tr>`);
+    const cab = [["Documento"], ["Cliente / fornecedor"], ["Vencimento"], ["Pago em"], ["Valor", true], [""]];
+    const destino = [];
+    if (d.conta) destino.push(`<div class="pd-linha"><span>${d.conta.tipo === "desconto" ? "Desconto" : "Depósito"} na conta</span><span>${escapar(d.conta.nome || "")} · lançamento ${escapar(d.conta.lancamento)} em ${dataBr(d.conta.data)}${d.conta.conciliado ? " · conciliado" : ""}</span></div>`);
+    if (d.deposito) destino.push(`<div class="pd-linha"><span>Depósito</span><span>nº ${escapar(d.deposito.codigo)}${d.deposito.data ? ` de ${dataBr(d.deposito.data)}` : ""}${d.deposito.situacao === "A" ? " (ainda não efetuado)" : ""}</span></div>`);
+    if (d.desconto) destino.push(`<div class="pd-linha"><span>Desconto de cheques</span><span>nº ${escapar(d.desconto.codigo)}${d.desconto.data ? ` de ${dataBr(d.desconto.data)}` : ""}${d.desconto.juros ? ` · juros ${moeda(d.desconto.juros)}` : ""}</span></div>`);
+    if (d.recebimento_substituto) destino.push(`<div class="pd-linha"><span>Recebimento substituto</span><span>${escapar(textoTitulo(d.recebimento_substituto, "Recebimento"))}</span></div>`);
+    if (d.pagamento_substituto) destino.push(`<div class="pd-linha"><span>Pagamento substituto</span><span>${escapar(textoTitulo(d.pagamento_substituto, "Pagamento"))}</span></div>`);
+    $m.find(".modal-body").html(`
+        <h3 class="h6 font-weight-bold">Origem: títulos recebidos com o cheque</h3>
+        ${tabelaHtml(cab, linhasTitulos(d.origem, "R"), "O cheque não veio da baixa de um recebimento (cadastrado pelo Novo ou recebido num desconto de cheques).")}
+        <h3 class="h6 font-weight-bold mt-3">Destino: títulos pagos com o cheque</h3>
+        ${tabelaHtml(cab, linhasTitulos(d.pagamentos, "P"), "O cheque não foi usado para pagar títulos.")}
+        ${destino.length ? `<h3 class="h6 font-weight-bold mt-3">Depósito, desconto e substitutos</h3><div class="painel-detalhe-lista">${destino.join("")}</div>` : ""}`);
+}
+
+/** Exclui os cheques (tudo ou nada). Devolve true quando gravou. */
+export async function excluir(codigos, descricao) {
+    const ok = await Swal.fire({
+        icon: "warning", title: "Excluir cheque(s)",
+        html: `Excluir definitivamente ${escapar(descricao)}? Cheque que está no caixa sai do saldo de cheques do caixa (e a troca por dinheiro, se houve, é desfeita). Se algum não puder ser excluído, nenhum é.`,
+        showCancelButton: true, confirmButtonText: "Excluir", cancelButtonText: "Voltar", confirmButtonColor: "#d33",
+    });
+    if (!ok.isConfirmed) return false;
+    const r = await api_requisicao("DELETE", `/cheque_recebido/${codigos.join(",")}`);
+    if (!r.ok) { avisarBloqueados(r, "Nenhum cheque foi excluído"); return false; }
+    toastr["success"](r.dados.message, "Sucesso");
+    return true;
+}
+
+function avisarBloqueados(r, titulo) {
+    if (r.status !== 409) return avisarErroApi(r, titulo);
+    const itens = (r.dados && r.dados.erros) || [];
+    return Swal.fire({
+        icon: "warning", title: itens.length > 1 ? titulo : "Não foi possível",
+        html: itens.length > 1 ? `<ul class="text-left small">${itens.map((t) => `<li>${escapar(t)}</li>`).join("")}</ul>` : escapar(r.mensagem),
+        confirmButtonColor: "#758da6", confirmButtonText: "Entendi",
+    });
+}
+
+/**
+ * Liga os cliques do menu. registro(codigo) devolve a linha da API (ou undefined fora da página); aoConcluir()
+ * roda depois de gravar (recarregar a grid ou a tela).
+ */
+export function ligarAcoes({ registro = () => null, aoConcluir }) {
+    $(document).on("click", "[data-acao-cheque]", async function (e) {
+        e.preventDefault();
+        const acao = $(this).data("acao-cheque");
+        const codigo = String($(this).data("codigo"));
+        const r = registro(codigo) || {};
+        const url = (caminho) => { location.href = `${base()}/${caminho}`; };
+        switch (acao) {
+            case "ver": return url(`financial/received_checks/view/${codigo}`);
+            case "alterar": {
+                const c = await chequePara(codigo, "alterar", "Alterar cheque");
+                return c && url(`financial/received_checks/edit/${codigo}`);
+            }
+            case "cliente": return url(`general/clients/view/${r.cliente}`);
+            case "origem_destino": return origemDestino(codigo);
+            case "devolver": return devolver(codigo, aoConcluir);
+            case "desfazer": return desfazer(codigo, aoConcluir);
+            case "trocar": return trocar(codigo, aoConcluir);
+            case "excluir": {
+                const c = await chequePara(codigo, "excluir", "Excluir cheque");
+                if (c && (await excluir([codigo], `o cheque nº ${c.numero}`))) aoConcluir({ excluido: true });
+                return;
+            }
+            default:
+        }
+    });
+}

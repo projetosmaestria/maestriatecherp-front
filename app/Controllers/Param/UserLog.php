@@ -203,6 +203,8 @@ class UserLog extends BaseController
         'bancos' => ['nome' => 'Bancos', 'tela' => 'financial/banks/view/'],
         'ct_mvto' => ['nome' => 'Contas movimento', 'tela' => 'financial/movement_accounts/view/'],
         'che_emit' => ['nome' => 'Cheques emitidos', 'tela' => 'financial/issued_checks/view/'],
+        'cheques' => ['nome' => 'Cheques recebidos', 'tela' => 'financial/received_checks/view/'],
+        'depositos' => ['nome' => 'Depósitos de cheques', 'tela' => 'financial/check_deposits/view/'],
         'ct_receb_linkpagamento' => ['nome' => 'Links de pagamento', 'tela' => 'financial/payment_links?link='],
         'desc_duplic' => ['nome' => 'Descontos de duplicatas', 'tela' => 'financial/bill_discounts/view/'],
         'plano_financeiro' => ['nome' => 'Plano financeiro', 'tela' => 'financial/financial_plan/view/'],
