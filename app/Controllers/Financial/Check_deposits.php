@@ -235,6 +235,8 @@ class Check_deposits extends BaseController
         ini_set('memory_limit', '512M');
         $dados = $this->consultarApi('deposito_cheque/relatorio', array_merge($filtros, [
             'detalhado' => $detalhado ? 1 : 0, 'ordem' => json_encode([['campo' => $ordem, 'ordem' => 'asc']]),
+            // Só o que cabe no PDF (+1 para saber se passou do limite)
+            'limit' => ($detalhado ? self::LIMITE_PDF_DETALHADO : self::LIMITE_PDF) + 1,
         ]));
         if (!is_object($dados)) {
             return $dados;

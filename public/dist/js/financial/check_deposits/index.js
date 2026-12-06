@@ -7,6 +7,7 @@ import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../
 import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
 import { ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
+import { escapar } from "../../helpers/acoes_registro.js";
 
 /*
  * Financeiro > Movimento de cheques > Depósitos (TForm_DepositoCheques do desktop): situação, texto, conta, datas do
@@ -86,13 +87,13 @@ $(async function () {
     await api_get("/deposito_cheque/novo").then((r) => {
         const empresas = (r && r.empresas) || [];
         if (empresas.length < 2) return;
-        empresas.forEach((e) => $("#filtro_filial").append(`<option value="${e.filial}">${String(e.filial).padStart(3, "0")} - ${e.nome}</option>`));
+        empresas.forEach((e) => $("#filtro_filial").append(`<option value="${e.filial}">${String(e.filial).padStart(3, "0")} - ${escapar(e.nome)}</option>`));
         $("#grupo_filtro_filial").removeClass("d-none");
     }).catch(() => {});
     aplicarFiltros(lerSalvo(CHAVE_FILTROS) || PADRAO());
 
     let tabela = null;
-    let ordenacao = {};
+    let campoOrdem = () => "codigo";
     const recarregar = () => {
         guardarFiltros();
         if (tabela) tabela.ajax.reload(null, false);
@@ -122,7 +123,7 @@ $(async function () {
 
     const montarGrid = () => {
         if (tabela) tabela.destroy();
-        ({ tabela, ordenacao } = criarListagem({ getFiltros: lerFiltros, aoCarregar: mostrarResumo, colunas: colunasEscolhidas(colunasGrid) }));
+        ({ tabela, campoOrdem } = criarListagem({ getFiltros: lerFiltros, aoCarregar: mostrarResumo, colunas: colunasEscolhidas(colunasGrid) }));
         tabela.on("select deselect draw", atualizarSelecionados);
     };
     montarGrid();
@@ -180,14 +181,14 @@ $(async function () {
         e.preventDefault();
         const formato = $(this).data("formato");
         const [coluna, direcao] = tabela.order()[0] || [1, "desc"];
-        const params = new URLSearchParams({ ...parametrosExportacao(), colunas: colunasGrid.atuais.join(","), ordem: ordenacao[coluna] || "codigo", direcao });
+        const params = new URLSearchParams({ ...parametrosExportacao(), colunas: colunasGrid.atuais.join(","), ordem: campoOrdem(coluna), direcao });
         abrirExportacao({ url: `${window.base_url || ""}/financial/check_deposits/exportar/${formato}?${params}`, formato, tabela, titulo: "Depósitos de cheques" });
     });
     $("#btnRelatorio").on("click", (e) => { e.preventDefault(); $("#modalRelatorio").modal("show"); });
     $("#btnGerarRelatorio").on("click", () => {
         const params = new URLSearchParams({ ...parametrosExportacao(), ordem_relatorio: $("#rel_ordem").val(), tipo: $("#rel_tipo").val() });
         $("#modalRelatorio").modal("hide");
-        abrirExportacao({ url: `${window.base_url || ""}/financial/check_deposits/relatorio?${params}`, formato: "pdf", tabela, titulo: "Relatório de depósitos de cheques" });
+        abrirExportacao({ url: `${window.base_url || ""}/financial/check_deposits/relatorio?${params}`, formato: "pdf", total: 0, titulo: "Relatório de depósitos de cheques" });
     });
 
     $("#filtro_texto").trigger("focus");

@@ -227,8 +227,10 @@ export function iniciarFormulario(modo) {
             $("#data_deposito").val(preparo.hoje || hoje());
             if (preparo.filial_login) $("#filial").val(String(preparo.filial_login));
         }
-        // Uma empresa só: não precisa escolher
-        if ($("#filial option").length < 2) $("#grupo_empresa").addClass("d-none");
+        // Uma empresa só: não precisa escolher; nenhuma: avisa (o campo continua visível para a validação)
+        const empresas = $("#filial option").length;
+        if (empresas === 1) $("#grupo_empresa").addClass("d-none");
+        else if (!empresas) Swal.fire("Sem empresa liberada", "Você não tem nenhuma empresa liberada para lançar depósitos. Peça a liberação em Colaboradores > Liberação de filial.", "warning");
 
         ligarBuscas($("#form-cadastro"), () => { alterado = true; });
         await carregarDisponiveis();
