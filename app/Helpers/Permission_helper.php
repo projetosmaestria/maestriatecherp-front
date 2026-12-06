@@ -1470,6 +1470,29 @@ if (!function_exists('permissoes_grupos')) {
                     '02' => ['alterar o vendedor de títulos de nota fiscal na alteração dinâmica', 'Alterar vendedor de títulos de nota fiscal'],
                 ],
             ],
+            // Financeiro > Pagamentos: títulos gerados por faturamento (desktop PERMISSOES.xml, item 143; .03/.04/.05 conferidas na alteração dinâmica)
+            '143' => [
+                'caminho' => 'Aba Financeiro &gt; Pagamentos &gt; Lançamentos/baixas &gt; 143 - Provenientes de faturamento',
+                'funcoes' => [
+                    '01' => ['alterar o documento de títulos a pagar gerados por faturamento', 'Alterar Documento'],
+                    '02' => ['alterar a competência de títulos a pagar gerados por faturamento', 'Alterar Competência'],
+                    '03' => ['alterar o vencimento de títulos a pagar gerados por faturamento', 'Alterar Vencimento'],
+                    '04' => ['alterar o plano financeiro de títulos a pagar gerados por faturamento', 'Alterar Plano de contas'],
+                    '05' => ['alterar o tipo de pagamento de títulos a pagar gerados por faturamento', 'Alterar Tipo de Pagamento'],
+                    '06' => ['alterar o histórico de títulos a pagar gerados por faturamento', 'Alterar Histórico'],
+                    '07' => ['ver os títulos a pagar gerados por faturamento', 'Visualizar'],
+                    '08' => ['alterar o índice de moeda e o valor convertido de títulos a pagar gerados por faturamento', 'Alterar Índice de Moeda/Valor Convertido'],
+                    '09' => ['excluir somente o pagamento de títulos gerados por faturamento', 'Excluir somente o pagamento'],
+                ],
+            ],
+            // Financeiro > Pagamentos > Alteração dinâmica (desktop AlteraTipoRecPag.pas com Tag 1)
+            '152' => [
+                'caminho' => 'Aba Financeiro &gt; Pagamentos &gt; 152 - Alterar tipos de pagamento',
+                'objeto' => 'a alteração dinâmica dos pagamentos',
+                'funcoes' => [
+                    '01' => ['usar a alteração dinâmica dos pagamentos', 'Acessar'],
+                ],
+            ],
             // Financeiro > Movimento de contas > Fluxo de caixa e CRM e BI > Financeiro > Fluxo de caixa realizado
             '150' => [
                 'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 150 - Fluxo de caixa',

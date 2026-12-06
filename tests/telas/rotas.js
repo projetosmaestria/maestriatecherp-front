@@ -163,6 +163,7 @@ const ROTAS = [
   { rota: 'financial/payment_remittance', modulo: 3, nome: 'Pagamentos por remessa' },
   { rota: 'financial/collection_remittance', modulo: 3, nome: 'Remessas de cobrança' },
   { rota: 'financial/payments', modulo: 3, nome: 'Pagamentos' },
+  { rota: 'financial/payments/alteracao_dinamica', modulo: 3, nome: 'Alteração dinâmica (pagamentos)' },
   { rota: 'financial/project_activities', modulo: 3, nome: 'Atividades do projeto' },
   { rota: 'financial/projects', modulo: 3, nome: 'Projetos' },
   { rota: 'project/projects', modulo: 7, nome: 'Projetos (módulo Projetos)' },
@@ -176,6 +177,7 @@ const ROTAS = [
   { rota: 'financial/corporate_card_invoices', modulo: 3, nome: 'Faturas do cartão corporativo' },
   { rota: 'financial/receipt_type', modulo: 3, nome: 'Tipo de Pag./Receb.' },
   { rota: 'financial/receipts', modulo: 3, nome: 'Recebimentos' },
+  { rota: 'financial/receipts/alteracao_dinamica', modulo: 3, nome: 'Alteração dinâmica (recebimentos)' },
   { rota: 'financial/scrap_quotes', modulo: 3, nome: 'Cotação de sucata' },
   { rota: 'financial/travel_expenses', modulo: 3, nome: 'Despesas de viagem' },
 
