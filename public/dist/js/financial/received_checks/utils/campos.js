@@ -8,7 +8,7 @@ import { configBuscaPlanoFinanceiro, textoPlanoFinanceiro } from "../../../helpe
  * Campos de busca do cadastro e das janelas dos cheques recebidos (código escondido + texto "código - nome" + lupa).
  *   campoBusca(id, rotulo, { tipo, obrigatorio, ajuda, valor, texto, fixo })   HTML do campo
  *   ligarBuscas($container, aoMudar)   liga os [data-busca] do container à busca do tipo de cada um
- *   valorCampo($container, id)         código escolhido (número) ou 0
+ *   valorCampo($container, id)         código escolhido (número, código codificado) ou 0
  *   lerCmc7(texto)                     banco, agência, número e conta lidos pelo leitor de cheques (como a API)
  */
 
@@ -64,7 +64,9 @@ export function campoBusca(id, rotulo, { tipo = id, obrigatorio = false, ajuda =
 		</div>`;
 }
 
-export const valorCampo = ($c, id) => Number($c.find(`#${id}`).val()) || 0;
+// Código escolhido na busca: número, ou o código codificado como veio da API (instalações com códigos codificados)
+export const codigoCampo = (v) => { const t = String(v ?? "").trim(); return /^\d+$/.test(t) ? Number(t) : (t || 0); };
+export const valorCampo = ($c, id) => codigoCampo($c.find(`#${id}`).val());
 
 export function definirCampo($c, id, tipo, registro) {
 	$c.find(`#${id}`).val(registro ? registro.codigo : "");

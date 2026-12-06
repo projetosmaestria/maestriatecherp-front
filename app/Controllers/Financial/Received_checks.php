@@ -125,7 +125,7 @@ class Received_checks extends BaseController
             'situacoes' => $situacoes ? implode(',', $situacoes) : 'C,X',
             'texto' => $g('texto'),
             'historico' => $g('historico'),
-            'cliente' => ctype_digit($g('cliente')) ? $g('cliente') : '',
+            'cliente' => preg_match('/^[A-Za-z0-9]{1,40}$/', $g('cliente')) ? $g('cliente') : '', // número ou código codificado
             'filial' => ctype_digit($g('filial')) ? $g('filial') : '',
             'alinea' => ctype_digit($g('alinea')) ? $g('alinea') : '',
             'vencimento_inicial' => $data('vencimento_inicial'),

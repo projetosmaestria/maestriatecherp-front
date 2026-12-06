@@ -75,12 +75,14 @@ function htmlTabela(colunas) {
 
 /**
  * Cria a grid com as colunas escolhidas. aoCarregar(total, resumo) recebe o resumo da API (quantidade, valor e a
- * contagem por situação). Devolve { tabela, ordenacao } — ordenacao: índice da coluna -> campo de ordenação da API.
+ * contagem por situação). Devolve { tabela, ordenacao, campoOrdem } — ordenacao: índice da coluna -> campo de ordenação da API.
  */
 export function criarListagem({ getFiltros, aoCarregar, colunas }) {
     $("#grid-lista").html(htmlTabela(colunas));
     const ordenacao = {};
     colunas.forEach((c, i) => { if (c.ordem) ordenacao[i + 1] = c.ordem; });
+    // Campo de ordenação da API para a coluna da grid (o mesmo na grid e na exportação)
+    const campoOrdem = (i) => ordenacao[i] || (colunas[i - 1] && colunas[i - 1].coluna) || "vencimento";
     const ultima = colunas.length + 1;
     // Por vencimento, como o desktop
     const inicial = colunas.findIndex((c) => c.coluna === "vencimento") + 1 || 1;
@@ -114,7 +116,7 @@ export function criarListagem({ getFiltros, aoCarregar, colunas }) {
             const params = {
                 offset: data.start,
                 limit: data.length,
-                ordem: JSON.stringify([{ campo: ordenacao[ordem.column] || (coluna && coluna.coluna) || "vencimento", ordem: ordem.dir }]),
+                ordem: JSON.stringify([{ campo: campoOrdem(ordem.column), ordem: ordem.dir }]),
                 colunas: colunas.map((c) => c.coluna).join(","),
             };
             Object.entries(getFiltros()).forEach(([k, v]) => { if (v !== "" && v !== undefined) params[k] = v; });
@@ -145,5 +147,5 @@ export function criarListagem({ getFiltros, aoCarregar, colunas }) {
         },
     });
     if (aoCarregar) tabela.on("draw", () => aoCarregar(tabela.page.info().recordsDisplay, ultimoResumo));
-    return { tabela, ordenacao };
+    return { tabela, ordenacao, campoOrdem };
 }
