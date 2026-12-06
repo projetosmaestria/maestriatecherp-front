@@ -2,7 +2,8 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { iniciarHistorico } from "../../../helpers/historico.js";
 import { buscarCliente, textoCliente, nomeCliente } from "../../../helpers/buscas/cliente.js";
 import { escapar, moeda, base } from "../../../helpers/acoes_registro.js";
-import { textoConta, ligarBuscas, lerCmc7, normalizarBanco } from "../utils/campos.js";
+import { textoConta, ligarBuscas, lerCmc7, normalizarBanco, codigoCampo } from "../utils/campos.js";
+import { avisoPermissao } from "../../../helpers/permissao.js";
 import { menuAcoes, ligarAcoes } from "../utils/acoes.js";
 import { blocosCheque } from "../utils/detalhe.js";
 import { seloSituacao } from "../utils/listagem.js";
@@ -58,7 +59,7 @@ function aplicarCmc7() {
 function coletar(modo) {
     const pode = (c) => modo === "create" || (registro && registro.campos_alteraveis.includes(c));
     const d = {};
-    if (pode("cliente")) d.cliente = Number($("#cliente").val()) || 0;
+    if (pode("cliente")) d.cliente = codigoCampo($("#cliente").val());
     CAMPOS_TEXTO.forEach((c) => { if (pode(c)) d[c] = String($(`#${c}`).val() || "").trim(); });
     if (pode("valor")) d.valor = numeroDigitado($("#valor").val());
     if (pode("vencimento")) d.vencimento = $("#vencimento").val();
@@ -169,7 +170,10 @@ async function carregar(modo) {
     if (modo === "view") {
         $("#form-cadastro .card").first().find(".ajuda").addClass("d-none");
         $("#menu_cheque").html(menuAcoes(d));
-        if (d.acoes.alterar.pode) $("#btn_editar").removeClass("d-none").attr("href", `${base()}/financial/received_checks/edit/${d.codigo}`);
+        if (d.acoes.alterar.pode) {
+            const aviso = avisoPermissao("alterar");
+            $("#btn_editar").removeClass("d-none").attr(aviso ? { href: "#", "data-sem-permissao": aviso } : { href: `${base()}/financial/received_checks/edit/${d.codigo}` });
+        }
     }
     return true;
 }

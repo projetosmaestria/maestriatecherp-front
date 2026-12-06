@@ -7,6 +7,7 @@ import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../
 import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
 import { ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
+import { escapar } from "../../helpers/acoes_registro.js";
 
 /*
  * Financeiro > Recebimentos > Cheques recebidos (TForm_Cheques do desktop): situações (as caixas de marcar do desktop,
@@ -90,19 +91,19 @@ $(async function () {
     await Promise.all([
         // Alíneas do filtro (catálogo da API)
         api_get("/cheque_recebido/filtros").then((r) => {
-            (r && r.alineas ? r.alineas : []).forEach((a) => $("#filtro_alinea").append(`<option value="${a.codigo}">${String(a.codigo).padStart(2, "0")} - ${a.descricao}</option>`));
+            (r && r.alineas ? r.alineas : []).forEach((a) => $("#filtro_alinea").append(`<option value="${a.codigo}">${String(a.codigo).padStart(2, "0")} - ${escapar(a.descricao)}</option>`));
         }).catch(() => {}),
         // Empresa do cheque: só com o parâmetro "Empresa no cheque descontado"
         api_get("/cheque_recebido/novo").then((r) => {
             if (!r || !r.empresa_no_cheque) return;
-            (r.empresas || []).forEach((e) => $("#filtro_filial").append(`<option value="${e.filial}">${String(e.filial).padStart(3, "0")} - ${e.nome}</option>`));
+            (r.empresas || []).forEach((e) => $("#filtro_filial").append(`<option value="${e.filial}">${String(e.filial).padStart(3, "0")} - ${escapar(e.nome)}</option>`));
             $("#grupo_filtro_filial").removeClass("d-none");
         }).catch(() => {}),
     ]);
     aplicarFiltros(lerSalvo(CHAVE_FILTROS) || PADRAO());
 
     let tabela = null;
-    let ordenacao = {};
+    let campoOrdem = () => "vencimento";
     const recarregar = () => {
         guardarFiltros();
         if (tabela) tabela.ajax.reload(null, false);
@@ -132,7 +133,7 @@ $(async function () {
 
     const montarGrid = () => {
         if (tabela) tabela.destroy();
-        ({ tabela, ordenacao } = criarListagem({ getFiltros: lerFiltros, aoCarregar: mostrarResumo, colunas: colunasEscolhidas(colunasGrid) }));
+        ({ tabela, campoOrdem } = criarListagem({ getFiltros: lerFiltros, aoCarregar: mostrarResumo, colunas: colunasEscolhidas(colunasGrid) }));
         tabela.on("select deselect draw", atualizarSelecionados);
     };
     montarGrid();
@@ -199,14 +200,14 @@ $(async function () {
         e.preventDefault();
         const formato = $(this).data("formato");
         const [coluna, direcao] = tabela.order()[0] || [1, "asc"];
-        const params = new URLSearchParams({ ...parametrosExportacao(), colunas: colunasGrid.atuais.join(","), ordem: ordenacao[coluna] || "vencimento", direcao });
+        const params = new URLSearchParams({ ...parametrosExportacao(), colunas: colunasGrid.atuais.join(","), ordem: campoOrdem(coluna), direcao });
         abrirExportacao({ url: `${window.base_url || ""}/financial/received_checks/exportar/${formato}?${params}`, formato, tabela, titulo: "Cheques recebidos" });
     });
     $("#btnRelatorio").on("click", (e) => { e.preventDefault(); $("#modalRelatorio").modal("show"); });
     $("#btnGerarRelatorio").on("click", () => {
         const params = new URLSearchParams({ ...parametrosExportacao(), agrupar: $("#rel_agrupar").val(), tipo: $("#rel_tipo").val() });
         $("#modalRelatorio").modal("hide");
-        abrirExportacao({ url: `${window.base_url || ""}/financial/received_checks/relatorio?${params}`, formato: "pdf", tabela, titulo: "Relatório de cheques recebidos" });
+        abrirExportacao({ url: `${window.base_url || ""}/financial/received_checks/relatorio?${params}`, formato: "pdf", total: 0, titulo: "Relatório de cheques recebidos" });
     });
 
     $("#filtro_texto").trigger("focus");
