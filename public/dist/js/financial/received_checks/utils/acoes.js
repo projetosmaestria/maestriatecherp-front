@@ -4,7 +4,8 @@ import { campoBusca, ligarBuscas, valorCampo } from "./campos.js";
 
 /*
  * Menu "Mais ações" dos cheques recebidos (linha da grid, prévia e tela do cheque) com o menu de botão direito do
- * desktop: Origem/Destino, Devolução/Substituição, Desfazer substituição e Trocar, mais Alterar/Excluir.
+ * desktop: Origem/Destino, Devolução/Substituição, Desfazer substituição, Trocar, Cancelar desconto / efetuar devolução e
+ * Estornar cancelamento de desconto, mais Alterar/Excluir.
  * Antes de abrir uma ação, o cheque é lido de novo (GET /cheque_recebido/:id): se a situação não permitir, aparece o
  * motivo (o mesmo que a API devolveria). Sem a permissão (data-aviso-<ação> na .tela) o item mostra o aviso.
  */
@@ -35,6 +36,8 @@ export function menuAcoes(r) {
             ["devolver", "fa-undo-alt", "Devolução / substituição...", se("devolver")],
             ["desfazer", "fa-history", "Desfazer substituição...", se("desfazer")],
             ["trocar", "fa-exchange-alt", "Trocar por dinheiro no caixa...", se("trocar")],
+            ["cancelar_desconto", "fa-ban", "Cancelar desconto / efetuar devolução...", se("cancelar_desconto")],
+            ["estornar_cancelamento", "fa-redo-alt", "Estornar cancelamento de desconto...", se("estornar_cancelamento")],
             ["excluir", "fa-trash-alt", "Excluir", se("excluir")],
         ]],
     ];
@@ -260,6 +263,117 @@ async function origemDestino(codigo) {
         ${destino.length ? `<h3 class="h6 font-weight-bold mt-3">Depósito, desconto e substitutos</h3><div class="painel-detalhe-lista">${destino.join("")}</div>` : ""}`);
 }
 
+// ---------------------------------------------------------------- desconto de cheques: cancelar e estornar o cancelamento
+
+/**
+ * "Cancelar desconto / efetuar devolução" do desktop (cheque descontado e devolvido pelo banco ou pela factoring): o
+ * valor sai da conta (débito), os juros cobrados viram um pagamento já pago, o cheque volta para a carteira com a
+ * alínea e, quando pedido (obrigatório nas alíneas que não deixam reapresentar), gera o recebimento e/ou o pagamento
+ * substituto. Tudo numa gravação só.
+ */
+async function cancelarDesconto(codigo, aoConcluir) {
+    const c = await chequePara(codigo, "cancelar_desconto", "Cancelar desconto");
+    if (!c) return;
+    const p = await api_requisicao("GET", `/cheque_recebido/${codigo}/cancelar_desconto`);
+    if (!p.ok) { avisarErroApi(p, "Não foi possível abrir o cancelamento do desconto"); return; }
+    const { desconto: d, padrao, textos = {}, alineas, alineas_substituto_obrigatorio: obrigatorias } = p.dados;
+    const op = c.opcoes_devolucao || {};
+    const clienteFixo = c.cliente > 0;
+    const fornecedorFixo = c.fornecedor > 0;
+    const textoPlano = (codigo, texto) => (codigo ? texto || String(codigo) : "");
+    const $m = janelaAcao("Cancelar desconto / efetuar devolução", c, `
+        <div class="alert alert-light border py-2 small">Desconto nº <b>${escapar(d.codigo)}</b> de ${dataBr(d.data_desconto)} na conta <b>${escapar(d.conta_texto)}</b>${d.fornecedor_nome ? ` · ${escapar(d.fornecedor_nome)}` : ""}${d.linha && d.linha.juros ? ` · juros do desconto ${moeda(d.linha.juros)}` : ""}</div>
+        <div class="form-row">
+            <div class="form-group col-sm-4"><label class="obrigatorio" for="ac_data">Data do cancelamento</label><input type="date" id="ac_data" class="form-control" value="${escapar(padrao.data)}" max="${escapar(p.dados.hoje)}" data-obrigatorio="Data do cancelamento"></div>
+            <div class="form-group col-sm-8"><label class="obrigatorio" for="ac_alinea">Alínea da devolução</label><select id="ac_alinea" class="form-control">${alineas.map((a) => `<option value="${a.codigo}"${a.codigo === 11 ? " selected" : ""}>${String(a.codigo).padStart(2, "0")} - ${escapar(a.descricao)}</option>`).join("")}</select></div>
+        </div>
+        <div class="form-row">
+            <div class="col-sm-6">${campoBusca("ac_conta", "Conta do débito", { tipo: "conta", obrigatorio: true, params: { caixa: "N" }, valor: padrao.conta || "", texto: padrao.conta ? d.conta_texto : "", ajuda: `O valor do cheque (${moeda(c.valor)}) sai desta conta.` })}</div>
+            <div class="col-sm-6">${campoBusca("ac_plano", "Plano financeiro do cheque", { tipo: "plano", obrigatorio: true, valor: padrao.plano || "", texto: textoPlano(padrao.plano, textos.plano) })}</div>
+            <div class="form-group col-sm-3"><label for="ac_juros">Juros cobrados</label><input type="text" id="ac_juros" class="form-control text-right" inputmode="decimal" placeholder="0,00"><div class="ajuda">Viram um pagamento já pago ao fornecedor do desconto.</div></div>
+            <div class="col-sm-5" id="ac_bloco_plano_juros">${campoBusca("ac_plano_juros", "Plano financeiro dos juros", { tipo: "plano", obrigatorio: true, valor: padrao.plano_juros || "", texto: textoPlano(padrao.plano_juros, textos.plano_juros) })}</div>
+            <div class="col-sm-4">${campoBusca("ac_centro", "Centro de custo", { tipo: "centro", valor: padrao.centro || "", texto: padrao.centro ? textos.centro || String(padrao.centro) : "" })}</div>
+            ${d.fornecedor ? "" : `<div class="col-sm-6" id="ac_bloco_forn_juros">${campoBusca("ac_fornecedor", "Fornecedor dos juros", { tipo: "fornecedor", obrigatorio: true, ajuda: "O desconto está sem fornecedor: informe a quem os juros foram pagos." })}</div>`}
+        </div>
+        <div class="form-group"><label class="obrigatorio" for="ac_historico">Histórico</label><input type="text" id="ac_historico" class="form-control" maxlength="200" value="${escapar(padrao.historico)}" data-obrigatorio="Histórico"></div>
+        <hr class="my-2">
+        <div class="custom-control custom-checkbox mb-2">
+            <input type="checkbox" class="custom-control-input" id="ac_tem_rec"><label class="custom-control-label" for="ac_tem_rec">Gerar recebimento substituto ao cliente (conta a receber em aberto)</label>
+        </div>
+        ${blocoTitulo("rec", "O recebimento tem o valor do cheque, vence na data do cancelamento e leva o número do cheque como documento. O cheque fica Substituído.",
+            campoBusca("ac_rec_cliente", "Cliente", { tipo: "cliente", obrigatorio: true, fixo: clienteFixo, valor: clienteFixo ? c.cliente : "", texto: clienteFixo ? `${c.cliente} - ${c.cliente_nome}` : "" }))}
+        ${op.pagamento ? `
+            <div class="custom-control custom-checkbox mb-2">
+                <input type="checkbox" class="custom-control-input" id="ac_tem_pag"><label class="custom-control-label" for="ac_tem_pag">Gerar pagamento substituto ao fornecedor que recebeu o cheque (conta a pagar em aberto)</label>
+            </div>
+            ${blocoTitulo("pag", "O pagamento tem o valor do cheque, vence na data do cancelamento e leva o número do cheque como documento.",
+                campoBusca("ac_pag_fornecedor", "Fornecedor", { tipo: "fornecedor", obrigatorio: true, fixo: fornecedorFixo, valor: fornecedorFixo ? c.fornecedor : "", texto: fornecedorFixo ? `${c.fornecedor} - ${c.fornecedor_nome}` : "" }))}` : ""}
+        <div class="alert alert-warning py-1 px-2 small d-none" id="ac_aviso_alinea"></div>
+        <p class="ajuda mb-0" id="ac_sem_substituto">Sem recebimento substituto, o cheque volta para a carteira marcado como devolvido (com a alínea) e pode ser depositado ou descontado de novo.</p>`,
+    '<i class="fas fa-ban mr-1"></i> Cancelar desconto', "btn-danger");
+
+    const numero = (s) => { const l = String(s ?? "").trim(); if (!l) return 0; return parseFloat(l.includes(",") ? l.replace(/\./g, "").replace(",", ".") : l) || 0; };
+    const juros = () => Math.round(numero($m.find("#ac_juros").val()) * 100) / 100;
+    const aplicarJuros = () => $m.find("#ac_bloco_plano_juros, #ac_bloco_forn_juros").toggleClass("d-none", !(juros() > 0));
+    $m.on("input change", "#ac_juros", aplicarJuros);
+    $m.on("change", "#ac_juros", function () { $(this).val(juros() ? juros().toLocaleString("pt-BR", { minimumFractionDigits: 2 }) : ""); });
+    aplicarJuros();
+    const alternar = (k) => $m.find(`#ac_bloco_${k}`).toggleClass("d-none", !$m.find(`#ac_tem_${k}`).is(":checked"));
+    $m.on("change", "#ac_tem_rec, #ac_tem_pag", function () { alternar(this.id.replace("ac_tem_", "")); });
+    const aplicarAlinea = () => {
+        const alinea = Number($m.find("#ac_alinea").val());
+        const obrigatorio = obrigatorias.includes(alinea);
+        $m.find("#ac_tem_rec").prop("checked", obrigatorio || $m.find("#ac_tem_rec").is(":checked")).prop("disabled", obrigatorio);
+        alternar("rec");
+        $m.find("#ac_sem_substituto").toggleClass("d-none", obrigatorio);
+        $m.find("#ac_aviso_alinea").toggleClass("d-none", !obrigatorio)
+            .text(obrigatorio ? `Com a alínea ${String(alinea).padStart(2, "0")} o cheque não pode ser reapresentado: o recebimento substituto é obrigatório.` : "");
+    };
+    $m.on("change", "#ac_alinea", aplicarAlinea);
+    aplicarAlinea();
+
+    $m.on("click", "#ac_confirmar", async () => {
+        if (pendentes($m, [["ac_conta", "Conta do débito"], ["ac_plano", "Plano do cheque"], ["ac_plano_juros", "Plano dos juros"], ["ac_fornecedor", "Fornecedor dos juros"],
+            ["ac_rec_cliente", "Cliente"], ["ac_rec_empresa", "Empresa do recebimento"], ["ac_rec_tipo", "Tipo de recebimento"], ["ac_rec_plano", "Plano do recebimento"],
+            ["ac_pag_fornecedor", "Fornecedor"], ["ac_pag_empresa", "Empresa do pagamento"], ["ac_pag_tipo", "Tipo de pagamento"], ["ac_pag_plano", "Plano do pagamento"]])) return;
+        const marcado = (k) => $m.find(`#ac_tem_${k}`).is(":checked");
+        const titulo = (k) => ({ filial: valorCampo($m, `ac_${k}_empresa`), tipo: valorCampo($m, `ac_${k}_tipo`), plano: valorCampo($m, `ac_${k}_plano`), centro: valorCampo($m, `ac_${k}_centro`) });
+        const ok = await Swal.fire({
+            icon: "warning", title: "Cancelar o desconto do cheque?",
+            html: `Sai <b>${moeda(c.valor)}</b> da conta <b>${escapar($m.find("#ac_conta_texto").val())}</b>${juros() > 0 ? `, mais <b>${moeda(juros())}</b> de juros (pagamento já pago)` : ""}. `
+                + `O cheque nº ${escapar(c.numero)} fica ${marcado("rec") ? "substituído pelo recebimento" : "em carteira, como devolvido"}.`,
+            showCancelButton: true, confirmButtonText: "Cancelar desconto", cancelButtonText: "Voltar", confirmButtonColor: "#d33",
+        });
+        if (!ok.isConfirmed) return;
+        const feito = await enviar($m, "POST", `/cheque_recebido/${c.codigo}/cancelar_desconto`, {
+            data: $m.find("#ac_data").val(), alinea: Number($m.find("#ac_alinea").val()),
+            conta: valorCampo($m, "ac_conta"), plano: valorCampo($m, "ac_plano"), juros: juros(),
+            plano_juros: juros() > 0 ? valorCampo($m, "ac_plano_juros") : 0, fornecedor: juros() > 0 ? valorCampo($m, "ac_fornecedor") : 0,
+            centro: valorCampo($m, "ac_centro"), historico: String($m.find("#ac_historico").val() || "").trim(),
+            recebimento: marcado("rec") ? { ...titulo("rec"), cliente: valorCampo($m, "ac_rec_cliente") } : null,
+            pagamento: marcado("pag") ? { ...titulo("pag"), fornecedor: valorCampo($m, "ac_pag_fornecedor") } : null,
+        }, "cancelar o desconto");
+        if (feito) aoConcluir(feito);
+    });
+}
+
+/** "Estornar cancelamento de desconto": o cheque volta a ficar descontado, com um crédito novo na conta do desconto. */
+async function estornarCancelamento(codigo, aoConcluir) {
+    const c = await chequePara(codigo, "estornar_cancelamento", "Estornar cancelamento de desconto");
+    if (!c) return;
+    const dc = c.desconto_cancelado || {};
+    const ok = await Swal.fire({
+        icon: "warning", title: "Estornar o cancelamento do desconto?",
+        html: `O cheque nº <b>${escapar(c.numero)}</b> volta a ficar descontado${dc.codigo ? ` no desconto nº <b>${escapar(dc.codigo)}</b>` : ""}: entra um crédito de <b>${moeda(c.valor)}</b> na conta do desconto, `
+            + "o pagamento dos juros do cancelamento (se houve) é excluído e a alínea da devolução é apagada."
+            + '<div class="small text-muted mt-2">O débito do cancelamento continua na conta (o estorno é um lançamento novo).</div>',
+        showCancelButton: true, confirmButtonText: "Estornar", cancelButtonText: "Voltar", confirmButtonColor: "#d33",
+    });
+    if (!ok.isConfirmed) return;
+    const feito = await enviar(null, "POST", `/cheque_recebido/${c.codigo}/estornar_cancelamento`, {}, "estornar o cancelamento do desconto");
+    if (feito) aoConcluir(feito);
+}
+
 /** Exclui os cheques (tudo ou nada). Devolve true quando gravou. */
 export async function excluir(codigos, descricao) {
     const ok = await Swal.fire({
@@ -306,6 +420,8 @@ export function ligarAcoes({ registro = () => null, aoConcluir }) {
             case "devolver": return devolver(codigo, aoConcluir);
             case "desfazer": return desfazer(codigo, aoConcluir);
             case "trocar": return trocar(codigo, aoConcluir);
+            case "cancelar_desconto": return cancelarDesconto(codigo, aoConcluir);
+            case "estornar_cancelamento": return estornarCancelamento(codigo, aoConcluir);
             case "excluir": {
                 const c = await chequePara(codigo, "excluir", "Excluir cheque");
                 if (c && (await excluir([codigo], `o cheque nº ${c.numero}`))) aoConcluir({ excluido: true });

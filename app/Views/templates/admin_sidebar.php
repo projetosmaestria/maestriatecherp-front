@@ -1690,6 +1690,7 @@
 				"\App\Controllers\Financial\Issued_checks",
 				"\App\Controllers\Financial\Received_checks",
 				"\App\Controllers\Financial\Check_deposits",
+				"\App\Controllers\Financial\Check_discounts",
 				"\App\Controllers\Financial\Cash_summary",
 				"\App\Controllers\Financial\Cash_movement",
 				"\App\Controllers\Financial\Cash_flow",
@@ -1736,6 +1737,12 @@
 						<a <?= bloqueio_permissao('126.01') ?> href="<?= base_url('financial/check_deposits') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Check_deposits") ? 'active' : '' ?>">
 							<i class="fas fa-university nav-icon"></i>
 							<p>Depósitos de cheques</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('128.01') ?> href="<?= base_url('financial/check_discounts') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Check_discounts") ? 'active' : '' ?>">
+							<i class="fas fa-hand-holding-usd nav-icon"></i>
+							<p>Descontos de cheques</p>
 						</a>
 					</li>
 					<li class="nav-item">

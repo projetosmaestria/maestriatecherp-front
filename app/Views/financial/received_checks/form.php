@@ -21,6 +21,7 @@ $titulo = ['create' => 'Novo cheque recebido', 'edit' => 'Alterar cheque recebid
 <div class="content tela" <?= bloqueio_permissao('103.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('103.04', 'data-aviso-excluir') ?>
     <?= bloqueio_permissao('103.06', 'data-aviso-devolver') ?> <?= bloqueio_permissao('103.06', 'data-aviso-desfazer') ?>
     <?= bloqueio_permissao('103.06', 'data-aviso-trocar') ?> <?= bloqueio_permissao('103.07', 'data-aviso-origem_destino') ?>
+    <?= bloqueio_permissao('103.08', 'data-aviso-cancelar_desconto') ?> <?= bloqueio_permissao('103.08', 'data-aviso-estornar_cancelamento') ?>
     <?= bloqueio_permissao('001.01', 'data-aviso-cliente') ?>
     data-modo="<?= esc($method) ?>" data-id="<?= esc($id ?? '') ?>">
     <div class="container-fluid">
