@@ -1,6 +1,6 @@
 import { criarListagem, registros } from "./utils/listagem.js";
 import { criarPrevia } from "./utils/detalhe.js";
-import { ligarAcoes, excluir } from "./utils/acoes.js";
+import { ligarAcoes, excluir, exportarRgbsys } from "./utils/acoes.js";
 import { api_get } from "../../helpers/api/get.js";
 import { buscarCliente, textoCliente } from "../../helpers/buscas/cliente.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
@@ -13,7 +13,8 @@ import { escapar } from "../../helpers/acoes_registro.js";
  * Financeiro > Recebimentos > Cheques recebidos (TForm_Cheques do desktop): situações (as caixas de marcar do desktop,
  * com a quantidade de cada uma), texto, cliente, vencimento, cadastro, baixa, valor, histórico, alínea e empresa (com o
  * parâmetro "Empresa no cheque descontado"), mais o filtro avançado, as colunas, a prévia, o menu de ocorrências, a
- * exclusão em lote, a exportação e o relatório simples ou detalhado.
+ * exclusão em lote, a exportação para o RGBsys (selecionados ou filtrados), a exportação e o relatório simples ou
+ * detalhado (agrupado também pela conta de destino).
  */
 
 const CHAVE_FILTROS = "cheques_recebidos_filtros";
@@ -127,7 +128,9 @@ $(async function () {
     const selecionados = () => (tabela ? tabela.column(0).checkboxes.selected().toArray() : []);
     const atualizarSelecionados = () => {
         const qtd = selecionados().length;
-        $("#btnSelecionados").prop("disabled", qtd === 0).find("span").text(qtd ? `${qtd} selecionado(s)` : "Selecionados");
+        // O menu fica sempre disponível: sem seleção, a exportação para o RGBsys leva os filtrados
+        $("#btnSelecionados").find("span").text(qtd ? `${qtd} selecionado(s)` : "Selecionados");
+        $("#btnRgbsys span").text(qtd ? `Exportar para o RGBsys (TXT) (${qtd})` : "Exportar para o RGBsys (TXT): os filtrados");
         $("#btnExcluirSelecionados").html(`<i class="fas fa-trash-alt fa-fw mr-2"></i>Excluir cheques${qtd ? ` (${qtd})` : ""}`);
     };
 
@@ -186,8 +189,20 @@ $(async function () {
         e.preventDefault();
         if ($(e.currentTarget).is("[data-sem-permissao]")) return;
         const ids = selecionados();
+        if (!ids.length) { toastr["info"]("Marque na grid os cheques que deseja excluir."); return; }
         const descricao = ids.length === 1 ? `o cheque nº ${(registros.get(String(ids[0])) || {}).numero || ids[0]}` : `os ${ids.length} cheques selecionados`;
         if (ids.length && (await excluir(ids, descricao))) aposAcao();
+    });
+
+    // Selecionados: exportar para o RGBsys (sem seleção, os filtrados na ordem da grid; até 500)
+    $("#btnRgbsys").on("click", async (e) => {
+        e.preventDefault();
+        if ($(e.currentTarget).is("[data-sem-permissao]")) return;
+        const ids = selecionados();
+        const [coluna, direcao] = tabela.order()[0] || [1, "asc"];
+        const filtros = { ...lerFiltros(), ordem: JSON.stringify([{ campo: campoOrdem(coluna), ordem: direcao }]) };
+        const descricao = ids.length === 1 ? `o cheque nº ${(registros.get(String(ids[0])) || {}).numero || ids[0]}` : "";
+        await exportarRgbsys(ids.length ? { codigos: ids, descricao } : { filtros });
     });
 
     const parametrosExportacao = () => {

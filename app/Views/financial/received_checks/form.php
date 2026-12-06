@@ -22,7 +22,7 @@ $titulo = ['create' => 'Novo cheque recebido', 'edit' => 'Alterar cheque recebid
     <?= bloqueio_permissao('103.06', 'data-aviso-devolver') ?> <?= bloqueio_permissao('103.06', 'data-aviso-desfazer') ?>
     <?= bloqueio_permissao('103.06', 'data-aviso-trocar') ?> <?= bloqueio_permissao('103.07', 'data-aviso-origem_destino') ?>
     <?= bloqueio_permissao('103.08', 'data-aviso-cancelar_desconto') ?> <?= bloqueio_permissao('103.08', 'data-aviso-estornar_cancelamento') ?>
-    <?= bloqueio_permissao('001.01', 'data-aviso-cliente') ?>
+    <?= bloqueio_permissao('103.09', 'data-aviso-exportar_rgbsys') ?> <?= bloqueio_permissao('001.01', 'data-aviso-cliente') ?>
     data-modo="<?= esc($method) ?>" data-id="<?= esc($id ?? '') ?>">
     <div class="container-fluid">
         <form id="form-cadastro" novalidate onsubmit="return false">

@@ -1,11 +1,12 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
+import { showSpinner, hideSpinner } from "../../../helpers/form.js";
 import { itensMenu, janela, tabela as tabelaHtml, moeda, dataBr, escapar, base } from "../../../helpers/acoes_registro.js";
 import { campoBusca, ligarBuscas, valorCampo } from "./campos.js";
 
 /*
  * Menu "Mais ações" dos cheques recebidos (linha da grid, prévia e tela do cheque) com o menu de botão direito do
  * desktop: Origem/Destino, Devolução/Substituição, Desfazer substituição, Trocar, Cancelar desconto / efetuar devolução e
- * Estornar cancelamento de desconto, mais Alterar/Excluir.
+ * Estornar cancelamento de desconto e Exportação - Layout RGBsys, mais Alterar/Excluir.
  * Antes de abrir uma ação, o cheque é lido de novo (GET /cheque_recebido/:id): se a situação não permitir, aparece o
  * motivo (o mesmo que a API devolveria). Sem a permissão (data-aviso-<ação> na .tela) o item mostra o aviso.
  */
@@ -40,6 +41,7 @@ export function menuAcoes(r) {
             ["estornar_cancelamento", "fa-redo-alt", "Estornar cancelamento de desconto...", se("estornar_cancelamento")],
             ["excluir", "fa-trash-alt", "Excluir", se("excluir")],
         ]],
+        ["Exportação", [["exportar_rgbsys", "fa-file-export", "Exportar para o RGBsys (TXT)", se("exportar_rgbsys")]]],
     ];
     if (r.cliente) grupos.push(["Cliente", [["cliente", "fa-user", "Abrir cadastro do cliente"]]]);
     return itensMenu(grupos, { atributo: "acao-cheque", codigo: r.codigo });
@@ -398,6 +400,82 @@ function avisarBloqueados(r, titulo) {
     });
 }
 
+const dataHoraBr = (t) => {
+    const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(String(t || ""));
+    return m ? `${m[3]}/${m[2]}/${m[1]} às ${m[4]}:${m[5]}` : "";
+};
+const listaHtml = (itens) => `<ul class="text-left small mb-0">${itens.map((t) => `<li>${escapar(t)}</li>`).join("")}</ul>`;
+
+/** Aviso de erro da API com a lista (422 situações, 404 fora das empresas liberadas); os demais pelo padrão. */
+function avisarLista(r, titulo) {
+    const itens = (r.dados && r.dados.erros) || [];
+    if (![404, 409, 422].includes(r.status) || !itens.length || (itens.length === 1 && itens[0] === r.mensagem)) return avisarErroApi(r, titulo);
+    return Swal.fire({ icon: "warning", title: titulo, html: `<p>${escapar(r.mensagem)}</p>${listaHtml(itens)}`, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+}
+
+/** Baixa o arquivo pelo front (o controller repassa o que a API montou). Erro em texto: mensagem + lista. */
+async function baixarRgbsys(corpo) {
+    showSpinner();
+    try {
+        const resposta = await fetch(`${base()}/financial/received_checks/exportar_rgbsys`, {
+            method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" }, body: JSON.stringify(corpo),
+        });
+        const tipo = resposta.headers.get("Content-Type") || "";
+        if (resposta.ok && tipo.includes("text/plain") && /attachment/.test(resposta.headers.get("Content-Disposition") || "")) {
+            const nome = (/filename="([^"]+)"/.exec(resposta.headers.get("Content-Disposition")) || [])[1] || "CHEQUES.txt";
+            const url = URL.createObjectURL(await resposta.blob());
+            const a = Object.assign(document.createElement("a"), { href: url, download: nome });
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 10000);
+            return { nome, quantidade: Number(resposta.headers.get("X-Quantidade-Cheques")) || 0 };
+        }
+        const [mensagem, ...detalhes] = (await resposta.text()).split("\n\n- ");
+        Swal.fire({ icon: "warning", title: "Arquivo não gerado", html: `<p>${escapar(mensagem)}</p>${detalhes.length ? listaHtml(detalhes.join("\n- ").split("\n- ")) : ""}`, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+    } catch (erro) {
+        Swal.fire({ icon: "error", title: "Arquivo não gerado", text: "Não foi possível falar com o servidor. Tente novamente.", confirmButtonColor: "#758da6" });
+    } finally {
+        hideSpinner();
+    }
+    return null;
+}
+
+/**
+ * Exportação - Layout RGBsys (103.09): os cheques escolhidos (`codigos`, até 500) ou, sem eles, os filtrados (`filtros`,
+ * os parâmetros da grid). A API confere antes (limite, situações em carteira/em caixa/descontado, empresas liberadas) e
+ * informa os que já foram exportados pelo SAX Web: nesse caso a tela pede confirmação para exportar de novo.
+ */
+export async function exportarRgbsys({ codigos = [], filtros = null, descricao = "" }) {
+    const pedido = codigos.length ? { codigos } : { filtros: filtros || {} };
+    const conferido = await api_requisicao("POST", "/cheque_recebido/exportar_rgbsys", { ...pedido, conferir: 1 });
+    if (!conferido.ok) { avisarLista(conferido, "Não foi possível exportar para o RGBsys"); return false; }
+    const { quantidade, valor, ja_exportados: antes = [], nome } = conferido.dados;
+    const qtd = `${quantidade} cheque${quantidade === 1 ? "" : "s"} (${moeda(valor)})`;
+    if (antes.length) {
+        const itens = antes.slice(0, 10).map((c) => `Cheque nº ${c.numero}: ${dataHoraBr(c.data_hora)}${c.usuario ? ` por ${c.usuario}` : ""}${c.arquivo ? ` (${c.arquivo})` : ""}`);
+        if (antes.length > 10) itens.push(`e mais ${antes.length - 10} cheque(s)`);
+        const ok = await Swal.fire({
+            icon: "warning", title: "Cheques já exportados",
+            html: `<p>${antes.length === quantidade && quantidade === 1 ? "Este cheque já foi exportado" : `${antes.length} de ${qtd} já foram exportados`} para o RGBsys pelo SAX Web:</p>${listaHtml(itens)}
+                <p class="mt-3 mb-0">Exportar de novo pode duplicar os cheques no RGBsys. Deseja gerar o arquivo ${escapar(nome)} mesmo assim?</p>`,
+            showCancelButton: true, confirmButtonText: "Exportar de novo", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+        });
+        if (!ok.isConfirmed) return false;
+    } else if (!codigos.length) {
+        const ok = await Swal.fire({
+            icon: "question", title: "Exportar para o RGBsys",
+            html: `Nenhum cheque selecionado: exportar os ${escapar(qtd)} filtrados no arquivo ${escapar(nome)}?`,
+            showCancelButton: true, confirmButtonText: "Exportar", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+        });
+        if (!ok.isConfirmed) return false;
+    }
+    const feito = await baixarRgbsys(pedido);
+    if (!feito) return false;
+    toastr["success"](`Arquivo ${feito.nome} gerado com ${descricao || qtd}.`, "RGBsys");
+    return true;
+}
+
 /**
  * Liga os cliques do menu. registro(codigo) devolve a linha da API (ou undefined fora da página); aoConcluir()
  * roda depois de gravar (recarregar a grid ou a tela).
@@ -422,6 +500,7 @@ export function ligarAcoes({ registro = () => null, aoConcluir }) {
             case "trocar": return trocar(codigo, aoConcluir);
             case "cancelar_desconto": return cancelarDesconto(codigo, aoConcluir);
             case "estornar_cancelamento": return estornarCancelamento(codigo, aoConcluir);
+            case "exportar_rgbsys": return exportarRgbsys({ codigos: [codigo], descricao: `o cheque nº ${r.numero || codigo}` });
             case "excluir": {
                 const c = await chequePara(codigo, "excluir", "Excluir cheque");
                 if (c && (await excluir([codigo], `o cheque nº ${c.numero}`))) aoConcluir({ excluido: true });

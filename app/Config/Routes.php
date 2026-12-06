@@ -711,6 +711,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('received_checks/view/(:num)', 'Received_checks::view/$1');
         $routes->get('received_checks/exportar/(:alpha)', 'Received_checks::exportar/$1');
         $routes->get('received_checks/relatorio', 'Received_checks::relatorio');
+        $routes->post('received_checks/exportar_rgbsys', 'Received_checks::exportarRgbsys');
         $routes->get('check_deposits', 'Check_deposits::index');
         $routes->get('check_deposits/create', 'Check_deposits::create');
         $routes->get('check_deposits/edit/(:num)', 'Check_deposits::edit/$1');
