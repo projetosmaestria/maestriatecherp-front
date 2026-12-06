@@ -940,6 +940,12 @@
 				</a>
 			</li>
 			<li class="nav-item">
+				<a href="<?= base_url('financial/billings/type_note') ?>" class="nav-link">
+					<i class="nav-icon fas fa-file-invoice"></i>
+					<p>Nova nota</p>
+				</a>
+			</li>
+			<li class="nav-item">
 				<a <?= (has_permission('1043.01') || has_permission('033.20') || has_permission('485.01')) ? '' : bloqueio_permissao('1043.01') ?> href="<?= base_url('sales/received_documents') ?>" class="nav-link <?= ($controller == "\App\Controllers\Sales\Received_documents") ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-inbox"></i>
 					<p>Documentos recebidos</p>
@@ -1465,6 +1471,12 @@
 				<a <?= bloqueio_permissao('033.01') ?> href="<?= base_url('financial/billings') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Billings") ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-receipt"></i>
 					<p>Faturamentos</p>
+				</a>
+			</li>
+			<li class="nav-item">
+				<a href="<?= base_url('financial/billings/type_note') ?>" class="nav-link">
+					<i class="nav-icon fas fa-file-invoice"></i>
+					<p>Nova nota</p>
 				</a>
 			</li>
 
