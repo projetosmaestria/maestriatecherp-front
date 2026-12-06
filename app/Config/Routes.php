@@ -705,6 +705,18 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('issued_checks/view/(:num)', 'Issued_checks::view/$1');
         $routes->get('issued_checks/exportar/(:alpha)', 'Issued_checks::exportar/$1');
         $routes->get('issued_checks/relatorio', 'Issued_checks::relatorio');
+        $routes->get('received_checks', 'Received_checks::index');
+        $routes->get('received_checks/create', 'Received_checks::create');
+        $routes->get('received_checks/edit/(:num)', 'Received_checks::edit/$1');
+        $routes->get('received_checks/view/(:num)', 'Received_checks::view/$1');
+        $routes->get('received_checks/exportar/(:alpha)', 'Received_checks::exportar/$1');
+        $routes->get('received_checks/relatorio', 'Received_checks::relatorio');
+        $routes->get('check_deposits', 'Check_deposits::index');
+        $routes->get('check_deposits/create', 'Check_deposits::create');
+        $routes->get('check_deposits/edit/(:num)', 'Check_deposits::edit/$1');
+        $routes->get('check_deposits/view/(:num)', 'Check_deposits::view/$1');
+        $routes->get('check_deposits/exportar/(:alpha)', 'Check_deposits::exportar/$1');
+        $routes->get('check_deposits/relatorio', 'Check_deposits::relatorio');
         $routes->get('received_cards', 'Received_cards::index');
         $routes->get('received_cards/conciliar', 'Received_cards::conciliar');
         $routes->get('received_cards/exportar/(:alpha)', 'Received_cards::exportar/$1');

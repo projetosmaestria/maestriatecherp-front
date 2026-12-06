@@ -1361,6 +1361,30 @@ if (!function_exists('permissoes_grupos')) {
             ],
             '114' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 114 - Bancos', 'objeto' => 'bancos'],
             '122' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 122 - Contas movimento', 'objeto' => 'contas movimento'],
+            '103' => [
+                'caminho' => 'Aba Financeiro &gt; Recebimentos &gt; 103 - Cheques recebidos',
+                'objeto' => 'cheques recebidos',
+                'funcoes' => [
+                    '05' => ['emitir relatórios e exportar os cheques recebidos', 'Relatórios'],
+                    '06' => ['devolver, substituir ou trocar cheques recebidos', 'Alterar situação'],
+                    '07' => ['consultar a origem e o destino dos cheques recebidos', 'Detalhes'],
+                    '08' => ['cancelar descontos de cheques', 'Cancelar desconto'],
+                    '09' => ['exportar os cheques para o RGBsys', 'Exportação RGBsys'],
+                ],
+            ],
+            '126' => [
+                'caminho' => 'Aba Financeiro &gt; Movimentação &gt; Movimento de cheques &gt; 126 - Depósitos',
+                'objeto' => 'depósitos de cheques',
+                'funcoes' => [
+                    '01' => ['consultar os depósitos de cheques', 'Acessar'],
+                    '02' => ['cadastrar depósitos de cheques', 'Novo'],
+                    '03' => ['alterar depósitos de cheques', 'Alterar'],
+                    '04' => ['efetuar depósitos de cheques', 'Efetuar'],
+                    '05' => ['estornar depósitos de cheques', 'Estornar'],
+                    '06' => ['excluir depósitos de cheques', 'Excluir'],
+                    '07' => ['emitir relatórios e exportar os depósitos de cheques', 'Imprimir'],
+                ],
+            ],
             '117' => [
                 'caminho' => 'Aba Financeiro &gt; Pagamentos &gt; 117 - Cheques emitidos',
                 'objeto' => 'cheques emitidos',
