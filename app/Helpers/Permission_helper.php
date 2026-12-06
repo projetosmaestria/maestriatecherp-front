@@ -1356,6 +1356,17 @@ if (!function_exists('permissoes_grupos')) {
                     '07' => ['emitir relatórios e exportar os depósitos de cheques', 'Imprimir'],
                 ],
             ],
+            '168' => [
+                'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 168 - Cenários',
+                'objeto' => 'cenários',
+                'funcoes' => [
+                    '01' => ['consultar os cenários', 'Consultar'],
+                    '02' => ['cadastrar cenários', 'Novo'],
+                    '03' => ['alterar cenários e lançar a previsão', 'Alterar'],
+                    '04' => ['excluir cenários', 'Excluir'],
+                    '05' => ['emitir relatórios e exportar os cenários', 'Relatórios'],
+                ],
+            ],
             '117' => [
                 'caminho' => 'Aba Financeiro &gt; Pagamentos &gt; 117 - Cheques emitidos',
                 'objeto' => 'cheques emitidos',

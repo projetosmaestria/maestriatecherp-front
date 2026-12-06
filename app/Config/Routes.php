@@ -717,6 +717,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('check_deposits/view/(:num)', 'Check_deposits::view/$1');
         $routes->get('check_deposits/exportar/(:alpha)', 'Check_deposits::exportar/$1');
         $routes->get('check_deposits/relatorio', 'Check_deposits::relatorio');
+        $routes->get('scenarios', 'Scenarios::index');
+        $routes->get('scenarios/create', 'Scenarios::create');
+        $routes->get('scenarios/edit/(:num)', 'Scenarios::edit/$1');
+        $routes->get('scenarios/view/(:num)', 'Scenarios::view/$1');
+        $routes->get('scenarios/exportar/(:alpha)', 'Scenarios::exportar/$1');
+        $routes->get('scenarios/previsao/(:num)/(:alpha)', 'Scenarios::exportarPrevisao/$1/$2');
         $routes->get('received_cards', 'Received_cards::index');
         $routes->get('received_cards/conciliar', 'Received_cards::conciliar');
         $routes->get('received_cards/exportar/(:alpha)', 'Received_cards::exportar/$1');

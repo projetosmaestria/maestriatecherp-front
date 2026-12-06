@@ -1690,6 +1690,7 @@
 				"\App\Controllers\Financial\Issued_checks",
 				"\App\Controllers\Financial\Received_checks",
 				"\App\Controllers\Financial\Check_deposits",
+				"\App\Controllers\Financial\Scenarios",
 				"\App\Controllers\Financial\Cash_summary",
 				"\App\Controllers\Financial\Cash_movement",
 				"\App\Controllers\Financial\Cash_flow",
@@ -1820,6 +1821,12 @@
 						<a <?= bloqueio_permissao('150.01') ?> href="<?= base_url('financial/cash_flow') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Cash_flow") ? 'active' : '' ?>">
 							<i class="fas fa-water nav-icon"></i>
 							<p>Fluxo de caixa</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('168.01') ?> href="<?= base_url('financial/scenarios') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Scenarios") ? 'active' : '' ?>">
+							<i class="fas fa-chart-area nav-icon"></i>
+							<p>Cenários</p>
 						</a>
 					</li>
 					<li class="nav-item">
