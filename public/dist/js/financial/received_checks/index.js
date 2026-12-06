@@ -199,8 +199,9 @@ $(async function () {
         e.preventDefault();
         if ($(e.currentTarget).is("[data-sem-permissao]")) return;
         const ids = selecionados();
-        const [coluna, direcao] = tabela.order()[0] || [1, "asc"];
-        const filtros = { ...lerFiltros(), ordem: JSON.stringify([{ campo: campoOrdem(coluna), ordem: direcao }]) };
+        // Antes de a grid existir, os filtrados vão na ordem padrão (vencimento)
+        const [coluna, direcao] = (tabela && tabela.order()[0]) || [null, "asc"];
+        const filtros = { ...lerFiltros(), ordem: JSON.stringify([{ campo: coluna === null ? "vencimento" : campoOrdem(coluna), ordem: direcao }]) };
         const descricao = ids.length === 1 ? `o cheque nº ${(registros.get(String(ids[0])) || {}).numero || ids[0]}` : "";
         await exportarRgbsys(ids.length ? { codigos: ids, descricao } : { filtros });
     });

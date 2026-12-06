@@ -472,7 +472,7 @@ export async function exportarRgbsys({ codigos = [], filtros = null, descricao =
     }
     const feito = await baixarRgbsys(pedido);
     if (!feito) return false;
-    toastr["success"](`Arquivo ${feito.nome} gerado com ${descricao || qtd}.`, "RGBsys");
+    toastr["success"](`Arquivo ${escapar(feito.nome)} gerado com ${escapar(descricao || qtd)}.`, "RGBsys");
     return true;
 }
 
