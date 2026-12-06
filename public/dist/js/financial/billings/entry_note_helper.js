@@ -941,6 +941,43 @@ function SetEmpresaDecimal(id) {
   });
 }
 
+/*
+ * Número da nota conforme a numeração da série (NUM_AUTO do desktop, devolvido por GET /transacoes/:id/series):
+ * 0 automático (só leitura, definido ao salvar), 2 sugerido e editável, 3 digitado e obrigatório (série de
+ * terceiros: o número é o da nota do fornecedor; a API recusa com 422 sem ele e 409 se repetir para o mesmo
+ * fornecedor na série). O número vai como numero_nf; a API confere de novo.
+ */
+const numeracaoSeries = new Map();
+
+function aplicarNumeroSerie() {
+  const serie = numeracaoSeries.get(String($("#serie").val() || ""));
+  const $campo = $("#campo_numero_nf");
+  const $n = $("#numero_nf");
+  if (!serie) {
+    $campo.addClass("d-none");
+    $n.val("");
+    return;
+  }
+  $campo.removeClass("d-none");
+  $("#rotulo_numero_nf").toggleClass("obrigatorio", !!serie.numero_obrigatorio);
+  if (!serie.numero_editavel) {
+    $n.prop("readonly", true).val("").attr("placeholder", "Automático ao salvar");
+    $("#ajuda_numero_nf").text("A série numera sozinha: o número sai ao salvar.");
+  } else if (serie.numero_obrigatorio) {
+    $n.prop("readonly", false).val("").attr("placeholder", "Número da nota do fornecedor");
+    $("#ajuda_numero_nf").text("Série de numeração digitada: informe o número da nota.");
+  } else {
+    $n.prop("readonly", false).val(serie.numero || "").attr("placeholder", "");
+    $("#ajuda_numero_nf").text("Número sugerido pela série: pode ser trocado.");
+  }
+}
+
+$(document).off("change.numero_nf", "#serie").on("change.numero_nf", "#serie", aplicarNumeroSerie);
+$(document).off("input.numero_nf", "#numero_nf").on("input.numero_nf", "#numero_nf", function () {
+  const limpo = this.value.replace(/\D/g, "");
+  if (limpo !== this.value) this.value = limpo;
+});
+
 async function carregarSeries(transacaoId) {
   const filialId = $("#filial_id").val();
 
@@ -962,6 +999,7 @@ async function carregarSeries(transacaoId) {
       response.data
         .sort((a, b) => a.nome.localeCompare(b.nome))
         .forEach((serie) => {
+          numeracaoSeries.set(String(serie.codigo), serie);
           html += `<option value="${serie.codigo}">${serie.nome}</option>`;
         });
     } else {
@@ -970,6 +1008,7 @@ async function carregarSeries(transacaoId) {
     }
 
     $("#serie").html(html);
+    aplicarNumeroSerie();
   } catch (error) {
     console.error("Erro ao carregar séries:", error);
     $("#serie").html(
@@ -1313,6 +1352,13 @@ function SalvarEntryNote() {
     return;
   }
 
+  const numeracao = numeracaoSeries.get(String($("#serie").val() || ""));
+  if (numeracao && numeracao.numero_obrigatorio && !(Number($("#numero_nf").val()) > 0)) {
+    toastr.error("Informe o número da nota (a série é de numeração digitada)");
+    $("#numero_nf").trigger("focus");
+    return;
+  }
+
   if (!$("#fornecedor_id").val()) {
     toastr.error("Selecione um fornecedor");
     return;
@@ -1450,6 +1496,8 @@ function SalvarEntryNote() {
     val_prod_manip: totalProdutos - totalDescontos,
     ...outrasDespesas,
   };
+  // Número da nota: só quando a série deixa digitar (NUM_AUTO 2 ou 3); no automático a API numera
+  if (numeracao && numeracao.numero_editavel && Number($("#numero_nf").val()) > 0) notaData.numero_nf = Number($("#numero_nf").val());
 
   // Corpo único (api/docs/faturamento_app_whatsapp.md): cabeçalho, itens, tributos e contas a pagar gravados
   // numa só transação pela API. Não chamar /prod_notas nem /mvto_tributo depois (duplicaria itens e estoque).
@@ -1487,7 +1535,12 @@ function SalvarEntryNote() {
     .then((resultado) => {
       // 403 com o caminho da permissão (032.01); 422 com a lista do que corrigir. Os dados continuam na tela.
       if (!resultado.ok || !resultado.dados || !resultado.dados.codigo) {
-        if (resultado.status === 422) {
+        if (resultado.status === 409 && numeracao && numeracao.numero_editavel) {
+          const d = resultado.dados || {};
+          const lista = Array.isArray(d.erros) && d.erros.length ? `<ul class="text-left mb-0">${d.erros.map((e) => `<li>${escaparHtml(e)}</li>`).join("")}</ul>` : escaparHtml(d.message || resultado.mensagem || "");
+          Swal.fire({ icon: "warning", title: "Número já usado", html: lista || "Este número já existe na série." })
+            .then(() => $("#numero_nf").trigger("focus").trigger("select"));
+        } else if (resultado.status === 422) {
           Swal.fire({ icon: "warning", title: "Não foi possível salvar a nota", html: resultado.mensagem || "Revise os dados e tente novamente." });
         } else {
           avisarErroApi(resultado, "Não foi possível salvar a nota");

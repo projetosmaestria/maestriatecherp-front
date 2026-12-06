@@ -31,22 +31,23 @@
           <div class="card-body">
             <div class="row">
               <div class="col-lg-6 col-6">
-                <?php /* Nota de saída: por enquanto só a partir do pedido (Vendas > Pedidos > Faturar, etapa 1 do faturamento
-                   de saída); a nota de saída manual chega na etapa 2 e a tela vazia exit_note deixou de ser oferecida aqui */ ?>
-                <a href="<?= base_url("general/sales") ?>" <?= has_permission('019.03') || has_permission('019.04') ? '' : bloqueio_permissao('019.03') ?>>
-                  <div class="small-box bg-danger">
+                <?php /* Nota de saída manual (etapa 2b do faturamento de saída) e o atalho para faturar um pedido de venda
+                   (Vendas > Pedidos > Faturar, etapa 1) */ ?>
+                <div class="small-box bg-danger">
+                  <a href="<?= base_url("financial/billings/exit_note") ?>" class="d-block text-white" <?= $bloqueio_nota_saida ?? '' ?>>
                     <div class="inner">
                       <h5>Nota de Saída</h5>
-                      <p>Faturar um pedido de venda (Vendas &gt; Pedidos &gt; Faturar)</p>
+                      <p>Emitir nota de venda, remessa, devolução ou complementar sem pedido</p>
                     </div>
                     <div class="icon">
                       <i class="fas fa-file-export"></i>
                     </div>
-                    <div class="small-box-footer">
-                      Ir para os pedidos <i class="fas fa-arrow-circle-right"></i>
-                    </div>
+                  </a>
+                  <div class="small-box-footer d-flex flex-wrap justify-content-around">
+                    <a href="<?= base_url("financial/billings/exit_note") ?>" class="text-white px-2" <?= $bloqueio_nota_saida ?? '' ?>>Acessar <i class="fas fa-arrow-circle-right"></i></a>
+                    <a href="<?= base_url("general/sales") ?>" class="text-white px-2" <?= $bloqueio_pedidos ?? '' ?>>Faturar um pedido <i class="fas fa-shopping-cart"></i></a>
                   </div>
-                </a>
+                </div>
               </div>
               <div class="col-lg-6 col-6">
                 <!-- small box -->
