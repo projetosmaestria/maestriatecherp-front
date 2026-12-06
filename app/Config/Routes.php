@@ -705,6 +705,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('issued_checks/view/(:num)', 'Issued_checks::view/$1');
         $routes->get('issued_checks/exportar/(:alpha)', 'Issued_checks::exportar/$1');
         $routes->get('issued_checks/relatorio', 'Issued_checks::relatorio');
+        $routes->get('received_checks', 'Received_checks::index');
+        $routes->get('received_checks/create', 'Received_checks::create');
+        $routes->get('received_checks/edit/(:num)', 'Received_checks::edit/$1');
+        $routes->get('received_checks/view/(:num)', 'Received_checks::view/$1');
+        $routes->get('received_checks/exportar/(:alpha)', 'Received_checks::exportar/$1');
+        $routes->get('received_checks/relatorio', 'Received_checks::relatorio');
         $routes->get('received_cards', 'Received_cards::index');
         $routes->get('received_cards/conciliar', 'Received_cards::conciliar');
         $routes->get('received_cards/exportar/(:alpha)', 'Received_cards::exportar/$1');

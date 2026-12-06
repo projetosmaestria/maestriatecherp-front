@@ -1688,6 +1688,7 @@
 				"\App\Controllers\Financial\Receipts",
 				"\App\Controllers\Financial\Payments",
 				"\App\Controllers\Financial\Issued_checks",
+				"\App\Controllers\Financial\Received_checks",
 				"\App\Controllers\Financial\Cash_summary",
 				"\App\Controllers\Financial\Cash_movement",
 				"\App\Controllers\Financial\Cash_flow",
@@ -1722,6 +1723,12 @@
 						<a <?= bloqueio_permissao('153.01') ?> href="<?= base_url('financial/receipts/alteracao_dinamica') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Receipts" && $method == 'alteracaoDinamica') ? 'active' : '' ?>">
 							<i class="fas fa-random nav-icon"></i>
 							<p>Alteração dinâmica</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('103.01') ?> href="<?= base_url('financial/received_checks') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Received_checks") ? 'active' : '' ?>">
+							<i class="fas fa-money-check nav-icon"></i>
+							<p>Cheques recebidos</p>
 						</a>
 					</li>
 					<li class="nav-item">

@@ -1332,6 +1332,17 @@ if (!function_exists('permissoes_grupos')) {
             ],
             '114' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 114 - Bancos', 'objeto' => 'bancos'],
             '122' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 122 - Contas movimento', 'objeto' => 'contas movimento'],
+            '103' => [
+                'caminho' => 'Aba Financeiro &gt; Recebimentos &gt; 103 - Cheques recebidos',
+                'objeto' => 'cheques recebidos',
+                'funcoes' => [
+                    '05' => ['emitir relatórios e exportar os cheques recebidos', 'Relatórios'],
+                    '06' => ['devolver, substituir ou trocar cheques recebidos', 'Alterar situação'],
+                    '07' => ['consultar a origem e o destino dos cheques recebidos', 'Detalhes'],
+                    '08' => ['cancelar descontos de cheques', 'Cancelar desconto'],
+                    '09' => ['exportar os cheques para o RGBsys', 'Exportação RGBsys'],
+                ],
+            ],
             '117' => [
                 'caminho' => 'Aba Financeiro &gt; Pagamentos &gt; 117 - Cheques emitidos',
                 'objeto' => 'cheques emitidos',
