@@ -1513,10 +1513,10 @@
 					<li class="nav-item">
 						<a href="<?= base_url('financial/annual_competent') ?>" <?= bloqueio_permissao('723.01') ?> class="nav-link <?= ($controller == "\App\Controllers\Financial\Annual_competent") ? 'active' : '' ?>">
 							<i class="fas fa-clipboard-check nav-icon"></i>
-							<p>Competências Anuais</p>
+							<p>Dashboard Competência Anual</p>
 						</a>
 					</li>
-					<!-- Dashboard por Caixa (mês a mês) -->
+					<!-- Dashboard Caixa (período) e Dashboard Caixa Anual: extrato conciliado das contas por plano -->
 					<li class="nav-item">
 						<a href="<?= base_url('financial/dashboard_cashier') ?>" <?= bloqueio_permissao('724.01') ?> class="nav-link <?= ($controller == "\App\Controllers\Financial\Dashboard_cashier") ? 'active' : '' ?>">
 							<i class="fas fa-chart-bar nav-icon"></i>
@@ -1526,7 +1526,7 @@
 					<li class="nav-item">
 						<a href="<?= base_url('financial/annual_cashier') ?>" <?= bloqueio_permissao('725.01') ?> class="nav-link <?= ($controller == "\App\Controllers\Financial\Annual_cashier") ? 'active' : '' ?>">
 							<i class="fas fa-cash-register nav-icon"></i>
-							<p>Caixas Anuais</p>
+							<p>Dashboard Caixa Anual</p>
 						</a>
 					</li>
 					<li class="nav-item">

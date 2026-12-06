@@ -1,0 +1,40 @@
+/*
+ * Dashboards do Financeiro (Competência, Competência anual, Caixa e Caixa anual): só o que é exclusivo deles — a árvore
+ * dos planos financeiros, a tabela de 12 meses e a altura dos gráficos. Cabeçalho, filtros, cards e KPIs seguem
+ * telas.css / telas_nova.css.
+ */
+.dc-linha { display: flex; flex-wrap: wrap; gap: 1rem; }
+.dc-linha > .card { margin-bottom: 0; min-width: 0; }
+.dc-grafico { position: relative; height: 360px; }
+.dc-arvore td { vertical-align: middle; }
+.dc-arvore td.dc-valor { white-space: nowrap; }
+.dc-plano { display: flex; align-items: center; gap: .35rem; }
+.dc-alternar { border: 0; background: transparent; width: 1.6rem; height: 1.6rem; padding: 0; border-radius: .3rem; color: var(--tn-texto-2); flex: none; }
+.dc-alternar:hover, .dc-alternar:focus-visible { background: rgba(55, 82, 101, .1); color: inherit; }
+.dc-espaco { display: inline-block; width: 1.6rem; flex: none; }
+.dc-codigo { font-variant-numeric: tabular-nums; color: var(--tn-texto-2); font-size: .82rem; margin-right: .25rem; }
+.dc-nivel-1 .grid-titulo { font-weight: 700; }
+.dc-negativo { color: var(--tn-erro); }
+.dc-positivo { color: #15803d; }
+
+/* Tabela de 12 meses: plano fixo à esquerda, meses com rolagem lateral só dentro do card */
+.da-tabela { min-width: 1080px; }
+.da-tabela th, .da-tabela td { white-space: nowrap; }
+/* Mais compacta que a grid padrão, para os 12 meses caberem na largura do desktop */
+body.tela-nova .da-tabela.grid-padrao thead th, body.tela-nova .da-tabela.grid-padrao tbody td, body.tela-nova .da-tabela.grid-padrao tfoot td {
+    padding: 8px 6px; font-size: .78rem;
+}
+.da-tabela .dc-codigo { font-size: .74rem; }
+.da-tabela th.da-mes, .da-tabela td.da-mes, .da-tabela .da-total { text-align: right; font-variant-numeric: tabular-nums; }
+.da-tabela .da-total { font-weight: 600; background: rgba(55, 82, 101, .05); }
+.da-tabela th:first-child, .da-tabela td:first-child { position: sticky; left: 0; z-index: 1; background: var(--tn-superficie, #fff); min-width: 200px; max-width: 260px; white-space: normal; }
+.da-tabela tfoot td { font-weight: 700; border-top: 2px solid var(--tn-borda, #dee2e6); }
+.da-tabela td.da-zero { color: var(--tn-texto-2); }
+.da-seletor-mes { max-width: 14rem; }
+
+@media (max-width: 767.98px) {
+    /* Celular: um mês por vez (escolhido no seletor) e o total do ano */
+    .da-tabela { min-width: 0; }
+    .da-tabela th:first-child, .da-tabela td:first-child { position: static; min-width: 0; }
+}
+@media (max-width: 576px) { .dc-grafico { height: 280px; } }

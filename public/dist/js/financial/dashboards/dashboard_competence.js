@@ -4,7 +4,7 @@ import { configBuscaProjeto, textoProjeto } from "../../helpers/buscas/financeir
 
 /*
  * Financeiro > Dashboards > Dashboard Competência (GET /dashboard_competence, o mesmo cálculo do DRE Gerencial e das
- * Competências anuais). Receitas, despesas e resultado do mês e a árvore dos planos financeiros (cada plano soma os
+ * Dashboard Competência Anual). Receitas, despesas e resultado do mês e a árvore dos planos financeiros (cada plano soma os
  * de baixo; abre nos dois primeiros níveis).
  */
 

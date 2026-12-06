@@ -37,7 +37,7 @@ class Dashboard_competence extends BaseController
             return $negado;
         }
         $js = 'dist/js/financial/dashboards/dashboard_competence.js';
-        $this->context['styles'] = ['/plugins/toastr/toastr.min.css'];
+        $this->context['styles'] = ['/plugins/toastr/toastr.min.css', '/dist/css/dashboards_financeiro.css?' . @filemtime(FCPATH . 'dist/css/dashboards_financeiro.css')];
         $this->context['scripts'] = ['/plugins/chart.js/Chart.min.js', '/plugins/toastr/toastr.min.js'];
         $this->context['scripts_m'] = ['/' . $js . '?' . @filemtime(FCPATH . $js)];
         $this->context['meses'] = array_slice(self::MESES, 1, null, true);

@@ -5,28 +5,11 @@
 <?php
 /*
  * Financeiro > Dashboards > Dashboard Competência (722). Montado por public/dist/js/financial/dashboards/dashboard_competence.js
- * com GET /dashboard_competence, o mesmo cálculo do DRE Gerencial e das Competências anuais.
+ * com GET /dashboard_competence, o mesmo cálculo do DRE Gerencial e do Dashboard Competência Anual.
  */
 $mesAtual = (int) date('n');
 $anoAtual = (int) date('Y');
 ?>
-
-<style>
-    /* Dashboard Competência: só o que é exclusivo desta tela */
-    .dc-linha { display: flex; flex-wrap: wrap; gap: 1rem; }
-    .dc-linha > .card { margin-bottom: 0; min-width: 0; }
-    .dc-grafico { position: relative; height: 360px; }
-    .dc-arvore td { vertical-align: middle; }
-    .dc-arvore td.dc-valor { white-space: nowrap; }
-    .dc-plano { display: flex; align-items: center; gap: .35rem; }
-    .dc-alternar { border: 0; background: transparent; width: 1.6rem; height: 1.6rem; padding: 0; border-radius: .3rem; color: var(--tn-texto-2); flex: none; }
-    .dc-alternar:hover, .dc-alternar:focus-visible { background: rgba(55, 82, 101, .1); color: inherit; }
-    .dc-espaco { display: inline-block; width: 1.6rem; flex: none; }
-    .dc-codigo { font-variant-numeric: tabular-nums; color: var(--tn-texto-2); font-size: .82rem; margin-right: .25rem; }
-    .dc-nivel-1 .grid-titulo { font-weight: 700; }
-    .dc-negativo { color: var(--tn-erro); }
-    @media (max-width: 576px) { .dc-grafico { height: 280px; } }
-</style>
 
 <div class="content-header">
     <div class="container-fluid">
@@ -137,7 +120,7 @@ $anoAtual = (int) date('Y');
             </div>
 
             <p class="text-muted small">
-                O mesmo cálculo do DRE Gerencial e das Competências anuais: títulos a receber (receitas) e a pagar (despesas) do mês, pela competência do título
+                O mesmo cálculo do DRE Gerencial e do Dashboard Competência Anual: títulos a receber (receitas) e a pagar (despesas) do mês, pela competência do título
                 ou, em "Data do pagamento", pelo valor pago no mês. Título com rateio conta pelo plano de cada rateio. Cancelamentos e devoluções abatem a receita.
                 Cada plano soma os planos abaixo dele.
             </p>
