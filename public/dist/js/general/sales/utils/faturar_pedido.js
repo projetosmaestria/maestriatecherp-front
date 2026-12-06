@@ -13,6 +13,10 @@ import { configBuscaPlanoFinanceiro, textoPlanoFinanceiro } from "../../../helpe
  *  - 409 do número repetido ou do bloqueio de venda do cliente (quem tem 017.21 pode liberar e faturar);
  *  - 201 com a nota, os títulos e os avisos. Depois oferece "Transmitir agora" (033.20, pela API de faturamentos).
  * Usado pela listagem de pedidos (Mais ações e prévia) e pela visualização do pedido.
+ * Etapa 3 (06/12/2026): com uma lista de pedidos (botão "Faturar (N)" da listagem), a mesma janela fatura vários
+ * pedidos do mesmo cliente numa nota (?pedidos= na prévia e `pedidos` no POST): itens agrupados por pedido, o que impede
+ * juntar (cliente, empresa, transação), os vendedores de todos e, com formas de pagamento diferentes, a escolha da forma
+ * da nota (as parcelas são refeitas por ela). Também usada pelo "Finalizar e faturar" do formulário do pedido.
  */
 
 const num = (v) => Number(v) || 0;
@@ -33,16 +37,25 @@ async function setores(filial) {
     return setoresCache.filter((s) => !s.filial || num(s.filial.codigo ?? s.filial) === num(filial));
 }
 
-/** Abre a janela de faturar o pedido; aoConcluir() roda depois de gravar a nota. */
+/**
+ * Abre a janela de faturar; aoConcluir() roda depois de gravar a nota. `codigo` é o pedido ou, para faturar vários pedidos
+ * numa nota só, a lista dos códigos.
+ */
 export async function abrirFaturamento(codigo, aoConcluir = () => {}) {
-    const $m = janela(`Faturar pedido ${escapar(codigo)}`, "Gera a nota de saída com os itens que faltam faturar", "modal-xl");
-    const estado = { codigo, plano: null, enviando: false };
+    const lista = (Array.isArray(codigo) ? codigo : [codigo]).map((c) => String(c)).filter(Boolean);
+    const varios = lista.length > 1;
+    const $m = janela(varios ? `Faturar ${lista.length} pedidos numa nota` : `Faturar pedido ${escapar(lista[0])}`,
+        varios ? `Pedidos ${lista.map(escapar).join(", ")}: uma nota de saída com os itens que faltam faturar de todos` : "Gera a nota de saída com os itens que faltam faturar", "modal-xl");
+    const estado = { codigo: lista[0], codigos: lista, varios, plano: null, enviando: false };
     await carregar($m, estado, 0, aoConcluir);
 }
 
 async function carregar($m, estado, transacao, aoConcluir) {
     $m.find(".modal-body").html('<div class="text-muted"><span class="spinner-border spinner-border-sm mr-2"></span>Carregando…</div>');
-    const r = await api_requisicao("GET", `/pedidos_venda/${estado.codigo}/faturar${transacao ? `?transacao=${transacao}` : ""}`);
+    const params = new URLSearchParams();
+    if (transacao) params.set("transacao", transacao);
+    if (estado.varios) params.set("pedidos", estado.codigos.slice(1).join(","));
+    const r = await api_requisicao("GET", `/pedidos_venda/${estado.codigo}/faturar${params.toString() ? `?${params}` : ""}`);
     if (!r.ok) {
         $m.modal("hide");
         return avisarErroApi(r, "Não foi possível abrir o faturamento");
@@ -59,16 +72,74 @@ function opcoesSeries(series) {
     return series.map((s) => `<option value="${s.codigo}">${escapar(s.nome)} - série ${escapar(s.serie)} (${escapar(MODELOS[s.modelo] || `modelo ${s.modelo}`)})</option>`).join("");
 }
 
+/** Cabeçalho do grupo de itens de um pedido (vários pedidos): código, forma de pagamento e vendedores. */
+function linhaPedido(pd) {
+    const vend = (pd.vendedores || []).map((v) => v.nome || `vendedor ${v.codigo}`).join(", ");
+    return `<tr class="fp-grupo"><td colspan="5" class="bg-light">
+        <div class="grid-titulo">Pedido ${escapar(pd.codigo)} · ${moeda(pd.total)}</div>
+        <div class="grid-subtitulo">${pd.forma_pagamento ? escapar(pd.forma_pagamento.descricao || `forma ${pd.forma_pagamento.codigo}`) : "Sem forma de pagamento"}${vend ? ` · ${escapar(vend)}` : ""}</div></td></tr>`;
+}
+
+/** Bloco do financeiro com vários pedidos: forma da nota (obrigatória com formas diferentes) e as parcelas. */
+function financeiroVarios(d, estado) {
+    const formas = d.formas || [];
+    const tipos = d.tipos_recebimento || [];
+    const escolhida = estado.forma || "";
+    const opcoesForma = formas.map((f) => `<option value="${f.codigo}" ${String(f.codigo) === String(escolhida) ? "selected" : ""}>${escapar(f.descricao)}</option>`).join("");
+    const tipoPadrao = estado.tipo || d.tipo_recebimento_padrao || "";
+    const juntas = (d.parcelas_nota || []).map((x) => `<tr><td>${escapar(x.parcela)}</td><td>${dataBr(x.vencimento)}</td><td class="text-right grid-numero">${moeda(x.valor)}</td></tr>`).join("");
+    return `
+        <h6>Forma de pagamento da nota</h6>
+        ${d.formas_diferentes ? '<div class="alert alert-warning py-2 mb-2"><i class="fas fa-exclamation-triangle mr-1"></i>Os pedidos têm formas de pagamento diferentes: escolha a forma da nota. As parcelas são refeitas por ela, a partir de hoje.</div>' : ""}
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label class="${d.formas_diferentes ? "obrigatorio" : ""}" for="fp_forma">Forma de pagamento</label>
+                <select id="fp_forma" class="form-control">
+                    <option value="">${d.formas_diferentes ? "Escolha" : "Manter as parcelas dos pedidos"}</option>${opcoesForma}
+                </select>
+                <div class="ajuda">${d.formas_diferentes ? "Vencimentos contados a partir de hoje; valores pelo total da nota." : "Com a mesma forma, as parcelas dos pedidos são somadas pela posição (1ª com 1ª, 2ª com 2ª). Escolha uma forma só se quiser refazer as parcelas."}</div>
+            </div>
+            <div class="form-group col-md-6" id="fp_tipo_grupo" ${escolhida ? "" : 'style="display:none"'}>
+                <label class="obrigatorio" for="fp_tipo">Tipo de recebimento das parcelas</label>
+                <select id="fp_tipo" class="form-control"><option value="">Escolha</option>${tipos.map((t) => `<option value="${t.codigo}" ${String(t.codigo) === String(tipoPadrao) ? "selected" : ""}>${escapar(t.nome)}</option>`).join("")}</select>
+            </div>
+        </div>
+        <div id="fp_parcelas_forma" class="mb-3"></div>
+        ${!d.formas_diferentes ? `<div id="fp_parcelas_juntas"><div class="table-responsive"><table class="table table-sm grid-padrao mb-1"><thead><tr><th>Parcela</th><th>Vencimento</th><th class="text-right">Valor</th></tr></thead><tbody>${juntas || '<tr><td colspan="3" class="text-muted">Os pedidos não têm parcelas a faturar: escolha uma forma de pagamento.</td></tr>'}</tbody></table></div>
+            <div class="ajuda mb-3">Vencimento de cada parcela: o mais distante entre os pedidos. Se o total da nota for diferente, os valores são refeitos nas mesmas parcelas.</div></div>` : ""}`;
+}
+
+/** Vencimentos da forma escolhida (prévia; os valores saem do total da nota na gravação). */
+function previaForma($m, d) {
+    const f = (d.formas || []).find((x) => String(x.codigo) === String($m.find("#fp_forma").val()));
+    $m.find("#fp_tipo_grupo").toggle(!!f);
+    $m.find("#fp_parcelas_juntas").toggle(!f);
+    if (!f) return $m.find("#fp_parcelas_forma").html("");
+    const hoje = new Date();
+    const venc = Array.from({ length: f.parcelas }, (_, i) => {
+        const x = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + f.entrada + f.intervalo * i);
+        return x.toLocaleDateString("pt-BR");
+    });
+    $m.find("#fp_parcelas_forma").html(`<div class="small text-muted">${f.parcelas} parcela(s): ${venc.map(escapar).join(", ")}.</div>`);
+}
+
 function desenhar($m, estado, listaSetores) {
     const d = estado.dados;
     const tr = d.transacao;
     const p = d.pedido;
-    if (!p.pode_faturar) {
+    if (estado.varios && (d.pendencias || []).length) {
+        $m.find(".modal-body").html(`<div class="alert alert-warning mb-0"><b>Estes pedidos não vão na mesma nota:</b><ul class="mb-0 mt-1">${d.pendencias.map((x) => `<li>${escapar(x)}</li>`).join("")}</ul>
+            <p class="small mt-2 mb-0">Feche a janela, desmarque os pedidos indicados na grid e clique em Faturar de novo.</p></div>`);
+        $m.find(".modal-footer").html('<button type="button" class="btn btn-light border" data-dismiss="modal">Fechar</button>');
+        return;
+    }
+    if (!estado.varios && !p.pode_faturar) {
         $m.find(".modal-body").html(`<div class="alert alert-warning mb-0">O pedido está na situação ${escapar(p.situacao)}: só pedidos aprovados (integral ou parcial) ou faturados em parte podem ser faturados.</div>`);
         return;
     }
     const setorPadrao = num(p.setor) || num(tr && tr.setor);
-    const linhas = d.itens.map((i, n) => `
+    let pedidoAtual = null;
+    const linhas = d.itens.map((i, n) => `${estado.varios && i.pedido !== pedidoAtual ? linhaPedido((d.pedidos || []).find((x) => x.codigo === (pedidoAtual = i.pedido)) || { codigo: i.pedido }) : ""}
         <tr data-indice="${n}">
             <td><div class="grid-titulo">${escapar(i.descricao || `${i.tipo === "S" ? "Serviço" : "Produto"} ${i.codigo}`)}</div>
                 <div class="grid-subtitulo">${i.tipo === "S" ? "Serviço" : "Produto"} ${escapar(i.codigo)} · item ${escapar(i.sequencia)}${i.unidade ? ` · ${escapar(i.unidade)}` : ""}</div></td>
@@ -129,7 +200,9 @@ function desenhar($m, estado, listaSetores) {
                 <tbody>${linhas}</tbody></table></div>
                 <div class="ajuda mb-3">Para faturar em parte, diminua a quantidade; com zero, o item fica para a próxima nota.</div>`
                 : '<div class="alert alert-warning">Não há itens a faturar com esta transação.</div>'}
-            ${tr && tr.gera_financeiro ? `
+            ${estado.varios && (d.vendedores || []).length ? `<div class="ajuda mb-3" id="fp_vendedores"><i class="fas fa-user-tag mr-1"></i>Vendedores na nota: ${d.vendedores.map((v) => escapar(v.nome || v.codigo)).join(", ")}. A comissão de cada item segue o vendedor do pedido dele.</div>` : ""}
+            ${tr && tr.gera_financeiro && estado.varios ? financeiroVarios(d, estado) : ""}
+            ${tr && tr.gera_financeiro && !estado.varios ? `
             <h6>Parcelas do pedido</h6>
             <div class="table-responsive"><table class="table table-sm grid-padrao mb-1"><thead><tr><th>Parcela</th><th>Vencimento</th><th class="text-right">Valor</th></tr></thead><tbody>${parcelas}</tbody></table></div>
             <div class="ajuda mb-3">Se o total da nota for diferente (faturamento parcial ou impostos recalculados), os valores são refeitos nas mesmas parcelas e vencimentos.</div>` : ""}
@@ -141,9 +214,12 @@ function desenhar($m, estado, listaSetores) {
 
     $m.find(".modal-footer").html(`
         <button type="button" class="btn btn-light border" data-dismiss="modal">Cancelar</button>
-        <button type="button" class="btn btn-primary" id="fp_faturar" ${linhas ? "" : "disabled"}><i class="fas fa-file-invoice mr-1"></i> Faturar</button>`);
+        <button type="button" class="btn btn-primary" id="fp_faturar" ${linhas ? "" : "disabled"}><i class="fas fa-file-invoice mr-1"></i> ${rotuloBotao(estado)}</button>`);
     mostrarNumero($m, estado);
+    if (estado.varios) previaForma($m, d);
 }
+
+const rotuloBotao = (estado) => (estado.varios ? `Faturar ${estado.codigos.length} pedidos` : "Faturar");
 
 function serieEscolhida($m, estado) {
     return estado.dados.series.find((s) => String(s.codigo) === String($m.find("#fp_serie").val())) || null;
@@ -153,6 +229,10 @@ function mostrarNumero($m, estado) {
     const s = serieEscolhida($m, estado);
     const $n = $m.find("#fp_numero");
     if (!s) return;
+    // Vários pedidos: a série limita os vendedores da nota (como o desktop); avisa antes de gravar
+    const vendedores = (estado.dados.vendedores || []).length;
+    $m.find("#fp_vendedores").toggleClass("text-danger", estado.varios && s.max_vendedores > 0 && vendedores > s.max_vendedores)
+        .attr("title", estado.varios && s.max_vendedores > 0 && vendedores > s.max_vendedores ? `A série aceita no máximo ${s.max_vendedores} vendedores por nota.` : "");
     $n.val(s.numero_obrigatorio ? "" : s.numero).prop("readonly", !s.numero_editavel);
     $m.find("#fp_numero_rotulo").toggleClass("obrigatorio", s.numero_obrigatorio);
     $m.find("#fp_numero_ajuda").text(s.numero_obrigatorio ? "Série de numeração digitada: informe o número."
@@ -164,6 +244,8 @@ function ligar($m, estado, aoConcluir) {
     $m.off(".faturar");
     $m.on("change.faturar", "#fp_transacao", function () { carregar($m, estado, Number(this.value), aoConcluir); });
     $m.on("change.faturar", "#fp_serie", () => mostrarNumero($m, estado));
+    $m.on("change.faturar", "#fp_forma", function () { estado.forma = this.value; previaForma($m, estado.dados); });
+    $m.on("change.faturar", "#fp_tipo", function () { estado.tipo = this.value; });
     $m.on("click.faturar", "#fp_plano_buscar", () => abrirBusca({
         ...configBuscaPlanoFinanceiro({ titulo: "Plano financeiro dos títulos" }),
         aoSelecionar: (r) => { estado.plano = { codigo: r.codigo, nome: r.nome ?? r.titulo }; $m.find("#fp_plano").val(textoPlanoFinanceiro(estado.plano)); },
@@ -186,9 +268,15 @@ function montarCorpo($m, estado) {
     $m.find("tr[data-indice]").each(function () {
         const i = d.itens[Number($(this).data("indice"))];
         const q = lerQtd($(this).find(".fp-qtd").val());
-        if (q < 0 || q > i.maximo + 1e-7) pendencias.push({ campo: $(this).find(".fp-qtd"), texto: `Item ${i.sequencia}: a quantidade passa do que falta faturar (${qtdBr(i.maximo)}).` });
-        itens.push({ tipo: i.tipo, sequencia: i.sequencia, quantidade: q });
+        const rotulo = estado.varios ? `Pedido ${i.pedido}, item ${i.sequencia}` : `Item ${i.sequencia}`;
+        if (q < 0 || q > i.maximo + 1e-7) pendencias.push({ campo: $(this).find(".fp-qtd"), texto: `${rotulo}: a quantidade passa do que falta faturar (${qtdBr(i.maximo)}).` });
+        itens.push({ ...(estado.varios ? { pedido: i.pedido } : {}), tipo: i.tipo, sequencia: i.sequencia, quantidade: q });
     });
+    const $forma = $m.find("#fp_forma");
+    if (estado.varios && $forma.length) {
+        if (d.formas_diferentes && !$forma.val()) pendencias.push({ campo: "#fp_forma", texto: "Os pedidos têm formas de pagamento diferentes: escolha a forma de pagamento da nota." });
+        if ($forma.val() && !$m.find("#fp_tipo").val()) pendencias.push({ campo: "#fp_tipo", texto: "Escolha o tipo de recebimento das parcelas." });
+    }
     if (!pendencias.length && !itens.some((i) => i.quantidade > 0)) pendencias.push({ campo: $m.find(".fp-qtd").first(), texto: "Informe a quantidade de pelo menos um item." });
     const corpo = {
         transacao: Number($m.find("#fp_transacao").val()) || 0,
@@ -201,6 +289,13 @@ function montarCorpo($m, estado) {
     if (estado.plano) corpo.plano = estado.plano.codigo;
     const $sit = $m.find("#fp_atualizar_situacao");
     if ($sit.length) corpo.atualizar_situacao = $sit.is(":checked");
+    if (estado.varios) {
+        corpo.pedidos = estado.codigos.map(Number);
+        if ($forma.val()) {
+            corpo.forma_pagamento = Number($forma.val());
+            corpo.tipo_recebimento = Number($m.find("#fp_tipo").val()) || 0;
+        }
+    }
     return { corpo, pendencias };
 }
 
@@ -217,7 +312,7 @@ async function enviar($m, estado, aoConcluir, liberarCredito) {
     const $b = $m.find("#fp_faturar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Faturando…');
     const r = await api_requisicao("POST", `/pedidos_venda/${estado.codigo}/faturar`, corpo);
     estado.enviando = false;
-    $b.prop("disabled", false).html('<i class="fas fa-file-invoice mr-1"></i> Faturar');
+    $b.prop("disabled", false).html(`<i class="fas fa-file-invoice mr-1"></i> ${rotuloBotao(estado)}`);
     if (r.ok) {
         // Primeiro o resumo da nota (e a transmissão); a tela de origem recarrega depois (a visualização recarrega a página)
         $m.modal("hide");
@@ -231,7 +326,7 @@ async function enviar($m, estado, aoConcluir, liberarCredito) {
     if ((r.status === 422 || r.status === 409) && erros.length) {
         return Swal.fire({ icon: "warning", title: r.status === 409 ? "Não foi possível faturar" : "Corrija antes de faturar", html: `<ul class="text-left mb-0">${erros.map((e) => `<li>${escapar(e)}</li>`).join("")}</ul>` });
     }
-    return avisarErroApi(r, "Não foi possível faturar o pedido");
+    return avisarErroApi(r, estado.varios ? "Não foi possível faturar os pedidos" : "Não foi possível faturar o pedido");
 }
 
 /** Venda bloqueada para o cliente: mostra os motivos; quem pode liberar (017.21 ou supervisor) libera e fatura. */
@@ -242,7 +337,7 @@ async function bloqueioCredito($m, estado, aoConcluir, dados) {
     const resposta = await Swal.fire({
         icon: "warning",
         title: "Venda bloqueada para este cliente",
-        html: `<ul class="text-left mb-0">${motivos}</ul>${dados.pode_liberar ? '<p class="small text-left mt-3 mb-0">Você pode liberar a venda deste pedido: a liberação fica registrada no histórico.</p>' : caminho}`,
+        html: `<ul class="text-left mb-0">${motivos}</ul>${dados.pode_liberar ? `<p class="small text-left mt-3 mb-0">Você pode liberar a venda ${estado.varios ? "destes pedidos" : "deste pedido"}: a liberação fica registrada no histórico.</p>` : caminho}`,
         showCancelButton: !!dados.pode_liberar,
         confirmButtonText: dados.pode_liberar ? "Liberar e faturar" : "Entendi",
         confirmButtonColor: dados.pode_liberar ? "#d97706" : "#758da6",
@@ -258,17 +353,20 @@ async function concluido(d) {
     const titulos = Array.isArray(d.titulos) ? d.titulos : [];
     const avisos = Array.isArray(d.avisos) ? d.avisos : [];
     const fiscal = d.serie && d.serie.modelo && d.serie.modelo !== "00";
+    const varios = Array.isArray(d.pedidos) && d.pedidos.length > 1;
+    const titulo = varios ? `${d.pedidos.length} pedidos faturados` : "Pedido faturado";
     const html = `
         <p class="mb-2">Nota <b>${escapar(d.serie ? d.serie.nome : "")}-${escapar(d.numero)}</b> gravada, total <b>${moeda(d.total)}</b>.</p>
+        ${varios ? `<p class="small text-left mb-2">Pedidos: ${d.pedidos.map((x) => `${escapar(x.pedido)} (${x.situacao === "FI" ? "faturado" : x.situacao === "FP" ? "faturado em parte" : escapar(x.situacao)})`).join(", ")}.</p>` : ""}
         ${titulos.length ? `<p class="small text-left mb-2">${titulos.length} título(s) a receber: ${titulos.map((t) => `${escapar(t.documento)} ${moeda(t.valor)}${t.responsavel ? " (responsável)" : ""}`).join("; ")}.</p>` : ""}
         ${avisos.length ? `<div class="text-left small"><b>Confira:</b><ul class="mb-0">${avisos.map((a) => `<li>${escapar(a)}</li>`).join("")}</ul></div>` : ""}`;
     if (fiscal && d.transmitir_automatico) {
-        await Swal.fire({ icon: "success", title: "Pedido faturado", html, confirmButtonText: "Transmitir" });
+        await Swal.fire({ icon: "success", title: titulo, html, confirmButtonText: "Transmitir" });
         return await transmitir(nota);
     }
     const r = await Swal.fire({
         icon: avisos.length ? "warning" : "success",
-        title: "Pedido faturado",
+        title: titulo,
         html,
         showDenyButton: true,
         showCancelButton: !!fiscal,

@@ -1117,10 +1117,11 @@ async function SalvarOS(situacao = "EA", tipo = "3") {
   permitirSaida = true;
 }
 
-async function Salvar(situacao = "EA") {
+async function Salvar(situacao = "EA", { faturar = false } = {}) {
   // Pedido aprovado: só os dados gerais, gravados por general/sales/formulario_venda.js
   if ($("#modo_edicao").val() === "dados_gerais") return;
   if (situacao === "AI" && $("#salvar_finalizar_btn").is("[data-sem-permissao]")) return;
+  if (faturar && $("#salvar_faturar_btn").is("[data-sem-permissao]")) return;
   // Alteração simultânea: depois do 409, o salvar fica bloqueado até recarregar (helpers/conflito_venda.js)
   if (window.formularioVendaConflito) return;
   $("#salvar_btn").attr("disabled", true);
@@ -1131,6 +1132,7 @@ async function Salvar(situacao = "EA") {
   $("#salvar_finalizar_btn").html(
     '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Salvando...'
   );
+  $("#salvar_faturar_btn").attr("disabled", true);
 
   let erro = SalvarValidaCampos();
   if (erro) {
@@ -1345,6 +1347,8 @@ async function Salvar(situacao = "EA") {
     } else {
       toastr["success"](resposta.mensagem || "Salvo.", "Sucesso");
     }
+    // Salvar, finalizar e faturar (faturamento de saída, etapa 3): a visualização abre a janela de faturar ao carregar
+    if (faturar) sessionStorage.setItem("saxweb_faturar_apos_finalizar", String(result.codigo || pedido.codigo));
     location.href = destino;
   }
 }
@@ -1352,6 +1356,7 @@ async function Salvar(situacao = "EA") {
 function RestaurarBotoesSalvar() {
   $("#salvar_btn").removeAttr("disabled").html('<i class="fas fa-save mr-1"></i> Salvar');
   $("#salvar_finalizar_btn").removeAttr("disabled").html('<i class="fas fa-check mr-1"></i> Salvar e finalizar');
+  $("#salvar_faturar_btn").removeAttr("disabled");
 }
 
 function SalvarNC() {
@@ -2014,6 +2019,10 @@ $(document).ready(function () {
   });
   $("#salvar_finalizar_btn").on("click", () => {
     Salvar("AI");
+  });
+  // Salvar, finalizar e faturar (017.11 + 019.16): sem a 019.16 o template mostra o aviso (data-sem-permissao)
+  $("#salvar_faturar_btn").on("click", () => {
+    Salvar("AI", { faturar: true });
   });
 
   $("#salvar_os_btn").on("click", () => {

@@ -58,6 +58,12 @@ $avisoExportar = has_permission($permPlanilha) || has_permission($permPdf) ? '' 
                         <?php endif ?>
                     </div>
                 </div>
+                <?php if ($pedidos): ?>
+                    <?php /* Faturar os selecionados (019.16): pedidos do mesmo cliente, empresa e transação numa nota só (general/sales/utils/faturar_pedido.js) */ ?>
+                    <button type="button" class="btn btn-outline-primary" id="btnFaturarSelecionados" <?= bloqueio_permissao('019.16') ?> title="Marque na grid os pedidos do mesmo cliente para faturar numa nota só">
+                        <i class="fas fa-file-invoice mr-1"></i> Faturar
+                    </button>
+                <?php endif ?>
                 <a <?= bloqueio_permissao($t['novo'][2]) ?> href="<?= base_url($t['novo'][0]) ?>" class="btn btn-primary">
                     <i class="fas fa-plus mr-1"></i> <?= esc($t['novo'][1]) ?>
                 </a>
