@@ -11,7 +11,7 @@
 // Campos de cada tela:
 //   rota    caminho depois do endereço base (ex.: 'general/providers')
 //   modulo  módulo que precisa estar selecionado na sessão: 1 Venda e Faturamento, 2 Compra e Estoque,
-//           3 Financeiro, 7 Projetos, 8 Imobiliária, 9 PPCP, 11 Parâmetros e Configurações
+//           3 Financeiro, 6 CRM e BI, 7 Projetos, 8 Imobiliária, 9 PPCP, 11 Parâmetros e Configurações
 //   nome    nome da tela no menu (aparece no relatório)
 //
 // Marcações opcionais, só para o que NÃO SE APLICA à tela (sempre com o motivo, que aparece no relatório).
@@ -88,6 +88,9 @@ const ROTAS = [
   { rota: 'general/services', modulo: 1, nome: 'Serviços' },
   { rota: 'general/standard_kits', modulo: 1, nome: 'Padronizados' },
   { rota: 'general/status', modulo: 1, nome: 'Status' },
+  { rota: 'crm/midias', modulo: 6, nome: 'Mídias' },
+  { rota: 'crm/campanhas', modulo: 6, nome: 'Campanhas' },
+  { rota: 'crm/eventos', modulo: 6, nome: 'Eventos' },
   { rota: 'general/subgroups', modulo: 1, nome: 'Subgrupos' },
   { rota: 'general/subregions', modulo: 1, nome: 'Sub-regiões' },
   { rota: 'general/tax_class', modulo: 1, nome: 'Classificações Fiscais' },

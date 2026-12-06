@@ -1205,6 +1205,22 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
 
     $routes->group('crm', ["namespace" => "App\Controllers\Crm"], function($routes) {
         $routes->get('home', 'Sales_dashboard::index');
+        // Cadastros do CRM (Aba CRM > Cadastro do desktop): Mídias 197, Campanhas 196 e Eventos 195
+        $routes->get('midias', 'Midias::index');
+        $routes->get('midias/create', 'Midias::create');
+        $routes->get('midias/edit/(:num)', 'Midias::edit/$1');
+        $routes->get('midias/view/(:num)', 'Midias::view/$1');
+        $routes->get('midias/exportar/(:alpha)', 'Midias::exportar/$1');
+        $routes->get('campanhas', 'Campanhas::index');
+        $routes->get('campanhas/create', 'Campanhas::create');
+        $routes->get('campanhas/edit/(:num)', 'Campanhas::edit/$1');
+        $routes->get('campanhas/view/(:num)', 'Campanhas::view/$1');
+        $routes->get('campanhas/exportar/(:alpha)', 'Campanhas::exportar/$1');
+        $routes->get('eventos', 'Eventos::index');
+        $routes->get('eventos/create', 'Eventos::create');
+        $routes->get('eventos/edit/(:num)', 'Eventos::edit/$1');
+        $routes->get('eventos/view/(:num)', 'Eventos::view/$1');
+        $routes->get('eventos/exportar/(:alpha)', 'Eventos::exportar/$1');
         $routes->get('sales_dashboard', 'Sales_dashboard::index');
         $routes->get('sellers_dashboard', 'Sellers_dashboard::index');
         $routes->get('profitability', 'Profitability::index');

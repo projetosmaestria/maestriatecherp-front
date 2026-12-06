@@ -2182,6 +2182,9 @@
 			<!-- Cadastros -->
 			<?php $menu_open = in_array($controller, [
 				"\App\Controllers\General\Collaborators",
+				"\App\Controllers\Crm\Midias",
+				"\App\Controllers\Crm\Campanhas",
+				"\App\Controllers\Crm\Eventos",
 			]); ?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
@@ -2196,6 +2199,24 @@
 						<a <?= bloqueio_permissao('003.01') ?> href="<?= base_url('general/collaborators') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Collaborators") ? 'active' : '' ?>">
 							<i class="fas fa-user-tie nav-icon"></i>
 							<p>Colaboradores</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('197.01') ?> href="<?= base_url('crm/midias') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Midias") ? 'active' : '' ?>">
+							<i class="fas fa-bullhorn nav-icon"></i>
+							<p>Mídias</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('196.01') ?> href="<?= base_url('crm/campanhas') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Campanhas") ? 'active' : '' ?>">
+							<i class="fas fa-flag nav-icon"></i>
+							<p>Campanhas</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('195.01') ?> href="<?= base_url('crm/eventos') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Eventos") ? 'active' : '' ?>">
+							<i class="fas fa-calendar-check nav-icon"></i>
+							<p>Eventos</p>
 						</a>
 					</li>
 				</ul>

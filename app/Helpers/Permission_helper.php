@@ -157,6 +157,19 @@ if (!function_exists('permissoes_grupos')) {
             ];
         };
 
+        // Cadastros do CRM no desktop (Aba CRM > Cadastro): .01 Visualizar, .02 Inserir, .03 Alterar, .04 Excluir, .05 Filtrar
+        $cadastroCrm = function (string $item, string $objeto) {
+            return [
+                'caminho' => 'Aba CRM &gt; Cadastro &gt; ' . $item,
+                'objeto' => $objeto,
+                'funcoes' => [
+                    '01' => ['consultar ' . $objeto, 'Visualizar'],
+                    '02' => ['cadastrar ' . $objeto, 'Inserir'],
+                    '05' => ['filtrar ' . $objeto, 'Filtrar'],
+                ],
+            ];
+        };
+
         return [
             '001' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Clientes &gt; 001 - Cadastro',
@@ -580,6 +593,10 @@ if (!function_exists('permissoes_grupos')) {
                 'funcoes' => ['01' => ['consultar e exportar detalhamentos GNRe', 'Consulta']],
             ],
             '1004' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 1004 - Status', 'objeto' => 'status'],
+            // CRM e BI > Cadastros do CRM
+            '195' => $cadastroCrm('195 - Lista de Eventos', 'eventos do CRM'),
+            '196' => $cadastroCrm('196 - Lista de Campanhas', 'campanhas do CRM'),
+            '197' => $cadastroCrm('197 - Lista de Mídias', 'mídias do CRM'),
             // A 488 só tem "Acessar": libera ver e gravar a matriz, como no desktop
             '488' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 488 - Parâmetros de Status de Ordem de Serviço',
