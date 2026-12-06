@@ -1689,6 +1689,7 @@
 				"\App\Controllers\Financial\Payments",
 				"\App\Controllers\Financial\Issued_checks",
 				"\App\Controllers\Financial\Received_checks",
+				"\App\Controllers\Financial\Check_deposits",
 				"\App\Controllers\Financial\Cash_summary",
 				"\App\Controllers\Financial\Cash_movement",
 				"\App\Controllers\Financial\Cash_flow",
@@ -1729,6 +1730,12 @@
 						<a <?= bloqueio_permissao('103.01') ?> href="<?= base_url('financial/received_checks') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Received_checks") ? 'active' : '' ?>">
 							<i class="fas fa-money-check nav-icon"></i>
 							<p>Cheques recebidos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('126.01') ?> href="<?= base_url('financial/check_deposits') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Check_deposits") ? 'active' : '' ?>">
+							<i class="fas fa-university nav-icon"></i>
+							<p>Depósitos de cheques</p>
 						</a>
 					</li>
 					<li class="nav-item">
