@@ -162,6 +162,27 @@ if (!(has_permission('112.01') || has_permission('033.11'))) $atributosAvisos .=
                 </div>
             </div>
 
+            <!-- Documento fiscal eletrônico pelo SysNF (NF-e, NFC-e ou NFS-e): só aparece quando a empresa emite esse documento pelo SysNF -->
+            <div class="card mt-3 d-none" id="card_sysnf">
+                <div class="card-header d-flex align-items-center flex-wrap" style="gap:.5rem">
+                    <h2 class="card-title mb-0"><span id="sysnf_nome">Documento fiscal</span> <small class="text-muted">· emissão pelo SysNF</small></h2>
+                    <span class="ml-auto" id="sysnf_selos"></span>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-2" id="sysnf_dados"></dl>
+                    <div class="alert alert-warning d-none" id="sysnf_alerta" role="alert"></div>
+                    <div class="d-flex flex-wrap" style="gap:.5rem" id="sysnf_acoes">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-sysnf="previa" <?= bloqueio_permissao('033.20') ?>><i class="fas fa-clipboard-check mr-1"></i> Conferir o cadastro</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-sysnf="consultar" <?= bloqueio_permissao('033.20') ?>><i class="fas fa-sync-alt mr-1"></i> Consultar na SEFAZ</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-sysnf="pdf" <?= bloqueio_permissao('033.20') ?>><i class="fas fa-print mr-1"></i> <span id="sysnf_rotulo_pdf">Imprimir</span></button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-sysnf="xml" <?= bloqueio_permissao('033.20') ?>><i class="fas fa-file-code mr-1"></i> Baixar XML</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-sysnf="cce" <?= bloqueio_permissao('033.20') ?>><i class="fas fa-edit mr-1"></i> Carta de correção</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger" data-sysnf="cancelar" <?= bloqueio_permissao('033.20') ?>><i class="fas fa-ban mr-1"></i> Cancelar</button>
+                    </div>
+                    <p class="ajuda mt-2 mb-0">Para emitir use o botão "Transmitir" no rodapé. A emissão trava a nota até o SysNF responder; se a resposta não vier, a nota fica "Pendente" e só a consulta à SEFAZ resolve (nunca é reenviada sozinha).</p>
+                </div>
+            </div>
+
             <div class="secoes-recolhiveis mt-3">
                 <!-- Confirmações por WhatsApp -->
                 <div class="card d-none" id="card_whatsapp">
