@@ -1011,6 +1011,12 @@
 				</a>
 				<ul class="nav nav-treeview">
 					<li class="nav-item">
+						<a <?= bloqueio_permissao('483.01') ?> href="<?= base_url('general/sales_management/dashboard') ?>" class="nav-link <?= ($menu_gestao_vendas_open && $method == 'dashboard') ? 'active' : '' ?>">
+							<i class="fas fa-tachometer-alt nav-icon"></i>
+							<p>Dashboard</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a <?= bloqueio_permissao('479.01') ?> href="<?= base_url('general/sales_management/catalogos') ?>" class="nav-link <?= ($menu_gestao_vendas_open && $method == 'catalogos') ? 'active' : '' ?>">
 							<i class="fas fa-book-open nav-icon"></i>
 							<p>Catálogos</p>

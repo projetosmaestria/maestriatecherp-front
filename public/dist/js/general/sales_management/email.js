@@ -148,4 +148,10 @@ $(async function () {
     $("#anexos").on("click", ".tirar-anexo", function () { anexos.splice(Number(this.dataset.i), 1); desenharAnexos(); });
     $("#btnLimpar").on("click", limpar);
     $("#form-email").on("submit", enviar);
+
+    // Aberta de outra tela (ex.: "Enviar e-mail" do Dashboard da Gestão de Vendas): ?cliente=<código>&nome=&apelido=
+    const url = new URLSearchParams(location.search);
+    if (/^\d+$/.test(url.get("cliente") || "")) {
+        escolherCliente({ codigo: Number(url.get("cliente")), nome: url.get("nome") || "", apelido: url.get("apelido") || "" });
+    }
 });

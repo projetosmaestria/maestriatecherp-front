@@ -83,6 +83,7 @@ const ROTAS = [
   { rota: 'general/sales', modulo: 1, nome: 'Pedidos' },
   { rota: 'general/order_control', modulo: 1, nome: 'Controle de pedidos',
     sessionStorage: { controle_pedidos_filtros: JSON.stringify({ visao: 'lista' }) } },
+  { rota: 'general/sales_management/dashboard', modulo: 1, nome: 'Gestão de Vendas: Dashboard (carteira)' },
   { rota: 'general/sales_goals', modulo: 1, nome: 'Metas de vendas' },
   { rota: 'general/sales_goals/dashboard', modulo: 1, nome: 'Dashboard de metas' },
   { rota: 'general/sales_ranking', modulo: 1, nome: 'Ranqueamento de Vendas' },

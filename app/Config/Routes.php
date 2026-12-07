@@ -486,6 +486,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('sales_management/lotes', 'Sales_management::lotes');
         $routes->get('sales_management/modelos', 'Sales_management::modelos');
         $routes->get('sales_management/email', 'Sales_management::email');
+        // Vendas > Gestão de Vendas > Dashboard (TFRM_DashboardGestaoVendas do desktop)
+        $routes->get('sales_management/dashboard', 'Sales_management::dashboard');
+        $routes->get('sales_management/dashboard/exportar/(:alpha)', 'Sales_management::exportar_carteira/$1');
         $routes->get('sales_management/contatos_efetuados', 'Sales_management::contatos_efetuados');
         $routes->get('sales_management/contatos_efetuados/exportar/(:segment)', 'Sales_management::exportar_contatos/$1');
         $routes->get('sales_management/exportar/(:segment)/(:segment)', 'Sales_management::exportar/$1/$2');
