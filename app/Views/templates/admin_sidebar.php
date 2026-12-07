@@ -1833,6 +1833,12 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a <?= bloqueio_permissao('204.01') ?> href="<?= base_url('financial/vacations') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Vacations") ? 'active' : '' ?>">
+							<i class="fas fa-umbrella-beach nav-icon"></i>
+							<p>Controle de férias</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a <?= bloqueio_permissao('135.01') ?> href="<?= base_url('financial/title_grouping/receipts') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Title_grouping" && $method == 'receipts') ? 'active' : '' ?>">
 							<i class="fas fa-object-group nav-icon"></i>
 							<p>Agrupar recebimentos</p>

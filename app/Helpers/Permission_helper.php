@@ -1436,6 +1436,18 @@ if (!function_exists('permissoes_grupos')) {
                     '07' => ['emitir relatórios e exportar os depósitos de cheques', 'Imprimir'],
                 ],
             ],
+            // Financeiro > Pagamentos > Férias > Controle de férias (TFRM_ConsultaFerias do desktop)
+            '204' => [
+                'caminho' => 'Aba Financeiro &gt; Pagamentos &gt; Férias &gt; 204 - Cadastro',
+                'objeto' => 'férias dos colaboradores',
+                'funcoes' => [
+                    '01' => ['consultar o controle de férias', 'Consultar'],
+                    '02' => ['lançar férias', 'Novo'],
+                    '03' => ['alterar lançamentos de férias', 'Alterar'],
+                    '04' => ['excluir lançamentos de férias', 'Excluir'],
+                    '05' => ['emitir o aviso de férias e exportar o controle de férias', 'Relatórios'],
+                ],
+            ],
             '168' => [
                 'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 168 - Cenários',
                 'objeto' => 'cenários',
