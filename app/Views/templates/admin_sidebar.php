@@ -1899,6 +1899,12 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a <?= bloqueio_permissao('157.01') ?> href="<?= base_url('financial/card_advances') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Card_advances") ? 'active' : '' ?>">
+							<i class="fas fa-forward nav-icon"></i>
+							<p>Antecipação de cartões</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a <?= bloqueio_permissao('433.87') ?> href="<?= base_url('financial/card_reconciliation') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Card_reconciliation") ? 'active' : '' ?>">
 							<i class="fas fa-credit-card nav-icon"></i>
 							<p>Conciliação de cartões <span class="badge badge-success right d-none" id="aviso_conciliadora"></span></p>

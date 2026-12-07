@@ -747,6 +747,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('received_cards', 'Received_cards::index');
         $routes->get('received_cards/conciliar', 'Received_cards::conciliar');
         $routes->get('received_cards/exportar/(:alpha)', 'Received_cards::exportar/$1');
+        // Antecipação de cartões recebidos (157.xx, CadAntecipaCartao.pas); dados e gravação na API (/antecipacao_cartao)
+        $routes->get('card_advances', 'Card_advances::index');
+        $routes->get('card_advances/create', 'Card_advances::create');
+        $routes->get('card_advances/edit/(:num)', 'Card_advances::edit/$1');
+        $routes->get('card_advances/exportar/(:alpha)', 'Card_advances::exportar/$1');
 
         // Financeiro > Recebimentos / Pagamentos > Agrupar/desmembrar
         $routes->get('title_grouping/receipts', 'Title_grouping::receipts');

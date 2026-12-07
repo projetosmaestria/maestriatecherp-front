@@ -1626,6 +1626,19 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 150 - Fluxo de caixa',
                 'funcoes' => ['01' => ['consultar o fluxo de caixa', 'Acessar']],
             ],
+            // Financeiro > Cartões recebidos > Antecipação (desktop CadAntecipaCartao.pas)
+            '157' => [
+                'caminho' => 'Aba Financeiro &gt; Movimentação &gt; Movimento de cartões &gt; 157 - Antecipação de cartões',
+                'funcoes' => [
+                    '01' => ['consultar as antecipações de cartões', 'Consultar'],
+                    '02' => ['incluir antecipações de cartões', 'Novo'],
+                    '03' => ['efetuar antecipações de cartões', 'Efetuar'],
+                    '04' => ['alterar antecipações de cartões', 'Alterar'],
+                    '05' => ['estornar antecipações de cartões', 'Estornar'],
+                    '06' => ['excluir antecipações de cartões', 'Excluir'],
+                    '07' => ['exportar as antecipações de cartões', 'Relatórios'],
+                ],
+            ],
             // Financeiro > Cartões recebidos > Conciliação e Movimento (desktop Cartoes.pas)
             '158' => [
                 'caminho' => 'Aba Financeiro &gt; Movimentação &gt; Movimento de cartões &gt; 158 - Conciliar',
