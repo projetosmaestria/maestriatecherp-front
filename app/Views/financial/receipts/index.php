@@ -19,33 +19,6 @@
     @media (max-width: 575.98px) {
         .recebimentos-cards { grid-template-columns: 1fr; }
     }
-    /* Alteração dinâmica (painel na listagem; tela cheia no celular): só o que é exclusivo dela */
-    .ad-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
-    .ad-campo { border: 1px solid var(--tn-borda, #e3e8ee); border-radius: var(--tn-raio-campo, 8px); padding: .75rem; }
-    .ad-campo.ad-marcado { border-color: var(--tn-principal, #375265); box-shadow: 0 0 0 1px var(--tn-principal, #375265) inset; }
-    .ad-campo > .custom-checkbox:first-child { margin-bottom: .5rem; font-weight: 600; }
-    .ad-busca-texto { background: var(--tn-fundo, #f8fafc); min-height: 40px; }
-    .ad-resumo { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem; }
-    .ad-resumo .ad-numero { border: 1px solid var(--tn-borda, #e3e8ee); border-radius: var(--tn-raio-campo, 8px); padding: .4rem .75rem; min-width: 8rem; }
-    .ad-resumo .ad-numero strong { display: block; font-size: 1.15rem; line-height: 1.25; font-variant-numeric: tabular-nums; }
-    .ad-resumo .ad-numero-largo { flex: 1 1 16rem; }
-    .ad-resumo .ad-numero-largo strong { display: inline; font-size: inherit; }
-    .ad-previa { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 10px; }
-    .ad-cartao { border: 1px solid var(--tn-borda, #e3e8ee); border-left: 4px solid var(--tn-ok, #157f3d); border-radius: var(--tn-raio, 12px); padding: 10px 12px; background: var(--tn-cartao, #fff); }
-    .ad-cartao.ad-cartao-ignorado { border-left-color: var(--tn-borda-forte, #cfd8e2); background: var(--tn-fundo, #f8fafc); }
-    .ad-mudancas { list-style: none; padding: 0; font-size: .875rem; }
-    .ad-mudancas li + li { margin-top: .2rem; }
-    .ad-rotulo { color: var(--tn-texto-2, #5b6b7c); }
-    .ad-de { color: var(--tn-texto-3, #8796a5); text-decoration: line-through; }
-    .ad-para { font-weight: 600; }
-    .ad-ignorado, .ad-motivo { color: var(--tn-texto-2, #5b6b7c); }
-    .ad-aviso { color: #92400e; }
-    @media (max-width: 575.98px) {
-        #painel_alteracao:not(.d-none) { position: fixed; inset: 0; z-index: 1040; margin: 0; border-radius: 0; overflow-y: auto; }
-        body.ad-painel-aberto { overflow: hidden; }
-        .ad-previa { grid-template-columns: 1fr; }
-        #painel_alteracao .barra-acoes-painel .btn, #ad_ver_previa { flex: 1 1 100%; padding: .65rem; }
-    }
 </style>
 
 <div class="content-header">

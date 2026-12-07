@@ -4,6 +4,7 @@ import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas, formatarValor, prioridadeColuna } from "../../../helpers/colunas_grid.js";
 import { criarFiltroAvancado } from "../../../helpers/filtro_avancado.js";
 import { executarAcao, alterarStatus } from "./acoes_vendas.js";
+import { abrirFaturamento } from "./faturar_pedido.js";
 import { abrirExportacao } from "../../../helpers/exportacao.js";
 import { botaoMaisAcoes } from "../../../helpers/acoes_registro.js";
 import { criarPainelDetalhe, ligarPreviaGrid } from "../../../helpers/painel_detalhe.js";
@@ -305,6 +306,7 @@ export function iniciarListagemVendas() {
             $("#btnRemover").html(`<i class="fas fa-trash-alt mr-1"></i> Remover${qtd ? ` (${qtd})` : " selecionados"}`);
             $("#btnEtiquetas").html(`<i class="fas fa-tags mr-1"></i> Etiquetas${qtd ? ` (${qtd})` : ""}`);
             $("#btnAtualizarValores").html(`<i class="fas fa-sync-alt mr-1"></i> Atualizar valores${qtd ? ` (${qtd})` : ""}`);
+            $("#btnFaturarSelecionados").html(`<i class="fas fa-file-invoice mr-1"></i> Faturar${qtd ? ` (${qtd})` : ""}`);
         };
 
         // Grid com as colunas escolhidas pelo usuário; recriada quando ele muda as colunas
@@ -415,6 +417,7 @@ export function iniciarListagemVendas() {
             const codigo = $(this).data("codigo");
             const r = registros.get(String(codigo));
             if (acao === "status") alterarStatus(codigo, listaStatus, aposAcao);
+            else if (acao === "faturar") abrirFaturamento(codigo, aposAcao);
             else executarAcao(acao, codigo, c.tela, aposAcao, regras, r ? r.filial : 0);
         });
 
@@ -435,6 +438,29 @@ export function iniciarListagemVendas() {
             if (!ids.length) return toastr["info"]("Marque na grid os registros em aberto para atualizar os custos e valores.");
             if (ids.length > 50) return toastr["warning"]("Atualize até 50 registros de cada vez.");
             abrirAtualizacaoValores(ids, aposAcao);
+        });
+        // Faturar os selecionados numa nota só (etapa 3 do faturamento de saída, 019.16): mesmo cliente, empresa e transação,
+        // até 50; a tela avisa antes o que já se vê na grid e a API confere tudo de novo (422 com a lista)
+        $("#btnFaturarSelecionados").on("click", async function () {
+            if ($(this).is("[data-sem-permissao]")) return;
+            const ids = selecionados().map(Number);
+            if (!ids.length) return toastr["info"]("Marque na grid os pedidos do mesmo cliente para faturar numa nota só (ou use Faturar no menu da linha).");
+            if (ids.length > 50) return toastr["warning"]("Fature até 50 pedidos de cada vez.");
+            const vistos = ids.map((id) => registros.get(String(id))).filter(Boolean);
+            const problemas = [];
+            const naoFaturaveis = vistos.filter((r) => !["AI", "AP", "FP"].includes(r.situacao)).map((r) => r.codigo);
+            if (naoFaturaveis.length) problemas.push(`Só pedidos aprovados ou faturados em parte podem ser faturados: ${naoFaturaveis.join(", ")}.`);
+            const base0 = vistos[0];
+            if (base0) {
+                const outroCliente = vistos.filter((r) => String(r.cliente_codigo) !== String(base0.cliente_codigo)).map((r) => r.codigo);
+                if (outroCliente.length) problemas.push(`Só pedidos do mesmo cliente vão na mesma nota: ${outroCliente.join(", ")} ${outroCliente.length > 1 ? "são de outros clientes" : "é de outro cliente"} (o pedido ${base0.codigo} é de ${escapar(base0.cliente_nome || `cliente ${base0.cliente_codigo}`)}).`);
+                const outraEmpresa = vistos.filter((r) => r.filial && base0.filial && String(r.filial) !== String(base0.filial)).map((r) => r.codigo);
+                if (outraEmpresa.length) problemas.push(`Só pedidos da mesma empresa vão na mesma nota: ${outraEmpresa.join(", ")}.`);
+            }
+            if (problemas.length) {
+                return Swal.fire({ icon: "warning", title: "Estes pedidos não vão na mesma nota", html: `<ul class="text-left mb-0">${problemas.map((x) => `<li>${x}</li>`).join("")}</ul><p class="small text-left mt-3 mb-0">Desmarque os pedidos indicados e clique em Faturar de novo.</p>` });
+            }
+            abrirFaturamento(ids.length === 1 ? ids[0] : ids, () => { tabela.column(0).checkboxes.deselectAll(); aposAcao(); });
         });
         $("#btnRemover").on("click", async function () {
             if ($(this).is("[data-sem-permissao]")) return;

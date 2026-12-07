@@ -169,6 +169,13 @@ $campoBusca = function (string $nome, string $rotulo, $codigo = '', $texto = '',
                                         <select class="form-control" id="serie"></select>
                                     </div>
                                 </div>
+                                <div class="col-12 col-md-4 col-xl-3 d-none" id="campo_numero_nf">
+                                    <div class="form-group">
+                                        <label for="numero_nf" id="rotulo_numero_nf">Número da nota</label>
+                                        <input type="text" class="form-control" id="numero_nf" inputmode="numeric" maxlength="9" autocomplete="off">
+                                        <div class="ajuda" id="ajuda_numero_nf"></div>
+                                    </div>
+                                </div>
 
                                 <div class="col-12 col-md-8 col-xl-6">
                                     <?php $campoBusca('fornecedor', 'Fornecedor', '', '', [

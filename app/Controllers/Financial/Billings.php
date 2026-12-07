@@ -7,8 +7,8 @@ use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
  * Financeiro > Gerenciador de faturamentos: listagem das notas (entrada e saída), visualização com
- * itens, parcelas (aprovação do pagamento), histórico e fotos enviadas pelo aplicativo, e o lançamento
- * da nota de entrada (entry_note). Contrato da API: api/docs/faturamento_app_whatsapp.md.
+ * itens, parcelas (aprovação do pagamento), histórico e fotos enviadas pelo aplicativo, o lançamento
+ * da nota de entrada (entry_note) e a nota de saída manual (exit_note). Contrato da API: api/docs/faturamento_app_whatsapp.md.
  */
 class Billings extends BaseController
 {
@@ -22,6 +22,7 @@ class Billings extends BaseController
     private const PERMISSAO_CONSULTAR = '033.01';   // 033 - Gerenciador de faturamentos > Consultar
     private const PERMISSAO_RELATORIOS = '033.05';  // 033 - Gerenciador de faturamentos > Relatórios
     private const PERMISSAO_NOTA_ENTRADA = '032.01'; // 032 - Entradas > Acessar (lançar a nota e incluir/remover fotos)
+    private const PERMISSAO_NOTA_SAIDA = '031.01';   // 031 - Saídas > Acessar (nota de saída manual)
     private const PERMISSAO_APROVAR = '115.16';     // 115 - Pagamentos > Aprovar pagamento
     private const PERMISSAO_EXCLUIR_SAIDA = '033.04';   // 033 - Gerenciador de faturamentos > Excluir (Saída)
     private const PERMISSAO_EXCLUIR_ENTRADA = '033.09'; // 033 - Gerenciador de faturamentos > Excluir (Entrada)
@@ -104,6 +105,8 @@ class Billings extends BaseController
     public function type_note()
     {
         $this->context['bloqueio_nota_entrada'] = bloqueio_permissao(self::PERMISSAO_NOTA_ENTRADA);
+        $this->context['bloqueio_nota_saida'] = bloqueio_permissao(self::PERMISSAO_NOTA_SAIDA);
+        $this->context['bloqueio_pedidos'] = has_permission('019.03') || has_permission('019.04') ? '' : bloqueio_permissao('019.03');
         return view('financial/billings/type_note', $this->context);
     }
 
@@ -132,24 +135,35 @@ class Billings extends BaseController
         return view('/financial/billings/entry_note', $this->context);
     }
 
-    public function exit_note(){
-        $this->notaAntiga();
-
-        if(session()->get('mobile'))
-            $this->scripts_m[] = '/dist/js/financial/billings/m_exit_note.js';
-        else
-            $this->scripts_m[] = '/dist/js/financial/billings/exit_note.js';
-
-        $this->context['scripts_m'] = $this->scripts_m;
-        $this->context['styles'] = $this->styles;
-        $this->context['scripts'] = $this->scripts;
-        $this->context['estados'] = get_uf();
-        $this->context['baseURI'] = api_url_empresa(true);
-
-        if (session()->get('mobile')) {
-            return view('financial/billings/m_exit_note', $this->context);
+    /**
+     * Nota de saída manual (etapa 2b do faturamento de saída; API POST /faturamentos/saida e /saida/previa, decisões em
+     * api/docs/faturamento_saida/02_nota_saida_manual.md): formulário único, computador e celular. A nota gravada é
+     * consultada, transmitida e excluída no Gerenciador de faturamentos.
+     */
+    public function exit_note()
+    {
+        if ($negado = sem_permissao(self::PERMISSAO_NOTA_SAIDA, 'financial/billings/type_note')) {
+            return $negado;
         }
-        return view('/financial/billings/exit_note', $this->context);
+        $this->scripts_m[] = '/dist/js/financial/billings/exit_note.js';
+        $this->context['pagetitle'] = 'Nota de saída';
+        $this->context['estados'] = get_uf();
+        // Ações que pedem permissão própria: sem ela, o campo/botão continua visível e o clique mostra o aviso
+        $avisos = [
+            'forma' => '031.02', 'vendedor' => '031.03', 'data' => '031.07', 'liberar' => '031.08', 'personalizada' => '031.11',
+            'tabela' => '031.13', 'responsavel' => '031.14', 'custo' => '031.15', 'adicional' => '031.21', 'tributos' => '033.19',
+            'ratear' => '115.21', 'transmitir' => '033.20',
+        ];
+        $atributos = [];
+        foreach ($avisos as $acao => $codigo) {
+            $atributos[] = bloqueio_permissao($codigo, 'data-aviso-' . $acao);
+        }
+        // Vencimentos e valores das parcelas da forma: 031.19 (ou a 031.12, o nome antigo da mesma função)
+        if (!has_permission('031.19') && !has_permission('031.12')) {
+            $atributos[] = bloqueio_permissao('031.19', 'data-aviso-vencimentos');
+        }
+        $this->context['avisos_permissao'] = implode(' ', array_filter($atributos));
+        return $this->tela('financial/billings/exit_note');
     }
 
     // Plugins usados pela digitação da nota (tela antiga, em etapas)

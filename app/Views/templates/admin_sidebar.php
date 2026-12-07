@@ -710,9 +710,9 @@
 						</a>
 					</li>
 					<li class="nav-item">
-						<a href="<?= base_url('general/order_control') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Order_control") ? 'active' : '' ?>">
+						<a <?= has_permission('019.03') || has_permission('019.04') ? '' : bloqueio_permissao('019.03') ?> href="<?= base_url('general/order_control') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Order_control") ? 'active' : '' ?>">
 							<i class="fas fa-shopping-basket nav-icon"></i>
-							<p>Controle de Pedidos</p>
+							<p>Controle de pedidos</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -937,6 +937,12 @@
 				<a <?= bloqueio_permissao('033.01') ?> href="<?= base_url('financial/billings') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Billings") ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-receipt"></i>
 					<p>Faturamentos</p>
+				</a>
+			</li>
+			<li class="nav-item">
+				<a href="<?= base_url('financial/billings/type_note') ?>" class="nav-link">
+					<i class="nav-icon fas fa-file-invoice"></i>
+					<p>Nova nota</p>
 				</a>
 			</li>
 			<li class="nav-item">
@@ -1474,6 +1480,12 @@
 					<p>Faturamentos</p>
 				</a>
 			</li>
+			<li class="nav-item">
+				<a href="<?= base_url('financial/billings/type_note') ?>" class="nav-link">
+					<i class="nav-icon fas fa-file-invoice"></i>
+					<p>Nova nota</p>
+				</a>
+			</li>
 
 		<?php elseif (session()->get('modulo') == 3): // FINANCEIRO 
 		?>	
@@ -1784,9 +1796,15 @@
 						</a>
 					</li>
 					<li class="nav-item">
-						<a href="<?= base_url('financial/payments') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payments") ? 'active' : '' ?>">
+						<a href="<?= base_url('financial/payments') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payments" && $method != 'alteracaoDinamica') ? 'active' : '' ?>">
 							<i class="fas fa-upload nav-icon"></i>
 							<p>Pagamentos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('152.01') ?> href="<?= base_url('financial/payments/alteracao_dinamica') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payments" && $method == 'alteracaoDinamica') ? 'active' : '' ?>">
+							<i class="fas fa-random nav-icon"></i>
+							<p>Alteração dinâmica</p>
 						</a>
 					</li>
 					<li class="nav-item">

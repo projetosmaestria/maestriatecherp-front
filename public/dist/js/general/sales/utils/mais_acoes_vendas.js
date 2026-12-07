@@ -30,6 +30,10 @@ function itensSituacao(r, tela) {
     const itens = [];
     const aberto = r.situacao === "EA";
     const aprovado = ["AI", "AP"].includes(r.situacao);
+    // Faturar (019.16): pedido aprovado ou faturado em parte (contratos têm rotina própria)
+    if (tela === "pedidos" && ["AI", "AP", "FP"].includes(r.situacao) && String(r.tipo) !== "4") {
+        itens.push(itemAcao("faturar", "faturar", "fa-file-invoice", "Faturar", r, "text-primary font-weight-bold"));
+    }
     if (aberto) {
         const aviso = avisoPermissao("alterar");
         itens.push(`<a class="dropdown-item" ${aviso ? `href="#" data-sem-permissao="${escapar(aviso)}"` : `href="${base()}/sales/details/${r.codigo}"`}><i class="fas fa-pen fa-fw mr-2"></i>Editar</a>`);

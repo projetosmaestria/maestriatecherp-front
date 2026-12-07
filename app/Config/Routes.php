@@ -461,6 +461,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('nbs_items/edit/(:num)', 'Nbs_items::edit/$1');
         $routes->get('nbs_items/view/(:num)', 'Nbs_items::view/$1');
         $routes->get('nbs_items/exportar/(:alpha)', 'Nbs_items::exportar/$1');
+        // Vendas > Controle de pedidos (quadro e lista com a etapa da entrega)
+        $routes->get('order_control', 'Order_control::index');
+        $routes->get('order_control/exportar/(:alpha)', 'Order_control::exportar/$1');
         $routes->get('order_lots', 'Order_lots::index');
         $routes->get('order_lots/create', 'Order_lots::create');
         $routes->get('order_lots/edit/(:num)', 'Order_lots::edit/$1');
@@ -838,6 +841,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('payments/edit/(:num)', 'Payments::edit/$1');
         $routes->get('payments/view/(:num)', 'Payments::view/$1');
         $routes->get('payments/exportar/(:alpha)', 'Payments::exportar/$1');
+        // Pagamentos > Alteração dinâmica (152): a listagem com o painel da alteração aberto
+        $routes->get('payments/alteracao_dinamica', 'Payments::alteracaoDinamica');
 
         // Pagamentos por remessa (1024): CNAB 240 a pagar (Sicredi); remessas, títulos, retorno e convênios na API (/pagamento_remessa)
         $routes->get('payment_remittance', 'Payment_remittance::index');

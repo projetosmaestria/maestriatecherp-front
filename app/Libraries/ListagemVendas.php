@@ -466,8 +466,9 @@ class ListagemVendas
     /**
      * Linhas da exportação pelas colunas escolhidas na grid (catálogo em GET /grid_preferencia/vendas_<tela>).
      * "Nº / data" sai como Número + Data e "Cliente" como Cliente + CPF/CNPJ. Vazio se o catálogo não carregar.
+     * Também usada por Vendas > Controle de pedidos (tela controle_pedidos: etapa, notas e prazo da entrega).
      */
-    private static function linhasDasColunas($curl, string $tela, array $chaves, array $registros, ?array &$colunasTexto): array
+    public static function linhasDasColunas($curl, string $tela, array $chaves, array $registros, ?array &$colunasTexto): array
     {
         $colunasTexto = [];
         $resposta = $curl->request('GET', 'grid_preferencia/vendas_' . $tela, ['http_errors' => false]);
@@ -489,7 +490,7 @@ class ListagemVendas
             switch ($c->tipo) {
                 case 'numero_venda':
                     $saida[] = ['Número', fn($r) => $r->codigo, false];
-                    $saida[] = ['Data', fn($r) => self::data($tela === 'pedidos' && !empty($r->data_pedido) ? $r->data_pedido : ($r->data_cadastro ?? null)), false];
+                    $saida[] = ['Data', fn($r) => self::data(in_array($tela, ['pedidos', 'controle_pedidos'], true) && !empty($r->data_pedido) ? $r->data_pedido : ($r->data_cadastro ?? null)), false];
                     break;
                 case 'vigencia':
                     $saida[] = ['Início da vigência', fn($r) => self::data($r->inicio_vigencia ?? null), false];
@@ -513,6 +514,15 @@ class ListagemVendas
                     break;
                 case 'situacao':
                     $saida[] = [$c->rotulo, fn($r) => self::NOMES_SITUACAO[$r->situacao][0] ?? $r->situacao, false];
+                    break;
+                case 'etapa':
+                    $saida[] = [$c->rotulo, fn($r) => $r->etapa_nome ?? '', false];
+                    break;
+                case 'notas':
+                    $saida[] = [$c->rotulo, fn($r) => $r->notas ?? '', true];
+                    break;
+                case 'prazo':
+                    $saida[] = ['Previsão de entrega', fn($r) => self::data($r->previsao ?? null), false];
                     break;
                 case 'telefone':
                     $saida[] = [$c->rotulo, fn($r) => self::telefone($r), true];
@@ -567,12 +577,12 @@ class ListagemVendas
         return implode(' · ', $partes);
     }
 
-    private static function nomeCliente($r): string
+    public static function nomeCliente($r): string
     {
         return trim((string) ($r->cliente_nome ?? '')) ?: 'Cliente ' . ($r->cliente_codigo ?? '');
     }
 
-    private static function subtituloCliente($r): string
+    public static function subtituloCliente($r): string
     {
         $apelido = trim((string) ($r->cliente_apelido ?? ''));
         $nome = mb_strtolower(self::nomeCliente($r));
@@ -584,7 +594,7 @@ class ListagemVendas
     }
 
     // Telefones de preenchimento do desktop ficam em branco
-    private static function telefone($r): string
+    public static function telefone($r): string
     {
         foreach ([$r->cliente_celular ?? '', $r->cliente_telefone ?? ''] as $fone) {
             $digitos = preg_replace('/\D/', '', (string) $fone);
@@ -593,12 +603,12 @@ class ListagemVendas
         return '';
     }
 
-    private static function moeda($valor): string
+    public static function moeda($valor): string
     {
         return 'R$ ' . number_format((float) $valor, 2, ',', '.');
     }
 
-    private static function data($data): string
+    public static function data($data): string
     {
         return $data && strtotime($data) > 0 && substr($data, 0, 4) !== '0000' ? date('d/m/Y', strtotime($data)) : '';
     }

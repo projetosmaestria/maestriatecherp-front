@@ -822,9 +822,34 @@ if (!function_exists('permissoes_grupos')) {
             ],
             '007' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Veículos &gt; 007 - Marcas', 'objeto' => 'marcas de veículos'],
             '008' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Veículos &gt; 008 - Modelos', 'objeto' => 'modelos de veículos'],
+            // Nota de saída manual (Financeiro > Faturamentos > Nota de saída); nomes do PERMISSOES.xml do desktop
             '031' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; 031 - Saídas',
-                'funcoes' => ['01' => ['emitir notas de saída', 'Acessar']],
+                'funcoes' => [
+                    '01' => ['emitir notas de saída', 'Acessar'],
+                    '02' => ['trocar a forma de pagamento da nota de saída', 'Alterar Forma de pagamento'],
+                    '03' => ['trocar o vendedor da nota de saída', 'Alterar Vendedor'],
+                    '04' => ['alterar o produto em transação com integração obrigatória', 'Alterar produto (somente para Trans. com Integr. Obrigatória)'],
+                    '05' => ['alterar o serviço em transação com integração obrigatória', 'Alterar serviço (somente para Trans. com Integr. Obrigatória)'],
+                    '06' => ['faturar com preço abaixo do mínimo', 'Preço abaixo do mínimo'],
+                    '07' => ['alterar a data de emissão da nota de saída', 'Alterar Data de Emissão'],
+                    '08' => ['liberar a venda bloqueada do cliente na nota de saída', 'Liberar venda'],
+                    '09' => ['distribuir quantidades na nota de saída', 'Distribuição de quantidades'],
+                    '10' => ['distribuir valores na nota de saída', 'Distribuição de valores'],
+                    '11' => ['usar forma de pagamento personalizada (parcelas digitadas)', 'Usar Forma de Pgto. Personalizada'],
+                    '12' => ['alterar os vencimentos das parcelas da forma de pagamento', 'Alterar vencim. das parc. (Formas de Pgto. Não Personal.)'],
+                    '13' => ['trocar a tabela de preços na nota de saída', 'Alterar Tabela de Preços'],
+                    '14' => ['informar o responsável financeiro (cliente/fornecedor do financeiro)', 'Alterar Cliente/Fornecedor (Financeiro)'],
+                    '15' => ['alterar o custo dos produtos e serviços da nota de saída', 'Alterar Custos do Produto/Serviço do Faturamento'],
+                    '16' => ['escolher se atualiza os valores unitários pela forma de pagamento', 'Atualização de Valores Unit. opcional (Forma de Pagamento)'],
+                    '17' => ['alterar o total do produto na nota de saída', 'Permite alterar total do produto'],
+                    '18' => ['alterar o tipo de recebimento das parcelas', 'Alterar tipo de recebimento (Clientes > Integridades)'],
+                    '19' => ['alterar os vencimentos e valores das parcelas da forma de pagamento', 'Alterar vencim. das parc. (Formas de Pgto. Não Personal.)'],
+                    '20' => ['alterar o peso das caixas (separação por caixas)', 'Alterar peso caixas (Somente se separado por caixas)'],
+                    '21' => ['informar o adicional financeiro', 'Alterar o campo Adicional Financeiro'],
+                    '22' => ['faturar com valor abaixo do custo', 'Permitir venda abaixo do custo'],
+                    '23' => ['referenciar pedidos de outras empresas', 'Selecionar Pedidos de Outras Filiais (Referenciar Pedidos)'],
+                ],
             ],
             '032' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; 032 - Entradas',
@@ -835,7 +860,9 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; 033 - Gerenciador de faturamentos',
                 'objeto' => 'faturamentos',
                 'funcoes' => [
+                    '03' => ['cancelar faturamentos de saída', 'Cancelar (Saída)'],
                     '04' => ['excluir faturamentos de saída', 'Excluir (Saída)'],
+                    '08' => ['cancelar faturamentos de entrada', 'Cancelar (Entrada)'],
                     '05' => ['emitir relatórios de faturamentos', 'Relatórios'],
                     '09' => ['excluir faturamentos de entrada', 'Excluir (Entrada)'],
                     '20' => ['transmitir, baixar o XML ou enviar por e-mail a nota fiscal eletrônica (NF-e)', 'Nota Fiscal Eletrônica (NF-e)'],
@@ -1023,6 +1050,7 @@ if (!function_exists('permissoes_grupos')) {
                     '36' => ['usar outra tabela de preços no item do orçamento', 'Alterar Tabela de Preços'],
                     '61' => ['alterar o valor unitário do produto no orçamento', 'Alterar Valor Unitário do Produto'],
                     '11' => ['aprovar orçamentos e ordens de serviço (transformar em pedido)', 'Finalizar'],
+                    '21' => ['liberar a venda para cliente bloqueado (crédito, atraso ou bloqueio manual)', 'Liberar venda'],
                     '53' => ['alterar o status de orçamentos, ordens de serviço e pedidos', 'Alterar status do orçamento'],
                     '27' => ['imprimir etiquetas de pedidos e das caixas da separação', 'Etiquetas'],
                     // Contratos (Vendas > Contratos)
@@ -1078,6 +1106,7 @@ if (!function_exists('permissoes_grupos')) {
                     '08' => ['imprimir ou enviar por e-mail pedidos de venda', 'Visualizar'],
                     '18' => ['separar produtos de pedidos', 'Separar produtos'],
                     '12' => ['baixar pedidos de venda', 'Baixar'],
+                    '16' => ['faturar pedidos de venda', 'Faturar'],
                     '15' => ['consultar as observações de pedidos', 'Consultar observações'],
                     '21' => ['incluir observações em pedidos', 'Inserir observações'],
                     '22' => ['excluir observações de pedidos', 'Excluir observações'],
@@ -1527,6 +1556,29 @@ if (!function_exists('permissoes_grupos')) {
                 'funcoes' => [
                     '01' => ['usar a alteração dinâmica dos recebimentos', 'Acessar'],
                     '02' => ['alterar o vendedor de títulos de nota fiscal na alteração dinâmica', 'Alterar vendedor de títulos de nota fiscal'],
+                ],
+            ],
+            // Financeiro > Pagamentos: títulos gerados por faturamento (desktop PERMISSOES.xml, item 143; .03/.04/.05 conferidas na alteração dinâmica)
+            '143' => [
+                'caminho' => 'Aba Financeiro &gt; Pagamentos &gt; Lançamentos/baixas &gt; 143 - Provenientes de faturamento',
+                'funcoes' => [
+                    '01' => ['alterar o documento de títulos a pagar gerados por faturamento', 'Alterar Documento'],
+                    '02' => ['alterar a competência de títulos a pagar gerados por faturamento', 'Alterar Competência'],
+                    '03' => ['alterar o vencimento de títulos a pagar gerados por faturamento', 'Alterar Vencimento'],
+                    '04' => ['alterar o plano financeiro de títulos a pagar gerados por faturamento', 'Alterar Plano de contas'],
+                    '05' => ['alterar o tipo de pagamento de títulos a pagar gerados por faturamento', 'Alterar Tipo de Pagamento'],
+                    '06' => ['alterar o histórico de títulos a pagar gerados por faturamento', 'Alterar Histórico'],
+                    '07' => ['ver os títulos a pagar gerados por faturamento', 'Visualizar'],
+                    '08' => ['alterar o índice de moeda e o valor convertido de títulos a pagar gerados por faturamento', 'Alterar Índice de Moeda/Valor Convertido'],
+                    '09' => ['excluir somente o pagamento de títulos gerados por faturamento', 'Excluir somente o pagamento'],
+                ],
+            ],
+            // Financeiro > Pagamentos > Alteração dinâmica (desktop AlteraTipoRecPag.pas com Tag 1)
+            '152' => [
+                'caminho' => 'Aba Financeiro &gt; Pagamentos &gt; 152 - Alterar tipos de pagamento',
+                'objeto' => 'a alteração dinâmica dos pagamentos',
+                'funcoes' => [
+                    '01' => ['usar a alteração dinâmica dos pagamentos', 'Acessar'],
                 ],
             ],
             // Financeiro > Movimento de contas > Fluxo de caixa e CRM e BI > Financeiro > Fluxo de caixa realizado
