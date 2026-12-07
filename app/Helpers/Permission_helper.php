@@ -157,6 +157,19 @@ if (!function_exists('permissoes_grupos')) {
             ];
         };
 
+        // Cadastros do CRM no desktop (Aba CRM > Cadastro): .01 Visualizar, .02 Inserir, .03 Alterar, .04 Excluir, .05 Filtrar
+        $cadastroCrm = function (string $item, string $objeto) {
+            return [
+                'caminho' => 'Aba CRM &gt; Cadastro &gt; ' . $item,
+                'objeto' => $objeto,
+                'funcoes' => [
+                    '01' => ['consultar ' . $objeto, 'Visualizar'],
+                    '02' => ['cadastrar ' . $objeto, 'Inserir'],
+                    '05' => ['filtrar ' . $objeto, 'Filtrar'],
+                ],
+            ];
+        };
+
         return [
             '001' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Clientes &gt; 001 - Cadastro',
@@ -580,6 +593,10 @@ if (!function_exists('permissoes_grupos')) {
                 'funcoes' => ['01' => ['consultar e exportar detalhamentos GNRe', 'Consulta']],
             ],
             '1004' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 1004 - Status', 'objeto' => 'status'],
+            // CRM e BI > Cadastros do CRM
+            '195' => $cadastroCrm('195 - Lista de Eventos', 'eventos do CRM'),
+            '196' => $cadastroCrm('196 - Lista de Campanhas', 'campanhas do CRM'),
+            '197' => $cadastroCrm('197 - Lista de Mídias', 'mídias do CRM'),
             // A 488 só tem "Acessar": libera ver e gravar a matriz, como no desktop
             '488' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 488 - Parâmetros de Status de Ordem de Serviço',
@@ -758,6 +775,7 @@ if (!function_exists('permissoes_grupos')) {
                     '08' => ['ver os detalhes da baixa', 'Detalhes'],
                     '09' => ['ver a origem do lançamento', 'Origem'],
                     '10' => ['alterar a data da conciliação', 'Altera data da Conciliação'],
+                    '11' => ['fazer lançamentos em data diferente de hoje', 'Altera data da Conciliação/Lançamento ao incluir'],
                     '12' => ['conciliar ou desconciliar em meses anteriores ao atual', 'Permitir conciliação em meses anteriores ao atual'],
                     '13' => ['alterar o documento do título do lançamento', 'Alterar Documento'],
                 ],
@@ -835,10 +853,10 @@ if (!function_exists('permissoes_grupos')) {
                     '15' => ['alterar o CFOP dos produtos do faturamento', 'Alterar CFOP do item do Faturamento'],
                     '16' => ['alterar o custo dos itens e o CFOP dos serviços do faturamento', 'Alterar Custos do Produto/Serviço do Faturamento'],
                     '18' => ['imprimir a declaração de isenção de CSLL e PIS/Pasep', 'Imprimir Declaração (CSLL e PIS/Pasep)'],
-                    '19' => ['ver os tributos do faturamento', 'Alterar tributos do Faturamento'],
+                    '19' => ['alterar os tributos do faturamento (digitar CST e alíquotas)', 'Alterar tributos do Faturamento'],
                     '22' => ['ver o total de registros', 'Totalizar Registros'],
                     '23' => ['ver a soma dos valores', 'Totalizar Valores'],
-                    '35' => ['ver os tributos do faturamento espelho', 'Alterar Tributos do Faturamento ESPELHO'],
+                    '35' => ['alterar os tributos do faturamento espelho', 'Alterar Tributos do Faturamento ESPELHO'],
                     '36' => ['ver os faturamentos de todas as transações', 'Acessar Todas Transações'],
                     '42' => ['alterar a data de emissão do faturamento', 'Alterar a Data de emissão do Faturamento'],
                     '44' => ['atualizar os impostos do faturamento pelo XML', 'Atualizar Impostos via XML'],
@@ -1237,6 +1255,12 @@ if (!function_exists('permissoes_grupos')) {
                     '03' => ['consultar os lotes e séries', 'Distribuição do estoque deste produto nas(os) Séries/Lotes'],
                 ],
             ],
+            // Compras > Estoque > Planilha do estoque geral (desktop VENDAS/RelEstoqueGeral.pas)
+            '061' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; Relatórios &gt; 061 - Planilha do estoque geral',
+                'objeto' => 'a planilha do estoque geral',
+                'funcoes' => ['01' => ['consultar e exportar a planilha do estoque geral', 'Acessar']],
+            ],
             '059' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; Relatórios &gt; 059 - Movimentação de produtos/séries/lotes',
                 'funcoes' => ['01' => ['exportar os lotes e séries', 'Acessar']],
@@ -1354,6 +1378,17 @@ if (!function_exists('permissoes_grupos')) {
                     '05' => ['estornar depósitos de cheques', 'Estornar'],
                     '06' => ['excluir depósitos de cheques', 'Excluir'],
                     '07' => ['emitir relatórios e exportar os depósitos de cheques', 'Imprimir'],
+                ],
+            ],
+            '168' => [
+                'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 168 - Cenários',
+                'objeto' => 'cenários',
+                'funcoes' => [
+                    '01' => ['consultar os cenários', 'Consultar'],
+                    '02' => ['cadastrar cenários', 'Novo'],
+                    '03' => ['alterar cenários e lançar a previsão', 'Alterar'],
+                    '04' => ['excluir cenários', 'Excluir'],
+                    '05' => ['emitir relatórios e exportar os cenários', 'Relatórios'],
                 ],
             ],
             '117' => [

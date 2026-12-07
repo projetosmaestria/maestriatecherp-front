@@ -5,7 +5,10 @@
 <div class="content-header">
     <div class="container-fluid">
         <div class="tela-cabecalho">
-            <h1>Caixas / carrinhos</h1>
+            <div class="tn-titulo">
+                <h1>Caixas / carrinhos</h1>
+                <p>Caixas e carrinhos lidos pelo aplicativo na separação de pedidos, com a situação e quem está usando cada um.</p>
+            </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-cadastro-de-caixas-e-carrinhos', 'o cadastro de caixas e carrinhos') ?>
                 <button type="button" class="btn btn-outline-danger" <?= $permissoes['pode_excluir'] ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao('1001.04') ?>>
@@ -30,9 +33,9 @@
     </div>
 </div>
 
-<div class="content tela" <?= bloqueio_permissao('1001.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('1001.07', 'data-aviso-liberar') ?> data-pode-excluir="<?= $permissoes['pode_excluir'] ? 1 : 0 ?>">
+<div class="content tela" <?= bloqueio_permissao('1001.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('1001.07', 'data-aviso-liberar') ?> <?= bloqueio_permissao('1001.06', 'data-aviso-historico') ?> data-pode-excluir="<?= $permissoes['pode_excluir'] ? 1 : 0 ?>">
     <div class="container-fluid">
-        <div class="card">
+        <div class="card tn-card-filtros">
             <div class="card-body pb-2">
                 <form id="filtros-caixas" class="tela-filtros" onsubmit="return false" role="search">
                     <div class="form-group filtro-largo">
@@ -67,13 +70,30 @@
                     </div>
                     <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
                     <div class="form-group filtro-botoes">
-                        <button type="button" id="btnLimparFiltros" class="btn btn-light border" title="Limpar filtros">
+                        <div class="btn-group">
+                            <button type="button" id="btnFiltroAvancado" class="btn btn-outline-primary" aria-expanded="false" aria-controls="painel_filtro_avancado"
+                                title="Combine condições com qualquer campo do caixa/carrinho, inclusive os que não aparecem na grid">
+                                <i class="fas fa-sliders-h mr-1"></i> Filtro avançado <span class="badge badge-primary fa-qtd d-none"></span>
+                            </button>
+                            <button type="button" class="btn btn-outline-primary dropdown-toggle dropdown-toggle-split" data-toggle="dropdown" aria-expanded="false" title="Filtros salvos e prontos">
+                                <span class="sr-only">Filtros salvos</span>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-right" id="menu_filtros_salvos"></div>
+                        </div>
+                        <button type="button" id="btnColunasGrid" class="btn btn-outline-secondary" title="Escolher as colunas da grid (vale só para você)">
+                            <i class="fas fa-columns mr-1"></i> Colunas
+                        </button>
+                        <button type="button" id="btnLimparFiltros" class="btn btn-light border" title="Limpar todos os filtros">
                             <i class="fas fa-eraser mr-1"></i> Limpar
                         </button>
                     </div>
                 </form>
+                <div id="painel_filtro_avancado" class="filtro-avancado"></div>
+                <div id="etiquetas_filtro_avancado" class="fa-etiquetas d-none"></div>
             </div>
-            <div class="card-body pt-0">
+        </div>
+        <div class="card tn-card-grid">
+            <div class="card-body">
                 <div id="datatable-list-boxes"></div>
             </div>
         </div>
@@ -84,7 +104,7 @@
     <?= $this->section('delete_content') ?>
     <div class="row col-sm-12">
         <p class="mb-2">Inativar o(s) caixa(s)/carrinho(s) selecionado(s)?</p>
-        <p class="text-muted small mb-0">O cadastro e o histórico de uso são mantidos; caixas em uso ou aguardando conferência não podem ser inativados.</p>
+        <p class="text-muted small mb-0">O cadastro e o histórico de uso são mantidos; caixas em uso ou aguardando conferência não podem ser inativados (nesse caso nenhum dos selecionados é inativado).</p>
     </div>
     <?= $this->endSection() ?>
     <?= $this->include('includes/modals/delete') ?>

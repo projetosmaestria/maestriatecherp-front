@@ -70,7 +70,9 @@ export function itensBoletoBanco(t) {
     const motivoRegistrado = b ? `O boleto está "${(SITUACOES_BANCO[sit] || [sit])[0].toLowerCase()}": só boleto ${cnab ? "na fila, em remessa ou registrado" : "registrado"} e em aberto no banco pode ser alterado ou baixado.` : semBoleto;
     const segundaVia = cnab
         ? { indisponivel: "Na cobrança por arquivo de remessa o banco não emite a 2ª via: use a 2ª via normal do boleto (imprimir o boleto), que tem a mesma linha digitável." }
-        : so(["REGISTRADO", "LIQUIDADO"].includes(sit), b ? "O banco só emite a 2ª via de boleto registrado." : semBoleto);
+        : b && b.pdf_banco === false
+            ? { indisponivel: `A API ${({ 133: "da Cresol", 341: "do Itaú" })[b.banco] || "deste banco"} não emite o PDF do boleto: use a 2ª via normal do boleto (imprimir o boleto), que tem a mesma linha digitável.` }
+            : so(["REGISTRADO", "LIQUIDADO"].includes(sit), b ? "O banco só emite a 2ª via de boleto registrado." : semBoleto);
     return [
         ["registrar-banco", "fa-university", sit === "REJEITADO" || sit === "BAIXADO" ? "Registrar de novo no banco" : "Registrar no banco", registrar],
         ["historico-banco", "fa-history", "Histórico no banco", so(!!b, `${semBoleto} O histórico aparece depois do primeiro envio ao banco.`)],

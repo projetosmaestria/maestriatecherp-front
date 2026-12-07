@@ -1,11 +1,13 @@
 import { criarPainelDetalhe } from "../../../helpers/painel_detalhe.js";
 import { escapar, moeda, dataBr, tabela } from "../../../helpers/acoes_registro.js";
+import { avisoPermissao } from "../../../helpers/permissao.js";
 import { seloAceite, quantidadeComSinal, valorComSinal, saldoFormatado, qtd } from "./listagem.js";
 
 /*
  * Prévia do lançamento de sucata (GET /controle_sucata/:id), com as abas do desktop: itens (produto e sucata),
- * faturamento, notas referenciadas, parcelas no financeiro e observação. No rodapé, as ações que o lançamento e o
- * usuário permitem (data-acao-lancamento, tratadas na tela).
+ * faturamento, notas referenciadas, parcelas no financeiro e observação. No rodapé, as ações que o lançamento permite
+ * (data-acao-lancamento, tratadas na tela); sem a permissão o botão continua lá e o clique mostra o aviso
+ * (data-aviso-* da .tela, gravado pela view).
  */
 
 const linha = (rotulo, valor) => (valor === "" || valor === null || valor === undefined ? "" : `<div class="pd-linha"><span>${rotulo}</span><span>${valor}</span></div>`);
@@ -25,18 +27,22 @@ const titulos = (d) => (d.titulos.length ? tabela([["Conta"], ["Parcela"], ["Ven
     <td>${escapar(x.parcela || "")}</td><td>${dataBr(x.vencimento)}</td><td class="text-right">${moeda(x.valor)}</td>
     <td>${x.baixado ? `Baixado em ${dataBr(x.data_pagamento)}` : "Em aberto"}</td></tr>`), "").replace("<table", '<table class="tabela-itens"') : "");
 
+// [ação, aviso da permissão (data-aviso-<aviso> da .tela), ícone, texto]
 const BOTOES = [
     ["alterar", "alterar", "fa-pen", "Alterar"], ["excluir", "excluir", "fa-trash-alt", "Excluir"],
-    ["alterar_vencimento", "alterar_vencimento", "fa-calendar-alt", "Alterar vencimento"],
+    ["alterar_vencimento", "vencimento", "fa-calendar-alt", "Alterar vencimento"],
     ["aceitar", "aceitar", "fa-check", "Aceitar"], ["estornar_aceite", "aceitar", "fa-undo", "Estornar aceite"],
 ];
 
-const rodape = (l, pode) => BOTOES.filter(([acao, permissao]) => l.acoes[acao] && pode[permissao])
-    .map(([acao, , icone, texto], i) => `<button type="button" class="btn ${i === 0 ? "btn-primary" : "btn-light border"}" data-acao-lancamento="${acao}" data-codigo="${l.id}">
-        <i class="fas ${icone} mr-1"></i>${texto}</button>`).join("");
+const rodape = (l) => BOTOES.filter(([acao]) => l.acoes[acao])
+    .map(([acao, aviso, icone, texto], i) => {
+        const bloqueio = avisoPermissao(aviso);
+        return `<button type="button" class="btn ${i === 0 ? "btn-primary" : "btn-light border"}" data-acao-lancamento="${acao}" data-codigo="${l.id}"
+            ${bloqueio ? `data-sem-permissao="${escapar(bloqueio)}"` : ""}><i class="fas ${icone} mr-1"></i>${texto}</button>`;
+    }).join("");
 
-/** pode() devolve as permissões da tela; consultar(endpoint) → { ok, status, dados, mensagem }. */
-export function criarPrevia({ pode, consultar }) {
+/** consultar(endpoint) → { ok, status, dados, mensagem }. */
+export function criarPrevia({ consultar }) {
     return criarPainelDetalhe({
         chave: "controle_sucata",
         carregar: async (id) => {
@@ -68,7 +74,7 @@ export function criarPrevia({ pode, consultar }) {
                     bloco("Financeiro (contas a pagar/receber)", titulos(d)),
                     bloco("Observação", l.observacao ? `<div class="small" style="white-space:pre-line">${escapar(l.observacao)}</div>` : ""),
                 ].join(""),
-                rodape: rodape(l, pode()),
+                rodape: rodape(l),
             };
         },
     });

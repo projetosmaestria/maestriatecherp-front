@@ -5,6 +5,7 @@ import { consultarApi } from "../../helpers/api/consulta.js";
 import { avisarErroApi } from "../../helpers/api/requisicao.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
+import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 import { ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
 import { abrirBusca } from "../../helpers/modal_busca.js";
 import { itemColaborador, textoColaborador } from "../../helpers/buscas/colaborador.js";
@@ -14,21 +15,25 @@ import { escapar, moeda } from "../../helpers/acoes_registro.js";
 /*
  * Venda e Faturamento > Vendas > Controle de Sucata (TFrmConsultaControleSucata do desktop): extrato da sucata por
  * cliente com o saldo anterior e o saldo corrido em quantidade, os filtros do desktop, a prévia com os itens, as notas e
- * o financeiro, o lançamento direto, a alteração de vencimento e o aceite em lote. Permissões 718 (e 464.10).
+ * o financeiro, o lançamento direto, a alteração de vencimento e o aceite em lote, o filtro avançado e os filtros
+ * salvos. Permissões 718 (e 464.10): sem elas os botões continuam visíveis e o clique mostra o aviso (data-aviso-* da
+ * .tela e bloqueio_permissao na view); a API confere de novo.
  */
 
 const CHAVE_FILTROS = "controle_sucata_filtros";
+const CHAVE_AVANCADO = "controle_sucata_filtro_avancado";
 const FAIXAS = ["valor_entrada", "valor_saida", "qtd_entrada", "qtd_saida"];
+let filtroAvancado = null;
 let tela = { empresas: [], tipos_documento: {}, movimentos: {}, aceites: {}, datas: {}, usuario: {}, pode: {}, cotacao: null };
 
 const p2 = (n) => String(n).padStart(2, "0");
 const isoLocal = (d) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
 const dataBr = (iso) => (iso ? iso.split("-").reverse().join("/") : "");
 const periodoPadrao = () => { const h = new Date(); return { de: isoLocal(new Date(h.getFullYear(), h.getMonth(), 1)), ate: isoLocal(h) }; };
-const lerSalvo = () => { try { return JSON.parse(sessionStorage.getItem(CHAVE_FILTROS) || "null") || {}; } catch (e) { return {}; } };
+const lerSalvo = (chave = CHAVE_FILTROS) => { try { return JSON.parse(sessionStorage.getItem(chave) || "null") || {}; } catch (e) { return {}; } };
 const marcados = (sel) => $(`${sel} input:checked`).map((i, el) => el.value).get();
 
-function lerFiltros() {
+function lerFiltros({ comAvancado = true } = {}) {
     const f = {
         cliente: $("#filtro_cliente").val(), vendedor: $("#filtro_vendedor").val(), empresa: $("#filtro_empresa").val(), data: $("#filtro_data").val(),
         de: $("#filtro_de").val(), ate: $("#filtro_ate").val(), aceite: $("#filtro_aceite").val(), texto: $("#filtro_texto").val().trim(),
@@ -36,10 +41,15 @@ function lerFiltros() {
         numero_faturamento: $("#filtro_numero_faturamento").val().trim(),
     };
     FAIXAS.forEach((c) => { f[`${c}_de`] = $(`#filtro_${c}_de`).val().trim(); f[`${c}_ate`] = $(`#filtro_${c}_ate`).val().trim(); });
+    const avancado = comAvancado && filtroAvancado && filtroAvancado.definicao();
+    if (avancado) f.avancado = JSON.stringify(avancado);
     return f;
 }
 function guardarFiltros() {
-    try { sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify({ ...lerFiltros(), cliente_texto: $("#filtro_cliente_texto").val(), vendedor_texto: $("#filtro_vendedor_texto").val() })); } catch (e) { /* armazenamento indisponível */ }
+    try {
+        sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify({ ...lerFiltros({ comAvancado: false }), cliente_texto: $("#filtro_cliente_texto").val(), vendedor_texto: $("#filtro_vendedor_texto").val() }));
+        sessionStorage.setItem(CHAVE_AVANCADO, JSON.stringify(filtroAvancado ? filtroAvancado.estado() : null));
+    } catch (e) { /* armazenamento indisponível */ }
 }
 function contarMaisFiltros() {
     const f = lerFiltros();
@@ -80,10 +90,9 @@ function montarOpcoes(salvo) {
         $("#filtro_vendedor").val(salvo.vendedor || "");
         $("#filtro_vendedor_texto").val(salvo.vendedor ? salvo.vendedor_texto || salvo.vendedor : "");
     } else {
-        // Sem a 464.10 o vendedor é o próprio usuário, como o filtro do desktop
+        // Sem a 464.10 o vendedor é o próprio usuário, como o filtro do desktop (os botões mostram o aviso da permissão)
         $("#filtro_vendedor").val(tela.usuario.codigo);
         $("#filtro_vendedor_texto").val(`${tela.usuario.codigo} - ${tela.usuario.apelido || ""}`);
-        $("#btnBuscarVendedor, #btnTodosVendedores").addClass("d-none");
     }
     $("#cotacao_atual").text(tela.cotacao ? `Cotação de ${dataBr(tela.cotacao.data)}: ${moeda(tela.cotacao.valor)}` : "Sem cotação de sucata cadastrada");
     contarMaisFiltros();
@@ -112,38 +121,52 @@ function escolherVendedor(aoEscolher, { para = "" } = {}) {
 const escolherCliente = (aoEscolher) => buscarCliente({ aoSelecionar: (r) => aoEscolher({ codigo: r.codigo, texto: textoCliente(r) }) });
 
 $(async function () {
-    const [opcoes, colunasGrid] = await Promise.all([consultarApi("/controle_sucata/filtros"), carregarColunasGrid("controle_sucata")]);
+    let tabela = null;
+    const recarregar = () => { guardarFiltros(); contarMaisFiltros(); if (tabela) tabela.ajax.reload(null, false); };
+    filtroAvancado = criarFiltroAvancado({
+        tela: "controle_sucata",
+        catalogo: "/controle_sucata/filtros",
+        nomeSingular: "lançamento",
+        nomePlural: "lançamentos",
+        painel: "#painel_filtro_avancado",
+        botao: "#btnFiltroAvancado",
+        menuSalvos: "#menu_filtros_salvos",
+        etiquetas: "#etiquetas_filtro_avancado",
+        contar: (definicao) => consultarApi("/controle_sucata/", { ...lerFiltros({ comAvancado: false }), avancado: JSON.stringify(definicao), somente_total: 1 })
+            .then((r) => (r.ok && r.dados && r.dados.total !== undefined ? Number(r.dados.total) : null)),
+        aoAplicar: recarregar,
+    });
+    const [opcoes, colunasGrid] = await Promise.all([
+        consultarApi("/controle_sucata/filtros"), carregarColunasGrid("controle_sucata"), filtroAvancado.restaurar(lerSalvo(CHAVE_AVANCADO)),
+    ]);
     if (!opcoes.ok) { avisarErroApi(opcoes, "Controle de Sucata"); return; }
     tela = { ...tela, ...opcoes.dados.tela };
-    const pode = tela.pode;
     montarOpcoes(lerSalvo());
-    $("#btnNovo").toggleClass("d-none", !pode.novo);
-    const selecionavel = !!pode.aceitar;
+    // Caixa de seleção sempre na 1ª coluna (o aceite em lote sem a 718.08 mostra o aviso da permissão)
+    const selecionavel = true;
 
-    let tabela = null;
-    const selecionados = () => (tabela && selecionavel ? tabela.column(0).checkboxes.selected().toArray().map(Number) : []);
+    const selecionados = () => (tabela ? tabela.column(0).checkboxes.selected().toArray().map(Number) : []);
     const atualizarSelecao = () => {
         const sel = selecionados();
         $("#barra_selecao").toggleClass("d-none", !sel.length).toggleClass("d-flex", !!sel.length);
         $("#resumo_selecao").text(`${sel.length} lançamento${sel.length === 1 ? "" : "s"} marcado${sel.length === 1 ? "" : "s"}`);
     };
-    const recarregar = () => { guardarFiltros(); contarMaisFiltros(); if (tabela) tabela.ajax.reload(null, false); };
     const montarGrid = () => {
         if (tabela) tabela.destroy();
         ({ tabela } = criarListagem({
             getFiltros: lerFiltros, modoData: () => $("#filtro_data").val(), selecionavel, colunas: colunasEscolhidas(colunasGrid), consultar: consultarApi,
             aoCarregar: (r) => { mostrarResumo(r); atualizarSelecao(); }, aoFalhar: (r) => { $("#resumo_filtros").text(""); avisarErroApi(r, "Controle de Sucata"); },
         }));
-        if (selecionavel) tabela.on("select deselect draw", atualizarSelecao);
+        tabela.on("select deselect draw", atualizarSelecao);
     };
     montarGrid();
     $("#grid-lista").on("change", "#datatable-sucata input[type=checkbox]", () => setTimeout(atualizarSelecao));
     $("#btnColunasGrid").on("click", () => abrirSeletorColunas({ tela: "controle_sucata", estado: colunasGrid, aoAplicar: montarGrid }));
 
-    const previa = criarPrevia({ pode: () => pode, consultar: consultarApi });
+    const previa = criarPrevia({ consultar: consultarApi });
     ligarPreviaGrid({ painel: previa, container: "#grid-lista", grid: "#datatable-sucata", tabela: () => tabela, abrir: (id) => previa.abrir(id) });
     const aposGravar = () => {
-        if (selecionavel) tabela.column(0).checkboxes.deselectAll();
+        tabela.column(0).checkboxes.deselectAll();
         tabela.ajax.reload(null, false);
         if (previa.aberto() && previa.atual()) previa.abrir(previa.atual());
     };
@@ -175,7 +198,8 @@ $(async function () {
     $("#btnBuscarVendedor").on("click", () => escolherVendedor((v) => { $("#filtro_vendedor").val(v.codigo); $("#filtro_vendedor_texto").val(v.texto); recarregar(); }));
     $(".btn-limpar-busca").on("click", function () { const c = $(this).data("campo"); $(`#filtro_${c}`).val(""); $(`#filtro_${c}_texto`).val(""); recarregar(); });
     $("#btnLimparFiltros").on("click", () => {
-        try { sessionStorage.removeItem(CHAVE_FILTROS); } catch (e) { /* armazenamento indisponível */ }
+        try { sessionStorage.removeItem(CHAVE_FILTROS); sessionStorage.removeItem(CHAVE_AVANCADO); } catch (e) { /* armazenamento indisponível */ }
+        filtroAvancado.limpar();
         montarOpcoes({});
         recarregar();
     });
@@ -183,7 +207,9 @@ $(async function () {
         e.preventDefault();
         const formato = $(this).data("formato");
         const [, direcao] = tabela.order()[0] || [0, "asc"];
-        const params = new URLSearchParams({ ...lerFiltros(), direcao, descricao_filtros: descreverFiltros() });
+        const filtros = lerFiltros();
+        const params = new URLSearchParams({ ...filtros, direcao, descricao_filtros: descreverFiltros() });
+        if (filtros.avancado) params.set("avancado_texto", filtroAvancado.descricao());
         abrirExportacao({ url: `${window.base_url || ""}/general/scrap_control/exportar/${formato}?${params}`, formato, tabela, titulo: "Controle de Sucata" });
     });
 });

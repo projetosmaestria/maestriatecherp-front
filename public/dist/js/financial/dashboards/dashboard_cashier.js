@@ -1,504 +1,211 @@
-import { api_get } from "../../helpers/api/get.js";
+import {
+    NIVEIS_ABERTOS, VERDE, VERMELHO, PETROLEO, escapar, moeda, brl, brlCurto, nivel, dataBr,
+    carregarEmpresas, ligarProjeto, guardar, lerSalvos, kpi, estrutura, botaoAlternar, celulaPlano, ligarArvore,
+    buscarApi, avisarErro, ligarExportacao,
+} from "./utils/comum.js";
 
-let isLoading = false;
-let currentRequestId = 0;
+/*
+ * Financeiro > Dashboards > Dashboard Caixa (GET /dashboard_caixa): o extrato conciliado das contas por plano financeiro no
+ * período — as mesmas entradas e saídas do Dashboard Financeiro e de Contas movimento. Árvore dos planos (entradas, saídas
+ * e saldo; cada plano soma os de baixo), as maiores saídas e o quadro das contas com o saldo inicial e final.
+ */
 
-function GetEmpresa() {
-  return new Promise((resolve) => {
-    api_get("/empresa/", { situacao: "A" })
-      .then((response) => {
-        const filialSelect = document.getElementById("filial");
+const CHAVE = "dashboard_caixa_filtros";
+const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
-        if (filialSelect && response && Array.isArray(response.data)) {
-          filialSelect._defaultHTML =
-            '<option value="">Todas as filiais</option>';
-          filialSelect.innerHTML = filialSelect._defaultHTML;
+let grafico = null;
+let pedido = 0;
+let abertos = new Set();
+let planos = [];
 
-          const empresasOrdenadas = [...response.data].sort(
-            (a, b) => (a.codigo || 0) - (b.codigo || 0)
-          );
+// ---------- Filtros ----------
 
-          empresasOrdenadas.forEach((empresa) => {
-            const option = new Option(empresa.nome_fantasia || empresa.razao_social, empresa.codigo, false, false);
-            $(filialSelect).append(option);
-          });
-
-          $(filialSelect).trigger('change.select2');
-        }
-        resolve();
-      })
-      .catch((error) => {
-        console.error("Erro ao carregar empresas:", error);
-        resolve();
-      });
-  });
+function periodo() {
+    const hoje = new Date();
+    const a = hoje.getFullYear(), m = hoje.getMonth();
+    switch ($("#xc_periodo").val()) {
+        case "mes_anterior": return { ini: iso(new Date(a, m - 1, 1)), fim: iso(new Date(a, m, 0)) };
+        case "ano": return { ini: `${a}-01-01`, fim: `${a}-12-31` };
+        case "personalizado":
+            if ($("#xc_data_inicial").val() && $("#xc_data_final").val()) return { ini: $("#xc_data_inicial").val(), fim: $("#xc_data_final").val() };
+        // falls through
+        default: return { ini: iso(new Date(a, m, 1)), fim: iso(new Date(a, m + 1, 0)) };
+    }
 }
 
-function GetProjeto() {
-  return new Promise((resolve) => {
-    api_get("/projeto/", { ativo: "S" })
-      .then((response) => {
-        const projetoSelect = document.getElementById("projeto");
-
-        if (projetoSelect && response && Array.isArray(response.data)) {
-          projetoSelect._defaultHTML =
-            '<option value="">Todos os Projetos</option>';
-          projetoSelect.innerHTML = projetoSelect._defaultHTML;
-
-          const projetoOrdenados = [...response.data].sort(
-            (a, b) => (a.id_projeto || 0) - (b.id_projeto || 0)
-          );
-
-          projetoOrdenados.forEach((projeto) => {
-            const option = new Option(projeto.descricao, projeto.id_projeto, false, false);
-            $(projetoSelect).append(option);
-          });
-
-          $(projetoSelect).trigger('change.select2');
-        }
-        resolve();
-      })
-      .catch((error) => {
-        console.error("Erro ao carregar projetos:", error);
-        resolve();
-      });
-  });
+function parametros() {
+    const { ini, fim } = periodo();
+    const p = { data_inicial: ini, data_final: fim, tipo_conta: $("#xc_tipo_conta").val(), todos_planos: $("#xc_planos").val() };
+    if ($("#xc_filial").val()) p.filial = $("#xc_filial").val();
+    if ($("#xc_projeto").val()) p.projeto = $("#xc_projeto").val();
+    return p;
 }
 
-function showLoading() {
-  isLoading = true;
-  document.getElementById("loading").style.display = "block";
-  document.body.classList.add("loading");
+function descreverFiltros() {
+    const partes = [];
+    if ($("#xc_filial").val()) partes.push(`Empresa: ${$("#xc_filial option:selected").text()}`);
+    if ($("#xc_projeto").val()) partes.push(`Projeto: ${$("#xc_projeto_texto").val()}`);
+    return partes;
 }
 
-function hideLoading() {
-  isLoading = false;
-  document.getElementById("loading").style.display = "none";
-  document.body.classList.remove("loading");
+function salvar() {
+    guardar(CHAVE, {
+        periodo: $("#xc_periodo").val(), ini: $("#xc_data_inicial").val(), fim: $("#xc_data_final").val(),
+        filial: $("#xc_filial").val(), projeto: $("#xc_projeto").val(), projeto_texto: $("#xc_projeto_texto").val(),
+        tipo_conta: $("#xc_tipo_conta").val(), planos: $("#xc_planos").val(),
+    });
 }
 
-// Função auxiliar para formatar data
-function formatarData(dataString) {
-  const data = new Date(dataString);
-  const dia = data.getDate().toString().padStart(2, '0');
-  const mes = (data.getMonth() + 1).toString().padStart(2, '0');
-  const ano = data.getFullYear();
-  return `${dia}/${mes}/${ano}`;
+function padrao() {
+    $("#xc_periodo").val("mes");
+    $("#xc_data_inicial, #xc_data_final").val("");
+    $("#xc_datas").addClass("d-none");
+    $("#xc_filial").val("");
+    $("#xc_projeto, #xc_projeto_texto").val("");
+    $("#xc_tipo_conta").val("B");
+    $("#xc_planos").val("N");
 }
 
-function CarregarDadosDashboard() {
-  if (isLoading) {
-    return;
-  }
+// ---------- Desenho ----------
 
-  const requestId = ++currentRequestId;
-  showLoading();
+function desenharKpis(d) {
+    const t = d.totais;
+    const comProjeto = !!d.projeto;
+    const lista = [
+        kpi("fa-arrow-down", "Entradas", t.entradas, "créditos conciliados", VERDE),
+        kpi("fa-arrow-up", "Saídas", -t.saidas, "débitos conciliados", VERMELHO),
+        kpi("fa-balance-scale", "Resultado", t.resultado, t.resultado < 0 ? "saiu mais do que entrou" : "entrou mais do que saiu", t.resultado < 0 ? VERMELHO : VERDE),
+    ];
+    if (!comProjeto) {
+        lista.unshift(kpi("fa-flag", "Saldo inicial", d.saldo_inicial, `conciliado antes de ${dataBr(d.data_inicial)}`, PETROLEO));
+        lista.push(kpi("fa-flag-checkered", "Saldo final", d.saldo_final, `conciliado em ${dataBr(d.data_final)}`, d.saldo_final < 0 ? VERMELHO : PETROLEO));
+    }
+    $("#xc_kpis").html(lista.join(""));
+}
 
-  const filial = document.getElementById("filial").value;
-  const projeto = document.getElementById("projeto").value;
-  const dataInicial = document.getElementById("data-inicial").value;
-  const dataFinal = document.getElementById("data-final").value;
-  const todosPlanos = document.getElementById("todos_planos").checked;
-
-  console.log('Filtros enviados para API:', {
-    filial,
-    projeto,
-    dataInicial,
-    dataFinal
-  });
-
-  // Validação das datas
-  if (!dataInicial || !dataFinal) {
-    alert("Por favor, selecione ambas as datas: inicial e final.");
-    hideLoading();
-    return;
-  }
-
-  if (new Date(dataInicial) > new Date(dataFinal)) {
-    alert("A data inicial não pode ser maior que a data final.");
-    hideLoading();
-    return;
-  }
-
-  const loadingText = document.querySelector("#loading .loading-text");
-  if (loadingText) {
-    // Usar a nova função de formatação
-    loadingText.textContent = `Carregando dados de ${formatarDataParaExibicao(dataInicial)} até ${formatarDataParaExibicao(dataFinal)}...`;
-  }
-
-  api_get("/dashboard_caixa/", {
-    filial,
-    projeto,
-    data_inicial: dataInicial,
-    data_final: dataFinal,
-    todos_planos: todosPlanos ? "S" : "N"
-  })
-    .then((response) => {
-      if (requestId !== currentRequestId) {
+function desenharArvore() {
+    if (!planos.length) {
+        $("#xc_arvore").html('<p class="text-muted m-3">Nenhum lançamento conciliado neste período e filtros.</p>');
         return;
-      }
+    }
+    const { filhos, raizes } = estrutura(planos);
+    const linhas = [];
+    const valor = (v, classe = "") => {
+        const n = Number(v) || 0;
+        return `<td class="text-right grid-numero dc-valor${classe}${n < 0 ? " dc-negativo" : ""}">${n === 0 ? "–" : moeda(n)}</td>`;
+    };
+    const percorrer = (p, visivel) => {
+        const codigo = String(p.cod_contabil);
+        const aberto = abertos.has(codigo);
+        linhas.push(`<tr class="dc-nivel-${p.nivel}"${visivel ? "" : " hidden"}>
+            <td>${celulaPlano(p, botaoAlternar(codigo, p.nome, filhos.has(codigo), aberto))}</td>
+            ${valor(p.entradas, " d-none d-sm-table-cell")}${valor(-p.saidas, " d-none d-sm-table-cell")}${valor(p.saldo)}</tr>`);
+        (filhos.get(codigo) || []).forEach((f) => percorrer(f, visivel && aberto));
+    };
+    raizes.forEach((p) => percorrer(p, true));
+    $("#xc_arvore").html(`<table class="table table-sm mb-0 grid-padrao dc-arvore">
+        <thead><tr><th>Plano financeiro</th><th class="text-right d-none d-sm-table-cell">Entradas</th><th class="text-right d-none d-sm-table-cell">Saídas</th><th class="text-right">Saldo</th></tr></thead>
+        <tbody>${linhas.join("")}</tbody></table>`);
+}
 
-      console.log('Resposta da API:', response);
-
-      if (response.success) {
-        AtualizarCards(response.data, dataInicial, dataFinal);
-        PreencherTabelaPlanos(response.data.planos);
-      } else {
-        alert("Erro ao carregar dados: " + response.message);
-      }
-    })
-    .catch((error) => {
-      console.error("Erro na requisição:", error);
-      if (requestId === currentRequestId) {
-        alert("Erro ao carregar dados do dashboard. Entre em contato com o suporte.");
-      }
-    })
-    .finally(() => {
-      if (requestId === currentRequestId) {
-        hideLoading();
-      }
+function desenharSaidas() {
+    // Planos sem filhos com saída: para onde o dinheiro foi
+    const { filhos } = estrutura(planos);
+    const folhas = planos
+        .filter((p) => !filhos.has(String(p.cod_contabil)) && Number(p.saidas) > 0)
+        .map((p) => ({ nome: `${p.cod_contabil === "—" ? "" : p.cod_contabil + " "}${String(p.nome || "").trim()}`, valor: Number(p.saidas) }))
+        .sort((a, b) => b.valor - a.valor)
+        .slice(0, 10);
+    if (grafico) grafico.destroy();
+    grafico = new Chart(document.getElementById("xc_grafico_saidas").getContext("2d"), {
+        type: "horizontalBar",
+        data: { labels: folhas.map((x) => (x.nome.length > 30 ? x.nome.slice(0, 29) + "…" : x.nome)), datasets: [{ data: folhas.map((x) => x.valor), backgroundColor: VERMELHO }] },
+        options: {
+            maintainAspectRatio: false,
+            legend: { display: false },
+            tooltips: { callbacks: { title: (t) => folhas[t[0].index].nome, label: (t) => "R$ " + moeda(t.xLabel) } },
+            scales: { xAxes: [{ ticks: { beginAtZero: true, maxTicksLimit: 6, callback: (v) => brlCurto(v) } }], yAxes: [{ ticks: { fontSize: 11 } }] },
+        },
     });
 }
 
-function AtualizarCards(data, dataInicial, dataFinal) {
-  const { totalReceitas, totalDespesas } = data;
-  
-  // Converter strings para float
-  const totalReceitasFloat = parseFloat(totalReceitas) || 0;
-  const totalDespesasFloat = parseFloat(totalDespesas) || 0;
-  const resultadoOperacional = totalReceitasFloat - totalDespesasFloat;
-
-  // USAR AS DATAS DOS FILTROS DIRETAMENTE, sem conversão problemática
-  const periodoInicial = formatarDataParaExibicao(dataInicial);
-  const periodoFinal = formatarDataParaExibicao(dataFinal);
-  const periodoTexto = periodoInicial === periodoFinal 
-    ? periodoInicial 
-    : `${periodoInicial} a ${periodoFinal}`;
-
-  console.log('Atualizando cards com período:', periodoTexto);
-  console.log('Valores - Receitas:', totalReceitasFloat, 'Despesas:', totalDespesasFloat, 'Resultado:', resultadoOperacional);
-
-  // Atualizar card de Receitas
-  const receitaCard = document.querySelector(".receita-card");
-  if (receitaCard) {
-    receitaCard.querySelector(".card-value").textContent = 
-      `R$ ${totalReceitasFloat.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`;
-    receitaCard.querySelector(".card-text").textContent = 
-      `Período ${periodoTexto}`;
-  }
-
-  // Atualizar card de Despesas
-  const despesaCard = document.querySelector(".despesa-card");
-  if (despesaCard) {
-    despesaCard.querySelector(".card-value").textContent = 
-      `R$ ${totalDespesasFloat.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`;
-    despesaCard.querySelector(".card-text").textContent = 
-      `Período ${periodoTexto}`;
-  }
-
-  // Atualizar card de Resultado Operacional
-  const resultadoCard = document.querySelector(".resultado-card");
-  if (resultadoCard) {
-    const sinal = resultadoOperacional < 0 ? "-" : "";
-    const valorAbsoluto = Math.abs(resultadoOperacional);
-    resultadoCard.querySelector(".card-value").textContent = 
-      `${sinal}R$ ${valorAbsoluto.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`;
-    resultadoCard.querySelector(".card-text").textContent = 
-      `Período ${periodoTexto}`;
-    
-    resultadoCard.querySelector(".card-value").className = 'card-value';
-  }
-}
-
-// função para formatar data para exibição
-function formatarDataParaExibicao(dataString) {
-  // Dividir a string YYYY-MM-DD diretamente
-  const partes = dataString.split('-');
-  if (partes.length === 3) {
-    const ano = partes[0];
-    const mes = partes[1];
-    const dia = partes[2];
-    return `${dia}/${mes}/${ano}`;
-  }
-  
-  // Fallback: usar o método anterior se o formato for diferente
-  const data = new Date(dataString + 'T00:00:00-03:00');
-  const dia = data.getDate().toString().padStart(2, '0');
-  const mes = (data.getMonth() + 1).toString().padStart(2, '0');
-  const ano = data.getFullYear();
-  return `${dia}/${mes}/${ano}`;
-}
-
-function PreencherTabelaPlanos(planos) {
-  const tbody = document.querySelector(".table-contas tbody");
-  if (!tbody) return;
-  tbody.innerHTML = "";
-  if (!planos || planos.length === 0) {
-    tbody.innerHTML = `
-          <tr>
-              <td colspan="3" class="text-center py-4">
-                  Nenhum plano financeiro encontrado para os filtros selecionados.
-              </td>
-          </tr>
-      `;
-    return;
-  }
-
-  // Mapa para controlar quais planos têm filhos
-  const planosComFilhos = new Map();
-  const planosPorCodigo = new Map();
-  planos.forEach((plano) => {
-    const partesCodigo = plano.COD_CONTABIL.split(".");
-    const nivel = partesCodigo.length;
-    // Verificar se este plano tem filhos
-    const temFilhos = planos.some(
-      (p) =>
-        p.COD_CONTABIL.startsWith(plano.COD_CONTABIL + ".") &&
-        p.COD_CONTABIL.split(".").length === nivel + 1
-    );
-    planosComFilhos.set(plano.COD_CONTABIL, temFilhos);
-    planosPorCodigo.set(plano.COD_CONTABIL, plano);
-  });
-
-  // Função para determinar se um plano deve ser exibido inicialmente
-  function deveExibirInicialmente(codigo) {
-    return codigo.split(".").length <= 2; // Exibe apenas os dois primeiros níveis
-  }
-
-  // Função recursiva para adicionar linhas
-  function adicionarLinha(plano, nivel) {
-    const tr = document.createElement("tr");
-    const partesCodigo = plano.COD_CONTABIL.split(".");
-    const nivelClass = `nivel-${nivel}`;
-    const temFilhos = planosComFilhos.get(plano.COD_CONTABIL);
-    const exibirInicialmente = deveExibirInicialmente(plano.COD_CONTABIL);
-
-    // Calcular valores e estilos
-    const saldo = parseFloat(plano.saldo);
-    const isNegativo = saldo < 0;
-    const valorClass = isNegativo ? "valor-negativo" : "valor-positivo";
-    const sinal = isNegativo ? "-" : "";
-
-    // Iniciar sempre com '+' (mais) para planos que têm filhos
-    const toggleState = "+"; // Sempre começa com +
-
-    tr.innerHTML = `
-        <td>
-            <div class="conta-nome ${nivelClass}" ${
-      temFilhos
-        ? `onclick="toggleContas('${plano.COD_CONTABIL}', this.querySelector('.toggle-btn'))" style="cursor: pointer;"`
-        : ""
-    }>
-                ${
-                  temFilhos
-                    ? `<span class="toggle-btn">${toggleState}</span>`
-                    : `<span class="toggle-btn" style="visibility: hidden;">+</span>`
-                }
-                <span class="conta-codigo">${plano.COD_CONTABIL}</span>
-                ${plano.NOME}
-            </div>
-        </td>
-        <td class="valor-conta ${valorClass}">${sinal}R$ ${Math.abs(
-      saldo
-    ).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}</td>
-        <td class="text-center">
-            <span class="badge badge-tipo ${
-              plano.RECEITA_DESPESA === "R" ? "badge-success" : "badge-danger"
-            }">
-                ${plano.RECEITA_DESPESA === "R" ? "Receita" : "Despesa"}
-            </span>
-        </td>
-    `;
-
-    tr.id = `plano-${plano.COD_CONTABIL}`;
-    tr.setAttribute("data-nivel", nivel);
-    tr.setAttribute("data-codigo", plano.COD_CONTABIL);
-
-    // Ajustar a exibição inicial - esconder todos os filhos
-    if (nivel > 2) {
-      tr.style.display = "none";
+function desenharContas(d) {
+    $("#xc_aviso_projeto").toggleClass("d-none", !d.projeto);
+    const contas = d.contas || [];
+    if (!contas.length) {
+        $("#xc_contas").html('<p class="text-muted m-3">Nenhuma conta liberada para você com estes filtros.</p>');
+        return;
     }
+    const soma = (campo) => contas.reduce((s, c) => s + (Number(c[campo]) || 0), 0);
+    const td = (v, extra = "") => `<td class="text-right grid-numero${extra}${Number(v) < 0 ? " dc-negativo" : ""}">${moeda(v)}</td>`;
+    const linhas = contas.map((c) => `<tr>
+        <td><div class="grid-titulo">${escapar(c.nome)}</div><div class="grid-subtitulo">${c.tipo === "F" ? "Financeira" : "Bancária"} · empresa ${c.filial}${c.ativa ? "" : ' · <span class="badge badge-secondary">Inativa</span>'}</div></td>
+        ${td(c.saldo_anterior, " d-none d-md-table-cell")}${td(c.entradas, " d-none d-sm-table-cell")}${td(-c.saidas, " d-none d-sm-table-cell")}${td(c.saldo)}</tr>`);
+    $("#xc_contas").html(`<table class="table table-sm mb-0 grid-padrao">
+        <thead><tr><th>Conta</th><th class="text-right d-none d-md-table-cell">Saldo inicial</th><th class="text-right d-none d-sm-table-cell">Entradas</th><th class="text-right d-none d-sm-table-cell">Saídas</th><th class="text-right">Saldo final</th></tr></thead>
+        <tbody>${linhas.join("")}</tbody>
+        <tfoot><tr class="font-weight-bold"><td>Total (${contas.length} ${contas.length === 1 ? "conta" : "contas"})</td>
+        ${td(soma("saldo_anterior"), " d-none d-md-table-cell")}${td(soma("entradas"), " d-none d-sm-table-cell")}${td(-soma("saidas"), " d-none d-sm-table-cell")}${td(soma("saldo"))}</tr></tfoot></table>`);
+}
 
-    tbody.appendChild(tr);
+// ---------- Carregar ----------
 
-    // Adicionar filhos recursivamente (sempre escondidos inicialmente)
-    if (temFilhos) {
-      const filhos = planos.filter(
-        (p) =>
-          p.COD_CONTABIL.startsWith(plano.COD_CONTABIL + ".") &&
-          p.COD_CONTABIL.split(".").length === nivel + 1
-      );
-      filhos.forEach((filho) => adicionarLinha(filho, nivel + 1));
+async function carregar() {
+    salvar();
+    const meu = ++pedido;
+    $("#xc_resumo").html('<i class="fas fa-spinner fa-spin mr-1"></i> Calculando…');
+    const r = await buscarApi("/dashboard_caixa", parametros());
+    if (meu !== pedido) return;
+    if (!r.ok || !r.dados || !r.dados.data) {
+        avisarErro(r, { painel: "#xc_painel", semAcesso: "#xc_sem_acesso", resumo: "#xc_resumo", nome: "Dashboard Caixa" });
+        return;
     }
-  }
-
-  // Adicionar planos de nível 1
-  const nivel1 = planos.filter((p) => p.COD_CONTABIL.split(".").length === 1);
-  nivel1.forEach((plano) => adicionarLinha(plano, 1));
+    const d = r.dados.data;
+    planos = d.planos || [];
+    planos.filter((p) => nivel(p.cod_contabil) < NIVEIS_ABERTOS).forEach((p) => abertos.add(String(p.cod_contabil)));
+    $("#xc_sem_acesso").addClass("d-none");
+    $("#xc_painel").removeClass("d-none");
+    desenharKpis(d);
+    desenharArvore();
+    desenharSaidas();
+    desenharContas(d);
+    const contas = $("#xc_tipo_conta").val() === "B" ? "contas bancárias" : "contas bancárias e financeiras";
+    $("#xc_resumo").text([`${dataBr(d.data_inicial)} a ${dataBr(d.data_final)}`, contas, `${planos.length} planos`, ...descreverFiltros()].join(" · "));
 }
 
-// Função para expandir/recolher todos os planos filhos
-function toggleContas(codigoPai, btn) {
-  if (event) {
-      event.stopPropagation();
-  }
-
-  const todasLinhas = document.querySelectorAll(".table-contas tbody tr");
-  const linhaPai = document.getElementById(`plano-${codigoPai}`);
-  if (!linhaPai) return;
-
-  const nivelPai = parseInt(linhaPai.getAttribute("data-nivel"));
-  const estaExpandido = btn.textContent === '-';
-
-  todasLinhas.forEach((tr) => {
-      const codigo = tr.getAttribute("data-codigo");
-      const nivel = parseInt(tr.getAttribute("data-nivel"));
-      if (codigo.startsWith(codigoPai + ".") && nivel === nivelPai + 1) {
-          if (estaExpandido) {
-              // Recolher: esconder os filhos
-              tr.style.display = "none";
-              // Também recolher quaisquer netos que estejam expandidos
-              const toggleBtn = tr.querySelector(".toggle-btn");
-              if (toggleBtn && toggleBtn.textContent === '-') {
-                  toggleContas(codigo, toggleBtn);
-              }
-          } else {
-              // Expandir: mostrar os filhos diretos
-              tr.style.display = "";
-          }
-      }
-  });
-
-  // Atualizar o texto do botão
-  btn.textContent = estaExpandido ? "+" : "-";
-}
-
-function toggleContasRecursivamente(codigoPai, esconder) {
-  const todasLinhas = document.querySelectorAll(".table-contas tbody tr");
-
-  todasLinhas.forEach((tr) => {
-    const codigo = tr.getAttribute("data-codigo");
-    const nivel = parseInt(tr.getAttribute("data-nivel"));
-    const nivelPai = codigoPai.split(".").length;
-
-    if (codigo.startsWith(codigoPai + ".") && nivel === nivelPai + 1) {
-      if (esconder) {
-        tr.style.display = "none";
-        toggleContasRecursivamente(codigo, true);
-      } else {
-        tr.style.display = "";
-      }
-
-      const toggleBtn = tr.querySelector(".toggle-btn");
-      if (toggleBtn && toggleBtn.style.visibility !== "hidden") {
-        toggleBtn.textContent = esconder ? "+" : "-";
-      }
+$(async function () {
+    const salvos = lerSalvos(CHAVE);
+    padrao();
+    if (salvos.periodo) $("#xc_periodo").val(salvos.periodo);
+    if (salvos.ini) $("#xc_data_inicial").val(salvos.ini);
+    if (salvos.fim) $("#xc_data_final").val(salvos.fim);
+    $("#xc_datas").toggleClass("d-none", $("#xc_periodo").val() !== "personalizado");
+    if (salvos.tipo_conta !== undefined) $("#xc_tipo_conta").val(salvos.tipo_conta);
+    if (salvos.planos) $("#xc_planos").val(salvos.planos);
+    if (salvos.projeto) {
+        $("#xc_projeto").val(salvos.projeto);
+        $("#xc_projeto_texto").val(salvos.projeto_texto || salvos.projeto);
     }
-  });
-}
+    await carregarEmpresas("#xc_filial", salvos.filial);
 
-window.toggleContas = toggleContas;
-
-function ConfigurarEventListeners() {
-  const filialSelect = document.getElementById("filial");
-  const projetoSelect = document.getElementById("projeto");
-  const dataInicialInput = document.getElementById("data-inicial");
-  const dataFinalInput = document.getElementById("data-final");
-  const todosPlanosCheckbox = document.getElementById("todos_planos");
-  const btnFiltrar = document.getElementById("btn-filtrar");
-  const btnLimpar = document.getElementById("btn-limpar");
-
-  if (btnFiltrar) {
-    btnFiltrar.addEventListener("click", CarregarDadosDashboard);
-  }
-
-  // Permite filtrar ao pressionar Enter nos filtros
-  const filterElements = [filialSelect, projetoSelect, dataInicialInput, dataFinalInput, todosPlanosCheckbox];
-  filterElements.forEach((el) => {
-    if (el) {
-      el.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.keyCode === 13) {
-          e.preventDefault();
-          CarregarDadosDashboard();
+    $("#xc_periodo").on("change", () => {
+        const personalizado = $("#xc_periodo").val() === "personalizado";
+        $("#xc_datas").toggleClass("d-none", !personalizado);
+        if (personalizado && !$("#xc_data_inicial").val()) {
+            const { ini, fim } = periodo();
+            $("#xc_data_inicial").val(ini);
+            $("#xc_data_final").val(fim);
         }
-      });
-    }
-  });
-
-  if (btnLimpar) {
-    btnLimpar.addEventListener("click", () => {
-      // Obter primeiro e último dia do mês atual
-      const hoje = new Date();
-      const primeiroDia = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
-      const ultimoDia = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0);
-      
-      // Formatando para YYYY-MM-DD
-      const formatarParaInput = (data) => {
-        return data.toISOString().split('T')[0];
-      };
-
-      if (filialSelect) $(filialSelect).val("").trigger('change.select2');
-      if (projetoSelect) $(projetoSelect).val("").trigger('change.select2');
-      if (dataInicialInput) dataInicialInput.value = formatarParaInput(primeiroDia);
-      if (dataFinalInput) dataFinalInput.value = formatarParaInput(ultimoDia);
-      if (todosPlanosCheckbox) todosPlanosCheckbox.checked = false;
-
-      CarregarDadosDashboard();
+        carregar();
     });
-  }
-}
-
-window.toggleContas = toggleContas;
-
-$(document).ready(function () {
-  $('.select2').select2({
-    theme: 'bootstrap4',
-    width: '100%'
-  });
-
-  Swal.fire({
-      title: 'Verificando...',
-      text: 'Aguarde enquanto verificamos sua permissão.',
-      allowOutsideClick: false,
-      didOpen: () => { Swal.showLoading(); }
-  });
-
-    const activeToken = (typeof session_token !== 'undefined' && session_token) || (typeof window !== 'undefined' && window.session_token) || localStorage.getItem("x-access-token");
-    if (activeToken && typeof headers !== 'undefined') {
-        try { headers["x-access-token"] = activeToken; } catch (e) {}
-    }
-    const requestHeaders = Object.assign({}, typeof headers !== 'undefined' ? headers : {}, {
-        'x-access-token': activeToken || (typeof headers !== 'undefined' ? headers['x-access-token'] : '') || ''
+    $("#xc_data_inicial, #xc_data_final").on("change", () => {
+        if ($("#xc_data_inicial").val() && $("#xc_data_final").val()) carregar();
     });
+    $("#xc_filial, #xc_tipo_conta, #xc_planos").on("change", carregar);
+    ligarProjeto("xc", carregar);
+    $("#xc_limpar").on("click", () => { padrao(); carregar(); });
+    ligarArvore({ container: "#xc_arvore", expandir: "#xc_expandir", recolher: "#xc_recolher", abertos: () => abertos, planos: () => planos, desenhar: desenharArvore });
+    ligarExportacao("financial/dashboard_cashier/exportar", () => ({ ...parametros(), filtros_texto: descreverFiltros().join(" · ") }));
 
-    fetch(api_url + '/dashboard_permissoes/caixa', { method: 'GET', headers: requestHeaders })
-    .then(async (response) => {
-        if (!response.ok) {
-            const data = await response.json().catch(() => ({}));
-            throw new Error(data.message || 'Sem permissão');
-        }
-        return response.json();
-    })
-  .then(() => {
-      Swal.close();
-      Promise.all([GetEmpresa(), GetProjeto()])
-        .then(() => {
-          ConfigurarEventListeners();
-          CarregarDadosDashboard();
-        })
-        .catch((error) => {
-          console.error('Erro ao inicializar dashboard:', error);
-          hideLoading();
-        });
-  })
-  .catch((error) => {
-      Swal.fire({ icon: 'error', title: 'Acesso Negado', html: error.message, allowOutsideClick: false })
-      .then(() => {
-          if (typeof is_pag_unica !== 'undefined' && is_pag_unica) {
-              location.href = (typeof base_url !== 'undefined' ? base_url.replace(/\/$/, '') : '') + '/auth/logout';
-          } else {
-              location.href = base_url + 'financial/dashboard';
-          }
-      });
-  });
+    carregar();
 });
