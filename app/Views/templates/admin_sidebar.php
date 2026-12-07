@@ -1694,6 +1694,7 @@
 				"\App\Controllers\Financial\Cash_movement",
 				"\App\Controllers\Financial\Cash_flow",
 				"\App\Controllers\Financial\Account_transfers",
+				"\App\Controllers\Financial\Account_entries",
 				"\App\Controllers\Financial\Conciliations",
 				"\App\Controllers\Financial\Card_reconciliation",
 				"\App\Controllers\Financial\Received_cards",
@@ -1826,6 +1827,12 @@
 						<a <?= bloqueio_permissao('125.01') ?> href="<?= base_url('financial/account_transfers') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Account_transfers") ? 'active' : '' ?>">
 							<i class="fas fa-exchange-alt nav-icon"></i>
 							<p>Transferência entre contas</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('120.02') ?> href="<?= base_url('financial/account_entries') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Account_entries") ? 'active' : '' ?>">
+							<i class="fas fa-plus-circle nav-icon"></i>
+							<p>Novo lançamento em conta</p>
 						</a>
 					</li>
 					<li class="nav-item">

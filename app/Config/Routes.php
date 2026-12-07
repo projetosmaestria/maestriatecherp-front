@@ -844,6 +844,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Transferência entre contas (125.01): tela e recibo em PDF
         $routes->get('account_transfers', 'Account_transfers::index');
         $routes->get('account_transfers/recibo', 'Account_transfers::recibo');
+        // Novo lançamento em conta movimento (120.02, CADMOVCONTAS.pas); gravação na API (/lancamento_conta)
+        $routes->get('account_entries', 'Account_entries::index');
 
         // DRE Gerencial (149.01): tela e exportação XLSX/CSV/PDF calculadas na API
         $routes->get('dre', 'Dre::index');

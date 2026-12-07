@@ -758,6 +758,7 @@ if (!function_exists('permissoes_grupos')) {
                     '08' => ['ver os detalhes da baixa', 'Detalhes'],
                     '09' => ['ver a origem do lançamento', 'Origem'],
                     '10' => ['alterar a data da conciliação', 'Altera data da Conciliação'],
+                    '11' => ['fazer lançamentos em data diferente de hoje', 'Altera data da Conciliação/Lançamento ao incluir'],
                     '12' => ['conciliar ou desconciliar em meses anteriores ao atual', 'Permitir conciliação em meses anteriores ao atual'],
                     '13' => ['alterar o documento do título do lançamento', 'Alterar Documento'],
                 ],
