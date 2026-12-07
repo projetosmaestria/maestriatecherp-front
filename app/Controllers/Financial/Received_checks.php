@@ -9,7 +9,8 @@ use CodeIgniter\Exceptions\PageNotFoundException;
 /**
  * Financeiro > Recebimentos > Cheques recebidos (TForm_Cheques do desktop, permissão 103): listagem com os filtros do
  * desktop, cadastro (Novo/Alterar), exclusão, devolução/substituição, desfazer substituição, troca no caixa,
- * origem/destino e o relatório (simples ou detalhado). Os dados e as regras ficam na API /cheque_recebido.
+ * origem/destino, o relatório (simples ou detalhado, agrupado também pela conta de destino, que cobre o relatório 121 do
+ * desktop) e a exportação no layout RGBsys. Os dados e as regras ficam na API /cheque_recebido.
  */
 class Received_checks extends BaseController
 {
@@ -24,6 +25,9 @@ class Received_checks extends BaseController
     private const PERMISSAO_NOVO = '103.02';
     private const PERMISSAO_ALTERAR = '103.03';
     private const PERMISSAO_RELATORIOS = '103.05';
+    private const PERMISSAO_RGBSYS = '103.09';
+    // Exportação RGBsys: cheques por arquivo (a API confere de novo)
+    private const LIMITE_RGBSYS = 500;
     // PDF (Dompdf) com muitas linhas estoura a memória: até este tanto; a planilha leva todas
     private const LIMITE_PDF = 500;
     private const LIMITE_PDF_DETALHADO = 200;
@@ -34,6 +38,8 @@ class Received_checks extends BaseController
     public const AGRUPAMENTOS = [
         'nenhum' => ['Sem agrupamento', 'vencimento'], 'vencimento' => ['Vencimento', 'vencimento'], 'cliente' => ['Cliente', 'cliente'],
         'situacao' => ['Situação', 'situacao'], 'banco' => ['Banco', 'banco'],
+        // Relatório 121 do desktop (Depósitos/descontos por conta): a conta do depósito ou, sem ela, a do desconto
+        'conta_destino' => ['Conta de destino (depósito/desconto)', 'conta_destino'],
     ];
 
     public function __construct()
@@ -114,10 +120,12 @@ class Received_checks extends BaseController
         return $this->tela('financial/received_checks/form');
     }
 
-    /** Filtros da listagem lidos do GET (os mesmos nomes da API), só com valores válidos. */
-    private function filtros(): array
+    /** Filtros da listagem lidos do GET ou de `$origem` (os mesmos nomes da API), só com valores válidos. */
+    private function filtros(?array $origem = null): array
     {
-        $g = fn($c) => trim((string) $this->request->getGet($c));
+        $g = $origem === null
+            ? fn($c) => trim((string) $this->request->getGet($c))
+            : fn($c) => is_scalar($origem[$c] ?? null) ? trim((string) $origem[$c]) : '';
         $data = fn($c) => preg_match('/^\d{4}-\d{2}-\d{2}$/', $g($c)) ? $g($c) : '';
         $valor = fn($c) => preg_match('/^\d+(\.\d{1,2})?$/', $g($c)) ? $g($c) : '';
         $situacoes = array_values(array_intersect(explode(',', strtoupper($g('situacoes'))), array_keys(self::SITUACOES)));
@@ -251,6 +259,9 @@ class Received_checks extends BaseController
                 'cliente' => trim(($r->cliente ?: '') . ' - ' . ($r->cliente_nome ?? ''), ' -') ?: '(sem cliente)',
                 'situacao' => self::SITUACOES[$r->situacao] ?? $r->situacao,
                 'banco' => trim((string) ($r->banco ?? '')) ?: '(sem banco)',
+                'conta_destino' => !empty($r->conta_destino)
+                    ? 'Conta ' . $r->conta_destino . ' - ' . trim((string) ($r->conta_destino_nome ?? ''))
+                    : 'Sem conta de destino (carteira, caixa ou pagamento)',
                 default => 'Vencimento ' . (self::data($r->vencimento ?? null) ?: '(sem data)'),
             };
             $grupos[$chave][] = $r;
@@ -264,6 +275,67 @@ class Received_checks extends BaseController
         return (new Exportacao($this->curl))->pdf('relatorio-cheques-recebidos-' . date('Ymd-Hi'), 'Relatório de cheques recebidos', [], [], $descricao, 'landscape', [
             'corpo' => $corpo, 'estilos' => Cash_summary::ESTILOS_RELATORIO, 'total' => count($dados->data),
         ]);
+    }
+
+    /**
+     * Exportação no layout RGBsys (103.09): repassa à API os cheques selecionados ({ codigos }) ou os filtros da grid
+     * ({ filtros }, com a ordem) e devolve o arquivo CHEQUES<ddmmaa>.txt (Windows-1252, CRLF) como a API montou.
+     * POST JSON financial/received_checks/exportar_rgbsys. Erro: texto com a mensagem e a lista da API.
+     */
+    public function exportarRgbsys()
+    {
+        if (!has_permission(self::PERMISSAO_RGBSYS)) {
+            return $this->textoErro(403, aviso_permissao(self::PERMISSAO_RGBSYS));
+        }
+        $pedido = $this->request->getJSON(true) ?: [];
+        // Seleção informada sem nenhum código válido: 422 (nunca vira "todos os filtrados")
+        $informados = array_values(array_filter(array_map(fn($v) => is_scalar($v) ? trim((string) $v) : '', is_string($pedido['codigos'] ?? null) ? explode(',', $pedido['codigos']) : (array) ($pedido['codigos'] ?? [])), fn($v) => $v !== ''));
+        $codigos = array_values(array_unique(array_map('intval', array_filter($informados, fn($v) => ctype_digit($v) && (int) $v > 0))));
+        if ($informados && !$codigos) {
+            return $this->textoErro(422, 'Nenhum cheque válido selecionado.');
+        }
+        // Filtros só como objeto JSON ({} vazio vale: os filtros padrão da tela)
+        $filtros = $pedido['filtros'] ?? null;
+        $temFiltros = is_array($filtros) && ($filtros === [] || !array_is_list($filtros));
+        if (!$codigos && !$temFiltros) {
+            return $this->textoErro(422, 'Selecione os cheques ou informe os filtros da exportação.');
+        }
+        if (count($codigos) > self::LIMITE_RGBSYS) {
+            return $this->textoErro(422, 'Escolha até ' . self::LIMITE_RGBSYS . ' cheques por arquivo. Filtre ou selecione menos cheques.');
+        }
+        $corpo = ['codigos' => $codigos];
+        if (!$codigos) {
+            $origem = $filtros;
+            $corpo['filtros'] = $this->filtros($origem);
+            $ordem = json_decode((string) ($origem['ordem'] ?? ''), true);
+            if (is_array($ordem) && isset($ordem[0]['campo']) && preg_match('/^[a-z_]{1,40}$/', (string) $ordem[0]['campo'])) {
+                $corpo['filtros']['ordem'] = json_encode([['campo' => $ordem[0]['campo'], 'ordem' => ($ordem[0]['ordem'] ?? '') === 'desc' ? 'desc' : 'asc']]);
+            }
+        }
+        $resposta = $this->curl->request('POST', 'cheque_recebido/exportar_rgbsys', ['http_errors' => false, 'timeout' => 120, 'json' => $corpo]);
+        $tipo = $resposta->getHeaderLine('Content-Type');
+        if ($resposta->getStatusCode() !== 200 || stripos($tipo, 'text/plain') === false) {
+            $r = json_decode((string) $resposta->getBody());
+            $erros = isset($r->erros) && is_array($r->erros) ? $r->erros : [];
+            if ($erros && count($erros) === 1 && $erros[0] === ($r->message ?? null)) {
+                $erros = [];
+            }
+            $status = $resposta->getStatusCode();
+            return $this->textoErro($status >= 400 ? $status : 502, $r->message ?? 'Não foi possível gerar o arquivo do RGBsys agora. Tente novamente.', $erros);
+        }
+        $nome = preg_match('/filename="(CHEQUES\d{6}\.txt)"/', $resposta->getHeaderLine('Content-Disposition'), $m) ? $m[1] : 'CHEQUES' . date('dmy') . '.txt';
+        return $this->response->setContentType('text/plain; charset=windows-1252')
+            ->setHeader('Content-Disposition', 'attachment; filename="' . $nome . '"')
+            ->setHeader('X-Quantidade-Cheques', $resposta->getHeaderLine('X-Quantidade-Cheques'))
+            ->setBody((string) $resposta->getBody());
+    }
+
+    /** Erro em texto para o download (sem HTML e com as entidades decodificadas): mensagem e, depois, a lista. */
+    private function textoErro(int $status, string $mensagem, array $erros = [])
+    {
+        $limpar = fn($t) => html_entity_decode(strip_tags(str_replace(['<br>', '<br/>', '<br />'], ' ', (string) $t)), ENT_QUOTES, 'UTF-8');
+        $texto = $limpar($mensagem) . ($erros ? "\n\n- " . implode("\n- ", array_map($limpar, $erros)) : '');
+        return $this->response->setStatusCode($status)->setContentType('text/plain; charset=UTF-8')->setBody($texto);
     }
 
     /** GET na API; devolve os dados ou a resposta de erro pronta para o navegador. */

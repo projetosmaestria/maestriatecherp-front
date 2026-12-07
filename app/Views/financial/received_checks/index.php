@@ -12,10 +12,13 @@
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-cheques-recebidos', 'os cheques recebidos') ?>
                 <div class="btn-group">
-                    <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false" id="btnSelecionados" disabled>
+                    <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false" id="btnSelecionados">
                         <i class="fas fa-check-square mr-1"></i> <span>Selecionados</span>
                     </button>
                     <div class="dropdown-menu dropdown-menu-right">
+                        <!-- Sem seleção, a exportação leva os cheques filtrados (até 500) -->
+                        <a class="dropdown-item" href="#" id="btnRgbsys" <?= bloqueio_permissao('103.09') ?>><i class="fas fa-file-export fa-fw mr-2 text-muted"></i><span>Exportar para o RGBsys (TXT)</span></a>
+                        <div class="dropdown-divider"></div>
                         <a class="dropdown-item text-danger" href="#" id="btnExcluirSelecionados" <?= bloqueio_permissao('103.04') ?>><i class="fas fa-trash-alt fa-fw mr-2"></i>Excluir cheques</a>
                     </div>
                 </div>
@@ -43,7 +46,8 @@
 <div class="content tela" <?= bloqueio_permissao('103.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('103.04', 'data-aviso-excluir') ?>
     <?= bloqueio_permissao('103.06', 'data-aviso-devolver') ?> <?= bloqueio_permissao('103.06', 'data-aviso-desfazer') ?>
     <?= bloqueio_permissao('103.06', 'data-aviso-trocar') ?> <?= bloqueio_permissao('103.07', 'data-aviso-origem_destino') ?>
-    <?= bloqueio_permissao('001.01', 'data-aviso-cliente') ?>>
+    <?= bloqueio_permissao('103.08', 'data-aviso-cancelar_desconto') ?> <?= bloqueio_permissao('103.08', 'data-aviso-estornar_cancelamento') ?>
+    <?= bloqueio_permissao('103.09', 'data-aviso-exportar_rgbsys') ?> <?= bloqueio_permissao('001.01', 'data-aviso-cliente') ?>>
     <div class="container-fluid">
         <div class="card tn-card-filtros">
             <div class="card-body pb-2">

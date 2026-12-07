@@ -725,6 +725,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('received_checks/view/(:num)', 'Received_checks::view/$1');
         $routes->get('received_checks/exportar/(:alpha)', 'Received_checks::exportar/$1');
         $routes->get('received_checks/relatorio', 'Received_checks::relatorio');
+        $routes->post('received_checks/exportar_rgbsys', 'Received_checks::exportarRgbsys');
         $routes->get('check_deposits', 'Check_deposits::index');
         $routes->get('check_deposits/create', 'Check_deposits::create');
         $routes->get('check_deposits/edit/(:num)', 'Check_deposits::edit/$1');
@@ -737,6 +738,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('scenarios/view/(:num)', 'Scenarios::view/$1');
         $routes->get('scenarios/exportar/(:alpha)', 'Scenarios::exportar/$1');
         $routes->get('scenarios/previsao/(:num)/(:alpha)', 'Scenarios::exportarPrevisao/$1/$2');
+        $routes->get('check_discounts', 'Check_discounts::index');
+        $routes->get('check_discounts/create', 'Check_discounts::create');
+        $routes->get('check_discounts/edit/(:num)', 'Check_discounts::edit/$1');
+        $routes->get('check_discounts/view/(:num)', 'Check_discounts::view/$1');
+        $routes->get('check_discounts/exportar/(:alpha)', 'Check_discounts::exportar/$1');
+        $routes->get('check_discounts/relatorio', 'Check_discounts::relatorio');
         $routes->get('received_cards', 'Received_cards::index');
         $routes->get('received_cards/conciliar', 'Received_cards::conciliar');
         $routes->get('received_cards/exportar/(:alpha)', 'Received_cards::exportar/$1');

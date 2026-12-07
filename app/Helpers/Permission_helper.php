@@ -1419,7 +1419,7 @@ if (!function_exists('permissoes_grupos')) {
                     '05' => ['emitir relatórios e exportar os cheques recebidos', 'Relatórios'],
                     '06' => ['devolver, substituir ou trocar cheques recebidos', 'Alterar situação'],
                     '07' => ['consultar a origem e o destino dos cheques recebidos', 'Detalhes'],
-                    '08' => ['cancelar descontos de cheques', 'Cancelar desconto'],
+                    '08' => ['cancelar o desconto de cheques recebidos e estornar o cancelamento', 'Cancelar desconto'],
                     '09' => ['exportar os cheques para o RGBsys', 'Exportação RGBsys'],
                 ],
             ],
@@ -1445,6 +1445,19 @@ if (!function_exists('permissoes_grupos')) {
                     '03' => ['alterar cenários e lançar a previsão', 'Alterar'],
                     '04' => ['excluir cenários', 'Excluir'],
                     '05' => ['emitir relatórios e exportar os cenários', 'Relatórios'],
+                ],
+            ],
+            '128' => [
+                'caminho' => 'Aba Financeiro &gt; Movimentação &gt; Movimento de cheques &gt; 128 - Descontos',
+                'objeto' => 'descontos de cheques',
+                'funcoes' => [
+                    '01' => ['consultar os descontos de cheques', 'Acessar'],
+                    '02' => ['cadastrar descontos de cheques', 'Novo'],
+                    '03' => ['alterar descontos de cheques', 'Alterar'],
+                    '04' => ['efetuar descontos de cheques', 'Efetuar'],
+                    '05' => ['estornar descontos de cheques', 'Estornar'],
+                    '06' => ['excluir descontos de cheques', 'Excluir'],
+                    '07' => ['emitir relatórios e exportar os descontos de cheques', 'Imprimir'],
                 ],
             ],
             '117' => [
