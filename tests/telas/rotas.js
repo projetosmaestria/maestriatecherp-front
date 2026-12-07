@@ -218,6 +218,7 @@ const ROTAS = [
   { rota: 'realty/income_tax_orders', modulo: 8, nome: 'Consulta imposto de renda' },
 
   // ---- Módulo 4 · Contábil e Escrita ----
+  { rota: 'accounting/accounting_plan', modulo: 4, nome: 'Plano contábil' },
   { rota: 'accounting/competences', modulo: 4, nome: 'Competências' },
   { rota: 'realty/dimob', modulo: 8, nome: 'Consulta Dimob' },
   { rota: 'realty/rent_adjustments', modulo: 8, nome: 'Reajuste anual de aluguel' },

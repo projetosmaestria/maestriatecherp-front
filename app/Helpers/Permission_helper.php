@@ -330,6 +330,9 @@ if (!function_exists('permissoes_grupos')) {
             '1016' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 1016 - Garantias', 'objeto' => 'garantias'],
             '013' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Serviços &gt; 013 - Cadastro', 'objeto' => 'serviços', 'funcoes' => ['05' => ['exportar a lista de serviços', 'Relatórios'], '06' => ['ver os clientes que compraram o serviço', 'Clientes que compraram este serviço'], '07' => ['ver os fornecedores do serviço', 'Fornecedores deste serviço']]],
             '014' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Serviços &gt; 014 - Grupos', 'objeto' => 'grupos de serviços'],
+            // 174 - Gerar plano contábil idêntico ao plano financeiro (no SAX Web, uma das ações do Plano contábil). A árvore do
+            // desktop (FINANCEIRO-TREEVIEW.TRV) mostra o item como "Gerar fornecedores no plano contábil", o nome do 175
+            '174' => ['caminho' => 'Aba Financeiro &gt; Supervisor &gt; 174 - Gerar fornecedores no plano contábil (é o item do plano contábil idêntico; o nome está trocado na árvore do desktop)', 'objeto' => 'o plano contábil idêntico ao plano financeiro', 'funcoes' => ['01' => ['gerar o plano contábil idêntico ao plano financeiro', 'Acessar']]],
             // Contábil > Competências: a 163.01 abre a tela e libera incluir, alterar e excluir, como no desktop (só tem .01 e .02 Encerrar)
             '163' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 163 - Competências', 'objeto' => 'competências', 'funcoes' => ['01' => ['consultar, cadastrar, alterar e excluir competências', 'Consultar']]],
             // Contábil > Apuração de Resultados: também libera o estorno do encerramento das competências

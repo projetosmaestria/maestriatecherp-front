@@ -1409,6 +1409,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
 
     // Contábil e Escrita (módulo 4)
     $routes->group('accounting', ["namespace" => "App\Controllers\Accounting"], function($routes) {
+        // Contábil e Escrita > Cadastros > Plano contábil
+        $routes->get('accounting_plan', 'Accounting_plan::index');
+        $routes->get('accounting_plan/create', 'Accounting_plan::create');
+        $routes->get('accounting_plan/edit/(:num)', 'Accounting_plan::edit/$1');
+        $routes->get('accounting_plan/view/(:num)', 'Accounting_plan::view/$1');
+        $routes->get('accounting_plan/exportar/(:alpha)', 'Accounting_plan::exportar/$1');
         $routes->get('competences', 'Competences::index');
         $routes->get('competences/create', 'Competences::create');
         $routes->get('competences/edit/(:num)', 'Competences::edit/$1');

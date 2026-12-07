@@ -214,6 +214,7 @@ class UserLog extends BaseController
         'ct_receb_linkpagamento' => ['nome' => 'Links de pagamento', 'tela' => 'financial/payment_links?link='],
         'desc_duplic' => ['nome' => 'Descontos de duplicatas', 'tela' => 'financial/bill_discounts/view/'],
         'plano_financeiro' => ['nome' => 'Plano financeiro', 'tela' => 'financial/financial_plan/view/'],
+        'plano_contabil' => ['nome' => 'Plano contábil (Contábil)', 'tela' => 'accounting/accounting_plan/view/'],
         'dre_modelo' => ['nome' => 'Modelos de DRE', 'tela' => 'financial/dre_models/view/'],
         'dre_variavel' => ['nome' => 'Variáveis de DRE', 'tela' => 'financial/dre_variables/view/'],
         'dre_variavel_valor' => ['nome' => 'Valores digitados no DRE Gerencial', 'tela' => null],

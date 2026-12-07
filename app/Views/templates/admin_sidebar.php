@@ -2365,7 +2365,7 @@
 				]],
 				['Cadastros', 'fa-book-open', [
 					['Colaboradores', 'fa-user-tie', 'general/collaborators', '003.01', '\App\Controllers\General\Collaborators'],
-					['Plano contábil', 'fa-list-ol'],
+					['Plano contábil', 'fa-list-ol', 'accounting/accounting_plan', '064.01', '\App\Controllers\Accounting\Accounting_plan'],
 					['Centros de custo', 'fa-project-diagram', 'financial/costs_center', '146.01', '\App\Controllers\Financial\Costs_center'],
 					['Transações', 'fa-exchange-alt', 'general/transactions', '035.01', '\App\Controllers\General\Transactions'],
 					['Séries', 'fa-hashtag', 'general/series', '037.01', '\App\Controllers\General\Series'],
