@@ -17,6 +17,8 @@ use CodeIgniter\Exceptions\PageNotFoundException;
  *   modelos     Configuração de Email (TFRM_ConsultaConfiguracaoModelosEmail)           484.01
  *   email       Enviar Email Personalizado (TFRM_EnviarEmailPersonalizado)              477.03
  *   contatos_efetuados  Relatório Contatos Efetuados (TFRM_RelatorioContatosEfetuados)      482.05 (482.09 = outros vendedores)
+ *   dashboard   Dashboard (TFRM_DashboardGestaoVendas)                                  483.01 (478.01 = outro vendedor,
+ *               017.83 = outros departamentos, 394.04 = valores; conferidas na API /gestao_vendas/dashboard/...)
  */
 class Sales_management extends BaseController
 {
@@ -254,5 +256,119 @@ class Sales_management extends BaseController
         }
         array_unshift($linhas, $cabecalho);
         return $formato === 'csv' ? $exportacao->csv($arquivo, $linhas) : $exportacao->xlsx($arquivo, $titulo, $linhas, $descricao);
+    }
+
+    /** Dashboard da Gestão de Vendas: indicadores do vendedor, carteira (ativos/inativos/nunca compraram), vendas e meta. */
+    public function dashboard()
+    {
+        if ($negado = sem_permissao(self::DASHBOARD_PERMISSAO)) {
+            return $negado;
+        }
+        return view('general/sales_management/dashboard', [
+            'pagetitle' => 'Dashboard da Gestão de Vendas',
+            'controller' => service('router')->controllerName(),
+            'method' => service('router')->methodName(),
+            'styles' => array_merge(self::ESTILOS, [
+                '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css',
+                '/plugins/select2/css/select2.min.css',
+                '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css',
+            ]),
+            'scripts' => array_merge(self::SCRIPTS_GRID, [
+                '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js',
+                '/plugins/select2/js/select2.full.min.js',
+                '/plugins/select2/js/i18n/pt-BR.js',
+                '/plugins/chart.js/Chart.min.js',
+            ]),
+            'scripts_m' => ['/dist/js/general/sales_management/dashboard.js'],
+        ]);
+    }
+
+    private const DASHBOARD_PERMISSAO = '483.01';
+    /** Filtros da carteira repassados à API /gestao_vendas/dashboard/carteira. */
+    private const CARTEIRA_FILTROS = ['vendedor', 'empresa', 'frota', 'classe', 'texto', 'avancado', 'ordem', 'perde'];
+    private const CARTEIRA_CLASSES = ['A' => 'Ativo', 'I' => 'Inativo', 'N' => 'Nunca comprou'];
+
+    /**
+     * Carteira do vendedor com os filtros da tela em XLSX, CSV (colunas e ordem escolhidas na grid) ou PDF.
+     * GET general/sales_management/dashboard/exportar/{xlsx|csv|pdf}?vendedor=&empresa=&frota=&classe=&texto=&avancado=&ordem=&colunas=&filtros_texto=
+     * Acima de 1.000 clientes a tela agenda a exportação (Notificacoes::exportar chama este mesmo método).
+     */
+    public function exportar_carteira($formato = 'xlsx')
+    {
+        $formato = strtolower((string) $formato);
+        if (!in_array($formato, ['pdf', 'csv', 'xlsx'], true)) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+        if ($negado = sem_permissao(self::DASHBOARD_PERMISSAO)) {
+            return $negado;
+        }
+        $query = ['offset' => 0, 'limit' => -1];
+        foreach (self::CARTEIRA_FILTROS as $f) {
+            $valor = trim((string) $this->request->getGet($f));
+            if ($valor !== '') {
+                $query[$f] = $valor;
+            }
+        }
+        $resposta = $this->curl->request('GET', 'gestao_vendas/dashboard/carteira', ['http_errors' => false, 'query' => $query, 'timeout' => 300]);
+        $dados = json_decode((string) $resposta->getBody());
+        if ($resposta->getStatusCode() !== 200 || !isset($dados->data)) {
+            $mensagem = strip_tags(str_replace('<br>', ' ', $dados->message ?? 'Não foi possível gerar a exportação agora.'));
+            return $this->response->setStatusCode(in_array($resposta->getStatusCode(), [403, 422], true) ? $resposta->getStatusCode() : 502)->setBody($mensagem . ' Volte, ajuste e exporte de novo.');
+        }
+        ini_set('memory_limit', '512M');
+        $vendedor = $dados->vendedor ? $dados->vendedor->codigo . ' - ' . $dados->vendedor->nome : '';
+        $filtros = mb_strimwidth(trim((string) $this->request->getGet('filtros_texto')), 0, 600, '…');
+        $filtros = implode(' · ', array_filter([
+            $vendedor ? 'Vendedor: ' . $vendedor : '',
+            $filtros,
+            'Ativo: comprou nos últimos ' . (int) $dados->prazo_ativo . ' dias (ou alguém da mesma rede/grupo comprou)',
+        ]));
+        $total = count($dados->data);
+        $exportacao = new Exportacao($this->curl);
+        $arquivo = 'carteira-vendedor-' . date('Ymd-Hi');
+        $data = fn($v) => $v && substr((string) $v, 0, 4) > '1900' ? date('d/m/Y', strtotime(substr((string) $v, 0, 10))) : '';
+        $telefone = function ($r) {
+            foreach ([$r->celular ?? '', $r->telefone ?? '', $r->telefone_res ?? ''] as $t) {
+                $d = preg_replace('/\D/', '', (string) $t);
+                if (strlen($d) >= 10 && !preg_match('/^0+$/', substr($d, 2))) {
+                    return trim((string) $t);
+                }
+            }
+            return '';
+        };
+        $classe = fn($r) => self::CARTEIRA_CLASSES[$r->classe] ?? '';
+
+        if ($formato === 'pdf') {
+            $colunas = [['titulo' => 'Cód.', 'largura' => '6%', 'classe' => 'num'], ['titulo' => 'Cliente', 'largura' => '25%'], ['titulo' => 'Cidade/UF', 'largura' => '13%'],
+                ['titulo' => 'Telefone', 'largura' => '11%'], ['titulo' => 'Situação', 'largura' => '9%'], ['titulo' => 'Último contato', 'largura' => '9%'],
+                ['titulo' => 'Retorno', 'largura' => '9%'], ['titulo' => 'Última compra', 'largura' => '9%'], ['titulo' => 'Notas', 'largura' => '4%', 'classe' => 'num'],
+                ['titulo' => 'Total comprado', 'largura' => '9%', 'classe' => 'num']];
+            $linhas = array_map(fn($r) => [
+                (int) $r->codigo, ['texto' => $r->apelido ?: $r->nome, 'sub' => $r->apelido && $r->apelido !== $r->nome ? $r->nome : ''],
+                trim($r->cidade . ($r->estado ? '/' . $r->estado : '')), $telefone($r), $classe($r) . ($r->atualizar ? ' · atualizar' : ''),
+                $data($r->ultimo_contato), $data($r->retorno), $data($r->ultima_compra), (int) $r->notas,
+                $r->total_comprado === null ? '' : number_format((float) $r->total_comprado, 2, ',', '.'),
+            ], array_slice($dados->data, 0, 5000));
+            return $exportacao->pdf($arquivo, 'Carteira do vendedor', $colunas, $linhas, $filtros . ' · ' . number_format($total, 0, ',', '.') . ' cliente(s)', 'landscape', ['total' => $total]);
+        }
+
+        $chaves = array_values(array_filter(explode(',', (string) $this->request->getGet('colunas'))));
+        $telefoneDesenho = fn($c) => [[$c->rotulo, $telefone, true]];
+        $linhas = $exportacao->linhasDasColunas('gestao_vendas_carteira', $chaves ?: ['cliente', 'cidade', 'telefone', 'contato', 'ultimo_contato', 'retorno', 'ultima_compra', 'total_comprado', 'notas'], $dados->data, $colunasTexto, [
+            'cliente' => fn($c) => [['Código', fn($r) => (int) $r->codigo, false], [$c->rotulo, fn($r) => $r->apelido ?: $r->nome, false],
+                ['Razão social / nome', fn($r) => $r->nome, false], ['Situação', $classe, false], ['Atualizar cadastro', fn($r) => $r->atualizar ? 'Sim' : 'Não', false]],
+            'cidade' => fn($c) => [['Cidade', fn($r) => (string) $r->cidade, false], ['UF', fn($r) => (string) $r->estado, false]],
+            'telefone' => $telefoneDesenho,
+            'contato' => fn($c) => [[$c->rotulo, fn($r) => $r->contato ? (string) $r->contato->nome : '', false],
+                ['Telefone do contato', fn($r) => $r->contato ? trim((string) ($r->contato->celular ?: $r->contato->telefone)) : '', true]],
+            'dias' => fn($c) => [[$c->rotulo, fn($r) => $data($r->{$c->dado} ?? null), false]],
+            'data_hora' => fn($c) => [[$c->rotulo, fn($r) => $r->{$c->dado} ? date('d/m/Y H:i', strtotime($r->{$c->dado})) : '', false]],
+            'perde' => fn($c) => [[$c->rotulo, fn($r) => ($r->perde_em ?? null) === null ? '' : ((int) $r->perde_em === 0 ? 'Na próxima troca' : (int) $r->perde_em . ' dia(s)'), false]],
+        ]);
+        if (!$linhas) {
+            return $this->response->setStatusCode(502)->setBody('Não foi possível carregar as colunas da carteira agora. Volte e exporte de novo.');
+        }
+        return $formato === 'csv' ? $exportacao->csv($arquivo, $linhas)
+            : $exportacao->xlsx($arquivo, 'Carteira do vendedor', $linhas, $filtros, $colunasTexto, 'C2');
     }
 }

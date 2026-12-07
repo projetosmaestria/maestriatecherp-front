@@ -11,7 +11,7 @@
 // Campos de cada tela:
 //   rota    caminho depois do endereço base (ex.: 'general/providers')
 //   modulo  módulo que precisa estar selecionado na sessão: 1 Venda e Faturamento, 2 Compra e Estoque,
-//           3 Financeiro, 7 Projetos, 8 Imobiliária, 9 PPCP, 11 Parâmetros e Configurações
+//           3 Financeiro, 6 CRM e BI, 7 Projetos, 8 Imobiliária, 9 PPCP, 11 Parâmetros e Configurações
 //   nome    nome da tela no menu (aparece no relatório)
 //
 // Marcações opcionais, só para o que NÃO SE APLICA à tela (sempre com o motivo, que aparece no relatório).
@@ -23,6 +23,10 @@
 //   semExportar: 'motivo'         a tela não tem o menu "Exportar"
 //   semSelecao: 'motivo'          a grid não tem a coluna de caixas de seleção
 //   semBaixarCsv: 'motivo'        não baixar o CSV nesta tela (os itens do menu continuam conferidos)
+//
+// Preparação opcional (não é marcação de pendência):
+//   sessionStorage: { chave: 'valor' }  gravado na aba antes de abrir a tela (ex.: abrir na visão em lista quando a tela
+//                                       começa por outra visão, como o quadro do Controle de pedidos)
 //
 // Hoje só três telas têm marcação (semBaixarCsv: alterações dinâmicas e desbloqueio de produtos); o resto do padrão é cobrado de todas.
 
@@ -77,10 +81,14 @@ const ROTAS = [
   { rota: 'general/regions', modulo: 1, nome: 'Regiões' },
   { rota: 'general/sale_block_exceptions', modulo: 1, nome: 'Exceções de bloqueio de vendas' },
   { rota: 'general/sales', modulo: 1, nome: 'Pedidos' },
+  { rota: 'general/order_control', modulo: 1, nome: 'Controle de pedidos',
+    sessionStorage: { controle_pedidos_filtros: JSON.stringify({ visao: 'lista' }) } },
+  { rota: 'general/sales_management/dashboard', modulo: 1, nome: 'Gestão de Vendas: Dashboard (carteira)' },
   { rota: 'general/sales_goals', modulo: 1, nome: 'Metas de vendas' },
   { rota: 'general/sales_goals/dashboard', modulo: 1, nome: 'Dashboard de metas' },
   { rota: 'general/sales_ranking', modulo: 1, nome: 'Ranqueamento de Vendas' },
   { rota: 'general/sales_ranking/tempo_real', modulo: 1, nome: 'Ranqueamento em Tempo Real' },
+  { rota: 'general/scrap_control', modulo: 1, nome: 'Controle de Sucata' },
   { rota: 'general/series', modulo: 1, nome: 'Séries' },
   { rota: 'general/service_groups', modulo: 1, nome: 'Grupos de serviços' },
   { rota: 'general/service_kits', modulo: 1, nome: 'Serviços padronizados' },
@@ -88,6 +96,9 @@ const ROTAS = [
   { rota: 'general/services', modulo: 1, nome: 'Serviços' },
   { rota: 'general/standard_kits', modulo: 1, nome: 'Padronizados' },
   { rota: 'general/status', modulo: 1, nome: 'Status' },
+  { rota: 'crm/midias', modulo: 6, nome: 'Mídias' },
+  { rota: 'crm/campanhas', modulo: 6, nome: 'Campanhas' },
+  { rota: 'crm/eventos', modulo: 6, nome: 'Eventos' },
   { rota: 'general/subgroups', modulo: 1, nome: 'Subgrupos' },
   { rota: 'general/subregions', modulo: 1, nome: 'Sub-regiões' },
   { rota: 'general/tax_class', modulo: 1, nome: 'Classificações Fiscais' },
@@ -135,6 +146,7 @@ const ROTAS = [
   { rota: 'purchase/sectors', modulo: 2, nome: 'Setores de Estoque' },
   { rota: 'purchase/stock_adjustments', modulo: 2, nome: 'Acertos de estoque' },
   { rota: 'purchase/stock_movement', modulo: 2, nome: 'Movimentação de estoque' },
+  { rota: 'purchase/stock_sheet', modulo: 2, nome: 'Planilha do estoque geral' },
   { rota: 'purchase/stock_requisitions', modulo: 2, nome: 'Requisições' },
   { rota: 'purchase/supplier_rating', modulo: 2, nome: 'Avaliação de fornecedores' },
   { rota: 'purchase/supplier_occurrences', modulo: 2, nome: 'Ocorrências de fornecedor' },
@@ -157,12 +169,17 @@ const ROTAS = [
   { rota: 'financial/financial_plan', modulo: 3, nome: 'Plano Financeiro' },
   { rota: 'financial/holidays', modulo: 3, nome: 'Feriados' },
   { rota: 'financial/issued_checks', modulo: 3, nome: 'Cheques emitidos' },
+  { rota: 'financial/received_checks', modulo: 3, nome: 'Cheques recebidos' },
+  { rota: 'financial/check_deposits', modulo: 3, nome: 'Depósitos de cheques' },
+  { rota: 'financial/scenarios', modulo: 3, nome: 'Cenários' },
+  { rota: 'financial/check_discounts', modulo: 3, nome: 'Descontos de cheques' },
   { rota: 'financial/movement_accounts', modulo: 3, nome: 'Contas Movimento' },
   { rota: 'financial/payment_form', modulo: 3, nome: 'Formas de pagamento' },
   { rota: 'financial/payment_links', modulo: 3, nome: 'Links de pagamento' },
   { rota: 'financial/payment_remittance', modulo: 3, nome: 'Pagamentos por remessa' },
   { rota: 'financial/collection_remittance', modulo: 3, nome: 'Remessas de cobrança' },
   { rota: 'financial/payments', modulo: 3, nome: 'Pagamentos' },
+  { rota: 'financial/payments/alteracao_dinamica', modulo: 3, nome: 'Alteração dinâmica (pagamentos)' },
   { rota: 'financial/project_activities', modulo: 3, nome: 'Atividades do projeto' },
   { rota: 'financial/projects', modulo: 3, nome: 'Projetos' },
   { rota: 'project/projects', modulo: 7, nome: 'Projetos (módulo Projetos)' },
@@ -176,6 +193,7 @@ const ROTAS = [
   { rota: 'financial/corporate_card_invoices', modulo: 3, nome: 'Faturas do cartão corporativo' },
   { rota: 'financial/receipt_type', modulo: 3, nome: 'Tipo de Pag./Receb.' },
   { rota: 'financial/receipts', modulo: 3, nome: 'Recebimentos' },
+  { rota: 'financial/receipts/alteracao_dinamica', modulo: 3, nome: 'Alteração dinâmica (recebimentos)' },
   { rota: 'financial/scrap_quotes', modulo: 3, nome: 'Cotação de sucata' },
   { rota: 'financial/travel_expenses', modulo: 3, nome: 'Despesas de viagem' },
 

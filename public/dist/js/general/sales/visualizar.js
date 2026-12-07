@@ -1,6 +1,7 @@
 import { api_get } from "../../helpers/api/get.js";
 import { iniciarHistorico } from "../../helpers/historico.js";
 import { executarAcao, alterarStatus, statusDaFase } from "./utils/acoes_vendas.js";
+import { abrirFaturamento } from "./utils/faturar_pedido.js";
 import { imprimirVenda } from "./utils/imprimir_venda.js";
 import { abrirGeracaoEtiquetas } from "../../helpers/etiquetas.js";
 import "./utils/separacao.js";
@@ -16,6 +17,8 @@ import { email as enviarPorEmail, exportarItensRegistro } from "./utils/mais_aco
 
 const dados = JSON.parse(document.getElementById("dados_visualizacao").textContent);
 const recarregar = () => location.reload();
+// Pedido a faturar logo depois de finalizado (Finalizar e faturar / Salvar, finalizar e faturar)
+const CHAVE_FATURAR = "saxweb_faturar_apos_finalizar";
 // A separação de produtos recarrega a grid global "table" ao salvar
 window.table = { ajax: { reload: recarregar } };
 
@@ -75,6 +78,9 @@ $(async function () {
         if ($(this).is("[data-sem-permissao]")) return;
         const acao = $(this).data("acao");
         if (acao === "status") alterarStatus(dados.codigo, await listaStatus, recarregar);
+        else if (acao === "faturar") abrirFaturamento(dados.codigo, recarregar);
+        // Finalizar e faturar: finalizado, a página recarrega já como pedido e abre a janela de faturar (abaixo)
+        else if (acao === "finalizar_faturar") executarAcao(acao, dados.codigo, dados.tela, () => { sessionStorage.setItem(CHAVE_FATURAR, String(dados.codigo)); recarregar(); }, null, dados.filial || 0);
         else executarAcao(acao, dados.codigo, dados.tela, recarregar, null, dados.filial || 0);
     });
     // Sem a permissão (017.09 / 019.08) o item continua visível e o clique mostra o aviso (data-sem-permissao)
@@ -97,4 +103,10 @@ $(async function () {
 
     iniciarHistorico({ tabela: "cad_orca", registroId: dados.codigo });
     carregarFotos();
+
+    // Depois do "Finalizar e faturar" (aqui) ou do "Salvar, finalizar e faturar" (formulário): abre a janela de faturar
+    if (sessionStorage.getItem(CHAVE_FATURAR) === String(dados.codigo)) {
+        sessionStorage.removeItem(CHAVE_FATURAR);
+        abrirFaturamento(dados.codigo, recarregar);
+    }
 });

@@ -129,7 +129,7 @@ $campoBusca = function (string $nome, string $rotulo, $codigo = '', $texto = '',
     </div>
 </div>
 
-<div class="content tela nota-entrada">
+<div class="content tela nota-entrada" <?= bloqueio_permissao('033.19', 'data-aviso-tributos') ?>>
     <div class="container-fluid">
         <form id="form-nota-entrada" novalidate onsubmit="return false">
             <input type="hidden" id="decimal_prod_unit" value="2">
@@ -167,6 +167,13 @@ $campoBusca = function (string $nome, string $rotulo, $codigo = '', $texto = '',
                                     <div class="form-group">
                                         <label for="serie" class="obrigatorio">Série</label>
                                         <select class="form-control" id="serie"></select>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-4 col-xl-3 d-none" id="campo_numero_nf">
+                                    <div class="form-group">
+                                        <label for="numero_nf" id="rotulo_numero_nf">Número da nota</label>
+                                        <input type="text" class="form-control" id="numero_nf" inputmode="numeric" maxlength="9" autocomplete="off">
+                                        <div class="ajuda" id="ajuda_numero_nf"></div>
                                     </div>
                                 </div>
 
@@ -356,6 +363,10 @@ $campoBusca = function (string $nome, string $rotulo, $codigo = '', $texto = '',
                                     </div>
                                     <input type="text" class="form-control text-right" id="outras_despesas" name="outras_despesas" value="0,00" inputmode="decimal" autocomplete="off">
                                     <div class="ajuda" id="resumo_composicao_despesas"></div>
+                                </div>
+                                <div class="mb-3">
+                                    <div class="font-weight-bold mb-1">Impostos</div>
+                                    <div id="resumo_impostos"><div class="ajuda">Escolha a empresa, a transação, o fornecedor e os produtos para calcular.</div></div>
                                 </div>
                                 <div class="form-group total-geral mb-0">
                                     <label for="total_geral">Total da nota</label>

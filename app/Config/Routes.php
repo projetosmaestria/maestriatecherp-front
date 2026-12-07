@@ -461,6 +461,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('nbs_items/edit/(:num)', 'Nbs_items::edit/$1');
         $routes->get('nbs_items/view/(:num)', 'Nbs_items::view/$1');
         $routes->get('nbs_items/exportar/(:alpha)', 'Nbs_items::exportar/$1');
+        // Vendas > Controle de pedidos (quadro e lista com a etapa da entrega)
+        $routes->get('order_control', 'Order_control::index');
+        $routes->get('order_control/exportar/(:alpha)', 'Order_control::exportar/$1');
         $routes->get('order_lots', 'Order_lots::index');
         $routes->get('order_lots/create', 'Order_lots::create');
         $routes->get('order_lots/edit/(:num)', 'Order_lots::edit/$1');
@@ -483,6 +486,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('sales_management/lotes', 'Sales_management::lotes');
         $routes->get('sales_management/modelos', 'Sales_management::modelos');
         $routes->get('sales_management/email', 'Sales_management::email');
+        // Vendas > Gestão de Vendas > Dashboard (TFRM_DashboardGestaoVendas do desktop)
+        $routes->get('sales_management/dashboard', 'Sales_management::dashboard');
+        $routes->get('sales_management/dashboard/exportar/(:alpha)', 'Sales_management::exportar_carteira/$1');
         $routes->get('sales_management/contatos_efetuados', 'Sales_management::contatos_efetuados');
         $routes->get('sales_management/contatos_efetuados/exportar/(:segment)', 'Sales_management::exportar_contatos/$1');
         $routes->get('sales_management/exportar/(:segment)/(:segment)', 'Sales_management::exportar/$1/$2');
@@ -645,9 +651,17 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('financial/home', 'Dashboard::index');
         $routes->get('financial/dashboard', 'Dashboard::index');
         $routes->get('financial/dashboards/dashboard', 'Dashboard::index');
-         // Dashboard competence
-        $routes->get('financial/dashboard_competence', 'Financial\Dashboard_competence::index');
-        $routes->get('financial/dashboards/dashboard_competence', 'Financial\Dashboard_competence::index');
+        // Dashboards > Dashboard Financeiro (720), Competência (722), Competência Anual (723), Caixa (724) e Caixa Anual (725)
+        $routes->get('dashboard_financial', 'Dashboard_financial::index');
+        $routes->get('dashboard_financial/exportar/(:alpha)', 'Dashboard_financial::exportar/$1');
+        $routes->get('dashboard_competence', 'Dashboard_competence::index');
+        $routes->get('dashboard_competence/exportar/(:alpha)', 'Dashboard_competence::exportar/$1');
+        $routes->get('annual_competent', 'Annual_competent::index');
+        $routes->get('annual_competent/exportar/(:alpha)', 'Annual_competent::exportar/$1');
+        $routes->get('dashboard_cashier', 'Dashboard_cashier::index');
+        $routes->get('dashboard_cashier/exportar/(:alpha)', 'Dashboard_cashier::exportar/$1');
+        $routes->get('annual_cashier', 'Annual_cashier::index');
+        $routes->get('annual_cashier/exportar/(:alpha)', 'Annual_cashier::exportar/$1');
 
         $routes->get('costs_center', 'Costs_center::index');
         $routes->get('costs_center/create', 'Costs_center::create');
@@ -705,6 +719,31 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('issued_checks/view/(:num)', 'Issued_checks::view/$1');
         $routes->get('issued_checks/exportar/(:alpha)', 'Issued_checks::exportar/$1');
         $routes->get('issued_checks/relatorio', 'Issued_checks::relatorio');
+        $routes->get('received_checks', 'Received_checks::index');
+        $routes->get('received_checks/create', 'Received_checks::create');
+        $routes->get('received_checks/edit/(:num)', 'Received_checks::edit/$1');
+        $routes->get('received_checks/view/(:num)', 'Received_checks::view/$1');
+        $routes->get('received_checks/exportar/(:alpha)', 'Received_checks::exportar/$1');
+        $routes->get('received_checks/relatorio', 'Received_checks::relatorio');
+        $routes->post('received_checks/exportar_rgbsys', 'Received_checks::exportarRgbsys');
+        $routes->get('check_deposits', 'Check_deposits::index');
+        $routes->get('check_deposits/create', 'Check_deposits::create');
+        $routes->get('check_deposits/edit/(:num)', 'Check_deposits::edit/$1');
+        $routes->get('check_deposits/view/(:num)', 'Check_deposits::view/$1');
+        $routes->get('check_deposits/exportar/(:alpha)', 'Check_deposits::exportar/$1');
+        $routes->get('check_deposits/relatorio', 'Check_deposits::relatorio');
+        $routes->get('scenarios', 'Scenarios::index');
+        $routes->get('scenarios/create', 'Scenarios::create');
+        $routes->get('scenarios/edit/(:num)', 'Scenarios::edit/$1');
+        $routes->get('scenarios/view/(:num)', 'Scenarios::view/$1');
+        $routes->get('scenarios/exportar/(:alpha)', 'Scenarios::exportar/$1');
+        $routes->get('scenarios/previsao/(:num)/(:alpha)', 'Scenarios::exportarPrevisao/$1/$2');
+        $routes->get('check_discounts', 'Check_discounts::index');
+        $routes->get('check_discounts/create', 'Check_discounts::create');
+        $routes->get('check_discounts/edit/(:num)', 'Check_discounts::edit/$1');
+        $routes->get('check_discounts/view/(:num)', 'Check_discounts::view/$1');
+        $routes->get('check_discounts/exportar/(:alpha)', 'Check_discounts::exportar/$1');
+        $routes->get('check_discounts/relatorio', 'Check_discounts::relatorio');
         $routes->get('received_cards', 'Received_cards::index');
         $routes->get('received_cards/conciliar', 'Received_cards::conciliar');
         $routes->get('received_cards/exportar/(:alpha)', 'Received_cards::exportar/$1');
@@ -812,6 +851,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('payments/edit/(:num)', 'Payments::edit/$1');
         $routes->get('payments/view/(:num)', 'Payments::view/$1');
         $routes->get('payments/exportar/(:alpha)', 'Payments::exportar/$1');
+        // Pagamentos > Alteração dinâmica (152): a listagem com o painel da alteração aberto
+        $routes->get('payments/alteracao_dinamica', 'Payments::alteracaoDinamica');
 
         // Pagamentos por remessa (1024): CNAB 240 a pagar (Sicredi); remessas, títulos, retorno e convênios na API (/pagamento_remessa)
         $routes->get('payment_remittance', 'Payment_remittance::index');
@@ -832,6 +873,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Transferência entre contas (125.01): tela e recibo em PDF
         $routes->get('account_transfers', 'Account_transfers::index');
         $routes->get('account_transfers/recibo', 'Account_transfers::recibo');
+        // Novo lançamento em conta movimento (120.02, CADMOVCONTAS.pas); gravação na API (/lancamento_conta)
+        $routes->get('account_entries', 'Account_entries::index');
 
         // DRE Gerencial (149.01): tela e exportação XLSX/CSV/PDF calculadas na API
         $routes->get('dre', 'Dre::index');
@@ -995,6 +1038,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
 
         $routes->get('stock_movement', 'Stock_movement::index');
         $routes->get('stock_movement/exportar/(:alpha)/(:alpha)', 'Stock_movement::exportar/$1/$2');
+        $routes->get('stock_sheet', 'Stock_sheet::index');
+        $routes->get('stock_sheet/exportar/(:alpha)', 'Stock_sheet::exportar/$1');
         $routes->get('lot_series', 'Lot_series::index');
         $routes->get('lot_series/exportar/(:alpha)', 'Lot_series::exportar/$1');
         $routes->get('stock_adjustments', 'Stock_adjustments::index');
@@ -1067,6 +1112,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('label_models/view/(:num)', 'Label_models::view/$1');
         $routes->get('label_models/exportar/(:alpha)', 'Label_models::exportar/$1');
         // Parâmetros > Modelos de documentos (editor de orçamento, pedido e contrato de venda; 1034)
+        // Parâmetros da API (470 - API SAX)
+        $routes->get('api_parameters', 'Api_parameters::index');
+        $routes->get('api_parameters/create', 'Api_parameters::create');
+        $routes->get('api_parameters/edit/(:num)', 'Api_parameters::edit/$1');
+        $routes->get('api_parameters/view/(:num)', 'Api_parameters::view/$1');
         $routes->get('document_models', 'Document_models::index');
         $routes->get('document_models/create', 'Document_models::create');
         $routes->get('document_models/edit/(:num)', 'Document_models::edit/$1');
@@ -1188,6 +1238,22 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
 
     $routes->group('crm', ["namespace" => "App\Controllers\Crm"], function($routes) {
         $routes->get('home', 'Sales_dashboard::index');
+        // Cadastros do CRM (Aba CRM > Cadastro do desktop): Mídias 197, Campanhas 196 e Eventos 195
+        $routes->get('midias', 'Midias::index');
+        $routes->get('midias/create', 'Midias::create');
+        $routes->get('midias/edit/(:num)', 'Midias::edit/$1');
+        $routes->get('midias/view/(:num)', 'Midias::view/$1');
+        $routes->get('midias/exportar/(:alpha)', 'Midias::exportar/$1');
+        $routes->get('campanhas', 'Campanhas::index');
+        $routes->get('campanhas/create', 'Campanhas::create');
+        $routes->get('campanhas/edit/(:num)', 'Campanhas::edit/$1');
+        $routes->get('campanhas/view/(:num)', 'Campanhas::view/$1');
+        $routes->get('campanhas/exportar/(:alpha)', 'Campanhas::exportar/$1');
+        $routes->get('eventos', 'Eventos::index');
+        $routes->get('eventos/create', 'Eventos::create');
+        $routes->get('eventos/edit/(:num)', 'Eventos::edit/$1');
+        $routes->get('eventos/view/(:num)', 'Eventos::view/$1');
+        $routes->get('eventos/exportar/(:alpha)', 'Eventos::exportar/$1');
         $routes->get('sales_dashboard', 'Sales_dashboard::index');
         $routes->get('sellers_dashboard', 'Sellers_dashboard::index');
         $routes->get('profitability', 'Profitability::index');

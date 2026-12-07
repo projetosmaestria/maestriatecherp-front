@@ -13,6 +13,8 @@ import { pedirAutorizacaoDesconto } from "./autorizacao_desconto.js";
 
 const ACOES = {
     aprovar: { titulo: "Finalizar (virar pedido)", pergunta: (tela, n) => (tela === "contratos" ? `Finalizar o contrato ${n}? Ele é convertido em pedido.` : tela === "os" ? `Finalizar a ordem de serviço ${n}? Ela vira pedido e passa para Pedidos.` : `Finalizar o orçamento ${n}? Ele vira pedido de venda.`), botao: "Finalizar", cor: "#16a34a", ajuda: "São conferidos a transação, as parcelas com o total, as regras dos parâmetros e o desconto máximo do vendedor, como no \"Salvar e finalizar\"." },
+    // Finalizar e faturar (faturamento de saída, etapa 3): finaliza como o "Finalizar" e, finalizado, a tela abre a janela de faturar
+    finalizar_faturar: { titulo: "Finalizar e faturar", pergunta: (tela, n) => `Finalizar ${tela === "os" ? "a ordem de serviço" : "o orçamento"} ${n} e faturar em seguida? Ele vira pedido e a janela de faturar abre logo depois.`, botao: "Finalizar e faturar", cor: "#375265", ajuda: "São conferidos a transação, as parcelas com o total, as regras dos parâmetros e o desconto máximo do vendedor; no faturamento, o crédito do cliente." },
     reprovar: { titulo: "Reprovar", pergunta: (tela, n) => `Reprovar ${tela === "os" ? "a ordem de serviço" : tela === "contratos" ? "o contrato" : "o orçamento"} ${n}?`, botao: "Reprovar", cor: "#dc2626", motivo: true },
     estornar: { titulo: "Estornar pedido", pergunta: (tela, n) => `Estornar o pedido ${n}? Ele volta a ficar em aberto (orçamento ou OS).`, botao: "Estornar", cor: "#d97706", motivo: true },
     cancelar: { titulo: "Cancelar pedido", pergunta: (tela, n) => `Cancelar o pedido ${n}? Esta ação não pode ser desfeita pelo SAX Web.`, botao: "Cancelar pedido", cor: "#dc2626", motivo: true },
@@ -40,7 +42,7 @@ export async function executarAcao(acao, codigo, tela, aoConcluir, regras = null
         focusCancel: !a.motivo,
     });
     if (!resposta.isConfirmed) return;
-    if (acao === "aprovar") return finalizar(codigo, filial, aoConcluir);
+    if (acao === "aprovar" || acao === "finalizar_faturar") return finalizar(codigo, filial, aoConcluir);
     const resultado = await api_requisicao("POST", `/pedidos_venda/${codigo}/${acao}`, a.motivo ? { motivo: String(resposta.value).trim() } : {});
     if (!resultado.ok) return avisarErroApi(resultado, `Não foi possível ${a.titulo.toLowerCase()}`);
     toastr["success"](resultado.mensagem || "Feito.", "Sucesso");

@@ -3,14 +3,15 @@
 <?= $this->section('content') ?>
 <?php
 // Tela inicial do Financeiro no visual aprovado para Vendas (dist/css/telas_iniciais.css, escopado em .tela-inicial).
-// Os painéis do financeiro estão nos atalhos.
+// Os painéis do financeiro estão nos atalhos. Indicadores e listas abrem Recebimentos, Pagamentos e Contas movimento já
+// filtrados; sem a 122.01 o aviso do saldo das contas fica em data-aviso-contas (os de Recebimentos e Pagamentos vêm da API, 403).
 ?>
-<div class="tela-inicial">
+<div class="tela-inicial" <?= bloqueio_permissao('122.01', 'data-aviso-contas') ?>>
     <div class="ti-pagina">
         <header class="ti-cabecalho">
             <div class="ti-titulo">
                 <h1>Financeiro</h1>
-                <p>Contas a receber e a pagar pelo vencimento · posição de hoje dos títulos em aberto</p>
+                <p>Saldo das contas hoje · contas a receber e a pagar pelo vencimento</p>
             </div>
             <div class="ti-cabecalho-acoes">
                 <?= botao_ajuda('saxweb-tela-inicial-do-financeiro', 'a tela inicial do Financeiro') ?>
@@ -22,9 +23,9 @@
                 <a <?= bloqueio_permissao('102.02') ?> href="<?= base_url('financial/receipts/create') ?>" class="ti-botao-criar"><i class="fas fa-plus" aria-hidden="true"></i>Novo recebimento</a>
                 <a <?= bloqueio_permissao('115.02') ?> href="<?= base_url('financial/payments/create') ?>" class="ti-botao-criar"><i class="fas fa-plus" aria-hidden="true"></i>Novo pagamento</a>
             </div>
-            <nav class="ti-atalhos" aria-label="Atalhos do financeiro">
+            <nav class="ti-atalhos ti-atalhos-quebra" aria-label="Atalhos do financeiro">
                 <?php foreach ($atalhos as [$rota, $titulo, $detalhe, $icone, $codigo]): ?>
-                <a <?= bloqueio_permissao($codigo) ?> href="<?= base_url($rota) ?>" class="ti-atalho">
+                <a <?= bloqueio_permissao($codigo) ?> href="<?= base_url($rota) ?>" class="ti-atalho" title="<?= esc($titulo . ' · ' . $detalhe, 'attr') ?>">
                     <i class="fas <?= esc($icone) ?>" aria-hidden="true"></i>
                     <span class="ti-atalho-texto"><strong><?= esc($titulo) ?></strong><small><?= esc($detalhe) ?></small></span>
                     <?php if (!has_permission($codigo)): ?><i class="fas fa-lock ti-cadeado" title="Sem permissão" aria-label="Sem permissão"></i><?php endif ?>
@@ -53,6 +54,9 @@
         </section>
 
         <div id="tf_avisos" class="alert alert-info ti-aviso d-none" role="status"></div>
+
+        <h2 class="ti-bloco">Saldo das contas <small>· posição de hoje, contas bancárias e financeiras</small></h2>
+        <div class="ti-kpis" id="tf_kpis_contas"></div>
 
         <h2 class="ti-bloco">A receber <small id="tf_texto_receber">· títulos que vencem no período</small></h2>
         <div class="ti-kpis" id="tf_kpis_receber"></div>
@@ -99,7 +103,7 @@
             </section>
         </div>
 
-        <p class="ti-rodape">Período pelo vencimento dos títulos (títulos agrupados em outro ficam de fora: vale o título novo). A receber/a pagar: valor dos títulos que vencem no período; recebido/pago: o que já foi baixado deles; vencido: em aberto com o vencimento antes de hoje; a vencer: em aberto que vence a partir de hoje. Cada indicador é comparado com o mesmo período um mês antes; sem movimento no período de comparação aparece "sem base". Com o período em andamento, recebido, pago e vencido ainda vão mudar até o fim do mês, então aparecem só com o valor de comparação, sem percentual. Posição de hoje: todos os títulos em aberto, de qualquer vencimento. Valem as mesmas regras de Recebimentos (102) e Pagamentos (115) e só entram as empresas liberadas para você.</p>
+        <p class="ti-rodape">Período pelo vencimento dos títulos (títulos agrupados em outro ficam de fora: vale o título novo). A receber/a pagar: valor dos títulos que vencem no período; recebido/pago: o que já foi baixado deles; vencido: em aberto com o vencimento antes de hoje; a vencer: em aberto que vence a partir de hoje. Cada indicador é comparado com o mesmo período um mês antes; sem movimento no período de comparação aparece "sem base". Com o período em andamento, recebido, pago e vencido ainda vão mudar até o fim do mês, então aparecem só com o valor de comparação, sem percentual. Posição de hoje: todos os títulos em aberto, de qualquer vencimento. Saldo das contas: contas ativas bancárias e financeiras (sem caixas e contas de transição) das empresas e contas liberadas para você; saldo do sistema é o de todos os lançamentos e saldo conciliado o dos lançamentos conciliados até hoje, os mesmos de Contas movimento. Clique num indicador ou numa linha das listas para abrir a tela já filtrada. Valem as mesmas regras de Recebimentos (102), Pagamentos (115) e Contas movimento (122) e só entram as empresas liberadas para você.</p>
     </div>
 </div>
 

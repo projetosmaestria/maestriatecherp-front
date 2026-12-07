@@ -113,6 +113,14 @@
                                     <select class="form-control" id="serie" required></select>
                                 </div>
                             </div>
+                            <!-- Número da nota (conforme a numeração da série) -->
+                            <div class="col-sm-2 d-none" id="campo_numero_nf">
+                                <div class="form-group">
+                                    <label for="numero_nf" id="rotulo_numero_nf">Número da nota</label>
+                                    <input type="text" class="form-control" id="numero_nf" inputmode="numeric" maxlength="9" autocomplete="off">
+                                    <small class="form-text text-muted" id="ajuda_numero_nf"></small>
+                                </div>
+                            </div>
                         </div>
 
                         <!-- Segunda linha de campos -->

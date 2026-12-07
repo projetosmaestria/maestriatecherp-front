@@ -314,4 +314,4 @@ function criarCards({ getFiltros, aoCarregar, aoResponder }) {
     return { carregar, atualizarCard };
 }
 
-export { criarGrade, criarCards };
+export { criarGrade, criarCards, params as paramsFiltros };

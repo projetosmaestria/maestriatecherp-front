@@ -613,3 +613,32 @@ body.tela-nova .barra-totais .bt-destaque .bt-valor { color: var(--tn-principal)
     body.tela-nova .barra-totais { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem .75rem; }
     body.tela-nova .barra-totais .bt-item:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
+
+/* Alteração dinâmica dos títulos (dist/js/helpers/alteracao_dinamica.js): painel na listagem de Recebimentos e de
+   Pagamentos (#painel_alteracao), prévia em cartões "de → para"; tela cheia no celular */
+body.tela-nova .ad-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+body.tela-nova .ad-campo { border: 1px solid var(--tn-borda, #e3e8ee); border-radius: var(--tn-raio-campo, 8px); padding: .75rem; }
+body.tela-nova .ad-campo.ad-marcado { border-color: var(--tn-principal, #375265); box-shadow: 0 0 0 1px var(--tn-principal, #375265) inset; }
+body.tela-nova .ad-campo > .custom-checkbox:first-child { margin-bottom: .5rem; font-weight: 600; }
+body.tela-nova .ad-busca-texto { background: var(--tn-fundo, #f8fafc); min-height: 40px; }
+body.tela-nova .ad-resumo { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem; }
+body.tela-nova .ad-resumo .ad-numero { border: 1px solid var(--tn-borda, #e3e8ee); border-radius: var(--tn-raio-campo, 8px); padding: .4rem .75rem; min-width: 8rem; }
+body.tela-nova .ad-resumo .ad-numero strong { display: block; font-size: 1.15rem; line-height: 1.25; font-variant-numeric: tabular-nums; }
+body.tela-nova .ad-resumo .ad-numero-largo { flex: 1 1 16rem; }
+body.tela-nova .ad-resumo .ad-numero-largo strong { display: inline; font-size: inherit; }
+body.tela-nova .ad-previa { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 10px; }
+body.tela-nova .ad-cartao { border: 1px solid var(--tn-borda, #e3e8ee); border-left: 4px solid var(--tn-ok, #157f3d); border-radius: var(--tn-raio, 12px); padding: 10px 12px; background: var(--tn-cartao, #fff); }
+body.tela-nova .ad-cartao.ad-cartao-ignorado { border-left-color: var(--tn-borda-forte, #cfd8e2); background: var(--tn-fundo, #f8fafc); }
+body.tela-nova .ad-mudancas { list-style: none; padding: 0; font-size: .875rem; }
+body.tela-nova .ad-mudancas li + li { margin-top: .2rem; }
+body.tela-nova .ad-rotulo { color: var(--tn-texto-2, #5b6b7c); }
+body.tela-nova .ad-de { color: var(--tn-texto-3, #8796a5); text-decoration: line-through; }
+body.tela-nova .ad-para { font-weight: 600; }
+body.tela-nova .ad-ignorado, body.tela-nova .ad-motivo { color: var(--tn-texto-2, #5b6b7c); }
+body.tela-nova .ad-aviso { color: #92400e; }
+@media (max-width: 575.98px) {
+    body.tela-nova #painel_alteracao:not(.d-none) { position: fixed; inset: 0; z-index: 1040; margin: 0; border-radius: 0; overflow-y: auto; }
+    body.tela-nova.ad-painel-aberto { overflow: hidden; }
+    body.tela-nova .ad-previa { grid-template-columns: 1fr; }
+    body.tela-nova #painel_alteracao .barra-acoes-painel .btn, body.tela-nova #ad_ver_previa { flex: 1 1 100%; padding: .65rem; }
+}

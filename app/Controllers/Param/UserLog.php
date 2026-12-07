@@ -41,6 +41,10 @@ class UserLog extends BaseController
         'fornecedor_avaliacao_nota' => ['nome' => 'Notas do fornecedor no pedido de compra', 'tela' => 'purchase/purchase_orders/view/'],
         'fornecedor_avaliacao_item' => ['nome' => 'Justificativa de atraso do recebimento', 'tela' => 'purchase/purchase_orders/view/'],
         'cad_status' => ['nome' => 'Status', 'tela' => 'general/status/view/'],
+        // CRM e BI > Cadastros do CRM
+        'crm_midias' => ['nome' => 'Mídias do CRM', 'tela' => 'crm/midias/view/'],
+        'crm_campanhas' => ['nome' => 'Campanhas do CRM', 'tela' => 'crm/campanhas/view/'],
+        'crm_eventos' => ['nome' => 'Eventos do CRM', 'tela' => 'crm/eventos/view/'],
         'etiqueta_modelo' => ['nome' => 'Modelos de etiqueta', 'tela' => 'param/label_models/view/'],
         'documento_modelo' => ['nome' => 'Modelos de documentos', 'tela' => 'param/document_models/view/'],
         // Um único registro (a matriz inteira): o link abre a tela, sem o código
@@ -204,6 +208,10 @@ class UserLog extends BaseController
         'bancos' => ['nome' => 'Bancos', 'tela' => 'financial/banks/view/'],
         'ct_mvto' => ['nome' => 'Contas movimento', 'tela' => 'financial/movement_accounts/view/'],
         'che_emit' => ['nome' => 'Cheques emitidos', 'tela' => 'financial/issued_checks/view/'],
+        'cheques' => ['nome' => 'Cheques recebidos', 'tela' => 'financial/received_checks/view/'],
+        'depositos' => ['nome' => 'Depósitos de cheques', 'tela' => 'financial/check_deposits/view/'],
+        'cenarios' => ['nome' => 'Cenários', 'tela' => 'financial/scenarios/view/'],
+        'desc_cheques' => ['nome' => 'Descontos de cheques', 'tela' => 'financial/check_discounts/view/'],
         'ct_receb_linkpagamento' => ['nome' => 'Links de pagamento', 'tela' => 'financial/payment_links?link='],
         'desc_duplic' => ['nome' => 'Descontos de duplicatas', 'tela' => 'financial/bill_discounts/view/'],
         'plano_financeiro' => ['nome' => 'Plano financeiro', 'tela' => 'financial/financial_plan/view/'],

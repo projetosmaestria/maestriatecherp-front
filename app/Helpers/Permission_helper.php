@@ -157,6 +157,19 @@ if (!function_exists('permissoes_grupos')) {
             ];
         };
 
+        // Cadastros do CRM no desktop (Aba CRM > Cadastro): .01 Visualizar, .02 Inserir, .03 Alterar, .04 Excluir, .05 Filtrar
+        $cadastroCrm = function (string $item, string $objeto) {
+            return [
+                'caminho' => 'Aba CRM &gt; Cadastro &gt; ' . $item,
+                'objeto' => $objeto,
+                'funcoes' => [
+                    '01' => ['consultar ' . $objeto, 'Visualizar'],
+                    '02' => ['cadastrar ' . $objeto, 'Inserir'],
+                    '05' => ['filtrar ' . $objeto, 'Filtrar'],
+                ],
+            ];
+        };
+
         return [
             '001' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Clientes &gt; 001 - Cadastro',
@@ -586,6 +599,10 @@ if (!function_exists('permissoes_grupos')) {
                 'funcoes' => ['01' => ['consultar e exportar detalhamentos GNRe', 'Consulta']],
             ],
             '1004' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 1004 - Status', 'objeto' => 'status'],
+            // CRM e BI > Cadastros do CRM
+            '195' => $cadastroCrm('195 - Lista de Eventos', 'eventos do CRM'),
+            '196' => $cadastroCrm('196 - Lista de Campanhas', 'campanhas do CRM'),
+            '197' => $cadastroCrm('197 - Lista de Mídias', 'mídias do CRM'),
             // A 488 só tem "Acessar": libera ver e gravar a matriz, como no desktop
             '488' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 488 - Parâmetros de Status de Ordem de Serviço',
@@ -764,6 +781,7 @@ if (!function_exists('permissoes_grupos')) {
                     '08' => ['ver os detalhes da baixa', 'Detalhes'],
                     '09' => ['ver a origem do lançamento', 'Origem'],
                     '10' => ['alterar a data da conciliação', 'Altera data da Conciliação'],
+                    '11' => ['fazer lançamentos em data diferente de hoje', 'Altera data da Conciliação/Lançamento ao incluir'],
                     '12' => ['conciliar ou desconciliar em meses anteriores ao atual', 'Permitir conciliação em meses anteriores ao atual'],
                     '13' => ['alterar o documento do título do lançamento', 'Alterar Documento'],
                 ],
@@ -792,12 +810,39 @@ if (!function_exists('permissoes_grupos')) {
                     '02' => ['ver a última compra de clientes de outros vendedores', 'Visualizar Data da Última Compra, Outros Vendedores'],
                 ],
             ],
+            '479' => [
+                'caminho' => 'Gestão Vendas &gt; 479 - Catálogos',
+                'objeto' => 'catálogos',
+                'funcoes' => [
+                    '09' => ['atualizar o telefone e o e-mail do cliente', 'Altera email do cliente'],
+                ],
+            ],
             '482' => [
                 'caminho' => 'Gestão Vendas &gt; 482 - Contatos efetuados',
                 'objeto' => 'contatos efetuados',
                 'funcoes' => [
+                    '01' => ['consultar os contatos efetuados', 'Consultar'],
+                    '02' => ['registrar contatos efetuados', 'Novo'],
+                    '04' => ['excluir contatos efetuados', 'Excluir'],
                     '07' => ['ver a data do último contato de clientes', 'Visualizar Data Último Contato'],
                     '08' => ['alterar a data do último contato de clientes', 'Alterar Data Último Contato'],
+                    '09' => ['ver os contatos efetuados dos clientes de outros vendedores', 'Visualizar Outros Vendedores'],
+                    '10' => ['registrar contatos e retornos dos clientes de outros vendedores', 'Alterar Outros Vendedores'],
+                ],
+            ],
+            // Vendas > Gestão de Vendas > Dashboard (TFRM_DashboardGestaoVendas): 483 para acessar, 478 para escolher o vendedor
+            '483' => [
+                'caminho' => 'Gestão Vendas &gt; Dashboard &gt; 483 - Acessar',
+                'objeto' => 'Dashboard da Gestão de Vendas',
+                'funcoes' => [
+                    '01' => ['acessar o Dashboard da Gestão de Vendas', 'Consultar'],
+                ],
+            ],
+            '478' => [
+                'caminho' => 'Gestão Vendas &gt; Dashboard &gt; 478 - Vendedores',
+                'objeto' => 'vendedores do Dashboard da Gestão de Vendas',
+                'funcoes' => [
+                    '01' => ['escolher outro vendedor no Dashboard da Gestão de Vendas', 'Consultar'],
                 ],
             ],
             '006' => [
@@ -810,9 +855,34 @@ if (!function_exists('permissoes_grupos')) {
             ],
             '007' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Veículos &gt; 007 - Marcas', 'objeto' => 'marcas de veículos'],
             '008' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Veículos &gt; 008 - Modelos', 'objeto' => 'modelos de veículos'],
+            // Nota de saída manual (Financeiro > Faturamentos > Nota de saída); nomes do PERMISSOES.xml do desktop
             '031' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; 031 - Saídas',
-                'funcoes' => ['01' => ['emitir notas de saída', 'Acessar']],
+                'funcoes' => [
+                    '01' => ['emitir notas de saída', 'Acessar'],
+                    '02' => ['trocar a forma de pagamento da nota de saída', 'Alterar Forma de pagamento'],
+                    '03' => ['trocar o vendedor da nota de saída', 'Alterar Vendedor'],
+                    '04' => ['alterar o produto em transação com integração obrigatória', 'Alterar produto (somente para Trans. com Integr. Obrigatória)'],
+                    '05' => ['alterar o serviço em transação com integração obrigatória', 'Alterar serviço (somente para Trans. com Integr. Obrigatória)'],
+                    '06' => ['faturar com preço abaixo do mínimo', 'Preço abaixo do mínimo'],
+                    '07' => ['alterar a data de emissão da nota de saída', 'Alterar Data de Emissão'],
+                    '08' => ['liberar a venda bloqueada do cliente na nota de saída', 'Liberar venda'],
+                    '09' => ['distribuir quantidades na nota de saída', 'Distribuição de quantidades'],
+                    '10' => ['distribuir valores na nota de saída', 'Distribuição de valores'],
+                    '11' => ['usar forma de pagamento personalizada (parcelas digitadas)', 'Usar Forma de Pgto. Personalizada'],
+                    '12' => ['alterar os vencimentos das parcelas da forma de pagamento', 'Alterar vencim. das parc. (Formas de Pgto. Não Personal.)'],
+                    '13' => ['trocar a tabela de preços na nota de saída', 'Alterar Tabela de Preços'],
+                    '14' => ['informar o responsável financeiro (cliente/fornecedor do financeiro)', 'Alterar Cliente/Fornecedor (Financeiro)'],
+                    '15' => ['alterar o custo dos produtos e serviços da nota de saída', 'Alterar Custos do Produto/Serviço do Faturamento'],
+                    '16' => ['escolher se atualiza os valores unitários pela forma de pagamento', 'Atualização de Valores Unit. opcional (Forma de Pagamento)'],
+                    '17' => ['alterar o total do produto na nota de saída', 'Permite alterar total do produto'],
+                    '18' => ['alterar o tipo de recebimento das parcelas', 'Alterar tipo de recebimento (Clientes > Integridades)'],
+                    '19' => ['alterar os vencimentos e valores das parcelas da forma de pagamento', 'Alterar vencim. das parc. (Formas de Pgto. Não Personal.)'],
+                    '20' => ['alterar o peso das caixas (separação por caixas)', 'Alterar peso caixas (Somente se separado por caixas)'],
+                    '21' => ['informar o adicional financeiro', 'Alterar o campo Adicional Financeiro'],
+                    '22' => ['faturar com valor abaixo do custo', 'Permitir venda abaixo do custo'],
+                    '23' => ['referenciar pedidos de outras empresas', 'Selecionar Pedidos de Outras Filiais (Referenciar Pedidos)'],
+                ],
             ],
             '032' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; 032 - Entradas',
@@ -823,7 +893,9 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; 033 - Gerenciador de faturamentos',
                 'objeto' => 'faturamentos',
                 'funcoes' => [
+                    '03' => ['cancelar faturamentos de saída', 'Cancelar (Saída)'],
                     '04' => ['excluir faturamentos de saída', 'Excluir (Saída)'],
+                    '08' => ['cancelar faturamentos de entrada', 'Cancelar (Entrada)'],
                     '05' => ['emitir relatórios de faturamentos', 'Relatórios'],
                     '09' => ['excluir faturamentos de entrada', 'Excluir (Entrada)'],
                     '20' => ['transmitir, baixar o XML ou enviar por e-mail a nota fiscal eletrônica (NF-e)', 'Nota Fiscal Eletrônica (NF-e)'],
@@ -841,10 +913,10 @@ if (!function_exists('permissoes_grupos')) {
                     '15' => ['alterar o CFOP dos produtos do faturamento', 'Alterar CFOP do item do Faturamento'],
                     '16' => ['alterar o custo dos itens e o CFOP dos serviços do faturamento', 'Alterar Custos do Produto/Serviço do Faturamento'],
                     '18' => ['imprimir a declaração de isenção de CSLL e PIS/Pasep', 'Imprimir Declaração (CSLL e PIS/Pasep)'],
-                    '19' => ['ver os tributos do faturamento', 'Alterar tributos do Faturamento'],
+                    '19' => ['alterar os tributos do faturamento (digitar CST e alíquotas)', 'Alterar tributos do Faturamento'],
                     '22' => ['ver o total de registros', 'Totalizar Registros'],
                     '23' => ['ver a soma dos valores', 'Totalizar Valores'],
-                    '35' => ['ver os tributos do faturamento espelho', 'Alterar Tributos do Faturamento ESPELHO'],
+                    '35' => ['alterar os tributos do faturamento espelho', 'Alterar Tributos do Faturamento ESPELHO'],
                     '36' => ['ver os faturamentos de todas as transações', 'Acessar Todas Transações'],
                     '42' => ['alterar a data de emissão do faturamento', 'Alterar a Data de emissão do Faturamento'],
                     '44' => ['atualizar os impostos do faturamento pelo XML', 'Atualizar Impostos via XML'],
@@ -1011,6 +1083,7 @@ if (!function_exists('permissoes_grupos')) {
                     '36' => ['usar outra tabela de preços no item do orçamento', 'Alterar Tabela de Preços'],
                     '61' => ['alterar o valor unitário do produto no orçamento', 'Alterar Valor Unitário do Produto'],
                     '11' => ['aprovar orçamentos e ordens de serviço (transformar em pedido)', 'Finalizar'],
+                    '21' => ['liberar a venda para cliente bloqueado (crédito, atraso ou bloqueio manual)', 'Liberar venda'],
                     '53' => ['alterar o status de orçamentos, ordens de serviço e pedidos', 'Alterar status do orçamento'],
                     '27' => ['imprimir etiquetas de pedidos e das caixas da separação', 'Etiquetas'],
                     // Contratos (Vendas > Contratos)
@@ -1066,6 +1139,7 @@ if (!function_exists('permissoes_grupos')) {
                     '08' => ['imprimir ou enviar por e-mail pedidos de venda', 'Visualizar'],
                     '18' => ['separar produtos de pedidos', 'Separar produtos'],
                     '12' => ['baixar pedidos de venda', 'Baixar'],
+                    '16' => ['faturar pedidos de venda', 'Faturar'],
                     '15' => ['consultar as observações de pedidos', 'Consultar observações'],
                     '21' => ['incluir observações em pedidos', 'Inserir observações'],
                     '22' => ['excluir observações de pedidos', 'Excluir observações'],
@@ -1243,6 +1317,12 @@ if (!function_exists('permissoes_grupos')) {
                     '03' => ['consultar os lotes e séries', 'Distribuição do estoque deste produto nas(os) Séries/Lotes'],
                 ],
             ],
+            // Compras > Estoque > Planilha do estoque geral (desktop VENDAS/RelEstoqueGeral.pas)
+            '061' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; Relatórios &gt; 061 - Planilha do estoque geral',
+                'objeto' => 'a planilha do estoque geral',
+                'funcoes' => ['01' => ['consultar e exportar a planilha do estoque geral', 'Acessar']],
+            ],
             '059' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; Relatórios &gt; 059 - Movimentação de produtos/séries/lotes',
                 'funcoes' => ['01' => ['exportar os lotes e séries', 'Acessar']],
@@ -1338,6 +1418,54 @@ if (!function_exists('permissoes_grupos')) {
             ],
             '114' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 114 - Bancos', 'objeto' => 'bancos'],
             '122' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 122 - Contas movimento', 'objeto' => 'contas movimento'],
+            '103' => [
+                'caminho' => 'Aba Financeiro &gt; Recebimentos &gt; 103 - Cheques recebidos',
+                'objeto' => 'cheques recebidos',
+                'funcoes' => [
+                    '05' => ['emitir relatórios e exportar os cheques recebidos', 'Relatórios'],
+                    '06' => ['devolver, substituir ou trocar cheques recebidos', 'Alterar situação'],
+                    '07' => ['consultar a origem e o destino dos cheques recebidos', 'Detalhes'],
+                    '08' => ['cancelar o desconto de cheques recebidos e estornar o cancelamento', 'Cancelar desconto'],
+                    '09' => ['exportar os cheques para o RGBsys', 'Exportação RGBsys'],
+                ],
+            ],
+            '126' => [
+                'caminho' => 'Aba Financeiro &gt; Movimentação &gt; Movimento de cheques &gt; 126 - Depósitos',
+                'objeto' => 'depósitos de cheques',
+                'funcoes' => [
+                    '01' => ['consultar os depósitos de cheques', 'Acessar'],
+                    '02' => ['cadastrar depósitos de cheques', 'Novo'],
+                    '03' => ['alterar depósitos de cheques', 'Alterar'],
+                    '04' => ['efetuar depósitos de cheques', 'Efetuar'],
+                    '05' => ['estornar depósitos de cheques', 'Estornar'],
+                    '06' => ['excluir depósitos de cheques', 'Excluir'],
+                    '07' => ['emitir relatórios e exportar os depósitos de cheques', 'Imprimir'],
+                ],
+            ],
+            '168' => [
+                'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 168 - Cenários',
+                'objeto' => 'cenários',
+                'funcoes' => [
+                    '01' => ['consultar os cenários', 'Consultar'],
+                    '02' => ['cadastrar cenários', 'Novo'],
+                    '03' => ['alterar cenários e lançar a previsão', 'Alterar'],
+                    '04' => ['excluir cenários', 'Excluir'],
+                    '05' => ['emitir relatórios e exportar os cenários', 'Relatórios'],
+                ],
+            ],
+            '128' => [
+                'caminho' => 'Aba Financeiro &gt; Movimentação &gt; Movimento de cheques &gt; 128 - Descontos',
+                'objeto' => 'descontos de cheques',
+                'funcoes' => [
+                    '01' => ['consultar os descontos de cheques', 'Acessar'],
+                    '02' => ['cadastrar descontos de cheques', 'Novo'],
+                    '03' => ['alterar descontos de cheques', 'Alterar'],
+                    '04' => ['efetuar descontos de cheques', 'Efetuar'],
+                    '05' => ['estornar descontos de cheques', 'Estornar'],
+                    '06' => ['excluir descontos de cheques', 'Excluir'],
+                    '07' => ['emitir relatórios e exportar os descontos de cheques', 'Imprimir'],
+                ],
+            ],
             '117' => [
                 'caminho' => 'Aba Financeiro &gt; Pagamentos &gt; 117 - Cheques emitidos',
                 'objeto' => 'cheques emitidos',
@@ -1362,6 +1490,17 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Supervisor &gt; 315 - Cadastro/parâmetros de empresas',
                 'objeto' => 'empresas',
                 'funcoes' => ['02' => ['cadastrar empresas', 'Nova'], '03' => ['alterar empresas e seus parâmetros (inclusive integrações)', 'Alterar']],
+            ],
+            // Parâmetros > Parâmetros da API (tokens da API SAX)
+            '470' => [
+                'caminho' => '470 - API SAX',
+                'objeto' => 'parâmetros da API',
+                'funcoes' => [
+                    '01' => ['consultar os parâmetros da API', 'Acessar'],
+                    '02' => ['cadastrar parâmetros da API', 'Novo'],
+                    '03' => ['alterar parâmetros da API', 'Alterar'],
+                    '04' => ['excluir parâmetros da API', 'Excluir'],
+                ],
             ],
             '409' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 409 - Departamentos', 'objeto' => 'departamentos'],
             // Tela inicial de Vendas (painel "Visão comercial") e CRM e BI > Lucratividade de pedidos
@@ -1463,6 +1602,29 @@ if (!function_exists('permissoes_grupos')) {
                 'funcoes' => [
                     '01' => ['usar a alteração dinâmica dos recebimentos', 'Acessar'],
                     '02' => ['alterar o vendedor de títulos de nota fiscal na alteração dinâmica', 'Alterar vendedor de títulos de nota fiscal'],
+                ],
+            ],
+            // Financeiro > Pagamentos: títulos gerados por faturamento (desktop PERMISSOES.xml, item 143; .03/.04/.05 conferidas na alteração dinâmica)
+            '143' => [
+                'caminho' => 'Aba Financeiro &gt; Pagamentos &gt; Lançamentos/baixas &gt; 143 - Provenientes de faturamento',
+                'funcoes' => [
+                    '01' => ['alterar o documento de títulos a pagar gerados por faturamento', 'Alterar Documento'],
+                    '02' => ['alterar a competência de títulos a pagar gerados por faturamento', 'Alterar Competência'],
+                    '03' => ['alterar o vencimento de títulos a pagar gerados por faturamento', 'Alterar Vencimento'],
+                    '04' => ['alterar o plano financeiro de títulos a pagar gerados por faturamento', 'Alterar Plano de contas'],
+                    '05' => ['alterar o tipo de pagamento de títulos a pagar gerados por faturamento', 'Alterar Tipo de Pagamento'],
+                    '06' => ['alterar o histórico de títulos a pagar gerados por faturamento', 'Alterar Histórico'],
+                    '07' => ['ver os títulos a pagar gerados por faturamento', 'Visualizar'],
+                    '08' => ['alterar o índice de moeda e o valor convertido de títulos a pagar gerados por faturamento', 'Alterar Índice de Moeda/Valor Convertido'],
+                    '09' => ['excluir somente o pagamento de títulos gerados por faturamento', 'Excluir somente o pagamento'],
+                ],
+            ],
+            // Financeiro > Pagamentos > Alteração dinâmica (desktop AlteraTipoRecPag.pas com Tag 1)
+            '152' => [
+                'caminho' => 'Aba Financeiro &gt; Pagamentos &gt; 152 - Alterar tipos de pagamento',
+                'objeto' => 'a alteração dinâmica dos pagamentos',
+                'funcoes' => [
+                    '01' => ['usar a alteração dinâmica dos pagamentos', 'Acessar'],
                 ],
             ],
             // Financeiro > Movimento de contas > Fluxo de caixa e CRM e BI > Financeiro > Fluxo de caixa realizado

@@ -9,7 +9,7 @@ import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalh
 import { carregarResumo, desenharResumo } from "./utils/detalhe.js";
 import { ligarAcoesReceber } from "./utils/acoes.js";
 import { abrirBaixa } from "../baixa/baixa_titulos.js";
-import { ligarAlteracao } from "./utils/alteracao.js";
+import { ligarAlteracao } from "../../helpers/alteracao_dinamica.js";
 
 /*
  * Financeiro > Contas a receber: listagem no padrão novo (situação em destaque, filtros na tela, filtro avançado,
@@ -223,6 +223,7 @@ $(async function () {
 
     // Alteração dinâmica (153.01): marcados na grade ou todos os filtrados; a API confere permissões e situação de novo
     alteracao = ligarAlteracao({
+        tipo: "R",
         marcados: () => (visao === "grade" && tabela ? tabela.column(0).checkboxes.selected().toArray().map(String) : []),
         filtros: () => paramsFiltros(lerFiltros, {}),
         totalFiltrado: () => totalFiltrado,
