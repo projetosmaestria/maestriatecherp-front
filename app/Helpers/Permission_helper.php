@@ -319,6 +319,12 @@ if (!function_exists('permissoes_grupos')) {
             '014' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Serviços &gt; 014 - Grupos', 'objeto' => 'grupos de serviços'],
             // Contábil > Competências: a 163.01 abre a tela e libera incluir, alterar e excluir, como no desktop (só tem .01 e .02 Encerrar)
             '163' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 163 - Competências', 'objeto' => 'competências', 'funcoes' => ['01' => ['consultar, cadastrar, alterar e excluir competências', 'Consultar']]],
+            // Contábil > Lote de lançamentos (no desktop o item se chama 164 - Consulta Lançamentos); a .06 altera e
+            // recalcula os lotes gerados pela integração (pagar, receber e arquivo retorno), além da .03
+            '164' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 164 - Consulta Lançamentos', 'objeto' => 'lotes de lançamentos contábeis', 'funcoes' => [
+                '05' => ['exportar e emitir o relatório de conferência de lotes contábeis', 'Relatório'],
+                '06' => ['alterar ou recalcular lotes gerados pela integração (pagar, receber e arquivo retorno)', 'Alterar lançamento da integração'],
+            ]],
             // Contábil > Apuração de Resultados: também libera o estorno do encerramento das competências
             '176' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 176 - Apuração de Resultados', 'objeto' => 'a apuração de resultados', 'funcoes' => ['01' => ['estornar o encerramento de competências', 'Acessar']]],
             // Imobiliária > Cadastros > Tipos de administração (no desktop: 444 - Tipo de Loja/Box)

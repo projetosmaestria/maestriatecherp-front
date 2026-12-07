@@ -201,6 +201,7 @@ const ROTAS = [
 
   // ---- Módulo 4 · Contábil e Escrita ----
   { rota: 'accounting/competences', modulo: 4, nome: 'Competências' },
+  { rota: 'accounting/lots', modulo: 4, nome: 'Lote de lançamentos' },
   { rota: 'realty/dimob', modulo: 8, nome: 'Consulta Dimob' },
   { rota: 'realty/rent_adjustments', modulo: 8, nome: 'Reajuste anual de aluguel' },
 

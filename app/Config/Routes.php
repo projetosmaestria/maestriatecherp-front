@@ -1348,6 +1348,13 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('competences/edit/(:num)', 'Competences::edit/$1');
         $routes->get('competences/view/(:num)', 'Competences::view/$1');
         $routes->get('competences/exportar/(:alpha)', 'Competences::exportar/$1');
+        // Contábil > Lote de lançamentos
+        $routes->get('lots', 'Lots::index');
+        $routes->get('lots/create', 'Lots::create');
+        $routes->get('lots/edit/(:num)', 'Lots::edit/$1');
+        $routes->get('lots/view/(:num)', 'Lots::view/$1');
+        $routes->get('lots/exportar/(:alpha)', 'Lots::exportar/$1');
+        $routes->get('lots/conferencia', 'Lots::conferencia');
     });
 
     $routes->group('api', function($routes) {
