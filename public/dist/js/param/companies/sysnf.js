@@ -1,10 +1,10 @@
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 
 /*
- * Parâmetros da empresa > aba "Documentos fiscais (SysNF)": conexão com o SysNF (endereço, tokens e documentos habilitados),
+ * Parâmetros da empresa > aba "Documentos fiscais (SysNF)": conexão com o SysNF (endereço, token do emitente e documentos habilitados),
  * consulta e cadastro do emitente com o certificado A1. Grava na hora, com os botões de cada bloco.
  * API: GET/PUT /sysnf/configuracao/:filial, GET /sysnf/emitentes/:filial e POST /sysnf/emitentes/:filial/cadastrar
- * (só supervisor; api/docs/sysnf/nfse.md). Os tokens, o certificado e a senha nunca voltam da API: a tela só sabe se estão cadastrados.
+ * (só supervisor; api/docs/sysnf/nfse.md). O token do emitente, o certificado e a senha nunca voltam da API (o token da aplicação fica só no .env da API): a tela só sabe se estão cadastrados.
  */
 
 let empresa = null;
@@ -19,9 +19,11 @@ function preencher(c) {
     $("#sysnf_url").val(c.url || "");
     const tipos = Array.isArray(c.tipos) ? c.tipos : [];
     $(".sysnf-tipo").each(function () { $(this).prop("checked", tipos.includes(String($(this).val()))); });
-    $("#sysnf_token_estado").html(selo(c.token_aplicacao));
+    $("#sysnf_token_estado").html(c.token_aplicacao
+        ? '<span class="badge badge-success ml-1"><i class="fas fa-check mr-1"></i>configurado no servidor</span>'
+        : '<span class="badge badge-warning ml-1">não configurado no servidor</span>');
     $("#sysnf_token_emitente_estado").html(selo(c.token_emitente));
-    $("#sysnf_token, #sysnf_token_emitente").val("");
+    $("#sysnf_token_emitente").val("");
     $("#sysnf_url_ajuda").text(c.url ? c.url.replace(/^https?:\/\//, "") : "endereço ainda não informado");
 }
 
@@ -35,14 +37,12 @@ async function carregar() {
     preencher(r.dados || {});
 }
 
-/** Grava só o que mudou: token vazio mantém o cadastrado; apagar é pelo botão da lixeira. */
+/** Grava só o que mudou: token do emitente vazio mantém o cadastrado; apagar é pelo botão da lixeira. O token da aplicação não passa por aqui (.env da API). */
 async function salvar() {
     const url = $("#sysnf_url").val().trim();
     const tipos = $(".sysnf-tipo:checked").map(function () { return String($(this).val()); }).get();
     const corpo = { url, tipos };
-    const token = $("#sysnf_token").val().trim();
     const tokenEmitente = $("#sysnf_token_emitente").val().trim();
-    if (token) corpo.token = token;
     if (tokenEmitente) corpo.token_emitente = tokenEmitente;
 
     if (!url) {
@@ -178,7 +178,6 @@ async function cadastrarEmitente() {
 export function iniciarSysnf(empresaId) {
     empresa = empresaId;
     $("#btn_sysnf_salvar").on("click", salvar);
-    $("#btn_sysnf_remover_token").on("click", () => removerToken("token", "token da aplicação"));
     $("#btn_sysnf_remover_token_emitente").on("click", () => removerToken("token_emitente", "token do emitente"));
     $("#btn_sysnf_situacao").on("click", consultarSituacao);
     $("#btn_sysnf_emitente").on("click", cadastrarEmitente);

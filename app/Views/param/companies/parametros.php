@@ -166,12 +166,8 @@
                                             </div>
                                             <div class="form-row">
                                                 <div class="form-group col-md-6">
-                                                    <label for="sysnf_token">Token da aplicação <span id="sysnf_token_estado"></span></label>
-                                                    <div class="input-group">
-                                                        <input type="password" class="form-control" id="sysnf_token" placeholder="Cole o token para cadastrar ou trocar" autocomplete="new-password" maxlength="255">
-                                                        <div class="input-group-append"><button type="button" class="btn btn-outline-danger" id="btn_sysnf_remover_token" title="Apagar o token da aplicação"><i class="fas fa-trash-alt"></i></button></div>
-                                                    </div>
-                                                    <small class="ajuda d-block">É o mesmo para todas as empresas da Xkey no SysNF. Em branco, o token cadastrado é mantido.</small>
+                                                    <label>Token da aplicação <span id="sysnf_token_estado"></span></label>
+                                                    <small class="ajuda d-block">É da aplicação, não da empresa: fica no <code>.env</code> do servidor da API (<code>SYSNF_TOKEN</code>) e não é cadastrado aqui. Se aparecer "não configurado", peça a quem cuida do servidor.</small>
                                                 </div>
                                                 <div class="form-group col-md-6">
                                                     <label for="sysnf_token_emitente">Token do emitente <span id="sysnf_token_emitente_estado"></span></label>
