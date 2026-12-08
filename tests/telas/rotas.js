@@ -234,6 +234,7 @@ const ROTAS = [
   { rota: 'ppcp/operations_panel', modulo: 9, nome: 'Operações/Apontamentos' },
   { rota: 'ppcp/production_orders', modulo: 9, nome: 'Ordens de produção' },
   { rota: 'ppcp/routings', modulo: 9, nome: 'Roteiros de produção' },
+  { rota: 'ppcp/reworks', modulo: 9, nome: 'Retrabalhos' },
 
   // ---- Módulo 11 · Parâmetros e Configurações ----
   { rota: 'param/companies', modulo: 11, nome: 'Empresas' },
@@ -264,6 +265,7 @@ const FORA_DO_TESTE = [
   { rota: 'financial/title_grouping/payments', modulo: 3, nome: 'Agrupar pagamentos', motivo: 'tela de operação (agrupar títulos), com duas grids' },
   { rota: 'financial/title_grouping/receipts', modulo: 3, nome: 'Agrupar recebimentos', motivo: 'tela de operação (agrupar títulos), com duas grids' },
   { rota: 'ppcp/loading_forecast', modulo: 9, nome: 'Previsão de carregamento', motivo: 'relatório agrupado por data, com uma grid para cada grupo' },
+  { rota: 'ppcp/reworks/analysis', modulo: 9, nome: 'Análise de retrabalhos', motivo: 'painel de análise (indicadores e gráficos; as tabelas são o detalhe do painel)' },
   { rota: 'crm/cards', modulo: 6, nome: 'Cartões', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
   { rota: 'crm/cash_flow', modulo: 6, nome: 'Fluxo de caixa realizado', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
   { rota: 'crm/cross_sell', modulo: 6, nome: 'Cross-sell', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
