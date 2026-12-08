@@ -245,6 +245,15 @@ function desenharAndamento(d) {
         Number(e.diferenca) > 0 ? { classe: "ti-desce", html: `<b>${horas(e.diferenca)}</b> acima do estimado` } : null,
     ], "Esforço estimado e real informados no cadastro do projeto"));
 
+    // Horas apontadas (Horas > Apontamentos): calculadas dos lançamentos, sem as rejeitadas
+    const h = a.horas;
+    if (h) cards.push(cartao("fa-stopwatch", "Horas apontadas", horas(h.apontadas), [
+        { html: h.previstas ? `previstas ${horas(h.previstas)}${vazio(h.percentual) ? "" : ` · <b>${pct(h.percentual)}</b>`}` : "sem horas previstas nas tarefas" },
+        h.previstas && Number(h.apontadas) > Number(h.previstas) ? { classe: "ti-desce", html: `<b>${horas(h.apontadas - h.previstas)}</b> acima do previsto` } : null,
+        h.aprovacao && Number(h.aguardando_aprovacao) ? { classe: "ti-neutro", html: `<b>${horas(h.aguardando_aprovacao)}</b> aguardando aprovação` } : null,
+        { html: `${plural(h.pessoas, "pessoa", "pessoas")} · ${horas(h.faturaveis)} faturáveis` },
+    ], "Horas lançadas em Horas > Apontamentos (sem as rejeitadas), comparadas com as horas previstas das tarefas"));
+
     if (bloqueado(a.ops)) cards.push(cartaoBloqueado("fa-industry", "Ordens de produção", a.ops.mensagem));
     else cards.push(cartao("fa-industry", "OPs abertas", inteiro(a.ops.abertas), [
         Number(a.ops.atrasadas) ? { classe: "ti-desce", html: `<b>${plural(a.ops.atrasadas, "atrasada", "atrasadas")}</b>` } : null,
@@ -281,6 +290,13 @@ function desenharResultado(d) {
         Number(cu.estouro) > 0 ? { classe: "ti-desce", html: `<b>${brl(cu.estouro)}</b> acima do estimado` } : null,
         linhaBloqueio(r.pagar, "pago e a pagar: sem permissão"),
     ], `${cest.origem ? `Custo estimado ${ORIGEM[cest.origem] || ""}. ` : ""}Pago: valor pago dos títulos do contas a pagar; "informado" é o custo real digitado no cadastro.`));
+
+    const mo = r.mao_de_obra;
+    if (bloqueado(mo)) cards.push(cartaoBloqueado("fa-hard-hat", "Mão de obra", mo.mensagem));
+    else if (mo) cards.push(cartao("fa-hard-hat", "Mão de obra", brl(mo.valor), [
+        { html: `custo das horas apontadas (${horas(d.andamento.horas ? d.andamento.horas.apontadas : 0)})` },
+        Number(mo.horas_sem_custo) ? { classe: "ti-desce", html: `<b>${horas(mo.horas_sem_custo)}</b> sem custo/hora cadastrado` } : null,
+    ], "Horas apontadas × custo/hora de cada colaborador na data do lançamento (Horas > Custo/hora da equipe); não entra na margem, que usa o pago"));
 
     const m = r.margem || {};
     const linhaMargem = (rotulo, x) => (x && !vazio(x.valor) ? { html: `${rotulo} ${brl(x.valor)}${vazio(x.percentual) ? "" : ` (${pct(x.percentual)})`}` } : { html: `${rotulo} —`, dica: (x && x.motivo) || "" });

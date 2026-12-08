@@ -1253,6 +1253,16 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('tasks/edit/(:num)', 'Tasks::edit/$1');
         $routes->get('tasks/view/(:num)', 'Tasks::view/$1');
         $routes->get('tasks/exportar/(:alpha)', 'Tasks::exportar/$1');
+
+        // Projetos > Horas (1046 e 1047): apontamentos, minhas horas (semana e cronômetro) e custo/hora da equipe
+        $routes->get('timesheet', 'Timesheet::index');
+        $routes->get('timesheet/week', 'Timesheet::semana');
+        $routes->get('timesheet/exportar/(:alpha)', 'Timesheet::exportar/$1');
+        $routes->get('hourly_cost', 'HourlyCost::index');
+        $routes->get('hourly_cost/create', 'HourlyCost::create');
+        $routes->get('hourly_cost/edit/(:num)', 'HourlyCost::edit/$1');
+        $routes->get('hourly_cost/view/(:num)', 'HourlyCost::view/$1');
+        $routes->get('hourly_cost/exportar/(:alpha)', 'HourlyCost::exportar/$1');
     });
 
     $routes->group('crm', ["namespace" => "App\Controllers\Crm"], function($routes) {
