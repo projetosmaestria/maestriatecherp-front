@@ -159,7 +159,7 @@ $numero = function (string $campo, string $rotulo, string $placeholder) use ($bl
                                         <option value="<?= $codigo ?>"><?= esc($nome) ?></option>
                                     <?php endforeach ?>
                                 </select>
-                                <div class="ajuda">Impedida: parada por algum motivo (anote na descrição). Só o responsável, quem criou ou o responsável do projeto conclui ou cancela.</div>
+                                <div class="ajuda">Use "Impedida" quando a tarefa estiver parada por algum motivo (anote o motivo na descrição). Só o responsável, quem criou a tarefa ou o responsável do projeto conclui ou cancela.</div>
                             </div>
                         </div>
                         <div class="col-12 col-md-6">
