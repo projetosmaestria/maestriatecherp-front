@@ -49,9 +49,10 @@ function fornecedor(t) {
     return { titulo: principal || outro || (codigo ? `Fornecedor ${codigo}` : "—"), subtitulo: principal && outro && principal !== outro ? outro : "" };
 }
 
-/** Situação do título: pago, vencido, vence hoje ou a vencer (classe do card e cor do selo). */
+/** Situação do título: pago, perdido, vencido, vence hoje ou a vencer (classe do card e cor do selo). */
 function situacao(t) {
     if (parseFloat(t.valor_pago) > 0 || data(t.data_pagamento)) return { texto: "Pago", cor: "success", classe: "pago" };
+    if (data(t.inadimplencia)) return { texto: "Perdido", cor: "dark", classe: "perdido" };
     const venc = String(t.vencimento || "").slice(0, 10);
     if (venc && venc < hoje()) return { texto: "Vencido", cor: "danger", classe: "vencido" };
     if (venc === hoje()) return { texto: "Vence hoje", cor: "warning", classe: "vence-hoje" };

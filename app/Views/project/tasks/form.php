@@ -44,7 +44,9 @@ $numero = function (string $campo, string $rotulo, string $placeholder) use ($bl
 <div class="content tela" data-modo="<?= esc($method, 'attr') ?>"
     <?= bloqueio_permissao('1045.03', 'data-aviso-alterar') ?>
     <?= bloqueio_permissao('1045.02', 'data-aviso-novo') ?>
-    <?= bloqueio_permissao('1023.01', 'data-aviso-projeto') ?>>
+    <?= bloqueio_permissao('1023.01', 'data-aviso-projeto') ?>
+    <?= bloqueio_permissao('1046.01', 'data-aviso-proprias') ?>
+    <?= bloqueio_permissao('1046.04', 'data-aviso-custo') ?>>
     <div class="container-fluid">
         <form id="form-cadastro" novalidate onsubmit="return false" data-pai="<?= esc($pai ?? '') ?>" data-projeto="<?= esc($projeto ?? '') ?>">
             <?php if ($method == 'view' || $method == 'edit'): ?>
@@ -239,6 +241,24 @@ $numero = function (string $campo, string $rotulo, string $placeholder) use ($bl
                             <div class="card-body">
                                 <div id="lista_subtarefas"></div>
                                 <a <?= bloqueio_permissao('1045.02') ?> href="<?= base_url('project/tasks/create?pai=' . (int) ($id ?? 0)) ?>" class="btn btn-sm btn-outline-secondary mt-2" id="btnNovaSubtarefa"><i class="fas fa-level-down-alt mr-1"></i> Nova subtarefa</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <a data-toggle="collapse" href="#secao_horas" role="button" aria-expanded="false" aria-controls="secao_horas">
+                                <span>Horas <small class="text-muted" id="resumo_horas"></small></span>
+                                <i class="fas fa-angle-down"></i>
+                            </a>
+                        </div>
+                        <div id="secao_horas" class="collapse">
+                            <div class="card-body">
+                                <div id="horas_totais" class="horas-totais horas-totais-tarefa"></div>
+                                <div id="lista_horas"><span class="text-muted">Carregando…</span></div>
+                                <div class="d-flex flex-wrap mt-2" style="gap:.5rem">
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" id="btnLancarHorasTarefa"><i class="fas fa-plus mr-1"></i> Lançar horas</button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" id="btnCronometroTarefa"><i class="fas fa-stopwatch mr-1"></i> Iniciar cronômetro</button>
+                                </div>
                             </div>
                         </div>
                     </div>

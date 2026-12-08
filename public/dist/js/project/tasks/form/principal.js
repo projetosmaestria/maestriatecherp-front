@@ -6,6 +6,7 @@ import { dataBr, base } from "../../../helpers/acoes_registro.js";
 import { configBuscaProjeto, textoProjeto, configBuscaAtividade, textoAtividade } from "../../../helpers/buscas/financeiro.js";
 import { configBuscaColaborador, textoColaborador } from "../../../helpers/buscas/colaborador.js";
 import { iniciarLinhaTempo } from "./linha_tempo.js";
+import { iniciarHorasTarefa } from "./horas.js";
 import {
     escapar, textoValido, horas, seloSituacao, seloPrioridade, selosAlerta, barraPercentual, itensMenuTarefa, ligarMenuTarefa, TIPOS_DEPENDENCIA,
 } from "../utils/comum.js";
@@ -486,6 +487,7 @@ export function iniciarFormulario(modo) {
             if (!(await carregar())) return;
             iniciarHistorico({ tabela: "projeto_tarefa", registroId: $("#id").val() });
             iniciarLinhaTempo($("#id").val());
+            iniciarHorasTarefa(tarefa);
             if (modo === "view") acoesDaVisualizacao();
             // Voltar para a listagem de onde veio (Minhas tarefas ou Tarefas dos projetos)
             if (/\/project\/my_tasks/.test(document.referrer)) $(".btn-voltar").attr("href", `${base()}/project/my_tasks`);

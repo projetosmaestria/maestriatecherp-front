@@ -136,6 +136,7 @@ class Tasks extends BaseController
         $this->context['situacoes'] = self::SITUACOES;
         $this->context['prioridades'] = self::PRIORIDADES;
         $this->styles[] = '/dist/css/projeto_linha_tempo.css?' . @filemtime(FCPATH . 'dist/css/projeto_linha_tempo.css');
+        $this->styles[] = '/dist/css/projeto_horas.css?' . @filemtime(FCPATH . 'dist/css/projeto_horas.css');
         return $this->tela('project/tasks/form');
     }
 
@@ -243,6 +244,7 @@ class Tasks extends BaseController
                 'prioridade' => fn($c) => [['Prioridade', $prioridadeTexto, false]],
                 'prazo' => fn($c) => [['Prazo', fn($r) => self::data($r->fim_previsto ?? null), false]],
                 'percentual' => fn($c) => [['Concluído (%)', fn($r) => $numero($r->percentual ?? null), true]],
+                'horas_apontadas' => fn($c) => [['Horas apontadas', fn($r) => $numero($r->col_horas_apontadas ?? null), true]],
             ]);
             if ($linhas) {
                 return $formato === 'csv'

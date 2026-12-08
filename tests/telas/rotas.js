@@ -188,6 +188,9 @@ const ROTAS = [
   { rota: 'project/projects_summary', modulo: 7, nome: 'Resumo dos projetos' },
   { rota: 'project/tasks', modulo: 7, nome: 'Tarefas dos projetos' },
   { rota: 'project/my_tasks', modulo: 7, nome: 'Minhas tarefas' },
+  { rota: 'project/timesheet', modulo: 7, nome: 'Apontamento de horas' },
+  { rota: 'project/hourly_cost', modulo: 7, nome: 'Custo/hora da equipe' },
+  { rota: 'project/capacity', modulo: 7, nome: 'Capacidade da equipe' },
   { rota: 'project/home', modulo: 7, nome: 'Tela inicial de Projetos', telaInicial: 'tela inicial (carteira de projetos): sem grid; confere abertura, cabeçalho com Ajuda, erros e o celular' },
   { rota: 'project/project_panel', modulo: 7, nome: 'Painel do projeto', telaInicial: 'painel de um projeto (consulta no visual das telas iniciais): sem grid; confere abertura, cabeçalho com Ajuda, erros e o celular' },
   { rota: 'financial/provider_credits', modulo: 3, nome: 'Créditos de fornecedores' },
@@ -222,6 +225,7 @@ const ROTAS = [
 
   // ---- Módulo 4 · Contábil e Escrita ----
   { rota: 'accounting/accounting_plan', modulo: 4, nome: 'Plano contábil' },
+  { rota: 'accounting/referential_plan', modulo: 4, nome: 'Plano contábil Receita Federal' },
   { rota: 'accounting/competences', modulo: 4, nome: 'Competências' },
   { rota: 'accounting/lots', modulo: 4, nome: 'Lote de lançamentos' },
   { rota: 'realty/dimob', modulo: 8, nome: 'Consulta Dimob' },

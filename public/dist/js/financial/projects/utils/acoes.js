@@ -19,6 +19,7 @@ export function lembrar(p) {
 const GRUPOS = [
     ["Ver deste projeto", [
         ["painel", "fa-chart-line", "Painel do projeto"],
+        ["cronograma", "fa-project-diagram", "Cronograma (Gantt)"],
         ["pagar", "fa-file-invoice-dollar", "Contas a pagar"],
         ["receber", "fa-hand-holding-usd", "Contas a receber"],
         ["orcamentos", "fa-file-alt", "Orçamentos de venda"],
@@ -69,6 +70,7 @@ export function ligarAcoesProjeto() {
         const acao = $(this).data("acao-projeto");
         const p = projetos.get(String($(this).data("codigo"))) || { codigo: $(this).data("codigo") };
         if (acao === "painel") location.href = urlPainel(p.codigo);
+        else if (acao === "cronograma") location.href = `${base()}/project/schedule?projeto=${encodeURIComponent(p.codigo)}`;
         else if (acao === "atividades") location.href = `${base()}/${rotaAtividades()}?projeto=${encodeURIComponent(p.codigo)}`;
         else if (acao === "nova-atividade") location.href = `${base()}/${rotaAtividades()}/create?projeto=${encodeURIComponent(p.codigo)}`;
         else atalho(p, acao);

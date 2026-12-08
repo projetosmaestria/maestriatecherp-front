@@ -191,6 +191,12 @@ const SECOES = [
         desenhar: desenharEquipe,
     },
     {
+        chave: "horas", titulo: "Horas apontadas", icone: "fa-stopwatch", semPaginacao: true,
+        contagem: (d) => (d.andamento && d.andamento.horas && Number(d.andamento.horas.apontadas) ? `${num1(d.andamento.horas.apontadas)} h` : ""),
+        ver: () => `<a class="ti-link-acao" href="${base()}/project/timesheet?projeto=${encodeURIComponent(contexto.codigo)}&projeto_nome=${encodeURIComponent(`${contexto.codigo} - ${contexto.descricao || ""}`)}">Ver os lançamentos</a>`,
+        desenhar: desenharHoras,
+    },
+    {
         chave: "sem_atividade", titulo: "Lançamentos sem atividade", icone: "fa-unlink", semPaginacao: true,
         contagem: () => "",
         desenhar: (r) => {
@@ -205,6 +211,38 @@ const SECOES = [
         },
     },
 ];
+
+const num1 = (v) => Number(v || 0).toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+const h = (v) => `${num1(v)} h`;
+
+function desenharHoras(r) {
+    const custo = !!r.ver_custo;
+    const cadeado = r.bloqueio_custo ? `<button type="button" class="ti-kpi-bloqueado" data-aviso="${escapar(r.bloqueio_custo.mensagem)}"><i class="fas fa-lock" aria-hidden="true"></i></button>` : "";
+    const valor = (x) => (custo ? `${moeda(x.custo)}${Number(x.horas_sem_custo) ? sub(`${h(x.horas_sem_custo)} sem custo/hora`) : ""}` : cadeado);
+    if (!(r.pessoas || []).length) return '<p class="ti-vazio">Nenhuma hora apontada neste projeto (com o período escolhido).</p>';
+    const pessoas = tabela([["Colaborador"], ["Horas", 1], ["Aprovadas", 1], ["Faturáveis", 1], ["Custo", 1], ["Último lançamento"]],
+        r.pessoas.map((p) => `<tr>
+            ${td("Colaborador", escapar(p.nome || `Cód. ${p.codigo}`))}
+            ${td("Horas", h(p.horas), "ti-num")}
+            ${td("Aprovadas", h(p.aprovadas), "ti-num")}
+            ${td("Faturáveis", h(p.faturaveis), "ti-num")}
+            ${td("Custo", valor(p), "ti-num")}
+            ${td("Último lançamento", dataBr(p.ultimo_lancamento))}
+        </tr>`));
+    const onde = tabela([["Atividade / tarefa"], ["Horas", 1], ["Previstas", 1], ["Custo", 1]],
+        (r.atividades || []).map((a) => {
+            const excedeu = a.horas_previstas && a.horas > a.horas_previstas;
+            return `<tr>
+                ${td("Atividade / tarefa", `${escapar(a.nome_tarefa || "Direto na atividade ou no projeto")}${sub(escapar(a.nome_atividade || "Sem atividade"))}`)}
+                ${td("Horas", `<span class="${excedeu ? "ti-atraso" : ""}">${h(a.horas)}</span>`, "ti-num")}
+                ${td("Previstas", a.horas_previstas ? h(a.horas_previstas) : "—", "ti-num")}
+                ${td("Custo", valor(a), "ti-num")}
+            </tr>`;
+        }));
+    return `${r.bloqueio_custo ? '<p class="ti-sub mb-2"><i class="fas fa-lock mr-1" aria-hidden="true"></i>Custo das horas: sem permissão para ver (Ver custo, 1046.04).</p>' : ""}
+        <h3 class="pp-subtitulo">Por pessoa</h3>${pessoas}
+        <h3 class="pp-subtitulo mt-3">Por atividade e tarefa</h3>${onde}`;
+}
 
 function desenharEquipe(r) {
     const contato = (c) => {

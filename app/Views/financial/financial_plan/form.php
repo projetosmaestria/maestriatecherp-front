@@ -181,35 +181,47 @@ $titulo = ['create' => 'Novo plano financeiro', 'edit' => 'Editar plano financei
                     </div>
                 </div>
 
-                <?php if ($method != 'create'): ?>
-                    <div class="card">
-                        <div class="card-header">
-                            <a data-toggle="collapse" href="#secao_contabil" role="button" aria-expanded="false" aria-controls="secao_contabil">
-                                <span>Dados contábeis <small class="d-none d-md-inline">· conta do plano contábil e da Receita Federal</small></span>
-                                <i class="fas fa-angle-down"></i>
-                            </a>
-                        </div>
-                        <div id="secao_contabil" class="collapse">
-                            <div class="card-body pb-1">
-                                <div class="row">
-                                    <div class="col-12 col-md-6">
-                                        <div class="form-group">
-                                            <label>Conta contábil</label>
-                                            <div class="form-control-plaintext" id="conta_contabil">—</div>
-                                        </div>
-                                    </div>
-                                    <div class="col-12 col-md-6">
-                                        <div class="form-group">
-                                            <label>Conta contábil da Receita Federal</label>
-                                            <div class="form-control-plaintext" id="conta_receita">—</div>
-                                        </div>
+                <div class="card">
+                    <div class="card-header">
+                        <a data-toggle="collapse" href="#secao_contabil" role="button" aria-expanded="false" aria-controls="secao_contabil">
+                            <span>Dados contábeis <small class="d-none d-md-inline">· conta do plano contábil e da Receita Federal</small></span>
+                            <i class="fas fa-angle-down"></i>
+                        </a>
+                    </div>
+                    <div id="secao_contabil" class="collapse">
+                        <div class="card-body pb-1">
+                            <div class="row">
+                                <div class="col-12 col-md-6">
+                                    <div class="form-group">
+                                        <label>Conta contábil</label>
+                                        <div class="form-control-plaintext" id="conta_contabil"><?= $method == 'create' ? 'Ligada ao gravar o plano' : '—' ?></div>
+                                        <div class="ajuda">Ligada pelo plano contábil (Contábil e Escrita &gt; Plano contábil); aqui é só consulta.</div>
                                     </div>
                                 </div>
-                                <p class="ajuda">Vínculo mantido pelo SAX desktop (Plano de contas contábil); aqui é só consulta.</p>
+                                <div class="col-12 col-md-6">
+                                    <div class="form-group">
+                                        <label for="receita-buscar">Conta da Receita Federal</label>
+                                        <input type="hidden" id="receita_id" name="receita_id">
+                                        <div class="input-group">
+                                            <span id="receita-texto" class="form-control text-truncate">Sem conta da Receita</span>
+                                            <?php if ($method != 'view'): ?>
+                                                <div class="input-group-append">
+                                                    <button type="button" id="receita-buscar" class="btn btn-outline-secondary" title="Escolher a conta da Receita Federal">
+                                                        <i class="fa fa-search"></i>
+                                                    </button>
+                                                </div>
+                                            <?php endif ?>
+                                        </div>
+                                        <div class="ajuda">Conta equivalente no plano de contas referencial da Receita Federal (SPED); só contas analíticas.
+                                            Consulte o plano em Contábil e Escrita &gt; Cadastros &gt; Plano contábil Receita Federal.</div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
+                </div>
 
+                <?php if ($method != 'create'): ?>
                     <?= $this->include('includes/historico_alteracoes') ?>
                 <?php endif ?>
             </div>

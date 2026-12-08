@@ -1268,6 +1268,24 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('tasks/edit/(:num)', 'Tasks::edit/$1');
         $routes->get('tasks/view/(:num)', 'Tasks::view/$1');
         $routes->get('tasks/exportar/(:alpha)', 'Tasks::exportar/$1');
+
+        // Projetos > Horas (1046 e 1047): apontamentos, minhas horas (semana e cronômetro), custo/hora e capacidade da equipe
+        $routes->get('timesheet', 'Timesheet::index');
+        $routes->get('timesheet/week', 'Timesheet::semana');
+        $routes->get('timesheet/exportar/(:alpha)', 'Timesheet::exportar/$1');
+        $routes->get('hourly_cost', 'HourlyCost::index');
+        $routes->get('hourly_cost/create', 'HourlyCost::create');
+        $routes->get('hourly_cost/edit/(:num)', 'HourlyCost::edit/$1');
+        $routes->get('hourly_cost/view/(:num)', 'HourlyCost::view/$1');
+        $routes->get('hourly_cost/exportar/(:alpha)', 'HourlyCost::exportar/$1');
+        $routes->get('capacity', 'Capacity::index');
+        $routes->get('capacity/create', 'Capacity::create');
+        $routes->get('capacity/edit/(:num)', 'Capacity::edit/$1');
+        $routes->get('capacity/view/(:num)', 'Capacity::view/$1');
+        $routes->get('capacity/exportar/(:alpha)', 'Capacity::exportar/$1');
+        // Projetos > Tarefas > Cronograma (Gantt por tarefas e por equipe; 1045, linha de base 1023.07)
+        $routes->get('schedule', 'Schedule::index');
+        $routes->get('schedule/exportar/(:alpha)', 'Schedule::exportar/$1');
     });
 
     $routes->group('crm', ["namespace" => "App\Controllers\Crm"], function($routes) {
@@ -1449,6 +1467,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('accounting_plan/edit/(:num)', 'Accounting_plan::edit/$1');
         $routes->get('accounting_plan/view/(:num)', 'Accounting_plan::view/$1');
         $routes->get('accounting_plan/exportar/(:alpha)', 'Accounting_plan::exportar/$1');
+        // Contábil e Escrita > Cadastros > Plano contábil Receita Federal (só consulta)
+        $routes->get('referential_plan', 'Referential_plan::index');
+        $routes->get('referential_plan/exportar/(:alpha)', 'Referential_plan::exportar/$1');
         $routes->get('competences', 'Competences::index');
         $routes->get('competences/create', 'Competences::create');
         $routes->get('competences/edit/(:num)', 'Competences::edit/$1');
