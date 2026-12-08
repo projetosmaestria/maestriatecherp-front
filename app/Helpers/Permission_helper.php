@@ -241,6 +241,17 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Tabelas de preço &gt; 396 - Tabela Preços do Funcionario',
                 'funcoes' => ['01' => ['liberar tabelas de preço ao colaborador', 'Acessar']],
             ],
+            // Financeiro > Pagamentos > Solicitação de viagem (SolicitacaoViagem.pas do desktop)
+            '201' => [
+                'caminho' => 'Aba Financeiro &gt; Pagamentos &gt; 201 - Solicitação de Viagem',
+                'objeto' => 'solicitações de viagem',
+                'funcoes' => [
+                    '01' => ['aprovar, rejeitar ou estornar solicitações de viagem', 'Aprova'],
+                    '02' => ['solicitar viagem para outros colaboradores', 'Solicita para outros'],
+                    '03' => ['escolher o veículo da viagem', 'Específica Veículo'],
+                    '04' => ['cadastrar, alterar ou excluir solicitações de viagem', 'Solicita Viagem'],
+                ],
+            ],
             '202' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Funcionários &gt; 202 - Histórico',
                 'funcoes' => [

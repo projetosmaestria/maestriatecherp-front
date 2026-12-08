@@ -916,6 +916,13 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('travel_expenses/view/(:num)', 'Travel_expenses::view/$1');
         $routes->get('travel_expenses/exportar/(:alpha)', 'Travel_expenses::exportar/$1');
 
+        // Financeiro > Pagamentos > Solicitação de viagem
+        $routes->get('travel_requests', 'Travel_requests::index');
+        $routes->get('travel_requests/create', 'Travel_requests::create');
+        $routes->get('travel_requests/edit/(:num)', 'Travel_requests::edit/$1');
+        $routes->get('travel_requests/view/(:num)', 'Travel_requests::view/$1');
+        $routes->get('travel_requests/exportar/(:alpha)', 'Travel_requests::exportar/$1');
+
         // Financeiro > Cadastros > Feriados
         $routes->get('holidays', 'Holidays::index');
         $routes->get('holidays/create', 'Holidays::create');

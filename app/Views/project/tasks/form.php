@@ -194,6 +194,38 @@ $numero = function (string $campo, string $rotulo, string $placeholder) use ($bl
                 </div>
             </div>
 
+            <?php if ($method != 'create'): ?>
+                <div class="card linha-tempo" id="secao_linha_tempo">
+                    <div class="card-header d-flex align-items-center flex-wrap">
+                        <h2 class="card-title mb-0 mr-auto">Linha do tempo <small class="text-muted" id="lt_resumo"></small></h2>
+                        <select id="lt_filtro" class="form-control form-control-sm lt-filtro" aria-label="Mostrar na linha do tempo" data-segmentos>
+                            <option value="">Tudo</option>
+                            <option value="C">Comentários</option>
+                            <option value="E">Eventos</option>
+                        </select>
+                    </div>
+                    <div class="card-body">
+                        <div class="lt-novo" id="lt_novo">
+                            <label for="lt_texto" class="sr-only">Comentário</label>
+                            <div class="position-relative">
+                                <textarea id="lt_texto" class="form-control" rows="3" maxlength="5000" placeholder="Escreva um comentário. Use @ para mencionar alguém do projeto."></textarea>
+                                <div class="dropdown-menu lt-sugestoes" id="lt_sugestoes"></div>
+                            </div>
+                            <div class="lt-arquivos-novos" id="lt_arquivos"></div>
+                            <div class="lt-novo-acoes">
+                                <button type="button" class="btn btn-outline-secondary btn-sm" id="lt_anexar"><i class="fas fa-paperclip mr-1"></i>Anexar</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm d-md-none" id="lt_foto"><i class="fas fa-camera mr-1"></i>Tirar foto</button>
+                                <input type="file" id="lt_arquivo" class="d-none" multiple>
+                                <input type="file" id="lt_camera" class="d-none" accept="image/*" capture="environment">
+                                <span class="ajuda d-none d-md-inline mr-auto">**negrito**, _itálico_, "- " para lista · arraste ou cole imagens · Ctrl+Enter envia</span>
+                                <button type="button" class="btn btn-primary btn-sm ml-auto" id="lt_enviar"><i class="fas fa-paper-plane mr-1"></i>Comentar</button>
+                            </div>
+                        </div>
+                        <div id="lt_lista" class="lt-lista"><span class="text-muted">Carregando…</span></div>
+                    </div>
+                </div>
+            <?php endif ?>
+
             <div class="secoes-recolhiveis">
                 <?php if ($method != 'create'): ?>
                     <div class="card">
@@ -208,17 +240,6 @@ $numero = function (string $campo, string $rotulo, string $placeholder) use ($bl
                                 <div id="lista_subtarefas"></div>
                                 <a <?= bloqueio_permissao('1045.02') ?> href="<?= base_url('project/tasks/create?pai=' . (int) ($id ?? 0)) ?>" class="btn btn-sm btn-outline-secondary mt-2" id="btnNovaSubtarefa"><i class="fas fa-level-down-alt mr-1"></i> Nova subtarefa</a>
                             </div>
-                        </div>
-                    </div>
-                    <div class="card">
-                        <div class="card-header">
-                            <a data-toggle="collapse" href="#secao_linha_tempo" role="button" aria-expanded="false" aria-controls="secao_linha_tempo">
-                                <span>Linha do tempo <small class="d-none d-md-inline">· criação, mudanças de situação, responsável e prazos</small></span>
-                                <i class="fas fa-angle-down"></i>
-                            </a>
-                        </div>
-                        <div id="secao_linha_tempo" class="collapse">
-                            <div class="card-body" id="lista_linha_tempo"><span class="text-muted">Carregando…</span></div>
                         </div>
                     </div>
                     <?= $this->include('includes/historico_alteracoes') ?>

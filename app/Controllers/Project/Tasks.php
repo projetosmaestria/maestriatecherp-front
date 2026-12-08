@@ -135,6 +135,7 @@ class Tasks extends BaseController
     {
         $this->context['situacoes'] = self::SITUACOES;
         $this->context['prioridades'] = self::PRIORIDADES;
+        $this->styles[] = '/dist/css/projeto_linha_tempo.css?' . @filemtime(FCPATH . 'dist/css/projeto_linha_tempo.css');
         return $this->tela('project/tasks/form');
     }
 
