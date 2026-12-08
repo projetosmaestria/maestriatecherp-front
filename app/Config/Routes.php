@@ -1449,6 +1449,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('accounting_plan/edit/(:num)', 'Accounting_plan::edit/$1');
         $routes->get('accounting_plan/view/(:num)', 'Accounting_plan::view/$1');
         $routes->get('accounting_plan/exportar/(:alpha)', 'Accounting_plan::exportar/$1');
+        // Contábil e Escrita > Cadastros > Plano contábil Receita Federal (só consulta)
+        $routes->get('referential_plan', 'Referential_plan::index');
+        $routes->get('referential_plan/exportar/(:alpha)', 'Referential_plan::exportar/$1');
         $routes->get('competences', 'Competences::index');
         $routes->get('competences/create', 'Competences::create');
         $routes->get('competences/edit/(:num)', 'Competences::edit/$1');
