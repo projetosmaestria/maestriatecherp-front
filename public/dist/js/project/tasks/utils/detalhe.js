@@ -46,8 +46,18 @@ function subtarefas(t) {
 
 function eventos(t) {
     const lista = t.eventos || [];
-    if (!lista.length) return "";
-    return `<section class="pd-secao"><h3>Linha do tempo</h3>${lista.map((e) => `<div class="mb-2" style="overflow-wrap:anywhere">${escapar(e.texto)}<div class="grid-subtitulo">${escapar(textoValido(e.nome_usuario) || "Sistema")} · ${dataBr(e.data_hora)}</div></div>`).join("")}</section>`;
+    const qtdC = Number(t.qtd_comentarios) || 0;
+    const qtdA = Number(t.qtd_anexos) || 0;
+    const contagem = [qtdC ? `${qtdC} comentário${qtdC > 1 ? "s" : ""}` : "", qtdA ? `${qtdA} arquivo${qtdA > 1 ? "s" : ""}` : ""].filter(Boolean).join(" · ");
+    const comentar = `<a href="${base()}/project/tasks/view/${encodeURIComponent(t.id)}#secao_linha_tempo" class="small"><i class="far fa-comment mr-1"></i>Comentar</a>`;
+    const semMarcas = (x) => String(x || "").replace(/\*\*(.+?)\*\*/g, "$1").replace(/(^|[\s(])_(.+?)_(?=[\s).,!?:;]|$)/gm, "$1$2").replace(/\n\s*[-•]\s+/g, " · ");
+    const item = (e) => {
+        const anexos = (e.anexos || []).length ? ` <span class="text-muted small"><i class="fas fa-paperclip"></i> ${e.anexos.length}</span>` : "";
+        const texto = e.tipo === "C" ? `<i class="far fa-comment text-muted mr-1"></i>${escapar(semMarcas(e.texto).slice(0, 200))}${semMarcas(e.texto).length > 200 ? "…" : ""}${anexos}` : escapar(e.texto);
+        return `<div class="mb-2" style="overflow-wrap:anywhere">${texto}<div class="grid-subtitulo">${escapar(textoValido(e.nome_usuario) || "Sistema")} · ${dataBr(e.data_hora)}</div></div>`;
+    };
+    return `<section class="pd-secao"><h3>Linha do tempo${contagem ? ` <small class="text-muted">· ${contagem}</small>` : ""}</h3>
+        ${lista.length ? lista.map(item).join("") : '<p class="text-muted mb-2">Nenhum registro ainda.</p>'}${comentar}</section>`;
 }
 
 /** Botões rápidos: Iniciar (a fazer/impedida) e Concluir (em andamento/revisão), quando o usuário pode. */

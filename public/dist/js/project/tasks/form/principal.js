@@ -5,6 +5,7 @@ import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { dataBr, base } from "../../../helpers/acoes_registro.js";
 import { configBuscaProjeto, textoProjeto, configBuscaAtividade, textoAtividade } from "../../../helpers/buscas/financeiro.js";
 import { configBuscaColaborador, textoColaborador } from "../../../helpers/buscas/colaborador.js";
+import { iniciarLinhaTempo } from "./linha_tempo.js";
 import {
     escapar, textoValido, horas, seloSituacao, seloPrioridade, selosAlerta, barraPercentual, itensMenuTarefa, ligarMenuTarefa, TIPOS_DEPENDENCIA,
 } from "../utils/comum.js";
@@ -419,19 +420,6 @@ function desenharSubtarefas(t) {
         </tr>`).join("")}</tbody></table></div>`);
 }
 
-async function carregarLinhaDoTempo() {
-    const r = await api_requisicao("GET", `/projeto_tarefa/${encodeURIComponent($("#id").val())}/linha_do_tempo`);
-    if (!r.ok) {
-        $("#lista_linha_tempo").html('<span class="text-muted">Não foi possível carregar a linha do tempo agora.</span>');
-        return;
-    }
-    const lista = (r.dados && r.dados.data) || [];
-    $("#lista_linha_tempo").html(lista.length
-        ? lista.map((e) => `<div class="border-bottom py-2" style="overflow-wrap:anywhere">${escapar(e.texto)}
-            <div class="grid-subtitulo">${escapar(textoValido(e.nome_usuario) || "Sistema")} · ${dataBr(e.data_hora)}</div></div>`).join("")
-        : '<span class="text-muted">Nenhum evento ainda.</span>');
-}
-
 async function carregar() {
     const resultado = await api_requisicao("GET", "/projeto_tarefa/" + encodeURIComponent($("#id").val()));
     if (!resultado.ok || !resultado.dados) {
@@ -497,7 +485,7 @@ export function iniciarFormulario(modo) {
         if (modo !== "create") {
             if (!(await carregar())) return;
             iniciarHistorico({ tabela: "projeto_tarefa", registroId: $("#id").val() });
-            $("#secao_linha_tempo").one("show.bs.collapse", carregarLinhaDoTempo);
+            iniciarLinhaTempo($("#id").val());
             if (modo === "view") acoesDaVisualizacao();
             // Voltar para a listagem de onde veio (Minhas tarefas ou Tarefas dos projetos)
             if (/\/project\/my_tasks/.test(document.referrer)) $(".btn-voltar").attr("href", `${base()}/project/my_tasks`);
@@ -566,12 +554,15 @@ export function iniciarFormulario(modo) {
 
         $("#btn_salvar").on("click", salvar);
         $("#form-cadastro").on("keydown", "input:not(.campo-busca)", (e) => {
+            if ($(e.target).closest(".linha-tempo").length) return; // caixa de comentário tem o próprio envio
             if (e.key === "Enter") {
                 e.preventDefault();
                 salvar();
             }
         });
-        $("#form-cadastro").on("input change", "input, select, textarea", marcarAlterado);
+        $("#form-cadastro").on("input change", "input, select, textarea", function () {
+            if (!$(this).closest(".linha-tempo").length) marcarAlterado();
+        });
         window.addEventListener("beforeunload", (e) => {
             if (!alterado) return;
             e.preventDefault();
