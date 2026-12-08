@@ -2662,6 +2662,32 @@
 			</li>
 			<?php endif ?>
 
+			<!-- Retrabalhos (1048): registro, custos e análise -->
+			<?php $menu_retrabalhos_open = $controller == "\App\Controllers\Ppcp\Reworks"; ?>
+			<li class="nav-item <?= $menu_retrabalhos_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_retrabalhos_open ? 'active' : '' ?>">
+					<i class="fas fa-redo-alt nav-icon"></i>
+					<p>
+						Retrabalhos
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1048.01') ?> href="<?= base_url('ppcp/reworks') ?>" class="nav-link <?= $menu_retrabalhos_open && $method != 'analysis' ? 'active' : '' ?>">
+							<i class="far fa-circle nav-icon"></i>
+							<p>Registros</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1048.05') ?> href="<?= base_url('ppcp/reworks/analysis') ?>" class="nav-link <?= $menu_retrabalhos_open && $method == 'analysis' ? 'active' : '' ?>">
+							<i class="far fa-circle nav-icon"></i>
+							<p>Análise</p>
+						</a>
+					</li>
+				</ul>
+			</li>
+
 			<!-- Cadastros -->
 			<?php
 			$menu_open = in_array($controller, [

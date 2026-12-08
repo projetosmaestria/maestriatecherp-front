@@ -559,6 +559,20 @@ if (!function_exists('permissoes_grupos')) {
                     '03' => ['exportar a previsão de carregamento', 'Relatórios'],
                 ],
             ],
+            // PPCP > Retrabalhos (registro, custos pela OP de retrabalho, análise e importação da planilha)
+            '1048' => [
+                'caminho' => 'Aba PPCP &gt; Producao &gt; 1048 - Retrabalhos',
+                'objeto' => 'os retrabalhos',
+                'funcoes' => [
+                    '01' => ['consultar os retrabalhos', 'Consultar'],
+                    '02' => ['registrar retrabalhos e cadastrar classificações', 'Novo'],
+                    '03' => ['alterar retrabalhos, a situação, as fotos e as classificações', 'Alterar'],
+                    '04' => ['excluir retrabalhos e classificações', 'Excluir'],
+                    '05' => ['exportar os retrabalhos e abrir a análise', 'Relatórios'],
+                    '06' => ['gerar a OP de retrabalho', 'Gerar OP de retrabalho'],
+                    '07' => ['importar a planilha de retrabalhos', 'Importar planilha'],
+                ],
+            ],
             '087' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Legislações &gt; Federais &gt; 087 - Classificações fiscais', 'objeto' => 'classificações fiscais'],
             // O mesmo item 473 libera a Tabela Camex e a Tabela CEST
             '473' => [
