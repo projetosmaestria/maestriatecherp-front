@@ -1809,6 +1809,12 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a href="<?= base_url('financial/travel_requests') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Travel_requests") ? 'active' : '' ?>">
+							<i class="fas fa-plane-departure nav-icon"></i>
+							<p>Solicitação de viagem</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a href="<?= base_url('financial/payments') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payments" && $method != 'alteracaoDinamica') ? 'active' : '' ?>">
 							<i class="fas fa-upload nav-icon"></i>
 							<p>Pagamentos</p>
