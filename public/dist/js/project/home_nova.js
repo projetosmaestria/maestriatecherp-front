@@ -7,7 +7,8 @@ import { avisoPermissao } from "../helpers/permissao.js";
 import { abrirTelaFiltrada } from "../helpers/acoes_registro.js";
 import { corParaHex } from "../general/status/utils/cores.js";
 import { carregarResumo, desenharResumo } from "../financial/projects/utils/detalhe.js";
-import { ligarAcoesProjeto, lembrar } from "../financial/projects/utils/acoes.js";
+import { ligarAcoesProjeto, lembrar, urlPainel } from "../financial/projects/utils/acoes.js";
+import { SAUDE, ORDEM_SAUDE, seloSaude } from "./projeto_saude.js";
 
 /*
  * Projetos > Tela inicial: a carteira de projetos (decisões em ../api/docs/projetos/tela_inicial_revisao.md).
@@ -243,6 +244,41 @@ function desenharListaAcompanhar() {
     $("#tp_acompanhar_lista").html(cab + lista(x.itens || [], (p) => itemProjeto(p, (c.numeros || numerosPadrao)(p)), "Nenhum projeto nesta situação.", x.total));
 }
 
+// ---------- Saúde dos projetos (etapa 6, decisão 13) ----------
+
+function desenharSaude(s) {
+    const $card = $("#tp_card_saude");
+    // Bloco ausente (API anterior à etapa 6): o cartão não aparece
+    if (!s) return $card.prop("hidden", true);
+    $card.prop("hidden", false);
+    if (bloqueado(s)) {
+        $("#tp_saude").html("");
+        return $("#tp_saude_piores").html(semAcesso(s, "Sem permissão para ver a saúde dos projetos."));
+    }
+    const c = s.contagem || {};
+    // Universo da contagem: "em acompanhamento" (ativos com tarefas ou fim estimado nos últimos 12 meses)
+    $("#tp_titulo_saude small").text(s.universo === "em_acompanhamento"
+        ? `· ${plural(s.total ?? ORDEM_SAUDE.reduce((t, k) => t + (Number(c[k]) || 0), 0), "projeto em acompanhamento", "projetos em acompanhamento")} · clique para ver no Resumo`
+        : "· clique para ver no Resumo dos projetos");
+    $("#tp_saude").attr("data-universo", s.universo || "");
+    // "Sem cronograma" fica de fora: projeto sem fim estimado e sem tarefas não entra em "Em acompanhamento" (a contagem
+    // seria sempre 0); esses projetos aparecem em "Sem prazo", no bloco "Para acompanhar"
+    $("#tp_saude").html(ORDEM_SAUDE.filter((k) => k !== "sem_cronograma").map((k) => {
+        const n = Number(c[k]) || 0;
+        return `<a href="#" role="button" class="tp-saude" data-saude="${k}" title="${escapar(SAUDE[k].dica)}">
+            <span class="ts-saude-num ${n ? `saude-${k}` : "saude-zero"}">${inteiro(n)}</span>
+            <span class="ts-saude-texto"><strong>${SAUDE[k].rotulo}</strong><small>${n === 1 ? "projeto" : "projetos"}</small></span></a>`;
+    }).join(""));
+    const piores = Array.isArray(s.piores) ? s.piores.slice(0, 5) : [];
+    $("#tp_saude_piores").html(!piores.length ? (Number(c.atrasado) || Number(c.atencao) ? "" : '<p class="ti-vazio mt-3 mb-0">Nenhum projeto atrasado nem em atenção.</p>')
+        : `<div class="ti-lista-cabecalho mt-3"><strong>Os mais atrasados</strong></div><ul class="ts-piores">${piores.map((p) => `<li>
+            ${seloSaude(p.situacao, p.motivo)}
+            <a class="ts-nome" href="${urlPainel(p.id ?? p.codigo)}" title="Abrir o Painel do projeto">${escapar(p.descricao || `Projeto ${p.codigo ?? p.id}`)}</a>
+            <span class="ti-sub">Cód. ${escapar(p.codigo ?? p.id)}${Number(p.dias_atraso) > 0 ? ` · <span class="ti-atraso">${plural(p.dias_atraso, "dia", "dias")} de atraso</span>` : ""}</span>
+            ${p.motivo ? `<span class="saude-motivo">${escapar(p.motivo)}</span>` : ""}
+        </li>`).join("")}</ul>`);
+}
+
 // ---------- Carteira ----------
 
 const CARTEIRA = {
@@ -370,6 +406,7 @@ async function carregar() {
     }
     desenharAvisos(dados);
     desenharHoje(dados.hoje);
+    desenharSaude(dados.saude);
     desenharPeriodo(dados);
     desenharAcompanhar(dados.acompanhar);
     desenharCarteira(dados.carteira);
@@ -377,10 +414,10 @@ async function carregar() {
 }
 
 /** Abre o Resumo dos projetos com os mesmos filtros desta tela e, quando houver, uma condição do filtro avançado. */
-function abrirResumo(condicao) {
+function abrirResumo(condicao, saude = "") {
     abrirTelaFiltrada({
         chave: "resumo_projetos", rota: "project/projects_summary", condicao: condicao || null,
-        filtros: { texto: "", ativo: "S", empresa: filtros.empresa, status: filtros.status, responsavel: filtros.responsavel, meus: filtros.meus, cadastro: "todos", cadastro_inicial: "", cadastro_final: "" },
+        filtros: { texto: "", ativo: "S", empresa: filtros.empresa, status: filtros.status, responsavel: filtros.responsavel, meus: filtros.meus, saude, cadastro: "todos", cadastro_inicial: "", cadastro_final: "" },
     });
 }
 
@@ -425,6 +462,14 @@ $(async function () {
         acompanharAtual = $(this).data("chave");
         $(".tp-acompanhar").each(function () { $(this).attr("aria-pressed", String($(this).data("chave") === acompanharAtual)); });
         desenharListaAcompanhar();
+    });
+
+    // Saúde dos projetos: o Resumo já filtrado pela saúde (com os filtros desta tela)
+    $(document).on("click", ".tp-saude", function (e) {
+        e.preventDefault();
+        // Mesmo universo da contagem: o filtro pronto "Em acompanhamento" do Resumo, mais a saúde escolhida
+        const universo = $("#tp_saude").attr("data-universo") === "em_acompanhamento" ? { op: "E", itens: [{ campo: "em_acompanhamento", operador: "sim" }] } : null;
+        abrirResumo(universo, String($(this).data("saude")));
     });
 
     // Ver no Resumo dos projetos: os projetos do bloco, com os filtros desta tela

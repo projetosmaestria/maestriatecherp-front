@@ -2427,7 +2427,7 @@
 					<li class="nav-item">
 						<a <?= bloqueio_permissao('1023.01') ?> href="<?= base_url('project/projects_summary') ?>" class="nav-link <?= $menu_open ? 'active' : '' ?>">
 							<i class="fas fa-table nav-icon"></i>
-							<p>Resumo dos projetos</p>
+							<p>Resumo dos projetos (portfólio)</p>
 						</a>
 					</li>
 					<li class="nav-item">

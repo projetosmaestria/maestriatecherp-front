@@ -26,11 +26,21 @@ const linha = (rotulo, valor) => (valor ? `<div class="pd-linha"><span>${rotulo}
 const bloqueado = (texto, mensagem) => `<a href="#" class="pd-bloqueado" data-sem-permissao="${escapar(mensagem || "")}"><i class="fas fa-lock mr-1"></i>${texto}</a>`;
 const vinculo = (v) => (v ? escapar(`${v.codigo} - ${textoValido(v.nome) || "(não encontrado)"}`) : "");
 
+const SAUDE_PREVIA = {
+    atrasado: ["badge-danger", "Atrasado"], atencao: ["badge-warning", "Atenção"], no_prazo: ["badge-success", "No prazo"],
+    sem_cronograma: ["badge-secondary", "Sem cronograma"], concluido: ["", "Concluído", "background:#375265;color:#fff"],
+};
+
 function prazos(p) {
     const z = p.prazos || {};
     const andamento = { concluido: ["success", "Concluído"], em_andamento: ["info", "Em andamento"], nao_iniciado: ["secondary", "Não iniciado"] }[z.andamento] || ["secondary", "Não iniciado"];
     const periodo = (a, b) => [dataBr(a), dataBr(b)].filter(Boolean).join(" a ");
+    // Saúde (gestão de projetos, etapa 6), quando o resumo traz: badges do Bootstrap nas cores de dist/css/projeto_saude.css
+    const s = p.saude && SAUDE_PREVIA[p.saude.situacao];
+    const saude = s ? `<span class="badge ${s[0]}"${s[2] ? ` style="${s[2]}"` : ""} title="${escapar((p.saude.motivos || []).join(" · ") || p.saude.motivo || "")}">${s[1]}</span>`
+        + (p.saude.motivo ? `<div class="small text-muted">${escapar(p.saude.motivo)}</div>` : "") : "";
     return `
+        ${linha("Saúde", saude)}
         ${linha("Andamento", `<span class="badge badge-${andamento[0]}">${andamento[1]}</span>${z.atrasado ? ` <span class="badge badge-danger">${plural(z.dias_atraso, "dia", "dias")} de atraso</span>` : ""}`)}
         ${linha("Estimado", periodo(z.inicio_estimado, z.fim_estimado))}
         ${linha("Real", periodo(z.inicio_real, z.fim_real))}

@@ -10,6 +10,7 @@ import { ligarAcoesProjeto, itensMenu, lembrar } from "../../financial/projects/
 import { desenharGraficos } from "./utils/graficos.js";
 import { montarSecoes, ligarSecoes } from "./utils/secoes.js";
 import { ligarExportacao } from "./utils/exportacao.js";
+import { SAUDE, seloSaude } from "../projeto_saude.js";
 
 /*
  * Projetos > Consultas > Painel do projeto (proposta e contrato em ../api/docs/projetos/painel_projeto_proposta.md).
@@ -208,12 +209,98 @@ function desenharFaixa(d) {
     lembrar({ codigo: p.codigo, descricao: p.descricao });
 }
 
+// ---------- Andamento: saúde, avanço, atrasos, próximo marco e linha de base (etapa 6) ----------
+
+const dias = (n) => plural(Math.abs(Number(n) || 0), "dia", "dias");
+const linkTarefa = (id, texto) => (vazio(id) ? `<span class="pp-nome">${escapar(texto)}</span>`
+    : `<a href="${base()}/project/tasks/view/${encodeURIComponent(id)}" title="${escapar(texto)}">${escapar(texto)}</a>`);
+const sinalDias = (n) => (Number(n) > 0 ? `+${dias(n)}` : Number(n) < 0 ? `−${dias(n)}` : "no dia");
+
+/** Saúde, Avanço × tempo (físico e financeiro), Atrasos, Próximo marco e Desvio da linha de base. Campo ausente: não mostra. */
+function cartoesSaude(a, codigo) {
+    const cards = [];
+    let saude = null;
+    const s = a.saude;
+    if (s && SAUDE[s.situacao]) {
+        const motivos = (Array.isArray(s.motivos) && s.motivos.length ? s.motivos : [s.motivo]).filter(Boolean);
+        saude = (cartao(SAUDE[s.situacao].icone, "Saúde", `<span class="pp-saude-valor">${seloSaude(s.situacao, s.motivo, motivos)}</span>`, [
+            s.motivo ? { html: escapar(s.motivo) } : null,
+            motivos.length > 1 ? { html: `+ ${plural(motivos.length - 1, "outro motivo", "outros motivos")}`, dica: motivos.join(" · ") } : null,
+        ], motivos.length ? `Motivos: ${motivos.join(" · ")}` : SAUDE[s.situacao].dica));
+    }
+
+    // Avanço × tempo: físico pelas tarefas (ou pelas atividades) × prazo decorrido, e o financeiro
+    const av = a.avanco || {};
+    const fin = a.financeiro;
+    if (vazio(av.financeiro) && fin && !vazio(fin.percentual)) av.financeiro = fin.percentual;
+    const pelo = av.base === "tarefas" ? "pelas tarefas" : av.base === "atividades" ? "pelas atividades" : "";
+    const linhaFin = !vazio(av.financeiro)
+        ? { html: `financeiro <b>${pct(av.financeiro)}</b>${fin && !vazio(fin.custo_realizado) ? ` · ${brl(fin.custo_realizado)} de ${moeda(fin.custo_estimado)}` : ""}`, classe: Number(av.financeiro) > 100 ? "ti-desce" : "ti-neutro" }
+        : fin && !vazio(fin.custo_realizado) ? { html: `custo realizado ${brl(fin.custo_realizado)} (sem custo estimado)` } : null;
+    const linhaMo = fin && !vazio(fin.mao_obra_realizada) ? { html: `mão de obra ${brl(fin.mao_obra_realizada)} de ${moeda(fin.mao_obra_prevista)}` } : null;
+    if (vazio(av.fisico) && bloqueado(a.atividades) && av.base !== "tarefas") cards.push(cartaoBloqueado("fa-running", "Avanço × tempo", a.atividades.mensagem));
+    else if (vazio(av.fisico)) cards.push(cartao("fa-running", "Avanço × tempo", "—", [{ html: "sem tarefas nem atividades para medir o avanço" }, linhaFin, linhaMo]));
+    else if (vazio(av.tempo)) cards.push(cartao("fa-running", "Avanço físico", pct(av.fisico), [{ html: `${pelo ? `${pelo} · ` : ""}sem prazo para comparar` }, linhaFin, linhaMo]));
+    else cards.push(cartao("fa-running", "Avanço × tempo", `${pct(av.fisico)} <small class="pp-kpi-menor">× ${pct(av.tempo)}</small>`, [
+        av.abaixo_do_previsto ? { classe: "ti-desce", html: `<b>abaixo do previsto</b> (${num(Math.abs(av.diferenca), 1)} p.p.)` } : { classe: "ti-sobe", html: "<b>no ritmo do prazo</b>" },
+        { html: `físico ${pelo || ""} × prazo decorrido` },
+        linhaFin, linhaMo,
+    ], `Avanço físico ${pelo ? `${pelo} ` : ""}(ponderado pelas horas previstas) comparado com o % do prazo já decorrido; financeiro: custo realizado ÷ custo estimado`));
+
+    // Atrasos: tarefas vencidas e marcos perdidos (os nomes só para quem vê as tarefas do projeto)
+    const at = a.atrasos;
+    if (at) {
+        const tv = Number(at.tarefas_vencidas) || 0;
+        const mv = Number(at.marcos_vencidos) || 0;
+        if (!tv && !mv) cards.push(cartao("fa-hourglass-end", "Atrasos", "0", [{ classe: "ti-sobe", html: "nenhuma tarefa vencida nem marco perdido" }]));
+        else {
+            const lista = Array.isArray(at.lista) ? at.lista.slice(0, 5) : [];
+            const nomes = lista.length ? { html: `<ul class="pp-lista-curta">${lista.map((t) => `<li>${t.tipo === "M" ? '<i class="fas fa-flag mr-1" aria-hidden="true" title="Marco"></i>' : ""}${linkTarefa(t.id, t.titulo || `Tarefa ${t.id}`)}<span class="pp-dias">${dias(t.dias)}</span></li>`).join("")}</ul>` } : null;
+            const resto = Array.isArray(at.lista) && at.lista.length > lista.length ? { html: `+ ${inteiro(at.lista.length - lista.length)} na lista de tarefas` } : null;
+            cards.push(cartao("fa-hourglass-end", "Atrasos", `${inteiro(tv + mv)}`, [
+                { classe: "ti-desce", html: `${plural(tv, "tarefa vencida", "tarefas vencidas")} · ${plural(mv, "marco perdido", "marcos perdidos")}` },
+                nomes, resto,
+                at.lista === null ? { html: "sem permissão para ver os nomes das tarefas" } : null,
+            ], "Tarefas com o fim previsto vencido e não concluídas; marcos com a data vencida em aberto"));
+        }
+    }
+
+    // Próximo marco
+    if (a.proximo_marco !== undefined) {
+        const m = a.proximo_marco;
+        if (!m) cards.push(cartao("fa-flag", "Próximo marco", "—", [{ html: "nenhum marco em aberto" }]));
+        else cards.push(cartao("fa-flag", "Próximo marco", dataBr(m.data) || "—", [
+            m.titulo ? { html: linkTarefa(m.id, m.titulo) } : { html: "sem permissão para ver o nome" },
+            vazio(m.dias) ? null : Number(m.dias) < 0 ? { classe: "ti-desce", html: `<b>${dias(m.dias)}</b> vencido` }
+                : { classe: Number(m.dias) <= 7 ? "ti-neutro" : "ti-sobe", html: Number(m.dias) === 0 ? "<b>hoje</b>" : `em <b>${dias(m.dias)}</b>` },
+        ], "O marco em aberto com a data mais próxima"));
+    }
+
+    // Desvio da linha de base (fim do projeto e marcos × a última linha de base)
+    if (a.linha_base !== undefined) {
+        const lb = a.linha_base;
+        const link = `<a class="ti-link-acao" href="${base()}/project/schedule?projeto=${encodeURIComponent(codigo)}"><i class="fas fa-stream mr-1" aria-hidden="true"></i>Ver no cronograma</a>`;
+        if (!lb) cards.push(cartao("fa-ruler-horizontal", "Desvio da linha de base", "—", [{ html: "nenhuma linha de base gravada" }, { html: link }]));
+        else {
+            const marcos = Array.isArray(lb.marcos) ? lb.marcos.filter((x) => Number(x.desvio_dias)) : [];
+            const d = Number(lb.desvio_fim_dias);
+            cards.push(cartao("fa-ruler-horizontal", "Desvio da linha de base", vazio(lb.desvio_fim_dias) ? "—" : `<span class="${d > 0 ? "ti-atraso" : ""}">${sinalDias(d)}</span>`, [
+                { html: `fim do projeto · linha de base ${escapar(lb.numero ?? "")}${lb.descricao ? ` (${escapar(lb.descricao)})` : ""}${lb.data ? ` de ${dataBr(lb.data)}` : ""}` },
+                marcos.length ? { classe: "ti-desce", html: `${plural(marcos.length, "marco deslocado", "marcos deslocados")}`, dica: marcos.map((x) => `${x.titulo || "Marco"}: ${sinalDias(x.desvio_dias)}`).join(" · ") } : null,
+                { html: link },
+            ], "Diferença entre o fim previsto hoje e o fim gravado na última linha de base (positivo = depois)"));
+        }
+    }
+    return { saude, cards };
+}
+
 // ---------- Andamento ----------
 
 function desenharAndamento(d) {
     const a = d.andamento;
     const pz = a.prazo || {};
-    const cards = [];
+    const extras = cartoesSaude(a, d.projeto.codigo);
+    const cards = extras.saude ? [extras.saude] : [];
     if (vazio(pz.percentual)) cards.push(cartao("fa-calendar-alt", "Prazo", "Sem prazo", [{ html: "sem início ou fim estimado no cadastro" }]));
     else cards.push(cartao("fa-calendar-alt", "Prazo decorrido", pct(pz.percentual), [
         { html: `${inteiro(pz.dias_decorridos)} de ${plural(pz.dias_previstos, "dia", "dias")}` },
@@ -230,13 +317,7 @@ function desenharAndamento(d) {
         Number(a.atividades.vencidas) ? { classe: "ti-desce", html: `<b>${plural(a.atividades.vencidas, "vencida", "vencidas")}</b>` } : null,
     ], "Atividades do projeto pelo fim real (concluídas) e pelo início real (em andamento)"));
 
-    const av = a.avanco || {};
-    if (bloqueado(a.atividades)) cards.push(cartaoBloqueado("fa-running", "Avanço × tempo", a.atividades.mensagem));
-    else if (vazio(av.fisico) || vazio(av.tempo)) cards.push(cartao("fa-running", "Avanço × tempo", "—", [{ html: vazio(av.tempo) ? "sem prazo para comparar" : "sem atividades para medir o avanço" }]));
-    else cards.push(cartao("fa-running", "Avanço × tempo", `${pct(av.fisico)} <small class="pp-kpi-menor">× ${pct(av.tempo)}</small>`, [
-        av.abaixo_do_previsto ? { classe: "ti-desce", html: `<b>abaixo do previsto</b> (${num(Math.abs(av.diferenca), 1)} p.p.)` } : { classe: "ti-sobe", html: "<b>no ritmo do prazo</b>" },
-        { html: "atividades concluídas × prazo decorrido" },
-    ], "% de atividades concluídas comparado com o % do prazo já decorrido"));
+    cards.push(...extras.cards);
 
     const e = a.esforco || {};
     if (!Number(e.estimado) && !Number(e.real)) cards.push(cartao("fa-user-clock", "Esforço", "—", [{ html: "sem esforço informado no cadastro" }]));
