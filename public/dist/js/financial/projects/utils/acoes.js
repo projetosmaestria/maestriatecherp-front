@@ -1,4 +1,5 @@
 import { base, itensMenu as montarItens, abrirTelaFiltrada, condicaoEm } from "../../../helpers/acoes_registro.js";
+import { salvarComoModelo, novoDoModelo } from "./modelos.js";
 
 /*
  * Menu "Mais ações" do projeto (linha da listagem e prévia), com o que faz sentido do menu da consulta de projetos do
@@ -7,19 +8,22 @@ import { base, itensMenu as montarItens, abrirTelaFiltrada, condicaoEm } from ".
  * Sem a permissão da tela de destino o item aparece e o clique mostra o aviso (data-aviso-<ação> da .tela).
  * "Painel do projeto" abre project/project_panel?projeto=ID (o painel monta o menu sem esse item: semPainel).
  * O relatório do projeto (Imprimir do desktop) fica para a etapa seguinte.
+ * Modelos de projeto (etapa 5 da gestão de projetos): "Salvar como modelo" nos projetos (1023.06) e "Novo projeto a
+ * partir deste modelo" nos modelos (1023.02), só quando a base já tem os modelos (p.modelo "S" ou "N"); ver ./modelos.js.
  */
 
 const projetos = new Map();
 export function lembrar(p) {
     const codigo = p && (p.id_projeto ?? p.codigo);
     if (codigo === undefined || codigo === null) return;
-    projetos.set(String(codigo), { ...(projetos.get(String(codigo)) || {}), codigo, descricao: p.descricao });
+    projetos.set(String(codigo), { ...(projetos.get(String(codigo)) || {}), codigo, descricao: p.descricao, modelo: p.modelo });
 }
 
 const GRUPOS = [
     ["Ver deste projeto", [
         ["painel", "fa-chart-line", "Painel do projeto"],
         ["cronograma", "fa-project-diagram", "Cronograma (Gantt)"],
+        ["tarefas", "fa-check-square", "Tarefas"],
         ["pagar", "fa-file-invoice-dollar", "Contas a pagar"],
         ["receber", "fa-hand-holding-usd", "Contas a receber"],
         ["orcamentos", "fa-file-alt", "Orçamentos de venda"],
@@ -32,9 +36,17 @@ const GRUPOS = [
     ]],
 ];
 
+// Itens dos modelos: só aparecem quando a base tem os modelos (o registro traz modelo "S" ou "N")
+const SALVAR_MODELO = ["salvar-modelo", "fa-clone", "Salvar como modelo", { permissao: "modelos" }];
+const NOVO_DO_MODELO = ["novo-do-modelo", "fa-copy", "Novo projeto a partir deste modelo", { permissao: "novo" }];
+
 export function itensMenu(p, { semPainel = false } = {}) {
     lembrar(p);
-    const grupos = semPainel ? GRUPOS.map(([titulo, itens]) => [titulo, itens.filter(([acao]) => acao !== "painel")]) : GRUPOS;
+    const modelo = p.modelo === "S" ? [NOVO_DO_MODELO] : p.modelo === "N" ? [SALVAR_MODELO] : [];
+    const grupos = GRUPOS.map(([titulo, itens]) => [titulo, [
+        ...(titulo === "Ações" ? modelo : []),
+        ...itens.filter(([acao]) => !semPainel || acao !== "painel"),
+    ]]);
     return montarItens(grupos, { atributo: "acao-projeto", codigo: p.id_projeto ?? p.codigo });
 }
 
@@ -71,6 +83,9 @@ export function ligarAcoesProjeto() {
         const p = projetos.get(String($(this).data("codigo"))) || { codigo: $(this).data("codigo") };
         if (acao === "painel") location.href = urlPainel(p.codigo);
         else if (acao === "cronograma") location.href = `${base()}/project/schedule?projeto=${encodeURIComponent(p.codigo)}`;
+        else if (acao === "tarefas") location.href = `${base()}/project/tasks?projeto=${encodeURIComponent(p.codigo)}`;
+        else if (acao === "salvar-modelo") salvarComoModelo(p);
+        else if (acao === "novo-do-modelo") novoDoModelo(p);
         else if (acao === "atividades") location.href = `${base()}/${rotaAtividades()}?projeto=${encodeURIComponent(p.codigo)}`;
         else if (acao === "nova-atividade") location.href = `${base()}/${rotaAtividades()}/create?projeto=${encodeURIComponent(p.codigo)}`;
         else atalho(p, acao);

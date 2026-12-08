@@ -118,7 +118,10 @@ function nomes(itens, texto, vazio, limite = 6) {
 export function desenharResumo(p) {
     const selo = p.ativo === "N" ? '<span class="badge badge-secondary">Inativo</span>' : '<span class="badge badge-success">Ativo</span>';
     const status = p.status ? ` <span class="badge badge-info">${escapar(textoValido(p.status.nome) || `Status ${p.status.codigo}`)}</span>` : ' <span class="badge badge-warning">Sem status</span>';
-    const subtitulo = `Cód. ${escapar(p.codigo)} · ${selo}${status}`;
+    // Modelo de projeto e "criado a partir do modelo" (gestão de projetos, etapa 5)
+    const modelo = p.modelo === "S" ? ' <span class="badge badge-dark"><i class="fas fa-clone mr-1"></i>Modelo</span>' : "";
+    const origem = p.modelo_origem ? ` · <span title="Criado a partir do modelo">Modelo: ${escapar(textoValido(p.modelo_origem.nome) || p.modelo_origem.codigo)}</span>` : "";
+    const subtitulo = `Cód. ${escapar(p.codigo)} · ${selo}${modelo}${status}${origem}`;
     const interessado = (i) => `${textoValido(i.nome) || textoValido(i.apelido) || `Colaborador ${i.codigo}`}${textoValido(i.celular) || textoValido(i.telefone) ? ` · ${textoValido(i.celular) || textoValido(i.telefone)}` : ""}`;
 
     const corpo = `
@@ -144,7 +147,7 @@ export function desenharResumo(p) {
     const rodape = rodapePrevia({
         abrir: `${rota}/view/${encodeURIComponent(p.codigo)}`,
         editar: linkPermitido(`${rota}/edit/${encodeURIComponent(p.codigo)}`, "alterar"),
-        menu: itensMenu({ id_projeto: p.codigo, descricao: p.descricao }),
+        menu: itensMenu({ id_projeto: p.codigo, descricao: p.descricao, modelo: p.modelo }),
     }) + `<a href="${urlPainel(p.codigo)}" class="btn btn-light border"><i class="fas fa-chart-line mr-1"></i>Painel do projeto</a>`;
     return { titulo: escapar(p.descricao), subtitulo, corpo, rodape };
 }

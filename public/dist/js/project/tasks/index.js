@@ -1,4 +1,6 @@
 import { criarListagem } from "./utils/listagem.js";
+import { criarQuadro } from "./utils/quadro.js";
+import { criarCalendario } from "./utils/calendario.js";
 import { carregarResumo, desenharResumo } from "./utils/detalhe.js";
 import { ligarMenuTarefa } from "./utils/comum.js";
 import { api_get } from "../../helpers/api/get.js";
@@ -15,13 +17,20 @@ import { configBuscaColaborador, textoColaborador } from "../../helpers/buscas/c
  * Projetos > Tarefas dos projetos e Minhas tarefas (a mesma tela; data-minhas na .tela). Filtros na barra,
  * filtro avançado, colunas escolhidas, exportação, prévia lateral e "Mais ações" (situação, subtarefa, ordem e
  * atalhos do projeto). Clique na linha abre a prévia; duplo clique ou Enter abre a tarefa.
+ * Visões Lista | Quadro | Calendário (etapa 5) com os mesmos filtros: utils/quadro.js e utils/calendario.js; a visão
+ * e as opções dela (canceladas, só principais, raias) ficam no sessionStorage com os filtros e o "Limpar" volta
+ * para a lista.
  */
 
 const MINHAS = Number($(".tela").data("minhas")) === 1;
 const TELA = MINHAS ? "minhas_tarefas" : "projeto_tarefas";
 const CHAVE_FILTROS = `${TELA}_filtros`;
 const CHAVE_AVANCADO = `${TELA}_filtro_avancado`;
-const PADRAO = { texto: "", situacao: "abertas", prazo: "", prioridade: "", papel: "", projeto_id: "", projeto_texto: "", responsavel_id: "", responsavel_texto: "" };
+const PADRAO = {
+    texto: "", situacao: "abertas", prazo: "", prioridade: "", papel: "", projeto_id: "", projeto_texto: "", responsavel_id: "", responsavel_texto: "",
+    visao: "lista", canceladas: false, principais: false, raias: "",
+};
+const VISOES = ["lista", "quadro", "calendario"];
 const NOMES_SITUACAO = { abertas: "abertas", A: "a fazer", E: "em andamento", I: "impedidas", R: "em revisão", C: "concluídas", X: "canceladas" };
 const NOMES_PRAZO = { vencidas: "vencidas", hoje: "vencem hoje", semana: "próximos 7 dias", sem_prazo: "sem prazo" };
 const NOMES_PAPEL = { R: "sou o responsável", A: "sou auxiliar", I: "acompanho" };
@@ -44,6 +53,13 @@ function lerFiltrosRapidos() {
     }
     return f;
 }
+
+const lerVisao = () => (VISOES.includes($("#filtro_visao").val()) ? $("#filtro_visao").val() : "lista");
+const lerOpcoes = () => ({
+    canceladas: $("#opcao_canceladas").is(":checked"),
+    principais: $("#opcao_principais").is(":checked"),
+    raias: $("#opcao_raias").val() || "",
+});
 
 function lerFiltros() {
     const filtros = lerFiltrosRapidos();
@@ -75,12 +91,17 @@ function aplicarFiltros(f) {
     });
     definirProjeto(f.projeto_id, f.projeto_texto);
     if (!MINHAS) definirResponsavel(f.responsavel_id, f.responsavel_texto);
+    $("#filtro_visao").val(VISOES.includes(f.visao) ? f.visao : "lista");
+    $("#opcao_canceladas").prop("checked", !!f.canceladas);
+    $("#opcao_principais").prop("checked", !!f.principais);
+    $("#opcao_raias").val(["projeto", "responsavel"].includes(f.raias) ? f.raias : "");
 }
 
 function guardarFiltros() {
     try {
         sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify({
             ...lerFiltrosRapidos(), projeto_texto: $("#filtro_projeto_texto").val(), responsavel_texto: $("#filtro_responsavel_texto").val() || "",
+            visao: lerVisao(), ...lerOpcoes(),
         }));
         sessionStorage.setItem(CHAVE_AVANCADO, JSON.stringify(filtroAvancado ? filtroAvancado.estado() : null));
     } catch (e) { /* armazenamento indisponível */ }
@@ -103,19 +124,27 @@ async function restaurarFiltros() {
     }
 }
 
-function descreverFiltros(total) {
+/** Resumo: contagem e filtros ativos. mostradas: no calendário, quando o período passa do limite carregado. */
+function descreverFiltros(total, mostradas = null) {
     const f = lerFiltros();
+    const visao = lerVisao();
+    const opcoes = lerOpcoes();
     const partes = [];
     if (f.projeto_id) partes.push($("#filtro_projeto_texto").val());
     if (f.responsavel_id) partes.push(`responsável: ${$("#filtro_responsavel_texto").val()}`);
     if (MINHAS && f.papel) partes.push(NOMES_PAPEL[f.papel]);
-    partes.push(f.situacao ? NOMES_SITUACAO[f.situacao] : "todas as situações");
+    if (visao === "quadro") partes.push(opcoes.canceladas ? "todas as situações" : "sem as canceladas", "concluídas dos últimos 30 dias");
+    else partes.push(f.situacao ? NOMES_SITUACAO[f.situacao] : "todas as situações");
+    if (visao !== "lista" && opcoes.principais) partes.push("só tarefas principais");
     if (f.prazo) partes.push(NOMES_PRAZO[f.prazo]);
     if (f.prioridade) partes.push(NOMES_PRIORIDADE[f.prioridade]);
     if (f.texto) partes.push(`"${f.texto}"`);
     if (f.avancado) partes.push("filtro avançado");
     const qtd = total.toLocaleString("pt-BR");
-    $("#resumo_filtros").text(`${qtd} ${total === 1 ? "tarefa" : "tarefas"} · ${partes.join(" · ")}`);
+    const contagem = visao === "calendario"
+        ? (mostradas !== null && mostradas < total ? `${mostradas.toLocaleString("pt-BR")} de ${qtd} tarefas com prazo no período (refine os filtros)` : `${qtd} ${total === 1 ? "tarefa" : "tarefas"} com prazo no período`)
+        : `${qtd} ${total === 1 ? "tarefa" : "tarefas"}`;
+    $("#resumo_filtros").text(`${contagem} · ${partes.join(" · ")}`);
 }
 
 $(async function () {
@@ -123,9 +152,17 @@ $(async function () {
     let tabela = null;
     let ordenacao = {};
     let linhas = new Map();
+    let quadro = null;
+    let calendario = null;
+    const recarregarVisao = () => {
+        const visao = lerVisao();
+        if (visao === "quadro" && quadro) quadro.recarregar();
+        else if (visao === "calendario" && calendario) calendario.recarregar();
+        else if (visao === "lista" && tabela) tabela.ajax.reload(null, false);
+    };
     const recarregar = () => {
         guardarFiltros();
-        if (tabela) tabela.ajax.reload(null, false);
+        recarregarVisao();
     };
 
     filtroAvancado = criarFiltroAvancado({
@@ -150,10 +187,10 @@ $(async function () {
 
     const montarGrid = () => {
         if (tabela) tabela.destroy();
+        linhas = new Map();
         ({ tabela, ordenacao, linhas } = criarListagem({ getFiltros: lerFiltros, aoCarregar: descreverFiltros, colunas: colunasEscolhidas(colunasGrid) }));
         tabela.on("select deselect draw", atualizarBotaoRemover);
     };
-    montarGrid();
     $("#btnColunasGrid").on("click", () => abrirSeletorColunas({ tela: "projeto_tarefas", estado: colunasGrid, aoAplicar: montarGrid }));
 
     let temporizador = null;
@@ -162,6 +199,7 @@ $(async function () {
         temporizador = setTimeout(recarregar, 350);
     });
     $("#filtro_situacao, #filtro_prazo, #filtro_prioridade, #filtro_papel").on("change", recarregar);
+    $("#opcao_canceladas, #opcao_principais, #opcao_raias").on("change", recarregar);
 
     $("#btnBuscarProjeto, #filtro_projeto_texto").on("click", () => abrirBusca({
         ...configBuscaProjeto({ titulo: "Projeto das tarefas" }),
@@ -183,7 +221,8 @@ $(async function () {
     $("#btnLimparFiltros").on("click", () => {
         filtroAvancado.limpar();
         aplicarFiltros(PADRAO);
-        recarregar();
+        if (mostrarVisao()) guardarFiltros();
+        else recarregar();
         $("#filtro_texto").trigger("focus");
     });
 
@@ -200,12 +239,87 @@ $(async function () {
         abrir: (codigo) => { location.href = `${window.base_url || ""}/project/tasks/view/${codigo}`; },
     });
     ligarMenuTarefa({
-        buscar: (id) => linhas.get(String(id)) || (previaAtual && String(previaAtual.id) === String(id) ? previaAtual : null),
+        // Primeiro a tarefa da visão aberta (recarregada a cada mudança), depois a da prévia e a da grid
+        buscar: (id) => {
+            const visao = lerVisao();
+            const daVisao = visao === "quadro" ? quadro && quadro.buscar(id) : visao === "calendario" ? calendario && calendario.buscar(id) : linhas.get(String(id));
+            return daVisao || (previaAtual && String(previaAtual.id) === String(id) ? previaAtual : null) || linhas.get(String(id)) || null;
+        },
         aoMudar: () => {
-            tabela.ajax.reload(null, false);
+            recarregarVisao();
             if (painel.aberto()) painel.abrir(painel.atual());
         },
     });
+
+    // ---------------------------------------------------------------- visões Quadro e Calendário
+    const abrirTarefa = (codigo) => { location.href = `${window.base_url || ""}/project/tasks/view/${codigo}`; };
+    const abrirPrevia = (codigo) => {
+        painel.abrir(codigo);
+        painel.elemento[0].focus({ preventScroll: true });
+    };
+    const aoMudarNaVisao = (id) => { if (painel.aberto() && String(painel.atual()) === String(id)) painel.abrir(id); };
+    painel.elemento.on("painel:fechado", () => { if (quadro) quadro.destacar(null); });
+
+    /** Mostra a visão escolhida; devolve true quando ela acabou de ser criada (e já está carregando). */
+    function mostrarVisao() {
+        const visao = lerVisao();
+        $("#grid-lista").toggleClass("d-none", visao !== "lista");
+        $("#quadro-tarefas").toggleClass("d-none", visao !== "quadro");
+        $("#calendario-tarefas").toggleClass("d-none", visao !== "calendario");
+        $("#opcoes_visao").toggleClass("d-none", visao === "lista");
+        $("#opcoes_visao [data-visoes]").each(function () { $(this).toggleClass("d-none", !String($(this).data("visoes")).split(" ").includes(visao)); });
+        $("#btnColunasGrid").toggleClass("d-none", visao !== "lista");
+        // No quadro as colunas são as situações: o filtro de situação da barra não vale ali
+        $("#filtro_situacao").prop("disabled", visao === "quadro")
+            .attr("title", visao === "quadro" ? "No quadro, cada coluna é uma situação (use \"Mostrar canceladas\" para ver as canceladas)" : null);
+        if (visao === "lista") {
+            if (!tabela) { montarGrid(); return true; }
+            tabela.columns.adjust();
+            if (tabela.responsive) tabela.responsive.recalc();
+            return false;
+        }
+        if (visao === "quadro") {
+            if (painel.aberto() && quadro) quadro.destacar(painel.atual());
+            if (quadro) return false;
+            quadro = criarQuadro({
+                container: "#quadro-tarefas", getFiltros: lerFiltros, getOpcoes: lerOpcoes, aoCarregar: (total) => descreverFiltros(total),
+                abrirPrevia, abrirTarefa, aoMudar: aoMudarNaVisao,
+            });
+            if (painel.aberto()) quadro.destacar(painel.atual());
+            quadro.recarregar();
+            return true;
+        }
+        if (calendario) { calendario.ajustar(); return false; }
+        calendario = criarCalendario({
+            container: "#calendario-tarefas", getFiltros: lerFiltros, getOpcoes: lerOpcoes,
+            aoCarregar: (total, mostradas) => descreverFiltros(total, mostradas), abrirPrevia, aoMudar: aoMudarNaVisao,
+        });
+        calendario.ajustar();
+        return true;
+    }
+    $("#filtro_visao").on("change", () => {
+        if (mostrarVisao()) guardarFiltros();
+        else recarregar();
+    });
+
+    // ↑/↓ da prévia percorrem a grid; no quadro, os cartões; no calendário, nada (capturado antes do atalho da grid)
+    document.addEventListener("keydown", (e) => {
+        if (lerVisao() === "lista" || !painel.aberto() || (e.key !== "ArrowDown" && e.key !== "ArrowUp")) return;
+        if ($(e.target).closest("input, textarea, select, .modal, .swal2-container, .dropdown-menu").length) return;
+        e.stopImmediatePropagation();
+        if (lerVisao() !== "quadro" || !quadro) return;
+        e.preventDefault();
+        const ids = quadro.ids();
+        const i = ids.indexOf(String(painel.atual()));
+        const proximo = ids[e.key === "ArrowDown" ? i + 1 : i - 1];
+        if (!proximo) return;
+        quadro.destacar(proximo);
+        painel.abrir(proximo);
+        const el = document.querySelector(`#quadro-tarefas .pq-cartao[data-id="${CSS.escape(proximo)}"]`);
+        if (el) el.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }, true);
+
+    mostrarVisao();
 
     $("#grid-lista").on("change", "#datatable-tarefas input[type=checkbox]", () => setTimeout(atualizarBotaoRemover));
 
@@ -220,13 +334,13 @@ $(async function () {
         toastr["success"](resultado.mensagem || "Tarefa(s) removida(s).", "Sucesso");
         tabela.column(0).checkboxes.deselectAll();
         if (painel.aberto() && ids.map(String).includes(String(painel.atual()))) painel.fechar();
-        tabela.ajax.reload(null, false);
+        recarregarVisao();
     });
 
     $(".btn-exportar").on("click", function (e) {
         e.preventDefault();
         const formato = $(this).data("formato");
-        const [coluna, direcao] = tabela.order()[0] || [1, "asc"];
+        const [coluna, direcao] = (tabela && tabela.order()[0]) || [1, "asc"];
         const filtros = lerFiltros();
         const extras = { colunas: colunasGrid.atuais.join(",") };
         if (filtros.avancado) extras.avancado_texto = filtroAvancado.descricao();
@@ -234,7 +348,12 @@ $(async function () {
         if (filtros.responsavel_id) extras.responsavel_nome = $("#filtro_responsavel_texto").val();
         const params = new URLSearchParams({ ...filtros, ...extras, ordem: ordenacao[coluna] || "estrutura", direcao });
         const url = `${window.base_url || ""}/project/tasks/exportar/${formato}?${params}`;
-        abrirExportacao({ url, formato, tabela, titulo: $(".tela-cabecalho h1").first().text().trim() });
+        const titulo = $(".tela-cabecalho h1").first().text().trim();
+        if (tabela && lerVisao() === "lista") return abrirExportacao({ url, formato, tabela, titulo });
+        // Fora da lista (grid não carregada ou escondida): o total vem da contagem com os mesmos filtros
+        api_get("/projeto_tarefa/", { ...filtros, somente_total: 1 })
+            .then((r) => abrirExportacao({ url, formato, total: Number(r && r.total) || 0, titulo }))
+            .catch(() => abrirExportacao({ url, formato, total: 0, titulo }));
     });
 
     $("#filtro_texto").trigger("focus");

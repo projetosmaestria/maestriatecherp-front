@@ -1283,6 +1283,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('capacity/edit/(:num)', 'Capacity::edit/$1');
         $routes->get('capacity/view/(:num)', 'Capacity::view/$1');
         $routes->get('capacity/exportar/(:alpha)', 'Capacity::exportar/$1');
+        // Projetos > Horas > Carga de trabalho (pessoa × semana, todos os projetos; 1047.01)
+        $routes->get('workload', 'Workload::index');
+        $routes->get('workload/exportar/(:alpha)', 'Workload::exportar/$1');
         // Projetos > Tarefas > Cronograma (Gantt por tarefas e por equipe; 1045, linha de base 1023.07)
         $routes->get('schedule', 'Schedule::index');
         $routes->get('schedule/exportar/(:alpha)', 'Schedule::exportar/$1');

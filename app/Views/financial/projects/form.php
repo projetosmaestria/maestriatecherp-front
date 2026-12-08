@@ -48,9 +48,17 @@ $lista = function (string $nome, string $botao, string $vazio, string $ajuda) us
                 <h1><?= $titulo ?><?= isset($id) ? ' <small class="text-muted">nº ' . esc($id) . '</small>' : '' ?></h1>
                 <p>Projetos (obras): planejamento, interessados, clientes, cidades e acompanhamento</p>
             </div>
-            <div class="custom-control custom-switch">
-                <input type="checkbox" class="custom-control-input" id="ativo" name="ativo" checked <?= $bloqueio ?>>
-                <label class="custom-control-label" for="ativo">Projeto ativo</label>
+            <div class="d-flex flex-wrap" style="gap: .25rem 1.25rem">
+                <div class="custom-control custom-switch">
+                    <input type="checkbox" class="custom-control-input" id="ativo" name="ativo" checked <?= $bloqueio ?>>
+                    <label class="custom-control-label" for="ativo">Projeto ativo</label>
+                </div>
+                <!-- Modelo de projeto (1023.06): sem a permissão o clique mostra o aviso; some só se a base ainda não tem os modelos -->
+                <div class="custom-control custom-switch d-none" id="modelo_grupo" <?= $leitura ? '' : bloqueio_permissao('1023.06') ?>
+                    title="Modelo de projeto: fica fora das listagens e serve de base para novos projetos">
+                    <input type="checkbox" class="custom-control-input" id="modelo" name="modelo" <?= $bloqueio ?>>
+                    <label class="custom-control-label" for="modelo">Modelo de projeto</label>
+                </div>
             </div>
         </div>
     </div>
@@ -62,6 +70,15 @@ $lista = function (string $nome, string $botao, string $vazio, string $ajuda) us
             <?php if ($method == 'view' || $method == 'edit'): ?>
                 <input type="hidden" name="id" id="id" value="<?= esc($id) ?>">
             <?php endif ?>
+
+            <div class="alert alert-info d-none" id="aviso_modelo" role="status">
+                <i class="fas fa-clone mr-1"></i>
+                <strong>Modelo de projeto.</strong> Não aparece na listagem de projetos nem nas buscas das outras telas (use "Modelos" no filtro da listagem).
+                Para usá-lo, abra "Mais ações" &gt; "Novo projeto a partir deste modelo": as atividades, tarefas, dependências e pessoas são copiadas com os prazos contados a partir da data de início escolhida.
+            </div>
+            <div class="alert alert-light border d-none" id="aviso_origem_modelo" role="status">
+                <i class="fas fa-clone mr-1 text-muted"></i> Criado a partir do modelo <a href="#" id="link_origem_modelo"></a>.
+            </div>
 
             <div class="alert alert-warning d-none" id="aviso_sem_status" role="alert">
                 <i class="fas fa-exclamation-triangle mr-1"></i>

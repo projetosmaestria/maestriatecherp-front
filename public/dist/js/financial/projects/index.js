@@ -7,10 +7,11 @@ import { abrirExportacao } from "../../helpers/exportacao.js";
 import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
 import { carregarResumo, desenharResumo } from "./utils/detalhe.js";
 import { ligarAcoesProjeto } from "./utils/acoes.js";
+import { escolherModelo } from "./utils/modelos.js";
 
 const CHAVE_FILTROS = "projetos_filtros";
 const CHAVE_AVANCADO = "projetos_filtro_avancado";
-const PADRAO = { texto: "", ativo: "S" };
+const PADRAO = { texto: "", ativo: "S", modelo: "" };
 let filtroAvancado = null;
 
 // Filtros rápidos da barra (sem o avançado)
@@ -18,6 +19,8 @@ function lerFiltrosRapidos() {
     return {
         texto: $("#filtro_texto").val().trim(),
         ativo: $("#filtro_ativo").val() ?? "",
+        // Projetos (padrão) ou só os modelos de projeto
+        modelo: $("#filtro_modelo").val() === "S" ? "S" : "",
     };
 }
 
@@ -33,6 +36,7 @@ function aplicarFiltros(f) {
     $("#filtro_ativo").val(f.ativo ?? "S");
     // Opção que não existe mais na lista volta ao padrão
     if ($("#filtro_ativo").val() === null) $("#filtro_ativo").val("S");
+    $("#filtro_modelo").val(f.modelo === "S" ? "S" : "");
 }
 
 function guardarFiltros() {
@@ -61,7 +65,7 @@ function descreverFiltros(total) {
     if (f.texto) partes.push(`"${f.texto}"`);
     if (f.avancado) partes.push("filtro avançado");
     const qtd = total.toLocaleString("pt-BR");
-    const nome = total === 1 ? "projeto" : "projetos";
+    const nome = f.modelo === "S" ? (total === 1 ? "modelo de projeto" : "modelos de projeto") : total === 1 ? "projeto" : "projetos";
     $("#resumo_filtros").text(partes.length ? `${qtd} ${nome} · ${partes.join(" · ")}` : `${qtd} ${nome}`);
 }
 
@@ -126,7 +130,8 @@ $(async function () {
         clearTimeout(temporizador);
         temporizador = setTimeout(recarregar, 350);
     });
-    $("#filtro_ativo").on("change", recarregar);
+    $("#filtro_ativo, #filtro_modelo").on("change", recarregar);
+    $("#btnNovoDoModelo").on("click", escolherModelo);
 
     $("#btnLimparFiltros").on("click", () => {
         filtroAvancado.limpar();

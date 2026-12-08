@@ -1,0 +1,64 @@
+/* Projetos > Horas > Carga de trabalho (dist/js/project/workload/index.js). Cores da carga iguais às do cronograma
+   (dist/css/gantt.css, visão Equipe). Cabeçalho, filtros e cartões vêm de telas.css / telas_nova.css. */
+
+/* O quadro rola por dentro (a página não rola de lado); a coluna das pessoas e o cabeçalho ficam fixos.
+   Tabela com sticky nas células: funciona em tabela (o problema do sticky é só dentro de grid CSS). */
+.cg-quadro { overflow: auto; max-height: calc(100vh - 300px); min-height: 160px; border: 1px solid #e3e8ee; border-radius: 12px; background: #fff; }
+.cg-tabela { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; font-size: .8rem; }
+.cg-tabela th, .cg-tabela td { border-bottom: 1px solid #eef1f4; border-right: 1px solid #eef1f4; padding: 0; }
+.cg-tabela thead th { position: sticky; top: 0; z-index: 2; background: #f6f8fa; color: #375265; font-weight: 600; font-size: .75rem; text-align: center; padding: 6px 4px; white-space: nowrap; }
+.cg-tabela thead th.hoje { background: #fdecea; }
+.cg-tabela thead th small { display: block; font-weight: 400; color: #7b8794; font-size: .68rem; }
+.cg-tabela .cg-pessoa { position: sticky; left: 0; z-index: 1; background: #fff; min-width: 210px; max-width: 260px; padding: 6px 10px; text-align: left; border-right: 1px solid #e3e8ee; }
+.cg-tabela thead th.cg-pessoa { z-index: 3; background: #f6f8fa; }
+.cg-pessoa-nome { font-weight: 600; color: #1f2d3d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cg-pessoa-sub { font-size: .7rem; color: #7b8794; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cg-pessoa-sub .text-danger { font-weight: 600; }
+.cg-tabela tfoot td { background: #f6f8fa; font-weight: 600; }
+.cg-tabela tfoot .cg-pessoa { background: #f6f8fa; }
+.cg-tabela td.cg-total { background: #fafbfc; }
+
+/* Célula: botão com horas de carga / capacidade e o % */
+.cg-celula { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-width: 92px; min-height: 46px; padding: 4px 6px;
+    border: 0; background: transparent; color: #1f2d3d; font-size: .76rem; line-height: 1.15; cursor: pointer; position: relative; }
+.cg-celula:hover, .cg-celula:focus-visible { box-shadow: inset 0 0 0 2px #375265; outline: none; }
+.cg-celula .cg-pct { font-size: .68rem; color: #52606d; }
+.cg-celula .cg-atraso { position: absolute; top: 3px; right: 4px; color: #b42318; font-size: .62rem; }
+.cg-celula .cg-aus { position: absolute; top: 3px; left: 4px; color: #52606d; font-size: .62rem; }
+.cg-celula.cg-fixa { cursor: default; }
+.cg-celula.cg-fixa:hover { box-shadow: none; }
+.cg-livre { background: #c6ecd2; }
+.cg-cheio { background: #fbe3a6; }
+.cg-sobre { background: #f5b5b0; }
+.cg-ausente { background: #d9dee4; }
+.cg-vazio { background: #fff; color: #9aa5b1; }
+.cg-passado { background: #f6f8fa; color: #9aa5b1; }
+.cg-escala-dia .cg-celula { min-width: 74px; }
+
+.cg-legenda { display: flex; flex-wrap: wrap; gap: .35rem 1rem; font-size: .75rem; color: #52606d; margin-top: .6rem; }
+.cg-legenda span { display: inline-flex; align-items: center; gap: .35rem; }
+.cg-legenda i.cor { display: inline-block; width: 14px; height: 10px; border-radius: 3px; }
+
+/* Tarefas da célula (modal) */
+.cg-det-resumo { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; font-size: .85rem; color: #3e4c59; margin-bottom: .75rem; }
+.cg-det-resumo b { color: #1f2d3d; }
+.cg-det-lista { list-style: none; margin: 0; padding: 0; }
+.cg-det-item { border: 1px solid #e3e8ee; border-radius: 10px; padding: .55rem .75rem; margin-bottom: .5rem; display: flex; gap: .75rem; align-items: flex-start; justify-content: space-between; }
+.cg-det-item.atrasada { border-left: 4px solid #d64545; }
+.cg-det-item.outros { background: #f6f8fa; }
+.cg-det-titulo { font-weight: 600; color: #1f2d3d; }
+.cg-det-titulo a { color: inherit; }
+.cg-det-titulo a:hover, .cg-det-titulo a:focus { color: #375265; text-decoration: underline; }
+.cg-det-sub { font-size: .75rem; color: #7b8794; }
+.cg-det-horas { text-align: right; white-space: nowrap; font-size: .8rem; color: #3e4c59; }
+.cg-det-horas b { display: block; font-size: .95rem; color: #1f2d3d; }
+.cg-det-ausencias { font-size: .78rem; color: #52606d; margin: 0 0 .75rem; padding-left: 1.1rem; }
+
+@media (max-width: 767.98px) {
+    .cg-quadro { max-height: calc(100vh - 220px); }
+    .cg-tabela .cg-pessoa { min-width: 120px; max-width: 140px; padding: 4px 6px; }
+    .cg-pessoa-sub { display: none; }
+    .cg-celula { min-width: 76px; font-size: .7rem; }
+    .cg-det-item { flex-direction: column; gap: .25rem; }
+    .cg-det-horas { text-align: left; }
+}
