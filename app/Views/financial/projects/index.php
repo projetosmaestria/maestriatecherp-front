@@ -5,7 +5,9 @@
 // Ações do menu "Mais ações" (linha e prévia), com a permissão da tela de destino: sem ela o item aparece e o clique mostra o aviso
 $avisosAcoes = [
     'alterar' => '1023.03', 'pagar' => '115.01', 'receber' => '102.01', 'orcamentos' => '017.03', 'pedidos' => '019.03',
-    'ops' => '424.01', 'atividades' => '1033.01', 'nova-atividade' => '1033.02', 'cronograma' => '1045.01',
+    'ops' => '424.01', 'atividades' => '1033.01', 'nova-atividade' => '1033.02', 'cronograma' => '1045.01', 'tarefas' => '1045.01',
+    // Modelos de projeto: "Salvar como modelo" (1023.06) e "Novo projeto a partir deste modelo" (1023.02)
+    'modelos' => '1023.06', 'novo' => '1023.02',
 ];
 $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => bloqueio_permissao($codigo, 'data-aviso-' . $acao), array_keys($avisosAcoes), $avisosAcoes)));
 ?>
@@ -30,6 +32,9 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
                         <a class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
                     </div>
                 </div>
+                <button <?= bloqueio_permissao('1023.02') ?> type="button" id="btnNovoDoModelo" class="btn btn-outline-primary" title="Cria um projeto copiando as atividades, tarefas e pessoas de um modelo de projeto">
+                    <i class="fas fa-copy mr-1"></i> Novo a partir de modelo
+                </button>
                 <a <?= bloqueio_permissao('1023.02') ?> href="<?= base_url($rota . '/create') ?>" class="btn btn-primary tn-novo">
                     <i class="fas fa-plus mr-1"></i> Novo projeto
                 </a>
@@ -49,6 +54,13 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
                             <i class="fas fa-search" aria-hidden="true"></i>
                             <input type="search" id="filtro_texto" class="form-control" autocomplete="off" placeholder="Descrição ou código (12* = código exato)">
                         </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_modelo">Mostrar</label>
+                        <select id="filtro_modelo" class="form-control" data-segmentos>
+                            <option value="" selected>Projetos</option>
+                            <option value="S">Modelos</option>
+                        </select>
                     </div>
                     <div class="form-group">
                         <label for="filtro_ativo">Situação</label>

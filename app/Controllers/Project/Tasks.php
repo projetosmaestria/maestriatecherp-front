@@ -79,7 +79,15 @@ class Tasks extends BaseController
             '/plugins/select2/js/select2.full.min.js',
             '/plugins/select2/js/i18n/pt-BR.js'
         );
-        $this->scripts_m[] = '/dist/js/project/tasks/index.js';
+        // Visões Quadro (Kanban) e Calendário: fullcalendar, a tabela da prévia de prazos do cronograma (gantt.css)
+        // e o visual do quadro (projeto_quadro.css)
+        $versao = fn($arquivo) => $arquivo . '?' . @filemtime(FCPATH . ltrim($arquivo, '/'));
+        $this->styles[] = '/plugins/fullcalendar/main.min.css';
+        $this->styles[] = $versao('/dist/css/gantt.css');
+        $this->styles[] = $versao('/dist/css/projeto_quadro.css');
+        $this->scripts[] = '/plugins/fullcalendar/main.min.js';
+        $this->scripts[] = '/plugins/fullcalendar/locales/pt-br.js';
+        $this->scripts_m[] = $versao('/dist/js/project/tasks/index.js');
         $this->context['pagetitle'] = $minhas ? 'Minhas tarefas' : 'Tarefas dos projetos';
         $this->context['minhas'] = $minhas;
         $this->context['pode_excluir'] = has_permission(self::PERMISSAO_EXCLUIR);

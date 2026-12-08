@@ -2334,8 +2334,8 @@
 				</ul>
 			</li>
 
-			<!-- Horas (1046 e 1047): apontamentos, minhas horas, custo/hora e capacidade da equipe -->
-			<?php $menu_open = in_array($controller, ["\App\Controllers\Project\Timesheet", "\App\Controllers\Project\HourlyCost", "\App\Controllers\Project\Capacity"]); ?>
+			<!-- Horas (1046 e 1047): apontamentos, minhas horas, custo/hora, capacidade e carga de trabalho da equipe -->
+			<?php $menu_open = in_array($controller, ["\App\Controllers\Project\Timesheet", "\App\Controllers\Project\HourlyCost", "\App\Controllers\Project\Capacity", "\App\Controllers\Project\Workload"]); ?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-stopwatch"></i>
@@ -2367,6 +2367,12 @@
 						<a <?= bloqueio_permissao('1047.01') ?> href="<?= base_url('project/capacity') ?>" class="nav-link <?= $controller == "\App\Controllers\Project\Capacity" ? 'active' : '' ?>">
 							<i class="fas fa-user-clock nav-icon"></i>
 							<p>Capacidade da equipe</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1047.01') ?> href="<?= base_url('project/workload') ?>" class="nav-link <?= $controller == "\App\Controllers\Project\Workload" ? 'active' : '' ?>">
+							<i class="fas fa-th nav-icon"></i>
+							<p>Carga de trabalho</p>
 						</a>
 					</li>
 				</ul>

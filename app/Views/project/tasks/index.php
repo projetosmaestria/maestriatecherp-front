@@ -44,6 +44,14 @@
         <section class="card tn-card-filtros" aria-label="Filtros">
             <div class="card-body">
                 <form id="filtros" class="tela-filtros" onsubmit="return false" role="search">
+                    <div class="form-group">
+                        <label for="filtro_visao">Visão</label>
+                        <select id="filtro_visao" class="form-control" data-segmentos>
+                            <option value="lista" selected>Lista</option>
+                            <option value="quadro">Quadro</option>
+                            <option value="calendario">Calendário</option>
+                        </select>
+                    </div>
                     <div class="form-group filtro-largo">
                         <label for="filtro_texto">Buscar</label>
                         <div class="campo-busca-icone">
@@ -140,7 +148,29 @@
         </section>
         <section class="card tn-card-grid" aria-label="Tarefas">
             <div class="card-body">
+                <div id="opcoes_visao" class="pq-opcoes d-none" aria-label="Opções da visão">
+                    <div class="custom-control custom-switch" data-visoes="quadro">
+                        <input type="checkbox" class="custom-control-input" id="opcao_canceladas">
+                        <label class="custom-control-label" for="opcao_canceladas">Mostrar canceladas</label>
+                    </div>
+                    <div class="custom-control custom-switch" data-visoes="quadro calendario">
+                        <input type="checkbox" class="custom-control-input" id="opcao_principais">
+                        <label class="custom-control-label" for="opcao_principais">Só tarefas principais</label>
+                    </div>
+                    <div class="pq-opcao-raias" data-visoes="quadro">
+                        <label for="opcao_raias" class="mb-0">Raias</label>
+                        <select id="opcao_raias" class="form-control form-control-sm">
+                            <option value="" selected>Nenhuma</option>
+                            <option value="projeto">Por projeto</option>
+                            <option value="responsavel">Por responsável</option>
+                        </select>
+                    </div>
+                    <span class="pq-dica text-muted small" data-visoes="quadro"><span class="d-none d-md-inline">Arraste o cartão para outra coluna para mudar a situação.</span><span class="d-md-none">Toque no cartão e mude a situação pela prévia ou por "Mais ações".</span> Concluídas: só as dos últimos 30 dias.</span>
+                    <span class="pq-dica text-muted small" data-visoes="calendario">Arraste a barra para mudar as datas ou estique a ponta para mudar o prazo.</span>
+                </div>
                 <div id="grid-lista"></div>
+                <div id="quadro-tarefas" class="d-none"></div>
+                <div id="calendario-tarefas" class="d-none"></div>
             </div>
         </section>
     </div>

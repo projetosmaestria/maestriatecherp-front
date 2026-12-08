@@ -191,7 +191,7 @@ function linhasEquipe(d, eq) {
                 inicio: t.inicio_previsto || fim,
                 fim,
                 classe: `sit-${t.situacao}${t.atrasada === "S" ? " atrasada" : ""}`,
-                dica: `${t.id} - ${t.titulo}\n${x.papel === "R" ? "Responsável" : "Auxiliar"}${x.horas !== null && x.horas !== undefined ? ` · ${x.horas}h previstas para a pessoa` : " · sem horas previstas"}\n${dataBr(t.inicio_previsto)} a ${dataBr(t.fim_previsto)} · ${SITUACOES[t.situacao] || ""}`,
+                dica: `${t.id} - ${t.titulo}\n${x.papel === "R" ? "Responsável" : "Auxiliar"}${x.horas !== null && x.horas !== undefined ? ` · ${x.horas}h previstas para a pessoa${x.faltam !== undefined ? ` · faltam ${horas(x.faltam * 60)}${x.atrasada ? " (atrasada: em hoje)" : ""}` : ""}` : " · sem horas previstas"}\n${dataBr(t.inicio_previsto)} a ${dataBr(t.fim_previsto)} · ${SITUACOES[t.situacao] || ""}`,
                 tarefa: t,
             };
         }).filter((b) => b && b.inicio);
@@ -208,7 +208,7 @@ function linhasEquipe(d, eq) {
                 const linhasDica = [dataBr(x.data)];
                 if (x.motivo) linhasDica.push(x.motivo);
                 linhasDica.push(`Capacidade: ${horas(x.capacidade)}${x.jornada && x.jornada !== x.capacidade ? ` (jornada ${horas(x.jornada)})` : ""}`);
-                linhasDica.push(`Carga: ${horas(x.carga)}${pct !== null ? ` (${pct}%)` : ""}`);
+                linhasDica.push(`Carga (horas que faltam): ${horas(x.carga)}${pct !== null ? ` (${pct}%)` : ""}`);
                 if (x.carga) linhasDica.push(`Neste projeto: ${horas(x.carga_projeto)}${x.outros_projetos ? ` · em mais ${x.outros_projetos} ${x.outros_projetos === 1 ? "projeto" : "projetos"}: ${horas(x.carga - x.carga_projeto)}` : ""}`);
                 return { data: x.data, classe, dica: linhasDica.join("\n"), texto: x.carga ? (pct !== null ? String(pct) : "!") : "" };
             }),
@@ -228,7 +228,7 @@ function legenda() {
     const cor = (c, t) => `<span><i class="cor" style="background:${c}"></i>${t}</span>`;
     if (estado.visao === "equipe") {
         return [cor("#c6ecd2", "Até 80% da capacidade"), cor("#fbe3a6", "De 80% a 100%"), cor("#f5b5b0", "Acima da capacidade"), cor("#d9dee4", "Ausência, férias ou feriado"),
-            "<span>O número no quadro é a carga do dia em % da capacidade (todos os projetos)</span>"].join("");
+            "<span>O número no quadro é a carga do dia em % da capacidade: as horas que faltam das tarefas de todos os projetos (previstas menos apontadas), de hoje até o prazo</span>"].join("");
     }
     return [cor("#c9d6e2", "A fazer"), cor("#8fb8de", "Em andamento"), cor("#f5c26b", "Impedida"), cor("#c3b5e8", "Em revisão"), cor("#a7dcb5", "Concluída"),
         `<span><i class="cor" style="background:#fff;border:2px solid #b42318"></i>Caminho crítico</span>`, cor("#9aa5b1", "Linha de base (barra fina)"),
@@ -250,7 +250,7 @@ function desenhar(rolar = false) {
         periodo = eq.periodo;
         $("#cr_resumo").text(resumoEquipe(eq));
         $("#cr_dica").prop("hidden", false).text(eq.pessoas.length
-            ? "Cada pessoa tem as tarefas dela neste projeto e, embaixo, a carga de cada dia somando todos os projetos (passe o mouse para ver as horas). A capacidade vem da jornada e das ausências em Horas > Capacidade da equipe, das férias e dos feriados."
+            ? "Cada pessoa tem as tarefas dela neste projeto e, embaixo, a carga de cada dia somando todos os projetos (passe o mouse para ver as horas). A carga são as horas que faltam de cada tarefa (previstas menos apontadas), espalhadas de hoje até o prazo; os dias que já passaram ficam sem carga e a tarefa atrasada cai em hoje. A capacidade vem da jornada e das ausências em Horas > Capacidade da equipe, das férias e dos feriados."
             : "Ninguém está nas tarefas deste projeto ainda: escolha o responsável e os auxiliares nas tarefas.");
     } else {
         linhas = linhasTarefas(d);
