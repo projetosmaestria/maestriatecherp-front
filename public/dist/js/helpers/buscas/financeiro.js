@@ -18,10 +18,11 @@
 
 import { api_get } from "../api/get.js";
 
-export const configBuscaPlanoFinanceiro = ({ titulo = "Plano financeiro" } = {}) => ({
+// params: filtros a mais da API (ex.: { tipo: "O" } só as contas analíticas, no Lote de lançamentos contábeis)
+export const configBuscaPlanoFinanceiro = ({ titulo = "Plano financeiro", params = {} } = {}) => ({
     titulo,
     endpoint: "/plano_financeiro/",
-    params: { ativo: "S" },
+    params: { ativo: "S", ...params },
     placeholder: "Nome ou código",
     ordem: { campo: "nome", ordem: "asc" },
     item: (r) => ({

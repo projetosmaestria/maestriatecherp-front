@@ -57,7 +57,7 @@
                     <div class="form-group filtro-botoes">
                         <div class="btn-group">
                             <button type="button" id="btnFiltroAvancado" class="btn btn-outline-primary" aria-expanded="false" aria-controls="painel_filtro_avancado"
-                                title="Combine condições: situação, datas, entregador, motorista, responsável e veículo">
+                                title="Combine condições: situação, datas, entregador, motorista, responsável, veículo, região e sub-região dos pedidos">
                                 <i class="fas fa-sliders-h mr-1"></i> Filtro avançado <span class="badge badge-primary fa-qtd d-none"></span>
                             </button>
                             <button type="button" class="btn btn-outline-primary dropdown-toggle dropdown-toggle-split" data-toggle="dropdown" aria-expanded="false" title="Filtros salvos e prontos">

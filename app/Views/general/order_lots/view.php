@@ -55,7 +55,7 @@
                 <p class="ajuda mt-0">Clique no pedido para ver os produtos e serviços com a quantidade separada.</p>
                 <div class="table-responsive">
                     <table class="table table-sm grid-padrao mb-0" id="tabela_pedidos">
-                        <thead><tr><th>Pedido</th><th>Data</th><th>Cliente</th><th>UF</th><th>Situação</th><th>Nota</th><th class="text-right">Peso (kg)</th><th class="text-right">Total</th><th>Confirmação</th></tr></thead>
+                        <thead><tr><th>Pedido</th><th>Data</th><th>Cliente</th><th>UF</th><th>Região</th><th>Sub-região</th><th>Situação</th><th>Nota</th><th class="text-right">Peso (kg)</th><th class="text-right">Total</th><th>Confirmação</th></tr></thead>
                         <tbody id="lista_pedidos"></tbody>
                     </table>
                 </div>

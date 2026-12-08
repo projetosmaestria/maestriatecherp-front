@@ -8,6 +8,7 @@ import { lerExif } from "../../helpers/exif.js";
 import { itensMenu, lembrar, ligarAcoesFaturamento } from "./utils/acoes.js";
 import { alterarCfopItem, alterarCustoItem, abrirDestino } from "./utils/alteracoes.js";
 import { carregarComposicao, botaoComposicao, abrirComposicao } from "./utils/composicao.js";
+import { atualizarSysnf, ligarSysnf } from "./utils/sysnf.js";
 
 /*
  * Financeiro > Gerenciador de faturamentos > visualização: cabeçalho, itens, resumo, parcelas com a
@@ -471,6 +472,10 @@ async function carregar() {
     preencherParcelas(nota.parcelas);
     preencherWhatsapp(nota.whatsapp);
     preencherFotos(nota.fotos);
+    // Empresa que emite o documento pelo SysNF: card com a situação fiscal e as ações; uma nota rejeitada pode ser transmitida de novo
+    atualizarSysnf(nota.codigo).then((fiscal) => {
+        if (fiscal && fiscal.situacao === "R") $("#btn_transmitir").removeClass("d-none");
+    });
 
     // Incluir/remover fotos de nota de entrada exige 032.01 (o aviso aparece no clique)
     const aviso = podeAlterarFotos();
@@ -483,6 +488,7 @@ async function carregar() {
 $(function () {
     carregar();
     ligarAcoesFaturamento();
+    ligarSysnf();
     $(document).on("click", ".btn-composicao-despesas", (e) => {
         e.preventDefault();
         if (nota) abrirComposicao(nota.codigo, nota.numero_nf, composicao);

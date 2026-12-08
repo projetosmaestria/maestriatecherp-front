@@ -330,8 +330,17 @@ if (!function_exists('permissoes_grupos')) {
             '1016' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 1016 - Garantias', 'objeto' => 'garantias'],
             '013' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Serviços &gt; 013 - Cadastro', 'objeto' => 'serviços', 'funcoes' => ['05' => ['exportar a lista de serviços', 'Relatórios'], '06' => ['ver os clientes que compraram o serviço', 'Clientes que compraram este serviço'], '07' => ['ver os fornecedores do serviço', 'Fornecedores deste serviço']]],
             '014' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Serviços &gt; 014 - Grupos', 'objeto' => 'grupos de serviços'],
+            // 174 - Gerar plano contábil idêntico ao plano financeiro (no SAX Web, uma das ações do Plano contábil). A árvore do
+            // desktop (FINANCEIRO-TREEVIEW.TRV) mostra o item como "Gerar fornecedores no plano contábil", o nome do 175
+            '174' => ['caminho' => 'Aba Financeiro &gt; Supervisor &gt; 174 - Gerar fornecedores no plano contábil (é o item do plano contábil idêntico; o nome está trocado na árvore do desktop)', 'objeto' => 'o plano contábil idêntico ao plano financeiro', 'funcoes' => ['01' => ['gerar o plano contábil idêntico ao plano financeiro', 'Acessar']]],
             // Contábil > Competências: a 163.01 abre a tela e libera incluir, alterar e excluir, como no desktop (só tem .01 e .02 Encerrar)
             '163' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 163 - Competências', 'objeto' => 'competências', 'funcoes' => ['01' => ['consultar, cadastrar, alterar e excluir competências', 'Consultar']]],
+            // Contábil > Lote de lançamentos (no desktop o item se chama 164 - Consulta Lançamentos); a .06 altera e
+            // recalcula os lotes gerados pela integração (pagar, receber e arquivo retorno), além da .03
+            '164' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 164 - Consulta Lançamentos', 'objeto' => 'lotes de lançamentos contábeis', 'funcoes' => [
+                '05' => ['exportar e emitir o relatório de conferência de lotes contábeis', 'Relatório'],
+                '06' => ['alterar ou recalcular lotes gerados pela integração (pagar, receber e arquivo retorno)', 'Alterar lançamento da integração'],
+            ]],
             // Contábil > Apuração de Resultados: também libera o estorno do encerramento das competências
             '176' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 176 - Apuração de Resultados', 'objeto' => 'a apuração de resultados', 'funcoes' => ['01' => ['estornar o encerramento de competências', 'Acessar']]],
             // Imobiliária > Cadastros > Tipos de administração (no desktop: 444 - Tipo de Loja/Box)
@@ -661,7 +670,45 @@ if (!function_exists('permissoes_grupos')) {
                 ],
             ],
             // Financeiro > Cadastros > Projetos (obras) (o desktop não tem permissão para o cadastro de projetos)
-            '1023' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 1023 - Projetos (obras)', 'objeto' => 'projetos (obras)'],
+            '1023' => [
+                'caminho' => 'Aba Financeiro &gt; Cadastros &gt; 1023 - Projetos (obras)',
+                'objeto' => 'projetos (obras)',
+                'funcoes' => [
+                    '06' => ['criar e usar modelos de projeto', 'Modelos de projeto'],
+                    '07' => ['gravar a linha de base do cronograma do projeto', 'Linha de base'],
+                    '08' => ['liberar o portal do cliente do projeto', 'Portal do cliente'],
+                ],
+            ],
+            // Gerenciamento de Projeto > Cadastro: tarefas, apontamento de horas e equipe (criadas pelo SAX Web)
+            '1045' => [
+                'caminho' => 'Aba Gerenciamento de Projeto &gt; Cadastro &gt; 1045 - Tarefas de projeto',
+                'objeto' => 'tarefas de projeto',
+                'funcoes' => [
+                    '05' => ['emitir relatórios e exportar as tarefas de projeto', 'Relatórios'],
+                    '06' => ['alterar tarefas em que não é responsável, auxiliar nem quem criou', 'Alterar tarefas de outros'],
+                    '07' => ['ver as tarefas de todos os projetos, mesmo sem participar deles', 'Ver todos os projetos'],
+                ],
+            ],
+            '1046' => [
+                'caminho' => 'Aba Gerenciamento de Projeto &gt; Cadastro &gt; 1046 - Apontamento de horas',
+                'objeto' => 'o apontamento de horas',
+                'funcoes' => [
+                    '01' => ['lançar as próprias horas nas tarefas', 'Lançar as próprias'],
+                    '02' => ['lançar horas para outros colaboradores', 'Lançar para outros'],
+                    '03' => ['aprovar ou rejeitar as horas lançadas', 'Aprovar'],
+                    '04' => ['ver o custo das horas', 'Ver custo'],
+                    '05' => ['reabrir um período de apontamento fechado', 'Reabrir período'],
+                    '06' => ['emitir relatórios e exportar as horas', 'Relatórios'],
+                ],
+            ],
+            '1047' => [
+                'caminho' => 'Aba Gerenciamento de Projeto &gt; Cadastro &gt; 1047 - Custo e capacidade da equipe',
+                'objeto' => 'o custo e a capacidade da equipe',
+                'funcoes' => [
+                    '01' => ['consultar o custo por hora e a capacidade da equipe', 'Consultar'],
+                    '02' => ['alterar o custo por hora e a capacidade da equipe', 'Alterar'],
+                ],
+            ],
             // Financeiro > Cadastros > Atividades do projeto (o desktop não confere permissão na tela de atividades)
             '1033' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 1033 - Atividades do projeto', 'objeto' => 'atividades do projeto'],
             // Financeiro > Cadastros > Índice financeiro (desktop: .01 Acessar, .02 Novo, .03 Alterar, .04 Excluir, .05 Relatórios)
@@ -1436,6 +1483,18 @@ if (!function_exists('permissoes_grupos')) {
                     '07' => ['emitir relatórios e exportar os depósitos de cheques', 'Imprimir'],
                 ],
             ],
+            // Financeiro > Pagamentos > Férias > Controle de férias (TFRM_ConsultaFerias do desktop)
+            '204' => [
+                'caminho' => 'Aba Financeiro &gt; Pagamentos &gt; Férias &gt; 204 - Cadastro',
+                'objeto' => 'férias dos colaboradores',
+                'funcoes' => [
+                    '01' => ['consultar o controle de férias', 'Consultar'],
+                    '02' => ['lançar férias', 'Novo'],
+                    '03' => ['alterar lançamentos de férias', 'Alterar'],
+                    '04' => ['excluir lançamentos de férias', 'Excluir'],
+                    '05' => ['emitir o aviso de férias e exportar o controle de férias', 'Relatórios'],
+                ],
+            ],
             '168' => [
                 'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 168 - Cenários',
                 'objeto' => 'cenários',
@@ -1625,6 +1684,19 @@ if (!function_exists('permissoes_grupos')) {
             '150' => [
                 'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 150 - Fluxo de caixa',
                 'funcoes' => ['01' => ['consultar o fluxo de caixa', 'Acessar']],
+            ],
+            // Financeiro > Cartões recebidos > Antecipação (desktop CadAntecipaCartao.pas)
+            '157' => [
+                'caminho' => 'Aba Financeiro &gt; Movimentação &gt; Movimento de cartões &gt; 157 - Antecipação de cartões',
+                'funcoes' => [
+                    '01' => ['consultar as antecipações de cartões', 'Consultar'],
+                    '02' => ['incluir antecipações de cartões', 'Novo'],
+                    '03' => ['efetuar antecipações de cartões', 'Efetuar'],
+                    '04' => ['alterar antecipações de cartões', 'Alterar'],
+                    '05' => ['estornar antecipações de cartões', 'Estornar'],
+                    '06' => ['excluir antecipações de cartões', 'Excluir'],
+                    '07' => ['exportar as antecipações de cartões', 'Relatórios'],
+                ],
             ],
             // Financeiro > Cartões recebidos > Conciliação e Movimento (desktop Cartoes.pas)
             '158' => [

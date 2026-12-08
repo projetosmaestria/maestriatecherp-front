@@ -738,6 +738,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('scenarios/view/(:num)', 'Scenarios::view/$1');
         $routes->get('scenarios/exportar/(:alpha)', 'Scenarios::exportar/$1');
         $routes->get('scenarios/previsao/(:num)/(:alpha)', 'Scenarios::exportarPrevisao/$1/$2');
+        // Financeiro > Pagamentos > Férias > Controle de férias
+        $routes->get('vacations', 'Vacations::index');
+        $routes->get('vacations/create', 'Vacations::create');
+        $routes->get('vacations/edit/(:num)', 'Vacations::edit/$1');
+        $routes->get('vacations/exportar/(:alpha)', 'Vacations::exportar/$1');
+        $routes->get('vacations/aviso/(:num)', 'Vacations::aviso/$1');
         $routes->get('check_discounts', 'Check_discounts::index');
         $routes->get('check_discounts/create', 'Check_discounts::create');
         $routes->get('check_discounts/edit/(:num)', 'Check_discounts::edit/$1');
@@ -747,6 +753,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('received_cards', 'Received_cards::index');
         $routes->get('received_cards/conciliar', 'Received_cards::conciliar');
         $routes->get('received_cards/exportar/(:alpha)', 'Received_cards::exportar/$1');
+        // Antecipação de cartões recebidos (157.xx, CadAntecipaCartao.pas); dados e gravação na API (/antecipacao_cartao)
+        $routes->get('card_advances', 'Card_advances::index');
+        $routes->get('card_advances/create', 'Card_advances::create');
+        $routes->get('card_advances/edit/(:num)', 'Card_advances::edit/$1');
+        $routes->get('card_advances/exportar/(:alpha)', 'Card_advances::exportar/$1');
 
         // Financeiro > Recebimentos / Pagamentos > Agrupar/desmembrar
         $routes->get('title_grouping/receipts', 'Title_grouping::receipts');
@@ -1234,6 +1245,14 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('project_activities/edit/(:num)', '\App\Controllers\Financial\ProjectActivities::edit/$1');
         $routes->get('project_activities/view/(:num)', '\App\Controllers\Financial\ProjectActivities::view/$1');
         $routes->get('project_activities/exportar/(:alpha)', '\App\Controllers\Financial\ProjectActivities::exportar/$1');
+
+        // Projetos > Tarefas (1045): todas as tarefas dos projetos de que o usuário participa e Minhas tarefas
+        $routes->get('tasks', 'Tasks::index');
+        $routes->get('my_tasks', 'Tasks::minhas');
+        $routes->get('tasks/create', 'Tasks::create');
+        $routes->get('tasks/edit/(:num)', 'Tasks::edit/$1');
+        $routes->get('tasks/view/(:num)', 'Tasks::view/$1');
+        $routes->get('tasks/exportar/(:alpha)', 'Tasks::exportar/$1');
     });
 
     $routes->group('crm', ["namespace" => "App\Controllers\Crm"], function($routes) {
@@ -1409,11 +1428,24 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
 
     // Contábil e Escrita (módulo 4)
     $routes->group('accounting', ["namespace" => "App\Controllers\Accounting"], function($routes) {
+        // Contábil e Escrita > Cadastros > Plano contábil
+        $routes->get('accounting_plan', 'Accounting_plan::index');
+        $routes->get('accounting_plan/create', 'Accounting_plan::create');
+        $routes->get('accounting_plan/edit/(:num)', 'Accounting_plan::edit/$1');
+        $routes->get('accounting_plan/view/(:num)', 'Accounting_plan::view/$1');
+        $routes->get('accounting_plan/exportar/(:alpha)', 'Accounting_plan::exportar/$1');
         $routes->get('competences', 'Competences::index');
         $routes->get('competences/create', 'Competences::create');
         $routes->get('competences/edit/(:num)', 'Competences::edit/$1');
         $routes->get('competences/view/(:num)', 'Competences::view/$1');
         $routes->get('competences/exportar/(:alpha)', 'Competences::exportar/$1');
+        // Contábil > Lote de lançamentos
+        $routes->get('lots', 'Lots::index');
+        $routes->get('lots/create', 'Lots::create');
+        $routes->get('lots/edit/(:num)', 'Lots::edit/$1');
+        $routes->get('lots/view/(:num)', 'Lots::view/$1');
+        $routes->get('lots/exportar/(:alpha)', 'Lots::exportar/$1');
+        $routes->get('lots/conferencia', 'Lots::conferencia');
     });
 
     $routes->group('api', function($routes) {

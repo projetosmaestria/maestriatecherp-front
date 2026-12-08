@@ -82,8 +82,8 @@ function formulario(c) {
                 <div class="col-6 col-md-4">
                     <div class="form-group">
                         <label for="conv_codigo" class="obrigatorio">Código do convênio</label>
-                        <input type="text" id="conv_codigo" class="form-control" inputmode="numeric" maxlength="4" autocomplete="off" value="${escapar(v.convenio || "")}">
-                        <div class="ajuda form-text text-muted small">3 ou 4 dígitos, informado pelo Sicredi ao contratar o pagamento a fornecedor.</div>
+                        <input type="text" id="conv_codigo" class="form-control" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${escapar(v.convenio || "")}">
+                        <div class="ajuda form-text text-muted small">3 ou 4 caracteres, com letras e números (ex.: 7SRH), informado pelo Sicredi ao contratar o pagamento a fornecedor.</div>
                     </div>
                 </div>
                 <div class="col-12">
@@ -179,7 +179,8 @@ function formulario(c) {
 function coletar($m) {
     return {
         conta_id: Number($m.find("#conv_conta").val()) || 0,
-        convenio: String($m.find("#conv_codigo").val() || "").replace(/\D/g, ""),
+        // Código do convênio do Sicredi: letras e números (X(4) no layout), gravado em maiúsculas
+        convenio: String($m.find("#conv_codigo").val() || "").replace(/[^0-9a-z]/gi, "").toUpperCase(),
         tipos: ($m.find("#conv_tipos").val() || []).map(Number),
         liberacao: $m.find("#conv_liberacao").val(),
         horario_corte: $m.find("#conv_corte").val() || "14:00",
@@ -196,7 +197,7 @@ function validar($m, d) {
     const pendentes = [];
     $m.find(".is-invalid").removeClass("is-invalid");
     if (!d.conta_id) pendentes.push(["#conv_conta", "Conta movimento"]);
-    if (![3, 4].includes(d.convenio.length)) pendentes.push(["#conv_codigo", "Código do convênio (3 ou 4 dígitos)"]);
+    if (!/^[0-9A-Z]{3,4}$/.test(d.convenio)) pendentes.push(["#conv_codigo", "Código do convênio (3 ou 4 letras ou números)"]);
     if (!d.tipos.length) pendentes.push(["#conv_tipos", "Tipos de pagamento"]);
     if (!/^\d{5}$/.test(d.finalidade_ted)) pendentes.push(["#conv_finalidade", "Finalidade da TED (5 dígitos)"]);
     if (d.nsa !== "" && !(Number.isInteger(d.nsa) && d.nsa >= 0)) pendentes.push(["#conv_nsa", "Último nº de arquivo (número inteiro)"]);

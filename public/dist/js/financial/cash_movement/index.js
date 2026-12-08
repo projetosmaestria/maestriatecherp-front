@@ -128,6 +128,7 @@ function desenharAberto(d) {
                 <div class="d-flex flex-wrap mov-acoes" style="gap:.5rem">
                     ${botao("relatorio", "btnRelatorio", "btn-outline-secondary", '<i class="fas fa-file-pdf mr-1"></i>Relatório')}
                     ${botao("relatorio", "btnRecibo", "btn-outline-secondary", '<i class="fas fa-receipt mr-1"></i>Recibo 80 colunas')}
+                    ${botao("relatorio", "btnCartoes", "btn-outline-secondary", '<i class="fas fa-credit-card mr-1"></i>Cartões 80 colunas')}
                     ${a.transferir_caixa_para_caixa ? '<button type="button" class="btn btn-outline-primary" id="btnTransferir"><i class="fas fa-exchange-alt mr-1"></i>Transferir para outro caixa</button>' : ""}
                     ${a.fechar ? '<button type="button" class="btn btn-primary" id="btnFechar"><i class="fas fa-door-closed mr-1"></i>Fechar caixa</button>' : ""}
                 </div>
@@ -181,6 +182,7 @@ $(function () {
         .on("click", "#btnFechar", fechar)
         .on("click", "#btnTransferir", () => transferir({ ...atual.sessao, saldos: atual.saldos }, "caixa_para_caixa", carregar))
         .on("click", "#btnRelatorio", () => abrirRelatorio(atual.sessao.codigo, "detalhado"))
-        .on("click", "#btnRecibo", () => abrirRelatorio(atual.sessao.codigo, "recibo"));
+        .on("click", "#btnRecibo", () => abrirRelatorio(atual.sessao.codigo, "recibo"))
+        .on("click", "#btnCartoes", () => abrirRelatorio(atual.sessao.codigo, "cartoes"));
     carregar();
 });
