@@ -31,7 +31,7 @@ class ProjectDashboard extends BaseController
     // Ações do menu "Mais ações" e da prévia do projeto (mesmas da listagem de Projetos), com a permissão da tela de destino
     private const AVISOS_ACOES = [
         'alterar' => '1023.03', 'pagar' => '115.01', 'receber' => '102.01', 'orcamentos' => '017.03', 'pedidos' => '019.03',
-        'ops' => '424.01', 'atividades' => '1033.01', 'nova-atividade' => '1033.02',
+        'ops' => '424.01', 'atividades' => '1033.01', 'nova-atividade' => '1033.02', 'cronograma' => '1045.01',
     ];
 
     public function index()
