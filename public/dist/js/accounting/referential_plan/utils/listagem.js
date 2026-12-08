@@ -47,6 +47,7 @@ const DESENHOS = {
 };
 const PRIORIDADE = { conta: 1, natureza: 4, plano_financeiro: 5, tipo: 6 };
 const DIREITA = new Set(["contagem", "numero"]);
+const QUEBRA = new Set(["plano_financeiro", "superior", "orientacoes"]);
 
 function desenharCelula(c, r) {
     if (DESENHOS[c.tipo]) return DESENHOS[c.tipo](r, c);
@@ -98,7 +99,10 @@ export function criarListagem({ getFiltros, aoCarregar, colunas }) {
                 targets: i + 1,
                 orderable: !!c.ordem,
                 responsivePriority: prioridadeColuna(PRIORIDADE, c, i),
-                className: DIREITA.has(c.tipo) ? "text-right text-nowrap" : ["data", "tipo", "natureza"].includes(c.tipo) ? "text-nowrap" : "",
+                className: DIREITA.has(c.tipo) ? "text-right text-nowrap"
+                    : ["data", "tipo", "natureza"].includes(c.tipo) ? "text-nowrap"
+                    // Textos longos (planos ligados, conta superior, orientações) quebram em vez de esconder colunas
+                    : QUEBRA.has(c.coluna) ? "grid-quebra" : "",
             })),
             { targets: ultima, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },
         ],
