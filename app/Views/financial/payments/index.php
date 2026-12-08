@@ -8,6 +8,7 @@
     .pagamento-card { border: 1px solid var(--tn-borda, #e3e8ee); border-left: 4px solid var(--tn-borda-forte, #cfd8e2); border-radius: var(--tn-raio, 12px); background: var(--tn-cartao, #fff); box-shadow: var(--tn-sombra); padding: 14px 16px; display: flex; flex-direction: column; gap: .55rem; }
     .pagamento-card.vencido { border-left-color: var(--tn-erro, #b42318); }
     .pagamento-card.vence-hoje { border-left-color: #d97706; }
+    .pagamento-card.perdido { border-left-color: #475467; }
     .pagamento-card.pago { border-left-color: var(--tn-ok, #157f3d); opacity: .85; }
     .pagamento-card .pc-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; }
     .pagamento-card .pc-valores { display: flex; justify-content: space-between; align-items: flex-end; gap: .5rem; }
@@ -82,6 +83,7 @@
                         <select id="filtro_situacao" class="form-control" data-segmentos>
                             <option value="pendentes" selected>A pagar</option>
                             <option value="pagos">Pagos</option>
+                            <option value="perdidos">Perdidos</option>
                             <option value="todos">Todos</option>
                         </select>
                     </div>
