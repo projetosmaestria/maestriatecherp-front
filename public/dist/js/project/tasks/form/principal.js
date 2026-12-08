@@ -1,0 +1,582 @@
+import { api_get } from "../../../helpers/api/get.js";
+import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
+import { iniciarHistorico } from "../../../helpers/historico.js";
+import { abrirBusca } from "../../../helpers/modal_busca.js";
+import { dataBr, base } from "../../../helpers/acoes_registro.js";
+import { configBuscaProjeto, textoProjeto, configBuscaAtividade, textoAtividade } from "../../../helpers/buscas/financeiro.js";
+import { configBuscaColaborador, textoColaborador } from "../../../helpers/buscas/colaborador.js";
+import {
+    escapar, textoValido, horas, seloSituacao, seloPrioridade, selosAlerta, barraPercentual, itensMenuTarefa, ligarMenuTarefa, TIPOS_DEPENDENCIA,
+} from "../utils/comum.js";
+
+/*
+ * Tarefa de projeto: um módulo para criar, editar e visualizar (iniciarFormulario(modo)). Projeto, atividade,
+ * tarefa-mãe, responsável, auxiliares, interessados e predecessoras usam a busca padrão; o texto do campo tem o mesmo
+ * formato ao escolher e ao carregar ("código - nome"). A versão lida vai junto na gravação (409 se outra pessoa
+ * gravou antes). A API confere tudo de novo (422 com a lista).
+ */
+
+let alterado = false;
+let tarefa = null; // tarefa carregada (edit/view)
+let auxiliares = []; // [{ codigo, nome, horas_alocadas, ativo }]
+let interessados = []; // [{ codigo, nome, ativo }]
+let predecessoras = []; // [{ codigo, titulo, situacao, tipo, defasagem_dias }]
+let modoAtual = "create";
+
+const DATAS = ["inicio_previsto", "fim_previsto", "inicio_real", "fim_real"];
+const ROTULOS = { inicio_previsto: "Início previsto", fim_previsto: "Fim previsto", inicio_real: "Início real", fim_real: "Fim real" };
+const leitura = () => modoAtual === "view";
+const urlTarefa = (id, acao = "view") => `${base()}/project/tasks/${acao}/${encodeURIComponent(id)}`;
+const vinculo = (codigo, nome) => (Number(codigo) > 0 ? `${codigo} - ${textoValido(nome) || "(não encontrado)"}` : "");
+const hojeIso = () => new Date().toLocaleDateString("sv-SE");
+
+/** "1.234,5" ou "1234.5" -> número; vazio -> null; inválido -> NaN. */
+function lerNumero(texto) {
+    const t = String(texto ?? "").trim();
+    if (!t) return null;
+    return Number(t.includes(",") ? t.replace(/\./g, "").replace(",", ".") : t);
+}
+const formatarNumero = (n) => (n === null || n === undefined || n === "" ? "" : Number(n).toLocaleString("pt-BR", { maximumFractionDigits: 2 }));
+
+function marcarAlterado() {
+    alterado = true;
+}
+
+function definir(campo, valor, texto) {
+    $("#" + campo).val(valor || "");
+    $("#" + campo + "_texto").val(valor ? texto : "").removeClass("is-invalid");
+    marcarAlterado();
+}
+
+const campoBusca = (nome, codigoDe, formatar, depois = () => {}) => ({
+    aoSelecionar: (r) => { definir(nome, codigoDe(r), formatar(r)); depois(); },
+    aoLimpar: () => { definir(nome, "", ""); depois(); },
+    temValor: () => !!$("#" + nome).val(),
+});
+
+/** Busca de tarefas do projeto escolhido (tarefa-mãe e predecessoras). */
+function configBuscaTarefa({ titulo, projeto, excluir = [], soTarefas = false }) {
+    return {
+        titulo,
+        endpoint: "/projeto_tarefa/",
+        params: () => ({ projeto_id: projeto }),
+        placeholder: "Título ou código (12* = código exato)",
+        ordem: { campo: "estrutura", ordem: "asc" },
+        item: (r) => {
+            const fora = excluir.map(String).includes(String(r.id)) || (soTarefas && r.tipo === "M");
+            return {
+                codigo: r.id,
+                titulo: `${"↳ ".repeat(Math.max(0, Number(r.nivel) - 1))}${r.tipo === "M" ? "◆ " : ""}${r.titulo}`,
+                subtitulo: [textoValido(r.nome_responsavel), r.fim_previsto ? `prazo ${dataBr(r.fim_previsto)}` : ""].filter(Boolean).join(" · "),
+                selo: fora ? { texto: "não disponível", cor: "secondary" } : null,
+            };
+        },
+    };
+}
+
+/* ---------------------------------------------------------------- pessoas e dependências (listas) */
+
+function desenharAuxiliares() {
+    const $l = $("#lista_auxiliares");
+    if (!auxiliares.length) {
+        $l.html('<div class="text-muted small">Nenhum auxiliar.</div>');
+        return;
+    }
+    $l.html(`<div class="table-responsive"><table class="table table-sm mb-0"><tbody>${auxiliares.map((p, i) => `
+        <tr>
+            <td class="align-middle">${escapar(`${p.codigo} - ${textoValido(p.nome) || "(não encontrado)"}`)}${p.ativo === "N" ? ' <span class="badge badge-secondary">inativo</span>' : ""}</td>
+            <td style="width:9rem">${leitura()
+                ? `<span class="grid-numero">${horas(p.horas_alocadas) || "—"}</span>`
+                : `<input type="text" class="form-control form-control-sm text-right horas-auxiliar" data-indice="${i}" inputmode="decimal" placeholder="Horas" aria-label="Horas alocadas de ${escapar(p.nome)}" value="${escapar(formatarNumero(p.horas_alocadas))}">`}</td>
+            ${leitura() ? "" : `<td style="width:2.5rem"><button type="button" class="btn btn-sm btn-light border remover-pessoa" data-lista="auxiliares" data-indice="${i}" title="Tirar" aria-label="Tirar ${escapar(p.nome)}"><i class="fas fa-times"></i></button></td>`}
+        </tr>`).join("")}</tbody></table></div>`);
+}
+
+function desenharInteressados() {
+    const $l = $("#lista_interessados");
+    if (!interessados.length) {
+        $l.html('<div class="text-muted small">Nenhum interessado.</div>');
+        return;
+    }
+    $l.html(interessados.map((p, i) => `<span class="badge badge-light border p-2 mr-1 mb-1" style="font-size:.85rem;font-weight:500">
+        ${escapar(`${p.codigo} - ${textoValido(p.nome) || "(não encontrado)"}`)}${p.ativo === "N" ? " (inativo)" : ""}
+        ${leitura() ? "" : `<button type="button" class="btn btn-link btn-sm p-0 ml-1 remover-pessoa" data-lista="interessados" data-indice="${i}" title="Tirar" aria-label="Tirar ${escapar(p.nome)}"><i class="fas fa-times"></i></button>`}
+    </span>`).join(""));
+}
+
+function desenharPredecessoras() {
+    const $l = $("#lista_predecessoras");
+    if (!predecessoras.length) {
+        $l.html('<div class="text-muted small">Nenhuma predecessora: a tarefa pode começar a qualquer momento.</div>');
+        return;
+    }
+    const opcoes = (atual) => Object.entries(TIPOS_DEPENDENCIA).map(([c, t]) => `<option value="${c}"${c === atual ? " selected" : ""}>${escapar(t)}</option>`).join("");
+    $l.html(`<div class="table-responsive"><table class="table table-sm mb-0"><tbody>${predecessoras.map((d, i) => `
+        <tr>
+            <td class="align-middle"><a href="${urlTarefa(d.codigo)}">${escapar(`${d.codigo} - ${d.titulo}`)}</a> ${seloSituacao(d.situacao)}</td>
+            <td style="width:13rem">${leitura()
+                ? escapar(TIPOS_DEPENDENCIA[d.tipo] || d.tipo)
+                : `<select class="form-control form-control-sm tipo-dependencia" data-indice="${i}" aria-label="Tipo da dependência">${opcoes(d.tipo)}</select>`}</td>
+            <td style="width:8rem">${leitura()
+                ? (Number(d.defasagem_dias) ? `${d.defasagem_dias > 0 ? "+" : ""}${d.defasagem_dias} dia(s)` : "")
+                : `<input type="number" class="form-control form-control-sm text-right defasagem-dependencia" data-indice="${i}" min="-365" max="365" step="1" aria-label="Defasagem em dias" title="Defasagem em dias" value="${Number(d.defasagem_dias) || 0}">`}</td>
+            ${leitura() ? "" : `<td style="width:2.5rem"><button type="button" class="btn btn-sm btn-light border remover-predecessora" data-indice="${i}" title="Tirar" aria-label="Tirar a predecessora"><i class="fas fa-times"></i></button></td>`}
+        </tr>`).join("")}</tbody></table></div>`);
+}
+
+function desenharSucessoras(lista) {
+    if (!lista || !lista.length) return;
+    $("#bloco_sucessoras").removeClass("d-none");
+    $("#lista_sucessoras").html(lista.map((d) => `<div><a href="${urlTarefa(d.codigo)}">${escapar(`${d.codigo} - ${d.titulo}`)}</a> ${seloSituacao(d.situacao)}
+        <span class="text-muted small">${escapar(TIPOS_DEPENDENCIA[d.tipo] || d.tipo)}</span></div>`).join(""));
+}
+
+function incluirPessoa(lista, titulo) {
+    abrirBusca({
+        ...configBuscaColaborador({ titulo }),
+        aoSelecionar: (r) => {
+            const codigo = Number(r.codigo);
+            if (codigo === Number($("#responsavel_id").val())) {
+                toastr["info"]("Este colaborador já é o responsável da tarefa.");
+                return;
+            }
+            const outra = lista === "auxiliares" ? interessados : auxiliares;
+            if ([...auxiliares, ...interessados].some((p) => Number(p.codigo) === codigo)) {
+                toastr["info"](outra.some((p) => Number(p.codigo) === codigo) ? `Já está como ${lista === "auxiliares" ? "interessado" : "auxiliar"}.` : "Já está na lista.");
+                return;
+            }
+            const pessoa = { codigo, nome: textoColaborador(r).replace(/^\d+ - /, ""), ativo: r.ativo || "S" };
+            if (lista === "auxiliares") auxiliares.push({ ...pessoa, horas_alocadas: null });
+            else interessados.push(pessoa);
+            marcarAlterado();
+            desenharAuxiliares();
+            desenharInteressados();
+        },
+    });
+}
+
+/* ---------------------------------------------------------------- tipo, mãe e campos calculados */
+
+/** Marco: um dia só, sem horas nem %. Tarefa com subtarefas: previsto, horas e % calculados. */
+function ajustarCampos() {
+    const marco = $("#tipo").val() === "M";
+    const mae = tarefa && Number(tarefa.qtd_subtarefas) > 0;
+    $("#grupo_inicio_previsto, #grupo_horas_previstas, #grupo_percentual").toggleClass("d-none", marco);
+    $("#grupo_fim_previsto label").text(marco ? "Data do marco" : ROTULOS.fim_previsto).toggleClass("obrigatorio", marco);
+    $("#aviso_mae").toggleClass("d-none", !mae);
+    if (!leitura()) {
+        $("#inicio_previsto, #fim_previsto, #horas_previstas, #percentual").prop("disabled", !!mae);
+        $("#tipo").prop("disabled", !!mae);
+        $("#tipo").val($("#tipo").val()); // os botões segmentados acompanham o "desabilitado"
+    }
+    // Projeto e atividade vêm da tarefa-mãe
+    const temMae = !!$("#pai_id").val();
+    $("#grupo_projeto_id .btn-buscar, #grupo_projeto_id .btn-limpar, #grupo_atividade_id .btn-buscar, #grupo_atividade_id .btn-limpar").prop("disabled", temMae || leitura());
+}
+
+/** Ao escolher a tarefa-mãe: projeto e atividade dela. */
+async function aplicarMae(id) {
+    if (!id) {
+        ajustarCampos();
+        return;
+    }
+    const r = await api_requisicao("GET", "/projeto_tarefa/" + encodeURIComponent(id));
+    if (!r.ok) {
+        avisarErroApi(r, "Tarefa-mãe não disponível");
+        definir("pai_id", "", "");
+        ajustarCampos();
+        return;
+    }
+    const m = r.dados;
+    $("#projeto_id").val(m.projeto_id);
+    $("#projeto_id_texto").val(vinculo(m.projeto_id, m.nome_projeto));
+    $("#atividade_id").val(m.atividade_id || "");
+    $("#atividade_id_texto").val(m.atividade_id ? vinculo(m.atividade_id, m.nome_atividade) : "");
+    ajustarCampos();
+}
+
+const BUSCAS = {
+    projeto_id: () => abrirBusca({
+        ...configBuscaProjeto({ titulo: "Projeto da tarefa" }),
+        ...campoBusca("projeto_id", (r) => r.id_projeto, textoProjeto, () => {
+            // Atividade e predecessoras são do projeto
+            definir("atividade_id", "", "");
+            if (predecessoras.length) {
+                predecessoras = [];
+                desenharPredecessoras();
+                toastr["info"]("As predecessoras foram retiradas: elas eram de outro projeto.");
+            }
+        }),
+    }),
+    atividade_id: () => {
+        const projeto = Number($("#projeto_id").val());
+        if (!projeto) {
+            toastr["info"]("Escolha primeiro o projeto.");
+            return;
+        }
+        abrirBusca({ ...configBuscaAtividade(projeto), ...campoBusca("atividade_id", (r) => r.id_atividade, textoAtividade) });
+    },
+    pai_id: () => {
+        const projeto = Number($("#projeto_id").val());
+        if (!projeto) {
+            toastr["info"]("Escolha primeiro o projeto: a tarefa-mãe é uma tarefa dele.");
+            return;
+        }
+        const proprio = tarefa ? [tarefa.id] : [];
+        abrirBusca({
+            ...configBuscaTarefa({ titulo: "Tarefa-mãe", projeto, excluir: proprio, soTarefas: true }),
+            aoSelecionar: (r) => {
+                if (r.tipo === "M") return toastr["warning"]("Um marco não pode ter subtarefas.");
+                if (proprio.map(String).includes(String(r.id))) return toastr["warning"]("A tarefa não pode ser mãe dela mesma.");
+                if (Number(r.nivel) >= 3) return toastr["warning"]("Limite de 3 níveis: esta já é uma subtarefa de subtarefa.");
+                definir("pai_id", r.id, `${r.id} - ${r.titulo}`);
+                aplicarMae(r.id);
+            },
+            aoLimpar: () => { definir("pai_id", "", ""); ajustarCampos(); },
+            temValor: () => !!$("#pai_id").val(),
+        });
+    },
+    responsavel_id: () => abrirBusca({
+        ...configBuscaColaborador({ titulo: "Responsável pela tarefa" }),
+        ...campoBusca("responsavel_id", (r) => r.codigo, textoColaborador, () => {
+            // O responsável não fica também como auxiliar ou interessado
+            const codigo = Number($("#responsavel_id").val());
+            auxiliares = auxiliares.filter((p) => Number(p.codigo) !== codigo);
+            interessados = interessados.filter((p) => Number(p.codigo) !== codigo);
+            desenharAuxiliares();
+            desenharInteressados();
+        }),
+    }),
+};
+
+function incluirPredecessora() {
+    const projeto = Number($("#projeto_id").val());
+    if (!projeto) {
+        toastr["info"]("Escolha primeiro o projeto: as predecessoras são tarefas dele.");
+        return;
+    }
+    const excluir = [...(tarefa ? [tarefa.id] : []), ...predecessoras.map((d) => d.codigo)];
+    abrirBusca({
+        ...configBuscaTarefa({ titulo: "Predecessora", projeto, excluir }),
+        aoSelecionar: (r) => {
+            if (excluir.map(String).includes(String(r.id))) {
+                toastr["info"](tarefa && String(r.id) === String(tarefa.id) ? "A tarefa não pode depender dela mesma." : "Já está na lista.");
+                return;
+            }
+            predecessoras.push({ codigo: r.id, titulo: r.titulo, situacao: r.situacao, tipo: "TI", defasagem_dias: 0 });
+            marcarAlterado();
+            desenharPredecessoras();
+        },
+    });
+}
+
+/* ---------------------------------------------------------------- coletar, validar e salvar */
+
+function coletar() {
+    const dados = {
+        titulo: String($("#titulo").val() ?? "").trim(),
+        tipo: $("#tipo").val(),
+        projeto_id: Number($("#projeto_id").val()) || 0,
+        atividade_id: Number($("#atividade_id").val()) || 0,
+        pai_id: Number($("#pai_id").val()) || 0,
+        descricao: String($("#descricao").val() ?? ""),
+        responsavel_id: Number($("#responsavel_id").val()) || 0,
+        situacao: $("#situacao").val(),
+        prioridade: Number($("#prioridade").val()) || 2,
+        auxiliares: auxiliares.map((p) => ({ colaborador_id: p.codigo, horas_alocadas: p.horas_alocadas })),
+        interessados: interessados.map((p) => ({ colaborador_id: p.codigo })),
+        dependencias: predecessoras.map((d) => ({ predecessora_id: d.codigo, tipo: d.tipo, defasagem_dias: Number(d.defasagem_dias) || 0 })),
+    };
+    DATAS.forEach((c) => (dados[c] = $("#" + c).val() || ""));
+    const horasPrevistas = lerNumero($("#horas_previstas").val());
+    dados.horas_previstas = horasPrevistas === null ? "" : horasPrevistas;
+    const percentual = lerNumero($("#percentual").val());
+    dados.percentual = percentual === null ? 0 : percentual;
+    // Tarefa com subtarefas: previsto, horas e % vêm delas (a API ignora)
+    if (tarefa && Number(tarefa.qtd_subtarefas) > 0) ["inicio_previsto", "fim_previsto", "horas_previstas", "percentual"].forEach((c) => delete dados[c]);
+    if (dados.tipo === "M") {
+        dados.inicio_previsto = dados.fim_previsto;
+        dados.horas_previstas = "";
+    }
+    if (tarefa) dados.versao = Number($("#versao").val()) || 0;
+    return dados;
+}
+
+function validar() {
+    $(".is-invalid").removeClass("is-invalid");
+    const d = coletar();
+    const pendentes = [];
+    if (!d.titulo) pendentes.push({ campo: "#titulo", texto: "Informe o título" });
+    if (!d.projeto_id) pendentes.push({ campo: "#projeto_id_texto", texto: "Escolha o projeto da tarefa" });
+    if (d.tipo === "M" && !d.fim_previsto) pendentes.push({ campo: "#fim_previsto", texto: "Informe a data do marco" });
+    if (d.tipo !== "M" && d.inicio_previsto && d.fim_previsto && d.fim_previsto < d.inicio_previsto) {
+        pendentes.push({ campo: "#fim_previsto", texto: "O fim previsto não pode ser antes do início previsto" });
+    }
+    if (d.inicio_real && d.fim_real && d.fim_real < d.inicio_real) pendentes.push({ campo: "#fim_real", texto: "O fim real não pode ser antes do início real" });
+    ["inicio_real", "fim_real"].forEach((c) => {
+        if (d[c] && d[c] > hojeIso()) pendentes.push({ campo: "#" + c, texto: `${ROTULOS[c]}: não pode ser depois de hoje` });
+    });
+    if (d.horas_previstas !== undefined && d.horas_previstas !== "" && (!Number.isFinite(d.horas_previstas) || d.horas_previstas < 0)) {
+        pendentes.push({ campo: "#horas_previstas", texto: "Horas previstas: valor inválido" });
+    }
+    if (d.percentual !== undefined && (!Number.isFinite(d.percentual) || d.percentual < 0 || d.percentual > 100)) {
+        pendentes.push({ campo: "#percentual", texto: "Concluído: informe de 0 a 100%" });
+    }
+    auxiliares.forEach((p, i) => {
+        if (p.horas_alocadas !== null && (!Number.isFinite(p.horas_alocadas) || p.horas_alocadas < 0)) {
+            pendentes.push({ campo: `.horas-auxiliar[data-indice="${i}"]`, texto: `Horas alocadas de ${p.nome}: valor inválido` });
+        }
+    });
+    predecessoras.forEach((p, i) => {
+        if (!Number.isInteger(Number(p.defasagem_dias)) || Math.abs(Number(p.defasagem_dias)) > 365) {
+            pendentes.push({ campo: `.defasagem-dependencia[data-indice="${i}"]`, texto: `Predecessora ${p.codigo}: defasagem de -365 a 365 dias` });
+        }
+    });
+    if (!pendentes.length) return true;
+
+    pendentes.forEach((p) => $(p.campo).addClass("is-invalid"));
+    Swal.fire({
+        icon: "warning",
+        title: "Revise os campos",
+        html: `<ul class="text-left mb-0">${pendentes.map((p) => `<li>${escapar(p.texto)}</li>`).join("")}</ul>`,
+    }).then(() => $(pendentes[0].campo).trigger("focus"));
+    return false;
+}
+
+async function salvar() {
+    if (!validar()) return;
+    const editar = modoAtual === "edit";
+    const $botao = $("#btn_salvar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Salvando...');
+    const resultado = editar
+        ? await api_requisicao("PUT", "/projeto_tarefa/" + encodeURIComponent($("#id").val()), coletar())
+        : await api_requisicao("POST", "/projeto_tarefa/", coletar());
+    $botao.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
+
+    // Erro da API (403, 409 de versão, 422 com a lista): os dados continuam na tela
+    if (!resultado.ok) {
+        avisarErroApi(resultado, "Não foi possível salvar a tarefa");
+        return;
+    }
+    alterado = false;
+    const id = resultado.dados.id;
+    toastr["success"](editar ? "Tarefa atualizada." : `Tarefa ${id} cadastrada.`, "Sucesso");
+    setTimeout(() => (location.href = urlTarefa(id)), 600);
+}
+
+/* ---------------------------------------------------------------- carregar */
+
+function preencher(t) {
+    $("#versao").val(t.versao);
+    $("#titulo").val(t.titulo ?? "");
+    $("#tipo").val(t.tipo === "M" ? "M" : "T");
+    $("#projeto_id").val(t.projeto_id || "");
+    $("#projeto_id_texto").val(vinculo(t.projeto_id, t.nome_projeto) + (t.projeto_ativo === "N" ? " (inativo)" : ""));
+    $("#atividade_id").val(t.atividade_id || "");
+    $("#atividade_id_texto").val(vinculo(t.atividade_id, t.nome_atividade));
+    $("#pai_id").val(t.pai_id || "");
+    $("#pai_id_texto").val(vinculo(t.pai_id, t.titulo_pai));
+    $("#descricao").val(t.descricao ?? "");
+    $("#responsavel_id").val(t.responsavel_id || "");
+    $("#responsavel_id_texto").val(vinculo(t.responsavel_id, t.nome_responsavel));
+    $("#situacao").val(t.situacao);
+    $("#prioridade").val(String(t.prioridade || 2));
+    DATAS.forEach((c) => $("#" + c).val(t[c] ? String(t[c]).slice(0, 10) : ""));
+    $("#horas_previstas").val(formatarNumero(t.horas_previstas));
+    $("#percentual").val(formatarNumero(t.percentual));
+    auxiliares = (t.auxiliares || []).map((p) => ({ ...p, codigo: Number(p.codigo) }));
+    interessados = (t.interessados || []).map((p) => ({ ...p, codigo: Number(p.codigo) }));
+    predecessoras = (t.predecessoras || []).map((d) => ({ ...d, codigo: Number(d.codigo) }));
+    desenharAuxiliares();
+    desenharInteressados();
+    desenharPredecessoras();
+    desenharSucessoras(t.sucessoras);
+    desenharSubtarefas(t);
+
+    const marco = t.tipo === "M" ? '<span class="badge badge-primary"><i class="fas fa-flag mr-1"></i>Marco</span> ' : "";
+    $("#selos_tarefa").html(`${marco}${seloSituacao(t.situacao)} ${seloPrioridade(t.prioridade)} ${selosAlerta(t)}
+        ${t.tipo === "M" ? "" : `<span class="d-inline-block align-middle ml-1" style="width:9rem">${barraPercentual(t.percentual)}</span>`}`);
+}
+
+function desenharSubtarefas(t) {
+    const lista = t.subtarefas || [];
+    const abertas = lista.filter((s) => !["C", "X"].includes(s.situacao)).length;
+    $("#resumo_subtarefas").text(lista.length ? `· ${lista.length - abertas} de ${lista.length} concluídas ou canceladas` : "· nenhuma");
+    if (t.tipo === "M" || Number(t.nivel) >= 3) $("#btnNovaSubtarefa").addClass("d-none");
+    if (!lista.length) {
+        $("#lista_subtarefas").html('<div class="text-muted small">Nenhuma subtarefa.</div>');
+        return;
+    }
+    if (abertas) {
+        $("#secao_subtarefas").addClass("show");
+        $('[href="#secao_subtarefas"]').attr("aria-expanded", "true");
+    }
+    $("#lista_subtarefas").html(`<div class="table-responsive"><table class="table table-sm mb-0"><tbody>${lista.map((s) => `
+        <tr>
+            <td><a href="${urlTarefa(s.codigo)}">${s.tipo === "M" ? "◆ " : ""}${escapar(s.titulo)}</a>${Number(s.qtd_subtarefas) ? ` <span class="text-muted small">(${s.qtd_subtarefas} subtarefas)</span>` : ""}
+                <div class="grid-subtitulo">${escapar(textoValido(s.nome_responsavel) || "Sem responsável")}${s.fim_previsto ? ` · prazo ${dataBr(s.fim_previsto)}` : ""}${s.atrasada === "S" ? ' <span class="badge badge-danger">atrasada</span>' : ""}</div></td>
+            <td class="text-right align-middle" style="width:10rem">${seloSituacao(s.situacao)}</td>
+            <td class="align-middle d-none d-md-table-cell" style="width:9rem">${s.tipo === "M" ? "" : barraPercentual(s.percentual)}</td>
+        </tr>`).join("")}</tbody></table></div>`);
+}
+
+async function carregarLinhaDoTempo() {
+    const r = await api_requisicao("GET", `/projeto_tarefa/${encodeURIComponent($("#id").val())}/linha_do_tempo`);
+    if (!r.ok) {
+        $("#lista_linha_tempo").html('<span class="text-muted">Não foi possível carregar a linha do tempo agora.</span>');
+        return;
+    }
+    const lista = (r.dados && r.dados.data) || [];
+    $("#lista_linha_tempo").html(lista.length
+        ? lista.map((e) => `<div class="border-bottom py-2" style="overflow-wrap:anywhere">${escapar(e.texto)}
+            <div class="grid-subtitulo">${escapar(textoValido(e.nome_usuario) || "Sistema")} · ${dataBr(e.data_hora)}</div></div>`).join("")
+        : '<span class="text-muted">Nenhum evento ainda.</span>');
+}
+
+async function carregar() {
+    const resultado = await api_requisicao("GET", "/projeto_tarefa/" + encodeURIComponent($("#id").val()));
+    if (!resultado.ok || !resultado.dados) {
+        await avisarErroApi(resultado.ok ? { status: 404, mensagem: "Tarefa não encontrada." } : resultado, "Tarefa não disponível");
+        location.href = `${base()}/project/tasks`;
+        return false;
+    }
+    tarefa = resultado.dados;
+    // Alterar: só quem tem direito na tarefa (responsável, auxiliar, quem criou, responsável do projeto ou 1045.06)
+    if (modoAtual === "edit" && !tarefa.pode_alterar) {
+        await Swal.fire({
+            icon: "info",
+            title: "Somente consulta",
+            text: "Você só altera tarefas em que é o responsável, auxiliar ou quem criou, ou dos projetos de que é o responsável. A tarefa será aberta para consulta.",
+        });
+        location.href = urlTarefa(tarefa.id);
+        return false;
+    }
+    preencher(tarefa);
+    return true;
+}
+
+/** Nova tarefa a partir de um atalho: subtarefa (?pai=ID) ou tarefa num projeto (?projeto=ID). */
+async function valoresIniciais() {
+    const pai = Number($("#form-cadastro").data("pai")) || 0;
+    const projeto = Number($("#form-cadastro").data("projeto")) || 0;
+    if (pai) {
+        const r = await api_requisicao("GET", "/projeto_tarefa/" + pai);
+        if (r.ok && r.dados) {
+            $("#pai_id").val(r.dados.id);
+            $("#pai_id_texto").val(vinculo(r.dados.id, r.dados.titulo));
+            await aplicarMae(r.dados.id);
+        }
+    } else if (projeto) {
+        const p = await api_get("/projeto/" + projeto).catch(() => null);
+        if (p && p.id_projeto) {
+            $("#projeto_id").val(p.id_projeto);
+            $("#projeto_id_texto").val(textoProjeto(p));
+        }
+    }
+    desenharAuxiliares();
+    desenharInteressados();
+    desenharPredecessoras();
+}
+
+/** Visualização: "Mais ações" no cabeçalho (situação, subtarefa, ordem e atalhos do projeto). */
+function acoesDaVisualizacao() {
+    $("#acoes_tarefa").html(`<div class="dropdown">
+        <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" data-boundary="window" aria-expanded="false">
+            <i class="fas fa-ellipsis-h mr-1"></i> Mais ações
+        </button>
+        <div class="dropdown-menu dropdown-menu-right menu-acoes-registro">${itensMenuTarefa(tarefa)}</div>
+    </div>`);
+    ligarMenuTarefa({
+        buscar: () => tarefa,
+        aoMudar: () => location.reload(),
+    });
+}
+
+export function iniciarFormulario(modo) {
+    modoAtual = modo;
+    $(async function () {
+        if (modo !== "create") {
+            if (!(await carregar())) return;
+            iniciarHistorico({ tabela: "projeto_tarefa", registroId: $("#id").val() });
+            $("#secao_linha_tempo").one("show.bs.collapse", carregarLinhaDoTempo);
+            if (modo === "view") acoesDaVisualizacao();
+            // Voltar para a listagem de onde veio (Minhas tarefas ou Tarefas dos projetos)
+            if (/\/project\/my_tasks/.test(document.referrer)) $(".btn-voltar").attr("href", `${base()}/project/my_tasks`);
+        } else {
+            await valoresIniciais();
+        }
+        ajustarCampos();
+        if (modo === "view") return;
+
+        $("#form-cadastro").on("click", ".btn-buscar, .campo-busca", function () {
+            const nome = $(this).data("campo");
+            if ($(this).prop("disabled")) return;
+            if (["projeto_id", "atividade_id"].includes(nome) && $("#pai_id").val()) {
+                toastr["info"]("Projeto e atividade vêm da tarefa-mãe. Para mudar, tire a tarefa-mãe.");
+                return;
+            }
+            if (BUSCAS[nome]) BUSCAS[nome]();
+        });
+        $("#form-cadastro").on("click", ".btn-limpar", function () {
+            const nome = $(this).data("campo");
+            definir(nome, "", "");
+            if (nome === "pai_id") ajustarCampos();
+            if (nome === "projeto_id") definir("atividade_id", "", "");
+        });
+        $("#tipo").on("change", ajustarCampos);
+        $("#btnIncluirAuxiliar").on("click", () => incluirPessoa("auxiliares", "Auxiliar da tarefa"));
+        $("#btnIncluirInteressado").on("click", () => incluirPessoa("interessados", "Interessado na tarefa"));
+        $("#btnIncluirPredecessora").on("click", incluirPredecessora);
+        $("#form-cadastro").on("click", ".remover-pessoa", function () {
+            const lista = $(this).data("lista") === "auxiliares" ? auxiliares : interessados;
+            lista.splice(Number($(this).data("indice")), 1);
+            marcarAlterado();
+            desenharAuxiliares();
+            desenharInteressados();
+        });
+        $("#form-cadastro").on("change", ".horas-auxiliar", function () {
+            const v = lerNumero($(this).val());
+            auxiliares[Number($(this).data("indice"))].horas_alocadas = v;
+            if (v !== null && Number.isFinite(v)) $(this).val(formatarNumero(v));
+        });
+        $("#form-cadastro").on("click", ".remover-predecessora", function () {
+            predecessoras.splice(Number($(this).data("indice")), 1);
+            marcarAlterado();
+            desenharPredecessoras();
+        });
+        $("#form-cadastro").on("change", ".tipo-dependencia", function () {
+            predecessoras[Number($(this).data("indice"))].tipo = $(this).val();
+        });
+        $("#form-cadastro").on("change", ".defasagem-dependencia", function () {
+            predecessoras[Number($(this).data("indice"))].defasagem_dias = Number($(this).val()) || 0;
+        });
+        $("#horas_previstas, #percentual").on("blur", function () {
+            const v = lerNumero($(this).val());
+            if (v !== null && Number.isFinite(v)) $(this).val(formatarNumero(v));
+        });
+        // Concluída: fim real hoje e 100% (a API faz o mesmo); em andamento: início real hoje
+        $("#situacao").on("change", function () {
+            const s = $(this).val();
+            if (s === "E" && !$("#inicio_real").val()) $("#inicio_real").val(hojeIso());
+            if (s === "C") {
+                if (!$("#fim_real").val()) $("#fim_real").val(hojeIso());
+                if (!$("#inicio_real").val()) $("#inicio_real").val($("#fim_real").val());
+                if (!$("#percentual").prop("disabled")) $("#percentual").val("100");
+            }
+        });
+
+        $("#btn_salvar").on("click", salvar);
+        $("#form-cadastro").on("keydown", "input:not(.campo-busca)", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                salvar();
+            }
+        });
+        $("#form-cadastro").on("input change", "input, select, textarea", marcarAlterado);
+        window.addEventListener("beforeunload", (e) => {
+            if (!alterado) return;
+            e.preventDefault();
+            e.returnValue = "";
+        });
+        $("#titulo").trigger("focus");
+    });
+}

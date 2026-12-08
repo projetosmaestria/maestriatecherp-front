@@ -2284,6 +2284,32 @@
 				</a>
 			</li>
 
+			<!-- Tarefas (1045): minhas e as dos projetos de que participo -->
+			<?php $menu_open = $controller == "\App\Controllers\Project\Tasks"; ?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-tasks"></i>
+					<p>
+						Tarefas
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1045.01') ?> href="<?= base_url('project/my_tasks') ?>" class="nav-link <?= $menu_open && service('router')->methodName() == 'minhas' ? 'active' : '' ?>">
+							<i class="fas fa-user-check nav-icon"></i>
+							<p>Minhas tarefas</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1045.01') ?> href="<?= base_url('project/tasks') ?>" class="nav-link <?= $menu_open && service('router')->methodName() != 'minhas' ? 'active' : '' ?>">
+							<i class="fas fa-stream nav-icon"></i>
+							<p>Tarefas dos projetos</p>
+						</a>
+					</li>
+				</ul>
+			</li>
+
 			<!-- Cadastros -->
 			<?php $menu_open = in_array($controller, [
 				"\App\Controllers\General\Collaborators",

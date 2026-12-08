@@ -59,6 +59,7 @@ class UserLog extends BaseController
         'centro_custo' => ['nome' => 'Centros de custo', 'tela' => 'financial/costs_center/view/'],
         'projeto' => ['nome' => 'Projetos', 'tela' => 'financial/projects/view/'],
         'projeto_atividades' => ['nome' => 'Atividades do projeto', 'tela' => 'financial/project_activities/view/'],
+        'projeto_tarefa' => ['nome' => 'Tarefas de projeto', 'tela' => 'project/tasks/view/'],
         'indice_financeiro' => ['nome' => 'Índices financeiros', 'tela' => 'financial/financial_indexes/view/'],
         'despesas_viagem' => ['nome' => 'Despesas de viagem', 'tela' => 'financial/travel_expenses/view/'],
         'feriado' => ['nome' => 'Feriados', 'tela' => 'financial/holidays/view/'],

@@ -661,7 +661,45 @@ if (!function_exists('permissoes_grupos')) {
                 ],
             ],
             // Financeiro > Cadastros > Projetos (obras) (o desktop não tem permissão para o cadastro de projetos)
-            '1023' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 1023 - Projetos (obras)', 'objeto' => 'projetos (obras)'],
+            '1023' => [
+                'caminho' => 'Aba Financeiro &gt; Cadastros &gt; 1023 - Projetos (obras)',
+                'objeto' => 'projetos (obras)',
+                'funcoes' => [
+                    '06' => ['criar e usar modelos de projeto', 'Modelos de projeto'],
+                    '07' => ['gravar a linha de base do cronograma do projeto', 'Linha de base'],
+                    '08' => ['liberar o portal do cliente do projeto', 'Portal do cliente'],
+                ],
+            ],
+            // Gerenciamento de Projeto > Cadastro: tarefas, apontamento de horas e equipe (criadas pelo SAX Web)
+            '1045' => [
+                'caminho' => 'Aba Gerenciamento de Projeto &gt; Cadastro &gt; 1045 - Tarefas de projeto',
+                'objeto' => 'tarefas de projeto',
+                'funcoes' => [
+                    '05' => ['emitir relatórios e exportar as tarefas de projeto', 'Relatórios'],
+                    '06' => ['alterar tarefas em que não é responsável, auxiliar nem quem criou', 'Alterar tarefas de outros'],
+                    '07' => ['ver as tarefas de todos os projetos, mesmo sem participar deles', 'Ver todos os projetos'],
+                ],
+            ],
+            '1046' => [
+                'caminho' => 'Aba Gerenciamento de Projeto &gt; Cadastro &gt; 1046 - Apontamento de horas',
+                'objeto' => 'o apontamento de horas',
+                'funcoes' => [
+                    '01' => ['lançar as próprias horas nas tarefas', 'Lançar as próprias'],
+                    '02' => ['lançar horas para outros colaboradores', 'Lançar para outros'],
+                    '03' => ['aprovar ou rejeitar as horas lançadas', 'Aprovar'],
+                    '04' => ['ver o custo das horas', 'Ver custo'],
+                    '05' => ['reabrir um período de apontamento fechado', 'Reabrir período'],
+                    '06' => ['emitir relatórios e exportar as horas', 'Relatórios'],
+                ],
+            ],
+            '1047' => [
+                'caminho' => 'Aba Gerenciamento de Projeto &gt; Cadastro &gt; 1047 - Custo e capacidade da equipe',
+                'objeto' => 'o custo e a capacidade da equipe',
+                'funcoes' => [
+                    '01' => ['consultar o custo por hora e a capacidade da equipe', 'Consultar'],
+                    '02' => ['alterar o custo por hora e a capacidade da equipe', 'Alterar'],
+                ],
+            ],
             // Financeiro > Cadastros > Atividades do projeto (o desktop não confere permissão na tela de atividades)
             '1033' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 1033 - Atividades do projeto', 'objeto' => 'atividades do projeto'],
             // Financeiro > Cadastros > Índice financeiro (desktop: .01 Acessar, .02 Novo, .03 Alterar, .04 Excluir, .05 Relatórios)

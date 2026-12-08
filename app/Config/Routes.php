@@ -1234,6 +1234,14 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('project_activities/edit/(:num)', '\App\Controllers\Financial\ProjectActivities::edit/$1');
         $routes->get('project_activities/view/(:num)', '\App\Controllers\Financial\ProjectActivities::view/$1');
         $routes->get('project_activities/exportar/(:alpha)', '\App\Controllers\Financial\ProjectActivities::exportar/$1');
+
+        // Projetos > Tarefas (1045): todas as tarefas dos projetos de que o usuário participa e Minhas tarefas
+        $routes->get('tasks', 'Tasks::index');
+        $routes->get('my_tasks', 'Tasks::minhas');
+        $routes->get('tasks/create', 'Tasks::create');
+        $routes->get('tasks/edit/(:num)', 'Tasks::edit/$1');
+        $routes->get('tasks/view/(:num)', 'Tasks::view/$1');
+        $routes->get('tasks/exportar/(:alpha)', 'Tasks::exportar/$1');
     });
 
     $routes->group('crm', ["namespace" => "App\Controllers\Crm"], function($routes) {
