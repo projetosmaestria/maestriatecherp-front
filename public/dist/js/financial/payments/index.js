@@ -54,7 +54,7 @@ const dataBr = (d) => (d ? d.split("-").reverse().join("/") : "");
 function descreverFiltros(total, lista) {
     totalFiltrado = total;
     const f = lerFiltros();
-    const partes = [{ pendentes: "a pagar", pagos: "pagos", todos: "a pagar e pagos" }[f.situacao] || "a pagar"];
+    const partes = [{ pendentes: "a pagar", pagos: "pagos", perdidos: "perdidos", todos: "a pagar, pagos e perdidos" }[f.situacao] || "a pagar"];
     if (f.aprovado) partes.push(f.aprovado === "S" ? "aprovados" : "aguardando aprovação");
     if (f.filial) partes.push($("#filtro_filial option:selected").text());
     if (f.data_inicial || f.data_final) partes.push("vencimento " + [dataBr(f.data_inicial), dataBr(f.data_final)].filter(Boolean).join(" a "));

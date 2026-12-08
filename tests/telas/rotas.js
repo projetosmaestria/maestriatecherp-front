@@ -225,6 +225,7 @@ const ROTAS = [
 
   // ---- Módulo 4 · Contábil e Escrita ----
   { rota: 'accounting/accounting_plan', modulo: 4, nome: 'Plano contábil' },
+  { rota: 'accounting/referential_plan', modulo: 4, nome: 'Plano contábil Receita Federal' },
   { rota: 'accounting/competences', modulo: 4, nome: 'Competências' },
   { rota: 'accounting/lots', modulo: 4, nome: 'Lote de lançamentos' },
   { rota: 'realty/dimob', modulo: 8, nome: 'Consulta Dimob' },

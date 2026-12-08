@@ -51,7 +51,7 @@ function linhasAprovacao(t) {
 const linha = (rotulo, valor) => (valor ? `<div class="pd-linha"><span>${rotulo}</span><span>${valor}</span></div>` : "");
 const textoValido = (t) => (/[\p{L}\p{N}]/u.test(String(t ?? "")) ? String(t).trim() : "");
 const digitos = (t) => String(t || "").replace(/\D/g, "");
-const SITUACOES = { pago: ["Pago", "success"], vencido: ["Vencido", "danger"], aberto: ["A vencer", "warning"], agrupado: ["Agrupado", "secondary"] };
+const SITUACOES = { pago: ["Pago", "success"], vencido: ["Vencido", "danger"], aberto: ["A vencer", "warning"], agrupado: ["Agrupado", "secondary"], perdido: ["Perdido", "dark"] };
 
 export function desenharResumo(t) {
     lembrar({ codigo: t.codigo, documento: t.documento, valor_pago: t.valor_pago, aprovado: t.aprovado, nota: t.nota, cad_nf: t.nota ? t.nota.codigo : null, alcada: t.alcada });

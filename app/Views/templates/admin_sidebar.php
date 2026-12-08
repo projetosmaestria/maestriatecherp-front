@@ -2463,7 +2463,7 @@
 					['Centros de custo', 'fa-project-diagram', 'financial/costs_center', '146.01', '\App\Controllers\Financial\Costs_center'],
 					['Transações', 'fa-exchange-alt', 'general/transactions', '035.01', '\App\Controllers\General\Transactions'],
 					['Séries', 'fa-hashtag', 'general/series', '037.01', '\App\Controllers\General\Series'],
-					['Plano contábil Receita Federal', 'fa-list-ol'],
+					['Plano contábil Receita Federal', 'fa-list-ol', 'accounting/referential_plan', '064.01', '\App\Controllers\Accounting\Referential_plan'],
 				]],
 				['Inventário', 'fa-boxes', [
 					['Inventários', 'fa-clipboard-list'],
