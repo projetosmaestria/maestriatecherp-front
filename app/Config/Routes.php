@@ -916,6 +916,13 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('travel_expenses/view/(:num)', 'Travel_expenses::view/$1');
         $routes->get('travel_expenses/exportar/(:alpha)', 'Travel_expenses::exportar/$1');
 
+        // Financeiro > Pagamentos > Solicitação de viagem
+        $routes->get('travel_requests', 'Travel_requests::index');
+        $routes->get('travel_requests/create', 'Travel_requests::create');
+        $routes->get('travel_requests/edit/(:num)', 'Travel_requests::edit/$1');
+        $routes->get('travel_requests/view/(:num)', 'Travel_requests::view/$1');
+        $routes->get('travel_requests/exportar/(:alpha)', 'Travel_requests::exportar/$1');
+
         // Financeiro > Cadastros > Feriados
         $routes->get('holidays', 'Holidays::index');
         $routes->get('holidays/create', 'Holidays::create');
@@ -1208,6 +1215,14 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('loading_forecast/exportar/carregamento/xlsx', 'LoadingForecast::planilhaCarregamento');
         $routes->get('loading_forecast/exportar/(:alpha)', 'LoadingForecast::exportar/$1');
         $routes->get('loading_forecast/checklist', 'LoadingForecast::checklist');
+        // PPCP > Retrabalhos (1048; API /retrabalho): listagem, cadastro, análise, exportação e leitura da planilha para importar
+        $routes->get('reworks', 'Reworks::index');
+        $routes->get('reworks/create', 'Reworks::create');
+        $routes->get('reworks/edit/(:num)', 'Reworks::edit/$1');
+        $routes->get('reworks/view/(:num)', 'Reworks::view/$1');
+        $routes->get('reworks/analysis', 'Reworks::analysis');
+        $routes->get('reworks/exportar/(:alpha)', 'Reworks::exportar/$1');
+        $routes->post('reworks/importar/ler', 'Reworks::lerPlanilha');
         $routes->get('production_orders/etiquetas/(:num)', 'ProductionOrders::etiquetas/$1');
         // PPCP > Operações/Apontamentos (visões Lista e Kanban)
         $routes->get('operations_panel', 'OperationsPanel::index');

@@ -241,6 +241,17 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Tabelas de preço &gt; 396 - Tabela Preços do Funcionario',
                 'funcoes' => ['01' => ['liberar tabelas de preço ao colaborador', 'Acessar']],
             ],
+            // Financeiro > Pagamentos > Solicitação de viagem (SolicitacaoViagem.pas do desktop)
+            '201' => [
+                'caminho' => 'Aba Financeiro &gt; Pagamentos &gt; 201 - Solicitação de Viagem',
+                'objeto' => 'solicitações de viagem',
+                'funcoes' => [
+                    '01' => ['aprovar, rejeitar ou estornar solicitações de viagem', 'Aprova'],
+                    '02' => ['solicitar viagem para outros colaboradores', 'Solicita para outros'],
+                    '03' => ['escolher o veículo da viagem', 'Específica Veículo'],
+                    '04' => ['cadastrar, alterar ou excluir solicitações de viagem', 'Solicita Viagem'],
+                ],
+            ],
             '202' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Funcionários &gt; 202 - Histórico',
                 'funcoes' => [
@@ -546,6 +557,20 @@ if (!function_exists('permissoes_grupos')) {
                     '01' => ['consultar a previsão de carregamento', 'Consultar'],
                     '02' => ['gerar o checklist de carregamento', 'Checklist de carregamento'],
                     '03' => ['exportar a previsão de carregamento', 'Relatórios'],
+                ],
+            ],
+            // PPCP > Retrabalhos (registro, custos pela OP de retrabalho, análise e importação da planilha)
+            '1048' => [
+                'caminho' => 'Aba PPCP &gt; Producao &gt; 1048 - Retrabalhos',
+                'objeto' => 'os retrabalhos',
+                'funcoes' => [
+                    '01' => ['consultar os retrabalhos', 'Consultar'],
+                    '02' => ['registrar retrabalhos e cadastrar classificações', 'Novo'],
+                    '03' => ['alterar retrabalhos, a situação, as fotos e as classificações', 'Alterar'],
+                    '04' => ['excluir retrabalhos e classificações', 'Excluir'],
+                    '05' => ['exportar os retrabalhos e abrir a análise', 'Relatórios'],
+                    '06' => ['gerar a OP de retrabalho', 'Gerar OP de retrabalho'],
+                    '07' => ['importar a planilha de retrabalhos', 'Importar planilha'],
                 ],
             ],
             '087' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Legislações &gt; Federais &gt; 087 - Classificações fiscais', 'objeto' => 'classificações fiscais'],
