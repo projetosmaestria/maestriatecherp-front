@@ -4,6 +4,7 @@ import { formatarValor, prioridadeColuna } from "../../../helpers/colunas_grid.j
 import { botaoMaisAcoes, escapar } from "../../../helpers/acoes_registro.js";
 import { corParaHex, corDoTexto } from "../../../general/status/utils/cores.js";
 import { itensMenu } from "../../../financial/projects/utils/acoes.js";
+import { SAUDE, seloSaude, percentualComBarra, diasComSinal } from "../../projeto_saude.js";
 
 /*
  * Grid do Resumo dos projetos (GET /projeto/resumo_projetos), com as colunas escolhidas pelo usuário
@@ -42,12 +43,52 @@ const DESENHOS = {
     },
     situacao: (r) => (r.ativo === "N" ? '<span class="badge badge-secondary">Inativo</span>' : '<span class="badge badge-success">Ativo</span>'),
 };
+// Colunas da etapa 6 (portfólio), pela chave da coluna: o `dado` do catálogo (ou col_<chave>)
+const val = (r, c, chave = c.coluna) => {
+    const k = chave === c.coluna ? c.dado : `col_${chave}`;
+    return r[k] !== undefined ? r[k] : r[chave];
+};
+const dataBr = (v) => (v && !String(v).startsWith("0000") ? String(v).slice(0, 10).split("-").reverse().join("/") : "");
+const COLUNAS_SAUDE = {
+    saude: (r, c) => {
+        // A API devolve o código em `saude` (o `dado` da coluna é o rótulo, saude_nome) e o motivo em saude_motivo
+        const s = [r.saude, r.col_saude, val(r, c)].find((x) => SAUDE[x]);
+        if (!s) return vazio;
+        return seloSaude(s, r.saude_motivo || r.col_saude_motivo || "");
+    },
+    saude_motivo: (r, c) => (textoValido(val(r, c)) ? `<span class="saude-motivo">${escapar(val(r, c))}</span>` : vazio),
+    fisico: (r, c) => percentualComBarra(val(r, c)) || vazio,
+    financeiro: (r, c) => percentualComBarra(val(r, c), true) || vazio,
+    proximo_marco: (r, c) => {
+        const titulo = val(r, c);
+        const data = dataBr(val(r, c, "proximo_marco_data"));
+        if (!textoValido(titulo) && !data) return vazio;
+        return `${textoValido(titulo) ? `<div>${escapar(titulo)}</div>` : ""}${data ? `<div class="grid-subtitulo">${data}</div>` : ""}`;
+    },
+    proximo_marco_data: (r, c) => dataBr(val(r, c)) || vazio,
+    horas_mes: (r, c) => {
+        const v = val(r, c);
+        return v === null || v === undefined || v === "" ? vazio : `<span class="grid-numero">${Number(v).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} h</span>`;
+    },
+    tarefas_vencidas: (r, c) => contagem(val(r, c)),
+    marcos_vencidos: (r, c) => contagem(val(r, c)),
+    desvio_base: (r, c) => diasComSinal(val(r, c)) || vazio,
+};
+function contagem(v) {
+    if (v === null || v === undefined || v === "") return vazio;
+    const n = Number(v) || 0;
+    return `<span class="grid-numero${n ? " text-danger font-weight-bold" : ""}">${n.toLocaleString("pt-BR")}</span>`;
+}
+const DIREITA_SAUDE = new Set(["fisico", "financeiro", "horas_mes", "tarefas_vencidas", "marcos_vencidos", "desvio_base"]);
+
 // Colunas principais são as últimas a ir para o "+"; as demais seguem a ordem escolhida (prioridadeColuna)
-const PRIORIDADE = { projeto: 1, saldo: 4, status: 5, codigo: 6 };
+const PRIORIDADE = { projeto: 1, saude: 3, saldo: 4, status: 5, codigo: 6 };
 const DIREITA = new Set(["moeda", "quantidade", "numero"]);
+const aDireita = (c) => (DIREITA.has(c.tipo) || DIREITA_SAUDE.has(c.coluna)) && c.coluna !== "codigo";
 
 function desenharCelula(c, r) {
     if (c.coluna === "codigo") return `<span class="grid-numero">${escapar(r.codigo)}</span>`;
+    if (COLUNAS_SAUDE[c.coluna]) return COLUNAS_SAUDE[c.coluna](r, c);
     if (DESENHOS[c.tipo]) return DESENHOS[c.tipo](r);
     const valor = r[c.dado];
     if (c.tipo === "data" && (!valor || String(valor).startsWith("0000"))) return vazio;
@@ -66,7 +107,7 @@ function colunaAcoes(r) {
 }
 
 function htmlTabela(colunas) {
-    const alinhar = (c) => (DIREITA.has(c.tipo) && c.coluna !== "codigo" ? ' class="text-right"' : "");
+    const alinhar = (c) => (aDireita(c) ? ' class="text-right"' : "");
     return `
         <table id="datatable-resumo-projetos" class="table grid-padrao">
             <thead>
@@ -81,7 +122,7 @@ function htmlTabela(colunas) {
 
 /** Linha de totais (todos os projetos filtrados): soma das colunas numéricas que a API totaliza. */
 function desenharTotais(colunas, totais) {
-    const primeira = colunas.find((c) => !DIREITA.has(c.tipo) || c.coluna === "codigo") || colunas[0];
+    const primeira = colunas.find((c) => !aDireita(c)) || colunas[0];
     colunas.forEach((c) => {
         const $th = $(`#datatable-resumo-projetos tfoot th[data-total="${c.dado}"]`);
         if (c === primeira) return $th.html(`Total <span class="grid-subtitulo">(${Number(totais.projetos || 0).toLocaleString("pt-BR")})</span>`);
@@ -119,7 +160,7 @@ export function criarListagem({ getFiltros, aoCarregar, colunas }) {
                 targets: i + 1,
                 orderable: !!c.ordem,
                 responsivePriority: prioridadeColuna(PRIORIDADE, c, i),
-                className: DIREITA.has(c.tipo) && c.coluna !== "codigo" ? "text-right text-nowrap" : ["data", "prazo"].includes(c.tipo) ? "text-nowrap" : "",
+                className: aDireita(c) ? "text-right text-nowrap" : ["data", "prazo"].includes(c.tipo) || c.coluna === "saude" ? "text-nowrap" : "",
             })),
             { targets: ultima, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },
         ],
@@ -130,6 +171,8 @@ export function criarListagem({ getFiltros, aoCarregar, colunas }) {
                 offset: data.start,
                 limit: data.length,
                 ordem: JSON.stringify([{ campo: ordenacao[ordem.column] || "codigo", ordem: ordem.dir }]),
+                // A API só calcula as colunas de andamento pedidas (saúde, físico, marcos...)
+                colunas: colunas.map((c) => c.coluna).join(","),
             });
             Object.entries(getFiltros()).forEach(([k, v]) => { if (v !== "" && v !== null && v !== undefined) params.set(k, v); });
 

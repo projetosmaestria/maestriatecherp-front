@@ -219,9 +219,9 @@ function desenharHoras(r) {
     const custo = !!r.ver_custo;
     const cadeado = r.bloqueio_custo ? `<button type="button" class="ti-kpi-bloqueado" data-aviso="${escapar(r.bloqueio_custo.mensagem)}"><i class="fas fa-lock" aria-hidden="true"></i></button>` : "";
     const valor = (x) => (custo ? `${moeda(x.custo)}${Number(x.horas_sem_custo) ? sub(`${h(x.horas_sem_custo)} sem custo/hora`) : ""}` : cadeado);
-    if (!(r.pessoas || []).length) return '<p class="ti-vazio">Nenhuma hora apontada neste projeto (com o período escolhido).</p>';
+    if (!(r.pessoas || []).length && !(Array.isArray(r.por_tarefa) && r.por_tarefa.length)) return '<p class="ti-vazio">Nenhuma hora apontada neste projeto (com o período escolhido).</p>';
     const pessoas = tabela([["Colaborador"], ["Horas", 1], ["Aprovadas", 1], ["Faturáveis", 1], ["Custo", 1], ["Último lançamento"]],
-        r.pessoas.map((p) => `<tr>
+        (r.pessoas || []).map((p) => `<tr>
             ${td("Colaborador", escapar(p.nome || `Cód. ${p.codigo}`))}
             ${td("Horas", h(p.horas), "ti-num")}
             ${td("Aprovadas", h(p.aprovadas), "ti-num")}
@@ -239,8 +239,29 @@ function desenharHoras(r) {
                 ${td("Custo", valor(a), "ti-num")}
             </tr>`;
         }));
+    // Previsto × apontado por tarefa principal (etapa 6, decisão 9): as horas das subtarefas somam na tarefa raiz
+    const porTarefa = Array.isArray(r.por_tarefa) ? r.por_tarefa : null;
+    const campo = (t, ...nomes) => { const k = nomes.find((n) => !vazio(t[n])); return k ? t[k] : null; };
+    const principais = !porTarefa ? "" : !porTarefa.length ? '<p class="ti-vazio">Nenhuma tarefa com horas previstas ou apontadas.</p>'
+        : tabela([["Tarefa principal"], ["Previstas", 1], ["Apontadas", 1], ["Previsto × apontado"], ["Custo", 1]], porTarefa.map((t) => {
+            const id = campo(t, "id", "tarefa_id", "codigo");
+            const titulo = campo(t, "titulo", "nome", "descricao") || (vazio(id) ? "Tarefa" : `Tarefa ${id}`);
+            const previstas = Number(campo(t, "previstas", "horas_previstas")) || 0;
+            const apontadas = Number(campo(t, "apontadas", "horas_apontadas", "horas")) || 0;
+            const perc = previstas ? (apontadas / previstas) * 100 : null;
+            const excedeu = previstas && apontadas > previstas;
+            return `<tr>
+                ${td("Tarefa principal", vazio(id) ? escapar(titulo) : `<a href="${base()}/project/tasks/view/${encodeURIComponent(id)}">${escapar(titulo)}</a>`)}
+                ${td("Previstas", previstas ? h(previstas) : "—", "ti-num")}
+                ${td("Apontadas", `<span class="${excedeu ? "ti-atraso" : ""}">${h(apontadas)}</span>`, "ti-num")}
+                ${td("Previsto × apontado", perc === null ? '<span class="ti-sub">sem horas previstas</span>'
+                    : `<div class="ti-progresso${excedeu ? " pp-tempo-atrasado" : ""}" title="${pct(perc)}"><span style="width:${Math.min(100, perc)}%"></span></div>${sub(`${pct(perc)}${excedeu ? ` · ${h(apontadas - previstas)} acima` : ""}`)}`)}
+                ${td("Custo", custo ? moeda(campo(t, "custo")) : cadeado, "ti-num")}
+            </tr>`;
+        }));
     return `${r.bloqueio_custo ? '<p class="ti-sub mb-2"><i class="fas fa-lock mr-1" aria-hidden="true"></i>Custo das horas: sem permissão para ver (Ver custo, 1046.04).</p>' : ""}
-        <h3 class="pp-subtitulo">Por pessoa</h3>${pessoas}
+        <h3 class="pp-subtitulo">Por pessoa</h3>${(r.pessoas || []).length ? pessoas : '<p class="ti-vazio">Nenhuma hora apontada (com o período escolhido).</p>'}
+        ${porTarefa ? `<h3 class="pp-subtitulo mt-3">Por tarefa principal <small>· previstas × apontadas, com as subtarefas</small></h3>${principais}` : ""}
         <h3 class="pp-subtitulo mt-3">Por atividade e tarefa</h3>${onde}`;
 }
 
