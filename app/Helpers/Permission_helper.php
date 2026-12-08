@@ -743,6 +743,18 @@ if (!function_exists('permissoes_grupos')) {
                 'funcoes' => ['01' => ['acessar o cadastro de índices financeiros', 'Acessar']],
             ],
             // Financeiro > Cadastros > Despesas de viagem (desktop: só .01 Cadastra, .02 Altera, .03 Exclui; a consulta é livre)
+            // Holerites > Vencimentos/descontos; na web também vale para o cadastro de sistemas de folha (o desktop não confere permissão nele)
+            '139' => [
+                'caminho' => 'Aba Financeiro &gt; Pagamentos &gt; Holerites &gt; 139 - Vencimentos/descontos',
+                'objeto' => 'sistemas de folha e vencimentos/descontos',
+                'funcoes' => [
+                    '01' => ['consultar os vencimentos/descontos', 'Consultar'],
+                    '02' => ['cadastrar sistemas de folha e vencimentos/descontos', 'Novo'],
+                    '03' => ['alterar sistemas de folha e vencimentos/descontos', 'Alterar'],
+                    '04' => ['excluir sistemas de folha e vencimentos/descontos', 'Excluir'],
+                    '05' => ['emitir os relatórios de vencimentos/descontos', 'Relatórios'],
+                ],
+            ],
             '200' => [
                 'caminho' => 'Aba Financeiro &gt; Cadastros &gt; 200 - Despesas de Viagem',
                 'objeto' => 'despesas de viagem',

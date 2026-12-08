@@ -68,6 +68,7 @@ class UserLog extends BaseController
         'projeto_linha_base' => ['nome' => 'Linha de base do projeto', 'tela' => 'project/schedule?projeto='],
         'indice_financeiro' => ['nome' => 'Índices financeiros', 'tela' => 'financial/financial_indexes/view/'],
         'despesas_viagem' => ['nome' => 'Despesas de viagem', 'tela' => 'financial/travel_expenses/view/'],
+        'sistema_folha' => ['nome' => 'Sistemas de folha', 'tela' => 'financial/payroll_systems/view/'],
         'feriado' => ['nome' => 'Feriados', 'tela' => 'financial/holidays/view/'],
         'cotacao_sucata' => ['nome' => 'Cotações de sucata', 'tela' => 'financial/scrap_quotes/view/'],
         'ct_cartao_bandeira' => ['nome' => 'Bandeiras de cartão', 'tela' => 'financial/card_brands/view/'],
