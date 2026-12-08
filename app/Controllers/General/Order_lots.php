@@ -155,12 +155,14 @@ class Order_lots extends BaseController
             if ($valores) $colunas[] = ['titulo' => 'Total', 'largura' => '15%', 'classe' => 'num'];
             $linhas = array_map(fn($r) => array_merge([$r->codigo, (string) $r->descricao, $qtd($r->quantidade)], $valores ? [$moeda($r->total)] : []), $dados->linhas);
         } else {
+            // Por pedido: em ordem de região e sub-região (a API já ordena), com a sub-região na linha do cliente
             $colunas = [['titulo' => 'Pedido', 'largura' => '8%', 'classe' => 'num'], ['titulo' => 'Data', 'largura' => '9%'], ['titulo' => 'Cliente', 'largura' => '34%'],
                 ['titulo' => 'UF', 'largura' => '5%'], ['titulo' => 'Situação', 'largura' => '12%'], ['titulo' => 'Nota', 'largura' => '8%'], ['titulo' => 'Peso', 'largura' => '10%', 'classe' => 'num']];
             if ($valores) $colunas[] = ['titulo' => 'Total', 'largura' => '14%', 'classe' => 'num'];
             $linhas = [];
             foreach ($dados->linhas as $p) {
-                $sub = $itens ? implode(' · ', array_map(fn($i) => $i->codigo . ' ' . $i->descricao . ' (' . $qtd($i->quantidade) . ' ' . $i->unidade . ')', $p->itens)) : '';
+                $regiao = implode(' > ', array_filter([(string) ($p->texto_regiao ?? ''), (string) ($p->texto_subregiao ?? '')]));
+                $sub = implode(' · ', array_filter([$regiao, $itens ? implode(' · ', array_map(fn($i) => $i->codigo . ' ' . $i->descricao . ' (' . $qtd($i->quantidade) . ' ' . $i->unidade . ')', $p->itens)) : '']));
                 $linhas[] = array_merge([$p->codigo, $p->data ? date('d/m/Y', strtotime($p->data)) : '', $sub !== '' ? ['texto' => (string) $p->cliente, 'sub' => $sub] : (string) $p->cliente,
                     $p->uf, $p->texto_situacao, $p->nota, $peso($p->peso)], $valores ? [$moeda($p->total)] : []);
             }
@@ -211,10 +213,12 @@ class Order_lots extends BaseController
                 'R$ ' . number_format((float) $r->total, 2, ',', '.')], array_slice($dados->data, 0, 1000));
             return $exportacao->pdf($arquivo, 'Lotes de pedidos', $colunas, $linhas, $descricao, 'landscape');
         }
-        $linhas = [['Lote', 'Descrição', 'Situação', 'Cadastro', 'Fechamento', 'Entregador', 'Motorista', 'Responsável', 'Veículo', 'Pedidos', 'Total', 'Peso líquido']];
+        $linhas = [['Lote', 'Descrição', 'Situação', 'Cadastro', 'Fechamento', 'Entregador', 'Motorista', 'Responsável', 'Veículo', 'Pedidos', 'Total', 'Peso líquido',
+            'Regiões', 'Sub-regiões', 'Formado com (região)']];
         foreach ($dados->data as $r) {
             $linhas[] = [$r->codigo, (string) $r->descricao, $r->texto_situacao, $data($r->cadastro), $data($r->fechamento), $r->texto_entregador, $r->texto_motorista,
-                $r->texto_responsavel, $r->texto_veiculo, $r->qtd_pedidos, (float) $r->total, (float) $r->peso];
+                $r->texto_responsavel, $r->texto_veiculo, $r->qtd_pedidos, (float) $r->total, (float) $r->peso,
+                (string) ($r->texto_regioes ?? ''), (string) ($r->texto_subregioes ?? ''), (string) ($r->texto_filtro_regiao ?? '')];
         }
         return $formato === 'csv' ? $exportacao->csv($arquivo, $linhas) : $exportacao->xlsx($arquivo, 'Lotes de pedidos', $linhas, $descricao, [], 'D2');
     }
