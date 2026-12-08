@@ -1583,6 +1583,7 @@
 				"\App\Controllers\Financial\Financial_indexes",
 				"\App\Controllers\Financial\Travel_expenses",
 				"\App\Controllers\Financial\Payroll_systems",
+				"\App\Controllers\Financial\Payroll_items",
 				"\App\Controllers\Financial\Holidays",
 				"\App\Controllers\Financial\Scrap_quotes",
 				"\App\Controllers\Financial\Card_brands"
@@ -1691,6 +1692,12 @@
 						<a href="<?= base_url('financial/payroll_systems') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payroll_systems") ? 'active' : '' ?>">
 							<i class="fas fa-file-invoice-dollar nav-icon"></i>
 							<p>Sistemas de folha</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('139.01') ?> href="<?= base_url('financial/payroll_items') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payroll_items") ? 'active' : '' ?>">
+							<i class="fas fa-list-ol nav-icon"></i>
+							<p>Vencimentos/descontos</p>
 						</a>
 					</li>
 					<li class="nav-item">
