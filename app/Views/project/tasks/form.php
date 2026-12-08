@@ -178,6 +178,34 @@ $numero = function (string $campo, string $rotulo, string $placeholder) use ($bl
                 </div>
             </div>
 
+            <?php // Portal do cliente (etapa 7a): o que o cliente vê pelo link do Painel do projeto e o pedido de aprovação ?>
+            <div class="card" id="card_portal_cliente">
+                <div class="card-header"><h2 class="card-title">Portal do cliente</h2></div>
+                <div class="card-body pb-1">
+                    <div class="row">
+                        <div class="col-12 col-md-6">
+                            <div class="form-group">
+                                <div class="custom-control custom-switch">
+                                    <input type="checkbox" class="custom-control-input" id="visivel_cliente" name="visivel_cliente" <?= $bloqueio ?>>
+                                    <label class="custom-control-label" for="visivel_cliente">Visível ao cliente</label>
+                                </div>
+                                <div class="ajuda">A tarefa aparece no portal do cliente (título, situação, datas e andamento; a descrição, as horas e os valores nunca aparecem).</div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6" id="grupo_pede_aprovacao">
+                            <div class="form-group">
+                                <div class="custom-control custom-switch">
+                                    <input type="checkbox" class="custom-control-input" id="pede_aprovacao" name="pede_aprovacao" <?= $bloqueio ?>>
+                                    <label class="custom-control-label" for="pede_aprovacao">Pede aprovação do cliente</label>
+                                </div>
+                                <div class="ajuda">Quando a tarefa estiver "Em revisão", o cliente aprova ou pede ajuste pelo portal (o pedido de ajuste volta a tarefa para "Em andamento"). Exige "Visível ao cliente".</div>
+                                <div class="small mt-1" id="situacao_aprovacao"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div class="card">
                 <div class="card-header"><h2 class="card-title">Dependências</h2></div>
                 <div class="card-body pb-1">
@@ -219,6 +247,10 @@ $numero = function (string $campo, string $rotulo, string $placeholder) use ($bl
                                 <button type="button" class="btn btn-outline-secondary btn-sm d-md-none" id="lt_foto"><i class="fas fa-camera mr-1"></i>Tirar foto</button>
                                 <input type="file" id="lt_arquivo" class="d-none" multiple>
                                 <input type="file" id="lt_camera" class="d-none" accept="image/*" capture="environment">
+                                <div class="custom-control custom-checkbox lt-visivel-cliente" title="O comentário e os arquivos dele aparecem no portal do cliente (exige a tarefa visível ao cliente)">
+                                    <input type="checkbox" class="custom-control-input" id="lt_visivel_cliente">
+                                    <label class="custom-control-label small" for="lt_visivel_cliente">Visível ao cliente</label>
+                                </div>
                                 <span class="ajuda d-none d-md-inline mr-auto">**negrito**, _itálico_, "- " para lista · arraste ou cole imagens · Ctrl+Enter envia</span>
                                 <button type="button" class="btn btn-primary btn-sm ml-auto" id="lt_enviar"><i class="fas fa-paper-plane mr-1"></i>Comentar</button>
                             </div>

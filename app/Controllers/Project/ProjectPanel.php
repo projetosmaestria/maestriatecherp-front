@@ -4,6 +4,7 @@ namespace App\Controllers\Project;
 
 use App\Controllers\BaseController;
 use App\Libraries\Exportacao;
+use App\Libraries\LinkPublico;
 use CodeIgniter\Exceptions\PageNotFoundException;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -39,7 +40,10 @@ class ProjectPanel extends BaseController
     private const AVISOS_ACOES = [
         'alterar' => '1023.03', 'pagar' => '115.01', 'receber' => '102.01', 'orcamentos' => '017.03', 'pedidos' => '019.03',
         'ops' => '424.01', 'atividades' => '1033.01', 'nova-atividade' => '1033.02', 'cronograma' => '1045.01',
+        // Card "Portal do cliente" (etapa 7a): gerar, enviar, renovar, revogar e responder
+        'portal' => '1023.08',
     ];
+    private const PERMISSAO_PORTAL = '1023.08';
 
     // Saúde do projeto (decisão 3 da etapa 6), com o mesmo rótulo da tela
     private const SAUDE = [
@@ -181,6 +185,85 @@ class ProjectPanel extends BaseController
         }
         $anterior = url_anterior();
         return redirect()->to($anterior && strpos($anterior, '/project_panel') === false ? $anterior : base_url('modulos'));
+    }
+
+    /**
+     * Portal do cliente (etapa 7a): o que precisa do front — cifrar o código do link com o CNPJ (LinkPublico, contexto
+     * "portal") e conferir o link antes de mandar à API. As demais ações do card (listar, renovar, revogar, registrar
+     * envio, acessos, responder) o JS chama direto na API.
+     * POST project/project_panel/portal/:projeto { acao: gerar | novo_codigo | whatsapp | email, ... }
+     *   gerar        { nome, email, telefone, validade_dias, empresa } → POST /projeto/:id/portal/links
+     *   novo_codigo  { link }                                          → POST /projeto/:id/portal/links/:link/novo_codigo
+     *   whatsapp     { link_id, link, para }                           → POST .../whatsapp (XKEYchat; 409 sem_xkeychat sem ele)
+     *   email        { link_id, link, para }                           → POST .../email (SMTP; 422 sem_smtp sem ele)
+     * O código aparece só nesta resposta (url, mensagem pronta e whatsapp_url); o banco guarda o hash.
+     */
+    public function portal($projeto)
+    {
+        if (!has_permission(self::PERMISSAO_PORTAL)) {
+            return $this->response->setStatusCode(403)->setJSON(['message' => aviso_permissao(self::PERMISSAO_PORTAL)]);
+        }
+        if (!LinkPublico::configurado() || strlen((string) getenv('LINK_PUBLICO_CHAVE_FRONT')) < 32) {
+            return $this->response->setStatusCode(503)->setJSON([
+                'message' => 'O link do portal do cliente ainda não está configurado nesta instalação (LINK_PUBLICO_CHAVE e LINK_PUBLICO_CHAVE_FRONT no .env do SAX Web e da API). Fale com o suporte.',
+            ]);
+        }
+        $corpo = json_decode((string) $this->request->getBody(), true) ?: [];
+        $acao = (string) ($corpo['acao'] ?? '');
+        $projeto = (int) $projeto;
+        $link = (int) ($corpo['link_id'] ?? $corpo['link'] ?? 0);
+        $repassar = function (string $rota, array $json) {
+            $resposta = $this->curl->request('POST', $rota, ['http_errors' => false, 'json' => (object) $json]);
+            return [$resposta->getStatusCode(), json_decode((string) $resposta->getBody(), true) ?: []];
+        };
+
+        if ($acao === 'gerar' || $acao === 'novo_codigo') {
+            [$status, $dados] = $acao === 'gerar'
+                ? $repassar("projeto/{$projeto}/portal/links", [
+                    'nome' => mb_substr((string) ($corpo['nome'] ?? ''), 0, 200),
+                    'email' => mb_substr((string) ($corpo['email'] ?? ''), 0, 200),
+                    'telefone' => mb_substr((string) ($corpo['telefone'] ?? ''), 0, 40),
+                    'validade_dias' => $corpo['validade_dias'] ?? '',
+                    'empresa' => (int) ($corpo['empresa'] ?? 0),
+                ])
+                : $repassar("projeto/{$projeto}/portal/links/{$link}/novo_codigo", []);
+            if (!in_array($status, [200, 201], true) || empty($dados['link']['codigo'])) {
+                return $this->response->setStatusCode($status >= 400 ? $status : 502)->setJSON(array_merge(['message' => 'Não foi possível gerar o link do portal.'], $dados));
+            }
+            $codigo = LinkPublico::cifrar(empresa_cnpj(), (string) $dados['link']['codigo'], null, LinkPublico::CONTEXTO_PORTAL);
+            if ($codigo === null) {
+                return $this->response->setStatusCode(500)->setJSON(['message' => 'Não foi possível montar o link (chave LINK_PUBLICO_CHAVE inválida).']);
+            }
+            $url = base_url('portal/' . $codigo);
+            $mensagem = str_replace('{link}', $url, (string) ($dados['mensagem'] ?? ''));
+            if (strpos((string) ($dados['mensagem'] ?? ''), '{link}') === false) {
+                $mensagem = trim($mensagem) . "\n" . $url;
+            }
+            $whatsapp = (string) ($dados['whatsapp'] ?? '');
+            unset($dados['link']);
+            return $this->response->setStatusCode($status)->setJSON(array_merge($dados, [
+                'url' => $url,
+                'mensagem' => $mensagem,
+                'whatsapp_url' => 'https://wa.me/' . $whatsapp . '?text=' . rawurlencode($mensagem),
+            ]));
+        }
+
+        if ($acao === 'whatsapp' || $acao === 'email') {
+            // Só um link deste portal, desta empresa
+            $url = trim((string) ($corpo['link'] ?? ''));
+            $prefixo = base_url('portal/');
+            $decifrado = strpos($url, $prefixo) === 0 ? LinkPublico::decifrar(substr($url, strlen($prefixo)), null, LinkPublico::CONTEXTO_PORTAL) : null;
+            if (!$decifrado || $decifrado['cnpj'] !== empresa_cnpj() || $link <= 0) {
+                return $this->response->setStatusCode(422)->setJSON(['message' => 'Link inválido. Gere o código de novo.']);
+            }
+            [$status, $dados] = $repassar("projeto/{$projeto}/portal/links/{$link}/{$acao}", [
+                'link' => $url,
+                'para' => mb_substr((string) ($corpo['para'] ?? ''), 0, $acao === 'email' ? 600 : 20),
+            ]);
+            return $this->response->setStatusCode($status)->setJSON($dados ?: ['message' => $acao === 'email' ? 'Não foi possível enviar o e-mail.' : 'Não foi possível enviar pelo XKEYchat.']);
+        }
+
+        return $this->response->setStatusCode(422)->setJSON(['message' => 'Ação inválida.']);
     }
 
     private function api(string $rota, array $consulta): array

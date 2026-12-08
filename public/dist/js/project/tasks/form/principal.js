@@ -288,6 +288,8 @@ function coletar() {
         auxiliares: auxiliares.map((p) => ({ colaborador_id: p.codigo, horas_alocadas: p.horas_alocadas })),
         interessados: interessados.map((p) => ({ colaborador_id: p.codigo })),
         dependencias: predecessoras.map((d) => ({ predecessora_id: d.codigo, tipo: d.tipo, defasagem_dias: Number(d.defasagem_dias) || 0 })),
+        visivel_cliente: $("#visivel_cliente").is(":checked") ? "S" : "N",
+        pede_aprovacao: $("#pede_aprovacao").is(":checked") ? "S" : "N",
     };
     DATAS.forEach((c) => (dados[c] = $("#" + c).val() || ""));
     const horasPrevistas = lerNumero($("#horas_previstas").val());
@@ -311,6 +313,7 @@ function validar() {
     if (!d.titulo) pendentes.push({ campo: "#titulo", texto: "Informe o título" });
     if (!d.projeto_id) pendentes.push({ campo: "#projeto_id_texto", texto: "Escolha o projeto da tarefa" });
     if (d.tipo === "M" && !d.fim_previsto) pendentes.push({ campo: "#fim_previsto", texto: "Informe a data do marco" });
+    if (d.pede_aprovacao === "S" && d.visivel_cliente !== "S") pendentes.push({ campo: "#visivel_cliente", texto: 'Para pedir a aprovação do cliente, marque também "Visível ao cliente"' });
     if (d.tipo !== "M" && d.inicio_previsto && d.fim_previsto && d.fim_previsto < d.inicio_previsto) {
         pendentes.push({ campo: "#fim_previsto", texto: "O fim previsto não pode ser antes do início previsto" });
     }
@@ -385,6 +388,8 @@ function preencher(t) {
     DATAS.forEach((c) => $("#" + c).val(t[c] ? String(t[c]).slice(0, 10) : ""));
     $("#horas_previstas").val(formatarNumero(t.horas_previstas));
     $("#percentual").val(formatarNumero(t.percentual));
+    $("#visivel_cliente").prop("checked", t.visivel_cliente === "S");
+    $("#pede_aprovacao").prop("checked", t.pede_aprovacao === "S");
     auxiliares = (t.auxiliares || []).map((p) => ({ ...p, codigo: Number(p.codigo) }));
     interessados = (t.interessados || []).map((p) => ({ ...p, codigo: Number(p.codigo) }));
     predecessoras = (t.predecessoras || []).map((d) => ({ ...d, codigo: Number(d.codigo) }));
@@ -397,6 +402,24 @@ function preencher(t) {
     const marco = t.tipo === "M" ? '<span class="badge badge-primary"><i class="fas fa-flag mr-1"></i>Marco</span> ' : "";
     $("#selos_tarefa").html(`${marco}${seloSituacao(t.situacao)} ${seloPrioridade(t.prioridade)} ${selosAlerta(t)}
         ${t.tipo === "M" ? "" : `<span class="d-inline-block align-middle ml-1" style="width:9rem">${barraPercentual(t.percentual)}</span>`}`);
+    desenharAprovacao(t);
+}
+
+/** Portal do cliente: situação da aprovação (sem o script do portal na base, o pedido de aprovação não aparece). */
+const APROVACAO = {
+    P: '<i class="fas fa-hourglass-half text-warning mr-1"></i>Aguardando o cliente',
+    A: '<i class="fas fa-check-circle text-success mr-1"></i>Aprovada pelo cliente',
+    J: '<i class="fas fa-undo text-danger mr-1"></i>Ajuste pedido pelo cliente',
+    N: '<i class="fas fa-info-circle text-muted mr-1"></i>Ainda não enviada: o cliente responde quando a tarefa estiver "Em revisão"',
+};
+function desenharAprovacao(t) {
+    $("#grupo_pede_aprovacao").toggleClass("d-none", t.portal_disponivel === false);
+    const quem = t.aprovacao_pessoa ? ` por ${escapar(t.aprovacao_pessoa)}` : "";
+    const quando = t.aprovacao_em ? ` em ${dataBr(t.aprovacao_em)}` : "";
+    $("#situacao_aprovacao").html(APROVACAO[t.aprovacao] ? `${APROVACAO[t.aprovacao]}${["A", "J"].includes(t.aprovacao) ? quem + quando : ""}` : "");
+    const selo = { P: '<span class="badge badge-warning">aguardando o cliente</span>', A: '<span class="badge badge-success">aprovada pelo cliente</span>', J: '<span class="badge badge-danger">ajuste pedido pelo cliente</span>' }[t.aprovacao];
+    if (selo) $("#selos_tarefa").append(` ${selo}`);
+    if (t.visivel_cliente === "S") $("#selos_tarefa").append(' <span class="badge badge-info"><i class="fas fa-eye mr-1"></i>visível ao cliente</span>');
 }
 
 function desenharSubtarefas(t) {

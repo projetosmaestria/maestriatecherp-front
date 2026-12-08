@@ -444,3 +444,27 @@
     /* Atalhos com nomes parecidos (Dashboard Competência / Competência Anual): o nome quebra em vez de cortar */
     .tela-inicial .ti-atalhos-quebra .ti-atalho-texto strong { white-space: normal; line-height: 1.25; }
 }
+
+/* Painel do projeto: portal do cliente (etapa 7a) */
+.tela-inicial .pp-portal-resumo { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.8125rem; color: var(--ti-texto-2); margin-bottom: 10px; }
+.tela-inicial .pp-portal-links { display: grid; gap: 8px; }
+.tela-inicial .pp-portal-link { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px; border: 1px solid var(--ti-borda); border-radius: 10px; }
+.tela-inicial .pp-portal-link.inativo { background: #f8fafb; color: var(--ti-texto-3); }
+.tela-inicial .pp-portal-pessoa { flex: 1 1 240px; min-width: 0; }
+.tela-inicial .pp-portal-pessoa strong { display: block; overflow-wrap: anywhere; }
+.tela-inicial .pp-portal-pessoa small { display: block; color: var(--ti-texto-3); }
+.tela-inicial .pp-portal-botoes { display: flex; flex-wrap: wrap; gap: 6px; }
+.tela-inicial .pp-portal-comentarios { margin-top: 14px; }
+.tela-inicial .pp-portal-comentarios h3 { font-size: 0.875rem; margin: 0 0 8px; }
+.tela-inicial .pp-portal-comentario { padding: 8px 10px; border-left: 3px solid var(--ti-borda-forte); margin-bottom: 8px; background: #fbfcfd; border-radius: 0 8px 8px 0; }
+.tela-inicial .pp-portal-comentario.cliente { border-left-color: var(--ti-principal); }
+.tela-inicial .pp-portal-comentario p { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tela-inicial .pp-portal-comentario small { color: var(--ti-texto-3); }
+@media (max-width: 575.98px) {
+    .tela-inicial .pp-portal-botoes { width: 100%; }
+    .tela-inicial .pp-portal-botoes .ti-link-acao { flex: 1 1 calc(50% - 6px); justify-content: center; }
+}
+/* Janelas (Swal) do portal do cliente, fora do .tela-inicial */
+.swal2-popup .pp-portal-botoes { gap: 0.4rem; }
+.swal2-popup .pp-portal-mensagem { max-height: 12rem; overflow: auto; }
+.swal2-popup .pp-portal-acessos { max-height: 60vh; overflow: auto; }

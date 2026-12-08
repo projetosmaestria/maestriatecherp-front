@@ -87,11 +87,12 @@ function desenharItem(e) {
     const acoes = [
         e.pode_editar ? `<button type="button" class="btn btn-link btn-sm p-0 lt-editar" data-id="${e.id}">Editar</button>` : "",
         e.pode_apagar ? `<button type="button" class="btn btn-link btn-sm p-0 text-danger lt-apagar" data-id="${e.id}">Apagar</button>` : "",
+        e.pode_visivel ? `<button type="button" class="btn btn-link btn-sm p-0 lt-visivel" data-id="${e.id}" data-visivel="${e.visivel_cliente === "S" ? "N" : "S"}">${e.visivel_cliente === "S" ? "Ocultar do cliente" : "Mostrar ao cliente"}</button>` : "",
     ].filter(Boolean).join('<span class="text-muted mx-1">·</span>');
     return `<div class="lt-item lt-comentario" id="registro-${e.id}">
         <div class="lt-avatar" aria-hidden="true">${escapar(quem.trim().charAt(0).toUpperCase())}</div>
         <div class="lt-corpo">
-            <div class="lt-cabecalho"><strong>${quem}</strong> <span class="text-muted small">${horaBr(e.data_hora)}${e.editado_em ? ` · <span title="Editado em ${horaBr(e.editado_em)}">editado</span>` : ""}</span>
+            <div class="lt-cabecalho"><strong>${quem}</strong>${e.cliente ? ' <span class="badge badge-primary">Cliente</span>' : ""}${!e.cliente && e.visivel_cliente === "S" ? ' <span class="badge badge-info" title="Aparece no portal do cliente"><i class="fas fa-eye mr-1"></i>visível ao cliente</span>' : ""} <span class="text-muted small">${horaBr(e.data_hora)}${e.editado_em ? ` · <span title="Editado em ${horaBr(e.editado_em)}">editado</span>` : ""}</span>
                 ${acoes ? `<span class="lt-acoes small">${acoes}</span>` : ""}</div>
             ${e.texto ? `<div class="lt-texto">${formatar(e.texto, e.mencoes)}</div>` : ""}
             ${desenharAnexos(e.anexos)}
@@ -289,6 +290,7 @@ async function enviar() {
     const form = new FormData();
     form.append("texto", texto);
     form.append("mencoes", JSON.stringify(mencoesNoTexto(texto, mencoesTexto)));
+    if ($("#lt_visivel_cliente").is(":checked")) form.append("visivel_cliente", "S");
     arquivos.forEach((f) => form.append("arquivos", f, f.name));
     $btn.prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span>Enviando…');
     try {
@@ -299,6 +301,7 @@ async function enviar() {
             return;
         }
         $("#lt_texto").val("");
+        $("#lt_visivel_cliente").prop("checked", false);
         mencoesTexto = new Map();
         arquivos = [];
         desenharArquivosNovos();
@@ -314,6 +317,19 @@ async function enviar() {
 }
 
 // ---------------------------------------------------------------- editar e apagar
+
+/** Portal do cliente (etapa 7a): mostra ou oculta o comentário (e os arquivos dele) no portal. */
+async function alternarVisivel(id, visivel) {
+    const r = await api_requisicao("PUT", `/projeto_tarefa/${encodeURIComponent(tarefaId)}/comentarios/${id}`, { visivel_cliente: visivel });
+    if (!r.ok) {
+        await avisarErroApi(r, "Não foi possível alterar");
+        return;
+    }
+    const item = itens.find((x) => Number(x.id) === Number(id));
+    if (item) item.visivel_cliente = visivel;
+    toastr["success"](visivel === "S" ? "O comentário aparece no portal do cliente." : "O comentário deixou de aparecer no portal do cliente.");
+    desenharLista();
+}
 
 function editar(id) {
     const e = itens.find((x) => x.id === id);
@@ -412,6 +428,7 @@ export function iniciarLinhaTempo(id) {
     $("#lt_lista").on("click", ".lt-arquivo", function () { baixarAnexo(this.dataset.anexo, this.dataset.nome, false); });
     $("#lt_lista").on("click", ".lt-editar", function () { editar(Number(this.dataset.id)); });
     $("#lt_lista").on("click", ".lt-apagar", function () { apagar(Number(this.dataset.id)); });
+    $("#lt_lista").on("click", ".lt-visivel", function () { alternarVisivel(Number(this.dataset.id), this.dataset.visivel === "S" ? "S" : "N"); });
     window.addEventListener("hashchange", destacarRegistro);
     window.addEventListener("pagehide", () => blobs.forEach((b) => URL.revokeObjectURL(b)));
     // Comentário escrito e não enviado: avisa ao sair (também na visualização)
