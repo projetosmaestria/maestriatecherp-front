@@ -49,7 +49,7 @@ function atualizarPrevia() {
         const r = await api_get("/colaborador_custo_hora/previa", params).catch(() => null);
         if (!r) return;
         const texto = r.lancamentos
-            ? `Marcando, ${r.lancamentos} lançamento(s) de horas (${String(r.horas).replace(".", ",")} h) do período passam a usar este custo${r.em_meses_fechados ? `; ${r.em_meses_fechados} deles em meses fechados não mudam` : ""}.`
+            ? `Ao salvar, ${r.lancamentos} lançamento(s) de horas (${String(r.horas).replace(".", ",")} h) do período passam a usar este custo${r.em_meses_fechados ? `; ${r.em_meses_fechados} deles em meses fechados não mudam` : ""}.`
             : "Nenhuma hora lançada no período desta vigência tem custo diferente deste.";
         $("#previa_atualizacao").text(texto);
     }, 400);
