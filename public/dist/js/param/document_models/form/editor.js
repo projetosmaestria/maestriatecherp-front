@@ -75,8 +75,10 @@ export function doModelo(html) {
 export function paraModelo(html) {
     const div = inerte(html);
     div.querySelectorAll("span.doc-var[data-var]").forEach((s) => s.replaceWith(document.createTextNode(`{{${s.getAttribute("data-var")}}}`)));
-    div.querySelectorAll("img[data-var]").forEach((img) => {
-        img.setAttribute("src", `{{${img.getAttribute("data-var")}}}`);
+    div.querySelectorAll("img").forEach((img) => {
+        const chave = img.getAttribute("data-var") || (img.getAttribute("src") === LOGO_EXEMPLO ? "empresa.logo" : "");
+        if (!chave) return;
+        img.setAttribute("src", `{{${chave}}}`);
         img.removeAttribute("data-var");
         img.classList.remove("doc-var-img");
     });

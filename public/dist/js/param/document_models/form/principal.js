@@ -109,9 +109,15 @@ async function carregarEmpresas() {
 
 // --------------------------------------------------------------------------------------------- dados
 
+function filialSelecionada() {
+    const v = String($("#filial").val() || "").trim();
+    if (!v || v === "0") return 0;
+    return /^\d+$/.test(v) ? Number(v) : v;
+}
+
 function dados() {
     const d = {
-        descricao: $("#descricao").val().trim(), tipo: tipo(), filial: Number($("#filial").val()) || 0,
+        descricao: $("#descricao").val().trim(), tipo: tipo(), filial: filialSelecionada(),
         ativo: $("#ativo").is(":checked") ? "S" : "N", todos: $("#todos").is(":checked") ? "S" : "N", usuarios: usuarios.map((u) => u.codigo),
         pagina: lerPagina(), ...origem,
     };
@@ -312,7 +318,7 @@ export function iniciarFormulario(modoTela) {
         $("#lista_versoes").on("click", "[data-versao-previa]", async function () {
             const r = await api_requisicao("GET", `/documento_modelo/${$("#id").val()}/versoes/${$(this).data("versao-previa")}`);
             if (!r.ok) return avisarErroApi(r, "Não foi possível abrir a versão");
-            previaPdf({ tipo: tipo(), conteudo: r.dados.conteudo, cabecalho: r.dados.cabecalho, rodape: r.dados.rodape, pagina: r.dados.pagina, filial: Number($("#filial").val()) || 0 });
+            previaPdf({ tipo: tipo(), conteudo: r.dados.conteudo, cabecalho: r.dados.cabecalho, rodape: r.dados.rodape, pagina: r.dados.pagina, filial: filialSelecionada() });
         });
         $("#lista_versoes").on("click", "[data-versao-restaurar]", async function () {
             const versao = $(this).data("versao-restaurar");
