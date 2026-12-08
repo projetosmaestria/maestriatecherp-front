@@ -6,7 +6,7 @@ import { abrirBusca } from "../../../helpers/modal_busca.js";
 /*
  * Menu "Mais ações" da sessão de caixa (linha da grid e prévia do Resumo de caixa/balcão) e as ações que o Movimento de
  * caixa também usa: transferências (conta → caixa, caixa → conta, caixa → caixa), encerrar, estornar o encerramento,
- * relatórios (detalhado, simplificado, recibo de 80 colunas) e excluir. A habilitação segue `acoes` da API (prévia) ou
+ * relatórios (detalhado, simplificado, recibo de 80 colunas, cartões em 80 colunas e A4) e excluir. A habilitação segue `acoes` da API (prévia) ou
  * a mesma regra calculada a partir da situação e das permissões da listagem; sem a permissão o item aparece e o clique
  * mostra o aviso (data-aviso-<ação> da .tela). A API confere tudo de novo ao gravar.
  */
@@ -51,6 +51,8 @@ const GRUPOS = [
         ["rel_detalhado", "relatorios", "fa-file-pdf", "Relatório detalhado", null, null],
         ["rel_simplificado", "relatorios", "fa-file-alt", "Relatório simplificado", null, null],
         ["rel_recibo", "relatorios", "fa-receipt", "Recibo de resumo (80 colunas)", null, null],
+        ["rel_cartoes", "relatorios", "fa-credit-card", "Comprovante de cartões (80 colunas)", null, null],
+        ["rel_cartoes_a4", "relatorios", "fa-credit-card", "Operações de cartão (A4)", null, null],
     ]],
     ["Excluir", [
         ["excluir", "excluir", "fa-trash-alt", "Excluir caixa", "excluir", null],
@@ -350,6 +352,8 @@ export function ligarAcoesCaixa({ aoAlterar, aoExcluir } = {}) {
             case "rel_detalhado": abrirRelatorio(s.codigo, "detalhado"); break;
             case "rel_simplificado": abrirRelatorio(s.codigo, "simplificado"); break;
             case "rel_recibo": abrirRelatorio(s.codigo, "recibo"); break;
+            case "rel_cartoes": abrirRelatorio(s.codigo, "cartoes"); break;
+            case "rel_cartoes_a4": abrirRelatorio(s.codigo, "cartoes_a4"); break;
             case "excluir": excluirCaixas([String(s.codigo)], aoExcluir || aoAlterar); break;
             default: break;
         }

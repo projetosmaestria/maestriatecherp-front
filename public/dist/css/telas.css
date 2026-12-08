@@ -472,6 +472,8 @@ button.indicador.ativo { border-color: #3b82f6; box-shadow: inset 3px 0 0 #3b82f
 
 /* ---------- Painel de prévia do registro (public/dist/js/helpers/painel_detalhe.js) ---------- */
 /* Ao lado da grid a partir de 1200px; por cima entre 577 e 1199px; tela cheia no celular */
+/* Menus da barra superior (sino, usuário) por cima da prévia aberta: a barra fica acima do painel (1035) no desktop; no celular o painel ocupa a tela toda (1045) */
+.main-header { z-index: 1036; }
 .painel-detalhe { position: fixed; right: 0; bottom: 0; top: var(--painel-detalhe-topo, 57px); width: 380px; max-width: 100%; z-index: 1035;
     background: #fff; border-left: 1px solid #e2e7ee; box-shadow: -6px 0 18px rgba(15, 23, 42, .08); display: flex; flex-direction: column;
     transform: translateX(100%); transition: transform .18s ease-out; }

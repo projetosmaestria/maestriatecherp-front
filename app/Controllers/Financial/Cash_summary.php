@@ -11,7 +11,8 @@ use Dompdf\Options;
 /**
  * Financeiro > Movimentação > Resumo de caixa/balcão (permissão 155): listagem das sessões de caixa com os saldos
  * calculados na hora, prévia, visualização com as seções do caixa, ações (transferências, encerrar, estornar o
- * encerramento, excluir) e os relatórios: detalhado, simplificado, recibo de resumo em 80 colunas (de uma sessão),
+ * encerramento, excluir) e os relatórios: detalhado, simplificado, recibo de resumo em 80 colunas, operações de cartão
+ * (80 colunas e A4) (de uma sessão),
  * por tipo de recebimento e o saldo dos caixas (o PDF da exportação). Contrato: rota /caixa_balcao da API
  * (controllers/financeiro/caixa_balcao.js). O Movimento de caixa (Cash_movement) usa os relatórios daqui com a 156.02.
  */
@@ -174,17 +175,21 @@ class Cash_summary extends BaseController
     }
 
     /**
-     * Relatórios de uma sessão (PDF): detalhado, simplificado e o recibo de resumo em 80 colunas.
-     * GET financial/cash_summary/relatorio/{id}/{detalhado|simplificado|recibo}. Do Resumo (155.01) ou do próprio
-     * caixa no Movimento (156.02); a API confere de novo (o caixa precisa ser do usuário sem a 155.01).
+     * Relatórios de uma sessão (PDF): detalhado, simplificado, o recibo de resumo em 80 colunas e as operações de
+     * cartão (comprovante em 80 colunas, como o resumo da maquininha, e a conferência em A4).
+     * GET financial/cash_summary/relatorio/{id}/{detalhado|simplificado|recibo|cartoes|cartoes_a4}. Do Resumo (155.01)
+     * ou do próprio caixa no Movimento (156.02); a API confere de novo (o caixa precisa ser do usuário sem a 155.01).
      */
     public function relatorio($id, $tipo = 'detalhado')
     {
-        if (!in_array($tipo, ['detalhado', 'simplificado', 'recibo'], true)) {
+        if (!in_array($tipo, ['detalhado', 'simplificado', 'recibo', 'cartoes', 'cartoes_a4'], true)) {
             throw PageNotFoundException::forPageNotFound();
         }
         if (!has_permission(self::CONSULTAR) && ($negado = sem_permissao(self::RELATORIO_MOVIMENTO, 'financial/cash_movement'))) {
             return $negado;
+        }
+        if ($tipo === 'cartoes' || $tipo === 'cartoes_a4') {
+            return $this->relatorioCartoes($id, $tipo === 'cartoes');
         }
         $resposta = $this->curl->request('GET', 'caixa_balcao/' . rawurlencode((string) $id) . '/relatorio', ['http_errors' => false, 'timeout' => 120]);
         $d = json_decode((string) $resposta->getBody());
@@ -276,6 +281,47 @@ class Cash_summary extends BaseController
         return $this->response->setContentType('application/pdf')
             ->setHeader('Content-Disposition', 'inline; filename="recibo-caixa-' . ($d->sessao->id ?? '') . '.pdf"')
             ->setBody($pdf->output());
+    }
+
+    /**
+     * Operações de cartão do caixa (GET /caixa_balcao/:id/cartoes): valor, NSU e autorização de cada operação,
+     * agrupadas por cartão de cada conta. Em 80 colunas (bobina, como o resumo da maquininha) ou em A4 (com cliente e
+     * título de cada operação, para a conferência).
+     */
+    private function relatorioCartoes($id, bool $bobina)
+    {
+        $resposta = $this->curl->request('GET', 'caixa_balcao/' . rawurlencode((string) $id) . '/cartoes', ['http_errors' => false, 'timeout' => 120]);
+        $d = json_decode((string) $resposta->getBody());
+        if ($resposta->getStatusCode() !== 200 || empty($d->sessao)) {
+            return $this->falhaRelatorio($resposta->getStatusCode(), $d);
+        }
+        $s = $d->sessao;
+        if ($bobina) {
+            $html = view('financial/cash_summary/cartoes_80', ['d' => $d, 'usuario' => session()->get('user_data')['nome'] ?? '']);
+            $opcoes = new Options();
+            $opcoes->set('defaultFont', 'DejaVu Sans Mono');
+            $opcoes->set('isRemoteEnabled', false);
+            // 80 mm de largura; a altura acompanha o conteúdo (cabeçalho + 2 linhas por grupo + 3 por operação)
+            $linhas = 34;
+            foreach ($d->grupos ?? [] as $g) {
+                $linhas += 4 + 3 * count($g->operacoes ?? []);
+            }
+            $pdf = new Dompdf($opcoes);
+            $pdf->loadHtml($html, 'UTF-8');
+            $pdf->setPaper([0, 0, 226.77, max(330, $linhas * 11)]);
+            $pdf->render();
+            return $this->response->setContentType('application/pdf')
+                ->setHeader('Content-Disposition', 'inline; filename="cartoes-caixa-' . ($s->id ?? '') . '.pdf"')
+                ->setBody($pdf->output());
+        }
+        $corpo = view('financial/cash_summary/relatorio_cartoes', ['d' => $d]);
+        $filtros = sprintf('Sessão %s · %s · operador %s · %s', $s->id ?? $s->codigo, $s->caixa_nome ?? '', $s->operador_nome ?? '', self::SITUACOES[$s->situacao] ?? '');
+        $exportacao = new Exportacao($this->curl);
+        return $exportacao->pdf('caixa-' . ($s->id ?? 'sessao') . '-cartoes', 'Operações de cartão do caixa', [], [], $filtros, 'portrait', [
+            'corpo' => $corpo,
+            'estilos' => self::ESTILOS_RELATORIO,
+            'total' => (int) ($d->quantidade ?? 0),
+        ]);
     }
 
     private function falhaRelatorio(int $status, $dados)

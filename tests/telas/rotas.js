@@ -68,6 +68,7 @@ const ROTAS = [
   { rota: 'general/iss_rules', modulo: 1, nome: 'Regras de ISS' },
   { rota: 'general/localities', modulo: 1, nome: 'Localidades' },
   { rota: 'general/other_expenses', modulo: 1, nome: 'Composição de outras despesas' },
+  { rota: 'general/order_lots', modulo: 1, nome: 'Formar lote (lotes de pedidos)' },
   { rota: 'general/order_types', modulo: 1, nome: 'Tipos de pedido' },
   { rota: 'general/os_types', modulo: 1, nome: 'Tipos de OS' },
   { rota: 'general/product_classifications', modulo: 1, nome: 'Classificação de produtos' },
@@ -185,6 +186,8 @@ const ROTAS = [
   { rota: 'project/projects', modulo: 7, nome: 'Projetos (módulo Projetos)' },
   { rota: 'project/project_activities', modulo: 7, nome: 'Atividades (módulo Projetos)' },
   { rota: 'project/projects_summary', modulo: 7, nome: 'Resumo dos projetos' },
+  { rota: 'project/tasks', modulo: 7, nome: 'Tarefas dos projetos' },
+  { rota: 'project/my_tasks', modulo: 7, nome: 'Minhas tarefas' },
   { rota: 'project/home', modulo: 7, nome: 'Tela inicial de Projetos', telaInicial: 'tela inicial (carteira de projetos): sem grid; confere abertura, cabeçalho com Ajuda, erros e o celular' },
   { rota: 'project/project_panel', modulo: 7, nome: 'Painel do projeto', telaInicial: 'painel de um projeto (consulta no visual das telas iniciais): sem grid; confere abertura, cabeçalho com Ajuda, erros e o celular' },
   { rota: 'financial/provider_credits', modulo: 3, nome: 'Créditos de fornecedores' },
@@ -218,7 +221,9 @@ const ROTAS = [
   { rota: 'realty/income_tax_orders', modulo: 8, nome: 'Consulta imposto de renda' },
 
   // ---- Módulo 4 · Contábil e Escrita ----
+  { rota: 'accounting/accounting_plan', modulo: 4, nome: 'Plano contábil' },
   { rota: 'accounting/competences', modulo: 4, nome: 'Competências' },
+  { rota: 'accounting/lots', modulo: 4, nome: 'Lote de lançamentos' },
   { rota: 'realty/dimob', modulo: 8, nome: 'Consulta Dimob' },
   { rota: 'realty/rent_adjustments', modulo: 8, nome: 'Reajuste anual de aluguel' },
 

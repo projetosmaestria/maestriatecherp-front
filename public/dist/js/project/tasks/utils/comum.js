@@ -1,0 +1,137 @@
+import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
+import { escapar, base, itensMenu } from "../../../helpers/acoes_registro.js";
+
+/*
+ * Peças comuns das telas de tarefas (listagem, prévia e formulário): nomes e selos de situação e prioridade,
+ * barra de % concluído, o menu "Mais ações" e as ações rápidas de situação (PUT /projeto_tarefa/:id/situacao).
+ */
+
+export const SITUACOES = {
+    A: { texto: "A fazer", cor: "secondary", icone: "fa-circle" },
+    E: { texto: "Em andamento", cor: "info", icone: "fa-play-circle" },
+    I: { texto: "Impedida", cor: "warning", icone: "fa-hand-paper" },
+    R: { texto: "Em revisão", cor: "primary", icone: "fa-search" },
+    C: { texto: "Concluída", cor: "success", icone: "fa-check-circle" },
+    X: { texto: "Cancelada", cor: "dark", icone: "fa-ban" },
+};
+export const PRIORIDADES = {
+    1: { texto: "Baixa", cor: "light border" },
+    2: { texto: "Normal", cor: "secondary" },
+    3: { texto: "Alta", cor: "warning" },
+    4: { texto: "Urgente", cor: "danger" },
+};
+export const TIPOS_DEPENDENCIA = {
+    TI: "Término → início",
+    II: "Início → início",
+    TT: "Término → término",
+    IT: "Início → término",
+};
+
+export const textoValido = (t) => (/[\p{L}\p{N}]/u.test(String(t ?? "")) ? String(t).trim() : "");
+export const hojeIso = () => new Date().toLocaleDateString("sv-SE");
+export const horas = (v) => (v === null || v === undefined || v === "" ? "" : `${Number(v).toLocaleString("pt-BR", { maximumFractionDigits: 2 })} h`);
+
+export function seloSituacao(s) {
+    const x = SITUACOES[s] || SITUACOES.A;
+    return `<span class="badge badge-${x.cor}">${x.texto}</span>`;
+}
+export function seloPrioridade(p) {
+    const x = PRIORIDADES[Number(p)] || PRIORIDADES[2];
+    return Number(p) === 2 ? `<span class="grid-subtitulo">${x.texto}</span>` : `<span class="badge badge-${x.cor}">${x.texto}</span>`;
+}
+export function barraPercentual(v) {
+    const n = Math.round(Math.min(Math.max(Number(v) || 0, 0), 100));
+    return `<div class="d-flex align-items-center" style="gap:.4rem;min-width:90px" title="${n}% concluído">
+        <div class="progress flex-grow-1" style="height:6px"><div class="progress-bar bg-${n >= 100 ? "success" : "info"}" style="width:${n}%"></div></div>
+        <small class="grid-numero">${n}%</small></div>`;
+}
+/** Selos de alerta: atrasada (dias), aguardando predecessora. */
+export function selosAlerta(t) {
+    const selos = [];
+    if (t.atrasada === "S") selos.push(`<span class="badge badge-danger" title="Fim previsto vencido">${Number(t.dias_atraso) > 0 ? `${t.dias_atraso} ${Number(t.dias_atraso) === 1 ? "dia" : "dias"} de atraso` : "Atrasada"}</span>`);
+    if (t.aguardando === "S") selos.push('<span class="badge badge-light border" title="Uma tarefa que vem antes ainda não terminou"><i class="fas fa-hourglass-half mr-1"></i>Aguardando</span>');
+    return selos.join(" ");
+}
+
+// ------------------------------------------------------------------------------------------------
+// Mais ações
+// ------------------------------------------------------------------------------------------------
+
+/**
+ * Itens do menu "Mais ações" de uma tarefa (t: linha da listagem ou tarefa lida). Situação: só as mudanças que fazem
+ * sentido a partir da atual; concluir e cancelar ficam indisponíveis para quem não pode (o auxiliar).
+ */
+export function itensMenuTarefa(t) {
+    const s = t.situacao;
+    const podeConcluir = t.pode_concluir !== false && t.pode_concluir !== 0;
+    const podeAlterar = t.pode_alterar !== false && t.pode_alterar !== 0;
+    const semDireito = podeAlterar ? null : "Você só altera tarefas em que é o responsável, auxiliar ou quem criou, ou dos projetos de que é o responsável.";
+    const naoConclui = podeConcluir ? semDireito : "Só o responsável, quem criou a tarefa ou o responsável do projeto conclui ou cancela.";
+    const abertasFilhas = Number(t.qtd_subtarefas_abertas) > 0 ? `Ainda há ${t.qtd_subtarefas_abertas} subtarefa(s) aberta(s).` : null;
+    const situacao = [];
+    if (["A", "I", "R"].includes(s)) situacao.push(["situacao-E", "fa-play", s === "A" ? "Iniciar" : "Voltar para em andamento", { permissao: "alterar", indisponivel: semDireito }]);
+    if (["A", "E"].includes(s)) situacao.push(["situacao-I", "fa-hand-paper", "Marcar como impedida", { permissao: "alterar", indisponivel: semDireito }]);
+    if (s === "E") situacao.push(["situacao-R", "fa-search", "Enviar para revisão", { permissao: "alterar", indisponivel: semDireito }]);
+    if (["A", "E", "I", "R"].includes(s)) situacao.push(["situacao-C", "fa-check", "Concluir", { permissao: "alterar", indisponivel: naoConclui || abertasFilhas }]);
+    if (["C", "X"].includes(s)) situacao.push(["situacao-A", "fa-undo", "Reabrir", { permissao: "alterar", indisponivel: naoConclui }]);
+    if (["A", "E", "I", "R"].includes(s)) situacao.push(["situacao-X", "fa-ban", "Cancelar a tarefa", { permissao: "alterar", indisponivel: naoConclui }]);
+
+    const estrutura = [
+        ["subtarefa", "fa-level-down-alt", "Nova subtarefa", {
+            permissao: "novo",
+            indisponivel: t.tipo === "M" ? "Um marco não tem subtarefas." : Number(t.nivel) >= 3 ? "Limite de 3 níveis: esta já é uma subtarefa de subtarefa." : null,
+        }],
+        ["subir", "fa-arrow-up", "Subir na lista", { permissao: "alterar", indisponivel: semDireito }],
+        ["descer", "fa-arrow-down", "Descer na lista", { permissao: "alterar", indisponivel: semDireito }],
+    ];
+    const projeto = [
+        ["tarefas-projeto", "fa-stream", "Tarefas deste projeto"],
+        ["nova-tarefa-projeto", "fa-plus", "Nova tarefa neste projeto", { permissao: "novo" }],
+        ["painel", "fa-chart-line", "Painel do projeto", { permissao: "projeto" }],
+        ["abrir-projeto", "fa-hard-hat", "Abrir o cadastro do projeto", { permissao: "projeto" }],
+    ];
+    return itensMenu([["Situação", situacao], ["Estrutura", estrutura], ["Projeto", projeto]], { atributo: "acao-tarefa", codigo: t.id });
+}
+
+/** Muda a situação pela API; devolve a tarefa gravada ou null (o aviso já foi mostrado). */
+export async function mudarSituacao(id, situacao, versao) {
+    const r = await api_requisicao("PUT", `/projeto_tarefa/${encodeURIComponent(id)}/situacao`, { situacao, versao });
+    if (!r.ok) {
+        await avisarErroApi(r, "Não foi possível mudar a situação");
+        return null;
+    }
+    toastr["success"](`Situação: ${SITUACOES[situacao].texto.toLowerCase()}.`, `Tarefa ${id}`);
+    return r.dados;
+}
+
+/**
+ * Liga os cliques do menu "Mais ações" (grid e prévia). buscar(id) devolve a tarefa (linha ou prévia) com
+ * projeto_id e versao; aoMudar() recarrega a grid/prévia depois de uma mudança.
+ */
+export function ligarMenuTarefa({ buscar, aoMudar }) {
+    $(document).on("click", "[data-acao-tarefa]", async function (e) {
+        e.preventDefault();
+        const acao = String($(this).data("acao-tarefa"));
+        const id = $(this).data("codigo");
+        const t = buscar(id) || {};
+        const projeto = t.projeto_id;
+        if (acao.startsWith("situacao-")) {
+            const nova = acao.slice(9);
+            if (nova === "X") {
+                const ok = await Swal.fire({ icon: "question", title: "Cancelar a tarefa?", text: "A tarefa fica na lista como cancelada e não entra no % concluído.", showCancelButton: true, confirmButtonText: "Cancelar a tarefa", cancelButtonText: "Voltar" });
+                if (!ok.isConfirmed) return;
+            }
+            if (await mudarSituacao(id, nova, t.versao)) aoMudar();
+        } else if (acao === "subir" || acao === "descer") {
+            const r = await api_requisicao("PUT", `/projeto_tarefa/${encodeURIComponent(id)}/mover`, { direcao: acao === "subir" ? "cima" : "baixo" });
+            if (!r.ok) return avisarErroApi(r, "Não foi possível mudar a ordem");
+            aoMudar();
+        } else if (acao === "subtarefa") location.href = `${base()}/project/tasks/create?pai=${encodeURIComponent(id)}`;
+        else if (acao === "tarefas-projeto") location.href = `${base()}/project/tasks?projeto=${encodeURIComponent(projeto)}`;
+        else if (acao === "nova-tarefa-projeto") location.href = `${base()}/project/tasks/create?projeto=${encodeURIComponent(projeto)}`;
+        else if (acao === "painel") location.href = `${base()}/project/project_panel?projeto=${encodeURIComponent(projeto)}`;
+        else if (acao === "abrir-projeto") location.href = `${base()}/project/projects/view/${encodeURIComponent(projeto)}`;
+    });
+}
+
+export { escapar };

@@ -26,6 +26,12 @@ $busca = fn(string $id, string $rotulo, string $classe = 'col-12 col-md-6 col-xl
     .totais-lote { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; font-size: .9rem; }
     .totais-lote b { font-variant-numeric: tabular-nums; }
     .filtros-pedidos .custom-control { margin-right: 1rem; }
+    /* Sub-regiões da região escolhida e grupos da lista de pedidos (região > sub-região) */
+    .lista-subregioes { display: flex; flex-wrap: wrap; gap: .25rem 1rem; min-height: calc(1.5em + .75rem + 2px); align-items: center; }
+    #tabela_pedidos tr.grupo-pedidos td { background: #eef2f5; font-size: .875rem; border-top: 2px solid #d6dde3; }
+    #tabela_pedidos tr.grupo-pedidos.grupo-sub td { background: #f6f8fa; border-top-width: 1px; }
+    #tabela_pedidos tr.grupo-pedidos.grupo-sub .grupo-nome { padding-left: 1.25rem; }
+    #tabela_pedidos .grupo-numeros { color: #5a6672; margin-left: .5rem; }
 </style>
 
 <div class="content-header">
@@ -98,17 +104,12 @@ $busca = fn(string $id, string $rotulo, string $classe = 'col-12 col-md-6 col-xl
                         <div class="row">
                             <?= $busca('vendedor', 'Vendedor', 'col-12 col-md-6 col-xl-4', 'Todos') ?>
                             <?= $busca('setor', 'Setor', 'col-12 col-md-6 col-xl-4', 'Todos') ?>
-                            <div class="col-12 col-md-6 col-xl-4"><div class="form-group">
-                                <label for="regiao_texto">
-                                    <select id="tipo_regiao" class="custom-select custom-select-sm d-inline-block w-auto py-0" aria-label="Região ou sub-região"><option value="R">Região</option><option value="S">Sub-região</option></select>
-                                </label>
-                                <div class="input-group">
-                                    <input type="text" id="regiao_texto" class="form-control campo-busca" readonly placeholder="Todas" data-busca="regiao">
-                                    <div class="input-group-append">
-                                        <button type="button" class="btn btn-outline-secondary" data-busca="regiao" aria-label="Buscar região"><i class="fas fa-search"></i></button>
-                                        <button type="button" class="btn btn-outline-secondary" data-limpar="regiao" aria-label="Limpar região"><i class="fas fa-times"></i></button>
-                                    </div>
-                                </div>
+                            <?= $busca('regiao', 'Região', 'col-12 col-md-6 col-xl-4', 'Todas') ?>
+                        </div>
+                        <div class="row" id="linha_subregioes">
+                            <div class="col-12"><div class="form-group">
+                                <label class="d-block mb-1">Sub-regiões <span class="ajuda small text-muted font-weight-normal">— nenhuma marcada = todas as da região</span></label>
+                                <div class="lista-subregioes" id="lista_subregioes" role="group" aria-label="Sub-regiões da região"><span class="small text-muted">Escolha a região para dividir o lote pelas sub-regiões dela.</span></div>
                             </div></div>
                         </div>
                         <div class="filtros-pedidos d-flex flex-wrap align-items-center mb-3">
@@ -119,7 +120,8 @@ $busca = fn(string $id, string $rotulo, string $classe = 'col-12 col-md-6 col-xl
                             <span class="small text-muted mx-2">Somente:</span>
                             <div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input" id="pronta_entrega"><label class="custom-control-label" for="pronta_entrega">Pronta-entrega</label></div>
                             <div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input" id="destacados"><label class="custom-control-label" for="destacados">Destacados</label></div>
-                            <button type="button" class="btn btn-outline-primary ml-auto" id="btn_buscar_pedidos"><i class="fas fa-search mr-1"></i> Buscar pedidos</button>
+                            <div class="custom-control custom-switch ml-auto"><input type="checkbox" class="custom-control-input" id="agrupar_regiao" checked><label class="custom-control-label" for="agrupar_regiao">Agrupar por região / sub-região</label></div>
+                            <button type="button" class="btn btn-outline-primary" id="btn_buscar_pedidos"><i class="fas fa-search mr-1"></i> Buscar pedidos</button>
                         </div>
                     </div>
                     <div class="totais-lote mb-2" id="totais_pedidos" aria-live="polite"></div>
@@ -127,7 +129,7 @@ $busca = fn(string $id, string $rotulo, string $classe = 'col-12 col-md-6 col-xl
                         <table class="table table-sm grid-padrao mb-0" id="tabela_pedidos">
                             <thead><tr>
                                 <th style="width:2.5rem"><div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input" id="marcar_todos"><label class="custom-control-label" for="marcar_todos"><span class="sr-only">Marcar todos</span></label></div></th>
-                                <th>Pedido</th><th>Data</th><th>Cliente</th><th>UF</th><th>Situação</th><th>Nota</th><th class="text-right">Peso (kg)</th><th class="text-right">Total</th>
+                                <th>Pedido</th><th>Data</th><th>Cliente</th><th>UF</th><th>Região</th><th>Sub-região</th><th>Situação</th><th>Nota</th><th class="text-right">Peso (kg)</th><th class="text-right">Total</th>
                             </tr></thead>
                             <tbody id="lista_pedidos"></tbody>
                         </table>
