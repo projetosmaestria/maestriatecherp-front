@@ -53,8 +53,8 @@ function colunaAcoes(r) {
     return `
         <div class="btn-group">
             <a href="${base}/realty/administration_contracts/view/${r.codigo}" class="btn btn-sm btn-light border">Ver</a>
-            ${botaoMaisAcoes(itensMenu(r))}
             ${editar}
+            ${botaoMaisAcoes(itensMenu(r))}
         </div>`;
 }
 

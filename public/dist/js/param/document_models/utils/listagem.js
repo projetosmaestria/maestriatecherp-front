@@ -45,8 +45,8 @@ function colunaAcoes(m) {
     const b = window.base_url || "";
     return `<div class="btn-group">
         <a href="${b}/param/document_models/view/${m.codigo}" class="btn btn-sm btn-light border">Ver</a>
-        ${botaoMaisAcoes(menuAcoes(m))}
         <a ${linkPermitido(`${b}/param/document_models/edit/${m.codigo}`, "alterar")} class="btn btn-sm btn-light border" title="Editar"><i class="fas fa-pen"></i></a>
+        ${botaoMaisAcoes(menuAcoes(m))}
     </div>`;
 }
 

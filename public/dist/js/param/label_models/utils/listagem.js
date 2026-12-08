@@ -28,8 +28,8 @@ function colunaAcoes(m) {
     return `
         <div class="btn-group">
             <a href="${base}/param/label_models/view/${m.id}" class="btn btn-sm btn-light border">Ver</a>
-            ${botaoMaisAcoes(menuModelo(m))}
             ${editar}
+            ${botaoMaisAcoes(menuModelo(m))}
         </div>`;
 }
 

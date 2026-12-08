@@ -68,6 +68,7 @@ const ROTAS = [
   { rota: 'general/iss_rules', modulo: 1, nome: 'Regras de ISS' },
   { rota: 'general/localities', modulo: 1, nome: 'Localidades' },
   { rota: 'general/other_expenses', modulo: 1, nome: 'Composição de outras despesas' },
+  { rota: 'general/order_lots', modulo: 1, nome: 'Formar lote (lotes de pedidos)' },
   { rota: 'general/order_types', modulo: 1, nome: 'Tipos de pedido' },
   { rota: 'general/os_types', modulo: 1, nome: 'Tipos de OS' },
   { rota: 'general/product_classifications', modulo: 1, nome: 'Classificação de produtos' },
@@ -220,7 +221,9 @@ const ROTAS = [
   { rota: 'realty/income_tax_orders', modulo: 8, nome: 'Consulta imposto de renda' },
 
   // ---- Módulo 4 · Contábil e Escrita ----
+  { rota: 'accounting/accounting_plan', modulo: 4, nome: 'Plano contábil' },
   { rota: 'accounting/competences', modulo: 4, nome: 'Competências' },
+  { rota: 'accounting/lots', modulo: 4, nome: 'Lote de lançamentos' },
   { rota: 'realty/dimob', modulo: 8, nome: 'Consulta Dimob' },
   { rota: 'realty/rent_adjustments', modulo: 8, nome: 'Reajuste anual de aluguel' },
 

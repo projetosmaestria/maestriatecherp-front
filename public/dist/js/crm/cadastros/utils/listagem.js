@@ -17,8 +17,8 @@ function colunaAcoes(r) {
     return `
         <div class="btn-group">
             <a href="${base()}/${rota}/view/${r.codigo}" class="btn btn-sm btn-light border">Ver</a>
-            ${botaoMaisAcoes(menuAcoes(r))}
             <a ${linkPermitido(`${base()}/${rota}/edit/${r.codigo}`, "alterar")} class="btn btn-sm btn-light border" title="Editar"><i class="fas fa-pen"></i></a>
+            ${botaoMaisAcoes(menuAcoes(r))}
         </div>`;
 }
 

@@ -1833,6 +1833,12 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a <?= bloqueio_permissao('204.01') ?> href="<?= base_url('financial/vacations') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Vacations") ? 'active' : '' ?>">
+							<i class="fas fa-umbrella-beach nav-icon"></i>
+							<p>Controle de férias</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a <?= bloqueio_permissao('135.01') ?> href="<?= base_url('financial/title_grouping/receipts') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Title_grouping" && $method == 'receipts') ? 'active' : '' ?>">
 							<i class="fas fa-object-group nav-icon"></i>
 							<p>Agrupar recebimentos</p>
@@ -1896,6 +1902,12 @@
 						<a <?= bloqueio_permissao('158.01') ?> href="<?= base_url('financial/received_cards/conciliar') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Received_cards" && ($method ?? '') == 'conciliar') ? 'active' : '' ?>">
 							<i class="fas fa-check-double nav-icon"></i>
 							<p>Conciliar cartões recebidos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('157.01') ?> href="<?= base_url('financial/card_advances') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Card_advances") ? 'active' : '' ?>">
+							<i class="fas fa-forward nav-icon"></i>
+							<p>Antecipação de cartões</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -2391,7 +2403,7 @@
 				]],
 				['Cadastros', 'fa-book-open', [
 					['Colaboradores', 'fa-user-tie', 'general/collaborators', '003.01', '\App\Controllers\General\Collaborators'],
-					['Plano contábil', 'fa-list-ol'],
+					['Plano contábil', 'fa-list-ol', 'accounting/accounting_plan', '064.01', '\App\Controllers\Accounting\Accounting_plan'],
 					['Centros de custo', 'fa-project-diagram', 'financial/costs_center', '146.01', '\App\Controllers\Financial\Costs_center'],
 					['Transações', 'fa-exchange-alt', 'general/transactions', '035.01', '\App\Controllers\General\Transactions'],
 					['Séries', 'fa-hashtag', 'general/series', '037.01', '\App\Controllers\General\Series'],
@@ -2403,7 +2415,7 @@
 				]],
 				['Contabilidade', 'fa-calculator', [
 					['Competências', 'fa-calendar-alt', 'accounting/competences', '163.01', '\App\Controllers\Accounting\Competences'],
-					['Lote de lançamentos', 'fa-layer-group'],
+					['Lote de lançamentos', 'fa-layer-group', 'accounting/lots', '164.01', '\App\Controllers\Accounting\Lots'],
 					['Consulta lançamentos contábeis', 'fa-search-dollar'],
 					['Histórico contábil', 'fa-comment-alt'],
 					['Relatório razão', 'fa-file-alt'],

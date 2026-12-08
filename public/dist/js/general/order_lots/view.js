@@ -25,12 +25,13 @@ const AJUDA = {
 function desenharDados(d) {
     const item = (rotulo, valor, classe = "col-12 col-md-6") => (valor ? `<dt class="${classe}">${rotulo}</dt><dd class="${classe}">${valor}</dd>` : "");
     const f = d.filtros;
-    const filtros = [(f.documentos === "O" ? "Orçamentos em aberto" : "Pedidos"), f.vendedor && `vendedor ${f.vendedor}`, f.setor && `setor ${f.setor}`, f.regiao && `${f.tipo_regiao === "S" ? "sub-região" : "região"} ${f.regiao}`].filter(Boolean).join(" · ");
+    const filtros = [(f.documentos === "O" ? "Orçamentos em aberto" : "Pedidos"), f.vendedor && `vendedor ${f.vendedor}`, f.setor && `setor ${f.setor}`, f.texto].filter(Boolean).join(" · ");
     $("#dados_lote").html([
         `<dt class="col-12">Descrição</dt><dd class="col-12">${escapar(d.descricao)}</dd>`,
         item("Cadastro", dataBr(d.cadastro)), item("Fechamento", dataBr(d.fechamento)),
         item("Entregador", escapar(d.texto_entregador)), item("Veículo", escapar(d.texto_veiculo)), item("Motorista", escapar(d.texto_motorista)),
         item("Responsável", escapar(d.texto_responsavel)), item("Formado com", escapar(filtros)),
+        item("Regiões dos pedidos", escapar(d.texto_regioes)), item("Sub-regiões dos pedidos", escapar(d.texto_subregioes)),
     ].join(""));
     $("#numeros_lote").html(`
         <div><span class="small text-muted">Pedidos</span><b>${d.qtd_pedidos}</b></div>
@@ -41,7 +42,7 @@ function desenharDados(d) {
 }
 
 function desenharPedidos(d) {
-    if (!d.pedidos.length) { $("#lista_pedidos").html('<tr><td colspan="9" class="text-muted small">Nenhum pedido no lote.</td></tr>'); return; }
+    if (!d.pedidos.length) { $("#lista_pedidos").html('<tr><td colspan="11" class="text-muted small">Nenhum pedido no lote.</td></tr>'); return; }
     $("#lista_pedidos").html(d.pedidos.map((p) => {
         const c = p.confirmacao;
         const conf = c.confirmado ? `<span class="text-success"><i class="fas fa-check-circle mr-1"></i>${escapar(dataBr(c.data))}</span><div class="small text-muted">${escapar(c.descricao)}${c.usuario ? ` · ${escapar(c.usuario)}` : ""}</div>` : '<span class="text-muted small">Não confirmado</span>';
@@ -51,9 +52,9 @@ function desenharPedidos(d) {
             : '<span class="text-muted small">Sem itens.</span>';
         return `<tr class="linha-pedido" data-pedido="${p.codigo}" title="Ver os itens">
                 <td class="grid-numero">${escapar(p.codigo)}</td><td class="text-nowrap">${dataBr(p.data)}</td><td>${escapar(p.cliente)}</td><td>${escapar(p.uf)}</td>
-                <td class="small">${escapar(p.texto_situacao)}</td><td class="small">${escapar(p.nota)}</td><td class="text-right grid-numero">${num(p.peso)}</td>
+                <td class="small">${escapar(p.texto_regiao || "")}</td><td class="small">${escapar(p.texto_subregiao || "")}</td><td class="small">${escapar(p.texto_situacao)}</td><td class="small">${escapar(p.nota)}</td><td class="text-right grid-numero">${num(p.peso)}</td>
                 <td class="text-right grid-numero">${num(p.total)}</td><td>${conf}</td></tr>
-            <tr class="itens-pedido d-none" data-itens="${p.codigo}"><td colspan="9">${itens}</td></tr>`;
+            <tr class="itens-pedido d-none" data-itens="${p.codigo}"><td colspan="11">${itens}</td></tr>`;
     }).join(""));
 }
 

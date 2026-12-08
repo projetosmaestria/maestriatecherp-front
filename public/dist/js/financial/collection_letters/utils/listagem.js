@@ -40,8 +40,8 @@ function colunaAcoes(m) {
     return `
         <div class="btn-group">
             <a href="${base}/financial/collection_letters/view/${m.codigo}" class="btn btn-sm btn-light border">Ver</a>
-            ${botaoMaisAcoes(menuAcoes(m))}
             ${editar}
+            ${botaoMaisAcoes(menuAcoes(m))}
         </div>`;
 }
 
