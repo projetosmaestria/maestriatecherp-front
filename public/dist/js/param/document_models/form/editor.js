@@ -12,7 +12,7 @@
  */
 
 const escapar = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const LOGO_EXEMPLO = "data:image/svg+xml;base64," + btoa(`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="60"><rect width="160" height="60" rx="6" fill="#e8eef3" stroke="#375265" stroke-dasharray="4 3"/><text x="80" y="35" font-family="Arial" font-size="13" text-anchor="middle" fill="#375265">Logomarca</text></svg>`);
+const LOGO_EXEMPLO = "data:image/svg+xml;base64," + btoa(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 60" width="160" height="60"><text x="80" y="35" font-family="Arial" font-size="13" text-anchor="middle" fill="#375265">Logomarca</text></svg>`);
 const VARIAVEL = /\{\{\s*([a-z_]+\.[a-z0-9_]+)\s*(?:\|\s*([a-z_]+)\s*)?\}\}/g;
 export const AREAS = ["conteudo", "cabecalho", "rodape"];
 const OPERADORES = {
@@ -56,7 +56,16 @@ export function doModelo(html) {
     div.querySelectorAll("img").forEach((img) => {
         const src = img.getAttribute("src") || "";
         const m = src.match(/^\{\{\s*([a-z_]+\.[a-z0-9_]+)\s*\}\}$/);
-        if (m) { img.setAttribute("data-var", m[1]); img.setAttribute("src", LOGO_EXEMPLO); img.classList.add("doc-var-img"); }
+        if (m) {
+            img.setAttribute("data-var", m[1]);
+            img.setAttribute("src", LOGO_EXEMPLO);
+            img.classList.add("doc-var-img");
+            // Modelos anteriores traziam max-height:60px inline, que impedia aumentar a altura ao arrastar no editor
+            if (img.style.maxHeight) {
+                if (!img.style.height) img.style.height = img.style.maxHeight;
+                img.style.removeProperty("max-height");
+            }
+        }
     });
     const textos = [];
     const caminhar = document.createTreeWalker(div, NodeFilter.SHOW_TEXT);
@@ -300,6 +309,7 @@ export function criarEditores({ somenteLeitura, supervisor, aoAlterar, alturas =
             uploader: { insertImageAsBase64URI: true, imagesExtensions: ["jpg", "png", "jpeg", "gif"] },
             filebrowser: { ajax: { url: "" } },
             image: { editSrc: false, editLink: false, useImageEditor: false, openOnDblClick: false },
+            resizer: { useAspectRatio: false, min_width: 20, min_height: 20 },
             link: { followOnDblClick: false },
             disablePlugins: ["about", "print", "preview", "speech-recognize", "ai-assistant", "spellcheck", "file", "video", "iframe", "media", "powered-by-jodit", "stat", "xpath"],
             spellcheck: true,
@@ -330,7 +340,7 @@ export function criarEditores({ somenteLeitura, supervisor, aoAlterar, alturas =
             const ed = editores[areaAtiva];
             const v = catalogo.variaveis[chave];
             if (!v) return;
-            if (v.tipo === "imagem") ed.s.insertHTML(`<img src="${LOGO_EXEMPLO}" data-var="${escapar(chave)}" class="doc-var-img" alt="${escapar(v.rotulo)}" style="max-height:60px">`);
+            if (v.tipo === "imagem") ed.s.insertHTML(`<img src="${LOGO_EXEMPLO}" data-var="${escapar(chave)}" class="doc-var-img" alt="${escapar(v.rotulo)}" style="height:60px">`);
             else {
                 if (v.lista) {
                     const el = elementoAtual(ed);
