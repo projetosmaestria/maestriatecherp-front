@@ -101,7 +101,7 @@ const ACOES = {
         endpoint: "diferencas_k280",
         titulo: "Gerar as diferenças do bloco K280?",
         texto: "Compara este inventário com o anterior da mesma empresa e grava as diferenças de quantidade dos produtos dos tipos "
-            + "mercadoria para revenda, produto acabado e produto em processo (registro K280 do SPED Fiscal). As diferenças já gravadas para este inventário são refeitas.",
+            + "matéria-prima, produto acabado e produto para revenda (registro K280 do SPED Fiscal). As diferenças já gravadas para este inventário são refeitas.",
         confirmar: "Gerar diferenças",
         espera: "Gerando as diferenças do bloco K280…",
         erro: "Não foi possível gerar as diferenças do bloco K280",
@@ -112,6 +112,21 @@ const ACOES = {
     },
 };
 
+/**
+ * Diferenças do K280 já gravadas, que a geração apaga antes de gravar de novo (inclusive as lançadas à mão em
+ * Correção inventário SPED do desktop): avisa a quantidade antes de confirmar, como o desktop.
+ */
+async function avisoK280(id, registro) {
+    let qtd = registro && registro.diferencas_k280 !== undefined ? Number(registro.diferencas_k280) : NaN;
+    if (!Number.isFinite(qtd)) {
+        const r = await api_requisicao("GET", `/contabil_inventario/${encodeURIComponent(id)}`);
+        qtd = r.ok && r.dados ? Number(r.dados.diferencas_k280) || 0 : 0;
+    }
+    if (!(qtd > 0)) return "";
+    return `<div class="alert alert-warning small text-left mt-3 mb-0">Este inventário já tem <b>${qtd.toLocaleString("pt-BR")}</b> diferença(s) gravada(s), `
+        + "inclusive as lançadas à mão em Correção inventário SPED do SAX desktop: elas serão apagadas e calculadas de novo.</div>";
+}
+
 /** Confirma e executa a ação no inventário; devolve true quando a API gravou. */
 export async function executarAcao(acao, id, registro = null) {
     const a = ACOES[acao];
@@ -119,7 +134,7 @@ export async function executarAcao(acao, id, registro = null) {
     const confirmacao = await Swal.fire({
         icon: "question",
         title: a.titulo,
-        html: `${resumo(registro)}<p class="mb-0 text-left">${escapar(a.texto)}</p>`,
+        html: `${resumo(registro)}<p class="mb-0 text-left">${escapar(a.texto)}</p>${acao === "k280" ? await avisoK280(id, registro) : ""}`,
         showCancelButton: true,
         confirmButtonText: a.confirmar,
         cancelButtonText: "Cancelar",
