@@ -129,6 +129,15 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
                 <div class="ti-card-corpo"><div class="ti-grafico" id="pp_caixa_atividades"><canvas id="pp_graf_atividades" aria-label="Previsto × realizado por atividade" role="img"></canvas></div></div>
             </section>
 
+            <?php // Portal do cliente (etapa 7a): links por pessoa, comentários do cliente e respostas (utils/portal.js) ?>
+            <section class="ti-card pp-portal" id="pp_card_portal" hidden aria-labelledby="pp_titulo_portal">
+                <div class="ti-card-cabecalho">
+                    <h2 id="pp_titulo_portal">Portal do cliente <small id="pp_sub_portal">· o cliente acompanha o projeto por um link, sem login</small></h2>
+                    <button type="button" class="ti-link-acao" id="pp_portal_gerar"><i class="fas fa-link mr-1" aria-hidden="true"></i>Gerar link</button>
+                </div>
+                <div class="ti-card-corpo" id="pp_portal"></div>
+            </section>
+
             <h2 class="ti-bloco">Detalhes <small id="pp_texto_detalhes">· clique para abrir cada seção</small></h2>
             <div id="pp_secoes"></div>
 

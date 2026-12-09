@@ -1258,6 +1258,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('project_panel', 'ProjectPanel::index');
         // Exportação do painel: relatório do projeto em PDF e planilha XLSX (1023.05; substitui o Relatório de projetos do desktop)
         $routes->get('project_panel/exportar/(:alpha)', 'ProjectPanel::exportar/$1');
+        // Portal do cliente (etapa 7a): gerar/código novo (cifra o código com o CNPJ e monta a URL), WhatsApp e e-mail (1023.08)
+        $routes->post('project_panel/portal/(:num)', 'ProjectPanel::portal/$1');
 
         // Projetos (1023) e Atividades (1033) no menu do módulo Projetos (7): os mesmos controllers do Financeiro
         $routes->get('projects', '\App\Controllers\Financial\Projects::index');
@@ -1542,6 +1544,16 @@ $routes->post('cotacao/anexo', 'CotacaoFornecedor::anexo');
 $routes->post('cotacao/anexo_enviar', 'CotacaoFornecedor::anexoEnviar');
 $routes->post('cotacao/anexo_excluir', 'CotacaoFornecedor::anexoExcluir');
 $routes->get('cotacao/(:segment)', 'CotacaoFornecedor::index/$1');
+
+// Portal do cliente do projeto, SEM login (código opaco do link; ver App\Controllers\PortalCliente). Fora dos grupos
+// auth/modulo e nas exceções deles em app/Config/Filters.php. Gravações só por POST com JSON.
+$routes->post('portal/dados', 'PortalCliente::dados');
+$routes->post('portal/arquivo', 'PortalCliente::arquivo');
+$routes->post('portal/arquivo_parte', 'PortalCliente::arquivoParte');
+$routes->post('portal/comentar', 'PortalCliente::comentar');
+$routes->post('portal/aprovar', 'PortalCliente::aprovar');
+$routes->post('portal/ajuste', 'PortalCliente::ajuste');
+$routes->get('portal/(:segment)', 'PortalCliente::index/$1');
 
 // Módulos contratados à parte instalados ao lado do front (App\Libraries\ModulosInstalados): os arquivos estáticos de cada
 // um (JS e CSS da pasta web/public, com login e licença) e as rotas que cada módulo registra, com os filtros auth e modulo.

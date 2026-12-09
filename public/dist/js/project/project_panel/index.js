@@ -10,6 +10,7 @@ import { ligarAcoesProjeto, itensMenu, lembrar } from "../../financial/projects/
 import { desenharGraficos } from "./utils/graficos.js";
 import { montarSecoes, ligarSecoes } from "./utils/secoes.js";
 import { ligarExportacao } from "./utils/exportacao.js";
+import { carregarPortal } from "./utils/portal.js";
 import { SAUDE, seloSaude } from "../projeto_saude.js";
 
 /*
@@ -532,6 +533,7 @@ async function carregar() {
     desenharNoPeriodo(dados);
     desenharGraficos(dados, q.toString());
     montarSecoes({ codigo: dados.projeto.codigo, descricao: dados.projeto.descricao, consulta: q.toString(), dados });
+    carregarPortal(dados.projeto.codigo);
 }
 
 function escolherProjeto(codigo) {
