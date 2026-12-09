@@ -920,6 +920,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('payroll_systems/edit/(:num)', 'Payroll_systems::edit/$1');
         $routes->get('payroll_systems/view/(:num)', 'Payroll_systems::view/$1');
         $routes->get('payroll_systems/exportar/(:alpha)', 'Payroll_systems::exportar/$1');
+        $routes->get('payroll_items', 'Payroll_items::index');
+        $routes->get('payroll_items/create', 'Payroll_items::create');
+        $routes->get('payroll_items/edit/(:num)', 'Payroll_items::edit/$1');
+        $routes->get('payroll_items/view/(:num)', 'Payroll_items::view/$1');
+        $routes->get('payroll_items/exportar/(:alpha)', 'Payroll_items::exportar/$1');
 
         // Financeiro > Pagamentos > Solicitação de viagem
         $routes->get('travel_requests', 'Travel_requests::index');
