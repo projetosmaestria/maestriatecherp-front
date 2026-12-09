@@ -165,6 +165,7 @@ class UserLog extends BaseController
         'contabil_competencia' => ['nome' => 'Competências (Contábil)', 'tela' => 'accounting/competences/view/'],
         'contabil_lote' => ['nome' => 'Lotes de lançamentos (Contábil)', 'tela' => 'accounting/lots/view/'],
         'inventarios' => ['nome' => 'Inventários (Contábil e Escrita)', 'tela' => 'accounting/inventories/view/'],
+        'correcao_inventario_sped' => ['nome' => 'Correções do inventário SPED (Contábil e Escrita)', 'tela' => 'accounting/inventory_corrections/view/'],
         'tabela_irpf' => ['nome' => 'Tabela do imposto de renda - pessoa física (Imobiliária)', 'tela' => 'realty/income_tax_tables/view/'],
         'tabela_reducao' => ['nome' => 'Tabela de isenção e redução do IR (Imobiliária)', 'tela' => 'realty/income_tax_reductions/view/'],
         'boxes' => ['nome' => 'Imóveis (Imobiliária)', 'tela' => 'realty/properties/view/'],

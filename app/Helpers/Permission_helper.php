@@ -355,9 +355,11 @@ if (!function_exists('permissoes_grupos')) {
             // Contábil e Escrita > Inventário > Inventários (na árvore de permissões o item fica em Escrita Fiscal); a .06
             // encerra e também gera as diferenças do bloco K280
             '096' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; 096 - Inventários', 'objeto' => 'inventários', 'funcoes' => [
-                '02' => ['gerar inventários', 'Novo'],
-                '03' => ['incluir, alterar e remover itens de inventários', 'Alterar'],
-                '05' => ['exportar inventários e emitir o livro de inventário', 'Relatórios'],
+                '01' => ['consultar inventários e correções do inventário SPED', 'Consultar'],
+                '02' => ['gerar inventários e incluir correções do inventário SPED', 'Novo'],
+                '03' => ['incluir, alterar e remover itens de inventários e alterar correções do inventário SPED', 'Alterar'],
+                '04' => ['excluir inventários e correções do inventário SPED', 'Excluir'],
+                '05' => ['exportar inventários e correções do inventário SPED, emitir o livro de inventário e a posição do estoque inventariado', 'Relatórios'],
                 '06' => ['encerrar inventários e gerar as diferenças do bloco K280', 'Encerrar'],
                 '07' => ['reabrir inventários', 'Reabrir'],
                 '08' => ['corrigir os custos do inventário', 'Corrigir custos do inventário'],

@@ -1514,6 +1514,15 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Link da notificação da exportação dos itens em segundo plano (a rota sem "/exportar/...") volta à listagem
         $routes->get('inventories/itens', 'Inventories::index');
         $routes->get('inventories/livro/(:num)', 'Inventories::livro/$1');
+        // Contábil e Escrita > Inventário > Correção inventário SPED (lançamentos do bloco K280 feitos à mão)
+        $routes->get('inventory_corrections', 'Inventory_corrections::index');
+        $routes->get('inventory_corrections/create', 'Inventory_corrections::create');
+        $routes->get('inventory_corrections/edit/(:num)', 'Inventory_corrections::edit/$1');
+        $routes->get('inventory_corrections/view/(:num)', 'Inventory_corrections::view/$1');
+        $routes->get('inventory_corrections/exportar/(:alpha)', 'Inventory_corrections::exportar/$1');
+        // Contábil e Escrita > Relatórios gerenciais > Posição do estoque inventariado
+        $routes->get('inventory_position', 'Inventory_position::index');
+        $routes->get('inventory_position/exportar/(:alpha)', 'Inventory_position::exportar/$1');
     });
 
     $routes->group('api', function($routes) {

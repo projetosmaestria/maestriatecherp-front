@@ -229,6 +229,11 @@ const ROTAS = [
   { rota: 'accounting/competences', modulo: 4, nome: 'Competências' },
   { rota: 'accounting/lots', modulo: 4, nome: 'Lote de lançamentos' },
   { rota: 'accounting/inventories', modulo: 4, nome: 'Inventários' },
+  { rota: 'accounting/inventory_corrections', modulo: 4, nome: 'Correção inventário SPED' },
+  { rota: 'accounting/inventory_position', modulo: 4, nome: 'Posição do estoque inventariado',
+    semSelecao: 'relatório calculado (saldo por produto numa data), sem registro gravado nem ação por linha',
+    semColunas: 'relatório com as colunas fixas do relatório do desktop (código, códigos de barras e referência, descrição, quantidades e unidade)',
+    semFiltroAvancado: 'relatório calculado na hora, sem catálogo de campos: os filtros são os do desktop (empresa, data, produto ou tipos, unidade, situação e zerados)' },
   { rota: 'realty/dimob', modulo: 8, nome: 'Consulta Dimob' },
   { rota: 'realty/rent_adjustments', modulo: 8, nome: 'Reajuste anual de aluguel' },
 

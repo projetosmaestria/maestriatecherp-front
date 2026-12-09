@@ -2488,7 +2488,7 @@
 				]],
 				['Inventário', 'fa-boxes', [
 					['Inventários', 'fa-clipboard-list', 'accounting/inventories', '096.01', '\App\Controllers\Accounting\Inventories'],
-					['Correção inventário SPED', 'fa-tools'],
+					['Correção inventário SPED', 'fa-tools', 'accounting/inventory_corrections', '096.01', '\App\Controllers\Accounting\Inventory_corrections'],
 				]],
 				['Contabilidade', 'fa-calculator', [
 					['Competências', 'fa-calendar-alt', 'accounting/competences', '163.01', '\App\Controllers\Accounting\Competences'],
@@ -2543,7 +2543,7 @@
 					['Apuração do NCM', 'fa-file-alt'],
 					['Apuração PIS/PASEP', 'fa-file-alt'],
 					['Apuração COFINS', 'fa-file-alt'],
-					['Posição do estoque inventariado', 'fa-file-alt'],
+					['Posição do estoque inventariado', 'fa-file-alt', 'accounting/inventory_position', '096.05', '\App\Controllers\Accounting\Inventory_position'],
 					['Movimentação de produtos do inventário', 'fa-file-alt'],
 				]],
 				['Parâmetros gerais', 'fa-sliders-h', [
