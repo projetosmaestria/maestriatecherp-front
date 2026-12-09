@@ -74,7 +74,7 @@ $termo = function (string $titulo, string $verbo, bool $primeiro) use ($folhas, 
 </head>
 <body>
 <?php if ($termos): ?>
-    <?php // Antes do cabeçalho fixo: a folha do termo de abertura sai sem o cabeçalho das folhas de itens ?>
+    <?php // O termo de abertura é a primeira folha do livro: sai com o cabeçalho fixo (livro e folha), como as demais ?>
     <?= $termo('TERMO DE ABERTURA', 'servirá', true) ?>
     <div style="page-break-after: always;"></div>
 <?php endif ?>

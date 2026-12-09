@@ -39,9 +39,9 @@ class Inventories extends BaseController
 
     // Livro de inventário (RelInventario.pas): cabeçalho repetido em cada folha, grupos/subgrupos e termos
     private const ESTILOS_LIVRO = '
-        @page { margin: 34mm 12mm 16mm 12mm; }
+        @page { margin: 38mm 12mm 16mm 12mm; }
         body { font-family: "DejaVu Sans", sans-serif; font-size: 7.5pt; color: #111827; }
-        .topo { position: fixed; top: -27mm; left: 0; right: 0; height: 25mm; border-bottom: 1px solid #111827; }
+        .topo { position: fixed; top: -31mm; left: 0; right: 0; height: 29mm; border-bottom: 1px solid #111827; }
         .topo table { width: 100%; border-collapse: collapse; }
         .topo td { vertical-align: top; padding: 0; }
         .topo h1 { font-size: 11pt; letter-spacing: 2px; margin: 0 0 2px; text-align: center; }
