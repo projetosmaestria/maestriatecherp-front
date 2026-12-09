@@ -75,6 +75,7 @@ function atualizarQtdTipos() {
 function textoTipos() {
     const marcados = $("#lista_tipos input:checked");
     if (marcados.length === $("#lista_tipos input").length) return "todos";
+    if (!marcados.length) return "nenhum";
     return marcados.map((_, el) => $(el).data("nome")).get().join(", ");
 }
 
