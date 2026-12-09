@@ -1582,6 +1582,7 @@
 				"\App\Controllers\Financial\Approval_levels",
 				"\App\Controllers\Financial\Financial_indexes",
 				"\App\Controllers\Financial\Travel_expenses",
+				"\App\Controllers\Financial\Payroll_systems",
 				"\App\Controllers\Financial\Holidays",
 				"\App\Controllers\Financial\Scrap_quotes",
 				"\App\Controllers\Financial\Card_brands"
@@ -1684,6 +1685,12 @@
 						<a href="<?= base_url('financial/travel_expenses') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Travel_expenses") ? 'active' : '' ?>">
 							<i class="fas fa-suitcase-rolling nav-icon"></i>
 							<p>Despesas de viagem</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="<?= base_url('financial/payroll_systems') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payroll_systems") ? 'active' : '' ?>">
+							<i class="fas fa-file-invoice-dollar nav-icon"></i>
+							<p>Sistemas de folha</p>
 						</a>
 					</li>
 					<li class="nav-item">

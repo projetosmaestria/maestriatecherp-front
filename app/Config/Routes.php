@@ -915,6 +915,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('travel_expenses/edit/(:num)', 'Travel_expenses::edit/$1');
         $routes->get('travel_expenses/view/(:num)', 'Travel_expenses::view/$1');
         $routes->get('travel_expenses/exportar/(:alpha)', 'Travel_expenses::exportar/$1');
+        $routes->get('payroll_systems', 'Payroll_systems::index');
+        $routes->get('payroll_systems/create', 'Payroll_systems::create');
+        $routes->get('payroll_systems/edit/(:num)', 'Payroll_systems::edit/$1');
+        $routes->get('payroll_systems/view/(:num)', 'Payroll_systems::view/$1');
+        $routes->get('payroll_systems/exportar/(:alpha)', 'Payroll_systems::exportar/$1');
 
         // Financeiro > Pagamentos > Solicitação de viagem
         $routes->get('travel_requests', 'Travel_requests::index');
