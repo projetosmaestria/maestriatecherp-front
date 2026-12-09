@@ -1259,6 +1259,7 @@
 				"\App\Controllers\Purchase\Purchase_quotes",
 				"\App\Controllers\Purchase\Purchase_orders",
 				"\App\Controllers\Purchase\Purchase_requests",
+				"\App\Controllers\Purchase\Conemb_import",
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -1305,6 +1306,13 @@
 						<a <?= bloqueio_permissao('060.01') ?> href="<?= base_url('purchase/purchase_needs') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Purchase_needs") ? 'active' : '' ?>">
 							<i class="fas fa-cart-arrow-down nav-icon"></i>
 							<p>Necessidade de compra</p>
+						</a>
+					</li>
+					<?php // No desktop: Compras > Arquivos Transportadora > Importação do arquivo CONEMB (466) ?>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('466.01') ?> href="<?= base_url('purchase/conemb_import') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Conemb_import") ? 'active' : '' ?>">
+							<i class="fas fa-file-import nav-icon"></i>
+							<p>Importar arquivo CONEMB</p>
 						</a>
 					</li>
 				</ul>

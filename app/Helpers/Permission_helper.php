@@ -1502,6 +1502,12 @@ if (!function_exists('permissoes_grupos')) {
                     '05' => ['configurar os códigos de ocorrência (efeito e avisos)', 'Configurar ocorrências'],
                 ],
             ],
+            // Compras > Importação do arquivo CONEMB (conhecimentos de frete da transportadora); no desktop, Compras > Arquivos Transportadora
+            '466' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; 466 - Importação do Arquivo CONEMB',
+                'objeto' => 'a importação do arquivo CONEMB',
+                'funcoes' => ['01' => ['importar o arquivo CONEMB', 'Acessar']],
+            ],
             '341' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Utilitários &gt; Exportação de dados &gt; Gerador de arquivos (personalizado) &gt; 341 - Fornecedores',
                 'funcoes' => ['01' => ['exportar dados de fornecedores', 'Acessar']],
