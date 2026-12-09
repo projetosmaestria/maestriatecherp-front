@@ -158,13 +158,17 @@ function preencher(e) {
     mostrarSetor();
     $("#seta").val(e.seta || "");
     $("#ativo").prop("checked", !!e.ativo);
-    // Com produtos, o endereço não muda de área (a API recusa): só setores da mesma área continuam na lista
+    // Com produtos, o endereço só muda para áreas do mesmo setor de estoque e da mesma empresa (ex.: Pega → Excedente;
+    // a API recusa as demais e, se a área nova exige mínimo e máximo, os produtos sem os dois)
     if (Number(e.qtd_produtos) > 0 && !$("#id_setor").prop("disabled")) {
         $("#id_setor option").each(function () {
             const s = setores.get(String(this.value));
-            if (this.value && s && String(s.area_id) !== String(e.area_codigo)) $(this).prop("disabled", true);
+            if (!this.value || !s || String(s.area_id) === String(e.area_codigo)) return;
+            const empresa = s.area && s.area.filial_id ? s.area.filial_id : s.filial_id;
+            const mesmoEstoque = s.setor_estoque_id && String(s.setor_estoque_id) === String(e.setor_estoque_id) && String(empresa) === String(e.filial_codigo);
+            if (!mesmoEstoque) $(this).prop("disabled", true);
         });
-        $("#ajuda_setor").text("O endereço tem produtos: só pode mudar para outro setor da mesma área.");
+        $("#ajuda_setor").text("O endereço tem produtos: só pode mudar para um setor de área do mesmo setor de estoque e da mesma empresa. Se a área exigir mínimo e máximo, preencha os dois em todos os produtos.");
     }
 }
 
