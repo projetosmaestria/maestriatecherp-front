@@ -352,6 +352,17 @@ if (!function_exists('permissoes_grupos')) {
                 '05' => ['exportar e emitir o relatório de conferência de lotes contábeis', 'Relatório'],
                 '06' => ['alterar ou recalcular lotes gerados pela integração (pagar, receber e arquivo retorno)', 'Alterar lançamento da integração'],
             ]],
+            // Contábil e Escrita > Inventário > Inventários (na árvore de permissões o item fica em Escrita Fiscal); a .06
+            // encerra e também gera as diferenças do bloco K280
+            '096' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; 096 - Inventários', 'objeto' => 'inventários', 'funcoes' => [
+                '02' => ['gerar inventários', 'Novo'],
+                '03' => ['incluir, alterar e remover itens de inventários', 'Alterar'],
+                '05' => ['exportar inventários e emitir o livro de inventário', 'Relatórios'],
+                '06' => ['encerrar inventários e gerar as diferenças do bloco K280', 'Encerrar'],
+                '07' => ['reabrir inventários', 'Reabrir'],
+                '08' => ['corrigir os custos do inventário', 'Corrigir custos do inventário'],
+                '09' => ['zerar as quantidades negativas do inventário', 'Zerar quantidade negativa'],
+            ]],
             // Contábil > Apuração de Resultados: também libera o estorno do encerramento das competências
             '176' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 176 - Apuração de Resultados', 'objeto' => 'a apuração de resultados', 'funcoes' => ['01' => ['estornar o encerramento de competências', 'Acessar']]],
             // Imobiliária > Cadastros > Tipos de administração (no desktop: 444 - Tipo de Loja/Box)

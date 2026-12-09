@@ -224,6 +224,7 @@ const ROTAS = [
   { rota: 'accounting/accounting_plan', modulo: 4, nome: 'Plano contábil' },
   { rota: 'accounting/competences', modulo: 4, nome: 'Competências' },
   { rota: 'accounting/lots', modulo: 4, nome: 'Lote de lançamentos' },
+  { rota: 'accounting/inventories', modulo: 4, nome: 'Inventários' },
   { rota: 'realty/dimob', modulo: 8, nome: 'Consulta Dimob' },
   { rota: 'realty/rent_adjustments', modulo: 8, nome: 'Reajuste anual de aluguel' },
 
