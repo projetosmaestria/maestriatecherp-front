@@ -8,6 +8,7 @@ import { CarregaOutrosDados, SalvarOutrosDados, PrazoEntregaEstadoAdd } from "./
 import { CarregaBancos, SalvarBancos } from "./banco.js";
 import { carregarDadosPagamento, ligarDadosPagamento, pendenciasDadosPagamento, gravarDadosPagamento } from "./dados_pagamento.js";
 import { CarregaIntegracao, SalvarIntegracao, TransportadoraMercosAdd, MarketplaceAdd } from "./integracoes.js";
+import { iniciarContatos, carregarContatos, pendenciasContatos, contatosParaGravar } from "./contatos.js";
 import {
     ModalAtividades, ModalClientes, ModalTransportadoras, ModalRedeGrupos, ModalDeparts, ModalCentrosCusto, ModalProjetos,
     ModalProjetoAtividades, ModalFormaPgtoCA, ModalTipoPgtoCA, ModalBancos, ModalMarketplace, ModalFilial, ModalTipoPgtoInt,
@@ -253,6 +254,9 @@ function coletar() {
     fornecedor = SalvarOutrosDados(fornecedor);
     fornecedor = SalvarBancos(fornecedor);
     fornecedor = SalvarIntegracao(fornecedor);
+    // Contatos só seguem quando mudaram (a API confere a permissão Contatos, 002.06)
+    const contatos = contatosParaGravar();
+    if (contatos) fornecedor.contatos = contatos;
     return fornecedor;
 }
 
@@ -277,6 +281,13 @@ function validar() {
         $("#email").addClass("is-invalid");
         pendencias.push("E-mail em formato inválido");
     }
+
+    // Contatos: nome obrigatório e e-mail válido; abre a seção para o campo aparecer
+    pendenciasContatos().forEach((p) => {
+        $(p.campo).addClass("is-invalid");
+        pendencias.push(p.texto);
+        $("#secao_contatos").collapse("show");
+    });
 
     // Dados para o pagamento pelo banco (tipo da chave PIX, titular da conta): abre a seção para o campo aparecer
     pendenciasDadosPagamento().forEach((p) => {
@@ -422,6 +433,7 @@ async function carregar(view) {
     await CarregaBancos(f);
     await carregarDadosPagamento($("#id").val());
     await CarregaIntegracao(f, !view);
+    carregarContatos(f.contatos);
     alterado = false;
 }
 
@@ -482,6 +494,7 @@ export function iniciarFormulario(modo) {
         const view = modo === "view";
 
         if (modo !== "create") iniciarHistorico({ tabela: "cad_forn", registroId: $("#id").val() });
+        iniciarContatos({ somenteLeitura: view, alterou: () => (alterado = true) });
 
         atualizarRotulosPessoa();
         aplicarMascaras();
@@ -530,6 +543,11 @@ export function iniciarFormulario(modo) {
         } else {
             await carregar(view);
             if (view) modoLeitura();
+            // "Editar contatos" do Mais ações: abre a seção de contatos
+            if (location.hash === "#contatos") {
+                $("#secao_contatos").collapse("show");
+                setTimeout(() => document.getElementById("secao_contatos")?.scrollIntoView({ behavior: "smooth", block: "start" }), 300);
+            }
         }
     });
 }

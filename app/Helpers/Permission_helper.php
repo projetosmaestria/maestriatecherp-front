@@ -205,9 +205,11 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 002 - Fornecedores',
                 'objeto' => 'fornecedores',
                 'funcoes' => [
+                    '06' => ['ver e alterar os contatos do fornecedor', 'Contatos'],
                     '07' => ['consultar o crédito do fornecedor', 'Crédito'],
                     '09' => ['ver os produtos comprados do fornecedor', 'Produtos comprados deste fornecedor'],
                     '10' => ['ver os serviços comprados do fornecedor', 'Serviços comprados deste fornecedor'],
+                    '11' => ['ver os movimentos de saldo/R.M.A. de produtos do fornecedor', 'Movimentos de saldo de produtos deste fornecedor'],
                     '19' => ['criar cliente a partir do fornecedor', 'Criar Cliente Cópia do Fornecedor'],
                     '20' => ['gerar a lista de fornecedores do colaborador', 'Gerar lista de fornecedores bloqueados para o colaborador'],
                     '21' => ['ver fornecedores fora da sua lista', 'Visual. fornecedores bloqueados para colaborador'],
