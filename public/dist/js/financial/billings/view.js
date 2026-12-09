@@ -7,6 +7,7 @@ import { SITUACOES_NFE } from "./utils/listagem.js";
 import { lerExif } from "../../helpers/exif.js";
 import { itensMenu, lembrar, ligarAcoesFaturamento } from "./utils/acoes.js";
 import { alterarCfopItem, alterarCustoItem, abrirDestino } from "./utils/alteracoes.js";
+import { carregarComposicao, botaoComposicao, abrirComposicao } from "./utils/composicao.js";
 import { atualizarSysnf, ligarSysnf } from "./utils/sysnf.js";
 
 /*
@@ -183,7 +184,7 @@ function preencherResumo(n) {
     const fretes = { S: "Sem frete", C: "Por conta do emitente", F: "Por conta do destinatário", T: "Por conta de terceiros", R: "Próprio do remetente", D: "Próprio do destinatário" };
 
     $("#tabela_resumo tbody").html(
-        linhas.map(([rotulo, valor, negativo]) => `<tr><th class="font-weight-normal">${rotulo}</th><td class="text-right grid-numero">${negativo ? "− " : ""}${moeda(valor)}</td></tr>`).join("") +
+        linhas.map(([rotulo, valor, negativo]) => `<tr data-rotulo="${rotulo}"><th class="font-weight-normal">${rotulo}</th><td class="text-right grid-numero">${negativo ? "− " : ""}${moeda(valor)}</td></tr>`).join("") +
         (n.frete ? `<tr><th class="font-weight-normal">Modalidade do frete</th><td class="text-right">${escapar(fretes[n.frete] || n.frete)}</td></tr>` : "") +
         `<tr><th>Total da nota</th><td class="text-right grid-numero font-weight-bold">${moeda(n.total_nf)}</td></tr>`
     );
@@ -433,6 +434,23 @@ async function enviarFotos(arquivos) {
     }
 }
 
+// ---------- Composição de outras despesas ----------
+
+// Linha "Outras despesas" no resumo (valor da nota) e, quando a nota tem a composição gravada, o botão "Composição"
+// ao lado (só leitura). O valor e a composição vêm de GET /composicao_despesa/faturamento/:id.
+let composicao = null;
+async function mostrarComposicao(n) {
+    composicao = null;
+    const codigo = n.codigo;
+    const c = await carregarComposicao(codigo);
+    if (!c || !nota || nota.codigo !== codigo || !(c.outras_despesas > 0 || c.despesas.length)) return;
+    composicao = c.despesas.length ? c : null;
+    const linha = `<tr id="linha_outras_despesas"><th class="font-weight-normal">Outras despesas${composicao ? botaoComposicao() : ""}</th><td class="text-right grid-numero">${moeda(c.outras_despesas)}</td></tr>`;
+    // Logo depois dos valores que somam na nota (produtos, serviços, descontos e frete), antes das bases de impostos
+    const antes = $("#tabela_resumo tbody tr").filter((i, tr) => ["Produtos", "Serviços", "Desconto em produtos", "Desconto em serviços", "Frete"].includes(tr.dataset.rotulo)).last();
+    if (antes.length) antes.after(linha); else $("#tabela_resumo tbody").prepend(linha);
+}
+
 // ---------- Carga ----------
 
 async function carregar() {
@@ -447,6 +465,7 @@ async function carregar() {
     preencherItens(nota.itens);
     preencherServicos(nota.servicos);
     preencherResumo(nota);
+    mostrarComposicao(nota);
     // Mais ações da barra: as mesmas da listagem (vendedores, dados, rastreamento, XML...)
     lembrar({ ...nota, numero: nota.numero_nf, situacao_nfe: nota.situacao_nfe, tipo: nota.transacao_info && nota.transacao_info.ent_sai });
     $("#menu_mais_acoes").html(itensMenu({ ...nota, numero: nota.numero_nf, tipo: nota.transacao_info && nota.transacao_info.ent_sai }));
@@ -470,6 +489,10 @@ $(function () {
     carregar();
     ligarAcoesFaturamento();
     ligarSysnf();
+    $(document).on("click", ".btn-composicao-despesas", (e) => {
+        e.preventDefault();
+        if (nota) abrirComposicao(nota.codigo, nota.numero_nf, composicao);
+    });
     // Depois de uma alteração pelo Mais ações ou pelos itens, recarrega a nota (e o histórico)
     document.addEventListener("faturamento-alterado", () => carregar());
 

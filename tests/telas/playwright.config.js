@@ -3,6 +3,9 @@
 const { defineConfig } = require('@playwright/test');
 
 const URL_BASE = (process.env.SAXWEB_URL || 'http://localhost:8095').replace(/\/+$/, '');
+// Navegador: vazio = o Chromium do Playwright (npx playwright install chromium); "chrome" ou "msedge" = o instalado
+// na máquina, sem baixar nada
+const NAVEGADOR = process.env.SAXWEB_NAVEGADOR || undefined;
 
 module.exports = defineConfig({
   testDir: __dirname,
@@ -21,6 +24,7 @@ module.exports = defineConfig({
   ],
   use: {
     baseURL: URL_BASE + '/',
+    channel: NAVEGADOR,
     headless: true,
     locale: 'pt-BR',
     timezoneId: 'America/Sao_Paulo',

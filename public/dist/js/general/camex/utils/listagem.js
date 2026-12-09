@@ -29,8 +29,8 @@ function colunaAcoes(c) {
     return `
         <div class="btn-group">
             <a href="${base}/general/camex/view/${c.codigo}" class="btn btn-sm btn-light border">Ver</a>
-            ${botaoMaisAcoes(itensMenu(c))}
             ${editar}
+            ${botaoMaisAcoes(itensMenu(c))}
         </div>`;
 }
 

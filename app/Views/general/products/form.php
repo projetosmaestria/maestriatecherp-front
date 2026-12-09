@@ -353,6 +353,15 @@ $secao = function (string $id, string $titulo, string $resumo, string $corpo) {
                     <div id="lista_fornecedores" class="lista-editavel"></div>
                     ' . ($leitura ? '' : '<button type="button" id="btn_adicionar_fornecedor" class="btn btn-sm btn-outline-primary mt-2"><i class="fas fa-plus mr-1"></i> Adicionar fornecedor</button>')) ?>
 
+                <?php /* Autores (módulo Editora, como a aba Edição > Autores do desktop): form/autores.js mostra a seção só com o módulo contratado */ ?>
+                <div id="bloco_autores" class="d-none">
+                    <?= $secao('secao_autores', 'Autores', 'quem escreveu a obra e a comissão de direitos autorais', '
+                        <p class="ajuda mt-0">O autor é escolhido no cadastro de fornecedores. A comissão é o percentual de direitos autorais que a apuração da Editora calcula sobre as vendas deste produto.</p>
+                        <div id="lista_autores" class="lista-editavel"></div>
+                        <div id="total_autores" class="grid-subtitulo mt-1"></div>
+                        ' . ($leitura ? '' : '<button type="button" id="btn_adicionar_autor" class="btn btn-sm btn-outline-primary mt-2"><i class="fas fa-plus mr-1"></i> Adicionar autor</button>')) ?>
+                </div>
+
                 <div class="card"><div class="card-header">
                     <a data-toggle="collapse" href="#secao_estrutura" role="button" aria-expanded="false" aria-controls="secao_estrutura">
                         <span>Estrutura (composição) <small id="resumo_estrutura">· componentes, quantidades, perdas e custo</small></span><i class="fas fa-angle-down"></i></a>

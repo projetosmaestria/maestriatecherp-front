@@ -182,16 +182,24 @@ class Conciliations extends BaseController
         $titulo = 'Conciliação bancária - lançamentos';
         $filtros .= ' · Entradas: ' . self::moeda($dados->totais->entradas ?? 0) . ' · Saídas: ' . self::moeda($dados->totais->saidas ?? 0);
         $origem = fn($l) => ['R' => 'Recebimento', 'P' => 'Pagamento'][$l->origem ?? ''] ?? 'Lançamento direto';
+        // Situação "Conciliados": a API devolve o saldo inicial da conta e o saldo acumulado de cada lançamento
+        $comSaldo = isset($dados->saldo_inicial);
+        if ($comSaldo) {
+            $filtros .= ' · Saldo inicial da conta' . (!empty($dados->data_saldo_inicial) ? ' (antes de ' . self::data($dados->data_saldo_inicial) . ')' : '') . ': ' . self::moeda($dados->saldo_inicial)
+                . ' · Saldo conciliado no fim do período: ' . self::moeda($dados->saldo_final ?? 0);
+        }
         if ($formato === 'pdf') {
             $cols = [
-                ['titulo' => 'Cód.', 'largura' => '6%', 'classe' => 'num'], ['titulo' => 'Data', 'largura' => '8%'], ['titulo' => 'Histórico', 'largura' => '34%'],
-                ['titulo' => 'Plano financeiro', 'largura' => '16%'], ['titulo' => 'Entrada', 'largura' => '10%', 'classe' => 'num'], ['titulo' => 'Saída', 'largura' => '10%', 'classe' => 'num'],
-                ['titulo' => 'Conciliação', 'largura' => '16%'],
+                ['titulo' => 'Cód.', 'largura' => '6%', 'classe' => 'num'], ['titulo' => 'Data', 'largura' => '8%'], ['titulo' => 'Histórico', 'largura' => $comSaldo ? '28%' : '34%'],
+                ['titulo' => 'Plano financeiro', 'largura' => $comSaldo ? '14%' : '16%'], ['titulo' => 'Entrada', 'largura' => '10%', 'classe' => 'num'], ['titulo' => 'Saída', 'largura' => '10%', 'classe' => 'num'],
+                ...($comSaldo ? [['titulo' => 'Saldo', 'largura' => '10%', 'classe' => 'num']] : []),
+                ['titulo' => 'Conciliação', 'largura' => $comSaldo ? '14%' : '16%'],
             ];
             $linhas = array_map(fn($l) => [
                 $l->codigo, self::data($l->data_mvto),
                 ['texto' => (string) $l->historico, 'sub' => trim($origem($l) . (!empty($l->documento) ? ' · doc. ' . $l->documento : '') . (!empty($l->pessoa) ? ' · ' . $l->pessoa : ''))],
                 (string) ($l->plano_nome ?? ''), (float) $l->entrada ? self::moeda($l->entrada) : '', (float) $l->saida ? self::moeda($l->saida) : '',
+                ...($comSaldo ? [isset($l->saldo) ? self::moeda($l->saldo) : ''] : []),
                 ($l->conciliado ?? 'N') === 'S' ? 'Conciliado em ' . self::data($l->data_conciliacao) : 'Não conciliado',
             ], $dados->data);
             return $exportacao->pdf($arquivo, $titulo, $cols, $linhas, $filtros, 'landscape');
@@ -207,10 +215,11 @@ class Conciliations extends BaseController
                 return $formato === 'csv' ? $exportacao->csv($arquivo, $linhas) : $exportacao->xlsx($arquivo, $titulo, $linhas, $filtros, $colunasTexto, 'C2');
             }
         }
-        $linhas = [['Código', 'Data', 'Histórico', 'Origem', 'Documento', 'Cliente/fornecedor', 'Plano financeiro', 'Centro de custo', 'Entrada', 'Saída', 'Conciliado', 'Data da conciliação']];
+        $linhas = [['Código', 'Data', 'Histórico', 'Origem', 'Documento', 'Cliente/fornecedor', 'Plano financeiro', 'Centro de custo', 'Entrada', 'Saída', ...($comSaldo ? ['Saldo'] : []), 'Conciliado', 'Data da conciliação']];
         foreach ($dados->data as $l) {
             $linhas[] = [$l->codigo, self::data($l->data_mvto), (string) $l->historico, $origem($l), (string) ($l->documento ?? ''), (string) ($l->pessoa ?? ''), (string) ($l->plano_nome ?? ''),
-                (string) ($l->centro_nome ?? ''), (float) $l->entrada, (float) $l->saida, ($l->conciliado ?? 'N') === 'S' ? 'Sim' : 'Não', self::data($l->data_conciliacao ?? '')];
+                (string) ($l->centro_nome ?? ''), (float) $l->entrada, (float) $l->saida, ...($comSaldo ? [isset($l->saldo) ? (float) $l->saldo : ''] : []),
+                ($l->conciliado ?? 'N') === 'S' ? 'Sim' : 'Não', self::data($l->data_conciliacao ?? '')];
         }
         return $formato === 'csv' ? $exportacao->csv($arquivo, $linhas) : $exportacao->xlsx($arquivo, $titulo, $linhas, $filtros, [4], 'C2');
     }

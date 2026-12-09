@@ -1,0 +1,46 @@
+/*
+ * Contábil e Escrita > Plano contábil e Plano contábil Receita Federal: só o que é exclusivo das telas (a conta recuada
+ * pelo nível na grid, o caminho da conta e as orientações da Receita na prévia, as listas das confirmações das ações do
+ * plano). Cabeçalho, filtros, grid, formulário e barra de ações vêm de telas.css e telas_nova.css.
+ */
+
+/* Grid: a conta recuada pelo nível, como a árvore do desktop (até 5 recuos, para caber no celular) */
+.pc-conta { padding-left: calc(min(var(--pc-nivel, 0), 5) * .9rem); min-width: 12rem; }
+.pc-conta .grid-titulo.pc-analitica { font-weight: 500; }
+@media (max-width: 575.98px) {
+    .pc-conta { padding-left: calc(min(var(--pc-nivel, 0), 5) * .45rem); min-width: 0; }
+}
+
+/* Prévia: caminho da conta no plano (do grupo até a conta) */
+.pc-caminho { list-style: none; margin: 0; padding: 0; font-size: .85rem; }
+.pc-caminho li { position: relative; padding-left: 1rem; }
+.pc-caminho li + li { margin-left: .6rem; }
+.pc-caminho li::before { content: "└"; position: absolute; left: 0; color: #9ca3af; }
+.pc-caminho li:first-child::before { content: "•"; }
+
+/* Prévia do plano da Receita: orientações com as quebras de linha do texto da Receita */
+.pc-orientacoes { white-space: pre-line; font-size: .85rem; color: #4b5563; }
+
+/* Prévia: últimos lançamentos (D/C) */
+.pc-previa-mvto { padding: .4rem 0; border-bottom: 1px solid #e5e7eb; font-size: .85rem; }
+.pc-previa-mvto:last-child { border-bottom: none; }
+.pc-dc {
+    display: inline-block;
+    min-width: 1.15rem;
+    margin-right: .35rem;
+    padding: 0 .2rem;
+    border-radius: 4px;
+    background: #eef2f5;
+    color: #1e1d3f;
+    font-size: .72rem;
+    font-weight: 600;
+    text-align: center;
+    line-height: 1.15rem;
+}
+
+/* Cadastro: conta superior do código digitado */
+.pc-superior { font-size: .875rem; margin: -.25rem 0 .75rem; min-height: 1.25rem; }
+
+/* Confirmações das ações do plano: tabelas e listas com rolagem (podem ter dezenas de contas) */
+.plano-acao-tabela { max-height: 260px; overflow-y: auto; font-size: .85rem; }
+.plano-acao-lista { max-height: 150px; overflow-y: auto; }

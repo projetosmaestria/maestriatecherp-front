@@ -2,6 +2,11 @@ import { GetListSpan } from "./helper.js"
 import { api_get } from "../../helpers/api/get.js";
 import { configurarListagemModalMobile } from "./helper_modal_paginacao.js";
 
+// Setores só da empresa do registro com o parâmetro SETOR_ESTOQU_FILIAL_SELECIONADA (sem a 050.08), como o desktop;
+// senão, os de todas as empresas liberadas (GET /pedidos_venda/parametros)
+let setorDaEmpresa = false;
+api_get("/pedidos_venda/parametros", {}).then((r) => { setorDaEmpresa = !!(r && r.setor_da_empresa); }).catch(() => {});
+
 function GetSetorEstoqueId(){
     let rawId = $('#setor_id').val();
     if (!rawId) return;
@@ -39,7 +44,7 @@ const setorModalController = configurarListagemModalMobile({
     getExtraParams: () => ({
         vendedor: $('#vendedor_id').val(),
         ativo: 'S',
-        filial: $("#filial_id").val()
+        filial: setorDaEmpresa ? $("#filial_id").val() : ""
     }),
     placeholder: 'Buscar por código ou nome do setor...',
     renderItem: (r) => `

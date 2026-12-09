@@ -18,6 +18,7 @@ const TIPOS = [
     ["frete", "Custo de envio", "Frete cobrado do vendedor em cada venda"],
     ["parcelamento", "Parcelamento sem juros", "Tarifa por oferecer parcelamento sem juros"],
     ["impostos", "Impostos retidos", "Quando o relatório trouxer impostos"],
+    ["cupom", "Custo de oferecer desconto", "Quando o título do pedido está pelo preço cheio: a parte do vendedor no desconto vira título a pagar já pago (sem plano, a venda fica em Diferença)"],
     ["venda", "Venda do Full sem título", "Plano e tipo de recebimento do título gerado ao baixar"],
     ["cobranca", "Cobrança do Mercado Livre (MELIPAYMENTS)", "Lançamento avulso de débito"],
     ["credito_avulso", "Crédito sem referência", "Lançamento avulso de crédito"],

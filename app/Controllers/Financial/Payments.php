@@ -25,8 +25,10 @@ class Payments extends BaseController
     private const PERMISSAO_EXCLUIR = '115.04';
     private const PERMISSAO_RELATORIOS = '115.05';
     private const PERMISSAO_APROVAR = '115.16';
+    // Aba Financeiro > Pagamentos > 152 - Alterar tipos de pagamento (alteração dinâmica; 143.03/.04/.05 conferidas na API)
+    private const PERMISSAO_ALTERACAO_DINAMICA = '152.01';
 
-    private const SITUACOES = ['pendentes' => 'A pagar', 'pagos' => 'Pagos', 'todos' => 'A pagar e pagos'];
+    private const SITUACOES = ['pendentes' => 'A pagar', 'pagos' => 'Pagos', 'perdidos' => 'Perdidos', 'todos' => 'Todos (a pagar, pagos e perdidos)'];
     private const ORDENACOES = ['codigo', 'documento', 'fornecedor', 'vencimento', 'valor', 'liberado_pagamento', 'filial'];
 
     public function __construct() {
@@ -83,7 +85,21 @@ class Payments extends BaseController
         );
         $this->scripts_m[] = '/dist/js/financial/payments/index.js';
         $this->context['pode_excluir'] = has_permission(self::PERMISSAO_EXCLUIR);
+        $this->context['pode_alterar_lote'] = has_permission(self::PERMISSAO_ALTERACAO_DINAMICA);
         return $this->tela('financial/payments/index');
+    }
+
+    /**
+     * Financeiro > Pagamentos > Alteração dinâmica (desktop: Pagamentos > Alterar tipos de pagamento, 152.01): a própria
+     * listagem de Pagamentos com o painel da alteração aberto (marcados ou todos os filtrados). A API confere de novo.
+     */
+    public function alteracaoDinamica() {
+        if ($negado = $this->semPermissao(self::PERMISSAO_ALTERACAO_DINAMICA)) {
+            return $negado;
+        }
+        $this->context['abrir_alteracao'] = true;
+        $this->context['pagetitle'] = 'Alteração dinâmica dos pagamentos';
+        return $this->index();
     }
 
     public function create() {
@@ -329,6 +345,7 @@ class Payments extends BaseController
         if ((float) ($t->valor_pago ?? 0) > 0 || self::data($t->data_pagamento ?? null) !== '') {
             return 'Pago';
         }
+        if (self::data($t->inadimplencia ?? null) !== '') return 'Perdido';
         $venc = substr((string) ($t->vencimento ?? ''), 0, 10);
         if ($venc !== '' && $venc < date('Y-m-d')) return 'Vencido';
         if ($venc === date('Y-m-d')) return 'Vence hoje';

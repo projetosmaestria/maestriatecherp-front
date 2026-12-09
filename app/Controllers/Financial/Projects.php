@@ -126,7 +126,8 @@ class Projects extends BaseController
 
     /**
      * Exporta projetos com os mesmos filtros, filtro avançado e ordem da listagem.
-     * GET financial/projects/exportar/{csv|xlsx|pdf}?texto=&ativo=&avancado=&avancado_texto=&colunas=&ordem=&direcao=
+     * GET financial/projects/exportar/{csv|xlsx|pdf}?texto=&ativo=&modelo=&avancado=&avancado_texto=&colunas=&ordem=&direcao=
+     * modelo=S exporta os modelos de projeto (sem ele, só os projetos, como a listagem).
      * Planilha e CSV seguem as colunas escolhidas na grid; o PDF mantém o layout do relatório.
      */
     public function exportar($formato = 'xlsx')
@@ -141,6 +142,7 @@ class Projects extends BaseController
 
         $g = fn($c) => trim((string) $this->request->getGet($c));
         $ativo = in_array($g('ativo'), ['S', 'N', ''], true) ? $g('ativo') : 'S';
+        $modelo = $g('modelo') === 'S' ? 'S' : '';
         // Ordem: os campos fixos ou uma das colunas escolhidas na grid (a API confere pelo catálogo)
         $colunas = preg_match('/^[a-z_,]+$/', $g('colunas')) ? $g('colunas') : '';
         $ordem = in_array($g('ordem'), self::ORDENACOES, true) || in_array($g('ordem'), explode(',', $colunas), true) ? $g('ordem') : 'descricao';
@@ -148,7 +150,7 @@ class Projects extends BaseController
 
         $resposta = $this->curl->request('GET', 'projeto/', [
             'http_errors' => false,
-            'query' => array_merge(array_filter(['texto' => $g('texto'), 'ativo' => $ativo, 'avancado' => $g('avancado'), 'colunas' => $colunas], fn($v) => $v !== ''), [
+            'query' => array_merge(array_filter(['texto' => $g('texto'), 'ativo' => $ativo, 'modelo' => $modelo, 'avancado' => $g('avancado'), 'colunas' => $colunas], fn($v) => $v !== ''), [
                 'offset' => 0, 'limit' => -1, 'ordem' => json_encode([['campo' => $ordem, 'ordem' => $direcao]]),
             ]),
         ]);
@@ -163,8 +165,11 @@ class Projects extends BaseController
         }
 
         $exportacao = new Exportacao($this->curl);
-        $arquivo = 'projetos-' . date('Ymd-Hi');
+        $arquivo = ($modelo === 'S' ? 'modelos-de-projeto-' : 'projetos-') . date('Ymd-Hi');
         $partes = [['S' => 'Ativos', 'N' => 'Inativos'][$ativo] ?? 'Ativos e inativos'];
+        if ($modelo === 'S') {
+            array_unshift($partes, 'Modelos de projeto');
+        }
         if ($g('texto') !== '') {
             $partes[] = 'Busca: "' . $g('texto') . '"';
         }
@@ -190,7 +195,7 @@ class Projects extends BaseController
                 $r->id_projeto, $r->descricao, $vinculo($r->lig_id_status ?? 0, $r->nome_status ?? ''), $vinculo($r->lig_id_cliente ?? 0, $r->nome_cliente ?? ''),
                 $vinculo($r->lig_id_responsavel ?? 0, $r->nome_responsavel ?? ''), self::data($r->data_inicio_estimado ?? null), self::data($r->data_fim_estimado ?? null), $situacao($r),
             ], $dados->data);
-            return $exportacao->pdf($arquivo, 'Relação de projetos', $colunasPdf, $linhas, $descricaoFiltros);
+            return $exportacao->pdf($arquivo, $modelo === 'S' ? 'Relação de modelos de projeto' : 'Relação de projetos', $colunasPdf, $linhas, $descricaoFiltros);
         }
 
         // Planilha e CSV com as colunas e a ordem que o usuário escolheu na grid

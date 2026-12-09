@@ -169,9 +169,9 @@ function desenharComposicao(d) {
     const c = d.resumo.composicao;
     const item = (rotuloTexto, valor) => `<div><dt>${rotuloTexto}</dt><dd>${brl(valor)}</dd></div>`;
     $("#fc_composicao").html([
-        item("Títulos recebidos", c.recebimentos), item("Cartões creditados", c.cartoes), item("Cheques recebidos", c.cheques_recebidos),
-        item("Títulos pagos", c.pagamentos), item("Cheques emitidos", c.cheques_emitidos),
-    ].join(""));
+        item("Títulos recebidos", c.recebimentos), item("Cartões creditados", c.cartoes), item("Títulos pagos", c.pagamentos),
+        item("Cheques recebidos compensados", c.cheques_recebidos), item("Cheques emitidos compensados", c.cheques_emitidos),
+    ].join("") + '<p class="text-muted small mb-0 mt-2" style="grid-column: 1 / -1">Os cheques compensados são informativos: o título pago com cheque já está em títulos recebidos ou pagos.</p>');
 }
 
 function desenharPlanos(id, lista, cor) {

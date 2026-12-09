@@ -39,6 +39,7 @@ function acesso(c) {
     const a = c.acesso_info || {};
     if (a.bloqueado) return `<p class="small text-muted mb-0">${escapar(a.mensagem)}</p>`;
     const senha = a.primeiro_acesso ? '<span class="badge badge-warning">Senha em branco: troca no 1º acesso</span>'
+        : a.troca_proximo_acesso ? '<span class="badge badge-warning">Troca no próximo acesso</span>'
         : a.troca_obrigatoria ? '<span class="badge badge-warning">Senha vencida</span>' : (a.ultima_troca ? `trocada em ${dataBr(a.ultima_troca)}` : "");
     return `
         ${linha("Permissões", a.permissoes ? `${a.permissoes.toLocaleString("pt-BR")} função(ões)` : (String(c.supervisor) === "S" ? "todas (supervisor)" : '<span class="text-danger">nenhuma</span>'))}

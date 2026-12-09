@@ -12,7 +12,7 @@
  */
 
 const escapar = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const LOGO_EXEMPLO = "data:image/svg+xml;base64," + btoa(`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="60"><rect width="160" height="60" rx="6" fill="#e8eef3" stroke="#1e1d3f" stroke-dasharray="4 3"/><text x="80" y="35" font-family="Arial" font-size="13" text-anchor="middle" fill="#1e1d3f">Logomarca</text></svg>`);
+const LOGO_EXEMPLO = "data:image/svg+xml;base64," + btoa(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 60" width="160" height="60"><text x="80" y="35" font-family="Arial" font-size="13" text-anchor="middle" fill="#1e1d3f">Logomarca</text></svg>`);
 const VARIAVEL = /\{\{\s*([a-z_]+\.[a-z0-9_]+)\s*(?:\|\s*([a-z_]+)\s*)?\}\}/g;
 export const AREAS = ["conteudo", "cabecalho", "rodape"];
 const OPERADORES = {
@@ -56,7 +56,16 @@ export function doModelo(html) {
     div.querySelectorAll("img").forEach((img) => {
         const src = img.getAttribute("src") || "";
         const m = src.match(/^\{\{\s*([a-z_]+\.[a-z0-9_]+)\s*\}\}$/);
-        if (m) { img.setAttribute("data-var", m[1]); img.setAttribute("src", LOGO_EXEMPLO); img.classList.add("doc-var-img"); }
+        if (m) {
+            img.setAttribute("data-var", m[1]);
+            img.setAttribute("src", LOGO_EXEMPLO);
+            img.classList.add("doc-var-img");
+            // Modelos anteriores traziam max-height:60px inline, que impedia aumentar a altura ao arrastar no editor
+            if (img.style.maxHeight) {
+                if (!img.style.height) img.style.height = img.style.maxHeight;
+                img.style.removeProperty("max-height");
+            }
+        }
     });
     const textos = [];
     const caminhar = document.createTreeWalker(div, NodeFilter.SHOW_TEXT);
@@ -75,8 +84,10 @@ export function doModelo(html) {
 export function paraModelo(html) {
     const div = inerte(html);
     div.querySelectorAll("span.doc-var[data-var]").forEach((s) => s.replaceWith(document.createTextNode(`{{${s.getAttribute("data-var")}}}`)));
-    div.querySelectorAll("img[data-var]").forEach((img) => {
-        img.setAttribute("src", `{{${img.getAttribute("data-var")}}}`);
+    div.querySelectorAll("img").forEach((img) => {
+        const chave = img.getAttribute("data-var") || (img.getAttribute("src") === LOGO_EXEMPLO ? "empresa.logo" : "");
+        if (!chave) return;
+        img.setAttribute("src", `{{${chave}}}`);
         img.removeAttribute("data-var");
         img.classList.remove("doc-var-img");
     });
@@ -115,9 +126,8 @@ async function condicao(editor) {
     if (linha) { const tabela = linha.closest("table"); if (tabela) alvos.push(["tabela", tabela, "A tabela inteira"]); }
     if (!alvos.length) return avisar("Clique dentro de um parágrafo ou de uma tabela.");
     const atual = alvos.map((a) => a[1]).find((e) => e.hasAttribute("data-se"));
-    const escopos = [];
-    const rep = el.closest("[data-repetir]");
-    if (rep) escopos.push((catalogo.listas || []).find((l) => l.chave === rep.getAttribute("data-repetir"))?.escopo);
+    // Todas as repetições em volta (o item do check-list fica dentro do check-list)
+    const escopos = repeticoesEmVolta(el).map((chave) => (catalogo.listas || []).find((l) => l.chave === chave)?.escopo);
     const opcoesVar = (catalogo.grupos || []).filter((g) => g.grupo !== "Página" && (!g.lista || escopos.includes(catalogo.listas.find((l) => l.chave === g.lista)?.escopo)))
         .map((g) => `<optgroup label="${escapar(g.grupo)}">${g.itens.filter((v) => v.tipo !== "imagem").map((v) => `<option value="${escapar(v.chave)}">${escapar(v.rotulo)}</option>`).join("")}</optgroup>`).join("");
     const r = await Swal.fire({
@@ -178,6 +188,43 @@ export function marcarCondicoes(raiz) {
     });
 }
 
+/** Listas das repetições em volta do elemento (a mais próxima primeiro). */
+function repeticoesEmVolta(el) {
+    const listas = [];
+    for (let no = el && el.closest("[data-repetir]"); no; no = no.parentElement && no.parentElement.closest("[data-repetir]")) listas.push(no.getAttribute("data-repetir"));
+    return listas;
+}
+
+/**
+ * Lista com "pai" (item do check-list dentro do check-list): a linha (ou o parágrafo) de cima vira a linha do pai e as
+ * duas passam a se repetir juntas para cada registro do pai, como »»[CHEC] + »»[ITEN] no desktop.
+ */
+function agruparNoPai(alvo, pai) {
+    const anterior = alvo.previousElementSibling && !alvo.previousElementSibling.hasAttribute("data-repetir") ? alvo.previousElementSibling : null;
+    const doc = alvo.ownerDocument;
+    if (alvo.tagName === "TR") {
+        const secao = alvo.parentElement;
+        const grupo = doc.createElement("tbody");
+        grupo.setAttribute("data-repetir", pai);
+        if (/^(TBODY|THEAD|TFOOT)$/.test(secao.tagName)) {
+            // Divide a seção: as linhas de baixo vão para uma seção nova depois do grupo
+            const depois = [];
+            for (let no = alvo.nextElementSibling; no; no = no.nextElementSibling) depois.push(no);
+            secao.after(grupo);
+            if (depois.length) { const resto = doc.createElement("tbody"); depois.forEach((no) => resto.appendChild(no)); grupo.after(resto); }
+        } else (anterior || alvo).before(grupo);
+        if (anterior) grupo.appendChild(anterior);
+        grupo.appendChild(alvo);
+        if (/^(TBODY|THEAD|TFOOT)$/.test(secao.tagName) && !secao.children.length) secao.remove();
+        return;
+    }
+    const grupo = doc.createElement("div");
+    grupo.setAttribute("data-repetir", pai);
+    (anterior || alvo).before(grupo);
+    if (anterior) grupo.appendChild(anterior);
+    grupo.appendChild(alvo);
+}
+
 async function repetir(editor) {
     const el = elementoAtual(editor);
     const alvo = el && (el.closest("tr") || el.closest("p, li, div:not(.jodit-wysiwyg)"));
@@ -186,14 +233,23 @@ async function repetir(editor) {
     const r = await Swal.fire({
         title: alvo.tagName === "TR" ? "Repetir esta linha da tabela" : "Repetir este parágrafo",
         html: `<div class="text-left"><label class="small font-weight-bold" for="rep_lista">Para cada</label>
-            <select id="rep_lista" class="form-control">${(catalogo.listas || []).map((l) => `<option value="${l.chave}"${l.chave === atual ? " selected" : ""}>${escapar(l.rotulo)}</option>`).join("")}</select>
-            <p class="small text-muted mt-2 mb-0">Dentro da linha, use as variáveis do grupo correspondente (Itens, Serviços ou Parcelas). Sem registros, a linha some.</p></div>`,
+            <select id="rep_lista" class="form-control">${(catalogo.listas || []).map((l) => {
+                const pai = l.pai && (catalogo.listas || []).find((x) => x.chave === l.pai);
+                return `<option value="${l.chave}"${l.chave === atual ? " selected" : ""}>${escapar(l.rotulo)}${pai ? ` (dentro de cada ${escapar(pai.rotulo.toLowerCase())})` : ""}</option>`;
+            }).join("")}</select>
+            <p class="small text-muted mt-2 mb-0">Dentro da linha, use as variáveis do grupo correspondente (Itens, Serviços, Parcelas...). Sem registros, a linha some.
+            Item do check-list: a linha de cima vira a linha do check-list e as duas se repetem juntas, com uma linha para cada item marcado.</p></div>`,
         showCancelButton: true, showDenyButton: !!atual, denyButtonText: "Não repetir", confirmButtonText: "Aplicar", cancelButtonText: "Voltar",
         preConfirm: () => $("#rep_lista").val(),
     });
     if (r.isDenied) { alvo.removeAttribute("data-repetir"); alvo.removeAttribute("data-repetir-texto"); return mudou(editor); }
     if (!r.isConfirmed) return;
-    if (alvo.parentElement && alvo.parentElement.closest("[data-repetir]")) return avisar("Esta linha já está dentro de outra repetição.", "warning");
+    const lista = (catalogo.listas || []).find((l) => l.chave === r.value) || {};
+    const acima = alvo.parentElement ? repeticoesEmVolta(alvo.parentElement) : [];
+    if (lista.pai) {
+        if (acima.length && (acima.length > 1 || acima[0] !== lista.pai)) return avisar("Esta linha já está dentro de outra repetição.", "warning");
+        if (!acima.length) agruparNoPai(alvo, lista.pai);
+    } else if (acima.length) return avisar("Esta linha já está dentro de outra repetição.", "warning");
     alvo.setAttribute("data-repetir", r.value);
     marcarCondicoes(editor.editor);
     mudou(editor);
@@ -253,6 +309,7 @@ export function criarEditores({ somenteLeitura, supervisor, aoAlterar, alturas =
             uploader: { insertImageAsBase64URI: true, imagesExtensions: ["jpg", "png", "jpeg", "gif"] },
             filebrowser: { ajax: { url: "" } },
             image: { editSrc: false, editLink: false, useImageEditor: false, openOnDblClick: false },
+            resizer: { useAspectRatio: false, min_width: 20, min_height: 20 },
             link: { followOnDblClick: false },
             disablePlugins: ["about", "print", "preview", "speech-recognize", "ai-assistant", "spellcheck", "file", "video", "iframe", "media", "powered-by-jodit", "stat", "xpath"],
             spellcheck: true,
@@ -283,12 +340,11 @@ export function criarEditores({ somenteLeitura, supervisor, aoAlterar, alturas =
             const ed = editores[areaAtiva];
             const v = catalogo.variaveis[chave];
             if (!v) return;
-            if (v.tipo === "imagem") ed.s.insertHTML(`<img src="${LOGO_EXEMPLO}" data-var="${escapar(chave)}" class="doc-var-img" alt="${escapar(v.rotulo)}" style="max-height:60px">`);
+            if (v.tipo === "imagem") ed.s.insertHTML(`<img src="${LOGO_EXEMPLO}" data-var="${escapar(chave)}" class="doc-var-img" alt="${escapar(v.rotulo)}" style="height:60px">`);
             else {
                 if (v.lista) {
                     const el = elementoAtual(ed);
-                    const rep = el && el.closest("[data-repetir]");
-                    if (!rep || rep.getAttribute("data-repetir") !== v.lista) avisar(`"${v.rotulo}" só é trocado dentro de uma linha marcada com "Repetir para cada ${(catalogo.listas.find((l) => l.chave === v.lista) || {}).rotulo || ""}". Use o botão de repetir na linha da tabela.`, "warning");
+                    if (!repeticoesEmVolta(el).includes(v.lista)) avisar(`"${v.rotulo}" só é trocado dentro de uma linha marcada com "Repetir para cada ${(catalogo.listas.find((l) => l.chave === v.lista) || {}).rotulo || ""}". Use o botão de repetir na linha da tabela.`, "warning");
                 }
                 ed.s.insertHTML(`${etiqueta(chave)}&nbsp;`);
             }

@@ -1,0 +1,68 @@
+/* Projetos > Horas (Apontamentos e Minhas horas): totais dos filtros, barra das ações em lote, grade da semana e
+   cronômetro. O restante (cabeçalho, filtros, grid, barra de ações) vem de telas.css / telas_nova.css. */
+
+/* Totais dos filtros */
+.horas-totais { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .75rem; margin-bottom: 1rem; }
+.horas-total { background: #fff; border: 1px solid #e3e8ee; border-radius: 12px; padding: .65rem .9rem; display: flex; flex-direction: column; text-align: left; min-width: 0; }
+.horas-total span { font-size: .78rem; color: #6c757d; }
+.horas-total b { font-size: 1.2rem; color: #1f2d3d; white-space: nowrap; }
+.horas-total small { font-size: .72rem; color: #6c757d; }
+.horas-total-principal { border-color: #1e1d3f; }
+.horas-total-alerta b { color: #b26a00; }
+.horas-total-bloqueado { cursor: pointer; }
+.horas-total-bloqueado b { color: #6c757d; font-size: 1rem; }
+@media (max-width: 1199.98px) { .horas-totais { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 575.98px) { .horas-totais { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; } }
+
+/* Ações em lote acima da grid */
+.horas-lote { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .75rem; }
+.horas-lote-botoes { display: flex; flex-wrap: wrap; gap: .4rem; }
+#datatable-horas tbody tr { cursor: pointer; }
+
+/* Semana */
+.semana-barra { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin-bottom: 1rem; }
+.semana-titulo { font-size: 1.15rem; margin: 0; flex: 1 1 auto; }
+.semana-pessoa { flex: 0 1 320px; min-width: 220px; }
+.semana-tabela th, .semana-tabela td { vertical-align: middle; }
+.semana-tabela thead th { font-weight: 600; font-size: .85rem; white-space: nowrap; }
+.semana-tabela thead th small { display: block; font-weight: 400; color: #6c757d; }
+.semana-tabela .semana-hoje { color: #1e1d3f; box-shadow: inset 0 -3px 0 #1e1d3f; }
+.semana-tabela .semana-fechado { color: #adb5bd; }
+.semana-tarefa { min-width: 220px; max-width: 340px; font-weight: 400; }
+.semana-celula { min-width: 74px; text-align: center; padding: .4rem .25rem !important; }
+.semana-celula input { max-width: 72px; margin: 0 auto; }
+.semana-celula input:disabled { background: #f4f6f8; }
+.semana-outros { display: block; color: #6c757d; font-size: .72rem; margin-top: .15rem; }
+.semana-rejeitada input { border-color: #e0a800; background: #fff8e1; }
+.semana-aprovada input:disabled { background: #e9f7ef; color: #1e7e34; }
+.semana-total-linha { white-space: nowrap; }
+.semana-totais th, .semana-totais td { background: #f8f9fa; font-weight: 600; }
+.semana-sugestoes { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-top: .75rem; }
+.semana-rodape { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-top: .75rem; }
+
+/* Cronômetro */
+.cronometro-card { border-radius: 12px; }
+.cronometro-parado, .cronometro-ativo { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; }
+.cronometro-icone { font-size: 1.8rem; color: #1e1d3f; width: 2.5rem; text-align: center; }
+.cronometro-campos { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: .5rem; flex: 1 1 420px; }
+.cronometro-tempo { font-size: 2rem; font-weight: 600; font-variant-numeric: tabular-nums; color: #1e7e34; min-width: 8.5rem; }
+.cronometro-pausado .cronometro-tempo { color: #6c757d; }
+.cronometro-info { flex: 1 1 260px; min-width: 0; }
+.cronometro-botoes { display: flex; flex-wrap: wrap; gap: .4rem; }
+@media (max-width: 575.98px) {
+    .cronometro-campos { grid-template-columns: 1fr; flex-basis: 100%; }
+    .cronometro-parado .btn, .cronometro-botoes .btn { flex: 1 1 auto; }
+    .semana-pessoa { flex-basis: 100%; }
+}
+
+/* Seção Horas da tarefa e bloco do painel */
+.horas-tarefa-resumo { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem; margin-bottom: .75rem; }
+.horas-tarefa-resumo .progress { height: 8px; flex: 1 1 160px; max-width: 320px; }
+.horas-tarefa-lista td { vertical-align: middle; }
+
+/* Seção Horas da tarefa */
+.horas-totais-tarefa { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 575.98px) { .horas-totais-tarefa { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.horas-tarefa-tabela tbody tr { cursor: pointer; }
+.horas-tarefa-tabela td { vertical-align: middle; }
+.horas-excedidas b { color: #c0392b; }

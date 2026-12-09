@@ -149,8 +149,108 @@ async function atividades(dados, consulta) {
     });
 }
 
+// ---------- Burndown (etapa 6, decisão 7) ----------
+
+/** Linha vertical tracejada no dia de hoje (Chart.js 2.9 sem o plugin de anotações). */
+const marcaHoje = (indice) => ({
+    afterDatasetsDraw(chart) {
+        if (indice < 0) return;
+        const x = chart.scales["x-axis-0"].getPixelForValue(null, indice);
+        const { top, bottom } = chart.chartArea;
+        const ctx = chart.ctx;
+        ctx.save();
+        ctx.strokeStyle = "#b42318";
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bottom); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#b42318";
+        ctx.font = `500 11px ${'"Poppins", system-ui, sans-serif'}`;
+        ctx.textAlign = x > chart.chartArea.right - 40 ? "right" : "left";
+        ctx.fillText("hoje", x + (ctx.textAlign === "right" ? -4 : 4), top + 10);
+        ctx.restore();
+    },
+});
+
+let pedidoBurndown = 0;
+async function burndown(dados) {
+    const $card = $("#pp_card_burndown");
+    const $caixa = $("#pp_caixa_burndown");
+    const meu = ++pedidoBurndown;
+    const r = await consultar(`/projeto/${encodeURIComponent(dados.projeto.codigo)}/analise/burndown`);
+    if (meu !== pedidoBurndown) return;
+    $caixa.find(".ti-sem-dados").remove();
+    if (!r.ok) {
+        apagarGrafico("pp_graf_burndown");
+        // Sem a permissão: o cartão fica com o cadeado; outro erro (ou rota ainda ausente): o cartão some
+        if (r.status !== 403) return $card.prop("hidden", true);
+        $card.prop("hidden", false);
+        $caixa.find("canvas").prop("hidden", true);
+        $caixa.append(`<p class="ti-sem-dados"><i class="fas fa-lock mr-1" aria-hidden="true"></i> Sem permissão para ver o burndown. <button type="button" class="ti-kpi-bloqueado" data-aviso="${escapar(r.mensagem)}">Ver o caminho da permissão</button></p>`);
+        return;
+    }
+    const b = r.dados || {};
+    const pontos = Array.isArray(b.pontos) ? b.pontos : [];
+    $card.prop("hidden", false);
+    const tarefas = b.modo === "tarefas";
+    $("#pp_sub_burndown").text(tarefas ? "· tarefas abertas por dia × ritmo ideal (o projeto não tem horas previstas)" : "· horas que faltam (previstas − apontadas) × ritmo ideal");
+    if (!pontos.length) {
+        apagarGrafico("pp_graf_burndown");
+        $caixa.find("canvas").prop("hidden", true);
+        $caixa.append('<p class="ti-sem-dados">Sem tarefas com prazo para montar o burndown. Cadastre as tarefas com as datas e as horas previstas.</p>');
+        return;
+    }
+    $caixa.find("canvas").prop("hidden", false);
+    // No celular, muitos dias: o gráfico fica mais largo e o cartão rola de lado (decisão 16)
+    $caixa.css("min-width", celular() ? `${Math.max(520, pontos.length * 6)}px` : "");
+    const unidade = tarefas ? "tarefas abertas" : "h";
+    const formato = (v) => (v === null || v === undefined ? "—" : tarefas ? `${Number(v).toLocaleString("pt-BR")} ${Number(v) === 1 ? "tarefa aberta" : unidade}`
+        : `${Number(v).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} h`);
+    const rotulo = (d) => String(d || "").slice(0, 10).split("-").reverse().slice(0, 2).join("/");
+    let indiceHoje = pontos.findIndex((p) => String(p.data).slice(0, 10) === String(b.hoje || "").slice(0, 10));
+    if (indiceHoje < 0 && b.hoje) {
+        // Pontos agrupados por semana/período: o último ponto antes de hoje (hoje depois do fim: o último ponto)
+        const depois = pontos.findIndex((p) => String(p.data).slice(0, 10) > String(b.hoje).slice(0, 10));
+        indiceHoje = depois < 0 ? (String(b.hoje) > String(pontos[pontos.length - 1].data) ? pontos.length - 1 : -1) : depois - 1;
+    }
+    const linha = (label, chave, cor, tracejada) => ({
+        type: "line", label, data: pontos.map((p) => valorOuNulo(p[chave])), borderColor: cor, backgroundColor: tracejada ? "transparent" : "rgba(30, 29, 63, .08)",
+        borderWidth: 2, pointRadius: 0, pointHitRadius: 6, pointHoverRadius: 4, fill: !tracejada, lineTension: 0, spanGaps: true, ...(tracejada ? { borderDash: [6, 4] } : {}),
+    });
+    grafico("pp_graf_burndown", {
+        type: "line",
+        data: {
+            labels: pontos.map((p) => rotulo(p.data)),
+            datasets: [linha(tarefas ? "Tarefas abertas" : "Horas que faltam", "restante", COR.atual, false), linha("Ideal", "ideal", COR.neutro, true)],
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false, animation: { duration: 250 },
+            legend: legendaMarca({ position: "bottom", align: "center" }),
+            tooltips: tooltipMarca({
+                mode: "index", intersect: false, displayColors: true,
+                callbacks: {
+                    title: (i) => dataBrCurta(pontos[i[0].index].data),
+                    label: (i, d) => `${d.datasets[i.datasetIndex].label}: ${formato(i.yLabel)}`,
+                },
+            }),
+            scales: {
+                xAxes: eixoX({ maxRotation: 0, autoSkip: true, maxTicksLimit: celular() ? 8 : 14 }),
+                yAxes: eixoY({ callback: (v) => (tarefas ? Number(v).toLocaleString("pt-BR") : `${Number(v).toLocaleString("pt-BR")} h`), maxTicksLimit: 6, precision: 0 }, larguraEixo(celular() ? 52 : 60)),
+            },
+        },
+        plugins: [marcaHoje(indiceHoje)],
+    });
+    // Rolagem no celular: começa perto de hoje
+    const rolagem = document.getElementById("pp_rolagem_burndown");
+    if (rolagem && rolagem.scrollWidth > rolagem.clientWidth && indiceHoje > 0) {
+        rolagem.scrollLeft = Math.max(0, (indiceHoje / pontos.length) * rolagem.scrollWidth - rolagem.clientWidth / 2);
+    }
+}
+const dataBrCurta = (d) => String(d || "").slice(0, 10).split("-").reverse().join("/");
+
 export function desenharGraficos(dados, consulta) {
     if (typeof Chart === "undefined") return;
+    burndown(dados);
     evolucao(dados.series);
     previstoRealizado(dados.previsto_realizado);
     atividades(dados, consulta);

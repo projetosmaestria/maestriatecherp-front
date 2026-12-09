@@ -1,0 +1,68 @@
+/*
+ * Vendas > Controle de pedidos: só o quadro (kanban) das etapas da entrega. Cabeçalho, filtros, lista, prévia e
+ * modais usam o padrão de telas.css / telas_nova.css. Mesmo desenho do quadro de PPCP > Operações (ppcp_operacoes.css).
+ */
+.cp-resumo { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem; }
+
+/* O quadro rola dentro dele mesmo (na horizontal no celular, cada coluna na vertical): a página nunca rola de lado */
+.cp-kanban {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(240px, 1fr));
+    gap: .75rem;
+    max-width: 100%;
+    overflow-x: auto;
+    padding-bottom: .25rem;
+    scroll-snap-type: x proximity;
+}
+.cp-coluna {
+    background: var(--tn-fundo, #f4f6f8);
+    border: 1px solid var(--tn-borda, #e3e8ee);
+    border-radius: var(--tn-raio, 12px);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    scroll-snap-align: start;
+}
+.cp-coluna > header {
+    padding: .55rem .75rem;
+    border-bottom: 3px solid var(--cp-cor, #8796a5);
+}
+.cp-coluna-titulo { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-weight: 600; }
+.cp-coluna-valor { color: var(--tn-texto-2, #5b6b7c); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.cp-coluna[data-etapa="pedido"] { --cp-cor: #8796a5; }
+.cp-coluna[data-etapa="faturado"] { --cp-cor: #0069d9; }
+.cp-coluna[data-etapa="transito"] { --cp-cor: #b26a00; }
+.cp-coluna[data-etapa="entregue"] { --cp-cor: #157f3d; }
+.cp-coluna-corpo { padding: .5rem; overflow-y: auto; max-height: 68vh; }
+.cp-vazio { color: var(--tn-texto-3, #8796a5); text-align: center; padding: 1rem .5rem; font-size: .88rem; }
+
+.cp-cartao {
+    background: var(--tn-cartao, #fff);
+    border: 1px solid var(--tn-borda, #e3e8ee);
+    border-left: 4px solid var(--cp-cor, #8796a5);
+    border-radius: .6rem;
+    padding: .55rem .65rem;
+    margin-bottom: .5rem;
+    cursor: pointer;
+    font-size: .86rem;
+}
+.cp-cartao:hover { border-color: var(--tn-borda-forte, #cfd8e2); }
+.cp-cartao:focus-visible { outline: 2px solid var(--tn-principal, #1e1d3f); outline-offset: 1px; }
+.cp-cartao.ativo { background: var(--tn-claro, #e3f5f4); box-shadow: 0 0 0 2px var(--tn-principal, #1e1d3f); }
+.cp-cartao-topo { display: flex; align-items: center; gap: .4rem; }
+.cp-cartao-topo .grid-numero { font-weight: 600; }
+.cp-cartao-topo .cp-total { margin-left: auto; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cp-cartao-cliente { font-weight: 600; overflow-wrap: anywhere; margin-top: .15rem; }
+.cp-cartao-meta { color: var(--tn-texto-2, #5b6b7c); font-size: .8rem; overflow-wrap: anywhere; }
+.cp-cartao-rodape { display: flex; align-items: center; justify-content: space-between; gap: .4rem; margin-top: .35rem; }
+.cp-cartao-rodape .btn { padding: .15rem .45rem; }
+.cp-prazo.atrasado { color: var(--tn-erro, #b42318); font-weight: 600; }
+.cp-prazo.proximo { color: #b26a00; font-weight: 600; }
+.cp-mais { width: 100%; }
+/* Menu "Mais ações" do cartão, levado para o body para não ser cortado pela coluna que rola */
+.cp-menu-flutuante { max-height: 70vh; overflow-y: auto; z-index: 1060; }
+
+@media (max-width: 767.98px) {
+    .cp-kanban { grid-template-columns: repeat(4, 82vw); }
+    .cp-coluna-corpo { max-height: 60vh; }
+}

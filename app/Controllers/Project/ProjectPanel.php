@@ -4,6 +4,7 @@ namespace App\Controllers\Project;
 
 use App\Controllers\BaseController;
 use App\Libraries\Exportacao;
+use App\Libraries\LinkPublico;
 use CodeIgniter\Exceptions\PageNotFoundException;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -38,7 +39,15 @@ class ProjectPanel extends BaseController
     // Ações do "Mais ações" do projeto (as mesmas da listagem de Projetos), com a permissão da tela de destino
     private const AVISOS_ACOES = [
         'alterar' => '1023.03', 'pagar' => '115.01', 'receber' => '102.01', 'orcamentos' => '017.03', 'pedidos' => '019.03',
-        'ops' => '424.01', 'atividades' => '1033.01', 'nova-atividade' => '1033.02',
+        'ops' => '424.01', 'atividades' => '1033.01', 'nova-atividade' => '1033.02', 'cronograma' => '1045.01',
+        // Card "Portal do cliente" (etapa 7a): gerar, enviar, renovar, revogar e responder
+        'portal' => '1023.08',
+    ];
+    private const PERMISSAO_PORTAL = '1023.08';
+
+    // Saúde do projeto (decisão 3 da etapa 6), com o mesmo rótulo da tela
+    private const SAUDE = [
+        'atrasado' => 'Atrasado', 'atencao' => 'Atenção', 'no_prazo' => 'No prazo', 'sem_cronograma' => 'Sem cronograma', 'concluido' => 'Concluído',
     ];
 
     protected $curl;
@@ -71,6 +80,7 @@ class ProjectPanel extends BaseController
             ],
             'styles' => [
                 '/dist/css/telas_iniciais.css?' . @filemtime(FCPATH . 'dist/css/telas_iniciais.css'),
+                '/dist/css/projeto_saude.css?' . @filemtime(FCPATH . 'dist/css/projeto_saude.css'),
             ],
             'scripts' => [],
             'scripts_m' => ['/dist/js/project/project_panel/index.js?' . @filemtime(FCPATH . 'dist/js/project/project_panel/index.js')],
@@ -131,6 +141,12 @@ class ProjectPanel extends BaseController
             }
         }
 
+        // Horas por pessoa e por tarefa principal para a seção Andamento do relatório (sem as horas: a seção não sai)
+        [$stHoras, $horas] = $this->api('projeto/' . $projeto . '/analise/horas', $consulta);
+        $horas = $stHoras === 200 && is_object($horas) ? $horas
+            : ($stHoras === 403 ? (object) ['bloqueado' => true, 'mensagem' => $horas->mensagem ?? $horas->message ?? 'Sem permissão.'] : null);
+        $listas = self::listasAndamento($analise, $horas);
+
         $p = $analise->projeto;
         $partes = ['Projeto ' . $p->codigo . ' - ' . trim((string) ($p->descricao ?? ''))];
         $partes[] = isset($consulta['inicio'])
@@ -149,12 +165,12 @@ class ProjectPanel extends BaseController
         if ($formato === 'pdf') {
             $corpo = view('project/project_panel/relatorio_pdf', [
                 'a' => $analise, 'blocos' => $blocos, 'secoes' => $secoes, 'titulos' => self::SECOES,
-                'previsto' => self::previstoRealizado($analise), 'avisos' => self::avisos($analise),
+                'previsto' => self::previstoRealizado($analise), 'avisos' => self::avisos($analise), 'listas' => $listas,
             ]);
             [$html, $estilos] = explode('<!--estilos-->', $corpo, 2) + [1 => ''];
             return $exportacao->pdf($arquivo, 'Relatório do projeto', [], [], $filtros, 'portrait', ['corpo' => $html, 'estilos' => $estilos, 'total' => $linhas]);
         }
-        return $exportacao->planilha($arquivo, $this->planilha($analise, $blocos, $secoes, $filtros));
+        return $exportacao->planilha($arquivo, $this->planilha($analise, $blocos, $secoes, $filtros, $listas));
     }
 
     /** Sem 1023.05: o aviso com o caminho e volta ao painel (ou, sem 1023.01, à página anterior). */
@@ -169,6 +185,85 @@ class ProjectPanel extends BaseController
         }
         $anterior = url_anterior();
         return redirect()->to($anterior && strpos($anterior, '/project_panel') === false ? $anterior : base_url('modulos'));
+    }
+
+    /**
+     * Portal do cliente (etapa 7a): o que precisa do front — cifrar o código do link com o CNPJ (LinkPublico, contexto
+     * "portal") e conferir o link antes de mandar à API. As demais ações do card (listar, renovar, revogar, registrar
+     * envio, acessos, responder) o JS chama direto na API.
+     * POST project/project_panel/portal/:projeto { acao: gerar | novo_codigo | whatsapp | email, ... }
+     *   gerar        { nome, email, telefone, validade_dias, empresa } → POST /projeto/:id/portal/links
+     *   novo_codigo  { link }                                          → POST /projeto/:id/portal/links/:link/novo_codigo
+     *   whatsapp     { link_id, link, para }                           → POST .../whatsapp (MaestriaTech Chat; 409 sem_xkeychat sem ele)
+     *   email        { link_id, link, para }                           → POST .../email (SMTP; 422 sem_smtp sem ele)
+     * O código aparece só nesta resposta (url, mensagem pronta e whatsapp_url); o banco guarda o hash.
+     */
+    public function portal($projeto)
+    {
+        if (!has_permission(self::PERMISSAO_PORTAL)) {
+            return $this->response->setStatusCode(403)->setJSON(['message' => aviso_permissao(self::PERMISSAO_PORTAL)]);
+        }
+        if (!LinkPublico::configurado() || strlen((string) getenv('LINK_PUBLICO_CHAVE_FRONT')) < 32) {
+            return $this->response->setStatusCode(503)->setJSON([
+                'message' => 'O link do portal do cliente ainda não está configurado nesta instalação (LINK_PUBLICO_CHAVE e LINK_PUBLICO_CHAVE_FRONT no .env do Maestria ERP e da API). Fale com o suporte.',
+            ]);
+        }
+        $corpo = json_decode((string) $this->request->getBody(), true) ?: [];
+        $acao = (string) ($corpo['acao'] ?? '');
+        $projeto = (int) $projeto;
+        $link = (int) ($corpo['link_id'] ?? $corpo['link'] ?? 0);
+        $repassar = function (string $rota, array $json) {
+            $resposta = $this->curl->request('POST', $rota, ['http_errors' => false, 'json' => (object) $json]);
+            return [$resposta->getStatusCode(), json_decode((string) $resposta->getBody(), true) ?: []];
+        };
+
+        if ($acao === 'gerar' || $acao === 'novo_codigo') {
+            [$status, $dados] = $acao === 'gerar'
+                ? $repassar("projeto/{$projeto}/portal/links", [
+                    'nome' => mb_substr((string) ($corpo['nome'] ?? ''), 0, 200),
+                    'email' => mb_substr((string) ($corpo['email'] ?? ''), 0, 200),
+                    'telefone' => mb_substr((string) ($corpo['telefone'] ?? ''), 0, 40),
+                    'validade_dias' => $corpo['validade_dias'] ?? '',
+                    'empresa' => (int) ($corpo['empresa'] ?? 0),
+                ])
+                : $repassar("projeto/{$projeto}/portal/links/{$link}/novo_codigo", []);
+            if (!in_array($status, [200, 201], true) || empty($dados['link']['codigo'])) {
+                return $this->response->setStatusCode($status >= 400 ? $status : 502)->setJSON(array_merge(['message' => 'Não foi possível gerar o link do portal.'], $dados));
+            }
+            $codigo = LinkPublico::cifrar(empresa_cnpj(), (string) $dados['link']['codigo'], null, LinkPublico::CONTEXTO_PORTAL);
+            if ($codigo === null) {
+                return $this->response->setStatusCode(500)->setJSON(['message' => 'Não foi possível montar o link (chave LINK_PUBLICO_CHAVE inválida).']);
+            }
+            $url = base_url('portal/' . $codigo);
+            $mensagem = str_replace('{link}', $url, (string) ($dados['mensagem'] ?? ''));
+            if (strpos((string) ($dados['mensagem'] ?? ''), '{link}') === false) {
+                $mensagem = trim($mensagem) . "\n" . $url;
+            }
+            $whatsapp = (string) ($dados['whatsapp'] ?? '');
+            unset($dados['link']);
+            return $this->response->setStatusCode($status)->setJSON(array_merge($dados, [
+                'url' => $url,
+                'mensagem' => $mensagem,
+                'whatsapp_url' => 'https://wa.me/' . $whatsapp . '?text=' . rawurlencode($mensagem),
+            ]));
+        }
+
+        if ($acao === 'whatsapp' || $acao === 'email') {
+            // Só um link deste portal, desta empresa
+            $url = trim((string) ($corpo['link'] ?? ''));
+            $prefixo = base_url('portal/');
+            $decifrado = strpos($url, $prefixo) === 0 ? LinkPublico::decifrar(substr($url, strlen($prefixo)), null, LinkPublico::CONTEXTO_PORTAL) : null;
+            if (!$decifrado || $decifrado['cnpj'] !== empresa_cnpj() || $link <= 0) {
+                return $this->response->setStatusCode(422)->setJSON(['message' => 'Link inválido. Gere o código de novo.']);
+            }
+            [$status, $dados] = $repassar("projeto/{$projeto}/portal/links/{$link}/{$acao}", [
+                'link' => $url,
+                'para' => mb_substr((string) ($corpo['para'] ?? ''), 0, $acao === 'email' ? 600 : 20),
+            ]);
+            return $this->response->setStatusCode($status)->setJSON($dados ?: ['message' => $acao === 'email' ? 'Não foi possível enviar o e-mail.' : 'Não foi possível enviar pelo MaestriaTech Chat.']);
+        }
+
+        return $this->response->setStatusCode(422)->setJSON(['message' => 'Ação inválida.']);
     }
 
     private function api(string $rota, array $consulta): array
@@ -222,16 +317,28 @@ class ProjectPanel extends BaseController
                 (int) ($at->vencidas ?? 0) ? self::plural($at->vencidas, 'vencida', 'vencidas') : null,
             ], (int) ($at->vencidas ?? 0) > 0);
         }
+        // Avanço físico (pelas tarefas, ou pelas atividades sem tarefas) × prazo decorrido, e o financeiro (etapa 6)
         $av = $an->avanco ?? (object) [];
-        if ($bloq($at)) {
+        $fin = $an->financeiro ?? null;
+        $pelo = ['tarefas' => 'pelas tarefas', 'atividades' => 'pelas atividades'][$av->base ?? ''] ?? '';
+        $linhaFin = ($av->financeiro ?? null) !== null
+            ? 'financeiro ' . self::pct($av->financeiro) . ($fin && ($fin->custo_realizado ?? null) !== null ? ' (' . self::moeda($fin->custo_realizado) . ' de ' . self::moeda($fin->custo_estimado ?? null) . ')' : '')
+            : ($fin && ($fin->custo_realizado ?? null) !== null ? 'custo realizado ' . self::moeda($fin->custo_realizado) . ' (sem custo estimado)' : null);
+        $linhaMo = $fin && ($fin->mao_obra_realizada ?? null) !== null ? 'mão de obra ' . self::moeda($fin->mao_obra_realizada) . ' de ' . self::moeda($fin->mao_obra_prevista ?? null) : null;
+        if (($av->fisico ?? null) === null && $bloq($at) && ($av->base ?? '') !== 'tarefas') {
             $andamento[] = $semPermissao('Avanço × tempo', $at);
-        } elseif (($av->fisico ?? null) === null || ($av->tempo ?? null) === null) {
-            $andamento[] = $item('Avanço × tempo', '—', null, 'texto', [($av->tempo ?? null) === null ? 'sem prazo para comparar' : 'sem atividades para medir o avanço']);
+        } elseif (($av->fisico ?? null) === null) {
+            $andamento[] = $item('Avanço × tempo', '—', null, 'texto', ['sem tarefas nem atividades para medir o avanço', $linhaFin, $linhaMo]);
+        } elseif (($av->tempo ?? null) === null) {
+            $andamento[] = $item('Avanço físico', self::pct($av->fisico), (float) $av->fisico, 'pct', [trim($pelo . ' · sem prazo para comparar', ' ·'), $linhaFin, $linhaMo]);
         } else {
             $andamento[] = $item('Avanço × tempo', self::pct($av->fisico) . ' × ' . self::pct($av->tempo), null, 'texto', [
-                !empty($av->abaixo_do_previsto) ? 'abaixo do previsto (' . self::numero(abs((float) $av->diferenca), 1) . ' p.p.)' : 'no ritmo do prazo',
-                'atividades concluídas × prazo decorrido',
+                !empty($av->abaixo_do_previsto) ? 'abaixo do previsto (' . self::numero(abs((float) ($av->diferenca ?? 0)), 1) . ' p.p.)' : 'no ritmo do prazo',
+                trim('físico ' . $pelo) . ' × prazo decorrido', $linhaFin, $linhaMo,
             ], !empty($av->abaixo_do_previsto));
+        }
+        foreach (self::itensSaude($an) as $extra) {
+            $andamento[] = $item(...$extra);
         }
         $e = $an->esforco ?? (object) [];
         if (!(float) ($e->estimado ?? 0) && !(float) ($e->real ?? 0)) {
@@ -338,6 +445,13 @@ class ProjectPanel extends BaseController
             ]);
         }
 
+        $saude = $an->saude ?? null;
+        if ($saude && isset(self::SAUDE[$saude->situacao ?? ''])) {
+            $motivos = array_values(array_filter(is_array($saude->motivos ?? null) && $saude->motivos ? $saude->motivos : [$saude->motivo ?? '']));
+            array_unshift($andamento, $item('Saúde', self::SAUDE[$saude->situacao], null, 'texto', $motivos ?: [(string) ($saude->motivo ?? '')],
+                in_array($saude->situacao, ['atrasado', 'atencao'], true)));
+        }
+
         $blocos = [
             ['titulo' => 'Andamento', 'sub' => 'projeto inteiro, posição de hoje', 'itens' => $andamento],
             ['titulo' => 'Resultado', 'sub' => 'projeto inteiro', 'itens' => $resultado],
@@ -362,6 +476,82 @@ class ProjectPanel extends BaseController
             $blocos[] = ['titulo' => 'No período', 'sub' => self::data($n->inicio ?? null) . ' a ' . self::data($n->fim ?? null), 'itens' => $periodo];
         }
         return $blocos;
+    }
+
+    /**
+     * Cartões novos do Andamento (etapa 6): atrasos, próximo marco e desvio da linha de base, como argumentos de $item
+     * [rótulo, valor, número, formato, detalhes, alerta]. Campo ausente na análise: o cartão não sai.
+     */
+    private static function itensSaude($an): array
+    {
+        $itens = [];
+        $at = $an->atrasos ?? null;
+        if ($at) {
+            $tv = (int) ($at->tarefas_vencidas ?? 0);
+            $mv = (int) ($at->marcos_vencidos ?? 0);
+            $detalhes = [self::plural($tv, 'tarefa vencida', 'tarefas vencidas') . ' · ' . self::plural($mv, 'marco perdido', 'marcos perdidos')];
+            if (($at->lista ?? false) === null) {
+                $detalhes[] = 'sem permissão para ver os nomes das tarefas';
+            }
+            $itens[] = ['Atrasos', self::inteiro($tv + $mv), (float) ($tv + $mv), 'inteiro', $detalhes, $tv + $mv > 0];
+        }
+        if (property_exists($an, 'proximo_marco')) {
+            $m = $an->proximo_marco;
+            $itens[] = !$m ? ['Próximo marco', '—', null, 'texto', ['nenhum marco em aberto'], false]
+                : ['Próximo marco', self::data($m->data ?? null) ?: '—', null, 'texto', [
+                    ($m->titulo ?? null) !== null ? (string) $m->titulo : 'sem permissão para ver o nome',
+                    ($m->dias ?? null) === null ? null : ((int) $m->dias < 0 ? self::plural(abs((int) $m->dias), 'dia', 'dias') . ' vencido' : ((int) $m->dias === 0 ? 'hoje' : 'em ' . self::plural($m->dias, 'dia', 'dias'))),
+                ], ($m->dias ?? 0) < 0];
+        }
+        if (property_exists($an, 'linha_base')) {
+            $lb = $an->linha_base;
+            if (!$lb) {
+                $itens[] = ['Desvio da linha de base', '—', null, 'texto', ['nenhuma linha de base gravada'], false];
+            } else {
+                $d = $lb->desvio_fim_dias ?? null;
+                $deslocados = array_filter((array) ($lb->marcos ?? []), fn($x) => (int) ($x->desvio_dias ?? 0) !== 0);
+                $itens[] = ['Desvio da linha de base', $d === null ? '—' : self::sinalDias($d), $d === null ? null : (float) $d, $d === null ? 'texto' : 'dias', [
+                    'fim do projeto × linha de base ' . ($lb->numero ?? '') . (($lb->descricao ?? '') !== '' ? ' (' . $lb->descricao . ')' : '') . (($lb->data ?? null) ? ' de ' . self::data($lb->data) : ''),
+                    $deslocados ? self::plural(count($deslocados), 'marco deslocado', 'marcos deslocados') : null,
+                ], (int) $d > 0];
+            }
+        }
+        return $itens;
+    }
+
+    /** Desvio em dias com sinal (+ depois, − antes da linha de base). */
+    public static function sinalDias($dias): string
+    {
+        $n = (int) round((float) $dias);
+        return $n === 0 ? 'no dia' : ($n > 0 ? '+' : '−') . self::plural(abs($n), 'dia', 'dias');
+    }
+
+    /**
+     * Listas do Andamento para o relatório (etapa 6, decisão 10): marcos (previsto × real × base), tarefas atrasadas
+     * (só quando a API manda os nomes) e horas por pessoa e por tarefa principal (GET /projeto/:id/analise/horas).
+     */
+    private static function listasAndamento($a, $horas): array
+    {
+        $an = $a->andamento ?? (object) [];
+        $lb = $an->linha_base ?? null;
+        $marcos = [];
+        foreach ((array) ($lb->marcos ?? []) as $m) {
+            $marcos[] = ['titulo' => (string) ($m->titulo ?? ''), 'previsto' => self::data($m->previsto ?? null), 'real' => self::data($m->real ?? null),
+                'base' => self::data($m->base ?? null), 'desvio' => ($m->desvio_dias ?? null) === null ? null : (int) $m->desvio_dias];
+        }
+        $atrasadas = [];
+        $lista = $an->atrasos->lista ?? null;
+        foreach (is_array($lista) ? $lista : [] as $t) {
+            $atrasadas[] = ['titulo' => (string) ($t->titulo ?? ''), 'tipo' => ($t->tipo ?? 'T') === 'M' ? 'Marco' : 'Tarefa',
+                'fim' => self::data($t->fim_previsto ?? null), 'dias' => (int) ($t->dias ?? 0)];
+        }
+        return [
+            'marcos' => $marcos,
+            'linha_base' => $lb ? trim(($lb->numero ?? '') . (($lb->descricao ?? '') !== '' ? ' - ' . $lb->descricao : '') . (($lb->data ?? null) ? ' (' . self::data($lb->data) . ')' : '')) : '',
+            'atrasadas' => $atrasadas,
+            'atrasadas_sem_nome' => isset($an->atrasos) && ($an->atrasos->lista ?? false) === null,
+            'horas' => $horas,
+        ];
     }
 
     /** Previsto × realizado (o gráfico da tela em tabela): [rótulo, valor|null (sem permissão), grupo]. */
@@ -397,7 +587,7 @@ class ProjectPanel extends BaseController
 
     // ---------- Planilha ----------
 
-    private function planilha($a, array $blocos, array $secoes, string $filtros): Spreadsheet
+    private function planilha($a, array $blocos, array $secoes, string $filtros, array $listas = []): Spreadsheet
     {
         $planilha = new Spreadsheet();
         $p = $a->projeto;
@@ -441,12 +631,14 @@ class ProjectPanel extends BaseController
         }
         $aba = $this->aba($planilha, 'Resumo', $linhas, [], 'A2');
         foreach ($formatos as $linha => $formato) {
-            $mascara = ['moeda' => '"R$" #,##0.00;-"R$" #,##0.00', 'pct' => '0.0"%"', 'horas' => '0.0" h"', 'inteiro' => '#,##0'][$formato] ?? null;
+            $mascara = ['moeda' => '"R$" #,##0.00;-"R$" #,##0.00', 'pct' => '0.0"%"', 'horas' => '0.0" h"', 'inteiro' => '#,##0', 'dias' => '+#,##0" dias";-#,##0" dias";"no dia"'][$formato] ?? null;
             if ($mascara) {
                 $aba->getStyle('C' . $linha)->getNumberFormat()->setFormatCode($mascara);
             }
         }
         $aba->getColumnDimension('D')->setAutoSize(false)->setWidth(90);
+
+        $this->abasAndamento($planilha, $listas);
 
         // Uma aba por seção, com todos os registros e a linha de totais
         foreach ($secoes as $chave => $s) {
@@ -467,6 +659,65 @@ class ProjectPanel extends BaseController
         }
         $planilha->setActiveSheetIndex(0);
         return $planilha;
+    }
+
+    /** Abas da seção Andamento (etapa 6): marcos × linha de base, tarefas atrasadas e horas (por pessoa e por tarefa principal). */
+    private function abasAndamento(Spreadsheet $planilha, array $listas): void
+    {
+        if (!empty($listas['marcos'])) {
+            $temReal = (bool) array_filter(array_column($listas['marcos'], 'real'));
+            $linhas = [array_values(array_filter(['Marco', 'Previsto', $temReal ? 'Real' : null, 'Linha de base' . ($listas['linha_base'] !== '' ? ' ' . $listas['linha_base'] : ''), 'Desvio (dias)']))];
+            foreach ($listas['marcos'] as $m) {
+                $linhas[] = $temReal ? [$m['titulo'], $m['previsto'], $m['real'], $m['base'], $m['desvio'] ?? ''] : [$m['titulo'], $m['previsto'], $m['base'], $m['desvio'] ?? ''];
+            }
+            $this->aba($planilha, 'Marcos', $linhas);
+        }
+        if (!empty($listas['atrasadas'])) {
+            $linhas = [['Tarefa ou marco', 'Tipo', 'Fim previsto', 'Dias de atraso']];
+            foreach ($listas['atrasadas'] as $t) {
+                $linhas[] = [$t['titulo'], $t['tipo'], $t['fim'], $t['dias']];
+            }
+            $this->aba($planilha, 'Tarefas atrasadas', $linhas);
+        }
+        $h = $listas['horas'] ?? null;
+        if (!$h) {
+            return;
+        }
+        if (!empty($h->bloqueado)) {
+            $this->aba($planilha, 'Horas', [['Sem permissão'], [self::textoHtml($h->mensagem ?? '')]]);
+            return;
+        }
+        $custo = !empty($h->ver_custo);
+        $linhas = [['Colaborador', 'Horas', 'Aprovadas', 'Faturáveis', 'Custo', 'Último lançamento']];
+        foreach ($h->pessoas ?? [] as $x) {
+            $linhas[] = [$x->nome ?? ('Cód. ' . ($x->codigo ?? '')), (float) ($x->horas ?? 0), (float) ($x->aprovadas ?? 0), (float) ($x->faturaveis ?? 0),
+                $custo ? (float) ($x->custo ?? 0) : 'Sem permissão', self::data($x->ultimo_lancamento ?? null)];
+        }
+        $aba = $this->aba($planilha, 'Horas por pessoa', $linhas);
+        $aba->getStyle('B2:D' . max(2, count($linhas)))->getNumberFormat()->setFormatCode('0.0');
+        $aba->getStyle('E2:E' . max(2, count($linhas)))->getNumberFormat()->setFormatCode('#,##0.00');
+        if (is_array($h->por_tarefa ?? null)) {
+            $linhas = [['Tarefa principal', 'Horas previstas', 'Horas apontadas', '% apontado', 'Custo']];
+            foreach ($h->por_tarefa as $t) {
+                [$previstas, $apontadas] = self::horasTarefa($t);
+                $linhas[] = [self::tituloTarefa($t), $previstas, $apontadas, $previstas > 0 ? round($apontadas / $previstas * 100, 1) : '',
+                    $custo ? (float) ($t->custo ?? 0) : 'Sem permissão'];
+            }
+            $aba = $this->aba($planilha, 'Horas por tarefa', $linhas);
+            $aba->getStyle('B2:D' . max(2, count($linhas)))->getNumberFormat()->setFormatCode('0.0');
+            $aba->getStyle('E2:E' . max(2, count($linhas)))->getNumberFormat()->setFormatCode('#,##0.00');
+        }
+    }
+
+    /** [previstas, apontadas] de uma tarefa principal de GET /projeto/:id/analise/horas (por_tarefa). */
+    public static function horasTarefa($t): array
+    {
+        return [(float) ($t->previstas ?? $t->horas_previstas ?? 0), (float) ($t->apontadas ?? $t->horas_apontadas ?? $t->horas ?? 0)];
+    }
+
+    public static function tituloTarefa($t): string
+    {
+        return (string) ($t->titulo ?? $t->nome ?? $t->descricao ?? ('Tarefa ' . ($t->id ?? $t->tarefa_id ?? '')));
     }
 
     /** Cria a aba com o cabeçalho no padrão da Exportacao::xlsx() (fundo #3D5170, filtro e painel congelado). */

@@ -231,7 +231,7 @@
                                             </div>
                                             <small class="ajuda d-block mb-3">
                                                 O CSC (código de segurança do contribuinte) é obrigatório para a NFC-e e vem da SEFAZ do estado; ele fica no SysNF.
-                                                <b>Atenção:</b> o ambiente de emissão no sistema (homologação ou produção) vem dos parâmetros de NF-e e de NFS-e da empresa (campo Ambiente) e precisa ser o mesmo deste cadastro, senão a emissão é recusada.
+                                                <b>Atenção:</b> o ambiente de emissão no Maestria ERP (homologação ou produção) vem dos parâmetros de NF-e e de NFS-e da empresa (SAX desktop, campo Ambiente) e precisa ser o mesmo deste cadastro, senão a emissão é recusada.
                                             </small>
                                             <div id="sysnf_passos" class="mb-3 d-none"></div>
                                             <div class="text-right">

@@ -697,6 +697,11 @@
     <script src="<?= base_url() ?>/dist/js/helpers/utils.js?<?= VERSION ?>"></script>
     <script src="<?= base_url() ?>/dist/js/admin.js?<?= VERSION ?>" type="module"></script>
     <script src="<?= base_url() ?>/dist/js/helpers/notificacoes.js?<?= VERSION ?>" type="module"></script>
+    <!-- Novidades (public/dist/js/helpers/novidades.js): modal com o que há de novo no módulo em que o usuário entrou -->
+    <script>
+        window.SAX_NOVIDADES = { modulo: <?= (int) session()->get('modulo') ?>, usuario: <?= json_encode((string) ((session()->get('user_data') ?? [])['id'] ?? '')) ?>, empresa: <?= json_encode((string) empresa_cnpj()) ?> };
+    </script>
+    <script src="<?= base_url() ?>/dist/js/helpers/novidades.js?<?= @filemtime(FCPATH . 'dist/js/helpers/novidades.js') ?>" type="module"></script>
     <!-- Tamanho das letras (menu do usuário) -->
     <script src="<?= base_url() ?>/dist/js/helpers/tamanho_fonte.js?<?= @filemtime(FCPATH . 'dist/js/helpers/tamanho_fonte.js') ?>"></script>
     <!-- Seletor segmentado: select[data-segmentos] vira .tn-segmentos em qualquer tela (ver o cabeçalho do arquivo) -->

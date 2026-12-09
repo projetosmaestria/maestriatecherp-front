@@ -93,6 +93,16 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
             <h2 class="ti-bloco">Andamento <small>· projeto inteiro, posição de hoje</small></h2>
             <div class="ti-kpis pp-kpis" id="pp_andamento"></div>
 
+            <?php // Burndown (etapa 6, decisão 7): horas que faltam × linha ideal; sem horas previstas, tarefas abertas por dia ?>
+            <section class="ti-card" id="pp_card_burndown" hidden aria-labelledby="pp_titulo_burndown">
+                <div class="ti-card-cabecalho"><h2 id="pp_titulo_burndown">Burndown <small id="pp_sub_burndown">· horas que faltam × ritmo ideal</small></h2></div>
+                <div class="ti-card-corpo">
+                    <div class="pp-burndown-rolagem" id="pp_rolagem_burndown">
+                        <div class="ti-grafico" id="pp_caixa_burndown"><canvas id="pp_graf_burndown" aria-label="Burndown do projeto" role="img"></canvas></div>
+                    </div>
+                </div>
+            </section>
+
             <h2 class="ti-bloco">Resultado <small>· projeto inteiro</small></h2>
             <div class="ti-kpis pp-kpis" id="pp_resultado"></div>
 
@@ -119,10 +129,19 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
                 <div class="ti-card-corpo"><div class="ti-grafico" id="pp_caixa_atividades"><canvas id="pp_graf_atividades" aria-label="Previsto × realizado por atividade" role="img"></canvas></div></div>
             </section>
 
+            <?php // Portal do cliente (etapa 7a): links por pessoa, comentários do cliente e respostas (utils/portal.js) ?>
+            <section class="ti-card pp-portal" id="pp_card_portal" hidden aria-labelledby="pp_titulo_portal">
+                <div class="ti-card-cabecalho">
+                    <h2 id="pp_titulo_portal">Portal do cliente <small id="pp_sub_portal">· o cliente acompanha o projeto por um link, sem login</small></h2>
+                    <button type="button" class="ti-link-acao" id="pp_portal_gerar"><i class="fas fa-link mr-1" aria-hidden="true"></i>Gerar link</button>
+                </div>
+                <div class="ti-card-corpo" id="pp_portal"></div>
+            </section>
+
             <h2 class="ti-bloco">Detalhes <small id="pp_texto_detalhes">· clique para abrir cada seção</small></h2>
             <div id="pp_secoes"></div>
 
-            <p class="ti-rodape">Os números são os mesmos da prévia do projeto, da tela inicial e do Resumo dos projetos. Recebido e pago: valor efetivamente pago dos títulos baixados (juros e descontos à parte); em aberto: títulos sem pagamento, de qualquer vencimento; o restante de uma baixa parcial é um título novo em aberto. Vendido: pedidos aprovados e faturados; faturado: notas de venda dos pedidos do projeto. Custo e receita estimados vêm do planejamento do cadastro ou, quando vazios, da soma das atividades. O período escolhido filtra só o bloco "No período" e as seções; a faixa, o andamento, o resultado e os gráficos são sempre do projeto inteiro. Só entra o movimento das empresas liberadas para você, e cada bloco exige a permissão da tela de origem.</p>
+            <p class="ti-rodape">Os números são os mesmos da prévia do projeto, da tela inicial e do Resumo dos projetos. Recebido e pago: valor efetivamente pago dos títulos baixados (juros e descontos à parte); em aberto: títulos sem pagamento, de qualquer vencimento; o restante de uma baixa parcial é um título novo em aberto. Vendido: pedidos aprovados e faturados; faturado: notas de venda dos pedidos do projeto. Custo e receita estimados vêm do planejamento do cadastro ou, quando vazios, da soma das atividades. O período escolhido filtra só o bloco "No período" e as seções; a faixa, o andamento, o resultado e os gráficos são sempre do projeto inteiro. Só entra o movimento das empresas liberadas para você, e cada bloco exige a permissão da tela de origem. Saúde: atrasado (fim estimado vencido sem fim real, marco vencido em aberto ou avanço físico mais de 20 pontos abaixo do tempo), atenção (tarefa vencida, avanço físico de 10 a 20 pontos abaixo do tempo, horas ou custo acima do previsto), no prazo, sem cronograma (sem fim estimado e sem tarefas) ou concluído (com fim real). Avanço físico: tarefas concluídas, pesadas pelas horas previstas (sem tarefas, pelas atividades); financeiro: custo realizado sobre o estimado.</p>
         </div>
     </div>
 </div>

@@ -11,6 +11,7 @@ import { avisoPermissao } from "../../helpers/permissao.js";
 import { carregarResumo, desenharResumo } from "./utils/detalhe.js";
 import { ligarAcoesComissao, abrirFaturamento, lembrada } from "./utils/acoes.js";
 import { executarAcao } from "./utils/lote.js";
+import { simularEGerar } from "../commission_generator/utils/simulacao.js";
 
 /*
  * Vendas > Comissões > Gerenciador de comissões (sales/commissions): listagem server-side de GET /comissao_gerenciador
@@ -277,6 +278,19 @@ $(async function () {
         if (acao === "limpar-selecao") {
             tabela.column(0).checkboxes.deselectAll();
             return setTimeout(atualizarSelecao);
+        }
+        if (acao === "recalcular") {
+            // As notas das comissões marcadas pelo motor do Gerador de comissões (344.01): simula, mostra a diferença e grava
+            const ids = selecionadas();
+            if (!ids.length) return Swal.fire({ icon: "info", title: "Recalcular", text: "Marque na primeira coluna as comissões sem pagamento a recalcular." });
+            const vendedor = $("#filtro_vendedor").val() || "";
+            return simularEGerar({
+                selecao: { comissoes: ids },
+                vendedor,
+                vendedorNome: $("#filtro_vendedor_texto").val().replace(/^\d+ - /, ""),
+                titulo: "Recalcular comissões: confira antes de gravar",
+                aoConcluir: () => { tabela.column(0).checkboxes.deselectAll(); contexto.aoConcluir(); },
+            });
         }
         return executarAcao(acao, selecionadas(), contexto);
     });

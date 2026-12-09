@@ -1,0 +1,113 @@
+/* Cronograma (Gantt) — helpers/gantt.js e Projetos > Cronograma. O restante da tela (cabeçalho, filtros, cartões)
+   vem de telas.css / telas_nova.css. */
+
+.gantt-area { --gantt-esquerda: 330px; position: relative; }
+.gantt { position: relative; max-height: calc(100vh - 260px); min-height: 260px; overflow: auto; border: 1px solid #e3e8ee; border-radius: 12px; background: #fff; }
+.gantt-grade { display: flex; flex-wrap: wrap; align-items: flex-start; }
+/* flex, não grid: o sticky de um item de grid fica preso à própria célula e a coluna de nomes sumiria ao rolar */
+.gantt-canto, .gantt-nomes { flex: none; width: var(--gantt-esquerda); }
+.gantt-cabecalho, .gantt-corpo { flex: none; width: calc(100% - var(--gantt-esquerda)); }
+.gantt-canto { position: sticky; top: 0; left: 0; z-index: 4; height: 46px; background: #f6f8fa; border-bottom: 1px solid #e3e8ee; border-right: 1px solid #e3e8ee;
+    display: flex; align-items: flex-end; padding: 0 10px 6px; font-size: .78rem; font-weight: 600; color: #52606d; }
+.gantt-cabecalho { position: sticky; top: 0; z-index: 3; background: #f6f8fa; border-bottom: 1px solid #e3e8ee; height: 46px; }
+.gantt-nomes { position: sticky; left: 0; z-index: 2; background: #fff; border-right: 1px solid #e3e8ee; }
+.gantt-corpo { position: relative; }
+.gantt svg { display: block; font-family: inherit; }
+
+/* Cabeçalho do tempo */
+.gantt-cab-grupo { fill: #f6f8fa; stroke: #e3e8ee; }
+.gantt-cab-texto { font-size: 11px; font-weight: 600; fill: #1e1d3f; }
+.gantt-cab-dia { fill: #fff; stroke: #eef1f4; }
+.gantt-cab-dia.fds { fill: #f6f8fa; }
+.gantt-cab-dia.hoje { fill: #fdecea; }
+.gantt-cab-num { font-size: 10.5px; fill: #3e4c59; }
+.gantt-cab-sem { font-size: 8.5px; fill: #9aa5b1; }
+.gantt-hoje-cab rect { fill: #d64545; }
+.gantt-hoje-cab text { font-size: 9px; fill: #fff; font-weight: 600; }
+
+/* Coluna de nomes */
+.gantt-nome { position: absolute; left: 0; right: 0; display: flex; align-items: center; gap: 6px; padding-right: 8px; border-bottom: 1px solid #f1f3f5; overflow: hidden; }
+.gantt-nome > i { color: #9aa5b1; font-size: .75rem; width: 14px; text-align: center; flex: none; }
+.gantt-nome-textos { min-width: 0; line-height: 1.15; }
+.gantt-nome-titulo { font-size: .8rem; color: #1f2d3d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gantt-nome-titulo a { color: inherit; }
+.gantt-nome-titulo a:hover, .gantt-nome-titulo a:focus { color: #1e1d3f; text-decoration: underline; }
+.gantt-nome-sub { font-size: .68rem; color: #7b8794; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gantt-nome.tipo-grupo { background: #f6f8fa; }
+.gantt-nome.tipo-grupo .gantt-nome-titulo, .gantt-nome.tipo-mae .gantt-nome-titulo, .gantt-nome.tipo-pessoa .gantt-nome-titulo { font-weight: 600; }
+.gantt-nome.tipo-carga .gantt-nome-titulo { font-size: .72rem; color: #52606d; }
+.gantt-nome.critica .gantt-nome-titulo { color: #b42318; }
+.gantt-nome.realce, .gantt-faixa.realce { background: #eef4f8; fill: #eef4f8; }
+
+/* Fundo */
+.gantt-faixa { fill: #fff; }
+.gantt-faixa.par { fill: #fcfcfd; }
+.gantt-faixa.grupo { fill: #f6f8fa; }
+.gantt-fds { fill: rgba(154, 165, 177, .10); pointer-events: none; }
+.gantt-feriado { fill: rgba(214, 69, 69, .08); }
+.gantt-linha-hoje { stroke: #d64545; stroke-width: 1.5; stroke-dasharray: 4 3; pointer-events: none; }
+
+/* Barras por situação (cores das situações da tarefa) */
+.gantt-barra { fill: #9fb3c8; }
+.gantt-progresso { fill: #1e1d3f; opacity: .85; }
+.gantt-linha.sit-A .gantt-barra { fill: #c9d6e2; }
+.gantt-linha.sit-E .gantt-barra { fill: #8fb8de; }
+.gantt-linha.sit-E .gantt-progresso { fill: #2f6fa8; }
+.gantt-linha.sit-I .gantt-barra { fill: #f5c26b; }
+.gantt-linha.sit-I .gantt-progresso { fill: #b26a00; }
+.gantt-linha.sit-R .gantt-barra { fill: #c3b5e8; }
+.gantt-linha.sit-R .gantt-progresso { fill: #6b4fbb; }
+.gantt-linha.sit-C .gantt-barra { fill: #a7dcb5; }
+.gantt-linha.sit-C .gantt-progresso { fill: #2e8b57; }
+.gantt-linha.sit-X .gantt-barra { fill: #e4e7eb; }
+.gantt-linha.sit-X .gantt-progresso { fill: #cbd2d9; }
+.gantt-linha.atrasada .gantt-barra { stroke: #d64545; stroke-width: 1; stroke-dasharray: 3 2; }
+.gantt-linha.critica .gantt-barra, .gantt-linha.critica .gantt-marco { stroke: #b42318; stroke-width: 2; stroke-dasharray: none; }
+.gantt-mae { fill: #52606d; }
+.gantt-grupo { fill: #1e1d3f; opacity: .55; }
+.gantt-marco { fill: #1e1d3f; }
+.gantt-linha.sit-C .gantt-marco { fill: #2e8b57; }
+.gantt-base { fill: #9aa5b1; opacity: .8; }
+.gantt-texto { font-size: 10.5px; fill: #52606d; pointer-events: none; }
+.gantt-sem-prazo { font-size: 10px; fill: #9aa5b1; font-style: italic; }
+.gantt-alca { fill: transparent; cursor: ew-resize; }
+.arrastavel { cursor: grab; }
+.gantt-linha.arrastando { opacity: .85; }
+.gantt-linha.arrastando .arrastavel { cursor: grabbing; }
+.gantt-balao { position: absolute; z-index: 6; pointer-events: none; background: #1f2d3d; color: #fff; font-size: .75rem; padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+
+/* Dependências */
+.gantt-dep { fill: none; stroke: #7b8794; stroke-width: 1.2; }
+.gantt-seta { fill: #7b8794; }
+.gantt-dep.critica { stroke: #b42318; stroke-width: 1.6; }
+.gantt-seta.critica { fill: #b42318; }
+
+/* Visão Equipe: barras da pessoa e carga por dia */
+.gantt-barra-pessoa { fill: #8fb8de; cursor: pointer; }
+.gantt-barra-pessoa.outro-projeto { fill: #d9dee4; }
+.gantt-barra-pessoa.sit-C { fill: #a7dcb5; }
+.gantt-barra-pessoa.atrasada { stroke: #d64545; stroke-width: 1; }
+.gantt-texto-pessoa { font-size: 9.5px; fill: #1f2d3d; }
+.gantt-carga { fill: #f1f3f5; }
+.gantt-carga.livre { fill: #c6ecd2; }
+.gantt-carga.cheio { fill: #fbe3a6; }
+.gantt-carga.sobre { fill: #f5b5b0; }
+.gantt-carga.ausente { fill: #d9dee4; }
+.gantt-carga.vazio { fill: #f6f8fa; }
+.gantt-carga-texto { font-size: 9px; fill: #3e4c59; pointer-events: none; }
+
+/* Legenda e prévia */
+.gantt-legenda { display: flex; flex-wrap: wrap; gap: .35rem 1rem; font-size: .75rem; color: #52606d; margin-top: .6rem; }
+.gantt-legenda span { display: inline-flex; align-items: center; gap: .35rem; }
+.gantt-legenda i.cor { display: inline-block; width: 14px; height: 10px; border-radius: 3px; }
+.gantt-previa { width: 100%; font-size: .82rem; text-align: left; }
+.gantt-previa th { font-weight: 600; color: #52606d; border-bottom: 1px solid #e3e8ee; padding: 4px 6px; }
+.gantt-previa td { border-bottom: 1px solid #f1f3f5; padding: 4px 6px; vertical-align: top; }
+.gantt-previa .antes { color: #7b8794; text-decoration: line-through; }
+.gantt-previa .dias { white-space: nowrap; color: #b26a00; }
+
+@media (max-width: 767.98px) {
+    .gantt-area { --gantt-esquerda: 150px; }
+    .gantt { max-height: calc(100vh - 200px); }
+    .gantt-nome-sub { display: none; }
+}

@@ -30,8 +30,11 @@ Cada tela roda em dois projetos: `desktop` (1440×900) e `celular` (390×844).
 ```bash
 cd tests/telas
 npm install
-npx playwright install chromium
+npx playwright install chromium   # dispensável com o Google Chrome instalado (ver SAXWEB_NAVEGADOR)
 ```
+
+Com o Google Chrome já instalado na máquina não é preciso baixar o Chromium do Playwright: rode com
+`SAXWEB_NAVEGADOR=chrome` (ou `npm run chrome`).
 
 ## Subir o ambiente de demonstração
 
@@ -66,6 +69,10 @@ Variáveis (todas opcionais):
 | `SAXWEB_DEMO_DIR` | `../../../api/demo` | pasta do `sessao.sh` do demo |
 | `SAXWEB_WORKERS` | `6` | telas abertas ao mesmo tempo |
 | `SAXWEB_USUARIO` | `1` | colaborador do demo (1 = supervisor) |
+| `SAXWEB_NAVEGADOR` | (Chromium do Playwright) | `chrome` ou `msedge` usa o navegador instalado na máquina |
+| `SAXWEB_COOKIE` | `ci_session` | nome do cookie de sessão do front (o `session.cookieName` do `.env` dele) |
+
+O modal de Novidades não atrapalha: o teste responde "sem novidades" à consulta dele, sem marcar nada como visto.
 
 ## Ler o resultado
 
@@ -92,7 +99,7 @@ npx playwright show-report relatorio   # relatório HTML, com print, passos e tr
    ```
 
    - `rota`: o caminho de `app/Config/Routes.php`, sem barra no início;
-   - `modulo`: o módulo em cujo menu a tela está — 1 Venda e Faturamento, 2 Compra e Estoque, 3 Financeiro,
+   - `modulo`: o módulo em cujo menu a tela está — 1 Venda e Faturamento, 2 Compra e Estoque, 3 Financeiro, 4 Contábil e Escrita,
      7 Projetos, 8 Imobiliária, 9 PPCP, 11 Parâmetros e Configurações;
    - `nome`: o nome da tela no menu.
 2. Se alguma regra **não se aplica** à tela, marque com o motivo (ele aparece no relatório):

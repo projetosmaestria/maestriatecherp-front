@@ -571,3 +571,74 @@ body.tela-nova .pilulas .btn-secondary:hover { background: var(--tn-principal-ho
 /* Menu lateral: item que ainda só existe no SAX desktop (data-so-desktop, ver admin_sidebar.php) */
 body.tela-nova .nav-sidebar .so-desktop { opacity: .7; }
 body.tela-nova .nav-sidebar .so-desktop .badge { font-weight: 500; text-transform: lowercase; }
+/* A marca segue o nome (fixa à direita, ela cobria os nomes longos, ex.: "Consulta lançamentos contábeis") */
+body.tela-nova .nav-sidebar .so-desktop > p > .badge.right { position: static; margin-left: .35rem; vertical-align: middle; }
+
+/* Novidades: modal ao entrar no módulo (dist/js/helpers/novidades.js) e prints do cadastro (param/novidades) */
+body.tela-nova .modal-novidades .modal-header { align-items: flex-start; border-bottom: 0; padding-bottom: .25rem; }
+body.tela-nova .modal-novidades .modal-title { font-size: 1.35rem; font-weight: 600; margin-top: .35rem; color: var(--tn-texto); }
+body.tela-nova .novidades-selos { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+body.tela-nova .novidades-selo { display: inline-flex; align-items: center; padding: .15rem .6rem; border-radius: 999px; background: var(--tn-principal); color: #fff; font-size: .78rem; font-weight: 600; }
+body.tela-nova .novidades-modulo { color: var(--tn-medio); font-size: .82rem; }
+body.tela-nova .novidades-contador { color: var(--tn-medio); font-size: .82rem; margin-left: auto; }
+body.tela-nova .novidades-imagem { position: relative; margin: 0 0 .5rem; min-height: 120px; background: var(--tn-fundo); border: 1px solid var(--tn-borda-suave); border-radius: var(--tn-raio); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+body.tela-nova .novidades-imagem img { display: block; max-width: 100%; max-height: 60vh; margin: 0 auto; cursor: zoom-in; }
+body.tela-nova .novidades-carregando { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--tn-medio); }
+body.tela-nova .novidades-miniaturas { display: flex; justify-content: center; gap: .4rem; margin-bottom: .75rem; }
+body.tela-nova .novidades-miniatura { width: 2rem; height: 2rem; border-radius: 999px; border: 1px solid var(--tn-borda); background: var(--tn-cartao); color: var(--tn-texto); font-size: .8rem; }
+body.tela-nova .novidades-miniatura.ativa { background: var(--tn-principal); border-color: var(--tn-principal); color: #fff; }
+body.tela-nova .novidades-descricao { color: var(--tn-texto); line-height: 1.55; white-space: normal; overflow-wrap: anywhere; }
+body.tela-nova .novidades-wiki { display: inline-block; margin-top: .75rem; font-weight: 600; }
+body.tela-nova .novidade-prints { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: .75rem; }
+body.tela-nova .novidade-prints-vazio { grid-column: 1 / -1; padding: 1.25rem; text-align: center; color: var(--tn-medio); border: 1px dashed var(--tn-borda-forte); border-radius: var(--tn-raio); }
+body.tela-nova .novidade-print { position: relative; margin: 0; border: 1px solid var(--tn-borda); border-radius: var(--tn-raio); background: var(--tn-cartao); overflow: hidden; display: flex; flex-direction: column; }
+body.tela-nova .novidade-print > a { display: flex; align-items: center; justify-content: center; height: 130px; background: var(--tn-fundo); }
+body.tela-nova .novidade-print img { max-width: 100%; max-height: 130px; }
+body.tela-nova .novidade-print-sem { color: var(--tn-medio); font-size: .85rem; }
+body.tela-nova .novidade-print-ordem { position: absolute; top: .4rem; left: .4rem; width: 1.6rem; height: 1.6rem; border-radius: 999px; background: var(--tn-principal); color: #fff; font-size: .8rem; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+body.tela-nova .novidade-print figcaption { padding: .4rem .6rem 0; display: flex; flex-direction: column; min-width: 0; }
+body.tela-nova .novidade-print-nome { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .85rem; }
+body.tela-nova .novidade-print-info { color: var(--tn-medio); font-size: .78rem; }
+body.tela-nova .novidade-print-acoes { padding: .4rem .6rem .6rem; }
+body.tela-nova .card.novidade-arrastando { outline: 2px dashed var(--tn-principal); outline-offset: -6px; }
+
+/* Barra de totais das listagens financeiras (dist/js/helpers/totais_grade.js): registros, total filtrado e selecionados */
+body.tela-nova .barra-totais { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; align-items: flex-end; padding: .6rem .9rem; margin-top: .75rem; border: 1px solid var(--tn-borda-suave); border-radius: var(--tn-raio); background: var(--tn-fundo); }
+body.tela-nova .barra-totais:empty { display: none; }
+body.tela-nova .barra-totais .bt-item { display: flex; flex-direction: column; min-width: 0; }
+body.tela-nova .barra-totais .bt-rotulo { color: var(--tn-medio); font-size: .75rem; white-space: nowrap; }
+body.tela-nova .barra-totais .bt-valor { color: var(--tn-texto); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+body.tela-nova .barra-totais .bt-destaque .bt-valor { color: var(--tn-principal); }
+@media (max-width: 575.98px) {
+    body.tela-nova .barra-totais { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem .75rem; }
+    body.tela-nova .barra-totais .bt-item:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+/* Alteração dinâmica dos títulos (dist/js/helpers/alteracao_dinamica.js): painel na listagem de Recebimentos e de
+   Pagamentos (#painel_alteracao), prévia em cartões "de → para"; tela cheia no celular */
+body.tela-nova .ad-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+body.tela-nova .ad-campo { border: 1px solid var(--tn-borda, #e3e8ee); border-radius: var(--tn-raio-campo, 8px); padding: .75rem; }
+body.tela-nova .ad-campo.ad-marcado { border-color: var(--tn-principal, #1e1d3f); box-shadow: 0 0 0 1px var(--tn-principal, #1e1d3f) inset; }
+body.tela-nova .ad-campo > .custom-checkbox:first-child { margin-bottom: .5rem; font-weight: 600; }
+body.tela-nova .ad-busca-texto { background: var(--tn-fundo, #f8fafc); min-height: 40px; }
+body.tela-nova .ad-resumo { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem; }
+body.tela-nova .ad-resumo .ad-numero { border: 1px solid var(--tn-borda, #e3e8ee); border-radius: var(--tn-raio-campo, 8px); padding: .4rem .75rem; min-width: 8rem; }
+body.tela-nova .ad-resumo .ad-numero strong { display: block; font-size: 1.15rem; line-height: 1.25; font-variant-numeric: tabular-nums; }
+body.tela-nova .ad-resumo .ad-numero-largo { flex: 1 1 16rem; }
+body.tela-nova .ad-resumo .ad-numero-largo strong { display: inline; font-size: inherit; }
+body.tela-nova .ad-previa { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 10px; }
+body.tela-nova .ad-cartao { border: 1px solid var(--tn-borda, #e3e8ee); border-left: 4px solid var(--tn-ok, #157f3d); border-radius: var(--tn-raio, 12px); padding: 10px 12px; background: var(--tn-cartao, #fff); }
+body.tela-nova .ad-cartao.ad-cartao-ignorado { border-left-color: var(--tn-borda-forte, #cfd8e2); background: var(--tn-fundo, #f8fafc); }
+body.tela-nova .ad-mudancas { list-style: none; padding: 0; font-size: .875rem; }
+body.tela-nova .ad-mudancas li + li { margin-top: .2rem; }
+body.tela-nova .ad-rotulo { color: var(--tn-texto-2, #5b6b7c); }
+body.tela-nova .ad-de { color: var(--tn-texto-3, #8796a5); text-decoration: line-through; }
+body.tela-nova .ad-para { font-weight: 600; }
+body.tela-nova .ad-ignorado, body.tela-nova .ad-motivo { color: var(--tn-texto-2, #5b6b7c); }
+body.tela-nova .ad-aviso { color: #92400e; }
+@media (max-width: 575.98px) {
+    body.tela-nova #painel_alteracao:not(.d-none) { position: fixed; inset: 0; z-index: 1040; margin: 0; border-radius: 0; overflow-y: auto; }
+    body.tela-nova.ad-painel-aberto { overflow: hidden; }
+    body.tela-nova .ad-previa { grid-template-columns: 1fr; }
+    body.tela-nova #painel_alteracao .barra-acoes-painel .btn, body.tela-nova #ad_ver_previa { flex: 1 1 100%; padding: .65rem; }
+}

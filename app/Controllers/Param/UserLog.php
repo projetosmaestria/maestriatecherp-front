@@ -24,6 +24,8 @@ class UserLog extends BaseController
     // Cadastros auditados: nome exibido e tela do registro. Inclua aqui cada nova tela que gravar log.
     public const CADASTROS = [
         'cad_forn'   => ['nome' => 'Fornecedores', 'tela' => 'general/providers/view/'],
+        // Parâmetros e Configurações > Novidades (modal ao entrar no módulo)
+        'novidade' => ['nome' => 'Novidades', 'tela' => 'param/novidades/view/'],
         // Parametrização da avaliação de fornecedores (listas gravadas inteiras: o código do registro é 0 e é ignorado)
         'fornecedor_avaliacao_categoria' => ['nome' => 'Avaliação de fornecedores: categorias', 'tela' => 'purchase/supplier_rating_settings#'],
         'fornecedor_avaliacao_faixa' => ['nome' => 'Avaliação de fornecedores: faixas, penalidades e classes', 'tela' => 'purchase/supplier_rating_settings#'],
@@ -39,6 +41,10 @@ class UserLog extends BaseController
         'fornecedor_avaliacao_nota' => ['nome' => 'Notas do fornecedor no pedido de compra', 'tela' => 'purchase/purchase_orders/view/'],
         'fornecedor_avaliacao_item' => ['nome' => 'Justificativa de atraso do recebimento', 'tela' => 'purchase/purchase_orders/view/'],
         'cad_status' => ['nome' => 'Status', 'tela' => 'general/status/view/'],
+        // CRM e BI > Cadastros do CRM
+        'crm_midias' => ['nome' => 'Mídias do CRM', 'tela' => 'crm/midias/view/'],
+        'crm_campanhas' => ['nome' => 'Campanhas do CRM', 'tela' => 'crm/campanhas/view/'],
+        'crm_eventos' => ['nome' => 'Eventos do CRM', 'tela' => 'crm/eventos/view/'],
         'etiqueta_modelo' => ['nome' => 'Modelos de etiqueta', 'tela' => 'param/label_models/view/'],
         'documento_modelo' => ['nome' => 'Modelos de documentos', 'tela' => 'param/document_models/view/'],
         // Um único registro (a matriz inteira): o link abre a tela, sem o código
@@ -53,8 +59,17 @@ class UserLog extends BaseController
         'centro_custo' => ['nome' => 'Centros de custo', 'tela' => 'financial/costs_center/view/'],
         'projeto' => ['nome' => 'Projetos', 'tela' => 'financial/projects/view/'],
         'projeto_atividades' => ['nome' => 'Atividades do projeto', 'tela' => 'financial/project_activities/view/'],
+        'projeto_tarefa' => ['nome' => 'Tarefas de projeto', 'tela' => 'project/tasks/view/'],
+        'projeto_apontamento' => ['nome' => 'Apontamento de horas', 'tela' => ''],
+        'projeto_periodo_fechado' => ['nome' => 'Períodos do apontamento de horas', 'tela' => ''],
+        'colaborador_custo_hora' => ['nome' => 'Custo/hora da equipe', 'tela' => 'project/hourly_cost/view/'],
+        'colaborador_jornada' => ['nome' => 'Capacidade da equipe (jornada)', 'tela' => 'project/capacity/view/'],
+        'colaborador_ausencia' => ['nome' => 'Ausências da equipe', 'tela' => ''],
+        'projeto_linha_base' => ['nome' => 'Linha de base do projeto', 'tela' => 'project/schedule?projeto='],
         'indice_financeiro' => ['nome' => 'Índices financeiros', 'tela' => 'financial/financial_indexes/view/'],
         'despesas_viagem' => ['nome' => 'Despesas de viagem', 'tela' => 'financial/travel_expenses/view/'],
+        'sistema_folha' => ['nome' => 'Sistemas de folha', 'tela' => 'financial/payroll_systems/view/'],
+        'cad_venc_desc' => ['nome' => 'Vencimentos/descontos', 'tela' => 'financial/payroll_items/view/'],
         'feriado' => ['nome' => 'Feriados', 'tela' => 'financial/holidays/view/'],
         'cotacao_sucata' => ['nome' => 'Cotações de sucata', 'tela' => 'financial/scrap_quotes/view/'],
         'ct_cartao_bandeira' => ['nome' => 'Bandeiras de cartão', 'tela' => 'financial/card_brands/view/'],
@@ -93,6 +108,7 @@ class UserLog extends BaseController
         'cad_mdfe' => ['nome' => 'MDF-e', 'tela' => 'sales/mdfe/view/'],
         'series' => ['nome' => 'Séries', 'tela' => 'general/series/view/'],
         'seguradora' => ['nome' => 'Seguradoras', 'tela' => 'general/insurers/view/'],
+        'comp_outras_desp' => ['nome' => 'Composição de outras despesas', 'tela' => 'general/other_expenses/view/'],
         'centro_distribuicao' => ['nome' => 'Centros de distribuição', 'tela' => 'general/distribution_centers/view/'],
         'regras_issqn' => ['nome' => 'Regras de ISS', 'tela' => 'general/iss_rules/view/'],
         'regras_fcp' => ['nome' => 'Regras de FCP', 'tela' => 'general/fcp_rules/view/'],
@@ -145,6 +161,8 @@ class UserLog extends BaseController
         'cad_serv' => ['nome' => 'Serviços', 'tela' => 'general/services/view/'],
         'box_tipoadmin' => ['nome' => 'Tipos de administração (Imobiliária)', 'tela' => 'realty/administration_types/view/'],
         'ramos' => ['nome' => 'Ramos de atividade (Imobiliária)', 'tela' => 'realty/activity_branches/view/'],
+        'contabil_competencia' => ['nome' => 'Competências (Contábil)', 'tela' => 'accounting/competences/view/'],
+        'contabil_lote' => ['nome' => 'Lotes de lançamentos (Contábil)', 'tela' => 'accounting/lots/view/'],
         'tabela_irpf' => ['nome' => 'Tabela do imposto de renda - pessoa física (Imobiliária)', 'tela' => 'realty/income_tax_tables/view/'],
         'tabela_reducao' => ['nome' => 'Tabela de isenção e redução do IR (Imobiliária)', 'tela' => 'realty/income_tax_reductions/view/'],
         'boxes' => ['nome' => 'Imóveis (Imobiliária)', 'tela' => 'realty/properties/view/'],
@@ -152,7 +170,10 @@ class UserLog extends BaseController
         'contrato_adm_extras' => ['nome' => 'Lançamentos extras do proprietário (Imobiliária)', 'tela' => 'realty/administration_extras/view/'],
         'locacoes' => ['nome' => 'Contratos de locação (Imobiliária)', 'tela' => 'realty/leases/view/'],
         'locacao_extras' => ['nome' => 'Lançamentos extras da locação (Imobiliária)', 'tela' => 'realty/lease_extras/view/'],
+        'locacao_auditoria' => ['nome' => 'Histórico de locações (Imobiliária)', 'tela' => 'realty/lease_history/view/'],
         'locacao_faturloja' => ['nome' => 'Faturamento de loja (Imobiliária)', 'tela' => 'realty/store_billings/view/'],
+        // Código do registro = a empresa (filial); a tela abre na empresa escolhida
+        'contabil_param_imobiliaria' => ['nome' => 'Parâmetros gerais da Imobiliária (por empresa)', 'tela' => 'realty/general_parameters?filial='],
         'ordens_locacao_parcelas' => ['nome' => 'Ordens de aluguel (Imobiliária)', 'tela' => 'realty/lease_orders/view/'],
         'ordens_contrato_adm' => ['nome' => 'Ordens de repasse (Imobiliária)', 'tela' => 'realty/transfer_orders/view/'],
         'contrato_adm_ct_pagar' => ['nome' => 'Recibos do proprietário (Imobiliária)', 'tela' => null],
@@ -183,6 +204,9 @@ class UserLog extends BaseController
         // PPCP > Ajuste de empenho (API services/ppcp/ajuste_empenho.js): o registro do log é o código da OP
         'ajuste_empenho' => ['nome' => 'Ajuste de empenho (componentes da OP)', 'tela' => 'ppcp/production_orders/empenho/'],
         'apon_perda' => ['nome' => 'Perdas da ordem de produção', 'tela' => 'ppcp/production_orders/empenho/'],
+        // PPCP > Retrabalhos (API controllers/ppcp/retrabalho.js e retrabalho_classificacao.js)
+        'retrabalho' => ['nome' => 'Retrabalhos', 'tela' => 'ppcp/reworks/view/'],
+        'retrabalho_classificacao' => ['nome' => 'Classificações de retrabalho', 'tela' => 'ppcp/reworks#'],
         // PPCP > Operações/Apontamentos (API services/ppcp/apontamento.js): o registro do log é a operação da OP
         // (apontamento.ID_REGISTRO) e, nas tabelas filhas, o ID da entrada, do apontamento ou da pausa
         'apontamento' => ['nome' => 'Operações da produção (apontamento)', 'tela' => 'ppcp/operations_panel#'],
@@ -196,9 +220,14 @@ class UserLog extends BaseController
         'bancos' => ['nome' => 'Bancos', 'tela' => 'financial/banks/view/'],
         'ct_mvto' => ['nome' => 'Contas movimento', 'tela' => 'financial/movement_accounts/view/'],
         'che_emit' => ['nome' => 'Cheques emitidos', 'tela' => 'financial/issued_checks/view/'],
+        'cheques' => ['nome' => 'Cheques recebidos', 'tela' => 'financial/received_checks/view/'],
+        'depositos' => ['nome' => 'Depósitos de cheques', 'tela' => 'financial/check_deposits/view/'],
+        'cenarios' => ['nome' => 'Cenários', 'tela' => 'financial/scenarios/view/'],
+        'desc_cheques' => ['nome' => 'Descontos de cheques', 'tela' => 'financial/check_discounts/view/'],
         'ct_receb_linkpagamento' => ['nome' => 'Links de pagamento', 'tela' => 'financial/payment_links?link='],
         'desc_duplic' => ['nome' => 'Descontos de duplicatas', 'tela' => 'financial/bill_discounts/view/'],
         'plano_financeiro' => ['nome' => 'Plano financeiro', 'tela' => 'financial/financial_plan/view/'],
+        'plano_contabil' => ['nome' => 'Plano contábil (Contábil)', 'tela' => 'accounting/accounting_plan/view/'],
         'dre_modelo' => ['nome' => 'Modelos de DRE', 'tela' => 'financial/dre_models/view/'],
         'dre_variavel' => ['nome' => 'Variáveis de DRE', 'tela' => 'financial/dre_variables/view/'],
         'dre_variavel_valor' => ['nome' => 'Valores digitados no DRE Gerencial', 'tela' => null],
@@ -214,6 +243,8 @@ class UserLog extends BaseController
         'pagamento_convenio' => ['nome' => 'Convênios de pagamento', 'tela' => 'financial/payment_remittance?convenio='],
         // Cobrança registrada: o registro do log é o tipo de recebimento do convênio
         'cobranca_convenio' => ['nome' => 'Convênios de cobrança registrada', 'tela' => 'financial/receipt_type/view/'],
+        'cobranca_remessa' => ['nome' => 'Remessas de cobrança', 'tela' => 'financial/collection_remittance?abrir='],
+        'cobranca_retorno' => ['nome' => 'Retornos de cobrança', 'tela' => 'financial/collection_remittance?retorno='],
         'feriado_bancario' => ['nome' => 'Feriados bancários', 'tela' => 'financial/payment_remittance?feriados='],
         'cad_fpgt' => ['nome' => 'Formas de pagamento', 'tela' => 'financial/payment_form/view/'],
         'class_fiscal' => ['nome' => 'Classificações fiscais', 'tela' => 'general/tax_class/view/'],

@@ -9,8 +9,10 @@ import { moeda, dataBr } from "../utils/detalhe.js";
 /*
  * Formar lote (Novo e Alterar), como o TCad_LotePedVenda do desktop: descrição, entrega (entregador, motorista,
  * responsável e veículo) e os pedidos, escolhidos numa busca com os filtros do desktop (pedidos ou orçamentos em
- * aberto, períodos de cadastro e de faturamento, vendedor, setor, região ou sub-região, UF, situações, pronta-entrega,
+ * aberto, períodos de cadastro e de faturamento, vendedor, setor, região e sub-regiões dela, UF, situações, pronta-entrega,
  * destacados e texto). A seleção fica guardada entre uma busca e outra; os pedidos só mudam com o lote aberto.
+ * Região e sub-regiões (chamado 52409): a região do pedido é a da sub-região do cliente; a lista pode ser agrupada por
+ * região > sub-região, com uma caixa em cada grupo para marcar todos os pedidos dele e os números do grupo.
  */
 
 const UFS = ["AC", "AL", "AM", "AP", "BA", "CE", "DF", "ES", "GO", "MA", "MG", "MS", "MT", "PA", "PB", "PE", "PI", "PR", "RJ", "RN", "RO", "RR", "RS", "SC", "SE", "SP", "TO"];
@@ -20,6 +22,8 @@ let registro = null;
 let podePedidos = true;
 const escolhas = { entregador: { codigo: 0, texto: "" }, motorista: { codigo: 0, texto: "" }, responsavel: { codigo: 0, texto: "" }, vendedor: { codigo: 0, texto: "" }, setor: { codigo: 0, texto: "" }, regiao: { codigo: 0, texto: "" } };
 const selecionados = new Map(); // codigo → pedido
+let subregioes = []; // sub-regiões da região escolhida: [{ codigo, nome }]
+const subMarcadas = new Set();
 let exibidos = [];
 const $tela = () => $(".tela").first();
 const num = (v, casas = 2) => (Number(v) || 0).toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
@@ -27,9 +31,40 @@ const num = (v, casas = 2) => (Number(v) || 0).toLocaleString("pt-BR", { minimum
 /* ---------- campos de busca ---------- */
 
 function definir(id, codigo, texto) {
+    const antes = escolhas[id].codigo;
     escolhas[id] = { codigo: Number(codigo) || 0, texto: Number(codigo) ? texto : "" };
     $(`#${id}_texto`).val(escolhas[id].texto);
     alterado = true;
+    if (id === "regiao" && antes !== escolhas.regiao.codigo) carregarSubregioes([]);
+}
+
+/* ---------- sub-regiões da região ---------- */
+
+function desenharSubregioes() {
+    const $l = $("#lista_subregioes");
+    if (!escolhas.regiao.codigo) return $l.html('<span class="small text-muted">Escolha a região para dividir o lote pelas sub-regiões dela.</span>');
+    if (!subregioes.length) return $l.html('<span class="small text-muted">A região não tem sub-regiões cadastradas.</span>');
+    $l.html(subregioes.map((s) => `<div class="custom-control custom-checkbox">
+            <input type="checkbox" class="custom-control-input marca-subregiao" id="sub_${s.codigo}" data-codigo="${s.codigo}" ${subMarcadas.has(s.codigo) ? "checked" : ""}>
+            <label class="custom-control-label" for="sub_${s.codigo}">${escapar(s.nome)}</label></div>`).join(""));
+}
+
+/** Lista as sub-regiões da região escolhida; `marcadas` = códigos que vêm marcados (lote gravado). */
+async function carregarSubregioes(marcadas) {
+    subMarcadas.clear();
+    marcadas.forEach((c) => subMarcadas.add(Number(c)));
+    subregioes = [];
+    const regiao = escolhas.regiao.codigo;
+    if (regiao) {
+        $("#lista_subregioes").html('<span class="small text-muted"><span class="spinner-border spinner-border-sm mr-1"></span> Carregando as sub-regiões...</span>');
+        const r = await api_requisicao("GET", `/subregiao/?${new URLSearchParams({ regiao_id: regiao, limit: 500, offset: 0, ordem: JSON.stringify([{ campo: "nome", ordem: "asc" }]) })}`);
+        if (regiao !== escolhas.regiao.codigo) return; // trocou de região enquanto carregava
+        if (!r.ok) { avisarErroApi(r, "Não foi possível carregar as sub-regiões"); }
+        subregioes = r.ok ? (r.dados.data || r.dados || []).map((s) => ({ codigo: Number(s.codigo), nome: s.nome })) : [];
+        // Sub-região gravada que saiu da região continua na lista, para não sumir do filtro sem aviso
+        marcadas.filter((c) => !subregioes.some((s) => s.codigo === Number(c))).forEach((c) => subregioes.push({ codigo: Number(c), nome: `${c} (fora da região)` }));
+    }
+    desenharSubregioes();
 }
 
 const BUSCAS = {
@@ -42,17 +77,59 @@ const BUSCAS = {
         item: (s) => ({ codigo: s.codigo, titulo: s.nome }), aoSelecionar: (s) => definir("setor", s.codigo, `${s.codigo} - ${s.nome}`),
         aoLimpar: () => definir("setor", 0), temValor: () => !!escolhas.setor.codigo,
     }),
-    regiao: () => {
-        const sub = $("#tipo_regiao").val() === "S";
-        abrirBusca({
-            titulo: sub ? "Sub-região" : "Região", endpoint: sub ? "/subregiao/" : "/regiao/", placeholder: "Nome ou código", ordem: { campo: "nome", ordem: "asc" },
-            item: (r) => ({ codigo: r.codigo, titulo: r.nome }), aoSelecionar: (r) => definir("regiao", r.codigo, `${r.codigo} - ${r.nome}`),
-            aoLimpar: () => definir("regiao", 0), temValor: () => !!escolhas.regiao.codigo,
-        });
-    },
+    regiao: () => abrirBusca({
+        titulo: "Região", endpoint: "/regiao/", placeholder: "Nome ou código", ordem: { campo: "nome", ordem: "asc" },
+        item: (r) => ({ codigo: r.codigo, titulo: r.nome }), aoSelecionar: (r) => definir("regiao", r.codigo, `${r.codigo} - ${r.nome}`),
+        aoLimpar: () => definir("regiao", 0), temValor: () => !!escolhas.regiao.codigo,
+    }),
 };
 
 /* ---------- pedidos ---------- */
+
+const COLUNAS = 11;
+const agrupar = () => $("#agrupar_regiao").is(":checked");
+const SEM = "Sem região";
+const chaveRegiao = (p) => `r${p.regiao || 0}`;
+const chaveSub = (p) => `r${p.regiao || 0}s${p.subregiao || 0}`;
+
+/** Grupos região > sub-região na ordem alfabética (sem região por último): [{ chave, nome, pedidos, subs: [...] }]. */
+function agruparPedidos(lista) {
+    const regioes = new Map();
+    for (const p of lista) {
+        const r = regioes.get(chaveRegiao(p)) || { chave: chaveRegiao(p), nome: p.texto_regiao || (p.subregiao ? "Sub-regiões sem região" : SEM), vazio: !p.regiao && !p.subregiao, pedidos: [], subs: new Map() };
+        r.pedidos.push(p);
+        if (p.subregiao) {
+            const s = r.subs.get(chaveSub(p)) || { chave: chaveSub(p), nome: p.texto_subregiao, pedidos: [] };
+            s.pedidos.push(p);
+            r.subs.set(chaveSub(p), s);
+        }
+        regioes.set(chaveRegiao(p), r);
+    }
+    const porNome = (a, b) => (a.vazio - b.vazio) || a.nome.localeCompare(b.nome, "pt-BR");
+    return [...regioes.values()].sort(porNome).map((r) => ({ ...r, subs: [...r.subs.values()].sort(porNome) }));
+}
+
+function linhaGrupo(g, sub) {
+    return `<tr class="grupo-pedidos${sub ? " grupo-sub" : ""}" data-grupo="${g.chave}">
+        <td><div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input marca-grupo" id="grp_${g.chave}" data-grupo="${g.chave}" ${podePedidos ? "" : "disabled"}><label class="custom-control-label" for="grp_${g.chave}"><span class="sr-only">Marcar os pedidos de ${escapar(g.nome)}</span></label></div></td>
+        <td colspan="${COLUNAS - 1}"><span class="grupo-nome">${sub ? "" : '<i class="fas fa-map-marked-alt mr-1 text-muted"></i>'}<b>${escapar(g.nome)}</b></span><span class="grupo-numeros" data-numeros="${g.chave}"></span></td>
+    </tr>`;
+}
+
+/** Pedidos de um grupo (região ou sub-região) da lista atual. */
+const pedidosDoGrupo = (chave) => listaAtual().filter((p) => chaveRegiao(p) === chave || chaveSub(p) === chave);
+
+/** Caixa (marcado / parcial) e números de cada grupo: quantidade, selecionados, peso e total dos selecionados. */
+function atualizarGrupos() {
+    $("#lista_pedidos tr.grupo-pedidos").each(function () {
+        const chave = $(this).data("grupo");
+        const lista = pedidosDoGrupo(chave);
+        const sel = lista.filter((p) => selecionados.has(p.codigo));
+        const soma = (k) => sel.reduce((s, p) => s + (Number(p[k]) || 0), 0);
+        $(this).find(".marca-grupo").prop("checked", lista.length > 0 && sel.length === lista.length).prop("indeterminate", sel.length > 0 && sel.length < lista.length);
+        $(this).find(".grupo-numeros").text(` · ${lista.length} pedido(s) · ${sel.length} selecionado(s)${sel.length ? ` · ${num(soma("peso"))} kg · ${moeda(soma("total"))}` : ""}`);
+    });
+}
 
 function linhaPedido(p) {
     const marcado = selecionados.has(p.codigo);
@@ -60,7 +137,7 @@ function linhaPedido(p) {
     return `<tr class="${p.lote && registro && p.lote === registro.codigo ? "no-lote" : ""}">
         <td><div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input marca-pedido" id="ped_${p.codigo}" data-codigo="${p.codigo}" ${marcado ? "checked" : ""} ${podePedidos ? "" : "disabled"}><label class="custom-control-label" for="ped_${p.codigo}"><span class="sr-only">Pedido ${p.codigo}</span></label></div></td>
         <td class="grid-numero">${escapar(p.codigo)} ${sinais}</td><td class="text-nowrap">${dataBr(p.data)}</td><td>${escapar(p.cliente)}</td><td>${escapar(p.uf)}</td>
-        <td class="small">${escapar(p.texto_situacao)}</td><td class="small">${escapar(p.nota)}</td><td class="text-right grid-numero">${num(p.peso)}</td><td class="text-right grid-numero">${num(p.total)}</td>
+        <td class="small">${escapar(p.texto_regiao || "")}</td><td class="small">${escapar(p.texto_subregiao || "")}</td><td class="small">${escapar(p.texto_situacao)}</td><td class="small">${escapar(p.nota)}</td><td class="text-right grid-numero">${num(p.peso)}</td><td class="text-right grid-numero">${num(p.total)}</td>
     </tr>`;
 }
 
@@ -71,12 +148,23 @@ const listaAtual = () => [...[...selecionados.values()].filter((p) => !exibidos.
 function atualizarSelecao() {
     const lista = listaAtual();
     $("#marcar_todos").prop("checked", lista.length > 0 && lista.every((p) => selecionados.has(p.codigo))).prop("disabled", !podePedidos);
+    atualizarGrupos();
     totalizar(lista);
 }
 
 function desenharPedidos() {
     const lista = listaAtual();
-    $("#lista_pedidos").html(lista.length ? lista.map(linhaPedido).join("") : '<tr><td colspan="9" class="text-muted small">Nenhum pedido. Use os filtros e "Buscar pedidos".</td></tr>');
+    let html;
+    if (!lista.length) html = `<tr><td colspan="${COLUNAS}" class="text-muted small">Nenhum pedido. Use os filtros e "Buscar pedidos".</td></tr>`;
+    else if (!agrupar()) html = lista.map(linhaPedido).join("");
+    else {
+        html = agruparPedidos(lista).map((r) => {
+            const semSub = r.pedidos.filter((p) => !p.subregiao);
+            // Cabeçalho da região, cada sub-região com os pedidos dela e, no fim, os pedidos de clientes sem sub-região
+            return linhaGrupo(r, false) + r.subs.map((s) => linhaGrupo(s, true) + s.pedidos.map(linhaPedido).join("")).join("") + semSub.map(linhaPedido).join("");
+        }).join("");
+    }
+    $("#lista_pedidos").html(html);
     atualizarSelecao();
 }
 
@@ -91,7 +179,7 @@ function filtrosDaBusca() {
     return {
         documentos: $("input[name=documentos]:checked").val(), cadastro_de: $("#cadastro_de").val(), cadastro_ate: $("#cadastro_ate").val(),
         faturamento_de: $("#faturamento_de").val(), faturamento_ate: $("#faturamento_ate").val(), uf: $("#uf").val(), texto: $("#texto_pedidos").val().trim(),
-        vendedor: escolhas.vendedor.codigo || "", setor: escolhas.setor.codigo || "", tipo_regiao: $("#tipo_regiao").val(), regiao: escolhas.regiao.codigo || "",
+        vendedor: escolhas.vendedor.codigo || "", setor: escolhas.setor.codigo || "", regiao: escolhas.regiao.codigo || "", subregioes: [...subMarcadas].join(","),
         situacoes: ["EA", "FP", "FI"].filter((s) => $(`#sit_${s}`).is(":checked")).join(","),
         pronta_entrega: $("#pronta_entrega").is(":checked") ? "S" : "", destacados: $("#destacados").is(":checked") ? "S" : "", lote: registro ? registro.codigo : "",
     };
@@ -126,10 +214,13 @@ function preencher(d) {
     $("#veiculo_placa").val(d.veiculo.placa);
     // Filtros usados para formar o lote (o desktop os traz de volta)
     $(`#doc_${d.filtros.documentos}`).prop("checked", true);
-    $("#tipo_regiao").val(d.filtros.tipo_regiao);
     if (d.filtros.vendedor) definir("vendedor", d.filtros.vendedor, String(d.filtros.vendedor));
     if (d.filtros.setor) definir("setor", d.filtros.setor, String(d.filtros.setor));
-    if (d.filtros.regiao) definir("regiao", d.filtros.regiao, String(d.filtros.regiao));
+    if (d.filtros.regiao) {
+        escolhas.regiao = { codigo: d.filtros.regiao, texto: d.filtros.texto_regiao };
+        $("#regiao_texto").val(d.filtros.texto_regiao);
+    }
+    carregarSubregioes((d.filtros.subregioes || []).map((s) => s.codigo));
     d.pedidos.forEach((p) => selecionados.set(p.codigo, p));
     exibidos = [...d.pedidos];
     podePedidos = d.acoes.includes("pedidos");
@@ -143,7 +234,7 @@ function coletar() {
     const dados = {
         descricao: $("#descricao").val().trim(), entregador: escolhas.entregador.codigo, motorista: escolhas.motorista.codigo, responsavel: escolhas.responsavel.codigo,
         veiculo: { tipo: $("#veiculo_tipo").val().trim(), marca: $("#veiculo_marca").val().trim(), modelo: $("#veiculo_modelo").val().trim(), placa: $("#veiculo_placa").val().trim() },
-        filtros: { documentos: $("input[name=documentos]:checked").val(), vendedor: escolhas.vendedor.codigo, setor: escolhas.setor.codigo, tipo_regiao: $("#tipo_regiao").val(), regiao: escolhas.regiao.codigo },
+        filtros: { documentos: $("input[name=documentos]:checked").val(), vendedor: escolhas.vendedor.codigo, setor: escolhas.setor.codigo, regiao: escolhas.regiao.codigo, subregioes: [...subMarcadas] },
     };
     if (podePedidos) dados.pedidos = [...selecionados.keys()];
     return dados;
@@ -203,12 +294,28 @@ export function iniciarFormulario(modo) {
         } else {
             $("#cadastro").val("ao gravar");
         }
+        $("#agrupar_regiao").prop("checked", sessionStorage.getItem("lote_pedido_agrupar") !== "N");
         desenharPedidos();
         alterado = false;
 
         $(document).on("click", "[data-busca]", function () { BUSCAS[$(this).data("busca")](); });
         $(document).on("click", "[data-limpar]", function () { definir($(this).data("limpar"), 0); });
-        $("#tipo_regiao").on("change", () => definir("regiao", 0));
+        $("#lista_subregioes").on("change", ".marca-subregiao", function () {
+            const codigo = Number($(this).data("codigo"));
+            if ($(this).is(":checked")) subMarcadas.add(codigo); else subMarcadas.delete(codigo);
+            alterado = true;
+        });
+        $("#agrupar_regiao").on("change", function () {
+            sessionStorage.setItem("lote_pedido_agrupar", $(this).is(":checked") ? "S" : "N");
+            desenharPedidos();
+        });
+        $("#lista_pedidos").on("change", ".marca-grupo", function () {
+            const marcar = $(this).is(":checked");
+            pedidosDoGrupo($(this).data("grupo")).forEach((p) => (marcar ? selecionados.set(p.codigo, p) : selecionados.delete(p.codigo)));
+            $("#lista_pedidos .marca-pedido").each(function () { $(this).prop("checked", selecionados.has(Number($(this).data("codigo")))); });
+            alterado = true;
+            atualizarSelecao();
+        });
         $("#btn_buscar_pedidos").on("click", buscarPedidos);
         $("#texto_pedidos").on("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); buscarPedidos(); } });
         $("#lista_pedidos").on("change", ".marca-pedido", function () {

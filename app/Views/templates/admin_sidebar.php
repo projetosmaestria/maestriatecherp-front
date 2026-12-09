@@ -78,9 +78,10 @@
 				"\App\Controllers\General\Discount_rules",
 				"\App\Controllers\General\Sale_block_exceptions",
 				"\App\Controllers\General\Sale_block_parameters",
+				"\App\Controllers\General\Other_expenses",
 				"\App\Controllers\General\Sales_goals",
 				"\App\Controllers\General\Localities",
-			]);
+			]) && !($controller == "\App\Controllers\General\Sales_goals" && ($method ?? '') == 'dashboard');
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
@@ -167,7 +168,13 @@
 						</a>
 					</li>
 					<li class="nav-item">
-						<a <?= bloqueio_permissao('393.01') ?> href="<?= base_url('general/sales_goals') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales_goals") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('353.01') ?> href="<?= base_url('general/other_expenses') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Other_expenses") ? 'active' : '' ?>">
+							<i class="fas fa-file-invoice-dollar nav-icon"></i>
+							<p>Composição de outras despesas</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('393.01') ?> href="<?= base_url('general/sales_goals') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales_goals" && ($method ?? '') != 'dashboard') ? 'active' : '' ?>">
 							<i class="fas fa-bullseye nav-icon"></i>
 							<p>Metas de vendas</p>
 						</a>
@@ -660,7 +667,8 @@
 				"\App\Controllers\General\Product_import",
 				"\App\Controllers\General\Weighing"
 			];
-			$menu_vendas_open = in_array($controller, $menu_vendas_controllers);
+			$menu_vendas_open = in_array($controller, $menu_vendas_controllers)
+				|| ($controller == "\App\Controllers\General\Sales_goals" && ($method ?? '') == 'dashboard'); // Dashboard de metas fica em Vendas
 			?>
 			<li class="nav-item <?= $menu_vendas_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_vendas_open ? 'active' : '' ?>">
@@ -702,9 +710,9 @@
 						</a>
 					</li>
 					<li class="nav-item">
-						<a href="<?= base_url('general/order_control') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Order_control") ? 'active' : '' ?>">
+						<a <?= has_permission('019.03') || has_permission('019.04') ? '' : bloqueio_permissao('019.03') ?> href="<?= base_url('general/order_control') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Order_control") ? 'active' : '' ?>">
 							<i class="fas fa-shopping-basket nav-icon"></i>
-							<p>Controle de Pedidos</p>
+							<p>Controle de pedidos</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -816,9 +824,21 @@
 						</a>
 					</li>
 					<li class="nav-item">
-						<a <?= bloqueio_permissao('394.01') ?> href="<?= base_url('general/sales_ranking') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales_ranking") ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('394.01') ?> href="<?= base_url('general/sales_ranking') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales_ranking" && ($method ?? '') != 'tempo_real') ? 'active' : '' ?>">
 							<i class="fas fa-trophy nav-icon"></i>
 							<p>Ranqueamento de Vendas</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('394.01') ?> href="<?= base_url('general/sales_ranking/tempo_real') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales_ranking" && ($method ?? '') == 'tempo_real') ? 'active' : '' ?>">
+							<i class="fas fa-tv nav-icon"></i>
+							<p>Ranqueamento em Tempo Real</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('393.06') ?> href="<?= base_url('general/sales_goals/dashboard') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales_goals" && ($method ?? '') == 'dashboard') ? 'active' : '' ?>">
+							<i class="fas fa-chart-line nav-icon"></i>
+							<p>Dashboard de metas</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -920,6 +940,12 @@
 				</a>
 			</li>
 			<li class="nav-item">
+				<a href="<?= base_url('financial/billings/type_note') ?>" class="nav-link">
+					<i class="nav-icon fas fa-file-invoice"></i>
+					<p>Nova nota</p>
+				</a>
+			</li>
+			<li class="nav-item">
 				<a <?= (has_permission('1043.01') || has_permission('033.20') || has_permission('485.01')) ? '' : bloqueio_permissao('1043.01') ?> href="<?= base_url('sales/received_documents') ?>" class="nav-link <?= ($controller == "\App\Controllers\Sales\Received_documents") ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-inbox"></i>
 					<p>Documentos recebidos</p>
@@ -937,13 +963,20 @@
 					<p>CT-e</p>
 				</a>
 			</li>
-			<li class="nav-item <?= ($controller == "\App\Controllers\General\Expedition") ? 'menu-open' : '' ?>">
-				<a href="<?= base_url('general/expedition') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Expedition") ? 'active' : '' ?>">
+			<li class="nav-item">
+				<a <?= bloqueio_permissao('356.01') ?> href="<?= base_url('general/expeditions') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Expeditions") ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-truck"></i>
 					<p>Expedição</p>
 				</a>
 			</li>
-			<?php $menu_comissoes_open = $controller == "\App\Controllers\Sales\Commissions"; ?>
+			<?php /* Entregas do responsável (tela antiga general/expedition: as expedições em que o usuário é o responsável) */ ?>
+			<li class="nav-item">
+				<a href="<?= base_url('general/expedition') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Expedition") ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-shipping-fast"></i>
+					<p>Minhas entregas</p>
+				</a>
+			</li>
+			<?php $menu_comissoes_open = in_array($controller, ["\App\Controllers\Sales\Commissions", "\App\Controllers\Sales\Commission_generator"], true); ?>
 			<li class="nav-item <?= $menu_comissoes_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_comissoes_open ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-percentage"></i>
@@ -954,9 +987,15 @@
 				</a>
 				<ul class="nav nav-treeview">
 					<li class="nav-item">
-						<a <?= bloqueio_permissao('072.01') ?> href="<?= base_url('sales/commissions') ?>" class="nav-link <?= $menu_comissoes_open ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('072.01') ?> href="<?= base_url('sales/commissions') ?>" class="nav-link <?= $controller == "\App\Controllers\Sales\Commissions" ? 'active' : '' ?>">
 							<i class="fas fa-hand-holding-usd nav-icon"></i>
 							<p>Gerenciador de comissões</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('344.01') ?> href="<?= base_url('sales/commission_generator') ?>" class="nav-link <?= $controller == "\App\Controllers\Sales\Commission_generator" ? 'active' : '' ?>">
+							<i class="fas fa-calculator nav-icon"></i>
+							<p>Gerador de comissões</p>
 						</a>
 					</li>
 				</ul>
@@ -971,6 +1010,12 @@
 					</p>
 				</a>
 				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('483.01') ?> href="<?= base_url('general/sales_management/dashboard') ?>" class="nav-link <?= ($menu_gestao_vendas_open && $method == 'dashboard') ? 'active' : '' ?>">
+							<i class="fas fa-tachometer-alt nav-icon"></i>
+							<p>Dashboard</p>
+						</a>
+					</li>
 					<li class="nav-item">
 						<a <?= bloqueio_permissao('479.01') ?> href="<?= base_url('general/sales_management/catalogos') ?>" class="nav-link <?= ($menu_gestao_vendas_open && $method == 'catalogos') ? 'active' : '' ?>">
 							<i class="fas fa-book-open nav-icon"></i>
@@ -1022,7 +1067,7 @@
 					<p>Ocorrências de entrega</p>
 				</a>
 			</li>
-			<?php $menu_relatorios_vendas_open = in_array($controller, ["\App\Controllers\Sales\Separation_occurrences", "\App\Controllers\General\Cte_report", "\App\Controllers\General\Billing_report", "\App\Controllers\General\Mdfe_report", "\App\Controllers\Sales\Orders_by_product", "\App\Controllers\Sales\Rented_products", "\App\Controllers\Sales\Pending_products", "\App\Controllers\Sales\Billing_summary", "\App\Controllers\Sales\Sales_cost_profit"], true); ?>
+			<?php $menu_relatorios_vendas_open = in_array($controller, ["\App\Controllers\Sales\Separation_occurrences", "\App\Controllers\General\Cte_report", "\App\Controllers\General\Billing_report", "\App\Controllers\General\Mdfe_report", "\App\Controllers\Sales\Orders_by_product", "\App\Controllers\Sales\Rented_products", "\App\Controllers\Sales\Pending_products", "\App\Controllers\Sales\Products_without_movement", "\App\Controllers\Sales\Billing_summary", "\App\Controllers\Sales\Sales_cost_profit", "\App\Controllers\Sales\Commission_report"], true); ?>
 			<li class="nav-item <?= $menu_relatorios_vendas_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_relatorios_vendas_open ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-chart-bar"></i>
@@ -1075,6 +1120,12 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a <?= bloqueio_permissao('1044.01') ?> href="<?= base_url('sales/products_without_movement') ?>" class="nav-link <?= $controller == "\App\Controllers\Sales\Products_without_movement" ? 'active' : '' ?>">
+							<i class="fas fa-archive nav-icon"></i>
+							<p>Produtos sem movimentação</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a <?= bloqueio_permissao('342.01') ?> href="<?= base_url('sales/billing_summary') ?>" class="nav-link <?= $controller == "\App\Controllers\Sales\Billing_summary" ? 'active' : '' ?>">
 							<i class="fas fa-file-invoice-dollar nav-icon"></i>
 							<p>Resumo de faturamentos</p>
@@ -1084,6 +1135,12 @@
 						<a <?= has_permission('321.01') || has_permission('337.01') ? '' : bloqueio_permissao('321.01') ?> href="<?= base_url('sales/sales_cost_profit') ?>" class="nav-link <?= ($controller == "\App\Controllers\Sales\Sales_cost_profit") ? 'active' : '' ?>">
 							<i class="fas fa-balance-scale nav-icon"></i>
 							<p>Vendas, custos e lucros</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('365.01') ?> href="<?= base_url('sales/commission_report') ?>" class="nav-link <?= ($controller == "\App\Controllers\Sales\Commission_report") ? 'active' : '' ?>">
+							<i class="fas fa-percentage nav-icon"></i>
+							<p>Comissões</p>
 						</a>
 					</li>
 				</ul>
@@ -1250,6 +1307,7 @@
 			<?php
 			$menu_open = in_array($controller, [
 				"\App\Controllers\Purchase\Stock_movement",
+				"\App\Controllers\Purchase\Stock_sheet",
 				"\App\Controllers\Purchase\Stock_adjustments",
 				"\App\Controllers\Purchase\Stock_transfers",
 				"\App\Controllers\Purchase\Stock_requisitions",
@@ -1274,6 +1332,12 @@
 						<a <?= bloqueio_permissao('051.01') ?> href="<?= base_url('purchase/stock_movement') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Stock_movement") ? 'active' : '' ?>">
 							<i class="fas fa-boxes nav-icon"></i>
 							<p>Movimentação de Estoque</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('061.01') ?> href="<?= base_url('purchase/stock_sheet') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Stock_sheet") ? 'active' : '' ?>">
+							<i class="fas fa-table nav-icon"></i>
+							<p>Planilha do estoque geral</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -1422,6 +1486,12 @@
 					<p>Faturamentos</p>
 				</a>
 			</li>
+			<li class="nav-item">
+				<a href="<?= base_url('financial/billings/type_note') ?>" class="nav-link">
+					<i class="nav-icon fas fa-file-invoice"></i>
+					<p>Nova nota</p>
+				</a>
+			</li>
 
 		<?php elseif (session()->get('modulo') == 3): // FINANCEIRO 
 		?>	
@@ -1462,26 +1532,26 @@
 					<li class="nav-item">
 						<a href="<?= base_url('financial/dashboard_competence') ?>" <?= bloqueio_permissao('722.01') ?> class="nav-link <?= ($controller == "\App\Controllers\Financial\Dashboard_competence") ? 'active' : '' ?>">
 							<i class="fas fa-balance-scale nav-icon"></i>
-							<p>Dahsboard Competência</p>
+							<p>Dashboard Competência</p>
 						</a>
 					</li>
 					<li class="nav-item">
 						<a href="<?= base_url('financial/annual_competent') ?>" <?= bloqueio_permissao('723.01') ?> class="nav-link <?= ($controller == "\App\Controllers\Financial\Annual_competent") ? 'active' : '' ?>">
 							<i class="fas fa-clipboard-check nav-icon"></i>
-							<p>Competências Anuais</p>
+							<p>Dashboard Competência Anual</p>
 						</a>
 					</li>
-					<!-- Dashboard por Caixa (mês a mês) -->
+					<!-- Dashboard Caixa (período) e Dashboard Caixa Anual: extrato conciliado das contas por plano -->
 					<li class="nav-item">
 						<a href="<?= base_url('financial/dashboard_cashier') ?>" <?= bloqueio_permissao('724.01') ?> class="nav-link <?= ($controller == "\App\Controllers\Financial\Dashboard_cashier") ? 'active' : '' ?>">
 							<i class="fas fa-chart-bar nav-icon"></i>
-							<p>Dahsboard Caixa</p>
+							<p>Dashboard Caixa</p>
 						</a>
 					</li>
 					<li class="nav-item">
 						<a href="<?= base_url('financial/annual_cashier') ?>" <?= bloqueio_permissao('725.01') ?> class="nav-link <?= ($controller == "\App\Controllers\Financial\Annual_cashier") ? 'active' : '' ?>">
 							<i class="fas fa-cash-register nav-icon"></i>
-							<p>Caixas Anuais</p>
+							<p>Dashboard Caixa Anual</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -1512,6 +1582,8 @@
 				"\App\Controllers\Financial\Approval_levels",
 				"\App\Controllers\Financial\Financial_indexes",
 				"\App\Controllers\Financial\Travel_expenses",
+				"\App\Controllers\Financial\Payroll_systems",
+				"\App\Controllers\Financial\Payroll_items",
 				"\App\Controllers\Financial\Holidays",
 				"\App\Controllers\Financial\Scrap_quotes",
 				"\App\Controllers\Financial\Card_brands"
@@ -1617,6 +1689,18 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a href="<?= base_url('financial/payroll_systems') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payroll_systems") ? 'active' : '' ?>">
+							<i class="fas fa-file-invoice-dollar nav-icon"></i>
+							<p>Sistemas de folha</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('139.01') ?> href="<?= base_url('financial/payroll_items') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payroll_items") ? 'active' : '' ?>">
+							<i class="fas fa-list-ol nav-icon"></i>
+							<p>Vencimentos/descontos</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a <?= bloqueio_permissao('1026.01') ?> href="<?= base_url('financial/holidays') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Holidays") ? 'active' : '' ?>">
 							<i class="fas fa-calendar-day nav-icon"></i>
 							<p>Feriados</p>
@@ -1643,11 +1727,18 @@
 				"\App\Controllers\Financial\Receipts",
 				"\App\Controllers\Financial\Payments",
 				"\App\Controllers\Financial\Issued_checks",
+				"\App\Controllers\Financial\Received_checks",
+				"\App\Controllers\Financial\Check_deposits",
+				"\App\Controllers\Financial\Scenarios",
+				"\App\Controllers\Financial\Check_discounts",
 				"\App\Controllers\Financial\Cash_summary",
 				"\App\Controllers\Financial\Cash_movement",
 				"\App\Controllers\Financial\Cash_flow",
+				"\App\Controllers\Financial\Account_transfers",
+				"\App\Controllers\Financial\Account_entries",
 				"\App\Controllers\Financial\Conciliations",
 				"\App\Controllers\Financial\Card_reconciliation",
+				"\App\Controllers\Financial\Received_cards",
 				"\App\Controllers\Financial\Marketplace_reconciliation",
 				"\App\Controllers\Financial\Title_grouping",
 				"\App\Controllers\Financial\Loans",
@@ -1678,9 +1769,33 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a <?= bloqueio_permissao('103.01') ?> href="<?= base_url('financial/received_checks') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Received_checks") ? 'active' : '' ?>">
+							<i class="fas fa-money-check nav-icon"></i>
+							<p>Cheques recebidos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('126.01') ?> href="<?= base_url('financial/check_deposits') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Check_deposits") ? 'active' : '' ?>">
+							<i class="fas fa-university nav-icon"></i>
+							<p>Depósitos de cheques</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('128.01') ?> href="<?= base_url('financial/check_discounts') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Check_discounts") ? 'active' : '' ?>">
+							<i class="fas fa-hand-holding-usd nav-icon"></i>
+							<p>Descontos de cheques</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a <?= bloqueio_permissao('113.01') ?> href="<?= base_url('financial/collections') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Collections") ? 'active' : '' ?>">
 							<i class="fas fa-envelope-open-text nav-icon"></i>
 							<p>Cobranças</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('113.01') ?> href="<?= base_url('financial/collection_remittance') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Collection_remittance") ? 'active' : '' ?>">
+							<i class="fas fa-exchange-alt nav-icon"></i>
+							<p>Remessas de cobrança</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -1708,9 +1823,21 @@
 						</a>
 					</li>
 					<li class="nav-item">
-						<a href="<?= base_url('financial/payments') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payments") ? 'active' : '' ?>">
+						<a href="<?= base_url('financial/travel_requests') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Travel_requests") ? 'active' : '' ?>">
+							<i class="fas fa-plane-departure nav-icon"></i>
+							<p>Solicitação de viagem</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="<?= base_url('financial/payments') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payments" && $method != 'alteracaoDinamica') ? 'active' : '' ?>">
 							<i class="fas fa-upload nav-icon"></i>
 							<p>Pagamentos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('152.01') ?> href="<?= base_url('financial/payments/alteracao_dinamica') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payments" && $method == 'alteracaoDinamica') ? 'active' : '' ?>">
+							<i class="fas fa-random nav-icon"></i>
+							<p>Alteração dinâmica</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -1723,6 +1850,12 @@
 						<a <?= bloqueio_permissao('117.01') ?> href="<?= base_url('financial/issued_checks') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Issued_checks") ? 'active' : '' ?>">
 							<i class="fas fa-money-check-alt nav-icon"></i>
 							<p>Cheques emitidos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('204.01') ?> href="<?= base_url('financial/vacations') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Vacations") ? 'active' : '' ?>">
+							<i class="fas fa-umbrella-beach nav-icon"></i>
+							<p>Controle de férias</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -1756,9 +1889,45 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a <?= bloqueio_permissao('168.01') ?> href="<?= base_url('financial/scenarios') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Scenarios") ? 'active' : '' ?>">
+							<i class="fas fa-chart-area nav-icon"></i>
+							<p>Cenários</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('125.01') ?> href="<?= base_url('financial/account_transfers') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Account_transfers") ? 'active' : '' ?>">
+							<i class="fas fa-exchange-alt nav-icon"></i>
+							<p>Transferência entre contas</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('120.02') ?> href="<?= base_url('financial/account_entries') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Account_entries") ? 'active' : '' ?>">
+							<i class="fas fa-plus-circle nav-icon"></i>
+							<p>Novo lançamento em conta</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a <?= bloqueio_permissao('120.01') ?> href="<?= base_url('financial/conciliations') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Conciliations") ? 'active' : '' ?>">
 							<i class="fas fa-university nav-icon"></i>
 							<p>Conciliação bancária</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('159.01') ?> href="<?= base_url('financial/received_cards') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Received_cards" && ($method ?? '') != 'conciliar') ? 'active' : '' ?>">
+							<i class="far fa-credit-card nav-icon"></i>
+							<p>Cartões recebidos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('158.01') ?> href="<?= base_url('financial/received_cards/conciliar') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Received_cards" && ($method ?? '') == 'conciliar') ? 'active' : '' ?>">
+							<i class="fas fa-check-double nav-icon"></i>
+							<p>Conciliar cartões recebidos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('157.01') ?> href="<?= base_url('financial/card_advances') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Card_advances") ? 'active' : '' ?>">
+							<i class="fas fa-forward nav-icon"></i>
+							<p>Antecipação de cartões</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -2097,6 +2266,9 @@
 			<!-- Cadastros -->
 			<?php $menu_open = in_array($controller, [
 				"\App\Controllers\General\Collaborators",
+				"\App\Controllers\Crm\Midias",
+				"\App\Controllers\Crm\Campanhas",
+				"\App\Controllers\Crm\Eventos",
 			]); ?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
@@ -2113,6 +2285,24 @@
 							<p>Colaboradores</p>
 						</a>
 					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('197.01') ?> href="<?= base_url('crm/midias') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Midias") ? 'active' : '' ?>">
+							<i class="fas fa-bullhorn nav-icon"></i>
+							<p>Mídias</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('196.01') ?> href="<?= base_url('crm/campanhas') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Campanhas") ? 'active' : '' ?>">
+							<i class="fas fa-flag nav-icon"></i>
+							<p>Campanhas</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('195.01') ?> href="<?= base_url('crm/eventos') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Eventos") ? 'active' : '' ?>">
+							<i class="fas fa-calendar-check nav-icon"></i>
+							<p>Eventos</p>
+						</a>
+					</li>
 				</ul>
 			</li>
 
@@ -2124,6 +2314,82 @@
 					<i class="nav-icon fas fa-home"></i>
 					<p>Tela Inicial</p>
 				</a>
+			</li>
+
+			<!-- Tarefas (1045): minhas, as dos projetos de que participo e o cronograma (Gantt) do projeto -->
+			<?php $menu_open = in_array($controller, ["\App\Controllers\Project\Tasks", "\App\Controllers\Project\Schedule"]); ?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-tasks"></i>
+					<p>
+						Tarefas
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1045.01') ?> href="<?= base_url('project/my_tasks') ?>" class="nav-link <?= $menu_open && service('router')->methodName() == 'minhas' ? 'active' : '' ?>">
+							<i class="fas fa-user-check nav-icon"></i>
+							<p>Minhas tarefas</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1045.01') ?> href="<?= base_url('project/tasks') ?>" class="nav-link <?= $controller == "\App\Controllers\Project\Tasks" && service('router')->methodName() != 'minhas' ? 'active' : '' ?>">
+							<i class="fas fa-stream nav-icon"></i>
+							<p>Tarefas dos projetos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1045.01') ?> href="<?= base_url('project/schedule') ?>" class="nav-link <?= $controller == "\App\Controllers\Project\Schedule" ? 'active' : '' ?>">
+							<i class="fas fa-project-diagram nav-icon"></i>
+							<p>Cronograma</p>
+						</a>
+					</li>
+				</ul>
+			</li>
+
+			<!-- Horas (1046 e 1047): apontamentos, minhas horas, custo/hora, capacidade e carga de trabalho da equipe -->
+			<?php $menu_open = in_array($controller, ["\App\Controllers\Project\Timesheet", "\App\Controllers\Project\HourlyCost", "\App\Controllers\Project\Capacity", "\App\Controllers\Project\Workload"]); ?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-stopwatch"></i>
+					<p>
+						Horas
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1046.01') ?> href="<?= base_url('project/timesheet/week') ?>" class="nav-link <?= $controller == "\App\Controllers\Project\Timesheet" && service('router')->methodName() == 'semana' ? 'active' : '' ?>">
+							<i class="fas fa-calendar-week nav-icon"></i>
+							<p>Minhas horas</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= has_permission('1046.01') || has_permission('1046.02') || has_permission('1046.03') || has_permission('1046.04') ? '' : bloqueio_permissao('1046.01') ?> href="<?= base_url('project/timesheet') ?>" class="nav-link <?= $controller == "\App\Controllers\Project\Timesheet" && service('router')->methodName() != 'semana' ? 'active' : '' ?>">
+							<i class="fas fa-list-alt nav-icon"></i>
+							<p>Apontamentos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1047.01') ?> href="<?= base_url('project/hourly_cost') ?>" class="nav-link <?= $controller == "\App\Controllers\Project\HourlyCost" ? 'active' : '' ?>">
+							<i class="fas fa-hand-holding-usd nav-icon"></i>
+							<p>Custo/hora da equipe</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1047.01') ?> href="<?= base_url('project/capacity') ?>" class="nav-link <?= $controller == "\App\Controllers\Project\Capacity" ? 'active' : '' ?>">
+							<i class="fas fa-user-clock nav-icon"></i>
+							<p>Capacidade da equipe</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1047.01') ?> href="<?= base_url('project/workload') ?>" class="nav-link <?= $controller == "\App\Controllers\Project\Workload" ? 'active' : '' ?>">
+							<i class="fas fa-th nav-icon"></i>
+							<p>Carga de trabalho</p>
+						</a>
+					</li>
+				</ul>
 			</li>
 
 			<!-- Cadastros -->
@@ -2175,7 +2441,7 @@
 					<li class="nav-item">
 						<a <?= bloqueio_permissao('1023.01') ?> href="<?= base_url('project/projects_summary') ?>" class="nav-link <?= $menu_open ? 'active' : '' ?>">
 							<i class="fas fa-table nav-icon"></i>
-							<p>Resumo dos projetos</p>
+							<p>Resumo dos projetos (portfólio)</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -2186,6 +2452,130 @@
 					</li>
 				</ul>
 			</li>
+
+		<?php elseif (session()->get('modulo') == 4): // CONTÁBIL E ESCRITA
+		?>
+			<?php
+			// Menu do desktop (u_menucontabil), na mesma ordem. Item com rota abre a tela do Maestria ERP (as de outros módulos
+			// abrem a mesma tela); sem rota ainda só existe no desktop: aparece com a marca "desktop" e o clique avisa onde fica.
+			// Itens ocultos no desktop (Dashboard gerencial, Parâmetros para integração, Recalcular saldos, EBS, Ledger,
+			// Multifiltros, Domínio) e o "Novo cadastro de cliente" (é o botão Novo de Clientes) ficam de fora.
+			// Item: [título, ícone, rota, permissão, controller, método]
+			$menu_contabil = [
+				['Movimentações de clientes', 'fa-user-friends', [
+					['Clientes', 'fa-users', 'general/clients', '001.01', '\App\Controllers\General\Clients', 'index'],
+					['Redes e grupos', 'fa-sitemap', 'general/group_mesh', '351.01', '\App\Controllers\General\Group_mesh'],
+					['Regiões', 'fa-map', 'general/regions', '347.01', '\App\Controllers\General\Regions'],
+					['Sub-regiões', 'fa-map-marked', 'general/subregions', '348.01', '\App\Controllers\General\Subregions'],
+					['Atividades e profissões', 'fa-briefcase', 'general/activities', '005.01', '\App\Controllers\General\Activities'],
+					['Aniversariantes', 'fa-birthday-cake', 'general/birthdays', '070.01', '\App\Controllers\General\Birthdays'],
+					['Alterações dinâmicas', 'fa-random', 'general/clients_bulk', '1012.01', '\App\Controllers\General\Clients_bulk'],
+				]],
+				['Cadastros', 'fa-book-open', [
+					['Colaboradores', 'fa-user-tie', 'general/collaborators', '003.01', '\App\Controllers\General\Collaborators'],
+					['Plano contábil', 'fa-list-ol', 'accounting/accounting_plan', '064.01', '\App\Controllers\Accounting\Accounting_plan'],
+					['Centros de custo', 'fa-project-diagram', 'financial/costs_center', '146.01', '\App\Controllers\Financial\Costs_center'],
+					['Transações', 'fa-exchange-alt', 'general/transactions', '035.01', '\App\Controllers\General\Transactions'],
+					['Séries', 'fa-hashtag', 'general/series', '037.01', '\App\Controllers\General\Series'],
+					['Plano contábil Receita Federal', 'fa-list-ol', 'accounting/referential_plan', '064.01', '\App\Controllers\Accounting\Referential_plan'],
+				]],
+				['Inventário', 'fa-boxes', [
+					['Inventários', 'fa-clipboard-list'],
+					['Correção inventário SPED', 'fa-tools'],
+				]],
+				['Contabilidade', 'fa-calculator', [
+					['Competências', 'fa-calendar-alt', 'accounting/competences', '163.01', '\App\Controllers\Accounting\Competences'],
+					['Lote de lançamentos', 'fa-layer-group', 'accounting/lots', '164.01', '\App\Controllers\Accounting\Lots'],
+					['Consulta lançamentos contábeis', 'fa-search-dollar'],
+					['Histórico contábil', 'fa-comment-alt'],
+					['Relatório razão', 'fa-file-alt'],
+					['Relatório diário', 'fa-file-alt'],
+					['Balancete', 'fa-balance-scale'],
+					['Previsão e realização de despesas contábil', 'fa-chart-line'],
+					['Relatório trimestral previsto x realizado', 'fa-file-alt'],
+					['Demonstrativo anual condomínio', 'fa-file-alt'],
+					['Planejamento e realização em publicidade', 'fa-bullhorn'],
+					['Taxa de inadimplência', 'fa-percent'],
+					['Cadastro contas p/ resumo do balancete', 'fa-list'],
+					['Resumo balancete', 'fa-file-alt'],
+					['Condomínio e publicidade a receber', 'fa-file-invoice-dollar'],
+				]],
+				['Livro fiscal', 'fa-book', [
+					['Termos abertura/encerramento', 'fa-file-signature'],
+					['Registros de entrada', 'fa-sign-in-alt'],
+					['Registros de saída', 'fa-sign-out-alt'],
+				]],
+				['SPED', 'fa-file-code', [
+					['Gerar SPED Fiscal', 'fa-file-export'],
+					['Gerar SPED Contribuições', 'fa-file-export'],
+					['Sincronizar', 'fa-sync-alt'],
+					['Auditar', 'fa-clipboard-check'],
+					['Consulta CIAP', 'fa-search'],
+					['Consulta DIME', 'fa-search'],
+				]],
+				['Exportação', 'fa-file-export', [
+					['ADE COFIS 25/2010', 'fa-file-export'],
+					['ISS Fácil', 'fa-file-export'],
+					['Gerar Sintegra', 'fa-file-export'],
+					['NF-S 21/22 (Comunicação e Telecomunicação)', 'fa-file-export'],
+					['Cordilheira', 'fa-file-export'],
+					['Notas de produtor rural', 'fa-tractor'],
+				]],
+				['Documentos', 'fa-file-alt', [
+					['Declaração simples', 'fa-file-alt'],
+				]],
+				['ECF', 'fa-cash-register', [
+					['Testes ECF', 'fa-vial'],
+				]],
+				['Utilitários', 'fa-tools', [
+					['Renumerar plano financeiro', 'fa-sort-numeric-down'],
+				]],
+				['Relatórios gerenciais', 'fa-chart-bar', [
+					['Faturamento detalhado', 'fa-file-alt'],
+					['Apuração do ICMS', 'fa-file-alt'],
+					['Apuração do NCM', 'fa-file-alt'],
+					['Apuração PIS/PASEP', 'fa-file-alt'],
+					['Apuração COFINS', 'fa-file-alt'],
+					['Posição do estoque inventariado', 'fa-file-alt'],
+					['Movimentação de produtos do inventário', 'fa-file-alt'],
+				]],
+				['Parâmetros gerais', 'fa-sliders-h', [
+					['Relatório previsão contábil', 'fa-file-alt'],
+					['Configurar declaração simples', 'fa-cog'],
+					['Configurar cores do sistema', 'fa-palette'],
+				]],
+			];
+			$item_ativo_contabil = static fn (array $item): bool => isset($item[4]) && $controller == $item[4] && (!isset($item[5]) || $method == $item[5]);
+			foreach ($menu_contabil as [$grupo, $icone_grupo, $itens]):
+				$menu_open = (bool) array_filter($itens, $item_ativo_contabil);
+			?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas <?= $icone_grupo ?>"></i>
+					<p>
+						<?= $grupo ?>
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
+					<?php foreach ($itens as $item): ?>
+						<li class="nav-item">
+							<?php if (isset($item[2])): ?>
+								<a <?= bloqueio_permissao($item[3]) ?> href="<?= base_url($item[2]) ?>" class="nav-link <?= $item_ativo_contabil($item) ? 'active' : '' ?>">
+									<i class="fas <?= $item[1] ?> nav-icon"></i>
+									<p><?= $item[0] ?></p>
+								</a>
+							<?php else: ?>
+								<a href="#" class="nav-link so-desktop" data-so-desktop="<?= esc('Contábil e Escrita > ' . $grupo . ' > ' . $item[0], 'attr') ?>">
+									<i class="fas <?= $item[1] ?> nav-icon"></i>
+									<p><?= $item[0] ?> <span class="badge badge-secondary right">desktop</span></p>
+								</a>
+							<?php endif; ?>
+						</li>
+					<?php endforeach; ?>
+				</ul>
+			</li>
+			<?php endforeach; ?>
 
 		<?php elseif (session()->get('modulo') == 8): // IMOBILIÁRIA
 		?>
@@ -2230,7 +2620,7 @@
 				]],
 				['Relatórios gerenciais', 'fa-chart-bar', [
 					['Recebimentos por imóvel', 'fa-file-alt', 'realty/property_receipts', '457.01', '\App\Controllers\Realty\Property_receipts'],
-					['Movimento de aluguel por período', 'fa-file-alt'],
+					['Movimento de aluguel por período', 'fa-file-alt', 'realty/rent_movement', '457.01', '\App\Controllers\Realty\Rent_movement'],
 					['Repasse personalizado', 'fa-file-invoice-dollar', 'realty/custom_transfers', '457.01', '\App\Controllers\Realty\Custom_transfers'],
 				]],
 				['Imposto de renda', 'fa-landmark', [
@@ -2240,10 +2630,10 @@
 					['Informe de rendimentos', 'fa-file-invoice', 'realty/income_reports', '462.01', '\App\Controllers\Realty\Income_reports'],
 				]],
 				['Parâmetros gerais', 'fa-sliders-h', [
-					['Parâmetros gerais', 'fa-cog'],
+					['Parâmetros gerais', 'fa-cog', 'realty/general_parameters', '460.01', '\App\Controllers\Realty\General_parameters'],
 				]],
 				['Auditoria', 'fa-clipboard-check', [
-					['Auditoria locação', 'fa-user-check'],
+					['Histórico de locações', 'fa-user-check', 'realty/lease_history', '459.01', '\App\Controllers\Realty\Lease_history'],
 				]],
 			];
 			$item_ativo = static fn (array $item): bool => isset($item[4]) && $controller == $item[4] && (!isset($item[5]) || $method == $item[5]);
@@ -2336,6 +2726,32 @@
 			</li>
 			<?php endif ?>
 
+			<!-- Retrabalhos (1048): registro, custos e análise -->
+			<?php $menu_retrabalhos_open = $controller == "\App\Controllers\Ppcp\Reworks"; ?>
+			<li class="nav-item <?= $menu_retrabalhos_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_retrabalhos_open ? 'active' : '' ?>">
+					<i class="fas fa-redo-alt nav-icon"></i>
+					<p>
+						Retrabalhos
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1048.01') ?> href="<?= base_url('ppcp/reworks') ?>" class="nav-link <?= $menu_retrabalhos_open && $method != 'analysis' ? 'active' : '' ?>">
+							<i class="far fa-circle nav-icon"></i>
+							<p>Registros</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1048.05') ?> href="<?= base_url('ppcp/reworks/analysis') ?>" class="nav-link <?= $menu_retrabalhos_open && $method == 'analysis' ? 'active' : '' ?>">
+							<i class="far fa-circle nav-icon"></i>
+							<p>Análise</p>
+						</a>
+					</li>
+				</ul>
+			</li>
+
 			<!-- Cadastros -->
 			<?php
 			$menu_open = in_array($controller, [
@@ -2414,7 +2830,9 @@
 				"\App\Controllers\Param\Companies",
 				"\App\Controllers\Param\UserLog",
 				"\App\Controllers\Param\Label_models",
-				"\App\Controllers\Param\Document_models"
+				"\App\Controllers\Param\Document_models",
+				"\App\Controllers\Param\Api_parameters",
+				"\App\Controllers\Param\Novidades"
 			]) || ($controller == "\App\Controllers\Param\Integracoes" && ($method ?? '') == 'loja');
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -2439,6 +2857,12 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a <?= bloqueio_permissao('470.01') ?> href="<?= base_url('param/api_parameters') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Api_parameters") ? 'active' : '' ?>">
+							<i class="fas fa-key nav-icon"></i>
+							<p>Parâmetros da API</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a <?= bloqueio_permissao('085.01') ?> href="<?= base_url('param/label_models') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Label_models") ? 'active' : '' ?>">
 							<i class="fas fa-tags nav-icon"></i>
 							<p>Configurações de etiquetas</p>
@@ -2448,6 +2872,12 @@
 						<a <?= bloqueio_permissao('1034.01') ?> href="<?= base_url('param/document_models') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Document_models") ? 'active' : '' ?>">
 							<i class="fas fa-file-signature nav-icon"></i>
 							<p>Modelos de documentos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= \App\Controllers\Param\Novidades::bloqueio() ?> href="<?= base_url('param/novidades') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Novidades") ? 'active' : '' ?>">
+							<i class="fas fa-gift nav-icon"></i>
+							<p>Novidades</p>
 						</a>
 					</li>
 					<li class="nav-item">

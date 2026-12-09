@@ -19,7 +19,7 @@ class ProjectDashboard extends BaseController
     private const ATALHOS = [
         ['project/projects', 'Projetos', 'Cadastro, prazos e prévia do projeto', 'fa-hard-hat', '1023.01'],
         ['project/project_activities', 'Atividades', 'Atividades dos projetos', 'fa-tasks', '1033.01'],
-        ['project/projects_summary', 'Resumo dos projetos', 'Pedidos, contas e saldo de cada projeto', 'fa-table', '1023.01'],
+        ['project/projects_summary', 'Resumo dos projetos (portfólio)', 'Saúde, avanço, pedidos, contas e saldo de cada projeto', 'fa-table', '1023.01'],
         ['financial/payments', 'Pagamentos', 'Contas a pagar', 'fa-money-bill-wave', '115.01'],
         ['financial/receipts', 'Recebimentos', 'Contas a receber', 'fa-hand-holding-usd', '102.01'],
         ['general/quotes', 'Orçamentos de venda', 'Orçamentos dos projetos', 'fa-file-alt', '017.03'],
@@ -31,7 +31,7 @@ class ProjectDashboard extends BaseController
     // Ações do menu "Mais ações" e da prévia do projeto (mesmas da listagem de Projetos), com a permissão da tela de destino
     private const AVISOS_ACOES = [
         'alterar' => '1023.03', 'pagar' => '115.01', 'receber' => '102.01', 'orcamentos' => '017.03', 'pedidos' => '019.03',
-        'ops' => '424.01', 'atividades' => '1033.01', 'nova-atividade' => '1033.02',
+        'ops' => '424.01', 'atividades' => '1033.01', 'nova-atividade' => '1033.02', 'cronograma' => '1045.01',
     ];
 
     public function index()
@@ -43,7 +43,10 @@ class ProjectDashboard extends BaseController
             'method' => 'index',
             'atalhos' => array_values(array_filter(self::ATALHOS, fn($a) => array_key_exists($a[0], $rotas))),
             'avisos_acoes' => self::AVISOS_ACOES,
-            'styles' => ['/dist/css/telas_iniciais.css?' . @filemtime(FCPATH . 'dist/css/telas_iniciais.css')],
+            'styles' => [
+                '/dist/css/telas_iniciais.css?' . @filemtime(FCPATH . 'dist/css/telas_iniciais.css'),
+                '/dist/css/projeto_saude.css?' . @filemtime(FCPATH . 'dist/css/projeto_saude.css'),
+            ],
             'scripts' => [],
             'scripts_m' => ['/dist/js/project/home_nova.js?' . @filemtime(FCPATH . 'dist/js/project/home_nova.js')],
         ]);

@@ -228,12 +228,8 @@ $canSelectOtherSellers = $hasPermissao01783 || $hasPermissao01713;
             <div class="col-sm-6">
                 <h1 class="m-0">Dashboard Vendedores</h1>
             </div>
-            <div class="col-sm-6">
-                <ol class="breadcrumb float-sm-right">
-                    <li class="breadcrumb-item"><a href="#">Home</a></li>
-                    <li class="breadcrumb-item"><a href="#">Financeiro</a></li>
-                    <li class="breadcrumb-item active">Dashboard Vendedores</li>
-                </ol>
+            <div class="col-sm-6 text-sm-right">
+                <?= botao_ajuda('saxweb-dashboard-de-vendedores', 'o dashboard de vendedores') ?>
             </div>
         </div>
     </div>
@@ -361,6 +357,12 @@ $canSelectOtherSellers = $hasPermissao01783 || $hasPermissao01713;
                                 <div class="mb-2">
                                     <span class="text-muted font-weight-bold small">META: </span>
                                     <span id="card-meta-valor" class="font-weight-bold text-dark small">R$ 0,00</span>
+                                </div>
+                                <?php /* Realizado pelas regras de cada meta (o mesmo do Dashboard de metas): é a base do % da meta */ ?>
+                                <div class="mb-2" title="Vendas dos vendedores com meta, pelas regras de cada meta (transações, devoluções, impostos e frete), como no Dashboard de metas">
+                                    <span class="text-muted font-weight-bold small">REALIZADO DA META: </span>
+                                    <span id="card-meta-realizado" class="font-weight-bold text-dark small">R$ 0,00</span>
+                                    <span id="card-meta-situacao" class="ml-1"></span>
                                 </div>
                                 
                                 <div class="small">
@@ -582,7 +584,7 @@ $canSelectOtherSellers = $hasPermissao01783 || $hasPermissao01713;
                 <div class="card shadow-sm border-0">
                     <div class="card-header bg-white font-weight-bold d-flex justify-content-between align-items-center">
                         <span class="text-dark font-weight-bold">
-                            <i class="fas fa-chart-bar text-success mr-2"></i> Evolução Mensal: Faturamento Realizado vs. Teto da Meta
+                            <i class="fas fa-chart-bar text-success mr-2"></i> Evolução Mensal: Realizado da Meta vs. Teto da Meta e Faturamento
                         </span>
                     </div>
                     <div class="card-body p-3">
@@ -673,7 +675,8 @@ $canSelectOtherSellers = $hasPermissao01783 || $hasPermissao01713;
                                         <th style="min-width: 160px;">Vendedor</th>
                                         <th class="text-right" style="min-width: 140px;">Faturamento</th>
                                         <th class="text-right" style="min-width: 140px;">Meta</th>
-                                        <th class="text-center" style="min-width: 140px;">▲ % Real vs Meta</th>
+                                        <th class="text-right" style="min-width: 140px;" title="Vendas pelas regras da meta, como no Dashboard de metas">Realizado da meta</th>
+                                        <th class="text-center" style="min-width: 140px;">% atingido</th>
                                         <th class="text-right" style="min-width: 130px;">Saldo Vendedor</th>
                                         <th class="text-center" style="min-width: 90px;">Vendas</th>
                                         <th class="text-right" style="min-width: 130px;">Ticket Médio</th>

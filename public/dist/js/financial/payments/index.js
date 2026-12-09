@@ -1,4 +1,5 @@
-import { criarGrade, criarCards } from "./utils/listagem.js";
+import { criarGrade, criarCards, paramsFiltros } from "./utils/listagem.js";
+import { criarTotaisGrade } from "../../helpers/totais_grade.js";
 import { api_get } from "../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
@@ -9,6 +10,7 @@ import { carregarResumo, desenharResumo } from "./utils/detalhe.js";
 import { ligarAcoesPagar } from "./utils/acoes.js";
 import { avisarSeNoBanco } from "./utils/banco.js";
 import { abrirBaixa } from "../baixa/baixa_titulos.js";
+import { ligarAlteracao } from "../../helpers/alteracao_dinamica.js";
 
 const CHAVE_FILTROS = "pagamentos_filtros";
 const CHAVE_VISAO = "pagamentos_visao";
@@ -22,6 +24,8 @@ let cards = null;
 let ordenacao = {};
 let filtroAvancado = null;
 let colunasGrid = null;
+let totalFiltrado = null;
+let alteracao = null;
 
 // Filtros rápidos da barra (sem o avançado)
 function lerFiltrosRapidos() {
@@ -48,8 +52,9 @@ function ler(chave) {
 const dataBr = (d) => (d ? d.split("-").reverse().join("/") : "");
 
 function descreverFiltros(total, lista) {
+    totalFiltrado = total;
     const f = lerFiltros();
-    const partes = [{ pendentes: "a pagar", pagos: "pagos", todos: "a pagar e pagos" }[f.situacao] || "a pagar"];
+    const partes = [{ pendentes: "a pagar", pagos: "pagos", perdidos: "perdidos", todos: "a pagar, pagos e perdidos" }[f.situacao] || "a pagar"];
     if (f.aprovado) partes.push(f.aprovado === "S" ? "aprovados" : "aguardando aprovação");
     if (f.filial) partes.push($("#filtro_filial option:selected").text());
     if (f.data_inicial || f.data_final) partes.push("vencimento " + [dataBr(f.data_inicial), dataBr(f.data_final)].filter(Boolean).join(" a "));
@@ -94,10 +99,17 @@ function mostrarVisao(nova) {
     atualizarBotaoRemover();
 }
 
+// Totais como a barra de status do desktop: registros, total filtrado e quantidade/total/total com acréscimos dos selecionados
+const totais = criarTotaisGrade("#totais_grade");
+
 function atualizarBotaoRemover() {
-    const qtd = visao === "grade" && tabela ? tabela.column(0).checkboxes.selected().count() : 0;
+    const ids = visao === "grade" && tabela ? tabela.column(0).checkboxes.selected().toArray() : [];
+    const qtd = ids.length;
+    totais.desenhar(ids, { selecao: visao === "grade" });
     $("#btnAbrirRemover").prop("disabled", qtd === 0).html(`<i class="fas fa-trash-alt mr-1"></i> Remover${qtd ? ` (${qtd})` : " selecionados"}`);
     $("#btnBaixarSelecionados").prop("disabled", qtd === 0).html(`<i class="fas fa-hand-holding-usd mr-1"></i> Baixar${qtd ? ` (${qtd})` : " selecionados"}`);
+    $("#btnAlterarSelecionados").html(`<i class="fas fa-random mr-1"></i> Alterar${qtd ? ` (${qtd})` : ""}`);
+    if (alteracao && alteracao.aberto()) alteracao.atualizarAlcance();
 }
 
 /** Depois de baixar ou estornar: recarrega a lista (mantém a página) e a prévia aberta. */
@@ -206,11 +218,11 @@ $(async function () {
     // Grade com as colunas escolhidas pelo usuário; recriada quando ele muda as colunas
     const montarGrade = () => {
         if (tabela) tabela.destroy();
-        ({ tabela, ordenacao } = criarGrade({ getFiltros: lerFiltros, aoCarregar: descreverFiltros, colunas: colunasEscolhidas(colunasGrid) }));
+        ({ tabela, ordenacao } = criarGrade({ getFiltros: lerFiltros, aoCarregar: descreverFiltros, aoResponder: totais.lembrar, colunas: colunasEscolhidas(colunasGrid) }));
         tabela.on("select deselect draw", atualizarBotaoRemover);
     };
     montarGrade();
-    cards = criarCards({ getFiltros: lerFiltros, aoCarregar: descreverFiltros });
+    cards = criarCards({ getFiltros: lerFiltros, aoCarregar: (total, lista) => { descreverFiltros(total, lista); atualizarBotaoRemover(); }, aoResponder: totais.lembrar });
     mostrarVisao(ler(CHAVE_VISAO) || "grade");
     $("#btnColunasGrid").on("click", () => abrirSeletorColunas({
         tela: "contas_pagar", estado: colunasGrid,
@@ -290,6 +302,17 @@ $(async function () {
         tabela.column(0).checkboxes.deselectAll();
         tabela.ajax.reload(null, false);
     });
+
+    // Alteração dinâmica (152.01): marcados na grade ou todos os filtrados; a API confere permissões, alçada, remessa e situação de novo
+    alteracao = ligarAlteracao({
+        tipo: "P",
+        marcados: () => (visao === "grade" && tabela ? tabela.column(0).checkboxes.selected().toArray().map(String) : []),
+        filtros: () => paramsFiltros(lerFiltros, {}),
+        totalFiltrado: () => totalFiltrado,
+        aoGravar: aposBaixa,
+    });
+    $("#btnAlterarSelecionados").on("click", () => alteracao.abrir());
+    if ($(".tela").data("abrir-alteracao") === 1) alteracao.abrir();
 
     // Exporta todos os títulos com os filtros e a ordem atuais da grade
     $(".btn-exportar").on("click", function (e) {

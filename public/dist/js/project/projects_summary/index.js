@@ -10,7 +10,9 @@ import { carregarResumo, desenharResumo } from "../../financial/projects/utils/d
 import { ligarAcoesProjeto } from "../../financial/projects/utils/acoes.js";
 
 /*
- * Projetos > Consultas > Resumo dos projetos (TFRM_ConsultaResumoProjeto do desktop, calculado na hora pela API).
+ * Projetos > Consultas > Resumo dos projetos (portfólio) (TFRM_ConsultaResumoProjeto do desktop, calculado na hora pela API).
+ * Etapa 6 da gestão de projetos: filtro de saúde (saude=, também na contagem e na exportação) e as colunas de saúde,
+ * avanço físico e financeiro, próximo marco, horas do mês, tarefas vencidas e desvio da linha de base.
  * Filtros na tela (busca, cadastro do projeto em segmentos, empresa só entre as liberadas, status, responsável,
  * meus projetos e situação), filtro avançado e filtros salvos (tela "resumo_projetos"), colunas escolhidas pelo usuário,
  * linha de totais, prévia do projeto no clique (a mesma da listagem de Projetos, com o Mais ações) e exportação
@@ -19,7 +21,7 @@ import { ligarAcoesProjeto } from "../../financial/projects/utils/acoes.js";
 
 const CHAVE_FILTROS = "resumo_projetos_filtros";
 const CHAVE_AVANCADO = "resumo_projetos_filtro_avancado";
-const PADRAO = { texto: "", ativo: "S", empresa: "", status: "", responsavel: "", meus: "", cadastro: "todos", cadastro_inicial: "", cadastro_final: "" };
+const PADRAO = { texto: "", ativo: "S", empresa: "", status: "", responsavel: "", meus: "", saude: "", cadastro: "todos", cadastro_inicial: "", cadastro_final: "" };
 const BLOCOS = { pagar: "contas a pagar", receber: "contas a receber", vendas: "orçamentos e pedidos", ops: "ordens de produção", atividades: "atividades" };
 let filtroAvancado = null;
 
@@ -46,6 +48,7 @@ function lerFiltrosRapidos() {
         status: $("#filtro_status").val() || "",
         responsavel: $("#filtro_responsavel").val() || "",
         meus: $("#filtro_meus").val() || "",
+        saude: $("#filtro_saude").val() || "",
         cadastro: $("#filtro_cadastro").val() || "todos",
         cadastro_inicial: $("#filtro_cadastro_inicial").val() || "",
         cadastro_final: $("#filtro_cadastro_final").val() || "",
@@ -56,7 +59,7 @@ function lerFiltrosRapidos() {
 function lerFiltros() {
     const f = lerFiltrosRapidos();
     const [ini, fim] = datasCadastro(f.cadastro);
-    const params = { texto: f.texto, ativo: f.ativo, empresa: f.empresa, status: f.status, responsavel: f.responsavel, meus: f.meus, cadastro_inicial: ini, cadastro_final: fim };
+    const params = { texto: f.texto, ativo: f.ativo, empresa: f.empresa, status: f.status, responsavel: f.responsavel, meus: f.meus, saude: f.saude, cadastro_inicial: ini, cadastro_final: fim };
     const avancado = filtroAvancado && filtroAvancado.definicao();
     if (avancado) params.avancado = JSON.stringify(avancado);
     return params;
@@ -66,7 +69,7 @@ function aplicarFiltros(f) {
     $("#filtro_texto").val(f.texto || "");
     $("#filtro_cadastro_inicial").val(f.cadastro_inicial || "");
     $("#filtro_cadastro_final").val(f.cadastro_final || "");
-    for (const [campo, padrao] of [["ativo", "S"], ["empresa", ""], ["status", ""], ["responsavel", ""], ["meus", ""], ["cadastro", "todos"]]) {
+    for (const [campo, padrao] of [["ativo", "S"], ["empresa", ""], ["status", ""], ["responsavel", ""], ["meus", ""], ["saude", ""], ["cadastro", "todos"]]) {
         const $s = $(`#filtro_${campo}`);
         $s.val(f[campo] ?? padrao);
         // Opção que não existe mais na lista volta ao padrão
@@ -100,6 +103,7 @@ function descreverFiltros() {
     if (f.status) partes.push(`status ${$("#filtro_status option:selected").text()}`);
     if (f.responsavel === "eu") partes.push("você é o responsável");
     if (f.meus) partes.push("meus projetos (responsável ou interessado)");
+    if (f.saude) partes.push(`saúde ${$("#filtro_saude option:selected").text()}`);
     if (f.texto) partes.push(`"${f.texto}"`);
     return partes;
 }
@@ -204,7 +208,7 @@ $(async function () {
         }
         recarregar();
     });
-    $("#filtro_ativo, #filtro_empresa, #filtro_status, #filtro_responsavel, #filtro_meus, #filtro_cadastro_inicial, #filtro_cadastro_final").on("change", recarregar);
+    $("#filtro_ativo, #filtro_empresa, #filtro_status, #filtro_responsavel, #filtro_meus, #filtro_saude, #filtro_cadastro_inicial, #filtro_cadastro_final").on("change", recarregar);
 
     $("#btnLimparFiltros").on("click", () => {
         filtroAvancado.limpar();

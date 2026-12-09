@@ -122,7 +122,7 @@ async function cancelar() {
 async function cartaDeCorrecao() {
     const correcao = await pedirTexto({
         titulo: "Carta de correção", rotulo: "Texto da correção (15 a 1000 caracteres). Não corrige valores, impostos, dados do destinatário nem datas.",
-        minimo: 15, maximo: 1000, confirmar: "Enviar à SEFAZ", cor: "#375265",
+        minimo: 15, maximo: 1000, confirmar: "Enviar à SEFAZ", cor: "#1e1d3f",
     });
     if (correcao === null) return null;
     const r = await api_requisicao("POST", caminho("cce"), { correcao });

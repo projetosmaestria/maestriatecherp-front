@@ -24,7 +24,8 @@ class Scrap_control extends BaseController
     private const PERMISSAO = '718.01';
     private const ROTA = 'general/scrap_control';
     private const FILTROS = ['cliente', 'vendedor', 'empresa', 'data', 'de', 'ate', 'aceite', 'texto', 'tipos', 'movimentos', 'numero_faturamento',
-        'valor_entrada_de', 'valor_entrada_ate', 'valor_saida_de', 'valor_saida_ate', 'qtd_entrada_de', 'qtd_entrada_ate', 'qtd_saida_de', 'qtd_saida_ate'];
+        'valor_entrada_de', 'valor_entrada_ate', 'valor_saida_de', 'valor_saida_ate', 'qtd_entrada_de', 'qtd_entrada_ate', 'qtd_saida_de', 'qtd_saida_ate',
+        'avancado'];
 
     public function __construct()
     {
@@ -55,12 +56,16 @@ class Scrap_control extends BaseController
             return $negado;
         }
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
+        $this->styles[] = '/plugins/select2/css/select2.min.css';
+        $this->styles[] = '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css';
         array_unshift($this->scripts,
             '/plugins/datatables/jquery.dataTables.min.js',
             '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
             '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
             '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
-            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js'
+            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js',
+            '/plugins/select2/js/select2.full.min.js',
+            '/plugins/select2/js/i18n/pt-BR.js'
         );
         $this->scripts_m[] = '/dist/js/general/scrap_control/index.js';
         $this->context['styles'] = $this->styles;
@@ -71,7 +76,7 @@ class Scrap_control extends BaseController
 
     /**
      * Exporta o extrato com os filtros da tela (o saldo anterior abre a lista; o saldo corrido em quantidade vem da API).
-     * GET general/scrap_control/exportar/{csv|xlsx|pdf}?<filtros>&direcao=&descricao_filtros=
+     * GET general/scrap_control/exportar/{csv|xlsx|pdf}?<filtros>&avancado=&avancado_texto=&direcao=&descricao_filtros=
      */
     public function exportar($formato = 'xlsx')
     {
@@ -97,6 +102,9 @@ class Scrap_control extends BaseController
         $exportacao = new Exportacao($this->curl);
         $arquivo = 'controle-sucata-' . date('Ymd-Hi');
         $descricao = $g('descricao_filtros') !== '' ? mb_strimwidth($g('descricao_filtros'), 0, 600, '…') : 'Com os filtros da tela';
+        if ($g('avancado') !== '') {
+            $descricao .= ' · Filtro avançado: ' . ($g('avancado_texto') !== '' ? mb_strimwidth($g('avancado_texto'), 0, 400, '…') : 'aplicado');
+        }
         $data = fn($v) => $v ? date('d/m/Y', strtotime(substr((string) $v, 0, 10))) : '';
         $num = fn($v) => number_format((float) $v, 2, ',', '.');
         $sinal = fn($r) => $r->movimento === 'DEBITO' ? -1 : 1;

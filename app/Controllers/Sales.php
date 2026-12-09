@@ -144,7 +144,7 @@ class Sales extends BaseController
         $marca = fn($o, $campo) => ($o && !empty($o->inativo) && isset($o->$campo)) ? ($o->$campo . ' (inativo)') : ($o->$campo ?? null);
         foreach (['cliente' => 'nome', 'filial' => 'razao_social', 'vendedor' => 'apelido', 'setor' => 'nome', 'tabela' => 'descricao',
             'centro_custo' => 'nome', 'tipo_pedido' => 'tipo', 'transportadora' => 'nome_fantasia', 'intermediador_marketplace' => 'nome_fantasia',
-            'intermediador_pagamento' => 'nome_fantasia', 'forma_pagamento' => 'descricao', 'prod_clie' => 'descricao'] as $chave => $campo) {
+            'intermediador_pagamento' => 'nome_fantasia', 'forma_pagamento' => 'descricao', 'prod_clie' => 'descricao', 'projeto' => 'descricao'] as $chave => $campo) {
             if (!empty($venda->$chave) && is_object($venda->$chave)) {
                 if ($campo === 'apelido' && empty($venda->$chave->apelido)) {
                     $venda->$chave->apelido = $venda->$chave->nome ?? '';

@@ -4,14 +4,14 @@ import { abrirExportacao } from "../../helpers/exportacao.js";
 import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
 import { avisoPermissao } from "../../helpers/permissao.js";
 import { abrirContas } from "./utils/contas.js";
-import { importarArquivo, baixar, lancarAvulso, ignorar, voltar, aceitarDiferenca, vincular, abrirLotes, estornarVenda } from "./utils/acoes.js";
+import { importarArquivo, baixar, conciliarDevolucao, lancarAvulso, ignorar, voltar, aceitarDiferenca, vincular, abrirLotes, estornarVenda } from "./utils/acoes.js";
 import { escapar, moeda, valor, dataBr, dataHoraBr, SITUACOES, seloSituacao } from "./utils/comum.js";
 
 /*
  * Financeiro > Conciliação marketplace (Mercado Livre), etapa 2 (arquivo do painel do Mercado Pago).
  * A API agrupa os movimentos por venda (pedido do Mercado Livre) e calcula a situação de cada uma
  * (GET /conciliacao_marketplace/contas/:id/vendas); a grid filtra por situação e busca na própria tela.
- * Ações: importar o arquivo, baixar as conciliáveis (lote), lançar avulso, vincular a títulos, aceitar a diferença,
+ * Ações: importar o arquivo, baixar as conciliáveis (lote), conciliar a devolução (linhas do extrato), lançar avulso, vincular a títulos, aceitar a diferença,
  * ignorar, lotes e estorno (utils/acoes.js); cadastro da conta e dos parâmetros por tipo (utils/contas.js).
  */
 
@@ -201,7 +201,7 @@ function preencherGrid(lista) {
     $("#grid-marketplace").html(`
         <table id="tabela-marketplace" class="table grid-padrao" style="width:100%">
             <thead><tr>
-                <th></th><th>Venda / movimento</th><th class="text-right">Título (bruto + desc.)</th><th class="text-right">Tarifas e frete</th>
+                <th></th><th>Venda / movimento</th><th class="text-right">Título</th><th class="text-right">Tarifas e despesas</th>
                 <th class="text-right">Líquido</th><th>Pedido no Maestria ERP</th><th>Situação</th><th class="text-right">Ações</th>
             </tr></thead><tbody></tbody>
         </table>`);
@@ -242,11 +242,14 @@ function atualizarSelecao() {
     if (!vendas.length) { $("#barra_selecao").addClass("d-none"); return; }
     const conciliaveis = vendas.filter((x) => x.situacao === "CONCILIAVEL");
     const avulsas = vendas.filter((x) => x.acoes.includes("avulso"));
+    const devolucoes = vendas.filter((x) => x.acoes.includes("conciliar_devolucao"));
     const ignoraveis = vendas.filter((x) => x.acoes.includes("ignorar"));
     const liquido = vendas.reduce((s, x) => s + Number(x.liquido || 0), 0);
     $("#resumo_selecao").html(`<strong>${vendas.length}</strong> selecionada(s) · líquido ${moeda(liquido)}${conciliaveis.length !== vendas.length ? ` · ${conciliaveis.length} conciliável(is)` : ""}`);
     $("#btnBaixarSel span").text(`Baixar (${conciliaveis.length})`);
     $("#btnBaixarSel").prop("disabled", !conciliaveis.length && !$("#btnBaixarSel").attr("data-sem-permissao"));
+    $("#btnDevolucaoSel span").text(`Conciliar devolução (${devolucoes.length})`);
+    $("#btnDevolucaoSel").toggleClass("d-none", !devolucoes.length);
     $("#btnAvulsoSel span").text(`Lançar avulso (${avulsas.length})`);
     $("#btnAvulsoSel").prop("disabled", !avulsas.length && !$("#btnAvulsoSel").attr("data-sem-permissao"));
     $("#btnIgnorarSel span").text(`Ignorar (${ignoraveis.length})`);
@@ -265,15 +268,16 @@ function desenharPrevia(v) {
     const sec = (titulo, corpo) => `<div class="pd-secao"><h3>${titulo}</h3>${corpo}</div>`;
     const linha = (rotulo, texto) => `<div class="pd-linha"><span>${rotulo}</span><span>${texto}</span></div>`;
     const indicadores = `<div class="pd-indicadores">
-        <div class="pd-indicador"><small>Título (bruto + desconto)</small><strong>${moeda(v.valor_titulo)}</strong></div>
+        <div class="pd-indicador"><small>${v.desconto_como_despesa ? "Título (preço cheio)" : "Título (bruto + desconto)"}</small><strong>${moeda(v.valor_titulo)}</strong></div>
         <div class="pd-indicador ${v.liquido < 0 ? "alerta" : ""}"><small>Líquido no Mercado Pago</small><strong>${moeda(v.liquido)}</strong></div></div>`;
     const despesas = v.numero ? sec("Valores da venda", [
         linha("Valor bruto", moeda(v.valor_bruto)),
-        v.desconto ? linha("Desconto oferecido", moeda(v.desconto)) : "",
+        v.desconto && !v.despesas.cupom ? linha("Desconto oferecido", moeda(v.desconto)) : "",
         linha("Tarifa de venda", v.despesas.comissao ? `−${moeda(v.despesas.comissao)}` : "—"),
         linha("Custo de envio", v.despesas.frete ? `−${moeda(v.despesas.frete)}` : "—"),
         v.despesas.parcelamento ? linha("Parcelamento sem juros", `−${moeda(v.despesas.parcelamento)}`) : "",
         v.despesas.impostos ? linha("Impostos", `−${moeda(v.despesas.impostos)}`) : "",
+        v.despesas.cupom ? linha("Custo de oferecer desconto", `−${moeda(v.despesas.cupom)}`) : "",
     ].join("")) : "";
     const pedido = v.pedido ? sec("Pedido no Maestria ERP", [
         linha("Pedido", escapar(v.pedido.id)), v.pedido.cliente_nome ? linha("Cliente", escapar(v.pedido.cliente_nome)) : "",
@@ -289,10 +293,13 @@ function desenharPrevia(v) {
         <td class="num">${valor(m.valor_bruto)}${m.desconto ? `<br><small>desc. ${valor(m.desconto)}</small>` : ""}</td>
         <td class="num ${m.credito - m.debito < 0 ? "mkt-negativo" : ""}">${valor(m.credito - m.debito)}</td></tr>`).join("")}</tbody></table></div>`);
     const pend = (v.pendencias || []).length ? `<div class="alert alert-warning small py-2 mb-0 mt-2">Falta nos parâmetros: ${v.pendencias.map(escapar).join("; ")}.</div>` : "";
-    const corpo = `${sec("Situação", `<div class="mb-2">${seloSituacao(v, false)}</div><div class="small">${escapar(v.motivo)}</div>${pend}`)}${sec("Resumo", indicadores)}${despesas}${pedido}${titulos}${movs}`;
+    const devolucao = (v.lancamentos_devolucao || []).length ? sec("Lançamentos na conta (conciliar devolução)", v.lancamentos_devolucao.map((x) =>
+        `<div class="pd-linha pd-linha-item"><span>${dataBr(x.data)} · ${escapar(x.texto)}</span><span class="${x.natureza === "D" ? "mkt-negativo" : ""}">${x.natureza === "D" ? "−" : ""}${moeda(x.valor)}</span></div>`).join("")) : "";
+    const corpo = `${sec("Situação", `<div class="mb-2">${seloSituacao(v, false)}</div><div class="small">${escapar(v.motivo)}</div>${pend}`)}${sec("Resumo", indicadores)}${despesas}${pedido}${titulos}${devolucao}${movs}`;
 
     const botoes = [];
     if (v.acoes.includes("baixar")) botoes.push(botaoAcao("baixar", "Baixar", "fa-check", "processar", "btn-primary"));
+    if (v.acoes.includes("conciliar_devolucao")) botoes.push(botaoAcao("devolucao", "Conciliar devolução", "fa-undo-alt", "processar", "btn-primary"));
     if (v.acoes.includes("aceitar_diferenca")) botoes.push(botaoAcao("diferenca", v.diferenca > 0 ? "Aceitar como acréscimo" : "Aceitar como desconto", "fa-balance-scale", "processar", "btn-primary"));
     if (v.acoes.includes("vincular")) botoes.push(botaoAcao("vincular", v.vinculo_manual ? "Trocar vínculo" : "Vincular a títulos", "fa-link", "processar"));
     if (v.vinculo_manual && v.situacao !== "CONCILIADA") botoes.push(botaoAcao("desvincular", "Remover vínculo", "fa-unlink", "processar"));
@@ -324,6 +331,7 @@ painel.elemento.on("click", ".pd-acao", async function () {
     const v = estado.porChave.get(String(painel.atual()));
     if (!v) return;
     if (acao === "baixar") return baixar(ctx, [v.chave]);
+    if (acao === "devolucao") return conciliarDevolucao(ctx, [v.chave]);
     if (acao === "diferenca") return aceitarDiferenca(ctx, v, true);
     if (acao === "desfazer_diferenca") return aceitarDiferenca(ctx, v, false);
     if (acao === "vincular") return vincular(ctx, v);
@@ -378,6 +386,7 @@ $(async () => {
     $(document).on("click", "#lnkCadastrarConta", (e) => { e.preventDefault(); $("#btnContas").trigger("click"); });
     $("#btnLotes").on("click", () => abrirLotes(ctx));
     $("#btnBaixarSel").on("click", () => baixar(ctx, ctx.selecionadas().filter((c) => (ctx.venda(c) || {}).situacao === "CONCILIAVEL")));
+    $("#btnDevolucaoSel").on("click", () => conciliarDevolucao(ctx, ctx.selecionadas().filter((c) => ((ctx.venda(c) || {}).acoes || []).includes("conciliar_devolucao"))));
     $("#btnAvulsoSel").on("click", () => lancarAvulso(ctx, ctx.selecionadas().filter((c) => ((ctx.venda(c) || {}).acoes || []).includes("avulso"))));
     $("#btnIgnorarSel").on("click", () => ignorar(ctx, ctx.selecionadas().filter((c) => ((ctx.venda(c) || {}).acoes || []).includes("ignorar"))));
     // Volta da importação ou da prévia aberta antes

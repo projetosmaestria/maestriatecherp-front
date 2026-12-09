@@ -7,7 +7,7 @@ import { configBuscaFornecedor, textoFornecedor } from "../../../helpers/buscas/
 import { escapar, moeda, valor, dataBr, dataHoraBr, avisarErro } from "./comum.js";
 
 /*
- * Conciliação marketplace: importação do arquivo, baixa, lançamento avulso, vínculo manual, diferença aceita, ignorar,
+ * Conciliação marketplace: importação do arquivo, baixa, conciliação da devolução, lançamento avulso, vínculo manual, diferença aceita, ignorar,
  * lotes e estorno (API /conciliacao_marketplace/contas/:id/...). Toda gravação confere a permissão de novo na API.
  */
 
@@ -106,14 +106,54 @@ export async function baixar(ctx, chaves) {
     const ok = await Swal.fire({
         icon: "question", title: `Baixar ${vendas.length} venda(s)?`, confirmButtonText: "Baixar", cancelButtonText: "Cancelar", showCancelButton: true, confirmButtonColor: "#1e1d3f",
         html: `<div class="text-left small">
-            <div class="d-flex justify-content-between"><span>Títulos a receber baixados (bruto + desconto)</span><strong>${moeda(total)}</strong></div>
-            <div class="d-flex justify-content-between"><span>Tarifas, frete e parcelamento (títulos a pagar já pagos)</span><strong>−${moeda(despesas)}</strong></div>
+            <div class="d-flex justify-content-between"><span>Títulos a receber baixados</span><strong>${moeda(total)}</strong></div>
+            <div class="d-flex justify-content-between"><span>Tarifas, frete, parcelamento e custo de desconto (títulos a pagar já pagos)</span><strong>−${moeda(despesas)}</strong></div>
             <div class="d-flex justify-content-between border-top mt-1 pt-1"><span>Líquido na conta ${escapar(conta.apelido || "")}</span><strong>${moeda(liquido)}</strong></div>
             <p class="text-muted mt-2 mb-0">Cada título é baixado na data de liberação do dinheiro. Tudo num lote só: se uma venda tiver problema, nenhuma é baixada.</p></div>`,
     });
     if (!ok.isConfirmed) return;
     const r = await api_requisicao("POST", url(conta, "/baixar"), { vendas: vendas.map((v) => v.chave) });
     if (!r.ok) return avisarErro(r, "Nenhuma venda foi baixada");
+    toastr.success(r.dados.message);
+    ctx.limparSelecao();
+    ctx.recarregar();
+}
+
+// ---------------------------------------------------------------- devolução com líquido zero
+
+/**
+ * Conciliar devolução: lança na conta do Mercado Pago as linhas do extrato da venda devolvida (venda, reembolso das
+ * tarifas e devolução ao comprador, que se anulam) e liga os movimentos ao pedido do Maestria ERP, sem baixar título.
+ */
+export async function conciliarDevolucao(ctx, chaves) {
+    if (semPermissao("processar")) return;
+    const conta = contaOuAviso(ctx);
+    if (!conta || !chaves.length) return;
+    const vendas = chaves.map((c) => ctx.venda(c)).filter((v) => v && (v.acoes || []).includes("conciliar_devolucao"));
+    if (!vendas.length) return Swal.fire({ icon: "info", title: "Nada a conciliar", text: "Escolha vendas devolvidas com a liberação da venda e líquido zero." });
+    const pend = vendas.filter((v) => (v.pendencias || []).length);
+    if (pend.length) {
+        return Swal.fire({ icon: "warning", title: "Complete os parâmetros", html: `Antes de conciliar, preencha em <strong>Contas e parâmetros</strong>:<ul class="text-left small mt-2 mb-0">${[...new Set(pend.flatMap((v) => v.pendencias))].map((p) => `<li>${escapar(p)}</li>`).join("")}</ul>`, confirmButtonColor: "#06afa8" });
+    }
+    const itens = vendas.flatMap((v) => v.lancamentos_devolucao || []);
+    const creditos = itens.filter((x) => x.natureza === "C").reduce((s, x) => s + x.valor, 0);
+    const debitos = itens.filter((x) => x.natureza === "D").reduce((s, x) => s + x.valor, 0);
+    const linhas = vendas.length === 1
+        ? vendas[0].lancamentos_devolucao.map((x) => `<div class="d-flex justify-content-between"><span>${escapar(x.texto)}</span><strong>${x.natureza === "D" ? "−" : ""}${moeda(x.valor)}</strong></div>`).join("")
+        : `<div class="d-flex justify-content-between"><span>Créditos (vendas e reembolsos de tarifas)</span><strong>${moeda(creditos)}</strong></div>
+           <div class="d-flex justify-content-between"><span>Débitos (devoluções aos compradores)</span><strong>−${moeda(debitos)}</strong></div>`;
+    const avisos = vendas.map((v) => v.aviso).filter(Boolean);
+    const ok = await Swal.fire({
+        icon: "question", title: vendas.length === 1 ? `Conciliar a devolução do ${nomeVenda(vendas[0])}?` : `Conciliar ${vendas.length} devoluções?`,
+        confirmButtonText: "Conciliar", cancelButtonText: "Cancelar", showCancelButton: true, confirmButtonColor: "#1e1d3f",
+        html: `<div class="text-left small">${linhas}
+            <div class="d-flex justify-content-between border-top mt-1 pt-1"><span>Efeito no saldo da conta ${escapar(conta.apelido || "")}</span><strong>${moeda(creditos - debitos)}</strong></div>
+            <p class="text-muted mt-2 mb-0">Os lançamentos entram na data de liberação, como no extrato do Mercado Pago, e a venda fica ligada ao pedido do Maestria ERP. Nenhum título é baixado.</p>
+            ${avisos.length ? `<div class="alert alert-warning py-2 mt-2 mb-0">${avisos.map(escapar).join("<br>")}</div>` : ""}</div>`,
+    });
+    if (!ok.isConfirmed) return;
+    const r = await api_requisicao("POST", url(conta, "/devolucao"), { vendas: vendas.map((v) => v.chave) });
+    if (!r.ok) return avisarErro(r, "Nenhuma devolução foi conciliada");
     toastr.success(r.dados.message);
     ctx.limparSelecao();
     ctx.recarregar();
@@ -172,7 +212,11 @@ export async function lancarAvulso(ctx, chaves) {
     const conta = contaOuAviso(ctx);
     if (!conta || !chaves.length) return;
     const vendas = chaves.map((c) => ctx.venda(c)).filter((v) => v && v.liquido);
-    if (!vendas.length) return Swal.fire({ icon: "info", title: "Nada a lançar", text: "O líquido das vendas escolhidas é zero: marque como tratada." });
+    if (!vendas.length) {
+        const devolucoes = chaves.filter((c) => ((ctx.venda(c) || {}).acoes || []).includes("conciliar_devolucao"));
+        if (devolucoes.length) return conciliarDevolucao(ctx, devolucoes);
+        return Swal.fire({ icon: "info", title: "Nada a lançar", text: "O líquido das vendas escolhidas é zero: marque como tratada." });
+    }
     const creditos = vendas.filter((v) => v.liquido > 0);
     const debitos = vendas.filter((v) => v.liquido < 0);
     const saque = debitos.length && debitos.every((v) => v.tipo === "saque");

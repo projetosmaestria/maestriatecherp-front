@@ -121,9 +121,20 @@ for (const tela of ROTAS) {
         alertas.push(`${dialogo.type()}: ${dialogo.message().slice(0, 200)}`);
         await dialogo.dismiss().catch(() => {});
       });
+      // O modal de Novidades (aberto ao entrar num módulo com novidade não vista) fica por cima da tela e
+      // intercepta os cliques: responde "sem novidades", sem marcar nada como visto (o teste é só leitura)
+      await page.route('**/novidade/pendentes*', (rota) => rota.fulfill({ json: { data: [] } }));
 
       // ---- 1. Abertura ----
       await test.step('Abre com HTTP 200, sem voltar para o login', async () => {
+        // Preparação da aba pedida pela rota (ex.: abrir na visão em lista): gravada só na primeira abertura
+        if (tela.sessionStorage) {
+          await page.addInitScript((itens) => {
+            if (sessionStorage.getItem('__teste_preparado')) return;
+            Object.entries(itens).forEach(([chave, valor]) => sessionStorage.setItem(chave, valor));
+            sessionStorage.setItem('__teste_preparado', '1');
+          }, tela.sessionStorage);
+        }
         const resposta = await page.goto(tela.rota, { waitUntil: 'domcontentloaded' });
         const caminho = new URL(page.url()).pathname.replace(/^\/+|\/+$/g, '');
         // Sem sessão ou sem módulo não há o que conferir: interrompe o teste desta tela

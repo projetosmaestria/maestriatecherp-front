@@ -196,6 +196,8 @@ function coletar() {
     DATAS.forEach((c) => (dados[c] = $("#" + c).val() || ""));
     PLANEJAMENTO.forEach((c) => (dados[c] = String($("#" + c).val() ?? "").trim()));
     TEXTOS.forEach((c) => (dados[c] = String($("#" + c).val() ?? "")));
+    // Modelo de projeto (só nas bases com os modelos; marcar ou desmarcar exige 1023.06 na API)
+    if (!$("#modelo_grupo").hasClass("d-none")) dados.modelo = $("#modelo").is(":checked") ? "S" : "N";
     // Só com a integração com o ProJuris ligada (campo visível)
     const projuris = valorProjuris();
     if (projuris !== undefined) dados.projuris_id = projuris;
@@ -298,6 +300,7 @@ async function carregar() {
     TEXTOS.forEach((c) => $("#" + c).val(r[c] ?? ""));
     (r.textos_formatados || []).forEach((c) => $(`#${c}_formatado`).removeClass("d-none"));
     preencherProjuris(r.projuris_id);
+    mostrarModelo(r);
 
     listas.interessados = Array.isArray(r.interessados) ? r.interessados : [];
     listas.clientes_vinculados = Array.isArray(r.clientes_vinculados) ? r.clientes_vinculados : [];
@@ -316,6 +319,19 @@ async function carregar() {
     const usos = Array.isArray(r.usos) ? r.usos : [];
     $("#uso").text(usos.length ? usos.join(", ") : "Não está em uso");
     return r;
+}
+
+/** Marcação "Modelo de projeto", aviso do modelo e "Criado a partir do modelo X". */
+function mostrarModelo(r) {
+    if (!r.modelos_disponiveis) return;
+    $("#modelo_grupo").removeClass("d-none");
+    $("#modelo").prop("checked", r.modelo === "S");
+    $("#aviso_modelo").toggleClass("d-none", r.modelo !== "S");
+    if (Number(r.modelo_origem_id) > 0) {
+        $("#link_origem_modelo").text(textoVinculo(r.modelo_origem_id, r.nome_modelo_origem))
+            .attr("href", r.nome_modelo_origem ? `${urlBase()}/${rotaTela()}/view/${r.modelo_origem_id}` : "#");
+        $("#aviso_origem_modelo").removeClass("d-none");
+    }
 }
 
 // Atividades do projeto (seção recolhível): as mais recentes, com o andamento e o link para cada uma
@@ -366,6 +382,8 @@ export function iniciarFormulario(modo) {
         exigirResponsavel = !!dadosRegras.exigir_responsavel;
         $("#responsavel_id_rotulo").toggleClass("obrigatorio", exigirResponsavel);
         $("#cidades_regra").toggleClass("d-none", !dadosRegras.cidade_em_um_projeto);
+        if (modo === "create" && dadosRegras.modelos) $("#modelo_grupo").removeClass("d-none");
+        $("#modelo").on("change", function () { $("#aviso_modelo").toggleClass("d-none", !this.checked); });
 
         $("#form-cadastro").on("click", ".btn-buscar, .campo-busca", function () {
             const nome = $(this).data("campo");

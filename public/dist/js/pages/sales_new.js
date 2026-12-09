@@ -114,6 +114,8 @@ function GetEmpresaIdData(response) {
     SetEmpresaDecimal(response.codigo);
     // Transações da empresa (e a padrão, que esconde o campo); recalcula os impostos ao terminar
     carregarTransacoes();
+    // Projeto/atividade obrigatórios conforme a empresa (general/sales/formulario_venda.js)
+    if (typeof window.aoTrocarEmpresaVenda === "function") window.aoTrocarEmpresaVenda(response.codigo);
   } else {
     $("#filial_id").val("");
     $("#filial").text("");
@@ -449,9 +451,14 @@ function getEstoque() {
   $("#modal-setEstoque").modal("show");
 
   $("#datatable-dt_setEstoque").DataTable().destroy();
-  var dt_setEstoque = datatable_sector(true, "#datatable-dt_setEstoque");
+  // Setores só da empresa do registro com o parâmetro SETOR_ESTOQU_FILIAL_SELECIONADA (sem a 050.08); senão, de todas as
+  // empresas liberadas, como o desktop (regras lidas por general/sales/formulario_venda.js)
+  var dt_setEstoque = datatable_sector(true, "#datatable-dt_setEstoque", {
+    filial: () => (window.regrasFormularioVenda && window.regrasFormularioVenda.setor_da_empresa ? $("#filial_id").val() : ""),
+  });
 
-  $("#datatable-dt_setEstoque tbody").on("click", "tr", function () {
+  $("#datatable-dt_setEstoque tbody").off("click").on("click", "tr", function () {
+    if ($(this).find("td.dataTables_empty").length) return;
     let setorCodigo = this.childNodes[0].innerText.trim();
     let setorNome = this.childNodes[2].innerText.trim();
 
@@ -826,6 +833,9 @@ function SalvarValidaCampos() {
   exigir("#cliente_id", "#cliente", "Cliente");
   exigir("#vendedor_id", "#vendedor", "Vendedor");
   exigir("#setor_id", "#setor", "Setor de estoque");
+  // Projeto e atividade obrigatórios no orçamento pelos parâmetros da empresa (marca * ligada por formulario_venda.js)
+  if (!$("#projeto_obrigatorio").hasClass("d-none")) exigir("#projeto_id", "#projeto", "Projeto");
+  if (!$("#atividade_obrigatoria").hasClass("d-none")) exigir("#atividade_id", "#atividade", "Atividade do projeto");
   // Ordem de serviço pode ser salva sem pagamento (definido ao finalizar)
   // OS não tem forma de pagamento; o contrato usa a periodicidade (as parcelas vêm da vigência)
   if (!["3", "4"].includes($("#tipo_venda").val())) exigir("#forma_pagamento_id", "#forma_pagamento", "Forma de pagamento");
@@ -909,208 +919,14 @@ function SalvarOSValidaCampos() {
   return erro;
 }
 
-async function SalvarOS(situacao = "EA", tipo = "3") {
-  permitirSaida = true;
-  // Verifica se há arquivos na fila de espera ou sendo enviados
-  let imagensNaFila = myDropzone.getFilesWithStatus(Dropzone.ADDED).length;
-  let imagensEnviando = myDropzone.getUploadingFiles().length;
+// SalvarOS (tela antiga de OS, botão #salvar_os_btn) saiu em 04/12/2026 com o POST/PUT /pedido da API: a OS no desktop
+// usa o formulário único (Sales::budget com tipo 3), que grava por /pedidos_venda; no celular, pages/sales_mobile.js.
 
-  if (imagensNaFila > 0 || imagensEnviando > 0) {
-    Swal.fire({
-      title: "Imagens na fila",
-      text: "Existem imagens na fila que ainda não foram enviadas. Envie ou remova as imagens antes de salvar.",
-      icon: "warning",
-    });
-    return;
-  }
-
-  let erro = SalvarOSValidaCampos();
-  if (erro) {
-    return;
-  }
-
-  const confirmacao = await Swal.fire({
-    title: "Deseja realmente gravar a Ordem de Serviço?",
-    text: "Os dados da ordem de serviço serão salvos.",
-    icon: "question",
-    showCancelButton: true,
-    confirmButtonColor: "#3085d6",
-    cancelButtonColor: "#d33",
-    confirmButtonText: "Sim, salvar",
-    cancelButtonText: "Cancelar",
-  });
-
-  if (!confirmacao.isConfirmed) {
-    return;
-  }
-
-  $("#salvar_os_btn").attr("disabled", true);
-  $("#salvar_os_btn").html(
-    '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Salvando Ordem de Serviço...'
-  );
-
-  if (!erro) {
-    let pedido = {
-      codigo: $("#codigo").val(),
-      id_interna: $("#id_interna").val(),
-      cod_externo: 0,
-      filial_id: $("#filial_id").val(),
-      data_cadastro: $("#data_cadastro").val(),
-      hora_cadastro: $("#hora_cadastro").val(),
-      data_inicio: $("#data_inicio").val(),
-      hora_inicio: $("#hora_inicio").val(),
-      data_termino: $("#data_termino").val() || "",
-      hora_termino: $("#hora_termino").val(),
-      cliente_id: $("#cliente_id").val(),
-      vendedor_id: $("#vendedor_id").val(),
-      previsao_entrega: $("#previsao_entrega").val(),
-      contato: $("#contato").val(),
-      setor_id: $("#setor_id").val(),
-      centro_custo_id: $("#centro_custo_id").val(),
-      tipo_pedido_id: $("#tipo_pedido_id").val() || 0,
-      tabela_id: "",
-      forma_pagamento_id: 0,
-      lig_id_usuario: 1,
-      tipos_os: $("#tipo_os").val(),
-      tecnico_execucao_os_id: $("#tecnicoex_id").val() || 0,
-      tecnico_orcamento_os_id: $("#tecnicoos_id").val() || 0,
-      cod_prod_os: $("#prod_clie_id").val(),
-      caminho_fotos: JSON.stringify(imagensTemporarias),
-
-      // OBSERVAÇÕES
-      observacoes: $("#observacoes").val(),
-      observacoes2: $("#observacoes2").val(),
-      complemento: "",
-      serie_id: $("#serie_id").val(),
-      indicador_presenca: $("#indicador_presenca").val(),
-      intermediador_marketplace_id: $("#intermediador_marketplace_id").val(),
-      intermediador_pagamento_id: $("#intermediador_pagamento_id").val(),
-
-      // FRETE
-      frete: "S",
-      transportadora_id: "",
-      quantidade: "",
-      quantidade_fiscal: "",
-      especie: "",
-      marca: "",
-      numero: 0,
-      valor_frete: 0,
-      valor_seguro: 0,
-
-      // VEÍCULO
-      placa_veiculo: "",
-      estado_veiculo: "",
-      rntc_veiculo: "",
-      placa_reboque_1: "",
-      estado_reboque_1: "",
-      rntc_reboque_1: "",
-      placa_reboque_2: "",
-      estado_reboque_2: "",
-      rntc_reboque_2: "",
-
-      // TOTAIS
-      tributos: "S",
-      base_ipi: 0,
-      total_ipi: 0,
-      subtr_irff: "N",
-      irrf: 0,
-      subtr_inss: "N",
-      inss: 0,
-      confins_dest: 0,
-      pis_dest: 0,
-      csll_dest: 0,
-      base_icms_sub: 0,
-      valor_icms_sub: 0,
-      valor_icms_rec: 0,
-      base_fcp: 0,
-      valor_fcp: 0,
-      //valor_difal: $('#valor_difal').val().replace('.','').replace(',','.'),
-      base_issqn: 0,
-      issqn: 0,
-      issqn_retido: 0,
-
-      frete_seguro: "",
-      outras_despesas: 0,
-      qtde_produtos: "",
-      total_produtos: 0,
-      per_desconto_produto: null,
-      desconto_produto: 0,
-      qtde_servicos: "",
-      per_desconto_servico: null,
-      desconto_servico: 0,
-      adic_financeiro: 0,
-      total_geral: 0,
-      data_cancelamento: null,
-
-      destacar: "N",
-      data_inicio_separacao: null,
-      peso_bruto: 0,
-      peso_liquido: 0,
-      //data_pedido: $('#data_cadastro').val(),
-      //hora_pedido: $('#hora_cadastro').val(),
-      //data_aprov: $('#data_cadastro').val(),
-      //hora_aprov: $('#hora_cadastro').val(),
-      data_prazo_faturamento: "1870-01-01",
-      ultima_atualizacao:
-        $("#data_cadastro").val() + " " + $("#hora_cadastro").val(),
-      data_atualizacao_integracao: "1899-12-30 00:00:00",
-      situacao: situacao,
-      tipo: tipo,
-
-      produtos: [],
-      servicos: [],
-      parcelas: [],
-    };
-    if ($("#status").val() != undefined) pedido.status = $("#status").val();
-    if ($("#tecnico_id").val() != undefined)
-      pedido.tecnico_orcamento_os_id = $("#tecnico_id").val();
-
-    let result = null;
-    let json = JSON.stringify(pedido);
-
-    if (pedido.codigo == "") {
-      result = await api_post("/pedido", json);
-    } else {
-      result = await api_put("/pedido/", "", json);
-    }
-
-    if (result && result.codigo) {
-      toastr["success"](
-        "Ordem de Serviço #" + (result.codigo || $("#codigo").val()) + " salva.",
-        "Sucesso"
-      );
-      if (
-        $("#tecnico_id").val() != undefined &&
-        $("#imprimir")[0]?.checked &&
-        result.codigo
-      ) {
-        window.open("../print_tec/" + result.codigo, "_blank");
-      }
-
-      setTimeout(() => {
-        $("#salvar_os_btn").html("Salvar");
-        $("#salvar_os_btn").removeAttr("disabled");
-        location.href = getSalesRedirectUrl("general/sales");
-      }, 500);
-    } else {
-      $("#salvar_os_btn").removeAttr("disabled");
-      $("#salvar_os_btn").html("Salvar");
-      Swal.fire({
-        title: "Atenção",
-        text: "O Sax não conseguiu salvar sua Ordem de Serviço, entre em contato com suporte",
-        icon: "warning",
-      });
-    }
-  }
-  $("#salvar_os_btn").removeAttr("disabled");
-  $("#salvar_os_btn").html("Salvar");
-  permitirSaida = true;
-}
-
-async function Salvar(situacao = "EA") {
+async function Salvar(situacao = "EA", { faturar = false } = {}) {
   // Pedido aprovado: só os dados gerais, gravados por general/sales/formulario_venda.js
   if ($("#modo_edicao").val() === "dados_gerais") return;
   if (situacao === "AI" && $("#salvar_finalizar_btn").is("[data-sem-permissao]")) return;
+  if (faturar && $("#salvar_faturar_btn").is("[data-sem-permissao]")) return;
   // Alteração simultânea: depois do 409, o salvar fica bloqueado até recarregar (helpers/conflito_venda.js)
   if (window.formularioVendaConflito) return;
   $("#salvar_btn").attr("disabled", true);
@@ -1121,6 +937,7 @@ async function Salvar(situacao = "EA") {
   $("#salvar_finalizar_btn").html(
     '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Salvando...'
   );
+  $("#salvar_faturar_btn").attr("disabled", true);
 
   let erro = SalvarValidaCampos();
   if (erro) {
@@ -1203,6 +1020,9 @@ async function Salvar(situacao = "EA") {
       contato: $("#contato").val(),
       setor_id: $("#setor_id").val(),
       centro_custo_id: $("#centro_custo_id").val(),
+      // Projeto e atividade (general/sales/formulario_venda.js; ausentes no formulário do celular = não mexe)
+      projeto_id: $("#projeto_id").val(),
+      atividade_id: $("#atividade_id").val(),
       tabela_id: $("#tabela_id").val(),
       tipo_pedido_id: $("#tipo_pedido_id").val() || 0,
       forma_pagamento_id: $("#forma_pagamento_id").val(),
@@ -1332,6 +1152,8 @@ async function Salvar(situacao = "EA") {
     } else {
       toastr["success"](resposta.mensagem || "Salvo.", "Sucesso");
     }
+    // Salvar, finalizar e faturar (faturamento de saída, etapa 3): a visualização abre a janela de faturar ao carregar
+    if (faturar) sessionStorage.setItem("saxweb_faturar_apos_finalizar", String(result.codigo || pedido.codigo));
     location.href = destino;
   }
 }
@@ -1339,6 +1161,7 @@ async function Salvar(situacao = "EA") {
 function RestaurarBotoesSalvar() {
   $("#salvar_btn").removeAttr("disabled").html('<i class="fas fa-save mr-1"></i> Salvar');
   $("#salvar_finalizar_btn").removeAttr("disabled").html('<i class="fas fa-check mr-1"></i> Salvar e finalizar');
+  $("#salvar_faturar_btn").removeAttr("disabled");
 }
 
 function SalvarNC() {
@@ -2002,10 +1825,11 @@ $(document).ready(function () {
   $("#salvar_finalizar_btn").on("click", () => {
     Salvar("AI");
   });
-
-  $("#salvar_os_btn").on("click", () => {
-    SalvarOS();
+  // Salvar, finalizar e faturar (017.11 + 019.16): sem a 019.16 o template mostra o aviso (data-sem-permissao)
+  $("#salvar_faturar_btn").on("click", () => {
+    Salvar("AI", { faturar: true });
   });
+
   $("#novoClie_btn").on("click", () => {
     SalvarNC();
   });

@@ -40,6 +40,9 @@ $avisoEtiquetas = has_permission('112.01') || has_permission('033.11') ? '' : bl
                         <a class="dropdown-item" href="#" id="btnImpostosXml"><i class="fas fa-file-import text-secondary mr-2"></i>Atualizar impostos via XML</a>
                     </div>
                 </div>
+                <a <?= bloqueio_permissao('031.01') ?> href="<?= base_url('financial/billings/exit_note') ?>" class="btn btn-primary">
+                    <i class="fas fa-plus mr-1"></i> Nova nota de saída
+                </a>
                 <a <?= bloqueio_permissao('032.01') ?> href="<?= base_url('financial/billings/entry_note') ?>" class="btn btn-primary">
                     <i class="fas fa-plus mr-1"></i> Nova nota de entrada
                 </a>

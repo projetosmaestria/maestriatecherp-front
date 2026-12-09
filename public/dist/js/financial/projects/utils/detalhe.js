@@ -26,11 +26,21 @@ const linha = (rotulo, valor) => (valor ? `<div class="pd-linha"><span>${rotulo}
 const bloqueado = (texto, mensagem) => `<a href="#" class="pd-bloqueado" data-sem-permissao="${escapar(mensagem || "")}"><i class="fas fa-lock mr-1"></i>${texto}</a>`;
 const vinculo = (v) => (v ? escapar(`${v.codigo} - ${textoValido(v.nome) || "(não encontrado)"}`) : "");
 
+const SAUDE_PREVIA = {
+    atrasado: ["badge-danger", "Atrasado"], atencao: ["badge-warning", "Atenção"], no_prazo: ["badge-success", "No prazo"],
+    sem_cronograma: ["badge-secondary", "Sem cronograma"], concluido: ["", "Concluído", "background:#1e1d3f;color:#fff"],
+};
+
 function prazos(p) {
     const z = p.prazos || {};
     const andamento = { concluido: ["success", "Concluído"], em_andamento: ["info", "Em andamento"], nao_iniciado: ["secondary", "Não iniciado"] }[z.andamento] || ["secondary", "Não iniciado"];
     const periodo = (a, b) => [dataBr(a), dataBr(b)].filter(Boolean).join(" a ");
+    // Saúde (gestão de projetos, etapa 6), quando o resumo traz: badges do Bootstrap nas cores de dist/css/projeto_saude.css
+    const s = p.saude && SAUDE_PREVIA[p.saude.situacao];
+    const saude = s ? `<span class="badge ${s[0]}"${s[2] ? ` style="${s[2]}"` : ""} title="${escapar((p.saude.motivos || []).join(" · ") || p.saude.motivo || "")}">${s[1]}</span>`
+        + (p.saude.motivo ? `<div class="small text-muted">${escapar(p.saude.motivo)}</div>` : "") : "";
     return `
+        ${linha("Saúde", saude)}
         ${linha("Andamento", `<span class="badge badge-${andamento[0]}">${andamento[1]}</span>${z.atrasado ? ` <span class="badge badge-danger">${plural(z.dias_atraso, "dia", "dias")} de atraso</span>` : ""}`)}
         ${linha("Estimado", periodo(z.inicio_estimado, z.fim_estimado))}
         ${linha("Real", periodo(z.inicio_real, z.fim_real))}
@@ -118,7 +128,10 @@ function nomes(itens, texto, vazio, limite = 6) {
 export function desenharResumo(p) {
     const selo = p.ativo === "N" ? '<span class="badge badge-secondary">Inativo</span>' : '<span class="badge badge-success">Ativo</span>';
     const status = p.status ? ` <span class="badge badge-info">${escapar(textoValido(p.status.nome) || `Status ${p.status.codigo}`)}</span>` : ' <span class="badge badge-warning">Sem status</span>';
-    const subtitulo = `Cód. ${escapar(p.codigo)} · ${selo}${status}`;
+    // Modelo de projeto e "criado a partir do modelo" (gestão de projetos, etapa 5)
+    const modelo = p.modelo === "S" ? ' <span class="badge badge-dark"><i class="fas fa-clone mr-1"></i>Modelo</span>' : "";
+    const origem = p.modelo_origem ? ` · <span title="Criado a partir do modelo">Modelo: ${escapar(textoValido(p.modelo_origem.nome) || p.modelo_origem.codigo)}</span>` : "";
+    const subtitulo = `Cód. ${escapar(p.codigo)} · ${selo}${modelo}${status}${origem}`;
     const interessado = (i) => `${textoValido(i.nome) || textoValido(i.apelido) || `Colaborador ${i.codigo}`}${textoValido(i.celular) || textoValido(i.telefone) ? ` · ${textoValido(i.celular) || textoValido(i.telefone)}` : ""}`;
 
     const corpo = `
@@ -144,7 +157,7 @@ export function desenharResumo(p) {
     const rodape = rodapePrevia({
         abrir: `${rota}/view/${encodeURIComponent(p.codigo)}`,
         editar: linkPermitido(`${rota}/edit/${encodeURIComponent(p.codigo)}`, "alterar"),
-        menu: itensMenu({ id_projeto: p.codigo, descricao: p.descricao }),
+        menu: itensMenu({ id_projeto: p.codigo, descricao: p.descricao, modelo: p.modelo }),
     }) + `<a href="${urlPainel(p.codigo)}" class="btn btn-light border"><i class="fas fa-chart-line mr-1"></i>Painel do projeto</a>`;
     return { titulo: escapar(p.descricao), subtitulo, corpo, rodape };
 }

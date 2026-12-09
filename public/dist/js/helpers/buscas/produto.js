@@ -22,7 +22,7 @@ export function itemProduto(p, detalhe = null) {
         detalhes: [
             { icone: "fa-barcode", texto: p.num_fabricante },
             { icone: "fa-tag", texto: p.num_original ? `Ref. ${p.num_original}` : "" },
-            { icone: "fa-boxes", texto: p.estoque !== null && p.estoque !== undefined ? `Estoque ${qtd(p.estoque)}${p.unidade ? " " + p.unidade : ""}` : "" },
+            { icone: "fa-boxes", texto: p.estoque !== null && p.estoque !== undefined ? `Estoque atual ${qtd(p.estoque)}${p.unidade ? " " + p.unidade : ""}` : "" },
             { icone: "fa-check", texto: detalhe ? detalhe(p) || "" : "" },
         ],
         selo: p.grade ? { texto: "Com grade", cor: "secondary" } : (p.ativo === "N" ? { texto: "Inativo", cor: "secondary" } : null),

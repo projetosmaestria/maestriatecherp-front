@@ -121,6 +121,7 @@ $titulo = ['create' => 'Nova conta movimento', 'edit' => 'Editar conta movimento
                             <div class="form-group">
                                 <label for="agencia" id="rotulo_agencia">Agência</label>
                                 <input type="text" class="form-control" id="agencia" name="agencia" placeholder="Ex: 1234-5" maxlength="10" <?= $bloqueio ?>>
+                                <small class="ajuda">Com o dígito depois do "-". No Sicredi, cooperativa e posto separados por ponto (ex.: 0723.34): o posto é usado no boleto, e o Open Finance e a remessa usam só a cooperativa.</small>
                             </div>
                         </div>
 

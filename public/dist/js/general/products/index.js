@@ -12,7 +12,8 @@ const CHAVE_FILTROS = "produtos_filtros";
 const CHAVE_AVANCADO = "produtos_filtro_avancado";
 let filtroAvancado = null;
 // Filtros de lista: id do campo -> valor padrão
-const FILTROS = { grupo: "", subgrupo: "", marca: "", tipo: "", ativo: "S" };
+// unidade: em que unidade a coluna Estoque aparece (saída, a de venda, é o padrão; entrada e base a pedido)
+const FILTROS = { grupo: "", subgrupo: "", marca: "", tipo: "", ativo: "S", unidade: "saida" };
 const verInativos = () => $(".tela").data("ver-inativos") !== 0;
 
 // Filtros rápidos da barra (sem o avançado)
@@ -71,7 +72,7 @@ async function carregarListas(salvos) {
     $("#filtro_marca").append(opcoes(marcas && Array.isArray(marcas.data) ? marcas.data : [], (m) => m.descricao));
     if (!salvos) return;
     $("#filtro_texto").val(salvos.texto || "");
-    ["grupo", "marca", "tipo", "ativo"].forEach((campo) => aplicar(campo, salvos[campo], FILTROS[campo]));
+    ["grupo", "marca", "tipo", "ativo", "unidade"].forEach((campo) => aplicar(campo, salvos[campo], FILTROS[campo]));
     await carregarSubgrupos($("#filtro_grupo").val(), salvos.subgrupo);
 }
 
@@ -85,6 +86,8 @@ function descreverFiltros(total) {
     ["grupo", "subgrupo", "marca", "tipo"].forEach((campo) => { if (f[campo] !== "") partes.push(textoOpcao(campo).toLowerCase()); });
     if (f.texto) partes.push(`"${f.texto}"`);
     if (f.avancado) partes.push("filtro avançado");
+    if (f.unidade === "entrada") partes.push("estoque na unidade de entrada");
+    if (f.unidade === "base") partes.push("estoque na unidade base");
     const qtd = total.toLocaleString("pt-BR");
     const nome = total === 1 ? "produto" : "produtos";
     $("#resumo_filtros").text(partes.length ? `${qtd} ${nome} · ${partes.join(" · ")}` : `${qtd} ${nome}`);
@@ -140,7 +143,7 @@ $(async function () {
         await carregarSubgrupos($("#filtro_grupo").val());
         recarregar();
     });
-    ["subgrupo", "marca", "tipo", "ativo"].forEach((campo) => $("#filtro_" + campo).on("change", recarregar));
+    ["subgrupo", "marca", "tipo", "ativo", "unidade"].forEach((campo) => $("#filtro_" + campo).on("change", recarregar));
 
     $("#btnLimparFiltros").on("click", async () => {
         filtroAvancado.limpar();
@@ -158,6 +161,8 @@ $(async function () {
         painel, container: "#grid-lista", grid: "#datatable-produtos-lista", tabela: () => tabela,
         abrir: (codigo) => { location.href = (window.base_url || "") + "/general/products/view/" + codigo; },
     });
+    // A prévia mostra o estoque na unidade escolhida: aberta, é redesenhada quando a unidade muda
+    $("#filtro_unidade").on("change", () => { if (painel.aberto()) painel.abrir(painel.atual()); });
     // Mais ações > Destacar/Remover destaque: redesenha a grid (mesma página) e a prévia aberta do produto
     document.addEventListener("produto:destaque", (e) => {
         if (tabela) tabela.ajax.reload(null, false);

@@ -34,7 +34,7 @@
 .doc-var { display: inline; box-decoration-break: clone; -webkit-box-decoration-break: clone; background: #e3eef7; color: #24465c; border: 1px solid #b7cfe2; border-radius: 4px; padding: 0 4px; font-size: .92em; line-height: 1.6; white-space: normal; cursor: default; user-select: all; }
 .doc-var-erro { background: #fde2e1; color: #8a1c17; border-color: #f2b8b5; }
 .doc-revisar { background: #fff3bf; color: #7a5b00; border: 1px dashed #e0b400; border-radius: 4px; padding: 0 3px; font-family: monospace; }
-img.doc-var-img { outline: 1px dashed #1e1d3f; }
+img.doc-var-img { outline: 1px dashed #1e1d3f; background: #e8eef3; border-radius: 6px; object-fit: contain; max-height: none; }
 
 /* Condições e repetições: marca na margem com o texto da regra */
 .md-folha .jodit-wysiwyg [data-se] { outline: 1px dashed #c48a00; outline-offset: 2px; position: relative; }
@@ -43,6 +43,9 @@ img.doc-var-img { outline: 1px dashed #1e1d3f; }
 .md-folha .jodit-wysiwyg tr[data-se] > td:first-child { box-shadow: inset 4px 0 0 #e0a800; }
 .md-folha .jodit-wysiwyg [data-repetir] { background: #f1f8f1; }
 .md-folha .jodit-wysiwyg tr[data-repetir] > td:first-child { box-shadow: inset 4px 0 0 #3c8d40; }
+/* Grupo de linhas que se repete junto (check-list com os itens dele) */
+.md-folha .jodit-wysiwyg tbody[data-repetir] > tr > td:first-child { box-shadow: inset 8px 0 0 #a9d4ab; }
+.md-folha .jodit-wysiwyg tbody[data-repetir] > tr[data-repetir] > td:first-child { box-shadow: inset 8px 0 0 #a9d4ab, inset 12px 0 0 #3c8d40; }
 .md-folha .jodit-wysiwyg div[data-repetir]::before, .md-folha .jodit-wysiwyg p[data-repetir]::before { content: attr(data-repetir-texto); display: block; font: 600 9px Poppins, Arial, sans-serif; color: #2e6b31; }
 
 /* Painel de variáveis e blocos */

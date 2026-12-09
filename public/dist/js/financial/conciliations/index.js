@@ -9,11 +9,13 @@ import { criarGradeLancamentos } from "./utils/lancamentos.js";
 import { ligarAcoes, confirmarLinhas, abrirLinha } from "./utils/acoes.js";
 import { abrirRegras } from "./utils/regras.js";
 import { criarAbaSaldos } from "./utils/saldos.js";
+import { criarPrevias } from "./utils/previa.js";
 
 /*
  * Financeiro > Conciliação bancária: abas Extrato do banco (OFX e Open Finance), Lançamentos da conta e Saldos (banco x
  * sistema dia a dia, utils/saldos.js, sem filtro avançado), sempre por conta
- * e período. As sugestões vêm prontas da API (gravadas na linha); a confirmação em lote é tudo ou nada. Links do Log de
+ * e período. Clique na linha (ou no cartão, no celular) abre a prévia do registro (utils/previa.js); duplo clique ou Enter abre
+ * o detalhe. As sugestões vêm prontas da API (gravadas na linha); a confirmação em lote é tudo ou nada. Links do Log de
  * usuário: ?linha=, ?lancamento=, ?regra=, ?saldo=.
  * Continuar de onde parou: filtros, aba e conta ficam no localStorage por empresa e usuário (data-chave-filtros da .tela),
  * e cada conta guarda o próprio período, situação e página do extrato ("conciliacao_por_conta"). Conta sem nada guardado
@@ -26,12 +28,12 @@ const CHAVE_AVANCADO = "conciliacao_filtro_avancado";
 const CHAVE_POR_CONTA = "conciliacao_por_conta";
 const hoje = () => new Date().toLocaleDateString("en-CA");
 const somaDias = (iso, n) => { const d = new Date(`${iso}T12:00:00`); d.setDate(d.getDate() + n); return d.toLocaleDateString("en-CA"); };
-const PADRAO = () => ({ aba: "extrato", situacao: "pendentes", situacao_lanc: "pendentes", tipo: "", texto: "", comparar: "conciliado", so_diferenca: "", data_inicial: somaDias(hoje(), -30), data_final: hoje() });
+const PADRAO = () => ({ aba: "lancamentos", situacao: "pendentes", situacao_lanc: "pendentes", tipo: "", texto: "", comparar: "conciliado", so_diferenca: "", data_inicial: somaDias(hoje(), -30), data_final: hoje() });
 const ABAS = ["extrato", "lancamentos", "saldos"];
 const TELA_COLUNAS = { extrato: "conciliacao_extrato", lancamentos: "conciliacao_lancamentos", saldos: "conciliacao_saldos" };
 
 const estado = {
-    aba: "extrato", contas: [], openFinance: {}, ultimaResposta: null,
+    aba: "lancamentos", contas: [], openFinance: {}, ultimaResposta: null,
     tabelas: { extrato: null, lancamentos: null }, ordenacao: { extrato: {}, lancamentos: {} }, colunas: {}, avancado: {},
 };
 window._conciliacao = estado;
@@ -111,7 +113,7 @@ export function recarregar(manterPagina = false, { restaurarPagina = false } = {
 }
 
 function trocarAba(aba) {
-    estado.aba = ABAS.includes(aba) ? aba : "extrato";
+    estado.aba = ABAS.includes(aba) ? aba : "lancamentos";
     if (estado.aba !== "saldos" && estado.saldos) estado.saldos.fechar();
     $(".conc-abas .nav-link").each(function () { const a = $(this).data("aba") === estado.aba; $(this).toggleClass("active", a).attr("aria-selected", a ? "true" : "false"); });
     $(".so-extrato").toggleClass("d-none", estado.aba !== "extrato");
@@ -123,6 +125,8 @@ function trocarAba(aba) {
     $("#area_saldos").toggleClass("d-none", estado.aba !== "saldos");
     salvarFiltros();
     montarGrade(estado.aba);
+    // Prévia do registro (utils/previa.js): uma por aba; trocar de aba fecha a da outra
+    if (estado.previas) estado.previas.aba(estado.aba);
 }
 
 /** "hoje às 16:30" / "amanhã às 00:00" / "em 15/11 às 08:00" a partir do ISO com fuso que a API devolve. */
@@ -206,6 +210,15 @@ function descrever(total, aba) {
     if (f.texto) partes.push(`"${f.texto}"`);
     if (estado.avancado[aba] && estado.avancado[aba].definicao()) partes.push("filtro avançado");
     $("#resumo_filtros").text(`${Number(total).toLocaleString("pt-BR")} ${nome} · ${partes.filter(Boolean).join(" · ")}`);
+    // Lançamentos conciliados: saldo da conta antes do período e no fim dele (a coluna Saldo acumula a partir dele)
+    const s = estado.saldoLanc;
+    if (aba === "lancamentos" && f.situacao === "conciliados" && s && s.saldo_inicial !== undefined) {
+        const valor = (v) => `<strong class="${v < 0 ? "text-danger" : ""}">${moeda(v)}</strong>`;
+        const dica = (t) => escapar(`${t} — soma dos lançamentos conciliados da conta (entradas menos saídas), pela data da conciliação`);
+        $("#resumo_filtros").append(`<div class="conc-saldo-lanc">
+            <span title="${dica(s.data_saldo_inicial ? `Saldo antes de ${dataBr(s.data_saldo_inicial)}` : "Sem data inicial: o saldo começa do zero")}">Saldo inicial da conta: ${valor(s.saldo_inicial)}</span>
+            <span title="${dica(f.data_final ? `Saldo em ${dataBr(f.data_final)}` : "Saldo no fim do período")}">Saldo final: ${valor(s.saldo_final)}</span></div>`);
+    }
 }
 
 export function atualizarSelecao() {
@@ -277,7 +290,10 @@ function montarGrade(aba) {
     } else {
         const r = criarGradeLancamentos({
             container: "#grade_lancamentos", colunas, getFiltros: () => filtros("lancamentos"),
-            aoCarregar: (resposta) => { estado.lancamentos = new Map((resposta.data || []).map((l) => [Number(l.codigo), l])); },
+            aoCarregar: (resposta) => {
+                estado.lancamentos = new Map((resposta.data || []).map((l) => [Number(l.codigo), l]));
+                estado.saldoLanc = resposta.saldo_inicial !== undefined ? { saldo_inicial: resposta.saldo_inicial, saldo_final: resposta.saldo_final, data_saldo_inicial: resposta.data_saldo_inicial } : null;
+            },
         });
         estado.tabelas.lancamentos = r.tabela;
         estado.ordenacao.lancamentos = r.ordenacao;
@@ -291,6 +307,7 @@ function montarGrade(aba) {
 export async function aposGravar() {
     const t = estado.tabelas[estado.aba];
     if (t) { t.column(0).checkboxes.deselectAll(); t.ajax.reload(null, false); }
+    if (estado.previas) estado.previas.atualizar();
     await carregarContas($("#filtro_conta").val());
 }
 
@@ -414,6 +431,7 @@ $(async function () {
     estado.colunas.lancamentos = el;
     estado.colunas.saldos = es;
     ligarAcoes({ estado, recarregar: aposGravar, recalcular: recalcularSugestoes, contaAtual });
+    estado.previas = criarPrevias(estado);
     const link = new URLSearchParams(location.search);
     // Continuar de onde parou: sem filtros guardados (primeira vez) a conta abre no período das pendências; com eles, volta
     // também à página do extrato em que o usuário estava

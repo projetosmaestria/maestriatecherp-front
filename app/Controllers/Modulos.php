@@ -41,8 +41,8 @@ class Modulos extends BaseController
             elseif($id == 9) {
                 return redirect()->to('/ppcp/home');
             }
-            //PARAMETROS e IMOBILIÁRIA: sem painel próprio, abrem a primeira tela do menu que o usuário pode abrir
-            elseif($id == 11 || $id == 8) {
+            //PARAMETROS, IMOBILIÁRIA e CONTÁBIL: sem painel próprio, abrem a primeira tela do menu que o usuário pode abrir
+            elseif($id == 11 || $id == 8 || $id == 4) {
                 $inicio = tela_inicial_modulo($id);
                 if ($inicio === '') {
                     $nome = \App\Libraries\MapaTelas::MODULOS[$id][0];

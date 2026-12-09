@@ -3,7 +3,7 @@ import { itensMenu, escapar, base } from "../../../helpers/acoes_registro.js";
 
 /*
  * Menu "Mais ações" das metas de vendas (linha da grid, prévia e tela da meta): ver, alterar, copiar para uma nova
- * (o "Duplicar" do desktop), ativar/inativar e excluir. Sem a permissão (data-aviso-<ação> na .tela) o item aparece e
+ * (o "Duplicar" do desktop), o Dashboard de metas (393.06), ativar/inativar e excluir. Sem a permissão (data-aviso-<ação> na .tela) o item aparece e
  * o clique mostra o aviso; a API confere de novo.
  */
 
@@ -11,6 +11,7 @@ export function menuAcoes(r) {
     const situacao = r.ativo === "N" ? ["ativar", "fa-toggle-on", "Ativar"] : ["inativar", "fa-toggle-off", "Inativar"];
     return itensMenu([
         ["Meta", [["ver", "fa-eye", "Ver meta"], ["alterar", "fa-pen", "Alterar"], ["copiar", "fa-copy", "Copiar para uma nova meta"]]],
+        ["Resultado", [["dashboard", "fa-chart-line", "Dashboard da meta"]]],
         ["Situação", [situacao]],
         ["Excluir", [["excluir", "fa-trash-alt", "Excluir"]]],
     ], { atributo: "acao-meta", codigo: r.codigo });
@@ -57,6 +58,7 @@ export function ligarAcoes({ registro = () => null, aoConcluir }) {
             case "ver": return url(`general/sales_goals/view/${codigo}`);
             case "alterar": return url(`general/sales_goals/edit/${codigo}`);
             case "copiar": return url(`general/sales_goals/create?copiar=${codigo}`);
+            case "dashboard": return url(`general/sales_goals/dashboard/${codigo}`);
             case "ativar":
             case "inativar":
                 if (await alterarSituacao([codigo], acao === "ativar" ? "S" : "N")) aoConcluir({ situacao: true });

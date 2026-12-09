@@ -25,8 +25,8 @@ function colunaAcoes(r) {
     return `
         <div class="btn-group">
             <a href="${base}/view/${r.id_projeto}" class="btn btn-sm btn-light border">Ver</a>
-            ${botaoMaisAcoes(itensMenu(r))}
             <a ${linkPermitido(`${base}/edit/${r.id_projeto}`, "alterar")} class="btn btn-sm btn-light border" title="Editar"><i class="fas fa-pen"></i></a>
+            ${botaoMaisAcoes(itensMenu(r))}
         </div>`;
 }
 

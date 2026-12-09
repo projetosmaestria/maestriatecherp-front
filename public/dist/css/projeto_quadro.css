@@ -1,0 +1,125 @@
+/*
+ * Projetos > Tarefas dos projetos e Minhas tarefas: visões Quadro (Kanban) e Calendário (gestão de projetos, etapa 5).
+ * Só o que é exclusivo dessas visões; o resto vem de telas.css/telas_nova.css. Cores das situações: as mesmas do
+ * cronograma (dist/css/gantt.css). JS: public/dist/js/project/tasks/utils/{quadro,calendario}.js.
+ */
+
+/* Opções da visão (acima do quadro e do calendário) */
+.pq-opcoes { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; margin-bottom: .85rem; }
+.pq-opcao-raias { display: flex; align-items: center; gap: .5rem; }
+.pq-opcao-raias select { width: auto; min-width: 150px; }
+.pq-dica { flex: 1 1 260px; text-align: right; }
+
+/* Quadro */
+#quadro-tarefas.pq-atualizando { opacity: .6; transition: opacity .15s; }
+.pq-carregando, .pq-sem-tarefas { padding: 1rem 0; }
+.pq-abas { display: none; }
+.pq-quadro { overflow-x: auto; padding-bottom: .35rem; }
+.pq-linha { display: grid; grid-template-columns: repeat(var(--pq-colunas, 6), minmax(230px, 1fr)); gap: .6rem; }
+.pq-linha + .pq-linha { margin-top: .5rem; }
+.pq-titulo-coluna {
+    display: flex; align-items: center; gap: .45rem; padding: .5rem .65rem; border-radius: 10px; background: #f4f6f8;
+    border-top: 3px solid #9fb3c8; font-weight: 600; font-size: .85rem; color: #1e1d3f;
+}
+.pq-titulo-coluna > span:first-of-type { flex: 1 1 auto; }
+.pq-contagem { display: inline-block; min-width: 1.6em; padding: 0 .4em; border-radius: 999px; background: #e3e8ee; color: #1e1d3f; font-size: .72rem; font-weight: 600; text-align: center; }
+.pq-nota { color: #7b8794; font-weight: 400; }
+.pq-raia-titulo { display: flex; align-items: center; gap: .5rem; margin-top: 1rem; padding: .25rem .1rem; font-weight: 600; font-size: .88rem; color: #1e1d3f; border-bottom: 1px solid #e3e8ee; }
+.pq-celula { display: flex; flex-direction: column; gap: .5rem; min-height: 72px; padding: .5rem; border-radius: 10px; background: #f4f6f8; transition: background-color .15s, box-shadow .15s; }
+.pq-arrastando .pq-celula { box-shadow: inset 0 0 0 1px #e3e8ee; }
+.pq-celula.alvo { background: #e3f5f4; box-shadow: inset 0 0 0 2px #1e1d3f; }
+.pq-vazio { color: #9aa5b1; font-size: .8rem; text-align: center; padding: .6rem 0; }
+.pq-rodape { margin-top: .5rem; }
+
+/* Cartão */
+.pq-cartao {
+    position: relative; background: #fff; border: 1px solid #e3e8ee; border-left: 4px solid #9fb3c8; border-radius: 10px;
+    padding: .55rem .65rem; cursor: pointer; transition: box-shadow .15s, opacity .15s;
+}
+.pq-cartao[draggable="true"] { cursor: grab; }
+.pq-cartao:hover { box-shadow: 0 2px 8px rgba(31, 41, 51, .1); }
+.pq-cartao:focus { outline: none; }
+.pq-cartao:focus-visible, .pq-cartao.ativo { box-shadow: 0 0 0 2px #1e1d3f; }
+.pq-cartao.arrastando { opacity: .4; }
+.pq-cartao.pq-gravando { opacity: .6; pointer-events: none; }
+.pq-cartao-topo { display: flex; align-items: flex-start; gap: .35rem; }
+.pq-cartao-titulo { flex: 1 1 auto; min-width: 0; font-weight: 600; font-size: .88rem; line-height: 1.3; color: #1f2933; overflow-wrap: anywhere; }
+.sit-C .pq-cartao-titulo, .sit-X .pq-cartao-titulo { color: #7b8794; }
+.sit-X .pq-cartao-titulo { text-decoration: line-through; }
+.pq-cartao-menu .btn { padding: 0 .4rem; line-height: 1.4; }
+.pq-cartao-mae, .pq-cartao-projeto { font-size: .75rem; color: #7b8794; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: .15rem; }
+.pq-cartao-mae { color: #52606d; }
+.pq-progresso { height: 4px; border-radius: 2px; background: #e3e8ee; margin-top: .4rem; overflow: hidden; }
+.pq-progresso span { display: block; height: 100%; background: #1e1d3f; }
+.pq-cartao-rodape { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; margin-top: .45rem; font-size: .75rem; color: #52606d; }
+.pq-info { white-space: nowrap; }
+.pq-info i { margin-right: .2rem; opacity: .8; }
+.pq-atrasada { color: #d64545; font-weight: 600; }
+.pq-prioridade { font-size: .68rem; }
+.pq-iniciais {
+    display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%;
+    background: #e3f5f4; color: #1e1d3f; font-size: .66rem; font-weight: 700; letter-spacing: .02em;
+}
+.pq-iniciais.vazio { background: #fff4e5; color: #b26a00; }
+.pq-losango { display: inline-block; width: 9px; height: 9px; margin: 0 .45rem .1rem .1rem; background: #1e1d3f; transform: rotate(45deg); vertical-align: middle; }
+
+/* Cores das situações (as do cronograma) */
+.pq-cartao.sit-A { border-left-color: #9fb3c8; }
+.pq-titulo-coluna.sit-A { border-top-color: #9fb3c8; }
+.pq-cartao.sit-E { border-left-color: #2f6fa8; }
+.pq-titulo-coluna.sit-E { border-top-color: #2f6fa8; }
+.pq-cartao.sit-I { border-left-color: #b26a00; }
+.pq-titulo-coluna.sit-I { border-top-color: #b26a00; }
+.pq-cartao.sit-R { border-left-color: #6b4fbb; }
+.pq-titulo-coluna.sit-R { border-top-color: #6b4fbb; }
+.pq-cartao.sit-C { border-left-color: #2e8b57; }
+.pq-titulo-coluna.sit-C { border-top-color: #2e8b57; }
+.pq-cartao.sit-X { border-left-color: #cbd2d9; }
+.pq-titulo-coluna.sit-X { border-top-color: #cbd2d9; }
+.pq-cartao.atrasada { background: #fffafa; }
+
+/* Celular: abas por situação, uma coluna de cada vez, sem arrastar */
+@media (max-width: 767.98px) {
+    .pq-dica { text-align: left; }
+    .pq-abas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; margin-bottom: .6rem; }
+    .pq-aba {
+        border: 1px solid #e3e8ee; border-bottom: 3px solid #9fb3c8; border-radius: 8px; background: #fff; padding: .4rem .25rem;
+        font-size: .78rem; font-weight: 600; color: #52606d; line-height: 1.2; min-height: 44px;
+    }
+    .pq-aba[aria-selected="true"] { background: #e3f5f4; color: #1f2933; }
+    .pq-aba.sit-E { border-bottom-color: #2f6fa8; }
+    .pq-aba.sit-I { border-bottom-color: #b26a00; }
+    .pq-aba.sit-R { border-bottom-color: #6b4fbb; }
+    .pq-aba.sit-C { border-bottom-color: #2e8b57; }
+    .pq-aba.sit-X { border-bottom-color: #cbd2d9; }
+    .pq-quadro { overflow-x: visible; }
+    .pq-linha { grid-template-columns: minmax(0, 1fr); }
+    .pq-cabecalho { display: none; }
+    .pq-quadro[data-ativa="A"] [data-situacao]:not([data-situacao="A"]),
+    .pq-quadro[data-ativa="E"] [data-situacao]:not([data-situacao="E"]),
+    .pq-quadro[data-ativa="I"] [data-situacao]:not([data-situacao="I"]),
+    .pq-quadro[data-ativa="R"] [data-situacao]:not([data-situacao="R"]),
+    .pq-quadro[data-ativa="C"] [data-situacao]:not([data-situacao="C"]),
+    .pq-quadro[data-ativa="X"] [data-situacao]:not([data-situacao="X"]) { display: none; }
+}
+
+/* Calendário (fullcalendar) */
+#calendario-tarefas .fc { font-size: .85rem; }
+#calendario-tarefas .fc .fc-toolbar { flex-wrap: wrap; gap: .5rem; }
+#calendario-tarefas .fc .fc-toolbar-title { font-size: 1.15rem; text-transform: capitalize; }
+#calendario-tarefas .fc .fc-button-primary { background: #fff; border-color: #c5ced8; color: #1e1d3f; }
+#calendario-tarefas .fc .fc-button-primary:not(:disabled).fc-button-active,
+#calendario-tarefas .fc .fc-button-primary:not(:disabled):active { background: #1e1d3f; border-color: #1e1d3f; color: #fff; }
+#calendario-tarefas .fc .fc-button-primary:disabled { background: #f4f6f8; color: #9aa5b1; }
+#calendario-tarefas .fc .fc-button:focus { box-shadow: 0 0 0 .2rem rgba(30, 29, 63, .25); }
+#calendario-tarefas .cal-tarefa { cursor: pointer; font-weight: 500; }
+#calendario-tarefas .cal-atrasada:not(.cal-marco) { box-shadow: inset 0 0 0 1px #d64545; }
+#calendario-tarefas .sit-X .fc-event-title { text-decoration: line-through; }
+#calendario-tarefas .cal-feriado .fc-event-title { color: #b42318; font-style: normal; font-size: .72rem; opacity: .9; }
+#calendario-tarefas .fc-list-event.cal-tarefa .fc-list-event-dot { border-width: 6px; }
+
+@media (max-width: 767.98px) {
+    #calendario-tarefas .fc .fc-toolbar { flex-direction: column; align-items: stretch; }
+    #calendario-tarefas .fc .fc-toolbar-chunk { display: flex; justify-content: center; }
+    #calendario-tarefas .fc .fc-toolbar-title { font-size: 1rem; text-align: center; }
+}

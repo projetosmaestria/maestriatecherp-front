@@ -2,7 +2,7 @@
 
 <?= $this->section('content') ?>
 <?php
-// Projetos > Consultas > Resumo dos projetos (GET /projeto/resumo_projetos). Ações da prévia e do "Mais ações" do
+// Projetos > Consultas > Resumo dos projetos (portfólio) (GET /projeto/resumo_projetos; saúde e indicadores da etapa 6). Ações da prévia e do "Mais ações" do
 // projeto, com a permissão da tela de destino: sem ela o item aparece e o clique mostra o aviso.
 $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => bloqueio_permissao($codigo, 'data-aviso-' . $acao), array_keys($avisos_acoes), $avisos_acoes)));
 ?>
@@ -11,8 +11,8 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
     <div class="container-fluid">
         <header class="tela-cabecalho">
             <div class="tn-titulo">
-                <h1>Resumo dos projetos</h1>
-                <p>Por projeto: orçamentos e pedidos, contas a pagar e a receber, saldo, prazos, OPs e atividades</p>
+                <h1>Resumo dos projetos (portfólio)</h1>
+                <p>Por projeto: saúde, avanço físico e financeiro, marcos, orçamentos e pedidos, contas a pagar e a receber, saldo, prazos, OPs e atividades</p>
             </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-resumo-dos-projetos', 'o resumo dos projetos') ?>
@@ -95,6 +95,17 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
                             <option value="S" selected>Ativos</option>
                             <option value="N">Inativos</option>
                             <option value="todos">Todos</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_saude" title="Saúde do projeto: atrasado, atenção, no prazo, sem cronograma ou concluído (o motivo aparece na grid)">Saúde</label>
+                        <select id="filtro_saude" class="form-control">
+                            <option value="" selected>Todas</option>
+                            <option value="atrasado">Atrasado</option>
+                            <option value="atencao">Atenção</option>
+                            <option value="no_prazo">No prazo</option>
+                            <option value="sem_cronograma">Sem cronograma</option>
+                            <option value="concluido">Concluído</option>
                         </select>
                     </div>
                     <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>

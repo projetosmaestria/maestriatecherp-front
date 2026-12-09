@@ -5,6 +5,7 @@
   "description": "Teste automatizado genérico das telas de listagem do Maestria ERP (Playwright, ambiente de demonstração)",
   "scripts": {
     "test": "playwright test",
+    "chrome": "SAXWEB_NAVEGADOR=chrome playwright test",
     "desktop": "playwright test --project=desktop",
     "celular": "playwright test --project=celular",
     "relatorio": "playwright show-report relatorio",

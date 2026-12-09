@@ -111,6 +111,74 @@ $dados = [
 <?php endforeach ?>
 
 <?php
+// Andamento em detalhe (etapa 6): marcos × linha de base, tarefas atrasadas (só com os nomes) e horas
+$listas = $listas ?? [];
+$horasAnd = $listas['horas'] ?? null;
+$hh = fn($v) => esc(P::numero($v ?? 0, 1) . ' h');
+$mh = fn($v) => esc($moeda($v));
+?>
+<?php if (!empty($listas['marcos'])): ?>
+    <?php $temReal = (bool) array_filter(array_column($listas['marcos'], 'real')); ?>
+    <h2>Marcos <small>· previsto<?= $temReal ? ' × real' : '' ?> × linha de base<?= ($listas['linha_base'] ?? '') !== '' ? ' ' . esc($listas['linha_base']) : '' ?></small></h2>
+    <table class="lista secao">
+        <thead><tr><th style="width: 40%">Marco</th><th class="num" style="width: 14%">Previsto</th><?php if ($temReal): ?><th class="num" style="width: 14%">Real</th><?php endif ?><th class="num" style="width: 16%">Linha de base</th><th class="direita num">Desvio</th></tr></thead>
+        <tbody>
+            <?php foreach ($listas['marcos'] as $mm): ?>
+                <tr><td><?= esc($mm['titulo'] ?: '—') ?></td><td class="num"><?= esc($mm['previsto'] ?: '—') ?></td><?php if ($temReal): ?><td class="num"><?= esc($mm['real'] ?: '—') ?></td><?php endif ?>
+                    <td class="num"><?= esc($mm['base'] ?: '—') ?></td><td class="direita num<?= (int) $mm['desvio'] > 0 ? ' negativo' : '' ?>"><?= $mm['desvio'] === null ? '—' : esc(P::sinalDias($mm['desvio'])) ?></td></tr>
+            <?php endforeach ?>
+        </tbody>
+    </table>
+<?php endif ?>
+<?php if (!empty($listas['atrasadas'])): ?>
+    <h2>Tarefas atrasadas <small>· <?= esc(P::plural(count($listas['atrasadas']), 'item', 'itens')) ?></small></h2>
+    <table class="lista secao">
+        <thead><tr><th style="width: 56%">Tarefa ou marco</th><th style="width: 12%">Tipo</th><th class="num" style="width: 16%">Fim previsto</th><th class="direita num">Atraso</th></tr></thead>
+        <tbody>
+            <?php foreach ($listas['atrasadas'] as $tt): ?>
+                <tr><td><?= esc($tt['titulo'] ?: '—') ?></td><td><?= esc($tt['tipo']) ?></td><td class="num"><?= esc($tt['fim'] ?: '—') ?></td><td class="direita num negativo"><?= esc(P::plural($tt['dias'], 'dia', 'dias')) ?></td></tr>
+            <?php endforeach ?>
+        </tbody>
+    </table>
+<?php elseif (!empty($listas['atrasadas_sem_nome'])): ?>
+    <div class="sub">Tarefas atrasadas: sem permissão para ver os nomes das tarefas deste projeto (a contagem está no bloco Andamento).</div>
+<?php endif ?>
+<?php if ($horasAnd): ?>
+    <h2>Horas apontadas <small>· por pessoa<?= is_array($horasAnd->por_tarefa ?? null) ? ' e por tarefa principal' : '' ?></small></h2>
+    <?php if (!empty($horasAnd->bloqueado)): ?>
+        <?= $semPermissao($horasAnd->mensagem ?? '', 'Sem permissão para ver as horas apontadas.') ?>
+    <?php else: ?>
+        <?php $verCusto = !empty($horasAnd->ver_custo); ?>
+        <?php if (empty($horasAnd->pessoas)): ?>
+            <div class="vazio">Nenhuma hora apontada<?= !empty($a->periodo) ? ' no período escolhido' : '' ?>.</div>
+        <?php else: ?>
+            <table class="lista secao">
+                <thead><tr><th style="width: 32%">Colaborador</th><th class="direita num" style="width: 12%">Horas</th><th class="direita num" style="width: 12%">Aprovadas</th><th class="direita num" style="width: 12%">Faturáveis</th><th class="direita num" style="width: 16%">Custo</th><th class="num">Último lançamento</th></tr></thead>
+                <tbody>
+                    <?php foreach ($horasAnd->pessoas as $pp): ?>
+                        <tr><td><?= esc($pp->nome ?? ('Cód. ' . ($pp->codigo ?? ''))) ?></td><td class="direita num"><?= $hh($pp->horas ?? 0) ?></td><td class="direita num"><?= $hh($pp->aprovadas ?? 0) ?></td>
+                            <td class="direita num"><?= $hh($pp->faturaveis ?? 0) ?></td><td class="direita num"><?= $verCusto ? $mh($pp->custo ?? 0) : '<span class="sub">sem permissão</span>' ?></td><td class="num"><?= esc($data($pp->ultimo_lancamento ?? null)) ?></td></tr>
+                    <?php endforeach ?>
+                </tbody>
+            </table>
+        <?php endif ?>
+        <?php if (is_array($horasAnd->por_tarefa ?? null) && $horasAnd->por_tarefa): ?>
+            <table class="lista secao" style="margin-top: 6px">
+                <thead><tr><th style="width: 46%">Tarefa principal</th><th class="direita num" style="width: 13%">Previstas</th><th class="direita num" style="width: 13%">Apontadas</th><th class="direita num" style="width: 12%">% apontado</th><th class="direita num">Custo</th></tr></thead>
+                <tbody>
+                    <?php foreach ($horasAnd->por_tarefa as $tt): ?>
+                        <?php [$prev, $apon] = P::horasTarefa($tt); ?>
+                        <tr><td><?= esc(P::tituloTarefa($tt)) ?></td><td class="direita num"><?= $prev > 0 ? $hh($prev) : '—' ?></td><td class="direita num<?= $prev > 0 && $apon > $prev ? ' negativo' : '' ?>"><?= $hh($apon) ?></td>
+                            <td class="direita num"><?= $prev > 0 ? esc(P::pct($apon / $prev * 100)) : '—' ?></td><td class="direita num"><?= $verCusto ? $mh($tt->custo ?? 0) : '<span class="sub">sem permissão</span>' ?></td></tr>
+                    <?php endforeach ?>
+                </tbody>
+            </table>
+        <?php endif ?>
+        <?php if (!$verCusto): ?><div class="sub">Custo das horas: sem permissão para ver (Ver custo, 1046.04).</div><?php endif ?>
+    <?php endif ?>
+<?php endif ?>
+
+<?php
 $maximo = max(1, ...array_map(fn($x) => abs((float) $x[1]), $previsto));
 ?>
 <h2>Previsto × realizado <small>· projeto inteiro</small></h2>

@@ -8,6 +8,7 @@
     .pagamento-card { border: 1px solid var(--tn-borda, #e3e8ee); border-left: 4px solid var(--tn-borda-forte, #cfd8e2); border-radius: var(--tn-raio, 12px); background: var(--tn-cartao, #fff); box-shadow: var(--tn-sombra); padding: 14px 16px; display: flex; flex-direction: column; gap: .55rem; }
     .pagamento-card.vencido { border-left-color: var(--tn-erro, #b42318); }
     .pagamento-card.vence-hoje { border-left-color: #d97706; }
+    .pagamento-card.perdido { border-left-color: #475467; }
     .pagamento-card.pago { border-left-color: var(--tn-ok, #157f3d); opacity: .85; }
     .pagamento-card .pc-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; }
     .pagamento-card .pc-valores { display: flex; justify-content: space-between; align-items: flex-end; gap: .5rem; }
@@ -30,8 +31,11 @@
             <h1>Pagamentos</h1>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-pagamentos', 'a tela de pagamentos') ?>
-                <button type="button" class="btn btn-outline-success" <?= has_permission('115.07') ? 'id="btnBaixarSelecionados" disabled' : bloqueio_permissao('115.07') ?> title="Baixar em dinheiro os títulos selecionados (no caixa aberto ou na conta)">
+                <button type="button" class="btn btn-outline-success" <?= has_permission('115.07') ? 'id="btnBaixarSelecionados" disabled' : bloqueio_permissao('115.07') ?> title="Baixar os títulos selecionados: dinheiro, crédito do fornecedor e cheques (no caixa aberto ou na conta)">
                     <i class="fas fa-hand-holding-usd mr-1"></i> Baixar selecionados
+                </button>
+                <button type="button" class="btn btn-outline-primary" <?= $pode_alterar_lote ? 'id="btnAlterarSelecionados"' : bloqueio_permissao('152.01') ?> title="Alteração dinâmica: trocar tipo de pagamento, plano, centro de custo, projeto ou vencimento dos marcados ou de todos os filtrados">
+                    <i class="fas fa-random mr-1"></i> Alterar
                 </button>
                 <button type="button" class="btn btn-outline-danger" <?= $pode_excluir ? 'id="btnAbrirRemover" disabled' : bloqueio_permissao('115.04') ?>>
                     <i class="fas fa-trash-alt mr-1"></i> Remover selecionados
@@ -61,7 +65,8 @@
      <?= bloqueio_permissao('1022.02', 'data-aviso-reenviar') ?>
      <?php // Mais ações (linha e prévia): sem a permissão o item aparece e o clique mostra o aviso
      foreach (['baixa' => '120.08', 'agrupamento' => '115.06', 'faturamento' => '102.19', 'duplicar' => '115.02', 'recibo' => '115.12', 'baixar' => '115.07', 'estornar-baixa' => '115.08', 'agrupar' => '136.01', 'cancelar-agrupamento' => '115.10', 'comissoes' => '072.01'] as $acao => $codigo) echo bloqueio_permissao($codigo, 'data-aviso-' . $acao) . ' '; ?>
-     data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>">
+     data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>"
+     data-abrir-alteracao="<?= !empty($abrir_alteracao) ? 1 : 0 ?>">
     <div class="container-fluid">
         <div class="card">
             <div class="card-body pb-2">
@@ -78,6 +83,7 @@
                         <select id="filtro_situacao" class="form-control" data-segmentos>
                             <option value="pendentes" selected>A pagar</option>
                             <option value="pagos">Pagos</option>
+                            <option value="perdidos">Perdidos</option>
                             <option value="todos">Todos</option>
                         </select>
                     </div>
@@ -141,6 +147,7 @@
                     </div>
                 </div>
             </div>
+            <section id="painel_alteracao" class="card d-none mx-3" aria-label="Alteração dinâmica dos títulos"></section>
             <div class="card-body pt-0">
                 <div id="visao_grade">
                     <div id="datatable-list-pagamentos"></div>
@@ -152,6 +159,7 @@
                         <button type="button" class="btn btn-outline-secondary d-none" id="cards_mais">Carregar mais</button>
                     </div>
                 </div>
+                <div class="barra-totais" id="totais_grade" aria-live="polite"></div>
             </div>
         </div>
     </div>

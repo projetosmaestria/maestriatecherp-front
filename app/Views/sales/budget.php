@@ -371,6 +371,15 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                                 <div class="col-12 col-md-6 col-xl-4 parametro_campo" id="campo_centro_custo">
                                     <?php $campoBusca('centro_custo', 'Centro de custo', $venda->centro_custo->codigo ?? '', $venda->centro_custo->nome ?? '', ['abre_busca' => true]) ?>
                                 </div>
+                                <?php /* Projeto e atividade: só com o módulo Projetos liberado (GET /pedidos_venda/parametros, projeto_ativo), ou quando o registro já tem projeto; obrigatórios no orçamento pelos parâmetros da empresa */ ?>
+                                <?php $temProjeto = !empty($venda->projeto) && is_object($venda->projeto); ?>
+                                <div class="col-12 col-md-6 col-xl-4<?= $temProjeto ? '' : ' d-none' ?>" id="campo_projeto">
+                                    <?php $campoBusca('projeto', 'Projeto', $temProjeto ? $venda->projeto->codigo : '', $temProjeto ? $venda->projeto->codigo . ' - ' . $venda->projeto->descricao : '', ['abre_busca' => true, 'rotulo_extra' => ' <span class="text-danger d-none" id="projeto_obrigatorio">*</span>']) ?>
+                                </div>
+                                <?php $temAtividade = !empty($venda->atividade) && is_object($venda->atividade); ?>
+                                <div class="col-12 col-md-6 col-xl-4<?= $temProjeto ? '' : ' d-none' ?>" id="campo_atividade">
+                                    <?php $campoBusca('atividade', 'Atividade do projeto', $temAtividade ? $venda->atividade->codigo : '', $temAtividade ? $venda->atividade->codigo . ' - ' . $venda->atividade->descricao : '', ['abre_busca' => true, 'rotulo_extra' => ' <span class="text-danger d-none" id="atividade_obrigatoria">*</span>']) ?>
+                                </div>
                                 <div class="col-12 col-md-6 col-xl-4 parametro_campo" id="campo_tipo_pedido">
                                     <?php $campoBusca('tipo_pedido', 'Tipo de pedido', $venda->tipo_pedido->codigo ?? '', $venda->tipo_pedido->tipo ?? '', ['abre_busca' => true]) ?>
                                 </div>
@@ -1241,9 +1250,17 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                             <i class="fas fa-boxes mr-1"></i> Separar produtos
                         </button>
                     <?php endif ?>
+                    <?php if ($ver && in_array($registro->situacao, ['AI', 'AP', 'FP'], true) && !$ehContrato): ?>
+                        <?php /* Faturar (019.16): gera a nota de saída do pedido (general/sales/utils/faturar_pedido.js) */ ?>
+                        <button type="button" class="btn btn-primary" data-acao="faturar" <?= bloqueio_permissao('019.16') ?>><i class="fas fa-file-invoice mr-1"></i> Faturar</button>
+                    <?php endif ?>
                     <?php if ($aberto): ?>
                         <a href="<?= base_url('sales/details/' . $registro->codigo) ?>" class="btn btn-outline-primary" <?= bloqueio_permissao('017.06') ?>><i class="fas fa-pen mr-1"></i> Editar</a>
                         <button type="button" class="btn btn-success" data-acao="aprovar" <?= bloqueio_permissao('017.11') ?>><i class="fas fa-check mr-1"></i> <?= $ehContrato ? 'Finalizar (converter em pedido)' : 'Finalizar (virar pedido)' ?></button>
+                        <?php if (!$ehContrato): ?>
+                            <?php /* Finalizar e faturar (017.11 + 019.16): finaliza e abre a janela de faturar (faturamento de saída, etapa 3) */ ?>
+                            <button type="button" class="btn btn-primary" data-acao="finalizar_faturar" <?= bloqueio_permissao(['017.11', '019.16']) ?>><i class="fas fa-file-invoice mr-1"></i> Finalizar e faturar</button>
+                        <?php endif ?>
                     <?php endif ?>
                 <?php else: ?>
                     <a href="<?= $novo ? base_url($ehContrato ? 'general/sales_contracts' : ($ehOs ? 'general/work_orders' : 'general/quotes')) : base_url('sales/details_view/' . $venda->codigo) ?>" class="btn btn-light border" id="cancelar_btn">
@@ -1257,6 +1274,12 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                         <button type="button" id="salvar_finalizar_btn" class="btn btn-primary">
                             <i class="fas fa-check mr-1"></i> Salvar e finalizar
                         </button>
+                        <?php if (!$ehContrato): ?>
+                            <?php // Salvar, finalizar e faturar (019.16): some sem a 017.11 como o "Salvar e finalizar"; sem a 019.16 mostra o aviso ?>
+                            <button type="button" id="salvar_faturar_btn" class="btn btn-primary" <?= bloqueio_permissao('019.16') ?>>
+                                <i class="fas fa-file-invoice mr-1"></i> Salvar, finalizar e faturar
+                            </button>
+                        <?php endif ?>
                     <?php endif ?>
                 <?php endif ?>
             </div>

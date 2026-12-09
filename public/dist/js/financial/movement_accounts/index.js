@@ -403,25 +403,44 @@ $(async function () {
     let contaConectandoCodigo = null;
     let contaConectandoAccountHash = null;
     let openfinanceIdCapturado = null;
+    let urlConectorOpenFinance = "";
 
     function abrirConectorOpenFinance(url, codigoConta, accountHash, openfinanceId) {
         if (!url) return;
         contaConectandoCodigo = codigoConta;
         contaConectandoAccountHash = accountHash || null;
         openfinanceIdCapturado = openfinanceId || null;
+        urlConectorOpenFinance = url;
 
-        const modal = $("#modalOpenFinanceConnector");
-        const iframe = $("#iframeOpenFinance");
-        const loader = $("#openFinanceLoadingFrame");
+        // O conector da TecnoSpeed (Pluggy Connect) bloqueia carregamento em iframe fora do domínio dela: abre em nova aba
+        const janela = window.open(url, "_blank", "noopener,noreferrer");
+        const bloqueouPopup = !janela || janela.closed || typeof janela.closed === "undefined";
 
-        loader.show();
-        iframe.off("load").on("load", function() {
-            loader.fadeOut(200);
-        });
-
-        iframe.attr("src", url);
-        modal.modal("show");
+        $("#btnAbrirConectorOpenFinance").attr("href", url);
+        $("#openFinanceAvisoPopup").toggleClass("d-none", !bloqueouPopup);
+        $("#openFinanceStatusAbertura").toggleClass("d-none", bloqueouPopup);
+        $("#modalOpenFinanceConnector").modal("show");
     }
+
+    $("#btnCopiarLinkOpenFinance").on("click", async function() {
+        if (!urlConectorOpenFinance) return;
+        try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(urlConectorOpenFinance);
+            } else {
+                const tmp = document.createElement("textarea");
+                tmp.value = urlConectorOpenFinance;
+                document.body.appendChild(tmp);
+                tmp.select();
+                document.execCommand("copy");
+                document.body.removeChild(tmp);
+            }
+            if (typeof toastr !== "undefined") toastr.success("Link do conector copiado.");
+        } catch (err) {
+            console.error("Erro ao copiar link do Open Finance:", err);
+            if (typeof toastr !== "undefined") toastr.warning("Não foi possível copiar automaticamente. Use o botão Abrir conector.");
+        }
+    });
 
     $(document).on("click", ".btn-open-finance", async function(e) {
         e.preventDefault();
@@ -494,16 +513,13 @@ $(async function () {
                 }
             }
         } catch (error) {
-            console.error("Erro ao processar Open Finance:", error);
-            // A API confere a permissão Alterar (122.03) e devolve o caminho para liberar
-            if (error.status === 403) {
+            console.error("Erro ao processar Open Finance:", error, error.response?.details || null);
+            // A API confere a permissão Alterar (122.03) e devolve o caminho para liberar (sem details.etapa do provedor)
+            if (error.status === 403 && !error.response?.details?.etapa) {
                 avisarErroApi({ status: 403, mensagem: error.message }, "Open Finance");
                 return;
             }
-            let msg = error.response?.message || error.message || "Não foi possível conectar com o serviço do Open Finance.";
-            if (typeof msg === "string" && (msg.trim().startsWith("<") || msg.includes("<html"))) {
-                msg = "Não foi possível conectar com o serviço da TecnoSpeed (HTTP 403 Forbidden). Verifique a liberação de IP na whitelist da TecnoSpeed.";
-            }
+            const msg = error.response?.message || error.message || "Não foi possível conectar com o serviço do Open Finance.";
             if (typeof Swal !== "undefined") {
                 Swal.fire({
                     icon: "error",
@@ -517,11 +533,13 @@ $(async function () {
     });
 
     $("#modalOpenFinanceConnector").on("hidden.bs.modal", function() {
-        $("#iframeOpenFinance").attr("src", "");
-        $("#openFinanceLoadingFrame").show();
+        $("#btnAbrirConectorOpenFinance").attr("href", "#");
+        $("#openFinanceAvisoPopup").addClass("d-none");
+        $("#openFinanceStatusAbertura").removeClass("d-none");
         contaConectandoCodigo = null;
         contaConectandoAccountHash = null;
         openfinanceIdCapturado = null;
+        urlConectorOpenFinance = "";
     });
 
     $("#btnConcluirOpenFinance").on("click", async function(e) {
@@ -599,26 +617,6 @@ $(async function () {
                 });
             } else if (typeof toastr !== "undefined") {
                 toastr.warning(msg);
-            }
-        }
-    });
-
-    window.addEventListener("message", function(event) {
-        if (event.data) {
-            let dataObj = null;
-            try {
-                dataObj = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
-            } catch (e) {}
-
-            if (dataObj && (dataObj.openfinanceId || dataObj.openFinanceId)) {
-                openfinanceIdCapturado = dataObj.openfinanceId || dataObj.openFinanceId;
-            }
-
-            const dataStr = typeof event.data === "string" ? event.data : JSON.stringify(event.data);
-            if (dataStr.includes("completed") || dataStr.includes("success")) {
-                $("#btnConcluirOpenFinance").trigger("click");
-            } else if (dataStr.includes("close") || dataStr.includes("cancel")) {
-                $("#modalOpenFinanceConnector").modal("hide");
             }
         }
     });

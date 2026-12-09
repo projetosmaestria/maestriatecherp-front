@@ -6,11 +6,13 @@ import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { configBuscaFornecedor, nomeFornecedor, textoFornecedor } from "../../../helpers/buscas/fornecedor.js";
 import { abrirAlcada, seloAlcada, subtituloAlcada, alcadaDaSituacao } from "../utils/alcada.js";
 import { iniciarBoleto } from "./boleto.js";
+import * as parcelamento from "../../../helpers/parcelamento.js";
 
 /*
  * Financeiro > Pagamentos: formulário único (create/edit/view) do título de contas a pagar.
  * O vínculo com o faturamento (chave_mvto) nunca é enviado: a API mantém o do título gerado por nota.
  * Aprovação em PUT /contas_pagar/:id/aprovacao (115.16). Auditoria na tabela ct_pagar.
+ * Novo pagamento com 2 ou mais parcelas: grade em helpers/parcelamento.js (compartilhada), gravada em POST /contas_pagar/parcelado.
  */
 
 const urlBase = () => window.base_url || "";
@@ -81,6 +83,17 @@ function mostrarPix(f) {
     $("#fornecedor_pix").toggleClass("d-none", !pix).html(pix ? `<i class="fas fa-qrcode mr-1"></i>Chave PIX do fornecedor: <strong>${escapar(pix)}</strong>` : "");
 }
 
+// Centro de custo do título: no parcelamento, as parcelas que estavam com o anterior acompanham a troca
+function centroCustoPrincipal() {
+    const config = configCampo("centro_custo", (r) => ({ valor: r.codigo, texto: `${r.codigo} - ${r.nome}` }));
+    const comTroca = (acao) => (...args) => {
+        const anterior = $("#centro_custo_id").val();
+        acao(...args);
+        parcelamento.centroPrincipalMudou(anterior);
+    };
+    return { ...config, aoSelecionar: comTroca(config.aoSelecionar), aoLimpar: comTroca(config.aoLimpar) };
+}
+
 const BUSCAS = {
     // Busca de fornecedor única do projeto (helpers/buscas/fornecedor.js), com a chave PIX no cartão
     fornecedor: () => abrirBusca({
@@ -108,7 +121,7 @@ const BUSCAS = {
         placeholder: "Nome ou código",
         ordem: { campo: "nome", ordem: "asc" },
         item: (r) => ({ codigo: r.codigo, titulo: r.nome }),
-        ...configCampo("centro_custo", (r) => ({ valor: r.codigo, texto: `${r.codigo} - ${r.nome}` })),
+        ...centroCustoPrincipal(),
     }),
     comprador: () => abrirBusca({
         titulo: "Comprador",
@@ -322,11 +335,12 @@ function validar() {
     if (!$("#fornecedor_id").val()) pendente("#fornecedor-texto", "Fornecedor");
     if (!(numeroDigitado($("#valor").val()) > 0)) pendente("#valor", "Valor (maior que zero)");
     if (!$("#vencimento").val()) pendente("#vencimento", "Vencimento");
-    const competencia = $("#competencia").val().trim();
+    const competencia = parcelamento.ativo() ? "" : $("#competencia").val().trim();
     if (competencia && !/^(0[1-9]|1[0-2])\/\d{4}$/.test(competencia)) pendente("#competencia", "Competência (MM/AAAA)");
     if (!$("#tipo_pagamento").val()) pendente("#tipo_pagamento", "Forma de pagamento");
     if (!$("#plano_financeiro_id").val()) pendente("#plano_financeiro-texto", "Plano financeiro");
     if ($("#atividade_id").val() && !$("#projeto_id").val()) pendente("#projeto-texto", "Projeto (a atividade exige o projeto)");
+    parcelamento.pendencias().forEach((p) => pendente(p.campo, p.texto));
 
     if (!pendentes.length) return true;
     pendentes.forEach((p) => $(p.campo).addClass("is-invalid"));
@@ -338,8 +352,54 @@ function validar() {
     return false;
 }
 
+// Teto de gastos (parâmetro ATIVAR_TETO_GASTOS): a API responde 403 com a competência, o teto, o já lançado e o caminho da 115.22
+function avisarGravacao(resultado, titulo) {
+    if (resultado.status === 403 && resultado.dados && resultado.dados.teto_gastos) {
+        return Swal.fire({ icon: "warning", title: "Acima do teto de gastos", html: resultado.mensagem, confirmButtonText: "Entendi" });
+    }
+    return avisarErroApi(resultado, titulo);
+}
+
+// Listagem filtrada pelo documento das parcelas recém-gravadas (filtros padrão, sem filtro avançado)
+function listagemDoDocumento(documento) {
+    try {
+        sessionStorage.setItem("pagamentos_filtros", JSON.stringify({ texto: documento, situacao: "pendentes", aprovado: "", filial: "", data_inicial: "", data_final: "", agrupamento: "gerado" }));
+        sessionStorage.removeItem("pagamentos_filtro_avancado");
+    } catch (e) { /* armazenamento indisponível: abre com os filtros que estiverem salvos */ }
+    location.href = urlBase() + "/financial/payments";
+}
+
+async function salvarParcelado() {
+    const { quantidade, total } = parcelamento.resumoGravacao();
+    const confirmacao = await Swal.fire({
+        icon: "question", title: `Gravar ${quantidade} parcelas?`,
+        html: `Serão lançados ${quantidade} títulos a pagar, somando <strong>${moeda(total)}</strong>.`,
+        showCancelButton: true, confirmButtonText: "Gravar parcelas", cancelButtonText: "Revisar",
+    });
+    if (!confirmacao.isConfirmed) return;
+
+    const $botao = $("#btn_salvar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Salvando...');
+    const titulo = coletar();
+    ["documento", "parcela", "valor", "vencimento", "competencia"].forEach((c) => delete titulo[c]);
+    const resultado = await api_requisicao("POST", "/contas_pagar/parcelado", { titulo, parcelas: parcelamento.paraGravar() });
+    $botao.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
+
+    if (!resultado.ok) {
+        if (resultado.status === 422) {
+            Swal.fire({ icon: "warning", title: "Nenhuma parcela foi gravada", html: resultado.mensagem || "Revise os dados e tente novamente." });
+        } else {
+            avisarGravacao(resultado, "Não foi possível salvar as parcelas");
+        }
+        return;
+    }
+    alterado = false;
+    toastr["success"](`${resultado.dados.quantidade} parcelas cadastradas.`, "Sucesso");
+    setTimeout(() => listagemDoDocumento($("#documento").val().trim()), 600);
+}
+
 async function salvar(modo) {
     if (!validar()) return;
+    if (modo === "create" && parcelamento.ativo()) return salvarParcelado();
 
     const $botao = $("#btn_salvar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Salvando...');
     const dados = coletar();
@@ -354,7 +414,7 @@ async function salvar(modo) {
         if (resultado.status === 422) {
             Swal.fire({ icon: "warning", title: "Não foi possível salvar o pagamento", html: resultado.mensagem || "Revise os dados e tente novamente." });
         } else {
-            avisarErroApi(resultado, "Não foi possível salvar o pagamento");
+            avisarGravacao(resultado, "Não foi possível salvar o pagamento");
         }
         return;
     }
@@ -421,6 +481,9 @@ export function iniciarFormulario(modo) {
             e.preventDefault();
             return "";
         });
-        if (modo === "create") $("#fornecedor-texto").trigger("focus");
+        if (modo === "create") {
+            parcelamento.iniciarParcelamento({ alterou: () => (alterado = true), tamanhoDocumento: 30, campoCentro: "depart" });
+            $("#fornecedor-texto").trigger("focus");
+        }
     });
 }

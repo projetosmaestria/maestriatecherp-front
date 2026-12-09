@@ -6,6 +6,7 @@ import { iniciarHistorico } from "../../../helpers/historico.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
 import { compararCodigos, codigoPai, escapar } from "../utils/listagem.js";
 import { iniciarCampoProjuris, preencherProjuris, valorProjuris, problemaProjuris } from "../../../helpers/projuris_campo.js";
+import { buscarContaReceita, textoContaReceita } from "../../../helpers/buscas/contabil.js";
 
 const FORMATO_CODIGO = /^\d+(\.\d+)*$/;
 const TIPOS = { T: "Titular", O: "Operacional" };
@@ -16,13 +17,20 @@ const AVISO_CUIDADO = "Essa alteração deve ser feita com cuidado, pois afeta a
 let alterado = false;
 let modoAtual = "create";
 // Edição: como o plano foi carregado (para avisar ao trocar o superior ou o código)
-let original = { id: "", cod: "", lancamentos: [], qtdDescendentes: 0, receitaDespesa: "" };
+let original = { id: "", cod: "", lancamentos: [], qtdDescendentes: 0, receitaDespesa: "", receita: "" };
 // Superior e código ficam travados na edição até o usuário confirmar o aviso (uma vez por campo)
 const liberado = { superior: false, codigo: false };
 let perguntando = false;
 
 function urlBase() {
     return window.base_url || "";
+}
+
+// Conta do plano referencial da Receita Federal (só analítica; a busca e a API conferem)
+function mostrarReceita(r) {
+    $("#receita_id").val(r ? String(r.id) : "");
+    const sintetica = r && r.tipo === "S" ? " (sintética: escolha uma conta analítica)" : "";
+    $("#receita-texto").text(r ? textoContaReceita(r) + sintetica : "Sem conta da Receita").toggleClass("text-danger", !!sintetica);
 }
 
 function mostrarSuperior(p) {
@@ -181,6 +189,7 @@ function preencher(p) {
         lancamentos: Array.isArray(p.lancamentos) ? p.lancamentos : [],
         qtdDescendentes: Number(p.qtd_descendentes) || 0,
         receitaDespesa: p.receita_despesa || "",
+        receita: "",
     };
     $("#titulo_codigo").text(cod);
     $("#cod_contabil").val(cod);
@@ -199,7 +208,8 @@ function preencher(p) {
     const contabil = p.plano_contabil;
     $("#conta_contabil").text(contabil ? [contabil.cod_contabil, contabil.nome].filter(Boolean).join(" · ") : "Não vinculada");
     const receita = p.plano_contabil_receita;
-    $("#conta_receita").text(receita ? [receita.codigo, receita.descricao].filter(Boolean).join(" · ") : "Não vinculada");
+    mostrarReceita(receita && receita.id ? receita : null);
+    original.receita = $("#receita_id").val();
 }
 
 // Superior (pelo código) e lista dos planos logo abaixo, com link para cada um
@@ -275,6 +285,9 @@ async function salvar() {
     // Plano de contas do ProJuris: só com a integração ligada (campo visível)
     const projuris = valorProjuris();
     if (projuris !== undefined) dados.projuris_id = projuris;
+    // Conta da Receita: só vai quando muda (vazio tira a conta), para uma conta antiga não travar outra alteração
+    const receitaId = $("#receita_id").val();
+    if (receitaId !== (modoAtual === "create" ? "" : original.receita)) dados.receita_id = receitaId || null;
 
     // Troca de código/superior: confirma o resultado antes de gravar (o ID e os lançamentos continuam os mesmos)
     if (codigoMudou()) {
@@ -368,6 +381,11 @@ export function iniciarFormulario(modo) {
             if (await confirmarCuidado("superior")) ModalSuperior();
         });
         $("#tipo_conta").on("change", () => aplicarNatureza());
+        $("#receita-buscar").on("click", () => buscarContaReceita({
+            aoSelecionar: (r) => { mostrarReceita(r); alterado = true; },
+            aoLimpar: () => { mostrarReceita(null); alterado = true; },
+            temValor: () => !!$("#receita_id").val(),
+        }));
 
         $("#form-plano").on("input change", () => (alterado = true));
         $("#btn_salvar").on("click", salvar);

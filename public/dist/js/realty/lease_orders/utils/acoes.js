@@ -9,8 +9,10 @@ import { escapar, moeda, dataBr, base, itensMenu as montarItens, janela, consult
  *   - Consultar: locações da ordem (com os proprietários dos imóveis), parcelas, 13º, extras, faturamento de loja,
  *     IRRF e títulos gerados (GET /ordem_locacao/:id/...);
  *   - Ações: alterar (455.03), fazer/refazer a prévia (455.06) e faturar em definitivo (455.07) — POST
- *     /ordem_locacao/:id/faturar, fase 2 (18/11/2026) —, excluir (455.04) e "Estorno e ajustes", que só explica que o
- *     estorno (455.08), Editar IRRF e Corrigir ligação continuam no SAX desktop — nada é gravado.
+ *     /ordem_locacao/:id/faturar —, excluir (455.04) e, na ordem faturada, os estornos e ajustes (02/12/2026): estornar a
+ *     ordem e corrigir a ligação (455.08) no menu; o estorno individual (455.08) em cada linha das janelas de parcelas,
+ *     13º, extras e faturamento de loja; zerar/recalcular o I.R. (455.03) na janela do IRRF. Cada ação primeiro confere
+ *     na API ({ simular: true }) e mostra o que será desfeito; a API confere de novo e responde 403/409/422 com o motivo.
  * Sem a permissão o item aparece e o clique mostra o aviso (data-aviso-<ação> da .tela); a API confere de novo.
  * As tabelas dos itens (parcelas, 13º, extras, faturamento de loja) também são usadas pelo formulário.
  */
@@ -46,7 +48,10 @@ export function itensMenu(r, { semAlterar = false } = {}) {
         acoes.push(["definitivo", "fa-file-invoice-dollar", "Faturar (definitivo)"]);
     }
     acoes.push(["excluir", "fa-trash-alt", "Excluir a ordem"]);
-    acoes.push(["faturar_desktop", "fa-desktop", "Estorno e ajustes (SAX desktop)"]);
+    if (r.situacao === "F") {
+        acoes.push(["estornar", "fa-undo", "Estornar a ordem", { permissao: "estornar" }]);
+        acoes.push(["corrigir_ligacao", "fa-link", "Corrigir ligação desta ordem", { permissao: "estornar" }]);
+    }
     return montarItens([
         ["Consultar", [
             ["locacoes", "fa-file-contract", "Locações da ordem"],
@@ -58,6 +63,7 @@ export function itensMenu(r, { semAlterar = false } = {}) {
             ["titulos", "fa-file-invoice-dollar", "Títulos gerados"],
         ]],
         ["Ações", acoes],
+        ["Relatórios", [["relatorio", "fa-file-pdf", "Movimento das locações (PDF)", { permissao: "relatorio" }]]],
     ], { atributo: "acao-ordem", codigo: r.codigo });
 }
 
@@ -72,8 +78,13 @@ const celulaLocacao = (x) => `<div class="grid-titulo">${escapar(nomeLocatarioIt
 /** Botão de tirar o item da ordem (formulário). */
 const botaoRemover = (tipo, x) => `<td class="text-right"><button type="button" class="btn btn-sm btn-light border btn-remover-item" data-tipo="${tipo}" data-id="${escapar(x.id)}" title="Tirar da ordem"><i class="fas fa-times"></i></button></td>`;
 const cabecalhoRemover = (remover) => (remover ? [[""]] : []);
+/** Botão de estorno individual do item faturado (janelas do Mais ações). */
+const botaoEstornar = (tipo, x) => `<td class="text-right">${x.situacao === "F"
+    ? `<button type="button" class="btn btn-sm btn-light border btn-estornar-item" data-tipo="${tipo}" data-locacao="${escapar(x.locacao)}" data-imovel="${escapar(x.imovel)}"
+        data-parcela="${escapar(x.parcela ?? "")}" title="Estorno individual: tira esta locação deste imóvel da ordem"><i class="fas fa-undo mr-1"></i>Estornar</button>` : ""}</td>`;
+const colunaExtra = (remover, estornar) => (remover || estornar ? [[""]] : []);
 
-export function tabelaParcelas(itens, { remover = false } = {}) {
+export function tabelaParcelas(itens, { remover = false, estornar = false } = {}) {
     const linhas = itens.map((x) => `<tr>
         <td>${celulaLocacao(x)}</td>
         <td>${escapar(nomeImovelItem(x))}${textoValido(x.tipo_loja) ? `<div class="grid-subtitulo">${escapar(x.tipo_loja)}</div>` : ""}</td>
@@ -84,12 +95,12 @@ export function tabelaParcelas(itens, { remover = false } = {}) {
         <td class="text-right grid-numero"><b>${moeda(x.valor)}</b></td>
         <td>${escapar(textoValido(x.tipo_recebimento_nome) || (Number(x.tipo_recebimento) ? `Tipo ${x.tipo_recebimento}` : "—"))}</td>
         <td>${seloSituacao(x.situacao)}</td>
-        ${remover ? botaoRemover("parcelas", x) : ""}</tr>`);
-    return tabela([["Locação"], ["Imóvel"], ["Parc."], ["Vencimento"], ["Aluguel", 1], ["Desconto", 1], ["Valor", 1], ["Tipo de recebimento"], ["Situação"], ...cabecalhoRemover(remover)],
+        ${remover ? botaoRemover("parcelas", x) : estornar ? botaoEstornar("parcela", x) : ""}</tr>`);
+    return tabela([["Locação"], ["Imóvel"], ["Parc."], ["Vencimento"], ["Aluguel", 1], ["Desconto", 1], ["Valor", 1], ["Tipo de recebimento"], ["Situação"], ...colunaExtra(remover, estornar)],
         linhas, "Nenhuma parcela.");
 }
 
-export function tabelaDecimos(itens, { remover = false } = {}) {
+export function tabelaDecimos(itens, { remover = false, estornar = false } = {}) {
     const linhas = itens.map((x) => `<tr>
         <td>${celulaLocacao(x)}</td>
         <td>${escapar(nomeImovelItem(x))}</td>
@@ -97,11 +108,11 @@ export function tabelaDecimos(itens, { remover = false } = {}) {
         <td class="text-nowrap">${dataBr(x.vencimento)}</td>
         <td class="text-right grid-numero"><b>${moeda(x.valor)}</b></td>
         <td>${seloSituacao(x.situacao)}</td>
-        ${remover ? botaoRemover("decimos", x) : ""}</tr>`);
-    return tabela([["Locação"], ["Imóvel"], ["Parc."], ["Vencimento"], ["Valor", 1], ["Situação"], ...cabecalhoRemover(remover)], linhas, "Nenhum 13º.");
+        ${remover ? botaoRemover("decimos", x) : estornar ? botaoEstornar("decimo", x) : ""}</tr>`);
+    return tabela([["Locação"], ["Imóvel"], ["Parc."], ["Vencimento"], ["Valor", 1], ["Situação"], ...colunaExtra(remover, estornar)], linhas, "Nenhum 13º.");
 }
 
-export function tabelaExtras(itens, { remover = false } = {}) {
+export function tabelaExtras(itens, { remover = false, estornar = false } = {}) {
     const linhas = itens.map((x) => {
         const debito = String(x.deb_cre || "").toUpperCase() === "D";
         return `<tr>
@@ -113,12 +124,12 @@ export function tabelaExtras(itens, { remover = false } = {}) {
         <td class="text-right grid-numero ${debito ? "text-danger" : ""}"><b>${debito ? "− " : ""}${moeda(x.valor)}</b></td>
         <td>${x.repassar ? simNao(x.repassar) : "—"}</td>
         <td>${seloSituacao(x.situacao)}</td>
-        ${remover ? botaoRemover("extras", x) : ""}</tr>`;
+        ${remover ? botaoRemover("extras", x) : estornar ? botaoEstornar("extra", x) : ""}</tr>`;
     });
-    return tabela([["Locação"], ["Serviço"], ["Imóvel"], ["Vencimento"], ["D/C"], ["Valor", 1], ["Repassar"], ["Situação"], ...cabecalhoRemover(remover)], linhas, "Nenhum extra.");
+    return tabela([["Locação"], ["Serviço"], ["Imóvel"], ["Vencimento"], ["D/C"], ["Valor", 1], ["Repassar"], ["Situação"], ...colunaExtra(remover, estornar)], linhas, "Nenhum extra.");
 }
 
-export function tabelaFaturloja(itens, { remover = false } = {}) {
+export function tabelaFaturloja(itens, { remover = false, estornar = false } = {}) {
     const linhas = itens.map((x) => `<tr>
         <td>${celulaLocacao(x)}</td>
         <td>${escapar(nomeImovelItem(x))}</td>
@@ -128,8 +139,8 @@ export function tabelaFaturloja(itens, { remover = false } = {}) {
         <td class="text-right grid-numero"><b>${moeda(x.valor_calculado)}</b></td>
         <td>${x.repassar ? simNao(x.repassar) : "—"}</td>
         <td>${seloSituacao(x.situacao)}</td>
-        ${remover ? botaoRemover("faturloja", x) : ""}</tr>`);
-    return tabela([["Locação"], ["Imóvel"], ["Referência"], ["Faturamento", 1], ["%", 1], ["Valor calculado", 1], ["Repassar"], ["Situação"], ...cabecalhoRemover(remover)],
+        ${remover ? botaoRemover("faturloja", x) : estornar ? botaoEstornar("faturloja", x) : ""}</tr>`);
+    return tabela([["Locação"], ["Imóvel"], ["Referência"], ["Faturamento", 1], ["%", 1], ["Valor calculado", 1], ["Repassar"], ["Situação"], ...colunaExtra(remover, estornar)],
         linhas, "Nenhum faturamento de loja.");
 }
 
@@ -159,7 +170,8 @@ async function janelaItens(r, { caminho, nome, subtitulo, desenhar, total }) {
     const $m = janela(nome, `${titulo(r)} · ${subtitulo}`, "modal-xl");
     try {
         const itens = lista(await consultar(`/ordem_locacao/${encodeURIComponent(r.codigo)}/${caminho}`));
-        $m.find(".modal-body").html(`<div class="tela-resumo mb-2">${itens.length.toLocaleString("pt-BR")} ${itens.length === 1 ? "registro" : "registros"}</div>${desenhar(itens)}${itens.length && total ? total(itens) : ""}`);
+        $m.find(".modal-body").html(`<div class="tela-resumo mb-2">${itens.length.toLocaleString("pt-BR")} ${itens.length === 1 ? "registro" : "registros"}</div>${desenhar(itens, { estornar: r.situacao === "F" })}${itens.length && total ? total(itens) : ""}`);
+        $m.on("click", ".btn-estornar-item", function () { estornarItem(r, $(this).data(), $m); });
     } catch (erro) { falhou($m, erro); }
 }
 
@@ -203,12 +215,16 @@ async function irrf(r) {
             <td>${escapar(textoValido(x.proprietario_nome) || (x.proprietario ? `Fornecedor ${x.proprietario}` : "—"))}</td>
             <td class="text-right grid-numero">${moeda(x.valor_aluguel)}</td>
             <td class="text-right grid-numero">${moeda(x.base_calculo)}</td>
-            <td class="text-right grid-numero">${moeda(x.decimo)}</td>
+            <td>${x.decimo === "S" ? "13º" : "Aluguel"}</td>
             <td class="text-right grid-numero"><b>${moeda(x.valor)}</b></td>
-            <td>${simNao(x.empresa_assume)}</td></tr>`);
+            <td>${simNao(x.empresa_assume)}</td>
+            <td class="text-right text-nowrap">${r.situacao === "F" ? `<button type="button" class="btn btn-sm btn-light border btn-irrf" data-acao="${x.empresa_assume === "S" ? "recalcular" : "zerar"}"
+                data-locacao="${escapar(x.locacao)}" data-imovel="${escapar(x.imovel)}" data-proprietario="${escapar(x.proprietario)}" data-decimo="${escapar(x.decimo)}">
+                ${x.empresa_assume === "S" ? '<i class="fas fa-redo mr-1"></i>Recalcular' : '<i class="fas fa-ban mr-1"></i>Zerar (empresa assume)'}</button>` : ""}</td></tr>`);
         const totalIr = itens.reduce((t, x) => t + (Number(x.valor) || 0), 0);
-        $m.find(".modal-body").html(`${tabela([["Locação"], ["Imóvel"], ["Proprietário"], ["Aluguel", 1], ["Base de cálculo", 1], ["13º", 1], ["Valor do IR", 1], ["Empresa assume"]], linhas,
-            r.situacao === "A" ? "Nenhum IRRF: o imposto é calculado na prévia da ordem." : "Nenhum IRRF nesta ordem.")}${itens.length ? rodapeTotal("Total do IR", totalIr) : ""}`);
+        $m.find(".modal-body").html(`${tabela([["Locação"], ["Imóvel"], ["Proprietário"], ["Aluguel", 1], ["Base de cálculo", 1], ["Lançamento"], ["Valor do IR", 1], ["Empresa assume"], [""]], linhas,
+            r.situacao === "A" ? "Nenhum IRRF: o imposto é calculado na prévia da ordem." : "Nenhum IRRF nesta ordem.")}${itens.length ? rodapeTotal("Total do IR", totalIr) : ""}${r.situacao === "F" && itens.length ? '<p class="small text-muted mt-2 mb-0">Zerar: a empresa assume o imposto e o título do locatário deixa de descontá-lo. Recalcular: volta o imposto original. Só com o título em aberto e fora do repasse.</p>' : ""}`);
+        $m.on("click", ".btn-irrf", function () { editarIrrf(r, $(this).data(), $m); });
     } catch (erro) { falhou($m, erro); }
 }
 
@@ -233,27 +249,109 @@ async function titulos(r) {
     } catch (erro) { falhou($m, erro); }
 }
 
-/** Explica o que ainda é feito no SAX desktop (estorno e ajustes), com as permissões de cada rotina. */
+/** Resumo das rotinas da ordem (link "Saiba mais" do formulário), com as permissões de cada uma. */
 export function avisoDesktop(r = {}) {
     const permissao = (acao, codigo, nome) => {
         const liberada = !avisoPermissao(acao);
         return `<li>${nome} <span class="text-muted">(${codigo})</span>: ${liberada ? '<span class="text-success">liberada para você</span>' : '<span class="text-danger">não liberada</span>'}</li>`;
     };
-    const situacao = { A: "em aberto", P: "em prévia", F: "faturada", C: "cancelada" }[r.situacao];
     return Swal.fire({
         icon: "info",
-        title: "Feito no SAX desktop",
+        title: "Faturamento e estornos da ordem",
         html: `<div class="text-left">
-            <p>A <b>prévia</b> e o <b>faturamento definitivo</b> são feitos aqui, pelo <b>Mais ações</b> da ordem. Os <b>estornos</b>
-            (da ordem inteira ou de um item), <b>Editar o movimento de IRRF</b> e <b>Corrigir a ligação</b> ainda são feitos no SAX desktop,
-            em <b>Imobiliária &gt; Ordens de Faturamento &gt; Aluguéis</b>${r.codigo ? `, ordem nº <b>${escapar(r.codigo)}</b>${situacao ? ` (${situacao})` : ""}` : ""}.</p>
+            <p>A <b>prévia</b>, o <b>faturamento definitivo</b>, o <b>estorno da ordem</b> e a <b>correção das ligações</b> ficam no <b>Mais ações</b> da ordem${r.codigo ? ` nº <b>${escapar(r.codigo)}</b>` : ""}.
+            O <b>estorno individual</b> fica em cada linha das janelas de parcelas, 13º, extras e faturamento de loja, e o <b>IRRF "empresa assume"</b> na janela do IRRF.</p>
             <ul class="small mb-0">
                 ${permissao("previa", "455.06", "Prévia")}
                 ${permissao("definitivo", "455.07", "Faturar (definitivo)")}
-                ${permissao("estornar", "455.08", "Estornar (no SAX desktop)")}
+                ${permissao("estornar", "455.08", "Estornar e corrigir ligação")}
+                ${permissao("alterar", "455.03", "IRRF (empresa assume)")}
             </ul>
         </div>`,
         confirmButtonText: "Entendi",
+    });
+}
+
+/* ---------- Estornos e ajustes da ordem faturada ---------- */
+
+const listaTitulos = (titulos) => (titulos && titulos.length
+    ? `<ul class="text-left small mb-2" style="max-height:180px;overflow:auto">${titulos.map((t) => `<li>${escapar(t.documento || `Título ${t.codigo}`)} · ${moeda(t.valor)}</li>`).join("")}</ul>`
+    : '<p class="text-left small text-muted mb-2">Nenhum título a excluir.</p>');
+
+function negado(permissao) {
+    const aviso = avisoPermissao(permissao);
+    if (aviso) Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso });
+    return !!aviso;
+}
+
+/** Confere na API (simulação), mostra o que será desfeito e, confirmado, executa. */
+async function executarComConfirmacao({ permissao, rota, corpo, tituloErro, montar, botao, depois }) {
+    if (negado(permissao)) return;
+    const previa = await api_requisicao("POST", rota, { ...corpo, simular: true });
+    if (!previa.ok) { avisarErroApi(previa, tituloErro); return; }
+    const { titulo: tituloConfirmacao, html } = montar(previa.dados || {});
+    const resposta = await Swal.fire({ icon: "warning", title: tituloConfirmacao, html, showCancelButton: true, confirmButtonText: botao, confirmButtonColor: "#dc3545", cancelButtonText: "Voltar", width: 640 });
+    if (!resposta.isConfirmed) return;
+    const resultado = await api_requisicao("POST", rota, corpo);
+    if (!resultado.ok) { avisarErroApi(resultado, tituloErro); return; }
+    toastr["success"]((resultado.dados && resultado.dados.message) || "Feito.", "Sucesso");
+    if (depois) depois(resultado.dados || {});
+}
+
+function estornarOrdem(r) {
+    return executarComConfirmacao({
+        permissao: "estornar", rota: `/ordem_locacao/${encodeURIComponent(r.codigo)}/estornar`, corpo: {}, tituloErro: "Não foi possível estornar a ordem", botao: "Estornar a ordem",
+        montar: (d) => ({
+            titulo: `Estornar a ordem ${escapar(r.codigo)}?`,
+            html: `<p class="text-left">O faturamento é desfeito: ${d.titulos && d.titulos.length ? `<b>${d.titulos.length} título(s)</b> do contas a receber serão excluídos` : "não há títulos a excluir"}${d.agrupadores && d.agrupadores.length ? ` (e ${d.agrupadores.length} título(s) agrupado(s))` : ""},
+                a ordem volta para <b>Em aberto</b> com o movimento em prévia, e as parcelas e demais itens continuam nela, prontos para faturar de novo.</p>${listaTitulos(d.titulos)}
+                <p class="text-left small text-muted mb-0">Não é possível desfazer.</p>`,
+        }),
+        depois: () => { lembrar({ codigo: r.codigo, situacao: "A" }); if (aoMudar) aoMudar(r.codigo, "estornada"); },
+    });
+}
+
+const ROTULO_ITEM = { parcela: "a parcela", decimo: "o 13º", extra: "o extra", faturloja: "o faturamento de loja" };
+function estornarItem(r, item, $janela) {
+    const corpo = { tipo: item.tipo, locacao: item.locacao, imovel: item.imovel, parcela: item.parcela || undefined };
+    return executarComConfirmacao({
+        permissao: "estornar", rota: `/ordem_locacao/${encodeURIComponent(r.codigo)}/estornar_item`, corpo, tituloErro: "Não foi possível fazer o estorno individual", botao: "Estornar",
+        montar: (d) => ({
+            titulo: `Estornar ${ROTULO_ITEM[item.tipo]}${item.parcela ? ` ${escapar(item.parcela)}` : ""} da locação ${escapar(item.locacao)}?`,
+            html: `<p class="text-left">A locação ${escapar(item.locacao)} no imóvel <b>${escapar((d.imoveis_nomes || []).join(", "))}</b> sai desta ordem: o movimento e os títulos são excluídos e
+                ${item.tipo === "decimo" ? "o 13º volta" : "as parcelas, os extras e o faturamento de loja desse imóvel voltam"} para <b>Em aberto</b>, livres para outra ordem.</p>
+                ${d.outros_imoveis ? '<p class="text-left text-warning small">Os títulos também cobrem outro imóvel da locação: ele sai da ordem junto.</p>' : ""}
+                ${Number(d.proprietarios) > 1 ? `<p class="text-left text-warning small">O imóvel tem ${d.proprietarios} proprietários: os títulos de todos eles são excluídos.</p>` : ""}
+                ${listaTitulos(d.titulos)}<p class="text-left small text-muted mb-0">Se a ordem ficar sem lançamentos, ela volta para Em aberto. Não é possível desfazer.</p>`,
+        }),
+        depois: (d) => { if ($janela) $janela.modal("hide"); if (d.ordem_vazia) lembrar({ codigo: r.codigo, situacao: "A" }); if (aoMudar) aoMudar(r.codigo, "estorno_item"); },
+    });
+}
+
+function editarIrrf(r, item, $janela) {
+    const corpo = { acao: item.acao, locacao: item.locacao, imovel: item.imovel, proprietario: item.proprietario, decimo: item.decimo };
+    const zerar = item.acao === "zerar";
+    return executarComConfirmacao({
+        permissao: "alterar", rota: `/ordem_locacao/${encodeURIComponent(r.codigo)}/irrf`, corpo, tituloErro: "Não foi possível alterar o IRRF", botao: zerar ? "Zerar o I.R." : "Recalcular",
+        montar: (d) => ({
+            titulo: zerar ? "Zerar o I.R. (a empresa assume)?" : "Recalcular o I.R.?",
+            html: `<p class="text-left">${zerar ? "O imposto deste proprietário fica com a empresa: o título do locatário deixa de descontá-lo." : "O imposto volta ao valor original e o título do locatário volta a descontá-lo."}</p>
+                <ul class="text-left small mb-0"><li>I.R.: ${moeda(d.ir_antes)} → <b>${moeda(d.ir_depois)}</b></li>
+                <li>Título ${escapar(d.documento || d.titulo)}: ${moeda(d.valor_antes)} → <b>${moeda(d.valor_depois)}</b></li></ul>`,
+        }),
+        depois: () => { if ($janela) $janela.modal("hide"); irrf(r); },
+    });
+}
+
+function corrigirLigacao(r) {
+    return executarComConfirmacao({
+        permissao: "estornar", rota: `/ordem_locacao/${encodeURIComponent(r.codigo)}/corrigir_ligacao`, corpo: {}, tituloErro: "Não foi possível corrigir as ligações", botao: "Corrigir",
+        montar: (d) => ({
+            titulo: `Corrigir as ligações da ordem ${escapar(r.codigo)}?`,
+            html: `<p class="text-left">Confere os <b>${escapar(d.titulos)}</b> título(s) da ordem com o movimento e o repasse e refaz o que estiver desligado.</p>
+                ${(d.mudancas || []).length ? `<ul class="text-left small mb-0" style="max-height:200px;overflow:auto">${d.mudancas.map((m) => `<li>${escapar(m.documento)}: ${escapar(m.acao)}</li>`).join("")}</ul>`
+                : '<p class="text-left small text-muted mb-0">Nenhuma diferença encontrada nas ligações com o movimento (a situação do repasse é conferida de novo).</p>'}`,
+        }),
     });
 }
 
@@ -263,7 +361,7 @@ async function faturar(r, definitivo) {
     const texto = definitivo
         ? `<p class="text-left">Gera o movimento de locação (aluguel, taxa de administração, IRRF, extras e faturamento de loja, rateados por proprietário) e
             os <b>títulos no contas a receber</b> dos locatários. As parcelas e os demais itens ficam <b>faturados</b>.</p>
-           <p class="text-left small text-muted mb-0">Depois de faturada, a ordem não pode ser alterada nem excluída; para desfazer, é preciso estornar no SAX desktop.</p>`
+           <p class="text-left small text-muted mb-0">Depois de faturada, a ordem não pode ser alterada nem excluída; para desfazer, use "Estornar a ordem" no Mais ações.</p>`
         : `<p class="text-left">Calcula o movimento de locação (aluguel, taxa de administração, IRRF, extras e faturamento de loja, rateados por proprietário)
             para conferência, <b>sem gerar títulos</b>.</p>
            <p class="text-left small text-muted mb-0">${r.situacao === "P" ? "O movimento da prévia anterior é apagado e calculado de novo." : "A prévia pode ser refeita ou desfeita alterando os itens da ordem."}</p>`;
@@ -305,14 +403,14 @@ export function avisarBloqueados(bloqueados, mensagem, qtdSelecionadas) {
         title: "Nenhuma ordem foi removida",
         html: `<p class="text-left">${bloqueados.length === qtdSelecionadas ? (qtdSelecionadas === 1 ? "A ordem não pode ser removida" : "As ordens selecionadas não podem ser removidas") : `${bloqueados.length} das ${qtdSelecionadas} ordens selecionadas não podem ser removidas`}:</p>
             <ul class="text-left small mb-2" style="max-height:240px;overflow:auto">${itens}</ul>
-            <p class="text-left small text-muted mb-0">${qtdSelecionadas > 1 ? "Desmarque essas ordens e remova as demais. " : ""}Ordem faturada só sai depois do estorno, feito no SAX desktop.</p>`,
+            <p class="text-left small text-muted mb-0">${qtdSelecionadas > 1 ? "Desmarque essas ordens e remova as demais. " : ""}Ordem faturada só sai depois do estorno (Mais ações > Estornar a ordem).</p>`,
     });
 }
 
 /** Excluir uma ordem (Mais ações): confirmação e DELETE /ordem_locacao/:id (409 com o que impede). */
 async function excluir(r) {
     if (r.situacao === "F") {
-        return Swal.fire({ icon: "warning", title: "Ordem faturada", text: "Ordem faturada não pode ser excluída. Para desfazer o faturamento, estorne a ordem no SAX desktop." });
+        return Swal.fire({ icon: "warning", title: "Ordem faturada", text: "Ordem faturada não pode ser excluída. Para desfazer o faturamento, use “Estornar a ordem” no Mais ações." });
     }
     const resposta = await Swal.fire({
         icon: "warning",
@@ -329,6 +427,51 @@ async function excluir(r) {
     ordens.delete(String(r.codigo));
     toastr["success"]((resultado.dados && resultado.dados.message) || `Ordem ${r.codigo} excluída.`, "Sucesso");
     if (aoMudar) aoMudar(r.codigo, "excluida");
+}
+
+/**
+ * Mais ações > Movimento das locações (PDF): o relatorioMvtoOrdemLocacoes.fr3 que a consulta do desktop imprime (455.05).
+ * A janela tem as mesmas opções da do desktop: ordem de impressão, subtotal por proprietário, histórico de observação,
+ * taxa administrativa, só o 13º, só as locações com imposto de renda e o filtro de locatário, proprietário ou imóvel.
+ */
+async function relatorioMovimento(r) {
+    const resposta = await api_requisicao("GET", `/ordem_locacao/${encodeURIComponent(r.codigo)}/relatorio_movimento/opcoes`);
+    if (!resposta.ok) return avisarErroApi(resposta, "Não foi possível abrir o relatório");
+    const op = resposta.dados || {};
+    const opcoes = (lista, rotulo) => ['<option value="">Todos</option>', ...(lista || []).map((x) => `<option value="${escapar(x.codigo)}">${escapar(rotulo(x))}</option>`)].join("");
+    const marcar = (id, texto) => `<div class="custom-control custom-checkbox text-left mb-1"><input type="checkbox" class="custom-control-input" id="${id}"><label class="custom-control-label" for="${id}">${texto}</label></div>`;
+    const nomeLocatario = (x) => `${x.nome || x.fantasia}${x.fantasia && x.fantasia !== x.nome ? ` (${x.fantasia})` : ""}`;
+    const nomeImovel = (x) => `${x.nome || `Imóvel ${x.codigo}`}${x.sub_box ? " (sub-box)" : ""}`;
+    const escolha = await Swal.fire({
+        title: "Movimento das locações",
+        width: 640,
+        html: `<p class="text-left small text-muted mb-2">Ordem ${escapar(r.numero || r.codigo)}${r.descricao ? ` - ${escapar(r.descricao)}` : ""}: os lançamentos da ordem por locação, com os totais.</p>
+            <div class="form-group text-left mb-2"><label for="rel_ordem" class="mb-1">Ordem de impressão</label>
+                <select id="rel_ordem" class="form-control">${(op.ordens_impressao || []).map((o) => `<option value="${escapar(o.valor)}">${escapar(o.texto)}</option>`).join("")}</select></div>
+            <div class="row text-left">
+                <div class="col-12 col-sm-6">${marcar("rel_subtotal", "Subtotal por proprietário")}${marcar("rel_obs", "Histórico de observação")}${marcar("rel_taxa", "Taxa administrativa")}</div>
+                <div class="col-12 col-sm-6">${marcar("rel_decimo", "Somente o 13º")}${marcar("rel_irrf", "Somente os que tiveram imposto de renda")}</div>
+            </div>
+            <div class="form-group text-left mb-2 mt-2"><label for="rel_locatario" class="mb-1">Locatário</label>
+                <select id="rel_locatario" class="form-control">${opcoes(op.locatarios, nomeLocatario)}</select></div>
+            <div class="form-group text-left mb-2"><label for="rel_proprietario" class="mb-1">Proprietário</label>
+                <select id="rel_proprietario" class="form-control">${opcoes(op.proprietarios, (x) => x.nome || x.fantasia)}</select></div>
+            <div class="form-group text-left mb-0"><label for="rel_imovel" class="mb-1">Imóvel</label>
+                <select id="rel_imovel" class="form-control">${opcoes(op.imoveis, nomeImovel)}</select></div>`,
+        showCancelButton: true, confirmButtonText: "Gerar PDF", cancelButtonText: "Cancelar", focusConfirm: false,
+        preConfirm: () => {
+            const valor = (id) => document.getElementById(id).value;
+            const marcado = (id) => (document.getElementById(id).checked ? "S" : "");
+            return {
+                ordem: valor("rel_ordem"), subtotal_proprietario: marcado("rel_subtotal"), observacao: marcado("rel_obs"), taxa: marcado("rel_taxa"),
+                decimo: marcado("rel_decimo"), irrf: marcado("rel_irrf"),
+                locatario: valor("rel_locatario"), proprietario: valor("rel_proprietario"), imovel: valor("rel_imovel"),
+            };
+        },
+    });
+    if (!escolha.isConfirmed) return;
+    const params = new URLSearchParams(Object.entries(escolha.value).filter(([, v]) => v !== ""));
+    window.open(`${base()}/realty/lease_orders/relatorio_movimento/${encodeURIComponent(r.numero || r.codigo)}?${params}`, "_blank", "noopener");
 }
 
 export function ligarAcoesOrdem() {
@@ -349,7 +492,9 @@ export function ligarAcoesOrdem() {
             case "excluir": excluir(r); break;
             case "previa": faturar(r, false); break;
             case "definitivo": faturar(r, true); break;
-            case "faturar_desktop": avisoDesktop(r); break;
+            case "estornar": estornarOrdem(r); break;
+            case "corrigir_ligacao": corrigirLigacao(r); break;
+            case "relatorio": relatorioMovimento(r); break;
             default: break;
         }
     });

@@ -104,8 +104,8 @@
 
 <!-- Modal Conector Open Finance -->
 <div class="modal fade" id="modalOpenFinanceConnector" tabindex="-1" role="dialog" aria-labelledby="modalOpenFinanceConnectorLabel" aria-hidden="true" data-backdrop="static">
-    <div class="modal-dialog modal-lg modal-dialog-centered" role="document" style="max-width: 800px;">
-        <div class="modal-content" style="border-radius: 12px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,0.3);">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
             <div class="modal-header text-white" style="background: linear-gradient(135deg, #1e1d3f 0%, #1e1d3f 100%);">
                 <h5 class="modal-title d-flex align-items-center" id="modalOpenFinanceConnectorLabel">
                     <i class="fas fa-university mr-2 text-info"></i> Conector Open Finance
@@ -114,21 +114,34 @@
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
-            <div class="modal-body p-0" style="height: 620px; background-color: #f8fafc; position: relative;">
-                <div id="openFinanceLoadingFrame" class="d-flex align-items-center justify-content-center" style="position: absolute; top:0; left:0; width:100%; height:100%; z-index:1; background: #ffffff;">
-                    <div class="text-center text-muted">
-                        <div class="spinner-border text-primary mb-2" role="status"></div>
-                        <div>Carregando conector do banco...</div>
-                    </div>
+            <div class="modal-body">
+                <p id="openFinanceStatusAbertura" class="mb-3">
+                    O conector do Open Finance foi aberto em uma <b>nova aba do navegador</b> para autorização direta junto ao banco.
+                </p>
+                <div id="openFinanceAvisoPopup" class="alert alert-warning py-2 px-3 mb-3 d-none" role="alert">
+                    <i class="fas fa-exclamation-triangle mr-1"></i>
+                    O navegador bloqueou a abertura automática da aba. Clique em <b>Abrir conector do Open Finance</b> abaixo.
                 </div>
-                <iframe id="iframeOpenFinance" src="" style="width: 100%; height: 100%; border: none; position: relative; z-index: 2;" allow="clipboard-write"></iframe>
+                <ol class="pl-3 mb-3 small text-muted">
+                    <li class="mb-1">Conclua a autorização da conta na aba do conector Open Finance.</li>
+                    <li class="mb-1">Caso precise autorizar em outro dispositivo (ex.: celular), use o botão <b>Copiar link</b>.</li>
+                    <li>Ao finalizar no banco, volte para esta janela e clique em <b>Concluir e verificar vínculo</b>.</li>
+                </ol>
+                <div class="d-flex flex-wrap" style="gap: 0.5rem;">
+                    <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-info btn-sm" id="btnAbrirConectorOpenFinance">
+                        <i class="fas fa-external-link-alt mr-1"></i> Abrir conector do Open Finance
+                    </a>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" id="btnCopiarLinkOpenFinance">
+                        <i class="fas fa-copy mr-1"></i> Copiar link
+                    </button>
+                </div>
             </div>
             <div class="modal-footer py-2 bg-light d-flex justify-content-between align-items-center">
                 <small class="text-muted"><i class="fas fa-shield-alt text-success mr-1"></i> Conexão bancária segura com certificado digital.</small>
                 <div>
                     <button type="button" class="btn btn-secondary btn-sm mr-1" data-dismiss="modal">Fechar</button>
                     <button type="button" class="btn btn-primary btn-sm" id="btnConcluirOpenFinance">
-                        <i class="fas fa-check mr-1"></i> Continuar
+                        <i class="fas fa-check mr-1"></i> Concluir e verificar vínculo
                     </button>
                 </div>
             </div>

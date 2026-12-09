@@ -1,529 +1,197 @@
 <?= $this->extend('templates/admin_template') ?>
 
 <?= $this->section('content') ?>
-
-<!-- Style -->
-<style>
-    :root {
-        --color-pedido: #3498db;
-        --color-faturado: #f39c12;
-        --color-transito: #9b59b6;
-        --color-entregue: #2ecc71;
-        --color-btn: #1e1d3f;
-        --color-btn-hover: #2d2a5a;
-        --color-status-ok: #2ecc71;
-        --color-status-warning: #f39c12;
-        --color-status-danger: #e74c3c;
-    }
-
-    .kanban-board {
-        display: flex;
-        gap: 15px;
-        overflow-x: auto;
-        padding-bottom: 20px;
-    }
-
-    .kanban-column {
-        flex: 1;
-        min-width: 280px;
-        background-color: var(--tn-cartao);
-        border-radius: var(--tn-raio);
-        box-shadow: var(--tn-sombra), 0 0 0 1px var(--tn-borda);
-        padding: 15px;
-        transition: all 0.3s ease;
-    }
-
-    .kanban-column.drag-over {
-        background-color: var(--tn-fundo);
-        box-shadow: 0 0 0 2px var(--color-pedido);
-    }
-
-    .column-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 15px;
-        padding-bottom: 10px;
-        border-bottom: 1px solid var(--tn-borda-suave);
-    }
-
-    .column-title {
-        font-weight: 600;
-        font-size: 0.9375rem;
-        display: flex;
-        align-items: center;
-    }
-
-    .column-count {
-        background-color: var(--tn-fundo);
-        color: var(--tn-texto-2);
-        padding: 2px 8px;
-        border-radius: 10px;
-        font-size: 0.75rem;
-        margin-left: 8px;
-    }
-
-    .pedido .column-title {
-        color: var(--color-pedido);
-    }
-
-    .faturado .column-title {
-        color: var(--color-faturado);
-    }
-
-    .transito .column-title {
-        color: var(--color-transito);
-    }
-
-    .entregue .column-title {
-        color: var(--color-entregue);
-    }
-
-    .kanban-cards {
-        display: flex;
-        flex-direction: column;
-        gap: 15px;
-        min-height: 100px;
-    }
-
-    .kanban-card {
-        background-color: var(--tn-cartao);
-        border-radius: var(--tn-raio-campo);
-        box-shadow: var(--tn-sombra), 0 0 0 1px var(--tn-borda);
-        padding: 15px;
-        border-top: 4px solid var(--tn-borda-forte);
-        cursor: grab;
-        transition: all 0.2s ease;
-        position: relative;
-    }
-
-    .kanban-card:active {
-        cursor: grabbing;
-        transform: rotate(2deg);
-        box-shadow: var(--tn-sombra-flutuante);
-    }
-
-    .kanban-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    }
-
-    .kanban-card.dragging {
-        opacity: 0.5;
-        background-color: var(--tn-fundo);
-    }
-
-    .kanban-card.pedido {
-        border-top-color: var(--color-pedido);
-    }
-
-    .kanban-card.faturado {
-        border-top-color: var(--color-faturado);
-    }
-
-    .kanban-card.transito {
-        border-top-color: var(--color-transito);
-    }
-
-    .kanban-card.entregue {
-        border-top-color: var(--color-entregue);
-    }
-
-    .card-filial {
-        font-size: 0.75rem;
-        font-weight: 600;
-        background-color: var(--tn-fundo);
-        padding: 2px 8px;
-        border-radius: 10px;
-    }
-
-    .card-numero {
-        font-weight: 600;
-        font-size: 1rem;
-        color: var(--tn-escuro);
-    }
-
-    .card-cliente {
-        font-size: 0.875rem;
-        color: var(--tn-texto-2);
-        margin-bottom: 8px;
-    }
-
-    .card-info {
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
-        font-size: 0.8125rem;
-        color: var(--tn-texto-2);
-    }
-
-    .card-info-row {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-
-    .card-info-label {
-        font-weight: 500;
-    }
-
-    .card-header-content {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        width: 100%;
-        padding: .75rem 0 !important;
-    }
-
-    .card-filial {
-        font-size: 0.75rem;
-        font-weight: 600;
-        background-color: var(--tn-fundo);
-        padding: 2px 8px;
-        border-radius: 10px;
-        margin-right: 8px;
-        /* Espaço entre filial e situação */
-    }
-
-    .card-situacao {
-        font-size: 0.75rem;
-        padding: 2px 8px;
-        border-radius: 10px;
-        color: white;
-        font-weight: 500;
-    }
-
-    /* Mantenha suas classes de status existentes */
-    .status-pedido {
-        background-color: var(--color-pedido);
-    }
-
-    .status-faturado {
-        background-color: var(--color-faturado);
-    }
-
-    .status-transito {
-        background-color: var(--color-transito);
-    }
-
-    .status-entregue {
-        background-color: var(--color-entregue);
-    }
-
-    .status-indicator {
-        display: inline-block;
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
-        margin-left: 8px;
-    }
-
-    .status-ok {
-        background-color: var(--color-status-ok);
-    }
-
-    .status-warning {
-        background-color: var(--color-status-warning);
-    }
-
-    .status-danger {
-        background-color: var(--color-status-danger);
-    }
-
-    @media (max-width: 1200px) {
-        .kanban-board {
-            flex-direction: column;
-        }
-
-        .kanban-column {
-            width: 100%;
-        }
-
-        .header-content {
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 10px;
-        }
-
-        .logo {
-            width: 100%;
-            max-width: 400px;
-            height: auto;
-            aspect-ratio: 4/1;
-        }
-    }
-
-    .status-indicator {
-        display: inline-block;
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
-        margin-right: 5px;
-    }
-
-    .status-ok {
-        background-color: var(--color-status-ok);
-        /* Verde */
-    }
-
-    .status-warning {
-        background-color: var(--color-status-warning);
-        /* Amarelo */
-    }
-
-    .status-danger {
-        background-color: var(--color-status-danger);
-        /* Vermelho */
-    }
-
-    /* Overlay */
-    .kanban-loading-overlay {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(255, 255, 255, 0.85);
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        z-index: 100;
-        border-radius: var(--tn-raio);
-        transition: opacity 0.3s ease;
-    }
-
-    .kanban-loading-spinner {
-        width: 50px;
-        height: 50px;
-        position: relative;
-    }
-
-    .kanban-loading-spinner::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        border-radius: 50%;
-        border: 3px solid transparent;
-        border-top-color: var(--tn-principal);
-        border-right-color: var(--tn-principal);
-        animation: spin 0.8s linear infinite;
-    }
-
-    .kanban-loading-spinner::after {
-        content: "";
-        position: absolute;
-        top: 5px;
-        left: 5px;
-        right: 5px;
-        bottom: 5px;
-        border-radius: 50%;
-        border: 3px solid transparent;
-        border-top-color: var(--tn-medio);
-        animation: spinReverse 1.2s linear infinite;
-    }
-
-    @keyframes spin {
-        0% {
-            transform: rotate(0deg);
-        }
-
-        100% {
-            transform: rotate(360deg);
-        }
-    }
-
-    @keyframes spinReverse {
-        0% {
-            transform: rotate(0deg);
-        }
-
-        100% {
-            transform: rotate(-360deg);
-        }
-    }
-
-    /* Estilos para o toggle switch */
-    .toggle-switch {
-        position: relative;
-        display: inline-block;
-        width: 50px;
-        height: 24px;
-    }
-
-    .toggle-switch input {
-        opacity: 0;
-        width: 0;
-        height: 0;
-    }
-
-    .toggle-slider {
-        position: absolute;
-        cursor: pointer;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background-color: var(--tn-borda-forte);
-        transition: .4s;
-        border-radius: 24px;
-    }
-
-    .toggle-slider:before {
-        position: absolute;
-        content: "";
-        height: 16px;
-        width: 16px;
-        left: 4px;
-        bottom: 4px;
-        background-color: white;
-        transition: .4s;
-        border-radius: 50%;
-    }
-
-    input:checked+.toggle-slider {
-        background-color: var(--color-btn);
-    }
-
-    input:checked+.toggle-slider:before {
-        transform: translateX(26px);
-    }
-
-    .toggle-label {
-        color: var(--tn-texto-2);
-        cursor: pointer;
-        user-select: none;
-        font-weight: 500;
-    }
-
-    /* Efeito hover */
-    .toggle-switch:hover .toggle-slider {
-        box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
-    }
-
-    /* Efeito quando está checked */
-    input:checked+.toggle-slider {
-        box-shadow: 0 0 5px var(--color-btn-hover);
-    }
-</style>
+<?php
+/*
+ * Vendas > Controle de pedidos (App\Controllers\General\Order_control): quadro e lista dos pedidos de venda com a etapa
+ * da entrega (Pedido, Faturado, Em trânsito, Entregue). Avisos de permissão no .tela: os mesmos do menu de pedidos de
+ * Vendas > Pedidos (general/sales/listagem_vendas.php), que a prévia e o "Mais ações" reaproveitam.
+ */
+$avisoEtiquetas = has_permission('322.01') || has_permission('017.27') ? '' : bloqueio_permissao('017.27');
+?>
 
 <div class="content-header">
     <div class="container-fluid">
-        <div class="row mb-2">
-            <div class="col-sm-6">
-                <h1 class="m-0">Controle de Pedidos</h1>
-            </div><!-- /.col -->
-            <div class="col-sm-6">
-                <ol class="breadcrumb float-sm-right">
-                    <li class="breadcrumb-item"><a href="#">Home</a></li>
-                    <li class="breadcrumb-item">Controle de Pedidos</li>
-                    <li class="breadcrumb-item active">Listar Controle de Pedidos</li>
-                </ol>
-            </div><!-- /.col -->
-        </div><!-- /.row -->
-    </div><!-- /.container-fluid -->
+        <div class="tela-cabecalho tn-titulo">
+            <div>
+                <h1>Controle de pedidos</h1>
+                <p>Acompanhe cada pedido do faturamento até a entrega: pedido, faturado, em trânsito e entregue.</p>
+            </div>
+            <div class="tela-acoes">
+                <?= botao_ajuda('saxweb-controle-de-pedidos', 'o controle de pedidos') ?>
+                <div class="btn-group">
+                    <button <?= bloqueio_permissao('019.07') ?> type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-file-export mr-1"></i> Exportar
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-right">
+                        <h6 class="dropdown-header">Com os filtros aplicados</h6>
+                        <a class="dropdown-item btn-exportar" href="#" data-formato="xlsx"><i class="fas fa-file-excel text-success mr-2"></i>Planilha Excel (XLSX)</a>
+                        <a class="dropdown-item btn-exportar" href="#" data-formato="csv"><i class="fas fa-file-csv text-secondary mr-2"></i>CSV</a>
+                        <a class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
+                    </div>
+                </div>
+                <a <?= has_permission('019.03') || has_permission('019.04') ? '' : bloqueio_permissao('019.03') ?> href="<?= base_url('general/sales') ?>" class="btn btn-primary">
+                    <i class="fas fa-list mr-1"></i> Pedidos de venda
+                </a>
+            </div>
+        </div>
+    </div>
 </div>
-<!-- /.content-header -->
 
-<!-- Main content -->
-<div class="content">
+<div class="content tela" data-tela="pedidos" data-padrao="<?= esc($padrao) ?>"
+    <?= bloqueio_permissao('019.05', 'data-aviso-alterar') ?>
+    <?= bloqueio_permissao('017.11', 'data-aviso-aprovar') ?>
+    <?= bloqueio_permissao('017.10', 'data-aviso-reprovar') ?>
+    <?= bloqueio_permissao('019.06', 'data-aviso-estornar') ?>
+    <?= bloqueio_permissao('019.25', 'data-aviso-cancelar') ?>
+    <?= bloqueio_permissao('017.53', 'data-aviso-status') ?>
+    <?= bloqueio_permissao('019.18', 'data-aviso-separar') ?>
+    <?= bloqueio_permissao('019.15', 'data-aviso-observacoes') ?>
+    <?= bloqueio_permissao('017.12', 'data-aviso-duplicar') ?>
+    <?= bloqueio_permissao('019.11', 'data-aviso-produtos') ?>
+    <?= bloqueio_permissao('019.11', 'data-aviso-servicos') ?>
+    <?= bloqueio_permissao('017.44', 'data-aviso-laudo') ?>
+    <?= bloqueio_permissao('019.08', 'data-aviso-imprimir') ?>
+    <?= bloqueio_permissao('019.08', 'data-aviso-imprimir-modelo') ?>
+    <?= bloqueio_permissao('019.08', 'data-aviso-email') ?>
+    <?= bloqueio_permissao('019.37', 'data-aviso-vendedor') ?>
+    <?= bloqueio_permissao('019.07', 'data-aviso-exportar-itens') ?>
+    <?= bloqueio_permissao('019.24', 'data-aviso-destacar') ?>
+    <?= bloqueio_permissao('019.13', 'data-aviso-pronta-entrega') ?>
+    <?= bloqueio_permissao('019.12', 'data-aviso-baixar') ?>
+    <?= bloqueio_permissao('696.01', 'data-aviso-comissao-marketplace') ?>
+    <?= bloqueio_permissao('696.06', 'data-aviso-comissao-marketplace-pdf') ?>
+    <?= bloqueio_permissao('019.07', 'data-aviso-exportar') ?>
+    <?= $avisoEtiquetas !== '' ? bloqueio_permissao('017.27', 'data-aviso-etiquetas') . ' ' . bloqueio_permissao('017.27', 'data-aviso-etiquetas-caixas') : '' ?>>
     <div class="container-fluid">
-        <div class="row">
-            <div class="col-12">
-                <div class="card">
-                    <div class="card-header">
-                        <!-- Filtros -->
-                        <div class="row align-items-end">
-                            <div class="col-6 col-md">
-                                <div class="form-group mb-0">
-                                    <label for="filial">Filial</label>
-                                    <select class="form-control" id="filial" name="filiais">
-                                        <option value="">Todas as filiais</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="col-6 col-md">
-                                <div class="form-group mb-0">
-                                    <label for="projeto">Projeto</label>
-                                    <select class="form-control" id="projeto">
-                                        <option value="">Todos os projetos</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="col-6 col-md">
-                                <div class="form-group has-error mb-0">
-                                    <label for="data_de">Período de</label>
-                                    <input type="date" class="form-control" id="data-de" name="data_de" value="<?= date('Y-m-d', strtotime('-1 month')) ?>">
-                                </div>
-                            </div>
-                            <div class="col-6 col-md">
-                                <div class="form-group has-error mb-0">
-                                    <label for="data-ate">Até</label>
-                                    <input type="date" class="form-control" id="data-ate" name="data_ate" value="<?= date('Y-m-d') ?>">
-                                </div>
-                            </div>
-                            <div class="col-12 col-md-auto align-self-end mt-2 mt-md-0">
-                                <div class="form-group mb-0">
-                                    <label for="btn-limpar" class="d-none d-md-block">&nbsp;</label>
-                                    <button class="btn btn-light border" id="btn-limpar">
-                                        <i class="fas fa-eraser mr-1" aria-hidden="true"></i>
-                                        Limpar filtros
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                        <!-- No card-header, após a div com class="row align-items-end" -->
-                        <div class="row">
-                            <div class="col-auto ml-auto">
-                                <div class="d-flex align-items-center p-2">
-                                    <label class="toggle-switch">
-                                        <input type="checkbox" id="autoRefreshSwitch">
-                                        <span class="toggle-slider"></span>
-                                    </label>
-                                    <label for="autoRefreshSwitch" class="toggle-label ms-2 p-2">Atualização automática</label>
-                                </div>
-                            </div>
+        <div class="card tn-card-filtros">
+            <div class="card-body pb-2">
+                <form id="filtros-controle" class="tela-filtros" onsubmit="return false" role="search">
+                    <div class="form-group filtro-largo">
+                        <label for="filtro_texto">Buscar</label>
+                        <div class="campo-busca-icone">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                            <input type="search" id="filtro_texto" class="form-control" autocomplete="off" placeholder="Cliente, CPF/CNPJ, vendedor ou número do pedido">
                         </div>
                     </div>
-                    <div class="card-body">
-                        <div class="kanban-container">
-                            <div class="kanban-board" id="kanban-board">
-                                <div class="kanban-column pedido" data-status="pedido">
-                                    <div class="column-header">
-                                        <div class="column-title">Pedido <span class="column-count" id="count-pedido">0</span></div>
-                                    </div>
-                                    <div class="kanban-cards" id="pedido-cards"></div>
-                                </div>
-                                <div class="kanban-column faturado" data-status="faturado">
-                                    <div class="column-header">
-                                        <div class="column-title">Faturado <span class="column-count" id="count-faturado">0</span></div>
-                                    </div>
-                                    <div class="kanban-cards" id="faturado-cards"></div>
-                                </div>
-
-                                <div class="kanban-column transito" data-status="transito">
-                                    <div class="column-header">
-                                        <div class="column-title">Em trânsito <span class="column-count" id="count-transito">0</span></div>
-                                    </div>
-                                    <div class="kanban-cards" id="transito-cards"></div>
-                                </div>
-
-                                <div class="kanban-column entregue" data-status="entregue">
-                                    <div class="column-header">
-                                        <div class="column-title">Entregue <span class="column-count" id="count-entregue">0</span></div>
-                                    </div>
-                                    <div class="kanban-cards" id="entregue-cards"></div>
-                                </div>
-                            </div>
+                    <div class="form-group">
+                        <label for="filtro_visao">Ver como</label>
+                        <select id="filtro_visao" class="form-control" data-segmentos>
+                            <option value="quadro">Quadro</option>
+                            <option value="lista">Lista</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_situacao">Situação</label>
+                        <select id="filtro_situacao" class="form-control">
+                            <?php foreach ($situacoes as $valor => $nome): ?>
+                                <option value="<?= esc($valor) ?>" <?= $valor === $padrao ? 'selected' : '' ?>><?= esc($nome) ?></option>
+                            <?php endforeach ?>
+                        </select>
+                    </div>
+                    <div class="form-group filtro-so-lista d-none">
+                        <label for="filtro_etapa">Etapa</label>
+                        <select id="filtro_etapa" class="form-control">
+                            <option value="">Todas</option>
+                            <option value="pedido">Pedido</option>
+                            <option value="faturado">Faturado</option>
+                            <option value="transito">Em trânsito</option>
+                            <option value="entregue">Entregue</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_status">Status</label>
+                        <select id="filtro_status" class="form-control">
+                            <option value="">Todos</option>
+                        </select>
+                    </div>
+                    <?php if (count($origens) > 1): ?>
+                        <div class="form-group">
+                            <label for="filtro_origem">Origem</label>
+                            <select id="filtro_origem" class="form-control">
+                                <option value="">Orçamentos e OS</option>
+                                <option value="orcamento">Orçamentos</option>
+                                <option value="os">Ordens de serviço</option>
+                            </select>
+                        </div>
+                    <?php endif ?>
+                    <div class="form-group">
+                        <label for="filtro_filial">Empresa</label>
+                        <select id="filtro_filial" class="form-control">
+                            <option value="">Todas</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_projeto">Projeto</label>
+                        <select id="filtro_projeto" class="form-control">
+                            <option value="">Todos</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_ecommerce">Canal</label>
+                        <select id="filtro_ecommerce" class="form-control" data-segmentos>
+                            <option value="">Todos</option>
+                            <option value="S" data-rotulo="E-commerce">Só e-commerce</option>
+                        </select>
+                    </div>
+                    <div class="form-group filtro-periodo">
+                        <label for="filtro_data_tipo">Período de</label>
+                        <select id="filtro_data_tipo" class="form-control">
+                            <option value="pedido">Pedido (aprovação)</option>
+                            <option value="cadastro">Cadastro</option>
+                            <option value="entrega">Previsão de entrega</option>
+                        </select>
+                    </div>
+                    <div class="form-group filtro-de">
+                        <label for="filtro_data_inicio">De</label>
+                        <input type="date" id="filtro_data_inicio" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_data_fim">até</label>
+                        <input type="date" id="filtro_data_fim" class="form-control">
+                    </div>
+                    <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
+                    <div class="form-group filtro-botoes">
+                        <div class="btn-group">
+                            <button type="button" id="btnFiltroAvancado" class="btn btn-outline-primary" aria-expanded="false" aria-controls="painel_filtro_avancado"
+                                title="Combine condições com qualquer campo do pedido, da nota e do rastreamento">
+                                <i class="fas fa-sliders-h mr-1"></i> Filtro avançado <span class="badge badge-primary fa-qtd d-none"></span>
+                            </button>
+                            <button type="button" class="btn btn-outline-primary dropdown-toggle dropdown-toggle-split" data-toggle="dropdown" aria-expanded="false" title="Filtros salvos e prontos">
+                                <span class="sr-only">Filtros salvos</span>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-right" id="menu_filtros_salvos"></div>
+                        </div>
+                        <button type="button" id="btnColunasGrid" class="btn btn-outline-secondary filtro-so-lista d-none" title="Escolher as colunas da lista (vale só para você)">
+                            <i class="fas fa-columns mr-1"></i> Colunas
+                        </button>
+                        <button type="button" id="btnLimparFiltros" class="btn btn-light border" title="Limpar todos os filtros">
+                            <i class="fas fa-eraser mr-1"></i> Limpar
+                        </button>
+                        <div class="custom-control custom-switch ml-1 align-self-center" title="Recarrega o quadro e a lista a cada 3 minutos">
+                            <input type="checkbox" class="custom-control-input" id="filtro_atualizar">
+                            <label class="custom-control-label" for="filtro_atualizar">Atualizar a cada 3 min</label>
                         </div>
                     </div>
+                </form>
+                <div id="painel_filtro_avancado" class="filtro-avancado"></div>
+                <div id="etiquetas_filtro_avancado" class="fa-etiquetas d-none"></div>
+            </div>
+        </div>
+
+        <div class="card tn-card-grid">
+            <div class="card-body">
+                <div id="visao_quadro">
+                    <div class="cp-kanban" id="quadro" aria-label="Pedidos por etapa da entrega"></div>
+                </div>
+                <div id="visao_lista" class="d-none">
+                    <div id="datatable-list-controle"></div>
                 </div>
             </div>
         </div>
     </div>
 </div>
 
+<?= $this->include('includes/modals/separacao_pedido') ?>
 
 <?= $this->endSection() ?>

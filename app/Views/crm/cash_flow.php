@@ -127,7 +127,7 @@
                 </div>
             </div>
 
-            <p class="text-muted small">Recebido e pago: a mesma regra do relatório de fluxo de caixa realizado do Maestria ERP — títulos recebidos e pagos pela data do pagamento (sem os descontados, em cartório, caução, inadimplência ou agrupados), cartões creditados e cheques baixados. Saldo: créditos menos débitos conciliados das contas escolhidas até a data, como em Contas movimento.</p>
+            <p class="text-muted small">Recebido e pago: títulos recebidos e pagos pela data do pagamento (sem os descontados, em cartório, caução, inadimplência ou agrupados) e cartões creditados, o mesmo cálculo do Fluxo de caixa e do Dashboard Financeiro. Os cheques compensados não somam de novo, porque o título pago com cheque já está no recebido ou no pago. Saldo: créditos menos débitos conciliados das contas escolhidas até a data, como em Contas movimento.</p>
         </div>
     </div>
 </div>

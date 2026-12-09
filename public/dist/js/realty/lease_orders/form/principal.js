@@ -22,7 +22,7 @@ import {
  *   - dados para os títulos: tipo de recebimento (obrigatório quando a empresa não usa o tipo da parcela), plano
  *     financeiro e vencimento dos extras/faturamento de loja (obrigatório quando houver esses itens);
  *   - na alteração os vencimentos ficam bloqueados; faturada ou cancelada abre só para consultar; em prévia, mudar os
- *     itens apaga a prévia (a API avisa). Prévia e faturamento definitivo pelo Mais ações (fase 2); estorno no SAX desktop.
+ *     itens apaga a prévia (a API avisa). Prévia e faturamento definitivo pelo Mais ações (fase 2); estornos e ajustes da ordem faturada também (02/12/2026).
  * A API confere tudo de novo (422 com a lista dos problemas, 409 para ordem faturada).
  */
 
@@ -313,7 +313,7 @@ function preencher(r) {
         P: leitura()
             ? `Ordem em prévia. Confira o movimento e fature em definitivo (ou refaça a prévia) pelo <b>Mais ações</b>.${saibaMais}`
             : "Ordem em prévia: se você mudar os itens, o movimento da prévia é apagado e a ordem volta para Em aberto — será preciso fazer a prévia de novo.",
-        F: `Ordem faturada: não pode ser alterada nem excluída. O estorno é feito no SAX desktop.${saibaMais}`,
+        F: `Ordem faturada: não pode ser alterada nem excluída. Para desfazer, use “Estornar a ordem” no Mais ações.${saibaMais}`,
         C: "Ordem cancelada: só pode ser consultada.",
     };
     const aviso = avisos[r.situacao] || "";
@@ -336,7 +336,7 @@ async function carregar() {
     }
     preencher(resultado.dados);
     if (modo === "edit" && (registro.situacao === "F" || registro.situacao === "C")) {
-        await Swal.fire({ icon: "info", title: "Ordem não pode ser alterada", text: registro.situacao === "F" ? "A ordem já foi faturada. Para desfazer, estorne a ordem no SAX desktop." : "A ordem está cancelada." });
+        await Swal.fire({ icon: "info", title: "Ordem não pode ser alterada", text: registro.situacao === "F" ? "A ordem já foi faturada. Para desfazer, use “Estornar a ordem” no Mais ações." : "A ordem está cancelada." });
         location.href = `${urlBase()}/realty/lease_orders/view/${encodeURIComponent($("#id").val())}`;
         return false;
     }
@@ -506,13 +506,13 @@ function ligarEdicao() {
     });
 }
 
-/** Visualização: menu "Mais ações" na barra (consultas, excluir e o aviso da prévia/faturamento no desktop). */
+/** Visualização: menu "Mais ações" na barra (consultas, excluir e prévia, faturamento e estornos). */
 function ligarMaisAcoes() {
     configurarAcoes({
         depoisDeMudar: (codigo, situacao) => {
             if (situacao === "excluida") setTimeout(() => (location.href = `${urlBase()}/realty/lease_orders`), 600);
-            // Prévia ou faturamento: recarrega para mostrar a nova situação, o movimento e os títulos
-            else if (situacao === "previa" || situacao === "faturada") location.reload();
+            // Prévia, faturamento ou estorno: recarrega para mostrar a nova situação, o movimento e os títulos
+            else if (["previa", "faturada", "estornada", "estorno_item"].includes(situacao)) location.reload();
         },
     });
     ligarAcoesOrdem();
