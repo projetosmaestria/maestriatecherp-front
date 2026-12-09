@@ -326,7 +326,7 @@ export async function transmitirLote(ids, aoTerminar) {
             desenhar();
             break;
         }
-        resultados.push({ id, ok: r.ok && !dados.erro, mensagem: escapar(r.ok ? (dados.mensagem || "") : (r.mensagem || "Falha na comunicação.")) });
+        resultados.push({ id, ok: r.ok && !dados.erro, mensagem: escapar(r.ok ? (dados.mensagem || (dados.situacao === "A" ? `Autorizada${dados.numero ? " (nº " + dados.numero + ")" : ""}` : "")) : (r.mensagem || "Falha na comunicação.")) });
         desenhar();
     }
     if (aoTerminar) aoTerminar();

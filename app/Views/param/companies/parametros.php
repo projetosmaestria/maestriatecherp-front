@@ -54,6 +54,11 @@
                                     <i class="fas fa-store mr-1"></i> Loja de integrações
                                 </a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link" id="tab-sysnf-tab" data-toggle="pill" href="#tab-sysnf" role="tab" aria-controls="tab-sysnf" aria-selected="false">
+                                    <i class="fas fa-file-invoice mr-1"></i> Documentos fiscais (SysNF)
+                                </a>
+                            </li>
                             <?php // Abas dos módulos contratados à parte (saxweb-modulos), só com a licença da empresa
                             foreach (modulos_recurso('parametros_empresa') as $nomeModulo => $abaModulo): ?>
                                 <li class="nav-item">
@@ -126,6 +131,112 @@
                                         <div class="d-flex flex-wrap" style="gap:.5rem">
                                             <a <?= bloqueio_permissao('1013.01') ?> href="<?= base_url('param/integracoes/loja/' . $id) ?>" class="btn btn-primary"><i class="fas fa-store mr-1"></i> Abrir a loja</a>
                                             <a <?= \App\Controllers\Param\Integracoes::bloqueioAlguma(['1014.01', '315.01']) ?> href="<?= base_url('param/integracoes/conciliadora/' . $id) ?>" class="btn btn-outline-primary"><i class="fas fa-credit-card mr-1"></i> Conciliadora (cartões)</a>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- ABA: DOCUMENTOS FISCAIS (SysNF): NFS-e, NFC-e e NF-e. Grava na hora, com os próprios botões (public/dist/js/param/companies/sysnf.js) -->
+                                <div class="tab-pane fade" id="tab-sysnf" role="tabpanel" aria-labelledby="tab-sysnf-tab">
+                                    <p class="ajuda mt-0">
+                                        Emissão de <b>NFS-e, NFC-e e NF-e</b> pelo SysNF (<span id="sysnf_url_ajuda">sysnf.com.br</span>). Esta aba <b>grava na hora</b>, com os botões de cada bloco (o botão "Salvar Parâmetros" do rodapé não vale aqui).
+                                        Só o <b>supervisor</b> configura: os tokens e o certificado digital nunca voltam para a tela, que mostra apenas se estão cadastrados.
+                                    </p>
+
+                                    <!-- Conexão -->
+                                    <div class="card card-outline card-secondary shadow-none border mb-4">
+                                        <div class="card-header py-2 bg-light">
+                                            <h6 class="font-weight-bold text-dark mb-0"><i class="fas fa-plug mr-1 text-primary"></i> Conexão com o SysNF</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="form-row">
+                                                <div class="form-group col-md-6">
+                                                    <label for="sysnf_url">Endereço do SysNF</label>
+                                                    <input type="url" class="form-control" id="sysnf_url" placeholder="https://sysnf.com.br" autocomplete="off" maxlength="255">
+                                                    <small class="ajuda d-block">Em branco, a empresa <b>não emite</b> pelo SysNF.</small>
+                                                </div>
+                                                <div class="form-group col-md-6">
+                                                    <label>Documentos que a empresa emite pelo SysNF</label>
+                                                    <div class="d-flex flex-wrap" style="gap:1rem">
+                                                        <div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input sysnf-tipo" id="sysnf_tipo_nfse" value="nfse"><label class="custom-control-label" for="sysnf_tipo_nfse">NFS-e (serviços)</label></div>
+                                                        <div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input sysnf-tipo" id="sysnf_tipo_nfce" value="nfce"><label class="custom-control-label" for="sysnf_tipo_nfce">NFC-e (consumidor)</label></div>
+                                                        <div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input sysnf-tipo" id="sysnf_tipo_nfe" value="nfe"><label class="custom-control-label" for="sysnf_tipo_nfe">NF-e (produtos)</label></div>
+                                                    </div>
+                                                    <small class="ajuda d-block">Só os marcados podem ser emitidos pelo Maestria ERP.</small>
+                                                </div>
+                                            </div>
+                                            <div class="form-row">
+                                                <div class="form-group col-md-6">
+                                                    <label>Token da aplicação <span id="sysnf_token_estado"></span></label>
+                                                    <small class="ajuda d-block">É da aplicação, não da empresa: fica no <code>.env</code> do servidor da API (<code>SYSNF_TOKEN</code>) e não é cadastrado aqui. Se aparecer "não configurado", peça a quem cuida do servidor.</small>
+                                                </div>
+                                                <div class="form-group col-md-6">
+                                                    <label for="sysnf_token_emitente">Token do emitente <span id="sysnf_token_emitente_estado"></span></label>
+                                                    <div class="input-group">
+                                                        <input type="password" class="form-control" id="sysnf_token_emitente" placeholder="Gerado ao cadastrar o certificado" autocomplete="new-password" maxlength="255">
+                                                        <div class="input-group-append"><button type="button" class="btn btn-outline-danger" id="btn_sysnf_remover_token_emitente" title="Apagar o token do emitente"><i class="fas fa-trash-alt"></i></button></div>
+                                                    </div>
+                                                    <small class="ajuda d-block">Um só para NFS-e, NFC-e e NF-e. Normalmente é gravado sozinho no cadastro do emitente (abaixo).</small>
+                                                </div>
+                                            </div>
+                                            <div class="text-right">
+                                                <button type="button" class="btn btn-primary" id="btn_sysnf_salvar"><i class="fas fa-save mr-1"></i> Salvar conexão</button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Emitente -->
+                                    <div class="card card-outline card-secondary shadow-none border mb-4">
+                                        <div class="card-header py-2 bg-light d-flex flex-wrap align-items-center justify-content-between" style="gap:.5rem">
+                                            <h6 class="font-weight-bold text-dark mb-0"><i class="fas fa-certificate mr-1 text-primary"></i> Emitente e certificado digital (A1)</h6>
+                                            <button type="button" class="btn btn-sm btn-outline-secondary" id="btn_sysnf_situacao"><i class="fas fa-sync-alt mr-1"></i> Consultar situação no SysNF</button>
+                                        </div>
+                                        <div class="card-body">
+                                            <div id="sysnf_situacao" class="small mb-3 d-none"></div>
+                                            <p class="ajuda mt-0">
+                                                Cadastra a empresa como emitente no SysNF com os dados do cadastro da empresa (CNPJ, inscrição, endereço, regime) e envia o certificado.
+                                                Grave a conexão acima antes. A senha e o arquivo do certificado <b>não ficam guardados</b> no Maestria ERP.
+                                            </p>
+                                            <div class="form-row">
+                                                <div class="form-group col-md-5">
+                                                    <label for="sysnf_certificado" class="obrigatorio">Certificado A1 (.pfx ou .p12)</label>
+                                                    <input type="file" class="form-control-file" id="sysnf_certificado" accept=".pfx,.p12,application/x-pkcs12">
+                                                </div>
+                                                <div class="form-group col-md-3">
+                                                    <label for="sysnf_senha" class="obrigatorio">Senha do certificado</label>
+                                                    <input type="password" class="form-control" id="sysnf_senha" autocomplete="new-password">
+                                                </div>
+                                                <div class="form-group col-md-4">
+                                                    <label for="sysnf_ambiente" class="obrigatorio">Ambiente do emitente no SysNF</label>
+                                                    <select class="form-control" id="sysnf_ambiente">
+                                                        <option value="homologacao" selected>Homologação (testes, sem valor fiscal)</option>
+                                                        <option value="producao">Produção (emite documento fiscal real)</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="form-row">
+                                                <div class="form-group col-md-3">
+                                                    <label for="sysnf_csc_id">CSC da NFC-e: identificador</label>
+                                                    <input type="text" class="form-control" id="sysnf_csc_id" autocomplete="off" maxlength="10" inputmode="numeric">
+                                                </div>
+                                                <div class="form-group col-md-5">
+                                                    <label for="sysnf_csc_token">CSC da NFC-e: código</label>
+                                                    <input type="password" class="form-control" id="sysnf_csc_token" autocomplete="new-password" maxlength="64">
+                                                </div>
+                                                <div class="form-group col-md-4 d-flex align-items-end">
+                                                    <div class="custom-control custom-checkbox mb-2">
+                                                        <input type="checkbox" class="custom-control-input" id="sysnf_trocar_token">
+                                                        <label class="custom-control-label" for="sysnf_trocar_token">Gerar um novo token do emitente</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <small class="ajuda d-block mb-3">
+                                                O CSC (código de segurança do contribuinte) é obrigatório para a NFC-e e vem da SEFAZ do estado; ele fica no SysNF.
+                                                <b>Atenção:</b> o ambiente de emissão no sistema (homologação ou produção) vem dos parâmetros de NF-e e de NFS-e da empresa (campo Ambiente) e precisa ser o mesmo deste cadastro, senão a emissão é recusada.
+                                            </small>
+                                            <div id="sysnf_passos" class="mb-3 d-none"></div>
+                                            <div class="text-right">
+                                                <button type="button" class="btn btn-primary" id="btn_sysnf_emitente"><i class="fas fa-upload mr-1"></i> Cadastrar emitente no SysNF</button>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>

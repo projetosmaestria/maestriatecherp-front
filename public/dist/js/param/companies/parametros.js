@@ -3,6 +3,7 @@ import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { avisoPermissao } from "../../helpers/permissao.js";
 import { criarEditorParametros } from "../../helpers/parametros_catalogo.js";
 import { iniciarWhatsapp, preencherWhatsapp, dadosWhatsapp } from "./whatsapp.js";
+import { iniciarSysnf } from "./sysnf.js";
 
 // Dicionário com as descrições técnicas dos impactos de cada campo parametrizável no sistema Maestria ERP
 const descricoesCampos = {
@@ -102,6 +103,7 @@ const codigoStatus = (s) => parseInt(s.codigo || s.id || s.status_id, 10);
 $(document).ready(function () {
     const empresaId = $("#id_empresa").val();
     iniciarWhatsapp(empresaId);
+    iniciarSysnf(empresaId);
     carregarRegras(empresaId);
 
     carregarStatusSistema().then(() => {
