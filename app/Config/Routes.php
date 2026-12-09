@@ -1497,6 +1497,16 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('lots/view/(:num)', 'Lots::view/$1');
         $routes->get('lots/exportar/(:alpha)', 'Lots::exportar/$1');
         $routes->get('lots/conferencia', 'Lots::conferencia');
+        // Contábil e Escrita > Inventário > Inventários (edit = digitação dos itens; view = consulta dos itens)
+        $routes->get('inventories', 'Inventories::index');
+        $routes->get('inventories/create', 'Inventories::create');
+        $routes->get('inventories/edit/(:num)', 'Inventories::edit/$1');
+        $routes->get('inventories/view/(:num)', 'Inventories::view/$1');
+        $routes->get('inventories/exportar/(:alpha)', 'Inventories::exportar/$1');
+        $routes->get('inventories/itens/exportar/(:alpha)', 'Inventories::itensExportar/$1');
+        // Link da notificação da exportação dos itens em segundo plano (a rota sem "/exportar/...") volta à listagem
+        $routes->get('inventories/itens', 'Inventories::index');
+        $routes->get('inventories/livro/(:num)', 'Inventories::livro/$1');
     });
 
     $routes->group('api', function($routes) {

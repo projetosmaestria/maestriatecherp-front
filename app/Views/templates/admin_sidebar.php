@@ -2480,7 +2480,7 @@
 					['Plano contábil Receita Federal', 'fa-list-ol', 'accounting/referential_plan', '064.01', '\App\Controllers\Accounting\Referential_plan'],
 				]],
 				['Inventário', 'fa-boxes', [
-					['Inventários', 'fa-clipboard-list'],
+					['Inventários', 'fa-clipboard-list', 'accounting/inventories', '096.01', '\App\Controllers\Accounting\Inventories'],
 					['Correção inventário SPED', 'fa-tools'],
 				]],
 				['Contabilidade', 'fa-calculator', [
