@@ -22,6 +22,7 @@ const GRUPOS = [
         ["senha", "fa-key", "Alterar senha", "supervisor"],
         ["permissoes", "fa-user-lock", "Permissões de acesso", "supervisor"],
         ["filiais", "fa-building", "Liberação de filial", "supervisor"],
+        ["impressao", "fa-print", "Configurações de impressão", "supervisor"],
         ["bloquear", "fa-ban", "Bloquear / desbloquear", "supervisor"],
         ["desbloquear-senha", "fa-unlock", "Desbloquear senha incorreta", "supervisor"],
         ["usuario-xkey", "fa-envelope", "Usuário Xkey (login com e-mail)", "usuario-xkey"],
@@ -192,6 +193,7 @@ const AJUDA = {
     contas: "Contas movimento (caixa e bancos) que o colaborador pode usar. A padrão já vem preenchida nos lançamentos.",
     tabelas: "Tabelas de preço que o colaborador pode usar nas vendas. A padrão já vem preenchida.",
     aprovacao: "Vendedores cujos pedidos aguardando aprovação este colaborador recebe para aprovar.",
+    impressao: "Modelos de impressão de vendas, orçamentos e pedidos que o colaborador pode usar no SAX desktop. Sem nenhum marcado, ele não imprime por esses modelos. Supervisores usam todos. No SAX Web, a impressão usa os Modelos de documentos, que têm liberação própria.",
 };
 
 async function lista(c, tipo) {
@@ -211,7 +213,8 @@ async function lista(c, tipo) {
             ${d.padrao ? `<div class="custom-control custom-radio"><input type="radio" name="ac_padrao" class="custom-control-input ac-padrao" id="ac_p_${i.valor}" ${i.padrao ? "checked" : ""}><label class="custom-control-label small" for="ac_p_${i.valor}">Padrão</label></div>` : ""}
             ${ordenavel ? `<div class="btn-group btn-group-sm"><button type="button" class="btn btn-light border ac-subir" title="Subir"><i class="fas fa-arrow-up"></i></button><button type="button" class="btn btn-light border ac-descer" title="Descer"><i class="fas fa-arrow-down"></i></button></div>` : ""}
         </li>`;
-    const orfaos = d.orfaos && d.orfaos.length ? `<div class="alert alert-warning small mb-2">Este colaborador também está liberado para empresa(s) que não existem mais no cadastro (código ${d.orfaos.join(", ")}). Elas não aparecem na lista e são mantidas.</div>` : "";
+    const ORFAOS = { filiais: "empresa(s)", impressao: "configuração(ões) de impressão" };
+    const orfaos = d.orfaos && d.orfaos.length ? `<div class="alert alert-warning small mb-2">Este colaborador também está liberado para ${ORFAOS[tipo] || "item(ns)"} que não existem mais no cadastro (código ${d.orfaos.join(", ")}). Não aparecem na lista e são mantidos.</div>` : "";
     const busca = itens.length > 12 ? '<input type="search" class="form-control mb-2 ac-busca" placeholder="Filtrar a lista" autocomplete="off">' : "";
     $m.find(".modal-body").html(`<p class="ajuda mb-2">${AJUDA[tipo] || ""}</p>${orfaos}${busca}<ul class="list-group ac-lista">${itens.map(linha).join("")}</ul>`);
     $m.find(".modal-footer").prepend('<button type="button" class="btn btn-primary ac-gravar"><i class="fas fa-save mr-1"></i>Gravar</button>');
@@ -397,7 +400,7 @@ export function ligarAcoesColaborador({ aoAlterar } = {}) {
             case "acessar-como": acessarComo(c); break;
             case "senha": alterarSenha(c); break;
             case "permissoes": location.href = `${base()}/general/collaborators/permissions/${encodeURIComponent(c.codigo)}`; break;
-            case "filiais": case "setores": case "contas": case "tabelas": case "aprovacao": lista(c, acao); break;
+            case "filiais": case "setores": case "contas": case "tabelas": case "aprovacao": case "impressao": lista(c, acao); break;
             case "bloquear": bloquear(c, aoAlterar); break;
             case "desbloquear-senha": desbloquearSenha(c, aoAlterar); break;
             case "usuario-xkey": usuarioXkey(c, aoAlterar); break;
