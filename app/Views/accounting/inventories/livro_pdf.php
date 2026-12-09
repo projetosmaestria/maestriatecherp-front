@@ -18,12 +18,21 @@ $porExtenso = function ($iso) use ($meses) {
     return (int) $m[3] . ' de ' . $meses[(int) $m[2]] . ' de ' . $m[1];
 };
 $moeda = fn($v) => number_format((float) $v, 2, ',', '.');
-// Quantidade e custo sem os zeros à direita (quantidade até 7 casas; custo com 2 a 5 casas, como o custo corrigido)
-$quantidade = function ($v) {
+// Quantidade e custo com as casas decimais da empresa (Casas decimais da quantidade / do valor unitário), como o
+// RelInventario do desktop (FormatoDec); sem elas na resposta, sem os zeros à direita (quantidade até 7 casas, custo 2 a 5)
+$casasQtde = isset($empresa->casas_qtde) ? max(0, min(7, (int) $empresa->casas_qtde)) : null;
+$casasUnit = isset($empresa->casas_unit) ? max(0, min(7, (int) $empresa->casas_unit)) : null;
+$quantidade = function ($v) use ($casasQtde) {
+    if ($casasQtde !== null) {
+        return number_format((float) $v, $casasQtde, ',', '.');
+    }
     $t = number_format((float) $v, 7, ',', '.');
     return rtrim(rtrim($t, '0'), ',');
 };
-$custo = function ($v) {
+$custo = function ($v) use ($casasUnit) {
+    if ($casasUnit !== null) {
+        return number_format((float) $v, $casasUnit, ',', '.');
+    }
     $t = number_format((float) $v, 5, ',', '.');
     [$inteiro, $decimais] = explode(',', $t);
     return $inteiro . ',' . str_pad(rtrim($decimais, '0'), 2, '0');
