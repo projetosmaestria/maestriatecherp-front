@@ -273,6 +273,8 @@ async function enderecos(p) {
     try { lista = await consultar(`/vinculo_prod_enderecamento?produto_id=${encodeURIComponent(p.codigo)}`); } catch (r) { return falhou($m, r); }
     lista = Array.isArray(lista) ? lista : [];
     const q = (v) => qtd(v, 4);
+    // Empresa (filial) do endereço: "1 – MATRIZ MGA"; sem filial gravada, "—"
+    const empresa = (e) => e.id_filial ? [e.id_filial, e.filial_nome].filter(Boolean).join(" – ") : "—";
     const linhas = lista.map((v) => {
         const e = v.enderecamento || {};
         return `<tr${v.principal === "S" ? ' class="table-primary"' : ""}>
@@ -280,13 +282,14 @@ async function enderecos(p) {
                 ${v.principal === "S" ? ' <span class="badge badge-primary" title="Endereço principal: o mostrado na separação de pedidos e gravado como local do produto no setor de estoque">Principal</span>' : ""}
                 ${e.ativo === false ? ' <span class="badge badge-secondary">Inativo</span>' : ""}
                 <div class="grid-subtitulo">${escapar([e.area_descricao, e.setor_descricao].filter(Boolean).join(" / "))}</div></td>
+            <td>${escapar(empresa(e))}</td>
             <td class="text-right grid-numero">${q(v.qtd_minima)}</td>
             <td class="text-right grid-numero">${q(v.qtd_maxima)}</td>
         </tr>`;
     });
     $m.find(".modal-body").html(`
         <div class="tela-resumo mb-2">${lista.length.toLocaleString("pt-BR")} endereço${lista.length === 1 ? "" : "s"}</div>
-        ${tabela([["Endereço"], ["Mínimo", 1], ["Máximo", 1]], linhas, "O produto não está em nenhum endereço das empresas liberadas para você.")}
+        ${tabela([["Endereço"], ["Empresa"], ["Mínimo", 1], ["Máximo", 1]], linhas, "O produto não está em nenhum endereço das empresas liberadas para você.")}
         <p class="ajuda mt-2 mb-0">Mínimo e máximo na unidade base do produto. O principal é o endereço mostrado na separação de pedidos e gravado como local do produto no setor de estoque (sem principal, vale o primeiro pelo nome); para vincular o produto ou trocar o principal, abra o endereço em Compras &gt; Estoque &gt; Endereços.</p>`);
 }
 
