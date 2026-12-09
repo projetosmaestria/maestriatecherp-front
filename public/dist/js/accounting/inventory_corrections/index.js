@@ -20,6 +20,19 @@ let filtroAvancado = null;
 
 const dataBr = (iso) => iso.split("-").reverse().join("/");
 
+const escaparTexto = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+/** Lançamentos usados no bloco K (409 da API): nenhum dos selecionados foi removido. */
+function avisarBloqueados(bloqueados, mensagem, selecionados) {
+    const itens = bloqueados.map((b) => b.nome || `Lançamento ${b.codigo}`);
+    const html = (itens.length
+        ? `<p class="text-left mb-1"><b>${selecionados > 1 ? "Nenhum dos selecionados foi removido. " : ""}${itens.length > 1 ? "Já foram usados no bloco K do SPED:" : "Já foi usado no bloco K do SPED:"}</b></p>`
+            + `<ul class="text-left small mb-2">${itens.map((i) => `<li>${escaparTexto(i)}</li>`).join("")}</ul>`
+        : `<p>${escaparTexto(mensagem)}</p>`)
+        + '<p class="text-left small mb-0">Lançamento usado no bloco K de um SPED gerado não pode ser alterado nem removido: desmarque-o e remova os demais.</p>';
+    return Swal.fire({ icon: "warning", title: "Não foi possível remover", html, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
+}
+
 // Filtros rápidos da barra (sem o avançado)
 function lerFiltrosRapidos() {
     const filtros = { texto: $("#filtro_texto").val().trim() };
@@ -163,6 +176,10 @@ $(async function () {
         // Tudo ou nada: a API devolve o motivo (403 com o caminho da permissão, 409 com os já usados no bloco K)
         const resultado = await api_requisicao("DELETE", "/contabil_correcao_inventario/" + codigos);
         if (!resultado.ok) {
+            if (resultado.status === 409) {
+                avisarBloqueados((resultado.dados && resultado.dados.bloqueados) || [], resultado.mensagem, codigos.split(",").length);
+                return;
+            }
             avisarErroApi(resultado, "Não foi possível remover");
             return;
         }
