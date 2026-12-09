@@ -470,6 +470,13 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('order_lots/view/(:num)', 'Order_lots::view/$1');
         $routes->get('order_lots/imprimir/(:num)', 'Order_lots::imprimir/$1');
         $routes->get('order_lots/exportar/(:alpha)', 'Order_lots::exportar/$1');
+        // Vendas > Ordem de faturamento (TForm_OrdensFatur do desktop)
+        $routes->get('billing_orders', 'Billing_orders::index');
+        $routes->get('billing_orders/create', 'Billing_orders::create');
+        $routes->get('billing_orders/edit/(:segment)', 'Billing_orders::edit/$1');
+        $routes->get('billing_orders/view/(:segment)', 'Billing_orders::view/$1');
+        $routes->get('billing_orders/imprimir/(:segment)', 'Billing_orders::imprimir/$1');
+        $routes->get('billing_orders/exportar/(:alpha)', 'Billing_orders::exportar/$1');
         // Vendas > Impressão de pedidos em lote (Tfrm_impressaoPedidoLote do desktop)
         $routes->get('order_batch_print', 'Order_batch_print::index');
         $routes->post('order_batch_print/imprimir', 'Order_batch_print::imprimir');

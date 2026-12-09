@@ -654,6 +654,7 @@
 				"\App\Controllers\General\Pending_separation",
 				"\App\Controllers\General\Order_control",
 				"\App\Controllers\General\Order_lots",
+				"\App\Controllers\General\Billing_orders",
 				"\App\Controllers\General\Order_batch_print",
 				"\App\Controllers\General\Billing_batch_print",
 				"\App\Controllers\General\Batch_export",
@@ -719,6 +720,12 @@
 						<a <?= bloqueio_permissao('331.01') ?> href="<?= base_url('general/order_lots') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Order_lots") ? 'active' : '' ?>">
 							<i class="fas fa-layer-group nav-icon"></i>
 							<p>Formar lote</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('330.01') ?> href="<?= base_url('general/billing_orders') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Billing_orders") ? 'active' : '' ?>">
+							<i class="fas fa-file-invoice-dollar nav-icon"></i>
+							<p>Ordem de faturamento</p>
 						</a>
 					</li>
 					<li class="nav-item">
