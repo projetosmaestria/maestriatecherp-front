@@ -66,8 +66,9 @@ export function itemProjeto(r) {
 }
 
 /**
- * Busca de projeto. Com filtros: true (Painel do projeto), botões "Todos / Meus projetos" (responsável ou interessado,
- * a regra da carteira) e "Ativos / Incluir inativos".
+ * Busca de projeto. Com filtros: true (Painel do projeto, Cronograma), botões "Todos / Meus projetos" (responsável ou
+ * interessado, a regra da carteira), "Ativos / Incluir inativos" e "Projetos / Modelos" (os modelos de projeto ficam
+ * fora da busca normal; a API ignora o filtro nas bases sem os modelos).
  */
 export const configBuscaProjeto = ({ titulo = "Projeto", filtros = false } = {}) => ({
     titulo,
@@ -80,6 +81,7 @@ export const configBuscaProjeto = ({ titulo = "Projeto", filtros = false } = {})
         filtros: [
             { nome: "meus", rotulo: "Projetos", padrao: "", opcoes: [{ valor: "", texto: "Todos" }, { valor: "1", texto: "Meus projetos" }] },
             { nome: "ativo", rotulo: "Situação", padrao: "S", opcoes: [{ valor: "S", texto: "Ativos" }, { valor: "todos", texto: "Incluir inativos" }] },
+            { nome: "modelo", rotulo: "Tipo", padrao: "", opcoes: [{ valor: "", texto: "Projetos" }, { valor: "S", texto: "Modelos" }] },
         ],
     } : {}),
 });

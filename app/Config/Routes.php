@@ -915,6 +915,16 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('travel_expenses/edit/(:num)', 'Travel_expenses::edit/$1');
         $routes->get('travel_expenses/view/(:num)', 'Travel_expenses::view/$1');
         $routes->get('travel_expenses/exportar/(:alpha)', 'Travel_expenses::exportar/$1');
+        $routes->get('payroll_systems', 'Payroll_systems::index');
+        $routes->get('payroll_systems/create', 'Payroll_systems::create');
+        $routes->get('payroll_systems/edit/(:num)', 'Payroll_systems::edit/$1');
+        $routes->get('payroll_systems/view/(:num)', 'Payroll_systems::view/$1');
+        $routes->get('payroll_systems/exportar/(:alpha)', 'Payroll_systems::exportar/$1');
+        $routes->get('payroll_items', 'Payroll_items::index');
+        $routes->get('payroll_items/create', 'Payroll_items::create');
+        $routes->get('payroll_items/edit/(:num)', 'Payroll_items::edit/$1');
+        $routes->get('payroll_items/view/(:num)', 'Payroll_items::view/$1');
+        $routes->get('payroll_items/exportar/(:alpha)', 'Payroll_items::exportar/$1');
 
         // Financeiro > Pagamentos > Solicitação de viagem
         $routes->get('travel_requests', 'Travel_requests::index');
@@ -1248,6 +1258,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('project_panel', 'ProjectPanel::index');
         // Exportação do painel: relatório do projeto em PDF e planilha XLSX (1023.05; substitui o Relatório de projetos do desktop)
         $routes->get('project_panel/exportar/(:alpha)', 'ProjectPanel::exportar/$1');
+        // Portal do cliente (etapa 7a): gerar/código novo (cifra o código com o CNPJ e monta a URL), WhatsApp e e-mail (1023.08)
+        $routes->post('project_panel/portal/(:num)', 'ProjectPanel::portal/$1');
 
         // Projetos (1023) e Atividades (1033) no menu do módulo Projetos (7): os mesmos controllers do Financeiro
         $routes->get('projects', '\App\Controllers\Financial\Projects::index');
@@ -1268,6 +1280,27 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('tasks/edit/(:num)', 'Tasks::edit/$1');
         $routes->get('tasks/view/(:num)', 'Tasks::view/$1');
         $routes->get('tasks/exportar/(:alpha)', 'Tasks::exportar/$1');
+
+        // Projetos > Horas (1046 e 1047): apontamentos, minhas horas (semana e cronômetro), custo/hora e capacidade da equipe
+        $routes->get('timesheet', 'Timesheet::index');
+        $routes->get('timesheet/week', 'Timesheet::semana');
+        $routes->get('timesheet/exportar/(:alpha)', 'Timesheet::exportar/$1');
+        $routes->get('hourly_cost', 'HourlyCost::index');
+        $routes->get('hourly_cost/create', 'HourlyCost::create');
+        $routes->get('hourly_cost/edit/(:num)', 'HourlyCost::edit/$1');
+        $routes->get('hourly_cost/view/(:num)', 'HourlyCost::view/$1');
+        $routes->get('hourly_cost/exportar/(:alpha)', 'HourlyCost::exportar/$1');
+        $routes->get('capacity', 'Capacity::index');
+        $routes->get('capacity/create', 'Capacity::create');
+        $routes->get('capacity/edit/(:num)', 'Capacity::edit/$1');
+        $routes->get('capacity/view/(:num)', 'Capacity::view/$1');
+        $routes->get('capacity/exportar/(:alpha)', 'Capacity::exportar/$1');
+        // Projetos > Horas > Carga de trabalho (pessoa × semana, todos os projetos; 1047.01)
+        $routes->get('workload', 'Workload::index');
+        $routes->get('workload/exportar/(:alpha)', 'Workload::exportar/$1');
+        // Projetos > Tarefas > Cronograma (Gantt por tarefas e por equipe; 1045, linha de base 1023.07)
+        $routes->get('schedule', 'Schedule::index');
+        $routes->get('schedule/exportar/(:alpha)', 'Schedule::exportar/$1');
     });
 
     $routes->group('crm', ["namespace" => "App\Controllers\Crm"], function($routes) {
@@ -1449,6 +1482,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('accounting_plan/edit/(:num)', 'Accounting_plan::edit/$1');
         $routes->get('accounting_plan/view/(:num)', 'Accounting_plan::view/$1');
         $routes->get('accounting_plan/exportar/(:alpha)', 'Accounting_plan::exportar/$1');
+        // Contábil e Escrita > Cadastros > Plano contábil Receita Federal (só consulta)
+        $routes->get('referential_plan', 'Referential_plan::index');
+        $routes->get('referential_plan/exportar/(:alpha)', 'Referential_plan::exportar/$1');
         $routes->get('competences', 'Competences::index');
         $routes->get('competences/create', 'Competences::create');
         $routes->get('competences/edit/(:num)', 'Competences::edit/$1');
@@ -1518,6 +1554,16 @@ $routes->post('cotacao/anexo', 'CotacaoFornecedor::anexo');
 $routes->post('cotacao/anexo_enviar', 'CotacaoFornecedor::anexoEnviar');
 $routes->post('cotacao/anexo_excluir', 'CotacaoFornecedor::anexoExcluir');
 $routes->get('cotacao/(:segment)', 'CotacaoFornecedor::index/$1');
+
+// Portal do cliente do projeto, SEM login (código opaco do link; ver App\Controllers\PortalCliente). Fora dos grupos
+// auth/modulo e nas exceções deles em app/Config/Filters.php. Gravações só por POST com JSON.
+$routes->post('portal/dados', 'PortalCliente::dados');
+$routes->post('portal/arquivo', 'PortalCliente::arquivo');
+$routes->post('portal/arquivo_parte', 'PortalCliente::arquivoParte');
+$routes->post('portal/comentar', 'PortalCliente::comentar');
+$routes->post('portal/aprovar', 'PortalCliente::aprovar');
+$routes->post('portal/ajuste', 'PortalCliente::ajuste');
+$routes->get('portal/(:segment)', 'PortalCliente::index/$1');
 
 // Módulos contratados à parte instalados ao lado do front (App\Libraries\ModulosInstalados): os arquivos estáticos de cada
 // um (JS e CSS da pasta web/public, com login e licença) e as rotas que cada módulo registra, com os filtros auth e modulo.

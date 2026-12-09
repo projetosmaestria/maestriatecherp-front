@@ -44,7 +44,9 @@ $numero = function (string $campo, string $rotulo, string $placeholder) use ($bl
 <div class="content tela" data-modo="<?= esc($method, 'attr') ?>"
     <?= bloqueio_permissao('1045.03', 'data-aviso-alterar') ?>
     <?= bloqueio_permissao('1045.02', 'data-aviso-novo') ?>
-    <?= bloqueio_permissao('1023.01', 'data-aviso-projeto') ?>>
+    <?= bloqueio_permissao('1023.01', 'data-aviso-projeto') ?>
+    <?= bloqueio_permissao('1046.01', 'data-aviso-proprias') ?>
+    <?= bloqueio_permissao('1046.04', 'data-aviso-custo') ?>>
     <div class="container-fluid">
         <form id="form-cadastro" novalidate onsubmit="return false" data-pai="<?= esc($pai ?? '') ?>" data-projeto="<?= esc($projeto ?? '') ?>">
             <?php if ($method == 'view' || $method == 'edit'): ?>
@@ -176,6 +178,34 @@ $numero = function (string $campo, string $rotulo, string $placeholder) use ($bl
                 </div>
             </div>
 
+            <?php // Portal do cliente (etapa 7a): o que o cliente vê pelo link do Painel do projeto e o pedido de aprovação ?>
+            <div class="card" id="card_portal_cliente">
+                <div class="card-header"><h2 class="card-title">Portal do cliente</h2></div>
+                <div class="card-body pb-1">
+                    <div class="row">
+                        <div class="col-12 col-md-6">
+                            <div class="form-group">
+                                <div class="custom-control custom-switch">
+                                    <input type="checkbox" class="custom-control-input" id="visivel_cliente" name="visivel_cliente" <?= $bloqueio ?>>
+                                    <label class="custom-control-label" for="visivel_cliente">Visível ao cliente</label>
+                                </div>
+                                <div class="ajuda">A tarefa aparece no portal do cliente (título, situação, datas e andamento; a descrição, as horas e os valores nunca aparecem).</div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6" id="grupo_pede_aprovacao">
+                            <div class="form-group">
+                                <div class="custom-control custom-switch">
+                                    <input type="checkbox" class="custom-control-input" id="pede_aprovacao" name="pede_aprovacao" <?= $bloqueio ?>>
+                                    <label class="custom-control-label" for="pede_aprovacao">Pede aprovação do cliente</label>
+                                </div>
+                                <div class="ajuda">Quando a tarefa estiver "Em revisão", o cliente aprova ou pede ajuste pelo portal (o pedido de ajuste volta a tarefa para "Em andamento"). Exige "Visível ao cliente".</div>
+                                <div class="small mt-1" id="situacao_aprovacao"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div class="card">
                 <div class="card-header"><h2 class="card-title">Dependências</h2></div>
                 <div class="card-body pb-1">
@@ -217,6 +247,10 @@ $numero = function (string $campo, string $rotulo, string $placeholder) use ($bl
                                 <button type="button" class="btn btn-outline-secondary btn-sm d-md-none" id="lt_foto"><i class="fas fa-camera mr-1"></i>Tirar foto</button>
                                 <input type="file" id="lt_arquivo" class="d-none" multiple>
                                 <input type="file" id="lt_camera" class="d-none" accept="image/*" capture="environment">
+                                <div class="custom-control custom-checkbox lt-visivel-cliente" title="O comentário e os arquivos dele aparecem no portal do cliente (exige a tarefa visível ao cliente)">
+                                    <input type="checkbox" class="custom-control-input" id="lt_visivel_cliente">
+                                    <label class="custom-control-label small" for="lt_visivel_cliente">Visível ao cliente</label>
+                                </div>
                                 <span class="ajuda d-none d-md-inline mr-auto">**negrito**, _itálico_, "- " para lista · arraste ou cole imagens · Ctrl+Enter envia</span>
                                 <button type="button" class="btn btn-primary btn-sm ml-auto" id="lt_enviar"><i class="fas fa-paper-plane mr-1"></i>Comentar</button>
                             </div>
@@ -239,6 +273,24 @@ $numero = function (string $campo, string $rotulo, string $placeholder) use ($bl
                             <div class="card-body">
                                 <div id="lista_subtarefas"></div>
                                 <a <?= bloqueio_permissao('1045.02') ?> href="<?= base_url('project/tasks/create?pai=' . (int) ($id ?? 0)) ?>" class="btn btn-sm btn-outline-secondary mt-2" id="btnNovaSubtarefa"><i class="fas fa-level-down-alt mr-1"></i> Nova subtarefa</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <a data-toggle="collapse" href="#secao_horas" role="button" aria-expanded="false" aria-controls="secao_horas">
+                                <span>Horas <small class="text-muted" id="resumo_horas"></small></span>
+                                <i class="fas fa-angle-down"></i>
+                            </a>
+                        </div>
+                        <div id="secao_horas" class="collapse">
+                            <div class="card-body">
+                                <div id="horas_totais" class="horas-totais horas-totais-tarefa"></div>
+                                <div id="lista_horas"><span class="text-muted">Carregando…</span></div>
+                                <div class="d-flex flex-wrap mt-2" style="gap:.5rem">
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" id="btnLancarHorasTarefa"><i class="fas fa-plus mr-1"></i> Lançar horas</button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" id="btnCronometroTarefa"><i class="fas fa-stopwatch mr-1"></i> Iniciar cronômetro</button>
+                                </div>
                             </div>
                         </div>
                     </div>

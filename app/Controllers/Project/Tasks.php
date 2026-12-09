@@ -79,7 +79,15 @@ class Tasks extends BaseController
             '/plugins/select2/js/select2.full.min.js',
             '/plugins/select2/js/i18n/pt-BR.js'
         );
-        $this->scripts_m[] = '/dist/js/project/tasks/index.js';
+        // Visões Quadro (Kanban) e Calendário: fullcalendar, a tabela da prévia de prazos do cronograma (gantt.css)
+        // e o visual do quadro (projeto_quadro.css)
+        $versao = fn($arquivo) => $arquivo . '?' . @filemtime(FCPATH . ltrim($arquivo, '/'));
+        $this->styles[] = '/plugins/fullcalendar/main.min.css';
+        $this->styles[] = $versao('/dist/css/gantt.css');
+        $this->styles[] = $versao('/dist/css/projeto_quadro.css');
+        $this->scripts[] = '/plugins/fullcalendar/main.min.js';
+        $this->scripts[] = '/plugins/fullcalendar/locales/pt-br.js';
+        $this->scripts_m[] = $versao('/dist/js/project/tasks/index.js');
         $this->context['pagetitle'] = $minhas ? 'Minhas tarefas' : 'Tarefas dos projetos';
         $this->context['minhas'] = $minhas;
         $this->context['pode_excluir'] = has_permission(self::PERMISSAO_EXCLUIR);
@@ -136,6 +144,7 @@ class Tasks extends BaseController
         $this->context['situacoes'] = self::SITUACOES;
         $this->context['prioridades'] = self::PRIORIDADES;
         $this->styles[] = '/dist/css/projeto_linha_tempo.css?' . @filemtime(FCPATH . 'dist/css/projeto_linha_tempo.css');
+        $this->styles[] = '/dist/css/projeto_horas.css?' . @filemtime(FCPATH . 'dist/css/projeto_horas.css');
         return $this->tela('project/tasks/form');
     }
 
@@ -243,6 +252,7 @@ class Tasks extends BaseController
                 'prioridade' => fn($c) => [['Prioridade', $prioridadeTexto, false]],
                 'prazo' => fn($c) => [['Prazo', fn($r) => self::data($r->fim_previsto ?? null), false]],
                 'percentual' => fn($c) => [['Concluído (%)', fn($r) => $numero($r->percentual ?? null), true]],
+                'horas_apontadas' => fn($c) => [['Horas apontadas', fn($r) => $numero($r->col_horas_apontadas ?? null), true]],
             ]);
             if ($linhas) {
                 return $formato === 'csv'

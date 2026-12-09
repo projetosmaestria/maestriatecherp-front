@@ -1582,6 +1582,8 @@
 				"\App\Controllers\Financial\Approval_levels",
 				"\App\Controllers\Financial\Financial_indexes",
 				"\App\Controllers\Financial\Travel_expenses",
+				"\App\Controllers\Financial\Payroll_systems",
+				"\App\Controllers\Financial\Payroll_items",
 				"\App\Controllers\Financial\Holidays",
 				"\App\Controllers\Financial\Scrap_quotes",
 				"\App\Controllers\Financial\Card_brands"
@@ -1684,6 +1686,18 @@
 						<a href="<?= base_url('financial/travel_expenses') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Travel_expenses") ? 'active' : '' ?>">
 							<i class="fas fa-suitcase-rolling nav-icon"></i>
 							<p>Despesas de viagem</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="<?= base_url('financial/payroll_systems') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payroll_systems") ? 'active' : '' ?>">
+							<i class="fas fa-file-invoice-dollar nav-icon"></i>
+							<p>Sistemas de folha</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('139.01') ?> href="<?= base_url('financial/payroll_items') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payroll_items") ? 'active' : '' ?>">
+							<i class="fas fa-list-ol nav-icon"></i>
+							<p>Vencimentos/descontos</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -2302,8 +2316,8 @@
 				</a>
 			</li>
 
-			<!-- Tarefas (1045): minhas e as dos projetos de que participo -->
-			<?php $menu_open = $controller == "\App\Controllers\Project\Tasks"; ?>
+			<!-- Tarefas (1045): minhas, as dos projetos de que participo e o cronograma (Gantt) do projeto -->
+			<?php $menu_open = in_array($controller, ["\App\Controllers\Project\Tasks", "\App\Controllers\Project\Schedule"]); ?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-tasks"></i>
@@ -2320,9 +2334,59 @@
 						</a>
 					</li>
 					<li class="nav-item">
-						<a <?= bloqueio_permissao('1045.01') ?> href="<?= base_url('project/tasks') ?>" class="nav-link <?= $menu_open && service('router')->methodName() != 'minhas' ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('1045.01') ?> href="<?= base_url('project/tasks') ?>" class="nav-link <?= $controller == "\App\Controllers\Project\Tasks" && service('router')->methodName() != 'minhas' ? 'active' : '' ?>">
 							<i class="fas fa-stream nav-icon"></i>
 							<p>Tarefas dos projetos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1045.01') ?> href="<?= base_url('project/schedule') ?>" class="nav-link <?= $controller == "\App\Controllers\Project\Schedule" ? 'active' : '' ?>">
+							<i class="fas fa-project-diagram nav-icon"></i>
+							<p>Cronograma</p>
+						</a>
+					</li>
+				</ul>
+			</li>
+
+			<!-- Horas (1046 e 1047): apontamentos, minhas horas, custo/hora, capacidade e carga de trabalho da equipe -->
+			<?php $menu_open = in_array($controller, ["\App\Controllers\Project\Timesheet", "\App\Controllers\Project\HourlyCost", "\App\Controllers\Project\Capacity", "\App\Controllers\Project\Workload"]); ?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-stopwatch"></i>
+					<p>
+						Horas
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1046.01') ?> href="<?= base_url('project/timesheet/week') ?>" class="nav-link <?= $controller == "\App\Controllers\Project\Timesheet" && service('router')->methodName() == 'semana' ? 'active' : '' ?>">
+							<i class="fas fa-calendar-week nav-icon"></i>
+							<p>Minhas horas</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= has_permission('1046.01') || has_permission('1046.02') || has_permission('1046.03') || has_permission('1046.04') ? '' : bloqueio_permissao('1046.01') ?> href="<?= base_url('project/timesheet') ?>" class="nav-link <?= $controller == "\App\Controllers\Project\Timesheet" && service('router')->methodName() != 'semana' ? 'active' : '' ?>">
+							<i class="fas fa-list-alt nav-icon"></i>
+							<p>Apontamentos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1047.01') ?> href="<?= base_url('project/hourly_cost') ?>" class="nav-link <?= $controller == "\App\Controllers\Project\HourlyCost" ? 'active' : '' ?>">
+							<i class="fas fa-hand-holding-usd nav-icon"></i>
+							<p>Custo/hora da equipe</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1047.01') ?> href="<?= base_url('project/capacity') ?>" class="nav-link <?= $controller == "\App\Controllers\Project\Capacity" ? 'active' : '' ?>">
+							<i class="fas fa-user-clock nav-icon"></i>
+							<p>Capacidade da equipe</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1047.01') ?> href="<?= base_url('project/workload') ?>" class="nav-link <?= $controller == "\App\Controllers\Project\Workload" ? 'active' : '' ?>">
+							<i class="fas fa-th nav-icon"></i>
+							<p>Carga de trabalho</p>
 						</a>
 					</li>
 				</ul>
@@ -2377,7 +2441,7 @@
 					<li class="nav-item">
 						<a <?= bloqueio_permissao('1023.01') ?> href="<?= base_url('project/projects_summary') ?>" class="nav-link <?= $menu_open ? 'active' : '' ?>">
 							<i class="fas fa-table nav-icon"></i>
-							<p>Resumo dos projetos</p>
+							<p>Resumo dos projetos (portfólio)</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -2413,7 +2477,7 @@
 					['Centros de custo', 'fa-project-diagram', 'financial/costs_center', '146.01', '\App\Controllers\Financial\Costs_center'],
 					['Transações', 'fa-exchange-alt', 'general/transactions', '035.01', '\App\Controllers\General\Transactions'],
 					['Séries', 'fa-hashtag', 'general/series', '037.01', '\App\Controllers\General\Series'],
-					['Plano contábil Receita Federal', 'fa-list-ol'],
+					['Plano contábil Receita Federal', 'fa-list-ol', 'accounting/referential_plan', '064.01', '\App\Controllers\Accounting\Referential_plan'],
 				]],
 				['Inventário', 'fa-boxes', [
 					['Inventários', 'fa-clipboard-list', 'accounting/inventories', '096.01', '\App\Controllers\Accounting\Inventories'],

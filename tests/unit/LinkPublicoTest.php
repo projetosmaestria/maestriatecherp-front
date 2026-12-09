@@ -87,4 +87,21 @@ final class LinkPublicoTest extends CIUnitTestCase
         $this->assertFalse(LinkPublico::conferirTokenFormulario($alterado, $codigo, $agora, $this->chave));
         $this->assertFalse(LinkPublico::conferirTokenFormulario('', $codigo, $agora, $this->chave));
     }
+
+    public function testContextoDoPortalNaoAbreACotacaoENemOContrario(): void
+    {
+        $portal = LinkPublico::cifrar('11222333000181', $this->token, $this->chave, LinkPublico::CONTEXTO_PORTAL);
+        $this->assertSame(LinkPublico::TAMANHO_CODIGO, strlen($portal));
+        $this->assertSame(['cnpj' => '11222333000181', 'token' => $this->token], LinkPublico::decifrar($portal, $this->chave, LinkPublico::CONTEXTO_PORTAL));
+        $this->assertNull(LinkPublico::decifrar($portal, $this->chave));
+        $cotacao = LinkPublico::cifrar('11222333000181', $this->token, $this->chave);
+        $this->assertNull(LinkPublico::decifrar($cotacao, $this->chave, LinkPublico::CONTEXTO_PORTAL));
+        $this->assertNull(LinkPublico::cifrar('', $this->token, $this->chave, 'outro'));
+        $this->assertNull(LinkPublico::decifrar($portal, $this->chave, 'outro'));
+
+        $agora = 1_800_000_000;
+        $form = LinkPublico::tokenFormulario($portal, $agora, $this->chave, LinkPublico::CONTEXTO_PORTAL);
+        $this->assertTrue(LinkPublico::conferirTokenFormulario($form, $portal, $agora, $this->chave, LinkPublico::CONTEXTO_PORTAL));
+        $this->assertFalse(LinkPublico::conferirTokenFormulario($form, $portal, $agora, $this->chave));
+    }
 }

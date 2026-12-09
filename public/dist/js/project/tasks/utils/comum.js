@@ -87,6 +87,7 @@ export function itensMenuTarefa(t) {
     const projeto = [
         ["tarefas-projeto", "fa-stream", "Tarefas deste projeto"],
         ["nova-tarefa-projeto", "fa-plus", "Nova tarefa neste projeto", { permissao: "novo" }],
+        ["cronograma", "fa-project-diagram", "Ver no cronograma (Gantt)"],
         ["painel", "fa-chart-line", "Painel do projeto", { permissao: "projeto" }],
         ["abrir-projeto", "fa-hard-hat", "Abrir o cadastro do projeto", { permissao: "projeto" }],
     ];
@@ -129,6 +130,7 @@ export function ligarMenuTarefa({ buscar, aoMudar }) {
         } else if (acao === "subtarefa") location.href = `${base()}/project/tasks/create?pai=${encodeURIComponent(id)}`;
         else if (acao === "tarefas-projeto") location.href = `${base()}/project/tasks?projeto=${encodeURIComponent(projeto)}`;
         else if (acao === "nova-tarefa-projeto") location.href = `${base()}/project/tasks/create?projeto=${encodeURIComponent(projeto)}`;
+        else if (acao === "cronograma") location.href = `${base()}/project/schedule?projeto=${encodeURIComponent(projeto)}&tarefa=${encodeURIComponent(id)}`;
         else if (acao === "painel") location.href = `${base()}/project/project_panel?projeto=${encodeURIComponent(projeto)}`;
         else if (acao === "abrir-projeto") location.href = `${base()}/project/projects/view/${encodeURIComponent(projeto)}`;
     });

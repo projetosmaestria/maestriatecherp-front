@@ -24,6 +24,14 @@ function colunaAcoes(r) {
 }
 
 const DESENHOS = {
+    // Horas apontadas (tarefa + subtarefas), em vermelho quando passam das previstas
+    horas_apontadas: (r) => {
+        const v = Number(r.col_horas_apontadas) || 0;
+        if (!v) return '<span class="grid-subtitulo">—</span>';
+        const previstas = Number(r.horas_previstas) || 0;
+        const excedeu = previstas > 0 && v > previstas;
+        return `<span class="grid-numero${excedeu ? " text-danger" : ""}"${excedeu ? ` title="Acima das ${horas(previstas)} previstas"` : ""}>${horas(v)}</span>`;
+    },
     // Título com o recuo do nível, ícone de marco e o projeto/atividade abaixo
     tarefa: (r, c, { arvore }) => {
         const nivel = arvore ? Math.max(0, Number(r.nivel) - 1) : 0;
@@ -48,7 +56,7 @@ const DESENHOS = {
     },
 };
 const PRIORIDADE = { tarefa: 1, situacao: 3, fim_previsto: 4, responsavel: 5, percentual: 6, prioridade: 7 };
-const DIREITA = new Set(["moeda", "quantidade", "numero"]);
+const DIREITA = new Set(["moeda", "quantidade", "numero", "horas_apontadas"]);
 
 function desenharCelula(c, r, opcoes) {
     if (c.coluna === "codigo") return `<span class="grid-numero">${escapar(r.id)}</span>`;

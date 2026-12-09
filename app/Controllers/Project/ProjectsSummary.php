@@ -22,7 +22,12 @@ class ProjectsSummary extends BaseController
     // Ações da prévia e do "Mais ações" do projeto (as mesmas da listagem de Projetos), com a permissão da tela de destino
     private const AVISOS_ACOES = [
         'alterar' => '1023.03', 'pagar' => '115.01', 'receber' => '102.01', 'orcamentos' => '017.03', 'pedidos' => '019.03',
-        'ops' => '424.01', 'atividades' => '1033.01', 'nova-atividade' => '1033.02',
+        'ops' => '424.01', 'atividades' => '1033.01', 'nova-atividade' => '1033.02', 'cronograma' => '1045.01',
+    ];
+
+    // Saúde do projeto (gestão de projetos, etapa 6), com o mesmo rótulo da tela
+    private const SAUDE = [
+        'atrasado' => 'Atrasado', 'atencao' => 'Atenção', 'no_prazo' => 'No prazo', 'sem_cronograma' => 'Sem cronograma', 'concluido' => 'Concluído',
     ];
 
     protected $curl;
@@ -52,11 +57,12 @@ class ProjectsSummary extends BaseController
             return $negado;
         }
         return view('project/projects_summary/index', [
-            'pagetitle' => 'Resumo dos projetos',
+            'pagetitle' => 'Resumo dos projetos (portfólio)',
             'controller' => '\App\Controllers\Project\ProjectsSummary',
             'method' => 'index',
             'avisos_acoes' => self::AVISOS_ACOES,
             'styles' => [
+                '/dist/css/projeto_saude.css?' . @filemtime(FCPATH . 'dist/css/projeto_saude.css'),
                 '/plugins/toastr/toastr.min.css',
                 '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css',
                 // Filtro avançado: escolha de campos e valores com busca (select2)
@@ -79,7 +85,7 @@ class ProjectsSummary extends BaseController
 
     /**
      * Exporta o resumo com os mesmos filtros, filtro avançado e ordem da grid (todos os projetos: limit=-1).
-     * GET project/projects_summary/exportar/{csv|xlsx|pdf}?texto=&ativo=&empresa=&status=&responsavel=&meus=
+     * GET project/projects_summary/exportar/{csv|xlsx|pdf}?texto=&ativo=&empresa=&status=&responsavel=&meus=&saude=
      *     &cadastro_inicial=&cadastro_final=&avancado=&avancado_texto=&colunas=&ordem=&direcao=&descricao_filtros=
      * Planilha e CSV seguem as colunas escolhidas na grid; o PDF mantém o layout do relatório (paisagem, com os totais).
      */
@@ -106,6 +112,7 @@ class ProjectsSummary extends BaseController
             'status' => preg_match('/^[0-9a-z,]+$/', $g('status')) ? $g('status') : '',
             'responsavel' => $g('responsavel') === 'eu' ? 'eu' : '',
             'meus' => $g('meus') === '1' ? '1' : '',
+            'saude' => in_array($g('saude'), array_keys(self::SAUDE), true) ? $g('saude') : '',
             'cadastro_inicial' => $data('cadastro_inicial'),
             'cadastro_final' => $data('cadastro_final'),
             'avancado' => $g('avancado'),
@@ -151,6 +158,10 @@ class ProjectsSummary extends BaseController
             'projeto' => fn($c) => [['Projeto', fn($r) => trim((string) ($r->descricao ?? '')), false]],
             'status' => fn($c) => [['Status', fn($r) => trim((string) ($r->status_nome ?? '')), false]],
             'papel' => fn($c) => [['Meu papel', $papel, false]],
+            // Saúde: o rótulo, não o código
+            // Percentuais (avanço físico e financeiro) como número
+            'percentual' => fn($c) => [[$c->rotulo, fn($r) => ($r->{$c->dado} ?? null) === null || $r->{$c->dado} === '' ? '' : (float) $r->{$c->dado}, false]],
+            'saude' => fn($c) => [[$c->rotulo, fn($r) => self::SAUDE[$r->saude ?? ''] ?? trim((string) ($r->{$c->dado} ?? '')), false]],
             'prazo' => fn($c) => [['Fim estimado', fn($r) => self::data($r->fim_estimado ?? null), false], ['Dias de atraso', fn($r) => ($r->atrasado ?? 'N') === 'S' ? (int) ($r->dias_atraso ?? 0) : '', false]],
         ]);
         if (!$linhas) {
@@ -194,6 +205,11 @@ class ProjectsSummary extends BaseController
             ['Recebido', '7%', 'num', fn($r) => $moeda($r->recebido), fn($t) => $moeda($t->recebido ?? null), ['receber']],
             ['Saldo', '7%', 'num', fn($r) => $moeda($r->saldo), fn($t) => $moeda($t->saldo ?? null), ['pagar', 'receber']],
         ];
+        // Saúde (etapa 6): entra quando a coluna foi escolhida na grid (a API só calcula as colunas pedidas)
+        if (array_filter($dados->data, fn($r) => ($r->saude ?? null) !== null)) {
+            $definicao[1][1] = '13%';
+            array_splice($definicao, 3, 0, [['Saúde', '6%', '', fn($r) => self::SAUDE[$r->saude ?? ''] ?? '', fn($t) => '', []]]);
+        }
         $definicao = array_values(array_filter($definicao, fn($d) => array_reduce($d[5], fn($ok, $b) => $ok && $livre($b), true)));
         $colunas = array_map(fn($d) => ['titulo' => $d[0], 'largura' => $d[1], 'classe' => $d[2]], $definicao);
         $linhas = array_map(fn($r) => array_map(fn($d) => ($d[3])($r), $definicao), $dados->data);

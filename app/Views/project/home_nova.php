@@ -87,6 +87,15 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
         <h2 class="ti-bloco">No período <small id="tp_texto_periodo"></small></h2>
         <div class="ti-kpis" id="tp_periodo"></div>
 
+        <?php // Saúde dos projetos (gestão de projetos, etapa 6, decisão 13): contagem por saúde e os 5 mais atrasados ?>
+        <section class="ti-card" id="tp_card_saude" hidden aria-labelledby="tp_titulo_saude">
+            <div class="ti-card-cabecalho"><h2 id="tp_titulo_saude">Saúde dos projetos <small>· clique para ver no Resumo dos projetos</small></h2></div>
+            <div class="ti-card-corpo">
+                <div class="ts-saude" id="tp_saude"></div>
+                <div id="tp_saude_piores"></div>
+            </div>
+        </section>
+
         <section class="ti-card">
             <div class="ti-card-cabecalho"><h2>Para acompanhar <small>· clique para ver os projetos</small></h2></div>
             <div class="ti-card-corpo">

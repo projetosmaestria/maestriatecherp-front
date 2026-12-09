@@ -386,7 +386,7 @@ function buscarProduto() {
             detalhes: [
                 { icone: "fa-barcode", texto: p.num_fabricante },
                 { icone: "fa-tag", texto: p.num_original ? `Ref. ${p.num_original}` : "" },
-                { icone: "fa-boxes", texto: p.estoque !== null && p.estoque !== undefined ? `Estoque ${quantidade(p.estoque)}${p.unidade ? " " + p.unidade : ""}` : "" },
+                { icone: "fa-boxes", texto: p.estoque !== null && p.estoque !== undefined ? `Estoque atual ${quantidade(p.estoque)}${p.unidade ? " " + p.unidade : ""}` : "" },
             ],
             selo: p.ativo === "N" ? { texto: "Inativo", cor: "secondary" } : null,
         }),

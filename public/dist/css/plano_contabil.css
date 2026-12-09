@@ -1,7 +1,7 @@
 /*
- * Contábil e Escrita > Plano contábil: só o que é exclusivo da tela (a conta recuada pelo nível na grid, o caminho da
- * conta na prévia, as listas das confirmações das ações do plano). Cabeçalho, filtros, grid, formulário e barra de
- * ações vêm de telas.css e telas_nova.css.
+ * Contábil e Escrita > Plano contábil e Plano contábil Receita Federal: só o que é exclusivo das telas (a conta recuada
+ * pelo nível na grid, o caminho da conta e as orientações da Receita na prévia, as listas das confirmações das ações do
+ * plano). Cabeçalho, filtros, grid, formulário e barra de ações vêm de telas.css e telas_nova.css.
  */
 
 /* Grid: a conta recuada pelo nível, como a árvore do desktop (até 5 recuos, para caber no celular) */
@@ -17,6 +17,9 @@
 .pc-caminho li + li { margin-left: .6rem; }
 .pc-caminho li::before { content: "└"; position: absolute; left: 0; color: #9ca3af; }
 .pc-caminho li:first-child::before { content: "•"; }
+
+/* Prévia do plano da Receita: orientações com as quebras de linha do texto da Receita */
+.pc-orientacoes { white-space: pre-line; font-size: .85rem; color: #4b5563; }
 
 /* Prévia: últimos lançamentos (D/C) */
 .pc-previa-mvto { padding: .4rem 0; border-bottom: 1px solid #e5e7eb; font-size: .85rem; }

@@ -15,12 +15,19 @@ namespace App\Libraries;
  *
  * Também gera o token do formulário da página (HMAC com uma chave derivada da mesma, ligado ao código e com validade),
  * exigido nas gravações junto com a origem conferida, para impedir envio a partir de outro site.
+ *
+ * Contexto: o mesmo formato serve à cotação (padrão, CONTEXTO_COTACAO) e ao portal do cliente do projeto
+ * (CONTEXTO_PORTAL, App\Controllers\PortalCliente). Cada contexto tem o seu AAD e a sua chave do formulário, então o
+ * código de um não abre o outro.
  * Testes: tests/unit/LinkPublicoTest.php.
  */
 class LinkPublico
 {
     private const VERSAO = "\x01";
-    private const AAD = 'saxweb-cotacao-v1';
+    public const CONTEXTO_COTACAO = 'cotacao';
+    public const CONTEXTO_PORTAL = 'portal';
+    private const AAD = [self::CONTEXTO_COTACAO => 'saxweb-cotacao-v1', self::CONTEXTO_PORTAL => 'saxweb-portal-v1'];
+    private const INFO_FORMULARIO = [self::CONTEXTO_COTACAO => 'saxweb-cotacao-formulario', self::CONTEXTO_PORTAL => 'saxweb-portal-formulario'];
     private const CNPJ_VAZIO = '00000000000000';
     public const TAMANHO_CODIGO = 100;
     /** Validade do token do formulário (segundos) */
@@ -60,18 +67,19 @@ class LinkPublico
      * Cifra CNPJ + token. $cnpj vazio = banco único; $token = 43 caracteres base64url (32 bytes).
      * Devolve o código (100 caracteres) ou null se a chave ou o token forem inválidos.
      */
-    public static function cifrar(string $cnpj, string $token, ?string $chave = null): ?string
+    public static function cifrar(string $cnpj, string $token, ?string $chave = null, string $contexto = self::CONTEXTO_COTACAO): ?string
     {
         $chave = $chave ?? self::chave();
+        $aad = self::AAD[$contexto] ?? null;
         $cnpj = preg_replace('/[^A-Z0-9]/', '', strtoupper($cnpj));
         $cnpj = $cnpj === '' ? self::CNPJ_VAZIO : $cnpj;
         $bytesToken = preg_match('/^[A-Za-z0-9_-]{43}$/', $token) ? self::deBase64url($token) : null;
-        if ($chave === null || strlen($chave) !== 32 || strlen($cnpj) !== 14 || $bytesToken === null || strlen($bytesToken) !== 32) {
+        if ($aad === null || $chave === null || strlen($chave) !== 32 || strlen($cnpj) !== 14 || $bytesToken === null || strlen($bytesToken) !== 32) {
             return null;
         }
         $iv = random_bytes(12);
         $tag = '';
-        $cifrado = openssl_encrypt($cnpj . $bytesToken, 'aes-256-gcm', $chave, OPENSSL_RAW_DATA, $iv, $tag, self::AAD, 16);
+        $cifrado = openssl_encrypt($cnpj . $bytesToken, 'aes-256-gcm', $chave, OPENSSL_RAW_DATA, $iv, $tag, $aad, 16);
         if ($cifrado === false) {
             return null;
         }
@@ -82,10 +90,11 @@ class LinkPublico
      * Decifra o código: ['cnpj' => '' (banco único) ou 14 caracteres, 'token' => 43 caracteres] ou null se o código
      * estiver alterado, for de outra chave ou não tiver o formato.
      */
-    public static function decifrar(string $codigo, ?string $chave = null): ?array
+    public static function decifrar(string $codigo, ?string $chave = null, string $contexto = self::CONTEXTO_COTACAO): ?array
     {
         $chave = $chave ?? self::chave();
-        if ($chave === null || strlen($codigo) !== self::TAMANHO_CODIGO || !preg_match('/^[A-Za-z0-9_-]+$/', $codigo)) {
+        $aad = self::AAD[$contexto] ?? null;
+        if ($aad === null || $chave === null || strlen($codigo) !== self::TAMANHO_CODIGO || !preg_match('/^[A-Za-z0-9_-]+$/', $codigo)) {
             return null;
         }
         $bytes = self::deBase64url($codigo);
@@ -95,7 +104,7 @@ class LinkPublico
         $iv = substr($bytes, 1, 12);
         $cifrado = substr($bytes, 13, 46);
         $tag = substr($bytes, 59, 16);
-        $claro = openssl_decrypt($cifrado, 'aes-256-gcm', $chave, OPENSSL_RAW_DATA, $iv, $tag, self::AAD);
+        $claro = openssl_decrypt($cifrado, 'aes-256-gcm', $chave, OPENSSL_RAW_DATA, $iv, $tag, $aad);
         if ($claro === false || strlen($claro) !== 46) {
             return null;
         }
@@ -109,25 +118,25 @@ class LinkPublico
         ];
     }
 
-    private static function chaveFormulario(string $chave): string
+    private static function chaveFormulario(string $chave, string $contexto = self::CONTEXTO_COTACAO): string
     {
-        return hash_hkdf('sha256', $chave, 32, 'saxweb-cotacao-formulario');
+        return hash_hkdf('sha256', $chave, 32, self::INFO_FORMULARIO[$contexto] ?? 'saxweb-' . $contexto . '-formulario');
     }
 
     /** Token do formulário ligado ao código do link (emitido ao abrir a página). */
-    public static function tokenFormulario(string $codigo, ?int $agora = null, ?string $chave = null): ?string
+    public static function tokenFormulario(string $codigo, ?int $agora = null, ?string $chave = null, string $contexto = self::CONTEXTO_COTACAO): ?string
     {
         $chave = $chave ?? self::chave();
         if ($chave === null) {
             return null;
         }
         $emitido = $agora ?? time();
-        $mac = hash_hmac('sha256', 'form|' . hash('sha256', $codigo) . '|' . $emitido, self::chaveFormulario($chave), true);
+        $mac = hash_hmac('sha256', 'form|' . hash('sha256', $codigo) . '|' . $emitido, self::chaveFormulario($chave, $contexto), true);
         return self::base64url(pack('J', $emitido) . $mac);
     }
 
     /** Confere o token do formulário: mesmo código, dentro da validade, sem alteração. */
-    public static function conferirTokenFormulario(string $token, string $codigo, ?int $agora = null, ?string $chave = null): bool
+    public static function conferirTokenFormulario(string $token, string $codigo, ?int $agora = null, ?string $chave = null, string $contexto = self::CONTEXTO_COTACAO): bool
     {
         $chave = $chave ?? self::chave();
         $bytes = strlen($token) <= 60 ? self::deBase64url($token) : null;
@@ -139,7 +148,7 @@ class LinkPublico
         if ($emitido > $agora + 60 || $agora - $emitido > self::VALIDADE_FORMULARIO) {
             return false;
         }
-        $esperado = hash_hmac('sha256', 'form|' . hash('sha256', $codigo) . '|' . $emitido, self::chaveFormulario($chave), true);
+        $esperado = hash_hmac('sha256', 'form|' . hash('sha256', $codigo) . '|' . $emitido, self::chaveFormulario($chave, $contexto), true);
         return hash_equals($esperado, substr($bytes, 8));
     }
 }

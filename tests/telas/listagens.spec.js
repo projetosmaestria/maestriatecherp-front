@@ -121,6 +121,9 @@ for (const tela of ROTAS) {
         alertas.push(`${dialogo.type()}: ${dialogo.message().slice(0, 200)}`);
         await dialogo.dismiss().catch(() => {});
       });
+      // O modal de Novidades (aberto ao entrar num módulo com novidade não vista) fica por cima da tela e
+      // intercepta os cliques: responde "sem novidades", sem marcar nada como visto (o teste é só leitura)
+      await page.route('**/novidade/pendentes*', (rota) => rota.fulfill({ json: { data: [] } }));
 
       // ---- 1. Abertura ----
       await test.step('Abre com HTTP 200, sem voltar para o login', async () => {

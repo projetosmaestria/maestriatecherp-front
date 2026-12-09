@@ -49,3 +49,38 @@ export function configBuscaHistoricoContabil({ titulo = "Histórico contábil" }
 export function buscarHistoricoContabil({ titulo, aoSelecionar, aoLimpar, temValor } = {}) {
     return abrirBusca({ ...configBuscaHistoricoContabil({ titulo }), aoSelecionar, aoLimpar, temValor });
 }
+
+/*
+ * Conta do plano de contas referencial da Receita Federal (GET /plano_contabil_receita): só as analíticas, que são as
+ * que podem ser ligadas ao plano financeiro (o SPED não aceita conta sintética). Em ordem de código; a busca olha o
+ * código (com ou sem pontos) e a descrição. Usado no cadastro do plano financeiro (Dados contábeis).
+ *
+ *   buscarContaReceita({ titulo, aoSelecionar, aoLimpar, temValor })   abre o modal
+ *   configBuscaContaReceita({ titulo })   só a configuração
+ *   textoContaReceita(r)   "3.01.01.07.01.18 · (-) Aluguéis" (o texto mostrado no campo da tela)
+ */
+export const textoContaReceita = (r) => [r.codigo, r.descricao].filter(Boolean).join(" · ");
+
+export function configBuscaContaReceita({ titulo = "Conta da Receita Federal" } = {}) {
+    return {
+        titulo,
+        endpoint: "/plano_contabil_receita/",
+        params: { tipo: "A", sem_orientacoes: "1" },
+        placeholder: "Código (ex.: 3.01.01.07) ou descrição",
+        ordem: { campo: "codigo", ordem: "asc" },
+        // O código da Receita (único) fica à direita do cartão; o ID interno não aparece para o usuário
+        item: (r) => ({
+            codigo: r.codigo,
+            titulo: r.descricao,
+            subtitulo: r.superior ? r.superior.descricao : "",
+            detalhes: [
+                { icone: "fa-layer-group", texto: r.natureza_nome },
+                { icone: "fa-info-circle", texto: r.orientacoes_resumo || "" },
+            ],
+        }),
+    };
+}
+
+export function buscarContaReceita({ titulo, aoSelecionar, aoLimpar, temValor } = {}) {
+    return abrirBusca({ ...configBuscaContaReceita({ titulo }), aoSelecionar, aoLimpar, temValor });
+}
