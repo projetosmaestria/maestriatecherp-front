@@ -26,7 +26,7 @@ class Products extends BaseController
     private const PERMISSAO_PRECOS = '009.22';
     private const PERMISSAO_CUSTO_COMPOSICAO = '009.24';
 
-    private const ORDENACOES = ['codigo', 'descricao', 'num_fabricante', 'grupo_nome', 'marca_nome', 'unidade', 'preco', 'estoque', 'ativo'];
+    private const ORDENACOES = ['codigo', 'descricao', 'num_fabricante', 'grupo_nome', 'marca_nome', 'unidade', 'preco', 'estoque', 'estoque_total', 'ativo'];
 
     // Tipo do produto (TIPO): posição na lista do cadastro do desktop (CadProdutos.dfm); o mesmo de utils/produto_tipos.js da API
     public const TIPOS = [
@@ -260,7 +260,7 @@ class Products extends BaseController
                 ['titulo' => 'Marca', 'largura' => '11%'],
                 ['titulo' => 'Unid.', 'largura' => '6%'],
                 ['titulo' => 'Preço', 'largura' => '9%', 'classe' => 'num'],
-                ['titulo' => 'Estoque', 'largura' => '8%', 'classe' => 'num'],
+                ['titulo' => 'Estoque atual', 'largura' => '8%', 'classe' => 'num'],
                 ['titulo' => 'Situação', 'largura' => '6%'],
             ];
             $linhas = array_map(fn($r) => [
@@ -281,7 +281,7 @@ class Products extends BaseController
         }
 
         $tipos = self::tiposProduto();
-        $linhas = [['Código', 'Descrição', 'Descrição reduzida', 'Código de barras', 'Referência', 'Tipo', 'Grupo', 'Subgrupo', 'Marca', 'Categoria', 'Unidade', 'Preço (tabela padrão)', 'Estoque', 'Situação']];
+        $linhas = [['Código', 'Descrição', 'Descrição reduzida', 'Código de barras', 'Referência', 'Tipo', 'Grupo', 'Subgrupo', 'Marca', 'Categoria', 'Unidade', 'Preço (tabela padrão)', 'Estoque atual', 'Situação']];
         foreach ($dados->data as $r) {
             $linhas[] = [
                 $r->codigo, $r->descricao, $r->descr_reduz ?? '', $r->num_fabricante ?? '', $r->num_original ?? '',

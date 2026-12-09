@@ -216,7 +216,7 @@ function buscarProduto(indice) {
             detalhes: [
                 { icone: "fa-barcode", texto: p.num_fabricante },
                 { icone: "fa-tag", texto: p.num_original ? `Ref. ${p.num_original}` : "" },
-                { icone: "fa-boxes", texto: p.estoque !== null && p.estoque !== undefined ? `Estoque ${qtdTexto(p.estoque)}${p.unidade ? " " + p.unidade : ""}` : "" },
+                { icone: "fa-boxes", texto: p.estoque !== null && p.estoque !== undefined ? `Estoque atual ${qtdTexto(p.estoque)}${p.unidade ? " " + p.unidade : ""}` : "" },
                 { icone: "fa-check", texto: itens.some((i) => String(i.produto) === String(p.codigo)) ? "Já está no orçamento" : "" },
             ],
             selo: p.grade ? { texto: "Com grade", cor: "secondary" } : null,
