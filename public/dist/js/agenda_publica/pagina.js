@@ -93,7 +93,7 @@ function cartaoHorarios() {
             h("div", { class: "ag-semana-titulo", id: "ag_semana" }, `${diaCurto(semana)} a ${diaCurto(somarDias(semana, 6))}`),
             h("button", { type: "button", class: "cf-btn", disabled: ultimaSemana, onclick: () => { semana = somarDias(semana, 7); carregarHorarios(); }, "aria-label": "Próxima semana" }, "Próxima ›")),
         h("div", { id: "ag_dias", class: "ag-dias", "aria-live": "polite" }, h("div", { class: "cf-carregando" }, h("span", { class: "cf-spinner" }), "Buscando horários livres…")),
-        h("p", { class: "cf-muted" }, `Horários em ${dados.fuso.toLowerCase()}.`));
+        h("p", { class: "cf-muted" }, `Horários no ${dados.fuso.replace(/^H/, "h")}.`));
 }
 
 async function carregarHorarios() {

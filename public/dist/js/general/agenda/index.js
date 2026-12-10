@@ -265,8 +265,8 @@ $(async function () {
     const op = await consultarApi("/agenda/opcoes");
     if (!op.ok) { avisarErroApi(op, "Agenda"); return; }
     tela = op.dados;
-    criarCalendario();
     montarPainel();
+    criarCalendario();
     ligarModal();
     iniciarLink({ recarregar: () => calendario.refetchEvents() });
     iniciarGoogle({ recarregar: () => calendario.refetchEvents() });
