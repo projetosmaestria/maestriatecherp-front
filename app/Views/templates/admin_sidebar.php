@@ -1354,6 +1354,12 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a <?= bloqueio_permissao('088.01') ?> href="<?= base_url('purchase/inventory_counts') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Inventory_counts") ? 'active' : '' ?>">
+							<i class="fas fa-clipboard-check nav-icon"></i>
+							<p>Balanços</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a <?= bloqueio_permissao('053.01') ?> href="<?= base_url('purchase/stock_transfers') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Stock_transfers") ? 'active' : '' ?>">
 							<i class="fas fa-exchange-alt nav-icon"></i>
 							<p>Transferências entre setores</p>

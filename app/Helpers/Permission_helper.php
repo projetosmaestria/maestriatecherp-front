@@ -1370,6 +1370,22 @@ if (!function_exists('permissoes_grupos')) {
                     '03' => ['exportar e imprimir os relatórios de acertos de estoque', 'Relatórios'],
                 ],
             ],
+            // Balanço: 088 é a tela (Cancelar = estornar e excluir), 089/090 a contagem e a recontagem, 091–095 os relatórios
+            '088' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; Balanço &gt; 088 - Balanços',
+                'funcoes' => [
+                    '01' => ['consultar os balanços', 'Consultar'],
+                    '02' => ['abrir balanços e alterar a previsão e os colaboradores', 'Novo'],
+                    '03' => ['encerrar balanços', 'Encerrar'],
+                    '04' => ['estornar e excluir balanços', 'Cancelar'],
+                    '05' => ['emitir os relatórios e exportar os balanços', 'Relatórios'],
+                ],
+            ],
+            '089' => ['caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; Balanço &gt; 089 - Contagem', 'funcoes' => ['01' => ['lançar a contagem do balanço', 'Acessar']]],
+            '090' => ['caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; Balanço &gt; 090 - Recontagem', 'funcoes' => ['01' => ['lançar a recontagem do balanço', 'Acessar']]],
+            '091' => ['caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; Balanço &gt; Relatórios &gt; 091 - Formulário de contagem', 'funcoes' => ['01' => ['emitir o formulário de contagem', 'Acessar']]],
+            '094' => ['caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; Balanço &gt; Relatórios &gt; 094 - Relatório final de balanço', 'funcoes' => ['01' => ['emitir o relatório final de balanço', 'Acessar']]],
+            '095' => ['caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; Balanço &gt; Relatórios &gt; 095 - Diferença entre balanço (contagem) e estoque', 'funcoes' => ['01' => ['emitir o relatório de diferença entre a contagem e o estoque', 'Acessar']]],
             // 053 vale para as requisições e as transferências; Copiar usa o Novo (02) e Estornar o Cancelar (05)
             '053' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; Movimentação interna &gt; 053 - Requisições e Transferências',

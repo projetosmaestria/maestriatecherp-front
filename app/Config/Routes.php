@@ -1081,6 +1081,15 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('stock_adjustments/create', 'Stock_adjustments::create');
         $routes->get('stock_adjustments/view/(:num)', 'Stock_adjustments::view/$1');
         $routes->get('stock_adjustments/exportar/(:alpha)', 'Stock_adjustments::exportar/$1');
+        // Compra e Estoque > Estoque > Balanços (permissões 088–095)
+        $routes->get('inventory_counts', 'Inventory_counts::index');
+        $routes->get('inventory_counts/create', 'Inventory_counts::create');
+        $routes->get('inventory_counts/view/(:num)', 'Inventory_counts::view/$1');
+        $routes->get('inventory_counts/count/(:num)', 'Inventory_counts::count/$1');
+        $routes->get('inventory_counts/exportar/(:alpha)', 'Inventory_counts::exportar/$1');
+        $routes->get('inventory_counts/relatorio/(:num)', 'Inventory_counts::relatorio/$1');
+        $routes->get('inventory_counts/faltantes', 'Inventory_counts::faltantes');
+        $routes->post('inventory_counts/importar/ler', 'Inventory_counts::lerPlanilha');
         $routes->get('stock_transfers', 'Stock_transfers::index');
         $routes->get('stock_transfers/create', 'Stock_transfers::create');
         $routes->get('stock_transfers/edit/(:num)', 'Stock_transfers::edit/$1');
