@@ -35,11 +35,11 @@ function desenhar(d) {
         bloco("Observação", d.observacao ? `<p class="mb-0" style="white-space:pre-wrap">${escapar(d.observacao)}</p>` : ""),
         bloco("Resultado", [
             linha("Produtos corrigidos", `<b>${qtd(d.produtos)}</b>`),
-            linha("Com entrada", qtd(d.entradas)),
-            linha("Com saída", qtd(d.saidas)),
+            linha(d.tipo === "M" ? "Saldo diminuído" : "Com entrada", qtd(d.entradas)),
+            linha(d.tipo === "M" ? "Saldo aumentado" : "Com saída", qtd(d.saidas)),
         ].join("")),
         difs.length ? bloco(`Maiores diferenças${(d.diferencas || []).length > difs.length ? ` (${difs.length} de ${d.diferencas.length})` : ""}`,
-            difs.map((l) => linha(`${escapar(l.produto)} - ${escapar(l.descricao || "")}`, `${diferencaHtml(l)} <small class="text-muted">${escapar(l.unidade || "")}</small>`)).join("")) : "",
+            difs.map((l) => linha(`${escapar(l.produto)} - ${escapar(l.descricao || "")}`, `${diferencaHtml(l, d.tipo)} <small class="text-muted">${escapar(l.unidade || "")}</small>`)).join("")) : "",
     ].join("");
     return {
         titulo: `Correção ${escapar(d.codigo)}`,

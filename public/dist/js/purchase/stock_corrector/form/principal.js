@@ -145,13 +145,14 @@ function desenharPrevia(p) {
     const resumo = `<div class="corretor-resumo">
         <span>Produtos verificados <b>${qtd(r.produtos)}</b></span>
         <span>Com diferença <b>${qtd(r.com_diferenca)}</b></span>
-        <span class="text-success">Entradas <b>${qtd(r.entradas)}</b></span>
-        <span class="text-danger">Saídas <b>${qtd(r.saidas)}</b></span>
+        ${p.tipo === "M"
+            ? `<span class="text-success">Saldo aumenta <b>${qtd(r.saidas)}</b></span><span class="text-danger">Saldo diminui <b>${qtd(r.entradas)}</b></span>`
+            : `<span class="text-success">Entradas <b>${qtd(r.entradas)}</b></span><span class="text-danger">Saídas <b>${qtd(r.saidas)}</b></span>`}
         ${r.mudam_saldo ? `<span>Saldos do setor ajustados <b>${qtd(r.mudam_saldo)}</b></span>` : ""}
         ${r.geram_movimento ? `<span>Movimentos gravados <b>${qtd(r.geram_movimento)}</b></span>` : ""}
     </div>`;
     const tabela = r.com_diferenca
-        ? `<div class="corretor-tabela">${tabelaDiferencas(p.data, { balanco: p.tipo === "B" })}</div>${p.data.length < r.com_diferenca ? `<p class="ajuda mt-1">Mostrando ${qtd(p.data.length)} de ${qtd(r.com_diferenca)}.</p>` : ""}`
+        ? `<div class="corretor-tabela">${tabelaDiferencas(p.data, { tipo: p.tipo })}</div>${p.data.length < r.com_diferenca ? `<p class="ajuda mt-1">Mostrando ${qtd(p.data.length)} de ${qtd(r.com_diferenca)}.</p>` : ""}`
         : '<p class="text-muted mb-1">Nenhuma diferença: a movimentação e o estoque do setor já conferem. Se confirmar, a correção é registrada como "Sem diferenças", sem alterar nada.</p>';
     $("#previa_corretor").html(`${avisos.join("")}${resumo}${tabela}
         <p class="ajuda mt-2 mb-0">A correção não pode ser alterada, excluída nem estornada depois de efetuada. Quantidades na unidade do estoque do produto no setor.</p>`);
@@ -292,13 +293,13 @@ async function iniciarVisualizacao() {
         ${campo("Tipo de correção", seloTipo(d.tipo))}
         ${campo("Setor", `${escapar(d.setor)} - ${escapar(d.setor_nome)}`)}
         ${campo("Filtros", escapar(d.filtros_texto || "Todos os produtos do setor"), "col-12 col-lg-6")}
-        ${campo("Produtos corrigidos", `<b>${qtd(d.produtos)}</b> <small class="text-muted">(${qtd(d.entradas)} com entrada, ${qtd(d.saidas)} com saída)</small>`)}
+        ${campo("Produtos corrigidos", `<b>${qtd(d.produtos)}</b> <small class="text-muted">${d.tipo === "M" ? `(${qtd(d.entradas)} com o saldo diminuído, ${qtd(d.saidas)} aumentado)` : `(${qtd(d.entradas)} com entrada, ${qtd(d.saidas)} com saída)`}</small>`)}
         ${d.balanco_ligado ? campo("Balanço aberto com ela", escapar(d.balanco_ligado)) : ""}
         ${campo("Observação", d.observacao && d.situacao !== "R" ? `<span style="white-space:pre-wrap">${escapar(d.observacao)}</span>` : "", "col-12 col-lg-6")}
     </div>`);
     const difs = d.diferencas || [];
     $("#qtd_diferencas").text(difs.length ? `· ${qtd(difs.length)}` : "");
-    $("#diferencas_corretor").html(`<div class="corretor-tabela">${tabelaDiferencas(difs, { balanco: d.tipo === "B", vazio: d.tipo === "Z" ? "A correção não encontrou diferenças." : "Nenhuma diferença registrada." })}</div>
+    $("#diferencas_corretor").html(`<div class="corretor-tabela">${tabelaDiferencas(difs, { tipo: d.tipo, vazio: d.tipo === "Z" ? "A correção não encontrou diferenças." : "Nenhuma diferença registrada." })}</div>
         ${d.sem_diferenca_registrados ? `<p class="ajuda mt-1 mb-0">O SAX desktop registrou também ${qtd(d.sem_diferenca_registrados)} produto(s) conferido(s) sem diferença.</p>` : ""}`);
     $("#qtd_movimentos").text((d.movimentos || []).length ? `· ${qtd(d.movimentos.length)}` : "");
     $("#movimentos_corretor").html(tabelaMovimentos(d.movimentos || []));

@@ -219,14 +219,14 @@ class Stock_corrector extends BaseController
             ['titulo' => 'Estoque antes', 'largura' => '9%', 'classe' => 'num'],
         ], $balanco ? [['titulo' => 'Contado no balanço', 'largura' => '9%', 'classe' => 'num']] : [], [
             ['titulo' => 'Estoque correto', 'largura' => '9%', 'classe' => 'num'],
-            ['titulo' => 'Diferença lançada', 'largura' => '12%', 'classe' => 'num'],
+            ['titulo' => ($d->tipo ?? '') === 'M' ? 'Ajuste do saldo' : 'Diferença lançada', 'largura' => '12%', 'classe' => 'num'],
         ]);
         $linhas = array_map(fn($r) => array_merge([
             ['texto' => $r->produto . ' - ' . ($r->descricao ?? ''), 'sub' => !empty($r->referencia) ? 'Ref. ' . $r->referencia : ''],
             (string) ($r->unidade ?? ''), self::qtd($r->entradas ?? 0), self::qtd($r->saidas ?? 0), self::qtd($r->saldo_mvto ?? 0), self::qtd($r->estoque ?? 0),
         ], $balanco ? [isset($r->estoque_balanco) ? self::qtd($r->estoque_balanco) : '—'] : [], [
             self::qtd($r->estoque_correto ?? 0),
-            ['texto' => (($r->ent_sai ?? '') === 'S' ? 'Saída ' : 'Entrada ') . self::qtd($r->diferenca ?? 0), 'cor' => ($r->ent_sai ?? '') === 'S' ? '#b91c1c' : '#15803d'],
+            self::sentido($r, $d->tipo ?? ''),
         ]), $d->diferencas ?? []);
         $partes = [
             'Tipo: ' . (self::TIPOS[$d->tipo] ?? $d->tipo),
@@ -239,6 +239,19 @@ class Stock_corrector extends BaseController
         if (!empty($d->observacao)) $partes[] = 'Observação: ' . $d->observacao;
         return (new Exportacao($this->curl))->pdf('corretor-de-estoque-' . (int) $d->codigo, 'Corretor de estoque nº ' . (int) $d->codigo, $colunas, $linhas,
             implode(' · ', $partes), 'landscape', ['total' => count($linhas)]);
+    }
+
+    /**
+     * Sentido da diferença no relatório. A diferença é gravada como no desktop: E = o estoque do setor era maior que a
+     * movimentação. No tipo "Considerar a movimentação" quem muda é o saldo, no sentido oposto ("Saldo −/+").
+     */
+    private static function sentido($r, string $tipo): array
+    {
+        $saida = ($r->ent_sai ?? '') === 'S';
+        if ($tipo === 'M') {
+            return ['texto' => 'Saldo ' . ($saida ? '+' : '−') . self::qtd($r->diferenca ?? 0), 'cor' => $saida ? '#15803d' : '#b91c1c'];
+        }
+        return ['texto' => ($saida ? 'Saída ' : 'Entrada ') . self::qtd($r->diferenca ?? 0), 'cor' => $saida ? '#b91c1c' : '#15803d'];
     }
 
     private function erroApi($resposta, $dados)

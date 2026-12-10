@@ -25,8 +25,25 @@ export function seloSituacao(s) {
     return `<span class="badge badge-${cor}">${escapar(texto)}</span>`;
 }
 
-/** Entrada (verde) ou saída (vermelho) com a quantidade. */
-export const diferencaHtml = (r) => `<span class="grid-numero ${r.ent_sai === "S" ? "text-danger" : "text-success"}">${r.ent_sai === "S" ? "−" : "+"} ${qtd(r.diferenca)}</span>`;
+/*
+ * Sentido da diferença para o usuário. O SAX grava, como o desktop, o sentido do movimento que faltava (E = o estoque
+ * do setor era maior que a movimentação). No tipo "Considerar a movimentação" quem muda é o saldo do setor, no
+ * sentido oposto: aí a tela mostra "Saldo −/+" para não parecer uma entrada quando o estoque diminui.
+ */
+export function sentidoDiferenca(l, tipo) {
+    if (tipo === "M") {
+        const sobe = l.ent_sai === "S";
+        return { texto: `Saldo ${sobe ? "+" : "−"}${qtd(l.diferenca)}`, sinal: sobe ? "+" : "−", classe: sobe ? "text-success" : "text-danger" };
+    }
+    const sai = l.ent_sai === "S";
+    return { texto: `${sai ? "Saída" : "Entrada"} ${qtd(l.diferenca)}`, sinal: sai ? "−" : "+", classe: sai ? "text-danger" : "text-success" };
+}
+
+/** Quantidade com o sinal e a cor do sentido. */
+export function diferencaHtml(r, tipo) {
+    const s = sentidoDiferenca(r, tipo);
+    return `<span class="grid-numero ${s.classe}">${s.sinal} ${qtd(r.diferenca)}</span>`;
+}
 
 function colunaAcoes(r) {
     return `

@@ -1,5 +1,6 @@
 import { itensMenu, base, janela, tabela as tabelaHtml, escapar } from "../../../helpers/acoes_registro.js";
 import { api_requisicao } from "../../../helpers/api/requisicao.js";
+import { sentidoDiferenca } from "./listagem.js";
 
 /*
  * Menu "Mais ações" de Compras > Estoque > Corretor de estoque (linha da grid, rodapé da prévia e visualização).
@@ -36,10 +37,11 @@ async function detalhe(codigo) {
 }
 
 /** Tabela das diferenças (prévia da Nova correção, janela e visualização). */
-export function tabelaDiferencas(linhas, { balanco = false, vazio = "Nenhuma diferença." } = {}) {
+export function tabelaDiferencas(linhas, { tipo = "", vazio = "Nenhuma diferença." } = {}) {
+    const balanco = tipo === "B";
     const cab = [["Produto"], ["Un."], ["Entradas", true], ["Saídas", true], ["Saldo do movimento", true], ["Estoque", true]];
     if (balanco) cab.push(["Contado no balanço", true]);
-    cab.push(["Estoque correto", true], ["Diferença", true]);
+    cab.push(["Estoque correto", true], [tipo === "M" ? "Ajuste do saldo" : "Diferença", true]);
     return tabelaHtml(cab, linhas.map((l) => `<tr>
         <td><div class="grid-titulo">${escapar(l.produto)} - ${escapar(l.descricao || "")}</div>${l.referencia ? `<div class="grid-subtitulo">Ref. ${escapar(l.referencia)}</div>` : ""}</td>
         <td>${escapar(l.unidade || "")}</td>
@@ -49,7 +51,7 @@ export function tabelaDiferencas(linhas, { balanco = false, vazio = "Nenhuma dif
         <td class="text-right">${qtd(l.estoque)}</td>
         ${balanco ? `<td class="text-right">${l.estoque_balanco === null || l.estoque_balanco === undefined ? '<span class="text-muted">—</span>' : qtd(l.estoque_balanco)}</td>` : ""}
         <td class="text-right"><b>${qtd(l.estoque_correto ?? l.novo_saldo)}</b></td>
-        <td class="text-right text-nowrap"><span class="${l.ent_sai === "S" ? "text-danger" : "text-success"}">${l.ent_sai === "S" ? "Saída" : "Entrada"} ${qtd(l.diferenca)}</span></td>
+        <td class="text-right text-nowrap"><span class="${sentidoDiferenca(l, tipo).classe}">${sentidoDiferenca(l, tipo).texto}</span></td>
     </tr>`), vazio);
 }
 
@@ -90,7 +92,7 @@ export function ligarAcoes({ registro }) {
         const r = (await registro(codigo)) || { codigo };
         switch (acao) {
             case "ver": location.href = `${base()}/purchase/stock_corrector/view/${codigo}`; return;
-            case "diferencas": return emJanela(r, "Diferenças apuradas", (d) => tabelaDiferencas(d.diferencas || [], { balanco: d.tipo === "B" }));
+            case "diferencas": return emJanela(r, "Diferenças apuradas", (d) => tabelaDiferencas(d.diferencas || [], { tipo: d.tipo }));
             case "movimentos": return emJanela(r, "Movimento gerado", (d) => tabelaMovimentos(d.movimentos || []));
             case "produtos-filtro": return emJanela(r, "Produtos escolhidos no filtro", (d) => tabelaProdutosFiltro(d.produtos_filtro || []));
             case "relatorio": window.open(`${base()}/purchase/stock_corrector/relatorio/${codigo}`, "_blank", "noopener"); return;
