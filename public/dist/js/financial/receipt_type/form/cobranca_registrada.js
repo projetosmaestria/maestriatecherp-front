@@ -486,7 +486,10 @@ async function perguntarDesde() {
 async function rotina(conferir) {
     const botao = conferir ? "#cr_conferir" : "#cr_processar";
     let corpo = { conferir };
-    if (conferir) {
+    if (conferir && capacidades(conv && conv.banco).conferenciaPorTitulo) {
+        // Banco consultado boleto a boleto (Cresol): a conferência pela tela consulta todos os boletos em aberto, sem data
+        corpo = { conferir, tipo: Number(tipoId) };
+    } else if (conferir) {
         const desde = await perguntarDesde();
         if (!desde) return;
         corpo = { conferir, tipo: Number(tipoId), desde };
@@ -505,7 +508,7 @@ async function rotina(conferir) {
     else if (fila.processados) partes.push(`${fila.feitos || 0} ${fila.feitos === 1 ? "comando concluído" : "comandos concluídos"} no banco${fila.erros ? `, ${fila.erros} com erro` : ""}${fila.adiados ? `, ${fila.adiados} para tentar de novo` : ""}`);
     (d.conferencias || []).forEach((c) => {
         if (c.erro) partes.push(`conferência não feita: ${c.erro}`);
-        else partes.push(`conferência: ${c.eventos || 0} ${c.eventos === 1 ? "ocorrência nova" : "ocorrências novas"}, ${c.baixados || 0} ${c.baixados === 1 ? "título baixado" : "títulos baixados"}${c.erros ? `, ${c.erros} com erro` : ""}${c.completo === false ? " (o arquivo do banco ainda não ficou pronto; tente mais tarde)" : ""}`);
+        else partes.push(`conferência${c.consultados !== undefined ? ` (${c.consultados} ${c.consultados === 1 ? "boleto consultado" : "boletos consultados"})` : ""}: ${c.eventos || 0} ${c.eventos === 1 ? "ocorrência nova" : "ocorrências novas"}, ${c.baixados || 0} ${c.baixados === 1 ? "título baixado" : "títulos baixados"}${c.erros ? `, ${c.erros} com erro` : ""}${c.completo === false ? " (o arquivo do banco ainda não ficou pronto; tente mais tarde)" : ""}`);
     });
     Swal.fire({
         icon: "success", title: conferir ? "Conferência feita" : "Processamento feito",
