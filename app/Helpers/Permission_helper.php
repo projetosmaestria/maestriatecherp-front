@@ -1370,6 +1370,15 @@ if (!function_exists('permissoes_grupos')) {
                     '03' => ['exportar e imprimir os relatórios de acertos de estoque', 'Relatórios'],
                 ],
             ],
+            // 324 vale para clientes e fornecedores; sem Alterar nem Excluir (como no desktop): o estorno é um acerto oposto e usa o Novo (02)
+            '324' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; 324 - Acertos de saldos/R.M.A.',
+                'funcoes' => [
+                    '01' => ['consultar os acertos MPT', 'Consultar'],
+                    '02' => ['lançar e estornar acertos MPT', 'Novo'],
+                    '03' => ['exportar e imprimir os relatórios de acertos MPT', 'Relatórios'],
+                ],
+            ],
             // 053 vale para as requisições e as transferências; Copiar usa o Novo (02) e Estornar o Cancelar (05)
             '053' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; Movimentação interna &gt; 053 - Requisições e Transferências',

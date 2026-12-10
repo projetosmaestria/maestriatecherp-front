@@ -1316,6 +1316,7 @@
 				"\App\Controllers\Purchase\Stock_movement",
 				"\App\Controllers\Purchase\Stock_sheet",
 				"\App\Controllers\Purchase\Stock_adjustments",
+				"\App\Controllers\Purchase\Mpt_adjustments",
 				"\App\Controllers\Purchase\Stock_transfers",
 				"\App\Controllers\Purchase\Stock_requisitions",
 				"\App\Controllers\Purchase\Lot_series",
@@ -1351,6 +1352,23 @@
 						<a <?= bloqueio_permissao('049.01') ?> href="<?= base_url('purchase/stock_adjustments') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Stock_adjustments") ? 'active' : '' ?>">
 							<i class="fas fa-balance-scale-right nav-icon"></i>
 							<p>Acertos de estoque</p>
+						</a>
+					</li>
+					<?php
+					// Acertos MPT: uma tela com Clientes/Fornecedores; cada item do menu abre já no lado dele (?tipo=C/F)
+					$mptAtivo = $controller == "\App\Controllers\Purchase\Mpt_adjustments";
+					$mptTipo = strtoupper((string) service('request')->getGet('tipo')) === 'F' ? 'F' : 'C';
+					?>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('324.01') ?> href="<?= base_url('purchase/mpt_adjustments?tipo=C') ?>" class="nav-link <?= ($mptAtivo && $mptTipo == 'C') ? 'active' : '' ?>">
+							<i class="fas fa-people-carry nav-icon"></i>
+							<p>Acertos MPT de clientes</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('324.01') ?> href="<?= base_url('purchase/mpt_adjustments?tipo=F') ?>" class="nav-link <?= ($mptAtivo && $mptTipo == 'F') ? 'active' : '' ?>">
+							<i class="fas fa-truck-loading nav-icon"></i>
+							<p>Acertos MPT de fornecedores</p>
 						</a>
 					</li>
 					<li class="nav-item">
