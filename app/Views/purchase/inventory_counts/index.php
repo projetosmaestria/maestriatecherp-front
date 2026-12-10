@@ -3,7 +3,7 @@
 <?= $this->section('content') ?>
 <?php
 $avisos = ['novo' => '088.02', 'encerrar' => '088.03', 'cancelar' => '088.04', 'relatorios' => '088.05', 'contagem' => '089.01', 'recontagem' => '090.01',
-    'formulario' => '091.01', 'final' => '094.01', 'diferenca' => '095.01'];
+    'formulario' => '091.01', 'final' => '094.01', 'diferenca' => '095.01', 'inventario' => '096.02'];
 $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => bloqueio_permissao($codigo, 'data-aviso-' . $acao), array_keys($avisos), $avisos)));
 ?>
 

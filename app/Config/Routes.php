@@ -1523,6 +1523,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Link da notificação da exportação dos itens em segundo plano (a rota sem "/exportar/...") volta à listagem
         $routes->get('inventories/itens', 'Inventories::index');
         $routes->get('inventories/livro/(:num)', 'Inventories::livro/$1');
+        // Contábil e Escrita > Relatórios gerenciais > Movimentação de produtos do inventário
+        $routes->get('inventory_movement', 'Inventory_movement::index');
+        $routes->get('inventory_movement/exportar/(:alpha)', 'Inventory_movement::exportar/$1');
     });
 
     $routes->group('api', function($routes) {

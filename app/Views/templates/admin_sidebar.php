@@ -2550,7 +2550,7 @@
 					['Apuração PIS/PASEP', 'fa-file-alt'],
 					['Apuração COFINS', 'fa-file-alt'],
 					['Posição do estoque inventariado', 'fa-file-alt'],
-					['Movimentação de produtos do inventário', 'fa-file-alt'],
+					['Movimentação de produtos do inventário', 'fa-file-alt', 'accounting/inventory_movement', '096.05', '\App\Controllers\Accounting\Inventory_movement'],
 				]],
 				['Parâmetros gerais', 'fa-sliders-h', [
 					['Relatório previsão contábil', 'fa-file-alt'],
