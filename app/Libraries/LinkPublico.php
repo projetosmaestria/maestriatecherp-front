@@ -17,7 +17,8 @@ namespace App\Libraries;
  * exigido nas gravações junto com a origem conferida, para impedir envio a partir de outro site.
  *
  * Contexto: o mesmo formato serve à cotação (padrão, CONTEXTO_COTACAO) e ao portal do cliente do projeto
- * (CONTEXTO_PORTAL, App\Controllers\PortalCliente). Cada contexto tem o seu AAD e a sua chave do formulário, então o
+ * (CONTEXTO_PORTAL, App\Controllers\PortalCliente) e ao link de agendamento da Agenda (CONTEXTO_AGENDA,
+ * App\Controllers\AgendaPublica). Cada contexto tem o seu AAD e a sua chave do formulário, então o
  * código de um não abre o outro.
  * Testes: tests/unit/LinkPublicoTest.php.
  */
@@ -26,8 +27,9 @@ class LinkPublico
     private const VERSAO = "\x01";
     public const CONTEXTO_COTACAO = 'cotacao';
     public const CONTEXTO_PORTAL = 'portal';
-    private const AAD = [self::CONTEXTO_COTACAO => 'saxweb-cotacao-v1', self::CONTEXTO_PORTAL => 'saxweb-portal-v1'];
-    private const INFO_FORMULARIO = [self::CONTEXTO_COTACAO => 'saxweb-cotacao-formulario', self::CONTEXTO_PORTAL => 'saxweb-portal-formulario'];
+    public const CONTEXTO_AGENDA = 'agenda';
+    private const AAD = [self::CONTEXTO_COTACAO => 'saxweb-cotacao-v1', self::CONTEXTO_PORTAL => 'saxweb-portal-v1', self::CONTEXTO_AGENDA => 'saxweb-agenda-v1'];
+    private const INFO_FORMULARIO = [self::CONTEXTO_COTACAO => 'saxweb-cotacao-formulario', self::CONTEXTO_PORTAL => 'saxweb-portal-formulario', self::CONTEXTO_AGENDA => 'saxweb-agenda-formulario'];
     private const CNPJ_VAZIO = '00000000000000';
     public const TAMANHO_CODIGO = 100;
     /** Validade do token do formulário (segundos) */

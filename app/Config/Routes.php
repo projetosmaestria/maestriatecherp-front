@@ -570,6 +570,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('cte_consultation/exportar/(:alpha)', 'Cte_consultation::exportar/$1');
         // Vendas > Utilitários > Agenda, Importação Planilha de Serviços e Importação de Produtos
         $routes->get('agenda', 'Agenda::index');
+        $routes->get('agenda/link_endereco', 'Agenda::linkEndereco');
         $routes->get('service_sheets', 'Service_sheets::index');
         $routes->get('service_sheets/modelo', 'Service_sheets::modelo');
         $routes->post('service_sheets/ler', 'Service_sheets::ler');
@@ -1571,6 +1572,16 @@ $routes->post('portal/comentar', 'PortalCliente::comentar');
 $routes->post('portal/aprovar', 'PortalCliente::aprovar');
 $routes->post('portal/ajuste', 'PortalCliente::ajuste');
 $routes->get('portal/(:segment)', 'PortalCliente::index/$1');
+
+// Link de agendamento do colaborador, SEM login (código opaco do link; ver App\Controllers\AgendaPublica). Fora dos grupos
+// auth/modulo e nas exceções deles em app/Config/Filters.php. Consultas e gravações só por POST com JSON.
+$routes->post('agendar/dados', 'AgendaPublica::dados');
+$routes->post('agendar/horarios', 'AgendaPublica::horarios');
+$routes->post('agendar/solicitar', 'AgendaPublica::solicitar');
+$routes->post('agendar/cancelamento', 'AgendaPublica::consultarCancelamento');
+$routes->post('agendar/cancelar', 'AgendaPublica::cancelar');
+$routes->get('agendar/(:segment)/cancelar/(:segment)', 'AgendaPublica::cancelamento/$1/$2');
+$routes->get('agendar/(:segment)', 'AgendaPublica::index/$1');
 
 // Módulos contratados à parte instalados ao lado do front (App\Libraries\ModulosInstalados): os arquivos estáticos de cada
 // um (JS e CSS da pasta web/public, com login e licença) e as rotas que cada módulo registra, com os filtros auth e modulo.

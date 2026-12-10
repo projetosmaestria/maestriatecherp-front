@@ -1446,6 +1446,16 @@ if (!function_exists('permissoes_grupos')) {
                     '03' => ['emitir relatórios do log de usuários', 'Relatórios'],
                 ],
             ],
+            // Vendas > Utilitários > Agenda; 578.06 (link de agendamento) é do SAX Web (script_agenda_link.sql)
+            '578' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Utilitários &gt; 578 - Agenda',
+                'objeto' => 'compromissos da agenda',
+                'funcoes' => [
+                    '01' => ['consultar a agenda', 'Consultar'],
+                    '05' => ['ver a agenda de outros colaboradores', 'Ver Agenda de outros colaboradores'],
+                    '06' => ['configurar o link de agendamento e responder os pedidos de reunião', 'Link de agendamento'],
+                ],
+            ],
             // Separação de pedidos (SAX Separação no Windows e aplicativo): 580.04 é do SAX Web (script_separacao_fora_status_permissao.sql)
             '580' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Venda &gt; 580 - Separação de Produtos',

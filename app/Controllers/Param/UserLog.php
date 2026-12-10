@@ -302,6 +302,9 @@ class UserLog extends BaseController
         'cad_extratobanco_linhas' => ['nome' => 'Linhas de extrato bancário', 'tela' => null],
         // Gerenciador de comissões (liberar/bloquear, ajuste, pagamento gerado e estornado); a tela é a da etapa 2 (sales/commissions)
         'comis_pgto' => ['nome' => 'Comissões (gerenciador)', 'tela' => 'sales/commissions#'],
+        // Agenda: link de agendamento e pedidos de reunião (578.06)
+        'agenda_link' => ['nome' => 'Link de agendamento', 'tela' => 'general/agenda#'],
+        'agenda_solicitacao' => ['nome' => 'Pedidos de reunião', 'tela' => 'general/agenda?pedido='],
     ];
 
     /**
