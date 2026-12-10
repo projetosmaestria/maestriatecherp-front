@@ -20,7 +20,7 @@ import { seloTipo, seloSituacao, qtd, dataBr } from "../utils/listagem.js";
  */
 
 let alterado = false;
-let opcoes = { setores: [], marcas: [], subgrupos: [], supervisor: false, limite: 5000 };
+let opcoes = { setores: [], marcas: [], subgrupos: [], supervisor: false, limite: 50000, limite_na_hora: 5000 };
 let grupo = null;
 let produtos = [];
 let previa = null;
@@ -141,6 +141,7 @@ function desenharPrevia(p) {
     const avisos = [];
     if (p.bloqueio) avisos.push(`<div class="alert alert-warning mb-2"><i class="fas fa-lock mr-1"></i> ${escapar(p.bloqueio)}</div>`);
     if (acima) avisos.push(`<div class="alert alert-warning mb-2">São ${qtd(r.com_diferenca)} produtos com diferença, acima do limite de ${qtd(p.limite)} por correção. Restrinja os produtos (grupo, subgrupo, marca ou produtos escolhidos) e veja as diferenças de novo.</div>`);
+    if (!acima && r.com_diferenca > p.limite_na_hora) avisos.push(`<div class="alert alert-info mb-2"><i class="fas fa-bell mr-1"></i> São ${qtd(r.com_diferenca)} produtos com diferença: ao efetuar, a correção vai para segundo plano. O sino avisa quando terminar e, enquanto isso, os movimentos de estoque esperam ela acabar.</div>`);
     if (r.com_lote && p.tipo !== "E") avisos.push(`<div class="alert alert-light border mb-2">${qtd(r.com_lote)} produto(s) controla(m) lote/série: o saldo do setor é corrigido, mas o saldo dos lotes não muda. Confira depois em Lotes e séries.</div>`);
     const resumo = `<div class="corretor-resumo">
         <span>Produtos verificados <b>${qtd(r.produtos)}</b></span>
@@ -212,6 +213,11 @@ async function efetuar() {
         return;
     }
     alterado = false;
+    if (res.status === 202) {
+        await Swal.fire({ icon: "info", title: "Correção em segundo plano", text: res.dados.message, confirmButtonColor: "#375265" });
+        location.href = `${base()}/purchase/stock_corrector/view/${encodeURIComponent(res.dados.codigo)}`;
+        return;
+    }
     const extras = (res.dados.avisos || []).map((a) => `<li>${escapar(a)}</li>`).join("");
     await Swal.fire({
         icon: "success",
@@ -283,7 +289,8 @@ async function iniciarVisualizacao() {
     if (d.situacao !== "E") {
         $("#aviso_situacao").removeClass("d-none").html(d.situacao === "R"
             ? `<div class="text-danger"><i class="fas fa-exclamation-triangle mr-1"></i> Esta correção não foi concluída: nada foi gravado no estoque. ${escapar(d.observacao || "")}</div>`
-            : '<div class="text-warning"><i class="fas fa-hourglass-half mr-1"></i> Esta correção está em processamento: os movimentos de estoque do setor esperam ela terminar.</div>');
+            : '<div class="text-warning"><i class="fas fa-hourglass-half mr-1"></i> Esta correção está em processamento: os movimentos de estoque do setor esperam ela terminar. O sino avisa quando terminar; esta página se atualiza sozinha.</div>');
+        if (d.situacao === "A") setTimeout(() => location.reload(), 15000);
     }
     $("#dados_corretor").html(`<div class="row">
         ${campo("Nº da correção", `<span class="grid-numero">${escapar(d.codigo)}</span>`)}
@@ -298,11 +305,15 @@ async function iniciarVisualizacao() {
         ${campo("Observação", d.observacao && d.situacao !== "R" ? `<span style="white-space:pre-wrap">${escapar(d.observacao)}</span>` : "", "col-12 col-lg-6")}
     </div>`);
     const difs = d.diferencas || [];
-    $("#qtd_diferencas").text(difs.length ? `· ${qtd(difs.length)}` : "");
+    const totalDifs = d.total_diferencas || difs.length;
+    $("#qtd_diferencas").text(totalDifs ? `· ${qtd(totalDifs)}` : "");
     $("#diferencas_corretor").html(`<div class="corretor-tabela">${tabelaDiferencas(difs, { tipo: d.tipo, vazio: d.tipo === "Z" ? "A correção não encontrou diferenças." : "Nenhuma diferença registrada." })}</div>
+        ${difs.length < totalDifs ? `<p class="ajuda mt-1 mb-0">Mostrando ${qtd(difs.length)} de ${qtd(totalDifs)}: o relatório em PDF traz as mesmas linhas; para ver um produto, filtre pelo código na Movimentação de estoque.</p>` : ""}
         ${d.sem_diferenca_registrados ? `<p class="ajuda mt-1 mb-0">O SAX desktop registrou também ${qtd(d.sem_diferenca_registrados)} produto(s) conferido(s) sem diferença.</p>` : ""}`);
-    $("#qtd_movimentos").text((d.movimentos || []).length ? `· ${qtd(d.movimentos.length)}` : "");
-    $("#movimentos_corretor").html(tabelaMovimentos(d.movimentos || []));
+    const movs = d.movimentos || [];
+    const totalMovs = d.total_movimentos || movs.length;
+    $("#qtd_movimentos").text(totalMovs ? `· ${qtd(totalMovs)}` : "");
+    $("#movimentos_corretor").html(`${tabelaMovimentos(movs)}${movs.length < totalMovs ? `<p class="ajuda mt-1 mb-0">Mostrando ${qtd(movs.length)} de ${qtd(totalMovs)}.</p>` : ""}`);
     $("#qtd_produtos_filtro").text((d.produtos_filtro || []).length ? `· ${qtd(d.produtos_filtro.length)}` : "");
     $("#produtos_filtro_corretor").html(tabelaProdutosFiltro(d.produtos_filtro || []));
     $("#menu_mais_acoes").html(menuAcoes(d));
