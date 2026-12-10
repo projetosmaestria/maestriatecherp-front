@@ -1315,6 +1315,7 @@
 			$menu_open = in_array($controller, [
 				"\App\Controllers\Purchase\Stock_movement",
 				"\App\Controllers\Purchase\Stock_sheet",
+				"\App\Controllers\Purchase\Products_by_sector",
 				"\App\Controllers\Purchase\Stock_adjustments",
 				"\App\Controllers\Purchase\Stock_transfers",
 				"\App\Controllers\Purchase\Stock_requisitions",
@@ -1345,6 +1346,12 @@
 						<a <?= bloqueio_permissao('061.01') ?> href="<?= base_url('purchase/stock_sheet') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Stock_sheet") ? 'active' : '' ?>">
 							<i class="fas fa-table nav-icon"></i>
 							<p>Planilha do estoque geral</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('051.02') ?> href="<?= base_url('purchase/products_by_sector') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Products_by_sector") ? 'active' : '' ?>">
+							<i class="fas fa-layer-group nav-icon"></i>
+							<p>Produtos nos setores</p>
 						</a>
 					</li>
 					<li class="nav-item">
