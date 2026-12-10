@@ -1081,6 +1081,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('stock_adjustments/create', 'Stock_adjustments::create');
         $routes->get('stock_adjustments/view/(:num)', 'Stock_adjustments::view/$1');
         $routes->get('stock_adjustments/exportar/(:alpha)', 'Stock_adjustments::exportar/$1');
+        $routes->get('stock_corrector', 'Stock_corrector::index');
+        $routes->get('stock_corrector/create', 'Stock_corrector::create');
+        $routes->get('stock_corrector/view/(:num)', 'Stock_corrector::view/$1');
+        $routes->get('stock_corrector/exportar/(:alpha)', 'Stock_corrector::exportar/$1');
+        $routes->get('stock_corrector/relatorio/(:num)', 'Stock_corrector::relatorio/$1');
         $routes->get('stock_transfers', 'Stock_transfers::index');
         $routes->get('stock_transfers/create', 'Stock_transfers::create');
         $routes->get('stock_transfers/edit/(:num)', 'Stock_transfers::edit/$1');
