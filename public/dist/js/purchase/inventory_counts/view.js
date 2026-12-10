@@ -234,8 +234,12 @@ async function importarPlanilha() {
         $("#imp_previa").html(`
             <div class="alert ${d.encontrados.length ? "alert-info" : "alert-warning"}">${linhas.length} linha(s) lida(s) (código na coluna ${lida.dados.colunas.codigo}, quantidade na ${lida.dados.colunas.quantidade}):
                 <b>${d.encontrados.length}</b> produto(s) serão lançados${d.problemas.length ? `, <b>${d.problemas.length}</b> linha(s) ficam de fora` : ""}.</div>
-            ${tabelaHtml([["Produto"], ["Linhas"], ["Na planilha", true], ["Antes", true], ["Depois", true]], d.encontrados.slice(0, 300).map((e) => `<tr><td>${escapar(e.produto)} - ${escapar(e.descricao)}</td><td>${e.linhas.join(", ")}</td>
-                <td class="text-right">${qtd(e.quantidade)}</td><td class="text-right">${qtd(e.antes)}</td><td class="text-right"><b>${qtd(e.depois)}</b></td></tr>`), "Nenhum produto da planilha pode ser lançado.")}
+            ${d.encontrados.length ? `<div class="table-responsive"><table class="table table-sm grid-padrao mb-0"><thead><tr><th>Produto</th>
+                <th class="d-none d-md-table-cell">Linhas</th><th class="text-right d-none d-md-table-cell">Na planilha</th><th class="text-right d-none d-md-table-cell">Antes</th><th class="text-right">Depois</th></tr></thead><tbody>
+                ${d.encontrados.slice(0, 300).map((e) => `<tr><td style="white-space:normal">${escapar(e.produto)} - ${escapar(e.descricao)}
+                    <div class="small text-muted d-md-none">linha(s) ${e.linhas.join(", ")} · planilha ${qtd(e.quantidade)} · antes ${qtd(e.antes)}</div></td>
+                <td class="d-none d-md-table-cell">${e.linhas.join(", ")}</td><td class="text-right d-none d-md-table-cell">${qtd(e.quantidade)}</td><td class="text-right d-none d-md-table-cell">${qtd(e.antes)}</td><td class="text-right"><b>${qtd(e.depois)}</b></td></tr>`).join("")}
+                </tbody></table></div>` : '<p class="text-muted mb-0">Nenhum produto da planilha pode ser lançado.</p>'}
             ${d.problemas.length ? `<h6 class="mt-3">Linhas que ficam de fora</h6>${tabelaHtml([["Linha"], ["Código"], ["Motivo"]], d.problemas.slice(0, 300).map((p) => `<tr><td>${p.linha}</td><td>${escapar(p.codigo)}${p.descricao ? ` - ${escapar(p.descricao)}` : ""}</td><td>${escapar(p.motivo)}</td></tr>`), "")}` : ""}
             ${d.encontrados.length > 300 || d.problemas.length > 300 ? '<p class="small text-muted">As listas mostram até 300 linhas.</p>' : ""}`);
         $("#imp_gravar").toggleClass("d-none", !d.encontrados.length);
