@@ -228,6 +228,7 @@ const ROTAS = [
   { rota: 'accounting/referential_plan', modulo: 4, nome: 'Plano contábil Receita Federal' },
   { rota: 'accounting/competences', modulo: 4, nome: 'Competências' },
   { rota: 'accounting/lots', modulo: 4, nome: 'Lote de lançamentos' },
+  { rota: 'accounting/entries', modulo: 4, nome: 'Lançamentos contábeis' },
   { rota: 'accounting/inventories', modulo: 4, nome: 'Inventários' },
   { rota: 'realty/dimob', modulo: 8, nome: 'Consulta Dimob' },
   { rota: 'realty/rent_adjustments', modulo: 8, nome: 'Reajuste anual de aluguel' },

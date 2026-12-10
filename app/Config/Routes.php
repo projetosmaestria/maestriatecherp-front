@@ -1504,6 +1504,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('lots/view/(:num)', 'Lots::view/$1');
         $routes->get('lots/exportar/(:alpha)', 'Lots::exportar/$1');
         $routes->get('lots/conferencia', 'Lots::conferencia');
+        // Contábil > Lançamentos contábeis (consulta por lançamento; inclusão e exclusão pelo Lote de lançamentos)
+        $routes->get('entries', 'Entries::index');
+        $routes->get('entries/edit/(:num)', 'Entries::edit/$1');
+        $routes->get('entries/view/(:num)', 'Entries::view/$1');
+        $routes->get('entries/exportar/(:alpha)', 'Entries::exportar/$1');
         // Contábil e Escrita > Inventário > Inventários (edit = digitação dos itens; view = consulta dos itens)
         $routes->get('inventories', 'Inventories::index');
         $routes->get('inventories/create', 'Inventories::create');
