@@ -346,6 +346,8 @@ if (!function_exists('permissoes_grupos')) {
             '174' => ['caminho' => 'Aba Financeiro &gt; Supervisor &gt; 174 - Gerar fornecedores no plano contábil (é o item do plano contábil idêntico; o nome está trocado na árvore do desktop)', 'objeto' => 'o plano contábil idêntico ao plano financeiro', 'funcoes' => ['01' => ['gerar o plano contábil idêntico ao plano financeiro', 'Acessar']]],
             // Contábil > Competências: a 163.01 abre a tela e libera incluir, alterar e excluir, como no desktop (só tem .01 e .02 Encerrar)
             '163' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 163 - Competências', 'objeto' => 'competências', 'funcoes' => ['01' => ['consultar, cadastrar, alterar e excluir competências', 'Consultar']]],
+            // Contábil > Histórico contábil: como no desktop, a .01 abre a tela e libera cadastrar, alterar e excluir
+            '172' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 172 - Histórico Contábil', 'objeto' => 'históricos contábeis', 'funcoes' => ['01' => ['consultar, cadastrar, alterar e excluir históricos contábeis', 'Acessar']]],
             // Contábil > Lote de lançamentos e Lançamentos contábeis (no desktop o item se chama 164 - Consulta Lançamentos);
             // a .06 altera e recalcula os lotes e lançamentos gerados pela integração (pagar, receber e arquivo retorno), além da .03
             '164' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 164 - Consulta Lançamentos', 'objeto' => 'lotes e lançamentos contábeis', 'funcoes' => [

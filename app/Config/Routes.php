@@ -1509,6 +1509,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('entries/edit/(:num)', 'Entries::edit/$1');
         $routes->get('entries/view/(:num)', 'Entries::view/$1');
         $routes->get('entries/exportar/(:alpha)', 'Entries::exportar/$1');
+        // Contábil > Histórico contábil (textos padrão dos lançamentos; permissão 172.01 para tudo, como no desktop)
+        $routes->get('histories', 'Histories::index');
+        $routes->get('histories/create', 'Histories::create');
+        $routes->get('histories/edit/(:num)', 'Histories::edit/$1');
+        $routes->get('histories/view/(:num)', 'Histories::view/$1');
+        $routes->get('histories/exportar/(:alpha)', 'Histories::exportar/$1');
         // Contábil e Escrita > Inventário > Inventários (edit = digitação dos itens; view = consulta dos itens)
         $routes->get('inventories', 'Inventories::index');
         $routes->get('inventories/create', 'Inventories::create');

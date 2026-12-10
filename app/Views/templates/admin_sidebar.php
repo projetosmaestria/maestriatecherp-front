@@ -2494,7 +2494,7 @@
 					['Competências', 'fa-calendar-alt', 'accounting/competences', '163.01', '\App\Controllers\Accounting\Competences'],
 					['Lote de lançamentos', 'fa-layer-group', 'accounting/lots', '164.01', '\App\Controllers\Accounting\Lots'],
 					['Lançamentos contábeis', 'fa-search-dollar', 'accounting/entries', '164.01', '\App\Controllers\Accounting\Entries'],
-					['Histórico contábil', 'fa-comment-alt'],
+					['Histórico contábil', 'fa-comment-alt', 'accounting/histories', '172.01', '\App\Controllers\Accounting\Histories'],
 					['Relatório razão', 'fa-file-alt'],
 					['Relatório diário', 'fa-file-alt'],
 					['Balancete', 'fa-balance-scale'],
