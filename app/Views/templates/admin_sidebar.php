@@ -1319,6 +1319,7 @@
 				"\App\Controllers\Purchase\Stock_transfers",
 				"\App\Controllers\Purchase\Stock_requisitions",
 				"\App\Controllers\Purchase\Lot_series",
+				"\App\Controllers\Purchase\Lot_corrector",
 				"\App\Controllers\Purchase\Addressing",
 				"\App\Controllers\Purchase\Addressing_area",
 				"\App\Controllers\Purchase\Addressing_sector",
@@ -1369,6 +1370,12 @@
 						<a <?= bloqueio_permissao('051.03') ?> href="<?= base_url('purchase/lot_series') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Lot_series") ? 'active' : '' ?>">
 							<i class="fas fa-layer-group nav-icon"></i>
 							<p>Lotes e séries</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('379.01') ?> href="<?= base_url('purchase/lot_corrector') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Lot_corrector") ? 'active' : '' ?>">
+							<i class="fas fa-wrench nav-icon"></i>
+							<p>Corretor de lotes/séries</p>
 						</a>
 					</li>
 					<li class="nav-item">

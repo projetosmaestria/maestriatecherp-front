@@ -53,6 +53,7 @@ class UserLog extends BaseController
         'departamento' => ['nome' => 'Departamentos', 'tela' => 'purchase/departaments/view/'],
         'setores' => ['nome' => 'Setores de estoque', 'tela' => 'purchase/sectors/view/'],
         'lotes_series' => ['nome' => 'Lotes e séries', 'tela' => 'purchase/lot_series?abrir='],
+        'corretor_lotes' => ['nome' => 'Corretor de lotes/séries', 'tela' => 'purchase/lot_corrector?produto='],
         'ace_hist' => ['nome' => 'Acertos de estoque', 'tela' => 'purchase/stock_adjustments/view/'],
         // Requisições (Q) e transferências entre setores (T) na mesma tabela: o link abre a tela pelo tipo gravado
         'movinterno' => ['nome' => 'Requisições e transferências entre setores', 'tela' => 'purchase/stock_requisitions/abrir/'],

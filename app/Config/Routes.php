@@ -1077,6 +1077,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('stock_sheet/exportar/(:alpha)', 'Stock_sheet::exportar/$1');
         $routes->get('lot_series', 'Lot_series::index');
         $routes->get('lot_series/exportar/(:alpha)', 'Lot_series::exportar/$1');
+        $routes->get('lot_corrector', 'Lot_corrector::index');
+        $routes->get('lot_corrector/exportar/(:alpha)', 'Lot_corrector::exportar/$1');
         $routes->get('stock_adjustments', 'Stock_adjustments::index');
         $routes->get('stock_adjustments/create', 'Stock_adjustments::create');
         $routes->get('stock_adjustments/view/(:num)', 'Stock_adjustments::view/$1');

@@ -6,8 +6,10 @@ import { api_get } from "../api/get.js";
  * a nota de saída e o acerto usam o mesmo quando tiverem tela no SAX Web), para a regra e o visual serem iguais em todo
  * lugar. A API confere tudo de novo ao gravar (rotina única de estoque).
  *
- *   distribuirLotes({ produto: { codigo, descricao }, quantidade, unidade, setor, entSai: "E" | "S", lotes })
+ *   distribuirLotes({ produto: { codigo, descricao }, quantidade, unidade, setor, entSai: "E" | "S", lotes, somenteCadastrados })
  *       → Promise com a lista [{ lote_serie_id, lote, serie, validade, fabricacao, quantidade }] ou null (cancelado)
+ *     somenteCadastrados (entrada): só aceita lote/série já cadastrado do produto e devolve o lote_serie_id dele
+ *       (Corretor de lotes/séries, que liga lotes a um movimento já gravado e não cria lote novo).
  *     Entrada: digita lote/série (ou escolhe um já cadastrado do produto), validade e fabricação.
  *     Saída:   escolhe entre os lotes com saldo no setor, com a sugestão FEFO (validade mais próxima primeiro);
  *              vencido aparece em vermelho com aviso e não é bloqueado.
@@ -85,7 +87,7 @@ function criarModal() {
     return $(`#${ID}`);
 }
 
-export async function distribuirLotes({ produto, quantidade, unidade = "", setor = 0, entSai = "E", lotes = [] } = {}) {
+export async function distribuirLotes({ produto, quantidade, unidade = "", setor = 0, entSai = "E", lotes = [], somenteCadastrados = false } = {}) {
     let dados;
     try {
         dados = await api_get("/lotes_series/saldos", { produto: produto.codigo, setor: setor || 0 });
@@ -112,7 +114,9 @@ export async function distribuirLotes({ produto, quantidade, unidade = "", setor
 
     /* ---------------------------------------------------------------- entrada */
     function desenharEntrada(lista) {
-        $m.find(`#${ID}-ajuda`).html(tipo === "S"
+        $m.find(`#${ID}-ajuda`).html(somenteCadastrados
+            ? `Digite e escolha na lista ${tipo === "S" ? "as séries já cadastradas" : "os lotes já cadastrados"} do produto${tipo === "S" ? " (cada série vale 1; série que já tem saldo não entra de novo)" : " e a quantidade de cada um"}.`
+            : tipo === "S"
             ? "Uma linha por série (cada série vale 1). Série que já tem saldo não entra de novo."
             : `Digite o lote (ou escolha um já cadastrado do produto)${usaSerie ? " e a série" : ""}, a validade e a quantidade. Lote já cadastrado é reaproveitado.${exigirValidade && usaLote ? " A validade do lote é obrigatória (Parâmetros do sistema)." : ""}`);
         $m.find(`#${ID}-acoes`).html(`<button type="button" class="btn btn-sm btn-outline-secondary" data-acao="adicionar"><i class="fas fa-plus mr-1"></i>Adicionar ${tipo === "S" ? "série" : "lote"}</button>`);
@@ -123,7 +127,7 @@ export async function distribuirLotes({ produto, quantidade, unidade = "", setor
                 ${usaLote ? `<div class="form-group col-6 col-md-3 mb-1"><label class="small mb-0 ${tipo === "L" ? "obrigatorio" : ""}">Lote</label>
                   <input type="text" class="form-control form-control-sm" data-campo="lote" maxlength="50" list="${ID}-existentes" value="${esc(l.lote)}"></div>` : ""}
                 ${usaSerie ? `<div class="form-group col-6 col-md-3 mb-1"><label class="small mb-0 ${tipo === "S" ? "obrigatorio" : ""}">Série</label>
-                  <input type="text" class="form-control form-control-sm" data-campo="serie" maxlength="50" value="${esc(l.serie)}"></div>` : ""}
+                  <input type="text" class="form-control form-control-sm" data-campo="serie" maxlength="50" ${somenteCadastrados && !usaLote ? `list="${ID}-existentes"` : ""} value="${esc(l.serie)}"></div>` : ""}
                 ${usaLote ? `<div class="form-group col-6 col-md-2 mb-1"><label class="small mb-0 ${exigirValidade ? "obrigatorio" : ""}">Validade</label>
                   <input type="date" class="form-control form-control-sm" data-campo="validade" value="${esc(l.validade)}"></div>
                 <div class="form-group col-6 col-md-2 mb-1"><label class="small mb-0">Fabricação</label>
@@ -145,7 +149,7 @@ export async function distribuirLotes({ produto, quantidade, unidade = "", setor
         const achado = (lote || serie) && existentes.find((l) => String(l.lote || "").toLowerCase() === lote && String(l.serie || "").toLowerCase() === serie);
         $linha.find(".lote-info").html(achado
             ? `Já cadastrado: ${seloValidade(achado)} · saldo ${qtd(achado.saldo_geral)}${achado.validade && $linha.find('[data-campo="validade"]').val() && $linha.find('[data-campo="validade"]').val() !== achado.validade ? ' · <span class="text-warning">a validade digitada não altera o cadastro</span>' : ""}`
-            : (lote || serie ? '<span class="badge badge-info">Novo</span>' : ""));
+            : (lote || serie ? (somenteCadastrados ? '<span class="badge badge-warning">Não cadastrado: escolha um da lista</span>' : '<span class="badge badge-info">Novo</span>') : ""));
         if (achado && achado.validade && !$linha.find('[data-campo="validade"]').val()) $linha.find('[data-campo="validade"]').val(achado.validade);
     }
 
@@ -153,7 +157,8 @@ export async function distribuirLotes({ produto, quantidade, unidade = "", setor
         return corpo.find(".lote-linha").map(function () {
             const $l = $(this);
             const v = (c) => String($l.find(`[data-campo="${c}"]`).val() ?? "").trim();
-            return { lote_serie_id: 0, lote: v("lote"), serie: v("serie"), validade: v("validade"), fabricacao: v("fabricacao"), quantidade: arred(v("quantidade")) };
+            const achado = somenteCadastrados && existentes.find((x) => String(x.lote || "").toLowerCase() === v("lote").toLowerCase() && String(x.serie || "").toLowerCase() === v("serie").toLowerCase());
+            return { lote_serie_id: achado ? achado.id : 0, lote: v("lote"), serie: v("serie"), validade: v("validade"), fabricacao: v("fabricacao"), quantidade: arred(v("quantidade")) };
         }).get();
     }
 
@@ -216,6 +221,7 @@ export async function distribuirLotes({ produto, quantidade, unidade = "", setor
                 if (tipo === "S" && !l.serie) p.push(`${n}: informe a série.`);
                 if (tipo === "A" && !l.lote && !l.serie) p.push(`${n}: informe o lote ou a série.`);
                 const ja = existentes.find((x) => String(x.lote || "").toLowerCase() === l.lote.toLowerCase() && String(x.serie || "").toLowerCase() === l.serie.toLowerCase());
+                if (somenteCadastrados && (l.lote || l.serie) && !ja) p.push(`${n}: ${[l.lote, l.serie].filter(Boolean).join(" / ")} não está cadastrado para o produto; escolha um da lista.`);
                 if (exigirValidade && usaLote && l.lote && !l.validade && !(ja && ja.validade)) p.push(`${n}: informe a validade do lote.`);
                 if (l.serie && ja && num(ja.saldo_geral) > 0) p.push(`${n}: a série ${l.serie} já tem saldo e não entra de novo.`);
                 const chave = `${l.lote.toLowerCase()}|${l.serie.toLowerCase()}`;
