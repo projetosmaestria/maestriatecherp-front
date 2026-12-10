@@ -22,6 +22,7 @@ import { escapar } from "../utils/listagem.js";
 let tipoId = "";
 let conv = null;
 let alterado = false;
+let conferidoAte = ""; // última data conferida (resumo): padrão do "Conferir a partir de"
 
 const SITUACOES = [
     ["PENDENTE", "Na fila", "warning", "Aguardando o envio ao banco"],
@@ -453,10 +454,45 @@ async function ativarWebhook() {
     await carregar();
 }
 
+// A API confere no máximo 31 dias para trás por vez (services/financeiro/cobranca_bancaria/conferencia.js)
+const MAX_DIAS_CONFERIR = 31;
+const isoDe = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const diasAtras = (dias) => { const d = new Date(); d.setDate(d.getDate() - dias); return isoDe(d); };
+
+/** "Conferir agora": pergunta desde quando buscar no banco (padrão: de onde a última conferência parou). Devolve a data ou null. */
+async function perguntarDesde() {
+    const max = isoDe(new Date());
+    const min = diasAtras(MAX_DIAS_CONFERIR);
+    let padrao = conferidoAte || diasAtras(30);
+    if (padrao < min) padrao = min;
+    if (padrao > max) padrao = max;
+    const r = await Swal.fire({
+        title: "Conferir pagamentos no banco",
+        html: `<p class="text-left small mb-3">O SAX Web busca no banco os boletos pagos e baixados a partir da data abaixo e dá baixa nos títulos. Para buscar de novo um período que ficou para trás (ex.: boleto pago antes de ligar a cobrança registrada), escolha uma data anterior, até ${MAX_DIAS_CONFERIR} dias atrás. Pagamento já baixado não é baixado de novo.</p>
+            <label class="d-block text-left mb-1" for="cr_conferir_desde">Conferir a partir de</label>
+            <input type="date" id="cr_conferir_desde" class="form-control" value="${padrao}" min="${min}" max="${max}">`,
+        showCancelButton: true, confirmButtonText: "Conferir", cancelButtonText: "Cancelar", focusConfirm: false,
+        preConfirm: () => {
+            const v = String($("#cr_conferir_desde").val() || "");
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return Swal.showValidationMessage("Informe a data.");
+            if (v > max) return Swal.showValidationMessage("A data não pode ser futura.");
+            if (v < min) return Swal.showValidationMessage(`Informe uma data a partir de ${dataBr(min)}.`);
+            return v;
+        },
+    });
+    return r.isConfirmed ? r.value : null;
+}
+
 async function rotina(conferir) {
     const botao = conferir ? "#cr_conferir" : "#cr_processar";
+    let corpo = { conferir };
+    if (conferir) {
+        const desde = await perguntarDesde();
+        if (!desde) return;
+        corpo = { conferir, tipo: Number(tipoId), desde };
+    }
     const $b = $(botao).prop("disabled", true);
-    const r = await api_requisicao("POST", "/cobranca_bancaria/rotina", { conferir });
+    const r = await api_requisicao("POST", "/cobranca_bancaria/rotina", corpo);
     $b.prop("disabled", false);
     if (!r.ok) return avisarLista(r, conferir ? "Não foi possível conferir agora" : "Não foi possível processar agora");
     const d = r.dados || {};
@@ -492,6 +528,7 @@ async function carregarResumo() {
         return;
     }
     const d = r.dados || {};
+    conferidoAte = d.conferido_ate || "";
     const sit = d.situacoes || {};
     const fila = d.fila || {};
     const cnab = conv.canal === "CNAB240";

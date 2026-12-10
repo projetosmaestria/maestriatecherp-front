@@ -567,7 +567,7 @@ $momentos = ['juros' => 'Juros', 'multa' => 'Multa', 'desconto' => 'Desconto'];
                                     <div id="cr_resumo" class="mb-2"></div>
                                     <div class="d-flex flex-wrap mb-3" style="gap:.5rem">
                                         <button type="button" id="cr_processar" class="btn btn-outline-secondary btn-sm" <?= bloqueio_permissao('113.05') ?> title="Registra no banco os títulos novos e envia agora as alterações e baixas pendentes"><i class="fas fa-play mr-1"></i> <span>Processar agora</span></button>
-                                        <button type="button" id="cr_conferir" class="btn btn-outline-secondary btn-sm" <?= bloqueio_permissao('113.05') ?> title="Busca agora no banco os pagamentos e baixas e dá baixa nos títulos"><i class="fas fa-sync-alt mr-1"></i> Conferir agora</button>
+                                        <button type="button" id="cr_conferir" class="btn btn-outline-secondary btn-sm" <?= bloqueio_permissao('113.05') ?> title="Busca agora no banco os pagamentos e baixas (a partir da data escolhida) e dá baixa nos títulos"><i class="fas fa-sync-alt mr-1"></i> Conferir agora</button>
                                         <button type="button" id="cr_atualizar_resumo" class="btn btn-light border btn-sm"><i class="fas fa-redo mr-1"></i> Atualizar</button>
                                     </div>
                                 </div>
