@@ -1602,6 +1602,7 @@ if (!function_exists('permissoes_grupos')) {
                     '02' => ['cadastrar parâmetros da API', 'Novo'],
                     '03' => ['alterar parâmetros da API', 'Alterar'],
                     '04' => ['excluir parâmetros da API', 'Excluir'],
+                    '05' => ['ver o token ou gerar um novo token da API', 'Ver / gerar novo token'],
                 ],
             ],
             '409' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 409 - Departamentos', 'objeto' => 'departamentos'],
