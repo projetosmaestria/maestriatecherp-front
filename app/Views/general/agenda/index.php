@@ -6,7 +6,7 @@
 /*
  * Agenda (TfrmAgenda do desktop): à esquerda as agendas (colaboradores ou departamentos, com a 578.05), à direita o
  * calendário (FullCalendar) e o modal do compromisso. Montado por index.js; o link de agendamento e os pedidos de
- * reunião (578.06) por link.js.
+ * reunião (578.06) por link.js; o quadro Google Agenda (só com a integração ativada) por google.js.
  */
 ?>
 
@@ -22,6 +22,9 @@
     .campo-escolha .form-control[readonly] { background: #fff; }
     #calendario .evento-pedido { background: repeating-linear-gradient(45deg, #fff8e1, #fff8e1 6px, #fff1c2 6px, #fff1c2 12px); border: 1px dashed #d39e00; color: #5c4400; }
     #calendario .evento-pedido .fc-event-main { color: #5c4400; }
+    #calendario .evento-google { background: #eceff3; border: 1px solid #c7ced6; }
+    #calendario .evento-google .fc-event-main, #calendario .evento-google .fc-event-title, #calendario .evento-google .fc-event-time { color: #4b5563; }
+    #calendario .fc-list .evento-google .fc-list-event-dot { border-color: #9ca3af; }
     .pedido-item { display: block; width: 100%; text-align: left; border: 1px solid #e5e7eb; border-left: 3px solid #d39e00; border-radius: 8px; background: #fff; padding: .45rem .6rem; margin-bottom: .4rem; }
     .pedido-item:hover, .pedido-item:focus { background: #fffbeb; }
     .pedido-item span { display: block; }
@@ -62,6 +65,12 @@
                 <div class="card">
                     <div class="card-body" id="painel_agendas">
                         <div class="text-muted small">Carregando…</div>
+                    </div>
+                </div>
+                <div class="card" id="card_google" hidden>
+                    <div class="card-body">
+                        <h2 class="h6 mb-2"><i class="fab fa-google mr-1" aria-hidden="true"></i> Google Agenda</h2>
+                        <div id="painel_google"><div class="text-muted small">Carregando…</div></div>
                     </div>
                 </div>
                 <div class="card">

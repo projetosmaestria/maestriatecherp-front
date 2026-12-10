@@ -6,12 +6,14 @@ import { buscarProduto } from "../../helpers/buscas/produto.js";
 import { avisoPermissao } from "../../helpers/permissao.js";
 import { escapar, dataBr } from "../../helpers/acoes_registro.js";
 import { iniciarLink, eventosPedidos, abrirPedido } from "./link.js";
+import { iniciarGoogle, eventosGoogle, abrirEventoGoogle } from "./google.js";
 
 /*
  * Agenda (GET /agenda), como o TfrmAgenda do desktop: as agendas dos colaboradores (ou dos departamentos) num
  * calendário (FullCalendar) e o cadastro do compromisso (TFRM_CadastroCompromisso): responsável, envolvidos, lead,
  * "relativo a", cor e lembrete. Sem a 578.05 só a própria agenda. O link de agendamento e os pedidos de reunião
- * (578.06) ficam em link.js; os pedidos pendentes aparecem tracejados na própria agenda.
+ * (578.06) ficam em link.js; os pedidos pendentes aparecem tracejados na própria agenda. O Google Agenda fica em
+ * google.js: os eventos do Google aparecem cinza, só para leitura.
  */
 
 const CHAVE = "agenda_selecao";
@@ -87,7 +89,7 @@ async function carregarEventos(info, sucesso, falha) {
     const varios = r.dados.colaboradores.length > 1;
     const proprio = !tela.pode.outros || (s.modo === "colaborador" && s.colaboradores.includes(tela.proprio.codigo));
     const pedidos = await eventosPedidos(info.startStr.slice(0, 10), info.endStr.slice(0, 10), proprio);
-    sucesso(pedidos.concat(r.dados.data.map((e) => ({
+    sucesso(pedidos.concat(eventosGoogle(r.dados, varios), r.dados.data.map((e) => ({
         id: String(e.id), title: `${e.lembrete ? "🔔 " : ""}${e.assunto}${varios ? ` · ${e.colaborador_nome}` : ""}`,
         start: e.inicio, end: e.fim, backgroundColor: e.cor, borderColor: e.cor === "#ffffff" ? "#c7ced6" : e.cor, textColor: e.cor_texto,
         extendedProps: e,
@@ -108,11 +110,13 @@ function criarCalendario() {
         eventClick: (e) => {
             e.jsEvent.preventDefault();
             if (e.event.extendedProps.pedido) { abrirPedido(e.event.extendedProps.pedido); return; }
+            if (e.event.extendedProps.google) { abrirEventoGoogle(e.event.extendedProps.google); return; }
             abrir(e.event.id);
         },
         eventDidMount: (e) => {
             const x = e.event.extendedProps;
             if (x.pedido) { e.el.title = `Pedido de reunião pendente · ${x.pedido.nome} · ${x.pedido.tipo_titulo}`; return; }
+            if (x.google) { e.el.title = `Google Agenda · ${x.google.titulo} · ${x.google.colaborador_nome}`; return; }
             e.el.title = [x.assunto, x.local, x.colaborador_nome].filter(Boolean).join(" · ");
         },
     });
@@ -265,5 +269,6 @@ $(async function () {
     montarPainel();
     ligarModal();
     iniciarLink({ recarregar: () => calendario.refetchEvents() });
+    iniciarGoogle({ recarregar: () => calendario.refetchEvents() });
     $("#btnNovo").on("click", () => { const d = new Date(); d.setMinutes(d.getMinutes() < 30 ? 30 : 60, 0, 0); novo(local(d), somarMinutos(local(d), 30)); });
 });

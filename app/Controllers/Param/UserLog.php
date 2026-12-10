@@ -305,6 +305,7 @@ class UserLog extends BaseController
         // Agenda: link de agendamento e pedidos de reunião (578.06)
         'agenda_link' => ['nome' => 'Link de agendamento', 'tela' => 'general/agenda#'],
         'agenda_solicitacao' => ['nome' => 'Pedidos de reunião', 'tela' => 'general/agenda?pedido='],
+        'agenda_google_conta' => ['nome' => 'Google Agenda (conta do colaborador)', 'tela' => 'general/agenda#'],
     ];
 
     /**
