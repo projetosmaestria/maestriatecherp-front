@@ -396,6 +396,8 @@ async function carregarListas() {
     $("#setores_situacao").on("change", preencherSetores);
     if (!setores.length) $("#origem").after('<div class="campo-alerta">Nenhum setor disponível para você: confira a Liberação de filial do seu cadastro.</div>');
     (c && Array.isArray(c.data) ? c.data : []).filter((x) => x.ativo !== "N").forEach((x) => $("#centro_custo").append(new Option(`${x.codigo} - ${x.nome}`, x.codigo)));
+    // Centro de custo também com digitação para achar
+    $("#centro_custo").select2({ theme: "bootstrap4", language: "pt-BR", width: "100%" });
     return setores;
 }
 
@@ -420,7 +422,7 @@ async function iniciarEdicao() {
         garantirOpcao($("#origem"), d.origem, d.origem_nome);
         garantirOpcao($("#destino"), d.destino, d.destino_nome);
         if (d.centro_custo && !$("#centro_custo").find(`option[value="${d.centro_custo}"]`).length) $("#centro_custo").append(new Option(d.centro_custo_nome || d.centro_custo, d.centro_custo));
-        $("#centro_custo").val(d.centro_custo || "");
+        $("#centro_custo").val(d.centro_custo || "").trigger("change.select2");
         $("#data_mov").val(d.data_mov);
         $("#requerente").val(d.requerente || "");
         $("#requerente_texto").val(d.requerente ? `${d.requerente} - ${d.requerente_nome || ""}` : "");
