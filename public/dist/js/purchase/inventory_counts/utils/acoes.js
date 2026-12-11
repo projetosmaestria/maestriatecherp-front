@@ -6,7 +6,8 @@ import { escapar, qtd, moeda, urlBalanco, urlContagem, urlRelatorio, diferencaHt
 /*
  * Ações do balanço (menu "Mais ações" da grid, rodapé da prévia e barra da tela do balanço), como o menu da consulta do
  * desktop (BALANCOS.dfm): contagem (089), recontagem (090), encerrar (088.03), estornar e excluir (088.04) e os
- * relatórios 091–095, pedidos em aberto e lotes. Sem a permissão de um item (data-aviso-<ação> na .tela) ele aparece
+ * relatórios 091–095, pedidos em aberto e lotes; no encerrado, "Criar inventário" (096.02) abre Contábil > Inventários > Novo
+ * com o balanço marcado (os "Criar inventário deste balanço" e "retroativo" do desktop). Sem a permissão de um item (data-aviso-<ação> na .tela) ele aparece
  * e o clique mostra o aviso; a API confere de novo.
  */
 
@@ -28,7 +29,8 @@ export function menuAcoes(r, { semAbrir = false } = {}) {
         balanco.push(["contagem", "fa-barcode", "Lançar contagem"], ["recontagem", "fa-redo", "Lançar recontagem"],
             ["encerrar", "fa-flag-checkered", "Encerrar balanço"], ["excluir", "fa-trash-alt", "Excluir balanço", { permissao: "cancelar" }]);
     } else {
-        balanco.push(["estornar", "fa-undo", "Estornar balanço", { permissao: "cancelar" }]);
+        balanco.push(["inventario", "fa-clipboard-check", "Criar inventário (Contábil)", { permissao: "inventario" }],
+            ["estornar", "fa-undo", "Estornar balanço", { permissao: "cancelar" }]);
     }
     const relatorios = RELATORIOS.filter(([tipo]) => aberto ? tipo !== "final" : tipo !== "branco")
         .map(([tipo, icone, texto, permissao]) => [`rel-${tipo}`, icone, texto, { permissao }]);
@@ -205,6 +207,7 @@ export function ligarAcoes({ registro, aoMudar, aoExcluir }) {
             case "contagem": location.href = urlContagem(codigo); return;
             case "recontagem": location.href = urlContagem(codigo, "recontagem"); return;
             case "encerrar": return encerrarBalanco(codigo, aoMudar);
+            case "inventario": location.href = `${window.base_url || ""}/accounting/inventories/create?balancos=${encodeURIComponent(codigo)}`; return;
             case "estornar": {
                 const r = (await registro(codigo)) || {};
                 return estornarBalanco(codigo, aoMudar, r.estorno_impedido || null);

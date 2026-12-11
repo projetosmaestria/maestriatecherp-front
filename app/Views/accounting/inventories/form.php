@@ -12,7 +12,7 @@
     </div>
 </div>
 
-<div class="content tela" <?= bloqueio_permissao('096.03', 'data-aviso-alterar') ?>>
+<div class="content tela" <?= bloqueio_permissao('096.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('088.01', 'data-aviso-balancos') ?>>
     <div class="container-fluid">
         <form id="form-inventario" novalidate onsubmit="return false">
             <div class="alert alert-warning d-none" id="alerta_bloqueios" role="alert"></div>
@@ -20,6 +20,14 @@
             <div class="card">
                 <div class="card-header"><h2 class="card-title">Inventário</h2></div>
                 <div class="card-body pb-1">
+                    <div class="form-group">
+                        <label for="origem">Gerar a partir de</label>
+                        <select class="form-control" id="origem" name="origem" data-segmentos>
+                            <option value="movimento" data-rotulo="Movimento fiscal">Movimento fiscal (inventário anterior + notas do período)</option>
+                            <option value="balancos" data-rotulo="Balanços encerrados">Balanços encerrados (contagem do estoque)</option>
+                        </select>
+                        <div class="ajuda" id="ajuda_origem">O estoque de cada produto é calculado pelo inventário anterior da empresa e pelas notas fiscais do período.</div>
+                    </div>
                     <div class="row">
                         <div class="col-12 col-lg-6">
                             <div class="form-group">
@@ -55,10 +63,18 @@
                 </div>
             </div>
 
+            <div class="card d-none" id="card_balancos">
+                <div class="card-header"><h2 class="card-title">Balanços encerrados</h2></div>
+                <div class="card-body pb-1">
+                    <div class="ajuda mb-2">Marque os balanços da empresa (o mesmo produto não pode estar em dois balanços do mesmo setor). Entra a quantidade que valeu no encerramento de cada um (a recontagem, quando houve), somada por produto; produtos não contados ficam fora do inventário.</div>
+                    <div id="lista_balancos" role="group" aria-label="Balanços encerrados da empresa"><p class="text-muted mb-3">Escolha a empresa para ver os balanços encerrados dela.</p></div>
+                </div>
+            </div>
+
             <div class="card">
                 <div class="card-header"><h2 class="card-title">Produtos e custo</h2></div>
                 <div class="card-body pb-1">
-                    <div class="form-group">
+                    <div class="form-group" id="grupo_tipos">
                         <label class="obrigatorio" id="rotulo_tipos">Tipos de produto</label>
                         <div class="row" id="tipos_produto" role="group" aria-labelledby="rotulo_tipos"></div>
                         <div class="ajuda">Entram no inventário os produtos dos tipos marcados com estoque diferente de zero na data final.
@@ -71,6 +87,10 @@
                             <div class="form-group">
                                 <label class="obrigatorio" id="rotulo_custo">Custo base</label>
                                 <div role="radiogroup" aria-labelledby="rotulo_custo">
+                                    <div class="custom-control custom-radio d-none" id="opcao_custo_b">
+                                        <input type="radio" class="custom-control-input" id="tipo_custo_b" name="tipo_custo" value="B">
+                                        <label class="custom-control-label" for="tipo_custo_b">Custo do balanço (custo médio do produto quando o balanço foi aberto)</label>
+                                    </div>
                                     <div class="custom-control custom-radio">
                                         <input type="radio" class="custom-control-input" id="tipo_custo_m" name="tipo_custo" value="M" checked>
                                         <label class="custom-control-label" for="tipo_custo_m">Custo médio na data final</label>

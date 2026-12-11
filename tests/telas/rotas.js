@@ -238,6 +238,10 @@ const ROTAS = [
     semSelecao: 'relatório calculado (saldo por produto numa data), sem registro gravado nem ação por linha',
     semColunas: 'relatório com as colunas fixas do relatório do desktop (código, códigos de barras e referência, descrição, quantidades e unidade)',
     semFiltroAvancado: 'relatório calculado na hora, sem catálogo de campos: os filtros são os do desktop (empresa, data, produto ou tipos, unidade, situação e zerados)' },
+  { rota: 'accounting/inventory_movement', modulo: 4, nome: 'Movimentação de produtos do inventário',
+    semSelecao: 'relatório calculado (notas de cada produto desde o último inventário), sem registro gravado nem ação em lote',
+    semColunas: 'relatório com as colunas fixas do desktop (produto, inventário, entradas, saídas, saldo e notas)',
+    semFiltroAvancado: 'relatório calculado na hora, sem catálogo de campos: os filtros são os do desktop (empresa, data, produto ou tipos, unidade e saldo)' },
   { rota: 'realty/dimob', modulo: 8, nome: 'Consulta Dimob' },
   { rota: 'realty/rent_adjustments', modulo: 8, nome: 'Reajuste anual de aluguel' },
 
