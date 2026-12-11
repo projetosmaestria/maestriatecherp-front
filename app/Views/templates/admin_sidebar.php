@@ -1326,6 +1326,7 @@
 				"\App\Controllers\Purchase\Products_by_sector",
 				"\App\Controllers\Purchase\Stock_adjustments",
 				"\App\Controllers\Purchase\Mpt_adjustments",
+				"\App\Controllers\Purchase\Stock_corrector",
 				"\App\Controllers\Purchase\Stock_transfers",
 				"\App\Controllers\Purchase\Stock_requisitions",
 				"\App\Controllers\Purchase\Lot_series",
@@ -1390,6 +1391,12 @@
 						<a <?= bloqueio_permissao('088.01') ?> href="<?= base_url('purchase/inventory_counts') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Inventory_counts") ? 'active' : '' ?>">
 							<i class="fas fa-clipboard-check nav-icon"></i>
 							<p>Balanços</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('379.01') ?> href="<?= base_url('purchase/stock_corrector') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Stock_corrector") ? 'active' : '' ?>">
+							<i class="fas fa-tools nav-icon"></i>
+							<p>Corretor de estoque</p>
 						</a>
 					</li>
 					<li class="nav-item">

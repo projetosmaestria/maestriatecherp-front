@@ -56,6 +56,7 @@ class UserLog extends BaseController
         'ace_hist' => ['nome' => 'Acertos de estoque', 'tela' => 'purchase/stock_adjustments/view/'],
         'mvto_saldos' => ['nome' => 'Acertos MPT', 'tela' => 'purchase/mpt_adjustments/view/'],
         'balancos' => ['nome' => 'Balanços', 'tela' => 'purchase/inventory_counts/view/'],
+        'corretor_estoque' => ['nome' => 'Corretor de estoque', 'tela' => 'purchase/stock_corrector/view/'],
         // Requisições (Q) e transferências entre setores (T) na mesma tabela: o link abre a tela pelo tipo gravado
         'movinterno' => ['nome' => 'Requisições e transferências entre setores', 'tela' => 'purchase/stock_requisitions/abrir/'],
         'centro_custo' => ['nome' => 'Centros de custo', 'tela' => 'financial/costs_center/view/'],

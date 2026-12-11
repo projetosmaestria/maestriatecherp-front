@@ -1401,6 +1401,14 @@ if (!function_exists('permissoes_grupos')) {
             '091' => ['caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; Balanço &gt; Relatórios &gt; 091 - Formulário de contagem', 'funcoes' => ['01' => ['emitir o formulário de contagem', 'Acessar']]],
             '094' => ['caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; Balanço &gt; Relatórios &gt; 094 - Relatório final de balanço', 'funcoes' => ['01' => ['emitir o relatório final de balanço', 'Acessar']]],
             '095' => ['caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; Balanço &gt; Relatórios &gt; 095 - Diferença entre balanço (contagem) e estoque', 'funcoes' => ['01' => ['emitir o relatório de diferença entre a contagem e o estoque', 'Acessar']]],
+            '379' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; 379 - Corretor de estoque',
+                'funcoes' => [
+                    '01' => ['consultar as correções de estoque', 'Acessar'],
+                    '02' => ['efetuar a correção do estoque', 'Efetuar correção'],
+                    '03' => ['exportar e imprimir os relatórios do corretor de estoque', 'Relatório'],
+                ],
+            ],
             // 053 vale para as requisições e as transferências; Copiar usa o Novo (02) e Estornar o Cancelar (05)
             '053' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; Movimentação interna &gt; 053 - Requisições e Transferências',
