@@ -1177,6 +1177,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('api_parameters/create', 'Api_parameters::create');
         $routes->get('api_parameters/edit/(:num)', 'Api_parameters::edit/$1');
         $routes->get('api_parameters/view/(:num)', 'Api_parameters::view/$1');
+        $routes->get('api_parameters/exportar/(:alpha)', 'Api_parameters::exportar/$1');
         $routes->get('document_models', 'Document_models::index');
         $routes->get('document_models/create', 'Document_models::create');
         $routes->get('document_models/edit/(:num)', 'Document_models::edit/$1');

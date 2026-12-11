@@ -34,6 +34,8 @@ export function seloSituacao(c) {
 }
 
 export function seloAcesso(c) {
+    // Usuário de integração da API (Parâmetros > Parâmetros da API): não faz login; o dado vem com a coluna "Usuário de integração"
+    if (sim(c.integracao || c.col_integracao)) return '<span class="badge badge-info" title="Usado por um token de integração da API; não faz login">Integração</span>';
     if (!sim(c.acesso)) return '<span class="grid-subtitulo">Sem acesso</span>';
     return sim(c.supervisor) ? '<span class="badge badge-warning">Supervisor</span>' : '<span class="badge badge-light border">Usuário</span>';
 }

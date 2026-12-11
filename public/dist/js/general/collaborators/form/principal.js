@@ -15,6 +15,7 @@ let colaboradorXkeychat = null; // atendente e carteira no XKEYchat (preenchidos
  */
 
 let alterado = false;
+let integracao = false; // usuário de integração da API (Parâmetros > Parâmetros da API)
 const base = () => window.base_url || "";
 const digitos = (v) => String(v || "").replace(/\D/g, "");
 
@@ -151,6 +152,12 @@ function preencher(c) {
         $("#alerta_xkeysti").removeClass("d-none");
         $("#apelido, #tipo, #ativo, #acesso, #gerar_pagamento, #bloqueado").prop("disabled", true);
     }
+    // Usuário de integração da API: não faz login (o acesso fica desligado) e dispensa documentos e endereço, como na API
+    integracao = String(c.integracao || "").toUpperCase() === "S";
+    if (integracao) {
+        $("#alerta_integracao").removeClass("d-none");
+        $("#acesso").prop("checked", false).prop("disabled", true);
+    }
     // O próprio usuário não se inativa nem se bloqueia
     if (String(c.codigo) === String($(".tela").data("usuario"))) $("#ativo, #acesso, #bloqueado").prop("disabled", true);
     atualizarIndicacao();
@@ -195,16 +202,18 @@ function validar() {
     const d = coletar();
     const pendentes = [];
     const doc = digitos(d.cpf ?? $("#cpf").val());
-    if (!doc) pendentes.push(["#cpf", "CPF / CNPJ"]);
-    else if (!(doc.length === 11 ? cpfValido(doc) : cnpjValido(doc))) pendentes.push(["#cpf", "CPF / CNPJ inválido"]);
-    if (!String($("#rg").val()).trim()) pendentes.push(["#rg", "RG / inscrição estadual"]);
+    if (!doc && !integracao) pendentes.push(["#cpf", "CPF / CNPJ"]);
+    else if (doc && !(doc.length === 11 ? cpfValido(doc) : cnpjValido(doc))) pendentes.push(["#cpf", "CPF / CNPJ inválido"]);
+    if (!String($("#rg").val()).trim() && !integracao) pendentes.push(["#rg", "RG / inscrição estadual"]);
     if (!String($("#nome").val()).trim()) pendentes.push(["#nome", "Nome / razão social"]);
     if (!String($("#apelido").val()).trim()) pendentes.push(["#apelido", "Apelido (usuário)"]);
-    const tel = digitos($("#telefone").val()).length;
-    if (tel < 10 || tel > 11) pendentes.push(["#telefone", "Telefone (com DDD)"]);
-    if (digitos($("#cep").val()).length !== 8) pendentes.push(["#cep", "CEP (8 dígitos)"]);
-    if (!String($("#cidade").val()).trim()) pendentes.push(["#cidade", "Cidade"]);
-    if (!$("#estado").val()) pendentes.push(["#estado", "UF"]);
+    if (!integracao) {
+        const tel = digitos($("#telefone").val()).length;
+        if (tel < 10 || tel > 11) pendentes.push(["#telefone", "Telefone (com DDD)"]);
+        if (digitos($("#cep").val()).length !== 8) pendentes.push(["#cep", "CEP (8 dígitos)"]);
+        if (!String($("#cidade").val()).trim()) pendentes.push(["#cidade", "Cidade"]);
+        if (!$("#estado").val()) pendentes.push(["#estado", "UF"]);
+    }
     const email = String($("#email").val()).trim();
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) pendentes.push(["#email", "E-mail inválido"]);
     if (problemaProjuris()) pendentes.push(["#projuris_id", problemaProjuris()]);
