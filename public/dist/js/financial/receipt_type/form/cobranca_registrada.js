@@ -23,6 +23,7 @@ let tipoId = "";
 let conv = null;
 let alterado = false;
 let conferidoAte = ""; // última data conferida (resumo): padrão do "Conferir a partir de"
+let registrados = 0; // boletos registrados em aberto (resumo): estimativa do aviso da conferência boleto a boleto
 
 const SITUACOES = [
     ["PENDENTE", "Na fila", "warning", "Aguardando o envio ao banco"],
@@ -494,9 +495,24 @@ async function rotina(conferir) {
         if (!desde) return;
         corpo = { conferir, tipo: Number(tipoId), desde };
     }
-    const $b = $(botao).prop("disabled", true);
+    const porTitulo = conferir && !corpo.desde;
+    const estimativa = porTitulo && registrados ? ` (cerca de ${registrados.toLocaleString("pt-BR")} ${registrados === 1 ? "boleto" : "boletos"})` : "";
+    const $b = $(botao);
+    const textoBotao = $b.html();
+    $b.prop("disabled", true).html(`<span class="spinner-border spinner-border-sm mr-1" role="status" aria-hidden="true"></span> ${conferir ? "Consultando…" : "Processando…"}`);
+    // Aviso enquanto espera: a conferência boleto a boleto (Cresol) pode levar minutos; o resultado substitui este aviso
+    Swal.fire({
+        title: conferir ? "Consultando o banco…" : "Processando…",
+        html: conferir
+            ? (porTitulo
+                ? `<p class="mb-0">O SAX Web está consultando no banco, um a um, os boletos dos títulos em aberto${escapar(estimativa)}. Isso pode levar alguns minutos; não feche esta tela.</p>`
+                : `<p class="mb-0">O SAX Web está buscando no banco os boletos pagos e baixados desde ${escapar(dataBr(corpo.desde))}. Aguarde.</p>`)
+            : '<p class="mb-0">Enviando ao banco os boletos novos, alterações e baixas pendentes. Aguarde.</p>',
+        allowOutsideClick: false, allowEscapeKey: false, showConfirmButton: false,
+        didOpen: () => Swal.showLoading(),
+    });
     const r = await api_requisicao("POST", "/cobranca_bancaria/rotina", corpo);
-    $b.prop("disabled", false);
+    $b.prop("disabled", false).html(textoBotao);
     if (!r.ok) return avisarLista(r, conferir ? "Não foi possível conferir agora" : "Não foi possível processar agora");
     const d = r.dados || {};
     const fila = d.fila || {};
@@ -532,6 +548,7 @@ async function carregarResumo() {
     }
     const d = r.dados || {};
     conferidoAte = d.conferido_ate || "";
+    registrados = Number((d.situacoes || {}).REGISTRADO) || 0;
     const sit = d.situacoes || {};
     const fila = d.fila || {};
     const cnab = conv.canal === "CNAB240";
