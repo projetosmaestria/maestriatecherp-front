@@ -1,6 +1,7 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { abrirTelaFiltrada } from "../../../helpers/acoes_registro.js";
 import { escapar } from "../utils/listagem.js";
+import { buscarFornecedor, textoFornecedor, nomeFornecedor } from "../../../helpers/buscas/fornecedor.js";
 
 /*
  * Quadro "Cobrança registrada" do tipo de recebimento (visualizar e editar): convênio da cobrança registrada pelo SAX Web
@@ -17,12 +18,16 @@ import { escapar } from "../utils/listagem.js";
  * o convênio tem log próprio e credenciais que nunca voltam para a tela (só "informado", titular e validade).
  * Consultar exige 101.01 (a mesma da tela); gravar, testar, aviso de pagamento e processar/conferir, 113.05 — sem ela os
  * botões continuam visíveis e o clique mostra o "Acesso Negado" (bloqueio_permissao na view).
+ * Rateio no banco (bancos com capacidades.rateio, hoje o Sicoob): até rateio_maximo fornecedores com o percentual de
+ * cada um; a empresa (conta do convênio) fica com o restante. Vai no mesmo PUT (rateio: { ativo, destinatarios }) e a
+ * API confere os dados bancários de cada fornecedor (422 com a lista do que falta).
  */
 
 let tipoId = "";
 let conv = null;
 let alterado = false;
-let conferidoAte = ""; // última data conferida (resumo): padrão do "Conferir a partir de"
+let conferidoAte = "";
+let rateioLinhas = []; // [{ fornecedor, nome, percentual, faltas, ativo }] da seção "Rateio no banco" // última data conferida (resumo): padrão do "Conferir a partir de"
 
 const SITUACOES = [
     ["PENDENTE", "Na fila", "warning", "Aguardando o envio ao banco"],
@@ -32,7 +37,7 @@ const SITUACOES = [
     ["LIQUIDADO", "Pagos no banco", "success", "Pagos e baixados pelo SAX Web"],
     ["BAIXADO", "Baixados no banco", "secondary", "Boletos baixados no banco"],
 ];
-const OCORRENCIAS = { LIQUIDACAO: "Pagamento", BAIXA: "Baixa no banco", ALTERACAO: "Alteração", REGISTRO: "Registro", ESTORNO: "Estorno", ENTRADA: "Entrada confirmada", REJEICAO: "Entrada rejeitada", PROTESTO: "Protesto" };
+const OCORRENCIAS = { LIQUIDACAO: "Pagamento", BAIXA: "Baixa no banco", ALTERACAO: "Alteração", REGISTRO: "Registro", ESTORNO: "Estorno", ENTRADA: "Entrada confirmada", REJEICAO: "Entrada rejeitada", PROTESTO: "Protesto", RATEIO: "Rateio de crédito" };
 // Versão padrão do layout CNAB 240 de cada banco no SAX Web (arquivo/lote), mostrada como exemplo nos campos avançados
 const LAYOUT_PADRAO = { 756: ["081", "040"], 104: ["101", "060"] };
 const COMANDOS = { PENDENTE: "na fila", PROCESSANDO: "enviando", ERRO: "com erro", FEITO: "enviados hoje" };
@@ -168,6 +173,9 @@ function atualizarVisibilidade() {
     $("#cr_nosso_numero_ajuda").text(saxWeb
         ? "O SAX Web numera os boletos em sequência, sem repetir."
         : "O banco devolve o nosso número ao registrar o boleto.");
+    // Rateio no banco: só nos bancos que têm o recurso e com o script do banco instalado (é configuração, não permissão)
+    $("#cr_bloco_rateio").toggleClass("d-none", !(cap.rateio && conv && conv.rateio_instalado));
+    $("#cr_rateio_conteudo").toggleClass("d-none", !$("#cr_rateio_ativo").is(":checked"));
     const proprio = $("input[name=cr_certificado_origem]:checked").val() !== "D";
     $("#cr_grupo_certificado").toggleClass("d-none", !proprio || login || secreto);
 }
@@ -256,6 +264,9 @@ function preencher(c) {
             ? "Já informados (não são exibidos por segurança). Preencha os dois só para trocar."
             : "Usuário e senha de acesso à API de cobrança fornecidos pela Cresol (Governar TI).");
     $("#cr_ativo").prop("checked", !!c.ativo);
+    $("#cr_rateio_ativo").prop("checked", c.rateio === "S");
+    rateioLinhas = (Array.isArray(c.rateio_destinatarios) ? c.rateio_destinatarios : []).map((x) => ({ ...x }));
+    desenharRateio();
     $("#cr_certificado_atual").html(certificadoAtual());
     if (!c.configurado && (sug.numero_cliente || sug.conta_corrente)) {
         $("#cr_numero_cliente").next(".ajuda").text("Código do cliente no banco (cedente). Sugerido pelo cadastro do SAX desktop: confira.");
@@ -263,6 +274,95 @@ function preencher(c) {
     atualizarVisibilidade();
     selo();
     alterado = false;
+}
+
+const percentualTexto = (v) => (Number(v) || 0).toLocaleString("pt-BR", { maximumFractionDigits: 3 });
+const lerPercentual = (v) => {
+    // "12,5" ou "12.5"; com vírgula, o ponto é separador de milhar
+    const t = String(v ?? "").trim();
+    const x = t.includes(",") ? t.replace(/\./g, "").replace(",", ".") : t;
+    const num = Number(x);
+    return x === "" || Number.isNaN(num) ? 0 : Math.round(num * 1000) / 1000;
+};
+const maximoRateio = () => Number(conv && conv.rateio_maximo) || 5;
+
+/** Linhas da seção "Rateio no banco": fornecedor (busca única de fornecedor), percentual e o que falta no cadastro dele. */
+function desenharRateio() {
+    const $l = $("#cr_rateio_linhas");
+    if (!rateioLinhas.length) {
+        $l.html('<p class="text-muted small mb-0">Nenhum fornecedor. Inclua quem recebe parte de cada pagamento.</p>');
+    } else {
+        $l.html(rateioLinhas.map((x, i) => {
+            const nome = x.fornecedor ? `${x.fornecedor} - ${x.nome || ""}` : "";
+            const alertas = [];
+            if (x.fornecedor && x.ativo === false) alertas.push("Fornecedor inativo.");
+            if (x.fornecedor && Array.isArray(x.faltas) && x.faltas.length) alertas.push(`Falta no cadastro do fornecedor: ${x.faltas.join(", ")} (Dados bancários e Split).`);
+            return `<div class="form-row align-items-start cr-rateio-linha" data-i="${i}">
+                <div class="col-12 col-md-8 form-group mb-2">
+                    <label class="sr-only" for="cr_rateio_forn_${i}">Fornecedor ${i + 1}</label>
+                    <div class="input-group">
+                        <input type="text" id="cr_rateio_forn_${i}" class="form-control cr-rateio-buscar" readonly placeholder="Escolha o fornecedor" value="${escapar(nome)}" style="cursor:pointer;background:#fff">
+                        <div class="input-group-append"><button type="button" class="btn btn-outline-secondary cr-rateio-buscar" title="Buscar fornecedor"><i class="fas fa-search"></i></button></div>
+                    </div>
+                    ${alertas.length ? `<div class="campo-alerta text-danger small mt-1"><i class="fas fa-exclamation-triangle mr-1"></i>${escapar(alertas.join(" "))}</div>` : ""}
+                </div>
+                <div class="col-8 col-md-3 form-group mb-2">
+                    <label class="sr-only" for="cr_rateio_pct_${i}">Percentual do fornecedor ${i + 1}</label>
+                    <div class="input-group">
+                        <input type="text" id="cr_rateio_pct_${i}" class="form-control text-right cr-rateio-pct" inputmode="decimal" maxlength="7" autocomplete="off" value="${x.percentual ? escapar(percentualTexto(x.percentual)) : ""}">
+                        <div class="input-group-append"><span class="input-group-text">%</span></div>
+                    </div>
+                </div>
+                <div class="col-4 col-md-1 form-group mb-2 text-right">
+                    <button type="button" class="btn btn-outline-danger cr-rateio-remover" title="Tirar do rateio" aria-label="Tirar o fornecedor ${i + 1} do rateio"><i class="fas fa-trash-alt"></i></button>
+                </div>
+            </div>`;
+        }).join(""));
+    }
+    $("#cr_rateio_incluir").prop("disabled", rateioLinhas.length >= maximoRateio());
+    atualizarEmpresaRateio();
+}
+
+/** Percentual que fica com a empresa (conta do convênio). */
+function atualizarEmpresaRateio() {
+    const soma = Math.round(rateioLinhas.reduce((s, x) => s + (Number(x.percentual) || 0), 0) * 1000) / 1000;
+    const resto = Math.round((100 - soma) * 1000) / 1000;
+    $("#cr_rateio_empresa").html(resto > 0
+        ? `<i class="fas fa-building text-muted mr-1"></i>Fica com a empresa (conta do convênio): <b>${percentualTexto(resto)}%</b>`
+        : `<span class="text-danger"><i class="fas fa-exclamation-triangle mr-1"></i>A soma dos fornecedores (${percentualTexto(soma)}%) precisa ficar abaixo de 100%: a empresa fica com o restante.</span>`);
+}
+
+function escolherFornecedorRateio(i) {
+    buscarFornecedor({
+        titulo: "Fornecedor do rateio",
+        aoSelecionar: (r) => {
+            const codigo = Number(r.codigo);
+            if (rateioLinhas.some((x, j) => j !== i && Number(x.fornecedor) === codigo)) {
+                Swal.fire({ icon: "warning", title: "Fornecedor repetido", text: `${textoFornecedor(r)} já está no rateio.` });
+                return;
+            }
+            // O que falta no cadastro (dados bancários, split) a API confere ao gravar
+            rateioLinhas[i] = { ...rateioLinhas[i], fornecedor: codigo, nome: nomeFornecedor(r), faltas: [], ativo: r.ativo !== "N" };
+            alterado = true;
+            desenharRateio();
+            $(`#cr_rateio_pct_${i}`).trigger("focus");
+        },
+    });
+}
+
+/** Confere a seção na tela (a API confere de novo, com os dados bancários dos fornecedores). */
+function pendenciasRateio(ativo) {
+    const p = [];
+    const linhas = rateioLinhas.filter((x) => x.fornecedor || x.percentual);
+    if (ativo && !linhas.length) p.push({ campo: "#cr_rateio_incluir", texto: "Rateio no banco: inclua ao menos um fornecedor (ou desligue o rateio)" });
+    rateioLinhas.forEach((x, i) => {
+        if (!x.fornecedor && !x.percentual) return;
+        if (!x.fornecedor) p.push({ campo: `#cr_rateio_forn_${i}`, texto: `Rateio no banco: escolha o fornecedor da linha ${i + 1}` });
+        if (!(x.percentual > 0) || x.percentual >= 100) p.push({ campo: `#cr_rateio_pct_${i}`, texto: `Rateio no banco: percentual da linha ${i + 1} maior que 0 e menor que 100` });
+    });
+    const soma = linhas.reduce((s, x) => s + (Number(x.percentual) || 0), 0);
+    if (linhas.length && soma >= 100) p.push({ campo: "#cr_rateio_pct_0", texto: "Rateio no banco: a soma dos fornecedores precisa ficar abaixo de 100% (a empresa fica com o restante)" });
+    return p;
 }
 
 async function carregar() {
@@ -375,6 +475,15 @@ async function gravar() {
     } else if (d.ativo === "S" && !cnab) {
         exigir(clientId || cred.client_id, "#cr_client_id", "Client ID (para ligar a cobrança)");
         if (d.certificado_origem === "P") exigir(arquivo || cred.titular, "#cr_certificado_arquivo", "Arquivo do certificado (.pfx) (para ligar a cobrança)");
+    }
+    const comRateio = !$("#cr_bloco_rateio").hasClass("d-none");
+    if (comRateio) {
+        const rateioAtivo = $("#cr_rateio_ativo").is(":checked");
+        pendentes.push(...pendenciasRateio(rateioAtivo));
+        d.rateio = {
+            ativo: rateioAtivo ? "S" : "N",
+            destinatarios: rateioLinhas.filter((x) => x.fornecedor).map((x) => ({ fornecedor: x.fornecedor, percentual: x.percentual })),
+        };
     }
     if (arquivo && !/\.(pfx|p12)$/i.test(arquivo.name)) pendentes.push({ campo: "#cr_certificado_arquivo", texto: "O certificado precisa ser um arquivo .pfx (ou .p12)" });
     if (pendentes.length) {
@@ -606,6 +715,29 @@ export function iniciarCobrancaRegistrada(id) {
         if (this.id === "cr_certificado_arquivo" || this.name === "cr_certificado_origem") $("#cr_certificado_atual").html(certificadoAtual());
         if (this.id === "cr_banco") $("#cr_certificado_pem_atual").html(certificadoPemAtual());
         atualizarVisibilidade();
+    });
+    // Rateio no banco
+    $card.on("click", ".cr-rateio-buscar", function () { escolherFornecedorRateio(Number($(this).closest(".cr-rateio-linha").attr("data-i"))); });
+    $card.on("input", ".cr-rateio-pct", function () {
+        const i = Number($(this).closest(".cr-rateio-linha").attr("data-i"));
+        rateioLinhas[i].percentual = lerPercentual($(this).val());
+        alterado = true;
+        atualizarEmpresaRateio();
+    });
+    $card.on("click", ".cr-rateio-remover", function () {
+        rateioLinhas.splice(Number($(this).closest(".cr-rateio-linha").attr("data-i")), 1);
+        alterado = true;
+        desenharRateio();
+    });
+    $("#cr_rateio_incluir").on("click", () => {
+        if (rateioLinhas.length >= maximoRateio()) return;
+        rateioLinhas.push({ fornecedor: 0, nome: "", percentual: 0, faltas: [], ativo: true });
+        alterado = true;
+        desenharRateio();
+        escolherFornecedorRateio(rateioLinhas.length - 1);
+    });
+    $("#cr_rateio_ativo").on("change", () => {
+        if ($("#cr_rateio_ativo").is(":checked") && !rateioLinhas.length) $("#cr_rateio_incluir").trigger("click");
     });
     // Enter num campo do quadro não salva o tipo
     $card.on("keydown", "input", (e) => { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); } });
