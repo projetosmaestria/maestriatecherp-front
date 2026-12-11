@@ -83,6 +83,7 @@ class Stock_transfers extends BaseController
         if ($negado = $this->semPermissao(self::PERMISSAO_NOVO)) {
             return $negado;
         }
+        array_unshift($this->scripts, '/plugins/select2/js/select2.full.min.js', '/plugins/select2/js/i18n/pt-BR.js');
         $this->scripts_m[] = '/dist/js/purchase/stock_transfers/create.js';
         return $this->tela('purchase/stock_transfers/form');
     }
@@ -91,6 +92,7 @@ class Stock_transfers extends BaseController
         if ($negado = $this->semPermissao(self::PERMISSAO_ALTERAR)) {
             return $negado;
         }
+        array_unshift($this->scripts, '/plugins/select2/js/select2.full.min.js', '/plugins/select2/js/i18n/pt-BR.js');
         $this->scripts_m[] = '/dist/js/purchase/stock_transfers/edit.js';
         $this->context['id'] = (int) $codigo;
         return $this->tela('purchase/stock_transfers/form');

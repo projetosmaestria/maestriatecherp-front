@@ -49,6 +49,7 @@ function filtrarSetores() {
         $(id).html('<option value="">Todos os setores</option>').append(lista.map((s) => new Option(s.texto, s.valor)));
         if (atual && lista.some((s) => s.valor === atual)) $(id).val(atual);
         else { $(id).val(""); mudou = mudou || !!atual; }
+        $(id).trigger("change.select2");
     });
     return mudou;
 }
@@ -62,7 +63,7 @@ function aplicarFiltros(f) {
         const $c = $(`#filtro_${c}`);
         $c.val(f[c] ?? PADRAO()[c]);
         if ($c.val() === null) $c.val(PADRAO()[c]);
-        $c.trigger("change.segmentos");
+        $c.trigger("change.segmentos").trigger("change.select2");
     });
 }
 
@@ -105,6 +106,8 @@ $(async function () {
         if (tabela) tabela.ajax.reload(null, false);
     };
 
+    // Origem e Destino com digitação para achar o setor
+    $("#filtro_origem, #filtro_destino").select2({ theme: "bootstrap4", language: "pt-BR", width: "100%" });
     await carregarRequerentes();
     aplicarFiltros({ ...PADRAO(), ...(lerSalvo(CHAVE_FILTROS) || {}) });
 

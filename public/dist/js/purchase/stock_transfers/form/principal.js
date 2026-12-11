@@ -36,6 +36,12 @@ const num = (v) => {
 };
 const casasDe = (n) => { const s = String(n); return s.includes(".") ? s.split(".")[1].length : 0; };
 const origemAtual = () => Number($("#origem").val()) || 0;
+/** Foco no campo; nos selects com select2 (origem e destino), na caixa visível dele. */
+const focar = (seletor) => {
+    const $c = $(seletor);
+    if ($c.hasClass("select2-hidden-accessible")) $c.next(".select2-container").find(".select2-selection").trigger("focus");
+    else $c.trigger("focus");
+};
 const codigoAtual = () => Number($("#id").val()) || 0;
 const opObrigatoria = () => $("#op_obrigatoria").val() === "S";
 const itemVazio = (extra = {}) => ({ uid: ++sequencia, produto: null, unidade: "", quantidade: "", lotes: [], ordem_producao: 0, disponivel_op: null, ...extra });
@@ -154,7 +160,7 @@ async function dadosProdutos(codigos) {
 async function escolherProduto(it) {
     if (!origemAtual()) {
         await Swal.fire({ icon: "info", title: "Escolha o setor de origem", text: "Escolha primeiro o setor de origem: o estoque e os lotes dependem dele." });
-        $("#origem").trigger("focus");
+        focar("#origem");
         return;
     }
     buscarProduto({
@@ -335,7 +341,7 @@ async function salvar() {
     $("#historico_alerta").toggleClass("d-none", !!$("#historico").val().trim()).text($("#historico").val().trim() ? "" : "Informe o histórico.");
     if (pendencias.length) {
         await Swal.fire({ icon: "warning", title: "Confira antes de salvar", html: `<ul class="text-left mb-0">${pendencias.map((p) => `<li>${escapar(p)}</li>`).join("")}</ul>` });
-        if (primeiro) $(primeiro).trigger("focus");
+        if (primeiro) focar(primeiro);
         return;
     }
     const corpo = {
@@ -376,6 +382,7 @@ function preencherSetores() {
             const s = setoresTodos.find((x) => String(x.codigo) === String(atual));
             garantirOpcao($(id), atual, s ? s.nome : "");
         }
+        $(id).trigger("change.select2");
     });
 }
 
@@ -384,6 +391,8 @@ async function carregarListas() {
     const setores = s && Array.isArray(s.data) ? s.data : [];
     setoresTodos = setores;
     preencherSetores();
+    // Origem e destino com digitação para achar o setor (create e edit)
+    $("#origem, #destino").select2({ theme: "bootstrap4", language: "pt-BR", width: "100%", placeholder: "Selecione" });
     $("#setores_situacao").on("change", preencherSetores);
     if (!setores.length) $("#origem").after('<div class="campo-alerta">Nenhum setor disponível para você: confira a Liberação de filial do seu cadastro.</div>');
     (c && Array.isArray(c.data) ? c.data : []).filter((x) => x.ativo !== "N").forEach((x) => $("#centro_custo").append(new Option(`${x.codigo} - ${x.nome}`, x.codigo)));
@@ -393,7 +402,7 @@ async function carregarListas() {
 /** Setor gravado que ficou inativo: entra na lista marcado, para o usuário ver e trocar. */
 function garantirOpcao($select, codigo, nome) {
     if (codigo && !$select.find(`option[value="${codigo}"]`).length) $select.append(new Option(`${codigo} - ${nome || ""} (inativo)`, codigo));
-    $select.val(codigo || "");
+    $select.val(codigo || "").trigger("change.select2");
 }
 
 async function iniciarEdicao() {
@@ -477,7 +486,7 @@ async function iniciarEdicao() {
         e.preventDefault();
         e.returnValue = "";
     });
-    $("#origem").trigger("focus");
+    focar("#origem");
 }
 
 /* ------------------------------------------------------------------ visualizar */
