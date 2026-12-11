@@ -92,6 +92,7 @@ $avisoExportar = has_permission($permPlanilha) || has_permission($permPdf) ? '' 
     <?= bloqueio_permissao($pedidos ? '019.08' : '017.09', 'data-aviso-imprimir') ?>
     <?= bloqueio_permissao($pedidos ? '019.08' : '017.09', 'data-aviso-imprimir-modelo') ?>
     <?= bloqueio_permissao($pedidos ? '019.08' : '017.09', 'data-aviso-email') ?>
+    <?= bloqueio_permissao($pedidos ? '019.08' : '017.09', 'data-aviso-link-online') ?>
     <?= bloqueio_permissao('019.37', 'data-aviso-vendedor') ?>
     <?= bloqueio_permissao('017.70', 'data-aviso-atualizar-valores') ?>
     <?= bloqueio_permissao($permPlanilha, 'data-aviso-exportar-itens') ?>
