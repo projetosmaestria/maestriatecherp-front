@@ -570,6 +570,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('cte_consultation/exportar/(:alpha)', 'Cte_consultation::exportar/$1');
         // Vendas > Utilitários > Agenda, Importação Planilha de Serviços e Importação de Produtos
         $routes->get('agenda', 'Agenda::index');
+        $routes->get('agenda/link_endereco', 'Agenda::linkEndereco');
         $routes->get('service_sheets', 'Service_sheets::index');
         $routes->get('service_sheets/modelo', 'Service_sheets::modelo');
         $routes->post('service_sheets/ler', 'Service_sheets::ler');
@@ -622,6 +623,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('work_orders/exportar/itens/(:alpha)', 'Work_orders::exportarItens/$1');
         // Enviar por e-mail com o PDF do modelo de documento (RELATORIO_ORCAMENTO_ANEXO_EMAIL da empresa)
         $routes->post('quotes/email_pdf/(:num)', 'Quotes::emailPdf/$1');
+        $routes->post('quotes/link/(:num)', 'Quotes::link/$1');
         $routes->get('sales/exportar/(:alpha)', 'Sales::exportar/$1');
         $routes->get('sales/comissao_marketplace/pdf/(:num)', 'Sales::comissaoMarketplacePdf/$1');
         $routes->get('sales/laudo/pdf/(:num)', 'Sales::laudoPdf/$1');
@@ -1008,6 +1010,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Conferência do recebimento dos pedidos de compra (028.09 Separar produtos): busca do pedido e a conferência
         $routes->get('receiving_check', 'Receiving_check::index');
         $routes->get('receiving_check/(:num)', 'Receiving_check::conferir/$1');
+        // Importação do arquivo CONEMB (conhecimentos de frete da transportadora; API /conemb)
+        $routes->get('conemb_import', 'Conemb_import::index');
         // Cotações de compra (029)
         $routes->get('quotations', 'Quotations::index');
         $routes->get('quotations/create', 'Quotations::create');
@@ -1075,12 +1079,34 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('stock_movement/exportar/(:alpha)/(:alpha)', 'Stock_movement::exportar/$1/$2');
         $routes->get('stock_sheet', 'Stock_sheet::index');
         $routes->get('stock_sheet/exportar/(:alpha)', 'Stock_sheet::exportar/$1');
+        $routes->get('products_by_sector', 'Products_by_sector::index');
+        $routes->get('products_by_sector/exportar/(:alpha)', 'Products_by_sector::exportar/$1');
         $routes->get('lot_series', 'Lot_series::index');
         $routes->get('lot_series/exportar/(:alpha)', 'Lot_series::exportar/$1');
+        $routes->get('lot_corrector', 'Lot_corrector::index');
+        $routes->get('lot_corrector/exportar/(:alpha)', 'Lot_corrector::exportar/$1');
         $routes->get('stock_adjustments', 'Stock_adjustments::index');
         $routes->get('stock_adjustments/create', 'Stock_adjustments::create');
         $routes->get('stock_adjustments/view/(:num)', 'Stock_adjustments::view/$1');
         $routes->get('stock_adjustments/exportar/(:alpha)', 'Stock_adjustments::exportar/$1');
+        $routes->get('mpt_adjustments', 'Mpt_adjustments::index');
+        $routes->get('mpt_adjustments/create', 'Mpt_adjustments::create');
+        $routes->get('mpt_adjustments/view/(:num)', 'Mpt_adjustments::view/$1');
+        $routes->get('mpt_adjustments/exportar/(:alpha)', 'Mpt_adjustments::exportar/$1');
+        // Compra e Estoque > Estoque > Balanços (permissões 088–095)
+        $routes->get('inventory_counts', 'Inventory_counts::index');
+        $routes->get('inventory_counts/create', 'Inventory_counts::create');
+        $routes->get('inventory_counts/view/(:num)', 'Inventory_counts::view/$1');
+        $routes->get('inventory_counts/count/(:num)', 'Inventory_counts::count/$1');
+        $routes->get('inventory_counts/exportar/(:alpha)', 'Inventory_counts::exportar/$1');
+        $routes->get('inventory_counts/relatorio/(:num)', 'Inventory_counts::relatorio/$1');
+        $routes->get('inventory_counts/faltantes', 'Inventory_counts::faltantes');
+        $routes->post('inventory_counts/importar/ler', 'Inventory_counts::lerPlanilha');
+        $routes->get('stock_corrector', 'Stock_corrector::index');
+        $routes->get('stock_corrector/create', 'Stock_corrector::create');
+        $routes->get('stock_corrector/view/(:num)', 'Stock_corrector::view/$1');
+        $routes->get('stock_corrector/exportar/(:alpha)', 'Stock_corrector::exportar/$1');
+        $routes->get('stock_corrector/relatorio/(:num)', 'Stock_corrector::relatorio/$1');
         $routes->get('stock_transfers', 'Stock_transfers::index');
         $routes->get('stock_transfers/create', 'Stock_transfers::create');
         $routes->get('stock_transfers/edit/(:num)', 'Stock_transfers::edit/$1');
@@ -1152,6 +1178,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('api_parameters/create', 'Api_parameters::create');
         $routes->get('api_parameters/edit/(:num)', 'Api_parameters::edit/$1');
         $routes->get('api_parameters/view/(:num)', 'Api_parameters::view/$1');
+        $routes->get('api_parameters/exportar/(:alpha)', 'Api_parameters::exportar/$1');
         $routes->get('document_models', 'Document_models::index');
         $routes->get('document_models/create', 'Document_models::create');
         $routes->get('document_models/edit/(:num)', 'Document_models::edit/$1');
@@ -1504,6 +1531,20 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('lots/view/(:num)', 'Lots::view/$1');
         $routes->get('lots/exportar/(:alpha)', 'Lots::exportar/$1');
         $routes->get('lots/conferencia', 'Lots::conferencia');
+        // Contábil > Lançamentos contábeis (consulta por lançamento; inclusão e exclusão pelo Lote de lançamentos)
+        $routes->get('entries', 'Entries::index');
+        $routes->get('entries/edit/(:num)', 'Entries::edit/$1');
+        $routes->get('entries/view/(:num)', 'Entries::view/$1');
+        $routes->get('entries/exportar/(:alpha)', 'Entries::exportar/$1');
+        // Contábil > Histórico contábil (textos padrão dos lançamentos; permissão 172.01 para tudo, como no desktop)
+        $routes->get('histories', 'Histories::index');
+        $routes->get('histories/create', 'Histories::create');
+        $routes->get('histories/edit/(:num)', 'Histories::edit/$1');
+        $routes->get('histories/view/(:num)', 'Histories::view/$1');
+        $routes->get('histories/exportar/(:alpha)', 'Histories::exportar/$1');
+        // Contábil > Relatório razão (resumo por conta e razão de cada conta; permissão 166.01; só leitura)
+        $routes->get('ledger', 'Ledger::index');
+        $routes->get('ledger/exportar/(:alpha)', 'Ledger::exportar/$1');
         // Contábil e Escrita > Inventário > Inventários (edit = digitação dos itens; view = consulta dos itens)
         $routes->get('inventories', 'Inventories::index');
         $routes->get('inventories/create', 'Inventories::create');
@@ -1514,6 +1555,18 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Link da notificação da exportação dos itens em segundo plano (a rota sem "/exportar/...") volta à listagem
         $routes->get('inventories/itens', 'Inventories::index');
         $routes->get('inventories/livro/(:num)', 'Inventories::livro/$1');
+        // Contábil e Escrita > Inventário > Correção inventário SPED (lançamentos do bloco K280 feitos à mão)
+        $routes->get('inventory_corrections', 'Inventory_corrections::index');
+        $routes->get('inventory_corrections/create', 'Inventory_corrections::create');
+        $routes->get('inventory_corrections/edit/(:num)', 'Inventory_corrections::edit/$1');
+        $routes->get('inventory_corrections/view/(:num)', 'Inventory_corrections::view/$1');
+        $routes->get('inventory_corrections/exportar/(:alpha)', 'Inventory_corrections::exportar/$1');
+        // Contábil e Escrita > Relatórios gerenciais > Posição do estoque inventariado
+        $routes->get('inventory_position', 'Inventory_position::index');
+        $routes->get('inventory_position/exportar/(:alpha)', 'Inventory_position::exportar/$1');
+        // Contábil e Escrita > Relatórios gerenciais > Movimentação de produtos do inventário
+        $routes->get('inventory_movement', 'Inventory_movement::index');
+        $routes->get('inventory_movement/exportar/(:alpha)', 'Inventory_movement::exportar/$1');
     });
 
     $routes->group('api', function($routes) {
@@ -1562,6 +1615,11 @@ $routes->post('cotacao/anexo_enviar', 'CotacaoFornecedor::anexoEnviar');
 $routes->post('cotacao/anexo_excluir', 'CotacaoFornecedor::anexoExcluir');
 $routes->get('cotacao/(:segment)', 'CotacaoFornecedor::index/$1');
 
+// Orçamento online do cliente, sem login (App\Controllers\OrcamentoCliente): link gerado em Vendas > Mais ações
+$routes->post('orcamento/dados', 'OrcamentoCliente::dados');
+$routes->post('orcamento/pdf', 'OrcamentoCliente::pdf');
+$routes->get('orcamento/(:segment)', 'OrcamentoCliente::index/$1');
+
 // Portal do cliente do projeto, SEM login (código opaco do link; ver App\Controllers\PortalCliente). Fora dos grupos
 // auth/modulo e nas exceções deles em app/Config/Filters.php. Gravações só por POST com JSON.
 $routes->post('portal/dados', 'PortalCliente::dados');
@@ -1571,6 +1629,16 @@ $routes->post('portal/comentar', 'PortalCliente::comentar');
 $routes->post('portal/aprovar', 'PortalCliente::aprovar');
 $routes->post('portal/ajuste', 'PortalCliente::ajuste');
 $routes->get('portal/(:segment)', 'PortalCliente::index/$1');
+
+// Link de agendamento do colaborador, SEM login (código opaco do link; ver App\Controllers\AgendaPublica). Fora dos grupos
+// auth/modulo e nas exceções deles em app/Config/Filters.php. Consultas e gravações só por POST com JSON.
+$routes->post('agendar/dados', 'AgendaPublica::dados');
+$routes->post('agendar/horarios', 'AgendaPublica::horarios');
+$routes->post('agendar/solicitar', 'AgendaPublica::solicitar');
+$routes->post('agendar/cancelamento', 'AgendaPublica::consultarCancelamento');
+$routes->post('agendar/cancelar', 'AgendaPublica::cancelar');
+$routes->get('agendar/(:segment)/cancelar/(:segment)', 'AgendaPublica::cancelamento/$1/$2');
+$routes->get('agendar/(:segment)', 'AgendaPublica::index/$1');
 
 // Módulos contratados à parte instalados ao lado do front (App\Libraries\ModulosInstalados): os arquivos estáticos de cada
 // um (JS e CSS da pasta web/public, com login e licença) e as rotas que cada módulo registra, com os filtros auth e modulo.

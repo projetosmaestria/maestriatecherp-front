@@ -78,8 +78,10 @@ class Filters extends BaseFilters
         'before' => [
             // cotacao/*: página do fornecedor na cotação de compra, sem login (App\Controllers\CotacaoFornecedor)
             // portal/*: portal do cliente do projeto, sem login (App\Controllers\PortalCliente)
-            'auth'   => ['except' => ['auth', 'auth/check', 'auth/empresa', 'auth/trocar_empresa', 'auth/trocar_senha', 'auth/restrito', 'auth/restrito/*', 'auth/xkey', 'auth/xkey/*', 'auth/usuario_senha', 'auth/conta_xkey', 'cotacao', 'cotacao/*', 'portal', 'portal/*']],
-            'modulo' => ['except' => ['modulos', 'modulos/*', 'notificacoes', 'notificacoes/*', 'auth', 'auth/check', 'auth/logout', 'auth/acessar_como', 'auth/empresa', 'auth/trocar_empresa', 'auth/trocar_senha', 'auth/restrito', 'auth/restrito/*', 'auth/xkey', 'auth/xkey/*', 'auth/usuario_senha', 'auth/conta_xkey', 'cotacao', 'cotacao/*', 'portal', 'portal/*']],
+            // agendar/*: link de agendamento do colaborador, sem login (App\Controllers\AgendaPublica)
+            // orcamento/*: orçamento online do cliente, sem login (App\Controllers\OrcamentoCliente)
+            'auth'   => ['except' => ['auth', 'auth/check', 'auth/empresa', 'auth/trocar_empresa', 'auth/trocar_senha', 'auth/restrito', 'auth/restrito/*', 'auth/xkey', 'auth/xkey/*', 'auth/usuario_senha', 'auth/conta_xkey', 'cotacao', 'cotacao/*', 'portal', 'portal/*', 'agendar', 'agendar/*', 'orcamento', 'orcamento/*']],
+            'modulo' => ['except' => ['modulos', 'modulos/*', 'notificacoes', 'notificacoes/*', 'auth', 'auth/check', 'auth/logout', 'auth/acessar_como', 'auth/empresa', 'auth/trocar_empresa', 'auth/trocar_senha', 'auth/restrito', 'auth/restrito/*', 'auth/xkey', 'auth/xkey/*', 'auth/usuario_senha', 'auth/conta_xkey', 'cotacao', 'cotacao/*', 'portal', 'portal/*', 'agendar', 'agendar/*', 'orcamento', 'orcamento/*']],
             // 'honeypot',
             // 'csrf',
             // 'invalidchars',
@@ -88,7 +90,7 @@ class Filters extends BaseFilters
             // Reescreve as URLs de assets para a subpasta da instalação; o toolbar roda depois, pela lista $required.
             // A página do fornecedor (cotacao/*) e o portal do cliente (portal/*) usam caminhos relativos e não recebem o
             // <script> inline (CSP sem inline)
-            'autopath' => ['except' => ['cotacao', 'cotacao/*', 'portal', 'portal/*']],
+            'autopath' => ['except' => ['cotacao', 'cotacao/*', 'portal', 'portal/*', 'agendar', 'agendar/*', 'orcamento', 'orcamento/*']],
             // 'honeypot',
             // 'secureheaders',
         ],

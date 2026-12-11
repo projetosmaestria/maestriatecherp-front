@@ -122,6 +122,7 @@ function descreverRegra(r) {
         r.anexar_boleto === "S" ? "com boleto" : "", r.agrupa === "S" ? "títulos do cliente juntos" : "", r.dias_uteis === "S" ? `só dias úteis${r.retroativo === "S" ? " (com os não úteis)" : ""}` : "",
         r.todos_tipos === "N" ? `${r.tipos.length} tipo(s) de recebimento` : (r.todos_tipos === "C" ? "cartório" : ""),
         r.robo_nome ? `robô: ${r.robo_nome}` : "", r.equipe_nome ? `equipe: ${r.equipe_nome}` : "", r.atendente_nome ? `atendente: ${r.atendente_nome}` : "",
+        r.finalizar_atendimento === "S" ? "finaliza o atendimento" : "",
     ].filter(Boolean);
     return { quando, opcoes: opcoes.join(" · ") || "—" };
 }
@@ -180,7 +181,7 @@ async function lista(tipo) {
 
 async function editarRegra(regra) {
     const [equipes, atendentes, robos] = await Promise.all([lista("equipes"), lista("atendentes"), lista("chatbots")]);
-    const r = regra || { condicao: "DEPOIS", dias: 1, parametro: "VENCIMENTO", ativo: "S", anexar_boleto: "S", todos_tipos: "S", tipos: [], agrupa: "N", dias_uteis: "N", retroativo: "N" };
+    const r = regra || { condicao: "DEPOIS", dias: 1, parametro: "VENCIMENTO", ativo: "S", anexar_boleto: "S", todos_tipos: "S", tipos: [], agrupa: "N", dias_uteis: "N", retroativo: "N", finalizar_atendimento: "N" };
     const opt = (itens, valor, vazio) => `<option value="">${vazio}</option>` + itens.map((i) => `<option value="${escapar(i.id)}"${i.id === valor ? " selected" : ""}>${escapar(i.nome)}</option>`).join("");
     // Modelo inativo só aparece na regra que já o usa (a API recusa escolhê-lo de novo)
     const modelos = (cobranca.modelos || []).filter((m) => m.ativo !== false || m.id === r.carta)
@@ -209,8 +210,20 @@ async function editarRegra(regra) {
             <p class="ajuda">Com robô, a conversa abre no robô; sem robô, vai para o atendente do vendedor do título (Colaboradores) ou, sem ele, para o atendente padrão.</p>
             ${sn("rg_ativo", "Regra ativa", r.ativo)}${sn("rg_boleto", "Anexar o boleto (2ª via em PDF)", r.anexar_boleto)}${sn("rg_agrupa", "Juntar os títulos do mesmo cliente numa mensagem", r.agrupa)}
             ${sn("rg_uteis", "Enviar só em dias úteis", r.dias_uteis)}${sn("rg_retro", "Nos dias úteis, incluir os títulos que caíram em dias não úteis", r.retroativo)}
+            ${sn("rg_finalizar", "Finalizar o atendimento no MaestriaTech Chat após o envio", r.finalizar_atendimento)}
+            <p class="ajuda mb-0" id="rg_finalizar_ajuda">O atendimento aberto pela cobrança é concluído logo após o envio, sem pesquisa de satisfação; se o cliente responder, abre um atendimento novo. Não conclui o atendimento que já estava aberto nem aquele em que o cliente já escreveu. Não vale com robô.</p>
         </div>`,
-        didOpen: () => { $("#rg_condicao").val(r.condicao); $("#rg_parametro").val(r.parametro || "VENCIMENTO"); $("#rg_todos").val(r.todos_tipos || "S"); },
+        didOpen: () => {
+            $("#rg_condicao").val(r.condicao); $("#rg_parametro").val(r.parametro || "VENCIMENTO"); $("#rg_todos").val(r.todos_tipos || "S");
+            // Com robô, concluir o atendimento interromperia o robô: a opção fica desligada
+            const conferirRobo = () => {
+                const comRobo = !!$("#rg_robo").val();
+                $("#rg_finalizar").prop("disabled", comRobo);
+                if (comRobo) $("#rg_finalizar").prop("checked", false);
+            };
+            $("#rg_robo").on("change", conferirRobo);
+            conferirRobo();
+        },
         preConfirm: () => {
             const nome = (sel) => ($(`${sel} option:selected`).val() ? $(`${sel} option:selected`).text() : "");
             const d = {
@@ -219,6 +232,7 @@ async function editarRegra(regra) {
                 equipe: $("#rg_equipe").val(), equipe_nome: nome("#rg_equipe"), atendente: $("#rg_atendente").val(), atendente_nome: nome("#rg_atendente"),
                 ativo: $("#rg_ativo").is(":checked") ? "S" : "N", anexar_boleto: $("#rg_boleto").is(":checked") ? "S" : "N", agrupa: $("#rg_agrupa").is(":checked") ? "S" : "N",
                 dias_uteis: $("#rg_uteis").is(":checked") ? "S" : "N", retroativo: $("#rg_retro").is(":checked") ? "S" : "N",
+                finalizar_atendimento: $("#rg_finalizar").is(":checked") && !$("#rg_robo").val() ? "S" : "N",
             };
             const faltas = [];
             if (!d.carta) faltas.push("Escolha o modelo de carta.");

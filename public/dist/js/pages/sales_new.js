@@ -109,6 +109,14 @@ function GetEmpresaIdData(response) {
       }
     });
 
+    // Setor do Estoque Padrão Pedidos da empresa (Empresa > Parâmetros do desktop): vale quando o vendedor não tem
+    // setor (sales_modules/vendedor.js) e preenche o orçamento que ainda está sem setor
+    window.setorPadraoPedidoEmpresa = response.setor_padrao_pedido || null;
+    if (!$("#setor_id").val() && window.setorPadraoPedidoEmpresa) {
+      $("#setor_id").val(window.setorPadraoPedidoEmpresa.codigo);
+      $("#setor").text(window.setorPadraoPedidoEmpresa.codigo + " / " + window.setorPadraoPedidoEmpresa.nome);
+    }
+
     SelectIndicadorPresenca(response.indicador_presenca);
     GetSerie();
     SetEmpresaDecimal(response.codigo);

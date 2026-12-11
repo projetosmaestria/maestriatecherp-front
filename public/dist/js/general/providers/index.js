@@ -111,6 +111,7 @@ $(async function () {
 
     const atualizarBotaoRemover = () => {
         const qtd = tabela.column(0).checkboxes.selected().count();
+        $("#txtCopiarClientes").text(qtd ? `Copiar para clientes (${qtd})` : "Copiar filtrados para clientes");
         $("#btnAbrirRemover").prop("disabled", qtd === 0).html(
             `<i class="fas fa-trash-alt mr-1"></i> Remover${qtd ? ` (${qtd})` : " selecionados"}`
         );
@@ -166,6 +167,50 @@ $(async function () {
         }
 
         toastr["success"](resultado.mensagem || "Fornecedor(es) removido(s).", "Sucesso");
+        tabela.column(0).checkboxes.deselectAll();
+        tabela.ajax.reload(null, false);
+    });
+
+    // Cópia para o cadastro de clientes (002.19): os selecionados ou, sem seleção, os filtrados. A prévia mostra quantos
+    // serão cadastrados, ligados ao cliente de mesmo CPF/CNPJ e ignorados; a API grava e, se forem muitos, segue em segundo plano
+    $("#btnCopiarClientes").on("click", async () => {
+        const selecionados = tabela.column(0).checkboxes.selected().toArray();
+        const corpo = selecionados.length ? { codigos: selecionados } : { filtros: lerFiltros() };
+        const previa = await api_requisicao("POST", "/fornecedor/copiar-clientes/previa", corpo);
+        if (!previa.ok) return avisarErroApi(previa, "Não foi possível conferir os fornecedores");
+        const p = previa.dados;
+        const n = (v) => Number(v || 0).toLocaleString("pt-BR");
+        const ignorados = p.exemplos.ignorar.map((i) => `<li>${escapar(`${i.codigo} - ${i.nome}`)}: ${escapar(i.texto)}${i.detalhe ? ` (${escapar(i.detalhe)})` : ""}</li>`).join("");
+        const html = `
+            <p class="text-left mb-2">${n(p.total)} fornecedor${p.total === 1 ? "" : "es"} ${selecionados.length ? "selecionado" + (p.total === 1 ? "" : "s") : "nos filtros atuais"}:</p>
+            <ul class="text-left mb-2">
+                <li><b>${n(p.criar)}</b> cliente${p.criar === 1 ? " novo será cadastrado" : "s novos serão cadastrados"} com os dados do fornecedor</li>
+                <li><b>${n(p.ligar)}</b> ${p.ligar === 1 ? "será ligado ao cliente que já tem" : "serão ligados ao cliente que já tem"} o mesmo CPF/CNPJ</li>
+                <li><b>${n(p.ignorar)}</b> ignorado${p.ignorar === 1 ? "" : "s"}${p.motivos.length ? ": " + p.motivos.map((m) => `${escapar(m.texto.toLowerCase())} (${n(m.quantidade)})`).join(", ") : ""}</li>
+            </ul>
+            ${ignorados ? `<details class="text-left small mb-2"><summary>Ver os ignorados${p.ignorar > p.exemplos.ignorar.length ? ` (primeiros ${p.exemplos.ignorar.length})` : ""}</summary><ul class="mb-0 mt-1">${ignorados}</ul></details>` : ""}
+            ${p.criar + p.ligar ? `<p class="text-left small text-muted mb-0">A cópia não pode ser desfeita: os clientes cadastrados podem ser inativados depois.${p.segundo_plano ? " Como são muitos, ela continua em segundo plano e o sino avisa quando terminar." : ""}</p>` : ""}`;
+        if (!(p.criar + p.ligar)) return Swal.fire({ icon: "info", title: "Nada a copiar", html, confirmButtonText: "Entendi" });
+        const confirmacao = await Swal.fire({
+            icon: "question", title: "Copiar para clientes", html, showCancelButton: true, focusCancel: true,
+            confirmButtonText: `Copiar ${n(p.criar + p.ligar)}`, cancelButtonText: "Cancelar",
+        });
+        if (!confirmacao.isConfirmed) return;
+        const r = await api_requisicao("POST", "/fornecedor/copiar-clientes", corpo);
+        if (!r.ok) return avisarErroApi(r, "Não foi possível copiar os fornecedores para clientes");
+        if (r.status === 202) {
+            toastr["info"](r.mensagem || "A cópia continua em segundo plano; o sino avisa quando terminar.", "Copiando");
+            return;
+        }
+        const x = r.dados;
+        await Swal.fire({
+            icon: x.falhas.length ? "warning" : "success",
+            title: "Cópia concluída",
+            html: `<ul class="text-left mb-2"><li><b>${n(x.criados)}</b> cliente(s) cadastrado(s)</li><li><b>${n(x.ligados)}</b> ligado(s) ao cliente de mesmo CPF/CNPJ</li><li><b>${n(x.ignorados)}</b> ignorado(s)</li></ul>`
+                + (x.falhas.length ? `<p class="text-left small mb-1"><b>Não copiados:</b></p><ul class="text-left small mb-0">${x.falhas.slice(0, 20).map((f) => `<li>${escapar(f)}</li>`).join("")}</ul>` : "")
+                + `<p class="small mb-0 mt-2"><a href="${window.base_url || ""}/general/clients">Abrir Clientes</a></p>`,
+            confirmButtonText: "Entendi",
+        });
         tabela.column(0).checkboxes.deselectAll();
         tabela.ajax.reload(null, false);
     });

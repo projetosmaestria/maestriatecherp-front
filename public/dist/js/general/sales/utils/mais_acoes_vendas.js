@@ -8,6 +8,7 @@ import { abrirGeracaoEtiquetas } from "../../../helpers/etiquetas.js";
 import { abrirAnexos } from "./anexos_venda.js";
 import { abrirAtualizacaoValores } from "./atualizar_valores.js";
 import { laudoTecnico, itensVenda } from "./laudo_vendas.js";
+import { abrirLinkOnline, podeTerLink, enviarEmailVenda } from "./link_online_venda.js";
 
 /*
  * Menu "Mais ações" de Vendas > Orçamentos, Ordens de serviço e Pedidos (linha da grid e rodapé da prévia).
@@ -97,6 +98,8 @@ function grupos(r, tela) {
             ["imprimir-modelo", "fa-file-pdf", "Imprimir com modelo (PDF)"],
             ["imprimir", "fa-print", "Imprimir pelo modelo do SAX desktop / WhatsApp"],
             ["email","fa-envelope", "Enviar por e-mail"],
+            // Orçamento online para o cliente (orcamento/<código>, sem login): orçamento e pedido, não OS/contrato
+            ...(tela !== "os" && podeTerLink(r) ? [["link-online", "fa-link", tela === "pedidos" ? "Link do pedido (ver online)" : "Link do orçamento (ver online)"]] : []),
             ["whatsapp", "fab fa-whatsapp", "Enviar por WhatsApp"],
         ]],
         // Planilha dos produtos e serviços do registro (botão Excel do desktop; 017.64 em orçamentos)
@@ -284,39 +287,45 @@ async function baixar(codigo, aoConcluir, r) {
     aoConcluir();
 }
 
-export async function email(codigo) {
+export async function email(codigo, r = null) {
     let d = null;
-    try { d = await consultar(`/pedidos_venda/${encodeURIComponent(codigo)}/resumo`); } catch (r) { return avisarErroApi(r, "Não foi possível abrir o registro"); }
+    try { d = await consultar(`/pedidos_venda/${encodeURIComponent(codigo)}/resumo`); } catch (e) { return avisarErroApi(e, "Não foi possível abrir o registro"); }
+    const comLink = podeTerLink(r || d) && String(d.tipo || (r && r.tipo) || "1") !== "3";
     const escolha = await Swal.fire({
         title: "Enviar por e-mail",
-        input: "email",
-        inputLabel: `E-mail do cliente${d.cliente_nome ? ` (${d.cliente_nome})` : ""}`,
-        inputValue: d.cliente_email || "",
-        inputValidator: (v) => (!String(v || "").trim() ? "Informe o e-mail." : undefined),
-        validationMessage: "Informe um e-mail válido.",
+        html: `<div class="text-left">
+            <label for="email_venda_para" class="mb-1">E-mail do cliente${d.cliente_nome ? ` (${escapar(d.cliente_nome)})` : ""}</label>
+            <input type="text" id="email_venda_para" class="form-control" value="${escapar(d.cliente_email || "")}" placeholder="email@cliente.com.br" autocomplete="off">
+            <div class="ajuda small text-muted mt-1">Mais de um e-mail: separe por vírgula (até 5).</div>
+            ${comLink ? `<div class="custom-control custom-checkbox mt-3">
+                <input type="checkbox" class="custom-control-input" id="email_venda_link" checked>
+                <label class="custom-control-label" for="email_venda_link">Incluir o link para o cliente ver online</label>
+            </div>` : ""}
+            ${d.anexar_pdf_email ? '<div class="ajuda small text-muted mt-2">O PDF do modelo de documento vai anexo.</div>' : ""}
+        </div>`,
+        focusConfirm: false,
+        didOpen: () => document.getElementById("email_venda_para").focus(),
+        preConfirm: () => {
+            const lista = String(document.getElementById("email_venda_para").value || "").split(/[,;\s]+/).filter(Boolean);
+            if (!lista.length) return Swal.showValidationMessage("Informe o e-mail.");
+            if (lista.length > 5) return Swal.showValidationMessage("Informe até 5 e-mails.");
+            const invalido = lista.find((e) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
+            if (invalido) return Swal.showValidationMessage(`E-mail inválido: ${invalido}`);
+            const link = document.getElementById("email_venda_link");
+            return { email: lista.join(", "), link: !!(link && link.checked) };
+        },
         showCancelButton: true, confirmButtonText: "Enviar", confirmButtonColor: "#28a745", cancelButtonText: "Voltar",
     });
     if (!escolha.isConfirmed) return;
-    // Com RELATORIO_ORCAMENTO_ANEXO_EMAIL da empresa o PDF do modelo de documento vai anexo (gerado no servidor do Maestria ERP)
-    const r = d.anexar_pdf_email
-        ? await enviarComPdf(codigo, escolha.value.trim())
-        : await api_requisicao("POST", `/pedidos_venda/${encodeURIComponent(codigo)}/email`, { email: escolha.value.trim() });
-    if (!r.ok) return avisarErroApi(r, "Não foi possível enviar o e-mail");
-    toastr[r.dados && r.dados.aviso ? "warning" : "success"](r.mensagem || "E-mail enviado.", r.dados && r.dados.aviso ? "E-mail enviado sem o PDF" : "Sucesso");
-}
-
-/** E-mail com o PDF anexo: o Maestria ERP gera o PDF do modelo de documento e a API envia (POST general/quotes/email_pdf/:id). */
-async function enviarComPdf(codigo, emailDestino) {
-    toastr["info"]("Gerando o PDF e enviando o e-mail…");
-    try {
-        const resposta = await fetch(`${base()}/general/quotes/email_pdf/${encodeURIComponent(codigo)}`, {
-            method: "POST", headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" }, body: JSON.stringify({ email: emailDestino }),
-        });
-        const dados = await resposta.json().catch(() => ({}));
-        return { ok: resposta.ok, status: resposta.status, dados, mensagem: dados.message || "" };
-    } catch (e) {
-        return { ok: false, status: 0, dados: null, mensagem: "Não foi possível falar com o servidor. Tente novamente." };
-    }
+    const { email: destino, link } = escolha.value;
+    // Com RELATORIO_ORCAMENTO_ANEXO_EMAIL da empresa o PDF do modelo de documento vai anexo (gerado no servidor do Maestria ERP);
+    // com o link, o Maestria ERP monta o endereço do orçamento online e a API põe o botão "Ver online" no e-mail
+    const resposta = d.anexar_pdf_email || link
+        ? await enviarEmailVenda(codigo, { email: destino, link, pdf: !!d.anexar_pdf_email })
+        : await api_requisicao("POST", `/pedidos_venda/${encodeURIComponent(codigo)}/email`, { email: destino });
+    if (!resposta.ok) return avisarErroApi(resposta, "Não foi possível enviar o e-mail");
+    const aviso = resposta.dados && resposta.dados.aviso;
+    toastr[aviso ? "warning" : "success"](resposta.mensagem || "E-mail enviado.", aviso ? "E-mail enviado com aviso" : "Sucesso");
 }
 
 const ROTAS_TELA = { orcamentos: "general/quotes", os: "general/work_orders", pedidos: "general/sales" };
@@ -460,7 +469,8 @@ export function ligarAcoesVenda({ tela, regras, registro, aoConcluir }) {
             // Modelos de documentos do Maestria ERP (Parâmetros > Modelos de documentos); o do desktop continua ao lado
             case "imprimir-modelo": imprimirComModelo(codigo); break;
             case "imprimir": imprimirVenda(codigo); break;
-            case "email": email(codigo); break;
+            case "email": email(codigo, r); break;
+            case "link-online": abrirLinkOnline(codigo, tela, aoConcluir); break;
             case "whatsapp": whatsapp(codigo, tela); break;
             case "etiquetas": abrirGeracaoEtiquetas({ origem: "PEDIDO", ids: [codigo] }); break;
             case "etiquetas-caixas": abrirGeracaoEtiquetas({ origem: "CAIXA", ids: [codigo], titulo: "Etiquetas das caixas da separação" }); break;

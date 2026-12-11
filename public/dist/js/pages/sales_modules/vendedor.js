@@ -1,6 +1,7 @@
 import { GetListSpan } from "./helper.js"
 import { api_get } from "../../helpers/api/get.js";
 import { configurarListagemModalMobile } from "./helper_modal_paginacao.js";
+import { GetSetorEstoqueId } from "./setor_estoque.js";
 
 function GetVendedorId(aplicarPadroes = true) {
     let rawId = $('#vendedor_id').val();
@@ -21,16 +22,18 @@ function GetVendedorId(aplicarPadroes = true) {
 
             if (!aplicarPadroes) return;
 
-            if (response.setores && response.setores.length > 0) {
-                $("#setor_id").val(response.setores[0].codigo);
-                $("#setor").text(response.setores[0].codigo + " / " + response.setores[0].nome);
-
-                response.setores.forEach(r => {
-                    if (r.padrao == 'S') {
-                        $("#setor_id").val(r.codigo);
-                        $("#setor").text(r.codigo + " / " + r.nome);
-                    }
-                });
+            // Setor de estoque como o desktop (CadOrcamentos.pas): o do cadastro do vendedor; sem ele, o marcado como
+            // padrão nos setores do vendedor; sem nenhum, o Setor do Estoque Padrão Pedidos da empresa (sales_new.js)
+            const setores = response.setores || [];
+            const doCadastro = Number(response.setor) || 0;
+            let setor = doCadastro > 0
+                ? (setores.find(s => Number(s.codigo) === doCadastro) || { codigo: doCadastro, nome: '' })
+                : setores.filter(s => s.padrao == 'S').pop();
+            if (!setor && window.setorPadraoPedidoEmpresa) setor = window.setorPadraoPedidoEmpresa;
+            if (setor) {
+                $("#setor_id").val(setor.codigo);
+                $("#setor").text(setor.codigo + " / " + (setor.nome || ''));
+                if (!setor.nome) GetSetorEstoqueId();
             }
 
             if (response.tipo_pedido != 0 && response.tipo_pedido_model) {

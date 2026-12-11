@@ -17,13 +17,16 @@ const TEXTOS = [
     "nome_con", "crc_con", "cpf_con", "cnpj_con", "cep_con", "end_con", "num_con", "com_con", "bai_con", "cid_con", "tel_con", "cel_con", "ema_con",
     "msg1", "msg2", "msg3", "garantia", "validade", "observacoes", "dias_certificado",
     "nome_email", "host_email", "usuario_email", "porta_email", "host_email_finan", "usuario_email_finan", "porta_email_finan",
+    "nome_email_orcamento", "host_email_orcamento", "usuario_email_orcamento", "porta_email_orcamento", "assinatura_email_orcamento",
 ];
 const SELECOES = [
     "ativ_empr", "situacao", "regime_tribut", "regime_tribut_servico", "lucro", "estado", "est_con",
     "decimal_prod_unit", "decimal_prod_qtde", "decimal_prod_unit_vendas", "decimal_prod_qtde_vendas",
     "decimal_prod_unit_compras", "decimal_prod_qtde_compras", "decimal_prod_unit_servico", "decimal_prod_qtde_servico",
+    "tls_orcamento_tipo", "tipo_config_email_orcamento",
 ];
-const MARCACOES = ["contrib", "avisa_vencimento_certificado", "autent_email", "autent_email_finan"];
+const MARCACOES = ["contrib", "avisa_vencimento_certificado", "autent_email", "autent_email_finan", "autenticacao_email_orcamento", "tls_orcamento"];
+const SENHAS = ["senha_email", "senha_email_finan", "senha_email_orcamento"];
 const MODELOS = { 55: "NF-e", 65: "NFC-e", 57: "CT-e", 58: "MDF-e", 99: "NFS-e" };
 
 const urlBase = () => window.base_url || "";
@@ -55,7 +58,7 @@ function preencher(e) {
         : '<p class="text-muted mb-0">Nenhuma série própria que gere nota.</p>');
 
     // Senhas: só se estão configuradas
-    [["senha_email", e.acesso_email_configurado], ["senha_email_finan", e.acesso_email_finan_configurado]].forEach(([c, ok]) => {
+    [["senha_email", e.acesso_email_configurado], ["senha_email_finan", e.acesso_email_finan_configurado], ["senha_email_orcamento", e.acesso_email_orcamento_configurado]].forEach(([c, ok]) => {
         $("#ajuda_" + c).text(ok ? "Senha configurada (nunca é exibida). Deixe em branco para manter; digite para alterar." : "Nenhuma senha configurada.");
         $("#" + c).attr("placeholder", ok ? "••••••••" : "");
     });
@@ -78,7 +81,7 @@ function coletar() {
     SELECOES.forEach((c) => (d[c] = $("#" + c).val()));
     MARCACOES.forEach((c) => (d[c] = $("#" + c).is(":checked") ? "S" : "N"));
     if (!ehSupervisor()) delete d.situacao;
-    ["senha_email", "senha_email_finan"].forEach((c) => { if ($("#" + c).val()) d[c] = $("#" + c).val(); });
+    SENHAS.forEach((c) => { if ($("#" + c).val()) d[c] = $("#" + c).val(); });
     Object.entries(logos).forEach(([tipo, valor]) => {
         if (valor === null) d[`${tipo}_remover`] = true;
         else d[tipo] = valor;
@@ -102,6 +105,7 @@ function validar() {
     const email = (v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
     if (!email(d.email)) pendentes.push({ campo: "#email", texto: "E-mail" });
     if (!email(d.ema_con)) pendentes.push({ campo: "#ema_con", texto: "E-mail do contador", secao: "#secao_contador" });
+    if (d.host_email_orcamento && !(Number(d.porta_email_orcamento) > 0)) pendentes.push({ campo: "#porta_email_orcamento", texto: "Porta do e-mail dos orçamentos", secao: "#secao_email" });
     if (d.dias_certificado && (!/^\d+$/.test(d.dias_certificado) || Number(d.dias_certificado) > 365)) pendentes.push({ campo: "#dias_certificado", texto: "Dias de antecedência do aviso (0 a 365)", secao: "#secao_certificado" });
     if (!pendentes.length) return true;
     pendentes.forEach((p) => {
@@ -218,6 +222,40 @@ async function carregar() {
     carregarLogo("logonfe", empresa.logonfe_configurada);
 }
 
+/**
+ * "Testar envio" (POST /empresa/:id/email_teste, 315.03): manda um e-mail de teste com os dados da tela (campos
+ * vazios usam os gravados; a senha em branco usa a gravada) para o endereço informado.
+ */
+async function testarEmail($botao) {
+    const conta = $botao.data("conta");
+    const sufixo = conta === "orcamento" ? "_orcamento" : "";
+    const escolha = await Swal.fire({
+        title: conta === "orcamento" ? "Testar a conta dos orçamentos" : "Testar a conta das notas fiscais",
+        input: "email", inputLabel: "Mandar o e-mail de teste para", inputValue: $("#email").val() || "",
+        validationMessage: "Informe um e-mail válido.", showCancelButton: true, confirmButtonText: "Enviar teste", cancelButtonText: "Voltar",
+    });
+    if (!escolha.isConfirmed) return;
+    const v = (c) => String($("#" + c).val() ?? "").trim();
+    const corpo = {
+        conta, para: escolha.value.trim(), email: v("email"),
+        nome: v(conta === "orcamento" ? "nome_email_orcamento" : "nome_email"),
+        host: v("host_email" + sufixo), porta: v("porta_email" + sufixo), usuario: v("usuario_email" + sufixo),
+        autenticar: $(conta === "orcamento" ? "#autenticacao_email_orcamento" : "#autent_email").is(":checked") ? "S" : "N",
+    };
+    if (v("senha_email" + sufixo)) corpo.senha = $("#senha_email" + sufixo).val();
+    if (conta === "orcamento") {
+        corpo.tls = $("#tls_orcamento").is(":checked") ? "S" : "N";
+        corpo.tls_tipo = v("tls_orcamento_tipo");
+        corpo.assinatura = v("assinatura_email_orcamento");
+    }
+    $botao.prop("disabled", true);
+    toastr["info"]("Enviando o e-mail de teste…");
+    const r = await api_requisicao("POST", `/empresa/${$("#id").val()}/email_teste`, corpo);
+    $botao.prop("disabled", false);
+    if (!r.ok) return avisarErroApi(r, "O e-mail de teste não foi enviado");
+    Swal.fire({ icon: "success", title: "E-mail de teste enviado", text: r.mensagem || "Confira a caixa de entrada (e o spam)." });
+}
+
 export function iniciarFormulario(modo) {
     $(function () {
         carregar();
@@ -251,6 +289,7 @@ export function iniciarFormulario(modo) {
 
         $("#form-empresa").on("input change", () => (alterado = true));
         $("#btn_salvar").on("click", salvar);
+        $(".btn-testar-email").on("click", function () { testarEmail($(this)); });
         $("#form-empresa").on("keydown", "input:not(#simples_aliquota)", (e) => {
             if (e.key === "Enter") { e.preventDefault(); salvar(); }
         });

@@ -280,7 +280,8 @@ function desenharPrevia(v) {
         v.despesas.cupom ? linha("Custo de oferecer desconto", `−${moeda(v.despesas.cupom)}`) : "",
     ].join("")) : "";
     const pedido = v.pedido ? sec("Pedido no Maestria ERP", [
-        linha("Pedido", escapar(v.pedido.id)), v.pedido.cliente_nome ? linha("Cliente", escapar(v.pedido.cliente_nome)) : "",
+        linha("Pedido", escapar(v.pedido.id)), v.pedido.filial ? linha("Empresa", escapar(v.pedido.filial)) : "",
+        v.pedido.cliente_nome ? linha("Cliente", escapar(v.pedido.cliente_nome)) : "",
         v.pedido.fulfillment ? linha("Logística", "Full (Mercado Livre)") : "",
     ].join("")) : "";
     const titulos = (v.titulos || []).length ? sec(v.vinculo_manual ? "Títulos vinculados à mão" : "Títulos a receber", (v.titulos || []).map((t) => {

@@ -26,6 +26,9 @@
 .lote-previa-contas { min-width: 0; }
 .lote-previa-contas > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+/* Lançamentos contábeis: o lançamento aberto na lista dos lançamentos do lote (prévia e tela do registro) */
+.lote-previa-mvto.lancamento-atual, .lote-mvto.lancamento-atual { background: #eef4f8; border-radius: 6px; padding-left: .5rem; padding-right: .5rem; }
+
 /* Cadastro: lista de lançamentos (linha em colunas no computador, cartão no celular) */
 .lote-lancamentos { border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; }
 .lote-lancamentos:empty { display: none; }

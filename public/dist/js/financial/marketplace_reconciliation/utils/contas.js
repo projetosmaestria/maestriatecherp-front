@@ -53,7 +53,7 @@ export async function abrirContas(ctx, contaInicial = null) {
             </div>
             ${contas.length ? `<div class="table-responsive"><table class="table table-sm grid-padrao mb-0"><thead><tr><th>Conta</th><th>Número</th><th>Empresa</th><th>Situação</th><th></th></tr></thead><tbody>
             ${contas.map((c) => `<tr><td><div class="grid-titulo">${escapar(c.apelido || "—")}</div><div class="grid-subtitulo">${c.manual === "S" ? "Cadastrada à mão (arquivo)" : "Conectada pelo Mercado Livre"}</div></td>
-                <td class="grid-numero">${escapar(c.usuario_externo_id)}</td><td>${c.empresa_id}</td>
+                <td class="grid-numero">${escapar(c.usuario_externo_id)}</td><td>${c.empresa_id}${(c.empresas_faturamento || []).length ? `<div class="grid-subtitulo">notas também de ${escapar(c.empresas_faturamento.join(", "))}</div>` : ""}</td>
                 <td><span class="badge ${c.situacao === "D" ? "badge-secondary" : "badge-success"}">${escapar(c.situacao_texto)}</span></td>
                 <td class="text-right text-nowrap"><button type="button" class="btn btn-sm btn-outline-secondary btn-editar-conta" data-id="${c.id}">${avisoConectar ? "Ver" : "Editar"}</button>
                 ${c.situacao !== "D" ? ` <button type="button" class="btn btn-sm btn-outline-danger btn-inativar-conta" data-id="${c.id}" ${atributoBloqueio}>Inativar</button>` : ""}</td></tr>`).join("")}
@@ -98,6 +98,14 @@ export async function abrirContas(ctx, contaInicial = null) {
                 <div class="col-md-3"><div class="form-group"><label for="ct_tolerancia">Tolerância (R$)</label>
                     <input type="text" id="ct_tolerancia" class="form-control" inputmode="decimal" value="${escapar(conta && conta.tolerancia !== null && conta.tolerancia !== undefined ? String(conta.tolerancia).replace(".", ",") : "")}" placeholder="a da empresa">
                     <p class="ajuda mb-0">Diferença aceita sem perguntar (vira desconto ou acréscimo).</p></div></div>
+                <div class="col-12"><fieldset class="form-group mb-0"><legend class="col-form-label pt-0">Empresas que faturam por esta conta</legend>
+                    <div id="ct_empresas_faturamento" class="d-flex flex-wrap" style="gap:.25rem 1.25rem">${listaEmpresas.map((e) => `
+                        <div class="custom-control custom-checkbox" data-empresa="${e.codigo}">
+                            <input type="checkbox" class="custom-control-input ct-empresa-fat" id="ct_emp_fat_${e.codigo}" value="${e.codigo}" ${conta && (conta.empresas_faturamento || []).map(String).includes(String(e.codigo)) ? "checked" : ""}>
+                            <label class="custom-control-label" for="ct_emp_fat_${e.codigo}">${escapar(`${e.codigo} - ${e.nome_fantasia || e.razao_social}`)}</label>
+                        </div>`).join("")}</div>
+                    <p class="ajuda mb-0">Marque as outras empresas (filiais) que emitem as notas das vendas desta conta. Os pedidos e títulos delas entram na conciliação e são baixados na conta do Mercado Pago acima; as tarifas da venda ficam na empresa do pedido.</p>
+                </fieldset></div>
             </div></div></div>
             ${conta ? `<div class="card"><div class="card-header"><strong>Parâmetros por tipo</strong> <span class="grid-subtitulo">fornecedor e tipo de pagamento vazios = os padrões da conta</span></div><div class="card-body p-0">
                 <div class="table-responsive"><table class="table table-sm mkt-parametros mb-0"><thead><tr><th>Tipo</th><th>Plano financeiro</th><th>Centro de custo</th><th>Fornecedor</th><th>Tipo de pagamento</th></tr></thead>
@@ -111,6 +119,17 @@ export async function abrirContas(ctx, contaInicial = null) {
                 iniciarHistorico({ tabela: "marketplace_conta", registroId: conta.id, secao: "#historico_conta #secao_historico" });
             }
         }
+        // A empresa da conta não aparece entre as "outras" empresas que faturam por ela
+        const ajustarEmpresasFaturamento = () => {
+            const principal = String($m.find("#ct_empresa").val() || "");
+            $m.find("#ct_empresas_faturamento [data-empresa]").each(function () {
+                const propria = String($(this).data("empresa")) === principal;
+                $(this).toggleClass("d-none", propria);
+                if (propria) $(this).find("input").prop("checked", false);
+            });
+        };
+        ajustarEmpresasFaturamento();
+        $m.find("#ct_empresa").on("change", ajustarEmpresasFaturamento);
         if (somenteLeitura) $m.find("input, select").prop("disabled", true);
         $m.find(".modal-footer").html(`<button type="button" class="btn btn-light border" id="btnVoltarContas">Voltar</button>
             <button type="button" class="btn btn-primary" id="btnSalvarConta" ${atributoBloqueio}><i class="fas fa-save mr-1"></i>Salvar</button>`);
@@ -119,6 +138,7 @@ export async function abrirContas(ctx, contaInicial = null) {
                 empresa: $m.find("#ct_empresa").val(), numero: $m.find("#ct_numero").val().replace(/\D/g, ""), apelido: $m.find("#ct_apelido").val().trim(),
                 conta_movimento: $m.find("#ct_conta").val(), conta_saque: $m.find("#ct_saque").val(), fornecedor: $m.find("#ct_fornecedor").val(),
                 tipo_pagamento: $m.find("#ct_tipo_pagamento").val(), tolerancia: $m.find("#ct_tolerancia").val().trim().replace(",", "."),
+                empresas_faturamento: $m.find(".ct-empresa-fat").filter((_, el) => $(el).is(":checked")).map((_, el) => Number(el.value)).get(),
             };
             const faltam = [];
             if (!corpo.empresa) faltam.push("empresa");

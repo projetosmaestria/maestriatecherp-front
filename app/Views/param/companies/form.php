@@ -305,7 +305,7 @@ $recolhivel = function (string $id, string $titulo, string $resumo) {
 
                 <!-- E-mail de envio -->
                 <div class="card">
-                    <?= $recolhivel('secao_email', 'E-mail de envio', 'servidor usado para mandar notas e boletos') ?>
+                    <?= $recolhivel('secao_email', 'E-mail de envio', 'servidor usado para mandar notas, boletos e orçamentos') ?>
                     <div id="secao_email" class="collapse">
                         <div class="card-body pb-1">
                             <?php foreach (['' => 'Notas fiscais e documentos', '_finan' => 'Financeiro (boletos e cobranças)'] as $sufixo => $rotulo): ?>
@@ -333,8 +333,80 @@ $recolhivel = function (string $id, string $titulo, string $resumo) {
                                             </div>
                                         </div>
                                     </div>
+                                    <?php if ($sufixo === ''): ?>
+                                        <div class="col-12 col-md-4 d-flex align-items-end">
+                                            <div class="form-group"><button type="button" class="btn btn-light border btn-testar-email" data-conta="nfe" <?= $bloqueio ?>><i class="fas fa-paper-plane mr-1"></i>Testar envio</button></div>
+                                        </div>
+                                    <?php endif ?>
                                 </div>
                             <?php endforeach ?>
+
+                            <?php /* Conta dos orçamentos e pedidos (CadEmpresa.pas, aba E-mail > Orçamento): usada pelo "Enviar por e-mail" e pelo link online de Vendas */ ?>
+                            <h6 class="mt-1">Orçamentos e pedidos</h6>
+                            <div class="ajuda mb-2">Conta usada para mandar orçamentos e pedidos ao cliente. O colaborador pode ter a conta própria (Cadastros &gt; Colaboradores &gt; Conta de e-mail); sem conta aqui, vale a de notas fiscais. As regras de quem envia ficam em Parâmetros da empresa (Vendas).</div>
+                            <div class="row">
+                                <div class="col-12 col-md-4"><?= $campo('nome_email_orcamento', 'Nome do remetente', ['max' => 100]) ?></div>
+                                <div class="col-12 col-md-4"><?= $campo('host_email_orcamento', 'Servidor (SMTP)', ['max' => 100, 'placeholder' => 'smtp.exemplo.com.br']) ?></div>
+                                <div class="col-6 col-md-2"><?= $campo('porta_email_orcamento', 'Porta', ['max' => 5, 'modo' => 'numeric', 'placeholder' => '587']) ?></div>
+                                <div class="col-12 col-md-4"><?= $campo('usuario_email_orcamento', 'Usuário', ['max' => 50]) ?></div>
+                                <div class="col-12 col-md-4">
+                                    <div class="form-group">
+                                        <label for="senha_email_orcamento">Senha</label>
+                                        <input type="password" class="form-control" id="senha_email_orcamento" maxlength="50" autocomplete="new-password" <?= $bloqueio ?>>
+                                        <div class="ajuda" id="ajuda_senha_email_orcamento">A senha nunca é exibida. Deixe em branco para manter a atual.</div>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <div class="form-group">
+                                        <label class="d-block">Autenticação</label>
+                                        <div class="custom-control custom-switch mt-2">
+                                            <input type="checkbox" class="custom-control-input" id="autenticacao_email_orcamento" <?= $bloqueio ?>>
+                                            <label class="custom-control-label" for="autenticacao_email_orcamento">Servidor exige autenticação</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <div class="form-group">
+                                        <label class="d-block">Conexão segura</label>
+                                        <div class="custom-control custom-switch mt-2">
+                                            <input type="checkbox" class="custom-control-input" id="tls_orcamento" <?= $bloqueio ?>>
+                                            <label class="custom-control-label" for="tls_orcamento">Usar TLS/SSL</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-4">
+                                    <div class="form-group">
+                                        <label for="tls_orcamento_tipo">Tipo de conexão segura</label>
+                                        <select class="form-control" id="tls_orcamento_tipo" <?= $bloqueio ?>>
+                                            <option value="">Automático</option>
+                                            <option value="utUseImplicitTLS">SSL/TLS direto (porta 465)</option>
+                                            <option value="utUseExplicitTLS">STARTTLS (porta 587)</option>
+                                            <option value="utUseRequireTLS">STARTTLS obrigatório</option>
+                                            <option value="utNoTLSSupport">Sem conexão segura</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-4">
+                                    <div class="form-group">
+                                        <label for="tipo_config_email_orcamento">Formato do e-mail</label>
+                                        <select class="form-control" id="tipo_config_email_orcamento" <?= $bloqueio ?>>
+                                            <option value="HTML">HTML (com logo e tabela de itens)</option>
+                                            <option value="MATRICIAL">Texto simples</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-group">
+                                        <label for="assinatura_email_orcamento">Assinatura</label>
+                                        <textarea class="form-control" id="assinatura_email_orcamento" rows="3" maxlength="2000" <?= $bloqueio ?>></textarea>
+                                        <div class="ajuda">Texto no fim do e-mail (telefone, site, horário de atendimento...). A conta do colaborador pode ter a assinatura própria.</div>
+                                    </div>
+                                </div>
+                                <div class="col-12 mb-3">
+                                    <button type="button" class="btn btn-light border btn-testar-email" data-conta="orcamento" <?= $bloqueio ?>><i class="fas fa-paper-plane mr-1"></i>Testar envio</button>
+                                    <span class="ajuda ml-2">Manda um e-mail de teste com os dados da tela (mesmo antes de salvar).</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

@@ -6,6 +6,7 @@ import { configBuscaCliente } from "../../../helpers/buscas/cliente.js";
 import { configBuscaFornecedor, textoFornecedor } from "../../../helpers/buscas/fornecedor.js";
 import { iniciarCampoProjuris, preencherProjuris, valorProjuris, problemaProjuris } from "../../../helpers/projuris_campo.js";
 import { iniciarCamposXkeychat, preencherXkeychat, valoresXkeychat } from "../../../helpers/xkeychat_campos.js";
+import { iniciarContaEmail, salvarContaEmail, pendenciasContaEmail } from "./conta_email.js";
 
 let colaboradorXkeychat = null; // atendente e carteira no MaestriaTech Chat (preenchidos quando a lista do MaestriaTech Chat chega)
 
@@ -15,6 +16,7 @@ let colaboradorXkeychat = null; // atendente e carteira no MaestriaTech Chat (pr
  */
 
 let alterado = false;
+let integracao = false; // usuário de integração da API (Parâmetros > Parâmetros da API)
 const base = () => window.base_url || "";
 const digitos = (v) => String(v || "").replace(/\D/g, "");
 
@@ -151,6 +153,12 @@ function preencher(c) {
         $("#alerta_xkeysti").removeClass("d-none");
         $("#apelido, #tipo, #ativo, #acesso, #gerar_pagamento, #bloqueado").prop("disabled", true);
     }
+    // Usuário de integração da API: não faz login (o acesso fica desligado) e dispensa documentos e endereço, como na API
+    integracao = String(c.integracao || "").toUpperCase() === "S";
+    if (integracao) {
+        $("#alerta_integracao").removeClass("d-none");
+        $("#acesso").prop("checked", false).prop("disabled", true);
+    }
     // O próprio usuário não se inativa nem se bloqueia
     if (String(c.codigo) === String($(".tela").data("usuario"))) $("#ativo, #acesso, #bloqueado").prop("disabled", true);
     atualizarIndicacao();
@@ -195,20 +203,25 @@ function validar() {
     const d = coletar();
     const pendentes = [];
     const doc = digitos(d.cpf ?? $("#cpf").val());
-    if (!doc) pendentes.push(["#cpf", "CPF / CNPJ"]);
-    else if (!(doc.length === 11 ? cpfValido(doc) : cnpjValido(doc))) pendentes.push(["#cpf", "CPF / CNPJ inválido"]);
-    if (!String($("#rg").val()).trim()) pendentes.push(["#rg", "RG / inscrição estadual"]);
+    if (!doc && !integracao) pendentes.push(["#cpf", "CPF / CNPJ"]);
+    else if (doc && !(doc.length === 11 ? cpfValido(doc) : cnpjValido(doc))) pendentes.push(["#cpf", "CPF / CNPJ inválido"]);
+    if (!String($("#rg").val()).trim() && !integracao) pendentes.push(["#rg", "RG / inscrição estadual"]);
     if (!String($("#nome").val()).trim()) pendentes.push(["#nome", "Nome / razão social"]);
     if (!String($("#apelido").val()).trim()) pendentes.push(["#apelido", "Apelido (usuário)"]);
-    const tel = digitos($("#telefone").val()).length;
-    if (tel < 10 || tel > 11) pendentes.push(["#telefone", "Telefone (com DDD)"]);
-    if (digitos($("#cep").val()).length !== 8) pendentes.push(["#cep", "CEP (8 dígitos)"]);
-    if (!String($("#cidade").val()).trim()) pendentes.push(["#cidade", "Cidade"]);
-    if (!$("#estado").val()) pendentes.push(["#estado", "UF"]);
+    if (!integracao) {
+        const tel = digitos($("#telefone").val()).length;
+        if (tel < 10 || tel > 11) pendentes.push(["#telefone", "Telefone (com DDD)"]);
+        if (digitos($("#cep").val()).length !== 8) pendentes.push(["#cep", "CEP (8 dígitos)"]);
+        if (!String($("#cidade").val()).trim()) pendentes.push(["#cidade", "Cidade"]);
+        if (!$("#estado").val()) pendentes.push(["#estado", "UF"]);
+    }
     const email = String($("#email").val()).trim();
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) pendentes.push(["#email", "E-mail inválido"]);
     if (problemaProjuris()) pendentes.push(["#projuris_id", problemaProjuris()]);
     if (xkeyObrigatorio() && !Number($("#xkey_usuario_id").val())) pendentes.push(["#xkey_usuario_id", "Usuário MaestriaTech (obrigatório com acesso ao sistema)"]);
+    const contaEmail = pendenciasContaEmail();
+    contaEmail.forEach((p) => pendentes.push([p.campo, p.texto]));
+    if (contaEmail.length) $("#secao_conta_email").collapse("show");
     if (!pendentes.length) return true;
     pendentes.forEach(([campo]) => $(campo).addClass("is-invalid"));
     Swal.fire({ icon: "warning", title: "Revise os campos", html: `<ul class="text-left mb-0">${pendentes.map(([, t]) => `<li>${t}</li>`).join("")}</ul>` })
@@ -230,6 +243,11 @@ async function salvar(modo) {
             return;
         }
         avisarErroApi(r, "Não foi possível salvar o colaborador");
+        return;
+    }
+    // Conta de e-mail (seção própria, PUT /colaborador/:id/conta_email): só depois do cadastro gravado
+    if (modo === "edit" && !(await salvarContaEmail())) {
+        $botao.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
         return;
     }
     alterado = false;
@@ -270,6 +288,7 @@ export function iniciarFormulario(modo) {
         if (modo !== "create") {
             await carregar();
             iniciarHistorico({ tabela: "cad_vend", registroId: $("#id").val() });
+            iniciarContaEmail(modo);
         } else {
             Object.entries(PADRAO_NOVO).forEach(([k, v]) => $("#" + k).prop("checked", v));
             $("#tipo").val("V");

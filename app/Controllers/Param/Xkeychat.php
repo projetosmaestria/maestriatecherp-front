@@ -169,10 +169,10 @@ class Xkeychat extends BaseController
                 return $formato === 'csv' ? $exportacao->csv($arquivo, $linhasGrid) : $exportacao->xlsx($arquivo, 'Envios do MaestriaTech Chat', $linhasGrid, $descricao, $colunasTexto);
             }
         }
-        $linhas = [['Código', 'Data', 'Destinatário', 'Telefone', 'Origem', 'Documento', 'Mensagem', 'Anexo', 'Situação', 'Tentativas', 'Enviada em', 'Motivo da falha', 'Empresa']];
+        $linhas = [['Código', 'Data', 'Destinatário', 'Telefone', 'Origem', 'Documento', 'Mensagem', 'Anexo', 'Situação', 'Tentativas', 'Enviada em', 'Motivo da falha', 'Atendimento', 'Empresa']];
         foreach ($registros as $e) {
             $linhas[] = [$e->id, $data($e->data_cadastro), $e->destinatario, $fone($e->telefone), $e->origem_nome, $e->documento, $e->resumo, $e->arquivo_nome, $e->situacao_nome,
-                $e->tentativas, $data($e->data_envio), $e->erro, $e->empresa];
+                $e->tentativas, $data($e->data_envio), $e->erro, $e->finalizacao ?? '', $e->empresa];
         }
         return $formato === 'csv' ? $exportacao->csv($arquivo, $linhas) : $exportacao->xlsx($arquivo, 'Envios do MaestriaTech Chat', $linhas, $descricao);
     }

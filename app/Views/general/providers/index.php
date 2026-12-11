@@ -20,6 +20,7 @@ $atividades = array_intersect_key($atividades, array_flip($permissoes['tipos_vis
 $avisosAcoes = [
     'alterar' => '002.03', 'credito' => '002.07', 'produtos' => '002.09', 'vinculados' => '002.09', 'servicos' => '002.10',
     'pagar' => '115.01', 'notas' => '033.01', 'compras' => '027.01', 'pedidos' => '028.01', 'novo-cliente' => ['002.19', '001.02'],
+    'contatos' => '002.06', 'saldos' => '002.11',
 ];
 $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bloqueio_permissao($codigos, 'data-aviso-' . $acao), array_keys($avisosAcoes), $avisosAcoes)));
 ?>
@@ -44,6 +45,11 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
                         <a <?= bloqueio_permissao('002.05') ?> class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
                     </div>
                 </div>
+                <!-- "Copiar TODOS fornecedores para o cadastro do Cliente" do desktop: os selecionados ou, sem seleção, os filtrados -->
+                <button type="button" class="btn btn-outline-secondary" id="btnCopiarClientes" <?= bloqueio_permissao('002.19') ?>
+                    title="Cadastra como cliente os fornecedores selecionados ou, sem seleção, os filtrados (os que já têm cliente com o mesmo CPF/CNPJ são só ligados a ele)">
+                    <i class="fas fa-user-plus mr-1"></i> <span id="txtCopiarClientes">Copiar filtrados para clientes</span>
+                </button>
                 <button type="button" class="btn btn-outline-danger tn-remover" <?= $permissoes['pode_excluir'] ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao('002.04') ?>>
                     <i class="fas fa-trash-alt mr-1"></i> Remover selecionados
                 </button>

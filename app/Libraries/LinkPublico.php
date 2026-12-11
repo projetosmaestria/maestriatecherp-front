@@ -16,9 +16,10 @@ namespace App\Libraries;
  * Também gera o token do formulário da página (HMAC com uma chave derivada da mesma, ligado ao código e com validade),
  * exigido nas gravações junto com a origem conferida, para impedir envio a partir de outro site.
  *
- * Contexto: o mesmo formato serve à cotação (padrão, CONTEXTO_COTACAO) e ao portal do cliente do projeto
- * (CONTEXTO_PORTAL, App\Controllers\PortalCliente). Cada contexto tem o seu AAD e a sua chave do formulário, então o
- * código de um não abre o outro.
+ * Contexto: o mesmo formato serve à cotação (padrão, CONTEXTO_COTACAO), ao portal do cliente do projeto
+ * (CONTEXTO_PORTAL, App\Controllers\PortalCliente), ao link de agendamento da Agenda (CONTEXTO_AGENDA,
+ * App\Controllers\AgendaPublica) e ao orçamento online (CONTEXTO_ORCAMENTO, App\Controllers\OrcamentoCliente). Cada
+ * contexto tem o seu AAD e a sua chave do formulário, então o código de um não abre o outro.
  * Testes: tests/unit/LinkPublicoTest.php.
  */
 class LinkPublico
@@ -26,8 +27,16 @@ class LinkPublico
     private const VERSAO = "\x01";
     public const CONTEXTO_COTACAO = 'cotacao';
     public const CONTEXTO_PORTAL = 'portal';
-    private const AAD = [self::CONTEXTO_COTACAO => 'saxweb-cotacao-v1', self::CONTEXTO_PORTAL => 'saxweb-portal-v1'];
-    private const INFO_FORMULARIO = [self::CONTEXTO_COTACAO => 'saxweb-cotacao-formulario', self::CONTEXTO_PORTAL => 'saxweb-portal-formulario'];
+    public const CONTEXTO_AGENDA = 'agenda';
+    public const CONTEXTO_ORCAMENTO = 'orcamento';
+    private const AAD = [
+        self::CONTEXTO_COTACAO => 'saxweb-cotacao-v1', self::CONTEXTO_PORTAL => 'saxweb-portal-v1', self::CONTEXTO_AGENDA => 'saxweb-agenda-v1',
+        self::CONTEXTO_ORCAMENTO => 'saxweb-orcamento-v1',
+    ];
+    private const INFO_FORMULARIO = [
+        self::CONTEXTO_COTACAO => 'saxweb-cotacao-formulario', self::CONTEXTO_PORTAL => 'saxweb-portal-formulario',
+        self::CONTEXTO_AGENDA => 'saxweb-agenda-formulario', self::CONTEXTO_ORCAMENTO => 'saxweb-orcamento-formulario',
+    ];
     private const CNPJ_VAZIO = '00000000000000';
     public const TAMANHO_CODIGO = 100;
     /** Validade do token do formulário (segundos) */
