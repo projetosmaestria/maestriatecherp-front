@@ -622,6 +622,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('work_orders/exportar/itens/(:alpha)', 'Work_orders::exportarItens/$1');
         // Enviar por e-mail com o PDF do modelo de documento (RELATORIO_ORCAMENTO_ANEXO_EMAIL da empresa)
         $routes->post('quotes/email_pdf/(:num)', 'Quotes::emailPdf/$1');
+        $routes->post('quotes/link/(:num)', 'Quotes::link/$1');
         $routes->get('sales/exportar/(:alpha)', 'Sales::exportar/$1');
         $routes->get('sales/comissao_marketplace/pdf/(:num)', 'Sales::comissaoMarketplacePdf/$1');
         $routes->get('sales/laudo/pdf/(:num)', 'Sales::laudoPdf/$1');
@@ -1561,6 +1562,11 @@ $routes->post('cotacao/anexo', 'CotacaoFornecedor::anexo');
 $routes->post('cotacao/anexo_enviar', 'CotacaoFornecedor::anexoEnviar');
 $routes->post('cotacao/anexo_excluir', 'CotacaoFornecedor::anexoExcluir');
 $routes->get('cotacao/(:segment)', 'CotacaoFornecedor::index/$1');
+
+// Orçamento online do cliente, sem login (App\Controllers\OrcamentoCliente): link gerado em Vendas > Mais ações
+$routes->post('orcamento/dados', 'OrcamentoCliente::dados');
+$routes->post('orcamento/pdf', 'OrcamentoCliente::pdf');
+$routes->get('orcamento/(:segment)', 'OrcamentoCliente::index/$1');
 
 // Portal do cliente do projeto, SEM login (código opaco do link; ver App\Controllers\PortalCliente). Fora dos grupos
 // auth/modulo e nas exceções deles em app/Config/Filters.php. Gravações só por POST com JSON.
