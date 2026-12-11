@@ -134,6 +134,7 @@ const ROTAS = [
   { rota: 'purchase/addressing_area', modulo: 2, nome: 'Áreas de endereçamento' },
   { rota: 'purchase/addressing_sector', modulo: 2, nome: 'Setores de endereçamento' },
   { rota: 'purchase/departaments', modulo: 2, nome: 'Departamentos' },
+  { rota: 'purchase/inventory_counts', modulo: 2, nome: 'Balanços' },
   { rota: 'purchase/lot_series', modulo: 2, nome: 'Lotes e séries' },
   { rota: 'purchase/margin_levels', modulo: 2, nome: 'Níveis de margem' },
   { rota: 'purchase/price_tables', modulo: 2, nome: 'Tabelas de preços' },
