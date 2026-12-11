@@ -2,6 +2,7 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { escapar, telefoneValido, textoValido } from "./listagem.js";
 import { qtdUnidade } from "../../../helpers/acoes_registro.js";
+import { abrirSaldos } from "../../../helpers/janela_saldos.js";
 
 /*
  * Menu "Mais ações" do cliente (linha da listagem e prévia), com as ações do menu de contexto da consulta de clientes
@@ -193,20 +194,9 @@ function compras(c, tipo) {
     carregar(true);
 }
 
-/** Movimentos de saldo/R.M.A.: saldo atual por produto e os movimentos (entradas e saídas). */
-async function saldos(c) {
-    const $m = janela("Movimentos de saldo/R.M.A.", `${nomeCliente(c)} · produtos do cliente em poder da empresa`);
-    let d;
-    try { d = await consultar(`/cliente/${encodeURIComponent(c.codigo)}/saldos?limit=200`); } catch (r) { return falhou($m, r); }
-    const saldo = tabela([["Produto"], ["Saldo", 1], ["Último movimento"]], d.saldo_por_produto.map((x) => `
-        <tr><td><div class="grid-titulo">${escapar(x.descricao || "")}</div><div class="grid-subtitulo">Cód. ${escapar(x.produto)}</div></td>
-        <td class="text-right grid-numero${x.saldo < 0 ? " text-danger" : ""}">${qtd(x.saldo)} ${escapar(x.unidade || "")}</td><td>${dataBr(x.ultimo)}</td></tr>`), "Nenhum produto com saldo.");
-    const movimentos = tabela([["Data"], ["Tipo"], ["Produto"], ["Quantidade", 1], ["Unitário", 1], ["Histórico"]], d.data.map((x) => `
-        <tr><td class="text-nowrap">${dataBr(x.data)}</td><td>${x.ent_sai === "E" ? '<span class="badge badge-success">Entrada</span>' : '<span class="badge badge-warning">Saída</span>'}</td>
-        <td><div class="grid-titulo">${escapar(x.descricao || "")}</div><div class="grid-subtitulo">Cód. ${escapar(x.produto)}${x.nota ? ` · NF ${escapar(x.nota)}` : ""}</div></td>
-        <td class="text-right grid-numero">${qtd(x.quantidade)} ${escapar(x.unidade || "")}</td><td class="text-right grid-numero">${moeda(x.unitario)}</td><td>${escapar(x.historico || "")}</td></tr>`), "Nenhum movimento.");
-    $m.find(".modal-body").html(`<h6 class="font-weight-bold">Saldo atual por produto</h6>${saldo}
-        <h6 class="font-weight-bold mt-4">Movimentos <small class="text-muted">· ${d.total.toLocaleString("pt-BR")} no total${d.total > d.data.length ? `, os ${d.data.length} mais recentes` : ""}</small></h6>${movimentos}`);
+/** Movimentos de saldo/R.M.A.: janela comum com Fornecedores (helpers/janela_saldos.js), com produto e período. */
+function saldos(c) {
+    abrirSaldos({ subtitulo: `${nomeCliente(c)} · produtos do cliente em poder da empresa`, url: `/cliente/${encodeURIComponent(c.codigo)}/saldos` });
 }
 
 /** Lista simples com "Carregar mais" (históricos e histórico de vendedores). */

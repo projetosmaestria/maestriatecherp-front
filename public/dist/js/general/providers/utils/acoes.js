@@ -1,9 +1,11 @@
-import { escapar, moeda, qtd, qtdUnidade, dataBr, base, itensMenu as montarItens, janela, consultar, falhou, tabela, listaPaginada, abrirTelaFiltrada, condicaoEm } from "../../../helpers/acoes_registro.js";
+import { escapar, moeda, qtd, qtdUnidade, dataBr, base, itensMenu as montarItens, janela, consultar, falhou, tabela, listaPaginada, abrirTelaFiltrada, condicaoEm, cartao } from "../../../helpers/acoes_registro.js";
+import { abrirSaldos } from "../../../helpers/janela_saldos.js";
+import { linkPermitido } from "../../../helpers/permissao.js";
 
 /*
  * Menu "Mais ações" do fornecedor (linha da listagem e prévia), com as ações do menu de contexto da consulta de
  * fornecedores do SAX desktop. Sem a permissão o item aparece e o clique mostra o aviso (data-aviso-<ação> da .tela).
- * As consultas abrem numa janela (API /fornecedor/:id/credito, /compras, /vinculados); os atalhos abrem Contas a
+ * As consultas abrem numa janela (API /fornecedor/:id/credito, /compras, /vinculados, /saldos, /contatos); os atalhos abrem Contas a
  * pagar, Faturamentos e Orçamentos de compra já com o filtro avançado do fornecedor.
  */
 
@@ -19,6 +21,7 @@ const GRUPOS = [
         ["produtos", "fa-box-open", "Produtos comprados"],
         ["vinculados", "fa-link", "Produtos vinculados"],
         ["servicos", "fa-tools", "Serviços comprados"],
+        ["saldos", "fa-exchange-alt", "Movimentos de saldo/R.M.A."],
     ]],
     ["Ver deste fornecedor", [
         ["pagar", "fa-file-invoice-dollar", "Contas a pagar"],
@@ -27,6 +30,7 @@ const GRUPOS = [
         ["pedidos", "fa-truck-loading", "Pedidos de compra"],
     ]],
     ["Contato", [
+        ["contatos", "fa-address-book", "Contatos"],
         ["whatsapp", "fab fa-whatsapp", "Conversar no WhatsApp"],
         ["mapa", "fa-map-marker-alt", "Ver no mapa"],
         ["rota", "fa-route", "Traçar rota"],
@@ -161,6 +165,30 @@ function vinculados(f) {
     $m.on("shown.bs.modal", () => $m.find("#ac_texto_v").trigger("focus"));
 }
 
+/** Contatos do fornecedor (janela "Contatos" do desktop): ligar, WhatsApp e e-mail; a edição fica no cadastro. */
+async function contatos(f) {
+    const $m = janela("Contatos", `${titulo(f)} · pessoas com quem falar no fornecedor`, "modal-lg");
+    $m.find(".modal-footer").prepend(`<a class="btn btn-outline-primary mr-auto" ${linkPermitido(`${base()}/general/providers/edit/${encodeURIComponent(f.codigo)}#contatos`, "alterar")}><i class="fas fa-pen mr-1"></i>Editar contatos</a>`);
+    let d;
+    try { d = await consultar(`/fornecedor/${encodeURIComponent(f.codigo)}/contatos`); } catch (r) { return falhou($m, r); }
+    const fone = (t) => (digitos(t) && !/^0+$/.test(digitos(t)) ? String(t).trim() : "");
+    const ligar = (t) => (fone(t) ? `<a href="tel:${digitos(t)}">${escapar(fone(t))}</a>` : "");
+    const whats = (t) => (digitos(t).length === 11 ? ` <a href="https://wa.me/55${digitos(t)}" target="_blank" rel="noopener" title="Conversar no WhatsApp"><i class="fab fa-whatsapp text-success"></i></a>` : "");
+    const email = (e) => (textoValido(e) ? `<a href="mailto:${escapar(e)}">${escapar(e)}</a>` : "");
+    const cad = d.cadastro || {};
+    const geral = [ligar(cad.telefone), fone(cad.celular) ? ligar(cad.celular) + whats(cad.celular) : "", fone(cad.fax) ? `fax ${escapar(fone(cad.fax))}` : "", email(cad.email)].filter(Boolean);
+    const itens = d.data.map((c) => cartao(
+        `<strong>${escapar(c.nome)}</strong>${c.setor ? `<span class="grid-subtitulo">${escapar(c.setor)}</span>` : ""}`,
+        [
+            [ligar(c.telefone) + (c.ramal ? ` <span class="text-muted">r. ${escapar(c.ramal)}</span>` : ""), fone(c.celular) ? ligar(c.celular) + whats(c.celular) : "", fone(c.fax) ? `fax ${escapar(fone(c.fax))}` : "", email(c.email)].filter(Boolean).join(" · "),
+            c.observacoes ? `<div class="small text-muted" style="white-space:pre-line">${escapar(c.observacoes)}</div>` : "",
+        ].filter(Boolean).join(""),
+    ));
+    $m.find(".modal-body").html(`
+        ${geral.length ? `<div class="tela-resumo mb-2">Cadastro: ${geral.join(" · ")}</div>` : ""}
+        ${itens.join("") || '<p class="text-muted mb-0">Nenhum contato cadastrado. Inclua em Editar contatos.</p>'}`);
+}
+
 export function ligarAcoesFornecedor() {
     $(document).on("click", "[data-acao-fornecedor]", function (e) {
         e.preventDefault();
@@ -170,6 +198,8 @@ export function ligarAcoesFornecedor() {
             case "credito": credito(f); break;
             case "produtos": case "servicos": compras(f, acao); break;
             case "vinculados": vinculados(f); break;
+            case "saldos": abrirSaldos({ subtitulo: `${titulo(f)} · remessas e retornos de produtos com o fornecedor`, url: `/fornecedor/${encodeURIComponent(f.codigo)}/saldos` }); break;
+            case "contatos": contatos(f); break;
             case "pagar": case "notas": case "compras": case "pedidos": atalho(f, acao); break;
             case "whatsapp": case "mapa": case "rota": contato(f, acao); break;
             case "novo-cliente": location.href = `${base()}/general/clients/create?fornecedor=${encodeURIComponent(f.codigo)}`; break;

@@ -169,6 +169,7 @@ async function detalhe(id) {
             <p class="mb-1"><span class="badge ${SELO[e.situacao] || "badge-light"}">${escapar(e.situacao_nome)}</span> · ${escapar(e.origem_nome)} · ${escapar(fone(e.telefone))}</p>
             <p class="mb-1 text-muted">Pedido em ${dataHoraBr(e.data_cadastro)}${e.data_envio ? ` · enviada em ${dataHoraBr(e.data_envio)}` : ""}${e.data_situacao ? ` · situação em ${dataHoraBr(e.data_situacao)}` : ""}${e.tentativas ? ` · ${e.tentativas} tentativa(s)` : ""}</p>
             ${e.erro ? `<div class="alert alert-danger py-1 px-2 mb-2">${escapar(e.erro)}</div>` : ""}
+            ${e.finalizacao ? `<p class="mb-1"><i class="fas fa-comment-slash mr-1 text-muted"></i><b>Atendimento no XKEYchat:</b> ${escapar(e.finalizacao)}</p>` : ""}
             ${e.tipo === "MODELO" ? `<p class="mb-1"><b>Modelo aprovado</b>${e.texto ? `: ${escapar(e.texto)}` : ""}</p>${parametros.length ? `<ul class="mb-2">${parametros.map(([k, v]) => `<li><b>${escapar(k)}</b>: ${escapar(v)}</li>`).join("")}</ul>` : ""}` : ""}
             ${e.tipo === "TEXTO" ? `<div class="border rounded p-2 mb-2" style="white-space:pre-wrap;max-height:300px;overflow:auto">${escapar(e.texto)}</div>` : ""}
             ${e.arquivo_nome ? `<p class="mb-0"><i class="fas fa-paperclip mr-1"></i>${escapar(e.arquivo_nome)}</p>` : ""}

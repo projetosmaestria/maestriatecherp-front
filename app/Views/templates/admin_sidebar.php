@@ -1259,6 +1259,7 @@
 				"\App\Controllers\Purchase\Purchase_quotes",
 				"\App\Controllers\Purchase\Purchase_orders",
 				"\App\Controllers\Purchase\Purchase_requests",
+				"\App\Controllers\Purchase\Conemb_import",
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -1307,6 +1308,13 @@
 							<p>Necessidade de compra</p>
 						</a>
 					</li>
+					<?php // No desktop: Compras > Arquivos Transportadora > Importação do arquivo CONEMB (466) ?>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('466.01') ?> href="<?= base_url('purchase/conemb_import') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Conemb_import") ? 'active' : '' ?>">
+							<i class="fas fa-file-import nav-icon"></i>
+							<p>Importar arquivo CONEMB</p>
+						</a>
+					</li>
 				</ul>
 			</li>
 
@@ -1315,7 +1323,9 @@
 			$menu_open = in_array($controller, [
 				"\App\Controllers\Purchase\Stock_movement",
 				"\App\Controllers\Purchase\Stock_sheet",
+				"\App\Controllers\Purchase\Products_by_sector",
 				"\App\Controllers\Purchase\Stock_adjustments",
+				"\App\Controllers\Purchase\Mpt_adjustments",
 				"\App\Controllers\Purchase\Stock_transfers",
 				"\App\Controllers\Purchase\Stock_requisitions",
 				"\App\Controllers\Purchase\Lot_series",
@@ -1348,9 +1358,32 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a <?= bloqueio_permissao('051.02') ?> href="<?= base_url('purchase/products_by_sector') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Products_by_sector") ? 'active' : '' ?>">
+							<i class="fas fa-layer-group nav-icon"></i>
+							<p>Produtos nos setores</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a <?= bloqueio_permissao('049.01') ?> href="<?= base_url('purchase/stock_adjustments') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Stock_adjustments") ? 'active' : '' ?>">
 							<i class="fas fa-balance-scale-right nav-icon"></i>
 							<p>Acertos de estoque</p>
+						</a>
+					</li>
+					<?php
+					// Acertos MPT: uma tela com Clientes/Fornecedores; cada item do menu abre já no lado dele (?tipo=C/F)
+					$mptAtivo = $controller == "\App\Controllers\Purchase\Mpt_adjustments";
+					$mptTipo = strtoupper((string) service('request')->getGet('tipo')) === 'F' ? 'F' : 'C';
+					?>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('324.01') ?> href="<?= base_url('purchase/mpt_adjustments?tipo=C') ?>" class="nav-link <?= ($mptAtivo && $mptTipo == 'C') ? 'active' : '' ?>">
+							<i class="fas fa-people-carry nav-icon"></i>
+							<p>Acertos MPT de clientes</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('324.01') ?> href="<?= base_url('purchase/mpt_adjustments?tipo=F') ?>" class="nav-link <?= ($mptAtivo && $mptTipo == 'F') ? 'active' : '' ?>">
+							<i class="fas fa-truck-loading nav-icon"></i>
+							<p>Acertos MPT de fornecedores</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -2488,13 +2521,13 @@
 				]],
 				['Inventário', 'fa-boxes', [
 					['Inventários', 'fa-clipboard-list', 'accounting/inventories', '096.01', '\App\Controllers\Accounting\Inventories'],
-					['Correção inventário SPED', 'fa-tools'],
+					['Correção inventário SPED', 'fa-tools', 'accounting/inventory_corrections', '096.01', '\App\Controllers\Accounting\Inventory_corrections'],
 				]],
 				['Contabilidade', 'fa-calculator', [
 					['Competências', 'fa-calendar-alt', 'accounting/competences', '163.01', '\App\Controllers\Accounting\Competences'],
 					['Lote de lançamentos', 'fa-layer-group', 'accounting/lots', '164.01', '\App\Controllers\Accounting\Lots'],
-					['Consulta lançamentos contábeis', 'fa-search-dollar'],
-					['Histórico contábil', 'fa-comment-alt'],
+					['Lançamentos contábeis', 'fa-search-dollar', 'accounting/entries', '164.01', '\App\Controllers\Accounting\Entries'],
+					['Histórico contábil', 'fa-comment-alt', 'accounting/histories', '172.01', '\App\Controllers\Accounting\Histories'],
 					['Relatório razão', 'fa-file-alt'],
 					['Relatório diário', 'fa-file-alt'],
 					['Balancete', 'fa-balance-scale'],
@@ -2543,7 +2576,7 @@
 					['Apuração do NCM', 'fa-file-alt'],
 					['Apuração PIS/PASEP', 'fa-file-alt'],
 					['Apuração COFINS', 'fa-file-alt'],
-					['Posição do estoque inventariado', 'fa-file-alt'],
+					['Posição do estoque inventariado', 'fa-file-alt', 'accounting/inventory_position', '096.05', '\App\Controllers\Accounting\Inventory_position'],
 					['Movimentação de produtos do inventário', 'fa-file-alt'],
 				]],
 				['Parâmetros gerais', 'fa-sliders-h', [
