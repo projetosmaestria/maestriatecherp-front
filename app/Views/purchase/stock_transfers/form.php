@@ -58,6 +58,17 @@ $titulos = ['create' => 'Nova transferência entre setores', 'edit' => 'Alterar 
                     <div class="card-header"><h2 class="card-title">Dados da transferência</h2></div>
                     <div class="card-body pb-1">
                         <div class="row">
+                            <div class="col-12 col-md-4 col-xl-2">
+                                <div class="form-group">
+                                    <label for="setores_situacao">Mostrar setores</label>
+                                    <select id="setores_situacao" class="form-control">
+                                        <option value="S" selected>Ativos</option>
+                                        <option value="N">Inativos</option>
+                                        <option value="">Todos</option>
+                                    </select>
+                                    <div class="ajuda">Quais setores aparecem na lista. Setor inativo é só para consulta: a transferência não pode ter origem nem destino inativo.</div>
+                                </div>
+                            </div>
                             <div class="col-12 col-md-6 col-xl-3">
                                 <div class="form-group">
                                     <label for="origem" class="obrigatorio">Setor de origem</label>

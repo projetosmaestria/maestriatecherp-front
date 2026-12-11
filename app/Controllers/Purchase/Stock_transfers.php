@@ -105,14 +105,14 @@ class Stock_transfers extends BaseController
         return $this->tela('purchase/stock_transfers/form');
     }
 
-    /** Setores do filtro: os das empresas liberadas, pela API da transferência. */
+    /** Setores do filtro: os das empresas liberadas, pela API da transferência, com o ativo (S/N). */
     private function setores(): array
     {
         $resposta = $this->curl->request('GET', 'transferencia_setores/setores', ['http_errors' => false]);
         $dados = json_decode((string) $resposta->getBody());
         $setores = [];
         foreach (($dados->data ?? []) as $s) {
-            $setores[(int) $s->codigo] = trim((string) $s->nome) . (($s->ativo ?? 'S') === 'N' ? ' (inativo)' : '');
+            $setores[(int) $s->codigo] = ['nome' => trim((string) $s->nome), 'ativo' => ($s->ativo ?? 'S') === 'N' ? 'N' : 'S'];
         }
         return $setores;
     }

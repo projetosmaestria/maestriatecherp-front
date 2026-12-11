@@ -304,6 +304,11 @@ function validar() {
     if (!origemAtual()) marcar("#origem", "Escolha o setor de origem.");
     if (!$("#destino").val()) marcar("#destino", "Escolha o setor de destino.");
     if (origemAtual() && String(origemAtual()) === String($("#destino").val())) marcar("#destino", "Os setores de origem e de destino devem ser diferentes.");
+    // Setor inativo só aparece para consulta ("Mostrar setores"): não pode ser origem nem destino (a API também recusa)
+    [["#origem", "origem"], ["#destino", "destino"]].forEach(([id, rotulo]) => {
+        const s = setorInativo($(id).val());
+        if (s) marcar(id, `O setor de ${rotulo} ${s.codigo} - ${s.nome} está inativo: escolha um setor ativo. Setores inativos só aparecem na lista para consulta.`);
+    });
     if (!$("#data_mov").val()) marcar("#data_mov", "Informe a data.");
     if (!$("#requerente").val()) marcar("#btn_requerente", "Escolha o requerente.");
     if (opObrigatoria() && !$("#producao").val()) marcar("#btn_producao", "Escolha a ordem de produção (obrigatória para você).");
@@ -355,13 +360,31 @@ async function salvar() {
 
 /* ------------------------------------------------------------------ iniciar (novo e alterar) */
 
+// Todos os setores liberados (com o ativo); "Mostrar setores" escolhe ativos (padrão), inativos ou todos
+let setoresTodos = [];
+const setorInativo = (codigo) => (codigo ? setoresTodos.find((x) => String(x.codigo) === String(codigo) && x.ativo === "N") : null);
+
+/** Remonta origem e destino pela situação escolhida, mantendo o setor já escolhido (marcado se ficou fora do filtro). */
+function preencherSetores() {
+    const situacao = $("#setores_situacao").val() || "";
+    const lista = setoresTodos.filter((x) => !situacao || (x.ativo === "N" ? "N" : "S") === situacao);
+    ["#origem", "#destino"].forEach((id) => {
+        const atual = $(id).val() || "";
+        $(id).html('<option value="">Selecione</option>')
+            .append(lista.map((x) => new Option(`${x.codigo} - ${x.nome}${x.ativo === "N" ? " (inativo)" : ""}`, x.codigo)));
+        if (atual) {
+            const s = setoresTodos.find((x) => String(x.codigo) === String(atual));
+            garantirOpcao($(id), atual, s ? s.nome : "");
+        }
+    });
+}
+
 async function carregarListas() {
     const [s, c] = await Promise.all([api_get("/transferencia_setores/setores").catch(() => null), api_get("/transferencia_setores/centros_custo").catch(() => null)]);
     const setores = s && Array.isArray(s.data) ? s.data : [];
-    setores.filter((x) => x.ativo !== "N").forEach((x) => {
-        $("#origem").append(new Option(`${x.codigo} - ${x.nome}`, x.codigo));
-        $("#destino").append(new Option(`${x.codigo} - ${x.nome}`, x.codigo));
-    });
+    setoresTodos = setores;
+    preencherSetores();
+    $("#setores_situacao").on("change", preencherSetores);
     if (!setores.length) $("#origem").after('<div class="campo-alerta">Nenhum setor disponível para você: confira a Liberação de filial do seu cadastro.</div>');
     (c && Array.isArray(c.data) ? c.data : []).filter((x) => x.ativo !== "N").forEach((x) => $("#centro_custo").append(new Option(`${x.codigo} - ${x.nome}`, x.codigo)));
     return setores;
