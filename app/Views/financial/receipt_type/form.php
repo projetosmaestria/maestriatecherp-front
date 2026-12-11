@@ -556,6 +556,22 @@ $momentos = ['juros' => 'Juros', 'multa' => 'Multa', 'desconto' => 'Desconto'];
                                     </div>
                                     </div>
 
+                                    <?php // Rateio de crédito no banco (split): parte de cada pagamento vai direto para a conta de até 5 fornecedores ?>
+                                    <div id="cr_bloco_rateio" class="border rounded p-3 mb-3 d-none">
+                                        <div class="custom-control custom-switch mb-1">
+                                            <input type="checkbox" class="custom-control-input cr-campo" id="cr_rateio_ativo">
+                                            <label class="custom-control-label font-weight-bold" for="cr_rateio_ativo">Rateio no banco</label>
+                                        </div>
+                                        <p class="ajuda mb-2">O banco divide cada pagamento do boleto (inclusive pelo Pix do boleto, com juros e multa) entre a conta deste convênio e as contas dos fornecedores abaixo, no mesmo dia. A empresa fica com o restante. Os dados bancários vêm do cadastro de cada fornecedor (Dados bancários e Split). Vale para os boletos enviados depois de gravar.</p>
+                                        <div id="cr_rateio_conteudo" class="d-none">
+                                            <div id="cr_rateio_linhas"></div>
+                                            <div class="d-flex flex-wrap align-items-center mt-2" style="gap:.5rem">
+                                                <button type="button" id="cr_rateio_incluir" class="btn btn-outline-secondary btn-sm"><i class="fas fa-plus mr-1"></i> Incluir fornecedor</button>
+                                                <span id="cr_rateio_empresa" class="small"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+
                                     <div class="d-flex flex-wrap mt-1 mb-3" style="gap:.5rem">
                                         <button type="button" id="cr_gravar" class="btn btn-primary" <?= bloqueio_permissao('113.05') ?>><i class="fas fa-save mr-1"></i> Gravar cobrança registrada</button>
                                         <button type="button" id="cr_testar" class="btn btn-outline-secondary" <?= bloqueio_permissao('113.05') ?>><i class="fas fa-plug mr-1"></i> Testar conexão</button>
