@@ -33,7 +33,7 @@ $atividades = [
     </div>
 </div>
 
-<div class="content tela">
+<div class="content tela" <?= bloqueio_permissao('002.06', 'data-aviso-contatos') ?>>
     <div class="container-fluid">
         <form id="form-fornecedor" novalidate onsubmit="return false">
             <?php if ($method == 'view' || $method == 'edit'): ?>
@@ -225,6 +225,25 @@ $atividades = [
 
             <!-- Seções complementares (recolhidas) -->
             <div class="secoes-recolhiveis" id="secoes_fornecedor">
+                <!-- Contatos (for_cont): a janela "Contatos" do desktop; gravados com o fornecedor (permissão 002.06) -->
+                <div class="card">
+                    <div class="card-header">
+                        <a data-toggle="collapse" href="#secao_contatos" role="button" aria-expanded="false" aria-controls="secao_contatos">
+                            <span>Contatos <span id="contatos_qtd"></span> <small class="d-none d-md-inline">· pessoas com quem falar no fornecedor</small></span>
+                            <i class="fas fa-angle-down"></i>
+                        </a>
+                    </div>
+                    <div id="secao_contatos" class="collapse">
+                        <div class="card-body pb-1">
+                            <p class="text-muted mb-2" id="contatos_vazio">Nenhum contato cadastrado.</p>
+                            <div id="lista_contatos"></div>
+                            <?php if (!$leitura): ?>
+                                <button type="button" class="btn btn-sm btn-outline-primary mb-2" id="btn_add_contato"><i class="fas fa-plus mr-1"></i> Adicionar contato</button>
+                                <p class="ajuda">Incluir, alterar ou remover contatos exige a permissão Contatos (002.06).</p>
+                            <?php endif ?>
+                        </div>
+                    </div>
+                </div>
                 <div class="card">
                     <div class="card-header">
                         <a data-toggle="collapse" href="#secao_financeiro" role="button" aria-expanded="false" aria-controls="secao_financeiro">

@@ -1259,6 +1259,7 @@
 				"\App\Controllers\Purchase\Purchase_quotes",
 				"\App\Controllers\Purchase\Purchase_orders",
 				"\App\Controllers\Purchase\Purchase_requests",
+				"\App\Controllers\Purchase\Conemb_import",
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -1307,6 +1308,13 @@
 							<p>Necessidade de compra</p>
 						</a>
 					</li>
+					<?php // No desktop: Compras > Arquivos Transportadora > Importação do arquivo CONEMB (466) ?>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('466.01') ?> href="<?= base_url('purchase/conemb_import') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Conemb_import") ? 'active' : '' ?>">
+							<i class="fas fa-file-import nav-icon"></i>
+							<p>Importar arquivo CONEMB</p>
+						</a>
+					</li>
 				</ul>
 			</li>
 
@@ -1315,10 +1323,14 @@
 			$menu_open = in_array($controller, [
 				"\App\Controllers\Purchase\Stock_movement",
 				"\App\Controllers\Purchase\Stock_sheet",
+				"\App\Controllers\Purchase\Products_by_sector",
 				"\App\Controllers\Purchase\Stock_adjustments",
+				"\App\Controllers\Purchase\Mpt_adjustments",
+				"\App\Controllers\Purchase\Stock_corrector",
 				"\App\Controllers\Purchase\Stock_transfers",
 				"\App\Controllers\Purchase\Stock_requisitions",
 				"\App\Controllers\Purchase\Lot_series",
+				"\App\Controllers\Purchase\Lot_corrector",
 				"\App\Controllers\Purchase\Addressing",
 				"\App\Controllers\Purchase\Addressing_area",
 				"\App\Controllers\Purchase\Addressing_sector",
@@ -1348,9 +1360,44 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a <?= bloqueio_permissao('051.02') ?> href="<?= base_url('purchase/products_by_sector') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Products_by_sector") ? 'active' : '' ?>">
+							<i class="fas fa-layer-group nav-icon"></i>
+							<p>Produtos nos setores</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a <?= bloqueio_permissao('049.01') ?> href="<?= base_url('purchase/stock_adjustments') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Stock_adjustments") ? 'active' : '' ?>">
 							<i class="fas fa-balance-scale-right nav-icon"></i>
 							<p>Acertos de estoque</p>
+						</a>
+					</li>
+					<?php
+					// Acertos MPT: uma tela com Clientes/Fornecedores; cada item do menu abre já no lado dele (?tipo=C/F)
+					$mptAtivo = $controller == "\App\Controllers\Purchase\Mpt_adjustments";
+					$mptTipo = strtoupper((string) service('request')->getGet('tipo')) === 'F' ? 'F' : 'C';
+					?>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('324.01') ?> href="<?= base_url('purchase/mpt_adjustments?tipo=C') ?>" class="nav-link <?= ($mptAtivo && $mptTipo == 'C') ? 'active' : '' ?>">
+							<i class="fas fa-people-carry nav-icon"></i>
+							<p>Acertos MPT de clientes</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('324.01') ?> href="<?= base_url('purchase/mpt_adjustments?tipo=F') ?>" class="nav-link <?= ($mptAtivo && $mptTipo == 'F') ? 'active' : '' ?>">
+							<i class="fas fa-truck-loading nav-icon"></i>
+							<p>Acertos MPT de fornecedores</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('088.01') ?> href="<?= base_url('purchase/inventory_counts') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Inventory_counts") ? 'active' : '' ?>">
+							<i class="fas fa-clipboard-check nav-icon"></i>
+							<p>Balanços</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('379.01') ?> href="<?= base_url('purchase/stock_corrector') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Stock_corrector") ? 'active' : '' ?>">
+							<i class="fas fa-tools nav-icon"></i>
+							<p>Corretor de estoque</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -1369,6 +1416,12 @@
 						<a <?= bloqueio_permissao('051.03') ?> href="<?= base_url('purchase/lot_series') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Lot_series") ? 'active' : '' ?>">
 							<i class="fas fa-layer-group nav-icon"></i>
 							<p>Lotes e séries</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('379.01') ?> href="<?= base_url('purchase/lot_corrector') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Lot_corrector") ? 'active' : '' ?>">
+							<i class="fas fa-wrench nav-icon"></i>
+							<p>Corretor de lotes/séries</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -2488,7 +2541,7 @@
 				]],
 				['Inventário', 'fa-boxes', [
 					['Inventários', 'fa-clipboard-list', 'accounting/inventories', '096.01', '\App\Controllers\Accounting\Inventories'],
-					['Correção inventário SPED', 'fa-tools'],
+					['Correção inventário SPED', 'fa-tools', 'accounting/inventory_corrections', '096.01', '\App\Controllers\Accounting\Inventory_corrections'],
 				]],
 				['Contabilidade', 'fa-calculator', [
 					['Competências', 'fa-calendar-alt', 'accounting/competences', '163.01', '\App\Controllers\Accounting\Competences'],
@@ -2543,8 +2596,8 @@
 					['Apuração do NCM', 'fa-file-alt'],
 					['Apuração PIS/PASEP', 'fa-file-alt'],
 					['Apuração COFINS', 'fa-file-alt'],
-					['Posição do estoque inventariado', 'fa-file-alt'],
-					['Movimentação de produtos do inventário', 'fa-file-alt'],
+					['Posição do estoque inventariado', 'fa-file-alt', 'accounting/inventory_position', '096.05', '\App\Controllers\Accounting\Inventory_position'],
+					['Movimentação de produtos do inventário', 'fa-file-alt', 'accounting/inventory_movement', '096.05', '\App\Controllers\Accounting\Inventory_movement'],
 				]],
 				['Parâmetros gerais', 'fa-sliders-h', [
 					['Relatório previsão contábil', 'fa-file-alt'],

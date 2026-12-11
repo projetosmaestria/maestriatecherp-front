@@ -68,6 +68,7 @@ $avisoSup = $supervisor ? '' : $avisoSupervisor;
                 <input type="hidden" name="id" id="id" value="<?= esc($id) ?>">
             <?php endif ?>
             <div class="campo-alerta d-none mb-3" id="alerta_xkeysti">Usuário do suporte do sistema (XKEYSTI): apelido, tipo, situação, acesso, gerar crédito e bloqueio não podem ser alterados.</div>
+            <div class="campo-alerta d-none mb-3" id="alerta_integracao">Usuário de integração da API (Parâmetros &gt; Parâmetros da API): é a identidade de um token de integração e não entra no SAX Web, no aplicativo nem no desktop. O que o token pode fazer são as permissões e as empresas liberadas para este usuário. Documentos e endereço não são obrigatórios.</div>
 
             <!-- Principal -->
             <div class="card">
