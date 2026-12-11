@@ -2549,7 +2549,7 @@
 					['Lançamentos contábeis', 'fa-search-dollar', 'accounting/entries', '164.01', '\App\Controllers\Accounting\Entries'],
 					['Histórico contábil', 'fa-comment-alt', 'accounting/histories', '172.01', '\App\Controllers\Accounting\Histories'],
 					['Relatório razão', 'fa-file-alt', 'accounting/ledger', '166.01', '\App\Controllers\Accounting\Ledger'],
-					['Relatório diário', 'fa-file-alt'],
+					['Relatório diário', 'fa-file-alt', 'accounting/journal', '165.01', '\App\Controllers\Accounting\Journal'],
 					['Balancete', 'fa-balance-scale'],
 					['Previsão e realização de despesas contábil', 'fa-chart-line'],
 					['Relatório trimestral previsto x realizado', 'fa-file-alt'],

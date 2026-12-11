@@ -350,6 +350,8 @@ if (!function_exists('permissoes_grupos')) {
             '163' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 163 - Competências', 'objeto' => 'competências', 'funcoes' => ['01' => ['consultar, cadastrar, alterar e excluir competências', 'Consultar']]],
             // Contábil > Histórico contábil: como no desktop, a .01 abre a tela e libera cadastrar, alterar e excluir
             '172' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 172 - Histórico Contábil', 'objeto' => 'históricos contábeis', 'funcoes' => ['01' => ['consultar, cadastrar, alterar e excluir históricos contábeis', 'Acessar']]],
+            // Contábil > Relatório diário: o item só tem a .01 (Visualizar), que abre a tela e libera a exportação (PDF, XLSX e CSV)
+            '165' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 165 - Relatório Diário', 'objeto' => 'o relatório diário', 'funcoes' => ['01' => ['emitir o relatório diário', 'Visualizar']]],
             // Contábil > Relatório razão: o item só tem a .01 (Visualizar), que abre a tela e libera o razão de cada conta e a exportação
             '166' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 166 - Relatório Razão', 'objeto' => 'o relatório razão', 'funcoes' => ['01' => ['emitir o relatório razão', 'Visualizar']]],
             // Contábil > Lote de lançamentos e Lançamentos contábeis (no desktop o item se chama 164 - Consulta Lançamentos);
