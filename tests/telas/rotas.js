@@ -146,6 +146,7 @@ const ROTAS = [
   { rota: 'purchase/purchase_requests', modulo: 2, nome: 'Solicitações de compra' },
   { rota: 'purchase/quotations', modulo: 2, nome: 'Cotações' },
   { rota: 'purchase/sectors', modulo: 2, nome: 'Setores de Estoque' },
+  { rota: 'purchase/lot_corrector', modulo: 2, nome: 'Corretor de lotes/séries' },
   { rota: 'purchase/stock_adjustments', modulo: 2, nome: 'Acertos de estoque' },
   { rota: 'purchase/mpt_adjustments', modulo: 2, nome: 'Acertos MPT' },
   { rota: 'purchase/stock_corrector', modulo: 2, nome: 'Corretor de estoque' },

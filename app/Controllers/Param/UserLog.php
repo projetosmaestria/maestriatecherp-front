@@ -53,6 +53,7 @@ class UserLog extends BaseController
         'departamento' => ['nome' => 'Departamentos', 'tela' => 'purchase/departaments/view/'],
         'setores' => ['nome' => 'Setores de estoque', 'tela' => 'purchase/sectors/view/'],
         'lotes_series' => ['nome' => 'Lotes e séries', 'tela' => 'purchase/lot_series?abrir='],
+        'corretor_lotes' => ['nome' => 'Corretor de lotes/séries', 'tela' => 'purchase/lot_corrector?produto='],
         'ace_hist' => ['nome' => 'Acertos de estoque', 'tela' => 'purchase/stock_adjustments/view/'],
         'mvto_saldos' => ['nome' => 'Acertos MPT', 'tela' => 'purchase/mpt_adjustments/view/'],
         'balancos' => ['nome' => 'Balanços', 'tela' => 'purchase/inventory_counts/view/'],
