@@ -205,9 +205,11 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 002 - Fornecedores',
                 'objeto' => 'fornecedores',
                 'funcoes' => [
+                    '06' => ['ver e alterar os contatos do fornecedor', 'Contatos'],
                     '07' => ['consultar o crédito do fornecedor', 'Crédito'],
                     '09' => ['ver os produtos comprados do fornecedor', 'Produtos comprados deste fornecedor'],
                     '10' => ['ver os serviços comprados do fornecedor', 'Serviços comprados deste fornecedor'],
+                    '11' => ['ver os movimentos de saldo/R.M.A. de produtos do fornecedor', 'Movimentos de saldo de produtos deste fornecedor'],
                     '19' => ['criar cliente a partir do fornecedor', 'Criar Cliente Cópia do Fornecedor'],
                     '20' => ['gerar a lista de fornecedores do colaborador', 'Gerar lista de fornecedores bloqueados para o colaborador'],
                     '21' => ['ver fornecedores fora da sua lista', 'Visual. fornecedores bloqueados para colaborador'],
@@ -346,18 +348,22 @@ if (!function_exists('permissoes_grupos')) {
             '174' => ['caminho' => 'Aba Financeiro &gt; Supervisor &gt; 174 - Gerar fornecedores no plano contábil (é o item do plano contábil idêntico; o nome está trocado na árvore do desktop)', 'objeto' => 'o plano contábil idêntico ao plano financeiro', 'funcoes' => ['01' => ['gerar o plano contábil idêntico ao plano financeiro', 'Acessar']]],
             // Contábil > Competências: a 163.01 abre a tela e libera incluir, alterar e excluir, como no desktop (só tem .01 e .02 Encerrar)
             '163' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 163 - Competências', 'objeto' => 'competências', 'funcoes' => ['01' => ['consultar, cadastrar, alterar e excluir competências', 'Consultar']]],
-            // Contábil > Lote de lançamentos (no desktop o item se chama 164 - Consulta Lançamentos); a .06 altera e
-            // recalcula os lotes gerados pela integração (pagar, receber e arquivo retorno), além da .03
-            '164' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 164 - Consulta Lançamentos', 'objeto' => 'lotes de lançamentos contábeis', 'funcoes' => [
-                '05' => ['exportar e emitir o relatório de conferência de lotes contábeis', 'Relatório'],
-                '06' => ['alterar ou recalcular lotes gerados pela integração (pagar, receber e arquivo retorno)', 'Alterar lançamento da integração'],
+            // Contábil > Histórico contábil: como no desktop, a .01 abre a tela e libera cadastrar, alterar e excluir
+            '172' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 172 - Histórico Contábil', 'objeto' => 'históricos contábeis', 'funcoes' => ['01' => ['consultar, cadastrar, alterar e excluir históricos contábeis', 'Acessar']]],
+            // Contábil > Lote de lançamentos e Lançamentos contábeis (no desktop o item se chama 164 - Consulta Lançamentos);
+            // a .06 altera e recalcula os lotes e lançamentos gerados pela integração (pagar, receber e arquivo retorno), além da .03
+            '164' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 164 - Consulta Lançamentos', 'objeto' => 'lotes e lançamentos contábeis', 'funcoes' => [
+                '05' => ['exportar e emitir o relatório de conferência de lotes e lançamentos contábeis', 'Relatório'],
+                '06' => ['alterar ou recalcular lotes e lançamentos gerados pela integração (pagar, receber e arquivo retorno)', 'Alterar lançamento da integração'],
             ]],
             // Contábil e Escrita > Inventário > Inventários (na árvore de permissões o item fica em Escrita Fiscal); a .06
             // encerra e também gera as diferenças do bloco K280
             '096' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; 096 - Inventários', 'objeto' => 'inventários', 'funcoes' => [
-                '02' => ['gerar inventários', 'Novo'],
-                '03' => ['incluir, alterar e remover itens de inventários', 'Alterar'],
-                '05' => ['exportar inventários e emitir o livro de inventário', 'Relatórios'],
+                '01' => ['consultar inventários e correções do inventário SPED', 'Consultar'],
+                '02' => ['gerar inventários e incluir correções do inventário SPED', 'Novo'],
+                '03' => ['incluir, alterar e remover itens de inventários e alterar correções do inventário SPED', 'Alterar'],
+                '04' => ['excluir inventários e correções do inventário SPED', 'Excluir'],
+                '05' => ['exportar inventários e correções do inventário SPED, emitir o livro de inventário e a posição do estoque inventariado', 'Relatórios'],
                 '06' => ['encerrar inventários e gerar as diferenças do bloco K280', 'Encerrar'],
                 '07' => ['reabrir inventários', 'Reabrir'],
                 '08' => ['corrigir os custos do inventário', 'Corrigir custos do inventário'],
@@ -1370,6 +1376,15 @@ if (!function_exists('permissoes_grupos')) {
                     '03' => ['exportar e imprimir os relatórios de acertos de estoque', 'Relatórios'],
                 ],
             ],
+            // 324 vale para clientes e fornecedores; sem Alterar nem Excluir (como no desktop): o estorno é um acerto oposto e usa o Novo (02)
+            '324' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; 324 - Acertos de saldos/R.M.A.',
+                'funcoes' => [
+                    '01' => ['consultar os acertos MPT', 'Consultar'],
+                    '02' => ['lançar e estornar acertos MPT', 'Novo'],
+                    '03' => ['exportar e imprimir os relatórios de acertos MPT', 'Relatórios'],
+                ],
+            ],
             // 053 vale para as requisições e as transferências; Copiar usa o Novo (02) e Estornar o Cancelar (05)
             '053' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; Movimentação interna &gt; 053 - Requisições e Transferências',
@@ -1403,7 +1418,7 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; 051 - Produtos nos setores',
                 'funcoes' => [
                     '01' => ['consultar a movimentação e a evolução do estoque', 'Consultar'],
-                    '02' => ['exportar a movimentação e a evolução do estoque', 'Relatórios'],
+                    '02' => ['exportar a movimentação e a evolução do estoque e emitir o relatório de produtos nos setores', 'Relatórios'],
                     '03' => ['consultar os lotes e séries', 'Distribuição do estoque deste produto nas(os) Séries/Lotes'],
                 ],
             ],
@@ -1444,6 +1459,16 @@ if (!function_exists('permissoes_grupos')) {
                 'funcoes' => [
                     '01' => ['consultar o log de usuários', 'Acessar'],
                     '03' => ['emitir relatórios do log de usuários', 'Relatórios'],
+                ],
+            ],
+            // Vendas > Utilitários > Agenda; 578.06 (link de agendamento) é do SAX Web (script_agenda_link.sql)
+            '578' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Utilitários &gt; 578 - Agenda',
+                'objeto' => 'compromissos da agenda',
+                'funcoes' => [
+                    '01' => ['consultar a agenda', 'Consultar'],
+                    '05' => ['ver a agenda de outros colaboradores', 'Ver Agenda de outros colaboradores'],
+                    '06' => ['configurar o link de agendamento e responder os pedidos de reunião', 'Link de agendamento'],
                 ],
             ],
             // Separação de pedidos (SAX Separação no Windows e aplicativo): 580.04 é do SAX Web (script_separacao_fora_status_permissao.sql)
@@ -1501,6 +1526,12 @@ if (!function_exists('permissoes_grupos')) {
                     '04' => ['emitir relatórios e exportar as ocorrências de entrega', 'Relatórios'],
                     '05' => ['configurar os códigos de ocorrência (efeito e avisos)', 'Configurar ocorrências'],
                 ],
+            ],
+            // Compras > Importação do arquivo CONEMB (conhecimentos de frete da transportadora); no desktop, Compras > Arquivos Transportadora
+            '466' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; 466 - Importação do Arquivo CONEMB',
+                'objeto' => 'a importação do arquivo CONEMB',
+                'funcoes' => ['01' => ['importar o arquivo CONEMB', 'Acessar']],
             ],
             '341' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Utilitários &gt; Exportação de dados &gt; Gerador de arquivos (personalizado) &gt; 341 - Fornecedores',

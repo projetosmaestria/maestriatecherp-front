@@ -1,0 +1,51 @@
+/*
+ * Link de agendamento da Agenda (agendar/<código>, sem login): acréscimos sobre cotacao_fornecedor.css (variáveis,
+ * cartões, campos e botões). Celular primeiro: tipos e horários em grade que se ajusta à largura.
+ */
+.ag-topo { margin-bottom: 14px; }
+.ag-topo h1 { font-size: 1.2rem; font-weight: 600; }
+.ag-topo .cf-sub { margin-top: 2px; }
+.ag-apresentacao { white-space: pre-line; color: var(--tn-texto-2); margin: 8px 0 0; }
+
+.ag-passo { display: flex; align-items: center; gap: 8px; }
+.ag-passo-num { width: 24px; height: 24px; border-radius: 50%; background: var(--tn-claro); color: var(--tn-principal); font-size: .8rem; font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center; flex: none; }
+
+/* Tipos de reunião */
+.ag-tipos { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.ag-tipo { text-align: left; font: inherit; color: inherit; background: #fff; border: 1px solid var(--tn-borda-forte); border-radius: var(--tn-raio-campo); padding: 12px; cursor: pointer; }
+.ag-tipo:hover { border-color: var(--tn-medio); }
+.ag-tipo[aria-pressed="true"] { border-color: var(--tn-principal); box-shadow: inset 0 0 0 1px var(--tn-principal); background: #f6f9fc; }
+.ag-tipo strong { display: block; font-weight: 600; }
+.ag-tipo span { display: block; color: var(--tn-texto-2); font-size: .84rem; margin-top: 2px; }
+
+/* Dias e horários */
+.ag-semana { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.ag-semana .cf-btn { min-height: 38px; padding: 6px 12px; }
+.ag-semana-titulo { font-weight: 500; font-size: .92rem; text-align: center; }
+.ag-dias { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.ag-dia { border: 1px solid var(--tn-borda); border-radius: var(--tn-raio-campo); padding: 10px; background: #fff; }
+.ag-dia h3 { font-size: .86rem; font-weight: 600; margin-bottom: 8px; }
+.ag-dia h3::first-letter { text-transform: uppercase; }
+.ag-dia-vazio { color: var(--tn-texto-3); font-size: .8rem; }
+.ag-horarios { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; }
+.ag-horario { font: inherit; font-size: .88rem; min-height: 36px; border: 1px solid var(--tn-borda-forte); border-radius: 8px; background: #fff; color: var(--tn-principal); cursor: pointer; }
+.ag-horario:hover { border-color: var(--tn-principal); }
+.ag-horario[aria-pressed="true"] { background: var(--tn-principal); border-color: var(--tn-principal); color: #fff; }
+
+/* Formulário */
+.ag-escolha { background: var(--tn-claro); border-radius: var(--tn-raio-campo); padding: 10px 12px; margin-bottom: 12px; font-size: .92rem; }
+.ag-campos { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.ag-campos .largo { grid-column: 1 / -1; }
+.ag textarea { height: auto; min-height: 96px; resize: vertical; }
+.ag-escondido { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.ag-erro { background: var(--tn-erro-fundo); color: var(--tn-erro); border-radius: var(--tn-raio-campo); padding: 10px 12px; margin-top: 12px; font-size: .9rem; }
+.ag-acoes { display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
+.ag-ok-icone { color: var(--tn-ok); }
+
+@media (min-width: 640px) {
+    .ag-campos { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 420px) {
+    .ag-acoes .cf-btn { width: 100%; }
+}

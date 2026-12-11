@@ -54,6 +54,7 @@ class UserLog extends BaseController
         'setores' => ['nome' => 'Setores de estoque', 'tela' => 'purchase/sectors/view/'],
         'lotes_series' => ['nome' => 'Lotes e séries', 'tela' => 'purchase/lot_series?abrir='],
         'ace_hist' => ['nome' => 'Acertos de estoque', 'tela' => 'purchase/stock_adjustments/view/'],
+        'mvto_saldos' => ['nome' => 'Acertos MPT', 'tela' => 'purchase/mpt_adjustments/view/'],
         // Requisições (Q) e transferências entre setores (T) na mesma tabela: o link abre a tela pelo tipo gravado
         'movinterno' => ['nome' => 'Requisições e transferências entre setores', 'tela' => 'purchase/stock_requisitions/abrir/'],
         'centro_custo' => ['nome' => 'Centros de custo', 'tela' => 'financial/costs_center/view/'],
@@ -164,7 +165,10 @@ class UserLog extends BaseController
         'ramos' => ['nome' => 'Ramos de atividade (Imobiliária)', 'tela' => 'realty/activity_branches/view/'],
         'contabil_competencia' => ['nome' => 'Competências (Contábil)', 'tela' => 'accounting/competences/view/'],
         'contabil_lote' => ['nome' => 'Lotes de lançamentos (Contábil)', 'tela' => 'accounting/lots/view/'],
+        'contabil_lote_mvto' => ['nome' => 'Lançamentos contábeis (Contábil)', 'tela' => 'accounting/entries/view/'],
+        'contabil_historico' => ['nome' => 'Histórico contábil (Contábil)', 'tela' => 'accounting/histories/view/'],
         'inventarios' => ['nome' => 'Inventários (Contábil e Escrita)', 'tela' => 'accounting/inventories/view/'],
+        'correcao_inventario_sped' => ['nome' => 'Correções do inventário SPED (Contábil e Escrita)', 'tela' => 'accounting/inventory_corrections/view/'],
         'tabela_irpf' => ['nome' => 'Tabela do imposto de renda - pessoa física (Imobiliária)', 'tela' => 'realty/income_tax_tables/view/'],
         'tabela_reducao' => ['nome' => 'Tabela de isenção e redução do IR (Imobiliária)', 'tela' => 'realty/income_tax_reductions/view/'],
         'boxes' => ['nome' => 'Imóveis (Imobiliária)', 'tela' => 'realty/properties/view/'],
@@ -302,6 +306,10 @@ class UserLog extends BaseController
         'cad_extratobanco_linhas' => ['nome' => 'Linhas de extrato bancário', 'tela' => null],
         // Gerenciador de comissões (liberar/bloquear, ajuste, pagamento gerado e estornado); a tela é a da etapa 2 (sales/commissions)
         'comis_pgto' => ['nome' => 'Comissões (gerenciador)', 'tela' => 'sales/commissions#'],
+        // Agenda: link de agendamento e pedidos de reunião (578.06)
+        'agenda_link' => ['nome' => 'Link de agendamento', 'tela' => 'general/agenda#'],
+        'agenda_solicitacao' => ['nome' => 'Pedidos de reunião', 'tela' => 'general/agenda?pedido='],
+        'agenda_google_conta' => ['nome' => 'Google Agenda (conta do colaborador)', 'tela' => 'general/agenda#'],
     ];
 
     /**
