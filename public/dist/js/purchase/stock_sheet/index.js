@@ -30,6 +30,8 @@ const LISTAS = ["setores", "tipos", "grupo", "subgrupo", "marca", "categoria", "
 let filtroAvancado = null;
 let opcoes = null;
 let grupoAberto = { chave: "", nome: "" };
+// Todos os subgrupos do catálogo (valor "grupo:subgrupo"); a lista da tela mostra só os dos grupos escolhidos.
+let subgruposTodos = [];
 
 const lista = (id) => ($(id).val() || []).map(String);
 const textoSelecionado = (id) => $(`${id} option:selected`).map(function () { return $(this).text(); }).get().join(", ");
@@ -90,9 +92,22 @@ function aplicarFiltros(f) {
     $("#filtro_data_final").val(f.data_final || hoje());
     $("#filtro_tipo_mvto").val(f.tipo_mvto || "");
     $("#filtro_somente_movimentados").val(f.somente_movimentados || "");
-    for (const k of LISTAS) $(`#filtro_${k}`).val(f[k] || []).trigger("change.select2");
+    for (const k of LISTAS) {
+        // O grupo vem antes na lista: os subgrupos são filtrados por ele antes de marcar os escolhidos
+        if (k === "subgrupo") filtrarSubgrupos();
+        $(`#filtro_${k}`).val(f[k] || []).trigger("change.select2");
+    }
     contarMaisFiltros();
     mostrarGrupoAberto();
+}
+
+/** Subgrupos só dos grupos escolhidos (nenhum grupo: todos); desmarca os subgrupos de grupos que saíram. */
+function filtrarSubgrupos() {
+    const grupos = lista("#filtro_grupo");
+    const itens = grupos.length ? subgruposTodos.filter((x) => grupos.includes(String(x.valor).split(":")[0])) : subgruposTodos;
+    const atual = lista("#filtro_subgrupo");
+    $("#filtro_subgrupo").html(itens.map((x) => `<option value="${escapar(x.valor)}">${escapar(x.texto)}</option>`).join(""));
+    $("#filtro_subgrupo").val(atual.filter((v) => itens.some((x) => String(x.valor) === v))).trigger("change.select2");
 }
 
 /** Setores, transações e séries da empresa escolhida (todas as liberadas: todos, com o nome da empresa). */
@@ -204,6 +219,7 @@ async function carregarOpcoes() {
         const c = campo(nome);
         $(`#filtro_${nome}`).html(((c && c.opcoes) || []).map((x) => `<option value="${escapar(x.valor)}">${escapar(x.texto)}</option>`).join(""));
     }
+    subgruposTodos = (campo("subgrupo") && campo("subgrupo").opcoes) || [];
     filtrarPorEmpresa();
     $(LISTAS.map((k) => `#filtro_${k}`).join(", ")).each(function () {
         $(this).select2({ theme: "bootstrap4", language: "pt-BR", width: "100%", placeholder: $(this).data("placeholder"), closeOnSelect: false });
@@ -317,8 +333,9 @@ $(async function () {
     $("#filtro_data_inicial, #filtro_data_final").on("change", comPausa);
     // Trocar o agrupamento volta ao resumo
     $("#filtro_agrupar").on("change", () => { grupoAberto = { chave: "", nome: "" }; recarregar(); });
-    $("#filtro_setores, #filtro_estoque, #filtro_tipo_estoque, #filtro_unidade, #filtro_tabela, #filtro_cadastro, #filtro_tipos, #filtro_grupo, #filtro_subgrupo, #filtro_marca, #filtro_categoria, #filtro_tipo_mvto, #filtro_somente_movimentados, #filtro_transacoes, #filtro_series").on("change", recarregar);
+    $("#filtro_setores, #filtro_estoque, #filtro_tipo_estoque, #filtro_unidade, #filtro_tabela, #filtro_cadastro, #filtro_tipos, #filtro_subgrupo, #filtro_marca, #filtro_categoria, #filtro_tipo_mvto, #filtro_somente_movimentados, #filtro_transacoes, #filtro_series").on("change", recarregar);
     $("#filtro_filial").on("change", () => { filtrarPorEmpresa(); recarregar(); });
+    $("#filtro_grupo").on("change", () => { filtrarSubgrupos(); recarregar(); });
 
     $("#btnMaisFiltros").on("click", function () {
         const aberto = $("#painel_mais_filtros").toggleClass("d-none").is(":visible");
