@@ -1,0 +1,113 @@
+/*
+ * Orçamento online do cliente (orcamento/<código>, sem login): visual das telas do SAX Web (Poppins, cards de 12px,
+ * azul petróleo #375265), sem o template administrativo. Celular primeiro: itens em cartões; a partir de 720px, tabela.
+ * Na impressão, só o conteúdo (sem botões).
+ */
+:root {
+    --oc-principal: #375265;
+    --oc-principal-hover: #2e4556;
+    --oc-medio: #758da6;
+    --oc-claro: #e8eef4;
+    --oc-fundo: #f4f6f8;
+    --oc-cartao: #ffffff;
+    --oc-borda: #e3e8ee;
+    --oc-borda-suave: #eef1f4;
+    --oc-texto: #1f2a37;
+    --oc-texto-2: #5b6b7c;
+    --oc-texto-3: #8796a5;
+    --oc-erro: #b42318;
+    --oc-erro-fundo: #fdecea;
+    --oc-alerta-fundo: #fff7e6;
+    --oc-raio: 12px;
+    --oc-sombra: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .04);
+    --oc-foco: 0 0 0 3px rgba(29, 111, 184, .30);
+    --oc-fonte: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--oc-fundo); color: var(--oc-texto); font-family: var(--oc-fonte); font-size: 15px; line-height: 1.45; }
+h1, h2, h3 { letter-spacing: -.01em; margin: 0; }
+a { color: var(--oc-principal); }
+:is(a, button):focus-visible { outline: none; box-shadow: var(--oc-foco); }
+
+.oc { max-width: 900px; margin: 0 auto; padding: 16px 16px 48px; }
+.oc-card { background: var(--oc-cartao); border: 1px solid var(--oc-borda); border-radius: var(--oc-raio); box-shadow: var(--oc-sombra); padding: 16px; margin-bottom: 14px; }
+.oc-card h2 { font-size: 1rem; font-weight: 600; margin-bottom: 10px; }
+.oc-sub { color: var(--oc-texto-2); font-size: .86rem; }
+.oc-muted { color: var(--oc-texto-3); font-size: .82rem; }
+
+/* Carregando e fim */
+.oc-carregando { display: flex; gap: 10px; align-items: center; justify-content: center; padding: 64px 0; color: var(--oc-texto-2); }
+.oc-spinner { width: 20px; height: 20px; border: 3px solid var(--oc-claro); border-top-color: var(--oc-principal); border-radius: 50%; animation: oc-giro .8s linear infinite; }
+@keyframes oc-giro { to { transform: rotate(360deg); } }
+.oc-fim { text-align: center; padding: 40px 20px; margin-top: 10vh; }
+.oc-fim h1 { font-size: 1.25rem; margin: 8px 0; }
+.oc-fim p { color: var(--oc-texto-2); margin: 0; }
+.oc-fim-icone { color: var(--oc-medio); }
+
+/* Cabeçalho */
+.oc-topo { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
+.oc-logo { width: 64px; height: 64px; object-fit: contain; border-radius: 10px; background: #fff; border: 1px solid var(--oc-borda); flex: none; }
+.oc-topo h1 { font-size: 1.15rem; font-weight: 600; }
+.oc-documento { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.oc-documento h2 { font-size: 1.2rem; margin: 0; }
+.oc-total-destaque { text-align: right; }
+.oc-total-destaque strong { display: block; font-size: 1.4rem; color: var(--oc-principal); }
+.oc-dados { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; margin-top: 14px; }
+.oc-dados dt { color: var(--oc-texto-3); font-size: .78rem; }
+.oc-dados dd { margin: 0; font-size: .92rem; overflow-wrap: anywhere; }
+.oc-selo { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 500; background: var(--oc-claro); color: var(--oc-principal); }
+.oc-selo.alerta { background: var(--oc-alerta-fundo); color: #7a4d00; }
+.oc-texto { white-space: pre-line; font-size: .92rem; }
+
+/* Itens: cartões no celular */
+.oc-itens { list-style: none; margin: 0; padding: 0; }
+.oc-item { border-top: 1px solid var(--oc-borda-suave); padding: 10px 0; }
+.oc-item:first-child { border-top: 0; padding-top: 0; }
+.oc-item-desc { font-weight: 500; }
+.oc-item-linha { display: flex; justify-content: space-between; gap: 10px; color: var(--oc-texto-2); font-size: .86rem; margin-top: 2px; }
+.oc-item-linha strong { color: var(--oc-texto); }
+.oc-tabela { display: none; width: 100%; border-collapse: collapse; font-size: .9rem; }
+.oc-tabela th { text-align: left; color: var(--oc-texto-3); font-weight: 500; font-size: .78rem; border-bottom: 1px solid var(--oc-borda); padding: 6px 8px; }
+.oc-tabela td { border-bottom: 1px solid var(--oc-borda-suave); padding: 8px; vertical-align: top; }
+.oc-tabela .num, .oc-tabela th.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Totais e parcelas */
+.oc-totais { display: grid; gap: 4px; max-width: 360px; margin-left: auto; font-variant-numeric: tabular-nums; }
+.oc-totais div { display: flex; justify-content: space-between; gap: 16px; font-size: .92rem; }
+.oc-totais .geral { border-top: 1px solid var(--oc-borda); padding-top: 6px; margin-top: 4px; font-weight: 600; font-size: 1.05rem; }
+.oc-parcelas { width: 100%; border-collapse: collapse; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.oc-parcelas td { padding: 6px 4px; border-top: 1px solid var(--oc-borda-suave); }
+.oc-parcelas td.num { text-align: right; }
+
+/* Contato e ações */
+.oc-contato { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.oc-botao { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--oc-principal); background: #fff; color: var(--oc-principal); font: inherit; font-weight: 500; text-decoration: none; cursor: pointer; }
+.oc-botao:hover { background: var(--oc-claro); }
+.oc-botao.principal { background: var(--oc-principal); color: #fff; }
+.oc-botao.principal:hover { background: var(--oc-principal-hover); }
+.oc-botao[disabled] { opacity: .6; cursor: progress; }
+.oc-acoes { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+.oc-aviso { border-radius: var(--oc-raio); padding: 12px 14px; margin-bottom: 14px; font-size: .92rem; border: 1px solid #f5c2bd; background: var(--oc-erro-fundo); color: var(--oc-erro); }
+.oc-rodape { text-align: center; color: var(--oc-texto-3); font-size: .78rem; margin-top: 18px; }
+
+@media (min-width: 720px) {
+    .oc { padding-top: 28px; }
+    .oc-dados { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .oc-itens { display: none; }
+    .oc-tabela { display: table; }
+}
+@media (max-width: 420px) {
+    .oc-acoes .oc-botao, .oc-contato .oc-botao { flex: 1 1 100%; }
+    .oc-total-destaque { text-align: left; }
+}
+@media print {
+    body { background: #fff; }
+    .oc-card { box-shadow: none; border-color: #ccc; break-inside: avoid; }
+    .oc-acoes, .oc-contato, .oc-aviso { display: none !important; }
+    .oc-itens { display: none; }
+    .oc-tabela { display: table; }
+}
+.oc-sem-margem { margin-top: 0; }
+.oc-parcelas { margin-top: 12px; }

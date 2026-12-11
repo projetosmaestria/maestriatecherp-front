@@ -6,6 +6,7 @@ import { configBuscaCliente } from "../../../helpers/buscas/cliente.js";
 import { configBuscaFornecedor, textoFornecedor } from "../../../helpers/buscas/fornecedor.js";
 import { iniciarCampoProjuris, preencherProjuris, valorProjuris, problemaProjuris } from "../../../helpers/projuris_campo.js";
 import { iniciarCamposXkeychat, preencherXkeychat, valoresXkeychat } from "../../../helpers/xkeychat_campos.js";
+import { iniciarContaEmail, salvarContaEmail, pendenciasContaEmail } from "./conta_email.js";
 
 let colaboradorXkeychat = null; // atendente e carteira no XKEYchat (preenchidos quando a lista do XKEYchat chega)
 
@@ -218,6 +219,9 @@ function validar() {
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) pendentes.push(["#email", "E-mail inválido"]);
     if (problemaProjuris()) pendentes.push(["#projuris_id", problemaProjuris()]);
     if (xkeyObrigatorio() && !Number($("#xkey_usuario_id").val())) pendentes.push(["#xkey_usuario_id", "Usuário Xkey (obrigatório com acesso ao sistema)"]);
+    const contaEmail = pendenciasContaEmail();
+    contaEmail.forEach((p) => pendentes.push([p.campo, p.texto]));
+    if (contaEmail.length) $("#secao_conta_email").collapse("show");
     if (!pendentes.length) return true;
     pendentes.forEach(([campo]) => $(campo).addClass("is-invalid"));
     Swal.fire({ icon: "warning", title: "Revise os campos", html: `<ul class="text-left mb-0">${pendentes.map(([, t]) => `<li>${t}</li>`).join("")}</ul>` })
@@ -239,6 +243,11 @@ async function salvar(modo) {
             return;
         }
         avisarErroApi(r, "Não foi possível salvar o colaborador");
+        return;
+    }
+    // Conta de e-mail (seção própria, PUT /colaborador/:id/conta_email): só depois do cadastro gravado
+    if (modo === "edit" && !(await salvarContaEmail())) {
+        $botao.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
         return;
     }
     alterado = false;
@@ -279,6 +288,7 @@ export function iniciarFormulario(modo) {
         if (modo !== "create") {
             await carregar();
             iniciarHistorico({ tabela: "cad_vend", registroId: $("#id").val() });
+            iniciarContaEmail(modo);
         } else {
             Object.entries(PADRAO_NOVO).forEach(([k, v]) => $("#" + k).prop("checked", v));
             $("#tipo").val("V");

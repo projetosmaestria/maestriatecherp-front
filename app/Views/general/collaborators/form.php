@@ -273,6 +273,88 @@ $avisoSup = $supervisor ? '' : $avisoSupervisor;
                     </div>
                 </div>
 
+                <!-- Conta de e-mail (orçamentos): conta SMTP própria do colaborador e qual conta manda os orçamentos dele
+                     (GET/PUT /colaborador/:id/conta_email; quem tem 003.03 ou o próprio colaborador) -->
+                <div class="card" id="card_conta_email">
+                    <div class="card-header">
+                        <a data-toggle="collapse" href="#secao_conta_email" role="button" aria-expanded="false" aria-controls="secao_conta_email">
+                            <span>Conta de e-mail <small class="d-none d-md-inline">· envio dos orçamentos e pedidos deste colaborador</small></span>
+                            <i class="fas fa-angle-down"></i>
+                        </a>
+                    </div>
+                    <div id="secao_conta_email" class="collapse">
+                        <div class="card-body pb-1">
+                            <?php if ($method == 'create'): ?>
+                                <p class="ajuda mb-3">Salve o colaborador e edite-o para configurar a conta de e-mail.</p>
+                            <?php else: ?>
+                                <div class="row">
+                                    <div class="col-12 col-md-8">
+                                        <div class="form-group">
+                                            <label for="ce_envio_email_orcamento">Quem envia os orçamentos e pedidos deste colaborador</label>
+                                            <select class="form-control" id="ce_envio_email_orcamento" <?= $bloqueio ?>>
+                                                <option value="P">Seguir o padrão da empresa</option>
+                                                <option value="C">Sempre a conta do colaborador (abaixo)</option>
+                                                <option value="E">Sempre a conta da empresa</option>
+                                            </select>
+                                            <div class="ajuda" id="ce_regra_ajuda">O padrão da empresa fica em Empresas &gt; Parâmetros da empresa (Vendas): "Enviar orçamentos pela conta de e-mail do vendedor". Vale o vendedor do orçamento.</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-md-4"><div class="form-group"><label>Situação da conta</label><div class="form-control-plaintext" id="ce_situacao">—</div></div></div>
+                                    <div class="col-12 col-md-4"><?= $texto('ce_nome_email', 'Nome do remetente', ['max' => 100, 'ajuda' => 'Vazio: o nome do colaborador.']) ?></div>
+                                    <div class="col-12 col-md-4"><?= $texto('ce_host_email', 'Servidor (SMTP)', ['max' => 100, 'ph' => 'smtp.exemplo.com.br']) ?></div>
+                                    <div class="col-6 col-md-2"><?= $texto('ce_porta_email', 'Porta', ['max' => 5, 'modo' => 'numeric', 'ph' => '587']) ?></div>
+                                    <div class="col-12 col-md-4"><?= $texto('ce_usuario_email', 'Usuário', ['max' => 50, 'ajuda' => 'Normalmente o próprio e-mail.']) ?></div>
+                                    <div class="col-12 col-md-4">
+                                        <div class="form-group">
+                                            <label for="ce_senha_email">Senha</label>
+                                            <input type="password" class="form-control" id="ce_senha_email" maxlength="50" autocomplete="new-password" <?= $bloqueio ?>>
+                                            <div class="ajuda" id="ce_senha_ajuda">A senha nunca é exibida. Deixe em branco para manter a atual.</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-md-4">
+                                        <?= $chave('ce_autenticacao_email', 'Servidor exige autenticação') ?>
+                                        <?= $chave('ce_autenticacao_email_tls', 'Usar conexão segura (TLS/SSL)') ?>
+                                    </div>
+                                    <div class="col-12 col-md-4">
+                                        <div class="form-group">
+                                            <label for="ce_autenticacao_email_tls_tipo">Tipo de conexão segura</label>
+                                            <select class="form-control" id="ce_autenticacao_email_tls_tipo" <?= $bloqueio ?>>
+                                                <option value="">Automático</option>
+                                                <option value="utUseImplicitTLS">SSL/TLS direto (porta 465)</option>
+                                                <option value="utUseExplicitTLS">STARTTLS (porta 587)</option>
+                                                <option value="utUseRequireTLS">STARTTLS obrigatório</option>
+                                                <option value="utNoTLSSupport">Sem conexão segura</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-md-4">
+                                        <div class="form-group">
+                                            <label for="ce_tipo_config_email">Formato do e-mail</label>
+                                            <select class="form-control" id="ce_tipo_config_email" <?= $bloqueio ?>>
+                                                <option value="HTML">HTML (com logo e tabela de itens)</option>
+                                                <option value="MATRICIAL">Texto simples</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="form-group">
+                                            <label for="ce_assinatura_email">Assinatura</label>
+                                            <textarea class="form-control" id="ce_assinatura_email" rows="3" maxlength="2000" <?= $bloqueio ?>></textarea>
+                                            <div class="ajuda">Texto no fim dos e-mails enviados por esta conta. O remetente é o E-mail do card Principal.</div>
+                                        </div>
+                                    </div>
+                                    <?php if (!$leitura): ?>
+                                        <div class="col-12 mb-3">
+                                            <button type="button" class="btn btn-light border" id="ce_testar"><i class="fas fa-paper-plane mr-1"></i>Testar envio</button>
+                                            <span class="ajuda ml-2">Manda um e-mail de teste com os dados da tela (mesmo antes de salvar).</span>
+                                        </div>
+                                    <?php endif ?>
+                                </div>
+                            <?php endif ?>
+                        </div>
+                    </div>
+                </div>
+
                 <?php if ($method != 'create'): ?>
                     <?= $this->include('includes/historico_alteracoes') ?>
                 <?php endif ?>
