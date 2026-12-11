@@ -88,6 +88,8 @@ export async function abrirBaixaReceber({ codigos, aoConcluir }) {
     const opcoesContas = (lista2, vazio) => `<option value="">${vazio}</option>${lista2.map((c) => `<option value="${esc(c.codigo)}">${esc(c.codigo)} - ${esc(c.nome)}</option>`).join("")}`;
     const antecipadoPadrao = titulos.some((t) => t.antecipado);
     const semMovConta = !noCaixa && titulos[0] && titulos[0].movimento_conta === false;
+    // Título com boleto em rateio no banco: a baixa manual não lança a parte dos fornecedores (só a baixa pelo retorno)
+    const avisosRateio = titulos.map((t) => t.aviso_rateio).filter(Boolean);
 
     const linhaTitulo = (t, i) => {
         const campo = (nome, valor, travado, avisoCampo, extra = "") => `<div class="d-flex align-items-center">
@@ -121,6 +123,7 @@ export async function abrirBaixaReceber({ codigos, aoConcluir }) {
                 ? `<div class="alert alert-success d-flex align-items-start py-2" role="status"><i class="fas fa-cash-register fa-lg mr-2 mt-1"></i><div><b>Vai para o caixa ${esc(p.destino.caixa_nome)} (aberto)</b><div class="small">Dinheiro, Pix, cheques e cartões entram no caixa. Dinheiro no caixa agora: ${moeda(p.destino.saldo_dinheiro)}.</div></div></div>`
                 : `<div class="alert alert-info d-flex align-items-start py-2" role="status"><i class="fas fa-university fa-lg mr-2 mt-1"></i><div><b>Você não tem caixa aberto: a baixa vai para a conta escolhida.</b><div class="small">Cheques ficam em carteira e cartões viram recebíveis (entram na conta no depósito e na conciliação do cartão). Pix só é recebido com o caixa aberto (Financeiro &gt; Movimento de caixa/balcão).</div></div></div>`}
             ${bloqueados.length ? `<div class="alert alert-warning small py-2">Ficaram de fora: ${bloqueados.map((t) => esc(t.bloqueio)).join(" ")}</div>` : ""}
+            ${avisosRateio.length ? `<div class="alert alert-warning small py-2" role="alert"><i class="fas fa-random mr-1"></i>${avisosRateio.map(esc).join("<br>")}</div>` : ""}
             ${semMovConta ? '<div class="alert alert-warning small py-2">O tipo de recebimento deste título não movimenta conta: a baixa não lança dinheiro na conta (como no SAX desktop).</div>' : ""}
             <div class="form-row">
               <div class="form-group col-6 col-lg-3">
