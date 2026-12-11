@@ -1542,6 +1542,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('histories/edit/(:num)', 'Histories::edit/$1');
         $routes->get('histories/view/(:num)', 'Histories::view/$1');
         $routes->get('histories/exportar/(:alpha)', 'Histories::exportar/$1');
+        // Contábil > Relatório razão (resumo por conta e razão de cada conta; permissão 166.01; só leitura)
+        $routes->get('ledger', 'Ledger::index');
+        $routes->get('ledger/exportar/(:alpha)', 'Ledger::exportar/$1');
         // Contábil e Escrita > Inventário > Inventários (edit = digitação dos itens; view = consulta dos itens)
         $routes->get('inventories', 'Inventories::index');
         $routes->get('inventories/create', 'Inventories::create');

@@ -2548,7 +2548,7 @@
 					['Lote de lançamentos', 'fa-layer-group', 'accounting/lots', '164.01', '\App\Controllers\Accounting\Lots'],
 					['Lançamentos contábeis', 'fa-search-dollar', 'accounting/entries', '164.01', '\App\Controllers\Accounting\Entries'],
 					['Histórico contábil', 'fa-comment-alt', 'accounting/histories', '172.01', '\App\Controllers\Accounting\Histories'],
-					['Relatório razão', 'fa-file-alt'],
+					['Relatório razão', 'fa-file-alt', 'accounting/ledger', '166.01', '\App\Controllers\Accounting\Ledger'],
 					['Relatório diário', 'fa-file-alt'],
 					['Balancete', 'fa-balance-scale'],
 					['Previsão e realização de despesas contábil', 'fa-chart-line'],
