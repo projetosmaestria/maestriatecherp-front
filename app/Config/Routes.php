@@ -1545,6 +1545,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Contábil > Relatório razão (resumo por conta e razão de cada conta; permissão 166.01; só leitura)
         $routes->get('ledger', 'Ledger::index');
         $routes->get('ledger/exportar/(:alpha)', 'Ledger::exportar/$1');
+        // Contábil > Balancete (mensal e anual, com a árvore de contas; permissão 167.01; só leitura)
+        $routes->get('trial_balance', 'Trial_balance::index');
+        $routes->get('trial_balance/exportar/(:alpha)', 'Trial_balance::exportar/$1');
         // Contábil > Relatório diário (livro diário com o transporte de folha no PDF; permissão 165.01; só leitura)
         $routes->get('journal', 'Journal::index');
         $routes->get('journal/exportar/(:alpha)', 'Journal::exportar/$1');
