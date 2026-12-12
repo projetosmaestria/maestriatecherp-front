@@ -260,6 +260,11 @@ const ROTAS = [
     semSelecao: 'relatório calculado (valores por NCM e CFOP no período), sem registro gravado nem ação em lote; o clique na linha abre as notas',
     semColunas: 'relatório com as colunas fixas da apuração por NCM (NCM, CFOP, quantidade, total, descontos e total com desconto)',
     semFiltroAvancado: 'relatório calculado na hora, sem catálogo de campos: os filtros são os do desktop (empresa, período, entradas/saídas) mais a busca' },
+  { rota: 'accounting/pis_cofins_assessment', modulo: 4, nome: 'Apuração do PIS/PASEP e da COFINS',
+    semSelecao: 'relatório calculado (valores por CST ou CFOP no período), sem registro gravado nem ação em lote; o clique na linha abre os itens',
+    semColunas: 'relatório com as colunas fixas da apuração (grupo, total dos itens, base e valor do PIS e da COFINS)',
+    semFiltroAvancado: 'relatório calculado na hora, sem catálogo de campos: os filtros são os do desktop (empresa, período, entradas/saídas, agrupamento, transações e séries)',
+    semBusca: 'o desktop não tem busca por texto nesta apuração; transações e séries são escolhidas em listas (a caixa de digitação do select2 só filtra as opções)' },
   { rota: 'realty/dimob', modulo: 8, nome: 'Consulta Dimob' },
   { rota: 'realty/rent_adjustments', modulo: 8, nome: 'Reajuste anual de aluguel' },
 

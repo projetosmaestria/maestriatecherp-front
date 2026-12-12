@@ -377,6 +377,8 @@ if (!function_exists('permissoes_grupos')) {
             '313' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Relatórios &gt; 313 - Apuração de ICMS', 'objeto' => 'a apuração do ICMS', 'funcoes' => ['01' => ['emitir a apuração do ICMS', 'Acessar']]],
             // Contábil e Escrita > Relatórios gerenciais > Apuração do NCM (código do SAX Web, ao lado da 313)
             '1050' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Relatórios &gt; 1050 - Apuração por NCM', 'objeto' => 'a apuração por NCM', 'funcoes' => ['01' => ['emitir a apuração por NCM', 'Acessar']]],
+            // Contábil e Escrita > Relatórios gerenciais > Apuração do PIS/PASEP e da COFINS (código do SAX Web, ao lado da 1050)
+            '1051' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Relatórios &gt; 1051 - Apuração de PIS/COFINS', 'objeto' => 'a apuração do PIS/PASEP e da COFINS', 'funcoes' => ['01' => ['emitir a apuração do PIS/PASEP e da COFINS', 'Acessar']]],
             // Contábil > Apuração de Resultados: também libera o estorno do encerramento das competências
             '176' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 176 - Apuração de Resultados', 'objeto' => 'a apuração de resultados', 'funcoes' => ['01' => ['estornar o encerramento de competências', 'Acessar']]],
             // Imobiliária > Cadastros > Tipos de administração (no desktop: 444 - Tipo de Loja/Box)
