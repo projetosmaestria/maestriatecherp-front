@@ -1,5 +1,6 @@
 import { criarListagem } from "./utils/listagem.js";
 import * as acoes from "./utils/acoes.js";
+import * as correcao from "./utils/correcao.js";
 import { api_get } from "../../helpers/api/get.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
 import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
@@ -111,6 +112,7 @@ $(async function () {
     const atualizarSelecionados = () => {
         const qtd = selecionados().length;
         $("#btnRemover").prop("disabled", !qtd).html(`<i class="fas fa-trash-alt mr-1"></i> Remover${qtd ? ` (${qtd})` : " selecionadas"}`);
+        $("#btnRecalcular").prop("disabled", !qtd).html(`<i class="fas fa-calculator mr-1"></i> Recalcular${qtd ? ` (${qtd})` : ""}`);
         $("#btnAtualizarSelecionadas").prop("disabled", !qtd).html(`<i class="fas fa-redo mr-1"></i> Atualizar do faturamento${qtd ? ` (${qtd})` : ""}`);
     };
 
@@ -125,6 +127,7 @@ $(async function () {
         acoes: {
             pendentes: () => acoes.verPendentes({ ...alvo(), aoGravar: depoisDeGravar }),
             diferencas: () => acoes.verDiferencas({ ...alvo(), aoGravar: depoisDeGravar }),
+            auditoria: () => correcao.verAuditoria({ ...alvo(), aoAbrirNota: (codigo) => abrirNota(codigo) }),
             sincronizar: async () => { if (await acoes.sincronizar(alvo())) depoisDeGravar(); },
         },
     });
@@ -141,6 +144,8 @@ $(async function () {
         faixa();
     }
 
+    const abrirNota = (codigo) => acoes.verNota(codigo, { aoGravar: depoisDeGravar, aoCorrigir: (n) => correcao.corrigirNota(n, { aoGravar: depoisDeGravar }) });
+
     montarGrid();
     faixa();
     $("#btnColunasGrid").on("click", () => abrirSeletorColunas({ tela: TELA, estado: colunasGrid, aoAplicar: montarGrid }));
@@ -150,11 +155,11 @@ $(async function () {
     $("#datatable-list-espelho").on("click", "#datatable-espelho-lista tbody tr", function (e) {
         if ($(e.target).closest("td:first-child, a, button, input, .dtr-control, li").length || $(this).hasClass("child")) return;
         const codigo = tabela.row(this).data()?.[0];
-        if (codigo) acoes.verNota(codigo, { aoGravar: depoisDeGravar });
+        if (codigo) abrirNota(codigo);
     });
     $("#datatable-list-espelho").on("click", "[data-ver-nota]", function (e) {
         e.preventDefault();
-        acoes.verNota($(this).attr("data-ver-nota"), { aoGravar: depoisDeGravar });
+        abrirNota($(this).attr("data-ver-nota"));
     });
 
     let temporizador = null;
@@ -189,6 +194,13 @@ $(async function () {
     $("#btnAtualizarSelecionadas").on("click", async () => {
         const codigos = selecionados();
         if (codigos.length && await acoes.atualizar(codigos)) depoisDeGravar();
+    });
+    $("#btnRecalcular").on("click", async () => {
+        const codigos = selecionados();
+        if (codigos.length && await correcao.recalcular(codigos)) depoisDeGravar();
+    });
+    $("#btnAuditoria").on("click", () => {
+        if (exigirMes()) correcao.verAuditoria({ ...alvo(), aoAbrirNota: (codigo) => abrirNota(codigo) });
     });
     $("#btnRemover").on("click", async () => {
         const codigos = selecionados();

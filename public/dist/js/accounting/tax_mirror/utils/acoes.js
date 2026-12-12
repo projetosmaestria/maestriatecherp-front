@@ -65,6 +65,7 @@ export async function desenharFaixa({ filiais, mes, acoes }) {
     const botoes = [];
     if (s.pendentes || s.ctes_pendentes) botoes.push(`<button type="button" class="btn btn-sm btn-outline-${cor === "danger" ? "danger" : "warning"}" data-faixa="pendentes">Ver ${plural(s.pendentes, "nota pendente", "notas pendentes")}${s.ctes_pendentes ? ` e ${plural(s.ctes_pendentes, "CT-e", "CT-e")}` : ""}</button>`);
     if (s.diferencas) botoes.push(`<button type="button" class="btn btn-sm btn-outline-warning" data-faixa="diferencas">Ver ${plural(s.diferencas, "nota diferente", "notas diferentes")}</button>`);
+    if (s.no_espelho) botoes.push('<button type="button" class="btn btn-sm btn-outline-secondary" data-faixa="auditoria"><i class="fas fa-clipboard-check mr-1"></i>Auditoria</button>');
     if (s.pendentes || s.ctes_pendentes) botoes.push('<button type="button" class="btn btn-sm btn-primary" data-faixa="sincronizar"><i class="fas fa-sync-alt mr-1"></i>Sincronizar</button>');
     const sped = (s.sped_gerado || []).map((g) => `empresa ${g.filial} em ${dataBr(g.data)}`);
     $f.html(`
@@ -178,7 +179,7 @@ export async function verDiferencas({ filiais, mes, aoGravar }) {
 
 /* ------------------------------------------------------------------ nota */
 
-export async function verNota(codigo, { aoGravar }) {
+export async function verNota(codigo, { aoGravar, aoCorrigir }) {
     const $m = janela("Nota do espelho fiscal", "");
     try {
         const n = await consultar(`/contabil_espelho_fiscal/${encodeURIComponent(codigo)}`);
@@ -203,6 +204,16 @@ export async function verNota(codigo, { aoGravar }) {
             <h6 class="mt-2">Produtos</h6>
             ${tabela([["Item"], ["Produto"], ["CFOP"], ["CST"], ["Total", true], ["Base ICMS", true], ["Alíq.", true], ["ICMS", true], ["ICMS ST", true], ["IPI", true]], itens, "Sem produtos.")}
             ${servicos.length ? `<h6 class="mt-3">Serviços</h6>${tabela([["Item"], ["Serviço"], ["CFOP"], ["Total", true], ["ISS", true], ["PIS", true], ["COFINS", true]], servicos, "")}` : ""}`);
+        const ed = n.editavel || {};
+        if (ed.pode && aoCorrigir) {
+            $m.find(".modal-footer").prepend('<button type="button" class="btn btn-outline-primary" id="btnCorrigirNota"><i class="fas fa-edit mr-1"></i>Corrigir</button>');
+            $m.find("#btnCorrigirNota").on("click", () => {
+                $m.one("hidden.bs.modal", () => aoCorrigir(n));
+                $m.modal("hide");
+            });
+        } else if (ed.motivo) {
+            $m.find(".modal-body").prepend(`<div class="alert alert-light border py-2 small">${escapar(ed.motivo)}</div>`);
+        }
         if (n.diferencas.length) {
             $m.find(".modal-footer").prepend('<button type="button" class="btn btn-primary" id="btnAtualizarNota"><i class="fas fa-redo mr-1"></i>Atualizar do faturamento</button>');
             $m.find("#btnAtualizarNota").on("click", async () => {

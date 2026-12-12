@@ -17,6 +17,12 @@
                 <button type="button" class="btn btn-outline-secondary" id="btnAtualizarSelecionadas" disabled <?= bloqueio_permissao('382.05') ?>>
                     <i class="fas fa-redo mr-1"></i> Atualizar do faturamento
                 </button>
+                <button type="button" class="btn btn-outline-secondary" id="btnRecalcular" disabled title="Compara os impostos das notas selecionadas com o recálculo pelas regras atuais">
+                    <i class="fas fa-calculator mr-1"></i> Recalcular
+                </button>
+                <button type="button" class="btn btn-outline-secondary" id="btnAuditoria" title="Notas do mês com problema para o SPED">
+                    <i class="fas fa-clipboard-check mr-1"></i> Auditoria
+                </button>
                 <div class="btn-group">
                     <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
                         <i class="fas fa-file-export mr-1"></i> Exportar
@@ -38,7 +44,7 @@
     </div>
 </div>
 
-<div class="content tela" <?= bloqueio_permissao('381.01', 'data-aviso-sincronizar') ?> <?= bloqueio_permissao('382.05', 'data-aviso-atualizar') ?> <?= bloqueio_permissao('382.03', 'data-aviso-excluir') ?>>
+<div class="content tela" <?= bloqueio_permissao('381.01', 'data-aviso-sincronizar') ?> <?= bloqueio_permissao('382.05', 'data-aviso-atualizar') ?> <?= bloqueio_permissao('382.03', 'data-aviso-excluir') ?> <?= bloqueio_permissao('033.35', 'data-aviso-corrigir') ?> <?= bloqueio_permissao('382.04', 'data-aviso-recalcular') ?>>
     <div class="container-fluid">
         <div class="card tn-card-filtros">
             <div class="card-body pb-2">
