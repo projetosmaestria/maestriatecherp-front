@@ -2323,6 +2323,14 @@
 				</ul>
 			</li>
 
+			<!-- Oportunidades (190) -->
+			<li class="nav-item">
+				<a <?= bloqueio_permissao('190.01') ?> href="<?= base_url('crm/oportunidades') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Oportunidades") ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-handshake"></i>
+					<p>Oportunidades</p>
+				</a>
+			</li>
+
 			<!-- Cadastros -->
 			<?php $menu_open = in_array($controller, [
 				"\App\Controllers\General\Collaborators",

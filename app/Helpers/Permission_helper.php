@@ -679,6 +679,22 @@ if (!function_exists('permissoes_grupos')) {
                     '04' => ['excluir concorrentes do CRM', 'Excluir'],
                 ],
             ],
+            '190' => [
+                'caminho' => 'Aba CRM &gt; Cadastro &gt; 190 - CRM Lista de Oportunidades',
+                'objeto' => 'oportunidades do CRM',
+                'funcoes' => [
+                    '01' => ['consultar as oportunidades do CRM', 'Acessar a Tela(Listar)'],
+                    '02' => ['cadastrar oportunidades', 'Inserir Novo Registro'],
+                    '03' => ['alterar oportunidades', 'Alterar Registro'],
+                    '04' => ['excluir oportunidades', 'Excluir'],
+                    '05' => ['incluir notas nas oportunidades', 'Inserir Nota(Anotações)'],
+                    '06' => ['ver os detalhes das oportunidades', 'Exibir Detalhes'],
+                    '07' => ['ver o funil de vendas', 'Exibir Funil de Vendas'],
+                    '08' => ['escolher outro colaborador na oportunidade', 'Alterar Colaborador'],
+                    '09' => ['escolher o responsável da oportunidade', 'Alterar Responsável'],
+                    '10' => ['escolher a si mesmo como responsável da oportunidade', 'Alterar Responsável(Somente alterar para o usuário atual)'],
+                ],
+            ],
             // A 488 só tem "Acessar": libera ver e gravar a matriz, como no desktop
             '488' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 488 - Parâmetros de Status de Ordem de Serviço',

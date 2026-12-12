@@ -103,6 +103,7 @@ $opcao = function (string $campo, string $rotulo, string $ajuda, string $valorMa
                                 <?= $opcao('mostrar_fase', 'CRM: fase', 'Fase de estratégias e oportunidades.', 'True') ?>
                                 <?= $opcao('mostrar_lead', 'CRM: situação do lead', 'Situação dos leads.', 'True') ?>
                                 <?= $opcao('encerra_estrategia', 'CRM: encerra a estratégia', 'A fase encerra a estratégia.', 'True') ?>
+                                <?= $opcao('mostrar_historico_obs', 'CRM: tipo de nota', 'Tipo das notas das oportunidades (ligação, visita…).', 'True') ?>
                             </div>
                             <p class="ajuda mb-2">Os usos do módulo pedagógico e da editora continuam sendo configurados no SAX desktop e não são alterados por esta tela.</p>
                         </div>
