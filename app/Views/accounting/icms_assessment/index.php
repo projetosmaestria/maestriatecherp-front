@@ -7,7 +7,7 @@
         <div class="tela-cabecalho">
             <div class="tn-titulo">
                 <h1>Apuração do ICMS</h1>
-                <p>Registro de apuração do ICMS do mês: valores das notas por CFOP, em entradas e saídas, com os créditos, os débitos e o saldo.</p>
+                <p>Registro de apuração do ICMS do mês, a partir do espelho fiscal: valores das notas por CFOP, em entradas e saídas, com os créditos, os débitos e o saldo.</p>
             </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-apuracao-do-icms', 'a apuração do ICMS') ?>
@@ -62,6 +62,7 @@
         </div>
 
         <div class="alert alert-warning d-none mb-3" id="alerta_icms" role="alert"></div>
+        <div class="alert alert-warning d-none mb-3" id="aviso_espelho" role="status"></div>
         <div class="alert alert-info d-none mb-3" id="aviso_rateio" role="status"></div>
 
         <div class="card tn-card-grid">

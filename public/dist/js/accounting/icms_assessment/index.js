@@ -66,7 +66,7 @@ function mostrarCabecalho() {
     if (!dados) {
         $("#icms_creditos, #icms_debitos, #icms_saldo, #icms_notas").text("—");
         $("#icms_saldo_rotulo").text("Saldo");
-        $("#aviso_rateio").addClass("d-none");
+        $("#aviso_rateio, #aviso_espelho").addClass("d-none");
         return;
     }
     $("#icms_creditos").text(moeda(dados.creditos));
@@ -74,6 +74,10 @@ function mostrarCabecalho() {
     $("#icms_saldo_rotulo").text(dados.saldo_texto);
     $("#icms_saldo").html(`<strong class="${dados.saldo < 0 ? "text-danger" : "text-success"}">${moeda(Math.abs(dados.saldo))}</strong>`);
     $("#icms_notas").text(numero(dados.notas));
+    const espelho = dados.espelho && dados.espelho.mensagem ? dados.espelho.mensagem : "";
+    $("#aviso_espelho").toggleClass("d-none", !espelho).html(espelho
+        ? `<i class="fas fa-exclamation-triangle mr-1"></i>${escapar(espelho)} <a href="${window.base_url}/accounting/tax_mirror">Abrir o Espelho fiscal</a>`
+        : "");
     $("#aviso_rateio").toggleClass("d-none", !dados.notas_rateadas).html(dados.notas_rateadas
         ? `<i class="fas fa-info-circle mr-1"></i><strong>${numero(dados.notas_rateadas)}</strong> ${dados.notas_rateadas === 1 ? "nota tem" : "notas têm"} itens gravados sem os impostos por item: a base e o ICMS desses itens foram rateados do total da nota, pelo valor de cada item.`
         : "");

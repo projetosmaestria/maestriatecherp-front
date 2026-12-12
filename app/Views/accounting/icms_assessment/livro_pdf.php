@@ -12,6 +12,9 @@ $blocos = [
 $celulas = fn($r) => '<td class="direita num">' . $m($r->valor) . '</td><td class="direita num">' . $m($r->base) . '</td><td class="direita num">'
     . $m($r->imposto) . '</td><td class="direita num">' . $m($r->isento) . '</td><td class="direita num">' . $m($r->outras) . '</td>';
 ?>
+<?php if (!empty($d->espelho->mensagem)): ?>
+    <div class="aviso"><?= esc($d->espelho->mensagem) ?></div>
+<?php endif ?>
 <?php if ((int) $d->notas_rateadas > 0): ?>
     <div class="aviso">
         <?= number_format((int) $d->notas_rateadas, 0, ',', '.') ?> <?= (int) $d->notas_rateadas === 1 ? 'nota tem' : 'notas têm' ?> itens gravados sem os impostos por item: a base e o ICMS

@@ -161,6 +161,7 @@ class Icms_assessment extends BaseController
         if ((int) $d->livro > 0) {
             $partes[] = 'Livro nº ' . str_pad((string) $d->livro, 6, '0', STR_PAD_LEFT);
         }
+        $partes[] = 'Origem: ' . ($d->origem ?? 'Espelho fiscal');
         $partes[] = number_format((int) $d->notas, 0, ',', '.') . ' notas';
         if ((int) $d->notas_rateadas > 0) {
             $partes[] = number_format((int) $d->notas_rateadas, 0, ',', '.') . ' com a base e o ICMS rateados do total da nota';
