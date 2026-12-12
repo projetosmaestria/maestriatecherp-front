@@ -276,7 +276,7 @@ $(async function () {
         try { salvo = JSON.parse(localStorage.getItem("crm_relatorio_leads") || "{}"); } catch (er) { /* sem armazenamento */ }
         const marcado = (c) => (salvo[c] ? "checked" : "");
         const grupos = { "": "Sem agrupar", situacao: "Situação", evento: "Evento", estrategia: "Estratégia", captador: "Captador", operador: "Operador", vendedor: "Vendedor" };
-        const blocos = { notas: "Notas", historico: "Histórico de situação", tarefas: "Tarefas", indicacoes: "Indicações" };
+        const blocos = { notas: "Notas", historico: "Histórico de situação", tarefas: "Tarefas", compromissos: "Compromissos", indicacoes: "Indicações" };
         const simples = salvo.tipo === "simples";
         const escolha = await Swal.fire({
             title: "Relatório de leads",

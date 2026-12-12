@@ -705,6 +705,7 @@ if (!function_exists('permissoes_grupos')) {
                     '02' => ['cadastrar leads', 'Inserir Novo Registro'],
                     '03' => ['alterar leads (dados, notas, fase e tarefas)', 'Alterar Registro'],
                     '04' => ['excluir leads', 'Excluir'],
+                    '06' => ['criar compromissos para os leads', 'Criar Compromissos'],
                     '07' => ['converter leads em clientes', 'Converter para Cliente'],
                     '10' => ['importar leads', 'Importar Leads'],
                     '11' => ['ver os leads de outros colaboradores', 'Visualizar Leads de outros colaboradores'],

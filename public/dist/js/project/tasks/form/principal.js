@@ -8,7 +8,7 @@ import { configBuscaColaborador, textoColaborador } from "../../../helpers/busca
 import { iniciarLinhaTempo } from "./linha_tempo.js";
 import { iniciarHorasTarefa } from "./horas.js";
 import {
-    escapar, textoValido, horas, seloSituacao, seloPrioridade, selosAlerta, barraPercentual, itensMenuTarefa, ligarMenuTarefa, TIPOS_DEPENDENCIA,
+    escapar, textoValido, horas, seloSituacao, seloPrioridade, selosAlerta, barraPercentual, itensMenuTarefa, ligarMenuTarefa, TIPOS_DEPENDENCIA, gravarComEncerramento,
 } from "../utils/comum.js";
 
 /*
@@ -423,10 +423,11 @@ async function salvar() {
     if (!validar()) return;
     const editar = modoAtual === "edit";
     const $botao = $("#btn_salvar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Salvando...');
-    const resultado = editar
-        ? await api_requisicao("PUT", "/projeto_tarefa/" + encodeURIComponent($("#id").val()), coletar())
-        : await api_requisicao("POST", "/projeto_tarefa/", coletar());
+    const resultado = await gravarComEncerramento((extras) => (editar
+        ? api_requisicao("PUT", "/projeto_tarefa/" + encodeURIComponent($("#id").val()), { ...coletar(), ...extras })
+        : api_requisicao("POST", "/projeto_tarefa/", { ...coletar(), ...extras })));
     $botao.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
+    if (resultado.cancelado) return;
 
     // Erro da API (403, 409 de versão, 422 com a lista): os dados continuam na tela
     if (!resultado.ok) {

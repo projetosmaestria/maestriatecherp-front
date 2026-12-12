@@ -14,6 +14,8 @@ import {
  *   Mudar a fase              fases da estratégia (PUT /crm_lead/:id/fase, 191.03)
  *   Agendar retorno           responsável, data/hora e concluído (PUT /crm_lead/:id/retorno, 191.16 — "retorno")
  *   Nova tarefa               formulário de tarefas com o lead como dono (project/tasks/create?lead=N, 191.03)
+ *   Novo compromisso          Agenda com o compromisso novo já ligado ao lead (general/agenda?lead=N, 191.06 — "compromisso"
+ *                             e a 578.02 da Agenda; etapa 5, decisão 8a de ../api/docs/crm/02_tarefas_levantamento.md)
  *   Atribuir vendedor / operador e captador   PUT /crm_lead/atribuir (191.13 — "atribuir"); também em lote na grid
  *   Converter em cliente e oportunidade   clientes parecidos → usar um (POST /:id/converter) ou cadastrar novo (191.07)
  *   Indicações               leads novos indicados por este (POST /crm_lead/:id/indicacoes, 191.02 — "incluir"; etapa 4b)
@@ -37,6 +39,7 @@ const GRUPOS = (l) => [
         ["mudar-fase", "fa-forward", "Mudar a fase", { permissao: "alterar", indisponivel: convertido(l) ? "O lead já foi convertido em cliente: a fase não muda mais." : "" }],
         ["agendar-retorno", "fa-bell", "Agendar retorno", { permissao: "retorno" }],
         ["nova-tarefa", "fa-tasks", "Nova tarefa", { permissao: "tarefa" }],
+        ["novo-compromisso", "fa-calendar-plus", "Novo compromisso", { permissao: "compromisso" }],
         ["indicacoes", "fa-user-friends", "Indicações", { permissao: "incluir" }],
     ]],
     ["Responsáveis", [
@@ -564,6 +567,11 @@ const ACOES = {
     "nova-tarefa": (l) => {
         const voltar = encodeURIComponent(`crm/leads/view/${l.codigo}`);
         location.href = `${base()}/project/tasks/create?lead=${encodeURIComponent(l.codigo)}&voltar=${voltar}`;
+    },
+    "novo-compromisso": (l) => {
+        const voltar = encodeURIComponent(`crm/leads/view/${l.codigo}`);
+        const nome = encodeURIComponent(textoValido(l.nome) || "");
+        location.href = `${base()}/general/agenda?lead=${encodeURIComponent(l.codigo)}&lead_nome=${nome}&voltar=${voltar}`;
     },
     "atribuir-vendedor": (l) => atribuir({ ids: [l.codigo], tipo: "vendedor" }),
     "atribuir-operador": (l) => atribuir({ ids: [l.codigo], tipo: "operador_captador" }),

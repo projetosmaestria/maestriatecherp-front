@@ -8,12 +8,13 @@ import {
     codigoFase, faseEncerra, textoValido, linhaContato, linhaEmail, dataValida,
 } from "./comum.js";
 import { corParaHex, corDoTexto } from "../../../general/status/utils/cores.js";
+import { blocoPrevia as compromissos } from "./compromissos.js";
 
 /*
  * Prévia do lead na listagem (painel lateral, helpers/painel_detalhe.js), com os dados de GET /crm_lead/:id/resumo:
  * selos (situação, probabilidade, convertido, vencido, possível duplicado), régua de fases da estratégia (o clique muda
  * a fase, com a 191.03), contatos com ligar/WhatsApp/e-mail, evento e mídia, responsáveis, retorno (hoje e atrasado em
- * destaque), tarefas (GET /projeto_tarefa/crm/L/:id/resumo) e as últimas notas.
+ * destaque), tarefas (GET /projeto_tarefa/crm/L/:id/resumo), próximos compromissos da Agenda e as últimas notas.
  */
 
 export async function carregarResumo(codigo) {
@@ -136,6 +137,7 @@ export function desenharResumo(l) {
         </section>
         ${retorno(l)}
         ${tarefas(l)}
+        ${compromissos(l)}
         ${vinculos(l)}
         <section class="pd-secao"><h3>Últimas notas</h3>${notas(l)}</section>`;
     const rodape = rodapePrevia({

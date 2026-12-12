@@ -2,7 +2,7 @@
 /*
  * Corpo do Relatório de leads (Leads::relatorio(), dentro do modelo includes/relatorio_pdf.php).
  * Variáveis: $grupos (nome do grupo => leads; '' sem agrupar), $agrupar, $rotuloGrupo, $exibir (notas, historico,
- * tarefas, indicacoes; todos falsos no tipo simples), $quantidade e $f (formatadores do controller: data, dataHora,
+ * tarefas, compromissos, indicacoes; todos falsos no tipo simples), $quantidade e $f (formatadores do controller: data, dataHora,
  * probabilidade, cor).
  */
 $colunas = 8;
@@ -55,9 +55,10 @@ $texto = fn($v) => trim((string) ($v ?? ''));
             $notas = $exibir['notas'] ? ($r->notas ?? []) : [];
             $historico = $exibir['historico'] ? ($r->historico ?? []) : [];
             $tarefas = $exibir['tarefas'] ? ($r->tarefas ?? []) : [];
+            $compromissos = !empty($exibir['compromissos']) ? ($r->compromissos ?? []) : [];
             $indicacoes = $exibir['indicacoes'] ? ($r->indicacoes ?? []) : [];
             ?>
-            <?php if ($notas || $historico || $tarefas || $indicacoes): ?>
+            <?php if ($notas || $historico || $tarefas || $compromissos || $indicacoes): ?>
             <tr class="itens">
                 <td></td>
                 <td colspan="<?= $colunas - 1 ?>">
@@ -85,6 +86,15 @@ $texto = fn($v) => trim((string) ($v ?? ''));
                             <tr><th>Tarefa</th><th style="width: 16%">Responsável</th><th style="width: 10%">Prazo</th><th style="width: 12%">Situação</th></tr>
                             <?php foreach ($tarefas as $t): ?>
                                 <tr><td><?= esc($texto($t->titulo ?? '')) ?><?= !empty($t->antiga) ? ' <span class="selo">(SAX desktop)</span>' : '' ?></td><td><?= esc($texto($t->responsavel ?? '')) ?></td><td><?= esc($f['data']($t->prazo ?? null)) ?></td><td><?= esc($texto($t->situacao_nome ?? '')) ?></td></tr>
+                            <?php endforeach ?>
+                        </table>
+                    <?php endif ?>
+                    <?php if ($compromissos): ?>
+                        <div class="rotulo-itens">Compromissos</div>
+                        <table class="sub">
+                            <tr><th style="width: 16%">Início</th><th>Assunto</th><th style="width: 16%">Responsável</th><th style="width: 20%">Local</th></tr>
+                            <?php foreach ($compromissos as $c): ?>
+                                <tr><td><?= esc($f['dataHora'](str_replace('T', ' ', (string) ($c->inicio ?? '')))) ?></td><td><?= esc($texto($c->assunto ?? '')) ?></td><td><?= esc($texto($c->responsavel_nome ?? '')) ?></td><td><?= esc($texto($c->local ?? '')) ?></td></tr>
                             <?php endforeach ?>
                         </table>
                     <?php endif ?>

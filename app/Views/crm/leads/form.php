@@ -33,7 +33,7 @@ $busca = function (string $campo, string $rotulo, string $placeholder, bool $obr
 
 <div class="content tela" <?= bloqueio_permissao('191.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('191.13', 'data-aviso-atribuir') ?>
     <?= bloqueio_permissao('191.16', 'data-aviso-retorno') ?> <?= bloqueio_permissao('191.07', 'data-aviso-converter') ?> <?= bloqueio_permissao('191.02', 'data-aviso-incluir') ?>
-    <?= bloqueio_permissao('191.03', 'data-aviso-tarefa') ?>
+    <?= bloqueio_permissao('191.03', 'data-aviso-tarefa') ?> <?= bloqueio_permissao('191.06', 'data-aviso-compromisso') ?>
     data-modo="<?= esc($method, 'attr') ?>">
     <div class="container-fluid">
         <div id="aviso_convertido" class="alert alert-success d-none" role="status"></div>
@@ -276,6 +276,20 @@ $busca = function (string $campo, string $rotulo, string $placeholder, bool $obr
                                 <a href="#" class="btn btn-sm btn-outline-primary mb-3" <?= bloqueio_permissao('191.03') ?: 'id="btn_nova_tarefa"' ?>><i class="fas fa-plus mr-1"></i>Nova tarefa</a>
                                 <div id="lista_tarefas"><p class="text-muted mb-0">Carregando...</p></div>
                                 <div class="ajuda mt-2">As tarefas também aparecem em CRM e BI &gt; Minhas tarefas, para o responsável e os participantes. Ao criar a oportunidade a partir do lead, as tarefas abertas passam para ela.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <a data-toggle="collapse" href="#secao_compromissos" role="button" aria-expanded="true" aria-controls="secao_compromissos">
+                                <span>Compromissos <small class="d-none d-md-inline">· reuniões e visitas marcadas na Agenda com este lead</small></span>
+                                <i class="fas fa-angle-down"></i>
+                            </a>
+                        </div>
+                        <div id="secao_compromissos" class="collapse show">
+                            <div class="card-body">
+                                <div id="lista_compromissos"><p class="text-muted mb-0">Carregando...</p></div>
+                                <div class="ajuda mt-2">O compromisso é criado e alterado na Agenda (Vendas &gt; Utilitários &gt; Agenda), onde aparece para o responsável e os envolvidos.</div>
                             </div>
                         </div>
                     </div>

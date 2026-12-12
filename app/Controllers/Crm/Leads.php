@@ -256,7 +256,7 @@ class Leads extends BaseController
 
     /**
      * Relatório de leads (Relatório de Leads v.03 do desktop, u_relLeadsCRM.pas; 191.17): os leads dos filtros e da
-     * ordem da listagem (até 3.000), tipo detalhado (com notas, histórico, tarefas e indicações escolhidos) ou simples
+     * ordem da listagem (até 3.000), tipo detalhado (com notas, histórico, tarefas, compromissos e indicações escolhidos) ou simples
      * (só a lista), agrupados por situação, evento, estratégia ou responsável, com a quantidade de cada grupo.
      */
     public function relatorio()
@@ -341,8 +341,8 @@ class Leads extends BaseController
         'captador' => 'Captador', 'operador' => 'Operador', 'vendedor' => 'Vendedor',
     ];
 
-    /** Blocos do relatório detalhado (Exibir do desktop; compromissos não foram migrados). */
-    private const BLOCOS = ['notas' => 'notas', 'historico' => 'histórico de situação', 'tarefas' => 'tarefas', 'indicacoes' => 'indicações'];
+    /** Blocos do relatório detalhado (Exibir do desktop; compromissos da Agenda desde a etapa 5). */
+    private const BLOCOS = ['notas' => 'notas', 'historico' => 'histórico de situação', 'tarefas' => 'tarefas', 'compromissos' => 'compromissos', 'indicacoes' => 'indicações'];
 
     private const ESTILOS_RELATORIO = '
         .grupo { margin: 10px 0 4px; padding: 4px 6px; background: #e6ebf1; border-left: 3px solid #3d5170; font-weight: bold; font-size: 9pt; }

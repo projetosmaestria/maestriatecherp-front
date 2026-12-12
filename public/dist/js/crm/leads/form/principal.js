@@ -7,6 +7,7 @@ import { configBuscaLead, textoLead } from "../../../helpers/buscas/lead.js";
 import { buscarLocalidade } from "../../../helpers/buscas/localidade.js";
 import { escapar, dataBr } from "../../../helpers/acoes_registro.js";
 import { itensMenu, ligarAcoesLead, cartaoNota, novaNota, definirOpcoes } from "../utils/acoes.js";
+import { carregarCartao as carregarCompromissos } from "../utils/compromissos.js";
 import {
     rota, hoje, somarDias, dataValida, digitos, textoValido, mascararDoc, mascararTelefone, cpfValido, cnpjValido, tipoPessoa,
     codigoFase, faseEncerra, nomeOpcao, codigoOpcao, convertido, seloConvertido, seloVencido, seloDuplicado, seloProbabilidade, seloRetorno,
@@ -458,6 +459,7 @@ export function iniciarFormulario(modo) {
             iniciarHistorico({ tabela: "crm_lead", registroId: id() });
             carregarNotas();
             carregarTarefas();
+            carregarCompromissos($("#lista_compromissos"), registro);
             $("#btn_nova_nota").on("click", () => novaNota(registro, carregarNotas));
             if (leitura) {
                 $("#grupo_mais_acoes").html(`

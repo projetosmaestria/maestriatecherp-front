@@ -1,7 +1,7 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { botaoMaisAcoes } from "../../../helpers/acoes_registro.js";
-import { escapar, textoValido, itensMenuTarefa, horas, SITUACOES, PRIORIDADES } from "./comum.js";
+import { escapar, textoValido, itensMenuTarefa, horas, SITUACOES, PRIORIDADES, gravarComEncerramento } from "./comum.js";
 
 /*
  * Visão "Quadro" (Kanban) de Projetos > Tarefas dos projetos e Minhas tarefas (gestão de projetos, etapa 5,
@@ -285,7 +285,8 @@ export function criarQuadro({ container, getFiltros, getOpcoes, aoCarregar, abri
             const ok = await Swal.fire({ icon: "question", title: "Cancelar a tarefa?", text: "A tarefa fica na lista como cancelada e não entra no % concluído.", showCancelButton: true, confirmButtonText: "Cancelar a tarefa", cancelButtonText: "Voltar", confirmButtonColor: "#375265" });
             if (!ok.isConfirmed) return voltar();
         }
-        const r = await api_requisicao("PUT", `/projeto_tarefa/${encodeURIComponent(t.id)}/situacao`, { situacao: nova, versao: t.versao });
+        const r = await gravarComEncerramento((extras) => api_requisicao("PUT", `/projeto_tarefa/${encodeURIComponent(t.id)}/situacao`, { situacao: nova, versao: t.versao, ...extras }));
+        if (r.cancelado) return voltar();
         if (!r.ok) {
             voltar();
             await avisarErroApi(r, "Não foi possível mudar a situação");

@@ -24,7 +24,7 @@
 
 <div class="content tela" <?= bloqueio_permissao('191.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('191.13', 'data-aviso-atribuir') ?>
     <?= bloqueio_permissao('191.16', 'data-aviso-retorno') ?> <?= bloqueio_permissao('191.07', 'data-aviso-converter') ?> <?= bloqueio_permissao('191.02', 'data-aviso-incluir') ?>
-    <?= bloqueio_permissao('191.03', 'data-aviso-tarefa') ?>>
+    <?= bloqueio_permissao('191.03', 'data-aviso-tarefa') ?> <?= bloqueio_permissao('191.06', 'data-aviso-compromisso') ?>>
     <div class="container-fluid">
         <div class="card tn-card-filtros">
             <div class="card-body pb-2">

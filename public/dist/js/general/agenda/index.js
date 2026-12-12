@@ -14,6 +14,9 @@ import { iniciarGoogle, eventosGoogle, abrirEventoGoogle } from "./google.js";
  * "relativo a", cor e lembrete. Sem a 578.05 só a própria agenda. O link de agendamento e os pedidos de reunião
  * (578.06) ficam em link.js; os pedidos pendentes aparecem tracejados na própria agenda. O Google Agenda fica em
  * google.js: os eventos do Google aparecem cinza, só para leitura.
+ * Vindo do lead (CRM > Leads > Mais ações > Novo compromisso): ?lead=N&lead_nome=...&voltar=crm/leads/view/N abre o
+ * compromisso novo já com o lead, grava com origem "lead" (a API também confere a 191.06) e volta para o lead.
+ * ?compromisso=ID abre o compromisso (cartão "Compromissos" do lead).
  */
 
 const CHAVE = "agenda_selecao";
@@ -23,6 +26,10 @@ let tela = null;
 let calendario = null;
 let atual = null; // compromisso aberto no modal (null = novo)
 let envolvidos = [];
+const pedido = new URLSearchParams(location.search);
+const doLead = Number(pedido.get("lead")) || 0;
+// Só volta para telas do CRM (nunca para um endereço de fora)
+const voltarPara = /^crm\/[a-z_/0-9]+$/.test(pedido.get("voltar") || "") ? pedido.get("voltar") : "";
 
 const lerSelecao = () => { try { return JSON.parse(sessionStorage.getItem(CHAVE) || "null"); } catch (e) { return null; } };
 const guardarSelecao = (s) => { try { sessionStorage.setItem(CHAVE, JSON.stringify(s)); } catch (e) { /* sem armazenamento */ } };
@@ -153,12 +160,12 @@ function travar(somenteLeitura) {
     if (!somenteLeitura) $("#btnRelativo").prop("disabled", !$("#c_relativo").val());
 }
 
-function novo(inicio, fim) {
+function novo(inicio, fim, extras = {}) {
     const aviso = avisoPermissao("novo");
     if (aviso) { Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso }); return; }
     atual = null;
     $("#titulo-compromisso").text("Novo compromisso");
-    preencher({ inicio, fim, responsavel: tela.proprio.codigo, responsavel_nome: tela.proprio.nome, cor: "#ffffff" });
+    preencher({ inicio, fim, responsavel: tela.proprio.codigo, responsavel_nome: tela.proprio.nome, cor: "#ffffff", ...extras });
     travar(false);
     $("#btnExcluir").prop("hidden", true);
     $("#modal-compromisso").modal("show");
@@ -195,12 +202,15 @@ async function gravar() {
     if (faltas.length) { toastr["warning"](`Informe ${faltas.join(", ")}.`); return; }
     if (d.fim < d.inicio) { toastr["warning"]("O término não pode ser antes do início."); return; }
     const $b = $("#btnGravar").prop("disabled", true);
+    const doLeadAgora = !atual && doLead && d.lead === doLead;
+    if (doLeadAgora) d.origem = "lead";
     const r = atual ? await api_requisicao("PUT", `/agenda/${atual.id}`, d) : await api_requisicao("POST", "/agenda/", d);
     $b.prop("disabled", false);
     if (!r.ok) { avisarErroApi(r, "Gravar o compromisso"); return; }
     toastr["success"](r.dados.message);
     $("#modal-compromisso").modal("hide");
     calendario.refetchEvents();
+    if (doLeadAgora && voltarPara) setTimeout(() => (location.href = `${window.base_url || ""}/${voltarPara}`), 600);
 }
 
 async function excluir() {
@@ -270,5 +280,12 @@ $(async function () {
     ligarModal();
     iniciarLink({ recarregar: () => calendario.refetchEvents() });
     iniciarGoogle({ recarregar: () => calendario.refetchEvents() });
-    $("#btnNovo").on("click", () => { const d = new Date(); d.setMinutes(d.getMinutes() < 30 ? 30 : 60, 0, 0); novo(local(d), somarMinutos(local(d), 30)); });
+    const proximaMeiaHora = () => { const d = new Date(); d.setMinutes(d.getMinutes() < 30 ? 30 : 60, 0, 0); return local(d); };
+    $("#btnNovo").on("click", () => novo(proximaMeiaHora(), somarMinutos(proximaMeiaHora(), 30)));
+    if (doLead) {
+        const nome = (pedido.get("lead_nome") || "").trim();
+        novo(proximaMeiaHora(), somarMinutos(proximaMeiaHora(), 30), { lead: doLead, lead_nome: nome || String(doLead) });
+    } else if (Number(pedido.get("compromisso"))) {
+        abrir(Number(pedido.get("compromisso")));
+    }
 });
