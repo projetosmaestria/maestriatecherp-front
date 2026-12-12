@@ -20,8 +20,13 @@
                         <a <?= bloqueio_permissao('191.17') ?> class="dropdown-item btn-exportar" href="#" data-formato="xlsx"><i class="fas fa-file-excel text-success mr-2"></i>Planilha Excel (XLSX)</a>
                         <a <?= bloqueio_permissao('191.17') ?> class="dropdown-item btn-exportar" href="#" data-formato="csv"><i class="fas fa-file-csv text-secondary mr-2"></i>CSV</a>
                         <a <?= bloqueio_permissao('191.17') ?> class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
+                        <div class="dropdown-divider"></div>
+                        <a <?= bloqueio_permissao('191.17') ?> class="dropdown-item" href="#" id="btnRelatorioLeads"><i class="fas fa-file-alt text-primary mr-2"></i>Relatório de leads…</a>
                     </div>
                 </div>
+                <a href="<?= base_url('crm/leads/funil') ?>" class="btn btn-outline-secondary">
+                    <i class="fas fa-filter mr-1"></i> Funil de leads
+                </a>
                 <a <?= bloqueio_permissao(\App\Controllers\Crm\Leads::faltaImportar() ?? '191.14') ?> href="<?= base_url('crm/leads/importar') ?>" class="btn btn-outline-secondary">
                     <i class="fas fa-file-import mr-1"></i> Importar
                 </a>

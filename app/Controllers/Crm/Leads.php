@@ -86,6 +86,17 @@ class Leads extends BaseController
         return $this->tela('crm/leads/index');
     }
 
+    /** Funil de leads (Funil de Leads do desktop): colunas por fase da estratégia, cartões arrastáveis. */
+    public function funil()
+    {
+        if ($negado = $this->semPermissao('01')) {
+            return $negado;
+        }
+        $this->context['pagetitle'] = 'Funil de leads';
+        $this->scripts_m[] = '/dist/js/crm/leads/funil.js';
+        return $this->tela('crm/leads/funil');
+    }
+
     public function create()
     {
         if ($negado = $this->semPermissao('02')) {
@@ -241,6 +252,115 @@ class Leads extends BaseController
         [$cols, $linhasPdf] = $this->linhasDoPdf($dados->data, true);
         $linhas = array_merge([array_column($cols, 'titulo')], $linhasPdf);
         return $formato === 'csv' ? $exportacao->csv($arquivo, $linhas) : $exportacao->xlsx($arquivo, $titulo, $linhas, $descricao, [], 'C2');
+    }
+
+    /**
+     * Relatório de leads (Relatório de Leads v.03 do desktop, u_relLeadsCRM.pas; 191.17): os leads dos filtros e da
+     * ordem da listagem (até 3.000), tipo detalhado (com notas, histórico, tarefas e indicações escolhidos) ou simples
+     * (só a lista), agrupados por situação, evento, estratégia ou responsável, com a quantidade de cada grupo.
+     */
+    public function relatorio()
+    {
+        if ($negado = $this->semPermissao('17')) {
+            return $negado;
+        }
+        $get = fn($n) => trim((string) $this->request->getGet($n));
+        $filtros = $this->filtrosDaTela();
+        $detalhado = $get('tipo') !== 'simples';
+        $exibir = [];
+        foreach (array_keys(self::BLOCOS) as $bloco) {
+            $exibir[$bloco] = $detalhado && $get($bloco) === '1';
+        }
+        $agrupar = array_key_exists($get('agrupar'), self::GRUPOS) ? $get('agrupar') : '';
+        $ordem = preg_match('/^[a-z_]+$/', $get('ordem')) ? $get('ordem') : '';
+        $direcao = $get('direcao') === 'asc' ? 'asc' : 'desc';
+
+        $query = array_filter($filtros, fn($v) => $v !== '') + array_map(fn($v) => $v ? '1' : '0', $exibir);
+        if ($ordem !== '') {
+            $query['ordem'] = json_encode([['campo' => $ordem, 'ordem' => $direcao]]);
+        }
+        @set_time_limit(300);
+        $resposta = $this->curl->request('GET', 'crm_lead/relatorio', ['http_errors' => false, 'timeout' => 180, 'query' => $query]);
+        $dados = json_decode((string) $resposta->getBody());
+        $codigo = $resposta->getStatusCode();
+        if ($codigo === 403) {
+            session()->setFlashdata('error_permissao', aviso_permissao('191.17'));
+            return redirect()->to(base_url(self::ROTA));
+        }
+        if ($codigo === 422) {
+            return $this->response->setStatusCode(422)->setBody(strip_tags($dados->message ?? 'Filtros inválidos.'));
+        }
+        if ($codigo !== 200 || !isset($dados->data)) {
+            return $this->response->setStatusCode(502)->setBody('Não foi possível gerar o relatório agora. Tente novamente.');
+        }
+
+        $registros = $dados->data;
+        $grupos = [];
+        foreach ($registros as $r) {
+            $chave = $agrupar !== '' ? self::nomeDoGrupo($agrupar, $r) : '';
+            $grupos[$chave][] = $r;
+        }
+        if ($agrupar !== '') {
+            uksort($grupos, fn($a, $b) => strcasecmp($a, $b));
+        }
+
+        $descricao = $this->descreverFiltros($filtros, $get('avancado_texto'));
+        $descricao .= ' · ' . ($detalhado ? 'Detalhado' : 'Simples');
+        $opcoes = array_keys(array_filter($exibir));
+        if ($opcoes) {
+            $descricao .= ', exibindo ' . implode(', ', array_map(fn($o) => self::BLOCOS[$o], $opcoes));
+        }
+        if ($agrupar !== '') {
+            $descricao .= ' · Agrupado por ' . mb_strtolower(self::GRUPOS[$agrupar]);
+        }
+
+        $corpo = view('crm/leads/relatorio_pdf', [
+            'grupos' => $grupos,
+            'agrupar' => $agrupar,
+            'rotuloGrupo' => self::GRUPOS[$agrupar] ?? '',
+            'exibir' => $exibir,
+            'quantidade' => count($registros),
+            'f' => [
+                'data' => \Closure::fromCallable([self::class, 'data']),
+                'dataHora' => \Closure::fromCallable([self::class, 'dataHora']),
+                'probabilidade' => \Closure::fromCallable([self::class, 'probabilidade']),
+                'cor' => \Closure::fromCallable([self::class, 'hex']),
+            ],
+        ]);
+        $exportacao = new Exportacao($this->curl);
+        return $exportacao->pdf('crm-relatorio-leads-' . date('Ymd-Hi'), 'Relatório de leads', [], [], $descricao, 'landscape', [
+            'corpo' => $corpo,
+            'total' => count($registros),
+            'estilos' => self::ESTILOS_RELATORIO,
+        ]);
+    }
+
+    /** Agrupamentos do relatório (os do desktop; "Status" do desktop é a situação do lead). */
+    private const GRUPOS = [
+        'situacao' => 'Situação', 'evento' => 'Evento', 'estrategia' => 'Estratégia',
+        'captador' => 'Captador', 'operador' => 'Operador', 'vendedor' => 'Vendedor',
+    ];
+
+    /** Blocos do relatório detalhado (Exibir do desktop; compromissos não foram migrados). */
+    private const BLOCOS = ['notas' => 'notas', 'historico' => 'histórico de situação', 'tarefas' => 'tarefas', 'indicacoes' => 'indicações'];
+
+    private const ESTILOS_RELATORIO = '
+        .grupo { margin: 10px 0 4px; padding: 4px 6px; background: #e6ebf1; border-left: 3px solid #3d5170; font-weight: bold; font-size: 9pt; }
+        .subtotal td { font-weight: bold; background: #eef2f6 !important; border-top: 1px solid #9aa5b1; }
+        .itens td { background: #fff !important; padding: 2px 6px 6px 18px; border-bottom: 1px solid #dde2e8; }
+        table.sub { width: 100%; border-collapse: collapse; margin-top: 2px; }
+        table.sub th { background: #f3f6fa; color: #374151; font-size: 6.5pt; text-transform: uppercase; text-align: left; padding: 2px 4px; }
+        table.sub td { padding: 2px 4px; border-bottom: 1px dotted #dde2e8; font-size: 7pt; background: #fff !important; vertical-align: top; }
+        .rotulo-itens { font-size: 7pt; font-weight: bold; color: #3d5170; margin-top: 3px; }
+        .selo { white-space: nowrap; font-size: 6.5pt; }
+        .geral { margin-top: 10px; text-align: right; font-size: 9pt; font-weight: bold; }
+    ';
+
+    /** Nome do grupo do lead no relatório agrupado. */
+    private static function nomeDoGrupo(string $agrupar, $r): string
+    {
+        $nome = trim((string) ($r->$agrupar ?? ''));
+        return $nome !== '' ? $nome : 'Sem ' . mb_strtolower(self::GRUPOS[$agrupar]);
     }
 
     /** Filtros da listagem vindos da URL (exportação), já validados. */

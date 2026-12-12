@@ -2323,12 +2323,25 @@
 				</ul>
 			</li>
 
-			<!-- Leads (191), Oportunidades (190), Funil de vendas (190.07) e Minhas tarefas (tarefas de projeto e do CRM) -->
+			<!-- Leads (191), Funil de leads (191.01), Oportunidades (190), Funil de vendas (190.07) e Minhas tarefas (tarefas de projeto e do CRM) -->
 			<?php $crm_funil = strpos(current_url(), '/crm/oportunidades/funil') !== false; ?>
+			<?php $crm_funil_leads = strpos(current_url(), '/crm/leads/funil') !== false; ?>
 			<li class="nav-item">
-				<a <?= bloqueio_permissao('191.01') ?> href="<?= base_url('crm/leads') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Leads") ? 'active' : '' ?>">
+				<a <?= bloqueio_permissao('191.01') ?> href="<?= base_url('crm/leads') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Leads" && !$crm_funil_leads) ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-user-plus"></i>
 					<p>Leads</p>
+				</a>
+			</li>
+			<li class="nav-item">
+				<a <?= bloqueio_permissao('443.01') ?> href="<?= base_url('crm/leads_historico') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\LeadsHistorico") ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-history"></i>
+					<p>Histórico de leads</p>
+				</a>
+			</li>
+			<li class="nav-item">
+				<a <?= bloqueio_permissao('191.01') ?> href="<?= base_url('crm/leads/funil') ?>" class="nav-link <?= $crm_funil_leads ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-funnel-dollar"></i>
+					<p>Funil de leads</p>
 				</a>
 			</li>
 			<li class="nav-item">

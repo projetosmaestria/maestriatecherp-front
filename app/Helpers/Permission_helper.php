@@ -715,6 +715,12 @@ if (!function_exists('permissoes_grupos')) {
                     '17' => ['gerar os relatórios e exportar os leads', 'Relatórios'],
                 ],
             ],
+            // Histórico de leads: a 443 só tem "Permitir" (consultar e exportar)
+            '443' => [
+                'caminho' => 'Aba CRM &gt; Cadastro &gt; 443 - Histórico de Leads',
+                'objeto' => 'o histórico de leads do CRM',
+                'funcoes' => ['01' => ['consultar o histórico de leads do CRM', 'Permitir']],
+            ],
             // A 488 só tem "Acessar": libera ver e gravar a matriz, como no desktop
             '488' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 488 - Parâmetros de Status de Ordem de Serviço',
