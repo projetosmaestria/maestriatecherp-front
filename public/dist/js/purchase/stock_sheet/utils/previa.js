@@ -49,10 +49,22 @@ function blocoPlanilha(o, { periodo, casas }) {
             ${linha("Saldo anterior", `<span class="grid-numero${neg(o.saldo_anterior)}">${q(o.saldo_anterior)}</span>`)}
             ${linha("Entradas", `<span class="grid-numero">${q(o.entradas)}</span>`)}
             ${linha("Saídas", `<span class="grid-numero">${q(o.saidas)}</span>`)}
+            ${porTipo(o, q)}
             ${linha("Quantidade vendida", `<span class="grid-numero">${q(o.venda_quantidade)}</span>`)}
             ${linha("Venda líquida", `<span class="grid-numero">${moeda(o.venda_liquida)}</span>`)}
             ${semCustos ? "" : linha("Lucro bruto", `<span class="grid-numero${neg(o.lucro_bruto)}">${moeda(o.lucro_bruto)}</span>${o.lbv_perc !== null && o.lbv_perc !== undefined ? ` <small class="text-muted">· LBV ${Number(o.lbv_perc).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%</small>` : ""}`)}
         </section>`;
+}
+
+// Movimentos do período por tipo (entradas − saídas), só os que tiveram movimento (o antigo relatório 056)
+const TIPOS_MOVIMENTO = [["mov_faturamento", "Faturamento"], ["mov_acerto", "Acertos"], ["mov_producao", "Produção"],
+    ["mov_requisicao", "Requisições"], ["mov_balanco", "Balanço"], ["mov_expedicao", "Expedição"],
+    ["mov_transferencia", "Transferências"], ["mov_corretor", "Corretor de estoque"],
+    ["mov_inventario", "Inventário (contábil)"], ["mov_outros", "Outros tipos"]];
+function porTipo(o, q) {
+    return TIPOS_MOVIMENTO.filter(([k]) => Number(o[k]))
+        .map(([k, rotulo]) => linha(`&nbsp;&nbsp;${rotulo}`, `<span class="grid-numero${Number(o[k]) < 0 ? " text-danger" : ""}">${q(o[k])}</span>`))
+        .join("");
 }
 
 /** Carregar da prévia: a linha da grid + o resumo do produto (sem acesso ao resumo, o aviso da API no lugar). */

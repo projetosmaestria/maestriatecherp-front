@@ -25,6 +25,7 @@ const UNITARIOS = new Set(["preco", "custo_medio", "ult_custo"]);
 const SOMAVEIS = new Set([
     "estoque_atual", "estoque_geral", "estoque_real", "estoque_inventario", "a_receber", "pedidos_venda", "geral_menos_vendas",
     "saldo_mais_compras", "saldo_anterior", "entradas", "saidas", "saldo_periodo", "venda_quantidade", "peso_estoque",
+    "mov_faturamento", "mov_acerto", "mov_producao", "mov_requisicao", "mov_balanco", "mov_expedicao", "mov_transferencia", "mov_corretor", "mov_inventario", "mov_outros",
     "valor_preco", "valor_ultimo_custo", "valor_custo_medio", "valor_custo_medio_real", "venda_liquida", "venda_custo", "lucro_bruto",
     "lbc_perc", "lbv_perc",
 ]);
