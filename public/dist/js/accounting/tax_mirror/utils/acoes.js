@@ -2,6 +2,7 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { escapar, moeda, dataBr, janela, consultar, falhou, tabela } from "../../../helpers/acoes_registro.js";
 import { seloEntSai, seloSituacao } from "./listagem.js";
+import { iniciarHistorico } from "../../../helpers/historico.js";
 
 /*
  * Ações do Espelho fiscal (API /contabil_espelho_fiscal): faixa de situação do mês, notas pendentes (fora do espelho),
@@ -179,6 +180,25 @@ export async function verDiferencas({ filiais, mes, aoGravar }) {
 
 /* ------------------------------------------------------------------ nota */
 
+/** Seção recolhível "Histórico de alterações" da nota (só com a permissão 065.01, marcada na .tela pela view). */
+function secaoHistorico() {
+    if ($(".tela").data("historico") !== "S") return "";
+    return `
+        <div class="secoes-recolhiveis mt-3"><div class="card">
+            <div class="card-header">
+                <a data-toggle="collapse" href="#secao_historico_nota" role="button" aria-expanded="false" aria-controls="secao_historico_nota">
+                    <span>Histórico de alterações <small class="d-none d-md-inline">· quem alterou, quando e o que mudou <span class="historico-total"></span></small></span>
+                    <i class="fas fa-angle-down"></i>
+                </a>
+            </div>
+            <div id="secao_historico_nota" class="collapse"><div class="card-body">
+                <p class="historico-status text-muted mb-0">Carregando...</p>
+                <ul class="historico-lista"></ul>
+                <div class="text-center"><button type="button" class="btn btn-outline-secondary btn-sm historico-mais d-none">Carregar mais</button></div>
+            </div></div>
+        </div></div>`;
+}
+
 export async function verNota(codigo, { aoGravar, aoCorrigir }) {
     const $m = janela("Nota do espelho fiscal", "");
     try {
@@ -203,7 +223,10 @@ export async function verNota(codigo, { aoGravar, aoCorrigir }) {
         : '<div class="alert alert-light border py-2 small mb-3"><i class="fas fa-check text-success mr-1"></i>Igual ao faturamento.</div>'}
             <h6 class="mt-2">Produtos</h6>
             ${tabela([["Item"], ["Produto"], ["CFOP"], ["CST"], ["Total", true], ["Base ICMS", true], ["Alíq.", true], ["ICMS", true], ["ICMS ST", true], ["IPI", true]], itens, "Sem produtos.")}
-            ${servicos.length ? `<h6 class="mt-3">Serviços</h6>${tabela([["Item"], ["Serviço"], ["CFOP"], ["Total", true], ["ISS", true], ["PIS", true], ["COFINS", true]], servicos, "")}` : ""}`);
+            ${servicos.length ? `<h6 class="mt-3">Serviços</h6>${tabela([["Item"], ["Serviço"], ["CFOP"], ["Total", true], ["ISS", true], ["PIS", true], ["COFINS", true]], servicos, "")}` : ""}
+            ${secaoHistorico()}`);
+        // Correções, recálculos e atualizações feitos pelo SAX Web (auditoria da API); segue a permissão do Log de usuário (065.01)
+        iniciarHistorico({ tabela: "cad_nf_espelho", registroId: n.codigo, secao: "#secao_historico_nota" });
         const ed = n.editavel || {};
         if (ed.pode && aoCorrigir) {
             $m.find(".modal-footer").prepend('<button type="button" class="btn btn-outline-primary" id="btnCorrigirNota"><i class="fas fa-edit mr-1"></i>Corrigir</button>');

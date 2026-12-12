@@ -44,7 +44,7 @@
     </div>
 </div>
 
-<div class="content tela" <?= bloqueio_permissao('381.01', 'data-aviso-sincronizar') ?> <?= bloqueio_permissao('382.05', 'data-aviso-atualizar') ?> <?= bloqueio_permissao('382.03', 'data-aviso-excluir') ?> <?= bloqueio_permissao('033.35', 'data-aviso-corrigir') ?> <?= bloqueio_permissao('382.04', 'data-aviso-recalcular') ?>>
+<div class="content tela" <?= bloqueio_permissao('381.01', 'data-aviso-sincronizar') ?> <?= bloqueio_permissao('382.05', 'data-aviso-atualizar') ?> <?= bloqueio_permissao('382.03', 'data-aviso-excluir') ?> <?= bloqueio_permissao('033.35', 'data-aviso-corrigir') ?> <?= bloqueio_permissao('382.04', 'data-aviso-recalcular') ?> data-historico="<?= has_permission('065.01') ? 'S' : 'N' ?>">
     <div class="container-fluid">
         <div class="card tn-card-filtros">
             <div class="card-body pb-2">
