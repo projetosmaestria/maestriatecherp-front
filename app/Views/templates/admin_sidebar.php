@@ -2561,9 +2561,9 @@
 					['Condomínio e publicidade a receber', 'fa-file-invoice-dollar'],
 				]],
 				['Livro fiscal', 'fa-book', [
-					['Termos abertura/encerramento', 'fa-file-signature'],
-					['Registros de entrada', 'fa-sign-in-alt'],
-					['Registros de saída', 'fa-sign-out-alt'],
+					['Termos abertura/encerramento', 'fa-file-signature', 'accounting/fiscal_book_term', '067.01', '\App\Controllers\Accounting\Fiscal_book_term'],
+					['Registros de entrada', 'fa-sign-in-alt', 'accounting/fiscal_book/entradas', '069.01', '\App\Controllers\Accounting\Fiscal_book', 'entradas'],
+					['Registros de saída', 'fa-sign-out-alt', 'accounting/fiscal_book/saidas', '097.01', '\App\Controllers\Accounting\Fiscal_book', 'saidas'],
 				]],
 				['SPED', 'fa-file-code', [
 					['Gerar SPED Fiscal', 'fa-file-export'],

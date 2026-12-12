@@ -373,6 +373,10 @@ if (!function_exists('permissoes_grupos')) {
                 '08' => ['corrigir os custos do inventário', 'Corrigir custos do inventário'],
                 '09' => ['zerar as quantidades negativas do inventário', 'Zerar quantidade negativa'],
             ]],
+            // Escrita Fiscal > Livro Fiscal: cada item só tem a .01 (Acessar), que abre a tela e libera a exportação
+            '067' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Livro Fiscal &gt; 067 - Termo de Abertura/Encerramento', 'objeto' => 'o termo de abertura/encerramento do livro fiscal', 'funcoes' => ['01' => ['emitir o termo de abertura/encerramento do livro fiscal', 'Acessar']]],
+            '069' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Livro Fiscal &gt; 069 - Registros de entradas', 'objeto' => 'o livro de registro de entradas', 'funcoes' => ['01' => ['emitir o livro de registro de entradas', 'Acessar']]],
+            '097' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Livro Fiscal &gt; 097 - Registros de saídas', 'objeto' => 'o livro de registro de saídas', 'funcoes' => ['01' => ['emitir o livro de registro de saídas', 'Acessar']]],
             // Contábil > Apuração de Resultados: também libera o estorno do encerramento das competências
             '176' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 176 - Apuração de Resultados', 'objeto' => 'a apuração de resultados', 'funcoes' => ['01' => ['estornar o encerramento de competências', 'Acessar']]],
             // Imobiliária > Cadastros > Tipos de administração (no desktop: 444 - Tipo de Loja/Box)

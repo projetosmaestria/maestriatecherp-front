@@ -18,6 +18,7 @@ export const TIPOS = {
     contrato_venda: { cor: "badge-secondary", icone: "fas fa-file-contract" },
     ordem_servico: { cor: "badge-warning", icone: "fas fa-tools" },
     devolucao_venda: { cor: "badge-danger", icone: "fas fa-undo" },
+    termo_livro_fiscal: { cor: "badge-dark", icone: "fas fa-book" },
 };
 
 export const seloTipo = (m) => {
