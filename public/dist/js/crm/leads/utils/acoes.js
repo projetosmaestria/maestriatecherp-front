@@ -16,6 +16,7 @@ import {
  *   Nova tarefa               formulário de tarefas com o lead como dono (project/tasks/create?lead=N, 191.03)
  *   Atribuir vendedor / operador e captador   PUT /crm_lead/atribuir (191.13 — "atribuir"); também em lote na grid
  *   Converter em cliente e oportunidade   clientes parecidos → usar um (POST /:id/converter) ou cadastrar novo (191.07)
+ *   Indicações               leads novos indicados por este (POST /crm_lead/:id/indicacoes, 191.02 — "incluir"; etapa 4b)
  *   Notas e histórico, Ver cliente, Oportunidades do lead, Leads parecidos, Clientes com mesmo telefone/e-mail
  * A API confere as permissões de novo.
  */
@@ -36,6 +37,7 @@ const GRUPOS = (l) => [
         ["mudar-fase", "fa-forward", "Mudar a fase", { permissao: "alterar", indisponivel: convertido(l) ? "O lead já foi convertido em cliente: a fase não muda mais." : "" }],
         ["agendar-retorno", "fa-bell", "Agendar retorno", { permissao: "retorno" }],
         ["nova-tarefa", "fa-tasks", "Nova tarefa", { permissao: "tarefa" }],
+        ["indicacoes", "fa-user-friends", "Indicações", { permissao: "incluir" }],
     ]],
     ["Responsáveis", [
         ["atribuir-vendedor", "fa-user-tie", "Atribuir vendedor", { permissao: "atribuir" }],
@@ -458,8 +460,104 @@ async function clientesParecidos(l) {
 
 /* ------------------------------------------------------------------ Ligação com os cliques */
 
+/* ------------------------------------------------------------------ Indicações */
+
+/**
+ * Indicações do lead (u_cadastroCrmIndicacoes.pas): várias pessoas indicadas de uma vez, cada uma vira um lead novo
+ * "indicado por" este, com o usuário como operador e captador. Evento, estratégia e fase vêm dos parâmetros do CRM
+ * (evento padrão das indicações, estratégia padrão dos leads e fase sugerida ao atribuir vendedor). Quem já existe
+ * (mesmo e-mail ou telefone) é cadastrado marcado como possível duplicado.
+ */
+async function indicacoes(l) {
+    const $m = janela("Indicações", subtitulo(l), "modal-xl");
+    let o;
+    try { o = await carregarOpcoes(); } catch (r) { return falhou($m, r); }
+    const p = o.padroes || {};
+    const opcao = (lista, atual, rotulo) => `<option value="">${rotulo}</option>` + lista.map((x) => `<option value="${escapar(codigoOpcao(x))}" ${Number(codigoOpcao(x)) === Number(atual) ? "selected" : ""}>${escapar(nomeOpcao(x))}</option>`).join("");
+    const linha = () => `<tr>
+        <td><input type="text" class="form-control form-control-sm ind-nome" maxlength="100" placeholder="Nome"></td>
+        <td><input type="email" class="form-control form-control-sm ind-email" maxlength="100" placeholder="E-mail"></td>
+        <td><input type="text" class="form-control form-control-sm ind-telefone" maxlength="20" placeholder="(00) 00000-0000"></td>
+        <td><input type="text" class="form-control form-control-sm ind-obs" maxlength="500" placeholder="Observação"></td>
+        <td class="text-right"><button type="button" class="btn btn-sm btn-outline-danger ind-remover" title="Remover"><i class="fas fa-times"></i></button></td></tr>`;
+    $m.find(".modal-body").html(`
+        <form id="ind_form" novalidate onsubmit="return false">
+            <div class="form-row">
+                <div class="form-group col-12 col-md-4">
+                    <label for="ind_evento" class="obrigatorio">Evento</label>
+                    <select class="form-control" id="ind_evento">${opcao(o.eventos || [], p.evento, "Selecione")}</select>
+                </div>
+                <div class="form-group col-12 col-md-4">
+                    <label for="ind_estrategia" class="obrigatorio">Estratégia</label>
+                    <select class="form-control" id="ind_estrategia">${opcao(o.estrategias || [], p.estrategia || l.estrategia, "Selecione")}</select>
+                </div>
+                <div class="form-group col-12 col-md-4">
+                    <label for="ind_fase" class="obrigatorio">Fase</label>
+                    <select class="form-control" id="ind_fase"></select>
+                </div>
+            </div>
+            <p class="ajuda mb-2">Cada pessoa vira um lead novo indicado por <b>${escapar(textoValido(l.nome))}</b>, com você como operador e captador. Informe o nome e o e-mail ou o telefone (com DDD; sem DDD vale o DDD padrão da importação da empresa).</p>
+            <div class="table-responsive"><table class="table table-sm tabela-itens mb-2" id="ind_tabela">
+                <thead><tr><th class="obrigatorio">Nome</th><th>E-mail</th><th>Telefone</th><th>Observação</th><th></th></tr></thead>
+                <tbody>${linha()}</tbody>
+            </table></div>
+            <button type="button" class="btn btn-sm btn-outline-primary" id="ind_mais"><i class="fas fa-plus mr-1"></i>Mais uma indicação</button>
+        </form>`);
+    const fases = () => {
+        const e = (o.estrategias || []).find((x) => Number(codigoOpcao(x)) === Number($m.find("#ind_estrategia").val()));
+        const lista = e ? e.fases || [] : [];
+        const $f = $m.find("#ind_fase").empty();
+        if (!lista.length) $f.append(new Option(e ? "A estratégia não tem fases" : "Escolha a estratégia", ""));
+        lista.forEach((f, i) => $f.append(new Option(`${i + 1}. ${f.descricao}`, codigoFase(f))));
+        $f.val(lista.some((f) => codigoFase(f) === Number(p.fase_vendedor)) ? String(p.fase_vendedor) : lista.length ? String(codigoFase(lista[0])) : "");
+    };
+    fases();
+    $m.on("change", "#ind_estrategia", fases);
+    $m.find(".modal-footer").html(`
+        <button type="button" class="btn btn-light border" data-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="ind_gravar"><i class="fas fa-check mr-1"></i>Cadastrar indicações</button>`);
+    setTimeout(() => $m.find(".ind-nome").first().trigger("focus"), 400);
+    $m.on("click", "#ind_mais", () => { $m.find("#ind_tabela tbody").append(linha()); $m.find(".ind-nome").last().trigger("focus"); });
+    $m.on("click", ".ind-remover", function () {
+        if ($m.find("#ind_tabela tbody tr").length > 1) $(this).closest("tr").remove();
+        else $(this).closest("tr").find("input").val("");
+    });
+    $m.on("click", "#ind_gravar", async () => {
+        $m.find(".is-invalid").removeClass("is-invalid");
+        const pendentes = [];
+        const lista = [];
+        $m.find("#ind_tabela tbody tr").each(function (i) {
+            const $t = $(this);
+            const x = { nome: $t.find(".ind-nome").val().trim(), email: $t.find(".ind-email").val().trim(), telefone: $t.find(".ind-telefone").val().trim(), observacao: $t.find(".ind-obs").val().trim() };
+            if (!x.nome && !x.email && !x.telefone && !x.observacao) return;
+            if (!x.nome) { pendentes.push(`Indicação ${i + 1}: nome`); $t.find(".ind-nome").addClass("is-invalid"); }
+            if (!x.email && !x.telefone) { pendentes.push(`Indicação ${i + 1}: e-mail ou telefone`); $t.find(".ind-email, .ind-telefone").addClass("is-invalid"); }
+            lista.push(x);
+        });
+        ["evento", "estrategia", "fase"].forEach((c) => { if (!$m.find(`#ind_${c}`).val()) { pendentes.unshift({ evento: "Evento", estrategia: "Estratégia", fase: "Fase" }[c]); $m.find(`#ind_${c}`).addClass("is-invalid"); } });
+        if (!lista.length) pendentes.push("Ao menos uma indicação");
+        if (pendentes.length) {
+            Swal.fire({ icon: "warning", title: "Revise os campos", html: `<ul class="text-left mb-0">${pendentes.map((x) => `<li>${escapar(x)}</li>`).join("")}</ul>` })
+                .then(() => $m.find(".is-invalid").first().trigger("focus"));
+            return;
+        }
+        const $b = $m.find("#ind_gravar").prop("disabled", true);
+        const r = await api_requisicao("POST", `/crm_lead/${encodeURIComponent(l.codigo)}/indicacoes`, {
+            evento: Number($m.find("#ind_evento").val()), estrategia: Number($m.find("#ind_estrategia").val()), fase: Number($m.find("#ind_fase").val()), indicacoes: lista,
+        });
+        $b.prop("disabled", false);
+        if (!r.ok) return avisarErroApi(r, "Não foi possível cadastrar as indicações");
+        $m.modal("hide");
+        const criados = (r.dados && r.dados.criados) || [];
+        const duplicados = criados.filter((c) => c.duplicado_de).length;
+        toastr["success"](`${criados.length} indicação(ões) cadastrada(s)${duplicados ? `; ${duplicados} marcada(s) como possível duplicado` : ""}.`);
+        aoMudar(l.codigo);
+    });
+}
+
 const ACOES = {
     notas,
+    indicacoes,
     "nova-nota": (l) => novaNota(l),
     "mudar-fase": mudarFase,
     "agendar-retorno": agendarRetorno,

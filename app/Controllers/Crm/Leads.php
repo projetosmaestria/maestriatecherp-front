@@ -4,6 +4,7 @@ namespace App\Controllers\Crm;
 
 use App\Controllers\BaseController;
 use App\Libraries\Exportacao;
+use App\Libraries\LeitorPlanilha;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
@@ -13,7 +14,8 @@ use CodeIgniter\Exceptions\PageNotFoundException;
  *
  * Permissões: .01 Visualizar, .02 Inserir, .03 Alterar (também notas, fase e tarefas), .04 Excluir, .07 Converter para
  * cliente, .11 Ver leads de outros colaboradores e .12 Ver vencidos (aplicadas pela API), .13 Atribuir vendedores
- * (vendedor e operador/captador), .16 Data de retorno, .17 Relatórios (exportação; função criada pelo SAX Web).
+ * (vendedor e operador/captador), .10 Importar Leads e .14 Importar Leads por Arquivo (as duas para a importação),
+ * .16 Data de retorno, .17 Relatórios (exportação; função criada pelo SAX Web). Importação e indicações: etapa 4b.
  */
 class Leads extends BaseController
 {
@@ -111,6 +113,61 @@ class Leads extends BaseController
         $this->scripts_m[] = '/dist/js/crm/leads/view.js';
         $this->context['id'] = (int) $id;
         return $this->tela('crm/leads/form');
+    }
+
+    /** Primeira das permissões da importação que falta (191.10 Importar Leads, 191.14 Importar Leads por Arquivo) ou null. */
+    public static function faltaImportar(): ?string
+    {
+        foreach (['191.10', '191.14'] as $codigo) {
+            if (!has_permission($codigo)) {
+                return $codigo;
+            }
+        }
+        return null;
+    }
+
+    /** Importação de leads por planilha (191.10 + 191.14). */
+    public function importar()
+    {
+        if ($falta = self::faltaImportar()) {
+            return $this->semPermissao(substr($falta, 4));
+        }
+        $this->scripts_m[] = '/dist/js/crm/leads/importar.js';
+        $this->context['pagetitle'] = 'Importar leads';
+        return $this->tela('crm/leads/importar');
+    }
+
+    /**
+     * POST crm/leads/importar/ler — lê a planilha (XLSX, XLS ou CSV, até 10 MB) e devolve o cabeçalho e as linhas; a
+     * API confere e grava (POST /crm_lead/importacao/previa e /crm_lead/importacao).
+     */
+    public function lerPlanilha()
+    {
+        if ($falta = self::faltaImportar()) {
+            return $this->response->setStatusCode(403)->setJSON(['message' => aviso_permissao($falta)]);
+        }
+        $lida = (new LeitorPlanilha())->ler($this->request->getFile('arquivo'), 40, 20000);
+        if (isset($lida['erro'])) {
+            return $this->response->setStatusCode(422)->setJSON(['message' => $lida['erro']]);
+        }
+        // Tira as colunas vazias do fim (o leitor lê um número fixo de colunas)
+        $usadas = 0;
+        foreach ($lida['cabecalho'] as $i => $titulo) {
+            if ($titulo !== '') {
+                $usadas = $i + 1;
+            }
+        }
+        foreach ($lida['linhas'] as $linha) {
+            for ($i = count($linha) - 1; $i >= $usadas; $i--) {
+                if ($linha[$i] !== null && $linha[$i] !== '') {
+                    $usadas = $i + 1;
+                    break;
+                }
+            }
+        }
+        $lida['cabecalho'] = array_slice($lida['cabecalho'], 0, $usadas);
+        $lida['linhas'] = array_map(fn ($l) => array_map(fn ($v) => $v === null ? '' : (is_float($v) && floor($v) == $v ? number_format($v, 0, '', '') : (string) $v), array_slice($l, 0, $usadas)), $lida['linhas']);
+        return $this->response->setJSON($lida);
     }
 
     /**

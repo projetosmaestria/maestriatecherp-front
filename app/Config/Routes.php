@@ -1375,6 +1375,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('leads/edit/(:num)', 'Leads::edit/$1');
         $routes->get('leads/view/(:num)', 'Leads::view/$1');
         $routes->get('leads/exportar/(:alpha)', 'Leads::exportar/$1');
+        $routes->get('leads/importar', 'Leads::importar');
+        $routes->post('leads/importar/ler', 'Leads::lerPlanilha');
         // Status de oportunidades 1049 (Configurações)
         $routes->get('status_oportunidades', 'StatusOportunidades::index');
         $routes->get('status_oportunidades/create', 'StatusOportunidades::create');

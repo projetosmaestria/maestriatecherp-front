@@ -22,6 +22,9 @@
                         <a <?= bloqueio_permissao('191.17') ?> class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
                     </div>
                 </div>
+                <a <?= bloqueio_permissao(\App\Controllers\Crm\Leads::faltaImportar() ?? '191.14') ?> href="<?= base_url('crm/leads/importar') ?>" class="btn btn-outline-secondary">
+                    <i class="fas fa-file-import mr-1"></i> Importar
+                </a>
                 <a <?= bloqueio_permissao('191.02') ?> href="<?= base_url('crm/leads/create') ?>" class="btn btn-primary">
                     <i class="fas fa-plus mr-1"></i> Novo lead
                 </a>
@@ -31,7 +34,7 @@
 </div>
 
 <div class="content tela" <?= bloqueio_permissao('191.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('191.13', 'data-aviso-atribuir') ?>
-    <?= bloqueio_permissao('191.16', 'data-aviso-retorno') ?> <?= bloqueio_permissao('191.07', 'data-aviso-converter') ?>
+    <?= bloqueio_permissao('191.16', 'data-aviso-retorno') ?> <?= bloqueio_permissao('191.07', 'data-aviso-converter') ?> <?= bloqueio_permissao('191.02', 'data-aviso-incluir') ?>
     <?= bloqueio_permissao('191.03', 'data-aviso-tarefa') ?>
     data-pode-excluir="<?= $permissoes['pode_excluir'] ? 1 : 0 ?>" data-pode-atribuir="<?= $permissoes['pode_atribuir'] ? 1 : 0 ?>">
     <div class="container-fluid">

@@ -32,7 +32,7 @@ $busca = function (string $campo, string $rotulo, string $placeholder, bool $obr
 </div>
 
 <div class="content tela" <?= bloqueio_permissao('191.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('191.13', 'data-aviso-atribuir') ?>
-    <?= bloqueio_permissao('191.16', 'data-aviso-retorno') ?> <?= bloqueio_permissao('191.07', 'data-aviso-converter') ?>
+    <?= bloqueio_permissao('191.16', 'data-aviso-retorno') ?> <?= bloqueio_permissao('191.07', 'data-aviso-converter') ?> <?= bloqueio_permissao('191.02', 'data-aviso-incluir') ?>
     <?= bloqueio_permissao('191.03', 'data-aviso-tarefa') ?>
     data-modo="<?= esc($method, 'attr') ?>">
     <div class="container-fluid">
