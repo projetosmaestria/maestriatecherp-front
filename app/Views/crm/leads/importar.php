@@ -90,7 +90,11 @@ $busca = function (string $campo, string $rotulo, string $placeholder, string $a
                         <div class="col-12 col-md-6 col-lg-4">
                             <div class="form-group">
                                 <label for="probabilidade">Probabilidade</label>
-                                <select id="probabilidade" class="form-control" data-segmentos></select>
+                                <select id="probabilidade" class="form-control" data-segmentos>
+                                    <option value="FRIA">Fria</option>
+                                    <option value="MEDIA">Média</option>
+                                    <option value="QUENTE">Quente</option>
+                                </select>
                             </div>
                         </div>
                         <div class="col-12 col-md-6 col-lg-4">

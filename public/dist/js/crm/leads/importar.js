@@ -41,10 +41,7 @@ function preencherListas() {
     (opcoes.estrategias || []).forEach((e) => $es.append(new Option(e.descricao, e.codigo)));
     const $s = $("#situacao").empty().append(new Option("Sem situação", ""));
     (opcoes.situacoes || []).forEach((s) => $s.append(new Option(s.descricao, s.codigo)));
-    const $p = $("#probabilidade").empty();
-    (opcoes.probabilidades || []).forEach((p) => $p.append(new Option(p.texto, p.valor)));
-    $p.val("FRIA");
-    if (window.iniciarSegmentos) window.iniciarSegmentos($p.parent());
+    $("#probabilidade").val("FRIA").trigger("change");
     const pd = opcoes.padroes || {};
     if (pd.estrategia) $es.val(String(pd.estrategia));
     preencherFases(pd.fase_vendedor);
@@ -169,7 +166,7 @@ function desenharPrevia() {
         + chip(t.erro, "com erro", "danger") + chip(t.com_avisos, "com aviso (o campo com problema não é importado)", "light")
         + (previa.na_hora ? "" : `<div class="mt-1"><i class="fas fa-bell mr-1"></i>São mais de ${numero(padroes.limite_na_hora)} linhas: a gravação vai para segundo plano e o sino avisa quando terminar.</div>`));
     $("#previa_filtro").removeClass("d-none");
-    if (window.iniciarSegmentos) window.iniciarSegmentos($("#previa_filtro").parent());
+    if (window.iniciarSegmentos) window.iniciarSegmentos($("#previa_filtro").parent()[0]);
     filtrarPrevia();
 }
 
