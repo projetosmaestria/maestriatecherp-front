@@ -2329,6 +2329,7 @@
 				"\App\Controllers\Crm\Midias",
 				"\App\Controllers\Crm\Campanhas",
 				"\App\Controllers\Crm\Eventos",
+				"\App\Controllers\Crm\Estrategias",
 			]); ?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
@@ -2361,6 +2362,32 @@
 						<a <?= bloqueio_permissao('195.01') ?> href="<?= base_url('crm/eventos') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Eventos") ? 'active' : '' ?>">
 							<i class="fas fa-calendar-check nav-icon"></i>
 							<p>Eventos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('194.01') ?> href="<?= base_url('crm/estrategias') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Estrategias") ? 'active' : '' ?>">
+							<i class="fas fa-route nav-icon"></i>
+							<p>Estratégias</p>
+						</a>
+					</li>
+				</ul>
+			</li>
+
+			<!-- Configurações do CRM -->
+			<?php $menu_open = in_array($controller, ["\App\Controllers\Crm\StatusOportunidades"]); ?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-cogs"></i>
+					<p>
+						Configurações
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('1049.01') ?> href="<?= base_url('crm/status_oportunidades') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\StatusOportunidades") ? 'active' : '' ?>">
+							<i class="fas fa-tags nav-icon"></i>
+							<p>Status de oportunidades</p>
 						</a>
 					</li>
 				</ul>

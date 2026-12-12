@@ -652,6 +652,22 @@ if (!function_exists('permissoes_grupos')) {
             '195' => $cadastroCrm('195 - Lista de Eventos', 'eventos do CRM'),
             '196' => $cadastroCrm('196 - Lista de Campanhas', 'campanhas do CRM'),
             '197' => $cadastroCrm('197 - Lista de Mídias', 'mídias do CRM'),
+            // CRM e BI > Cadastros > Estratégias: a .05 do desktop é "Inativar"
+            '194' => array_replace_recursive($cadastroCrm('194 - Lista de Estratégias', 'estratégias do CRM'), [
+                'funcoes' => ['05' => ['ativar ou inativar estratégias do CRM', 'Inativar']],
+            ]),
+            // CRM e BI > Configurações > Status de oportunidades (código do SAX Web; no desktop a tela não tinha permissão)
+            '1049' => [
+                'caminho' => 'Aba CRM &gt; Cadastro &gt; 1049 - Status de oportunidades',
+                'objeto' => 'status de oportunidades',
+                'funcoes' => [
+                    '01' => ['consultar os status de oportunidades', 'Consultar'],
+                    '02' => ['cadastrar status de oportunidades', 'Novo'],
+                    '03' => ['alterar status de oportunidades', 'Alterar'],
+                    '04' => ['excluir status de oportunidades', 'Excluir'],
+                    '05' => ['exportar os status de oportunidades', 'Relatórios'],
+                ],
+            ],
             // A 488 só tem "Acessar": libera ver e gravar a matriz, como no desktop
             '488' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 488 - Parâmetros de Status de Ordem de Serviço',

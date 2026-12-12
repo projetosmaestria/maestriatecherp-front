@@ -1355,6 +1355,18 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('eventos/edit/(:num)', 'Eventos::edit/$1');
         $routes->get('eventos/view/(:num)', 'Eventos::view/$1');
         $routes->get('eventos/exportar/(:alpha)', 'Eventos::exportar/$1');
+        // Estratégias 194 (Cadastros)
+        $routes->get('estrategias', 'Estrategias::index');
+        $routes->get('estrategias/create', 'Estrategias::create');
+        $routes->get('estrategias/edit/(:num)', 'Estrategias::edit/$1');
+        $routes->get('estrategias/view/(:num)', 'Estrategias::view/$1');
+        $routes->get('estrategias/exportar/(:alpha)', 'Estrategias::exportar/$1');
+        // Status de oportunidades 1049 (Configurações)
+        $routes->get('status_oportunidades', 'StatusOportunidades::index');
+        $routes->get('status_oportunidades/create', 'StatusOportunidades::create');
+        $routes->get('status_oportunidades/edit/(:num)', 'StatusOportunidades::edit/$1');
+        $routes->get('status_oportunidades/view/(:num)', 'StatusOportunidades::view/$1');
+        $routes->get('status_oportunidades/exportar/(:alpha)', 'StatusOportunidades::exportar/$1');
         $routes->get('sales_dashboard', 'Sales_dashboard::index');
         $routes->get('sellers_dashboard', 'Sellers_dashboard::index');
         $routes->get('profitability', 'Profitability::index');

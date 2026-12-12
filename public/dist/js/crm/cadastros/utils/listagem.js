@@ -3,7 +3,7 @@ import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
 import { formatarValor, prioridadeColuna } from "../../../helpers/colunas_grid.js";
 import { botaoMaisAcoes } from "../../../helpers/acoes_registro.js";
-import { config, base, escapar, seloVigencia, periodo } from "./config.js";
+import { config, base, escapar, seloVigencia, periodo, amostraCor } from "./config.js";
 import { menuAcoes } from "./acoes.js";
 
 function quantidade(qtd) {
@@ -18,7 +18,7 @@ function colunaAcoes(r) {
         <div class="btn-group">
             <a href="${base()}/${rota}/view/${r.codigo}" class="btn btn-sm btn-light border">Ver</a>
             <a ${linkPermitido(`${base()}/${rota}/edit/${r.codigo}`, "alterar")} class="btn btn-sm btn-light border" title="Editar"><i class="fas fa-pen"></i></a>
-            ${botaoMaisAcoes(menuAcoes(r))}
+            ${config().semAcoes ? "" : botaoMaisAcoes(menuAcoes(r))}
         </div>`;
 }
 
@@ -35,6 +35,16 @@ const DESENHOS = {
     contagem: (r, c) => quantidade(r[c.dado]),
     origem: (r) => (Number(r.saxweb_id) ? '<span class="badge badge-light border">Integração antiga</span>' : '<span class="grid-subtitulo">—</span>'),
     texto: (r, c) => (r[c.dado] ? escapar(r[c.dado]) : '<span class="grid-subtitulo">—</span>'),
+    // Estratégias: fases em ordem, como etiquetas numeradas
+    fases: (r) => {
+        const lista = String(r.fases_texto || "").split(" › ").filter(Boolean);
+        if (!lista.length) return '<span class="badge badge-warning">Sem fases</span>';
+        return `<div class="d-flex flex-wrap" style="gap:.25rem">${lista.map((f, i) => `<span class="badge badge-light border font-weight-normal">${i + 1}. ${escapar(f)}</span>`).join("")}</div>`;
+    },
+    // Status de oportunidades: amostra da cor e se o status encerra a oportunidade
+    cor: (r) => amostraCor(r.cor_hex, `Cor ${r.cor_hex}`),
+    encerrado: (r) => (r.encerrado === "S" ? '<span class="badge badge-secondary">Encerra a oportunidade</span>' : '<span class="badge badge-success">Aberta</span>'),
+    sn: (r, c) => (r[c.dado] === "S" ? '<span class="badge badge-info">Sim</span>' : '<span class="grid-subtitulo">—</span>'),
 };
 const PRIORIDADE = { descricao: 1 };
 const DIREITA = new Set(["moeda", "quantidade", "contagem", "numero"]);
@@ -67,8 +77,8 @@ export function criarListagem({ getFiltros, aoCarregar, colunas }) {
     const ordenacao = {};
     colunas.forEach((c, i) => { if (c.ordem) ordenacao[i + 1] = c.ordem; });
     const ultima = colunas.length + 1;
-    // Ordem inicial: mídias pela descrição; campanhas e eventos pelo início, mais recentes primeiro
-    const inicial = cfg.tipo === "midia" ? ["descricao", "asc"] : ["data_inicial", "desc"];
+    // Ordem inicial: mídias pela descrição; campanhas e eventos pelo início, mais recentes primeiro; as demais na config
+    const inicial = cfg.ordemInicial || (cfg.tipo === "midia" ? ["descricao", "asc"] : ["data_inicial", "desc"]);
     const indice = colunas.findIndex((c) => c.ordem === inicial[0]);
     const order = indice >= 0 ? [[indice + 1, inicial[1]]] : [];
     let carregados = {};
