@@ -51,15 +51,15 @@
                         <input type="number" id="filtro_exercicio" class="form-control" min="1901" max="2099" step="1" inputmode="numeric">
                     </div>
                     <div class="form-group filtro-largo">
-                        <label for="filtro_filiais">Empresas</label>
-                        <select id="filtro_filiais" class="form-control" multiple data-placeholder="Todas as liberadas para você"></select>
-                    </div>
-                    <div class="form-group filtro-largo">
                         <label for="filtro_texto">Buscar conta</label>
                         <div class="campo-busca-icone">
                             <i class="fas fa-search" aria-hidden="true"></i>
                             <input type="search" id="filtro_texto" class="form-control" autocomplete="off" placeholder="Bloco, código contábil, reduzido ou nome" title="Mostra os blocos e as contas encontradas; os totais e as diferenças continuam sendo os do resumo inteiro">
                         </div>
+                    </div>
+                    <div class="form-group filtro-largo">
+                        <label for="filtro_filiais">Empresas</label>
+                        <select id="filtro_filiais" class="form-control" multiple data-placeholder="Todas as liberadas para você"></select>
                     </div>
                     <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
                     <div class="form-group filtro-botoes">
