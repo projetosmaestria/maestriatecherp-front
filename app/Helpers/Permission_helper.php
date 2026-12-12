@@ -1307,6 +1307,13 @@ if (!function_exists('permissoes_grupos')) {
                 'objeto' => 'o relatório de resumo de faturamentos',
                 'funcoes' => ['01' => ['ver o resumo de faturamentos', 'Acessar']],
             ],
+            // Relatório de recebimentos (desktop FINANCEIRO/forms_relatorio/u_relRecebimentos.pas): o desktop só tem
+            // "Visualizar", que abre, consulta e exporta
+            '375' => [
+                'caminho' => 'Aba Financeiro &gt; Relatório Gerencial &gt; 375 - Relatório de recebimentos',
+                'objeto' => 'o relatório de recebimentos',
+                'funcoes' => ['01' => ['ver o relatório de recebimentos', 'Visualizar']],
+            ],
             // Necessidade de compra (desktop VENDAS/NecCompra.pas): .01 abre, consulta, exporta e é exigida pelas ações em
             // lote (que conferem também a permissão da tela de destino); .02 libera a transferência entre setores
             '060' => [

@@ -2132,6 +2132,26 @@
 				</ul>
 			</li>
 
+			<!-- Relatórios gerenciais (Financeiro > Relatório Gerencial do desktop) -->
+			<?php $menu_open = in_array($controller, ["\App\Controllers\Financial\Receipts_report"]); ?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-chart-bar"></i>
+					<p>
+						Relatórios gerenciais
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('375.01') ?> href="<?= base_url('financial/receipts_report') ?>" class="nav-link <?= $controller == "\App\Controllers\Financial\Receipts_report" ? 'active' : '' ?>">
+							<i class="fas fa-file-invoice-dollar nav-icon"></i>
+							<p>Relatório de recebimentos</p>
+						</a>
+					</li>
+				</ul>
+			</li>
+
 			<!-- Utilitários (Financeiro > Utilitários do desktop) -->
 			<?php
 			$utilitarios = [
