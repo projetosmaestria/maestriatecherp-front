@@ -25,6 +25,7 @@ let alterado = false;
 let opcoes = null;
 let itens = null;
 let registro = null;
+let leadOrigem = null; // oportunidade criada a partir do lead (crm/oportunidades/create?lead=N)
 const hoje = () => { const d = new Date(); const p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
 const id = () => $("#id").val();
 
@@ -110,7 +111,48 @@ function preencher(r) {
         $("#grupo_termino_efetivo").removeClass("d-none");
     }
     $("#selo_situacao").html(seloSituacao(r));
+    mostrarLeadOrigem(r.lead_origem);
     itens.carregar(r);
+}
+
+/** "Originada do lead nº X" com o link para o lead (GET devolve lead_origem { id, nome }). */
+function mostrarLeadOrigem(lead, nova = false) {
+    const codigo = lead && (lead.id || lead.codigo);
+    if (!codigo) return;
+    const nome = String(lead.nome || "").trim();
+    $("#aviso_lead").removeClass("d-none").html(`<i class="fas fa-user-plus mr-1"></i>${nova ? "Oportunidade a partir do" : "Originada do"} <a href="${window.base_url}/crm/leads/view/${encodeURIComponent(codigo)}">lead nº ${escapar(codigo)}</a>${nome ? ` – ${escapar(nome)}` : ""}.${nova ? " Ao salvar, as tarefas abertas do lead passam para a oportunidade." : ""}`);
+}
+
+/**
+ * Nova oportunidade a partir do lead convertido (Converter em cliente e oportunidade dos Leads, 191.07): cliente do
+ * lead, evento, estratégia e o vendedor do lead como responsável; ao gravar manda lead_origem.
+ */
+async function preencherDoLead(codigo) {
+    const r = await api_requisicao("GET", `/crm_lead/${encodeURIComponent(codigo)}`);
+    if (!r.ok || !r.dados) return avisarErroApi(r, "Não foi possível carregar o lead");
+    const l = r.dados;
+    const cliente = l.cliente && (l.cliente.id || l.cliente.codigo);
+    if (!cliente) {
+        Swal.fire({ icon: "warning", title: "Lead ainda não convertido", text: "Converta o lead em cliente (Mais ações > Converter em cliente e oportunidade) antes de criar a oportunidade." });
+        return null;
+    }
+    leadOrigem = Number(l.codigo);
+    mostrarLeadOrigem({ id: l.codigo, nome: l.nome }, true);
+    definir("cliente", cliente, textoCliente({ codigo: cliente, nome: l.cliente.nome, apelido: l.cliente.apelido }));
+    if (l.estrategia && opcoes.estrategias.some((e) => e.codigo === Number(l.estrategia) && e.ativo === "S")) {
+        $("#estrategia").val(String(l.estrategia));
+        preencherFases();
+    }
+    if (l.evento && $(`#evento option[value="${Number(l.evento)}"]`).length) $("#evento").val(String(Number(l.evento)));
+    else eventoPadrao();
+    if (!$("#descricao").val().trim() && l.observacao) $("#descricao").val(String(l.observacao).trim());
+    // Vendedor do lead como responsável (diferente do colaborador; com a 190.09, a API confere)
+    const vendedor = Number(l.vendedor) || 0;
+    if (vendedor && vendedor !== Number($("#colaborador").val())) {
+        if (!avisoPermissao("responsavel")) definir("responsavel", vendedor, `${vendedor} - ${l.vendedor_nome || ""}`);
+        else toastr["info"]("O vendedor do lead não foi colocado como responsável: escolher o responsável exige a permissão Alterar Responsável (190.09).");
+    }
+    return null;
 }
 
 /** Parâmetro "Permitir alterar a oportunidade depois do pedido" = Não: só a fase (e as notas) podem mudar. */
@@ -176,6 +218,7 @@ function coletar() {
         data_inicio: $("#data_inicio").val(),
         data_termino: $("#data_termino").val(),
         ...itens.coletar(),
+        ...(leadOrigem && !registro ? { lead_origem: leadOrigem } : {}),
     };
 }
 
@@ -345,6 +388,8 @@ export function iniciarFormulario(modo) {
             // Só uma estratégia ativa: já vem escolhida
             const ativas = opcoes.estrategias.filter((e) => e.ativo === "S");
             if (ativas.length === 1) { $("#estrategia").val(String(ativas[0].codigo)); preencherFases(); eventoPadrao(); }
+            const lead = Number(new URLSearchParams(location.search).get("lead")) || 0;
+            if (lead) await preencherDoLead(lead);
         }
         if (leitura) return;
 

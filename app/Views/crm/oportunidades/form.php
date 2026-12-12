@@ -36,6 +36,7 @@ $busca = function (string $campo, string $rotulo, string $placeholder, bool $obr
     data-modo="<?= esc($method, 'attr') ?>">
     <div class="container-fluid">
         <div id="aviso_bloqueio" class="alert alert-warning d-none" role="alert"></div>
+        <div id="aviso_lead" class="alert alert-info d-none" role="status"></div>
         <form id="form-oportunidade" novalidate onsubmit="return false">
             <?php if ($method == 'view' || $method == 'edit'): ?>
                 <input type="hidden" name="id" id="id" value="<?= esc($id) ?>">
