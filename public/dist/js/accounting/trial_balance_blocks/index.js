@@ -228,6 +228,8 @@ $(async function () {
         if (atual && atual.id === id) return;
         if (!(await podeSair())) return;
         mostrarForm(blocos.find((b) => b.id === id));
+        // Em telas estreitas o formulário fica abaixo da lista
+        if (window.matchMedia("(max-width: 991.98px)").matches) document.getElementById("form-bloco").scrollIntoView({ behavior: "smooth", block: "start" });
     });
     $("#btnAdicionarConta").on("click", adicionarConta);
     $("#lista_contas").on("click", ".btn-remover-conta", function () {

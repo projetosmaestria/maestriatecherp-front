@@ -113,16 +113,19 @@ function mostrarCabecalho(d) {
 }
 
 function celulaDescricao(l) {
+    // No celular, largura limitada (o texto quebra a linha): o DataTables responsivo mede a largura natural da célula
+    // e, com o nome inteiro numa linha, esconderia a coluna do total
+    const estreita = window.matchMedia("(max-width: 575.98px)").matches;
+    const caixa = (recuo, html) => `<div style="white-space: normal; padding-left: ${recuo}px${estreita ? "; max-width: 12rem" : ""}">${html}</div>`;
     if (l.tipo === "bloco") {
         const op = { "+": "soma", "-": "subtrai", N: "não entra" }[l.operacao] || "";
-        return `<div class="grid-titulo">${escapar(l.nome)} <span class="badge badge-light border font-weight-normal" title="${escapar(l.operacao_texto)}">${l.operacao === "N" ? "" : escapar(l.operacao)} ${op}</span></div>`;
+        return caixa(0, `<div class="grid-titulo">${escapar(l.nome)} <span class="badge badge-light border font-weight-normal" title="${escapar(l.operacao_texto)}">${l.operacao === "N" ? "" : escapar(l.operacao)} ${op}</span></div>`);
     }
-    if (l.tipo === "diferenca") return `<div class="font-weight-bold"><i class="fas fa-equals text-muted mr-1"></i>${escapar(l.nome)}</div>`;
-    const estreita = window.matchMedia("(max-width: 575.98px)").matches;
+    if (l.tipo === "diferenca") return caixa(0, `<div class="font-weight-bold"><i class="fas fa-equals text-muted mr-1"></i>${escapar(l.nome)}</div>`);
     const sintetica = l.sintetica ? ` <span class="badge badge-secondary font-weight-normal" title="Soma ${numero(l.analiticas)} conta(s) analítica(s) abaixo dela no plano">sintética</span>` : "";
     const inativa = l.ativa ? "" : ' <span class="badge badge-light border">inativa</span>';
-    return `<div style="padding-left: ${estreita ? 8 : 18}px${estreita ? "; max-width: 11rem" : ""}"><div${l.sintetica ? ' class="font-weight-bold"' : ""}>${escapar(l.nome)}${sintetica}${inativa}</div>
-        <div class="grid-subtitulo">${escapar(l.cod_contabil)} · reduzido ${escapar(l.conta)}</div></div>`;
+    return caixa(estreita ? 8 : 18, `<div${l.sintetica ? ' class="font-weight-bold"' : ""}>${escapar(l.nome)}${sintetica}${inativa}</div>
+        <div class="grid-subtitulo">${escapar(l.cod_contabil)} · reduzido ${escapar(l.conta)}</div>`);
 }
 
 function criarGrid(d) {
