@@ -1369,6 +1369,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('oportunidades/edit/(:num)', 'Oportunidades::edit/$1');
         $routes->get('oportunidades/view/(:num)', 'Oportunidades::view/$1');
         $routes->get('oportunidades/exportar/(:alpha)', 'Oportunidades::exportar/$1');
+        // Leads 191 (Aba CRM > Cadastro > CRM Lista de Leads do desktop)
+        $routes->get('leads', 'Leads::index');
+        $routes->get('leads/create', 'Leads::create');
+        $routes->get('leads/edit/(:num)', 'Leads::edit/$1');
+        $routes->get('leads/view/(:num)', 'Leads::view/$1');
+        $routes->get('leads/exportar/(:alpha)', 'Leads::exportar/$1');
         // Status de oportunidades 1049 (Configurações)
         $routes->get('status_oportunidades', 'StatusOportunidades::index');
         $routes->get('status_oportunidades/create', 'StatusOportunidades::create');

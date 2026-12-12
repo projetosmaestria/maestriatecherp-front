@@ -101,6 +101,7 @@ const ROTAS = [
   { rota: 'crm/campanhas', modulo: 6, nome: 'Campanhas' },
   { rota: 'crm/eventos', modulo: 6, nome: 'Eventos' },
   { rota: 'crm/estrategias', modulo: 6, nome: 'Estratégias' },
+  { rota: 'crm/leads', modulo: 6, nome: 'Leads do CRM' },
   { rota: 'crm/oportunidades', modulo: 6, nome: 'Oportunidades do CRM' },
   { rota: 'crm/oportunidades/funil', modulo: 6, nome: 'Funil de vendas do CRM' },
   { rota: 'crm/status_oportunidades', modulo: 6, nome: 'Status de oportunidades' },

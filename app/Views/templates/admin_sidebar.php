@@ -2323,8 +2323,14 @@
 				</ul>
 			</li>
 
-			<!-- Oportunidades (190), Funil de vendas (190.07) e Minhas tarefas (tarefas de projeto e do CRM) -->
+			<!-- Leads (191), Oportunidades (190), Funil de vendas (190.07) e Minhas tarefas (tarefas de projeto e do CRM) -->
 			<?php $crm_funil = strpos(current_url(), '/crm/oportunidades/funil') !== false; ?>
+			<li class="nav-item">
+				<a <?= bloqueio_permissao('191.01') ?> href="<?= base_url('crm/leads') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Leads") ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-user-plus"></i>
+					<p>Leads</p>
+				</a>
+			</li>
 			<li class="nav-item">
 				<a <?= bloqueio_permissao('190.01') ?> href="<?= base_url('crm/oportunidades') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Oportunidades" && !$crm_funil) ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-handshake"></i>

@@ -696,6 +696,25 @@ if (!function_exists('permissoes_grupos')) {
                     '11' => ['gerar os relatórios e exportar as oportunidades', 'Relatórios'],
                 ],
             ],
+            // Leads do CRM: .05/.06/.08/.09/.10/.14/.15 sem uso na etapa 4a do SAX Web; .17 criada pelo SAX Web
+            '191' => [
+                'caminho' => 'Aba CRM &gt; Cadastro &gt; 191 - CRM Lista de Leads',
+                'objeto' => 'leads do CRM',
+                'funcoes' => [
+                    '01' => ['consultar os leads do CRM', 'Visualizar'],
+                    '02' => ['cadastrar leads', 'Inserir Novo Registro'],
+                    '03' => ['alterar leads (dados, notas, fase e tarefas)', 'Alterar Registro'],
+                    '04' => ['excluir leads', 'Excluir'],
+                    '07' => ['converter leads em clientes', 'Converter para Cliente'],
+                    '10' => ['importar leads', 'Importar Leads'],
+                    '11' => ['ver os leads de outros colaboradores', 'Visualizar Leads de outros colaboradores'],
+                    '12' => ['ver os leads vencidos', 'Visualizar Leads vencidos'],
+                    '13' => ['atribuir vendedores, operadores e captadores aos leads', 'Atribuir vendedores'],
+                    '14' => ['importar leads por arquivo', 'Importar Leads por Arquivo'],
+                    '16' => ['agendar o retorno dos leads', 'Cadastrar Data de Retorno de Leads'],
+                    '17' => ['gerar os relatórios e exportar os leads', 'Relatórios'],
+                ],
+            ],
             // A 488 só tem "Acessar": libera ver e gravar a matriz, como no desktop
             '488' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 488 - Parâmetros de Status de Ordem de Serviço',

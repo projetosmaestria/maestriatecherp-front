@@ -48,9 +48,9 @@ $numero = function (string $campo, string $rotulo, string $placeholder) use ($bl
     <?= bloqueio_permissao('1046.01', 'data-aviso-proprias') ?>
     <?= bloqueio_permissao('1046.04', 'data-aviso-custo') ?>>
     <div class="container-fluid">
-        <?php // Tarefa da oportunidade (CRM): data-oportunidade na inclusão; data-voltar leva de volta à oportunidade ao salvar ?>
+        <?php // Tarefa da oportunidade ou do lead (CRM): data-oportunidade / data-lead na inclusão; data-voltar leva de volta à oportunidade ao salvar ?>
         <form id="form-cadastro" novalidate onsubmit="return false" data-pai="<?= esc($pai ?? '') ?>" data-projeto="<?= esc($projeto ?? '') ?>"
-            data-oportunidade="<?= esc($oportunidade ?? '') ?>" data-voltar="<?= esc($voltar ?? '', 'attr') ?>">
+            data-oportunidade="<?= esc($oportunidade ?? '') ?>" data-lead="<?= esc($lead ?? '') ?>" data-voltar="<?= esc($voltar ?? '', 'attr') ?>">
             <?php if ($method == 'view' || $method == 'edit'): ?>
                 <input type="hidden" name="id" id="id" value="<?= esc($id) ?>">
                 <input type="hidden" id="versao">

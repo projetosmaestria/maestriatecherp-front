@@ -16,7 +16,7 @@ import {
  * tarefa-mãe, responsável, auxiliares, interessados e predecessoras usam a busca padrão; o texto do campo tem o mesmo
  * formato ao escolher e ao carregar ("código - nome"). A versão lida vai junto na gravação (409 se outra pessoa
  * gravou antes). A API confere tudo de novo (422 com a lista).
- * Tarefa da oportunidade do CRM (create?oportunidade=N, ou subtarefa de uma tarefa dela): o dono aparece no lugar do
+ * Tarefa da oportunidade ou do lead do CRM (create?oportunidade=N ou create?lead=N, ou subtarefa de uma tarefa dela): o dono aparece no lugar do
  * projeto, travado, e os blocos só de projeto (.so-projeto: tipo, projeto, atividade, portal, dependências e horas)
  * somem; ao salvar volta para a oportunidade quando veio de lá (data-voltar).
  */
@@ -183,7 +183,14 @@ function aplicarCrm(dono) {
     // Permissões da oportunidade (190.03, conferidas pela API em pode_alterar), não as da 1045
     const editar = $("#btnEditar");
     if (tarefa && tarefa.pode_alterar) editar.removeAttr("data-sem-permissao").attr("href", urlTarefa(tarefa.id, "edit"));
-    else if (tarefa) editar.attr({ href: "#", "data-sem-permissao": "Para alterar as tarefas da oportunidade, solicite a um supervisor a liberação de Alterar Registro (190.03) em CRM Lista de Oportunidades." });
+    else if (tarefa) {
+        editar.attr({
+            href: "#",
+            "data-sem-permissao": crm.tipo === "L"
+                ? "Para alterar as tarefas do lead, solicite a um supervisor a liberação de Alterar Registro (191.03) em CRM Lista de Leads."
+                : "Para alterar as tarefas da oportunidade, solicite a um supervisor a liberação de Alterar Registro (190.03) em CRM Lista de Oportunidades.",
+        });
+    }
     if (tarefa) {
         const sub = $("#btnNovaSubtarefa");
         if (tarefa.pode_alterar) sub.removeAttr("data-sem-permissao").attr("href", `${base()}/project/tasks/create?pai=${encodeURIComponent(tarefa.id)}${voltarPara() ? `&voltar=${encodeURIComponent(voltarPara())}` : ""}`);
@@ -523,7 +530,9 @@ async function carregar() {
             icon: "info",
             title: "Somente consulta",
             text: tarefa.crm_tipo
-                ? "Para alterar as tarefas da oportunidade é preciso poder alterar a oportunidade (190.03). A tarefa será aberta para consulta."
+                ? (tarefa.crm_tipo === "L"
+                    ? "Para alterar as tarefas do lead é preciso poder alterar o lead (191.03). A tarefa será aberta para consulta."
+                    : "Para alterar as tarefas da oportunidade é preciso poder alterar a oportunidade (190.03). A tarefa será aberta para consulta.")
                 : "Você só altera tarefas em que é o responsável, auxiliar ou quem criou, ou dos projetos de que é o responsável. A tarefa será aberta para consulta.",
         });
         location.href = urlTarefa(tarefa.id);
@@ -539,11 +548,13 @@ async function valoresIniciais() {
     const pai = Number($("#form-cadastro").data("pai")) || 0;
     const projeto = Number($("#form-cadastro").data("projeto")) || 0;
     const oportunidade = Number($("#form-cadastro").data("oportunidade")) || 0;
-    if (oportunidade && !pai) {
-        // Nova tarefa da oportunidade: o dono vem travado (resumo das tarefas da oportunidade, com 190.01)
-        const r = await api_requisicao("GET", `/projeto_tarefa/crm/O/${encodeURIComponent(oportunidade)}/resumo`);
+    const lead = Number($("#form-cadastro").data("lead")) || 0;
+    if ((oportunidade || lead) && !pai) {
+        // Nova tarefa da oportunidade ou do lead: o dono vem travado (resumo das tarefas do registro, com 190.01 / 191.01)
+        const [tipo, codigo, nome] = oportunidade ? ["O", oportunidade, "Oportunidade"] : ["L", lead, "Lead"];
+        const r = await api_requisicao("GET", `/projeto_tarefa/crm/${tipo}/${encodeURIComponent(codigo)}/resumo`);
         if (!r.ok || !r.dados || !r.dados.registro) {
-            await avisarErroApi(r.ok ? { status: 404, mensagem: "Oportunidade não encontrada." } : r, "Oportunidade não disponível");
+            await avisarErroApi(r.ok ? { status: 404, mensagem: `${nome} não encontrad${tipo === "O" ? "a" : "o"}.` } : r, `${nome} não disponível`);
             location.href = voltarPara() ? `${base()}/${voltarPara()}` : `${base()}/project/my_tasks`;
             return;
         }

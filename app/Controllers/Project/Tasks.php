@@ -33,6 +33,9 @@ class Tasks extends BaseController
     private const PERMISSAO_CRM_CONSULTAR = '190.01';
     private const PERMISSAO_CRM_ALTERAR = '190.03';
     private const PERMISSAO_CRM_RELATORIOS = '190.11';
+    // CRM e BI > Leads (191): tarefas dos leads
+    private const PERMISSAO_LEAD_CONSULTAR = '191.01';
+    private const PERMISSAO_LEAD_ALTERAR = '191.03';
     private const ORIGENS = ['P' => 'Projeto', 'O' => 'Oportunidade', 'L' => 'Lead'];
 
     private const ORDENACOES = [
@@ -93,7 +96,7 @@ class Tasks extends BaseController
     private function listagem(bool $minhas)
     {
         // Minhas tarefas também traz as tarefas das oportunidades (190.01)
-        if ($negado = $minhas ? $this->semAlgumaPermissao([self::PERMISSAO_CONSULTAR, self::PERMISSAO_CRM_CONSULTAR]) : $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
+        if ($negado = $minhas ? $this->semAlgumaPermissao([self::PERMISSAO_CONSULTAR, self::PERMISSAO_CRM_CONSULTAR, self::PERMISSAO_LEAD_CONSULTAR]) : $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
             return $negado;
         }
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
@@ -138,11 +141,14 @@ class Tasks extends BaseController
 
     public function create()
     {
-        // Tarefa da oportunidade (?oportunidade=N): 190.03; subtarefa (?pai=ID): a da tarefa-mãe (a API confere)
+        // Tarefa da oportunidade (?oportunidade=N): 190.03; do lead (?lead=N): 191.03; subtarefa (?pai=ID): a da tarefa-mãe
+        // (a API confere)
         $oportunidade = max(0, (int) $this->request->getGet('oportunidade'));
+        $lead = $oportunidade > 0 ? 0 : max(0, (int) $this->request->getGet('lead'));
         $pai = max(0, (int) $this->request->getGet('pai'));
         $negado = $oportunidade > 0 ? $this->semPermissao(self::PERMISSAO_CRM_ALTERAR)
-            : ($pai > 0 ? $this->semAlgumaPermissao([self::PERMISSAO_NOVO, self::PERMISSAO_CRM_ALTERAR]) : $this->semPermissao(self::PERMISSAO_NOVO));
+            : ($lead > 0 ? $this->semPermissao(self::PERMISSAO_LEAD_ALTERAR)
+            : ($pai > 0 ? $this->semAlgumaPermissao([self::PERMISSAO_NOVO, self::PERMISSAO_CRM_ALTERAR, self::PERMISSAO_LEAD_ALTERAR]) : $this->semPermissao(self::PERMISSAO_NOVO)));
         if ($negado) {
             return $negado;
         }
@@ -152,13 +158,14 @@ class Tasks extends BaseController
         $this->context['pai'] = $pai;
         $this->context['projeto'] = max(0, (int) $this->request->getGet('projeto'));
         $this->context['oportunidade'] = $oportunidade;
+        $this->context['lead'] = $lead;
         return $this->formulario();
     }
 
     public function edit($id)
     {
         // Tarefa de projeto (1045.03) ou da oportunidade (190.03): a API confere qual vale para a tarefa
-        if ($negado = $this->semAlgumaPermissao([self::PERMISSAO_ALTERAR, self::PERMISSAO_CRM_ALTERAR])) {
+        if ($negado = $this->semAlgumaPermissao([self::PERMISSAO_ALTERAR, self::PERMISSAO_CRM_ALTERAR, self::PERMISSAO_LEAD_ALTERAR])) {
             return $negado;
         }
         $this->scripts_m[] = '/dist/js/project/tasks/edit.js';
@@ -169,7 +176,7 @@ class Tasks extends BaseController
     public function view($id)
     {
         // Tarefa de projeto (1045.01), da oportunidade (190.01) ou de que o usuário participa (a API responde 200)
-        if (!has_permission(self::PERMISSAO_CONSULTAR) && !has_permission(self::PERMISSAO_CRM_CONSULTAR)) {
+        if (!has_permission(self::PERMISSAO_CONSULTAR) && !has_permission(self::PERMISSAO_CRM_CONSULTAR) && !has_permission(self::PERMISSAO_LEAD_CONSULTAR)) {
             $resposta = $this->curl->request('GET', 'projeto_tarefa/' . (int) $id, ['http_errors' => false]);
             if ($resposta->getStatusCode() !== 200 && ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR))) {
                 return $negado;
