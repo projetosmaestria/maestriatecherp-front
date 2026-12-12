@@ -840,6 +840,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Relatórios gerenciais > Relatório de recebimentos (375)
         $routes->get('receipts_report', 'Receipts_report::index');
         $routes->get('receipts_report/exportar/(:alpha)', 'Receipts_report::exportar/$1');
+        // Relatórios gerenciais > Relatório de pagamentos (386)
+        $routes->get('payments_report', 'Payments_report::index');
+        $routes->get('payments_report/exportar/(:alpha)', 'Payments_report::exportar/$1');
 
         // Recebimentos > Cobranças (113): carta de cobrança, 2ª via do boleto, duplicata, recibo e tipo de recebimento (API /cobranca)
         $routes->get('collections', 'Collections::index');
