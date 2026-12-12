@@ -74,7 +74,7 @@ class Fiscal_book extends BaseController
     /**
      * Exporta o livro com os filtros da tela.
      * GET accounting/fiscal_book/exportar/{entradas|saidas}/{csv|xlsx|pdf}?filial=&inicio=&fim=&numero=&cfop=&series=
-     *     &situacoes=&suprimir=&agrupar=&texto=&resumos=cfop,cst,uf (resumos no PDF)
+     *     &situacoes=&suprimir=&origem=espelho|notas&agrupar=&texto=&resumos=cfop,cst,uf (resumos no PDF)
      */
     public function exportar($chave = 'saidas', $formato = 'xlsx')
     {
@@ -98,6 +98,7 @@ class Fiscal_book extends BaseController
             'series' => preg_match('/^\d+(,\d+)*$/', $g('series')) ? $g('series') : '',
             'situacoes' => preg_match('/^[ANDRC](,[ANDRC])*$/', $g('situacoes')) ? $g('situacoes') : '',
             'suprimir' => $g('suprimir') === 'S' ? 'S' : '',
+            'origem' => $g('origem') === 'notas' ? 'notas' : 'espelho',
             'agrupar' => in_array($g('agrupar'), ['nenhum', 'data', 'uf', 'cfop', 'natureza'], true) ? $g('agrupar') : '',
             'texto' => mb_substr($g('texto'), 0, 100),
         ];
@@ -239,6 +240,10 @@ class Fiscal_book extends BaseController
             $partes[] = 'Séries: ' . implode(', ', array_map(fn($s) => $s->nome !== '' ? $s->nome : (string) $s->codigo, $f->series));
         }
         $partes[] = 'Situação: ' . $f->situacoes_texto;
+        $partes[] = 'Origem: ' . ($f->origem_nome ?? 'Espelho fiscal');
+        if (!empty($d->espelho->mensagem)) {
+            $partes[] = 'Atenção: ' . $d->espelho->mensagem;
+        }
         if ($f->suprimir) {
             $partes[] = 'ICMS dos CFOP 1.403 e 2.403 suprimido';
         }
