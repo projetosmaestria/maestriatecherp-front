@@ -1790,6 +1790,7 @@
 				"\App\Controllers\Financial\Received_checks",
 				"\App\Controllers\Financial\Check_deposits",
 				"\App\Controllers\Financial\Scenarios",
+				"\App\Controllers\Financial\Planned_actual",
 				"\App\Controllers\Financial\Check_discounts",
 				"\App\Controllers\Financial\Cash_summary",
 				"\App\Controllers\Financial\Cash_movement",
@@ -1952,6 +1953,12 @@
 						<a <?= bloqueio_permissao('168.01') ?> href="<?= base_url('financial/scenarios') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Scenarios") ? 'active' : '' ?>">
 							<i class="fas fa-chart-area nav-icon"></i>
 							<p>Cenários</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= has_permission('169.02') || has_permission('170.01') ? '' : bloqueio_permissao('169.02') ?> href="<?= base_url('financial/planned_actual') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Planned_actual") ? 'active' : '' ?>">
+							<i class="fas fa-balance-scale-left nav-icon"></i>
+							<p>Previsto x realizado</p>
 						</a>
 					</li>
 					<li class="nav-item">

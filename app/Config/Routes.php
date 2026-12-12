@@ -747,6 +747,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('scenarios/view/(:num)', 'Scenarios::view/$1');
         $routes->get('scenarios/exportar/(:alpha)', 'Scenarios::exportar/$1');
         $routes->get('scenarios/previsao/(:num)/(:alpha)', 'Scenarios::exportarPrevisao/$1/$2');
+        $routes->get('planned_actual', 'Planned_actual::index');
+        $routes->get('planned_actual/exportar/(:alpha)', 'Planned_actual::exportar/$1');
         // Financeiro > Pagamentos > Férias > Controle de férias
         $routes->get('vacations', 'Vacations::index');
         $routes->get('vacations/create', 'Vacations::create');
