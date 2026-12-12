@@ -2551,7 +2551,7 @@
 					['Relatório razão', 'fa-file-alt', 'accounting/ledger', '166.01', '\App\Controllers\Accounting\Ledger'],
 					['Relatório diário', 'fa-file-alt', 'accounting/journal', '165.01', '\App\Controllers\Accounting\Journal'],
 					['Balancete', 'fa-balance-scale', 'accounting/trial_balance', '167.01', '\App\Controllers\Accounting\Trial_balance'],
-					['Previsão e realização de despesas contábil', 'fa-chart-line'],
+					['Previsão e realização', 'fa-chart-line', 'accounting/forecast_actual', '169.02', '\App\Controllers\Accounting\Forecast_actual'],
 					['Relatório trimestral previsto x realizado', 'fa-file-alt'],
 					['Demonstrativo anual condomínio', 'fa-file-alt'],
 					['Planejamento e realização em publicidade', 'fa-bullhorn'],

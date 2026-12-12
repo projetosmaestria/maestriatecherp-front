@@ -1553,6 +1553,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('trial_balance_summary/exportar/(:alpha)', 'Trial_balance_summary::exportar/$1');
         $routes->get('trial_balance_blocks', 'Trial_balance_blocks::index');
         $routes->get('trial_balance_blocks/(:num)', 'Trial_balance_blocks::index/$1');
+        // Contábil > Previsão e realização (previsto no cenário × realizado na competência; permissão 169.02; só leitura)
+        $routes->get('forecast_actual', 'Forecast_actual::index');
+        $routes->get('forecast_actual/exportar/(:alpha)', 'Forecast_actual::exportar/$1');
         // Contábil > Relatório diário (livro diário com o transporte de folha no PDF; permissão 165.01; só leitura)
         $routes->get('journal', 'Journal::index');
         $routes->get('journal/exportar/(:alpha)', 'Journal::exportar/$1');

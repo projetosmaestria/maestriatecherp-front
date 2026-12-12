@@ -361,6 +361,12 @@ if (!function_exists('permissoes_grupos')) {
                 '02' => ['emitir o resumo do balancete', 'Resumo do balancete'],
                 '03' => ['configurar os blocos do resumo do balancete', 'Configurar o resumo'],
             ]],
+            // Contábil > Previsão e realização: a .02 (Relatórios) abre a tela e libera a exportação, como no menu do desktop;
+            // a .01 (Lançamentos) não é usada pelo SAX Web
+            '169' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 169 - Previsão e Realização de receitas e despesas', 'objeto' => 'a previsão e realização de receitas e despesas', 'funcoes' => [
+                '01' => ['lançar a previsão e realização', 'Lançamentos'],
+                '02' => ['emitir a previsão e realização de receitas e despesas', 'Relatórios'],
+            ]],
             // Contábil > Lote de lançamentos e Lançamentos contábeis (no desktop o item se chama 164 - Consulta Lançamentos);
             // a .06 altera e recalcula os lotes e lançamentos gerados pela integração (pagar, receber e arquivo retorno), além da .03
             '164' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 164 - Consulta Lançamentos', 'objeto' => 'lotes e lançamentos contábeis', 'funcoes' => [
