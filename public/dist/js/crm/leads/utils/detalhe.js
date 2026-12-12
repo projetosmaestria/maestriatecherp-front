@@ -32,7 +32,7 @@ const linha = (rotulo, valor) => (valor ? `<div class="pd-linha"><span>${rotulo}
 const nome = (v, n) => textoValido(n) || textoValido(typeof v === "string" ? v : "");
 
 function contatos(l) {
-    const html = (l.contatos || []).map((c) => linhaContato(c.telefone, textoValido(c.tipo) + (textoValido(c.observacao) ? ` · ${textoValido(c.observacao)}` : ""))).filter(Boolean);
+    const html = (l.contatos || []).map((c) => linhaContato(c.telefone, textoValido(c.tipo_texto || c.tipo) + (textoValido(c.observacao) ? ` · ${textoValido(c.observacao)}` : ""))).filter(Boolean);
     if (!html.length && l.telefone) html.push(linhaContato(l.telefone));
     html.push(linhaEmail(l.email));
     return html.filter(Boolean).join("") || '<p class="text-muted mb-0">Nenhum contato informado.</p>';

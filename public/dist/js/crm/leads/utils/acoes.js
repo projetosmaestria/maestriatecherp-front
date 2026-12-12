@@ -299,7 +299,7 @@ export async function atribuir({ ids, tipo, depois = null }) {
                 <div class="form-group col-12 col-md-6">
                     <label for="atr_fase">Fase</label>
                     <select class="form-control" id="atr_fase" disabled><option value="">Manter</option></select>
-                    <div class="ajuda">Escolha a estratégia para mudar a fase.</div>
+                    <div class="ajuda">Escolha a estratégia para mudar a fase${vendedor ? " (vem sugerida a fase do vendedor dos parâmetros do CRM)" : ""}.</div>
                 </div>
                 <div class="form-group col-12 col-md-6">
                     <label for="atr_probabilidade">Probabilidade</label>
@@ -324,11 +324,6 @@ export async function atribuir({ ids, tipo, depois = null }) {
         else if (e && (e.fases || []).length) $f.val(String(codigoFase(e.fases[0])));
     };
     $m.on("change", "#atr_estrategia", () => preencherFases(vendedor ? padroes.fase_vendedor : null));
-    // Atribuir vendedor: estratégia e fase sugeridas pelos parâmetros do CRM (podem voltar para "Manter")
-    if (vendedor && padroes.estrategia && estrategias.some((e) => String(codigoOpcao(e)) === String(padroes.estrategia)) && padroes.fase_vendedor) {
-        $m.find("#atr_estrategia").val(String(padroes.estrategia));
-        preencherFases(padroes.fase_vendedor);
-    }
     $m.on("click", ".atr-busca", function () {
         const campo = $(this).data("campo");
         abrirBusca({

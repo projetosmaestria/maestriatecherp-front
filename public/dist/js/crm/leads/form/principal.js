@@ -314,13 +314,16 @@ function validar() {
     return false;
 }
 
-/** Mudou o que identifica o lead (e-mail, CPF/CNPJ ou telefones)? Na inclusão, sempre confere. */
+/**
+ * Entrou algo novo no que identifica o lead (e-mail, CPF/CNPJ ou um telefone)? Na inclusão, sempre confere; remover
+ * um telefone ou apagar o e-mail não pede a conferência.
+ */
 function mudouIdentificacao(d) {
     if (!registro) return true;
-    const tels = (lista) => lista.map((c) => digitos(c.telefone)).filter(Boolean).sort().join(",");
-    return d.email !== String(registro.email || "").trim().toLowerCase()
-        || digitos(d.cpf_cnpj) !== digitos(registro.cpf_cnpj)
-        || tels(d.contatos) !== tels(registro.contatos || []);
+    const antigos = new Set((registro.contatos || []).map((c) => digitos(c.telefone)).filter(Boolean));
+    return (d.email && d.email !== String(registro.email || "").trim().toLowerCase())
+        || (digitos(d.cpf_cnpj) && digitos(d.cpf_cnpj) !== digitos(registro.cpf_cnpj))
+        || d.contatos.some((c) => digitos(c.telefone) && !antigos.has(digitos(c.telefone)));
 }
 
 /** Leads parecidos (e-mail, CPF/CNPJ ou telefone): devolve false para voltar, ou o código do lead marcado como origem. */
@@ -481,6 +484,8 @@ export function iniciarFormulario(modo) {
             const padrao = padroes.estrategia && opcoes.estrategias.some((e) => Number(codigoOpcao(e)) === Number(padroes.estrategia))
                 ? padroes.estrategia : opcoes.estrategias.length === 1 ? codigoOpcao(opcoes.estrategias[0]) : null;
             if (padrao) { $("#estrategia").val(String(padrao)); preencherFases(); }
+            // Evento padrão dos parâmetros do CRM
+            if (padroes.evento && $(`#evento option[value="${Number(padroes.evento)}"]`).length) { $("#evento").val(String(Number(padroes.evento))); mostrarMidia(); }
         }
         desenharContatos(leitura);
         desenharEventos(leitura);
