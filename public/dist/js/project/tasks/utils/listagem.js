@@ -8,19 +8,28 @@ import { escapar, textoValido, seloSituacao, seloPrioridade, barraPercentual, se
 /*
  * Grid de Projetos > Tarefas e Minhas tarefas, com as colunas escolhidas pelo usuário
  * (GET /grid_preferencia/projeto_tarefas). Na ordem "Tarefa" (estrutura), as subtarefas aparecem abaixo da mãe, com
- * recuo; o nome do projeto e da atividade ficam abaixo do título.
+ * recuo; o nome do projeto e da atividade (ou a oportunidade, nas tarefas do CRM) ficam abaixo do título.
  */
 
 const base = () => window.base_url || "";
 
+/** Oportunidade (ou lead) dona da tarefa do CRM, com o link para o registro. */
+export function origemCrm(r) {
+    if (!r.crm_tipo) return "";
+    const texto = escapar(textoValido(r.origem_texto) || `${r.crm_tipo === "L" ? "Lead" : "Oportunidade"} nº ${r.crm_id}`);
+    return r.crm_link ? `<a href="${base()}/${r.crm_link}" title="${r.crm_tipo === "L" ? "Abrir o lead" : "Abrir a oportunidade"}"><i class="fas fa-handshake mr-1" aria-hidden="true"></i>${texto}</a>` : texto;
+}
+
 function colunaAcoes(r) {
-    // Sem a permissão Alterar (1045.03) o clique mostra o aviso em vez de abrir a tela
+    // Sem a permissão Alterar (1045.03) o clique mostra o aviso em vez de abrir a tela; nas tarefas do CRM vale a
+    // permissão da oportunidade (pode_alterar da API)
+    const editar = r.crm_tipo ? `href="${base()}/project/tasks/edit/${r.id}"` : linkPermitido(`${base()}/project/tasks/edit/${r.id}`, "alterar");
     return `
         <div class="btn-group">
             <a href="${base()}/project/tasks/view/${r.id}" class="btn btn-sm btn-light border">Ver</a>
             ${botaoMaisAcoes(itensMenuTarefa(r))}
         </div>
-        <a ${linkPermitido(`${base()}/project/tasks/edit/${r.id}`, "alterar")} class="btn btn-sm btn-light border ml-1" title="Editar"><i class="fas fa-pen"></i></a>`;
+        <a ${editar} class="btn btn-sm btn-light border ml-1" title="Editar"><i class="fas fa-pen"></i></a>`;
 }
 
 const DESENHOS = {
@@ -37,14 +46,16 @@ const DESENHOS = {
         const nivel = arvore ? Math.max(0, Number(r.nivel) - 1) : 0;
         const icone = r.tipo === "M" ? '<i class="fas fa-flag text-primary mr-1" title="Marco"></i>'
             : Number(r.qtd_subtarefas) > 0 ? '<i class="fas fa-folder-open text-muted mr-1" title="Tem subtarefas"></i>' : "";
-        const sub = [textoValido(r.nome_projeto), textoValido(r.nome_atividade)].filter(Boolean).join(" · ");
+        const sub = r.crm_tipo ? "" : [textoValido(r.nome_projeto), textoValido(r.nome_atividade)].filter(Boolean).join(" · ");
         const mae = !arvore && r.titulo_pai ? `<div class="grid-subtitulo"><i class="fas fa-level-up-alt fa-rotate-90 mr-1"></i>${escapar(r.titulo_pai)}</div>` : "";
         return `<div style="padding-left:${nivel * 1.25}rem">
             <div class="grid-titulo${["C", "X"].includes(r.situacao) ? " text-muted" : ""}">${nivel ? '<span class="text-muted mr-1">↳</span>' : ""}${icone}${escapar(r.titulo)}</div>
-            ${mae}${sub ? `<div class="grid-subtitulo">${escapar(sub)}</div>` : ""}
+            ${mae}${sub ? `<div class="grid-subtitulo">${escapar(sub)}</div>` : ""}${r.crm_tipo ? `<div class="grid-subtitulo">${origemCrm(r)}</div>` : ""}
             ${selosAlerta(r) ? `<div class="mt-1">${selosAlerta(r)}</div>` : ""}
         </div>`;
     },
+    // Origem: o projeto ou a oportunidade (link)
+    origem: (r) => (r.crm_tipo ? origemCrm(r) : textoValido(r.origem_texto) ? escapar(textoValido(r.origem_texto)) : '<span class="grid-subtitulo">—</span>'),
     pessoa: (r, c) => (textoValido(r[c.dado]) ? escapar(textoValido(r[c.dado])) : '<span class="grid-subtitulo">Sem responsável</span>'),
     situacao: (r) => seloSituacao(r.situacao),
     prioridade: (r) => seloPrioridade(r.prioridade),

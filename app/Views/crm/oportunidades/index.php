@@ -20,11 +20,16 @@
                     </button>
                     <div class="dropdown-menu dropdown-menu-right">
                         <h6 class="dropdown-header">Com os filtros aplicados</h6>
-                        <a class="dropdown-item btn-exportar" href="#" data-formato="xlsx"><i class="fas fa-file-excel text-success mr-2"></i>Planilha Excel (XLSX)</a>
-                        <a class="dropdown-item btn-exportar" href="#" data-formato="csv"><i class="fas fa-file-csv text-secondary mr-2"></i>CSV</a>
-                        <a class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
+                        <a <?= bloqueio_permissao('190.11') ?> class="dropdown-item btn-exportar" href="#" data-formato="xlsx"><i class="fas fa-file-excel text-success mr-2"></i>Planilha Excel (XLSX)</a>
+                        <a <?= bloqueio_permissao('190.11') ?> class="dropdown-item btn-exportar" href="#" data-formato="csv"><i class="fas fa-file-csv text-secondary mr-2"></i>CSV</a>
+                        <a <?= bloqueio_permissao('190.11') ?> class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
+                        <div class="dropdown-divider"></div>
+                        <a <?= bloqueio_permissao('190.11') ?> class="dropdown-item" href="#" id="btnRelatorioOportunidades"><i class="fas fa-file-alt text-primary mr-2"></i>Relatório de oportunidades…</a>
                     </div>
                 </div>
+                <a <?= bloqueio_permissao('190.07') ?> href="<?= base_url('crm/oportunidades/funil') ?>" class="btn btn-outline-secondary">
+                    <i class="fas fa-filter mr-1"></i> Funil de vendas
+                </a>
                 <a <?= bloqueio_permissao('190.02') ?> href="<?= base_url('crm/oportunidades/create') ?>" class="btn btn-primary">
                     <i class="fas fa-plus mr-1"></i> Nova oportunidade
                 </a>
@@ -33,7 +38,7 @@
     </div>
 </div>
 
-<div class="content tela" <?= bloqueio_permissao('190.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('190.05', 'data-aviso-nota') ?> <?= bloqueio_permissao('190.06', 'data-aviso-detalhes') ?> data-pode-excluir="<?= $permissoes['pode_excluir'] ? 1 : 0 ?>">
+<div class="content tela" <?= bloqueio_permissao('190.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('190.05', 'data-aviso-nota') ?> <?= bloqueio_permissao('017.05', 'data-aviso-gerar') ?> <?= bloqueio_permissao('190.06', 'data-aviso-detalhes') ?> data-pode-excluir="<?= $permissoes['pode_excluir'] ? 1 : 0 ?>">
     <div class="container-fluid">
         <div class="card tn-card-filtros">
             <div class="card-body pb-2">
@@ -136,7 +141,7 @@
     <?= $this->section('delete_content') ?>
     <div class="row col-sm-12">
         <p class="mb-2">Remover definitivamente a(s) oportunidade(s) selecionada(s)?</p>
-        <p class="text-muted small mb-0">Os produtos, serviços, concorrentes e notas saem junto. Oportunidade que já gerou orçamento ou pedido, ou que tem tarefas, chamadas ou contatos registrados, não pode ser removida: se alguma selecionada estiver nesse caso, nenhuma é removida.</p>
+        <p class="text-muted small mb-0">Os produtos, serviços, concorrentes e notas saem junto; se houver tarefas ligadas, a quantidade é mostrada para você confirmar, e elas saem junto também. Oportunidade que já gerou orçamento ou pedido, ou que tem tarefas antigas do SAX desktop, chamadas ou contatos registrados, não pode ser removida: se alguma selecionada estiver nesse caso, nenhuma é removida.</p>
     </div>
     <?= $this->endSection() ?>
     <?= $this->include('includes/modals/delete') ?>

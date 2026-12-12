@@ -31,7 +31,7 @@ $busca = function (string $campo, string $rotulo, string $placeholder, bool $obr
     </div>
 </div>
 
-<div class="content tela" <?= bloqueio_permissao('190.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('190.05', 'data-aviso-nota') ?>
+<div class="content tela" <?= bloqueio_permissao('190.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('190.05', 'data-aviso-nota') ?> <?= bloqueio_permissao('017.05', 'data-aviso-gerar') ?>
     <?= bloqueio_permissao('190.08', 'data-aviso-colaborador') ?> <?= bloqueio_permissao('190.09', 'data-aviso-responsavel') ?>
     data-modo="<?= esc($method, 'attr') ?>">
     <div class="container-fluid">
@@ -82,8 +82,8 @@ $busca = function (string $campo, string $rotulo, string $placeholder, bool $obr
                         </div>
                         <div class="col-12 col-md-6 col-lg-4">
                             <div class="form-group">
-                                <label for="status">Status</label>
-                                <select id="status" class="form-control" <?= $bloqueio ?>><option value="">Sem status</option></select>
+                                <label for="status" class="obrigatorio">Status</label>
+                                <select id="status" class="form-control" <?= $bloqueio ?>><option value="">Selecione</option></select>
                                 <div class="ajuda">Na inclusão, o primeiro status aberto.</div>
                             </div>
                         </div>
@@ -221,6 +221,21 @@ $busca = function (string $campo, string $rotulo, string $placeholder, bool $obr
                             <div class="card-body">
                                 <button type="button" class="btn btn-sm btn-outline-primary mb-3" <?= bloqueio_permissao('190.05') ?: 'id="btn_incluir_nota"' ?>><i class="fas fa-comment-medical mr-1"></i>Incluir nota</button>
                                 <div id="lista_notas"><p class="text-muted mb-0">Carregando...</p></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <a data-toggle="collapse" href="#secao_tarefas" role="button" aria-expanded="true" aria-controls="secao_tarefas">
+                                <span>Tarefas <small class="d-none d-md-inline">· o que falta fazer nesta oportunidade, com responsável e prazo <span id="resumo_tarefas"></span></small></span>
+                                <i class="fas fa-angle-down"></i>
+                            </a>
+                        </div>
+                        <div id="secao_tarefas" class="collapse show">
+                            <div class="card-body">
+                                <a href="#" class="btn btn-sm btn-outline-primary mb-3" <?= bloqueio_permissao('190.03') ?: 'id="btn_nova_tarefa"' ?>><i class="fas fa-plus mr-1"></i>Nova tarefa</a>
+                                <div id="lista_tarefas"><p class="text-muted mb-0">Carregando...</p></div>
+                                <div class="ajuda mt-2">As tarefas também aparecem em CRM e BI &gt; Minhas tarefas, para o responsável e os participantes.</div>
                             </div>
                         </div>
                     </div>

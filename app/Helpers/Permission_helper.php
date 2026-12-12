@@ -693,6 +693,7 @@ if (!function_exists('permissoes_grupos')) {
                     '08' => ['escolher outro colaborador na oportunidade', 'Alterar Colaborador'],
                     '09' => ['escolher o responsável da oportunidade', 'Alterar Responsável'],
                     '10' => ['escolher a si mesmo como responsável da oportunidade', 'Alterar Responsável(Somente alterar para o usuário atual)'],
+                    '11' => ['gerar os relatórios e exportar as oportunidades', 'Relatórios'],
                 ],
             ],
             // A 488 só tem "Acessar": libera ver e gravar a matriz, como no desktop

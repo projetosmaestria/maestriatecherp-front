@@ -197,12 +197,21 @@ $(async function () {
         if (!ids) return;
 
         // A API devolve o motivo (403 com o caminho da permissão, 409 com os vínculos); com alguma em uso, nenhuma sai
-        const resultado = await api_requisicao("DELETE", "/crm_oportunidade/" + ids);
+        let resultado = await api_requisicao("DELETE", "/crm_oportunidade/" + ids);
+        // Com tarefas ligadas, a API pede a confirmação com a quantidade: elas saem junto
+        if (resultado.status === 409 && resultado.dados && resultado.dados.codigo === "confirmar_tarefas") {
+            const confirma = await Swal.fire({
+                icon: "warning", title: "Excluir também as tarefas?", text: resultado.mensagem,
+                showCancelButton: true, confirmButtonText: "Excluir tudo", cancelButtonText: "Cancelar", confirmButtonColor: "#d33",
+            });
+            if (!confirma.isConfirmed) return;
+            resultado = await api_requisicao("DELETE", `/crm_oportunidade/${ids}?tarefas=1`);
+        }
         if (!resultado.ok) {
             avisarErroApi(resultado, "Não foi possível remover");
             return;
         }
-        toastr["success"]("Oportunidade(s) removida(s).", "Sucesso");
+        toastr["success"](resultado.mensagem || "Oportunidade(s) removida(s).", "Sucesso");
         tabela.column(0).checkboxes.deselectAll();
         if (painel.aberto() && ids.split(",").includes(painel.atual())) painel.fechar();
         tabela.ajax.reload(null, false);
@@ -222,6 +231,69 @@ $(async function () {
         const url = `${rota("/exportar/" + formato)}?${params}`;
 
         abrirExportacao({ url, formato, tabela, titulo: "Oportunidades" });
+    });
+
+    // Relatório de oportunidades (PDF do desktop): filtros e ordem atuais + itens a exibir e agrupamento com subtotais
+    $("#btnRelatorioOportunidades").on("click", async (e) => {
+        e.preventDefault();
+        const salvo = JSON.parse(localStorage.getItem("crm_relatorio_oportunidades") || "{}");
+        const marcado = (c) => (salvo[c] ? "checked" : "");
+        const grupos = { "": "Sem agrupar", colaborador: "Colaborador", responsavel: "Responsável", cliente: "Cliente", status: "Status", evento: "Evento", estrategia: "Estratégia" };
+        const escolha = await Swal.fire({
+            title: "Relatório de oportunidades",
+            html: `<div class="text-left">
+                <p class="text-muted small mb-2">Sai com os filtros e a ordem atuais da listagem (até 3.000 oportunidades).</p>
+                <label class="d-block mb-1 font-weight-bold">Exibir</label>
+                <div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input" id="rel_produtos" ${marcado("produtos")}><label class="custom-control-label" for="rel_produtos">Produtos</label></div>
+                <div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input" id="rel_servicos" ${marcado("servicos")}><label class="custom-control-label" for="rel_servicos">Serviços</label></div>
+                <div class="custom-control custom-checkbox mb-3"><input type="checkbox" class="custom-control-input" id="rel_pedidos" ${marcado("pedidos")}><label class="custom-control-label" for="rel_pedidos">Pedidos gerados</label></div>
+                <label class="d-block mb-1 font-weight-bold" for="rel_agrupar">Agrupar por (com subtotais)</label>
+                <select id="rel_agrupar" class="form-control">${Object.entries(grupos).map(([v, t]) => `<option value="${v}" ${salvo.agrupar === v ? "selected" : ""}>${t}</option>`).join("")}</select>
+            </div>`,
+            showCancelButton: true,
+            confirmButtonText: "Gerar PDF",
+            cancelButtonText: "Cancelar",
+            focusConfirm: false,
+            preConfirm: () => ({
+                produtos: $("#rel_produtos").is(":checked"),
+                servicos: $("#rel_servicos").is(":checked"),
+                pedidos: $("#rel_pedidos").is(":checked"),
+                agrupar: $("#rel_agrupar").val() || "",
+            }),
+        });
+        if (!escolha.isConfirmed) return;
+        localStorage.setItem("crm_relatorio_oportunidades", JSON.stringify(escolha.value));
+
+        const [coluna, direcao] = tabela.order()[0] || [0, "desc"];
+        const filtros = lerFiltros();
+        const extras = {};
+        ["estrategia", "fase", "status", "colaborador", "responsavel"].forEach((c) => { if (filtros[c]) extras[c + "_texto"] = textoSelecionado(c); });
+        if (filtros.avancado) extras.avancado_texto = filtroAvancado.descricao();
+        const opcoes = escolha.value;
+        const params = new URLSearchParams({
+            ...filtros, ...extras, ordem: ordenacao[coluna] || "codigo", direcao, agrupar: opcoes.agrupar,
+            produtos: opcoes.produtos ? "1" : "0", servicos: opcoes.servicos ? "1" : "0", pedidos: opcoes.pedidos ? "1" : "0",
+        });
+
+        Swal.fire({ title: "Gerando o relatório…", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+        try {
+            const resposta = await fetch(`${rota("/relatorio")}?${params}`, { credentials: "same-origin" });
+            const tipo = resposta.headers.get("Content-Type") || "";
+            if (!resposta.ok || !tipo.includes("pdf")) {
+                const texto = await resposta.text();
+                Swal.fire({ icon: "warning", title: "Não foi possível gerar o relatório", text: resposta.ok ? "Tente novamente." : texto.slice(0, 500) });
+                return;
+            }
+            const arquivo = URL.createObjectURL(await resposta.blob());
+            const link = Object.assign(document.createElement("a"), { href: arquivo, download: `relatorio-oportunidades.pdf` });
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(arquivo), 60000);
+            Swal.close();
+        } catch (erro) {
+            Swal.fire({ icon: "error", title: "Não foi possível gerar o relatório", text: "Verifique a conexão e tente novamente." });
+        }
     });
 
     $("#filtro_texto").trigger("focus");

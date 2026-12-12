@@ -262,6 +262,14 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                         Cadastro em <?= date('d/m/Y', strtotime($dataCadastro)) ?> às <?= substr((string) $horaCadastro, 0, 5) ?>
                     </small>
                 <?php endif ?>
+                <?php // Oportunidade do CRM que gerou o registro (cad_orca.CRM): só leitura; a gravação mantém o vínculo ?>
+                <?php if (isset($registro) && !empty($registro->crm)): ?>
+                    <div class="small mt-1" id="vinculo_oportunidade">
+                        <i class="fas fa-handshake text-muted mr-1" aria-hidden="true"></i>
+                        <a href="<?= base_url('crm/oportunidades/view/' . (int) $registro->crm) ?>" title="Abrir a oportunidade do CRM">Oportunidade nº <?= (int) $registro->crm ?></a><?php if (!empty($registro->crm_descricao)): ?>
+                            <span class="text-muted">· <?= esc(mb_strimwidth((string) $registro->crm_descricao, 0, 120, '…')) ?></span><?php endif ?>
+                    </div>
+                <?php endif ?>
             </div>
             <?php if (!$novo && !$tecnico && !$ver): ?>
                 <button type="button" id="btnEnviarDetalhes" class="btn btn-sm btn-outline-success">

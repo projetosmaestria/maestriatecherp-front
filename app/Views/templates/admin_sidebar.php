@@ -2323,11 +2323,24 @@
 				</ul>
 			</li>
 
-			<!-- Oportunidades (190) -->
+			<!-- Oportunidades (190), Funil de vendas (190.07) e Minhas tarefas (tarefas de projeto e do CRM) -->
+			<?php $crm_funil = strpos(current_url(), '/crm/oportunidades/funil') !== false; ?>
 			<li class="nav-item">
-				<a <?= bloqueio_permissao('190.01') ?> href="<?= base_url('crm/oportunidades') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Oportunidades") ? 'active' : '' ?>">
+				<a <?= bloqueio_permissao('190.01') ?> href="<?= base_url('crm/oportunidades') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Oportunidades" && !$crm_funil) ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-handshake"></i>
 					<p>Oportunidades</p>
+				</a>
+			</li>
+			<li class="nav-item">
+				<a <?= bloqueio_permissao('190.07') ?> href="<?= base_url('crm/oportunidades/funil') ?>" class="nav-link <?= $crm_funil ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-filter"></i>
+					<p>Funil de vendas</p>
+				</a>
+			</li>
+			<li class="nav-item">
+				<a href="<?= base_url('project/my_tasks') ?>" class="nav-link">
+					<i class="nav-icon fas fa-tasks"></i>
+					<p>Minhas tarefas</p>
 				</a>
 			</li>
 

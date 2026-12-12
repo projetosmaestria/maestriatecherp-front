@@ -135,6 +135,30 @@ async function carregarNotas() {
     $("#lista_notas").html(r.data.map(cartaoNota).join("") || '<p class="text-muted mb-0">Nenhuma nota registrada.</p>');
 }
 
+/* ---------- tarefas (Minhas tarefas, ligadas à oportunidade) ---------- */
+
+const SITUACAO_TAREFA = { A: "A fazer", E: "Em andamento", I: "Impedida", R: "Em revisão", C: "Concluída", X: "Cancelada" };
+
+async function carregarTarefas() {
+    const voltar = encodeURIComponent(`crm/oportunidades/view/${id()}`);
+    $("#btn_nova_tarefa").attr("href", `${window.base_url}/project/tasks/create?oportunidade=${id()}&voltar=${voltar}`);
+    const r = await api_requisicao("GET", `/projeto_tarefa?oportunidade=${encodeURIComponent(id())}&limit=50&offset=0`);
+    if (!r.ok || !r.dados || !Array.isArray(r.dados.data)) {
+        $("#lista_tarefas").html(`<p class="text-muted mb-0">${r.status === 403 ? "Sem permissão para ver as tarefas." : "Não foi possível carregar as tarefas."}</p>`);
+        return;
+    }
+    const lista = r.dados.data;
+    const abertas = lista.filter((t) => !["C", "X"].includes(t.situacao)).length;
+    const atrasadas = lista.filter((t) => t.atrasada === "S").length;
+    $("#resumo_tarefas").text(lista.length ? `(${abertas} aberta${abertas === 1 ? "" : "s"}${atrasadas ? `, ${atrasadas} atrasada${atrasadas === 1 ? "" : "s"}` : ""})` : "");
+    $("#lista_tarefas").html(lista.map((t) => `
+        <a class="d-flex flex-wrap justify-content-between align-items-center border-bottom py-2 text-reset" style="gap:.5rem" href="${window.base_url}/project/tasks/view/${t.id}">
+            <span><span class="grid-titulo">${escapar(t.titulo)}</span>
+                <span class="grid-subtitulo d-block">${escapar(t.nome_responsavel || "Sem responsável")}${t.fim_previsto ? ` · prazo ${dataBr(t.fim_previsto)}` : ""}</span></span>
+            <span>${t.atrasada === "S" ? '<span class="badge badge-danger mr-1">Atrasada</span>' : ""}<span class="badge badge-light">${escapar(SITUACAO_TAREFA[t.situacao] || t.situacao || "")}</span></span>
+        </a>`).join("") || '<p class="text-muted mb-0">Nenhuma tarefa nesta oportunidade.</p>');
+}
+
 /* ---------- validação e gravação ---------- */
 
 function coletar() {
@@ -163,6 +187,7 @@ function validar() {
     if (!d.descricao) pendentes.push({ campo: "#descricao", texto: "Descrição" });
     if (!d.estrategia) pendentes.push({ campo: "#estrategia", texto: "Estratégia" });
     else if (!d.fase) pendentes.push({ campo: "#fase", texto: "Fase (a estratégia precisa ter fases)" });
+    if (!d.status) pendentes.push({ campo: "#status", texto: "Status" });
     if (!d.evento) pendentes.push({ campo: "#evento", texto: "Evento" });
     if (!d.colaborador) pendentes.push({ campo: "#colaborador_texto", texto: "Colaborador" });
     if (d.responsavel && d.responsavel === d.colaborador) pendentes.push({ campo: "#responsavel_texto", texto: "Responsável (precisa ser diferente do colaborador)" });
@@ -298,6 +323,7 @@ export function iniciarFormulario(modo) {
             aplicarBloqueio(r.dados, modo);
             iniciarHistorico({ tabela: "crm_oportunidade", registroId: id() });
             carregarNotas();
+            carregarTarefas();
             $("#btn_incluir_nota").on("click", () => incluirNota(registro, carregarNotas));
             if (leitura) {
                 $("#grupo_mais_acoes").html(`

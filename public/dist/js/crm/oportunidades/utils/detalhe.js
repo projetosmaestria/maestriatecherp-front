@@ -13,9 +13,14 @@ import { corParaHex, corDoTexto } from "../../../general/status/utils/cores.js";
  */
 
 export async function carregarResumo(codigo) {
-    const r = await api_requisicao("GET", `/crm_oportunidade/${encodeURIComponent(codigo)}/resumo`);
+    const [r, t] = await Promise.all([
+        api_requisicao("GET", `/crm_oportunidade/${encodeURIComponent(codigo)}/resumo`),
+        api_requisicao("GET", `/projeto_tarefa/crm/O/${encodeURIComponent(codigo)}/resumo`),
+    ]);
     if (!r.ok) throw { status: r.status, mensagem: r.mensagem || "Não foi possível carregar a prévia agora. Tente novamente; se continuar, avise o suporte." };
     lembrar(r.dados);
+    // Tarefas (Minhas tarefas): resumo à parte; sem ele, a prévia sai sem o bloco
+    r.dados.tarefas = t.ok ? t.dados : null;
     return r.dados;
 }
 
@@ -81,6 +86,19 @@ function notas(o, d) {
     return `${botao}${lista || '<p class="text-muted mb-0">Nenhuma nota registrada.</p>'}${todas}`;
 }
 
+function tarefas(o) {
+    const t = o.tarefas;
+    if (!t) return "";
+    const nova = t.pode_criar && t.nova_tarefa ? `<a class="btn btn-sm btn-outline-primary mb-2" href="${window.base_url}/${t.nova_tarefa}"><i class="fas fa-plus mr-1"></i>Nova tarefa</a>` : "";
+    const proxima = t.proxima_tarefa
+        ? linha("Próxima", `<a href="${window.base_url}/project/tasks/view/${encodeURIComponent(t.proxima_tarefa.codigo)}">${escapar(t.proxima_tarefa.titulo)}</a>${t.proxima_tarefa.prazo ? ` · ${dataBr(t.proxima_tarefa.prazo)}` : ""}`)
+        : "";
+    const resumo = t.total
+        ? `${linha("Abertas", String(t.tarefas_abertas || 0))}${t.tarefas_atrasadas ? linha("Atrasadas", `<span class="text-danger font-weight-bold">${t.tarefas_atrasadas}</span>`) : ""}${proxima}`
+        : '<p class="text-muted mb-0">Nenhuma tarefa.</p>';
+    return `<section class="pd-secao"><h3>Tarefas</h3>${nova}${resumo}</section>`;
+}
+
 function pedidos(o) {
     if (!o.pedidos || !o.pedidos.length) return "";
     return `<section class="pd-secao"><h3>Orçamentos e pedidos gerados</h3>${o.pedidos.map((p) => linha(escapar(p.tipo_texto || "Pedido"), `<span class="grid-numero">Nº ${escapar(p.codigo)}</span>`)).join("")}</section>`;
@@ -116,6 +134,7 @@ export function desenharResumo(o) {
             ${linha("Previsão de término", termino ? `<span class="${atrasada(o) ? "text-danger font-weight-bold" : ""}">${termino}${atrasada(o) ? " (vencida)" : ""}</span>` : "")}
             ${linha("Término efetivo", dataBr(o.data_termino_efetivo))}
         </section>
+        ${tarefas(o)}
         <section class="pd-secao"><h3>Produtos e serviços</h3>${itens(o)}</section>
         <section class="pd-secao"><h3>Concorrentes</h3>${concorrentes(o, d)}</section>
         ${pedidos(o)}

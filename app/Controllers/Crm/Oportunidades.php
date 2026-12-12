@@ -12,8 +12,8 @@ use CodeIgniter\Exceptions\PageNotFoundException;
  * concorrentes, notas, fase e prévia).
  *
  * Permissões: .01 Acessar a tela, .02 Inserir, .03 Alterar, .04 Excluir, .05 Inserir nota, .06 Exibir detalhes,
- * .07 Funil de vendas (Etapa 3b), .08 Alterar colaborador, .09 Alterar responsável, .10 Responsável só o próprio usuário.
- * O desktop não tem a função Relatórios na 190: a exportação segue a .01.
+ * .07 Funil de vendas, .08 Alterar colaborador, .09 Alterar responsável, .10 Responsável só o próprio usuário,
+ * .11 Relatórios (exportação e relatório de oportunidades; função criada pelo SAX Web, também no PERMISSOES.xml).
  */
 class Oportunidades extends BaseController
 {
@@ -81,6 +81,17 @@ class Oportunidades extends BaseController
         return $this->tela('crm/oportunidades/index');
     }
 
+    /** Funil de vendas (190.07): colunas por fase da estratégia, com quantidade e valor; arrastar o cartão muda a fase. */
+    public function funil()
+    {
+        if ($negado = $this->semPermissao('07')) {
+            return $negado;
+        }
+        $this->context['pagetitle'] = 'Funil de vendas';
+        $this->scripts_m[] = '/dist/js/crm/oportunidades/funil.js';
+        return $this->tela('crm/oportunidades/funil');
+    }
+
     public function create()
     {
         if ($negado = $this->semPermissao('02')) {
@@ -123,30 +134,12 @@ class Oportunidades extends BaseController
         if (!in_array($formato, ['csv', 'xlsx', 'pdf'], true)) {
             throw PageNotFoundException::forPageNotFound();
         }
-        if ($negado = $this->semPermissao('01')) {
+        if ($negado = $this->semPermissao('11')) {
             return $negado;
         }
 
         $get = fn($n) => trim((string) $this->request->getGet($n));
-        $numero = fn($n) => ctype_digit($get($n)) ? $get($n) : '';
-        $data = fn($n) => preg_match('/^\d{4}-\d{2}-\d{2}$/', $get($n)) ? $get($n) : '';
-        $filtros = [
-            'texto' => $get('texto'),
-            'situacao' => in_array($get('situacao'), ['A', 'E'], true) ? $get('situacao') : '',
-            'estrategia' => $numero('estrategia'),
-            'fase' => $numero('fase'),
-            'colaborador' => $numero('colaborador'),
-            'responsavel' => $numero('responsavel'),
-            'status' => $numero('status'),
-            'probabilidade' => in_array($get('probabilidade'), ['QUENTE', 'MEDIA', 'FRIA'], true) ? $get('probabilidade') : '',
-            'data_campo' => in_array($get('data_campo'), ['inicio', 'termino', 'cadastro', 'termino_efetivo'], true) ? $get('data_campo') : '',
-            'data_de' => $data('data_de'),
-            'data_ate' => $data('data_ate'),
-            'avancado' => $get('avancado'),
-        ];
-        if ($filtros['data_de'] === '' && $filtros['data_ate'] === '') {
-            $filtros['data_campo'] = '';
-        }
+        $filtros = $this->filtrosDaTela();
         $colunas = preg_match('/^[a-z_,]+$/', $get('colunas')) ? $get('colunas') : '';
         $ordem = preg_match('/^[a-z_]+$/', $get('ordem')) ? $get('ordem') : '';
         $direcao = $get('direcao') === 'asc' ? 'asc' : 'desc';
@@ -170,7 +163,7 @@ class Oportunidades extends BaseController
         $titulo = 'Oportunidades do CRM';
 
         if ($formato === 'pdf') {
-            [$cols, $linhas] = $this->relatorio($dados->data);
+            [$cols, $linhas] = $this->linhasDoPdf($dados->data);
             return $exportacao->pdf($arquivo, $titulo, $cols, $linhas, $descricao, 'landscape');
         }
 
@@ -189,13 +182,155 @@ class Oportunidades extends BaseController
             }
         }
 
-        [$cols, $linhasPdf] = $this->relatorio($dados->data, true);
+        [$cols, $linhasPdf] = $this->linhasDoPdf($dados->data, true);
         $linhas = array_merge([array_column($cols, 'titulo')], $linhasPdf);
         return $formato === 'csv' ? $exportacao->csv($arquivo, $linhas) : $exportacao->xlsx($arquivo, $titulo, $linhas, $descricao, [], 'C2');
     }
 
+    /** Filtros da listagem vindos da URL (exportação e relatório), já validados. */
+    private function filtrosDaTela(): array
+    {
+        $get = fn($n) => trim((string) $this->request->getGet($n));
+        $numero = fn($n) => ctype_digit($get($n)) ? $get($n) : '';
+        $data = fn($n) => preg_match('/^\d{4}-\d{2}-\d{2}$/', $get($n)) ? $get($n) : '';
+        $filtros = [
+            'texto' => $get('texto'),
+            'situacao' => in_array($get('situacao'), ['A', 'E'], true) ? $get('situacao') : '',
+            'estrategia' => $numero('estrategia'),
+            'fase' => $numero('fase'),
+            'colaborador' => $numero('colaborador'),
+            'responsavel' => $numero('responsavel'),
+            'status' => $numero('status'),
+            'probabilidade' => in_array($get('probabilidade'), ['QUENTE', 'MEDIA', 'FRIA'], true) ? $get('probabilidade') : '',
+            'data_campo' => in_array($get('data_campo'), ['inicio', 'termino', 'cadastro', 'termino_efetivo'], true) ? $get('data_campo') : '',
+            'data_de' => $data('data_de'),
+            'data_ate' => $data('data_ate'),
+            'avancado' => $get('avancado'),
+        ];
+        if ($filtros['data_de'] === '' && $filtros['data_ate'] === '') {
+            $filtros['data_campo'] = '';
+        }
+        return $filtros;
+    }
+
+    /**
+     * Relatório de oportunidades em PDF (Relatório de Oportunidades do desktop, 190.11), com os filtros e a ordem da
+     * listagem. GET crm/oportunidades/relatorio?<filtros da exportação>&produtos=1&servicos=1&pedidos=1
+     *     &agrupar=colaborador|responsavel|cliente|status|evento|estrategia (subtotais por grupo).
+     * A API aceita até 3.000 oportunidades por vez (422 pedindo para restringir os filtros).
+     */
+    public function relatorio()
+    {
+        if ($negado = $this->semPermissao('11')) {
+            return $negado;
+        }
+        $get = fn($n) => trim((string) $this->request->getGet($n));
+        $filtros = $this->filtrosDaTela();
+        $exibir = [
+            'produtos' => $get('produtos') === '1',
+            'servicos' => $get('servicos') === '1',
+            'pedidos' => $get('pedidos') === '1',
+        ];
+        $agrupar = array_key_exists($get('agrupar'), self::GRUPOS) ? $get('agrupar') : '';
+        $ordem = preg_match('/^[a-z_]+$/', $get('ordem')) ? $get('ordem') : '';
+        $direcao = $get('direcao') === 'asc' ? 'asc' : 'desc';
+
+        $query = array_filter($filtros, fn($v) => $v !== '') + array_map(fn($v) => $v ? '1' : '0', $exibir);
+        if ($ordem !== '') {
+            $query['ordem'] = json_encode([['campo' => $ordem, 'ordem' => $direcao]]);
+        }
+        @set_time_limit(300);
+        $resposta = $this->curl->request('GET', 'crm_oportunidade/relatorio', ['http_errors' => false, 'timeout' => 180, 'query' => $query]);
+        $dados = json_decode((string) $resposta->getBody());
+        $codigo = $resposta->getStatusCode();
+        if ($codigo === 403) {
+            session()->setFlashdata('error_permissao', aviso_permissao('190.11'));
+            return redirect()->to(base_url(self::ROTA));
+        }
+        if ($codigo === 422) {
+            return $this->response->setStatusCode(422)->setBody(strip_tags($dados->message ?? 'Filtros inválidos.') . ' Volte, ajuste os filtros e gere de novo.');
+        }
+        if ($codigo !== 200 || !isset($dados->data)) {
+            return $this->response->setStatusCode(502)->setBody('Não foi possível gerar o relatório agora. Volte e tente novamente.');
+        }
+
+        $registros = $dados->data;
+        $grupos = [];
+        foreach ($registros as $r) {
+            $chave = $agrupar !== '' ? self::nomeDoGrupo($agrupar, $r) : '';
+            $grupos[$chave][] = $r;
+        }
+        if ($agrupar !== '') {
+            uksort($grupos, fn($a, $b) => strcasecmp($a, $b));
+        }
+
+        $descricao = $this->descreverFiltros($filtros, $get('avancado_texto'), $dados->totais ?? null);
+        $opcoes = array_keys(array_filter($exibir));
+        $nomesOpcoes = ['produtos' => 'produtos', 'servicos' => 'serviços', 'pedidos' => 'pedidos gerados'];
+        if ($opcoes) {
+            $descricao .= ' · Exibindo: ' . implode(', ', array_map(fn($o) => $nomesOpcoes[$o], $opcoes));
+        }
+        if ($agrupar !== '') {
+            $descricao .= ' · Agrupado por ' . mb_strtolower(self::GRUPOS[$agrupar]);
+        }
+
+        $corpo = view('crm/oportunidades/relatorio_pdf', [
+            'grupos' => $grupos,
+            'agrupar' => $agrupar,
+            'rotuloGrupo' => self::GRUPOS[$agrupar] ?? '',
+            'exibir' => $exibir,
+            'totais' => $dados->totais ?? null,
+            'quantidade' => count($registros),
+            'f' => [
+                'cliente' => \Closure::fromCallable([self::class, 'cliente']),
+                'data' => \Closure::fromCallable([self::class, 'data']),
+                'probabilidade' => \Closure::fromCallable([self::class, 'probabilidade']),
+                'cor' => \Closure::fromCallable([self::class, 'hex']),
+                'texto' => \Closure::fromCallable([self::class, 'linhaUnica']),
+            ],
+        ]);
+        $exportacao = new Exportacao($this->curl);
+        return $exportacao->pdf('crm-relatorio-oportunidades-' . date('Ymd-Hi'), 'Relatório de oportunidades', [], [], $descricao, 'landscape', [
+            'corpo' => $corpo,
+            'total' => count($registros),
+            'estilos' => self::ESTILOS_RELATORIO,
+        ]);
+    }
+
+    private const GRUPOS = [
+        'colaborador' => 'Colaborador', 'responsavel' => 'Responsável', 'cliente' => 'Cliente',
+        'status' => 'Status', 'evento' => 'Evento', 'estrategia' => 'Estratégia',
+    ];
+
+    private const ESTILOS_RELATORIO = '
+        .grupo { margin: 10px 0 4px; padding: 4px 6px; background: #e6ebf1; border-left: 3px solid #3d5170; font-weight: bold; font-size: 9pt; }
+        .subtotal td { font-weight: bold; background: #eef2f6 !important; border-top: 1px solid #9aa5b1; }
+        .itens td { background: #fff !important; padding: 2px 6px 6px 18px; border-bottom: 1px solid #dde2e8; }
+        table.sub { width: 100%; border-collapse: collapse; margin-top: 2px; }
+        table.sub th { background: #f3f6fa; color: #374151; font-size: 6.5pt; text-transform: uppercase; text-align: left; padding: 2px 4px; }
+        table.sub td { padding: 2px 4px; border-bottom: 1px dotted #dde2e8; font-size: 7pt; background: #fff !important; }
+        .rotulo-itens { font-size: 7pt; font-weight: bold; color: #3d5170; margin-top: 3px; }
+        .selo { white-space: nowrap; font-size: 6.5pt; }
+        .geral { margin-top: 10px; text-align: right; font-size: 9pt; font-weight: bold; }
+    ';
+
+    /** Nome do grupo do registro no relatório agrupado. */
+    private static function nomeDoGrupo(string $agrupar, $r): string
+    {
+        $nome = match ($agrupar) {
+            'colaborador' => trim((string) ($r->colaborador_nome ?? '')),
+            'responsavel' => trim((string) ($r->responsavel_nome ?? '')),
+            'cliente' => self::cliente($r),
+            'status' => trim((string) ($r->status_nome ?? '')),
+            'evento' => trim((string) ($r->evento_nome ?? '')),
+            'estrategia' => trim((string) ($r->estrategia_nome ?? '')),
+            default => '',
+        };
+        return $nome !== '' ? $nome : 'Sem ' . mb_strtolower(self::GRUPOS[$agrupar]);
+    }
+
     /** Colunas e linhas do relatório em PDF (e da planilha sem colunas escolhidas). */
-    private function relatorio(array $registros, bool $planilha = false): array
+    private function linhasDoPdf(array $registros, bool $planilha = false): array
     {
         $cols = [
             ['titulo' => 'Cód.', 'largura' => '5%', 'classe' => 'num'],

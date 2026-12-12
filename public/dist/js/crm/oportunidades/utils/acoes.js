@@ -10,7 +10,9 @@ import { seloCor, nomeCliente, resumoTexto, rota } from "./comum.js";
  *   Mudar a fase           fases da estratégia (PUT /crm_oportunidade/:id/fase, 190.03 — aviso "alterar")
  *   Abrir o cliente        cadastro do cliente
  *   Oportunidades do cliente   esta listagem com o filtro avançado do cliente
- * Gerar orçamento, pedido, contrato e O.S. e o Funil de vendas entram na Etapa 3b. A API confere as permissões de novo.
+ *   Gerar orçamento / contrato / O.S.   cria o pedido em aberto pela gravação única de Vendas com os itens da oportunidade
+ *                          (POST /crm_oportunidade/:id/gerar, 017.05 — aviso "gerar") e abre o formulário do pedido
+ * A API confere as permissões de novo.
  */
 
 const registros = new Map();
@@ -25,6 +27,11 @@ const GRUPOS = [
     ["Registrar", [
         ["incluir-nota", "fa-comment-medical", "Incluir nota", { permissao: "nota" }],
         ["mudar-fase", "fa-forward", "Mudar a fase", { permissao: "alterar" }],
+    ]],
+    ["Gerar", [
+        ["gerar-orcamento", "fa-file-invoice-dollar", "Gerar orçamento", { permissao: "gerar" }],
+        ["gerar-contrato", "fa-file-signature", "Gerar contrato", { permissao: "gerar" }],
+        ["gerar-os", "fa-tools", "Gerar O.S.", { permissao: "gerar" }],
     ]],
     ["Consultar", [
         ["notas", "fa-sticky-note", "Notas e registros"],
@@ -174,12 +181,49 @@ async function mudarFase(o) {
     });
 }
 
+/* ------------------------------------------------------------------ Gerar orçamento, contrato e O.S. */
+
+const TIPOS_PEDIDO = {
+    1: { nome: "orçamento", artigo: "um", icone: "fa-file-invoice-dollar" },
+    4: { nome: "contrato", artigo: "um", icone: "fa-file-signature" },
+    3: { nome: "ordem de serviço", artigo: "uma", icone: "fa-tools" },
+};
+
+/** Cria o pedido em aberto a partir da oportunidade e abre o formulário dele para completar e finalizar. */
+async function gerarPedido(o, tipo) {
+    const t = TIPOS_PEDIDO[tipo];
+    const pedidos = Array.isArray(o.pedidos) && o.pedidos.length ? `<p class="text-warning mb-2"><i class="fas fa-exclamation-triangle mr-1"></i>Esta oportunidade já gerou ${o.pedidos.length} orçamento(s)/pedido(s).</p>` : "";
+    const confirma = await Swal.fire({
+        icon: "question",
+        title: `Gerar ${t.artigo} ${t.nome}?`,
+        html: `${pedidos}<p class="mb-0">${subtitulo(o)}</p><p class="mt-2 mb-0">O ${t.nome === "ordem de serviço" ? "pedido" : t.nome} é criado <b>em aberto</b> com o cliente, o colaborador como vendedor, os produtos e os serviços da oportunidade, e abre para você completar (pagamento, transação, frete...) e finalizar. A fase da oportunidade não muda.</p>`,
+        showCancelButton: true,
+        confirmButtonText: `<i class="fas ${t.icone} mr-1"></i> Gerar`,
+        cancelButtonText: "Cancelar",
+        reverseButtons: true,
+    });
+    if (!confirma.isConfirmed) return;
+    Swal.fire({ title: `Gerando ${t.artigo} ${t.nome}...`, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    const r = await api_requisicao("POST", `/crm_oportunidade/${encodeURIComponent(o.codigo)}/gerar`, { tipo: Number(tipo) });
+    if (!r.ok) {
+        Swal.close();
+        avisarErroApi(r, `Não foi possível gerar ${t.artigo} ${t.nome}`);
+        return;
+    }
+    const d = r.dados || {};
+    await Swal.fire({ icon: "success", title: `${t.nome.charAt(0).toUpperCase()}${t.nome.slice(1)} nº ${escapar(d.codigo)} gerado`, text: "Abrindo para você completar e finalizar.", timer: 1600, showConfirmButton: false });
+    location.href = `${base()}/${String(d.url || `sales/details/${d.codigo}`).replace(/^\//, "")}`;
+}
+
 /* ------------------------------------------------------------------ Ligação com os cliques */
 
 const ACOES = {
     notas,
     "incluir-nota": (o) => incluirNota(o),
     "mudar-fase": mudarFase,
+    "gerar-orcamento": (o) => gerarPedido(o, 1),
+    "gerar-contrato": (o) => gerarPedido(o, 4),
+    "gerar-os": (o) => gerarPedido(o, 3),
     cliente: (o) => { location.href = `${base()}/general/clients/view/${encodeURIComponent(o.cliente)}`; },
     "oportunidades-cliente": (o) => {
         try {

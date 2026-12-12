@@ -1364,6 +1364,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Oportunidades 190 (Aba CRM > Cadastro > CRM Lista de Oportunidades do desktop)
         $routes->get('oportunidades', 'Oportunidades::index');
         $routes->get('oportunidades/create', 'Oportunidades::create');
+        $routes->get('oportunidades/funil', 'Oportunidades::funil');
+        $routes->get('oportunidades/relatorio', 'Oportunidades::relatorio');
         $routes->get('oportunidades/edit/(:num)', 'Oportunidades::edit/$1');
         $routes->get('oportunidades/view/(:num)', 'Oportunidades::view/$1');
         $routes->get('oportunidades/exportar/(:alpha)', 'Oportunidades::exportar/$1');
