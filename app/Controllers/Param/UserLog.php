@@ -170,6 +170,7 @@ class UserLog extends BaseController
         'contabil_lote' => ['nome' => 'Lotes de lançamentos (Contábil)', 'tela' => 'accounting/lots/view/'],
         'contabil_lote_mvto' => ['nome' => 'Lançamentos contábeis (Contábil)', 'tela' => 'accounting/entries/view/'],
         'contabil_historico' => ['nome' => 'Histórico contábil (Contábil)', 'tela' => 'accounting/histories/view/'],
+        'resumo_contabil' => ['nome' => 'Blocos do resumo do balancete (Contábil)', 'tela' => 'accounting/trial_balance_blocks/'],
         'inventarios' => ['nome' => 'Inventários (Contábil e Escrita)', 'tela' => 'accounting/inventories/view/'],
         'correcao_inventario_sped' => ['nome' => 'Correções do inventário SPED (Contábil e Escrita)', 'tela' => 'accounting/inventory_corrections/view/'],
         'tabela_irpf' => ['nome' => 'Tabela do imposto de renda - pessoa física (Imobiliária)', 'tela' => 'realty/income_tax_tables/view/'],

@@ -354,8 +354,13 @@ if (!function_exists('permissoes_grupos')) {
             '165' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 165 - Relatório Diário', 'objeto' => 'o relatório diário', 'funcoes' => ['01' => ['emitir o relatório diário', 'Visualizar']]],
             // Contábil > Relatório razão: o item só tem a .01 (Visualizar), que abre a tela e libera o razão de cada conta e a exportação
             '166' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 166 - Relatório Razão', 'objeto' => 'o relatório razão', 'funcoes' => ['01' => ['emitir o relatório razão', 'Visualizar']]],
-            // Contábil > Balancete: o item só tem a .01 (Visualizar), que abre a tela e libera a exportação (PDF, XLSX e CSV)
-            '167' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 167 - Relatório Balancete', 'objeto' => 'o balancete', 'funcoes' => ['01' => ['emitir o balancete', 'Visualizar']]],
+            // Contábil > Balancete: a .01 (Visualizar) abre o balancete e libera a exportação; a .02 o resumo do balancete
+            // e a .03 a configuração dos blocos do resumo (funções criadas pelo SAX Web, também no PERMISSOES.xml do desktop)
+            '167' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 167 - Relatório Balancete', 'objeto' => 'o balancete', 'funcoes' => [
+                '01' => ['emitir o balancete', 'Visualizar'],
+                '02' => ['emitir o resumo do balancete', 'Resumo do balancete'],
+                '03' => ['configurar os blocos do resumo do balancete', 'Configurar o resumo'],
+            ]],
             // Contábil > Lote de lançamentos e Lançamentos contábeis (no desktop o item se chama 164 - Consulta Lançamentos);
             // a .06 altera e recalcula os lotes e lançamentos gerados pela integração (pagar, receber e arquivo retorno), além da .03
             '164' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 164 - Consulta Lançamentos', 'objeto' => 'lotes e lançamentos contábeis', 'funcoes' => [

@@ -2556,8 +2556,8 @@
 					['Demonstrativo anual condomínio', 'fa-file-alt'],
 					['Planejamento e realização em publicidade', 'fa-bullhorn'],
 					['Taxa de inadimplência', 'fa-percent'],
-					['Cadastro contas p/ resumo do balancete', 'fa-list'],
-					['Resumo balancete', 'fa-file-alt'],
+					['Blocos do resumo do balancete', 'fa-list', 'accounting/trial_balance_blocks', '167.03', '\App\Controllers\Accounting\Trial_balance_blocks'],
+					['Resumo do balancete', 'fa-file-alt', 'accounting/trial_balance_summary', '167.02', '\App\Controllers\Accounting\Trial_balance_summary'],
 					['Condomínio e publicidade a receber', 'fa-file-invoice-dollar'],
 				]],
 				['Livro fiscal', 'fa-book', [
