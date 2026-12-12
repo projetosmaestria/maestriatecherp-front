@@ -244,6 +244,7 @@ const ROTAS = [
     semSelecao: 'relatório: a exportação sai com todos os lançamentos dos filtros, na ordem do livro' },
   { rota: 'accounting/inventories', modulo: 4, nome: 'Inventários' },
   { rota: 'accounting/inventory_corrections', modulo: 4, nome: 'Correção inventário SPED' },
+  { rota: 'accounting/tax_mirror', modulo: 4, nome: 'Espelho fiscal' },
   { rota: 'accounting/inventory_position', modulo: 4, nome: 'Posição do estoque inventariado',
     semSelecao: 'relatório calculado (saldo por produto numa data), sem registro gravado nem ação por linha',
     semColunas: 'relatório com as colunas fixas do relatório do desktop (código, códigos de barras e referência, descrição, quantidades e unidade)',

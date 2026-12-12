@@ -1564,6 +1564,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('inventory_corrections/edit/(:num)', 'Inventory_corrections::edit/$1');
         $routes->get('inventory_corrections/view/(:num)', 'Inventory_corrections::view/$1');
         $routes->get('inventory_corrections/exportar/(:alpha)', 'Inventory_corrections::exportar/$1');
+        $routes->get('tax_mirror', 'Tax_mirror::index');
+        $routes->get('tax_mirror/exportar/(:alpha)', 'Tax_mirror::exportar/$1');
         // Contábil e Escrita > Relatórios gerenciais > Posição do estoque inventariado
         $routes->get('inventory_position', 'Inventory_position::index');
         $routes->get('inventory_position/exportar/(:alpha)', 'Inventory_position::exportar/$1');

@@ -373,6 +373,18 @@ if (!function_exists('permissoes_grupos')) {
                 '08' => ['corrigir os custos do inventário', 'Corrigir custos do inventário'],
                 '09' => ['zerar as quantidades negativas do inventário', 'Zerar quantidade negativa'],
             ]],
+            // Contábil e Escrita > SPED > Espelho fiscal (a tela única que substitui Sincronizar notas e Auditar notas do desktop)
+            '381' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 381 - Sincronizar Notas', 'objeto' => 'o espelho fiscal', 'funcoes' => [
+                '01' => ['sincronizar as notas no espelho fiscal', 'Acessar'],
+                '02' => ['gerar a recuperação de ST na sincronização', 'Gerar Entradas c/ST'],
+            ]],
+            '382' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 382 - Auditar Notas', 'objeto' => 'o espelho fiscal', 'funcoes' => [
+                '01' => ['consultar o espelho fiscal', 'Acessar'],
+                '02' => ['excluir o período do espelho fiscal', 'Excluir período'],
+                '03' => ['excluir notas do espelho fiscal', 'Excluir nota'],
+                '04' => ['recalcular os impostos das notas do espelho fiscal', 'Recalcular'],
+                '05' => ['atualizar o espelho fiscal pelo faturamento', 'Atualizar do faturamento'],
+            ]],
             // Contábil > Apuração de Resultados: também libera o estorno do encerramento das competências
             '176' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 176 - Apuração de Resultados', 'objeto' => 'a apuração de resultados', 'funcoes' => ['01' => ['estornar o encerramento de competências', 'Acessar']]],
             // Imobiliária > Cadastros > Tipos de administração (no desktop: 444 - Tipo de Loja/Box)

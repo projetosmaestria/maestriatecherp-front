@@ -2568,8 +2568,7 @@
 				['SPED', 'fa-file-code', [
 					['Gerar SPED Fiscal', 'fa-file-export'],
 					['Gerar SPED Contribuições', 'fa-file-export'],
-					['Sincronizar', 'fa-sync-alt'],
-					['Auditar', 'fa-clipboard-check'],
+					['Espelho fiscal', 'fa-clone', 'accounting/tax_mirror', '382.01', '\App\Controllers\Accounting\Tax_mirror'],
 					['Consulta CIAP', 'fa-search'],
 					['Consulta DIME', 'fa-search'],
 				]],
