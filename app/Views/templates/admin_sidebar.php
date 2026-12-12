@@ -1074,7 +1074,7 @@
 					<p>Ocorrências de entrega</p>
 				</a>
 			</li>
-			<?php $menu_relatorios_vendas_open = in_array($controller, ["\App\Controllers\Sales\Separation_occurrences", "\App\Controllers\General\Cte_report", "\App\Controllers\General\Billing_report", "\App\Controllers\General\Mdfe_report", "\App\Controllers\Sales\Orders_by_product", "\App\Controllers\Sales\Rented_products", "\App\Controllers\Sales\Pending_products", "\App\Controllers\Sales\Products_without_movement", "\App\Controllers\Sales\Billing_summary", "\App\Controllers\Sales\Sales_cost_profit", "\App\Controllers\Sales\Commission_report"], true); ?>
+			<?php $menu_relatorios_vendas_open = in_array($controller, ["\App\Controllers\Sales\Separation_occurrences", "\App\Controllers\General\Cte_report", "\App\Controllers\General\Billing_report", "\App\Controllers\General\Mdfe_report", "\App\Controllers\Sales\Orders_by_product", "\App\Controllers\Sales\Rented_products", "\App\Controllers\Sales\Pending_products", "\App\Controllers\Sales\Products_without_movement", "\App\Controllers\Sales\Billing_summary", "\App\Controllers\Sales\Sales_cost_profit", "\App\Controllers\Sales\Commission_report"], true) || ($controller == "\App\Controllers\Purchase\Mpt_adjustments" && service('request')->getGet('relatorio') === '1'); ?>
 			<li class="nav-item <?= $menu_relatorios_vendas_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_relatorios_vendas_open ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-chart-bar"></i>
@@ -1088,6 +1088,12 @@
 						<a href="<?= base_url('general/cte_report') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Cte_report") ? 'active' : '' ?>">
 							<i class="fas fa-file-invoice nav-icon"></i>
 							<p>Relatório de CT-e</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('325.01') ?> href="<?= base_url('purchase/mpt_adjustments?relatorio=1') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Mpt_adjustments" && service('request')->getGet('relatorio') === '1') ? 'active' : '' ?>">
+							<i class="fas fa-exchange-alt nav-icon"></i>
+							<p>Movimentação de saldo/R.M.A.</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -1375,17 +1381,25 @@
 					// Acertos MPT: uma tela com Clientes/Fornecedores; cada item do menu abre já no lado dele (?tipo=C/F)
 					$mptAtivo = $controller == "\App\Controllers\Purchase\Mpt_adjustments";
 					$mptTipo = strtoupper((string) service('request')->getGet('tipo')) === 'F' ? 'F' : 'C';
+					// 325 (Movimentação de saldo/R.M.A.) abre a mesma tela na visão do relatório (?relatorio=1)
+					$mptRelatorio = $mptAtivo && service('request')->getGet('relatorio') === '1';
 					?>
 					<li class="nav-item">
-						<a <?= bloqueio_permissao('324.01') ?> href="<?= base_url('purchase/mpt_adjustments?tipo=C') ?>" class="nav-link <?= ($mptAtivo && $mptTipo == 'C') ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('324.01') ?> href="<?= base_url('purchase/mpt_adjustments?tipo=C') ?>" class="nav-link <?= ($mptAtivo && !$mptRelatorio && $mptTipo == 'C') ? 'active' : '' ?>">
 							<i class="fas fa-people-carry nav-icon"></i>
 							<p>Acertos MPT de clientes</p>
 						</a>
 					</li>
 					<li class="nav-item">
-						<a <?= bloqueio_permissao('324.01') ?> href="<?= base_url('purchase/mpt_adjustments?tipo=F') ?>" class="nav-link <?= ($mptAtivo && $mptTipo == 'F') ? 'active' : '' ?>">
+						<a <?= bloqueio_permissao('324.01') ?> href="<?= base_url('purchase/mpt_adjustments?tipo=F') ?>" class="nav-link <?= ($mptAtivo && !$mptRelatorio && $mptTipo == 'F') ? 'active' : '' ?>">
 							<i class="fas fa-truck-loading nav-icon"></i>
 							<p>Acertos MPT de fornecedores</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('325.01') ?> href="<?= base_url('purchase/mpt_adjustments?relatorio=1') ?>" class="nav-link <?= $mptRelatorio ? 'active' : '' ?>">
+							<i class="fas fa-exchange-alt nav-icon"></i>
+							<p>Movimentação de saldo/R.M.A.</p>
 						</a>
 					</li>
 					<li class="nav-item">

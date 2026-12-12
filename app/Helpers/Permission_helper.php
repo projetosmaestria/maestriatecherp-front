@@ -1389,6 +1389,15 @@ if (!function_exists('permissoes_grupos')) {
                     '03' => ['exportar e imprimir os relatórios de acertos MPT', 'Relatórios'],
                 ],
             ],
+            // 325 abre a mesma tela de Acertos MPT na visão do relatório (extrato e resumos); 02/03 liberam os valores
+            '325' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; Relatórios &gt; 325 - Movimentação de saldo/R.M.A. do cliente/fornecedor (produtos)',
+                'funcoes' => [
+                    '01' => ['consultar e exportar a movimentação de saldo/R.M.A.', 'Acessar'],
+                    '02' => ['ver o custo médio na movimentação de saldo/R.M.A.', 'Exibir Custo Médio'],
+                    '03' => ['ver o valor unitário na movimentação de saldo/R.M.A.', 'Exibir Valor Unitário'],
+                ],
+            ],
             // Balanço: 088 é a tela (Cancelar = estornar e excluir), 089/090 a contagem e a recontagem, 091–095 os relatórios
             '088' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; Balanço &gt; 088 - Balanços',
