@@ -31,6 +31,7 @@ $avisosAcoes = [
     'alterar' => '001.03', 'posicao' => '001.27', 'produtos' => '001.11', 'servicos' => '001.16', 'saldos' => '001.17',
     'historicos' => '001.10', 'vendedor' => '001.36', 'credito' => '364.01', 'novo-fornecedor' => ['001.28', '002.02'],
     'orcamentos' => '017.03', 'os' => '017.04', 'veiculos' => '006.01', 'abrir-cliente' => '001.01',
+    'contatos' => '482.01', 'contatos-novo' => '482.02', 'contatos-excluir' => '482.04', 'contatos-outros' => '482.10',
 ];
 $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bloqueio_permissao($codigos, 'data-aviso-' . $acao), array_keys($avisosAcoes), $avisosAcoes)));
 if (!has_permission('019.03') && !has_permission('019.04')) {
