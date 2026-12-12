@@ -66,11 +66,24 @@ function verRecebimentos(l, f) {
     abrirTelaFiltrada({ chave: "recebimentos", rota: "financial/receipts", condicao, filtros });
 }
 
+/**
+ * Grupo com parte de título rateado (plano, centro de custo ou projeto do rateio): a listagem mostra o título inteiro,
+ * então a soma dela pode passar da do grupo. Avisa antes de abrir.
+ */
+function avisarRateio(l, tela, abrir) {
+    if (!l.com_rateio) return abrir();
+    Swal.fire({
+        icon: "info", title: "Títulos com rateio",
+        html: `Alguns títulos deste grupo têm rateio e entram aqui só com a parte do grupo. Em ${tela} eles aparecem com o valor inteiro, então a soma pode ser maior que a do relatório.`,
+        showCancelButton: true, confirmButtonText: `Abrir ${tela}`, cancelButtonText: "Cancelar",
+    }).then((r) => { if (r.isConfirmed) abrir(); });
+}
+
 /** Executa a ação do menu de uma linha. */
 export function executar(acao, chave, filtrosTela) {
     const l = registros.get(String(chave));
     if (!l || negado(acao)) return;
     if (acao === "ver-titulo") location.href = `${base()}/financial/receipts/view/${encodeURIComponent(l.codigo)}`;
     else if (acao === "ver-cliente") location.href = `${base()}/general/clients/view/${encodeURIComponent(l.tipo === "analitico" ? l.cliente : l.chave)}`;
-    else if (acao === "ver-recebimentos") verRecebimentos(l, filtrosTela);
+    else if (acao === "ver-recebimentos") avisarRateio(l, "Recebimentos", () => verRecebimentos(l, filtrosTela));
 }
