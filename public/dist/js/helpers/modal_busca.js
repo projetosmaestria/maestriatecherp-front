@@ -15,6 +15,8 @@ import { api_get } from "./api/get.js";
  *   aoSelecionar: (registro) => { ... },
  *   acaoItem: { icone: "fa-pen", titulo: "Alterar cadastro", aoClicar: (registro) => { ... } }, // opcional: botão no cartão
  *                                            // de cada resultado (ex.: editar o cliente no lançamento), sem selecionar
+ *   acaoNova: { rotulo: "Novo concorrente", aoClicar: (texto) => { ... } }, // opcional: botão abaixo da busca para
+ *                                            // cadastrar na hora o que não foi achado (fecha o modal; recebe o texto digitado)
  *   aoLimpar: () => { ... },                 // opcional: mostra "Remover seleção" quando o campo já tem valor
  *   temValor: () => !!$("#campo").val(),     // opcional, junto com aoLimpar
  *   filtros: [{                              // opcional: botões de filtro abaixo da busca (o valor vai nos parâmetros)
@@ -68,6 +70,9 @@ function criarModal() {
                         <div id="modal_busca_filtros" class="modal-busca-filtros" hidden></div>
                         <div id="modal_busca_periodo" class="modal-busca-filtros modal-busca-periodo" hidden></div>
                         <small id="modal_busca_info" class="text-muted" aria-live="polite"></small>
+                        <div id="modal_busca_nova_area" class="mt-2" hidden>
+                            <button type="button" id="modal_busca_nova" class="btn btn-outline-primary btn-sm"><i class="fas fa-plus mr-1" aria-hidden="true"></i><span></span></button>
+                        </div>
                     </div>
                     <div class="modal-body p-0">
                         <ul id="modal_busca_lista" class="modal-busca-lista" role="listbox"></ul>
@@ -114,6 +119,12 @@ function criarModal() {
         selecionar(parseInt($(this).data("indice"), 10));
     });
     $("#modal_busca_mais").on("click", () => carregar(false));
+    $("#modal_busca_nova").on("click", () => {
+        const acao = estado.config.acaoNova;
+        const texto = $input.val().trim();
+        $modal.modal("hide");
+        if (acao) acao.aoClicar(texto);
+    });
     $("#modal_busca_filtros").on("click", "button[data-aba]", function () {
         usarAba(parseInt($(this).data("aba"), 10));
         $(this).siblings().removeClass("active").attr("aria-pressed", "false");
@@ -273,6 +284,9 @@ function usarAba(indice) {
     estado.config = { ...estado.base, ...(abas[estado.aba] || {}) };
     estado.marcados = new Map();
     $("#modal_busca_texto").attr("placeholder", estado.config.placeholder || "Buscar");
+    const nova = estado.config.acaoNova;
+    $("#modal_busca_nova_area").prop("hidden", !nova);
+    $("#modal_busca_nova span").text(nova ? nova.rotulo || "Novo" : "");
     $("#modal_busca_periodo_rotulo").text((estado.config.periodo || {}).rotulo || "Período");
     atualizarMultiplo();
 }
