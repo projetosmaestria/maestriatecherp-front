@@ -170,7 +170,7 @@ class Leads extends BaseController
                 'codigo' => fn($c) => [['Código', fn($r) => (int) $r->codigo, false]],
                 'lead' => fn($c) => [['Lead', fn($r) => trim((string) ($r->nome ?? '')), false], ['E-mail', fn($r) => trim((string) ($r->email ?? '')), false]],
                 'fase' => fn($c) => $texto($c->rotulo, 'fase'),
-                'situacao_lead' => fn($c) => $texto($c->rotulo, 'situacao'),
+                'situacao' => fn($c) => $texto($c->rotulo, 'situacao'),
                 'probabilidade' => fn($c) => [[$c->rotulo, fn($r) => self::probabilidade($r->probabilidade ?? ''), false]],
                 'convertido' => fn($c) => [[$c->rotulo, fn($r) => !empty($r->convertido) && $r->convertido !== 'N' ? 'Sim' : 'Não', false]],
                 'vencimento' => fn($c) => [[$c->rotulo, fn($r) => self::data($r->vencimento ?? null), false]],
