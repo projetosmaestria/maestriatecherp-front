@@ -2554,7 +2554,7 @@
 					['Previsão e realização', 'fa-chart-line', 'accounting/forecast_actual', '169.02', '\App\Controllers\Accounting\Forecast_actual'],
 					['Previsão e realização trimestral', 'fa-calendar-alt', 'accounting/forecast_actual_quarterly', '169.02', '\App\Controllers\Accounting\Forecast_actual_quarterly'],
 					['Demonstrativo anual condomínio', 'fa-file-alt'],
-					['Planejamento e realização em publicidade', 'fa-bullhorn'],
+					['Planejamento e realização em publicidade', 'fa-bullhorn', 'accounting/advertising_fund', '169.02', '\App\Controllers\Accounting\Advertising_fund'],
 					['Taxa de inadimplência', 'fa-percent'],
 					['Blocos do resumo do balancete', 'fa-list', 'accounting/trial_balance_blocks', '167.03', '\App\Controllers\Accounting\Trial_balance_blocks'],
 					['Resumo do balancete', 'fa-file-alt', 'accounting/trial_balance_summary', '167.02', '\App\Controllers\Accounting\Trial_balance_summary'],

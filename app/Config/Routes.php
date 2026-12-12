@@ -1558,6 +1558,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('forecast_actual/exportar/(:alpha)', 'Forecast_actual::exportar/$1');
         $routes->get('forecast_actual_quarterly', 'Forecast_actual_quarterly::index');
         $routes->get('forecast_actual_quarterly/exportar/(:alpha)', 'Forecast_actual_quarterly::exportar/$1');
+        $routes->get('advertising_fund', 'Advertising_fund::index');
+        $routes->get('advertising_fund/exportar/(:alpha)', 'Advertising_fund::exportar/$1');
         // Contábil > Relatório diário (livro diário com o transporte de folha no PDF; permissão 165.01; só leitura)
         $routes->get('journal', 'Journal::index');
         $routes->get('journal/exportar/(:alpha)', 'Journal::exportar/$1');
