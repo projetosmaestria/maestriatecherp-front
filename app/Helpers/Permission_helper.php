@@ -373,6 +373,10 @@ if (!function_exists('permissoes_grupos')) {
                 '08' => ['corrigir os custos do inventário', 'Corrigir custos do inventário'],
                 '09' => ['zerar as quantidades negativas do inventário', 'Zerar quantidade negativa'],
             ]],
+            // Contábil e Escrita > Relatórios gerenciais > Apuração do ICMS (no desktop: Escrita Fiscal > Relatórios > 313)
+            '313' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Relatórios &gt; 313 - Apuração de ICMS', 'objeto' => 'a apuração do ICMS', 'funcoes' => ['01' => ['emitir a apuração do ICMS', 'Acessar']]],
+            // Contábil e Escrita > Relatórios gerenciais > Apuração do NCM (código do SAX Web, ao lado da 313)
+            '1050' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Relatórios &gt; 1050 - Apuração por NCM', 'objeto' => 'a apuração por NCM', 'funcoes' => ['01' => ['emitir a apuração por NCM', 'Acessar']]],
             // Contábil > Apuração de Resultados: também libera o estorno do encerramento das competências
             '176' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 176 - Apuração de Resultados', 'objeto' => 'a apuração de resultados', 'funcoes' => ['01' => ['estornar o encerramento de competências', 'Acessar']]],
             // Imobiliária > Cadastros > Tipos de administração (no desktop: 444 - Tipo de Loja/Box)
