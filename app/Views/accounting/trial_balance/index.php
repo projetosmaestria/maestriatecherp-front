@@ -91,6 +91,13 @@
                             <option value="N">Ocultar</option>
                         </select>
                     </div>
+                    <div class="form-group filtro-largo">
+                        <label for="filtro_texto">Buscar conta</label>
+                        <div class="campo-busca-icone">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                            <input type="search" id="filtro_texto" class="form-control" autocomplete="off" placeholder="Código reduzido, parte do código contábil ou do nome" title="Mostra as contas encontradas e as sintéticas acima delas; os totais continuam sendo os do balancete inteiro">
+                        </div>
+                    </div>
                     <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
                     <div class="form-group filtro-botoes">
                         <button type="button" id="btnLimparFiltros" class="btn btn-light border" title="Voltar aos filtros padrão">

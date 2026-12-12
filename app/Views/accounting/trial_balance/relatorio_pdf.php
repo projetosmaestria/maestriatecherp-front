@@ -7,7 +7,8 @@
  */
 $valor = fn($v) => number_format((float) $v, 2, ',', '.');
 $anual = $dados->modo === 'anual';
-$recuo = fn($c) => 'padding-left: ' . (4 + 8 * max(0, (int) $c->nivel)) . 'px';
+// No anual (13 colunas de valor) o recuo é menor e o reduzido fica embaixo do código, para sobrar espaço ao nome
+$recuo = fn($c) => 'padding-left: ' . (4 + ($anual ? 4 : 8) * max(0, (int) $c->nivel)) . 'px';
 $t = $dados->totais;
 ?>
 <table class="cab-balancete">
@@ -33,8 +34,8 @@ $t = $dados->totais;
             <thead>
                 <tr>
                     <th style="width: <?= $anual ? '8' : '12' ?>%">Código</th>
-                    <?php if ($reduzido): ?><th style="width: 5%">Red.</th><?php endif ?>
-                    <th>Conta</th>
+                    <?php if ($reduzido && !$anual): ?><th style="width: 5%">Red.</th><?php endif ?>
+                    <th<?= $anual ? ' style="width: 17%"' : '' ?>>Conta</th>
                     <?php if ($anual): ?>
                         <?php foreach ($meses as $m): ?>
                             <th class="v"><?= esc($m->rotulo) ?><?= $m->situacao === 'E' ? '' : '*' ?></th>
@@ -54,8 +55,8 @@ $t = $dados->totais;
                 <?php foreach ($bloco as $c): ?>
                     <?php $zebra = !$zebra; ?>
                     <tr class="<?= $zebra ? 'zebra' : '' ?><?= $c->sintetica ? ' sintetica' : '' ?>">
-                        <td><?= esc($c->cod_contabil) ?></td>
-                        <?php if ($reduzido): ?><td><?= (int) $c->conta ?></td><?php endif ?>
+                        <td><?= esc($c->cod_contabil) ?><?php if ($reduzido && $anual): ?><br><span class="red">red. <?= (int) $c->conta ?></span><?php endif ?></td>
+                        <?php if ($reduzido && !$anual): ?><td><?= (int) $c->conta ?></td><?php endif ?>
                         <td style="<?= $recuo($c) ?>"><?= esc($c->nome) ?><?= $c->ativa ? '' : ' (inativa)' ?></td>
                         <?php if ($anual): ?>
                             <?php foreach ($c->meses as $saldo): ?>

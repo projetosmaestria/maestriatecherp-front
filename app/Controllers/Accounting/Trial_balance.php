@@ -178,6 +178,8 @@ class Trial_balance extends BaseController
         table.balancete { width: 100%; border-collapse: collapse; }
         table.balancete th { background: #3d5170; color: #fff; font-size: 6.5pt; text-transform: uppercase; text-align: left; padding: 3px 4px; }
         table.balancete td { padding: 2px 4px; border-bottom: 1px solid #e5e9ef; vertical-align: top; font-size: 7pt; }
+        table.balancete.anual td.v { font-size: 6.3pt; padding: 2px 2px; }
+        table.balancete .red { color: #6b7785; font-size: 6pt; font-weight: normal; }
         table.balancete thead { display: table-header-group; }
         table.balancete tr { page-break-inside: avoid; }
         table.balancete tr.zebra td { background: #f6f8fb; }

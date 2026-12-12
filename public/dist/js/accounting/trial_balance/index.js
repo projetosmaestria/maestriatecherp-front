@@ -77,12 +77,45 @@ function salvarFiltros() {
         zeradas: $("#filtro_zeradas").val(),
         resultado: $("#filtro_resultado").val(),
         reduzido: $("#filtro_reduzido").val(),
+        texto: $("#filtro_texto").val() || "",
     }));
 }
 
-function resumo(total) {
+const semAcento = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+
+/**
+ * Busca de conta (só na tela): as contas cujo reduzido, código contábil ou nome têm o texto e as sintéticas acima
+ * delas, para a árvore continuar legível. Os totais e a exportação continuam sendo os do balancete inteiro.
+ */
+function filtrarContas(linhas) {
+    const texto = semAcento($("#filtro_texto").val());
+    if (!texto) return linhas;
+    const incluir = new Set();
+    const acima = []; // sintéticas do caminho até a linha atual
+    linhas.forEach((c, i) => {
+        const nivel = Number(c.nivel) || 0;
+        while (acima.length && (Number(linhas[acima[acima.length - 1]].nivel) || 0) >= nivel) acima.pop();
+        const achou = String(c.conta) === texto || semAcento(c.cod_contabil).includes(texto) || semAcento(c.nome).includes(texto);
+        if (achou) {
+            acima.forEach((j) => incluir.add(j));
+            incluir.add(i);
+        }
+        if (c.sintetica) acima.push(i);
+    });
+    return linhas.filter((c, i) => incluir.has(i));
+}
+
+function mostrarLinhas() {
+    if (!tabela || !ultimo) return;
+    const linhas = filtrarContas(ultimo.data || []);
+    tabela.clear().rows.add(linhas).draw();
+    resumo(ultimo.total, linhas.length);
+}
+
+function resumo(total, mostradas = null) {
     const f = lerFiltros();
     const partes = [`<strong>${numero(total)}</strong> ${total === 1 ? "conta" : "contas"}`];
+    if (mostradas !== null && $("#filtro_texto").val().trim()) partes[0] = `<strong>${numero(mostradas)}</strong> de ${numero(total)} ${total === 1 ? "conta" : "contas"} na busca`;
     if (f.filial) partes.push(escapar($("#filtro_filial option:selected").text()));
     if (f.modo === "anual") partes.push(`exercício ${escapar(f.exercicio)}`);
     else if (f.mes) partes.push(`competência ${String(f.mes).padStart(2, "0")}/${escapar(f.exercicio)}`);
@@ -153,7 +186,11 @@ function celulaConta(c) {
     const reduzido = $("#filtro_reduzido").val() !== "N" ? ` · reduzido ${escapar(c.conta)}` : "";
     const inativa = c.ativa ? "" : ' <span class="badge badge-secondary">inativa</span>';
     const nome = c.sintetica ? `<div class="grid-titulo">${escapar(c.nome)}${inativa}</div>` : `<div>${escapar(c.nome)}${inativa}</div>`;
-    return `<div style="padding-left: ${Math.min(Number(c.nivel) || 0, 8) * 14}px">${nome}<div class="grid-subtitulo">${escapar(c.cod_contabil)}${reduzido}</div></div>`;
+    // No celular, recuo menor e nome com largura limitada (quebra a linha): o DataTables responsivo mede a largura
+    // natural da célula e, com o nome inteiro numa linha, esconderia o saldo da conta
+    const estreita = window.matchMedia("(max-width: 575.98px)").matches;
+    const recuo = Math.min(Number(c.nivel) || 0, 8) * (estreita ? 8 : 14);
+    return `<div style="padding-left: ${recuo}px${estreita ? "; max-width: 11rem" : ""}">${nome}<div class="grid-subtitulo">${escapar(c.cod_contabil)}${reduzido}</div></div>`;
 }
 
 /** Menu da linha (contas analíticas): razão e lançamentos da conta no período. */
@@ -210,7 +247,8 @@ function criarGrid(d) {
         </table>`);
     const colunas = anual ? colunasAnual(d.ultimo_mes) : colunasMensal();
     colunas.push({
-        data: null, className: "text-right text-nowrap", responsivePriority: 2,
+        // Menor prioridade: no celular sai primeiro (o clique na linha já abre o razão) e o saldo fica visível
+        data: null, className: "text-right text-nowrap", responsivePriority: 50,
         render: (c) => (c.sintetica ? "" : `<div class="btn-group">
             <button type="button" class="btn btn-sm btn-light border btn-ver-razao" title="Ver o razão da conta no período"><i class="fas fa-list-ul mr-1"></i>Razão</button>
             ${botaoMaisAcoes(menuDaConta())}
@@ -320,8 +358,8 @@ async function recarregar() {
     criarGrid(r.dados);
     avisos(r.dados);
     mostrarCabecalho(r.dados);
-    resumo(r.dados.total);
-    tabela.clear().rows.add(r.dados.data || []).draw();
+    ultimo = r.dados;
+    mostrarLinhas();
     const fontes = document.fonts ? document.fonts.ready : Promise.resolve();
     fontes.then(() => requestAnimationFrame(() => tabela && tabela.columns.adjust().responsive.recalc()));
 }
@@ -352,6 +390,7 @@ function padrao() {
     $("#filtro_zeradas").val("N");
     $("#filtro_resultado").val("N");
     $("#filtro_reduzido").val("S");
+    $("#filtro_texto").val("");
     mostrarCamposPeriodo();
 }
 
@@ -372,6 +411,7 @@ function restaurar() {
     opcao("zeradas", ["S", "N"]);
     opcao("resultado", ["S", "N"]);
     opcao("reduzido", ["S", "N"]);
+    if (typeof salvo.texto === "string") $("#filtro_texto").val(salvo.texto.slice(0, 100));
     mostrarCamposPeriodo();
 }
 
@@ -411,6 +451,15 @@ $(async function () {
     $("#filtro_reduzido").on("change", () => {
         salvarFiltros();
         if (tabela) tabela.rows().invalidate().draw(false);
+    });
+    // A busca só filtra as contas já calculadas: redesenha sem consultar
+    let esperaBusca = null;
+    $("#filtro_texto").on("input", () => {
+        clearTimeout(esperaBusca);
+        esperaBusca = setTimeout(() => {
+            salvarFiltros();
+            mostrarLinhas();
+        }, 250);
     });
     $("#btnLimparFiltros").on("click", () => {
         sessionStorage.removeItem(CHAVE_FILTROS);
