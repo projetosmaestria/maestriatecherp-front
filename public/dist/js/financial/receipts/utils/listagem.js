@@ -42,6 +42,7 @@ const SITUACOES = {
     perdido: { texto: "Perdido", cor: "dark", classe: "vencido" },
     cartorio: { texto: "Em cartório", cor: "danger", classe: "vencido" },
     caucao: { texto: "Em caução", cor: "info", classe: "" },
+    descontado: { texto: "Descontado", cor: "primary", classe: "" },
     vencido: { texto: "Vencido", cor: "danger", classe: "vencido" },
     vence_hoje: { texto: "Vence hoje", cor: "warning", classe: "vence-hoje" },
     aberto: { texto: "A vencer", cor: "light border", classe: "" },

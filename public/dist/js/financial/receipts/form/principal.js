@@ -197,7 +197,7 @@ function aplicarTravas(edicao) {
 
 const SITUACOES = {
     recebido: ["Recebido", "success"], vencido: ["Vencido", "danger"], vence_hoje: ["Vence hoje", "warning"], aberto: ["A vencer", "light border"],
-    agrupado: ["Agrupado", "secondary"], perdido: ["Perdido", "dark"], cartorio: ["Em cartório", "danger"], caucao: ["Em caução", "info"],
+    agrupado: ["Agrupado", "secondary"], perdido: ["Perdido", "dark"], cartorio: ["Em cartório", "danger"], caucao: ["Em caução", "info"], descontado: ["Descontado", "primary"],
 };
 
 function preencher(t, modo) {
