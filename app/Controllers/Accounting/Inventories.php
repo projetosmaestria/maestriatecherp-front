@@ -354,11 +354,11 @@ class Inventories extends BaseController
             $texto !== '' ? 'Busca: "' . $texto . '"' : '',
             $estoque !== '' ? self::ESTOQUES[$estoque] : '',
         ]);
-        $linhas = [['Produto', 'Descrição', 'Referência', 'NCM', 'Unidade', 'Grupo', 'Subgrupo', 'Quantidade', 'Custo unitário', 'Total']];
+        $linhas = [['Produto', 'Descrição', 'Referência', 'NCM', 'Origem', 'Unidade', 'Grupo', 'Subgrupo', 'Quantidade', 'Custo unitário', 'Total']];
         foreach ($dados->data as $r) {
             $linhas[] = [
-                (int) $r->produto, (string) ($r->descricao ?? ''), (string) ($r->referencia ?? ''), (string) ($r->ncm ?? ''), (string) ($r->unidade ?? ''),
-                (string) ($r->grupo_nome ?? ''), (string) ($r->subgrupo_nome ?? ''), (float) ($r->quantidade ?? 0), (float) ($r->custo_digit ?? $r->custo ?? 0),
+                (int) $r->produto, (string) ($r->descricao ?? ''), (string) ($r->referencia ?? ''), (string) ($r->ncm ?? ''), (string) ($r->origem ?? ''),
+                (string) ($r->unidade ?? ''), (string) ($r->grupo_nome ?? ''), (string) ($r->subgrupo_nome ?? ''), (float) ($r->quantidade ?? 0), (float) ($r->custo_digit ?? $r->custo ?? 0),
                 (float) ($r->total ?? 0),
             ];
         }
@@ -366,7 +366,7 @@ class Inventories extends BaseController
         $exportacao = new Exportacao($this->curl);
         return $formato === 'csv'
             ? $exportacao->csv($arquivo, $linhas)
-            : $exportacao->xlsx($arquivo, 'Itens do inventário', $linhas, implode(' · ', $filtros), [3, 4], 'C2');
+            : $exportacao->xlsx($arquivo, 'Itens do inventário', $linhas, implode(' · ', $filtros), [3, 4, 5], 'C2');
     }
 
     /**
@@ -473,7 +473,7 @@ class Inventories extends BaseController
 
     private function livroPlanilha(string $arquivo, $inventario, $empresa, array $itens, bool $separar, string $estoque, int $livro)
     {
-        $cabecalho = ['Produto', 'Descrição', 'NCM', 'Unidade', 'Quantidade', 'Custo unitário', 'Total'];
+        $cabecalho = ['Produto', 'Descrição', 'NCM', 'Origem', 'Unidade', 'Quantidade', 'Custo unitário', 'Total'];
         if ($separar) {
             array_unshift($cabecalho, 'Grupo', 'Subgrupo');
         }
@@ -482,8 +482,8 @@ class Inventories extends BaseController
         foreach ($itens as $r) {
             $valor = (float) ($r->total ?? ((float) $r->quantidade * (float) $r->custo));
             $total += $valor;
-            $linha = [(int) $r->produto, (string) ($r->descricao ?? ''), (string) ($r->ncm ?? ''), (string) ($r->unidade ?? ''),
-                (float) $r->quantidade, (float) ($r->custo ?? 0), $valor];
+            $linha = [(int) $r->produto, (string) ($r->descricao ?? ''), (string) ($r->ncm ?? ''), (string) ($r->origem ?? ''),
+                (string) ($r->unidade ?? ''), (float) $r->quantidade, (float) ($r->custo ?? 0), $valor];
             if ($separar) {
                 array_unshift($linha, trim(($r->grupo ?? '') . ' - ' . ($r->grupo_nome ?? ''), ' -'), trim(($r->subgrupo ?? '') . ' - ' . ($r->subgrupo_nome ?? ''), ' -'));
             }
