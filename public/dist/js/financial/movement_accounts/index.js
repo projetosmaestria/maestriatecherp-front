@@ -494,7 +494,16 @@ $(async function () {
                 Swal.close();
             }
 
-            if (response && response.openfinanceLink) {
+            // A conta bancária já tinha a conexão ativa na TecnoSpeed: a API concluiu o vínculo com ela (sem cadastro novo)
+            if (response && response.vinculoConcluido) {
+                if (typeof Swal !== "undefined") {
+                    Swal.fire({ icon: "success", title: "Open Finance Habilitado", text: response.message || "Vínculo concluído com a conexão existente." });
+                } else if (typeof toastr !== "undefined") {
+                    toastr.success(response.message || "Vínculo concluído com a conexão existente.");
+                }
+                dataTable.ajax.reload(null, false);
+                verificarOpenFinance();
+            } else if (response && response.openfinanceLink) {
                 abrirConectorOpenFinance(
                     response.openfinanceLink,
                     codigoConta,
