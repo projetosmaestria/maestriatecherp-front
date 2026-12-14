@@ -72,6 +72,13 @@
                         <input type="text" id="filtro_cfop" class="form-control" maxlength="5" inputmode="numeric" autocomplete="off" placeholder="Todos">
                     </div>
                     <div class="form-group">
+                        <label for="filtro_origem" title="De onde o livro lê as notas: do espelho fiscal (o que vai para a apuração e o SPED) ou direto das notas do faturamento">Origem</label>
+                        <select id="filtro_origem" class="form-control" data-segmentos>
+                            <option value="espelho" data-rotulo="Espelho">Espelho fiscal</option>
+                            <option value="notas" data-rotulo="Notas">Notas do faturamento</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
                         <label for="filtro_agrupar">Agrupar por</label>
                         <select id="filtro_agrupar" class="form-control"></select>
                     </div>
@@ -123,6 +130,7 @@
         </div>
 
         <div class="alert alert-warning d-none mb-3" id="alerta_livro" role="alert"></div>
+        <div class="alert alert-warning d-none mb-3" id="aviso_espelho" role="status"></div>
         <div class="alert alert-info d-none mb-3" id="aviso_rateio" role="status"></div>
         <div class="alert alert-warning d-none mb-3" id="aviso_divergentes" role="status"></div>
 

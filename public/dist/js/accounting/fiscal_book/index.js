@@ -42,6 +42,7 @@ function lerFiltros() {
         series: marcados("#lista_series").join(","),
         situacoes: marcados("#lista_situacoes").join(","),
         suprimir: $("#filtro_suprimir").val() === "S" ? "S" : "N",
+        origem: $("#filtro_origem").val() === "notas" ? "notas" : "espelho",
         agrupar: $("#filtro_agrupar").val() || "nenhum",
         texto: String($("#filtro_texto").val() || "").trim(),
     };
@@ -71,7 +72,7 @@ function pendencias(f) {
 
 /** Filtros que vão para a API (e para a exportação). */
 function parametros(f) {
-    const p = { filial: f.filial, inicio: f.inicio, fim: f.fim, situacoes: f.situacoes, agrupar: f.agrupar };
+    const p = { filial: f.filial, inicio: f.inicio, fim: f.fim, situacoes: f.situacoes, agrupar: f.agrupar, origem: f.origem };
     if (f.numero !== "") p.numero = f.numero;
     if (f.cfop !== "") p.cfop = f.cfop.replace(/\D/g, "");
     if (f.series) p.series = f.series;
@@ -111,6 +112,7 @@ function resumo() {
     if (f.series) partes.push(`séries: ${escapar(textoMarcados("#lista_series"))}`);
     const padrao = (opcoes.situacoes || []).filter((s) => s.padrao).map((s) => s.valor).join(",");
     if (f.situacoes && f.situacoes !== padrao) partes.push(`situações: ${escapar(textoMarcados("#lista_situacoes"))}`);
+    if (f.origem === "notas") partes.push("direto das notas do faturamento");
     if (f.suprimir === "S") partes.push("ICMS 1.403/2.403 suprimido");
     if (f.agrupar !== "nenhum") partes.push(`agrupado por ${escapar($("#filtro_agrupar option:selected").text())}`);
     if (f.texto) partes.push(`busca "${escapar(f.texto)}"`);
@@ -126,6 +128,10 @@ function mostrarCabecalho() {
 
     $("#aviso_rateio").toggleClass("d-none", !(dados && dados.notas_rateadas)).html(dados && dados.notas_rateadas
         ? `<i class="fas fa-info-circle mr-1"></i><strong>${numero(dados.notas_rateadas)}</strong> ${dados.notas_rateadas === 1 ? "nota tem" : "notas têm"} itens gravados sem os impostos por item: a base e os impostos desses itens foram rateados do total da nota, pelo valor de cada item.`
+        : "");
+    const espelho = dados && dados.espelho && dados.espelho.mensagem ? dados.espelho.mensagem : "";
+    $("#aviso_espelho").toggleClass("d-none", !espelho).html(espelho
+        ? `<i class="fas fa-exclamation-triangle mr-1"></i>${escapar(espelho)}`
         : "");
     const div = dados ? dados.notas_divergentes : 0;
     $("#aviso_divergentes").toggleClass("d-none", !div).html(div
@@ -326,6 +332,7 @@ function padrao() {
     $("#filtro_numero, #filtro_cfop, #filtro_texto").val("");
     $("#filtro_agrupar").val("nenhum");
     $("#filtro_suprimir").val("N");
+    $("#filtro_origem").val("espelho");
     $("#lista_series input").prop("checked", false);
     $("#lista_situacoes input").each((_, el) => $(el).prop("checked", $(el).data("padrao") === true));
     $("#resumos_pdf input").each((_, el) => $(el).prop("checked", el.value === "cfop"));
@@ -349,6 +356,7 @@ function restaurar(salvo) {
     $("#filtro_texto").val(salvo.texto || "");
     if (salvo.agrupar && $(`#filtro_agrupar option[value="${salvo.agrupar}"]`).length) $("#filtro_agrupar").val(salvo.agrupar);
     $("#filtro_suprimir").val(salvo.suprimir === "S" ? "S" : "N");
+    $("#filtro_origem").val(salvo.origem === "notas" ? "notas" : "espelho");
     if (typeof salvo.situacoes === "string" && salvo.situacoes) {
         const lista = salvo.situacoes.split(",");
         $("#lista_situacoes input").each((_, el) => $(el).prop("checked", lista.includes(el.value)));
@@ -417,7 +425,7 @@ $(async function () {
         await carregarSeries();
         recarregar();
     });
-    $("#filtro_inicio, #filtro_fim, #filtro_agrupar, #filtro_suprimir").on("change", recarregar);
+    $("#filtro_inicio, #filtro_fim, #filtro_agrupar, #filtro_suprimir, #filtro_origem").on("change", recarregar);
     // O nº do livro só vai no cabeçalho do PDF: não precisa montar de novo
     $("#filtro_numero").on("input", () => comEspera(() => { salvarFiltros(); resumo(); }));
     $("#filtro_cfop, #filtro_texto").on("input", () => comEspera(recarregar));
