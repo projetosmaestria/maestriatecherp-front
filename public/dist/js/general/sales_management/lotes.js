@@ -14,6 +14,7 @@ import { escapar, dataBr, base, qtd } from "../../helpers/acoes_registro.js";
  *     receber catálogo); ao alterar, quem fica mantém o envio;
  *   - etiquetas de endereço em PDF (480.06), com a opção de marcar o lote como enviado;
  *   - a aba Envios individuais (catálogo mandado a um cliente fora de lote).
+ *   - ?cliente= (Clientes > Mais ações > Catálogos - Lote): abre um lote novo já com os contatos do cliente.
  */
 
 const API = "/gestao_vendas/lotes";
@@ -349,4 +350,12 @@ $(async function () {
         for (const [k, v] of [...params.entries()]) if (v === "") params.delete(k);
         abrirExportacao({ url: `${base()}/general/sales_management/exportar/lotes/${formato}?${params}`, formato, tabela, titulo: "Lotes de catálogos" });
     });
+
+    // Vindo de Clientes > Mais ações > Catálogos - Lote (?cliente=): como o desktop, abre um lote novo já com o cliente
+    const cliente = Number(new URLSearchParams(location.search).get("cliente")) || 0;
+    if (cliente) {
+        history.replaceState(null, "", location.pathname);
+        if ($("#btnNovo").is("[data-sem-permissao]")) $("#btnNovo")[0].click(); // mostra o aviso da 480.02
+        else { await abrirCadastro(); buscarContatos({ cliente }, `O cliente ${cliente}`); }
+    }
 });

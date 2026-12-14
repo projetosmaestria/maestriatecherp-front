@@ -921,7 +921,17 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Gestão Vendas &gt; 479 - Catálogos',
                 'objeto' => 'catálogos',
                 'funcoes' => [
+                    '06' => ['ver os catálogos enviados ao cliente', 'Visualizar Catálogos do Cliente'],
+                    '07' => ['incluir, marcar como enviado ou remover catálogos do cliente', 'Vincular ao Cliente'],
                     '09' => ['atualizar o telefone e o e-mail do cliente', 'Altera email do cliente'],
+                ],
+            ],
+            '480' => [
+                'caminho' => 'Gestão Vendas &gt; 480 - Catálogos - Lotes',
+                'objeto' => 'lotes de catálogos',
+                'funcoes' => [
+                    '06' => ['imprimir as etiquetas dos catálogos', 'Imprimir Etiquetas'],
+                    '07' => ['ver os lotes de catálogos de outros vendedores', 'Visualizar Catálogos de Outros Vendedores'],
                 ],
             ],
             '482' => [
