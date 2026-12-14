@@ -660,6 +660,17 @@ if (!function_exists('permissoes_grupos')) {
             '195' => $cadastroCrm('195 - Lista de Eventos', 'eventos do CRM'),
             '196' => $cadastroCrm('196 - Lista de Campanhas', 'campanhas do CRM'),
             '197' => $cadastroCrm('197 - Lista de Mídias', 'mídias do CRM'),
+            // Concorrentes: sem tela própria no SAX Web (cadastrados pela busca da aba Concorrentes da oportunidade); o desktop não tem a .05
+            '193' => [
+                'caminho' => 'Aba CRM &gt; Cadastro &gt; 193 - CRM Lista de Concorrentes',
+                'objeto' => 'concorrentes do CRM',
+                'funcoes' => [
+                    '01' => ['consultar concorrentes do CRM', 'Visualizar'],
+                    '02' => ['cadastrar concorrentes do CRM', 'Inserir'],
+                    '03' => ['alterar concorrentes do CRM', 'Alterar'],
+                    '04' => ['excluir concorrentes do CRM', 'Excluir'],
+                ],
+            ],
             // A 488 só tem "Acessar": libera ver e gravar a matriz, como no desktop
             '488' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 488 - Parâmetros de Status de Ordem de Serviço',
