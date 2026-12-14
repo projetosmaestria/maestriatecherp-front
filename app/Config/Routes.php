@@ -1375,6 +1375,13 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('leads/edit/(:num)', 'Leads::edit/$1');
         $routes->get('leads/view/(:num)', 'Leads::view/$1');
         $routes->get('leads/exportar/(:alpha)', 'Leads::exportar/$1');
+        $routes->get('leads/funil', 'Leads::funil');
+        $routes->get('leads/relatorio', 'Leads::relatorio');
+        $routes->get('leads/importar', 'Leads::importar');
+        $routes->post('leads/importar/ler', 'Leads::lerPlanilha');
+        // Histórico de leads 443 (Aba CRM > Cadastro > Histórico de Leads do desktop; só consulta)
+        $routes->get('leads_historico', 'LeadsHistorico::index');
+        $routes->get('leads_historico/exportar/(:alpha)', 'LeadsHistorico::exportar/$1');
         // Status de oportunidades 1049 (Configurações)
         $routes->get('status_oportunidades', 'StatusOportunidades::index');
         $routes->get('status_oportunidades/create', 'StatusOportunidades::create');

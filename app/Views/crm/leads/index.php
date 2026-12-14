@@ -20,8 +20,16 @@
                         <a <?= bloqueio_permissao('191.17') ?> class="dropdown-item btn-exportar" href="#" data-formato="xlsx"><i class="fas fa-file-excel text-success mr-2"></i>Planilha Excel (XLSX)</a>
                         <a <?= bloqueio_permissao('191.17') ?> class="dropdown-item btn-exportar" href="#" data-formato="csv"><i class="fas fa-file-csv text-secondary mr-2"></i>CSV</a>
                         <a <?= bloqueio_permissao('191.17') ?> class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
+                        <div class="dropdown-divider"></div>
+                        <a <?= bloqueio_permissao('191.17') ?> class="dropdown-item" href="#" id="btnRelatorioLeads"><i class="fas fa-file-alt text-primary mr-2"></i>Relatório de leads…</a>
                     </div>
                 </div>
+                <a href="<?= base_url('crm/leads/funil') ?>" class="btn btn-outline-secondary">
+                    <i class="fas fa-filter mr-1"></i> Funil de leads
+                </a>
+                <a <?= bloqueio_permissao(\App\Controllers\Crm\Leads::faltaImportar() ?? '191.14') ?> href="<?= base_url('crm/leads/importar') ?>" class="btn btn-outline-secondary">
+                    <i class="fas fa-file-import mr-1"></i> Importar
+                </a>
                 <a <?= bloqueio_permissao('191.02') ?> href="<?= base_url('crm/leads/create') ?>" class="btn btn-primary">
                     <i class="fas fa-plus mr-1"></i> Novo lead
                 </a>
@@ -31,8 +39,8 @@
 </div>
 
 <div class="content tela" <?= bloqueio_permissao('191.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('191.13', 'data-aviso-atribuir') ?>
-    <?= bloqueio_permissao('191.16', 'data-aviso-retorno') ?> <?= bloqueio_permissao('191.07', 'data-aviso-converter') ?>
-    <?= bloqueio_permissao('191.03', 'data-aviso-tarefa') ?>
+    <?= bloqueio_permissao('191.16', 'data-aviso-retorno') ?> <?= bloqueio_permissao('191.07', 'data-aviso-converter') ?> <?= bloqueio_permissao('191.02', 'data-aviso-incluir') ?>
+    <?= bloqueio_permissao('191.03', 'data-aviso-tarefa') ?> <?= bloqueio_permissao('191.06', 'data-aviso-compromisso') ?>
     data-pode-excluir="<?= $permissoes['pode_excluir'] ? 1 : 0 ?>" data-pode-atribuir="<?= $permissoes['pode_atribuir'] ? 1 : 0 ?>">
     <div class="container-fluid">
         <div class="card tn-card-filtros">

@@ -269,5 +269,76 @@ $(async function () {
         abrirExportacao({ url: `${rota("/exportar/" + formato)}?${params}`, formato, tabela, titulo: "Leads" });
     });
 
+    // Relatório de leads (Relatório de Leads do desktop): filtros e ordem atuais + tipo, itens a exibir e agrupamento
+    $("#btnRelatorioLeads").on("click", async (e) => {
+        e.preventDefault();
+        let salvo = {};
+        try { salvo = JSON.parse(localStorage.getItem("crm_relatorio_leads") || "{}"); } catch (er) { /* sem armazenamento */ }
+        const marcado = (c) => (salvo[c] ? "checked" : "");
+        const grupos = { "": "Sem agrupar", situacao: "Situação", evento: "Evento", estrategia: "Estratégia", captador: "Captador", operador: "Operador", vendedor: "Vendedor" };
+        const blocos = { notas: "Notas", historico: "Histórico de situação", tarefas: "Tarefas", compromissos: "Compromissos", indicacoes: "Indicações" };
+        const simples = salvo.tipo === "simples";
+        const escolha = await Swal.fire({
+            title: "Relatório de leads",
+            html: `<div class="text-left">
+                <p class="text-muted small mb-2">Sai com os filtros e a ordem atuais da listagem (até 3.000 leads).</p>
+                <label class="d-block mb-1 font-weight-bold">Tipo</label>
+                <div class="custom-control custom-radio custom-control-inline"><input type="radio" name="rel_tipo" class="custom-control-input" id="rel_tipo_d" value="detalhado" ${simples ? "" : "checked"}><label class="custom-control-label" for="rel_tipo_d">Detalhado</label></div>
+                <div class="custom-control custom-radio custom-control-inline mb-2"><input type="radio" name="rel_tipo" class="custom-control-input" id="rel_tipo_s" value="simples" ${simples ? "checked" : ""}><label class="custom-control-label" for="rel_tipo_s">Simples (só a lista)</label></div>
+                <div id="rel_blocos" class="mb-3" ${simples ? 'style="display:none"' : ""}>
+                    <label class="d-block mb-1 font-weight-bold">Exibir</label>
+                    ${Object.entries(blocos).map(([c, t]) => `<div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input" id="rel_${c}" ${marcado(c)}><label class="custom-control-label" for="rel_${c}">${t}</label></div>`).join("")}
+                </div>
+                <label class="d-block mb-1 font-weight-bold" for="rel_agrupar">Agrupar por</label>
+                <select id="rel_agrupar" class="form-control">${Object.entries(grupos).map(([v, t]) => `<option value="${v}" ${(salvo.agrupar || "") === v ? "selected" : ""}>${t}</option>`).join("")}</select>
+            </div>`,
+            showCancelButton: true,
+            confirmButtonText: "Gerar PDF",
+            cancelButtonText: "Cancelar",
+            focusConfirm: false,
+            didOpen: () => $("input[name=rel_tipo]").on("change", () => $("#rel_blocos").toggle($("#rel_tipo_d").is(":checked"))),
+            preConfirm: () => ({
+                tipo: $("#rel_tipo_s").is(":checked") ? "simples" : "detalhado",
+                ...Object.fromEntries(Object.keys(blocos).map((c) => [c, $("#rel_" + c).is(":checked")])),
+                agrupar: $("#rel_agrupar").val() || "",
+            }),
+        });
+        if (!escolha.isConfirmed) return;
+        try { localStorage.setItem("crm_relatorio_leads", JSON.stringify(escolha.value)); } catch (er) { /* sem armazenamento */ }
+
+        const [coluna, direcao] = tabela.order()[0] || [0, "desc"];
+        const filtros = lerFiltros();
+        const extras = {};
+        ["evento", "midia", "estrategia", "fase", "situacao", ...PESSOAS].forEach((c) => { if (filtros[c]) extras[c + "_texto"] = textoSelecionado(c); });
+        if (filtros.avancado) extras.avancado_texto = filtroAvancado.descricao();
+        const o = escolha.value;
+        const params = new URLSearchParams({
+            ...filtros, ...extras, ordem: ordenacao[coluna] || "codigo", direcao, tipo: o.tipo, agrupar: o.agrupar,
+            ...Object.fromEntries(Object.keys(blocos).map((c) => [c, o[c] ? "1" : "0"])),
+        });
+
+        Swal.fire({ title: "Gerando o relatório…", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+        try {
+            const resposta = await fetch(`${rota("/relatorio")}?${params}`, { credentials: "same-origin" });
+            const tipo = resposta.headers.get("Content-Type") || "";
+            if (!resposta.ok || !tipo.includes("pdf")) {
+                const texto = await resposta.text();
+                // Sem a permissão o servidor volta para a listagem (HTML): mostra o aviso padrão
+                if (resposta.ok || resposta.redirected) { location.reload(); return; }
+                Swal.fire({ icon: "warning", title: "Não foi possível gerar o relatório", text: texto.slice(0, 500) });
+                return;
+            }
+            const arquivo = URL.createObjectURL(await resposta.blob());
+            const link = Object.assign(document.createElement("a"), { href: arquivo, download: "relatorio-leads.pdf" });
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(arquivo), 60000);
+            Swal.close();
+        } catch (erro) {
+            Swal.fire({ icon: "error", title: "Não foi possível gerar o relatório", text: "Verifique a conexão e tente novamente." });
+        }
+    });
+
     $("#filtro_texto").trigger("focus");
 });

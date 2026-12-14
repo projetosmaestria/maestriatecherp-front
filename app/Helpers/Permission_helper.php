@@ -713,6 +713,7 @@ if (!function_exists('permissoes_grupos')) {
                     '02' => ['cadastrar leads', 'Inserir Novo Registro'],
                     '03' => ['alterar leads (dados, notas, fase e tarefas)', 'Alterar Registro'],
                     '04' => ['excluir leads', 'Excluir'],
+                    '06' => ['criar compromissos para os leads', 'Criar Compromissos'],
                     '07' => ['converter leads em clientes', 'Converter para Cliente'],
                     '10' => ['importar leads', 'Importar Leads'],
                     '11' => ['ver os leads de outros colaboradores', 'Visualizar Leads de outros colaboradores'],
@@ -722,6 +723,12 @@ if (!function_exists('permissoes_grupos')) {
                     '16' => ['agendar o retorno dos leads', 'Cadastrar Data de Retorno de Leads'],
                     '17' => ['gerar os relatórios e exportar os leads', 'Relatórios'],
                 ],
+            ],
+            // Histórico de leads: a 443 só tem "Permitir" (consultar e exportar)
+            '443' => [
+                'caminho' => 'Aba CRM &gt; Cadastro &gt; 443 - Histórico de Leads',
+                'objeto' => 'o histórico de leads do CRM',
+                'funcoes' => ['01' => ['consultar o histórico de leads do CRM', 'Permitir']],
             ],
             // A 488 só tem "Acessar": libera ver e gravar a matriz, como no desktop
             '488' => [

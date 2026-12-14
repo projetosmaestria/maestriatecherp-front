@@ -16,6 +16,9 @@ import { config, base, escapar, dataBr, seloVigencia } from "../utils/config.js"
 const cfg = config();
 let alterado = false;
 let rdAtivo = false;
+// Card "Padrões para leads" (só evento, visualização e edição): listas da API e se o usuário mexeu nele
+let padroesLeads = null;
+let padroesAlterados = false;
 
 const hojeIso = (somar = {}) => {
     const d = new Date();
@@ -74,11 +77,16 @@ function coletar() {
 }
 
 function validar() {
-    if (!$("#aviso_integracao").hasClass("d-none")) return true;
     const pendentes = [];
+    if (!$("#aviso_integracao").hasClass("d-none")) {
+        if (cfg.tipo === "evento") validarPadroesLeads(pendentes);
+        if (!pendentes.length) return true;
+        return avisarPendentes(pendentes);
+    }
     $(".is-invalid").removeClass("is-invalid");
     if (!$("#descricao").val().trim()) pendentes.push({ campo: "#descricao", texto: "Descrição" });
     if (cfg.tipo === "evento" && !$("#midia").val()) pendentes.push({ campo: "#midia_texto", texto: "Mídia" });
+    if (cfg.tipo === "evento") validarPadroesLeads(pendentes);
     if (cfg.tipo !== "midia") {
         const inicio = $("#data_inicial").val();
         const fim = $("#data_final").val();
@@ -88,7 +96,10 @@ function validar() {
         if (inicio && fim && inicio > fim) pendentes.push({ campo: "#data_inicial", texto: `Início depois do ${rotuloFim.toLowerCase()}` });
     }
     if (!pendentes.length) return true;
+    return avisarPendentes(pendentes);
+}
 
+function avisarPendentes(pendentes) {
     pendentes.forEach((p) => $(p.campo).addClass("is-invalid"));
     Swal.fire({
         icon: "warning",
@@ -96,6 +107,77 @@ function validar() {
         html: `<ul class="text-left mb-0">${pendentes.map((p) => `<li>${p.texto}</li>`).join("")}</ul>`,
     }).then(() => $(pendentes[0].campo).trigger("focus"));
     return false;
+}
+
+/* ---------- padrões para leads do evento (usados na importação de leads) ---------- */
+
+function opcoesFases(estrategia, fase) {
+    const est = (padroesLeads?.estrategias || []).find((e) => String(e.codigo) === String(estrategia));
+    const $fase = $("#pl_fase").empty();
+    if (!est) return $fase.append('<option value="">Escolha a estratégia</option>');
+    $fase.append('<option value="">Selecione</option>');
+    est.fases.forEach((f) => $fase.append(`<option value="${f.codigo}">${escapar(f.descricao || `Fase ${f.codigo}`)}</option>`));
+    if (fase) $fase.val(String(fase));
+}
+
+async function carregarPadroesLeads(id, modo) {
+    if (cfg.tipo !== "evento" || !$("#card_padroes_leads").length) return;
+    const r = await api_requisicao("GET", `/crm_evento/${id}/padroes_leads`);
+    if (!r.ok || !r.dados) {
+        $("#pl_campos").html(`<span class="col-12 text-muted"><i class="fas fa-lock mr-1"></i>${escapar(r.mensagem || "Não foi possível carregar os padrões.")}</span>`);
+        $("#pl_estrategia, #pl_fase, #pl_situacao").prop("disabled", true);
+        return;
+    }
+    padroesLeads = r.dados;
+    const p = padroesLeads.padroes || {};
+    padroesLeads.estrategias.forEach((e) => $("#pl_estrategia").append(`<option value="${e.codigo}">${escapar(e.descricao)}</option>`));
+    padroesLeads.situacoes.forEach((x) => $("#pl_situacao").append(`<option value="${x.codigo}">${escapar(x.descricao)}</option>`));
+    // Estratégia gravada que o usuário não vê (ou inativa) continua aparecendo pelo nome
+    if (p.estrategia && !$(`#pl_estrategia option[value="${p.estrategia}"]`).length) {
+        $("#pl_estrategia").append(`<option value="${p.estrategia}">${escapar(p.estrategia_nome || `Estratégia ${p.estrategia}`)}</option>`);
+    }
+    $("#pl_estrategia").val(p.estrategia ? String(p.estrategia) : "");
+    opcoesFases(p.estrategia, p.fase);
+    if (p.fase && !$("#pl_fase").val()) $("#pl_fase").append(`<option value="${p.fase}">${escapar(p.fase_nome || `Fase ${p.fase}`)}</option>`).val(String(p.fase));
+    $("#pl_situacao").val(p.situacao ? String(p.situacao) : "");
+
+    const marcados = new Set(padroesLeads.padroes ? p.campos : padroesLeads.campos.map((c) => c.chave));
+    const leitura = modo === "view";
+    $("#pl_campos").html(padroesLeads.campos.map((c) => `
+        <div class="col-6 col-md-3">
+            <div class="custom-control custom-checkbox">
+                <input type="checkbox" class="custom-control-input pl-campo" id="pl_c_${c.chave}" value="${c.chave}" ${marcados.has(c.chave) || c.obrigatorio ? "checked" : ""} ${c.obrigatorio || leitura ? "disabled" : ""}>
+                <label class="custom-control-label" for="pl_c_${c.chave}">${escapar(c.rotulo)}${c.obrigatorio ? " <small class=\"text-muted\">(sempre)</small>" : ""}</label>
+            </div>
+        </div>`).join(""));
+    $("#resumo_padroes_leads").text(p.estrategia ? `· ${p.estrategia_nome || "estratégia " + p.estrategia}` : "· sem padrões");
+    if (leitura) return;
+
+    $("#pl_estrategia").on("change", function () { opcoesFases($(this).val()); });
+    $("#card_padroes_leads").on("change", "select, input", () => { padroesAlterados = true; alterado = true; });
+}
+
+function validarPadroesLeads(pendentes) {
+    if (!padroesAlterados || !$("#pl_estrategia").val()) return;
+    if (!$("#pl_fase").val()) pendentes.push({ campo: "#pl_fase", texto: "Padrões para leads: fase" });
+    if (!$("#pl_situacao").val()) pendentes.push({ campo: "#pl_situacao", texto: "Padrões para leads: situação" });
+}
+
+async function gravarPadroesLeads(id) {
+    if (!padroesAlterados) return true;
+    const corpo = {
+        estrategia: $("#pl_estrategia").val() || null,
+        fase: $("#pl_fase").val() || null,
+        situacao: $("#pl_situacao").val() || null,
+        campos: $(".pl-campo:checked").map((_, el) => el.value).get(),
+    };
+    const r = await api_requisicao("PUT", `/crm_evento/${id}/padroes_leads`, corpo);
+    if (!r.ok) {
+        avisarErroApi(r, "O evento foi salvo, mas os padrões para leads não");
+        return false;
+    }
+    padroesAlterados = false;
+    return true;
 }
 
 async function salvar(modo) {
@@ -112,6 +194,8 @@ async function salvar(modo) {
         avisarErroApi(resultado, `Não foi possível salvar ${cfg.artigo} ${cfg.singular}`);
         return;
     }
+    // Padrões para leads: gravados depois do evento (endpoint próprio); se falhar, fica na tela para corrigir
+    if (modo === "edit" && !(await gravarPadroesLeads($("#id").val()))) return;
     alterado = false;
     const nome = cfg.singular.charAt(0).toUpperCase() + cfg.singular.slice(1);
     toastr["success"](modo === "edit" ? `${nome} atualizad${cfg.artigo}.` : `${nome} cadastrad${cfg.artigo}.`, "Sucesso");
@@ -207,6 +291,7 @@ export function iniciarFormulario(modo) {
             }
         } else {
             await carregar();
+            await carregarPadroesLeads($("#id").val(), modo);
             iniciarHistorico({ tabela: cfg.tabela, registroId: $("#id").val() });
         }
         if (modo === "view") return;

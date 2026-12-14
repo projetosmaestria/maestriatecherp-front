@@ -103,9 +103,31 @@ export function itensMenuTarefa(t) {
     return itensMenu([["Situação", situacao], ["Estrutura", estrutura], ["Projeto", projeto]], { atributo: "acao-tarefa", codigo: t.id });
 }
 
+/**
+ * Grava pela API (gravar(extras) → resultado de api_requisicao) e, quando a tarefa do CRM pede a observação de
+ * encerramento para ser concluída (422 observacao_conclusao, parâmetro "Encerrar tarefa do CRM sem observação" = Não),
+ * pede o texto e grava de novo. Devolve o resultado da última tentativa (cancelado: true quando o usuário desistiu).
+ */
+export async function gravarComEncerramento(gravar) {
+    let r = await gravar({});
+    while (!r.ok && r.status === 422 && r.dados && r.dados.codigo === "observacao_conclusao") {
+        const p = await Swal.fire({
+            title: "Observação de encerramento",
+            html: `<p class="text-muted small mb-2">${escapar(r.mensagem || "Informe a observação para concluir a tarefa.")}</p>`,
+            input: "textarea", inputPlaceholder: "O que foi feito ou o resultado do contato", inputAttributes: { maxlength: 5000, "aria-label": "Observação de encerramento" },
+            showCancelButton: true, confirmButtonText: "Concluir a tarefa", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+            inputValidator: (v) => (String(v || "").trim() ? undefined : "Informe a observação de encerramento."),
+        });
+        if (!p.isConfirmed) return { ...r, cancelado: true };
+        r = await gravar({ observacao_conclusao: String(p.value).trim() });
+    }
+    return r;
+}
+
 /** Muda a situação pela API; devolve a tarefa gravada ou null (o aviso já foi mostrado). */
 export async function mudarSituacao(id, situacao, versao) {
-    const r = await api_requisicao("PUT", `/projeto_tarefa/${encodeURIComponent(id)}/situacao`, { situacao, versao });
+    const r = await gravarComEncerramento((extras) => api_requisicao("PUT", `/projeto_tarefa/${encodeURIComponent(id)}/situacao`, { situacao, versao, ...extras }));
+    if (r.cancelado) return null;
     if (!r.ok) {
         await avisarErroApi(r, "Não foi possível mudar a situação");
         return null;
