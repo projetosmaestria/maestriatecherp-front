@@ -1714,6 +1714,21 @@ if (!function_exists('permissoes_grupos')) {
                     '05' => ['emitir relatórios e exportar os cenários', 'Relatórios'],
                 ],
             ],
+            '169' => [
+                'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 169 - Previsão e Realização de Receitas e Despesas',
+                'objeto' => 'previsto x realizado',
+                'funcoes' => [
+                    '01' => ['lançar a previsão de receitas e despesas', 'Lançamentos'],
+                    '02' => ['emitir e exportar o previsto x realizado por cenário e por centro de custo', 'Relatório'],
+                ],
+            ],
+            '170' => [
+                'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 170 - Relatório Comparativo de Cenários',
+                'objeto' => 'comparativo de cenários',
+                'funcoes' => [
+                    '01' => ['emitir e exportar a comparação de cenários', 'Acessar'],
+                ],
+            ],
             '128' => [
                 'caminho' => 'Aba Financeiro &gt; Movimentação &gt; Movimento de cheques &gt; 128 - Descontos',
                 'objeto' => 'descontos de cheques',

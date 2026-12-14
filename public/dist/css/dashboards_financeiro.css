@@ -38,3 +38,22 @@ body.tela-nova .da-tabela.grid-padrao thead th, body.tela-nova .da-tabela.grid-p
     .da-tabela th:first-child, .da-tabela td:first-child { position: static; min-width: 0; }
 }
 @media (max-width: 576px) { .dc-grafico { height: 280px; } }
+
+/* Previsto x realizado (financial/planned_actual): botões das visões, célula com realizado e previsto, link do realizado e teto */
+.pr-visoes { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pr-visoes .pr-visao.active { background: #375265; border-color: #375265; color: #fff; }
+.pr-seletor { width: auto; max-width: 16rem; }
+.pr-celula { display: block; line-height: 1.15; }
+.pr-prev { display: block; font-size: .7rem; color: var(--tn-texto-2); }
+.pr-link { border: 0; background: transparent; padding: 0; color: inherit; font: inherit; text-decoration: underline dotted; text-underline-offset: 2px; cursor: pointer; }
+.pr-link:hover, .pr-link:focus-visible { color: #375265; text-decoration-style: solid; }
+.pr-ruim, .pr-ruim .pr-link { color: var(--tn-erro); }
+.pr-bom, .pr-bom .pr-link { color: #15803d; }
+body.tela-nova .da-tabela.grid-padrao tbody tr td.pr-teto-estourado, .da-tabela td.pr-teto-estourado { background: rgba(185, 28, 28, .1); }
+.pr-selo-teto { font-size: .68rem; vertical-align: middle; }
+.da-tabela th.pr-coluna { white-space: normal; min-width: 8.5rem; text-align: right; }
+@media (max-width: 767.98px) {
+    .pr-visoes .pr-visao { flex: 1 1 100%; }
+    .pr-ferramentas { width: 100%; }
+    .pr-seletor, .pr-seletor.da-seletor-mes { max-width: none; width: 100%; flex: 1 1 100%; }
+}
