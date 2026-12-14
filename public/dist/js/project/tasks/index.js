@@ -20,6 +20,8 @@ import { configBuscaColaborador, textoColaborador } from "../../helpers/buscas/c
  * Visões Lista | Quadro | Calendário (etapa 5) com os mesmos filtros: utils/quadro.js e utils/calendario.js; a visão
  * e as opções dela (canceladas, só principais, raias) ficam no sessionStorage com os filtros e o "Limpar" volta
  * para a lista.
+ * Minhas tarefas traz também as tarefas do CRM (oportunidades; leads na etapa 4), com o filtro "Origem"; Tarefas dos
+ * projetos pede só as de projeto (origem=P).
  */
 
 const MINHAS = Number($(".tela").data("minhas")) === 1;
@@ -27,13 +29,14 @@ const TELA = MINHAS ? "minhas_tarefas" : "projeto_tarefas";
 const CHAVE_FILTROS = `${TELA}_filtros`;
 const CHAVE_AVANCADO = `${TELA}_filtro_avancado`;
 const PADRAO = {
-    texto: "", situacao: "abertas", prazo: "", prioridade: "", papel: "", projeto_id: "", projeto_texto: "", responsavel_id: "", responsavel_texto: "",
+    texto: "", situacao: "abertas", prazo: "", prioridade: "", papel: "", origem: "", projeto_id: "", projeto_texto: "", responsavel_id: "", responsavel_texto: "",
     visao: "lista", canceladas: false, principais: false, raias: "",
 };
 const VISOES = ["lista", "quadro", "calendario"];
 const NOMES_SITUACAO = { abertas: "abertas", A: "a fazer", E: "em andamento", I: "impedidas", R: "em revisão", C: "concluídas", X: "canceladas" };
 const NOMES_PRAZO = { vencidas: "vencidas", hoje: "vencem hoje", semana: "próximos 7 dias", sem_prazo: "sem prazo" };
 const NOMES_PAPEL = { R: "sou o responsável", A: "sou auxiliar", I: "acompanho" };
+const NOMES_ORIGEM = { P: "só projetos", O: "só oportunidades", L: "só leads" };
 const NOMES_PRIORIDADE = { 1: "prioridade baixa", 2: "prioridade normal", 3: "prioridade alta", 4: "urgentes" };
 let filtroAvancado = null;
 
@@ -48,8 +51,10 @@ function lerFiltrosRapidos() {
     if (MINHAS) {
         f.minhas = "1";
         f.papel = $("#filtro_papel").val() ?? "";
+        f.origem = $("#filtro_origem").val() ?? "";
     } else {
         f.responsavel_id = $("#filtro_responsavel").val() || "";
+        f.origem = "P";
     }
     return f;
 }
@@ -85,7 +90,7 @@ function definirResponsavel(codigo, texto) {
 
 function aplicarFiltros(f) {
     $("#filtro_texto").val(f.texto || "");
-    [["#filtro_situacao", f.situacao ?? "abertas"], ["#filtro_prazo", f.prazo], ["#filtro_prioridade", f.prioridade], ["#filtro_papel", f.papel]].forEach(([id, v]) => {
+    [["#filtro_situacao", f.situacao ?? "abertas"], ["#filtro_prazo", f.prazo], ["#filtro_prioridade", f.prioridade], ["#filtro_papel", f.papel], ["#filtro_origem", f.origem]].forEach(([id, v]) => {
         $(id).val(v ?? "");
         if ($(id).val() === null) $(id).val($(id).find("option").first().val());
     });
@@ -133,6 +138,7 @@ function descreverFiltros(total, mostradas = null) {
     if (f.projeto_id) partes.push($("#filtro_projeto_texto").val());
     if (f.responsavel_id) partes.push(`responsável: ${$("#filtro_responsavel_texto").val()}`);
     if (MINHAS && f.papel) partes.push(NOMES_PAPEL[f.papel]);
+    if (MINHAS && f.origem) partes.push(NOMES_ORIGEM[f.origem]);
     if (visao === "quadro") partes.push(opcoes.canceladas ? "todas as situações" : "sem as canceladas", "concluídas dos últimos 30 dias");
     else partes.push(f.situacao ? NOMES_SITUACAO[f.situacao] : "todas as situações");
     if (visao !== "lista" && opcoes.principais) partes.push("só tarefas principais");
@@ -198,7 +204,7 @@ $(async function () {
         clearTimeout(temporizador);
         temporizador = setTimeout(recarregar, 350);
     });
-    $("#filtro_situacao, #filtro_prazo, #filtro_prioridade, #filtro_papel").on("change", recarregar);
+    $("#filtro_situacao, #filtro_prazo, #filtro_prioridade, #filtro_papel, #filtro_origem").on("change", recarregar);
     $("#opcao_canceladas, #opcao_principais, #opcao_raias").on("change", recarregar);
 
     $("#btnBuscarProjeto, #filtro_projeto_texto").on("click", () => abrirBusca({
@@ -238,6 +244,8 @@ $(async function () {
         painel, container: "#grid-lista", grid: "#datatable-tarefas", tabela: () => tabela,
         abrir: (codigo) => { location.href = `${window.base_url || ""}/project/tasks/view/${codigo}`; },
     });
+    // Link da oportunidade na grid: abre a oportunidade, sem abrir a prévia da linha
+    $("#grid-lista").on("click", "#datatable-tarefas a[href*='/crm/']", (e) => e.stopPropagation());
     ligarMenuTarefa({
         // Primeiro a tarefa da visão aberta (recarregada a cada mudança), depois a da prévia e a da grid
         buscar: (id) => {

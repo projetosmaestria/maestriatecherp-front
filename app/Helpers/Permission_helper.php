@@ -660,6 +660,22 @@ if (!function_exists('permissoes_grupos')) {
             '195' => $cadastroCrm('195 - Lista de Eventos', 'eventos do CRM'),
             '196' => $cadastroCrm('196 - Lista de Campanhas', 'campanhas do CRM'),
             '197' => $cadastroCrm('197 - Lista de Mídias', 'mídias do CRM'),
+            // CRM e BI > Cadastros > Estratégias: a .05 do desktop é "Inativar"
+            '194' => array_replace_recursive($cadastroCrm('194 - Lista de Estratégias', 'estratégias do CRM'), [
+                'funcoes' => ['05' => ['ativar ou inativar estratégias do CRM', 'Inativar']],
+            ]),
+            // CRM e BI > Configurações > Status de oportunidades (código do SAX Web; no desktop a tela não tinha permissão)
+            '1049' => [
+                'caminho' => 'Aba CRM &gt; Cadastro &gt; 1049 - Status de oportunidades',
+                'objeto' => 'status de oportunidades',
+                'funcoes' => [
+                    '01' => ['consultar os status de oportunidades', 'Consultar'],
+                    '02' => ['cadastrar status de oportunidades', 'Novo'],
+                    '03' => ['alterar status de oportunidades', 'Alterar'],
+                    '04' => ['excluir status de oportunidades', 'Excluir'],
+                    '05' => ['exportar os status de oportunidades', 'Relatórios'],
+                ],
+            ],
             // Concorrentes: sem tela própria no SAX Web (cadastrados pela busca da aba Concorrentes da oportunidade); o desktop não tem a .05
             '193' => [
                 'caminho' => 'Aba CRM &gt; Cadastro &gt; 193 - CRM Lista de Concorrentes',
@@ -669,6 +685,42 @@ if (!function_exists('permissoes_grupos')) {
                     '02' => ['cadastrar concorrentes do CRM', 'Inserir'],
                     '03' => ['alterar concorrentes do CRM', 'Alterar'],
                     '04' => ['excluir concorrentes do CRM', 'Excluir'],
+                ],
+            ],
+            '190' => [
+                'caminho' => 'Aba CRM &gt; Cadastro &gt; 190 - CRM Lista de Oportunidades',
+                'objeto' => 'oportunidades do CRM',
+                'funcoes' => [
+                    '01' => ['consultar as oportunidades do CRM', 'Acessar a Tela(Listar)'],
+                    '02' => ['cadastrar oportunidades', 'Inserir Novo Registro'],
+                    '03' => ['alterar oportunidades', 'Alterar Registro'],
+                    '04' => ['excluir oportunidades', 'Excluir'],
+                    '05' => ['incluir notas nas oportunidades', 'Inserir Nota(Anotações)'],
+                    '06' => ['ver os detalhes das oportunidades', 'Exibir Detalhes'],
+                    '07' => ['ver o funil de vendas', 'Exibir Funil de Vendas'],
+                    '08' => ['escolher outro colaborador na oportunidade', 'Alterar Colaborador'],
+                    '09' => ['escolher o responsável da oportunidade', 'Alterar Responsável'],
+                    '10' => ['escolher a si mesmo como responsável da oportunidade', 'Alterar Responsável(Somente alterar para o usuário atual)'],
+                    '11' => ['gerar os relatórios e exportar as oportunidades', 'Relatórios'],
+                ],
+            ],
+            // Leads do CRM: .05/.06/.08/.09/.10/.14/.15 sem uso na etapa 4a do SAX Web; .17 criada pelo SAX Web
+            '191' => [
+                'caminho' => 'Aba CRM &gt; Cadastro &gt; 191 - CRM Lista de Leads',
+                'objeto' => 'leads do CRM',
+                'funcoes' => [
+                    '01' => ['consultar os leads do CRM', 'Visualizar'],
+                    '02' => ['cadastrar leads', 'Inserir Novo Registro'],
+                    '03' => ['alterar leads (dados, notas, fase e tarefas)', 'Alterar Registro'],
+                    '04' => ['excluir leads', 'Excluir'],
+                    '07' => ['converter leads em clientes', 'Converter para Cliente'],
+                    '10' => ['importar leads', 'Importar Leads'],
+                    '11' => ['ver os leads de outros colaboradores', 'Visualizar Leads de outros colaboradores'],
+                    '12' => ['ver os leads vencidos', 'Visualizar Leads vencidos'],
+                    '13' => ['atribuir vendedores, operadores e captadores aos leads', 'Atribuir vendedores'],
+                    '14' => ['importar leads por arquivo', 'Importar Leads por Arquivo'],
+                    '16' => ['agendar o retorno dos leads', 'Cadastrar Data de Retorno de Leads'],
+                    '17' => ['gerar os relatórios e exportar os leads', 'Relatórios'],
                 ],
             ],
             // A 488 só tem "Acessar": libera ver e gravar a matriz, como no desktop

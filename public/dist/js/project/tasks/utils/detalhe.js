@@ -77,7 +77,9 @@ export function desenharResumo(t) {
     const corpo = `
         <section class="pd-secao">
             <h3>Onde fica</h3>
-            ${linha("Projeto", escapar(`${t.projeto_id} - ${textoValido(t.nome_projeto)}`))}
+            ${t.crm_tipo
+                ? linha(t.crm_tipo === "L" ? "Lead" : "Oportunidade", t.crm_link ? `<a href="${base()}/${t.crm_link}">${escapar(t.crm_rotulo || "")}</a>` : escapar(t.crm_rotulo || ""))
+                : linha("Projeto", escapar(`${t.projeto_id} - ${textoValido(t.nome_projeto)}`))}
             ${linha("Atividade", t.atividade_id ? escapar(`${t.atividade_id} - ${textoValido(t.nome_atividade)}`) : "")}
             ${linha("Tarefa-mãe", t.pai_id ? `<a href="${base()}/project/tasks/view/${t.pai_id}">${escapar(`${t.pai_id} - ${t.titulo_pai || ""}`)}</a>` : "")}
         </section>
@@ -86,7 +88,7 @@ export function desenharResumo(t) {
             <h3>Prazos e esforço</h3>
             ${linha(t.tipo === "M" ? "Data do marco" : "Previsto", t.tipo === "M" ? dataBr(t.fim_previsto) : periodo(t.inicio_previsto, t.fim_previsto) || '<span class="text-muted">sem prazo</span>')}
             ${linha("Real", periodo(t.inicio_real, t.fim_real))}
-            ${linha("Horas previstas", horas(t.horas_previstas))}
+            ${t.crm_tipo ? "" : linha("Horas previstas", horas(t.horas_previstas))}
             ${t.tipo === "M" ? "" : linha("Concluído", barraPercentual(t.percentual))}
         </section>
         ${descricao}${dependencias(t)}${subtarefas(t)}${eventos(t)}`;
@@ -94,7 +96,7 @@ export function desenharResumo(t) {
     const rodape = rodapePrevia({
         abrir: `${base()}/project/tasks/view/${encodeURIComponent(t.id)}`,
         rotuloAbrir: "Abrir tarefa",
-        editar: linkPermitido(`${base()}/project/tasks/edit/${encodeURIComponent(t.id)}`, "alterar"),
+        editar: t.crm_tipo ? `href="${base()}/project/tasks/edit/${encodeURIComponent(t.id)}"` : linkPermitido(`${base()}/project/tasks/edit/${encodeURIComponent(t.id)}`, "alterar"),
         menu: itensMenuTarefa(t),
     }) + botoesSituacao(t);
     return { titulo: escapar(t.titulo), subtitulo, corpo, rodape };

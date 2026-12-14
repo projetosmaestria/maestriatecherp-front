@@ -1355,6 +1355,32 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('eventos/edit/(:num)', 'Eventos::edit/$1');
         $routes->get('eventos/view/(:num)', 'Eventos::view/$1');
         $routes->get('eventos/exportar/(:alpha)', 'Eventos::exportar/$1');
+        // Estratégias 194 (Cadastros)
+        $routes->get('estrategias', 'Estrategias::index');
+        $routes->get('estrategias/create', 'Estrategias::create');
+        $routes->get('estrategias/edit/(:num)', 'Estrategias::edit/$1');
+        $routes->get('estrategias/view/(:num)', 'Estrategias::view/$1');
+        $routes->get('estrategias/exportar/(:alpha)', 'Estrategias::exportar/$1');
+        // Oportunidades 190 (Aba CRM > Cadastro > CRM Lista de Oportunidades do desktop)
+        $routes->get('oportunidades', 'Oportunidades::index');
+        $routes->get('oportunidades/create', 'Oportunidades::create');
+        $routes->get('oportunidades/funil', 'Oportunidades::funil');
+        $routes->get('oportunidades/relatorio', 'Oportunidades::relatorio');
+        $routes->get('oportunidades/edit/(:num)', 'Oportunidades::edit/$1');
+        $routes->get('oportunidades/view/(:num)', 'Oportunidades::view/$1');
+        $routes->get('oportunidades/exportar/(:alpha)', 'Oportunidades::exportar/$1');
+        // Leads 191 (Aba CRM > Cadastro > CRM Lista de Leads do desktop)
+        $routes->get('leads', 'Leads::index');
+        $routes->get('leads/create', 'Leads::create');
+        $routes->get('leads/edit/(:num)', 'Leads::edit/$1');
+        $routes->get('leads/view/(:num)', 'Leads::view/$1');
+        $routes->get('leads/exportar/(:alpha)', 'Leads::exportar/$1');
+        // Status de oportunidades 1049 (Configurações)
+        $routes->get('status_oportunidades', 'StatusOportunidades::index');
+        $routes->get('status_oportunidades/create', 'StatusOportunidades::create');
+        $routes->get('status_oportunidades/edit/(:num)', 'StatusOportunidades::edit/$1');
+        $routes->get('status_oportunidades/view/(:num)', 'StatusOportunidades::view/$1');
+        $routes->get('status_oportunidades/exportar/(:alpha)', 'StatusOportunidades::exportar/$1');
         $routes->get('sales_dashboard', 'Sales_dashboard::index');
         $routes->get('sellers_dashboard', 'Sellers_dashboard::index');
         $routes->get('profitability', 'Profitability::index');

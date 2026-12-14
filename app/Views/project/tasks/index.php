@@ -8,7 +8,7 @@
             <div class="tn-titulo">
                 <h1><?= $minhas ? 'Minhas tarefas' : 'Tarefas dos projetos' ?></h1>
                 <p><?= $minhas
-                    ? 'Tarefas em que você é o responsável ou auxiliar, de todos os projetos, com prazo, situação e prioridade.'
+                    ? 'Tarefas em que você é o responsável ou auxiliar, dos projetos e das oportunidades do CRM, com prazo, situação e prioridade.'
                     : 'Tarefas, subtarefas e marcos dos projetos de que você participa, com responsável, auxiliares, prazos e situação.' ?></p>
             </div>
             <div class="tela-acoes">
@@ -71,6 +71,15 @@
                         </div>
                     </div>
                     <?php if ($minhas): ?>
+                        <div class="form-group">
+                            <label for="filtro_origem">Origem</label>
+                            <select id="filtro_origem" class="form-control" data-segmentos>
+                                <option value="" selected>Todas</option>
+                                <?php foreach ($origens as $valor => $texto): ?>
+                                    <option value="<?= $valor ?>"><?= esc($texto) ?></option>
+                                <?php endforeach ?>
+                            </select>
+                        </div>
                         <div class="form-group">
                             <label for="filtro_papel">Meu papel</label>
                             <select id="filtro_papel" class="form-control" data-segmentos>

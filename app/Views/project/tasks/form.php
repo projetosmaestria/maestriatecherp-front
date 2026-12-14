@@ -48,7 +48,9 @@ $numero = function (string $campo, string $rotulo, string $placeholder) use ($bl
     <?= bloqueio_permissao('1046.01', 'data-aviso-proprias') ?>
     <?= bloqueio_permissao('1046.04', 'data-aviso-custo') ?>>
     <div class="container-fluid">
-        <form id="form-cadastro" novalidate onsubmit="return false" data-pai="<?= esc($pai ?? '') ?>" data-projeto="<?= esc($projeto ?? '') ?>">
+        <?php // Tarefa da oportunidade ou do lead (CRM): data-oportunidade / data-lead na inclusão; data-voltar leva de volta à oportunidade ao salvar ?>
+        <form id="form-cadastro" novalidate onsubmit="return false" data-pai="<?= esc($pai ?? '') ?>" data-projeto="<?= esc($projeto ?? '') ?>"
+            data-oportunidade="<?= esc($oportunidade ?? '') ?>" data-lead="<?= esc($lead ?? '') ?>" data-voltar="<?= esc($voltar ?? '', 'attr') ?>">
             <?php if ($method == 'view' || $method == 'edit'): ?>
                 <input type="hidden" name="id" id="id" value="<?= esc($id) ?>">
                 <input type="hidden" id="versao">
@@ -69,7 +71,7 @@ $numero = function (string $campo, string $rotulo, string $placeholder) use ($bl
                                 <div class="ajuda">O que precisa ser feito, em poucas palavras (até 200 caracteres).</div>
                             </div>
                         </div>
-                        <div class="col-12 col-md-4">
+                        <div class="col-12 col-md-4 so-projeto">
                             <div class="form-group">
                                 <label for="tipo">Tipo</label>
                                 <select class="form-control" id="tipo" name="tipo" data-segmentos <?= $bloqueio ?>>
@@ -81,10 +83,22 @@ $numero = function (string $campo, string $rotulo, string $placeholder) use ($bl
                         </div>
                     </div>
                     <div class="row">
-                        <div class="col-12 col-md-4">
+                        <div class="col-12 col-md-8 d-none" id="grupo_oportunidade">
+                            <div class="form-group">
+                                <label for="oportunidade_texto">Oportunidade</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="oportunidade_texto" readonly disabled>
+                                    <div class="input-group-append">
+                                        <a class="btn btn-outline-secondary" id="link_oportunidade" href="#" title="Abrir a oportunidade" aria-label="Abrir a oportunidade"><i class="fas fa-external-link-alt"></i></a>
+                                    </div>
+                                </div>
+                                <div class="ajuda">Tarefa da oportunidade do CRM: quem pode alterar a oportunidade cria e altera as tarefas dela. Sem atividade, predecessoras, horas e portal do cliente (só nas tarefas de projeto).</div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-4 so-projeto">
                             <?= $busca('projeto_id', 'Projeto', 'Escolha o projeto', 'Só projetos ativos de que você participa.', true) ?>
                         </div>
-                        <div class="col-12 col-md-4">
+                        <div class="col-12 col-md-4 so-projeto">
                             <?= $busca('atividade_id', 'Atividade (fase)', 'Sem atividade', 'Fase do projeto (cadastro de atividades), opcional.') ?>
                         </div>
                         <div class="col-12 col-md-4">
@@ -179,7 +193,7 @@ $numero = function (string $campo, string $rotulo, string $placeholder) use ($bl
             </div>
 
             <?php // Portal do cliente (etapa 7a): o que o cliente vê pelo link do Painel do projeto e o pedido de aprovação ?>
-            <div class="card" id="card_portal_cliente">
+            <div class="card so-projeto" id="card_portal_cliente">
                 <div class="card-header"><h2 class="card-title">Portal do cliente</h2></div>
                 <div class="card-body pb-1">
                     <div class="row">
@@ -206,7 +220,7 @@ $numero = function (string $campo, string $rotulo, string $placeholder) use ($bl
                 </div>
             </div>
 
-            <div class="card">
+            <div class="card so-projeto" id="card_dependencias">
                 <div class="card-header"><h2 class="card-title">Dependências</h2></div>
                 <div class="card-body pb-1">
                     <div class="form-group">
@@ -276,7 +290,7 @@ $numero = function (string $campo, string $rotulo, string $placeholder) use ($bl
                             </div>
                         </div>
                     </div>
-                    <div class="card">
+                    <div class="card so-projeto" id="card_horas">
                         <div class="card-header">
                             <a data-toggle="collapse" href="#secao_horas" role="button" aria-expanded="false" aria-controls="secao_horas">
                                 <span>Horas <small class="text-muted" id="resumo_horas"></small></span>

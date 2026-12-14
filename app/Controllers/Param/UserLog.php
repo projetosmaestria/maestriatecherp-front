@@ -45,8 +45,12 @@ class UserLog extends BaseController
         'crm_midias' => ['nome' => 'Mídias do CRM', 'tela' => 'crm/midias/view/'],
         'crm_campanhas' => ['nome' => 'Campanhas do CRM', 'tela' => 'crm/campanhas/view/'],
         'crm_eventos' => ['nome' => 'Eventos do CRM', 'tela' => 'crm/eventos/view/'],
+        'crm_estrategia' => ['nome' => 'Estratégias do CRM', 'tela' => 'crm/estrategias/view/'],
+        'status_oportunidade_crm' => ['nome' => 'Status de oportunidades', 'tela' => 'crm/status_oportunidades/view/'],
         // Concorrentes do CRM: sem tela própria (cadastrados pela aba Concorrentes da oportunidade)
         'crm_concorrente' => ['nome' => 'Concorrentes do CRM', 'tela' => ''],
+        'crm_oportunidade' => ['nome' => 'Oportunidades do CRM', 'tela' => 'crm/oportunidades/view/'],
+        'crm_lead' => ['nome' => 'Leads do CRM', 'tela' => 'crm/leads/view/'],
         'etiqueta_modelo' => ['nome' => 'Modelos de etiqueta', 'tela' => 'param/label_models/view/'],
         'documento_modelo' => ['nome' => 'Modelos de documentos', 'tela' => 'param/document_models/view/'],
         // Um único registro (a matriz inteira): o link abre a tela, sem o código
