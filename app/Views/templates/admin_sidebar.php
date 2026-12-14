@@ -2669,7 +2669,7 @@
 					['Previsão e realização trimestral', 'fa-calendar-alt', 'accounting/forecast_actual_quarterly', '169.02', '\App\Controllers\Accounting\Forecast_actual_quarterly'],
 					['Linhas do demonstrativo anual', 'fa-stream', 'accounting/annual_statement_lines', '169.03', '\App\Controllers\Accounting\Annual_statement_lines'],
 					['Demonstrativo anual', 'fa-file-alt', 'accounting/annual_statement', '169.02', '\App\Controllers\Accounting\Annual_statement'],
-					['Planejamento e realização em publicidade', 'fa-bullhorn'],
+					['Planejamento e realização em publicidade', 'fa-bullhorn', 'accounting/advertising_fund', '169.02', '\App\Controllers\Accounting\Advertising_fund'],
 					['Taxa de inadimplência', 'fa-percent', 'accounting/delinquency_rate', '169.02', '\App\Controllers\Accounting\Delinquency_rate'],
 					['Blocos do resumo do balancete', 'fa-list', 'accounting/trial_balance_blocks', '167.03', '\App\Controllers\Accounting\Trial_balance_blocks'],
 					['Resumo do balancete', 'fa-file-alt', 'accounting/trial_balance_summary', '167.02', '\App\Controllers\Accounting\Trial_balance_summary'],
