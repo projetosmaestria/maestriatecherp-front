@@ -1020,6 +1020,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('receiving_check/(:num)', 'Receiving_check::conferir/$1');
         // Importação do arquivo CONEMB (conhecimentos de frete da transportadora; API /conemb)
         $routes->get('conemb_import', 'Conemb_import::index');
+        // Importação do arquivo DOCCOB (cobrança dos fretes da transportadora; API /doccob)
+        $routes->get('doccob_import', 'Doccob_import::index');
         // Cotações de compra (029)
         $routes->get('quotations', 'Quotations::index');
         $routes->get('quotations/create', 'Quotations::create');

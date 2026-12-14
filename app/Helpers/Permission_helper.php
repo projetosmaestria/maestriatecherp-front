@@ -1713,6 +1713,12 @@ if (!function_exists('permissoes_grupos')) {
                 'objeto' => 'a importação do arquivo CONEMB',
                 'funcoes' => ['01' => ['importar o arquivo CONEMB', 'Acessar']],
             ],
+            // Compras > Importação do arquivo DOCCOB (cobrança dos fretes da transportadora); no desktop, Compras > Arquivos Transportadora
+            '491' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Compra &gt; Arquivos Transportadora &gt; 491 - Arquivo DOCCOB',
+                'objeto' => 'a importação do arquivo DOCCOB',
+                'funcoes' => ['01' => ['importar o arquivo DOCCOB', 'Acessar']],
+            ],
             '341' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Utilitários &gt; Exportação de dados &gt; Gerador de arquivos (personalizado) &gt; 341 - Fornecedores',
                 'funcoes' => ['01' => ['exportar dados de fornecedores', 'Acessar']],
