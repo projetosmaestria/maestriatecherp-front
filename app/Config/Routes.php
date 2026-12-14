@@ -1598,6 +1598,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('annual_statement/exportar/(:alpha)', 'Annual_statement::exportar/$1');
         $routes->get('annual_statement_lines', 'Annual_statement_lines::index');
         $routes->get('annual_statement_lines/(:num)', 'Annual_statement_lines::index/$1');
+        $routes->get('delinquency_rate', 'Delinquency_rate::index');
+        $routes->get('delinquency_rate/exportar/(:alpha)', 'Delinquency_rate::exportar/$1');
         // Contábil > Relatório diário (livro diário com o transporte de folha no PDF; permissão 165.01; só leitura)
         $routes->get('journal', 'Journal::index');
         $routes->get('journal/exportar/(:alpha)', 'Journal::exportar/$1');
