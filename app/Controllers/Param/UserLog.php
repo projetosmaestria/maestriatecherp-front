@@ -180,6 +180,7 @@ class UserLog extends BaseController
         'contabil_demonstrativo_linha' => ['nome' => 'Linhas do demonstrativo anual (Contábil)', 'tela' => 'accounting/annual_statement_lines/'],
         'inventarios' => ['nome' => 'Inventários (Contábil e Escrita)', 'tela' => 'accounting/inventories/view/'],
         'correcao_inventario_sped' => ['nome' => 'Correções do inventário SPED (Contábil e Escrita)', 'tela' => 'accounting/inventory_corrections/view/'],
+        'cad_nf_espelho' => ['nome' => 'Espelho fiscal (Contábil e Escrita)', 'tela' => ''],
         'tabela_irpf' => ['nome' => 'Tabela do imposto de renda - pessoa física (Imobiliária)', 'tela' => 'realty/income_tax_tables/view/'],
         'tabela_reducao' => ['nome' => 'Tabela de isenção e redução do IR (Imobiliária)', 'tela' => 'realty/income_tax_reductions/view/'],
         'boxes' => ['nome' => 'Imóveis (Imobiliária)', 'tela' => 'realty/properties/view/'],
