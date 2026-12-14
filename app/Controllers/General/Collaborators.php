@@ -126,6 +126,11 @@ class Collaborators extends BaseController
         $this->context['estados'] = get_uf();
         $this->context['tipos'] = self::TIPOS;
         $this->context['permissoes'] = $this->permissoesTela();
+        // Usuário Xkey: select com busca por nome ou e-mail
+        $this->styles[] = '/plugins/select2/css/select2.min.css';
+        $this->styles[] = '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css';
+        $this->scripts[] = '/plugins/select2/js/select2.full.min.js';
+        $this->scripts[] = '/plugins/select2/js/i18n/pt-BR.js';
         return $this->tela('general/collaborators/form');
     }
 

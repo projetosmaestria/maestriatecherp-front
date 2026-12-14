@@ -178,6 +178,10 @@ async function usuarioXkey(c, aoAlterar) {
             <select id="ac_xkey" class="form-control"><option value="0">Sem vínculo</option>${foraDaLista}${opcoes}</select>
             ${(d.usuarios || []).length ? "" : '<p class="small text-warning mt-2 mb-0">Nenhum usuário da Xkey está ligado a esta empresa.</p>'}</div>`,
         showCancelButton: true, confirmButtonText: "Gravar", cancelButtonText: "Cancelar", focusConfirm: false,
+        // Busca por nome ou e-mail (select2 dentro da janela, senão a busca dela não recebe o foco)
+        didOpen: (popup) => {
+            if ($.fn.select2) $("#ac_xkey").select2({ theme: "bootstrap4", width: "100%", language: "pt-BR", dropdownParent: $(popup) });
+        },
         preConfirm: () => Number(document.getElementById("ac_xkey").value) || 0,
     });
     if (!res.isConfirmed || res.value === atual) return;
