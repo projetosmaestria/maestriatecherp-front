@@ -37,14 +37,21 @@ function urlBase() {
 }
 
 const somenteDigitos = (v) => String(v || "").replace(/\D/g, "");
+// CPF/CNPJ sem pontuação; o CNPJ alfanumérico (Receita, a partir de 07/2026) tem letras nas 12 primeiras posições
+const limparDoc = (v) => String(v || "").toUpperCase().replace(/[^0-9A-Z]/g, "");
 const pessoa = () => ($("#tipo_f").is(":checked") ? "F" : "J");
 
 // ---------- Máscaras e validação de documento ----------
 
 function mascararDoc(valor, tipo) {
-    const d = somenteDigitos(valor).slice(0, tipo === "F" ? 11 : 14);
-    if (tipo === "F") return d.replace(/^(\d{3})(\d)/, "$1.$2").replace(/^(\d{3})\.(\d{3})(\d)/, "$1.$2.$3").replace(/\.(\d{3})(\d{1,2})$/, ".$1-$2");
-    return d.replace(/^(\d{2})(\d)/, "$1.$2").replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3").replace(/\.(\d{3})(\d)/, ".$1/$2").replace(/(\d{4})(\d{1,2})$/, "$1-$2");
+    if (tipo === "F") {
+        const d = somenteDigitos(valor).slice(0, 11);
+        return d.replace(/^(\d{3})(\d)/, "$1.$2").replace(/^(\d{3})\.(\d{3})(\d)/, "$1.$2.$3").replace(/\.(\d{3})(\d{1,2})$/, ".$1-$2");
+    }
+    const d = limparDoc(valor).slice(0, 14);
+    const c = "[0-9A-Z]";
+    return d.replace(new RegExp(`^(${c}{2})(${c})`), "$1.$2").replace(new RegExp(`^(${c}{2})\\.(${c}{3})(${c})`), "$1.$2.$3")
+        .replace(new RegExp(`\\.(${c}{3})(${c})`), ".$1/$2").replace(new RegExp(`(${c}{4})(${c}{1,2})$`), "$1-$2");
 }
 
 function mascararTelefone(valor) {
@@ -66,10 +73,11 @@ function cpfValido(cpf) {
 }
 
 function cnpjValido(cnpj) {
-    if (!/^\d{14}$/.test(cnpj) || /^(\d)\1{13}$/.test(cnpj)) return false;
+    // Alfanumérico: cada posição vale (código ASCII - 48), então 0-9 seguem iguais e A=17 ... Z=42; os 2 DV são numéricos
+    if (!/^[0-9A-Z]{12}\d{2}$/.test(cnpj) || /^(\d)\1{13}$/.test(cnpj)) return false;
     const calc = (base) => {
         const pesos = base.length === 12 ? [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2] : [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
-        const resto = base.split("").reduce((s, d, i) => s + Number(d) * pesos[i], 0) % 11;
+        const resto = base.split("").reduce((s, d, i) => s + (d.charCodeAt(0) - 48) * pesos[i], 0) % 11;
         return resto < 2 ? 0 : 11 - resto;
     };
     return calc(cnpj.slice(0, 12)) === Number(cnpj[12]) && calc(cnpj.slice(0, 13)) === Number(cnpj[13]);
@@ -87,7 +95,7 @@ function aplicarTipo() {
 }
 
 async function verificarDuplicado() {
-    const digitos = somenteDigitos($("#doc").val());
+    const digitos = limparDoc($("#doc").val());
     avisoDocumento("");
     if (!digitos) return;
     const valido = pessoa() === "F" ? cpfValido(digitos) : cnpjValido(digitos);
@@ -98,7 +106,7 @@ async function verificarDuplicado() {
     const resposta = await api_get("/cliente/", { texto: digitos, ativo: "", limit: 5, offset: 0 }).catch(() => null);
     const atual = String($("#id").val() || "");
     const igual = (resposta && Array.isArray(resposta.data) ? resposta.data : [])
-        .find((c) => somenteDigitos(c.doc) === digitos && String(c.codigo) !== atual);
+        .find((c) => limparDoc(c.doc) === digitos && String(c.codigo) !== atual);
     if (igual) {
         avisoDocumento(
             `<i class="fas fa-exclamation-triangle mr-1"></i>Documento já cadastrado: ` +
@@ -119,7 +127,7 @@ function preencherCampo(seletor, valor, sobrescrever) {
 }
 
 async function consultarReceita(sobrescrever) {
-    const digitos = somenteDigitos($("#doc").val());
+    const digitos = limparDoc($("#doc").val());
     if (pessoa() !== "J" || digitos.length !== 14) {
         if (sobrescrever) avisoDocumento("Digite o CNPJ completo para consultar a Receita.", "warning");
         return;
@@ -511,7 +519,7 @@ function validar() {
     const pendentes = [];
     $(".is-invalid").removeClass("is-invalid");
     const d = coletar();
-    const doc = somenteDigitos(d.doc);
+    const doc = limparDoc(d.doc);
     const rotuloDoc = d.tipo === "F" ? "CPF" : "CNPJ";
     if (!doc) pendentes.push({ campo: "#doc", texto: rotuloDoc });
     else if (d.tipo === "F" ? !cpfValido(doc) : !cnpjValido(doc)) pendentes.push({ campo: "#doc", texto: `${rotuloDoc} inválido` });
@@ -802,7 +810,7 @@ async function copiarDoLead(codigo) {
     Object.entries(valores).forEach(([campo, v]) => {
         if (v !== undefined && v !== null && String(v).trim() !== "" && vazio(campo)) $("#" + campo).val(String(v).trim());
     });
-    if (somenteDigitos(l.cpf_cnpj) && !somenteDigitos($("#doc").val())) $("#doc").val(mascararDoc(l.cpf_cnpj, pessoa()));
+    if (limparDoc(l.cpf_cnpj) && !limparDoc($("#doc").val())) $("#doc").val(mascararDoc(l.cpf_cnpj, pessoa()));
     if (valores.observacoes && String(valores.observacoes).trim()) $("#secao_observacoes").addClass("show");
     await verificarDuplicado();
     return null;
@@ -852,7 +860,7 @@ export function iniciarFormulario(modo) {
         }
 
         // Documento já gravado só muda com a permissão Alterar CPF/CNPJ (001.15)
-        const docGravado = cliente && somenteDigitos(cliente.doc) && !DOC_CORINGA.includes(String(cliente.doc).trim());
+        const docGravado = cliente && limparDoc(cliente.doc) && !DOC_CORINGA.includes(String(cliente.doc).trim());
         if (docGravado && avisoPermissao("documento")) {
             $("#doc, #tipo_j, #tipo_f").prop("readonly", true).on("mousedown keydown", (e) => {
                 if (e.key === "Tab") return;

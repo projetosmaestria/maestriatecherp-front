@@ -1719,6 +1719,12 @@ if (!function_exists('permissoes_grupos')) {
                 'objeto' => 'a importação do arquivo DOCCOB',
                 'funcoes' => ['01' => ['importar o arquivo DOCCOB', 'Acessar']],
             ],
+            // Compras > Geração do arquivo NOTFIS (notas fiscais para a transportadora); no desktop, Compras > Arquivos Transportadora
+            '694' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Compra &gt; Arquivos Transportadora &gt; 694 - Arquivo NOTFIS',
+                'objeto' => 'a geração do arquivo NOTFIS',
+                'funcoes' => ['01' => ['gerar o arquivo NOTFIS', 'Acessar']],
+            ],
             '341' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Utilitários &gt; Exportação de dados &gt; Gerador de arquivos (personalizado) &gt; 341 - Fornecedores',
                 'funcoes' => ['01' => ['exportar dados de fornecedores', 'Acessar']],

@@ -29,7 +29,7 @@ const TEXTOS = ["descricao", "descr_reduz", "num_fabricante", "num_original", "o
 // Casas decimais: as de quantidade seguem o parâmetro da empresa (DECIMAL_PROD_QTDE), ajustadas em aplicarRegras()
 const NUMEROS = { estoque_min: 3, estoque_max: 3, lote_economico: 3, peso: 4, cm_cubico: 3, volumes: 2, garantia: 0, valor_unidade_produzida: 4, prazo_dias_lote_mont: 0 };
 const SELECTS = ["tipo", "subgrupo", "categoria", "origem", "nivel", "cest", "local_produto"];
-const CHAVES = { ativo: "S", mov_saldo: "N", contr_lote_serie: "N", produto_sem_gtin: "N", usar_desc: "N" };
+const CHAVES = { ativo: "S", mov_saldo: "N", contr_lote_serie: "N", produto_sem_gtin: "N", usar_desc: "N", uso_consumo_pessoal: "N" };
 
 // Parâmetros do cadastro (vêm da API com o produto): nível, M.P.T., casas decimais, rótulos, peso
 let regras = { casas_qtde: 3, casas_unit: 4, niveis: [], nivel_padrao: "", mov_saldo_padrao: "N", usar_desc_padrao: "N" };
@@ -51,6 +51,8 @@ function aplicarRegras(r, nivelGravado = "") {
     $("#rotulo_num_original").text(regras.rotulo_identificacao_1 || "Referência");
     $("#rotulo_outro_cod").text(regras.rotulo_identificacao_2 || "Outro código");
     $("label[for=peso]").text(regras.peso_unidade ? `Peso (${regras.peso_unidade})` : "Peso");
+    // Reforma tributária: a marcação só aparece com a coluna na base (a API ignora o campo sem ela)
+    $("#grupo_uso_consumo_pessoal").toggleClass("d-none", !regras.tem_uso_consumo_pessoal);
     ["estoque_min", "estoque_max", "lote_economico"].forEach((campo) => {
         NUMEROS[campo] = regras.casas_qtde;
         $("#" + campo).attr("data-casas", regras.casas_qtde).data("casas", regras.casas_qtde);
