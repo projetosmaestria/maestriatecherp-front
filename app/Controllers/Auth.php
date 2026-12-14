@@ -342,7 +342,10 @@ class Auth extends BaseController
         if (!session()->get(self::ATUALIZAR_BANCO_SESSAO)) {
             return $this->response->setStatusCode(401)->setJSON(['message' => 'Entre de novo pelo Acesso restrito para parar a atualização.']);
         }
-        [$status, $corpo] = $this->apiAtualizarBanco('POST', 'atualizar_banco/parar');
+        // forcar: encerra na hora a atualização travada (botão "Forçar parada")
+        $corpoTela = json_decode((string) $this->request->getBody(), true);
+        $forcar = is_array($corpoTela) && !empty($corpoTela['forcar']);
+        [$status, $corpo] = $this->apiAtualizarBanco('POST', 'atualizar_banco/parar', $forcar ? ['forcar' => true] : null);
         return $this->response->setStatusCode($status)->setJSON($corpo);
     }
 
