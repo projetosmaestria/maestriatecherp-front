@@ -20,7 +20,7 @@ export async function carregarResumo(id) {
 
 const linha = (rotulo, valor) => (valor ? `<div class="pd-linha"><span>${rotulo}</span><span>${valor}</span></div>` : "");
 const ORIGENS = { ARQUIVO_OCORREN: "Arquivo OCOREN", SAX_MANUAL: "Manual", SAX_AUTOMATICO: "Automático", API: "API", INTEGRACAO: "Integração", ARQUIVO_CONEMB: "Arquivo CONEMB" };
-const cnpj = (t) => { const d = String(t || "").replace(/\D/g, ""); return d.length === 14 ? d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5") : d; };
+const cnpj = (t) => { const d = String(t || "").toUpperCase().replace(/[^0-9A-Z]/g, ""); return d.length === 14 ? d.replace(/^([0-9A-Z]{2})([0-9A-Z]{3})([0-9A-Z]{3})([0-9A-Z]{4})(\d{2})$/, "$1.$2.$3/$4-$5") : d; }; // CNPJ alfanumérico: letras ficam
 
 function linhaTempo(o, eventos) {
     if (!o.nota_id) return '<p class="text-muted mb-0">A linha do tempo aparece quando a ocorrência estiver vinculada a uma nota.</p>';

@@ -8,7 +8,7 @@ import { dataHoraBr } from "./listagem.js";
  */
 
 const numero = (v) => (Number(v) || 0).toLocaleString("pt-BR");
-const cnpj = (t) => { const d = String(t || "").replace(/\D/g, ""); return d.length === 14 ? d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5") : d; };
+const cnpj = (t) => { const d = String(t || "").toUpperCase().replace(/[^0-9A-Z]/g, ""); return d.length === 14 ? d.replace(/^([0-9A-Z]{2})([0-9A-Z]{3})([0-9A-Z]{3})([0-9A-Z]{4})(\d{2})$/, "$1.$2.$3/$4-$5") : d; }; // CNPJ alfanumérico: letras ficam
 
 function desenhar(a) {
     const erros = Array.isArray(a.erros) ? a.erros : [];

@@ -9,6 +9,8 @@ export const PROBABILIDADES = { QUENTE: ["Quente", "danger", "fa-fire"], MEDIA: 
 
 export const rota = (caminho = "") => `${window.base_url || ""}/crm/leads${caminho}`;
 export const digitos = (t) => String(t ?? "").replace(/\D/g, "");
+/** CPF/CNPJ sem pontuação; o CNPJ alfanumérico (Receita, a partir de 07/2026) tem letras nas 12 primeiras posições. */
+export const limparDoc = (t) => String(t ?? "").toUpperCase().replace(/[^0-9A-Z]/g, "");
 export const textoValido = (t) => (/[\p{L}\p{N}]/u.test(String(t ?? "")) ? String(t).trim() : "");
 
 /** Data de hoje no formato AAAA-MM-DD (fuso do navegador). */
@@ -81,9 +83,14 @@ export function seloRetorno(dataHora, concluido) {
 /* ---------- CPF/CNPJ e telefone ---------- */
 
 export function mascararDoc(valor, tipo) {
-    const d = digitos(valor).slice(0, tipo === "F" ? 11 : 14);
-    if (tipo === "F") return d.replace(/^(\d{3})(\d)/, "$1.$2").replace(/^(\d{3})\.(\d{3})(\d)/, "$1.$2.$3").replace(/\.(\d{3})(\d{1,2})$/, ".$1-$2");
-    return d.replace(/^(\d{2})(\d)/, "$1.$2").replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3").replace(/\.(\d{3})(\d)/, ".$1/$2").replace(/(\d{4})(\d{1,2})$/, "$1-$2");
+    if (tipo === "F") {
+        const d = digitos(valor).slice(0, 11);
+        return d.replace(/^(\d{3})(\d)/, "$1.$2").replace(/^(\d{3})\.(\d{3})(\d)/, "$1.$2.$3").replace(/\.(\d{3})(\d{1,2})$/, ".$1-$2");
+    }
+    const d = limparDoc(valor).slice(0, 14);
+    const c = "[0-9A-Z]";
+    return d.replace(new RegExp(`^(${c}{2})(${c})`), "$1.$2").replace(new RegExp(`^(${c}{2})\\.(${c}{3})(${c})`), "$1.$2.$3")
+        .replace(new RegExp(`\\.(${c}{3})(${c})`), ".$1/$2").replace(new RegExp(`(${c}{4})(${c}{1,2})$`), "$1-$2");
 }
 
 export function mascararTelefone(valor) {
@@ -105,10 +112,11 @@ export function cpfValido(cpf) {
 }
 
 export function cnpjValido(cnpj) {
-    if (!/^\d{14}$/.test(cnpj) || /^(\d)\1{13}$/.test(cnpj)) return false;
+    // Alfanumérico: cada posição vale (código ASCII - 48), então 0-9 seguem iguais e A=17 ... Z=42; os 2 DV são numéricos
+    if (!/^[0-9A-Z]{12}\d{2}$/.test(cnpj) || /^(\d)\1{13}$/.test(cnpj)) return false;
     const calc = (base) => {
         const pesos = base.length === 12 ? [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2] : [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
-        const resto = base.split("").reduce((s, d, i) => s + Number(d) * pesos[i], 0) % 11;
+        const resto = base.split("").reduce((s, d, i) => s + (d.charCodeAt(0) - 48) * pesos[i], 0) % 11;
         return resto < 2 ? 0 : 11 - resto;
     };
     return calc(cnpj.slice(0, 12)) === Number(cnpj[12]) && calc(cnpj.slice(0, 13)) === Number(cnpj[13]);

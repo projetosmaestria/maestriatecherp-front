@@ -16,7 +16,7 @@ import {
 } from "./buscas.js";
 
 const MASCARA = {
-    J: "99.999.999/9999-99",
+    J: "XX.XXX.XXX/XXXX-99", // X: letra ou número (CNPJ alfanumérico)
     F: "999.999.999-99",
     telefone: ["(99) 9999-9999", "(99) 99999-9999"],
     cep: "99999-999",
@@ -63,17 +63,20 @@ const BUSCAS = {
 };
 
 const somenteDigitos = (v) => String(v ?? "").replace(/\D/g, "");
+// CPF/CNPJ sem pontuação; o CNPJ alfanumérico (Receita, a partir de 07/2026) tem letras nas 12 primeiras posições
+const limparDoc = (v) => String(v ?? "").toUpperCase().replace(/[^0-9A-Z]/g, "");
 const pessoa = () => $("#fis_jur").val() || "J";
 const urlBase = () => window.base_url || "";
 
 let alterado = false;
 
 function cnpjValido(cnpj) {
-    const d = somenteDigitos(cnpj);
-    if (d.length !== 14 || /^(\d)\1+$/.test(d)) return false;
+    const d = limparDoc(cnpj);
+    // Alfanumérico: cada posição vale (código ASCII - 48), então 0-9 seguem iguais e A=17 ... Z=42; os 2 DV são numéricos
+    if (!/^[0-9A-Z]{12}\d{2}$/.test(d) || /^(\d)\1+$/.test(d)) return false;
     const calc = (base) => {
         const pesos = base.length === 12 ? [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2] : [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
-        const soma = base.split("").reduce((s, n, i) => s + n * pesos[i], 0);
+        const soma = base.split("").reduce((s, n, i) => s + (n.charCodeAt(0) - 48) * pesos[i], 0);
         const resto = soma % 11;
         return resto < 2 ? 0 : 11 - resto;
     };
@@ -101,8 +104,11 @@ function documentoValido() {
 
 function aplicarMascaras() {
     const $doc = $("#cnpj");
-    const digitos = somenteDigitos($doc.val());
-    $doc.inputmask("remove").inputmask({ mask: MASCARA[pessoa()], clearIncomplete: false });
+    const digitos = pessoa() === "F" ? somenteDigitos($doc.val()) : limparDoc($doc.val());
+    $doc.inputmask("remove").inputmask({
+        mask: MASCARA[pessoa()], clearIncomplete: false,
+        definitions: { X: { validator: "[0-9A-Za-z]", casing: "upper" } },
+    });
     $doc.val(digitos);
     $("#telefone, #celular").inputmask({ mask: MASCARA.telefone, keepStatic: true });
     $("#cep").inputmask({ mask: MASCARA.cep });
@@ -127,13 +133,13 @@ function preencher(seletor, valor, sobrescrever) {
 }
 
 async function verificarDuplicado() {
-    const digitos = somenteDigitos($("#cnpj").val());
+    const digitos = limparDoc($("#cnpj").val());
     if (digitos.length < 11) return;
 
     const resposta = await api_get("/fornecedor/", { texto: digitos, limit: 5, offset: 0 }).catch(() => null);
     const atual = String($("#id").val() || "");
     const iguais = (resposta && Array.isArray(resposta.data) ? resposta.data : [])
-        .filter((f) => somenteDigitos(f.cnpj) === digitos && String(f.codigo) !== atual);
+        .filter((f) => limparDoc(f.cnpj) === digitos && String(f.codigo) !== atual);
 
     if (iguais.length) {
         const f = iguais[0];
@@ -147,7 +153,7 @@ async function verificarDuplicado() {
 }
 
 async function consultarReceita(sobrescrever) {
-    const digitos = somenteDigitos($("#cnpj").val());
+    const digitos = limparDoc($("#cnpj").val());
     if (pessoa() !== "J" || digitos.length !== 14) return;
     if (!cnpjValido(digitos)) {
         avisoDocumento("CNPJ inválido. Confira os números digitados.", "danger");
@@ -222,12 +228,32 @@ function consultarCep() {
     });
 }
 
+// Opção do Simples para IBS/CBS: só com o script da reforma tributária na base (scripts_banco/script_reforma_tributaria_cadastros.sql)
+let temOpcaoSimples = false;
+
+function mostrarOpcaoSimples(tem) {
+    temOpcaoSimples = tem;
+    $("#grupo_opcao_simples_ibscbs").toggleClass("d-none", !tem);
+}
+
+/** Só vale com o regime Simples (S ou SE), como no desktop. */
+function atualizarOpcaoSimples(view = false) {
+    if (view) return;
+    $("#opcao_simples_ibscbs").prop("disabled", !["S", "SE"].includes($("#regime_tribut").val()));
+}
+
+async function carregarParametros() {
+    const p = await api_get("/fornecedor/parametros").catch(() => null);
+    mostrarOpcaoSimples(!!(p && typeof p === "object" && p.tem_opcao_simples_ibscbs));
+}
+
 function coletar() {
     let fornecedor = {
         razao_social: $("#razao_social").val().trim(),
         nome_fantasia: $("#nome_fantasia").val().trim(),
         fis_jur: pessoa(),
         regime_tribut: $("#regime_tribut").val(),
+        ...(temOpcaoSimples ? { opcao_simples_ibscbs: $("#opcao_simples_ibscbs").val() || "T" } : {}),
         ativ_empr: $("#ativ_empr").val(),
         cnpj: $("#cnpj").val(),
         contrib: $("#contrib").is(":checked") ? "S" : "N",
@@ -272,7 +298,7 @@ function validar() {
         }
     });
 
-    if (somenteDigitos($("#cnpj").val()) && !documentoValido()) {
+    if (limparDoc($("#cnpj").val()) && !documentoValido()) {
         $("#cnpj").addClass("is-invalid");
         pendencias.push(pessoa() === "F" ? "CPF inválido" : "CNPJ inválido");
     }
@@ -409,6 +435,9 @@ async function carregar(view) {
     $("#razao_social").val(f.razao_social);
     $("#nome_fantasia").val(f.nome_fantasia);
     $("#regime_tribut").val(f.regime_tribut);
+    $("#opcao_simples_ibscbs").val(f.opcao_simples_ibscbs || "T");
+    if (f.tem_opcao_simples_ibscbs !== undefined) mostrarOpcaoSimples(!!f.tem_opcao_simples_ibscbs);
+    atualizarOpcaoSimples(view);
     $("#ativ_empr").val(f.ativ_empr);
     $("#contrib").prop("checked", f.contrib === "S");
     $("#para_consumo").prop("checked", f.para_consumo === "S");
@@ -511,7 +540,7 @@ export function iniciarFormulario(modo) {
             });
 
             $("#cnpj").on("blur", () => {
-                if (!somenteDigitos($("#cnpj").val())) return avisoDocumento("");
+                if (!limparDoc($("#cnpj").val())) return avisoDocumento("");
                 if (!documentoValido()) {
                     avisoDocumento(pessoa() === "F" ? "CPF inválido. Confira os números digitados." : "CNPJ inválido. Confira os números digitados.", "danger");
                     return;
@@ -523,6 +552,7 @@ export function iniciarFormulario(modo) {
             });
 
             $("#btn_consultar_cnpj").on("click", () => consultarReceita(modo === "create"));
+            $("#regime_tribut").on("change", () => atualizarOpcaoSimples());
             $("#cep").on("blur", consultarCep);
             ligarDadosPagamento();
             $("#btn_salvar").on("click", () => salvar(modo));
@@ -537,6 +567,8 @@ export function iniciarFormulario(modo) {
         }
 
         if (modo === "create") {
+            await carregarParametros();
+            atualizarOpcaoSimples();
             const clienteOrigem = new URLSearchParams(location.search).get("cliente");
             if (clienteOrigem) await copiarDoCliente(clienteOrigem);
             $("#cnpj").trigger("focus");

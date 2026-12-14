@@ -9,7 +9,7 @@ import { escapar, dataBr } from "../../../helpers/acoes_registro.js";
 import { itensMenu, ligarAcoesLead, cartaoNota, novaNota, definirOpcoes } from "../utils/acoes.js";
 import { carregarCartao as carregarCompromissos } from "../utils/compromissos.js";
 import {
-    rota, hoje, somarDias, dataValida, digitos, textoValido, mascararDoc, mascararTelefone, cpfValido, cnpjValido, tipoPessoa,
+    rota, hoje, somarDias, dataValida, digitos, limparDoc, textoValido, mascararDoc, mascararTelefone, cpfValido, cnpjValido, tipoPessoa,
     codigoFase, faseEncerra, nomeOpcao, codigoOpcao, convertido, seloConvertido, seloVencido, seloDuplicado, seloProbabilidade, seloRetorno,
 } from "../utils/comum.js";
 
@@ -118,7 +118,7 @@ function aplicarTipo() {
 }
 
 function conferirDocumento() {
-    const d = digitos($("#cpf_cnpj").val());
+    const d = limparDoc($("#cpf_cnpj").val());
     $("#cpf_cnpj_alerta").attr("class", "campo-alerta").text("");
     if (!d) return true;
     const valido = pessoa() === "F" ? cpfValido(d) : cnpjValido(d);
@@ -293,7 +293,7 @@ function validar() {
     $(".is-invalid").removeClass("is-invalid");
     const d = coletar();
     if (!d.nome) pendentes.push({ campo: "#nome", texto: "Nome" });
-    if (digitos(d.cpf_cnpj) && !conferirDocumento()) pendentes.push({ campo: "#cpf_cnpj", texto: `${pessoa() === "F" ? "CPF" : "CNPJ"} inválido` });
+    if (limparDoc(d.cpf_cnpj) && !conferirDocumento()) pendentes.push({ campo: "#cpf_cnpj", texto: `${pessoa() === "F" ? "CPF" : "CNPJ"} inválido` });
     if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) pendentes.push({ campo: "#email", texto: "E-mail inválido" });
     if (!d.evento) pendentes.push({ campo: "#evento", texto: "Evento" });
     if (!d.estrategia) pendentes.push({ campo: "#estrategia", texto: "Estratégia" });
@@ -323,15 +323,15 @@ function mudouIdentificacao(d) {
     if (!registro) return true;
     const antigos = new Set((registro.contatos || []).map((c) => digitos(c.telefone)).filter(Boolean));
     return (d.email && d.email !== String(registro.email || "").trim().toLowerCase())
-        || (digitos(d.cpf_cnpj) && digitos(d.cpf_cnpj) !== digitos(registro.cpf_cnpj))
+        || (limparDoc(d.cpf_cnpj) && limparDoc(d.cpf_cnpj) !== limparDoc(registro.cpf_cnpj))
         || d.contatos.some((c) => digitos(c.telefone) && !antigos.has(digitos(c.telefone)));
 }
 
 /** Leads parecidos (e-mail, CPF/CNPJ ou telefone): devolve false para voltar, ou o código do lead marcado como origem. */
 async function conferirDuplicidade(d) {
-    if (!mudouIdentificacao(d) || (!d.email && !digitos(d.cpf_cnpj) && !d.contatos.length)) return 0;
+    if (!mudouIdentificacao(d) || (!d.email && !limparDoc(d.cpf_cnpj) && !d.contatos.length)) return 0;
     const r = await api_requisicao("POST", "/crm_lead/duplicidade", {
-        nome: d.nome, email: d.email, cpf_cnpj: digitos(d.cpf_cnpj), telefones: d.contatos.map((c) => digitos(c.telefone)), ignorar: Number(id()) || null,
+        nome: d.nome, email: d.email, cpf_cnpj: limparDoc(d.cpf_cnpj), telefones: d.contatos.map((c) => digitos(c.telefone)), ignorar: Number(id()) || null,
     });
     if (!r.ok) return 0; // a conferência não impede a gravação
     const parecidos = Array.isArray(r.dados) ? r.dados : r.dados && Array.isArray(r.dados.data) ? r.dados.data : [];

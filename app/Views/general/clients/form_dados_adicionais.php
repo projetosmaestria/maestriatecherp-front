@@ -3,6 +3,7 @@
  * Dados adicionais do cadastro de clientes (campos que antes só o SAX desktop gravava): incluído por form.php com
  * include (usa $bloqueio, $leitura, $estados e $busca de lá) e devolve $adicionais com os trechos de cada lugar da tela:
  *   fiscal       tipo de assinante (NF de comunicação)
+ *   simples      opção do Simples para IBS/CBS (reforma tributária), logo depois do regime tributário
  *   contato      toll free, e-mail para aprovar NF/NFS, mídia/campanha/evento do CRM, recadastro e datas só de consulta
  *   comercial    card "Condições comerciais" (percentuais, potencial, fator, exigências e padrões)
  *   recolhiveis  Observações, Dados pessoais (só pessoa física), Referências, Restrições externas, Produção, E-commerce
@@ -93,6 +94,11 @@ $subtitulo = fn (string $t) => '<div class="col-12"><h3 class="h6 text-muted bor
 $simNaoAd = ['N' => 'Não', 'S' => 'Sim'];
 
 $adicionais = [];
+
+// Reforma tributária: opção do optante do Simples para o IBS/CBS (some sem o script na base; só vale com regime Simples)
+$adicionais['simples'] = $sel('opcao_simples_ibscbs', 'Simples: IBS/CBS', [
+    'T' => 'No DAS (tradicional)', 'H' => 'Fora do DAS (híbrido)', 'M' => 'MEI',
+], 'col-6 col-md-4 col-xl-3 grupo-opcao-simples-ibscbs', 'Como o cliente do Simples recolhe o IBS/CBS. Só vale com o regime Simples Nacional.');
 
 // Fiscal: tipo de assinante (NF modelos 21 e 22)
 $adicionais['fiscal'] = $sel('tipo_assinante', 'Tipo de assinante (NF de comunicação)', [

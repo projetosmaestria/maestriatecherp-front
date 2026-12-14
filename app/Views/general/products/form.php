@@ -269,6 +269,17 @@ $secao = function (string $id, string $titulo, string $resumo, string $corpo) {
                                 </div>
                             </div>
                         </div>
+                        <!-- Reforma tributária: some sem o script na base (regras.tem_uso_consumo_pessoal) -->
+                        <div class="col-12 col-md-6 d-none" id="grupo_uso_consumo_pessoal">
+                            <div class="form-group">
+                                <label class="d-block">IBS/CBS</label>
+                                <div class="custom-control custom-switch mt-2">
+                                    <input type="checkbox" class="custom-control-input" id="uso_consumo_pessoal" name="uso_consumo_pessoal" <?= $bloqueio ?>>
+                                    <label class="custom-control-label" for="uso_consumo_pessoal">Uso e consumo pessoal (sem crédito na compra)</label>
+                                </div>
+                                <div class="ajuda">Bem de uso e consumo pessoal: a aquisição não dá direito a crédito de IBS/CBS. Não é o mesmo que o tipo "Material de consumo".</div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
