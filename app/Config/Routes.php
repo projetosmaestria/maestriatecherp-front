@@ -1581,6 +1581,15 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Contábil > Balancete (mensal e anual, com a árvore de contas; permissão 167.01; só leitura)
         $routes->get('trial_balance', 'Trial_balance::index');
         $routes->get('trial_balance/exportar/(:alpha)', 'Trial_balance::exportar/$1');
+        // Contábil > Resumo do balancete (blocos com o saldo de cada empresa ou mês; 167.02) e os blocos (167.03)
+        $routes->get('trial_balance_summary', 'Trial_balance_summary::index');
+        $routes->get('trial_balance_summary/exportar/(:alpha)', 'Trial_balance_summary::exportar/$1');
+        $routes->get('trial_balance_blocks', 'Trial_balance_blocks::index');
+        $routes->get('trial_balance_blocks/(:num)', 'Trial_balance_blocks::index/$1');
+        $routes->get('annual_statement', 'Annual_statement::index');
+        $routes->get('annual_statement/exportar/(:alpha)', 'Annual_statement::exportar/$1');
+        $routes->get('annual_statement_lines', 'Annual_statement_lines::index');
+        $routes->get('annual_statement_lines/(:num)', 'Annual_statement_lines::index/$1');
         // Contábil > Relatório diário (livro diário com o transporte de folha no PDF; permissão 165.01; só leitura)
         $routes->get('journal', 'Journal::index');
         $routes->get('journal/exportar/(:alpha)', 'Journal::exportar/$1');
