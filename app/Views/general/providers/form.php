@@ -119,9 +119,9 @@ $atividades = [
                             <div class="form-group">
                                 <label for="opcao_simples_ibscbs">Simples: IBS/CBS</label>
                                 <select id="opcao_simples_ibscbs" name="opcao_simples_ibscbs" class="form-control" <?= $bloqueio ?>>
-                                    <option value="T">No DAS (tradicional)</option>
-                                    <option value="H">Fora do DAS (híbrido)</option>
-                                    <option value="M">MEI</option>
+                                    <option value="SIMPLES_DENTRO_DAS">No DAS (tradicional)</option>
+                                    <option value="SIMPLES_FORA_DAS">Fora do DAS (híbrido)</option>
+                                    <option value="SIMPLES_MEI">MEI</option>
                                 </select>
                                 <div class="ajuda">Como o fornecedor do Simples recolhe o IBS/CBS.</div>
                             </div>

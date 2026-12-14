@@ -151,6 +151,7 @@ Cuidados:
 - **Registros órfãos não são excluídos** (padrão em todo script): o campo que faz o vínculo com o registro que não existe mais recebe `NULL` (`UPDATE ... SET CAMPO = NULL WHERE` o código não existe na tabela de origem); se a coluna for `NOT NULL`, o script antes a altera para aceitar nulo. Registros repetidos continuam podendo ser removidos.
 - Mudanças de estrutura vão num script SQL na pasta `api/scripts_banco/` (registrado no `README.md` da pasta: o que faz, ordem de aplicação, impacto no desktop e onde já foi aplicado), parametrizado com `${DB_PREFIX}` e com `USE` em cada seção (o MySQL 5.6 exige banco selecionado em `DELETE` com apelido). Exemplo: `api/scripts_banco/script_vinculos_fornecedor.sql`.
 - Faça backup das tabelas antes de aplicar no banco local e avise o impacto no desktop.
+- **Enumerados com valor legível (obrigatório)**: coluna `enum` nova ou refeita usa valores que se explicam sozinhos, em maiúsculas com `_`, e não uma letra por opção. Exemplo: `OPCAO_SIMPLES_IBSCBS enum('SIMPLES_DENTRO_DAS','SIMPLES_FORA_DAS','SIMPLES_MEI')`, e não `enum('T','H','M')`. A exceção é sim/não, que segue `enum('N','S')`. Nas telas, o `value` das opções (`<option>`, listas do JS) é o próprio valor do enum, e o texto mostrado ao usuário fica no rótulo. No desktop, o `TStringField` da coluna precisa do `Size` do maior valor. Não renomeie valores de enum antigos que o desktop já grava sem combinar antes. A mesma regra está no `CLAUDE.md` e no `scripts_banco/README.md` da API.
 
 ### Idioma
 

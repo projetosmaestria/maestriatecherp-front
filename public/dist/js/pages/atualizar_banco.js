@@ -5,8 +5,12 @@
  *
  * Verificação: sempre que a lista é carregada (ao abrir o painel), a API confere em segundo plano quantas
  * versões faltam no banco de cada empresa; a empresa com o banco em dia aparece como "Banco atualizado" e não pode ser
- * marcada (nem a com erro na verificação, nem a sem histórico de versões, que só o desktop atualiza). A atualização interrompe a verificação, e cada
- * empresa atualizada tem o resultado refeito.
+ * marcada (nem a sem histórico de versões, que só o desktop atualiza). A empresa com erro (na verificação ou na última
+ * atualização, ex.: timeout da API do cliente) pode ser marcada de novo para tentar outra vez. A atualização interrompe a
+ * verificação, e cada empresa atualizada tem o resultado refeito.
+ *
+ * Parar: pede para parar depois do banco atual; depois disso (ou se a API avisa que a atualização está sem andamento) o
+ * botão vira "Forçar parada", que encerra na hora a atualização presa e libera iniciar outra.
  *
  * A API central atualiza um banco de cada vez; durante a atualização a lista mostra o andamento das marcadas. O painel
  * consulta a situação a cada 2 segundos enquanto há verificação ou atualização em andamento (pelo front:
@@ -68,13 +72,14 @@
     const verificacao = () => (estado && estado.verificacao) || { situacao: "nenhuma", bancos: {} };
     const verificando = () => verificacao().situacao === "executando";
     const resultadoDe = (cnpj) => (verificacao().bancos || {})[cnpj] || null;
-    // Banco em dia, com erro na verificação (sem conexão, sem a tabela de versões...) ou sem histórico de versões (só o
-    // desktop atualiza): não dá para marcar. A verificação refeita ao abrir o painel libera a empresa quando o erro some
+    // Banco em dia ou sem histórico de versões (só o desktop atualiza): não dá para marcar. A com erro (sem conexão,
+    // timeout da API do cliente, versão que falhou...) pode ser marcada de novo para tentar outra vez
     const BLOQUEADAS = {
         em_dia: "Banco atualizado: não há versão pendente",
-        erro: "Erro na verificação do banco: resolva o erro e abra o painel de novo para conferir",
         sem_historico: "Sem histórico de versões: atualize pelo desktop",
     };
+    // Depois de pedir para parar, ou com a atualização sem andamento, "Parar" vira "Forçar parada"
+    const forcarParada = () => !!estado && executando() && !!(estado.parar || estado.travada);
     const podeMarcar = (cnpj) => {
         const v = resultadoDe(cnpj);
         return !(v && BLOQUEADAS[v.situacao]);
@@ -162,12 +167,13 @@
         iniciar.querySelector("i").className = iniciando ? "fas fa-spinner fa-spin" : "fas fa-play";
         iniciar.querySelector("span").textContent = iniciando ? "Conferindo o acesso…" : "Atualizar banco de dados";
         $("atbParar").hidden = !emAndamento || confirmando;
-        $("atbParar").disabled = !!(s && s.parar);
+        $("atbParar").disabled = false;
+        $("atbParar").querySelector("span").textContent = forcarParada() ? "Forçar parada" : "Parar depois do banco atual";
         abrir.querySelector("span").textContent = emAndamento ? "Atualização do banco de dados em andamento" : "Atualizar banco de dados";
 
         if (!s || s.situacao === "nenhuma") {
             $("atbResumo").innerHTML = "Marque ao lado as empresas que vão ter o banco de dados atualizado (ou <strong>Marcar todas</strong>) "
-                + "e clique em <strong>Atualizar banco de dados</strong>. As empresas com o banco atualizado ou com erro não podem ser marcadas."
+                + "e clique em <strong>Atualizar banco de dados</strong>. As empresas com o banco atualizado ou sem histórico não podem ser marcadas; as com erro podem ser marcadas para tentar de novo."
                 + textoVerificacao();
             $("atbBarra").hidden = true;
             $("atbAgora").hidden = true;
@@ -179,7 +185,8 @@
         const nomes = { executando: "Atualização em andamento", concluido: "Última atualização concluída", parado: "Última atualização parada", erro: "Última atualização interrompida por erro" };
         $("atbResumo").innerHTML = `<strong>${esc(nomes[s.situacao] || s.situacao)}</strong> — ${esc(s.usuario)}, ${esc(dataHora(s.inicio))}`
             + `${s.fim ? ` a ${esc(dataHora(s.fim))}` : ""}. ${c.empresas} empresa(s), até a versão <strong>${esc(s.ultima_versao)}</strong>.`
-            + `${s.parar && emAndamento ? ' <span class="atb-erro">Vai parar depois do banco atual.</span>' : ""}`
+            + `${s.parar && emAndamento ? ' <span class="atb-erro">Vai parar depois do banco atual. Se não parar, use <strong>Forçar parada</strong>.</span>' : ""}`
+            + `${s.travada && emAndamento ? ` <span class="atb-erro">Sem andamento desde ${esc(dataHora(s.ultimo_andamento))}: use <strong>Forçar parada</strong> para encerrar e atualizar de novo.</span>` : ""}`
             + '<div class="atb-selos">'
             + selo(`${c.atualizados} atualizada(s)`, "ok")
             + selo(`${c.ja_atualizados} já em dia`, "ok")
@@ -372,9 +379,12 @@
     });
 
     $("atbParar").addEventListener("click", async () => {
-        const sim = await confirmar("O banco que está sendo atualizado termina; as empresas seguintes ficam como paradas.", "Parar");
+        const forcar = forcarParada();
+        const sim = forcar
+            ? await confirmar("A atualização é encerrada agora e as empresas que não terminaram ficam como paradas; o comando que estiver rodando no banco não é desfeito e a versão dele entra na próxima atualização. Depois já dá para atualizar de novo.", "Forçar parada")
+            : await confirmar("O banco que está sendo atualizado termina; as empresas seguintes ficam como paradas.", "Parar");
         if (!sim) return;
-        const r = await chamar(URL.parar, "POST");
+        const r = await chamar(URL.parar, "POST", forcar ? { forcar: true } : null);
         if (!r.ok) avisar(r.dados.message || "Não foi possível parar.");
         atualizarTela();
     });
