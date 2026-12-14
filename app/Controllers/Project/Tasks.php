@@ -9,8 +9,11 @@ use CodeIgniter\Exceptions\PageNotFoundException;
 /**
  * Projetos > Tarefas: tarefas, subtarefas e marcos dos projetos, com responsável, auxiliares, interessados,
  * prazos, situação e predecessoras (API /projeto_tarefa, tabelas do Maestria ERP publico.projeto_tarefa*).
- * "Minhas tarefas" é a mesma listagem já filtrada pelo usuário (responsável ou auxiliar).
- * Decisões: ../api/docs/projetos/gestao_projetos_decisoes.md.
+ * "Minhas tarefas" é a mesma listagem já filtrada pelo usuário (responsável ou auxiliar), com as tarefas de projeto e
+ * as do CRM (oportunidades; leads na etapa 4) e o filtro "Origem". A tarefa do CRM é a mesma tarefa, com o dono na
+ * oportunidade: as permissões são as da oportunidade (190.01 ver, 190.03 criar e alterar) e o formulário esconde o
+ * que é só de projeto (project/tasks/create?oportunidade=N&voltar=crm/oportunidades/view/N).
+ * Decisões: ../api/docs/projetos/gestao_projetos_decisoes.md e saxweb-ia decisoes/vendas/crm_oportunidades_leads.md (8 a 14).
  */
 class Tasks extends BaseController
 {
@@ -26,10 +29,18 @@ class Tasks extends BaseController
     private const PERMISSAO_ALTERAR = '1045.03';
     private const PERMISSAO_EXCLUIR = '1045.04';
     private const PERMISSAO_RELATORIOS = '1045.05';
+    // CRM e BI > Oportunidades (190): tarefas das oportunidades
+    private const PERMISSAO_CRM_CONSULTAR = '190.01';
+    private const PERMISSAO_CRM_ALTERAR = '190.03';
+    private const PERMISSAO_CRM_RELATORIOS = '190.11';
+    // CRM e BI > Leads (191): tarefas dos leads
+    private const PERMISSAO_LEAD_CONSULTAR = '191.01';
+    private const PERMISSAO_LEAD_ALTERAR = '191.03';
+    private const ORIGENS = ['P' => 'Projeto', 'O' => 'Oportunidade', 'L' => 'Lead'];
 
     private const ORDENACOES = [
         'estrutura', 'id', 'titulo', 'nome_projeto', 'nome_atividade', 'nome_responsavel', 'situacao', 'prioridade',
-        'inicio_previsto', 'fim_previsto', 'inicio_real', 'fim_real', 'horas_previstas', 'percentual', 'qtd_subtarefas', 'data_cadastro',
+        'inicio_previsto', 'fim_previsto', 'inicio_real', 'fim_real', 'horas_previstas', 'percentual', 'qtd_subtarefas', 'data_cadastro', 'origem',
     ];
     private const SITUACOES = ['A' => 'A fazer', 'E' => 'Em andamento', 'I' => 'Impedida', 'R' => 'Em revisão', 'C' => 'Concluída', 'X' => 'Cancelada'];
     private const PRIORIDADES = [1 => 'Baixa', 2 => 'Normal', 3 => 'Alta', 4 => 'Urgente'];
@@ -62,9 +73,30 @@ class Tasks extends BaseController
         return redirect()->to($anterior && strpos($anterior, '/tasks') === false ? $anterior : base_url('modulos'));
     }
 
+    /**
+     * Basta uma das permissões (tarefa de projeto ou da oportunidade); sem nenhuma, o aviso é o da primeira.
+     */
+    private function semAlgumaPermissao(array $codigos)
+    {
+        foreach ($codigos as $codigo) {
+            if (has_permission($codigo)) {
+                return null;
+            }
+        }
+        return $this->semPermissao($codigos[0]);
+    }
+
+    /** Volta para a tela que chamou o formulário (só caminhos internos do CRM, ex.: crm/oportunidades/view/15). */
+    private function voltar(): string
+    {
+        $voltar = trim((string) $this->request->getGet('voltar'), '/ ');
+        return preg_match('#^crm/[a-z_]+/view/\d+$#', $voltar) ? $voltar : '';
+    }
+
     private function listagem(bool $minhas)
     {
-        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
+        // Minhas tarefas também traz as tarefas das oportunidades (190.01)
+        if ($negado = $minhas ? $this->semAlgumaPermissao([self::PERMISSAO_CONSULTAR, self::PERMISSAO_CRM_CONSULTAR, self::PERMISSAO_LEAD_CONSULTAR]) : $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
             return $negado;
         }
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
@@ -93,6 +125,7 @@ class Tasks extends BaseController
         $this->context['pode_excluir'] = has_permission(self::PERMISSAO_EXCLUIR);
         $this->context['situacoes'] = self::SITUACOES;
         $this->context['prioridades'] = self::PRIORIDADES;
+        $this->context['origens'] = self::ORIGENS;
         return $this->tela('project/tasks/index');
     }
 
@@ -108,20 +141,31 @@ class Tasks extends BaseController
 
     public function create()
     {
-        if ($negado = $this->semPermissao(self::PERMISSAO_NOVO)) {
+        // Tarefa da oportunidade (?oportunidade=N): 190.03; do lead (?lead=N): 191.03; subtarefa (?pai=ID): a da tarefa-mãe
+        // (a API confere)
+        $oportunidade = max(0, (int) $this->request->getGet('oportunidade'));
+        $lead = $oportunidade > 0 ? 0 : max(0, (int) $this->request->getGet('lead'));
+        $pai = max(0, (int) $this->request->getGet('pai'));
+        $negado = $oportunidade > 0 ? $this->semPermissao(self::PERMISSAO_CRM_ALTERAR)
+            : ($lead > 0 ? $this->semPermissao(self::PERMISSAO_LEAD_ALTERAR)
+            : ($pai > 0 ? $this->semAlgumaPermissao([self::PERMISSAO_NOVO, self::PERMISSAO_CRM_ALTERAR, self::PERMISSAO_LEAD_ALTERAR]) : $this->semPermissao(self::PERMISSAO_NOVO)));
+        if ($negado) {
             return $negado;
         }
         $this->scripts_m[] = '/dist/js/project/tasks/create.js';
         $this->context['pagetitle'] = 'Nova tarefa';
-        // Atalhos: nova subtarefa (?pai=ID) ou tarefa num projeto (?projeto=ID)
-        $this->context['pai'] = max(0, (int) $this->request->getGet('pai'));
+        // Atalhos: nova subtarefa (?pai=ID), tarefa num projeto (?projeto=ID) ou numa oportunidade (?oportunidade=ID)
+        $this->context['pai'] = $pai;
         $this->context['projeto'] = max(0, (int) $this->request->getGet('projeto'));
+        $this->context['oportunidade'] = $oportunidade;
+        $this->context['lead'] = $lead;
         return $this->formulario();
     }
 
     public function edit($id)
     {
-        if ($negado = $this->semPermissao(self::PERMISSAO_ALTERAR)) {
+        // Tarefa de projeto (1045.03) ou da oportunidade (190.03): a API confere qual vale para a tarefa
+        if ($negado = $this->semAlgumaPermissao([self::PERMISSAO_ALTERAR, self::PERMISSAO_CRM_ALTERAR, self::PERMISSAO_LEAD_ALTERAR])) {
             return $negado;
         }
         $this->scripts_m[] = '/dist/js/project/tasks/edit.js';
@@ -131,8 +175,12 @@ class Tasks extends BaseController
 
     public function view($id)
     {
-        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
-            return $negado;
+        // Tarefa de projeto (1045.01), da oportunidade (190.01) ou de que o usuário participa (a API responde 200)
+        if (!has_permission(self::PERMISSAO_CONSULTAR) && !has_permission(self::PERMISSAO_CRM_CONSULTAR) && !has_permission(self::PERMISSAO_LEAD_CONSULTAR)) {
+            $resposta = $this->curl->request('GET', 'projeto_tarefa/' . (int) $id, ['http_errors' => false]);
+            if ($resposta->getStatusCode() !== 200 && ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR))) {
+                return $negado;
+            }
         }
         $this->scripts_m[] = '/dist/js/project/tasks/view.js';
         $this->context['id'] = $id;
@@ -141,6 +189,7 @@ class Tasks extends BaseController
 
     private function formulario()
     {
+        $this->context['voltar'] = $this->voltar();
         $this->context['situacoes'] = self::SITUACOES;
         $this->context['prioridades'] = self::PRIORIDADES;
         $this->styles[] = '/dist/css/projeto_linha_tempo.css?' . @filemtime(FCPATH . 'dist/css/projeto_linha_tempo.css');
@@ -150,7 +199,7 @@ class Tasks extends BaseController
 
     /**
      * Exporta as tarefas com os mesmos filtros, filtro avançado e ordem da listagem.
-     * GET project/tasks/exportar/{csv|xlsx|pdf}?minhas=&papel=&texto=&projeto_id=&projeto_nome=&responsavel_id=&responsavel_nome=
+     * GET project/tasks/exportar/{csv|xlsx|pdf}?minhas=&papel=&origem=&texto=&projeto_id=&projeto_nome=&responsavel_id=&responsavel_nome=
      *     &situacao=&prioridade=&prazo=&avancado=&avancado_texto=&colunas=&ordem=&direcao=
      */
     public function exportar($formato = 'xlsx')
@@ -159,12 +208,14 @@ class Tasks extends BaseController
         if (!in_array($formato, ['csv', 'xlsx', 'pdf'], true)) {
             throw PageNotFoundException::forPageNotFound();
         }
-        if ($negado = $this->semPermissao(self::PERMISSAO_RELATORIOS)) {
-            return $negado;
-        }
-
         $g = fn($c) => trim((string) $this->request->getGet($c));
         $minhas = $g('minhas') === '1';
+        // Minhas tarefas: relatórios das tarefas (1045.05) ou das oportunidades (190.11)
+        if ($negado = $minhas ? $this->semAlgumaPermissao([self::PERMISSAO_RELATORIOS, self::PERMISSAO_CRM_RELATORIOS]) : $this->semPermissao(self::PERMISSAO_RELATORIOS)) {
+            return $negado;
+        }
+        // Tarefas dos projetos: só as de projeto; Minhas tarefas: o filtro Origem
+        $origem = $minhas ? (isset(self::ORIGENS[$g('origem')]) ? $g('origem') : '') : 'P';
         $papel = isset(self::PAPEIS[$g('papel')]) ? $g('papel') : '';
         $situacao = $g('situacao') === 'abertas' || preg_match('/^[AEIRCX](,[AEIRCX])*$/', $g('situacao')) ? $g('situacao') : '';
         $prioridade = isset(self::PRIORIDADES[(int) $g('prioridade')]) ? (int) $g('prioridade') : '';
@@ -180,7 +231,7 @@ class Tasks extends BaseController
             'query' => array_merge(array_filter([
                 'texto' => $g('texto'), 'minhas' => $minhas ? '1' : '', 'papel' => $minhas ? $papel : '',
                 'projeto_id' => $projeto > 0 ? $projeto : '', 'responsavel_id' => $responsavel > 0 ? $responsavel : '',
-                'situacao' => $situacao, 'prioridade' => $prioridade, 'prazo' => $prazo,
+                'situacao' => $situacao, 'prioridade' => $prioridade, 'prazo' => $prazo, 'origem' => $origem,
                 'avancado' => $g('avancado'), 'colunas' => $colunas,
             ], fn($v) => $v !== ''), [
                 'offset' => 0, 'limit' => -1, 'ordem' => json_encode([['campo' => $ordem, 'ordem' => $direcao]]),
@@ -197,6 +248,9 @@ class Tasks extends BaseController
         $partes = [];
         if ($minhas) {
             $partes[] = $papel !== '' ? self::PAPEIS[$papel] : 'Minhas tarefas (responsável ou auxiliar)';
+            if ($origem !== '') {
+                $partes[] = 'Origem: ' . self::ORIGENS[$origem];
+            }
         }
         if ($projeto > 0) {
             $partes[] = 'Projeto: ' . ($g('projeto_nome') !== '' ? $g('projeto_nome') : $projeto);
@@ -224,12 +278,13 @@ class Tasks extends BaseController
         $situacaoTexto = fn($r) => (self::SITUACOES[$r->situacao] ?? '') . (($r->atrasada ?? 'N') === 'S' ? ' (atrasada)' : '');
         $prioridadeTexto = fn($r) => self::PRIORIDADES[(int) $r->prioridade] ?? '';
         $numero = fn($v) => $v === null || $v === '' ? '' : (float) $v;
+        $origemTexto = fn($r) => trim((string) ($r->origem_texto ?? $r->nome_projeto ?? ''));
 
         if ($formato === 'pdf') {
             $colunasPdf = [
                 ['titulo' => 'Cód.', 'largura' => '6%', 'classe' => 'num'],
                 ['titulo' => 'Tarefa', 'largura' => '28%'],
-                ['titulo' => 'Projeto', 'largura' => '18%'],
+                ['titulo' => $minhas ? 'Origem' : 'Projeto', 'largura' => '18%'],
                 ['titulo' => 'Responsável', 'largura' => '14%'],
                 ['titulo' => 'Situação', 'largura' => '11%'],
                 ['titulo' => 'Prioridade', 'largura' => '7%'],
@@ -237,7 +292,7 @@ class Tasks extends BaseController
                 ['titulo' => 'Concl.', 'largura' => '8%', 'classe' => 'num'],
             ];
             $linhas = array_map(fn($r) => [
-                $r->id, $titulo($r), trim((string) ($r->nome_projeto ?? '')), trim((string) ($r->nome_responsavel ?? '')),
+                $r->id, $titulo($r), $minhas ? $origemTexto($r) : trim((string) ($r->nome_projeto ?? '')), trim((string) ($r->nome_responsavel ?? '')),
                 $situacaoTexto($r), $prioridadeTexto($r), self::data($r->fim_previsto ?? null),
                 number_format((float) $r->percentual, 0, ',', '.') . '%',
             ], $dados->data);
@@ -247,6 +302,7 @@ class Tasks extends BaseController
         if ($colunas !== '') {
             $linhas = $exportacao->linhasDasColunas('projeto_tarefas', explode(',', $colunas), $dados->data, $colunasTexto, [
                 'tarefa' => fn($c) => [['Tarefa', $titulo, false]],
+                'origem' => fn($c) => [['Origem', $origemTexto, false]],
                 'pessoa' => fn($c) => [[$c->rotulo, fn($r) => trim((string) ($r->{$c->dado} ?? '')), false]],
                 'situacao' => fn($c) => [['Situação', $situacaoTexto, false]],
                 'prioridade' => fn($c) => [['Prioridade', $prioridadeTexto, false]],
@@ -261,11 +317,11 @@ class Tasks extends BaseController
             }
         }
 
-        $linhas = [['Código', 'Tarefa', 'Tipo', 'Projeto', 'Atividade', 'Responsável', 'Auxiliares', 'Situação', 'Prioridade',
+        $linhas = [['Código', 'Tarefa', 'Tipo', 'Origem', 'Projeto', 'Atividade', 'Responsável', 'Auxiliares', 'Situação', 'Prioridade',
             'Início previsto', 'Fim previsto', 'Início real', 'Fim real', 'Horas previstas', 'Concluído (%)']];
         foreach ($dados->data as $r) {
             $linhas[] = [
-                $r->id, $titulo($r), $r->tipo === 'M' ? 'Marco' : 'Tarefa', trim((string) ($r->nome_projeto ?? '')), trim((string) ($r->nome_atividade ?? '')),
+                $r->id, $titulo($r), $r->tipo === 'M' ? 'Marco' : 'Tarefa', $origemTexto($r), trim((string) ($r->nome_projeto ?? '')), trim((string) ($r->nome_atividade ?? '')),
                 trim((string) ($r->nome_responsavel ?? '')), (string) ($r->auxiliares ?? ''), $situacaoTexto($r), $prioridadeTexto($r),
                 self::data($r->inicio_previsto ?? null), self::data($r->fim_previsto ?? null), self::data($r->inicio_real ?? null), self::data($r->fim_real ?? null),
                 $numero($r->horas_previstas ?? null), $numero($r->percentual ?? null),

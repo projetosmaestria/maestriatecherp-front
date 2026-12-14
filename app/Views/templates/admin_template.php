@@ -685,6 +685,16 @@
 
     <!-- jQuery -->
     <script src="<?= base_url() ?>/plugins/jquery/jquery.min.js"></script>
+    <script>
+        // Select2 4.0.13 com jQuery 3.6: ao abrir a lista o cursor não ia para o campo de busca e digitar não fazia nada.
+        // Vale para todos os selects com select2 do sistema.
+        $(document).on("select2:open", function () {
+            setTimeout(function () {
+                var busca = document.querySelector(".select2-container--open .select2-search--dropdown .select2-search__field");
+                if (busca) busca.focus();
+            }, 0);
+        });
+    </script>
     <!-- Bootstrap -->
     <script src="<?= base_url() ?>/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
     <!-- AdminLTE -->

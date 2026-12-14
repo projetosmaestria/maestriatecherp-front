@@ -8,14 +8,15 @@ import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
 
 /*
- * Listagem de CRM e BI > Cadastros > Mídias, Campanhas e Eventos (mesmo módulo; o tipo vem do data-tipo da .tela).
- * Filtros: busca, situação, vigência (campanhas e eventos), mídia e campanha (eventos) e o filtro avançado.
+ * Listagem de CRM e BI > Mídias, Campanhas, Eventos, Estratégias e Status de oportunidades (mesmo módulo; o tipo vem
+ * do data-tipo da .tela). Filtros: busca, situação (nos status: abertos/encerram), vigência (campanhas e eventos),
+ * mídia e campanha (eventos), empresa (estratégias) e o filtro avançado.
  */
 
 const cfg = config();
 const CHAVE_FILTROS = `${cfg.tela}_filtros`;
 const CHAVE_AVANCADO = `${cfg.tela}_filtro_avancado`;
-const PADRAO = { texto: "", situacao: "S", vigencia: "", midia: "", campanha: "" };
+const PADRAO = { texto: "", situacao: cfg.situacaoPadrao ?? "S", vigencia: "", midia: "", campanha: "", empresa: "" };
 let filtroAvancado = null;
 
 const campo = (nome) => $(`#filtro_${nome}`);
@@ -23,7 +24,7 @@ const existe = (nome) => campo(nome).length > 0;
 
 function lerFiltrosRapidos() {
     const f = { texto: campo("texto").val().trim(), situacao: campo("situacao").val() };
-    for (const nome of ["vigencia", "midia", "campanha"]) if (existe(nome)) f[nome] = campo(nome).val() || "";
+    for (const nome of ["vigencia", "midia", "campanha", "empresa"]) if (existe(nome)) f[nome] = campo(nome).val() || "";
     return f;
 }
 
@@ -68,6 +69,9 @@ function descreverFiltros(total) {
     const partes = [];
     if (f.situacao === "S") partes.push(`ativ${a}s`);
     if (f.situacao === "N") partes.push(`inativ${a}s`);
+    if (f.situacao === "A") partes.push("abertos");
+    if (f.situacao === "E") partes.push("encerram a oportunidade");
+    if (f.empresa) partes.push(`empresa ${textoSelecionado("empresa")}`);
     if (f.vigencia) partes.push(textoSelecionado("vigencia").toLowerCase());
     if (f.midia) partes.push(`mídia ${textoSelecionado("midia")}`);
     if (f.campanha) partes.push(f.campanha === "sem" ? "sem campanha" : `campanha ${textoSelecionado("campanha")}`);
@@ -86,6 +90,14 @@ async function carregarOpcoes(nome, endpoint) {
     lista.sort((x, y) => (x.ativo === "N") - (y.ativo === "N"));
     campo(nome).append(lista.map((r) => new Option(`${r.descricao}${r.ativo === "N" ? " (inativa)" : ""}`, r.codigo)));
     campo(nome).select2({ theme: "bootstrap4", width: "100%", language: "pt-BR" });
+}
+
+// Empresas liberadas ao usuário, para o filtro da listagem de estratégias
+async function carregarEmpresas() {
+    if (!existe("empresa")) return;
+    const resposta = await api_get("/crm_estrategia/opcoes");
+    const lista = resposta && Array.isArray(resposta.empresas) ? resposta.empresas : [];
+    campo("empresa").append(lista.map((e) => new Option(e.texto, e.codigo)));
 }
 
 $(async function () {
@@ -115,6 +127,7 @@ $(async function () {
         carregarColunasGrid(cfg.tela),
         carregarOpcoes("midia", "/crm_midia/"),
         carregarOpcoes("campanha", "/crm_campanha/"),
+        carregarEmpresas(),
     ]);
     restaurarFiltros();
 
@@ -131,7 +144,7 @@ $(async function () {
         tabela.on("select deselect draw", atualizarBotaoRemover);
     };
     montarGrid();
-    ligarAcoes((codigo) => registro(codigo));
+    if (!cfg.semAcoes) ligarAcoes((codigo) => registro(codigo));
     $("#btnColunasGrid").on("click", () => abrirSeletorColunas({ tela: cfg.tela, estado: colunasGrid, aoAplicar: montarGrid }));
 
     let temporizador = null;
@@ -139,7 +152,7 @@ $(async function () {
         clearTimeout(temporizador);
         temporizador = setTimeout(recarregar, 350);
     });
-    $("#filtro_situacao, #filtro_vigencia, #filtro_midia, #filtro_campanha").on("change", recarregar);
+    $("#filtro_situacao, #filtro_vigencia, #filtro_midia, #filtro_campanha, #filtro_empresa").on("change", recarregar);
 
     $("#btnLimparFiltros").on("click", () => {
         filtroAvancado.limpar();
@@ -176,7 +189,7 @@ $(async function () {
         const formato = $(this).data("formato");
         const filtros = lerFiltros();
         const [coluna, direcao] = tabela.order()[0] || [];
-        const extras = { colunas: colunasGrid.atuais.join(","), midia_texto: textoSelecionado("midia"), campanha_texto: textoSelecionado("campanha") };
+        const extras = { colunas: colunasGrid.atuais.join(","), midia_texto: textoSelecionado("midia"), campanha_texto: textoSelecionado("campanha"), empresa_texto: textoSelecionado("empresa") };
         if (filtros.avancado) extras.avancado_texto = filtroAvancado.descricao();
         if (ordenacao[coluna]) Object.assign(extras, { ordem: ordenacao[coluna], direcao });
         const params = new URLSearchParams(Object.fromEntries(Object.entries({ ...filtros, ...extras }).filter(([, v]) => v !== "" && v !== undefined)));

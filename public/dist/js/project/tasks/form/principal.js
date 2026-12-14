@@ -8,7 +8,7 @@ import { configBuscaColaborador, textoColaborador } from "../../../helpers/busca
 import { iniciarLinhaTempo } from "./linha_tempo.js";
 import { iniciarHorasTarefa } from "./horas.js";
 import {
-    escapar, textoValido, horas, seloSituacao, seloPrioridade, selosAlerta, barraPercentual, itensMenuTarefa, ligarMenuTarefa, TIPOS_DEPENDENCIA,
+    escapar, textoValido, horas, seloSituacao, seloPrioridade, selosAlerta, barraPercentual, itensMenuTarefa, ligarMenuTarefa, TIPOS_DEPENDENCIA, gravarComEncerramento,
 } from "../utils/comum.js";
 
 /*
@@ -16,6 +16,9 @@ import {
  * tarefa-mãe, responsável, auxiliares, interessados e predecessoras usam a busca padrão; o texto do campo tem o mesmo
  * formato ao escolher e ao carregar ("código - nome"). A versão lida vai junto na gravação (409 se outra pessoa
  * gravou antes). A API confere tudo de novo (422 com a lista).
+ * Tarefa da oportunidade ou do lead do CRM (create?oportunidade=N ou create?lead=N, ou subtarefa de uma tarefa dela): o dono aparece no lugar do
+ * projeto, travado, e os blocos só de projeto (.so-projeto: tipo, projeto, atividade, portal, dependências e horas)
+ * somem; ao salvar volta para a oportunidade quando veio de lá (data-voltar).
  */
 
 let alterado = false;
@@ -24,6 +27,7 @@ let auxiliares = []; // [{ codigo, nome, horas_alocadas, ativo }]
 let interessados = []; // [{ codigo, nome, ativo }]
 let predecessoras = []; // [{ codigo, titulo, situacao, tipo, defasagem_dias }]
 let modoAtual = "create";
+let crm = null; // dono no CRM: { tipo, id, rotulo, link } (tarefa de oportunidade)
 
 const DATAS = ["inicio_previsto", "fim_previsto", "inicio_real", "fim_real"];
 const ROTULOS = { inicio_previsto: "Início previsto", fim_previsto: "Fim previsto", inicio_real: "Início real", fim_real: "Fim real" };
@@ -157,13 +161,53 @@ function incluirPessoa(lista, titulo) {
     });
 }
 
+/* ---------------------------------------------------------------- dono no CRM */
+
+/** Para onde voltar depois de salvar ou cancelar (só caminhos internos do CRM, conferidos também no controller). */
+const voltarPara = () => {
+    const v = String($("#form-cadastro").data("voltar") || "");
+    return /^crm\/[a-z_]+\/view\/\d+$/.test(v) ? v : "";
+};
+
+/** Tarefa do CRM: mostra a oportunidade no lugar do projeto e esconde o que é só de projeto. */
+function aplicarCrm(dono) {
+    crm = dono && dono.tipo ? dono : null;
+    $(".so-projeto").toggleClass("d-none", !!crm);
+    $("#grupo_horas_previstas").toggleClass("d-none", !!crm || $("#tipo").val() === "M");
+    $("#grupo_oportunidade").toggleClass("d-none", !crm);
+    if (!crm) return;
+    $("#grupo_oportunidade label").text(crm.tipo === "L" ? "Lead" : "Oportunidade");
+    $("#oportunidade_texto").val(crm.rotulo || `${crm.tipo === "L" ? "Lead" : "Oportunidade"} nº ${crm.id}`);
+    $("#link_oportunidade").attr("href", crm.link ? `${base()}/${crm.link}` : "#").toggleClass("d-none", !crm.link);
+    $("#tipo").val("T");
+    // Permissões da oportunidade (190.03, conferidas pela API em pode_alterar), não as da 1045
+    const editar = $("#btnEditar");
+    if (tarefa && tarefa.pode_alterar) editar.removeAttr("data-sem-permissao").attr("href", urlTarefa(tarefa.id, "edit"));
+    else if (tarefa) {
+        editar.attr({
+            href: "#",
+            "data-sem-permissao": crm.tipo === "L"
+                ? "Para alterar as tarefas do lead, solicite a um supervisor a liberação de Alterar Registro (191.03) em CRM Lista de Leads."
+                : "Para alterar as tarefas da oportunidade, solicite a um supervisor a liberação de Alterar Registro (190.03) em CRM Lista de Oportunidades.",
+        });
+    }
+    if (tarefa) {
+        const sub = $("#btnNovaSubtarefa");
+        if (tarefa.pode_alterar) sub.removeAttr("data-sem-permissao").attr("href", `${base()}/project/tasks/create?pai=${encodeURIComponent(tarefa.id)}${voltarPara() ? `&voltar=${encodeURIComponent(voltarPara())}` : ""}`);
+        else sub.addClass("d-none");
+    }
+}
+
+const donoDaTarefa = (t) => (t && t.crm_tipo ? { tipo: t.crm_tipo, id: Number(t.crm_id), rotulo: t.crm_rotulo, link: t.crm_link } : null);
+
 /* ---------------------------------------------------------------- tipo, mãe e campos calculados */
 
 /** Marco: um dia só, sem horas nem %. Tarefa com subtarefas: previsto, horas e % calculados. */
 function ajustarCampos() {
     const marco = $("#tipo").val() === "M";
     const mae = tarefa && Number(tarefa.qtd_subtarefas) > 0;
-    $("#grupo_inicio_previsto, #grupo_horas_previstas, #grupo_percentual").toggleClass("d-none", marco);
+    $("#grupo_inicio_previsto, #grupo_percentual").toggleClass("d-none", marco);
+    $("#grupo_horas_previstas").toggleClass("d-none", marco || !!crm);
     $("#grupo_fim_previsto label").text(marco ? "Data do marco" : ROTULOS.fim_previsto).toggleClass("obrigatorio", marco);
     $("#aviso_mae").toggleClass("d-none", !mae);
     if (!leitura()) {
@@ -190,7 +234,8 @@ async function aplicarMae(id) {
         return;
     }
     const m = r.dados;
-    $("#projeto_id").val(m.projeto_id);
+    aplicarCrm(donoDaTarefa(m));
+    $("#projeto_id").val(m.projeto_id || "");
     $("#projeto_id_texto").val(vinculo(m.projeto_id, m.nome_projeto));
     $("#atividade_id").val(m.atividade_id || "");
     $("#atividade_id_texto").val(m.atividade_id ? vinculo(m.atividade_id, m.nome_atividade) : "");
@@ -220,6 +265,7 @@ const BUSCAS = {
     },
     pai_id: () => {
         const projeto = Number($("#projeto_id").val());
+        if (crm) return buscarMaeCrm();
         if (!projeto) {
             toastr["info"]("Escolha primeiro o projeto: a tarefa-mãe é uma tarefa dele.");
             return;
@@ -250,6 +296,22 @@ const BUSCAS = {
         }),
     }),
 };
+
+/** Tarefa-mãe de uma tarefa do CRM: uma tarefa do mesmo registro. */
+function buscarMaeCrm() {
+    const proprio = tarefa ? [tarefa.id] : [];
+    abrirBusca({
+        ...configBuscaTarefa({ titulo: "Tarefa-mãe", projeto: "", excluir: proprio, soTarefas: true }),
+        params: () => ({ crm_tipo: crm.tipo, crm_id: crm.id }),
+        aoSelecionar: (r) => {
+            if (proprio.map(String).includes(String(r.id))) return toastr["warning"]("A tarefa não pode ser mãe dela mesma.");
+            if (Number(r.nivel) >= 3) return toastr["warning"]("Limite de 3 níveis: esta já é uma subtarefa de subtarefa.");
+            definir("pai_id", r.id, `${r.id} - ${r.titulo}`);
+        },
+        aoLimpar: () => { definir("pai_id", "", ""); ajustarCampos(); },
+        temValor: () => !!$("#pai_id").val(),
+    });
+}
 
 function incluirPredecessora() {
     const projeto = Number($("#projeto_id").val());
@@ -302,6 +364,15 @@ function coletar() {
         dados.inicio_previsto = dados.fim_previsto;
         dados.horas_previstas = "";
     }
+    if (crm) {
+        // Tarefa do CRM: só o básico (a API recusa os campos de projeto); o dono vai só na inclusão
+        ["tipo", "projeto_id", "atividade_id", "dependencias", "horas_previstas", "visivel_cliente", "pede_aprovacao"].forEach((c) => delete dados[c]);
+        dados.auxiliares = auxiliares.map((p) => ({ colaborador_id: p.codigo }));
+        if (!tarefa && !dados.pai_id) {
+            dados.crm_tipo = crm.tipo;
+            dados.crm_id = crm.id;
+        }
+    }
     if (tarefa) dados.versao = Number($("#versao").val()) || 0;
     return dados;
 }
@@ -311,7 +382,7 @@ function validar() {
     const d = coletar();
     const pendentes = [];
     if (!d.titulo) pendentes.push({ campo: "#titulo", texto: "Informe o título" });
-    if (!d.projeto_id) pendentes.push({ campo: "#projeto_id_texto", texto: "Escolha o projeto da tarefa" });
+    if (!crm && !d.projeto_id) pendentes.push({ campo: "#projeto_id_texto", texto: "Escolha o projeto da tarefa" });
     if (d.tipo === "M" && !d.fim_previsto) pendentes.push({ campo: "#fim_previsto", texto: "Informe a data do marco" });
     if (d.pede_aprovacao === "S" && d.visivel_cliente !== "S") pendentes.push({ campo: "#visivel_cliente", texto: 'Para pedir a aprovação do cliente, marque também "Visível ao cliente"' });
     if (d.tipo !== "M" && d.inicio_previsto && d.fim_previsto && d.fim_previsto < d.inicio_previsto) {
@@ -352,10 +423,11 @@ async function salvar() {
     if (!validar()) return;
     const editar = modoAtual === "edit";
     const $botao = $("#btn_salvar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Salvando...');
-    const resultado = editar
-        ? await api_requisicao("PUT", "/projeto_tarefa/" + encodeURIComponent($("#id").val()), coletar())
-        : await api_requisicao("POST", "/projeto_tarefa/", coletar());
+    const resultado = await gravarComEncerramento((extras) => (editar
+        ? api_requisicao("PUT", "/projeto_tarefa/" + encodeURIComponent($("#id").val()), { ...coletar(), ...extras })
+        : api_requisicao("POST", "/projeto_tarefa/", { ...coletar(), ...extras })));
     $botao.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
+    if (resultado.cancelado) return;
 
     // Erro da API (403, 409 de versão, 422 com a lista): os dados continuam na tela
     if (!resultado.ok) {
@@ -365,7 +437,8 @@ async function salvar() {
     alterado = false;
     const id = resultado.dados.id;
     toastr["success"](editar ? "Tarefa atualizada." : `Tarefa ${id} cadastrada.`, "Sucesso");
-    setTimeout(() => (location.href = urlTarefa(id)), 600);
+    // Veio da oportunidade: volta para ela; senão, abre a tarefa
+    setTimeout(() => (location.href = voltarPara() ? `${base()}/${voltarPara()}` : urlTarefa(id)), 600);
 }
 
 /* ---------------------------------------------------------------- carregar */
@@ -457,12 +530,17 @@ async function carregar() {
         await Swal.fire({
             icon: "info",
             title: "Somente consulta",
-            text: "Você só altera tarefas em que é o responsável, auxiliar ou quem criou, ou dos projetos de que é o responsável. A tarefa será aberta para consulta.",
+            text: tarefa.crm_tipo
+                ? (tarefa.crm_tipo === "L"
+                    ? "Para alterar as tarefas do lead é preciso poder alterar o lead (191.03). A tarefa será aberta para consulta."
+                    : "Para alterar as tarefas da oportunidade é preciso poder alterar a oportunidade (190.03). A tarefa será aberta para consulta.")
+                : "Você só altera tarefas em que é o responsável, auxiliar ou quem criou, ou dos projetos de que é o responsável. A tarefa será aberta para consulta.",
         });
         location.href = urlTarefa(tarefa.id);
         return false;
     }
     preencher(tarefa);
+    aplicarCrm(donoDaTarefa(tarefa));
     return true;
 }
 
@@ -470,7 +548,19 @@ async function carregar() {
 async function valoresIniciais() {
     const pai = Number($("#form-cadastro").data("pai")) || 0;
     const projeto = Number($("#form-cadastro").data("projeto")) || 0;
-    if (pai) {
+    const oportunidade = Number($("#form-cadastro").data("oportunidade")) || 0;
+    const lead = Number($("#form-cadastro").data("lead")) || 0;
+    if ((oportunidade || lead) && !pai) {
+        // Nova tarefa da oportunidade ou do lead: o dono vem travado (resumo das tarefas do registro, com 190.01 / 191.01)
+        const [tipo, codigo, nome] = oportunidade ? ["O", oportunidade, "Oportunidade"] : ["L", lead, "Lead"];
+        const r = await api_requisicao("GET", `/projeto_tarefa/crm/${tipo}/${encodeURIComponent(codigo)}/resumo`);
+        if (!r.ok || !r.dados || !r.dados.registro) {
+            await avisarErroApi(r.ok ? { status: 404, mensagem: `${nome} não encontrad${tipo === "O" ? "a" : "o"}.` } : r, `${nome} não disponível`);
+            location.href = voltarPara() ? `${base()}/${voltarPara()}` : `${base()}/project/my_tasks`;
+            return;
+        }
+        aplicarCrm(r.dados.registro);
+    } else if (pai) {
         const r = await api_requisicao("GET", "/projeto_tarefa/" + pai);
         if (r.ok && r.dados) {
             $("#pai_id").val(r.dados.id);
@@ -510,14 +600,16 @@ export function iniciarFormulario(modo) {
             if (!(await carregar())) return;
             iniciarHistorico({ tabela: "projeto_tarefa", registroId: $("#id").val() });
             iniciarLinhaTempo($("#id").val());
-            iniciarHorasTarefa(tarefa);
+            if (!tarefa.crm_tipo) iniciarHorasTarefa(tarefa); // tarefa do CRM não tem horas
             if (modo === "view") acoesDaVisualizacao();
-            // Voltar para a listagem de onde veio (Minhas tarefas ou Tarefas dos projetos)
-            if (/\/project\/my_tasks/.test(document.referrer)) $(".btn-voltar").attr("href", `${base()}/project/my_tasks`);
+            // Voltar para a listagem de onde veio (Minhas tarefas ou Tarefas dos projetos); a tarefa do CRM não está
+            // em Tarefas dos projetos
+            if (/\/project\/my_tasks/.test(document.referrer) || (crm && !voltarPara())) $(".btn-voltar").attr("href", `${base()}/project/my_tasks`);
         } else {
             await valoresIniciais();
         }
         ajustarCampos();
+        if (voltarPara()) $(".btn-voltar").attr("href", `${base()}/${voltarPara()}`);
         if (modo === "view") return;
 
         $("#form-cadastro").on("click", ".btn-buscar, .campo-busca", function () {

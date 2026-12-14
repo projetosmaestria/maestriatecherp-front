@@ -1,7 +1,7 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { botaoMaisAcoes } from "../../../helpers/acoes_registro.js";
-import { escapar, textoValido, itensMenuTarefa, horas, SITUACOES, PRIORIDADES } from "./comum.js";
+import { escapar, textoValido, itensMenuTarefa, horas, SITUACOES, PRIORIDADES, gravarComEncerramento } from "./comum.js";
 
 /*
  * Visão "Quadro" (Kanban) de Projetos > Tarefas dos projetos e Minhas tarefas (gestão de projetos, etapa 5,
@@ -62,7 +62,9 @@ function cartao(t, arrastavel) {
                 <div class="btn-group pq-cartao-menu">${botaoMaisAcoes(itensMenuTarefa(t))}</div>
             </div>
             ${mae}
-            <div class="pq-cartao-projeto" title="${escapar(`${t.projeto_id} - ${textoValido(t.nome_projeto)}`)}">${escapar(textoValido(t.nome_projeto) || `Projeto ${t.projeto_id}`)}</div>
+            ${t.crm_tipo
+                ? `<div class="pq-cartao-projeto" title="${escapar(textoValido(t.origem_texto))}"><i class="fas fa-handshake mr-1" aria-hidden="true"></i>${escapar(textoValido(t.origem_texto) || `Oportunidade nº ${t.crm_id}`)}</div>`
+                : `<div class="pq-cartao-projeto" title="${escapar(`${t.projeto_id} - ${textoValido(t.nome_projeto)}`)}">${escapar(textoValido(t.nome_projeto) || `Projeto ${t.projeto_id}`)}</div>`}
             ${progresso}
             <div class="pq-cartao-rodape">
                 ${responsavel ? `<span class="pq-iniciais" title="Responsável: ${escapar(responsavel)}">${escapar(iniciais(responsavel))}</span>` : '<span class="pq-iniciais vazio" title="Sem responsável"><i class="fas fa-user" aria-hidden="true"></i></span>'}
@@ -152,17 +154,19 @@ export function criarQuadro({ container, getFiltros, getOpcoes, aoCarregar, abri
         const mapa = new Map();
         for (const d of dados.values()) {
             for (const t of d.lista) {
-                const chave = tipo === "projeto" ? String(t.projeto_id) : String(t.responsavel_id || 0);
+                const chave = chaveRaia(t);
                 if (mapa.has(chave)) continue;
                 const titulo = tipo === "projeto"
-                    ? `${t.projeto_id} - ${textoValido(t.nome_projeto) || "Projeto"}`
+                    ? (t.crm_tipo ? textoValido(t.origem_texto) || `Oportunidade nº ${t.crm_id}` : `${t.projeto_id} - ${textoValido(t.nome_projeto) || "Projeto"}`)
                     : textoValido(t.nome_responsavel) || (Number(t.responsavel_id) ? `Colaborador ${t.responsavel_id}` : "Sem responsável");
                 mapa.set(chave, { chave, titulo });
             }
         }
         return [...mapa.values()].sort((a, b) => (a.chave === "0") - (b.chave === "0") || a.titulo.localeCompare(b.titulo, "pt-BR"));
     }
-    const chaveRaia = (t) => (getOpcoes().raias === "projeto" ? String(t.projeto_id) : getOpcoes().raias === "responsavel" ? String(t.responsavel_id || 0) : "");
+    // Raia "por projeto": as tarefas do CRM ficam na raia da oportunidade (ou do lead)
+    const chaveRaia = (t) => (getOpcoes().raias === "projeto" ? (t.crm_tipo ? `${t.crm_tipo}${t.crm_id}` : String(t.projeto_id))
+        : getOpcoes().raias === "responsavel" ? String(t.responsavel_id || 0) : "");
 
     function desenhar() {
         const colunas = colunasVisiveis().filter((s) => dados.has(s));
@@ -281,7 +285,8 @@ export function criarQuadro({ container, getFiltros, getOpcoes, aoCarregar, abri
             const ok = await Swal.fire({ icon: "question", title: "Cancelar a tarefa?", text: "A tarefa fica na lista como cancelada e não entra no % concluído.", showCancelButton: true, confirmButtonText: "Cancelar a tarefa", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f" });
             if (!ok.isConfirmed) return voltar();
         }
-        const r = await api_requisicao("PUT", `/projeto_tarefa/${encodeURIComponent(t.id)}/situacao`, { situacao: nova, versao: t.versao });
+        const r = await gravarComEncerramento((extras) => api_requisicao("PUT", `/projeto_tarefa/${encodeURIComponent(t.id)}/situacao`, { situacao: nova, versao: t.versao, ...extras }));
+        if (r.cancelado) return voltar();
         if (!r.ok) {
             voltar();
             await avisarErroApi(r, "Não foi possível mudar a situação");

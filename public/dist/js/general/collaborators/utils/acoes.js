@@ -216,12 +216,16 @@ async function lista(c, tipo) {
     const ORFAOS = { filiais: "empresa(s)", impressao: "configuração(ões) de impressão" };
     const orfaos = d.orfaos && d.orfaos.length ? `<div class="alert alert-warning small mb-2">Este colaborador também está liberado para ${ORFAOS[tipo] || "item(ns)"} que não existem mais no cadastro (código ${d.orfaos.join(", ")}). Não aparecem na lista e são mantidos.</div>` : "";
     const busca = itens.length > 12 ? '<input type="search" class="form-control mb-2 ac-busca" placeholder="Filtrar a lista" autocomplete="off">' : "";
-    $m.find(".modal-body").html(`<p class="ajuda mb-2">${AJUDA[tipo] || ""}</p>${orfaos}${busca}<ul class="list-group ac-lista">${itens.map(linha).join("")}</ul>`);
+    const todos = itens.length > 1 ? '<div class="mb-2"><button type="button" class="btn btn-sm btn-light border ac-todos"><i class="far fa-check-square mr-1"></i>Marcar todos</button> <button type="button" class="btn btn-sm btn-light border ac-nenhum"><i class="far fa-square mr-1"></i>Desmarcar todos</button></div>' : "";
+    $m.find(".modal-body").html(`<p class="ajuda mb-2">${AJUDA[tipo] || ""}</p>${orfaos}${busca}${todos}<ul class="list-group ac-lista">${itens.map(linha).join("")}</ul>`);
     $m.find(".modal-footer").prepend('<button type="button" class="btn btn-primary ac-gravar"><i class="fas fa-save mr-1"></i>Gravar</button>');
     $m.on("input", ".ac-busca", function () {
         const t = this.value.trim().toLowerCase();
         $m.find(".ac-lista li").each(function () { $(this).toggleClass("d-none", !!t && !$(this).text().toLowerCase().includes(t)); });
     });
+    // Marcar/Desmarcar todos valem para os itens visíveis (respeitam o filtro); desmarcar também tira o padrão.
+    $m.on("click", ".ac-todos", () => $m.find(".ac-lista li:not(.d-none) .ac-marca").prop("checked", true));
+    $m.on("click", ".ac-nenhum", () => $m.find(".ac-lista li:not(.d-none)").find(".ac-marca, .ac-padrao").prop("checked", false));
     $m.on("change", ".ac-padrao", function () { $(this).closest("li").find(".ac-marca").prop("checked", true); });
     $m.on("change", ".ac-marca", function () { if (!this.checked) $(this).closest("li").find(".ac-padrao").prop("checked", false); });
     $m.on("click", ".ac-subir", function () { const $li = $(this).closest("li"); $li.prev().before($li); });

@@ -70,11 +70,19 @@
                         </select>
                     </div>
                     <div class="form-group">
+                        <label for="filtro_setores_situacao">Setores</label>
+                        <select id="filtro_setores_situacao" class="form-control" title="Quais setores aparecem em Origem e Destino">
+                            <option value="S" selected>Ativos</option>
+                            <option value="N">Inativos</option>
+                            <option value="">Todos</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
                         <label for="filtro_origem">Origem</label>
                         <select id="filtro_origem" class="form-control">
                             <option value="" selected>Todos os setores</option>
-                            <?php foreach ($setores as $codigo => $nome): ?>
-                                <option value="<?= esc($codigo) ?>"><?= esc($codigo . ' - ' . $nome) ?></option>
+                            <?php foreach ($setores as $codigo => $s): ?>
+                                <option value="<?= esc($codigo) ?>" data-ativo="<?= esc($s['ativo']) ?>"><?= esc($codigo . ' - ' . $s['nome'] . ($s['ativo'] === 'N' ? ' (inativo)' : '')) ?></option>
                             <?php endforeach ?>
                         </select>
                     </div>
@@ -82,8 +90,8 @@
                         <label for="filtro_destino">Destino</label>
                         <select id="filtro_destino" class="form-control">
                             <option value="" selected>Todos os setores</option>
-                            <?php foreach ($setores as $codigo => $nome): ?>
-                                <option value="<?= esc($codigo) ?>"><?= esc($codigo . ' - ' . $nome) ?></option>
+                            <?php foreach ($setores as $codigo => $s): ?>
+                                <option value="<?= esc($codigo) ?>" data-ativo="<?= esc($s['ativo']) ?>"><?= esc($codigo . ' - ' . $s['nome'] . ($s['ativo'] === 'N' ? ' (inativo)' : '')) ?></option>
                             <?php endforeach ?>
                         </select>
                     </div>

@@ -36,6 +36,12 @@ const num = (v) => {
 };
 const casasDe = (n) => { const s = String(n); return s.includes(".") ? s.split(".")[1].length : 0; };
 const origemAtual = () => Number($("#origem").val()) || 0;
+/** Foco no campo; nos selects com select2 (origem e destino), na caixa visível dele. */
+const focar = (seletor) => {
+    const $c = $(seletor);
+    if ($c.hasClass("select2-hidden-accessible")) $c.next(".select2-container").find(".select2-selection").trigger("focus");
+    else $c.trigger("focus");
+};
 const codigoAtual = () => Number($("#id").val()) || 0;
 const opObrigatoria = () => $("#op_obrigatoria").val() === "S";
 const itemVazio = (extra = {}) => ({ uid: ++sequencia, produto: null, unidade: "", quantidade: "", lotes: [], ordem_producao: 0, disponivel_op: null, ...extra });
@@ -154,7 +160,7 @@ async function dadosProdutos(codigos) {
 async function escolherProduto(it) {
     if (!origemAtual()) {
         await Swal.fire({ icon: "info", title: "Escolha o setor de origem", text: "Escolha primeiro o setor de origem: o estoque e os lotes dependem dele." });
-        $("#origem").trigger("focus");
+        focar("#origem");
         return;
     }
     buscarProduto({
@@ -304,6 +310,11 @@ function validar() {
     if (!origemAtual()) marcar("#origem", "Escolha o setor de origem.");
     if (!$("#destino").val()) marcar("#destino", "Escolha o setor de destino.");
     if (origemAtual() && String(origemAtual()) === String($("#destino").val())) marcar("#destino", "Os setores de origem e de destino devem ser diferentes.");
+    // Setor inativo só aparece para consulta ("Mostrar setores"): não pode ser origem nem destino (a API também recusa)
+    [["#origem", "origem"], ["#destino", "destino"]].forEach(([id, rotulo]) => {
+        const s = setorInativo($(id).val());
+        if (s) marcar(id, `O setor de ${rotulo} ${s.codigo} - ${s.nome} está inativo: escolha um setor ativo. Setores inativos só aparecem na lista para consulta.`);
+    });
     if (!$("#data_mov").val()) marcar("#data_mov", "Informe a data.");
     if (!$("#requerente").val()) marcar("#btn_requerente", "Escolha o requerente.");
     if (opObrigatoria() && !$("#producao").val()) marcar("#btn_producao", "Escolha a ordem de produção (obrigatória para você).");
@@ -330,7 +341,7 @@ async function salvar() {
     $("#historico_alerta").toggleClass("d-none", !!$("#historico").val().trim()).text($("#historico").val().trim() ? "" : "Informe o histórico.");
     if (pendencias.length) {
         await Swal.fire({ icon: "warning", title: "Confira antes de salvar", html: `<ul class="text-left mb-0">${pendencias.map((p) => `<li>${escapar(p)}</li>`).join("")}</ul>` });
-        if (primeiro) $(primeiro).trigger("focus");
+        if (primeiro) focar(primeiro);
         return;
     }
     const corpo = {
@@ -355,22 +366,45 @@ async function salvar() {
 
 /* ------------------------------------------------------------------ iniciar (novo e alterar) */
 
+// Todos os setores liberados (com o ativo); "Mostrar setores" escolhe ativos (padrão), inativos ou todos
+let setoresTodos = [];
+const setorInativo = (codigo) => (codigo ? setoresTodos.find((x) => String(x.codigo) === String(codigo) && x.ativo === "N") : null);
+
+/** Remonta origem e destino pela situação escolhida, mantendo o setor já escolhido (marcado se ficou fora do filtro). */
+function preencherSetores() {
+    const situacao = $("#setores_situacao").val() || "";
+    const lista = setoresTodos.filter((x) => !situacao || (x.ativo === "N" ? "N" : "S") === situacao);
+    ["#origem", "#destino"].forEach((id) => {
+        const atual = $(id).val() || "";
+        $(id).html('<option value="">Selecione</option>')
+            .append(lista.map((x) => new Option(`${x.codigo} - ${x.nome}${x.ativo === "N" ? " (inativo)" : ""}`, x.codigo)));
+        if (atual) {
+            const s = setoresTodos.find((x) => String(x.codigo) === String(atual));
+            garantirOpcao($(id), atual, s ? s.nome : "");
+        }
+        $(id).trigger("change.select2");
+    });
+}
+
 async function carregarListas() {
     const [s, c] = await Promise.all([api_get("/transferencia_setores/setores").catch(() => null), api_get("/transferencia_setores/centros_custo").catch(() => null)]);
     const setores = s && Array.isArray(s.data) ? s.data : [];
-    setores.filter((x) => x.ativo !== "N").forEach((x) => {
-        $("#origem").append(new Option(`${x.codigo} - ${x.nome}`, x.codigo));
-        $("#destino").append(new Option(`${x.codigo} - ${x.nome}`, x.codigo));
-    });
+    setoresTodos = setores;
+    preencherSetores();
+    // Origem e destino com digitação para achar o setor (create e edit)
+    $("#origem, #destino").select2({ theme: "bootstrap4", language: "pt-BR", width: "100%", placeholder: "Selecione" });
+    $("#setores_situacao").on("change", preencherSetores);
     if (!setores.length) $("#origem").after('<div class="campo-alerta">Nenhum setor disponível para você: confira a Liberação de filial do seu cadastro.</div>');
     (c && Array.isArray(c.data) ? c.data : []).filter((x) => x.ativo !== "N").forEach((x) => $("#centro_custo").append(new Option(`${x.codigo} - ${x.nome}`, x.codigo)));
+    // Centro de custo também com digitação para achar
+    $("#centro_custo").select2({ theme: "bootstrap4", language: "pt-BR", width: "100%" });
     return setores;
 }
 
 /** Setor gravado que ficou inativo: entra na lista marcado, para o usuário ver e trocar. */
 function garantirOpcao($select, codigo, nome) {
     if (codigo && !$select.find(`option[value="${codigo}"]`).length) $select.append(new Option(`${codigo} - ${nome || ""} (inativo)`, codigo));
-    $select.val(codigo || "");
+    $select.val(codigo || "").trigger("change.select2");
 }
 
 async function iniciarEdicao() {
@@ -388,7 +422,7 @@ async function iniciarEdicao() {
         garantirOpcao($("#origem"), d.origem, d.origem_nome);
         garantirOpcao($("#destino"), d.destino, d.destino_nome);
         if (d.centro_custo && !$("#centro_custo").find(`option[value="${d.centro_custo}"]`).length) $("#centro_custo").append(new Option(d.centro_custo_nome || d.centro_custo, d.centro_custo));
-        $("#centro_custo").val(d.centro_custo || "");
+        $("#centro_custo").val(d.centro_custo || "").trigger("change.select2");
         $("#data_mov").val(d.data_mov);
         $("#requerente").val(d.requerente || "");
         $("#requerente_texto").val(d.requerente ? `${d.requerente} - ${d.requerente_nome || ""}` : "");
@@ -454,7 +488,7 @@ async function iniciarEdicao() {
         e.preventDefault();
         e.returnValue = "";
     });
-    $("#origem").trigger("focus");
+    focar("#origem");
 }
 
 /* ------------------------------------------------------------------ visualizar */

@@ -83,6 +83,7 @@ class Stock_transfers extends BaseController
         if ($negado = $this->semPermissao(self::PERMISSAO_NOVO)) {
             return $negado;
         }
+        array_unshift($this->scripts, '/plugins/select2/js/select2.full.min.js', '/plugins/select2/js/i18n/pt-BR.js');
         $this->scripts_m[] = '/dist/js/purchase/stock_transfers/create.js';
         return $this->tela('purchase/stock_transfers/form');
     }
@@ -91,6 +92,7 @@ class Stock_transfers extends BaseController
         if ($negado = $this->semPermissao(self::PERMISSAO_ALTERAR)) {
             return $negado;
         }
+        array_unshift($this->scripts, '/plugins/select2/js/select2.full.min.js', '/plugins/select2/js/i18n/pt-BR.js');
         $this->scripts_m[] = '/dist/js/purchase/stock_transfers/edit.js';
         $this->context['id'] = (int) $codigo;
         return $this->tela('purchase/stock_transfers/form');
@@ -105,14 +107,14 @@ class Stock_transfers extends BaseController
         return $this->tela('purchase/stock_transfers/form');
     }
 
-    /** Setores do filtro: os das empresas liberadas, pela API da transferência. */
+    /** Setores do filtro: os das empresas liberadas, pela API da transferência, com o ativo (S/N). */
     private function setores(): array
     {
         $resposta = $this->curl->request('GET', 'transferencia_setores/setores', ['http_errors' => false]);
         $dados = json_decode((string) $resposta->getBody());
         $setores = [];
         foreach (($dados->data ?? []) as $s) {
-            $setores[(int) $s->codigo] = trim((string) $s->nome) . (($s->ativo ?? 'S') === 'N' ? ' (inativo)' : '');
+            $setores[(int) $s->codigo] = ['nome' => trim((string) $s->nome), 'ativo' => ($s->ativo ?? 'S') === 'N' ? 'N' : 'S'];
         }
         return $setores;
     }

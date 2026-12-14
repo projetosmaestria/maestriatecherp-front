@@ -33,8 +33,11 @@ function somarDias(data, dias) {
 }
 const diasTexto = (n) => `${Math.abs(n)} ${Math.abs(n) === 1 ? "dia" : "dias"}`;
 
-/** Tarefa da mãe (recalculada pelas subtarefas), concluída ou cancelada: não se arrasta (como no cronograma). */
-const podeMover = (t) => !(Number(t.qtd_subtarefas) > 0) && !["C", "X"].includes(t.situacao) && !!t.fim_previsto;
+/**
+ * Tarefa da mãe (recalculada pelas subtarefas), concluída ou cancelada: não se arrasta (como no cronograma). Tarefa do
+ * CRM também não (a mudança de datas passa pelo cronograma do projeto): o prazo muda no formulário.
+ */
+const podeMover = (t) => !t.crm_tipo && !(Number(t.qtd_subtarefas) > 0) && !["C", "X"].includes(t.situacao) && !!t.fim_previsto;
 
 function evento(t) {
     const marco = t.tipo === "M";
@@ -61,7 +64,7 @@ function evento(t) {
 
 function dica(t) {
     const periodo = t.tipo === "M" ? `Marco em ${dataBr(t.fim_previsto)}` : `${dataBr(t.inicio_previsto || t.fim_previsto)} a ${dataBr(t.fim_previsto)}`;
-    return [`${t.id} - ${t.titulo}`, textoValido(t.nome_projeto), `${SITUACOES[t.situacao] ? SITUACOES[t.situacao].texto : ""} · ${periodo}`,
+    return [`${t.id} - ${t.titulo}`, t.crm_tipo ? textoValido(t.origem_texto) : textoValido(t.nome_projeto), `${SITUACOES[t.situacao] ? SITUACOES[t.situacao].texto : ""} · ${periodo}`,
         textoValido(t.nome_responsavel) ? `Responsável: ${textoValido(t.nome_responsavel)}` : "Sem responsável",
         t.atrasada === "S" ? "Prazo vencido" : "", Number(t.qtd_subtarefas) > 0 ? "Tarefa-mãe: as datas vêm das subtarefas" : ""].filter(Boolean).join("\n");
 }

@@ -88,7 +88,8 @@ class Exportacao
         foreach ($abas as $nome => $dados) {
             $aba = $primeira ? $planilha->getActiveSheet() : $planilha->createSheet();
             $primeira = false;
-            $aba->setTitle(mb_substr((string) $nome, 0, 31));
+            // O Excel não aceita * : / \ ? [ ] no nome da aba (ex.: "Resumo por cliente/fornecedor")
+            $aba->setTitle(mb_substr(trim(preg_replace('/[*:\/\\\\?\[\]]/', '-', (string) $nome), "' "), 0, 31) ?: 'Planilha');
             $linhas = $dados['linhas'] ?? [];
             $colunasTexto = $dados['texto'] ?? [];
             foreach ($linhas as $i => $linha) {

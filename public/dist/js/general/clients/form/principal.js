@@ -461,6 +461,7 @@ function coletar() {
     dados.ativo = $("#ativo").is(":checked") ? "S" : "N";
     dados.subregioes = subregioes.map((s) => s.codigo);
     if (fornecedorOrigem && !cliente) dados.fornecedor_copia_id = fornecedorOrigem;
+    if (leadOrigem && !cliente) dados.lead = leadOrigem;
 
     // Cadastro completo
     SIMPLES.forEach((campo) => { dados[campo] = String($("#" + campo).val() ?? "").trim(); });
@@ -617,6 +618,20 @@ async function salvar(modo) {
     const codigo = resultado.dados && resultado.dados.codigo;
     toastr["success"](modo === "edit" ? "Cliente atualizado." : `Cliente ${codigo || ""} cadastrado.`, "Sucesso");
     if (resultado.dados && resultado.dados.clientes_rede_alterados) toastr["info"](`Vendedor trocado também em ${resultado.dados.clientes_rede_alterados} cliente(s) da mesma rede/grupo.`);
+    if (dados.lead && modo !== "edit") {
+        // Cliente a partir do lead (Converter em cliente e oportunidade, 191.07): segue para a oportunidade do lead
+        const r = await Swal.fire({
+            icon: "success",
+            title: `Cliente ${codigo || ""} cadastrado`,
+            text: `O lead nº ${dados.lead} foi convertido. Quer criar agora a oportunidade, com o evento, a estratégia e o vendedor do lead?`,
+            showCancelButton: true,
+            confirmButtonText: '<i class="fas fa-handshake mr-1"></i> Criar a oportunidade',
+            cancelButtonText: "Abrir o cliente",
+            reverseButtons: true,
+        });
+        location.href = urlBase() + (r.isConfirmed ? `/crm/oportunidades/create?lead=${dados.lead}` : codigo ? `/general/clients/view/${codigo}` : "/general/clients");
+        return;
+    }
     setTimeout(() => (location.href = urlBase() + (codigo ? `/general/clients/view/${codigo}` : "/general/clients")), 600);
 }
 
@@ -745,6 +760,54 @@ async function copiarDoFornecedor(codigo) {
     if (!$("#doc_alerta").text().trim()) avisoDocumento(`<i class="fas fa-copy mr-1"></i>Dados copiados do fornecedor cód. ${escapar(`${f.codigo} – ${f.nome_fantasia || f.razao_social}`)}. Revise e salve.`, "info");
 }
 
+// "Converter em cliente e oportunidade" dos Leads do CRM (191.07): cadastro de clientes com ?lead=N pré-preenchido pelo
+// lead (só os campos vazios ou com o valor padrão do formulário); ao gravar manda `lead`, e a API liga o cliente ao lead
+// e marca o lead convertido
+let leadOrigem = null;
+async function copiarDoLead(codigo) {
+    const r = await api_requisicao("GET", `/crm_lead/${encodeURIComponent(codigo)}`);
+    if (!r.ok || !r.dados) return avisarErroApi(r, "Não foi possível copiar os dados do lead");
+    const l = r.dados;
+    const jaConvertido = l.convertido === true || l.convertido === "S" || (l.cliente && (l.cliente.id || l.cliente.codigo));
+    const nome = String(l.nome || "").trim();
+    const $aviso = $('<div class="alert alert-info" role="status" id="aviso_lead"></div>').prependTo(".tela > .container-fluid");
+    if (jaConvertido) {
+        const cli = l.cliente && (l.cliente.id || l.cliente.codigo);
+        $aviso.removeClass("alert-info").addClass("alert-warning").html(`<i class="fas fa-exclamation-triangle mr-1"></i>O <a href="${urlBase()}/crm/leads/view/${encodeURIComponent(l.codigo)}">lead nº ${escapar(l.codigo)}</a> já foi convertido${cli ? ` no <a href="${urlBase()}/general/clients/view/${encodeURIComponent(cli)}">cliente ${escapar(cli)}</a>` : ""}: este cadastro não fica ligado a ele.`);
+        return null;
+    }
+    leadOrigem = Number(l.codigo);
+    $aviso.html(`<i class="fas fa-user-plus mr-1"></i>Cadastro a partir do <a href="${urlBase()}/crm/leads/view/${encodeURIComponent(l.codigo)}" target="_blank" rel="noopener">lead nº ${escapar(l.codigo)}</a>${nome ? ` – ${escapar(nome)}` : ""}. Ao salvar, o cliente fica ligado ao lead e o lead é marcado como convertido.`);
+
+    const tipo = /^J/i.test(String(l.tipo_pessoa || "")) ? "J" : /^F/i.test(String(l.tipo_pessoa || "")) ? "F" : "";
+    if (tipo) {
+        $(tipo === "F" ? "#tipo_f" : "#tipo_j").prop("checked", true);
+        aplicarTipo();
+    }
+    // O que o formulário já trouxe como padrão (cidade e UF dos parâmetros) conta como vazio
+    const padrao = { cidade: regras && regras.cidade_padrao, estado: regras && regras.estado_padrao };
+    const vazio = (campo) => { const v = String($("#" + campo).val() ?? "").trim(); return v === "" || (padrao[campo] && v === String(padrao[campo]).trim()); };
+    const telefones = (l.contatos || []).map((c) => String(c.telefone || "").trim()).filter((t) => somenteDigitos(t).length >= 8);
+    const primeiro = telefones[0] || "";
+    const cep = somenteDigitos(l.cep);
+    const valores = {
+        nome,
+        email: String(l.email || "").trim().toLowerCase(),
+        [somenteDigitos(primeiro).length === 11 ? "celular" : "telefone"]: primeiro ? mascararTelefone(primeiro) : "",
+        data_nasc: /^\d{4}-\d{2}-\d{2}/.test(String(l.nascimento || "")) && String(l.nascimento).slice(0, 4) > "1900" ? String(l.nascimento).slice(0, 10) : "",
+        cep: cep.length === 8 ? `${cep.slice(0, 5)}-${cep.slice(5)}` : "",
+        endereco: l.endereco, bairro: l.bairro, cidade: l.cidade, estado: String(l.uf || "").trim().toUpperCase(),
+        observacoes: l.observacao,
+    };
+    Object.entries(valores).forEach(([campo, v]) => {
+        if (v !== undefined && v !== null && String(v).trim() !== "" && vazio(campo)) $("#" + campo).val(String(v).trim());
+    });
+    if (somenteDigitos(l.cpf_cnpj) && !somenteDigitos($("#doc").val())) $("#doc").val(mascararDoc(l.cpf_cnpj, pessoa()));
+    if (valores.observacoes && String(valores.observacoes).trim()) $("#secao_observacoes").addClass("show");
+    await verificarDuplicado();
+    return null;
+}
+
 export function iniciarFormulario(modo) {
     $(async function () {
         const leitura = modo === "view";
@@ -770,6 +833,8 @@ export function iniciarFormulario(modo) {
             }
             const origem = new URLSearchParams(location.search).get("fornecedor");
             if (origem) await copiarDoFornecedor(origem);
+            const lead = Number(new URLSearchParams(location.search).get("lead")) || 0;
+            if (lead && !origem) await copiarDoLead(lead);
         }
         desenharSubregioes(leitura);
         desenharContatos(leitura);

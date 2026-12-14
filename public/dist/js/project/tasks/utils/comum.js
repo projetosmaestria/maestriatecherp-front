@@ -63,26 +63,31 @@ export function selosAlerta(t) {
  */
 export function itensMenuTarefa(t) {
     const s = t.situacao;
+    // Tarefa do CRM: a permissão é a da oportunidade (190.03, conferida pela API em pode_alterar), não a 1045
+    const crm = !!t.crm_tipo;
+    const perm = (p) => (crm ? undefined : p);
     const podeConcluir = t.pode_concluir !== false && t.pode_concluir !== 0;
     const podeAlterar = t.pode_alterar !== false && t.pode_alterar !== 0;
-    const semDireito = podeAlterar ? null : "Você só altera tarefas em que é o responsável, auxiliar ou quem criou, ou dos projetos de que é o responsável.";
-    const naoConclui = podeConcluir ? semDireito : "Só o responsável, quem criou a tarefa ou o responsável do projeto conclui ou cancela.";
+    const semDireito = podeAlterar ? null : crm
+        ? "Para alterar as tarefas da oportunidade é preciso poder alterar a oportunidade (190.03)."
+        : "Você só altera tarefas em que é o responsável, auxiliar ou quem criou, ou dos projetos de que é o responsável.";
+    const naoConclui = podeConcluir ? semDireito : crm ? semDireito : "Só o responsável, quem criou a tarefa ou o responsável do projeto conclui ou cancela.";
     const abertasFilhas = Number(t.qtd_subtarefas_abertas) > 0 ? `Ainda há ${t.qtd_subtarefas_abertas} subtarefa(s) aberta(s).` : null;
     const situacao = [];
-    if (["A", "I", "R"].includes(s)) situacao.push(["situacao-E", "fa-play", s === "A" ? "Iniciar" : "Voltar para em andamento", { permissao: "alterar", indisponivel: semDireito }]);
-    if (["A", "E"].includes(s)) situacao.push(["situacao-I", "fa-hand-paper", "Marcar como impedida", { permissao: "alterar", indisponivel: semDireito }]);
-    if (s === "E") situacao.push(["situacao-R", "fa-search", "Enviar para revisão", { permissao: "alterar", indisponivel: semDireito }]);
-    if (["A", "E", "I", "R"].includes(s)) situacao.push(["situacao-C", "fa-check", "Concluir", { permissao: "alterar", indisponivel: naoConclui || abertasFilhas }]);
-    if (["C", "X"].includes(s)) situacao.push(["situacao-A", "fa-undo", "Reabrir", { permissao: "alterar", indisponivel: naoConclui }]);
-    if (["A", "E", "I", "R"].includes(s)) situacao.push(["situacao-X", "fa-ban", "Cancelar a tarefa", { permissao: "alterar", indisponivel: naoConclui }]);
+    if (["A", "I", "R"].includes(s)) situacao.push(["situacao-E", "fa-play", s === "A" ? "Iniciar" : "Voltar para em andamento", { permissao: perm("alterar"), indisponivel: semDireito }]);
+    if (["A", "E"].includes(s)) situacao.push(["situacao-I", "fa-hand-paper", "Marcar como impedida", { permissao: perm("alterar"), indisponivel: semDireito }]);
+    if (s === "E") situacao.push(["situacao-R", "fa-search", "Enviar para revisão", { permissao: perm("alterar"), indisponivel: semDireito }]);
+    if (["A", "E", "I", "R"].includes(s)) situacao.push(["situacao-C", "fa-check", "Concluir", { permissao: perm("alterar"), indisponivel: naoConclui || abertasFilhas }]);
+    if (["C", "X"].includes(s)) situacao.push(["situacao-A", "fa-undo", "Reabrir", { permissao: perm("alterar"), indisponivel: naoConclui }]);
+    if (["A", "E", "I", "R"].includes(s)) situacao.push(["situacao-X", "fa-ban", "Cancelar a tarefa", { permissao: perm("alterar"), indisponivel: naoConclui }]);
 
     const estrutura = [
         ["subtarefa", "fa-level-down-alt", "Nova subtarefa", {
-            permissao: "novo",
-            indisponivel: t.tipo === "M" ? "Um marco não tem subtarefas." : Number(t.nivel) >= 3 ? "Limite de 3 níveis: esta já é uma subtarefa de subtarefa." : null,
+            permissao: perm("novo"),
+            indisponivel: t.tipo === "M" ? "Um marco não tem subtarefas." : Number(t.nivel) >= 3 ? "Limite de 3 níveis: esta já é uma subtarefa de subtarefa." : crm && !podeAlterar ? semDireito : null,
         }],
-        ["subir", "fa-arrow-up", "Subir na lista", { permissao: "alterar", indisponivel: semDireito }],
-        ["descer", "fa-arrow-down", "Descer na lista", { permissao: "alterar", indisponivel: semDireito }],
+        ["subir", "fa-arrow-up", "Subir na lista", { permissao: perm("alterar"), indisponivel: semDireito }],
+        ["descer", "fa-arrow-down", "Descer na lista", { permissao: perm("alterar"), indisponivel: semDireito }],
     ];
     const projeto = [
         ["tarefas-projeto", "fa-stream", "Tarefas deste projeto"],
@@ -91,12 +96,38 @@ export function itensMenuTarefa(t) {
         ["painel", "fa-chart-line", "Painel do projeto", { permissao: "projeto" }],
         ["abrir-projeto", "fa-hard-hat", "Abrir o cadastro do projeto", { permissao: "projeto" }],
     ];
+    if (crm) {
+        const origem = [["abrir-oportunidade", "fa-handshake", t.crm_tipo === "L" ? "Abrir o lead" : "Abrir a oportunidade"]];
+        return itensMenu([["Situação", situacao], ["Estrutura", estrutura], [t.crm_tipo === "L" ? "Lead" : "Oportunidade", origem]], { atributo: "acao-tarefa", codigo: t.id });
+    }
     return itensMenu([["Situação", situacao], ["Estrutura", estrutura], ["Projeto", projeto]], { atributo: "acao-tarefa", codigo: t.id });
+}
+
+/**
+ * Grava pela API (gravar(extras) → resultado de api_requisicao) e, quando a tarefa do CRM pede a observação de
+ * encerramento para ser concluída (422 observacao_conclusao, parâmetro "Encerrar tarefa do CRM sem observação" = Não),
+ * pede o texto e grava de novo. Devolve o resultado da última tentativa (cancelado: true quando o usuário desistiu).
+ */
+export async function gravarComEncerramento(gravar) {
+    let r = await gravar({});
+    while (!r.ok && r.status === 422 && r.dados && r.dados.codigo === "observacao_conclusao") {
+        const p = await Swal.fire({
+            title: "Observação de encerramento",
+            html: `<p class="text-muted small mb-2">${escapar(r.mensagem || "Informe a observação para concluir a tarefa.")}</p>`,
+            input: "textarea", inputPlaceholder: "O que foi feito ou o resultado do contato", inputAttributes: { maxlength: 5000, "aria-label": "Observação de encerramento" },
+            showCancelButton: true, confirmButtonText: "Concluir a tarefa", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f",
+            inputValidator: (v) => (String(v || "").trim() ? undefined : "Informe a observação de encerramento."),
+        });
+        if (!p.isConfirmed) return { ...r, cancelado: true };
+        r = await gravar({ observacao_conclusao: String(p.value).trim() });
+    }
+    return r;
 }
 
 /** Muda a situação pela API; devolve a tarefa gravada ou null (o aviso já foi mostrado). */
 export async function mudarSituacao(id, situacao, versao) {
-    const r = await api_requisicao("PUT", `/projeto_tarefa/${encodeURIComponent(id)}/situacao`, { situacao, versao });
+    const r = await gravarComEncerramento((extras) => api_requisicao("PUT", `/projeto_tarefa/${encodeURIComponent(id)}/situacao`, { situacao, versao, ...extras }));
+    if (r.cancelado) return null;
     if (!r.ok) {
         await avisarErroApi(r, "Não foi possível mudar a situação");
         return null;
@@ -132,6 +163,7 @@ export function ligarMenuTarefa({ buscar, aoMudar }) {
         else if (acao === "nova-tarefa-projeto") location.href = `${base()}/project/tasks/create?projeto=${encodeURIComponent(projeto)}`;
         else if (acao === "cronograma") location.href = `${base()}/project/schedule?projeto=${encodeURIComponent(projeto)}&tarefa=${encodeURIComponent(id)}`;
         else if (acao === "painel") location.href = `${base()}/project/project_panel?projeto=${encodeURIComponent(projeto)}`;
+        else if (acao === "abrir-oportunidade" && t.crm_link) location.href = `${base()}/${t.crm_link}`;
         else if (acao === "abrir-projeto") location.href = `${base()}/project/projects/view/${encodeURIComponent(projeto)}`;
     });
 }

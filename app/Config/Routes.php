@@ -747,6 +747,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('scenarios/view/(:num)', 'Scenarios::view/$1');
         $routes->get('scenarios/exportar/(:alpha)', 'Scenarios::exportar/$1');
         $routes->get('scenarios/previsao/(:num)/(:alpha)', 'Scenarios::exportarPrevisao/$1/$2');
+        $routes->get('planned_actual', 'Planned_actual::index');
+        $routes->get('planned_actual/exportar/(:alpha)', 'Planned_actual::exportar/$1');
         // Financeiro > Pagamentos > Férias > Controle de férias
         $routes->get('vacations', 'Vacations::index');
         $routes->get('vacations/create', 'Vacations::create');
@@ -837,6 +839,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('receipts/recibo/(:num)', 'Receipts::recibo/$1');
         // Contas a receber > Alteração dinâmica (153): a listagem com o painel da alteração aberto
         $routes->get('receipts/alteracao_dinamica', 'Receipts::alteracaoDinamica');
+        // Relatórios gerenciais > Relatório de recebimentos (375)
+        $routes->get('receipts_report', 'Receipts_report::index');
+        $routes->get('receipts_report/exportar/(:alpha)', 'Receipts_report::exportar/$1');
+        // Relatórios gerenciais > Relatório de pagamentos (386)
+        $routes->get('payments_report', 'Payments_report::index');
+        $routes->get('payments_report/exportar/(:alpha)', 'Payments_report::exportar/$1');
 
         // Recebimentos > Cobranças (113): carta de cobrança, 2ª via do boleto, duplicata, recibo e tipo de recebimento (API /cobranca)
         $routes->get('collections', 'Collections::index');
@@ -1355,6 +1363,39 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('eventos/edit/(:num)', 'Eventos::edit/$1');
         $routes->get('eventos/view/(:num)', 'Eventos::view/$1');
         $routes->get('eventos/exportar/(:alpha)', 'Eventos::exportar/$1');
+        // Estratégias 194 (Cadastros)
+        $routes->get('estrategias', 'Estrategias::index');
+        $routes->get('estrategias/create', 'Estrategias::create');
+        $routes->get('estrategias/edit/(:num)', 'Estrategias::edit/$1');
+        $routes->get('estrategias/view/(:num)', 'Estrategias::view/$1');
+        $routes->get('estrategias/exportar/(:alpha)', 'Estrategias::exportar/$1');
+        // Oportunidades 190 (Aba CRM > Cadastro > CRM Lista de Oportunidades do desktop)
+        $routes->get('oportunidades', 'Oportunidades::index');
+        $routes->get('oportunidades/create', 'Oportunidades::create');
+        $routes->get('oportunidades/funil', 'Oportunidades::funil');
+        $routes->get('oportunidades/relatorio', 'Oportunidades::relatorio');
+        $routes->get('oportunidades/edit/(:num)', 'Oportunidades::edit/$1');
+        $routes->get('oportunidades/view/(:num)', 'Oportunidades::view/$1');
+        $routes->get('oportunidades/exportar/(:alpha)', 'Oportunidades::exportar/$1');
+        // Leads 191 (Aba CRM > Cadastro > CRM Lista de Leads do desktop)
+        $routes->get('leads', 'Leads::index');
+        $routes->get('leads/create', 'Leads::create');
+        $routes->get('leads/edit/(:num)', 'Leads::edit/$1');
+        $routes->get('leads/view/(:num)', 'Leads::view/$1');
+        $routes->get('leads/exportar/(:alpha)', 'Leads::exportar/$1');
+        $routes->get('leads/funil', 'Leads::funil');
+        $routes->get('leads/relatorio', 'Leads::relatorio');
+        $routes->get('leads/importar', 'Leads::importar');
+        $routes->post('leads/importar/ler', 'Leads::lerPlanilha');
+        // Histórico de leads 443 (Aba CRM > Cadastro > Histórico de Leads do desktop; só consulta)
+        $routes->get('leads_historico', 'LeadsHistorico::index');
+        $routes->get('leads_historico/exportar/(:alpha)', 'LeadsHistorico::exportar/$1');
+        // Status de oportunidades 1049 (Configurações)
+        $routes->get('status_oportunidades', 'StatusOportunidades::index');
+        $routes->get('status_oportunidades/create', 'StatusOportunidades::create');
+        $routes->get('status_oportunidades/edit/(:num)', 'StatusOportunidades::edit/$1');
+        $routes->get('status_oportunidades/view/(:num)', 'StatusOportunidades::view/$1');
+        $routes->get('status_oportunidades/exportar/(:alpha)', 'StatusOportunidades::exportar/$1');
         $routes->get('sales_dashboard', 'Sales_dashboard::index');
         $routes->get('sellers_dashboard', 'Sellers_dashboard::index');
         $routes->get('profitability', 'Profitability::index');
@@ -1545,6 +1586,30 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Contábil > Relatório razão (resumo por conta e razão de cada conta; permissão 166.01; só leitura)
         $routes->get('ledger', 'Ledger::index');
         $routes->get('ledger/exportar/(:alpha)', 'Ledger::exportar/$1');
+        // Contábil > Balancete (mensal e anual, com a árvore de contas; permissão 167.01; só leitura)
+        $routes->get('trial_balance', 'Trial_balance::index');
+        $routes->get('trial_balance/exportar/(:alpha)', 'Trial_balance::exportar/$1');
+        // Contábil > Resumo do balancete (blocos com o saldo de cada empresa ou mês; 167.02) e os blocos (167.03)
+        $routes->get('trial_balance_summary', 'Trial_balance_summary::index');
+        $routes->get('trial_balance_summary/exportar/(:alpha)', 'Trial_balance_summary::exportar/$1');
+        $routes->get('trial_balance_blocks', 'Trial_balance_blocks::index');
+        $routes->get('trial_balance_blocks/(:num)', 'Trial_balance_blocks::index/$1');
+        $routes->get('annual_statement', 'Annual_statement::index');
+        $routes->get('annual_statement/exportar/(:alpha)', 'Annual_statement::exportar/$1');
+        $routes->get('annual_statement_lines', 'Annual_statement_lines::index');
+        $routes->get('annual_statement_lines/(:num)', 'Annual_statement_lines::index/$1');
+        $routes->get('delinquency_rate', 'Delinquency_rate::index');
+        $routes->get('delinquency_rate/exportar/(:alpha)', 'Delinquency_rate::exportar/$1');
+        // Contábil > Previsão e realização (previsto no cenário × realizado na competência; permissão 169.02; só leitura)
+        $routes->get('forecast_actual', 'Forecast_actual::index');
+        $routes->get('forecast_actual/exportar/(:alpha)', 'Forecast_actual::exportar/$1');
+        $routes->get('forecast_actual_quarterly', 'Forecast_actual_quarterly::index');
+        $routes->get('forecast_actual_quarterly/exportar/(:alpha)', 'Forecast_actual_quarterly::exportar/$1');
+        $routes->get('advertising_fund', 'Advertising_fund::index');
+        $routes->get('advertising_fund/exportar/(:alpha)', 'Advertising_fund::exportar/$1');
+        // Contábil > Relatório diário (livro diário com o transporte de folha no PDF; permissão 165.01; só leitura)
+        $routes->get('journal', 'Journal::index');
+        $routes->get('journal/exportar/(:alpha)', 'Journal::exportar/$1');
         // Contábil e Escrita > Inventário > Inventários (edit = digitação dos itens; view = consulta dos itens)
         $routes->get('inventories', 'Inventories::index');
         $routes->get('inventories/create', 'Inventories::create');
@@ -1561,9 +1626,37 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('inventory_corrections/edit/(:num)', 'Inventory_corrections::edit/$1');
         $routes->get('inventory_corrections/view/(:num)', 'Inventory_corrections::view/$1');
         $routes->get('inventory_corrections/exportar/(:alpha)', 'Inventory_corrections::exportar/$1');
+        $routes->get('tax_mirror', 'Tax_mirror::index');
+        $routes->get('tax_mirror/exportar/(:alpha)', 'Tax_mirror::exportar/$1');
+        // Contábil e Escrita > SPED > Gerar SPED Fiscal (histórico das gerações) e os cadastros que o arquivo usa
+        $routes->get('sped_fiscal', 'Sped_fiscal::index');
+        $routes->get('sped_fiscal/exportar/(:alpha)', 'Sped_fiscal::exportar/$1');
+        $routes->get('sped_credits', 'Sped_credits::index');
+        $routes->get('sped_credits/create', 'Sped_credits::create');
+        $routes->get('sped_credits/edit/(:num)', 'Sped_credits::edit/$1');
+        $routes->get('sped_credits/view/(:num)', 'Sped_credits::view/$1');
+        $routes->get('sped_credits/exportar/(:alpha)', 'Sped_credits::exportar/$1');
+        $routes->get('sped_benefits', 'Sped_benefits::index');
+        $routes->get('sped_benefits/create', 'Sped_benefits::create');
+        $routes->get('sped_benefits/edit/(:alphanum)', 'Sped_benefits::edit/$1');
+        $routes->get('sped_benefits/view/(:alphanum)', 'Sped_benefits::view/$1');
+        $routes->get('sped_benefits/exportar/(:alpha)', 'Sped_benefits::exportar/$1');
         // Contábil e Escrita > Relatórios gerenciais > Posição do estoque inventariado
         $routes->get('inventory_position', 'Inventory_position::index');
         $routes->get('inventory_position/exportar/(:alpha)', 'Inventory_position::exportar/$1');
+        // Contábil e Escrita > Relatórios gerenciais > Apuração do ICMS (313.01) e Apuração do NCM (1050.01)
+        $routes->get('icms_assessment', 'Icms_assessment::index');
+        $routes->get('icms_assessment/exportar/(:alpha)', 'Icms_assessment::exportar/$1');
+        $routes->get('ncm_assessment', 'Ncm_assessment::index');
+        $routes->get('ncm_assessment/exportar/(:alpha)', 'Ncm_assessment::exportar/$1');
+        $routes->get('pis_cofins_assessment', 'Pis_cofins_assessment::index');
+        $routes->get('pis_cofins_assessment/exportar/(:alpha)', 'Pis_cofins_assessment::exportar/$1');
+        // Livro fiscal: registros de entrada (069) e de saída (097) e o termo de abertura/encerramento (067)
+        $routes->get('fiscal_book/entradas', 'Fiscal_book::entradas');
+        $routes->get('fiscal_book/saidas', 'Fiscal_book::saidas');
+        $routes->get('fiscal_book/exportar/(:alpha)/(:alpha)', 'Fiscal_book::exportar/$1/$2');
+        $routes->get('fiscal_book_term', 'Fiscal_book_term::index');
+        $routes->get('fiscal_book_term/pdf', 'Fiscal_book_term::pdf');
         // Contábil e Escrita > Relatórios gerenciais > Movimentação de produtos do inventário
         $routes->get('inventory_movement', 'Inventory_movement::index');
         $routes->get('inventory_movement/exportar/(:alpha)', 'Inventory_movement::exportar/$1');

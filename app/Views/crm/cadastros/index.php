@@ -2,7 +2,7 @@
 
 <?= $this->section('content') ?>
 <?php
-// Listagem de CRM e BI > Cadastros > Mídias, Campanhas ou Eventos (App\Controllers\Crm\CadastroCrm)
+// Listagem de CRM e BI > Mídias, Campanhas, Eventos, Estratégias ou Status de oportunidades (App\Controllers\Crm\CadastroCrm)
 $a = $textos['artigo'];
 $p = $permissao;
 ?>
@@ -15,9 +15,9 @@ $p = $permissao;
                 <p><?= esc($textos['subtitulo']) ?></p>
             </div>
             <div class="tela-acoes">
-                <?= botao_ajuda($ajuda, 'as mídias, campanhas e eventos do CRM') ?>
+                <?= botao_ajuda($ajuda, $ajuda_assunto) ?>
                 <div class="btn-group tn-exportar">
-                    <button <?= bloqueio_permissao($p . '.01') ?> type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
+                    <button <?= bloqueio_permissao($p . '.' . $funcao_exportar) ?> type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
                         <i class="fas fa-file-export mr-1"></i> Exportar
                     </button>
                     <div class="dropdown-menu dropdown-menu-right">
@@ -48,19 +48,34 @@ $p = $permissao;
                         <div class="campo-busca-icone">
                             <i class="fas fa-search" aria-hidden="true"></i>
                             <input type="search" id="filtro_texto" class="form-control" autocomplete="off"
-                                placeholder="<?= $tipo === 'evento' ? 'Descrição, descrição reduzida ou código' : 'Descrição ou código' ?>">
+                                placeholder="<?= $tipo === 'evento' ? 'Descrição, descrição reduzida ou código' : ($tipo === 'status_oportunidade' ? 'Nome ou código' : 'Descrição ou código') ?>">
                         </div>
                     </div>
                     <div class="form-group">
                         <label for="filtro_situacao">Situação</label>
                         <!-- data-segmentos: vira seletor segmentado (dist/js/helpers/segmentos.js); o JS da listagem continua lendo este select -->
                         <select id="filtro_situacao" class="form-control" data-segmentos>
-                            <option value="S" selected>Ativ<?= $a ?>s</option>
-                            <option value="N">Inativ<?= $a ?>s</option>
-                            <option value="">Tod<?= $a ?>s</option>
+                            <?php if ($tipo === 'status_oportunidade'): ?>
+                                <!-- Status de oportunidade não é inativado: a situação é se ele mantém a oportunidade aberta ou a encerra -->
+                                <option value="" selected>Todos</option>
+                                <option value="A">Abertos</option>
+                                <option value="E" data-rotulo="Encerram">Encerram a oportunidade</option>
+                            <?php else: ?>
+                                <option value="S" selected>Ativ<?= $a ?>s</option>
+                                <option value="N">Inativ<?= $a ?>s</option>
+                                <option value="">Tod<?= $a ?>s</option>
+                            <?php endif ?>
                         </select>
                     </div>
-                    <?php if ($tipo !== 'midia'): ?>
+                    <?php if ($tipo === 'estrategia'): ?>
+                        <div class="form-group">
+                            <label for="filtro_empresa">Empresa</label>
+                            <select id="filtro_empresa" class="form-control">
+                                <option value="">Todas as empresas</option>
+                            </select>
+                        </div>
+                    <?php endif ?>
+                    <?php if (in_array($tipo, ['campanha', 'evento'], true)): ?>
                         <div class="form-group">
                             <label for="filtro_vigencia">Vigência</label>
                             <select id="filtro_vigencia" class="form-control">
@@ -133,10 +148,14 @@ $p = $permissao;
             Mídias usadas em eventos, clientes, orçamentos, pedidos ou notas não podem ser removidas.
         <?php elseif ($tipo === 'campanha'): ?>
             Campanhas usadas em eventos, clientes, orçamentos, pedidos ou notas não podem ser removidas.
-        <?php else: ?>
+        <?php elseif ($tipo === 'evento'): ?>
             Eventos com leads, oportunidades, clientes, orçamentos, pedidos ou notas não podem ser removidos.
+        <?php elseif ($tipo === 'estrategia'): ?>
+            Estratégias com leads ou oportunidades, ou escolhidas nos parâmetros do CRM, não podem ser removidas. As fases saem junto com a estratégia.
+        <?php else: ?>
+            Status usados em oportunidades ou nos parâmetros do CRM não podem ser removidos.
         <?php endif ?>
-        Se algum dos selecionados estiver em uso, nenhum é removido. Nesses casos, inative o cadastro.
+        Se algum dos selecionados estiver em uso, nenhum é removido.<?= $tipo === 'status_oportunidade' ? '' : ' Nesses casos, inative o cadastro.' ?>
     </p>
 </div>
 <?= $this->endSection() ?>

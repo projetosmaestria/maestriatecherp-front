@@ -17,8 +17,9 @@ import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
  *   carteira clientes do vendedor classificados em ativos/inativos/nunca compraram (regra da rede/grupo na API),
  *            com o filtro avançado de clientes e as colunas escolhidas (tela "gestao_vendas_carteira");
  *   cliente  contatos, contatos efetuados, frotas, catálogos, retorno e a troca automática para a prévia;
- *   etapa 2  efetuar contato, agendar/reagendar/concluir retorno, atualizar telefone/e-mail e os clientes da
- *            alteração automática de vendedor (cliente/:id/contatos|retorno|telefone_email, alteracao_automatica).
+ *   etapa 2  agendar/reagendar/concluir retorno, atualizar telefone/e-mail e os clientes da
+ *            alteração automática de vendedor (cliente/:id/retorno|telefone_email, alteracao_automatica);
+ *            efetuar contato é o do menu de clientes (helpers/contato_efetuado.js, API /cliente/:id/contatos_efetuados).
  * Filtros guardados na sessão do navegador.
  */
 
@@ -312,7 +313,6 @@ function celula(col, c) {
 function itensGestao(c) {
     const outro = outroVendedor() ? avisoPermissao("contatos-outros") : "";
     const itens = [
-        ["efetuar-contato", "fa-phone-alt", "Efetuar contato", avisoPermissao("contatos")],
         ["retorno", "fa-calendar-check", "Agendar retorno", outro],
         ["telefone-email", "fa-address-card", "Atualizar telefone/e-mail", avisoPermissao("telefone-email")],
         ["contatos-efetuados", "fa-comments", "Contatos efetuados", avisoPermissao("contatos-efetuados")],
@@ -461,7 +461,7 @@ function desenharPrevia(c) {
     return d;
 }
 
-// ---------- Etapa 2: efetuar contato, retorno, telefone/e-mail e alteração automática ----------
+// ---------- Etapa 2: retorno, telefone/e-mail e alteração automática ----------
 
 const outroVendedor = () => opcoes && String($("#gv_vendedor").val() || opcoes.usuario.codigo) !== String(opcoes.usuario.codigo);
 const nomeCliente = (c) => escapar(`${c.codigo} - ${textoValido(c.apelido) || c.nome || ""}`);
@@ -510,88 +510,6 @@ function pendentes(lista) {
     Swal.fire({ icon: "warning", title: "Preencha os campos", html: `<ul style="text-align:left;margin:0">${faltando.map(([rotulo]) => `<li>${escapar(rotulo)}</li>`).join("")}</ul>` })
         .then(() => $(faltando[0][2]).trigger("focus"));
     return true;
-}
-
-// Efetuar contato
-
-function linhaEfetuado(x, podeExcluir) {
-    return `<li data-id="${x.id}"><div class="d-flex justify-content-between align-items-start">
-        <div><b>${dataBr(x.data)} ${escapar(x.hora || "")}</b> · ${escapar(x.canal_nome)}${x.efetivado ? ' <span class="badge badge-success">Efetivado</span>' : ""}
-        <div class="grid-subtitulo">${escapar(x.usuario_nome || "")}</div>
-        <div style="white-space:pre-wrap">${escapar(x.mensagem || "")}</div></div>
-        ${podeExcluir ? `<button type="button" class="btn btn-sm btn-light border gv-excluir-contato" title="Excluir este contato"><i class="fas fa-trash-alt text-danger"></i><span class="sr-only">Excluir</span></button>` : ""}
-    </div></li>`;
-}
-
-async function efetuarContato(c) {
-    const $m = janela("Efetuar contato", nomeCliente(c), "modal-lg");
-    let d;
-    try { d = await consultar(`/cliente/${encodeURIComponent(c.codigo)}/contatos`); } catch (e) { erroNoModal($m, e); return; }
-    const tel = telefoneValido(d.cliente.celular) || telefoneValido(d.cliente.telefone) || telefoneValido(d.cliente.telefone_res);
-    const compradores = d.compradores.map((x) => {
-        const t = telefoneValido(x.celular) || telefoneValido(x.telefone);
-        return `<li><b>${escapar(x.nome || "—")}</b>${x.setor ? ` <span class="grid-subtitulo">(${escapar(x.setor)})</span>` : ""}<div class="grid-subtitulo">${[t, x.email].filter(Boolean).map(escapar).join(" · ") || "sem telefone ou e-mail"}</div></li>`;
-    });
-    const avisoNovo = avisoPermissao("contatos-novo") || (outroVendedor() ? avisoPermissao("contatos-outros") : "");
-    const formulario = d.pode.novo ? `
-        <form id="gv_form_contato" onsubmit="return false">
-            <div class="form-row">
-                <div class="form-group col-sm-5">
-                    <label for="gv_contato_canal" class="obrigatorio">Canal</label>
-                    <select id="gv_contato_canal" class="form-control"><option value="">Escolha…</option>${Object.entries(d.canais).map(([k, v]) => `<option value="${k}">${escapar(v)}</option>`).join("")}</select>
-                </div>
-                <div class="form-group col-sm-7 d-flex align-items-end">
-                    <div class="custom-control custom-checkbox mb-2">
-                        <input type="checkbox" class="custom-control-input" id="gv_contato_efetivado" checked>
-                        <label class="custom-control-label" for="gv_contato_efetivado">Contato efetivado (falou com o cliente)</label>
-                    </div>
-                </div>
-            </div>
-            <div class="form-group mb-1">
-                <label for="gv_contato_mensagem" class="obrigatorio">O que foi tratado</label>
-                <textarea id="gv_contato_mensagem" class="form-control" rows="4" maxlength="5000"></textarea>
-                <p class="ajuda mb-0">Efetivado atualiza a data do último contato do cliente${d.cliente.rede ? " e de todos os clientes da mesma rede/grupo" : ""}.</p>
-            </div>
-        </form>`
-        : `<button type="button" class="btn btn-outline-primary" data-sem-permissao="${escapar(avisoNovo)}"><i class="fas fa-plus mr-1"></i>Registrar contato</button>`;
-    $m.find(".modal-body").html(`
-        <div class="pd-linha mb-2"><span>Telefone</span><span>${tel ? escapar(tel) : "—"}</span></div>
-        <div class="pd-linha mb-3"><span>Último contato</span><span>${dataBr(d.cliente.ultimo_contato) || "—"}</span></div>
-        <h6>Compradores</h6>
-        ${compradores.length ? `<ul class="gv-pd-lista mb-3">${compradores.join("")}</ul>` : '<p class="text-muted">Nenhum contato marcado como comprador.</p>'}
-        <h6>Novo contato</h6>
-        ${formulario}
-        <h6 class="mt-3">Últimos contatos</h6>
-        <ul class="gv-pd-lista" id="gv_lista_contatos">${d.efetuados.map((x) => linhaEfetuado(x, d.pode.excluir)).join("")}</ul>
-        <p class="text-muted ${d.efetuados.length ? "d-none" : ""}" id="gv_sem_contatos">Nenhum contato registrado.</p>`);
-    if (!d.pode.novo) return;
-    $m.on("shown.bs.modal", () => $("#gv_contato_canal").trigger("focus"));
-    botaoSalvar($m, "Registrar contato").on("click", async function () {
-        const corpo = { canal: $("#gv_contato_canal").val(), mensagem: $("#gv_contato_mensagem").val().trim(), efetivado: $("#gv_contato_efetivado").is(":checked") };
-        if (pendentes([["Canal", corpo.canal, "#gv_contato_canal"], ["O que foi tratado", corpo.mensagem, "#gv_contato_mensagem"]])) return;
-        $(this).prop("disabled", true);
-        const r = await api_requisicao("POST", `${API}/cliente/${encodeURIComponent(c.codigo)}/contatos`, corpo);
-        $(this).prop("disabled", false);
-        if (!r.ok) { avisarErroApi(r, "Não foi possível registrar o contato"); return; }
-        toastr["success"](r.dados.message || "Contato registrado.");
-        const novo = { ...r.dados, hora: String(r.dados.hora || "").slice(0, 5), canal_nome: d.canais[r.dados.canal] || r.dados.canal, usuario_nome: opcoes.usuario.nome };
-        $("#gv_lista_contatos").prepend(linhaEfetuado(novo, d.pode.excluir));
-        $("#gv_sem_contatos").addClass("d-none");
-        $("#gv_contato_mensagem").val("");
-        $("#gv_contato_canal").val("");
-        atualizarCliente(c.codigo);
-    });
-    $m.on("click", ".gv-excluir-contato", async function () {
-        const $li = $(this).closest("li");
-        const ok = await Swal.fire({ icon: "warning", title: "Excluir este contato?", text: "O registro sai do histórico de contatos do cliente.", showCancelButton: true, confirmButtonText: "Excluir", cancelButtonText: "Cancelar", confirmButtonColor: "#b91c1c" });
-        if (!ok.isConfirmed) return;
-        const r = await api_requisicao("DELETE", `${API}/cliente/${encodeURIComponent(c.codigo)}/contatos/${encodeURIComponent($li.data("id"))}`);
-        if (!r.ok) { avisarErroApi(r, "Não foi possível excluir o contato"); return; }
-        toastr["success"](r.dados.message || "Contato excluído.");
-        $li.remove();
-        if (!$("#gv_lista_contatos li").length) $("#gv_sem_contatos").removeClass("d-none");
-        atualizarCliente(c.codigo);
-    });
 }
 
 // Agendar / reagendar / concluir retorno
@@ -756,7 +674,6 @@ function ligarAcoesGestao() {
             case "contatos-efetuados": contatosEfetuados(linha); break;
             case "email": location.href = `${base()}/general/sales_management/email?${new URLSearchParams({ cliente: codigo, nome: linha.nome || "", apelido: linha.apelido || "" })}`; break;
             case "frotas-catalogos": frotasCatalogos(linha); break;
-            case "efetuar-contato": efetuarContato(linha); break;
             case "retorno": agendarRetorno(linha); break;
             case "concluir-retorno": concluirRetorno(linha); break;
             case "telefone-email": telefoneEmail(linha); break;
@@ -821,7 +738,8 @@ $(async function () {
 
     estadoColunas = await carregarColunasGrid(TELA_COLUNAS);
     painel = criarPainelDetalhe({ chave: "gestao_vendas_dashboard", carregar: carregarPrevia, desenhar: desenharPrevia });
-    ligarAcoesCliente({ aoAlterar: (codigo) => { if (String(painel.atual()) === String(codigo)) painel.abrir(codigo); } });
+    // "Efetuar contato" fica no menu de clientes (grupo Contato): depois dele a linha da carteira e a prévia são atualizadas
+    ligarAcoesCliente({ aoAlterar: (codigo) => atualizarCliente(codigo) });
     ligarAcoesGestao();
     montarGrid();
     ligarPreviaGrid({

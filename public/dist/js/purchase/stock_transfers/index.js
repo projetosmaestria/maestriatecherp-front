@@ -22,6 +22,8 @@ const PADRAO = () => ({ texto: "", situacao: "A", origem: "", destino: "", reque
 const CAMPOS = ["situacao", "origem", "destino", "requerente", "data_inicial", "data_final"];
 const MAX_IMPRIMIR = 10;
 let filtroAvancado = null;
+// Setores de Origem e Destino (vindos da página, com o ativo); o filtro "Setores" mostra ativos (padrão), inativos ou todos
+let setoresTela = null;
 
 function lerFiltrosRapidos() {
     const f = { texto: $("#filtro_texto").val().trim() };
@@ -36,19 +38,38 @@ function lerFiltros() {
     return filtros;
 }
 
+/** Remonta Origem e Destino só com os setores da situação escolhida; o setor escolhido que sai da lista volta a "Todos". */
+function filtrarSetores() {
+    if (!setoresTela) setoresTela = $("#filtro_origem option").toArray().filter((o) => o.value !== "").map((o) => ({ valor: o.value, texto: o.text, ativo: $(o).data("ativo") === "N" ? "N" : "S" }));
+    const situacao = $("#filtro_setores_situacao").val() || "";
+    const lista = setoresTela.filter((s) => !situacao || s.ativo === situacao);
+    let mudou = false;
+    ["#filtro_origem", "#filtro_destino"].forEach((id) => {
+        const atual = $(id).val() || "";
+        $(id).html('<option value="">Todos os setores</option>').append(lista.map((s) => new Option(s.texto, s.valor)));
+        if (atual && lista.some((s) => s.valor === atual)) $(id).val(atual);
+        else { $(id).val(""); mudou = mudou || !!atual; }
+        $(id).trigger("change.select2");
+    });
+    return mudou;
+}
+
 function aplicarFiltros(f) {
     $("#filtro_texto").val(f.texto || "");
+    $("#filtro_setores_situacao").val(f.setores_situacao ?? "S");
+    if ($("#filtro_setores_situacao").val() === null) $("#filtro_setores_situacao").val("S");
+    filtrarSetores();
     CAMPOS.forEach((c) => {
         const $c = $(`#filtro_${c}`);
         $c.val(f[c] ?? PADRAO()[c]);
         if ($c.val() === null) $c.val(PADRAO()[c]);
-        $c.trigger("change.segmentos");
+        $c.trigger("change.segmentos").trigger("change.select2");
     });
 }
 
 function guardarFiltros() {
     try {
-        sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify(lerFiltrosRapidos()));
+        sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify({ ...lerFiltrosRapidos(), setores_situacao: $("#filtro_setores_situacao").val() || "" }));
         sessionStorage.setItem(CHAVE_AVANCADO, JSON.stringify(filtroAvancado ? filtroAvancado.estado() : null));
     } catch (e) { /* armazenamento indisponível */ }
 }
@@ -85,6 +106,8 @@ $(async function () {
         if (tabela) tabela.ajax.reload(null, false);
     };
 
+    // Origem e Destino com digitação para achar o setor
+    $("#filtro_origem, #filtro_destino").select2({ theme: "bootstrap4", language: "pt-BR", width: "100%" });
     await carregarRequerentes();
     aplicarFiltros({ ...PADRAO(), ...(lerSalvo(CHAVE_FILTROS) || {}) });
 
@@ -142,6 +165,8 @@ $(async function () {
         temporizador = setTimeout(recarregar, 350);
     });
     $(CAMPOS.map((c) => `#filtro_${c}`).join(", ")).on("change", recarregar);
+    // Só a lista de setores muda; a grid recarrega se o setor escolhido saiu da lista
+    $("#filtro_setores_situacao").on("change", () => { if (filtrarSetores()) recarregar(); else guardarFiltros(); });
 
     $("#btnLimparFiltros").on("click", () => {
         filtroAvancado.limpar();

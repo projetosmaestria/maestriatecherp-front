@@ -173,10 +173,15 @@ body.tela-nova .custom-control-label { font-weight: 400; color: var(--tn-texto);
 body.tela-nova input[type=checkbox], body.tela-nova input[type=radio] { accent-color: var(--tn-principal); }
 
 /* select2 (filtro avançado e buscas) */
+/* O campo de digitação fica dentro da caixa do select2, que já mostra o foco: sem o anel dos inputs (borda dentro da borda) */
+body.tela-nova .select2-container .select2-search--inline .select2-search__field:is(:focus, :focus-visible) { box-shadow: none !important; outline: none; border: 0 !important; }
+body.tela-nova .select2-container .select2-search--dropdown .select2-search__field:is(:focus, :focus-visible) { box-shadow: none !important; outline: none; }
 body.tela-nova .select2-container--bootstrap4 .select2-selection { border-color: var(--tn-borda-forte); border-radius: var(--tn-raio-campo); font-family: var(--tn-fonte); font-size: 0.8438rem; }
 body.tela-nova .select2-container--bootstrap4.select2-container--focus .select2-selection { border-color: #06918b; box-shadow: var(--tn-foco); }
 body.tela-nova :is(.tela, .modal) .select2-container--bootstrap4 .select2-selection--single { height: var(--tn-altura) !important; }
 body.tela-nova :is(.tela, .modal) .select2-container--bootstrap4 .select2-selection--single .select2-selection__rendered { line-height: calc(var(--tn-altura) - 2px); }
+/* Seleção múltipla nos filtros da tela (ex.: transações e séries das apurações): mesma altura dos outros campos */
+body.tela-nova .tela-filtros .select2-container--bootstrap4 .select2-selection--multiple { min-height: var(--tn-altura) !important; display: flex; align-items: center; padding-left: .4rem; }
 body.tela-nova .select2-container--bootstrap4 .select2-dropdown { border-color: var(--tn-borda); border-radius: var(--tn-raio-campo); box-shadow: var(--tn-sombra-flutuante); font-family: var(--tn-fonte); font-size: 0.8438rem; overflow: hidden; }
 body.tela-nova .select2-container--bootstrap4 .select2-results__option--highlighted,
 body.tela-nova .select2-container--bootstrap4 .select2-results__option--highlighted.select2-results__option[aria-selected=true] { background: var(--tn-principal); }

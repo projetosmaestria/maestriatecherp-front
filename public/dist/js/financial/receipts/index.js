@@ -210,7 +210,22 @@ $(async function () {
         });
         if (!confirmacao.isConfirmed) return;
 
-        const resultado = await api_requisicao("DELETE", "/contas_receber/" + ids.join(","));
+        let resultado = await api_requisicao("DELETE", "/contas_receber/" + ids.join(","));
+        // Boleto registrado no banco: como o desktop, a remoção pede a baixa do boleto ao banco (102.34) depois de confirmada
+        if (!resultado.ok && resultado.status === 409 && resultado.dados && resultado.dados.confirmar_boleto) {
+            const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+            const boletos = Array.isArray(resultado.dados.boletos) ? resultado.dados.boletos : [];
+            const baixar = await Swal.fire({
+                icon: "question",
+                title: "Baixar os boletos no banco?",
+                html: esc(resultado.mensagem)
+                    + (boletos.length ? "<ul style=\"text-align:left;margin:.5rem 0 0\">" + boletos.slice(0, 10).map((x) => "<li>" + esc(x.documento || x.codigo) + "</li>").join("") + (boletos.length > 10 ? `<li>e mais ${boletos.length - 10}</li>` : "") + "</ul>" : "")
+                    + "<small class=\"text-muted d-block mt-2\">Se o banco não baixar algum boleto, nenhum título é removido.</small>",
+                showCancelButton: true, confirmButtonText: "Baixar no banco e remover", cancelButtonText: "Cancelar", confirmButtonColor: "#d33",
+            });
+            if (!baixar.isConfirmed) return;
+            resultado = await api_requisicao("DELETE", "/contas_receber/" + ids.join(",") + "?baixar_boleto=S");
+        }
         if (!resultado.ok) {
             if (resultado.status === 409) Swal.fire({ icon: "warning", title: "Nenhum título foi removido", html: String(resultado.mensagem || "").replace(/^Nenhum título foi excluído\.\s*/, "") + '<div class="small text-muted mt-2">Desmarque esses títulos e remova os demais. Para um título recebido, estorne a baixa antes.</div>' });
             else avisarErroApi(resultado, "Não foi possível remover");

@@ -350,8 +350,25 @@ if (!function_exists('permissoes_grupos')) {
             '163' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 163 - Competências', 'objeto' => 'competências', 'funcoes' => ['01' => ['consultar, cadastrar, alterar e excluir competências', 'Consultar']]],
             // Contábil > Histórico contábil: como no desktop, a .01 abre a tela e libera cadastrar, alterar e excluir
             '172' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 172 - Histórico Contábil', 'objeto' => 'históricos contábeis', 'funcoes' => ['01' => ['consultar, cadastrar, alterar e excluir históricos contábeis', 'Acessar']]],
+            // Contábil > Relatório diário: o item só tem a .01 (Visualizar), que abre a tela e libera a exportação (PDF, XLSX e CSV)
+            '165' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 165 - Relatório Diário', 'objeto' => 'o relatório diário', 'funcoes' => ['01' => ['emitir o relatório diário', 'Visualizar']]],
             // Contábil > Relatório razão: o item só tem a .01 (Visualizar), que abre a tela e libera o razão de cada conta e a exportação
             '166' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 166 - Relatório Razão', 'objeto' => 'o relatório razão', 'funcoes' => ['01' => ['emitir o relatório razão', 'Visualizar']]],
+            // Contábil > Balancete: a .01 (Visualizar) abre o balancete e libera a exportação; a .02 o resumo do balancete
+            // e a .03 a configuração dos blocos do resumo (funções criadas pelo Maestria ERP, também no PERMISSOES.xml do desktop)
+            '167' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 167 - Relatório Balancete', 'objeto' => 'o balancete', 'funcoes' => [
+                '01' => ['emitir o balancete', 'Visualizar'],
+                '02' => ['emitir o resumo do balancete', 'Resumo do balancete'],
+                '03' => ['configurar os blocos do resumo do balancete', 'Configurar o resumo'],
+            ]],
+            // Contábil > Previsão e realização: a .02 (Relatórios) abre a tela de previsão e realização (com a exportação) e também
+            // emite o demonstrativo anual; a .03 configura as linhas do demonstrativo (função criada pelo Maestria ERP, também no
+            // PERMISSOES.xml do desktop); a .01 (Lançamentos) não é usada pelo Maestria ERP
+            '169' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 169 - Previsão e Realização de receitas e despesas', 'objeto' => 'a previsão e realização de receitas e despesas', 'funcoes' => [
+                '01' => ['lançar a previsão de receitas e despesas', 'Lançamentos'],
+                '02' => ['emitir os relatórios de previsão e realização e o demonstrativo anual', 'Relatórios'],
+                '03' => ['configurar as linhas do demonstrativo anual', 'Configurar o demonstrativo anual'],
+            ]],
             // Contábil > Lote de lançamentos e Lançamentos contábeis (no desktop o item se chama 164 - Consulta Lançamentos);
             // a .06 altera e recalcula os lotes e lançamentos gerados pela integração (pagar, receber e arquivo retorno), além da .03
             '164' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 164 - Consulta Lançamentos', 'objeto' => 'lotes e lançamentos contábeis', 'funcoes' => [
@@ -371,6 +388,40 @@ if (!function_exists('permissoes_grupos')) {
                 '08' => ['corrigir os custos do inventário', 'Corrigir custos do inventário'],
                 '09' => ['zerar as quantidades negativas do inventário', 'Zerar quantidade negativa'],
             ]],
+            // Contábil e Escrita > Relatórios gerenciais > Apuração do ICMS (no desktop: Escrita Fiscal > Relatórios > 313)
+            '313' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Relatórios &gt; 313 - Apuração de ICMS', 'objeto' => 'a apuração do ICMS', 'funcoes' => ['01' => ['emitir a apuração do ICMS', 'Acessar']]],
+            // Contábil e Escrita > Relatórios gerenciais > Apuração do NCM (código do Maestria ERP, ao lado da 313)
+            '1050' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Relatórios &gt; 1050 - Apuração por NCM', 'objeto' => 'a apuração por NCM', 'funcoes' => ['01' => ['emitir a apuração por NCM', 'Acessar']]],
+            // Contábil e Escrita > Relatórios gerenciais > Apuração do PIS/PASEP e da COFINS (código do Maestria ERP, ao lado da 1050)
+            '1051' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Relatórios &gt; 1051 - Apuração de PIS/COFINS', 'objeto' => 'a apuração do PIS/PASEP e da COFINS', 'funcoes' => ['01' => ['emitir a apuração do PIS/PASEP e da COFINS', 'Acessar']]],
+            // Contábil e Escrita > SPED > Espelho fiscal (a tela única que substitui Sincronizar notas e Auditar notas do desktop)
+            '381' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 381 - Sincronizar Notas', 'objeto' => 'o espelho fiscal', 'funcoes' => [
+                '01' => ['sincronizar as notas no espelho fiscal', 'Acessar'],
+                '02' => ['gerar a recuperação de ST na sincronização', 'Gerar Entradas c/ST'],
+            ]],
+            '382' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 382 - Auditar Notas', 'objeto' => 'o espelho fiscal', 'funcoes' => [
+                '01' => ['consultar o espelho fiscal', 'Acessar'],
+                '02' => ['excluir o período do espelho fiscal', 'Excluir período'],
+                '03' => ['excluir notas do espelho fiscal', 'Excluir nota'],
+                '04' => ['recalcular os impostos das notas do espelho fiscal', 'Recalcular'],
+                '05' => ['atualizar o espelho fiscal pelo faturamento', 'Atualizar do faturamento'],
+            ]],
+            // Contábil e Escrita > SPED > Gerar SPED Fiscal (383.02 "Excuir" do desktop não é usada: o histórico das gerações não é apagado)
+            '383' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 383 - Sped Fiscal e Sped Pis/Cofins', 'objeto' => 'o SPED Fiscal', 'funcoes' => [
+                '01' => ['gerar e consultar o SPED Fiscal', 'Acessar'],
+                '03' => ['marcar o SPED Fiscal como transmitido', '"Marcar como transmitida"'],
+            ]],
+            // Contábil e Escrita > SPED > Créditos de ICMS, ICMS ST e IPI e Indicador de benefício (o desktop não tem permissão própria para o indicador)
+            '692' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 692 - Creditos ICMS/ICMSST/IPI', 'objeto' => 'as regras de crédito e o indicador de benefício do SPED Fiscal', 'funcoes' => [
+                '01' => ['consultar as regras de crédito e o indicador de benefício do SPED Fiscal', 'Consultar'],
+                '02' => ['incluir regras de crédito e códigos no indicador de benefício do SPED Fiscal', 'Novo'],
+                '03' => ['alterar as regras de crédito e o indicador de benefício do SPED Fiscal', 'Alterar'],
+                '04' => ['excluir regras de crédito e códigos do indicador de benefício do SPED Fiscal', 'Excluir'],
+            ]],
+            // Escrita Fiscal > Livro Fiscal: cada item só tem a .01 (Acessar), que abre a tela e libera a exportação
+            '067' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Livro Fiscal &gt; 067 - Termo de Abertura/Encerramento', 'objeto' => 'o termo de abertura/encerramento do livro fiscal', 'funcoes' => ['01' => ['emitir o termo de abertura/encerramento do livro fiscal', 'Acessar']]],
+            '069' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Livro Fiscal &gt; 069 - Registros de entradas', 'objeto' => 'o livro de registro de entradas', 'funcoes' => ['01' => ['emitir o livro de registro de entradas', 'Acessar']]],
+            '097' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Livro Fiscal &gt; 097 - Registros de saídas', 'objeto' => 'o livro de registro de saídas', 'funcoes' => ['01' => ['emitir o livro de registro de saídas', 'Acessar']]],
             // Contábil > Apuração de Resultados: também libera o estorno do encerramento das competências
             '176' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 176 - Apuração de Resultados', 'objeto' => 'a apuração de resultados', 'funcoes' => ['01' => ['estornar o encerramento de competências', 'Acessar']]],
             // Imobiliária > Cadastros > Tipos de administração (no desktop: 444 - Tipo de Loja/Box)
@@ -650,6 +701,76 @@ if (!function_exists('permissoes_grupos')) {
             '195' => $cadastroCrm('195 - Lista de Eventos', 'eventos do CRM'),
             '196' => $cadastroCrm('196 - Lista de Campanhas', 'campanhas do CRM'),
             '197' => $cadastroCrm('197 - Lista de Mídias', 'mídias do CRM'),
+            // CRM e BI > Cadastros > Estratégias: a .05 do desktop é "Inativar"
+            '194' => array_replace_recursive($cadastroCrm('194 - Lista de Estratégias', 'estratégias do CRM'), [
+                'funcoes' => ['05' => ['ativar ou inativar estratégias do CRM', 'Inativar']],
+            ]),
+            // CRM e BI > Configurações > Status de oportunidades (código do Maestria ERP; no desktop a tela não tinha permissão)
+            '1049' => [
+                'caminho' => 'Aba CRM &gt; Cadastro &gt; 1049 - Status de oportunidades',
+                'objeto' => 'status de oportunidades',
+                'funcoes' => [
+                    '01' => ['consultar os status de oportunidades', 'Consultar'],
+                    '02' => ['cadastrar status de oportunidades', 'Novo'],
+                    '03' => ['alterar status de oportunidades', 'Alterar'],
+                    '04' => ['excluir status de oportunidades', 'Excluir'],
+                    '05' => ['exportar os status de oportunidades', 'Relatórios'],
+                ],
+            ],
+            // Concorrentes: sem tela própria no Maestria ERP (cadastrados pela busca da aba Concorrentes da oportunidade); o desktop não tem a .05
+            '193' => [
+                'caminho' => 'Aba CRM &gt; Cadastro &gt; 193 - CRM Lista de Concorrentes',
+                'objeto' => 'concorrentes do CRM',
+                'funcoes' => [
+                    '01' => ['consultar concorrentes do CRM', 'Visualizar'],
+                    '02' => ['cadastrar concorrentes do CRM', 'Inserir'],
+                    '03' => ['alterar concorrentes do CRM', 'Alterar'],
+                    '04' => ['excluir concorrentes do CRM', 'Excluir'],
+                ],
+            ],
+            '190' => [
+                'caminho' => 'Aba CRM &gt; Cadastro &gt; 190 - CRM Lista de Oportunidades',
+                'objeto' => 'oportunidades do CRM',
+                'funcoes' => [
+                    '01' => ['consultar as oportunidades do CRM', 'Acessar a Tela(Listar)'],
+                    '02' => ['cadastrar oportunidades', 'Inserir Novo Registro'],
+                    '03' => ['alterar oportunidades', 'Alterar Registro'],
+                    '04' => ['excluir oportunidades', 'Excluir'],
+                    '05' => ['incluir notas nas oportunidades', 'Inserir Nota(Anotações)'],
+                    '06' => ['ver os detalhes das oportunidades', 'Exibir Detalhes'],
+                    '07' => ['ver o funil de vendas', 'Exibir Funil de Vendas'],
+                    '08' => ['escolher outro colaborador na oportunidade', 'Alterar Colaborador'],
+                    '09' => ['escolher o responsável da oportunidade', 'Alterar Responsável'],
+                    '10' => ['escolher a si mesmo como responsável da oportunidade', 'Alterar Responsável(Somente alterar para o usuário atual)'],
+                    '11' => ['gerar os relatórios e exportar as oportunidades', 'Relatórios'],
+                ],
+            ],
+            // Leads do CRM: .05/.06/.08/.09/.10/.14/.15 sem uso na etapa 4a do Maestria ERP; .17 criada pelo Maestria ERP
+            '191' => [
+                'caminho' => 'Aba CRM &gt; Cadastro &gt; 191 - CRM Lista de Leads',
+                'objeto' => 'leads do CRM',
+                'funcoes' => [
+                    '01' => ['consultar os leads do CRM', 'Visualizar'],
+                    '02' => ['cadastrar leads', 'Inserir Novo Registro'],
+                    '03' => ['alterar leads (dados, notas, fase e tarefas)', 'Alterar Registro'],
+                    '04' => ['excluir leads', 'Excluir'],
+                    '06' => ['criar compromissos para os leads', 'Criar Compromissos'],
+                    '07' => ['converter leads em clientes', 'Converter para Cliente'],
+                    '10' => ['importar leads', 'Importar Leads'],
+                    '11' => ['ver os leads de outros colaboradores', 'Visualizar Leads de outros colaboradores'],
+                    '12' => ['ver os leads vencidos', 'Visualizar Leads vencidos'],
+                    '13' => ['atribuir vendedores, operadores e captadores aos leads', 'Atribuir vendedores'],
+                    '14' => ['importar leads por arquivo', 'Importar Leads por Arquivo'],
+                    '16' => ['agendar o retorno dos leads', 'Cadastrar Data de Retorno de Leads'],
+                    '17' => ['gerar os relatórios e exportar os leads', 'Relatórios'],
+                ],
+            ],
+            // Histórico de leads: a 443 só tem "Permitir" (consultar e exportar)
+            '443' => [
+                'caminho' => 'Aba CRM &gt; Cadastro &gt; 443 - Histórico de Leads',
+                'objeto' => 'o histórico de leads do CRM',
+                'funcoes' => ['01' => ['consultar o histórico de leads do CRM', 'Permitir']],
+            ],
             // A 488 só tem "Acessar": libera ver e gravar a matriz, como no desktop
             '488' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 488 - Parâmetros de Status de Ordem de Serviço',
@@ -911,7 +1032,17 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Gestão Vendas &gt; 479 - Catálogos',
                 'objeto' => 'catálogos',
                 'funcoes' => [
+                    '06' => ['ver os catálogos enviados ao cliente', 'Visualizar Catálogos do Cliente'],
+                    '07' => ['incluir, marcar como enviado ou remover catálogos do cliente', 'Vincular ao Cliente'],
                     '09' => ['atualizar o telefone e o e-mail do cliente', 'Altera email do cliente'],
+                ],
+            ],
+            '480' => [
+                'caminho' => 'Gestão Vendas &gt; 480 - Catálogos - Lotes',
+                'objeto' => 'lotes de catálogos',
+                'funcoes' => [
+                    '06' => ['imprimir as etiquetas dos catálogos', 'Imprimir Etiquetas'],
+                    '07' => ['ver os lotes de catálogos de outros vendedores', 'Visualizar Catálogos de Outros Vendedores'],
                 ],
             ],
             '482' => [
@@ -1305,6 +1436,20 @@ if (!function_exists('permissoes_grupos')) {
                 'objeto' => 'o relatório de resumo de faturamentos',
                 'funcoes' => ['01' => ['ver o resumo de faturamentos', 'Acessar']],
             ],
+            // Relatório de recebimentos (desktop FINANCEIRO/forms_relatorio/u_relRecebimentos.pas): o desktop só tem
+            // "Visualizar", que abre, consulta e exporta
+            '375' => [
+                'caminho' => 'Aba Financeiro &gt; Relatório Gerencial &gt; 375 - Relatório de recebimentos',
+                'objeto' => 'o relatório de recebimentos',
+                'funcoes' => ['01' => ['ver o relatório de recebimentos', 'Visualizar']],
+            ],
+            // Relatório de pagamentos (desktop FINANCEIRO/RelPagamentos.pas): o desktop só tem "Visualizar", que abre,
+            // consulta e exporta
+            '386' => [
+                'caminho' => 'Aba Financeiro &gt; Relatório Gerencial &gt; 386 - Relatório de pagamentos',
+                'objeto' => 'o relatório de pagamentos',
+                'funcoes' => ['01' => ['ver o relatório de pagamentos', 'Visualizar']],
+            ],
             // Necessidade de compra (desktop VENDAS/NecCompra.pas): .01 abre, consulta, exporta e é exigida pelas ações em
             // lote (que conferem também a permissão da tela de destino); .02 libera a transferência entre setores
             '060' => [
@@ -1385,6 +1530,15 @@ if (!function_exists('permissoes_grupos')) {
                     '01' => ['consultar os acertos MPT', 'Consultar'],
                     '02' => ['lançar e estornar acertos MPT', 'Novo'],
                     '03' => ['exportar e imprimir os relatórios de acertos MPT', 'Relatórios'],
+                ],
+            ],
+            // 325 abre a mesma tela de Acertos MPT na visão do relatório (extrato e resumos); 02/03 liberam os valores
+            '325' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; Relatórios &gt; 325 - Movimentação de saldo/R.M.A. do cliente/fornecedor (produtos)',
+                'funcoes' => [
+                    '01' => ['consultar e exportar a movimentação de saldo/R.M.A.', 'Acessar'],
+                    '02' => ['ver o custo médio na movimentação de saldo/R.M.A.', 'Exibir Custo Médio'],
+                    '03' => ['ver o valor unitário na movimentação de saldo/R.M.A.', 'Exibir Valor Unitário'],
                 ],
             ],
             // Balanço: 088 é a tela (Cancelar = estornar e excluir), 089/090 a contagem e a recontagem, 091–095 os relatórios
@@ -1610,6 +1764,21 @@ if (!function_exists('permissoes_grupos')) {
                     '03' => ['alterar cenários e lançar a previsão', 'Alterar'],
                     '04' => ['excluir cenários', 'Excluir'],
                     '05' => ['emitir relatórios e exportar os cenários', 'Relatórios'],
+                ],
+            ],
+            '169' => [
+                'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 169 - Previsão e Realização de Receitas e Despesas',
+                'objeto' => 'previsto x realizado',
+                'funcoes' => [
+                    '01' => ['lançar a previsão de receitas e despesas', 'Lançamentos'],
+                    '02' => ['emitir e exportar o previsto x realizado por cenário e por centro de custo', 'Relatório'],
+                ],
+            ],
+            '170' => [
+                'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 170 - Relatório Comparativo de Cenários',
+                'objeto' => 'comparativo de cenários',
+                'funcoes' => [
+                    '01' => ['emitir e exportar a comparação de cenários', 'Acessar'],
                 ],
             ],
             '128' => [

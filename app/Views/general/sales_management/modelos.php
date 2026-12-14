@@ -76,7 +76,7 @@
                 <div class="form-row">
                     <div class="form-group col-md-6">
                         <label for="descricao" class="font-weight-bold">Descrição</label>
-                        <input type="text" id="descricao" class="form-control text-uppercase" maxlength="100" autocomplete="off">
+                        <input type="text" id="descricao" class="form-control" maxlength="100" autocomplete="off">
                     </div>
                     <div class="form-group col-md-6">
                         <label for="empresa" class="font-weight-bold">Empresa</label>

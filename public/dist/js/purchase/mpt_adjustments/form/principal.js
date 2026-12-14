@@ -365,7 +365,7 @@ async function iniciarVisualizacao() {
         ${campo("Entrada ou saída", seloEntSai(d.ent_sai))}
         ${campo("Quantidade", quantidadeHtml(d))}
         ${campo(`Saldo atual do ${rotuloTerceiro.toLowerCase()} no produto`, `<b class="${Number(d.saldo_atual) < 0 ? "text-danger" : ""}">${qtd(d.saldo_atual)}</b> ${escapar(d.unidade || "")} <a href="#" id="ver_movimentos" class="small ml-1">ver movimentos</a>`)}
-        ${d.origem === "nota" ? campo("Valor unitário na nota", moeda(d.valor_unitario)) : ""}
+        ${d.origem === "nota" && d.ver_unitario ? campo("Valor unitário na nota", moeda(d.valor_unitario)) : ""}
         ${d.ver_custos ? campo("Custo médio gravado", `${moeda(d.custo_medio)} <small class="text-muted">por unidade base</small>`) + campo("Valor (custo médio)", moeda(d.valor_medio)) : ""}
         ${campo("Histórico", d.historico ? `<span style="white-space:pre-wrap">${escapar(d.historico)}</span>` : "", "col-12")}
     </div>`);

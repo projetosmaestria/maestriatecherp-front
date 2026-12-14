@@ -183,6 +183,43 @@ $titulo = ['create' => $textos['novo'], 'edit' => 'Editar ' . $singular, 'view' 
                             </div>
                         </div>
                     <?php endif ?>
+                    <?php if ($tipo === 'evento'): ?>
+                        <div class="card" id="card_padroes_leads">
+                            <div class="card-header">
+                                <a data-toggle="collapse" href="#secao_padroes_leads" role="button" aria-expanded="false" aria-controls="secao_padroes_leads">
+                                    <span>Padrões para leads <small class="d-none d-md-inline" id="resumo_padroes_leads">· usados na importação de leads</small></span>
+                                    <i class="fas fa-angle-down"></i>
+                                </a>
+                            </div>
+                            <div id="secao_padroes_leads" class="collapse">
+                                <div class="card-body pb-1">
+                                    <p class="ajuda mb-3">Na importação de leads deste evento (CRM e BI &gt; Leads &gt; Importar), a estratégia, a fase e a situação já vêm escolhidas e só as colunas marcadas abaixo vêm ligadas. Sem estratégia, o evento fica sem padrões.</p>
+                                    <div class="row">
+                                        <div class="col-12 col-md-4">
+                                            <div class="form-group">
+                                                <label for="pl_estrategia">Estratégia</label>
+                                                <select id="pl_estrategia" class="form-control" <?= $bloqueio ?>><option value="">Sem padrões</option></select>
+                                            </div>
+                                        </div>
+                                        <div class="col-12 col-md-4">
+                                            <div class="form-group">
+                                                <label for="pl_fase">Fase</label>
+                                                <select id="pl_fase" class="form-control" <?= $bloqueio ?>><option value="">Escolha a estratégia</option></select>
+                                            </div>
+                                        </div>
+                                        <div class="col-12 col-md-4">
+                                            <div class="form-group">
+                                                <label for="pl_situacao">Situação</label>
+                                                <select id="pl_situacao" class="form-control" <?= $bloqueio ?>><option value="">Selecione</option></select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <label class="d-block">Colunas da importação</label>
+                                    <div id="pl_campos" class="row mb-2"><span class="col-12 text-muted">Carregando…</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    <?php endif ?>
                     <?= $this->include('includes/historico_alteracoes') ?>
                 </div>
             <?php endif ?>

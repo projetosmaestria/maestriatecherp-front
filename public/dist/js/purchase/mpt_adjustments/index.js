@@ -1,4 +1,4 @@
-import { criarListagem, criarSaldos, registros } from "./utils/listagem.js";
+import { criarListagem, criarResumo, criarExtrato, registros } from "./utils/listagem.js";
 import { ligarAcoes, mostrarMovimentos } from "./utils/acoes.js";
 import { api_get } from "../../helpers/api/get.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
@@ -7,18 +7,27 @@ import { abrirExportacao } from "../../helpers/exportacao.js";
 import { base } from "../../helpers/acoes_registro.js";
 
 /*
- * Compras > Estoque > Acertos MPT (mercadoria em poder de terceiros): clientes ou fornecedores (os dois itens do menu
- * abrem a tela já no lado certo, ?tipo=C|F), visão "Movimentos" (notas e acertos manuais, com filtro avançado, colunas
- * escolhidas, seleção e "Mais ações") ou "Saldos por produto", e a exportação (planilha, CSV e PDF) da visão atual.
- * Sem período padrão: traz todos os movimentos, paginados no servidor. Clique na linha abre o movimento.
+ * Compras > Estoque > Acertos MPT (mercadoria em poder de terceiros) e o relatório 325 do desktop (Movimentação de
+ * saldo/R.M.A.): clientes, fornecedores ou os dois (os itens do menu abrem a tela já no lado certo, ?tipo=C|F, e o do
+ * relatório, ?relatorio=1, no extrato de todos). Visões:
+ *   - Movimentos: notas e acertos manuais, com colunas escolhidas, seleção e "Mais ações";
+ *   - Extrato: por cliente/fornecedor + produto, saldo anterior (antes de "De"), movimentos com o saldo corrido e final;
+ *   - Saldos e Resumos por cliente/fornecedor e por produto: saldo anterior, entradas, saídas, saldo final e valor.
+ * O filtro avançado vale em todas as visões (também para o saldo anterior). Valores: custo médio com 009.11 ou 325.02,
+ * valor unitário com 325.03 (sem a permissão a opção continua visível e mostra o aviso). Exportação da visão atual.
  */
 
 const CHAVE_FILTROS = "acertos_mpt_filtros";
 const CHAVE_AVANCADO = "acertos_mpt_filtro_avancado";
-const PADRAO = () => ({ cli_for: "C", visao: "movimentos", texto: "", origem: "", ent_sai: "", situacao: "", data_inicial: "", data_final: "", saldo: "" });
-const CAMPOS = ["cli_for", "visao", "origem", "ent_sai", "situacao", "data_inicial", "data_final", "saldo"];
-const SO_MOVIMENTOS = ["origem", "ent_sai", "situacao", "data_inicial", "data_final"];
+const PADRAO = () => ({ cli_for: "C", visao: "movimentos", texto: "", origem: "", ent_sai: "", situacao: "", data_inicial: "", data_final: "", saldo: "com", valor: "" });
+const CAMPOS = ["cli_for", "visao", "origem", "ent_sai", "situacao", "data_inicial", "data_final", "saldo", "valor"];
+const AGRUPAR = { saldos: "par", sintetico_terceiro: "terceiro", sintetico_produto: "produto" };
+const NOMES = { movimentos: ["movimento", "movimentos"], extrato: ["cliente/fornecedor e produto", "clientes/fornecedores e produtos"], saldos: ["saldo", "saldos"],
+    sintetico_terceiro: ["cliente/fornecedor", "clientes/fornecedores"], sintetico_produto: ["produto", "produtos"] };
 let filtroAvancado = null;
+
+const visaoAtual = () => $("#filtro_visao").val() || "movimentos";
+const ehSaldo = (visao) => visao !== "movimentos";
 
 function lerFiltrosRapidos() {
     const f = { texto: $("#filtro_texto").val().trim() };
@@ -26,16 +35,14 @@ function lerFiltrosRapidos() {
     return f;
 }
 
-/** Parâmetros da API para a visão atual. */
+/** Parâmetros da API para a visão atual ("T" = clientes e fornecedores: sem cli_for). */
 function lerFiltros() {
     const f = lerFiltrosRapidos();
     const visao = f.visao;
     delete f.visao;
-    if (visao === "saldos") {
-        SO_MOVIMENTOS.forEach((c) => delete f[c]);
-        return f;
-    }
-    delete f.saldo;
+    delete f.valor;
+    if (f.cli_for === "T") delete f.cli_for;
+    if (!ehSaldo(visao)) delete f.saldo;
     const avancado = filtroAvancado && filtroAvancado.definicao();
     if (avancado) f.avancado = JSON.stringify(avancado);
     return f;
@@ -59,45 +66,52 @@ function guardarFiltros() {
 }
 
 const lerSalvo = (chave) => { try { return JSON.parse(sessionStorage.getItem(chave) || "null"); } catch (e) { return null; } };
-const visaoAtual = () => $("#filtro_visao").val() || "movimentos";
+const dataBr = (d) => d.split("-").reverse().join("/");
 
 function descreverFiltros(total) {
     const f = lerFiltrosRapidos();
-    const saldos = f.visao === "saldos";
+    const saldo = ehSaldo(f.visao);
     const partes = [$("#filtro_cli_for option:selected").text().toLowerCase()];
-    if (!saldos) {
-        if (f.origem) partes.push($("#filtro_origem option:selected").text().toLowerCase());
-        if (f.ent_sai) partes.push($("#filtro_ent_sai option:selected").text().toLowerCase());
-        if (f.situacao) partes.push($("#filtro_situacao option:selected").text().toLowerCase());
-        if (f.data_inicial || f.data_final) partes.push(`${f.data_inicial ? f.data_inicial.split("-").reverse().join("/") : "início"} a ${f.data_final ? f.data_final.split("-").reverse().join("/") : "hoje"}`);
-        if (filtroAvancado && filtroAvancado.definicao()) partes.push("filtro avançado");
-    } else if (f.saldo === "todos") {
-        partes.push("inclusive zerados");
-    }
+    if (f.origem) partes.push($("#filtro_origem option:selected").text().toLowerCase());
+    if (f.ent_sai) partes.push($("#filtro_ent_sai option:selected").text().toLowerCase());
+    if (f.situacao) partes.push($("#filtro_situacao option:selected").text().toLowerCase());
+    if (f.data_inicial || f.data_final) partes.push(`${f.data_inicial ? dataBr(f.data_inicial) : "início"} a ${f.data_final ? dataBr(f.data_final) : "hoje"}`);
+    if (saldo && f.saldo !== "todos") partes.push(`saldo ${$("#filtro_saldo option:selected").text().toLowerCase()}`);
+    if (filtroAvancado && filtroAvancado.definicao()) partes.push("filtro avançado");
     if (f.texto) partes.push(`"${f.texto}"`);
-    const nome = saldos ? (total === 1 ? "saldo" : "saldos") : (total === 1 ? "movimento" : "movimentos");
-    $("#resumo_filtros").text(`${total.toLocaleString("pt-BR")} ${nome} · ${partes.join(" · ")}`);
+    const [um, varios] = NOMES[f.visao] || NOMES.movimentos;
+    $("#resumo_filtros").text(`${total.toLocaleString("pt-BR")} ${total === 1 ? um : varios} · ${partes.join(" · ")}${saldo ? " · quantidades na unidade base" : ""}`);
 }
 
 /** Mostra os filtros da visão atual e aponta o "Novo acerto" para clientes ou fornecedores. */
 function ajustarTela() {
-    const saldos = visaoAtual() === "saldos";
-    $(".so-movimentos").toggleClass("d-none", saldos);
-    $(".so-saldos").toggleClass("d-none", !saldos);
-    if (saldos) $("#etiquetas_filtro_avancado").addClass("d-none");
+    const saldo = ehSaldo(visaoAtual());
+    $(".so-movimentos").toggleClass("d-none", saldo);
+    $(".so-saldos").toggleClass("d-none", !saldo);
     const $novo = $("#btn_novo_acerto");
-    if ($novo.attr("href")) $novo.attr("href", `${base()}/purchase/mpt_adjustments/create?tipo=${$("#filtro_cli_for").val() || "C"}`);
+    const tipo = $("#filtro_cli_for").val() === "F" ? "F" : "C";
+    if ($novo.attr("href")) $novo.attr("href", `${base()}/purchase/mpt_adjustments/create?tipo=${tipo}`);
+}
+
+/** Opção de valor sem a permissão (data-aviso-custo / data-aviso-unitario na .tela): o clique mostra o aviso. */
+function marcarValoresBloqueados() {
+    ["custo", "unitario"].forEach((v) => {
+        const aviso = $(".tela").attr(`data-aviso-${v}`);
+        if (aviso) $(`#filtro_valor`).closest(".form-group").find(`.tn-segmento[data-valor="${v}"]`).attr("data-sem-permissao", aviso);
+    });
 }
 
 $(async function () {
-    let tabela = null;
-    let ordenacao = {};
-    let visaoDaGrid = null;
+    let grade = null;           // { tabela, ordenacao, recarregar?, total?, ordem? }
+    let assinatura = null;      // visão + o que muda as colunas (valor, saldo anterior)
 
-    // O item do menu (?tipo=C|F) vale sobre o último filtro guardado
+    // O item do menu (?tipo=C|F|T, ?visao=) vale sobre o último filtro guardado
     const salvo = lerSalvo(CHAVE_FILTROS) || {};
     const doMenu = $(".tela").data("tipo-inicial");
+    const visaoDoMenu = $(".tela").data("visao-inicial");
     if (doMenu && doMenu !== salvo.cli_for) Object.assign(salvo, { cli_for: doMenu, texto: "" });
+    if (visaoDoMenu) salvo.visao = visaoDoMenu;
+    if (salvo.saldo === "") salvo.saldo = "com";   // filtro guardado antes das opções positivo/negativo/zerado
     aplicarFiltros({ ...PADRAO(), ...salvo });
 
     filtroAvancado = criarFiltroAvancado({
@@ -115,24 +129,31 @@ $(async function () {
     });
     const [, colunasGrid] = await Promise.all([filtroAvancado.restaurar(lerSalvo(CHAVE_AVANCADO)), carregarColunasGrid("acertos_mpt")]);
 
+    const assinaturaAtual = () => {
+        const f = lerFiltrosRapidos();
+        return ehSaldo(f.visao) ? `${f.visao}|${f.valor}|${f.data_inicial ? 1 : 0}` : "movimentos";
+    };
+
     function montarGrid() {
-        if (tabela) {
-            tabela.destroy();
-            tabela = null;
-        }
-        visaoDaGrid = visaoAtual();
-        ({ tabela, ordenacao } = visaoDaGrid === "saldos"
-            ? criarSaldos({ getFiltros: lerFiltros, aoCarregar: descreverFiltros })
-            : criarListagem({ getFiltros: lerFiltros, aoCarregar: descreverFiltros, colunas: colunasEscolhidas(colunasGrid) }));
+        if (grade && grade.tabela) grade.tabela.destroy();
+        grade = null;
+        assinatura = assinaturaAtual();
+        const visao = visaoAtual();
+        const valor = $("#filtro_valor").val() || "";
+        if (visao === "movimentos") grade = criarListagem({ getFiltros: lerFiltros, aoCarregar: descreverFiltros, colunas: colunasEscolhidas(colunasGrid) });
+        else if (visao === "extrato") grade = criarExtrato({ getFiltros: lerFiltros, aoCarregar: descreverFiltros, valor });
+        else grade = criarResumo({ getFiltros: lerFiltros, aoCarregar: descreverFiltros, agrupar: AGRUPAR[visao], valor });
     }
     function recarregar() {
         guardarFiltros();
         ajustarTela();
-        if (!tabela || visaoDaGrid !== visaoAtual()) montarGrid();
-        else tabela.ajax.reload(null, false);
+        if (!grade || assinatura !== assinaturaAtual()) montarGrid();
+        else if (grade.recarregar) grade.recarregar();
+        else grade.tabela.ajax.reload(null, false);
     }
     ajustarTela();
     montarGrid();
+    setTimeout(marcarValoresBloqueados, 0);
     $("#btnColunasGrid").on("click", () => abrirSeletorColunas({ tela: "acertos_mpt", estado: colunasGrid, aoAplicar: montarGrid }));
 
     // Clique na linha (fora da caixa de seleção, dos botões e dos links) ou Enter abre o movimento
@@ -141,15 +162,28 @@ $(async function () {
         .on("click", ".btn-ver-movimento", function () { abrirMovimento($(this).data("codigo")); })
         .on("click", "#datatable-mpt-lista tbody td:not(:first-child)", function (e) {
             if ($(e.target).closest("a, button, .dropdown-menu, .dtr-control").length) return;
-            const linha = tabela.row($(this).closest("tr")).data();
+            const linha = grade.tabela.row($(this).closest("tr")).data();
             if (linha) abrirMovimento(linha[0]);
         })
+        .on("click", ".linha-movimento", function (e) {
+            if ($(e.target).closest("a, button").length) return;
+            abrirMovimento($(this).data("codigo"));
+        })
+        .on("keydown", ".linha-movimento", function (e) { if (e.key === "Enter") abrirMovimento($(this).data("codigo")); })
         .on("click", ".btn-ver-movimentos", function () {
             const d = $(this).data();
             mostrarMovimentos({ cli_for: d.cliFor, cod_cli_for: d.terceiro, terceiro_nome: d.terceiroNome, produto: d.produto, produto_descricao: d.produtoNome });
         });
 
     ligarAcoes({ registro: async (codigo) => registros.get(String(codigo)), aoEstornar: () => recarregar() });
+
+    // Valor sem a permissão: volta para "Nenhum" e mostra o aviso (os botões do seletor já mostram pelo data-sem-permissao)
+    $("#filtro_valor").on("change", function () {
+        const aviso = $(".tela").attr(`data-aviso-${$(this).val()}`);
+        if (!aviso) return;
+        $(this).val("").trigger("change.segmentos");
+        Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
+    });
 
     let temporizador = null;
     $("#filtro_texto").on("input", () => {
@@ -170,23 +204,37 @@ $(async function () {
         e.preventDefault();
         const formato = $(this).data("formato");
         const visao = visaoAtual();
-        const [coluna, direcao] = tabela.order()[0] || [0, "desc"];
-        const filtros = lerFiltros();
+        const f = lerFiltrosRapidos();
+        const filtros = { ...lerFiltros(), cli_for: f.cli_for };
         const extras = { visao };
         let total = null;
+        let ordem = "data";
+        let direcao = "desc";
+        if (grade.tabela) {
+            const [coluna, dir] = grade.tabela.order()[0] || [0, "desc"];
+            ordem = grade.ordenacao[coluna] || (ehSaldo(visao) ? "terceiro" : "data");
+            direcao = dir;
+        }
         if (visao === "movimentos") {
             extras.colunas = colunasGrid.atuais.join(",");
-            if (filtros.avancado) extras.avancado_texto = filtroAvancado.descricao();
-            const selecionados = tabela.column(0).checkboxes.selected().toArray();
+            const selecionados = grade.tabela.column(0).checkboxes.selected().toArray();
             if (formato === "pdf" && selecionados.length) {
                 extras.codigos = selecionados.join(",");
                 total = selecionados.length;
             }
+        } else {
+            if (f.valor) extras.valor = f.valor;
+            if (visao === "extrato") {
+                ordem = grade.ordem();
+                direcao = "asc";
+                total = grade.total();
+            }
         }
-        const params = new URLSearchParams({ ...filtros, ...extras, ordem: ordenacao[coluna] || (visao === "saldos" ? "terceiro" : "data"), direcao });
+        if (filtros.avancado) extras.avancado_texto = filtroAvancado.descricao();
+        const params = new URLSearchParams({ ...filtros, ...extras, ordem, direcao });
         const url = `${base()}/purchase/mpt_adjustments/exportar/${formato}?${params}`;
-        const titulo = `Acertos MPT - ${visao === "saldos" ? "saldos" : "movimentos"} de ${$("#filtro_cli_for option:selected").text().toLowerCase()}`;
-        abrirExportacao(total === null ? { url, formato, tabela, titulo } : { url, formato, total, titulo });
+        const titulo = `MPT - ${$("#filtro_visao option:selected").text().toLowerCase()} de ${$("#filtro_cli_for option:selected").text().toLowerCase()}`;
+        abrirExportacao(total === null ? { url, formato, tabela: grade.tabela, titulo } : { url, formato, total, titulo });
     });
 
     $("#filtro_texto").trigger("focus");

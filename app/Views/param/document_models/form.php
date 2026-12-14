@@ -60,6 +60,7 @@ foreach (['copiar', 'desktop', 'arquivo', 'tipo'] as $k) {
                                     <option value="contrato_venda">Contrato de venda</option>
                                     <option value="ordem_servico">Ordem de serviço</option>
                                     <option value="devolucao_venda">Devolução de venda</option>
+                                    <option value="termo_livro_fiscal">Termo do livro fiscal</option>
                                 </select>
                                 <div class="ajuda">Define as variáveis disponíveis. Não muda depois de criado (use Duplicar).</div>
                             </div>

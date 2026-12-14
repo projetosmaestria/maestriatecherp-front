@@ -7,16 +7,17 @@ use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
- * CRM e BI > Cadastros do CRM: base das telas de Mídias (197), Campanhas (196) e Eventos (195), os cadastros do
- * módulo CRM do SAX desktop. As três têm o mesmo funcionamento (listagem, cadastro em página única e exportação);
- * cada tela define o tipo, a rota, a permissão e os textos. Dados pela API: /crm_midia, /crm_campanha e /crm_evento.
+ * CRM e BI > Cadastros do CRM: base das telas de Mídias (197), Campanhas (196), Eventos (195), Estratégias (194) e
+ * Status de oportunidades (1049), os cadastros do módulo CRM do SAX desktop. Todas têm a mesma listagem e exportação;
+ * cada tela define o tipo, a rota, a permissão e os textos (e Estratégias e Status, o próprio formulário em FORM).
+ * Dados pela API: /crm_<tipo> (/crm_midia, /crm_campanha, /crm_evento, /crm_estrategia, /crm_status_oportunidade).
  *
  * Permissões do desktop (Aba CRM > Cadastro): .01 Visualizar, .02 Inserir, .03 Alterar, .04 Excluir, .05 Filtrar.
  * O desktop não tem a função Relatórios nestes itens: a exportação segue a .01.
  */
 abstract class CadastroCrm extends BaseController
 {
-    /** midia | campanha | evento */
+    /** midia | campanha | evento | estrategia | status_oportunidade */
     protected const TIPO = '';
     /** Código do item de permissão (195, 196, 197) */
     protected const PERMISSAO = '';
@@ -27,8 +28,14 @@ abstract class CadastroCrm extends BaseController
     /** Tabela do cadastro (histórico de alterações) */
     protected const TABELA = '';
 
-    // Post da wiki com as três telas
+    // Post da wiki da tela (o padrão é o das mídias, campanhas e eventos)
     public const AJUDA = 'saxweb-midias-campanhas-e-eventos-do-crm';
+    /** Assunto do botão Ajuda */
+    protected const AJUDA_ASSUNTO = 'as mídias, campanhas e eventos do CRM';
+    /** Pasta da view e do JS do formulário (crm/cadastros = o formulário comum de mídias, campanhas e eventos) */
+    protected const FORM = 'crm/cadastros';
+    /** Função que libera a exportação (o desktop não tem Relatórios em 194–197: segue a .01; a 1049 tem a .05) */
+    protected const EXPORTAR = '01';
 
     protected $context = [];
     protected $styles = ['/plugins/toastr/toastr.min.css'];
@@ -47,7 +54,9 @@ abstract class CadastroCrm extends BaseController
             'permissao' => static::PERMISSAO,
             'textos' => static::TEXTOS,
             'tabela' => static::TABELA,
-            'ajuda' => self::AJUDA,
+            'ajuda' => static::AJUDA,
+            'ajuda_assunto' => static::AJUDA_ASSUNTO,
+            'funcao_exportar' => static::EXPORTAR,
         ];
         helper(['url', 'Curl']);
         $this->curl = \Config\Services::curlrequest(curl_opts());
@@ -100,8 +109,8 @@ abstract class CadastroCrm extends BaseController
         if ($negado = $this->semPermissao('02')) {
             return $negado;
         }
-        $this->scripts_m[] = '/dist/js/crm/cadastros/create.js';
-        return $this->tela('crm/cadastros/form');
+        $this->scripts_m[] = '/dist/js/' . static::FORM . '/create.js';
+        return $this->tela(static::FORM . '/form');
     }
 
     public function edit($id)
@@ -109,9 +118,9 @@ abstract class CadastroCrm extends BaseController
         if ($negado = $this->semPermissao('03')) {
             return $negado;
         }
-        $this->scripts_m[] = '/dist/js/crm/cadastros/edit.js';
+        $this->scripts_m[] = '/dist/js/' . static::FORM . '/edit.js';
         $this->context['id'] = (int) $id;
-        return $this->tela('crm/cadastros/form');
+        return $this->tela(static::FORM . '/form');
     }
 
     public function view($id)
@@ -119,9 +128,9 @@ abstract class CadastroCrm extends BaseController
         if ($negado = $this->semPermissao('01')) {
             return $negado;
         }
-        $this->scripts_m[] = '/dist/js/crm/cadastros/view.js';
+        $this->scripts_m[] = '/dist/js/' . static::FORM . '/view.js';
         $this->context['id'] = (int) $id;
-        return $this->tela('crm/cadastros/form');
+        return $this->tela(static::FORM . '/form');
     }
 
     /**
@@ -135,14 +144,16 @@ abstract class CadastroCrm extends BaseController
         if (!in_array($formato, ['csv', 'xlsx', 'pdf'], true)) {
             throw PageNotFoundException::forPageNotFound();
         }
-        if ($negado = $this->semPermissao('01')) {
+        if ($negado = $this->semPermissao(static::EXPORTAR)) {
             return $negado;
         }
 
         $get = fn($n) => trim((string) $this->request->getGet($n));
         $filtros = [
             'texto' => $get('texto'),
-            'situacao' => in_array($get('situacao'), ['S', 'N'], true) ? $get('situacao') : '',
+            // Situação: S/N (ativos/inativos); nos status de oportunidades, A/E (abertos/encerrados)
+            'situacao' => in_array($get('situacao'), static::TIPO === 'status_oportunidade' ? ['A', 'E'] : ['S', 'N'], true) ? $get('situacao') : '',
+            'empresa' => ctype_digit($get('empresa')) ? $get('empresa') : '',
             'vigencia' => in_array($get('vigencia'), ['vigente', 'futuro', 'encerrado'], true) ? $get('vigencia') : '',
             'midia' => ctype_digit($get('midia')) ? $get('midia') : '',
             'campanha' => $get('campanha') === 'sem' || ctype_digit($get('campanha')) ? $get('campanha') : '',
@@ -179,11 +190,16 @@ abstract class CadastroCrm extends BaseController
             $situacao = fn($c) => [[$c->rotulo, fn($r) => ($r->ativo ?? 'S') === 'N' ? 'Inativo' : 'Ativo', false]];
             $linhas = $exportacao->linhasDasColunas('crm_' . static::TIPO . 's', explode(',', $colunas), $dados->data, $colunasTexto, [
                 'codigo' => fn($c) => [['Código', fn($r) => (int) $r->codigo, false]],
-                'titulo' => fn($c) => [['Descrição', fn($r) => (string) $r->descricao, false]],
+                'titulo' => fn($c) => [[$c->rotulo ?: 'Descrição', fn($r) => (string) $r->descricao, false]],
                 'ativo' => $situacao,
                 'periodo' => fn($c) => [['Início', fn($r) => self::data($r->data_inicial ?? null), false], ['Fim', fn($r) => self::data($r->data_final ?? null), false]],
                 'contagem' => fn($c) => [[$c->rotulo, fn($r) => (int) ($r->{$c->dado} ?? 0), false]],
                 'origem' => fn($c) => [[$c->rotulo, fn($r) => (int) ($r->saxweb_id ?? 0) ? 'Sim' : 'Não', false]],
+                'fases' => fn($c) => [[$c->rotulo, fn($r) => (string) ($r->fases_texto ?? ''), false]],
+                'cor' => fn($c) => [[$c->rotulo, fn($r) => strtoupper((string) ($r->cor_hex ?? '')), false]],
+                'encerrado' => fn($c) => [[$c->rotulo, fn($r) => ($r->encerrado ?? 'N') === 'S' ? 'Encerra a oportunidade' : 'Aberta', false]],
+                'sn' => fn($c) => [[$c->rotulo, fn($r) => ($r->{$c->dado} ?? 'N') === 'S' ? 'Sim' : 'Não', false]],
+                'texto' => fn($c) => [[$c->rotulo, fn($r) => (string) ($r->{$c->dado} ?? ''), false]],
             ]);
             if ($linhas) {
                 return $formato === 'csv' ? $exportacao->csv($arquivo, $linhas) : $exportacao->xlsx($arquivo, $titulo, $linhas, $descricao, $colunasTexto, 'C2');
@@ -198,7 +214,8 @@ abstract class CadastroCrm extends BaseController
     /** Colunas e linhas do relatório em PDF (e da planilha sem colunas escolhidas). */
     private function relatorio(array $registros, bool $planilha = false): array
     {
-        $situacao = fn($r) => ($r->ativo ?? 'S') === 'N' ? 'Inativo' : 'Ativo';
+        $a = static::TEXTOS['artigo'];
+        $situacao = fn($r) => ($r->ativo ?? 'S') === 'N' ? "Inativ{$a}" : "Ativ{$a}";
         $periodo = fn($r) => trim(self::data($r->data_inicial ?? null) . ' a ' . self::data($r->data_final ?? null), ' a');
         switch (static::TIPO) {
             case 'midia':
@@ -210,6 +227,18 @@ abstract class CadastroCrm extends BaseController
                 $cols = [['titulo' => 'Cód.', 'largura' => '9%', 'classe' => 'num'], ['titulo' => 'Campanha', 'largura' => '51%'],
                     ['titulo' => 'Período', 'largura' => '26%'], ['titulo' => 'Situação', 'largura' => '14%']];
                 $linhas = array_map(fn($r) => [$r->codigo, $r->descricao, $periodo($r), $situacao($r)], $registros);
+                break;
+            case 'estrategia':
+                $cols = [['titulo' => 'Cód.', 'largura' => '7%', 'classe' => 'num'], ['titulo' => 'Estratégia', 'largura' => '25%'],
+                    ['titulo' => 'Fases (em ordem)', 'largura' => '42%'], ['titulo' => 'Empresa', 'largura' => '16%'], ['titulo' => 'Situação', 'largura' => '10%']];
+                $linhas = array_map(fn($r) => [$r->codigo, $r->descricao, (string) ($r->fases_texto ?? ''),
+                    trim(($r->empresa ?? '') . ' - ' . ($r->empresa_nome ?? ''), ' -'), $situacao($r)], $registros);
+                break;
+            case 'status_oportunidade':
+                $cols = [['titulo' => 'Cód.', 'largura' => '10%', 'classe' => 'num'], ['titulo' => 'Status', 'largura' => '45%'],
+                    ['titulo' => 'Cor', 'largura' => '15%'], ['titulo' => 'Situação da oportunidade', 'largura' => '30%']];
+                $linhas = array_map(fn($r) => [$r->codigo, $r->descricao, strtoupper((string) ($r->cor_hex ?? '')),
+                    ($r->encerrado ?? 'N') === 'S' ? 'Encerra a oportunidade' : 'Aberta'], $registros);
                 break;
             default:
                 $cols = [['titulo' => 'Cód.', 'largura' => '7%', 'classe' => 'num'], ['titulo' => 'Evento', 'largura' => '33%'],
@@ -227,7 +256,10 @@ abstract class CadastroCrm extends BaseController
     private function descreverFiltros(array $f, string $avancadoTexto): string
     {
         $a = static::TEXTOS['artigo'];
-        $partes = [['S' => "Ativ{$a}s", 'N' => "Inativ{$a}s"][$f['situacao']] ?? "Ativ{$a}s e inativ{$a}s"];
+        $partes = static::TIPO === 'status_oportunidade'
+            ? [['A' => 'Abertos', 'E' => 'Encerram a oportunidade'][$f['situacao']] ?? 'Abertos e encerrados']
+            : [['S' => "Ativ{$a}s", 'N' => "Inativ{$a}s"][$f['situacao']] ?? "Ativ{$a}s e inativ{$a}s"];
+        if ($f['empresa'] !== '') $partes[] = 'Empresa: ' . (trim((string) $this->request->getGet('empresa_texto')) ?: $f['empresa']);
         $vigencias = ['vigente' => 'Em andamento', 'futuro' => 'Ainda não começaram', 'encerrado' => 'Encerrad' . $a . 's'];
         if ($f['vigencia'] !== '') $partes[] = $vigencias[$f['vigencia']];
         // Nomes da mídia e da campanha escolhidas vêm da tela (midia_texto, campanha_texto)
