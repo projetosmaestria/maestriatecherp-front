@@ -1621,6 +1621,19 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('inventory_corrections/exportar/(:alpha)', 'Inventory_corrections::exportar/$1');
         $routes->get('tax_mirror', 'Tax_mirror::index');
         $routes->get('tax_mirror/exportar/(:alpha)', 'Tax_mirror::exportar/$1');
+        // Contábil e Escrita > SPED > Gerar SPED Fiscal (histórico das gerações) e os cadastros que o arquivo usa
+        $routes->get('sped_fiscal', 'Sped_fiscal::index');
+        $routes->get('sped_fiscal/exportar/(:alpha)', 'Sped_fiscal::exportar/$1');
+        $routes->get('sped_credits', 'Sped_credits::index');
+        $routes->get('sped_credits/create', 'Sped_credits::create');
+        $routes->get('sped_credits/edit/(:num)', 'Sped_credits::edit/$1');
+        $routes->get('sped_credits/view/(:num)', 'Sped_credits::view/$1');
+        $routes->get('sped_credits/exportar/(:alpha)', 'Sped_credits::exportar/$1');
+        $routes->get('sped_benefits', 'Sped_benefits::index');
+        $routes->get('sped_benefits/create', 'Sped_benefits::create');
+        $routes->get('sped_benefits/edit/(:alphanum)', 'Sped_benefits::edit/$1');
+        $routes->get('sped_benefits/view/(:alphanum)', 'Sped_benefits::view/$1');
+        $routes->get('sped_benefits/exportar/(:alpha)', 'Sped_benefits::exportar/$1');
         // Contábil e Escrita > Relatórios gerenciais > Posição do estoque inventariado
         $routes->get('inventory_position', 'Inventory_position::index');
         $routes->get('inventory_position/exportar/(:alpha)', 'Inventory_position::exportar/$1');

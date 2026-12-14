@@ -405,6 +405,18 @@ if (!function_exists('permissoes_grupos')) {
                 '04' => ['recalcular os impostos das notas do espelho fiscal', 'Recalcular'],
                 '05' => ['atualizar o espelho fiscal pelo faturamento', 'Atualizar do faturamento'],
             ]],
+            // Contábil e Escrita > SPED > Gerar SPED Fiscal (383.02 "Excuir" do desktop não é usada: o histórico das gerações não é apagado)
+            '383' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 383 - Sped Fiscal e Sped Pis/Cofins', 'objeto' => 'o SPED Fiscal', 'funcoes' => [
+                '01' => ['gerar e consultar o SPED Fiscal', 'Acessar'],
+                '03' => ['marcar o SPED Fiscal como transmitido', '"Marcar como transmitida"'],
+            ]],
+            // Contábil e Escrita > SPED > Créditos de ICMS, ICMS ST e IPI e Indicador de benefício (o desktop não tem permissão própria para o indicador)
+            '692' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 692 - Creditos ICMS/ICMSST/IPI', 'objeto' => 'as regras de crédito e o indicador de benefício do SPED Fiscal', 'funcoes' => [
+                '01' => ['consultar as regras de crédito e o indicador de benefício do SPED Fiscal', 'Consultar'],
+                '02' => ['incluir regras de crédito e códigos no indicador de benefício do SPED Fiscal', 'Novo'],
+                '03' => ['alterar as regras de crédito e o indicador de benefício do SPED Fiscal', 'Alterar'],
+                '04' => ['excluir regras de crédito e códigos do indicador de benefício do SPED Fiscal', 'Excluir'],
+            ]],
             // Contábil > Apuração de Resultados: também libera o estorno do encerramento das competências
             '176' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 176 - Apuração de Resultados', 'objeto' => 'a apuração de resultados', 'funcoes' => ['01' => ['estornar o encerramento de competências', 'Acessar']]],
             // Imobiliária > Cadastros > Tipos de administração (no desktop: 444 - Tipo de Loja/Box)

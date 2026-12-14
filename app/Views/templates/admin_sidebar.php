@@ -2681,9 +2681,11 @@
 					['Registros de saída', 'fa-sign-out-alt'],
 				]],
 				['SPED', 'fa-file-code', [
-					['Gerar SPED Fiscal', 'fa-file-export'],
+					['Gerar SPED Fiscal', 'fa-file-export', 'accounting/sped_fiscal', '383.01', '\App\Controllers\Accounting\Sped_fiscal'],
 					['Gerar SPED Contribuições', 'fa-file-export'],
 					['Espelho fiscal', 'fa-clone', 'accounting/tax_mirror', '382.01', '\App\Controllers\Accounting\Tax_mirror'],
+					['Créditos de ICMS, ICMS ST e IPI', 'fa-hand-holding-usd', 'accounting/sped_credits', '692.01', '\App\Controllers\Accounting\Sped_credits'],
+					['Indicador de benefício', 'fa-tags', 'accounting/sped_benefits', '692.01', '\App\Controllers\Accounting\Sped_benefits'],
 					['Consulta CIAP', 'fa-search'],
 					['Consulta DIME', 'fa-search'],
 				]],
