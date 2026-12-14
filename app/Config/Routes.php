@@ -1644,6 +1644,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('ncm_assessment/exportar/(:alpha)', 'Ncm_assessment::exportar/$1');
         $routes->get('pis_cofins_assessment', 'Pis_cofins_assessment::index');
         $routes->get('pis_cofins_assessment/exportar/(:alpha)', 'Pis_cofins_assessment::exportar/$1');
+        // Livro fiscal: registros de entrada (069) e de saída (097) e o termo de abertura/encerramento (067)
+        $routes->get('fiscal_book/entradas', 'Fiscal_book::entradas');
+        $routes->get('fiscal_book/saidas', 'Fiscal_book::saidas');
+        $routes->get('fiscal_book/exportar/(:alpha)/(:alpha)', 'Fiscal_book::exportar/$1/$2');
+        $routes->get('fiscal_book_term', 'Fiscal_book_term::index');
+        $routes->get('fiscal_book_term/pdf', 'Fiscal_book_term::pdf');
         // Contábil e Escrita > Relatórios gerenciais > Movimentação de produtos do inventário
         $routes->get('inventory_movement', 'Inventory_movement::index');
         $routes->get('inventory_movement/exportar/(:alpha)', 'Inventory_movement::exportar/$1');

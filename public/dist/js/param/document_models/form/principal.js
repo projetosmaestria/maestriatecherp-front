@@ -170,7 +170,16 @@ function previa(registro = null) {
     previaPdf({ tipo: d.tipo, conteudo: d.conteudo, cabecalho: d.cabecalho, rodape: d.rodape, pagina: d.pagina, filial: d.filial, registro });
 }
 
+// Tipos sem registro (o termo do livro fiscal é montado com os dados digitados na tela dele): só a prévia fictícia
+const SEM_REGISTRO = ["termo_livro_fiscal"];
+
+function ajustarPrevias() {
+    const sem = SEM_REGISTRO.includes(tipo());
+    $("#btn_previa_registro").closest(".btn-group").find(".dropdown-toggle-split").toggleClass("d-none", sem);
+}
+
 async function previaRegistro() {
+    if (SEM_REGISTRO.includes(tipo())) return previa();
     // Devolução de venda não tem listagem no SAX Web: o número é digitado (a API confere a visibilidade e o tipo)
     if (!TELA_DO_TIPO[tipo()]) {
         const r = await Swal.fire({
@@ -285,6 +294,7 @@ export function iniciarFormulario(modoTela) {
             origem = { origem: "arquivo", origem_id: null };
             preencher({ ...inicial, filial: 0, ativo: true });
         }
+        ajustarPrevias();
         await carregarCatalogo();
         for (const a of AREAS) ed.definir(a, inicial ? inicial[a] : "");
         if (inicial && inicial.pendentes && !inicial.traduzidos) mostrarRevisao({ pendentes: inicial.pendentes });
@@ -343,7 +353,7 @@ export function iniciarFormulario(modoTela) {
             ed.inserirBloco(b.html);
             if (window.innerWidth < 1200) abrirPainel(false);
         });
-        $("#tipo").on("change", async () => { await carregarCatalogo(); for (const a of AREAS) ed.definir(a, ed.ler(a)); });
+        $("#tipo").on("change", async () => { ajustarPrevias(); await carregarCatalogo(); for (const a of AREAS) ed.definir(a, ed.ler(a)); });
         $("#pg_orientacao, #secao_pagina input").on("change input", () => { ajustarFolha(); alterado = true; });
         $("#todos").on("change", desenharUsuarios);
         $("#btn_adicionar_usuario").on("click", () => buscarColaborador({
