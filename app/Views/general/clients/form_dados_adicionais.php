@@ -97,7 +97,7 @@ $adicionais = [];
 
 // Reforma tributária: opção do optante do Simples para o IBS/CBS (some sem o script na base; só vale com regime Simples)
 $adicionais['simples'] = $sel('opcao_simples_ibscbs', 'Simples: IBS/CBS', [
-    'T' => 'No DAS (tradicional)', 'H' => 'Fora do DAS (híbrido)', 'M' => 'MEI',
+    'SIMPLES_DENTRO_DAS' => 'No DAS (tradicional)', 'SIMPLES_FORA_DAS' => 'Fora do DAS (híbrido)', 'SIMPLES_MEI' => 'MEI',
 ], 'col-6 col-md-4 col-xl-3 grupo-opcao-simples-ibscbs', 'Como o cliente do Simples recolhe o IBS/CBS. Só vale com o regime Simples Nacional.');
 
 // Fiscal: tipo de assinante (NF modelos 21 e 22)

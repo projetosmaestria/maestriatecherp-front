@@ -253,7 +253,7 @@ function coletar() {
         nome_fantasia: $("#nome_fantasia").val().trim(),
         fis_jur: pessoa(),
         regime_tribut: $("#regime_tribut").val(),
-        ...(temOpcaoSimples ? { opcao_simples_ibscbs: $("#opcao_simples_ibscbs").val() || "T" } : {}),
+        ...(temOpcaoSimples ? { opcao_simples_ibscbs: $("#opcao_simples_ibscbs").val() || "SIMPLES_DENTRO_DAS" } : {}),
         ativ_empr: $("#ativ_empr").val(),
         cnpj: $("#cnpj").val(),
         contrib: $("#contrib").is(":checked") ? "S" : "N",
@@ -435,7 +435,7 @@ async function carregar(view) {
     $("#razao_social").val(f.razao_social);
     $("#nome_fantasia").val(f.nome_fantasia);
     $("#regime_tribut").val(f.regime_tribut);
-    $("#opcao_simples_ibscbs").val(f.opcao_simples_ibscbs || "T");
+    $("#opcao_simples_ibscbs").val(f.opcao_simples_ibscbs || "SIMPLES_DENTRO_DAS");
     if (f.tem_opcao_simples_ibscbs !== undefined) mostrarOpcaoSimples(!!f.tem_opcao_simples_ibscbs);
     atualizarOpcaoSimples(view);
     $("#ativ_empr").val(f.ativ_empr);
