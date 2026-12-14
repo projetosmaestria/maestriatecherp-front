@@ -361,8 +361,9 @@ if (!function_exists('permissoes_grupos')) {
                 '02' => ['emitir o resumo do balancete', 'Resumo do balancete'],
                 '03' => ['configurar os blocos do resumo do balancete', 'Configurar o resumo'],
             ]],
-            // Contábil > Previsão e realização: a .02 (Relatórios) também emite o demonstrativo anual; a .03 configura as linhas
-            // do demonstrativo (função criada pelo SAX Web, também no PERMISSOES.xml do desktop)
+            // Contábil > Previsão e realização: a .02 (Relatórios) abre a tela de previsão e realização (com a exportação) e também
+            // emite o demonstrativo anual; a .03 configura as linhas do demonstrativo (função criada pelo SAX Web, também no
+            // PERMISSOES.xml do desktop); a .01 (Lançamentos) não é usada pelo SAX Web
             '169' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 169 - Previsão e Realização de receitas e despesas', 'objeto' => 'a previsão e realização de receitas e despesas', 'funcoes' => [
                 '01' => ['lançar a previsão de receitas e despesas', 'Lançamentos'],
                 '02' => ['emitir os relatórios de previsão e realização e o demonstrativo anual', 'Relatórios'],
