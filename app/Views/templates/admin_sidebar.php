@@ -2592,8 +2592,8 @@
 				]],
 				['Relatórios gerenciais', 'fa-chart-bar', [
 					['Faturamento detalhado', 'fa-file-alt'],
-					['Apuração do ICMS', 'fa-file-alt'],
-					['Apuração do NCM', 'fa-file-alt'],
+					['Apuração do ICMS', 'fa-file-alt', 'accounting/icms_assessment', '313.01', '\App\Controllers\Accounting\Icms_assessment'],
+					['Apuração do NCM', 'fa-file-alt', 'accounting/ncm_assessment', '1050.01', '\App\Controllers\Accounting\Ncm_assessment'],
 					['Apuração PIS/PASEP', 'fa-file-alt'],
 					['Apuração COFINS', 'fa-file-alt'],
 					['Posição do estoque inventariado', 'fa-file-alt', 'accounting/inventory_position', '096.05', '\App\Controllers\Accounting\Inventory_position'],

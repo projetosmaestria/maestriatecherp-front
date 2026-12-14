@@ -1567,6 +1567,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Contábil e Escrita > Relatórios gerenciais > Posição do estoque inventariado
         $routes->get('inventory_position', 'Inventory_position::index');
         $routes->get('inventory_position/exportar/(:alpha)', 'Inventory_position::exportar/$1');
+        // Contábil e Escrita > Relatórios gerenciais > Apuração do ICMS (313.01) e Apuração do NCM (1050.01)
+        $routes->get('icms_assessment', 'Icms_assessment::index');
+        $routes->get('icms_assessment/exportar/(:alpha)', 'Icms_assessment::exportar/$1');
+        $routes->get('ncm_assessment', 'Ncm_assessment::index');
+        $routes->get('ncm_assessment/exportar/(:alpha)', 'Ncm_assessment::exportar/$1');
         // Contábil e Escrita > Relatórios gerenciais > Movimentação de produtos do inventário
         $routes->get('inventory_movement', 'Inventory_movement::index');
         $routes->get('inventory_movement/exportar/(:alpha)', 'Inventory_movement::exportar/$1');
