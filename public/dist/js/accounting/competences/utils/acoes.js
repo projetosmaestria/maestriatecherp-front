@@ -6,7 +6,8 @@ import { itensMenu as montarItens, escapar } from "../../../helpers/acoes_regist
  * Mais ações de Contábil > Competências: as ações do menu de contexto da consulta do desktop
  * (u_ConsultaCompetencia.pas, PopupMenu) que valem na web. Estornar encerramento exige a 176.01 (Apuração de
  * Resultados), como no desktop; sem ela o item aparece e o clique mostra o aviso (data-aviso-estornar na .tela).
- * Apuração, Relatório Balancete e Condomínio e Publicidade a Receber continuam no SAX desktop.
+ * "Balancete desta competência" abre Contábil > Balancete já na empresa e na competência (167.01, data-aviso-balancete).
+ * Apuração e Condomínio e Publicidade a Receber continuam no SAX desktop.
  */
 
 /** Itens do menu "Mais ações" de uma competência da grid ou da tela do registro. */
@@ -15,6 +16,9 @@ export function itensMenu(r) {
     return montarItens([
         ["Encerramento", [
             ["estornar", "fa-undo-alt", "Estornar encerramento", encerrada ? {} : { indisponivel: "Esta competência não está encerrada: não há encerramento para estornar." }],
+        ]],
+        ["Relatórios", [
+            ["balancete", "fa-balance-scale", "Balancete desta competência"],
         ]],
     ], { atributo: "acao-competencia", codigo: r.codigo });
 }
@@ -63,12 +67,34 @@ export async function estornarEncerramento(codigo) {
     return true;
 }
 
+/** Abre o Balancete (mensal) na empresa e na competência, pelos filtros salvos da tela do balancete. */
+export async function abrirBalancete(codigo) {
+    const r = await api_get_id("/competencia/", codigo);
+    if (!r || r.codigo === undefined) {
+        Swal.fire({ icon: "error", title: "Competência não encontrada" });
+        return;
+    }
+    let salvo = {};
+    try { salvo = JSON.parse(sessionStorage.getItem("contabil_balancete_filtros") || "{}") || {}; } catch (e) { salvo = {}; }
+    sessionStorage.setItem("contabil_balancete_filtros", JSON.stringify({
+        ...salvo,
+        filial: String(r.filial || ""),
+        modo: "mensal",
+        competencia: `${r.exercicio}-${String(r.mes).padStart(2, "0")}`,
+    }));
+    location.href = `${window.base_url}/accounting/trial_balance`;
+}
+
 /** Liga os cliques dos itens do menu (grid e tela do registro); aoConcluir recarrega o que estiver na tela. */
 export function ligarAcoes(container, aoConcluir) {
     $(container).on("click", "[data-acao-competencia]", async function (e) {
         e.preventDefault();
         const acao = $(this).attr("data-acao-competencia");
         const codigo = $(this).attr("data-codigo");
+        if (acao === "balancete") {
+            abrirBalancete(codigo);
+            return;
+        }
         if (acao === "estornar" && (await estornarEncerramento(codigo)) && aoConcluir) aoConcluir();
     });
 }

@@ -2550,7 +2550,7 @@
 					['Histórico contábil', 'fa-comment-alt', 'accounting/histories', '172.01', '\App\Controllers\Accounting\Histories'],
 					['Relatório razão', 'fa-file-alt', 'accounting/ledger', '166.01', '\App\Controllers\Accounting\Ledger'],
 					['Relatório diário', 'fa-file-alt', 'accounting/journal', '165.01', '\App\Controllers\Accounting\Journal'],
-					['Balancete', 'fa-balance-scale'],
+					['Balancete', 'fa-balance-scale', 'accounting/trial_balance', '167.01', '\App\Controllers\Accounting\Trial_balance'],
 					['Previsão e realização de despesas contábil', 'fa-chart-line'],
 					['Relatório trimestral previsto x realizado', 'fa-file-alt'],
 					['Demonstrativo anual condomínio', 'fa-file-alt'],
