@@ -87,7 +87,7 @@ $configTela = ['tela' => $tela, 'titulo' => $cfg['titulo'], 'singular' => $cfg['
             <div class="modal-body">
                 <div class="form-group">
                     <label for="descricao" class="font-weight-bold">Descrição</label>
-                    <input type="text" id="descricao" class="form-control text-uppercase" maxlength="100" autocomplete="off" required>
+                    <input type="text" id="descricao" class="form-control" maxlength="100" autocomplete="off" required>
                     <div class="invalid-feedback">Informe a descrição.</div>
                 </div>
                 <div class="custom-control custom-switch">
