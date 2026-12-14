@@ -1616,7 +1616,7 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Montagem &gt; 063 - Lotes de montagem',
                 'objeto' => 'lotes de montagem',
                 'funcoes' => [
-                    '05' => ['emitir a ficha e exportar os lotes de montagem', 'Relatórios'],
+                    '05' => ['emitir a ficha e exportar os lotes de montagem e o relatório de comissão sobre montagem', 'Relatórios'],
                     '07' => ['finalizar lotes de montagem', 'Finalizar lote'],
                     '08' => ['reabrir lotes de montagem', 'Reabrir lote'],
                     '09' => ['ver os custos na ficha do lote de montagem', 'Visualizar custos nos relatórios'],
@@ -1712,6 +1712,12 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; 466 - Importação do Arquivo CONEMB',
                 'objeto' => 'a importação do arquivo CONEMB',
                 'funcoes' => ['01' => ['importar o arquivo CONEMB', 'Acessar']],
+            ],
+            // Compras > Importação do arquivo DOCCOB (cobrança dos fretes da transportadora); no desktop, Compras > Arquivos Transportadora
+            '491' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Compra &gt; Arquivos Transportadora &gt; 491 - Arquivo DOCCOB',
+                'objeto' => 'a importação do arquivo DOCCOB',
+                'funcoes' => ['01' => ['importar o arquivo DOCCOB', 'Acessar']],
             ],
             '341' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Utilitários &gt; Exportação de dados &gt; Gerador de arquivos (personalizado) &gt; 341 - Fornecedores',

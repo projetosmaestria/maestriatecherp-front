@@ -1266,6 +1266,7 @@
 				"\App\Controllers\Purchase\Purchase_orders",
 				"\App\Controllers\Purchase\Purchase_requests",
 				"\App\Controllers\Purchase\Conemb_import",
+				"\App\Controllers\Purchase\Doccob_import",
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -1319,6 +1320,13 @@
 						<a <?= bloqueio_permissao('466.01') ?> href="<?= base_url('purchase/conemb_import') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Conemb_import") ? 'active' : '' ?>">
 							<i class="fas fa-file-import nav-icon"></i>
 							<p>Importar arquivo CONEMB</p>
+						</a>
+					</li>
+					<?php // No desktop: Compras > Arquivos Transportadora > Importação de Arquivo DOCCOB (491) ?>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('491.01') ?> href="<?= base_url('purchase/doccob_import') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Doccob_import") ? 'active' : '' ?>">
+							<i class="fas fa-file-invoice nav-icon"></i>
+							<p>Importar arquivo DOCCOB</p>
 						</a>
 					</li>
 				</ul>
@@ -1528,6 +1536,7 @@
 			$menu_open = in_array($controller, [
 				"\App\Controllers\Purchase\Assembly_batch",
 				"\App\Controllers\Purchase\Assembly_needs",
+				"\App\Controllers\Purchase\Assembly_commission",
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -1549,6 +1558,12 @@
 						<a <?= bloqueio_permissao('335.01') ?> href="<?= base_url('purchase/assembly_needs') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Assembly_needs") ? 'active' : '' ?>">
 							<i class="fas fa-tasks nav-icon"></i>
 							<p>Necessidades de montagem</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('063.05') ?> href="<?= base_url('purchase/assembly_commission') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Assembly_commission") ? 'active' : '' ?>">
+							<i class="fas fa-hand-holding-usd nav-icon"></i>
+							<p>Comissão sobre montagem</p>
 						</a>
 					</li>
 				</ul>
