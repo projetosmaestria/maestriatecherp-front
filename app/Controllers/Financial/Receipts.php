@@ -31,10 +31,10 @@ class Receipts extends BaseController
     private const SITUACOES = ['pendentes' => 'A receber', 'recebidos' => 'Recebidos', 'todos' => 'A receber e recebidos'];
     private const AGRUPAMENTOS = ['gerado' => 'Sem os agrupados', 'originadores' => 'Só os agrupados', 'todos' => 'Agrupados e não agrupados'];
     private const TIPOS_DATA = ['vencimento' => 'Vencimento', 'lancamento' => 'Lançamento', 'recebimento' => 'Recebimento'];
-    private const ORDENACOES = ['codigo', 'documento', 'cliente', 'vencimento', 'valor', 'filial', 'parcela', 'num_bloqueto', 'data_lancamento', 'data_pagamento', 'situacao'];
+    private const ORDENACOES = ['codigo', 'documento', 'cliente', 'vencimento', 'valor', 'filial', 'parcela', 'num_bloqueto', 'data_lancamento', 'data_pagamento', 'situacao', 'data_desconto'];
     private const SITUACAO_TITULO = [
         'recebido' => 'Recebido', 'agrupado' => 'Agrupado', 'perdido' => 'Perdido', 'cartorio' => 'Em cartório', 'caucao' => 'Em caução',
-        'vencido' => 'Vencido', 'vence_hoje' => 'Vence hoje', 'aberto' => 'A vencer',
+        'descontado' => 'Descontado', 'vencido' => 'Vencido', 'vence_hoje' => 'Vence hoje', 'aberto' => 'A vencer',
     ];
 
     public function __construct() {

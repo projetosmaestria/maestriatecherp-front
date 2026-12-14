@@ -22,7 +22,7 @@ const textoValido = (t) => (/[\p{L}\p{N}]/u.test(String(t ?? "")) ? String(t).tr
 const digitos = (t) => String(t || "").replace(/\D/g, "");
 const SITUACOES = {
     recebido: ["Recebido", "success"], vencido: ["Vencido", "danger"], vence_hoje: ["Vence hoje", "warning"], aberto: ["A vencer", "light border"],
-    agrupado: ["Agrupado", "secondary"], perdido: ["Perdido", "dark"], cartorio: ["Em cartório", "danger"], caucao: ["Em caução", "info"],
+    agrupado: ["Agrupado", "secondary"], perdido: ["Perdido", "dark"], cartorio: ["Em cartório", "danger"], caucao: ["Em caução", "info"], descontado: ["Descontado", "primary"],
 };
 
 export function desenharResumo(t) {
@@ -80,6 +80,7 @@ export function desenharResumo(t) {
             ${linha("Cartório", cobranca.cartorio ? `desde ${dataBr(cobranca.cartorio)}` : "")}
             ${linha("Caução", cobranca.caucao ? `desde ${dataBr(cobranca.caucao)}` : "")}
             ${linha("Perdido", cobranca.perdido ? `desde ${dataBr(cobranca.perdido)}` : "")}
+            ${linha("Descontado", cobranca.descontado ? `em ${dataBr(cobranca.descontado.data)}${cobranca.descontado.conta ? ` · ${escapar(cobranca.descontado.conta)}` : ""}` : "")}
             ${linha("Históricos de cobrança", t.historicos_cobranca ? `${t.historicos_cobranca}${t.ultimo_historico ? ` (último em ${dataBr(t.ultimo_historico)})` : ""}` : "")}
             ${t.nota ? linha("Faturamento", `<a href="${base()}/financial/billings/view/${t.nota.codigo}">NF ${escapar(t.nota.numero)}${t.nota.serie ? ` ${escapar(t.nota.serie)}` : ""} · ${dataBr(t.nota.data)}</a>`) : linha("Origem", "lançado manualmente")}
             ${t.agrupamento.origem ? linha("Agrupamento", "gerado a partir de outros títulos") : ""}
