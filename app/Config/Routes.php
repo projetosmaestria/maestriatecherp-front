@@ -1572,6 +1572,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('icms_assessment/exportar/(:alpha)', 'Icms_assessment::exportar/$1');
         $routes->get('ncm_assessment', 'Ncm_assessment::index');
         $routes->get('ncm_assessment/exportar/(:alpha)', 'Ncm_assessment::exportar/$1');
+        $routes->get('pis_cofins_assessment', 'Pis_cofins_assessment::index');
+        $routes->get('pis_cofins_assessment/exportar/(:alpha)', 'Pis_cofins_assessment::exportar/$1');
         // Contábil e Escrita > Relatórios gerenciais > Movimentação de produtos do inventário
         $routes->get('inventory_movement', 'Inventory_movement::index');
         $routes->get('inventory_movement/exportar/(:alpha)', 'Inventory_movement::exportar/$1');
