@@ -4,11 +4,13 @@ import { escapar, telefoneValido, textoValido } from "./listagem.js";
 import { qtdUnidade } from "../../../helpers/acoes_registro.js";
 import { abrirSaldos } from "../../../helpers/janela_saldos.js";
 import { abrirCatalogos } from "./catalogos.js";
+import { abrirEfetuarContato } from "../../../helpers/contato_efetuado.js";
 
 /*
  * Menu "Mais ações" do cliente (linha da listagem e prévia), com as ações do menu de contexto da consulta de clientes
  * do SAX desktop. Sem a permissão o item aparece e o clique mostra o aviso (data-aviso-<ação> da .tela). As consultas
- * abrem numa janela (API /cliente/:id/compras, /saldos, /historicos, /historico_vendedor); os atalhos abrem as telas
+ * abrem numa janela (API /cliente/:id/compras, /saldos, /historicos, /historico_vendedor); "Efetuar contato" usa o modal
+ * de helpers/contato_efetuado.js (API /cliente/:id/contatos_efetuados, 482); os atalhos abrem as telas
  * de Vendas e Veículos já com o filtro avançado do cliente; os catálogos do cliente (utils/catalogos.js) e um lote novo
  * de catálogos com o cliente (Gestão de Vendas > Catálogos - Lotes).
  */
@@ -46,6 +48,7 @@ const GRUPOS = [
         ["catalogos-lote", "fa-layer-group", "Catálogos - Lote"],
     ]],
     ["Contato", [
+        ["contatos", "fa-phone-alt", "Efetuar contato"],
         ["whatsapp", "fab fa-whatsapp", "Conversar no WhatsApp"],
         ["mapa", "fa-map-marker-alt", "Ver no mapa"],
         ["rota", "fa-route", "Traçar rota"],
@@ -276,6 +279,7 @@ function ligarAcoesCliente({ aoAlterar } = {}) {
             case "vendedor": historicoVendedor(c); break;
             case "pedidos": case "orcamentos": case "os": case "veiculos": abrirFiltrado(c, acao); break;
             case "whatsapp": case "mapa": case "rota": contato(c, acao); break;
+            case "contatos": abrirEfetuarContato({ cliente: c, url: `/cliente/${encodeURIComponent(c.codigo)}/contatos_efetuados`, aoAlterar: (codigo) => aoAlterar && aoAlterar(codigo) }); break;
             case "credito": liberarCredito(c, aoAlterar); break;
             case "catalogos": abrirCatalogos(c, aoAlterar); break;
             // Como o desktop: a tela de lotes abre com um lote novo já com o cliente (contatos que recebem catálogo)

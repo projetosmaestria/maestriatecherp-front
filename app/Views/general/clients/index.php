@@ -39,6 +39,8 @@ $avisosAcoes = [
     'historicos' => '001.10', 'vendedor' => '001.36', 'credito' => '364.01', 'novo-fornecedor' => ['001.28', '002.02'],
     'orcamentos' => '017.03', 'os' => '017.04', 'veiculos' => '006.01',
     'catalogos' => '479.06', 'catalogos-lote' => '480.01', 'catalogos-vincular' => '479.07', 'catalogos-etiqueta' => '480.06',
+    // Efetuar contato (Gestão de Vendas > Contatos efetuados): consultar, novo, excluir e clientes de outros vendedores
+    'contatos' => '482.01', 'contatos-novo' => '482.02', 'contatos-excluir' => '482.04', 'contatos-outros' => '482.10',
 ];
 $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bloqueio_permissao($codigos, 'data-aviso-' . $acao), array_keys($avisosAcoes), $avisosAcoes)));
 // Pedidos de venda: basta uma das consultas (origem orçamento ou OS)
