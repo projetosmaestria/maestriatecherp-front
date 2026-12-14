@@ -1616,7 +1616,7 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Montagem &gt; 063 - Lotes de montagem',
                 'objeto' => 'lotes de montagem',
                 'funcoes' => [
-                    '05' => ['emitir a ficha e exportar os lotes de montagem', 'Relatórios'],
+                    '05' => ['emitir a ficha e exportar os lotes de montagem e o relatório de comissão sobre montagem', 'Relatórios'],
                     '07' => ['finalizar lotes de montagem', 'Finalizar lote'],
                     '08' => ['reabrir lotes de montagem', 'Reabrir lote'],
                     '09' => ['ver os custos na ficha do lote de montagem', 'Visualizar custos nos relatórios'],

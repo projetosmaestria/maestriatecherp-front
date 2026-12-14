@@ -1528,6 +1528,7 @@
 			$menu_open = in_array($controller, [
 				"\App\Controllers\Purchase\Assembly_batch",
 				"\App\Controllers\Purchase\Assembly_needs",
+				"\App\Controllers\Purchase\Assembly_commission",
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -1549,6 +1550,12 @@
 						<a <?= bloqueio_permissao('335.01') ?> href="<?= base_url('purchase/assembly_needs') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Assembly_needs") ? 'active' : '' ?>">
 							<i class="fas fa-tasks nav-icon"></i>
 							<p>Necessidades de montagem</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('063.05') ?> href="<?= base_url('purchase/assembly_commission') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Assembly_commission") ? 'active' : '' ?>">
+							<i class="fas fa-hand-holding-usd nav-icon"></i>
+							<p>Comissão sobre montagem</p>
 						</a>
 					</li>
 				</ul>

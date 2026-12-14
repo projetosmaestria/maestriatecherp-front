@@ -1131,6 +1131,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Compras e Estoque > Montagem > Necessidades de montagem (335): itens de pedido a montar; gera ou completa lotes
         $routes->get('assembly_needs', 'Assembly_needs::index');
         $routes->get('assembly_needs/exportar/(:alpha)', 'Assembly_needs::exportar/$1');
+        // Compras e Estoque > Montagem > Comissão sobre montagem (relatório, 063.05)
+        $routes->get('assembly_commission', 'Assembly_commission::index');
+        $routes->get('assembly_commission/exportar/(:alpha)', 'Assembly_commission::exportar/$1');
         // Compras e Estoque > Requisições (material para consumo, movinterno TIPO_MOV 'Q')
         $routes->get('stock_requisitions', 'Stock_requisitions::index');
         $routes->get('stock_requisitions/create', 'Stock_requisitions::create');
