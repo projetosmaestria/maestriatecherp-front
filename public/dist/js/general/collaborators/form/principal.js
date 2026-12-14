@@ -7,6 +7,7 @@ import { configBuscaFornecedor, textoFornecedor } from "../../../helpers/buscas/
 import { iniciarCampoProjuris, preencherProjuris, valorProjuris, problemaProjuris } from "../../../helpers/projuris_campo.js";
 import { iniciarCamposXkeychat, preencherXkeychat, valoresXkeychat } from "../../../helpers/xkeychat_campos.js";
 import { iniciarContaEmail, salvarContaEmail, pendenciasContaEmail } from "./conta_email.js";
+import { iniciarUsuarioXkey, usuarioXkeyDisponivel, valorUsuarioXkey, salvarUsuarioXkey } from "./usuario_xkey.js";
 
 let colaboradorXkeychat = null; // atendente e carteira no MaestriaTech Chat (preenchidos quando a lista do MaestriaTech Chat chega)
 
@@ -105,29 +106,11 @@ function abrirBuscaCampo(campo) {
     });
 }
 
-// ---------- usuário MaestriaTech (só no cadastro novo; depois, em Mais ações > Usuário MaestriaTech) ----------
+// ---------- usuário MaestriaTech (criar, editar e visualizar: usuario_xkey.js) ----------
 
-let xkeyDisponivel = false;
-
-// Usuários da MaestriaTech ligados ao CNPJ (GET /colaborador/xkey_usuarios); o já vinculado a outro colaborador fica desabilitado.
-// Sem a coluna na base, sem o CNPJ no login ou sem permissão o campo não aparece (a API também não exige).
-async function carregarUsuariosXkey() {
-    const r = await api_requisicao("GET", "/colaborador/xkey_usuarios").catch(() => null);
-    const d = r && r.ok ? r.dados || {} : null;
-    if (!d || !d.disponivel) return;
-    const rotulo = (u) => `${u.nome || "(sem nome)"}${u.email ? ` <${u.email}>` : ""}`;
-    (d.usuarios || []).forEach((u) => {
-        const opcao = new Option(u.colaborador ? `${rotulo(u)} (já é do colaborador ${u.colaborador.apelido})` : rotulo(u), u.id);
-        opcao.disabled = !!u.colaborador;
-        $("#xkey_usuario_id").append(opcao);
-    });
-    if (!(d.usuarios || []).length) $("#ajuda_xkey_usuario").append('<br><span class="text-warning">Nenhum usuário da MaestriaTech está ligado a esta empresa.</span>');
-    xkeyDisponivel = true;
-    $("#linha_xkey_usuario").removeClass("d-none");
-    atualizarXkeyObrigatorio();
-}
-
-const xkeyObrigatorio = () => xkeyDisponivel && $("#acesso").is(":checked");
+// Obrigatório só no cadastro novo com "Acesso ao sistema"; na edição, sem vínculo continua valendo usuário e senha
+let modoTela = "create";
+const xkeyObrigatorio = () => modoTela === "create" && usuarioXkeyDisponivel() && $("#acesso").is(":checked");
 const atualizarXkeyObrigatorio = () => $("#rotulo_xkey_usuario").toggleClass("obrigatorio", xkeyObrigatorio());
 
 // ---------- preencher / coletar ----------
@@ -193,8 +176,8 @@ function coletar() {
     if (projuris !== undefined) d.projuris_id = projuris;
     // Atendente e carteira no MaestriaTech Chat: só com o MaestriaTech Chat ativo (card visível)
     Object.assign(d, valoresXkeychat());
-    // Usuário MaestriaTech: só no cadastro novo, com o campo disponível
-    if (xkeyDisponivel) d.xkey_usuario_id = Number($("#xkey_usuario_id").val()) || null;
+    // Usuário MaestriaTech: no cadastro novo vai junto; na edição é gravado à parte (salvarUsuarioXkey)
+    if (modoTela === "create" && usuarioXkeyDisponivel()) d.xkey_usuario_id = valorUsuarioXkey() || null;
     return d;
 }
 
@@ -218,7 +201,7 @@ function validar() {
     const email = String($("#email").val()).trim();
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) pendentes.push(["#email", "E-mail inválido"]);
     if (problemaProjuris()) pendentes.push(["#projuris_id", problemaProjuris()]);
-    if (xkeyObrigatorio() && !Number($("#xkey_usuario_id").val())) pendentes.push(["#xkey_usuario_id", "Usuário MaestriaTech (obrigatório com acesso ao sistema)"]);
+    if (xkeyObrigatorio() && !valorUsuarioXkey()) pendentes.push(["#xkey_usuario_id", "Usuário MaestriaTech (obrigatório com acesso ao sistema)"]);
     const contaEmail = pendenciasContaEmail();
     contaEmail.forEach((p) => pendentes.push([p.campo, p.texto]));
     if (contaEmail.length) $("#secao_conta_email").collapse("show");
@@ -245,8 +228,9 @@ async function salvar(modo) {
         avisarErroApi(r, "Não foi possível salvar o colaborador");
         return;
     }
-    // Conta de e-mail (seção própria, PUT /colaborador/:id/conta_email): só depois do cadastro gravado
-    if (modo === "edit" && !(await salvarContaEmail())) {
+    // Conta de e-mail (PUT /colaborador/:id/conta_email) e usuário MaestriaTech (PUT /colaborador/:id/xkey_usuario): só depois
+    // do cadastro gravado
+    if (modo === "edit" && (!(await salvarContaEmail()) || !(await salvarUsuarioXkey()))) {
         $botao.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
         return;
     }
@@ -283,6 +267,7 @@ async function carregar() {
 }
 
 export function iniciarFormulario(modo) {
+    modoTela = modo;
     $(async function () {
         await carregarListas();
         if (modo !== "create") {
@@ -294,8 +279,9 @@ export function iniciarFormulario(modo) {
             $("#tipo").val("V");
             $("#idioma_sistema").val("PORTUGUES_BRASIL");
             $("#data_ativacao").val(new Date().toLocaleDateString("sv-SE"));
-            await carregarUsuariosXkey();
         }
+        // Usuário MaestriaTech: a consulta à MaestriaTech corre em paralelo (o formulário não espera por ela)
+        iniciarUsuarioXkey(modo, atualizarXkeyObrigatorio);
         iniciarCampoProjuris({ lista: "usuarios", modo });
         iniciarCamposXkeychat().then((ok) => { if (ok) preencherXkeychat(colaboradorXkeychat); });
         if (modo === "view") return;

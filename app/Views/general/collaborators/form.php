@@ -120,17 +120,21 @@ $avisoSup = $supervisor ? '' : $avisoSupervisor;
                             </div>
                         </div>
                     </div>
-                    <?php if ($method == 'create'): ?>
-                        <!-- Usuário MaestriaTech: obrigatório com "Acesso ao sistema" (login pelo e-mail e senha da MaestriaTech); a API confere de novo -->
-                        <div class="row d-none" id="linha_xkey_usuario">
-                            <div class="col-12 col-md-6">
-                                <div class="form-group">
-                                    <label for="xkey_usuario_id" id="rotulo_xkey_usuario">Usuário MaestriaTech</label>
-                                    <select class="form-control" id="xkey_usuario_id" name="xkey_usuario_id"><option value="">Sem vínculo</option></select>
-                                    <div class="ajuda" id="ajuda_xkey_usuario">Com o vínculo, o colaborador entra no Maestria ERP e no aplicativo com o e-mail e a senha da conta MaestriaTech dele. A lista mostra os usuários da MaestriaTech ligados a esta empresa; para incluir alguém, cadastre-o na MaestriaTech.</div>
+                    <!-- Usuário MaestriaTech (criar, editar e visualizar; form/usuario_xkey.js): obrigatório no cadastro novo com "Acesso ao sistema"; a API confere de novo -->
+                    <div class="row d-none" id="linha_xkey_usuario">
+                        <div class="col-12 col-md-6">
+                            <div class="form-group">
+                                <label for="xkey_usuario_id" id="rotulo_xkey_usuario">Usuário MaestriaTech</label>
+                                <div class="d-flex" style="gap:.5rem">
+                                    <div class="flex-grow-1" style="min-width:0"><select class="form-control" id="xkey_usuario_id" name="xkey_usuario_id"><option value="">Sem vínculo</option></select></div>
+                                    <button type="button" class="btn btn-light border text-nowrap" id="btn_sincronizar_xkey" title="Buscar de novo os usuários da MaestriaTech ligados a esta empresa"><i class="fas fa-sync-alt mr-1"></i>Sincronizar</button>
                                 </div>
+                                <div class="ajuda" id="ajuda_xkey_usuario">Com o vínculo, o colaborador entra no Maestria ERP e no aplicativo com o e-mail e a senha da conta MaestriaTech dele. A lista mostra os usuários da MaestriaTech ligados a esta empresa; para incluir alguém, cadastre-o na MaestriaTech e clique em Sincronizar. Cada usuário da MaestriaTech só pode ser vinculado a um colaborador.</div>
+                                <div class="small text-warning d-none" id="aviso_xkey_usuario"></div>
                             </div>
                         </div>
+                    </div>
+                    <?php if ($method == 'create'): ?>
                         <p class="ajuda">A senha do colaborador novo começa em branco e já vencida: no primeiro acesso ele cria a própria senha. Um supervisor também pode definir a senha em Mais ações &gt; Alterar senha.</p>
                     <?php endif ?>
                 </div>
