@@ -1,7 +1,7 @@
 <?php
 /*
  * Livro de inventário (Registro de Inventário), como o RelInventario.pas do desktop: cabeçalho em todas as folhas
- * (título, nº do livro, empresa, inscrição estadual e a data dos estoques), itens com código, descrição, NCM, unidade,
+ * (título, nº do livro, empresa, inscrição estadual e a data dos estoques), itens com código, descrição, NCM, origem, unidade,
  * quantidade, custo e total, separação opcional por grupo e subgrupo (com os totais), total geral, a declaração de
  * exatidão com a assinatura e, opcionalmente, os termos de abertura e de encerramento. A folha (a partir da página
  * inicial) é escrita pelo controller em cada página (Inventories::renderizarLivro).
@@ -105,13 +105,14 @@ $termo = function (string $titulo, string $verbo, bool $primeiro) use ($folhas, 
 <table class="itens">
     <thead>
         <tr>
-            <th style="width:10%">Código</th>
+            <th style="width:8%">Código</th>
             <th>Descrição do produto</th>
-            <th style="width:10%">NCM</th>
-            <th style="width:6%">Unid.</th>
-            <th style="width:11%" class="num">Quant.</th>
-            <th style="width:12%" class="num">Custo</th>
-            <th style="width:13%" class="num">Total</th>
+            <th style="width:9%">NCM</th>
+            <th style="width:15%">Origem</th>
+            <th style="width:5%">Unid.</th>
+            <th style="width:10%" class="num">Quant.</th>
+            <th style="width:10%" class="num">Custo</th>
+            <th style="width:11%" class="num">Total</th>
         </tr>
     </thead>
     <tbody>
@@ -122,10 +123,10 @@ $termo = function (string $titulo, string $verbo, bool $primeiro) use ($folhas, 
     $totalSubgrupo = 0.0;
     $nome = fn($codigo, $nome) => trim(((int) $codigo) . '/' . $texto($nome), '/');
     $fecharSubgrupo = function () use (&$totalSubgrupo, $moeda) {
-        echo '<tr class="subtotal"><td colspan="6" class="num">Total do subgrupo</td><td class="num">' . $moeda($totalSubgrupo) . '</td></tr>';
+        echo '<tr class="subtotal"><td colspan="7" class="num">Total do subgrupo</td><td class="num">' . $moeda($totalSubgrupo) . '</td></tr>';
     };
     $fecharGrupo = function () use (&$totalGrupo, $moeda) {
-        echo '<tr class="subtotal"><td colspan="6" class="num">Total do grupo</td><td class="num">' . $moeda($totalGrupo) . '</td></tr>';
+        echo '<tr class="subtotal"><td colspan="7" class="num">Total do grupo</td><td class="num">' . $moeda($totalGrupo) . '</td></tr>';
     };
     foreach ($itens as $r):
         $valor = (float) ($r->total ?? ((float) $r->quantidade * (float) $r->custo));
@@ -146,7 +147,7 @@ $termo = function (string $titulo, string $verbo, bool $primeiro) use ($folhas, 
                 $grupoAtual = $grupo;
                 $subgrupoAtual = $subgrupo;
                 ?>
-                <tr class="grupo"><td colspan="7">Grupo: <?= esc($nome($grupo, $r->grupo_nome ?? '')) ?> &nbsp;&nbsp; Subgrupo: <?= esc($nome($subgrupo, $r->subgrupo_nome ?? '')) ?></td></tr>
+                <tr class="grupo"><td colspan="8">Grupo: <?= esc($nome($grupo, $r->grupo_nome ?? '')) ?> &nbsp;&nbsp; Subgrupo: <?= esc($nome($subgrupo, $r->subgrupo_nome ?? '')) ?></td></tr>
             <?php
             endif;
             $totalGrupo += $valor;
@@ -157,6 +158,7 @@ $termo = function (string $titulo, string $verbo, bool $primeiro) use ($folhas, 
             <td><?= esc((string) $r->produto) ?></td>
             <td><?= esc($texto($r->descricao ?? '')) ?></td>
             <td><?= esc($texto($r->ncm ?? '')) ?></td>
+            <td><?= esc($texto($r->origem ?? '')) ?></td>
             <td><?= esc($texto($r->unidade ?? '')) ?></td>
             <td class="num"><?= $quantidade($r->quantidade) ?></td>
             <td class="num"><?= $custo($r->custo ?? 0) ?></td>
@@ -170,9 +172,9 @@ $termo = function (string $titulo, string $verbo, bool $primeiro) use ($folhas, 
     }
     ?>
     <?php if (!$itens): ?>
-        <tr><td colspan="7" style="text-align:center; padding:12px;">Nenhum item no inventário com as opções escolhidas.</td></tr>
+        <tr><td colspan="8" style="text-align:center; padding:12px;">Nenhum item no inventário com as opções escolhidas.</td></tr>
     <?php endif ?>
-        <tr class="total"><td colspan="6" class="num">Total geral</td><td class="num"><?= $moeda($totalGeral) ?></td></tr>
+        <tr class="total"><td colspan="7" class="num">Total geral</td><td class="num"><?= $moeda($totalGeral) ?></td></tr>
     </tbody>
 </table>
 
