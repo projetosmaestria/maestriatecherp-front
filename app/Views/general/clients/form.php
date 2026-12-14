@@ -180,6 +180,7 @@ include __DIR__ . '/form_dados_adicionais.php';
                         <?= $lista('ativ_empr', 'Tipo de empresa', ['U' => 'Outro', 'D' => 'Distribuidora', 'I' => 'Indústria', 'R' => 'Revendedora', 'P' => 'Prestadora de serviços', 'O' => 'O.N.G.', 'M' => 'Órgão público municipal', 'E' => 'Órgão público estadual', 'F' => 'Órgão público federal'], 'col-12 col-md-6 col-xl-3') ?>
                         <?= $lista('atac_varejo', 'Atacado/varejo', ['V' => 'Varejo', 'A' => 'Atacado'], 'col-6 col-md-3 col-xl-2') ?>
                         <?= $lista('regime_tribut', 'Regime tributário', ['N' => 'Normal', 'S' => 'Simples Nacional', 'SE' => 'Simples Nacional (excesso de sublimite)'], 'col-6 col-md-5 col-xl-3') ?>
+                        <?= $adicionais['simples'] ?>
                         <?= $entrada('data_nasc', '<span class="rotulo-pj">Data de fundação</span><span class="rotulo-pf d-none">Data de nascimento</span>', 'col-6 col-md-4 col-xl-2', '', '', 'date') ?>
                         <?= $entrada('cmc', 'Inscrição municipal', 'col-6 col-md-4 col-xl-3', 'maxlength="15"') ?>
                         <?= $entrada('suframa', 'Inscrição SUFRAMA', 'col-6 col-md-4 col-xl-2', 'maxlength="9"') ?>

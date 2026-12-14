@@ -1267,6 +1267,7 @@
 				"\App\Controllers\Purchase\Purchase_requests",
 				"\App\Controllers\Purchase\Conemb_import",
 				"\App\Controllers\Purchase\Doccob_import",
+				"\App\Controllers\Purchase\Notfis",
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -1327,6 +1328,13 @@
 						<a <?= bloqueio_permissao('491.01') ?> href="<?= base_url('purchase/doccob_import') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Doccob_import") ? 'active' : '' ?>">
 							<i class="fas fa-file-invoice nav-icon"></i>
 							<p>Importar arquivo DOCCOB</p>
+						</a>
+					</li>
+					<?php // No desktop: Compras > Arquivos Transportadora > Arquivo NOTFIS (694) ?>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('694.01') ?> href="<?= base_url('purchase/notfis') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Notfis") ? 'active' : '' ?>">
+							<i class="fas fa-file-export nav-icon"></i>
+							<p>Gerar arquivo NOTFIS</p>
 						</a>
 					</li>
 				</ul>

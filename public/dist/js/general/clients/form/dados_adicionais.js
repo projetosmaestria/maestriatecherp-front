@@ -96,6 +96,8 @@ export function iniciarDadosAdicionais({ modo, opcoes }) {
     opcoesSelect("evento_crm_id", opcoesAd.eventos, "Nenhum");
     // E-commerce só com integração de loja virtual ligada numa empresa liberada
     $("#card_secao_ecommerce").toggleClass("d-none", !opcoesAd.integracao_loja);
+    // Opção do Simples para IBS/CBS: some sem o script da reforma tributária na base
+    $(".grupo-opcao-simples-ibscbs").toggleClass("d-none", !opcoesAd.tem_opcao_simples_ibscbs);
     if (modo === "create") {
         // Recadastro: no cadastro novo é a data de hoje (gravada pela API); plano financeiro só depois de gravar
         $("#data_recad").prop("disabled", true);
@@ -120,10 +122,18 @@ export function iniciarDadosAdicionais({ modo, opcoes }) {
         const nome = $(this).data("campo");
         if (BUSCAS[nome] && !$(this).prop("disabled")) BUSCAS[nome]();
     });
+    $("#regime_tribut").on("change", atualizarOpcaoSimples);
+    atualizarOpcaoSimples();
     $("#cpf_conjuge").on("input", function () {
         const d = somenteDigitos($(this).val()).slice(0, 11);
         $(this).val(d.replace(/^(\d{3})(\d)/, "$1.$2").replace(/^(\d{3})\.(\d{3})(\d)/, "$1.$2.$3").replace(/\.(\d{3})(\d{1,2})$/, ".$1-$2"));
     });
+}
+
+/** A opção do Simples para IBS/CBS só se aplica ao regime Simples (S ou SE), como no desktop. */
+function atualizarOpcaoSimples() {
+    if (modoAtual === "view") return;
+    $("#opcao_simples_ibscbs").prop("disabled", !["S", "SE"].includes($("#regime_tribut").val()));
 }
 
 export function preencherDadosAdicionais(c) {
@@ -157,6 +167,7 @@ export function preencherDadosAdicionais(c) {
     info("#info_ult_catalogo", sc.bloqueado_catalogo, sc.data_ult_catalogo, "479.08");
     $("#info_cod_site").text(sc.cod_site || "—");
     $("#info_id_saxweb").text(sc.id_saxweb || "—");
+    atualizarOpcaoSimples();
 }
 
 /** Campos que seguem no corpo: produção só com a seção na tela, e-commerce só com a integração, pessoais só de pessoa física. */
@@ -164,6 +175,7 @@ function enviar(campo) {
     if (!$(`#${campo}`).length) return false;
     const grupo = grupoDe(campo);
     if (grupo === "ecommerce" && !(opcoesAd && opcoesAd.integracao_loja)) return false;
+    if (campo === "opcao_simples_ibscbs" && !(opcoesAd && opcoesAd.tem_opcao_simples_ibscbs)) return false;
     if (!pessoaFisica() && PESSOAIS().includes(campo)) return false;
     if (campo === "data_recad" && modoAtual === "create") return false;
     if (campo === "lig_id_plano_financeiro" && modoAtual === "create") return false;

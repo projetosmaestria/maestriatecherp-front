@@ -114,6 +114,18 @@ $atividades = [
                                 </select>
                             </div>
                         </div>
+                        <!-- Reforma tributária: some sem o script na base (GET /fornecedor/parametros); só vale com regime Simples -->
+                        <div class="col-12 col-md-6 col-xl-4 d-none" id="grupo_opcao_simples_ibscbs">
+                            <div class="form-group">
+                                <label for="opcao_simples_ibscbs">Simples: IBS/CBS</label>
+                                <select id="opcao_simples_ibscbs" name="opcao_simples_ibscbs" class="form-control" <?= $bloqueio ?>>
+                                    <option value="T">No DAS (tradicional)</option>
+                                    <option value="H">Fora do DAS (híbrido)</option>
+                                    <option value="M">MEI</option>
+                                </select>
+                                <div class="ajuda">Como o fornecedor do Simples recolhe o IBS/CBS.</div>
+                            </div>
+                        </div>
                         <div class="col-12 col-md-6 col-xl-4">
                             <div class="form-group">
                                 <label for="suframa">Suframa</label>
