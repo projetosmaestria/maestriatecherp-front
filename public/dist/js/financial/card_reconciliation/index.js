@@ -1,6 +1,7 @@
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { IDIOMA_DATATABLE } from "../../helpers/datatable_idioma.js";
 import { abrirBusca } from "../../helpers/modal_busca.js";
+import { configBuscaPlanoFinanceiro, textoPlanoFinanceiro, configBuscaCentroCusto, textoCentroCusto } from "../../helpers/buscas/financeiro.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
 
 /*
@@ -406,10 +407,25 @@ function configuracaoConta(c) {
         return `<div class="alert alert-warning small text-left py-2 mb-0"><i class="fas fa-exclamation-triangle mr-1"></i>A conta ${c.id} está sem ${escapar(falta)} da taxa da Conciliadora, que a despesa usa. <a href="${base()}/financial/movement_accounts/edit/${c.id}#conciliadora" target="_blank">Configurar a conta ${c.id}</a> e depois escolha-a de novo.</div>`;
     }
     const linha = (rotulo, valor, codigo) => `<div class="d-flex justify-content-between border-bottom py-1" style="gap:.5rem"><span class="text-muted">${rotulo}</span><span class="text-right" style="overflow-wrap:anywhere">${escapar(valor || "—")}${codigo ? ` <small class="text-muted">(${codigo})</small>` : ""}</span></div>`;
-    return `<div class="small text-left">${linha("Fornecedor", c.fornecedor, c.fornecedor_id)}${linha("Plano financeiro", c.plano, c.plano_id)}${linha("Centro de custo", c.centro_id ? c.centro : "sem centro", c.centro_id)}${linha("Tipo de pagamento", c.tipo_pagamento, c.tipo_pagamento_id)}</div>`;
+    return `<div class="small text-left">${linha("Fornecedor", c.fornecedor, c.fornecedor_id)}${linha("Tipo de pagamento", c.tipo_pagamento, c.tipo_pagamento_id)}</div>`;
 }
 
-/** Janela de lançamento: quantidade, total, conta de cartão (com a configuração da taxa) e confirmação. */
+/** Campo de busca (texto só leitura + lupa) do plano financeiro e do centro de custo da janela de lançamento. */
+const campoBusca = (id, rotulo, ajuda) => `
+    <div class="form-group mb-2">
+        <label for="${id}" class="mb-1">${rotulo}</label>
+        <div class="input-group">
+            <input type="text" id="${id}" class="form-control" readonly style="cursor:pointer;background:#fff">
+            <div class="input-group-append"><button type="button" class="btn btn-outline-secondary" data-busca="${id}" aria-label="Buscar ${rotulo.toLowerCase()}"><i class="fas fa-search"></i></button></div>
+        </div>
+        <small class="ajuda">${ajuda}</small>
+    </div>`;
+
+/**
+ * Janela de lançamento: quantidade, total, conta de cartão (com a configuração da taxa), plano financeiro e centro de
+ * custo (vêm os da taxa da conta e podem ser trocados só neste lançamento) e confirmação.
+ * Modal Bootstrap (não Swal) para o modal de busca do plano e do centro abrir por cima dele.
+ */
 async function lancarAjustes(lista) {
     const aptos = (lista || selecionados()).filter(podeLancarAjuste);
     if (!aptos.length || semPermissaoLancar()) return;
@@ -422,39 +438,94 @@ async function lancarAjustes(lista) {
     }
     const total = aptos.reduce((t, i) => t + Math.abs(Number(i.valor_bruto) || 0), 0);
     const porId = new Map(contas.map((c) => [String(c.id), c]));
-    const ok = await Swal.fire({
-        icon: "question",
-        title: `Lançar ${aptos.length} ajuste(s) como despesa?`,
-        html: `<p class="text-left small mb-2">Cada ajuste vira uma conta a pagar já baixada e conciliada na conta de cartão, pelo valor do ajuste e na data do pagamento, com o fornecedor, o plano, o centro e o tipo de pagamento da taxa da conta — como a taxa na conciliação. O estorno do lote (em "Conciliações feitas") desfaz.</p>
-            <table class="table table-sm small mb-2"><tbody>
-                <tr><th class="text-left">Ajustes</th><td class="text-right">${aptos.length}</td></tr>
-                <tr><th class="text-left">Total das despesas</th><td class="text-right"><b>${reais(total)}</b></td></tr>
-            </tbody></table>
-            <div class="form-group text-left mb-2">
-                <label for="conc_conta_ajuste" class="small mb-1">Conta de cartão</label>
-                <select id="conc_conta_ajuste" class="form-control">${contas.map((c) => `<option value="${c.id}">${c.id} - ${escapar(c.nome)}${c.taxa_configurada ? "" : " (sem a taxa configurada)"}</option>`).join("")}</select>
+    if (Swal.isVisible()) Swal.close(); // aberto pelo detalhe do pagamento
+
+    $("#modal-lancar-ajustes").remove();
+    $("body").append(`
+        <div class="modal fade" id="modal-lancar-ajustes" tabindex="-1" role="dialog" aria-labelledby="titulo_lancar_ajustes" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-scrollable" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="titulo_lancar_ajustes">Lançar ${aptos.length} ajuste(s) como despesa</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Fechar"><span aria-hidden="true">&times;</span></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="small mb-2">Cada ajuste vira uma conta a pagar já baixada e conciliada na conta de cartão, pelo valor do ajuste e na data do pagamento, com o fornecedor e o tipo de pagamento da taxa da conta — como a taxa na conciliação. O plano financeiro e o centro de custo vêm os da conta e podem ser trocados só neste lançamento. O estorno do lote (em "Conciliações feitas") desfaz.</p>
+                        <table class="table table-sm small mb-2"><tbody>
+                            <tr><th>Ajustes</th><td class="text-right">${aptos.length}</td></tr>
+                            <tr><th>Total das despesas</th><td class="text-right"><b>${reais(total)}</b></td></tr>
+                        </tbody></table>
+                        <div class="form-group mb-2">
+                            <label for="conc_conta_ajuste" class="mb-1">Conta de cartão</label>
+                            <select id="conc_conta_ajuste" class="form-control">${contas.map((c) => `<option value="${c.id}">${c.id} - ${escapar(c.nome)}${c.taxa_configurada ? "" : " (sem a taxa configurada)"}</option>`).join("")}</select>
+                        </div>
+                        <div id="conc_conta_config" class="mb-2"></div>
+                        <div id="conc_escolhas">
+                            ${campoBusca("conc_plano_ajuste", "Plano financeiro", "Vem o plano da taxa da conta. Troque se estas despesas forem de outro plano.")}
+                            ${campoBusca("conc_centro_ajuste", "Centro de custo", "Vem o centro da taxa da conta. Pode ficar sem centro.")}
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light border" data-dismiss="modal">Voltar</button>
+                        <button type="button" class="btn btn-primary" id="conc_confirmar_ajustes"><i class="fas fa-file-invoice-dollar mr-1"></i>Lançar despesa</button>
+                    </div>
+                </div>
             </div>
-            <div id="conc_conta_config"></div>`,
-        showCancelButton: true,
-        confirmButtonText: "Lançar despesa",
-        cancelButtonText: "Voltar",
-        confirmButtonColor: "#375265",
-        width: 600,
-        didOpen: (janela) => {
-            const mostrar = () => {
-                const c = porId.get(String($("#conc_conta_ajuste", janela).val()));
-                $("#conc_conta_config", janela).html(configuracaoConta(c));
-                Swal.getConfirmButton().disabled = !(c && c.taxa_configurada);
-            };
-            if (rc.dados.padrao) $("#conc_conta_ajuste", janela).val(String(rc.dados.padrao));
-            $("#conc_conta_ajuste", janela).on("change", mostrar);
-            mostrar();
-        },
-        preConfirm: () => Number($("#conc_conta_ajuste").val()) || 0,
+        </div>`);
+    const $m = $("#modal-lancar-ajustes");
+    const escolha = { plano: null, centro: null }; // { codigo, texto } escolhidos; null = o da conta
+    const contaAtual = () => porId.get(String($("#conc_conta_ajuste").val()));
+    const mostrar = () => {
+        const c = contaAtual();
+        $("#conc_conta_config").html(configuracaoConta(c));
+        const ok = !!(c && c.taxa_configurada);
+        $("#conc_escolhas").toggle(ok);
+        $("#conc_confirmar_ajustes").prop("disabled", !ok);
+        if (!c) return;
+        const plano = escolha.plano || (c.plano_id ? { codigo: c.plano_id, texto: `${c.plano_id} - ${c.plano}` } : null);
+        const centro = escolha.centro || (c.centro_id ? { codigo: c.centro_id, texto: `${c.centro_id} - ${c.centro}` } : { codigo: 0, texto: "" });
+        $("#conc_plano_ajuste").val(plano ? plano.texto : "").data("codigo", plano ? plano.codigo : 0);
+        $("#conc_centro_ajuste").val(centro.texto).data("codigo", centro.codigo).attr("placeholder", "Sem centro de custo");
+    };
+    const buscar = (campo) => {
+        if (campo === "conc_plano_ajuste") {
+            abrirBusca({
+                ...configBuscaPlanoFinanceiro({ titulo: "Plano financeiro das despesas", params: { tipo: "O" } }),
+                aoSelecionar: (r) => { escolha.plano = { codigo: Number(r.codigo), texto: textoPlanoFinanceiro(r) }; mostrar(); },
+            });
+        } else {
+            abrirBusca({
+                ...configBuscaCentroCusto({ titulo: "Centro de custo das despesas" }),
+                aoSelecionar: (r) => { escolha.centro = { codigo: Number(r.codigo), texto: textoCentroCusto(r) }; mostrar(); },
+                aoLimpar: () => { escolha.centro = { codigo: 0, texto: "" }; mostrar(); },
+                temValor: () => Number($("#conc_centro_ajuste").data("codigo")) > 0,
+            });
+        }
+    };
+    if (rc.dados.padrao) $("#conc_conta_ajuste").val(String(rc.dados.padrao));
+    $("#conc_conta_ajuste").on("change", () => { escolha.plano = null; escolha.centro = null; mostrar(); });
+    $m.on("click", "[data-busca]", function () { buscar($(this).data("busca")); });
+    $m.on("click", "#conc_plano_ajuste, #conc_centro_ajuste", function () { buscar(this.id); });
+    mostrar();
+
+    const valor = await new Promise((resolver) => {
+        let escolhido = null;
+        $("#conc_confirmar_ajustes").on("click", () => {
+            const plano = Number($("#conc_plano_ajuste").data("codigo")) || 0;
+            if (!plano) {
+                $("#conc_plano_ajuste").addClass("is-invalid");
+                return Swal.fire({ icon: "warning", title: "Escolha o plano financeiro", text: "Informe o plano financeiro das despesas.", confirmButtonColor: "#758da6" });
+            }
+            escolhido = { conta: Number($("#conc_conta_ajuste").val()) || 0, plano, centro: Number($("#conc_centro_ajuste").data("codigo")) || 0 };
+            $m.modal("hide");
+        });
+        $m.on("hidden.bs.modal", () => { $m.remove(); resolver(escolhido); });
+        $m.modal("show");
     });
-    if (!ok.isConfirmed || !ok.value) return;
+    if (!valor || !valor.conta) return;
     const r = await api_requisicao("POST", "/conciliacao_cartao/ajustes/lancar", {
-        empresa: previa.empresa, data_inicial: previa.data_inicial, data_final: previa.data_final, ids: aptos.map((i) => i.id), conta: ok.value,
+        empresa: previa.empresa, data_inicial: previa.data_inicial, data_final: previa.data_final, ids: aptos.map((i) => i.id),
+        conta: valor.conta, plano: valor.plano, centro: valor.centro,
     });
     if (!r.ok) {
         if (r.status === 409 || r.status === 422) {
