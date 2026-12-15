@@ -1569,6 +1569,12 @@ if (!function_exists('permissoes_grupos')) {
                     '03' => ['exportar e imprimir os relatórios do corretor de estoque', 'Relatório'],
                 ],
             ],
+            '052' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; Movimentação interna &gt; 052 - Relatório',
+                'funcoes' => [
+                    '01' => ['emitir o relatório de transferências e requisições', 'Acessar'],
+                ],
+            ],
             // 053 vale para as requisições e as transferências; Copiar usa o Novo (02) e Estornar o Cancelar (05)
             '053' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; Movimentação interna &gt; 053 - Requisições e Transferências',
@@ -1602,7 +1608,7 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; 051 - Produtos nos setores',
                 'funcoes' => [
                     '01' => ['consultar a movimentação e a evolução do estoque', 'Consultar'],
-                    '02' => ['exportar a movimentação e a evolução do estoque e emitir o relatório de produtos nos setores', 'Relatórios'],
+                    '02' => ['exportar a movimentação e a evolução do estoque e emitir os relatórios de produtos nos setores e do comparativo de estoque entre setores', 'Relatórios'],
                     '03' => ['consultar os lotes e séries', 'Distribuição do estoque deste produto nas(os) Séries/Lotes'],
                 ],
             ],
