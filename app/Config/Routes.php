@@ -1146,6 +1146,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('stock_requisitions/abrir/(:num)', 'Stock_requisitions::abrir/$1');
         $routes->get('stock_requisitions/imprimir', 'Stock_requisitions::imprimir');
         $routes->get('stock_requisitions/exportar/(:alpha)', 'Stock_requisitions::exportar/$1');
+        // Compras e Estoque > Relatório de transferências (desktop RelMvtoInterno, permissão 052.01)
+        $routes->get('transfer_report', 'Transfer_report::index');
+        $routes->get('transfer_report/exportar/(:alpha)', 'Transfer_report::exportar/$1');
 
         $routes->get('addressing', 'Addressing::index');
         $routes->get('addressing/create', 'Addressing::create');

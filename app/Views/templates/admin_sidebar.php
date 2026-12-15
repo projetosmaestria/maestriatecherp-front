@@ -1351,6 +1351,7 @@
 				"\App\Controllers\Purchase\Stock_corrector",
 				"\App\Controllers\Purchase\Stock_transfers",
 				"\App\Controllers\Purchase\Stock_requisitions",
+				"\App\Controllers\Purchase\Transfer_report",
 				"\App\Controllers\Purchase\Lot_series",
 				"\App\Controllers\Purchase\Lot_corrector",
 				"\App\Controllers\Purchase\Addressing",
@@ -1440,6 +1441,12 @@
 						<a <?= bloqueio_permissao('053.01') ?> href="<?= base_url('purchase/stock_requisitions') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Stock_requisitions") ? 'active' : '' ?>">
 							<i class="fas fa-dolly nav-icon"></i>
 							<p>Requisições</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('052.01') ?> href="<?= base_url('purchase/transfer_report') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Transfer_report") ? 'active' : '' ?>">
+							<i class="fas fa-file-alt nav-icon"></i>
+							<p>Relatório de transferências</p>
 						</a>
 					</li>
 					<li class="nav-item">

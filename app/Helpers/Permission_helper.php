@@ -1569,6 +1569,12 @@ if (!function_exists('permissoes_grupos')) {
                     '03' => ['exportar e imprimir os relatórios do corretor de estoque', 'Relatório'],
                 ],
             ],
+            '052' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; Movimentação interna &gt; 052 - Relatório',
+                'funcoes' => [
+                    '01' => ['emitir o relatório de transferências e requisições', 'Acessar'],
+                ],
+            ],
             // 053 vale para as requisições e as transferências; Copiar usa o Novo (02) e Estornar o Cancelar (05)
             '053' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; Movimentação interna &gt; 053 - Requisições e Transferências',
