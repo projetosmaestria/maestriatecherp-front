@@ -6,10 +6,12 @@ $leitura = $method == 'view';
 $novo = $method == 'create';
 $titulo = ['create' => 'Novo retrabalho', 'edit' => 'Alterar retrabalho', 'view' => 'Retrabalho'][$method] ?? 'Retrabalho';
 $avisos = [
-    'novo' => '1048.02', 'alterar' => '1048.03', 'excluir' => '1048.04', 'relatorios' => '1048.05', 'gerar_op' => '1048.06',
+    'novo' => '1048.02', 'alterar' => '1048.03', 'excluir' => '1048.04', 'relatorios' => '1048.05', 'gerar_op' => '1048.06', 'situacao' => '1048.08',
     'ver_op' => '424.01', 'ver_pedido' => '019.01',
 ];
 $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => bloqueio_permissao($codigo, 'data-aviso-' . $acao), array_keys($avisos), $avisos)));
+// Sem 1048.08 a situação fica visível, mas travada (o retrabalho novo nasce Aberto; a API confere de novo)
+$mudaSituacao = has_permission('1048.08');
 ?>
 
 <style>
@@ -100,11 +102,17 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
                         <div class="col-12 col-lg-5">
                             <div class="form-group">
                                 <label for="situacao" class="obrigatorio">Situação</label>
-                                <select id="situacao" class="form-control" data-segmentos>
+                                <select id="situacao" class="form-control" data-segmentos<?= $mudaSituacao ? '' : ' disabled data-sem-situacao' ?>>
                                     <?php foreach ($situacoes as $valor => $nome): ?>
                                         <option value="<?= $valor ?>" data-rotulo="<?= esc(['A' => 'Aberto', 'P' => 'Produção', 'E' => 'Enviado', 'R' => 'Resolvido'][$valor]) ?>"><?= esc($nome) ?></option>
                                     <?php endforeach ?>
                                 </select>
+                                <?php if (!$mudaSituacao && !$leitura): ?>
+                                    <small class="ajuda d-block mt-1">
+                                        <i class="fas fa-lock mr-1"></i><?= $novo ? 'O retrabalho é registrado como Aberto.' : 'A situação não pode ser mudada por você.' ?>
+                                        Para mudar a situação, peça a liberação de <b>Aba PPCP &gt; Producao &gt; 1048 - Retrabalhos &gt; Alterar situação (1048.08)</b>.
+                                    </small>
+                                <?php endif ?>
                             </div>
                         </div>
                     </div>

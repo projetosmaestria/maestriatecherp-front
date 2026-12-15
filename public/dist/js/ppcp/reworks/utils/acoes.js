@@ -3,7 +3,7 @@ import { itensMenu, escapar, base, moeda, qtd, janela, consultar, falhou, tabela
 import { SITUACOES } from "./comum.js";
 
 /*
- * Menu "Mais ações" dos retrabalhos (linha da grid, rodapé da prévia e tela do registro): ver/alterar, mudar a situação,
+ * Menu "Mais ações" dos retrabalhos (linha da grid, rodapé da prévia e tela do registro): ver/alterar, mudar a situação (1048.08),
  * ver os custos, gerar a OP de retrabalho (1048.06), abrir a OP de retrabalho e a OP original (424.01), abrir o pedido
  * (019.01), os retrabalhos do mesmo pedido e excluir. Sem a permissão (data-aviso-<ação> na .tela) o item aparece e o
  * clique mostra o aviso; a API confere de novo.
@@ -17,7 +17,7 @@ export function menuAcoes(r) {
         ["Retrabalho", [
             ["ver", "fa-eye", "Ver retrabalho"],
             ["alterar", "fa-pen", "Alterar"],
-            ...outras.map((s) => [`situacao_${s}`, s === "R" ? "fa-check-circle" : "fa-exchange-alt", `Marcar como ${SITUACOES[s].toLowerCase()}`, { permissao: "alterar" }]),
+            ...outras.map((s) => [`situacao_${s}`, s === "R" ? "fa-check-circle" : "fa-exchange-alt", `Marcar como ${SITUACOES[s].toLowerCase()}`, { permissao: "situacao" }]),
         ]],
         ["Custos e produção", [
             ["custos", "fa-coins", "Ver os custos"],

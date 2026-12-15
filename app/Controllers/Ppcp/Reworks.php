@@ -15,7 +15,8 @@ use PhpOffice\PhpSpreadsheet\Shared\Date as DataExcel;
  * Os dados e as regras ficam na API /retrabalho e /retrabalho_classificacao. Vale para todas as empresas.
  *
  * Permissões (Aba PPCP > Producao > 1048 - Retrabalhos): .01 Consultar, .02 Novo, .03 Alterar, .04 Excluir,
- * .05 Relatórios (exportação e análise), .06 Gerar OP de retrabalho, .07 Importar planilha.
+ * .05 Relatórios (exportação e análise), .06 Gerar OP de retrabalho, .07 Importar planilha, .08 Alterar situação
+ * (sem ela o retrabalho novo fica Aberto e a situação não muda; a API confere).
  */
 class Reworks extends BaseController
 {

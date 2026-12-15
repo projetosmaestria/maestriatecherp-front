@@ -636,11 +636,12 @@ if (!function_exists('permissoes_grupos')) {
                 'funcoes' => [
                     '01' => ['consultar os retrabalhos', 'Consultar'],
                     '02' => ['registrar retrabalhos e cadastrar classificações', 'Novo'],
-                    '03' => ['alterar retrabalhos, a situação, as fotos e as classificações', 'Alterar'],
+                    '03' => ['alterar retrabalhos, as fotos e as classificações', 'Alterar'],
                     '04' => ['excluir retrabalhos e classificações', 'Excluir'],
                     '05' => ['exportar os retrabalhos e abrir a análise', 'Relatórios'],
                     '06' => ['gerar a OP de retrabalho', 'Gerar OP de retrabalho'],
                     '07' => ['importar a planilha de retrabalhos', 'Importar planilha'],
+                    '08' => ['alterar a situação dos retrabalhos', 'Alterar situação'],
                 ],
             ],
             '087' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Legislações &gt; Federais &gt; 087 - Classificações fiscais', 'objeto' => 'classificações fiscais'],

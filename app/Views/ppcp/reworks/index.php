@@ -4,7 +4,7 @@
 <?php
 // Ações da grid, da prévia e do "Mais ações": sem a permissão o item aparece e o clique mostra o aviso (a API confere de novo)
 $avisos = [
-    'novo' => '1048.02', 'alterar' => '1048.03', 'excluir' => '1048.04', 'relatorios' => '1048.05', 'gerar_op' => '1048.06', 'importar' => '1048.07',
+    'novo' => '1048.02', 'alterar' => '1048.03', 'excluir' => '1048.04', 'relatorios' => '1048.05', 'gerar_op' => '1048.06', 'importar' => '1048.07', 'situacao' => '1048.08',
     'ver_op' => '424.01', 'ver_pedido' => '019.01',
 ];
 $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => bloqueio_permissao($codigo, 'data-aviso-' . $acao), array_keys($avisos), $avisos)));
@@ -135,7 +135,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
                             <i class="fas fa-columns mr-1"></i> Colunas
                         </button>
                         <div class="btn-group d-none" id="grupoSituacaoLote">
-                            <button type="button" class="btn btn-outline-primary dropdown-toggle" data-toggle="dropdown" aria-expanded="false" id="btnSituacaoLote" <?= bloqueio_permissao('1048.03') ?>>
+                            <button type="button" class="btn btn-outline-primary dropdown-toggle" data-toggle="dropdown" aria-expanded="false" id="btnSituacaoLote" <?= bloqueio_permissao('1048.08') ?>>
                                 <i class="fas fa-exchange-alt mr-1"></i> <span>Situação</span>
                             </button>
                             <div class="dropdown-menu dropdown-menu-right">
