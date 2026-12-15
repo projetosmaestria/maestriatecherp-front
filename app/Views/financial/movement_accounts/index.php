@@ -11,6 +11,12 @@
             </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-cadastro-de-contas-movimento', 'o cadastro de contas movimento') ?>
+                <?php if (!empty($restrito)) { ?>
+                    <!-- Só o acesso restrito: desliga na TecnoSpeed os cadastros repetidos da mesma conta bancária -->
+                    <button type="button" class="btn btn-outline-warning" id="btnOpenFinanceRepetidos" title="Acesso restrito: confere e desliga na TecnoSpeed os cadastros repetidos das contas com Open Finance">
+                        <i class="fas fa-broom mr-1"></i> Limpar repetidos do Open Finance
+                    </button>
+                <?php } ?>
                 <button type="button" class="btn btn-outline-danger tn-remover" <?= $pode_excluir ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao('122.04') ?>>
                     <i class="fas fa-trash-alt mr-1"></i> Remover selecionadas
                 </button>

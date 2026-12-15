@@ -100,6 +100,8 @@ class Movement_accounts extends BaseController
         ];
         $this->context['scripts_m'] = ['/dist/js/financial/movement_accounts/index.js'];
         $this->context['pode_excluir'] = has_permission(self::PERMISSAO_EXCLUIR);
+        // Limpeza dos cadastros repetidos no Open Finance: só o acesso restrito (a API confere de novo)
+        $this->context['restrito'] = !empty(acesso_usuario()['restrito']);
         return view('financial/movement_accounts/index', $this->context);
     }
 
