@@ -1268,6 +1268,7 @@
 				"\App\Controllers\Purchase\Conemb_import",
 				"\App\Controllers\Purchase\Doccob_import",
 				"\App\Controllers\Purchase\Notfis",
+				"\App\Controllers\Purchase\Freight_crossing",
 			]);
 			?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
@@ -1335,6 +1336,13 @@
 						<a <?= bloqueio_permissao('694.01') ?> href="<?= base_url('purchase/notfis') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Notfis") ? 'active' : '' ?>">
 							<i class="fas fa-file-export nav-icon"></i>
 							<p>Gerar arquivo NOTFIS</p>
+						</a>
+					</li>
+					<?php // No desktop: Compras > Arquivos Transportadora > Relatório Cruzamento de Frete (sem permissão lá; aqui 486.04, Relatórios do Arquivo OCORREN) ?>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('486.04') ?> href="<?= base_url('purchase/freight_crossing') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Freight_crossing") ? 'active' : '' ?>">
+							<i class="fas fa-balance-scale-right nav-icon"></i>
+							<p>Cruzamento de frete</p>
 						</a>
 					</li>
 				</ul>
