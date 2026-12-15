@@ -19,12 +19,16 @@ $atributosAvisos = implode(' ', array_filter([
     .pc-indicadores .indicador-valor.concluido { color: #1e7e34; }
     .pc-indicadores .indicador-valor.aguardando { color: #a06a00; }
     .pc-indicadores .indicador-valor.pendente { color: #b42318; }
-    .pc-barra { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: .75rem; }
+    .pc-indicadores .indicador { padding: .9rem 1.15rem; }
+    /* O .tn-card-grid tira a margem lateral do cartão (feita para o DataTables, que tem a dele): aqui a lista é
+       montada à mão, então a barra, os pedidos e a paginação levam a margem, como o DataTables nas outras telas */
+    .tn-card-grid .pc-barra, .tn-card-grid #lista_pedidos, .tn-card-grid .pc-paginacao { padding-left: 16px; padding-right: 16px; }
+    .pc-barra { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: .75rem; padding-top: .75rem; }
     .pc-barra .pc-ordem { margin-left: auto; display: flex; align-items: center; gap: .5rem; }
     .pc-barra .pc-ordem label { margin: 0; white-space: nowrap; }
     .pc-pedido { border: 1px solid #e5e7eb; border-radius: 12px; margin-bottom: .75rem; background: #fff; }
     .pc-pedido.atrasado { border-left: 4px solid #dc3545; }
-    .pc-cab { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .5rem .75rem; padding: .65rem .85rem; cursor: pointer; }
+    .pc-cab { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .5rem .75rem; padding: .75rem 1.1rem; cursor: pointer; }
     .pc-cab:hover { background: #f8fafc; border-radius: 12px; }
     .pc-cab .custom-control { margin-top: .15rem; }
     .pc-cab-principal { flex: 1 1 320px; min-width: 0; }
@@ -41,13 +45,16 @@ $atributosAvisos = implode(' ', array_filter([
     .pc-cab-acoes { display: flex; align-items: center; gap: .35rem; margin-left: auto; }
     .pc-cab-acoes .pc-seta { transition: transform .15s; }
     .pc-pedido.aberto .pc-seta { transform: rotate(180deg); }
-    .pc-itens { display: none; padding: 0 .85rem .75rem; overflow-x: auto; }
+    .pc-itens { display: none; padding: 0 1.1rem .85rem; overflow-x: auto; }
     .pc-pedido.aberto .pc-itens { display: block; }
     .pc-itens td.vencida { color: #b42318; font-weight: 600; }
     .pc-paginacao { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-top: .5rem; }
     @media (max-width: 1199.98px) { .pc-indicadores { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     @media (max-width: 575.98px) {
         .pc-indicadores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .pc-indicadores .indicador { padding: .75rem .9rem; }
+        .tn-card-grid .pc-barra, .tn-card-grid #lista_pedidos, .tn-card-grid .pc-paginacao { padding-left: 10px; padding-right: 10px; }
+        .pc-cab { padding: .65rem .8rem; }
         .pc-barra .pc-ordem { margin-left: 0; width: 100%; }
         .pc-barra .pc-ordem select { flex: 1; }
         .pc-cab-acoes { width: 100%; justify-content: flex-end; }

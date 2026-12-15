@@ -631,4 +631,67 @@ $(async function () {
     });
 
     verificarOpenFinance();
+
+    // Cadastros repetidos no Open Finance (só o acesso restrito: o botão só existe para ele e a API confere de novo).
+    // Primeiro confere (não altera nada) e mostra cada conta; o "Desligar" desliga na TecnoSpeed o extrato dos repetidos.
+    function tabelaRepetidos(r, depois) {
+        if (!r.contas.length) return "<p>Nenhum cadastro repetido encontrado nas contas com Open Finance.</p>";
+        const linhas = r.contas.map((c) => {
+            const itens = c.repetidos.map((x) => {
+                const situacao = depois
+                    ? (x.desligado ? '<span class="text-success">desligado</span>' : `<span class="text-muted">${escapar(x.motivo || "mantido")}</span>`)
+                    : (x.desligar ? '<span class="text-danger">será desligado</span>' : `<span class="text-muted">${escapar(x.motivo || "mantido")}</span>`);
+                return `<li><code>${escapar(x.mascara)}</code> · ${situacao}</li>`;
+            }).join("");
+            return `<div class="mb-2"><b>${escapar(c.nome)}</b> <span class="text-muted">(${escapar(c.descricao)} · em uso: <code>${escapar(c.em_uso)}</code>)</span><ul class="mb-0">${itens}</ul></div>`;
+        }).join("");
+        return `<div class="text-left small" style="max-height:55vh;overflow:auto">${linhas}</div>`;
+    }
+    function avisosRepetidos(r) {
+        const avisos = [];
+        if (r.falhas && r.falhas.length) avisos.push(`Não foi possível consultar: ${r.falhas.map((f) => escapar(f.erro)).join("; ")}`);
+        if (r.incompleto) avisos.push("Muitos cadastros: parte não foi conferida nesta vez. Rode de novo depois.");
+        return avisos.length ? `<p class="text-warning small text-left mt-2 mb-0">${avisos.join("<br>")}</p>` : "";
+    }
+
+    $("#btnOpenFinanceRepetidos").on("click", async function () {
+        Swal.fire({ title: "Conferindo na TecnoSpeed...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+        let r;
+        try {
+            r = await api_get("/contas_movimento/open_finance_repetidos");
+        } catch (erro) {
+            Swal.close();
+            avisarErroApi({ status: erro.status, mensagem: erro.response?.message || erro.message }, "Open Finance");
+            return;
+        }
+        if (r.simulado) {
+            Swal.fire({ icon: "info", title: "Open Finance simulado", text: "Esta instalação usa o Open Finance simulado: não há cadastros na TecnoSpeed." });
+            return;
+        }
+        const confirmar = await Swal.fire({
+            icon: r.total_desligar ? "warning" : "info",
+            title: "Cadastros repetidos no Open Finance",
+            html: tabelaRepetidos(r, false) + avisosRepetidos(r)
+                + (r.total_desligar ? `<p class="mt-2 mb-0">Desligar o extrato de <b>${r.total_desligar}</b> cadastro(s) repetido(s) na TecnoSpeed? O cadastro em uso de cada conta não é alterado.</p>` : ""),
+            width: 760,
+            showCancelButton: Boolean(r.total_desligar),
+            confirmButtonText: r.total_desligar ? "Desligar repetidos" : "Fechar",
+            cancelButtonText: "Cancelar",
+        });
+        if (!r.total_desligar || !confirmar.isConfirmed) return;
+
+        Swal.fire({ title: "Desligando na TecnoSpeed...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+        try {
+            const feito = await api_post("/contas_movimento/open_finance_repetidos/limpar", JSON.stringify({}));
+            Swal.fire({
+                icon: feito.desligados ? "success" : "info",
+                title: `${feito.desligados} cadastro(s) desligado(s)`,
+                html: tabelaRepetidos(feito, true) + avisosRepetidos(feito),
+                width: 760,
+            });
+        } catch (erro) {
+            Swal.close();
+            avisarErroApi({ status: erro.status, mensagem: erro.response?.message || erro.message }, "Open Finance");
+        }
+    });
 });

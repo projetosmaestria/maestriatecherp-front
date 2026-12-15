@@ -325,7 +325,7 @@ if (!function_exists('permissoes_grupos')) {
             '361' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 361 - Regras de liberação de venda', 'objeto' => 'exceções de bloqueio de vendas'],
             '362' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 362 - Parâmetros de bloqueio de vendas', 'objeto' => 'parâmetros de bloqueio de vendas'],
             '393' => ['caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; 393 - Metas de Vendas', 'objeto' => 'metas de vendas', 'funcoes' => ['06' => ['ver o dashboard de metas', 'Dashboard de Metas']]],
-            '009' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 009 - Cadastro', 'objeto' => 'produtos', 'funcoes' => ['09' => ['incluir ou remover fotos de produtos', 'Foto'], '10' => ['ver produtos inativos', 'Ver produtos inativos'], '11' => ['ver os custos dos produtos', 'Visualizar custos'], '17' => ['alterar preços, nível e desconto máximo de produtos', 'Acessar a guia Custos Preços'], '22' => ['alterar preços e promoções de produtos e ver os preços por cliente', 'Preços/promoções do produto'],
+            '009' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 009 - Cadastro', 'objeto' => 'produtos', 'funcoes' => ['05' => ['emitir o relatório de produtos', 'Relatórios'], '09' => ['incluir ou remover fotos de produtos', 'Foto'], '10' => ['ver produtos inativos', 'Ver produtos inativos'], '11' => ['ver os custos dos produtos', 'Visualizar custos'], '17' => ['alterar preços, nível e desconto máximo de produtos', 'Acessar a guia Custos Preços'], '22' => ['alterar preços e promoções de produtos e ver os preços por cliente', 'Preços/promoções do produto'],
                 '07' => ['ver os clientes que compraram o produto', 'Clientes que compraram este produto'], '12' => ['ver os fornecedores do produto', 'Fornecedores deste produto (baseado nas últimas compras)'],
                 '20' => ['ver as regras de ICMS do produto', 'Regras de tributação do ICMS aplicáveis a este produto'], '21' => ['duplicar produtos', 'Duplicar produto'], '43' => ['alterar itens na engenharia (estrutura) dos produtos', 'Altera Item na Engenharia'], '26' => ['ver o preço e o estoque do produto por unidade de medida', 'Preços/Estoque Atual do produto por Unidade de medida'], '44' => ['destacar produtos na listagem', 'Destacar Produto'], '08' => ['consultar a estrutura (composição) dos produtos', 'Subprodutos que compõe este produto'], '24' => ['alterar o custo médio pela composição', 'Alterar custo médio através da composição'],
                 '30' => ['ver as regras de IPI e II do produto', 'Regras de tributação do IPI e II aplicáveis a este produto'], '34' => ['ver a movimentação do produto', 'Movimentações'],
@@ -1569,6 +1569,12 @@ if (!function_exists('permissoes_grupos')) {
                     '03' => ['exportar e imprimir os relatórios do corretor de estoque', 'Relatório'],
                 ],
             ],
+            '052' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; Movimentação interna &gt; 052 - Relatório',
+                'funcoes' => [
+                    '01' => ['emitir o relatório de transferências e requisições', 'Acessar'],
+                ],
+            ],
             // 053 vale para as requisições e as transferências; Copiar usa o Novo (02) e Estornar o Cancelar (05)
             '053' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; Movimentação interna &gt; 053 - Requisições e Transferências',
@@ -1602,7 +1608,7 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; 051 - Produtos nos setores',
                 'funcoes' => [
                     '01' => ['consultar a movimentação e a evolução do estoque', 'Consultar'],
-                    '02' => ['exportar a movimentação e a evolução do estoque e emitir o relatório de produtos nos setores', 'Relatórios'],
+                    '02' => ['exportar a movimentação e a evolução do estoque e emitir os relatórios de produtos nos setores e do comparativo de estoque entre setores', 'Relatórios'],
                     '03' => ['consultar os lotes e séries', 'Distribuição do estoque deste produto nas(os) Séries/Lotes'],
                 ],
             ],

@@ -1096,6 +1096,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('stock_sheet/exportar/(:alpha)', 'Stock_sheet::exportar/$1');
         $routes->get('products_by_sector', 'Products_by_sector::index');
         $routes->get('products_by_sector/exportar/(:alpha)', 'Products_by_sector::exportar/$1');
+        $routes->get('sector_comparison', 'Sector_comparison::index');
+        $routes->get('sector_comparison/exportar/(:alpha)', 'Sector_comparison::exportar/$1');
+        $routes->get('products_report', 'Products_report::index');
+        $routes->get('products_report/exportar/(:alpha)', 'Products_report::exportar/$1');
         $routes->get('lot_series', 'Lot_series::index');
         $routes->get('lot_series/exportar/(:alpha)', 'Lot_series::exportar/$1');
         $routes->get('lot_corrector', 'Lot_corrector::index');
@@ -1149,6 +1153,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('stock_requisitions/abrir/(:num)', 'Stock_requisitions::abrir/$1');
         $routes->get('stock_requisitions/imprimir', 'Stock_requisitions::imprimir');
         $routes->get('stock_requisitions/exportar/(:alpha)', 'Stock_requisitions::exportar/$1');
+        // Compras e Estoque > Relatório de transferências (desktop RelMvtoInterno, permissão 052.01)
+        $routes->get('transfer_report', 'Transfer_report::index');
+        $routes->get('transfer_report/exportar/(:alpha)', 'Transfer_report::exportar/$1');
 
         $routes->get('addressing', 'Addressing::index');
         $routes->get('addressing/create', 'Addressing::create');

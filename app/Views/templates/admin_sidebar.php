@@ -1354,11 +1354,14 @@
 				"\App\Controllers\Purchase\Stock_movement",
 				"\App\Controllers\Purchase\Stock_sheet",
 				"\App\Controllers\Purchase\Products_by_sector",
+				"\App\Controllers\Purchase\Sector_comparison",
+				"\App\Controllers\Purchase\Products_report",
 				"\App\Controllers\Purchase\Stock_adjustments",
 				"\App\Controllers\Purchase\Mpt_adjustments",
 				"\App\Controllers\Purchase\Stock_corrector",
 				"\App\Controllers\Purchase\Stock_transfers",
 				"\App\Controllers\Purchase\Stock_requisitions",
+				"\App\Controllers\Purchase\Transfer_report",
 				"\App\Controllers\Purchase\Lot_series",
 				"\App\Controllers\Purchase\Lot_corrector",
 				"\App\Controllers\Purchase\Addressing",
@@ -1393,6 +1396,19 @@
 						<a <?= bloqueio_permissao('051.02') ?> href="<?= base_url('purchase/products_by_sector') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Products_by_sector") ? 'active' : '' ?>">
 							<i class="fas fa-layer-group nav-icon"></i>
 							<p>Produtos nos setores</p>
+						</a>
+					</li>
+					<?php // No desktop: Compras > Relatórios > Produtos e o botão Relatório do cadastro de produtos (009.05) ?>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('009.05') ?> href="<?= base_url('purchase/products_report') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Products_report") ? 'active' : '' ?>">
+							<i class="fas fa-clipboard-list nav-icon"></i>
+							<p>Relatório de produtos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('051.02') ?> href="<?= base_url('purchase/sector_comparison') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Sector_comparison") ? 'active' : '' ?>">
+							<i class="fas fa-exchange-alt nav-icon"></i>
+							<p>Comparativo entre setores</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -1448,6 +1464,12 @@
 						<a <?= bloqueio_permissao('053.01') ?> href="<?= base_url('purchase/stock_requisitions') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Stock_requisitions") ? 'active' : '' ?>">
 							<i class="fas fa-dolly nav-icon"></i>
 							<p>Requisições</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('052.01') ?> href="<?= base_url('purchase/transfer_report') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Transfer_report") ? 'active' : '' ?>">
+							<i class="fas fa-file-alt nav-icon"></i>
+							<p>Relatório de transferências</p>
 						</a>
 					</li>
 					<li class="nav-item">
