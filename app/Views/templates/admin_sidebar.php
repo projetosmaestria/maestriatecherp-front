@@ -1354,6 +1354,7 @@
 				"\App\Controllers\Purchase\Stock_movement",
 				"\App\Controllers\Purchase\Stock_sheet",
 				"\App\Controllers\Purchase\Products_by_sector",
+				"\App\Controllers\Purchase\Products_report",
 				"\App\Controllers\Purchase\Stock_adjustments",
 				"\App\Controllers\Purchase\Mpt_adjustments",
 				"\App\Controllers\Purchase\Stock_corrector",
@@ -1393,6 +1394,13 @@
 						<a <?= bloqueio_permissao('051.02') ?> href="<?= base_url('purchase/products_by_sector') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Products_by_sector") ? 'active' : '' ?>">
 							<i class="fas fa-layer-group nav-icon"></i>
 							<p>Produtos nos setores</p>
+						</a>
+					</li>
+					<?php // No desktop: Compras > Relatórios > Produtos e o botão Relatório do cadastro de produtos (009.05) ?>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('009.05') ?> href="<?= base_url('purchase/products_report') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Products_report") ? 'active' : '' ?>">
+							<i class="fas fa-clipboard-list nav-icon"></i>
+							<p>Relatório de produtos</p>
 						</a>
 					</li>
 					<li class="nav-item">
