@@ -101,6 +101,7 @@ class Exceptions extends BaseConfig
      */
     public function handler(int $statusCode, Throwable $exception): ExceptionHandlerInterface
     {
-        return new ExceptionHandler($this);
+        // Servidor fora do ar (API da empresa ou Xkey): página/JSON próprios; o resto vai para o ExceptionHandler padrão
+        return new \App\Libraries\TratadorErros($this);
     }
 }
