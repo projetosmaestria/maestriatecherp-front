@@ -90,7 +90,18 @@ export async function mudarSituacao(codigos, situacao) {
     return feitos > 0;
 }
 
-/** Gera a OP de retrabalho (pede a quantidade). Devolve o código da OP gerada ou 0. */
+/** Aviso da OP de retrabalho recusada: o motivo (ex.: produto sem roteiro ou sem estrutura) e o que fazer. */
+function avisarRecusaOp(r) {
+    const motivos = (r.dados && Array.isArray(r.dados.erros) ? r.dados.erros : []).filter((t) => typeof t === "string" && t);
+    if (r.status !== 422 || !motivos.length) return avisarRecusa(r, "Não foi possível gerar a OP de retrabalho");
+    return Swal.fire({
+        icon: "warning", title: "A OP de retrabalho não pode ser criada",
+        html: `<p class="mb-2 text-left">${motivos.length > 1 ? "Motivos:" : "Motivo:"}</p><ul class="text-left mb-0">${motivos.map((t) => `<li>${escapar(t)}</li>`).join("")}</ul>`,
+        confirmButtonColor: "#758da6", confirmButtonText: "Entendi",
+    });
+}
+
+/** Gera a OP de retrabalho (confere antes e pede a quantidade). Devolve o código da OP gerada ou 0. */
 export async function gerarOp(codigo) {
     const r0 = await api_requisicao("GET", `/retrabalho/${codigo}`);
     if (!r0.ok) { avisarErroApi(r0, "Retrabalho não disponível"); return 0; }
@@ -100,6 +111,9 @@ export async function gerarOp(codigo) {
         Swal.fire({ icon: "info", title: "Escolha o produto antes", text: "A OP de retrabalho é do produto do retrabalho. Altere o retrabalho, escolha o item do pedido (ou a OP original) e gere a OP de novo.", confirmButtonText: "Entendi" });
         return 0;
     }
+    // Confere antes de pedir a quantidade: sem roteiro ou estrutura do produto, a OP não pode ser criada
+    const v = await api_requisicao("POST", `/retrabalho/${codigo}/gerar_op`, { verificar: true });
+    if (!v.ok) { avisarRecusaOp(v); return 0; }
     const ok = await Swal.fire({
         icon: "question", title: "Gerar OP de retrabalho",
         html: `<p class="mb-2">Gera uma ordem de produção do produto <b>${escapar(`${r.produto} - ${r.produto_descricao || ""}`)}</b> com o roteiro e a estrutura dele, no lote <b>RET-${escapar(codigo)}</b>.
@@ -116,7 +130,7 @@ export async function gerarOp(codigo) {
     });
     if (!ok.isConfirmed) return 0;
     const g = await api_requisicao("POST", `/retrabalho/${codigo}/gerar_op`, { quantidade: ok.value });
-    if (!g.ok) { avisarRecusa(g, "Não foi possível gerar a OP de retrabalho"); return 0; }
+    if (!g.ok) { avisarRecusaOp(g); return 0; }
     toastr["success"](g.dados.message, "Sucesso");
     return g.dados.op_retrabalho;
 }
