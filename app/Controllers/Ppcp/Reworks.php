@@ -17,7 +17,8 @@ use PhpOffice\PhpSpreadsheet\Shared\Date as DataExcel;
  * Permissões (Aba PPCP > Producao > 1048 - Retrabalhos): .01 Consultar, .02 Novo, .03 Alterar, .04 Excluir,
  * .05 Relatórios (exportação e análise), .06 Gerar OP de retrabalho, .07 Importar planilha, .08 Alterar situação
  * (sem ela o retrabalho novo fica Aberto e a situação não muda; a API confere), .09 Termo de entrega (gerar o PDF,
- * enviar a confirmação pelo XKEYchat ou WhatsApp Web, anexar o assinado; Mais ações > Termo de entrega).
+ * enviar a confirmação pelo XKEYchat ou WhatsApp Web, anexar o assinado; Mais ações > Termo de entrega), .10 Lançar despesas
+ * (incluir, alterar e excluir as pendentes, com o comprovante) e .11 Aprovar despesas e gerar financeiro (título a pagar).
  */
 class Reworks extends BaseController
 {
@@ -30,7 +31,7 @@ class Reworks extends BaseController
     private const LIMITE_PLANILHA = 5000;
     private const SITUACOES = ['A' => 'Aberto', 'P' => 'Em produção', 'E' => 'Enviado', 'R' => 'Resolvido'];
     private const CORES = ['A' => '#d97706', 'P' => '#2563eb', 'E' => '#db2777', 'R' => '#15803d'];
-    private const ORDENACOES = ['codigo', 'data_ocorrencia', 'data_abertura', 'data_resolucao', 'pedido', 'cliente', 'dealer', 'classificacao', 'situacao', 'produto', 'op', 'id_origem', 'op_retrabalho', 'outros_custos', 'termo'];
+    private const ORDENACOES = ['codigo', 'data_ocorrencia', 'data_abertura', 'data_resolucao', 'pedido', 'cliente', 'dealer', 'classificacao', 'situacao', 'produto', 'op', 'id_origem', 'op_retrabalho', 'despesas', 'despesas_pendentes', 'termo'];
     // Colunas da planilha do cliente (a linha do cabeçalho é achada por elas: o título e o logo ficam nas linhas de cima)
     private const COLUNAS_PLANILHA = ['ID', 'OP', 'PEDIDO', 'CLIENTE', 'DEALER', 'CIDADE', 'UF', 'DATA ABERTURA', 'DATA DE ABERTURA', 'ABERTURA',
         'DATA DA OCORRENCIA', 'DATA OCORRENCIA', 'OCORRENCIA', 'CLASSIFICACAO', 'DESCRICAO DO PRODUTO', 'DESCRICAO', 'STATUS', 'SITUACAO'];

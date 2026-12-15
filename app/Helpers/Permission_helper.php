@@ -643,6 +643,8 @@ if (!function_exists('permissoes_grupos')) {
                     '07' => ['importar a planilha de retrabalhos', 'Importar planilha'],
                     '08' => ['alterar a situação dos retrabalhos', 'Alterar situação'],
                     '09' => ['gerar e enviar o termo de entrega dos retrabalhos', 'Termo de entrega'],
+                    '10' => ['lançar, alterar e excluir as despesas dos retrabalhos', 'Lançar despesas'],
+                    '11' => ['aprovar as despesas dos retrabalhos e gerar o financeiro', 'Aprovar despesas e gerar financeiro'],
                 ],
             ],
             '087' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Legislações &gt; Federais &gt; 087 - Classificações fiscais', 'objeto' => 'classificações fiscais'],
