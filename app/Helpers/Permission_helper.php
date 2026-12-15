@@ -1707,7 +1707,7 @@ if (!function_exists('permissoes_grupos')) {
                     '01' => ['importar o arquivo OCOREN', 'Acessar'],
                     '02' => ['consultar as ocorrências de entrega', 'Consultar ocorrências'],
                     '03' => ['vincular ou reprocessar ocorrências pendentes', 'Vincular/reprocessar'],
-                    '04' => ['emitir relatórios e exportar as ocorrências de entrega', 'Relatórios'],
+                    '04' => ['emitir relatórios e exportar as ocorrências de entrega e o relatório de cruzamento de frete', 'Relatórios'],
                     '05' => ['configurar os códigos de ocorrência (efeito e avisos)', 'Configurar ocorrências'],
                 ],
             ],

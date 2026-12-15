@@ -1024,6 +1024,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('doccob_import', 'Doccob_import::index');
         // Geração do arquivo NOTFIS (notas fiscais para a transportadora; API /notfis)
         $routes->get('notfis', 'Notfis::index');
+        // Relatório cruzamento de frete (frete da nota × API × CT-e; API /cruzamento_frete)
+        $routes->get('freight_crossing', 'Freight_crossing::index');
+        $routes->get('freight_crossing/exportar/(:alpha)', 'Freight_crossing::exportar/$1');
         // Cotações de compra (029)
         $routes->get('quotations', 'Quotations::index');
         $routes->get('quotations/create', 'Quotations::create');
