@@ -1,11 +1,12 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { itensMenu, escapar, base, moeda, qtd, janela, consultar, falhou, tabela } from "../../../helpers/acoes_registro.js";
 import { SITUACOES } from "./comum.js";
+import { abrirTermo } from "./termo.js";
 
 /*
  * Menu "Mais ações" dos retrabalhos (linha da grid, rodapé da prévia e tela do registro): ver/alterar, mudar a situação (1048.08),
  * ver os custos, gerar a OP de retrabalho (1048.06), abrir a OP de retrabalho e a OP original (424.01), abrir o pedido
- * (019.01), os retrabalhos do mesmo pedido e excluir. Sem a permissão (data-aviso-<ação> na .tela) o item aparece e o
+ * (019.01), os retrabalhos do mesmo pedido, o termo de entrega (gerar/enviar com 1048.09) e excluir. Sem a permissão (data-aviso-<ação> na .tela) o item aparece e o
  * clique mostra o aviso; a API confere de novo.
  */
 
@@ -18,6 +19,8 @@ export function menuAcoes(r) {
             ["ver", "fa-eye", "Ver retrabalho"],
             ["alterar", "fa-pen", "Alterar"],
             ...outras.map((s) => [`situacao_${s}`, s === "R" ? "fa-check-circle" : "fa-exchange-alt", `Marcar como ${SITUACOES[s].toLowerCase()}`, { permissao: "situacao" }]),
+            // Abre com a consulta (1048.01): os termos gerados e o PDF; gerar e enviar conferem a 1048.09 dentro da janela
+            ["termo", "fa-file-signature", "Termo de entrega...", { permissao: "consultar" }],
         ]],
         ["Custos e produção", [
             ["custos", "fa-coins", "Ver os custos"],
@@ -170,6 +173,7 @@ export function ligarAcoes({ aoConcluir, registro = () => null, mesmoPedido = nu
             case "ver": return ir(`ppcp/reworks/view/${codigo}`);
             case "alterar": return ir(`ppcp/reworks/edit/${codigo}`);
             case "custos": return verCustos(codigo);
+            case "termo": return abrirTermo(codigo, { aoConcluir: () => aoConcluir({}) });
             case "gerar_op": return (await gerarOp(codigo)) && aoConcluir({});
             case "abrir_op": return ir(`ppcp/production_orders/view/${(await lerRegistro()).op_retrabalho}`);
             case "abrir_op_original": return ir(`ppcp/production_orders/view/${(await lerRegistro()).op}`);

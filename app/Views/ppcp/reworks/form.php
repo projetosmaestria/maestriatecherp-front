@@ -6,7 +6,7 @@ $leitura = $method == 'view';
 $novo = $method == 'create';
 $titulo = ['create' => 'Novo retrabalho', 'edit' => 'Alterar retrabalho', 'view' => 'Retrabalho'][$method] ?? 'Retrabalho';
 $avisos = [
-    'novo' => '1048.02', 'alterar' => '1048.03', 'excluir' => '1048.04', 'relatorios' => '1048.05', 'gerar_op' => '1048.06', 'situacao' => '1048.08',
+    'novo' => '1048.02', 'alterar' => '1048.03', 'excluir' => '1048.04', 'relatorios' => '1048.05', 'gerar_op' => '1048.06', 'situacao' => '1048.08', 'termo' => '1048.09',
     'ver_op' => '424.01', 'ver_pedido' => '019.01',
 ];
 $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => bloqueio_permissao($codigo, 'data-aviso-' . $acao), array_keys($avisos), $avisos)));

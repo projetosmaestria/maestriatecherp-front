@@ -2,12 +2,13 @@ import { api_get } from "../../../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { formatarValor, prioridadeColuna } from "../../../helpers/colunas_grid.js";
 import { botaoMaisAcoes, escapar, base } from "../../../helpers/acoes_registro.js";
-import { seloSituacao, nomeCliente, cidadeUf } from "./comum.js";
+import { seloSituacao, seloTermo, nomeCliente, cidadeUf } from "./comum.js";
 import { menuAcoes } from "./acoes.js";
 
 /*
  * Grid de PPCP > Retrabalhos, com as colunas escolhidas pelo usuário (GET /grid_preferencia/retrabalhos).
- * Tipos próprios do catálogo: retrabalho (número + ID da planilha), pedido, cliente (com cidade/UF) e situacao (selo).
+ * Tipos próprios do catálogo: retrabalho (número + ID da planilha), pedido, cliente (com cidade/UF), situacao (selo) e
+ * termo (selo da situação do último termo de entrega).
  * Os registros da página ficam em `registros` (código -> linha da API).
  */
 
@@ -27,6 +28,7 @@ const DESENHOS = {
     pedido: (r) => (r.pedido ? `<div class="grid-numero">${escapar(r.pedido_numero)}</div>${r.op ? `<div class="grid-subtitulo">OP ${escapar(r.op)}</div>` : ""}` : (r.op ? `<div class="grid-numero">OP ${escapar(r.op)}</div>` : vazio)),
     cliente: (r) => (nomeCliente(r) ? `<div class="grid-titulo">${escapar(nomeCliente(r))}</div>${cidadeUf(r) ? `<div class="grid-subtitulo">${escapar(cidadeUf(r))}</div>` : ""}` : vazio),
     situacao: (r) => seloSituacao(r.situacao),
+    termo: (r) => seloTermo(r.termo_situacao),
 };
 const VALORES = {
     classificacao: (r) => (r.classificacao_nome ? escapar(r.classificacao_nome) : '<span class="grid-subtitulo">Sem classificação</span>'),

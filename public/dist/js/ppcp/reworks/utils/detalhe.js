@@ -2,7 +2,7 @@ import { api_requisicao } from "../../../helpers/api/requisicao.js";
 import { criarPainelDetalhe } from "../../../helpers/painel_detalhe.js";
 import { rodapePrevia, moeda, qtd, dataBr, escapar, base } from "../../../helpers/acoes_registro.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
-import { seloSituacao, nomeCliente, cidadeUf, htmlAnexos, carregarMiniaturas, estilosAnexos, SITUACOES } from "./comum.js";
+import { seloSituacao, seloTermo, nomeCliente, cidadeUf, htmlAnexos, carregarMiniaturas, estilosAnexos, SITUACOES } from "./comum.js";
 import { menuAcoes } from "./acoes.js";
 
 /*
@@ -34,6 +34,8 @@ function desenhar(r) {
                 linha("Situação", seloSituacao(r.situacao)),
                 linha("Aberto em", dataBr(r.data_abertura)),
                 r.data_resolucao ? linha("Resolvido em", dataBr(r.data_resolucao)) : "",
+                ["E", "R"].includes(r.situacao) || (r.termo_situacao && r.termo_situacao !== "N")
+                    ? linha("Termo de entrega", `<a href="#" data-acao-retrabalho="termo" data-codigo="${escapar(r.codigo)}">${seloTermo(r.termo_situacao)}</a>`) : "",
                 linha("Registrado por", escapar(r.criado_por_nome || "") + (r.origem_nome ? ` <span class="grid-subtitulo">(${escapar(r.origem_nome)})</span>` : "")),
                 `<p class="mt-2 mb-0" style="white-space:pre-line">${escapar(r.descricao)}</p>`,
             ].join("")),

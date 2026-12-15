@@ -4,7 +4,7 @@
 <?php
 // Ações da grid, da prévia e do "Mais ações": sem a permissão o item aparece e o clique mostra o aviso (a API confere de novo)
 $avisos = [
-    'novo' => '1048.02', 'alterar' => '1048.03', 'excluir' => '1048.04', 'relatorios' => '1048.05', 'gerar_op' => '1048.06', 'importar' => '1048.07', 'situacao' => '1048.08',
+    'novo' => '1048.02', 'alterar' => '1048.03', 'excluir' => '1048.04', 'relatorios' => '1048.05', 'gerar_op' => '1048.06', 'importar' => '1048.07', 'situacao' => '1048.08', 'termo' => '1048.09',
     'ver_op' => '424.01', 'ver_pedido' => '019.01',
 ];
 $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => bloqueio_permissao($codigo, 'data-aviso-' . $acao), array_keys($avisos), $avisos)));
