@@ -2,12 +2,13 @@ import { api_get } from "../../../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { formatarValor, prioridadeColuna } from "../../../helpers/colunas_grid.js";
 import { botaoMaisAcoes, escapar, base } from "../../../helpers/acoes_registro.js";
-import { seloSituacao, nomeCliente, cidadeUf } from "./comum.js";
+import { seloSituacao, seloTermo, nomeCliente, cidadeUf } from "./comum.js";
 import { menuAcoes } from "./acoes.js";
 
 /*
  * Grid de PPCP > Retrabalhos, com as colunas escolhidas pelo usuário (GET /grid_preferencia/retrabalhos).
- * Tipos próprios do catálogo: retrabalho (número + ID da planilha), pedido, cliente (com cidade/UF) e situacao (selo).
+ * Tipos próprios do catálogo: retrabalho (número + ID da planilha), pedido, cliente (com cidade/UF), situacao (selo) e
+ * termo (selo da situação do último termo de entrega); "Despesas a aprovar" vira um selo quando há alguma.
  * Os registros da página ficam em `registros` (código -> linha da API).
  */
 
@@ -27,6 +28,7 @@ const DESENHOS = {
     pedido: (r) => (r.pedido ? `<div class="grid-numero">${escapar(r.pedido_numero)}</div>${r.op ? `<div class="grid-subtitulo">OP ${escapar(r.op)}</div>` : ""}` : (r.op ? `<div class="grid-numero">OP ${escapar(r.op)}</div>` : vazio)),
     cliente: (r) => (nomeCliente(r) ? `<div class="grid-titulo">${escapar(nomeCliente(r))}</div>${cidadeUf(r) ? `<div class="grid-subtitulo">${escapar(cidadeUf(r))}</div>` : ""}` : vazio),
     situacao: (r) => seloSituacao(r.situacao),
+    termo: (r) => seloTermo(r.termo_situacao),
 };
 const VALORES = {
     classificacao: (r) => (r.classificacao_nome ? escapar(r.classificacao_nome) : '<span class="grid-subtitulo">Sem classificação</span>'),
@@ -34,6 +36,9 @@ const VALORES = {
     produto: (r) => (r.produto ? `<div>${escapar(r.produto_descricao || "")}</div><div class="grid-subtitulo">Cód. ${escapar(r.produto)}</div>` : vazio),
     op: (r) => (r.op ? `<span class="grid-numero">${escapar(r.op)}</span>` : vazio),
     op_retrabalho: (r) => (r.op_retrabalho ? `<span class="grid-numero">${escapar(r.op_retrabalho)}</span>` : vazio),
+    // Despesas aguardando aprovação: selo quando há alguma (o clique abre o cadastro na seção de despesas)
+    despesas_pendentes: (r) => (Number(r.despesas_pendentes)
+        ? `<a href="${base()}/ppcp/reworks/view/${r.codigo}#despesas" class="badge badge-warning" title="Abrir as despesas do retrabalho">${Number(r.despesas_pendentes)} a aprovar</a>` : vazio),
 };
 const PRIORIDADE = { codigo: 1, cliente: 4, situacao: 5, pedido: 6, classificacao: 7, data_ocorrencia: 8, dealer: 9 };
 const DIREITA = new Set(["moeda", "quantidade"]);

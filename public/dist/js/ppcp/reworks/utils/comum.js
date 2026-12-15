@@ -9,6 +9,12 @@ export const SITUACOES = { A: "Aberto", P: "Em produção", E: "Enviado", R: "Re
 export const CORES = { A: "#d97706", P: "#2563eb", E: "#db2777", R: "#15803d" };
 const CLASSES = { A: "warning", P: "primary", E: "info", R: "success" };
 
+// Termo de entrega (situação do último termo; API retrabalho_filtros TERMOS)
+export const TERMOS = { N: "Sem termo", G: "Aguardando assinatura", A: "Aguardando resposta", C: "Confirmado", D: "Com problema", F: "Falha no envio", X: "Sem resposta" };
+const CLASSES_TERMO = { G: "light border", A: "info", C: "success", D: "danger", F: "danger", X: "warning" };
+export const seloTermo = (s) => (!s || s === "N" ? '<span class="grid-subtitulo">Sem termo</span>'
+    : `<span class="badge badge-${CLASSES_TERMO[s] || "secondary"}"><i class="fas fa-file-signature mr-1"></i>${escapar(TERMOS[s] || s)}</span>`);
+
 export const seloSituacao = (s) => `<span class="badge badge-${CLASSES[s] || "secondary"}">${escapar(SITUACOES[s] || s || "—")}</span>`;
 export const nomeCliente = (r) => String(r.cliente_apelido || r.cliente_nome || "").trim();
 export const cidadeUf = (r) => [r.cidade, r.uf].filter(Boolean).join("/");

@@ -6,10 +6,12 @@ $leitura = $method == 'view';
 $novo = $method == 'create';
 $titulo = ['create' => 'Novo retrabalho', 'edit' => 'Alterar retrabalho', 'view' => 'Retrabalho'][$method] ?? 'Retrabalho';
 $avisos = [
-    'novo' => '1048.02', 'alterar' => '1048.03', 'excluir' => '1048.04', 'relatorios' => '1048.05', 'gerar_op' => '1048.06',
+    'novo' => '1048.02', 'alterar' => '1048.03', 'excluir' => '1048.04', 'relatorios' => '1048.05', 'gerar_op' => '1048.06', 'situacao' => '1048.08', 'termo' => '1048.09', 'despesas' => '1048.10', 'aprovar_despesas' => '1048.11',
     'ver_op' => '424.01', 'ver_pedido' => '019.01',
 ];
 $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => bloqueio_permissao($codigo, 'data-aviso-' . $acao), array_keys($avisos), $avisos)));
+// Sem 1048.08 a situação fica visível, mas travada (o retrabalho novo nasce Aberto; a API confere de novo)
+$mudaSituacao = has_permission('1048.08');
 ?>
 
 <style>
@@ -100,11 +102,17 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
                         <div class="col-12 col-lg-5">
                             <div class="form-group">
                                 <label for="situacao" class="obrigatorio">Situação</label>
-                                <select id="situacao" class="form-control" data-segmentos>
+                                <select id="situacao" class="form-control" data-segmentos<?= $mudaSituacao ? '' : ' disabled data-sem-situacao' ?>>
                                     <?php foreach ($situacoes as $valor => $nome): ?>
                                         <option value="<?= $valor ?>" data-rotulo="<?= esc(['A' => 'Aberto', 'P' => 'Produção', 'E' => 'Enviado', 'R' => 'Resolvido'][$valor]) ?>"><?= esc($nome) ?></option>
                                     <?php endforeach ?>
                                 </select>
+                                <?php if (!$mudaSituacao && !$leitura): ?>
+                                    <small class="ajuda d-block mt-1">
+                                        <i class="fas fa-lock mr-1"></i><?= $novo ? 'O retrabalho é registrado como Aberto.' : 'A situação não pode ser mudada por você.' ?>
+                                        Para mudar a situação, peça a liberação de <b>Aba PPCP &gt; Producao &gt; 1048 - Retrabalhos &gt; Alterar situação (1048.08)</b>.
+                                    </small>
+                                <?php endif ?>
                             </div>
                         </div>
                     </div>
@@ -133,7 +141,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
                 <div class="card">
                     <div class="card-header">
                         <a data-toggle="collapse" href="#secao_custos" role="button" aria-expanded="false" aria-controls="secao_custos">
-                            <span>Custos <small class="d-none d-md-inline">· OP de retrabalho, material, horas e outros custos <span id="resumo_custos"></span></small></span>
+                            <span>Custos <small class="d-none d-md-inline">· OP de retrabalho, material, horas e despesas <span id="resumo_custos"></span></small></span>
                             <i class="fas fa-angle-down"></i>
                         </a>
                     </div>
@@ -151,20 +159,23 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
                                 <input type="hidden" id="op_retrabalho">
                                 <span class="align-self-center grid-subtitulo" id="op_retrabalho_texto"></span>
                             </div>
-                            <div class="row">
-                                <div class="col-6 col-lg-3">
-                                    <div class="form-group">
-                                        <label for="outros_custos">Outros custos (R$)</label>
-                                        <input type="text" id="outros_custos" class="form-control text-right" inputmode="decimal" autocomplete="off" placeholder="0,00">
-                                    </div>
-                                </div>
-                                <div class="col-12 col-lg-9">
-                                    <div class="form-group">
-                                        <label for="outros_custos_descricao">Descrição dos outros custos</label>
-                                        <input type="text" id="outros_custos_descricao" class="form-control" maxlength="255" placeholder="Ex.: frete da devolução, diária da equipe, viagem">
-                                    </div>
-                                </div>
-                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card" id="card_despesas">
+                    <div class="card-header">
+                        <a data-toggle="collapse" href="#secao_despesas" role="button" aria-expanded="false" aria-controls="secao_despesas">
+                            <span>Despesas <span id="selo_despesas"></span> <small class="d-none d-md-inline">· frete, viagem, diárias e outros gastos, com o comprovante <span id="resumo_despesas"></span></small></span>
+                            <i class="fas fa-angle-down"></i>
+                        </a>
+                    </div>
+                    <div id="secao_despesas" class="collapse">
+                        <div class="card-body" id="despesas_corpo">
+                            <?php if ($novo): ?>
+                                <p class="text-muted mb-0">Grave o retrabalho antes: depois as despesas (frete, viagem, diárias...) são lançadas por aqui, com a foto do comprovante, e aprovadas para gerar o financeiro.</p>
+                            <?php else: ?>
+                                <div class="text-muted"><span class="spinner-border spinner-border-sm mr-2"></span>Carregando…</div>
+                            <?php endif ?>
                         </div>
                     </div>
                 </div>
