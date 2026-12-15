@@ -78,14 +78,20 @@ function avisarErroApi(resultado, titulo) {
         }
         return Swal.fire({ icon: "warning", title: titulo, text: resultado.mensagem || "Revise os dados e tente novamente." });
     }
+    // Servidor fora do ar: nada chegou (status 0), o proxy respondeu sem JSON ou o front avisou { fora_do_ar }
+    const foraDoAr = resultado.status === 0 || (resultado.dados && resultado.dados.fora_do_ar)
+        || (!resultado.dados && [502, 503, 504].includes(resultado.status));
+    if (foraDoAr) {
+        const texto = navigator.onLine === false
+            ? "Você está sem internet. Os dados continuam na tela; confira a conexão e tente novamente."
+            : "O servidor da empresa está fora do ar ou sem acesso. Os dados continuam na tela; tente novamente em instantes ou entre em contato com o suporte.";
+        return Swal.fire({ icon: "error", title: titulo, text: texto });
+    }
     if (resultado.status === 404) {
         return Swal.fire({ icon: "warning", title: titulo, text: resultado.mensagem || "Registro não encontrado. Ele pode ter sido excluído por outra pessoa." });
     }
     if (resultado.status === 502) {
         return Swal.fire({ icon: "error", title: titulo, text: resultado.mensagem || "Um serviço externo não respondeu. Tente novamente em instantes." });
-    }
-    if (resultado.status === 0) {
-        return Swal.fire({ icon: "error", title: titulo, text: "Não foi possível falar com o servidor. Os dados continuam na tela; verifique a conexão e tente novamente." });
     }
     return Swal.fire({
         icon: "error",

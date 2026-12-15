@@ -688,6 +688,14 @@ class Auth extends BaseController
             if (strpos($response->getHeader('content-type'), 'application/json') !== false) {
                 $body = json_decode($body);
             }
+
+            // Resposta que não é da API (ex.: túnel do ngrok desligado devolve 404 em HTML, proxy com 502/503):
+            // o servidor da empresa está fora do ar, não é login inválido
+            if (!is_object($body)) {
+                log_message('error', "Login: a API da empresa respondeu {$code} {$reason} sem JSON (" . (empresa_salva()['cnpj'] ?? '') . ')');
+                session()->setFlashdata('error', 'O servidor da empresa está fora do ar ou sem acesso. Tente novamente em instantes ou entre em contato com o suporte.');
+                return redirect()->to(base_url('auth'))->withInput();
+            }
             }
 
             if (empty($body->auth)) {
@@ -764,17 +772,11 @@ class Auth extends BaseController
             // Log do erro para depuração
             log_message('error', 'Erro de conexão com API: ' . $e->getMessage());
 
-            // Tratamento específico para erros de conexão
-            if (strpos($e->getMessage(), 'Failed to connect') !== false ||
-                strpos($e->getMessage(), 'Connection refused') !== false ||
-                strpos($e->getMessage(), 'timed out') !== false) {
-
-                session()->setFlashdata('error', 'Não foi possível conectar ao servidor. Por favor, entre em contato com o suporte técnico.');
-                return redirect()->to(base_url('auth'))->withInput();
-            }
-
-            // Para outros erros HTTP
-            session()->setFlashdata('error', 'Ocorreu um erro no sistema. Por favor, tente novamente ou entre em contato com o suporte.');
+            // Falha de conexão (recusada, tempo esgotado, DNS, SSL) ou túnel/proxy no lugar da API: servidor fora do ar.
+            // O erro 22 é a API respondendo com erro (ex.: consulta das permissões depois do login).
+            session()->setFlashdata('error', \App\Libraries\ServidorForaDoAr::eh($e)
+                ? \App\Libraries\ServidorForaDoAr::MENSAGEM
+                : 'Não foi possível concluir o login: o servidor recusou a consulta. Tente novamente e, se repetir, entre em contato com o suporte.');
             return redirect()->to(base_url('auth'))->withInput();
 
         } catch (\Exception $e) {

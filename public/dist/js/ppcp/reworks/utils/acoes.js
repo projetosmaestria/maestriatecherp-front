@@ -1,11 +1,14 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { itensMenu, escapar, base, moeda, qtd, janela, consultar, falhou, tabela } from "../../../helpers/acoes_registro.js";
 import { SITUACOES } from "./comum.js";
+import { abrirTermo } from "./termo.js";
+import { abrirLancamento } from "./despesas.js";
 
 /*
- * Menu "Mais ações" dos retrabalhos (linha da grid, rodapé da prévia e tela do registro): ver/alterar, mudar a situação,
+ * Menu "Mais ações" dos retrabalhos (linha da grid, rodapé da prévia e tela do registro): ver/alterar, mudar a situação (1048.08),
  * ver os custos, gerar a OP de retrabalho (1048.06), abrir a OP de retrabalho e a OP original (424.01), abrir o pedido
- * (019.01), os retrabalhos do mesmo pedido e excluir. Sem a permissão (data-aviso-<ação> na .tela) o item aparece e o
+ * (019.01), os retrabalhos do mesmo pedido, o termo de entrega (gerar/enviar com 1048.09), as despesas (ver e lançar com
+ * 1048.10) e excluir. Sem a permissão (data-aviso-<ação> na .tela) o item aparece e o
  * clique mostra o aviso; a API confere de novo.
  */
 
@@ -17,13 +20,19 @@ export function menuAcoes(r) {
         ["Retrabalho", [
             ["ver", "fa-eye", "Ver retrabalho"],
             ["alterar", "fa-pen", "Alterar"],
-            ...outras.map((s) => [`situacao_${s}`, s === "R" ? "fa-check-circle" : "fa-exchange-alt", `Marcar como ${SITUACOES[s].toLowerCase()}`, { permissao: "alterar" }]),
+            ...outras.map((s) => [`situacao_${s}`, s === "R" ? "fa-check-circle" : "fa-exchange-alt", `Marcar como ${SITUACOES[s].toLowerCase()}`, { permissao: "situacao" }]),
+            // Abre com a consulta (1048.01): os termos gerados e o PDF; gerar e enviar conferem a 1048.09 dentro da janela
+            ["termo", "fa-file-signature", "Termo de entrega...", { permissao: "consultar" }],
         ]],
         ["Custos e produção", [
             ["custos", "fa-coins", "Ver os custos"],
             ["gerar_op", "fa-industry", "Gerar OP de retrabalho...", { indisponivel: r.op_retrabalho ? `Este retrabalho já tem a OP de retrabalho ${r.op_retrabalho}.` : "" }],
             ["abrir_op", "fa-clipboard-list", "Abrir a OP de retrabalho", { permissao: "ver_op", indisponivel: r.op_retrabalho ? "" : semOp }],
             ["abrir_op_original", "fa-clipboard", "Abrir a OP original", { permissao: "ver_op", indisponivel: r.op ? "" : "O retrabalho foi registrado pelo pedido, sem a OP original." }],
+        ]],
+        ["Despesas", [
+            ["despesas", "fa-receipt", `Despesas${Number(r.despesas_pendentes) ? ` (${Number(r.despesas_pendentes)} a aprovar)` : ""}`, { permissao: "consultar" }],
+            ["lancar_despesa", "fa-plus-circle", "Lançar despesa...", { permissao: "despesas" }],
         ]],
         ["Pedido", [
             ["abrir_pedido", "fa-file-invoice", "Abrir o pedido", { permissao: "ver_pedido", indisponivel: r.pedido ? "" : "Este retrabalho não tem pedido." }],
@@ -90,7 +99,18 @@ export async function mudarSituacao(codigos, situacao) {
     return feitos > 0;
 }
 
-/** Gera a OP de retrabalho (pede a quantidade). Devolve o código da OP gerada ou 0. */
+/** Aviso da OP de retrabalho recusada: o motivo (ex.: produto sem roteiro ou sem estrutura) e o que fazer. */
+function avisarRecusaOp(r) {
+    const motivos = (r.dados && Array.isArray(r.dados.erros) ? r.dados.erros : []).filter((t) => typeof t === "string" && t);
+    if (r.status !== 422 || !motivos.length) return avisarRecusa(r, "Não foi possível gerar a OP de retrabalho");
+    return Swal.fire({
+        icon: "warning", title: "A OP de retrabalho não pode ser criada",
+        html: `<p class="mb-2 text-left">${motivos.length > 1 ? "Motivos:" : "Motivo:"}</p><ul class="text-left mb-0">${motivos.map((t) => `<li>${escapar(t)}</li>`).join("")}</ul>`,
+        confirmButtonColor: "#06afa8", confirmButtonText: "Entendi",
+    });
+}
+
+/** Gera a OP de retrabalho (confere antes e pede a quantidade). Devolve o código da OP gerada ou 0. */
 export async function gerarOp(codigo) {
     const r0 = await api_requisicao("GET", `/retrabalho/${codigo}`);
     if (!r0.ok) { avisarErroApi(r0, "Retrabalho não disponível"); return 0; }
@@ -100,6 +120,9 @@ export async function gerarOp(codigo) {
         Swal.fire({ icon: "info", title: "Escolha o produto antes", text: "A OP de retrabalho é do produto do retrabalho. Altere o retrabalho, escolha o item do pedido (ou a OP original) e gere a OP de novo.", confirmButtonText: "Entendi" });
         return 0;
     }
+    // Confere antes de pedir a quantidade: sem roteiro ou estrutura do produto, a OP não pode ser criada
+    const v = await api_requisicao("POST", `/retrabalho/${codigo}/gerar_op`, { verificar: true });
+    if (!v.ok) { avisarRecusaOp(v); return 0; }
     const ok = await Swal.fire({
         icon: "question", title: "Gerar OP de retrabalho",
         html: `<p class="mb-2">Gera uma ordem de produção do produto <b>${escapar(`${r.produto} - ${r.produto_descricao || ""}`)}</b> com o roteiro e a estrutura dele, no lote <b>RET-${escapar(codigo)}</b>.
@@ -116,9 +139,18 @@ export async function gerarOp(codigo) {
     });
     if (!ok.isConfirmed) return 0;
     const g = await api_requisicao("POST", `/retrabalho/${codigo}/gerar_op`, { quantidade: ok.value });
-    if (!g.ok) { avisarRecusa(g, "Não foi possível gerar a OP de retrabalho"); return 0; }
+    if (!g.ok) { avisarRecusaOp(g); return 0; }
     toastr["success"](g.dados.message, "Sucesso");
     return g.dados.op_retrabalho;
+}
+
+/** Detalhe das despesas no custo: "2 aguardando aprovação (R$ 350,00) · aprovadas R$ 120,00". */
+export function textoDespesas(c) {
+    const pendentes = Number(c.despesas_pendentes_quantidade) || 0;
+    return [
+        pendentes ? `${pendentes} aguardando aprovação (${moeda(c.despesas_pendentes)})` : "",
+        pendentes && Number(c.despesas_aprovadas) ? `aprovadas ${moeda(c.despesas_aprovadas)}` : "",
+    ].filter(Boolean).join(" · ");
 }
 
 /** HTML dos custos (janela "Ver os custos" e seção Custos do cadastro). */
@@ -127,14 +159,14 @@ export function htmlCustos(c, { aviso = true } = {}) {
     const resumo = `<table class="table table-sm grid-padrao mb-3"><tbody>
         ${linha("Material (empenho da OP de retrabalho)", moeda(c.material))}
         ${linha(`Mão de obra (${qtd(c.horas, 2)} h × ${moeda(c.custo_hora)})`, moeda(c.mao_obra))}
-        ${linha(`Outros custos${c.outros_descricao ? ` <span class="grid-subtitulo">· ${escapar(c.outros_descricao)}</span>` : ""}`, moeda(c.outros))}
+        ${linha(`Despesas${textoDespesas(c) ? ` <span class="grid-subtitulo">· ${textoDespesas(c)}</span>` : ""}`, moeda(c.despesas ?? c.outros))}
         ${linha("Total", moeda(c.total), true)}</tbody></table>`;
     const semHora = aviso && c.sem_custo_hora
         ? `<div class="alert alert-warning py-2 small"><i class="fas fa-exclamation-triangle mr-1"></i>O custo da hora de retrabalho da empresa está zerado: as horas apontadas não entram no custo.
             Informe o valor em <b>Parâmetros e Configurações &gt; Empresas &gt; Parâmetros da empresa &gt; Regras das telas</b> (assunto "PPCP: retrabalhos").</div>` : "";
     const op = c.op_retrabalho
         ? `<p class="mb-2"><b>OP de retrabalho ${escapar(c.op_retrabalho.codigo)}</b> · ${escapar(c.op_retrabalho.descricao || "")} · ${qtd(c.op_retrabalho.quantidade)} · ${escapar(c.op_retrabalho.situacao_nome)}</p>`
-        : '<p class="text-muted mb-2">Sem OP de retrabalho: o custo é só o de "outros custos".</p>';
+        : '<p class="text-muted mb-2">Sem OP de retrabalho: o custo é só o das despesas.</p>';
     const componentes = c.componentes && c.componentes.length ? `<h6 class="mt-3">Material</h6>${tabela([["Componente"], ["Quantidade", true], ["Custo", true], ["Total", true]],
         c.componentes.map((m) => `<tr><td>${escapar(`${m.produto} - ${m.descricao}`)}${m.base === "previsto" ? ' <span class="badge badge-light border">previsto</span>' : ""}</td>
             <td class="text-right grid-numero">${qtd(m.base === "utilizado" ? m.utilizado : m.previsto)}</td><td class="text-right grid-numero">${moeda(m.custo)}</td><td class="text-right grid-numero">${moeda(m.total)}</td></tr>`), "")}` : "";
@@ -144,7 +176,7 @@ export function htmlCustos(c, { aviso = true } = {}) {
 }
 
 async function verCustos(codigo) {
-    const $m = janela(`Custos do retrabalho ${escapar(codigo)}`, "Material do empenho, horas apontadas na OP de retrabalho e outros custos", "modal-lg");
+    const $m = janela(`Custos do retrabalho ${escapar(codigo)}`, "Material do empenho, horas apontadas na OP de retrabalho e despesas", "modal-lg");
     try {
         const c = await consultar(`/retrabalho/${codigo}/custos`);
         $m.find(".modal-body").html(htmlCustos(c));
@@ -170,6 +202,15 @@ export function ligarAcoes({ aoConcluir, registro = () => null, mesmoPedido = nu
             case "ver": return ir(`ppcp/reworks/view/${codigo}`);
             case "alterar": return ir(`ppcp/reworks/edit/${codigo}`);
             case "custos": return verCustos(codigo);
+            case "termo": return abrirTermo(codigo, { aoConcluir: () => aoConcluir({}) });
+            case "despesas":
+                // No próprio cadastro: abre a seção; na listagem: abre o cadastro já na seção
+                if (document.getElementById("despesas_corpo") && String($(".tela").first().data("id")) === codigo) {
+                    $("#secao_despesas").collapse("show");
+                    return document.getElementById("card_despesas").scrollIntoView({ behavior: "smooth", block: "start" });
+                }
+                return ir(`ppcp/reworks/view/${codigo}#despesas`);
+            case "lancar_despesa": return abrirLancamento({ retrabalho: codigo, aoGravar: () => aoConcluir({ despesa: true }) });
             case "gerar_op": return (await gerarOp(codigo)) && aoConcluir({});
             case "abrir_op": return ir(`ppcp/production_orders/view/${(await lerRegistro()).op_retrabalho}`);
             case "abrir_op_original": return ir(`ppcp/production_orders/view/${(await lerRegistro()).op}`);

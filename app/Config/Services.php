@@ -29,4 +29,20 @@ class Services extends BaseService
      *     return new \CodeIgniter\Example();
      * }
      */
+
+    /**
+     * Cliente HTTP com o aviso de servidor fora do ar (App\Libraries\CurlRequestSax): a página do ngrok com o túnel
+     * desligado ou um 502/503/504 do proxy lança ServidorForaDoAr em vez de chegar à tela como resposta da API.
+     */
+    public static function curlrequest(array $options = [], ?\CodeIgniter\HTTP\ResponseInterface $response = null, ?\Config\App $config = null, bool $getShared = true)
+    {
+        if ($getShared) {
+            return static::getSharedInstance('curlrequest', $options, $response, $config);
+        }
+
+        $config ??= config(\Config\App::class);
+        $response ??= new \CodeIgniter\HTTP\Response($config);
+
+        return new \App\Libraries\CurlRequestSax($config, new \CodeIgniter\HTTP\URI($options['baseURI'] ?? null), $response, $options);
+    }
 }

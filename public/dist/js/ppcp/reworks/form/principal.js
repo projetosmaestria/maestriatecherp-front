@@ -6,13 +6,15 @@ import { buscarVenda } from "../../../helpers/buscas/venda.js";
 import { buscarOrdemProducao, textoOrdemProducao } from "../../../helpers/buscas/ordem_producao.js";
 import { menuAcoes, ligarAcoes, avisarRecusa, gerarOp, htmlCustos } from "../utils/acoes.js";
 import { novaClassificacao } from "../utils/classificacoes.js";
+import { iniciarDespesas } from "../utils/despesas.js";
 import { seloSituacao, nomeCliente, cidadeUf, htmlAnexos, carregarMiniaturas, estilosAnexos, tamanho } from "../utils/comum.js";
 
 /*
  * Retrabalho (Novo, Alterar e Ver) numa página curta: o pedido ou a OP original (um dos dois; cliente, dealer, cidade e
  * UF vêm do pedido, só leitura), o item/produto, a data da ocorrência, a classificação (com atalho para cadastrar), a
  * situação e a descrição; as fotos e arquivos; e, recolhidos, os custos (OP de retrabalho gerada ou vinculada, material,
- * horas, outros custos), os dados do registro e o histórico. A API valida e grava (POST/PUT /retrabalho).
+ * horas e despesas), as despesas (utils/despesas.js: lançadas com o comprovante, aprovadas para gerar o título a pagar;
+ * gravadas na hora, à parte do Salvar), os dados do registro e o histórico. A API valida e grava (POST/PUT /retrabalho).
  */
 
 const MAX_ARQUIVO = 5 * 1024 * 1024;
@@ -23,17 +25,9 @@ let vinculo = null;       // resposta de GET /retrabalho/vinculo
 let anexos = [];          // gravados (editar/ver)
 const novos = [];         // [{ arquivo, url }] escolhidos antes de gravar (novo)
 let alterado = false;
+let despesas = null;      // seção Despesas (iniciarDespesas)
 const tela = () => $(".tela").first();
 const hoje = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-
-/** "1.500,50", "1500,5" ou "1500.50" -> 1500.5; vazio -> 0; texto inválido -> NaN. */
-function lerValor(texto) {
-    const t = String(texto ?? "").trim().replace(/\s|R\$/g, "");
-    if (!t) return 0;
-    const n = t.includes(",") ? t.replace(/\./g, "").replace(",", ".") : t;
-    return /^\d+(\.\d+)?$/.test(n) ? Math.round(parseFloat(n) * 100) / 100 : NaN;
-}
-const formatarValor = (v) => (Number(v) ? Number(v).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "");
 
 /* ------------------------------------------------------------------ pedido, OP e item */
 
@@ -323,8 +317,6 @@ function preencher(r) {
     $("#classificacao").val(r.classificacao ? String(r.classificacao) : "");
     $("#situacao").val(r.situacao);
     $("#descricao").val(r.descricao || "");
-    $("#outros_custos").val(formatarValor(r.outros_custos));
-    $("#outros_custos_descricao").val(r.outros_custos_descricao || "");
     $("#data_abertura").val(r.data_abertura || "");
     $("#data_resolucao").val(r.data_resolucao || "");
     $("#dados_registro").html([
@@ -364,8 +356,6 @@ function coletar() {
         classificacao: $("#classificacao").val() ? Number($("#classificacao").val()) : null,
         situacao: $("#situacao").val(),
         descricao: String($("#descricao").val() || "").trim(),
-        outros_custos: lerValor($("#outros_custos").val()),
-        outros_custos_descricao: String($("#outros_custos_descricao").val() || "").trim(),
         op_retrabalho: Number($("#op_retrabalho").val()) || 0,
     };
 }
@@ -378,11 +368,9 @@ function validar(d) {
             ? "Pedido (tecle Enter no número para conferir, ou busque pela lupa)" : "Pedido ou OP original (um dos dois)"]);
     }
     if (!d.descricao) p.push(["#descricao", "Descrição do problema"]);
-    if (Number.isNaN(d.outros_custos)) p.push(["#outros_custos", "Outros custos (só números, ex.: 350,00)"]);
     if (d.data_ocorrencia && d.data_ocorrencia > hoje()) p.push(["#data_ocorrencia", "Data da ocorrência (não pode ser futura)"]);
     if (!p.length) return true;
     p.forEach(([c]) => $(c).addClass("is-invalid"));
-    if (p.some(([c]) => c === "#outros_custos")) $("#secao_custos").collapse("show");
     Swal.fire({ icon: "warning", title: "Revise os campos", html: `<ul class="text-left mb-0">${p.map(([, t]) => `<li>${escapar(t)}</li>`).join("")}</ul>` })
         .then(() => $(p[0][0]).trigger("focus"));
     return false;
@@ -445,19 +433,21 @@ export function iniciarFormulario(m) {
         desenharAnexos();
         if (modo !== "create") {
             carregarCustos();
+            // Despesas: gravadas na hora (lançar, alterar, aprovar), à parte do Salvar do retrabalho; mudam o custo
+            despesas = iniciarDespesas({ retrabalho: registro.codigo, aoMudar: carregarCustos });
             iniciarHistorico({ tabela: "retrabalho", registroId: registro.codigo });
         }
 
         if (modo === "view") {
             mostrarVinculoDoRegistro(registro);
-            $("#form-cadastro").find("input, select, textarea").prop("disabled", true);
+            $("#form-cadastro").find("input, select, textarea").not("#secao_despesas *").prop("disabled", true);
             $("#btn_nova_classificacao, [data-busca]").prop("disabled", true);
             $("#form-cadastro .ajuda").not("#ajuda_anexos").addClass("d-none");
             $("#rotulo_pedido").removeClass("obrigatorio");
             $("#menu_retrabalho").html(menuAcoes(registro));
             $("#btn_editar").replaceWith(`<a ${linkPermitido(`${base()}/ppcp/reworks/edit/${registro.codigo}`, "alterar")} class="btn btn-primary" id="btn_editar"><i class="fas fa-pen mr-1"></i> Editar</a>`);
             ligarCustos();
-            ligarAcoes({ aoConcluir: (x) => { if (x && x.excluido) location.href = `${base()}/ppcp/reworks`; else location.reload(); }, registro: () => registro });
+            ligarAcoes({ aoConcluir: (x) => { if (x && x.despesa && despesas) { despesas.recarregar(); carregarCustos(); return; } if (x && x.excluido) location.href = `${base()}/ppcp/reworks`; else location.reload(); }, registro: () => registro });
             return;
         }
 
@@ -475,12 +465,9 @@ export function iniciarFormulario(m) {
             $("#classificacao").val(String(k.codigo));
             alterado = true;
         });
-        $("#outros_custos").on("change", function () {
-            const v = lerValor($(this).val());
-            if (!Number.isNaN(v)) $(this).val(formatarValor(v)).removeClass("is-invalid");
-        });
         $("#btn_salvar").on("click", salvar);
         $("#form-cadastro").on("input change", "input, select, textarea", function () {
+            if ($(this).closest("#secao_despesas").length) return; // despesas gravam à parte
             if (this.id !== "arquivos") alterado = true;
             if ($(this).hasClass("is-invalid") && String($(this).val() || "").trim()) $(this).removeClass("is-invalid");
         });
