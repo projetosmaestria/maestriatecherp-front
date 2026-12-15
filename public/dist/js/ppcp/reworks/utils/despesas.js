@@ -448,7 +448,8 @@ export function abrirLancamento({ retrabalho, despesa = null, aoGravar = () => {
         leitura = { sugestao: s, confianca: conf, avisos: x.avisos || [] };
         const preenchidos = [];
         const vazio = (sel) => !String($m.find(sel).val() || "").trim();
-        if (s.data && vazio("#dp_data") && /^\d{4}-\d{2}-\d{2}/.test(s.data)) { $m.find("#dp_data").val(String(s.data).slice(0, 10)); marcar("dp_data", conf.data); preenchidos.push("data"); }
+        // Data: vazia ou ainda a de hoje que a tela sugeriu (o usuário não mexeu), sem aceitar data futura
+        if (s.data && /^\d{4}-\d{2}-\d{2}/.test(s.data) && String(s.data).slice(0, 10) <= hoje() && (vazio("#dp_data") || (!dataMexida && $m.find("#dp_data").val() === hoje()))) { $m.find("#dp_data").val(String(s.data).slice(0, 10)); marcar("dp_data", conf.data); preenchidos.push("data"); }
         if (s.valor && vazio("#dp_valor")) {
             const v = typeof s.valor === "number" ? s.valor : lerValor(s.valor);
             if (v > 0) { $m.find("#dp_valor").val(formatarValor(v)); marcar("dp_valor", conf.valor); preenchidos.push("valor"); }
@@ -477,12 +478,14 @@ export function abrirLancamento({ retrabalho, despesa = null, aoGravar = () => {
         lerComprovante(a);
     }
     $m.on("change", "#dp_arquivo, #dp_camera", function () { const l = [...(this.files || [])]; this.value = ""; escolher(l); });
+    let dataMexida = false; // a data foi trocada pelo usuário (a leitura não a substitui)
     $m.on("click", "[data-dp-tirar]", (e) => { e.preventDefault(); arquivo = null; leitura = null; $m.find("#dp_leitura").empty(); desenharComprovante(); });
     $m.on("click", "[data-dp-remover]", (e) => { e.preventDefault(); removerComprovante = true; sujo = true; desenharComprovante(); });
     $m.on("click", "[data-dp-desfazer]", (e) => { e.preventDefault(); removerComprovante = false; desenharComprovante(); });
     $m.on("change", "#dp_valor", function () { const v = lerValor($(this).val()); if (v && !Number.isNaN(v)) $(this).val(formatarValor(v)); });
     $m.on("input change", "#dp_data, #dp_valor, #dp_documento, #dp_descricao, #dp_vencimento", function (e) {
         sujo = true;
+        if (this.id === "dp_data" && e.originalEvent) dataMexida = true;
         if (e.type === "input") limparSugestao(this.id);
         if (String($(this).val() || "").trim()) $(this).removeClass("is-invalid");
     });
