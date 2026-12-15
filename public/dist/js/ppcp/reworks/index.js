@@ -3,6 +3,8 @@ import { criarPrevia } from "./utils/detalhe.js";
 import { ligarAcoes, excluir, mudarSituacao } from "./utils/acoes.js";
 import { abrirClassificacoes } from "./utils/classificacoes.js";
 import { abrirImportacao } from "./utils/importar.js";
+import { abrirFilaDespesas } from "./utils/despesas.js";
+import { api_requisicao } from "../../helpers/api/requisicao.js";
 import { api_get } from "../../helpers/api/get.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
 import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
@@ -13,7 +15,8 @@ import { escapar, base } from "../../helpers/acoes_registro.js";
 /*
  * PPCP > Retrabalhos: busca, situação (seletor segmentado e indicadores clicáveis), classificação, dealer e período da
  * ocorrência, mais o filtro avançado, as colunas, a prévia, o menu Mais ações, a mudança de situação e a exclusão dos
- * marcados, a exportação (dos filtrados ou dos marcados), o cadastro de classificações e a importação da planilha.
+ * marcados, a exportação (dos filtrados ou dos marcados), o cadastro de classificações, a importação da planilha e a
+ * fila "Despesas a aprovar" (aprovar gera o título a pagar).
  */
 
 const CHAVE_FILTROS = "retrabalhos_filtros";
@@ -130,7 +133,7 @@ $(async function () {
         tabela.ajax.reload(() => { if (aberto && registros.has(String(aberto))) previa.abrir(aberto); else previa.fechar(); }, false);
     };
     ligarAcoes({
-        aoConcluir: (r) => { if (r && r.excluido) previa.fechar(); aposAcao(); },
+        aoConcluir: (r) => { if (r && r.excluido) previa.fechar(); if (r && r.despesa) contarDespesas(); aposAcao(); },
         registro: (codigo) => registros.get(String(codigo)),
         mesmoPedido: (r) => {
             filtroAvancado.limpar();
@@ -169,6 +172,15 @@ $(async function () {
         const ids = selecionados();
         if (ids.length && (await mudarSituacao(ids, String($(this).data("situacao-lote"))))) aposAcao();
     });
+
+    // Despesas aguardando aprovação: quantidade no botão e a fila com aprovar/recusar em lote
+    const contarDespesas = async () => {
+        const r = await api_requisicao("GET", "/retrabalho/despesas?situacao=P&limit=1");
+        const total = r.ok && r.dados ? Number(r.dados.total) || 0 : 0;
+        $("#qtd_despesas_aprovar").text(total.toLocaleString("pt-BR")).toggleClass("d-none", !total);
+    };
+    contarDespesas();
+    $("#btnDespesasAprovar").on("click", () => abrirFilaDespesas({ aoMudar: () => { contarDespesas(); aposAcao(); } }));
 
     $("#btnClassificacoes").on("click", (e) => {
         e.preventDefault();

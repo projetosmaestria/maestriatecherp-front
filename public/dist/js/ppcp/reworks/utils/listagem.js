@@ -8,7 +8,7 @@ import { menuAcoes } from "./acoes.js";
 /*
  * Grid de PPCP > Retrabalhos, com as colunas escolhidas pelo usuário (GET /grid_preferencia/retrabalhos).
  * Tipos próprios do catálogo: retrabalho (número + ID da planilha), pedido, cliente (com cidade/UF), situacao (selo) e
- * termo (selo da situação do último termo de entrega).
+ * termo (selo da situação do último termo de entrega); "Despesas a aprovar" vira um selo quando há alguma.
  * Os registros da página ficam em `registros` (código -> linha da API).
  */
 
@@ -36,6 +36,9 @@ const VALORES = {
     produto: (r) => (r.produto ? `<div>${escapar(r.produto_descricao || "")}</div><div class="grid-subtitulo">Cód. ${escapar(r.produto)}</div>` : vazio),
     op: (r) => (r.op ? `<span class="grid-numero">${escapar(r.op)}</span>` : vazio),
     op_retrabalho: (r) => (r.op_retrabalho ? `<span class="grid-numero">${escapar(r.op_retrabalho)}</span>` : vazio),
+    // Despesas aguardando aprovação: selo quando há alguma (o clique abre o cadastro na seção de despesas)
+    despesas_pendentes: (r) => (Number(r.despesas_pendentes)
+        ? `<a href="${base()}/ppcp/reworks/view/${r.codigo}#despesas" class="badge badge-warning" title="Abrir as despesas do retrabalho">${Number(r.despesas_pendentes)} a aprovar</a>` : vazio),
 };
 const PRIORIDADE = { codigo: 1, cliente: 4, situacao: 5, pedido: 6, classificacao: 7, data_ocorrencia: 8, dealer: 9 };
 const DIREITA = new Set(["moeda", "quantidade"]);

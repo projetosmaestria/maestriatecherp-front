@@ -91,7 +91,7 @@ function desenharKpis(d) {
         kpi("fa-coins", "Custo total", moeda(c.total), d.total ? `média ${moeda(c.total / d.total)} por retrabalho` : ""),
         kpi("fa-boxes", "Material", moeda(c.material)),
         kpi("fa-user-clock", "Mão de obra", moeda(c.mao_obra), `${qtd(c.horas, 2)} h apontadas`),
-        kpi("fa-truck", "Outros custos", moeda(c.outros), "frete, viagem, diárias"),
+        kpi("fa-receipt", "Despesas", moeda(c.despesas ?? c.outros), "frete, viagem, diárias (sem as recusadas)"),
     ].join(""));
 }
 

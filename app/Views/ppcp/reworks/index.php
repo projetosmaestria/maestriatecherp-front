@@ -38,6 +38,9 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
                 <a <?= bloqueio_permissao('1048.05') ?> href="<?= base_url('ppcp/reworks/analysis') ?>" class="btn btn-outline-secondary" id="btnAnalise">
                     <i class="fas fa-chart-bar mr-1"></i> Análise
                 </a>
+                <button type="button" class="btn btn-outline-secondary" id="btnDespesasAprovar" title="Despesas lançadas nos retrabalhos aguardando aprovação">
+                    <i class="fas fa-receipt mr-1"></i> Despesas a aprovar <span class="badge badge-warning d-none" id="qtd_despesas_aprovar"></span>
+                </button>
                 <div class="btn-group">
                     <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
                         <i class="fas fa-cog mr-1"></i> Mais

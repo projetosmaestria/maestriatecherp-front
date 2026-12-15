@@ -3,7 +3,7 @@ import { criarPainelDetalhe } from "../../../helpers/painel_detalhe.js";
 import { rodapePrevia, moeda, qtd, dataBr, escapar, base } from "../../../helpers/acoes_registro.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
 import { seloSituacao, seloTermo, nomeCliente, cidadeUf, htmlAnexos, carregarMiniaturas, estilosAnexos, SITUACOES } from "./comum.js";
-import { menuAcoes } from "./acoes.js";
+import { menuAcoes, textoDespesas } from "./acoes.js";
 
 /*
  * Prévia do retrabalho na listagem (GET /retrabalho/:id/resumo): pedido, cliente, dealer, cidade/UF, produto,
@@ -44,7 +44,7 @@ function desenhar(r) {
                 linha("OP de retrabalho", r.op_retrabalho ? `${escapar(r.op_retrabalho)}${c.op_retrabalho ? ` <span class="grid-subtitulo">${escapar(c.op_retrabalho.situacao_nome)}</span>` : ""}` : "Não gerada"),
                 linha("Material", moeda(c.material)),
                 linha("Mão de obra", `${moeda(c.mao_obra)} <span class="grid-subtitulo">(${qtd(c.horas, 2)} h)</span>`),
-                linha("Outros custos", moeda(c.outros)),
+                linha("Despesas", `${moeda(c.despesas ?? c.outros)}${textoDespesas(c) ? `<div class="grid-subtitulo">${textoDespesas(c)}</div>` : ""}`),
                 linha("<b>Total</b>", `<b>${moeda(c.total)}</b>`),
                 c.sem_custo_hora && c.horas ? '<p class="grid-subtitulo mb-0 mt-1">Custo da hora de retrabalho zerado em Parâmetros da empresa.</p>' : "",
             ].join("")),

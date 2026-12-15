@@ -141,7 +141,7 @@ $mudaSituacao = has_permission('1048.08');
                 <div class="card">
                     <div class="card-header">
                         <a data-toggle="collapse" href="#secao_custos" role="button" aria-expanded="false" aria-controls="secao_custos">
-                            <span>Custos <small class="d-none d-md-inline">· OP de retrabalho, material, horas e outros custos <span id="resumo_custos"></span></small></span>
+                            <span>Custos <small class="d-none d-md-inline">· OP de retrabalho, material, horas e despesas <span id="resumo_custos"></span></small></span>
                             <i class="fas fa-angle-down"></i>
                         </a>
                     </div>
@@ -159,20 +159,23 @@ $mudaSituacao = has_permission('1048.08');
                                 <input type="hidden" id="op_retrabalho">
                                 <span class="align-self-center grid-subtitulo" id="op_retrabalho_texto"></span>
                             </div>
-                            <div class="row">
-                                <div class="col-6 col-lg-3">
-                                    <div class="form-group">
-                                        <label for="outros_custos">Outros custos (R$)</label>
-                                        <input type="text" id="outros_custos" class="form-control text-right" inputmode="decimal" autocomplete="off" placeholder="0,00">
-                                    </div>
-                                </div>
-                                <div class="col-12 col-lg-9">
-                                    <div class="form-group">
-                                        <label for="outros_custos_descricao">Descrição dos outros custos</label>
-                                        <input type="text" id="outros_custos_descricao" class="form-control" maxlength="255" placeholder="Ex.: frete da devolução, diária da equipe, viagem">
-                                    </div>
-                                </div>
-                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card" id="card_despesas">
+                    <div class="card-header">
+                        <a data-toggle="collapse" href="#secao_despesas" role="button" aria-expanded="false" aria-controls="secao_despesas">
+                            <span>Despesas <span id="selo_despesas"></span> <small class="d-none d-md-inline">· frete, viagem, diárias e outros gastos, com o comprovante <span id="resumo_despesas"></span></small></span>
+                            <i class="fas fa-angle-down"></i>
+                        </a>
+                    </div>
+                    <div id="secao_despesas" class="collapse">
+                        <div class="card-body" id="despesas_corpo">
+                            <?php if ($novo): ?>
+                                <p class="text-muted mb-0">Grave o retrabalho antes: depois as despesas (frete, viagem, diárias...) são lançadas por aqui, com a foto do comprovante, e aprovadas para gerar o financeiro.</p>
+                            <?php else: ?>
+                                <div class="text-muted"><span class="spinner-border spinner-border-sm mr-2"></span>Carregando…</div>
+                            <?php endif ?>
                         </div>
                     </div>
                 </div>
