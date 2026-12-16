@@ -1098,6 +1098,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('products_by_sector/exportar/(:alpha)', 'Products_by_sector::exportar/$1');
         $routes->get('sector_comparison', 'Sector_comparison::index');
         $routes->get('sector_comparison/exportar/(:alpha)', 'Sector_comparison::exportar/$1');
+        $routes->get('future_delivery_stock', 'Future_delivery_stock::index');
+        $routes->get('future_delivery_stock/exportar/(:alpha)', 'Future_delivery_stock::exportar/$1');
         $routes->get('products_report', 'Products_report::index');
         $routes->get('products_report/exportar/(:alpha)', 'Products_report::exportar/$1');
         $routes->get('lot_series', 'Lot_series::index');

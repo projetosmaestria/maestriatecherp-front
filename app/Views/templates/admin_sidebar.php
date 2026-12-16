@@ -1355,6 +1355,7 @@
 				"\App\Controllers\Purchase\Stock_sheet",
 				"\App\Controllers\Purchase\Products_by_sector",
 				"\App\Controllers\Purchase\Sector_comparison",
+				"\App\Controllers\Purchase\Future_delivery_stock",
 				"\App\Controllers\Purchase\Products_report",
 				"\App\Controllers\Purchase\Stock_adjustments",
 				"\App\Controllers\Purchase\Mpt_adjustments",
@@ -1409,6 +1410,12 @@
 						<a <?= bloqueio_permissao('051.02') ?> href="<?= base_url('purchase/sector_comparison') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Sector_comparison") ? 'active' : '' ?>">
 							<i class="fas fa-exchange-alt nav-icon"></i>
 							<p>Comparativo entre setores</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('051.02') ?> href="<?= base_url('purchase/future_delivery_stock') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Future_delivery_stock") ? 'active' : '' ?>">
+							<i class="fas fa-truck-loading nav-icon"></i>
+							<p>Estoque e entrega futura</p>
 						</a>
 					</li>
 					<li class="nav-item">
