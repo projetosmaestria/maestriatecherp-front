@@ -1460,7 +1460,7 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Compra &gt; 060 - Necessidade de compra',
                 'objeto' => 'a necessidade de compra',
                 'funcoes' => [
-                    '01' => ['consultar e exportar a necessidade de compra', 'Acessar'],
+                    '01' => ['consultar e exportar a necessidade de compra e a necessidade para produção', 'Acessar'],
                     '02' => ['transferir estoque entre setores pela necessidade de compra', 'Acessar Transferência De Estoque'],
                 ],
             ],

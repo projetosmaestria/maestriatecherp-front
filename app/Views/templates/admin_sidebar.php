@@ -1317,6 +1317,13 @@
 							<p>Necessidade de compra</p>
 						</a>
 					</li>
+					<?php // No desktop: Compras > Compras > Necessidade de Compra para Produção (só com o módulo PPCP; a API confere) ?>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('060.01') ?> href="<?= base_url('purchase/production_purchase_needs') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Production_purchase_needs") ? 'active' : '' ?>">
+							<i class="fas fa-industry nav-icon"></i>
+							<p>Necessidade para produção</p>
+						</a>
+					</li>
 					<?php // No desktop: Compras > Arquivos Transportadora > Importação do arquivo CONEMB (466) ?>
 					<li class="nav-item">
 						<a <?= bloqueio_permissao('466.01') ?> href="<?= base_url('purchase/conemb_import') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Conemb_import") ? 'active' : '' ?>">
