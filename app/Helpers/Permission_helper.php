@@ -1608,7 +1608,7 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; 051 - Produtos nos setores',
                 'funcoes' => [
                     '01' => ['consultar a movimentação e a evolução do estoque', 'Consultar'],
-                    '02' => ['exportar a movimentação e a evolução do estoque e emitir os relatórios de produtos nos setores e do comparativo de estoque entre setores', 'Relatórios'],
+                    '02' => ['exportar a movimentação e a evolução do estoque e emitir os relatórios de produtos nos setores, do comparativo de estoque entre setores e de estoque e entrega futura', 'Relatórios'],
                     '03' => ['consultar os lotes e séries', 'Distribuição do estoque deste produto nas(os) Séries/Lotes'],
                 ],
             ],
