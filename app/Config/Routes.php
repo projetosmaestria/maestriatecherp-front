@@ -1047,6 +1047,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Necessidade de compra (060): listagem calculada na API, prévia e ações em lote
         $routes->get('purchase_needs', 'Purchase_needs::index');
         $routes->get('purchase_needs/exportar/(:alpha)', 'Purchase_needs::exportar/$1');
+        $routes->get('production_purchase_needs', 'Production_purchase_needs::index');
+        $routes->get('production_purchase_needs/exportar/(:alpha)', 'Production_purchase_needs::exportar/$1');
         // Avaliação de fornecedores (IQF, 1029) e a parametrização (1031); a API manda o link do painel nas notificações do recálculo
         $routes->get('supplier_rating', 'Supplier_rating::index');
         $routes->get('supplier_rating/exportar/(:alpha)', 'Supplier_rating::exportar/$1');
