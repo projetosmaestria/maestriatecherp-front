@@ -364,11 +364,42 @@ $m = fn($v) => esc($moeda($v));
             $linhas, ['<strong>Total</strong>', '<strong>' . esc(P::inteiro($t->pedidos ?? 0)) . '</strong>', '<strong>' . $m($t->valor_vendido ?? 0) . '</strong>', '', '',
                 $bloqCom ? '' : '<strong>' . $m($t->base_comissao ?? 0) . '</strong>',
                 $bloqCom ? '' : '<strong>' . $m($t->comissao ?? 0) . '</strong>' . $sub('paga ' . P::moeda($t->comissao_paga ?? 0) . ' · liberada ' . P::moeda($t->comissao_liberada ?? 0))]) ?>
+    <?php elseif ($chave === 'retrabalhos'): ?>
+        <?php
+        $t = $s->totais ?? (object) [];
+        $classes = ['A' => 'selo-alerta', 'P' => 'selo-aviso', 'R' => 'selo-ok'];
+        $linhas = array_map(function ($x) use ($data, $m, $sub, $classes) {
+            $c = $x->custos ?? (object) [];
+            return [
+                esc($x->codigo) . $sub($data($x->data ?? null)),
+                esc($x->pedido_numero ?? '—'),
+                esc(mb_strimwidth((string) ($x->descricao ?? ''), 0, 160, '…')) . $sub(implode(' · ', array_filter([$x->produto ?? '', $x->classificacao ?? '']))),
+                '<span class="selo ' . ($classes[$x->situacao ?? ''] ?? 'selo-neutro') . '">' . esc($x->situacao_nome ?? '') . '</span>',
+                $m($c->material ?? 0), $m($c->mao_obra ?? 0), $m($c->despesas ?? 0), $m($c->total ?? 0),
+            ];
+        }, $itens);
+        $lancamentos = array_map(fn($x) => [
+            esc($x->retrabalho),
+            esc(P::TIPOS_CUSTO[$x->tipo ?? ''] ?? '') . $sub($x->situacao_nome ?? ''),
+            esc($x->descricao ?? '') . $sub(implode(' · ', array_filter([$x->fornecedor ?? '', ($x->documento ?? '') !== '' ? 'doc. ' . $x->documento : '', ($x->base ?? '') === 'previsto' ? 'quantidade prevista' : '']))),
+            esc($data($x->data ?? null) ?: '—'),
+            ($x->quantidade ?? null) === null ? '—' : esc(number_format((float) $x->quantidade, 2, ',', '.')) . (($x->tipo ?? '') === 'mao_obra' ? ' h' : ''),
+            ($x->custo_unitario ?? null) === null ? '—' : $m($x->custo_unitario),
+            $m($x->valor ?? 0),
+        ], $s->custos ?? []);
+        ?>
+        <?= $tabela([['Nº', '', '11%'], ['Pedido', '', '10%'], ['O que aconteceu', '', '23%'], ['Situação', '', '13%'], ['Material', 'direita num', '11%'], ['Mão de obra', 'direita num', '10%'], ['Despesas', 'direita num', '11%'], ['Custo total', 'direita num', '11%']],
+            $linhas, ['<strong>Total</strong>', '', '', '', '<strong>' . $m($t->material ?? 0) . '</strong>', '<strong>' . $m($t->mao_obra ?? 0) . '</strong>', '<strong>' . $m($t->despesas ?? 0) . '</strong>', '<strong>' . $m($t->total ?? 0) . '</strong>']) ?>
+        <?php if ($lancamentos): ?>
+            <div class="sub" style="margin: 6px 0 3px"><strong>Custos dos retrabalhos</strong></div>
+            <?= $tabela([['Retrab.', '', '10%'], ['Tipo', '', '15%'], ['Descrição', '', '30%'], ['Data', 'num', '10%'], ['Quantidade', 'direita num', '11%'], ['Custo unitário', 'direita num', '12%'], ['Valor', 'direita num', '12%']],
+                $lancamentos, ['<strong>Total</strong>', '', '', '', '', '', '<strong>' . $m($t->total ?? 0) . '</strong>']) ?>
+        <?php endif ?>
     <?php endif ?>
     </div>
 <?php endforeach ?>
 
-<p class="nota">Recebido e pago: valor efetivamente pago dos títulos baixados (juros e descontos à parte); em aberto: títulos sem pagamento, de qualquer vencimento. Vendido: pedidos aprovados e faturados; faturado: notas de venda dos pedidos do projeto. Custo e receita estimados vêm do planejamento do cadastro ou, quando vazios, da soma das atividades. O período filtra só "No período" e as seções; a faixa, o andamento, o resultado e o previsto × realizado são do projeto inteiro. Só entra o movimento das empresas liberadas para o usuário, e cada bloco exige a permissão da tela de origem.</p>
+<p class="nota">Recebido e pago: valor efetivamente pago dos títulos baixados (juros e descontos à parte); em aberto: títulos sem pagamento, de qualquer vencimento. Vendido: pedidos aprovados e faturados; faturado: notas de venda dos pedidos do projeto. Custo e receita estimados vêm do planejamento do cadastro ou, quando vazios, da soma das atividades. O período filtra só "No período" e as seções; a faixa, o andamento, o resultado e o previsto × realizado são do projeto inteiro. Só entra o movimento das empresas liberadas para o usuário, e cada bloco exige a permissão da tela de origem. O custo dos retrabalhos (material e horas da OP de retrabalho e despesas não recusadas) não entra no pago nem nas margens, só na margem com retrabalho.</p>
 <!--estilos-->
 h2 { page-break-after: avoid; font-size: 10pt; color: #3d5170; margin: 12px 0 5px; padding-bottom: 2px; border-bottom: 1px solid #dde2e8; }
 h2 small { font-size: 7.5pt; color: #6b7280; font-weight: normal; }
