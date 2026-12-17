@@ -845,6 +845,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Relatórios gerenciais > Relatório de pagamentos (386)
         $routes->get('payments_report', 'Payments_report::index');
         $routes->get('payments_report/exportar/(:alpha)', 'Payments_report::exportar/$1');
+        // Relatórios gerenciais > Análise por centro de custo (recebimentos 375.01, pagamentos 386.01)
+        $routes->get('cost_center_analysis', 'Cost_center_analysis::index');
+        $routes->get('cost_center_analysis/exportar/(:alpha)', 'Cost_center_analysis::exportar/$1');
 
         // Recebimentos > Cobranças (113): carta de cobrança, 2ª via do boleto, duplicata, recibo e tipo de recebimento (API /cobranca)
         $routes->get('collections', 'Collections::index');
