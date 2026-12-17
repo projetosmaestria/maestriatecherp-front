@@ -2778,6 +2778,7 @@
 					['Apuração do ICMS', 'fa-file-alt', 'accounting/icms_assessment', '313.01', '\App\Controllers\Accounting\Icms_assessment'],
 					['Apuração do NCM', 'fa-file-alt', 'accounting/ncm_assessment', '1050.01', '\App\Controllers\Accounting\Ncm_assessment'],
 					['Apuração do PIS/PASEP e da COFINS', 'fa-file-alt', 'accounting/pis_cofins_assessment', '1051.01', '\App\Controllers\Accounting\Pis_cofins_assessment'],
+					['Créditos de CBS/IBS', 'fa-percentage', 'accounting/ibs_cbs_credits', '1052.01', '\App\Controllers\Accounting\Ibs_cbs_credits'],
 					['Posição do estoque inventariado', 'fa-file-alt', 'accounting/inventory_position', '096.05', '\App\Controllers\Accounting\Inventory_position'],
 					['Movimentação de produtos do inventário', 'fa-file-alt', 'accounting/inventory_movement', '096.05', '\App\Controllers\Accounting\Inventory_movement'],
 				]],

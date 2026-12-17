@@ -1672,6 +1672,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('ncm_assessment/exportar/(:alpha)', 'Ncm_assessment::exportar/$1');
         $routes->get('pis_cofins_assessment', 'Pis_cofins_assessment::index');
         $routes->get('pis_cofins_assessment/exportar/(:alpha)', 'Pis_cofins_assessment::exportar/$1');
+        // Créditos de CBS/IBS (1052)
+        $routes->get('ibs_cbs_credits', 'Ibs_cbs_credits::index');
+        $routes->get('ibs_cbs_credits/configuracao', 'Ibs_cbs_credits::configuracao');
+        $routes->get('ibs_cbs_credits/exportar/(:alpha)', 'Ibs_cbs_credits::exportar/$1');
         // Livro fiscal: registros de entrada (069) e de saída (097) e o termo de abertura/encerramento (067)
         $routes->get('fiscal_book/entradas', 'Fiscal_book::entradas');
         $routes->get('fiscal_book/saidas', 'Fiscal_book::saidas');

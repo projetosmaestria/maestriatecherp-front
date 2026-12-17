@@ -218,6 +218,9 @@ class UserLog extends BaseController
         // Documentos fiscais recebidos: manifestações e XML completo (registro = nfe_destinadas.ID) e a configuração por empresa
         'nfe_destinadas' => ['nome' => 'Documentos fiscais recebidos', 'tela' => 'sales/received_documents#'],
         'dfe_configuracao' => ['nome' => 'Configuração dos documentos fiscais recebidos', 'tela' => 'sales/received_documents/configuracao?empresa='],
+        // Créditos de CBS/IBS: marcação "sem direito" (registro = ID do documento) e a credencial da Receita por raiz de CNPJ
+        'credito_ibscbs_documento' => ['nome' => 'Créditos de CBS/IBS', 'tela' => 'accounting/ibs_cbs_credits#'],
+        'credito_ibscbs_configuracao' => ['nome' => 'Credencial da Receita (CBS)', 'tela' => 'accounting/ibs_cbs_credits/configuracao?base='],
         'regras_comis' => ['nome' => 'Regras de comissão', 'tela' => 'general/commission_rules/view/'],
         'regras_desconto' => ['nome' => 'Regras de desconto', 'tela' => 'general/discount_rules/view/'],
         'obs_prod' => ['nome' => 'Histórico (observações) do produto', 'tela' => 'general/products/view/'],
