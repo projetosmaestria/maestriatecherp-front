@@ -90,6 +90,10 @@ export async function abrirBaixaReceber({ codigos, aoConcluir }) {
     const semMovConta = !noCaixa && titulos[0] && titulos[0].movimento_conta === false;
     // Título com boleto em rateio no banco: a baixa manual não lança a parte dos fornecedores (só a baixa pelo retorno)
     const avisosRateio = titulos.map((t) => t.aviso_rateio).filter(Boolean);
+    // Boleto registrado no banco e ainda em aberto: a baixa do boleto é pedida ao banco junto, como no SAX desktop
+    const comBoleto = titulos.filter((t) => t.boleto_banco && t.boleto_banco.pelo_saxweb);
+    const semBaixaBoleto = titulos.filter((t) => t.boleto_banco && !t.boleto_banco.pelo_saxweb);
+    const nomesTitulos = (l) => l.map((t) => esc(t.documento || t.codigo)).join(", ");
 
     const linhaTitulo = (t, i) => {
         const campo = (nome, valor, travado, avisoCampo, extra = "") => `<div class="d-flex align-items-center">
@@ -124,6 +128,8 @@ export async function abrirBaixaReceber({ codigos, aoConcluir }) {
                 : `<div class="alert alert-info d-flex align-items-start py-2" role="status"><i class="fas fa-university fa-lg mr-2 mt-1"></i><div><b>Você não tem caixa aberto: a baixa vai para a conta escolhida.</b><div class="small">Cheques ficam em carteira e cartões viram recebíveis (entram na conta no depósito e na conciliação do cartão). Pix só é recebido com o caixa aberto (Financeiro &gt; Movimento de caixa/balcão).</div></div></div>`}
             ${bloqueados.length ? `<div class="alert alert-warning small py-2">Ficaram de fora: ${bloqueados.map((t) => esc(t.bloqueio)).join(" ")}</div>` : ""}
             ${avisosRateio.length ? `<div class="alert alert-warning small py-2" role="alert"><i class="fas fa-random mr-1"></i>${avisosRateio.map(esc).join("<br>")}</div>` : ""}
+            ${comBoleto.length ? `<div class="alert alert-info small py-2"><i class="fas fa-barcode mr-1"></i>${comBoleto.length === 1 ? "Este título tem" : `${comBoleto.length} títulos têm`} boleto em aberto no banco (${nomesTitulos(comBoleto)}): ao baixar, o SAX Web pede ao banco a baixa do boleto, para o cliente não pagar de novo.</div>` : ""}
+            ${semBaixaBoleto.length ? `<div class="alert alert-warning small py-2" role="alert"><i class="fas fa-barcode mr-1"></i>O SAX Web não consegue baixar no banco o boleto de ${nomesTitulos(semBaixaBoleto)}: baixe o boleto no banco ou pelo SAX desktop. O título pode ser baixado aqui, depois de uma confirmação.</div>` : ""}
             ${semMovConta ? '<div class="alert alert-warning small py-2">O tipo de recebimento deste título não movimenta conta: a baixa não lança dinheiro na conta (como no SAX desktop).</div>' : ""}
             <div class="form-row">
               <div class="form-group col-6 col-lg-3">
@@ -507,7 +513,19 @@ export async function abrirBaixaReceber({ codigos, aoConcluir }) {
         };
         if (!noCaixa) { corpo.conta = Number($m.find("#bxr_conta").val()); corpo.conciliar = $m.find("#bxr_conciliar").is(":checked"); }
         const $b = $m.find("#bxr_confirmar").prop("disabled", true);
-        const resp = await api_requisicao("POST", "/baixa_titulos", corpo);
+        let resp = await api_requisicao("POST", "/baixa_titulos", corpo);
+        // O banco não baixou o boleto: como o SAX desktop, o usuário decide se baixa o título assim mesmo
+        if (!resp.ok && resp.status === 409 && resp.dados && resp.dados.boleto_nao_baixado) {
+            const boletos = Array.isArray(resp.dados.boletos) ? resp.dados.boletos : [];
+            const seguir = await Swal.fire({
+                icon: "warning", title: "O boleto não foi baixado no banco",
+                html: `<ul class="small text-left mb-2">${boletos.slice(0, 10).map((x) => `<li><b>${esc(x.documento || x.codigo)}</b>: ${esc(x.motivo)}</li>`).join("")}${boletos.length > 10 ? `<li>e mais ${boletos.length - 10}</li>` : ""}</ul>
+                    <p class="small mb-0">Nenhum título foi baixado. Confira se o cliente não pagou também o boleto. Se baixar o título mesmo assim e o boleto ainda estiver em aberto, baixe-o no banco ou pelo SAX desktop.</p>`,
+                showCancelButton: true, confirmButtonText: "Baixar o título mesmo assim", cancelButtonText: "Cancelar", confirmButtonColor: "#3d5170",
+            });
+            if (!seguir.isConfirmed) return $b.prop("disabled", false);
+            resp = await api_requisicao("POST", "/baixa_titulos", { ...corpo, boleto_em_aberto: true });
+        }
         $b.prop("disabled", false);
         if (!resp.ok) return avisarErroApi(resp, "Não foi possível baixar");
         $m.modal("hide");
