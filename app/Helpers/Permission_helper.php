@@ -1450,14 +1450,14 @@ if (!function_exists('permissoes_grupos')) {
             '375' => [
                 'caminho' => 'Aba Financeiro &gt; Relatório Gerencial &gt; 375 - Relatório de recebimentos',
                 'objeto' => 'o relatório de recebimentos',
-                'funcoes' => ['01' => ['ver o relatório de recebimentos', 'Visualizar']],
+                'funcoes' => ['01' => ['ver o relatório de recebimentos e os recebimentos da análise por centro de custo', 'Visualizar']],
             ],
             // Relatório de pagamentos (desktop FINANCEIRO/RelPagamentos.pas): o desktop só tem "Visualizar", que abre,
             // consulta e exporta
             '386' => [
                 'caminho' => 'Aba Financeiro &gt; Relatório Gerencial &gt; 386 - Relatório de pagamentos',
                 'objeto' => 'o relatório de pagamentos',
-                'funcoes' => ['01' => ['ver o relatório de pagamentos', 'Visualizar']],
+                'funcoes' => ['01' => ['ver o relatório de pagamentos e os pagamentos da análise por centro de custo', 'Visualizar']],
             ],
             // Necessidade de compra (desktop VENDAS/NecCompra.pas): .01 abre, consulta, exporta e é exigida pelas ações em
             // lote (que conferem também a permissão da tela de destino); .02 libera a transferência entre setores

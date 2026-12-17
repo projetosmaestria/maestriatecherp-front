@@ -2239,7 +2239,7 @@
 			</li>
 
 			<!-- Relatórios gerenciais (Financeiro > Relatório Gerencial do desktop) -->
-			<?php $menu_open = in_array($controller, ["\App\Controllers\Financial\Receipts_report", "\App\Controllers\Financial\Payments_report"]); ?>
+			<?php $menu_open = in_array($controller, ["\App\Controllers\Financial\Receipts_report", "\App\Controllers\Financial\Payments_report", "\App\Controllers\Financial\Cost_center_analysis"]); ?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-chart-bar"></i>
@@ -2259,6 +2259,12 @@
 						<a <?= bloqueio_permissao('386.01') ?> href="<?= base_url('financial/payments_report') ?>" class="nav-link <?= $controller == "\App\Controllers\Financial\Payments_report" ? 'active' : '' ?>">
 							<i class="fas fa-file-invoice nav-icon"></i>
 							<p>Relatório de pagamentos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= \App\Controllers\Financial\Cost_center_analysis::liberada() ? '' : bloqueio_permissao('375.01') ?> href="<?= base_url('financial/cost_center_analysis') ?>" class="nav-link <?= $controller == "\App\Controllers\Financial\Cost_center_analysis" ? 'active' : '' ?>">
+							<i class="fas fa-balance-scale-left nav-icon"></i>
+							<p>Análise por centro de custo</p>
 						</a>
 					</li>
 				</ul>
