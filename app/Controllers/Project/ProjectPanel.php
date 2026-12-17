@@ -34,6 +34,7 @@ class ProjectPanel extends BaseController
         'atividades' => 'Atividades',
         'vendas_vendedor' => 'Vendas por vendedor',
         'equipe' => 'Equipe e interessados',
+        'retrabalhos' => 'Retrabalhos e custos',
     ];
 
     // Ações do "Mais ações" do projeto (as mesmas da listagem de Projetos), com a permissão da tela de destino
@@ -43,6 +44,7 @@ class ProjectPanel extends BaseController
         // Card "Portal do cliente" (etapa 7a): gerar, enviar, renovar, revogar e responder
         'portal' => '1023.08',
     ];
+    public const TIPOS_CUSTO = ['material' => 'Material', 'mao_obra' => 'Mão de obra', 'despesa' => 'Despesa'];
     private const PERMISSAO_PORTAL = '1023.08';
 
     // Saúde do projeto (decisão 3 da etapa 6), com o mesmo rótulo da tela
@@ -445,6 +447,26 @@ class ProjectPanel extends BaseController
             ]);
         }
 
+        // Retrabalhos dos pedidos do projeto: o custo fica fora do pago e das margens; a margem com ele vai à parte
+        $rt = $r->retrabalhos ?? null;
+        if ($bloq($rt)) {
+            $resultado[] = $semPermissao('Retrabalhos', $rt);
+        } elseif ($rt) {
+            $ct = $rt->custo ?? (object) [];
+            $mr = $rt->margem_com_retrabalho ?? (object) [];
+            $resultado[] = $item('Retrabalhos', self::inteiro($rt->quantidade ?? 0), (float) ($rt->quantidade ?? 0), 'inteiro', (int) ($rt->quantidade ?? 0) ? [
+                self::inteiro($rt->quantidade - $rt->resolvidos) . ' não resolvido(s) · ' . self::inteiro($rt->resolvidos) . ' resolvido(s)',
+                self::inteiro($rt->abertos) . ' aberto(s) · ' . self::inteiro($rt->em_producao) . ' em produção · ' . self::inteiro($rt->enviados) . ' enviado(s)',
+            ] : ['nenhum retrabalho nos pedidos do projeto']);
+            $resultado[] = $item('Custo dos retrabalhos', self::moeda($ct->total ?? 0), (float) ($ct->total ?? 0), 'moeda', [
+                'material ' . self::moeda($ct->material ?? 0) . ' · mão de obra ' . self::moeda($ct->mao_obra ?? 0) . ' · despesas ' . self::moeda($ct->despesas ?? 0),
+                ($rt->percentual_vendido ?? null) !== null ? self::pct($rt->percentual_vendido) . ' do total vendido' : null,
+                ($mr->valor ?? null) !== null ? 'margem realizada com retrabalho ' . self::moeda($mr->valor) . (($mr->percentual ?? null) !== null ? ' (' . self::pct($mr->percentual) . ')' : '') : null,
+                (int) ($rt->despesas_pendentes ?? 0) ? self::plural($rt->despesas_pendentes, 'despesa', 'despesas') . ' aguardando aprovação' : null,
+                (float) ($ct->horas_sem_custo ?? 0) ? number_format((float) $ct->horas_sem_custo, 1, ',', '.') . ' h sem custo da hora nos parâmetros da empresa' : null,
+            ]);
+        }
+
         $saude = $an->saude ?? null;
         if ($saude && isset(self::SAUDE[$saude->situacao ?? ''])) {
             $motivos = array_values(array_filter(is_array($saude->motivos ?? null) && $saude->motivos ? $saude->motivos : [$saude->motivo ?? '']));
@@ -656,6 +678,18 @@ class ProjectPanel extends BaseController
             foreach ($moedas as $coluna) {
                 $aba->getStyle($coluna . '2:' . $coluna . max(2, count($linhas)))->getNumberFormat()->setFormatCode('#,##0.00');
             }
+            // Os lançamentos (material, mão de obra e despesas) que formam o custo dos retrabalhos, em aba própria
+            if ($chave === 'retrabalhos' && !empty($s->custos)) {
+                $linhas = [['Retrabalho', 'Tipo', 'Descrição', 'Data', 'Fornecedor', 'Documento', 'Situação', 'Título a pagar', 'Quantidade', 'Custo unitário', 'Valor']];
+                foreach ($s->custos as $x) {
+                    $linhas[] = [$x->retrabalho, self::TIPOS_CUSTO[$x->tipo ?? ''] ?? ($x->tipo ?? ''), $x->descricao ?? '', self::data($x->data ?? null), $x->fornecedor ?? '', $x->documento ?? '',
+                        $x->situacao_nome ?? '', $x->titulo ?? '', ($x->quantidade ?? null) === null ? '' : (float) $x->quantidade, ($x->custo_unitario ?? null) === null ? '' : (float) $x->custo_unitario, (float) ($x->valor ?? 0)];
+                }
+                $linhas[] = ['Total', '', '', '', '', '', '', '', '', '', (float) ($s->totais->total ?? 0)];
+                $aba = $this->aba($planilha, 'Custos dos retrabalhos', $linhas, [3, 5, 6]);
+                $aba->getStyle('I2:I' . count($linhas))->getNumberFormat()->setFormatCode('#,##0.00##');
+                $aba->getStyle('J2:K' . count($linhas))->getNumberFormat()->setFormatCode('#,##0.00');
+            }
         }
         $planilha->setActiveSheetIndex(0);
         return $planilha;
@@ -845,6 +879,17 @@ class ProjectPanel extends BaseController
                     $linhas[] = ['Cidade', $c->codigo_ibge ?? '', trim(($c->nome ?? '') . '/' . ($c->uf ?? ''), '/'), '', '', '', ''];
                 }
                 return [$linhas, [], [4, 5]];
+            case 'retrabalhos':
+                $linhas = [['Retrabalho', 'Data', 'Classificação', 'Pedido', 'OP de retrabalho', 'Produto', 'O que aconteceu', 'Situação', 'Data da resolução', 'Empresa',
+                    'Horas', 'Material', 'Mão de obra', 'Despesas', 'Custo total', 'Despesas a aprovar']];
+                foreach ($itens as $x) {
+                    $c = $x->custos ?? (object) [];
+                    $linhas[] = [$x->codigo, self::data($x->data ?? null), $x->classificacao ?? 'Sem classificação', (string) ($x->pedido_numero ?? ''), $x->op_retrabalho ?? '', $x->produto ?? '',
+                        $x->descricao ?? '', $x->situacao_nome ?? '', self::data($x->data_resolucao ?? null), $x->empresa ?? '',
+                        $f($c->horas ?? 0), $f($c->material ?? 0), $f($c->mao_obra ?? 0), $f($c->despesas ?? 0), $f($c->total ?? 0), (int) ($x->despesas_pendentes ?? 0)];
+                }
+                $linhas[] = ['Total', '', '', '', '', '', '', '', '', '', $f($t->horas ?? 0), $f($t->material ?? 0), $f($t->mao_obra ?? 0), $f($t->despesas ?? 0), $f($t->total ?? 0), ''];
+                return [$linhas, ['K', 'L', 'M', 'N', 'O'], [4, 6, 7]];
         }
         return [[['Aviso'], ['Seção desconhecida.']], [], []];
     }

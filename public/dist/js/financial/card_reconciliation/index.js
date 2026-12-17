@@ -3,6 +3,7 @@ import { IDIOMA_DATATABLE } from "../../helpers/datatable_idioma.js";
 import { abrirBusca } from "../../helpers/modal_busca.js";
 import { configBuscaPlanoFinanceiro, textoPlanoFinanceiro, configBuscaCentroCusto, textoCentroCusto } from "../../helpers/buscas/financeiro.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
+import { abrirImportacaoIugu } from "./importar_iugu.js";
 
 /*
  * Financeiro > Movimentação > Conciliação de cartões (Conciliadora).
@@ -13,6 +14,8 @@ import { abrirExportacao } from "../../helpers/exportacao.js";
  * "Conciliações feitas" (lotes, itens e estorno: /conciliacao_cartao/conciliacoes).
  * Ajustes da adquirente (valor negativo, sem venda): "Lançar despesa" grava cada um como conta a pagar já baixada e
  * conciliada na conta de cartão escolhida (POST /conciliacao_cartao/ajustes/lancar); o estorno do lote desfaz.
+ * Planilha da Iugu (importar_iugu.js, POST /conciliacao_cartao/arquivo): a prévia vem do arquivo (previa.origem = "iugu"),
+ * sem a Conciliadora, e segue o mesmo caminho. O arquivo fica em `importacao` para reler depois de conciliar.
  */
 
 const CHAVE_FILTROS = "conciliacao_cartoes_filtros";
@@ -40,6 +43,7 @@ const REGRAS = {
     nsu_ou_autorizacao: "NSU (ou autorização, sem NSU no lançamento) e parcela",
     nsu_ou_autorizacao_valor: "NSU (ou autorização), parcela e valor",
     pix_valor: "PIX: data, autorização e valor",
+    codigo_iugu: "código da fatura (no NSU ou no Controle do cartão) e parcela",
     manual: "vínculo manual",
 };
 
@@ -54,6 +58,15 @@ const base = () => window.base_url || "";
 let previa = null;
 let grupoAtual = "prontos";
 let tabela = null;
+let empresas = [];
+let importacao = null; // { empresa, conta, nome, conteudo } da planilha da Iugu aberta na tela
+
+const daIugu = () => !!previa && previa.origem === "iugu";
+const fonte = () => (daIugu() ? "Iugu" : "Conciliadora");
+const temConciliadora = (codigo) => empresas.some((e) => String(e.codigo) === String(codigo) && e.conciliadora);
+/** O que identifica a prévia na API: a chave do arquivo importado ou o período consultado. */
+const chaveDaPrevia = () => (daIugu() ? { empresa: previa.empresa, arquivo: previa.arquivo }
+    : { empresa: previa.empresa, data_inicial: previa.data_inicial, data_final: previa.data_final });
 
 function lerFiltros() {
     return {
@@ -82,7 +95,7 @@ const documento = (l) => (l.documento ? l.documento : `Lançamento ${l.id}`);
 
 function textoBusca(i) {
     const l = i.lancamento || (i.candidatos && i.candidatos[0]) || {};
-    return [i.nsu, i.autorizacao, i.produto, i.modalidade, i.adquirente, i.id, i.resumo_venda, i.tipo_transacao, i.observacao, l.documento, l.conta, l.cartao, l.id].join(" ").toLowerCase();
+    return [i.nsu, i.tid, i.autorizacao, i.produto, i.modalidade, i.adquirente, i.id, i.resumo_venda, i.tipo_transacao, i.observacao, l.documento, l.conta, l.cartao, l.id].join(" ").toLowerCase();
 }
 
 /** Tipo e observação do ajuste da adquirente (ex.: "Cancelamento · Ajuste Taxas e encargos"). */
@@ -99,6 +112,9 @@ function seloSituacao(i) {
     else if (i.motivo === "diferenca_valor") detalhe = `<div class="grid-subtitulo">Diferença de ${reais(Math.abs(i.diferenca))}</div>`;
     else if (i.motivo === "ajuste_lancado" && i.despesa) detalhe = `<div class="grid-subtitulo">Despesa lançada · lote ${i.despesa.lote}${i.despesa.lote_estornado ? " (estornado no desktop)" : ""}</div>`;
     else if (i.motivo === "ajuste_adquirente") detalhe = `<div class="grid-subtitulo">${escapar(textoAjuste(i) || "Ajuste sem venda")}</div>`;
+    else if (i.motivo === "parcela_diferente") detalhe = `<div class="grid-subtitulo">Venda localizada, sem a parcela ${i.parcela}</div>`;
+    else if (i.motivo === "lancamento_disputado") detalhe = '<div class="grid-subtitulo">Mesmo lançamento de outra fatura</div>';
+    else if (i.motivo === "sem_lancamento" && daIugu()) detalhe = '<div class="grid-subtitulo">Sem lançamento com este código</div>';
     else if (i.motivo === "sem_lancamento") detalhe = `<div class="grid-subtitulo">${i.pix ? "Sem lançamento com este valor e data" : "Sem lançamento com este NSU"}</div>`;
     else if (i.grupo === "baixados" && i.conciliacao_id) detalhe = `<div class="grid-subtitulo">Lote ${i.conciliacao_id}</div>`;
     return `<span class="conc-selo" style="background:${g.cor}">${g.rotulo}</span>${detalhe}`;
@@ -119,7 +135,7 @@ function htmlTabela() {
                 <tr>
                     <th></th>
                     <th>Pagamento</th>
-                    <th>Cartão (Conciliadora)</th>
+                    <th>Cartão</th>
                     <th>NSU / Autorização</th>
                     <th class="text-right">Bruto</th>
                     <th class="text-right">Taxa</th>
@@ -151,13 +167,13 @@ function criarTabela() {
             {
                 data: (i) => `${i.data_pagamento || ""}|${i.nsu}`,
                 render: (v, tipo, i) => (tipo !== "display" ? v
-                    : `<div class="grid-titulo grid-numero">${data(i.data_pagamento)}</div><div class="grid-subtitulo">Venda ${data(i.data_venda)} · parcela ${parcela(i)}</div>`),
+                    : `<div class="grid-titulo grid-numero">${data(i.data_pagamento)}</div><div class="grid-subtitulo">${[i.data_venda ? `Venda ${data(i.data_venda)}` : "", i.ajuste && !i.parcela ? "" : `parcela ${parcela(i)}`].filter(Boolean).join(" · ")}</div>`),
                 responsivePriority: 1,
             },
             {
                 data: (i) => i.produto || i.modalidade,
                 render: (v, tipo, i) => (tipo !== "display" ? v
-                    : `<div class="grid-titulo">${escapar(i.produto || i.modalidade)}</div><div class="grid-subtitulo">${escapar(i.adquirente)}${i.produto && i.modalidade ? ` · ${escapar(i.modalidade)}` : ""}</div>`
+                    : `<div class="grid-titulo">${escapar(i.produto || i.modalidade || (i.ajuste ? i.tipo_transacao : ""))}</div><div class="grid-subtitulo">${escapar(i.adquirente)}${i.produto && i.modalidade ? ` · ${escapar(i.modalidade)}` : ""}</div>`
                         + (i.resumo_venda ? `<div class="grid-subtitulo" title="Resumo de venda">RV ${escapar(i.resumo_venda)}</div>` : "")
                         + (i.ajuste && textoAjuste(i) ? `<div class="grid-subtitulo">${escapar(textoAjuste(i))}</div>` : "")),
                 responsivePriority: 4,
@@ -165,7 +181,7 @@ function criarTabela() {
             {
                 data: "nsu",
                 render: (v, tipo, i) => (tipo !== "display" ? v
-                    : `<div class="grid-numero">${escapar(i.nsu || "—")}</div><div class="grid-subtitulo grid-numero">${escapar(i.autorizacao)}</div>`),
+                    : `<div class="grid-numero"${daIugu() ? ` title="${escapar(i.tid)}"` : ""}>${escapar(i.nsu || "—")}</div><div class="grid-subtitulo grid-numero">${escapar(i.autorizacao)}</div>`),
                 responsivePriority: 5,
             },
             { data: "valor_bruto", className: "text-right grid-numero", render: (v, tipo) => (tipo === "display" ? moeda(v) : v), responsivePriority: 2 },
@@ -196,13 +212,14 @@ function tabelaComparacao(i, l) {
     const igual = (a, b) => String(a ?? "").replace(/^0+(?=\d)/, "").toLowerCase() === String(b ?? "").replace(/^0+(?=\d)/, "").toLowerCase();
     return `
         <table class="table table-sm conc-comparacao mb-2">
-            <thead><tr><th></th><th>Conciliadora</th><th>Maestria ERP (lançamento ${l ? l.id : "—"})</th></tr></thead>
+            <thead><tr><th></th><th>${fonte()}</th><th>Maestria ERP (lançamento ${l ? l.id : "—"})</th></tr></thead>
             <tbody>
-                ${linhaComparacao("NSU", escapar(i.nsu || "—"), l ? escapar(l.nsu || "—") : "—", l && !igual(i.nsu, l.nsu))}
-                ${linhaComparacao("Autorização", escapar(i.autorizacao || "—"), l ? escapar(l.autorizacao || "—") : "—", l && !igual(i.autorizacao, l.autorizacao))}
+                ${daIugu() ? linhaComparacao("Código da fatura", escapar(i.tid || "—"), l ? `NSU ${escapar(l.nsu || "—")}${l.controle ? `<br>Controle ${escapar(l.controle)}` : ""}` : "—")
+        : linhaComparacao("NSU", escapar(i.nsu || "—"), l ? escapar(l.nsu || "—") : "—", l && !igual(i.nsu, l.nsu))}
+                ${daIugu() ? "" : linhaComparacao("Autorização", escapar(i.autorizacao || "—"), l ? escapar(l.autorizacao || "—") : "—", l && !igual(i.autorizacao, l.autorizacao))}
                 ${linhaComparacao("Parcela", parcela(i), l ? String(l.parcela) : "—", l && Number(l.parcela) !== (i.parcela || 1))}
                 ${linhaComparacao("Valor bruto", reais(i.valor_bruto), l ? reais(l.valor_bruto) : "—", l && Math.round(l.valor_bruto * 100) !== Math.round(i.valor_bruto * 100))}
-                ${linhaComparacao("Data", `Venda ${data(i.data_venda)}<br>Pagamento ${data(i.data_pagamento)}`, l ? `Lançamento ${data(l.data_lancamento)}<br>Crédito ${data(l.data_credito)}` : "—")}
+                ${linhaComparacao("Data", `${i.data_venda ? `Venda ${data(i.data_venda)}<br>` : ""}Pagamento ${data(i.data_pagamento)}`, l ? `Lançamento ${data(l.data_lancamento)}<br>Crédito ${data(l.data_credito)}` : "—")}
                 ${linhaComparacao("Cartão", `${escapar(i.produto || i.modalidade)}<br><small>${escapar(i.adquirente)}</small>`, l ? `${escapar(l.cartao)}<br><small>Conta ${l.conta_id} - ${escapar(l.conta)}</small>` : "—")}
                 ${l ? linhaComparacao("Título", "", `${escapar(documento(l))}${l.conta_receber_id ? ` <small class="text-muted">(conta a receber ${l.conta_receber_id})</small>` : ""}${l.baixado ? '<br><span class="badge badge-secondary">baixado</span>' : ""}`) : ""}
             </tbody>
@@ -219,7 +236,7 @@ function mostrarDetalhe(i) {
     if (i.lancamento) {
         partes.push(`<p class="text-left small mb-2">Localizado por ${escapar(REGRAS[i.regra] || i.regra || "vínculo já gravado")}${i.conciliacao_id ? ` (conciliado no lote ${i.conciliacao_id})` : ""}.</p>`);
         if (i.diferenca_aceita) {
-            partes.push(`<div class="alert alert-info small text-left py-2">A diferença de <b>${reais(Math.abs(i.diferenca))}</b> no valor bruto, acima da margem da integração, foi aceita ao fazer o vínculo manual.</div>`);
+            partes.push(`<div class="alert alert-info small text-left py-2">A diferença de <b>${reais(Math.abs(i.diferenca))}</b> no valor bruto, acima da margem aceita, foi aceita ao fazer o vínculo manual.</div>`);
         }
         partes.push(tabelaComparacao(i, i.lancamento));
         if (i.pendencias) {
@@ -239,24 +256,33 @@ function mostrarDetalhe(i) {
         }
     } else {
         if (i.motivo === "ajuste_adquirente") {
-            partes.push(`<p class="text-left small">Ajuste lançado pela adquirente${textoAjuste(i) ? ` (<b>${escapar(textoAjuste(i))}</b>)` : ""}, sem venda nem NSU: não há lançamento de cartão para conciliar. Costuma ser uma cobrança mensal por maquininha (cada resumo de venda é um registro diferente na Conciliadora). Lance-o como despesa na conta de cartão (conta a pagar já baixada e conciliada) ou, se ele corresponde a um lançamento do Maestria ERP, busque-o e faça o vínculo.</p>`);
+            partes.push(`<p class="text-left small">Ajuste lançado pela adquirente${textoAjuste(i) ? ` (<b>${escapar(textoAjuste(i))}</b>)` : ""}, sem venda nem NSU: não há lançamento de cartão para conciliar. Costuma ser uma cobrança mensal por maquininha (cada cobrança é um registro diferente). Lance-o como despesa na conta de cartão (conta a pagar já baixada e conciliada) ou, se ele corresponde a um lançamento do Maestria ERP, busque-o e faça o vínculo.</p>`);
             partes.push(tabelaComparacao(i, null));
             acoes.push('<button type="button" class="btn btn-sm btn-primary conc-lancar-ajuste"><i class="fas fa-file-invoice-dollar mr-1"></i>Lançar como despesa</button>');
         } else if (i.motivo === "sem_lancamento" && i.pix) {
             partes.push('<p class="text-left small">Nenhum lançamento de cartão desta empresa tem este valor bruto na data da venda nem na do pagamento do PIX (quando a Conciliadora informa o terminal, ele também precisa ser igual à autorização do lançamento; lançamentos já conciliados com outro pagamento não entram). Confira se a venda foi lançada no Maestria ERP, ou busque o lançamento e faça o vínculo.</p>');
             partes.push(tabelaComparacao(i, null));
+        } else if (i.motivo === "sem_lancamento" && daIugu()) {
+            partes.push('<p class="text-left small">Nenhum lançamento desta conta tem o código desta fatura (inteiro ou os 6 primeiros caracteres ou mais) no NSU nem no Controle do cartão. Confira se a venda foi lançada no Maestria ERP com o código da Iugu, ou busque o lançamento e faça o vínculo.</p>');
+            partes.push(tabelaComparacao(i, null));
+        } else if (i.motivo === "lancamento_disputado") {
+            partes.push('<p class="text-left small">O lançamento abaixo também serve para outra fatura desta planilha, porque os dois códigos começam igual. Confira de qual delas ele é e faça o vínculo.</p>');
+            partes.push(tabelaComparacao(i, i.candidatos[0]));
+            acoes.push(`<button type="button" class="btn btn-sm btn-primary conc-vincular" data-mov="${i.candidatos[0].id}"><i class="fas fa-link mr-1"></i>É desta fatura: vincular</button>`);
         } else if (i.motivo === "sem_lancamento") {
             partes.push('<p class="text-left small">Nenhum lançamento de cartão desta empresa tem este NSU (ou, nos lançamentos sem NSU, esta autorização) com a mesma parcela. Confira se a venda foi lançada no Maestria ERP e se o NSU e a autorização foram digitados como no comprovante, ou busque o lançamento e faça o vínculo.</p>');
             partes.push(tabelaComparacao(i, null));
         } else if (i.motivo === "diferenca_valor") {
             const l = i.candidatos[0];
-            partes.push(`<p class="text-left small">Há um lançamento com o mesmo NSU e parcela, mas o valor bruto difere em <b>${reais(Math.abs(i.diferenca))}</b>, acima da margem aceita na integração. Confira o valor lançado no Maestria ERP. Se ele estiver certo, vincule para aceitar a diferença.</p>`);
+            partes.push(`<p class="text-left small">Há um lançamento com o mesmo ${daIugu() ? "código" : "NSU"} e parcela, mas o valor bruto difere em <b>${reais(Math.abs(i.diferenca))}</b>, acima da margem aceita${daIugu() ? ` (${reais(previa.margem)})` : " na integração"}. Confira o valor lançado no Maestria ERP. Se ele estiver certo, vincule para aceitar a diferença.</p>`);
             partes.push(tabelaComparacao(i, l));
             if (!l.baixado) acoes.push(`<button type="button" class="btn btn-sm btn-primary conc-vincular" data-mov="${l.id}"><i class="fas fa-check mr-1"></i>Aceitar a diferença e vincular</button>`);
             else partes.push('<p class="text-left small">Esse lançamento já está baixado e não pode receber este pagamento. Se a venda foi lançada com outro NSU, use "Buscar outro lançamento".</p>');
-        } else if (i.motivo === "varios_lancamentos") {
+        } else if (i.motivo === "varios_lancamentos" || i.motivo === "parcela_diferente") {
             const todosBaixados = (i.candidatos || []).every((l) => l.baixado);
-            partes.push(`<p class="text-left small">${i.ocorrencias} lançamentos têm ${i.pix ? "este valor na mesma data" : "este NSU (ou autorização) e parcela"}, e o valor não decide entre eles. ${todosBaixados ? "Todos já estão baixados, então nenhum pode receber este pagamento: se a venda foi lançada com outro NSU, use \"Buscar outro lançamento\"." : "Escolha o certo:"}</p>`);
+            const porque = i.motivo === "parcela_diferente" ? `A venda com este código está no Maestria ERP, mas sem a parcela ${parcela(i)}.`
+                : `${i.ocorrencias} lançamentos têm ${daIugu() ? "este código e parcela" : i.pix ? "este valor na mesma data" : "este NSU (ou autorização) e parcela"}, e o valor não decide entre eles.`;
+            partes.push(`<p class="text-left small">${porque} ${todosBaixados ? "Todos já estão baixados, então nenhum pode receber este pagamento: se a venda foi lançada com outro NSU, use \"Buscar outro lançamento\"." : "Escolha o certo:"}</p>`);
             partes.push(`<ul class="list-unstyled text-left small mb-2">${(i.candidatos || []).map((l) => `<li class="d-flex flex-wrap align-items-center justify-content-between border-bottom py-1"><span>${escapar(documento(l))} · ${escapar(l.conta)} · ${escapar(l.cartao)} · aut. ${escapar(l.autorizacao || "—")} · parcela ${l.parcela} · <b>${reais(l.valor_bruto)}</b> · lançado em ${data(l.data_lancamento)}${l.baixado ? " · baixado" : ""}</span>${botaoVincular(l)}</li>`).join("")}</ul>`);
         }
         acoes.push('<button type="button" class="btn btn-sm btn-outline-secondary conc-buscar"><i class="fas fa-search mr-1"></i>Buscar outro lançamento</button>');
@@ -264,7 +290,7 @@ function mostrarDetalhe(i) {
     const blocoAcoes = acoes.length ? `<div class="d-flex flex-wrap justify-content-end mb-2" style="gap:.5rem">${acoes.join("")}</div>` : "";
     Swal.fire({
         title: `<span class="conc-selo" style="background:${g.cor};font-size:.9rem">${g.rotulo}</span>`,
-        html: totais + partes.join("") + blocoAcoes + `<p class="text-muted small text-left mb-0">ID na Conciliadora: ${escapar(i.id)}${i.id_pagamento ? ` · pagamento ${escapar(i.id_pagamento)}` : ""}${i.resumo_venda ? ` · resumo de venda ${escapar(i.resumo_venda)}` : ""}</p>`,
+        html: totais + partes.join("") + blocoAcoes + `<p class="text-muted small text-left mb-0">${daIugu() ? "Referência na Iugu" : "ID na Conciliadora"}: ${escapar(daIugu() ? i.id.replace("IUGU:", "") : i.id)}${i.id_pagamento ? ` · pagamento ${escapar(i.id_pagamento)}` : ""}${i.resumo_venda ? ` · resumo de venda ${escapar(i.resumo_venda)}` : ""}</p>`,
         width: 760,
         confirmButtonColor: "#06afa8",
         confirmButtonText: "Fechar",
@@ -297,7 +323,7 @@ async function vincular(i, movimento) {
 async function desvincular(i) {
     const ok = await Swal.fire({
         icon: "question", title: "Remover o vínculo manual?",
-        text: "O pagamento volta a ser localizado pelas regras automáticas (NSU, autorização, parcela e valor).",
+        text: `O pagamento volta a ser localizado pelas regras automáticas (${daIugu() ? "código da fatura e parcela" : "NSU, autorização, parcela e valor"}).`,
         showCancelButton: true, confirmButtonText: "Remover vínculo", cancelButtonText: "Voltar", confirmButtonColor: "#dc3545",
     });
     if (!ok.isConfirmed) return mostrarDetalhe(i);
@@ -377,7 +403,7 @@ async function conciliarSelecionados() {
     });
     if (!ok.isConfirmed) return;
     const r = await api_requisicao("POST", "/conciliacao_cartao/conciliar", {
-        empresa: previa.empresa, data_inicial: previa.data_inicial, data_final: previa.data_final, ids: aptos.map((i) => i.id),
+        ...chaveDaPrevia(), ids: aptos.map((i) => i.id),
     });
     if (!r.ok) {
         if (r.status === 409 || r.status === 422) {
@@ -404,7 +430,7 @@ function configuracaoConta(c) {
     if (!c) return "";
     if (!c.taxa_configurada) {
         const falta = [c.fornecedor_id ? "" : "fornecedor", c.plano_id ? "" : "plano financeiro", c.tipo_pagamento_id ? "" : "tipo de pagamento"].filter(Boolean).join(", ");
-        return `<div class="alert alert-warning small text-left py-2 mb-0"><i class="fas fa-exclamation-triangle mr-1"></i>A conta ${c.id} está sem ${escapar(falta)} da taxa da Conciliadora, que a despesa usa. <a href="${base()}/financial/movement_accounts/edit/${c.id}#conciliadora" target="_blank">Configurar a conta ${c.id}</a> e depois escolha-a de novo.</div>`;
+        return `<div class="alert alert-warning small text-left py-2 mb-0"><i class="fas fa-exclamation-triangle mr-1"></i>A conta ${c.id} está sem ${escapar(falta)} da taxa do cartão, que a despesa usa. <a href="${base()}/financial/movement_accounts/edit/${c.id}#conciliadora" target="_blank">Configurar a conta ${c.id}</a> e depois escolha-a de novo.</div>`;
     }
     const linha = (rotulo, valor, codigo) => `<div class="d-flex justify-content-between border-bottom py-1" style="gap:.5rem"><span class="text-muted">${rotulo}</span><span class="text-right" style="overflow-wrap:anywhere">${escapar(valor || "—")}${codigo ? ` <small class="text-muted">(${codigo})</small>` : ""}</span></div>`;
     return `<div class="small text-left">${linha("Fornecedor", c.fornecedor, c.fornecedor_id)}${linha("Tipo de pagamento", c.tipo_pagamento, c.tipo_pagamento_id)}</div>`;
@@ -502,7 +528,8 @@ async function lancarAjustes(lista) {
             });
         }
     };
-    if (rc.dados.padrao) $("#conc_conta_ajuste").val(String(rc.dados.padrao));
+    if (daIugu() && porId.has(String(previa.conta.id))) $("#conc_conta_ajuste").val(String(previa.conta.id));
+    else if (rc.dados.padrao) $("#conc_conta_ajuste").val(String(rc.dados.padrao));
     $("#conc_conta_ajuste").on("change", () => { escolha.plano = null; escolha.centro = null; mostrar(); });
     $m.on("click", "[data-busca]", function () { buscar($(this).data("busca")); });
     $m.on("click", "#conc_plano_ajuste, #conc_centro_ajuste", function () { buscar(this.id); });
@@ -524,7 +551,7 @@ async function lancarAjustes(lista) {
     });
     if (!valor || !valor.conta) return;
     const r = await api_requisicao("POST", "/conciliacao_cartao/ajustes/lancar", {
-        empresa: previa.empresa, data_inicial: previa.data_inicial, data_final: previa.data_final, ids: aptos.map((i) => i.id),
+        ...chaveDaPrevia(), ids: aptos.map((i) => i.id),
         conta: valor.conta, plano: valor.plano, centro: valor.centro,
     });
     if (!r.ok) {
@@ -582,7 +609,7 @@ async function verItensLote(lote) {
             html: `<ul class="list-unstyled text-left small mb-0" style="max-height:60vh;overflow:auto">${itens.map((i) => `<li class="border-bottom py-1">
                 <b>${escapar(i.documento || `Ajuste ${i.registro}`)}</b> · ${escapar([i.tipo_transacao, i.observacao].filter(Boolean).join(" · ") || "Ajuste")}<br>
                 Despesa ${reais(i.valor_despesa)} em ${data(i.data_pagamento)} · conta ${i.conta_id} - ${escapar(i.conta)} · conta a pagar ${i.ct_pagar}
-                ${i.titulo_existe ? "" : ' <span class="badge badge-secondary">excluída</span>'} <span class="text-muted">· Conciliadora ${escapar(i.registro)}</span></li>`).join("")}</ul>`,
+                ${i.titulo_existe ? "" : ' <span class="badge badge-secondary">excluída</span>'} <span class="text-muted">· ${/^IUGU:/.test(i.registro) ? escapar(i.registro.replace("IUGU:", "Iugu ")) : `Conciliadora ${escapar(i.registro)}`}</span></li>`).join("")}</ul>`,
             width: 760,
             confirmButtonColor: "#06afa8",
             confirmButtonText: "Voltar",
@@ -594,7 +621,7 @@ async function verItensLote(lote) {
         html: `<ul class="list-unstyled text-left small mb-0" style="max-height:60vh;overflow:auto">${itens.map((i) => `<li class="border-bottom py-1">
             <b>${escapar(i.documento || `Lançamento ${i.movimento_cartao_id}`)}</b> · ${escapar(i.conta)} · ${escapar(i.cartao)} · parcela ${i.parcela}<br>
             Bruto ${reais(i.valor_bruto)} · líquido ${reais(i.valor_liquido)} · taxa ${moeda(i.taxa)}%${i.valor_antecipacao ? ` · antecipação ${reais(i.valor_antecipacao)}` : ""}
-            ${i.baixado ? "" : ' <span class="badge badge-secondary">não baixado</span>'} <span class="text-muted">· Conciliadora ${escapar(i.registro)}</span></li>`).join("")}</ul>`,
+            ${i.baixado ? "" : ' <span class="badge badge-secondary">não baixado</span>'} <span class="text-muted">· ${/^IUGU:/.test(i.registro) ? escapar(i.registro.replace("IUGU:", "Iugu ")) : `Conciliadora ${escapar(i.registro)}`}</span></li>`).join("")}</ul>`,
         width: 760,
         confirmButtonColor: "#06afa8",
         confirmButtonText: "Voltar",
@@ -644,7 +671,8 @@ function descreverFiltros(itens) {
     partes.push(reais(itens.reduce((t, i) => t + i.valor_bruto, 0)) + " bruto");
     if (f.texto) partes.push(`"${f.texto}"`);
     const hora = new Date(previa.consultado_em).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-    partes.push(`pagamentos de ${data(previa.data_inicial)} a ${data(previa.data_final)}, consultados às ${hora}`);
+    partes.push(daIugu() ? `movimento de ${data(previa.data_inicial)} a ${data(previa.data_final)}, lido às ${hora}`
+        : `pagamentos de ${data(previa.data_inicial)} a ${data(previa.data_final)}, consultados às ${hora}`);
     $("#resumo_filtros").text(partes.join(" · "));
 }
 
@@ -663,6 +691,10 @@ function mostrarGrupos() {
     if (r.atencao.quantidade) {
         avisos.push(`<i class="fas fa-info-circle mr-1"></i><b>${r.atencao.quantidade}</b> pagamento(s) com lançamento parecido no Maestria ERP (valor diferente ou mais de um possível) estão em "Atenção".`);
     }
+    const ignoradas = previa.ignoradas || [];
+    if (ignoradas.length) {
+        avisos.push(`<i class="fas fa-info-circle mr-1"></i><b>${ignoradas.length}</b> linha(s) da planilha não são fatura recebida nem tarifa e ficaram de fora (nada é lançado para elas):<ul class="mb-0 pl-4">${ignoradas.slice(0, 10).map((l) => `<li>linha ${l.linha}, ${data(l.data)}: ${escapar(l.historico || l.tipo || "sem histórico")}, ${reais(l.valor)}</li>`).join("")}</ul>${ignoradas.length > 10 ? `e mais ${ignoradas.length - 10}.` : ""}`);
+    }
     $("#aviso_previa").toggleClass("d-none", !avisos.length).html(avisos.join("<br>"));
 }
 
@@ -675,6 +707,55 @@ function limparPrevia(mensagem) {
     atualizarBotaoConciliar();
     $("#resumo_filtros").text(mensagem || "");
     $("#aviso_previa").addClass("d-none");
+    mostrarOrigem();
+}
+
+/** Faixa com a planilha aberta; nela o período é o do arquivo, e os campos de data ficam travados. */
+function mostrarOrigem() {
+    const iugu = daIugu();
+    $("#filtro_data_inicial, #filtro_data_final").prop("disabled", iugu || !temConciliadora($("#filtro_empresa").val()));
+    $("#btnAtualizar").attr("title", iugu ? "Ler a planilha e localizar os lançamentos de novo" : "Consultar a Conciliadora de novo");
+    $("#origem_arquivo").toggleClass("d-none", !iugu);
+    if (!iugu) return;
+    const s = previa.saldo || {};
+    const voltar = temConciliadora(previa.empresa) ? "Voltar à Conciliadora" : "Fechar planilha";
+    $("#origem_arquivo").html(`
+        <div><i class="fas fa-file-excel text-success mr-1"></i><b>${escapar(previa.arquivo_nome)}</b> · Iugu, conta ${previa.conta.id} - ${escapar(previa.conta.nome)}
+        <div class="small text-muted">${previa.linhas} linhas de ${data(previa.data_inicial)} a ${data(previa.data_final)}${s.confere ? ` · saldo conferido: de ${reais(s.inicial)} a ${reais(s.final)}` : " · planilha sem as colunas de saldo, não conferido"}</div></div>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="btnFecharArquivo">${voltar}</button>`);
+}
+
+function mostrarPrevia(dados) {
+    previa = dados;
+    $("#btnExportar").prop("disabled", false);
+    mostrarOrigem();
+    atualizarBotaoConciliar();
+    mostrarGrupos();
+    filtrarGrid();
+}
+
+/** Abre a planilha da Iugu; `dados` = { empresa, conta, nome, conteudo }. Devolve true se a prévia foi montada. */
+async function lerPlanilha(dados) {
+    const minha = ++consultaAtual;
+    $("#resumo_filtros").html('<i class="fas fa-spinner fa-spin mr-1"></i> Lendo a planilha e localizando os lançamentos...');
+    const r = await api_requisicao("POST", "/conciliacao_cartao/arquivo", dados);
+    if (minha !== consultaAtual) return false;
+    if (!r.ok) {
+        if (previa) descreverFiltros(tabela.rows().data().toArray()); else $("#resumo_filtros").text("");
+        if (r.status === 422) Swal.fire({ icon: "warning", title: "Planilha não importada", text: r.mensagem, confirmButtonColor: "#06afa8" });
+        else avisarErroApi(r, "Não foi possível importar a planilha");
+        return false;
+    }
+    importacao = dados;
+    mostrarPrevia(r.dados);
+    return true;
+}
+
+/** Volta à consulta da Conciliadora (ou à tela vazia, quando a empresa não tem a integração). */
+function fecharPlanilha() {
+    importacao = null;
+    grupoAtual = "prontos";
+    consultar(false);
 }
 
 /** Mesmas regras da API, numa só mensagem. */
@@ -689,7 +770,14 @@ function validar(f) {
 
 let consultaAtual = 0;
 async function consultar(atualizar = false) {
+    if (importacao) return lerPlanilha(importacao);
     const f = lerFiltros();
+    if (f.empresa && !temConciliadora(f.empresa)) {
+        consultaAtual++;
+        guardarFiltros();
+        limparPrevia("Importe a planilha da Iugu para começar.");
+        return;
+    }
     const problemas = validar(f);
     if (problemas.length) {
         limparPrevia(problemas.join(" "));
@@ -709,11 +797,7 @@ async function consultar(atualizar = false) {
         if (r.status === 422) return Swal.fire({ icon: "warning", title: "Revise o período", html: r.mensagem });
         return avisarErroApi(r, "Não foi possível montar a prévia");
     }
-    previa = r.dados;
-    $("#btnExportar").prop("disabled", false);
-    atualizarBotaoConciliar();
-    mostrarGrupos();
-    filtrarGrid();
+    mostrarPrevia(r.dados);
 }
 
 async function carregarEmpresas(salvos) {
@@ -723,14 +807,17 @@ async function carregarEmpresas(salvos) {
         return false;
     }
     const lista = r.dados.data || [];
+    empresas = lista;
+    $("#btnImportar").prop("disabled", !lista.length);
     if (!lista.length) {
-        $("#filtro_empresa").html('<option value="">Nenhuma empresa com a integração ativa</option>');
+        $("#filtro_empresa").html('<option value="">Nenhuma empresa disponível</option>');
         $("#aviso_previa").removeClass("d-none").html(
-            `<i class="fas fa-info-circle mr-1"></i>Nenhuma empresa sua tem a integração com a Conciliadora ativa. Ative-a em <a href="${base()}/param/integracoes/loja">Parâmetros e Configurações &gt; Parâmetros &gt; Loja de integrações</a> e configure em Integrações &gt; Conciliadora.`);
+            `<i class="fas fa-info-circle mr-1"></i>Nenhuma empresa sua tem a integração com a Conciliadora ativa nem conta movimento com cartões (para importar a planilha da Iugu). Ative a integração em <a href="${base()}/param/integracoes/loja">Parâmetros e Configurações &gt; Parâmetros &gt; Loja de integrações</a> e configure em Integrações &gt; Conciliadora.`);
         return false;
     }
     $("#filtro_empresa").html(lista.map((e) => `<option value="${e.codigo}">${e.codigo} - ${escapar(e.nome)}</option>`).join(""));
     if (salvos && lista.some((e) => String(e.codigo) === String(salvos.empresa))) $("#filtro_empresa").val(salvos.empresa);
+    else $("#filtro_empresa").val((lista.find((e) => e.conciliadora) || lista[0]).codigo);
     return true;
 }
 
@@ -745,6 +832,7 @@ $(async function () {
     // Empresa e período consultam a Conciliadora (com espera); grupo e busca só filtram a grid
     let espera = null;
     $("#filtro_empresa, #filtro_data_inicial, #filtro_data_final").on("change", () => {
+        importacao = null; // trocar a empresa fecha a planilha, que é da conta de uma empresa só
         clearTimeout(espera);
         espera = setTimeout(() => consultar(false), 500);
     });
@@ -758,6 +846,14 @@ $(async function () {
         filtrarGrid();
     });
     $("#btnAtualizar").on("click", () => consultar(true));
+    $("#btnImportar").on("click", () => abrirImportacaoIugu({
+        empresa: $("#filtro_empresa").val(),
+        aoConfirmar: async (dados) => {
+            grupoAtual = "prontos";
+            return lerPlanilha(dados);
+        },
+    }));
+    $("#origem_arquivo").on("click", "#btnFecharArquivo", fecharPlanilha);
     $("#btnConciliar").on("click", conciliarSelecionados);
     $("#btnLancarAjustes").on("click", () => lancarAjustes());
     $("#btnConciliacoes").on("click", abrirConciliacoes);
@@ -768,7 +864,7 @@ $(async function () {
         $("#filtro_data_inicial").val(inicioDoMesISO());
         $("#filtro_data_final").val(hojeISO());
         grupoAtual = "prontos";
-        consultar(false);
+        if (daIugu()) filtrarGrid(); else consultar(false);
     });
 
     $(".btn-exportar").on("click", function (e) {
@@ -776,7 +872,7 @@ $(async function () {
         if (!previa) return;
         const formato = $(this).data("formato");
         const f = lerFiltros();
-        const params = new URLSearchParams({ empresa: previa.empresa, data_inicial: previa.data_inicial, data_final: previa.data_final, grupo: f.grupo, texto: f.texto });
+        const params = new URLSearchParams({ ...chaveDaPrevia(), grupo: f.grupo, texto: f.texto });
         const url = `${base()}/financial/card_reconciliation/exportar/${formato}?${params}`;
         abrirExportacao({ url, formato, tabela, titulo: $(".tela-cabecalho h1").first().text().trim() });
     });

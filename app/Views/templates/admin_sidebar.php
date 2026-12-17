@@ -1426,6 +1426,24 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a <?= bloqueio_permissao('059.01') ?> href="<?= base_url('purchase/product_statement') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Product_statement") ? 'active' : '' ?>">
+							<i class="fas fa-file-invoice nav-icon"></i>
+							<p>Extrato de produtos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('059.01') ?> href="<?= base_url('purchase/product_movement') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Product_movement") ? 'active' : '' ?>">
+							<i class="fas fa-exchange-alt nav-icon"></i>
+							<p>Movimentação de produtos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('030.01') ?> href="<?= base_url('purchase/interval_movement') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Interval_movement") ? 'active' : '' ?>">
+							<i class="fas fa-calendar-week nav-icon"></i>
+							<p>Movimentação por intervalo</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a <?= bloqueio_permissao('049.01') ?> href="<?= base_url('purchase/stock_adjustments') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Stock_adjustments") ? 'active' : '' ?>">
 							<i class="fas fa-balance-scale-right nav-icon"></i>
 							<p>Acertos de estoque</p>
@@ -2778,6 +2796,7 @@
 					['Apuração do ICMS', 'fa-file-alt', 'accounting/icms_assessment', '313.01', '\App\Controllers\Accounting\Icms_assessment'],
 					['Apuração do NCM', 'fa-file-alt', 'accounting/ncm_assessment', '1050.01', '\App\Controllers\Accounting\Ncm_assessment'],
 					['Apuração do PIS/PASEP e da COFINS', 'fa-file-alt', 'accounting/pis_cofins_assessment', '1051.01', '\App\Controllers\Accounting\Pis_cofins_assessment'],
+					['Créditos de CBS/IBS', 'fa-percentage', 'accounting/ibs_cbs_credits', '1052.01', '\App\Controllers\Accounting\Ibs_cbs_credits'],
 					['Posição do estoque inventariado', 'fa-file-alt', 'accounting/inventory_position', '096.05', '\App\Controllers\Accounting\Inventory_position'],
 					['Movimentação de produtos do inventário', 'fa-file-alt', 'accounting/inventory_movement', '096.05', '\App\Controllers\Accounting\Inventory_movement'],
 				]],

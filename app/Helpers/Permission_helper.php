@@ -394,6 +394,11 @@ if (!function_exists('permissoes_grupos')) {
             '1050' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Relatórios &gt; 1050 - Apuração por NCM', 'objeto' => 'a apuração por NCM', 'funcoes' => ['01' => ['emitir a apuração por NCM', 'Acessar']]],
             // Contábil e Escrita > Relatórios gerenciais > Apuração do PIS/PASEP e da COFINS (código do Maestria ERP, ao lado da 1050)
             '1051' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Relatórios &gt; 1051 - Apuração de PIS/COFINS', 'objeto' => 'a apuração do PIS/PASEP e da COFINS', 'funcoes' => ['01' => ['emitir a apuração do PIS/PASEP e da COFINS', 'Acessar']]],
+            // Contábil e Escrita > Relatórios gerenciais > Créditos de CBS/IBS (código do Maestria ERP)
+            '1052' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Relatórios &gt; 1052 - Créditos de CBS/IBS', 'objeto' => 'os créditos de CBS/IBS', 'funcoes' => [
+                '01' => ['consultar os créditos de CBS/IBS', 'Consultar'], '02' => ['buscar os créditos na Receita', 'Buscar na Receita'], '03' => ['importar o arquivo do IBS', 'Importar arquivo'],
+                '04' => ['marcar documentos sem direito a crédito', 'Marcar sem direito a crédito'], '05' => ['exportar os créditos de CBS/IBS', 'Relatórios'], '06' => ['configurar a credencial da Receita', 'Configurar credencial da Receita'],
+            ]],
             // Contábil e Escrita > SPED > Espelho fiscal (a tela única que substitui Sincronizar notas e Auditar notas do desktop)
             '381' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 381 - Sincronizar Notas', 'objeto' => 'o espelho fiscal', 'funcoes' => [
                 '01' => ['sincronizar as notas no espelho fiscal', 'Acessar'],
@@ -1620,7 +1625,13 @@ if (!function_exists('permissoes_grupos')) {
             ],
             '059' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; Relatórios &gt; 059 - Movimentação de produtos/séries/lotes',
-                'funcoes' => ['01' => ['exportar os lotes e séries', 'Acessar']],
+                'funcoes' => ['01' => ['emitir o extrato e a movimentação de produtos e exportar os lotes e séries', 'Acessar']],
+            ],
+            // Compras > Estoque > Movimentação por intervalo (desktop VENDAS/CurvaABC.pas)
+            '030' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; Relatórios &gt; 030 - Movimentação de produtos por intervalo',
+                'objeto' => 'a movimentação de produtos por intervalo',
+                'funcoes' => ['01' => ['emitir e exportar a movimentação de produtos por intervalo', 'Acessar']],
             ],
             '063' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Montagem &gt; 063 - Lotes de montagem',

@@ -1102,6 +1102,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('sector_comparison/exportar/(:alpha)', 'Sector_comparison::exportar/$1');
         $routes->get('future_delivery_stock', 'Future_delivery_stock::index');
         $routes->get('future_delivery_stock/exportar/(:alpha)', 'Future_delivery_stock::exportar/$1');
+        $routes->get('product_statement', 'Product_statement::index');
+        $routes->get('product_statement/exportar/(:alpha)', 'Product_statement::exportar/$1');
+        $routes->get('product_movement', 'Product_movement::index');
+        $routes->get('product_movement/exportar/(:alpha)', 'Product_movement::exportar/$1');
+        $routes->get('interval_movement', 'Interval_movement::index');
+        $routes->get('interval_movement/exportar/(:alpha)', 'Interval_movement::exportar/$1');
         $routes->get('products_report', 'Products_report::index');
         $routes->get('products_report/exportar/(:alpha)', 'Products_report::exportar/$1');
         $routes->get('lot_series', 'Lot_series::index');
@@ -1672,6 +1678,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('ncm_assessment/exportar/(:alpha)', 'Ncm_assessment::exportar/$1');
         $routes->get('pis_cofins_assessment', 'Pis_cofins_assessment::index');
         $routes->get('pis_cofins_assessment/exportar/(:alpha)', 'Pis_cofins_assessment::exportar/$1');
+        // Créditos de CBS/IBS (1052)
+        $routes->get('ibs_cbs_credits', 'Ibs_cbs_credits::index');
+        $routes->get('ibs_cbs_credits/configuracao', 'Ibs_cbs_credits::configuracao');
+        $routes->get('ibs_cbs_credits/exportar/(:alpha)', 'Ibs_cbs_credits::exportar/$1');
         // Livro fiscal: registros de entrada (069) e de saída (097) e o termo de abertura/encerramento (067)
         $routes->get('fiscal_book/entradas', 'Fiscal_book::entradas');
         $routes->get('fiscal_book/saidas', 'Fiscal_book::saidas');

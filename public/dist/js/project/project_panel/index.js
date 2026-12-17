@@ -429,7 +429,36 @@ function desenharResultado(d) {
         ], faturamento ? "Comissões calculadas sobre as notas de venda do projeto, como no Relatório de comissões"
             : "Comissões calculadas sobre os pedidos do projeto, como no Relatório de comissões; gerada, paga e liberada vêm do Gerenciador de comissões"));
     }
+    cards.push(...cartoesRetrabalhos(r));
     $("#pp_resultado").html(cards.join(""));
+}
+
+/**
+ * Retrabalhos dos pedidos do projeto (1048.01): quantidade e custo. O custo não entra no pago nem nas margens; a margem
+ * realizada já com ele vai à parte, no cartão do custo. A API sem os retrabalhos não manda o bloco: sem cartão.
+ */
+function cartoesRetrabalhos(r) {
+    const x = r.retrabalhos;
+    if (!x) return [];
+    if (bloqueado(x)) return [cartaoBloqueado("fa-redo", "Retrabalhos", x.mensagem)];
+    const c = x.custo || {};
+    const m = x.margem_com_retrabalho || {};
+    const emAberto = Number(x.quantidade) - Number(x.resolvidos);
+    return [
+        cartao("fa-redo", "Retrabalhos", inteiro(x.quantidade), Number(x.quantidade) ? [
+            { classe: emAberto ? "ti-neutro" : "", html: `<b>${inteiro(emAberto)}</b> não resolvido(s) · ${inteiro(x.resolvidos)} resolvido(s)` },
+            { html: `${inteiro(x.abertos)} aberto(s) · ${inteiro(x.em_producao)} em produção · ${inteiro(x.enviados)} enviado(s)` },
+            Number(x.pedidos) ? { html: `em ${plural(x.pedidos, "pedido", "pedidos")} do projeto` } : null,
+        ] : [{ html: "nenhum retrabalho nos pedidos do projeto" }], "Retrabalhos registrados para os pedidos do projeto (PPCP > Retrabalhos)"),
+        cartao("fa-tools", "Custo dos retrabalhos", brl(c.total), [
+            { html: `material ${brl(c.material)} · mão de obra ${brl(c.mao_obra)} · despesas ${brl(c.despesas)}` },
+            vazio(x.percentual_vendido) ? null : { html: `<b>${pct(x.percentual_vendido)}</b> do total vendido` },
+            vazio(m.valor) ? { html: "margem com retrabalho —", dica: m.motivo || "" }
+                : { classe: m.valor < 0 ? "ti-desce" : "", html: `margem realizada com retrabalho <b>${brl(m.valor)}</b>${vazio(m.percentual) ? "" : ` (${pct(m.percentual)})`}` },
+            Number(x.despesas_pendentes) ? { classe: "ti-neutro", html: `${plural(x.despesas_pendentes, "despesa", "despesas")} aguardando aprovação` } : null,
+            Number(c.horas_sem_custo) ? { classe: "ti-desce", html: `<b>${horas(c.horas_sem_custo)}</b> sem custo da hora nos parâmetros da empresa` } : null,
+        ], "Material e horas da OP de retrabalho mais as despesas (sem as recusadas). Não entra no custo pago nem na margem realizada; a margem com retrabalho é a realizada menos este custo, sem descontar de novo as despesas já pagas no projeto"),
+    ];
 }
 
 // ---------- No período ----------

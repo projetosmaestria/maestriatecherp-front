@@ -25,6 +25,7 @@ function linhasEstimadas(d, chave) {
         atividades: livre(a.atividades) && a.atividades.total,
         vendas_vendedor: livre(r.vendas) && Math.max(Number(r.vendas.pedidos) || 0, livre(r.comissoes) ? Number(r.comissoes.vendedores) || 0 : 0),
         equipe: 0,
+        retrabalhos: livre(r.retrabalhos) && r.retrabalhos.quantidade,
     }[chave];
     return Number(n) || 0;
 }
@@ -33,7 +34,7 @@ function linhasEstimadas(d, chave) {
 async function escolherSecoes(secoes, d, formato) {
     const salvas = lerSalvos(CHAVE).secoes;
     const marcadas = Array.isArray(salvas) ? salvas : Object.keys(secoes);
-    const permissao = { recebimentos: "receber", pagamentos: "pagar", orcamentos_pedidos: "vendas", ops: "ops", atividades: "atividades", vendas_vendedor: "vendas" };
+    const permissao = { recebimentos: "receber", pagamentos: "pagar", orcamentos_pedidos: "vendas", ops: "ops", atividades: "atividades", vendas_vendedor: "vendas", retrabalhos: "retrabalhos" };
     const linhas = Object.entries(secoes).map(([chave, titulo]) => {
         const bloqueada = permissao[chave] && d.permissoes && d.permissoes[permissao[chave]] === false;
         const qtd = linhasEstimadas(d, chave);
