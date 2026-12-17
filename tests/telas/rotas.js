@@ -120,6 +120,7 @@ const ROTAS = [
   { rota: 'general/warranties', modulo: 1, nome: 'Garantias' },
   { rota: 'general/work_orders', modulo: 1, nome: 'Ordens de serviço' },
   { rota: 'general/sales_contracts', modulo: 1, nome: 'Contratos' },
+  { rota: 'general/weighing', modulo: 1, nome: 'Pesagem (Balança)' },
   { rota: 'sales/commissions', modulo: 1, nome: 'Gerenciador de comissões' },
   { rota: 'sales/commission_generator', modulo: 1, nome: 'Gerador de comissões',
     semColunas: 'tela de processamento (como o Gerador do desktop): a grid é a lista fixa dos faturamentos a gerar',

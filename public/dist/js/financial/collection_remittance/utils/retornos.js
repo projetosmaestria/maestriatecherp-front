@@ -206,11 +206,11 @@ async function escolherTipo(tipos) {
 
 /** Abre o modal; aoConcluir() depois de importar (recarrega as grids). */
 export function abrirImportarRetorno({ aoConcluir }) {
-    const $m = janela("Importar retorno do banco", "Arquivo de retorno da cobrança (CNAB 240) baixado do banco", "modal-lg");
+    const $m = janela("Importar retorno do banco", "Arquivo de retorno da cobrança (CNAB 240 ou CNAB 400) baixado do banco", "modal-lg");
     $m.find(".modal-body").html(`
         <div class="form-group">
             <label for="arquivo_retorno" class="obrigatorio">Arquivo de retorno</label>
-            <input type="file" id="arquivo_retorno" class="form-control-file" accept=".ret,.RET,.txt,.TXT">
+            <input type="file" id="arquivo_retorno" class="form-control-file">
             <div class="ajuda form-text text-muted small">O retorno diz o que o banco fez com cada boleto: entrada confirmada (passa a "registrado"), rejeitada (com o motivo), pago (o título é baixado sozinho na conta do tipo de recebimento, com juros, desconto e tarifa) ou baixado. O SAX Web reconhece o banco e o tipo de recebimento pelo próprio arquivo, e o mesmo arquivo nunca é processado duas vezes.</div>
         </div>
         <div id="retorno_resultado"></div>`);
