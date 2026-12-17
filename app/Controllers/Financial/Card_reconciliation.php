@@ -9,6 +9,7 @@ use CodeIgniter\Exceptions\PageNotFoundException;
  * Financeiro > Movimentação > Conciliação de cartões (Conciliadora).
  * Fase 2: prévia somente leitura — pagamentos da Conciliadora no período e o lançamento de cartão localizado
  * para cada um (regras do SAX desktop, na API: GET /conciliacao_cartao/previa). Ainda não concilia.
+ * A prévia também pode vir da planilha de movimento da Iugu (POST /conciliacao_cartao/arquivo).
  */
 class Card_reconciliation extends BaseController
 {
@@ -70,6 +71,7 @@ class Card_reconciliation extends BaseController
     /**
      * Exporta a prévia (todos os pagamentos do grupo e da busca atuais).
      * GET financial/card_reconciliation/exportar/{csv|xlsx|pdf}?empresa=&data_inicial=&data_final=&grupo=&texto=
+     * Planilha da Iugu importada: arquivo=<chave da prévia> no lugar das datas.
      */
     public function exportar($formato = 'xlsx')
     {
@@ -87,6 +89,7 @@ class Card_reconciliation extends BaseController
             'http_errors' => false,
             'query' => [
                 'empresa' => (int) $this->request->getGet('empresa'),
+                'arquivo' => (string) $this->request->getGet('arquivo'),
                 'data_inicial' => (string) $this->request->getGet('data_inicial'),
                 'data_final' => (string) $this->request->getGet('data_final'),
             ],
@@ -114,7 +117,7 @@ class Card_reconciliation extends BaseController
             $cores = ['prontos' => '#16a34a', 'atencao' => '#d97706', 'nao_localizados' => '#dc2626', 'ajustes' => '#7c3aed', 'baixados' => '#6b7280'];
             $colunas = [
                 ['titulo' => 'Pagamento', 'largura' => '11%', 'classe' => 'num'],
-                ['titulo' => 'Cartão (Conciliadora)', 'largura' => '22%'],
+                ['titulo' => 'Cartão', 'largura' => '22%'],
                 ['titulo' => 'NSU / Autorização', 'largura' => '13%', 'classe' => 'num'],
                 ['titulo' => 'Bruto', 'largura' => '9%', 'classe' => 'num'],
                 ['titulo' => 'Taxa', 'largura' => '8%', 'classe' => 'num'],
@@ -135,10 +138,11 @@ class Card_reconciliation extends BaseController
             return $exportacao->pdf($arquivo, 'Conciliação de cartões (prévia)', $colunas, $linhas, $filtros, 'landscape');
         }
 
+        $iugu = ($dados->origem ?? '') === 'iugu';
         $linhas = [[
             'Data pagamento', 'Data venda', 'Parcela', 'Adquirente', 'Produto', 'Modalidade', 'NSU', 'Autorização', 'Resumo de venda', 'Valor bruto',
             'Taxa (%)', 'Valor taxa', 'Outras despesas', 'Valor líquido', 'Antecipação', 'Situação', 'Motivo / pendência',
-            'Lançamento', 'Documento', 'Conta movimento', 'Cartão SAX', 'Valor bruto no SAX', 'Diferença', 'ID Conciliadora',
+            'Lançamento', 'Documento', 'Conta movimento', 'Cartão SAX', 'Valor bruto no SAX', 'Diferença', $iugu ? 'Referência Iugu' : 'ID Conciliadora', $iugu ? 'Código da fatura' : 'TID',
         ]];
         foreach ($itens as $i) {
             $l = $i->lancamento ?? null;
@@ -147,12 +151,12 @@ class Card_reconciliation extends BaseController
                 $i->nsu, $i->autorizacao, $i->resumo_venda ?? '', $i->valor_bruto, $i->taxa, $i->valor_taxa, $i->outras_despesas, $i->valor_liquido,
                 $i->valor_antecipacao, self::situacao($i), self::detalhe($i),
                 $l ? $l->id : '', $l ? self::documento($l) : '', $l ? $l->conta_id . ' - ' . $l->conta : '', $l ? $l->cartao : '',
-                $l ? $l->valor_bruto : '', isset($i->diferenca) ? $i->diferenca : '', $i->id,
+                $l ? $l->valor_bruto : '', isset($i->diferenca) ? $i->diferenca : '', $iugu ? str_replace('IUGU:', '', $i->id) : $i->id, $i->tid ?? '',
             ];
         }
         return $formato === 'csv'
             ? $exportacao->csv($arquivo, $linhas)
-            : $exportacao->xlsx($arquivo, 'Conciliação de cartões', $linhas, $filtros, [7, 8, 9, 24]);
+            : $exportacao->xlsx($arquivo, 'Conciliação de cartões', $linhas, $filtros, [7, 8, 9, 24, 25]);
     }
 
     private function descreverFiltros($dados, string $grupo, string $texto): string
@@ -162,7 +166,9 @@ class Card_reconciliation extends BaseController
         if ($texto !== '') {
             $partes[] = 'Busca: "' . $texto . '"';
         }
-        $partes[] = 'Consulta à Conciliadora em ' . date('d/m/Y H:i', strtotime($dados->consultado_em));
+        $partes[] = ($dados->origem ?? '') === 'iugu'
+            ? 'Planilha da Iugu ' . $dados->arquivo_nome . ' (conta ' . $dados->conta->id . ' - ' . $dados->conta->nome . ')'
+            : 'Consulta à Conciliadora em ' . date('d/m/Y H:i', strtotime($dados->consultado_em));
         return implode(' · ', $partes);
     }
 
@@ -170,7 +176,7 @@ class Card_reconciliation extends BaseController
     {
         $l = $i->lancamento ?? null;
         return implode(' ', [$i->nsu, $i->autorizacao, $i->produto, $i->modalidade, $i->adquirente, $i->id,
-            $i->resumo_venda ?? '', $i->tipo_transacao ?? '', $i->observacao ?? '',
+            $i->tid ?? '', $i->resumo_venda ?? '', $i->tipo_transacao ?? '', $i->observacao ?? '',
             $l ? self::documento($l) . ' ' . $l->conta . ' ' . $l->cartao : '']);
     }
 
@@ -202,7 +208,9 @@ class Card_reconciliation extends BaseController
         }
         switch ($i->motivo ?? '') {
             case 'ajuste_adquirente': return trim(implode(' · ', array_filter([$i->tipo_transacao ?? '', $i->observacao ?? ''])) ?: 'Ajuste sem venda');
-            case 'sem_lancamento': return 'Nenhum lançamento de cartão com este NSU/autorização e parcela';
+            case 'sem_lancamento': return 'Nenhum lançamento de cartão com este NSU/autorização (ou código da Iugu) e parcela';
+            case 'parcela_diferente': return 'Venda localizada, sem esta parcela';
+            case 'lancamento_disputado': return 'O mesmo lançamento serve para outra fatura da planilha';
             case 'varios_lancamentos': return ($i->ocorrencias ?? 0) . ' lançamentos possíveis';
             case 'diferenca_valor': return 'Diferença de ' . self::moeda(abs($i->diferenca ?? 0)) . ' no valor bruto';
         }
