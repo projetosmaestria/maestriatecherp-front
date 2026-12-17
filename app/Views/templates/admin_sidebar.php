@@ -1426,6 +1426,12 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a <?= bloqueio_permissao('059.01') ?> href="<?= base_url('purchase/product_statement') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Product_statement") ? 'active' : '' ?>">
+							<i class="fas fa-file-invoice nav-icon"></i>
+							<p>Extrato de produtos</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a <?= bloqueio_permissao('049.01') ?> href="<?= base_url('purchase/stock_adjustments') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Stock_adjustments") ? 'active' : '' ?>">
 							<i class="fas fa-balance-scale-right nav-icon"></i>
 							<p>Acertos de estoque</p>

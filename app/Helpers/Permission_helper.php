@@ -1620,7 +1620,7 @@ if (!function_exists('permissoes_grupos')) {
             ],
             '059' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; Relatórios &gt; 059 - Movimentação de produtos/séries/lotes',
-                'funcoes' => ['01' => ['exportar os lotes e séries', 'Acessar']],
+                'funcoes' => ['01' => ['emitir o extrato de produtos e exportar os lotes e séries', 'Acessar']],
             ],
             '063' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Montagem &gt; 063 - Lotes de montagem',
