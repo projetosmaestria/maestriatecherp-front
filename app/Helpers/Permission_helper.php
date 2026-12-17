@@ -1625,7 +1625,13 @@ if (!function_exists('permissoes_grupos')) {
             ],
             '059' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; Relatórios &gt; 059 - Movimentação de produtos/séries/lotes',
-                'funcoes' => ['01' => ['emitir o extrato de produtos e exportar os lotes e séries', 'Acessar']],
+                'funcoes' => ['01' => ['emitir o extrato e a movimentação de produtos e exportar os lotes e séries', 'Acessar']],
+            ],
+            // Compras > Estoque > Movimentação por intervalo (desktop VENDAS/CurvaABC.pas)
+            '030' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Estoque &gt; Relatórios &gt; 030 - Movimentação de produtos por intervalo',
+                'objeto' => 'a movimentação de produtos por intervalo',
+                'funcoes' => ['01' => ['emitir e exportar a movimentação de produtos por intervalo', 'Acessar']],
             ],
             '063' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Montagem &gt; 063 - Lotes de montagem',
