@@ -21,8 +21,11 @@ class Weighing extends BaseController
 
     private const PERMISSAO = '203.01';
     private const RELATORIO = '203.05';
-    private const ORDENACOES = ['codigo', 'entrada', 'saida', 'placa', 'situacao', 'peso', 'cliente', 'produto'];
-    private const FILTROS = ['texto', 'de', 'ate', 'saida_de', 'saida_ate', 'situacoes', 'operador', 'produto', 'cliente', 'contato', 'sem_periodo', 'abertas_sempre'];
+    private const ORDENACOES = ['codigo', 'entrada', 'saida', 'placa', 'situacao', 'peso', 'cliente', 'produto', 'contato', 'operador', 'fornecedor',
+        'transportadora', 'numero_nf', 'nota', 'peso_1', 'peso_2', 'diferenca', 'peso_nota', 'tara_desconto', 'valor_ticket', 'temperatura', 'cavalo', 'revisao', 'traco'];
+    private const FILTROS = ['texto', 'de', 'ate', 'saida_de', 'saida_ate', 'situacoes', 'operador', 'produto', 'cliente', 'contato', 'sem_periodo', 'abertas_sempre', 'avancado'];
+    // Máximo de pesagens do PDF (o Dompdf não aguenta relatórios muito longos); o resumo avisa quando corta
+    private const LIMITE_PDF = 5000;
 
     public function __construct()
     {
@@ -39,12 +42,20 @@ class Weighing extends BaseController
             'pagetitle' => 'Pesagem (Balança)',
             'controller' => service('router')->controllerName(),
             'method' => service('router')->methodName(),
-            'styles' => ['/plugins/toastr/toastr.min.css'],
+            'styles' => [
+                '/plugins/toastr/toastr.min.css',
+                '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css',
+                '/plugins/select2/css/select2.min.css',
+                '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css',
+            ],
             'scripts' => [
                 '/plugins/datatables/jquery.dataTables.min.js',
                 '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
                 '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
                 '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
+                '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js',
+                '/plugins/select2/js/select2.full.min.js',
+                '/plugins/select2/js/i18n/pt-BR.js',
                 '/plugins/toastr/toastr.min.js',
             ],
             'scripts_m' => ['/dist/js/general/weighing/index.js'],
@@ -52,8 +63,9 @@ class Weighing extends BaseController
     }
 
     /**
-     * Exporta a lista com os filtros da tela. GET general/weighing/exportar/{csv|xlsx|pdf}?<filtros>&ordem=&direcao=&descricao_filtros=
-     * Planilha e CSV como o "Exportar para Excel" do desktop; o PDF é o Relatório de Pesagem (203.05).
+     * Exporta a lista com os filtros da tela. GET general/weighing/exportar/{csv|xlsx|pdf}?<filtros>&colunas=&ordem=&direcao=&descricao_filtros=
+     * Planilha e CSV com as colunas escolhidas na grid (`colunas`) ou, sem elas, com todos os dados, como o "Exportar
+     * para Excel" do desktop; o PDF é o Relatório de Pesagem (203.05), por dia de entrada.
      */
     public function exportar($formato = 'xlsx')
     {
@@ -71,7 +83,9 @@ class Weighing extends BaseController
                 $query[$campo] = $g($campo);
             }
         }
-        if (in_array($g('ordem'), self::ORDENACOES, true)) {
+        if ($formato === 'pdf') {
+            $query['ordem'] = json_encode([['campo' => 'entrada', 'ordem' => 'asc']]);
+        } elseif (in_array($g('ordem'), self::ORDENACOES, true)) {
             $query['ordem'] = json_encode([['campo' => $g('ordem'), 'ordem' => $g('direcao') === 'asc' ? 'asc' : 'desc']]);
         }
         $resposta = $this->curl->request('GET', 'pesagem/', ['http_errors' => false, 'query' => $query, 'timeout' => 300]);
@@ -87,15 +101,38 @@ class Weighing extends BaseController
         $kg = fn($v) => number_format((float) $v, 0, ',', '.');
         $nome = fn($cod, $nome) => $cod ? trim($cod . ' - ' . $nome) : '';
         if ($formato === 'pdf') {
-            $colunas = [['titulo' => 'Ticket', 'largura' => '6%', 'classe' => 'num'], ['titulo' => 'Entrada', 'largura' => '10%'], ['titulo' => 'Saída', 'largura' => '10%'],
-                ['titulo' => 'Placa', 'largura' => '8%'], ['titulo' => 'Produto', 'largura' => '18%'], ['titulo' => 'Origem/destino', 'largura' => '16%'],
-                ['titulo' => 'Situação', 'largura' => '8%'], ['titulo' => 'Peso 1', 'largura' => '8%', 'classe' => 'num'], ['titulo' => 'Peso 2', 'largura' => '8%', 'classe' => 'num'],
-                ['titulo' => 'Líquido', 'largura' => '8%', 'classe' => 'num']];
-            $linhas = array_map(fn($r) => [(int) $r->id, $data($r->data_ent, $r->hora_ent), $data($r->data_sai, $r->hora_sai), (string) $r->placa,
-                (string) $r->produto_nome, (string) ($r->contato_nome ?: $r->cliente_nome), (string) $r->situacao_nome, $kg($r->peso_1), $kg($r->peso_2), $kg($r->peso_liquido)],
-                array_slice($dados->data, 0, 5000));
+            $todas = count($dados->data);
+            $linhas = array_slice($dados->data, 0, self::LIMITE_PDF);
             $resumo = number_format((int) $dados->total, 0, ',', '.') . ' pesagens · líquido das finalizadas ' . $kg($dados->peso_liquido_finalizadas) . ' kg';
-            return $exportacao->pdf($arquivo, 'Relatório de Pesagem', $colunas, $linhas, $descricao . ' · ' . $resumo, 'landscape');
+            if ($todas > self::LIMITE_PDF) {
+                $resumo .= ' · o relatório mostra só as primeiras ' . number_format(self::LIMITE_PDF, 0, ',', '.') . ': reduza o período para ver as demais';
+            }
+            return $exportacao->pdf($arquivo, 'Relatório de Pesagem', [], [], $descricao . ' · ' . $resumo, 'landscape', [
+                'corpo' => view('general/weighing/relatorio_pdf', ['pesagens' => $linhas]),
+                'estilos' => '.dia { font-size: 9pt; font-weight: bold; color: #3d5170; margin: 10px 0 4px; } table.lista th, table.lista td { padding: 3px 4px; font-size: 7pt; }'
+                    . ' table.lista th { font-size: 6pt; } table.lista tr.total td { font-weight: bold; background: #e3e9f1; border-top: 1px solid #3d5170; } table.lista tr.obs td { color: #4b5563; border-bottom: 1px solid #dde2e8; padding-top: 0; }'
+                    . ' table.lista tr.com-obs td { border-bottom: 0; } table.lista tr:nth-child(even) td { background: transparent; } table.lista tr.total:nth-child(even) td { background: #e3e9f1; }',
+                'total' => (int) $dados->total,
+            ]);
+        }
+        $colunas = preg_match('/^[a-z_0-9,]+$/', $g('colunas')) ? $g('colunas') : '';
+        if ($colunas !== '') {
+            $liquido = fn($r) => $r->situacao === 'ENTRADA_SAIDA' ? (float) $r->peso_liquido : '';
+            $dataHora = fn($c) => [[$c->rotulo, fn($r) => $c->dado === 'data_ent' ? $data($r->data_ent, $r->hora_ent) : $data($r->data_sai, $r->hora_sai), false]];
+            $linhas = $exportacao->linhasDasColunas('pesagem', explode(',', $colunas), $dados->data, $colunasTexto, [
+                'ticket'       => fn($c) => [['Ticket', fn($r) => (int) $r->id, false]],
+                'periodo'      => fn($c) => [['Entrada', fn($r) => $data($r->data_ent, $r->hora_ent), false], ['Saída', fn($r) => $data($r->data_sai, $r->hora_sai), false]],
+                'veiculo'      => fn($c) => [['Placa', fn($r) => (string) $r->placa, false], ['Motorista', fn($r) => (string) $r->motorista_nome, false]],
+                'carga'        => fn($c) => [['Cliente', fn($r) => $nome($r->cliente, $r->cliente_nome), false], ['Produto', fn($r) => $nome($r->produto, $r->produto_nome), false]],
+                'situacao'     => fn($c) => [['Situação', fn($r) => (string) $r->situacao_nome, false]],
+                'peso'         => fn($c) => [[$c->rotulo . ' (kg)', fn($r) => (float) $r->{$c->dado}, false]],
+                'peso_liquido' => fn($c) => [['Peso líquido (kg)', $liquido, false]],
+                'diferenca'    => fn($c) => [['Peso x nota (kg)', fn($r) => $liquido($r) !== '' && (float) $r->peso_nota ? (float) $r->diferenca : '', false]],
+                'data_hora'    => $dataHora,
+            ]);
+            if ($linhas) {
+                return $formato === 'csv' ? $exportacao->csv($arquivo, $linhas) : $exportacao->xlsx($arquivo, 'Pesagens', $linhas, $descricao, $colunasTexto, 'C2');
+            }
         }
         $linhas = [['Ticket', 'Situação', 'Data entrada', 'Hora entrada', 'Data saída', 'Hora saída', 'Placa', 'Veículo', 'Cavalo', 'Motorista', 'Operador', 'Cliente',
             'Origem/destino', 'Transportadora', 'Fornecedor', 'Produto', 'Nota', 'Número NF', 'Peso entrada (kg)', 'Tipo peso entrada', 'Peso saída (kg)', 'Tipo peso saída',

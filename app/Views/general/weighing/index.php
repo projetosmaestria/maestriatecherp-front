@@ -34,9 +34,15 @@
 <div class="content-header">
     <div class="container-fluid">
         <div class="tela-cabecalho">
-            <h1>Pesagem (Balança)</h1>
+            <div class="tn-titulo">
+                <h1>Pesagem (Balança)</h1>
+                <p>Entrada, saída e tara dos veículos na balança rodoviária, com o ticket e o relatório.</p>
+            </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-pesagem-balanca', 'a pesagem') ?>
+                <button type="button" id="btnExcluirSelecionadas" class="btn btn-outline-danger" disabled>
+                    <i class="fas fa-trash-alt mr-1"></i> Excluir selecionadas
+                </button>
                 <div class="btn-group">
                     <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
                         <i class="fas fa-file-export mr-1"></i> Exportar
@@ -44,6 +50,7 @@
                     <div class="dropdown-menu dropdown-menu-right">
                         <h6 class="dropdown-header">Com os filtros aplicados</h6>
                         <a class="dropdown-item btn-exportar" href="#" data-formato="xlsx"><i class="fas fa-file-excel text-success mr-2"></i>Planilha Excel (XLSX)</a>
+                        <a class="dropdown-item btn-exportar" href="#" data-formato="xlsx" data-completo="1" title="Com todas as informações da pesagem, e não só as colunas da grid"><i class="fas fa-file-excel text-success mr-2"></i>Planilha com todos os dados</a>
                         <a class="dropdown-item btn-exportar" href="#" data-formato="csv"><i class="fas fa-file-csv text-secondary mr-2"></i>CSV</a>
                         <a class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório de Pesagem (PDF)</a>
                     </div>
@@ -54,16 +61,16 @@
     </div>
 </div>
 
-<div class="content tela" <?= bloqueio_permissao('203.04', 'data-aviso-excluir') ?> <?= bloqueio_permissao('203.05', 'data-aviso-relatorio') ?> <?= bloqueio_permissao('203.06', 'data-aviso-ticket') ?>>
+<div class="content tela" <?= bloqueio_permissao('001.06', 'data-aviso-contatos') ?> <?= bloqueio_permissao('203.04', 'data-aviso-excluir') ?> <?= bloqueio_permissao('203.05', 'data-aviso-relatorio') ?> <?= bloqueio_permissao('203.06', 'data-aviso-ticket') ?>>
     <div class="container-fluid">
-        <div class="card">
+        <div class="card tn-card-filtros">
             <div class="card-body pb-2">
                 <form id="filtros" class="tela-filtros" onsubmit="return false" role="search">
                     <div class="form-group filtro-largo">
                         <label for="filtro_texto">Buscar</label>
                         <div class="campo-busca-icone">
                             <i class="fas fa-search" aria-hidden="true"></i>
-                            <input type="search" id="filtro_texto" class="form-control" autocomplete="off" placeholder="Placa do veículo ou do cavalo, ou número do ticket">
+                            <input type="search" id="filtro_texto" class="form-control" autocomplete="off" placeholder="Placa ou número do ticket">
                         </div>
                     </div>
                     <div class="form-group">
@@ -114,16 +121,33 @@
                             <div class="input-group-append"><button type="button" class="btn btn-outline-secondary btn-buscar" aria-label="Buscar operador"><i class="fas fa-search"></i></button></div>
                         </div>
                     </div>
-                    <div class="tela-resumo" id="resumo_filtros" aria-live="polite"></div>
+                    <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
                     <div class="form-group filtro-botoes">
-                        <button type="button" id="btnMaisFiltros" class="btn btn-light border" aria-expanded="false"><i class="fas fa-sliders-h mr-1"></i> <span>Mais filtros</span></button>
+                        <div class="btn-group">
+                            <button type="button" id="btnFiltroAvancado" class="btn btn-outline-primary" aria-expanded="false" aria-controls="painel_filtro_avancado"
+                                title="Combine condições com qualquer campo da pesagem, inclusive os que não aparecem na grid">
+                                <i class="fas fa-sliders-h mr-1"></i> Filtro avançado <span class="badge badge-primary fa-qtd d-none"></span>
+                            </button>
+                            <button type="button" class="btn btn-outline-primary dropdown-toggle dropdown-toggle-split" data-toggle="dropdown" aria-expanded="false" title="Filtros salvos e prontos">
+                                <span class="sr-only">Filtros salvos</span>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-right" id="menu_filtros_salvos"></div>
+                        </div>
+                        <button type="button" id="btnColunasGrid" class="btn btn-outline-secondary" title="Escolher as colunas da grid (vale só para você)">
+                            <i class="fas fa-columns mr-1"></i> Colunas
+                        </button>
+                        <button type="button" id="btnMaisFiltros" class="btn btn-light border" aria-expanded="false"><i class="fas fa-chevron-down mr-1"></i> <span>Mais filtros</span></button>
                         <button type="button" id="btnLimparFiltros" class="btn btn-light border" title="Voltar aos filtros iniciais"><i class="fas fa-eraser mr-1"></i> Limpar</button>
                     </div>
                 </form>
+                <div id="painel_filtro_avancado" class="filtro-avancado"></div>
+                <div id="etiquetas_filtro_avancado" class="fa-etiquetas d-none"></div>
                 <p class="ajuda mb-0 mt-1">As pesagens da balança rodoviária. As que estão em aberto (só com a entrada ou só com a saída) aparecem sempre, fora do período.
-                    Clique numa pesagem para ver os dados, fazer a próxima pesagem, alterar, imprimir o ticket ou excluir.</p>
+                    Clique numa pesagem para ver os dados; dê dois cliques para fazer a próxima pesagem ou alterar.</p>
             </div>
-            <div class="card-body pt-0">
+        </div>
+        <div class="card tn-card-grid">
+            <div class="card-body">
                 <div id="grid-lista"></div>
             </div>
         </div>
@@ -239,7 +263,10 @@
                                 </div>
                                 <div class="form-group col-sm-6">
                                     <label for="p_contato">Origem/destino</label>
-                                    <select id="p_contato" class="custom-select" disabled><option value="">Sem origem/destino</option></select>
+                                    <div class="input-group">
+                                        <select id="p_contato" class="custom-select" disabled><option value="">Sem origem/destino</option></select>
+                                        <div class="input-group-append"><button type="button" class="btn btn-outline-secondary" id="btnNovoContato" title="Cadastrar uma origem/destino do cliente" aria-label="Cadastrar origem/destino"><i class="fas fa-plus"></i></button></div>
+                                    </div>
                                 </div>
                                 <div class="form-group col-sm-6">
                                     <label for="p_produto_nome">Produto</label>
@@ -273,11 +300,20 @@
                         </div>
                     </div>
                 </form>
+                <div class="secoes-recolhiveis mt-2 d-none" id="bloco_historico">
+                    <?= $this->include('includes/historico_alteracoes') ?>
+                </div>
             </div>
             <div class="modal-footer justify-content-between">
-                <div class="custom-control custom-checkbox">
-                    <input type="checkbox" class="custom-control-input" id="p_imprimir" checked>
-                    <label class="custom-control-label" for="p_imprimir">Imprimir o ticket ao gravar</label>
+                <div class="d-flex flex-wrap align-items-center" style="gap:.5rem">
+                    <div class="custom-control custom-checkbox">
+                        <input type="checkbox" class="custom-control-input" id="p_imprimir" checked>
+                        <label class="custom-control-label" for="p_imprimir">Imprimir o ticket ao gravar</label>
+                    </div>
+                    <select id="p_formato_ticket" class="custom-select custom-select-sm w-auto" aria-label="Papel do ticket" title="Fica lembrado neste computador">
+                        <option value="80">Bobina 80 mm</option>
+                        <option value="A5">Folha A5</option>
+                    </select>
                 </div>
                 <div>
                     <button type="button" class="btn btn-light border" data-dismiss="modal">Cancelar</button>
