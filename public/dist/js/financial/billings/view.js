@@ -143,7 +143,7 @@ function preencherItens(itens) {
     $("#tabela_itens tbody").html(lista.length ? lista.map((i) => `
         <tr>
             <td class="grid-numero">${escapar(i.item)}</td>
-            <td><div class="grid-titulo">${escapar(i.descricao || "Produto " + i.produto_id)}</div><div class="grid-subtitulo">cód. ${escapar(i.produto_id)}${i.unidade ? " · " + escapar(i.unidade) : ""}<span class="d-sm-none"> · ${numero(i.quantidade)} × ${moeda(i.valor_unitario)}</span></div>${lotesItem(i)}</td>
+            <td><div class="grid-titulo">${escapar(i.descricao || "Produto " + i.produto_id)}</div><div class="grid-subtitulo">cód. ${escapar(i.produto_id)}${i.unidade ? " · " + escapar(i.unidade) : ""}${i.setor ? ` · <span title="Setor de estoque"><i class="fas fa-warehouse" aria-hidden="true"></i> setor ${escapar(i.setor)}${i.setor_nome ? " · " + escapar(i.setor_nome) : ""}</span>` : ""}<span class="d-sm-none"> · ${numero(i.quantidade)} × ${moeda(i.valor_unitario)}</span></div>${lotesItem(i)}</td>
             <td class="grid-numero d-none d-md-table-cell">${escapar(i.cfop || "")}</td>
             <td class="text-right grid-numero">${quantidadeItem(i)}</td>
             <td class="text-right grid-numero d-none d-sm-table-cell">${moeda(i.valor_unitario)}</td>
