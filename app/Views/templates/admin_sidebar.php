@@ -1432,6 +1432,18 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a <?= bloqueio_permissao('059.01') ?> href="<?= base_url('purchase/product_movement') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Product_movement") ? 'active' : '' ?>">
+							<i class="fas fa-exchange-alt nav-icon"></i>
+							<p>Movimentação de produtos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('030.01') ?> href="<?= base_url('purchase/interval_movement') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Interval_movement") ? 'active' : '' ?>">
+							<i class="fas fa-calendar-week nav-icon"></i>
+							<p>Movimentação por intervalo</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a <?= bloqueio_permissao('049.01') ?> href="<?= base_url('purchase/stock_adjustments') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Stock_adjustments") ? 'active' : '' ?>">
 							<i class="fas fa-balance-scale-right nav-icon"></i>
 							<p>Acertos de estoque</p>
