@@ -4,7 +4,7 @@ import { avisoPermissao } from "../../../helpers/permissao.js";
 import { escapar, moeda, dataBr, plural, avisarErro, carregarTipos, nomeTipo, avisoSemScript, baixarArquivoRemessa } from "./comum.js";
 
 /*
- * Gerar remessa (113.03): escolhe o tipo de recebimento com cobrança por arquivo (CNAB 240), mostra a prévia da fila
+ * Gerar remessa (113.03): escolhe o tipo de recebimento com cobrança por arquivo (CNAB 240 ou 400), mostra a prévia da fila
  * (GET /cobranca_bancaria/convenio/:tipo/remessa: entradas, alterações e pedidos de baixa, e o número da remessa) e gera
  * (POST na mesma rota). Depois oferece baixar o arquivo (a primeira baixa marca "arquivo baixado").
  * "Buscar títulos novos agora" roda a varredura (POST /cobranca_bancaria/rotina, 113.05), que põe na fila os títulos
@@ -27,12 +27,12 @@ function descreverAlteracao(dados) {
 /** Abre o modal; aoGerar(remessa) depois de gerar (recarrega as grids). tipoInicial: tipo já escolhido. */
 export async function abrirGerarRemessa({ aoGerar, tipoInicial = "" }) {
     const lista = await carregarTipos(true);
-    const $m = janela("Gerar remessa", "Boletos na fila de um tipo de recebimento com cobrança por arquivo (CNAB 240)", "modal-lg");
+    const $m = janela("Gerar remessa", "Boletos na fila de um tipo de recebimento com cobrança por arquivo de remessa", "modal-lg");
     if (!lista.length) {
         $m.find(".modal-body").html(avisoSemScript()
             ? `<p class="mb-0">${escapar(avisoSemScript())}</p>`
-            : `<p class="mb-2">Nenhum tipo de recebimento usa a cobrança registrada por arquivo de remessa (CNAB 240).</p>
-               <p class="small text-muted mb-0">Para usar, abra o tipo de recebimento do boleto em <a href="${base()}/financial/receipt_type" target="_blank" rel="noopener">Tipos de recebimento</a> e, no quadro <b>Cobrança registrada</b>, escolha o canal <b>Arquivo de remessa (CNAB 240)</b> e ligue a cobrança pelo SAX Web.</p>`);
+            : `<p class="mb-2">Nenhum tipo de recebimento usa a cobrança registrada por arquivo de remessa.</p>
+               <p class="small text-muted mb-0">Para usar, abra o tipo de recebimento do boleto em <a href="${base()}/financial/receipt_type" target="_blank" rel="noopener">Tipos de recebimento</a> e, no quadro <b>Cobrança registrada</b>, escolha o canal <b>Arquivo de remessa</b> e ligue a cobrança pelo SAX Web.</p>`);
         return;
     }
     const opcoes = lista.map((t) => `<option value="${escapar(t.tipo)}">${escapar(nomeTipo(t))}${t.na_fila ? ` — ${plural(t.na_fila, "comando", "comandos")} na fila` : ""}</option>`).join("");

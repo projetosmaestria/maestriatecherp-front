@@ -20,7 +20,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
         <header class="tela-cabecalho">
             <div class="tn-titulo">
                 <h1>Remessas de cobrança</h1>
-                <p>Boletos da cobrança registrada por arquivo (CNAB 240): remessas enviadas ao banco e retornos importados</p>
+                <p>Boletos da cobrança registrada por arquivo (CNAB 240 e CNAB 400): remessas enviadas ao banco e retornos importados</p>
             </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-remessas-de-cobranca', 'as remessas de cobrança') ?>
