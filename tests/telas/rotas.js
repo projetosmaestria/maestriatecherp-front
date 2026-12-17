@@ -309,6 +309,7 @@ const ROTAS = [
     semColunas: 'relatório com as colunas fixas da apuração (grupo, total dos itens, base e valor do PIS e da COFINS)',
     semFiltroAvancado: 'relatório calculado na hora, sem catálogo de campos: os filtros são os do desktop (empresa, período, entradas/saídas, agrupamento, transações e séries)',
     semBusca: 'o desktop não tem busca por texto nesta apuração; transações e séries são escolhidas em listas (a caixa de digitação do select2 só filtra as opções)' },
+  { rota: 'accounting/ibs_cbs_credits', modulo: 4, nome: 'Créditos de CBS/IBS' },
   { rota: 'accounting/fiscal_book/entradas', modulo: 4, nome: 'Registros de entrada',
     semSelecao: 'livro calculado (uma linha por nota, CFOP, CST e alíquota), sem registro gravado nem ação em lote',
     semColunas: 'livro com as colunas fixas do registro de entradas do desktop (nota, pessoa, CFOP/CST e os valores fiscais)',
