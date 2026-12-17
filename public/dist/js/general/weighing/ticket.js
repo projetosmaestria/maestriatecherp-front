@@ -1,6 +1,6 @@
 /*
- * Ticket da pesagem (ticketpesagem.fr3 do desktop), impresso pelo navegador: o normal (meia folha) e o de 80 colunas
- * para impressora de bobina (o desktop chamava um ticketpesagem80.fr3 que não existe nos arquivos de relatório).
+ * Ticket da pesagem, impresso pelo navegador em dois papéis: "80" (bobina de 80 mm, o papel do ticketpesagem.fr3 do
+ * desktop) e "A5" (folha). O formato escolhido na pesagem fica lembrado no computador (formatoTicket/guardarFormato).
  * Campos do ticket do desktop: entrada/saída com data e hora, operador, placa, cavalo, motorista, produto, origem/
  * destino, revisão, traço, temperatura, observações, peso da nota, diferença, cliente, transportadora, pesos de
  * entrada, saída e líquido (o tipo do peso quando manual, com o parâmetro "informar pesagem manual") e o volume em m³.
@@ -16,7 +16,7 @@ function corpo(p, { mostrarTipo }) {
         ["Entrada", data(p.data_ent, p.hora_ent)], ["Saída", data(p.data_sai, p.hora_sai)], ["Operador", p.operador_nome],
         ["Placa", p.placa], ["Cavalo", p.placa_cavalo], ["Motorista", p.motorista_nome], ["Produto", p.produto_nome], ["Dest/Orig", p.contato_nome],
         ["Revisão", p.revisao], ["Traço", p.traco], ["Temp.", p.temperatura ? String(p.temperatura).replace(".", ",") : ""],
-        ["Cliente", p.cliente_nome], ["Transp.", p.transportadora_nome], ["Peso nota", p.peso_nota ? kg(p.peso_nota) : ""], ["Difer.", p.peso_nota ? kg(p.diferenca) : ""],
+        ["Cliente", p.cliente_nome], ["Transp.", p.transportadora_nome], ["Peso nota", p.peso_nota ? kg(p.peso_nota) : ""], ["Difer.", p.peso_nota && p.situacao === "ENTRADA_SAIDA" ? kg(p.diferenca) : ""],
     ].filter(([, v]) => v);
     const pesos = [
         ["Entrada", p.peso_1 || p.data_ent ? `${kg(p.peso_1)}${tipo(p.tipo_peso_1)}` : ""],
@@ -35,7 +35,7 @@ function html(p, { formato, empresa, mostrarTipo }) {
     const estreito = formato === "80";
     const agora = new Date();
     return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Ticket ${p.id}</title><style>
-        @page { size: ${estreito ? "80mm auto" : "A5 portrait"}; margin: ${estreito ? "3mm" : "10mm"}; }
+        @page { size: ${estreito ? "80mm 297mm" : "A5 portrait"}; margin: ${estreito ? "3mm" : "10mm"}; }
         * { box-sizing: border-box; }
         body { font-family: ${estreito ? "'Courier New', monospace" : "Arial, Helvetica, sans-serif"}; font-size: ${estreito ? "11px" : "12px"}; color: #000; margin: 0; width: ${estreito ? "72mm" : "auto"}; }
         h1 { font-size: ${estreito ? "13px" : "16px"}; text-align: center; margin: 0 0 2px; }
@@ -57,6 +57,23 @@ function html(p, { formato, empresa, mostrarTipo }) {
     </body></html>`;
 }
 
+const CHAVE_FORMATO = "pesagem_ticket_formato";
+/** Papel do ticket usado neste computador: a bobina de 80 mm, como o desktop, até alguém escolher outro. */
+export function formatoTicket() {
+    try { return localStorage.getItem(CHAVE_FORMATO) === "A5" ? "A5" : "80"; } catch (e) { return "80"; }
+}
+export function guardarFormato(formato) {
+    try { localStorage.setItem(CHAVE_FORMATO, formato === "A5" ? "A5" : "80"); } catch (e) { /* sem armazenamento */ }
+}
+
+/** Altura da página da bobina igual à do ticket: o @page não aceita "80mm auto" e a sobra sairia em papel em branco. */
+function ajustarBobina(doc) {
+    const mm = Math.ceil((doc.body.getBoundingClientRect().height * 25.4) / 96) + 8;
+    const estilo = doc.createElement("style");
+    estilo.textContent = `@page { size: 80mm ${Math.max(mm, 81)}mm; margin: 3mm; }`;
+    doc.head.appendChild(estilo);
+}
+
 /** Imprime o ticket num iframe oculto (o navegador abre a janela de impressão). */
 export function imprimirTicket(pesagem, opcoes = {}) {
     const anterior = document.getElementById("ticket-pesagem");
@@ -70,6 +87,7 @@ export function imprimirTicket(pesagem, opcoes = {}) {
     doc.open();
     doc.write(html(pesagem, opcoes));
     doc.close();
+    if (opcoes.formato === "80") ajustarBobina(doc);
     setTimeout(() => { quadro.contentWindow.focus(); quadro.contentWindow.print(); }, 150);
 }
 
