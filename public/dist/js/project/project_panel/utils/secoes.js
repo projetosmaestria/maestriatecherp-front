@@ -13,7 +13,7 @@ import { avisoPermissao } from "../../../helpers/permissao.js";
 
 const CHAVE = "painel_projeto_secoes";
 const POR_PAGINA = 20;
-const estado = Object.assign({ abertas: ["recebimentos", "pagamentos", "orcamentos_pedidos", "atividades"], situacao: {} }, lerSalvos(CHAVE));
+const estado = Object.assign({ abertas: ["recebimentos", "pagamentos", "orcamentos_pedidos", "atividades", "retrabalhos"], situacao: {} }, lerSalvos(CHAVE));
 let contexto = null; // { codigo, descricao, consulta (URLSearchParams do período/empresa), dados (análise) }
 const paginas = {};  // offset de cada seção
 const pedidos = {};  // controle de corrida por seção
@@ -210,7 +210,63 @@ const SECOES = [
             return parte(r.recebimentos, "receber", "Recebimentos") + parte(r.pagamentos, "pagar", "Pagamentos");
         },
     },
+    {
+        chave: "retrabalhos", titulo: "Retrabalhos e custos", icone: "fa-redo", permissao: "retrabalhos",
+        // API ou base sem os retrabalhos: a seção não existe
+        existe: (d) => !!d.resultado.retrabalhos,
+        contagem: (d) => plural(d.resultado.retrabalhos.quantidade, "retrabalho", "retrabalhos"),
+        situacoes: [["", "Todos"], ["abertos", "Não resolvidos"], ["resolvidos", "Resolvidos"]],
+        desenhar: desenharRetrabalhos,
+        vazio: "Nenhum retrabalho nos pedidos deste projeto (com o período e a situação escolhidos).",
+    },
 ];
+
+const SITUACAO_RETRABALHO = { A: "ti-selo-alerta", P: "ti-selo-aviso", E: "ti-selo-neutro", R: "pp-selo-ok" };
+const TIPO_CUSTO = { material: "Material", mao_obra: "Mão de obra", despesa: "Despesa" };
+const decimal = (v, casas) => Number(v || 0).toLocaleString("pt-BR", { maximumFractionDigits: casas });
+
+/** Retrabalhos com o custo de cada um e, abaixo, os lançamentos (material, mão de obra e despesas) que formam esses custos. */
+function desenharRetrabalhos(r) {
+    const t = r.totais || {};
+    const ver = (codigo) => `${base()}/ppcp/reworks/view/${encodeURIComponent(codigo)}`;
+    const lista = tabela([["Retrabalho"], ["Pedido"], ["Produto"], ["O que aconteceu"], ["Situação"], ["Material", 1], ["Mão de obra", 1], ["Despesas", 1], ["Custo total", 1], [""]],
+        r.itens.map((x) => {
+            const c = x.custos || {};
+            const texto = String(x.descricao || "");
+            return `<tr>
+                ${td("Retrabalho", `${escapar(x.codigo)}${sub([dataBr(x.data), escapar(x.classificacao || "Sem classificação")].filter(Boolean).join(" · "))}`)}
+                ${td("Pedido", x.pedido ? escapar(x.pedido_numero || x.pedido) : x.op ? `OP ${escapar(x.op)}` : "—")}
+                ${td("Produto", escapar(x.produto || "—"))}
+                ${td("O que aconteceu", `<span title="${escapar(texto)}">${escapar(texto.length > 120 ? `${texto.slice(0, 120).trim()}…` : texto || "—")}</span>`)}
+                ${td("Situação", `${selo(escapar(x.situacao_nome || x.situacao), SITUACAO_RETRABALHO[x.situacao] || "ti-selo-neutro")}${x.data_resolucao ? sub(`em ${dataBr(x.data_resolucao)}`) : ""}`)}
+                ${td("Material", brl(c.material), "ti-num")}
+                ${td("Mão de obra", `${brl(c.mao_obra)}${Number(c.horas) ? sub(h(c.horas)) : ""}`, "ti-num")}
+                ${td("Despesas", `${brl(c.despesas)}${Number(x.despesas_pendentes) ? sub(`${inteiro(x.despesas_pendentes)} a aprovar`) : ""}`, "ti-num")}
+                ${td("Custo total", `<b>${brl(c.total)}</b>`, "ti-num")}
+                ${td("", abrir(ver(x.codigo)), "pp-acao")}
+            </tr>`;
+        }), `<tr><td colspan="5">Total${Number(r.total) > r.itens.length ? ` dos ${inteiro(r.total)} retrabalhos` : ""}</td><td class="ti-num">${brl(t.material)}</td><td class="ti-num">${brl(t.mao_obra)}</td><td class="ti-num">${brl(t.despesas)}</td><td class="ti-num">${brl(t.total)}</td><td></td></tr>`);
+    const custos = r.custos || [];
+    const soma = custos.reduce((s, c) => s + Number(c.valor || 0), 0);
+    const detalhe = (c) => {
+        if (c.tipo === "despesa") return [escapar(c.fornecedor || ""), c.documento ? `doc. ${escapar(c.documento)}` : "", c.titulo ? `título a pagar ${escapar(c.titulo)}` : ""].filter(Boolean).join(" · ");
+        if (c.tipo === "mao_obra") return Number(c.custo_unitario) ? "" : "sem custo da hora nos parâmetros da empresa";
+        return c.base === "previsto" ? "quantidade prevista na OP (ainda não utilizada)" : "";
+    };
+    const lancamentos = !custos.length ? '<p class="ti-vazio">Nenhum custo lançado nestes retrabalhos.</p>'
+        : tabela([["Retrabalho"], ["Tipo"], ["Descrição"], ["Data"], ["Quantidade", 1], ["Custo unitário", 1], ["Valor", 1]],
+            custos.map((c) => `<tr>
+                ${td("Retrabalho", `<a href="${ver(c.retrabalho)}">${escapar(c.retrabalho)}</a>`)}
+                ${td("Tipo", `${escapar(TIPO_CUSTO[c.tipo] || c.tipo)}${c.situacao ? ` ${selo(escapar(c.situacao_nome), c.situacao === "A" ? "pp-selo-ok" : "ti-selo-aviso")}` : ""}`)}
+                ${td("Descrição", `${escapar(c.descricao || "—")}${sub(detalhe(c))}`)}
+                ${td("Data", c.data ? dataBr(c.data) : "—")}
+                ${td("Quantidade", vazio(c.quantidade) ? "—" : c.tipo === "mao_obra" ? h(c.quantidade) : decimal(c.quantidade, 4), "ti-num")}
+                ${td("Custo unitário", vazio(c.custo_unitario) ? "—" : brl(c.custo_unitario), "ti-num")}
+                ${td("Valor", brl(c.valor), "ti-num")}
+            </tr>`), `<tr><td colspan="6">Total</td><td class="ti-num">${brl(soma)}</td></tr>`);
+    return `<h3 class="pp-subtitulo">Retrabalhos</h3>${lista}
+        <h3 class="pp-subtitulo mt-3">Custos <small>· ${Number(r.total) > r.itens.length ? "dos retrabalhos desta página" : "lançamentos que formam o custo acima"}</small></h3>${lancamentos}`;
+}
 
 const num1 = (v) => Number(v || 0).toLocaleString("pt-BR", { maximumFractionDigits: 1 });
 const h = (v) => `${num1(v)} h`;
@@ -308,7 +364,8 @@ function segmentos(s) {
 export function montarSecoes(ctx) {
     contexto = ctx;
     const d = ctx.dados;
-    const html = SECOES.map((s) => {
+    const secoes = SECOES.filter((s) => !s.existe || s.existe(d));
+    const html = secoes.map((s) => {
         const bloqueada = s.permissao && d.permissoes && d.permissoes[s.permissao] === false;
         const aberta = estado.abertas.includes(s.chave);
         const contagem = bloqueada ? "" : s.contagem(d);
@@ -327,7 +384,7 @@ export function montarSecoes(ctx) {
         </details>`;
     }).join("");
     $("#pp_secoes").html(html);
-    SECOES.forEach((s) => { paginas[s.chave] = 0; if (estado.abertas.includes(s.chave)) carregar(s); });
+    secoes.forEach((s) => { paginas[s.chave] = 0; if (estado.abertas.includes(s.chave)) carregar(s); });
 }
 
 async function carregar(s) {
