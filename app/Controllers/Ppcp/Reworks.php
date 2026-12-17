@@ -150,6 +150,7 @@ class Reworks extends BaseController
             'situacao' => preg_match('/^[APER](,[APER]){0,3}$/', $g('situacao')) ? $g('situacao') : '',
             'classificacao' => $g('classificacao') === 'sem' || ctype_digit($g('classificacao')) ? $g('classificacao') : '',
             'dealer' => $g('dealer') === 'sem' || ctype_digit($g('dealer')) ? $g('dealer') : '',
+            'projeto' => $g('projeto') === 'sem' || preg_match('/^\d+(,\d+){0,99}$/', $g('projeto')) ? $g('projeto') : '',
             'data_inicio' => $data($g('data_inicio')),
             'data_fim' => $data($g('data_fim')),
             'avancado' => $g('avancado'),
@@ -160,7 +161,7 @@ class Reworks extends BaseController
     /**
      * Exporta os retrabalhos com os filtros, o filtro avançado, os selecionados (ids) e a ordem da grid; XLSX e CSV com
      * as colunas do usuário, PDF no modelo padrão.
-     * GET ppcp/reworks/exportar/{csv|xlsx|pdf}?<filtros>&colunas=&ordem=&direcao=&classificacao_texto=&dealer_texto=&avancado_texto=
+     * GET ppcp/reworks/exportar/{csv|xlsx|pdf}?<filtros>&colunas=&ordem=&direcao=&classificacao_texto=&dealer_texto=&projeto_texto=&avancado_texto=
      */
     public function exportar($formato = 'xlsx')
     {
@@ -190,7 +191,7 @@ class Reworks extends BaseController
 
         $exportacao = new Exportacao($this->curl);
         $arquivo = 'retrabalhos-' . date('Ymd-Hi');
-        $descricao = $this->descreverFiltros($filtros, $g('classificacao_texto'), $g('dealer_texto'), $g('avancado_texto'));
+        $descricao = $this->descreverFiltros($filtros, $g('classificacao_texto'), $g('dealer_texto'), $g('avancado_texto'), mb_substr($g('projeto_texto'), 0, 400));
         $data = fn($d) => !empty($d) && substr((string) $d, 0, 4) > '1900' ? date('d/m/Y', strtotime(substr((string) $d, 0, 10))) : '';
         $cliente = fn($r) => trim((string) ($r->cliente_apelido ?: ($r->cliente_nome ?? '')));
 
@@ -243,13 +244,14 @@ class Reworks extends BaseController
             : $exportacao->xlsx($arquivo, 'Retrabalhos', $linhas, $descricao, [2, 5], 'B2');
     }
 
-    private function descreverFiltros(array $f, string $classificacaoTexto, string $dealerTexto, string $avancadoTexto): string
+    private function descreverFiltros(array $f, string $classificacaoTexto, string $dealerTexto, string $avancadoTexto, string $projetoTexto = ''): string
     {
         $partes = [];
         if (isset($f['ids'])) $partes[] = 'Selecionados: ' . count(explode(',', $f['ids']));
         if (isset($f['situacao'])) $partes[] = 'Situação: ' . implode(', ', array_map(fn($s) => self::SITUACOES[$s] ?? $s, explode(',', $f['situacao'])));
         if (isset($f['classificacao'])) $partes[] = 'Classificação: ' . ($classificacaoTexto !== '' ? $classificacaoTexto : ($f['classificacao'] === 'sem' ? 'sem classificação' : $f['classificacao']));
         if (isset($f['dealer'])) $partes[] = 'Dealer: ' . ($dealerTexto !== '' ? $dealerTexto : ($f['dealer'] === 'sem' ? 'sem dealer' : $f['dealer']));
+        if (isset($f['projeto'])) $partes[] = 'Projeto: ' . ($projetoTexto !== '' ? $projetoTexto : ($f['projeto'] === 'sem' ? 'sem projeto' : $f['projeto']));
         if (isset($f['data_inicio']) || isset($f['data_fim'])) {
             $br = fn($d) => implode('/', array_reverse(explode('-', $d)));
             $partes[] = 'Ocorrência ' . (isset($f['data_inicio']) ? 'de ' . $br($f['data_inicio']) . ' ' : '') . (isset($f['data_fim']) ? 'até ' . $br($f['data_fim']) : '');

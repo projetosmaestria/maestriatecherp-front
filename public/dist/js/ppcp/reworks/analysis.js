@@ -3,6 +3,7 @@ import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 import { escapar, base, moeda, qtd } from "../../helpers/acoes_registro.js";
 import { CORES } from "./utils/comum.js";
+import { iniciarFiltroProjeto, codigosProjeto, projetosEscolhidos, marcarProjetos } from "./utils/projetos.js";
 
 /*
  * PPCP > Retrabalhos > Análise (GET /retrabalho/analise, 1048.05): os mesmos filtros da listagem, os indicadores (total,
@@ -10,12 +11,16 @@ import { CORES } from "./utils/comum.js";
  * evolução mensal e os rankings por situação, dealer, cliente, produto e subgrupo. "Medir por" troca quantidade por
  * custo em todos os gráficos. Uma série por gráfico (uma escala só); clicar numa barra de classificação, situação ou
  * dealer abre a listagem com esse filtro. Gráficos em Chart.js (o mesmo dos dashboards).
+ * Projetos: filtro por projeto (o do pedido, ou o do pedido de origem da OP), o quadro com a quantidade de projetos com
+ * retrabalho e os rankings "mais retrabalhos" e "maior custo" (os 10 primeiros de cada, sem "Sem projeto"; fixos em
+ * quantidade e em custo, sem depender do "Medir por"); clicar num projeto abre a listagem filtrada por ele.
  */
 
 const CHAVE = "retrabalhos_analise_filtros";
 const CHAVE_AVANCADO = "retrabalhos_analise_avancado";
 const CAMPOS = ["situacao", "classificacao", "dealer", "data_inicio", "data_fim", "medida"];
-const PADRAO = () => ({ busca: "", situacao: "", classificacao: "", dealer: "", data_inicio: "", data_fim: "", medida: "quantidade" });
+const PADRAO = () => ({ busca: "", situacao: "", classificacao: "", dealer: "", projetos: [], data_inicio: "", data_fim: "", medida: "quantidade" });
+const TOP_PROJETOS = 10;
 const PETROLEO = "#375265";
 const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 const graficos = {};
@@ -30,19 +35,22 @@ const brlCurto = (v) => {
     if (Math.abs(n) >= 1e3) return `R$ ${(n / 1e3).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mil`;
     return moeda(n);
 };
-const medida = () => $("#filtro_medida").val() || "quantidade";
+const medidaTela = () => $("#filtro_medida").val() || "quantidade";
+const medida = medidaTela;
 const valorDe = (g) => Number(g[medida()] || 0);
-const formatar = (v) => (medida() === "custo_total" ? moeda(v) : numero(v));
 const mesTexto = (m) => (/^\d{4}-\d{2}$/.test(m) ? `${MESES[Number(m.slice(5)) - 1]}/${m.slice(2, 4)}` : m || "Sem data");
 
 function lerFiltrosRapidos() {
     const f = { busca: $("#filtro_busca").val().trim() };
     CAMPOS.forEach((c) => { f[c] = $(`#filtro_${c}`).val() || ""; });
+    f.projetos = projetosEscolhidos();
     return f;
 }
 function lerFiltros() {
     const f = lerFiltrosRapidos();
     delete f.medida;
+    delete f.projetos;
+    f.projeto = codigosProjeto();
     const avancado = filtroAvancado && filtroAvancado.definicao();
     if (avancado) f.avancado = JSON.stringify(avancado);
     Object.keys(f).forEach((k) => { if (f[k] === "") delete f[k]; });
@@ -54,6 +62,7 @@ function aplicarFiltros(f) {
         $(`#filtro_${c}`).val(f[c] || (c === "medida" ? "quantidade" : ""));
         if ($(`#filtro_${c}`).val() === null) $(`#filtro_${c}`).val(c === "medida" ? "quantidade" : "");
     });
+    marcarProjetos(f.projetos);
 }
 function guardar() {
     try {
@@ -88,6 +97,7 @@ function desenharKpis(d) {
     $("#ra_kpis").html([
         kpi("fa-redo-alt", "Retrabalhos", numero(d.total), maior ? `mais comum: ${escapar(maior.nome)} (${pct(d.total ? (maior.quantidade / d.total) * 100 : 0)})` : ""),
         kpi("fa-hourglass-half", "Em aberto", numero(aberto), d.total ? `${pct((aberto / d.total) * 100)} do total` : ""),
+        kpiProjetos(d),
         kpi("fa-coins", "Custo total", moeda(c.total), d.total ? `média ${moeda(c.total / d.total)} por retrabalho` : ""),
         kpi("fa-boxes", "Material", moeda(c.material)),
         kpi("fa-user-clock", "Mão de obra", moeda(c.mao_obra), `${qtd(c.horas, 2)} h apontadas`),
@@ -95,8 +105,19 @@ function desenharKpis(d) {
     ].join(""));
 }
 
-/** Barras horizontais de uma série (uma escala). `cores` opcional (uma por barra); aoClicar(item). */
-function barras(id, itens, { cores = null, aoClicar = null, rotulo = (g) => g.nome } = {}) {
+/** Quadro de projetos: quantos projetos distintos têm retrabalho (com os filtros) e quantos retrabalhos ficaram sem projeto. */
+function kpiProjetos(d) {
+    const p = d.projetos || { quantidade: 0, retrabalhos_com_projeto: 0, sem_projeto: 0 };
+    const extras = [];
+    if (p.quantidade) extras.push(`média ${numero(Math.round((p.retrabalhos_com_projeto / p.quantidade) * 10) / 10)} retrabalho(s) por projeto`);
+    if (p.sem_projeto) extras.push(`${numero(p.sem_projeto)} ${p.sem_projeto === 1 ? "retrabalho" : "retrabalhos"} sem projeto`);
+    return kpi("fa-project-diagram", "Projetos", numero(p.quantidade), extras.join(" · "));
+}
+
+/** Barras horizontais de uma série (uma escala). `cores` opcional (uma por barra); aoClicar(item); `campo` fixa a medida. */
+function barras(id, itens, { cores = null, aoClicar = null, rotulo = (g) => g.nome, campo = null } = {}) {
+    const medida = () => campo || medidaTela();
+    const valorDe = (g) => Number(g[medida()] || 0);
     if (graficos[id]) graficos[id].destroy();
     const $canvas = $(`#${id}`);
     $canvas.parent().find(".ra-vazio").remove();
@@ -132,7 +153,8 @@ function barras(id, itens, { cores = null, aoClicar = null, rotulo = (g) => g.no
 }
 
 /** Tabela de apoio (acessível) recolhida abaixo do gráfico. */
-function tabelaDetalhe(id, itens, titulo) {
+function tabelaDetalhe(id, itens, titulo, campo = null) {
+    const valorDe = (g) => Number(g[campo || medidaTela()] || 0);
     if (!itens.length) { $(`#${id}`).html(""); return; }
     const total = itens.reduce((t, g) => t + valorDe(g), 0);
     $(`#${id}`).html(`<details class="ra-detalhe"><summary>Ver em tabela</summary><div class="table-responsive mt-2"><table class="table table-sm grid-padrao ra-tabela mb-0">
@@ -189,11 +211,28 @@ function desenharMeses(d) {
     tabelaDetalhe("t_mes", itens.map((m) => ({ ...m, nome: mesTexto(m.codigo) })), "Mês");
 }
 
+/** Rankings de projetos: os que têm mais retrabalhos e os de maior custo (cada um na sua medida, sem "Sem projeto"). */
+function desenharProjetos(d) {
+    const projetos = (d.por_projeto || []).filter((g) => g.codigo);
+    const abrir = (g) => abrirListagem({ projetos: [{ codigo: g.codigo, nome: String(g.nome).replace(new RegExp(`^${g.codigo} - `), "") }] });
+    for (const [sufixo, campo] of [["qtd", "quantidade"], ["custo", "custo_total"]]) {
+        const valor = (g) => Number(g[campo] || 0);
+        const outra = campo === "quantidade" ? "custo_total" : "quantidade";
+        const itens = projetos.filter((g) => valor(g) > 0).sort((x, y) => valor(y) - valor(x) || y[outra] - x[outra]).slice(0, TOP_PROJETOS);
+        barras(`g_projeto_${sufixo}`, itens, { aoClicar: abrir, campo });
+        tabelaDetalhe(`t_projeto_${sufixo}`, itens, "Projeto", campo);
+        if (!itens.length && projetos.length) {
+            $(`#g_projeto_${sufixo}`).parent().find(".ra-vazio").text("Os retrabalhos dos projetos ainda não têm custo lançado.");
+        }
+    }
+}
+
 function desenhar() {
     if (!dados) return;
     const d = dados;
     desenharKpis(d);
     desenharPareto(d);
+    desenharProjetos(d);
     desenharMeses(d);
     const ordenar = (lista) => [...lista].sort((a, b) => (a.codigo === "outros") - (b.codigo === "outros") || valorDe(b) - valorDe(a)).slice(0, 11);
     const situacoes = d.por_situacao;
@@ -234,6 +273,7 @@ $(async function () {
     const opcoes = (catalogo && catalogo.opcoes) || {};
     (opcoes.dealer || []).forEach((d) => $("#filtro_dealer").append(`<option value="${d.valor}">${escapar(d.texto)}</option>`));
     (opcoes.classificacao || []).forEach((k) => $("#filtro_classificacao").append(`<option value="${k.valor}">${escapar(k.texto)}</option>`));
+    iniciarFiltroProjeto(() => carregar());
     aplicarFiltros({ ...PADRAO(), ...(lerSalvo(CHAVE) || {}) });
 
     filtroAvancado = criarFiltroAvancado({
