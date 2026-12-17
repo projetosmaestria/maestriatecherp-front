@@ -6,8 +6,8 @@ use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
- * Financeiro > Recebimentos > Remessas de cobrança: remessas CNAB 240 da cobrança registrada pelo Maestria ERP (Sicoob e
- * Caixa) e os retornos importados. Monta a página e a exportação das duas listagens; a listagem, a geração, o arquivo,
+ * Financeiro > Recebimentos > Remessas de cobrança: remessas CNAB da cobrança registrada pelo Maestria ERP (Sicoob,
+ * Caixa, Bradesco e Sicredi) e os retornos importados. Monta a página e a exportação das duas listagens; a listagem, a geração, o arquivo,
  * o descarte e a importação do retorno são feitos pelo JS na API (/cobranca_remessas e /cobranca_bancaria), que confere
  * as permissões de novo. Permissões: 113.01 (remessas), 113.03 (gerar, baixar, descartar) e 145.01 (retornos).
  */

@@ -11,7 +11,7 @@ import { escapar, moeda, dataBr, base, janela, consultar, falhou, tabela } from 
  * O título traz `boleto_banco` (GET /cobranca, GET /contas_receber e o resumo da prévia):
  *   null      = sem boleto do Maestria ERP;  { situacao, mensagem, nosso_numero, comando_pendente, pagamento_avisado, tem_pix, canal, remessa }
  *   undefined = não informado (a ação confere na API ao clicar).
- * Canal CNAB240 (arquivo de remessa): PENDENTE = na fila da remessa (o boleto já tem nosso número e linha digitável),
+ * Canal CNAB240 ou CNAB400 (arquivo de remessa): PENDENTE = na fila da remessa (o boleto já tem nosso número e linha digitável),
  * ENVIADO = em remessa, aguardando a confirmação no retorno; prorrogar e baixar vão na próxima remessa (boleto ainda na
  * fila: só é refeito ou cancelado aqui); a 2ª via do banco não existe (usa-se a 2ª via normal do boleto).
  */
@@ -27,8 +27,8 @@ export const SITUACOES_BANCO = {
 const COMANDOS = { REGISTRAR: "registro na fila", ALTERAR: "alteração na fila", BAIXAR: "baixa na fila" };
 const COMANDOS_CNAB = { REGISTRAR: "entrada na fila da remessa", ALTERAR: "alteração na fila da remessa", BAIXAR: "baixa na fila da remessa" };
 
-/** Boleto do canal arquivo de remessa (CNAB 240)? */
-export const ehCnab = (b) => !!b && b.canal === "CNAB240";
+/** Boleto do canal arquivo de remessa (CNAB 240 ou 400)? */
+export const ehCnab = (b) => !!b && /^CNAB/.test(b.canal || "");
 
 /** Selo da situação do boleto no banco (vazio para título sem boleto do Maestria ERP). `curto` para a coluna Cobrança. */
 export function seloBoletoBanco(b, { curto = false, vazio = "" } = {}) {
@@ -94,7 +94,7 @@ export async function registrarNoBanco(titulos, aoAlterar) {
         icon: "question",
         title: lista.length === 1 ? "Registrar o boleto no banco?" : `Registrar ${lista.length} boletos no banco?`,
         html: `<p class="mb-2">${lista.length === 1 ? titulo(lista[0]) : `${lista.length} títulos marcados`}</p>
-            <p class="small text-muted mb-0">Vão ao banco só os títulos em aberto de tipos de recebimento com a cobrança pelo Maestria ERP ligada. Boleto rejeitado ou baixado no banco ganha um boleto novo. Nos tipos com cobrança por arquivo de remessa (CNAB 240), o boleto é gerado agora e vai ao banco na próxima remessa (Recebimentos &gt; Remessas de cobrança).</p>`,
+            <p class="small text-muted mb-0">Vão ao banco só os títulos em aberto de tipos de recebimento com a cobrança pelo Maestria ERP ligada. Boleto rejeitado ou baixado no banco ganha um boleto novo. Nos tipos com cobrança por arquivo de remessa, o boleto é gerado agora e vai ao banco na próxima remessa (Recebimentos &gt; Remessas de cobrança).</p>`,
         showCancelButton: true, confirmButtonText: "Registrar", cancelButtonText: "Cancelar", confirmButtonColor: "#1e1d3f",
     });
     if (!c.isConfirmed) return;

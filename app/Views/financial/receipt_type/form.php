@@ -134,7 +134,7 @@ $momentos = ['juros' => 'Juros', 'multa' => 'Multa', 'desconto' => 'Desconto'];
                             </div>
                         </div>
                     </div>
-                    <p class="ajuda mb-3"><i class="fas fa-info-circle mr-1"></i>Os layouts de boleto, de remessa e de retorno (CNAB) continuam no SAX desktop. A cobrança registrada pelo Maestria ERP (boletos registrados pela API do banco ou por arquivo de remessa CNAB 240) é configurada no quadro <b>Cobrança registrada</b>, mais abaixo<?= $method == 'create' ? ', depois de gravar o tipo' : '' ?>.</p>
+                    <p class="ajuda mb-3"><i class="fas fa-info-circle mr-1"></i>Os layouts de boleto, de remessa e de retorno (CNAB) continuam no SAX desktop. A cobrança registrada pelo Maestria ERP (boletos registrados pela API do banco ou por arquivo de remessa) é configurada no quadro <b>Cobrança registrada</b>, mais abaixo<?= $method == 'create' ? ', depois de gravar o tipo' : '' ?>.</p>
                 </div>
             </div>
 
@@ -291,7 +291,7 @@ $momentos = ['juros' => 'Juros', 'multa' => 'Multa', 'desconto' => 'Desconto'];
                                 <div id="cr_carregando" class="text-muted"><span class="spinner-border spinner-border-sm mr-2"></span>Carregando a configuração…</div>
                                 <div id="cr_indisponivel" class="alert alert-secondary d-none" role="status"></div>
                                 <div id="cr_conteudo" class="d-none">
-                                    <p class="ajuda mt-0">Com a cobrança pelo Maestria ERP ligada, os boletos deste tipo são registrados, alterados e baixados no banco pelo Maestria ERP: direto na API do banco (os pagamentos voltam sozinhos) ou por arquivo de remessa CNAB 240 (o arquivo é gerado em Recebimentos &gt; Remessas de cobrança, enviado ao banco pelo Internet Banking, e o retorno do banco é importado na mesma tela). Esta configuração tem gravação própria: use <b>Gravar cobrança registrada</b>, no fim deste quadro.</p>
+                                    <p class="ajuda mt-0">Com a cobrança pelo Maestria ERP ligada, os boletos deste tipo são registrados, alterados e baixados no banco pelo Maestria ERP: direto na API do banco (os pagamentos voltam sozinhos) ou por arquivo de remessa CNAB 240 ou CNAB 400, conforme o banco (o arquivo é gerado em Recebimentos &gt; Remessas de cobrança, enviado ao banco pelo Internet Banking, e o retorno do banco é importado na mesma tela). Esta configuração tem gravação própria: use <b>Gravar cobrança registrada</b>, no fim deste quadro.</p>
 
                                     <div class="form-group">
                                         <div class="custom-control custom-switch">
@@ -306,6 +306,7 @@ $momentos = ['juros' => 'Juros', 'multa' => 'Multa', 'desconto' => 'Desconto'];
                                         <select id="cr_canal" class="form-control cr-campo" data-segmentos>
                                             <option value="API">API do banco</option>
                                             <option value="CNAB240">Arquivo de remessa (CNAB 240)</option>
+                                            <option value="CNAB400">Arquivo de remessa (CNAB 400)</option>
                                         </select>
                                         <div class="ajuda" id="cr_canal_ajuda"></div>
                                     </div>
@@ -333,7 +334,7 @@ $momentos = ['juros' => 'Juros', 'multa' => 'Multa', 'desconto' => 'Desconto'];
                                                 <div class="ajuda">Com o dígito, sem pontos.</div>
                                             </div>
                                         </div>
-                                        <div class="col-12 col-md-6 col-xl-3">
+                                        <div class="col-12 col-md-6 col-xl-3" id="cr_grupo_modalidade">
                                             <div class="form-group">
                                                 <label for="cr_modalidade">Modalidade</label>
                                                 <select id="cr_modalidade" class="form-control cr-campo">
@@ -410,7 +411,7 @@ $momentos = ['juros' => 'Juros', 'multa' => 'Multa', 'desconto' => 'Desconto'];
                                     <div id="cr_bloco_cnab" class="d-none">
                                         <h3 class="h6 font-weight-bold mt-2">Arquivo de remessa</h3>
                                         <div class="row">
-                                            <div class="col-12 col-md-6 col-xl-4">
+                                            <div class="col-12 col-md-6 col-xl-4" id="cr_grupo_teste">
                                                 <div class="form-group">
                                                     <label for="cr_arquivo_teste">Remessa de teste (homologação)</label>
                                                     <select id="cr_arquivo_teste" class="form-control cr-campo" data-segmentos>
@@ -427,7 +428,7 @@ $momentos = ['juros' => 'Juros', 'multa' => 'Multa', 'desconto' => 'Desconto'];
                                                     <div class="ajuda">A mesma sequência do SAX desktop; avança a cada remessa gerada.</div>
                                                 </div>
                                             </div>
-                                            <div class="col-6 col-md-3 col-xl-3">
+                                            <div class="col-6 col-md-3 col-xl-3" id="cr_grupo_dias_baixa">
                                                 <div class="form-group">
                                                     <label for="cr_dias_baixa">Baixa automática no banco</label>
                                                     <input type="text" id="cr_dias_baixa" class="form-control" readonly>

@@ -10,7 +10,8 @@ import { buscarFornecedor, textoFornecedor, nomeFornecedor } from "../../../help
  *            Sicoob (credenciais "certificado"): client ID, certificado A1, Pix, aviso de pagamento, testar conexão;
  *            Cresol (credenciais "usuario_senha"): usuário e senha da API (ou os do SAX desktop), sem Pix, sem aviso de
  *            pagamento (conferência de hora em hora) e o nosso número sempre do Maestria ERP.
- *   CNAB240  arquivo de remessa (Sicoob e Caixa; a Caixa só tem este): o boleto nasce com nosso número e linha digitável
+ *   CNAB240 ou CNAB400  arquivo de remessa, no layout do banco (240: Sicoob e Caixa; 400: Bradesco e Sicredi; Caixa,
+ *            Bradesco e Sicredi só têm o arquivo): o boleto nasce com nosso número e linha digitável
  *            na fila, a remessa é gerada em Recebimentos > Remessas de cobrança e o retorno é importado lá. Pix fica "Não"
  *            e o Maestria ERP gera o nosso número; client ID, certificado, aviso de pagamento e teste de conexão não se aplicam
  *            (ficam ocultos: é configuração, não permissão).
@@ -94,29 +95,36 @@ const tipoCredencial = (codigo) => capacidades(codigo).credenciais || "certifica
 /** O banco escolhido tem o canal? (capacidades do perfil do banco na API) */
 function bancoTem(canal) {
     const cap = capacidades();
-    return canal === "API" ? cap.api !== false : !!cap.cnab240;
+    return canal === "API" ? cap.api !== false : !!cap[canal.toLowerCase()];
 }
 
-const ehCnab = () => $("#cr_canal").val() === "CNAB240";
+const CANAIS_ARQUIVO = ["CNAB240", "CNAB400"];
+const ehArquivo = (canal) => CANAIS_ARQUIVO.includes(String(canal || ""));
+const nomeCanal = (canal) => String(canal || "").replace("CNAB", "CNAB ");
+/** Canal por arquivo do banco escolhido ("" quando ele só tem API). */
+const canalArquivo = () => CANAIS_ARQUIVO.find(bancoTem) || "";
+const ehCnab = () => ehArquivo($("#cr_canal").val());
 
 function atualizarVisibilidade() {
-    // Canal: banco sem API (Caixa) só tem o arquivo de remessa
+    // Canal: banco sem API (Caixa, Bradesco e Sicredi) só tem o arquivo de remessa, e cada banco tem um layout
     const temApi = bancoTem("API");
-    if (!temApi && $("#cr_canal").val() === "API") {
-        $("#cr_canal").val("CNAB240");
-        if (alterado) toastr["info"]("Este banco não tem registro pela API no Maestria ERP: a cobrança é por arquivo de remessa (CNAB 240).");
+    const arquivo = canalArquivo();
+    if (!temApi && arquivo && $("#cr_canal").val() !== arquivo) {
+        $("#cr_canal").val(arquivo);
+        if (alterado) toastr["info"](`Este banco não tem registro pela API no Maestria ERP: a cobrança é por arquivo de remessa (${nomeCanal(arquivo)}).`);
     }
-    if (!bancoTem("CNAB240") && $("#cr_canal").val() === "CNAB240") {
-        $("#cr_canal").val("API");
-        if (alterado) toastr["info"]("Este banco ainda não tem arquivo de remessa no Maestria ERP: a cobrança é pela API do banco.");
+    if (ehCnab() && !bancoTem($("#cr_canal").val())) {
+        $("#cr_canal").val(arquivo || "API");
+        if (alterado && !arquivo) toastr["info"]("Este banco ainda não tem arquivo de remessa no Maestria ERP: a cobrança é pela API do banco.");
     }
     // Só os canais que o banco tem aparecem no seletor (ex.: a Cresol não tem arquivo de remessa; a Caixa não tem API)
-    for (const canal of ["API", "CNAB240"]) {
+    for (const canal of ["API", ...CANAIS_ARQUIVO]) {
         const tem = bancoTem(canal);
         $(`#cr_canal option[value=${canal}]`).prop("disabled", !tem);
         $("#cr_canal").prev(".tn-segmentos").find(`.tn-segmento[data-valor=${canal}]`).toggleClass("d-none", !tem);
     }
     const cnab = ehCnab();
+    const cnab400 = $("#cr_canal").val() === "CNAB400";
     const cap = capacidades();
     const semPix = cap.pix === false;
     const semWebhook = cap.webhook === false;
@@ -128,7 +136,7 @@ function atualizarVisibilidade() {
         ? `O Maestria ERP ${cap.alterarValor === false ? "registra e baixa" : "registra, altera e baixa"} cada boleto direto na API ${artigo === "a" ? "da" : "do"} ${nome} e confere os pagamentos de hora em hora (${artigo} ${nome} não avisa o pagamento na hora).${cap.alterarValor === false ? " A API não altera o valor do boleto: mudar o valor baixa o boleto e registra um novo." : ""}`
         : "O Maestria ERP registra, altera e baixa cada boleto direto na API do banco, na hora, e os pagamentos voltam sozinhos.";
     $("#cr_canal_ajuda").text(cnab
-        ? `O Maestria ERP gera o arquivo de remessa com os boletos novos, as alterações e as baixas (em Recebimentos > Remessas de cobrança); a empresa envia o arquivo pelo Internet Banking e importa o retorno do banco na mesma tela.${temApi ? "" : " Este banco só tem cobrança por arquivo no Maestria ERP."}`
+        ? `O Maestria ERP gera o arquivo de remessa com os boletos novos, as alterações e as baixas (em Recebimentos > Remessas de cobrança); a empresa envia o arquivo pelo Internet Banking e importa o retorno do banco na mesma tela.${temApi ? "" : " Este banco só tem cobrança por arquivo no Maestria ERP."}${cnab && cap.alterarValor === false ? ` O arquivo do ${nome} não altera o valor do boleto: mudar o valor baixa o boleto e gera um novo, e os dois vão na próxima remessa.` : ""}`
         : textoApi);
     $("#cr_bloco_api, #cr_grupo_ambiente, #cr_testar, #cr_conferir").toggleClass("d-none", cnab);
     // Pix, aviso de pagamento e "quem gera o nosso número" somem no CNAB e nos bancos que não têm o recurso (é configuração, não permissão)
@@ -136,6 +144,11 @@ function atualizarVisibilidade() {
     $("#cr_webhook").toggleClass("d-none", cnab || semWebhook);
     $("#cr_grupo_quem").toggleClass("d-none", cnab || semNossoNumeroBanco);
     $("#cr_bloco_cnab").toggleClass("d-none", !cnab);
+    // Modalidade e versão do layout não existem no CNAB 400; remessa de teste e prazo de baixa, só nos bancos em que o arquivo leva
+    $("#cr_grupo_modalidade, #cr_avancado_cnab").toggleClass("d-none", cnab400);
+    $("#cr_grupo_teste").toggleClass("d-none", cap.arquivoTeste === false);
+    $("#cr_grupo_dias_baixa").toggleClass("d-none", cap.prazoBaixa === false);
+    if (cap.arquivoTeste === false) $("#cr_arquivo_teste").val("N");
     // No CNAB: sem Pix e o nosso número é sempre do Maestria ERP (o boleto é impresso antes de ir ao banco)
     if (cnab || semPix) $("#cr_pix").val("N");
     if (cnab || semNossoNumeroBanco) $("#cr_quem_nosso_numero").val("C");
@@ -151,7 +164,7 @@ function atualizarVisibilidade() {
     $("#cr_grupo_numero_cliente").toggleClass("d-none", cap.numeroCliente === false);
     const rotuloCliente = perfilBanco().rotulo_numero_cliente;
     $("#cr_numero_cliente_ajuda").text(rotuloCliente ? `Informe ${rotuloCliente}.` : "Código do cliente no banco (cedente).");
-    $("#cr_numero_cliente").attr("maxlength", rotuloCliente ? 12 : 20);
+    $("#cr_numero_cliente").attr("maxlength", rotuloCliente && !cnab400 ? 12 : 20);
     const padrao = LAYOUT_PADRAO[$("#cr_banco").val()] || ["", ""];
     $("#cr_layout_arquivo").attr("placeholder", padrao[0] ? `padrão ${padrao[0]}` : "padrão do banco");
     $("#cr_layout_lote").attr("placeholder", padrao[1] ? `padrão ${padrao[1]}` : "padrão do banco");
@@ -225,7 +238,7 @@ function preencher(c) {
     $("#cr_modalidade").val(String(c.modalidade || 1));
     if ($("#cr_modalidade").val() === null) $("#cr_modalidade").append(`<option value="${escapar(c.modalidade)}">${escapar(c.modalidade)}</option>`).val(String(c.modalidade));
     $("#cr_ambiente").val(c.ambiente === "T" ? "T" : "P");
-    $("#cr_canal").val(c.canal === "CNAB240" ? "CNAB240" : "API");
+    $("#cr_canal").val(ehArquivo(c.canal) ? c.canal : "API");
     $("#cr_arquivo_teste").val(c.arquivo_teste === "S" ? "S" : "N");
     $("#cr_layout_arquivo").val(c.layout_arquivo || "");
     $("#cr_layout_lote").val(c.layout_lote || "");
@@ -406,7 +419,7 @@ async function gravar() {
     const cnab = ehCnab();
     const d = {
         banco: $("#cr_banco").val() || "",
-        canal: cnab ? "CNAB240" : "API",
+        canal: cnab ? $("#cr_canal").val() : "API",
         ambiente: $("#cr_ambiente").val(),
         numero_cliente: String($("#cr_numero_cliente").val() || "").replace(/\D/g, ""),
         conta_corrente: String($("#cr_conta_corrente").val() || "").replace(/\D/g, ""),
@@ -525,7 +538,7 @@ async function gravar() {
     preencher(r.dados);
     carregarResumo();
     toastr["success"](ligou
-        ? (r.dados.canal === "CNAB240"
+        ? (ehArquivo(r.dados.canal)
             ? "Cobrança pelo Maestria ERP ligada. Os boletos novos entram na fila da remessa (Recebimentos > Remessas de cobrança)."
             : capacidades(r.dados.banco).webhook === false
                 ? "Cobrança pelo Maestria ERP ligada. Teste a conexão."
@@ -660,7 +673,7 @@ async function carregarResumo() {
     registrados = Number((d.situacoes || {}).REGISTRADO) || 0;
     const sit = d.situacoes || {};
     const fila = d.fila || {};
-    const cnab = conv.canal === "CNAB240";
+    const cnab = ehArquivo(conv.canal);
     const condicao = (valor, rotulo) => JSON.stringify({ op: "E", itens: [{ campo: "boleto_banco", operador: "em", valor: [valor], rotulos: { [valor]: rotulo } }] });
     const chips = SITUACOES.filter(([chave]) => cnab || chave !== "ENVIADO").map(([chave, rotuloApi, cor, dicaApi]) => {
         const rotulo = cnab && chave === "PENDENTE" ? "Na fila da remessa" : rotuloApi;

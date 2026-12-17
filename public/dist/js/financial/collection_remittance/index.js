@@ -10,8 +10,8 @@ import { abrirGerarRemessa } from "./utils/gerar.js";
 import { escapar, plural, carregarTipos, opcoesTipos, avisoSemScript, guardar, ler, semVazios } from "./utils/comum.js";
 
 /*
- * Financeiro > Recebimentos > Remessas de cobrança: remessas CNAB 240 da cobrança registrada pelo Maestria ERP (Sicoob e
- * Caixa). Duas visões na mesma tela (seletor no topo) — Remessas (grid padrão com colunas, filtro avançado, prévia e
+ * Financeiro > Recebimentos > Remessas de cobrança: remessas CNAB da cobrança registrada pelo Maestria ERP (Sicoob,
+ * Caixa, Bradesco e Sicredi). Duas visões na mesma tela (seletor no topo) — Remessas (grid padrão com colunas, filtro avançado, prévia e
  * exportação) e Retornos importados — e os modais Gerar remessa e Importar retorno. Consultas na API /cobranca_remessas;
  * gerar, baixar, descartar e importar em /cobranca_bancaria (que conferem as permissões).
  */
