@@ -773,6 +773,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Financeiro > Recebimentos / Pagamentos > Agrupar/desmembrar
         $routes->get('title_grouping/receipts', 'Title_grouping::receipts');
         $routes->get('title_grouping/payments', 'Title_grouping::payments');
+        // Financeiro > Pagamentos > Transação com recebimentos (encontro de contas)
+        $routes->get('payment_receipt_transactions', 'Payment_receipt_transactions::index');
 
         // Financeiro > Movimentação > Financiamentos e empréstimos
         $routes->get('loans', 'Loans::index');
