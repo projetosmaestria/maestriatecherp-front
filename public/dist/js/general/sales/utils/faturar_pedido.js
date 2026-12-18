@@ -354,12 +354,15 @@ async function concluido(d) {
     const avisos = Array.isArray(d.avisos) ? d.avisos : [];
     const fiscal = d.serie && d.serie.modelo && d.serie.modelo !== "00";
     const varios = Array.isArray(d.pedidos) && d.pedidos.length > 1;
+    // Antecipação do pedido ainda sem a nota de débito (Reforma Tributária): a API avisa e a tela leva às notas de débito
+    const antecipacaoSemNota = avisos.some((a) => /sem a nota de débito/i.test(String(a)));
     const titulo = varios ? `${d.pedidos.length} pedidos faturados` : "Pedido faturado";
     const html = `
         <p class="mb-2">Nota <b>${escapar(d.serie ? d.serie.nome : "")}-${escapar(d.numero)}</b> gravada, total <b>${moeda(d.total)}</b>.</p>
         ${varios ? `<p class="small text-left mb-2">Pedidos: ${d.pedidos.map((x) => `${escapar(x.pedido)} (${x.situacao === "FI" ? "faturado" : x.situacao === "FP" ? "faturado em parte" : escapar(x.situacao)})`).join(", ")}.</p>` : ""}
         ${titulos.length ? `<p class="small text-left mb-2">${titulos.length} título(s) a receber: ${titulos.map((t) => `${escapar(t.documento)} ${moeda(t.valor)}${t.responsavel ? " (responsável)" : ""}`).join("; ")}.</p>` : ""}
-        ${avisos.length ? `<div class="text-left small"><b>Confira:</b><ul class="mb-0">${avisos.map((a) => `<li>${escapar(a)}</li>`).join("")}</ul></div>` : ""}`;
+        ${avisos.length ? `<div class="text-left small"><b>Confira:</b><ul class="mb-0">${avisos.map((a) => `<li>${escapar(a)}</li>`).join("")}</ul></div>` : ""}
+        ${antecipacaoSemNota ? `<p class="small text-left mt-2 mb-0"><a href="${base()}/sales/nota_debito_antecipacao" target="_blank" rel="noopener"><i class="fas fa-file-invoice-dollar mr-1"></i>Abrir as notas de débito de antecipações</a></p>` : ""}`;
     if (fiscal && d.transmitir_automatico) {
         await Swal.fire({ icon: "success", title: titulo, html, confirmButtonText: "Transmitir" });
         return await transmitir(nota);
