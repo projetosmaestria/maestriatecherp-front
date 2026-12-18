@@ -2019,6 +2019,12 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a <?= bloqueio_permissao('138.01') ?> href="<?= base_url('financial/payslips') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payslips") ? 'active' : '' ?>">
+							<i class="fas fa-money-check nav-icon"></i>
+							<p>Holerites</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a <?= bloqueio_permissao('135.01') ?> href="<?= base_url('financial/title_grouping/receipts') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Title_grouping" && $method == 'receipts') ? 'active' : '' ?>">
 							<i class="fas fa-object-group nav-icon"></i>
 							<p>Agrupar recebimentos</p>

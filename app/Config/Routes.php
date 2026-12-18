@@ -945,6 +945,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('payroll_items/edit/(:num)', 'Payroll_items::edit/$1');
         $routes->get('payroll_items/view/(:num)', 'Payroll_items::view/$1');
         $routes->get('payroll_items/exportar/(:alpha)', 'Payroll_items::exportar/$1');
+        // Financeiro > Pagamentos > Holerites
+        $routes->get('payslips', 'Payslips::index');
+        $routes->get('payslips/exportar/(:alpha)', 'Payslips::exportar/$1');
 
         // Financeiro > Pagamentos > Solicitação de viagem
         $routes->get('travel_requests', 'Travel_requests::index');
