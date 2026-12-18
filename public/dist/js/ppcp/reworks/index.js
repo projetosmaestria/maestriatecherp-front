@@ -11,10 +11,11 @@ import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
 import { ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
 import { escapar, base } from "../../helpers/acoes_registro.js";
+import { iniciarFiltroProjeto, codigosProjeto, projetosEscolhidos, marcarProjetos, textoProjetos } from "./utils/projetos.js";
 
 /*
- * PPCP > Retrabalhos: busca, situação (seletor segmentado e indicadores clicáveis), classificação, dealer e período da
- * ocorrência, mais o filtro avançado, as colunas, a prévia, o menu Mais ações, a mudança de situação e a exclusão dos
+ * PPCP > Retrabalhos: busca, situação (seletor segmentado e indicadores clicáveis), classificação, dealer, projeto e
+ * período da ocorrência, mais o filtro avançado, as colunas, a prévia, o menu Mais ações, a mudança de situação e a exclusão dos
  * marcados, a exportação (dos filtrados ou dos marcados), o cadastro de classificações, a importação da planilha e a
  * fila "Despesas a aprovar" (aprovar gera o título a pagar).
  */
@@ -22,12 +23,13 @@ import { escapar, base } from "../../helpers/acoes_registro.js";
 const CHAVE_FILTROS = "retrabalhos_filtros";
 const CHAVE_AVANCADO = "retrabalhos_filtro_avancado";
 const CAMPOS = ["situacao", "classificacao", "dealer", "data_inicio", "data_fim"];
-const PADRAO = () => ({ busca: "", situacao: "", classificacao: "", dealer: "", data_inicio: "", data_fim: "" });
+const PADRAO = () => ({ busca: "", situacao: "", classificacao: "", dealer: "", projetos: [], data_inicio: "", data_fim: "" });
 let filtroAvancado = null;
 
 function lerFiltrosRapidos() {
     const f = { busca: $("#filtro_busca").val().trim() };
     CAMPOS.forEach((c) => { f[c] = $(`#filtro_${c}`).val() || ""; });
+    f.projeto = codigosProjeto();
     return f;
 }
 
@@ -44,11 +46,14 @@ function aplicarFiltros(f) {
         $(`#filtro_${c}`).val(f[c] || "");
         if ($(`#filtro_${c}`).val() === null) $(`#filtro_${c}`).val("");
     });
+    marcarProjetos(f.projetos);
 }
 
 function guardarFiltros() {
     try {
-        sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify(lerFiltrosRapidos()));
+        const f = lerFiltrosRapidos();
+        delete f.projeto;
+        sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify({ ...f, projetos: projetosEscolhidos() }));
         sessionStorage.setItem(CHAVE_AVANCADO, JSON.stringify(filtroAvancado ? filtroAvancado.estado() : null));
     } catch (e) { /* armazenamento indisponível */ }
 }
@@ -67,6 +72,8 @@ $(async function () {
     const catalogo = await api_get("/retrabalho/filtros").catch(() => null);
     ((catalogo && catalogo.opcoes && catalogo.opcoes.dealer) || []).forEach((d) => $("#filtro_dealer").append(`<option value="${d.valor}">${escapar(d.texto)}</option>`));
     ((catalogo && catalogo.opcoes && catalogo.opcoes.classificacao) || []).forEach((k) => $("#filtro_classificacao").append(`<option value="${k.valor}">${escapar(k.texto)}</option>`));
+    let recarregarProjeto = () => {};
+    iniciarFiltroProjeto(() => recarregarProjeto());
     aplicarFiltros(lerSalvo(CHAVE_FILTROS) || PADRAO());
 
     let tabela = null;
@@ -148,6 +155,7 @@ $(async function () {
         temporizador = setTimeout(recarregar, 350);
     });
     $("#filtro_situacao, #filtro_classificacao, #filtro_dealer, #filtro_data_inicio, #filtro_data_fim").on("change", recarregar);
+    recarregarProjeto = recarregar;
     $("#indicadores").on("click", ".rt-indicador", function () {
         const s = String($(this).data("situacao"));
         $("#filtro_situacao").val($("#filtro_situacao").val() === s ? "" : s).trigger("change");
@@ -200,6 +208,7 @@ $(async function () {
         const extras = {
             classificacao_texto: filtros.classificacao ? $("#filtro_classificacao option:selected").text() : "",
             dealer_texto: filtros.dealer ? $("#filtro_dealer option:selected").text() : "",
+            projeto_texto: filtros.projeto ? textoProjetos() : "",
         };
         if (filtros.avancado) extras.avancado_texto = filtroAvancado.descricao();
         const [coluna, direcao] = tabela.order()[0] || [1, "desc"];
