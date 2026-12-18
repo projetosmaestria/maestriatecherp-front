@@ -1320,6 +1320,8 @@ if (!function_exists('permissoes_grupos')) {
                     '14' => ['vender abaixo do preço mínimo (ou liberar o desconto como supervisor)', 'Preço abaixo do mínimo'],
                     '36' => ['usar outra tabela de preços no item do orçamento', 'Alterar Tabela de Preços'],
                     '61' => ['alterar o valor unitário do produto no orçamento', 'Alterar Valor Unitário do Produto'],
+                    // Frete do orçamento por tipo de veículo (card "Previsão de viagem")
+                    '80' => ['lançar a previsão de viagem do orçamento', 'Previsão de Viagem'],
                     '11' => ['aprovar orçamentos e ordens de serviço (transformar em pedido)', 'Finalizar'],
                     '21' => ['liberar a venda para cliente bloqueado (crédito, atraso ou bloqueio manual)', 'Liberar venda'],
                     '53' => ['alterar o status de orçamentos, ordens de serviço e pedidos', 'Alterar status do orçamento'],

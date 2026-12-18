@@ -127,6 +127,8 @@ function montarEntrada() {
     if (entrada.servicos.length) {
         entrada.servico = { subtrair: { inss: $("#subtr_inss").is(":checked") ? "S" : "N", irrf: $("#subtr_irff").is(":checked") ? "S" : "N" } };
     }
+    // Previsão de viagem CIF (general/sales/previsao_viagem.js): o frete no unitário dos produtos, como a API grava
+    if (window.previsaoViagem && typeof window.previsaoViagem.ajustarEntrada === "function") window.previsaoViagem.ajustarEntrada(entrada);
     return entrada;
 }
 

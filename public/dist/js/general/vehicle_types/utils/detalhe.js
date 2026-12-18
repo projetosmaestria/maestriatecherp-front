@@ -20,7 +20,7 @@ function desenhar(d) {
     const veiculos = d.veiculos.map((v) => `<div class="small">${escapar(v.placa || `Veículo ${v.codigo}`)}${v.detalhe ? ` <span class="text-muted">· ${escapar(v.detalhe)}</span>` : ""}</div>`).join("");
     return {
         titulo: escapar(d.descricao),
-        subtitulo: `Tipo ${d.codigo}${d.tem_valor_km ? ` · ${moeda(d.valor_km)} por km` : ""}`,
+        subtitulo: `Tipo ${d.codigo}${d.tem_valor_km ? ` · ${moeda(d.valor_km)} por km` : ""}${d.tem_ativo && d.ativo === "N" ? " · Inativo" : ""}`,
         corpo: [
             bloco("Uso", [
                 linha("Veículos", String(u.veiculos)), linha("Previsões de viagem de orçamento", String(u.previsoes)), linha("Produtos com carga para o tipo", String(u.cargas)),
