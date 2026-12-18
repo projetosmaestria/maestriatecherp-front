@@ -367,9 +367,24 @@ async function salvar(modo) {
 
     const $botao = $("#btn_salvar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Salvando...');
     const dados = coletar();
-    const resultado = modo === "edit"
+    let resultado = modo === "edit"
         ? await api_requisicao("PUT", "/contas_receber/" + $("#id").val(), dados)
         : await api_requisicao("POST", "/contas_receber/", dados);
+    // Troca do tipo com boleto registrado no banco: como o desktop, a troca pede a baixa do boleto ao banco (102.34) depois de confirmada
+    if (modo === "edit" && !resultado.ok && resultado.status === 409 && resultado.dados && resultado.dados.confirmar_boleto) {
+        const baixar = await Swal.fire({
+            icon: "question",
+            title: "Baixar o boleto no banco?",
+            html: escapar(resultado.mensagem)
+                + "<small class=\"text-muted d-block mt-2\">Se o banco não baixar o boleto, nada é alterado.</small>",
+            showCancelButton: true, confirmButtonText: "Baixar no banco e salvar", cancelButtonText: "Cancelar", confirmButtonColor: "#d33",
+        });
+        if (!baixar.isConfirmed) {
+            $botao.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
+            return;
+        }
+        resultado = await api_requisicao("PUT", "/contas_receber/" + $("#id").val() + "?baixar_boleto=S", dados);
+    }
     $botao.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
 
     // 403 com o caminho da permissão; 409 título não alterável; 422 com a lista dos campos. Os dados ficam na tela.
@@ -383,7 +398,7 @@ async function salvar(modo) {
     }
 
     alterado = false;
-    toastr["success"](modo === "edit" ? "Recebimento atualizado." : "Recebimento cadastrado.", "Sucesso");
+    toastr["success"](modo === "edit" ? "Recebimento atualizado." + (resultado.dados && resultado.dados.boleto_baixado ? " A baixa do boleto foi pedida ao banco." : "") : "Recebimento cadastrado.", "Sucesso");
     const codigo = modo === "edit" ? $("#id").val() : resultado.dados && resultado.dados.codigo;
     setTimeout(() => (location.href = urlBase() + (codigo ? "/financial/receipts/view/" + codigo : "/financial/receipts")), 600);
 }
