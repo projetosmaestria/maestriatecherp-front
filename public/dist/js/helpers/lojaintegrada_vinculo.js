@@ -24,7 +24,7 @@ let consulta = null;
 export function verificarLojaIntegrada() {
     if (!consulta) {
         if (!document.getElementById("estilo-item-lojaintegrada")) {
-            $("head").append('<style id="estilo-item-lojaintegrada">.item-lojaintegrada{display:none!important}body.li-ativa .item-lojaintegrada{display:block!important}</style>');
+            $("head").append('<style id="estilo-item-lojaintegrada">.item-lojaintegrada{display:none!important}body.li-ativa .item-lojaintegrada{display:block!important}.li-etiqueta.badge-danger .grid-numero,.li-etiqueta.badge-danger .li-etiqueta-remover{color:#fff!important}</style>');
         }
         consulta = api_requisicao("GET", "/integracoes/ativas").then((r) => {
             const item = r.ok ? (r.dados.data || []).find((i) => i.chave === "lojaintegrada") : null;
