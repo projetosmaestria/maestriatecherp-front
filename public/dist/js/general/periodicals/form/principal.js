@@ -277,6 +277,13 @@ export function iniciarFormulario(modo) {
             $(".btn-limpar").on("click", function () { preencherBusca($(this).data("campo"), 0, ""); });
             $("#permitir_assinaturas").on("change", alternarAssinaturas);
             $("#definir_como_servico").on("change", alternarServico);
+            // Plano ainda sem periodicidade assume a do periódico
+            $("#periodicidade_id").on("change", () => {
+                const escolhida = Number($("#periodicidade_id").val()) || 0;
+                if (!escolhida || !planos.some((p) => !p.periodicidade_id)) return;
+                planos.forEach((p) => { if (!p.periodicidade_id) p.periodicidade_id = escolhida; });
+                desenharPlanos();
+            });
             $("#data_inicio, #data_fim").on("change", () => {
                 const i = $("#data_inicio").val();
                 const f = $("#data_fim").val();
