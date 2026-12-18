@@ -37,7 +37,7 @@
         <div class="tela-cabecalho">
             <div class="tn-titulo">
                 <h1>Conciliação marketplace</h1>
-                <p>Relatório de liberações do Mercado Pago (Mercado Livre): confira o arquivo, baixe as vendas e lance tarifas e outros movimentos.</p>
+                <p>Mercado Livre (relatório de liberações do Mercado Pago) e Shopee (repasses buscados na loja): confira, baixe as vendas e lance tarifas e outros movimentos.</p>
             </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-conciliacao-marketplace', 'a conciliação marketplace') ?>
@@ -55,8 +55,11 @@
                 <button type="button" id="btnLotes" class="btn btn-outline-secondary" title="Lotes gravados (estorno)">
                     <i class="fas fa-history mr-1"></i> Lotes
                 </button>
-                <button type="button" id="btnContas" class="btn btn-outline-secondary" <?= bloqueio_permissao('465.04') ?> title="Contas do Mercado Livre e parâmetros por tipo">
+                <button type="button" id="btnContas" class="btn btn-outline-secondary" <?= bloqueio_permissao('465.04') ?> title="Contas do Mercado Livre, lojas da Shopee e parâmetros por tipo">
                     <i class="fas fa-store mr-1"></i> Contas e parâmetros
+                </button>
+                <button type="button" id="btnBuscarShopee" class="btn btn-primary d-none" <?= bloqueio_permissao('465.02') ?> title="Busca na Shopee os repasses liberados no período (pedidos, taxas, devoluções, saques)">
+                    <i class="fas fa-sync-alt mr-1"></i> Buscar na Shopee
                 </button>
                 <button type="button" id="btnImportar" class="btn btn-primary" <?= bloqueio_permissao('465.02') ?>>
                     <i class="fas fa-file-upload mr-1"></i> Importar arquivo
@@ -75,7 +78,7 @@
                         <label for="filtro_texto">Buscar</label>
                         <div class="campo-busca-icone">
                             <i class="fas fa-search" aria-hidden="true"></i>
-                            <input type="search" id="filtro_texto" class="form-control" autocomplete="off" placeholder="Pedido do Mercado Livre, pedido do Maestria ERP, cliente ou documento">
+                            <input type="search" id="filtro_texto" class="form-control" autocomplete="off" placeholder="Pedido do marketplace, pedido do Maestria ERP, cliente ou documento">
                         </div>
                     </div>
                     <div class="form-group">

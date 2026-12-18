@@ -4,11 +4,12 @@ import { abrirExportacao } from "../../helpers/exportacao.js";
 import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
 import { avisoPermissao } from "../../helpers/permissao.js";
 import { abrirContas } from "./utils/contas.js";
-import { importarArquivo, baixar, conciliarDevolucao, lancarAvulso, ignorar, voltar, aceitarDiferenca, vincular, abrirLotes, estornarVenda } from "./utils/acoes.js";
+import { importarArquivo, buscarShopee, baixar, conciliarDevolucao, lancarAvulso, ignorar, voltar, aceitarDiferenca, vincular, abrirLotes, estornarVenda } from "./utils/acoes.js";
 import { escapar, moeda, valor, dataBr, dataHoraBr, SITUACOES, seloSituacao } from "./utils/comum.js";
 
 /*
- * Financeiro > Conciliação marketplace (Mercado Livre), etapa 2 (arquivo do painel do Mercado Pago).
+ * Financeiro > Conciliação marketplace: Mercado Livre (arquivo do painel do Mercado Pago) e Shopee (repasses buscados
+ * na loja conectada, chamado 52493: botão "Buscar na Shopee" no lugar de "Importar arquivo").
  * A API agrupa os movimentos por venda (pedido do Mercado Livre) e calcula a situação de cada uma
  * (GET /conciliacao_marketplace/contas/:id/vendas); a grid filtra por situação e busca na própria tela.
  * Ações: importar o arquivo, baixar as conciliáveis (lote), conciliar a devolução (linhas do extrato), lançar avulso, vincular a títulos, aceitar a diferença,
@@ -20,7 +21,15 @@ const hojeISO = () => new Date(Date.now() - new Date().getTimezoneOffset() * 600
 const inicioDoMesISO = () => `${hojeISO().slice(0, 8)}01`;
 const base = () => window.base_url || "";
 
-const estado = { contas: [], dados: null, situacao: "", tabela: null, porChave: new Map() };
+const estado = { contas: [], conexaoShopee: false, dados: null, situacao: "", tabela: null, porChave: new Map() };
+const ehShopee = (c) => !!c && c.plataforma === "SHOPEE";
+
+/** Loja da Shopee: busca pela API; conta do Mercado Livre: importa o arquivo. */
+function ajustarBotoes() {
+    const shopee = ehShopee(ctx.conta());
+    $("#btnBuscarShopee").toggleClass("d-none", !shopee);
+    $("#btnImportar").toggleClass("d-none", shopee);
+}
 
 const ctx = {
     estado,
@@ -54,17 +63,20 @@ async function carregarContas() {
     const r = await api_requisicao("GET", "/conciliacao_marketplace/contas");
     const lista = r.ok && r.dados && Array.isArray(r.dados.data) ? r.dados.data : [];
     estado.contas = lista;
+    estado.conexaoShopee = !!(r.ok && r.dados && r.dados.conexao_shopee);
     const atual = $("#filtro_conta").val() || (filtrosSalvos() || {}).conta;
     if (!lista.length) {
         $("#filtro_conta").html('<option value="">Nenhuma conta cadastrada</option>');
         $("#aviso_conta").removeClass("d-none").html(r.ok
-            ? 'Cadastre a conta do Mercado Livre (número da conta, empresa e conta movimento do Mercado Pago) em <a href="#" id="lnkCadastrarConta">Contas e parâmetros</a> antes de importar o relatório.'
+            ? 'Cadastre a conta do Mercado Livre ou conecte a loja da Shopee em <a href="#" id="lnkCadastrarConta">Contas e parâmetros</a> antes de conciliar.'
             : escapar(r.mensagem || "Não foi possível consultar as contas agora."));
+        ajustarBotoes();
         return;
     }
     $("#aviso_conta").addClass("d-none").html("");
-    $("#filtro_conta").html(lista.map((c) => `<option value="${c.id}">${escapar(c.apelido || c.usuario_externo_id)} · ${escapar(c.usuario_externo_id)} · empresa ${c.empresa_id}</option>`).join(""));
+    $("#filtro_conta").html(lista.map((c) => `<option value="${c.id}">${ehShopee(c) ? "Shopee · " : ""}${escapar(c.apelido || c.nome_externo || c.usuario_externo_id)} · ${escapar(c.usuario_externo_id)} · empresa ${c.empresa_id}</option>`).join(""));
     if (atual && lista.some((c) => String(c.id) === String(atual))) $("#filtro_conta").val(atual);
+    ajustarBotoes();
 }
 
 // ---------------------------------------------------------------- dados
@@ -365,6 +377,7 @@ $(async () => {
     await carregarContas();
     await carregar();
 
+    $("#filtro_conta").on("change", ajustarBotoes);
     $("#filtro_conta, #filtro_data_inicial, #filtro_data_final").on("change", () => carregar(false));
     $("#filtro_texto").on("input", () => { clearTimeout(temporizador); temporizador = setTimeout(() => { guardarFiltros(); filtrarGrid(); }, 300); });
     $("#situacoes").on("click", ".mkt-situacao", function () {
@@ -383,6 +396,7 @@ $(async () => {
     });
     $(".btn-exportar").on("click", function (e) { e.preventDefault(); exportar($(this).data("formato")); });
     $("#btnImportar").on("click", () => importarArquivo(ctx));
+    $("#btnBuscarShopee").on("click", () => buscarShopee(ctx));
     $("#btnContas").on("click", () => abrirContas(ctx));
     $(document).on("click", "#lnkCadastrarConta", (e) => { e.preventDefault(); $("#btnContas").trigger("click"); });
     $("#btnLotes").on("click", () => abrirLotes(ctx));
@@ -393,4 +407,12 @@ $(async () => {
     // Volta da importação ou da prévia aberta antes
     const p = new URLSearchParams(location.search);
     if (p.get("importar") === "1") importarArquivo(ctx);
+    // Volta da autorização da loja na Shopee (a API redireciona com marketplace_conexao=ok|erro e a mensagem)
+    if (p.get("marketplace_conexao")) {
+        const ok = p.get("marketplace_conexao") === "ok";
+        Swal.fire({ icon: ok ? "success" : "warning", title: ok ? "Loja conectada" : "Não foi possível conectar", text: p.get("mensagem") || "", confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
+        p.delete("marketplace_conexao");
+        p.delete("mensagem");
+        history.replaceState(null, "", `${location.pathname}${p.toString() ? `?${p}` : ""}`);
+    }
 });
