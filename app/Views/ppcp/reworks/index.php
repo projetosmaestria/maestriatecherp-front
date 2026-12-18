@@ -115,6 +115,10 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
                         </select>
                     </div>
                     <div class="form-group">
+                        <label for="filtro_projeto">Projeto</label>
+                        <select id="filtro_projeto" class="form-control" multiple></select>
+                    </div>
+                    <div class="form-group">
                         <label for="filtro_data_inicio">Ocorrência de</label>
                         <input type="date" id="filtro_data_inicio" class="form-control">
                     </div>

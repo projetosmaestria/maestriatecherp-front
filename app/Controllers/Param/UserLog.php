@@ -317,6 +317,10 @@ class UserLog extends BaseController
         'integracao_magento2' => ['nome' => 'Integração Magento 2', 'tela' => 'param/integracoes/magento2/'],
         'integracao_magento2_pagamento' => ['nome' => 'Magento 2: métodos de pagamento', 'tela' => 'param/integracoes/magento2#'],
         'pedido_magento2' => ['nome' => 'Magento 2: pedidos da loja', 'tela' => 'param/integracoes/magento2/pedidos#'],
+        // Loja Integrada: configuração por empresa (registro = empresa), de-para das formas de pagamento e pedidos lidos da loja
+        'integracao_lojaintegrada' => ['nome' => 'Integração Loja Integrada', 'tela' => 'param/integracoes/lojaintegrada/'],
+        'integracao_lojaintegrada_pagamento' => ['nome' => 'Loja Integrada: formas de pagamento', 'tela' => 'param/integracoes/lojaintegrada#'],
+        'pedido_lojaintegrada' => ['nome' => 'Loja Integrada: pedidos da loja', 'tela' => 'param/integracoes/lojaintegrada/pedidos#'],
         // Xkey Marketplace (Plug4Market): configuração por empresa (registro = empresa) e canais de venda (489)
         'integracao_plug4market' => ['nome' => 'Integração Xkey Marketplace', 'tela' => 'param/integracoes/xkey-marketplace/'],
         'canais_vendas_plug4market' => ['nome' => 'Xkey Marketplace: canais de venda', 'tela' => 'param/integracoes/xkey-marketplace#'],

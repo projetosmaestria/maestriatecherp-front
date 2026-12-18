@@ -346,6 +346,8 @@ const ROTAS = [
   { rota: 'param/integracoes/pendencias', modulo: 11, nome: 'Pendências de integração' },
   { rota: 'param/integracoes/xkeychat/envios', modulo: 11, nome: 'Envios do XKEYchat' },
   { rota: 'param/integracoes/magento2/pedidos', modulo: 11, nome: 'Pedidos do Magento 2' },
+  { rota: 'param/integracoes/lojaintegrada', modulo: 11, nome: 'Loja Integrada' },
+  { rota: 'param/integracoes/lojaintegrada/pedidos', modulo: 11, nome: 'Pedidos da Loja Integrada' },
   { rota: 'param/integracoes/xkey-marketplace/pedidos', modulo: 11, nome: 'Pedidos do Xkey Marketplace' },
 ];
 

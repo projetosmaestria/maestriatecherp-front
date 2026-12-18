@@ -19,7 +19,7 @@ const semPermissao = (acao) => {
 };
 const contaOuAviso = (ctx) => {
     const c = ctx.conta();
-    if (!c) Swal.fire({ icon: "info", title: "Escolha a conta", text: "Cadastre a conta do Mercado Livre em \"Contas e parâmetros\" e escolha-a no filtro." });
+    if (!c) Swal.fire({ icon: "info", title: "Escolha a conta", text: "Cadastre a conta do Mercado Livre ou conecte a loja da Shopee em \"Contas e parâmetros\" e escolha-a no filtro." });
     return c;
 };
 const url = (c, rota) => `/conciliacao_marketplace/contas/${c.id}${rota}`;
@@ -87,6 +87,52 @@ export function importarArquivo(ctx) {
         if (d.periodo.fim) $("#filtro_data_final").val(d.periodo.fim.slice(0, 10));
         ctx.recarregar(false);
     });
+}
+
+// ---------------------------------------------------------------- Shopee: busca dos repasses
+
+/**
+ * Busca na Shopee os repasses da loja no período (POST /contas/:id/sincronizar, 465.02). O mesmo período de novo não
+ * duplica nada: só entra o que ainda não foi trazido. Padrão: o período dos filtros, até 92 dias.
+ */
+export async function buscarShopee(ctx) {
+    if (semPermissao("processar")) return;
+    const c = contaOuAviso(ctx);
+    if (!c) return;
+    const hoje = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    const ini = $("#filtro_data_inicial").val() || hoje;
+    const fim = ($("#filtro_data_final").val() || hoje) > hoje ? hoje : ($("#filtro_data_final").val() || hoje);
+    const r0 = await Swal.fire({
+        title: "Buscar na Shopee",
+        html: `<div class="text-left small mb-2">Repasses liberados na loja <strong>${escapar(c.apelido || c.nome_externo || c.usuario_externo_id)}</strong>: pedidos com comissão, taxas, desconto Pix e devoluções, e os saques e ajustes da carteira. Buscar o mesmo período de novo não duplica nada.</div>
+            <div class="form-row text-left">
+                <div class="col"><label for="shopee_ini" class="small mb-1">Liberação de</label><input type="date" id="shopee_ini" class="form-control" value="${ini}" max="${hoje}"></div>
+                <div class="col"><label for="shopee_fim" class="small mb-1">até</label><input type="date" id="shopee_fim" class="form-control" value="${fim}" max="${hoje}"></div>
+            </div><p class="ajuda text-left mb-0 mt-1">No máximo 92 dias por vez. A rotina automática busca todo dia os últimos 7 dias.</p>`,
+        showCancelButton: true, confirmButtonText: '<i class="fas fa-sync-alt mr-1"></i>Buscar', cancelButtonText: "Cancelar", confirmButtonColor: "#758da6",
+        preConfirm: () => {
+            const de = $("#shopee_ini").val();
+            const ate = $("#shopee_fim").val();
+            if (!de || !ate) return Swal.showValidationMessage("Informe as duas datas.");
+            if (ate < de) return Swal.showValidationMessage("A data final é anterior à inicial.");
+            return { data_inicial: de, data_final: ate };
+        },
+    });
+    if (!r0.isConfirmed) return;
+    Swal.fire({ title: "Buscando na Shopee...", text: "Pode levar alguns minutos em períodos longos.", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    const r = await api_requisicao("POST", url(c, "/sincronizar"), r0.value);
+    if (!r.ok) {
+        Swal.close();
+        return avisarErro(r, "Não foi possível buscar na Shopee");
+    }
+    const avisos = r.dados.avisos || [];
+    await Swal.fire({
+        icon: avisos.length ? "warning" : "success", title: "Repasses da Shopee",
+        html: `<div class="text-left small">${escapar(r.dados.message)}${avisos.length ? `<ul class="mb-0 mt-2">${avisos.slice(0, 20).map((a) => `<li>${escapar(a)}</li>`).join("")}</ul>` : ""}</div>`,
+        confirmButtonColor: "#758da6", confirmButtonText: "Entendi",
+    });
+    ctx.recarregarContas();
+    ctx.recarregar(false);
 }
 
 // ---------------------------------------------------------------- baixa
