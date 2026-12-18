@@ -2945,6 +2945,12 @@
 			$menu_editora = [
 				['Clientes', 'fa-user-friends', [
 					['Clientes', 'fa-users', 'general/clients', '001.01', '\App\Controllers\General\Clients', 'index'],
+					['Redes e grupos', 'fa-sitemap', 'general/group_mesh', '351.01', '\App\Controllers\General\Group_mesh'],
+					['Regiões', 'fa-map', 'general/regions', '347.01', '\App\Controllers\General\Regions'],
+					['Sub-regiões', 'fa-map-marked', 'general/subregions', '348.01', '\App\Controllers\General\Subregions'],
+					['Atividades e profissões', 'fa-briefcase', 'general/activities', '005.01', '\App\Controllers\General\Activities'],
+					['Aniversariantes', 'fa-birthday-cake', 'general/birthdays', '070.01', '\App\Controllers\General\Birthdays'],
+					['Alterações dinâmicas', 'fa-edit', 'general/clients_bulk', '1012.01', '\App\Controllers\General\Clients_bulk'],
 				]],
 				['Cadastro', 'fa-book-open', [
 					['Produtos', 'fa-box', 'general/products', '009.01', '\App\Controllers\General\Products'],
@@ -2961,8 +2967,8 @@
 				]],
 				['Vendas', 'fa-shopping-cart', [
 					['Contrato', 'fa-file-signature'],
-					['Orçamento', 'fa-file-alt'],
-					['Pedido', 'fa-file-invoice'],
+					['Orçamento', 'fa-file-alt', 'general/quotes', '017.03', '\App\Controllers\General\Quotes'],
+					['Pedido', 'fa-file-invoice', 'general/sales', '019.03', '\App\Controllers\General\Sales'],
 				]],
 				['Custos e preços', 'fa-dollar-sign', [
 					['Tabelas de preços', 'fa-table', 'purchase/price_tables', '024.01', '\App\Controllers\Purchase\Price_tables'],
@@ -2975,6 +2981,9 @@
 					['Relatórios de contrato', 'fa-file-alt'],
 					['Exportar contratos', 'fa-file-export'],
 					['Panorama financeiro', 'fa-chart-line'],
+				]],
+				['Parâmetros', 'fa-sliders-h', [
+					['Parâmetros gerais', 'fa-cog'],
 				]],
 			];
 			$item_ativo = static fn (array $item): bool => isset($item[4]) && $controller == $item[4] && (!isset($item[5]) || $method == $item[5]);
