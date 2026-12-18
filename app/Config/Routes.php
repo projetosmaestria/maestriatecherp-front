@@ -1246,6 +1246,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('integracoes/magento2/pedidos', 'Magento2::pedidos');
         $routes->get('integracoes/magento2/pedidos/exportar/(:alpha)', 'Magento2::exportar/$1');
         $routes->get('integracoes/magento2/(:num)', 'Magento2::index/$1');
+        // Integrações > Loja Integrada (configuração por empresa e pedidos lidos da loja)
+        $routes->get('integracoes/lojaintegrada', 'LojaIntegrada::index');
+        $routes->get('integracoes/lojaintegrada/pedidos', 'LojaIntegrada::pedidos');
+        $routes->get('integracoes/lojaintegrada/pedidos/exportar/(:alpha)', 'LojaIntegrada::exportar/$1');
+        $routes->get('integracoes/lojaintegrada/(:num)', 'LojaIntegrada::index/$1');
         // Integrações > MaestriaTech Marketplace (hub Plug4Market): configuração por empresa, canais de venda e log
         $routes->get('integracoes/xkey-marketplace', 'XkeyMarketplace::index');
         $routes->get('integracoes/xkey-marketplace/pedidos', 'XkeyMarketplace::pedidos');

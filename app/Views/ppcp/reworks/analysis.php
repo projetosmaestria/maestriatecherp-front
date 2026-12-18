@@ -22,7 +22,7 @@
         <div class="tela-cabecalho">
             <div class="tn-titulo">
                 <h1>Análise de retrabalhos</h1>
-                <p>Onde os retrabalhos nascem e quanto custam: Pareto por classificação, dealers, clientes, produtos e a evolução mês a mês.</p>
+                <p>Onde os retrabalhos nascem e quanto custam: Pareto por classificação, projetos, dealers, clientes, produtos e a evolução mês a mês.</p>
             </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-retrabalhos', 'o controle de retrabalhos') ?>
@@ -65,6 +65,10 @@
                             <option value="">Todos</option>
                             <option value="sem">Sem dealer</option>
                         </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_projeto">Projeto</label>
+                        <select id="filtro_projeto" class="form-control" multiple></select>
                     </div>
                     <div class="form-group">
                         <label for="filtro_data_inicio">Ocorrência de</label>
@@ -112,6 +116,17 @@
                     <div class="col-12 col-lg-6"><div class="ra-grafico alto"><canvas id="g_classificacao" role="img" aria-label="Retrabalhos por classificação"></canvas></div></div>
                     <div class="col-12 col-lg-6"><div class="table-responsive" id="t_classificacao"></div></div>
                 </div>
+            </div>
+        </div>
+
+        <div class="ra-grade mb-3">
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Projetos com mais retrabalhos</h2></div>
+                <div class="card-body"><div class="ra-grafico"><canvas id="g_projeto_qtd" role="img" aria-label="Projetos com mais retrabalhos"></canvas></div><div id="t_projeto_qtd"></div></div>
+            </div>
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Projetos com maior custo de retrabalho</h2></div>
+                <div class="card-body"><div class="ra-grafico"><canvas id="g_projeto_custo" role="img" aria-label="Projetos com maior custo de retrabalho"></canvas></div><div id="t_projeto_custo"></div></div>
             </div>
         </div>
 
