@@ -8,7 +8,8 @@ use App\Controllers\BaseController;
  * Integrações > Loja Integrada (api.awsli.com.br).
  *
  * - param/integracoes/lojaintegrada[/empresa]: configuração da empresa (acesso, quem processa — SAX Web × SAX desktop,
- *   pedidos, cupons × vendedores, de-para das formas de pagamento, estoque e preço, retorno à loja) e o log das chamadas.
+ *   pedidos, cupons × vendedores, de-para das formas de pagamento, estoque e preço, retorno à loja), a fila de envio à loja
+ *   (433.65 Integrar Objetos Loja Integrada: reenviar, enviar agora e conferir tudo; 433.67: excluir) e o log das chamadas.
  * - param/integracoes/lojaintegrada/pedidos: pedidos lidos da loja (listagem no padrão: filtros, colunas, filtro avançado,
  *   exportação, prévia e Mais ações — abrir o pedido no SAX, reprocessar, descartar pendência).
  * Permissões: 1014 - Parâmetros das integrações (.01 consultar, .03 alterar, .06 testar) ou 315 na transição;
@@ -60,6 +61,8 @@ class LojaIntegrada extends BaseController
         $this->context['bloqueio_alterar'] = self::bloqueioAlguma(['1014.03', '315.03']);
         $this->context['bloqueio_testar'] = self::bloqueioAlguma(['1014.06', '315.03']);
         $this->context['bloqueio_sincronizar'] = bloqueio_permissao('433.66');
+        $this->context['bloqueio_dados'] = bloqueio_permissao('433.65');
+        $this->context['bloqueio_excluir'] = bloqueio_permissao('433.67');
         $this->scripts_m[] = '/dist/js/param/integracoes/lojaintegrada.js';
         return $this->tela('param/integracoes/lojaintegrada');
     }

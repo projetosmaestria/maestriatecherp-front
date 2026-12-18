@@ -331,11 +331,45 @@
                 </div>
             </div>
 
+            <div class="card" id="card_fila">
+                <div class="card-header d-flex flex-wrap align-items-center" style="gap:.5rem">
+                    <h3 class="card-title mb-0">Fila de envio à loja</h3>
+                    <div class="ml-auto d-flex flex-wrap" style="gap:.5rem">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="btn_fila_conferir" <?= $bloqueio_dados ?>><i class="fas fa-boxes mr-1"></i> Enviar estoque e preço de todos</button>
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="btn_fila_enviar" <?= $bloqueio_dados ?>><i class="fas fa-paper-plane mr-1"></i> Enviar agora</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex flex-wrap align-items-center mb-2" style="gap:.75rem">
+                        <select id="li_fila_situacao" class="form-control form-control-sm" style="max-width:260px" aria-label="Situação">
+                            <option value="">Todas</option>
+                            <option value="com_erro,esgotada">Com erro</option>
+                            <option value="esgotada">Aguardando você</option>
+                            <option value="aguardando">Aguardando envio</option>
+                            <option value="nao_enviado">Não enviadas pela integração</option>
+                        </select>
+                        <small class="text-muted" id="li_fila_resumo"></small>
+                        <div class="ml-auto d-flex flex-wrap" style="gap:.5rem">
+                            <button type="button" class="btn btn-sm btn-outline-primary" id="btn_fila_reenviar" disabled <?= $bloqueio_dados ?>><i class="fas fa-redo mr-1"></i> Reenviar</button>
+                            <button type="button" class="btn btn-sm btn-outline-danger" id="btn_fila_excluir" disabled <?= $bloqueio_excluir ?>><i class="fas fa-trash mr-1"></i> Excluir</button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm grid-padrao mb-0">
+                            <thead><tr><th style="width:32px"><input type="checkbox" id="li_fila_todos" aria-label="Marcar todos"></th><th>O que</th><th class="d-none d-md-table-cell">Situação</th><th class="d-none d-md-table-cell">Último resultado</th><th class="d-none d-md-table-cell text-right">Desde</th></tr></thead>
+                            <tbody id="li_fila"><tr><td colspan="5" class="text-muted">Carregando...</td></tr></tbody>
+                        </table>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-light border mt-2 d-none" id="btn_fila_mais">Carregar mais</button>
+                    <p class="ajuda mb-0 mt-2">Estoque, preço, nota, rastreio e cancelamento dos pedidos vão à loja pela fila, a cada minuto. Com erro, o SAX tenta de novo sozinho depois de 5, 15, 60 e 240 minutos; depois de 5 tentativas a pendência espera você reenviar ou excluir. Os produtos enviados são os marcados para a loja no cadastro (Produtos, Grades ou Padronizados &gt; Mais ações &gt; Loja Integrada).</p>
+                </div>
+            </div>
+
             <div class="secoes-recolhiveis mt-3">
                 <div class="card" id="card_log">
                     <div class="card-header">
                         <a data-toggle="collapse" href="#secao_log" role="button" aria-expanded="false" aria-controls="secao_log">
-                            <span>Log das chamadas à loja <small class="d-none d-md-inline">· leituras de pedidos e testes de conexão</small></span>
+                            <span>Log das chamadas à loja <small class="d-none d-md-inline">· leituras de pedidos, envios da fila e testes de conexão</small></span>
                             <i class="fas fa-angle-down"></i>
                         </a>
                     </div>

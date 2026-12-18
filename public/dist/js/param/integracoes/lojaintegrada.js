@@ -10,7 +10,9 @@ import { buscarFornecedor, textoFornecedor } from "../../helpers/buscas/forneced
  * Grava em PUT /integracao/lojaintegrada/empresa/:id (inclui cupons × vendedores e setores do estoque, que trocam a lista
  * inteira) e o de-para das formas de pagamento em PUT .../pagamentos; "Testar conexão" (POST /integracao/lojaintegrada/testar)
  * lista as situações de pedido (situação ao faturar) e as formas de pagamento da loja (sugestões do de-para);
- * "Sincronizar pedidos" (POST .../sincronizar, 433.66); log em GET .../log.
+ * "Sincronizar pedidos" (POST .../sincronizar, 433.66); log em GET .../log. Fila de envio à loja (estoque, preço, nota,
+ * rastreio e situação do pedido) em GET .../fila: reenviar, "Enviar agora" e "Enviar estoque e preço de todos" com 433.65,
+ * excluir com 433.67 (DELETE .../fila).
  * As chaves nunca voltam da API: em branco, mantêm as atuais. A Loja Integrada usa o horário de Brasília: as datas vêm e
  * vão sem conversão de fuso.
  */
@@ -23,6 +25,7 @@ const listas = { tipos: [], formas: [], setores: [], tabelas: [], formasLoja: []
 const SWITCHES = ["importar_pagos", "importar_aguardando", "importar_em_analise", "cancelar_no_sax", "transportadora_por_estado", "integrar_estoque",
     "integrar_preco", "enviar_custo", "conferencia_noturna", "enviar_nota", "enviado_ao_faturar", "enviar_rastreio", "enviar_cancelamento"];
 let logOffset = 0;
+let filaOffset = 0;
 
 const escapar = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const base = () => window.base_url || "";
@@ -286,6 +289,65 @@ function adicionarForma(forma = "", descricao = "") {
     sugerirFormas();
 }
 
+// ------------------------------------------------------------------------------------------------ fila
+
+const SELO_FILA = { aguardando: "badge-info", com_erro: "badge-warning", esgotada: "badge-danger", nao_enviado: "badge-secondary" };
+
+function marcadosFila() {
+    return $(".li-fila-item:checked").map(function () { return Number($(this).val()); }).get();
+}
+function atualizarBotoesFila() {
+    const n = marcadosFila().length;
+    for (const [id, icone, texto] of [["#btn_fila_reenviar", "fa-redo", "Reenviar"], ["#btn_fila_excluir", "fa-trash", "Excluir"]]) {
+        $(id).prop("disabled", !n && !bloqueado(id)).html(`<i class="fas ${icone} mr-1"></i> ${texto}${n ? ` (${n})` : ""}`);
+    }
+}
+
+async function carregarFila(doInicio) {
+    if (doInicio) { filaOffset = 0; $("#li_fila").empty(); $("#li_fila_todos").prop("checked", false); }
+    const situacao = $("#li_fila_situacao").val();
+    const r = await api_requisicao("GET", `/integracao/lojaintegrada/empresa/${empresa}/fila?offset=${filaOffset}&limit=50${situacao ? `&situacao=${encodeURIComponent(situacao)}` : ""}`);
+    if (!r.ok) return $("#li_fila").html('<tr><td colspan="5" class="text-muted">Sem acesso à fila.</td></tr>');
+    const lista = r.dados.data || [];
+    // No celular (abaixo de 768px) só ficam a caixa e "O que": a situação, o último resultado e as datas descem para dentro dela
+    const selo = (l, extra = "") => `<span class="badge ${extra}${SELO_FILA[l.situacao] || "badge-secondary"}">${escapar(l.situacao_nome)}</span>`;
+    const datas = (l) => `${dataHoraBr(l.data_cadastro)}${l.data_integracao ? ` · tentado ${dataHoraBr(l.data_integracao)}` : ""}`;
+    $("#li_fila").append(lista.map((l) => `<tr>
+        <td><input type="checkbox" class="li-fila-item" value="${l.id}" aria-label="Marcar"></td>
+        <td class="text-wrap"><span class="grid-titulo">${escapar(l.objeto_nome)}</span><div class="grid-subtitulo">${escapar(l.descricao || "")}<span class="grid-numero"> · ${l.produto_id && l.produto_id !== l.id_objeto ? `produto ${l.produto_id}` : l.id_objeto}</span></div>
+            <div class="d-md-none mt-1">${selo(l, "text-wrap text-left ")}${l.tentativas ? ` <small class="text-muted">${l.tentativas} tentativa(s)</small>` : ""}
+            ${l.resultado ? `<div class="small text-break mt-1">${escapar(l.resultado)}</div>` : ""}<div class="grid-subtitulo">Desde ${datas(l)}</div></div></td>
+        <td class="d-none d-md-table-cell">${selo(l)}${l.tentativas ? `<div class="grid-subtitulo">${l.tentativas} tentativa(s)</div>` : ""}</td>
+        <td class="d-none d-md-table-cell small text-wrap text-break" style="min-width:220px">${escapar(l.resultado || "—")}</td>
+        <td class="d-none d-md-table-cell text-right text-nowrap small">${dataHoraBr(l.data_cadastro)}${l.data_integracao ? `<div class="grid-subtitulo">tentado ${dataHoraBr(l.data_integracao)}</div>` : ""}</td></tr>`).join(""));
+    if (!$("#li_fila tr").length) $("#li_fila").html('<tr><td colspan="5" class="text-muted">Nada na fila: a loja está em dia.</td></tr>');
+    filaOffset += lista.length;
+    const c = r.dados.contagem || {};
+    $("#li_fila_resumo").text(`${Number(c.total || 0).toLocaleString("pt-BR")} na fila · ${c.com_erro || 0} com erro · ${c.esgotada || 0} aguardando você${c.nao_enviado ? ` · ${c.nao_enviado} não enviada(s) pela integração (exclua)` : ""}`);
+    $("#btn_fila_mais").toggleClass("d-none", filaOffset >= Number(r.dados.total));
+    atualizarBotoesFila();
+}
+
+async function acaoFila(botao, metodo, rota, corpo, titulo) {
+    if (bloqueado(botao)) return;
+    const $b = $(botao).prop("disabled", true);
+    const r = await api_requisicao(metodo, `/integracao/lojaintegrada/empresa/${empresa}/fila${rota}`, corpo);
+    $b.prop("disabled", false);
+    if (!r.ok) { carregarFila(true); return avisarErroApi(r, titulo); }
+    const itens = (r.dados.itens || []).filter((i) => !i.ok);
+    Swal.fire({ icon: itens.length ? "warning" : "success", title: titulo.replace("Não foi possível ", "").replace(/^./, (x) => x.toUpperCase()),
+        html: `${escapar(r.dados.message)}${itens.length ? `<ul class="text-left small mt-2">${itens.slice(0, 8).map((i) => `<li>${escapar(i.mensagem)}</li>`).join("")}</ul>` : ""}` });
+    carregarFila(true);
+    carregarContagens();
+}
+
+async function carregarContagens() {
+    const c = await api_requisicao("GET", `/integracao/lojaintegrada/empresa/${empresa}`);
+    if (!c.ok) return;
+    const cont = c.dados.contagens || {};
+    $("#li_contagens [data-cont]").each(function () { const v = cont[$(this).data("cont")]; $(this).text(v === undefined || v === null ? "–" : Number(v).toLocaleString("pt-BR")); });
+}
+
 // ------------------------------------------------------------------------------------------- gravação
 
 async function carregar() {
@@ -443,6 +505,23 @@ async function iniciar() {
     $("#btn_li_testar").on("click", testar);
     $("#btn_li_salvar").on("click", salvar);
     $("#btn_sincronizar").on("click", sincronizar);
+    $("#li_fila_situacao").on("change", () => carregarFila(true));
+    $("#btn_fila_mais").on("click", () => carregarFila(false));
+    $("#li_fila").on("change", ".li-fila-item", atualizarBotoesFila);
+    $("#li_fila_todos").on("change", function () { $(".li-fila-item").prop("checked", $(this).is(":checked")); atualizarBotoesFila(); });
+    $("#btn_fila_enviar").on("click", () => acaoFila("#btn_fila_enviar", "POST", "/enviar", {}, "Não foi possível enviar a fila"));
+    $("#btn_fila_reenviar").on("click", () => acaoFila("#btn_fila_reenviar", "POST", "/reenviar", { ids: marcadosFila() }, "Não foi possível reenviar"));
+    $("#btn_fila_conferir").on("click", async () => {
+        if (bloqueado("#btn_fila_conferir")) return;
+        const c = await Swal.fire({ icon: "question", title: "Enviar estoque e preço de todos?", text: "Todos os produtos marcados para a loja entram na fila; a loja recebe nos próximos minutos.", showCancelButton: true, confirmButtonText: "Sim, enviar", cancelButtonText: "Voltar" });
+        if (c.isConfirmed) acaoFila("#btn_fila_conferir", "POST", "/conferir", {}, "Não foi possível pôr o estoque e o preço na fila");
+    });
+    $("#btn_fila_excluir").on("click", async () => {
+        if (bloqueado("#btn_fila_excluir")) return;
+        const ids = marcadosFila();
+        const c = await Swal.fire({ icon: "warning", title: `Excluir ${ids.length} pendência(s)?`, text: "O que foi excluído não é enviado à loja. Nota, rastreio e cancelamento excluídos não voltam para a fila.", showCancelButton: true, confirmButtonText: "Excluir", cancelButtonText: "Voltar" });
+        if (c.isConfirmed) acaoFila("#btn_fila_excluir", "DELETE", "", { ids }, "Não foi possível excluir");
+    });
     $("#li_log_erros").on("change", () => carregarLog(true));
     $("#btn_log_mais").on("click", () => carregarLog(false));
     $("#secao_log").one("show.bs.collapse", () => carregarLog(true));
@@ -451,6 +530,7 @@ async function iniciar() {
     await carregarListas();
     await carregar();
     carregarFormas();
+    carregarFila(true);
     iniciarHistorico({ tabela: "integracao_lojaintegrada", registroId: empresa });
 }
 
