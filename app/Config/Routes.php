@@ -136,6 +136,23 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('regions/view/(:num)', 'Regions::view/$1');
         $routes->get('regions/exportar/(:alpha)', 'Regions::exportar/$1');
 
+        // Editora > Cadastro > Tipo de periódico (401), Periodicidade (402) e Periódico (403)
+        $routes->get('periodical_types', 'Periodical_types::index');
+        $routes->get('periodical_types/create', 'Periodical_types::create');
+        $routes->get('periodical_types/edit/(:num)', 'Periodical_types::edit/$1');
+        $routes->get('periodical_types/view/(:num)', 'Periodical_types::view/$1');
+        $routes->get('periodical_types/exportar/(:alpha)', 'Periodical_types::exportar/$1');
+        $routes->get('periodicities', 'Periodicities::index');
+        $routes->get('periodicities/create', 'Periodicities::create');
+        $routes->get('periodicities/edit/(:num)', 'Periodicities::edit/$1');
+        $routes->get('periodicities/view/(:num)', 'Periodicities::view/$1');
+        $routes->get('periodicities/exportar/(:alpha)', 'Periodicities::exportar/$1');
+        $routes->get('periodicals', 'Periodicals::index');
+        $routes->get('periodicals/create', 'Periodicals::create');
+        $routes->get('periodicals/edit/(:num)', 'Periodicals::edit/$1');
+        $routes->get('periodicals/view/(:num)', 'Periodicals::view/$1');
+        $routes->get('periodicals/exportar/(:alpha)', 'Periodicals::exportar/$1');
+
         $routes->get('group_mesh', 'Group_mesh::index');
         $routes->get('group_mesh/create', 'Group_mesh::create');
         $routes->get('group_mesh/edit/(:num)', 'Group_mesh::edit/$1');

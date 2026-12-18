@@ -11,7 +11,7 @@
 // Campos de cada tela:
 //   rota    caminho depois do endereço base (ex.: 'general/providers')
 //   modulo  módulo que precisa estar selecionado na sessão: 1 Venda e Faturamento, 2 Compra e Estoque,
-//           3 Financeiro, 6 CRM e BI, 7 Projetos, 8 Imobiliária, 9 PPCP, 11 Parâmetros e Configurações
+//           3 Financeiro, 6 CRM e BI, 7 Projetos, 8 Imobiliária, 9 PPCP, 10 Editora, 11 Parâmetros e Configurações
 //   nome    nome da tela no menu (aparece no relatório)
 //
 // Marcações opcionais, só para o que NÃO SE APLICA à tela (sempre com o motivo, que aparece no relatório).
@@ -320,6 +320,11 @@ const ROTAS = [
     semFiltroAvancado: 'livro calculado na hora, sem catálogo de campos: os filtros são os do desktop (empresa, período, livro, CFOP, séries, situações, agrupamento e suprimir) mais a busca' },
   { rota: 'realty/dimob', modulo: 8, nome: 'Consulta Dimob' },
   { rota: 'realty/rent_adjustments', modulo: 8, nome: 'Reajuste anual de aluguel' },
+
+  // ---- Módulo 10 · Editora ----
+  { rota: 'general/periodical_types', modulo: 10, nome: 'Tipos de periódico' },
+  { rota: 'general/periodicities', modulo: 10, nome: 'Periodicidades' },
+  { rota: 'general/periodicals', modulo: 10, nome: 'Periódicos' },
 
   // ---- Módulo 9 · PPCP ----
   { rota: 'ppcp/cadastros/celulas', modulo: 9, nome: 'Células de trabalho' },
