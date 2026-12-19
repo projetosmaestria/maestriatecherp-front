@@ -174,9 +174,10 @@ function linhaFaturamento(f = {}) {
         <td><select class="form-control form-control-sm f-plano" aria-label="Plano financeiro">${opcao(opcoes.planos_financeiros, f.plano_financeiro_id, nomeCod, "Nenhum")}</select></td>
         <td><select class="form-control form-control-sm f-faturar" aria-label="Faturar">${FATURAR.map(([v, t]) => `<option value="${v}" ${f.faturar === v ? "selected" : ""}>${t}</option>`).join("")}</select></td>
         <td><select class="form-control form-control-sm f-fulfillment" aria-label="Fulfillment"><option value="N">Não</option><option value="S" ${f.fulfillment === "S" ? "selected" : ""}>Sim</option></select></td>
+        <td><select class="form-control form-control-sm f-buscar-cnpj" aria-label="Só a empresa do CNPJ emitente da nota" title="Sim: a linha vale só quando a empresa dela é a do CNPJ emitente da nota que o marketplace mandou"><option value="N">Não</option><option value="S" ${f.buscar_cnpj === "S" ? "selected" : ""}>Sim</option></select></td>
         <td class="text-right"><button type="button" class="btn btn-sm btn-light border btn-f-remover" title="Remover" aria-label="Remover"><i class="fas fa-trash"></i></button></td></tr>`;
 }
-const faturamentoVazio = () => '<tr class="vazio"><td colspan="8" class="text-muted">Nenhuma regra de faturamento por canal.</td></tr>';
+const faturamentoVazio = () => '<tr class="vazio"><td colspan="9" class="text-muted">Nenhuma regra de faturamento por canal.</td></tr>';
 
 // ---------------------------------------------------------------------------------------------- tela
 
@@ -248,7 +249,7 @@ function dadosTela() {
             const t = $(this);
             return {
                 canal_id: Number(t.find(".f-canal").val()) || null, empresa_id: Number(t.find(".f-empresa").val()) || null, transacao_id: Number(t.find(".f-transacao").val()) || null,
-                serie_id: Number(t.find(".f-serie").val()) || null, plano_financeiro_id: Number(t.find(".f-plano").val()) || null, faturar: t.find(".f-faturar").val(), fulfillment: t.find(".f-fulfillment").val(),
+                serie_id: Number(t.find(".f-serie").val()) || null, plano_financeiro_id: Number(t.find(".f-plano").val()) || null, faturar: t.find(".f-faturar").val(), fulfillment: t.find(".f-fulfillment").val(), buscar_cnpj: t.find(".f-buscar-cnpj").val(),
             };
         }).get(),
     };
@@ -470,7 +471,7 @@ async function iniciar() {
     $("#xm_faturamento").on("click", ".btn-f-remover", function () { $(this).closest("tr").remove(); if (!$("#xm_faturamento tr").length) $("#xm_faturamento").html(faturamentoVazio()); alterado = true; })
         .on("change", ".f-empresa", function () {
             const tr = $(this).closest("tr");
-            tr.replaceWith(linhaFaturamento({ canal_id: Number(tr.find(".f-canal").val()), empresa_id: Number($(this).val()), plano_financeiro_id: Number(tr.find(".f-plano").val()), faturar: tr.find(".f-faturar").val(), fulfillment: tr.find(".f-fulfillment").val() }));
+            tr.replaceWith(linhaFaturamento({ canal_id: Number(tr.find(".f-canal").val()), empresa_id: Number($(this).val()), plano_financeiro_id: Number(tr.find(".f-plano").val()), faturar: tr.find(".f-faturar").val(), fulfillment: tr.find(".f-fulfillment").val(), buscar_cnpj: tr.find(".f-buscar-cnpj").val() }));
         });
     $("#btn_xm_canal_novo").on("click", () => formularioCanal());
     $("#xm_canais").on("click", ".btn-canal-editar", function () { formularioCanal(canaisCadastro.find((c) => String(c.id) === String($(this).closest("tr").data("id")))); })
