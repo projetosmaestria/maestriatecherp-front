@@ -7,7 +7,7 @@
  * CompanyToken), quem processa, produtos, estoque, tabelas de preço, clientes e financeiro, pedidos e status por tipo de
  * pedido. As chaves S/N de cada bloco são desenhadas pelo JS (lista SWITCHES em mercos.js) dentro de [data-switches].
  * pedido; com "Quem processa" = SAX Web, a fila de envio à Mercos (#card_fila: reenviar 433.11, excluir 433.14, títulos
- * vencidos 433.15). Permissões: 1014 (.01 consultar, .03 alterar, .06 testar) ou 315. A API confere de novo.
+ * vencidos 433.15) e as cargas iniciais (#card_cargas, 433.11). Permissões: 1014 (.01 consultar, .03 alterar, .06 testar) ou 315. A API confere de novo.
  */
 ?>
 <div class="content-header">
@@ -301,7 +301,23 @@
                         </table>
                     </div>
                     <button type="button" class="btn btn-sm btn-light border mt-2 d-none" id="btn_fila_mais">Carregar mais</button>
-                    <p class="ajuda mb-0 mt-2">Estoque, preços, situação dos pedidos, notas fiscais e títulos vencidos vão à Mercos por esta fila, a cada 5 minutos. Com erro, o SAX tenta de novo sozinho depois de 5, 15, 60 e 240 minutos; depois de 5 tentativas a pendência espera você reenviar ou excluir. Os cadastros (produtos, clientes, tabelas de preço...) ainda são enviados pelo SAX desktop. "Enviar títulos vencidos" põe na fila os títulos vencidos e em aberto dos clientes com código da Mercos e avisa a Mercos dos que foram pagos; o SAX faz isso sozinho uma vez por dia.</p>
+                    <p class="ajuda mb-0 mt-2">Cadastros (produtos, grupos, tabelas de preço, clientes, transportadoras, condições e formas de pagamento, status e tipos de pedido), estoque, preços, situação dos pedidos, notas fiscais e títulos vencidos vão à Mercos por esta fila, a cada 5 minutos. Com erro, o SAX tenta de novo sozinho depois de 5, 15, 60 e 240 minutos; depois de 5 tentativas a pendência espera você reenviar ou excluir. Fotos dos produtos, preços promocionais e alterações de pedidos ainda são enviados pelo SAX desktop. "Enviar títulos vencidos" põe na fila os títulos vencidos e em aberto dos clientes com código da Mercos e avisa a Mercos dos que foram pagos; o SAX faz isso sozinho uma vez por dia.</p>
+                </div>
+            </div>
+
+            <div class="card d-none" id="card_cargas">
+                <div class="card-header"><h3 class="card-title mb-0">Cargas iniciais</h3></div>
+                <div class="card-body">
+                    <p class="ajuda mt-0">Para começar a integração ou mandar tudo de novo: cada botão põe na fila todos os registros que vão à Mercos com os parâmetros acima, e a fila envia aos poucos (acompanhe no quadro acima). Faça na ordem: cadastros auxiliares, clientes, produtos, estoques e preços.</p>
+                    <div class="d-flex flex-wrap" style="gap:.5rem">
+                        <button type="button" class="btn btn-sm btn-outline-secondary mc-carga" data-carga="auxiliares" <?= $bloqueio_enviar ?>><i class="fas fa-list mr-1"></i> Cadastros auxiliares</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary mc-carga" data-carga="clientes" <?= $bloqueio_enviar ?>><i class="fas fa-users mr-1"></i> Clientes</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary mc-carga" data-carga="produtos" <?= $bloqueio_enviar ?>><i class="fas fa-box mr-1"></i> Produtos</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary mc-carga" data-carga="estoques" <?= $bloqueio_enviar ?>><i class="fas fa-warehouse mr-1"></i> Estoques</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary mc-carga" data-carga="precos" <?= $bloqueio_enviar ?>><i class="fas fa-tags mr-1"></i> Preços</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="btn_carga_codigos" <?= $bloqueio_enviar ?>><i class="fas fa-barcode mr-1"></i> Buscar códigos dos produtos</button>
+                    </div>
+                    <p class="ajuda mb-0 mt-2">Cadastros auxiliares: tabelas de preço, grupos e subgrupos com "Site" e as transportadoras, condições e formas de pagamento, status e tipos de pedido marcados para a Mercos (Mais ações &gt; Mercos de cada cadastro). Clientes: os marcados para a Mercos, com as tabelas e condições de pagamento liberadas. "Buscar códigos dos produtos" lê os produtos já cadastrados na Mercos e liga cada um ao produto do SAX pelo código (código do produto e sigla da unidade, ex.: 120-UN), para não criar repetidos; o sino avisa quando terminar.</p>
                 </div>
             </div>
 

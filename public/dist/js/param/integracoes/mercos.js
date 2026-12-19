@@ -37,7 +37,7 @@ const SWITCHES = {
         ["atualizar_cliente", "Atualizar o cadastro do cliente ao importar o pedido", "Desligada, o SAX só preenche os campos vazios do cliente que já existe."],
         ["cliente_novo_bloqueado", "Cliente novo entra inativo", "Para alguém conferir o cadastro antes de liberar."],
         ["vendedor_que_cadastrou", "Vendedor do cliente novo = quem o cadastrou na Mercos", ""],
-        ["enviar_vinculo_vendedor", "Enviar o vendedor do cliente", "A carteira do vendedor na Mercos segue o vendedor do cliente no SAX."],
+        ["enviar_vinculo_vendedor", "Não limitar o acesso do vendedor aos clientes", "Ligado (como no desktop, \"Enviar vínculo do vendedor com cliente\"), todo vendedor vê todos os clientes na Mercos e o vendedor do cliente não é enviado. Desligado, cada vendedor vê na Mercos só os clientes dele no SAX."],
         ["integrar_contas_receber", "Enviar os títulos vencidos do contas a receber", "O vendedor vê na Mercos os títulos em atraso do cliente."],
         ["bloquear_vencidos", "Bloquear na Mercos o cliente com títulos vencidos", ""],
     ],
@@ -90,7 +90,7 @@ function estado(c) {
 function avisoTrava() {
     const web = $("input[name=mc_processado]:checked").val() === "WEB";
     $("#mc_aviso_trava").toggleClass("alert-info", !web).toggleClass("alert-warning", web).html(web
-        ? '<i class="fas fa-exclamation-triangle mr-1"></i><b>A integração desta empresa passa a ser feita pelo SAX Web:</b> ele importa os pedidos e envia à Mercos o estoque, os preços, a situação dos pedidos, as notas e os títulos vencidos (fila de envio, no fim desta tela). O SAX desktop deixa de fazer isso para esta empresa e continua enviando só os cadastros (produtos, clientes, tabelas de preço...): mantenha a integração automática do desktop ligada.'
+        ? '<i class="fas fa-exclamation-triangle mr-1"></i><b>A integração desta empresa passa a ser feita pelo SAX Web:</b> ele importa os pedidos e envia à Mercos os cadastros (produtos, clientes, tabelas de preço...), o estoque, os preços, a situação dos pedidos, as notas e os títulos vencidos (fila de envio, no fim desta tela). O SAX desktop deixa de fazer isso para esta empresa e continua enviando só as fotos dos produtos, os preços promocionais e as alterações de pedidos: mantenha a integração automática do desktop ligada.'
         : '<i class="fas fa-info-circle mr-1"></i>O SAX desktop faz a integração desta empresa com a Mercos, com os parâmetros desta tela. Alterações salvas aqui valem na próxima rodada do desktop.');
 }
 
@@ -316,7 +316,7 @@ function atualizarBotoesFila() {
 /** A fila só aparece com a integração ligada pelo SAX Web (nas outras empresas quem envia é o desktop). */
 function mostrarFila(c) {
     const web = c && c.ativo === "S" && c.processado_por === "WEB";
-    $("#card_fila").toggleClass("d-none", !web);
+    $("#card_fila, #card_cargas").toggleClass("d-none", !web);
     if (web) carregarFila(true);
 }
 
@@ -357,7 +357,42 @@ async function acaoFila(botao, metodo, rota, corpo, titulo) {
     carregarFila(true);
 }
 
+const CARGAS = {
+    auxiliares: ["cadastros auxiliares", "Tabelas de preço, grupos e subgrupos com \"Site\" e as transportadoras, condições e formas de pagamento, status e tipos de pedido marcados para a Mercos entram na fila."],
+    clientes: ["clientes", "Os clientes marcados para a Mercos entram na fila, com as tabelas de preço e as condições de pagamento liberadas a eles. Envie antes os cadastros auxiliares."],
+    produtos: ["produtos", "Os produtos ativos com \"Site\" entram na fila (com o saldo e o preço). Envie antes os cadastros auxiliares (grupos e subgrupos) e, se a Mercos já tem produtos, busque os códigos deles primeiro."],
+    estoques: ["estoques", "O saldo de todos os produtos ativos com \"Site\", nos setores da integração, entra na fila."],
+    precos: ["preços", "O preço de todos os produtos ativos com \"Site\", nas tabelas de preço com \"Site\", entra na fila."],
+};
+
+async function carga(botao) {
+    if (bloqueado(botao)) return;
+    const tipo = $(botao).data("carga");
+    const [nome, texto] = CARGAS[tipo];
+    const c = await Swal.fire({ icon: "question", title: `Carga inicial de ${nome}?`, text: texto, showCancelButton: true, confirmButtonText: "Sim, pôr na fila", cancelButtonText: "Voltar" });
+    if (!c.isConfirmed) return;
+    const $b = $(botao).prop("disabled", true);
+    const r = await api_requisicao("POST", `/mercos/empresa/${empresa}/carga/${tipo}`, {});
+    $b.prop("disabled", false);
+    if (!r.ok) return avisarErroApi(r, `Não foi possível fazer a carga de ${nome}`);
+    Swal.fire({ icon: r.dados.total ? "success" : "info", title: r.dados.total ? "Na fila" : "Nada a enviar", text: r.dados.message });
+    carregarFila(true);
+}
+
+async function buscarCodigos() {
+    if (bloqueado("#btn_carga_codigos")) return;
+    const c = await Swal.fire({ icon: "question", title: "Buscar os códigos dos produtos na Mercos?", text: "O SAX lê todos os produtos cadastrados na Mercos e liga cada um ao produto do SAX pelo código (código do produto e sigla da unidade, ex.: 120-UN). Assim a carga de produtos atualiza os que já existem lá em vez de criar repetidos. Pode demorar: o sino avisa quando terminar.", showCancelButton: true, confirmButtonText: "Sim, buscar", cancelButtonText: "Voltar" });
+    if (!c.isConfirmed) return;
+    const $b = $("#btn_carga_codigos").prop("disabled", true);
+    const r = await api_requisicao("POST", `/mercos/empresa/${empresa}/carga/codigos`, {});
+    $b.prop("disabled", false);
+    if (!r.ok) return avisarErroApi(r, "Não foi possível buscar os códigos dos produtos");
+    Swal.fire({ icon: "success", title: "Busca iniciada", text: r.dados.message });
+}
+
 function ligarFila() {
+    $(".mc-carga").on("click", function () { carga(this); });
+    $("#btn_carga_codigos").on("click", buscarCodigos);
     $("#mc_fila_situacao").on("change", () => carregarFila(true));
     $("#btn_fila_mais").on("click", () => carregarFila(false));
     $("#mc_fila").on("change", ".mc-fila-item", atualizarBotoesFila);
@@ -396,7 +431,7 @@ async function salvar() {
     if (d.processado_por === "WEB" && atual && atual.processado_por !== "WEB") {
         const c = await Swal.fire({
             icon: "warning", title: "Fazer a integração pelo SAX Web?", showCancelButton: true, confirmButtonText: "Sim, pelo SAX Web", cancelButtonText: "Voltar",
-            html: "A partir de agora o <b>SAX Web importa os pedidos e orçamentos</b> desta empresa (a cada 5 minutos ou pelo \"Sincronizar\" da tela Pedidos da Mercos) e <b>envia à Mercos</b> o estoque, os preços, a situação dos pedidos, as notas e os títulos vencidos (fila de envio desta tela). O SAX desktop deixa de fazer isso para esta empresa, para nada ir duas vezes. <b>Os cadastros</b> (produtos, clientes, tabelas de preço...) <b>continuam com o SAX desktop</b>: mantenha a integração automática do desktop ligada.",
+            html: "A partir de agora o <b>SAX Web importa os pedidos e orçamentos</b> desta empresa (a cada 5 minutos ou pelo \"Sincronizar\" da tela Pedidos da Mercos) e <b>envia à Mercos</b> os cadastros (produtos, clientes, tabelas de preço, grupos, transportadoras, condições e formas de pagamento, status e tipos de pedido), o estoque, os preços, a situação dos pedidos, as notas e os títulos vencidos (fila de envio desta tela). O SAX desktop deixa de fazer isso para esta empresa, para nada ir duas vezes. <b>Fotos dos produtos, preços promocionais e alterações de pedidos continuam com o SAX desktop</b>: mantenha a integração automática do desktop ligada. Para começar, use as cargas iniciais no fim desta tela.",
         });
         if (!c.isConfirmed) return;
     }
