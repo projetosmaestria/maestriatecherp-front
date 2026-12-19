@@ -320,6 +320,7 @@ class UserLog extends BaseController
         'integracao_lojaintegrada_pagamento' => ['nome' => 'Loja Integrada: formas de pagamento', 'tela' => 'param/integracoes/lojaintegrada#'],
         'pedido_lojaintegrada' => ['nome' => 'Loja Integrada: pedidos da loja', 'tela' => 'param/integracoes/lojaintegrada/pedidos#'],
         'integracao_mercos' => ['nome' => 'Integração Mercos', 'tela' => 'param/integracoes/mercos/'],
+        'pedido_mercos_importacao' => ['nome' => 'Mercos: pedidos da Mercos', 'tela' => 'param/integracoes/mercos/pedidos#'],
         // Xkey Marketplace (Plug4Market): configuração por empresa (registro = empresa) e canais de venda (489)
         'integracao_plug4market' => ['nome' => 'Integração Xkey Marketplace', 'tela' => 'param/integracoes/xkey-marketplace/'],
         'canais_vendas_plug4market' => ['nome' => 'Xkey Marketplace: canais de venda', 'tela' => 'param/integracoes/xkey-marketplace#'],

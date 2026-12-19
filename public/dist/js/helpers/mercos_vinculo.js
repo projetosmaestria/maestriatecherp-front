@@ -12,6 +12,10 @@ import { janela, escapar } from "./acoes_registro.js";
  * liberada ao usuário — GET /integracoes/ativas põe a classe "mercos-ativa" no <body>. Sem a permissão, os botões
  * continuam visíveis e o clique mostra o aviso.
  *
+ * Colaboradores (Mais ações > Mercos): abrirVinculoColaboradorMercos(codigo, nome) — código do usuário na Mercos (um só,
+ * único na base: o criador do pedido vira o vendedor) e o setor de estoque por tipo de pedido dos pedidos importados.
+ * API: GET/PUT /mercos/colaborador/:id.
+ *
  * Uso: nos cadastros com "Mais ações", item ["mercos", "fa-handshake", "Mercos"] + marcarItemMercos(html) e
  * abrirVinculoMercos(tipo, codigo, descricao) no clique; nas listagens sem menu, botaoMercosGrid(tipo, codigo, descricao)
  * dentro do .btn-group da linha (o clique é tratado aqui).
@@ -251,4 +255,74 @@ export async function abrirVinculoMercos(tipo, codigo, descricao = "") {
         return true;
     };
     $m.on("click", ".mc-salvar", async function () { if (!$(this).is("[data-sem-permissao]") && await salvar()) $m.modal("hide"); });
+}
+
+/** Colaboradores > Mais ações > Mercos: código do usuário na Mercos e setor de estoque por tipo de pedido. */
+export async function abrirVinculoColaboradorMercos(codigo, nome = "") {
+    const $m = janela("Mercos", escapar(`Colaborador ${codigo}${nome ? ` · ${nome}` : ""}`), "modal-lg");
+    const r = await api_requisicao("GET", `/mercos/colaborador/${encodeURIComponent(codigo)}`);
+    if (!r.ok) {
+        if (r.status === 403) { $m.modal("hide"); return avisarErroApi(r, "Sem acesso ao vínculo com a Mercos"); }
+        $m.find(".modal-body").html(`<div class="alert alert-warning mb-0">${escapar((r.dados && r.dados.message) || "Não foi possível carregar o vínculo com a Mercos.")}</div>`);
+        return;
+    }
+    const d = r.dados;
+    if (!(d.empresas || []).length) {
+        $m.find(".modal-body").html('<div class="alert alert-info mb-0">Nenhuma empresa liberada para você tem a integração Mercos (Parâmetros e Configurações &gt; Integrações &gt; Mercos).</div>');
+        return;
+    }
+    const opcoesTipo = (atual) => `<option value="">Escolha o tipo de pedido</option>${(d.tipos_pedido || []).map((t) => `<option value="${t.valor}" ${Number(atual) === t.valor ? "selected" : ""}>${escapar(t.texto)}</option>`).join("")}`;
+    const variasEmpresas = new Set((d.setores || []).map((s) => s.empresa)).size > 1;
+    const opcoesSetor = (atual) => `<option value="">Escolha o setor</option>${(d.setores || []).map((s) => `<option value="${s.valor}" ${Number(atual) === s.valor ? "selected" : ""}>${escapar(variasEmpresas ? `${s.texto} (empresa ${s.empresa})` : s.texto)}</option>`).join("")}`;
+    const linha = (s = {}) => `<div class="form-row align-items-end mc-setor-linha">
+        <div class="form-group col-12 col-md-6 mb-2"><label class="small mb-1">Tipo de pedido</label><select class="form-control mc-tipo">${opcoesTipo(s.tipo_pedido_id)}</select></div>
+        <div class="form-group col-10 col-md-5 mb-2"><label class="small mb-1">Setor de estoque</label><select class="form-control mc-setor">${opcoesSetor(s.setor_id)}</select></div>
+        <div class="form-group col-2 col-md-1 mb-2 text-right"><button type="button" class="btn btn-light border mc-setor-remover" aria-label="Remover a linha" title="Remover"><i class="fas fa-trash-alt"></i></button></div>
+    </div>`;
+    $m.find(".modal-body").html(`
+        <div class="card mb-2"><div class="card-body p-3">
+            <div class="form-group mb-1">
+                <label for="mc_colab_codigo">Código do usuário na Mercos</label>
+                <input type="text" id="mc_colab_codigo" class="form-control" maxlength="10" inputmode="numeric" autocomplete="off" value="${escapar(d.mercos_id || "")}" placeholder="Id do usuário na Mercos" style="max-width:220px">
+                <p class="ajuda mb-0">O pedido feito por este usuário na Mercos entra no SAX com este colaborador como vendedor, quando o cliente não tem vendedor. Cada usuário da Mercos aponta para um só colaborador.</p>
+            </div>
+        </div></div>
+        <div class="card mb-0"><div class="card-body p-3">
+            <div class="grid-titulo mb-1">Setor de estoque por tipo de pedido</div>
+            <p class="ajuda">Setor de onde sai o estoque dos pedidos deste colaborador importados da Mercos, por tipo de pedido. Sem linha para o tipo, vale o setor padrão da integração.</p>
+            <div class="mc-setores">${(d.setores_por_tipo || []).map(linha).join("")}</div>
+            <button type="button" class="btn btn-outline-secondary btn-sm mc-setor-incluir"><i class="fas fa-plus mr-1"></i>Incluir tipo de pedido</button>
+            ${d.setores_ocultos ? `<p class="ajuda mb-0 mt-2">${d.setores_ocultos} linha(s) com setor de empresa não liberada para você ficam como estão.</p>` : ""}
+        </div></div>`);
+    $m.find(".modal-footer").append(`<button type="button" class="btn btn-primary mc-salvar" ${d.pode_alterar ? "" : `data-sem-permissao="${escapar(AVISO_ALTERAR)}"`}><i class="fas fa-save mr-1"></i>Salvar</button>`);
+    $m.on("click", ".mc-setor-incluir", () => { $m.find(".mc-setores").append(linha()); $m.find(".mc-setor-linha:last .mc-tipo").trigger("focus"); });
+    $m.on("click", ".mc-setor-remover", function () { $(this).closest(".mc-setor-linha").remove(); });
+    $m.on("click", ".mc-salvar", async function () {
+        if ($(this).is("[data-sem-permissao]")) return;
+        const mercos = $m.find("#mc_colab_codigo").val().trim();
+        const setores = $m.find(".mc-setor-linha").map(function () {
+            return { tipo_pedido_id: Number($(this).find(".mc-tipo").val()) || null, setor_id: Number($(this).find(".mc-setor").val()) || null };
+        }).get().filter((s) => s.tipo_pedido_id || s.setor_id);
+        const problemas = [];
+        if (mercos && (!/^\d{1,10}$/.test(mercos) || !(Number(mercos) > 0))) problemas.push("O código na Mercos deve ser o número (id) do usuário na Mercos.");
+        const vistos = new Set();
+        setores.forEach((s, i) => {
+            if (!s.tipo_pedido_id) problemas.push(`Linha ${i + 1}: escolha o tipo de pedido.`);
+            else if (!s.setor_id) problemas.push(`Linha ${i + 1}: escolha o setor de estoque.`);
+            else if (vistos.has(s.tipo_pedido_id)) problemas.push(`Linha ${i + 1}: o tipo de pedido está repetido (um setor por tipo de pedido).`);
+            vistos.add(s.tipo_pedido_id);
+        });
+        if (problemas.length) return Swal.fire({ icon: "warning", title: "Revise o vínculo", html: `<ul class="text-left mb-0">${problemas.map((x) => `<li>${escapar(x)}</li>`).join("")}</ul>` });
+        const $b = $(this).prop("disabled", true);
+        const g = await api_requisicao("PUT", `/mercos/colaborador/${encodeURIComponent(codigo)}`, { mercos_id: mercos, setores });
+        $b.prop("disabled", false);
+        if (!g.ok) {
+            if (g.status === 422 && g.dados && Array.isArray(g.dados.erros)) {
+                return Swal.fire({ icon: "warning", title: "Revise o vínculo", html: `<ul class="text-left mb-0">${g.dados.erros.map((x) => `<li>${escapar(x)}</li>`).join("")}</ul>` });
+            }
+            return avisarErroApi(g, "Não foi possível gravar o vínculo");
+        }
+        toastr.success(g.dados.message || "Vínculo com a Mercos gravado.");
+        $m.modal("hide");
+    });
 }

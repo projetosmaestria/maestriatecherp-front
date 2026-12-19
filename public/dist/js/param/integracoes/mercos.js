@@ -315,7 +315,7 @@ async function salvar() {
     if (d.processado_por === "WEB" && atual && atual.processado_por !== "WEB") {
         const c = await Swal.fire({
             icon: "warning", title: "Fazer a integração pelo SAX Web?", showCancelButton: true, confirmButtonText: "Sim, pelo SAX Web", cancelButtonText: "Voltar",
-            html: "A partir de agora o SAX Web troca os dados desta empresa com a Mercos. <b>A integração automática do SAX desktop desta empresa será desligada</b>, para o mesmo pedido não entrar duas vezes.",
+            html: "A partir de agora o <b>SAX Web importa os pedidos e orçamentos</b> desta empresa (a cada 5 minutos ou pelo \"Sincronizar\" da tela Pedidos da Mercos) e o SAX desktop deixa de importá-los, para o mesmo pedido não entrar duas vezes. <b>O SAX desktop continua enviando à Mercos</b> o estoque, os preços, a situação dos pedidos, as notas e os títulos: mantenha a integração automática do desktop ligada.",
         });
         if (!c.isConfirmed) return;
     }

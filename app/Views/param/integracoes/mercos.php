@@ -18,6 +18,7 @@
             </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-integracao-mercos', 'a integração com a Mercos') ?>
+                <a href="<?= base_url('param/integracoes/mercos/pedidos') ?>" class="btn btn-outline-secondary" id="btn_mc_pedidos"><i class="fas fa-receipt mr-1"></i> Pedidos da Mercos</a>
             </div>
         </div>
     </div>
