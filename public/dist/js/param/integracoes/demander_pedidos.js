@@ -224,7 +224,7 @@ function desenharPrevia(d) {
             ${linha("Situação", selos)}
             ${linha("Data", dataLocal(r.emissao || d.data_pedido))}
             ${linha("Status na Demander", escapar(r.status ?? d.status_demander ?? ""))}
-            ${r.tipo_pedido ? linha("Tipo de pedido", escapar(r.tipo_pedido)) : ""}
+            ${r.tipo_pedido ? linha("Tipo de pedido", escapar(comNome(r.tipo_pedido, r.tipo_pedido_nome))) : ""}
             ${linha("Vendedor", escapar(d.vendedor_nome || d.vendedor_id || ""))}
             ${r.ordem_compra ? linha("Ordem de compra", `<span class="grid-numero">${escapar(r.ordem_compra)}</span>`) : ""}
             ${r.previsao_entrega ? linha("Previsão de entrega", escapar(dataLocal(r.previsao_entrega).slice(0, 10))) : ""}
