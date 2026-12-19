@@ -5,7 +5,8 @@ import { janela, escapar } from "./acoes_registro.js";
  * Mais ações > Xkey Marketplace (etapa 6a da integração com o hub Plug4Market), compartilhado pelos cadastros:
  *   abrirAnunciosXkey(tipo, codigo, descricao)       Produtos, Grades e Padronizados (também Serviços padronizados):
  *                                                    anúncios por empresa (SKU, tabela, prazo, saldo, canais) e as fotos
- *                                                    enviadas, com "Enviar agora" (fila do SAX desktop)
+ *                                                    enviadas, com "Enviar agora" (fila do SAX desktop ou envio na
+ *                                                    hora pelo SAX Web, etapa 6b)
  *   abrirCategoriasXkey(tipo, codigo, descricao)     Grupos e Subgrupos: categoria principal e as categorias da loja
  *                                                    por empresa (só o último nível da árvore)
  *   abrirCaracteristicaXkey(codigo, descricao)       Características de grade: campo da variação e o código de cada
@@ -22,6 +23,10 @@ const CAMINHO_1014 = "Cadastros &gt; Colaboradores &gt; Busque o Vendedor &gt; C
 const CAMINHO_433 = "Cadastros &gt; Colaboradores &gt; Busque o Vendedor &gt; Coluna de Ações &gt; Permissões de Acesso &gt; Aba Venda e Faturamento &gt; Configurações &gt; 433 - Integrações SAX";
 const aviso = (o) => `Você não tem permissão para ${o}.<br><br><b>Solicite a um supervisor a liberação no caminho:</b><br><small>`;
 const AVISO_ALTERAR = (o) => `${aviso(o)}${CAMINHO_1014} &gt; Marcar Alterar (1014.03) — ou ${CAMINHO_433} &gt; Marcar Sincronizar Dados Plug4Market (433.74)</small>`;
+const NOMES_OBJETO = {
+    PRODUTO: "Cadastro do produto", ANUNCIO_PRODUTO: "Anúncio do Mercado Livre", FOTO_PRODUTO: "Fotos do produto",
+    PADRONIZADO: "Cadastro do padronizado", ANUNCIO_PADRONIZADO: "Anúncio do Mercado Livre", FOTO_PADRONIZADO: "Fotos do padronizado",
+};
 const AVISO_ENVIAR = `${aviso("enviar à Xkey Marketplace")}${CAMINHO_433} &gt; Marcar Sincronizar Dados Plug4Market (433.74)</small>`;
 const SEM_EMPRESA = '<div class="alert alert-info mb-0">Nenhuma empresa liberada para você tem a integração Xkey Marketplace configurada (Parâmetros e Configurações &gt; Integrações &gt; Xkey Marketplace).</div>';
 const NOME = { produto: "Produto", grade: "Grade", padronizado: "Padronizado", grupo: "Grupo", subgrupo: "Subgrupo" };
@@ -238,7 +243,7 @@ export async function abrirAnunciosXkey(tipo, codigo, descricao = "") {
         $m.find(".modal-body").html(`
             ${blocoFotos(d.fotos)}
             ${empresas.length ? empresas.map((e) => cartaoEmpresa(e, d, comMl, tabelas)).join("") : SEM_EMPRESA}
-            <p class="ajuda mb-0">Cada SKU aponta para um só registro do SAX na empresa. Cada canal recebe o anúncio com o preço da tabela escolhida no canal. "Enviar agora" põe o cadastro, os anúncios e as fotos na fila da integração${tipo === "grade" ? " (cada produto ativo da grade)" : ""}.</p>`);
+            <p class="ajuda mb-0">Cada SKU aponta para um só registro do SAX na empresa. Cada canal recebe o anúncio com o preço da tabela escolhida no canal. "Enviar agora" põe o cadastro, os anúncios e as fotos na fila da integração${tipo === "grade" ? " (cada produto ativo da grade)" : ""}: nas empresas processadas pelo SAX Web o envio sai na hora; nas do SAX desktop, nos próximos minutos.</p>`);
         $m.find(".xm-anuncio").each(function () { ajustarSaldo($(this)); });
         return empresas.length > 0;
     };
@@ -350,7 +355,12 @@ export async function abrirAnunciosXkey(tipo, codigo, descricao = "") {
         const e = await api_requisicao("POST", `/integracao/plug4market/catalogo/${tipo}/${encodeURIComponent(codigo)}/enviar`, {});
         $b.prop("disabled", false);
         if (!e.ok) return avisarErroApi(e, "Não foi possível enviar à Xkey Marketplace");
-        Swal.fire({ icon: "success", title: "Na fila da Xkey Marketplace", text: e.dados.message });
+        const envio = e.dados.envio;
+        const comErro = envio ? envio.itens.filter((i) => !i.ok) : [];
+        const lista = comErro.length
+            ? `<ul class="text-left small mt-2 mb-0">${comErro.map((i) => `<li><b>${escapar(NOMES_OBJETO[i.objeto] || i.objeto)} ${i.id_objeto}</b> (empresa ${i.empresa}): ${escapar(i.mensagem || "")}</li>`).join("")}</ul>`
+            : "";
+        Swal.fire({ icon: comErro.some((i) => !i.aguardar) ? "warning" : "success", title: envio ? "Xkey Marketplace" : "Na fila da Xkey Marketplace", html: `${escapar(e.dados.message)}${lista}` });
     });
 }
 

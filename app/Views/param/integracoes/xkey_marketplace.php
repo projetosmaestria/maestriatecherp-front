@@ -64,7 +64,7 @@ $sw = function (string $id, string $rotulo, string $ajuda = '') {
                                     <input type="checkbox" class="custom-control-input campo-xm" id="xm_ativo">
                                     <label class="custom-control-label" for="xm_ativo"><span class="sr-only">Integração ligada</span></label>
                                 </div>
-                                <p class="ajuda mb-0">Ligada, o SAX recebe os pedidos dos canais e envia o estoque, o preço e a situação dos pedidos, pelo SAX Web ou pelo SAX desktop, conforme "Quem processa". Desligada, nada é lido nem enviado.</p>
+                                <p class="ajuda mb-0">Ligada, o SAX recebe os pedidos dos canais e envia o catálogo (produtos, anúncios e fotos), o estoque, o preço e a situação dos pedidos, pelo SAX Web ou pelo SAX desktop, conforme "Quem processa". Desligada, nada é lido nem enviado.</p>
                             </div>
                         </div>
                     </div>
@@ -125,7 +125,7 @@ $sw = function (string $id, string $rotulo, string $ajuda = '') {
             <div class="card">
                 <div class="card-header"><h3 class="card-title mb-0">Catálogo</h3></div>
                 <div class="card-body">
-                    <p class="ajuda">O cadastro e os anúncios dos produtos continuam sendo enviados pelo SAX desktop; aqui ficam as regras que valem para eles e para o preço.</p>
+                    <p class="ajuda">Regras do envio do cadastro, dos anúncios e do preço dos produtos, pelo SAX Web ou pelo SAX desktop, conforme "Quem processa".</p>
                     <div class="row">
                         <div class="col-lg-3 col-6 form-group">
                             <label for="xm_sku_produto">SKU do produto</label>
@@ -361,7 +361,7 @@ $sw = function (string $id, string $rotulo, string $ajuda = '') {
                                 <label class="custom-control-label" for="xm_fotos_ftp">Servidor FTP (como o SAX desktop)</label>
                             </div>
                         </div>
-                        <p class="ajuda">Com o endereço público, o SAX entrega as fotos direto ao marketplace, sem servidor FTP. O envio das fotos pelo SAX Web entra numa próxima etapa: até lá, as fotos continuam saindo pelo SAX desktop, pelo FTP abaixo.</p>
+                        <p class="ajuda">Com o endereço público, o SAX entrega as fotos direto ao marketplace, sem servidor FTP. O SAX Web só envia as fotos pelo endereço público: com "Servidor FTP", as fotos das empresas processadas pela web ficam paradas na fila com o aviso. O SAX desktop continua usando o FTP abaixo.</p>
                         <dl class="row small mb-0" id="xm_ftp"></dl>
                     </div></div>
                 </div>
@@ -410,7 +410,7 @@ $sw = function (string $id, string $rotulo, string $ajuda = '') {
                                 <option value="com_erro,esgotada">Com erro</option>
                                 <option value="esgotada">Aguardando você</option>
                                 <option value="aguardando">Aguardando envio</option>
-                                <option value="catalogo">Catálogo (ainda pelo desktop)</option>
+                                <option value="catalogo">Só pelo SAX desktop</option>
                             </select>
                             <small class="text-muted" id="xm_fila_resumo"></small>
                             <div class="ml-auto d-flex flex-wrap" style="gap:.5rem">
@@ -425,7 +425,7 @@ $sw = function (string $id, string $rotulo, string $ajuda = '') {
                             </table>
                         </div>
                         <button type="button" class="btn btn-sm btn-light border mt-2 d-none" id="btn_fila_mais">Carregar mais</button>
-                        <p class="ajuda mb-0 mt-2">Só nas empresas processadas pelo SAX Web: o estoque, o preço, a confirmação dos pedidos, a nota fiscal autorizada (com a etiqueta de envio, nos canais que a geram), o rastreio e a entrega. Com erro, o SAX tenta de novo sozinho depois de 5, 15, 60 e 240 minutos; depois de 5 tentativas a pendência espera você reenviar ou excluir, e quem tem a permissão recebe um aviso no sino. Produtos, anúncios e fotos (catálogo) ainda são enviados pelo SAX desktop.</p>
+                        <p class="ajuda mb-0 mt-2">Só nas empresas processadas pelo SAX Web: o cadastro, os anúncios do Mercado Livre e as fotos dos produtos e dos serviços padronizados, o estoque, o preço, a confirmação dos pedidos, a nota fiscal autorizada (com a etiqueta de envio, nos canais que a geram), o rastreio e a entrega. Com erro, o SAX tenta de novo sozinho depois de 5, 15, 60 e 240 minutos; depois de 5 tentativas a pendência espera você reenviar ou excluir, e quem tem a permissão recebe um aviso no sino.</p>
                     </div>
                 </div>
 

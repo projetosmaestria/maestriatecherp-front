@@ -391,7 +391,7 @@ async function carregarFila(doInicio) {
     if (!$("#xm_fila tr").length) $("#xm_fila").html('<tr><td colspan="5" class="text-muted">Nada na fila: o marketplace está em dia.</td></tr>');
     filaOffset += lista.length;
     const c = r.dados.contagem || {};
-    $("#xm_fila_resumo").text(`${Number(c.total || 0).toLocaleString("pt-BR")} na fila · ${c.com_erro || 0} com erro · ${c.esgotada || 0} aguardando você${c.catalogo ? ` · ${c.catalogo} do catálogo (pelo desktop)` : ""}`);
+    $("#xm_fila_resumo").text(`${Number(c.total || 0).toLocaleString("pt-BR")} na fila · ${c.com_erro || 0} com erro · ${c.esgotada || 0} aguardando você${c.catalogo ? ` · ${c.catalogo} só pelo SAX desktop` : ""}`);
     $("#btn_fila_mais").toggleClass("d-none", filaOffset >= Number(r.dados.total));
     atualizarBotoesFila();
 }
