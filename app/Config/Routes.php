@@ -1251,6 +1251,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('integracoes/lojaintegrada/pedidos', 'LojaIntegrada::pedidos');
         $routes->get('integracoes/lojaintegrada/pedidos/exportar/(:alpha)', 'LojaIntegrada::exportar/$1');
         $routes->get('integracoes/lojaintegrada/(:num)', 'LojaIntegrada::index/$1');
+        // Integrações > Mercos (parâmetros por empresa; vínculos no Mais ações dos cadastros)
+        $routes->get('integracoes/mercos', 'Mercos::index');
+        $routes->get('integracoes/mercos/(:num)', 'Mercos::index/$1');
         // Integrações > Xkey Marketplace (hub Plug4Market): configuração por empresa, canais de venda e log
         $routes->get('integracoes/xkey-marketplace', 'XkeyMarketplace::index');
         $routes->get('integracoes/xkey-marketplace/pedidos', 'XkeyMarketplace::pedidos');

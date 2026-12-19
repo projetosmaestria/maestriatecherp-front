@@ -2,6 +2,7 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { escapar, moeda, qtd, qtdUnidade, dataBr, base, itensMenu as montarItens, janela, consultar, falhou, tabela, listaPaginada, abrirTelaFiltrada, condicaoEm } from "../../../helpers/acoes_registro.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { abrirVinculoLojaIntegrada, marcarItemMenu } from "../../../helpers/lojaintegrada_vinculo.js";
+import { abrirVinculoMercos, marcarItemMercos } from "../../../helpers/mercos_vinculo.js";
 import { abrirEstruturaProduto, abrirOndeUsado } from "./estrutura.js";
 import { abrirTrocaComponente } from "./troca_componente.js";
 import { executarAcaoEstoque, apagarItensEstoque } from "./acoes_estoque.js";
@@ -64,6 +65,7 @@ const GRUPOS = [
         ["troca_componente", "fa-exchange-alt", "Alterar item na engenharia"],
         ["magento2", "fa-store", "Enviar à loja Magento 2"],
         ["lojaintegrada", "fa-shopping-bag", "Loja Integrada"],
+        ["mercos", "fa-handshake", "Mercos"],
         ["anexos", "fa-paperclip", "Anexar documentos"],
         ["destacar", "fa-star", "Destacar"],
     ]],
@@ -75,7 +77,7 @@ const ajustes = { rotulos: {}, acoes: {} };
 export function itensMenu(p) {
     lembrar(p);
     const grupos = GRUPOS.map(([nome, itens]) => [nome, itens.map(([acao, icone, texto]) => [acao, icone, ajustes.rotulos[acao] || (acao === "destacar" && p.destacar_grid === "S" ? "Remover destaque" : texto)])]);
-    const html = marcarItemMenu(apagarItensEstoque(montarItens(grupos, { atributo: "acao-produto", codigo: p.codigo }), p));
+    const html = marcarItemMercos(marcarItemMenu(apagarItensEstoque(montarItens(grupos, { atributo: "acao-produto", codigo: p.codigo }), p)));
     // Produto sem controle de lote/série (quando já se sabe, ex.: na prévia): item apagado; o clique explica, como o desktop
     return p.lote_serie === "N" ? html.replace('class="dropdown-item" href="#" data-acao-produto="lotes"', `class="dropdown-item text-muted" href="#" title="${SEM_LOTE}" data-acao-produto="lotes"`) : html;
 }
@@ -347,6 +349,7 @@ export function ligarAcoesProduto({ rotulos = {}, acoes = {} } = {}) {
             case "enderecos": enderecos(p); break;
             case "magento2": enviarMagento2(p); break;
             case "lojaintegrada": abrirVinculoLojaIntegrada("produto", p.codigo, p.descricao); break;
+            case "mercos": abrirVinculoMercos("produto", p.codigo, p.descricao); break;
             case "anexos": location.href = `${base()}/general/products/view/${encodeURIComponent(p.codigo)}#anexos`; break;
             case "destacar": destacar(p); break;
             default: executarAcaoEstoque(acao, p); break;

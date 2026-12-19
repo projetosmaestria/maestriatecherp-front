@@ -5,6 +5,7 @@ import { qtdUnidade } from "../../../helpers/acoes_registro.js";
 import { abrirSaldos } from "../../../helpers/janela_saldos.js";
 import { abrirCatalogos } from "./catalogos.js";
 import { abrirEfetuarContato } from "../../../helpers/contato_efetuado.js";
+import { abrirVinculoMercos, marcarItemMercos } from "../../../helpers/mercos_vinculo.js";
 
 /*
  * Menu "Mais ações" do cliente (linha da listagem e prévia), com as ações do menu de contexto da consulta de clientes
@@ -56,18 +57,19 @@ const GRUPOS = [
     ["Ações", [
         ["credito", "fa-hand-holding-usd", "Liberar crédito"],
         ["novo-fornecedor", "fa-truck-loading", "Novo fornecedor a partir do cliente"],
+        ["mercos", "fa-handshake", "Mercos"],
     ]],
 ];
 
 /** Itens do menu (dentro de um .dropdown-menu); `c` = dados do cliente (código, nome, contatos, endereço). */
 function itensMenu(c) {
     lembrar(c);
-    return GRUPOS.map(([titulo, itens], g) => `${g ? '<div class="dropdown-divider"></div>' : ""}<h6 class="dropdown-header">${titulo}</h6>${itens.map(([acao, icone, texto]) => {
+    return marcarItemMercos(GRUPOS.map(([titulo, itens], g) => `${g ? '<div class="dropdown-divider"></div>' : ""}<h6 class="dropdown-header">${titulo}</h6>${itens.map(([acao, icone, texto]) => {
         const aviso = avisoPermissao(acao);
         const atributos = aviso ? `data-sem-permissao="${escapar(aviso)}"` : `data-acao-cliente="${acao}" data-codigo="${escapar(c.codigo)}"`;
         const classeIcone = icone.startsWith("fab ") ? icone : `fas ${icone}`;
         return `<a class="dropdown-item" href="#" ${atributos}><i class="${classeIcone} fa-fw mr-2 text-muted"></i>${texto}</a>`;
-    }).join("")}`).join("");
+    }).join("")}`).join(""));
 }
 
 // ---------- Atalhos: telas com o filtro avançado do cliente ----------
@@ -282,6 +284,7 @@ function ligarAcoesCliente({ aoAlterar } = {}) {
             case "contatos": abrirEfetuarContato({ cliente: c, url: `/cliente/${encodeURIComponent(c.codigo)}/contatos_efetuados`, aoAlterar: (codigo) => aoAlterar && aoAlterar(codigo) }); break;
             case "credito": liberarCredito(c, aoAlterar); break;
             case "catalogos": abrirCatalogos(c, aoAlterar); break;
+            case "mercos": abrirVinculoMercos("cliente", c.codigo, textoValido(c.apelido) || c.nome || ""); break;
             // Como o desktop: a tela de lotes abre com um lote novo já com o cliente (contatos que recebem catálogo)
             case "catalogos-lote": location.href = `${base()}/general/sales_management/lotes?cliente=${encodeURIComponent(c.codigo)}`; break;
             case "novo-fornecedor": location.href = `${base()}/general/providers/create?cliente=${encodeURIComponent(c.codigo)}`; break;
