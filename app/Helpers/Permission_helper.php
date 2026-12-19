@@ -1121,6 +1121,11 @@ if (!function_exists('permissoes_grupos')) {
                     '23' => ['referenciar pedidos de outras empresas', 'Selecionar Pedidos de Outras Filiais (Referenciar Pedidos)'],
                 ],
             ],
+            // Conta a pagar do frete gerada ao faturar o pedido com previsão de viagem (chamado 51693)
+            '1054' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; 1054 - Conta a pagar do frete',
+                'funcoes' => ['01' => ['alterar a conta a pagar do frete no faturamento', 'Alterar a conta a pagar do frete no faturamento']],
+            ],
             '032' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; 032 - Entradas',
                 'funcoes' => ['01' => ['lançar notas de entrada e incluir ou remover as fotos delas', 'Acessar']],
