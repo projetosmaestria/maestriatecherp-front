@@ -146,6 +146,16 @@ export function iniciarListagemEditora(cfg) {
         if (!ok.isConfirmed) return false;
         const resultado = await api_requisicao("DELETE", `${cfg.endpoint}/${ids.join(",")}`);
         if (!resultado.ok) {
+            // Em uso (409) com vários registros: lista cada um com o que o usa, para o usuário desmarcar esses
+            const erros = resultado.status === 409 && resultado.dados && Array.isArray(resultado.dados.erros) ? resultado.dados.erros : [];
+            if (erros.length > 1) {
+                await Swal.fire({
+                    icon: "warning", title: "Não foi possível excluir",
+                    html: `${escapar(resultado.mensagem || "")}<ul class="text-left small mt-2 mb-0">${erros.map((e) => `<li>${escapar(e)}</li>`).join("")}</ul>
+                        <p class="small text-muted mt-2 mb-0">Desmarque ${cfg.feminino ? "as" : "os"} que estão em uso e exclua ${cfg.feminino ? "as" : "os"} demais.</p>`,
+                });
+                return false;
+            }
             avisarErroApi(resultado, "Não foi possível excluir");
             return false;
         }

@@ -152,6 +152,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('periodicals/edit/(:num)', 'Periodicals::edit/$1');
         $routes->get('periodicals/view/(:num)', 'Periodicals::view/$1');
         $routes->get('periodicals/exportar/(:alpha)', 'Periodicals::exportar/$1');
+        $routes->get('periodical_media', 'Periodical_media::index');
+        $routes->get('periodical_media/create', 'Periodical_media::create');
+        $routes->get('periodical_media/edit/(:num)', 'Periodical_media::edit/$1');
+        $routes->get('periodical_media/view/(:num)', 'Periodical_media::view/$1');
+        $routes->get('periodical_media/exportar/(:alpha)', 'Periodical_media::exportar/$1');
 
         $routes->get('group_mesh', 'Group_mesh::index');
         $routes->get('group_mesh/create', 'Group_mesh::create');

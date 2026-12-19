@@ -2958,7 +2958,7 @@
 					['Periodicidades', 'fa-calendar-alt', 'general/periodicities', '402.01', '\App\Controllers\General\Periodicities'],
 					['Periódicos', 'fa-newspaper', 'general/periodicals', '403.01', '\App\Controllers\General\Periodicals'],
 					['Edições', 'fa-layer-group'],
-					['Mídias', 'fa-photo-video'],
+					['Mídias', 'fa-photo-video', 'general/periodical_media', '404.01', '\App\Controllers\General\Periodical_media'],
 					['Condição de parcelamento', 'fa-money-check'],
 					['Lotes de envio', 'fa-shipping-fast'],
 					['Pendências de envio e faturamento', 'fa-tasks'],

@@ -141,6 +141,7 @@ class UserLog extends BaseController
         'editora_tipoperiodico' => ['nome' => 'Tipos de periódico', 'tela' => 'general/periodical_types/view/'],
         'editora_periodicidade' => ['nome' => 'Periodicidades', 'tela' => 'general/periodicities/view/'],
         'editora_periodico' => ['nome' => 'Periódicos', 'tela' => 'general/periodicals/view/'],
+        'editora_midias' => ['nome' => 'Mídias', 'tela' => 'general/periodical_media/view/'],
         'regras_liberacao' => ['nome' => 'Exceções de bloqueio de vendas', 'tela' => 'general/sale_block_exceptions/view/'],
         // Parâmetros de bloqueio de vendas (um registro só: o código é ignorado)
         'bloq_venda' => ['nome' => 'Parâmetros de bloqueio de vendas', 'tela' => 'general/sale_block_parameters#'],

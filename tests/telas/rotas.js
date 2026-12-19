@@ -325,6 +325,7 @@ const ROTAS = [
   { rota: 'general/periodical_types', modulo: 10, nome: 'Tipos de periódico' },
   { rota: 'general/periodicities', modulo: 10, nome: 'Periodicidades' },
   { rota: 'general/periodicals', modulo: 10, nome: 'Periódicos' },
+  { rota: 'general/periodical_media', modulo: 10, nome: 'Mídias da Editora' },
 
   // ---- Módulo 9 · PPCP ----
   { rota: 'ppcp/cadastros/celulas', modulo: 9, nome: 'Células de trabalho' },

@@ -433,6 +433,7 @@ if (!function_exists('permissoes_grupos')) {
             '401' => ['caminho' => 'Aba Editora &gt; Cadastro &gt; 401 - Tipo de Periódico', 'objeto' => 'tipos de periódico'],
             '402' => ['caminho' => 'Aba Editora &gt; Cadastro &gt; 402 - Periodicidade', 'objeto' => 'periodicidades'],
             '403' => ['caminho' => 'Aba Editora &gt; Cadastro &gt; 403 - Periódico', 'objeto' => 'periódicos'],
+            '404' => ['caminho' => 'Aba Editora &gt; Cadastro &gt; 404 - Mídias', 'objeto' => 'mídias'],
             // Imobiliária > Cadastros > Tipos de administração (no desktop: 444 - Tipo de Loja/Box)
             '444' => ['caminho' => 'Aba Imobiliária &gt; Cadastros &gt; 444 - Tipo de Loja/Box', 'objeto' => 'tipos de administração'],
             // Imobiliária > Cadastros > Imóveis (no desktop: 445 - Box/Imóvel) e as consultas do menu Mais ações
