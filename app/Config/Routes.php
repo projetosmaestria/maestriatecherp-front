@@ -1251,6 +1251,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('integracoes/lojaintegrada/pedidos', 'LojaIntegrada::pedidos');
         $routes->get('integracoes/lojaintegrada/pedidos/exportar/(:alpha)', 'LojaIntegrada::exportar/$1');
         $routes->get('integracoes/lojaintegrada/(:num)', 'LojaIntegrada::index/$1');
+        // Integrações > SIS eCommerce (configuração por empresa, canais de venda e pedidos lidos da loja)
+        $routes->get('integracoes/sisecommerce', 'SisEcommerce::index');
+        $routes->get('integracoes/sisecommerce/pedidos', 'SisEcommerce::pedidos');
+        $routes->get('integracoes/sisecommerce/pedidos/exportar/(:alpha)', 'SisEcommerce::exportar/$1');
+        $routes->get('integracoes/sisecommerce/(:num)', 'SisEcommerce::index/$1');
         // Integrações > Xkey Marketplace (hub Plug4Market): configuração por empresa, canais de venda e log
         $routes->get('integracoes/xkey-marketplace', 'XkeyMarketplace::index');
         $routes->get('integracoes/xkey-marketplace/pedidos', 'XkeyMarketplace::pedidos');
