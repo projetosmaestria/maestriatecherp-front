@@ -64,14 +64,14 @@ export async function abrirAssinatura({ codigo, aoConcluir = () => {} }) {
                 ${contrato ? '<option value="">Contrato padrão do SAX Web</option>' : ""}</select></div>`;
     };
     const escolhaCofre = () => (d.plataforma.escolhe_cofre ? `
-        <div class="form-group col-md-3 col-6 mb-2"><label for="ass_cofre" class="small font-weight-bold">Cofre na D4Sign</label>
+        <div class="form-group col-md-3 col-sm-6 col-12 mb-2"><label for="ass_cofre" class="small font-weight-bold">Cofre na D4Sign</label>
             <select id="ass_cofre" class="form-control"><option value="">Carregando…</option></select></div>
-        <div class="form-group col-md-3 col-6 mb-2"><label for="ass_pasta" class="small font-weight-bold">Pasta</label>
+        <div class="form-group col-md-3 col-sm-6 col-12 mb-2"><label for="ass_pasta" class="small font-weight-bold">Pasta</label>
             <select id="ass_pasta" class="form-control"><option value="">Carregando…</option></select></div>` : "");
     const linhaSignatario = (s, i) => `<div class="form-row ass-linha">
         <div class="form-group col-sm-4 mb-2"><input class="form-control ass-nome" placeholder="Nome" value="${escapar(s.nome || "")}" aria-label="Nome do signatário ${i + 1}"></div>
-        <div class="form-group col-sm-5 col-8 mb-2"><input type="email" class="form-control ass-email" placeholder="E-mail" value="${escapar(s.email || "")}" aria-label="E-mail do signatário ${i + 1}"></div>
-        <div class="form-group col-sm-3 col-4 mb-2"><input class="form-control ass-celular" placeholder="Celular" value="${escapar(s.celular || "")}" aria-label="Celular do signatário ${i + 1}"></div></div>`;
+        <div class="form-group col-sm-5 col-12 mb-2"><input type="email" class="form-control ass-email" placeholder="E-mail" value="${escapar(s.email || "")}" aria-label="E-mail do signatário ${i + 1}"></div>
+        <div class="form-group col-sm-3 col-12 mb-2"><input class="form-control ass-celular" placeholder="Celular" value="${escapar(s.celular || "")}" aria-label="Celular do signatário ${i + 1}"></div></div>`;
 
     const desenhar = () => {
         const p = d.plataforma;
