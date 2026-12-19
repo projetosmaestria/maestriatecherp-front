@@ -149,6 +149,7 @@ function cartaoAnuncio(a, e, d, comMl, tabelas) {
         <div class="d-flex flex-wrap" style="gap:.5rem">
             <button type="button" class="btn btn-outline-secondary btn-sm xm-canal-novo"><i class="fas fa-plus mr-1"></i>Canal</button>
             ${e.canais_padrao && e.canais_padrao.length ? '<button type="button" class="btn btn-outline-secondary btn-sm xm-canais-padrao"><i class="fas fa-layer-group mr-1"></i>Canais padrão da integração</button>' : ""}
+            <button type="button" class="btn btn-outline-secondary btn-sm xm-buscar-canais" title="Traz os canais em que este SKU já está à venda no painel da Xkey Marketplace" ${d.pode_alterar ? "" : `data-sem-permissao="${escapar(AVISO_ALTERAR("buscar os canais na Xkey Marketplace"))}"`}><i class="fas fa-cloud-download-alt mr-1"></i>Buscar canais na loja</button>
             <button type="button" class="btn btn-outline-danger btn-sm ml-auto xm-anuncio-remover"><i class="fas fa-trash-alt mr-1"></i>Tirar o anúncio</button>
         </div>
     </div></div>`;
@@ -181,6 +182,13 @@ function ajustarSaldo($a) {
     $a.find(".xm-saldo").attr("max", tipo === "RESERVA_PERCENTUAL" ? 100 : null);
 }
 
+function lerCanais($a) {
+    return $a.find(".xm-canal").map(function () {
+        const $c = $(this);
+        return { id: $c.data("id") || null, canal_id: Number($c.find(".xm-canal-id").val()) || 0, tabela_preco_id: Number($c.find(".xm-canal-tabela").val()) || 0, anuncio_ml: ($c.find(".xm-canal-ml").val() || "").trim() };
+    }).get();
+}
+
 function lerAnuncios($m, d) {
     const empresas = $m.find(".xm-empresa").map(function () {
         return {
@@ -193,10 +201,7 @@ function lerAnuncios($m, d) {
                     tabela_preco_id: Number($a.find(".xm-tabela").val()) || 0, prazo_adicional: $a.find(".xm-prazo").val() === "" ? 0 : Number($a.find(".xm-prazo").val()),
                     tipo_saldo: tipoSaldo, saldo_fixo: tipoSaldo === "SALDO_REAL" || tipoSaldo === "DISPONIVEL" ? 0 : Number(String($a.find(".xm-saldo").val()).replace(",", ".")) || 0,
                     ativo: $a.find(".xm-ativo").is(":checked") ? "S" : "N", ativo_painel: $a.find(".xm-painel").is(":checked") ? "S" : "N",
-                    canais: $a.find(".xm-canal").map(function () {
-                        const $c = $(this);
-                        return { id: $c.data("id") || null, canal_id: Number($c.find(".xm-canal-id").val()) || 0, tabela_preco_id: Number($c.find(".xm-canal-tabela").val()) || 0, anuncio_ml: ($c.find(".xm-canal-ml").val() || "").trim() };
-                    }).get(),
+                    canais: lerCanais($a),
                 };
             }).get(),
         };
@@ -243,7 +248,7 @@ export async function abrirAnunciosXkey(tipo, codigo, descricao = "") {
         $m.find(".modal-body").html(`
             ${blocoFotos(d.fotos)}
             ${empresas.length ? empresas.map((e) => cartaoEmpresa(e, d, comMl, tabelas)).join("") : SEM_EMPRESA}
-            <p class="ajuda mb-0">Cada SKU aponta para um só registro do SAX na empresa. Cada canal recebe o anúncio com o preço da tabela escolhida no canal. "Enviar agora" põe o cadastro, os anúncios e as fotos na fila da integração${tipo === "grade" ? " (cada produto ativo da grade)" : ""}: nas empresas processadas pelo SAX Web o envio sai na hora; nas do SAX desktop, nos próximos minutos.</p>`);
+            <p class="ajuda mb-0">Cada SKU aponta para um só registro do SAX na empresa. Cada canal recebe o anúncio com o preço da tabela escolhida no canal; "Buscar canais na loja" traz os canais em que o SKU já está à venda no painel (confira e salve). "Enviar agora" põe o cadastro, os anúncios e as fotos na fila da integração${tipo === "grade" ? " (cada produto ativo da grade)" : ""}: nas empresas processadas pelo SAX Web o envio sai na hora; nas do SAX desktop, nos próximos minutos.</p>`);
         $m.find(".xm-anuncio").each(function () { ajustarSaldo($(this)); });
         return empresas.length > 0;
     };
@@ -319,6 +324,35 @@ export async function abrirAnunciosXkey(tipo, codigo, descricao = "") {
         if (canal && canal.tabela_preco_id && !(Number($t.val()) > 0)) $t.val(String(canal.tabela_preco_id));
     });
     $m.on("click", ".xm-canal-remover", function () { $(this).closest(".xm-canal").remove(); alterado = true; });
+    $m.on("click", ".xm-buscar-canais", async function () {
+        // "Buscar canais" do desktop: traz os canais em que o SKU já está à venda na loja; o usuário confere e salva
+        if ($(this).is("[data-sem-permissao]")) return;
+        const $a = $(this).closest(".xm-anuncio");
+        const sku = $a.find(".xm-sku").val().trim();
+        if (!sku) {
+            await Swal.fire({ icon: "info", title: "Informe o SKU", text: "Os canais são buscados na Xkey Marketplace pelo código (SKU) do anúncio." });
+            $a.find(".xm-sku").trigger("focus");
+            return;
+        }
+        const $b = $(this).prop("disabled", true);
+        const r = await api_requisicao("POST", `/integracao/plug4market/catalogo/${tipo}/${encodeURIComponent(codigo)}/canais/buscar`, { empresa_id: Number($a.closest(".xm-empresa").data("empresa")), sku, canais: lerCanais($a) });
+        $b.prop("disabled", false);
+        if (!r.ok) return avisarErroApi(r, "Não foi possível buscar os canais");
+        const x = r.dados;
+        if (x.alterado) {
+            (x.canais || []).forEach((c) => acrescentar(c.tabela_preco_id, c.tabela_preco_nome));
+            tabelas = [...usadas.values()];
+            $a.find(".xm-canais tbody").html((x.canais || []).map((c) => linhaCanal(c, d, comMl, tabelas)).join(""));
+            alterado = true;
+        }
+        const bloco = (titulo, itens) => (itens && itens.length ? `<p class="text-left small mb-1 mt-2"><b>${titulo}</b></p><ul class="text-left small mb-0">${itens.map((i) => `<li>${escapar(i)}</li>`).join("")}</ul>` : "");
+        Swal.fire({
+            icon: x.alterado ? "success" : (x.avisos || []).length ? "warning" : "info",
+            title: x.alterado ? "Canais encontrados na loja" : "Nada novo na loja",
+            html: `${x.alterado ? "Confira os canais do anúncio e clique em <b>Salvar</b> para guardar." : "Os anúncios e canais estão atualizados. Nenhuma alteração foi feita."}
+                ${bloco("Canais incluídos", x.incluidos)}${bloco("Anúncios do Mercado Livre preenchidos", x.atualizados)}${bloco("Atenção", x.avisos)}`,
+        });
+    });
 
     const salvar = async () => {
         $m.find(".xm-usado").removeClass("xm-usado");

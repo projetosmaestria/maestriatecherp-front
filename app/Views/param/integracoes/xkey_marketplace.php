@@ -322,6 +322,23 @@ $sw = function (string $id, string $rotulo, string $ajuda = '') {
                         </div>
                         <button type="button" class="btn btn-sm btn-light border mt-2" id="btn_xm_canal_novo"><i class="fas fa-plus mr-1"></i> Novo canal</button>
                         <p class="ajuda mb-0 mt-2">"Usar" vale para esta empresa e é gravado com o Salvar. O cadastro do canal (novo, alterar, excluir) vale para todas as empresas e é gravado na hora.</p>
+                        <div class="border-top mt-3 pt-3" id="xm_bloco_buscar_canais">
+                            <h6 class="mb-1">Buscar os canais dos anúncios na loja</h6>
+                            <p class="ajuda">Traz para os anúncios de produtos e padronizados desta empresa os canais em que cada SKU já está à venda no painel da Xkey Marketplace, e os códigos dos anúncios do Mercado Livre. Só acrescenta: nenhum canal é tirado. Com muitos anúncios, a busca continua em segundo plano e o sino avisa quando terminar.</p>
+                            <div class="row">
+                                <div class="col-lg-4 col-md-6 col-12 form-group">
+                                    <label for="xm_busca_canal">Canal</label>
+                                    <select id="xm_busca_canal" class="form-control"><option value="">Todos os canais</option></select>
+                                </div>
+                                <div class="col-lg-4 col-md-6 col-12 form-group">
+                                    <label for="xm_busca_tabela" class="obrigatorio">Tabela de preços dos canais incluídos</label>
+                                    <select id="xm_busca_tabela" class="form-control"></select>
+                                </div>
+                                <div class="col-lg-4 col-12 form-group d-flex align-items-end">
+                                    <button type="button" class="btn btn-light border btn-block" id="btn_xm_buscar_canais"><i class="fas fa-cloud-download-alt mr-1"></i> Buscar canais dos anúncios</button>
+                                </div>
+                            </div>
+                        </div>
                     </div></div>
                 </div>
 
