@@ -1,6 +1,8 @@
 /*
  * Previsão de viagem do orçamento (chamado 51693; decisões de 18/12/2026). Card #card_previsao_viagem de sales/budget.
  *   - distância (km da cidade de entrega do cliente, editável), modalidade (CIF, FOB, Outro), com ou sem CT-e;
+ *   - "Calcular pela rota": com a chave do Google Maps na empresa (parâmetro da empresa), a API consulta a distância de
+ *     carro do endereço da empresa até o de entrega (GET /pedidos_venda/previsao_viagem/rota) e preenche o km;
  *   - produtos: viagens com casas decimais pela capacidade cadastrada no produto por tipo de veículo (o veículo de cada
  *     produto pode ser trocado); viagens por veículo: a soma arredondada para cima, editável só para mais;
  *   - pagamento do frete (forma de pagamento ou parcelas personalizadas) e observações.
@@ -43,6 +45,9 @@ function iniciar() {
         existia: !!(gravada && gravada.viagens && gravada.viagens.length),
         km: gravada ? num(gravada.km) : 0,
         kmCidade: null,
+        // Rota do Google Maps: empresas já conferidas (filial → tem a chave?) e a última rota calculada
+        rotaFiliais: new Map(),
+        rota: null,
         modalidade: gravada ? gravada.modalidade : "CIF",
         com_cte: gravada ? gravada.com_cte : "N",
         veiculo_menor: true,
@@ -86,6 +91,11 @@ function iniciar() {
                         <label for="pv_km" class="obrigatorio">Distância (km)</label>
                         <input type="text" inputmode="decimal" class="form-control" id="pv_km" value="${estado.km ? qtd(estado.km) : ""}" ${podeEditar ? "" : "disabled"}>
                         <small class="ajuda" id="pv_km_cidade"></small>
+                        <div id="pv_rota_area" hidden>
+                            <button type="button" class="btn btn-sm btn-outline-secondary mt-1" id="pv_calcular_rota" title="Distância de carro do endereço da empresa até o de entrega, pelo Google Maps">
+                                <i class="fas fa-route mr-1" aria-hidden="true"></i>Calcular pela rota
+                            </button>
+                        </div>
                     </div>
                 </div>
                 <div class="col-12 col-md-5">
@@ -454,6 +464,61 @@ function iniciar() {
     $card.on("click", "#pv_usar_km", () => { if (estado.kmCidade) { $("#pv_km").val(qtd(estado.kmCidade.km)).trigger("change"); } });
     $("#cliente_id").on("change", carregarKmCidade);
     carregarKmCidade();
+
+    // ---------- Distância pela rota (Google Maps) ----------
+    // A rota usada fica numa linha inteira abaixo da distância (a coluna do km é estreita)
+    $("#pv_conteudo > .row").first().after('<small class="ajuda d-block mb-3" id="pv_rota_info" aria-live="polite"></small>');
+    // O botão só aparece quando a empresa do orçamento tem a chave do Google Maps (integração desligada = some).
+    // Sem a 017.80 ele continua visível e o clique avisa a permissão (pelo bloqueio do card).
+    const filialAtual = () => String($("#filial_id").val() || "");
+    async function conferirRota() {
+        const filial = filialAtual();
+        if (somenteVer || (!podeEditar && permitido)) { $("#pv_rota_area").prop("hidden", true); return; }
+        if (!filial) { $("#pv_rota_area").prop("hidden", true); return; }
+        if (!estado.rotaFiliais.has(filial)) {
+            estado.rotaFiliais.set(filial, null);
+            const r = await fetch(api_url + "/pedidos_venda/previsao_viagem/situacao?filial=" + encodeURIComponent(filial), { headers })
+                .then((x) => (x.ok ? x.json() : null)).catch(() => null);
+            estado.rotaFiliais.set(filial, !!(r && r.rota));
+        }
+        if (filial !== filialAtual()) return;
+        $("#pv_rota_area").prop("hidden", !estado.rotaFiliais.get(filial));
+    }
+    function mostrarRota() {
+        const r = estado.rota;
+        if (!r) { $("#pv_rota_info").html(""); return; }
+        const fontes = { orcamento: "entrega do orçamento", entrega: "endereço de entrega do cliente", principal: "endereço do cliente" };
+        const horas = r.duracao_min >= 60 ? `${Math.floor(r.duracao_min / 60)} h ${String(r.duracao_min % 60).padStart(2, "0")} min` : `${r.duracao_min} min`;
+        $("#pv_rota_info").html(`Rota: ${qtd(r.km, 1)} km (só ida, cerca de ${horas}) de ${esc(r.origem.texto)} até ${esc(r.destino.texto)} (${fontes[r.destino.fonte] || "entrega"})`
+            + ` · <a href="${esc(r.link)}" target="_blank" rel="noopener">ver no mapa</a>`);
+    }
+    $card.on("click", "#pv_calcular_rota", async function () {
+        if (!podeEditar) return; // sem a 017.80 o bloqueio do card mostra o aviso
+        const cliente = $("#cliente_id").val();
+        if (!cliente) { Swal.fire({ icon: "info", title: "Escolha o cliente", text: "A rota vai do endereço da empresa até o de entrega do cliente." }); return; }
+        const $b = $(this).prop("disabled", true);
+        $("#pv_rota_info").text("Consultando o Google Maps...");
+        try {
+            const q = new URLSearchParams({ filial: filialAtual(), cliente, orcamento: $("#codigo").val() || "" });
+            const resp = await fetch(api_url + "/pedidos_venda/previsao_viagem/rota?" + q.toString(), { headers });
+            const r = await resp.json().catch(() => ({}));
+            if (!resp.ok) {
+                estado.rota = null;
+                $("#pv_rota_info").html("");
+                Swal.fire({ icon: resp.status === 403 ? "warning" : "error", title: resp.status === 403 ? "Acesso Negado" : "Não foi possível calcular a rota", text: r.message || "Tente de novo ou informe o km." });
+                return;
+            }
+            estado.rota = r;
+            mostrarRota();
+            $("#pv_km").val(qtd(r.km, 1)).trigger("change");
+        } finally {
+            $b.prop("disabled", false);
+        }
+    });
+    $("#filial_id").on("change", conferirRota);
+    // A empresa é trocada pela busca sem disparar "change": confere de novo ao chegar no card
+    $card.on("mouseenter focusin", () => { if ($("#pv_rota_area").data("filial") !== filialAtual()) { $("#pv_rota_area").data("filial", filialAtual()); conferirRota(); } });
+    conferirRota();
 
     // ---------- Interface com o restante do formulário ----------
 

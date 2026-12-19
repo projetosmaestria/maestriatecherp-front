@@ -76,6 +76,11 @@ function controle(nivel, c, valor, valores) {
         if ((c.max || 255) > 255) {
             return `<textarea class="form-control campo-parametro" ${attrs} rows="3" maxlength="${c.max}" aria-label="${escapar(c.rotulo)}">${escapar(valor)}</textarea>`;
         }
+        // Segredo (ex.: chave do Google Maps): a API manda só a máscara com os 4 últimos caracteres; sem mexer, a máscara
+        // volta e a API mantém o gravado
+        if (c.segredo) {
+            return `<input type="text" class="form-control campo-parametro" ${attrs} maxlength="${c.max || 255}" value="${escapar(valor)}" autocomplete="off" spellcheck="false" placeholder="Não configurada" aria-label="${escapar(c.rotulo)}">`;
+        }
         return `<input type="text" class="form-control campo-parametro" ${attrs} maxlength="${c.max || 255}" value="${escapar(valor)}" aria-label="${escapar(c.rotulo)}">`;
     }
     if (c.tipo === "data") {
