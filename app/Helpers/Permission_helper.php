@@ -1327,6 +1327,8 @@ if (!function_exists('permissoes_grupos')) {
                     // Contratos (Vendas > Contratos)
                     '13' => ['ver contratos, orçamentos e OS de outros vendedores', 'Ver Contratos/Orçamentos/O.S. de outros vendedores/técnicos'],
                     '26' => ['aprovar contratos e marcar orçamentos e ordens de serviço como aprovados pelo cliente', 'Aprovar/Não aprovar'],
+                    '81' => ['solicitar a aprovação de orçamentos e ordens de serviço', 'Solicitar Aprovação'],
+                    '82' => ['cancelar a solicitação de aprovação de orçamentos e ordens de serviço', 'Cancelar Solicitação de Aprovação'],
                     '56' => ['alterar o status de contratos', 'Alterar status do contrato manualmente'],
                     '84' => ['reajustar contratos', 'Reajustar contratos'],
                     '85' => ['renovar contratos', 'Renovar contratos'],
