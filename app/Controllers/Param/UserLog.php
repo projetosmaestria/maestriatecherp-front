@@ -310,6 +310,7 @@ class UserLog extends BaseController
         'integracao_empresa' => ['nome' => 'Loja de integrações', 'tela' => 'param/integracoes/loja/'],
         // ProJuris: integração da empresa (registro = empresa), vínculo do título, diferenças confirmadas e pendências excluídas
         'integracao_projuris' => ['nome' => 'Integração ProJuris', 'tela' => 'param/integracoes/projuris/'],
+        'balancas' => ['nome' => 'Integração Balanças', 'tela' => 'param/integracoes/balanca/'],
         // XKEYchat: configuração por empresa, cobrança automática (ligada na web) e regras
         'integracao_helena' => ['nome' => 'Integração XKEYchat', 'tela' => 'param/integracoes/xkeychat/'],
         'integracao_magento2' => ['nome' => 'Integração Magento 2', 'tela' => 'param/integracoes/magento2/'],
