@@ -198,7 +198,11 @@ class Sales extends BaseController
                 $this->scripts_m[] = '/dist/js/general/sales/contrato_form.js';
             }
         }
-        $this->scripts_m[] = $id ? '/dist/js/pages/sales_modules/helper_form_sale.js' : '/dist/js/pages/sales.js';
+        // helper_form_sale.js vem pelo import de sales_new.js / sales_mobile.js: carregado aqui também (com ?versão), virava
+        // uma segunda cópia do módulo e cada evento dele rodava duas vezes (ex.: as parcelas da forma de pagamento em dobro)
+        if (!$id) {
+            $this->scripts_m[] = '/dist/js/pages/sales.js';
+        }
         $this->context['styles'] = $this->styles;
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
@@ -249,7 +253,7 @@ class Sales extends BaseController
     public function checklist($id)
     {
         $this->scripts[] = '/plugins/toastr/toastr.min.js';
-        $this->scripts_m[] = '/dist/js/pages/sales_modules/helper_form_sale.js';
+        // helper_form_sale.js vem pelo import de checklist.js (carregado aqui também, rodava em duas cópias)
         $this->scripts_m[] = '/dist/js/pages/sales_modules/checklist.js';
         $this->context['scripts_m'] = $this->scripts_m;
         $this->context['scripts'] = $this->scripts;
