@@ -6,7 +6,8 @@
  * Integrações > Mercos: os parâmetros da tela "Integração MERCOS" do SAX desktop, por empresa — acesso (ApplicationToken e
  * CompanyToken), quem processa, produtos, estoque, tabelas de preço, clientes e financeiro, pedidos e status por tipo de
  * pedido. As chaves S/N de cada bloco são desenhadas pelo JS (lista SWITCHES em mercos.js) dentro de [data-switches].
- * Permissões: 1014 (.01 consultar, .03 alterar, .06 testar) ou 315. A API confere de novo.
+ * pedido; com "Quem processa" = SAX Web, a fila de envio à Mercos (#card_fila: reenviar 433.11, excluir 433.14, títulos
+ * vencidos 433.15). Permissões: 1014 (.01 consultar, .03 alterar, .06 testar) ou 315. A API confere de novo.
  */
 ?>
 <div class="content-header">
@@ -267,6 +268,40 @@
                         </table>
                     </div>
                     <p class="ajuda mb-0 mt-2">O pedido da Mercos com o tipo da linha entra no SAX com o status escolhido, no lugar do status inicial.</p>
+                </div>
+            </div>
+
+            <div class="card d-none" id="card_fila">
+                <div class="card-header d-flex flex-wrap align-items-center" style="gap:.5rem">
+                    <h3 class="card-title mb-0">Fila de envio à Mercos</h3>
+                    <div class="ml-auto d-flex flex-wrap" style="gap:.5rem">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="btn_fila_titulos" <?= $bloqueio_titulos ?>><i class="fas fa-file-invoice-dollar mr-1"></i> Enviar títulos vencidos</button>
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="btn_fila_enviar" <?= $bloqueio_enviar ?>><i class="fas fa-paper-plane mr-1"></i> Enviar agora</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex flex-wrap align-items-center mb-2" style="gap:.75rem">
+                        <select id="mc_fila_situacao" class="form-control form-control-sm" style="max-width:260px" aria-label="Situação">
+                            <option value="">Todas</option>
+                            <option value="com_erro,esgotada">Com erro</option>
+                            <option value="esgotada">Aguardando você</option>
+                            <option value="aguardando">Aguardando envio</option>
+                            <option value="desktop">Enviadas pelo SAX desktop</option>
+                        </select>
+                        <small class="text-muted" id="mc_fila_resumo"></small>
+                        <div class="ml-auto d-flex flex-wrap" style="gap:.5rem">
+                            <button type="button" class="btn btn-sm btn-outline-primary" id="btn_fila_reenviar" disabled <?= $bloqueio_enviar ?>><i class="fas fa-redo mr-1"></i> Reenviar</button>
+                            <button type="button" class="btn btn-sm btn-outline-danger" id="btn_fila_excluir" disabled <?= $bloqueio_excluir ?>><i class="fas fa-trash mr-1"></i> Excluir</button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm grid-padrao mb-0">
+                            <thead><tr><th style="width:32px"><input type="checkbox" id="mc_fila_todos" aria-label="Marcar todos"></th><th>O que</th><th class="d-none d-md-table-cell">Situação</th><th class="d-none d-md-table-cell">Último resultado</th><th class="d-none d-md-table-cell text-right">Desde</th></tr></thead>
+                            <tbody id="mc_fila"><tr><td colspan="5" class="text-muted">Carregando...</td></tr></tbody>
+                        </table>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-light border mt-2 d-none" id="btn_fila_mais">Carregar mais</button>
+                    <p class="ajuda mb-0 mt-2">Estoque, preços, situação dos pedidos, notas fiscais e títulos vencidos vão à Mercos por esta fila, a cada 5 minutos. Com erro, o SAX tenta de novo sozinho depois de 5, 15, 60 e 240 minutos; depois de 5 tentativas a pendência espera você reenviar ou excluir. Os cadastros (produtos, clientes, tabelas de preço...) ainda são enviados pelo SAX desktop. "Enviar títulos vencidos" põe na fila os títulos vencidos e em aberto dos clientes com código da Mercos e avisa a Mercos dos que foram pagos; o SAX faz isso sozinho uma vez por dia.</p>
                 </div>
             </div>
 

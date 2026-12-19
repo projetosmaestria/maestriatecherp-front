@@ -25,7 +25,7 @@ const SWITCHES = {
     produtos: [
         ["integrar_produtos", "Enviar os produtos", "Cadastro dos produtos (descrição, unidade, preço) vai para a Mercos."],
         ["integrar_produtos_automatico", "Enviar o produto ao gravar o cadastro", "Sem esperar a próxima rodada da integração."],
-        ["somente_site", "Enviar só os itens marcados \"Site\"", "Produtos, formas de pagamento e tipos de pedido com \"Site\" no cadastro."],
+        ["somente_site", "Somente sincronizar itens com o campo \"Site\"", "Marcada, só vão à Mercos os itens com \"Site\" no cadastro (produtos com o estoque e os preços, tabelas de preço, formas de pagamento, tipos de pedido). Desmarcada, nenhum desses itens é enviado, como no SAX desktop."],
         ["concatenar_marca", "Acrescentar a marca na descrição do produto", ""],
         ["concatenar_identificacao", "Acrescentar a Identificação 1 na descrição do produto", ""],
         ["integrar_impostos", "Calcular IPI e ST nos pedidos importados", "Os impostos do pedido são calculados pelas regras fiscais do SAX."],
@@ -90,7 +90,7 @@ function estado(c) {
 function avisoTrava() {
     const web = $("input[name=mc_processado]:checked").val() === "WEB";
     $("#mc_aviso_trava").toggleClass("alert-info", !web).toggleClass("alert-warning", web).html(web
-        ? '<i class="fas fa-exclamation-triangle mr-1"></i><b>A integração desta empresa passa a ser feita pelo SAX Web.</b> Ao salvar, a integração automática do SAX desktop desta empresa é desligada, para o mesmo pedido não entrar duas vezes.'
+        ? '<i class="fas fa-exclamation-triangle mr-1"></i><b>A integração desta empresa passa a ser feita pelo SAX Web:</b> ele importa os pedidos e envia à Mercos o estoque, os preços, a situação dos pedidos, as notas e os títulos vencidos (fila de envio, no fim desta tela). O SAX desktop deixa de fazer isso para esta empresa e continua enviando só os cadastros (produtos, clientes, tabelas de preço...): mantenha a integração automática do desktop ligada.'
         : '<i class="fas fa-info-circle mr-1"></i>O SAX desktop faz a integração desta empresa com a Mercos, com os parâmetros desta tela. Alterações salvas aqui valem na próxima rodada do desktop.');
 }
 
@@ -299,6 +299,86 @@ async function testar() {
         + (alterado ? '<br><small>O teste usou os dados da tela. Clique em <b>Salvar</b> para gravá-los.</small>' : ""));
 }
 
+// ---------------------------------------------------------------------------------------- fila de envio
+const SELO_FILA = { aguardando: "badge-info", com_erro: "badge-warning", esgotada: "badge-danger", desktop: "badge-secondary" };
+let filaOffset = 0;
+
+function marcadosFila() {
+    return $(".mc-fila-item:checked").map(function () { return Number($(this).val()); }).get();
+}
+function atualizarBotoesFila() {
+    const n = marcadosFila().length;
+    for (const [id, icone, texto] of [["#btn_fila_reenviar", "fa-redo", "Reenviar"], ["#btn_fila_excluir", "fa-trash", "Excluir"]]) {
+        $(id).prop("disabled", !n && !bloqueado(id)).html(`<i class="fas ${icone} mr-1"></i> ${texto}${n ? ` (${n})` : ""}`);
+    }
+}
+
+/** A fila só aparece com a integração ligada pelo SAX Web (nas outras empresas quem envia é o desktop). */
+function mostrarFila(c) {
+    const web = c && c.ativo === "S" && c.processado_por === "WEB";
+    $("#card_fila").toggleClass("d-none", !web);
+    if (web) carregarFila(true);
+}
+
+async function carregarFila(doInicio) {
+    if (doInicio) { filaOffset = 0; $("#mc_fila").empty(); $("#mc_fila_todos").prop("checked", false); }
+    const situacao = $("#mc_fila_situacao").val();
+    const r = await api_requisicao("GET", `/mercos/empresa/${empresa}/fila?offset=${filaOffset}&limit=50${situacao ? `&situacao=${encodeURIComponent(situacao)}` : ""}`);
+    if (!r.ok) return $("#mc_fila").html('<tr><td colspan="5" class="text-muted">Sem acesso à fila.</td></tr>');
+    const lista = r.dados.data || [];
+    // No celular (abaixo de 768px) só ficam a caixa e "O que": a situação, o último resultado e as datas descem para dentro dela
+    const selo = (l, extra = "") => `<span class="badge ${extra}${SELO_FILA[l.situacao] || "badge-secondary"}">${escapar(l.situacao_nome)}</span>`;
+    const datas = (l) => `${dataHoraBr(l.data_cadastro)}${l.data_integracao ? ` · tentado ${dataHoraBr(l.data_integracao)}` : ""}`;
+    $("#mc_fila").append(lista.map((l) => `<tr>
+        <td><input type="checkbox" class="mc-fila-item" value="${l.id}" aria-label="Marcar"></td>
+        <td class="text-wrap"><span class="grid-titulo">${escapar(l.objeto_nome)}</span><div class="grid-subtitulo">${escapar(l.descricao || "")}<span class="grid-numero"> · ${l.produto_id && l.produto_id !== l.id_objeto ? `produto ${l.produto_id}` : l.id_objeto}</span></div>
+            <div class="d-md-none mt-1">${selo(l, "text-wrap text-left ")}${l.tentativas ? ` <small class="text-muted">${l.tentativas} tentativa(s)</small>` : ""}
+            ${l.resultado ? `<div class="small text-break mt-1">${escapar(l.resultado)}</div>` : ""}<div class="grid-subtitulo">Desde ${datas(l)}</div></div></td>
+        <td class="d-none d-md-table-cell">${selo(l)}${l.tentativas ? `<div class="grid-subtitulo">${l.tentativas} tentativa(s)</div>` : ""}</td>
+        <td class="d-none d-md-table-cell small text-wrap text-break" style="min-width:220px">${escapar(l.resultado || "—")}</td>
+        <td class="d-none d-md-table-cell text-right text-nowrap small">${dataHoraBr(l.data_cadastro)}${l.data_integracao ? `<div class="grid-subtitulo">tentado ${dataHoraBr(l.data_integracao)}</div>` : ""}</td></tr>`).join(""));
+    if (!$("#mc_fila tr").length) $("#mc_fila").html('<tr><td colspan="5" class="text-muted">Nada na fila: a Mercos está em dia.</td></tr>');
+    filaOffset += lista.length;
+    const c = r.dados.contagem || {};
+    $("#mc_fila_resumo").text(`${Number(c.total || 0).toLocaleString("pt-BR")} na fila · ${c.com_erro || 0} com erro · ${c.esgotada || 0} aguardando você${c.desktop ? ` · ${c.desktop} cadastro(s) para o SAX desktop` : ""}`);
+    $("#btn_fila_mais").toggleClass("d-none", filaOffset >= Number(r.dados.total));
+    atualizarBotoesFila();
+}
+
+async function acaoFila(botao, metodo, rota, corpo, titulo) {
+    if (bloqueado(botao)) return;
+    const $b = $(botao).prop("disabled", true);
+    const r = await api_requisicao(metodo, `/mercos/empresa/${empresa}/fila${rota}`, corpo);
+    $b.prop("disabled", false);
+    if (!r.ok) { carregarFila(true); return avisarErroApi(r, titulo); }
+    const itens = (r.dados.itens || (r.dados.envio && r.dados.envio.itens) || []).filter((i) => !i.ok);
+    Swal.fire({ icon: itens.length ? "warning" : "success", title: titulo.replace("Não foi possível ", "").replace(/^./, (x) => x.toUpperCase()),
+        html: `${escapar(r.dados.message)}${itens.length ? `<ul class="text-left small mt-2">${itens.slice(0, 8).map((i) => `<li>${escapar(i.mensagem)}</li>`).join("")}</ul>` : ""}` });
+    carregarFila(true);
+}
+
+function ligarFila() {
+    $("#mc_fila_situacao").on("change", () => carregarFila(true));
+    $("#btn_fila_mais").on("click", () => carregarFila(false));
+    $("#mc_fila").on("change", ".mc-fila-item", atualizarBotoesFila);
+    $("#mc_fila_todos").on("change", function () { $(".mc-fila-item").prop("checked", $(this).is(":checked")); atualizarBotoesFila(); });
+    $("#btn_fila_enviar").on("click", () => acaoFila("#btn_fila_enviar", "POST", "/enviar", {}, "Não foi possível enviar a fila"));
+    $("#btn_fila_reenviar").on("click", () => acaoFila("#btn_fila_reenviar", "POST", "/reenviar", { ids: marcadosFila() }, "Não foi possível reenviar"));
+    $("#btn_fila_titulos").on("click", async () => {
+        if (bloqueado("#btn_fila_titulos")) return;
+        const c = await Swal.fire({ icon: "question", title: "Enviar os títulos vencidos?", text: "Os títulos vencidos e em aberto dos clientes com código da Mercos entram na fila, e a Mercos é avisada dos que foram pagos desde o último envio.", showCancelButton: true, confirmButtonText: "Sim, enviar", cancelButtonText: "Voltar" });
+        if (!c.isConfirmed) return;
+        await acaoFila("#btn_fila_titulos", "POST", "/titulos", {}, "Não foi possível enviar os títulos vencidos");
+        carregar();
+    });
+    $("#btn_fila_excluir").on("click", async () => {
+        if (bloqueado("#btn_fila_excluir")) return;
+        const ids = marcadosFila();
+        const c = await Swal.fire({ icon: "warning", title: `Excluir ${ids.length} pendência(s)?`, text: "O que foi excluído não é enviado à Mercos. Estoque e preço voltam para a fila na próxima mudança do produto.", showCancelButton: true, confirmButtonText: "Excluir", cancelButtonText: "Voltar" });
+        if (c.isConfirmed) acaoFila("#btn_fila_excluir", "DELETE", "", { ids }, "Não foi possível excluir");
+    });
+}
+
 // ------------------------------------------------------------------------------------------- gravação
 async function carregar() {
     const c = await api_requisicao("GET", `/mercos/empresa/${empresa}`);
@@ -307,6 +387,7 @@ async function carregar() {
         return avisarErroApi(c, "Não foi possível carregar a integração");
     }
     preencher(c.dados);
+    mostrarFila(c.dados);
 }
 async function salvar() {
     if (bloqueado("#btn_mc_salvar")) return;
@@ -315,7 +396,7 @@ async function salvar() {
     if (d.processado_por === "WEB" && atual && atual.processado_por !== "WEB") {
         const c = await Swal.fire({
             icon: "warning", title: "Fazer a integração pelo SAX Web?", showCancelButton: true, confirmButtonText: "Sim, pelo SAX Web", cancelButtonText: "Voltar",
-            html: "A partir de agora o <b>SAX Web importa os pedidos e orçamentos</b> desta empresa (a cada 5 minutos ou pelo \"Sincronizar\" da tela Pedidos da Mercos) e o SAX desktop deixa de importá-los, para o mesmo pedido não entrar duas vezes. <b>O SAX desktop continua enviando à Mercos</b> o estoque, os preços, a situação dos pedidos, as notas e os títulos: mantenha a integração automática do desktop ligada.",
+            html: "A partir de agora o <b>SAX Web importa os pedidos e orçamentos</b> desta empresa (a cada 5 minutos ou pelo \"Sincronizar\" da tela Pedidos da Mercos) e <b>envia à Mercos</b> o estoque, os preços, a situação dos pedidos, as notas e os títulos vencidos (fila de envio desta tela). O SAX desktop deixa de fazer isso para esta empresa, para nada ir duas vezes. <b>Os cadastros</b> (produtos, clientes, tabelas de preço...) <b>continuam com o SAX desktop</b>: mantenha a integração automática do desktop ligada.",
         });
         if (!c.isConfirmed) return;
     }
@@ -385,6 +466,7 @@ async function iniciar() {
     });
     $("#btn_mc_testar").on("click", testar);
     $("#btn_mc_salvar").on("click", salvar);
+    ligarFila();
     window.addEventListener("beforeunload", (e) => { if (alterado) { e.preventDefault(); e.returnValue = ""; } });
     iniciarHistorico({ tabela: "integracao_mercos", registroId: empresa });
 }
