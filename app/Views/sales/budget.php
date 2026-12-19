@@ -826,6 +826,14 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                                             </div>
                                             <div class="col-12 col-md-7 col-xl-8">
                                                 <?php $campoBusca('transportadora', 'Transportadora', $venda->transportadora->codigo ?? '', $venda->transportadora->nome_fantasia ?? '') ?>
+                                                <?php /* Cotação na Datafrete (general/sales/utils/cotacao_datafrete.js): o botão só aparece com a integração ativa */ ?>
+                                                <input type="hidden" id="cotacao_datafrete_id" value="<?= $novo ? '' : esc((string) ($venda->cotacao_datafrete_id ?? '')) ?>">
+                                                <input type="hidden" id="valor_frete_api" value="<?= $novo ? '' : esc((string) ($venda->valor_frete_api ?? '')) ?>">
+                                                <div id="grupo_cotar_frete" class="d-none flex-wrap align-items-center mb-3" style="gap:.5rem;margin-top:-.5rem">
+                                                    <button type="button" id="btnCotarFrete" class="btn btn-outline-secondary btn-sm" data-livre-aprovado="1"><i class="fas fa-truck mr-1" aria-hidden="true"></i>Cotar frete</button>
+                                                    <small class="ajuda" id="cotacao_datafrete_info"></small>
+                                                    <button type="button" id="btnRemoverCotacao" class="btn btn-link btn-sm p-0 d-none" data-livre-aprovado="1">Remover cotação</button>
+                                                </div>
                                             </div>
                                             <div class="col-6 col-md-3">
                                                 <div class="form-group">

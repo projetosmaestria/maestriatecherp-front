@@ -2,6 +2,8 @@ import { abrirBusca } from "../../helpers/modal_busca.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { tratarConflitoVenda, versaoDoFormulario } from "../../helpers/conflito_venda.js";
 import { configBuscaProjeto, textoProjeto, configBuscaAtividade, textoAtividade } from "../../helpers/buscas/financeiro.js";
+// "Cotar frete" na Datafrete (só com a integração ativa)
+import "./utils/cotacao_datafrete.js";
 
 /*
  * Complementos do formulário único de Vendas (sales/budget, gravado por pages/sales_new.js em /pedidos_venda):
@@ -20,7 +22,7 @@ const soDadosGerais = () => $("#modo_edicao").val() === "dados_gerais";
 const DADOS_GERAIS = [
     "contato", "previsao_entrega", "observacoes", "observacoes2", "complemento", "frete", "transportadora_id", "quantidade", "quantidade_fiscal",
     "especie", "marca", "numero", "placa_veiculo", "estado_veiculo", "rntc_veiculo", "placa_reboque_1", "estado_reboque_1", "rntc_reboque_1",
-    "placa_reboque_2", "estado_reboque_2", "rntc_reboque_2",
+    "placa_reboque_2", "estado_reboque_2", "rntc_reboque_2", "cotacao_datafrete_id", "valor_frete_api",
 ];
 
 /** Campos da OS enviados junto com o formulário (chamado pelo Salvar de sales_new.js). */
@@ -260,7 +262,7 @@ window.aoTrocarEmpresaVenda = (filial) => carregarRegras(filial);
 function prepararDadosGerais() {
     const permitidos = new Set(DADOS_GERAIS.flatMap((c) => [c, c.replace(/_id$/, ""), c.replace(/_id$/, "_btn")]));
     $("#desc-form").find("input, select, textarea, button").each(function () {
-        if (!permitidos.has(this.id) && this.type !== "hidden" && !$(this).closest(".pedido-acoes").length) $(this).prop("disabled", true);
+        if (!permitidos.has(this.id) && this.type !== "hidden" && !this.dataset.livreAprovado && !$(this).closest(".pedido-acoes").length) $(this).prop("disabled", true);
     });
     $("#desc-form .campo-busca").each(function () {
         const $span = $(this).find(".span_input");

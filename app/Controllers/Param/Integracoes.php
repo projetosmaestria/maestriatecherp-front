@@ -10,6 +10,7 @@ use App\Controllers\BaseController;
  * - Loja: catálogo da API (GET /integracoes/catalogo) por empresa liberada ao usuário; ativar/desativar só registra
  *   (integracao_empresa) e faz a integração aparecer no menu Integrações. Permissão 1013 (.01 consultar, .02 ativar).
  * - Integrações > Conciliadora: configuração da Conciliadora (antes, card da aba Integrações do Parâm. da Empresa).
+ * - Integrações > Datafrete: cotação de frete (antes, menu Datafrete da tela Empresas do desktop). Mesmas permissões.
  *   Permissão 1014 (.01 consultar, .03 alterar, .06 testar) ou, na transição, 315 (.01 / .03).
  * - Menu "Integrações": itensMenu(), com cache na sessão (renovado ao ativar/desativar na loja e a cada 10 minutos).
  */
@@ -161,6 +162,20 @@ class Integracoes extends BaseController
         $this->context['bloqueio_testar'] = self::bloqueioAlguma(['1014.06', '315.03']);
         $this->scripts_m[] = '/dist/js/param/integracoes/conciliadora.js';
         return $this->tela('param/integracoes/conciliadora');
+    }
+
+    /** GET param/integracoes/datafrete[/empresa] — Datafrete (cotação de frete): conexão, código do produto, ordem e medidas. */
+    public function datafrete($empresa = null)
+    {
+        if (!self::algumaPermissao(['1014.01', '315.01'])) {
+            return sem_permissao('1014.01', 'modulos');
+        }
+        $this->context['pagetitle'] = 'Datafrete';
+        $this->context['empresa'] = $empresa !== null && ctype_digit((string) $empresa) ? (int) $empresa : null;
+        $this->context['bloqueio_alterar'] = self::bloqueioAlguma(['1014.03', '315.03']);
+        $this->context['bloqueio_testar'] = self::bloqueioAlguma(['1014.06', '315.03']);
+        $this->scripts_m[] = '/dist/js/param/integracoes/datafrete.js';
+        return $this->tela('param/integracoes/datafrete');
     }
 
     /** GET param/integracoes/projuris[/empresa] — ProJuris (sistema jurídico): acesso, sincronizações, títulos com erro e diferenças. */

@@ -236,6 +236,14 @@ function mostrarOpcaoSimples(tem) {
     $("#grupo_opcao_simples_ibscbs").toggleClass("d-none", !tem);
 }
 
+// Código no Datafrete: só com a cotação de fretes Datafrete ligada em alguma empresa liberada (como a aba do desktop)
+let temDatafrete = false;
+
+function mostrarDatafrete(tem) {
+    temDatafrete = tem;
+    $("#grupo_datafrete").toggleClass("d-none", !tem);
+}
+
 /** Só vale com o regime Simples (S ou SE), como no desktop. */
 function atualizarOpcaoSimples(view = false) {
     if (view) return;
@@ -245,6 +253,7 @@ function atualizarOpcaoSimples(view = false) {
 async function carregarParametros() {
     const p = await api_get("/fornecedor/parametros").catch(() => null);
     mostrarOpcaoSimples(!!(p && typeof p === "object" && p.tem_opcao_simples_ibscbs));
+    mostrarDatafrete(!!(p && typeof p === "object" && p.tem_datafrete));
 }
 
 function coletar() {
@@ -254,6 +263,7 @@ function coletar() {
         fis_jur: pessoa(),
         regime_tribut: $("#regime_tribut").val(),
         ...(temOpcaoSimples ? { opcao_simples_ibscbs: $("#opcao_simples_ibscbs").val() || "SIMPLES_DENTRO_DAS" } : {}),
+        ...(temDatafrete ? { datafrete_id: $("#datafrete_id").val().trim() } : {}),
         ativ_empr: $("#ativ_empr").val(),
         cnpj: $("#cnpj").val(),
         contrib: $("#contrib").is(":checked") ? "S" : "N",
@@ -306,6 +316,12 @@ function validar() {
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         $("#email").addClass("is-invalid");
         pendencias.push("E-mail em formato inválido");
+    }
+
+    if (temDatafrete && !/^\d*$/.test($("#datafrete_id").val().trim())) {
+        $("#datafrete_id").addClass("is-invalid");
+        pendencias.push("Código no Datafrete: só números");
+        $("#secao_integracoes").collapse("show");
     }
 
     // Contatos: nome obrigatório e e-mail válido; abre a seção para o campo aparecer
@@ -437,6 +453,8 @@ async function carregar(view) {
     $("#regime_tribut").val(f.regime_tribut);
     $("#opcao_simples_ibscbs").val(f.opcao_simples_ibscbs || "SIMPLES_DENTRO_DAS");
     if (f.tem_opcao_simples_ibscbs !== undefined) mostrarOpcaoSimples(!!f.tem_opcao_simples_ibscbs);
+    $("#datafrete_id").val(f.datafrete_id || "");
+    if (f.tem_datafrete !== undefined) mostrarDatafrete(!!f.tem_datafrete);
     atualizarOpcaoSimples(view);
     $("#ativ_empr").val(f.ativ_empr);
     $("#contrib").prop("checked", f.contrib === "S");

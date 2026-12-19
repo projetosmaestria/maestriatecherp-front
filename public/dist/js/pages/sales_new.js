@@ -1053,6 +1053,11 @@ async function Salvar(situacao = "EA", { faturar = false } = {}) {
       numero: $("#numero").val(),
       valor_frete: numero("#valor_frete"),
       valor_seguro: numero("#valor_seguro"),
+      // Cotação Datafrete escolhida pelo "Cotar frete" (general/sales/utils/cotacao_datafrete.js); sem o campo, não mexe
+      ...($("#cotacao_datafrete_id").length ? {
+        cotacao_datafrete_id: $("#cotacao_datafrete_id").val() || "",
+        valor_frete_api: Number($("#valor_frete_api").val()) || 0, // número cru (ponto decimal), como veio da API
+      } : {}),
 
       // VEÍCULO
       placa_veiculo: $("#placa_veiculo").val(),
