@@ -71,7 +71,7 @@ function cartaoCarga(c) {
     const aviso = avisoPermissao("baixar");
     return `<div class="col-12 col-lg-6 mb-3"><div class="border rounded p-3 h-100" data-balanca="${c.id}">
         <div class="d-flex flex-wrap align-items-center mb-2" style="gap:.5rem">
-            <div class="grid-titulo">${escapar(c.modelo_nome)}</div>${seloGravacao(c)}
+            <div class="grid-titulo">${escapar(c.modelo_nome)} <span class="grid-subtitulo font-weight-normal">· nº ${escapar(c.id)}</span></div>${seloGravacao(c)}
         </div>
         <div class="grid-subtitulo mb-2">${c.caminho ? `Pasta: ${escapar(c.caminho)}` : "Sem pasta: o SAX Balança usa a pasta configurada nele"} · ${escapar(c.arquivos.join(", ") || "sem arquivo")}</div>
         <div class="d-flex flex-wrap" style="gap:1rem">
