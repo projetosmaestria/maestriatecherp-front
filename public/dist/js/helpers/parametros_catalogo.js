@@ -56,7 +56,8 @@ function controle(nivel, c, valor, valores) {
     // "transacao": transações da empresa vindas da API em `opcoes` (0 = em branco); sem `opcoes`, campo numérico
     // "etiqueta_modelo": modelos de etiqueta de faturamento vindos da API em `opcoes` (0 = o modelo padrão)
     // "crm_vinculo": cadastro do CRM (status, estratégia, evento, fase) vindo da API em `opcoes` (0 = em branco)
-    const comLista = ["transacao", "etiqueta_modelo", "crm_vinculo"].includes(c.tipo) && c.opcoes;
+    // "tipo_recebimento": tipos de recebimento com a integração do PIX vindos da API em `opcoes` (0 = em branco)
+    const comLista = ["transacao", "etiqueta_modelo", "crm_vinculo", "tipo_recebimento"].includes(c.tipo) && c.opcoes;
     // "status_lista": vários status (códigos separados por vírgula; vazio = todos), opções vindas da API
     // "transacoes_ranque": várias transações "empresa-transação" (vazio = todas as de venda), opções vindas da API
     if (MULTIPLOS[c.tipo]) {
