@@ -9,6 +9,7 @@ import { abrirAnexos } from "./anexos_venda.js";
 import { abrirAtualizacaoValores } from "./atualizar_valores.js";
 import { laudoTecnico, itensVenda } from "./laudo_vendas.js";
 import { abrirLinkOnline, podeTerLink, enviarEmailVenda } from "./link_online_venda.js";
+import { abrirAssinatura, assinaturaAtiva, assinaturaLigada } from "../../../helpers/assinatura_eletronica.js";
 
 /*
  * Menu "Mais ações" de Vendas > Orçamentos, Ordens de serviço e Pedidos (linha da grid e rodapé da prévia).
@@ -101,6 +102,9 @@ function grupos(r, tela) {
             // Orçamento online para o cliente (orcamento/<código>, sem login): orçamento e pedido, não OS/contrato
             ...(tela !== "os" && podeTerLink(r) ? [["link-online", "fa-link", tela === "pedidos" ? "Link do pedido (ver online)" : "Link do orçamento (ver online)"]] : []),
             ["whatsapp", "fab fa-whatsapp", "Enviar por WhatsApp"],
+            // Assinatura eletrônica (ORCAMENTOS.pas popAssinaturaEletronica): orçamento e pedido, só com a XKEY Assinatura
+            // ou a D4Sign ligada em alguma empresa liberada (017.86; a API confere a empresa do registro)
+            ...(tela !== "os" && assinaturaLigada() && !["CA", "RE"].includes(r.situacao) ? [["assinatura", "fa-signature", "Assinatura eletrônica"]] : []),
         ]],
         // Planilha dos produtos e serviços do registro (botão Excel do desktop; 017.64 em orçamentos)
         ["Exportar", [
@@ -121,6 +125,9 @@ export function menuVenda(r, tela) {
     const extras = montarItens(grupos(r, tela), { atributo: "acao-venda", codigo: r.codigo });
     return `${situacao.length ? `<h6 class="dropdown-header">Situação</h6>${situacao.join("")}<div class="dropdown-divider"></div>` : ""}${extras}`;
 }
+
+// Consulta (uma vez por página) se a assinatura eletrônica está ligada: o item aparece nos menus montados depois dela
+assinaturaAtiva();
 
 /* ---------- ações ---------- */
 
@@ -468,6 +475,7 @@ export function ligarAcoesVenda({ tela, regras, registro, aoConcluir }) {
             case "baixar": baixar(codigo, aoConcluir, r); break;
             // Modelos de documentos do SAX Web (Parâmetros > Modelos de documentos); o do desktop continua ao lado
             case "imprimir-modelo": imprimirComModelo(codigo); break;
+            case "assinatura": abrirAssinatura({ codigo, aoConcluir }); break;
             case "imprimir": imprimirVenda(codigo); break;
             case "email": email(codigo, r); break;
             case "link-online": abrirLinkOnline(codigo, tela, aoConcluir); break;

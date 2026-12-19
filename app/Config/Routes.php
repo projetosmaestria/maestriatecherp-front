@@ -639,6 +639,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('sales_contracts/exportar/(:alpha)', 'Sales_contracts::exportar/$1');
         $routes->get('sales_contracts/pdf/(:num)', 'Sales_contracts::pdf/$1');
         $routes->post('sales_contracts/assinatura/(:num)', 'Sales_contracts::assinatura/$1');
+        // Orçamentos e pedidos: o mesmo envio (PDF pelo modelo de documento escolhido)
+        $routes->post('sales/assinatura/(:num)', 'Sales_contracts::assinatura/$1');
 
         $routes->get('boxes', 'Boxes::index');
         $routes->get('boxes/create', 'Boxes::create');
@@ -1235,6 +1237,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Integrações > ProJuris e Pendências de integração
         $routes->get('integracoes/projuris', 'Integracoes::projuris');
         $routes->get('integracoes/projuris/(:num)', 'Integracoes::projuris/$1');
+        $routes->get('integracoes/d4sign', 'Integracoes::d4sign');
+        $routes->get('integracoes/d4sign/(:num)', 'Integracoes::d4sign/$1');
         $routes->get('integracoes/pendencias', 'Integracoes::pendencias');
         $routes->get('integracoes/pendencias/exportar/(:alpha)', 'Integracoes::pendenciasExportar/$1');
         // Integrações > XKEYchat (configuração, cobrança automática e envios)

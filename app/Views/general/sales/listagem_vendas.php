@@ -91,6 +91,8 @@ $avisoExportar = has_permission($permPlanilha) || has_permission($permPdf) ? '' 
     <?php /* Imprimir e e-mail: permissão de impressão do desktop (FuncaoImprimirOrca), 019.08 em pedidos e 017.09 em orçamentos/OS */ ?>
     <?= bloqueio_permissao($pedidos ? '019.08' : '017.09', 'data-aviso-imprimir') ?>
     <?= bloqueio_permissao($pedidos ? '019.08' : '017.09', 'data-aviso-imprimir-modelo') ?>
+    <?php /* Assinatura eletrônica (Mais ações > Enviar ao cliente; só com a XKEY Assinatura ou a D4Sign ligada) */ ?>
+    <?= bloqueio_permissao('017.86', 'data-aviso-assinatura') ?>
     <?= bloqueio_permissao($pedidos ? '019.08' : '017.09', 'data-aviso-email') ?>
     <?= bloqueio_permissao($pedidos ? '019.08' : '017.09', 'data-aviso-link-online') ?>
     <?= bloqueio_permissao('019.37', 'data-aviso-vendedor') ?>
