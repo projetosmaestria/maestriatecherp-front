@@ -88,7 +88,9 @@ class Order_batch_print extends BaseController
     /**
      * Imprime os pedidos escolhidos (abre numa aba nova; POST para não limitar a quantidade de códigos na URL).
      * POST general/order_batch_print/imprimir: pedidos=1,2,3 & modelo=configuracao|completo|grades|simplificado &
-     * configuracao= & totais=S|N & valores=S|N & marcar=S|N
+     * configuracao= & totais=S|N & valores=S|N & marcar=S|N & avulso=S|N
+     * avulso=S: um registro só, pelo "Mais ações" de orçamentos, pedidos e OS (Relatório padrão, sem valores e 80 colunas
+     * do menu de contexto do desktop); muda só o título e o nome do arquivo.
      */
     public function imprimir()
     {
@@ -114,7 +116,8 @@ class Order_batch_print extends BaseController
         if ($resposta->getStatusCode() !== 200 || !isset($dados->pedidos)) {
             return $this->erro($resposta->getStatusCode(), $dados->message ?? 'Não foi possível montar a impressão agora.');
         }
-        $html = view('general/order_batch_print/relatorio', ['dados' => $dados, 'modelo' => $modelo, 'valores' => (bool) $dados->valores, 'emitido' => date('d/m/Y H:i')]);
+        $avulso = $p('avulso') === 'S' && count($pedidos) === 1;
+        $html = view('general/order_batch_print/relatorio', ['dados' => $dados, 'modelo' => $modelo, 'valores' => (bool) $dados->valores, 'emitido' => date('d/m/Y H:i'), 'avulso' => $avulso]);
         $opcoes = new Options();
         $opcoes->set('isRemoteEnabled', false);
         $opcoes->set('defaultFont', 'DejaVu Sans');
@@ -133,7 +136,7 @@ class Order_batch_print extends BaseController
         }
         $dompdf->render();
         return $this->response->setHeader('Content-Type', 'application/pdf')
-            ->setHeader('Content-Disposition', 'inline; filename="pedidos-lote-' . date('Ymd-Hi') . '.pdf"')
+            ->setHeader('Content-Disposition', 'inline; filename="' . ($avulso ? 'pedido-' . $pedidos[0] : 'pedidos-lote-' . date('Ymd-Hi')) . '.pdf"')
             ->setBody($dompdf->output());
     }
 

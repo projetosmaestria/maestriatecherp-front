@@ -43,3 +43,38 @@ export async function imprimirVenda(codigo) {
     $form.append($("<input>", { type: "hidden", name: "whatsapp_option", value: String(escolha.value.whatsapp) }));
     $form.trigger("submit").remove();
 }
+
+/*
+ * Relatórios fixos do menu de contexto do SAX desktop (ORCAMENTOS.pas), impressos para um registro só com os relatórios
+ * da Impressão de pedidos em lote (POST general/order_batch_print/imprimir com avulso=S, sem marcar como impresso):
+ *   completo      "Relatório Padrão" (sem modelo de documento padrão) e "Relatório sem valores" (valores=N)
+ *   simplificado  "Imprimir 80 colunas" (bobina de 80 mm)
+ * A permissão é a de imprimir (017.09 em aberto, 019.08 pedido), conferida no SAX Web e na API.
+ */
+export function imprimirRelatorio(codigo, { modelo = "completo", valores = true } = {}) {
+    const $form = $("<form>", { method: "post", action: `${base()}/general/order_batch_print/imprimir`, target: "_blank" }).appendTo("body");
+    const campos = { pedidos: codigo, modelo, valores: valores ? "S" : "N", totais: "S", marcar: "N", avulso: "S" };
+    Object.entries(campos).forEach(([nome, valor]) => $form.append($("<input>", { type: "hidden", name: nome, value: String(valor) })));
+    $form.trigger("submit").remove();
+}
+
+/**
+ * "Relatório Padrão" do desktop: com um modelo de documento padrão liberado ao usuário para o tipo do registro
+ * (Parâmetros > Modelos de documentos), abre o PDF desse modelo direto; sem ele, o relatório completo do registro.
+ */
+export async function relatorioPadrao(codigo) {
+    let padrao = null;
+    try {
+        const r = await api_get("/documento_modelo/disponiveis", { registro: codigo });
+        padrao = ((r && r.data) || []).find((m) => m.padrao) || null;
+    } catch (e) {
+        padrao = null;
+    }
+    if (padrao) {
+        const url = `${base()}/param/document_models/imprimir?registro=${encodeURIComponent(codigo)}&modelo=${encodeURIComponent(padrao.codigo)}`;
+        const aba = window.open(url, "_blank");
+        if (!aba) location.href = url;
+        return;
+    }
+    imprimirRelatorio(codigo, { modelo: "completo" });
+}
