@@ -3,8 +3,8 @@ import { api_requisicao, avisarErroApi } from "./api/requisicao.js";
 /*
  * Cotação de frete na Datafrete (API: POST /datafrete/cotar), comum às telas que cotam:
  *   - datafreteAtiva(): { ativa, empresas, valor_no_frete } (GET /datafrete/ativa, sem spinner; falha = desligada);
- *   - cotarFrete(corpo): chama a API e trata os avisos (empresa a escolher, campos a corrigir, sem opções);
- *     devolve o resultado da cotação ou null;
+ *   - cotarFrete(corpo, { url }): chama a API e trata os avisos (empresa a escolher, campos a corrigir, sem opções);
+ *     devolve o resultado da cotação ou null (url: outro endpoint de cotação, ex.: a dos volumes do pedido);
  *   - escolherOpcaoFrete(cotacao): modal com as opções em cartões; devolve a opção escolhida ou null.
  * A opção da transportadora sem vínculo (campo "Código no Datafrete" do fornecedor) aparece, mas não pode ser escolhida.
  */
@@ -47,12 +47,12 @@ async function escolherEmpresa(empresas) {
 }
 
 /** Cota o frete; corpo como o POST /datafrete/cotar. Devolve a cotação ou null (o aviso já foi mostrado). */
-async function cotarFrete(corpo) {
-    let resultado = await api_requisicao("POST", "/datafrete/cotar", corpo);
+async function cotarFrete(corpo, { url = "/datafrete/cotar" } = {}) {
+    let resultado = await api_requisicao("POST", url, corpo);
     if (!resultado.ok && resultado.status === 409 && resultado.dados && resultado.dados.codigo === "escolher_empresa") {
         const empresa = await escolherEmpresa(resultado.dados.empresas);
         if (!empresa) return null;
-        resultado = await api_requisicao("POST", "/datafrete/cotar", { ...corpo, empresa_escolhida: empresa });
+        resultado = await api_requisicao("POST", url, { ...corpo, empresa_escolhida: empresa });
     }
     if (resultado.ok) return resultado.dados;
     const d = resultado.dados || {};

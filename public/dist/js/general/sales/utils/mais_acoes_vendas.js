@@ -9,6 +9,12 @@ import { abrirAnexos } from "./anexos_venda.js";
 import { abrirAtualizacaoValores } from "./atualizar_valores.js";
 import { laudoTecnico, itensVenda } from "./laudo_vendas.js";
 import { abrirLinkOnline, podeTerLink, enviarEmailVenda } from "./link_online_venda.js";
+import { abrirCotacaoVolumes } from "./cotacao_volumes.js";
+import { datafreteAtiva } from "../../../helpers/datafrete.js";
+
+// "Cotação de frete (volumes)" só aparece com a Datafrete ligada em alguma empresa (campos de integração só com ela ativa)
+let datafreteLigada = false;
+datafreteAtiva().then((s) => { datafreteLigada = !!(s && s.ativa); });
 
 /*
  * Menu "Mais ações" de Vendas > Orçamentos, Ordens de serviço e Pedidos (linha da grid e rodapé da prévia).
@@ -79,6 +85,8 @@ function grupos(r, tela) {
     // "Atualizar custos e valores" (017.70): orçamento/OS em aberto
     if (!pedido && r.situacao === "EA" && String(r.tipo) !== "4") acoes.push(["atualizar-valores", "fa-sync-alt", "Atualizar custos e valores"]);
     if (pedido && ["AI", "AP", "FP"].includes(r.situacao)) acoes.push(["baixar", "fa-check-double", "Baixar pedido"]);
+    // Cotação DataFrete do desktop (433.111): volumes e cotação pela Datafrete ou manual
+    if (datafreteLigada) acoes.push(["cotacao-volumes", "fa-truck", "Cotação de frete (volumes)"]);
     return [
         ["Consultar", [
             // Janelas de itens do desktop: produtos em todas as telas; serviços na OS e no pedido
@@ -466,6 +474,7 @@ export function ligarAcoesVenda({ tela, regras, registro, aoConcluir }) {
             case "aprovacao-cliente": aprovacaoCliente(codigo, true, tela, r, aoConcluir); break;
             case "retirar-aprovacao-cliente": aprovacaoCliente(codigo, false, tela, r, aoConcluir); break;
             case "baixar": baixar(codigo, aoConcluir, r); break;
+            case "cotacao-volumes": abrirCotacaoVolumes(codigo, { aoGravar: () => aoConcluir() }); break;
             // Modelos de documentos do SAX Web (Parâmetros > Modelos de documentos); o do desktop continua ao lado
             case "imprimir-modelo": imprimirComModelo(codigo); break;
             case "imprimir": imprimirVenda(codigo); break;

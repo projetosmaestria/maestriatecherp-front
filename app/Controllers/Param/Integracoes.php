@@ -231,12 +231,13 @@ class Integracoes extends BaseController
     }
 
     /**
-     * Pendências dos módulos licenciados ('pendencias' no web/modulo.php de cada um).
+     * Pendências da Datafrete e dos módulos licenciados ('pendencias' no web/modulo.php de cada um).
      * @return array{nomes: string[], consultar: string[], reprocessar: string[], excluir: string[]}
      */
     private static function pendenciasDosModulos(): array
     {
-        $r = ['nomes' => [], 'consultar' => [], 'reprocessar' => [], 'excluir' => []];
+        // Datafrete: envio das notas pela API (as pendências também vêm do SAX desktop), com as permissões do desktop
+        $r = ['nomes' => ['Datafrete'], 'consultar' => ['433.47', '433.48'], 'reprocessar' => ['433.47'], 'excluir' => ['433.48']];
         foreach (modulos_recurso('pendencias') as $p) {
             $r['nomes'][] = (string) ($p['nome'] ?? $p['modulo']['rotulo'] ?? '');
             foreach (['consultar', 'reprocessar', 'excluir'] as $acao) {
@@ -257,7 +258,7 @@ class Integracoes extends BaseController
         if (!in_array($formato, ['csv', 'xlsx', 'pdf'], true)) {
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
         }
-        if (!self::algumaPermissao(['433.108', '433.112', '1014.01'])) {
+        if (!self::algumaPermissao(array_merge(['433.108', '433.112', '1014.01'], self::pendenciasDosModulos()['consultar']))) {
             return sem_permissao('433.108', 'modulos');
         }
         $filtros = [

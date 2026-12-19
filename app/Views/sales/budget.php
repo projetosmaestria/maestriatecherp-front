@@ -831,6 +831,7 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                                                 <input type="hidden" id="valor_frete_api" value="<?= $novo ? '' : esc((string) ($venda->valor_frete_api ?? '')) ?>">
                                                 <div id="grupo_cotar_frete" class="d-none flex-wrap align-items-center mb-3" style="gap:.5rem;margin-top:-.5rem">
                                                     <button type="button" id="btnCotarFrete" class="btn btn-outline-secondary btn-sm" data-livre-aprovado="1"><i class="fas fa-truck mr-1" aria-hidden="true"></i>Cotar frete</button>
+                                                    <?php if (!$novo): ?><button type="button" id="btnCotacaoVolumes" class="btn btn-outline-secondary btn-sm" data-livre-aprovado="1" title="Volumes do pedido (peso e medidas de cada caixa) e cotação pela Datafrete ou manual"><i class="fas fa-boxes mr-1" aria-hidden="true"></i>Cotação por volumes</button><?php endif; ?>
                                                     <small class="ajuda" id="cotacao_datafrete_info"></small>
                                                     <button type="button" id="btnRemoverCotacao" class="btn btn-link btn-sm p-0 d-none" data-livre-aprovado="1">Remover cotação</button>
                                                 </div>
