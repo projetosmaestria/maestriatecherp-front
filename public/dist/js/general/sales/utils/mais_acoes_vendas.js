@@ -2,7 +2,7 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { escapar, moeda, dataBr, base, itensMenu as montarItens, janela, consultar, falhou, cartao, tabela } from "../../../helpers/acoes_registro.js";
 import { abrirBusca } from "../../../helpers/modal_busca.js";
-import { imprimirVenda, imprimirRelatorio, relatorioPadrao } from "./imprimir_venda.js";
+import { imprimirVenda, imprimirRelatorio, relatorioPadrao, relatorioAmbiente } from "./imprimir_venda.js";
 import { imprimirComModelo } from "../../../helpers/documentos.js";
 import { abrirGeracaoEtiquetas } from "../../../helpers/etiquetas.js";
 import { abrirAnexos } from "./anexos_venda.js";
@@ -94,7 +94,7 @@ function grupos(r, tela) {
             ...(tela !== "os" ? [["comissao-marketplace", "fa-store", "Comissão marketplace"]] : []),
         ]],
         ["Ações", acoes],
-        // Impressões do menu de contexto do desktop: Relatório Padrão, Visualizar (HTML), sem valores e 80 colunas
+        // Impressões do menu de contexto do desktop: Relatório Padrão, Visualizar (HTML), sem valores, 80 colunas e Ambiente/Contato
         // (os fixos saem pelos relatórios da Impressão de pedidos em lote; permissão de imprimir, 017.09 / 019.08)
         ["Imprimir", [
             ["relatorio-padrao", "fa-file-pdf", "Relatório padrão (PDF)", { permissao: "imprimir" }],
@@ -102,6 +102,7 @@ function grupos(r, tela) {
             ["imprimir", "fa-print", "Imprimir pelo modelo do SAX desktop / WhatsApp"],
             ["relatorio-sem-valores", "fa-eye-slash", "Relatório sem valores (PDF)", { permissao: "imprimir" }],
             ["relatorio-80-colunas", "fa-receipt", "Bobina 80 colunas (PDF)", { permissao: "imprimir" }],
+            ["relatorio-ambiente", "fa-couch", "Por ambiente / contato (PDF)", { permissao: "imprimir" }],
         ]],
         ["Enviar ao cliente", [
             ["email","fa-envelope", "Enviar por e-mail"],
@@ -117,6 +118,7 @@ function grupos(r, tela) {
         // Etiquetas (Parâmetros > Configurações de etiquetas): do pedido e das caixas da separação
         ["Etiquetas", [
             ["etiquetas", "fa-tags", "Imprimir etiquetas"],
+            ["etiquetas-despacho", "fa-truck-loading", "Etiquetas de despacho"],
             ...(pedido ? [["etiquetas-caixas", "fa-box", "Etiquetas das caixas da separação"]] : []),
         ]],
     ];
@@ -479,10 +481,12 @@ export function ligarAcoesVenda({ tela, regras, registro, aoConcluir }) {
             case "relatorio-padrao": relatorioPadrao(codigo); break;
             case "relatorio-sem-valores": imprimirRelatorio(codigo, { modelo: "completo", valores: false }); break;
             case "relatorio-80-colunas": imprimirRelatorio(codigo, { modelo: "simplificado" }); break;
+            case "relatorio-ambiente": relatorioAmbiente(codigo); break;
             case "email": email(codigo, r); break;
             case "link-online": abrirLinkOnline(codigo, tela, aoConcluir); break;
             case "whatsapp": whatsapp(codigo, tela); break;
             case "etiquetas": abrirGeracaoEtiquetas({ origem: "PEDIDO", ids: [codigo] }); break;
+            case "etiquetas-despacho": abrirGeracaoEtiquetas({ origem: "PEDIDO", ids: [codigo], titulo: "Etiquetas de despacho", chaveSistema: "DESPACHO_ITEM_100X50" }); break;
             case "etiquetas-caixas": abrirGeracaoEtiquetas({ origem: "CAIXA", ids: [codigo], titulo: "Etiquetas das caixas da separação" }); break;
             default: break;
         }
