@@ -52,7 +52,7 @@
                         <select id="filtro_situacao" class="form-control">
                             <option value="">Todas</option>
                             <option value="IMPORTADO">Importados</option>
-                            <option value="COM_ERRO">Com pendência ou erro</option>
+                            <option value="COM_ERRO">Não importados (pendência ou erro)</option>
                             <option value="AGUARDANDO">Aguardando</option>
                             <option value="CANCELADO">Cancelados</option>
                             <option value="DESCARTADO">Descartados</option>

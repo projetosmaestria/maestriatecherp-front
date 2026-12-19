@@ -139,7 +139,7 @@ class Mercos extends BaseController
             }
             $registros = array_merge($registros, $p->data);
         }
-        $nomes = ['AGUARDANDO' => 'Aguardando', 'IMPORTADO' => 'Importado', 'COM_ERRO' => 'Com pendência ou erro', 'DESCARTADO' => 'Descartado', 'CANCELADO' => 'Cancelado'];
+        $nomes = ['AGUARDANDO' => 'Aguardando', 'IMPORTADO' => 'Importado', 'COM_ERRO' => 'Não importado', 'DESCARTADO' => 'Descartado', 'CANCELADO' => 'Cancelado'];
         $destinos = ['VENDA' => 'Pedido de venda', 'COMPRA' => 'Pedido de compra'];
         $partes = [];
         if (isset($filtros['situacao'])) {

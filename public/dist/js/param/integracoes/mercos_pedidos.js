@@ -98,14 +98,14 @@ function menuDoPedido(p) {
 const DESENHOS = {
     pedido_mercos: (p) => `<div class="grid-titulo grid-numero">${escapar(p.numero)}</div><div class="grid-subtitulo"><span class="badge ${SELO_MERCOS[p.status_mercos] || "badge-light"}">${escapar(p.status_mercos_nome || "")}</span></div>`,
     cliente_mercos: (p) => `<div class="grid-titulo">${escapar(p.cliente_nome)}</div>${p.cliente_documento ? `<div class="grid-subtitulo grid-numero">${escapar(p.cliente_documento)}</div>` : ""}`,
-    situacao_mercos: (p) => `<span class="badge ${SELO[p.situacao] || "badge-light"}">${escapar(p.situacao_nome)}</span>${p.pendencia ? `<div class="grid-subtitulo ${p.situacao === "COM_ERRO" ? "text-danger" : "text-warning"}" title="${escapar(p.pendencia)}">${escapar(String(p.pendencia).slice(0, 70))}${String(p.pendencia).length > 70 ? "…" : ""}</div>` : ""}${p.situacao === "COM_ERRO" && p.proxima_tentativa ? `<div class="grid-subtitulo">nova tentativa ${dataLocal(p.proxima_tentativa)}</div>` : ""}`,
+    situacao_mercos: (p) => `<span class="badge ${SELO[p.situacao] || "badge-light"}">${escapar(p.situacao_nome)}</span>${p.pendencia ? `<div class="grid-subtitulo ${p.situacao === "COM_ERRO" ? "text-danger" : "text-warning"}" title="${escapar(p.pendencia)}">${escapar(String(p.pendencia).slice(0, 45))}${String(p.pendencia).length > 45 ? "…" : ""}</div>` : ""}${p.situacao === "COM_ERRO" && p.proxima_tentativa ? `<div class="grid-subtitulo">nova tentativa ${dataLocal(p.proxima_tentativa)}</div>` : ""}`,
     pedido_sax_mercos: (p) => (urlSax(p)
         ? `<div class="d-flex align-items-center" style="gap:.35rem"><div><span class="grid-numero">${p.pedido_id || p.pedido_compra_id}</span> ${p.pedido_compra_id && !p.pedido_id ? '<span class="badge badge-info">Compra</span>' : ""}<span class="badge ${SELO_SAX[p.pedido_situacao] || "badge-light"}">${escapar(p.pedido_situacao_nome)}</span></div>
             <div class="btn-group ml-auto"><a href="${urlSax(p)}" class="btn btn-sm btn-light border">Ver</a>${menuDoPedido(p) ? botaoMaisAcoes(menuDoPedido(p)) : ""}</div></div>`
         : `<div class="d-flex align-items-center"><span class="grid-subtitulo">—</span>${menuDoPedido(p) ? `<div class="btn-group ml-auto">${botaoMaisAcoes(menuDoPedido(p))}</div>` : ""}</div>`),
     datahora: (p, c) => dataLocal(p[c.dado]) || '<span class="grid-subtitulo">—</span>',
 };
-const PRIORIDADE = { pedido_mercos: 1, pedido_sax: 2, situacao: 3, cliente: 4 };
+const PRIORIDADE = { pedido_mercos: 1, situacao: 2, cliente: 3, pedido_sax: 4, valor_total: 5, data_emissao: 6 };
 const DIREITA = new Set(["moeda", "quantidade", "numero"]);
 const celula = (c, p) => (DESENHOS[c.tipo] ? DESENHOS[c.tipo](p, c) : formatarValor(c, p[c.dado]));
 
