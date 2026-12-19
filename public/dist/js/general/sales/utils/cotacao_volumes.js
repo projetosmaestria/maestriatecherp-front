@@ -84,7 +84,7 @@ export async function abrirCotacaoVolumes(codigo, { aoGravar = null, versao = ""
         const c = nova.tipo === "MANUAL"
             ? { tipo: "MANUAL", valor: nova.valor, numero: nova.numero, observacao: nova.observacao, previsao: nova.previsao, transportadora: nova.transportadora_obj }
             : { tipo: "INTEGRACAO", valor: nova.opcao.valor, previsao: nova.opcao.previsao, transportadora: nova.opcao.transportadora, opcao: { id_cotacao: nova.id_cotacao, descricao: nova.opcao.descricao, transportador: nova.opcao.transportador } };
-        $n.html(`<div class="alert alert-success mb-0"><div class="small font-weight-bold mb-1">Nova cotação (será gravada ao clicar em Gravar)</div>${resumoCotacao(c)}</div>`);
+        $n.html(`<div class="border border-success rounded p-2" style="border-width:2px!important"><div class="small font-weight-bold text-success mb-1"><i class="fas fa-check-circle mr-1"></i>Nova cotação (será gravada ao clicar em Gravar)</div>${resumoCotacao(c)}</div>`);
     };
 
     $m.find(".modal-body").html(`
