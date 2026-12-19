@@ -17,6 +17,9 @@ import { configBuscaPlanoFinanceiro, textoPlanoFinanceiro } from "../../../helpe
  * pedidos do mesmo cliente numa nota (?pedidos= na prévia e `pedidos` no POST): itens agrupados por pedido, o que impede
  * juntar (cliente, empresa, transação), os vendedores de todos e, com formas de pagamento diferentes, a escolha da forma
  * da nota (as parcelas são refeitas por ela). Também usada pelo "Finalizar e faturar" do formulário do pedido.
+ * Previsão de viagem (chamado 51693, etapa 2): com previsão no pedido, um quadro mostra as viagens previstas e já
+ * faturadas por tipo de veículo e o tipo do veículo da placa do pedido; a API responde 409 `confirmar` (acima das viagens
+ * com a 031.11, FOB sem frete), que a janela pergunta e reenvia com `confirmacoes`, ou 409 `previsao_viagem` (sem a 031.11).
  */
 
 const num = (v) => Number(v) || 0;
@@ -123,6 +126,40 @@ function previaForma($m, d) {
     $m.find("#fp_parcelas_forma").html(`<div class="small text-muted">${f.parcelas} parcela(s): ${venc.map(escapar).join(", ")}.</div>`);
 }
 
+const MODALIDADE_TEXTO = { CIF: "CIF (frete junto com o produto)", FOB: "FOB (frete separado)", OUTRO: "Outro (CT-e)" };
+
+/** Quadro da previsão de viagem: viagens previstas × faturadas por tipo e o que acontece com esta nota. */
+function quadroPrevisao(d, estado) {
+    const lista = Array.isArray(d.previsao_viagem) ? d.previsao_viagem : [];
+    if (!lista.length) return "";
+    const podeAcima = !!(d.permissoes && d.permissoes.faturar_acima_previsao);
+    const blocos = lista.map((s) => {
+        const v = s.veiculo;
+        const linhas = s.viagens.map((x) => `<tr class="${v && v.tipo === x.tipo ? "font-weight-bold" : ""}"><td>${escapar(x.descricao)}</td><td class="text-right grid-numero">${qtdBr(x.previstas)}</td><td class="text-right grid-numero">${qtdBr(x.faturadas)}</td></tr>`).join("")
+            || '<tr><td colspan="3" class="text-muted">Nenhuma viagem prevista.</td></tr>';
+        const avisos = [];
+        if (s.sem_tipo) {
+            avisos.push(v && v.placa
+                ? `O veículo ${escapar(v.placa)} do pedido não tem tipo de veículo no cadastro: as viagens não são conferidas nesta nota.`
+                : "O pedido não tem a placa do veículo: as viagens não são conferidas nesta nota. Informe o veículo no pedido para conferir.");
+        } else if (s.acima) {
+            avisos.push(`Esta nota passa das viagens previstas para ${escapar(v.tipo_descricao || "o tipo do veículo")} (placa ${escapar(v.placa)}).
+                ${podeAcima ? "Você pode faturar mesmo assim: será pedida a confirmação e ela fica no histórico do pedido." : "Sem a permissão de faturar acima do previsto, a nota não será gravada."}`);
+        } else if (v) {
+            avisos.push(`Veículo ${escapar(v.placa)} (${escapar(v.tipo_descricao)}): ${qtdBr(s.faturadas)} de ${qtdBr(s.previstas)} viagem(ns) já faturada(s).`);
+        }
+        if (s.modalidade === "FOB" && !(num(s.valor_frete) > 0)) avisos.push("Frete FOB com o valor zerado no pedido: será pedida a confirmação.");
+        if (s.modalidade === "OUTRO") avisos.push("Frete do tipo Outro: depois de faturar, verifique o faturamento do CT-e.");
+        const classe = s.acima && !podeAcima ? "alert-danger" : (s.acima || s.sem_tipo ? "alert-warning" : "alert-info");
+        return `<div class="mb-3" data-previsao-pedido="${escapar(s.pedido)}">
+            <div class="small mb-1">${estado.varios ? `<b>Pedido ${escapar(s.pedido)}</b> · ` : ""}Frete ${escapar(MODALIDADE_TEXTO[s.modalidade] || s.modalidade)} · ${qtdBr(s.km)} km${s.modalidade === "FOB" ? ` · frete do pedido ${moeda(s.valor_frete)}` : ""}</div>
+            <div class="table-responsive"><table class="table table-sm grid-padrao mb-1"><thead><tr><th>Tipo de veículo</th><th class="text-right">Previstas</th><th class="text-right">Faturadas</th></tr></thead><tbody>${linhas}</tbody></table></div>
+            ${avisos.map((a) => `<div class="alert ${classe} py-2 mb-1 small">${a}</div>`).join("")}
+        </div>`;
+    }).join("");
+    return `<h6 class="mt-2"><i class="fas fa-truck mr-1"></i>Previsão de viagem</h6>${blocos}`;
+}
+
 function desenhar($m, estado, listaSetores) {
     const d = estado.dados;
     const tr = d.transacao;
@@ -194,6 +231,7 @@ function desenhar($m, estado, listaSetores) {
                 <input type="checkbox" class="custom-control-input" id="fp_atualizar_situacao" checked>
                 <label class="custom-control-label" for="fp_atualizar_situacao">Atualizar a situação do pedido (faturado em parte ou faturado)</label>
             </div>` : ""}
+            ${quadroPrevisao(d, estado)}
             <h6 class="mt-2">Itens a faturar</h6>
             ${linhas ? `<div class="table-responsive"><table class="table table-sm grid-padrao mb-1">
                 <thead><tr><th>Item</th><th class="text-right d-none d-md-table-cell">Pedido</th><th class="text-right d-none d-md-table-cell">Faturado</th><th class="text-right">Falta</th><th class="text-right">Faturar agora</th></tr></thead>
@@ -308,6 +346,7 @@ async function enviar($m, estado, aoConcluir, liberarCredito) {
         return;
     }
     if (liberarCredito) corpo.liberar_credito = true;
+    if (estado.confirmacoes && estado.confirmacoes.size) corpo.confirmacoes = [...estado.confirmacoes];
     estado.enviando = true;
     const $b = $m.find("#fp_faturar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Faturando…');
     const r = await api_requisicao("POST", `/pedidos_venda/${estado.codigo}/faturar`, corpo);
@@ -322,11 +361,44 @@ async function enviar($m, estado, aoConcluir, liberarCredito) {
     }
     const dados = r.dados || {};
     if (r.status === 409 && dados.codigo === "credito") return bloqueioCredito($m, estado, aoConcluir, dados);
+    if (r.status === 409 && dados.codigo === "confirmar") return confirmar($m, estado, aoConcluir, dados, liberarCredito);
+    if (r.status === 409 && dados.codigo === "previsao_viagem") return bloqueioPrevisao(dados);
     const erros = Array.isArray(dados.erros) ? dados.erros : [];
     if ((r.status === 422 || r.status === 409) && erros.length) {
         return Swal.fire({ icon: "warning", title: r.status === 409 ? "Não foi possível faturar" : "Corrija antes de faturar", html: `<ul class="text-left mb-0">${erros.map((e) => `<li>${escapar(e)}</li>`).join("")}</ul>` });
     }
     return avisarErroApi(r, estado.varios ? "Não foi possível faturar os pedidos" : "Não foi possível faturar o pedido");
+}
+
+/** Confirmações pedidas pela API (viagens acima do previsto com a 031.11, FOB sem frete): pergunta e reenvia. */
+async function confirmar($m, estado, aoConcluir, dados, liberarCredito) {
+    const lista = Array.isArray(dados.confirmacoes) ? dados.confirmacoes : [];
+    const resposta = await Swal.fire({
+        icon: "question",
+        title: lista.length === 1 ? escapar(lista[0].titulo || "Confirme o faturamento") : "Confirme o faturamento",
+        html: lista.length === 1 ? `<p class="text-left mb-0">${escapar(lista[0].mensagem)}</p>` : `<ul class="text-left mb-0">${lista.map((x) => `<li>${escapar(x.mensagem)}</li>`).join("")}</ul>`,
+        showCancelButton: true,
+        confirmButtonText: "Faturar mesmo assim",
+        cancelButtonText: "Voltar",
+        confirmButtonColor: "#d97706",
+        focusCancel: true,
+    });
+    if (!resposta.isConfirmed) return;
+    estado.confirmacoes = new Set([...(estado.confirmacoes || []), ...lista.map((x) => x.chave)]);
+    return enviar($m, estado, aoConcluir, liberarCredito);
+}
+
+/** Viagens acima do previsto sem a permissão: "Acesso Negado" com o caminho para liberar. */
+function bloqueioPrevisao(dados) {
+    const erros = Array.isArray(dados.erros) && dados.erros.length ? dados.erros : [dados.message];
+    const p = dados.permissao || {};
+    return Swal.fire({
+        icon: "warning",
+        title: "Acesso Negado",
+        html: `<ul class="text-left mb-0">${erros.map((e) => `<li>${escapar(e)}</li>`).join("")}</ul>
+            ${p.caminho ? `<p class="small text-left mt-3 mb-0"><b>Para faturar acima das viagens previstas, peça a um supervisor a permissão no caminho:</b><br>${p.caminho} &gt; Marcar ${escapar(p.nome || "")} (${escapar(p.codigo || "")})</p>` : ""}`,
+        confirmButtonText: "Entendi",
+    });
 }
 
 /** Venda bloqueada para o cliente: mostra os motivos; quem pode liberar (017.21 ou supervisor) libera e fatura. */
