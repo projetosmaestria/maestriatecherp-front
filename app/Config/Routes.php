@@ -1246,6 +1246,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('integracoes/magento2/pedidos', 'Magento2::pedidos');
         $routes->get('integracoes/magento2/pedidos/exportar/(:alpha)', 'Magento2::exportar/$1');
         $routes->get('integracoes/magento2/(:num)', 'Magento2::index/$1');
+        // Integrações > Demander (configuração por empresa e pedidos lidos do portal B2B)
+        $routes->get('integracoes/demander', 'Demander::index');
+        $routes->get('integracoes/demander/pedidos', 'Demander::pedidos');
+        $routes->get('integracoes/demander/pedidos/exportar/(:alpha)', 'Demander::exportar/$1');
+        $routes->get('integracoes/demander/(:num)', 'Demander::index/$1');
         // Integrações > Loja Integrada (configuração por empresa e pedidos lidos da loja)
         $routes->get('integracoes/lojaintegrada', 'LojaIntegrada::index');
         $routes->get('integracoes/lojaintegrada/pedidos', 'LojaIntegrada::pedidos');

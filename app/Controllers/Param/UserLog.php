@@ -315,6 +315,9 @@ class UserLog extends BaseController
         'integracao_magento2' => ['nome' => 'Integração Magento 2', 'tela' => 'param/integracoes/magento2/'],
         'integracao_magento2_pagamento' => ['nome' => 'Magento 2: métodos de pagamento', 'tela' => 'param/integracoes/magento2#'],
         'pedido_magento2' => ['nome' => 'Magento 2: pedidos da loja', 'tela' => 'param/integracoes/magento2/pedidos#'],
+        // Demander: configuração por empresa (registro = empresa) e pedidos lidos do portal
+        'integracao_demander' => ['nome' => 'Integração Demander', 'tela' => 'param/integracoes/demander/'],
+        'pedido_demander' => ['nome' => 'Demander: pedidos da Demander', 'tela' => 'param/integracoes/demander/pedidos#'],
         // Loja Integrada: configuração por empresa (registro = empresa), de-para das formas de pagamento e pedidos lidos da loja
         'integracao_lojaintegrada' => ['nome' => 'Integração Loja Integrada', 'tela' => 'param/integracoes/lojaintegrada/'],
         'integracao_lojaintegrada_pagamento' => ['nome' => 'Loja Integrada: formas de pagamento', 'tela' => 'param/integracoes/lojaintegrada#'],

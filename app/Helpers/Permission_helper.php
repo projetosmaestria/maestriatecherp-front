@@ -2057,6 +2057,7 @@ if (!function_exists('permissoes_grupos')) {
                     '68' => ['enviar os dados (produtos, estoque e preços) para a loja Magento 2', 'Sincronizar Dados Magento2'],
                     '69' => ['sincronizar e reprocessar os pedidos da loja Magento 2', 'Sincronizar Pedidos Magento2'],
                     '70' => ['descartar pendências da integração Magento 2', 'Excluir Pendências Magento2'],
+                    '94' => ['sincronizar, reprocessar e descartar os pedidos da Demander', 'Sincronizar Pedidos Demander'],
                     '74' => ['enviar os dados (estoque e preços) para a Xkey Marketplace', 'Sincronizar Dados Plug4Market'],
                     '75' => ['sincronizar os pedidos da Xkey Marketplace', 'Sincronizar Pedidos Plug4Market'],
                     '76' => ['excluir pendências da integração Xkey Marketplace', 'Excluir Pendências Plug4Market'],
