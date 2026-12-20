@@ -21,7 +21,7 @@ class MapaTelas
         2  => ['Compra e Estoque', 'fa-boxes', 'Orçamentos de compra, estoque, margens e lotes de montagem'],
         3  => ['Financeiro', 'fa-wallet', 'Recebimentos, pagamentos, conciliações, DRE e painéis'],
         4  => ['Contábil e Escrita', 'fa-calculator', 'Competências, lançamentos contábeis, livros e SPED'],
-        5  => ['Pedagogia', 'fa-graduation-cap', 'Cursos, pacotes e sub-pacotes'],
+        5  => ['Pedagogia', 'fa-graduation-cap', 'Cursos, pacotes, sub-pacotes e disciplinas'],
         6  => ['CRM e BI', 'fa-chart-pie', 'Painéis de vendas, clientes, estoque e financeiro'],
         7  => ['Gerenciamento de Projetos', 'fa-project-diagram', 'Projetos e acompanhamento das etapas'],
         8  => ['Imobiliária', 'fa-building', 'Imóveis, locatários, proprietários e tipos de administração'],

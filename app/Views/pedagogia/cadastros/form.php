@@ -19,7 +19,7 @@ $titulo = ['create' => $c['novo'], 'edit' => 'Editar ' . $c['singular'], 'view' 
             </div>
             <div class="custom-control custom-switch" title="Inativo: continua nos registros que já o usam, mas não é oferecido em novos vínculos">
                 <input type="checkbox" class="custom-control-input" id="ativo" name="ativo" checked <?= $bloqueio ?>>
-                <label class="custom-control-label" for="ativo"><?= esc($nomeTitulo) ?> ativo</label>
+                <label class="custom-control-label" for="ativo"><?= esc($nomeTitulo) ?> <?= $c['artigo'] === 'a' ? 'ativa' : 'ativo' ?></label>
             </div>
         </div>
     </div>

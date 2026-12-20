@@ -1,6 +1,6 @@
 /*
- * Pedagogia > Cursos (App\Controllers\Pedagogia\Cadastros): o que muda de um cadastro para outro na listagem
- * (index.js) e no formulário (form.js). API: controllers/pedagogia/cadastros (/curso, /pacote, /pacote_sub).
+ * Pedagogia > Cursos e Disciplinas (App\Controllers\Pedagogia\Cadastros): o que muda de um cadastro para outro na
+ * listagem (index.js) e no formulário (form.js). API: controllers/pedagogia/cadastros (/curso, /pacote, /pacote_sub, /disciplina).
  *
  *   api        recurso da API
  *   tela       chave dos filtros salvos e das colunas da grid (TELAS da API)
@@ -9,14 +9,15 @@
  *   campos     campos simples do formulário: id -> tipo (texto | sn | inteiro)
  *   opcoes     selects preenchidos por GET <api>/opcoes: id -> lista da resposta
  *   obrigatorios [[campo do foco, rótulo, (dados) => válido]]
- *   extras     listas e regras próprias do formulário (curso.js) { iniciar, coletar, preencher, validar }
- *   previa     painel lateral da listagem (curso.js) { carregar, desenhar }
+ *   extras     listas e regras próprias do formulário (curso.js, disciplina.js) { iniciar, coletar, preencher, validar, aoDuplicar? }
+ *   previa     painel lateral da listagem (curso.js, disciplina.js) { carregar, desenhar }
  *   maisAcoes(r)  grupos do menu "Mais ações" ([[título, [[ação, ícone, texto]]]]; ação = data-aviso-<ação> da .tela)
  *   acao(acao, r) o que cada item do menu faz
  */
 import { abrirTelaFiltrada, condicaoEm, janela, falhou, consultar, tabela, dataBr } from "../../helpers/acoes_registro.js";
 import { horasMinutos } from "../../helpers/buscas/disciplina.js";
 import { extrasCurso, carregarResumoCurso, desenharResumoCurso } from "./curso.js";
+import { extrasDisciplina, carregarResumoDisciplina, desenharResumoDisciplina } from "./disciplina.js";
 
 export function escapar(texto) {
     return String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -123,6 +124,27 @@ export const CADASTROS = {
             if (acao === "cursos") cursosCom("sub_pacote", r, `${String(r.nome_pacote || "").trim()} > ${String(r.descricao || "").trim()}`);
         },
     },
+    disciplinas: {
+        api: "/disciplina", tela: "pedagogia_disciplinas", singular: "disciplina", plural: "disciplinas", genero: "a", foco: "descricao",
+        subtitulo: (r) => [r.sigla, Number(r.qtd_aulas) ? qtd(r.qtd_aulas, "aula", "aulas") : "Sem aulas"].filter(Boolean).join(" · "),
+        prioridade: { descricao: 1, sigla: 3, carga_minutos: 4, codigo: 5, ativo: 5 },
+        campos: { descricao: "texto", sigla: "texto", valor_hora: "texto" },
+        padrao: { valor_hora: "" },
+        obrigatorios: [
+            ["#descricao", "Descrição", (d) => d.descricao],
+            ["#sigla", "Sigla (até 5 caracteres)", (d) => d.sigla && d.sigla.length <= 5],
+        ],
+        extras: extrasDisciplina,
+        previa: { carregar: carregarResumoDisciplina, desenhar: desenharResumoDisciplina },
+        maisAcoes: () => [
+            ["Consultar", [["cursos", "fa-graduation-cap", "Cursos com a disciplina"]]],
+            ["Cadastro", [["duplicar", "fa-clone", "Duplicar disciplina"]]],
+        ],
+        acao(acao, r) {
+            if (acao === "cursos") cursosCom("disciplina", r, `${String(r.descricao || "").trim()}${r.sigla ? ` (${String(r.sigla).trim()})` : ""}`);
+            else if (acao === "duplicar") location.href = `${base()}/pedagogia/cadastros/disciplinas/create?duplicar=${encodeURIComponent(r.codigo)}`;
+        },
+    },
 };
 
 // Desenho das colunas próprias dos cadastros na grid
@@ -130,11 +152,14 @@ export const DESENHOS = {
     titulo: (c, r, def) => {
         const sub = def.subtitulo(r);
         // Selo de inativo junto ao nome (a coluna Situação pode ficar recolhida em telas estreitas)
-        const selo = r.ativo === "N" ? ' <span class="badge badge-secondary align-middle">Inativo</span>' : "";
+        const selo = r.ativo === "N" ? ` <span class="badge badge-secondary align-middle">${def.genero === "a" ? "Inativa" : "Inativo"}</span>` : "";
         return `<div class="grid-titulo">${escapar(r[c.dado] || "—")}${selo}</div>${sub ? `<div class="grid-subtitulo">${escapar(sub)}</div>` : ""}`;
     },
     horas: (c, r) => (Number(r[c.dado]) ? `<span class="grid-numero">${horasMinutos(r[c.dado])}</span>` : '<span class="grid-subtitulo">—</span>'),
     formato: (c, r) => (r[c.dado] ? `<span class="badge ${r[c.dado] === "MODULAR" ? "badge-info" : "badge-light border"}">${escapar(FORMATOS[r[c.dado]] || r[c.dado])}</span>` : '<span class="grid-subtitulo">—</span>'),
     avaliacao: (c, r) => escapar(AVALIACOES[r[c.dado]] || ""),
-    situacao: (c, r) => (r[c.dado] === "N" ? '<span class="badge badge-secondary">Inativo</span>' : '<span class="badge badge-success">Ativo</span>'),
+    situacao: (c, r, def) => {
+        const a = def && def.genero === "a" ? "a" : "o";
+        return r[c.dado] === "N" ? `<span class="badge badge-secondary">Inativ${a}</span>` : `<span class="badge badge-success">Ativ${a}</span>`;
+    },
 };
