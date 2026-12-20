@@ -9,6 +9,7 @@ import { CarregaBancos, SalvarBancos } from "./banco.js";
 import { carregarDadosPagamento, ligarDadosPagamento, pendenciasDadosPagamento, gravarDadosPagamento } from "./dados_pagamento.js";
 import { CarregaIntegracao, SalvarIntegracao, TransportadoraMercosAdd, MarketplaceAdd } from "./integracoes.js";
 import { iniciarContatos, carregarContatos, pendenciasContatos, contatosParaGravar } from "./contatos.js";
+import { iniciarAnyMarketFornecedor, gravarAnyMarketFornecedor } from "./anymarket.js";
 import {
     ModalAtividades, ModalClientes, ModalTransportadoras, ModalRedeGrupos, ModalDeparts, ModalCentrosCusto, ModalProjetos,
     ModalProjetoAtividades, ModalFormaPgtoCA, ModalTipoPgtoCA, ModalBancos, ModalMarketplace, ModalFilial, ModalTipoPgtoInt,
@@ -413,6 +414,24 @@ async function salvar(modo) {
         return;
     }
 
+    // Vínculo da transportadora com a AnyMarket (só com a integração ligada e se mudou)
+    const anymarket = await gravarAnyMarketFornecedor(codigo);
+    if (!anymarket.ok) {
+        $botao.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
+        const texto = anymarket.mensagem; // a API manda o aviso já em HTML (caminho da permissão, códigos em uso)
+        await Swal.fire({
+            icon: "warning",
+            title: modo === "edit" ? "Fornecedor salvo, mas o vínculo com a AnyMarket não" : "Fornecedor cadastrado, mas o vínculo com a AnyMarket não",
+            html: `${texto}<p class="small text-muted mt-2 mb-0">Corrija na seção AnyMarket e salve de novo.</p>`,
+        });
+        $("#secao_anymarket").collapse("show");
+        if (modo !== "edit" && codigo) {
+            alterado = false;
+            location.href = `${urlBase()}/general/providers/edit/${encodeURIComponent(codigo)}`;
+        }
+        return;
+    }
+
     alterado = false;
     toastr["success"](modo === "edit" ? "Fornecedor atualizado." : "Fornecedor cadastrado.", "Sucesso");
     setTimeout(() => (location.href = urlBase() + "/general/providers"), 600);
@@ -565,6 +584,8 @@ export function iniciarFormulario(modo) {
                 e.returnValue = "";
             });
         }
+
+        iniciarAnyMarketFornecedor({ modo, codigo: modo === "create" ? null : $("#id").val(), alterou: () => (alterado = true) });
 
         if (modo === "create") {
             await carregarParametros();
