@@ -12,9 +12,10 @@ import { janela, escapar } from "./acoes_registro.js";
  * liberada ao usuário — GET /integracoes/ativas põe a classe "mercos-ativa" no <body>. Sem a permissão, os botões
  * continuam visíveis e o clique mostra o aviso.
  *
- * Colaboradores (Mais ações > Mercos): abrirVinculoColaboradorMercos(codigo, nome) — código do usuário na Mercos (um só,
- * único na base: o criador do pedido vira o vendedor) e o setor de estoque por tipo de pedido dos pedidos importados.
- * API: GET/PUT /mercos/colaborador/:id.
+ * Colaboradores (Mais ações > Mercos): abrirVinculoColaboradorMercos(codigo, nome) — por empresa com a integração
+ * (cada conta Mercos tem o seu número do usuário): código do usuário na Mercos (o criador do pedido vira o vendedor) e o
+ * setor de estoque por tipo de pedido dos pedidos importados. O que vem do desktop (vale com uma conta Mercos só na
+ * base) aparece com a etiqueta "do SAX desktop". API: GET/PUT /mercos/colaborador/:id.
  *
  * Uso: nos cadastros com "Mais ações", item ["mercos", "fa-handshake", "Mercos"] + marcarItemMercos(html) e
  * abrirVinculoMercos(tipo, codigo, descricao) no clique; nas listagens sem menu, botaoMercosGrid(tipo, codigo, descricao)
@@ -36,7 +37,7 @@ const AJUDA = {
 };
 const CAMINHO_1014 = "Cadastros &gt; Colaboradores &gt; Busque o Vendedor &gt; Coluna de Ações &gt; Permissões de Acesso &gt; Aba Venda e Faturamento &gt; Supervisor &gt; 1014 - Parâmetros das integrações";
 const CAMINHO_433 = "Cadastros &gt; Colaboradores &gt; Busque o Vendedor &gt; Coluna de Ações &gt; Permissões de Acesso &gt; Aba Venda e Faturamento &gt; Configurações &gt; 433 - Integrações SAX";
-const AVISO_ALTERAR = `Você não tem permissão para alterar o vínculo com a Mercos.<br><br><b>Solicite a um supervisor a liberação no caminho:</b><br><small>${CAMINHO_1014} &gt; Marcar Alterar (1014.03) — ou ${CAMINHO_433} &gt; Marcar Integrar Objetos MERCOS (433.11)</small>`;
+const AVISO_ALTERAR = `Você não tem permissão para alterar o vínculo com a Mercos.<br><br><b>Solicite a um supervisor a liberação no caminho:</b><br><small>${CAMINHO_1014} &gt; Marcar Alterar (1014.03) — ou ${CAMINHO_433} &gt; Marcar Sincronizar Dados Mercos (433.11)</small>`;
 
 let consulta = null;
 const segmentosPorEmpresa = new Map();
@@ -257,7 +258,7 @@ export async function abrirVinculoMercos(tipo, codigo, descricao = "") {
     $m.on("click", ".mc-salvar", async function () { if (!$(this).is("[data-sem-permissao]") && await salvar()) $m.modal("hide"); });
 }
 
-/** Colaboradores > Mais ações > Mercos: código do usuário na Mercos e setor de estoque por tipo de pedido. */
+/** Colaboradores > Mais ações > Mercos: por empresa, código do usuário na Mercos e setor de estoque por tipo de pedido. */
 export async function abrirVinculoColaboradorMercos(codigo, nome = "") {
     const $m = janela("Mercos", escapar(`Colaborador ${codigo}${nome ? ` · ${nome}` : ""}`), "modal-lg");
     const r = await api_requisicao("GET", `/mercos/colaborador/${encodeURIComponent(codigo)}`);
@@ -272,49 +273,66 @@ export async function abrirVinculoColaboradorMercos(codigo, nome = "") {
         return;
     }
     const opcoesTipo = (atual) => `<option value="">Escolha o tipo de pedido</option>${(d.tipos_pedido || []).map((t) => `<option value="${t.valor}" ${Number(atual) === t.valor ? "selected" : ""}>${escapar(t.texto)}</option>`).join("")}`;
-    const variasEmpresas = new Set((d.setores || []).map((s) => s.empresa)).size > 1;
-    const opcoesSetor = (atual) => `<option value="">Escolha o setor</option>${(d.setores || []).map((s) => `<option value="${s.valor}" ${Number(atual) === s.valor ? "selected" : ""}>${escapar(variasEmpresas ? `${s.texto} (empresa ${s.empresa})` : s.texto)}</option>`).join("")}`;
-    const linha = (s = {}) => `<div class="form-row align-items-end mc-setor-linha">
+    // Cada empresa só usa os seus setores; um setor herdado de outra empresa aparece marcado para ser trocado
+    const opcoesSetor = (atual, empresa) => `<option value="">Escolha o setor</option>${(d.setores || [])
+        .filter((s) => s.empresa === empresa || Number(atual) === s.valor)
+        .map((s) => `<option value="${s.valor}" ${Number(atual) === s.valor ? "selected" : ""}>${escapar(s.empresa === empresa ? s.texto : `${s.texto} (de outra empresa: troque)`)}</option>`).join("")}`;
+    const linha = (empresa, s = {}) => `<div class="form-row align-items-end mc-setor-linha">
         <div class="form-group col-12 col-md-6 mb-2"><label class="small mb-1">Tipo de pedido</label><select class="form-control mc-tipo">${opcoesTipo(s.tipo_pedido_id)}</select></div>
-        <div class="form-group col-10 col-md-5 mb-2"><label class="small mb-1">Setor de estoque</label><select class="form-control mc-setor">${opcoesSetor(s.setor_id)}</select></div>
+        <div class="form-group col-10 col-md-5 mb-2"><label class="small mb-1">Setor de estoque</label><select class="form-control mc-setor">${opcoesSetor(s.setor_id, empresa)}</select></div>
         <div class="form-group col-2 col-md-1 mb-2 text-right"><button type="button" class="btn btn-light border mc-setor-remover" aria-label="Remover a linha" title="Remover"><i class="fas fa-trash-alt"></i></button></div>
     </div>`;
-    $m.find(".modal-body").html(`
-        <div class="card mb-2"><div class="card-body p-3">
-            <div class="form-group mb-1">
-                <label for="mc_colab_codigo">Código do usuário na Mercos</label>
-                <input type="text" id="mc_colab_codigo" class="form-control" maxlength="10" inputmode="numeric" autocomplete="off" value="${escapar(d.mercos_id || "")}" placeholder="Id do usuário na Mercos" style="max-width:220px">
-                <p class="ajuda mb-0">O pedido feito por este usuário na Mercos entra no SAX com este colaborador como vendedor, quando o cliente não tem vendedor. Cada usuário da Mercos aponta para um só colaborador.</p>
+    const doDesktop = '<span class="badge badge-light border ml-1">do SAX desktop</span>';
+    const cartao = (e) => {
+        const id = e.empresa_id;
+        const situacao = e.integracao_ativa === "S"
+            ? `<span class="badge badge-success">Ligada${e.processado_por === "WEB" ? ", pelo SAX Web" : ", pelo SAX desktop"}</span>`
+            : '<span class="badge badge-secondary">Integração desligada</span>';
+        return `<div class="card mb-2 mc-colab-empresa" data-empresa="${id}"><div class="card-body p-3">
+            <div class="d-flex flex-wrap align-items-center mb-2" style="gap:.5rem"><div class="grid-titulo">${escapar(`${id} - ${e.empresa_nome || ""}`)}</div>${situacao}</div>
+            <div class="form-group mb-3">
+                <label for="mc_colab_codigo_${id}">Código do usuário na Mercos${e.mercos_origem === "desktop" ? doDesktop : ""}</label>
+                <input type="text" id="mc_colab_codigo_${id}" class="form-control mc-colab-codigo" maxlength="10" inputmode="numeric" autocomplete="off" value="${escapar(e.mercos_id || "")}" placeholder="Id do usuário na Mercos" style="max-width:220px">
             </div>
-        </div></div>
-        <div class="card mb-0"><div class="card-body p-3">
-            <div class="grid-titulo mb-1">Setor de estoque por tipo de pedido</div>
-            <p class="ajuda">Setor de onde sai o estoque dos pedidos deste colaborador importados da Mercos, por tipo de pedido. Sem linha para o tipo, vale o setor padrão da integração.</p>
-            <div class="mc-setores">${(d.setores_por_tipo || []).map(linha).join("")}</div>
+            <div class="small font-weight-bold mb-1">Setor de estoque por tipo de pedido${e.setores_origem === "desktop" ? doDesktop : ""}</div>
+            <div class="mc-setores">${(e.setores_por_tipo || []).map((s) => linha(id, s)).join("")}</div>
             <button type="button" class="btn btn-outline-secondary btn-sm mc-setor-incluir"><i class="fas fa-plus mr-1"></i>Incluir tipo de pedido</button>
-            ${d.setores_ocultos ? `<p class="ajuda mb-0 mt-2">${d.setores_ocultos} linha(s) com setor de empresa não liberada para você ficam como estão.</p>` : ""}
-        </div></div>`);
+        </div></div>`;
+    };
+    const temDesktop = (d.empresas || []).some((e) => e.mercos_origem === "desktop" || e.setores_origem === "desktop");
+    $m.find(".modal-body").html(`
+        <p class="ajuda">Em cada empresa: o número do usuário na Mercos (o pedido feito por ele entra no SAX com este colaborador como vendedor, quando o cliente não tem vendedor; cada usuário aponta para um só colaborador na empresa) e o setor de onde sai o estoque dos pedidos dele, por tipo de pedido. Sem linha para o tipo, vale o setor padrão da integração.${temDesktop ? " O que está marcado \"do SAX desktop\" foi gravado pelo desktop e vale enquanto a base usa uma conta Mercos só; ao salvar, passa a ser desta empresa." : ""}</p>
+        ${(d.empresas || []).map(cartao).join("")}`);
     $m.find(".modal-footer").append(`<button type="button" class="btn btn-primary mc-salvar" ${d.pode_alterar ? "" : `data-sem-permissao="${escapar(AVISO_ALTERAR)}"`}><i class="fas fa-save mr-1"></i>Salvar</button>`);
-    $m.on("click", ".mc-setor-incluir", () => { $m.find(".mc-setores").append(linha()); $m.find(".mc-setor-linha:last .mc-tipo").trigger("focus"); });
+    $m.on("click", ".mc-setor-incluir", function () {
+        const $e = $(this).closest(".mc-colab-empresa");
+        $e.find(".mc-setores").append(linha(Number($e.data("empresa"))));
+        $e.find(".mc-setor-linha:last .mc-tipo").trigger("focus");
+    });
     $m.on("click", ".mc-setor-remover", function () { $(this).closest(".mc-setor-linha").remove(); });
     $m.on("click", ".mc-salvar", async function () {
         if ($(this).is("[data-sem-permissao]")) return;
-        const mercos = $m.find("#mc_colab_codigo").val().trim();
-        const setores = $m.find(".mc-setor-linha").map(function () {
-            return { tipo_pedido_id: Number($(this).find(".mc-tipo").val()) || null, setor_id: Number($(this).find(".mc-setor").val()) || null };
-        }).get().filter((s) => s.tipo_pedido_id || s.setor_id);
         const problemas = [];
-        if (mercos && (!/^\d{1,10}$/.test(mercos) || !(Number(mercos) > 0))) problemas.push("O código na Mercos deve ser o número (id) do usuário na Mercos.");
-        const vistos = new Set();
-        setores.forEach((s, i) => {
-            if (!s.tipo_pedido_id) problemas.push(`Linha ${i + 1}: escolha o tipo de pedido.`);
-            else if (!s.setor_id) problemas.push(`Linha ${i + 1}: escolha o setor de estoque.`);
-            else if (vistos.has(s.tipo_pedido_id)) problemas.push(`Linha ${i + 1}: o tipo de pedido está repetido (um setor por tipo de pedido).`);
-            vistos.add(s.tipo_pedido_id);
-        });
+        const empresas = $m.find(".mc-colab-empresa").map(function () {
+            const $e = $(this);
+            const empresa = Number($e.data("empresa"));
+            const mercos = $e.find(".mc-colab-codigo").val().trim();
+            const setores = $e.find(".mc-setor-linha").map(function () {
+                return { tipo_pedido_id: Number($(this).find(".mc-tipo").val()) || null, setor_id: Number($(this).find(".mc-setor").val()) || null };
+            }).get().filter((s) => s.tipo_pedido_id || s.setor_id);
+            if (mercos && (!/^\d{1,10}$/.test(mercos) || !(Number(mercos) > 0))) problemas.push(`Empresa ${empresa}: o código na Mercos deve ser o número (id) do usuário na Mercos.`);
+            const vistos = new Set();
+            setores.forEach((s, i) => {
+                if (!s.tipo_pedido_id) problemas.push(`Empresa ${empresa}, linha ${i + 1}: escolha o tipo de pedido.`);
+                else if (!s.setor_id) problemas.push(`Empresa ${empresa}, linha ${i + 1}: escolha o setor de estoque.`);
+                else if (vistos.has(s.tipo_pedido_id)) problemas.push(`Empresa ${empresa}, linha ${i + 1}: o tipo de pedido está repetido (um setor por tipo de pedido).`);
+                vistos.add(s.tipo_pedido_id);
+            });
+            return { empresa_id: empresa, mercos_id: mercos, setores };
+        }).get();
         if (problemas.length) return Swal.fire({ icon: "warning", title: "Revise o vínculo", html: `<ul class="text-left mb-0">${problemas.map((x) => `<li>${escapar(x)}</li>`).join("")}</ul>` });
         const $b = $(this).prop("disabled", true);
-        const g = await api_requisicao("PUT", `/mercos/colaborador/${encodeURIComponent(codigo)}`, { mercos_id: mercos, setores });
+        const g = await api_requisicao("PUT", `/mercos/colaborador/${encodeURIComponent(codigo)}`, { empresas });
         $b.prop("disabled", false);
         if (!g.ok) {
             if (g.status === 422 && g.dados && Array.isArray(g.dados.erros)) {
