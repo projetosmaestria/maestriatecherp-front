@@ -41,7 +41,7 @@ function htmlPrevia(p) {
                     ? '<br><span class="small">Para faturar mesmo assim, quem tem a permissão 031.08 (Liberar venda) usa "Faturar os pendentes" e libera a venda.</span>' : "");
             return `${linhaPedido(x)}<br><span class="text-muted">${escapar(x.motivo)}</span>${liberar}`;
         }))}` : "",
-        receb ? `<p class="small text-muted text-left mb-2">Ordem de recebimentos: uma nota por título recebido, só com os serviços da parcela e no valor do título. O título fica ligado à nota (nenhum título novo é gerado).</p>` : "",
+        receb ? `<p class="small text-muted text-left mb-2">Ordem de recebimentos: uma nota por título recebido, com os produtos e os serviços da parcela e no valor do título. Os produtos entram sem movimentar o estoque (a nota do recebimento não consome o pedido). O título fica ligado à nota (nenhum título novo é gerado).</p>` : "",
         `<p class="small text-muted text-left mb-0">O valor é uma estimativa (os impostos são calculados na nota). O faturamento roda em segundo plano: pode fechar esta janela, o sino avisa quando terminar. ${receb ? "Título" : "Pedido"} que der erro fica pendente e a ordem continua em aberto para "Faturar os pendentes".</p>`,
     ];
     return blocos.join("");
