@@ -64,7 +64,7 @@
                 <div class="filtro-situacoes d-flex flex-wrap align-items-center mb-1" id="filtro_situacoes" aria-label="Situações das ordens"></div>
                 <div id="painel_filtro_avancado" class="filtro-avancado"></div>
                 <div id="etiquetas_filtro_avancado" class="fa-etiquetas d-none"></div>
-                <p class="ajuda mb-0 mt-1">A ordem junta os contratos, pedidos, O.S. ou recebimentos que vão virar notas. Aqui você monta, confere e imprime a ordem; o faturamento, o estorno e o cancelamento continuam no SAX desktop.</p>
+                <p class="ajuda mb-0 mt-1">A ordem junta os contratos, pedidos, O.S. ou recebimentos que vão virar notas. Aqui você monta, confere, imprime, fatura (uma nota por pedido, com prévia) e estorna a ordem; o cancelamento e a ordem de recebimentos continuam no SAX desktop.</p>
             </div>
             <div class="card-body pt-0">
                 <div id="grid-lista"></div>
