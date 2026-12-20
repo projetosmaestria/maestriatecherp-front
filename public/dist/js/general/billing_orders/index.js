@@ -84,7 +84,7 @@ $(async function () {
         const link = dados && $(dados[dados.length - 1]).find("a").attr("href");
         if (link) location.href = link;
     });
-    ligarAcoes({ registro: (c) => registros.get(String(c)), aoExcluir: () => tabela.ajax.reload(null, false) });
+    ligarAcoes({ registro: (c) => registros.get(String(c)), aoExcluir: () => tabela.ajax.reload(null, false), aoProcessar: () => tabela.ajax.reload(null, false) });
 
     let temporizador = null;
     $("#filtro_texto").on("input", () => { clearTimeout(temporizador); temporizador = setTimeout(recarregar, 350); });
