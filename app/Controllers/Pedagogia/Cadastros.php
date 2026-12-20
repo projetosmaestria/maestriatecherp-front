@@ -7,11 +7,11 @@ use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
- * Pedagogia > Cursos e Disciplinas: cursos, pacotes, sub-pacotes e disciplinas (menus Cursos e Disciplinas do SAX
- * desktop, u_menupedagogico). Uma tela de
+ * Pedagogia > Cursos, Disciplinas e Salas de Aula: cursos, pacotes, sub-pacotes, disciplinas e salas (menus Cursos,
+ * Disciplinas e Salas de Aula do SAX desktop, u_menupedagogico). Uma tela de
  * listagem e um formulário (create/edit/view) comuns, configurados por CADASTROS; os campos de cada formulário ficam
  * em app/Views/pedagogia/cadastros/campos/<cadastro>.php e o comportamento em public/dist/js/pedagogia/cadastros/.
- * API: controllers/pedagogia/cadastros (/curso, /pacote, /pacote_sub e /disciplina).
+ * API: controllers/pedagogia/cadastros (/curso, /pacote, /pacote_sub, /disciplina e /sala).
  *
  * "Novo cadastro de pacote/sub-pacote" do desktop é o botão Novo das listagens; "Lista de pacotes registrados" é o
  * relatório em PDF da exportação de Pacotes.
@@ -82,6 +82,20 @@ class Cadastros extends BaseController
                 ['Aulas', 'qtd_aulas', '8%', 'num'], ['Carga horária', 'carga_minutos', '12%', 'horas'], ['Cursos', 'qtd_cursos', '9%', 'num'],
                 ['Situação', 'ativo', '12%', 'situacao_f']],
             'remover' => 'Disciplinas usadas em cursos, contratos de aluno, pautas de chamada ou avaliações não podem ser removidas; nesse caso, inative o cadastro. As aulas e os conteúdos programáticos da disciplina são removidos junto.',
+        ],
+        'salas' => [
+            'titulo' => 'Salas de aula', 'singular' => 'sala', 'novo' => 'Nova sala', 'artigo' => 'a',
+            'subtitulo' => 'Salas de cada empresa, com a ocupação da semana pelas turmas',
+            'api' => 'sala', 'tela' => 'pedagogia_salas', 'tabela' => 'sala', 'item' => '1058', 'relatorios' => '05',
+            'busca' => 'Nome da sala, observações ou código', 'ordem' => 'descricao', 'ajuda' => 'saxweb-salas-de-aula',
+            'filtros' => [
+                'empresa' => ['Empresa', ['' => 'Todas'], 'empresas'],
+                'ativo' => ['Situação', ['S' => 'Ativas', 'N' => 'Inativas', '' => 'Todas']],
+            ],
+            'pdf_titulo' => 'Relação de salas de aula',
+            'pdf' => [['Cód.', 'codigo', '7%', 'num'], ['Sala', 'descricao', '30%'], ['Empresa', 'nome_empresa', '25%'], ['Turmas', 'qtd_turmas', '9%', 'num'],
+                ['Ocupação semanal', 'minutos_semana', '15%', 'horas'], ['Situação', 'ativo', '14%', 'situacao_f']],
+            'remover' => 'Salas usadas em horários de turma, de atividade extra classe ou em reposições de aula não podem ser removidas; nesse caso, inative o cadastro.',
         ],
     ];
 
@@ -257,7 +271,7 @@ class Cadastros extends BaseController
             if ($valor !== '' && isset($opcoes[$valor])) {
                 $partes[] = $f[0] . ': ' . $opcoes[$valor];
             } elseif ($campo === 'ativo' && $valor === '') {
-                $partes[] = 'Ativos e inativos';
+                $partes[] = $c['artigo'] === 'a' ? 'Ativas e inativas' : 'Ativos e inativos';
             }
         }
         if ($g('avancado') !== '') {

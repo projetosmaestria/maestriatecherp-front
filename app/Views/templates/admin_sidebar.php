@@ -2306,7 +2306,7 @@
 			<?php
 			// Menu do desktop (u_menupedagogico), na mesma ordem. Item com rota abre a tela do SAX Web; sem rota ainda só
 			// existe no desktop: aparece com a marca "desktop" e o clique avisa onde fica.
-			// "Novo pacote", "Novo sub-pacote" e "Novo cadastro de disciplina" do desktop são o botão Novo das listagens.
+			// "Novo pacote", "Novo sub-pacote", "Novo cadastro de disciplina" e "Novo cadastro de sala" do desktop são o botão Novo das listagens.
 			// Item: [título, ícone, rota, permissão, controller]
 			$menu_pedagogia = [
 				['Tela inicial', 'fa-home', [
@@ -2325,7 +2325,7 @@
 					['Aulas / conteúdos', 'fa-chalkboard'],
 				]],
 				['Salas de aula', 'fa-door-open', [
-					['Salas', 'fa-door-open'],
+					['Salas', 'fa-door-open', 'pedagogia/cadastros/salas', '1058.01', 'salas'],
 				]],
 				['Turmas', 'fa-users', [
 					['Turmas', 'fa-users'],
