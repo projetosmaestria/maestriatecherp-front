@@ -26,7 +26,8 @@ function colunaAcoes(r) {
 // Desenho das colunas próprias da tela (pelo tipo do catálogo de GET /grid_preferencia/especialidades); as demais usam formatarValor()
 const DESENHOS = {
     codigo: (r) => `<span class="grid-numero">${escapar(r.codigo)}</span>`,
-    especialidade: (r) => `<div class="grid-titulo">${escapar(r.descricao)}</div>`,
+    // Descrição em destaque com a especificação abaixo (no celular as duas continuam juntas)
+    especialidade: (r) => `<div class="grid-titulo">${escapar(r.descricao)}</div>${r.especificacao ? `<div class="grid-subtitulo">${escapar(r.especificacao)}</div>` : ""}`,
     contagem: (r, c) => quantidade(r[c.dado]),
 };
 const PRIORIDADE = { descricao: 1 };
