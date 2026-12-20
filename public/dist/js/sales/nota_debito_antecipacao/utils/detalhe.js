@@ -61,6 +61,8 @@ function desenhar(d) {
         linha("Empresa", ou(d.empresa_nome ? `${d.filial} - ${d.empresa_nome}` : d.filial)),
         linha("Recebido em", escapar(dataBr(d.data_recebimento))),
         linha("Valor", `<b>${moeda(d.valor)}</b>`),
+        Number(d.valor_dispensado) > 0 ? linha("Faturado em até 5 dias", moeda(d.valor_dispensado)) : "",
+        Number(d.valor_dispensado) > 0 ? linha("Valor da nota de débito", `<b>${moeda(d.valor_nota)}</b>`) : "",
         linha("Origem", Number(d.titulo) > 0 ? `<a href="${base()}/financial/receipts/view/${escapar(d.titulo)}">Baixa do título ${escapar(d.titulo)}</a>`
             : Number(d.credito) > 0 ? `<a href="${base()}/financial/client_credits/view/${escapar(d.credito)}">Crédito manual ${escapar(d.credito)}</a>` : "—"),
         d.situacao === "PENDENTE" ? linha("Emitir até", htmlPrazo(d)) : "",

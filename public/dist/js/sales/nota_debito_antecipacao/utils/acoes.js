@@ -92,7 +92,7 @@ export async function emitir(r) {
     const itens = (previa.itens || []).map((i) => `<tr><td>Produto ${escapar(i.produto)}</td><td class="text-right">${qtd(i.quantidade)}</td><td class="text-right">${moeda(i.valor)}</td><td>${escapar(i.cfop)}</td></tr>`).join("");
     const ok = await Swal.fire({
         icon: "question", title: "Emitir a nota de débito?", width: 640,
-        html: `<p class="mb-2">Antecipação de <b>${escapar(r.cliente_nome || d.dados.cliente_nome)}</b>, pedido <b>${escapar(r.pedido)}</b>, recebida em ${escapar(dataBr(r.data_recebimento))}: <b>${moeda(r.valor)}</b>.</p>
+        html: `<p class="mb-2">Antecipação de <b>${escapar(r.cliente_nome || d.dados.cliente_nome)}</b>, pedido <b>${escapar(r.pedido)}</b>, recebida em ${escapar(dataBr(r.data_recebimento))}: <b>${moeda(r.valor)}</b>.${Number(r.valor_dispensado) > 0 ? ` ${moeda(r.valor_dispensado)} já faturados em até 5 dias: a nota de débito sai com <b>${moeda(r.valor_nota)}</b>.` : ""}</p>
             ${itens ? `<div class="table-responsive"><table class="table table-sm text-left small mb-2"><thead><tr><th>Item</th><th class="text-right">Qtde.</th><th class="text-right">Valor</th><th>CFOP</th></tr></thead><tbody>${itens}</tbody></table></div>` : ""}
             <p class="small text-muted mb-0">A NF-e de nota de débito (finalidade débito) é gravada com os itens do pedido e o valor recebido rateado. Ela não movimenta estoque nem financeiro e não gera comissão. Depois de gravada, você pode transmitir.</p>`,
         showCancelButton: true, confirmButtonText: "Emitir", cancelButtonText: "Voltar", confirmButtonColor: "#375265",

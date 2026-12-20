@@ -46,6 +46,8 @@ const DESENHOS = {
 };
 const VALORES = {
     valor: (r) => `<span class="grid-numero">${moeda(r.valor)}</span>`,
+    valor_dispensado: (r) => `<span class="grid-numero">${moeda(r.valor_dispensado)}</span>`,
+    valor_nota: (r) => `<span class="grid-numero">${moeda(r.valor_nota)}</span>`,
     pedido: (r) => codigo(r.pedido), id: (r) => codigo(r.id), titulo: (r) => codigo(r.titulo),
     criado_em: (r) => escapar(dataBr(r.criado_em)),
 };
