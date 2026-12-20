@@ -14,6 +14,7 @@ function htmlConta(d) {
     if (d.origem_xml === "SEM_XML") return "";
     return [
         linha(`${d.tributo} destacada no XML`.replace("IBS destacada", "IBS destacado"), moeda(d.destacado)),
+        d.presumido ? linha("Crédito presumido", `+ ${moeda(d.presumido)}`) : "",
         d.sem_direito ? linha("Sem direito a crédito", `− ${moeda(d.sem_direito)}`) : "", d.estorno ? linha("Devoluções e notas de crédito", `− ${moeda(d.estorno)}`) : "",
         linha("<strong>Crédito esperado</strong>", `<strong>${moeda(d.esperado)}</strong>`),
         d.sem_direito_manual ? `<p class="small text-muted mb-0 mt-1">Marcado sem direito${d.sem_direito_por ? ` por ${escapar(d.sem_direito_por)}` : ""}${d.sem_direito_em ? ` em ${dataBr(d.sem_direito_em)}` : ""}: ${escapar(d.sem_direito_motivo)}</p>` : "",
