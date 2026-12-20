@@ -11,7 +11,7 @@
 // Campos de cada tela:
 //   rota    caminho depois do endereço base (ex.: 'general/providers')
 //   modulo  módulo que precisa estar selecionado na sessão: 1 Venda e Faturamento, 2 Compra e Estoque,
-//           3 Financeiro, 6 CRM e BI, 7 Projetos, 8 Imobiliária, 9 PPCP, 11 Parâmetros e Configurações
+//           3 Financeiro, 6 CRM e BI, 7 Projetos, 8 Imobiliária, 9 PPCP, 10 Editora, 11 Parâmetros e Configurações
 //   nome    nome da tela no menu (aparece no relatório)
 //
 // Marcações opcionais, só para o que NÃO SE APLICA à tela (sempre com o motivo, que aparece no relatório).
@@ -219,6 +219,7 @@ const ROTAS = [
 
   // ---- Módulo 8 · Imobiliária ----
   { rota: 'realty/activity_branches', modulo: 8, nome: 'Ramos de atividade' },
+  { rota: 'editora/specialties', modulo: 10, nome: 'Especialidades' },
   { rota: 'realty/administration_contracts', modulo: 8, nome: 'Lista de contratos de administração' },
   { rota: 'realty/administration_extras', modulo: 8, nome: 'Lançamentos extras do proprietário' },
   { rota: 'realty/administration_types', modulo: 8, nome: 'Tipos de administração' },

@@ -25,13 +25,13 @@ class MapaTelas
         7  => ['Gerenciamento de Projetos', 'fa-project-diagram', 'Projetos e acompanhamento das etapas'],
         8  => ['Imobiliária', 'fa-building', 'Imóveis, locatários, proprietários e tipos de administração'],
         9  => ['PPCP', 'fa-industry', 'Ordens de produção, apontamentos e roteiros'],
+        10 => ['Editora', 'fa-book', 'Especialidades, periódicos, edições e direitos autorais'],
         11 => ['Parâmetros e Configurações', 'fa-sliders-h', 'Colaboradores, empresas, parâmetros e integrações'],
     ];
 
     /** Módulos que ainda só existem no SAX desktop (aparecem na tela, sem link) */
     public const SO_DESKTOP = [
         5  => ['Pedagogia', 'fa-graduation-cap'],
-        10 => ['Editora', 'fa-book'],
     ];
 
     private static ?array $cache = null;

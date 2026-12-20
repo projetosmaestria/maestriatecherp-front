@@ -174,6 +174,7 @@ class UserLog extends BaseController
         'cad_serv' => ['nome' => 'Serviços', 'tela' => 'general/services/view/'],
         'box_tipoadmin' => ['nome' => 'Tipos de administração (Imobiliária)', 'tela' => 'realty/administration_types/view/'],
         'ramos' => ['nome' => 'Ramos de atividade (Imobiliária)', 'tela' => 'realty/activity_branches/view/'],
+        'especialidades' => ['nome' => 'Especialidades (Editora)', 'tela' => 'editora/specialties/view/'],
         'contabil_competencia' => ['nome' => 'Competências (Contábil)', 'tela' => 'accounting/competences/view/'],
         'contabil_publicidade' => ['nome' => 'Planejamento e realização em publicidade (por empresa)', 'tela' => 'accounting/advertising_fund?filial='],
         'contabil_lote' => ['nome' => 'Lotes de lançamentos (Contábil)', 'tela' => 'accounting/lots/view/'],
