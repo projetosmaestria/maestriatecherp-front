@@ -84,7 +84,7 @@ $(async function () {
     const atualizarBotaoRemover = () => {
         const qtd = tabela.column(0).checkboxes.selected().count();
         $("#btnAbrirRemover").prop("disabled", qtd === 0).html(
-            `<i class="fas fa-trash-alt mr-1"></i> Remover${qtd ? ` (${qtd})` : " selecionados"}`
+            `<i class="fas fa-trash-alt mr-1"></i> Remover${qtd ? ` (${qtd})` : " selecionadas"}`
         );
     };
 
