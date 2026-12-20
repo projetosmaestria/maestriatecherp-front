@@ -46,7 +46,7 @@ const SWITCHES = {
         ["importar_orcamentos", "Importar os orçamentos", ""],
         ["atualizar_orcamento", "Aprovar no SAX o orçamento que virou pedido na Mercos", ""],
         ["atualizar_cancelado", "Cancelar no SAX o pedido cancelado na Mercos", ""],
-        ["enviar_alteracao_pedido", "Enviar à Mercos as alterações do pedido feitas no SAX", ""],
+        ["enviar_alteracao_pedido", "Enviar à Mercos as alterações do pedido feitas no SAX", "Ligada, a alteração de um pedido vindo da Mercos (itens, quantidades, cliente, transportadora, condição de pagamento e observações) feita no SAX vai para a Mercos."],
         ["desconto_explicito", "Itens com o preço de tabela e o desconto à parte", "Desligada, o item entra com o preço já com desconto."],
         ["separar_automaticamente", "Pedido importado já separado", ""],
         ["vendedor_do_cliente", "Vendedor do pedido = vendedor do cliente", "Desligada, vale o vendedor que fez o pedido na Mercos."],
@@ -90,7 +90,7 @@ function estado(c) {
 function avisoTrava() {
     const web = $("input[name=mc_processado]:checked").val() === "WEB";
     $("#mc_aviso_trava").toggleClass("alert-info", !web).toggleClass("alert-warning", web).html(web
-        ? '<i class="fas fa-exclamation-triangle mr-1"></i><b>A integração desta empresa passa a ser feita pelo SAX Web:</b> ele importa os pedidos e envia à Mercos os cadastros (produtos, clientes, tabelas de preço...), o estoque, os preços, a situação dos pedidos, as notas e os títulos vencidos (fila de envio, no fim desta tela). O SAX desktop deixa de fazer isso para esta empresa e continua enviando só as fotos dos produtos, os preços promocionais e as alterações de pedidos: mantenha a integração automática do desktop ligada.'
+        ? '<i class="fas fa-exclamation-triangle mr-1"></i><b>A integração desta empresa passa a ser feita pelo SAX Web:</b> ele importa os pedidos e envia à Mercos os cadastros (produtos, clientes, tabelas de preço...), o estoque, os preços, a situação dos pedidos, as notas, os títulos vencidos, as fotos dos produtos, as promoções e as alterações dos pedidos (fila de envio, no fim desta tela). O SAX desktop deixa de fazer isso para esta empresa.'
         : '<i class="fas fa-info-circle mr-1"></i>O SAX desktop faz a integração desta empresa com a Mercos, com os parâmetros desta tela. Alterações salvas aqui valem na próxima rodada do desktop.');
 }
 
@@ -360,7 +360,7 @@ async function acaoFila(botao, metodo, rota, corpo, titulo) {
 const CARGAS = {
     auxiliares: ["cadastros auxiliares", "Tabelas de preço, grupos e subgrupos com \"Site\" e as transportadoras, condições e formas de pagamento, status e tipos de pedido marcados para a Mercos entram na fila."],
     clientes: ["clientes", "Os clientes marcados para a Mercos entram na fila, com as tabelas de preço e as condições de pagamento liberadas a eles. Envie antes os cadastros auxiliares."],
-    produtos: ["produtos", "Os produtos ativos com \"Site\" entram na fila (com o saldo e o preço). Envie antes os cadastros auxiliares (grupos e subgrupos) e, se a Mercos já tem produtos, busque os códigos deles primeiro."],
+    produtos: ["produtos", "Os produtos ativos com \"Site\" entram na fila (com o saldo e o preço), e as fotos deles (só as que ainda não foram). Envie antes os cadastros auxiliares (grupos e subgrupos) e, se a Mercos já tem produtos, busque os códigos deles primeiro."],
     estoques: ["estoques", "O saldo de todos os produtos ativos com \"Site\", nos setores da integração, entra na fila."],
     precos: ["preços", "O preço de todos os produtos ativos com \"Site\", nas tabelas de preço com \"Site\", entra na fila."],
 };
@@ -431,7 +431,7 @@ async function salvar() {
     if (d.processado_por === "WEB" && atual && atual.processado_por !== "WEB") {
         const c = await Swal.fire({
             icon: "warning", title: "Fazer a integração pelo SAX Web?", showCancelButton: true, confirmButtonText: "Sim, pelo SAX Web", cancelButtonText: "Voltar",
-            html: "A partir de agora o <b>SAX Web importa os pedidos e orçamentos</b> desta empresa (a cada 5 minutos ou pelo \"Sincronizar\" da tela Pedidos da Mercos) e <b>envia à Mercos</b> os cadastros (produtos, clientes, tabelas de preço, grupos, transportadoras, condições e formas de pagamento, status e tipos de pedido), o estoque, os preços, a situação dos pedidos, as notas e os títulos vencidos (fila de envio desta tela). O SAX desktop deixa de fazer isso para esta empresa, para nada ir duas vezes. <b>Fotos dos produtos, preços promocionais e alterações de pedidos continuam com o SAX desktop</b>: mantenha a integração automática do desktop ligada. Para começar, use as cargas iniciais no fim desta tela.",
+            html: "A partir de agora o <b>SAX Web importa os pedidos e orçamentos</b> desta empresa (a cada 5 minutos ou pelo \"Sincronizar\" da tela Pedidos da Mercos) e <b>envia à Mercos</b> os cadastros (produtos, clientes, tabelas de preço, grupos, transportadoras, condições e formas de pagamento, status e tipos de pedido), o estoque, os preços, a situação dos pedidos, as notas e os títulos vencidos (fila de envio desta tela). O SAX desktop deixa de fazer isso para esta empresa, para nada ir duas vezes. Também vão as fotos dos produtos, as promoções e as alterações dos pedidos. Para começar, use as cargas iniciais no fim desta tela.",
         });
         if (!c.isConfirmed) return;
     }

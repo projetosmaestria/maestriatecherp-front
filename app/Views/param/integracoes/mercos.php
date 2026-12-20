@@ -7,7 +7,7 @@
  * CompanyToken), quem processa, produtos, estoque, tabelas de preço, clientes e financeiro, pedidos e status por tipo de
  * pedido. As chaves S/N de cada bloco são desenhadas pelo JS (lista SWITCHES em mercos.js) dentro de [data-switches].
  * pedido; com "Quem processa" = SAX Web, a fila de envio à Mercos (#card_fila: reenviar 433.11, excluir 433.14, títulos
- * vencidos 433.15) e as cargas iniciais (#card_cargas, 433.11). Permissões: 1014 (.01 consultar, .03 alterar, .06 testar) ou 315. A API confere de novo.
+ * vencidos 433.15; inclui fotos, promoções e alterações de pedidos desde a etapa 5) e as cargas iniciais (#card_cargas, 433.11). Permissões: 1014 (.01 consultar, .03 alterar, .06 testar) ou 315. A API confere de novo.
  */
 ?>
 <div class="content-header">
@@ -301,7 +301,7 @@
                         </table>
                     </div>
                     <button type="button" class="btn btn-sm btn-light border mt-2 d-none" id="btn_fila_mais">Carregar mais</button>
-                    <p class="ajuda mb-0 mt-2">Cadastros (produtos, grupos, tabelas de preço, clientes, transportadoras, condições e formas de pagamento, status e tipos de pedido), estoque, preços, situação dos pedidos, notas fiscais e títulos vencidos vão à Mercos por esta fila, a cada 5 minutos. Com erro, o SAX tenta de novo sozinho depois de 5, 15, 60 e 240 minutos; depois de 5 tentativas a pendência espera você reenviar ou excluir. Fotos dos produtos, preços promocionais e alterações de pedidos ainda são enviados pelo SAX desktop. "Enviar títulos vencidos" põe na fila os títulos vencidos e em aberto dos clientes com código da Mercos e avisa a Mercos dos que foram pagos; o SAX faz isso sozinho uma vez por dia.</p>
+                    <p class="ajuda mb-0 mt-2">Cadastros (produtos, grupos, tabelas de preço, clientes, transportadoras, condições e formas de pagamento, status e tipos de pedido), fotos dos produtos, estoque, preços e promoções, situação e alterações dos pedidos, notas fiscais e títulos vencidos vão à Mercos por esta fila, a cada 5 minutos. Com erro, o SAX tenta de novo sozinho depois de 5, 15, 60 e 240 minutos; depois de 5 tentativas a pendência espera você reenviar ou excluir. Das fotos, só vão as novas ou trocadas (a foto apagada no SAX continua na Mercos: apague-a lá). A promoção da tabela com "Site" vai depois do preço do produto; desmarcada no SAX, ela é encerrada na Mercos. A alteração de um pedido vindo da Mercos, feita no SAX Web ou no aplicativo, vai com "Enviar à Mercos as alterações do pedido feitas no SAX" ligado. "Enviar títulos vencidos" põe na fila os títulos vencidos e em aberto dos clientes com código da Mercos e avisa a Mercos dos que foram pagos; o SAX faz isso sozinho uma vez por dia.</p>
                 </div>
             </div>
 
