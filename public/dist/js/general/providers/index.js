@@ -6,7 +6,7 @@ import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
 import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
 import { carregarResumo, desenharResumo } from "./utils/detalhe.js";
-import { ligarAcoesFornecedor } from "./utils/acoes.js";
+import { ligarAcoesFornecedor, definirChamadaCapital } from "./utils/acoes.js";
 
 const CHAVE_FILTROS = "fornecedores_filtros";
 const CHAVE_AVANCADO = "fornecedores_filtro_avancado";
@@ -107,7 +107,9 @@ $(async function () {
             .then((r) => (r && r.total !== undefined ? Number(r.total) : null)),
         aoAplicar: recarregar,
     });
-    const [, colunasGrid] = await Promise.all([filtroAvancado.restaurar(lerAvancadoSalvo()), carregarColunasGrid("fornecedores")]);
+    // Opções que dependem da base: com o módulo Shopping, o agrupamento na chamada de capital entra no "Mais ações"
+    const opcoesBase = api_requisicao("GET", "/fornecedor/parametros").then((r) => definirChamadaCapital(r.ok && r.dados && r.dados.chamada_capital));
+    const [, colunasGrid] = await Promise.all([filtroAvancado.restaurar(lerAvancadoSalvo()), carregarColunasGrid("fornecedores"), opcoesBase]);
 
     const atualizarBotaoRemover = () => {
         const qtd = tabela.column(0).checkboxes.selected().count();
@@ -152,6 +154,12 @@ $(async function () {
     });
 
     $("#datatable-list-providers").on("change", "#datatable-fornecedor input[type=checkbox]", () => setTimeout(atualizarBotaoRemover));
+
+    // Ação do "Mais ações" que alterou o fornecedor (ex.: chamada de capital): atualiza a grid e a prévia aberta
+    $(document).on("fornecedor:atualizado", (e, codigo) => {
+        tabela.ajax.reload(null, false);
+        if (painel.atual() === String(codigo)) painel.abrir(codigo);
+    });
 
     $("#btnRemover").on("click", async () => {
         const ids = tabela.column(0).checkboxes.selected().toArray().join(",");
@@ -215,13 +223,36 @@ $(async function () {
         tabela.ajax.reload(null, false);
     });
 
+    // Relatório em PDF (botão Imprimir do desktop): ordem e agrupar por cidade; os filtros são os da tela
+    const opcoesRelatorio = async () => {
+        const r = await Swal.fire({
+            title: "Relatório de fornecedores",
+            html: `<div class="text-left">
+                <p class="small text-muted">Sai com os fornecedores dos filtros aplicados na tela.</p>
+                <div class="form-group"><label for="rel_ordem">Ordem</label>
+                    <select id="rel_ordem" class="form-control">
+                        <option value="grid">Como na grid</option>
+                        <option value="nome">Alfabética</option>
+                        <option value="codigo">Por código</option>
+                    </select></div>
+                <div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input" id="rel_agrupar_cidade">
+                    <label class="custom-control-label" for="rel_agrupar_cidade">Agrupar por cidade</label></div>
+            </div>`,
+            showCancelButton: true, confirmButtonText: "Gerar PDF", cancelButtonText: "Cancelar",
+            preConfirm: () => ({ ordem_relatorio: $("#rel_ordem").val(), agrupar_cidade: $("#rel_agrupar_cidade").is(":checked") ? "1" : "0" }),
+        });
+        return r.isConfirmed ? r.value : null;
+    };
+
     // Exporta todos os fornecedores com os filtros e a ordem atuais da grid
-    $(".btn-exportar").on("click", function (e) {
+    $(".btn-exportar").on("click", async function (e) {
         e.preventDefault();
         const formato = $(this).data("formato");
+        const relatorio = formato === "pdf" ? await opcoesRelatorio() : {};
+        if (!relatorio) return;
         const [coluna, direcao] = tabela.order()[0] || [1, "desc"];
         const filtros = lerFiltros();
-        const extras = { colunas: colunasGrid.atuais.join(",") };
+        const extras = { colunas: colunasGrid.atuais.join(","), ...relatorio };
         // Planilha e CSV saem com as colunas e a ordem da grid do usuário; o PDF mantém o layout do relatório
         if (filtros.avancado) extras.avancado_texto = filtroAvancado.descricao();
         const params = new URLSearchParams({ ...filtros, ...extras, ordem: ordenacao[coluna] || "nome_exibicao", direcao });
