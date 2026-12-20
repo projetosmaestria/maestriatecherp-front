@@ -120,7 +120,9 @@ async function carregar() {
     desenharItens(ordem);
     desenharFaturamentos(ordem);
     $("#menu_ordem").html(menuAcoes(ordem));
-    $("#btn_alterar").toggleClass("d-none", !ordem.permite.alterar);
+    // "Faturar" é o botão principal; sem ele, "Alterar" passa a ser o principal
+    $("#btn_alterar").toggleClass("d-none", !ordem.permite.alterar)
+        .toggleClass("btn-primary", !ordem.permite.faturar).toggleClass("btn-outline-primary", !!ordem.permite.faturar);
     $("#btn_faturar").toggleClass("d-none", !ordem.permite.faturar).find("span").text(ordem.faturamentos.length ? "Faturar os pendentes" : "Faturar");
     return true;
 }
