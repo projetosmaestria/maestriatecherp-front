@@ -19,7 +19,9 @@ const listas = { status: [], tipos: [], setores: [], tabelas: [], centros: [], e
 const SWITCHES = ["importar_orcamentos", "importar_pedidos", "orcamento_para_pedido", "pedido_para_cancelado", "separar_automaticamente",
     "transportadora_do_cliente", "automatica_desktop", "aviso_faturamento"];
 const SELECTS = ["status_pedido_id", "setor_estoque_id", "centro_custo_id", "tabela_preco_padrao_id", "tipo_pedido_padrao_id"];
-const FATURAR = { FATURAR: "Faturar", FATURAR_TRANSMITIR: "Faturar e transmitir", FATURAR_RECEBER: "Faturar e receber" };
+// "Faturar e receber" (gravado pelo desktop) não é tratado na Demander: aparece só na linha que já o tem, e vale como "Faturar"
+const FATURAR = { FATURAR: "Faturar", FATURAR_TRANSMITIR: "Faturar e transmitir (NF-e/NFC-e)" };
+const FATURAR_RECEBER = "Faturar e receber (vale como Faturar)";
 let logOffset = 0;
 
 const escapar = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -105,7 +107,7 @@ function linhaFaturamento(f = {}) {
     const transacoes = listas.transacoes.filter((t) => !f.empresa_id || Number(t.filial) === Number(f.empresa_id));
     return `<tr>
         <td>${select("f-empresa", "Empresa", listas.empresas, (x) => `${x.codigo} - ${x.nome}`, f.empresa_id)}</td>
-        <td><select class="form-control form-control-sm f-faturar" aria-label="Ação">${Object.entries(FATURAR).map(([v, t]) => `<option value="${v}" ${(f.faturar || "FATURAR") === v ? "selected" : ""}>${t}</option>`).join("")}</select></td>
+        <td><select class="form-control form-control-sm f-faturar" aria-label="Ação">${Object.entries(f.faturar === "FATURAR_RECEBER" ? { ...FATURAR, FATURAR_RECEBER } : FATURAR).map(([v, t]) => `<option value="${v}" ${(f.faturar || "FATURAR") === v ? "selected" : ""}>${t}</option>`).join("")}</select></td>
         <td>${select("f-transacao", "Transação", transacoes, (x) => `${x.codigo} - ${x.nome}`, f.transacao_id)}</td>
         <td>${select("f-serie", "Série", listas.series, (x) => `${x.codigo} - ${x.nome}${x.filial ? ` (empresa ${x.filial})` : ""}`, f.serie_id)}</td>
         <td>${select("f-plano", "Plano financeiro", listas.planos, (x) => `${x.codigo} - ${x.nome}`, f.plano_financeiro_id, "Nenhum")}</td>

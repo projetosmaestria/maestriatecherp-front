@@ -105,6 +105,7 @@ class Demander extends BaseController
             'busca' => $g('busca'),
             'situacao' => preg_match('/^[A-Z_,]{1,80}$/', $g('situacao')) ? $g('situacao') : '',
             'com_pendencia' => $g('com_pendencia') === '1' ? '1' : '',
+            'faturamento' => preg_match('/^[A-Z_,]{1,80}$/', $g('faturamento')) ? $g('faturamento') : '',
             'empresa' => ctype_digit($g('empresa')) ? $g('empresa') : '',
             'data_inicial' => preg_match('/^\d{4}-\d{2}-\d{2}$/', $g('data_inicial')) ? $g('data_inicial') : '',
             'data_final' => preg_match('/^\d{4}-\d{2}-\d{2}$/', $g('data_final')) ? $g('data_final') : '',
@@ -138,6 +139,11 @@ class Demander extends BaseController
             $partes[] = 'Situação: ' . implode(', ', array_map(fn($s) => $nomes[$s] ?? $s, explode(',', $filtros['situacao'])));
         }
         if (isset($filtros['com_pendencia'])) { $partes[] = 'Só com pendência'; }
+        if (isset($filtros['faturamento'])) {
+            $fat = ['NAO_FATURADO' => 'Não faturado pela integração', 'FATURADO' => 'Faturado', 'TRANSMITIDO' => 'Transmitido', 'TRANSMISSAO_PENDENTE' => 'Transmissão pendente',
+                'ERRO_FATURAMENTO' => 'Erro no faturamento', 'ERRO_TRANSMISSAO' => 'Erro na transmissão'];
+            $partes[] = 'Faturamento: ' . implode(', ', array_map(fn($s) => $fat[$s] ?? $s, explode(',', $filtros['faturamento'])));
+        }
         if (isset($filtros['empresa'])) { $partes[] = 'Empresa: ' . $filtros['empresa']; }
         if (isset($filtros['data_inicial']) || isset($filtros['data_final'])) {
             $partes[] = 'Período: ' . (isset($filtros['data_inicial']) ? date('d/m/Y', strtotime($filtros['data_inicial'])) : '…') . ' a ' . (isset($filtros['data_final']) ? date('d/m/Y', strtotime($filtros['data_final'])) : '…');
@@ -148,17 +154,19 @@ class Demander extends BaseController
         // A Demander manda as datas no horário de Brasília (sem conversão de fuso)
         $data = fn($v) => $v ? date('d/m/Y H:i', strtotime($v)) : '';
         $sax = fn($p) => $p->pedido_id ? ($p->pedido_id . ' · ' . $p->pedido_situacao_nome) : '';
+        $nota = fn($p) => !empty($p->nota_id) ? (($p->nota_serie ?? '') !== '' ? $p->nota_serie . '-' : '') . ($p->nota_numero ?: $p->nota_id) : '';
+        $fatura = fn($p) => !empty($p->faturamento) ? $p->faturamento_nome . ($nota($p) !== '' ? ' · nota ' . $nota($p) : '') : '';
         $exportacao = new \App\Libraries\Exportacao($curl);
         $arquivo = 'pedidos-demander-' . date('Ymd-Hi');
         if ($formato === 'pdf') {
             $cols = [
-                ['titulo' => 'Data', 'largura' => '11%'], ['titulo' => 'Pedido', 'largura' => '8%'], ['titulo' => 'Cliente', 'largura' => '20%'],
-                ['titulo' => 'Vendedor', 'largura' => '12%'], ['titulo' => 'Total', 'largura' => '9%', 'classe' => 'num'], ['titulo' => 'Situação', 'largura' => '9%'],
-                ['titulo' => 'No SAX', 'largura' => '11%'], ['titulo' => 'Pendência', 'largura' => '20%'],
+                ['titulo' => 'Data', 'largura' => '10%'], ['titulo' => 'Pedido', 'largura' => '7%'], ['titulo' => 'Cliente', 'largura' => '18%'],
+                ['titulo' => 'Vendedor', 'largura' => '10%'], ['titulo' => 'Total', 'largura' => '8%', 'classe' => 'num'], ['titulo' => 'Situação', 'largura' => '8%'],
+                ['titulo' => 'No SAX', 'largura' => '10%'], ['titulo' => 'Faturamento', 'largura' => '12%'], ['titulo' => 'Pendência', 'largura' => '17%'],
             ];
             $linhas = array_map(fn($p) => [
                 $data($p->data_pedido), $p->numero, $p->cliente_nome . ($p->cliente_documento ? ' · ' . $p->cliente_documento : ''), $p->vendedor_nome,
-                number_format((float) $p->valor_total, 2, ',', '.'), $p->situacao_nome, $sax($p) ?: '—', $p->pendencia ?: '—',
+                number_format((float) $p->valor_total, 2, ',', '.'), $p->situacao_nome, $sax($p) ?: '—', $fatura($p) ?: '—', $p->pendencia ?: '—',
             ], $registros);
             return $exportacao->pdf($arquivo, 'Pedidos da Demander', $cols, $linhas, $descricao, 'landscape');
         }
@@ -169,15 +177,18 @@ class Demander extends BaseController
                 'situacao_demander' => fn($c) => [['Situação', fn($p) => (string) $p->situacao_nome, false], ['Pendência', fn($p) => (string) $p->pendencia, false]],
                 'pedido_sax' => fn($c) => [['Pedido no SAX', fn($p) => $p->pedido_id ? (int) $p->pedido_id : '', false], ['Situação no SAX', fn($p) => (string) $p->pedido_situacao_nome, false]],
                 'datahora' => fn($c) => [[$c->rotulo, fn($p) => $data($p->{$c->dado} ?? ''), false]],
+                'faturamento_demander' => fn($c) => [['Faturamento', fn($p) => (string) ($p->faturamento_nome ?? ''), false], ['Nota fiscal', fn($p) => $nota($p), true],
+                    ['Mensagem do faturamento', fn($p) => (string) ($p->faturamento_mensagem ?? ''), false]],
             ]);
             if ($linhasGrid) {
                 return $formato === 'csv' ? $exportacao->csv($arquivo, $linhasGrid) : $exportacao->xlsx($arquivo, 'Pedidos da Demander', $linhasGrid, $descricao, $colunasTexto);
             }
         }
-        $linhas = [['Data', 'Pedido da Demander', 'Status na Demander', 'Cliente', 'CPF/CNPJ', 'Vendedor', 'Total', 'Situação', 'Pendência', 'Tentativas', 'Pedido no SAX', 'Situação no SAX', 'Empresa']];
+        $linhas = [['Data', 'Pedido da Demander', 'Status na Demander', 'Cliente', 'CPF/CNPJ', 'Vendedor', 'Total', 'Situação', 'Pendência', 'Tentativas', 'Pedido no SAX', 'Situação no SAX', 'Faturamento', 'Nota fiscal', 'Faturado em', 'Mensagem do faturamento', 'Empresa']];
         foreach ($registros as $p) {
             $linhas[] = [$data($p->data_pedido), $p->numero, $p->status_demander, $p->cliente_nome, $p->cliente_documento, $p->vendedor_nome, (float) $p->valor_total,
-                $p->situacao_nome, $p->pendencia, $p->tentativas, $p->pedido_id, $p->pedido_situacao_nome, $p->empresa];
+                $p->situacao_nome, $p->pendencia, $p->tentativas, $p->pedido_id, $p->pedido_situacao_nome,
+                $p->faturamento_nome ?? '', $nota($p), $data($p->data_faturamento ?? ''), $p->faturamento_mensagem ?? '', $p->empresa];
         }
         return $formato === 'csv' ? $exportacao->csv($arquivo, $linhas) : $exportacao->xlsx($arquivo, 'Pedidos da Demander', $linhas, $descricao);
     }

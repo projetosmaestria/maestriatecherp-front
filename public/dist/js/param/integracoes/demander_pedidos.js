@@ -11,7 +11,8 @@ import { itensMenu, botaoMaisAcoes, rodapePrevia, moeda } from "../../helpers/ac
  * Integrações > Demander > Pedidos importados (molde: Pedidos da Loja Integrada). Grid com seleção múltipla; "Reprocessar" e
  * "Descartar" (433.94) agem nos selecionados (tudo ou nada na API). Clique na linha abre a prévia (itens, totais, cliente,
  * pagamento e pendências, lidos do arquivo guardado); duplo clique ou Enter abre o pedido no SAX. Mais ações: abrir no SAX,
- * reprocessar, descartar. Filtros na tela e filtro avançado no sessionStorage; colunas do usuário
+ * reprocessar, descartar e, do faturamento automático (etapa 3), abrir a nota, "Faturar agora" (019.16) e "Transmitir
+ * agora" (033.20). Filtros na tela e filtro avançado no sessionStorage; colunas do usuário
  * (GET /grid_preferencia/demander_pedidos); exportação XLSX/CSV (colunas da grid) e PDF no servidor.
  */
 
@@ -30,13 +31,14 @@ const escapar = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;
 const base = () => window.base_url || "";
 const dataLocal = (v) => (v ? `${String(v).slice(8, 10)}/${String(v).slice(5, 7)}/${String(v).slice(0, 4)} ${String(v).slice(11, 16)}` : "");
 const SELO = { IMPORTADO: "badge-success", COM_ERRO: "badge-danger", AGUARDANDO: "badge-warning", DESCARTADO: "badge-secondary", CANCELADO: "badge-dark" };
+const SELO_FAT = { FATURADO: "badge-success", TRANSMITIDO: "badge-success", TRANSMISSAO_PENDENTE: "badge-warning", ERRO_FATURAMENTO: "badge-danger", ERRO_TRANSMISSAO: "badge-danger" };
 const SELO_SAX = { EA: "badge-warning", AI: "badge-primary", AP: "badge-primary", FP: "badge-info", FI: "badge-success", BM: "badge-success", CA: "badge-dark", RE: "badge-secondary" };
 const semPermissao = () => $(".tela").is("[data-aviso-reprocessar]");
 
 function lerFiltrosRapidos() {
     return {
         busca: $("#filtro_busca").val().trim(), situacao: $("#filtro_situacao").val(), com_pendencia: $("#filtro_pendencia").val(),
-        empresa: $("#filtro_empresa").val(), data_inicial: $("#filtro_data_inicial").val(), data_final: $("#filtro_data_final").val(),
+        faturamento: $("#filtro_faturamento").val(), empresa: $("#filtro_empresa").val(), data_inicial: $("#filtro_data_inicial").val(), data_final: $("#filtro_data_final").val(),
     };
 }
 function lerFiltros() {
@@ -62,6 +64,7 @@ function restaurar() {
     $("#filtro_busca").val(f.busca || "");
     $("#filtro_situacao").val(situacao ? (situacao === "COM_ERRO" ? "COM_ERRO,AGUARDANDO" : situacao) : (q.get("pendencia") ? "" : (f.situacao || "")));
     $("#filtro_pendencia").val(q.get("pendencia") ? "1" : (situacao ? "" : (f.com_pendencia || "")));
+    $("#filtro_faturamento").val(q.get("faturamento") || f.faturamento || "");
     $("#filtro_data_inicial").val(f.data_inicial || "");
     $("#filtro_data_final").val(f.data_final || "");
     return q.get("empresa") || f.empresa || "";
@@ -72,6 +75,7 @@ function resumo(total) {
     const partes = [`<strong>${Number(total).toLocaleString("pt-BR")}</strong> pedido(s)`];
     if (f.situacao) partes.push(escapar($("#filtro_situacao option:selected").text()).toLowerCase());
     if (f.com_pendencia) partes.push("com pendência");
+    if (f.faturamento) partes.push(escapar($("#filtro_faturamento option:selected").text()).toLowerCase());
     if (f.empresa) partes.push(`empresa ${escapar(f.empresa)}`);
     if (f.data_inicial || f.data_final) partes.push(`de ${f.data_inicial ? f.data_inicial.split("-").reverse().join("/") : "…"} a ${f.data_final ? f.data_final.split("-").reverse().join("/") : "…"}`);
     if (f.busca) partes.push(`“${escapar(f.busca)}”`);
@@ -86,6 +90,11 @@ function menuDoPedido(p) {
     if (p.pode_reprocessar) acoes.push(["reprocessar", "fa-redo", "Reprocessar (importar de novo)"]);
     if (p.pode_descartar) acoes.push(["descartar", "fa-ban", p.situacao === "IMPORTADO" ? "Descartar a pendência" : "Descartar (não importar)"]);
     if (acoes.length) grupos.push(["Importação", acoes]);
+    const fat = [];
+    if (p.nota_id) fat.push(["abrir_nota", "fa-file-invoice", `Abrir a nota ${p.nota_serie ? `${escapar(p.nota_serie)}-` : ""}${escapar(p.nota_numero || p.nota_id)}`]);
+    if (p.pode_faturar) fat.push(["faturar", "fa-file-invoice-dollar", "Faturar agora"]);
+    if (p.pode_transmitir) fat.push(["transmitir", "fa-paper-plane", "Transmitir agora"]);
+    if (fat.length) grupos.push(["Faturamento", fat]);
     return grupos.length ? itensMenu(grupos, { atributo: "acao-dm", codigo: p.id }) : "";
 }
 
@@ -98,8 +107,11 @@ const DESENHOS = {
             <div class="btn-group ml-auto"><a href="${base()}/sales/details_view/${p.pedido_id}" class="btn btn-sm btn-light border">Ver</a>${menuDoPedido(p) ? botaoMaisAcoes(menuDoPedido(p)) : ""}</div></div>`
         : `<div class="d-flex align-items-center"><span class="grid-subtitulo">—</span>${menuDoPedido(p) ? `<div class="btn-group ml-auto">${botaoMaisAcoes(menuDoPedido(p))}</div>` : ""}</div>`),
     datahora: (p, c) => dataLocal(p[c.dado]) || '<span class="grid-subtitulo">—</span>',
+    faturamento_demander: (p) => (p.faturamento
+        ? `<span class="badge ${SELO_FAT[p.faturamento] || "badge-light"}">${escapar(p.faturamento_nome)}</span>${p.nota_id ? `<div class="grid-subtitulo grid-numero">nota ${p.nota_serie ? `${escapar(p.nota_serie)}-` : ""}${escapar(p.nota_numero || p.nota_id)}</div>` : ""}${p.faturamento_mensagem && /^ERRO|PENDENTE/.test(p.faturamento) ? `<div class="grid-subtitulo ${p.faturamento.startsWith("ERRO") ? "text-danger" : "text-warning"}" title="${escapar(p.faturamento_mensagem)}">${escapar(String(p.faturamento_mensagem).slice(0, 70))}${String(p.faturamento_mensagem).length > 70 ? "…" : ""}</div>` : ""}`
+        : '<span class="grid-subtitulo">—</span>'),
 };
-const PRIORIDADE = { pedido_demander: 1, pedido_sax: 2, situacao: 3, cliente: 4 };
+const PRIORIDADE = { pedido_demander: 1, pedido_sax: 2, situacao: 3, faturamento: 4, cliente: 5 };
 const DIREITA = new Set(["moeda", "quantidade", "numero"]);
 const celula = (c, p) => (DESENHOS[c.tipo] ? DESENHOS[c.tipo](p, c) : formatarValor(c, p[c.dado]));
 
@@ -184,6 +196,33 @@ async function acao(rota, verbo, ids, texto) {
 const reprocessar = (ids) => acao("/integracao/demander/pedidos/reprocessar", "Reprocessar", ids, "Os pedidos guardados são importados de novo, com o cadastro atual do SAX.");
 const descartar = (ids) => acao("/integracao/demander/pedidos/descartar", "Descartar", ids, "Pedido com erro descartado não entra no SAX; pedido importado só perde o aviso.");
 
+/** "Faturar agora" e "Transmitir agora" de um pedido (permissões 019.16 e 033.20 conferidas de novo na API). */
+async function acaoFaturamento(id, qual) {
+    const p = linhas.get(Number(id)) || {};
+    const faturar = qual === "faturar";
+    const c = await Swal.fire({
+        icon: "question", title: faturar ? `Faturar o pedido ${p.pedido_id || ""}?` : `Transmitir a nota ${p.nota_numero || ""}?`,
+        text: faturar ? "O pedido é faturado pela linha da empresa em \"Faturamento por empresa\" (transação, série e plano), com a conferência de crédito. Com \"Faturar e transmitir\", a nota também é transmitida."
+            : "A nota gerada pela integração é transmitida à SEFAZ pelo mesmo caminho do Gerenciador de faturamentos.",
+        showCancelButton: true, confirmButtonText: faturar ? "Faturar" : "Transmitir", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+    });
+    if (!c.isConfirmed) return;
+    Swal.fire({ title: faturar ? "Faturando..." : "Transmitindo...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    const r = await api_requisicao("POST", `/integracao/demander/pedidos/${id}/${qual}`, {});
+    Swal.close();
+    const d = r.dados || {};
+    if (r.status === 422 && d.resultado) {
+        await Swal.fire({ icon: "warning", title: faturar && d.resultado === "erro_faturamento" ? "Pedido não faturado" : "Nota não transmitida", text: d.mensagem || d.message, confirmButtonText: "Entendi" });
+    } else if (!r.ok) {
+        return avisarErroApi(r, faturar ? "Não foi possível faturar o pedido" : "Não foi possível transmitir a nota");
+    } else {
+        const avisos = Array.isArray(d.avisos) && d.avisos.length ? `<div class="text-left small mt-2"><b>Confira:</b><ul class="mb-0">${d.avisos.map((a) => `<li>${escapar(a)}</li>`).join("")}</ul></div>` : "";
+        await Swal.fire({ icon: d.resultado === "transmissao_pendente" ? "warning" : "success", title: d.mensagem || d.message || "Concluído", html: avisos || undefined, confirmButtonText: "OK" });
+    }
+    recarregar();
+    if (painel && painel.aberto()) painel.abrir(painel.atual());
+}
+
 async function sincronizar() {
     const empresas = [...new Set($("#filtro_empresa option").map(function () { return this.value; }).get().filter(Boolean))];
     const empresa = $("#filtro_empresa").val() || empresas[0];
@@ -196,11 +235,16 @@ async function sincronizar() {
         return Swal.fire({ icon: "info", title: "Aguarde a Demander", text: `${(r.dados && r.dados.message) || "A Demander aceita 2 leituras a cada 5 minutos."}${s ? ` Tente de novo em ${Math.ceil(Number(s) / 60)} minuto(s).` : ""}` });
     }
     if (!r.ok) return avisarErroApi(r, "Não foi possível sincronizar os pedidos");
-    Swal.fire({ icon: r.dados.com_erro || r.dados.com_pendencia ? "warning" : "success", title: "Pedidos sincronizados", text: r.dados.message });
+    Swal.fire({ icon: r.dados.com_erro || r.dados.com_pendencia || r.dados.nao_faturados ? "warning" : "success", title: "Pedidos sincronizados", text: r.dados.message });
     recarregar();
 }
 
 // ----------------------------------------------------------------------------------------------- prévia
+
+function abrirNota(id) {
+    const p = linhas.get(Number(id));
+    if (p && p.nota_id) location.href = `${base()}/financial/billings/view/${p.nota_id}`;
+}
 
 function abrirNoSax(id) {
     const p = linhas.get(Number(id));
@@ -231,6 +275,12 @@ function desenharPrevia(d) {
             ${d.cancelado_demander === "S" ? linha("Cancelado na Demander", "Sim") : ""}
             ${d.tentativas ? linha("Tentativas", d.tentativas) : ""}
         </section>
+        ${d.faturamento ? `<section class="pd-secao"><h3>Faturamento automático</h3>
+            ${linha("Situação", `<span class="badge ${SELO_FAT[d.faturamento] || "badge-light"}">${escapar(d.faturamento_nome)}</span>`)}
+            ${d.nota_id ? linha("Nota fiscal", `<span class="grid-numero">${d.nota_serie ? `${escapar(d.nota_serie)}-` : ""}${escapar(d.nota_numero || d.nota_id)}</span>`) : ""}
+            ${d.data_faturamento ? linha("Em", dataLocal(d.data_faturamento)) : ""}
+            ${d.faturamento_mensagem ? `<p class="small mb-0 ${String(d.faturamento).startsWith("ERRO") ? "text-danger" : "text-muted"}" style="white-space:pre-line">${escapar(d.faturamento_mensagem)}</p>` : ""}
+        </section>` : ""}
         <section class="pd-secao"><h3>Cliente</h3>
             ${linha("Nome", escapar(cli.nome || d.cliente_nome))}
             ${cli.fantasia ? linha("Fantasia", escapar(cli.fantasia)) : ""}
@@ -315,13 +365,15 @@ async function iniciar() {
         if (qual === "abrir_sax") abrirNoSax(id);
         if (qual === "reprocessar") reprocessar([id]);
         if (qual === "descartar") descartar([id]);
+        if (qual === "abrir_nota") abrirNota(id);
+        if (qual === "faturar" || qual === "transmitir") acaoFaturamento(id, qual);
     });
     $("#btnColunasGrid").on("click", () => abrirSeletorColunas({ tela: TELA, estado: colunasGrid, aoAplicar: criarGrid }));
     $("#filtro_busca").on("input", () => { clearTimeout(espera); espera = setTimeout(recarregarTudo, 400); });
-    $("#filtro_situacao, #filtro_pendencia, #filtro_empresa, #filtro_data_inicial, #filtro_data_final").on("change", recarregarTudo);
+    $("#filtro_situacao, #filtro_pendencia, #filtro_faturamento, #filtro_empresa, #filtro_data_inicial, #filtro_data_final").on("change", recarregarTudo);
     $("#btnLimparFiltros").on("click", () => {
         $("#filtro_busca, #filtro_data_inicial, #filtro_data_final").val("");
-        $("#filtro_situacao, #filtro_empresa").val("");
+        $("#filtro_situacao, #filtro_empresa, #filtro_faturamento").val("");
         $("#filtro_pendencia").val("");
         filtroAvancado.limpar();
         if (history.replaceState) history.replaceState(null, "", location.pathname);

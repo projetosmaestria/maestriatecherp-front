@@ -209,7 +209,7 @@ $obs = ['OBSERVACAO_1' => 'Observação 1', 'OBSERVACAO_2' => 'Observação 2', 
                     <button type="button" class="btn btn-sm btn-outline-primary ml-auto" id="btn_faturamento_novo" <?= $bloqueio_alterar ?>><i class="fas fa-plus mr-1"></i> Adicionar empresa</button>
                 </div>
                 <div class="card-body">
-                    <p class="ajuda">Usado pelo faturamento automático dos pedidos da Demander (hoje feito pelo SAX desktop).</p>
+                    <p class="ajuda">Com "SAX Web" em "Quem processa", o pedido que entra (ou é aprovado) como pedido aprovado é faturado na hora pela linha da empresa dele: transação, série e plano financeiro abaixo, com a conferência de crédito do faturamento (cliente bloqueado não é faturado). "Faturar e transmitir" também transmite a NF-e/NFC-e. Empresa sem linha não é faturada. Com o SAX desktop processando, é ele que fatura.</p>
                     <div class="table-responsive">
                         <table class="table table-sm grid-padrao mb-0">
                             <thead><tr><th>Empresa</th><th>Ação</th><th>Transação</th><th>Série</th><th>Plano financeiro</th><th style="width:50px"></th></tr></thead>
@@ -220,6 +220,7 @@ $obs = ['OBSERVACAO_1' => 'Observação 1', 'OBSERVACAO_2' => 'Observação 2', 
                         <input type="checkbox" class="custom-control-input campo-dm" id="dm_aviso_faturamento">
                         <label class="custom-control-label" for="dm_aviso_faturamento">Avisar o faturamento de pedidos fulfillment</label>
                     </div>
+                    <p class="ajuda mb-0">Ligado, a falha do faturamento automático ou da transmissão aparece no sino de quem tem a permissão "Sincronizar Pedidos Demander" (433.94).</p>
                 </div>
             </div>
 

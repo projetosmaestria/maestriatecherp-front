@@ -34,7 +34,7 @@
     </div>
 </div>
 
-<div class="content tela" <?= bloqueio_permissao('433.94', 'data-aviso-reprocessar') ?>>
+<div class="content tela" <?= bloqueio_permissao('433.94', 'data-aviso-reprocessar') ?> <?= bloqueio_permissao('019.16', 'data-aviso-faturar') ?> <?= bloqueio_permissao('033.20', 'data-aviso-transmitir') ?>>
     <div class="container-fluid">
         <div class="card tn-card-filtros">
             <div class="card-body pb-2">
@@ -61,6 +61,15 @@
                         <select id="filtro_pendencia" class="form-control" data-segmentos>
                             <option value="">Todos</option>
                             <option value="1" data-rotulo="Com">Com pendência</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_faturamento">Faturamento</label>
+                        <select id="filtro_faturamento" class="form-control">
+                            <option value="">Todos</option>
+                            <option value="FATURADO,TRANSMITIDO,TRANSMISSAO_PENDENTE">Faturados</option>
+                            <option value="ERRO_FATURAMENTO,ERRO_TRANSMISSAO">Com erro no faturamento</option>
+                            <option value="NAO_FATURADO">Não faturados pela integração</option>
                         </select>
                     </div>
                     <div class="form-group">
