@@ -3,7 +3,7 @@
 <?= $this->section('content') ?>
 <?php
 /*
- * Integrações > Demander > Pedidos importados: pedidos lidos da Demander, a situação de cada um no SAX e as pendências.
+ * Integrações > Demander > Pedidos importados: pedidos lidos ou recebidos (pronta entrega) da Demander, a situação de cada um no SAX e as pendências.
  * Consultar 1014.01 (ou 315.01); sincronizar, reprocessar e descartar 433.94. A API confere de novo.
  */
 ?>
@@ -12,7 +12,7 @@
         <div class="tela-cabecalho">
             <div class="tn-titulo">
                 <h1>Pedidos da Demander</h1>
-                <p>Pedidos e orçamentos lidos da Demander, o pedido gerado no SAX e as pendências para resolver.</p>
+                <p>Pedidos e orçamentos lidos ou recebidos da Demander, o pedido gerado no SAX e as pendências para resolver.</p>
             </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-integracao-demander', 'a integração com a Demander') ?>
@@ -70,6 +70,14 @@
                             <option value="FATURADO,TRANSMITIDO,TRANSMISSAO_PENDENTE">Faturados</option>
                             <option value="ERRO_FATURAMENTO,ERRO_TRANSMISSAO">Com erro no faturamento</option>
                             <option value="NAO_FATURADO">Não faturados pela integração</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_origem">Origem</label>
+                        <select id="filtro_origem" class="form-control" data-segmentos>
+                            <option value="">Todas</option>
+                            <option value="LEITURA" data-rotulo="Leitura">Leitura da Demander</option>
+                            <option value="PRONTA_ENTREGA" data-rotulo="Pronta entrega">Enviados pela Demander (pronta entrega)</option>
                         </select>
                     </div>
                     <div class="form-group">

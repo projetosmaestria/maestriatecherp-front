@@ -140,9 +140,26 @@ function preencher(c) {
     if (c.erro_credenciais) avisos.push(c.erro_credenciais);
     $("#dm_ambiente").toggleClass("d-none", !avisos.length).html(avisos.map((a) => `<i class="fas fa-info-circle mr-1"></i>${escapar(a)}`).join("<br>"));
     contagens(c.contagens);
+    prontaEntrega(c.pronta_entrega || {});
     estado(c);
     avisoTrava();
     alterado = false;
+}
+
+/** Cartão "Pronta entrega": endereço para a Demander, parâmetros da API que podem enviar e o último recebimento. */
+function prontaEntrega(pe) {
+    // api_url (global de api_config.js) já leva /cnpj/<cnpj> quando a instalação atende várias empresas
+    const raiz = (typeof api_url !== "undefined" ? String(api_url) : "").replace(/\/$/, "");
+    $("#dm_pe_url").val(raiz ? `${raiz}/integracao/demander/pronta-entrega` : "");
+    $("#dm_pe_qtd").text(Number(pe.pedidos_recebidos || 0).toLocaleString("pt-BR"));
+    $("#dm_link_pronta_entrega").attr("href", `${base()}/param/integracoes/demander/pedidos?origem=PRONTA_ENTREGA&empresa=${encodeURIComponent(empresa)}`);
+    const lista = pe.parametros || [];
+    $("#dm_pe_parametros").html(lista.length
+        ? lista.map((p) => `<li class="mb-1"><i class="fas fa-key text-muted mr-1"></i><b>${escapar(p.descricao || `Parâmetro ${p.id}`)}</b> <span class="text-muted">· usuário ${escapar(p.usuario)}</span>${p.empresas_ativas > 1
+            ? ` <span class="badge badge-warning" title="A Demander só pode enviar por um parâmetro que libere uma empresa com a integração ativa">libera ${p.empresas_ativas} empresas com a Demander: restrinja a uma</span>` : ""}</li>`).join("")
+        : '<li class="text-muted">Nenhum parâmetro ativo com usuário e senha libera esta empresa. Cadastre em Parâmetros &gt; Parâmetros da API.</li>');
+    const u = pe.ultimo_recebimento;
+    $("#dm_pe_ultimo").html(u ? `${dataHoraBr(u.data)} <span class="badge ${u.status >= 400 ? "badge-danger" : "badge-success"}" title="${escapar(u.resumo || "")}">${u.status}</span>` : "nenhum ainda");
 }
 
 function contagens(cont = {}) {
@@ -365,6 +382,10 @@ async function iniciar() {
         const atualTransacao = $l.find(".f-transacao").val();
         const lista = listas.transacoes.filter((t) => !empresaLinha || Number(t.filial) === empresaLinha);
         $l.find(".f-transacao").replaceWith(select("f-transacao", "Transação", lista, (x) => `${x.codigo} - ${x.nome}`, lista.some((t) => String(t.codigo) === atualTransacao) ? atualTransacao : null));
+    });
+    $("#btn_pe_copiar").on("click", async () => {
+        const texto = $("#dm_pe_url").val();
+        try { await navigator.clipboard.writeText(texto); toastr.success("Endereço copiado."); } catch (e) { $("#dm_pe_url").trigger("select"); }
     });
     $("#btn_dm_testar").on("click", testar);
     $("#btn_dm_salvar").on("click", salvar);

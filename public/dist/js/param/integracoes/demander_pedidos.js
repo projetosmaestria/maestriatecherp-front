@@ -38,7 +38,7 @@ const semPermissao = () => $(".tela").is("[data-aviso-reprocessar]");
 function lerFiltrosRapidos() {
     return {
         busca: $("#filtro_busca").val().trim(), situacao: $("#filtro_situacao").val(), com_pendencia: $("#filtro_pendencia").val(),
-        faturamento: $("#filtro_faturamento").val(), empresa: $("#filtro_empresa").val(), data_inicial: $("#filtro_data_inicial").val(), data_final: $("#filtro_data_final").val(),
+        faturamento: $("#filtro_faturamento").val(), origem: $("#filtro_origem").val(), empresa: $("#filtro_empresa").val(), data_inicial: $("#filtro_data_inicial").val(), data_final: $("#filtro_data_final").val(),
     };
 }
 function lerFiltros() {
@@ -65,6 +65,7 @@ function restaurar() {
     $("#filtro_situacao").val(situacao ? (situacao === "COM_ERRO" ? "COM_ERRO,AGUARDANDO" : situacao) : (q.get("pendencia") ? "" : (f.situacao || "")));
     $("#filtro_pendencia").val(q.get("pendencia") ? "1" : (situacao ? "" : (f.com_pendencia || "")));
     $("#filtro_faturamento").val(q.get("faturamento") || f.faturamento || "");
+    $("#filtro_origem").val(q.get("origem") || f.origem || "");
     $("#filtro_data_inicial").val(f.data_inicial || "");
     $("#filtro_data_final").val(f.data_final || "");
     return q.get("empresa") || f.empresa || "";
@@ -76,6 +77,7 @@ function resumo(total) {
     if (f.situacao) partes.push(escapar($("#filtro_situacao option:selected").text()).toLowerCase());
     if (f.com_pendencia) partes.push("com pendência");
     if (f.faturamento) partes.push(escapar($("#filtro_faturamento option:selected").text()).toLowerCase());
+    if (f.origem) partes.push(f.origem === "PRONTA_ENTREGA" ? "enviados pela Demander (pronta entrega)" : "lidos da Demander");
     if (f.empresa) partes.push(`empresa ${escapar(f.empresa)}`);
     if (f.data_inicial || f.data_final) partes.push(`de ${f.data_inicial ? f.data_inicial.split("-").reverse().join("/") : "…"} a ${f.data_final ? f.data_final.split("-").reverse().join("/") : "…"}`);
     if (f.busca) partes.push(`“${escapar(f.busca)}”`);
@@ -99,7 +101,7 @@ function menuDoPedido(p) {
 }
 
 const DESENHOS = {
-    pedido_demander: (p) => `<div class="grid-titulo grid-numero">${escapar(p.numero)}</div><div class="grid-subtitulo">${p.status_demander !== null && p.status_demander !== undefined ? `status ${escapar(p.status_demander)}` : ""}${p.cancelado_demander === "S" ? " · cancelado" : ""}</div>`,
+    pedido_demander: (p) => `<div class="grid-titulo grid-numero">${escapar(p.numero)}</div><div class="grid-subtitulo">${p.status_demander !== null && p.status_demander !== undefined ? `status ${escapar(p.status_demander)}` : ""}${p.cancelado_demander === "S" ? " · cancelado" : ""}</div>${p.origem === "PRONTA_ENTREGA" ? '<span class="badge badge-info" title="Enviado pela Demander (pronta entrega)">pronta entrega</span>' : ""}`,
     cliente_demander: (p) => `<div class="grid-titulo">${escapar(p.cliente_nome)}</div>${p.cliente_documento ? `<div class="grid-subtitulo grid-numero">${escapar(p.cliente_documento)}</div>` : ""}`,
     situacao_demander: (p) => `<span class="badge ${SELO[p.situacao] || "badge-light"}">${escapar(p.situacao_nome)}</span>${p.pendencia ? `<div class="grid-subtitulo ${p.situacao === "COM_ERRO" ? "text-danger" : "text-warning"}" title="${escapar(p.pendencia)}">${escapar(String(p.pendencia).slice(0, 70))}${String(p.pendencia).length > 70 ? "…" : ""}</div>` : ""}${p.situacao === "COM_ERRO" && p.proxima_tentativa ? `<div class="grid-subtitulo">nova tentativa ${dataLocal(p.proxima_tentativa)}</div>` : ""}`,
     pedido_sax: (p) => (p.pedido_id
@@ -267,6 +269,7 @@ function desenharPrevia(d) {
         <section class="pd-secao"><h3>Pedido na Demander</h3>
             ${linha("Situação", selos)}
             ${linha("Data", dataLocal(r.emissao || d.data_pedido))}
+            ${d.origem_nome ? linha("Origem", escapar(d.origem_nome)) : ""}
             ${linha("Status na Demander", escapar(r.status ?? d.status_demander ?? ""))}
             ${r.tipo_pedido ? linha("Tipo de pedido", escapar(comNome(r.tipo_pedido, r.tipo_pedido_nome))) : ""}
             ${linha("Vendedor", escapar(d.vendedor_nome || d.vendedor_id || ""))}
@@ -370,10 +373,10 @@ async function iniciar() {
     });
     $("#btnColunasGrid").on("click", () => abrirSeletorColunas({ tela: TELA, estado: colunasGrid, aoAplicar: criarGrid }));
     $("#filtro_busca").on("input", () => { clearTimeout(espera); espera = setTimeout(recarregarTudo, 400); });
-    $("#filtro_situacao, #filtro_pendencia, #filtro_faturamento, #filtro_empresa, #filtro_data_inicial, #filtro_data_final").on("change", recarregarTudo);
+    $("#filtro_situacao, #filtro_pendencia, #filtro_faturamento, #filtro_origem, #filtro_empresa, #filtro_data_inicial, #filtro_data_final").on("change", recarregarTudo);
     $("#btnLimparFiltros").on("click", () => {
         $("#filtro_busca, #filtro_data_inicial, #filtro_data_final").val("");
-        $("#filtro_situacao, #filtro_empresa, #filtro_faturamento").val("");
+        $("#filtro_situacao, #filtro_empresa, #filtro_faturamento, #filtro_origem").val("");
         $("#filtro_pendencia").val("");
         filtroAvancado.limpar();
         if (history.replaceState) history.replaceState(null, "", location.pathname);

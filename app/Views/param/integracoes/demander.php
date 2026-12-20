@@ -224,11 +224,38 @@ $obs = ['OBSERVACAO_1' => 'Observação 1', 'OBSERVACAO_2' => 'Observação 2', 
                 </div>
             </div>
 
+            <div class="card" id="card_pronta_entrega">
+                <div class="card-header d-flex flex-wrap align-items-center" style="gap:.5rem">
+                    <h3 class="card-title mb-0">Pronta entrega</h3>
+                    <a class="btn btn-sm btn-outline-secondary ml-auto" id="dm_link_pronta_entrega" href="<?= base_url('param/integracoes/demander/pedidos?origem=PRONTA_ENTREGA') ?>"><i class="fas fa-receipt mr-1"></i> <span id="dm_pe_qtd">–</span> pedido(s) recebido(s)</a>
+                </div>
+                <div class="card-body">
+                    <p class="ajuda">Na pronta entrega é a Demander que envia o pedido ao SAX, que importa, fatura pela linha da empresa acima e devolve a nota na hora. Vale com o SAX desktop ou o SAX Web em "Quem processa". Passe à Demander o endereço abaixo e o usuário e a senha de um parâmetro ativo de Parâmetros &gt; Parâmetros da API que libere só esta empresa.</p>
+                    <div class="form-group">
+                        <label for="dm_pe_url">Endereço para a Demander</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="dm_pe_url" readonly>
+                            <div class="input-group-append"><button type="button" class="btn btn-outline-secondary" id="btn_pe_copiar" title="Copiar o endereço"><i class="fas fa-copy mr-1"></i> Copiar</button></div>
+                        </div>
+                        <small class="ajuda d-block">Quem já usa a pronta entrega pelo SAX desktop só troca o servidor: o caminho antigo (/sax/demander/ws-pronta-entrega) também é aceito.</small>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-8 col-12 mb-2">
+                            <div class="small text-muted mb-1">Parâmetros da API que podem enviar pedidos para esta empresa</div>
+                            <ul class="list-unstyled mb-0" id="dm_pe_parametros"></ul>
+                        </div>
+                        <div class="col-lg-4 col-12 mb-2">
+                            <div class="border rounded p-2 text-center"><div class="h6 mb-1 mt-1" id="dm_pe_ultimo">–</div><small class="text-muted">último recebimento</small></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div class="secoes-recolhiveis mt-3">
                 <div class="card" id="card_log">
                     <div class="card-header">
                         <a data-toggle="collapse" href="#secao_log" role="button" aria-expanded="false" aria-controls="secao_log">
-                            <span>Log das chamadas à Demander <small class="d-none d-md-inline">· leituras de pedidos e testes de conexão</small></span>
+                            <span>Log das chamadas à Demander <small class="d-none d-md-inline">· leituras de pedidos, testes de conexão e pronta entrega</small></span>
                             <i class="fas fa-angle-down"></i>
                         </a>
                     </div>
