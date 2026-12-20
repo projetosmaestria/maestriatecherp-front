@@ -76,8 +76,8 @@
             </div>
             <button type="button" <?= bloqueio_permissao('033.20') ?> class="btn btn-outline-primary d-none" id="btn_transmitir"><i class="fas fa-paper-plane mr-1"></i> Transmitir as notas (<span></span>)</button>
             <button type="button" <?= bloqueio_permissao('330.09') ?> class="btn btn-outline-primary" id="btn_imprimir"><i class="fas fa-print mr-1"></i> Visualizar/imprimir</button>
+            <a <?= bloqueio_permissao('330.03') ?> href="<?= base_url('general/billing_orders/edit/' . esc($id ?? '', 'url')) ?>" class="btn btn-outline-primary d-none" id="btn_alterar"><i class="fas fa-pen mr-1"></i> Alterar</a>
             <button type="button" <?= bloqueio_permissao('330.04') ?> class="btn btn-primary d-none" id="btn_faturar"><i class="fas fa-file-invoice-dollar mr-1"></i> <span>Faturar</span></button>
-            <a <?= bloqueio_permissao('330.03') ?> href="<?= base_url('general/billing_orders/edit/' . esc($id ?? '', 'url')) ?>" class="btn btn-primary d-none" id="btn_alterar"><i class="fas fa-pen mr-1"></i> Alterar</a>
         </div>
     </div>
 </div>

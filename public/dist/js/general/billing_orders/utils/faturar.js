@@ -36,7 +36,9 @@ function htmlPrevia(p) {
         entram.length ? `<p class="text-left small font-weight-bold mb-1">Notas a gerar (nesta ordem)</p>${lista(entram.map((x) => `${linhaPedido(x)} · ${moeda(x.valor)}${x.parcela && x.parcela.vencimento ? ` · parcela ${x.parcela.parcela} venc. ${escapar(x.parcela.vencimento.split("-").reverse().join("/"))}${x.parcela.proporcional ? " (proporcional)" : ""}` : ""}${x.avisos.length ? `<br><span class="text-warning">${x.avisos.map(escapar).join("<br>")}</span>` : ""}`))}` : "",
         fora.length ? `<p class="text-left small font-weight-bold mb-1 text-danger">Ficam de fora</p>${lista(fora.map((x) => {
             const liberar = x.credito && x.credito.bloqueado && x.credito.pode_liberar && podeLiberar
-                ? `<div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input liberar-credito" id="lib_${escapar(x.pedido)}" value="${escapar(x.pedido)}"><label class="custom-control-label" for="lib_${escapar(x.pedido)}">Liberar a venda e faturar mesmo assim</label></div>` : "";
+                ? `<div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input liberar-credito" id="lib_${escapar(x.pedido)}" value="${escapar(x.pedido)}"><label class="custom-control-label" for="lib_${escapar(x.pedido)}">Liberar a venda e faturar mesmo assim</label></div>`
+                : (x.credito && x.credito.bloqueado && !podeLiberar
+                    ? '<br><span class="small">Para faturar mesmo assim, quem tem a permissão 031.08 (Liberar venda) usa "Faturar os pendentes" e libera a venda.</span>' : "");
             return `${linhaPedido(x)}<br><span class="text-muted">${escapar(x.motivo)}</span>${liberar}`;
         }))}` : "",
         receb ? `<p class="small text-muted text-left mb-2">Ordem de recebimentos: uma nota por título recebido, só com os serviços da parcela e no valor do título. O título fica ligado à nota (nenhum título novo é gerado).</p>` : "",
@@ -231,7 +233,10 @@ export async function transmitirNotas(notas) {
         const r = await api_requisicao("POST", "/faturamentos/transmitir", { nota_fiscal_id: n.codigo, xml: false, pdf: false, email: false });
         if (!r.ok) {
             if (r.status === 403) return avisarErroApi(r, "Não foi possível transmitir");
-            erros.push(`${escapar(n.descricao)}: ${escapar(r.mensagem || r.dados?.message || `erro ${r.status}`)}`);
+            // Cadastro incompleto no SysNF (422) lista cada pendência em `erros`; erro interno vem em `error`
+            const pendencias = Array.isArray(r.dados?.erros) ? r.dados.erros.filter((e) => typeof e === "string") : [];
+            const motivo = pendencias.length ? pendencias.join(" ") : (r.mensagem || r.dados?.error || (r.status ? `erro ${r.status}` : "sem resposta da API"));
+            erros.push(`${escapar(n.descricao)}: ${escapar(motivo)}`);
         } else if (r.dados && r.dados.erro) erros.push(`${escapar(n.descricao)}: ${escapar(r.dados.mensagem || "não autorizada")}`);
         else certas.push(escapar(n.descricao));
     }
