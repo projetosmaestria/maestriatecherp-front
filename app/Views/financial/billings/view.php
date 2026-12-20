@@ -17,7 +17,7 @@
 <?php
 // Avisos das ações montadas no JS (itens, Mais ações): sem a permissão o botão aparece e o clique mostra o aviso
 $avisosAcoes = [
-    'aprovar' => '115.16', 'fotos' => '032.01', 'transmitir' => '033.20', 'xml' => '033.20', 'xml-cancelamento' => '033.20', 'email' => '033.20',
+    'aprovar' => '115.16', 'fotos' => '032.01', 'transmitir' => '033.20', 'cancelar' => '033.03', 'xml' => '033.20', 'xml-cancelamento' => '033.20', 'email' => '033.20',
     'pagar' => '115.01', 'vendedor-alterar' => '033.06', 'vendedor-excluir' => '033.13', 'chave' => '033.07',
     'imprimir' => '033.02', 'declaracao' => '033.18', 'remessa' => '033.02', 'envio' => '033.02', 'email-faturamento' => '033.20',
     'tributos' => '033.19', 'tributos-espelho' => '033.35', 'impostos-xml' => '033.44', 'exportar-fiscais' => '033.05',
@@ -177,7 +177,7 @@ if (!(has_permission('112.01') || has_permission('033.11'))) $atributosAvisos .=
                         <button type="button" class="btn btn-sm btn-outline-secondary" data-sysnf="pdf" <?= bloqueio_permissao('033.20') ?>><i class="fas fa-print mr-1"></i> <span id="sysnf_rotulo_pdf">Imprimir</span></button>
                         <button type="button" class="btn btn-sm btn-outline-secondary" data-sysnf="xml" <?= bloqueio_permissao('033.20') ?>><i class="fas fa-file-code mr-1"></i> Baixar XML</button>
                         <button type="button" class="btn btn-sm btn-outline-secondary" data-sysnf="cce" <?= bloqueio_permissao('033.20') ?>><i class="fas fa-edit mr-1"></i> Carta de correção</button>
-                        <button type="button" class="btn btn-sm btn-outline-danger" data-sysnf="cancelar" <?= bloqueio_permissao('033.20') ?>><i class="fas fa-ban mr-1"></i> Cancelar</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger" data-sysnf="cancelar" <?= bloqueio_permissao('033.03') ?>><i class="fas fa-ban mr-1"></i> Cancelar</button>
                     </div>
                     <p class="ajuda mt-2 mb-0">Para emitir use o botão "Transmitir" no rodapé. A emissão trava a nota até o SysNF responder; se a resposta não vier, a nota fica "Pendente" e só a consulta à SEFAZ resolve (nunca é reenviada sozinha).</p>
                 </div>

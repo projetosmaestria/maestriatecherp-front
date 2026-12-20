@@ -2,11 +2,12 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { escapar, moeda, base } from "../../../helpers/acoes_registro.js";
 
 /*
- * Faturar (330.04), Faturar os pendentes, Estornar (330.07) e Transmitir as notas (033.20) da ordem de faturamento.
- * A API fatura e estorna em segundo plano (uma nota por pedido, cada uma na sua transação) e avisa no sino; esta janela
- * mostra a prévia obrigatória, acompanha o andamento (GET /ordem_faturamento/:id/andamento) e o resultado, com a
- * transmissão das notas geradas em lote pelo mesmo caminho do Gerenciador de faturamentos.
- * Decisões de 20/12/2026: api/docs/ordem_faturamento/02_faturar_estornar.md.
+ * Faturar (330.04), Faturar os pendentes, Estornar (330.07), Cancelar (330.08) e Transmitir as notas (033.20) da ordem
+ * de faturamento. A API fatura, estorna e cancela em segundo plano (uma nota por pedido — na ordem de recebimentos, por
+ * título recebido —, cada uma na sua transação) e avisa no sino; esta janela mostra a prévia obrigatória, acompanha o
+ * andamento (GET /ordem_faturamento/:id/andamento) e o resultado, com a transmissão das notas geradas em lote pelo
+ * mesmo caminho do Gerenciador de faturamentos.
+ * Decisões de 20/12/2026: api/docs/ordem_faturamento/02_faturar_estornar.md e 03_recebimentos_cancelar.md.
  */
 
 const COR = "#375265";
@@ -21,7 +22,10 @@ function htmlPrevia(p) {
     const fora = p.pedidos.filter((x) => !x.entra && !x.faturado);
     const ja = p.pedidos.filter((x) => x.faturado);
     const podeLiberar = p.permissoes && p.permissoes.liberar_credito;
-    const linhaPedido = (x) => `<b>Pedido ${escapar(x.pedido)}</b>${x.contrato ? " (contrato)" : ""} · ${escapar(x.cliente_nome || x.cliente)}`;
+    const receb = p.ordem && p.ordem.recebimentos;
+    const linhaPedido = (x) => (receb
+        ? `<b>Título ${escapar(x.documento || x.titulo)}</b> · parcela ${escapar(x.parcela)} do pedido ${escapar(x.pedido)} · ${escapar(x.cliente_nome || x.cliente)}`
+        : `<b>Pedido ${escapar(x.pedido)}</b>${x.contrato ? " (contrato)" : ""} · ${escapar(x.cliente_nome || x.cliente)}`);
     const blocos = [
         `<div class="d-flex flex-wrap justify-content-center mb-3" style="gap:.75rem">
             <div class="border rounded px-3 py-2"><div class="small text-muted">Notas</div><b>${p.resumo.notas}</b></div>
@@ -29,13 +33,14 @@ function htmlPrevia(p) {
             <div class="border rounded px-3 py-2"><div class="small text-muted">Ficam de fora</div><b>${p.resumo.fora}</b></div>
             ${ja.length ? `<div class="border rounded px-3 py-2"><div class="small text-muted">Já faturados</div><b>${ja.length}</b></div>` : ""}
         </div>`,
-        entram.length ? `<p class="text-left small font-weight-bold mb-1">Notas a gerar (nesta ordem)</p>${lista(entram.map((x) => `${linhaPedido(x)} · ${moeda(x.valor)}${x.parcela ? ` · parcela ${x.parcela.parcela} venc. ${escapar(x.parcela.vencimento.split("-").reverse().join("/"))}${x.parcela.proporcional ? " (proporcional)" : ""}` : ""}${x.avisos.length ? `<br><span class="text-warning">${x.avisos.map(escapar).join("<br>")}</span>` : ""}`))}` : "",
+        entram.length ? `<p class="text-left small font-weight-bold mb-1">Notas a gerar (nesta ordem)</p>${lista(entram.map((x) => `${linhaPedido(x)} · ${moeda(x.valor)}${x.parcela && x.parcela.vencimento ? ` · parcela ${x.parcela.parcela} venc. ${escapar(x.parcela.vencimento.split("-").reverse().join("/"))}${x.parcela.proporcional ? " (proporcional)" : ""}` : ""}${x.avisos.length ? `<br><span class="text-warning">${x.avisos.map(escapar).join("<br>")}</span>` : ""}`))}` : "",
         fora.length ? `<p class="text-left small font-weight-bold mb-1 text-danger">Ficam de fora</p>${lista(fora.map((x) => {
             const liberar = x.credito && x.credito.bloqueado && x.credito.pode_liberar && podeLiberar
                 ? `<div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input liberar-credito" id="lib_${escapar(x.pedido)}" value="${escapar(x.pedido)}"><label class="custom-control-label" for="lib_${escapar(x.pedido)}">Liberar a venda e faturar mesmo assim</label></div>` : "";
             return `${linhaPedido(x)}<br><span class="text-muted">${escapar(x.motivo)}</span>${liberar}`;
         }))}` : "",
-        `<p class="small text-muted text-left mb-0">O valor é uma estimativa (os impostos são calculados na nota). O faturamento roda em segundo plano: pode fechar esta janela, o sino avisa quando terminar. Pedido que der erro fica pendente e a ordem continua em aberto para "Faturar os pendentes".</p>`,
+        receb ? `<p class="small text-muted text-left mb-2">Ordem de recebimentos: uma nota por título recebido, só com os serviços da parcela e no valor do título. O título fica ligado à nota (nenhum título novo é gerado).</p>` : "",
+        `<p class="small text-muted text-left mb-0">O valor é uma estimativa (os impostos são calculados na nota). O faturamento roda em segundo plano: pode fechar esta janela, o sino avisa quando terminar. ${receb ? "Título" : "Pedido"} que der erro fica pendente e a ordem continua em aberto para "Faturar os pendentes".</p>`,
     ];
     return blocos.join("");
 }
@@ -96,7 +101,69 @@ export async function estornarOrdem(r, { aoTerminar = () => {} } = {}) {
     return acompanhar(r, { aoTerminar });
 }
 
+/* ---------- Cancelar ---------- */
+
+const ACAO_CANCELAR = {
+    orgao: "cancela no órgão (SysNF) e no SAX",
+    so_sax: "sem documento eletrônico: cancela no SAX",
+    so_sax_orgao_cancelado: "já cancelada no órgão: cancela no SAX",
+    ja_cancelada: "já está cancelada",
+};
+
+function htmlPreviaCancelar(p) {
+    const cancelam = p.notas.filter((x) => x.cancela);
+    const ficam = p.notas.filter((x) => !x.cancela && !x.ignorada);
+    return `
+        <div class="d-flex flex-wrap justify-content-center mb-3" style="gap:.75rem">
+            <div class="border rounded px-3 py-2"><div class="small text-muted">Notas a cancelar</div><b>${p.resumo.cancelam}</b></div>
+            <div class="border rounded px-3 py-2"><div class="small text-muted">Total</div><b>${moeda(p.resumo.total)}</b></div>
+            <div class="border rounded px-3 py-2"><div class="small text-muted">Ficam</div><b>${p.resumo.ficam}</b></div>
+        </div>
+        ${cancelam.length ? `<p class="text-left small font-weight-bold mb-1">Notas a cancelar</p>${lista(cancelam.map((x) => `<b>${escapar(x.descricao)}</b> · pedido ${escapar(x.pedido)} · ${moeda(x.total)}<br><span class="text-muted">${escapar(ACAO_CANCELAR[x.acao] || "")}</span>`))}` : ""}
+        ${ficam.length ? `<p class="text-left small font-weight-bold mb-1 text-danger">Ficam (não são canceladas)</p>${lista(ficam.map((x) => `<b>${escapar(x.descricao)}</b> · pedido ${escapar(x.pedido)}<br><span class="text-muted">${x.motivos.map(escapar).join("; ")}</span>`))}` : ""}
+        <p class="text-left small mb-2">${p.ordem_cancelada_ao_fim
+            ? "Com todas as notas canceladas, a ordem fica <b>cancelada</b> e os pedidos saem dela."
+            : "Como alguma nota fica, a ordem <b>não</b> é cancelada agora: resolva o motivo e cancele de novo."}
+        O estoque volta, os títulos em aberto das notas saem (o título recebido e o da parcela do contrato só são desligados) e os pedidos são recalculados.</p>
+        <div class="form-group text-left mb-0">
+            <label class="obrigatorio small font-weight-bold mb-1" for="justificativa_cancelamento">Justificativa do cancelamento</label>
+            <textarea class="form-control" id="justificativa_cancelamento" rows="2" maxlength="${p.justificativa.maximo}" placeholder="De ${p.justificativa.minimo} a ${p.justificativa.maximo} caracteres"></textarea>
+            <div class="ajuda small text-muted">Vai para o órgão (NF-e, NFC-e, NFS-e) e fica gravada na nota.</div>
+        </div>`;
+}
+
+/** Prévia + justificativa + início do cancelamento da ordem (330.08). */
+export async function cancelarOrdem(r, { aoTerminar = () => {} } = {}) {
+    Swal.fire({ title: "Montando a prévia…", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    const resp = await api_requisicao("GET", `/ordem_faturamento/${encodeURIComponent(r.codigo)}/cancelar`);
+    if (!resp.ok) { await avisarErroApi(resp, "Não foi possível montar a prévia"); return false; }
+    const p = resp.dados;
+    if (p.em_execucao) return acompanhar(r, { aoTerminar });
+    const escolha = await Swal.fire({
+        icon: "warning", title: `Cancelar a ordem ${escapar(p.ordem.codigo_real)}`, html: htmlPreviaCancelar(p), width: "46rem",
+        showCancelButton: true, confirmButtonText: p.resumo.cancelam ? `Cancelar ${p.resumo.cancelam} nota(s)` : "Cancelar", cancelButtonText: "Voltar", confirmButtonColor: "#d33",
+        didOpen: () => {
+            Swal.getConfirmButton().disabled = p.resumo.cancelam === 0;
+            $("#justificativa_cancelamento").trigger("focus");
+        },
+        preConfirm: () => {
+            const j = String($("#justificativa_cancelamento").val() || "").trim();
+            if (j.length < p.justificativa.minimo) {
+                Swal.showValidationMessage(`Informe a justificativa com pelo menos ${p.justificativa.minimo} caracteres (tem ${j.length}).`);
+                return false;
+            }
+            return j;
+        },
+    });
+    if (!escolha.isConfirmed) return false;
+    const ini = await api_requisicao("POST", `/ordem_faturamento/${encodeURIComponent(r.codigo)}/cancelar`, { justificativa: escolha.value });
+    if (!ini.ok) { await avisarErroApi(ini, "Não foi possível cancelar a ordem"); return false; }
+    return acompanhar(r, { aoTerminar });
+}
+
 /* ---------- Andamento e resultado ---------- */
+
+const VERBO = { estornar: "Estornando", cancelar: "Cancelando", faturar: "Faturando" };
 
 /** Acompanha a execução em segundo plano até terminar (ou o usuário fechar a janela) e mostra o resultado. */
 export async function acompanhar(r, { aoTerminar = () => {} } = {}) {
@@ -113,7 +180,7 @@ export async function acompanhar(r, { aoTerminar = () => {} } = {}) {
         a = resp.dados;
         const u = a.ultima || {};
         if (!fechou && u.total) {
-            $("#andamento_ordem").text(`${u.operacao === "estornar" ? "Estornando" : "Faturando"}: ${u.feitos || 0} de ${u.total}.`);
+            $("#andamento_ordem").text(`${VERBO[u.operacao] || "Faturando"}: ${u.feitos || 0} de ${u.total}.`);
             $("#barra_ordem").css("width", `${Math.round(((u.feitos || 0) * 100) / u.total)}%`);
         }
         if (!a.em_execucao && u.situacao !== "P") break;
@@ -126,17 +193,21 @@ export async function acompanhar(r, { aoTerminar = () => {} } = {}) {
 }
 
 async function mostrarResultado(r, u) {
-    const estorno = u.operacao === "estornar";
+    // Estornar e cancelar listam notas (descricao); faturar lista as notas geradas por pedido ou por título
+    const porNota = u.operacao === "estornar" || u.operacao === "cancelar";
+    const cancelar = u.operacao === "cancelar";
     const notas = u.notas || [];
     const pend = u.pendencias || [];
-    const fiscais = notas.filter((n) => !estorno && ["55", "65"].includes(String(n.modelo || "")));
+    const fiscais = notas.filter((n) => !porNota && ["55", "65"].includes(String(n.modelo || "")));
+    const deQuem = (x) => (x.titulo ? `Título ${escapar(x.documento || x.titulo)} do pedido ${escapar(x.pedido)}` : `pedido ${escapar(x.pedido)}`);
+    const rotulos = cancelar ? ["Notas canceladas", "Não canceladas"] : porNota ? ["Notas excluídas", "Não excluídas"] : ["Notas geradas", "Pendentes"];
     const html = `
         ${u.erro ? `<p class="text-danger small text-left">${escapar(u.erro)}</p>` : ""}
-        <p class="text-left small font-weight-bold mb-1">${estorno ? "Notas excluídas" : "Notas geradas"}: ${notas.length}</p>
-        ${lista(notas.map((n) => (estorno ? escapar(n.descricao) : `${escapar(n.serie)}-${escapar(n.numero)} · pedido ${escapar(n.pedido)} · ${escapar(n.cliente)} · ${moeda(n.total)}`)))}
-        ${pend.length ? `<p class="text-left small font-weight-bold mb-1 text-danger">${estorno ? "Não excluídas" : "Pendentes"}: ${pend.length}</p>
-            ${lista(pend.map((x) => `${estorno ? escapar(x.descricao) : `Pedido ${escapar(x.pedido)} · ${escapar(x.cliente)}`}<br><span class="text-muted">${escapar(x.motivo)}</span>`))}
-            ${estorno ? "" : '<p class="small text-muted text-left mb-0">Resolva o motivo e use "Faturar os pendentes": só os pedidos sem nota são faturados.</p>'}` : ""}
+        <p class="text-left small font-weight-bold mb-1">${rotulos[0]}: ${notas.length}</p>
+        ${lista(notas.map((n) => (porNota ? escapar(n.descricao) : `${escapar(n.serie)}-${escapar(n.numero)} · ${deQuem(n)} · ${escapar(n.cliente)} · ${moeda(n.total)}`)))}
+        ${pend.length ? `<p class="text-left small font-weight-bold mb-1 text-danger">${rotulos[1]}: ${pend.length}</p>
+            ${lista(pend.map((x) => `${porNota ? escapar(x.descricao) : `${deQuem(x)} · ${escapar(x.cliente)}`}<br><span class="text-muted">${escapar(x.motivo)}</span>`))}
+            ${porNota ? "" : '<p class="small text-muted text-left mb-0">Resolva o motivo e use "Faturar os pendentes": só o que ficou sem nota é faturado.</p>'}` : ""}
         <p class="small text-left mt-2 mb-0">Situação da ordem: <b>${u.situacao_ordem === "F" ? "Faturada" : u.situacao_ordem === "C" ? "Cancelada" : "Em aberto"}</b></p>`;
     const res = await Swal.fire({
         icon: u.situacao === "E" ? "error" : pend.length ? "warning" : "success", title: escapar(u.titulo || "Ordem processada"), html, width: "44rem",

@@ -1,11 +1,13 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { SITUACOES_NFE } from "./listagem.js";
+import { cancelarFaturamento } from "./alteracoes.js";
 
 /*
  * Gerenciador de faturamentos > visualização > card "Documento fiscal" (NF-e, NFC-e e NFS-e pelo SysNF).
  * O card só aparece quando a empresa emite aquele documento pelo SysNF (GET /sysnf/faturamento/:id). A emissão é o botão
  * "Transmitir" da barra (POST /faturamentos/transmitir, que a API encaminha ao SysNF); aqui ficam conferir o cadastro, consultar
- * a SEFAZ, imprimir, baixar o XML, cancelar e carta de correção. API: api/docs/sysnf/nfe.md e nfse.md (permissão 033.20).
+ * a SEFAZ, imprimir, baixar o XML, cancelar (033.03, pelo cancelamento do faturamento) e carta de correção. API:
+ * api/docs/sysnf/nfe.md e nfse.md (permissão 033.20).
  */
 
 const escapar = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -106,16 +108,10 @@ async function pedirTexto({ titulo, rotulo, minimo, maximo, confirmar, cor }) {
     return r.isConfirmed ? String(r.value).trim() : null;
 }
 
+// Cancelar: desde 20/12/2026 pelo cancelamento do faturamento (033.03), que cancela no órgão pelo SysNF e desfaz no SAX
+// (estoque, títulos, pedido), em vez de só marcar o documento como cancelado
 async function cancelar() {
-    const justificativa = await pedirTexto({
-        titulo: `Cancelar a ${doc.nome}?`, rotulo: "Justificativa (15 a 255 caracteres). O cancelamento é enviado à SEFAZ e não pode ser desfeito.",
-        minimo: 15, maximo: 255, confirmar: "Cancelar a nota", cor: "#d33",
-    });
-    if (justificativa === null) return null;
-    const r = await api_requisicao("POST", caminho("cancelar"), { justificativa });
-    if (!r.ok) return avisarErroApi(r, `Não foi possível cancelar a ${doc.nome}`);
-    toastr.success(`${doc.nome} cancelada.`);
-    aoMudar();
+    await cancelarFaturamento(codigoAtual, aoMudar);
     return null;
 }
 
