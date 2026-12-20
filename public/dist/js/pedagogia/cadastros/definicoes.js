@@ -1,0 +1,140 @@
+/*
+ * Pedagogia > Cursos (App\Controllers\Pedagogia\Cadastros): o que muda de um cadastro para outro na listagem
+ * (index.js) e no formulário (form.js). API: controllers/pedagogia/cadastros (/curso, /pacote, /pacote_sub).
+ *
+ *   api        recurso da API
+ *   tela       chave dos filtros salvos e das colunas da grid (TELAS da API)
+ *   singular/plural/genero  textos do resumo e das mensagens
+ *   subtitulo(r)  linha secundária da coluna principal da grid
+ *   campos     campos simples do formulário: id -> tipo (texto | sn | inteiro)
+ *   opcoes     selects preenchidos por GET <api>/opcoes: id -> lista da resposta
+ *   obrigatorios [[campo do foco, rótulo, (dados) => válido]]
+ *   extras     listas e regras próprias do formulário (curso.js) { iniciar, coletar, preencher, validar }
+ *   previa     painel lateral da listagem (curso.js) { carregar, desenhar }
+ *   maisAcoes(r)  grupos do menu "Mais ações" ([[título, [[ação, ícone, texto]]]]; ação = data-aviso-<ação> da .tela)
+ *   acao(acao, r) o que cada item do menu faz
+ */
+import { abrirTelaFiltrada, condicaoEm, janela, falhou, consultar, tabela, dataBr } from "../../helpers/acoes_registro.js";
+import { horasMinutos } from "../../helpers/buscas/disciplina.js";
+import { extrasCurso, carregarResumoCurso, desenharResumoCurso } from "./curso.js";
+
+export function escapar(texto) {
+    return String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+const qtd = (n, um, varios) => `${Number(n || 0).toLocaleString("pt-BR")} ${Number(n) === 1 ? um : varios}`;
+export const FORMATOS = { MODULAR: "Modular", REGULAR: "Regular" };
+export const AVALIACOES = { "POR PACOTE": "Por pacote", "POR DISCIPLINA": "Por disciplina" };
+const base = () => window.base_url || "";
+
+// Turmas do curso (janela): as 5 mais recentes vêm na prévia; a janela mostra as mesmas com o total
+async function turmasDoCurso(r) {
+    const $m = janela("Turmas do curso", escapar(`${r.descricao} (${r.sigla})`), "modal-lg");
+    try {
+        const d = await consultar(`/curso/${encodeURIComponent(r.codigo)}/resumo`);
+        const linhas = (d.turmas || []).map((t) => `<tr><td><div class="grid-titulo">${escapar(t.descricao)}</div><div class="grid-subtitulo">Turma ${escapar(t.codigo)}</div></td>
+            <td class="text-nowrap">${t.inicio ? dataBr(t.inicio) : "—"}${t.termino ? ` a ${dataBr(t.termino)}` : ""}</td>
+            <td class="text-right">${escapar(t.capacidade || "")}</td></tr>`);
+        $m.find(".modal-body").html(`${Number(d.qtd_turmas) > linhas.length ? `<p class="text-muted">As ${linhas.length} turmas mais recentes de ${qtd(d.qtd_turmas, "turma", "turmas")}. As turmas são cadastradas no SAX desktop (Pedagogia &gt; Turmas).</p>` : '<p class="text-muted">As turmas são cadastradas no SAX desktop (Pedagogia &gt; Turmas).</p>'}
+            ${tabela([["Turma"], ["Período"], ["Vagas", true]], linhas, "Nenhuma turma usa este curso.")}`);
+    } catch (e) {
+        falhou($m, e);
+    }
+}
+
+const cursosCom = (campo, r, rotulo) => abrirTelaFiltrada({
+    chave: "pedagogia_cursos", rota: "pedagogia/cadastros/cursos",
+    condicao: condicaoEm(campo, r.codigo, rotulo), filtros: { texto: "", formato: "", categoria: "", ativo: "" },
+});
+
+export const CADASTROS = {
+    cursos: {
+        api: "/curso", tela: "pedagogia_cursos", singular: "curso", plural: "cursos", genero: "o", foco: "descricao",
+        subtitulo: (r) => [r.sigla, r.nome_categoria].filter(Boolean).join(" · "),
+        prioridade: { descricao: 1, sigla: 3, formato: 4, codigo: 5, ativo: 5 },
+        campos: {
+            descricao: "texto", sigla: "texto", categoria: "texto", formato: "texto", tipo_avaliacao: "texto", idade_minima: "inteiro", aulas_matricula: "inteiro",
+            relatorio: "texto", req_fundamental: "sn", req_ensinomedio: "sn", req_informatica: "sn", obs: "texto",
+        },
+        opcoes: { categoria: "categorias", relatorio: "relatorios" },
+        inativos: { categoria: true },
+        padrao: { formato: "MODULAR", tipo_avaliacao: "POR PACOTE", idade_minima: 0, aulas_matricula: 0, req_fundamental: "N", req_ensinomedio: "N", req_informatica: "N" },
+        obrigatorios: [
+            ["#descricao", "Descrição", (d) => d.descricao],
+            ["#sigla", "Sigla (até 5 caracteres)", (d) => d.sigla && d.sigla.length <= 5],
+            ["#categoria", "Categoria", (d) => d.categoria],
+            ["#idade_minima", "Idade mínima (número inteiro de 0 a 150)", (d) => /^\d+$/.test(String(d.idade_minima)) && Number(d.idade_minima) <= 150],
+            ["#aulas_matricula", "Aulas para matrícula (número inteiro)", (d) => d.aulas_matricula === "" || /^\d+$/.test(String(d.aulas_matricula))],
+        ],
+        extras: extrasCurso,
+        previa: { carregar: carregarResumoCurso, desenhar: desenharResumoCurso },
+        maisAcoes: () => [
+            ["Consultar", [["turmas", "fa-users", "Turmas do curso"]]],
+            ["Cadastro", [["duplicar", "fa-clone", "Duplicar curso"]]],
+        ],
+        acao(acao, r) {
+            if (acao === "turmas") turmasDoCurso(r);
+            else if (acao === "duplicar") location.href = `${base()}/pedagogia/cadastros/cursos/create?duplicar=${encodeURIComponent(r.codigo)}`;
+        },
+    },
+    pacotes: {
+        api: "/pacote", tela: "pedagogia_pacotes", singular: "pacote", plural: "pacotes", genero: "o", foco: "descricao",
+        subtitulo: (r) => (Number(r.qtd_subpacotes) ? qtd(r.qtd_subpacotes, "sub-pacote", "sub-pacotes") : "Sem sub-pacotes"),
+        prioridade: { descricao: 1, qtd_cursos: 3, codigo: 4, ativo: 4 },
+        campos: { descricao: "texto" },
+        padrao: {},
+        obrigatorios: [["#descricao", "Descrição", (d) => d.descricao]],
+        // Visualização: lista dos sub-pacotes do pacote
+        aoCarregar(r) {
+            const subs = r.subpacotes || [];
+            $("#subpacotes_qtd").text(subs.length || "");
+            if (subs.length) {
+                $("#lista_subpacotes").html(`<ul class="list-group">${subs.map((s) => `<li class="list-group-item d-flex align-items-center">
+                    <a class="flex-grow-1" href="${base()}/pedagogia/cadastros/sub_pacotes/view/${encodeURIComponent(s.codigo)}">${escapar(s.descricao)}</a>
+                    ${s.ativo === "N" ? '<span class="badge badge-secondary">Inativo</span>' : ""}</li>`).join("")}</ul>`);
+            }
+        },
+        maisAcoes: () => [
+            ["Consultar", [["subpacotes", "fa-layer-group", "Sub-pacotes do pacote"], ["cursos", "fa-graduation-cap", "Cursos com o pacote"]]],
+            ["Cadastro", [["novo-sub", "fa-plus", "Novo sub-pacote neste pacote"]]],
+        ],
+        acao(acao, r) {
+            const rotulo = String(r.descricao || "").trim();
+            if (acao === "subpacotes") {
+                abrirTelaFiltrada({ chave: "pedagogia_sub_pacotes", rota: "pedagogia/cadastros/sub_pacotes", condicao: null, filtros: { texto: "", pacote: String(r.codigo), ativo: "" } });
+            } else if (acao === "cursos") cursosCom("pacote", r, rotulo);
+            else if (acao === "novo-sub") location.href = `${base()}/pedagogia/cadastros/sub_pacotes/create?pacote=${encodeURIComponent(r.codigo)}`;
+        },
+    },
+    sub_pacotes: {
+        api: "/pacote_sub", tela: "pedagogia_sub_pacotes", singular: "sub-pacote", plural: "sub-pacotes", genero: "o", foco: "pacote",
+        subtitulo: (r) => (r.nome_pacote ? `Pacote ${r.nome_pacote}` : ""),
+        prioridade: { descricao: 1, nome_pacote: 2, codigo: 4, ativo: 4 },
+        campos: { pacote: "texto", descricao: "texto" },
+        opcoes: { pacote: "pacotes" },
+        inativos: { pacote: true },
+        padrao: {},
+        obrigatorios: [
+            ["#pacote", "Pacote", (d) => d.pacote],
+            ["#descricao", "Descrição", (d) => d.descricao],
+        ],
+        maisAcoes: () => [["Consultar", [["cursos", "fa-graduation-cap", "Cursos com o sub-pacote"]]]],
+        acao(acao, r) {
+            if (acao === "cursos") cursosCom("sub_pacote", r, `${String(r.nome_pacote || "").trim()} > ${String(r.descricao || "").trim()}`);
+        },
+    },
+};
+
+// Desenho das colunas próprias dos cadastros na grid
+export const DESENHOS = {
+    titulo: (c, r, def) => {
+        const sub = def.subtitulo(r);
+        // Selo de inativo junto ao nome (a coluna Situação pode ficar recolhida em telas estreitas)
+        const selo = r.ativo === "N" ? ' <span class="badge badge-secondary align-middle">Inativo</span>' : "";
+        return `<div class="grid-titulo">${escapar(r[c.dado] || "—")}${selo}</div>${sub ? `<div class="grid-subtitulo">${escapar(sub)}</div>` : ""}`;
+    },
+    horas: (c, r) => (Number(r[c.dado]) ? `<span class="grid-numero">${horasMinutos(r[c.dado])}</span>` : '<span class="grid-subtitulo">—</span>'),
+    formato: (c, r) => (r[c.dado] ? `<span class="badge ${r[c.dado] === "MODULAR" ? "badge-info" : "badge-light border"}">${escapar(FORMATOS[r[c.dado]] || r[c.dado])}</span>` : '<span class="grid-subtitulo">—</span>'),
+    avaliacao: (c, r) => escapar(AVALIACOES[r[c.dado]] || ""),
+    situacao: (c, r) => (r[c.dado] === "N" ? '<span class="badge badge-secondary">Inativo</span>' : '<span class="badge badge-success">Ativo</span>'),
+};

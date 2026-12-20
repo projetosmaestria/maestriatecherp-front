@@ -321,6 +321,11 @@ const ROTAS = [
   { rota: 'realty/dimob', modulo: 8, nome: 'Consulta Dimob' },
   { rota: 'realty/rent_adjustments', modulo: 8, nome: 'Reajuste anual de aluguel' },
 
+  // ---- Módulo 5 · Pedagogia ----
+  { rota: 'pedagogia/cadastros/cursos', modulo: 5, nome: 'Cursos' },
+  { rota: 'pedagogia/cadastros/pacotes', modulo: 5, nome: 'Pacotes' },
+  { rota: 'pedagogia/cadastros/sub_pacotes', modulo: 5, nome: 'Sub-pacotes' },
+
   // ---- Módulo 9 · PPCP ----
   { rota: 'ppcp/cadastros/celulas', modulo: 9, nome: 'Células de trabalho' },
   { rota: 'ppcp/cadastros/conjuntos', modulo: 9, nome: 'Conjuntos' },

@@ -1258,6 +1258,15 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('integracoes/xkey-marketplace/(:num)', 'XkeyMarketplace::index/$1');
     });
 
+    // Pedagogia > Cursos: cursos, pacotes e sub-pacotes (App\Controllers\Pedagogia\Cadastros)
+    $routes->group('pedagogia', ["namespace" => "App\Controllers\Pedagogia"], function($routes) {
+        $routes->get('cadastros/(:segment)', 'Cadastros::index/$1');
+        $routes->get('cadastros/(:segment)/create', 'Cadastros::create/$1');
+        $routes->get('cadastros/(:segment)/edit/(:num)', 'Cadastros::edit/$1/$2');
+        $routes->get('cadastros/(:segment)/view/(:num)', 'Cadastros::view/$1/$2');
+        $routes->get('cadastros/(:segment)/exportar/(:alpha)', 'Cadastros::exportar/$1/$2');
+    });
+
     $routes->group('ppcp', ["namespace" => "App\Controllers\Ppcp"], function($routes) {
         $routes->get('home', 'Dashboard::index');
         $routes->get('dashboard', 'Dashboard::index');

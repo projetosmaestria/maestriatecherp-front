@@ -2301,6 +2301,82 @@
 				</ul>
 			</li>
 
+		<?php elseif (session()->get('modulo') == 5): // PEDAGOGIA
+		?>
+			<?php
+			// Menu do desktop (u_menupedagogico), na mesma ordem. Item com rota abre a tela do SAX Web; sem rota ainda só
+			// existe no desktop: aparece com a marca "desktop" e o clique avisa onde fica.
+			// "Novo pacote" e "Novo sub-pacote" do desktop são o botão Novo das listagens (Pacotes e Sub-pacotes).
+			// Item: [título, ícone, rota, permissão, controller]
+			$menu_pedagogia = [
+				['Tela inicial', 'fa-home', [
+					['Dashboard', 'fa-tachometer-alt'],
+				]],
+				['Vendas', 'fa-file-signature', [
+					['Contratos', 'fa-file-contract'],
+				]],
+				['Cursos', 'fa-graduation-cap', [
+					['Cursos', 'fa-graduation-cap', 'pedagogia/cadastros/cursos', '1055.01', 'cursos'],
+					['Pacotes', 'fa-box-open', 'pedagogia/cadastros/pacotes', '1056.01', 'pacotes'],
+					['Sub-pacotes', 'fa-layer-group', 'pedagogia/cadastros/sub_pacotes', '1056.01', 'sub_pacotes'],
+				]],
+				['Disciplinas', 'fa-book', [
+					['Disciplinas', 'fa-book'],
+					['Aulas / conteúdos', 'fa-chalkboard'],
+				]],
+				['Salas de aula', 'fa-door-open', [
+					['Salas', 'fa-door-open'],
+				]],
+				['Turmas', 'fa-users', [
+					['Turmas', 'fa-users'],
+					['Pautas de chamada', 'fa-clipboard-list'],
+					['Transferências', 'fa-exchange-alt'],
+					['Avaliações', 'fa-star-half-alt'],
+					['Aluno x presença', 'fa-user-check'],
+				]],
+				['Atividade extra classe', 'fa-running', [
+					['Atividades', 'fa-running'],
+					['Matrículas', 'fa-id-card'],
+				]],
+				['Agendamentos', 'fa-calendar-alt', [
+					['Feriados', 'fa-calendar-day', 'financial/holidays', '1026.01', null, '\App\Controllers\Financial\Holidays'],
+					['Reposições', 'fa-redo'],
+				]],
+			];
+			// Cadastro aberto: o segmento da rota (pedagogia/cadastros/<cadastro>) marca o item ativo
+			$cadastro_pedagogia = $controller == '\App\Controllers\Pedagogia\Cadastros' ? (string) service('uri')->getSegment(3) : '';
+			$item_ativo = static fn (array $item): bool => (isset($item[4]) && $item[4] !== null && $cadastro_pedagogia === $item[4]) || (isset($item[5]) && $controller == $item[5]);
+			foreach ($menu_pedagogia as [$grupo, $icone_grupo, $itens]):
+				$menu_open = (bool) array_filter($itens, $item_ativo);
+			?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas <?= $icone_grupo ?>"></i>
+					<p>
+						<?= $grupo ?>
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
+					<?php foreach ($itens as $item): ?>
+						<li class="nav-item">
+							<?php if (isset($item[2])): ?>
+								<a <?= bloqueio_permissao($item[3]) ?> href="<?= base_url($item[2]) ?>" class="nav-link <?= $item_ativo($item) ? 'active' : '' ?>">
+									<i class="fas <?= $item[1] ?> nav-icon"></i>
+									<p><?= $item[0] ?></p>
+								</a>
+							<?php else: ?>
+								<a href="#" class="nav-link so-desktop" data-so-desktop="<?= esc('Pedagogia > ' . $grupo . ' > ' . $item[0], 'attr') ?>">
+									<i class="fas <?= $item[1] ?> nav-icon"></i>
+									<p><?= $item[0] ?> <span class="badge badge-secondary right">desktop</span></p>
+								</a>
+							<?php endif; ?>
+						</li>
+					<?php endforeach; ?>
+				</ul>
+			</li>
+			<?php endforeach; ?>
+
 		<?php elseif (session()->get('modulo') == 6): // CRM E BI
 		?>
 			<!-- Vendas e Faturamento -->

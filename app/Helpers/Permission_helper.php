@@ -601,6 +601,9 @@ if (!function_exists('permissoes_grupos')) {
                     '11' => ['excluir ordens de produção', 'Excluir'],
                 ],
             ],
+            // Pedagogia > Cursos (faixa do SAX Web: o desktop não tinha código para cursos e pacotes)
+            '1055' => ['caminho' => 'Aba Pedagógico &gt; Cursos &gt; 1055 - Cursos', 'objeto' => 'cursos'],
+            '1056' => ['caminho' => 'Aba Pedagógico &gt; Cursos &gt; 1056 - Pacotes e sub-pacotes', 'objeto' => 'pacotes e sub-pacotes'],
             '427' => $cadastroPpcp('427 - Máquinas', 'máquinas'),
             '428' => $cadastroPpcp('428 - Ferramentas', 'ferramentas'),
             '429' => $cadastroPpcp('429 - Conjunto', 'conjuntos'),
@@ -2211,6 +2214,15 @@ if (!function_exists('tela_inicial_modulo')) {
         $rotas = [1 => 'sales/home', 2 => 'purchase/home', 3 => 'financial/home', 6 => 'crm/home', 7 => 'project/home', 9 => 'ppcp/home'];
         if (isset($rotas[$modulo])) {
             return $rotas[$modulo];
+        }
+        // Pedagogia: sem painel próprio no SAX Web, a primeira tela do menu que o usuário pode abrir
+        if ($modulo === 5) {
+            foreach (\App\Libraries\MapaTelas::telas() as $tela) {
+                if ($tela['m'] === 5 && $tela['bloqueio'] === '') {
+                    return $tela['rota'];
+                }
+            }
+            return '';
         }
         // Módulo contratado à parte (com a licença da empresa): a tela inicial que ele declarou
         $instalado = function_exists('modulo_instalado_por_id') ? modulo_instalado_por_id($modulo) : null;
