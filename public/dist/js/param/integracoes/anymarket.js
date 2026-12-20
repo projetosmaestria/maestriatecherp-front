@@ -8,19 +8,21 @@ import { buscarFornecedor, textoFornecedor } from "../../helpers/buscas/forneced
  * Parâmetros e Configurações > Integrações > AnyMarket — página única no padrão de formulário (molde: Loja Integrada).
  * Empresas: as liberadas ao usuário com a AnyMarket ativada na Loja de integrações (GET /integracoes/ativas).
  * Grava em PUT /integracao/anymarket/empresa/:id (inclui vendedores por marketplace e setores do estoque, que trocam a
- * lista inteira; o token em branco mantém o atual); "Testar conexão" (POST /integracao/anymarket/testar) confere o token
+ * lista inteira; o token em branco mantém o atual; estoque_por_local e as características das medidas do catálogo); "Testar conexão" (POST /integracao/anymarket/testar) confere o token
  * e o feed de pedidos; "Sincronizar agora" (POST .../empresa/:id/sincronizar, 433.51); log em GET .../log. Fila de envio
- * (estoque, preço, nota, XML, rastreio e cancelamento) em GET .../fila: reenviar, "Enviar agora" e "Enviar estoque e preço
+ * (catálogo — produto, grade, fotos, marca, categoria, grupo, subgrupo e local de estoque —, estoque, preço, nota, XML,
+ * rastreio e cancelamento) em GET .../fila (filtros situacao e objeto): reenviar, "Enviar agora" e "Enviar estoque e preço
  * de todos" com 433.50, excluir com 433.52 (DELETE .../fila). As datas da API vêm no horário de Brasília.
  */
 
 let empresa = null;
 let atual = null;
 let alterado = false;
-const listas = { tipos: [], formas: [], setores: [], tabelas: [], tiposPedido: [] };
+const listas = { tipos: [], formas: [], setores: [], tabelas: [], tiposPedido: [], caracteristicas: [] };
 const SWITCHES = ["importar_pagos", "importar_pendentes", "importar_fulfillment", "remover_full_sem_endereco", "cancelar_no_sax", "cancelar_aprovados",
     "transportadora_por_estado", "separar_produtos", "estoque_ao_importar", "confirmar_feed", "nome_cobranca", "endereco_cobranca", "calcular_ipi",
-    "integrar_estoque", "integrar_preco", "integrar_produto", "enviado_ao_faturar", "atualizar_conemb", "atualizar_ocoren"];
+    "integrar_estoque", "integrar_preco", "integrar_produto", "enviado_ao_faturar", "atualizar_conemb", "atualizar_ocoren", "estoque_por_local"];
+const MEDIDAS = ["largura", "altura", "comprimento"];
 const TIPOS_ANUNCIO = [["TODOS", "Todos"], ["MERCADOLIVRE_CLASSICO", "Mercado Livre clássico"], ["MERCADOLIVRE_PREMIUM", "Mercado Livre premium"]];
 let logOffset = 0;
 let filaOffset = 0;
@@ -53,10 +55,11 @@ function opcoes(sel, lista, texto, vazio) {
 
 async function carregarListas() {
     const pegar = (rota, extra = {}) => api_get(rota, { limit: 300, offset: 0, ...extra }).then((r) => (r && Array.isArray(r.data) ? r.data : [])).catch(() => []);
-    const [setores, tabelas, tipos, formas, tiposPedido] = await Promise.all([
+    const [setores, tabelas, tipos, formas, tiposPedido, caracteristicas] = await Promise.all([
         pegar("/setor/", { ativo: "S" }), pegar("/tabela_precos/"), pegar("/tipo_recebimento/", { ativo: "S", ordem: JSON.stringify([{ campo: "nome", ordem: "asc" }]) }), pegar("/forma_pagamento/"),
-        pegar("/tipo_pedido/", { limit: -1, ordem: JSON.stringify([{ campo: "codigo", ordem: "asc" }]) }),
+        pegar("/tipo_pedido/", { limit: -1, ordem: JSON.stringify([{ campo: "codigo", ordem: "asc" }]) }), pegar("/caracteristica/"),
     ]);
+    listas.caracteristicas = caracteristicas;
     listas.setores = setores.filter((s) => s.ativo !== "N").sort((a, b) => Number(a.codigo) - Number(b.codigo));
     listas.tabelas = tabelas.filter((t) => t.ativo !== "N");
     listas.tipos = tipos.filter((t) => !t.filial || Number(t.filial) === Number(empresa));
@@ -71,6 +74,7 @@ async function carregarListas() {
     opcoes("#am_tipo_recebimento", listas.tipos, (t) => `${t.codigo} - ${t.nome}`, "Escolha");
     opcoes("#am_forma_pagamento", listas.formas, (f) => `${f.codigo} - ${f.descricao}`, "Nenhuma");
     opcoes("#am_tipo_pedido", listas.tiposPedido, (t) => `${t.codigo} - ${t.descricao || t.tipo || ""}`, "Nenhum");
+    for (const m of MEDIDAS) opcoes(`#am_caracteristica_${m}`, listas.caracteristicas, (c) => `${c.codigo} - ${c.descricao}`, "Não envia");
 }
 
 /** Põe o valor no select, acrescentando a opção quando ela não está na lista (inativa ou ainda não listada). */
@@ -107,6 +111,7 @@ function preencher(c) {
     valorSelect("#am_tipo_recebimento", c.tipo_recebimento_padrao_id, `Tipo ${c.tipo_recebimento_padrao_id} (inativo)`);
     valorSelect("#am_forma_pagamento", c.forma_pagamento_padrao_id, `Forma ${c.forma_pagamento_padrao_id} (inativa)`);
     valorSelect("#am_tipo_pedido", c.tipo_pedido_id, `Tipo de pedido ${c.tipo_pedido_id}`);
+    for (const m of MEDIDAS) valorSelect(`#am_caracteristica_${m}`, c[`caracteristica_${m}_id`], `Característica ${c[`caracteristica_${m}_id`]}`);
     partesFormula(c.formula_partes, c.formula_marcacoes);
     $("#am_calculo_estoque").val(c.calculo_estoque || "ESTOQUE_ATUAL").trigger("change");
     $(".am-setor").prop("checked", false);
@@ -157,6 +162,7 @@ function dadosTela() {
         setores: $(".am-setor:checked").map(function () { return Number($(this).val()); }).get(),
         vendedores: vendedoresDaTela(),
     };
+    for (const m of MEDIDAS) d[`caracteristica_${m}_id`] = n(`#am_caracteristica_${m}`);
     for (const k of SWITCHES) d[k] = $(`#am_${k}`).is(":checked") ? "S" : "N";
     const token = $("#am_token").val().trim();
     if (token) d.token = token;
@@ -240,6 +246,16 @@ const linhaVendedorVazia = () => '<tr class="vazio"><td colspan="6" class="text-
 
 // ------------------------------------------------------------------------------------------------ fila
 
+// Rótulo do código de cada objeto da fila (estoque: id_objeto é a linha do saldo; vale o produto_id)
+const CODIGO_FILA = {
+    PRODUTO: "produto", FOTO_PRODUTO: "produto", PRECO_PRODUTO: "produto", ESTOQUE_PRODUTO: "produto", GRADE: "grade", FOTO_GRADE: "grade", MARCA_PRODUTO: "marca",
+    CATEGORIA_PRODUTO: "categoria", GRUPO_PRODUTO: "grupo", SUBGRUPO_PRODUTO: "subgrupo", SETOR_ESTOQUE: "setor",
+};
+const codigoFila = (l) => {
+    const rotulo = CODIGO_FILA[l.objeto];
+    const codigo = l.produto_id && String(l.produto_id) !== String(l.id_objeto) ? l.produto_id : l.id_objeto;
+    return rotulo ? `${rotulo} ${codigo}` : String(codigo ?? "");
+};
 const SELO_FILA = { aguardando: "badge-info", com_erro: "badge-warning", esgotada: "badge-danger", nao_enviado: "badge-secondary" };
 
 function marcadosFila() {
@@ -255,7 +271,8 @@ function atualizarBotoesFila() {
 async function carregarFila(doInicio) {
     if (doInicio) { filaOffset = 0; $("#am_fila").empty(); $("#am_fila_todos").prop("checked", false); }
     const situacao = $("#am_fila_situacao").val();
-    const r = await api_requisicao("GET", `/integracao/anymarket/empresa/${empresa}/fila?offset=${filaOffset}&limit=50${situacao ? `&situacao=${encodeURIComponent(situacao)}` : ""}`);
+    const objeto = $("#am_fila_objeto").val();
+    const r = await api_requisicao("GET", `/integracao/anymarket/empresa/${empresa}/fila?offset=${filaOffset}&limit=50${situacao ? `&situacao=${encodeURIComponent(situacao)}` : ""}${objeto ? `&objeto=${encodeURIComponent(objeto)}` : ""}`);
     if (!r.ok) return $("#am_fila").html('<tr><td colspan="5" class="text-muted">Sem acesso à fila.</td></tr>');
     const lista = r.dados.data || [];
     // No celular (abaixo de 768px) só ficam a caixa e "O que": a situação, o último resultado e as datas descem para dentro dela
@@ -263,7 +280,7 @@ async function carregarFila(doInicio) {
     const datas = (l) => `${dataHoraBr(l.data_cadastro)}${l.data_integracao ? ` · tentado ${dataHoraBr(l.data_integracao)}` : ""}`;
     $("#am_fila").append(lista.map((l) => `<tr>
         <td><input type="checkbox" class="am-fila-item" value="${l.id}" aria-label="Marcar"></td>
-        <td class="text-wrap"><span class="grid-titulo">${escapar(l.objeto_nome)}</span><div class="grid-subtitulo">${escapar(l.descricao || "")}<span class="grid-numero"> · ${l.produto_id && l.produto_id !== l.id_objeto ? `produto ${l.produto_id}` : l.id_objeto}</span></div>
+        <td class="text-wrap"><span class="grid-titulo">${escapar(l.objeto_nome)}</span><div class="grid-subtitulo">${escapar(l.descricao || "")}<span class="grid-numero"> · ${escapar(codigoFila(l))}</span></div>
             <div class="d-md-none mt-1">${selo(l, "text-wrap text-left ")}${l.tentativas ? ` <small class="text-muted">${l.tentativas} tentativa(s)</small>` : ""}
             ${l.resultado ? `<div class="small text-break mt-1">${escapar(l.resultado)}</div>` : ""}<div class="grid-subtitulo">Desde ${datas(l)}</div></div></td>
         <td class="d-none d-md-table-cell">${selo(l)}${l.tentativas ? `<div class="grid-subtitulo">${l.tentativas} tentativa(s)</div>` : ""}</td>
@@ -434,7 +451,7 @@ async function iniciar() {
     $("#btn_am_testar").on("click", testar);
     $("#btn_am_salvar").on("click", salvar);
     $("#btn_sincronizar").on("click", sincronizar);
-    $("#am_fila_situacao").on("change", () => carregarFila(true));
+    $("#am_fila_situacao, #am_fila_objeto").on("change", () => carregarFila(true));
     $("#btn_fila_mais").on("click", () => carregarFila(false));
     $("#am_fila").on("change", ".am-fila-item", atualizarBotoesFila);
     $("#am_fila_todos").on("change", function () { $(".am-fila-item").prop("checked", $(this).is(":checked")); atualizarBotoesFila(); });

@@ -4,7 +4,8 @@
 <?php
 /*
  * Integrações > AnyMarket: acesso (token), trava (SAX Web × SAX desktop), regras dos pedidos importados dos marketplaces,
- * vendedores por marketplace e tipo de anúncio, estoque (setores e fórmula), preço, retorno, fila de envio e log das chamadas.
+ * vendedores por marketplace e tipo de anúncio, estoque (setores, fórmula e por local), preço e catálogo (medidas pelas
+ * características), retorno, fila de envio (com os objetos do catálogo) e log das chamadas.
  * Permissões: 1014 (.01 consultar, .03 alterar, .06 testar) ou 315; 433.51 para sincronizar os pedidos; 433.50 para a fila
  * (reenviar, enviar agora, conferir tudo) e 433.52 para excluir da fila. A API confere de novo.
  */
@@ -248,15 +249,16 @@ $switch = function (string $id, string $rotulo, string $ajuda = '', string $col 
                                 <option value="PARTNER_ID">Código do produto (partnerId)</option>
                             </select>
                         </div>
+                        <?= $switch('estoque_por_local', 'Enviar o estoque por local', 'Ligado, o saldo de cada setor marcado abaixo vai para o seu local de estoque na AnyMarket (cada setor vira um local de estoque lá, com o nome do setor). Desligado, vai a soma dos setores num número só, como no SAX desktop.', 'col-12') ?>
                     </div>
                     <div class="form-group d-none" id="am_bloco_formula">
                         <label class="d-block mb-1 obrigatorio" id="am_formula_rotulo">O que entra no estoque customizado</label>
                         <div id="am_formula_partes" class="d-flex flex-wrap" style="gap:.25rem 1.25rem" role="group" aria-labelledby="am_formula_rotulo"></div>
                         <p class="ajuda mb-0 mt-1">As mesmas marcações da tela da AnyMarket no SAX desktop. O saldo de cada setor marcado abaixo é somado com estas parcelas.</p>
                     </div>
-                    <label class="d-block mb-1">Setores de estoque somados</label>
+                    <label class="d-block mb-1">Setores de estoque enviados</label>
                     <div id="am_setores_estoque" class="d-flex flex-wrap" style="gap:.25rem 1.25rem"><span class="text-muted small">Carregando...</span></div>
-                    <p class="ajuda mb-0 mt-1">Sem setor marcado nada é enviado (para não zerar os anúncios). Saldo negativo vai como zero. O prazo adicional de cada produto (Mais ações &gt; AnyMarket) vai junto.</p>
+                    <p class="ajuda mb-0 mt-1">Os saldos dos setores marcados são somados (ou enviados por local, com a opção acima). Sem setor marcado nada é enviado (para não zerar os anúncios). Saldo negativo vai como zero. O prazo adicional de cada produto (Mais ações &gt; AnyMarket) vai junto.</p>
                 </div>
             </div>
 
@@ -279,10 +281,28 @@ $switch = function (string $id, string $rotulo, string $ajuda = '', string $col 
                         <div class="col-lg-4 col-12 form-group">
                             <div class="custom-control custom-switch mt-lg-4">
                                 <input type="checkbox" class="custom-control-input campo-am" id="am_integrar_produto">
-                                <label class="custom-control-label" for="am_integrar_produto">Integrar os produtos (catálogo)</label>
+                                <label class="custom-control-label" for="am_integrar_produto">Enviar o catálogo</label>
                             </div>
-                            <p class="ajuda mb-0">Cadastro, fotos, marca e categorias dos produtos. Por enquanto enviados só pelo SAX desktop; no SAX Web, na próxima etapa.</p>
+                            <p class="ajuda mb-0">Produtos, grades (com as variações), marcas, categorias, grupos, subgrupos, locais de estoque e fotos vão do SAX para a AnyMarket pela fila. Só os produtos e grades marcados para a AnyMarket nesta empresa (Mais ações &gt; AnyMarket).</p>
                         </div>
+                    </div>
+                    <div id="am_bloco_catalogo">
+                        <label class="d-block mb-1" id="am_medidas_rotulo">Medidas do produto enviadas (em cm)</label>
+                        <div class="row" role="group" aria-labelledby="am_medidas_rotulo">
+                            <div class="col-lg-4 col-md-4 col-12 form-group">
+                                <label for="am_caracteristica_largura" class="small mb-1">Largura</label>
+                                <select id="am_caracteristica_largura" class="form-control campo-am"><option value="">Não envia</option></select>
+                            </div>
+                            <div class="col-lg-4 col-md-4 col-12 form-group">
+                                <label for="am_caracteristica_altura" class="small mb-1">Altura</label>
+                                <select id="am_caracteristica_altura" class="form-control campo-am"><option value="">Não envia</option></select>
+                            </div>
+                            <div class="col-lg-4 col-md-4 col-12 form-group">
+                                <label for="am_caracteristica_comprimento" class="small mb-1">Comprimento</label>
+                                <select id="am_caracteristica_comprimento" class="form-control campo-am"><option value="">Não envia</option></select>
+                            </div>
+                        </div>
+                        <p class="ajuda mb-0">Escolha a característica do produto que guarda cada medida (a mesma usada no SAX desktop). O peso vai do cadastro do produto, conforme a definição do peso nos parâmetros do sistema.</p>
                     </div>
                 </div>
             </div>
@@ -309,6 +329,30 @@ $switch = function (string $id, string $rotulo, string $ajuda = '', string $col 
                 </div>
                 <div class="card-body">
                     <div class="d-flex flex-wrap align-items-center mb-2" style="gap:.75rem">
+                        <select id="am_fila_objeto" class="form-control form-control-sm" style="max-width:240px" aria-label="O que">
+                            <option value="">Tudo</option>
+                            <optgroup label="Catálogo">
+                                <option value="PRODUTO">Produto</option>
+                                <option value="FOTO_PRODUTO">Fotos do produto</option>
+                                <option value="GRADE">Grade</option>
+                                <option value="FOTO_GRADE">Fotos da grade</option>
+                                <option value="MARCA_PRODUTO">Marca</option>
+                                <option value="CATEGORIA_PRODUTO">Categoria</option>
+                                <option value="GRUPO_PRODUTO">Grupo</option>
+                                <option value="SUBGRUPO_PRODUTO">Subgrupo</option>
+                                <option value="SETOR_ESTOQUE">Setor de estoque (local)</option>
+                            </optgroup>
+                            <optgroup label="Estoque e preço">
+                                <option value="ESTOQUE_PRODUTO">Estoque do produto</option>
+                                <option value="PRECO_PRODUTO">Preço do produto</option>
+                            </optgroup>
+                            <optgroup label="Pedidos">
+                                <option value="NOTA_FISCAL">Nota fiscal (faturado)</option>
+                                <option value="XML_NOTA_FISCAL">XML da nota fiscal</option>
+                                <option value="RASTREIO_TRANSPORTADORA">Rastreio (enviado/entregue)</option>
+                                <option value="STATUS_PEDIDO">Situação do pedido (cancelado)</option>
+                            </optgroup>
+                        </select>
                         <select id="am_fila_situacao" class="form-control form-control-sm" style="max-width:260px" aria-label="Situação">
                             <option value="">Todas</option>
                             <option value="com_erro,esgotada">Com erro</option>
@@ -329,7 +373,7 @@ $switch = function (string $id, string $rotulo, string $ajuda = '', string $col 
                         </table>
                     </div>
                     <button type="button" class="btn btn-sm btn-light border mt-2 d-none" id="btn_fila_mais">Carregar mais</button>
-                    <p class="ajuda mb-0 mt-2">Estoque, preço, nota, XML, rastreio e cancelamento dos pedidos vão à AnyMarket pela fila, a cada minuto. Com erro, o SAX tenta de novo sozinho depois de 5, 15, 60 e 240 minutos; depois de 5 tentativas a pendência espera você reenviar ou excluir. Os produtos enviados são os marcados para a AnyMarket no cadastro (Produtos ou Grades &gt; Mais ações &gt; AnyMarket).</p>
+                    <p class="ajuda mb-0 mt-2">Catálogo (produtos, grades, marcas, categorias, locais de estoque e fotos), estoque, preço, nota, XML, rastreio e cancelamento dos pedidos vão à AnyMarket pela fila, a cada minuto, nesta ordem: primeiro o que o produto usa (local, marca, categoria), depois o produto, o preço, o estoque e as fotos. Com erro, o SAX tenta de novo sozinho depois de 5, 15, 60 e 240 minutos; depois de 5 tentativas a pendência espera você reenviar ou excluir. Os produtos enviados são os marcados para a AnyMarket no cadastro (Produtos ou Grades &gt; Mais ações &gt; AnyMarket).</p>
                 </div>
             </div>
 
