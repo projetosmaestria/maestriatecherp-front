@@ -1251,6 +1251,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('integracoes/lojaintegrada/pedidos', 'LojaIntegrada::pedidos');
         $routes->get('integracoes/lojaintegrada/pedidos/exportar/(:alpha)', 'LojaIntegrada::exportar/$1');
         $routes->get('integracoes/lojaintegrada/(:num)', 'LojaIntegrada::index/$1');
+        // Integrações > AnyMarket (configuração por empresa, fila de envio e pedidos lidos dos marketplaces)
+        $routes->get('integracoes/anymarket', 'AnyMarket::index');
+        $routes->get('integracoes/anymarket/pedidos', 'AnyMarket::pedidos');
+        $routes->get('integracoes/anymarket/pedidos/exportar/(:alpha)', 'AnyMarket::exportar/$1');
+        $routes->get('integracoes/anymarket/(:num)', 'AnyMarket::index/$1');
         // Integrações > Xkey Marketplace (hub Plug4Market): configuração por empresa, canais de venda e log
         $routes->get('integracoes/xkey-marketplace', 'XkeyMarketplace::index');
         $routes->get('integracoes/xkey-marketplace/pedidos', 'XkeyMarketplace::pedidos');

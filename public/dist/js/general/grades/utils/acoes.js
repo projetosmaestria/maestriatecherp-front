@@ -1,6 +1,7 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { escapar, qtd, base, itensMenu as montarItens, janela, consultar, falhou, tabela, abrirTelaFiltrada, condicaoEm } from "../../../helpers/acoes_registro.js";
 import { abrirVinculoLojaIntegrada, marcarItemMenu } from "../../../helpers/lojaintegrada_vinculo.js";
+import { abrirVinculoAnyMarket, marcarItemMenuAnyMarket } from "../../../helpers/anymarket_vinculo.js";
 
 /*
  * Menu "Mais ações" da grade (linha da listagem e prévia), com as ações do menu de contexto da consulta de grades do
@@ -13,6 +14,8 @@ import { abrirVinculoLojaIntegrada, marcarItemMenu } from "../../../helpers/loja
  *   Duplicar grade               300.02  abre o cadastro de grade nova preenchido com os dados desta (grava só ao salvar)
  *   Loja Integrada               1014/315  vínculo da grade com a loja por empresa e "Enviar agora" (433.65); só aparece com a
  *                                         integração ligada em alguma empresa liberada (helpers/lojaintegrada_vinculo.js)
+ *   AnyMarket                    1014/315  vínculo da grade com a AnyMarket por empresa e "Enviar agora" (433.50); só aparece
+ *                                         com a integração ligada em alguma empresa liberada (helpers/anymarket_vinculo.js)
  */
 
 const grades = new Map();
@@ -33,12 +36,13 @@ const GRUPOS = [
     ["Ações", [
         ["duplicar", "fa-clone", "Duplicar grade"],
         ["lojaintegrada", "fa-shopping-bag", "Loja Integrada"],
+        ["anymarket", "fa-store-alt", "AnyMarket"],
     ]],
 ];
 
 export function itensMenu(g) {
     lembrar(g);
-    return marcarItemMenu(montarItens(GRUPOS, { atributo: "acao-grade", codigo: g.codigo }));
+    return marcarItemMenuAnyMarket(marcarItemMenu(montarItens(GRUPOS, { atributo: "acao-grade", codigo: g.codigo })));
 }
 
 const titulo = (g) => `Cód. ${escapar(g.codigo)}${g.descricao ? ` · ${escapar(g.descricao)}` : ""}`;
@@ -106,6 +110,7 @@ export function ligarAcoesGrade() {
             case "estrutura": estrutura(g); break;
             case "duplicar": duplicar(g); break;
             case "lojaintegrada": abrirVinculoLojaIntegrada("grade", g.codigo, g.descricao); break;
+            case "anymarket": abrirVinculoAnyMarket("grade", g.codigo, g.descricao); break;
             default: break;
         }
     });
