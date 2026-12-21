@@ -9,6 +9,7 @@ import { abrirExportacao } from "../../../helpers/exportacao.js";
 import { botaoMaisAcoes } from "../../../helpers/acoes_registro.js";
 import { criarPainelDetalhe, ligarPreviaGrid } from "../../../helpers/painel_detalhe.js";
 import { menuVenda, ligarAcoesVenda } from "./mais_acoes_vendas.js";
+import { assinaturaAtiva } from "../../../helpers/assinatura_eletronica.js";
 import { abrirGeracaoEtiquetas } from "../../../helpers/etiquetas.js";
 import { carregarResumo, desenharResumo, definirTela } from "./detalhe_vendas.js";
 import { abrirAtualizacaoValores } from "./atualizar_valores.js";
@@ -222,6 +223,8 @@ async function carregarOpcoes(c) {
     const [empresas, status] = await Promise.all([
         api_get("/empresa/", { situacao: "A", limit: 100, offset: 0 }).catch(() => null),
         api_get("/status/", { situacao: "", limit: 200, offset: 0 }).catch(() => null),
+        // O item "Assinatura eletrônica" do Mais ações só aparece com a integração ligada: a grid espera a resposta
+        assinaturaAtiva(),
     ]);
     const listaEmpresas = empresas && Array.isArray(empresas.data) ? empresas.data : [];
     $("#filtro_filial").append(listaEmpresas.map((e) => $("<option>").val(e.codigo).text(`${e.codigo} - ${e.nome_fantasia || e.razao_social}`)));

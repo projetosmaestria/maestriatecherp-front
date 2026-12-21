@@ -13,6 +13,9 @@ import { api_requisicao, avisarErroApi } from "./api/requisicao.js";
  *                `/cliente/12/contatos_efetuados` ou `/gestao_vendas/dashboard/cliente/12/contatos`
  *     aoAlterar  chamado depois de gravar ou excluir (a tela atualiza a linha ou a prévia)
  *
+ * Como o desktop: os três telefones do cadastro, o vendedor do cliente (aviso quando não tem), os totais de contatos e
+ * de não efetivados e "Efetivado" desmarcado; a lista vem de 50 em 50 ("Carregar mais", offset na API).
+ *
  * Sem permissão os botões aparecem e o clique mostra o aviso: data-aviso-contatos-novo (482.02),
  * data-aviso-contatos-excluir (482.04) e data-aviso-contatos-outros (482.10) na .tela.
  */
@@ -65,7 +68,14 @@ export async function abrirEfetuarContato({ cliente: c, url, aoAlterar = () => {
     }
     $m.find(".modal-title").text("Efetuar contato");
     $m.find(".modal-title").next(".grid-subtitulo").html(escapar(`${d.cliente.codigo} - ${textoValido(d.cliente.apelido) || d.cliente.nome || ""}`));
-    const tel = telefone(d.cliente.celular) || telefone(d.cliente.telefone) || telefone(d.cliente.telefone_res);
+    // Telefones do cadastro (comercial, celular e residencial), cada um com ligar e, no celular, o WhatsApp
+    const telefones = [["Comercial", d.cliente.telefone], ["Celular", d.cliente.celular], ["Residencial", d.cliente.telefone_res]]
+        .map(([rotulo, t]) => [rotulo, telefone(t)]).filter(([, t]) => t)
+        .map(([rotulo, t]) => {
+            const digitos = t.replace(/\D/g, "");
+            const whats = digitos.length === 11 ? ` <a href="https://wa.me/55${digitos}" target="_blank" rel="noopener" class="ml-1" title="Conversar no WhatsApp"><i class="fab fa-whatsapp text-success"></i><span class="sr-only">WhatsApp</span></a>` : "";
+            return `<div class="pd-linha"><span>${rotulo}</span><span><a href="tel:${digitos}">${escapar(t)}</a>${whats}</span></div>`;
+        });
     const compradores = d.compradores.map((x) => {
         const t = telefone(x.celular) || telefone(x.telefone);
         return `<li><b>${escapar(x.nome || "—")}</b>${x.setor ? ` <span class="grid-subtitulo">(${escapar(x.setor)})</span>` : ""}<div class="grid-subtitulo">${[t, x.email].filter(Boolean).map(escapar).join(" · ") || "sem telefone ou e-mail"}</div></li>`;
@@ -79,7 +89,7 @@ export async function abrirEfetuarContato({ cliente: c, url, aoAlterar = () => {
                 </div>
                 <div class="form-group col-sm-7 d-flex align-items-end">
                     <div class="custom-control custom-checkbox mb-2">
-                        <input type="checkbox" class="custom-control-input" id="ce_efetivado" checked>
+                        <input type="checkbox" class="custom-control-input" id="ce_efetivado">
                         <label class="custom-control-label" for="ce_efetivado">Contato efetivado (falou com o cliente)</label>
                     </div>
                 </div>
@@ -92,15 +102,31 @@ export async function abrirEfetuarContato({ cliente: c, url, aoAlterar = () => {
         </form>`
         : `<button type="button" class="btn btn-outline-primary" data-sem-permissao="${escapar(avisoAcao("contatos-novo"))}"><i class="fas fa-plus mr-1"></i>Registrar contato</button>`;
     $m.find(".modal-body").html(`
-        <div class="pd-linha mb-2"><span>Telefone</span><span>${tel ? escapar(tel) : "—"}</span></div>
-        <div class="pd-linha mb-3"><span>Último contato</span><span id="ce_ultimo">${dataBr(d.cliente.ultimo_contato) || "—"}</span></div>
+        ${d.cliente.vendedor === 0 ? '<div class="alert alert-warning py-2 mb-2"><i class="fas fa-exclamation-triangle mr-1"></i>Este cliente não tem vendedor cadastrado.</div>' : ""}
+        <div class="mb-3">
+            ${telefones.join("") || '<div class="pd-linha"><span>Telefone</span><span>—</span></div>'}
+            ${d.cliente.vendedor_nome ? `<div class="pd-linha"><span>Vendedor</span><span>${escapar(d.cliente.vendedor_nome)}</span></div>` : ""}
+            <div class="pd-linha"><span>Último contato</span><span id="ce_ultimo">${dataBr(d.cliente.ultimo_contato) || "—"}</span></div>
+        </div>
         <h6>Compradores</h6>
         ${compradores.length ? `<ul class="barras-lista mb-3">${compradores.join("")}</ul>` : '<p class="text-muted">Nenhum contato marcado como comprador.</p>'}
         <h6>Novo contato</h6>
         ${formulario}
-        <h6 class="mt-3">Últimos contatos</h6>
+        <h6 class="mt-3 d-flex flex-wrap justify-content-between" style="gap:.5rem"><span>Últimos contatos</span><span class="grid-subtitulo font-weight-normal" id="ce_totais"></span></h6>
         <ul class="barras-lista" id="ce_lista">${d.efetuados.map((x) => linhaEfetuado(x, d.pode.excluir)).join("")}</ul>
-        <p class="text-muted ${d.efetuados.length ? "d-none" : ""}" id="ce_vazio">Nenhum contato registrado.</p>`);
+        <p class="text-muted ${d.efetuados.length ? "d-none" : ""}" id="ce_vazio">Nenhum contato registrado.</p>
+        <div class="text-center"><button type="button" class="btn btn-light border btn-sm d-none" id="ce_mais">Carregar mais</button></div>`);
+
+    // Totais do desktop (total de contatos e não efetivados) e o próximo bloco da lista
+    let proximo = null;
+    const mostrarTotais = (n) => {
+        const t = n.totais || { contatos: n.efetuados.length, nao_efetivados: 0 };
+        $("#ce_totais").text(t.contatos ? `${t.contatos.toLocaleString("pt-BR")} contato${t.contatos === 1 ? "" : "s"} · ${t.nao_efetivados.toLocaleString("pt-BR")} não efetivado${t.nao_efetivados === 1 ? "" : "s"}` : "");
+        proximo = n.proximo ?? null;
+        $("#ce_mais").toggleClass("d-none", proximo === null);
+    };
+    mostrarTotais(d);
+    const comOffset = (offset) => `${url}${url.includes("?") ? "&" : "?"}offset=${offset}`;
 
     /** Relê os contatos (com o nome de quem lançou) depois de gravar ou excluir. */
     const recarregarLista = async () => {
@@ -109,8 +135,20 @@ export async function abrirEfetuarContato({ cliente: c, url, aoAlterar = () => {
             $("#ce_lista").html(n.efetuados.map((x) => linhaEfetuado(x, n.pode.excluir)).join(""));
             $("#ce_vazio").toggleClass("d-none", n.efetuados.length > 0);
             $("#ce_ultimo").text(dataBr(n.cliente.ultimo_contato) || "—");
+            mostrarTotais(n);
         } catch (e) { /* a lista fica como estava */ }
     };
+
+    $m.on("click", "#ce_mais", async function () {
+        if (proximo === null) return;
+        $(this).prop("disabled", true);
+        try {
+            const n = await consultar(comOffset(proximo));
+            $("#ce_lista").append(n.efetuados.map((x) => linhaEfetuado(x, n.pode.excluir)).join(""));
+            mostrarTotais(n);
+        } catch (e) { toastr["warning"]("Não foi possível carregar mais contatos agora."); }
+        $(this).prop("disabled", false);
+    });
 
     $m.on("click", ".ce-excluir", async function () {
         const $li = $(this).closest("li");

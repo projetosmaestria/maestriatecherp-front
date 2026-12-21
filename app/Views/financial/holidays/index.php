@@ -111,7 +111,7 @@
     <?= $this->section('delete_content') ?>
     <div class="row col-sm-12">
         <p class="mb-2">Remover definitivamente o(s) feriado(s) selecionado(s)?</p>
-        <p class="text-muted small mb-0">Feriados do Pedagógico (de turmas) só são removidos pelo SAX desktop, que recalcula a pré-pauta das aulas; se algum estiver na seleção, nenhum é removido.</p>
+        <p class="text-muted small mb-0">Ao remover um feriado pedagógico ou a justificativa de uma turma, a pré-pauta das turmas afetadas é recalculada.</p>
     </div>
     <?= $this->endSection() ?>
     <?= $this->include('includes/modals/delete') ?>

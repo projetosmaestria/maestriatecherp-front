@@ -1,6 +1,7 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
+import { botaoMercosGrid } from "../../../helpers/mercos_vinculo.js";
 import { formatarValor, prioridadeColuna } from "../../../helpers/colunas_grid.js";
 
 
@@ -33,6 +34,7 @@ function colunaAcoes(r) {
         <div class="btn-group">
             <a href="${base}/financial/receipt_type/view/${r.codigo}" class="btn btn-sm btn-light border">Ver</a>
             ${editar}
+            ${botaoMercosGrid("tipo_recebimento", r.codigo, r.nome)}
         </div>`;
 }
 

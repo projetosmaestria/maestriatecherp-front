@@ -189,6 +189,31 @@ $momentos = ['juros' => 'Juros', 'multa' => 'Multa', 'desconto' => 'Desconto'];
 
             <?= $this->include('includes/campo_projuris') ?>
 
+            <?php // Espécie na Nextop: só aparece com a Nextop ligada em alguma empresa liberada (public/dist/js/financial/receipt_type/form/principal.js) ?>
+            <div class="card" id="card_nextop" hidden>
+                <div class="card-header"><h2 class="card-title">Nextop</h2></div>
+                <div class="card-body pb-1">
+                    <div class="row">
+                        <div class="col-12 col-md-6">
+                            <div class="form-group">
+                                <label for="especie_nextop">Espécie na Nextop</label>
+                                <select class="form-control" id="especie_nextop" name="especie_nextop" <?= $bloqueio ?>>
+                                    <option value="1">1 - Dinheiro</option>
+                                    <option value="2">2 - Cartão próprio</option>
+                                    <option value="3">3 - Cartão de terceiros</option>
+                                    <option value="4">4 - Cheque à vista</option>
+                                    <option value="5">5 - Cheque pré-datado</option>
+                                    <option value="6">6 - Ticket / vale</option>
+                                    <option value="7">7 - Contra vale</option>
+                                    <option value="99">99 - Personalizado</option>
+                                </select>
+                                <div class="ajuda">Como o pagamento aparece no monitoramento do caixa da Nextop quando o SAX PDV fecha o cupom. "Personalizado" mostra o pagamento sem espécie definida.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div class="secoes-recolhiveis">
                 <div class="card">
                     <div class="card-header">

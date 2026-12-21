@@ -1,6 +1,7 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { escapar, qtd, base, itensMenu as montarItens, janela, consultar, falhou, abrirTelaFiltrada, condicaoEm } from "../../../helpers/acoes_registro.js";
+import { abrirCaracteristicaXkey, marcarItemMenu as marcarXkey } from "../../../helpers/xkeymarketplace_catalogo.js";
 
 /*
  * Menu "Mais ações" da característica de grade (linha da listagem e tela do registro). Sem a permissão o item aparece e
@@ -9,7 +10,9 @@ import { escapar, qtd, base, itensMenu as montarItens, janela, consultar, falhou
  *   Variações com valor fora da lista     057.01  janela com as variações cujo valor não existe na lista da característica,
  *                                                  por texto e grade; "Substituir" (057.03) troca o texto antigo por um valor
  *                                                  da lista em todas as variações e refaz a descrição dos produtos
- * As integrações (MKX, XPlug) ficam fora desta etapa.
+ *   Xkey Marketplace                      1014/315  campo da variação e código de cada valor na loja por empresa
+ *                                                  (helpers/xkeymarketplace_catalogo.js); só com a integração ligada
+ * As demais integrações (MKX, XPlug) ficam fora desta etapa.
  */
 
 const caracs = new Map();
@@ -23,11 +26,14 @@ const GRUPOS = [
         ["grades", "fa-boxes", "Grades que usam esta característica"],
         ["fora_lista", "fa-exclamation-triangle", "Variações com valor fora da lista"],
     ]],
+    ["Integrações", [
+        ["xkeymarketplace", "fa-store", "Xkey Marketplace"],
+    ]],
 ];
 
 export function itensMenu(c) {
     lembrar({ codigo: c.codigo, descricao: c.descricao });
-    return montarItens(GRUPOS, { atributo: "acao-carac", codigo: c.codigo });
+    return marcarXkey(montarItens(GRUPOS, { atributo: "acao-carac", codigo: c.codigo }));
 }
 
 const titulo = (c) => `Cód. ${escapar(c.codigo)}${c.descricao ? ` · ${escapar(c.descricao)}` : ""}`;
@@ -114,5 +120,6 @@ export function ligarAcoesCaracteristica() {
         const c = caracs.get(String($(this).data("codigo"))) || { codigo: $(this).data("codigo") };
         if (acao === "grades") grades(c);
         if (acao === "fora_lista") foraDaLista(c);
+        if (acao === "xkeymarketplace") abrirCaracteristicaXkey(c.codigo, c.descricao);
     });
 }

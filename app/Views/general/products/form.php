@@ -373,6 +373,18 @@ $secao = function (string $id, string $titulo, string $resumo, string $corpo) {
                         ' . ($leitura ? '' : '<button type="button" id="btn_adicionar_autor" class="btn btn-sm btn-outline-primary mt-2"><i class="fas fa-plus mr-1"></i> Adicionar autor</button>')) ?>
                 </div>
 
+                <?php /* Especialidades (módulo Editora, como a aba Especialidades do desktop): form/especialidades.js mostra a seção só com o módulo contratado */ ?>
+                <div id="bloco_especialidades" class="d-none">
+                    <?= $secao('secao_especialidades', 'Especialidades', 'áreas de interesse do produto', '
+                        <p class="ajuda mt-0">As especialidades vêm do cadastro Editora &gt; Cadastro &gt; Especialidades, o mesmo usado no cadastro de clientes.</p>
+                        <div class="d-flex flex-wrap align-items-center mb-2" id="lista_especialidades" style="gap:.4rem"></div>
+                        <p class="text-muted mb-2" id="especialidades_vazio">Nenhuma especialidade.</p>
+                        ' . ($leitura ? '' : '<div class="input-group input-group-sm mb-2" style="max-width:420px">
+                            <select class="form-control form-control-sm" id="incluir_especialidade" aria-label="Incluir especialidade"><option value="">Incluir especialidade…</option></select>
+                            <div class="input-group-append"><button type="button" class="btn btn-outline-primary" id="btn_add_especialidade" title="Incluir"><i class="fas fa-plus"></i></button></div>
+                        </div>')) ?>
+                </div>
+
                 <div class="card"><div class="card-header">
                     <a data-toggle="collapse" href="#secao_estrutura" role="button" aria-expanded="false" aria-controls="secao_estrutura">
                         <span>Estrutura (composição) <small id="resumo_estrutura">· componentes, quantidades, perdas e custo</small></span><i class="fas fa-angle-down"></i></a>

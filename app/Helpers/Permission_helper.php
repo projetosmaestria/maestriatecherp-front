@@ -429,6 +429,12 @@ if (!function_exists('permissoes_grupos')) {
             '097' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Livro Fiscal &gt; 097 - Registros de saídas', 'objeto' => 'o livro de registro de saídas', 'funcoes' => ['01' => ['emitir o livro de registro de saídas', 'Acessar']]],
             // Contábil > Apuração de Resultados: também libera o estorno do encerramento das competências
             '176' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 176 - Apuração de Resultados', 'objeto' => 'a apuração de resultados', 'funcoes' => ['01' => ['estornar o encerramento de competências', 'Acessar']]],
+            // Editora > Cadastro > Tipos de periódico, Periodicidades, Periódicos, Mídias e Especialidades (mesmos itens do desktop)
+            '401' => ['caminho' => 'Aba Editora &gt; Cadastro &gt; 401 - Tipo de Periódico', 'objeto' => 'tipos de periódico'],
+            '402' => ['caminho' => 'Aba Editora &gt; Cadastro &gt; 402 - Periodicidade', 'objeto' => 'periodicidades'],
+            '403' => ['caminho' => 'Aba Editora &gt; Cadastro &gt; 403 - Periódico', 'objeto' => 'periódicos'],
+            '404' => ['caminho' => 'Aba Editora &gt; Cadastro &gt; 404 - Mídias', 'objeto' => 'mídias'],
+            '423' => ['caminho' => 'Aba Editora &gt; Cadastro &gt; 423 - Especialidades', 'objeto' => 'especialidades'],
             // Imobiliária > Cadastros > Tipos de administração (no desktop: 444 - Tipo de Loja/Box)
             '444' => ['caminho' => 'Aba Imobiliária &gt; Cadastros &gt; 444 - Tipo de Loja/Box', 'objeto' => 'tipos de administração'],
             // Imobiliária > Cadastros > Imóveis (no desktop: 445 - Box/Imóvel) e as consultas do menu Mais ações
@@ -601,6 +607,23 @@ if (!function_exists('permissoes_grupos')) {
                     '11' => ['excluir ordens de produção', 'Excluir'],
                 ],
             ],
+            // Pedagogia > Cursos (faixa do SAX Web: o desktop não tinha código para cursos e pacotes)
+            '1055' => ['caminho' => 'Aba Pedagógico &gt; Cursos &gt; 1055 - Cursos', 'objeto' => 'cursos'],
+            '1056' => ['caminho' => 'Aba Pedagógico &gt; Cursos &gt; 1056 - Pacotes e sub-pacotes', 'objeto' => 'pacotes e sub-pacotes'],
+            '1057' => ['caminho' => 'Aba Pedagógico &gt; Disciplinas &gt; 1057 - Disciplinas', 'objeto' => 'disciplinas'],
+            '1058' => ['caminho' => 'Aba Pedagógico &gt; Salas de Aula &gt; 1058 - Salas de aula', 'objeto' => 'salas de aula'],
+            '434' => [
+                'caminho' => 'Aba Pedagógico &gt; Turmas &gt; 434 - Turmas', 'objeto' => 'turmas',
+                'funcoes' => [
+                    '02' => ['cadastrar turmas', 'Inserir'],
+                    '06' => ['recalcular a pré-pauta da turma ou justificar aulas', 'Recalcular pré-pauta'],
+                    '07' => ['incluir ou remover alunos da turma', 'Adicionar aluno nesta turma'],
+                    '08' => ['criar uma turma a partir de outra', 'Criar turma a partir desta'],
+                    '09' => ['trocar o professor ou a sala da turma', 'Trocar professor/sala'],
+                    '10' => ['incluir pré-pauta manual na turma', 'Adicionar pré-pauta'],
+                ],
+            ],
+            '182' => ['caminho' => 'Aba Pedagógico &gt; Status &gt; 182 - Alterar Status da Turma', 'funcoes' => ['01' => ['trocar o status da turma', 'Permitir']]],
             '427' => $cadastroPpcp('427 - Máquinas', 'máquinas'),
             '428' => $cadastroPpcp('428 - Ferramentas', 'ferramentas'),
             '429' => $cadastroPpcp('429 - Conjunto', 'conjuntos'),
@@ -1121,6 +1144,11 @@ if (!function_exists('permissoes_grupos')) {
                     '23' => ['referenciar pedidos de outras empresas', 'Selecionar Pedidos de Outras Filiais (Referenciar Pedidos)'],
                 ],
             ],
+            // Conta a pagar do frete gerada ao faturar o pedido com previsão de viagem (chamado 51693)
+            '1054' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; 1054 - Conta a pagar do frete',
+                'funcoes' => ['01' => ['alterar a conta a pagar do frete no faturamento', 'Alterar a conta a pagar do frete no faturamento']],
+            ],
             '032' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; 032 - Entradas',
                 'funcoes' => ['01' => ['lançar notas de entrada e incluir ou remover as fotos delas', 'Acessar']],
@@ -1181,6 +1209,17 @@ if (!function_exists('permissoes_grupos')) {
                     '06' => ['configurar o certificado digital e os documentos fiscais recebidos', 'Certificado e configuração'],
                 ],
             ],
+            // Notas de débito de antecipações (Reforma Tributária: NF-e de débito do pagamento antecipado; SAX Web, ao lado da 033)
+            '1053' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; 1053 - Notas de débito de antecipações',
+                'objeto' => 'as notas de débito de antecipações',
+                'funcoes' => [
+                    '01' => ['consultar as notas de débito de antecipações', 'Consultar'],
+                    '02' => ['emitir a nota de débito de uma antecipação', 'Emitir nota de débito'],
+                    '03' => ['dispensar a nota de débito ou cancelar a antecipação', 'Dispensar e cancelar'],
+                    '04' => ['exportar as notas de débito de antecipações', 'Relatórios'],
+                ],
+            ],
             // Etiquetas (Parâmetros > Configurações de etiquetas e geração a partir de pedidos, faturamentos e caixas)
             '085' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Configurações &gt; 085 - Configurações de etiquetas',
@@ -1203,6 +1242,11 @@ if (!function_exists('permissoes_grupos')) {
             '322' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Utilitários &gt; Etiquetas &gt; 322 - Pedidos',
                 'funcoes' => ['01' => ['imprimir etiquetas de pedidos e das caixas da separação', 'Acessar']],
+            ],
+            // Parâmetros > Mala direta de clientes (TForm_EtiqClientes do desktop)
+            '086' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Utilitários &gt; Etiquetas &gt; 086 - Clientes',
+                'funcoes' => ['01' => ['imprimir etiquetas de clientes (mala direta)', 'Acessar']],
             ],
             '112' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Utilitários &gt; Etiquetas &gt; 112 - Faturamentos',
@@ -1280,7 +1324,7 @@ if (!function_exists('permissoes_grupos')) {
             '036' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 036 - Regras de aplicação de CFOPs', 'objeto' => 'regras de CFOP'],
             '378' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 378 - Regras Contribuição Previdenciária s/Receita Bruta', 'objeto' => 'regras de contribuição previdenciária'],
             '355' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 355 - Regras de tributação do Cofins, PIS/Pasep e CSLL', 'objeto' => 'regras de Cofins, PIS/Pasep e CSLL'],
-            '330' => ['caminho' => 'Aba Vendas &gt; 330 - Ordens de faturamento', 'objeto' => 'ordens de faturamento', 'funcoes' => ['01' => ['consultar as ordens de faturamento', 'Acessar'], '02' => ['cadastrar ordens de faturamento', 'Nova'], '05' => ['excluir ordens de faturamento', 'Excluir'], '06' => ['exportar as ordens de faturamento', 'Relatórios'], '09' => ['visualizar/imprimir ordens de faturamento', 'Visualizar/imprimir']]],
+            '330' => ['caminho' => 'Aba Vendas &gt; 330 - Ordens de faturamento', 'objeto' => 'ordens de faturamento', 'funcoes' => ['01' => ['consultar as ordens de faturamento', 'Acessar'], '02' => ['cadastrar ordens de faturamento', 'Nova'], '03' => ['alterar ordens de faturamento', 'Alterar'], '04' => ['faturar ordens de faturamento', 'Faturar'], '05' => ['excluir ordens de faturamento', 'Excluir'], '06' => ['exportar as ordens de faturamento', 'Relatórios'], '07' => ['estornar ordens de faturamento', 'Estornar'], '08' => ['cancelar ordens de faturamento', 'Cancelar'], '09' => ['visualizar/imprimir ordens de faturamento', 'Visualizar/imprimir']]],
             '331' => ['caminho' => 'Aba Venda e Faturamento &gt; Venda &gt; 331 - Lotes de Orçamentos/Pedidos', 'objeto' => 'lotes de pedidos', 'funcoes' => ['06' => ['imprimir lotes de pedidos', 'Visualizar/imprimir'], '07' => ['fechar ou reabrir lotes de pedidos', 'Fechar/reabrir lote']]],
             '357' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 357 - Regras de tributação do IPI e II', 'objeto' => 'regras de IPI e II'],
             '716' => ['caminho' => 'Aba Venda e Faturamento &gt; Legislações &gt; Federais &gt; 716 - Regras IBS/CBS', 'objeto' => 'regras de IBS e CBS'],
@@ -1320,6 +1364,8 @@ if (!function_exists('permissoes_grupos')) {
                     '14' => ['vender abaixo do preço mínimo (ou liberar o desconto como supervisor)', 'Preço abaixo do mínimo'],
                     '36' => ['usar outra tabela de preços no item do orçamento', 'Alterar Tabela de Preços'],
                     '61' => ['alterar o valor unitário do produto no orçamento', 'Alterar Valor Unitário do Produto'],
+                    // Frete do orçamento por tipo de veículo (card "Previsão de viagem")
+                    '80' => ['lançar a previsão de viagem do orçamento', 'Previsão de Viagem'],
                     '11' => ['aprovar orçamentos e ordens de serviço (transformar em pedido)', 'Finalizar'],
                     '21' => ['liberar a venda para cliente bloqueado (crédito, atraso ou bloqueio manual)', 'Liberar venda'],
                     '53' => ['alterar o status de orçamentos, ordens de serviço e pedidos', 'Alterar status do orçamento'],
@@ -1327,10 +1373,12 @@ if (!function_exists('permissoes_grupos')) {
                     // Contratos (Vendas > Contratos)
                     '13' => ['ver contratos, orçamentos e OS de outros vendedores', 'Ver Contratos/Orçamentos/O.S. de outros vendedores/técnicos'],
                     '26' => ['aprovar contratos e marcar orçamentos e ordens de serviço como aprovados pelo cliente', 'Aprovar/Não aprovar'],
+                    '81' => ['solicitar a aprovação de orçamentos e ordens de serviço', 'Solicitar Aprovação'],
+                    '82' => ['cancelar a solicitação de aprovação de orçamentos e ordens de serviço', 'Cancelar Solicitação de Aprovação'],
                     '56' => ['alterar o status de contratos', 'Alterar status do contrato manualmente'],
                     '84' => ['reajustar contratos', 'Reajustar contratos'],
                     '85' => ['renovar contratos', 'Renovar contratos'],
-                    '86' => ['enviar contratos para assinatura eletrônica', 'Enviar contrato para assinatura eletrônica'],
+                    '86' => ['enviar contratos, orçamentos e pedidos para assinatura eletrônica', 'Enviar contrato para assinatura eletrônica'],
                     // Janela de produtos e laudo técnico (menu "Mais ações" das listagens)
                     '17' => ['consultar os produtos de orçamentos e ordens de serviço', 'Produtos do Contrato/Orçamento/O.S.'],
                     '44' => ['ver o laudo técnico de ordens de serviço', 'Ver Laudo Técnico'],
@@ -2049,15 +2097,31 @@ if (!function_exists('permissoes_grupos')) {
                     '107' => ['sincronizar o contas a receber do ProJuris', 'Sincronizar Contas a Receber ProJuris'],
                     '108' => ['enviar as pendências de integração do ProJuris', 'Dados ProJuris'],
                     '109' => ['consultar as notas fiscais da Qive', 'Notas Fiscais Qive'],
+                    '47' => ['enviar as notas fiscais à Datafrete (pendências de integração)', 'Integrar Objetos Datafrete'],
+                    '48' => ['excluir pendências da integração Datafrete', 'Excluir Pendências Datafrete'],
+                    '111' => ['abrir a cotação de frete por volumes', 'Cotação de Volumes DataFrete'],
+                    '113' => ['informar os volumes na cotação de frete', 'Permitir informar volumes na cotação de frete'],
+                    '114' => ['cotar o frete (pela Datafrete ou manual) na cotação de volumes', 'Pemitir cotar frete manual/por integração na cotação de volumes'],
                     '116' => ['consultar as notas fiscais de serviço da Qive', 'Notas Fiscais de Serviço Qive'],
                     '112' => ['excluir pendências de integração do ProJuris', 'Excluir Pendências ProJuris'],
+                    '11' => ['alterar os vínculos dos cadastros com a Mercos e enviar a fila de envio à Mercos', 'Sincronizar Dados Mercos'],
+                    '13' => ['sincronizar e reprocessar os pedidos da Mercos', 'Sincronizar Pedidos Mercos'],
+                    '14' => ['descartar pendências dos pedidos e da fila de envio à Mercos', 'Excluir Pendências Mercos'],
+                    '15' => ['enviar os títulos vencidos à Mercos', 'Sincronizar Titulos Vencidos Mercos'],
+                    '50' => ['enviar os dados (estoque, preços, nota e rastreio) para a AnyMarket', 'Integrar Objetos AnyMarket'],
+                    '51' => ['sincronizar e reprocessar os pedidos da AnyMarket', 'Sincronizar Pedidos AnyMarket'],
+                    '52' => ['descartar pendências da integração AnyMarket', 'Excluir Pendências AnyMarket'],
                     '65' => ['enviar os dados (estoque, preços, nota e rastreio) para a Loja Integrada', 'Integrar Objetos Loja Integrada'],
                     '66' => ['sincronizar e reprocessar os pedidos da Loja Integrada', 'Sincronizar Pedidos Loja Integrada'],
                     '67' => ['descartar pendências da integração Loja Integrada', 'Excluir Pendências Loja Integrada'],
                     '68' => ['enviar os dados (produtos, estoque e preços) para a loja Magento 2', 'Sincronizar Dados Magento2'],
                     '69' => ['sincronizar e reprocessar os pedidos da loja Magento 2', 'Sincronizar Pedidos Magento2'],
                     '70' => ['descartar pendências da integração Magento 2', 'Excluir Pendências Magento2'],
-                    '74' => ['enviar os dados (estoque e preços) para a Xkey Marketplace', 'Sincronizar Dados Plug4Market'],
+                    '71' => ['enviar os dados (estoque e preços) para a SIS eCommerce', 'Sincronizar Dados SISeCommerce'],
+                    '72' => ['sincronizar e reprocessar os pedidos da SIS eCommerce', 'Sincronizar Pedidos SISeCommerce'],
+                    '73' => ['descartar pendências da integração SIS eCommerce', 'Excluir Pendências SISeCommerce'],
+                    '74' => ['enviar os dados (produtos, anúncios, fotos, estoque e preços) para a Xkey Marketplace', 'Sincronizar Dados Plug4Market'],
+                    '94' => ['sincronizar, reprocessar e descartar os pedidos da Demander', 'Sincronizar Pedidos Demander'],
                     '75' => ['sincronizar os pedidos da Xkey Marketplace', 'Sincronizar Pedidos Plug4Market'],
                     '76' => ['excluir pendências da integração Xkey Marketplace', 'Excluir Pendências Plug4Market'],
                 ],
@@ -2212,12 +2276,21 @@ if (!function_exists('tela_inicial_modulo')) {
         if (isset($rotas[$modulo])) {
             return $rotas[$modulo];
         }
+        // Pedagogia: sem painel próprio no SAX Web, a primeira tela do menu que o usuário pode abrir
+        if ($modulo === 5) {
+            foreach (\App\Libraries\MapaTelas::telas() as $tela) {
+                if ($tela['m'] === 5 && $tela['bloqueio'] === '') {
+                    return $tela['rota'];
+                }
+            }
+            return '';
+        }
         // Módulo contratado à parte (com a licença da empresa): a tela inicial que ele declarou
         $instalado = function_exists('modulo_instalado_por_id') ? modulo_instalado_por_id($modulo) : null;
         if ($instalado !== null) {
             return (string) ($instalado['home'] ?? '');
         }
-        if ($modulo === 11 || $modulo === 8 || $modulo === 4) {
+        if ($modulo === 11 || $modulo === 8 || $modulo === 4 || $modulo === 10) {
             if ($modulo === 11 && has_permission('315.01')) {
                 return 'param/companies';
             }

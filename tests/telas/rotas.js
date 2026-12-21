@@ -11,7 +11,7 @@
 // Campos de cada tela:
 //   rota    caminho depois do endereço base (ex.: 'general/providers')
 //   modulo  módulo que precisa estar selecionado na sessão: 1 Venda e Faturamento, 2 Compra e Estoque,
-//           3 Financeiro, 6 CRM e BI, 7 Projetos, 8 Imobiliária, 9 PPCP, 11 Parâmetros e Configurações
+//           3 Financeiro, 6 CRM e BI, 7 Projetos, 8 Imobiliária, 9 PPCP, 10 Editora, 11 Parâmetros e Configurações
 //   nome    nome da tela no menu (aparece no relatório)
 //
 // Marcações opcionais, só para o que NÃO SE APLICA à tela (sempre com o motivo, que aparece no relatório).
@@ -127,6 +127,7 @@ const ROTAS = [
     semFiltroAvancado: 'tela de processamento: os filtros são os do Gerador do desktop (período, vendedor, empresa)' },
   { rota: 'sales/mdfe', modulo: 1, nome: 'MDF-e' },
   { rota: 'sales/received_documents', modulo: 1, nome: 'Documentos fiscais recebidos' },
+  { rota: 'sales/nota_debito_antecipacao', modulo: 1, nome: 'Notas de débito de antecipações' },
   { rota: 'sales/separation_occurrences', modulo: 1, nome: 'Ocorrências da separação' },
   { rota: 'sales/sales_cost_profit', modulo: 1, nome: 'Vendas, custos e lucros' },
   { rota: 'sales/delivery_occurrences', modulo: 1, nome: 'Ocorrências de entrega' },
@@ -135,6 +136,7 @@ const ROTAS = [
   { rota: 'sales/pending_products', modulo: 1, nome: 'Produtos pendentes' },
   { rota: 'sales/products_without_movement', modulo: 1, nome: 'Produtos sem movimentação' },
   { rota: 'sales/billing_summary', modulo: 1, nome: 'Resumo de faturamentos' },
+  { rota: 'general/billing_orders', modulo: 1, nome: 'Ordens de faturamento' },
 
   // ---- Módulo 2 · Compra e Estoque ----
   { rota: 'purchase/additional_margins', modulo: 2, nome: 'Margens adicionais' },
@@ -219,6 +221,7 @@ const ROTAS = [
 
   // ---- Módulo 8 · Imobiliária ----
   { rota: 'realty/activity_branches', modulo: 8, nome: 'Ramos de atividade' },
+  { rota: 'editora/specialties', modulo: 10, nome: 'Especialidades' },
   { rota: 'realty/administration_contracts', modulo: 8, nome: 'Lista de contratos de administração' },
   { rota: 'realty/administration_extras', modulo: 8, nome: 'Lançamentos extras do proprietário' },
   { rota: 'realty/administration_types', modulo: 8, nome: 'Tipos de administração' },
@@ -321,6 +324,19 @@ const ROTAS = [
   { rota: 'realty/dimob', modulo: 8, nome: 'Consulta Dimob' },
   { rota: 'realty/rent_adjustments', modulo: 8, nome: 'Reajuste anual de aluguel' },
 
+  // ---- Módulo 10 · Editora ----
+  { rota: 'general/periodical_types', modulo: 10, nome: 'Tipos de periódico' },
+  { rota: 'general/periodicities', modulo: 10, nome: 'Periodicidades' },
+  { rota: 'general/periodicals', modulo: 10, nome: 'Periódicos' },
+  { rota: 'general/periodical_media', modulo: 10, nome: 'Mídias da Editora' },
+  // ---- Módulo 5 · Pedagogia ----
+  { rota: 'pedagogia/cadastros/cursos', modulo: 5, nome: 'Cursos' },
+  { rota: 'pedagogia/cadastros/pacotes', modulo: 5, nome: 'Pacotes' },
+  { rota: 'pedagogia/cadastros/sub_pacotes', modulo: 5, nome: 'Sub-pacotes' },
+  { rota: 'pedagogia/cadastros/disciplinas', modulo: 5, nome: 'Disciplinas' },
+  { rota: 'pedagogia/cadastros/salas', modulo: 5, nome: 'Salas de aula' },
+  { rota: 'pedagogia/cadastros/turmas', modulo: 5, nome: 'Turmas' },
+
   // ---- Módulo 9 · PPCP ----
   { rota: 'ppcp/cadastros/celulas', modulo: 9, nome: 'Células de trabalho' },
   { rota: 'ppcp/cadastros/conjuntos', modulo: 9, nome: 'Conjuntos' },
@@ -343,10 +359,17 @@ const ROTAS = [
   { rota: 'param/novidades', modulo: 11, nome: 'Novidades' },
   { rota: 'param/user_log', modulo: 11, nome: 'Log de usuário' },
   { rota: 'param/integracoes/pendencias', modulo: 11, nome: 'Pendências de integração' },
+  { rota: 'param/integracoes/balanca', modulo: 11, nome: 'Balanças (carga de produtos)' },
   { rota: 'param/integracoes/xkeychat/envios', modulo: 11, nome: 'Envios do XKEYchat' },
   { rota: 'param/integracoes/magento2/pedidos', modulo: 11, nome: 'Pedidos do Magento 2' },
+  { rota: 'param/integracoes/demander/pedidos', modulo: 11, nome: 'Pedidos da Demander' },
+  { rota: 'param/integracoes/anymarket/pedidos', modulo: 11, nome: 'Pedidos da AnyMarket' },
   { rota: 'param/integracoes/lojaintegrada', modulo: 11, nome: 'Loja Integrada' },
   { rota: 'param/integracoes/lojaintegrada/pedidos', modulo: 11, nome: 'Pedidos da Loja Integrada' },
+  { rota: 'param/integracoes/sisecommerce', modulo: 11, nome: 'SIS eCommerce' },
+  { rota: 'param/integracoes/sisecommerce/pedidos', modulo: 11, nome: 'Pedidos da SIS eCommerce' },
+  { rota: 'param/integracoes/mercos', modulo: 11, nome: 'Mercos' },
+  { rota: 'param/integracoes/mercos/pedidos', modulo: 11, nome: 'Pedidos da Mercos' },
   { rota: 'param/integracoes/xkey-marketplace/pedidos', modulo: 11, nome: 'Pedidos do Xkey Marketplace' },
 ];
 
@@ -356,6 +379,7 @@ const FORA_DO_TESTE = [
   { rota: 'financial/card_reconciliation', modulo: 3, nome: 'Conciliação de cartões', motivo: 'tela de operação (prévia da conciliação dos cartões com a adquirente, montada de uma vez)' },
   { rota: 'financial/marketplace_reconciliation', modulo: 3, nome: 'Conciliação marketplace', motivo: 'tela de operação (vendas do relatório de liberações do Mercado Pago montadas de uma vez por conta e período, sem colunas escolhidas nem filtro avançado)' },
   { rota: 'financial/approval_levels', modulo: 3, nome: 'Alçadas de aprovação', motivo: 'configuração em seis abas, cada uma com a sua grid (não é uma listagem única)' },
+  { rota: 'param/integracoes/anymarket', modulo: 11, nome: 'AnyMarket', motivo: 'configuração da integração (formulário); as grids são os vendedores por marketplace e a fila de envio' },
   { rota: 'financial/cash_flow', modulo: 3, nome: 'Fluxo de caixa', motivo: 'relatório (grade montada por período, sem DataTables)' },
   { rota: 'financial/cash_movement', modulo: 3, nome: 'Movimento de caixa', motivo: 'tela de operação do caixa (lançamentos do caixa aberto)' },
   { rota: 'financial/check_books', modulo: 3, nome: 'Talões de Cheques', motivo: 'cadastro em tela única; a grid é a dos talões dentro do formulário' },

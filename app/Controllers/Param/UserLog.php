@@ -137,6 +137,11 @@ class UserLog extends BaseController
         'regras_contribprev' => ['nome' => 'Regras de contribuição previdenciária', 'tela' => 'general/social_security_rules/view/'],
         'regra_ibscbs' => ['nome' => 'Regras de IBS e CBS', 'tela' => 'general/ibs_cbs_rules/view/'],
         'cad_tipoveiculo' => ['nome' => 'Tipos de veículo', 'tela' => 'general/vehicle_types/view/'],
+        // Editora > Cadastro
+        'editora_tipoperiodico' => ['nome' => 'Tipos de periódico', 'tela' => 'general/periodical_types/view/'],
+        'editora_periodicidade' => ['nome' => 'Periodicidades', 'tela' => 'general/periodicities/view/'],
+        'editora_periodico' => ['nome' => 'Periódicos', 'tela' => 'general/periodicals/view/'],
+        'editora_midias' => ['nome' => 'Mídias', 'tela' => 'general/periodical_media/view/'],
         'regras_liberacao' => ['nome' => 'Exceções de bloqueio de vendas', 'tela' => 'general/sale_block_exceptions/view/'],
         // Parâmetros de bloqueio de vendas (um registro só: o código é ignorado)
         'bloq_venda' => ['nome' => 'Parâmetros de bloqueio de vendas', 'tela' => 'general/sale_block_parameters#'],
@@ -155,6 +160,12 @@ class UserLog extends BaseController
         'motivo_perda' => ['nome' => 'Motivos de perda', 'tela' => 'ppcp/cadastros/motivos_perda/view/'],
         'operadores' => ['nome' => 'Operadores', 'tela' => 'ppcp/cadastros/operadores/view/'],
         'horario' => ['nome' => 'Horários de trabalho', 'tela' => 'ppcp/cadastros/horarios/view/'],
+        // Pedagogia > Cursos e Disciplinas
+        'curso' => ['nome' => 'Cursos', 'tela' => 'pedagogia/cadastros/cursos/view/'],
+        'pacote' => ['nome' => 'Pacotes', 'tela' => 'pedagogia/cadastros/pacotes/view/'],
+        'pacote_sub' => ['nome' => 'Sub-pacotes', 'tela' => 'pedagogia/cadastros/sub_pacotes/view/'],
+        'disciplina' => ['nome' => 'Disciplinas', 'tela' => 'pedagogia/cadastros/disciplinas/view/'],
+        'sala' => ['nome' => 'Salas de aula', 'tela' => 'pedagogia/cadastros/salas/view/'],
         // Parâmetros > Parâmetros do sistema (o código do registro é ignorado: a tela é uma só)
         'parametros' => ['nome' => 'Parâmetros do sistema', 'tela' => 'param/parameters#'],
         'empresas' => ['nome' => 'Empresas', 'tela' => 'param/companies/view/'],
@@ -174,6 +185,7 @@ class UserLog extends BaseController
         'cad_serv' => ['nome' => 'Serviços', 'tela' => 'general/services/view/'],
         'box_tipoadmin' => ['nome' => 'Tipos de administração (Imobiliária)', 'tela' => 'realty/administration_types/view/'],
         'ramos' => ['nome' => 'Ramos de atividade (Imobiliária)', 'tela' => 'realty/activity_branches/view/'],
+        'especialidades' => ['nome' => 'Especialidades (Editora)', 'tela' => 'editora/specialties/view/'],
         'contabil_competencia' => ['nome' => 'Competências (Contábil)', 'tela' => 'accounting/competences/view/'],
         'contabil_publicidade' => ['nome' => 'Planejamento e realização em publicidade (por empresa)', 'tela' => 'accounting/advertising_fund?filial='],
         'contabil_lote' => ['nome' => 'Lotes de lançamentos (Contábil)', 'tela' => 'accounting/lots/view/'],
@@ -220,6 +232,8 @@ class UserLog extends BaseController
         // Documentos fiscais recebidos: manifestações e XML completo (registro = nfe_destinadas.ID) e a configuração por empresa
         'nfe_destinadas' => ['nome' => 'Documentos fiscais recebidos', 'tela' => 'sales/received_documents#'],
         'dfe_configuracao' => ['nome' => 'Configuração dos documentos fiscais recebidos', 'tela' => 'sales/received_documents/configuracao?empresa='],
+        // Notas de débito de antecipações: pendência criada pela antecipação, emissão, dispensa e cancelamento (registro = ID)
+        'nota_debito_antecipacao' => ['nome' => 'Notas de débito de antecipações', 'tela' => 'sales/nota_debito_antecipacao?id='],
         // Créditos de CBS/IBS: marcação "sem direito" (registro = ID do documento) e a credencial da Receita por raiz de CNPJ
         'credito_ibscbs_documento' => ['nome' => 'Créditos de CBS/IBS', 'tela' => 'accounting/ibs_cbs_credits#'],
         'credito_ibscbs_configuracao' => ['nome' => 'Credencial da Receita (CBS)', 'tela' => 'accounting/ibs_cbs_credits/configuracao?base='],
@@ -307,18 +321,33 @@ class UserLog extends BaseController
         'empresa_parametros' => ['nome' => 'Parâmetros da empresa', 'tela' => 'param/companies/parameters/'],
         // Integração com a Conciliadora (registro = código da empresa; aba Integrações do Parâm. da Empresa)
         'integracao_conciliadora' => ['nome' => 'Integração Conciliadora', 'tela' => 'param/integracoes/conciliadora/'],
+        'integracao_datafrete' => ['nome' => 'Integração Datafrete', 'tela' => 'param/integracoes/datafrete/'],
+        'integracao_nextop' => ['nome' => 'Integração Nextop', 'tela' => 'param/integracoes/nextop/'],
         'integracao_empresa' => ['nome' => 'Loja de integrações', 'tela' => 'param/integracoes/loja/'],
         // ProJuris: integração da empresa (registro = empresa), vínculo do título, diferenças confirmadas e pendências excluídas
         'integracao_projuris' => ['nome' => 'Integração ProJuris', 'tela' => 'param/integracoes/projuris/'],
+        'balancas' => ['nome' => 'Integração Balanças', 'tela' => 'param/integracoes/balanca/'],
+        'integracao_assinaturaeletronicad4sign' => ['nome' => 'Integração D4Sign', 'tela' => 'param/integracoes/d4sign/'],
         // XKEYchat: configuração por empresa, cobrança automática (ligada na web) e regras
         'integracao_helena' => ['nome' => 'Integração XKEYchat', 'tela' => 'param/integracoes/xkeychat/'],
         'integracao_magento2' => ['nome' => 'Integração Magento 2', 'tela' => 'param/integracoes/magento2/'],
         'integracao_magento2_pagamento' => ['nome' => 'Magento 2: métodos de pagamento', 'tela' => 'param/integracoes/magento2#'],
         'pedido_magento2' => ['nome' => 'Magento 2: pedidos da loja', 'tela' => 'param/integracoes/magento2/pedidos#'],
+        // Demander: configuração por empresa (registro = empresa) e pedidos lidos do portal
+        'integracao_demander' => ['nome' => 'Integração Demander', 'tela' => 'param/integracoes/demander/'],
+        'pedido_demander' => ['nome' => 'Demander: pedidos da Demander', 'tela' => 'param/integracoes/demander/pedidos#'],
+        // AnyMarket: configuração por empresa (registro = empresa) e pedidos lidos dos marketplaces
+        'integracao_anymarket' => ['nome' => 'Integração AnyMarket', 'tela' => 'param/integracoes/anymarket/'],
+        'pedido_anymarket' => ['nome' => 'AnyMarket: pedidos lidos', 'tela' => 'param/integracoes/anymarket/pedidos#'],
         // Loja Integrada: configuração por empresa (registro = empresa), de-para das formas de pagamento e pedidos lidos da loja
         'integracao_lojaintegrada' => ['nome' => 'Integração Loja Integrada', 'tela' => 'param/integracoes/lojaintegrada/'],
         'integracao_lojaintegrada_pagamento' => ['nome' => 'Loja Integrada: formas de pagamento', 'tela' => 'param/integracoes/lojaintegrada#'],
         'pedido_lojaintegrada' => ['nome' => 'Loja Integrada: pedidos da loja', 'tela' => 'param/integracoes/lojaintegrada/pedidos#'],
+        'integracao_sisecommerce' => ['nome' => 'Integração SIS eCommerce', 'tela' => 'param/integracoes/sisecommerce/'],
+        'integracao_sisecommerce_pagamento' => ['nome' => 'SIS eCommerce: formas de pagamento', 'tela' => 'param/integracoes/sisecommerce#'],
+        'pedido_sisecommerce' => ['nome' => 'SIS eCommerce: pedidos da loja', 'tela' => 'param/integracoes/sisecommerce/pedidos#'],
+        'integracao_mercos' => ['nome' => 'Integração Mercos', 'tela' => 'param/integracoes/mercos/'],
+        'pedido_mercos_importacao' => ['nome' => 'Mercos: pedidos da Mercos', 'tela' => 'param/integracoes/mercos/pedidos#'],
         // Xkey Marketplace (Plug4Market): configuração por empresa (registro = empresa) e canais de venda (489)
         'integracao_plug4market' => ['nome' => 'Integração Xkey Marketplace', 'tela' => 'param/integracoes/xkey-marketplace/'],
         'canais_vendas_plug4market' => ['nome' => 'Xkey Marketplace: canais de venda', 'tela' => 'param/integracoes/xkey-marketplace#'],

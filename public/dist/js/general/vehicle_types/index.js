@@ -9,14 +9,15 @@ import { ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
 
 /*
  * Venda e Faturamento > Cadastros > Tipos de veículo (TfrmTipoVeiculo do desktop): lista por descrição, busca por
- * descrição ou código, filtro avançado (valor por km, uso), colunas, prévia, exclusão em lote e exportação.
+ * descrição ou código, situação (ativos/inativos), filtro avançado (valor por km, ativo, uso), colunas, prévia, exclusão em
+ * lote e exportação.
  */
 
 const CHAVE_FILTROS = "tipos_veiculo_filtros";
 const CHAVE_AVANCADO = "tipos_veiculo_filtro_avancado";
 let filtroAvancado = null;
 
-const lerFiltrosRapidos = () => ({ texto: $("#filtro_texto").val().trim() });
+const lerFiltrosRapidos = () => ({ texto: $("#filtro_texto").val().trim(), ativo: $("#filtro_ativo").val() || "" });
 function lerFiltros() {
     const f = lerFiltrosRapidos();
     const avancado = filtroAvancado && filtroAvancado.definicao();
@@ -36,6 +37,7 @@ const mostrarResumo = (total) => $("#resumo_filtros").text(`${total.toLocaleStri
 $(async function () {
     const salvo = lerSalvo(CHAVE_FILTROS) || {};
     $("#filtro_texto").val(salvo.texto || "");
+    $("#filtro_ativo").val(salvo.ativo || "");
 
     let tabela = null;
     let ordenacao = {};
@@ -51,6 +53,7 @@ $(async function () {
         filtroAvancado.restaurar(lerSalvo(CHAVE_AVANCADO)), carregarColunasGrid("tipos_veiculo"), api_get("/tipo_veiculos/filtros").catch(() => null),
     ]);
     if (filtros && filtros.valor_km === false) $("#resumo_filtros").attr("title", "Este banco ainda não tem o valor por km (atualize o SAX desktop).");
+    if (filtros && filtros.ativo === false) $("#grupo_filtro_ativo").hide();
 
     const selecionados = () => (tabela ? tabela.column(0).checkboxes.selected().toArray() : []);
     const atualizarSelecionados = () => {
@@ -73,9 +76,11 @@ $(async function () {
 
     let temporizador = null;
     $("#filtro_texto").on("input", () => { clearTimeout(temporizador); temporizador = setTimeout(recarregar, 350); });
+    $("#filtro_ativo").on("change", recarregar);
     $("#btnLimparFiltros").on("click", () => {
         filtroAvancado.limpar();
         $("#filtro_texto").val("");
+        $("#filtro_ativo").val("");
         recarregar();
         $("#filtro_texto").trigger("focus");
     });

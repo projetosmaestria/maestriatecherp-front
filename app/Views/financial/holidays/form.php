@@ -26,7 +26,7 @@ $titulo = ['create' => 'Novo feriado', 'edit' => 'Editar feriado', 'view' => 'Fe
 
             <div class="alert alert-info d-none" id="aviso_pedagogico" role="status">
                 <i class="fas fa-graduation-cap mr-1"></i>
-                Feriado do Pedagógico<span id="aviso_turma"></span>: altere ou exclua pelo <b>SAX desktop</b>, que recalcula a pré-pauta das aulas.
+                Dia sem aula só da turma <b id="aviso_turma"></b> (aula justificada em Pedagogia &gt; Turmas). Ao alterar ou excluir, a pré-pauta da turma é recalculada.
             </div>
 
             <div class="card">
@@ -75,6 +75,15 @@ $titulo = ['create' => 'Novo feriado', 'edit' => 'Editar feriado', 'view' => 'Fe
                         <div class="col-12 col-md-6">
                             <div class="form-group">
                                 <div class="custom-control custom-checkbox">
+                                    <input type="checkbox" class="custom-control-input" id="pedagogico" name="pedagogico" <?= $bloqueio ?>>
+                                    <label class="custom-control-label" for="pedagogico">Feriado pedagógico (sem aula)</label>
+                                </div>
+                                <div class="ajuda">Dia sem aula nas turmas da empresa: ao gravar, a pré-pauta das turmas no período é recalculada e as aulas passam para os próximos horários.</div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <div class="form-group">
+                                <div class="custom-control custom-checkbox">
                                     <input type="checkbox" class="custom-control-input" id="ativo" name="ativo" <?= $bloqueio ?>>
                                     <label class="custom-control-label" for="ativo">Ativo</label>
                                 </div>
@@ -90,12 +99,6 @@ $titulo = ['create' => 'Novo feriado', 'edit' => 'Editar feriado', 'view' => 'Fe
                     <div class="card-header"><h2 class="card-title">Outras informações</h2></div>
                     <div class="card-body pb-1">
                         <div class="row">
-                            <div class="col-6 col-md-3">
-                                <div class="form-group">
-                                    <label>Pedagógico</label>
-                                    <div class="form-control-plaintext" id="pedagogico_texto">—</div>
-                                </div>
-                            </div>
                             <div class="col-6 col-md-3">
                                 <div class="form-group">
                                     <label>Turma</label>

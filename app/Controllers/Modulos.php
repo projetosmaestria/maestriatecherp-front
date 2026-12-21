@@ -41,8 +41,8 @@ class Modulos extends BaseController
             elseif($id == 9) {
                 return redirect()->to('/ppcp/home');
             }
-            //PARAMETROS, IMOBILIÁRIA e CONTÁBIL: sem painel próprio, abrem a primeira tela do menu que o usuário pode abrir
-            elseif($id == 11 || $id == 8 || $id == 4) {
+            //PARAMETROS, IMOBILIÁRIA, CONTÁBIL e EDITORA: sem painel próprio, abrem a primeira tela do menu que o usuário pode abrir
+            elseif($id == 11 || $id == 8 || $id == 4 || $id == 10) {
                 $inicio = tela_inicial_modulo($id);
                 if ($inicio === '') {
                     $nome = \App\Libraries\MapaTelas::MODULOS[$id][0];
@@ -55,6 +55,16 @@ class Modulos extends BaseController
             //CRM E BI
             elseif($id == 6) {
                 return redirect()->to('/crm/home');
+            }
+            //PEDAGOGIA: sem painel próprio no SAX Web, abre a primeira tela do menu que o usuário pode abrir
+            elseif($id == 5) {
+                $inicio = tela_inicial_modulo($id);
+                if ($inicio === '') {
+                    session()->setFlashdata('error_permissao', 'Você não tem permissão para nenhuma tela do módulo Pedagogia.<br><br><b>Solicite a um supervisor a liberação em Cadastros > Colaboradores > Configurar Permissões.</b>');
+                    return redirect()->to(base_url('modulos'));
+                }
+                session()->keepFlashdata('error_permissao');
+                return redirect()->to(base_url($inicio));
             }
             //GERENCIAMENTO DE PROJETOS
             elseif($id == 7) {

@@ -6,7 +6,8 @@ import { menuAcoes, ligarAcoes } from "../utils/acoes.js";
 
 /*
  * Tipo de veículo (Novo, Alterar e Ver), como o TfrmCadTipoVeiculos do desktop: descrição (em maiúsculas) e valor por
- * km. Na visualização mostra onde o tipo é usado. Bancos sem o valor por km não mostram o campo.
+ * km, mais o "Ativo" do SAX Web (tipo inativo fica fora da sugestão de veículos da previsão de viagem do orçamento). Na
+ * visualização mostra onde o tipo é usado. Bancos sem o valor por km ou sem o campo Ativo não mostram o campo.
  */
 
 let alterado = false;
@@ -23,8 +24,12 @@ const lerNumero = (v) => {
 function preencher(d) {
     $("#descricao").val(d.descricao || "");
     $("#valor_km").val(d.tem_valor_km ? moeda(d.valor_km) : "");
+    $("#ativo").prop("checked", d.ativo !== "N");
     $("#titulo_codigo").text(`nº ${d.codigo}`);
-    if (d.tem_valor_km) $("#selos_tipo").html(`<span class="badge badge-light border">R$ ${escapar(moeda(d.valor_km))} por km</span>`);
+    $("#selos_tipo").html([
+        d.tem_ativo && d.ativo === "N" ? '<span class="badge badge-secondary">Inativo</span>' : "",
+        d.tem_valor_km ? `<span class="badge badge-light border">R$ ${escapar(moeda(d.valor_km))} por km</span>` : "",
+    ].join(" "));
     mostrarUso(d);
 }
 
@@ -36,7 +41,10 @@ function mostrarUso(d) {
     $("#mais_veiculos").text(u.veiculos > d.veiculos.length ? `E mais ${u.veiculos - d.veiculos.length} veículo(s).` : "");
 }
 
-const coletar = () => ({ descricao: $("#descricao").val().trim().toUpperCase(), valor_km: $("#valor_km").val() });
+const coletar = () => ({
+    descricao: $("#descricao").val().trim().toUpperCase(), valor_km: $("#valor_km").val(),
+    ...($("#grupo_ativo").is(":visible") ? { ativo: $("#ativo").is(":checked") ? "S" : "N" } : {}),
+});
 
 function validar(d) {
     $(".is-invalid").removeClass("is-invalid");
@@ -87,10 +95,12 @@ export function iniciarFormulario(modo) {
             registro = r.dados;
             preencher(registro);
             $("#grupo_valor_km").toggle(!!registro.tem_valor_km);
+            $("#grupo_ativo").toggle(!!registro.tem_ativo);
             iniciarHistorico({ tabela: "cad_tipoveiculo", registroId: registro.historico_id });
         } else {
             const filtros = await api_get("/tipo_veiculos/filtros").catch(() => null);
             $("#grupo_valor_km").toggle(!filtros || filtros.valor_km !== false);
+            $("#grupo_ativo").toggle(!filtros || filtros.ativo !== false);
         }
         if (modo === "view") {
             $("#menu_tipo").html(menuAcoes(registro));

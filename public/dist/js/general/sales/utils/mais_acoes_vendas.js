@@ -2,13 +2,20 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { escapar, moeda, dataBr, base, itensMenu as montarItens, janela, consultar, falhou, cartao, tabela } from "../../../helpers/acoes_registro.js";
 import { abrirBusca } from "../../../helpers/modal_busca.js";
-import { imprimirVenda } from "./imprimir_venda.js";
+import { imprimirVenda, imprimirRelatorio, relatorioPadrao, relatorioAmbiente } from "./imprimir_venda.js";
 import { imprimirComModelo } from "../../../helpers/documentos.js";
 import { abrirGeracaoEtiquetas } from "../../../helpers/etiquetas.js";
 import { abrirAnexos } from "./anexos_venda.js";
 import { abrirAtualizacaoValores } from "./atualizar_valores.js";
 import { laudoTecnico, itensVenda } from "./laudo_vendas.js";
 import { abrirLinkOnline, podeTerLink, enviarEmailVenda } from "./link_online_venda.js";
+import { abrirAssinatura, assinaturaAtiva, assinaturaLigada } from "../../../helpers/assinatura_eletronica.js";
+import { abrirCotacaoVolumes } from "./cotacao_volumes.js";
+import { datafreteAtiva } from "../../../helpers/datafrete.js";
+
+// "Cotação de frete (volumes)" só aparece com a Datafrete ligada em alguma empresa (campos de integração só com ela ativa)
+let datafreteLigada = false;
+datafreteAtiva().then((s) => { datafreteLigada = !!(s && s.ativa); });
 
 /*
  * Menu "Mais ações" de Vendas > Orçamentos, Ordens de serviço e Pedidos (linha da grid e rodapé da prévia).
@@ -41,6 +48,12 @@ function itensSituacao(r, tela) {
         // "Finalizar (converter em Pedido)" do desktop: as mesmas conferências do "Salvar e finalizar"
         itens.push(itemAcao("aprovar", "aprovar", "fa-check", "Finalizar (virar pedido)", r, "text-success"));
         itens.push(itemAcao("reprovar", "reprovar", "fa-times", "Reprovar", r, "text-danger"));
+        // Solicitar / Cancelar solicitação de aprovação (017.81 / 017.82): orçamento ou OS em aberto (contrato tem aprovação própria)
+        if (tela !== "pedidos" && String(r.tipo) !== "4") {
+            itens.push(aguardandoAprovacao(r)
+                ? itemAcao("cancelar_solicitacao", "cancelar-solicitacao", "fa-hourglass-end", "Cancelar solicitação de aprovação", r)
+                : itemAcao("solicitar_aprovacao", "solicitar-aprovacao", "fa-hourglass-start", "Solicitar aprovação", r));
+        }
     }
     if (aprovado) {
         // Pedido aprovado: editar só os dados gerais (019.05, aviso "alterar" da tela de pedidos)
@@ -57,6 +70,8 @@ function itensSituacao(r, tela) {
 }
 
 const marcado = (v) => String(v || "").toUpperCase() === "S";
+// Aguardando aprovação: "aguardando_aprovacao" na linha da grid, "solicitacao_aprovacao" na prévia
+const aguardandoAprovacao = (r) => marcado(r.aguardando_aprovacao) || !!r.solicitacao_aprovacao;
 // Aprovado pelo cliente: "aprovado_cliente" na linha da grid, "aprovado_cliente_em" na prévia
 const aprovadoPeloCliente = (r) => marcado(r.aprovado_cliente) || !!r.aprovado_cliente_em;
 
@@ -79,6 +94,8 @@ function grupos(r, tela) {
     // "Atualizar custos e valores" (017.70): orçamento/OS em aberto
     if (!pedido && r.situacao === "EA" && String(r.tipo) !== "4") acoes.push(["atualizar-valores", "fa-sync-alt", "Atualizar custos e valores"]);
     if (pedido && ["AI", "AP", "FP"].includes(r.situacao)) acoes.push(["baixar", "fa-check-double", "Baixar pedido"]);
+    // Cotação DataFrete do desktop (433.111): volumes e cotação pela Datafrete ou manual
+    if (datafreteLigada) acoes.push(["cotacao-volumes", "fa-truck", "Cotação de frete (volumes)"]);
     return [
         ["Consultar", [
             // Janelas de itens do desktop: produtos em todas as telas; serviços na OS e no pedido
@@ -94,13 +111,24 @@ function grupos(r, tela) {
             ...(tela !== "os" ? [["comissao-marketplace", "fa-store", "Comissão marketplace"]] : []),
         ]],
         ["Ações", acoes],
-        ["Enviar ao cliente", [
-            ["imprimir-modelo", "fa-file-pdf", "Imprimir com modelo (PDF)"],
+        // Impressões do menu de contexto do desktop: Relatório Padrão, Visualizar (HTML), sem valores, 80 colunas e Ambiente/Contato
+        // (os fixos saem pelos relatórios da Impressão de pedidos em lote; permissão de imprimir, 017.09 / 019.08)
+        ["Imprimir", [
+            ["relatorio-padrao", "fa-file-pdf", "Relatório padrão (PDF)", { permissao: "imprimir" }],
+            ["imprimir-modelo", "fa-file-alt", "Imprimir com modelo (PDF)"],
             ["imprimir", "fa-print", "Imprimir pelo modelo do SAX desktop / WhatsApp"],
+            ["relatorio-sem-valores", "fa-eye-slash", "Relatório sem valores (PDF)", { permissao: "imprimir" }],
+            ["relatorio-80-colunas", "fa-receipt", "Bobina 80 colunas (PDF)", { permissao: "imprimir" }],
+            ["relatorio-ambiente", "fa-couch", "Por ambiente / contato (PDF)", { permissao: "imprimir" }],
+        ]],
+        ["Enviar ao cliente", [
             ["email","fa-envelope", "Enviar por e-mail"],
             // Orçamento online para o cliente (orcamento/<código>, sem login): orçamento e pedido, não OS/contrato
             ...(tela !== "os" && podeTerLink(r) ? [["link-online", "fa-link", tela === "pedidos" ? "Link do pedido (ver online)" : "Link do orçamento (ver online)"]] : []),
             ["whatsapp", "fab fa-whatsapp", "Enviar por WhatsApp"],
+            // Assinatura eletrônica (ORCAMENTOS.pas popAssinaturaEletronica): orçamento e pedido, só com a XKEY Assinatura
+            // ou a D4Sign ligada em alguma empresa liberada (017.86; a API confere a empresa do registro)
+            ...(tela !== "os" && assinaturaLigada() && !["CA", "RE"].includes(r.situacao) ? [["assinatura", "fa-signature", "Assinatura eletrônica"]] : []),
         ]],
         // Planilha dos produtos e serviços do registro (botão Excel do desktop; 017.64 em orçamentos)
         ["Exportar", [
@@ -110,6 +138,7 @@ function grupos(r, tela) {
         // Etiquetas (Parâmetros > Configurações de etiquetas): do pedido e das caixas da separação
         ["Etiquetas", [
             ["etiquetas", "fa-tags", "Imprimir etiquetas"],
+            ["etiquetas-despacho", "fa-truck-loading", "Etiquetas de despacho"],
             ...(pedido ? [["etiquetas-caixas", "fa-box", "Etiquetas das caixas da separação"]] : []),
         ]],
     ];
@@ -121,6 +150,9 @@ export function menuVenda(r, tela) {
     const extras = montarItens(grupos(r, tela), { atributo: "acao-venda", codigo: r.codigo });
     return `${situacao.length ? `<h6 class="dropdown-header">Situação</h6>${situacao.join("")}<div class="dropdown-divider"></div>` : ""}${extras}`;
 }
+
+// Consulta (uma vez por página) se a assinatura eletrônica está ligada: o item aparece nos menus montados depois dela
+assinaturaAtiva();
 
 /* ---------- ações ---------- */
 
@@ -466,13 +498,20 @@ export function ligarAcoesVenda({ tela, regras, registro, aoConcluir }) {
             case "aprovacao-cliente": aprovacaoCliente(codigo, true, tela, r, aoConcluir); break;
             case "retirar-aprovacao-cliente": aprovacaoCliente(codigo, false, tela, r, aoConcluir); break;
             case "baixar": baixar(codigo, aoConcluir, r); break;
+            case "cotacao-volumes": abrirCotacaoVolumes(codigo, { aoGravar: () => aoConcluir() }); break;
             // Modelos de documentos do SAX Web (Parâmetros > Modelos de documentos); o do desktop continua ao lado
             case "imprimir-modelo": imprimirComModelo(codigo); break;
+            case "assinatura": abrirAssinatura({ codigo, aoConcluir }); break;
             case "imprimir": imprimirVenda(codigo); break;
+            case "relatorio-padrao": relatorioPadrao(codigo); break;
+            case "relatorio-sem-valores": imprimirRelatorio(codigo, { modelo: "completo", valores: false }); break;
+            case "relatorio-80-colunas": imprimirRelatorio(codigo, { modelo: "simplificado" }); break;
+            case "relatorio-ambiente": relatorioAmbiente(codigo); break;
             case "email": email(codigo, r); break;
             case "link-online": abrirLinkOnline(codigo, tela, aoConcluir); break;
             case "whatsapp": whatsapp(codigo, tela); break;
             case "etiquetas": abrirGeracaoEtiquetas({ origem: "PEDIDO", ids: [codigo] }); break;
+            case "etiquetas-despacho": abrirGeracaoEtiquetas({ origem: "PEDIDO", ids: [codigo], titulo: "Etiquetas de despacho", chaveSistema: "DESPACHO_ITEM_100X50" }); break;
             case "etiquetas-caixas": abrirGeracaoEtiquetas({ origem: "CAIXA", ids: [codigo], titulo: "Etiquetas das caixas da separação" }); break;
             default: break;
         }

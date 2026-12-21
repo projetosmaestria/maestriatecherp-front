@@ -3,10 +3,12 @@ import { iniciarHistorico } from "../../helpers/historico.js";
 import { escapar, base, dataBr } from "../../helpers/acoes_registro.js";
 import { menuAcoes, ligarAcoes } from "./utils/acoes.js";
 import { seloSituacao } from "./utils/listagem.js";
+import { faturarOrdem, acompanhar, notasATransmitir, transmitirNotas } from "./utils/faturar.js";
 
 /*
  * Tela da ordem de faturamento (Ver): dados do faturamento, resumo, os contratos/pedidos (ou parcelas recebidas), os
- * faturamentos gerados e o Visualizar/imprimir (TRel_OrdemFatur), com as ações que a situação permite.
+ * faturamentos gerados e o Visualizar/imprimir (TRel_OrdemFatur), com as ações que a situação permite (faturar,
+ * faturar os pendentes, estornar, cancelar e transmitir as notas em utils/faturar.js).
  */
 
 let ordem = null;
@@ -14,8 +16,8 @@ const $tela = () => $(".tela").first();
 const num = (v) => (Number(v) || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const simNao = (v) => (v === "S" ? "Sim" : "Não");
 const AJUDA = {
-    A: "Ordem em aberto: dá para alterar (tirar itens e mudar o desconto) e excluir. O faturamento da ordem é feito no SAX desktop.",
-    F: "Ordem faturada: as notas geradas estão abaixo. O estorno e o cancelamento continuam no SAX desktop.",
+    A: "Ordem em aberto: dá para alterar (tirar itens e mudar o desconto), excluir e faturar (uma nota por pedido — na ordem de recebimentos, uma por título recebido —, com prévia). Com notas já geradas, \"Faturar os pendentes\" fatura só o que ficou sem nota.",
+    F: "Ordem faturada: as notas geradas estão abaixo. Pelo \"Mais ações\" dá para transmitir as notas, estornar a ordem (exclui as notas não transmitidas) e cancelar a ordem (cancela as notas no órgão e no SAX, com a justificativa).",
     C: "Ordem cancelada: fica só para consulta.",
 };
 
@@ -57,16 +59,21 @@ function desenharItens(o) {
     if (!o.pedidos.length) { $("#lista_itens").html('<tr><td colspan="8" class="text-muted small">A ordem não tem itens.</td></tr>'); return; }
     $("#lista_itens").html(o.pedidos.map((p) => (receb
         ? `<tr><td class="grid-numero">${escapar(p.codigo)}</td><td>${escapar(p.documento)}</td><td>${dataBr(p.data)}</td><td>${escapar(p.cliente)} - ${escapar(p.cliente_nome)}</td>
-            <td class="text-right grid-numero">${num(p.valor_titulo)}</td><td class="text-right grid-numero">${num(p.acrescimo_titulo)}</td><td class="text-right grid-numero">${num(p.desconto_titulo)}</td><td class="text-right grid-numero">${num(p.valor_pago)}</td></tr>`
+            <td class="text-right grid-numero">${num(p.valor_titulo)}</td><td class="text-right grid-numero">${num(p.acrescimo_titulo)}</td><td class="text-right grid-numero">${num(p.desconto_titulo)}</td><td class="text-right grid-numero">${num(p.valor_pago ?? p.valor)}</td></tr>`
         : `<tr class="ped-${escapar(p.situacao)}${p.garantia === "S" ? " ped-garantia" : ""}"><td class="grid-numero">${escapar(p.codigo)}${p.devolucao ? ' <span class="badge badge-danger">Devolução</span>' : ""}</td>
             <td>${dataBr(p.data)}</td><td>${escapar(p.cliente)} - ${escapar(p.cliente_nome)}</td><td class="small">${escapar(p.situacao_nome)}</td><td class="small">${escapar(p.faturamento)}</td>
             <td class="text-right grid-numero">${num(p.total_sem_desconto)}</td><td class="text-right grid-numero">${num(p.desconto)}</td><td class="text-right grid-numero">${num(p.valor * (p.devolucao ? -1 : 1))}</td></tr>`)).join(""));
 }
 
+const SITUACAO_NFE = { "": "Não transmitida", N: "Não transmitida", R: "Rejeitada", T: "Transmitida", P: "Pendente na Receita", A: "Autorizada", D: "Denegada", C: "Cancelada" };
+
 function desenharFaturamentos(o) {
-    $("#lista_faturamentos").html(o.faturamentos.length ? o.faturamentos.map((f) => `<tr><td class="text-nowrap">${escapar(f.nota)}</td><td>${dataBr(f.emissao)}</td>
-        <td>${f.cliente ? `${escapar(f.cliente)} - ${escapar(f.cliente_nome)}` : ""}</td><td class="grid-numero">${f.pedido || ""}</td><td class="text-right grid-numero">${num(f.total)}</td></tr>`).join("")
-        : '<tr><td colspan="5" class="text-muted small">A ordem ainda não gerou faturamentos (o faturamento é feito no SAX desktop).</td></tr>');
+    $("#lista_faturamentos").html(o.faturamentos.length ? o.faturamentos.map((f) => `<tr><td class="text-nowrap"><a href="${base()}/financial/billings/view/${encodeURIComponent(f.codigo)}">${escapar(f.nota)}</a></td><td>${dataBr(f.emissao)}</td>
+        <td>${f.cliente ? `${escapar(f.cliente)} - ${escapar(f.cliente_nome)}` : ""}</td><td class="grid-numero">${f.pedido || ""}</td>
+        <td class="small">${["55", "65"].includes(f.modelo) ? escapar(SITUACAO_NFE[f.situacao_nfe] ?? f.situacao_nfe) : ""}</td><td class="text-right grid-numero">${num(f.total)}</td></tr>`).join("")
+        : `<tr><td colspan="6" class="text-muted small">A ordem ainda não gerou faturamentos${o.permite.faturar ? ' (use "Faturar")' : ""}.</td></tr>`);
+    const transmitir = notasATransmitir(o);
+    $("#btn_transmitir").toggleClass("d-none", !transmitir.length).find("span").text(transmitir.length);
 }
 
 /* ---------- impressão ---------- */
@@ -113,14 +120,21 @@ async function carregar() {
     desenharItens(ordem);
     desenharFaturamentos(ordem);
     $("#menu_ordem").html(menuAcoes(ordem));
-    $("#btn_alterar").toggleClass("d-none", !ordem.permite.alterar);
+    // "Faturar" é o botão principal; sem ele, "Alterar" passa a ser o principal
+    $("#btn_alterar").toggleClass("d-none", !ordem.permite.alterar)
+        .toggleClass("btn-primary", !ordem.permite.faturar).toggleClass("btn-outline-primary", !!ordem.permite.faturar);
+    $("#btn_faturar").toggleClass("d-none", !ordem.permite.faturar).find("span").text(ordem.faturamentos.length ? "Faturar os pendentes" : "Faturar");
     return true;
 }
 
 $(async function () {
     if (!await carregar()) return;
     iniciarHistorico({ tabela: "ordens_fatur", registroId: ordem.codigo });
-    ligarAcoes({ registro: () => ordem, imprimir: abrirImpressao, aoExcluir: () => { location.href = `${base()}/general/billing_orders`; } });
+    ligarAcoes({ registro: () => ordem, imprimir: abrirImpressao, aoExcluir: () => { location.href = `${base()}/general/billing_orders`; }, aoProcessar: carregar });
+    $("#btn_faturar").on("click", (e) => { if (!$(e.currentTarget).is("[data-sem-permissao]")) faturarOrdem(ordem, { pendentes: ordem.faturamentos.length > 0, aoTerminar: carregar }); });
+    $("#btn_transmitir").on("click", (e) => { if (!$(e.currentTarget).is("[data-sem-permissao]")) transmitirNotas(notasATransmitir(ordem)).then(carregar); });
+    // Faturamento, estorno ou cancelamento da ordem ainda rodando (aberto de novo pelo sino): acompanha até o fim
+    api_requisicao("GET", `/ordem_faturamento/${encodeURIComponent(ordem.codigo)}/andamento`).then((r) => { if (r.ok && r.dados && r.dados.em_execucao) acompanhar(ordem, { aoTerminar: carregar }); });
     $("#btn_imprimir").on("click", (e) => { if (!$(e.currentTarget).is("[data-sem-permissao]")) abrirImpressao(); });
     $("#imp_por, #imp_valores, #imp_rentabilidade").on("change", ajustarImpressao);
     $("#btn_gerar_impressao").on("click", gerarImpressao);

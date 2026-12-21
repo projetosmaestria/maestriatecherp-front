@@ -23,7 +23,7 @@
     </div>
 </div>
 
-<div class="content tela" data-modo="view" data-id="<?= esc($id ?? '') ?>" <?= bloqueio_permissao('330.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('330.05', 'data-aviso-excluir') ?> <?= bloqueio_permissao('330.09', 'data-aviso-imprimir') ?>>
+<div class="content tela" data-modo="view" data-id="<?= esc($id ?? '') ?>" <?= bloqueio_permissao('330.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('330.05', 'data-aviso-excluir') ?> <?= bloqueio_permissao('330.09', 'data-aviso-imprimir') ?> <?= bloqueio_permissao('330.04', 'data-aviso-faturar') ?> <?= bloqueio_permissao('330.07', 'data-aviso-estornar') ?> <?= bloqueio_permissao('033.20', 'data-aviso-transmitir') ?> <?= bloqueio_permissao('330.08', 'data-aviso-cancelar') ?>>
     <div class="container-fluid">
         <div class="row">
             <div class="col-12 col-xl-8">
@@ -57,7 +57,7 @@
             <div class="card-body">
                 <div class="table-responsive">
                     <table class="table table-sm grid-padrao mb-0">
-                        <thead><tr><th>Nota</th><th>Emissão</th><th>Cliente</th><th>Pedido</th><th class="text-right">Total</th></tr></thead>
+                        <thead><tr><th>Nota</th><th>Emissão</th><th>Cliente</th><th>Pedido</th><th>NF-e</th><th class="text-right">Total</th></tr></thead>
                         <tbody id="lista_faturamentos"></tbody>
                     </table>
                 </div>
@@ -74,8 +74,10 @@
                 <button type="button" class="btn btn-light border dropdown-toggle" data-toggle="dropdown" aria-expanded="false"><i class="fas fa-ellipsis-h mr-1"></i> Mais ações</button>
                 <div class="dropdown-menu dropdown-menu-right menu-acoes-registro" id="menu_ordem"></div>
             </div>
+            <button type="button" <?= bloqueio_permissao('033.20') ?> class="btn btn-outline-primary d-none" id="btn_transmitir"><i class="fas fa-paper-plane mr-1"></i> Transmitir as notas (<span></span>)</button>
             <button type="button" <?= bloqueio_permissao('330.09') ?> class="btn btn-outline-primary" id="btn_imprimir"><i class="fas fa-print mr-1"></i> Visualizar/imprimir</button>
-            <a <?= bloqueio_permissao('330.03') ?> href="<?= base_url('general/billing_orders/edit/' . esc($id ?? '', 'url')) ?>" class="btn btn-primary d-none" id="btn_alterar"><i class="fas fa-pen mr-1"></i> Alterar</a>
+            <a <?= bloqueio_permissao('330.03') ?> href="<?= base_url('general/billing_orders/edit/' . esc($id ?? '', 'url')) ?>" class="btn btn-outline-primary d-none" id="btn_alterar"><i class="fas fa-pen mr-1"></i> Alterar</a>
+            <button type="button" <?= bloqueio_permissao('330.04') ?> class="btn btn-primary d-none" id="btn_faturar"><i class="fas fa-file-invoice-dollar mr-1"></i> <span>Faturar</span></button>
         </div>
     </div>
 </div>

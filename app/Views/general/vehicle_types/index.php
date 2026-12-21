@@ -47,6 +47,14 @@
                             <input type="search" id="filtro_texto" class="form-control" autocomplete="off" placeholder="Descrição ou código do tipo">
                         </div>
                     </div>
+                    <div class="form-group" id="grupo_filtro_ativo">
+                        <label for="filtro_ativo">Situação</label>
+                        <select id="filtro_ativo" class="form-control" data-segmentos>
+                            <option value="">Todos</option>
+                            <option value="S">Ativos</option>
+                            <option value="N">Inativos</option>
+                        </select>
+                    </div>
                     <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
                     <div class="form-group filtro-botoes">
                         <div class="btn-group">

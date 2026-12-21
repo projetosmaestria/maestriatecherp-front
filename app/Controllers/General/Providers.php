@@ -208,6 +208,7 @@ class Providers extends BaseController
      * Exporta a lista de fornecedores com os mesmos filtros e ordem da listagem.
      * GET general/providers/exportar/{csv|xlsx|pdf}?texto=&ativo=&ativ_empr=&estado=&ordem=&direcao=
      *     &avancado=<JSON>&avancado_texto=&colunas=a,b,c (XLSX e CSV seguem as colunas da grid do usuário)
+     *     PDF (relatório do botão Imprimir do desktop): &ordem_relatorio=grid|nome|codigo&agrupar_cidade=1
      */
     public function exportar($formato = 'xlsx')
     {
@@ -235,11 +236,20 @@ class Providers extends BaseController
         $ordem = (string) $this->request->getGet('ordem');
         $ordem = in_array($ordem, self::ORDENACOES, true) || in_array($ordem, explode(',', $colunas), true) ? $ordem : 'nome_exibicao';
         $direcao = $this->request->getGet('direcao') === 'desc' ? 'desc' : 'asc';
+        // Relatório em PDF: ordem alfabética ou por código (como no desktop) ou a da grid, e agrupado por cidade
+        $agruparCidade = $formato === 'pdf' && $this->request->getGet('agrupar_cidade') === '1';
+        $ordemRelatorio = $formato === 'pdf' ? (string) $this->request->getGet('ordem_relatorio') : '';
+        if (in_array($ordemRelatorio, ['nome', 'codigo'], true)) {
+            $ordem = $ordemRelatorio === 'nome' ? 'nome_exibicao' : 'codigo';
+            $direcao = 'asc';
+        }
+        $filtros['ordem_relatorio'] = $ordemRelatorio;
+        $filtros['agrupar_cidade'] = $agruparCidade;
 
         $resposta = $this->curl->request('GET', 'fornecedor/', [
             'http_errors' => false,
             'timeout' => 120,
-            'query' => array_merge(array_filter(array_diff_key($filtros, ['avancado_texto' => 1]), fn($v) => $v !== ''), $colunas !== '' ? ['colunas' => $colunas] : [], [
+            'query' => array_merge(array_filter(array_diff_key($filtros, ['avancado_texto' => 1, 'ordem_relatorio' => 1, 'agrupar_cidade' => 1]), fn($v) => $v !== ''), $colunas !== '' ? ['colunas' => $colunas] : [], [
                 'ativo'  => $filtros['ativo'],
                 'offset' => 0,
                 'limit'  => -1,
@@ -376,6 +386,13 @@ class Providers extends BaseController
 
     private function exportarPdf(array $fornecedores, array $filtros, string $arquivo)
     {
+        // Agrupado por cidade: UF e cidade em ordem alfabética, mantendo dentro de cada cidade a ordem escolhida
+        if (!empty($filtros['agrupar_cidade'])) {
+            $chave = fn($f) => mb_strtoupper(trim((string) ($f->estado ?? '')) . '|' . trim((string) ($f->cidade ?? '')));
+            $posicao = array_flip(array_keys($fornecedores));
+            uksort($fornecedores, fn($a, $b) => strcmp($chave($fornecedores[$a]), $chave($fornecedores[$b])) ?: $posicao[$a] <=> $posicao[$b]);
+            $fornecedores = array_values($fornecedores);
+        }
         $empresa = $this->empresaRelatorio();
         $html = view('general/providers/relatorio_pdf', [
             'empresa'      => $empresa,
@@ -384,6 +401,7 @@ class Providers extends BaseController
             'filtros'      => $this->descreverFiltros($filtros),
             'atividades'   => self::ATIVIDADES,
             'mostrarAtividade' => $filtros['ativ_empr'] === '', // com filtro de atividade a informação se repete em todas as linhas
+            'agruparCidade' => !empty($filtros['agrupar_cidade']),
             'usuario'      => session()->get('user_data')['nome'] ?? '',
             'emissao'      => date('d/m/Y H:i'),
         ]);
@@ -462,6 +480,13 @@ class Providers extends BaseController
         }
         if (($filtros['avancado'] ?? '') !== '') {
             $partes[] = 'Filtro avançado: ' . mb_strimwidth($filtros['avancado_texto'] !== '' ? $filtros['avancado_texto'] : 'sim', 0, 400, '…');
+        }
+        $ordens = ['nome' => 'Ordem alfabética', 'codigo' => 'Ordem por código'];
+        if (isset($ordens[$filtros['ordem_relatorio'] ?? ''])) {
+            $partes[] = $ordens[$filtros['ordem_relatorio']];
+        }
+        if (!empty($filtros['agrupar_cidade'])) {
+            $partes[] = 'Agrupado por cidade';
         }
         return implode(' · ', $partes);
     }

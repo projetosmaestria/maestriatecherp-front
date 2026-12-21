@@ -17,8 +17,8 @@ import { avisarErroApi } from "./api/requisicao.js";
 
 const escapar = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const mm = (v) => Number(v || 0).toLocaleString("pt-BR", { maximumFractionDigits: 2 });
-const ORIGENS = { PEDIDO: "pedidos", FATURAMENTO: "faturamentos", CAIXA: "caixas da separação", ENDERECO: "endereços do estoque" };
-const NOME_DOC = { PEDIDO: "pedido", FATURAMENTO: "nota", CAIXA: "pedido", ENDERECO: "endereço" };
+const ORIGENS = { PEDIDO: "pedidos", FATURAMENTO: "faturamentos", CAIXA: "caixas da separação", ENDERECO: "endereços do estoque", CLIENTE: "clientes (mala direta)" };
+const NOME_DOC = { PEDIDO: "pedido", FATURAMENTO: "nota", CAIXA: "pedido", ENDERECO: "endereço", CLIENTE: "cliente" };
 
 function cabecalhos() {
     // `headers` (api_config.js) tem o token do usuário num getter: copiar a cada chamada
@@ -219,9 +219,10 @@ export function htmlPosicoes(midia, posicao) {
 }
 
 /**
- * Modal de geração. ids: documentos (pedidos para PEDIDO e CAIXA; notas para FATURAMENTO).
+ * Modal de geração. ids: documentos (pedidos para PEDIDO e CAIXA; notas para FATURAMENTO). modeloId ou chaveSistema
+ * (modelo pronto, ex.: DESPACHO_ITEM_100X50) escolhem o modelo inicial; sem eles, o padrão da empresa.
  */
-export async function abrirGeracaoEtiquetas({ origem, ids, titulo = null, modeloId = null }) {
+export async function abrirGeracaoEtiquetas({ origem, ids, titulo = null, modeloId = null, chaveSistema = null }) {
     const lista = [...new Set((ids || []).map(String).filter(Boolean))];
     if (!lista.length) return toastr["info"]("Selecione ao menos um registro.");
     $("#modal-gerar-etiquetas").remove();
@@ -254,6 +255,7 @@ export async function abrirGeracaoEtiquetas({ origem, ids, titulo = null, modelo
     // Modelo inicial: o pedido, o padrão da empresa dos documentos, o padrão de todas ou o primeiro
     const filial = Number(documentos[0].filial) || 0;
     const inicial = modelos.find((x) => modeloId && String(x.id) === String(modeloId))
+        || modelos.find((x) => chaveSistema && x.chave_sistema === chaveSistema)
         || modelos.find((x) => x.padrao === "S" && Number(x.filial) === filial)
         || modelos.find((x) => x.padrao === "S" && !x.filial)
         || modelos[0];

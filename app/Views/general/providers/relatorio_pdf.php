@@ -39,6 +39,7 @@ $cidadeEmpresa = $empresa ? implode(' - ', array_filter([$empresa->cidade ?? '',
         table.lista tr:nth-child(even) td { background: #f3f6fa; }
         table.lista thead { display: table-header-group; }
         table.lista tr { page-break-inside: avoid; }
+        table.lista tr.grupo td { background: #e6ebf2; font-weight: bold; color: #3d5170; border-bottom: 1px solid #b8c3d1; padding-top: 7px; }
         .nome { font-weight: bold; color: #111827; }
         .razao { color: #6b7280; font-size: 7pt; }
         .num { white-space: nowrap; }
@@ -95,7 +96,23 @@ $cidadeEmpresa = $empresa ? implode(' - ', array_filter([$empresa->cidade ?? '',
             </tr>
         </thead>
         <tbody>
-            <?php foreach ($fornecedores as $f):
+            <?php
+            // "Agrupar por cidade" (como no relatório do desktop): uma linha de título a cada cidade/UF, com a quantidade
+            $chaveCidade = fn($f) => implode(' - ', array_filter([trim((string) ($f->cidade ?? '')), trim((string) ($f->estado ?? ''))]));
+            $porCidade = [];
+            if (!empty($agruparCidade)) {
+                foreach ($fornecedores as $f) {
+                    $porCidade[$chaveCidade($f)] = ($porCidade[$chaveCidade($f)] ?? 0) + 1;
+                }
+            }
+            $cidadeAtual = null;
+            foreach ($fornecedores as $f):
+                if (!empty($agruparCidade) && $chaveCidade($f) !== $cidadeAtual):
+                    $cidadeAtual = $chaveCidade($f);
+            ?>
+                <tr class="grupo"><td colspan="7"><?= esc($cidadeAtual !== '' ? $cidadeAtual : 'Sem cidade no cadastro') ?> (<?= $porCidade[$cidadeAtual] ?>)</td></tr>
+            <?php
+                endif;
                 $fantasia = $valido($f->nome_fantasia ?? '');
                 $razao = trim((string) ($f->razao_social ?? ''));
                 $titulo = $fantasia ?: $razao;
