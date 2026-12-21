@@ -1248,6 +1248,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Parâmetros > Mala direta de clientes (etiquetas de clientes, 086)
         $routes->get('mailing_clients', 'Mailing_clients::index');
         $routes->get('mailing_clients/exportar/(:alpha)', 'Mailing_clients::exportar/$1');
+        $routes->get('mailing_products', 'Mailing_products::index');
+        $routes->get('mailing_products/exportar/(:alpha)', 'Mailing_products::exportar/$1');
         // Parâmetros > Modelos de documentos (editor de orçamento, pedido e contrato de venda; 1034)
         // Parâmetros da API (470 - API Maestria ERP)
         $routes->get('api_parameters', 'Api_parameters::index');
