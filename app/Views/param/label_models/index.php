@@ -67,6 +67,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
                             <option value="CAIXA" data-rotulo="Caixas">Caixas da separação</option>
                             <option value="ENDERECO" data-rotulo="Endereços">Endereços do estoque</option>
                             <option value="CLIENTE" data-rotulo="Clientes">Clientes (mala direta)</option>
+                            <option value="PRODUTO" data-rotulo="Produtos">Produtos (mala direta)</option>
                         </select>
                     </div>
                     <div class="form-group">
