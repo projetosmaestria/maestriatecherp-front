@@ -7,11 +7,11 @@ use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
- * Pedagogia > Cursos, Disciplinas e Salas de Aula: cursos, pacotes, sub-pacotes, disciplinas e salas (menus Cursos,
- * Disciplinas e Salas de Aula do SAX desktop, u_menupedagogico). Uma tela de
+ * Pedagogia > Cursos, Disciplinas, Salas de Aula e Turmas: cursos, pacotes, sub-pacotes, disciplinas, salas e turmas
+ * (menus Cursos, Disciplinas, Salas de Aula e Turmas do SAX desktop, u_menupedagogico). Uma tela de
  * listagem e um formulário (create/edit/view) comuns, configurados por CADASTROS; os campos de cada formulário ficam
  * em app/Views/pedagogia/cadastros/campos/<cadastro>.php e o comportamento em public/dist/js/pedagogia/cadastros/.
- * API: controllers/pedagogia/cadastros (/curso, /pacote, /pacote_sub, /disciplina e /sala).
+ * API: controllers/pedagogia/cadastros (/curso, /pacote, /pacote_sub, /disciplina, /sala e /turma).
  *
  * "Novo cadastro de pacote/sub-pacote" do desktop é o botão Novo das listagens; "Lista de pacotes registrados" é o
  * relatório em PDF da exportação de Pacotes.
@@ -97,10 +97,30 @@ class Cadastros extends BaseController
                 ['Ocupação semanal', 'minutos_semana', '15%', 'horas'], ['Situação', 'ativo', '14%', 'situacao_f']],
             'remover' => 'Salas usadas em horários de turma, de atividade extra classe ou em reposições de aula não podem ser removidas; nesse caso, inative o cadastro.',
         ],
+        // Turmas (434 do desktop, u_cadastroturma): sem "ativo"; o status da turma faz esse papel
+        'turmas' => [
+            'titulo' => 'Turmas', 'singular' => 'turma', 'novo' => 'Nova turma', 'artigo' => 'a', 'sem_ativo' => true,
+            'subtitulo' => 'Turmas dos cursos com os horários da semana, os alunos e as aulas previstas (pré-pauta)',
+            'api' => 'turma', 'tela' => 'pedagogia_turmas', 'tabela' => 'turma', 'item' => '434', 'relatorios' => '05',
+            'busca' => 'Nome da turma, curso, observações ou código', 'ordem' => 'data_inicio', 'ajuda' => 'saxweb-turmas',
+            'filtros' => [
+                'empresa' => ['Empresa', ['' => 'Todas'], 'empresas'],
+                'curso' => ['Curso', ['' => 'Todos'], 'cursos'],
+                'andamento' => ['Andamento', ['' => 'Todas', 'A_INICIAR' => 'A iniciar', 'EM_ANDAMENTO' => 'Em andamento', 'ENCERRADA' => 'Encerradas']],
+                'status' => ['Status', ['' => 'Todos'], 'status'],
+                'ocultos' => ['Status ocultos', ['N' => 'Sem as ocultas', 'S' => 'Mostrar']],
+            ],
+            'pdf_titulo' => 'Relação de turmas',
+            'pdf' => [['Cód.', 'codigo', '6%', 'num'], ['Turma', 'descricao', '24%'], ['Curso', 'nome_curso', '17%'], ['Dias', 'dias', '13%'],
+                ['Início', 'data_inicio', '8%', 'data'], ['Término', 'data_termino', '8%', 'data'], ['Alunos', 'qtd_alunos', '6%', 'num'],
+                ['Andamento', 'andamento', '9%', 'andamento'], ['Status', 'nome_status', '9%']],
+            'remover' => 'Turmas com aulas lançadas, com chamada ou manuais, com alunos (inclusive removidos ou transferidos), avaliações, reposições ou que deram origem a outra turma não podem ser removidas. As pré-pautas automáticas, os horários e as justificativas da turma são removidos junto.',
+        ],
     ];
 
     private const FORMATOS = ['MODULAR' => 'Modular', 'REGULAR' => 'Regular'];
     private const AVALIACOES = ['POR PACOTE' => 'Por pacote', 'POR DISCIPLINA' => 'Por disciplina'];
+    private const ANDAMENTOS = ['A_INICIAR' => 'A iniciar', 'EM_ANDAMENTO' => 'Em andamento', 'ENCERRADA' => 'Encerrada'];
 
     public function __construct()
     {
@@ -317,6 +337,10 @@ class Cadastros extends BaseController
                             return 'R$ ' . number_format((float) $valor, 2, ',', '.');
                         case 'formato':
                             return self::FORMATOS[$valor] ?? '';
+                        case 'andamento':
+                            return self::ANDAMENTOS[$valor] ?? '';
+                        case 'data':
+                            return $valor ? implode('/', array_reverse(explode('-', substr((string) $valor, 0, 10)))) : '';
                         case 'horas':
                             return self::horas($valor);
                         case 'num':
@@ -338,6 +362,8 @@ class Cadastros extends BaseController
             'horas'     => fn($col) => [[$col->rotulo . ' (HH:MM)', fn($r) => self::horas($r->{$col->dado} ?? 0), true]],
             'formato'   => fn($col) => [[$col->rotulo, fn($r) => self::FORMATOS[$r->{$col->dado} ?? ''] ?? '', false]],
             'avaliacao' => fn($col) => [[$col->rotulo, fn($r) => self::AVALIACOES[$r->{$col->dado} ?? ''] ?? '', false]],
+            'andamento' => fn($col) => [[$col->rotulo, fn($r) => self::ANDAMENTOS[$r->{$col->dado} ?? ''] ?? '', false]],
+            'status'    => fn($col) => [[$col->rotulo, fn($r) => trim((string) ($r->{$col->dado} ?? '')), false]],
         ]);
         if (!$linhas) {
             return $this->response->setStatusCode(502)->setBody('Não foi possível carregar as colunas da listagem agora. Volte e tente novamente.');

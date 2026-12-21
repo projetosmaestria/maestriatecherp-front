@@ -17,16 +17,20 @@ $titulo = ['create' => $c['novo'], 'edit' => 'Editar ' . $c['singular'], 'view' 
             <div>
                 <h1><?= esc($titulo) ?><?= isset($id) ? ' <small class="text-muted">nº ' . esc($id) . '</small>' : '' ?></h1>
             </div>
+            <?php if (empty($c['sem_ativo'])): ?>
             <div class="custom-control custom-switch" title="Inativo: continua nos registros que já o usam, mas não é oferecido em novos vínculos">
                 <input type="checkbox" class="custom-control-input" id="ativo" name="ativo" checked <?= $bloqueio ?>>
                 <label class="custom-control-label" for="ativo"><?= esc($nomeTitulo) ?> <?= $c['artigo'] === 'a' ? 'ativa' : 'ativo' ?></label>
             </div>
+            <?php else: ?>
+            <div id="selos_cabecalho"></div>
+            <?php endif ?>
         </div>
     </div>
 </div>
 
 <div class="content tela" id="tela_cadastro" data-cadastro="<?= esc($c['chave'], 'attr') ?>" data-modo="<?= esc($modo, 'attr') ?>"
-    data-tabela="<?= esc($c['tabela'], 'attr') ?>"<?= isset($pacote) ? ' data-pacote="' . (int) $pacote . '"' : '' ?><?= isset($duplicar) ? ' data-duplicar="' . (int) $duplicar . '"' : '' ?>>
+    data-tabela="<?= esc($c['tabela'], 'attr') ?>"<?= $c['chave'] === 'turmas' ? ' ' . bloqueio_permissao('434.07', 'data-aviso-alunos') : '' ?><?= isset($pacote) ? ' data-pacote="' . (int) $pacote . '"' : '' ?><?= isset($duplicar) ? ' data-duplicar="' . (int) $duplicar . '"' : '' ?>>
     <div class="container-fluid">
         <form id="form-cadastro" novalidate onsubmit="return false">
             <?php if (isset($id)): ?>

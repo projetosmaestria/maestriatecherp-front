@@ -20,18 +20,16 @@ function periodo(f) {
 
 function feriado(f) {
     const empresa = `${f.filial} - ${f.empresa}${f.cidade ? ` / ${f.cidade}` : ""}`;
-    const pedagogico = f.somente_desktop === "S"
-        ? ` <span class="badge badge-light border" title="Feriado do Pedagógico: altere ou exclua pelo SAX desktop">Pedagógico${f.turma ? ` · ${escapar(f.turma)}` : ""}</span>`
+    // Pedagógico (dia sem aula) ou justificativa de uma turma: gravar ou excluir recalcula a pré-pauta das turmas
+    const pedagogico = f.do_pedagogico === "S"
+        ? ` <span class="badge badge-light border" title="${f.turma ? "Dia sem aula só desta turma (aula justificada)" : "Dia sem aula nas turmas da empresa"}">${f.turma ? `Turma · ${escapar(f.turma)}` : "Pedagógico"}</span>`
         : "";
     return `<div class="grid-titulo">${escapar(f.descricao)}${pedagogico}</div><div class="grid-subtitulo">${escapar(empresa)}</div>`;
 }
 
 function colunaAcoes(f) {
     const base = window.base_url || "";
-    // Feriado do Pedagógico: o botão continua visível e o clique explica que só o desktop altera
-    const editar = f.somente_desktop === "S"
-        ? `<a href="#" class="btn btn-sm btn-light border btn-so-desktop" title="Editar"><i class="fas fa-pen"></i></a>`
-        : `<a ${linkPermitido(`${base}/financial/holidays/edit/${f.codigo}`, "alterar")} class="btn btn-sm btn-light border" title="Editar"><i class="fas fa-pen"></i></a>`;
+    const editar = `<a ${linkPermitido(`${base}/financial/holidays/edit/${f.codigo}`, "alterar")} class="btn btn-sm btn-light border" title="Editar"><i class="fas fa-pen"></i></a>`;
     return `
         <div class="btn-group">
             <a href="${base}/financial/holidays/view/${f.codigo}" class="btn btn-sm btn-light border">Ver</a>

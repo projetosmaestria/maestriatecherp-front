@@ -13,6 +13,8 @@ $avisos = [
     'sub_pacotes' => ['cursos' => '1055.01'],
     'disciplinas' => ['cursos' => '1055.01', 'duplicar' => '1057.02'],
     'salas' => ['duplicar' => '1058.02'],
+    'turmas' => ['recalcular' => '434.06', 'justificar' => '434.06', 'pre-pauta' => '434.10', 'alunos' => '434.07',
+        'professor-sala' => '434.09', 'copia' => '434.08'],
 ][$c['chave']] ?? [];
 ?>
 
