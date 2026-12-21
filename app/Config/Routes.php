@@ -1245,6 +1245,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('label_models/edit/(:num)', 'Label_models::edit/$1');
         $routes->get('label_models/view/(:num)', 'Label_models::view/$1');
         $routes->get('label_models/exportar/(:alpha)', 'Label_models::exportar/$1');
+        // Parâmetros > Mala direta de clientes (etiquetas de clientes, 086)
+        $routes->get('mailing_clients', 'Mailing_clients::index');
+        $routes->get('mailing_clients/exportar/(:alpha)', 'Mailing_clients::exportar/$1');
         // Parâmetros > Modelos de documentos (editor de orçamento, pedido e contrato de venda; 1034)
         // Parâmetros da API (470 - API SAX)
         $routes->get('api_parameters', 'Api_parameters::index');
