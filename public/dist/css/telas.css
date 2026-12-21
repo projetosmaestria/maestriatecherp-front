@@ -183,6 +183,10 @@
 .arvore-permissoes .perm-loading { text-align: center; padding: 3rem 1rem; color: #6c757d; }
 .arvore-permissoes.somente-leitura .chk_opcoes + .custom-control-label { pointer-events: none; opacity: .75; }
 
+/* Bloco travado por falta de permissão: o clique num campo desabilitado chega ao bloco, que mostra o "Acesso Negado"
+   (ex.: card Previsão de viagem do orçamento, general/sales/previsao_viagem.js) */
+.bloqueio-permissao-clique :disabled { pointer-events: none; }
+
 /* ---------- Busca do menu lateral (templates/admin_sidebar.php + helpers/busca_menu.js) ---------- */
 .menu-busca { position: sticky; top: 0; z-index: 2; background: #343a40; padding: .6rem .5rem .4rem; margin: 0 -.5rem; border-bottom: 1px solid #4b545c; }
 .menu-busca-campo { position: relative; }

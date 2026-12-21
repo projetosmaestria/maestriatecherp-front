@@ -826,6 +826,15 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                                             </div>
                                             <div class="col-12 col-md-7 col-xl-8">
                                                 <?php $campoBusca('transportadora', 'Transportadora', $venda->transportadora->codigo ?? '', $venda->transportadora->nome_fantasia ?? '') ?>
+                                                <?php /* Cotação na Datafrete (general/sales/utils/cotacao_datafrete.js): o botão só aparece com a integração ativa */ ?>
+                                                <input type="hidden" id="cotacao_datafrete_id" value="<?= $novo ? '' : esc((string) ($venda->cotacao_datafrete_id ?? '')) ?>">
+                                                <input type="hidden" id="valor_frete_api" value="<?= $novo ? '' : esc((string) ($venda->valor_frete_api ?? '')) ?>">
+                                                <div id="grupo_cotar_frete" class="d-none flex-wrap align-items-center mb-3" style="gap:.5rem;margin-top:-.5rem">
+                                                    <button type="button" id="btnCotarFrete" class="btn btn-outline-secondary btn-sm" data-livre-aprovado="1"><i class="fas fa-truck mr-1" aria-hidden="true"></i>Cotar frete</button>
+                                                    <?php if (!$novo): ?><button type="button" id="btnCotacaoVolumes" class="btn btn-outline-secondary btn-sm" data-livre-aprovado="1" title="Volumes do pedido (peso e medidas de cada caixa) e cotação pela Datafrete ou manual"><i class="fas fa-boxes mr-1" aria-hidden="true"></i>Cotação por volumes</button><?php endif; ?>
+                                                    <small class="ajuda" id="cotacao_datafrete_info"></small>
+                                                    <button type="button" id="btnRemoverCotacao" class="btn btn-link btn-sm p-0 d-none" data-livre-aprovado="1">Remover cotação</button>
+                                                </div>
                                             </div>
                                             <div class="col-6 col-md-3">
                                                 <div class="form-group">
@@ -907,6 +916,27 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                                     </div>
                                 </div>
                             </div>
+
+                            <?php
+                            // Previsão de viagem (chamado 51693): só no orçamento, com o parâmetro "Previsão de viagens" ligado ou
+                            // com previsão gravada; sem a 017.80 o card fica só para consulta (general/sales/previsao_viagem.js)
+                            $previsaoViagem = $previsaoViagem ?? null;
+                            if (!$ehOs && !$ehContrato && $previsaoViagem && ($previsaoViagem['ativa'] || !empty($previsaoViagem['gravada']))): ?>
+                            <div class="card" id="card_previsao_viagem"
+                                 data-previsao="<?= esc(json_encode($previsaoViagem['gravada'] ?? null), 'attr') ?>"
+                                 data-ver="<?= $ver ? 1 : 0 ?>" data-com-cte="<?= !empty($previsaoViagem['com_cte']) ? 1 : 0 ?>"
+                                 data-permitido="<?= has_permission('017.80') ? 1 : 0 ?>"
+                                 data-aviso-previsao="<?= esc(aviso_permissao('017.80'), 'attr') ?>">
+                                <div class="card-header">
+                                    <a data-toggle="collapse" href="#collapsePrevisaoViagem" role="button" aria-expanded="<?= !empty($previsaoViagem['gravada']) ? 'true' : 'false' ?>" aria-controls="collapsePrevisaoViagem" class="card-header-link">
+                                        Previsão de viagem <span class="text-muted small font-weight-normal">(frete por tipo de veículo)</span> <i class="fas fa-angle-down"></i>
+                                    </a>
+                                </div>
+                                <div id="collapsePrevisaoViagem" class="collapse<?= !empty($previsaoViagem['gravada']) ? ' show' : '' ?>">
+                                    <div class="card-body"></div>
+                                </div>
+                            </div>
+                            <?php endif ?>
 
                             <div class="card">
                                 <div class="card-header">
@@ -1242,6 +1272,14 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                             <?php endif ?>
                             <?php if ($aberto): ?>
                                 <div class="dropdown-divider"></div>
+                                <?php if (!$ehContrato): ?>
+                                    <?php /* Solicitar / Cancelar solicitação de aprovação (017.81 / 017.82), como o menu da consulta de orçamentos do desktop */ ?>
+                                    <?php if (($registro->aguardando_aprovacao ?? 'N') === 'S'): ?>
+                                        <a class="dropdown-item" href="#" data-acao="cancelar_solicitacao" <?= bloqueio_permissao('017.82') ?>><i class="fas fa-hourglass-end fa-fw mr-2"></i>Cancelar solicitação de aprovação</a>
+                                    <?php else: ?>
+                                        <a class="dropdown-item" href="#" data-acao="solicitar_aprovacao" <?= bloqueio_permissao('017.81') ?>><i class="fas fa-hourglass-start fa-fw mr-2"></i>Solicitar aprovação</a>
+                                    <?php endif ?>
+                                <?php endif ?>
                                 <a class="dropdown-item text-danger" href="#" data-acao="reprovar" <?= bloqueio_permissao('017.10') ?>><i class="fas fa-times fa-fw mr-2"></i>Reprovar</a>
                             <?php endif ?>
                             <?php if ($aprovado): ?>

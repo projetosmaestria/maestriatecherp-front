@@ -1,17 +1,17 @@
 import { api_get_id } from "../../../helpers/api/get_id.js";
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
-import { avisarSoDesktop, carregarEmpresas } from "../utils/regras.js";
+import { mostrarRecalculo, carregarEmpresas } from "../utils/regras.js";
 
 /*
- * Cadastro de feriado (criar, editar e visualizar), como o menu Financeiro do SAX desktop
- * (PEDAGOGICO/forms_cadastro/u_cadastroferiado.pas com Tag 1: sem turma e sem "feriado pedagógico").
- * A API confere de novo a empresa liberada, o período e o período repetido (422 com a lista) e recusa
- * alterar feriado do Pedagógico (409).
+ * Cadastro de feriado (criar, editar e visualizar), como o SAX desktop (PEDAGOGICO/forms_cadastro/u_cadastroferiado.pas).
+ * "Feriado pedagógico" marca o dia sem aula nas turmas da empresa; a justificativa de uma turma (Pedagogia > Turmas >
+ * Justificar aula) também aparece aqui, com a turma, que não muda pela web. Ao gravar ou excluir um deles, a API
+ * recalcula a pré-pauta das turmas afetadas e a tela mostra o resultado.
+ * A API confere de novo a empresa liberada, o período e o período repetido (422 com a lista).
  */
 
 let alterado = false;
-let somenteDesktop = false;
 
 const urlBase = () => window.base_url || "";
 const voltar = () => (location.href = urlBase() + "/financial/holidays");
@@ -45,7 +45,6 @@ function validar() {
 }
 
 async function salvar(modo) {
-    if (somenteDesktop) return avisarSoDesktop();
     if (!validar()) return;
 
     const $botao = $("#btn_salvar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Salvando...');
@@ -55,9 +54,10 @@ async function salvar(modo) {
         data_inicial: $("#data_inicial").val(),
         data_final: $("#data_final").val(),
         administrativo: $("#administrativo").is(":checked") ? "S" : "N",
+        pedagogico: $("#pedagogico").is(":checked") ? "S" : "N",
         ativo: $("#ativo").is(":checked") ? "S" : "N",
     };
-    // A API devolve o motivo (403 com o caminho da permissão, 422 com os campos, 409 do Pedagógico ou sem a tabela); os dados ficam na tela
+    // A API devolve o motivo (403 com o caminho da permissão, 422 com os campos, 409 sem a tabela); os dados ficam na tela
     const resultado = modo === "edit"
         ? await api_requisicao("PUT", "/feriado/" + $("#id").val(), dados)
         : await api_requisicao("POST", "/feriado/", dados);
@@ -69,6 +69,7 @@ async function salvar(modo) {
 
     alterado = false;
     toastr["success"](modo === "edit" ? "Feriado atualizado." : "Feriado cadastrado.", "Sucesso");
+    await mostrarRecalculo(resultado.dados && resultado.dados.recalculo);
     setTimeout(voltar, 600);
 }
 
@@ -96,21 +97,17 @@ async function carregar(modo) {
     $("#data_final").val(f.data_final);
     $("#administrativo").prop("checked", f.administrativo === "S");
     $("#ativo").prop("checked", f.ativo !== "N");
-    $("#pedagogico_texto").text(f.pedagogico === "S" ? "Sim" : "Não");
+    $("#pedagogico").prop("checked", f.pedagogico === "S");
     $("#turma_texto").text(f.turma || (f.turma_id > 0 ? `Turma ${f.turma_id}` : "—"));
     $("#data_cadastro").text(dataBr(f.data_cadastro));
     $("#data_alteracao").text(dataBr(f.data_alteracao));
     atualizarDias();
 
-    somenteDesktop = f.somente_desktop === "S";
-    if (somenteDesktop) {
-        $("#aviso_turma").text(f.turma ? ` (turma ${f.turma})` : "");
+    // Justificativa de uma turma: sempre dia sem aula (só daquela turma)
+    if (f.turma_id > 0) {
+        $("#aviso_turma").text(f.turma || `turma ${f.turma_id}`);
         $("#aviso_pedagogico").removeClass("d-none");
-        // Aberto em edição pelo endereço: volta para a visualização
-        if (modo === "edit") {
-            $("#form-feriado :input").prop("disabled", true);
-            avisarSoDesktop();
-        }
+        $("#pedagogico").prop({ checked: true, disabled: true });
     }
     alterado = false;
 }
@@ -125,14 +122,6 @@ export function iniciarFormulario(modo) {
             carregar(modo);
             iniciarHistorico({ tabela: "feriado", registroId: $("#id").val() });
         }
-
-        // Visualização de feriado do Pedagógico: o botão Editar explica que só o desktop altera
-        $("#btn_editar").on("click", (e) => {
-            if (!somenteDesktop) return;
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            avisarSoDesktop();
-        });
         if (modo === "view") return;
 
         $("#form-feriado").on("input change", () => (alterado = true));

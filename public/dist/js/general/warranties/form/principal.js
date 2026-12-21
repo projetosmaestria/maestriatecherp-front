@@ -26,7 +26,7 @@ async function salvar(modo) {
     if (!validar()) return;
 
     const $botao = $("#btn_salvar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Salvando...');
-    const dados = { descricao: $("#descricao").val().trim().toUpperCase() };
+    const dados = { descricao: $("#descricao").val().trim() };
     // A API devolve o motivo (403 com o caminho da permissão, 422 com os campos, 409 sem a tabela); os dados ficam na tela
     const resultado = modo === "edit"
         ? await api_requisicao("PUT", "/garantia/" + $("#id").val(), dados)

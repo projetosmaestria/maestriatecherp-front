@@ -183,7 +183,7 @@ class Holidays extends BaseController
             ];
             $linhas = array_map(fn($f) => [
                 $f->codigo,
-                ['texto' => $f->descricao, 'sub' => $empresa($f) . ($f->somente_desktop === 'S' ? ' · Pedagógico' . ($f->turma ? ' (turma ' . $f->turma . ')' : '') : '')],
+                ['texto' => $f->descricao, 'sub' => $empresa($f) . (($f->do_pedagogico ?? 'N') === 'S' ? ' · Pedagógico' . ($f->turma ? ' (turma ' . $f->turma . ')' : '') : '')],
                 $periodo($f),
                 $f->dias,
                 $f->administrativo === 'S' ? 'Sim' : 'Não',

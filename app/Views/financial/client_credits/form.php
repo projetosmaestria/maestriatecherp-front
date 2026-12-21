@@ -83,6 +83,26 @@ $titulo = ['create' => 'Novo lançamento de crédito', 'edit' => 'Editar lançam
                             </div>
                         </div>
                     </div>
+                    <?php if ($novo): ?>
+                        <div class="form-group mb-2">
+                            <div class="custom-control custom-checkbox">
+                                <input type="checkbox" class="custom-control-input" id="antecipacao_pedido">
+                                <label class="custom-control-label" for="antecipacao_pedido">Recebimento antecipado de pedido</label>
+                            </div>
+                            <div class="ajuda">Marque quando o crédito é um pagamento antecipado do cliente para um pedido de venda: pela Reforma Tributária, ele precisa da nota de débito, emitida com os itens do pedido em Vendas &gt; Faturamento &gt; Notas de débito de antecipações.</div>
+                        </div>
+                        <div class="form-group d-none" id="grupo_pedido">
+                            <label for="pedido_texto" class="obrigatorio">Pedido de venda</label>
+                            <div class="input-group">
+                                <input type="text" id="pedido_texto" class="form-control" readonly placeholder="Clique em buscar para escolher o pedido do cliente">
+                                <input type="hidden" id="pedido">
+                                <div class="input-group-append">
+                                    <button type="button" class="btn btn-outline-secondary" id="btnBuscarPedido" title="Buscar pedido"><i class="fas fa-search"></i></button>
+                                </div>
+                            </div>
+                            <div class="ajuda">Pedido do mesmo cliente, aprovado e com saldo a faturar, de uma empresa liberada para você.</div>
+                        </div>
+                    <?php endif ?>
                     <div class="form-group">
                         <label for="historico">Histórico</label>
                         <textarea id="historico" class="form-control" rows="3" maxlength="255" <?= $bloqueio ?>></textarea>

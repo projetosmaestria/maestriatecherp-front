@@ -2,6 +2,7 @@ import { api_get } from "../../../helpers/api/get.js";
 import { corParaHex, corDoTexto } from "./cores.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
+import { botaoMercosGrid } from "../../../helpers/mercos_vinculo.js";
 import { formatarValor, prioridadeColuna } from "../../../helpers/colunas_grid.js";
 
 // Onde o status aparece no Maestria ERP (campos S/N de cad_status)
@@ -41,6 +42,7 @@ function colunaAcoes(s) {
         <div class="btn-group">
             <a href="${base}/general/status/view/${s.codigo}" class="btn btn-sm btn-light border">Ver</a>
             <a ${linkPermitido(`${base}/general/status/edit/${s.codigo}`, "alterar")} class="btn btn-sm btn-light border" title="Editar"><i class="fas fa-pen"></i></a>
+            ${botaoMercosGrid("status", s.codigo, s.descricao)}
         </div>`;
 }
 

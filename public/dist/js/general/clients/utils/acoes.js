@@ -5,11 +5,12 @@ import { qtdUnidade } from "../../../helpers/acoes_registro.js";
 import { abrirSaldos } from "../../../helpers/janela_saldos.js";
 import { abrirCatalogos } from "./catalogos.js";
 import { abrirEfetuarContato } from "../../../helpers/contato_efetuado.js";
+import { abrirVinculoMercos, marcarItemMercos } from "../../../helpers/mercos_vinculo.js";
 
 /*
  * Menu "Mais ações" do cliente (linha da listagem e prévia), com as ações do menu de contexto da consulta de clientes
  * do SAX desktop. Sem a permissão o item aparece e o clique mostra o aviso (data-aviso-<ação> da .tela). As consultas
- * abrem numa janela (API /cliente/:id/compras, /saldos, /historicos, /historico_vendedor); "Efetuar contato" usa o modal
+ * abrem numa janela (API /cliente/:id/compras, /saldos, /historicos, /historico_vendedor, /conta_corrente); "Efetuar contato" usa o modal
  * de helpers/contato_efetuado.js (API /cliente/:id/contatos_efetuados, 482); os atalhos abrem as telas
  * de Vendas e Veículos já com o filtro avançado do cliente; os catálogos do cliente (utils/catalogos.js) e um lote novo
  * de catálogos com o cliente (Gestão de Vendas > Catálogos - Lotes).
@@ -37,6 +38,9 @@ const GRUPOS = [
         ["historicos", "fa-comment-dots", "Históricos"],
         ["vendedor", "fa-user-tie", "Histórico de vendedores"],
     ]],
+    ["Relatórios", [
+        ["conta-corrente", "fa-file-invoice-dollar", "Conta corrente do cliente"],
+    ]],
     ["Ver deste cliente", [
         ["pedidos", "fa-file-invoice", "Pedidos de venda"],
         ["orcamentos", "fa-file-alt", "Orçamentos"],
@@ -56,18 +60,19 @@ const GRUPOS = [
     ["Ações", [
         ["credito", "fa-hand-holding-usd", "Liberar crédito"],
         ["novo-fornecedor", "fa-truck-loading", "Novo fornecedor a partir do cliente"],
+        ["mercos", "fa-handshake", "Mercos"],
     ]],
 ];
 
 /** Itens do menu (dentro de um .dropdown-menu); `c` = dados do cliente (código, nome, contatos, endereço). */
 function itensMenu(c) {
     lembrar(c);
-    return GRUPOS.map(([titulo, itens], g) => `${g ? '<div class="dropdown-divider"></div>' : ""}<h6 class="dropdown-header">${titulo}</h6>${itens.map(([acao, icone, texto]) => {
+    return marcarItemMercos(GRUPOS.map(([titulo, itens], g) => `${g ? '<div class="dropdown-divider"></div>' : ""}<h6 class="dropdown-header">${titulo}</h6>${itens.map(([acao, icone, texto]) => {
         const aviso = avisoPermissao(acao);
         const atributos = aviso ? `data-sem-permissao="${escapar(aviso)}"` : `data-acao-cliente="${acao}" data-codigo="${escapar(c.codigo)}"`;
         const classeIcone = icone.startsWith("fab ") ? icone : `fas ${icone}`;
         return `<a class="dropdown-item" href="#" ${atributos}><i class="${classeIcone} fa-fw mr-2 text-muted"></i>${texto}</a>`;
-    }).join("")}`).join("");
+    }).join("")}`).join(""));
 }
 
 // ---------- Atalhos: telas com o filtro avançado do cliente ----------
@@ -203,6 +208,93 @@ function compras(c, tipo) {
     carregar(true);
 }
 
+/**
+ * Conta corrente do cliente ("Imprimir > Conta corrente do cliente" do desktop): notas do período com o recebido e o
+ * que falta receber dos títulos (API /cliente/:id/conta_corrente, 001.05), com os itens opcionais, e o relatório em
+ * PDF, XLSX ou CSV com os mesmos filtros (general/clients/conta_corrente/:id/:formato).
+ */
+function contaCorrente(c) {
+    const $m = janela("Conta corrente do cliente", `${nomeCliente(c)} · notas, recebido e a receber`);
+    const hoje = new Date();
+    const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    // Como o desktop: do primeiro dia do mês até hoje, todas as empresas liberadas
+    const estado = { data_inicial: iso(new Date(hoje.getFullYear(), hoje.getMonth(), 1)), data_final: iso(hoje), filial: "", itens: false, so_financeiro: false };
+    $m.find(".modal-body").html(`
+        <div class="tela-filtros filtros-janela mb-2">
+            <div class="form-group mb-0"><label for="cc_filial">Empresa</label><select id="cc_filial" class="form-control"><option value="">Todas as liberadas</option></select></div>
+            <div class="form-group mb-0"><label for="cc_inicial">De</label><input type="date" id="cc_inicial" class="form-control" value="${estado.data_inicial}"></div>
+            <div class="form-group mb-0"><label for="cc_final">Até</label><input type="date" id="cc_final" class="form-control" value="${estado.data_final}"></div>
+            <div class="form-group mb-0"><label class="d-none d-md-block">&nbsp;</label>
+                <div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input" id="cc_itens"><label class="custom-control-label" for="cc_itens">Exibir itens das notas</label></div>
+                <div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input" id="cc_financeiro"><label class="custom-control-label" for="cc_financeiro">Só notas com financeiro</label></div>
+            </div>
+        </div>
+        <div class="tela-resumo mb-2" id="cc_resumo"></div>
+        <div id="cc_lista"><div class="text-muted"><span class="spinner-border spinner-border-sm mr-2"></span>Carregando…</div></div>`);
+    $m.find(".modal-footer").html(`
+        <button type="button" class="btn btn-light border mr-auto" data-dismiss="modal">Fechar</button>
+        <button type="button" class="btn btn-outline-secondary" data-cc-formato="csv"><i class="fas fa-file-csv mr-1"></i>CSV</button>
+        <button type="button" class="btn btn-outline-secondary" data-cc-formato="xlsx"><i class="fas fa-file-excel mr-1"></i>XLSX</button>
+        <button type="button" class="btn btn-primary" data-cc-formato="pdf"><i class="fas fa-file-pdf mr-1"></i>Relatório em PDF</button>`);
+
+    const params = () => {
+        const p = new URLSearchParams();
+        for (const k of ["data_inicial", "data_final", "filial"]) if (estado[k]) p.set(k, estado[k]);
+        if (estado.itens) p.set("itens", "1");
+        if (estado.so_financeiro) p.set("so_financeiro", "1");
+        return p;
+    };
+    let empresasCarregadas = false;
+    let pedido = 0;
+    async function carregar() {
+        if (estado.data_inicial && estado.data_final && estado.data_inicial > estado.data_final) {
+            $m.find("#cc_lista").html('<div class="alert alert-warning mb-0">A data inicial é maior que a final.</div>');
+            return;
+        }
+        const meu = ++pedido;
+        $m.find("#cc_lista").css("opacity", 0.5);
+        let d;
+        try { d = await consultar(`/cliente/${encodeURIComponent(c.codigo)}/conta_corrente?${params()}`); } catch (r) { return falhou($m, r); }
+        if (meu !== pedido) return;
+        $m.find("#cc_lista").css("opacity", 1);
+        if (!empresasCarregadas) {
+            empresasCarregadas = true;
+            $m.find("#cc_filial").append(d.empresas.map((e) => `<option value="${e.filial}">${String(e.filial).padStart(2, "0")} - ${escapar(e.nome || "")}</option>`).join(""));
+        }
+        const agrupado = d.totais.agrupado > 0;
+        const linhas = d.notas.map((n) => {
+            const itens = estado.itens ? (n.itens.length
+                ? n.itens.map((i) => `<div class="d-flex justify-content-between grid-subtitulo" style="gap:.75rem"><span>${escapar(i.codigo)} - ${escapar(i.descricao)}</span><span class="text-nowrap">${qtdUnidade(i)} × ${moeda(i.unitario)} = ${moeda(i.total)}</span></div>`).join("")
+                : '<div class="grid-subtitulo">Nota sem itens de produto ou serviço.</div>') : "";
+            return `<tr>
+                <td class="text-nowrap"><div class="grid-titulo"><a href="${base()}/financial/billings/view/${n.codigo}" target="_blank" rel="noopener">${escapar(n.serie ? `${n.serie} - ` : "")}${escapar(n.numero)}</a></div><div class="grid-subtitulo">${dataBr(n.emissao)} · Empresa ${String(n.filial).padStart(2, "0")}</div></td>
+                <td><div>${escapar(n.transacao)}</div>${n.titulos ? "" : '<div class="grid-subtitulo">sem títulos no contas a receber</div>'}${itens}</td>
+                <td class="text-right grid-numero">${moeda(n.total_nf)}<div class="grid-subtitulo">produtos ${moeda(n.total_produtos)}</div></td>
+                <td class="text-right grid-numero">${moeda(n.recebido)}</td>
+                <td class="text-right grid-numero">${moeda(n.a_receber)}${n.vencido > 0 ? `<div class="text-danger small">vencido ${moeda(n.vencido)}</div>` : ""}</td>
+                ${agrupado ? `<td class="text-right grid-numero">${moeda(n.agrupado)}</td>` : ""}
+            </tr>`;
+        });
+        const cab = [["Nota"], ["Transação"], ["Total da nota", 1], ["Recebido", 1], ["A receber", 1]].concat(agrupado ? [["Agrupado", 1]] : []);
+        $m.find("#cc_lista").html(tabela(cab, linhas, "Nenhuma nota do cliente nestes filtros.")
+            + (agrupado ? '<p class="ajuda mt-2 mb-0">Agrupado: títulos da nota que foram agrupados num novo título (o saldo segue nele).</p>' : ""));
+        const t = d.totais;
+        $m.find("#cc_resumo").html(`${t.notas.toLocaleString("pt-BR")} nota${t.notas === 1 ? "" : "s"} · total ${moeda(t.total_nf)} · recebido ${moeda(t.recebido)} · a receber <b>${moeda(t.a_receber)}</b>${t.vencido > 0 ? ` <span class="text-danger">(vencido ${moeda(t.vencido)})</span>` : ""}${d.limite_atingido ? ` · <span class="text-danger">mostrando as primeiras ${d.limite.toLocaleString("pt-BR")} notas: reduza o período</span>` : ""}`);
+    }
+    $m.on("change", "#cc_filial, #cc_inicial, #cc_final, #cc_itens, #cc_financeiro", () => {
+        estado.filial = $m.find("#cc_filial").val();
+        estado.data_inicial = $m.find("#cc_inicial").val();
+        estado.data_final = $m.find("#cc_final").val();
+        estado.itens = $m.find("#cc_itens").is(":checked");
+        estado.so_financeiro = $m.find("#cc_financeiro").is(":checked");
+        carregar();
+    });
+    $m.on("click", "[data-cc-formato]", function () {
+        window.open(`${base()}/general/clients/conta_corrente/${encodeURIComponent(c.codigo)}/${$(this).data("cc-formato")}?${params()}`, "_blank", "noopener");
+    });
+    carregar();
+}
+
 /** Movimentos de saldo/R.M.A.: janela comum com Fornecedores (helpers/janela_saldos.js), com produto e período. */
 function saldos(c) {
     abrirSaldos({ subtitulo: `${nomeCliente(c)} · produtos do cliente em poder da empresa`, url: `/cliente/${encodeURIComponent(c.codigo)}/saldos` });
@@ -277,11 +369,13 @@ function ligarAcoesCliente({ aoAlterar } = {}) {
             case "saldos": saldos(c); break;
             case "historicos": historicos(c); break;
             case "vendedor": historicoVendedor(c); break;
+            case "conta-corrente": contaCorrente(c); break;
             case "pedidos": case "orcamentos": case "os": case "veiculos": abrirFiltrado(c, acao); break;
             case "whatsapp": case "mapa": case "rota": contato(c, acao); break;
             case "contatos": abrirEfetuarContato({ cliente: c, url: `/cliente/${encodeURIComponent(c.codigo)}/contatos_efetuados`, aoAlterar: (codigo) => aoAlterar && aoAlterar(codigo) }); break;
             case "credito": liberarCredito(c, aoAlterar); break;
             case "catalogos": abrirCatalogos(c, aoAlterar); break;
+            case "mercos": abrirVinculoMercos("cliente", c.codigo, textoValido(c.apelido) || c.nome || ""); break;
             // Como o desktop: a tela de lotes abre com um lote novo já com o cliente (contatos que recebem catálogo)
             case "catalogos-lote": location.href = `${base()}/general/sales_management/lotes?cliente=${encodeURIComponent(c.codigo)}`; break;
             case "novo-fornecedor": location.href = `${base()}/general/providers/create?cliente=${encodeURIComponent(c.codigo)}`; break;

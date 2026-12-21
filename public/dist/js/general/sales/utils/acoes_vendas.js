@@ -18,6 +18,20 @@ const ACOES = {
     reprovar: { titulo: "Reprovar", pergunta: (tela, n) => `Reprovar ${tela === "os" ? "a ordem de serviço" : tela === "contratos" ? "o contrato" : "o orçamento"} ${n}?`, botao: "Reprovar", cor: "#dc2626", motivo: true },
     estornar: { titulo: "Estornar pedido", pergunta: (tela, n) => `Estornar o pedido ${n}? Ele volta a ficar em aberto (orçamento ou OS).`, botao: "Estornar", cor: "#d97706", motivo: true },
     cancelar: { titulo: "Cancelar pedido", pergunta: (tela, n) => `Cancelar o pedido ${n}? Esta ação não pode ser desfeita pelo Maestria ERP.`, botao: "Cancelar pedido", cor: "#dc2626", motivo: true },
+    // Solicitação de aprovação (017.81 / 017.82, menu da consulta de orçamentos do desktop): texto opcional, que fica no
+    // histórico do registro; POST/DELETE /pedidos_venda/:id/solicitar_aprovacao
+    solicitar_aprovacao: {
+        titulo: "Solicitar aprovação", pergunta: (tela, n) => `Enviar ${tela === "os" ? "a ordem de serviço" : "o orçamento"} ${n} para aprovação?`, botao: "Solicitar aprovação", cor: "#1e1d3f",
+        ajuda: "O registro passa para o status de solicitação de aprovação da empresa e quem recebe os alertas de pedidos aguardando aprovação é avisado.",
+        texto: { rotulo: "Descrição (opcional)", placeholder: "O que precisa ser aprovado (ex.: desconto, prazo, condição de pagamento)", campo: "descricao" },
+        metodo: "POST", rota: "solicitar_aprovacao",
+    },
+    cancelar_solicitacao: {
+        titulo: "Cancelar solicitação de aprovação", pergunta: (tela, n) => `Cancelar a solicitação de aprovação ${tela === "os" ? "da ordem de serviço" : "do orçamento"} ${n}?`, botao: "Cancelar solicitação", cor: "#d97706",
+        ajuda: "O registro volta a ficar sem status e o vendedor é avisado.",
+        texto: { rotulo: "Motivo (opcional)", placeholder: "Por que a solicitação foi cancelada", campo: "motivo" },
+        metodo: "DELETE", rota: "solicitar_aprovacao",
+    },
 };
 
 const escapar = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -30,19 +44,25 @@ export async function executarAcao(acao, codigo, tela, aoConcluir, regras = null
         icon: "question",
         title: a.titulo,
         html: `<p class="mb-0">${escapar(a.pergunta(tela, codigo))}</p>${a.ajuda ? `<p class="small text-muted text-left mt-3 mb-0">${escapar(a.ajuda)}</p>` : ""}`,
-        input: a.motivo ? "textarea" : undefined,
-        inputLabel: a.motivo ? "Motivo" : undefined,
-        inputPlaceholder: a.motivo ? "Explique o motivo (fica nas observações do registro)" : undefined,
-        inputAttributes: a.motivo ? { maxlength: 500 } : undefined,
+        input: a.motivo || a.texto ? "textarea" : undefined,
+        inputLabel: a.texto ? a.texto.rotulo : a.motivo ? "Motivo" : undefined,
+        inputPlaceholder: a.texto ? a.texto.placeholder : a.motivo ? "Explique o motivo (fica nas observações do registro)" : undefined,
+        inputAttributes: a.motivo || a.texto ? { maxlength: 500 } : undefined,
         inputValidator: a.motivo ? (v) => (String(v || "").trim().length < minimo ? (minimo > 1 ? `Informe o motivo, com pelo menos ${minimo} caracteres.` : "Informe o motivo.") : undefined) : undefined,
         showCancelButton: true,
         confirmButtonText: a.botao,
         confirmButtonColor: a.cor,
         cancelButtonText: "Voltar",
-        focusCancel: !a.motivo,
+        focusCancel: !a.motivo && !a.texto,
     });
     if (!resposta.isConfirmed) return;
     if (acao === "aprovar" || acao === "finalizar_faturar") return finalizar(codigo, filial, aoConcluir);
+    if (a.rota) {
+        const r = await api_requisicao(a.metodo, `/pedidos_venda/${codigo}/${a.rota}`, { [a.texto.campo]: String(resposta.value || "").trim() });
+        if (!r.ok) return avisarErroApi(r, `Não foi possível ${a.titulo.charAt(0).toLowerCase()}${a.titulo.slice(1)}`);
+        toastr["success"](r.mensagem || "Feito.", "Sucesso");
+        return aoConcluir();
+    }
     const resultado = await api_requisicao("POST", `/pedidos_venda/${codigo}/${acao}`, a.motivo ? { motivo: String(resposta.value).trim() } : {});
     if (!resultado.ok) return avisarErroApi(resultado, `Não foi possível ${a.titulo.toLowerCase()}`);
     toastr["success"](resultado.mensagem || "Feito.", "Sucesso");

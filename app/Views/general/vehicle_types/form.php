@@ -42,6 +42,16 @@ $titulo = ['create' => 'Novo tipo de veículo', 'edit' => 'Alterar tipo de veíc
                                 <div class="ajuda">Usado na previsão de viagem do orçamento.</div>
                             </div>
                         </div>
+                        <div class="col-12 col-md-4 col-lg-3" id="grupo_ativo">
+                            <div class="form-group">
+                                <label class="d-block">&nbsp;</label>
+                                <div class="custom-control custom-switch">
+                                    <input type="checkbox" class="custom-control-input" id="ativo" name="ativo" checked <?= $bloqueio ?>>
+                                    <label class="custom-control-label" for="ativo">Tipo ativo</label>
+                                </div>
+                                <div class="ajuda">Inativo fica fora da sugestão de veículos do orçamento.</div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

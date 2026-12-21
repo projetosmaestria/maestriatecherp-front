@@ -219,9 +219,10 @@ export function htmlPosicoes(midia, posicao) {
 }
 
 /**
- * Modal de geração. ids: documentos (pedidos para PEDIDO e CAIXA; notas para FATURAMENTO).
+ * Modal de geração. ids: documentos (pedidos para PEDIDO e CAIXA; notas para FATURAMENTO). modeloId ou chaveSistema
+ * (modelo pronto, ex.: DESPACHO_ITEM_100X50) escolhem o modelo inicial; sem eles, o padrão da empresa.
  */
-export async function abrirGeracaoEtiquetas({ origem, ids, titulo = null, modeloId = null }) {
+export async function abrirGeracaoEtiquetas({ origem, ids, titulo = null, modeloId = null, chaveSistema = null }) {
     const lista = [...new Set((ids || []).map(String).filter(Boolean))];
     if (!lista.length) return toastr["info"]("Selecione ao menos um registro.");
     $("#modal-gerar-etiquetas").remove();
@@ -254,6 +255,7 @@ export async function abrirGeracaoEtiquetas({ origem, ids, titulo = null, modelo
     // Modelo inicial: o pedido, o padrão da empresa dos documentos, o padrão de todas ou o primeiro
     const filial = Number(documentos[0].filial) || 0;
     const inicial = modelos.find((x) => modeloId && String(x.id) === String(modeloId))
+        || modelos.find((x) => chaveSistema && x.chave_sistema === chaveSistema)
         || modelos.find((x) => x.padrao === "S" && Number(x.filial) === filial)
         || modelos.find((x) => x.padrao === "S" && !x.filial)
         || modelos[0];

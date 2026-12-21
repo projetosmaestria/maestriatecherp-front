@@ -221,6 +221,13 @@ $titulo = ['create' => 'Nova conta movimento', 'edit' => 'Editar conta movimento
                             <div class="row" id="pix_campos">
                                 <div class="col-12 col-md-6"><?= $buscaVinculo('plano_financeiro_pix_id', 'Plano financeiro', 'plano financeiro do Pix', true) ?></div>
                                 <div class="col-12 col-md-6"><?= $buscaVinculo('centro_custo_pix_id', 'Centro de custo', 'centro de custo do Pix', true) ?></div>
+                                <div class="col-12 col-md-6">
+                                    <div class="form-group">
+                                        <label for="chave_pix">Chave Pix</label>
+                                        <input type="text" class="form-control" id="chave_pix" name="chave_pix" maxlength="77" autocomplete="off" placeholder="CPF, CNPJ, e-mail, celular ou chave aleatória" <?= $bloqueio ?>>
+                                        <p class="ajuda">Usada no QR Code do Pix do Maestria ERP PDV quando esta é a conta que recebe o Pix da empresa.</p>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>

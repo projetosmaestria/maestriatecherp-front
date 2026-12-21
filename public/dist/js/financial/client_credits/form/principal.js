@@ -1,13 +1,15 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
 import { buscarCliente, textoCliente, documento } from "../../../helpers/buscas/cliente.js";
+import { buscarVenda, textoVenda } from "../../../helpers/buscas/venda.js";
 import { escapar, seloOrigem, seloCaracteristica } from "../utils/listagem.js";
 import { recalcularSaldo } from "../utils/acoes.js";
 
 /*
  * Lançamento de crédito de cliente (criar, editar, visualizar), como o TCad_CreditoCliente do desktop: no novo,
  * cliente, tipo, valor, característica e histórico, com a data de hoje; depois de gravado, só o histórico e a
- * característica mudam. O saldo do cliente é acertado pela API junto com o lançamento.
+ * característica mudam. O saldo do cliente é acertado pela API junto com o lançamento. "Recebimento antecipado de
+ * pedido" liga o crédito a um pedido de venda do cliente (nota de débito da Reforma Tributária, chamado 52508).
  */
 
 let alterado = false;
@@ -51,11 +53,19 @@ async function mostrarSaldo(cliente) {
 }
 
 function escolherCliente(c) {
+    if (String(c ? c.codigo : "") !== String($("#cliente").val())) escolherPedido(null);
     $("#cliente").val(c ? c.codigo : "");
     $("#cliente_texto").val(c ? textoCliente(c) : "").removeClass("is-invalid");
     alterado = true;
     mostrarSaldo(c ? c.codigo : "");
 }
+
+function escolherPedido(p) {
+    $("#pedido").val(p ? p.codigo : "");
+    $("#pedido_texto").val(p ? textoVenda(p, "pedidos") : "").removeClass("is-invalid");
+    alterado = true;
+}
+const antecipacao = () => $("#antecipacao_pedido").is(":checked");
 
 function coletar(modo) {
     const dados = { historico: String($("#historico").val() || "").trim(), caracteristica: $("#caracteristica").val() };
@@ -63,6 +73,10 @@ function coletar(modo) {
         dados.cliente = $("#cliente").val();
         dados.tipo = $("#tipo").val();
         dados.valor = numeroDigitado($("#valor").val());
+        if (antecipacao()) {
+            dados.antecipacao_pedido = "S";
+            dados.orcamento = Number($("#pedido").val()) || 0;
+        }
     }
     return dados;
 }
@@ -75,6 +89,7 @@ function validar(modo) {
         if (!d.cliente) pendentes.push({ campo: "#cliente_texto", texto: "Cliente" });
         if (!(d.valor > 0)) pendentes.push({ campo: "#valor", texto: "Valor (maior que zero)" });
         else if (d.valor > 99999999.99) pendentes.push({ campo: "#valor", texto: "Valor (até 99.999.999,99)" });
+        if (d.antecipacao_pedido === "S" && !d.orcamento) pendentes.push({ campo: "#pedido_texto", texto: "Pedido de venda da antecipação" });
     }
     if (d.historico.length > 255) pendentes.push({ campo: "#historico", texto: "Histórico (até 255 caracteres)" });
     if (!pendentes.length) return true;
@@ -113,6 +128,17 @@ async function salvar(modo) {
     }
     alterado = false;
     const id = resultado.dados.codigo;
+    const nd = resultado.dados.nota_debito;
+    if (nd && nd.id) {
+        // Antecipação com a nota de débito exigida: avisa o prazo e oferece abrir a tela das notas de débito
+        const x = await Swal.fire({
+            icon: "success", title: `Lançamento ${id} gravado`,
+            html: `Saldo do cliente: <b>${moeda(resultado.dados.saldo_atual)}</b>.<div class="alert alert-warning small text-left mt-3 mb-0"><i class="fas fa-file-invoice-dollar mr-1"></i>Recebimento antecipado do pedido ${escapar(resultado.dados.pedido)}: emita a <b>nota de débito</b> até <b>${dataBr(nd.prazo)}</b> (dispensada se o pedido for faturado em até 5 dias).</div>`,
+            showDenyButton: true, confirmButtonText: "Ver o lançamento", denyButtonText: "Abrir notas de débito", confirmButtonColor: "#1e1d3f", denyButtonColor: "#6c757d",
+        });
+        location.href = x.isDenied ? `${base()}/sales/nota_debito_antecipacao?id=${encodeURIComponent(nd.id)}` : `${base()}/financial/client_credits/view/${id}`;
+        return;
+    }
     toastr["success"](modo === "edit" ? "Lançamento atualizado." : `Lançamento ${id} gravado. Saldo do cliente: ${moeda(resultado.dados.saldo_atual)}.`, "Sucesso");
     setTimeout(() => (location.href = `${base()}/financial/client_credits/view/${id}`), 700);
 }
@@ -201,6 +227,25 @@ export function iniciarFormulario(modo) {
             const c = r.ok ? (inicial ? r.dados : r.dados.cliente_padrao) : null;
             if (c) { $("#cliente").val(c.codigo); $("#cliente_texto").val(textoCliente(c)); mostrarSaldo(c.codigo); }
             $("#valor").on("blur", function () { if ($(this).val().trim()) $(this).val(valorTexto(numeroDigitado($(this).val()))); });
+            // Recebimento antecipado de pedido: sempre crédito e com o pedido do cliente (aprovado e com saldo a faturar)
+            $("#antecipacao_pedido").on("change", () => {
+                const marcado = antecipacao();
+                $("#grupo_pedido").toggleClass("d-none", !marcado);
+                if (marcado) $("#tipo").val("C").trigger("change");
+                $("#tipo").prop("disabled", marcado);
+                if (window.iniciarSegmentos) window.iniciarSegmentos(document.querySelector("#form-cadastro"));
+            });
+            const buscarPedido = () => {
+                if (!$("#cliente").val()) {
+                    Swal.fire({ icon: "info", title: "Escolha o cliente", text: "Escolha primeiro o cliente: a busca mostra os pedidos dele." });
+                    return;
+                }
+                buscarVenda({
+                    tela: "pedidos", titulo: "Pedido da antecipação", params: { cliente: $("#cliente").val(), situacao: "AI,AP,FP" },
+                    aoSelecionar: escolherPedido, aoLimpar: () => escolherPedido(null), temValor: () => !!$("#pedido").val(),
+                });
+            };
+            $("#btnBuscarPedido, #pedido_texto").on("click", buscarPedido);
         }
 
         $("#btn_salvar").on("click", () => salvar(modo));

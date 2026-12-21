@@ -253,7 +253,7 @@ class Document_models extends BaseController
     }
 
     /**
-     * GET param/document_models/imprimir?registro=&modelo= — PDF do orçamento, pedido ou contrato com o modelo escolhido
+     * GET param/document_models/imprimir?registro=&modelo=&frete= (CIF|FOB) — PDF do orçamento, pedido ou contrato com o modelo escolhido
      * (ou o padrão). Usado pelo "Imprimir com modelo" das telas de vendas.
      */
     public function imprimir()
@@ -266,6 +266,11 @@ class Document_models extends BaseController
         $corpo = ['registro' => (int) $registro];
         if (ctype_digit($modelo)) {
             $corpo['modelo'] = (int) $modelo;
+        }
+        // Previsão de viagem: frete junto com o produto (CIF) ou separado (FOB)
+        $frete = strtoupper((string) $this->request->getGet('frete'));
+        if (in_array($frete, ['CIF', 'FOB'], true)) {
+            $corpo['frete'] = $frete;
         }
         $resposta = $this->curl->request('POST', 'documento_modelo/render', ['http_errors' => false, 'timeout' => 120, 'json' => $corpo]);
         $dados = json_decode((string) $resposta->getBody());

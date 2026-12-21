@@ -4,7 +4,8 @@ import { api_requisicao, avisarErroApi } from "./api/requisicao.js";
  * Modelos de documentos (Parâmetros > Modelos de documentos): peças usadas pela tela dos modelos e pelas telas que
  * imprimem com eles (Vendas > Orçamentos e Pedidos; Contratos pode usar o mesmo).
  *
- *   imprimirComModelo(codigo)   escolhe o modelo liberado ao usuário (o padrão vem marcado) e abre o PDF em outra aba
+ *   imprimirComModelo(codigo)   escolhe o modelo liberado ao usuário (o padrão vem marcado) e, com previsão de viagem, o
+ *                               frete junto (CIF) ou separado (FOB); abre o PDF em outra aba
  *                               (GET param/document_models/imprimir → POST /documento_modelo/render + Dompdf)
  *   previaPdf(modelo)           PDF do modelo em edição (POST param/document_models/pdf → POST /documento_modelo/previa)
  *   baixarArquivoModelo(m)      arquivo .json do modelo (para levar a outra base: "Importar > Arquivo do modelo")
@@ -36,19 +37,32 @@ export async function imprimirComModelo(codigo) {
         });
     }
     let modelo = lista[0].codigo;
-    if (lista.length > 1) {
+    // Previsão de viagem (chamado 51693): frete junto com o produto (CIF) ou separado (FOB); começa pela modalidade gravada
+    const previsao = r.dados.previsao_viagem;
+    let frete = "";
+    if (lista.length > 1 || previsao) {
         const opcoes = lista.map((m) => `<option value="${escapar(m.codigo)}"${m === lista[0] ? " selected" : ""}>${escapar(m.descricao)}${m.padrao ? " (padrão)" : ""}${m.filial ? "" : " · todas as empresas"}</option>`).join("");
+        const padraoFrete = previsao && previsao.modalidade === "CIF" ? "CIF" : "FOB";
         const escolha = await Swal.fire({
             title: `Imprimir ${escapar(codigo)}`,
-            html: `<div class="text-left"><label for="doc_modelo_escolha" class="small font-weight-bold">Modelo</label>
-                <select id="doc_modelo_escolha" class="form-control">${opcoes}</select></div>`,
+            html: `<div class="text-left">
+                ${lista.length > 1 ? `<label for="doc_modelo_escolha" class="small font-weight-bold">Modelo</label>
+                <select id="doc_modelo_escolha" class="form-control mb-3">${opcoes}</select>` : ""}
+                ${previsao ? `<label for="doc_frete_escolha" class="small font-weight-bold">Frete da previsão de viagem</label>
+                <select id="doc_frete_escolha" class="form-control">
+                    <option value="CIF"${padraoFrete === "CIF" ? " selected" : ""}>CIF: frete junto com o produto</option>
+                    <option value="FOB"${padraoFrete === "FOB" ? " selected" : ""}>FOB: frete separado do produto</option>
+                </select>
+                <div class="ajuda mt-1">CIF: o frete vai no valor unitário dos produtos. FOB: os produtos saem sem o frete e o frete aparece no total. O total do documento é o mesmo.</div>` : ""}
+            </div>`,
             showCancelButton: true, confirmButtonText: '<i class="fas fa-file-pdf mr-1"></i> Gerar PDF', cancelButtonText: "Voltar",
-            preConfirm: () => $("#doc_modelo_escolha").val(),
+            preConfirm: () => ({ modelo: lista.length > 1 ? $("#doc_modelo_escolha").val() : lista[0].codigo, frete: previsao ? $("#doc_frete_escolha").val() : "" }),
         });
         if (!escolha.isConfirmed) return null;
-        modelo = escolha.value;
+        modelo = escolha.value.modelo;
+        frete = escolha.value.frete;
     }
-    abrirAba(`${base()}/param/document_models/imprimir?registro=${encodeURIComponent(codigo)}&modelo=${encodeURIComponent(modelo)}`);
+    abrirAba(`${base()}/param/document_models/imprimir?registro=${encodeURIComponent(codigo)}&modelo=${encodeURIComponent(modelo)}${frete ? `&frete=${frete}` : ""}`);
     return modelo;
 }
 

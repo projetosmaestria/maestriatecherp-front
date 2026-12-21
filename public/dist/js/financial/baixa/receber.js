@@ -1,9 +1,11 @@
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
+import { buscarVenda, textoVenda } from "../../helpers/buscas/venda.js";
 
 /*
  * Baixa de títulos a receber com todas as espécies, como o SAX desktop (BAIXAR_RECEBER.pas): dinheiro, Pix (só com o
  * caixa aberto), cheques, cartões e crédito do cliente na mesma baixa, com troco, valor a mais (crédito do cliente),
- * baixa parcial (um título), "Antecipar" e juros/multa/desconto conforme as permissões. API: GET /baixa_titulos/preparar,
+ * baixa parcial (um título), "Antecipar" (com o pedido de venda da antecipação, para a nota de débito da Reforma
+ * Tributária) e juros/multa/desconto conforme as permissões. API: GET /baixa_titulos/preparar,
  * GET /baixa_titulos/credito, POST /baixa_titulos e POST /baixa_titulos/estorno (com simular para a confirmação).
  *
  *   abrirBaixaReceber({ codigos, aoConcluir })
@@ -56,6 +58,11 @@ function parcelasCartao(c, { valor, quantidade, vencimento, data }) {
     }
     return lista;
 }
+
+/** Aviso da nota de débito criada pela antecipação (prazo para emitir). */
+export const avisoNotaDebito = (nd) => (nd && nd.id
+    ? `<div class="alert alert-warning small text-left mt-3 mb-0"><i class="fas fa-file-invoice-dollar mr-1"></i>Recebimento antecipado: emita a <b>nota de débito</b> até <b>${dataBr(nd.prazo)}</b> em Vendas &gt; Faturamento &gt; Notas de débito de antecipações (dispensada se o pedido for faturado em até 5 dias).</div>`
+    : "");
 
 const nomeCartao = (c) => `${c.nome} · ${c.tipo === "D" ? "débito" : c.financiamento === "L" ? "crédito parcelado pela loja" : "crédito"} · ${c.conta_nome || `conta ${c.conta}`}`;
 
@@ -144,6 +151,20 @@ export async function abrirBaixaReceber({ codigos, aoConcluir }) {
                 ${noCaixa ? "" : `<div class="custom-control custom-checkbox mr-3 mb-2"><input type="checkbox" class="custom-control-input" id="bxr_conciliar" ${p.parametros.conciliacao_baixa ? "checked" : ""}><label class="custom-control-label" for="bxr_conciliar">Já conciliar na conta</label></div>`}
                 <div class="custom-control custom-checkbox mb-2"><input type="checkbox" class="custom-control-input" id="bxr_antecipar" ${antecipadoPadrao && umCliente ? "checked" : ""} ${umCliente ? "" : "disabled"}>
                   <label class="custom-control-label" for="bxr_antecipar">Antecipar <span class="text-muted small">(o valor pago vira crédito do cliente)</span></label></div>
+              </div>
+            </div>
+            <div class="form-row ${antecipadoPadrao && umCliente ? "" : "d-none"}" id="bxr_pedido_grupo">
+              <div class="form-group col-12 col-lg-7">
+                <label for="bxr_pedido_texto">Pedido de venda da antecipação</label>
+                <div class="input-group">
+                  <input type="text" id="bxr_pedido_texto" class="form-control" readonly placeholder="Clique em buscar para escolher o pedido do cliente">
+                  <input type="hidden" id="bxr_pedido">
+                  <div class="input-group-append">
+                    <button type="button" class="btn btn-outline-secondary" id="bxr_pedido_buscar" title="Buscar pedido"><i class="fas fa-search"></i></button>
+                    <button type="button" class="btn btn-outline-secondary" id="bxr_pedido_limpar" title="Remover o pedido"><i class="fas fa-times"></i></button>
+                  </div>
+                </div>
+                <div class="small text-muted mt-1">Reforma Tributária: o recebimento antecipado precisa da nota de débito, emitida com os itens do pedido do cliente (aprovado e com saldo a faturar). Obrigatório a partir do início da nota de débito da empresa.</div>
               </div>
             </div>
             <div class="table-responsive">
@@ -349,6 +370,7 @@ export async function abrirBaixaReceber({ codigos, aoConcluir }) {
     $m.on("input", ".bx-forma, #bxr_antecipar", () => { estado.trocoManual = null; atualizar(); });
     $m.on("change", "#bxr_antecipar", () => {
         const marcado = $m.find("#bxr_antecipar").is(":checked");
+        $m.find("#bxr_pedido_grupo").toggleClass("d-none", !marcado);
         if (marcado) $m.find("#bxr_credito").val("");
         $m.find("#bxr_credito, #bxr_credito_tudo").prop("disabled", marcado || !podeCredito);
         estado.trocoManual = null;
@@ -475,6 +497,17 @@ export async function abrirBaixaReceber({ codigos, aoConcluir }) {
     });
     $m.on("click", ".bx-tirar-cartao", function () { estado.cartoes.splice(Number($(this).data("i")), 1); estado.trocoManual = null; desenharCartoes(); });
 
+    // ---------- pedido da antecipação ----------
+    const escolherPedido = (x) => {
+        $m.find("#bxr_pedido").val(x ? x.codigo : "");
+        $m.find("#bxr_pedido_texto").val(x ? textoVenda(x, "pedidos") : "").removeClass("is-invalid");
+    };
+    $m.on("click", "#bxr_pedido_buscar, #bxr_pedido_texto", () => buscarVenda({
+        tela: "pedidos", titulo: "Pedido da antecipação", params: { cliente: clientes[0], situacao: "AI,AP,FP" },
+        aoSelecionar: escolherPedido, aoLimpar: () => escolherPedido(null), temValor: () => !!$m.find("#bxr_pedido").val(),
+    }));
+    $m.on("click", "#bxr_pedido_limpar", () => escolherPedido(null));
+
     // ---------- gravar ----------
     $m.find("form").on("submit", async (e) => {
         e.preventDefault();
@@ -512,6 +545,11 @@ export async function abrirBaixaReceber({ codigos, aoConcluir }) {
             },
         };
         if (!noCaixa) { corpo.conta = Number($m.find("#bxr_conta").val()); corpo.conciliar = $m.find("#bxr_conciliar").is(":checked"); }
+        // Antecipação de pedido (nota de débito): a API confere o pedido e, a partir do início da nota de débito, exige-o (422)
+        if (corpo.antecipar && Number($m.find("#bxr_pedido").val()) > 0) {
+            corpo.orcamento = Number($m.find("#bxr_pedido").val());
+            corpo.antecipacao_pedido = "S";
+        }
         const $b = $m.find("#bxr_confirmar").prop("disabled", true);
         let resp = await api_requisicao("POST", "/baixa_titulos", corpo);
         // O banco não baixou o boleto: como o SAX desktop, o usuário decide se baixa o título assim mesmo
@@ -527,7 +565,10 @@ export async function abrirBaixaReceber({ codigos, aoConcluir }) {
             resp = await api_requisicao("POST", "/baixa_titulos", { ...corpo, boleto_em_aberto: true });
         }
         $b.prop("disabled", false);
-        if (!resp.ok) return avisarErroApi(resp, "Não foi possível baixar");
+        if (!resp.ok) {
+            if (resp.status === 422 && corpo.antecipar && !corpo.orcamento) $m.find("#bxr_pedido_texto").addClass("is-invalid");
+            return avisarErroApi(resp, "Não foi possível baixar");
+        }
         $m.modal("hide");
         const d = resp.dados;
         const detalhes = [];
@@ -535,7 +576,12 @@ export async function abrirBaixaReceber({ codigos, aoConcluir }) {
         const originais = (d.titulos || []).reduce((s, t) => s + ((t.originadores || []).length), 0);
         if (originais) detalhes.push(`${originais} título(s) original(is) do agrupamento baixado(s)`);
         if (d.recebiveis && d.recebiveis.length) detalhes.push(`${d.recebiveis.length} recebível(is) de cartão`);
-        Swal.fire({ icon: "success", title: d.parcial ? "Baixa parcial feita" : "Baixa feita", html: `${esc(d.message)}${detalhes.length ? `<br><small class="text-muted">${detalhes.join(" · ")}</small>` : ""}`, confirmButtonColor: "#3d5170" });
+        const nd = d.nota_debito;
+        Swal.fire({
+            icon: "success", title: d.parcial ? "Baixa parcial feita" : "Baixa feita",
+            html: `${esc(d.message)}${detalhes.length ? `<br><small class="text-muted">${detalhes.join(" · ")}</small>` : ""}${avisoNotaDebito(nd)}`,
+            confirmButtonColor: "#3d5170", showDenyButton: !!nd, denyButtonText: "Abrir notas de débito", denyButtonColor: "#6c757d",
+        }).then((x) => { if (x.isDenied) window.open(`${window.base_url || ""}/sales/nota_debito_antecipacao?id=${encodeURIComponent(nd.id)}`, "_blank"); });
         if (aoConcluir) aoConcluir(d);
     });
 

@@ -30,7 +30,7 @@ const LISTAS = ["grupo_usuario_id", "departamento_id", "centro_custo", "setor", 
 const BUSCAS = ["cliente_id", "colaborador_supervisor_id", "comissao_fornecedor_id"];
 const CHAVES = [
     "ativo", "comissionado", "mobile", "acesso", "supervisor", "bloqueado", "gerar_pagamento", "gestor_equipe", "gerar_ranque_vendas",
-    "atualizar_clientes_vendedor_aut", "avisar_vencimento_ultimo_contato", "avisar_solicitacao_ultimo_custo", "avisar_vencimento_ferias",
+    "atualizar_clientes_vendedor_aut", "avisar_vencimento_ultimo_contato", "avisar_solicitacao_ultimo_custo", "avisar_solicitacao_aprovacao", "avisar_vencimento_ferias",
     "avisar_vencimento_recebimento", "avisar_cotacao_faturamento", "calculo_conta_corrente_ativa", "gravar_orcamento_saldo_negativo",
 ];
 const RH = ["data_contrat", "data_demissao", "num_registro", "numero_cnh", "ctps_num", "ctps_serie", "remuneracao1", "remuneracao2", "ult_sal_valor",

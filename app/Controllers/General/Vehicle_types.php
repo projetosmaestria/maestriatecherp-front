@@ -20,7 +20,7 @@ class Vehicle_types extends BaseController
     protected $curl;
 
     private const LIMITE_PDF = 500;
-    private const ORDENACOES = ['codigo', 'descricao', 'valor_km', 'veiculos'];
+    private const ORDENACOES = ['codigo', 'descricao', 'valor_km', 'ativo', 'veiculos'];
 
     public function __construct()
     {
@@ -75,7 +75,7 @@ class Vehicle_types extends BaseController
 
     /**
      * Exporta os tipos com a busca, o filtro avançado e a ordem da grid (o "Relatórios" do desktop não tinha relatório).
-     * GET general/vehicle_types/exportar/{csv|xlsx|pdf}?texto=&avancado=&avancado_texto=&colunas=&ordem=&direcao=
+     * GET general/vehicle_types/exportar/{csv|xlsx|pdf}?texto=&ativo=&avancado=&avancado_texto=&colunas=&ordem=&direcao=
      */
     public function exportar($formato = 'xlsx')
     {
@@ -87,7 +87,8 @@ class Vehicle_types extends BaseController
         $colunas = preg_match('/^[a-z_,]+$/', $g('colunas')) ? $g('colunas') : '';
         $ordem = in_array($g('ordem'), self::ORDENACOES, true) || in_array($g('ordem'), explode(',', $colunas), true) ? $g('ordem') : 'descricao';
         $direcao = $g('direcao') === 'desc' ? 'desc' : 'asc';
-        $filtros = array_filter(['texto' => $g('texto'), 'avancado' => $g('avancado')], fn($v) => $v !== '');
+        $ativo = in_array($g('ativo'), ['S', 'N'], true) ? $g('ativo') : '';
+        $filtros = array_filter(['texto' => $g('texto'), 'ativo' => $ativo, 'avancado' => $g('avancado')], fn($v) => $v !== '');
 
         $resposta = $this->curl->request('GET', 'tipo_veiculos/', [
             'http_errors' => false,
@@ -108,6 +109,7 @@ class Vehicle_types extends BaseController
         $arquivo = 'tipos-veiculo-' . date('Ymd-Hi');
         $partes = ['Ordenado por ' . $ordem];
         if (isset($filtros['texto'])) $partes[] = 'Busca: "' . $filtros['texto'] . '"';
+        if (isset($filtros['ativo'])) $partes[] = 'Situação: ' . ($filtros['ativo'] === 'S' ? 'ativos' : 'inativos');
         if (isset($filtros['avancado'])) $partes[] = 'Filtro avançado: ' . mb_strimwidth($g('avancado_texto') ?: 'sim', 0, 400, '…');
         $descricao = implode(' · ', $partes);
         $moeda = fn($v) => 'R$ ' . number_format((float) $v, 2, ',', '.');

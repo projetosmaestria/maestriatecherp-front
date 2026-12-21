@@ -167,6 +167,7 @@ $avisoSup = $supervisor ? '' : $avisoSupervisor;
                             <?= $chave('avisar_vencimento_ferias', 'Receber alerta de vencimento de férias') ?>
                             <?= $chave('avisar_vencimento_recebimento', 'Receber alerta de títulos a receber vencidos') ?>
                             <?= $chave('avisar_cotacao_faturamento', 'Receber alerta de cotação de faturamento') ?>
+                            <?= $chave('avisar_solicitacao_aprovacao', 'Receber alertas de pedidos aguardando aprovação', 'Aviso no sino quando um orçamento ou OS tem a aprovação solicitada. Para receber só os de alguns vendedores, use Mais ações > Vendedores com pedido aguardando aprovação.') ?>
                         </div>
                         <div class="col-12">
                             <div class="form-group">

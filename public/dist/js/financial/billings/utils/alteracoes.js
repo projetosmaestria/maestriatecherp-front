@@ -331,3 +331,55 @@ export async function transmitirLote(ids, aoTerminar) {
     }
     if (aoTerminar) aoTerminar();
 }
+
+/*
+ * Cancelar o faturamento de saída (033.03 - Cancelar (Saída)), pelo serviço único da API (POST /faturamentos/:id/cancelar,
+ * o mesmo do Cancelar da ordem de faturamento): a nota eletrônica autorizada é cancelada no órgão pelo SysNF e, no Maestria ERP,
+ * o estoque volta, os títulos em aberto saem e o pedido é recalculado; a nota fica cancelada com a justificativa.
+ * A prévia (GET) diz antes o que acontece ou por que a nota não pode ser cancelada.
+ */
+const ORGAO = {
+    sysnf: "A nota é cancelada no órgão pelo SysNF e depois no Maestria ERP.",
+    nenhuma: "A série não tem documento eletrônico: o cancelamento é só no Maestria ERP.",
+    ja_cancelada: "O documento já está cancelado no órgão: falta só cancelar no Maestria ERP.",
+};
+
+export async function cancelarFaturamento(codigo, aoMudar = () => {}) {
+    if (negado("cancelar")) return false;
+    Swal.fire({ title: "Conferindo a nota…", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    const p = await api_requisicao("GET", url(codigo, "/cancelar"));
+    if (!p.ok) { avisarErroApi(p, "Não foi possível conferir a nota"); return false; }
+    const d = p.dados;
+    if (d.ignorada) { await Swal.fire({ icon: "info", title: "Faturamento já cancelado", text: `O faturamento ${d.documento} já está cancelado.` }); return false; }
+    if (!d.cancela) {
+        await Swal.fire({
+            icon: "warning", title: "Não pode ser cancelado pelo Maestria ERP", width: "40rem",
+            html: `<p class="text-left small mb-1">O faturamento ${escapar(d.documento)} não pode ser cancelado agora:</p>
+                <ul class="text-left small pl-3">${d.motivos.map((m) => `<li>${escapar(m)}</li>`).join("")}</ul>`,
+            confirmButtonText: "Entendi",
+        });
+        return false;
+    }
+    const r = await Swal.fire({
+        icon: "warning", title: `Cancelar o faturamento ${escapar(d.documento)}?`, input: "textarea", width: "40rem",
+        html: `<p class="text-left small mb-1">${escapar(ORGAO[d.orgao] || "")} O estoque volta, os títulos em aberto da nota saem (o título recebido e o da parcela do contrato só são desligados) e o pedido é recalculado. Não pode ser desfeito.</p>`,
+        inputLabel: `Justificativa (${d.justificativa.minimo} a ${d.justificativa.maximo} caracteres)`, inputAttributes: { maxlength: d.justificativa.maximo, rows: 3 },
+        showCancelButton: true, confirmButtonText: "Cancelar o faturamento", cancelButtonText: "Voltar", confirmButtonColor: "#d33",
+        inputValidator: (v) => (String(v || "").trim().length < d.justificativa.minimo ? `Escreva pelo menos ${d.justificativa.minimo} caracteres.` : null),
+    });
+    if (!r.isConfirmed) return false;
+    Swal.fire({ title: "Cancelando…", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    const c = await api_requisicao("POST", url(codigo, "/cancelar"), { justificativa: String(r.value).trim() });
+    if (!c.ok) {
+        const motivos = c.dados && Array.isArray(c.dados.motivos) ? c.dados.motivos : [];
+        if (c.status === 409 && motivos.length) {
+            await Swal.fire({ icon: "warning", title: "Não foi cancelado", html: `<ul class="text-left small pl-3">${motivos.map((m) => `<li>${escapar(m)}</li>`).join("")}</ul>` });
+        } else avisarErroApi(c, "Não foi possível cancelar o faturamento");
+        if (c.dados && c.dados.cancelada_no_orgao) aoMudar();
+        return false;
+    }
+    Swal.close();
+    toastr.success(c.dados.message || "Faturamento cancelado.");
+    aoMudar();
+    return true;
+}

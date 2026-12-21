@@ -2,6 +2,7 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { escapar } from "../utils/listagem.js";
 import { lerNumero, formatarNumero } from "./numeros.js";
 import { abrirBusca } from "../../../helpers/modal_busca.js";
+import { iniciarCargas } from "./cargas.js";
 
 /*
  * Seções do cadastro que vieram do menu de contexto da consulta de produtos do SAX desktop (partial
@@ -10,6 +11,7 @@ import { abrirBusca } from "../../../helpers/modal_busca.js";
  *   Códigos extras                   GET/PUT /produto/:id/codigos_extras
  *   Comissão de montagem             GET/PUT /produto/:id/comissao_montagem
  *   Classificação do produto         GET/PUT /produto/:id/classificacao (009.41)
+ *   Capacidade por tipo de veículo   GET/PUT /produto/:id/cargas (009.03; módulo próprio: cargas.js)
  * Permissões (a falta nunca oculta): local 009.42 e estoque mínimo, códigos e comissão 009.03 — sem ela o campo fica
  * só leitura e o clique mostra "Acesso Negado" (data-aviso-* do card); a API confere de novo.
  */
@@ -352,6 +354,7 @@ function ligar() {
 /** modo: create | edit | view; codigo: o código do produto na rota da API. Carrega cada seção ao abrir. */
 export function iniciarSecoesDesktop(modo, codigo) {
     if (!document.getElementById("produto_setores")) return;
+    iniciarCargas(modo, codigo);
     if (modo !== "create" && codigo) {
         produto = codigo;
         ligar();

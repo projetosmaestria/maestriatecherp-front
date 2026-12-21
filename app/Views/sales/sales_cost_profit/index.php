@@ -216,7 +216,7 @@
         <p class="text-muted small">
             Itens de produto e/ou de serviço (em "Itens") das notas não canceladas do período. Faturamento líquido = valor dos itens menos o desconto; custo = quantidade × custo
             gravado no item da nota (médio ou último); % de lucro = lucro ÷ faturamento líquido; lucro esperado = preço de tabela × quantidade − custo.
-            Devoluções de venda entram com valores negativos, na data da devolução. Os percentuais da linha de total são calculados sobre os totais.
+            Devoluções de venda entram com valores negativos, na data da devolução; a devolução de uma venda que não entra no relatório (ex.: venda entre lojas sem "Gerar BI") fica de fora. Os percentuais da linha de total são calculados sobre os totais.
             Clique numa linha para ver o resumo, o mês a mês e detalhar por outro agrupamento; o duplo clique detalha direto.
         </p>
     </div>

@@ -22,7 +22,7 @@ class Ibs_cbs_credits extends BaseController
     private const RELATORIOS = '1052.05';
     private const CONFIGURAR = '1052.06';
     private const FILTROS = ['tributo', 'empresa', 'situacao', 'de', 'ate', 'texto', 'avancado'];
-    private const ORDENACOES = ['emissao', 'entrada', 'documento', 'emitente', 'emitente_doc', 'valor', 'destacado', 'esperado', 'sem_direito', 'estorno', 'apurado', 'apropriado', 'a_apropriar', 'saldo', 'utilizado', 'situacao', 'periodo', 'empresa', 'chave'];
+    private const ORDENACOES = ['emissao', 'entrada', 'documento', 'emitente', 'emitente_doc', 'valor', 'destacado', 'presumido', 'esperado', 'sem_direito', 'estorno', 'apurado', 'apropriado', 'a_apropriar', 'saldo', 'utilizado', 'situacao', 'periodo', 'empresa', 'chave'];
     private const SITUACOES = [
         '' => 'Todas', 'DIVERGENTES' => 'Com divergência', 'CONFERE' => 'Confere', 'AGUARDANDO_FORNECEDOR' => 'Aguardando o fornecedor', 'A_APROPRIAR' => 'A apropriar', 'VALOR_DIFERENTE' => 'Valor diferente',
         'FALTA_NA_RECEITA' => 'Falta na Receita', 'FALTA_NO_SAX' => 'Nota não lançada no Maestria ERP', 'NAO_CONSULTADO' => 'Ainda não consultado', 'SEM_XML' => 'Sem XML', 'SEM_CREDITO' => 'Sem crédito', 'CANCELADO' => 'Nota cancelada',

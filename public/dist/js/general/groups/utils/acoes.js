@@ -1,10 +1,13 @@
 import { base, itensMenu as montarItens, abrirTelaFiltrada, condicaoEm } from "../../../helpers/acoes_registro.js";
+import { abrirCategoriasXkey, marcarItemMenu as marcarXkey } from "../../../helpers/xkeymarketplace_catalogo.js";
 
 /*
  * Menu "Mais ações" do grupo (linha da listagem e barra do cadastro). Sem a permissão o item aparece e o
  * clique mostra o aviso (data-aviso-<ação> da .tela):
  *   Produtos deste grupo    009.01  abre Cadastros > Produtos filtrada pelo grupo (filtro avançado "Grupo")
  *   Subgrupos deste grupo   012.01  abre Cadastros > Produtos > Subgrupos filtrada pelo grupo
+ *   MaestriaTech Marketplace        1014/315  categoria principal e categorias da loja por empresa (helpers/xkeymarketplace_catalogo.js);
+ *                           só aparece com a integração ligada em alguma empresa liberada
  * Os atalhos gravam o filtro avançado da outra tela no sessionStorage (abrirTelaFiltrada).
  */
 
@@ -19,6 +22,9 @@ const GRUPOS = [
         ["produtos", "fa-boxes", "Produtos deste grupo"],
         ["subgrupos", "fa-sitemap", "Subgrupos deste grupo"],
     ]],
+    ["Integrações", [
+        ["xkeymarketplace", "fa-store", "MaestriaTech Marketplace"],
+    ]],
 ];
 
 // Produtos: abre todos (ativos e inativos), sem os filtros rápidos da última consulta
@@ -27,7 +33,7 @@ const rotulo = (r) => `${r.codigo} - ${r.nome || ""}`;
 
 export function itensMenu(r) {
     lembrar(r);
-    return montarItens(GRUPOS, { atributo: "acao-grupo", codigo: r.codigo });
+    return marcarXkey(montarItens(GRUPOS, { atributo: "acao-grupo", codigo: r.codigo }));
 }
 
 function executar(acao, r) {
@@ -37,6 +43,9 @@ function executar(acao, r) {
             break;
         case "subgrupos":
             abrirTelaFiltrada({ chave: "subgrupos_produtos", rota: "general/subgroups", condicao: condicaoEm("grupo", r.codigo, rotulo(r)), filtros: { texto: "", cod_grupo: "", ativo: "" } });
+            break;
+        case "xkeymarketplace":
+            abrirCategoriasXkey("grupo", r.codigo, r.nome);
             break;
         default:
             break;

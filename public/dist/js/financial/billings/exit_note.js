@@ -451,7 +451,6 @@ async function concluido(d) {
     const html = `
         <p class="mb-2">Nota <b>${escapar(d.serie ? d.serie.nome : "")}-${escapar(d.numero)}</b> gravada, total <b>${reais(d.total)}</b>.</p>
         ${titulos.length ? `<p class="small text-left mb-2">${titulos.length} título(s): ${titulos.map((t) => `${escapar(t.documento || "")} ${reais(t.valor)}${t.responsavel ? " (responsável)" : ""}`).join("; ")}.</p>` : ""}
-        ${d.credito_liberado ? '<p class="small text-left mb-2">O bloqueio de venda foi liberado e ficou no histórico.</p>' : ""}
         ${avisos.length ? `<div class="text-left small"><b>Confira:</b><ul class="mb-0">${avisos.map((a) => `<li>${escapar(a)}</li>`).join("")}</ul></div>` : ""}`;
     if (fiscal && d.transmitir_automatico) {
         await Swal.fire({ icon: "success", title: "Nota gravada", html, confirmButtonText: "Transmitir", allowOutsideClick: false });

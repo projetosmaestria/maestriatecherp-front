@@ -88,7 +88,9 @@ class Order_batch_print extends BaseController
     /**
      * Imprime os pedidos escolhidos (abre numa aba nova; POST para não limitar a quantidade de códigos na URL).
      * POST general/order_batch_print/imprimir: pedidos=1,2,3 & modelo=configuracao|completo|grades|simplificado &
-     * configuracao= & totais=S|N & valores=S|N & marcar=S|N
+     * configuracao= & totais=S|N & valores=S|N & marcar=S|N & avulso=S|N
+     * avulso=S: um registro só, pelo "Mais ações" de orçamentos, pedidos e OS (Relatório padrão, sem valores e 80 colunas
+     * do menu de contexto do desktop); muda só o título e o nome do arquivo.
      */
     public function imprimir()
     {
@@ -114,7 +116,8 @@ class Order_batch_print extends BaseController
         if ($resposta->getStatusCode() !== 200 || !isset($dados->pedidos)) {
             return $this->erro($resposta->getStatusCode(), $dados->message ?? 'Não foi possível montar a impressão agora.');
         }
-        $html = view('general/order_batch_print/relatorio', ['dados' => $dados, 'modelo' => $modelo, 'valores' => (bool) $dados->valores, 'emitido' => date('d/m/Y H:i')]);
+        $avulso = $p('avulso') === 'S' && count($pedidos) === 1;
+        $html = view('general/order_batch_print/relatorio', ['dados' => $dados, 'modelo' => $modelo, 'valores' => (bool) $dados->valores, 'emitido' => date('d/m/Y H:i'), 'avulso' => $avulso]);
         $opcoes = new Options();
         $opcoes->set('isRemoteEnabled', false);
         $opcoes->set('defaultFont', 'DejaVu Sans');
@@ -133,7 +136,51 @@ class Order_batch_print extends BaseController
         }
         $dompdf->render();
         return $this->response->setHeader('Content-Type', 'application/pdf')
-            ->setHeader('Content-Disposition', 'inline; filename="pedidos-lote-' . date('Ymd-Hi') . '.pdf"')
+            ->setHeader('Content-Disposition', 'inline; filename="' . ($avulso ? 'pedido-' . $pedidos[0] : 'pedidos-lote-' . date('Ymd-Hi')) . '.pdf"')
+            ->setBody($dompdf->output());
+    }
+
+    /**
+     * Relatório "por ambiente / contato" de um orçamento, pedido ou OS (o "Visualizar (Ambiente/Contato)" do menu do
+     * orçamento no desktop), pelo Mais ações de Vendas: itens agrupados por ambiente, produto ou contato, com subtotal
+     * de cada grupo, cabeçalho com o logo e os dados da empresa do registro. A API confere 017.09 / 019.08 e a
+     * visibilidade do registro.
+     * GET agrupar=ambiente|produto|contato, ordem=nome|codigo|personalizado, ambientes=3,1,2,
+     *     valores=S|N, marca=S|N, referencia=S|N
+     */
+    public function ambiente($codigo = 0)
+    {
+        if ($negado = $this->semPermissao(self::PERMISSOES_IMPRIMIR)) {
+            return $negado;
+        }
+        $g = fn($c) => trim((string) $this->request->getGet($c));
+        $codigo = (int) $codigo;
+        $query = [
+            'agrupar' => in_array($g('agrupar'), ['ambiente', 'produto', 'contato'], true) ? $g('agrupar') : 'ambiente',
+            'ordem' => in_array($g('ordem'), ['nome', 'codigo', 'personalizado'], true) ? $g('ordem') : 'nome',
+            'ambientes' => implode(',', array_filter(array_map('intval', explode(',', $g('ambientes'))), fn($v) => $v >= 0)),
+        ];
+        $resposta = $this->curl->request('GET', 'pedidos_venda/' . $codigo . '/relatorio_ambiente', ['http_errors' => false, 'query' => $query]);
+        $dados = json_decode((string) $resposta->getBody());
+        if ($resposta->getStatusCode() !== 200 || !isset($dados->grupos)) {
+            return $this->erro($resposta->getStatusCode(), $dados->message ?? 'Não foi possível montar o relatório agora.');
+        }
+        $exibir = ['valores' => $g('valores') !== 'N', 'marca' => $g('marca') === 'S', 'referencia' => $g('referencia') === 'S'];
+        $logo = (new Exportacao($this->curl))->logoDaEmpresa($dados->empresa->filial ?? 0);
+        $html = view('general/order_batch_print/ambiente', ['dados' => $dados, 'exibir' => $exibir, 'logo' => $logo, 'emitido' => date('d/m/Y H:i')]);
+        $opcoes = new Options();
+        $opcoes->set('isRemoteEnabled', false);
+        $opcoes->set('defaultFont', 'DejaVu Sans');
+        $dompdf = new Dompdf($opcoes);
+        $dompdf->loadHtml($html, 'UTF-8');
+        $dompdf->setPaper('A4', 'portrait');
+        $dompdf->render();
+        $canvas = $dompdf->getCanvas();
+        $fonte = $dompdf->getFontMetrics()->getFont('DejaVu Sans');
+        $canvas->page_text($canvas->get_width() - 110, $canvas->get_height() - 24, 'Página {PAGE_NUM} de {PAGE_COUNT}', $fonte, 7, [0.42, 0.45, 0.5]);
+        $nome = ['ambiente' => 'ambiente', 'produto' => 'produto', 'contato' => 'contato'][$query['agrupar']];
+        return $this->response->setHeader('Content-Type', 'application/pdf')
+            ->setHeader('Content-Disposition', 'inline; filename="' . $codigo . '-por-' . $nome . '.pdf"')
             ->setBody($dompdf->output());
     }
 

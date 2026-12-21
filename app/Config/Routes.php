@@ -100,6 +100,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('received_documents/danfe/(:num)', 'Received_documents::danfe/$1');
         $routes->get('received_documents/xml/(:num)', 'Received_documents::xml/$1');
         $routes->get('received_documents/exportar/(:alpha)', 'Received_documents::exportar/$1');
+
+        // Notas de débito de antecipações (Reforma Tributária, 1053; API /nota_debito_antecipacao)
+        $routes->get('nota_debito_antecipacao', 'Nota_debito_antecipacao::index');
+        $routes->get('nota_debito_antecipacao/exportar/(:alpha)', 'Nota_debito_antecipacao::exportar/$1');
     });
 
     $routes->group('general', ["namespace" => "App\Controllers\General"], function($routes) {
@@ -120,6 +124,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('clients/edit/(:num)', 'Clients::edit/$1');
         $routes->get('clients/view/(:num)', 'Clients::view/$1');
         $routes->get('clients/posicao/(:num)', 'Clients::posicao/$1');
+        $routes->get('clients/conta_corrente/(:num)/(:alpha)', 'Clients::contaCorrente/$1/$2');
         $routes->get('clients/exportar/(:alpha)', 'Clients::exportar/$1');
         $routes->get('clients/relatorio', 'Clients::relatorio');
         $routes->get('clients/relatorio/gerar/(:alpha)', 'Clients::relatorioGerar/$1');
@@ -135,6 +140,28 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('regions/edit/(:num)', 'Regions::edit/$1');
         $routes->get('regions/view/(:num)', 'Regions::view/$1');
         $routes->get('regions/exportar/(:alpha)', 'Regions::exportar/$1');
+
+        // Editora > Cadastro > Tipo de periódico (401), Periodicidade (402) e Periódico (403)
+        $routes->get('periodical_types', 'Periodical_types::index');
+        $routes->get('periodical_types/create', 'Periodical_types::create');
+        $routes->get('periodical_types/edit/(:num)', 'Periodical_types::edit/$1');
+        $routes->get('periodical_types/view/(:num)', 'Periodical_types::view/$1');
+        $routes->get('periodical_types/exportar/(:alpha)', 'Periodical_types::exportar/$1');
+        $routes->get('periodicities', 'Periodicities::index');
+        $routes->get('periodicities/create', 'Periodicities::create');
+        $routes->get('periodicities/edit/(:num)', 'Periodicities::edit/$1');
+        $routes->get('periodicities/view/(:num)', 'Periodicities::view/$1');
+        $routes->get('periodicities/exportar/(:alpha)', 'Periodicities::exportar/$1');
+        $routes->get('periodicals', 'Periodicals::index');
+        $routes->get('periodicals/create', 'Periodicals::create');
+        $routes->get('periodicals/edit/(:num)', 'Periodicals::edit/$1');
+        $routes->get('periodicals/view/(:num)', 'Periodicals::view/$1');
+        $routes->get('periodicals/exportar/(:alpha)', 'Periodicals::exportar/$1');
+        $routes->get('periodical_media', 'Periodical_media::index');
+        $routes->get('periodical_media/create', 'Periodical_media::create');
+        $routes->get('periodical_media/edit/(:num)', 'Periodical_media::edit/$1');
+        $routes->get('periodical_media/view/(:num)', 'Periodical_media::view/$1');
+        $routes->get('periodical_media/exportar/(:alpha)', 'Periodical_media::exportar/$1');
 
         $routes->get('group_mesh', 'Group_mesh::index');
         $routes->get('group_mesh/create', 'Group_mesh::create');
@@ -480,6 +507,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Vendas > Impressão de pedidos em lote (Tfrm_impressaoPedidoLote do desktop)
         $routes->get('order_batch_print', 'Order_batch_print::index');
         $routes->post('order_batch_print/imprimir', 'Order_batch_print::imprimir');
+        $routes->get('order_batch_print/ambiente/(:num)', 'Order_batch_print::ambiente/$1');
         $routes->get('order_batch_print/exportar/(:alpha)', 'Order_batch_print::exportar/$1');
         // Vendas > Impressão em lote (faturamentos; TForm_ImpressaoFatur do desktop)
         $routes->get('billing_batch_print', 'Billing_batch_print::index');
@@ -639,6 +667,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('sales_contracts/exportar/(:alpha)', 'Sales_contracts::exportar/$1');
         $routes->get('sales_contracts/pdf/(:num)', 'Sales_contracts::pdf/$1');
         $routes->post('sales_contracts/assinatura/(:num)', 'Sales_contracts::assinatura/$1');
+        // Orçamentos e pedidos: o mesmo envio (PDF pelo modelo de documento escolhido)
+        $routes->post('sales/assinatura/(:num)', 'Sales_contracts::assinatura/$1');
 
         $routes->get('boxes', 'Boxes::index');
         $routes->get('boxes/create', 'Boxes::create');
@@ -773,6 +803,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Financeiro > Recebimentos / Pagamentos > Agrupar/desmembrar
         $routes->get('title_grouping/receipts', 'Title_grouping::receipts');
         $routes->get('title_grouping/payments', 'Title_grouping::payments');
+        // Financeiro > Pagamentos > Transação com recebimentos (encontro de contas)
+        $routes->get('payment_receipt_transactions', 'Payment_receipt_transactions::index');
 
         // Financeiro > Movimentação > Financiamentos e empréstimos
         $routes->get('loans', 'Loans::index');
@@ -945,6 +977,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('payroll_items/edit/(:num)', 'Payroll_items::edit/$1');
         $routes->get('payroll_items/view/(:num)', 'Payroll_items::view/$1');
         $routes->get('payroll_items/exportar/(:alpha)', 'Payroll_items::exportar/$1');
+        // Financeiro > Pagamentos > Holerites
+        $routes->get('payslips', 'Payslips::index');
+        $routes->get('payslips/exportar/(:alpha)', 'Payslips::exportar/$1');
 
         // Financeiro > Pagamentos > Solicitação de viagem
         $routes->get('travel_requests', 'Travel_requests::index');
@@ -1235,6 +1270,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Integrações > ProJuris e Pendências de integração
         $routes->get('integracoes/projuris', 'Integracoes::projuris');
         $routes->get('integracoes/projuris/(:num)', 'Integracoes::projuris/$1');
+        $routes->get('integracoes/balanca', 'Integracoes::balanca');
+        $routes->get('integracoes/balanca/(:num)', 'Integracoes::balanca/$1');
+        $routes->get('integracoes/d4sign', 'Integracoes::d4sign');
+        $routes->get('integracoes/d4sign/(:num)', 'Integracoes::d4sign/$1');
         $routes->get('integracoes/pendencias', 'Integracoes::pendencias');
         $routes->get('integracoes/pendencias/exportar/(:alpha)', 'Integracoes::pendenciasExportar/$1');
         // Integrações > MaestriaTech Chat (configuração, cobrança automática e envios)
@@ -1246,16 +1285,45 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('integracoes/magento2/pedidos', 'Magento2::pedidos');
         $routes->get('integracoes/magento2/pedidos/exportar/(:alpha)', 'Magento2::exportar/$1');
         $routes->get('integracoes/magento2/(:num)', 'Magento2::index/$1');
+        // Integrações > Demander (configuração por empresa e pedidos lidos do portal B2B)
+        $routes->get('integracoes/demander', 'Demander::index');
+        $routes->get('integracoes/demander/pedidos', 'Demander::pedidos');
+        $routes->get('integracoes/demander/pedidos/exportar/(:alpha)', 'Demander::exportar/$1');
+        $routes->get('integracoes/demander/(:num)', 'Demander::index/$1');
         // Integrações > Loja Integrada (configuração por empresa e pedidos lidos da loja)
         $routes->get('integracoes/lojaintegrada', 'LojaIntegrada::index');
         $routes->get('integracoes/lojaintegrada/pedidos', 'LojaIntegrada::pedidos');
         $routes->get('integracoes/lojaintegrada/pedidos/exportar/(:alpha)', 'LojaIntegrada::exportar/$1');
         $routes->get('integracoes/lojaintegrada/(:num)', 'LojaIntegrada::index/$1');
+        // Integrações > SIS eCommerce (configuração por empresa, canais de venda e pedidos lidos da loja)
+        $routes->get('integracoes/sisecommerce', 'SisEcommerce::index');
+        $routes->get('integracoes/sisecommerce/pedidos', 'SisEcommerce::pedidos');
+        $routes->get('integracoes/sisecommerce/pedidos/exportar/(:alpha)', 'SisEcommerce::exportar/$1');
+        $routes->get('integracoes/sisecommerce/(:num)', 'SisEcommerce::index/$1');
+        // Integrações > Mercos (parâmetros por empresa; vínculos no Mais ações dos cadastros)
+        $routes->get('integracoes/mercos', 'Mercos::index');
+        $routes->get('integracoes/mercos/pedidos', 'Mercos::pedidos');
+        $routes->get('integracoes/mercos/pedidos/exportar/(:alpha)', 'Mercos::exportar/$1');
+        $routes->get('integracoes/mercos/(:num)', 'Mercos::index/$1');
+        // Integrações > AnyMarket (configuração por empresa, fila de envio e pedidos lidos dos marketplaces)
+        $routes->get('integracoes/anymarket', 'AnyMarket::index');
+        $routes->get('integracoes/anymarket/pedidos', 'AnyMarket::pedidos');
+        $routes->get('integracoes/anymarket/pedidos/exportar/(:alpha)', 'AnyMarket::exportar/$1');
+        $routes->get('integracoes/anymarket/(:num)', 'AnyMarket::index/$1');
         // Integrações > MaestriaTech Marketplace (hub Plug4Market): configuração por empresa, canais de venda e log
         $routes->get('integracoes/xkey-marketplace', 'XkeyMarketplace::index');
         $routes->get('integracoes/xkey-marketplace/pedidos', 'XkeyMarketplace::pedidos');
         $routes->get('integracoes/xkey-marketplace/pedidos/exportar/(:alpha)', 'XkeyMarketplace::exportar/$1');
         $routes->get('integracoes/xkey-marketplace/(:num)', 'XkeyMarketplace::index/$1');
+    });
+
+    // Pedagogia > Cursos: cursos, pacotes e sub-pacotes (App\Controllers\Pedagogia\Cadastros)
+    $routes->group('pedagogia', ["namespace" => "App\Controllers\Pedagogia"], function($routes) {
+        $routes->get('cadastros/(:segment)', 'Cadastros::index/$1');
+        $routes->get('cadastros/(:segment)/create', 'Cadastros::create/$1');
+        $routes->get('cadastros/(:segment)/edit/(:num)', 'Cadastros::edit/$1/$2');
+        $routes->get('cadastros/(:segment)/view/(:num)', 'Cadastros::view/$1/$2');
+        $routes->get('cadastros/(:segment)/exportar/(:alpha)', 'Cadastros::exportar/$1/$2');
     });
 
     $routes->group('ppcp', ["namespace" => "App\Controllers\Ppcp"], function($routes) {
@@ -1270,6 +1338,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('integracoes/loja/(:num)', 'Integracoes::loja/$1');
         $routes->get('integracoes/conciliadora', 'Integracoes::conciliadora');
         $routes->get('integracoes/conciliadora/(:num)', 'Integracoes::conciliadora/$1');
+        $routes->get('integracoes/datafrete', 'Integracoes::datafrete');
+        $routes->get('integracoes/datafrete/(:num)', 'Integracoes::datafrete/$1');
+        $routes->get('integracoes/nextop', 'Integracoes::nextop');
+        $routes->get('integracoes/nextop/(:num)', 'Integracoes::nextop/$1');
         $routes->post('integracoes/menu/renovar', 'Integracoes::renovarMenu');
 
         $routes->get('cadastros/(:segment)', 'Cadastros::index/$1');
@@ -1465,6 +1537,15 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('production_orders/exportar/(:alpha)', 'Production_orders::exportar/$1');
         $routes->get('production_orders/lista/exportar/(:alpha)', 'Production_orders::exportarLista/$1');
         $routes->get('profitability/exportar/(:alpha)', 'Profitability::exportar/$1');
+    });
+
+    // Editora (módulo 10)
+    $routes->group('editora', ["namespace" => "App\Controllers\Editora"], function($routes) {
+        $routes->get('specialties', 'Specialties::index');
+        $routes->get('specialties/create', 'Specialties::create');
+        $routes->get('specialties/edit/(:num)', 'Specialties::edit/$1');
+        $routes->get('specialties/view/(:num)', 'Specialties::view/$1');
+        $routes->get('specialties/exportar/(:alpha)', 'Specialties::exportar/$1');
     });
 
     // Imobiliária (módulo 8)

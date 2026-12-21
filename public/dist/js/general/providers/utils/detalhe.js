@@ -8,7 +8,7 @@ import { seloAvaliacao } from "../../../helpers/selo_avaliacao.js";
 /*
  * Prévia do fornecedor na listagem (painel lateral, helpers/painel_detalhe.js), com os dados de
  * GET /fornecedor/:id/resumo: identificação, contato (ligar, WhatsApp, e-mail), dados de pagamento, compras,
- * contas a pagar e crédito. Blocos sem permissão aparecem com cadeado e o clique mostra o caminho para liberar.
+ * contas a pagar e crédito (e, com o módulo Shopping, o agrupamento na chamada de capital). Blocos sem permissão aparecem com cadeado e o clique mostra o caminho para liberar.
  */
 
 const REGIMES = { N: "Normal", S: "Simples Nacional", SE: "Simples (excesso de sublimite)" };
@@ -114,6 +114,7 @@ export function desenharResumo(f) {
             ${linha("Regime tributário", escapar(REGIMES[f.regime_tribut] || ""))}
             ${linha("Transportadora", escapar(textoValido(f.transportadora)))}
             ${linha("Cadastro", dataBr(f.data_cadastro))}
+            ${f.agrup_chamadacap ? linha("Chamada de capital", f.agrup_chamadacap === "S" ? "Agrupa os imóveis" : "Cada imóvel separado") : ""}
         </section>
         <section class="pd-secao">
             <h3>Contato</h3>

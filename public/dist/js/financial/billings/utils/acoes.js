@@ -1,7 +1,7 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { escapar, moeda, dataBr, base, itensMenu as montarItens, janela, tabela, abrirTelaFiltrada } from "../../../helpers/acoes_registro.js";
 import { abrirGeracaoEtiquetas } from "../../../helpers/etiquetas.js";
-import { abrirVendedores, abrirDados, abrirRastreamento, abrirAvaliacao, abrirChave } from "./alteracoes.js";
+import { abrirVendedores, abrirDados, abrirRastreamento, abrirAvaliacao, abrirChave, cancelarFaturamento } from "./alteracoes.js";
 import { abrirTributos, imprimirFaturamento, imprimirDeclaracao, imprimirRemessa, imprimirDeclaracaoEnvio, enviarFaturamentoEmail } from "./documentos.js";
 
 /*
@@ -57,6 +57,8 @@ export function itensMenu(f) {
         // Etiquetas (Parâmetros > Configurações de etiquetas): DANFE simplificado, Correios...
         ["Etiquetas", [["etiquetas", "fa-tags", "Imprimir etiquetas"]]],
     ];
+    // Cancelar o faturamento de saída (033.03), pelo mesmo serviço do Cancelar da ordem de faturamento
+    if (!entrada) grupos.push(["Cancelar", [["cancelar", "fa-ban", "Cancelar o faturamento", { indisponivel: f.cancelada === "S" ? "O faturamento já está cancelado." : "" }]]]);
     return montarItens(grupos, { atributo: "acao-faturamento", codigo: f.codigo });
 }
 
@@ -228,6 +230,7 @@ export function ligarAcoesFaturamento() {
             case "vendedores": abrirVendedores(codigo, tituloDe(codigo), () => avisarMudanca(codigo)); break;
             case "rastreio": abrirRastreamento(codigo, tituloDe(codigo), () => avisarMudanca(codigo)); break;
             case "avaliacao": abrirAvaliacao(codigo, tituloDe(codigo)); break;
+            case "cancelar": cancelarFaturamento(codigo, () => avisarMudanca(codigo)); break;
             case "chave": abrirChave(codigo, tituloDe(codigo), (notas.get(String(codigo)) || {}).chave_nfe || "", () => avisarMudanca(codigo)); break;
             default: break;
         }
