@@ -116,6 +116,29 @@ $switch = function (string $id, string $rotulo, string $ajuda = '', string $col 
                 </div>
             </div>
 
+            <div class="card" id="am_card_webhook">
+                <div class="card-header d-flex flex-wrap align-items-center" style="gap:.5rem">
+                    <h3 class="card-title mb-0">Notificações em tempo real</h3>
+                    <span id="am_webhook_estado" class="ml-auto"></span>
+                </div>
+                <div class="card-body">
+                    <p class="ajuda mt-0">Com as notificações ativas, a AnyMarket avisa o SAX assim que um pedido é criado ou muda de situação, e o pedido entra na hora, sem esperar a leitura a cada 5 minutos (que continua funcionando como segurança). Valem só com a integração ligada e processada pelo SAX Web.</p>
+                    <div class="alert alert-warning small py-2 d-none" id="am_webhook_aviso" role="status"></div>
+                    <div class="form-group d-none" id="am_webhook_url_grupo">
+                        <label for="am_webhook_url">Endereço cadastrado na AnyMarket</label>
+                        <div class="input-group">
+                            <input type="text" id="am_webhook_url" class="form-control" readonly>
+                            <div class="input-group-append"><button type="button" class="btn btn-outline-secondary" id="btn_webhook_copiar" title="Copiar o endereço" aria-label="Copiar o endereço"><i class="fas fa-copy"></i></button></div>
+                        </div>
+                        <p class="ajuda mb-0">O código que identifica o SAX vai no cabeçalho de cada notificação, guardado cifrado, e não é mostrado.</p>
+                    </div>
+                    <div class="d-flex flex-wrap" style="gap:.5rem">
+                        <button type="button" class="btn btn-outline-primary" id="btn_webhook_ativar" <?= $bloqueio_alterar ?>><i class="fas fa-bolt mr-1"></i> Ativar</button>
+                        <button type="button" class="btn btn-outline-secondary d-none" id="btn_webhook_desativar" <?= $bloqueio_alterar ?>><i class="fas fa-power-off mr-1"></i> Desativar</button>
+                    </div>
+                </div>
+            </div>
+
             <div class="card">
                 <div class="card-header"><h3 class="card-title mb-0">Pedidos dos marketplaces</h3></div>
                 <div class="card-body">
