@@ -6,6 +6,7 @@
  * @var string $modelo  completo | grades | simplificado
  * @var bool   $valores mostra os valores
  * @var string $emitido
+ * @var bool   $avulso  um registro só, pelo "Mais ações" de orçamentos, pedidos e OS
  */
 $moeda = fn($v) => number_format((float) $v, 2, ',', '.');
 $qtd = fn($v) => rtrim(rtrim(number_format((float) $v, 4, ',', '.'), '0'), ',');
@@ -16,7 +17,10 @@ $empresa = fn($p) => $empresas[$p->filial] ?? $empresas[(string) $p->filial] ?? 
 $endereco = fn($c) => trim(implode(', ', array_filter([$c->endereco, $c->numero, $c->complemento])));
 $telefones = fn($c) => implode(' / ', array_filter([$c->celular, $c->telefone]));
 $simples = $modelo === 'simplificado';
-$titulos = ['completo' => 'Relatório de pedidos em lote', 'grades' => 'Relatório de pedidos em lote (grades)', 'simplificado' => 'Impressão em lote'];
+$avulso = !empty($avulso);
+$titulos = $avulso
+    ? ['completo' => $valores ? 'Relatório padrão' : 'Relatório sem valores', 'grades' => 'Relatório com grades', 'simplificado' => 'Impressão']
+    : ['completo' => 'Relatório de pedidos em lote', 'grades' => 'Relatório de pedidos em lote (grades)', 'simplificado' => 'Impressão em lote'];
 $primeira = $dados->pedidos[0] ?? null;
 $empresaTopo = $primeira ? $empresa($primeira) : null;
 ?>
@@ -80,7 +84,7 @@ $empresaTopo = $primeira ? $empresa($primeira) : null;
         <div># Itens: <?= count($p->produtos) + count($p->servicos) ?><?= $valores ? ' · Total produtos: ' . $moeda($p->total_produtos) : '' ?></div>
         <div style="margin-top:3px"><b>Dados para NF-e:</b><br><?= $e(mb_strtoupper($c->apelido ?: $c->nome)) ?><br>
             <?= $e(trim($endereco($c) . ' ' . $c->bairro)) ?><br><?= $e($c->cidade) ?>-<?= $e($c->uf) ?> CEP: <?= $e($c->cep) ?></div>
-        <div style="font-size:6.5pt;color:#555">Impressão em lote · <?= $e($emitido) ?></div>
+        <div style="font-size:6.5pt;color:#555"><?= $e($titulos['simplificado']) ?> · <?= $e($emitido) ?></div>
     </div>
 <?php else: ?>
     <div class="pedido">
