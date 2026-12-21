@@ -31,7 +31,7 @@ $titulo = ['create' => 'Nova garantia', 'edit' => 'Editar garantia', 'view' => '
                         <div class="col-12 col-lg-8">
                             <div class="form-group">
                                 <label for="descricao" class="obrigatorio">Descrição</label>
-                                <input type="text" class="form-control text-uppercase" id="descricao" name="descricao" maxlength="255" autocomplete="off" <?= $bloqueio ?>>
+                                <input type="text" class="form-control" id="descricao" name="descricao" maxlength="255" autocomplete="off" <?= $bloqueio ?>>
                                 <div class="ajuda">Gravada em maiúsculas, até 255 caracteres. Não pode repetir a de outra garantia.</div>
                             </div>
                         </div>
