@@ -10,7 +10,8 @@ import { itensMenu, botaoMaisAcoes, rodapePrevia, moeda } from "../../helpers/ac
 /*
  * Integrações > AnyMarket > Pedidos importados. Grid com seleção múltipla; "Reprocessar" (433.51) e "Descartar pendência"
  * (433.52) agem nos selecionados (tudo ou nada na API). Clique na linha abre a prévia (marketplace, itens, totais,
- * pagamento, entrega e pendências); duplo clique ou Enter abre o pedido no Maestria ERP. Mais ações: abrir no Maestria ERP, reprocessar,
+ * pagamento, entrega e pendências); duplo clique ou Enter abre o pedido no Maestria ERP. Mais ações: abrir no Maestria ERP, "Faturar agora" (Full
+ * ainda não faturado, pelo mesmo reprocessar), reprocessar,
  * descartar. Filtros na tela e filtro avançado no sessionStorage; colunas do usuário (GET /grid_preferencia/anymarket_pedidos);
  * exportação XLSX/CSV (colunas da grid) e PDF no servidor. A API devolve as datas no horário de Brasília.
  */
@@ -90,6 +91,8 @@ function resumo(total) {
 function menuDoPedido(p) {
     const grupos = [];
     if (p.pedido_id) grupos.push(["Pedido no Maestria ERP", [["abrir_sax", "fa-external-link-alt", `Abrir o ${p.pedido_situacao === "EA" ? "orçamento" : "pedido"} ${p.pedido_id}`]]]);
+    // Full ainda não faturado no Maestria ERP (ou com a pendência do faturamento): "Faturar agora" (o mesmo reprocessar, 433.51)
+    if (p.pode_faturar) grupos.push(["Faturamento do Full", [["faturar", "fa-file-invoice-dollar", "Faturar agora"]]]);
     const acoes = [];
     if (p.pode_reprocessar) acoes.push(["reprocessar", "fa-redo", "Reprocessar (ler de novo na AnyMarket)"]);
     if (p.pode_descartar) acoes.push(["descartar", "fa-ban", p.situacao === "IMPORTADO" ? "Descartar a pendência" : "Descartar (não importar)"]);
@@ -159,7 +162,7 @@ const selecionados = () => (tabela ? tabela.column(0).checkboxes.selected().toAr
 function atualizarBotoes() {
     const ids = selecionados();
     const lista = ids.map((id) => linhas.get(id)).filter(Boolean);
-    for (const [id, texto, icone, pode] of [["btnReprocessar", "Reprocessar", "fa-redo", (p) => p.pode_reprocessar], ["btnDescartar", "Descartar pendência", "fa-ban", (p) => p.pode_descartar]]) {
+    for (const [id, texto, icone, pode] of [["btnReprocessar", "Reprocessar", "fa-redo", (p) => p.pode_reprocessar || p.pode_faturar], ["btnDescartar", "Descartar pendência", "fa-ban", (p) => p.pode_descartar]]) {
         const $b = $("#" + id);
         if ($b.is("[data-sem-permissao]")) continue;
         $b.prop("disabled", !ids.length || (lista.length === ids.length && !lista.some(pode)));
@@ -181,12 +184,17 @@ async function acao(rota, verbo, ids, texto) {
             const p = linhas.get(Number(x.id));
             return `<li><b>${escapar(p ? numeroDo(p) : x.anymarket_id)}</b>: ${escapar(x.pendencia)}</li>`;
         }).join("")}</ul>` });
-    } else toastr.success(r.dados.message);
+    } else {
+        // Faturamento do Full: o que aconteceu com a nota (faturado com a nota do marketplace, transmitido, já faturado...)
+        const notas = (r.dados.resultados || []).map((x) => x.faturamento && x.faturamento.descricao).filter(Boolean);
+        toastr.success(notas.length ? `${r.dados.message} ${notas.join("; ")}.` : r.dados.message);
+    }
     if (tabela) tabela.column(0).checkboxes.deselectAll();
     recarregar();
     if (painel && painel.aberto()) painel.abrir(painel.atual());
 }
 const reprocessar = (ids) => acao("/integracao/anymarket/pedidos/reprocessar", "Reprocessar", ids, "Os pedidos são lidos de novo na AnyMarket e importados com o cadastro atual.");
+const faturarAgora = (ids) => acao("/integracao/anymarket/pedidos/reprocessar", "Faturar", ids, "O pedido Full é lido de novo na AnyMarket e faturado com a transação e a série do Faturamento do Full (com a nota do marketplace, ou emitindo e transmitindo a nota). Nota que ficou pela metade recebe o XML ou é transmitida de novo.");
 const descartar = (ids) => acao("/integracao/anymarket/pedidos/descartar", "Descartar", ids, "Pedido com erro descartado não entra no Maestria ERP; pedido importado só perde o aviso.");
 
 async function sincronizar() {
@@ -319,6 +327,7 @@ async function iniciar() {
         const qual = $(this).data("acao-am");
         if (qual === "abrir_sax") abrirNoSax(id);
         if (qual === "reprocessar") reprocessar([id]);
+        if (qual === "faturar") faturarAgora([id]);
         if (qual === "descartar") descartar([id]);
     });
     $("#btnColunasGrid").on("click", () => abrirSeletorColunas({ tela: TELA, estado: colunasGrid, aoAplicar: criarGrid }));

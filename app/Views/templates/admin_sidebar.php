@@ -2348,7 +2348,7 @@
 				]],
 				['Turmas', 'fa-users', [
 					['Turmas', 'fa-users', 'pedagogia/cadastros/turmas', '434.01', 'turmas'],
-					['Pautas de chamada', 'fa-clipboard-list'],
+					['Pautas de chamada', 'fa-clipboard-list', 'pedagogia/cadastros/pautas', '1059.01', 'pautas'],
 					['Transferências', 'fa-exchange-alt'],
 					['Avaliações', 'fa-star-half-alt'],
 					['Aluno x presença', 'fa-user-check'],
@@ -2363,7 +2363,9 @@
 				]],
 			];
 			// Cadastro aberto: o segmento da rota (pedagogia/cadastros/<cadastro>) marca o item ativo
-			$cadastro_pedagogia = $controller == '\App\Controllers\Pedagogia\Cadastros' ? (string) service('uri')->getSegment(3) : '';
+			// (a chamada da aula, em Pedagogia\Pautas, marca "Pautas de chamada")
+			$cadastro_pedagogia = $controller == '\App\Controllers\Pedagogia\Cadastros' ? (string) service('uri')->getSegment(3)
+				: ($controller == '\App\Controllers\Pedagogia\Pautas' ? 'pautas' : '');
 			$item_ativo = static fn (array $item): bool => (isset($item[4]) && $item[4] !== null && $cadastro_pedagogia === $item[4]) || (isset($item[5]) && $controller == $item[5]);
 			foreach ($menu_pedagogia as [$grupo, $icone_grupo, $itens]):
 				$menu_open = (bool) array_filter($itens, $item_ativo);

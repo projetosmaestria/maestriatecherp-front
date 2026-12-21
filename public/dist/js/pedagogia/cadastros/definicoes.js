@@ -1,5 +1,5 @@
 /*
- * Pedagogia > Cursos, Disciplinas, Salas de Aula e Turmas (App\Controllers\Pedagogia\Cadastros): o que muda de um
+ * Pedagogia > Cursos, Disciplinas, Salas de Aula, Turmas e Pautas (App\Controllers\Pedagogia\Cadastros): o que muda de um
  * cadastro para outro na listagem (index.js) e no formulário (form.js). API: controllers/pedagogia/cadastros (/curso,
  * /pacote, /pacote_sub, /disciplina, /sala, /turma).
  *
@@ -14,7 +14,9 @@
  *   ordemInicial  { coluna, direcao } da grid ao abrir (padrão: a coluna principal, crescente)
  *   previa     painel lateral da listagem (curso.js, disciplina.js, sala.js) { carregar, desenhar }
  *   maisAcoes(r)  grupos do menu "Mais ações" ([[título, [[ação, ícone, texto]]]]; ação = data-aviso-<ação> da .tela)
- *   acao(acao, r) o que cada item do menu faz
+ *   acao(acao, r, { recarregar }) o que cada item do menu faz
+ *   rotaVer/rotaEditar(codigo), colunaAcoes(r, menu), rodapePrevia(d, menu), aoIniciar({ lerFiltros, tabela })  telas sem
+ *              formulário de cadastro (Pautas: a aula abre na tela da chamada)
  */
 import { abrirTelaFiltrada, condicaoEm, janela, falhou, consultar, tabela, dataBr } from "../../helpers/acoes_registro.js";
 import { horasMinutos } from "../../helpers/buscas/disciplina.js";
@@ -22,6 +24,7 @@ import { extrasCurso, carregarResumoCurso, desenharResumoCurso } from "./curso.j
 import { extrasDisciplina, carregarResumoDisciplina, desenharResumoDisciplina } from "./disciplina.js";
 import { extrasSala, carregarResumoSala, desenharResumoSala } from "./sala.js";
 import { extrasTurma, carregarResumoTurma, desenharResumoTurma, MAIS_ACOES_TURMA, acaoTurma, seloAndamento } from "./turma.js";
+import { DESENHOS_PAUTA, colunaAcoesPauta, carregarResumoPauta, desenharResumoPauta, rodapePreviaPauta, MAIS_ACOES_PAUTA, acaoPauta, iniciarRelatoriosPauta, rotaChamada } from "./pauta.js";
 
 export function escapar(texto) {
     return String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -188,6 +191,21 @@ export const CADASTROS = {
         maisAcoes: MAIS_ACOES_TURMA,
         acao: acaoTurma,
     },
+    // Pautas: sem formulário; a aula abre na tela da chamada (pauta.js e ../pautas/chamada.js)
+    pautas: {
+        api: "/pauta", tela: "pedagogia_pautas", singular: "aula", plural: "aulas", genero: "a",
+        subtitulo: (r) => [r.nome_curso, r.nome_empresa].filter(Boolean).join(" · "),
+        prioridade: { data: 1, nome_turma: 2, situacao: 2, nome_disciplina: 3, presentes: 3, codigo: 5 },
+        ordemInicial: { coluna: "data", direcao: "desc" },
+        rotaVer: (codigo) => rotaChamada(codigo),
+        rotaEditar: (codigo) => rotaChamada(codigo, true),
+        colunaAcoes: colunaAcoesPauta,
+        previa: { carregar: carregarResumoPauta, desenhar: desenharResumoPauta },
+        rodapePrevia: rodapePreviaPauta,
+        maisAcoes: MAIS_ACOES_PAUTA,
+        acao: acaoPauta,
+        aoIniciar: iniciarRelatoriosPauta,
+    },
 };
 
 // Desenho das colunas próprias dos cadastros na grid
@@ -207,8 +225,9 @@ export const DESENHOS = {
         if (!r[c.dado]) return '<span class="grid-subtitulo">—</span>';
         const cor = Number(r.cor_status) || 0;
         const hex = cor > 0 && cor !== 16777215 ? `#${[cor & 255, (cor >> 8) & 255, (cor >> 16) & 255].map((x) => x.toString(16).padStart(2, "0")).join("")}` : "";
-        return `<span class="badge badge-light border"${hex ? ` style="border-left:4px solid ${hex} !important"` : ""}>${escapar(r[c.dado])}</span>${r.status_oculto === "S" ? ' <i class="fas fa-eye-slash text-muted" title="Status oculto na consulta de turmas"></i>' : ""}`;
+        return `<span class="badge badge-light border">${hex ? `<i class="fas fa-circle mr-1" style="color:${hex};font-size:.6em;vertical-align:middle"></i>` : ""}${escapar(r[c.dado])}</span>${r.status_oculto === "S" ? ' <i class="fas fa-eye-slash text-muted" title="Status oculto na consulta de turmas"></i>' : ""}`;
     },
+    ...DESENHOS_PAUTA,
     situacao: (c, r, def) => {
         const a = def && def.genero === "a" ? "a" : "o";
         return r[c.dado] === "N" ? `<span class="badge badge-secondary">Inativ${a}</span>` : `<span class="badge badge-success">Ativ${a}</span>`;

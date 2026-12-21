@@ -23,6 +23,9 @@ const CHAVE_FILTROS = `${def.tela}_filtros`;
 const CHAVE_AVANCADO = `${def.tela}_filtro_avancado`;
 const DIREITA = new Set(["moeda", "quantidade", "numero", "horas"]);
 const registros = new Map(); // código -> linha da API (menu Mais ações)
+// Onde a linha abre (Pautas: a tela da chamada da aula) e onde edita
+const rotaVer = (codigo) => (def.rotaVer ? def.rotaVer(codigo) : `${rota}/view/${encodeURIComponent(codigo)}`);
+const rotaEditar = (codigo) => (def.rotaEditar ? def.rotaEditar(codigo) : `${rota}/edit/${encodeURIComponent(codigo)}`);
 let filtroAvancado = null;
 
 function lerFiltrosRapidos() {
@@ -66,7 +69,10 @@ function descreverFiltros(total) {
     const f = lerFiltros();
     const partes = [];
     $(".filtro-rapido").each(function () {
-        if ($(this).val() !== "") partes.push(`${$(`label[for=${this.id}], #rotulo_${this.id}`).first().text()}: ${$(this).find("option:selected").text()}`); // #rotulo_: select segmentado (helpers/segmentos.js)
+        if (!$(this).val()) return;
+        // Campo de data (Pautas: período das aulas) mostra a data; select, o texto da opção
+        const valor = this.tagName === "INPUT" ? String($(this).val()).split("-").reverse().join("/") : $(this).find("option:selected").text();
+        partes.push(`${$(`label[for=${this.id}], #rotulo_${this.id}`).first().text()}: ${valor}`); // #rotulo_: select segmentado (helpers/segmentos.js)
     });
     if (f.texto) partes.push(`"${f.texto}"`);
     if (f.avancado) partes.push("filtro avançado");
@@ -77,6 +83,7 @@ function descreverFiltros(total) {
 const menuDe = (r) => (def.maisAcoes ? itensMenu(def.maisAcoes(r), { atributo: "acao-cadastro", codigo: r.codigo }) : "");
 
 function colunaAcoes(r) {
+    if (def.colunaAcoes) return def.colunaAcoes(r, def.maisAcoes ? botaoMaisAcoes(menuDe(r)) : "");
     // Sem a permissão Alterar o clique mostra o aviso em vez de abrir a tela
     return `
         <div class="btn-group">
@@ -222,19 +229,20 @@ $(async function () {
             carregar: def.previa.carregar,
             desenhar: (d) => ({
                 ...def.previa.desenhar(d),
-                rodape: rodapePrevia({ abrir: `${rota}/view/${encodeURIComponent(d.codigo)}`, editar: linkPermitido(`${rota}/edit/${encodeURIComponent(d.codigo)}`, "alterar"), menu: menuDe(d) }),
+                rodape: def.rodapePrevia ? def.rodapePrevia(d, menuDe(d))
+                    : rodapePrevia({ abrir: rotaVer(d.codigo), editar: linkPermitido(rotaEditar(d.codigo), "alterar"), menu: menuDe(d) }),
             }),
         });
         ligarPreviaGrid({
             painel, container: "#grid-lista", grid: "#datatable-cadastro-pedagogia", tabela: () => tabela,
-            abrir: (codigo) => (location.href = `${rota}/view/${encodeURIComponent(codigo)}`),
+            abrir: (codigo) => (location.href = rotaVer(codigo)),
         });
     } else {
         // Clique na linha abre o registro; caixa de seleção e botões mantêm o próprio comportamento
         $("#grid-lista").on("click", "#datatable-cadastro-pedagogia tbody tr", function (e) {
             if ($(e.target).closest("td.dt-checkboxes-cell, a, button, input, .dtr-control").length) return;
             const dados = tabela.row(this).data();
-            if (dados) location.href = `${rota}/view/${dados[0]}`;
+            if (dados) location.href = rotaVer(dados[0]);
         });
     }
     $("#grid-lista").on("change", "#datatable-cadastro-pedagogia input[type=checkbox]", () => setTimeout(atualizarBotaoRemover));
@@ -243,7 +251,7 @@ $(async function () {
     $(document).on("click", "[data-acao-cadastro]", function (e) {
         e.preventDefault();
         const r = registros.get(String($(this).data("codigo")));
-        if (r && def.acao) def.acao($(this).data("acao-cadastro"), r);
+        if (r && def.acao) def.acao($(this).data("acao-cadastro"), r, { recarregar: () => tabela && tabela.ajax.reload(null, false) });
     });
 
     // Remoção dos selecionados: tudo ou nada (a API responde 409 com os que estão em uso)
@@ -271,6 +279,9 @@ $(async function () {
         const params = new URLSearchParams({ ...filtros, ...extras, ordem: ordenacao[coluna] || "", direcao });
         abrirExportacao({ url: `${rota}/exportar/${formato}?${params}`, formato, tabela, titulo: $(".tela-cabecalho h1").first().text().trim() });
     });
+
+    // Botões próprios da tela (Pautas: relatórios do cabeçalho com os filtros atuais)
+    if (def.aoIniciar) def.aoIniciar({ lerFiltros, tabela: () => tabela });
 
     $("#filtro_texto").trigger("focus");
 });

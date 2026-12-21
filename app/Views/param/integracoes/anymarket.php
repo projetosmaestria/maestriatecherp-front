@@ -129,7 +129,7 @@ $switch = function (string $id, string $rotulo, string $ajuda = '', string $col 
                             </select>
                         </div>
                         <?= $switch('importar_pendentes', 'Importar aguardando pagamento', 'Entra como orçamento e vira pedido quando o marketplace confirmar o pagamento.') ?>
-                        <?= $switch('importar_fulfillment', 'Importar os pedidos do Full', 'Pedido enviado pelo próprio marketplace (Mercado Livre Full, Amazon FBA...): entra como pedido com o aviso "faturar manualmente".') ?>
+                        <?= $switch('importar_fulfillment', 'Importar os pedidos do Full', 'Pedido enviado pelo próprio marketplace (Mercado Livre Full, Amazon FBA...): entra como pedido aprovado. O da Magalu e do Mercado Livre pode ser faturado sozinho (abaixo); os demais ficam com o aviso "faturar manualmente".') ?>
                         <?= $switch('remover_full_sem_endereco', 'Descartar os do Full sem endereço', 'Pedido do Full que chega sem o endereço do cliente não entra no Maestria ERP.') ?>
                         <?= $switch('cancelar_no_sax', 'Cancelar no Maestria ERP o cancelado no marketplace', 'Só se o pedido ainda não foi faturado no Maestria ERP.') ?>
                         <?= $switch('cancelar_aprovados', 'Cancelar também os já aprovados', 'Sem esta opção, só orçamentos e pedidos ainda não aprovados são cancelados.') ?>
@@ -197,6 +197,32 @@ $switch = function (string $id, string $rotulo, string $ajuda = '', string $col 
                         <?= $switch('nome_cobranca', 'Nome do cliente pela cobrança', 'Usa o nome do endereço de cobrança em vez do nome do comprador.') ?>
                         <?= $switch('endereco_cobranca', 'Endereço do cliente pela cobrança', 'O cadastro do cliente recebe o endereço de cobrança; o de entrega vai só no pedido.') ?>
                         <?= $switch('calcular_ipi', 'Calcular o IPI no pedido') ?>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" id="am_card_full">
+                <div class="card-header"><h3 class="card-title mb-0">Faturamento do Full</h3></div>
+                <div class="card-body">
+                    <p class="ajuda mt-0">Pedido do Full da Magalu e do Mercado Livre já chega faturado pelo marketplace. Com esta opção, o Maestria ERP fatura o pedido logo depois de importar: com a nota do marketplace (chave, número e XML, sem transmitir de novo) ou, quando o marketplace não manda a chave, emitindo e transmitindo a nota pela série escolhida.</p>
+                    <div class="row">
+                        <?= $switch('faturar_full', 'Faturar o Full automaticamente', 'Precisa de "Importar os pedidos do Full" ligado.') ?>
+                        <div class="col-lg-4 col-md-6 col-12 form-group">
+                            <label for="am_transacao_full">Transação</label>
+                            <select id="am_transacao_full" class="form-control campo-am"><option value="">Escolha</option></select>
+                            <p class="ajuda mb-0">Transação de venda (saída) da empresa: define o estoque, o financeiro e os impostos da nota.</p>
+                        </div>
+                        <div class="col-lg-4 col-md-6 col-12 form-group">
+                            <label for="am_serie_full">Série</label>
+                            <select id="am_serie_full" class="form-control campo-am"><option value="">Escolha</option></select>
+                            <p class="ajuda mb-0">Com a nota do marketplace, a nota leva o número dele; sem ela, o próximo número desta série.</p>
+                        </div>
+                        <div class="col-lg-4 col-md-6 col-12 form-group">
+                            <label for="am_plano_full">Plano financeiro</label>
+                            <select id="am_plano_full" class="form-control campo-am"><option value="">O da transação</option></select>
+                        </div>
+                        <?= $switch('avisar_faturamento_full', 'Avisar no sino quando o faturamento falhar', 'Avisa quem tem a permissão de sincronizar os pedidos da AnyMarket.') ?>
+                        <?= $switch('whatsapp_faturamento', 'Enviar a nota pelo WhatsApp', 'Só no SAX desktop: o Maestria ERP ainda não envia a nota do Full pelo WhatsApp.') ?>
                     </div>
                 </div>
             </div>

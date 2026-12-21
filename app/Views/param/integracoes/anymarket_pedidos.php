@@ -115,7 +115,7 @@
                 <div class="d-flex flex-wrap mb-2" style="gap:.5rem">
                     <button type="button" class="btn btn-outline-primary" id="btnReprocessar" <?= $bloqueio_sincronizar ?: 'disabled' ?>><i class="fas fa-redo mr-1"></i> Reprocessar</button>
                     <button type="button" class="btn btn-outline-danger" id="btnDescartar" <?= $bloqueio_descartar ?: 'disabled' ?>><i class="fas fa-ban mr-1"></i> Descartar pendência</button>
-                    <small class="text-muted align-self-center">Reprocessar lê o pedido de novo na AnyMarket (depois de corrigir o cadastro). Descartar tira o aviso; pedido com erro descartado não entra no Maestria ERP.</small>
+                    <small class="text-muted align-self-center">Reprocessar lê o pedido de novo na AnyMarket (depois de corrigir o cadastro); no pedido do Full ainda não faturado, fatura (o mesmo que "Faturar agora"). Descartar tira o aviso; pedido com erro descartado não entra no Maestria ERP.</small>
                 </div>
                 <div id="grid_pedidos"></div>
             </div>
