@@ -1527,6 +1527,15 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('profitability/exportar/(:alpha)', 'Profitability::exportar/$1');
     });
 
+    // Editora (módulo 10)
+    $routes->group('editora', ["namespace" => "App\Controllers\Editora"], function($routes) {
+        $routes->get('specialties', 'Specialties::index');
+        $routes->get('specialties/create', 'Specialties::create');
+        $routes->get('specialties/edit/(:num)', 'Specialties::edit/$1');
+        $routes->get('specialties/view/(:num)', 'Specialties::view/$1');
+        $routes->get('specialties/exportar/(:alpha)', 'Specialties::exportar/$1');
+    });
+
     // Imobiliária (módulo 8)
     $routes->group('realty', ["namespace" => "App\Controllers\Realty"], function($routes) {
         $routes->get('administration_types', 'Administration_types::index');

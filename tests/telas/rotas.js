@@ -219,6 +219,7 @@ const ROTAS = [
 
   // ---- Módulo 8 · Imobiliária ----
   { rota: 'realty/activity_branches', modulo: 8, nome: 'Ramos de atividade' },
+  { rota: 'editora/specialties', modulo: 10, nome: 'Especialidades' },
   { rota: 'realty/administration_contracts', modulo: 8, nome: 'Lista de contratos de administração' },
   { rota: 'realty/administration_extras', modulo: 8, nome: 'Lançamentos extras do proprietário' },
   { rota: 'realty/administration_types', modulo: 8, nome: 'Tipos de administração' },

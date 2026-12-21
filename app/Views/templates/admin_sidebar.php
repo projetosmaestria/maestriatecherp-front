@@ -3027,9 +3027,9 @@
 		<?php elseif (session()->get('modulo') == 10): // EDITORA
 		?>
 			<?php
-			// Menu do desktop (u_menueditora), na mesma ordem. Item com rota abre a tela do SAX Web;
-			// sem rota ainda só existe no desktop: aparece com a marca "desktop" e o clique avisa onde fica.
-			// Item oculto no desktop (Planos) fica de fora.
+			// Menu do desktop (u_menueditora), na mesma ordem. Item com rota abre a tela do SAX Web (as de outros módulos
+			// abrem a mesma tela); sem rota ainda só existe no desktop: aparece com a marca "desktop" e o clique avisa onde fica.
+			// Itens ocultos no desktop (Dashboard gerencial, Planos de assinatura) ficam de fora.
 			// Item: [título, ícone, rota, permissão, controller, método]
 			$menu_editora = [
 				['Clientes', 'fa-user-friends', [
@@ -3051,7 +3051,7 @@
 					['Condição de parcelamento', 'fa-money-check'],
 					['Lotes de envio', 'fa-shipping-fast'],
 					['Pendências de envio e faturamento', 'fa-tasks'],
-					['Especialidades', 'fa-user-graduate'],
+					['Especialidades', 'fa-graduation-cap', 'editora/specialties', '423.01', '\App\Controllers\Editora\Specialties'],
 					['Projetos', 'fa-project-diagram', 'financial/projects', '1023.01', '\App\Controllers\Financial\Projects'],
 				]],
 				['Vendas', 'fa-shopping-cart', [

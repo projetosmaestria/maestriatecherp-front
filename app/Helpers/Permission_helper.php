@@ -429,11 +429,12 @@ if (!function_exists('permissoes_grupos')) {
             '097' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Livro Fiscal &gt; 097 - Registros de saídas', 'objeto' => 'o livro de registro de saídas', 'funcoes' => ['01' => ['emitir o livro de registro de saídas', 'Acessar']]],
             // Contábil > Apuração de Resultados: também libera o estorno do encerramento das competências
             '176' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 176 - Apuração de Resultados', 'objeto' => 'a apuração de resultados', 'funcoes' => ['01' => ['estornar o encerramento de competências', 'Acessar']]],
-            // Editora > Cadastro > Tipos de periódico, Periodicidades e Periódicos (mesmos itens do desktop)
+            // Editora > Cadastro > Tipos de periódico, Periodicidades, Periódicos, Mídias e Especialidades (mesmos itens do desktop)
             '401' => ['caminho' => 'Aba Editora &gt; Cadastro &gt; 401 - Tipo de Periódico', 'objeto' => 'tipos de periódico'],
             '402' => ['caminho' => 'Aba Editora &gt; Cadastro &gt; 402 - Periodicidade', 'objeto' => 'periodicidades'],
             '403' => ['caminho' => 'Aba Editora &gt; Cadastro &gt; 403 - Periódico', 'objeto' => 'periódicos'],
             '404' => ['caminho' => 'Aba Editora &gt; Cadastro &gt; 404 - Mídias', 'objeto' => 'mídias'],
+            '423' => ['caminho' => 'Aba Editora &gt; Cadastro &gt; 423 - Especialidades', 'objeto' => 'especialidades'],
             // Imobiliária > Cadastros > Tipos de administração (no desktop: 444 - Tipo de Loja/Box)
             '444' => ['caminho' => 'Aba Imobiliária &gt; Cadastros &gt; 444 - Tipo de Loja/Box', 'objeto' => 'tipos de administração'],
             // Imobiliária > Cadastros > Imóveis (no desktop: 445 - Box/Imóvel) e as consultas do menu Mais ações

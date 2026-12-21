@@ -26,7 +26,7 @@ class MapaTelas
         7  => ['Gerenciamento de Projetos', 'fa-project-diagram', 'Projetos e acompanhamento das etapas'],
         8  => ['Imobiliária', 'fa-building', 'Imóveis, locatários, proprietários e tipos de administração'],
         9  => ['PPCP', 'fa-industry', 'Ordens de produção, apontamentos e roteiros'],
-        10 => ['Editora', 'fa-book', 'Periódicos, tipos de periódico e periodicidades'],
+        10 => ['Editora', 'fa-book', 'Especialidades, periódicos, edições e direitos autorais'],
         11 => ['Parâmetros e Configurações', 'fa-sliders-h', 'Colaboradores, empresas, parâmetros e integrações'],
     ];
 
