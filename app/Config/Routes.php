@@ -1335,6 +1335,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('integracoes/conciliadora/(:num)', 'Integracoes::conciliadora/$1');
         $routes->get('integracoes/datafrete', 'Integracoes::datafrete');
         $routes->get('integracoes/datafrete/(:num)', 'Integracoes::datafrete/$1');
+        $routes->get('integracoes/nextop', 'Integracoes::nextop');
+        $routes->get('integracoes/nextop/(:num)', 'Integracoes::nextop/$1');
         $routes->post('integracoes/menu/renovar', 'Integracoes::renovarMenu');
 
         $routes->get('cadastros/(:segment)', 'Cadastros::index/$1');

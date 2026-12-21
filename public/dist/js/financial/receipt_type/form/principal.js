@@ -7,6 +7,15 @@ import { iniciarCobrancaRegistrada, cobrancaPendente } from "./cobranca_registra
 
 let alterado = false;
 
+// Espécie na Nextop: o cartão só aparece com a Nextop ligada em alguma empresa liberada ao usuário (GET /nextop/ativa)
+async function iniciarNextop() {
+    const ativa = await fetch(api_url + "/nextop/ativa", { headers })
+        .then((r) => (r.ok ? r.json() : { ativa: false }))
+        .then((d) => !!(d && d.ativa))
+        .catch(() => false);
+    $("#card_nextop").prop("hidden", !ativa);
+}
+
 const MOMENTOS = ["juros", "multa", "desconto"];
 // Campos de busca (código no hidden + texto exibido) e o nome devolvido pela API para montar o texto
 const BUSCAS = {
@@ -54,6 +63,8 @@ function coletar() {
     // Tipo de pagamento do ProJuris: só com a integração ligada (campo visível)
     const projuris = valorProjuris();
     if (projuris !== undefined) dados.projuris_id = projuris;
+    // Sem a Nextop o campo fica oculto e não vai (a API mantém o que está gravado)
+    if (!$("#card_nextop").prop("hidden")) dados.especie_nextop = $("#especie_nextop").val() || "99";
     return dados;
 }
 
@@ -139,6 +150,7 @@ function preencher(r) {
     NUMEROS.forEach((campo) => mostrarNumero(campo, r[campo]));
     $("#ativo").prop("checked", r.ativo !== "N");
     preencherProjuris(r.projuris_id);
+    $("#especie_nextop").val(String(Number(r.especie_nextop) || 99));
     atualizarEspecies();
 }
 
@@ -169,6 +181,7 @@ export function iniciarFormulario(modo) {
             iniciarHistorico({ tabela: "tip_rece", registroId: $("#id").val() });
         }
         iniciarCampoProjuris({ lista: "tipos_pagamento", modo });
+        iniciarNextop();
         iniciarCobrancaRegistrada($("#id").val());
         if (modo === "view") return;
 

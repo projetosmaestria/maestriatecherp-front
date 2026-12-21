@@ -178,6 +178,19 @@ class Integracoes extends BaseController
         return $this->tela('param/integracoes/datafrete');
     }
 
+    /** GET param/integracoes/nextop[/empresa] — Nextop (monitoramento do caixa): servidor, porta e caixa dos pedidos. */
+    public function nextop($empresa = null)
+    {
+        if (!self::algumaPermissao(['1014.01', '315.01'])) {
+            return sem_permissao('1014.01', 'modulos');
+        }
+        $this->context['pagetitle'] = 'Nextop';
+        $this->context['empresa'] = $empresa !== null && ctype_digit((string) $empresa) ? (int) $empresa : null;
+        $this->context['bloqueio_alterar'] = self::bloqueioAlguma(['1014.03', '315.03']);
+        $this->scripts_m[] = '/dist/js/param/integracoes/nextop.js';
+        return $this->tela('param/integracoes/nextop');
+    }
+
     /** GET param/integracoes/projuris[/empresa] — ProJuris (sistema jurídico): acesso, sincronizações, títulos com erro e diferenças. */
     public function projuris($empresa = null)
     {
