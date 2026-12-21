@@ -204,7 +204,7 @@ $switch = function (string $id, string $rotulo, string $ajuda = '', string $col 
             <div class="card" id="am_card_full">
                 <div class="card-header"><h3 class="card-title mb-0">Faturamento do Full</h3></div>
                 <div class="card-body">
-                    <p class="ajuda mt-0">Pedido do Full da Magalu e do Mercado Livre já chega faturado pelo marketplace. Com esta opção, o SAX fatura o pedido logo depois de importar: com a nota do marketplace (chave, número e XML, sem transmitir de novo) ou, quando o marketplace não manda a chave, emitindo e transmitindo a nota pela série escolhida.</p>
+                    <p class="ajuda mt-0">Pedido do Full da Magalu e do Mercado Livre já chega faturado pelo marketplace. Com esta opção, o SAX fatura o pedido logo depois de importar: com a nota do marketplace (chave, número e XML, sem transmitir de novo) ou, quando o marketplace não manda a chave, emitindo e transmitindo a nota pela série escolhida. A nota do Full não é enviada ao cliente pelo WhatsApp: o marketplace nem sempre manda o telefone dele.</p>
                     <div class="row">
                         <?= $switch('faturar_full', 'Faturar o Full automaticamente', 'Precisa de "Importar os pedidos do Full" ligado.') ?>
                         <div class="col-lg-4 col-md-6 col-12 form-group">
@@ -222,7 +222,6 @@ $switch = function (string $id, string $rotulo, string $ajuda = '', string $col 
                             <select id="am_plano_full" class="form-control campo-am"><option value="">O da transação</option></select>
                         </div>
                         <?= $switch('avisar_faturamento_full', 'Avisar no sino quando o faturamento falhar', 'Avisa quem tem a permissão de sincronizar os pedidos da AnyMarket.') ?>
-                        <?= $switch('whatsapp_faturamento', 'Enviar a nota pelo WhatsApp', 'Só no SAX desktop: o SAX Web ainda não envia a nota do Full pelo WhatsApp.') ?>
                     </div>
                 </div>
             </div>

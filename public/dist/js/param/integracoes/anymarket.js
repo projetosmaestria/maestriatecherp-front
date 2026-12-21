@@ -22,7 +22,7 @@ const listas = { tipos: [], formas: [], setores: [], tabelas: [], tiposPedido: [
 const SWITCHES = ["importar_pagos", "importar_pendentes", "importar_fulfillment", "remover_full_sem_endereco", "cancelar_no_sax", "cancelar_aprovados",
     "transportadora_por_estado", "separar_produtos", "estoque_ao_importar", "confirmar_feed", "nome_cobranca", "endereco_cobranca", "calcular_ipi",
     "integrar_estoque", "integrar_preco", "integrar_produto", "enviado_ao_faturar", "atualizar_conemb", "atualizar_ocoren", "estoque_por_local",
-    "faturar_full", "avisar_faturamento_full", "whatsapp_faturamento"];
+    "faturar_full", "avisar_faturamento_full"];
 const MEDIDAS = ["largura", "altura", "comprimento"];
 const TIPOS_ANUNCIO = [["TODOS", "Todos"], ["MERCADOLIVRE_CLASSICO", "Mercado Livre clássico"], ["MERCADOLIVRE_PREMIUM", "Mercado Livre premium"]];
 let logOffset = 0;
