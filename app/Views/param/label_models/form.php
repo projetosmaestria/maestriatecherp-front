@@ -60,6 +60,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
                                 <option value="CAIXA">Caixas da separação</option>
                                 <option value="ENDERECO">Endereços do estoque</option>
                                 <option value="CLIENTE">Clientes (mala direta)</option>
+                                <option value="PRODUTO">Produtos (mala direta)</option>
                             </select>
                             <div class="ajuda">Define as variáveis disponíveis e onde o modelo aparece para gerar.</div>
                         </div>

@@ -2,7 +2,7 @@
 /*
  * Modelo padrão de relatório em PDF das listagens (gerado por App\Libraries\Exportacao::pdf()).
  * Variáveis: $titulo, $empresa, $logo, $colunas, $linhas, $filtros, $usuario, $emissao.
- * Layout próprio (opcional): $corpo (HTML já escapado no lugar da tabela), $estilos (CSS) e $totalRegistros.
+ * Layout próprio (opcional): $corpo (HTML já escapado no lugar da tabela), $estilos (CSS) e $totalRegistros (false esconde o total).
  */
 $valido = fn($t) => preg_match('/[\p{L}\p{N}]/u', trim((string) $t)) ? trim((string) $t) : '';
 $telefone = function ($t) {
@@ -91,7 +91,7 @@ $total = $totalRegistros ?? count($linhas);
                 <div>
                     Emissão: <?= esc($emissao) ?><br>
                     <?php if ($usuario): ?>Usuário: <?= esc($usuario) ?><br><?php endif ?>
-                    Total: <?= number_format($total, 0, ',', '.') ?> <?= $total === 1 ? 'registro' : 'registros' ?>
+                    <?php if ($total !== false): // false: documento de um registro só (ex.: guia), sem o total ?>Total: <?= number_format($total, 0, ',', '.') ?> <?= $total === 1 ? 'registro' : 'registros' ?><?php endif ?>
                 </div>
             </td>
         </tr>

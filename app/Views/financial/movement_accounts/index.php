@@ -39,7 +39,7 @@
     </div>
 </div>
 
-<div class="content tela" <?= bloqueio_permissao('122.03', 'data-aviso-alterar') ?>>
+<div class="content tela" <?= bloqueio_permissao('122.03', 'data-aviso-alterar') ?><?= !empty($restrito) ? ' data-restrito="1"' : '' ?>>
     <div class="container-fluid">
         <div id="openFinanceAlertContainer"></div>
         <div class="card tn-card-filtros">

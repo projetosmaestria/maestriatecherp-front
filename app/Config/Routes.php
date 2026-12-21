@@ -1248,6 +1248,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Parâmetros > Mala direta de clientes (etiquetas de clientes, 086)
         $routes->get('mailing_clients', 'Mailing_clients::index');
         $routes->get('mailing_clients/exportar/(:alpha)', 'Mailing_clients::exportar/$1');
+        $routes->get('mailing_products', 'Mailing_products::index');
+        $routes->get('mailing_products/exportar/(:alpha)', 'Mailing_products::exportar/$1');
         // Parâmetros > Modelos de documentos (editor de orçamento, pedido e contrato de venda; 1034)
         // Parâmetros da API (470 - API SAX)
         $routes->get('api_parameters', 'Api_parameters::index');
@@ -1327,6 +1329,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('cadastros/(:segment)/edit/(:num)', 'Cadastros::edit/$1/$2');
         $routes->get('cadastros/(:segment)/view/(:num)', 'Cadastros::view/$1/$2');
         $routes->get('cadastros/(:segment)/exportar/(:alpha)', 'Cadastros::exportar/$1/$2');
+        // Pautas de chamada: lançamento da chamada, relatórios e guia de reposição (App\Controllers\Pedagogia\Pautas)
+        $routes->get('pautas/chamada/(:num)', 'Pautas::chamada/$1');
+        $routes->get('pautas/relatorio/evasao', 'Pautas::relatorioEvasao');
+        $routes->get('pautas/relatorio/pauta/(:num)', 'Pautas::relatorioPauta/$1');
+        $routes->get('pautas/guia/(:num)', 'Pautas::guiaReposicao/$1');
     });
 
     $routes->group('ppcp', ["namespace" => "App\Controllers\Ppcp"], function($routes) {

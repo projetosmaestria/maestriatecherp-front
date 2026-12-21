@@ -541,6 +541,40 @@ $(async function () {
         }
     });
 
+    // Refazer a conexão do Open Finance (só o acesso restrito: o botão só existe para ele e a API confere de novo).
+    // Para a conexão que falhou, expirou ou foi revogada no banco: revoga no mesmo cadastro da TecnoSpeed, desliga o
+    // Open Finance da conta e abre o conector com o link novo; o "Concluir" confirma o vínculo como na habilitação.
+    $(document).on("click", ".btn-open-finance-refazer", async function(e) {
+        e.preventDefault();
+        const codigoConta = $(this).data("codigo");
+        const nome = $(this).data("nome") || `conta ${codigoConta}`;
+        if (!codigoConta) return;
+
+        const confirmar = await Swal.fire({
+            icon: "warning",
+            title: "Refazer a conexão do Open Finance",
+            html: `<p>A conexão de <b>${escapar(nome)}</b> será revogada na TecnoSpeed e um novo link de autorização será gerado (válido por 72 horas, uso único).</p>`
+                + "<p class=\"mb-0\">Até o titular autorizar de novo no banco, a conta fica sem Open Finance e o extrato não é sincronizado. Use só quando a conexão falhou, expirou ou foi revogada.</p>",
+            showCancelButton: true,
+            confirmButtonText: "Refazer conexão",
+            cancelButtonText: "Cancelar",
+        });
+        if (!confirmar.isConfirmed) return;
+
+        Swal.fire({ title: "Refazendo a conexão na TecnoSpeed...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+        try {
+            const r = await api_post("/contas_movimento/" + codigoConta + "/open_finance/refazer", JSON.stringify({}));
+            Swal.close();
+            dataTable.ajax.reload(null, false);
+            verificarOpenFinance();
+            abrirConectorOpenFinance(r.openfinanceLink, codigoConta, r.accountHash, null);
+            if (typeof toastr !== "undefined") toastr.info(r.message || "Novo link gerado: envie ao titular da conta para autorizar no banco.");
+        } catch (erro) {
+            Swal.close();
+            avisarErroApi({ status: erro.status, mensagem: erro.response?.message || erro.message }, "Open Finance");
+        }
+    });
+
     $("#modalOpenFinanceConnector").on("hidden.bs.modal", function() {
         $("#btnAbrirConectorOpenFinance").attr("href", "#");
         $("#openFinanceAvisoPopup").addClass("d-none");
