@@ -1,5 +1,6 @@
 import { escapar, moeda, qtd, qtdUnidade, dataBr, base, itensMenu as montarItens, janela, consultar, falhou, tabela, listaPaginada, abrirTelaFiltrada, condicaoEm, cartao } from "../../../helpers/acoes_registro.js";
 import { abrirSaldos } from "../../../helpers/janela_saldos.js";
+import { abrirVinculoMercos, marcarItemMercos } from "../../../helpers/mercos_vinculo.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
 
 /*
@@ -37,12 +38,13 @@ const GRUPOS = [
     ]],
     ["Ações", [
         ["novo-cliente", "fa-user-plus", "Novo cliente a partir do fornecedor"],
+        ["mercos", "fa-handshake", "Mercos"],
     ]],
 ];
 
 export function itensMenu(f) {
     lembrar(f);
-    return montarItens(GRUPOS, { atributo: "acao-fornecedor", codigo: f.codigo });
+    return marcarItemMercos(montarItens(GRUPOS, { atributo: "acao-fornecedor", codigo: f.codigo }));
 }
 
 const textoValido = (t) => (/[\p{L}\p{N}]/u.test(String(t ?? "")) ? String(t).trim() : "");
@@ -196,6 +198,7 @@ export function ligarAcoesFornecedor() {
         const f = fornecedores.get(String($(this).data("codigo"))) || { codigo: $(this).data("codigo") };
         switch (acao) {
             case "credito": credito(f); break;
+            case "mercos": abrirVinculoMercos("fornecedor", f.codigo, nomeDe(f)); break;
             case "produtos": case "servicos": compras(f, acao); break;
             case "vinculados": vinculados(f); break;
             case "saldos": abrirSaldos({ subtitulo: `${titulo(f)} · remessas e retornos de produtos com o fornecedor`, url: `/fornecedor/${encodeURIComponent(f.codigo)}/saldos` }); break;

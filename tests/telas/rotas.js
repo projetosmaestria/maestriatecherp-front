@@ -361,6 +361,8 @@ const ROTAS = [
   { rota: 'param/integracoes/lojaintegrada/pedidos', modulo: 11, nome: 'Pedidos da Loja Integrada' },
   { rota: 'param/integracoes/sisecommerce', modulo: 11, nome: 'SIS eCommerce' },
   { rota: 'param/integracoes/sisecommerce/pedidos', modulo: 11, nome: 'Pedidos da SIS eCommerce' },
+  { rota: 'param/integracoes/mercos', modulo: 11, nome: 'Mercos' },
+  { rota: 'param/integracoes/mercos/pedidos', modulo: 11, nome: 'Pedidos da Mercos' },
   { rota: 'param/integracoes/xkey-marketplace/pedidos', modulo: 11, nome: 'Pedidos do Xkey Marketplace' },
 ];
 
