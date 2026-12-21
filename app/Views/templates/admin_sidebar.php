@@ -1901,6 +1901,7 @@
 				"\App\Controllers\Financial\Received_cards",
 				"\App\Controllers\Financial\Marketplace_reconciliation",
 				"\App\Controllers\Financial\Title_grouping",
+				"\App\Controllers\Financial\Payment_receipt_transactions",
 				"\App\Controllers\Financial\Loans",
 				"\App\Controllers\Financial\Collections",
 				"\App\Controllers\Financial\Collection_letters",
@@ -2028,6 +2029,12 @@
 						<a <?= bloqueio_permissao('136.01') ?> href="<?= base_url('financial/title_grouping/payments') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Title_grouping" && $method == 'payments') ? 'active' : '' ?>">
 							<i class="fas fa-object-ungroup nav-icon"></i>
 							<p>Agrupar pagamentos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= \App\Controllers\Financial\Payment_receipt_transactions::liberada() ? '' : bloqueio_permissao(\App\Controllers\Financial\Payment_receipt_transactions::PERMISSOES) ?> href="<?= base_url('financial/payment_receipt_transactions') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payment_receipt_transactions") ? 'active' : '' ?>">
+							<i class="fas fa-exchange-alt nav-icon"></i>
+							<p>Transação com recebimentos</p>
 						</a>
 					</li>
 					<li class="nav-item">
