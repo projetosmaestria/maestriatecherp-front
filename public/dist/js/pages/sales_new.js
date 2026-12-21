@@ -953,6 +953,17 @@ async function Salvar(situacao = "EA", { faturar = false } = {}) {
     return;
   }
 
+  // Previsão de viagem (general/sales/previsao_viagem.js): pendências antes de mandar (a API confere de novo)
+  const pendenciasPrevisao = window.previsaoViagem ? window.previsaoViagem.pendencias() : [];
+  if (pendenciasPrevisao.length) {
+    RestaurarBotoesSalvar();
+    const escapar = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    Swal.fire({ icon: "warning", title: "Confira a previsão de viagem", html: "<ul class='text-left mb-0'>" + pendenciasPrevisao.map((e) => "<li>" + escapar(e) + "</li>").join("") + "</ul>" });
+    const card = document.getElementById("card_previsao_viagem");
+    if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
+
   // Sem transação (e sem a transação padrão da empresa) a API não finaliza: avisa antes de mandar
   if (situacao === "AI" && faltaTransacaoParaFinalizar()) {
     RestaurarBotoesSalvar();
@@ -1053,6 +1064,11 @@ async function Salvar(situacao = "EA", { faturar = false } = {}) {
       numero: $("#numero").val(),
       valor_frete: numero("#valor_frete"),
       valor_seguro: numero("#valor_seguro"),
+      // Cotação Datafrete escolhida pelo "Cotar frete" (general/sales/utils/cotacao_datafrete.js); sem o campo, não mexe
+      ...($("#cotacao_datafrete_id").length ? {
+        cotacao_datafrete_id: $("#cotacao_datafrete_id").val() || "",
+        valor_frete_api: Number($("#valor_frete_api").val()) || 0, // número cru (ponto decimal), como veio da API
+      } : {}),
 
       // VEÍCULO
       placa_veiculo: $("#placa_veiculo").val(),
@@ -1107,6 +1123,8 @@ async function Salvar(situacao = "EA", { faturar = false } = {}) {
       produtos,
       servicos,
       parcelas,
+      // Previsão de viagem: { previsao_viagem } (null apaga) ou nada, quando a tela não mexe nela
+      ...(window.previsaoViagem ? window.previsaoViagem.corpo() : {}),
     };
     // Versão lida ao abrir: a API recusa (409) se outra pessoa alterou o registro enquanto ele estava aberto aqui
     if (pedido.codigo != "" && versaoDoFormulario()) pedido.versao = versaoDoFormulario();

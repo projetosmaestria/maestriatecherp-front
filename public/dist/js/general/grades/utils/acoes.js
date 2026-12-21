@@ -1,6 +1,9 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { escapar, qtd, base, itensMenu as montarItens, janela, consultar, falhou, tabela, abrirTelaFiltrada, condicaoEm } from "../../../helpers/acoes_registro.js";
 import { abrirVinculoLojaIntegrada, marcarItemMenu } from "../../../helpers/lojaintegrada_vinculo.js";
+import { abrirVinculoSisEcommerce, marcarItemMenuSis } from "../../../helpers/sisecommerce_vinculo.js";
+import { abrirAnunciosXkey, marcarItemMenu as marcarXkey } from "../../../helpers/xkeymarketplace_catalogo.js";
+import { abrirVinculoAnyMarket, marcarItemMenuAnyMarket } from "../../../helpers/anymarket_vinculo.js";
 
 /*
  * Menu "Mais ações" da grade (linha da listagem e prévia), com as ações do menu de contexto da consulta de grades do
@@ -13,6 +16,12 @@ import { abrirVinculoLojaIntegrada, marcarItemMenu } from "../../../helpers/loja
  *   Duplicar grade               300.02  abre o cadastro de grade nova preenchido com os dados desta (grava só ao salvar)
  *   Loja Integrada               1014/315  vínculo da grade com a loja por empresa e "Enviar agora" (433.65); só aparece com a
  *                                         integração ligada em alguma empresa liberada (helpers/lojaintegrada_vinculo.js)
+ *   SIS eCommerce                1014/315  o mesmo para a SIS eCommerce (433.71), com a opção de aplicar aos produtos da
+ *                                         grade (helpers/sisecommerce_vinculo.js)
+ *   Xkey Marketplace             1014/315  anúncios da grade por empresa e "Enviar agora" (433.74); só com a integração ligada
+ *                                         em alguma empresa liberada (helpers/xkeymarketplace_catalogo.js)
+ *   AnyMarket                    1014/315  vínculo da grade com a AnyMarket por empresa e "Enviar agora" (433.50); só aparece
+ *                                         com a integração ligada em alguma empresa liberada (helpers/anymarket_vinculo.js)
  */
 
 const grades = new Map();
@@ -33,12 +42,15 @@ const GRUPOS = [
     ["Ações", [
         ["duplicar", "fa-clone", "Duplicar grade"],
         ["lojaintegrada", "fa-shopping-bag", "Loja Integrada"],
+        ["sisecommerce", "fa-shopping-basket", "SIS eCommerce"],
+        ["xkeymarketplace", "fa-store", "Xkey Marketplace"],
+        ["anymarket", "fa-store-alt", "AnyMarket"],
     ]],
 ];
 
 export function itensMenu(g) {
     lembrar(g);
-    return marcarItemMenu(montarItens(GRUPOS, { atributo: "acao-grade", codigo: g.codigo }));
+    return marcarItemMenuAnyMarket(marcarXkey(marcarItemMenuSis(marcarItemMenu(montarItens(GRUPOS, { atributo: "acao-grade", codigo: g.codigo })))));
 }
 
 const titulo = (g) => `Cód. ${escapar(g.codigo)}${g.descricao ? ` · ${escapar(g.descricao)}` : ""}`;
@@ -106,6 +118,9 @@ export function ligarAcoesGrade() {
             case "estrutura": estrutura(g); break;
             case "duplicar": duplicar(g); break;
             case "lojaintegrada": abrirVinculoLojaIntegrada("grade", g.codigo, g.descricao); break;
+            case "sisecommerce": abrirVinculoSisEcommerce("grade", g.codigo, g.descricao); break;
+            case "xkeymarketplace": abrirAnunciosXkey("grade", g.codigo, g.descricao); break;
+            case "anymarket": abrirVinculoAnyMarket("grade", g.codigo, g.descricao); break;
             default: break;
         }
     });

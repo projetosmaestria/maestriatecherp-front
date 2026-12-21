@@ -155,11 +155,18 @@ class Sales extends BaseController
                 $venda->$chave->$campo = $marca($venda->$chave, $campo);
             }
         }
-        $venda->produtos = array_map(fn($i) => (object) [
-            'sequencia' => $i->sequencia, 'codigo' => $i->produto_codigo, 'quantidade' => $i->quantidade, 'unitario' => $i->unitario,
-            'desconto' => $i->desconto, 'unidade' => $i->unidade, 'complemento' => $i->complemento ?? '', 'total_liq' => $i->total,
-            'produto' => (object) ['codigo' => $i->produto_codigo, 'descricao' => $i->descricao],
-        ], $registro->itens ?? []);
+        // Previsão de viagem CIF: o unitário gravado tem o frete embutido (como o desktop); o formulário mostra o unitário
+        // sem frete e a previsão põe o frete de volta ao gravar (general/sales/previsao_viagem.js)
+        $venda->produtos = array_map(function ($i) {
+            $frete = (float) ($i->frete_unitario ?? 0);
+            $unitario = isset($i->unitario_sem_frete) ? (float) $i->unitario_sem_frete : round((float) $i->unitario - $frete, 7);
+            return (object) [
+                'sequencia' => $i->sequencia, 'codigo' => $i->produto_codigo, 'quantidade' => $i->quantidade, 'unitario' => $unitario,
+                'desconto' => $i->desconto, 'unidade' => $i->unidade, 'complemento' => $i->complemento ?? '',
+                'total_liq' => round($unitario * (float) $i->quantidade - (float) $i->desconto, 2),
+                'produto' => (object) ['codigo' => $i->produto_codigo, 'descricao' => $i->descricao],
+            ];
+        }, $registro->itens ?? []);
         $venda->servicos = array_map(fn($s) => (object) [
             'sequencia' => $s->sequencia, 'codigo' => $s->servico_codigo, 'quantidade' => $s->quantidade, 'unitario' => $s->unitario,
             'desconto' => $s->desconto, 'complemento' => $s->complemento ?? '', 'aplicacao' => $s->descricao,
@@ -170,6 +177,25 @@ class Sales extends BaseController
             'tipo_receb' => (object) ['codigo' => $p->tipo_recebimento_codigo ?? 0, 'nome' => $p->tipo_recebimento ?? ''],
         ], $registro->parcelas ?? []);
         return $venda;
+    }
+
+    /**
+     * Previsão de viagem do orçamento (chamado 51693): ligada (parâmetro "Previsão de viagens"), a gravada e se o banco
+     * tem a coluna do CT-e. Do registro lido (edição/visualização) ou de GET /pedidos_venda/previsao_viagem/situacao (novo).
+     * null quando o banco não tem as tabelas.
+     */
+    private function previsaoViagem($registro)
+    {
+        $resposta = $this->curl->request('GET', 'pedidos_venda/previsao_viagem/situacao', ['http_errors' => false]);
+        $situacao = $resposta->getStatusCode() === 200 ? json_decode((string) $resposta->getBody()) : null;
+        if (!$situacao || empty($situacao->estrutura)) {
+            return null;
+        }
+        return [
+            'ativa' => !empty($situacao->ativa),
+            'com_cte' => !empty($situacao->com_cte),
+            'gravada' => $registro->previsao_viagem ?? null,
+        ];
     }
 
     /** GET /pedidos_venda/:id com os dados do formulário; null se não encontrar. */
@@ -198,7 +224,11 @@ class Sales extends BaseController
                 $this->scripts_m[] = '/dist/js/general/sales/contrato_form.js';
             }
         }
-        $this->scripts_m[] = $id ? '/dist/js/pages/sales_modules/helper_form_sale.js' : '/dist/js/pages/sales.js';
+        // helper_form_sale.js vem pelo import de sales_new.js / sales_mobile.js: carregado aqui também (com ?versão), virava
+        // uma segunda cópia do módulo e cada evento dele rodava duas vezes (ex.: as parcelas da forma de pagamento em dobro)
+        if (!$id) {
+            $this->scripts_m[] = '/dist/js/pages/sales.js';
+        }
         $this->context['styles'] = $this->styles;
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
@@ -213,6 +243,12 @@ class Sales extends BaseController
             $this->context['venda'] = $this->vendaDoRegistro($registro);
         }
         $this->context['pagetitle'] = $id ? ($registro->entidade . ' nº ' . $id) : ($tipo === '4' ? 'Novo contrato' : ($tipo === '3' ? 'Nova ordem de serviço' : 'Novo orçamento'));
+        if ($tipo === '1' && !$mobile) {
+            $this->context['previsaoViagem'] = $this->previsaoViagem($registro);
+            if ($this->context['previsaoViagem']) {
+                $this->context['scripts_m'][] = '/dist/js/general/sales/previsao_viagem.js';
+            }
+        }
 
         return view($mobile ? 'sales/m_budget' : 'sales/budget', $this->context);
     }
@@ -242,6 +278,12 @@ class Sales extends BaseController
         $this->context['styles'] = array_merge($this->styles, ['/plugins/toastr/toastr.min.css']);
         $this->context['scripts'] = array_merge($this->scripts, ['/plugins/toastr/toastr.min.js']);
         $this->context['scripts_m'] = ['/dist/js/general/sales/visualizar.js'];
+        if ((string) $registro->tipo === '1') {
+            $this->context['previsaoViagem'] = $this->previsaoViagem($registro);
+            if ($this->context['previsaoViagem']) {
+                $this->context['scripts_m'][] = '/dist/js/general/sales/previsao_viagem.js';
+            }
+        }
 
         return view('sales/budget', $this->context);
     }
@@ -249,7 +291,7 @@ class Sales extends BaseController
     public function checklist($id)
     {
         $this->scripts[] = '/plugins/toastr/toastr.min.js';
-        $this->scripts_m[] = '/dist/js/pages/sales_modules/helper_form_sale.js';
+        // helper_form_sale.js vem pelo import de checklist.js (carregado aqui também, rodava em duas cópias)
         $this->scripts_m[] = '/dist/js/pages/sales_modules/checklist.js';
         $this->context['scripts_m'] = $this->scripts_m;
         $this->context['scripts'] = $this->scripts;

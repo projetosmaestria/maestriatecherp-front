@@ -144,6 +144,15 @@ export function desenharResumo(d) {
         d.pronta_entrega === "S" ? '<span class="badge badge-info">Pronta-entrega</span>' : "",
         d.aprovado_cliente_em ? '<span class="badge badge-success">Aprovado pelo cliente</span>' : "",
     ].filter(Boolean).join(" ");
+    // Solicitação de aprovação (Mais ações > Solicitar aprovação): quando, quem e o que pediu (o status já aparece nos selos)
+    const sa = d.solicitacao_aprovacao;
+    const solicitacao = sa ? `
+        <section class="pd-secao">
+            <h3>Aguardando aprovação</h3>
+            ${linha("Solicitada em", sa.em ? `${dataBr(String(sa.em).slice(0, 10))} ${escapar(String(sa.em).slice(11, 16))}` : "")}
+            ${linha("Solicitada por", escapar(textoValido(sa.por)))}
+            ${linha("Descrição", escapar(textoValido(sa.descricao)))}
+        </section>` : "";
     const titulo = `${escapar(d.entidade)} ${escapar(d.codigo)}`;
     const subtitulo = `${escapar(nome)}${apelido && !nome.toLowerCase().includes(apelido.toLowerCase()) ? ` · ${escapar(apelido)}` : ""}<br>${selos}`;
     const contatos = [
@@ -152,7 +161,7 @@ export function desenharResumo(d) {
         textoValido(d.cliente_email) ? `<div class="pd-contato"><i class="fas fa-envelope fa-fw"></i><a href="mailto:${escapar(d.cliente_email)}">${escapar(d.cliente_email)}</a></div>` : "",
     ].join("");
 
-    const corpo = `
+    const corpo = `${solicitacao}
         <section class="pd-secao">
             <h3>Cliente</h3>
             ${linha("Código", `<a href="${base()}/general/clients/view/${encodeURIComponent(d.cliente_codigo)}">${escapar(d.cliente_codigo)}</a>`)}

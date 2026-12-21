@@ -11,7 +11,7 @@ const urlBase = () => window.base_url || "";
 // Campos do cadastro do desktop (CadConta): vínculos com busca, interruptores S/N e textos/números
 const VINCULOS = ["plano_financeiro_pix_id", "centro_custo_pix_id", "conta_contabil_id", "historico_recebimento_id", "historico_pagamento_id"];
 const INTERRUPTORES = ["pix", "valor_automatico", "tef", "gerar_bi"];
-const TEXTOS = ["codigo_carteira", "codigo_convenio", "ofx_banco", "ofx_agencia", "ofx_conta"];
+const TEXTOS = ["codigo_carteira", "codigo_convenio", "ofx_banco", "ofx_agencia", "ofx_conta", "chave_pix"];
 const ROTULOS = {
     plano_financeiro_pix_id: "Plano financeiro do Pix", centro_custo_pix_id: "Centro de custo do Pix",
 };

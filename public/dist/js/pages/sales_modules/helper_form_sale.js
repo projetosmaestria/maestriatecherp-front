@@ -820,7 +820,9 @@ function TotalGeral(){
         valor('#total_servico') - valor('#desconto_servico') +
         valor('#valor_frete') +
         valor('#valor_seguro') +
-        valor('#outras_despesas')
+        valor('#outras_despesas') +
+        // Previsão de viagem CIF: o frete entra no unitário dos produtos ao gravar (general/sales/previsao_viagem.js)
+        (window.previsaoViagem ? window.previsaoViagem.freteCif() : 0)
     let total
     if (!calculoAtivo()) {
         // Telas sem o cálculo da API (ex.: nota de entrada): IPI digitado + itens + despesas, como antes
@@ -1788,7 +1790,14 @@ function FormatarData(data){
     return [yyyy,mm,dd].join('-')
 }
 
+// Geração das parcelas em andamento: SetParcelas limpa a tabela na hora e só desenha quando a API devolve a forma de
+// pagamento; duas chamadas seguidas desenhavam as duas respostas e duplicavam as parcelas (na edição do orçamento este
+// arquivo é carregado duas vezes, pelo controller e pelo import de sales_new.js, e cada cópia trata o clique da busca).
+// Agora cada resposta limpa a tabela antes de desenhar, e dentro da mesma cópia só a última chamada desenha.
+let geracaoParcelas = 0;
+
 function SetParcelas() {
+    const geracao = ++geracaoParcelas;
     var tabName = $('#tb_parcelas').prop("tagName");
 
     $('#tb_parcelas').html(''); // Limpa a tabela/lista
@@ -1801,6 +1810,8 @@ function SetParcelas() {
     }
 
     api_get(`/forma_pagamento/${formaPagamentoId}`, {}).then(formaPagamento => {
+        if (geracao !== geracaoParcelas) return; // outra chamada mais nova vai desenhar
+        $('#tb_parcelas').html('');
         if (!formaPagamento) {
             console.error("Forma de pagamento não encontrada para o ID:", formaPagamentoId);
             return;

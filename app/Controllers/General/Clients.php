@@ -122,6 +122,83 @@ class Clients extends BaseController
         return $this->tela('general/clients/posicao');
     }
 
+    /**
+     * Conta corrente do cliente (Mais ações; "Imprimir > Conta corrente do cliente" do desktop): notas do período com o
+     * recebido e o que falta receber dos títulos e, opcionalmente, os itens. PDF, XLSX ou CSV com os mesmos filtros da
+     * janela. Permissão 001.05 (a do Imprimir); a API confere também clientes de outros vendedores (001.22) e as
+     * empresas liberadas ao usuário.
+     */
+    public function contaCorrente($id, $formato = 'pdf')
+    {
+        $formato = strtolower((string) $formato);
+        if (!in_array($formato, ['csv', 'xlsx', 'pdf'], true)) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+        if (!has_permission(self::PERMISSAO_RELATORIOS)) {
+            return $this->response->setStatusCode(403)->setBody(strip_tags(str_replace('<br>', "\n", aviso_permissao(self::PERMISSAO_RELATORIOS))));
+        }
+        $g = fn($c) => trim((string) $this->request->getGet($c));
+        $data = fn($c) => preg_match('/^\d{4}-\d{2}-\d{2}$/', $g($c)) ? $g($c) : '';
+        $query = array_filter([
+            'data_inicial'  => $data('data_inicial'),
+            'data_final'    => $data('data_final'),
+            'filial'        => (int) $g('filial') ?: '',
+            'itens'         => $g('itens') === '1' ? '1' : '',
+            'so_financeiro' => $g('so_financeiro') === '1' ? '1' : '',
+        ], fn($v) => $v !== '');
+        $resposta = $this->curl->request('GET', 'cliente/' . (int) $id . '/conta_corrente', ['http_errors' => false, 'timeout' => 180, 'query' => $query]);
+        $d = json_decode((string) $resposta->getBody());
+        if ($resposta->getStatusCode() !== 200 || !isset($d->notas)) {
+            $mensagem = isset($d->message) ? strip_tags(str_replace('<br>', "\n", $d->message)) : 'Não foi possível gerar a conta corrente do cliente agora. Volte e tente novamente.';
+            return $this->response->setStatusCode(in_array($resposta->getStatusCode(), [403, 404, 422], true) ? $resposta->getStatusCode() : 502)->setBody($mensagem);
+        }
+
+        $cliente = $d->cliente->codigo . ' - ' . (self::textoValido($d->cliente->apelido ?? '') ?: $d->cliente->nome);
+        $empresas = [];
+        foreach ($d->empresas as $e) {
+            $empresas[$e->filial] = $e->nome;
+        }
+        $f = $d->filtros;
+        $periodo = $f->data_inicial && $f->data_final ? 'Período: ' . self::data($f->data_inicial) . ' a ' . self::data($f->data_final)
+            : ($f->data_inicial ? 'Período: a partir de ' . self::data($f->data_inicial) : ($f->data_final ? 'Período: até ' . self::data($f->data_final) : 'Período: todos'));
+        $descricao = implode(' · ', array_filter([
+            'Cliente: ' . $cliente, $periodo,
+            'Empresa: ' . ($f->filial ? sprintf('%02d', $f->filial) . ' - ' . ($empresas[$f->filial] ?? '') : 'todas as liberadas'),
+            $f->so_financeiro ? 'Só notas com financeiro' : '',
+            $f->itens ? 'Com os itens das notas' : '',
+            $d->limite_atingido ? 'Limitado às primeiras ' . $d->limite . ' notas: reduza o período' : '',
+        ]));
+        $arquivo = 'conta-corrente-cliente-' . $d->cliente->codigo . '-' . date('Ymd-Hi');
+        $exportacao = new Exportacao($this->curl);
+        $nota = fn($n) => trim(($n->serie !== '' ? $n->serie . ' - ' : '') . $n->numero);
+
+        if ($formato === 'pdf') {
+            $corpo = view('general/clients/conta_corrente_pdf', ['d' => $d, 'nota' => $nota, 'data' => fn($v) => self::data($v)]);
+            return $exportacao->pdf($arquivo, 'Conta corrente do cliente', [], [], $descricao, 'landscape', ['corpo' => $corpo, 'total' => count($d->notas)]);
+        }
+
+        $cabecalho = ['Empresa', 'Nota', 'Emissão', 'Transação', 'R$ Produtos', 'R$ Total da nota', 'Títulos', 'R$ Recebido', 'R$ A receber', 'R$ Vencido', 'R$ Agrupado em outro título'];
+        if ($f->itens) {
+            $cabecalho = array_merge($cabecalho, ['Item', 'Código', 'Descrição', 'Quantidade', 'Unidade', 'R$ Unitário', 'R$ Total do item']);
+        }
+        $linhas = [$cabecalho];
+        foreach ($d->notas as $n) {
+            $base = [sprintf('%02d', $n->filial), $nota($n), self::data($n->emissao), $n->transacao, (float) $n->total_produtos, (float) $n->total_nf, (int) $n->titulos,
+                (float) $n->recebido, (float) $n->a_receber, (float) $n->vencido, (float) $n->agrupado];
+            if (!$f->itens || empty($n->itens)) {
+                $linhas[] = $f->itens ? array_merge($base, ['', '', '', '', '', '', '']) : $base;
+                continue;
+            }
+            foreach ($n->itens as $i) {
+                $linhas[] = array_merge($base, [(int) $i->item, (int) $i->codigo, $i->descricao, (float) $i->quantidade, $i->unidade, (float) $i->unitario, (float) $i->total]);
+            }
+        }
+        if ($formato === 'csv') {
+            return $exportacao->csv($arquivo, $linhas);
+        }
+        return $exportacao->xlsx($arquivo, 'Conta corrente', $linhas, $descricao, [1], 'C2');
+    }
+
     private function formulario() {
         $this->context['estados'] = get_uf();
         return $this->tela('general/clients/form');

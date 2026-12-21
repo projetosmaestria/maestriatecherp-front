@@ -6,8 +6,9 @@ import { abrirBusca } from "../modal_busca.js";
  * tela de vendas: empresas liberadas e "ver de outros vendedores"). Começou em Parâmetros > Modelos de documentos
  * ("Prévia com um registro"); uma mudança aqui vale em todas.
  *
- *   buscarVenda({ tela, titulo, aoSelecionar, aoLimpar, temValor })   abre o modal
- *   configBuscaVenda({ tela, titulo })   só a configuração
+ *   buscarVenda({ tela, titulo, params, aoSelecionar, aoLimpar, temValor })   abre o modal
+ *   configBuscaVenda({ tela, titulo, params })   só a configuração; `params` troca os filtros da busca (ex.: só os
+ *       pedidos do cliente com saldo a faturar: { cliente, situacao: "AI,AP,FP" }, na antecipação da baixa e do crédito)
  *   itemVenda(r) / textoVenda(r)         cartão e o texto "Pedido 1234 - Cliente" gravado no campo
  */
 
@@ -36,18 +37,18 @@ export function itemVenda(r, tela = "pedidos") {
     };
 }
 
-export function configBuscaVenda({ tela = "pedidos", titulo } = {}) {
+export function configBuscaVenda({ tela = "pedidos", titulo, params = {} } = {}) {
     return {
         titulo: titulo || `Selecionar ${String(NOMES[tela] || "venda").toLowerCase()}`,
         endpoint: "/pedidos_venda",
         // Todas as situações da tela (a prévia pode usar um registro já faturado ou cancelado)
-        params: { tela, situacao: "todas" },
+        params: { tela, situacao: "todas", ...params },
         placeholder: "Número, cliente, CPF/CNPJ, vendedor ou identificação interna",
         ordem: { campo: "codigo", ordem: "desc" },
         item: (r) => itemVenda(r, tela),
     };
 }
 
-export function buscarVenda({ tela, titulo, aoSelecionar, aoLimpar, temValor } = {}) {
-    return abrirBusca({ ...configBuscaVenda({ tela, titulo }), aoSelecionar, aoLimpar, temValor });
+export function buscarVenda({ tela, titulo, params, aoSelecionar, aoLimpar, temValor } = {}) {
+    return abrirBusca({ ...configBuscaVenda({ tela, titulo, params }), aoSelecionar, aoLimpar, temValor });
 }

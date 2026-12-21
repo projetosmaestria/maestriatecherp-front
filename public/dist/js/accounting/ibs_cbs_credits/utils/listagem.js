@@ -31,7 +31,7 @@ const DIREITA = new Set(["moeda", "numero", "moeda_fisco"]);
 const PRIORIDADE = { emitente: 1, situacao: 4, esperado: 5, destacado: 6, emissao: 7, documento: 8 };
 
 // Sem o XML (ou sem a nota) o valor não é conhecido: traço, e não zero
-const SEM_VALOR = { destacado: (r) => r.origem_xml === "SEM_XML", sem_direito: (r) => r.origem_xml === "SEM_XML", esperado: (r) => r.situacao === "SEM_XML", valor: (r) => !r.nota && !r.valor };
+const SEM_VALOR = { destacado: (r) => r.origem_xml === "SEM_XML", presumido: (r) => r.origem_xml === "SEM_XML", sem_direito: (r) => r.origem_xml === "SEM_XML", esperado: (r) => r.situacao === "SEM_XML", valor: (r) => !r.nota && !r.valor };
 
 const desenharCelula = (c, r) => (SEM_VALOR[c.dado] && SEM_VALOR[c.dado](r) ? VAZIO : DESENHOS[c.tipo] ? DESENHOS[c.tipo](r, c) : formatarValor(c, c.dado ? r[c.dado] : r[`col_${c.coluna}`]));
 const colunaAcoes = (r) => `<div class="btn-group"><button type="button" class="btn btn-sm btn-light border btn-ver-previa" data-codigo="${r.id}">Ver</button>${botaoMaisAcoes(menuAcoes(r))}</div>`;

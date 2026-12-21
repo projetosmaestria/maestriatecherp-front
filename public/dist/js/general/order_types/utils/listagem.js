@@ -1,6 +1,7 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
+import { botaoMercosGrid } from "../../../helpers/mercos_vinculo.js";
 import { formatarValor, prioridadeColuna } from "../../../helpers/colunas_grid.js";
 
 // Módulos em que o tipo vale (campos S/N de tipos_pedidos)
@@ -37,6 +38,7 @@ function colunaAcoes(t) {
         <div class="btn-group">
             <a href="${base}/general/order_types/view/${t.codigo}" class="btn btn-sm btn-light border">Ver</a>
             <a ${linkPermitido(`${base}/general/order_types/edit/${t.codigo}`, "alterar")} class="btn btn-sm btn-light border" title="Editar"><i class="fas fa-pen"></i></a>
+            ${botaoMercosGrid("tipo_pedido", t.codigo, t.tipo)}
         </div>`;
 }
 

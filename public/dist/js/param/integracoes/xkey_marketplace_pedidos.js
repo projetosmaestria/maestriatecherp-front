@@ -192,7 +192,7 @@ async function acao(rota, verbo, ids, texto) {
     recarregar();
     if (painel && painel.aberto()) painel.abrir(painel.atual());
 }
-const reprocessar = (ids) => acao("/integracao/plug4market/pedidos/reprocessar", "Reprocessar", ids, "Os pedidos são lidos de novo no marketplace e importados com o cadastro atual.");
+const reprocessar = (ids) => acao("/integracao/plug4market/pedidos/reprocessar", "Reprocessar", ids, "Os pedidos são lidos de novo no marketplace e importados com o cadastro atual; o pedido com o faturamento pendente é faturado de novo pelo Faturamento por canal.");
 const descartar = (ids) => acao("/integracao/plug4market/pedidos/descartar", "Descartar", ids, "Pedido com erro descartado não entra no SAX; pedido importado só perde o aviso.");
 
 async function sincronizar() {

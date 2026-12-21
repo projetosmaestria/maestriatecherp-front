@@ -56,7 +56,8 @@ function controle(nivel, c, valor, valores) {
     // "transacao": transações da empresa vindas da API em `opcoes` (0 = em branco); sem `opcoes`, campo numérico
     // "etiqueta_modelo": modelos de etiqueta de faturamento vindos da API em `opcoes` (0 = o modelo padrão)
     // "crm_vinculo": cadastro do CRM (status, estratégia, evento, fase) vindo da API em `opcoes` (0 = em branco)
-    const comLista = ["transacao", "etiqueta_modelo", "crm_vinculo"].includes(c.tipo) && c.opcoes;
+    // "serie", "status", "tipo_recebimento" e "ped_vinculo": opções vindas da API em `opcoes` (0 = nenhum/em branco)
+    const comLista = ["transacao", "serie", "etiqueta_modelo", "crm_vinculo", "status", "tipo_recebimento", "ped_vinculo"].includes(c.tipo) && c.opcoes;
     // "status_lista": vários status (códigos separados por vírgula; vazio = todos), opções vindas da API
     // "transacoes_ranque": várias transações "empresa-transação" (vazio = todas as de venda), opções vindas da API
     if (MULTIPLOS[c.tipo]) {
@@ -75,6 +76,11 @@ function controle(nivel, c, valor, valores) {
         // Textos longos (ex.: mensagem padrão das cotações) em caixa de várias linhas
         if ((c.max || 255) > 255) {
             return `<textarea class="form-control campo-parametro" ${attrs} rows="3" maxlength="${c.max}" aria-label="${escapar(c.rotulo)}">${escapar(valor)}</textarea>`;
+        }
+        // Segredo (ex.: chave do Google Maps): a API manda só a máscara com os 4 últimos caracteres; sem mexer, a máscara
+        // volta e a API mantém o gravado
+        if (c.segredo) {
+            return `<input type="text" class="form-control campo-parametro" ${attrs} maxlength="${c.max || 255}" value="${escapar(valor)}" autocomplete="off" spellcheck="false" placeholder="Não configurada" aria-label="${escapar(c.rotulo)}">`;
         }
         return `<input type="text" class="form-control campo-parametro" ${attrs} maxlength="${c.max || 255}" value="${escapar(valor)}" aria-label="${escapar(c.rotulo)}">`;
     }

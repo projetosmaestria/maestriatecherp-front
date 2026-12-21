@@ -22,11 +22,11 @@ function colunaAcoes(r) {
 }
 
 const DESENHOS = {
-    tipo: (r) => `<div class="grid-titulo">${escapar(r.descricao || "(sem descrição)")}</div>`,
+    tipo: (r) => `<div class="grid-titulo">${escapar(r.descricao || "(sem descrição)")}${r.ativo === "N" ? ' <span class="badge badge-secondary">Inativo</span>' : ""}</div>`,
     uso: (r) => `<span class="uso-tipo">${textoUso(r.uso)}</span>`,
 };
 const VALORES = { codigo: (r) => `<span class="grid-numero">${escapar(r.codigo)}</span>` };
-const PRIORIDADE = { descricao: 1, valor_km: 4, uso: 5, codigo: 6 };
+const PRIORIDADE = { descricao: 1, valor_km: 4, uso: 5, codigo: 6, ativo: 7 };
 const DIREITA = new Set(["numero", "moeda"]);
 
 function desenharCelula(c, r) {

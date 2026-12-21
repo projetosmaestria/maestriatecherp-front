@@ -10,6 +10,7 @@ use App\Controllers\BaseController;
  * - Loja: catálogo da API (GET /integracoes/catalogo) por empresa liberada ao usuário; ativar/desativar só registra
  *   (integracao_empresa) e faz a integração aparecer no menu Integrações. Permissão 1013 (.01 consultar, .02 ativar).
  * - Integrações > Conciliadora: configuração da Conciliadora (antes, card da aba Integrações do Parâm. da Empresa).
+ * - Integrações > Datafrete: cotação de frete (antes, menu Datafrete da tela Empresas do desktop). Mesmas permissões.
  *   Permissão 1014 (.01 consultar, .03 alterar, .06 testar) ou, na transição, 315 (.01 / .03).
  * - Menu "Integrações": itensMenu(), com cache na sessão (renovado ao ativar/desativar na loja e a cada 10 minutos).
  */
@@ -163,6 +164,33 @@ class Integracoes extends BaseController
         return $this->tela('param/integracoes/conciliadora');
     }
 
+    /** GET param/integracoes/datafrete[/empresa] — Datafrete (cotação de frete): conexão, código do produto, ordem e medidas. */
+    public function datafrete($empresa = null)
+    {
+        if (!self::algumaPermissao(['1014.01', '315.01'])) {
+            return sem_permissao('1014.01', 'modulos');
+        }
+        $this->context['pagetitle'] = 'Datafrete';
+        $this->context['empresa'] = $empresa !== null && ctype_digit((string) $empresa) ? (int) $empresa : null;
+        $this->context['bloqueio_alterar'] = self::bloqueioAlguma(['1014.03', '315.03']);
+        $this->context['bloqueio_testar'] = self::bloqueioAlguma(['1014.06', '315.03']);
+        $this->scripts_m[] = '/dist/js/param/integracoes/datafrete.js';
+        return $this->tela('param/integracoes/datafrete');
+    }
+
+    /** GET param/integracoes/nextop[/empresa] — Nextop (monitoramento do caixa): servidor, porta e caixa dos pedidos. */
+    public function nextop($empresa = null)
+    {
+        if (!self::algumaPermissao(['1014.01', '315.01'])) {
+            return sem_permissao('1014.01', 'modulos');
+        }
+        $this->context['pagetitle'] = 'Nextop';
+        $this->context['empresa'] = $empresa !== null && ctype_digit((string) $empresa) ? (int) $empresa : null;
+        $this->context['bloqueio_alterar'] = self::bloqueioAlguma(['1014.03', '315.03']);
+        $this->scripts_m[] = '/dist/js/param/integracoes/nextop.js';
+        return $this->tela('param/integracoes/nextop');
+    }
+
     /** GET param/integracoes/projuris[/empresa] — ProJuris (sistema jurídico): acesso, sincronizações, títulos com erro e diferenças. */
     public function projuris($empresa = null)
     {
@@ -178,6 +206,38 @@ class Integracoes extends BaseController
         $this->context['bloqueio_fila'] = self::bloqueioAlguma(['433.108', '433.112', '1014.01']);
         $this->scripts_m[] = '/dist/js/param/integracoes/projuris.js';
         return $this->tela('param/integracoes/projuris');
+    }
+
+    /**
+     * GET param/integracoes/balanca[/empresa] — Integrações > Balanças: balanças etiquetadoras da empresa (modelo, pasta),
+     * carga de produtos gerada pela API e gravada na pasta pelo SAX Balança, e o arquivo para baixar.
+     * Permissões: 1014 (.01 consultar, .03 alterar) ou 315; 433.91 (Integrar Produtos Balança) para baixar a carga.
+     */
+    public function balanca($empresa = null)
+    {
+        if (!self::algumaPermissao(['1014.01', '315.01'])) {
+            return sem_permissao('1014.01', 'modulos');
+        }
+        $this->context['pagetitle'] = 'Balanças';
+        $this->context['empresa'] = $empresa !== null && ctype_digit((string) $empresa) ? (int) $empresa : null;
+        $this->context['bloqueio_alterar'] = self::bloqueioAlguma(['1014.03', '315.03']);
+        $this->context['aviso_baixar'] = bloqueio_permissao('433.91', 'data-aviso-baixar');
+        $this->scripts_m[] = '/dist/js/param/integracoes/balanca.js';
+        return $this->tela('param/integracoes/balanca');
+    }
+
+    /** GET param/integracoes/d4sign — Integrações > D4Sign (assinatura eletrônica de contratos, orçamentos e pedidos). */
+    public function d4sign($empresa = null)
+    {
+        if (!self::algumaPermissao(['1014.01', '315.01'])) {
+            return sem_permissao('1014.01', 'modulos');
+        }
+        $this->context['pagetitle'] = 'D4Sign';
+        $this->context['empresa'] = $empresa !== null && ctype_digit((string) $empresa) ? (int) $empresa : null;
+        $this->context['bloqueio_alterar'] = self::bloqueioAlguma(['1014.03', '315.03']);
+        $this->context['bloqueio_testar'] = self::bloqueioAlguma(['1014.06', '315.03']);
+        $this->scripts_m[] = '/dist/js/param/integracoes/d4sign.js';
+        return $this->tela('param/integracoes/d4sign');
     }
 
     /** GET param/integracoes/pendencias — Pendências de integração (fila do desktop; reprocessar/excluir as do ProJuris). */
@@ -216,12 +276,13 @@ class Integracoes extends BaseController
     }
 
     /**
-     * Pendências dos módulos licenciados ('pendencias' no web/modulo.php de cada um).
+     * Pendências da Datafrete e dos módulos licenciados ('pendencias' no web/modulo.php de cada um).
      * @return array{nomes: string[], consultar: string[], reprocessar: string[], excluir: string[]}
      */
     private static function pendenciasDosModulos(): array
     {
-        $r = ['nomes' => [], 'consultar' => [], 'reprocessar' => [], 'excluir' => []];
+        // Datafrete: envio das notas pela API (as pendências também vêm do SAX desktop), com as permissões do desktop
+        $r = ['nomes' => ['Datafrete'], 'consultar' => ['433.47', '433.48'], 'reprocessar' => ['433.47'], 'excluir' => ['433.48']];
         foreach (modulos_recurso('pendencias') as $p) {
             $r['nomes'][] = (string) ($p['nome'] ?? $p['modulo']['rotulo'] ?? '');
             foreach (['consultar', 'reprocessar', 'excluir'] as $acao) {
@@ -242,7 +303,7 @@ class Integracoes extends BaseController
         if (!in_array($formato, ['csv', 'xlsx', 'pdf'], true)) {
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
         }
-        if (!self::algumaPermissao(['433.108', '433.112', '1014.01'])) {
+        if (!self::algumaPermissao(array_merge(['433.108', '433.112', '1014.01'], self::pendenciasDosModulos()['consultar']))) {
             return sem_permissao('433.108', 'modulos');
         }
         $filtros = [

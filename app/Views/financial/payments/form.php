@@ -58,7 +58,7 @@ $busca = function (string $id, string $rotulo, bool $obrigatorio = false) use ($
                         <div class="col-6 col-md-4 col-xl-3">
                             <div class="form-group">
                                 <label for="documento">Documento</label>
-                                <input type="text" id="documento" class="form-control" maxlength="20" autocomplete="off" <?= $bloqueio ?>>
+                                <input type="text" id="documento" class="form-control" maxlength="30" autocomplete="off" <?= $bloqueio ?>>
                             </div>
                         </div>
                         <div class="col-6 col-md-2 col-xl-1" id="col_parcela">

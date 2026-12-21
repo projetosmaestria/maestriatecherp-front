@@ -9,6 +9,7 @@ import { CarregaBancos, SalvarBancos } from "./banco.js";
 import { carregarDadosPagamento, ligarDadosPagamento, pendenciasDadosPagamento, gravarDadosPagamento } from "./dados_pagamento.js";
 import { CarregaIntegracao, SalvarIntegracao, TransportadoraMercosAdd, MarketplaceAdd } from "./integracoes.js";
 import { iniciarContatos, carregarContatos, pendenciasContatos, contatosParaGravar } from "./contatos.js";
+import { iniciarAnyMarketFornecedor, gravarAnyMarketFornecedor } from "./anymarket.js";
 import {
     ModalAtividades, ModalClientes, ModalTransportadoras, ModalRedeGrupos, ModalDeparts, ModalCentrosCusto, ModalProjetos,
     ModalProjetoAtividades, ModalFormaPgtoCA, ModalTipoPgtoCA, ModalBancos, ModalMarketplace, ModalFilial, ModalTipoPgtoInt,
@@ -236,6 +237,14 @@ function mostrarOpcaoSimples(tem) {
     $("#grupo_opcao_simples_ibscbs").toggleClass("d-none", !tem);
 }
 
+// Código no Datafrete: só com a cotação de fretes Datafrete ligada em alguma empresa liberada (como a aba do desktop)
+let temDatafrete = false;
+
+function mostrarDatafrete(tem) {
+    temDatafrete = tem;
+    $("#grupo_datafrete").toggleClass("d-none", !tem);
+}
+
 /** Só vale com o regime Simples (S ou SE), como no desktop. */
 function atualizarOpcaoSimples(view = false) {
     if (view) return;
@@ -245,6 +254,7 @@ function atualizarOpcaoSimples(view = false) {
 async function carregarParametros() {
     const p = await api_get("/fornecedor/parametros").catch(() => null);
     mostrarOpcaoSimples(!!(p && typeof p === "object" && p.tem_opcao_simples_ibscbs));
+    mostrarDatafrete(!!(p && typeof p === "object" && p.tem_datafrete));
 }
 
 function coletar() {
@@ -254,6 +264,7 @@ function coletar() {
         fis_jur: pessoa(),
         regime_tribut: $("#regime_tribut").val(),
         ...(temOpcaoSimples ? { opcao_simples_ibscbs: $("#opcao_simples_ibscbs").val() || "SIMPLES_DENTRO_DAS" } : {}),
+        ...(temDatafrete ? { datafrete_id: $("#datafrete_id").val().trim() } : {}),
         ativ_empr: $("#ativ_empr").val(),
         cnpj: $("#cnpj").val(),
         contrib: $("#contrib").is(":checked") ? "S" : "N",
@@ -306,6 +317,12 @@ function validar() {
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         $("#email").addClass("is-invalid");
         pendencias.push("E-mail em formato inválido");
+    }
+
+    if (temDatafrete && !/^\d*$/.test($("#datafrete_id").val().trim())) {
+        $("#datafrete_id").addClass("is-invalid");
+        pendencias.push("Código no Datafrete: só números");
+        $("#secao_integracoes").collapse("show");
     }
 
     // Contatos: nome obrigatório e e-mail válido; abre a seção para o campo aparecer
@@ -413,6 +430,24 @@ async function salvar(modo) {
         return;
     }
 
+    // Vínculo da transportadora com a AnyMarket (só com a integração ligada e se mudou)
+    const anymarket = await gravarAnyMarketFornecedor(codigo);
+    if (!anymarket.ok) {
+        $botao.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
+        const texto = anymarket.mensagem; // a API manda o aviso já em HTML (caminho da permissão, códigos em uso)
+        await Swal.fire({
+            icon: "warning",
+            title: modo === "edit" ? "Fornecedor salvo, mas o vínculo com a AnyMarket não" : "Fornecedor cadastrado, mas o vínculo com a AnyMarket não",
+            html: `${texto}<p class="small text-muted mt-2 mb-0">Corrija na seção AnyMarket e salve de novo.</p>`,
+        });
+        $("#secao_anymarket").collapse("show");
+        if (modo !== "edit" && codigo) {
+            alterado = false;
+            location.href = `${urlBase()}/general/providers/edit/${encodeURIComponent(codigo)}`;
+        }
+        return;
+    }
+
     alterado = false;
     toastr["success"](modo === "edit" ? "Fornecedor atualizado." : "Fornecedor cadastrado.", "Sucesso");
     setTimeout(() => (location.href = urlBase() + "/general/providers"), 600);
@@ -437,6 +472,8 @@ async function carregar(view) {
     $("#regime_tribut").val(f.regime_tribut);
     $("#opcao_simples_ibscbs").val(f.opcao_simples_ibscbs || "SIMPLES_DENTRO_DAS");
     if (f.tem_opcao_simples_ibscbs !== undefined) mostrarOpcaoSimples(!!f.tem_opcao_simples_ibscbs);
+    $("#datafrete_id").val(f.datafrete_id || "");
+    if (f.tem_datafrete !== undefined) mostrarDatafrete(!!f.tem_datafrete);
     atualizarOpcaoSimples(view);
     $("#ativ_empr").val(f.ativ_empr);
     $("#contrib").prop("checked", f.contrib === "S");
@@ -565,6 +602,8 @@ export function iniciarFormulario(modo) {
                 e.returnValue = "";
             });
         }
+
+        iniciarAnyMarketFornecedor({ modo, codigo: modo === "create" ? null : $("#id").val(), alterou: () => (alterado = true) });
 
         if (modo === "create") {
             await carregarParametros();

@@ -12,6 +12,7 @@ import { iniciarSecoesDesktop } from "./secoes_desktop.js";
 import { iniciarBeneficios, coletarBeneficios } from "./beneficios.js";
 import { iniciarFornecedores, coletarFornecedores } from "./fornecedores.js";
 import { iniciarAutores, coletarAutores } from "./autores.js";
+import { iniciarEspecialidades, coletarEspecialidades } from "./especialidades.js";
 import { iniciarEstrutura, coletarEstrutura, perguntarCustoComposicao, linhasDaEstrutura } from "./estrutura.js";
 import { abrirTelaFiltrada, condicaoEm } from "../../../helpers/acoes_registro.js";
 
@@ -270,6 +271,9 @@ function coletar(pendencias) {
     // Autores (módulo Editora): sem a seção, não vão no corpo e a API mantém os gravados
     const autores = coletarAutores(pendencias);
     if (autores) dados.autores = autores;
+    // Especialidades (módulo Editora): idem
+    const especialidades = coletarEspecialidades();
+    if (especialidades) dados.especialidades = especialidades;
     dados.estrutura = coletarEstrutura(pendencias);
     extensoesProduto().forEach((e) => { if (typeof e.coletar === "function") Object.assign(dados, e.coletar(pendencias) || {}); });
     return dados;
@@ -388,6 +392,7 @@ export function iniciarFormulario(modo) {
         iniciarBeneficios({ lista: produto ? produto.beneficios : [], empresas: (produto || novo).empresas || [], modo, alterou: marcarAlterado });
         iniciarFornecedores({ lista: produto ? produto.fornecedores : [], modo, alterou: marcarAlterado, casasValor: regras.casas_unit });
         iniciarAutores({ lista: produto ? produto.autores || [] : [], editora: !!(produto || novo).editora, modo, alterou: marcarAlterado });
+        iniciarEspecialidades({ lista: produto ? produto.especialidades || [] : [], editora: !!(produto || novo).editora, modo, alterou: marcarAlterado });
         iniciarEstrutura({
             lista: produto ? produto.estrutura || [] : [], modo, produto: produto ? produto.codigo : 0, descricao: produto ? produto.descricao : "",
             alterou: marcarAlterado, casasQuantidade: regras.casas_qtde, casasUnitario: regras.casas_unit, ocultos: produto ? !!produto.custos_ocultos : $("#form-cadastro").data("ver-custos") === 0,

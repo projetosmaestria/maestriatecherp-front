@@ -2,6 +2,7 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { buscarFornecedor, nomeFornecedor } from "../../../helpers/buscas/fornecedor.js";
 import { escapar, moeda, dataBr, base, janela, consultar, falhou, tabela, listaPaginada, abrirTelaFiltrada, condicaoEm } from "../../../helpers/acoes_registro.js";
+import { abrirVinculoColaboradorMercos, marcarItemMercos } from "../../../helpers/mercos_vinculo.js";
 
 /*
  * Menu "Mais ações" do colaborador (linha da listagem e prévia), com as ações do menu de contexto da consulta de
@@ -35,6 +36,7 @@ const GRUPOS = [
         ["aprovacao", "fa-user-check", "Vendedores com pedido aguardando aprovação", "aprovacao"],
         ["fornecedores", "fa-truck-loading", "Lista de fornecedores", "fornecedores"],
         ["copiar", "fa-copy", "Copiar para o cadastro de fornecedores", "copiar"],
+        ["mercos", "fa-handshake", "Mercos", ""],
     ]],
     ["Ver deste colaborador", [
         ["pedidos", "fa-file-invoice", "Pedidos de venda", ""],
@@ -52,7 +54,8 @@ export function itensMenu(c) {
     const usuarioAtual = String($tela.data("usuario-atual") || "");
     const mostrarAcessarComo = podeAcessarComo && (restrito || String(c.codigo) !== usuarioAtual);
 
-    return GRUPOS.map(([titulo, itens], g) => {
+    // "Mercos" só aparece com a integração ligada (helpers/mercos_vinculo.js)
+    return marcarItemMercos(GRUPOS.map(([titulo, itens], g) => {
         const lista = titulo === "Acesso" && mostrarAcessarComo
             ? [["acessar-como", "fa-user-secret", "Acessar como este colaborador", ""], ...itens]
             : itens;
@@ -61,7 +64,7 @@ export function itensMenu(c) {
             const atributos = msg ? `data-sem-permissao="${escapar(msg)}"` : `data-acao-colaborador="${acao}" data-codigo="${escapar(c.codigo)}"`;
             return `<a class="dropdown-item" href="#" ${atributos}><i class="fas ${icone} fa-fw mr-2 text-muted"></i>${texto}</a>`;
         }).join("")}`;
-    }).join("");
+    }).join(""));
 }
 
 const nome = (c) => `${escapar(c.codigo)} · ${escapar(c.nome || "")}${c.apelido ? ` (${escapar(c.apelido)})` : ""}`;
@@ -415,6 +418,7 @@ export function ligarAcoesColaborador({ aoAlterar } = {}) {
             case "transacoes": transacoes(c); break;
             case "fornecedores": fornecedores(c); break;
             case "copiar": copiarFornecedor(c); break;
+            case "mercos": abrirVinculoColaboradorMercos(c.codigo, c.apelido || c.nome || ""); break;
             case "conta-corrente": contaCorrente(c); break;
             case "historicos": historicos(c); break;
             case "pedidos": case "notas": atalho(c, acao); break;

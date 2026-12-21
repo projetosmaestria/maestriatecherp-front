@@ -3,6 +3,7 @@ import { api_get } from "../../../helpers/api/get.js";
 import { escapar, moeda, dataBr, base, janela } from "../../../helpers/acoes_registro.js";
 import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { configBuscaPlanoFinanceiro, textoPlanoFinanceiro } from "../../../helpers/buscas/financeiro.js";
+import { buscarFornecedor, nomeFornecedor } from "../../../helpers/buscas/fornecedor.js";
 
 /*
  * Faturar o pedido de venda (etapa 1 do faturamento de saída, 05/12/2026; API GET/POST /pedidos_venda/:id/faturar,
@@ -17,6 +18,13 @@ import { configBuscaPlanoFinanceiro, textoPlanoFinanceiro } from "../../../helpe
  * pedidos do mesmo cliente numa nota (?pedidos= na prévia e `pedidos` no POST): itens agrupados por pedido, o que impede
  * juntar (cliente, empresa, transação), os vendedores de todos e, com formas de pagamento diferentes, a escolha da forma
  * da nota (as parcelas são refeitas por ela). Também usada pelo "Finalizar e faturar" do formulário do pedido.
+ * Previsão de viagem (chamado 51693, etapa 2): com previsão no pedido, um quadro mostra as viagens previstas e já
+ * faturadas por tipo de veículo e o tipo do veículo da placa do pedido; a API responde 409 `confirmar` (acima das viagens
+ * com a 031.11, FOB sem frete), que a janela pergunta e reenvia com `confirmacoes`, ou 409 `previsao_viagem` (sem a 031.11).
+ * Etapa 3 (19/12/2026): com o parâmetro da empresa "Plano financeiro da conta a pagar do frete", o quadro "Conta a pagar
+ * do frete" mostra o título que a nota vai gerar (fornecedor, valor da viagem do tipo e vencimento) ou por que não gera;
+ * com a 1054.01 dá para trocar esses dados ou não gerar (vai em `frete_pagar` no POST); sem ela, o quadro fica só leitura
+ * e o clique mostra "Acesso Negado".
  */
 
 const num = (v) => Number(v) || 0;
@@ -63,6 +71,11 @@ async function carregar($m, estado, transacao, aoConcluir) {
     const d = r.dados;
     estado.dados = d;
     estado.plano = d.transacao && d.transacao.plano ? { codigo: d.transacao.plano.codigo, nome: d.transacao.plano.descricao } : estado.plano;
+    // Conta a pagar do frete: o que o usuário escolheu continua ao trocar a transação
+    if (d.frete_pagar && !estado.frete) {
+        const f = d.frete_pagar;
+        estado.frete = { gerar: !!f.gerar, fornecedor: f.fornecedor ? { ...f.fornecedor } : null, valor: num(f.valor), vencimento: f.vencimento || "" };
+    }
     const listaSetores = d.itens.some((i) => i.movimenta_estoque) ? await setores(d.pedido.filial) : [];
     desenhar($m, estado, listaSetores);
     ligar($m, estado, aoConcluir);
@@ -121,6 +134,84 @@ function previaForma($m, d) {
         return x.toLocaleDateString("pt-BR");
     });
     $m.find("#fp_parcelas_forma").html(`<div class="small text-muted">${f.parcelas} parcela(s): ${venc.map(escapar).join(", ")}.</div>`);
+}
+
+const MODALIDADE_TEXTO = { CIF: "CIF (frete junto com o produto)", FOB: "FOB (frete separado)", OUTRO: "Outro (CT-e)" };
+
+/** Quadro da previsão de viagem: viagens previstas × faturadas por tipo e o que acontece com esta nota. */
+function quadroPrevisao(d, estado) {
+    const lista = Array.isArray(d.previsao_viagem) ? d.previsao_viagem : [];
+    if (!lista.length) return "";
+    const podeAcima = !!(d.permissoes && d.permissoes.faturar_acima_previsao);
+    const blocos = lista.map((s) => {
+        const v = s.veiculo;
+        const linhas = s.viagens.map((x) => `<tr class="${v && v.tipo === x.tipo ? "font-weight-bold" : ""}"><td>${escapar(x.descricao)}</td><td class="text-right grid-numero">${qtdBr(x.previstas)}</td><td class="text-right grid-numero">${qtdBr(x.faturadas)}</td></tr>`).join("")
+            || '<tr><td colspan="3" class="text-muted">Nenhuma viagem prevista.</td></tr>';
+        const avisos = [];
+        if (s.sem_tipo) {
+            avisos.push(v && v.placa
+                ? `O veículo ${escapar(v.placa)} do pedido não tem tipo de veículo no cadastro: as viagens não são conferidas nesta nota.`
+                : "O pedido não tem a placa do veículo: as viagens não são conferidas nesta nota. Informe o veículo no pedido para conferir.");
+        } else if (s.acima) {
+            avisos.push(`Esta nota passa das viagens previstas para ${escapar(v.tipo_descricao || "o tipo do veículo")} (placa ${escapar(v.placa)}).
+                ${podeAcima ? "Você pode faturar mesmo assim: será pedida a confirmação e ela fica no histórico do pedido." : "Sem a permissão de faturar acima do previsto, a nota não será gravada."}`);
+        } else if (v) {
+            avisos.push(`Veículo ${escapar(v.placa)} (${escapar(v.tipo_descricao)}): ${qtdBr(s.faturadas)} de ${qtdBr(s.previstas)} viagem(ns) já faturada(s).`);
+        }
+        if (s.modalidade === "FOB" && !(num(s.valor_frete) > 0)) avisos.push("Frete FOB com o valor zerado no pedido: será pedida a confirmação.");
+        if (s.modalidade === "OUTRO") avisos.push("Frete do tipo Outro: depois de faturar, verifique o faturamento do CT-e.");
+        const classe = s.acima && !podeAcima ? "alert-danger" : (s.acima || s.sem_tipo ? "alert-warning" : "alert-info");
+        return `<div class="mb-3" data-previsao-pedido="${escapar(s.pedido)}">
+            <div class="small mb-1">${estado.varios ? `<b>Pedido ${escapar(s.pedido)}</b> · ` : ""}Frete ${escapar(MODALIDADE_TEXTO[s.modalidade] || s.modalidade)} · ${qtdBr(s.km)} km${s.modalidade === "FOB" ? ` · frete do pedido ${moeda(s.valor_frete)}` : ""}</div>
+            <div class="table-responsive"><table class="table table-sm grid-padrao mb-1"><thead><tr><th>Tipo de veículo</th><th class="text-right">Previstas</th><th class="text-right">Faturadas</th></tr></thead><tbody>${linhas}</tbody></table></div>
+            ${avisos.map((a) => `<div class="alert ${classe} py-2 mb-1 small">${a}</div>`).join("")}
+        </div>`;
+    }).join("");
+    return `<h6 class="mt-2"><i class="fas fa-truck mr-1"></i>Previsão de viagem</h6>${blocos}`;
+}
+
+const ORIGEM_FORNECEDOR = { proprietario: "proprietário do veículo", transportadora_veiculo: "transportadora do veículo", transportadora_pedido: "transportadora do pedido" };
+const PERMISSAO_FRETE = { codigo: "1054.01", nome: "Alterar a conta a pagar do frete no faturamento",
+    caminho: "Cadastros &gt; Colaboradores &gt; Busque o Vendedor &gt; Coluna de Ações &gt; Permissões de Acesso &gt; Aba Venda e Faturamento &gt; Faturamento &gt; 1054 - Conta a pagar do frete" };
+const valorBr = (v) => num(v).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** Quadro "Conta a pagar do frete": o título que a nota vai gerar; editável só com a 1054.01. */
+function quadroFretePagar(d, estado) {
+    const f = d.frete_pagar;
+    if (!f || !estado.frete) return "";
+    const e = estado.frete;
+    const pode = !!(d.permissoes && d.permissoes.alterar_frete_pagar);
+    const so = pode ? "" : 'readonly data-sem-permissao-frete="1"';
+    const origem = f.fornecedor && e.fornecedor && e.fornecedor.codigo === f.fornecedor.codigo && ORIGEM_FORNECEDOR[f.origem] ? ` (${ORIGEM_FORNECEDOR[f.origem]})` : "";
+    const motivo = !e.gerar && f.motivo && !pode ? f.motivo : (!e.gerar && f.motivo ? `${f.motivo} Você pode informar os dados e marcar "Gerar" para lançar mesmo assim.` : "");
+    return `<div id="fp_frete_pagar" class="mb-3">
+        <h6 class="mt-2"><i class="fas fa-file-invoice-dollar mr-1"></i>Conta a pagar do frete</h6>
+        <div class="custom-control custom-checkbox mb-2">
+            <input type="checkbox" class="custom-control-input" id="fp_frete_gerar" ${e.gerar ? "checked" : ""} ${pode ? "" : 'data-sem-permissao-frete="1"'}>
+            <label class="custom-control-label" for="fp_frete_gerar">Gerar a conta a pagar do frete desta nota</label>
+        </div>
+        <div class="form-row" id="fp_frete_campos" ${e.gerar ? "" : 'style="opacity:.6"'}>
+            <div class="form-group col-md-6">
+                <label for="fp_frete_fornecedor">Fornecedor${escapar(origem)}</label>
+                <div class="input-group">
+                    <input type="text" class="form-control" id="fp_frete_fornecedor" readonly value="${escapar(e.fornecedor ? `${e.fornecedor.codigo} - ${e.fornecedor.nome}` : "")}" placeholder="Sem fornecedor" ${pode ? "" : 'data-sem-permissao-frete="1"'}>
+                    <div class="input-group-append"><button type="button" class="btn btn-outline-secondary" id="fp_frete_fornecedor_buscar" ${pode ? "" : 'data-sem-permissao-frete="1"'}><i class="fas fa-search"></i><span class="sr-only">Buscar fornecedor</span></button></div>
+                </div>
+            </div>
+            <div class="form-group col-6 col-md-3">
+                <label for="fp_frete_valor">Valor (R$)</label>
+                <input type="text" inputmode="decimal" class="form-control text-right" id="fp_frete_valor" value="${e.valor ? valorBr(e.valor) : ""}" ${so}>
+            </div>
+            <div class="form-group col-6 col-md-3">
+                <label for="fp_frete_vencimento">Vencimento</label>
+                <input type="date" class="form-control" id="fp_frete_vencimento" value="${escapar(e.vencimento)}" ${so}>
+            </div>
+        </div>
+        <div class="ajuda">Plano financeiro ${escapar(f.plano ? `${f.plano.codigo} - ${f.plano.descricao || ""}` : "")} (parâmetro da empresa) · centro de custo do pedido · vencimento na emissão + ${escapar(f.dias)} dia(s).
+            Histórico: ${escapar(f.historico || "")}.${f.tipo && f.valor ? ` Valor da viagem de ${escapar(f.tipo.descricao)} na previsão: ${moeda(f.valor)}.` : ""}
+            ${pode ? "" : " Para trocar estes dados é preciso a permissão de alterar a conta a pagar do frete."}</div>
+        ${motivo ? `<div class="alert alert-warning py-2 mt-2 mb-0 small">${escapar(motivo)}</div>` : ""}
+    </div>`;
 }
 
 function desenhar($m, estado, listaSetores) {
@@ -194,6 +285,8 @@ function desenhar($m, estado, listaSetores) {
                 <input type="checkbox" class="custom-control-input" id="fp_atualizar_situacao" checked>
                 <label class="custom-control-label" for="fp_atualizar_situacao">Atualizar a situação do pedido (faturado em parte ou faturado)</label>
             </div>` : ""}
+            ${quadroPrevisao(d, estado)}
+            ${quadroFretePagar(d, estado)}
             <h6 class="mt-2">Itens a faturar</h6>
             ${linhas ? `<div class="table-responsive"><table class="table table-sm grid-padrao mb-1">
                 <thead><tr><th>Item</th><th class="text-right d-none d-md-table-cell">Pedido</th><th class="text-right d-none d-md-table-cell">Faturado</th><th class="text-right">Falta</th><th class="text-right">Faturar agora</th></tr></thead>
@@ -251,6 +344,26 @@ function ligar($m, estado, aoConcluir) {
         aoSelecionar: (r) => { estado.plano = { codigo: r.codigo, nome: r.nome ?? r.titulo }; $m.find("#fp_plano").val(textoPlanoFinanceiro(estado.plano)); },
     }));
     $m.on("click.faturar", "#fp_faturar", () => enviar($m, estado, aoConcluir, false));
+    // Conta a pagar do frete: sem a 1054.01, qualquer clique no quadro mostra "Acesso Negado"
+    $m.on("click.faturar", "[data-sem-permissao-frete]", (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        acessoNegado({ erros: ["Sem permissão para alterar a conta a pagar do frete no faturamento."], permissao: PERMISSAO_FRETE }, "Para trocar a conta a pagar do frete");
+    });
+    $m.on("change.faturar", "#fp_frete_gerar", function () {
+        if (!estado.frete) return;
+        estado.frete.gerar = $(this).is(":checked");
+        $m.find("#fp_frete_campos").css("opacity", estado.frete.gerar ? "" : ".6");
+    });
+    $m.on("change.faturar", "#fp_frete_valor", function () { if (estado.frete && !$(this).is("[readonly]")) estado.frete.valor = lerQtd(this.value); });
+    $m.on("change.faturar", "#fp_frete_vencimento", function () { if (estado.frete && !$(this).is("[readonly]")) estado.frete.vencimento = this.value; });
+    $m.on("click.faturar", "#fp_frete_fornecedor_buscar:not([data-sem-permissao-frete])", () => buscarFornecedor({
+        titulo: "Fornecedor da conta a pagar do frete",
+        aoSelecionar: (r) => {
+            estado.frete.fornecedor = { codigo: num(r.codigo), nome: nomeFornecedor(r) };
+            $m.find("#fp_frete_fornecedor").val(`${estado.frete.fornecedor.codigo} - ${estado.frete.fornecedor.nome}`);
+        },
+    }));
 }
 
 /** Lê a janela; devolve { corpo, pendencias }. */
@@ -277,6 +390,14 @@ function montarCorpo($m, estado) {
         if (d.formas_diferentes && !$forma.val()) pendencias.push({ campo: "#fp_forma", texto: "Os pedidos têm formas de pagamento diferentes: escolha a forma de pagamento da nota." });
         if ($forma.val() && !$m.find("#fp_tipo").val()) pendencias.push({ campo: "#fp_tipo", texto: "Escolha o tipo de recebimento das parcelas." });
     }
+    const fp = d.frete_pagar;
+    const ef = estado.frete;
+    const podeFrete = !!(d.permissoes && d.permissoes.alterar_frete_pagar);
+    if (fp && ef && podeFrete && ef.gerar) {
+        if (!ef.fornecedor) pendencias.push({ campo: "#fp_frete_fornecedor_buscar", texto: "Conta a pagar do frete: escolha o fornecedor." });
+        if (!(num(ef.valor) > 0)) pendencias.push({ campo: "#fp_frete_valor", texto: "Conta a pagar do frete: informe o valor." });
+        if (!ef.vencimento) pendencias.push({ campo: "#fp_frete_vencimento", texto: "Conta a pagar do frete: informe o vencimento." });
+    }
     if (!pendencias.length && !itens.some((i) => i.quantidade > 0)) pendencias.push({ campo: $m.find(".fp-qtd").first(), texto: "Informe a quantidade de pelo menos um item." });
     const corpo = {
         transacao: Number($m.find("#fp_transacao").val()) || 0,
@@ -289,6 +410,12 @@ function montarCorpo($m, estado) {
     if (estado.plano) corpo.plano = estado.plano.codigo;
     const $sit = $m.find("#fp_atualizar_situacao");
     if ($sit.length) corpo.atualizar_situacao = $sit.is(":checked");
+    // Só vai o que mudou em relação à proposta (e só quem tem a 1054.01 consegue mudar)
+    if (fp && ef && podeFrete) {
+        const igual = ef.gerar === !!fp.gerar && (!ef.gerar || (num(ef.fornecedor && ef.fornecedor.codigo) === num(fp.fornecedor && fp.fornecedor.codigo)
+            && Math.abs(num(ef.valor) - num(fp.valor)) < 0.005 && ef.vencimento === fp.vencimento));
+        if (!igual) corpo.frete_pagar = ef.gerar ? { gerar: true, fornecedor: num(ef.fornecedor && ef.fornecedor.codigo), valor: num(ef.valor), vencimento: ef.vencimento } : { gerar: false };
+    }
     if (estado.varios) {
         corpo.pedidos = estado.codigos.map(Number);
         if ($forma.val()) {
@@ -308,6 +435,7 @@ async function enviar($m, estado, aoConcluir, liberarCredito) {
         return;
     }
     if (liberarCredito) corpo.liberar_credito = true;
+    if (estado.confirmacoes && estado.confirmacoes.size) corpo.confirmacoes = [...estado.confirmacoes];
     estado.enviando = true;
     const $b = $m.find("#fp_faturar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Faturando…');
     const r = await api_requisicao("POST", `/pedidos_venda/${estado.codigo}/faturar`, corpo);
@@ -322,11 +450,45 @@ async function enviar($m, estado, aoConcluir, liberarCredito) {
     }
     const dados = r.dados || {};
     if (r.status === 409 && dados.codigo === "credito") return bloqueioCredito($m, estado, aoConcluir, dados);
+    if (r.status === 409 && dados.codigo === "confirmar") return confirmar($m, estado, aoConcluir, dados, liberarCredito);
+    if (r.status === 409 && dados.codigo === "previsao_viagem") return acessoNegado(dados, "Para faturar acima das viagens previstas");
+    if (r.status === 403 && dados.permissao) return acessoNegado(dados, "Para trocar a conta a pagar do frete");
     const erros = Array.isArray(dados.erros) ? dados.erros : [];
     if ((r.status === 422 || r.status === 409) && erros.length) {
         return Swal.fire({ icon: "warning", title: r.status === 409 ? "Não foi possível faturar" : "Corrija antes de faturar", html: `<ul class="text-left mb-0">${erros.map((e) => `<li>${escapar(e)}</li>`).join("")}</ul>` });
     }
     return avisarErroApi(r, estado.varios ? "Não foi possível faturar os pedidos" : "Não foi possível faturar o pedido");
+}
+
+/** Confirmações pedidas pela API (viagens acima do previsto com a 031.11, FOB sem frete): pergunta e reenvia. */
+async function confirmar($m, estado, aoConcluir, dados, liberarCredito) {
+    const lista = Array.isArray(dados.confirmacoes) ? dados.confirmacoes : [];
+    const resposta = await Swal.fire({
+        icon: "question",
+        title: lista.length === 1 ? escapar(lista[0].titulo || "Confirme o faturamento") : "Confirme o faturamento",
+        html: lista.length === 1 ? `<p class="text-left mb-0">${escapar(lista[0].mensagem)}</p>` : `<ul class="text-left mb-0">${lista.map((x) => `<li>${escapar(x.mensagem)}</li>`).join("")}</ul>`,
+        showCancelButton: true,
+        confirmButtonText: "Faturar mesmo assim",
+        cancelButtonText: "Voltar",
+        confirmButtonColor: "#d97706",
+        focusCancel: true,
+    });
+    if (!resposta.isConfirmed) return;
+    estado.confirmacoes = new Set([...(estado.confirmacoes || []), ...lista.map((x) => x.chave)]);
+    return enviar($m, estado, aoConcluir, liberarCredito);
+}
+
+/** Sem a permissão (viagens acima do previsto, conta a pagar do frete): "Acesso Negado" com o caminho para liberar. */
+function acessoNegado(dados, para) {
+    const erros = Array.isArray(dados.erros) && dados.erros.length ? dados.erros : [dados.message];
+    const p = dados.permissao || {};
+    return Swal.fire({
+        icon: "warning",
+        title: "Acesso Negado",
+        html: `<ul class="text-left mb-0">${erros.map((e) => `<li>${escapar(e)}</li>`).join("")}</ul>
+            ${p.caminho ? `<p class="small text-left mt-3 mb-0"><b>${escapar(para)}, peça a um supervisor a permissão no caminho:</b><br>${p.caminho} &gt; Marcar ${escapar(p.nome || "")} (${escapar(p.codigo || "")})</p>` : ""}`,
+        confirmButtonText: "Entendi",
+    });
 }
 
 /** Venda bloqueada para o cliente: mostra os motivos; quem pode liberar (017.21 ou supervisor) libera e fatura. */
@@ -354,12 +516,16 @@ async function concluido(d) {
     const avisos = Array.isArray(d.avisos) ? d.avisos : [];
     const fiscal = d.serie && d.serie.modelo && d.serie.modelo !== "00";
     const varios = Array.isArray(d.pedidos) && d.pedidos.length > 1;
+    // Antecipação do pedido ainda sem a nota de débito (Reforma Tributária): a API avisa e a tela leva às notas de débito
+    const antecipacaoSemNota = avisos.some((a) => /sem a nota de débito/i.test(String(a)));
     const titulo = varios ? `${d.pedidos.length} pedidos faturados` : "Pedido faturado";
     const html = `
         <p class="mb-2">Nota <b>${escapar(d.serie ? d.serie.nome : "")}-${escapar(d.numero)}</b> gravada, total <b>${moeda(d.total)}</b>.</p>
         ${varios ? `<p class="small text-left mb-2">Pedidos: ${d.pedidos.map((x) => `${escapar(x.pedido)} (${x.situacao === "FI" ? "faturado" : x.situacao === "FP" ? "faturado em parte" : escapar(x.situacao)})`).join(", ")}.</p>` : ""}
+        ${d.frete_pagar ? `<p class="small text-left mb-2">Conta a pagar do frete: título ${escapar(d.frete_pagar.titulo)}, ${moeda(d.frete_pagar.valor)}, vencimento ${dataBr(d.frete_pagar.vencimento)}.</p>` : ""}
         ${titulos.length ? `<p class="small text-left mb-2">${titulos.length} título(s) a receber: ${titulos.map((t) => `${escapar(t.documento)} ${moeda(t.valor)}${t.responsavel ? " (responsável)" : ""}`).join("; ")}.</p>` : ""}
-        ${avisos.length ? `<div class="text-left small"><b>Confira:</b><ul class="mb-0">${avisos.map((a) => `<li>${escapar(a)}</li>`).join("")}</ul></div>` : ""}`;
+        ${avisos.length ? `<div class="text-left small"><b>Confira:</b><ul class="mb-0">${avisos.map((a) => `<li>${escapar(a)}</li>`).join("")}</ul></div>` : ""}
+        ${antecipacaoSemNota ? `<p class="small text-left mt-2 mb-0"><a href="${base()}/sales/nota_debito_antecipacao" target="_blank" rel="noopener"><i class="fas fa-file-invoice-dollar mr-1"></i>Abrir as notas de débito de antecipações</a></p>` : ""}`;
     if (fiscal && d.transmitir_automatico) {
         await Swal.fire({ icon: "success", title: titulo, html, confirmButtonText: "Transmitir" });
         return await transmitir(nota);
