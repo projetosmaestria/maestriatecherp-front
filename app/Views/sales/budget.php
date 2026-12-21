@@ -908,6 +908,27 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                                 </div>
                             </div>
 
+                            <?php
+                            // Previsão de viagem (chamado 51693): só no orçamento, com o parâmetro "Previsão de viagens" ligado ou
+                            // com previsão gravada; sem a 017.80 o card fica só para consulta (general/sales/previsao_viagem.js)
+                            $previsaoViagem = $previsaoViagem ?? null;
+                            if (!$ehOs && !$ehContrato && $previsaoViagem && ($previsaoViagem['ativa'] || !empty($previsaoViagem['gravada']))): ?>
+                            <div class="card" id="card_previsao_viagem"
+                                 data-previsao="<?= esc(json_encode($previsaoViagem['gravada'] ?? null), 'attr') ?>"
+                                 data-ver="<?= $ver ? 1 : 0 ?>" data-com-cte="<?= !empty($previsaoViagem['com_cte']) ? 1 : 0 ?>"
+                                 data-permitido="<?= has_permission('017.80') ? 1 : 0 ?>"
+                                 data-aviso-previsao="<?= esc(aviso_permissao('017.80'), 'attr') ?>">
+                                <div class="card-header">
+                                    <a data-toggle="collapse" href="#collapsePrevisaoViagem" role="button" aria-expanded="<?= !empty($previsaoViagem['gravada']) ? 'true' : 'false' ?>" aria-controls="collapsePrevisaoViagem" class="card-header-link">
+                                        Previsão de viagem <span class="text-muted small font-weight-normal">(frete por tipo de veículo)</span> <i class="fas fa-angle-down"></i>
+                                    </a>
+                                </div>
+                                <div id="collapsePrevisaoViagem" class="collapse<?= !empty($previsaoViagem['gravada']) ? ' show' : '' ?>">
+                                    <div class="card-body"></div>
+                                </div>
+                            </div>
+                            <?php endif ?>
+
                             <div class="card">
                                 <div class="card-header">
                                     <a data-toggle="collapse" href="#collapseTotais" role="button" aria-expanded="false" aria-controls="collapseTotais">

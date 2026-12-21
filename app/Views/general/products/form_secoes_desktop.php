@@ -7,6 +7,8 @@
  *   Códigos extras                   (009.03)
  *   Comissão de montagem             (009.03; só as empresas liberadas ao usuário)
  *   Classificação do produto         (009.41 Classificação de Produtos; árvore em Vendas > Classificação de produtos)
+ *   Capacidade por tipo de veículo   (009.03; base da previsão de viagem do orçamento; só aparece com a tabela do
+ *                                    desktop e o parâmetro "Previsão de viagens"; JS em form/cargas.js)
  * Sem a permissão os campos e botões continuam visíveis e o clique mostra o aviso (data-aviso-* do card); a API
  * confere de novo.
  */
@@ -81,6 +83,24 @@ $cabecalho = function (string $id, string $titulo, string $resumo, string $badge
                 <div class="d-flex flex-wrap" style="gap:.5rem">
                     <button type="button" class="btn btn-sm btn-outline-primary" id="btn_escolher_classificacao"><i class="fas fa-sitemap mr-1"></i> Escolher classificação</button>
                     <button type="button" class="btn btn-sm btn-outline-secondary d-none" id="btn_remover_classificacao"><i class="fas fa-times mr-1"></i> Tirar a classificação</button>
+                </div>
+            <?php endif ?>
+        </div>
+    </div>
+</div>
+
+<div class="card d-none" id="produto_cargas" <?= bloqueio_permissao('009.03', 'data-aviso-cargas') ?>>
+    <?= $cabecalho('secao_cargas', 'Capacidade por tipo de veículo', 'quantas unidades cabem numa viagem de cada veículo', 'cargas_produto_qtd') ?>
+    <div id="secao_cargas" class="collapse">
+        <div class="card-body">
+            <?php if ($novo): ?>
+                <?= $aviso_novo ?>
+            <?php else: ?>
+                <p class="ajuda mt-0 mb-2"><i class="fas fa-bolt mr-1"></i> Grava na hora com "Gravar capacidade". Exige a permissão Alterar (009.03). Informe quantas unidades do produto cabem numa viagem de cada tipo de veículo (ex.: Carreta 140, Truck 76): a previsão de viagem do orçamento usa esses números para sugerir os veículos e a quantidade de viagens. Só os tipos de veículo ativos podem ser incluídos.</p>
+                <div id="lista_cargas_produto" class="mb-2"><p class="text-muted mb-0">Carregando...</p></div>
+                <div class="d-flex flex-wrap" style="gap:.5rem">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="btn_incluir_carga"><i class="fas fa-plus mr-1"></i> Incluir tipo de veículo</button>
+                    <button type="button" class="btn btn-sm btn-outline-primary" id="btn_gravar_cargas"><i class="fas fa-save mr-1"></i> Gravar capacidade</button>
                 </div>
             <?php endif ?>
         </div>

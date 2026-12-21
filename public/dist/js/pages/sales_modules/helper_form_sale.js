@@ -820,7 +820,9 @@ function TotalGeral(){
         valor('#total_servico') - valor('#desconto_servico') +
         valor('#valor_frete') +
         valor('#valor_seguro') +
-        valor('#outras_despesas')
+        valor('#outras_despesas') +
+        // Previsão de viagem CIF: o frete entra no unitário dos produtos ao gravar (general/sales/previsao_viagem.js)
+        (window.previsaoViagem ? window.previsaoViagem.freteCif() : 0)
     let total
     if (!calculoAtivo()) {
         // Telas sem o cálculo da API (ex.: nota de entrada): IPI digitado + itens + despesas, como antes

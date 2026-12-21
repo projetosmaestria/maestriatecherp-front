@@ -1126,6 +1126,11 @@ if (!function_exists('permissoes_grupos')) {
                     '23' => ['referenciar pedidos de outras empresas', 'Selecionar Pedidos de Outras Filiais (Referenciar Pedidos)'],
                 ],
             ],
+            // Conta a pagar do frete gerada ao faturar o pedido com previsão de viagem (chamado 51693)
+            '1054' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; 1054 - Conta a pagar do frete',
+                'funcoes' => ['01' => ['alterar a conta a pagar do frete no faturamento', 'Alterar a conta a pagar do frete no faturamento']],
+            ],
             '032' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; 032 - Entradas',
                 'funcoes' => ['01' => ['lançar notas de entrada e incluir ou remover as fotos delas', 'Acessar']],
@@ -1325,6 +1330,8 @@ if (!function_exists('permissoes_grupos')) {
                     '14' => ['vender abaixo do preço mínimo (ou liberar o desconto como supervisor)', 'Preço abaixo do mínimo'],
                     '36' => ['usar outra tabela de preços no item do orçamento', 'Alterar Tabela de Preços'],
                     '61' => ['alterar o valor unitário do produto no orçamento', 'Alterar Valor Unitário do Produto'],
+                    // Frete do orçamento por tipo de veículo (card "Previsão de viagem")
+                    '80' => ['lançar a previsão de viagem do orçamento', 'Previsão de Viagem'],
                     '11' => ['aprovar orçamentos e ordens de serviço (transformar em pedido)', 'Finalizar'],
                     '21' => ['liberar a venda para cliente bloqueado (crédito, atraso ou bloqueio manual)', 'Liberar venda'],
                     '53' => ['alterar o status de orçamentos, ordens de serviço e pedidos', 'Alterar status do orçamento'],
