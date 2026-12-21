@@ -11,6 +11,8 @@ import { buscarFornecedor, textoFornecedor } from "../../helpers/buscas/forneced
  * /integracao/plug4market/canais (gravados na hora). A senha nunca volta da API: em branco, mantém a atual.
  * Fila de envio (etapa 3): GET .../fila; "Enviar agora" e "Reenviar" (433.74), "Excluir" (433.76); "Sincronizar agora"
  * (POST .../sincronizar, 433.74; os pedidos só com a 433.75) faz a rodada da rotina: pedidos antes do estoque.
+ * Etapa 6c: "Buscar canais dos anúncios" (POST .../empresa/:id/canais/buscar, 1014.03/315.03/433.74): canais em que cada SKU
+ * já está à venda na loja, gravados nos anúncios da empresa (acima de 20 anúncios, em segundo plano com aviso no sino).
  */
 
 let empresa = null;
@@ -52,7 +54,7 @@ function estado(c) {
 function avisoTrava() {
     const web = $("input[name=xm_processado]:checked").val() === "WEB";
     $("#xm_aviso_trava").toggleClass("alert-info", !web).toggleClass("alert-warning", web).html(web
-        ? '<i class="fas fa-exclamation-triangle mr-1"></i><b>A integração desta empresa passa a ser feita pelo SAX Web.</b> O SAX desktop deixa de processar esta empresa — nunca os dois ao mesmo tempo, para o mesmo pedido não entrar duas vezes nem o estoque ser enviado em dobro. Pelo SAX Web: a importação dos pedidos dos canais, o envio do estoque e do preço e o retorno dos pedidos aos canais (confirmação, nota com a etiqueta, rastreio e entrega). Continuam no SAX desktop o catálogo (cadastro dos produtos, anúncios e fotos) e o fulfillment (Estoca).'
+        ? '<i class="fas fa-exclamation-triangle mr-1"></i><b>A integração desta empresa passa a ser feita pelo SAX Web.</b> O SAX desktop deixa de processar esta empresa — nunca os dois ao mesmo tempo, para o mesmo pedido não entrar duas vezes nem o estoque ser enviado em dobro. Pelo SAX Web: a importação dos pedidos dos canais, o envio do catálogo (cadastro dos produtos, anúncios e fotos), do estoque e do preço e o retorno dos pedidos aos canais (confirmação, nota com a etiqueta, rastreio e entrega). Continua no SAX desktop o fulfillment (Estoca).'
         : '<i class="fas fa-info-circle mr-1"></i>O SAX desktop continua fazendo a integração desta empresa (pedidos, estoque, preço, situação, anúncios e fotos). O SAX Web só guarda a configuração e testa a conexão.');
 }
 
@@ -107,6 +109,45 @@ function desenharCanais(usados) {
         <td class="text-right text-nowrap"><button type="button" class="btn btn-sm btn-light border btn-canal-editar" title="Alterar" aria-label="Alterar"><i class="fas fa-pen"></i></button>
             <button type="button" class="btn btn-sm btn-light border btn-canal-excluir" title="Excluir" aria-label="Excluir"><i class="fas fa-trash"></i></button></td></tr>`).join("")
         : '<tr><td colspan="6" class="text-muted">Nenhum canal cadastrado.</td></tr>');
+    montarBuscaCanais();
+}
+
+/** Canal e tabela do "Buscar canais dos anúncios" (etapa 6c), mantendo o que já estava escolhido. */
+function montarBuscaCanais() {
+    const canal = $("#xm_busca_canal").val() || "";
+    $("#xm_busca_canal").html('<option value="">Todos os canais</option>' + canaisCadastro.filter((c) => c.ativo !== "N")
+        .map((c) => `<option value="${c.id}">${escapar(c.descricao)}${c.tipo_listagem && c.tipo_listagem !== "NENHUM" ? ` (${c.tipo_listagem === "CLASSICO" ? "Clássico" : "Premium"})` : ""}</option>`).join("")).val(canal);
+    if (!$("#xm_busca_canal").val()) $("#xm_busca_canal").val("");
+    const tabela = $("#xm_busca_tabela").val() || $("#xm_tabela_preco_produto_id").val() || "";
+    $("#xm_busca_tabela").html(opcao(opcoes.tabelas_preco, tabela, nomeCod, "Escolha…"));
+}
+
+async function buscarCanaisAnuncios() {
+    const tabela = Number($("#xm_busca_tabela").val()) || 0;
+    if (!tabela) {
+        await Swal.fire({ icon: "info", title: "Escolha a tabela de preços", text: "Os canais incluídos nos anúncios recebem a tabela de preços escolhida." });
+        $("#xm_busca_tabela").trigger("focus");
+        return;
+    }
+    const canal = canaisCadastro.find((c) => String(c.id) === String($("#xm_busca_canal").val()));
+    const ok = await Swal.fire({
+        icon: "question", title: "Buscar os canais dos anúncios?", showCancelButton: true, confirmButtonText: "Buscar", cancelButtonText: "Voltar",
+        html: `Os anúncios de produtos e padronizados da empresa ${escapar(empresa)} com SKU serão consultados na Xkey Marketplace e receberão ${canal ? `o canal <b>${escapar(canal.descricao)}</b>` : "os canais"} em que já estão à venda. Nenhum canal é tirado.`,
+    });
+    if (!ok.isConfirmed) return;
+    const $b = $("#btn_xm_buscar_canais").prop("disabled", true);
+    const r = await api_requisicao("POST", `/integracao/plug4market/empresa/${empresa}/canais/buscar`, { tabela_preco_id: tabela, canal_id: canal ? Number(canal.id) : null });
+    $b.prop("disabled", false);
+    if (!r.ok) return avisarErroApi(r, "Não foi possível buscar os canais");
+    const x = r.dados;
+    const lista = (titulo, itens, max = 10) => (itens && itens.length ? `<p class="text-left small mb-1 mt-2"><b>${titulo} (${itens.length})</b></p><ul class="text-left small mb-0">${itens.slice(0, max).map((i) => `<li>${escapar(i)}</li>`).join("")}${itens.length > max ? "<li>…</li>" : ""}</ul>` : "");
+    if (x.segundo_plano) return Swal.fire({ icon: "info", title: "Buscando os canais", text: x.message });
+    const resumo = !x.total ? escapar(x.message)
+        : `${x.consultados} anúncio(s) consultado(s). ${x.anuncios_alterados ? `${x.anuncios_alterados} anúncio(s) atualizado(s): ${x.canais_incluidos} canal(is) incluído(s) e ${x.anuncios_ml} anúncio(s) do Mercado Livre ligado(s).` : "Os anúncios e canais estão atualizados. Nenhuma alteração foi feita."}`;
+    Swal.fire({
+        icon: (x.erros || []).length || (x.avisos || []).length ? "warning" : "success", title: "Canais dos anúncios",
+        html: `${resumo}${lista("SKU não encontrado na Xkey Marketplace", x.nao_encontrados, 20)}${lista("Erros", x.erros)}${lista("Atenção", x.avisos)}`,
+    });
 }
 
 async function carregarCanais() {
@@ -391,7 +432,7 @@ async function carregarFila(doInicio) {
     if (!$("#xm_fila tr").length) $("#xm_fila").html('<tr><td colspan="5" class="text-muted">Nada na fila: o marketplace está em dia.</td></tr>');
     filaOffset += lista.length;
     const c = r.dados.contagem || {};
-    $("#xm_fila_resumo").text(`${Number(c.total || 0).toLocaleString("pt-BR")} na fila · ${c.com_erro || 0} com erro · ${c.esgotada || 0} aguardando você${c.catalogo ? ` · ${c.catalogo} do catálogo (pelo desktop)` : ""}`);
+    $("#xm_fila_resumo").text(`${Number(c.total || 0).toLocaleString("pt-BR")} na fila · ${c.com_erro || 0} com erro · ${c.esgotada || 0} aguardando você${c.catalogo ? ` · ${c.catalogo} só pelo SAX desktop` : ""}`);
     $("#btn_fila_mais").toggleClass("d-none", filaOffset >= Number(r.dados.total));
     atualizarBotoesFila();
 }
@@ -473,6 +514,7 @@ async function iniciar() {
             tr.replaceWith(linhaFaturamento({ canal_id: Number(tr.find(".f-canal").val()), empresa_id: Number($(this).val()), plano_financeiro_id: Number(tr.find(".f-plano").val()), faturar: tr.find(".f-faturar").val(), fulfillment: tr.find(".f-fulfillment").val() }));
         });
     $("#btn_xm_canal_novo").on("click", () => formularioCanal());
+    $("#btn_xm_buscar_canais").on("click", buscarCanaisAnuncios);
     $("#xm_canais").on("click", ".btn-canal-editar", function () { formularioCanal(canaisCadastro.find((c) => String(c.id) === String($(this).closest("tr").data("id")))); })
         .on("click", ".btn-canal-excluir", function () { excluirCanal(canaisCadastro.find((c) => String(c.id) === String($(this).closest("tr").data("id")))); });
     $("#xm_log_erros").on("change", () => carregarLog(true));

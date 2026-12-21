@@ -4,6 +4,7 @@ import { avisoPermissao } from "../../../helpers/permissao.js";
 import { abrirVinculoLojaIntegrada, marcarItemMenu } from "../../../helpers/lojaintegrada_vinculo.js";
 import { abrirVinculoSisEcommerce, marcarItemMenuSis } from "../../../helpers/sisecommerce_vinculo.js";
 import { abrirBalancasProduto, marcarItemBalanca } from "../../../helpers/balanca_vinculo.js";
+import { abrirAnunciosXkey, marcarItemMenu as marcarXkey } from "../../../helpers/xkeymarketplace_catalogo.js";
 import { abrirEstruturaProduto, abrirOndeUsado } from "./estrutura.js";
 import { abrirTrocaComponente } from "./troca_componente.js";
 import { executarAcaoEstoque, apagarItensEstoque } from "./acoes_estoque.js";
@@ -25,6 +26,8 @@ import { executarAcaoEstoque, apagarItensEstoque } from "./acoes_estoque.js";
  * SIS eCommerce: o mesmo vínculo para a SIS eCommerce (helpers/sisecommerce_vinculo.js), com a mesma regra de exibição.
  * Balanças: em quais balanças etiquetadoras o produto vai e a tabela do preço, por empresa (helpers/balanca_vinculo.js,
  * Produtos > Integrações > Balanças do desktop); o item só aparece com a integração com balanças ligada.
+ * Xkey Marketplace: anúncios do produto por empresa (SKU, canais, fotos) e "Enviar agora" (helpers/xkeymarketplace_catalogo.js);
+ * também só com a integração ligada em alguma empresa liberada.
  * Endereços do produto (1039.01): endereços do estoque com o principal destacado (ver enderecos() abaixo).
  * Atalhos a partir do estoque (comprado, vendido, montando), NCM, estatísticas, copiar descrição, distribuição por
  * unidade (009.26) e preços por cliente (009.22): utils/acoes_estoque.js.
@@ -71,6 +74,7 @@ const GRUPOS = [
         ["lojaintegrada", "fa-shopping-bag", "Loja Integrada"],
         ["sisecommerce", "fa-shopping-basket", "SIS eCommerce"],
         ["balancas", "fa-weight", "Balanças"],
+        ["xkeymarketplace", "fa-store", "Xkey Marketplace"],
         ["anexos", "fa-paperclip", "Anexar documentos"],
         ["destacar", "fa-star", "Destacar"],
     ]],
@@ -82,7 +86,7 @@ const ajustes = { rotulos: {}, acoes: {} };
 export function itensMenu(p) {
     lembrar(p);
     const grupos = GRUPOS.map(([nome, itens]) => [nome, itens.map(([acao, icone, texto]) => [acao, icone, ajustes.rotulos[acao] || (acao === "destacar" && p.destacar_grid === "S" ? "Remover destaque" : texto)])]);
-    const html = marcarItemBalanca(marcarItemMenuSis(marcarItemMenu(apagarItensEstoque(montarItens(grupos, { atributo: "acao-produto", codigo: p.codigo }), p))));
+    const html = marcarXkey(marcarItemBalanca(marcarItemMenuSis(marcarItemMenu(apagarItensEstoque(montarItens(grupos, { atributo: "acao-produto", codigo: p.codigo }), p)))));
     // Produto sem controle de lote/série (quando já se sabe, ex.: na prévia): item apagado; o clique explica, como o desktop
     return p.lote_serie === "N" ? html.replace('class="dropdown-item" href="#" data-acao-produto="lotes"', `class="dropdown-item text-muted" href="#" title="${SEM_LOTE}" data-acao-produto="lotes"`) : html;
 }
@@ -356,6 +360,7 @@ export function ligarAcoesProduto({ rotulos = {}, acoes = {} } = {}) {
             case "lojaintegrada": abrirVinculoLojaIntegrada("produto", p.codigo, p.descricao); break;
             case "sisecommerce": abrirVinculoSisEcommerce("produto", p.codigo, p.descricao); break;
             case "balancas": abrirBalancasProduto(p.codigo, p.descricao, avisoPermissao("alterar")); break;
+            case "xkeymarketplace": abrirAnunciosXkey("produto", p.codigo, p.descricao); break;
             case "anexos": location.href = `${base()}/general/products/view/${encodeURIComponent(p.codigo)}#anexos`; break;
             case "destacar": destacar(p); break;
             default: executarAcaoEstoque(acao, p); break;

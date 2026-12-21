@@ -2065,7 +2065,7 @@ if (!function_exists('permissoes_grupos')) {
                     '71' => ['enviar os dados (estoque e preços) para a SIS eCommerce', 'Sincronizar Dados SISeCommerce'],
                     '72' => ['sincronizar e reprocessar os pedidos da SIS eCommerce', 'Sincronizar Pedidos SISeCommerce'],
                     '73' => ['descartar pendências da integração SIS eCommerce', 'Excluir Pendências SISeCommerce'],
-                    '74' => ['enviar os dados (estoque e preços) para a Xkey Marketplace', 'Sincronizar Dados Plug4Market'],
+                    '74' => ['enviar os dados (produtos, anúncios, fotos, estoque e preços) para a Xkey Marketplace', 'Sincronizar Dados Plug4Market'],
                     '75' => ['sincronizar os pedidos da Xkey Marketplace', 'Sincronizar Pedidos Plug4Market'],
                     '76' => ['excluir pendências da integração Xkey Marketplace', 'Excluir Pendências Plug4Market'],
                 ],
