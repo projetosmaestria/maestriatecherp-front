@@ -326,6 +326,10 @@ const ROTAS = [
   { rota: 'general/periodicities', modulo: 10, nome: 'Periodicidades' },
   { rota: 'general/periodicals', modulo: 10, nome: 'Periódicos' },
   { rota: 'general/periodical_media', modulo: 10, nome: 'Mídias da Editora' },
+  // ---- Módulo 5 · Pedagogia ----
+  { rota: 'pedagogia/cadastros/cursos', modulo: 5, nome: 'Cursos' },
+  { rota: 'pedagogia/cadastros/pacotes', modulo: 5, nome: 'Pacotes' },
+  { rota: 'pedagogia/cadastros/sub_pacotes', modulo: 5, nome: 'Sub-pacotes' },
 
   // ---- Módulo 9 · PPCP ----
   { rota: 'ppcp/cadastros/celulas', modulo: 9, nome: 'Células de trabalho' },
