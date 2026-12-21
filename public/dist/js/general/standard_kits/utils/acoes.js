@@ -20,7 +20,7 @@ export function menuAcoes(r) {
     return marcarItemMenuAnyMarket(marcarXkey(marcarItemMenuSis(marcarItemMenu(itensMenu([
         ["Padronizado", [["ver", "fa-eye", "Ver padronizado"], ["alterar", "fa-pen", "Alterar"], ["copiar", "fa-copy", "Copiar para um novo padronizado"], ["lojaintegrada", "fa-shopping-bag", "Loja Integrada"], ["sisecommerce", "fa-shopping-basket", "SIS eCommerce"], ["xkeymarketplace", "fa-store", "Xkey Marketplace"], ["anymarket", "fa-store-alt", "AnyMarket"]]],
         ["Excluir", [["excluir", "fa-trash-alt", "Excluir"]]],
-    ], { atributo: "acao-padronizado", codigo: r.codigo })));
+    ], { atributo: "acao-padronizado", codigo: r.codigo })))));
 }
 
 /** Exclui (tudo ou nada). Devolve true quando excluiu. */
