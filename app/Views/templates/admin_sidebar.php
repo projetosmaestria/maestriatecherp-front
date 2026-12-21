@@ -2328,7 +2328,7 @@
 					['Salas', 'fa-door-open', 'pedagogia/cadastros/salas', '1058.01', 'salas'],
 				]],
 				['Turmas', 'fa-users', [
-					['Turmas', 'fa-users'],
+					['Turmas', 'fa-users', 'pedagogia/cadastros/turmas', '434.01', 'turmas'],
 					['Pautas de chamada', 'fa-clipboard-list'],
 					['Transferências', 'fa-exchange-alt'],
 					['Avaliações', 'fa-star-half-alt'],

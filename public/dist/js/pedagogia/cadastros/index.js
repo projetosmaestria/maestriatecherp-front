@@ -106,6 +106,9 @@ function criarListagem(colunas) {
     const ordenacao = {};
     colunas.forEach((c, i) => { if (c.ordem) ordenacao[i + 1] = c.ordem; });
     const inicial = colunas.findIndex((c) => c.tipo === "titulo") + 1 || 1;
+    // Ordem ao abrir: a da definição (ex.: turmas mais recentes primeiro), quando a coluna está na grid
+    const posInicial = def.ordemInicial ? colunas.findIndex((c) => c.coluna === def.ordemInicial.coluna) + 1 : 0;
+    const ordemAbertura = posInicial ? [posInicial, def.ordemInicial.direcao] : [inicial, "asc"];
 
     const tabela = $("#datatable-cadastro-pedagogia").DataTable({
         responsive: true,
@@ -115,7 +118,7 @@ function criarListagem(colunas) {
         searching: false,
         pageLength: 25,
         lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
-        order: [[inicial, "asc"]],
+        order: [ordemAbertura],
         language: IDIOMA_DATATABLE,
         sDom: "rt<'d-flex flex-wrap justify-content-between align-items-center mt-2'<'d-flex align-items-center'li>p>",
         columnDefs: [
@@ -130,7 +133,7 @@ function criarListagem(colunas) {
         ],
         select: { style: "multi", selector: "td:first-child" },
         ajax: (data, callback) => {
-            const ordem = data.order && data.order[0] ? data.order[0] : { column: inicial, dir: "asc" };
+            const ordem = data.order && data.order[0] ? data.order[0] : { column: ordemAbertura[0], dir: ordemAbertura[1] };
             const params = {
                 offset: data.start,
                 limit: data.length,

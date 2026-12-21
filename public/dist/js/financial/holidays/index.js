@@ -1,5 +1,5 @@
 import { criarListagem } from "./utils/listagem.js";
-import { avisarSoDesktop, carregarEmpresas } from "./utils/regras.js";
+import { mostrarRecalculo, carregarEmpresas } from "./utils/regras.js";
 import { api_get } from "../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
@@ -131,19 +131,13 @@ $(async function () {
         if (dados) location.href = (window.base_url || "") + "/financial/holidays/view/" + dados[0];
     });
 
-    // Editar um feriado do Pedagógico: explica que só o desktop altera
-    $("#datatable-list-holidays").on("click", ".btn-so-desktop", (e) => {
-        e.preventDefault();
-        avisarSoDesktop();
-    });
-
     $("#datatable-list-holidays").on("change", "#datatable-feriados-lista input[type=checkbox]", () => setTimeout(atualizarBotaoRemover));
 
     $("#btnRemover").on("click", async () => {
         const ids = tabela.column(0).checkboxes.selected().toArray().join(",");
         if (!ids) return;
 
-        // Tudo ou nada: a API devolve o motivo (403 com o caminho da permissão, 409 com os feriados do Pedagógico)
+        // Tudo ou nada: a API devolve o motivo (403 com o caminho da permissão); feriado pedagógico recalcula as turmas
         const resultado = await api_requisicao("DELETE", "/feriado/" + ids);
         if (!resultado.ok) {
             avisarErroApi(resultado, "Não foi possível remover");
@@ -152,6 +146,7 @@ $(async function () {
         toastr["success"](resultado.dados.message, "Sucesso");
         tabela.column(0).checkboxes.deselectAll();
         tabela.ajax.reload(null, false);
+        mostrarRecalculo(resultado.dados.recalculo);
     });
 
     // Exporta todos os feriados com os filtros e a ordem atuais da grid

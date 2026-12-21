@@ -606,6 +606,18 @@ if (!function_exists('permissoes_grupos')) {
             '1056' => ['caminho' => 'Aba Pedagógico &gt; Cursos &gt; 1056 - Pacotes e sub-pacotes', 'objeto' => 'pacotes e sub-pacotes'],
             '1057' => ['caminho' => 'Aba Pedagógico &gt; Disciplinas &gt; 1057 - Disciplinas', 'objeto' => 'disciplinas'],
             '1058' => ['caminho' => 'Aba Pedagógico &gt; Salas de Aula &gt; 1058 - Salas de aula', 'objeto' => 'salas de aula'],
+            '434' => [
+                'caminho' => 'Aba Pedagógico &gt; Turmas &gt; 434 - Turmas', 'objeto' => 'turmas',
+                'funcoes' => [
+                    '02' => ['cadastrar turmas', 'Inserir'],
+                    '06' => ['recalcular a pré-pauta da turma ou justificar aulas', 'Recalcular pré-pauta'],
+                    '07' => ['incluir ou remover alunos da turma', 'Adicionar aluno nesta turma'],
+                    '08' => ['criar uma turma a partir de outra', 'Criar turma a partir desta'],
+                    '09' => ['trocar o professor ou a sala da turma', 'Trocar professor/sala'],
+                    '10' => ['incluir pré-pauta manual na turma', 'Adicionar pré-pauta'],
+                ],
+            ],
+            '182' => ['caminho' => 'Aba Pedagógico &gt; Status &gt; 182 - Alterar Status da Turma', 'funcoes' => ['01' => ['trocar o status da turma', 'Permitir']]],
             '427' => $cadastroPpcp('427 - Máquinas', 'máquinas'),
             '428' => $cadastroPpcp('428 - Ferramentas', 'ferramentas'),
             '429' => $cadastroPpcp('429 - Conjunto', 'conjuntos'),

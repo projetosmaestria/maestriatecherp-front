@@ -3,8 +3,8 @@ import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { iniciarHistorico } from "../../helpers/historico.js";
 
 /*
- * Formulário de Pedagogia > Cursos e Disciplinas (app/Views/pedagogia/cadastros/form.php) nos modos create, edit e
- * view, para cursos, pacotes, sub-pacotes e disciplinas. Os campos de cada cadastro estão em
+ * Formulário de Pedagogia > Cursos, Disciplinas, Salas e Turmas (app/Views/pedagogia/cadastros/form.php) nos modos create, edit e
+ * view, para cursos, pacotes, sub-pacotes, disciplinas, salas e turmas. Os campos de cada cadastro estão em
  * app/Views/pedagogia/cadastros/campos/<cadastro>.php e a configuração em ./definicoes.js (as listas do curso em
  * ./curso.js e as aulas da disciplina em ./disciplina.js).
  */
@@ -77,6 +77,12 @@ async function salvar() {
     alterado = false;
     const id = resultado.dados.codigo;
     toastr["success"](modo === "edit" ? "Alterações salvas." : `Cadastro nº ${id} incluído.`, "Sucesso");
+    // Turmas: mostra a pré-pauta gerada e os avisos antes de sair
+    if (def.extras && def.extras.aposSalvar) {
+        await def.extras.aposSalvar(resultado.dados);
+        location.href = `${rota}/view/${id}`;
+        return;
+    }
     setTimeout(() => (location.href = `${rota}/view/${id}`), 600);
 }
 

@@ -1,7 +1,7 @@
 /*
- * Pedagogia > Cursos, Disciplinas e Salas de Aula (App\Controllers\Pedagogia\Cadastros): o que muda de um cadastro para
- * outro na listagem (index.js) e no formulário (form.js). API: controllers/pedagogia/cadastros (/curso, /pacote,
- * /pacote_sub, /disciplina, /sala).
+ * Pedagogia > Cursos, Disciplinas, Salas de Aula e Turmas (App\Controllers\Pedagogia\Cadastros): o que muda de um
+ * cadastro para outro na listagem (index.js) e no formulário (form.js). API: controllers/pedagogia/cadastros (/curso,
+ * /pacote, /pacote_sub, /disciplina, /sala, /turma).
  *
  *   api        recurso da API
  *   tela       chave dos filtros salvos e das colunas da grid (TELAS da API)
@@ -10,7 +10,8 @@
  *   campos     campos simples do formulário: id -> tipo (texto | sn | inteiro)
  *   opcoes     selects preenchidos por GET <api>/opcoes: id -> lista da resposta
  *   obrigatorios [[campo do foco, rótulo, (dados) => válido]]
- *   extras     listas e regras próprias do formulário (curso.js, disciplina.js, sala.js) { iniciar?, coletar, preencher, validar, aoDuplicar? }
+ *   extras     listas e regras próprias do formulário (curso.js, disciplina.js, sala.js, turma.js) { iniciar?, coletar, preencher, validar, aoDuplicar?, aposSalvar? }
+ *   ordemInicial  { coluna, direcao } da grid ao abrir (padrão: a coluna principal, crescente)
  *   previa     painel lateral da listagem (curso.js, disciplina.js, sala.js) { carregar, desenhar }
  *   maisAcoes(r)  grupos do menu "Mais ações" ([[título, [[ação, ícone, texto]]]]; ação = data-aviso-<ação> da .tela)
  *   acao(acao, r) o que cada item do menu faz
@@ -20,6 +21,7 @@ import { horasMinutos } from "../../helpers/buscas/disciplina.js";
 import { extrasCurso, carregarResumoCurso, desenharResumoCurso } from "./curso.js";
 import { extrasDisciplina, carregarResumoDisciplina, desenharResumoDisciplina } from "./disciplina.js";
 import { extrasSala, carregarResumoSala, desenharResumoSala } from "./sala.js";
+import { extrasTurma, carregarResumoTurma, desenharResumoTurma, MAIS_ACOES_TURMA, acaoTurma, seloAndamento } from "./turma.js";
 
 export function escapar(texto) {
     return String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -38,7 +40,7 @@ async function turmasDoCurso(r) {
         const linhas = (d.turmas || []).map((t) => `<tr><td><div class="grid-titulo">${escapar(t.descricao)}</div><div class="grid-subtitulo">Turma ${escapar(t.codigo)}</div></td>
             <td class="text-nowrap">${t.inicio ? dataBr(t.inicio) : "—"}${t.termino ? ` a ${dataBr(t.termino)}` : ""}</td>
             <td class="text-right">${escapar(t.capacidade || "")}</td></tr>`);
-        $m.find(".modal-body").html(`${Number(d.qtd_turmas) > linhas.length ? `<p class="text-muted">As ${linhas.length} turmas mais recentes de ${qtd(d.qtd_turmas, "turma", "turmas")}. As turmas são cadastradas no SAX desktop (Pedagogia &gt; Turmas).</p>` : '<p class="text-muted">As turmas são cadastradas no SAX desktop (Pedagogia &gt; Turmas).</p>'}
+        $m.find(".modal-body").html(`${Number(d.qtd_turmas) > linhas.length ? `<p class="text-muted">As ${linhas.length} turmas mais recentes de ${qtd(d.qtd_turmas, "turma", "turmas")}. Todas ficam em Pedagogia &gt; Turmas.</p>` : ""}
             ${tabela([["Turma"], ["Período"], ["Vagas", true]], linhas, "Nenhuma turma usa este curso.")}`);
     } catch (e) {
         falhou($m, e);
@@ -165,6 +167,27 @@ export const CADASTROS = {
             if (acao === "duplicar") location.href = `${base()}/pedagogia/cadastros/salas/create?duplicar=${encodeURIComponent(r.codigo)}`;
         },
     },
+    turmas: {
+        api: "/turma", tela: "pedagogia_turmas", singular: "turma", plural: "turmas", genero: "a", foco: "descricao",
+        subtitulo: (r) => [r.sigla_curso || r.nome_curso, r.professores].filter(Boolean).join(" · "),
+        prioridade: { descricao: 1, andamento: 2, data_inicio: 3, qtd_alunos: 3, codigo: 5 },
+        ordemInicial: { coluna: "data_inicio", direcao: "desc" },
+        campos: { descricao: "texto", empresa: "texto", curso: "texto", status: "texto", data_inicio: "texto", capacidade: "inteiro", permitir_matricula: "sn", obs: "texto" },
+        opcoes: { empresa: "empresas", curso: "cursos", status: "status" },
+        inativos: { curso: true },
+        padrao: { capacidade: 0, permitir_matricula: "S", obs: "" },
+        obrigatorios: [
+            ["#descricao", "Nome da turma", (d) => d.descricao],
+            ["#empresa", "Empresa", (d) => d.empresa],
+            ["#curso", "Curso", (d) => d.curso],
+            ["#data_inicio", "Data de início", (d) => d.data_inicio],
+            ["#capacidade", "Capacidade (número inteiro, 0 = sem limite)", (d) => d.capacidade === "" || /^\d+$/.test(String(d.capacidade))],
+        ],
+        extras: extrasTurma,
+        previa: { carregar: carregarResumoTurma, desenhar: desenharResumoTurma },
+        maisAcoes: MAIS_ACOES_TURMA,
+        acao: acaoTurma,
+    },
 };
 
 // Desenho das colunas próprias dos cadastros na grid
@@ -178,6 +201,14 @@ export const DESENHOS = {
     horas: (c, r) => (Number(r[c.dado]) ? `<span class="grid-numero">${horasMinutos(r[c.dado])}</span>` : '<span class="grid-subtitulo">—</span>'),
     formato: (c, r) => (r[c.dado] ? `<span class="badge ${r[c.dado] === "MODULAR" ? "badge-info" : "badge-light border"}">${escapar(FORMATOS[r[c.dado]] || r[c.dado])}</span>` : '<span class="grid-subtitulo">—</span>'),
     avaliacao: (c, r) => escapar(AVALIACOES[r[c.dado]] || ""),
+    andamento: (c, r) => seloAndamento(r[c.dado]) || '<span class="grid-subtitulo">—</span>',
+    // Status da turma: selo com a cor do cadastro de status (cor do Delphi: inteiro BGR)
+    status: (c, r) => {
+        if (!r[c.dado]) return '<span class="grid-subtitulo">—</span>';
+        const cor = Number(r.cor_status) || 0;
+        const hex = cor > 0 && cor !== 16777215 ? `#${[cor & 255, (cor >> 8) & 255, (cor >> 16) & 255].map((x) => x.toString(16).padStart(2, "0")).join("")}` : "";
+        return `<span class="badge badge-light border"${hex ? ` style="border-left:4px solid ${hex} !important"` : ""}>${escapar(r[c.dado])}</span>${r.status_oculto === "S" ? ' <i class="fas fa-eye-slash text-muted" title="Status oculto na consulta de turmas"></i>' : ""}`;
+    },
     situacao: (c, r, def) => {
         const a = def && def.genero === "a" ? "a" : "o";
         return r[c.dado] === "N" ? `<span class="badge badge-secondary">Inativ${a}</span>` : `<span class="badge badge-success">Ativ${a}</span>`;

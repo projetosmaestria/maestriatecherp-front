@@ -327,6 +327,7 @@ const ROTAS = [
   { rota: 'pedagogia/cadastros/sub_pacotes', modulo: 5, nome: 'Sub-pacotes' },
   { rota: 'pedagogia/cadastros/disciplinas', modulo: 5, nome: 'Disciplinas' },
   { rota: 'pedagogia/cadastros/salas', modulo: 5, nome: 'Salas de aula' },
+  { rota: 'pedagogia/cadastros/turmas', modulo: 5, nome: 'Turmas' },
 
   // ---- Módulo 9 · PPCP ----
   { rota: 'ppcp/cadastros/celulas', modulo: 9, nome: 'Células de trabalho' },
