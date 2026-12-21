@@ -609,6 +609,7 @@ if (!function_exists('permissoes_grupos')) {
             // Pedagogia > Cursos (faixa do SAX Web: o desktop não tinha código para cursos e pacotes)
             '1055' => ['caminho' => 'Aba Pedagógico &gt; Cursos &gt; 1055 - Cursos', 'objeto' => 'cursos'],
             '1056' => ['caminho' => 'Aba Pedagógico &gt; Cursos &gt; 1056 - Pacotes e sub-pacotes', 'objeto' => 'pacotes e sub-pacotes'],
+            '1057' => ['caminho' => 'Aba Pedagógico &gt; Disciplinas &gt; 1057 - Disciplinas', 'objeto' => 'disciplinas'],
             '427' => $cadastroPpcp('427 - Máquinas', 'máquinas'),
             '428' => $cadastroPpcp('428 - Ferramentas', 'ferramentas'),
             '429' => $cadastroPpcp('429 - Conjunto', 'conjuntos'),

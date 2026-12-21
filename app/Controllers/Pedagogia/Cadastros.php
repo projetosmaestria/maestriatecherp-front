@@ -7,10 +7,11 @@ use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
- * Pedagogia > Cursos: cursos, pacotes e sub-pacotes (menu Cursos do SAX desktop, u_menupedagogico). Uma tela de
+ * Pedagogia > Cursos e Disciplinas: cursos, pacotes, sub-pacotes e disciplinas (menus Cursos e Disciplinas do SAX
+ * desktop, u_menupedagogico). Uma tela de
  * listagem e um formulário (create/edit/view) comuns, configurados por CADASTROS; os campos de cada formulário ficam
  * em app/Views/pedagogia/cadastros/campos/<cadastro>.php e o comportamento em public/dist/js/pedagogia/cadastros/.
- * API: controllers/pedagogia/cadastros (/curso, /pacote, /pacote_sub e a consulta /disciplina).
+ * API: controllers/pedagogia/cadastros (/curso, /pacote, /pacote_sub e /disciplina).
  *
  * "Novo cadastro de pacote/sub-pacote" do desktop é o botão Novo das listagens; "Lista de pacotes registrados" é o
  * relatório em PDF da exportação de Pacotes.
@@ -22,7 +23,8 @@ class Cadastros extends BaseController
     protected $curl;
 
     // Permissões do SAX Web (o desktop não tinha código para estas telas): Aba Pedagógico > Cursos >
-    // 1055 - Cursos e 1056 - Pacotes e sub-pacotes (.01 Consultar, .02 Novo, .03 Alterar, .04 Excluir, .05 Relatórios)
+    // 1055 - Cursos e 1056 - Pacotes e sub-pacotes, e Aba Pedagógico > Disciplinas > 1057 - Disciplinas
+    // (.01 Consultar, .02 Novo, .03 Alterar, .04 Excluir, .05 Relatórios)
     public const CADASTROS = [
         'cursos' => [
             'titulo' => 'Cursos', 'singular' => 'curso', 'novo' => 'Novo curso', 'artigo' => 'o',
@@ -65,6 +67,21 @@ class Cadastros extends BaseController
             'pdf' => [['Cód.', 'codigo', '8%', 'num'], ['Sub-pacote', 'descricao', '34%'], ['Pacote', 'nome_pacote', '28%'], ['Cursos', 'qtd_cursos', '10%', 'num'],
                 ['Disciplinas', 'qtd_disciplinas', '10%', 'num'], ['Situação', 'ativo', '10%', 'situacao']],
             'remover' => 'Sub-pacotes usados em cursos ou em horários de turma não podem ser removidos; nesse caso, inative o cadastro.',
+        ],
+        'disciplinas' => [
+            'titulo' => 'Disciplinas', 'singular' => 'disciplina', 'novo' => 'Nova disciplina', 'artigo' => 'a',
+            'subtitulo' => 'Disciplinas dos cursos com as aulas, a duração de cada uma e o valor da hora-aula',
+            'api' => 'disciplina', 'tela' => 'pedagogia_disciplinas', 'tabela' => 'disciplina', 'item' => '1057', 'relatorios' => '05',
+            'busca' => 'Descrição, sigla ou código', 'ordem' => 'descricao', 'ajuda' => 'saxweb-disciplinas',
+            'filtros' => [
+                'curso' => ['Curso', ['' => 'Todos'], 'cursos'],
+                'ativo' => ['Situação', ['S' => 'Ativas', 'N' => 'Inativas', '' => 'Todas']],
+            ],
+            'pdf_titulo' => 'Relação de disciplinas',
+            'pdf' => [['Cód.', 'codigo', '7%', 'num'], ['Disciplina', 'descricao', '33%'], ['Sigla', 'sigla', '8%'], ['Hora-aula', 'valor_hora', '11%', 'moeda'],
+                ['Aulas', 'qtd_aulas', '8%', 'num'], ['Carga horária', 'carga_minutos', '12%', 'horas'], ['Cursos', 'qtd_cursos', '9%', 'num'],
+                ['Situação', 'ativo', '12%', 'situacao_f']],
+            'remover' => 'Disciplinas usadas em cursos, contratos de aluno, pautas de chamada ou avaliações não podem ser removidas; nesse caso, inative o cadastro. As aulas e os conteúdos programáticos da disciplina são removidos junto.',
         ],
     ];
 
@@ -272,7 +289,7 @@ class Cadastros extends BaseController
         if ($formato === 'pdf') {
             $cabecalho = [];
             foreach ($c['pdf'] as $col) {
-                $cabecalho[] = ['titulo' => $col[0], 'largura' => $col[2]] + (in_array($col[3] ?? '', ['num', 'horas'], true) ? ['classe' => 'num'] : []);
+                $cabecalho[] = ['titulo' => $col[0], 'largura' => $col[2]] + (in_array($col[3] ?? '', ['num', 'horas', 'moeda'], true) ? ['classe' => 'num'] : []);
             }
             $linhas = array_map(function ($r) use ($c) {
                 return array_map(function ($col) use ($r) {
@@ -280,6 +297,10 @@ class Cadastros extends BaseController
                     switch ($col[3] ?? '') {
                         case 'situacao':
                             return $valor === 'N' ? 'Inativo' : 'Ativo';
+                        case 'situacao_f':
+                            return $valor === 'N' ? 'Inativa' : 'Ativa';
+                        case 'moeda':
+                            return 'R$ ' . number_format((float) $valor, 2, ',', '.');
                         case 'formato':
                             return self::FORMATOS[$valor] ?? '';
                         case 'horas':
@@ -296,8 +317,10 @@ class Cadastros extends BaseController
 
         // Planilha e CSV com as colunas e a ordem que o usuário escolheu na grid (sem escolha: as padrão)
         $chaves = $colunas !== '' ? explode(',', $colunas) : $this->colunasPadrao($c['tela']);
+        $feminino = $c['artigo'] === 'a';
         $linhas = $exportacao->linhasDasColunas($c['tela'], $chaves, $dados->data, $colunasTexto, [
             'titulo'    => fn($col) => [[$col->rotulo, fn($r) => trim((string) ($r->{$col->dado} ?? '')), false]],
+            'situacao'  => fn($col) => [[$col->rotulo, fn($r) => ($r->{$col->dado} ?? '') === 'N' ? ($feminino ? 'Inativa' : 'Inativo') : ($feminino ? 'Ativa' : 'Ativo'), false]],
             'horas'     => fn($col) => [[$col->rotulo . ' (HH:MM)', fn($r) => self::horas($r->{$col->dado} ?? 0), true]],
             'formato'   => fn($col) => [[$col->rotulo, fn($r) => self::FORMATOS[$r->{$col->dado} ?? ''] ?? '', false]],
             'avaliacao' => fn($col) => [[$col->rotulo, fn($r) => self::AVALIACOES[$r->{$col->dado} ?? ''] ?? '', false]],

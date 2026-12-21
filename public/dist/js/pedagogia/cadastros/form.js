@@ -3,9 +3,10 @@ import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { iniciarHistorico } from "../../helpers/historico.js";
 
 /*
- * Formulário de Pedagogia > Cursos (app/Views/pedagogia/cadastros/form.php) nos modos create, edit e view, para
- * cursos, pacotes e sub-pacotes. Os campos de cada cadastro estão em app/Views/pedagogia/cadastros/campos/<cadastro>.php
- * e a configuração em ./definicoes.js (as listas do curso em ./curso.js).
+ * Formulário de Pedagogia > Cursos e Disciplinas (app/Views/pedagogia/cadastros/form.php) nos modos create, edit e
+ * view, para cursos, pacotes, sub-pacotes e disciplinas. Os campos de cada cadastro estão em
+ * app/Views/pedagogia/cadastros/campos/<cadastro>.php e a configuração em ./definicoes.js (as listas do curso em
+ * ./curso.js e as aulas da disciplina em ./disciplina.js).
  */
 
 const $tela = $("#tela_cadastro");
@@ -111,6 +112,7 @@ $(async function () {
         $("#descricao").val(`${$("#descricao").val()} (cópia)`.slice(0, 100));
         $("#sigla").val("");
         $("#ativo").prop("checked", true);
+        if (def.extras && def.extras.aoDuplicar) def.extras.aoDuplicar();
         alterado = true;
     } else if (modo === "create") {
         preencher({ ...def.padrao, ...($tela.data("pacote") ? { pacote: $tela.data("pacote") } : {}) });
@@ -128,6 +130,8 @@ $(async function () {
         }
     });
     $("#form-cadastro").on("input change", "input, select, textarea", marcarAlterado);
+    // Campo corrigido deixa de aparecer como pendente
+    $("#form-cadastro").on("input change", ".is-invalid", function () { $(this).removeClass("is-invalid"); });
     $("#ativo").on("change", marcarAlterado);
     window.addEventListener("beforeunload", (e) => {
         if (!alterado) return;
