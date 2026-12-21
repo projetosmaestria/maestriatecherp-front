@@ -987,6 +987,7 @@ $atividades = [
                         </div>
                     </div>
                 </div>
+                <?= $this->include('general/providers/anymarket') ?>
             </div>
 
             <!-- Barra de ações: fica fixa no rodapé enquanto a tela rola -->

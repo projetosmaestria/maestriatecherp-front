@@ -6,6 +6,7 @@ import { abrirVinculoSisEcommerce, marcarItemMenuSis } from "../../../helpers/si
 import { abrirBalancasProduto, marcarItemBalanca } from "../../../helpers/balanca_vinculo.js";
 import { abrirAnunciosXkey, marcarItemMenu as marcarXkey } from "../../../helpers/xkeymarketplace_catalogo.js";
 import { abrirVinculoMercos, marcarItemMercos } from "../../../helpers/mercos_vinculo.js";
+import { abrirVinculoAnyMarket, marcarItemMenuAnyMarket } from "../../../helpers/anymarket_vinculo.js";
 import { abrirEstruturaProduto, abrirOndeUsado } from "./estrutura.js";
 import { abrirTrocaComponente } from "./troca_componente.js";
 import { executarAcaoEstoque, apagarItensEstoque } from "./acoes_estoque.js";
@@ -29,6 +30,8 @@ import { executarAcaoEstoque, apagarItensEstoque } from "./acoes_estoque.js";
  * Produtos > Integrações > Balanças do desktop); o item só aparece com a integração com balanças ligada.
  * Xkey Marketplace: anúncios do produto por empresa (SKU, canais, fotos) e "Enviar agora" (helpers/xkeymarketplace_catalogo.js);
  * também só com a integração ligada em alguma empresa liberada.
+ * AnyMarket: vínculo do produto com a AnyMarket por empresa (integrar, prazo adicional, controle de preço, códigos SKU/ID)
+ * e "Enviar agora" (helpers/anymarket_vinculo.js); o item só aparece com a integração ligada em alguma empresa liberada.
  * Endereços do produto (1039.01): endereços do estoque com o principal destacado (ver enderecos() abaixo).
  * Atalhos a partir do estoque (comprado, vendido, montando), NCM, estatísticas, copiar descrição, distribuição por
  * unidade (009.26) e preços por cliente (009.22): utils/acoes_estoque.js.
@@ -77,6 +80,7 @@ const GRUPOS = [
         ["balancas", "fa-weight", "Balanças"],
         ["xkeymarketplace", "fa-store", "Xkey Marketplace"],
         ["mercos", "fa-handshake", "Mercos"],
+        ["anymarket", "fa-store-alt", "AnyMarket"],
         ["anexos", "fa-paperclip", "Anexar documentos"],
         ["destacar", "fa-star", "Destacar"],
     ]],
@@ -88,7 +92,7 @@ const ajustes = { rotulos: {}, acoes: {} };
 export function itensMenu(p) {
     lembrar(p);
     const grupos = GRUPOS.map(([nome, itens]) => [nome, itens.map(([acao, icone, texto]) => [acao, icone, ajustes.rotulos[acao] || (acao === "destacar" && p.destacar_grid === "S" ? "Remover destaque" : texto)])]);
-    const html = marcarItemMercos(marcarXkey(marcarItemBalanca(marcarItemMenuSis(marcarItemMenu(apagarItensEstoque(montarItens(grupos, { atributo: "acao-produto", codigo: p.codigo }), p))))));
+    const html = marcarItemMenuAnyMarket(marcarItemMercos(marcarXkey(marcarItemBalanca(marcarItemMenuSis(marcarItemMenu(apagarItensEstoque(montarItens(grupos, { atributo: "acao-produto", codigo: p.codigo }), p)))))));
     // Produto sem controle de lote/série (quando já se sabe, ex.: na prévia): item apagado; o clique explica, como o desktop
     return p.lote_serie === "N" ? html.replace('class="dropdown-item" href="#" data-acao-produto="lotes"', `class="dropdown-item text-muted" href="#" title="${SEM_LOTE}" data-acao-produto="lotes"`) : html;
 }
@@ -364,6 +368,7 @@ export function ligarAcoesProduto({ rotulos = {}, acoes = {} } = {}) {
             case "balancas": abrirBalancasProduto(p.codigo, p.descricao, avisoPermissao("alterar")); break;
             case "xkeymarketplace": abrirAnunciosXkey("produto", p.codigo, p.descricao); break;
             case "mercos": abrirVinculoMercos("produto", p.codigo, p.descricao); break;
+            case "anymarket": abrirVinculoAnyMarket("produto", p.codigo, p.descricao); break;
             case "anexos": location.href = `${base()}/general/products/view/${encodeURIComponent(p.codigo)}#anexos`; break;
             case "destacar": destacar(p); break;
             default: executarAcaoEstoque(acao, p); break;

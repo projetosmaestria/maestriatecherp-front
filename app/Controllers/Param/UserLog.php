@@ -336,6 +336,9 @@ class UserLog extends BaseController
         // Demander: configuração por empresa (registro = empresa) e pedidos lidos do portal
         'integracao_demander' => ['nome' => 'Integração Demander', 'tela' => 'param/integracoes/demander/'],
         'pedido_demander' => ['nome' => 'Demander: pedidos da Demander', 'tela' => 'param/integracoes/demander/pedidos#'],
+        // AnyMarket: configuração por empresa (registro = empresa) e pedidos lidos dos marketplaces
+        'integracao_anymarket' => ['nome' => 'Integração AnyMarket', 'tela' => 'param/integracoes/anymarket/'],
+        'pedido_anymarket' => ['nome' => 'AnyMarket: pedidos lidos', 'tela' => 'param/integracoes/anymarket/pedidos#'],
         // Loja Integrada: configuração por empresa (registro = empresa), de-para das formas de pagamento e pedidos lidos da loja
         'integracao_lojaintegrada' => ['nome' => 'Integração Loja Integrada', 'tela' => 'param/integracoes/lojaintegrada/'],
         'integracao_lojaintegrada_pagamento' => ['nome' => 'Loja Integrada: formas de pagamento', 'tela' => 'param/integracoes/lojaintegrada#'],
