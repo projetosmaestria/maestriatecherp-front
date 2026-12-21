@@ -637,12 +637,19 @@ $atividades = [
                 <div class="card">
                     <div class="card-header">
                         <a data-toggle="collapse" href="#secao_integracoes" role="button" aria-expanded="false" aria-controls="secao_integracoes">
-                            <span>Integrações <small class="d-none d-md-inline">· marketplaces, Mercos e Banco do Brasil</small></span>
+                            <span>Integrações <small class="d-none d-md-inline">· marketplaces, Mercos, Banco do Brasil e Datafrete</small></span>
                             <i class="fas fa-angle-down"></i>
                         </a>
                     </div>
                     <div id="secao_integracoes" class="collapse">
                         <div class="card-body">
+                            <div class="row d-none" id="grupo_datafrete">
+                                <div class="col-12 col-sm-6 col-lg-4 form-group">
+                                    <label for="datafrete_id">Código no Datafrete</label>
+                                    <input type="text" id="datafrete_id" class="form-control" inputmode="numeric" maxlength="9" autocomplete="off" <?= $bloqueio ?>>
+                                    <p class="ajuda mb-0">Código da tabela desta transportadora na Datafrete. É por ele que a opção de frete escolhida na cotação vira a transportadora do pedido. Cada código fica em um só fornecedor.</p>
+                                </div>
+                            </div>
 
                                         <div class="row">
                                             

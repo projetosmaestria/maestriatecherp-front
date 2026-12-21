@@ -1309,6 +1309,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('integracoes/loja/(:num)', 'Integracoes::loja/$1');
         $routes->get('integracoes/conciliadora', 'Integracoes::conciliadora');
         $routes->get('integracoes/conciliadora/(:num)', 'Integracoes::conciliadora/$1');
+        $routes->get('integracoes/datafrete', 'Integracoes::datafrete');
+        $routes->get('integracoes/datafrete/(:num)', 'Integracoes::datafrete/$1');
         $routes->post('integracoes/menu/renovar', 'Integracoes::renovarMenu');
 
         $routes->get('cadastros/(:segment)', 'Cadastros::index/$1');
