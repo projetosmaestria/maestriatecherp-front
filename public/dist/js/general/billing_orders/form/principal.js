@@ -93,15 +93,18 @@ function atualizarPelaSerie() {
     atualizarAvisos();
 }
 
-/** Aviso do desktop ao gravar a ordem de recebimentos: a transação fatura pelo valor dos itens, não pelo recebido. */
+/**
+ * Aviso do desktop ao gravar a ordem de recebimentos: a transação fatura pelo valor dos itens, não pelo recebido. Pelo
+ * SAX Web a nota da ordem de recebimentos sai sempre no valor do título (decisão R2 de 20/12/2026).
+ */
 function atualizarAvisos() {
     const avisos = [];
     if (recebimentos()) {
         TIPOS_FATURAMENTO.forEach((tipo) => {
             const t = transacaoEscolhida(tipo);
             if (!t) return;
-            if (t.fatura_servico_recebimento === "N") avisos.push(`A transação ${t.nome} vai faturar pelo valor dos serviços, não pelo recebido.`);
-            if (t.fatura_produto_recebimento === "N") avisos.push(`A transação ${t.nome} vai faturar pelo valor dos produtos, não pelo recebido.`);
+            if (t.fatura_servico_recebimento === "N") avisos.push(`A transação ${t.nome} fatura pelo valor dos serviços, não pelo recebido, se a ordem for faturada no SAX desktop (pelo SAX Web a nota sai no valor do título).`);
+            if (t.fatura_produto_recebimento === "N") avisos.push(`A transação ${t.nome} fatura pelo valor dos produtos, não pelo recebido, se a ordem for faturada no SAX desktop (pelo SAX Web a nota sai no valor do título).`);
         });
     }
     $("#avisos_transacao").toggleClass("d-none", !avisos.length).html(avisos.map((a) => `<div><i class="fas fa-exclamation-triangle mr-1"></i>${escapar(a)}</div>`).join(""));

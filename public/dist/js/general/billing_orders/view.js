@@ -8,7 +8,7 @@ import { faturarOrdem, acompanhar, notasATransmitir, transmitirNotas } from "./u
 /*
  * Tela da ordem de faturamento (Ver): dados do faturamento, resumo, os contratos/pedidos (ou parcelas recebidas), os
  * faturamentos gerados e o Visualizar/imprimir (TRel_OrdemFatur), com as ações que a situação permite (faturar,
- * faturar os pendentes, estornar e transmitir as notas em utils/faturar.js).
+ * faturar os pendentes, estornar, cancelar e transmitir as notas em utils/faturar.js).
  */
 
 let ordem = null;
@@ -16,8 +16,8 @@ const $tela = () => $(".tela").first();
 const num = (v) => (Number(v) || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const simNao = (v) => (v === "S" ? "Sim" : "Não");
 const AJUDA = {
-    A: "Ordem em aberto: dá para alterar (tirar itens e mudar o desconto), excluir e faturar (uma nota por pedido, com prévia). Com notas já geradas, \"Faturar os pendentes\" fatura só os pedidos que ficaram sem nota.",
-    F: "Ordem faturada: as notas geradas estão abaixo. Pelo \"Mais ações\" dá para transmitir as notas e estornar a ordem (exclui as notas). O cancelamento continua no SAX desktop.",
+    A: "Ordem em aberto: dá para alterar (tirar itens e mudar o desconto), excluir e faturar (uma nota por pedido — na ordem de recebimentos, uma por título recebido —, com prévia). Com notas já geradas, \"Faturar os pendentes\" fatura só o que ficou sem nota.",
+    F: "Ordem faturada: as notas geradas estão abaixo. Pelo \"Mais ações\" dá para transmitir as notas, estornar a ordem (exclui as notas não transmitidas) e cancelar a ordem (cancela as notas no órgão e no SAX, com a justificativa).",
     C: "Ordem cancelada: fica só para consulta.",
 };
 
@@ -59,7 +59,7 @@ function desenharItens(o) {
     if (!o.pedidos.length) { $("#lista_itens").html('<tr><td colspan="8" class="text-muted small">A ordem não tem itens.</td></tr>'); return; }
     $("#lista_itens").html(o.pedidos.map((p) => (receb
         ? `<tr><td class="grid-numero">${escapar(p.codigo)}</td><td>${escapar(p.documento)}</td><td>${dataBr(p.data)}</td><td>${escapar(p.cliente)} - ${escapar(p.cliente_nome)}</td>
-            <td class="text-right grid-numero">${num(p.valor_titulo)}</td><td class="text-right grid-numero">${num(p.acrescimo_titulo)}</td><td class="text-right grid-numero">${num(p.desconto_titulo)}</td><td class="text-right grid-numero">${num(p.valor_pago)}</td></tr>`
+            <td class="text-right grid-numero">${num(p.valor_titulo)}</td><td class="text-right grid-numero">${num(p.acrescimo_titulo)}</td><td class="text-right grid-numero">${num(p.desconto_titulo)}</td><td class="text-right grid-numero">${num(p.valor_pago ?? p.valor)}</td></tr>`
         : `<tr class="ped-${escapar(p.situacao)}${p.garantia === "S" ? " ped-garantia" : ""}"><td class="grid-numero">${escapar(p.codigo)}${p.devolucao ? ' <span class="badge badge-danger">Devolução</span>' : ""}</td>
             <td>${dataBr(p.data)}</td><td>${escapar(p.cliente)} - ${escapar(p.cliente_nome)}</td><td class="small">${escapar(p.situacao_nome)}</td><td class="small">${escapar(p.faturamento)}</td>
             <td class="text-right grid-numero">${num(p.total_sem_desconto)}</td><td class="text-right grid-numero">${num(p.desconto)}</td><td class="text-right grid-numero">${num(p.valor * (p.devolucao ? -1 : 1))}</td></tr>`)).join(""));
@@ -133,7 +133,7 @@ $(async function () {
     ligarAcoes({ registro: () => ordem, imprimir: abrirImpressao, aoExcluir: () => { location.href = `${base()}/general/billing_orders`; }, aoProcessar: carregar });
     $("#btn_faturar").on("click", (e) => { if (!$(e.currentTarget).is("[data-sem-permissao]")) faturarOrdem(ordem, { pendentes: ordem.faturamentos.length > 0, aoTerminar: carregar }); });
     $("#btn_transmitir").on("click", (e) => { if (!$(e.currentTarget).is("[data-sem-permissao]")) transmitirNotas(notasATransmitir(ordem)).then(carregar); });
-    // Faturamento ou estorno da ordem ainda rodando (aberto de novo pelo sino): acompanha até o fim
+    // Faturamento, estorno ou cancelamento da ordem ainda rodando (aberto de novo pelo sino): acompanha até o fim
     api_requisicao("GET", `/ordem_faturamento/${encodeURIComponent(ordem.codigo)}/andamento`).then((r) => { if (r.ok && r.dados && r.dados.em_execucao) acompanhar(ordem, { aoTerminar: carregar }); });
     $("#btn_imprimir").on("click", (e) => { if (!$(e.currentTarget).is("[data-sem-permissao]")) abrirImpressao(); });
     $("#imp_por, #imp_valores, #imp_rentabilidade").on("change", ajustarImpressao);
