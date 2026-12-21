@@ -1,6 +1,7 @@
 /*
- * Pedagogia > Cursos e Disciplinas (App\Controllers\Pedagogia\Cadastros): o que muda de um cadastro para outro na
- * listagem (index.js) e no formulário (form.js). API: controllers/pedagogia/cadastros (/curso, /pacote, /pacote_sub, /disciplina).
+ * Pedagogia > Cursos, Disciplinas e Salas de Aula (App\Controllers\Pedagogia\Cadastros): o que muda de um cadastro para
+ * outro na listagem (index.js) e no formulário (form.js). API: controllers/pedagogia/cadastros (/curso, /pacote,
+ * /pacote_sub, /disciplina, /sala).
  *
  *   api        recurso da API
  *   tela       chave dos filtros salvos e das colunas da grid (TELAS da API)
@@ -9,8 +10,8 @@
  *   campos     campos simples do formulário: id -> tipo (texto | sn | inteiro)
  *   opcoes     selects preenchidos por GET <api>/opcoes: id -> lista da resposta
  *   obrigatorios [[campo do foco, rótulo, (dados) => válido]]
- *   extras     listas e regras próprias do formulário (curso.js, disciplina.js) { iniciar, coletar, preencher, validar, aoDuplicar? }
- *   previa     painel lateral da listagem (curso.js, disciplina.js) { carregar, desenhar }
+ *   extras     listas e regras próprias do formulário (curso.js, disciplina.js, sala.js) { iniciar?, coletar, preencher, validar, aoDuplicar? }
+ *   previa     painel lateral da listagem (curso.js, disciplina.js, sala.js) { carregar, desenhar }
  *   maisAcoes(r)  grupos do menu "Mais ações" ([[título, [[ação, ícone, texto]]]]; ação = data-aviso-<ação> da .tela)
  *   acao(acao, r) o que cada item do menu faz
  */
@@ -18,6 +19,7 @@ import { abrirTelaFiltrada, condicaoEm, janela, falhou, consultar, tabela, dataB
 import { horasMinutos } from "../../helpers/buscas/disciplina.js";
 import { extrasCurso, carregarResumoCurso, desenharResumoCurso } from "./curso.js";
 import { extrasDisciplina, carregarResumoDisciplina, desenharResumoDisciplina } from "./disciplina.js";
+import { extrasSala, carregarResumoSala, desenharResumoSala } from "./sala.js";
 
 export function escapar(texto) {
     return String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -143,6 +145,24 @@ export const CADASTROS = {
         acao(acao, r) {
             if (acao === "cursos") cursosCom("disciplina", r, `${String(r.descricao || "").trim()}${r.sigla ? ` (${String(r.sigla).trim()})` : ""}`);
             else if (acao === "duplicar") location.href = `${base()}/pedagogia/cadastros/disciplinas/create?duplicar=${encodeURIComponent(r.codigo)}`;
+        },
+    },
+    salas: {
+        api: "/sala", tela: "pedagogia_salas", singular: "sala", plural: "salas", genero: "a", foco: "descricao",
+        subtitulo: (r) => [r.cidade_empresa, Number(r.qtd_turmas) ? qtd(r.qtd_turmas, "turma em andamento", "turmas em andamento") : ""].filter(Boolean).join(" · "),
+        prioridade: { descricao: 1, nome_empresa: 2, minutos_semana: 3, codigo: 5, ativo: 4 },
+        campos: { descricao: "texto", obs: "texto" },
+        opcoes: { empresa: "empresas" },
+        padrao: { obs: "" },
+        obrigatorios: [
+            ["#descricao", "Nome da sala", (d) => d.descricao],
+            ["#empresa", "Empresa", (d) => d.empresa],
+        ],
+        extras: extrasSala,
+        previa: { carregar: carregarResumoSala, desenhar: desenharResumoSala },
+        maisAcoes: () => [["Cadastro", [["duplicar", "fa-clone", "Duplicar sala"]]]],
+        acao(acao, r) {
+            if (acao === "duplicar") location.href = `${base()}/pedagogia/cadastros/salas/create?duplicar=${encodeURIComponent(r.codigo)}`;
         },
     },
 };

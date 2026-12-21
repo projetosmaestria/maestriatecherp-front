@@ -611,6 +611,7 @@ if (!function_exists('permissoes_grupos')) {
             '1055' => ['caminho' => 'Aba Pedagógico &gt; Cursos &gt; 1055 - Cursos', 'objeto' => 'cursos'],
             '1056' => ['caminho' => 'Aba Pedagógico &gt; Cursos &gt; 1056 - Pacotes e sub-pacotes', 'objeto' => 'pacotes e sub-pacotes'],
             '1057' => ['caminho' => 'Aba Pedagógico &gt; Disciplinas &gt; 1057 - Disciplinas', 'objeto' => 'disciplinas'],
+            '1058' => ['caminho' => 'Aba Pedagógico &gt; Salas de Aula &gt; 1058 - Salas de aula', 'objeto' => 'salas de aula'],
             '427' => $cadastroPpcp('427 - Máquinas', 'máquinas'),
             '428' => $cadastroPpcp('428 - Ferramentas', 'ferramentas'),
             '429' => $cadastroPpcp('429 - Conjunto', 'conjuntos'),
