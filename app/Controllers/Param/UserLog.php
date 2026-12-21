@@ -161,6 +161,8 @@ class UserLog extends BaseController
         'pacote_sub' => ['nome' => 'Sub-pacotes', 'tela' => 'pedagogia/cadastros/sub_pacotes/view/'],
         'disciplina' => ['nome' => 'Disciplinas', 'tela' => 'pedagogia/cadastros/disciplinas/view/'],
         'sala' => ['nome' => 'Salas de aula', 'tela' => 'pedagogia/cadastros/salas/view/'],
+        'turma' => ['nome' => 'Turmas', 'tela' => 'pedagogia/cadastros/turmas/view/'],
+        'pauta' => ['nome' => 'Pautas de chamada', 'tela' => 'pedagogia/pautas/chamada/'],
         // Parâmetros > Parâmetros do sistema (o código do registro é ignorado: a tela é uma só)
         'parametros' => ['nome' => 'Parâmetros do sistema', 'tela' => 'param/parameters#'],
         'empresas' => ['nome' => 'Empresas', 'tela' => 'param/companies/view/'],

@@ -1,0 +1,29 @@
+/* Pedagogia > Pautas de chamada > chamada da aula (app/Views/pedagogia/pautas/chamada.php): lista de alunos com os
+   botões de presença grandes, para marcar no celular com o polegar. */
+.tela-chamada .lista-chamada .chamada-linha {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .6rem 1rem;
+    border-bottom: 1px solid #e9ecef;
+}
+.tela-chamada .lista-chamada .chamada-linha:last-child { border-bottom: 0; }
+.tela-chamada .chamada-nome { flex: 1 1 auto; min-width: 0; }
+.tela-chamada .chamada-nome .grid-subtitulo { white-space: normal; }
+.tela-chamada .chamada-acoes { flex: 0 0 auto; display: flex; align-items: center; gap: .5rem; }
+.tela-chamada .chamada-marca .btn {
+    min-width: 3rem;
+    height: 2.75rem;
+    font-weight: 600;
+    font-size: 1rem;
+}
+.tela-chamada .marca-chamada {
+    display: inline-block;
+    min-width: 1.75rem;
+    padding: .35rem .5rem;
+    font-size: .85rem;
+}
+@media (max-width: 575.98px) {
+    .tela-chamada .lista-chamada .chamada-linha { padding: .55rem .75rem; }
+    .tela-chamada .chamada-marca .btn { min-width: 3.25rem; height: 3rem; }
+}

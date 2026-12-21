@@ -7,7 +7,8 @@ use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
- * Pedagogia > Cursos, Disciplinas, Salas de Aula e Turmas: cursos, pacotes, sub-pacotes, disciplinas, salas e turmas
+ * Pedagogia > Cursos, Disciplinas, Salas de Aula, Turmas e Pautas de chamada: cursos, pacotes, sub-pacotes, disciplinas, salas,
+ * turmas e a listagem das aulas (pautas; a chamada de cada aula fica em App\Controllers\Pedagogia\Pautas)
  * (menus Cursos, Disciplinas, Salas de Aula e Turmas do SAX desktop, u_menupedagogico). Uma tela de
  * listagem e um formulário (create/edit/view) comuns, configurados por CADASTROS; os campos de cada formulário ficam
  * em app/Views/pedagogia/cadastros/campos/<cadastro>.php e o comportamento em public/dist/js/pedagogia/cadastros/.
@@ -116,7 +117,31 @@ class Cadastros extends BaseController
                 ['Andamento', 'andamento', '9%', 'andamento'], ['Status', 'nome_status', '9%']],
             'remover' => 'Turmas com aulas lançadas, com chamada ou manuais, com alunos (inclusive removidos ou transferidos), avaliações, reposições ou que deram origem a outra turma não podem ser removidas. As pré-pautas automáticas, os horários e as justificativas da turma são removidos junto.',
         ],
+        // Pautas de chamada (1059 do SAX Web, u_consultapauta): as aulas nascem da pré-pauta da turma; aqui não há
+        // "Novo" nem remoção — a chamada é lançada, alterada (181.01) ou excluída (180.01) na tela da aula (Pautas::chamada)
+        'pautas' => [
+            'titulo' => 'Pautas de chamada', 'singular' => 'aula', 'novo' => '', 'artigo' => 'a', 'sem_ativo' => true,
+            'sem_novo' => true, 'sem_remover' => true, 'aviso_alterar' => '181.01', 'datas' => true,
+            'subtitulo' => 'Aulas das turmas: lance a chamada, os conteúdos e o diário de classe, justifique faltas e agende reposições',
+            'api' => 'pauta', 'tela' => 'pedagogia_pautas', 'tabela' => 'pauta', 'item' => '1059', 'relatorios' => '03',
+            'busca' => 'Turma, curso, disciplina, professor ou número da pauta', 'ordem' => 'data_desc', 'ajuda' => 'saxweb-pautas-de-chamada',
+            'filtros' => [
+                'situacao' => ['Situação', ['' => 'Todas', 'PREVISTA' => 'Previstas', 'LANCADA' => 'Lançadas']],
+                'empresa' => ['Empresa', ['' => 'Todas'], 'empresas'],
+                'curso' => ['Curso', ['' => 'Todos'], 'cursos'],
+                'turma' => ['Turma', ['' => 'Todas'], 'turmas'],
+                'disciplina' => ['Disciplina', ['' => 'Todas'], 'disciplinas'],
+                'professor' => ['Professor', ['' => 'Todos'], 'professores'],
+            ],
+            'pdf_titulo' => 'Pautas de chamada',
+            'pdf' => [['Nº', 'codigo', '6%', 'num'], ['Aula', 'data', '12%', 'aula'], ['Turma', 'nome_turma', '22%'], ['Disciplina', 'nome_disciplina', '18%'],
+                ['Professor', 'nome_professor', '16%'], ['Alunos', 'qtd_alunos', '6%', 'num'], ['Presentes', 'presentes', '7%', 'num'],
+                ['Evasão', 'evasao', '6%', 'num'], ['Situação', 'situacao', '7%', 'situacao_pauta']],
+            'pdf_orientacao' => 'landscape',
+        ],
     ];
+
+    private const SITUACOES_PAUTA = ['LANCADA' => 'Lançada', 'PREVISTA' => 'Prevista'];
 
     private const FORMATOS = ['MODULAR' => 'Modular', 'REGULAR' => 'Regular'];
     private const AVALIACOES = ['POR PACOTE' => 'Por pacote', 'POR DISCIPLINA' => 'Por disciplina'];
@@ -180,7 +205,7 @@ class Cadastros extends BaseController
         ];
         $c['filtros'] = $this->opcoesFiltros($c);
         return view('pedagogia/cadastros/index', $this->contexto($c, $styles, $scripts, '/dist/js/pedagogia/cadastros/index.js') + [
-            'pode_excluir' => has_permission(self::permissao($c, '04')),
+            'pode_excluir' => empty($c['sem_remover']) && has_permission(self::permissao($c, '04')),
         ]);
     }
 
@@ -202,6 +227,13 @@ class Cadastros extends BaseController
     private function formulario(string $chave, string $modo, string $funcao, ?int $id = null)
     {
         $c = $this->cadastro($chave);
+        // Pautas: a aula abre na tela da chamada (sem formulário de cadastro)
+        if ($chave === 'pautas') {
+            if ($id === null) {
+                throw PageNotFoundException::forPageNotFound();
+            }
+            return redirect()->to(base_url('pedagogia/pautas/chamada/' . $id . ($modo === 'edit' ? '?alterar=1' : '')));
+        }
         if ($negado = $this->semPermissao($c, self::permissao($c, $funcao))) {
             return $negado;
         }
@@ -294,6 +326,15 @@ class Cadastros extends BaseController
                 $partes[] = $c['artigo'] === 'a' ? 'Ativas e inativas' : 'Ativos e inativos';
             }
         }
+        // Período (Pautas): data inicial e final da aula
+        if (!empty($c['datas'])) {
+            foreach (['data_de' => 'De', 'data_ate' => 'Até'] as $campo => $rotulo) {
+                if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $g($campo))) {
+                    $query[$campo] = $g($campo);
+                    $partes[] = $rotulo . ': ' . implode('/', array_reverse(explode('-', $g($campo))));
+                }
+            }
+        }
         if ($g('avancado') !== '') {
             $query['avancado'] = $g('avancado');
         }
@@ -339,6 +380,10 @@ class Cadastros extends BaseController
                             return self::FORMATOS[$valor] ?? '';
                         case 'andamento':
                             return self::ANDAMENTOS[$valor] ?? '';
+                        case 'situacao_pauta':
+                            return self::SITUACOES_PAUTA[$valor] ?? '';
+                        case 'aula':
+                            return ($valor ? implode('/', array_reverse(explode('-', substr((string) $valor, 0, 10)))) : '') . (!empty($r->hora) ? ' ' . $r->hora : '');
                         case 'data':
                             return $valor ? implode('/', array_reverse(explode('-', substr((string) $valor, 0, 10)))) : '';
                         case 'horas':
@@ -350,7 +395,7 @@ class Cadastros extends BaseController
                     }
                 }, $c['pdf']);
             }, $dados->data);
-            return $exportacao->pdf($arquivo, $c['pdf_titulo'], $cabecalho, $linhas, $descricaoFiltros);
+            return $exportacao->pdf($arquivo, $c['pdf_titulo'], $cabecalho, $linhas, $descricaoFiltros, $c['pdf_orientacao'] ?? 'portrait');
         }
 
         // Planilha e CSV com as colunas e a ordem que o usuário escolheu na grid (sem escolha: as padrão)
@@ -364,6 +409,13 @@ class Cadastros extends BaseController
             'avaliacao' => fn($col) => [[$col->rotulo, fn($r) => self::AVALIACOES[$r->{$col->dado} ?? ''] ?? '', false]],
             'andamento' => fn($col) => [[$col->rotulo, fn($r) => self::ANDAMENTOS[$r->{$col->dado} ?? ''] ?? '', false]],
             'status'    => fn($col) => [[$col->rotulo, fn($r) => trim((string) ($r->{$col->dado} ?? '')), false]],
+            // Pautas
+            'aula'      => fn($col) => [['Data da aula', fn($r) => self::dataBr($r->data ?? ''), false], ['Hora', fn($r) => (string) ($r->hora ?? ''), false]],
+            'disciplina' => fn($col) => [[$col->rotulo, fn($r) => trim((string) ($r->{$col->dado} ?? '')), false]],
+            'presenca'  => fn($col) => [['Alunos', fn($r) => (int) ($r->qtd_alunos ?? 0), false], ['Presentes', fn($r) => (int) ($r->presentes ?? 0), false],
+                ['% de presença', fn($r) => $r->perc_presenca === null ? '' : (float) $r->perc_presenca, false]],
+            'evasao'    => fn($col) => [[$col->rotulo, fn($r) => (int) ($r->{$col->dado} ?? 0), false]],
+            'situacao_pauta' => fn($col) => [[$col->rotulo, fn($r) => self::SITUACOES_PAUTA[$r->{$col->dado} ?? ''] ?? '', false]],
         ]);
         if (!$linhas) {
             return $this->response->setStatusCode(502)->setBody('Não foi possível carregar as colunas da listagem agora. Volte e tente novamente.');
@@ -371,6 +423,11 @@ class Cadastros extends BaseController
         return $formato === 'csv'
             ? $exportacao->csv($arquivo, $linhas)
             : $exportacao->xlsx($arquivo, mb_substr($c['titulo'], 0, 31), $linhas, $descricaoFiltros, $colunasTexto, 'C2');
+    }
+
+    private static function dataBr($valor): string
+    {
+        return $valor ? implode('/', array_reverse(explode('-', substr((string) $valor, 0, 10)))) : '';
     }
 
     // Minutos -> 'HH:MM' (carga horária do curso: soma da duração das aulas das disciplinas)
