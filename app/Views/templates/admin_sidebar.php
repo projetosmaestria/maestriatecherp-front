@@ -953,6 +953,12 @@
 				</a>
 			</li>
 			<li class="nav-item">
+				<a <?= bloqueio_permissao('1053.01') ?> href="<?= base_url('sales/nota_debito_antecipacao') ?>" class="nav-link <?= ($controller == "\App\Controllers\Sales\Nota_debito_antecipacao") ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-file-invoice-dollar"></i>
+					<p>Notas de débito de antecipações</p>
+				</a>
+			</li>
+			<li class="nav-item">
 				<a <?= (has_permission('1043.01') || has_permission('033.20') || has_permission('485.01')) ? '' : bloqueio_permissao('1043.01') ?> href="<?= base_url('sales/received_documents') ?>" class="nav-link <?= ($controller == "\App\Controllers\Sales\Received_documents") ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-inbox"></i>
 					<p>Documentos recebidos</p>

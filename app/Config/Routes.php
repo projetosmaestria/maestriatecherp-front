@@ -100,6 +100,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('received_documents/danfe/(:num)', 'Received_documents::danfe/$1');
         $routes->get('received_documents/xml/(:num)', 'Received_documents::xml/$1');
         $routes->get('received_documents/exportar/(:alpha)', 'Received_documents::exportar/$1');
+
+        // Notas de débito de antecipações (Reforma Tributária, 1053; API /nota_debito_antecipacao)
+        $routes->get('nota_debito_antecipacao', 'Nota_debito_antecipacao::index');
+        $routes->get('nota_debito_antecipacao/exportar/(:alpha)', 'Nota_debito_antecipacao::exportar/$1');
     });
 
     $routes->group('general', ["namespace" => "App\Controllers\General"], function($routes) {

@@ -231,6 +231,8 @@ class UserLog extends BaseController
         // Documentos fiscais recebidos: manifestações e XML completo (registro = nfe_destinadas.ID) e a configuração por empresa
         'nfe_destinadas' => ['nome' => 'Documentos fiscais recebidos', 'tela' => 'sales/received_documents#'],
         'dfe_configuracao' => ['nome' => 'Configuração dos documentos fiscais recebidos', 'tela' => 'sales/received_documents/configuracao?empresa='],
+        // Notas de débito de antecipações: pendência criada pela antecipação, emissão, dispensa e cancelamento (registro = ID)
+        'nota_debito_antecipacao' => ['nome' => 'Notas de débito de antecipações', 'tela' => 'sales/nota_debito_antecipacao?id='],
         // Créditos de CBS/IBS: marcação "sem direito" (registro = ID do documento) e a credencial da Receita por raiz de CNPJ
         'credito_ibscbs_documento' => ['nome' => 'Créditos de CBS/IBS', 'tela' => 'accounting/ibs_cbs_credits#'],
         'credito_ibscbs_configuracao' => ['nome' => 'Credencial da Receita (CBS)', 'tela' => 'accounting/ibs_cbs_credits/configuracao?base='],

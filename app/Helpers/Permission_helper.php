@@ -1196,6 +1196,17 @@ if (!function_exists('permissoes_grupos')) {
                     '06' => ['configurar o certificado digital e os documentos fiscais recebidos', 'Certificado e configuração'],
                 ],
             ],
+            // Notas de débito de antecipações (Reforma Tributária: NF-e de débito do pagamento antecipado; SAX Web, ao lado da 033)
+            '1053' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; 1053 - Notas de débito de antecipações',
+                'objeto' => 'as notas de débito de antecipações',
+                'funcoes' => [
+                    '01' => ['consultar as notas de débito de antecipações', 'Consultar'],
+                    '02' => ['emitir a nota de débito de uma antecipação', 'Emitir nota de débito'],
+                    '03' => ['dispensar a nota de débito ou cancelar a antecipação', 'Dispensar e cancelar'],
+                    '04' => ['exportar as notas de débito de antecipações', 'Relatórios'],
+                ],
+            ],
             // Etiquetas (Parâmetros > Configurações de etiquetas e geração a partir de pedidos, faturamentos e caixas)
             '085' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Configurações &gt; 085 - Configurações de etiquetas',
