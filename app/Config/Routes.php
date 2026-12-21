@@ -120,6 +120,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('clients/edit/(:num)', 'Clients::edit/$1');
         $routes->get('clients/view/(:num)', 'Clients::view/$1');
         $routes->get('clients/posicao/(:num)', 'Clients::posicao/$1');
+        $routes->get('clients/conta_corrente/(:num)/(:alpha)', 'Clients::contaCorrente/$1/$2');
         $routes->get('clients/exportar/(:alpha)', 'Clients::exportar/$1');
         $routes->get('clients/relatorio', 'Clients::relatorio');
         $routes->get('clients/relatorio/gerar/(:alpha)', 'Clients::relatorioGerar/$1');
