@@ -538,7 +538,7 @@ async function BuscarFotos() {
 }
 
 $(document).ready(() => {
-  // Total do celular (depois de todos os módulos: o helper_form_sale.js carregado à parte também define um)
+  // Total do celular (depois de todos os módulos: o helper_form_sale.js também define um)
   definirTotal(TotalGeral);
   // Desconto geral (% ou valor): refaz o total, os impostos e as parcelas (antes não refazia e a gravação dava 422)
   ligarDescontoGeral(TotalGeral);
