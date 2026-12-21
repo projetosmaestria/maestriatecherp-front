@@ -11,7 +11,7 @@
  */
 $avisos = [
     'lancar' => '1059.02', 'alterar' => '181.01', 'excluir' => '180.01', 'data' => '183.01', 'finalizar' => '1059.04',
-    'justificar' => '1059.05', 'reposicao' => '1059.06', 'relatorios' => '1059.03', 'obs-incluir' => '001.19', 'turma' => '434.01',
+    'justificar' => '1059.05', 'reposicao' => '1059.06', 'relatorios' => '1059.03', 'obs-incluir' => '001.19', 'obs-ver' => '001.10', 'turma' => '434.01',
 ];
 ?>
 

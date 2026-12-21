@@ -24,6 +24,7 @@ import { extrasCurso, carregarResumoCurso, desenharResumoCurso } from "./curso.j
 import { extrasDisciplina, carregarResumoDisciplina, desenharResumoDisciplina } from "./disciplina.js";
 import { extrasSala, carregarResumoSala, desenharResumoSala } from "./sala.js";
 import { extrasTurma, carregarResumoTurma, desenharResumoTurma, MAIS_ACOES_TURMA, acaoTurma, seloAndamento } from "./turma.js";
+import { DESENHOS_REPOSICAO, colunaAcoesReposicao, carregarResumoReposicao, desenharResumoReposicao, rodapePreviaReposicao, MAIS_ACOES_REPOSICAO, acaoReposicao, alterarReposicao, iniciarReposicoes } from "./reposicao.js";
 import { DESENHOS_PAUTA, colunaAcoesPauta, carregarResumoPauta, desenharResumoPauta, rodapePreviaPauta, MAIS_ACOES_PAUTA, acaoPauta, iniciarRelatoriosPauta, rotaChamada } from "./pauta.js";
 
 export function escapar(texto) {
@@ -206,6 +207,20 @@ export const CADASTROS = {
         acao: acaoPauta,
         aoIniciar: iniciarRelatoriosPauta,
     },
+    // Reposições: sem formulário; agendar e alterar numa janela da listagem (reposicao.js e ../reposicoes/modal.js)
+    reposicoes: {
+        api: "/reposicao", tela: "pedagogia_reposicoes", singular: "reposição", plural: "reposições", genero: "a",
+        subtitulo: (r) => `Contrato ${r.contrato}`,
+        prioridade: { data: 1, nome_aluno: 1, presenca: 2, data_aula: 2, tipo: 3, nome_professor: 4, nome_sala: 5, codigo: 6 },
+        ordemInicial: { coluna: "data", direcao: "asc" },
+        colunaAcoes: colunaAcoesReposicao,
+        previa: { carregar: carregarResumoReposicao, desenhar: desenharResumoReposicao },
+        rodapePrevia: rodapePreviaReposicao,
+        maisAcoes: MAIS_ACOES_REPOSICAO,
+        acao: acaoReposicao,
+        abrir: (codigo, r, recarregar) => alterarReposicao(codigo, recarregar),
+        aoIniciar: iniciarReposicoes,
+    },
 };
 
 // Desenho das colunas próprias dos cadastros na grid
@@ -228,6 +243,7 @@ export const DESENHOS = {
         return `<span class="badge badge-light border">${hex ? `<i class="fas fa-circle mr-1" style="color:${hex};font-size:.6em;vertical-align:middle"></i>` : ""}${escapar(r[c.dado])}</span>${r.status_oculto === "S" ? ' <i class="fas fa-eye-slash text-muted" title="Status oculto na consulta de turmas"></i>' : ""}`;
     },
     ...DESENHOS_PAUTA,
+    ...DESENHOS_REPOSICAO,
     situacao: (c, r, def) => {
         const a = def && def.genero === "a" ? "a" : "o";
         return r[c.dado] === "N" ? `<span class="badge badge-secondary">Inativ${a}</span>` : `<span class="badge badge-success">Ativ${a}</span>`;

@@ -139,7 +139,33 @@ class Cadastros extends BaseController
                 ['Evasão', 'evasao', '6%', 'num'], ['Situação', 'situacao', '7%', 'situacao_pauta']],
             'pdf_orientacao' => 'landscape',
         ],
+        // Reposições de aulas (desktop u_consultareposicao; permissões das Pautas: 1059.01 consultar, 1059.06 agendar,
+        // alterar, excluir e presença, 1059.03 exportar e guia). Sem formulário: a reposição nasce da falta do aluno
+        // ("Nova reposição" escolhe a falta) e é alterada num modal na própria listagem (cadastros/reposicao.js)
+        'reposicoes' => [
+            'titulo' => 'Reposições', 'singular' => 'reposição', 'novo' => 'Nova reposição', 'artigo' => 'a', 'sem_ativo' => true,
+            'novo_modal' => true, 'perm_novo' => '1059.06', 'perm_excluir' => '1059.06', 'aviso_alterar' => '1059.06',
+            'datas' => ['Reposições de', false],
+            'subtitulo' => 'Aulas perdidas repostas em outra turma ou em um dia especial: agende, remarque e registre a presença',
+            'api' => 'reposicao', 'tela' => 'pedagogia_reposicoes', 'tabela' => 'pauta_aula_reposicao', 'item' => '1059', 'relatorios' => '03',
+            'busca' => 'Aluno, turma, disciplina, professor, sala ou número do contrato', 'ordem' => 'data', 'ajuda' => 'saxweb-reposicoes-de-aulas',
+            'filtros' => [
+                'momento' => ['Período', ['PROXIMAS' => 'Próximas', 'REALIZADAS' => 'Realizadas', '' => 'Todas']],
+                'presenca' => ['Presença', ['' => 'Todas', 'AGUARDANDO' => 'Aguardando', 'COMPARECEU' => 'Compareceu', 'FALTOU' => 'Faltou']],
+                'tipo' => ['Onde', ['' => 'Todas', 'OUTRA_TURMA' => 'Outra turma', 'DIA_ESPECIAL' => 'Dia especial']],
+                'empresa' => ['Empresa', ['' => 'Todas'], 'empresas'],
+                'curso' => ['Curso', ['' => 'Todos'], 'cursos'],
+                'turma' => ['Turma da aula perdida', ['' => 'Todas'], 'turmas'],
+                'turma_reposicao' => ['Turma da reposição', ['' => 'Todas'], 'turmas'],
+                'professor' => ['Professor', ['' => 'Todos'], 'professores'],
+            ],
+            'remover' => 'Cada reposição removida desmarca a falta do aluno, fica registrada no histórico de observação dele e o status do contrato é refeito.',
+            'pdf_titulo' => 'Agenda de reposições', 'pdf_corpo' => 'pedagogia/reposicoes/pdf_agenda',
+        ],
     ];
+
+    private const TIPOS_REPOSICAO = ['OUTRA_TURMA' => 'Outra turma', 'DIA_ESPECIAL' => 'Dia especial'];
+    private const PRESENCAS_REPOSICAO = ['AGUARDANDO' => 'Aguardando', 'COMPARECEU' => 'Compareceu', 'FALTOU' => 'Faltou'];
 
     private const SITUACOES_PAUTA = ['LANCADA' => 'Lançada', 'PREVISTA' => 'Prevista'];
 
@@ -205,7 +231,7 @@ class Cadastros extends BaseController
         ];
         $c['filtros'] = $this->opcoesFiltros($c);
         return view('pedagogia/cadastros/index', $this->contexto($c, $styles, $scripts, '/dist/js/pedagogia/cadastros/index.js') + [
-            'pode_excluir' => empty($c['sem_remover']) && has_permission(self::permissao($c, '04')),
+            'pode_excluir' => empty($c['sem_remover']) && has_permission($c['perm_excluir'] ?? self::permissao($c, '04')),
         ]);
     }
 
@@ -233,6 +259,13 @@ class Cadastros extends BaseController
                 throw PageNotFoundException::forPageNotFound();
             }
             return redirect()->to(base_url('pedagogia/pautas/chamada/' . $id . ($modo === 'edit' ? '?alterar=1' : '')));
+        }
+        // Reposições: a listagem abre a prévia (ver) ou o modal de alteração (editar) da reposição
+        if ($chave === 'reposicoes') {
+            if ($id === null) {
+                throw PageNotFoundException::forPageNotFound();
+            }
+            return redirect()->to(base_url('pedagogia/cadastros/reposicoes?reposicao=' . $id . ($modo === 'edit' ? '&alterar=1' : '')));
         }
         if ($negado = $this->semPermissao($c, self::permissao($c, $funcao))) {
             return $negado;
@@ -326,7 +359,7 @@ class Cadastros extends BaseController
                 $partes[] = $c['artigo'] === 'a' ? 'Ativas e inativas' : 'Ativos e inativos';
             }
         }
-        // Período (Pautas): data inicial e final da aula
+        // Período (Pautas: data da aula; Reposições: data da reposição)
         if (!empty($c['datas'])) {
             foreach (['data_de' => 'De', 'data_ate' => 'Até'] as $campo => $rotulo) {
                 if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $g($campo))) {
@@ -361,6 +394,13 @@ class Cadastros extends BaseController
         $exportacao = new Exportacao($this->curl);
         $arquivo = 'pedagogia-' . str_replace('_', '-', $c['chave']) . '-' . date('Ymd-Hi');
 
+        // Relatório com layout próprio (Reposições: agenda agrupada por dia)
+        if ($formato === 'pdf' && !empty($c['pdf_corpo'])) {
+            return $exportacao->pdf($arquivo, $c['pdf_titulo'], [], [], $descricaoFiltros, 'portrait', [
+                'corpo' => view($c['pdf_corpo'], ['linhas' => $dados->data, 'tipos' => self::TIPOS_REPOSICAO, 'presencas' => self::PRESENCAS_REPOSICAO]),
+                'estilos' => self::ESTILOS_AGENDA, 'total' => count($dados->data),
+            ]);
+        }
         if ($formato === 'pdf') {
             $cabecalho = [];
             foreach ($c['pdf'] as $col) {
@@ -416,6 +456,13 @@ class Cadastros extends BaseController
                 ['% de presença', fn($r) => $r->perc_presenca === null ? '' : (float) $r->perc_presenca, false]],
             'evasao'    => fn($col) => [[$col->rotulo, fn($r) => (int) ($r->{$col->dado} ?? 0), false]],
             'situacao_pauta' => fn($col) => [[$col->rotulo, fn($r) => self::SITUACOES_PAUTA[$r->{$col->dado} ?? ''] ?? '', false]],
+            // Reposições
+            'reposicao_quando' => fn($col) => [['Data da reposição', fn($r) => self::dataBr($r->data ?? ''), false], ['Início', fn($r) => (string) ($r->hora_inicio ?? ''), false],
+                ['Fim', fn($r) => (string) ($r->hora_fim ?? ''), false]],
+            'aula_perdida' => fn($col) => [['Aula perdida', fn($r) => self::dataBr($r->data_aula ?? ''), false], ['Turma da aula perdida', fn($r) => (string) ($r->nome_turma ?? ''), false],
+                ['Disciplina', fn($r) => (string) ($r->nome_disciplina ?? ''), false]],
+            'reposicao_onde' => fn($col) => [['Onde', fn($r) => self::TIPOS_REPOSICAO[$r->tipo ?? ''] ?? '', false], ['Turma da reposição', fn($r) => (string) ($r->nome_turma_reposicao ?? ''), false]],
+            'presenca_reposicao' => fn($col) => [[$col->rotulo, fn($r) => self::PRESENCAS_REPOSICAO[$r->presenca ?? ''] ?? '', false]],
         ]);
         if (!$linhas) {
             return $this->response->setStatusCode(502)->setBody('Não foi possível carregar as colunas da listagem agora. Volte e tente novamente.');
@@ -424,6 +471,14 @@ class Cadastros extends BaseController
             ? $exportacao->csv($arquivo, $linhas)
             : $exportacao->xlsx($arquivo, mb_substr($c['titulo'], 0, 31), $linhas, $descricaoFiltros, $colunasTexto, 'C2');
     }
+
+    private const ESTILOS_AGENDA = '
+        .ag-dia { margin: 10px 0 4px; font-size: 11px; font-weight: bold; }
+        .ag-tab { width: 100%; border-collapse: collapse; font-size: 8.5px; margin-bottom: 6px; }
+        .ag-tab th, .ag-tab td { border: 1px solid #c9ced6; padding: 3px 4px; vertical-align: top; }
+        .ag-tab th { background: #eef1f4; text-align: left; }
+        .ag-sub { color: #555; }
+    ';
 
     private static function dataBr($valor): string
     {

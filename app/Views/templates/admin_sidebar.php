@@ -2359,7 +2359,7 @@
 				]],
 				['Agendamentos', 'fa-calendar-alt', [
 					['Feriados', 'fa-calendar-day', 'financial/holidays', '1026.01', null, '\App\Controllers\Financial\Holidays'],
-					['Reposições', 'fa-redo'],
+					['Reposições', 'fa-redo', 'pedagogia/cadastros/reposicoes', '1059.01', 'reposicoes'],
 				]],
 			];
 			// Cadastro aberto: o segmento da rota (pedagogia/cadastros/<cadastro>) marca o item ativo

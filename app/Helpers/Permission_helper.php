@@ -633,7 +633,7 @@ if (!function_exists('permissoes_grupos')) {
                     '03' => ['emitir os relatórios das pautas de chamada', 'Relatórios'],
                     '04' => ['finalizar ou estornar a finalização da disciplina na turma', 'Finalizar/estornar disciplina'],
                     '05' => ['justificar faltas dos alunos', 'Justificar falta'],
-                    '06' => ['agendar ou excluir reposições de aula', 'Agendar/excluir reposição'],
+                    '06' => ['agendar, alterar ou excluir reposições de aula e registrar a presença nelas', 'Agendar/excluir reposição'],
                 ],
             ],
             '180' => ['caminho' => 'Aba Pedagógico &gt; Pautas de chamada &gt; 180 - Excluir Chamadas', 'funcoes' => ['01' => ['excluir a chamada de uma aula', 'Excluir Chamadas']]],

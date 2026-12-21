@@ -176,6 +176,8 @@ $(async function () {
         guardarFiltros();
         if (tabela) tabela.ajax.reload();
     };
+    // Depois de uma ação (menu, prévia, janela): a grid volta na mesma página
+    const recarregarGrid = () => tabela && tabela.ajax.reload(null, false);
 
     // Filtro avançado: qualquer campo do cadastro (inclusive fora da grid), salvo por usuário ou para todos
     filtroAvancado = criarFiltroAvancado({
@@ -222,9 +224,10 @@ $(async function () {
         $("#filtro_texto").trigger("focus");
     });
 
+    let painel = null;
     if (def.previa) {
         // Cursos: o clique na linha abre a prévia; duplo clique, Enter ou "Abrir cadastro" abre o registro
-        const painel = criarPainelDetalhe({
+        painel = criarPainelDetalhe({
             chave: def.tela,
             carregar: def.previa.carregar,
             desenhar: (d) => ({
@@ -235,7 +238,8 @@ $(async function () {
         });
         ligarPreviaGrid({
             painel, container: "#grid-lista", grid: "#datatable-cadastro-pedagogia", tabela: () => tabela,
-            abrir: (codigo) => (location.href = rotaVer(codigo)),
+            // Reposições: o registro abre numa janela da própria listagem (def.abrir)
+            abrir: (codigo) => (def.abrir ? def.abrir(codigo, registros.get(String(codigo)), recarregarGrid) : (location.href = rotaVer(codigo))),
         });
     } else {
         // Clique na linha abre o registro; caixa de seleção e botões mantêm o próprio comportamento
@@ -251,7 +255,7 @@ $(async function () {
     $(document).on("click", "[data-acao-cadastro]", function (e) {
         e.preventDefault();
         const r = registros.get(String($(this).data("codigo")));
-        if (r && def.acao) def.acao($(this).data("acao-cadastro"), r, { recarregar: () => tabela && tabela.ajax.reload(null, false) });
+        if (r && def.acao) def.acao($(this).data("acao-cadastro"), r, { recarregar: recarregarGrid });
     });
 
     // Remoção dos selecionados: tudo ou nada (a API responde 409 com os que estão em uso)
@@ -280,8 +284,8 @@ $(async function () {
         abrirExportacao({ url: `${rota}/exportar/${formato}?${params}`, formato, tabela, titulo: $(".tela-cabecalho h1").first().text().trim() });
     });
 
-    // Botões próprios da tela (Pautas: relatórios do cabeçalho com os filtros atuais)
-    if (def.aoIniciar) def.aoIniciar({ lerFiltros, tabela: () => tabela });
+    // Botões próprios da tela (Pautas: relatórios do cabeçalho com os filtros atuais; Reposições: Nova reposição)
+    if (def.aoIniciar) def.aoIniciar({ lerFiltros, tabela: () => tabela, painel, recarregar: recarregarGrid });
 
     $("#filtro_texto").trigger("focus");
 });
