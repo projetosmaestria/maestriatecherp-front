@@ -352,6 +352,7 @@ const ROTAS = [
   { rota: 'param/integracoes/balanca', modulo: 11, nome: 'Balanças (carga de produtos)' },
   { rota: 'param/integracoes/xkeychat/envios', modulo: 11, nome: 'Envios do XKEYchat' },
   { rota: 'param/integracoes/magento2/pedidos', modulo: 11, nome: 'Pedidos do Magento 2' },
+  { rota: 'param/integracoes/demander/pedidos', modulo: 11, nome: 'Pedidos da Demander' },
   { rota: 'param/integracoes/lojaintegrada', modulo: 11, nome: 'Loja Integrada' },
   { rota: 'param/integracoes/lojaintegrada/pedidos', modulo: 11, nome: 'Pedidos da Loja Integrada' },
   { rota: 'param/integracoes/sisecommerce', modulo: 11, nome: 'SIS eCommerce' },
