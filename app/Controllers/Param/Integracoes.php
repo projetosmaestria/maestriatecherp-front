@@ -180,6 +180,24 @@ class Integracoes extends BaseController
         return $this->tela('param/integracoes/projuris');
     }
 
+    /**
+     * GET param/integracoes/balanca[/empresa] — Integrações > Balanças: balanças etiquetadoras da empresa (modelo, pasta),
+     * carga de produtos gerada pela API e gravada na pasta pelo SAX Balança, e o arquivo para baixar.
+     * Permissões: 1014 (.01 consultar, .03 alterar) ou 315; 433.91 (Integrar Produtos Balança) para baixar a carga.
+     */
+    public function balanca($empresa = null)
+    {
+        if (!self::algumaPermissao(['1014.01', '315.01'])) {
+            return sem_permissao('1014.01', 'modulos');
+        }
+        $this->context['pagetitle'] = 'Balanças';
+        $this->context['empresa'] = $empresa !== null && ctype_digit((string) $empresa) ? (int) $empresa : null;
+        $this->context['bloqueio_alterar'] = self::bloqueioAlguma(['1014.03', '315.03']);
+        $this->context['aviso_baixar'] = bloqueio_permissao('433.91', 'data-aviso-baixar');
+        $this->scripts_m[] = '/dist/js/param/integracoes/balanca.js';
+        return $this->tela('param/integracoes/balanca');
+    }
+
     /** GET param/integracoes/pendencias — Pendências de integração (fila do desktop; reprocessar/excluir as do ProJuris). */
     public function pendencias()
     {

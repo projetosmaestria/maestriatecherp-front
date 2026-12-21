@@ -1262,6 +1262,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Integrações > ProJuris e Pendências de integração
         $routes->get('integracoes/projuris', 'Integracoes::projuris');
         $routes->get('integracoes/projuris/(:num)', 'Integracoes::projuris/$1');
+        $routes->get('integracoes/balanca', 'Integracoes::balanca');
+        $routes->get('integracoes/balanca/(:num)', 'Integracoes::balanca/$1');
         $routes->get('integracoes/pendencias', 'Integracoes::pendencias');
         $routes->get('integracoes/pendencias/exportar/(:alpha)', 'Integracoes::pendenciasExportar/$1');
         // Integrações > XKEYchat (configuração, cobrança automática e envios)
