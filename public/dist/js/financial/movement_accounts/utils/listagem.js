@@ -65,6 +65,15 @@ function colunaAcoes(c, filiaisOpenFinance) {
                 title="${habilitada ? "Open Finance habilitado" : "Conectar ao Open Finance"}">
                 <i class="fas fa-university"></i>
             </button>`;
+        // Só o acesso restrito (a API confere de novo): revoga a conexão que falhou no banco e gera um link novo
+        if (habilitada && document.querySelector(".content.tela[data-restrito='1']")) {
+            botaoOpenFinance += `
+            <button type="button" class="btn btn-sm btn-outline-warning btn-open-finance-refazer"
+                data-codigo="${escapar(c.codigo)}" data-nome="${escapar(String(c.nome || "").trim())}"
+                title="Acesso restrito: refazer a conexão do Open Finance (revoga e gera um novo link de autorização)">
+                <i class="fas fa-redo"></i>
+            </button>`;
+        }
     }
     // Sem a permissão Alterar (122.03) o clique em Editar mostra o aviso em vez de abrir a tela
     return `

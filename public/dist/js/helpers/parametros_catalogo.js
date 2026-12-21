@@ -47,6 +47,27 @@ function lerDecimal(texto) {
 function controle(nivel, c, valor, valores) {
     const id = `${nivel}_${c.chave}`;
     const attrs = `id="${id}" data-chave="${c.chave}"${c.opcoesPor ? ` data-depende="${escapar(c.opcoesPor.campo)}"` : ""}`;
+    // "campos_ordem": campos marcados na ordem da lista (chaves separadas por vírgula; vazio = `padraoCampos`, ex.: os
+    // campos do ticket da pesagem). A lista grava num campo oculto, que é o lido como os demais
+    if (c.tipo === "campos_ordem") {
+        const marcados = String(valor ?? "").split(",").filter((k) => k && c.opcoes && c.opcoes[k]);
+        const escolhidos = marcados.length ? marcados : (c.padraoCampos || []);
+        const lista = [...escolhidos, ...Object.keys(c.opcoes || {}).filter((k) => !escolhidos.includes(k))];
+        const seta = (k, direcao, icone, texto) => `<button type="button" class="btn btn-sm btn-light border campos-ordem-mover ml-1" data-direcao="${direcao}" aria-label="${texto}: ${escapar(c.opcoes[k])}" title="${texto}"><i class="fas ${icone}"></i></button>`;
+        return `<div class="campos-ordem" data-chave="${c.chave}">
+            <input type="hidden" class="campo-parametro" ${attrs} value="${escapar(valor ?? "")}">
+            <ul class="list-group mb-2" style="max-height: 300px; overflow-y: auto;" aria-label="${escapar(c.rotulo)}">
+                ${lista.map((k) => `<li class="list-group-item d-flex align-items-center py-1 px-2" data-campo="${escapar(k)}">
+                    <div class="custom-control custom-checkbox flex-grow-1">
+                        <input type="checkbox" class="custom-control-input campos-ordem-marcar" id="${id}_${escapar(k)}" ${escolhidos.includes(k) ? "checked" : ""}>
+                        <label class="custom-control-label" for="${id}_${escapar(k)}">${escapar(c.opcoes[k])}</label>
+                    </div>
+                    ${seta(k, -1, "fa-arrow-up", "Subir")}${seta(k, 1, "fa-arrow-down", "Descer")}
+                </li>`).join("")}
+            </ul>
+            <button type="button" class="btn btn-sm btn-outline-secondary campos-ordem-padrao"><i class="fas fa-undo mr-1"></i>Restaurar padrão</button>
+        </div>`;
+    }
     if (c.tipo === "sn") {
         return `<div class="custom-control custom-switch mt-1">
             <input type="checkbox" class="custom-control-input campo-parametro" ${attrs} ${valor === "S" ? "checked" : ""}>
@@ -173,6 +194,23 @@ export function criarEditorParametros({ container, nivel, busca = null, vazio = 
             if (!Object.prototype.hasOwnProperty.call(opcoes, String(atual[dep] ?? ""))) atual[dep] = Object.keys(opcoes)[0];
             $(this).html(Object.entries(opcoes).map(([v, t]) => `<option value="${escapar(v)}" ${String(v) === String(atual[dep]) ? "selected" : ""}>${escapar(t)}</option>`).join(""));
         });
+    });
+    // Lista de campos em ordem: marcar, subir/descer e restaurar o padrão gravam no campo oculto do parâmetro
+    const gravarCampos = ($bloco) => {
+        const v = $bloco.find("li").filter((_, li) => $(li).find(".campos-ordem-marcar").is(":checked")).map((_, li) => $(li).data("campo")).get().join(",");
+        $bloco.find("input.campo-parametro").val(v).trigger("change");
+    };
+    $c.on("change", ".campos-ordem-marcar", function () { gravarCampos($(this).closest(".campos-ordem")); });
+    $c.on("click", ".campos-ordem-mover", function () {
+        const $li = $(this).closest("li");
+        if (Number($(this).data("direcao")) < 0) $li.prev().before($li); else $li.next().after($li);
+        $(this).trigger("focus");
+        gravarCampos($(this).closest(".campos-ordem"));
+    });
+    $c.on("click", ".campos-ordem-padrao", function () {
+        const chave = $(this).closest(".campos-ordem").data("chave");
+        atual[chave] = "";
+        desenhar();
     });
     if (busca) $(busca).on("input", filtrar);
 
