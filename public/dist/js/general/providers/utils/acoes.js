@@ -2,12 +2,14 @@ import { escapar, moeda, qtd, qtdUnidade, dataBr, base, itensMenu as montarItens
 import { abrirSaldos } from "../../../helpers/janela_saldos.js";
 import { abrirVinculoMercos, marcarItemMercos } from "../../../helpers/mercos_vinculo.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
+import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 
 /*
  * Menu "Mais ações" do fornecedor (linha da listagem e prévia), com as ações do menu de contexto da consulta de
  * fornecedores do SAX desktop. Sem a permissão o item aparece e o clique mostra o aviso (data-aviso-<ação> da .tela).
  * As consultas abrem numa janela (API /fornecedor/:id/credito, /compras, /vinculados, /saldos, /contatos); os atalhos abrem Contas a
- * pagar, Faturamentos e Orçamentos de compra já com o filtro avançado do fornecedor.
+ * pagar, Faturamentos e Orçamentos de compra já com o filtro avançado do fornecedor. Com o módulo Shopping liberado
+ * entra "Agrupar/desagrupar na chamada de capital" (PUT /fornecedor/:id/chamada-capital, permissão 002.03).
  */
 
 const fornecedores = new Map();
@@ -42,9 +44,21 @@ const GRUPOS = [
     ]],
 ];
 
+// Módulo Shopping liberado (GET /fornecedor/parametros, chamada_capital): mostra o agrupamento na chamada de capital
+let chamadaCapitalAtiva = false;
+export function definirChamadaCapital(ativa) {
+    chamadaCapitalAtiva = !!ativa;
+}
+export const chamadaCapitalLigada = () => chamadaCapitalAtiva;
+
 export function itensMenu(f) {
     lembrar(f);
-    return marcarItemMercos(montarItens(GRUPOS, { atributo: "acao-fornecedor", codigo: f.codigo }));
+    const grupos = chamadaCapitalAtiva
+        ? GRUPOS.map(([titulo, itens]) => [titulo, titulo === "Ações"
+            ? [...itens, ["chamada-capital", "fa-object-group", "Agrupar/desagrupar na chamada de capital", { permissao: "alterar" }]]
+            : itens])
+        : GRUPOS;
+    return marcarItemMercos(montarItens(grupos, { atributo: "acao-fornecedor", codigo: f.codigo }));
 }
 
 const textoValido = (t) => (/[\p{L}\p{N}]/u.test(String(t ?? "")) ? String(t).trim() : "");
@@ -191,6 +205,33 @@ async function contatos(f) {
         ${itens.join("") || '<p class="text-muted mb-0">Nenhum contato cadastrado. Inclua em Editar contatos.</p>'}`);
 }
 
+/**
+ * "Agrupar/desagrupar proprietário na chamada de capital" do desktop: pergunta conforme a situação atual (que vem da
+ * prévia ou é consultada agora) e grava a outra. Avisa a tela (evento fornecedor:atualizado) para recarregar a prévia.
+ */
+async function chamadaCapital(f) {
+    let atual = f.agrup_chamadacap;
+    if (atual !== "S" && atual !== "N") {
+        try { atual = (await consultar(`/fornecedor/${encodeURIComponent(f.codigo)}/resumo`)).agrup_chamadacap; } catch (r) { return avisarErroApi(r, "Não foi possível consultar o fornecedor"); }
+    }
+    const agrupar = atual === "S" ? "N" : "S";
+    const confirmacao = await Swal.fire({
+        icon: "question",
+        title: agrupar === "S" ? "Agrupar na chamada de capital" : "Desagrupar na chamada de capital",
+        html: `<p class="mb-2">${titulo(f)}</p><p class="mb-0">${agrupar === "S"
+            ? "Deseja <b>agrupar</b> os imóveis deste proprietário num só faturamento da chamada de capital?"
+            : "Deseja <b>desagrupar</b> os imóveis deste proprietário? Cada imóvel passa a ter o próprio faturamento na chamada de capital."}</p>`,
+        showCancelButton: true, focusCancel: true,
+        confirmButtonText: agrupar === "S" ? "Agrupar" : "Desagrupar", cancelButtonText: "Cancelar",
+    });
+    if (!confirmacao.isConfirmed) return;
+    const r = await api_requisicao("PUT", `/fornecedor/${encodeURIComponent(f.codigo)}/chamada-capital`, { agrupar });
+    if (!r.ok) return avisarErroApi(r, "Não foi possível alterar o agrupamento");
+    lembrar({ codigo: f.codigo, agrup_chamadacap: agrupar });
+    toastr["success"](r.mensagem || "Agrupamento alterado.");
+    $(document).trigger("fornecedor:atualizado", [String(f.codigo)]);
+}
+
 export function ligarAcoesFornecedor() {
     $(document).on("click", "[data-acao-fornecedor]", function (e) {
         e.preventDefault();
@@ -205,6 +246,7 @@ export function ligarAcoesFornecedor() {
             case "contatos": contatos(f); break;
             case "pagar": case "notas": case "compras": case "pedidos": atalho(f, acao); break;
             case "whatsapp": case "mapa": case "rota": contato(f, acao); break;
+            case "chamada-capital": chamadaCapital(f); break;
             case "novo-cliente": location.href = `${base()}/general/clients/create?fornecedor=${encodeURIComponent(f.codigo)}`; break;
             default: break;
         }
