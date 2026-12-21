@@ -41,6 +41,12 @@ function itensSituacao(r, tela) {
         // "Finalizar (converter em Pedido)" do desktop: as mesmas conferências do "Salvar e finalizar"
         itens.push(itemAcao("aprovar", "aprovar", "fa-check", "Finalizar (virar pedido)", r, "text-success"));
         itens.push(itemAcao("reprovar", "reprovar", "fa-times", "Reprovar", r, "text-danger"));
+        // Solicitar / Cancelar solicitação de aprovação (017.81 / 017.82): orçamento ou OS em aberto (contrato tem aprovação própria)
+        if (tela !== "pedidos" && String(r.tipo) !== "4") {
+            itens.push(aguardandoAprovacao(r)
+                ? itemAcao("cancelar_solicitacao", "cancelar-solicitacao", "fa-hourglass-end", "Cancelar solicitação de aprovação", r)
+                : itemAcao("solicitar_aprovacao", "solicitar-aprovacao", "fa-hourglass-start", "Solicitar aprovação", r));
+        }
     }
     if (aprovado) {
         // Pedido aprovado: editar só os dados gerais (019.05, aviso "alterar" da tela de pedidos)
@@ -57,6 +63,8 @@ function itensSituacao(r, tela) {
 }
 
 const marcado = (v) => String(v || "").toUpperCase() === "S";
+// Aguardando aprovação: "aguardando_aprovacao" na linha da grid, "solicitacao_aprovacao" na prévia
+const aguardandoAprovacao = (r) => marcado(r.aguardando_aprovacao) || !!r.solicitacao_aprovacao;
 // Aprovado pelo cliente: "aprovado_cliente" na linha da grid, "aprovado_cliente_em" na prévia
 const aprovadoPeloCliente = (r) => marcado(r.aprovado_cliente) || !!r.aprovado_cliente_em;
 

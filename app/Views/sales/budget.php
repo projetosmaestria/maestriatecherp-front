@@ -1263,6 +1263,14 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                             <?php endif ?>
                             <?php if ($aberto): ?>
                                 <div class="dropdown-divider"></div>
+                                <?php if (!$ehContrato): ?>
+                                    <?php /* Solicitar / Cancelar solicitação de aprovação (017.81 / 017.82), como o menu da consulta de orçamentos do desktop */ ?>
+                                    <?php if (($registro->aguardando_aprovacao ?? 'N') === 'S'): ?>
+                                        <a class="dropdown-item" href="#" data-acao="cancelar_solicitacao" <?= bloqueio_permissao('017.82') ?>><i class="fas fa-hourglass-end fa-fw mr-2"></i>Cancelar solicitação de aprovação</a>
+                                    <?php else: ?>
+                                        <a class="dropdown-item" href="#" data-acao="solicitar_aprovacao" <?= bloqueio_permissao('017.81') ?>><i class="fas fa-hourglass-start fa-fw mr-2"></i>Solicitar aprovação</a>
+                                    <?php endif ?>
+                                <?php endif ?>
                                 <a class="dropdown-item text-danger" href="#" data-acao="reprovar" <?= bloqueio_permissao('017.10') ?>><i class="fas fa-times fa-fw mr-2"></i>Reprovar</a>
                             <?php endif ?>
                             <?php if ($aprovado): ?>
