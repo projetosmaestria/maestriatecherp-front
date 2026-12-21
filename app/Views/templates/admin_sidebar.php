@@ -2948,6 +2948,89 @@
 			</li>
 			<?php endforeach; ?>
 
+		<?php elseif (session()->get('modulo') == 10): // EDITORA
+		?>
+			<?php
+			// Menu do desktop (u_menueditora), na mesma ordem. Item com rota abre a tela do SAX Web;
+			// sem rota ainda só existe no desktop: aparece com a marca "desktop" e o clique avisa onde fica.
+			// Item oculto no desktop (Planos) fica de fora.
+			// Item: [título, ícone, rota, permissão, controller, método]
+			$menu_editora = [
+				['Clientes', 'fa-user-friends', [
+					['Clientes', 'fa-users', 'general/clients', '001.01', '\App\Controllers\General\Clients', 'index'],
+					['Redes e grupos', 'fa-sitemap', 'general/group_mesh', '351.01', '\App\Controllers\General\Group_mesh'],
+					['Regiões', 'fa-map', 'general/regions', '347.01', '\App\Controllers\General\Regions'],
+					['Sub-regiões', 'fa-map-marked', 'general/subregions', '348.01', '\App\Controllers\General\Subregions'],
+					['Atividades e profissões', 'fa-briefcase', 'general/activities', '005.01', '\App\Controllers\General\Activities'],
+					['Aniversariantes', 'fa-birthday-cake', 'general/birthdays', '070.01', '\App\Controllers\General\Birthdays'],
+					['Alterações dinâmicas', 'fa-edit', 'general/clients_bulk', '1012.01', '\App\Controllers\General\Clients_bulk'],
+				]],
+				['Cadastro', 'fa-book-open', [
+					['Produtos', 'fa-box', 'general/products', '009.01', '\App\Controllers\General\Products'],
+					['Tipos de periódico', 'fa-tags', 'general/periodical_types', '401.01', '\App\Controllers\General\Periodical_types'],
+					['Periodicidades', 'fa-calendar-alt', 'general/periodicities', '402.01', '\App\Controllers\General\Periodicities'],
+					['Periódicos', 'fa-newspaper', 'general/periodicals', '403.01', '\App\Controllers\General\Periodicals'],
+					['Edições', 'fa-layer-group'],
+					['Mídias', 'fa-photo-video', 'general/periodical_media', '404.01', '\App\Controllers\General\Periodical_media'],
+					['Condição de parcelamento', 'fa-money-check'],
+					['Lotes de envio', 'fa-shipping-fast'],
+					['Pendências de envio e faturamento', 'fa-tasks'],
+					['Especialidades', 'fa-user-graduate'],
+					['Projetos', 'fa-project-diagram', 'financial/projects', '1023.01', '\App\Controllers\Financial\Projects'],
+				]],
+				['Vendas', 'fa-shopping-cart', [
+					['Contrato', 'fa-file-signature'],
+					['Orçamento', 'fa-file-alt', 'general/quotes', '017.03', '\App\Controllers\General\Quotes'],
+					['Pedido', 'fa-file-invoice', 'general/sales', '019.03', '\App\Controllers\General\Sales'],
+				]],
+				['Custos e preços', 'fa-dollar-sign', [
+					['Tabelas de preços', 'fa-table', 'purchase/price_tables', '024.01', '\App\Controllers\Purchase\Price_tables'],
+				]],
+				['Direitos autorais', 'fa-copyright', [
+					['Apuração de direitos autorais', 'fa-calculator'],
+					['Comissão de direitos autorais', 'fa-percent'],
+				]],
+				['Relatórios', 'fa-chart-bar', [
+					['Relatórios de contrato', 'fa-file-alt'],
+					['Exportar contratos', 'fa-file-export'],
+					['Panorama financeiro', 'fa-chart-line'],
+				]],
+				['Parâmetros', 'fa-sliders-h', [
+					['Parâmetros gerais', 'fa-cog'],
+				]],
+			];
+			$item_ativo = static fn (array $item): bool => isset($item[4]) && $controller == $item[4] && (!isset($item[5]) || $method == $item[5]);
+			foreach ($menu_editora as [$grupo, $icone_grupo, $itens]):
+				$menu_open = (bool) array_filter($itens, $item_ativo);
+			?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas <?= $icone_grupo ?>"></i>
+					<p>
+						<?= $grupo ?>
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
+					<?php foreach ($itens as $item): ?>
+						<li class="nav-item">
+							<?php if (isset($item[2])): ?>
+								<a <?= bloqueio_permissao($item[3]) ?> href="<?= base_url($item[2]) ?>" class="nav-link <?= $item_ativo($item) ? 'active' : '' ?>">
+									<i class="fas <?= $item[1] ?> nav-icon"></i>
+									<p><?= $item[0] ?></p>
+								</a>
+							<?php else: ?>
+								<a href="#" class="nav-link so-desktop" data-so-desktop="<?= esc('Editora > ' . $grupo . ' > ' . $item[0], 'attr') ?>">
+									<i class="fas <?= $item[1] ?> nav-icon"></i>
+									<p><?= $item[0] ?> <span class="badge badge-secondary right">desktop</span></p>
+								</a>
+							<?php endif; ?>
+						</li>
+					<?php endforeach; ?>
+				</ul>
+			</li>
+			<?php endforeach; ?>
+
 		<?php elseif (session()->get('modulo') == 9): // PPCP
 		?>
 			<!-- Tela Inicial -->
