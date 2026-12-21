@@ -17,8 +17,8 @@ import { avisarErroApi } from "./api/requisicao.js";
 
 const escapar = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const mm = (v) => Number(v || 0).toLocaleString("pt-BR", { maximumFractionDigits: 2 });
-const ORIGENS = { PEDIDO: "pedidos", FATURAMENTO: "faturamentos", CAIXA: "caixas da separação", ENDERECO: "endereços do estoque", CLIENTE: "clientes (mala direta)" };
-const NOME_DOC = { PEDIDO: "pedido", FATURAMENTO: "nota", CAIXA: "pedido", ENDERECO: "endereço", CLIENTE: "cliente" };
+const ORIGENS = { PEDIDO: "pedidos", FATURAMENTO: "faturamentos", CAIXA: "caixas da separação", ENDERECO: "endereços do estoque", CLIENTE: "clientes (mala direta)", PRODUTO: "produtos (mala direta)" };
+const NOME_DOC = { PEDIDO: "pedido", FATURAMENTO: "nota", CAIXA: "pedido", ENDERECO: "endereço", CLIENTE: "cliente", PRODUTO: "produto" };
 
 function cabecalhos() {
     // `headers` (api_config.js) tem o token do usuário num getter: copiar a cada chamada

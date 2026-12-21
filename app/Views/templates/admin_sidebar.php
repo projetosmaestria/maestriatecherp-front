@@ -3276,6 +3276,7 @@
 				"\App\Controllers\Param\UserLog",
 				"\App\Controllers\Param\Label_models",
 				"\App\Controllers\Param\Mailing_clients",
+				"\App\Controllers\Param\Mailing_products",
 				"\App\Controllers\Param\Document_models",
 				"\App\Controllers\Param\Api_parameters",
 				"\App\Controllers\Param\Novidades"
@@ -3318,6 +3319,12 @@
 						<a <?= bloqueio_permissao('086.01') ?> href="<?= base_url('param/mailing_clients') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Mailing_clients") ? 'active' : '' ?>">
 							<i class="fas fa-address-card nav-icon"></i>
 							<p>Mala direta de clientes</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('023.01') ?> href="<?= base_url('param/mailing_products') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Mailing_products") ? 'active' : '' ?>">
+							<i class="fas fa-barcode nav-icon"></i>
+							<p>Mala direta de produtos</p>
 						</a>
 					</li>
 					<li class="nav-item">

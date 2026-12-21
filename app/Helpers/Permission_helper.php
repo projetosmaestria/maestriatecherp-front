@@ -1248,6 +1248,11 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Utilitários &gt; Etiquetas &gt; 086 - Clientes',
                 'funcoes' => ['01' => ['imprimir etiquetas de clientes (mala direta)', 'Acessar']],
             ],
+            // Parâmetros > Mala direta de produtos (TForm_EtiqProdutos do desktop)
+            '023' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Utilitários &gt; Etiquetas &gt; 023 - Produtos',
+                'funcoes' => ['01' => ['imprimir etiquetas de produtos (mala direta)', 'Acessar']],
+            ],
             '112' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Utilitários &gt; Etiquetas &gt; 112 - Faturamentos',
                 'funcoes' => ['01' => ['imprimir etiquetas de faturamentos', 'Acessar']],
