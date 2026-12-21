@@ -1,8 +1,9 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
-import { escapar, moeda, dataBr, base, janela, consultar, falhou, tabela, cartao, abrirTelaFiltrada, listaPaginada } from "../../../helpers/acoes_registro.js";
+import { escapar, moeda, dataBr, base, janela, consultar, cartao, abrirTelaFiltrada, listaPaginada } from "../../../helpers/acoes_registro.js";
 import { observacoes, historicoStatus } from "../../sales/utils/mais_acoes_vendas.js";
 import { imprimirComModelo } from "../../../helpers/documentos.js";
+import { abrirAssinatura } from "../../../helpers/assinatura_eletronica.js";
 
 /*
  * "Mais ações" de Vendas > Contratos (linha da grid e rodapé da prévia), a partir do menu da consulta de contratos do
@@ -302,93 +303,6 @@ async function renovar(codigo, aoConcluir, regras, r) {
     abrirNovo(resultado.dados && resultado.dados.codigo, "Contrato renovado");
 }
 
-/** Assinatura eletrônica: situação, histórico, envio (PDF gerado pelo front), reenvio, cancelamento e atualização. */
-async function assinatura(codigo, aoConcluir) {
-    const $m = janela("Assinatura eletrônica", `Contrato ${escapar(codigo)}`, "modal-lg");
-    let d;
-    try { d = await consultar(`/pedidos_venda/${encodeURIComponent(codigo)}/contrato/assinatura`); } catch (r) { return falhou($m, r); }
-    // Modelos de documentos liberados ao usuário para este contrato (o padrão vem marcado); sem modelo, o PDF padrão
-    let modelos = [];
-    try {
-        const r = await api_requisicao("GET", `/documento_modelo/disponiveis?registro=${encodeURIComponent(codigo)}`);
-        if (r.ok && r.dados && Array.isArray(r.dados.data)) modelos = r.dados.data;
-    } catch (e) { modelos = []; }
-    const escolhaModelo = () => !modelos.length ? "" : `<div class="form-group mt-2" style="max-width:420px">
-            <label for="ass_modelo" class="small font-weight-bold">Documento enviado</label>
-            <select id="ass_modelo" class="form-control">${modelos.map((m, i) => `<option value="${escapar(m.codigo)}"${i === 0 ? " selected" : ""}>${escapar(m.descricao)}${m.padrao ? " (padrão)" : ""}</option>`).join("")}
-                <option value="">Contrato padrão do SAX Web</option></select></div>`;
-    const desenhar = () => {
-        const p = d.plataforma;
-        const atual = d.atual;
-        const cab = p.ativa
-            ? `<div class="alert alert-light border small">Plataforma: <b>${escapar(p.nome)}</b>${p.simulador ? ' <span class="badge badge-info">simulador</span>' : ""}${!p.liberada ? ' <span class="badge badge-warning">envio desligado neste servidor</span>' : ""}</div>`
-            : '<div class="alert alert-warning small">Nenhuma plataforma de assinatura eletrônica ativa para esta empresa (XKEY Assinatura ou D4Sign, em Integrações no SAX desktop).</div>';
-        const situacao = atual
-            ? cartao(`<strong>${escapar(atual.situacao_nome)}</strong><span class="grid-subtitulo">${escapar(atual.plataforma)} · enviado em ${dataBr(atual.enviado_em)}${atual.atualizado_em ? ` · atualizado em ${dataBr(atual.atualizado_em)}` : ""}</span>`,
-                `<div class="small">${escapar((atual.signatarios || []).map((s) => `${s.nome || ""} <${s.email}>`).join(", "))}</div>${atual.mensagem ? `<div class="grid-subtitulo">${escapar(atual.mensagem)}</div>` : ""}`)
-            : '<p class="text-muted">O contrato ainda não foi enviado para assinatura.</p>';
-        const aguardando = atual && atual.situacao === "ENVIADO";
-        // Contrato assinado na D4Sign: o PDF assinado é baixado na hora pela API
-        const baixar = p.ativa && p.baixa_assinado && atual && atual.situacao === "ASSINADO" && atual.plataforma === p.plataforma
-            ? '<button class="btn btn-outline-primary btn-sm" data-ass="baixar"><i class="fas fa-file-download mr-1"></i>Baixar o contrato assinado</button>' : "";
-        const botoes = !p.ativa ? "" : aguardando
-            ? `<button class="btn btn-outline-secondary btn-sm mr-1" data-ass="atualizar"><i class="fas fa-sync mr-1"></i>Atualizar situação</button>
-               <button class="btn btn-outline-primary btn-sm mr-1" data-ass="reenviar"><i class="fas fa-paper-plane mr-1"></i>Reenviar lembrete</button>
-               <button class="btn btn-outline-danger btn-sm" data-ass="cancelar"><i class="fas fa-ban mr-1"></i>Cancelar solicitação</button>`
-            : baixar;
-        const form = p.ativa && !aguardando ? `
-            <h6 class="mt-3">Enviar para assinatura</h6>
-            <div id="ass_signatarios">${(d.sugeridos.length ? d.sugeridos : [{}]).map((s, i) => linhaSignatario(s, i)).join("")}</div>
-            <button type="button" class="btn btn-link btn-sm px-0" data-ass="mais"><i class="fas fa-plus mr-1"></i>Outro signatário</button>
-            ${escolhaModelo()}
-            <div class="mt-2"><button class="btn btn-primary" data-ass="enviar" ${d.pode_enviar ? "" : `data-sem-permissao="${escapar(avisoPermissao("assinatura"))}"`}><i class="fas fa-signature mr-1"></i>Enviar o contrato (PDF)</button></div>` : "";
-        const hist = d.historico.length > 1 ? `<h6 class="mt-3 text-muted small text-uppercase">Envios anteriores</h6>${tabela([["Enviado"], ["Plataforma"], ["Situação"]], d.historico.slice(1).map((h) => `<tr><td>${dataBr(h.enviado_em)}</td><td>${escapar(h.plataforma)}</td><td>${escapar(h.situacao_nome)}</td></tr>`), "")}` : "";
-        $m.find(".modal-body").html(`${cab}${situacao}<div class="mt-2">${botoes}</div>${form}${hist}`);
-    };
-    const linhaSignatario = (s, i) => `<div class="form-row ass-linha">
-        <div class="form-group col-sm-4"><input class="form-control ass-nome" placeholder="Nome" value="${escapar(s.nome || "")}" aria-label="Nome do signatário ${i + 1}"></div>
-        <div class="form-group col-sm-5"><input type="email" class="form-control ass-email" placeholder="E-mail" value="${escapar(s.email || "")}" aria-label="E-mail do signatário ${i + 1}"></div>
-        <div class="form-group col-sm-3"><input class="form-control ass-celular" placeholder="Celular" value="${escapar(s.celular || "")}" aria-label="Celular do signatário ${i + 1}"></div></div>`;
-    desenhar();
-    const recarregar = async () => { d = await consultar(`/pedidos_venda/${encodeURIComponent(codigo)}/contrato/assinatura`); desenhar(); aoConcluir(); };
-    $m.on("click", "[data-ass]", async function (e) {
-        e.preventDefault();
-        if ($(this).is("[data-sem-permissao]")) return;
-        const acao = $(this).data("ass");
-        if (acao === "mais") return $("#ass_signatarios").append(linhaSignatario({}, $(".ass-linha").length));
-        const $b = $(this).prop("disabled", true);
-        let r;
-        if (acao === "baixar") {
-            r = await api_requisicao("GET", `/pedidos_venda/${encodeURIComponent(codigo)}/contrato/assinatura/documento`);
-            $b.prop("disabled", false);
-            if (!r.ok || !r.dados || !r.dados.pdf) return avisarErroApi(r, "Não foi possível baixar o contrato assinado");
-            const bytes = Uint8Array.from(atob(r.dados.pdf), (c) => c.charCodeAt(0));
-            const link = document.createElement("a");
-            link.href = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
-            link.download = r.dados.nome || `Contrato-${codigo}-assinado.pdf`;
-            document.body.appendChild(link);
-            link.click();
-            setTimeout(() => { URL.revokeObjectURL(link.href); link.remove(); }, 1000);
-            return;
-        }
-        if (acao === "enviar") {
-            const signatarios = $(".ass-linha").map(function () { return { nome: $(this).find(".ass-nome").val().trim(), email: $(this).find(".ass-email").val().trim(), celular: $(this).find(".ass-celular").val().trim() }; }).get().filter((s) => s.email || s.nome);
-            // O PDF é gerado pelo front (Sales_contracts::assinatura), que repassa para a API
-            const resposta = await fetch(`${base()}/general/sales_contracts/assinatura/${encodeURIComponent(codigo)}`, {
-                method: "POST", headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" }, body: JSON.stringify({ signatarios, modelo: $("#ass_modelo").length ? $("#ass_modelo").val() : "" }),
-            }).catch(() => null);
-            const dados = resposta ? await resposta.json().catch(() => ({})) : {};
-            r = { ok: !!resposta && resposta.ok, status: resposta ? resposta.status : 0, mensagem: dados.message, dados };
-        } else {
-            r = await api_requisicao("POST", `/pedidos_venda/${encodeURIComponent(codigo)}/contrato/assinatura/${acao}`, {});
-        }
-        $b.prop("disabled", false);
-        if (!r.ok) return avisarErroApi(r, "Não foi possível concluir");
-        toastr["success"](r.mensagem || "Feito.", "Sucesso");
-        recarregar().catch(() => null);
-    });
-}
-
 function titulos(r) {
     const prefixo = String(r.codigo).padStart(9, "0");
     abrirTelaFiltrada({
@@ -425,7 +339,7 @@ export function ligarAcoesContrato({ regras, registro, listaStatus, aoConcluir }
             case "duplicar": duplicar(codigo, aoConcluir, regras()); break;
             case "reajustar": reajustar([codigo], aoConcluir); break;
             case "renovar": renovar(codigo, aoConcluir, regras(), r); break;
-            case "assinatura": assinatura(codigo, aoConcluir); break;
+            case "assinatura": abrirAssinatura({ codigo, aoConcluir }); break;
             case "imprimir": window.open(`${base()}/general/sales_contracts/pdf/${encodeURIComponent(codigo)}`, "_blank", "noopener"); break;
             case "imprimir-modelo": imprimirComModelo(codigo); break;
             case "observacoes": observacoes(codigo, aoConcluir); break;

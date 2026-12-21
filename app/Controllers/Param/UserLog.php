@@ -316,6 +316,7 @@ class UserLog extends BaseController
         // ProJuris: integração da empresa (registro = empresa), vínculo do título, diferenças confirmadas e pendências excluídas
         'integracao_projuris' => ['nome' => 'Integração ProJuris', 'tela' => 'param/integracoes/projuris/'],
         'balancas' => ['nome' => 'Integração Balanças', 'tela' => 'param/integracoes/balanca/'],
+        'integracao_assinaturaeletronicad4sign' => ['nome' => 'Integração D4Sign', 'tela' => 'param/integracoes/d4sign/'],
         // XKEYchat: configuração por empresa, cobrança automática (ligada na web) e regras
         'integracao_helena' => ['nome' => 'Integração XKEYchat', 'tela' => 'param/integracoes/xkeychat/'],
         'integracao_magento2' => ['nome' => 'Integração Magento 2', 'tela' => 'param/integracoes/magento2/'],

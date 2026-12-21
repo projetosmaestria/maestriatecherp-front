@@ -1344,7 +1344,7 @@ if (!function_exists('permissoes_grupos')) {
                     '56' => ['alterar o status de contratos', 'Alterar status do contrato manualmente'],
                     '84' => ['reajustar contratos', 'Reajustar contratos'],
                     '85' => ['renovar contratos', 'Renovar contratos'],
-                    '86' => ['enviar contratos para assinatura eletrônica', 'Enviar contrato para assinatura eletrônica'],
+                    '86' => ['enviar contratos, orçamentos e pedidos para assinatura eletrônica', 'Enviar contrato para assinatura eletrônica'],
                     // Janela de produtos e laudo técnico (menu "Mais ações" das listagens)
                     '17' => ['consultar os produtos de orçamentos e ordens de serviço', 'Produtos do Contrato/Orçamento/O.S.'],
                     '44' => ['ver o laudo técnico de ordens de serviço', 'Ver Laudo Técnico'],

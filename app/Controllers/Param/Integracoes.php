@@ -198,6 +198,20 @@ class Integracoes extends BaseController
         return $this->tela('param/integracoes/balanca');
     }
 
+    /** GET param/integracoes/d4sign — Integrações > D4Sign (assinatura eletrônica de contratos, orçamentos e pedidos). */
+    public function d4sign($empresa = null)
+    {
+        if (!self::algumaPermissao(['1014.01', '315.01'])) {
+            return sem_permissao('1014.01', 'modulos');
+        }
+        $this->context['pagetitle'] = 'D4Sign';
+        $this->context['empresa'] = $empresa !== null && ctype_digit((string) $empresa) ? (int) $empresa : null;
+        $this->context['bloqueio_alterar'] = self::bloqueioAlguma(['1014.03', '315.03']);
+        $this->context['bloqueio_testar'] = self::bloqueioAlguma(['1014.06', '315.03']);
+        $this->scripts_m[] = '/dist/js/param/integracoes/d4sign.js';
+        return $this->tela('param/integracoes/d4sign');
+    }
+
     /** GET param/integracoes/pendencias — Pendências de integração (fila do desktop; reprocessar/excluir as do ProJuris). */
     public function pendencias()
     {

@@ -52,9 +52,10 @@ class Sales_contracts extends BaseController
     }
 
     /**
-     * POST general/sales_contracts/assinatura/{id} { signatarios: [{ nome, email, celular }], modelo? } — gera o PDF do contrato
-     * (com o modelo de documento escolhido ou, sem ele, o PDF padrão)
-     * e envia para a assinatura eletrônica pela API (017.86 e a plataforma da empresa são conferidas lá).
+     * POST general/sales_contracts/assinatura/{id} (e general/sales/assinatura/{id}, de orçamentos e pedidos)
+     * { signatarios: [{ nome, email, celular }], modelo?, cofre?, pasta? } — gera o PDF com o modelo de documento escolhido
+     * (sem ele, o PDF padrão do contrato) e envia para a assinatura eletrônica pela API (POST /pedidos_venda/:id/assinatura;
+     * 017.86, o tipo do registro e a plataforma da empresa são conferidos lá).
      */
     public function assinatura($id)
     {
@@ -73,18 +74,25 @@ class Sales_contracts extends BaseController
             }
             $pdf = DocumentoPdf::gerar($doc->html, $doc->orientacao ?? 'retrato');
         } else {
+            // Sem modelo: o PDF padrão do contrato (orçamento e pedido precisam de um modelo de documento)
             [$status, $dados] = $this->dadosImpressao((int) $id);
+            if ($status === 409) {
+                return $this->response->setStatusCode(422)->setJSON(['message' => 'Escolha o modelo de documento que vai para assinatura (cadastre em Parâmetros > Modelos de documentos).']);
+            }
             if ($status !== 200) {
                 return $this->response->setStatusCode($status ?: 502)->setJSON(['message' => $dados->message ?? 'Não foi possível montar o contrato.']);
             }
             $pdf = $this->gerarPdf($dados);
         }
-        $resposta = $curl->request('POST', 'pedidos_venda/' . (int) $id . '/contrato/assinatura', [
+        $resposta = $curl->request('POST', 'pedidos_venda/' . (int) $id . '/assinatura', [
             'http_errors' => false,
             'timeout'     => 120,
             'json'        => [
                 'pdf'         => base64_encode($pdf),
                 'signatarios' => array_values(array_filter((array) ($corpo['signatarios'] ?? []), 'is_array')),
+                // D4Sign: cofre e pasta escolhidos no envio (vazios = os padrões da empresa)
+                'cofre'       => (string) ($corpo['cofre'] ?? ''),
+                'pasta'       => (string) ($corpo['pasta'] ?? ''),
             ],
         ]);
         return $this->response->setStatusCode($resposta->getStatusCode())
