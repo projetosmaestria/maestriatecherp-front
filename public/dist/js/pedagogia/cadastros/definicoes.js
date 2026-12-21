@@ -1,7 +1,7 @@
 /*
  * Pedagogia > Cursos, Disciplinas, Salas de Aula, Turmas e Pautas (App\Controllers\Pedagogia\Cadastros): o que muda de um
  * cadastro para outro na listagem (index.js) e no formulário (form.js). API: controllers/pedagogia/cadastros (/curso,
- * /pacote, /pacote_sub, /disciplina, /sala, /turma).
+ * /pacote, /pacote_sub, /disciplina, /sala, /turma, /pauta, /reposicao, /presenca).
  *
  *   api        recurso da API
  *   tela       chave dos filtros salvos e das colunas da grid (TELAS da API)
@@ -25,6 +25,7 @@ import { extrasDisciplina, carregarResumoDisciplina, desenharResumoDisciplina } 
 import { extrasSala, carregarResumoSala, desenharResumoSala } from "./sala.js";
 import { extrasTurma, carregarResumoTurma, desenharResumoTurma, MAIS_ACOES_TURMA, acaoTurma, seloAndamento } from "./turma.js";
 import { DESENHOS_REPOSICAO, colunaAcoesReposicao, carregarResumoReposicao, desenharResumoReposicao, rodapePreviaReposicao, MAIS_ACOES_REPOSICAO, acaoReposicao, alterarReposicao, iniciarReposicoes } from "./reposicao.js";
+import { DESENHOS_PRESENCA, colunaAcoesPresenca, carregarResumoPresenca, desenharResumoPresenca, rodapePreviaPresenca, MAIS_ACOES_PRESENCA, acaoPresenca, iniciarPresencas } from "./presenca.js";
 import { DESENHOS_PAUTA, colunaAcoesPauta, carregarResumoPauta, desenharResumoPauta, rodapePreviaPauta, MAIS_ACOES_PAUTA, acaoPauta, iniciarRelatoriosPauta, rotaChamada } from "./pauta.js";
 
 export function escapar(texto) {
@@ -221,6 +222,20 @@ export const CADASTROS = {
         abrir: (codigo, r, recarregar) => alterarReposicao(codigo, recarregar),
         aoIniciar: iniciarReposicoes,
     },
+    // Aluno x presença: cada aluno em cada aula lançada; sem formulário (as ações são as da chamada, presenca.js)
+    presencas: {
+        api: "/presenca", tela: "pedagogia_presencas", singular: "aluno na aula", plural: "alunos nas aulas", genero: "o",
+        subtitulo: (r) => `Contrato ${r.contrato}`,
+        prioridade: { data: 1, nome_aluno: 1, situacao: 2, contato: 2, faltas_consecutivas: 3, nome_disciplina: 4, nome_turma: 5, status_contrato: 5, nome_professor: 6 },
+        colunaAcoes: colunaAcoesPresenca,
+        previa: { carregar: carregarResumoPresenca, desenhar: desenharResumoPresenca },
+        rodapePrevia: rodapePreviaPresenca,
+        maisAcoes: MAIS_ACOES_PRESENCA,
+        acao: acaoPresenca,
+        // Duplo clique ou Enter: a chamada da aula
+        abrir: (codigo, r) => acaoPresenca("pauta", r || { pauta: 0 }),
+        aoIniciar: iniciarPresencas,
+    },
 };
 
 // Desenho das colunas próprias dos cadastros na grid
@@ -244,6 +259,7 @@ export const DESENHOS = {
     },
     ...DESENHOS_PAUTA,
     ...DESENHOS_REPOSICAO,
+    ...DESENHOS_PRESENCA,
     situacao: (c, r, def) => {
         const a = def && def.genero === "a" ? "a" : "o";
         return r[c.dado] === "N" ? `<span class="badge badge-secondary">Inativ${a}</span>` : `<span class="badge badge-success">Ativ${a}</span>`;

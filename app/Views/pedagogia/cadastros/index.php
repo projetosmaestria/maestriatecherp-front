@@ -8,7 +8,9 @@ $item = $c['item'];
 $base = 'pedagogia/cadastros/' . $c['chave'];
 // Período: true = aulas (de … até hoje, o padrão das Pautas); [rótulo, até hoje?] nas outras telas
 $datas = $c['datas'] ?? false;
-[$rotuloDatas, $ateHoje] = is_array($datas) ? $datas : ['Aulas de', true];
+[$rotuloDatas, $ateHoje, $diasAntes] = (is_array($datas) ? $datas : ['Aulas de', true]) + [2 => 0];
+// Início do período ao abrir (e no Limpar): Aluno x presença mostra os últimos 30 dias
+$dataDe = $diasAntes ? date('Y-m-d', strtotime('-' . (int) $diasAntes . ' days')) : '';
 // Itens do menu Mais ações (sem a permissão, o clique mostra o aviso): ação => código
 $avisos = [
     'cursos' => ['turmas' => '1055.01', 'duplicar' => '1055.02'],
@@ -22,6 +24,8 @@ $avisos = [
         'evasao' => '1059.03', 'turma' => '434.01'],
     'reposicoes' => ['alterar' => '1059.06', 'presenca' => '1059.06', 'excluir' => '1059.06', 'guia' => '1059.03',
         'obs-ver' => '001.10', 'aluno' => '001.01', 'pauta' => '1059.01', 'historico' => '065.01'],
+    'presencas' => ['contato' => '1059.05', 'justificar' => '1059.05', 'retirar-justificativa' => '1059.05', 'reposicao' => '1059.06',
+        'mensagem' => '1032.03', 'obs-ver' => '001.10', 'obs-nova' => '001.19', 'aluno' => '001.01', 'pauta' => '1059.01', 'historico' => '065.01'],
 ][$c['chave']] ?? [];
 ?>
 
@@ -59,6 +63,15 @@ $avisos = [
                 <?php if (empty($c['sem_remover'])): ?>
                     <button type="button" class="btn btn-outline-danger tn-remover" <?= $pode_excluir ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao($c['perm_excluir'] ?? ($item . '.04')) ?>>
                         <i class="fas fa-trash-alt mr-1"></i> Remover selecionados
+                    </button>
+                <?php endif ?>
+                <?php if (!empty($c['lote_presenca'])): ?>
+                    <?php // Aluno x presença: ações nos selecionados da grid (o JS liga o clique e mostra a quantidade) ?>
+                    <button type="button" id="btnMensagemLote" class="btn btn-outline-secondary" <?= has_permission('1032.03') ? 'disabled' : bloqueio_permissao('1032.03') ?> title="Mensagem pelo WhatsApp (XKEYchat) para os alunos das faltas selecionadas">
+                        <i class="fab fa-whatsapp mr-1"></i> Mensagem<span class="qtd-lote"></span>
+                    </button>
+                    <button type="button" id="btnContatoLote" class="btn btn-primary" <?= has_permission('1059.05') ? 'disabled' : bloqueio_permissao('1059.05') ?> title="Marcar o contato efetuado das faltas selecionadas">
+                        <i class="fas fa-phone-alt mr-1"></i> Contato efetuado<span class="qtd-lote"></span>
                     </button>
                 <?php endif ?>
                 <?php if (!empty($c['novo_modal'])): ?>
@@ -102,7 +115,7 @@ $avisos = [
                     <?php if (!empty($c['datas'])): ?>
                         <div class="form-group">
                             <label for="filtro_data_de"><?= esc($rotuloDatas) ?></label>
-                            <input type="date" id="filtro_data_de" class="form-control filtro-rapido" data-campo="data_de" data-padrao="">
+                            <input type="date" id="filtro_data_de" class="form-control filtro-rapido" data-campo="data_de" data-padrao="<?= $dataDe ?>"<?= $dataDe ? ' value="' . $dataDe . '"' : '' ?>>
                         </div>
                         <div class="form-group">
                             <label for="filtro_data_ate">Até</label>

@@ -632,7 +632,7 @@ if (!function_exists('permissoes_grupos')) {
                     '02' => ['lançar a chamada das aulas', 'Lançar chamada'],
                     '03' => ['emitir os relatórios das pautas de chamada', 'Relatórios'],
                     '04' => ['finalizar ou estornar a finalização da disciplina na turma', 'Finalizar/estornar disciplina'],
-                    '05' => ['justificar faltas dos alunos', 'Justificar falta'],
+                    '05' => ['justificar faltas dos alunos e marcar o contato efetuado sobre a falta', 'Justificar falta'],
                     '06' => ['agendar, alterar ou excluir reposições de aula e registrar a presença nelas', 'Agendar/excluir reposição'],
                 ],
             ],

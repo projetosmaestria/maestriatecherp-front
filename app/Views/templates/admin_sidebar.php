@@ -2351,7 +2351,7 @@
 					['Pautas de chamada', 'fa-clipboard-list', 'pedagogia/cadastros/pautas', '1059.01', 'pautas'],
 					['Transferências', 'fa-exchange-alt'],
 					['Avaliações', 'fa-star-half-alt'],
-					['Aluno x presença', 'fa-user-check'],
+					['Aluno x presença', 'fa-user-check', 'pedagogia/cadastros/presencas', '1059.01', 'presencas'],
 				]],
 				['Atividade extra classe', 'fa-running', [
 					['Atividades', 'fa-running'],

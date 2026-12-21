@@ -162,12 +162,42 @@ class Cadastros extends BaseController
             'remover' => 'Cada reposição removida desmarca a falta do aluno, fica registrada no histórico de observação dele e o status do contrato é refeito.',
             'pdf_titulo' => 'Agenda de reposições', 'pdf_corpo' => 'pedagogia/reposicoes/pdf_agenda',
         ],
+        // Aluno x presença (desktop u_consultaAlunoPresenca; permissões das Pautas: 1059.01 consultar, 1059.05 justificar
+        // e contato efetuado, 1059.06 reposição, 1059.03 exportar). Sem formulário nem remoção: as ações são as da
+        // chamada, no menu da linha e nos botões de lote dos selecionados (cadastros/presenca.js)
+        'presencas' => [
+            'titulo' => 'Aluno x presença', 'singular' => 'aluno na aula', 'novo' => '', 'artigo' => 'o', 'sem_ativo' => true,
+            'sem_novo' => true, 'sem_remover' => true, 'aviso_alterar' => '1059.06', 'lote_presenca' => true,
+            'datas' => ['Aulas de', true, 30],
+            'subtitulo' => 'Faltas e presenças de cada aluno nas aulas lançadas: faça o contato, justifique e agende reposições',
+            'api' => 'presenca', 'tela' => 'pedagogia_presencas', 'tabela' => 'pauta_aula', 'item' => '1059', 'relatorios' => '03',
+            'busca' => 'Aluno, turma, disciplina, professor ou número do contrato', 'ordem' => 'data_desc', 'ajuda' => 'saxweb-aluno-x-presenca',
+            'filtros' => [
+                'presenca' => ['Presença', ['FALTAS' => 'Faltas', 'PRESENCAS' => 'Presenças', '' => 'Todas']],
+                'situacao' => ['Situação da falta', ['' => 'Todas', 'FALTA' => 'Sem justificativa e sem reposição', 'JUSTIFICADA' => 'Justificada',
+                    'REPOSICAO_AGENDADA' => 'Reposição agendada', 'REPOSTA' => 'Reposta', 'FALTOU_REPOSICAO' => 'Faltou à reposição']],
+                'contato' => ['Contato', ['' => 'Todos', 'N' => 'Pendente', 'S' => 'Efetuado']],
+                'faltas_min' => ['Faltas seguidas', ['' => 'Qualquer', '2' => '2 ou mais', '3' => '3 ou mais', '5' => '5 ou mais']],
+                'empresa' => ['Empresa', ['' => 'Todas'], 'empresas'],
+                'curso' => ['Curso', ['' => 'Todos'], 'cursos'],
+                'turma' => ['Turma', ['' => 'Todas'], 'turmas'],
+                'disciplina' => ['Disciplina', ['' => 'Todas'], 'disciplinas'],
+                'professor' => ['Professor', ['' => 'Todos'], 'professores'],
+                'status' => ['Status atual', ['' => 'Todos'], 'status'],
+            ],
+            'pdf_titulo' => 'Faltas para contato', 'pdf_corpo' => 'pedagogia/presencas/pdf_contato',
+        ],
     ];
 
     private const TIPOS_REPOSICAO = ['OUTRA_TURMA' => 'Outra turma', 'DIA_ESPECIAL' => 'Dia especial'];
     private const PRESENCAS_REPOSICAO = ['AGUARDANDO' => 'Aguardando', 'COMPARECEU' => 'Compareceu', 'FALTOU' => 'Faltou'];
 
     private const SITUACOES_PAUTA = ['LANCADA' => 'Lançada', 'PREVISTA' => 'Prevista'];
+
+    private const SITUACOES_PRESENCA = [
+        'FALTA' => 'Falta', 'JUSTIFICADA' => 'Falta justificada', 'REPOSICAO_AGENDADA' => 'Reposição agendada', 'REPOSTA' => 'Falta reposta',
+        'FALTOU_REPOSICAO' => 'Faltou à reposição', 'PRESENTE' => 'Presente',
+    ];
 
     private const FORMATOS = ['MODULAR' => 'Modular', 'REGULAR' => 'Regular'];
     private const AVALIACOES = ['POR PACOTE' => 'Por pacote', 'POR DISCIPLINA' => 'Por disciplina'];
@@ -267,6 +297,13 @@ class Cadastros extends BaseController
             }
             return redirect()->to(base_url('pedagogia/cadastros/reposicoes?reposicao=' . $id . ($modo === 'edit' ? '&alterar=1' : '')));
         }
+        // Aluno x presença: a linha abre na prévia da listagem (link do Log de usuário)
+        if ($chave === 'presencas') {
+            if ($id === null) {
+                throw PageNotFoundException::forPageNotFound();
+            }
+            return redirect()->to(base_url('pedagogia/cadastros/presencas?presenca=' . $id));
+        }
         if ($negado = $this->semPermissao($c, self::permissao($c, $funcao))) {
             return $negado;
         }
@@ -359,7 +396,7 @@ class Cadastros extends BaseController
                 $partes[] = $c['artigo'] === 'a' ? 'Ativas e inativas' : 'Ativos e inativos';
             }
         }
-        // Período (Pautas: data da aula; Reposições: data da reposição)
+        // Período (Pautas e Aluno x presença: data da aula; Reposições: data da reposição)
         if (!empty($c['datas'])) {
             foreach (['data_de' => 'De', 'data_ate' => 'Até'] as $campo => $rotulo) {
                 if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $g($campo))) {
@@ -394,10 +431,11 @@ class Cadastros extends BaseController
         $exportacao = new Exportacao($this->curl);
         $arquivo = 'pedagogia-' . str_replace('_', '-', $c['chave']) . '-' . date('Ymd-Hi');
 
-        // Relatório com layout próprio (Reposições: agenda agrupada por dia)
+        // Relatório com layout próprio (Reposições: agenda agrupada por dia; Aluno x presença: faltas por aluno com os telefones)
         if ($formato === 'pdf' && !empty($c['pdf_corpo'])) {
             return $exportacao->pdf($arquivo, $c['pdf_titulo'], [], [], $descricaoFiltros, 'portrait', [
-                'corpo' => view($c['pdf_corpo'], ['linhas' => $dados->data, 'tipos' => self::TIPOS_REPOSICAO, 'presencas' => self::PRESENCAS_REPOSICAO]),
+                'corpo' => view($c['pdf_corpo'], ['linhas' => $dados->data, 'tipos' => self::TIPOS_REPOSICAO, 'presencas' => self::PRESENCAS_REPOSICAO,
+                    'situacoes' => self::SITUACOES_PRESENCA]),
                 'estilos' => self::ESTILOS_AGENDA, 'total' => count($dados->data),
             ]);
         }
@@ -463,6 +501,18 @@ class Cadastros extends BaseController
                 ['Disciplina', fn($r) => (string) ($r->nome_disciplina ?? ''), false]],
             'reposicao_onde' => fn($col) => [['Onde', fn($r) => self::TIPOS_REPOSICAO[$r->tipo ?? ''] ?? '', false], ['Turma da reposição', fn($r) => (string) ($r->nome_turma_reposicao ?? ''), false]],
             'presenca_reposicao' => fn($col) => [[$col->rotulo, fn($r) => self::PRESENCAS_REPOSICAO[$r->presenca ?? ''] ?? '', false]],
+            // Aluno x presença
+            'aula_quando' => fn($col) => [['Data da aula', fn($r) => self::dataBr($r->data ?? ''), false], ['Hora', fn($r) => (string) ($r->hora ?? ''), false]],
+            'aluno_contrato' => fn($col) => [['Aluno', fn($r) => (string) ($r->nome_aluno ?? ''), false], ['Contrato', fn($r) => (int) ($r->contrato ?? 0), false],
+                ['Em evasão', fn($r) => ($r->evasao ?? '') === 'S' ? 'Sim' : 'Não', false]],
+            'turma_curso' => fn($col) => [['Turma', fn($r) => (string) ($r->nome_turma ?? ''), false], ['Curso', fn($r) => (string) ($r->nome_curso ?? ''), false]],
+            'situacao_presenca' => fn($col) => [[$col->rotulo, fn($r) => self::SITUACOES_PRESENCA[$r->situacao ?? ''] ?? '', false]],
+            'faltas_seguidas' => fn($col) => [[$col->rotulo, fn($r) => (int) ($r->faltas_consecutivas ?? 0), false]],
+            'status_cor' => fn($col) => [[$col->rotulo, fn($r) => trim((string) ($r->status_contrato ?? '')), false]],
+            'status_na_aula' => fn($col) => [[$col->rotulo, fn($r) => trim((string) ($r->status_na_aula ?? '')), false]],
+            'contato_efetuado' => fn($col) => [['Contato efetuado', fn($r) => ($r->situacao ?? '') === 'PRESENTE' ? '' : (($r->contato ?? '') === 'S' ? 'Sim' : 'Não'), false]],
+            'responsavel' => fn($col) => [['Responsável financeiro', fn($r) => (string) ($r->nome_responsavel ?? ''), false],
+                ['Telefone do responsável', fn($r) => (string) ($r->telefone_responsavel ?? ''), false]],
         ]);
         if (!$linhas) {
             return $this->response->setStatusCode(502)->setBody('Não foi possível carregar as colunas da listagem agora. Volte e tente novamente.');
