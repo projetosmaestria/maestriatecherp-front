@@ -226,6 +226,7 @@ export const CADASTROS = {
     presencas: {
         api: "/presenca", tela: "pedagogia_presencas", singular: "aluno na aula", plural: "alunos nas aulas", genero: "o",
         subtitulo: (r) => `Contrato ${r.contrato}`,
+        ordemInicial: { coluna: "data", direcao: "desc" },
         prioridade: { data: 1, nome_aluno: 1, situacao: 2, contato: 2, faltas_consecutivas: 3, nome_disciplina: 4, nome_turma: 5, status_contrato: 5, nome_professor: 6 },
         colunaAcoes: colunaAcoesPresenca,
         previa: { carregar: carregarResumoPresenca, desenhar: desenharResumoPresenca },

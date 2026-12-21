@@ -32,6 +32,8 @@ const seloStatus = (texto, cor) => (texto
 
 // Linhas da grid já desenhadas (código -> registro): ações em lote dos selecionados
 const linhas = new Map();
+// Prévia da listagem: depois de uma ação, ela é recarregada junto com a grid
+let painelAberto = null;
 const lembrar = (r) => { linhas.set(String(r.codigo), r); return r; };
 
 export const SITUACOES = {
@@ -288,8 +290,12 @@ async function novaObservacao(r) {
     toastr.success(res.mensagem || "Observação registrada.");
 }
 
-export function acaoPresenca(acao, r, { recarregar } = {}) {
+export function acaoPresenca(acao, r, { recarregar: recarregarGrid } = {}) {
     if (!permitido(acao)) return;
+    const recarregar = () => {
+        if (recarregarGrid) recarregarGrid();
+        if (painelAberto && painelAberto.aberto()) painelAberto.abrir(painelAberto.atual());
+    };
     if (acao === "contato") contato([r], recarregar);
     else if (acao === "mensagem") mensagem([r]);
     else if (acao === "justificar") justificar(r, recarregar);
@@ -315,6 +321,7 @@ export function acaoPresenca(acao, r, { recarregar } = {}) {
  * (?presenca=ID, vindo do Log de usuário; ?contrato=N filtra as faltas de um contrato).
  */
 export function iniciarPresencas({ tabela, painel, recarregar }) {
+    painelAberto = painel;
     const selecionados = () => (tabela() ? tabela().column(0).checkboxes.selected().toArray().map((c) => linhas.get(String(c))).filter(Boolean) : []);
     const atualizar = () => {
         const n = tabela() ? tabela().column(0).checkboxes.selected().count() : 0;
@@ -327,6 +334,7 @@ export function iniciarPresencas({ tabela, painel, recarregar }) {
     const depois = () => {
         if (tabela()) tabela().column(0).checkboxes.deselectAll();
         recarregar();
+        if (painel && painel.aberto()) painel.abrir(painel.atual());
     };
     $("#btnContatoLote").on("click", function () { if (!$(this).is("[data-sem-permissao]")) contato(selecionados(), depois); });
     $("#btnMensagemLote").on("click", function () { if (!$(this).is("[data-sem-permissao]")) mensagem(selecionados()); });

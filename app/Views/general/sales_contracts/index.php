@@ -58,7 +58,8 @@
     <?= has_permission('017.08') || has_permission('019.07') ? '' : bloqueio_permissao('017.08', 'data-aviso-imprimir') ?>
     <?= has_permission('017.20') || has_permission('019.15') ? '' : bloqueio_permissao('017.20', 'data-aviso-observacoes') ?>
     <?= has_permission('102.01') ? '' : bloqueio_permissao('102.01', 'data-aviso-titulos') ?>
-    <?= bloqueio_permissao('001.10', 'data-aviso-historico-cliente') ?>>
+    <?= bloqueio_permissao('001.10', 'data-aviso-historico-cliente') ?>
+    <?= bloqueio_permissao('1059.01', 'data-aviso-frequencia') ?>>
     <div class="container-fluid">
         <div class="card tn-card-filtros">
             <div class="card-body pb-2">

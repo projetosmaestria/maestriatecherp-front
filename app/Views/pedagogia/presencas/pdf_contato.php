@@ -17,10 +17,12 @@ foreach ($linhas as $r) {
 <?php endif ?>
 <?php foreach ($grupos as $lista): ?>
     <?php $a = $lista[0]; ?>
-    <div class="ag-dia"><?= esc($a->nome_aluno ?? '') ?> <span style="font-weight:normal">· contrato <?= (int) ($a->contrato ?? 0) ?><?= !empty($a->status_contrato) ? ' · ' . esc($a->status_contrato) : '' ?><?= ($a->evasao ?? '') === 'S' ? ' · em evasão' : '' ?></span></div>
+    <?php // Nome, telefones e as faltas do aluno juntos (sem quebrar a página entre eles quando cabem) ?>
+    <div style="page-break-inside: avoid">
+    <div class="ag-dia"><?= esc($a->nome_aluno ?? '') ?> <span style="font-weight:normal">· contrato <?= (int) ($a->contrato ?? 0) ?><?= !empty($a->status_contrato) ? ' · ' . esc($a->status_contrato) : '' ?><?= ($a->evasao ?? '') === 'S' && mb_stripos((string) ($a->status_contrato ?? ''), 'evas') === false ? ' · em evasão' : '' ?></span></div>
     <div class="ag-sub" style="font-size:8.5px;margin-bottom:3px">
         Telefone: <?= esc(($a->telefone ?? '') !== '' ? $a->telefone : 'sem telefone no cadastro') ?>
-        <?php if (!empty($a->nome_responsavel)): ?> · Responsável financeiro: <?= esc($a->nome_responsavel) ?><?= !empty($a->telefone_responsavel) ? ' (' . esc($a->telefone_responsavel) . ')' : '' ?><?php endif ?>
+        <?php if (!empty($a->nome_responsavel)): ?> · Responsável financeiro: <?= esc($a->nome_responsavel) ?><?= !empty($a->telefone_responsavel) ? ', ' . esc($a->telefone_responsavel) : '' ?><?php endif ?>
     </div>
     <table class="ag-tab">
         <thead>
@@ -39,4 +41,5 @@ foreach ($linhas as $r) {
             <?php endforeach ?>
         </tbody>
     </table>
+    </div>
 <?php endforeach ?>
