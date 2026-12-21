@@ -21,7 +21,8 @@ let alterado = false;
 const listas = { tipos: [], formas: [], setores: [], tabelas: [], tiposPedido: [], caracteristicas: [] };
 const SWITCHES = ["importar_pagos", "importar_pendentes", "importar_fulfillment", "remover_full_sem_endereco", "cancelar_no_sax", "cancelar_aprovados",
     "transportadora_por_estado", "separar_produtos", "estoque_ao_importar", "confirmar_feed", "nome_cobranca", "endereco_cobranca", "calcular_ipi",
-    "integrar_estoque", "integrar_preco", "integrar_produto", "enviado_ao_faturar", "atualizar_conemb", "atualizar_ocoren", "estoque_por_local"];
+    "integrar_estoque", "integrar_preco", "integrar_produto", "enviado_ao_faturar", "atualizar_conemb", "atualizar_ocoren", "estoque_por_local",
+    "faturar_full", "avisar_faturamento_full", "whatsapp_faturamento"];
 const MEDIDAS = ["largura", "altura", "comprimento"];
 const TIPOS_ANUNCIO = [["TODOS", "Todos"], ["MERCADOLIVRE_CLASSICO", "Mercado Livre clássico"], ["MERCADOLIVRE_PREMIUM", "Mercado Livre premium"]];
 let logOffset = 0;
@@ -112,6 +113,14 @@ function preencher(c) {
     valorSelect("#am_forma_pagamento", c.forma_pagamento_padrao_id, `Forma ${c.forma_pagamento_padrao_id} (inativa)`);
     valorSelect("#am_tipo_pedido", c.tipo_pedido_id, `Tipo de pedido ${c.tipo_pedido_id}`);
     for (const m of MEDIDAS) valorSelect(`#am_caracteristica_${m}`, c[`caracteristica_${m}_id`], `Característica ${c[`caracteristica_${m}_id`]}`);
+    // Faturamento do Full: transações de venda e séries da empresa escolhida (vêm com a configuração)
+    const of = c.opcoes_full || {};
+    opcoes("#am_transacao_full", of.transacoes || [], (t) => `${t.codigo} - ${t.nome}`, "Escolha");
+    opcoes("#am_serie_full", of.series || [], (x) => `${x.codigo} - ${x.nome}${x.serie ? ` (série ${x.serie})` : ""}`, "Escolha");
+    opcoes("#am_plano_full", of.planos || [], (x) => `${x.codigo} - ${x.nome}`, "O da transação");
+    valorSelect("#am_transacao_full", c.transacao_full_id, `Transação ${c.transacao_full_id} (inativa ou de outro tipo)`);
+    valorSelect("#am_serie_full", c.serie_full_id, `Série ${c.serie_full_id}`);
+    valorSelect("#am_plano_full", c.plano_full_id, `Plano ${c.plano_full_id} (inativo)`);
     partesFormula(c.formula_partes, c.formula_marcacoes);
     $("#am_calculo_estoque").val(c.calculo_estoque || "ESTOQUE_ATUAL").trigger("change");
     $(".am-setor").prop("checked", false);
@@ -163,6 +172,9 @@ function dadosTela() {
         vendedores: vendedoresDaTela(),
     };
     for (const m of MEDIDAS) d[`caracteristica_${m}_id`] = n(`#am_caracteristica_${m}`);
+    d.transacao_full_id = n("#am_transacao_full");
+    d.serie_full_id = n("#am_serie_full");
+    d.plano_full_id = n("#am_plano_full");
     for (const k of SWITCHES) d[k] = $(`#am_${k}`).is(":checked") ? "S" : "N";
     const token = $("#am_token").val().trim();
     if (token) d.token = token;
@@ -184,6 +196,11 @@ function validar(d) {
         if (v.marketplace && vistos.has(chave)) pendencias.push(["am_vendedores", `Vendedores: ${v.marketplace} (${v.tipo_anuncio === "TODOS" ? "todos os anúncios" : v.tipo_anuncio}) repetido`]);
         vistos.add(chave);
     });
+    if (d.faturar_full === "S") {
+        if (d.importar_fulfillment !== "S") pendencias.push(["am_importar_fulfillment", "Para faturar o Full automaticamente, marque \"Importar os pedidos do Full\""]);
+        if (!d.transacao_full_id) pendencias.push(["am_transacao_full", "Para faturar o Full automaticamente, escolha a transação"]);
+        if (!d.serie_full_id) pendencias.push(["am_serie_full", "Para faturar o Full automaticamente, escolha a série"]);
+    }
     if (d.ativo === "S" && d.processado_por === "WEB") {
         if (d.importar_pagos === "N" && d.importar_pendentes === "N") pendencias.push(["am_importar_pagos", "Marque ao menos \"Importar os pedidos pagos\" ou \"Importar aguardando pagamento\" para o SAX Web ler os pedidos"]);
         if (!d.tipo_recebimento_padrao_id) pendencias.push(["am_tipo_recebimento", "Para importar pelo SAX Web, escolha o tipo de recebimento dos pedidos"]);

@@ -14,7 +14,9 @@ $avisos = [
     'disciplinas' => ['cursos' => '1055.01', 'duplicar' => '1057.02'],
     'salas' => ['duplicar' => '1058.02'],
     'turmas' => ['recalcular' => '434.06', 'justificar' => '434.06', 'pre-pauta' => '434.10', 'alunos' => '434.07',
-        'professor-sala' => '434.09', 'copia' => '434.08'],
+        'professor-sala' => '434.09', 'copia' => '434.08', 'pauta-turma' => '1059.03', 'pautas' => '1059.01'],
+    'pautas' => ['lancar' => '1059.02', 'excluir-chamada' => '180.01', 'finalizar' => '1059.04', 'pauta-turma' => '1059.03',
+        'evasao' => '1059.03', 'turma' => '434.01'],
 ][$c['chave']] ?? [];
 ?>
 
@@ -38,19 +40,34 @@ $avisos = [
                         <a class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i><?= esc($c['chave'] === 'pacotes' ? 'Lista de pacotes registrados (PDF)' : 'Relatório em PDF') ?></a>
                     </div>
                 </div>
-                <button type="button" class="btn btn-outline-danger tn-remover" <?= $pode_excluir ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao($item . '.04') ?>>
-                    <i class="fas fa-trash-alt mr-1"></i> Remover selecionados
-                </button>
-                <a <?= bloqueio_permissao($item . '.02') ?> href="<?= base_url($base . '/create') ?>" class="btn btn-primary tn-novo">
-                    <i class="fas fa-plus mr-1"></i> <?= esc($c['novo']) ?>
-                </a>
+                <?php if ($c['chave'] === 'pautas'): ?>
+                    <div class="btn-group">
+                        <button <?= bloqueio_permissao('1059.03') ?> type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-print mr-1"></i> Relatórios
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-right">
+                            <a class="dropdown-item" href="#" id="btnRelatorioPauta"><i class="fas fa-table mr-2 text-muted"></i>Pauta da turma (para imprimir)</a>
+                            <a class="dropdown-item" href="#" id="btnRelatorioEvasao"><i class="fas fa-user-minus mr-2 text-muted"></i>Evasão por turma</a>
+                        </div>
+                    </div>
+                <?php endif ?>
+                <?php if (empty($c['sem_remover'])): ?>
+                    <button type="button" class="btn btn-outline-danger tn-remover" <?= $pode_excluir ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao($item . '.04') ?>>
+                        <i class="fas fa-trash-alt mr-1"></i> Remover selecionados
+                    </button>
+                <?php endif ?>
+                <?php if (empty($c['sem_novo'])): ?>
+                    <a <?= bloqueio_permissao($item . '.02') ?> href="<?= base_url($base . '/create') ?>" class="btn btn-primary tn-novo">
+                        <i class="fas fa-plus mr-1"></i> <?= esc($c['novo']) ?>
+                    </a>
+                <?php endif ?>
             </div>
         </header>
     </div>
 </div>
 
 <div class="content tela" id="tela_cadastro" data-cadastro="<?= esc($c['chave'], 'attr') ?>" data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>"
-    <?= bloqueio_permissao($item . '.03', 'data-aviso-alterar') ?><?php foreach ($avisos as $acao => $codigo): ?> <?= bloqueio_permissao($codigo, 'data-aviso-' . $acao) ?><?php endforeach ?>>
+    <?= bloqueio_permissao($c['aviso_alterar'] ?? ($item . '.03'), 'data-aviso-alterar') ?><?php foreach ($avisos as $acao => $codigo): ?> <?= bloqueio_permissao($codigo, 'data-aviso-' . $acao) ?><?php endforeach ?>>
     <div class="container-fluid">
         <section class="card tn-card-filtros" aria-label="Filtros">
             <div class="card-body">
@@ -72,6 +89,17 @@ $avisos = [
                             </select>
                         </div>
                     <?php endforeach ?>
+                    <?php if (!empty($c['datas'])): ?>
+                        <div class="form-group">
+                            <label for="filtro_data_de">Aulas de</label>
+                            <input type="date" id="filtro_data_de" class="form-control filtro-rapido" data-campo="data_de" data-padrao="">
+                        </div>
+                        <div class="form-group">
+                            <label for="filtro_data_ate">Até</label>
+                            <?php // Ao abrir (e no Limpar): aulas até hoje, as mais recentes primeiro ?>
+                            <input type="date" id="filtro_data_ate" class="form-control filtro-rapido" data-campo="data_ate" data-padrao="<?= date('Y-m-d') ?>" value="<?= date('Y-m-d') ?>">
+                        </div>
+                    <?php endif ?>
                     <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
                     <div class="form-group filtro-botoes">
                         <div class="btn-group">

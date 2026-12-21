@@ -624,6 +624,21 @@ if (!function_exists('permissoes_grupos')) {
                 ],
             ],
             '182' => ['caminho' => 'Aba Pedagógico &gt; Status &gt; 182 - Alterar Status da Turma', 'funcoes' => ['01' => ['trocar o status da turma', 'Permitir']]],
+            // Pedagogia > Pautas de chamada (1059 do SAX Web; 180, 181 e 183 do desktop)
+            '1059' => [
+                'caminho' => 'Aba Pedagógico &gt; Pautas de chamada &gt; 1059 - Pautas de chamada', 'objeto' => 'pautas de chamada',
+                'funcoes' => [
+                    '01' => ['consultar as pautas de chamada', 'Consultar'],
+                    '02' => ['lançar a chamada das aulas', 'Lançar chamada'],
+                    '03' => ['emitir os relatórios das pautas de chamada', 'Relatórios'],
+                    '04' => ['finalizar ou estornar a finalização da disciplina na turma', 'Finalizar/estornar disciplina'],
+                    '05' => ['justificar faltas dos alunos', 'Justificar falta'],
+                    '06' => ['agendar ou excluir reposições de aula', 'Agendar/excluir reposição'],
+                ],
+            ],
+            '180' => ['caminho' => 'Aba Pedagógico &gt; Pautas de chamada &gt; 180 - Excluir Chamadas', 'funcoes' => ['01' => ['excluir a chamada de uma aula', 'Excluir Chamadas']]],
+            '181' => ['caminho' => 'Aba Pedagógico &gt; Pautas de chamada &gt; 181 - Alterar Chamadas', 'funcoes' => ['01' => ['alterar a chamada de uma aula já lançada', 'Alterar Chamadas']]],
+            '183' => ['caminho' => 'Aba Pedagógico &gt; Pautas de chamada &gt; 183 - Alterar Data da Aula', 'funcoes' => ['01' => ['alterar a data da aula', 'Permitir Alterar data da aula - pauta']]],
             '427' => $cadastroPpcp('427 - Máquinas', 'máquinas'),
             '428' => $cadastroPpcp('428 - Ferramentas', 'ferramentas'),
             '429' => $cadastroPpcp('429 - Conjunto', 'conjuntos'),

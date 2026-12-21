@@ -217,7 +217,7 @@ class Exportacao
             'emissao'  => date('d/m/Y H:i'),
             'corpo'    => $extra['corpo'] ?? null,
             'estilos'  => $extra['estilos'] ?? '',
-            'totalRegistros' => $extra['total'] ?? null,
+            'totalRegistros' => array_key_exists('total', $extra) ? $extra['total'] : null,
         ]);
 
         $opcoes = new Options();

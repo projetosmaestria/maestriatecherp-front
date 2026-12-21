@@ -10,7 +10,7 @@ import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas, formatarVa
 import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 import { iniciarHistorico } from "../../helpers/historico.js";
 import { criarLeitorBalanca } from "./balanca.js";
-import { imprimirTicket, formatoTicket, guardarFormato } from "./ticket.js";
+import { imprimirTicket, formatoTicket, guardarFormato, prepararTicket } from "./ticket.js";
 
 /*
  * Pesagem (Balança) (GET/POST/PUT/DELETE /pesagem), como o TfrmPesagem do desktop: filtros (placa, entrada, situação
@@ -178,7 +178,7 @@ async function reimprimir(id, formato) {
     if (aviso) { Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso }); return; }
     const r = await consultarApi(`/pesagem/${id}`);
     if (!r.ok) { avisarErroApi(r, "Ticket"); return; }
-    imprimirTicket(r.dados, { formato, empresa: empresaTicket().texto.replace(/^\d+ - /, ""), mostrarTipo: tela.parametros.mostrar_tipo_peso });
+    imprimirTicket(r.dados, { formato, mostrarTipo: tela.parametros.mostrar_tipo_peso });
 }
 
 // ---------------------------------------------------------------- cadastro da pesagem
@@ -380,7 +380,7 @@ async function gravar() {
     const extra = r.dados.titulo && r.dados.titulo.novo ? ` Título a receber ${r.dados.titulo.codigo} gerado.` : "";
     toastr["success"](`${r.dados.message} Ticket ${String(r.dados.id).padStart(7, "0")}.${extra}`);
     // Impressão logo depois de gravar, como o desktop (a reimpressão pela lista é que exige a 203.06)
-    if ($("#p_imprimir").is(":checked")) imprimirTicket(r.dados.pesagem, { formato: val("p_formato_ticket"), empresa: empresaTicket().texto.replace(/^\d+ - /, ""), mostrarTipo: tela.parametros.mostrar_tipo_peso });
+    if ($("#p_imprimir").is(":checked")) imprimirTicket(r.dados.pesagem, { formato: val("p_formato_ticket"), mostrarTipo: tela.parametros.mostrar_tipo_peso });
     tabela.ajax.reload(null, false);
     if (previa.aberto()) previa.abrir(r.dados.id);
 }
@@ -570,6 +570,7 @@ $(async function () {
     const op = await consultarApi("/pesagem/opcoes");
     if (!op.ok) { avisarErroApi(op, "Pesagem"); return; }
     tela = op.dados;
+    prepararTicket();
     montarFiltros(lerSalvo(sessionStorage, CHAVE_FILTROS));
     filtroAvancado = criarFiltroAvancado({
         tela: TELA, catalogo: "/pesagem/filtros", nomeSingular: "pesagem", nomePlural: "pesagens",
