@@ -225,7 +225,7 @@ export const DESENHOS = {
         if (!r[c.dado]) return '<span class="grid-subtitulo">—</span>';
         const cor = Number(r.cor_status) || 0;
         const hex = cor > 0 && cor !== 16777215 ? `#${[cor & 255, (cor >> 8) & 255, (cor >> 16) & 255].map((x) => x.toString(16).padStart(2, "0")).join("")}` : "";
-        return `<span class="badge badge-light border"${hex ? ` style="border-left:4px solid ${hex} !important"` : ""}>${escapar(r[c.dado])}</span>${r.status_oculto === "S" ? ' <i class="fas fa-eye-slash text-muted" title="Status oculto na consulta de turmas"></i>' : ""}`;
+        return `<span class="badge badge-light border">${hex ? `<i class="fas fa-circle mr-1" style="color:${hex};font-size:.6em;vertical-align:middle"></i>` : ""}${escapar(r[c.dado])}</span>${r.status_oculto === "S" ? ' <i class="fas fa-eye-slash text-muted" title="Status oculto na consulta de turmas"></i>' : ""}`;
     },
     ...DESENHOS_PAUTA,
     situacao: (c, r, def) => {

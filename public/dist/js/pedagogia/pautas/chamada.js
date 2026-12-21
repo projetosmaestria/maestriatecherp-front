@@ -99,7 +99,7 @@ function contar() {
 function seloStatus(a) {
     if (!a.nome_status) return "";
     const cor = corStatus(a.cor_status);
-    return `<span class="badge badge-light border"${cor ? ` style="border-left:4px solid ${cor} !important"` : ""}>${esc(a.nome_status)}</span>`;
+    return `<span class="badge badge-light border">${cor ? `<i class="fas fa-circle mr-1" style="color:${cor};font-size:.6em;vertical-align:middle"></i>` : ""}${esc(a.nome_status)}</span>`;
 }
 
 function detalheReposicao(a) {
@@ -463,7 +463,7 @@ async function statusContrato(a) {
     try {
         const lista = await consultar(`/pauta/contrato/${a.contrato}/status`);
         $m.find(".modal-body").html(tabela([["Data"], ["Status"], ["Usuário"]], lista.map((h) => `<tr><td class="text-nowrap grid-numero">${dataBr(h.data)} ${esc(h.hora)}</td>
-            <td><span class="badge badge-light border"${corStatus(h.cor) ? ` style="border-left:4px solid ${corStatus(h.cor)} !important"` : ""}>${esc(h.status)}</span></td><td>${esc(h.usuario)}</td></tr>`), "Sem mudanças de status registradas."));
+            <td><span class="badge badge-light border">${corStatus(h.cor) ? `<i class="fas fa-circle mr-1" style="color:${corStatus(h.cor)};font-size:.6em;vertical-align:middle"></i>` : ""}${esc(h.status)}</span></td><td>${esc(h.usuario)}</td></tr>`), "Sem mudanças de status registradas."));
     } catch (e) {
         falhou($m, e);
     }
