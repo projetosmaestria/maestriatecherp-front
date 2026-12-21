@@ -21,7 +21,7 @@ $avisos = [
     'pautas' => ['lancar' => '1059.02', 'excluir-chamada' => '180.01', 'finalizar' => '1059.04', 'pauta-turma' => '1059.03',
         'evasao' => '1059.03', 'turma' => '434.01'],
     'reposicoes' => ['alterar' => '1059.06', 'presenca' => '1059.06', 'excluir' => '1059.06', 'guia' => '1059.03',
-        'obs-ver' => '001.10', 'aluno' => '001.01', 'pauta' => '1059.01'],
+        'obs-ver' => '001.10', 'aluno' => '001.01', 'pauta' => '1059.01', 'historico' => '065.01'],
 ][$c['chave']] ?? [];
 ?>
 

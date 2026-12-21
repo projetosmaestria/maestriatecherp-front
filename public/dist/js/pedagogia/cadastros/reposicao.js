@@ -3,6 +3,7 @@ import { linkPermitido, avisoPermissao } from "../../helpers/permissao.js";
 import { abrirBusca } from "../../helpers/modal_busca.js";
 import { abrirTelaFiltrada } from "../../helpers/acoes_registro.js";
 import { abrirFormReposicao, rotaGuia, historicoObservacao } from "../reposicoes/modal.js";
+import { iniciarHistorico } from "../../helpers/historico.js";
 import { rotaChamada } from "./pauta.js";
 
 /*
@@ -85,6 +86,7 @@ export function desenharResumoReposicao(d) {
         ? d.conteudos.map((c) => `<div>${esc(c.descricao)}<span class="grid-subtitulo"> · ${esc(c.aula)}</span></div>`).join("")
         : '<p class="text-muted mb-0">Nenhum conteúdo marcado na aula.</p>';
     const obs = String(d.justificativa || "").trim();
+    const historico = !avisoPermissao("historico");
     const corpo = `
         <section class="pd-secao">
             <h3>Reposição</h3>
@@ -105,7 +107,13 @@ export function desenharResumoReposicao(d) {
             ${Number(d.faltas_consecutivas) > 1 ? linha("Faltas seguidas", String(Number(d.faltas_consecutivas))) : ""}
         </section>
         <section class="pd-secao"><h3>Conteúdos da aula perdida</h3>${conteudos}</section>
-        <section class="pd-secao"><h3>Contato do aluno</h3>${contatos(d) || '<p class="text-muted mb-0">Sem telefone ou e-mail no cadastro.</p>'}</section>`;
+        <section class="pd-secao"><h3>Contato do aluno</h3>${contatos(d) || '<p class="text-muted mb-0">Sem telefone ou e-mail no cadastro.</p>'}</section>
+        ${historico ? `<div class="card mt-2 mb-0"><div class="card-header"><a data-toggle="collapse" href="#secao_historico_reposicao" role="button" aria-expanded="false" aria-controls="secao_historico_reposicao">
+            <span>Histórico de alterações <span class="historico-total"></span></span><i class="fas fa-angle-down"></i></a></div>
+            <div id="secao_historico_reposicao" class="collapse"><div class="card-body"><p class="historico-status text-muted mb-0">Carregando...</p><ul class="historico-lista"></ul>
+            <div class="text-center"><button type="button" class="btn btn-outline-secondary btn-sm historico-mais d-none">Carregar mais</button></div></div></div></div>` : ""}`;
+    // Quem agendou, alterou, registrou a presença (só com o Log de usuário, 065.01); o painel põe o HTML depois de desenhar
+    if (historico) setTimeout(() => iniciarHistorico({ tabela: "pauta_aula_reposicao", registroId: d.codigo, secao: "#secao_historico_reposicao" }), 0);
     return { titulo, subtitulo, corpo };
 }
 
