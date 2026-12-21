@@ -634,11 +634,11 @@ function corpoPrevia(extra = {}) {
 
 async function previaDocumento() {
     const origem = estado.modelo.origem;
-    const rotulo = origem === "FATURAMENTO" ? "Código da nota (o código interno que aparece em Faturamentos > Ver)" : origem === "ENDERECO" ? "Código do endereço (coluna Cód. em Compras > Estoque > Endereços)" : "Número do pedido";
+    const rotulo = origem === "FATURAMENTO" ? "Código da nota (o código interno que aparece em Faturamentos > Ver)" : origem === "ENDERECO" ? "Código do endereço (coluna Cód. em Compras > Estoque > Endereços)" : origem === "CLIENTE" ? "Código do cliente (endereço principal)" : "Número do pedido";
     const r = await Swal.fire({ title: "Prévia com um documento real", input: "number", inputLabel: rotulo, inputAttributes: { min: 1 }, showCancelButton: true, confirmButtonText: "Gerar prévia", cancelButtonText: "Cancelar", confirmButtonColor: "#1e1d3f", inputValidator: (v) => (!(Number(v) > 0) ? "Informe o código" : undefined) });
     if (!r.isConfirmed) return;
     // Volume: sem volumes no documento, a prévia usa 1
-    previaModelo(corpoPrevia({ registro: Number(r.value) }), `Prévia · ${{ FATURAMENTO: "nota", ENDERECO: "endereço" }[origem] || "pedido"} ${r.value}`, midiaAtual());
+    previaModelo(corpoPrevia({ registro: Number(r.value) }), `Prévia · ${{ FATURAMENTO: "nota", ENDERECO: "endereço", CLIENTE: "cliente" }[origem] || "pedido"} ${r.value}`, midiaAtual());
 }
 
 /* ------------------------------------------------------------------ início */
