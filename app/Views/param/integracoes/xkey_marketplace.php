@@ -352,10 +352,11 @@ $sw = function (string $id, string $rotulo, string $ajuda = '') {
                     <div id="secao_faturamento" class="collapse"><div class="card-body">
                         <div class="table-responsive">
                             <table class="table table-sm grid-padrao mb-0">
-                                <thead><tr><th>Canal</th><th>Empresa</th><th>Transação</th><th>Série</th><th>Plano financeiro</th><th>Faturar</th><th>Fulfillment</th><th></th></tr></thead>
+                                <thead><tr><th>Canal</th><th>Empresa</th><th>Transação</th><th>Série</th><th>Plano financeiro</th><th>Faturar</th><th>Fulfillment</th><th title="Buscar a empresa pelo CNPJ do emitente da nota do marketplace">Empresa do CNPJ</th><th></th></tr></thead>
                                 <tbody id="xm_faturamento"></tbody>
                             </table>
                         </div>
+                        <p class="ajuda mt-2 mb-0">Os pedidos importados pelo SAX Web como aprovados são faturados pela linha do canal. <b>Fulfillment</b> "Sim" vale para os pedidos fulfillment (com "Importar os pedidos fulfillment já faturados pelo canal"); "Não", para os demais. <b>Faturar e receber</b>: a nota é a que o marketplace emitiu (chave, protocolo e XML gravados na nota, sem transmitir). <b>Empresa do CNPJ</b> "Sim": a linha só vale quando a empresa dela é a do CNPJ emitente dessa nota. Falha no faturamento não desfaz o pedido: fica a pendência na lista de pedidos, e "Reprocessar" tenta de novo.</p>
                         <button type="button" class="btn btn-sm btn-light border mt-2" id="btn_xm_faturamento_novo" <?= $bloqueio_alterar ?>><i class="fas fa-plus mr-1"></i> Acrescentar linha</button>
                     </div></div>
                 </div>
