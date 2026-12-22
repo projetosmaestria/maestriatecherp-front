@@ -52,6 +52,38 @@ class Sales_contracts extends BaseController
     }
 
     /**
+     * GET general/sales_contracts/carne?ids=1,2 — carnê de pagamento de até 10 contratos (módulo Pedagógico): um canhoto
+     * por parcela em aberto (017.08 em aberto / 019.07 finalizado: a API confere).
+     */
+    public function carne()
+    {
+        if (!has_permission('017.08') && !has_permission('019.07') && ($negado = sem_permissao('017.08', 'general/sales_contracts'))) {
+            return $negado;
+        }
+        $ids = array_filter(array_map('intval', explode(',', (string) $this->request->getGet('ids'))));
+        $curl = \Config\Services::curlrequest(curl_opts());
+        $resposta = $curl->request('GET', 'pedidos_venda/contratos/carne', ['http_errors' => false, 'timeout' => 60, 'query' => ['ids' => implode(',', $ids)]]);
+        $dados = json_decode((string) $resposta->getBody());
+        if ($resposta->getStatusCode() !== 200 || empty($dados->contratos)) {
+            session()->setFlashdata('error_permissao', $dados->message ?? 'Não foi possível montar o carnê agora. Tente novamente.');
+            return redirect()->to(base_url('general/sales_contracts'));
+        }
+        $logos = [];
+        foreach ($dados->contratos as $c) {
+            $logos[(int) $c->filial] ??= $this->logo((int) $c->filial);
+        }
+        $html = view('general/sales_contracts/carne_pdf', [
+            'contratos' => $dados->contratos,
+            'logos'     => $logos,
+            'usuario'   => session()->get('user_data')['nome'] ?? '',
+            'emissao'   => date('d/m/Y H:i'),
+        ]);
+        return $this->response->setContentType('application/pdf')
+            ->setHeader('Content-Disposition', 'inline; filename="carne-' . (count($ids) === 1 ? 'contrato-' . reset($ids) : 'contratos') . '.pdf"')
+            ->setBody($this->pdfDoHtml($html)->output());
+    }
+
+    /**
      * POST general/sales_contracts/assinatura/{id} (e general/sales/assinatura/{id}, de orçamentos e pedidos)
      * { signatarios: [{ nome, email, celular }], modelo?, cofre?, pasta? } — gera o PDF com o modelo de documento escolhido
      * (sem ele, o PDF padrão do contrato) e envia para a assinatura eletrônica pela API (POST /pedidos_venda/:id/assinatura;
@@ -110,19 +142,32 @@ class Sales_contracts extends BaseController
     /** PDF padrão do contrato (Dompdf): partes, vigência, itens, parcelas, representante, testemunhas e assinaturas. */
     private function gerarPdf($dados): string
     {
-        $curl = \Config\Services::curlrequest(curl_opts());
-        $logo = null;
-        $r = $curl->request('GET', 'empresa/' . (int) ($dados->filial ?? 0) . '/logo', ['http_errors' => false]);
-        if ($r->getStatusCode() === 200) {
-            $l = json_decode((string) $r->getBody());
-            $logo = Exportacao::logoDataUri($l->mime ?? '', $l->base64 ?? '');
-        }
         $html = view('general/sales_contracts/contrato_pdf', [
             'c'       => $dados,
-            'logo'    => $logo,
+            'logo'    => $this->logo((int) ($dados->filial ?? 0)),
             'usuario' => session()->get('user_data')['nome'] ?? '',
             'emissao' => date('d/m/Y H:i'),
         ]);
+        $pdf = $this->pdfDoHtml($html);
+        $canvas = $pdf->getCanvas();
+        $fonte = $pdf->getFontMetrics()->getFont('DejaVu Sans');
+        $canvas->page_text($canvas->get_width() - 110, $canvas->get_height() - 24, 'Página {PAGE_NUM} de {PAGE_COUNT}', $fonte, 7, [0.42, 0.45, 0.5]);
+        return $pdf->output();
+    }
+
+    /** Logo da empresa como data URI (null sem logo). */
+    private function logo(int $filial): ?string
+    {
+        $r = \Config\Services::curlrequest(curl_opts())->request('GET', 'empresa/' . $filial . '/logo', ['http_errors' => false]);
+        if ($r->getStatusCode() !== 200) {
+            return null;
+        }
+        $l = json_decode((string) $r->getBody());
+        return Exportacao::logoDataUri($l->mime ?? '', $l->base64 ?? '') ?: null;
+    }
+
+    private function pdfDoHtml(string $html): Dompdf
+    {
         $opcoes = new Options();
         $opcoes->set('defaultFont', 'DejaVu Sans');
         $opcoes->set('isRemoteEnabled', false);
@@ -130,9 +175,6 @@ class Sales_contracts extends BaseController
         $pdf->loadHtml($html, 'UTF-8');
         $pdf->setPaper('A4', 'portrait');
         $pdf->render();
-        $canvas = $pdf->getCanvas();
-        $fonte = $pdf->getFontMetrics()->getFont('DejaVu Sans');
-        $canvas->page_text($canvas->get_width() - 110, $canvas->get_height() - 24, 'Página {PAGE_NUM} de {PAGE_COUNT}', $fonte, 7, [0.42, 0.45, 0.5]);
-        return $pdf->output();
+        return $pdf;
     }
 }

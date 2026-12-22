@@ -150,7 +150,7 @@ class ListagemVendas
             '/plugins/select2/js/select2.full.min.js',
             '/plugins/select2/js/i18n/pt-BR.js',
         ];
-        if ($tela === 'pedidos') {
+        if (in_array($tela, ['pedidos', 'contratos'], true)) {
             // Separação de produtos (modal extraído da listagem antiga)
             $scripts[] = '/plugins/moment/moment.min.js';
             $scripts[] = '/plugins/inputmask/jquery.inputmask.min.js';
