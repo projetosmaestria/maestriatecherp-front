@@ -391,6 +391,9 @@ class UserLog extends BaseController
         'ct_receb_projuris' => ['nome' => 'Vínculo ProJuris do título', 'tela' => 'financial/receipts/view/'],
         'projuris_diferenca' => ['nome' => 'Diferença ProJuris', 'tela' => 'param/integracoes/projuris?diferenca='],
         'pendencias_integracao' => ['nome' => 'Pendência de integração', 'tela' => 'param/integracoes/pendencias?pendencia='],
+        // Movimento e conciliação dos cartões: a prévia abre pelo código na própria listagem
+        'cartao_mvtos' => ['nome' => 'Cartões recebidos', 'tela' => 'financial/received_cards?lancamento='],
+        'conciliacao_conciliadora' => ['nome' => 'Conciliação de cartões: lotes', 'tela' => 'financial/card_reconciliation?lote='],
         // Cartões da conta movimento (dados da Conciliadora; o cartão não tem tela própria no SAX Web)
         'ct_cartao' => ['nome' => 'Cartões das contas movimento', 'tela' => null],
         'conciliacao_manual_conciliadora' => ['nome' => 'Vínculos manuais da Conciliadora', 'tela' => null],
