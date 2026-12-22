@@ -16,7 +16,7 @@
     </div>
 </div>
 
-<div class="content tela" id="tela_configuracao" data-base="<?= esc($base, 'attr') ?>" data-supervisor="<?= $supervisor ? 'S' : 'N' ?>">
+<div class="content tela" id="tela_configuracao" data-base="<?= esc($base, 'attr') ?>" data-supervisor="<?= $supervisor ? 'S' : 'N' ?>" data-restrito="<?= !empty($restrito) ? 'S' : 'N' ?>">
     <div class="container-fluid">
         <div id="aviso_servidor" class="alert alert-warning d-none" role="status"></div>
         <form id="form_configuracao" onsubmit="return false" class="d-none" autocomplete="off">
@@ -100,7 +100,7 @@
             <div class="card">
                 <div class="card-header"><h3 class="card-title">Validação da integração</h3></div>
                 <div class="card-body">
-                    <p class="ajuda mt-0">Roteiro que pede à Receita créditos, débitos, pagamentos, recolhimentos e um DARF de cada tipo, e grava um relatório com o tempo e a resposta de cada passo. Só o supervisor roda a validação, na produção restrita e com a credencial gravada.</p>
+                    <p class="ajuda mt-0">Roteiro que pede à Receita créditos, débitos, pagamentos, recolhimentos e um DARF de cada tipo, e grava um relatório com o tempo e a resposta de cada passo. Só o supervisor roda a validação, na produção restrita e com a credencial gravada. Na Produção, a validação é só de leitura (a chave de acesso e as quatro buscas, sem DARF), feita pela equipe da Xkey depois de uma validação concluída na produção restrita.</p>
                     <div id="ultima_validacao" class="mb-3 small"></div>
                     <div class="d-flex flex-wrap" style="gap:.5rem">
                         <button type="button" class="btn btn-outline-secondary" id="btnValidar"<?= $supervisor ? '' : ' data-sem-permissao="' . esc('Só o supervisor roda a validação da integração com a Receita. Peça a um supervisor para rodá-la.', 'attr') . '"' ?>><i class="fas fa-clipboard-check mr-1"></i> Validar integração</button>
