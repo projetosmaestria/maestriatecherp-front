@@ -102,6 +102,8 @@ export async function abrirBaixaReceber({ codigos, aoConcluir }) {
     const semBaixaBoleto = titulos.filter((t) => t.boleto_banco && !t.boleto_banco.pelo_saxweb);
     const nomesTitulos = (l) => l.map((t) => esc(t.documento || t.codigo)).join(", ");
 
+    // Título corrigido pelo índice financeiro: o valor já vem corrigido até o mês da data do recebimento
+    const valorTitulo = (t) => `${moeda(t.valor)}${t.correcao ? `<div class="grid-subtitulo" title="Corrigido pelo índice ${esc(t.correcao.indice)} em ${t.correcao.meses} mês(es)">original ${moeda(t.correcao.valor_original)}<br>corrigido pelo ${esc(t.correcao.indice)}</div>` : ""}${Number(t.acrescimo) ? `<div class="grid-subtitulo">+ acréscimo ${moeda(t.acrescimo)}</div>` : ""}`;
     const linhaTitulo = (t, i) => {
         const campo = (nome, valor, travado, avisoCampo, extra = "") => `<div class="d-flex align-items-center">
             <input type="text" data-moeda class="form-control form-control-sm text-right bx-ajuste" data-i="${i}" data-campo="${nome}" inputmode="decimal"
@@ -111,7 +113,7 @@ export async function abrirBaixaReceber({ codigos, aoConcluir }) {
             <td><div class="grid-titulo">${esc(t.cliente_nome || `Cliente ${t.cliente}`)}</div>
                 <div class="grid-subtitulo">Título ${esc(t.codigo)}${t.documento ? ` · doc. ${esc(t.documento)}` : ""} · vence ${dataBr(t.vencimento) || "—"}${t.dias_atraso > 0 ? ` · <span class="text-danger">${t.dias_atraso} dia(s) de atraso</span>` : ""}${t.tipo_recebimento_nome ? ` · ${esc(t.tipo_recebimento_nome)}` : ""}</div>
                 ${t.originadores && t.originadores.length ? `<div class="small text-info mt-1"><i class="fas fa-object-group mr-1"></i>Gerado por agrupamento/desmembramento: baixa também, proporcionalmente, ${t.originadores.length === 1 ? "o título original" : `os ${t.originadores.length} títulos originais`} ${t.originadores.map((o) => `${esc(o.documento || o.codigo)} (${moeda(o.valor)})`).join(", ")}.</div>` : ""}</td>
-            <td class="text-right grid-numero text-nowrap">${moeda(t.valor)}${Number(t.acrescimo) ? `<div class="grid-subtitulo">+ acréscimo ${moeda(t.acrescimo)}</div>` : ""}</td>
+            <td class="text-right grid-numero text-nowrap bx-valor">${valorTitulo(t)}</td>
             <td style="min-width:110px">${campo("desconto", t.desconto, !podeDesconto, avisoDesconto, maxDesc)}</td>
             <td style="min-width:110px">${campo("juros", t.juros, !podeJuros, aviso("102.22"))}</td>
             <td style="min-width:110px">${campo("multa", t.multa, !podeJuros, aviso("102.22"))}</td>
@@ -321,7 +323,7 @@ export async function abrirBaixaReceber({ codigos, aoConcluir }) {
                 if (estado.titulos.length === 1) {
                     $m.find("#bxr_bloco_parcial").removeClass("d-none");
                     const venc = p.parametros.atual_data_receb ? $m.find("#bxr_data").val() : estado.titulos[0].vencimento;
-                    $m.find("#bxr_parcial_texto").text(`Baixa parcial: receber ${moeda(pago)} agora; o restante (${moeda(falta)}) fica em um título novo com vencimento em ${dataBr(venc)}.`);
+                    $m.find("#bxr_parcial_texto").text(`Baixa parcial: receber ${moeda(pago)} agora; o restante (${moeda(falta)}) fica em um título novo com vencimento em ${dataBr(venc)}${estado.titulos[0].correcao && !p.parametros.atual_data_receb ? ", gravado sem a correção do índice (que é refeita na baixa dele)" : ""}.`);
                 } else {
                     $av.addClass("text-danger").text("Baixa parcial só é feita com um título: informe o total ou baixe um título por vez.");
                 }
@@ -356,6 +358,10 @@ export async function abrirBaixaReceber({ codigos, aoConcluir }) {
         if (!novo.ok) return;
         for (const t of estado.titulos) {
             const n = novo.dados.titulos.find((x) => String(x.codigo) === String(t.codigo));
+            if (n) {
+                t.valor = n.valor; t.correcao = n.correcao;
+                $m.find(`tr[data-i="${estado.titulos.indexOf(t)}"] .bx-valor`).html(valorTitulo(t));
+            }
             if (n && !t.ajusteJuros) {
                 t.juros = n.juros; t.multa = n.multa; t.dias_atraso = n.dias_atraso;
                 const i = estado.titulos.indexOf(t);

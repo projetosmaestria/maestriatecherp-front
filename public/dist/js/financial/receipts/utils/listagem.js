@@ -1,5 +1,5 @@
 import { botaoMaisAcoes } from "../../../helpers/acoes_registro.js";
-import { itensMenu, lembrar, definirCobrancaRegistrada } from "./acoes.js";
+import { itensMenu, lembrar, definirCobrancaRegistrada, definirUsaIndice } from "./acoes.js";
 import { api_get } from "../../../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
@@ -170,6 +170,7 @@ function criarGrade({ getFiltros, aoCarregar, aoResponder, colunas }) {
                     mostrarAviso(resposta);
                     if (resposta && resposta.nome_exibido) nomeExibido = resposta.nome_exibido;
                     definirCobrancaRegistrada(resposta && resposta.cobranca_registrada);
+                    definirUsaIndice(resposta && resposta.usa_indice);
                     lista.forEach(lembrar);
                     if (aoResponder) aoResponder(resposta);
                     callback({
@@ -241,6 +242,7 @@ function criarCards({ getFiltros, aoCarregar, aoResponder }) {
         if (minha !== versao) return;
         if (resposta && resposta.nome_exibido) nomeExibido = resposta.nome_exibido;
         definirCobrancaRegistrada(resposta && resposta.cobranca_registrada);
+        definirUsaIndice(resposta && resposta.usa_indice);
         $("#cards_mais").prop("disabled", false);
         if (!resposta || !Array.isArray(resposta.data)) {
             if (reiniciar) $("#lista_cards").html("");

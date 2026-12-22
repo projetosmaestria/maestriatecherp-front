@@ -444,6 +444,22 @@ if (!function_exists('permissoes_grupos')) {
                 '01' => ['gerar e consultar o SPED Fiscal', 'Acessar'],
                 '03' => ['marcar o SPED Fiscal como transmitido', '"Marcar como transmitida"'],
             ]],
+            // Contábil e Escrita > SPED > CIAP: 398 para os bens e 399 para as parcelas e a baixa
+            '398' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 398 - CIAP', 'objeto' => 'o CIAP', 'funcoes' => [
+                '01' => ['consultar o CIAP', 'Consultar'],
+                '02' => ['incluir bens no CIAP', 'Nova'],
+                '03' => ['alterar bens do CIAP', 'Alterar'],
+                '04' => ['excluir bens do CIAP', 'Excluir'],
+                '05' => ['exportar o CIAP', 'Relatórios'],
+            ]],
+            '399' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 399 - CIAP movimentacao', 'objeto' => 'as parcelas do CIAP', 'funcoes' => [
+                '01' => ['consultar as parcelas do CIAP', 'Consultar'],
+                '02' => ['incluir movimentos do CIAP', 'Nova'],
+                '03' => ['alterar as parcelas do CIAP', 'Alterar'],
+                '04' => ['excluir movimentos do CIAP', 'Excluir'],
+                '05' => ['gerar as parcelas do CIAP', 'Gerar parcelas de um produto'],
+                '06' => ['gerar as parcelas de vários bens do CIAP', 'Gerar parcelas de TODOS os produtos'],
+            ]],
             // Contábil e Escrita > SPED > Créditos de ICMS, ICMS ST e IPI e Indicador de benefício (o desktop não tem permissão própria para o indicador)
             '692' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 692 - Creditos ICMS/ICMSST/IPI', 'objeto' => 'as regras de crédito e o indicador de benefício do SPED Fiscal', 'funcoes' => [
                 '01' => ['consultar as regras de crédito e o indicador de benefício do SPED Fiscal', 'Consultar'],
@@ -2182,6 +2198,9 @@ if (!function_exists('permissoes_grupos')) {
                     '19' => ['ver os detalhes do faturamento de origem', 'Detalhes do Faturamento'],
                     '26' => ['usar os anexos dos títulos a receber', 'Anexos'],
                     '23' => ['excluir históricos de cobrança', 'Excluir Histórico de Cobrança'],
+                    '29' => ['simular a atualização de títulos pelo índice financeiro', 'Simular atualização com índice financeiro'],
+                    '30' => ['ver a atualização de títulos pelo índice financeiro', 'Atualização do índice financeiro'],
+                    '32' => ['fazer a atualização monetária de títulos a receber', 'Alterar Índice de Moeda/Valor Convertido'],
                     '33' => ['ver o rateio de títulos', 'Ratear'],
                     '34' => ['baixar o boleto no banco (o título continua em aberto)', 'Baixar Boleto Manualmente no Sistema do Banco (API)'],
                     '38' => ['alterar o vínculo de títulos com o ProJuris', 'Alterar Projuris'],
@@ -2232,7 +2251,7 @@ if (!function_exists('permissoes_grupos')) {
                     '05' => ['alterar o tipo de pagamento de títulos a pagar gerados por faturamento', 'Alterar Tipo de Pagamento'],
                     '06' => ['alterar o histórico de títulos a pagar gerados por faturamento', 'Alterar Histórico'],
                     '07' => ['ver os títulos a pagar gerados por faturamento', 'Visualizar'],
-                    '08' => ['alterar o índice de moeda e o valor convertido de títulos a pagar gerados por faturamento', 'Alterar Índice de Moeda/Valor Convertido'],
+                    '08' => ['fazer a atualização monetária de títulos a pagar', 'Alterar Índice de Moeda/Valor Convertido'],
                     '09' => ['excluir somente o pagamento de títulos gerados por faturamento', 'Excluir somente o pagamento'],
                 ],
             ],

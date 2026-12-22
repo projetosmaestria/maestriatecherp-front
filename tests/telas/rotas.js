@@ -306,6 +306,7 @@ const ROTAS = [
   { rota: 'accounting/inventory_corrections', modulo: 4, nome: 'Correção inventário SPED' },
   { rota: 'accounting/tax_mirror', modulo: 4, nome: 'Espelho fiscal' },
   { rota: 'accounting/sped_fiscal', modulo: 4, nome: 'Gerar SPED Fiscal' },
+  { rota: 'accounting/ciap', modulo: 4, nome: 'CIAP' },
   { rota: 'accounting/sped_credits', modulo: 4, nome: 'Créditos de ICMS, ICMS ST e IPI' },
   { rota: 'accounting/sped_benefits', modulo: 4, nome: 'Indicador de benefício' },
   { rota: 'accounting/inventory_position', modulo: 4, nome: 'Posição do estoque inventariado',
