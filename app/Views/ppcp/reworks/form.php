@@ -72,7 +72,7 @@ $mudaSituacao = has_permission('1048.08');
                     <div class="form-group d-none" id="grupo_item">
                         <label for="item">Item / produto com problema</label>
                         <select id="item" class="form-control"></select>
-                        <div class="ajuda">O produto entra na análise por produto e é o da OP de retrabalho.</div>
+                        <div class="ajuda">O produto entra na análise por produto. A OP de retrabalho pode ser dele ou só de um subproduto da engenharia dele.</div>
                     </div>
                     <div class="alert alert-info py-2 small d-none" id="aviso_anteriores" role="status"></div>
                 </div>
@@ -147,7 +147,7 @@ $mudaSituacao = has_permission('1048.08');
                     </div>
                     <div id="secao_custos" class="collapse">
                         <div class="card-body">
-                            <div id="custos_calculados"><?php if ($novo): ?><p class="text-muted">Depois de gravar, gere a OP de retrabalho por aqui (o material e as horas dela entram no custo) ou vincule uma OP que já existe.</p><?php endif ?></div>
+                            <div id="custos_calculados"><?php if ($novo): ?><p class="text-muted">Depois de gravar, gere a OP de retrabalho por aqui, do produto ou só de um subproduto dele (o material e as horas dela entram no custo) ou vincule uma OP que já existe.</p><?php endif ?></div>
                             <div class="d-flex flex-wrap mb-3" style="gap:.5rem" id="acoes_custos">
                                 <?php if (!$novo): ?>
                                     <button type="button" class="btn btn-outline-primary" id="btn_gerar_op"><i class="fas fa-industry mr-1"></i> Gerar OP de retrabalho</button>

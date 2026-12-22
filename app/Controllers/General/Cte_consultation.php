@@ -15,6 +15,7 @@ use CodeIgniter\Exceptions\PageNotFoundException;
  *
  * Permissões (033 - Faturamento - Consultas): 033.01 para a tela e o XML; 033.04 + 033.09 para excluir; 033.20 para
  * transmitir, consultar na SEFAZ, enviar carta de correção e e-mail e recuperar o XML; 033.03 para cancelar; 033.02 para o DACTE e o PDF da carta.
+ * Operações em lote com os CT-e marcados (471 - Transmissão de NF em Lote): 471.01 para abrir, 471.02 para transmitir e 471.03 para a relação de divergências.
  */
 class Cte_consultation extends BaseController
 {
@@ -50,6 +51,8 @@ class Cte_consultation extends BaseController
             '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
             '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js'
         );
+        $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
+        $this->scripts[] = '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js';
         $this->scripts_m[] = '/dist/js/general/cte_consultation/index.js';
         $this->context['styles'] = $this->styles;
         $this->context['scripts'] = $this->scripts;
@@ -86,6 +89,29 @@ class Cte_consultation extends BaseController
     public function carta($id)
     {
         return $this->pdfDaApi((int) $id, 'carta_correcao/pdf', 'carta-correcao.pdf', 'Não foi possível gerar a carta de correção agora.');
+    }
+
+    /** Relação de divergências dos CT-e marcados (o que impede transmitir cada um), em PDF. GET general/cte_consultation/divergencias?ids=1,2 */
+    public function divergencias()
+    {
+        foreach ([self::PERMISSAO, '471.01', '471.03'] as $permissao) {
+            if ($negado = sem_permissao($permissao)) {
+                return $negado;
+            }
+        }
+        $ids = preg_replace('/[^\d,]/', '', (string) $this->request->getGet('ids'));
+        $resposta = $this->curl->request('GET', 'consulta_cte/lote/divergencias', ['http_errors' => false, 'query' => ['ids' => $ids], 'timeout' => 120]);
+        $dados = json_decode((string) $resposta->getBody());
+        if ($resposta->getStatusCode() !== 200 || !isset($dados->itens)) {
+            return $this->response->setStatusCode(in_array($resposta->getStatusCode(), [403, 422], true) ? $resposta->getStatusCode() : 502)
+                ->setContentType('text/plain; charset=utf-8')->setBody(strip_tags(str_replace('<br>', "\n", $dados->message ?? 'Não foi possível gerar a relação de divergências agora.')));
+        }
+        $colunas = [['titulo' => 'CT-e', 'largura' => '10%', 'classe' => 'num'], ['titulo' => 'Emitente', 'largura' => '20%'], ['titulo' => 'Tomador', 'largura' => '20%'],
+            ['titulo' => 'Situação', 'largura' => '12%'], ['titulo' => 'O que acertar', 'largura' => '38%']];
+        $linhas = array_map(fn($r) => [$r->numero ? trim(($r->serie !== '' ? $r->serie . '-' : '') . $r->numero) : 'cód. ' . $r->id, (string) ($r->emitente ?? ''), (string) ($r->tomador ?? ''),
+            (string) ($r->situacao_nome ?? ''), implode(" ", (array) $r->pendencias)], $dados->itens);
+        $descricao = $dados->conferidos . ' CT-e conferidos · ' . count($linhas) . ' com divergência' . ($dados->ja_transmitidos ? ' · ' . $dados->ja_transmitidos . ' já autorizados, denegados ou cancelados' : '');
+        return (new Exportacao($this->curl))->pdf('divergencias-cte-' . date('Ymd-Hi'), 'Divergências dos CT-e', $colunas, $linhas, $descricao, 'landscape');
     }
 
     /** PDF gerado pela API para o CT-e, aberto no navegador; o erro sai em texto. */
