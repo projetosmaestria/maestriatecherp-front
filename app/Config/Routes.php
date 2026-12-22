@@ -1336,6 +1336,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
 
     // Pedagogia > Cursos: cursos, pacotes e sub-pacotes (App\Controllers\Pedagogia\Cadastros)
     $routes->group('pedagogia', ["namespace" => "App\Controllers\Pedagogia"], function($routes) {
+        // Dashboard, a tela inicial do módulo (App\Controllers\Pedagogia\Dashboard)
+        $routes->get('home', 'Dashboard::index');
         $routes->get('cadastros/(:segment)', 'Cadastros::index/$1');
         $routes->get('cadastros/(:segment)/create', 'Cadastros::create/$1');
         $routes->get('cadastros/(:segment)/edit/(:num)', 'Cadastros::edit/$1/$2');
