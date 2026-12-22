@@ -10,7 +10,7 @@
 
 <!-- Sidebar Menu -->
 <nav class="mt-2">
-	<ul class="nav nav-pills nav-sidebar flex-column nav-child-indent" data-widget="treeview" role="menu" data-accordion="<?= session()->get('modulo') == 1 ? 'true' : 'false' ?>">
+	<ul class="nav nav-pills nav-sidebar flex-column nav-child-indent" data-widget="treeview" role="menu" data-accordion="<?= in_array((int) session()->get('modulo'), [1, 2], true) ? 'true' : 'false' ?>">
 		<!-- Módulo principal -->
 		<li class="nav-item <?= ($controller == "\App\Controllers\Modulos") ? 'menu-open' : '' ?>">
 			<a href="<?= base_url('modulos') ?>" class="nav-link <?= ($controller == "\App\Controllers\Modulos") ? 'active' : '' ?>">
@@ -31,11 +31,7 @@
 			</li>
 
 			<?php
-			// Menu de Vendas: seção => grupos [título, ícone, telas]. O grupo da tela aberta abre sozinho.
-			// Tela: [título, ícone, rota, permissão, controller, método, integração]
-			//  - permissão: com "|" basta uma delas (o aviso mostra a primeira); vazia = só o login
-			//  - método: "x" só no método x, "!x" em todos menos o x, "?a=b" pelo parâmetro da URL, "url" pelo começo da rota
-			//  - integração: a tela só aparece com ela ativa em alguma empresa liberada ao usuário (Integracoes::ativaNoMenu)
+			// Menu de Vendas: seção => grupos [título, ícone, telas]. Formato das telas em templates/menu_secoes.php.
 			// Tela nova: no grupo do assunto (até umas 12 por grupo), nunca solta no primeiro nível.
 			$menu_vendas = [
 				'Vender e entregar' => [
@@ -231,553 +227,122 @@
 					]],
 				],
 			];
-			$metodo = $method ?? '';
-			$tela_aberta = static function (array $item) use ($controller, $metodo): bool {
-				$quando = $item[5] ?? '';
-				if ($controller !== '\App\Controllers\\' . $item[4]) {
-					return false;
-				}
-				if ($quando === '') {
-					return true;
-				}
-				if ($quando === 'url') {
-					return url_is($item[2] . '*');
-				}
-				if ($quando[0] === '?') {
-					[$parametro, $valor] = explode('=', substr($quando, 1));
-					return service('request')->getGet($parametro) === $valor;
-				}
-				return $quando[0] === '!' ? $metodo !== substr($quando, 1) : $metodo === $quando;
-			};
-			foreach ($menu_vendas as $secao => $grupos):
+			echo view('templates/menu_secoes', ['secoes_menu' => $menu_vendas, 'controller' => $controller, 'metodo' => $method ?? '']);
 			?>
-			<li class="nav-header menu-secao"><?= $secao ?></li>
-			<?php
-				foreach ($grupos as [$grupo, $icone_grupo, $itens]):
-					$itens = array_filter($itens, static fn (array $item): bool => \App\Controllers\Param\Integracoes::ativaNoMenu($item[6] ?? ''));
-					if (!$itens) {
-						continue;
-					}
-					$menu_open = (bool) array_filter($itens, $tela_aberta);
-			?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas <?= $icone_grupo ?>"></i>
-					<p>
-						<?= $grupo ?>
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<?php foreach ($itens as $item):
-						$permissoes = array_filter(explode('|', $item[3]));
-					?>
-						<li class="nav-item">
-							<a <?= $permissoes ? \App\Controllers\Param\Integracoes::bloqueioAlguma($permissoes) : '' ?> href="<?= base_url($item[2]) ?>" class="nav-link <?= $tela_aberta($item) ? 'active' : '' ?>">
-								<i class="<?= strpos($item[1], ' ') ? $item[1] : 'fas ' . $item[1] ?> nav-icon"></i>
-								<p><?= $item[0] ?></p>
-							</a>
-						</li>
-					<?php endforeach; ?>
-				</ul>
-			</li>
-			<?php
-				endforeach;
-			endforeach;
-			?>
-		<?php elseif (session()->get('modulo') == 2): // COMPRA 
+		<?php elseif (session()->get('modulo') == 2): // COMPRA
 		?>
-
-			<!-- Tela Inicial -->
-			<li class="nav-item <?= in_array($controller, ["\App\Controllers\Purchase\Dashboard", "\App\Controllers\Purchase\Home"]) ? 'menu-open' : '' ?>">
-				<a href="<?= base_url('purchase/home') ?>" class="nav-link <?= in_array($controller, ["\App\Controllers\Purchase\Dashboard", "\App\Controllers\Purchase\Home"]) ? 'active' : '' ?>">
+			<!-- Tela Inicial (sem "menu-open", como em Vendas) -->
+			<?php $tela_inicial = in_array($controller, ["\App\Controllers\Purchase\Dashboard", "\App\Controllers\Purchase\Home"], true); ?>
+			<li class="nav-item">
+				<a href="<?= base_url('purchase/home') ?>" class="nav-link <?= $tela_inicial ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-home"></i>
 					<p>Tela Inicial</p>
 				</a>
-			</li>			
+			</li>
 
-			<!-- Cadastros -->
 			<?php
-			$menu_open = in_array($controller, [
-				"\App\Controllers\General\Collaborators",
-				"\App\Controllers\Purchase\Departaments",
-				"\App\Controllers\Purchase\Sectors",
-				"\App\Controllers\General\Activities",
-			]);
+			// Acertos MPT: uma tela só, com Clientes (padrão) e Fornecedores (?tipo=F) e a visão do relatório 325 (?relatorio=1)
+			$mpt_relatorio = service('request')->getGet('relatorio') === '1';
+			$mpt_fornecedor = strtoupper((string) service('request')->getGet('tipo')) === 'F';
+
+			// Menu de Compra e Estoque: seção => grupos [título, ícone, telas]. Formato das telas em templates/menu_secoes.php.
+			// Tela nova: no grupo do assunto (até umas 12 por grupo), nunca solta no primeiro nível.
+			$menu_compra = [
+				'Comprar e receber' => [
+					['Compras', 'fa-hand-holding-usd', [
+						['Necessidade de compra', 'fa-cart-arrow-down', 'purchase/purchase_needs', '060.01', 'Purchase\Purchase_needs'],
+						['Necessidade para produção', 'fa-industry', 'purchase/production_purchase_needs', '060.01', 'Purchase\Production_purchase_needs'],
+						['Solicitações de compra', 'fa-clipboard-list', 'purchase/purchase_requests', '343.01', 'Purchase\Purchase_requests'],
+						['Cotações', 'fa-balance-scale', 'purchase/quotations', '029.01', 'Purchase\Quotations'],
+						['Orçamentos de compra', 'fa-file-invoice-dollar', 'purchase/purchase_quotes', '027.01', 'Purchase\Purchase_quotes'],
+						['Pedidos de compra', 'fa-truck-loading', 'purchase/purchase_orders', '028.01', 'Purchase\Purchase_orders'],
+						['Conferência do recebimento', 'fa-barcode', 'purchase/receiving_check', '028.09', 'Purchase\Receiving_check'],
+					]],
+					['Fretes e transportadoras', 'fa-shipping-fast', [
+						['Importar arquivo CONEMB', 'fa-file-import', 'purchase/conemb_import', '466.01', 'Purchase\Conemb_import'],
+						['Importar arquivo DOCCOB', 'fa-file-invoice', 'purchase/doccob_import', '491.01', 'Purchase\Doccob_import'],
+						['Gerar arquivo NOTFIS', 'fa-file-export', 'purchase/notfis', '694.01', 'Purchase\Notfis'],
+						// Sem permissão própria no desktop: usa a 486.04, Relatórios do Arquivo OCORREN
+						['Cruzamento de frete', 'fa-balance-scale-right', 'purchase/freight_crossing', '486.04', 'Purchase\Freight_crossing'],
+					]],
+					['Faturamento', 'fa-receipt', [
+						['Faturamentos', 'fa-receipt', 'financial/billings', '033.01', 'Financial\Billings', '!type_note'],
+						['Nova nota', 'fa-file-invoice', 'financial/billings/type_note', '', 'Financial\Billings', 'type_note'],
+					]],
+				],
+				'Estoque' => [
+					['Movimentações', 'fa-boxes', [
+						['Movimentação de Estoque', 'fa-boxes', 'purchase/stock_movement', '051.01', 'Purchase\Stock_movement'],
+						['Transferências entre setores', 'fa-exchange-alt', 'purchase/stock_transfers', '053.01', 'Purchase\Stock_transfers'],
+						['Requisições', 'fa-dolly', 'purchase/stock_requisitions', '053.01', 'Purchase\Stock_requisitions'],
+						['Acertos de estoque', 'fa-balance-scale-right', 'purchase/stock_adjustments', '049.01', 'Purchase\Stock_adjustments'],
+					]],
+					['Balanços e lotes', 'fa-clipboard-check', [
+						['Balanços', 'fa-clipboard-check', 'purchase/inventory_counts', '088.01', 'Purchase\Inventory_counts'],
+						['Corretor de estoque', 'fa-tools', 'purchase/stock_corrector', '379.01', 'Purchase\Stock_corrector'],
+						['Lotes e séries', 'fa-layer-group', 'purchase/lot_series', '051.03', 'Purchase\Lot_series'],
+						['Corretor de lotes/séries', 'fa-wrench', 'purchase/lot_corrector', '379.01', 'Purchase\Lot_corrector'],
+					]],
+					['Acertos MPT e R.M.A.', 'fa-people-carry', [
+						['Acertos MPT de clientes', 'fa-people-carry', 'purchase/mpt_adjustments?tipo=C', '324.01', 'Purchase\Mpt_adjustments', !$mpt_relatorio && !$mpt_fornecedor],
+						['Acertos MPT de fornecedores', 'fa-truck-loading', 'purchase/mpt_adjustments?tipo=F', '324.01', 'Purchase\Mpt_adjustments', !$mpt_relatorio && $mpt_fornecedor],
+						['Movimentação de saldo/R.M.A.', 'fa-exchange-alt', 'purchase/mpt_adjustments?relatorio=1', '325.01', 'Purchase\Mpt_adjustments', $mpt_relatorio],
+					]],
+					['Endereçamento', 'fa-map-marked-alt', [
+						['Endereços', 'fa-map-marked-alt', 'purchase/addressing', '1039.01', 'Purchase\Addressing'],
+						['Áreas de endereçamento', 'fa-map', 'purchase/addressing_area', '1040.01', 'Purchase\Addressing_area'],
+						['Setores de endereçamento', 'fa-th', 'purchase/addressing_sector', '1041.01', 'Purchase\Addressing_sector'],
+					]],
+					['Montagem', 'fa-project-diagram', [
+						['Lotes de montagem', 'fa-dolly-flatbed', 'purchase/assembly_batch', '063.01', 'Purchase\Assembly_batch'],
+						['Necessidades de montagem', 'fa-tasks', 'purchase/assembly_needs', '335.01', 'Purchase\Assembly_needs'],
+						['Comissão sobre montagem', 'fa-hand-holding-usd', 'purchase/assembly_commission', '063.05', 'Purchase\Assembly_commission'],
+					]],
+				],
+				'Acompanhar' => [
+					['Consultas de estoque', 'fa-warehouse', [
+						['Planilha do estoque geral', 'fa-table', 'purchase/stock_sheet', '061.01', 'Purchase\Stock_sheet'],
+						['Produtos nos setores', 'fa-layer-group', 'purchase/products_by_sector', '051.02', 'Purchase\Products_by_sector'],
+						['Comparativo entre setores', 'fa-exchange-alt', 'purchase/sector_comparison', '051.02', 'Purchase\Sector_comparison'],
+						['Estoque e entrega futura', 'fa-truck-loading', 'purchase/future_delivery_stock', '051.02', 'Purchase\Future_delivery_stock'],
+					]],
+					['Extratos e relatórios', 'fa-chart-bar', [
+						['Extrato de produtos', 'fa-file-invoice', 'purchase/product_statement', '059.01', 'Purchase\Product_statement'],
+						['Movimentação de produtos', 'fa-exchange-alt', 'purchase/product_movement', '059.01', 'Purchase\Product_movement'],
+						['Movimentação por intervalo', 'fa-calendar-week', 'purchase/interval_movement', '030.01', 'Purchase\Interval_movement'],
+						['Relatório de produtos', 'fa-clipboard-list', 'purchase/products_report', '009.05', 'Purchase\Products_report'],
+						['Relatório de transferências', 'fa-file-alt', 'purchase/transfer_report', '052.01', 'Purchase\Transfer_report'],
+					]],
+				],
+				'Cadastros' => [
+					['Fornecedores', 'fa-truck', [
+						['Fornecedores', 'fa-id-card-alt', 'general/providers', '002.01', 'General\Providers'],
+						['Avaliação de fornecedores', 'fa-medal', 'purchase/supplier_rating', '1029.01', 'Purchase\Supplier_rating'],
+						['Ocorrências de fornecedor', 'fa-exclamation-triangle', 'purchase/supplier_occurrences', '1030.01', 'Purchase\Supplier_occurrences'],
+						['Parametrização da avaliação', 'fa-sliders-h', 'purchase/supplier_rating_settings', '1031.01', 'Purchase\Supplier_rating_settings'],
+					]],
+					['Produtos e grades', 'fa-cubes', [
+						['Produtos', 'fa-box', 'general/products', '009.01', 'General\Products'],
+						['Grades', 'fa-boxes', 'general/grades', '300.01', 'General\Grades'],
+						['Características de grade', 'fa-swatchbook', 'general/grade_characteristics', '057.01', 'General\Grade_characteristics'],
+					]],
+					['Custos e preços', 'fa-tags', [
+						['Níveis de margem', 'fa-layer-group', 'purchase/margin_levels', '372.01', 'Purchase\Margin_levels'],
+						['Margens adicionais', 'fa-percentage', 'purchase/additional_margins', '339.01', 'Purchase\Additional_margins'],
+						['Tabelas de preços', 'fa-tags', 'purchase/price_tables', '024.01', 'Purchase\Price_tables'],
+						['Desbloqueio de produtos', 'fa-unlock-alt', 'purchase/product_unlock', '302.01', 'Purchase\Product_unlock'],
+						['Reajuste de preços', 'fa-percent', 'purchase/price_adjustment', '055.01', 'Purchase\Price_adjustment'],
+					]],
+					['Cadastros gerais', 'fa-book-open', [
+						['Colaboradores', 'fa-user-tie', 'general/collaborators', '003.01', 'General\Collaborators'],
+						['Departamentos', 'fa-pallet', 'purchase/departaments', '409.01', 'Purchase\Departaments'],
+						['Setores de Estoque', 'fa-warehouse', 'purchase/sectors', '050.01', 'Purchase\Sectors'],
+						['Atividades e profissões', 'fa-briefcase', 'general/activities', '005.01', 'General\Activities'],
+					]],
+				],
+			];
+			echo view('templates/menu_secoes', ['secoes_menu' => $menu_compra, 'controller' => $controller, 'metodo' => $method ?? '']);
 			?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-book-open"></i>
-					<p>
-						Cadastros
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('003.01') ?> href="<?= base_url('general/collaborators') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Collaborators") ? 'active' : '' ?>">
-							<i class="fas fa-user-tie nav-icon"></i>
-							<p>Colaboradores</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('409.01') ?> href="<?= base_url('purchase/departaments') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Departaments") ? 'active' : '' ?>">
-							<i class="fas fa-pallet nav-icon"></i>
-							<p>Departamentos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('050.01') ?> href="<?= base_url('purchase/sectors') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Sectors") ? 'active' : '' ?>">
-							<i class="fas fa-warehouse nav-icon"></i>
-							<p>Setores de Estoque</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('005.01') ?> href="<?= base_url('general/activities') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Activities") ? 'active' : '' ?>">
-							<i class="fas fa-briefcase nav-icon"></i>
-							<p>Atividades e profissões</p>
-						</a>
-					</li>
-				</ul>
-			</li>
-
-			<!-- Fornecedores -->
-			<?php $menu_open = in_array($controller, [
-				"\App\Controllers\General\Providers",
-				"\App\Controllers\Purchase\Supplier_rating",
-				"\App\Controllers\Purchase\Supplier_occurrences",
-				"\App\Controllers\Purchase\Supplier_rating_settings",
-			]); ?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-truck"></i>
-					<p>
-						Fornecedores
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('002.01') ?> href="<?= base_url('general/providers') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Providers") ? 'active' : '' ?>">
-							<i class="fas fa-id-card-alt nav-icon"></i>
-							<p>Fornecedores</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1029.01') ?> href="<?= base_url('purchase/supplier_rating') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Supplier_rating") ? 'active' : '' ?>">
-							<i class="fas fa-medal nav-icon"></i>
-							<p>Avaliação de fornecedores</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1030.01') ?> href="<?= base_url('purchase/supplier_occurrences') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Supplier_occurrences") ? 'active' : '' ?>">
-							<i class="fas fa-exclamation-triangle nav-icon"></i>
-							<p>Ocorrências de fornecedor</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1031.01') ?> href="<?= base_url('purchase/supplier_rating_settings') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Supplier_rating_settings") ? 'active' : '' ?>">
-							<i class="fas fa-sliders-h nav-icon"></i>
-							<p>Parametrização da avaliação</p>
-						</a>
-					</li>
-				</ul>
-			</li>
-
-			<!-- Compras -->
-			<?php
-			$menu_open = in_array($controller, [
-				"\App\Controllers\Purchase\Quotations",
-				"\App\Controllers\Purchase\Purchase_quotes",
-				"\App\Controllers\Purchase\Purchase_orders",
-				"\App\Controllers\Purchase\Purchase_requests",
-				"\App\Controllers\Purchase\Conemb_import",
-				"\App\Controllers\Purchase\Doccob_import",
-				"\App\Controllers\Purchase\Notfis",
-				"\App\Controllers\Purchase\Freight_crossing",
-			]);
-			?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-hand-holding-usd"></i>
-					<p>
-						Compras
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<?php // Ordem do desktop: Cotações, Orçamentos, Pedidos e Solicitações de compra (orçamentos e pedidos em telas separadas, 027 e 028) ?>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('029.01') ?> href="<?= base_url('purchase/quotations') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Quotations") ? 'active' : '' ?>">
-							<i class="fas fa-balance-scale nav-icon"></i>
-							<p>Cotações</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('027.01') ?> href="<?= base_url('purchase/purchase_quotes') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Purchase_quotes") ? 'active' : '' ?>">
-							<i class="fas fa-file-invoice-dollar nav-icon"></i>
-							<p>Orçamentos de compra</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('028.01') ?> href="<?= base_url('purchase/purchase_orders') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Purchase_orders") ? 'active' : '' ?>">
-							<i class="fas fa-truck-loading nav-icon"></i>
-							<p>Pedidos de compra</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('028.09') ?> href="<?= base_url('purchase/receiving_check') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Receiving_check") ? 'active' : '' ?>">
-							<i class="fas fa-barcode nav-icon"></i>
-							<p>Conferência do recebimento</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('343.01') ?> href="<?= base_url('purchase/purchase_requests') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Purchase_requests") ? 'active' : '' ?>">
-							<i class="fas fa-clipboard-list nav-icon"></i>
-							<p>Solicitações de compra</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('060.01') ?> href="<?= base_url('purchase/purchase_needs') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Purchase_needs") ? 'active' : '' ?>">
-							<i class="fas fa-cart-arrow-down nav-icon"></i>
-							<p>Necessidade de compra</p>
-						</a>
-					</li>
-					<?php // No desktop: Compras > Compras > Necessidade de Compra para Produção (só com o módulo PPCP; a API confere) ?>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('060.01') ?> href="<?= base_url('purchase/production_purchase_needs') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Production_purchase_needs") ? 'active' : '' ?>">
-							<i class="fas fa-industry nav-icon"></i>
-							<p>Necessidade para produção</p>
-						</a>
-					</li>
-					<?php // No desktop: Compras > Arquivos Transportadora > Importação do arquivo CONEMB (466) ?>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('466.01') ?> href="<?= base_url('purchase/conemb_import') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Conemb_import") ? 'active' : '' ?>">
-							<i class="fas fa-file-import nav-icon"></i>
-							<p>Importar arquivo CONEMB</p>
-						</a>
-					</li>
-					<?php // No desktop: Compras > Arquivos Transportadora > Importação de Arquivo DOCCOB (491) ?>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('491.01') ?> href="<?= base_url('purchase/doccob_import') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Doccob_import") ? 'active' : '' ?>">
-							<i class="fas fa-file-invoice nav-icon"></i>
-							<p>Importar arquivo DOCCOB</p>
-						</a>
-					</li>
-					<?php // No desktop: Compras > Arquivos Transportadora > Arquivo NOTFIS (694) ?>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('694.01') ?> href="<?= base_url('purchase/notfis') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Notfis") ? 'active' : '' ?>">
-							<i class="fas fa-file-export nav-icon"></i>
-							<p>Gerar arquivo NOTFIS</p>
-						</a>
-					</li>
-					<?php // No desktop: Compras > Arquivos Transportadora > Relatório Cruzamento de Frete (sem permissão lá; aqui 486.04, Relatórios do Arquivo OCORREN) ?>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('486.04') ?> href="<?= base_url('purchase/freight_crossing') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Freight_crossing") ? 'active' : '' ?>">
-							<i class="fas fa-balance-scale-right nav-icon"></i>
-							<p>Cruzamento de frete</p>
-						</a>
-					</li>
-				</ul>
-			</li>
-
-			<!-- Estoque -->
-			<?php
-			$menu_open = in_array($controller, [
-				"\App\Controllers\Purchase\Stock_movement",
-				"\App\Controllers\Purchase\Stock_sheet",
-				"\App\Controllers\Purchase\Products_by_sector",
-				"\App\Controllers\Purchase\Sector_comparison",
-				"\App\Controllers\Purchase\Future_delivery_stock",
-				"\App\Controllers\Purchase\Products_report",
-				"\App\Controllers\Purchase\Stock_adjustments",
-				"\App\Controllers\Purchase\Mpt_adjustments",
-				"\App\Controllers\Purchase\Stock_corrector",
-				"\App\Controllers\Purchase\Stock_transfers",
-				"\App\Controllers\Purchase\Stock_requisitions",
-				"\App\Controllers\Purchase\Transfer_report",
-				"\App\Controllers\Purchase\Lot_series",
-				"\App\Controllers\Purchase\Lot_corrector",
-				"\App\Controllers\Purchase\Addressing",
-				"\App\Controllers\Purchase\Addressing_area",
-				"\App\Controllers\Purchase\Addressing_sector",
-				"\App\Controllers\General\Grades",
-				"\App\Controllers\General\Grade_characteristics",
-			]);
-			?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-warehouse"></i>
-					<p>
-						Estoque
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('051.01') ?> href="<?= base_url('purchase/stock_movement') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Stock_movement") ? 'active' : '' ?>">
-							<i class="fas fa-boxes nav-icon"></i>
-							<p>Movimentação de Estoque</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('061.01') ?> href="<?= base_url('purchase/stock_sheet') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Stock_sheet") ? 'active' : '' ?>">
-							<i class="fas fa-table nav-icon"></i>
-							<p>Planilha do estoque geral</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('051.02') ?> href="<?= base_url('purchase/products_by_sector') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Products_by_sector") ? 'active' : '' ?>">
-							<i class="fas fa-layer-group nav-icon"></i>
-							<p>Produtos nos setores</p>
-						</a>
-					</li>
-					<?php // No desktop: Compras > Relatórios > Produtos e o botão Relatório do cadastro de produtos (009.05) ?>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('009.05') ?> href="<?= base_url('purchase/products_report') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Products_report") ? 'active' : '' ?>">
-							<i class="fas fa-clipboard-list nav-icon"></i>
-							<p>Relatório de produtos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('051.02') ?> href="<?= base_url('purchase/sector_comparison') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Sector_comparison") ? 'active' : '' ?>">
-							<i class="fas fa-exchange-alt nav-icon"></i>
-							<p>Comparativo entre setores</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('051.02') ?> href="<?= base_url('purchase/future_delivery_stock') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Future_delivery_stock") ? 'active' : '' ?>">
-							<i class="fas fa-truck-loading nav-icon"></i>
-							<p>Estoque e entrega futura</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('059.01') ?> href="<?= base_url('purchase/product_statement') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Product_statement") ? 'active' : '' ?>">
-							<i class="fas fa-file-invoice nav-icon"></i>
-							<p>Extrato de produtos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('059.01') ?> href="<?= base_url('purchase/product_movement') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Product_movement") ? 'active' : '' ?>">
-							<i class="fas fa-exchange-alt nav-icon"></i>
-							<p>Movimentação de produtos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('030.01') ?> href="<?= base_url('purchase/interval_movement') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Interval_movement") ? 'active' : '' ?>">
-							<i class="fas fa-calendar-week nav-icon"></i>
-							<p>Movimentação por intervalo</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('049.01') ?> href="<?= base_url('purchase/stock_adjustments') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Stock_adjustments") ? 'active' : '' ?>">
-							<i class="fas fa-balance-scale-right nav-icon"></i>
-							<p>Acertos de estoque</p>
-						</a>
-					</li>
-					<?php
-					// Acertos MPT: uma tela com Clientes/Fornecedores; cada item do menu abre já no lado dele (?tipo=C/F)
-					$mptAtivo = $controller == "\App\Controllers\Purchase\Mpt_adjustments";
-					$mptTipo = strtoupper((string) service('request')->getGet('tipo')) === 'F' ? 'F' : 'C';
-					// 325 (Movimentação de saldo/R.M.A.) abre a mesma tela na visão do relatório (?relatorio=1)
-					$mptRelatorio = $mptAtivo && service('request')->getGet('relatorio') === '1';
-					?>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('324.01') ?> href="<?= base_url('purchase/mpt_adjustments?tipo=C') ?>" class="nav-link <?= ($mptAtivo && !$mptRelatorio && $mptTipo == 'C') ? 'active' : '' ?>">
-							<i class="fas fa-people-carry nav-icon"></i>
-							<p>Acertos MPT de clientes</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('324.01') ?> href="<?= base_url('purchase/mpt_adjustments?tipo=F') ?>" class="nav-link <?= ($mptAtivo && !$mptRelatorio && $mptTipo == 'F') ? 'active' : '' ?>">
-							<i class="fas fa-truck-loading nav-icon"></i>
-							<p>Acertos MPT de fornecedores</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('325.01') ?> href="<?= base_url('purchase/mpt_adjustments?relatorio=1') ?>" class="nav-link <?= $mptRelatorio ? 'active' : '' ?>">
-							<i class="fas fa-exchange-alt nav-icon"></i>
-							<p>Movimentação de saldo/R.M.A.</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('088.01') ?> href="<?= base_url('purchase/inventory_counts') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Inventory_counts") ? 'active' : '' ?>">
-							<i class="fas fa-clipboard-check nav-icon"></i>
-							<p>Balanços</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('379.01') ?> href="<?= base_url('purchase/stock_corrector') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Stock_corrector") ? 'active' : '' ?>">
-							<i class="fas fa-tools nav-icon"></i>
-							<p>Corretor de estoque</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('053.01') ?> href="<?= base_url('purchase/stock_transfers') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Stock_transfers") ? 'active' : '' ?>">
-							<i class="fas fa-exchange-alt nav-icon"></i>
-							<p>Transferências entre setores</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('053.01') ?> href="<?= base_url('purchase/stock_requisitions') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Stock_requisitions") ? 'active' : '' ?>">
-							<i class="fas fa-dolly nav-icon"></i>
-							<p>Requisições</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('052.01') ?> href="<?= base_url('purchase/transfer_report') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Transfer_report") ? 'active' : '' ?>">
-							<i class="fas fa-file-alt nav-icon"></i>
-							<p>Relatório de transferências</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('051.03') ?> href="<?= base_url('purchase/lot_series') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Lot_series") ? 'active' : '' ?>">
-							<i class="fas fa-layer-group nav-icon"></i>
-							<p>Lotes e séries</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('379.01') ?> href="<?= base_url('purchase/lot_corrector') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Lot_corrector") ? 'active' : '' ?>">
-							<i class="fas fa-wrench nav-icon"></i>
-							<p>Corretor de lotes/séries</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1039.01') ?> href="<?= base_url('purchase/addressing') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Addressing") ? 'active' : '' ?>">
-							<i class="fas fa-map-marked-alt nav-icon"></i>
-							<p>Endereços</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1040.01') ?> href="<?= base_url('purchase/addressing_area') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Addressing_area") ? 'active' : '' ?>">
-							<i class="fas fa-map nav-icon"></i>
-							<p>Áreas de endereçamento</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1041.01') ?> href="<?= base_url('purchase/addressing_sector') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Addressing_sector") ? 'active' : '' ?>">
-							<i class="fas fa-th nav-icon"></i>
-							<p>Setores de endereçamento</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('300.01') ?> href="<?= base_url('general/grades') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Grades") ? 'active' : '' ?>">
-							<i class="fas fa-boxes nav-icon"></i>
-							<p>Grades</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('057.01') ?> href="<?= base_url('general/grade_characteristics') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Grade_characteristics") ? 'active' : '' ?>">
-							<i class="fas fa-swatchbook nav-icon"></i>
-							<p>Características de grade</p>
-						</a>
-					</li>
-				</ul>
-			</li>
-
-			<!-- Custos e preços -->
-			<?php
-			$menu_open = in_array($controller, [
-				"\App\Controllers\Purchase\Margin_levels",
-				"\App\Controllers\Purchase\Additional_margins",
-				"\App\Controllers\Purchase\Price_tables",
-				"\App\Controllers\Purchase\Product_unlock",
-				"\App\Controllers\Purchase\Price_adjustment",
-			]);
-			?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-tags"></i>
-					<p>
-						Custos e preços
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('372.01') ?> href="<?= base_url('purchase/margin_levels') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Margin_levels") ? 'active' : '' ?>">
-							<i class="fas fa-layer-group nav-icon"></i>
-							<p>Níveis de margem</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('339.01') ?> href="<?= base_url('purchase/additional_margins') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Additional_margins") ? 'active' : '' ?>">
-							<i class="fas fa-percentage nav-icon"></i>
-							<p>Margens adicionais</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('024.01') ?> href="<?= base_url('purchase/price_tables') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Price_tables") ? 'active' : '' ?>">
-							<i class="fas fa-tags nav-icon"></i>
-							<p>Tabelas de preços</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('302.01') ?> href="<?= base_url('purchase/product_unlock') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Product_unlock") ? 'active' : '' ?>">
-							<i class="fas fa-unlock-alt nav-icon"></i>
-							<p>Desbloqueio de produtos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('055.01') ?> href="<?= base_url('purchase/price_adjustment') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Price_adjustment") ? 'active' : '' ?>">
-							<i class="fas fa-percent nav-icon"></i>
-							<p>Reajuste de preços</p>
-						</a>
-					</li>
-				</ul>
-			</li>
-
-			<!-- Montagem -->
-			<?php
-			$menu_open = in_array($controller, [
-				"\App\Controllers\Purchase\Assembly_batch",
-				"\App\Controllers\Purchase\Assembly_needs",
-				"\App\Controllers\Purchase\Assembly_commission",
-			]);
-			?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-project-diagram"></i>
-					<p>
-						Montagem
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('063.01') ?> href="<?= base_url('purchase/assembly_batch') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Assembly_batch") ? 'active' : '' ?>">
-							<i class="fas fa-dolly-flatbed nav-icon"></i>
-							<p>Lotes de montagem</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('335.01') ?> href="<?= base_url('purchase/assembly_needs') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Assembly_needs") ? 'active' : '' ?>">
-							<i class="fas fa-tasks nav-icon"></i>
-							<p>Necessidades de montagem</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('063.05') ?> href="<?= base_url('purchase/assembly_commission') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Assembly_commission") ? 'active' : '' ?>">
-							<i class="fas fa-hand-holding-usd nav-icon"></i>
-							<p>Comissão sobre montagem</p>
-						</a>
-					</li>
-				</ul>
-			</li>
-
-			<li class="nav-item <?= ($controller == "\App\Controllers\Financial\Billings") ? 'menu-open' : '' ?>">
-				<a <?= bloqueio_permissao('033.01') ?> href="<?= base_url('financial/billings') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Billings") ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-receipt"></i>
-					<p>Faturamentos</p>
-				</a>
-			</li>
-			<li class="nav-item">
-				<a href="<?= base_url('financial/billings/type_note') ?>" class="nav-link">
-					<i class="nav-icon fas fa-file-invoice"></i>
-					<p>Nova nota</p>
-				</a>
-			</li>
-
 		<?php elseif (session()->get('modulo') == 3): // FINANCEIRO 
 		?>	
 			<!-- Tela Inicial -->
