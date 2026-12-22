@@ -47,7 +47,7 @@
      foreach (['registrar-banco' => '113.03', 'historico-banco' => '113.01', 'segunda-via-banco' => '113.01', 'prorrogar-banco' => '113.04', 'baixar-banco' => '102.34'] as $acao => $codigo) echo bloqueio_permissao($codigo, 'data-aviso-' . $acao) . ' '; ?>
      <?php // Mais ações do título (as mesmas de Contas a receber): sem a permissão o item aparece e o clique mostra o aviso
      foreach (['baixa' => '120.08', 'agrupamento' => '102.07', 'cobranca' => '102.06', 'faturamento' => '102.19', 'duplicar' => '102.02',
-         'baixar' => '102.08', 'estornar-baixa' => '102.09', 'historico-cliente' => '001.01', 'agrupar' => '135.01', 'cancelar-agrupamento' => '102.12', 'cancelar-desconto' => '102.10', 'estornar-cancelamento-desconto' => '102.10'] as $acao => $codigo) echo bloqueio_permissao($codigo, 'data-aviso-' . $acao) . ' '; ?>
+         'baixar' => '102.08', 'estornar-baixa' => '102.09', 'historico-cliente' => '001.01', 'agrupar' => '135.01', 'cancelar-agrupamento' => '102.12', 'cancelar-desconto' => '102.10', 'estornar-cancelamento-desconto' => '102.10', 'simular-indice' => '102.29', 'ver-indice' => '102.30', 'atualizacao-monetaria' => '102.32'] as $acao => $codigo) echo bloqueio_permissao($codigo, 'data-aviso-' . $acao) . ' '; ?>
      data-aviso-email-boleto="<?= has_permission('033.20') ? '' : esc(aviso_permissao('033.20'), 'attr') ?>"
      data-recibo-baixado="<?= has_permission('142.02') ? '' : esc(aviso_permissao('142.02'), 'attr') ?>"
      data-recibo-aberto="<?= has_permission('102.15') ? '' : esc(aviso_permissao('102.15'), 'attr') ?>">
