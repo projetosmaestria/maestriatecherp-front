@@ -35,9 +35,6 @@ class MapaTelas
     /** Só aparece na empresa com o módulo liberado (modulo_shopping(), como o ModuloBool do desktop) */
     public const SHOPPING = 13;
 
-    /** Módulos que ainda só existem no SAX desktop (aparecem na tela, sem link) */
-    public const SO_DESKTOP = [];
-
     private static ?array $cache = null;
 
     /**

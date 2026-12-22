@@ -178,12 +178,6 @@ $versaoJs = @filemtime(FCPATH . 'dist/js/pages/modulos_novo.js');
                         </a>
                     <?php endforeach ?>
                 </div>
-                <div class="so-desktop">
-                    <span class="so-desktop-titulo">Só no SAX desktop por enquanto:</span>
-                    <?php foreach ($so_desktop as [$nome, $icone]): ?>
-                        <span class="so-desktop-item"><i class="fas <?= $icone ?>" aria-hidden="true"></i><?= esc($nome) ?></span>
-                    <?php endforeach ?>
-                </div>
                 <?php if (!empty($nao_contratados)): ?>
                     <div class="so-desktop">
                         <span class="so-desktop-titulo">Módulo não contratado (fale com a XKEY):</span>

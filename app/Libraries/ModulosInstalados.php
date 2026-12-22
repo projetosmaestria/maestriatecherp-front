@@ -34,7 +34,7 @@ namespace App\Libraries;
  */
 final class ModulosInstalados
 {
-    /** Números já usados pelos módulos do SAX Web e do desktop (MapaTelas::MODULOS e SO_DESKTOP). */
+    /** Números já usados pelos módulos do SAX Web e do desktop (MapaTelas::MODULOS). */
     private const IDS_RESERVADOS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13];
 
     private static ?array $lista = null;

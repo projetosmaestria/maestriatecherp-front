@@ -113,7 +113,6 @@ class Modulos extends BaseController
             'modulos'      => \App\Libraries\MapaTelas::modulos(),
             // Módulos contratados à parte instalados sem a licença da empresa: aparecem como "não contratado"
             'nao_contratados' => \App\Libraries\MapaTelas::naoContratados(),
-            'so_desktop'   => \App\Libraries\MapaTelas::SO_DESKTOP,
             'qtd_telas'    => $qtdPorModulo,
             'banner'       => \App\Libraries\BannerXkey::atual(),
             'usuario'      => $userData ?? [],
