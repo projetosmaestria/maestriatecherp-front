@@ -1649,6 +1649,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('shopping_extras/edit/(:alphanum)', 'Shopping_extras::edit/$1');
         $routes->get('shopping_extras/view/(:alphanum)', 'Shopping_extras::view/$1');
         $routes->get('shopping_extras/exportar/(:alpha)', 'Shopping_extras::exportar/$1');
+        $routes->get('shopping_billing_orders', 'Shopping_billing_orders::index');
+        $routes->get('shopping_billing_orders/create', 'Shopping_billing_orders::create');
+        $routes->get('shopping_billing_orders/edit/(:alphanum)', 'Shopping_billing_orders::edit/$1');
+        $routes->get('shopping_billing_orders/view/(:alphanum)', 'Shopping_billing_orders::view/$1');
+        $routes->get('shopping_billing_orders/exportar/(:alpha)', 'Shopping_billing_orders::exportar/$1');
+        $routes->get('shopping_billing_orders/relatorio/(:alphanum)', 'Shopping_billing_orders::relatorio/$1');
         $routes->get('box_history', 'Box_history::index');
         $routes->get('box_history/exportar/(:alpha)', 'Box_history::exportar/$1');
         $routes->get('store_billings', 'Store_billings::index');

@@ -1,17 +1,19 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { abrirTelaFiltrada, base, consultar, dataBr, escapar, falhou, itensMenu as montarItens, janela, tabela } from "../../../helpers/acoes_registro.js";
 import { seloSituacao, textoTotais, valorDc } from "./listagem.js";
+import { estornarExtra, janelaFaturarExtras } from "./faturar.js";
 
 /*
  * Menu "Mais ações" do extra do Shopping (linha da listagem e prévia): abrir o box, o locatário e a nota, histórico do
- * box, ver o lote, copiar (179.02) e excluir o lote inteiro (179.05). Sem a permissão o item aparece e o clique mostra o
- * aviso (data-aviso-* da .tela); a API confere de novo.
+ * box, ver o lote, faturar (707.07) e estornar (707.08) o extra individual, copiar (179.02) e excluir o lote inteiro (179.05).
+ * Sem a permissão o item aparece e o clique mostra o aviso (data-aviso-* da .tela); a API confere de novo.
  */
 
 const extras = new Map();
 let aoExcluir = null;
+let aoFaturar = null;
 
-export const configurarAcoes = ({ depoisDeExcluir }) => { aoExcluir = depoisDeExcluir || null; };
+export const configurarAcoes = ({ depoisDeExcluir, depoisDeFaturar }) => { aoExcluir = depoisDeExcluir || null; aoFaturar = depoisDeFaturar || null; };
 export function lembrar(r) {
     if (!r || r.codigo === undefined) return;
     extras.set(String(r.codigo), { ...(extras.get(String(r.codigo)) || {}), ...r });
@@ -28,6 +30,10 @@ export function itensMenu(r) {
             ["historico", "fa-history", "Histórico do box", se(r.box > 0, "Este extra não tem box.")],
             ["lote", "fa-layer-group", "Ver o lote", comLote],
             ["nota", "fa-file-invoice", "Abrir a nota", se(r.situacao === "F" && r.nota, r.situacao === "F" ? "A nota deste extra não está mais no cadastro." : "O extra ainda não foi faturado.")],
+        ]],
+        ["Faturamento", [
+            ["faturar", "fa-file-invoice-dollar", "Faturar extras do box", se(r.tipo === "M" && r.situacao === "A", r.tipo === "M" ? "O extra já foi faturado." : "Só o extra individual é faturado à parte. Este é cobrado na ordem de faturamento.")],
+            ["estornar", "fa-undo", "Estornar faturamento", se(r.tipo === "M" && r.situacao === "F", r.tipo === "M" ? "O extra ainda não foi faturado." : "Este extra é estornado junto com a ordem de faturamento.")],
         ]],
         ["Ações", [
             ["copiar", "fa-copy", "Copiar o extra"],
@@ -88,6 +94,8 @@ export function ligarAcoesExtra() {
             }); break;
             case "lote": verLote(r); break;
             case "nota": location.href = `${base()}/financial/billings/view/${encodeURIComponent(r.nota_codigo)}`; break;
+            case "faturar": janelaFaturarExtras({ extra: r.codigo, aoConcluir: () => aoFaturar && aoFaturar(r.codigo) }); break;
+            case "estornar": estornarExtra(r, () => aoFaturar && aoFaturar(r.codigo)); break;
             case "copiar": location.href = `${base()}/realty/shopping_extras/create?copiar=${encodeURIComponent(r.codigo)}`; break;
             case "excluir-lote": excluirLote(r); break;
             default: break;

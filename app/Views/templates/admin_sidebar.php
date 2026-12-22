@@ -2276,7 +2276,7 @@
 				]],
 				['Faturamento', 'fa-file-invoice-dollar', [
 					['Extras', 'fa-plus-circle', 'realty/shopping_extras', '179.01', '\App\Controllers\Realty\Shopping_extras'],
-					['Ordens de faturamento', 'fa-file-invoice'],
+					['Ordens de faturamento', 'fa-file-invoice', 'realty/shopping_billing_orders', '707.01', '\App\Controllers\Realty\Shopping_billing_orders'],
 					['Ordens de chamada de capital', 'fa-hand-holding-usd'],
 				]],
 				['Previsto e realizado', 'fa-chart-line', [

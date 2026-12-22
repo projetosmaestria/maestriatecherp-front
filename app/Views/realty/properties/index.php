@@ -35,7 +35,7 @@
 </div>
 
 <div class="content tela" <?= bloqueio_permissao('445.03|704.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('445.03|704.03', 'data-aviso-situacao') ?>
-    <?= bloqueio_permissao('454.01', 'data-aviso-reajustes') ?> <?= bloqueio_permissao('705.01', 'data-aviso-historico') ?>
+    <?= bloqueio_permissao('454.01', 'data-aviso-reajustes') ?> <?= bloqueio_permissao('705.01', 'data-aviso-historico') ?> <?= bloqueio_permissao('707.07', 'data-aviso-faturar-extras') ?>
     data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>">
     <div class="container-fluid">
         <div class="card tn-card-filtros">
