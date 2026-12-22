@@ -85,7 +85,7 @@ function desenhar(d) {
                 semSysnf,
             ].join("")),
             bloco("Tomador e partes", [
-                linha("Tomador", `${escapar(d.tomador_papel_nome)}: ${escapar(d.tomador_nome || "")}`), linha("Indicador IE", escapar(d.ind_ie_tomador_nome)),
+                linha("Tomador", d.tomador_nome ? `${escapar(d.tomador_papel_nome)}: ${escapar(d.tomador_nome)}` : escapar(d.tomador_papel_nome)), linha("Indicador IE", escapar(d.ind_ie_tomador_nome)),
                 linha("Emitente", escapar(d.emitente_nome || "")), linha("Remetente", escapar(d.remetente_nome || "")), linha("Destinatário", escapar(d.destinatario_nome || "")),
             ].join("")),
             bloco("Transporte", [

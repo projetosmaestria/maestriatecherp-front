@@ -126,6 +126,7 @@ const ROTAS = [
     semColunas: 'tela de processamento (como o Gerador do desktop): a grid é a lista fixa dos faturamentos a gerar',
     semFiltroAvancado: 'tela de processamento: os filtros são os do Gerador do desktop (período, vendedor, empresa)' },
   { rota: 'sales/mdfe', modulo: 1, nome: 'MDF-e' },
+  { rota: 'general/cte_consultation', modulo: 1, nome: 'CT-e' },
   { rota: 'sales/received_documents', modulo: 1, nome: 'Documentos fiscais recebidos' },
   { rota: 'sales/nota_debito_antecipacao', modulo: 1, nome: 'Notas de débito de antecipações' },
   { rota: 'sales/separation_occurrences', modulo: 1, nome: 'Ocorrências da separação' },
