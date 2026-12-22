@@ -15,6 +15,7 @@ use CodeIgniter\Exceptions\PageNotFoundException;
  *
  * Permissões (033 - Faturamento - Consultas): 033.01 para a tela e o XML; 033.04 + 033.09 para excluir; 033.20 para
  * transmitir, consultar na SEFAZ, enviar carta de correção e e-mail e recuperar o XML; 033.03 para cancelar; 033.02 para o DACTE e o PDF da carta.
+ * Cadastro do CT-e normal rodoviário (1065 - Cadastro de CT-e): 1065.01 para incluir e 1065.02 para alterar; visualizar segue a 033.01.
  * Operações em lote com os CT-e marcados (471 - Transmissão de NF em Lote): 471.01 para abrir, 471.02 para transmitir e 471.03 para a relação de divergências.
  */
 class Cte_consultation extends BaseController
@@ -26,6 +27,9 @@ class Cte_consultation extends BaseController
     protected $curl;
 
     private const PERMISSAO = '033.01';
+    private const PERMISSAO_INCLUIR = '1065.01';
+    private const PERMISSAO_ALTERAR = '1065.02';
+    private const TELA = 'general/cte_consultation';
     private const ORDENACOES = ['codigo', 'numero', 'emissao', 'saida', 'empresa', 'tomador', 'remetente', 'destinatario', 'situacao', 'total_prestacao', 'total_carga'];
     private const FILTROS = ['texto', 'empresa', 'de', 'ate', 'transacao', 'serie', 'cancelamento', 'situacoes', 'sem_periodo'];
 
@@ -58,6 +62,36 @@ class Cte_consultation extends BaseController
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;
         return view('general/cte_consultation/index', $this->context);
+    }
+
+    /** Novo CT-e (SAX desktop: VENDAS/form_cadastro/u_cadastroCTE.pas). A API confere as permissões de novo ao gravar. */
+    public function create()
+    {
+        return sem_permissao(self::PERMISSAO_INCLUIR, self::TELA) ?? $this->formulario('create', 'Novo CT-e');
+    }
+
+    /** Alterar CT-e não transmitido ou rejeitado (nos demais a tela mostra o motivo e abre a visualização). */
+    public function edit($id)
+    {
+        $this->context['id'] = (int) $id;
+        return sem_permissao(self::PERMISSAO_ALTERAR, self::TELA) ?? $this->formulario('edit', 'Alterar CT-e');
+    }
+
+    public function view($id)
+    {
+        $this->context['id'] = (int) $id;
+        return sem_permissao(self::PERMISSAO, self::TELA) ?? $this->formulario('view', 'Visualizar CT-e');
+    }
+
+    private function formulario(string $metodo, string $titulo)
+    {
+        // Cidades com busca (select2)
+        $this->context['styles'] = array_merge($this->styles, ['/plugins/select2/css/select2.min.css', '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css']);
+        $this->context['scripts'] = array_merge($this->scripts, ['/plugins/select2/js/select2.full.min.js', '/plugins/select2/js/i18n/pt-BR.js']);
+        $this->context['scripts_m'] = ['/dist/js/general/cte_consultation/' . $metodo . '.js'];
+        $this->context['method'] = $metodo;
+        $this->context['pagetitle'] = $titulo;
+        return view('general/cte_consultation/form', $this->context);
     }
 
     /** XML do CT-e (?tipo=carta: o da carta de correção; ?tipo=cancelamento: o do cancelamento). GET general/cte_consultation/xml/{id} */
