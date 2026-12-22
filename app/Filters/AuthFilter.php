@@ -37,6 +37,7 @@ class AuthFilter implements FilterInterface
         // Só ao abrir uma página (não no meio de chamadas AJAX/fetch, que esperam JSON)
         if (multi_empresa() && $this->abrindoPagina($request) && empresa_conferir_sessao()) {
             session()->remove(['logged_in', 'user_data', 'token', 'empresa', 'modulo']);
+            troca_empresa_esquecer();
             return redirect()->to(base_url('auth'))->with('error', 'O servidor da sua empresa foi atualizado. Entre novamente com o seu usuário e senha.');
         }
     }

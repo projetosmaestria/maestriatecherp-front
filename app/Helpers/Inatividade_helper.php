@@ -47,6 +47,7 @@ function sessao_registrar_atividade(): void
 function sessao_encerrar_por_inatividade(): void
 {
     session()->remove(['logged_in', 'user_data', 'empresa', 'token', 'modulo', 'tamanho_fonte', 'atividade_em']);
+    troca_empresa_esquecer();
 }
 
 function sessao_aviso_inatividade(): string

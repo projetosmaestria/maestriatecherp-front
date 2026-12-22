@@ -49,11 +49,8 @@ h1, h2 { margin: 0; font-weight: 600; letter-spacing: -.01em; }
 .topo { background: var(--cartao); border-bottom: 1px solid var(--borda); position: sticky; top: 0; z-index: 20; }
 .topo-interno { max-width: 1280px; margin: 0 auto; padding: 8px 24px; display: flex; align-items: center; gap: 16px; min-height: 60px; }
 .topo-logo img { height: 34px; display: block; }
-.topo-empresa {
-    display: inline-flex; align-items: center; gap: 8px; color: var(--texto-2); font-size: 0.8125rem;
-    padding-left: 16px; border-left: 1px solid var(--borda); min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
-}
-.topo-empresa i { color: var(--texto-3); }
+/* Empresa conectada e a troca de empresa: dist/css/empresa_troca.css */
+.topo-empresa { padding-left: 16px; border-left: 1px solid var(--borda); min-width: 0; max-width: 40vw; }
 .topo-acoes { margin-left: auto; display: flex; align-items: center; gap: 4px; }
 .topo-botao {
     position: relative; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px;
@@ -328,7 +325,7 @@ body > .h-widget-container, body > .h-widget-modal, .h-widget-container-backdrop
     body { font-size: 0.875rem; }
     .topo-interno { padding: 6px 12px; gap: 8px; min-height: 54px; }
     .topo-logo img { height: 28px; }
-    .topo-empresa { display: none; }
+    .topo-empresa { padding-left: 0; border-left: 0; }
     .rotulo-largo { display: none; }
     .topo-botao { padding: 0 9px; }
     .topo-botao .contador { position: absolute; top: 2px; right: 0; margin: 0; }

@@ -277,24 +277,17 @@
             .main-header .botao-menu-lateral { padding: 0 10px !important; }
         }
 
-        /* Empresa conectada, ao lado do botão do menu lateral (mesmo visual do topo da tela de módulos) */
+        /* Empresa conectada, ao lado do botão do menu lateral (visual em dist/css/empresa_troca.css) */
         /* .navbar-nav .nav-item no seletor: o AdminLTE zera a margem de .main-header .navbar-nav .nav-item */
         .main-header .navbar-nav .nav-item.empresa-conectada {
-            display: inline-flex;
+            display: flex;
             align-items: center;
-            gap: 10px;
-            height: 36px;
             margin: 2px 0 0 18px;
-            color: #5b6b7c;
-            font-size: 0.8125rem;
             min-width: 0;
             max-width: 40vw;
-            white-space: nowrap;
         }
-        .main-header .empresa-conectada i { color: #8796a5; }
-        .main-header .empresa-conectada span { overflow: hidden; text-overflow: ellipsis; }
         @media (max-width: 767.98px) {
-            .main-header .navbar-nav .nav-item.empresa-conectada { display: none; }
+            .main-header .navbar-nav .nav-item.empresa-conectada { margin-left: 8px; }
         }
 
         /* Estilos para o modal modernizado */
@@ -398,13 +391,9 @@
                     </a>
                 </li>
                 <?php endif; ?>
-                <?php /* Empresa conectada (a do CNPJ do login, na sessão), ao lado do botão do menu lateral */ ?>
-                <?php $empresaNome = trim((string) (session()->get('empresa')['nome'] ?? '')); ?>
-                <?php if ($empresaNome !== ''): ?>
-                <li class="nav-item empresa-conectada" title="Empresa conectada: <?= esc($empresaNome, 'attr') ?>">
-                    <i class="fas fa-building" aria-hidden="true"></i>
-                    <span><?= esc($empresaNome) ?></span>
-                </li>
+                <?php /* Empresa conectada (a do login, na sessão), ao lado do botão do menu lateral, com a troca de empresa */ ?>
+                <?php if (!empty(session()->get('empresa')['cnpj'])): ?>
+                <li class="nav-item empresa-conectada"><?= view('includes/empresa_troca') ?></li>
                 <?php endif; ?>
                 <?php /*
                 <li class="nav-item">

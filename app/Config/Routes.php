@@ -1908,6 +1908,10 @@ $routes->get('auth/retomada', 'Auth::retomada');
 $routes->post('auth/atividade', 'Auth::atividade');
 $routes->post('auth/inatividade', 'Auth::inatividade');
 
+// Troca de empresa pelo cabeçalho, com login (Helpers/Empresa_troca_helper.php)
+$routes->get('auth/empresas', 'Auth::empresas');
+$routes->post('auth/mudar_empresa', 'Auth::mudarEmpresa');
+
 $routes->group('', ['filter'=>'logged'], function($routes) {
     $routes->get('auth', 'Auth::index');
     // Login com várias empresas: CNPJ primeiro, guardado no navegador (Empresa_helper.php)

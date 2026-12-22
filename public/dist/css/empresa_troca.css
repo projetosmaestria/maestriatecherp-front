@@ -1,0 +1,75 @@
+/* Empresa conectada no cabeçalho e o seletor para trocar de empresa (app/Views/includes/empresa_troca.php). */
+.empresa-troca { position: relative; min-width: 0; font-size: 0.8125rem; }
+.empresa-troca [hidden] { display: none !important; }
+.empresa-troca-fixa,
+.empresa-troca-botao {
+    display: inline-flex; align-items: center; gap: 8px; max-width: 100%; height: 36px; margin: 0; color: #5b6b7c;
+    font: inherit; white-space: nowrap;
+}
+.empresa-troca-botao {
+    padding: 0 12px; border: 1px solid #d5dde5; border-radius: 8px; background: #fff; color: #1e1d3f; cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease;
+}
+.empresa-troca-botao:hover, .empresa-troca-botao[aria-expanded="true"] { background: #eef3f7; border-color: #1e1d3f; }
+.empresa-troca-botao:focus-visible { outline: 0; border-color: #1e1d3f; box-shadow: 0 0 0 3px rgba(6, 175, 168, .35); }
+.empresa-troca i { flex: none; color: #06afa8; }
+.empresa-troca-seta { font-size: .6875rem; }
+.empresa-troca-nome { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+.empresa-troca-painel {
+    position: absolute; top: calc(100% + 6px); left: 0; z-index: 1060; width: 400px; max-width: calc(100vw - 24px);
+    padding: 10px; background: #fff; border: 1px solid #dbe2e9; border-radius: 12px; box-shadow: 0 12px 32px rgba(16, 24, 40, .16);
+}
+.empresa-troca-busca { position: relative; }
+.empresa-troca-busca i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); }
+.empresa-troca-busca input {
+    width: 100%; height: 40px; padding: 0 12px 0 36px; border: 1px solid #cfd8e1; border-radius: 8px; background: #fff;
+    color: #1f2a37; font: inherit; font-size: .875rem;
+}
+.empresa-troca-busca input:focus { outline: 0; border-color: #1e1d3f; box-shadow: 0 0 0 3px rgba(6, 175, 168, .25); }
+.empresa-troca-lista { max-height: min(360px, 55vh); margin: 8px 0 0; padding: 0; overflow-y: auto; list-style: none; overscroll-behavior: contain; }
+.empresa-troca-lista li {
+    display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; color: #1f2a37; cursor: pointer; line-height: 1.35;
+}
+.empresa-troca-lista li > span { flex: 1; min-width: 0; }
+.empresa-troca-lista strong { display: block; font-weight: 500; font-size: .875rem; overflow-wrap: anywhere; }
+.empresa-troca-lista small { color: #5b6b7c; font-size: .75rem; font-variant-numeric: tabular-nums; }
+.empresa-troca-lista li.ativa { background: #e3f5f4; }
+.empresa-troca-lista li[aria-selected="true"] strong { font-weight: 600; }
+.empresa-troca-lista li[aria-selected="true"] i { color: #157f3d; }
+.empresa-troca-aviso { margin: 8px 4px 2px; color: #5b6b7c; font-size: .75rem; }
+.empresa-troca-aviso.erro { color: #b42318; }
+
+/* Tela coberta: entrando na empresa escolhida, ou aba que ficou na empresa anterior */
+#empresaTrocaCobertura {
+    position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 24px;
+    border: 0; background: rgba(244, 246, 248, .97); color: #1f2a37; text-align: center; font-family: Poppins, "Source Sans Pro", Arial, sans-serif;
+}
+#empresaTrocaCobertura[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+#empresaTrocaCobertura::backdrop { background: transparent; }
+#empresaTrocaCobertura:focus { outline: 0; }
+#empresaTrocaCobertura h2 { margin: 0; max-width: 560px; font-size: 1.25rem; font-weight: 600; overflow-wrap: anywhere; }
+#empresaTrocaCobertura p { margin: 0; max-width: 520px; color: #5b6b7c; font-size: .9375rem; line-height: 1.5; }
+#empresaTrocaCobertura .acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 6px; }
+#empresaTrocaCobertura button {
+    height: 42px; padding: 0 20px; border: 1px solid #1e1d3f; border-radius: 8px; background: #fff; color: #1e1d3f;
+    font: inherit; font-size: .9375rem; font-weight: 500; cursor: pointer;
+}
+#empresaTrocaCobertura button.principal { background: #1e1d3f; color: #fff; }
+#empresaTrocaCobertura button:focus-visible { outline: 0; box-shadow: 0 0 0 3px rgba(6, 175, 168, .35); }
+#empresaTrocaCobertura .girando {
+    width: 38px; height: 38px; border: 3px solid #d5dde5; border-top-color: #1e1d3f; border-radius: 50%; animation: empresa-troca-girar .8s linear infinite;
+}
+@keyframes empresa-troca-girar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { #empresaTrocaCobertura .girando { animation-duration: 3s; } }
+
+/* Celular: só o ícone, e a lista na largura da tela */
+@media (max-width: 767.98px) {
+    .empresa-troca-fixa { display: none; }
+    .empresa-troca { position: static; }
+    .empresa-troca-botao { gap: 5px; padding: 0 9px; }
+    .empresa-troca-botao .empresa-troca-nome { display: none; }
+    .empresa-troca-painel { top: 100%; left: 8px; right: 8px; width: auto; max-width: none; }
+    .empresa-troca-busca input { font-size: 1rem; }
+    .empresa-troca-lista li { padding: 10px; }
+}

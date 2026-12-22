@@ -143,6 +143,7 @@ class Modulos extends BaseController
     public function trocarEmpresa()
     {
         session()->remove(['logged_in', 'user_data', 'empresa', 'token', 'modulo']);
+        troca_empresa_esquecer();
         esquecer_empresa();
         return redirect()->to(base_url('auth'));
     }
