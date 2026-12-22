@@ -26,6 +26,11 @@ class Auth extends BaseController
 
     public function index()
     {
+        // Login dentro da tela coberta por inatividade (helpers/inatividade.js)
+        if ($this->request->getGet('retomar')) {
+            sessao_guardar_tela((string) $this->request->getGet('quem'), (string) $this->request->getGet('modulo'));
+        }
+
         // Com várias empresas na instalação, o login começa pelo CNPJ (guardado no navegador para o próximo login)
         // ou pelo "Acesso restrito" sem CNPJ (login da Xkey e depois a escolha da empresa)
         return view('auth/login', [
@@ -924,8 +929,13 @@ class Auth extends BaseController
                 ]);
             }
             session()->set('mobile', $mobile);
+            sessao_registrar_atividade();
 
             $destino = $this->resolverDestinoPosLogin($body, is_array($permissoes) ? $permissoes : [], $supervisor);
+            if (session()->has('retomada')) {
+                session()->set('retomada_destino', $destino);
+                return redirect()->to(base_url('auth/retomada'));
+            }
             return redirect()->to($destino);
 
         } catch (HTTPException $e) {
@@ -1159,8 +1169,59 @@ class Auth extends BaseController
         }
     }
 
+    /* GET auth/retomada: depois do login pedido por inatividade, volta para a tela (Inatividade_helper.php) */
+    public function retomada()
+    {
+        if (!session()->has('logged_in')) {
+            return redirect()->to(base_url('auth'));
+        }
+        $retomada = session()->get('retomada');
+        $destino = (string) (session()->get('retomada_destino') ?: base_url('modulos'));
+        session()->remove(['retomada', 'retomada_destino']);
+
+        // Sem identidade guardada, a sessão já tinha acabado no servidor: abre o endereço pedido, com as permissões de quem entrou
+        $mesmo = is_array($retomada) && in_array($retomada['identidade'], ['', sessao_identidade()], true);
+        if ($mesmo) {
+            if ($retomada['modulo'] !== null) {
+                session()->set('modulo', $retomada['modulo']);
+            }
+            if ($retomada['url'] !== '') {
+                $destino = base_url() . $retomada['url'];
+            }
+        } else {
+            session()->keepFlashdata(['error', 'error_permissao', 'is_pag_unica_blocked', 'entrada_login']);
+        }
+
+        return view('auth/retomada', ['dados' => [
+            'quem' => sessao_identidade(),
+            'token' => (string) session()->get('token'),
+            'destino' => $destino,
+        ]]);
+    }
+
+    /* POST auth/atividade: o usuário está mexendo em alguma aba (no máximo um aviso por minuto) */
+    public function atividade()
+    {
+        $inativa = sessao_inativa(INATIVIDADE_TOLERANCIA);
+        if (session()->has('logged_in') && !$inativa) {
+            sessao_registrar_atividade();
+        }
+        return $this->response->setJSON(['inativa' => $inativa]);
+    }
+
+    /* POST auth/inatividade: a tela ficou sem uso; encerra, a não ser que o servidor tenha visto uso mais recente */
+    public function inatividade()
+    {
+        if (session()->has('logged_in') && !sessao_inativa()) {
+            return $this->response->setJSON(['ativa' => true]);
+        }
+        sessao_encerrar_por_inatividade();
+        return $this->response->setJSON(['ativa' => false]);
+    }
+
     public function logout()
     {
+        session()->remove(['retomada', 'retomada_destino', 'atividade_em']);
         if (session()->has('logged_in')) {
             // O CNPJ guardado no navegador continua para o próximo login, que volta a começar pela conta Xkey
             $array_items = ['logged_in', 'user_data', 'empresa', 'token', 'modulo', 'tamanho_fonte'];
