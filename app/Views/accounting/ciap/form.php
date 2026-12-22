@@ -32,7 +32,15 @@ $busca = function (string $id, string $rotulo, string $vazio, string $dica, stri
     </div>
 </div>
 
-<div class="content tela" <?= view('accounting/ciap/_avisos', [], ['saveData' => false]) ?>>
+<?php
+// Sem a permissão, o item do menu continua visível e o clique mostra o caminho (data-aviso-* lidos pelo JS)
+$avisos = [];
+foreach (['alterar' => '398.03', 'creditar' => '398.03', 'gerar' => '399.05', 'gerar-todos' => '399.06', 'baixa' => '399.02', 'desfazer-baixa' => '399.04',
+    'duplicar' => '399.02', 'parcela' => '399.03', 'excluir-parcela' => '399.04', 'indice' => '399.03'] as $acao => $codigo) {
+    $avisos[] = bloqueio_permissao($codigo, 'data-aviso-' . $acao);
+}
+?>
+<div class="content tela" <?= implode(' ', array_filter($avisos)) ?>>
     <div class="container-fluid">
         <form id="form-ciap" novalidate onsubmit="return false">
             <?php if ($method != 'create'): ?>

@@ -13,12 +13,12 @@ import { janela, falhou, tabela, escapar, moeda } from "../../../helpers/acoes_r
 const indiceBr = (v) => (Number(v) || 0).toLocaleString("pt-BR", { minimumFractionDigits: 8, maximumFractionDigits: 8 });
 const mesTexto = (a, m) => `${a}-${String(m).padStart(2, "0")}`;
 const linha = (rotulo, valor) => `<div class="pd-linha"><span>${rotulo}</span><span>${valor}</span></div>`;
-const lista = (itens, cor, icone) => itens.map((t) => `<div class="alert alert-${cor} py-2 small mb-2"><i class="fas ${icone} mr-1"></i>${escapar(t)}</div>`).join("");
+const lista = (itens, cor, icone) => itens.map((t) => `<div class="alert alert-${cor} py-2 small mb-2"><i class="fas ${icone} mr-1"></i>${escapar(t.charAt(0).toUpperCase() + t.slice(1))}</div>`).join("");
 
 function desenhar(d) {
     const i = d.indice;
     const c = i.classes;
-    const foraDasTributadas = [["Com ICMS retido por ST", c.st], ["Diferidas ou suspensas", c.diferidas], ["Isentas ou não tributadas", c.isentas], ["Outras", c.outras]].filter(([, v]) => Number(v));
+    const foraDasTributadas = [["com ICMS retido por ST", c.st], ["diferidas ou suspensas", c.diferidas], ["isentas ou não tributadas", c.isentas], ["outras", c.outras]].filter(([, v]) => Number(v));
     return `
         ${lista(d.problemas || [], "danger", "fa-times-circle")}
         ${lista(d.avisos || [], "warning", "fa-exclamation-triangle")}
@@ -28,7 +28,7 @@ function desenhar(d) {
                 ${linha("Exportação", moeda(i.exportacao))}
                 ${linha("Total das saídas, sem as devoluções", moeda(i.total))}
                 ${linha("<b>Índice</b>", `<b>${indiceBr(i.indice)}</b>`)}
-                ${foraDasTributadas.length ? `<div class="grid-subtitulo mt-2">Fora das tributadas: ${foraDasTributadas.map(([n, v]) => `${n.toLowerCase()} ${moeda(v)}`).join("; ")}.</div>` : ""}
+                ${foraDasTributadas.length ? `<div class="grid-subtitulo mt-2">Fora das tributadas: ${foraDasTributadas.map(([n, v]) => `${n} ${moeda(v)}`).join("; ")}.</div>` : ""}
             </section></div>
             <div class="col-12 col-lg-6"><section class="pd-secao"><h3>Crédito do mês</h3>
                 ${linha("Soma das parcelas", moeda(d.total_parcelas))}
