@@ -1129,7 +1129,7 @@ if (!function_exists('permissoes_grupos')) {
             ],
             '125' => [
                 'caminho' => 'Aba Financeiro &gt; Movimentação &gt; Movimento de contas &gt; 125 - Transferências',
-                'funcoes' => ['01' => ['fazer transferências entre contas', 'Acessar']],
+                'funcoes' => ['01' => ['fazer transferências entre contas e transferir o plano financeiro', 'Acessar']],
             ],
             '347' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Clientes &gt; 347 - Regiões', 'objeto' => 'regiões'],
             '348' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Clientes &gt; 348 - Subregiões', 'objeto' => 'sub-regiões'],
