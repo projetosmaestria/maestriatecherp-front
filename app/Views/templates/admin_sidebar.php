@@ -10,7 +10,7 @@
 
 <!-- Sidebar Menu -->
 <nav class="mt-2">
-	<ul class="nav nav-pills nav-sidebar flex-column nav-child-indent" data-widget="treeview" role="menu" data-accordion="<?= in_array((int) session()->get('modulo'), [1, 2], true) ? 'true' : 'false' ?>">
+	<ul class="nav nav-pills nav-sidebar flex-column nav-child-indent" data-widget="treeview" role="menu" data-accordion="<?= in_array((int) session()->get('modulo'), [1, 2, 3], true) ? 'true' : 'false' ?>">
 		<!-- Módulo principal -->
 		<li class="nav-item <?= ($controller == "\App\Controllers\Modulos") ? 'menu-open' : '' ?>">
 			<a href="<?= base_url('modulos') ?>" class="nav-link <?= ($controller == "\App\Controllers\Modulos") ? 'active' : '' ?>">
@@ -343,687 +343,156 @@
 			];
 			echo view('templates/menu_secoes', ['secoes_menu' => $menu_compra, 'controller' => $controller, 'metodo' => $method ?? '']);
 			?>
-		<?php elseif (session()->get('modulo') == 3): // FINANCEIRO 
-		?>	
-			<!-- Tela Inicial -->
-			<li class="nav-item <?= in_array($controller, ["\App\Controllers\Financial\Dashboard", "\App\Controllers\Financial\Home"]) ? 'menu-open' : '' ?>">
-				<a href="<?= base_url('financial/home') ?>" class="nav-link <?= in_array($controller, ["\App\Controllers\Financial\Dashboard", "\App\Controllers\Financial\Home"]) ? 'active' : '' ?>">
+		<?php elseif (session()->get('modulo') == 3): // FINANCEIRO
+		?>
+			<!-- Tela Inicial (sem "menu-open", como em Vendas) -->
+			<?php $tela_inicial = in_array($controller, ["\App\Controllers\Financial\Dashboard", "\App\Controllers\Financial\Home"], true); ?>
+			<li class="nav-item">
+				<a href="<?= base_url('financial/home') ?>" class="nav-link <?= $tela_inicial ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-home"></i>
 					<p>Tela Inicial</p>
 				</a>
 			</li>
 
-			<!-- Dashboards -->
-			<?php 
-			$menu_open = in_array($controller, [
-				"\App\Controllers\Financial\Dashboard_financial",
-				"\App\Controllers\Financial\Dashboard_competence",
-				"\App\Controllers\Financial\Annual_competent",
-				"\App\Controllers\Financial\Dashboard_cashier",
-				"\App\Controllers\Financial\Annual_cashier",
-				"\App\Controllers\Financial\Dre",
-			]);
-			?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="<?= base_url('dashboard') ?>" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-tachometer-alt"></i>
-					<p>
-						Dashboards
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<li class="nav-item">
-						<a href="<?= base_url('financial/dashboard_financial') ?>" <?= bloqueio_permissao('720.01') ?> class="nav-link <?= ($controller == "\App\Controllers\Financial\Dashboard_financial") ? 'active' : '' ?>">
-							<i class="fas fa-chart-line nav-icon"></i>
-							<p>Dashboard Financeiro</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a href="<?= base_url('financial/dashboard_competence') ?>" <?= bloqueio_permissao('722.01') ?> class="nav-link <?= ($controller == "\App\Controllers\Financial\Dashboard_competence") ? 'active' : '' ?>">
-							<i class="fas fa-balance-scale nav-icon"></i>
-							<p>Dashboard Competência</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a href="<?= base_url('financial/annual_competent') ?>" <?= bloqueio_permissao('723.01') ?> class="nav-link <?= ($controller == "\App\Controllers\Financial\Annual_competent") ? 'active' : '' ?>">
-							<i class="fas fa-clipboard-check nav-icon"></i>
-							<p>Dashboard Competência Anual</p>
-						</a>
-					</li>
-					<!-- Dashboard Caixa (período) e Dashboard Caixa Anual: extrato conciliado das contas por plano -->
-					<li class="nav-item">
-						<a href="<?= base_url('financial/dashboard_cashier') ?>" <?= bloqueio_permissao('724.01') ?> class="nav-link <?= ($controller == "\App\Controllers\Financial\Dashboard_cashier") ? 'active' : '' ?>">
-							<i class="fas fa-chart-bar nav-icon"></i>
-							<p>Dashboard Caixa</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a href="<?= base_url('financial/annual_cashier') ?>" <?= bloqueio_permissao('725.01') ?> class="nav-link <?= ($controller == "\App\Controllers\Financial\Annual_cashier") ? 'active' : '' ?>">
-							<i class="fas fa-cash-register nav-icon"></i>
-							<p>Dashboard Caixa Anual</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('149.01') ?> href="<?= base_url('financial/dre') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Dre") ? 'active' : '' ?>">
-							<i class="fas fa-file-invoice-dollar nav-icon"></i>
-							<p>DRE Gerencial</p>
-						</a>
-					</li>
-				</ul>
-			</li>
-
-
-			<!-- Cadastros -->
 			<?php
-			$menu_open = in_array($controller, [
-				"\App\Controllers\General\Collaborators",
-				"\App\Controllers\Financial\Banks",
-				"\App\Controllers\Financial\Movement_accounts",
-				"\App\Controllers\Financial\Check_books",
-				"\App\Controllers\Financial\Costs_center",
-				"\App\Controllers\Financial\Projects",
-				"\App\Controllers\Financial\ProjectActivities",
-				"\App\Controllers\Financial\Financial_plan",
-				"\App\Controllers\Financial\Receipt_type",
-				"\App\Controllers\Financial\Payment_form",
-				"\App\Controllers\Financial\Dre_models",
-				"\App\Controllers\Financial\Dre_variables",
-				"\App\Controllers\Financial\Approval_levels",
-				"\App\Controllers\Financial\Financial_indexes",
-				"\App\Controllers\Financial\Travel_expenses",
-				"\App\Controllers\Financial\Payroll_systems",
-				"\App\Controllers\Financial\Payroll_items",
-				"\App\Controllers\Financial\Holidays",
-				"\App\Controllers\Financial\Scrap_quotes",
-				"\App\Controllers\Financial\Card_brands"
-			]);
-			?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-book-open"></i>
-					<p>
-						Cadastros
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('003.01') ?> href="<?= base_url('general/collaborators') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Collaborators") ? 'active' : '' ?>">
-							<i class="fas fa-user-tie nav-icon"></i>
-							<p>Colaboradores</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('114.01') ?> href="<?= base_url('financial/banks') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Banks") ? 'active' : '' ?>">
-							<i class="fas fa-landmark nav-icon"></i>
-							<p>Bancos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('122.01') ?> href="<?= base_url('financial/movement_accounts') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Movement_accounts") ? 'active' : '' ?>">
-							<i class="fas fa-sync-alt nav-icon"></i>
-							<p>Contas Movimento</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('109.01') ?> href="<?= base_url('financial/check_books') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Check_books") ? 'active' : '' ?>">
-							<i class="fas fa-money-check nav-icon"></i>
-							<p>Talões de Cheques</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('146.01') ?> href="<?= base_url('financial/costs_center') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Costs_center") ? 'active' : '' ?>">
-							<i class="fas fa-piggy-bank nav-icon"></i>
-							<p>Centro de Custo</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1023.01') ?> href="<?= base_url('financial/projects') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Projects") ? 'active' : '' ?>">
-							<i class="fas fa-hard-hat nav-icon"></i>
-							<p>Projetos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1033.01') ?> href="<?= base_url('financial/project_activities') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\ProjectActivities") ? 'active' : '' ?>">
-							<i class="fas fa-tasks nav-icon"></i>
-							<p>Atividades do projeto</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('064.01') ?> href="<?= base_url('financial/financial_plan') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Financial_plan") ? 'active' : '' ?>">
-							<i class="fas fa-chart-line nav-icon"></i>
-							<p>Plano Financeiro</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('101.01') ?> href="<?= base_url('financial/receipt_type') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Receipt_type") ? 'active' : '' ?>">
-							<i class="fas fa-donate nav-icon"></i>
-							<p>Tipo de Pag./Receb.</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a href="<?= base_url('financial/payment_form') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payment_form") ? 'active' : '' ?>">
-							<i class="fas fa-money-check-alt nav-icon"></i>
-							<p>Formas de pagamento</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1005.01') ?> href="<?= base_url('financial/dre_models') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Dre_models") ? 'active' : '' ?>">
-							<i class="fas fa-sitemap nav-icon"></i>
-							<p>Modelos de DRE</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1006.01') ?> href="<?= base_url('financial/dre_variables') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Dre_variables") ? 'active' : '' ?>">
-							<i class="fas fa-cubes nav-icon"></i>
-							<p>Variáveis do DRE</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1021.01') ?> href="<?= base_url('financial/approval_levels') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Approval_levels") ? 'active' : '' ?>">
-							<i class="fas fa-user-check nav-icon"></i>
-							<p>Alçadas de aprovação</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('066.01') ?> href="<?= base_url('financial/financial_indexes') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Financial_indexes") ? 'active' : '' ?>">
-							<i class="fas fa-percentage nav-icon"></i>
-							<p>Índice financeiro</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a href="<?= base_url('financial/travel_expenses') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Travel_expenses") ? 'active' : '' ?>">
-							<i class="fas fa-suitcase-rolling nav-icon"></i>
-							<p>Despesas de viagem</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a href="<?= base_url('financial/payroll_systems') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payroll_systems") ? 'active' : '' ?>">
-							<i class="fas fa-file-invoice-dollar nav-icon"></i>
-							<p>Sistemas de folha</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('139.01') ?> href="<?= base_url('financial/payroll_items') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payroll_items") ? 'active' : '' ?>">
-							<i class="fas fa-list-ol nav-icon"></i>
-							<p>Vencimentos/descontos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1026.01') ?> href="<?= base_url('financial/holidays') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Holidays") ? 'active' : '' ?>">
-							<i class="fas fa-calendar-day nav-icon"></i>
-							<p>Feriados</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('717.01') ?> href="<?= base_url('financial/scrap_quotes') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Scrap_quotes") ? 'active' : '' ?>">
-							<i class="fas fa-recycle nav-icon"></i>
-							<p>Cotação de sucata</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1025.01') ?> href="<?= base_url('financial/card_brands') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Card_brands") ? 'active' : '' ?>">
-							<i class="fas fa-credit-card nav-icon"></i>
-							<p>Redes e bandeiras</p>
-						</a>
-					</li>
-				</ul>
-			</li>
+			// Transação com recebimentos exige todas as permissões: o aviso mostra a primeira que falta
+			$transacao_falta = current(array_filter(\App\Controllers\Financial\Payment_receipt_transactions::PERMISSOES, static fn (string $codigo): bool => !has_permission($codigo))) ?: '';
 
-			<!-- Financeiro -->
-			<?php
-			$menu_open = in_array($controller, [
-				"\App\Controllers\Financial\Receipts",
-				"\App\Controllers\Financial\Payments",
-				"\App\Controllers\Financial\Issued_checks",
-				"\App\Controllers\Financial\Received_checks",
-				"\App\Controllers\Financial\Check_deposits",
-				"\App\Controllers\Financial\Scenarios",
-				"\App\Controllers\Financial\Planned_actual",
-				"\App\Controllers\Financial\Check_discounts",
-				"\App\Controllers\Financial\Cash_summary",
-				"\App\Controllers\Financial\Cash_movement",
-				"\App\Controllers\Financial\Cash_flow",
-				"\App\Controllers\Financial\Account_transfers",
-				"\App\Controllers\Financial\Plan_transfer",
-				"\App\Controllers\Financial\Payslips_import",
-				"\App\Controllers\Financial\Account_entries",
-				"\App\Controllers\Financial\Conciliations",
-				"\App\Controllers\Financial\Card_reconciliation",
-				"\App\Controllers\Financial\Received_cards",
-				"\App\Controllers\Financial\Marketplace_reconciliation",
-				"\App\Controllers\Financial\Title_grouping",
-				"\App\Controllers\Financial\Payment_receipt_transactions",
-				"\App\Controllers\Financial\Loans",
-				"\App\Controllers\Financial\Collections",
-				"\App\Controllers\Financial\Collection_letters",
-				"\App\Controllers\Financial"
-			]);
-			?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="<?= base_url('financeiro') ?>" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-hand-holding-usd"></i>
-					<p>
-						Financeiro
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<li class="nav-item">
-						<a href="<?= base_url('financial/receipts') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Receipts" && $method != 'alteracaoDinamica') ? 'active' : '' ?>">
-							<i class="fas fa-download nav-icon"></i>
-							<p>Recebimentos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('153.01') ?> href="<?= base_url('financial/receipts/alteracao_dinamica') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Receipts" && $method == 'alteracaoDinamica') ? 'active' : '' ?>">
-							<i class="fas fa-random nav-icon"></i>
-							<p>Alteração dinâmica</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('103.01') ?> href="<?= base_url('financial/received_checks') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Received_checks") ? 'active' : '' ?>">
-							<i class="fas fa-money-check nav-icon"></i>
-							<p>Cheques recebidos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('126.01') ?> href="<?= base_url('financial/check_deposits') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Check_deposits") ? 'active' : '' ?>">
-							<i class="fas fa-university nav-icon"></i>
-							<p>Depósitos de cheques</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('128.01') ?> href="<?= base_url('financial/check_discounts') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Check_discounts") ? 'active' : '' ?>">
-							<i class="fas fa-hand-holding-usd nav-icon"></i>
-							<p>Descontos de cheques</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('113.01') ?> href="<?= base_url('financial/collections') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Collections") ? 'active' : '' ?>">
-							<i class="fas fa-envelope-open-text nav-icon"></i>
-							<p>Cobranças</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('113.01') ?> href="<?= base_url('financial/collection_remittance') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Collection_remittance") ? 'active' : '' ?>">
-							<i class="fas fa-exchange-alt nav-icon"></i>
-							<p>Remessas de cobrança</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('110.01') ?> href="<?= base_url('financial/collection_letters') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Collection_letters") ? 'active' : '' ?>">
-							<i class="fas fa-file-signature nav-icon"></i>
-							<p>Modelos de carta de cobrança</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1027.01') ?> href="<?= base_url('financial/payment_links') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payment_links") ? 'active' : '' ?>">
-							<i class="fas fa-link nav-icon"></i>
-							<p>Links de pagamento</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('129.01') ?> href="<?= base_url('financial/bill_discounts') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Bill_discounts") ? 'active' : '' ?>">
-							<i class="fas fa-percent nav-icon"></i>
-							<p>Descontos de duplicatas</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('124.01') ?> href="<?= base_url('financial/loans') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Loans") ? 'active' : '' ?>">
-							<i class="fas fa-hand-holding-usd nav-icon"></i>
-							<p>Financiamentos e empréstimos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a href="<?= base_url('financial/travel_requests') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Travel_requests") ? 'active' : '' ?>">
-							<i class="fas fa-plane-departure nav-icon"></i>
-							<p>Solicitação de viagem</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a href="<?= base_url('financial/payments') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payments" && $method != 'alteracaoDinamica') ? 'active' : '' ?>">
-							<i class="fas fa-upload nav-icon"></i>
-							<p>Pagamentos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('152.01') ?> href="<?= base_url('financial/payments/alteracao_dinamica') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payments" && $method == 'alteracaoDinamica') ? 'active' : '' ?>">
-							<i class="fas fa-random nav-icon"></i>
-							<p>Alteração dinâmica</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1024.01') ?> href="<?= base_url('financial/payment_remittance') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payment_remittance") ? 'active' : '' ?>">
-							<i class="fas fa-university nav-icon"></i>
-							<p>Pagamentos por remessa</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('117.01') ?> href="<?= base_url('financial/issued_checks') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Issued_checks") ? 'active' : '' ?>">
-							<i class="fas fa-money-check-alt nav-icon"></i>
-							<p>Cheques emitidos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('204.01') ?> href="<?= base_url('financial/vacations') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Vacations") ? 'active' : '' ?>">
-							<i class="fas fa-umbrella-beach nav-icon"></i>
-							<p>Controle de férias</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('138.01') ?> href="<?= base_url('financial/payslips') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payslips") ? 'active' : '' ?>">
-							<i class="fas fa-money-check nav-icon"></i>
-							<p>Holerites</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('138.02') ?> href="<?= base_url('financial/payslips_import') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payslips_import") ? 'active' : '' ?>">
-							<i class="fas fa-file-import nav-icon"></i>
-							<p>Importar holerites</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('135.01') ?> href="<?= base_url('financial/title_grouping/receipts') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Title_grouping" && $method == 'receipts') ? 'active' : '' ?>">
-							<i class="fas fa-object-group nav-icon"></i>
-							<p>Agrupar recebimentos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('136.01') ?> href="<?= base_url('financial/title_grouping/payments') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Title_grouping" && $method == 'payments') ? 'active' : '' ?>">
-							<i class="fas fa-object-ungroup nav-icon"></i>
-							<p>Agrupar pagamentos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= \App\Controllers\Financial\Payment_receipt_transactions::liberada() ? '' : bloqueio_permissao(\App\Controllers\Financial\Payment_receipt_transactions::PERMISSOES) ?> href="<?= base_url('financial/payment_receipt_transactions') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payment_receipt_transactions") ? 'active' : '' ?>">
-							<i class="fas fa-exchange-alt nav-icon"></i>
-							<p>Transação com recebimentos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('156.01') ?> href="<?= base_url('financial/cash_movement') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Cash_movement") ? 'active' : '' ?>">
-							<i class="fas fa-cash-register nav-icon"></i>
-							<p>Movimento de caixa</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('155.01') ?> href="<?= base_url('financial/cash_summary') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Cash_summary") ? 'active' : '' ?>">
-							<i class="fas fa-calculator nav-icon"></i>
-							<p>Resumo de caixa</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('150.01') ?> href="<?= base_url('financial/cash_flow') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Cash_flow") ? 'active' : '' ?>">
-							<i class="fas fa-water nav-icon"></i>
-							<p>Fluxo de caixa</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('168.01') ?> href="<?= base_url('financial/scenarios') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Scenarios") ? 'active' : '' ?>">
-							<i class="fas fa-chart-area nav-icon"></i>
-							<p>Cenários</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= has_permission('169.02') || has_permission('170.01') ? '' : bloqueio_permissao('169.02') ?> href="<?= base_url('financial/planned_actual') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Planned_actual") ? 'active' : '' ?>">
-							<i class="fas fa-balance-scale-left nav-icon"></i>
-							<p>Previsto x realizado</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('125.01') ?> href="<?= base_url('financial/account_transfers') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Account_transfers") ? 'active' : '' ?>">
-							<i class="fas fa-exchange-alt nav-icon"></i>
-							<p>Transferência entre contas</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('125.01') ?> href="<?= base_url('financial/plan_transfer') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Plan_transfer") ? 'active' : '' ?>">
-							<i class="fas fa-random nav-icon"></i>
-							<p>Transferir plano financeiro</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('120.02') ?> href="<?= base_url('financial/account_entries') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Account_entries") ? 'active' : '' ?>">
-							<i class="fas fa-plus-circle nav-icon"></i>
-							<p>Novo lançamento em conta</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('120.01') ?> href="<?= base_url('financial/conciliations') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Conciliations") ? 'active' : '' ?>">
-							<i class="fas fa-university nav-icon"></i>
-							<p>Conciliação bancária</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('159.01') ?> href="<?= base_url('financial/received_cards') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Received_cards" && ($method ?? '') != 'conciliar') ? 'active' : '' ?>">
-							<i class="far fa-credit-card nav-icon"></i>
-							<p>Cartões recebidos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('158.01') ?> href="<?= base_url('financial/received_cards/conciliar') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Received_cards" && ($method ?? '') == 'conciliar') ? 'active' : '' ?>">
-							<i class="fas fa-check-double nav-icon"></i>
-							<p>Conciliar cartões recebidos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('157.01') ?> href="<?= base_url('financial/card_advances') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Card_advances") ? 'active' : '' ?>">
-							<i class="fas fa-forward nav-icon"></i>
-							<p>Antecipação de cartões</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('433.87') ?> href="<?= base_url('financial/card_reconciliation') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Card_reconciliation") ? 'active' : '' ?>">
-							<i class="fas fa-credit-card nav-icon"></i>
-							<p>Conciliação de cartões <span class="badge badge-success right d-none" id="aviso_conciliadora"></span></p>
-						</a>
-						<?php if (has_permission('433.87')): ?>
-							<script type="module" src="<?= base_url() ?>/dist/js/financial/card_reconciliation/aviso_menu.js"></script>
-						<?php endif ?>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('465.01') ?> href="<?= base_url('financial/marketplace_reconciliation') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Marketplace_reconciliation") ? 'active' : '' ?>">
-							<i class="fas fa-store nav-icon"></i>
-							<p>Conciliação marketplace</p>
-						</a>
-					</li>
-				</ul>
-			</li>
-
-			<!-- Clientes -->
-			<?php
-			$menu_open = in_array($controller, [
-				"\App\Controllers\General\Clients",
-				"\App\Controllers\General\Clients_bulk",
-				"\App\Controllers\General\Group_mesh",
-				"\App\Controllers\General\Activities",
-				"\App\Controllers\General\Birthdays",
-				"\App\Controllers\Financial\Client_credits"
-			]);
-			?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="<?= base_url('clientes') ?>" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-address-book"></i>
-					<p>
-						Clientes
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('001.01') ?> href="<?= base_url('general/clients') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Clients") ? 'active' : '' ?>">
-							<i class="fas fa-user-plus nav-icon"></i>
-							<p>Clientes</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('351.01') ?> href="<?= base_url('general/group_mesh') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Group_mesh") ? 'active' : '' ?>">
-							<i class="fas fa-network-wired nav-icon"></i>
-							<p>Rede e Grupos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1012.01') ?> href="<?= base_url('general/clients_bulk') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Clients_bulk") ? 'active' : '' ?>">
-							<i class="fas fa-users-cog nav-icon"></i>
-							<p>Alterações dinâmicas</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('005.01') ?> href="<?= base_url('general/activities') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Activities") ? 'active' : '' ?>">
-							<i class="fas fa-briefcase nav-icon"></i>
-							<p>Atividades e profissões</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('070.01') ?> href="<?= base_url('general/birthdays') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Birthdays") ? 'active' : '' ?>">
-							<i class="fas fa-birthday-cake nav-icon"></i>
-							<p>Aniversariantes</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('123.01') ?> href="<?= base_url('financial/client_credits') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Client_credits") ? 'active' : '' ?>">
-							<i class="fas fa-hand-holding-usd nav-icon"></i>
-							<p>Créditos de clientes</p>
-						</a>
-					</li>
-				</ul>
-			</li>
-
-			<!-- Fornecedores -->
-			<?php $menu_open = in_array($controller, [
-				"\App\Controllers\General\Providers",
-				"\App\Controllers\Financial\Provider_credits",
-			]); ?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-truck"></i>
-					<p>
-						Fornecedores
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('002.01') ?> href="<?= base_url('general/providers') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Providers") ? 'active' : '' ?>">
-							<i class="fas fa-id-card-alt nav-icon"></i>
-							<p>Fornecedores</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('111.01') ?> href="<?= base_url('financial/provider_credits') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Provider_credits") ? 'active' : '' ?>">
-							<i class="fas fa-hand-holding-usd nav-icon"></i>
-							<p>Créditos de fornecedores</p>
-						</a>
-					</li>
-				</ul>
-			</li>
-
-			<!-- Cartões corporativos (cartão de crédito da empresa, a pagar; permissão 1035) -->
-			<?php $menu_open = in_array($controller, [
-				"\App\Controllers\Financial\Corporate_cards",
-				"\App\Controllers\Financial\Corporate_card_purchases",
-				"\App\Controllers\Financial\Corporate_card_invoices",
-			]); ?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-credit-card"></i>
-					<p>
-						Cartões corporativos
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1035.01') ?> href="<?= base_url('financial/corporate_cards') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Corporate_cards") ? 'active' : '' ?>">
-							<i class="far fa-credit-card nav-icon"></i>
-							<p>Cartões</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1035.01') ?> href="<?= base_url('financial/corporate_card_purchases') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Corporate_card_purchases") ? 'active' : '' ?>">
-							<i class="fas fa-shopping-bag nav-icon"></i>
-							<p>Compras</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1035.01') ?> href="<?= base_url('financial/corporate_card_invoices') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Corporate_card_invoices") ? 'active' : '' ?>">
-							<i class="fas fa-file-invoice-dollar nav-icon"></i>
-							<p>Faturas</p>
-						</a>
-					</li>
-				</ul>
-			</li>
-
-			<!-- Relatórios gerenciais (Financeiro > Relatório Gerencial do desktop) -->
-			<?php $menu_open = in_array($controller, ["\App\Controllers\Financial\Receipts_report", "\App\Controllers\Financial\Payments_report", "\App\Controllers\Financial\Apportionment_report", "\App\Controllers\Financial\Cost_center_analysis"]); ?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-chart-bar"></i>
-					<p>
-						Relatórios gerenciais
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('375.01') ?> href="<?= base_url('financial/receipts_report') ?>" class="nav-link <?= $controller == "\App\Controllers\Financial\Receipts_report" ? 'active' : '' ?>">
-							<i class="fas fa-file-invoice-dollar nav-icon"></i>
-							<p>Relatório de recebimentos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('386.01') ?> href="<?= base_url('financial/payments_report') ?>" class="nav-link <?= $controller == "\App\Controllers\Financial\Payments_report" ? 'active' : '' ?>">
-							<i class="fas fa-file-invoice nav-icon"></i>
-							<p>Relatório de pagamentos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= \App\Controllers\Financial\Apportionment_report::liberada() ? '' : bloqueio_permissao('102.33') ?> href="<?= base_url('financial/apportionment_report') ?>" class="nav-link <?= $controller == "\App\Controllers\Financial\Apportionment_report" ? 'active' : '' ?>">
-							<i class="fas fa-percentage nav-icon"></i>
-							<p>Relatório de rateios</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= \App\Controllers\Financial\Cost_center_analysis::liberada() ? '' : bloqueio_permissao('375.01') ?> href="<?= base_url('financial/cost_center_analysis') ?>" class="nav-link <?= $controller == "\App\Controllers\Financial\Cost_center_analysis" ? 'active' : '' ?>">
-							<i class="fas fa-balance-scale-left nav-icon"></i>
-							<p>Análise por centro de custo</p>
-						</a>
-					</li>
-				</ul>
-			</li>
-
-			<!-- Utilitários (Financeiro > Utilitários do desktop) -->
-			<?php
-			$utilitarios = [
-				['financial/recalculations/clients', 'Recalculations', 'clients', '132.01', 'fa-user-check', 'Recalcular crédito dos clientes'],
-				['financial/recalculations/providers', 'Recalculations', 'providers', '133.01', 'fa-truck-loading', 'Recalcular crédito de fornecedores'],
-				['financial/recalculations/accounts', 'Recalculations', 'accounts', '131.01', 'fa-balance-scale', 'Recalcular saldo das contas'],
-				['financial/receipt_issue', 'Receipt_issue', 'index', '071.01', 'fa-receipt', 'Emissão de recibo'],
-				['financial/payables_import', 'Payables_import', 'index', '115.18', 'fa-file-import', 'Importar contas a pagar'],
+			// Menu do Financeiro: seção => grupos [título, ícone, telas]. Formato das telas em templates/menu_secoes.php.
+			// Tela nova: no grupo do assunto (até umas 12 por grupo), nunca solta no primeiro nível.
+			$menu_financeiro = [
+				'Receber e pagar' => [
+					['Recebimentos', 'fa-download', [
+						['Recebimentos', 'fa-download', 'financial/receipts', '', 'Financial\Receipts', '!alteracaoDinamica'],
+						['Alteração dinâmica de recebimentos', 'fa-random', 'financial/receipts/alteracao_dinamica', '153.01', 'Financial\Receipts', 'alteracaoDinamica'],
+						['Agrupar recebimentos', 'fa-object-group', 'financial/title_grouping/receipts', '135.01', 'Financial\Title_grouping', 'receipts'],
+						['Descontos de duplicatas', 'fa-percent', 'financial/bill_discounts', '129.01', 'Financial\Bill_discounts'],
+						['Créditos de clientes', 'fa-hand-holding-usd', 'financial/client_credits', '123.01', 'Financial\Client_credits'],
+						['Emissão de recibo', 'fa-receipt', 'financial/receipt_issue', '071.01', 'Financial\Receipt_issue'],
+					]],
+					['Cobrança', 'fa-envelope-open-text', [
+						['Cobranças', 'fa-envelope-open-text', 'financial/collections', '113.01', 'Financial\Collections'],
+						['Remessas de cobrança', 'fa-exchange-alt', 'financial/collection_remittance', '113.01', 'Financial\Collection_remittance'],
+						['Links de pagamento', 'fa-link', 'financial/payment_links', '1027.01', 'Financial\Payment_links'],
+						['Modelos de carta de cobrança', 'fa-file-signature', 'financial/collection_letters', '110.01', 'Financial\Collection_letters'],
+					]],
+					['Pagamentos', 'fa-upload', [
+						['Pagamentos', 'fa-upload', 'financial/payments', '', 'Financial\Payments', '!alteracaoDinamica'],
+						['Pagamentos por remessa', 'fa-university', 'financial/payment_remittance', '1024.01', 'Financial\Payment_remittance'],
+						['Alteração dinâmica de pagamentos', 'fa-random', 'financial/payments/alteracao_dinamica', '152.01', 'Financial\Payments', 'alteracaoDinamica'],
+						['Agrupar pagamentos', 'fa-object-ungroup', 'financial/title_grouping/payments', '136.01', 'Financial\Title_grouping', 'payments'],
+						['Transação com recebimentos', 'fa-exchange-alt', 'financial/payment_receipt_transactions', $transacao_falta, 'Financial\Payment_receipt_transactions'],
+						['Financiamentos e empréstimos', 'fa-hand-holding-usd', 'financial/loans', '124.01', 'Financial\Loans'],
+						['Créditos de fornecedores', 'fa-hand-holding-usd', 'financial/provider_credits', '111.01', 'Financial\Provider_credits'],
+						['Importar contas a pagar', 'fa-file-import', 'financial/payables_import', '115.18', 'Financial\Payables_import'],
+					]],
+					['Cheques', 'fa-money-check', [
+						['Cheques recebidos', 'fa-money-check', 'financial/received_checks', '103.01', 'Financial\Received_checks'],
+						['Depósitos de cheques', 'fa-university', 'financial/check_deposits', '126.01', 'Financial\Check_deposits'],
+						['Descontos de cheques', 'fa-hand-holding-usd', 'financial/check_discounts', '128.01', 'Financial\Check_discounts'],
+						['Cheques emitidos', 'fa-money-check-alt', 'financial/issued_checks', '117.01', 'Financial\Issued_checks'],
+						['Talões de cheques', 'fa-money-check', 'financial/check_books', '109.01', 'Financial\Check_books'],
+					]],
+				],
+				'Caixa, bancos e cartões' => [
+					['Caixa e contas', 'fa-cash-register', [
+						['Movimento de caixa', 'fa-cash-register', 'financial/cash_movement', '156.01', 'Financial\Cash_movement'],
+						['Resumo de caixa', 'fa-calculator', 'financial/cash_summary', '155.01', 'Financial\Cash_summary'],
+						['Conciliação bancária', 'fa-university', 'financial/conciliations', '120.01', 'Financial\Conciliations'],
+						['Novo lançamento em conta', 'fa-plus-circle', 'financial/account_entries', '120.02', 'Financial\Account_entries'],
+						['Transferência entre contas', 'fa-exchange-alt', 'financial/account_transfers', '125.01', 'Financial\Account_transfers'],
+						['Transferir plano financeiro', 'fa-random', 'financial/plan_transfer', '125.01', 'Financial\Plan_transfer'],
+					]],
+					['Cartões e marketplace', 'fa-credit-card', [
+						['Cartões recebidos', 'far fa-credit-card', 'financial/received_cards', '159.01', 'Financial\Received_cards', '!conciliar'],
+						['Conciliar cartões recebidos', 'fa-check-double', 'financial/received_cards/conciliar', '158.01', 'Financial\Received_cards', 'conciliar'],
+						['Antecipação de cartões', 'fa-forward', 'financial/card_advances', '157.01', 'Financial\Card_advances'],
+						['Conciliação de cartões <span class="badge badge-success right d-none" id="aviso_conciliadora"></span>', 'fa-credit-card', 'financial/card_reconciliation', '433.87', 'Financial\Card_reconciliation'],
+						['Conciliação marketplace', 'fa-store', 'financial/marketplace_reconciliation', '465.01', 'Financial\Marketplace_reconciliation'],
+					]],
+					['Cartões corporativos', 'fa-id-card', [
+						['Cartões', 'far fa-credit-card', 'financial/corporate_cards', '1035.01', 'Financial\Corporate_cards'],
+						['Compras', 'fa-shopping-bag', 'financial/corporate_card_purchases', '1035.01', 'Financial\Corporate_card_purchases'],
+						['Faturas', 'fa-file-invoice-dollar', 'financial/corporate_card_invoices', '1035.01', 'Financial\Corporate_card_invoices'],
+					]],
+				],
+				'Acompanhar' => [
+					['Dashboards e DRE', 'fa-tachometer-alt', [
+						['Dashboard Financeiro', 'fa-chart-line', 'financial/dashboard_financial', '720.01', 'Financial\Dashboard_financial'],
+						['Dashboard Competência', 'fa-balance-scale', 'financial/dashboard_competence', '722.01', 'Financial\Dashboard_competence'],
+						['Dashboard Competência Anual', 'fa-clipboard-check', 'financial/annual_competent', '723.01', 'Financial\Annual_competent'],
+						['Dashboard Caixa', 'fa-chart-bar', 'financial/dashboard_cashier', '724.01', 'Financial\Dashboard_cashier'],
+						['Dashboard Caixa Anual', 'fa-cash-register', 'financial/annual_cashier', '725.01', 'Financial\Annual_cashier'],
+						['DRE Gerencial', 'fa-file-invoice-dollar', 'financial/dre', '149.01', 'Financial\Dre'],
+					]],
+					['Planejamento', 'fa-chart-area', [
+						['Fluxo de caixa', 'fa-water', 'financial/cash_flow', '150.01', 'Financial\Cash_flow'],
+						['Cenários', 'fa-chart-area', 'financial/scenarios', '168.01', 'Financial\Scenarios'],
+						['Previsto x realizado', 'fa-balance-scale-left', 'financial/planned_actual', '169.02|170.01', 'Financial\Planned_actual'],
+					]],
+					['Relatórios gerenciais', 'fa-chart-bar', [
+						['Relatório de recebimentos', 'fa-file-invoice-dollar', 'financial/receipts_report', '375.01', 'Financial\Receipts_report'],
+						['Relatório de pagamentos', 'fa-file-invoice', 'financial/payments_report', '386.01', 'Financial\Payments_report'],
+						['Relatório de rateios', 'fa-percentage', 'financial/apportionment_report', implode('|', \App\Controllers\Financial\Apportionment_report::PERMISSOES), 'Financial\Apportionment_report'],
+						['Análise por centro de custo', 'fa-balance-scale-left', 'financial/cost_center_analysis', implode('|', \App\Controllers\Financial\Cost_center_analysis::PERMISSOES), 'Financial\Cost_center_analysis'],
+					]],
+				],
+				'Cadastros' => [
+					['Clientes e fornecedores', 'fa-address-book', [
+						['Clientes', 'fa-user-plus', 'general/clients', '001.01', 'General\Clients'],
+						['Fornecedores', 'fa-id-card-alt', 'general/providers', '002.01', 'General\Providers'],
+						['Redes e grupos', 'fa-network-wired', 'general/group_mesh', '351.01', 'General\Group_mesh'],
+						['Atividades e profissões', 'fa-briefcase', 'general/activities', '005.01', 'General\Activities'],
+						['Aniversariantes', 'fa-birthday-cake', 'general/birthdays', '070.01', 'General\Birthdays'],
+						['Alterações dinâmicas de clientes', 'fa-users-cog', 'general/clients_bulk', '1012.01', 'General\Clients_bulk'],
+					]],
+					['Plano e centros de custo', 'fa-sitemap', [
+						['Plano financeiro', 'fa-chart-line', 'financial/financial_plan', '064.01', 'Financial\Financial_plan'],
+						['Centros de custo', 'fa-piggy-bank', 'financial/costs_center', '146.01', 'Financial\Costs_center'],
+						['Projetos', 'fa-hard-hat', 'financial/projects', '1023.01', 'Financial\Projects'],
+						['Atividades do projeto', 'fa-tasks', 'financial/project_activities', '1033.01', 'Financial\ProjectActivities'],
+						['Modelos de DRE', 'fa-sitemap', 'financial/dre_models', '1005.01', 'Financial\Dre_models'],
+						['Variáveis do DRE', 'fa-cubes', 'financial/dre_variables', '1006.01', 'Financial\Dre_variables'],
+					]],
+					['Bancos e contas', 'fa-landmark', [
+						['Bancos', 'fa-landmark', 'financial/banks', '114.01', 'Financial\Banks'],
+						['Contas movimento', 'fa-sync-alt', 'financial/movement_accounts', '122.01', 'Financial\Movement_accounts'],
+						['Tipos de pagamento/recebimento', 'fa-donate', 'financial/receipt_type', '101.01', 'Financial\Receipt_type'],
+						['Formas de pagamento', 'fa-money-check-alt', 'financial/payment_form', '', 'Financial\Payment_form'],
+						['Redes e bandeiras', 'fa-credit-card', 'financial/card_brands', '1025.01', 'Financial\Card_brands'],
+					]],
+					['Cadastros gerais', 'fa-book-open', [
+						['Alçadas de aprovação', 'fa-user-check', 'financial/approval_levels', '1021.01', 'Financial\Approval_levels'],
+						['Índice financeiro', 'fa-percentage', 'financial/financial_indexes', '066.01', 'Financial\Financial_indexes'],
+						['Feriados', 'fa-calendar-day', 'financial/holidays', '1026.01', 'Financial\Holidays'],
+						['Cotação de sucata', 'fa-recycle', 'financial/scrap_quotes', '717.01', 'Financial\Scrap_quotes'],
+					]],
+				],
+				'Pessoal e utilitários' => [
+					['Folha e colaboradores', 'fa-user-tie', [
+						['Colaboradores', 'fa-user-tie', 'general/collaborators', '003.01', 'General\Collaborators'],
+						['Holerites', 'fa-money-check', 'financial/payslips', '138.01', 'Financial\Payslips'],
+						['Importar holerites', 'fa-file-import', 'financial/payslips_import', '138.02', 'Financial\Payslips_import'],
+						['Controle de férias', 'fa-umbrella-beach', 'financial/vacations', '204.01', 'Financial\Vacations'],
+						['Vencimentos/descontos', 'fa-list-ol', 'financial/payroll_items', '139.01', 'Financial\Payroll_items'],
+						['Sistemas de folha', 'fa-file-invoice-dollar', 'financial/payroll_systems', '', 'Financial\Payroll_systems'],
+					]],
+					['Viagens', 'fa-plane-departure', [
+						['Solicitação de viagem', 'fa-plane-departure', 'financial/travel_requests', '', 'Financial\Travel_requests'],
+						['Despesas de viagem', 'fa-suitcase-rolling', 'financial/travel_expenses', '', 'Financial\Travel_expenses'],
+					]],
+					['Utilitários', 'fa-tools', [
+						['Recalcular crédito dos clientes', 'fa-user-check', 'financial/recalculations/clients', '132.01', 'Financial\Recalculations', 'clients'],
+						['Recalcular crédito de fornecedores', 'fa-truck-loading', 'financial/recalculations/providers', '133.01', 'Financial\Recalculations', 'providers'],
+						['Recalcular saldo das contas', 'fa-balance-scale', 'financial/recalculations/accounts', '131.01', 'Financial\Recalculations', 'accounts'],
+					]],
+				],
 			];
-			$menu_open = in_array($controller, ["\App\Controllers\Financial\Recalculations", "\App\Controllers\Financial\Receipt_issue", "\App\Controllers\Financial\Payables_import"]);
+			echo view('templates/menu_secoes', ['secoes_menu' => $menu_financeiro, 'controller' => $controller, 'metodo' => $method ?? '']);
 			?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-tools"></i>
-					<p>
-						Utilitários
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<?php foreach ($utilitarios as [$rota, $classe, $metodo, $permissao, $icone, $rotulo]): ?>
-						<li class="nav-item">
-							<a <?= bloqueio_permissao($permissao) ?> href="<?= base_url($rota) ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\\" . $classe && $method == $metodo) ? 'active' : '' ?>">
-								<i class="fas <?= $icone ?> nav-icon"></i>
-								<p><?= $rotulo ?></p>
-							</a>
-						</li>
-					<?php endforeach ?>
-				</ul>
-			</li>
+			<?php if (has_permission('433.87')): // selo da Conciliação de cartões ?>
+				<script type="module" src="<?= base_url() ?>/dist/js/financial/card_reconciliation/aviso_menu.js"></script>
+			<?php endif ?>
 
 		<?php elseif (session()->get('modulo') == 5): // PEDAGOGIA
 		?>
