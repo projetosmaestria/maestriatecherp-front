@@ -1638,6 +1638,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('shopping_leases/edit/(:alphanum)', 'Shopping_leases::edit/$1');
         $routes->get('shopping_leases/view/(:alphanum)', 'Shopping_leases::view/$1');
         $routes->get('shopping_leases/exportar/(:alpha)', 'Shopping_leases::exportar/$1');
+        $routes->get('shopping_extras', 'Shopping_extras::index');
+        $routes->get('shopping_extras/create', 'Shopping_extras::create');
+        $routes->get('shopping_extras/edit/(:alphanum)', 'Shopping_extras::edit/$1');
+        $routes->get('shopping_extras/view/(:alphanum)', 'Shopping_extras::view/$1');
+        $routes->get('shopping_extras/exportar/(:alpha)', 'Shopping_extras::exportar/$1');
         $routes->get('box_history', 'Box_history::index');
         $routes->get('box_history/exportar/(:alpha)', 'Box_history::exportar/$1');
         $routes->get('store_billings', 'Store_billings::index');
