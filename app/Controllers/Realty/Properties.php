@@ -18,12 +18,13 @@ class Properties extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Imobiliária > Cadastros > 445 - Box/Imóvel
-    private const PERMISSAO_CONSULTAR = '445.01';
-    private const PERMISSAO_NOVO = '445.02';
-    private const PERMISSAO_ALTERAR = '445.03';
-    private const PERMISSAO_EXCLUIR = '445.04';
-    private const PERMISSAO_RELATORIOS = '445.05';
+    // Parâmetros > Colaboradores > Configurar Permissões > Imobiliária > Cadastros > 445 - Box/Imóvel, ou Shopping > Cadastros >
+    // 704 - Box/Imóvel (o mesmo cadastro nos dois módulos: basta uma das duas)
+    private const PERMISSAO_CONSULTAR = '445.01|704.01';
+    private const PERMISSAO_NOVO = '445.02|704.02';
+    private const PERMISSAO_ALTERAR = '445.03|704.03';
+    private const PERMISSAO_EXCLUIR = '445.04|704.04';
+    private const PERMISSAO_RELATORIOS = '445.05|704.05';
 
     private const ORDENACOES = ['codigo', 'identificacao', 'filial', 'tipo_admin', 'proprietario', 'locatario', 'valor_locacao', 'ativo',
         'qtd_proprietarios', 'area_interna', 'area_frontal'];

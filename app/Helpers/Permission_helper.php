@@ -25,7 +25,7 @@ if (!function_exists('eh_supervisor')) {
  * Traz também o tamanho das letras do usuário (Fonte_helper.php) e se a empresa do login é livraria
  * (parâmetro "Tipo de sistema" = Livraria: o cadastro de marcas se chama "Editoras / Marcas", ver nome_tela_marcas()).
  * E os módulos contratados à parte que a empresa tem liberados (Modulos_helper.php, modulo_licenciado()).
- * @return array{supervisor: string, restrito: bool, permissoes: string[], tamanho_fonte: ?string, livraria: bool, modulos: string[]}
+ * @return array{supervisor: string, restrito: bool, permissoes: string[], tamanho_fonte: ?string, livraria: bool, shopping: bool, modulos: string[]}
  */
 if (!function_exists('acesso_usuario')) {
     function acesso_usuario(): array
@@ -46,6 +46,8 @@ if (!function_exists('acesso_usuario')) {
             'tamanho_fonte' => session()->get('tamanho_fonte'),
             // Empresa do login é livraria (marcas viram "Editoras / Marcas"): o último que a API devolveu
             'livraria' => (bool) session()->get('empresa_livraria'),
+            // Módulo Shopping liberado à empresa: o último que a API devolveu
+            'shopping' => (bool) session()->get('empresa_shopping'),
             // Módulos contratados à parte liberados à empresa: os últimos que a API devolveu
             'modulos' => array_map('strval', (array) (session()->get('modulos_licenciados') ?? [])),
         ];
@@ -69,6 +71,8 @@ if (!function_exists('acesso_usuario')) {
                     'permissoes' => array_map('strval', $dados['permissoes']),
                     'tamanho_fonte' => $dados['tamanho_fonte'] ?? $acesso['tamanho_fonte'],
                     'livraria' => array_key_exists('livraria', $dados) ? !empty($dados['livraria']) : $acesso['livraria'],
+                    // null: a API não conseguiu conferir agora, vale a última resposta
+                    'shopping' => isset($dados['shopping']) ? !empty($dados['shopping']) : $acesso['shopping'],
                     'modulos' => isset($dados['modulos']) && is_array($dados['modulos']) ? array_map('strval', $dados['modulos']) : $acesso['modulos'],
                 ];
                 if (isset($dados['modulos']) && is_array($dados['modulos']) && session()->get('modulos_licenciados') !== $acesso['modulos']) {
@@ -76,6 +80,9 @@ if (!function_exists('acesso_usuario')) {
                 }
                 if (array_key_exists('livraria', $dados) && (bool) session()->get('empresa_livraria') !== !empty($dados['livraria'])) {
                     session()->set('empresa_livraria', !empty($dados['livraria']));
+                }
+                if (isset($dados['shopping']) && (bool) session()->get('empresa_shopping') !== !empty($dados['shopping'])) {
+                    session()->set('empresa_shopping', !empty($dados['shopping']));
                 }
                 // Guarda o tamanho das letras para as páginas em que a API não responder
                 if (!empty($dados['tamanho_fonte']) && session()->get('tamanho_fonte') !== $dados['tamanho_fonte']) {
@@ -89,6 +96,14 @@ if (!function_exists('acesso_usuario')) {
         }
 
         return $acesso;
+    }
+}
+
+/** Módulo Shopping liberado à empresa do login (API: principal.empresas_liberacao, a mesma liberação do desktop). */
+if (!function_exists('modulo_shopping')) {
+    function modulo_shopping(): bool
+    {
+        return !empty(acesso_usuario()['shopping']);
     }
 }
 
@@ -122,7 +137,8 @@ if (!function_exists('has_permission')) {
             return true;
         }
 
-        return in_array($code, $acesso['permissoes'], true);
+        // "445.01|704.01": a mesma tela em dois itens de permissão (ex.: Imobiliária e Shopping); basta um deles
+        return (bool) array_intersect(explode('|', $code), $acesso['permissoes']);
     }
 }
 
@@ -556,6 +572,8 @@ if (!function_exists('permissoes_grupos')) {
                 ],
             ],
             '454' => ['caminho' => 'Aba Imobiliária &gt; Contratos &gt; 449 - Contrato de Locação &gt; 454 - Reajuste de Aluguel', 'objeto' => 'reajustes de aluguel'],
+            // Shopping > Cadastros > Box/Imóvel: o mesmo cadastro de Imobiliária > Imóveis (445); vale qualquer um dos dois
+            '704' => ['caminho' => 'Aba Shopping &gt; Cadastros &gt; 704 - Box/Imóvel', 'objeto' => 'boxes'],
             '705' => ['caminho' => 'Aba Shopping &gt; Cadastros &gt; 705 - Histórico Box', 'objeto' => 'histórico do box'],
             // Compras / Estoque > Custos e preços (o desktop confere a 005 nos níveis; o SAX Web usa a 372)
             '372' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 372 - Níveis', 'objeto' => 'níveis de margem'],
@@ -2278,6 +2296,18 @@ if (!function_exists('mensagem_sem_permissao')) {
 if (!function_exists('aviso_permissao')) {
     function aviso_permissao(string $code): string
     {
+        // Tela liberada por mais de um item ("445.01|704.01"): a mensagem do primeiro, com o caminho dos outros
+        if (strpos($code, '|') !== false) {
+            $avisos = array_map('aviso_permissao', explode('|', $code));
+            $mensagem = array_shift($avisos);
+            foreach ($avisos as $aviso) {
+                if (preg_match('#<small>.*</small>#s', $aviso, $m)) {
+                    $mensagem .= '<br>ou<br>' . $m[0];
+                }
+            }
+            return $mensagem;
+        }
+
         [$grupo, $numero] = array_pad(explode('.', $code, 2), 2, '');
         $dados = permissoes_grupos()[$grupo] ?? null;
 
@@ -2361,7 +2391,7 @@ if (!function_exists('tela_inicial_modulo')) {
         if ($instalado !== null) {
             return (string) ($instalado['home'] ?? '');
         }
-        if ($modulo === 11 || $modulo === 8 || $modulo === 4 || $modulo === 10) {
+        if ($modulo === 11 || $modulo === 8 || $modulo === 4 || $modulo === 10 || $modulo === \App\Libraries\MapaTelas::SHOPPING) {
             if ($modulo === 11 && has_permission('315.01')) {
                 return 'param/companies';
             }

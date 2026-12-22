@@ -28,7 +28,12 @@ class MapaTelas
         9  => ['PPCP', 'fa-industry', 'Ordens de produção, apontamentos e roteiros'],
         10 => ['Editora', 'fa-book', 'Especialidades, periódicos, edições e direitos autorais'],
         11 => ['Parâmetros e Configurações', 'fa-sliders-h', 'Colaboradores, empresas, parâmetros e integrações'],
+        // O 12 é de um módulo contratado à parte (Food, saxweb-modulos)
+        self::SHOPPING => ['Shopping', 'fa-store', 'Boxes, clientes, locações, extras e faturamento do condomínio'],
     ];
+
+    /** Só aparece na empresa com o módulo liberado (modulo_shopping(), como o ModuloBool do desktop) */
+    public const SHOPPING = 13;
 
     /** Módulos que ainda só existem no SAX desktop (aparecem na tela, sem link) */
     public const SO_DESKTOP = [];
@@ -45,6 +50,9 @@ class MapaTelas
         // Módulos contratados à parte (ex.: Food) entram antes de Parâmetros e Configurações, que fica sempre por último
         $ultimo = [11 => self::MODULOS[11]];
         $lista = array_diff_key(self::MODULOS, $ultimo);
+        if (!modulo_shopping()) {
+            unset($lista[self::SHOPPING]);
+        }
         foreach (modulos_licenciados() as $modulo) {
             $lista[$modulo['id']] = [$modulo['rotulo'], $modulo['icone'], $modulo['descricao']];
         }
