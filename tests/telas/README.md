@@ -112,6 +112,8 @@ npx playwright show-report relatorio   # relatório HTML, com print, passos e tr
    ```
 
    Marcação não é para esconder pendência: recurso obrigatório que ainda falta continua falhando até ser feito.
+   Tela que no celular abre com um painel em tela cheia por cima da listagem: `fecharNoCelular: '#botao'`, o botão que
+   fecha o painel (ex.: as alterações dinâmicas do Financeiro). O teste confere que ele fecha e segue com a listagem.
 3. Garanta que o demo tem registros para a tela (`api/demo/gerar_dados.js`); com a grid vazia, parte das
    conferências fica sem evidência.
 4. Rode só ela: `npx playwright test -g "general/minha_tela"`.

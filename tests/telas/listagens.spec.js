@@ -181,6 +181,32 @@ for (const tela of ROTAS) {
         }
       });
 
+      // ---- Celular: rolagem lateral e painel em tela cheia ----
+      const semRolagemLateral = async (onde) => {
+        const medida = await page.evaluate(() => {
+          const raiz = document.documentElement;
+          // Quem passa da largura da tela (para a mensagem apontar o culpado)
+          const culpados = [...document.querySelectorAll('body *')]
+            .filter((e) => e.getClientRects().length && e.getBoundingClientRect().right > raiz.clientWidth + 1)
+            .slice(0, 3)
+            .map((e) => `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}${e.classList.length ? '.' + [...e.classList].slice(0, 3).join('.') : ''}`);
+          return { rolagem: raiz.scrollWidth, largura: raiz.clientWidth, culpados };
+        });
+        expect.soft(medida.rolagem, regra(`no celular não pode haver rolagem lateral: ${onde} tem ${medida.rolagem}px `
+          + `para ${medida.largura}px de tela (passam da largura: ${medida.culpados.join(', ') || 'não identificado'})`)).toBeLessThanOrEqual(medida.largura);
+      };
+      // Painel que abre em tela cheia por cima da listagem (ex.: alteração dinâmica): o usuário precisa fechá-lo para
+      // chegar aos filtros, à troca Grade / Cards e à grid
+      if (celular && tela.fecharNoCelular) {
+        await test.step('Celular: fecha o painel em tela cheia para chegar à listagem', async () => {
+          const fechar = page.locator(tela.fecharNoCelular);
+          await expect(fechar, regra(`no celular a tela tem de abrir com o painel e o botão de fechar (${tela.fecharNoCelular})`)).toBeVisible();
+          await semRolagemLateral('a página, com o painel aberto,');
+          await fechar.click();
+          await expect(fechar, regra('o botão "Fechar" tem de fechar o painel e mostrar a listagem')).toBeHidden();
+        });
+      }
+
       // ---- 3. Grid ----
       let grid = { ok: false, total: null };
       await test.step('Grid table.grid-padrao termina de carregar', async () => {
@@ -214,17 +240,7 @@ for (const tela of ROTAS) {
       // ---- 5. Celular: sem rolagem lateral ----
       if (celular) {
         await test.step('Celular (390px): sem rolagem lateral', async () => {
-          const medida = await page.evaluate(() => {
-            const raiz = document.documentElement;
-            // Quem passa da largura da tela (para a mensagem apontar o culpado)
-            const culpados = [...document.querySelectorAll('body *')]
-              .filter((e) => e.getClientRects().length && e.getBoundingClientRect().right > raiz.clientWidth + 1)
-              .slice(0, 3)
-              .map((e) => `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}${e.classList.length ? '.' + [...e.classList].slice(0, 3).join('.') : ''}`);
-            return { rolagem: raiz.scrollWidth, largura: raiz.clientWidth, culpados };
-          });
-          expect.soft(medida.rolagem, regra(`no celular não pode haver rolagem lateral: a página tem ${medida.rolagem}px `
-            + `para ${medida.largura}px de tela (passam da largura: ${medida.culpados.join(', ') || 'não identificado'})`)).toBeLessThanOrEqual(medida.largura);
+          await semRolagemLateral('a página');
         });
       }
 
