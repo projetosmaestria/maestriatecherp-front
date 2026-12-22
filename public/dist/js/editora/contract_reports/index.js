@@ -46,7 +46,7 @@ function preparar(opcoes) {
     $("#filtro_status").append(opcoesDe(opcoes.status));
     ["periodico", "empresa"].forEach((nome) => preencherSelect(`#filtro_${nome}`, opcoes[`${nome}s`].map((x) => ({ valor: x.codigo, texto: x.nome }))));
     comSelect2("#filtro_exibir", "Só os dados do contrato");
-    comSelect2("#filtro_situacoes", "Todas, menos canceladas e reprovadas");
+    comSelect2("#filtro_situacoes", "Todas");
     comSelect2("#filtro_status", "Todos");
     campoDeBusca({ nome: "cliente", buscar: buscarCliente, texto: textoCliente, titulo: "Filtrar pelo cliente" });
     campoDeBusca({ nome: "responsavel", buscar: buscarCliente, texto: textoCliente, titulo: "Filtrar pelo responsável financeiro" });

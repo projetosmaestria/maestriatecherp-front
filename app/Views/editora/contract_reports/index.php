@@ -36,7 +36,7 @@ $pessoas = ['cliente' => 'Cliente', 'responsavel' => 'Responsável financeiro', 
                             <?= parcial('editora/seletor', ['nome' => 'inadimplentes', 'rotulo' => 'Parcelas vencidas', 'opcoes' => ['N' => 'Todos os contratos', 'S' => 'Só com parcela vencida'], 'segmentos' => true]) ?>
                         </div>
                         <?php foreach ($periodos as $nome => $rotulo): ?>
-                            <div class="form-group col-md-6 col-xl-3"><?= parcial('editora/periodo', ['nome' => $nome, 'rotulo' => $rotulo]) ?></div>
+                            <div class="form-group col-md-6"><?= parcial('editora/periodo', ['nome' => $nome, 'rotulo' => $rotulo]) ?></div>
                         <?php endforeach ?>
                         <?php foreach ($pessoas as $nome => $rotulo): ?>
                             <div class="form-group col-md-6 col-xl-4"><?= parcial('param/mailing/campo_busca', ['nome' => $nome, 'rotulo' => $rotulo, 'vazio' => 'Todos']) ?></div>

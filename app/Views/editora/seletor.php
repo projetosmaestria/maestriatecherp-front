@@ -8,7 +8,7 @@
  * @var bool   $segmentos mostra as opções como botões
  */
 ?>
-<label for="filtro_<?= $nome ?>" class="d-block"><?= esc($rotulo) ?></label>
+<label for="filtro_<?= $nome ?>"><?= esc($rotulo) ?></label>
 <select id="filtro_<?= $nome ?>" class="form-control" <?= !empty($segmentos) ? 'data-segmentos' : '' ?>>
     <?php if (($vazio ?? '') !== ''): ?><option value=""><?= esc($vazio) ?></option><?php endif ?>
     <?php foreach ($opcoes ?? [] as $valor => $texto): ?>
