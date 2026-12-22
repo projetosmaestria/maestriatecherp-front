@@ -85,7 +85,7 @@ class Cbs_darf extends BaseController
             $linhas[] = [
                 (string) $r->id, $tipo === 'CONTRIBUINTE' ? (string) $r->periodo : (string) $r->notas, $data($r->solicitado_em), (string) $r->usuario, $r->opcao === 'PAGAMENTO_PARCIAL' ? 'Parcial' : 'Total',
                 $data($r->vencimento), (float) $r->principal, (float) $r->multa, (float) $r->juros, (float) $r->total, (string) $r->linha_formatada, $titulo($r), $situacao($r),
-                trim(($r->motivo_substituicao ? 'Substituição: ' . $r->motivo_substituicao . ' ' : '') . $r->mensagem),
+                trim(($r->substitui ? 'Substituiu o nº ' . $r->substitui . ': ' . $r->motivo_substituicao . '. ' : '') . $r->mensagem),
             ];
         }
         return $formato === 'csv' ? $exportacao->csv($arquivo, $linhas) : $exportacao->xlsx($arquivo, $tela['titulo'], $linhas, $descricao, [1, 2, 11], 'B2');

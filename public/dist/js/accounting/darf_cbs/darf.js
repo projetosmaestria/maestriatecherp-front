@@ -1,5 +1,5 @@
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
-import { escapar, moeda, dataBr, base, janela, listaPaginada, botaoMaisAcoes } from "../../helpers/acoes_registro.js";
+import { escapar, moeda, dataBr, base, janela, listaPaginada } from "../../helpers/acoes_registro.js";
 import { avisoPermissao } from "../../helpers/permissao.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
 
@@ -35,6 +35,13 @@ function copiar(texto, rotulo) {
     const ok = () => toastr["success"](`${rotulo} copiado.`);
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(texto).then(ok, () => prompt(`Copie ${rotulo.toLowerCase()}:`, texto));
     else prompt(`Copie ${rotulo.toLowerCase()}:`, texto);
+}
+
+/** Fecha a janela aberta (a de ações) e só então roda abrir(): a janela nova não herda o fundo escuro da anterior. */
+function trocarJanela(abrir) {
+    const $atual = $("#modal-acao-registro");
+    if (!$atual.length || !$atual.hasClass("show")) { abrir(); return; }
+    $atual.one("hidden.bs.modal", () => setTimeout(abrir, 0)).modal("hide");
 }
 
 /** Baixa o PDF guardado no SAX (o link da Receita pode vencer). */
@@ -84,7 +91,7 @@ function cartaoDarf(d) {
             <div class="d-flex flex-wrap align-items-center" style="gap:.5rem"><code class="grid-numero text-body" style="word-break:break-all">${escapar(d.linha_formatada)}</code>
             <button type="button" class="btn btn-sm btn-light border" data-darf-copiar="linha"><i class="far fa-copy mr-1"></i>Copiar</button></div></div>` : ""}
         ${d.pix ? `<div class="mt-2"><div class="text-muted small">PIX copia e cola</div>
-            <div class="d-flex flex-wrap align-items-center" style="gap:.5rem"><code class="text-body small text-truncate d-inline-block" style="max-width:100%">${escapar(d.pix)}</code>
+            <div class="d-flex align-items-center" style="gap:.5rem"><code class="text-body small text-truncate d-block" style="min-width:0;flex:1">${escapar(d.pix)}</code>
             <button type="button" class="btn btn-sm btn-light border" data-darf-copiar="pix"><i class="far fa-copy mr-1"></i>Copiar</button></div></div>` : ""}
         ${d.total ? `<div class="mt-2 d-flex flex-wrap align-items-center" style="gap:.5rem">${d.tem_pdf ? `<button type="button" class="btn btn-sm btn-outline-secondary" data-darf-pdf="${d.id}"><i class="fas fa-file-pdf mr-1"></i>Baixar o PDF</button>` : ""}<span>${titulo}</span></div>
             <p class="small text-muted mt-2 mb-0"><i class="fas fa-info-circle mr-1"></i>Pague pelo internet banking (código de barras) ou pelo PIX, fora da remessa de pagamentos. A baixa do título é feita no Contas a pagar.</p>` : ""}
@@ -188,10 +195,11 @@ async function pedir(corpo, titulo, aoConcluir) {
         avisarErroApi(r, "Não foi possível pedir o DARF");
         return null;
     }
-    $(".modal").modal("hide");
-    const $m = janela(titulo, "DARF da CBS", "modal-lg");
-    $m.find(".modal-body").html('<p class="text-muted mb-0"><span class="spinner-border spinner-border-sm mr-2"></span>Pedido enviado. A Receita está gerando o DARF…</p>');
-    acompanhar($m, r.dados.id, r.dados.segundos, aoConcluir);
+    trocarJanela(() => {
+        const $m = janela(titulo, "DARF da CBS", "modal-lg");
+        $m.find(".modal-body").html('<p class="text-muted mb-0"><span class="spinner-border spinner-border-sm mr-2"></span>Pedido enviado. A Receita está gerando o DARF…</p>');
+        acompanhar($m, r.dados.id, r.dados.segundos, aoConcluir);
+    });
     return { id: r.dados.id };
 }
 
@@ -214,6 +222,7 @@ export async function gerarDarfPeriodo({ base: cnpjBase, periodo, aoConcluir = (
             <span class="mr-3"><span class="text-muted">Saldo devedor</span> <strong class="grid-numero" style="font-size:1.1rem">${moeda(p.saldo)}</strong></span>
         </div>
         <p class="small text-muted">Valores segundo a última busca na Receita. A multa e os juros, se houver, são calculados pela Receita.</p>
+        ${p.aberto ? `<div class="alert alert-light border small mb-2"><i class="fas fa-info-circle mr-1"></i>A apuração já tem o DARF nº ${p.aberto.id} em aberto${p.aberto.vencimento ? `, para pagar até ${dataBr(p.aberto.vencimento)}` : ""}. Gerar de novo pede o motivo e deixa o anterior "Substituído".</div>` : ""}
         ${p.pendencias ? `<div class="alert alert-warning small mb-2"><i class="fas fa-exclamation-triangle mr-1"></i>O período tem ${p.pendencias} documento${p.pendencias === 1 ? "" : "s"} pendente${p.pendencias === 1 ? "" : "s"} de conferência na tela (divergência ou sem consulta).
             <div class="custom-control custom-checkbox mt-1"><input type="checkbox" class="custom-control-input" id="darf_conferido"><label class="custom-control-label" for="darf_conferido">Conferi com o contador e quero gerar mesmo assim</label></div></div>` : ""}
         <div class="form-group mb-2"><label class="mb-1">Pagamento</label>
@@ -328,42 +337,57 @@ export function abrirDarfs({ tipo, periodo = "", chave = "", gerarDeNovo = null 
     const params = () => ({ tipo, ...(contribuinte && $m.find("#darf_f_periodo").val() ? { periodo: $m.find("#darf_f_periodo").val() } : {}), ...(chave ? { chave } : {}), ...($m.find("#darf_f_situacao").val() ? { situacao: $m.find("#darf_f_situacao").val() } : {}) });
     const desenhar = (d) => {
         registros.set(String(d.id), d);
+        // Substituído, com erro ou vencido: não oferece copiar para pagar (o vencido se gera de novo)
+        const pagavel = ["GERADO", "PAGO"].includes(d.situacao);
+        const botao = (acao, icone, titulo) => `<button type="button" class="btn btn-sm btn-light border" data-darf-acao="${acao}" title="${titulo}" aria-label="${titulo}"><i class="fas ${icone}"></i></button>`;
         const menu = [
-            `<a class="dropdown-item" href="#" data-darf-acao="ver"><i class="fas fa-eye fa-fw mr-2 text-muted"></i>Ver o DARF</a>`,
-            d.tem_pdf ? `<a class="dropdown-item" href="#" data-darf-acao="pdf"><i class="fas fa-file-pdf fa-fw mr-2 text-muted"></i>Baixar o PDF</a>` : "",
-            d.linha_digitavel ? `<a class="dropdown-item" href="#" data-darf-acao="linha"><i class="fas fa-barcode fa-fw mr-2 text-muted"></i>Copiar a linha digitável</a>` : "",
-            d.pix ? `<a class="dropdown-item" href="#" data-darf-acao="pix"><i class="fas fa-qrcode fa-fw mr-2 text-muted"></i>Copiar o PIX</a>` : "",
-            d.titulo && d.titulo.existe ? `<a class="dropdown-item" href="#" data-darf-acao="titulo"><i class="fas fa-file-invoice-dollar fa-fw mr-2 text-muted"></i>Abrir o título</a>` : "",
-            gerarDeNovo && ["GERADO", "VENCIDO", "ERRO"].includes(d.situacao) && !d.teste ? `<a class="dropdown-item" href="#" data-darf-acao="denovo"><i class="fas fa-redo fa-fw mr-2 text-muted"></i>Gerar de novo</a>` : "",
+            botao("ver", "fa-eye", "Ver o DARF"),
+            d.tem_pdf ? botao("pdf", "fa-file-pdf", "Baixar o PDF") : "",
+            d.linha_digitavel && pagavel ? botao("linha", "fa-barcode", "Copiar a linha digitável") : "",
+            d.pix && pagavel ? botao("pix", "fa-qrcode", "Copiar o PIX") : "",
+            d.titulo && d.titulo.existe ? botao("titulo", "fa-file-invoice-dollar", "Abrir o título") : "",
+            gerarDeNovo && ["GERADO", "VENCIDO", "ERRO"].includes(d.situacao) && !d.teste ? botao("denovo", "fa-redo", "Gerar de novo") : "",
         ].filter(Boolean).join("");
-        return `<tr data-darf="${d.id}">
-            <td><div class="grid-titulo">${contribuinte ? `Apuração ${escapar(d.periodo)}` : `${d.notas} nota${d.notas === 1 ? "" : "s"}`} <span class="text-muted small">nº ${d.id}</span></div><div class="grid-subtitulo">${dataBr(d.solicitado_em)}${d.usuario ? ` · ${escapar(d.usuario)}` : ""}${d.opcao === "PAGAMENTO_PARCIAL" ? " · parcial" : ""}</div></td>
-            <td>${d.vencimento ? dataBr(d.vencimento) : "—"}</td>
-            <td class="text-right grid-numero">${d.total ? moeda(d.total) : "—"}</td>
-            <td>${d.titulo ? (d.titulo.existe ? `Título ${d.titulo.codigo}${d.titulo.pago ? ' <span class="badge badge-success">Baixado</span>' : ""}` : `<span class="text-muted">Título ${d.titulo.codigo} excluído</span>`) : '<span class="text-muted">—</span>'}</td>
-            <td>${selos(d)}</td>
-            <td class="text-right">${botaoMaisAcoes(menu)}</td></tr>`;
+        const tituloPagar = d.titulo ? (d.titulo.existe ? `Título ${d.titulo.codigo}${d.titulo.pago ? ' <span class="badge badge-success">Baixado</span>' : ""}` : `<span class="text-muted">Título ${d.titulo.codigo} excluído</span>`) : '<span class="text-muted">Sem título</span>';
+        return `<div class="border rounded p-2 mb-2 darf-item" data-darf="${d.id}" role="button" tabindex="0" style="cursor:pointer">
+            <div class="d-flex flex-wrap justify-content-between align-items-start" style="gap:.5rem">
+                <div><div class="grid-titulo">${contribuinte ? `Apuração ${escapar(d.periodo)}` : `${d.notas} nota${d.notas === 1 ? "" : "s"} do fornecedor`} <span class="text-muted small">nº ${d.id}</span></div>
+                <div class="grid-subtitulo">${dataBr(d.solicitado_em)}${d.usuario ? ` · ${escapar(d.usuario)}` : ""}${d.opcao === "PAGAMENTO_PARCIAL" ? " · parcial" : ""}</div></div>
+                <div>${selos(d)}</div>
+            </div>
+            <div class="d-flex flex-wrap justify-content-between align-items-center mt-1" style="gap:.5rem">
+                <div class="d-flex flex-wrap align-items-center" style="gap:.25rem 1rem">
+                    <span><span class="text-muted">Vencimento</span> ${d.vencimento ? dataBr(d.vencimento) : "—"}</span>
+                    <span><span class="text-muted">Total</span> <strong class="grid-numero">${d.total ? moeda(d.total) : "—"}</strong></span>
+                    <span>${tituloPagar}</span>
+                </div>
+                <div class="btn-group darf-botoes">${menu}</div>
+            </div>
+        </div>`;
     };
     let quantos = 0;
     const lista = listaPaginada({
         $m, url: "/darf_cbs", desenhar, filtros, params, vazio: "Nenhum DARF com estes filtros.",
-        cabecalho: [["DARF"], ["Vencimento"], ["Total", true], ["Título a pagar"], ["Situação"], [""]],
         resumo: (d) => { quantos = Number(d.total) || 0; return `${quantos.toLocaleString("pt-BR")} DARF${quantos === 1 ? "" : "s"}`; },
     });
-    const registro = (el) => registros.get(String($(el).closest("tr").data("darf")));
+    const registro = (el) => registros.get(String($(el).closest("[data-darf]").data("darf")));
     $m.on("click", "[data-darf-acao]", function (e) {
         e.preventDefault();
         const d = registro(this);
         if (!d) return;
         const acao = $(this).data("darf-acao");
-        if (acao === "ver") verDarf(d.id);
+        if (acao === "ver") trocarJanela(() => verDarf(d.id));
         else if (acao === "pdf") baixarPdf(d.id);
         else if (acao === "linha") copiar(String(d.linha_digitavel), "Linha digitável");
         else if (acao === "pix") copiar(d.pix, "PIX copia e cola");
         else if (acao === "titulo") abrirTitulo(d.titulo.codigo);
-        else if (acao === "denovo") { $m.modal("hide"); gerarDeNovo(d); }
+        else if (acao === "denovo") trocarJanela(() => gerarDeNovo(d));
     });
-    $m.on("click", "tr[data-darf] td:not(:last-child)", function () { const d = registro(this); if (d) verDarf(d.id); });
+    $m.on("click keydown", ".darf-item", function (e) {
+        if ($(e.target).closest(".darf-botoes").length || (e.type === "keydown" && e.key !== "Enter")) return;
+        const d = registro(this);
+        if (d) trocarJanela(() => verDarf(d.id));
+    });
     $m.on("click", ".darf-exportar", function (e) {
         e.preventDefault();
         if (negado("exportar_darf")) return;
