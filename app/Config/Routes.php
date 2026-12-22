@@ -595,6 +595,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Vendas > Consulta CTE (TFRM_ConsultaCTE do desktop)
         $routes->get('cte_consultation', 'Cte_consultation::index');
         $routes->get('cte_consultation/create', 'Cte_consultation::create');
+        $routes->get('cte_consultation/lote_notas', 'Cte_consultation::lote_notas');
         $routes->get('cte_consultation/edit/(:num)', 'Cte_consultation::edit/$1');
         $routes->get('cte_consultation/view/(:num)', 'Cte_consultation::view/$1');
         $routes->get('cte_consultation/xml/(:num)', 'Cte_consultation::xml/$1');
