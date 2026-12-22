@@ -27,6 +27,8 @@
 // Preparação opcional (não é marcação de pendência):
 //   sessionStorage: { chave: 'valor' }  gravado na aba antes de abrir a tela (ex.: abrir na visão em lista quando a tela
 //                                       começa por outra visão, como o quadro do Controle de pedidos)
+//   fecharNoCelular: '#botao'           no celular a tela abre com um painel em tela cheia por cima da listagem: o botão
+//                                       que fecha esse painel, tocado antes de conferir a grid, a busca e os filtros
 //
 // Hoje só três telas têm marcação (semBaixarCsv: alterações dinâmicas e desbloqueio de produtos); o resto do padrão é cobrado de todas.
 
@@ -197,7 +199,7 @@ const ROTAS = [
   { rota: 'financial/payment_remittance', modulo: 3, nome: 'Pagamentos por remessa' },
   { rota: 'financial/collection_remittance', modulo: 3, nome: 'Remessas de cobrança' },
   { rota: 'financial/payments', modulo: 3, nome: 'Pagamentos' },
-  { rota: 'financial/payments/alteracao_dinamica', modulo: 3, nome: 'Alteração dinâmica (pagamentos)' },
+  { rota: 'financial/payments/alteracao_dinamica', modulo: 3, nome: 'Alteração dinâmica (pagamentos)', fecharNoCelular: '#ad_fechar' },
   { rota: 'financial/project_activities', modulo: 3, nome: 'Atividades do projeto' },
   { rota: 'financial/projects', modulo: 3, nome: 'Projetos' },
   { rota: 'project/projects', modulo: 7, nome: 'Projetos (módulo Projetos)' },
@@ -216,7 +218,7 @@ const ROTAS = [
   { rota: 'financial/corporate_card_invoices', modulo: 3, nome: 'Faturas do cartão corporativo' },
   { rota: 'financial/receipt_type', modulo: 3, nome: 'Tipo de Pag./Receb.' },
   { rota: 'financial/receipts', modulo: 3, nome: 'Recebimentos' },
-  { rota: 'financial/receipts/alteracao_dinamica', modulo: 3, nome: 'Alteração dinâmica (recebimentos)' },
+  { rota: 'financial/receipts/alteracao_dinamica', modulo: 3, nome: 'Alteração dinâmica (recebimentos)', fecharNoCelular: '#ad_fechar' },
   { rota: 'financial/scrap_quotes', modulo: 3, nome: 'Cotação de sucata' },
   { rota: 'financial/travel_expenses', modulo: 3, nome: 'Despesas de viagem' },
 
@@ -333,6 +335,7 @@ const ROTAS = [
   { rota: 'general/periodicals', modulo: 10, nome: 'Periódicos' },
   { rota: 'general/periodical_media', modulo: 10, nome: 'Mídias da Editora' },
   // ---- Módulo 5 · Pedagogia ----
+  { rota: 'pedagogia/home', modulo: 5, nome: 'Dashboard da Pedagogia', telaInicial: 'tela inicial do módulo: sem grid; confere abertura, cabeçalho com Ajuda, erros e o celular' },
   { rota: 'pedagogia/cadastros/cursos', modulo: 5, nome: 'Cursos' },
   { rota: 'pedagogia/cadastros/pacotes', modulo: 5, nome: 'Pacotes' },
   { rota: 'pedagogia/cadastros/sub_pacotes', modulo: 5, nome: 'Sub-pacotes' },
@@ -364,6 +367,11 @@ const ROTAS = [
   // ---- Módulo 11 · Parâmetros e Configurações ----
   { rota: 'param/companies', modulo: 11, nome: 'Empresas' },
   { rota: 'param/label_models', modulo: 11, nome: 'Configurações de etiquetas' },
+  { rota: 'param/mailing_invoices', modulo: 11, nome: 'Mala direta de faturamentos' },
+  { rota: 'param/mailing_grids', modulo: 11, nome: 'Mala direta de grades' },
+  { rota: 'param/mailing_vehicles', modulo: 11, nome: 'Mala direta de veículos' },
+  { rota: 'param/mailing_orders', modulo: 11, nome: 'Mala direta de pedidos' },
+  { rota: 'param/mailing_lots', modulo: 11, nome: 'Mala direta de séries/lotes' },
   { rota: 'param/document_models', modulo: 11, nome: 'Modelos de documentos' },
   { rota: 'param/api_parameters', modulo: 11, nome: 'Parâmetros da API' },
   { rota: 'param/novidades', modulo: 11, nome: 'Novidades' },

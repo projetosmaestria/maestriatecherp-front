@@ -2326,10 +2326,10 @@
 			// Menu do desktop (u_menupedagogico), na mesma ordem. Item com rota abre a tela do SAX Web; sem rota ainda só
 			// existe no desktop: aparece com a marca "desktop" e o clique avisa onde fica.
 			// "Novo pacote", "Novo sub-pacote", "Novo cadastro de disciplina" e "Novo cadastro de sala" do desktop são o botão Novo das listagens.
-			// Item: [título, ícone, rota, permissão, controller]
+			// Item: [título, ícone, rota, permissão, cadastro, controller] (permissão [] = sem permissão própria)
 			$menu_pedagogia = [
 				['Tela inicial', 'fa-home', [
-					['Dashboard', 'fa-tachometer-alt'],
+					['Dashboard', 'fa-tachometer-alt', 'pedagogia/home', [], null, '\App\Controllers\Pedagogia\Dashboard'],
 				]],
 				['Vendas', 'fa-file-signature', [
 					['Contratos', 'fa-file-contract'],
@@ -3282,6 +3282,11 @@
 				"\App\Controllers\Param\Label_models",
 				"\App\Controllers\Param\Mailing_clients",
 				"\App\Controllers\Param\Mailing_products",
+				"\App\Controllers\Param\Mailing_invoices",
+				"\App\Controllers\Param\Mailing_grids",
+				"\App\Controllers\Param\Mailing_vehicles",
+				"\App\Controllers\Param\Mailing_orders",
+				"\App\Controllers\Param\Mailing_lots",
 				"\App\Controllers\Param\Document_models",
 				"\App\Controllers\Param\Api_parameters",
 				"\App\Controllers\Param\Novidades"
@@ -3330,6 +3335,36 @@
 						<a <?= bloqueio_permissao('023.01') ?> href="<?= base_url('param/mailing_products') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Mailing_products") ? 'active' : '' ?>">
 							<i class="fas fa-barcode nav-icon"></i>
 							<p>Mala direta de produtos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('112.01') ?> href="<?= base_url('param/mailing_invoices') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Mailing_invoices") ? 'active' : '' ?>">
+							<i class="fas fa-file-invoice nav-icon"></i>
+							<p>Mala direta de faturamentos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('018.01') ?> href="<?= base_url('param/mailing_grids') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Mailing_grids") ? 'active' : '' ?>">
+							<i class="fas fa-th nav-icon"></i>
+							<p>Mala direta de grades</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('318.01') ?> href="<?= base_url('param/mailing_vehicles') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Mailing_vehicles") ? 'active' : '' ?>">
+							<i class="fas fa-car nav-icon"></i>
+							<p>Mala direta de veículos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('322.01') ?> href="<?= base_url('param/mailing_orders') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Mailing_orders") ? 'active' : '' ?>">
+							<i class="fas fa-shopping-cart nav-icon"></i>
+							<p>Mala direta de pedidos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('349.01') ?> href="<?= base_url('param/mailing_lots') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Mailing_lots") ? 'active' : '' ?>">
+							<i class="fas fa-boxes nav-icon"></i>
+							<p>Mala direta de séries/lotes</p>
 						</a>
 					</li>
 					<li class="nav-item">

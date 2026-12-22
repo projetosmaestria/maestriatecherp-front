@@ -1320,6 +1320,21 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Utilitários &gt; Etiquetas &gt; 112 - Faturamentos',
                 'funcoes' => ['01' => ['imprimir etiquetas de faturamentos', 'Acessar']],
             ],
+            // Parâmetros > Mala direta de grades (TForm_EtiqGrades do desktop)
+            '018' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Utilitários &gt; Etiquetas &gt; 018 - Grades',
+                'funcoes' => ['01' => ['imprimir etiquetas de grades (mala direta)', 'Acessar']],
+            ],
+            // Parâmetros > Mala direta de veículos (TForm_EtiqVeiculos do desktop)
+            '318' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Utilitários &gt; Etiquetas &gt; 318 - Veículos',
+                'funcoes' => ['01' => ['imprimir etiquetas de veículos (mala direta)', 'Acessar']],
+            ],
+            // Parâmetros > Mala direta de séries/lotes (TForm_EtiqSeriesLotes do desktop)
+            '349' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Utilitários &gt; Etiquetas &gt; 349 - Série/Lotes',
+                'funcoes' => ['01' => ['imprimir etiquetas de séries/lotes (mala direta)', 'Acessar']],
+            ],
             // Pagamentos (contas a pagar)
             '115' => [
                 'caminho' => 'Aba Financeiro &gt; Pagamentos &gt; Lançamentos/baixas &gt; 115 - Geral',
@@ -2340,18 +2355,9 @@ if (!function_exists('tela_inicial_modulo')) {
     function tela_inicial_modulo($modulo = null): string
     {
         $modulo = (int) ($modulo ?? session()->get('modulo'));
-        $rotas = [1 => 'sales/home', 2 => 'purchase/home', 3 => 'financial/home', 6 => 'crm/home', 7 => 'project/home', 9 => 'ppcp/home'];
+        $rotas = [1 => 'sales/home', 2 => 'purchase/home', 3 => 'financial/home', 5 => 'pedagogia/home', 6 => 'crm/home', 7 => 'project/home', 9 => 'ppcp/home'];
         if (isset($rotas[$modulo])) {
             return $rotas[$modulo];
-        }
-        // Pedagogia: sem painel próprio no SAX Web, a primeira tela do menu que o usuário pode abrir
-        if ($modulo === 5) {
-            foreach (\App\Libraries\MapaTelas::telas() as $tela) {
-                if ($tela['m'] === 5 && $tela['bloqueio'] === '') {
-                    return $tela['rota'];
-                }
-            }
-            return '';
         }
         // Módulo contratado à parte (com a licença da empresa): a tela inicial que ele declarou
         $instalado = function_exists('modulo_instalado_por_id') ? modulo_instalado_por_id($modulo) : null;
