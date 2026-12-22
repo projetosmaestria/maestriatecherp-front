@@ -49,7 +49,7 @@ $geral = ['total' => 0, 'ativos' => 0, 'locados' => 0];
                     <tr class="imovel">
                         <td class="num"><?= esc($r->codigo) ?></td>
                         <td><strong><?= esc($r->identificacao) ?></strong><?php if (!empty($r->tipo_admin_nome)): ?> <span class="sub">· <?= esc($r->tipo_admin_nome) ?></span><?php endif ?>
-                            <?php if (!empty($r->locatario_nome)): ?><div class="sub">Locatário: <?= esc($r->locatario_nome) ?> (locação <?= esc($r->locacao_codigo) ?>)</div><?php endif ?></td>
+                            <?php if (!empty($r->locatario_nome)): ?><div class="sub">Locatário: <?= esc($r->locatario_nome) ?> (<?= count($r->locacoes ?? []) > 1 ? 'locações ' . esc(implode(' e ', array_column($r->locacoes, 'codigo'))) : 'locação ' . esc($r->locacao_codigo) ?>)</div><?php endif ?></td>
                         <td class="direita num"><?= $num($r->area_interna) ?> m²</td>
                         <td class="direita num"><?= $num($r->area_frontal) ?> m²</td>
                         <td class="direita num"><?= $moeda($r->valor_locacao_sugerido) ?></td>

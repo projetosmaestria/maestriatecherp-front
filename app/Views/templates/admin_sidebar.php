@@ -2969,7 +2969,7 @@
 				]],
 				['Cadastros', 'fa-book-open', [
 					['Tipos de administração', 'fa-key', 'realty/administration_types', '444.01', '\App\Controllers\Realty\Administration_types'],
-					['Imóveis', 'fa-building', 'realty/properties', '445.01', '\App\Controllers\Realty\Properties'],
+					['Imóveis', 'fa-building', 'realty/properties', '445.01|704.01', '\App\Controllers\Realty\Properties'],
 					['Ramos de atividade', 'fa-tags', 'realty/activity_branches', '446.01', '\App\Controllers\Realty\Activity_branches'],
 					['Tabela do imposto de renda - pessoa física', 'fa-table', 'realty/income_tax_tables', '447.01', '\App\Controllers\Realty\Income_tax_tables'],
 					['Índice financeiro', 'fa-percent'],
@@ -3117,6 +3117,75 @@
 								</a>
 							<?php else: ?>
 								<a href="#" class="nav-link so-desktop" data-so-desktop="<?= esc('Editora > ' . $grupo . ' > ' . $item[0], 'attr') ?>">
+									<i class="fas <?= $item[1] ?> nav-icon"></i>
+									<p><?= $item[0] ?> <span class="badge badge-secondary right">desktop</span></p>
+								</a>
+							<?php endif; ?>
+						</li>
+					<?php endforeach; ?>
+				</ul>
+			</li>
+			<?php endforeach; ?>
+
+		<?php elseif (session()->get('modulo') == \App\Libraries\MapaTelas::SHOPPING): // SHOPPING (só com o módulo liberado: modulo_shopping())
+		?>
+			<?php
+			// Menu do desktop (u_menushopping), na mesma ordem. Item com rota abre a tela do SAX Web (as de outros módulos
+			// abrem a mesma tela); sem rota ainda só existe no desktop: aparece com a marca "desktop" e o clique avisa onde fica.
+			// Item: [título, ícone, rota, permissão, controller, método]
+			$menu_shopping = [
+				['Movimentações de clientes', 'fa-user-friends', [
+					['Clientes', 'fa-users', 'general/clients', '001.01', '\App\Controllers\General\Clients', 'index'],
+					['Redes e grupos', 'fa-sitemap', 'general/group_mesh', '351.01', '\App\Controllers\General\Group_mesh'],
+					['Regiões', 'fa-map', 'general/regions', '347.01', '\App\Controllers\General\Regions'],
+					['Sub-regiões', 'fa-map-marked', 'general/subregions', '348.01', '\App\Controllers\General\Subregions'],
+					['Atividades e profissões', 'fa-briefcase', 'general/activities', '005.01', '\App\Controllers\General\Activities'],
+					['Aniversariantes', 'fa-birthday-cake', 'general/birthdays', '070.01', '\App\Controllers\General\Birthdays'],
+					['Alterações dinâmicas', 'fa-edit', 'general/clients_bulk', '1012.01', '\App\Controllers\General\Clients_bulk'],
+				]],
+				['Cadastros', 'fa-book-open', [
+					['Proprietários (fornecedores)', 'fa-user-tie', 'general/providers', '002.01', '\App\Controllers\General\Providers'],
+					['Plano financeiro', 'fa-list-alt', 'financial/financial_plan', '064.01', '\App\Controllers\Financial\Financial_plan'],
+				]],
+				['Boxes', 'fa-store', [
+					['Boxes', 'fa-store-alt', 'realty/properties', '445.01|704.01', '\App\Controllers\Realty\Properties'],
+					['Histórico de boxes', 'fa-history'],
+				]],
+				['Locações', 'fa-file-contract', [
+					['Lista de locações', 'fa-list'],
+				]],
+				['Faturamento', 'fa-file-invoice-dollar', [
+					['Extras', 'fa-plus-circle'],
+					['Ordens de faturamento', 'fa-file-invoice'],
+					['Ordens de chamada de capital', 'fa-hand-holding-usd'],
+				]],
+				['Previsto e realizado', 'fa-chart-line', [
+					['Cenários', 'fa-layer-group', 'financial/scenarios', '168.01', '\App\Controllers\Financial\Scenarios'],
+					['Previsto x realizado', 'fa-balance-scale', 'financial/planned_actual', '169.02|170.01', '\App\Controllers\Financial\Planned_actual'],
+				]],
+			];
+			$item_ativo = static fn (array $item): bool => isset($item[4]) && $controller == $item[4] && (!isset($item[5]) || $method == $item[5]);
+			foreach ($menu_shopping as [$grupo, $icone_grupo, $itens]):
+				$menu_open = (bool) array_filter($itens, $item_ativo);
+			?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas <?= $icone_grupo ?>"></i>
+					<p>
+						<?= $grupo ?>
+						<i class="right fas fa-angle-left"></i>
+					</p>
+				</a>
+				<ul class="nav nav-treeview">
+					<?php foreach ($itens as $item): ?>
+						<li class="nav-item">
+							<?php if (isset($item[2])): ?>
+								<a <?= bloqueio_permissao($item[3]) ?> href="<?= base_url($item[2]) ?>" class="nav-link <?= $item_ativo($item) ? 'active' : '' ?>">
+									<i class="fas <?= $item[1] ?> nav-icon"></i>
+									<p><?= $item[0] ?></p>
+								</a>
+							<?php else: ?>
+								<a href="#" class="nav-link so-desktop" data-so-desktop="<?= esc('Shopping > ' . $grupo . ' > ' . $item[0], 'attr') ?>">
 									<i class="fas <?= $item[1] ?> nav-icon"></i>
 									<p><?= $item[0] ?> <span class="badge badge-secondary right">desktop</span></p>
 								</a>

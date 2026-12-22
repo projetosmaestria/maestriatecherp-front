@@ -1,3 +1,5 @@
+import { buscarCliente, textoCliente } from "./buscas/cliente.js";
+
 /*
  * Parâmetros do desktop exibidos por assunto (catálogo da API em GET /parametros_sistema): usado em
  * Parâmetros > Parâmetros do sistema (os "para todas as empresas") e em Empresas > Parâmetros da empresa,
@@ -72,6 +74,15 @@ function controle(nivel, c, valor, valores) {
         return `<div class="custom-control custom-switch mt-1">
             <input type="checkbox" class="custom-control-input campo-parametro" ${attrs} ${valor === "S" ? "checked" : ""}>
             <label class="custom-control-label" for="${id}">${valor === "S" ? "Sim" : "Não"}</label>
+        </div>`;
+    }
+    // "cadastro" de cliente: escolhido na busca de clientes; a API manda em `opcoes` só o nome do gravado
+    if (c.tipo === "cadastro" && c.cadastro === "cliente") {
+        const codigo = Number(valor) || 0;
+        return `<div class="input-group campo-cliente">
+            <input type="hidden" class="campo-parametro" data-chave="${c.chave}" value="${codigo || ""}">
+            <input type="text" class="form-control campo-cliente-texto" id="${id}" readonly value="${escapar(codigo ? (c.opcoes || {})[codigo] || codigo : "")}" placeholder="Em branco" aria-label="${escapar(c.rotulo)}">
+            <div class="input-group-append"><button type="button" class="btn btn-outline-secondary campo-cliente-buscar" aria-label="Buscar cliente: ${escapar(c.rotulo)}" title="Buscar cliente"><i class="fas fa-search"></i></button></div>
         </div>`;
     }
     // "transacao": transações da empresa vindas da API em `opcoes` (0 = em branco); sem `opcoes`, campo numérico
@@ -193,6 +204,23 @@ export function criarEditorParametros({ container, nivel, busca = null, vazio = 
             const opcoes = opcoesDe(def, atual);
             if (!Object.prototype.hasOwnProperty.call(opcoes, String(atual[dep] ?? ""))) atual[dep] = Object.keys(opcoes)[0];
             $(this).html(Object.entries(opcoes).map(([v, t]) => `<option value="${escapar(v)}" ${String(v) === String(atual[dep]) ? "selected" : ""}>${escapar(t)}</option>`).join(""));
+        });
+    });
+    // Cliente: o nome escolhido entra nas opções do parâmetro, para continuar certo se a tela for redesenhada
+    $c.on("click", ".campo-cliente-buscar, .campo-cliente-texto", function () {
+        const $bloco = $(this).closest(".campo-cliente");
+        const $codigo = $bloco.find(".campo-parametro");
+        const def = assuntos.flatMap((a) => a[nivel] || []).find((x) => x.chave === $codigo.data("chave"));
+        const gravar = (codigo, texto) => {
+            if (def && codigo) def.opcoes = { ...(def.opcoes || {}), [codigo]: texto };
+            $bloco.find(".campo-cliente-texto").val(texto);
+            $codigo.val(codigo).trigger("change");
+        };
+        buscarCliente({
+            titulo: def ? def.rotulo : undefined,
+            aoSelecionar: (r) => gravar(String(r.codigo), textoCliente(r)),
+            aoLimpar: () => gravar("", ""),
+            temValor: () => !!$codigo.val(),
         });
     });
     // Lista de campos em ordem: marcar, subir/descer e restaurar o padrão gravam no campo oculto do parâmetro

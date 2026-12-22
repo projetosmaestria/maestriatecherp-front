@@ -12,7 +12,7 @@
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-cadastro-de-imoveis', 'o cadastro de imóveis') ?>
                 <div class="btn-group">
-                    <button <?= bloqueio_permissao('445.05') ?> type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
+                    <button <?= bloqueio_permissao('445.05|704.05') ?> type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
                         <i class="fas fa-file-export mr-1"></i> Exportar
                     </button>
                     <div class="dropdown-menu dropdown-menu-right">
@@ -26,7 +26,7 @@
                         <a class="dropdown-item btn-relatorio" href="#" data-modelo="proprietarios"><i class="fas fa-user-tie text-primary mr-2"></i>Imóveis por proprietário</a>
                     </div>
                 </div>
-                <a <?= bloqueio_permissao('445.02') ?> href="<?= base_url('realty/properties/create') ?>" class="btn btn-primary">
+                <a <?= bloqueio_permissao('445.02|704.02') ?> href="<?= base_url('realty/properties/create') ?>" class="btn btn-primary">
                     <i class="fas fa-plus mr-1"></i> Novo imóvel
                 </a>
             </div>
@@ -34,7 +34,7 @@
     </div>
 </div>
 
-<div class="content tela" <?= bloqueio_permissao('445.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('445.03', 'data-aviso-situacao') ?>
+<div class="content tela" <?= bloqueio_permissao('445.03|704.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('445.03|704.03', 'data-aviso-situacao') ?>
     <?= bloqueio_permissao('454.01', 'data-aviso-reajustes') ?> <?= bloqueio_permissao('705.01', 'data-aviso-historico') ?>
     data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>">
     <div class="container-fluid">
@@ -106,7 +106,7 @@
         <div class="card tn-card-grid">
             <div class="card-body">
                 <div class="d-flex justify-content-end mb-2">
-                    <button type="button" class="btn btn-outline-danger btn-sm" <?= $pode_excluir ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao('445.04') ?>>
+                    <button type="button" class="btn btn-outline-danger btn-sm" <?= $pode_excluir ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao('445.04|704.04') ?>>
                         <i class="fas fa-trash-alt mr-1"></i> Remover selecionados
                     </button>
                 </div>
