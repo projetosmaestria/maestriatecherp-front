@@ -5,7 +5,7 @@
 <?php
 /*
  * Consulta CTE (TFRM_ConsultaCTE do desktop): filtros, lista dos CT-e emitidos e a prévia com as abas do desktop.
- * Montado por index.js; transmitir, consultar na SEFAZ, DACTE, cancelar e carta de correção pelo SysNF (empresa habilitada); e-mail no desktop.
+ * Montado por index.js; transmitir, consultar na SEFAZ, DACTE, cancelar e carta de correção pelo SysNF (empresa habilitada); e-mail e recuperação do XML para qualquer CT-e autorizado.
  */
 ?>
 
@@ -89,7 +89,7 @@
                 </form>
                 <p class="ajuda mb-0 mt-1">Os CT-e emitidos pelo SAX. Pendentes e transmitidos aguardando retorno sempre aparecem. Clique num CT-e para ver os dados, baixar o XML e,
                     se ainda não foi transmitido ou foi rejeitado, excluir. Se a empresa emite CT-e pelo SysNF (Empresas &gt; Parâmetros da empresa), dá para transmitir, consultar na SEFAZ,
-                    abrir o DACTE, enviar carta de correção e cancelar (só modal rodoviário). O envio por e-mail fica no SAX desktop.</p>
+                    abrir o DACTE, enviar carta de correção e cancelar (só modal rodoviário). O CT-e autorizado pode ser enviado por e-mail ao tomador.</p>
             </div>
             <div class="card-body pt-0">
                 <div id="grid-lista"></div>
