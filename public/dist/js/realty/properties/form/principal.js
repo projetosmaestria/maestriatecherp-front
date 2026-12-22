@@ -298,11 +298,12 @@ function desenharLocacao() {
     }
     // No Shopping o box pode ter uma locação ativa em cada empresa (ex.: condomínio e publicidade)
     $("#bloco_locacao").html(lista.map((l, i) => {
-        const vigencia = [dataBr(l.inicio), dataBr(l.fim)].filter(Boolean).join(" a ");
+        const vigencia = l.inicio && !l.fim ? `desde ${dataBr(l.inicio)}` : [dataBr(l.inicio), dataBr(l.fim)].filter(Boolean).join(" a ");
+        const numero = l.shopping ? `<a href="${window.base_url || ""}/realty/shopping_leases/view/${encodeURIComponent(l.codigo)}" class="grid-numero">${escapar(l.codigo)}</a>` : `<span class="grid-numero">${escapar(l.codigo)}</span>`;
         return `<div class="${i ? "border-top pt-2 mt-2" : ""}">
         <div class="grid-titulo">${escapar(l.locatario_nome || `Locatário ${l.locatario}`)}</div>
         ${l.locatario_fantasia ? `<div class="grid-subtitulo">${escapar(l.locatario_fantasia)}</div>` : ""}
-        <div class="mt-2">Contrato de locação <span class="grid-numero">${escapar(l.codigo)}</span>${vigencia ? ` · ${vigencia}` : ""}${l.valor ? ` · ${moeda(l.valor)}` : ""}</div>
+        <div class="mt-2">Contrato de locação ${numero}${vigencia ? ` · ${vigencia}` : ""}${l.valor ? ` · ${moeda(l.valor)}` : ""}</div>
         ${l.shopping && l.empresa_nome ? `<div class="grid-subtitulo">Empresa: ${escapar(l.empresa_nome)}</div>` : ""}</div>`;
     }).join("") + `${avisoOutras}
         <p class="ajuda mb-0 mt-2">${lista.length > 1 ? "Enquanto houver contrato ativo" : "Enquanto o contrato estiver ativo"}, o imóvel não pode ser inativado.</p>`);
