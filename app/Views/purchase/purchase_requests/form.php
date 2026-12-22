@@ -30,7 +30,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
     .item-solicitacao .form-group { margin-bottom: .5rem; }
     .item-solicitacao .is-solicitacao-aviso { font-size: .8rem; }
     .item-solicitacao .item-tipo { margin-bottom: .5rem; }
-    .item-solicitacao .item-data-urgente { border-color: #dc3545; color: #b02a37; font-weight: 600; }
+    body.tela-nova .item-solicitacao .form-control.item-data-urgente { border-color: #dc3545; color: #b02a37; font-weight: 600; }
     .item-solicitacao .anexos-servico { border-top: 1px dashed var(--tn-borda); padding-top: .5rem; margin-bottom: .5rem; }
 </style>
 

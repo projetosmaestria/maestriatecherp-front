@@ -277,6 +277,7 @@ function linhaSemCadastro(i, n) {
                         <div class="ajuda" id="item_previsao_${n}" aria-live="polite"></div>
                     </div>
                 </div>
+                ${campoUrgencia(i, n)}
                 <div class="col-12 col-md-6">
                     <div class="form-group">
                         <label for="item_grupo_${n}">Grupo</label>
@@ -303,7 +304,6 @@ function linhaSemCadastro(i, n) {
                         ${leitura ? "" : '<div class="ajuda">O fornecedor vê a descrição e a especificação no link da cotação.</div>'}
                     </div>
                 </div>
-                ${campoUrgencia(i, n)}
                 <div class="col-12">
                     <div class="form-group">
                         <label for="item_observacao_${n}" class="obrigatorio">Observação</label>
