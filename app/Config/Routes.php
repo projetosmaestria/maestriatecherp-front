@@ -597,6 +597,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('cte_consultation/xml/(:num)', 'Cte_consultation::xml/$1');
         $routes->get('cte_consultation/dacte/(:num)', 'Cte_consultation::dacte/$1');
         $routes->get('cte_consultation/carta/(:num)', 'Cte_consultation::carta/$1');
+        $routes->get('cte_consultation/divergencias', 'Cte_consultation::divergencias');
         $routes->get('cte_consultation/exportar/(:alpha)', 'Cte_consultation::exportar/$1');
         // Vendas > Utilitários > Agenda, Importação Planilha de Serviços e Importação de Produtos
         $routes->get('agenda', 'Agenda::index');
@@ -1353,6 +1354,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('cadastros/(:segment)/edit/(:num)', 'Cadastros::edit/$1/$2');
         $routes->get('cadastros/(:segment)/view/(:num)', 'Cadastros::view/$1/$2');
         $routes->get('cadastros/(:segment)/exportar/(:alpha)', 'Cadastros::exportar/$1/$2');
+        // Parâmetros gerais: atalho para os parâmetros da empresa, no assunto Pedagógico
+        $routes->get('parametros_gerais', 'Parametros::index');
         // Pautas de chamada: lançamento da chamada, relatórios e guia de reposição (App\Controllers\Pedagogia\Pautas)
         $routes->get('pautas/chamada/(:num)', 'Pautas::chamada/$1');
         $routes->get('pautas/relatorio/evasao', 'Pautas::relatorioEvasao');

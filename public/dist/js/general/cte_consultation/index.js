@@ -7,6 +7,7 @@ import { avisoPermissao, linkPermitido } from "../../helpers/permissao.js";
 import { escapar, moeda, dataBr, base } from "../../helpers/acoes_registro.js";
 import { criarEventos } from "./utils/eventos.js";
 import { criarDocumento } from "./utils/documento.js";
+import { criarLote } from "./utils/lote.js";
 
 /*
  * Consulta CTE (GET /consulta_cte), como o TFRM_ConsultaCTE do desktop: filtros (busca, empresa, período de saída,
@@ -15,6 +16,7 @@ import { criarDocumento } from "./utils/documento.js";
  * Com a empresa habilitada para CT-e no SysNF: transmitir, consultar na SEFAZ e carta de correção (033.20),
  * cancelar (033.03) e os PDF do DACTE e da carta (033.02). Cancelamento e carta: utils/eventos.js.
  * Enviar por e-mail e recuperar o XML autorizado (033.20): utils/documento.js.
+ * Transmitir, consultar e recuperar o XML dos CT-e marcados (471): utils/lote.js.
  */
 
 const CHAVE_FILTROS = "consulta_cte_filtros";
@@ -194,6 +196,19 @@ const titulosDaConsulta = (d) => [
 const eventos = criarEventos({ avisar: avisarSysnf, atualizar: atualizarTela });
 const documento = criarDocumento({ avisar: avisarSysnf, atualizar: atualizarTela });
 
+const marcados = () => tabela.column(0).checkboxes.selected().toArray();
+const mostrarMarcados = () => $("#qtd_lote").text(marcados().length ? ` (${marcados().length})` : "");
+const desmarcar = () => { tabela.column(0).checkboxes.deselectAll(); mostrarMarcados(); };
+const lote = criarLote({
+    marcados,
+    // Terminou: o resultado muda a situação dos CT-e, então a seleção é desfeita e a lista e a prévia são recarregadas
+    aoTerminar: (ids) => {
+        desmarcar();
+        tabela.ajax.reload(null, false);
+        if (previa && ids.map(String).includes(String(previa.atual()))) previa.abrir(previa.atual());
+    },
+});
+
 async function consultarSefaz(id) {
     if (avisoPermissao("transmitir")) { Swal.fire({ icon: "error", title: "Acesso Negado", html: avisoPermissao("transmitir") }); return; }
     const r = await api_requisicao("POST", `/consulta_cte/${id}/consultar_sefaz`, {});
@@ -235,21 +250,22 @@ function montarOpcoes(salvo) {
 
 function criarTabela() {
     $("#grid-lista").html(`<table id="datatable-cte" class="table grid-padrao">
-        <thead><tr><th>Código</th><th class="text-right">Número</th><th>Emissão</th><th>Tomador</th><th>Percurso</th><th>Situação</th><th class="text-right">Prestação</th></tr></thead><tbody></tbody></table>`);
+        <thead><tr><th></th><th class="text-right">Número</th><th>Emissão</th><th>Tomador</th><th>Percurso</th><th>Situação</th><th class="text-right">Prestação</th></tr></thead><tbody></tbody></table>`);
     let pedido = 0;
     tabela = $("#datatable-cte").DataTable({
         responsive: true, autoWidth: false, processing: true, serverSide: true, searching: false, pageLength: 50, order: [],
         lengthMenu: [[25, 50, 100, 300], [25, 50, 100, 300]], language: IDIOMA_DATATABLE,
         sDom: "rt<'d-flex flex-wrap justify-content-between align-items-center mt-2'<'d-flex align-items-center'li>p>",
         columnDefs: [
-            { targets: 0, visible: false, orderable: false },
+            { targets: 0, orderable: false, checkboxes: { selectRow: true }, responsivePriority: 3 },
             { targets: 1, className: "text-right text-nowrap", responsivePriority: 1 },
-            { targets: 2, className: "text-nowrap", responsivePriority: 4 },
+            { targets: 2, className: "text-nowrap", responsivePriority: 5 },
             { targets: 3, responsivePriority: 2 },
-            { targets: 4, orderable: false, responsivePriority: 6 },
-            { targets: 5, className: "text-nowrap", responsivePriority: 3 },
-            { targets: 6, className: "text-right text-nowrap", responsivePriority: 5 },
+            { targets: 4, orderable: false, responsivePriority: 7 },
+            { targets: 5, className: "text-nowrap", responsivePriority: 4 },
+            { targets: 6, className: "text-right text-nowrap", responsivePriority: 6 },
         ],
+        select: { style: "multi", selector: "td:first-child" },
         ajax: (data, callback) => {
             const o = data.order && data.order[0];
             const params = { ...lerFiltros(), offset: data.start, limit: data.length };
@@ -293,6 +309,7 @@ $(async function () {
         if ($("#filtro_de").val() && $("#filtro_ate").val() && $("#filtro_de").val() > $("#filtro_ate").val()) { toastr["warning"]("A data inicial é maior que a final."); return; }
         if (!situacoesMarcadas()) { toastr["warning"]("Marque ao menos uma situação."); return; }
         guardar();
+        desmarcar(); // o lote age só no que está na lista atual
         tabela.ajax.reload();
     };
     $("#filtros").on("change", ".filtro-recarrega", recarregar);
@@ -305,6 +322,9 @@ $(async function () {
         $("#filtro_cancelamento").val("todas"); $(".situacao-cte").prop("checked", true);
         recarregar();
     });
+    $("#grid-lista").on("change click", "input[type=checkbox], td:first-child, th:first-child", () => setTimeout(mostrarMarcados, 0));
+    tabela.on("draw", mostrarMarcados);
+    $(".btn-lote").on("click", function (e) { e.preventDefault(); lote.abrir(this.dataset.operacao); });
     $(document).on("click", ".btn-excluir-cte", function () { excluir(this.dataset.id, this.dataset.numero); });
     $(document).on("click", ".btn-transmitir-cte", function () { transmitir(this.dataset.id, this.dataset.numero); });
     $(document).on("click", ".btn-cancelar-cte", function () { eventos.cancelar(this.dataset.id); });
