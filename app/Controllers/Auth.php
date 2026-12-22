@@ -47,6 +47,8 @@ class Auth extends BaseController
     /** Sessão da escolha da empresa no login pela conta Xkey: ['etapa' => 'empresa', chave, empresas, usuario, expira] */
     private const XKEY_SESSAO = 'login_xkey';
     private const XKEY_SEGUNDOS = 600;
+    /** Chave da senha cifrada durante a escolha da empresa (a troca pelo cabeçalho refaz o login: Empresa_troca_helper.php) */
+    private const XKEY_COOKIE = 'saxweb_xkey';
 
     private function xkeyAtual(): ?array
     {
@@ -121,6 +123,8 @@ class Auth extends BaseController
                 'chave' => (string) ($body->chave ?? ''),
                 'empresas' => $lista,
                 'usuario' => (string) ($body->usuario->nome ?? '') ?: $email,
+                'email' => $email,
+                'senha' => senha_cifrar($senha, self::XKEY_COOKIE, self::XKEY_SEGUNDOS),
                 'expira' => time() + self::XKEY_SEGUNDOS,
                 'mobile' => $this->request->getPost('mobile'),
             ]);
@@ -147,7 +151,13 @@ class Auth extends BaseController
             session()->setFlashdata('error', $erro ?: ($body->mensagem ?? $body->message ?? 'Não foi possível entrar nesta empresa.'));
             return redirect()->to(base_url('auth'));
         }
-        return $this->entrarPelaXkey($body, $estado['mobile'] ?? null);
+        $senha = senha_decifrar((string) ($estado['senha'] ?? ''), self::XKEY_COOKIE);
+        $resposta = $this->entrarPelaXkey($body, $estado['mobile'] ?? null);
+        if (session()->get('logged_in')) {
+            senha_esquecer(self::XKEY_COOKIE);
+            troca_empresa_guardar('xkey', (string) ($estado['email'] ?? ''), (string) $senha, $estado['empresas']);
+        }
+        return $resposta;
     }
 
     /** Com o login aceito pela API central: guarda a empresa do login e monta a sessão como o login de sempre */
@@ -266,6 +276,7 @@ class Auth extends BaseController
         $resposta = $this->autenticar((string) $estado['usuario'], $senha, 'admin', $estado['mobile'] ?? null);
         if (session()->get('logged_in')) {
             $this->limparRestrito();
+            troca_empresa_guardar('restrito', (string) $estado['usuario'], $senha, $estado['empresas']);
         } else {
             // Não entrou (ex.: servidor da empresa fora do ar): continua na escolha, sem guardar a empresa
             esquecer_empresa();
@@ -649,42 +660,18 @@ class Auth extends BaseController
     private function limparRestrito(): void
     {
         session()->remove(self::RESTRITO_SESSAO);
-        if (isset($_COOKIE[self::RESTRITO_COOKIE])) {
-            setcookie(self::RESTRITO_COOKIE, '', empresa_opcoes_cookie(time() - 3600));
-            unset($_COOKIE[self::RESTRITO_COOKIE]);
-        }
+        senha_esquecer(self::RESTRITO_COOKIE);
     }
 
     /** AES-256-GCM: o texto cifrado fica na sessão e a chave num cookie do navegador, só pelo tempo da escolha */
     private function cifrarSenha(string $senha): ?string
     {
-        try {
-            $chave = random_bytes(32);
-            $iv = random_bytes(12);
-            $tag = '';
-            $cifrado = openssl_encrypt($senha, 'aes-256-gcm', $chave, OPENSSL_RAW_DATA, $iv, $tag);
-        } catch (\Throwable $e) {
-            log_message('error', 'Acesso restrito: falha ao cifrar a senha: ' . $e->getMessage());
-            return null;
-        }
-        if ($cifrado === false) {
-            return null;
-        }
-        $valor = base64_encode($chave);
-        setcookie(self::RESTRITO_COOKIE, $valor, empresa_opcoes_cookie(time() + self::RESTRITO_SEGUNDOS));
-        $_COOKIE[self::RESTRITO_COOKIE] = $valor;
-        return base64_encode($iv . $tag . $cifrado);
+        return senha_cifrar($senha, self::RESTRITO_COOKIE, self::RESTRITO_SEGUNDOS);
     }
 
     private function decifrarSenha(string $guardada): ?string
     {
-        $chave = base64_decode((string) ($_COOKIE[self::RESTRITO_COOKIE] ?? ''), true);
-        $dados = base64_decode($guardada, true);
-        if ($chave === false || strlen($chave) !== 32 || $dados === false || strlen($dados) <= 28) {
-            return null;
-        }
-        $senha = openssl_decrypt(substr($dados, 28), 'aes-256-gcm', $chave, OPENSSL_RAW_DATA, substr($dados, 0, 12), substr($dados, 12, 16));
-        return $senha === false ? null : $senha;
+        return senha_decifrar($guardada, self::RESTRITO_COOKIE);
     }
 
     /* POST auth/empresa: primeiro passo do login com várias empresas — confere o CNPJ na API */
@@ -815,8 +802,140 @@ class Auth extends BaseController
             return redirect()->to(base_url('auth'))->with('validation', $this->validator);
         }
 
-        return $this->autenticar(trim((string) $this->request->getPost('login')), (string) $this->request->getPost('password'),
-            (string) $this->request->getPost('modo'), $this->request->getPost('mobile'));
+        $login = trim((string) $this->request->getPost('login'));
+        $senha = (string) $this->request->getPost('password');
+        $modo = (string) $this->request->getPost('modo');
+        $resposta = $this->autenticar($login, $senha, $modo, $this->request->getPost('mobile'));
+        // Acesso restrito com o CNPJ informado: a lista de empresas é consultada quando o seletor do cabeçalho abrir
+        if ($modo === 'admin' && multi_empresa() && !empty(session()->get('user_data')['restrito'])) {
+            troca_empresa_guardar('restrito', $login, $senha, null);
+        }
+        return $resposta;
+    }
+
+    /* ---------- Troca de empresa pelo cabeçalho, sem voltar ao login (Empresa_troca_helper.php) ---------- */
+
+    /** O que é da empresa na sessão: sai antes de entrar em outra e volta se a entrada não der certo */
+    private const SESSAO_DA_EMPRESA = ['logged_in', 'user_data', 'token', 'empresa', 'modulo', 'mobile', 'tamanho_fonte',
+        'empresa_livraria', 'empresa_shopping', 'modulos_licenciados', TROCA_SESSAO];
+
+    /* GET auth/empresas: as empresas do seletor do cabeçalho */
+    public function empresas()
+    {
+        if (!troca_empresa_pode()) {
+            return $this->recusarTroca(403, 'A troca de empresa não está disponível neste acesso. Saia e entre de novo.');
+        }
+        $troca = session()->get(TROCA_SESSAO);
+        if ($troca['empresas'] === null) {
+            $senha = senha_decifrar((string) $troca['senha'], TROCA_COOKIE);
+            [$lista, $erro] = $senha === null ? [null, 'Saia e entre de novo para trocar de empresa.'] : empresa_listar_restrito($troca['usuario'], $senha);
+            if ($erro) {
+                return $this->recusarTroca(503, $erro);
+            }
+            $troca['empresas'] = troca_empresa_lista($lista);
+            session()->set(TROCA_SESSAO, $troca);
+        }
+        return $this->response->setJSON(['ok' => true, 'empresas' => $troca['empresas']]);
+    }
+
+    /*
+     * POST auth/mudar_empresa { cnpj }: entra na empresa escolhida refazendo o login, com as conferências de sempre (na
+     * API dela, quando tem servidor próprio). Se não der certo, continua na empresa em que estava.
+     */
+    public function mudarEmpresa()
+    {
+        if (!troca_empresa_pode()) {
+            return $this->recusarTroca(403, 'A troca de empresa não está disponível neste acesso. Saia e entre de novo.');
+        }
+        $troca = session()->get(TROCA_SESSAO);
+        $cnpj = empresa_normalizar_cnpj((string) (($this->request->getJSON(true) ?: [])['cnpj'] ?? ''));
+        if (!in_array($cnpj, array_column((array) $troca['empresas'], 'cnpj'), true)) {
+            return $this->recusarTroca(422, 'Escolha uma das empresas da lista.');
+        }
+        $senha = senha_decifrar((string) $troca['senha'], TROCA_COOKIE);
+        if ($senha === null) {
+            return $this->recusarTroca(403, 'Por segurança, saia e entre de novo para trocar de empresa.');
+        }
+
+        // A conta Xkey confere antes de mexer na sessão: a lista pode ter mudado depois do login
+        $entrada = null;
+        if ($troca['tipo'] === 'xkey') {
+            [$entrada, $troca['empresas'], $erro] = $this->entradaPelaXkey($troca, $senha, $cnpj);
+            if ($erro) {
+                return $this->recusarTroca(409, $erro);
+            }
+        }
+        [$dados, $erro] = $this->consultarEmpresa($cnpj);
+        if ($erro) {
+            return $this->recusarTroca(409, $erro);
+        }
+
+        $antes = array_intersect_key(session()->get() ?? [], array_flip(self::SESSAO_DA_EMPRESA));
+        $empresaAntes = empresa_salva();
+        $chaveAntes = (string) $_COOKIE[TROCA_COOKIE];
+        $mobile = session()->get('mobile');
+        session()->remove(array_merge(self::SESSAO_DA_EMPRESA, ['retomada', 'retomada_destino']));
+        $this->salvarEmpresa($dados);
+        $this->dadosEmpresa = $dados;
+        $this->curl = \Config\Services::curlrequest(curl_opts(), null, null, false);
+        $resposta = $troca['tipo'] === 'xkey'
+            ? $this->autenticar((string) ($entrada->xkey->email ?? $troca['usuario']), '', 'xkey', $mobile, $entrada)
+            : $this->autenticar($troca['usuario'], $senha, 'admin', $mobile);
+
+        if (session()->get('logged_in')) {
+            troca_empresa_guardar($troca['tipo'], $troca['usuario'], $senha, $troca['empresas']);
+            return $this->response->setJSON(['ok' => true, 'destino' => $resposta->getHeaderLine('Location') ?: base_url('modulos')]);
+        }
+
+        $erro = trim(strip_tags((string) session()->getFlashdata('error')));
+        session()->remove(array_merge(self::SESSAO_DA_EMPRESA, ['error', 'aviso_troca', 'troca_senha', '_ci_old_input']));
+        session()->set($antes);
+        if ($empresaAntes) {
+            salvar_empresa($empresaAntes['cnpj'], $empresaAntes['nome'], $empresaAntes['api'], $empresaAntes['token']);
+        }
+        $_COOKIE[TROCA_COOKIE] = $chaveAntes;
+        setcookie(TROCA_COOKIE, $chaveAntes, empresa_opcoes_cookie(0));
+        return $this->recusarTroca(409, $erro ?: 'Não foi possível entrar nesta empresa.');
+    }
+
+    /**
+     * Login da conta Xkey na empresa escolhida: [corpo do login, empresas do usuário agora, erro]. A API confere de novo
+     * o usuário, as unidades e o colaborador vinculado.
+     */
+    private function entradaPelaXkey(array $troca, string $senha, string $cnpj): array
+    {
+        $semAcesso = 'Você não tem mais acesso a esta empresa. Saia e entre de novo para atualizar a lista.';
+        [$corpo, $erro] = empresa_login_xkey('auth/xkey', ['email' => $troca['usuario'], 'senha' => $senha]);
+        if ($erro) {
+            return [null, $troca['empresas'], $erro];
+        }
+        if (!empty($corpo->auth)) {
+            // Restou só uma empresa: a API já entra nela
+            $unica = empresa_normalizar_cnpj((string) ($corpo->empresa->cnpj ?? ''));
+            return $unica === $cnpj ? [$corpo, [], null] : [null, $troca['empresas'], $semAcesso];
+        }
+        $empresas = [];
+        foreach (($corpo->empresas ?? []) as $item) {
+            $deste = empresa_normalizar_cnpj((string) ($item->cnpj ?? ''));
+            $empresas[] = ['cnpj' => $deste, 'nome' => trim((string) ($item->nome ?? '')) ?: empresa_formatar_cnpj($deste)];
+        }
+        if (empty($corpo->escolher) || !in_array($cnpj, array_column($empresas, 'cnpj'), true)) {
+            return [null, $troca['empresas'], $semAcesso];
+        }
+        [$entrada, $erro] = empresa_login_xkey('auth/xkey/empresa', ['chave' => (string) ($corpo->chave ?? ''), 'cnpj' => $cnpj]);
+        if ($erro || empty($entrada->auth)) {
+            return [null, $troca['empresas'], $erro ?: ($entrada->mensagem ?? $entrada->message ?? 'Não foi possível entrar nesta empresa.')];
+        }
+        return [$entrada, $empresas, null];
+    }
+
+    private function recusarTroca(int $status, string $mensagem)
+    {
+        // Senha da Xkey trocada depois do login: a guardada não vale mais
+        if (stripos($mensagem, 'senha inválid') !== false) {
+            $mensagem = 'A sua senha da Xkey mudou depois que você entrou. Saia e entre de novo para trocar de empresa.';
+        }
+        return $this->response->setStatusCode($status)->setJSON(['ok' => false, 'mensagem' => $mensagem]);
     }
 
     /**
@@ -908,6 +1027,8 @@ class Auth extends BaseController
                 ]
             ];
 
+            // Login novo: a troca de empresa pelo cabeçalho recomeça (quem pode trocar a guarda de novo, depois daqui)
+            troca_empresa_esquecer();
             session()->set($session_user);
             session()->set('token', $body->token);
             // A tela de módulos entra com animação quando vem do login (navegador sem a transição entre páginas)
@@ -926,6 +1047,8 @@ class Auth extends BaseController
                     'api_cnpj' => $salva['api'] !== '' && !empty($body->empresa->cnpj),
                     // Conferência periódica do servidor da empresa (empresa_conferir_sessao no AuthFilter)
                     'conferida_em' => time(),
+                    // Momento do login nesta empresa: as abas abertas em outra sabem que ficaram para trás (empresa_troca.js)
+                    'entrou_em' => (int) (microtime(true) * 1000),
                 ]);
             }
             session()->set('mobile', $mobile);
@@ -1222,6 +1345,7 @@ class Auth extends BaseController
     public function logout()
     {
         session()->remove(['retomada', 'retomada_destino', 'atividade_em']);
+        troca_empresa_esquecer();
         if (session()->has('logged_in')) {
             // O CNPJ guardado no navegador continua para o próximo login, que volta a começar pela conta Xkey
             $array_items = ['logged_in', 'user_data', 'empresa', 'token', 'modulo', 'tamanho_fonte'];

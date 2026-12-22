@@ -81,7 +81,7 @@ class Filters extends BaseFilters
             // agendar/*: link de agendamento do colaborador, sem login (App\Controllers\AgendaPublica)
             // orcamento/*: orçamento online do cliente, sem login (App\Controllers\OrcamentoCliente)
             'auth'   => ['except' => ['auth', 'auth/check', 'auth/empresa', 'auth/trocar_empresa', 'auth/trocar_senha', 'auth/retomada', 'auth/atividade', 'auth/inatividade', 'auth/restrito', 'auth/restrito/*', 'auth/xkey', 'auth/xkey/*', 'auth/usuario_senha', 'auth/conta_xkey', 'cotacao', 'cotacao/*', 'portal', 'portal/*', 'agendar', 'agendar/*', 'orcamento', 'orcamento/*']],
-            'modulo' => ['except' => ['modulos', 'modulos/*', 'notificacoes', 'notificacoes/*', 'auth', 'auth/check', 'auth/logout', 'auth/acessar_como', 'auth/empresa', 'auth/trocar_empresa', 'auth/trocar_senha', 'auth/retomada', 'auth/atividade', 'auth/inatividade', 'auth/restrito', 'auth/restrito/*', 'auth/xkey', 'auth/xkey/*', 'auth/usuario_senha', 'auth/conta_xkey', 'cotacao', 'cotacao/*', 'portal', 'portal/*', 'agendar', 'agendar/*', 'orcamento', 'orcamento/*']],
+            'modulo' => ['except' => ['modulos', 'modulos/*', 'notificacoes', 'notificacoes/*', 'auth', 'auth/check', 'auth/logout', 'auth/acessar_como', 'auth/empresa', 'auth/trocar_empresa', 'auth/empresas', 'auth/mudar_empresa', 'auth/trocar_senha', 'auth/retomada', 'auth/atividade', 'auth/inatividade', 'auth/restrito', 'auth/restrito/*', 'auth/xkey', 'auth/xkey/*', 'auth/usuario_senha', 'auth/conta_xkey', 'cotacao', 'cotacao/*', 'portal', 'portal/*', 'agendar', 'agendar/*', 'orcamento', 'orcamento/*']],
             // 'honeypot',
             // 'csrf',
             // 'invalidchars',
