@@ -1213,6 +1213,14 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; 032 - Entradas',
                 'funcoes' => ['01' => ['lançar notas de entrada e incluir ou remover as fotos delas', 'Acessar']],
             ],
+            // Cadastro de CT-e pela Consulta CT-e (o desktop não confere permissão; visualizar é a 033.01)
+            '1065' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; 1065 - Cadastro de CT-e',
+                'funcoes' => [
+                    '01' => ['incluir CT-e', 'Incluir'],
+                    '02' => ['alterar CT-e', 'Alterar'],
+                ],
+            ],
             // Gerenciador de faturamentos (listagem e visualização das notas)
             '033' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; 033 - Gerenciador de faturamentos',

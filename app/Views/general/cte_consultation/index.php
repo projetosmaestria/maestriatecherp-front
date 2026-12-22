@@ -54,12 +54,13 @@
                         <a class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Lista em PDF</a>
                     </div>
                 </div>
+                <a <?= bloqueio_permissao('1065.01') ?> href="<?= base_url('general/cte_consultation/create') ?>" class="btn btn-primary"><i class="fas fa-plus mr-1"></i> Novo CT-e</a>
             </div>
         </div>
     </div>
 </div>
 
-<div class="content tela" <?= bloqueio_permissao(['033.04', '033.09'], 'data-aviso-excluir') ?> <?= bloqueio_permissao('033.20', 'data-aviso-transmitir') ?> <?= bloqueio_permissao('033.02', 'data-aviso-dacte') ?> <?= bloqueio_permissao('033.03', 'data-aviso-cancelar') ?>
+<div class="content tela" <?= bloqueio_permissao(['033.04', '033.09'], 'data-aviso-excluir') ?> <?= bloqueio_permissao('033.20', 'data-aviso-transmitir') ?> <?= bloqueio_permissao('033.02', 'data-aviso-dacte') ?> <?= bloqueio_permissao('033.03', 'data-aviso-cancelar') ?> <?= bloqueio_permissao('1065.02', 'data-aviso-alterar') ?>
     <?= bloqueio_permissao(['471.01', '033.20'], 'data-aviso-lote') ?> <?= bloqueio_permissao(['471.01', '471.02', '033.20'], 'data-aviso-lote-transmitir') ?> <?= bloqueio_permissao(['471.01', '471.03'], 'data-aviso-lote-divergencias') ?>>
     <div class="container-fluid">
         <div class="card">
