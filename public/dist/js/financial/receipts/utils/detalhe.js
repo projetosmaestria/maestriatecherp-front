@@ -29,7 +29,7 @@ export function desenharResumo(t) {
     const c = t.cliente || {};
     definirCobrancaRegistrada(t.cobranca_registrada);
     lembrar({ cartorio: (t.cobranca || {}).cartorio, protesto: (t.cobranca || {}).protesto, caucao: (t.cobranca || {}).caucao, perdido: (t.cobranca || {}).perdido, boleto_banco: t.boleto_banco, codigo: t.codigo, documento: t.documento, valor: t.valor, acrescimo: t.acrescimo, valor_pago: t.valor_pago, data_pagamento: t.data_pagamento, vencimento: t.vencimento,
-        situacao: t.situacao, linha_digitavel: t.linha_digitavel, cad_nf: t.nota ? t.nota.codigo : null, cliente: { codigo: c.codigo, nome: c.nome, apelido: c.apelido, celular: c.celular, telefone: c.telefone } });
+        situacao: t.situacao, filial: t.filial, linha_digitavel: t.linha_digitavel, cad_nf: t.nota ? t.nota.codigo : null, cliente: { codigo: c.codigo, nome: c.nome, apelido: c.apelido, celular: c.celular, telefone: c.telefone } });
     // Nome em destaque conforme o parâmetro do sistema EXIBIR_NOME_CLI_FOR (R = razão social, F = fantasia)
     const [principal, outro] = t.nome_exibido === "F" ? [c.apelido, c.nome] : [c.nome, c.apelido];
     const nome = textoValido(principal) || textoValido(outro) || `Cliente ${c.codigo}`;
@@ -95,7 +95,7 @@ export function desenharResumo(t) {
         rotuloAbrir: "Abrir título",
         editar: linkPermitido(`${base()}/financial/receipts/edit/${encodeURIComponent(t.codigo)}`, "alterar"),
         menu: itensMenu({ cartorio: cobranca.cartorio, protesto: cobranca.protesto, caucao: cobranca.caucao, perdido: cobranca.perdido, boleto_banco: t.boleto_banco, codigo: t.codigo, documento: t.documento, valor: t.valor, acrescimo: t.acrescimo, valor_pago: t.valor_pago, data_pagamento: t.data_pagamento,
-            vencimento: t.vencimento, situacao: t.situacao, linha_digitavel: t.linha_digitavel, cad_nf: t.nota ? t.nota.codigo : null,
+            vencimento: t.vencimento, situacao: t.situacao, linha_digitavel: t.linha_digitavel, cad_nf: t.nota ? t.nota.codigo : null, filial: t.filial,
             cliente: { codigo: c.codigo, nome: c.nome, apelido: c.apelido, celular: c.celular, telefone: c.telefone } }),
     });
     return { titulo, subtitulo, corpo, rodape };

@@ -17,7 +17,7 @@ import { previaPdf, baixarArquivoModelo, lerArquivoModelo, CHAVE_ARQUIVO } from 
 const TELA = "modelos_documentos";
 const CHAVE_FILTROS = "modelos_documentos_filtros";
 const CHAVE_AVANCADO = "modelos_documentos_filtro_avancado";
-const TIPOS = { orcamento_venda: "orçamentos", pedido_venda: "pedidos", contrato_venda: "contratos", ordem_servico: "ordens de serviço", devolucao_venda: "devoluções", termo_livro_fiscal: "termos do livro fiscal" };
+const TIPOS = { orcamento_venda: "orçamentos", pedido_venda: "pedidos", contrato_venda: "contratos", ordem_servico: "ordens de serviço", devolucao_venda: "devoluções", termo_livro_fiscal: "termos do livro fiscal", recibo_recebimento: "recibos de recebimento" };
 const SITUACOES = { A: "ativos", I: "inativos" };
 let filtroAvancado = null;
 const base = () => window.base_url || "";

@@ -2168,6 +2168,7 @@ if (!function_exists('permissoes_grupos')) {
                     '16' => ['enviar ou retirar títulos de cartório e protesto', 'Em Cartório'],
                     '18' => ['enviar ou retirar títulos de caução', 'Em Caução'],
                     '19' => ['ver os detalhes do faturamento de origem', 'Detalhes do Faturamento'],
+                    '20' => ['imprimir ou enviar boletos e imprimir duplicatas', '(Re)Imprimir documento de cobrança'],
                     '26' => ['usar os anexos dos títulos a receber', 'Anexos'],
                     '23' => ['excluir históricos de cobrança', 'Excluir Histórico de Cobrança'],
                     '33' => ['ver o rateio de títulos', 'Ratear'],
