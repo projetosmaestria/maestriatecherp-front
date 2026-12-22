@@ -58,6 +58,8 @@ let camposOriginais = [];
 // Aba Regras das telas: parâmetros por empresa do desktop (catálogo em GET /parametros_sistema/empresa/:filial)
 const regras = criarEditorParametros({ container: "#regras_assuntos", nivel: "empresa", busca: "#busca_regra", vazio: "#regras_busca_vazia" });
 
+const ASSUNTOS_ATALHO = { pedagogico: "Pedagógico" };
+
 async function carregarRegras(id) {
     const r = await api_requisicao("GET", `/parametros_sistema/empresa/${id}`);
     if (!r.ok || !r.dados) {
@@ -65,10 +67,14 @@ async function carregarRegras(id) {
         return;
     }
     regras.carregar(r.dados.assuntos, r.dados.valores);
+    // Atalho de um módulo (?assunto=pedagogico): a busca já vem no assunto; apagar o texto mostra todos
+    const assunto = ASSUNTOS_ATALHO[new URLSearchParams(location.search).get("assunto")];
+    if (assunto) $("#busca_regra").val(assunto).trigger("input");
     const login = r.dados.filial_login;
     $("#regras_empresa_login").html(String(login) === String(r.dados.filial)
         ? '<i class="fas fa-check-circle text-success mr-1"></i>É a empresa que vale para o Maestria ERP neste login.'
         : login ? `No Maestria ERP, neste login, valem os parâmetros da empresa ${login}.` : "");
+    if (assunto) $("#regras_empresa_login").append(` <a href="${window.base_url}/param/companies">Ver outra empresa</a>`);
 }
 
 /** Grava as regras alteradas; sem a permissão mostra o aviso padrão. Devolve false se não gravou, ou o que gravou. */
