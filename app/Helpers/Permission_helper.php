@@ -444,6 +444,22 @@ if (!function_exists('permissoes_grupos')) {
                 '01' => ['gerar e consultar o SPED Fiscal', 'Acessar'],
                 '03' => ['marcar o SPED Fiscal como transmitido', '"Marcar como transmitida"'],
             ]],
+            // Contábil e Escrita > SPED > CIAP: 398 para os bens e 399 para as parcelas e a baixa
+            '398' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 398 - CIAP', 'objeto' => 'o CIAP', 'funcoes' => [
+                '01' => ['consultar o CIAP', 'Consultar'],
+                '02' => ['incluir bens no CIAP', 'Nova'],
+                '03' => ['alterar bens do CIAP', 'Alterar'],
+                '04' => ['excluir bens do CIAP', 'Excluir'],
+                '05' => ['exportar o CIAP', 'Relatórios'],
+            ]],
+            '399' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 399 - CIAP movimentacao', 'objeto' => 'as parcelas do CIAP', 'funcoes' => [
+                '01' => ['consultar as parcelas do CIAP', 'Consultar'],
+                '02' => ['incluir movimentos do CIAP', 'Nova'],
+                '03' => ['alterar as parcelas do CIAP', 'Alterar'],
+                '04' => ['excluir movimentos do CIAP', 'Excluir'],
+                '05' => ['gerar as parcelas do CIAP', 'Gerar parcelas de um produto'],
+                '06' => ['gerar as parcelas de vários bens do CIAP', 'Gerar parcelas de TODOS os produtos'],
+            ]],
             // Contábil e Escrita > SPED > Créditos de ICMS, ICMS ST e IPI e Indicador de benefício (o desktop não tem permissão própria para o indicador)
             '692' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 692 - Creditos ICMS/ICMSST/IPI', 'objeto' => 'as regras de crédito e o indicador de benefício do SPED Fiscal', 'funcoes' => [
                 '01' => ['consultar as regras de crédito e o indicador de benefício do SPED Fiscal', 'Consultar'],
@@ -463,6 +479,17 @@ if (!function_exists('permissoes_grupos')) {
             '403' => ['caminho' => 'Aba Editora &gt; Cadastro &gt; 403 - Periódico', 'objeto' => 'periódicos'],
             '404' => ['caminho' => 'Aba Editora &gt; Cadastro &gt; 404 - Mídias', 'objeto' => 'mídias'],
             '423' => ['caminho' => 'Aba Editora &gt; Cadastro &gt; 423 - Especialidades', 'objeto' => 'especialidades'],
+            // Editora > Direitos autorais
+            '475' => [
+                'caminho' => 'Aba Editora &gt; Direitos Autorais &gt; 475 - Apuração',
+                'objeto' => 'apurações de direitos autorais',
+                'funcoes' => ['03' => ['refazer apurações de direitos autorais', 'Alterar']],
+            ],
+            '476' => [
+                'caminho' => 'Aba Editora &gt; Direitos Autorais &gt; 476 - Comissão',
+                'objeto' => 'comissões de direitos autorais',
+                'funcoes' => ['04' => ['excluir ou estornar comissões de direitos autorais', 'Excluir'], '06' => ['finalizar as comissões e gerar os pagamentos', 'Finalizar']],
+            ],
             // Imobiliária > Cadastros > Tipos de administração (no desktop: 444 - Tipo de Loja/Box)
             '444' => ['caminho' => 'Aba Imobiliária &gt; Cadastros &gt; 444 - Tipo de Loja/Box', 'objeto' => 'tipos de administração'],
             // Imobiliária > Cadastros > Imóveis (no desktop: 445 - Box/Imóvel) e as consultas do menu Mais ações
@@ -537,11 +564,11 @@ if (!function_exists('permissoes_grupos')) {
                 'objeto' => 'o histórico de locações',
                 'funcoes' => ['01' => ['consultar o histórico de locações e registrar, alterar e excluir observações', 'Acessar']],
             ],
-            // Imobiliária > Parâmetros gerais (no desktop: Parâmetros Gerais > 460 - Parâmetros): consultar e gravar
+            // Imobiliária e Editora > Parâmetros gerais (no desktop, o mesmo item 460 nas duas abas): consultar e gravar
             '460' => [
-                'caminho' => 'Aba Imobiliária &gt; Parâmetros Gerais &gt; 460 - Parâmetros',
-                'objeto' => 'os parâmetros gerais da imobiliária',
-                'funcoes' => ['01' => ['consultar e alterar os parâmetros gerais da imobiliária', 'Acessar']],
+                'caminho' => 'Aba Imobiliária ou Editora &gt; Parâmetros Gerais &gt; 460 - Parâmetros',
+                'objeto' => 'os parâmetros gerais da imobiliária e da Editora',
+                'funcoes' => ['01' => ['consultar e alterar os parâmetros gerais', 'Acessar']],
             ],
             // Imobiliária > Imposto de renda > Informe de rendimentos (no desktop: Imposto de Renda > 462 - Informe de Rendimentos)
             '462' => [
@@ -1536,7 +1563,7 @@ if (!function_exists('permissoes_grupos')) {
                     '25' => ['excluir observações de orçamentos e ordens de serviço', 'Excluir observações'],
                     '19' => ['marcar orçamentos e ordens de serviço como pronta-entrega', 'Pronta-entrega'],
                     '43' => ['destacar orçamentos e ordens de serviço', 'Destacar'],
-                    '64' => ['exportar orçamentos para planilha (XLSX e CSV)', 'Exportação Excel'],
+                    '64' => ['exportar orçamentos e contratos para planilha (XLSX e CSV)', 'Exportação Excel'],
                     '70' => ['atualizar os custos e valores de orçamentos e ordens de serviço', 'Atualizar Custos e Valores do Orçamento'],
                     '77' => ['incluir ou remover anexos de orçamentos, ordens de serviço e contratos em aberto', 'Altera Anexo em Contratos em Aberto'],
                     '42' => ['ver custos e margens no relatório de orçamentos', 'Visualizar Custos e Margens no Relatório'],
@@ -1561,6 +1588,8 @@ if (!function_exists('permissoes_grupos')) {
                     '84' => ['reajustar contratos', 'Reajustar contratos'],
                     '85' => ['renovar contratos', 'Renovar contratos'],
                     '86' => ['enviar contratos, orçamentos e pedidos para assinatura eletrônica', 'Enviar contrato para assinatura eletrônica'],
+                    '49' => ['imprimir o contrato com um modelo de documento', 'Visualizar HTML'],
+                    '63' => ['inserir ou trocar as edições da assinatura', 'Trocar Edições'],
                     // Janela de produtos e laudo técnico (menu "Mais ações" das listagens)
                     '17' => ['consultar os produtos de orçamentos e ordens de serviço', 'Produtos do Contrato/Orçamento/O.S.'],
                     '44' => ['ver o laudo técnico de ordens de serviço', 'Ver Laudo Técnico'],
@@ -2170,6 +2199,9 @@ if (!function_exists('permissoes_grupos')) {
                     '19' => ['ver os detalhes do faturamento de origem', 'Detalhes do Faturamento'],
                     '26' => ['usar os anexos dos títulos a receber', 'Anexos'],
                     '23' => ['excluir históricos de cobrança', 'Excluir Histórico de Cobrança'],
+                    '29' => ['simular a atualização de títulos pelo índice financeiro', 'Simular atualização com índice financeiro'],
+                    '30' => ['ver a atualização de títulos pelo índice financeiro', 'Atualização do índice financeiro'],
+                    '32' => ['fazer a atualização monetária de títulos a receber', 'Alterar Índice de Moeda/Valor Convertido'],
                     '33' => ['ver o rateio de títulos', 'Ratear'],
                     '34' => ['baixar o boleto no banco (o título continua em aberto)', 'Baixar Boleto Manualmente no Sistema do Banco (API)'],
                     '38' => ['alterar o vínculo de títulos com o ProJuris', 'Alterar Projuris'],
@@ -2220,7 +2252,7 @@ if (!function_exists('permissoes_grupos')) {
                     '05' => ['alterar o tipo de pagamento de títulos a pagar gerados por faturamento', 'Alterar Tipo de Pagamento'],
                     '06' => ['alterar o histórico de títulos a pagar gerados por faturamento', 'Alterar Histórico'],
                     '07' => ['ver os títulos a pagar gerados por faturamento', 'Visualizar'],
-                    '08' => ['alterar o índice de moeda e o valor convertido de títulos a pagar gerados por faturamento', 'Alterar Índice de Moeda/Valor Convertido'],
+                    '08' => ['fazer a atualização monetária de títulos a pagar', 'Alterar Índice de Moeda/Valor Convertido'],
                     '09' => ['excluir somente o pagamento de títulos gerados por faturamento', 'Excluir somente o pagamento'],
                 ],
             ],
