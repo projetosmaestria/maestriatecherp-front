@@ -7,7 +7,8 @@ import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
 import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
 import { carregarResumo, desenharResumo } from "./utils/detalhe.js";
-import { ligarAcoesReceber } from "./utils/acoes.js";
+import { ligarAcoesReceber, lembrado } from "./utils/acoes.js";
+import { ligarCobrancaLote, atualizarBotaoCobranca } from "./utils/cobranca.js";
 import { abrirBaixa } from "../baixa/baixa_titulos.js";
 import { ligarAlteracao } from "../../helpers/alteracao_dinamica.js";
 import { ligarSituacoesLote, atualizarBotaoSituacoes } from "../titulos_situacoes.js";
@@ -114,6 +115,7 @@ function atualizarSelecao() {
     $("#btnAbrirRemover").prop("disabled", qtd === 0).html(`<i class="fas fa-trash-alt mr-1"></i> Remover${qtd ? ` (${qtd})` : " selecionados"}`);
     $("#btnBaixarSelecionados").prop("disabled", qtd === 0).html(`<i class="fas fa-hand-holding-usd mr-1"></i> Baixar${qtd ? ` (${qtd})` : " selecionados"}`);
     atualizarBotaoSituacoes(qtd);
+    atualizarBotaoCobranca(qtd);
     $("#btnAlterarSelecionados").html(`<i class="fas fa-random mr-1"></i> Alterar${qtd ? ` (${qtd})` : ""}`);
     if (alteracao && alteracao.aberto()) alteracao.atualizarAlcance();
     totais.desenhar(ids, { selecao: visao === "grade" });
@@ -202,6 +204,9 @@ $(async function () {
 
     // Cartório, protesto, caução e perdido dos marcados, tudo ou nada
     ligarSituacoesLote({ tipo: "R", marcados: () => tabela.column(0).checkboxes.selected().toArray().map(String), aoConcluir: aposAlterar });
+
+    // Boleto, envio e duplicata dos marcados
+    ligarCobrancaLote({ marcados: () => tabela.column(0).checkboxes.selected().toArray().map(String), titulo: lembrado, aoAlterar: aposAlterar });
 
     // Exclusão em lote, tudo ou nada: 409 lista os títulos recebidos, agrupados, de faturamento ou com vínculo
     $("#btnAbrirRemover").on("click", async () => {

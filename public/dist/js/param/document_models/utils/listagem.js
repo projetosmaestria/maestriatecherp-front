@@ -19,6 +19,7 @@ export const TIPOS = {
     ordem_servico: { cor: "badge-warning", icone: "fas fa-tools" },
     devolucao_venda: { cor: "badge-danger", icone: "fas fa-undo" },
     termo_livro_fiscal: { cor: "badge-dark", icone: "fas fa-book" },
+    recibo_recebimento: { cor: "badge-success", icone: "fas fa-receipt" },
 };
 
 export const seloTipo = (m) => {
