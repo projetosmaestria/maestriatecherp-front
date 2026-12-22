@@ -1,7 +1,7 @@
 import { api_requisicao } from "../../../helpers/api/requisicao.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
 import { escapar, moeda, dataBr, base, rodapePrevia } from "../../../helpers/acoes_registro.js";
-import { itensMenu, lembrar, definirCobrancaRegistrada } from "./acoes.js";
+import { itensMenu, lembrar, definirCobrancaRegistrada, definirUsaIndice } from "./acoes.js";
 import { seloBoletoBanco } from "../../cobranca_bancaria/boleto_banco.js";
 
 /*
@@ -28,7 +28,8 @@ const SITUACOES = {
 export function desenharResumo(t) {
     const c = t.cliente || {};
     definirCobrancaRegistrada(t.cobranca_registrada);
-    lembrar({ cartorio: (t.cobranca || {}).cartorio, protesto: (t.cobranca || {}).protesto, caucao: (t.cobranca || {}).caucao, perdido: (t.cobranca || {}).perdido, boleto_banco: t.boleto_banco, codigo: t.codigo, documento: t.documento, valor: t.valor, acrescimo: t.acrescimo, valor_pago: t.valor_pago, data_pagamento: t.data_pagamento, vencimento: t.vencimento,
+    definirUsaIndice(t.usa_indice);
+    lembrar({ tem_indice: t.tem_indice, tem_moeda: t.tem_moeda, cartorio: (t.cobranca || {}).cartorio, protesto: (t.cobranca || {}).protesto, caucao: (t.cobranca || {}).caucao, perdido: (t.cobranca || {}).perdido, boleto_banco: t.boleto_banco, codigo: t.codigo, documento: t.documento, valor: t.valor, acrescimo: t.acrescimo, valor_pago: t.valor_pago, data_pagamento: t.data_pagamento, vencimento: t.vencimento,
         situacao: t.situacao, filial: t.filial, linha_digitavel: t.linha_digitavel, cad_nf: t.nota ? t.nota.codigo : null, cliente: { codigo: c.codigo, nome: c.nome, apelido: c.apelido, celular: c.celular, telefone: c.telefone } });
     // Nome em destaque conforme o parâmetro do sistema EXIBIR_NOME_CLI_FOR (R = razão social, F = fantasia)
     const [principal, outro] = t.nome_exibido === "F" ? [c.apelido, c.nome] : [c.nome, c.apelido];
@@ -94,7 +95,7 @@ export function desenharResumo(t) {
         abrir: `${base()}/financial/receipts/view/${encodeURIComponent(t.codigo)}`,
         rotuloAbrir: "Abrir título",
         editar: linkPermitido(`${base()}/financial/receipts/edit/${encodeURIComponent(t.codigo)}`, "alterar"),
-        menu: itensMenu({ cartorio: cobranca.cartorio, protesto: cobranca.protesto, caucao: cobranca.caucao, perdido: cobranca.perdido, boleto_banco: t.boleto_banco, codigo: t.codigo, documento: t.documento, valor: t.valor, acrescimo: t.acrescimo, valor_pago: t.valor_pago, data_pagamento: t.data_pagamento,
+        menu: itensMenu({ tem_indice: t.tem_indice, tem_moeda: t.tem_moeda, cartorio: cobranca.cartorio, protesto: cobranca.protesto, caucao: cobranca.caucao, perdido: cobranca.perdido, boleto_banco: t.boleto_banco, codigo: t.codigo, documento: t.documento, valor: t.valor, acrescimo: t.acrescimo, valor_pago: t.valor_pago, data_pagamento: t.data_pagamento,
             vencimento: t.vencimento, situacao: t.situacao, linha_digitavel: t.linha_digitavel, cad_nf: t.nota ? t.nota.codigo : null, filial: t.filial,
             cliente: { codigo: c.codigo, nome: c.nome, apelido: c.apelido, celular: c.celular, telefone: c.telefone } }),
     });

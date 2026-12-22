@@ -1,5 +1,5 @@
 import { botaoMaisAcoes } from "../../../helpers/acoes_registro.js";
-import { itensMenu, lembrar, definirCobrancaRegistrada } from "../../receipts/utils/acoes.js";
+import { itensMenu, lembrar, definirCobrancaRegistrada, definirUsaIndice } from "../../receipts/utils/acoes.js";
 import { seloBoletoBanco } from "../../cobranca_bancaria/boleto_banco.js";
 import { api_get } from "../../../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
@@ -135,6 +135,7 @@ export function criarGrade({ getFiltros, aoCarregar, colunas }) {
                     const lista = r && Array.isArray(r.data) ? r.data : [];
                     cobrancaRegistrada = !!(r && r.cobranca_registrada);
                     definirCobrancaRegistrada(cobrancaRegistrada);
+                    definirUsaIndice(r && r.usa_indice);
                     resumo = { total: Number(r && r.total) || 0, valor_total: Number(r && r.valor_total) || 0, cobranca_registrada: cobrancaRegistrada };
                     $("#aviso_listagem").toggleClass("d-none", !(r && r.aviso)).text((r && r.aviso) || "");
                     if (r && r.nome_exibido) nomeExibido = r.nome_exibido;

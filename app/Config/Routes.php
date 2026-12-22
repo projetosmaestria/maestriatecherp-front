@@ -1612,6 +1612,20 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('specialties/edit/(:num)', 'Specialties::edit/$1');
         $routes->get('specialties/view/(:num)', 'Specialties::view/$1');
         $routes->get('specialties/exportar/(:alpha)', 'Specialties::exportar/$1');
+        $routes->get('contracts', 'Contracts::index');
+        $routes->get('contracts/exportar/(:alpha)', 'Contracts::exportar/$1');
+        $routes->get('copyright_calculations', 'Copyright_calculations::index');
+        $routes->get('copyright_calculations/exportar/(:alpha)', 'Copyright_calculations::exportar/$1');
+        $routes->get('copyright_calculations/relatorio/(:alpha)', 'Copyright_calculations::relatorio/$1');
+        $routes->get('copyright_commissions', 'Copyright_commissions::index');
+        $routes->get('copyright_commissions/exportar/(:alpha)', 'Copyright_commissions::exportar/$1');
+        $routes->get('contract_reports', 'Contract_reports::index');
+        $routes->get('contract_reports/exportar/(:alpha)', 'Contract_reports::exportar/$1');
+        $routes->get('contract_export', 'Contract_export::index');
+        $routes->get('contract_export/exportar/(:alpha)', 'Contract_export::exportar/$1');
+        $routes->get('financial_overview', 'Financial_overview::index');
+        $routes->get('financial_overview/exportar/(:alpha)', 'Financial_overview::exportar/$1');
+        $routes->get('parameters', 'Parameters::index');
     });
 
     // Imobiliária (módulo 8)
@@ -1837,6 +1851,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Contábil e Escrita > SPED > Gerar SPED Fiscal (histórico das gerações) e os cadastros que o arquivo usa
         $routes->get('sped_fiscal', 'Sped_fiscal::index');
         $routes->get('sped_fiscal/exportar/(:alpha)', 'Sped_fiscal::exportar/$1');
+        // Contábil e Escrita > SPED > CIAP (crédito do ICMS do ativo imobilizado)
+        $routes->get('ciap', 'Ciap::index');
+        $routes->get('ciap/create', 'Ciap::create');
+        $routes->get('ciap/edit/(:num)', 'Ciap::edit/$1');
+        $routes->get('ciap/view/(:num)', 'Ciap::view/$1');
+        $routes->get('ciap/exportar/(:alpha)', 'Ciap::exportar/$1');
         $routes->get('sped_credits', 'Sped_credits::index');
         $routes->get('sped_credits/create', 'Sped_credits::create');
         $routes->get('sped_credits/edit/(:num)', 'Sped_credits::edit/$1');

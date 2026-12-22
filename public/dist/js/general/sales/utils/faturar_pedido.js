@@ -25,6 +25,8 @@ import { buscarFornecedor, nomeFornecedor } from "../../../helpers/buscas/fornec
  * do frete" mostra o título que a nota vai gerar (fornecedor, valor da viagem do tipo e vencimento) ou por que não gera;
  * com a 1054.01 dá para trocar esses dados ou não gerar (vai em `frete_pagar` no POST); sem ela, o quadro fica só leitura
  * e o clique mostra "Acesso Negado".
+ * Contratos da Editora (editora/contracts): a mesma janela fatura o contrato ou envia uma edição por outra rota da API, com
+ * o mesmo formato de prévia e gravação (opção `variante`).
  */
 
 const num = (v) => Number(v) || 0;
@@ -47,14 +49,15 @@ async function setores(filial) {
 
 /**
  * Abre a janela de faturar; aoConcluir() roda depois de gravar a nota. `codigo` é o pedido ou, para faturar vários pedidos
- * numa nota só, a lista dos códigos.
+ * numa nota só, a lista dos códigos. `variante` (opcional, um registro só) troca a rota e os textos:
+ *   { rota, titulo, subtitulo, botao, concluido, motivo: "Motivo do reenvio" (campo obrigatório) }
  */
-export async function abrirFaturamento(codigo, aoConcluir = () => {}) {
+export async function abrirFaturamento(codigo, aoConcluir = () => {}, variante = null) {
     const lista = (Array.isArray(codigo) ? codigo : [codigo]).map((c) => String(c)).filter(Boolean);
     const varios = lista.length > 1;
-    const $m = janela(varios ? `Faturar ${lista.length} pedidos numa nota` : `Faturar pedido ${escapar(lista[0])}`,
+    const $m = variante ? janela(escapar(variante.titulo), escapar(variante.subtitulo || ""), "modal-xl") : janela(varios ? `Faturar ${lista.length} pedidos numa nota` : `Faturar pedido ${escapar(lista[0])}`,
         varios ? `Pedidos ${lista.map(escapar).join(", ")}: uma nota de saída com os itens que faltam faturar de todos` : "Gera a nota de saída com os itens que faltam faturar", "modal-xl");
-    const estado = { codigo: lista[0], codigos: lista, varios, plano: null, enviando: false };
+    const estado = { codigo: lista[0], codigos: lista, varios, plano: null, enviando: false, variante, rota: variante ? variante.rota : `/pedidos_venda/${lista[0]}/faturar` };
     await carregar($m, estado, 0, aoConcluir);
 }
 
@@ -63,7 +66,7 @@ async function carregar($m, estado, transacao, aoConcluir) {
     const params = new URLSearchParams();
     if (transacao) params.set("transacao", transacao);
     if (estado.varios) params.set("pedidos", estado.codigos.slice(1).join(","));
-    const r = await api_requisicao("GET", `/pedidos_venda/${estado.codigo}/faturar${params.toString() ? `?${params}` : ""}`);
+    const r = await api_requisicao("GET", `${estado.rota}${params.toString() ? `?${params}` : ""}`);
     if (!r.ok) {
         $m.modal("hide");
         return avisarErroApi(r, "Não foi possível abrir o faturamento");
@@ -225,7 +228,7 @@ function desenhar($m, estado, listaSetores) {
         return;
     }
     if (!estado.varios && !p.pode_faturar) {
-        $m.find(".modal-body").html(`<div class="alert alert-warning mb-0">O pedido está na situação ${escapar(p.situacao)}: só pedidos aprovados (integral ou parcial) ou faturados em parte podem ser faturados.</div>`);
+        $m.find(".modal-body").html(`<div class="alert alert-warning mb-0">${estado.variante ? "O contrato" : "O pedido"} está na situação ${escapar(p.situacao)}: só os aprovados (integral ou parcial) ou faturados em parte podem ser faturados.</div>`);
         return;
     }
     const setorPadrao = num(p.setor) || num(tr && tr.setor);
@@ -244,7 +247,7 @@ function desenhar($m, estado, listaSetores) {
         </tr>`).join("");
     const parcelas = d.parcelas.length
         ? d.parcelas.map((x) => `<tr><td>${escapar(x.parcela)}</td><td>${dataBr(x.vencimento)}</td><td class="text-right grid-numero">${moeda(x.valor)}</td></tr>`).join("")
-        : '<tr><td colspan="3" class="text-muted">O pedido não tem parcelas a faturar.</td></tr>';
+        : `<tr><td colspan="3" class="text-muted">${estado.variante ? "O contrato" : "O pedido"} não tem parcelas a faturar.</td></tr>`;
 
     $m.find(".modal-body").html(`
         <form id="form_faturar" novalidate>
@@ -283,22 +286,26 @@ function desenhar($m, estado, listaSetores) {
             ${tr && tr.situacao_pedido === "P" ? `
             <div class="custom-control custom-checkbox mb-3">
                 <input type="checkbox" class="custom-control-input" id="fp_atualizar_situacao" checked>
-                <label class="custom-control-label" for="fp_atualizar_situacao">Atualizar a situação do pedido (faturado em parte ou faturado)</label>
+                <label class="custom-control-label" for="fp_atualizar_situacao">Atualizar a situação do ${estado.variante ? "contrato" : "pedido"} (faturado em parte ou faturado)</label>
             </div>` : ""}
             ${quadroPrevisao(d, estado)}
             ${quadroFretePagar(d, estado)}
             <h6 class="mt-2">Itens a faturar</h6>
             ${linhas ? `<div class="table-responsive"><table class="table table-sm grid-padrao mb-1">
-                <thead><tr><th>Item</th><th class="text-right d-none d-md-table-cell">Pedido</th><th class="text-right d-none d-md-table-cell">Faturado</th><th class="text-right">Falta</th><th class="text-right">Faturar agora</th></tr></thead>
+                <thead><tr><th>Item</th><th class="text-right d-none d-md-table-cell">${estado.variante ? "Contrato" : "Pedido"}</th><th class="text-right d-none d-md-table-cell">Faturado</th><th class="text-right">Falta</th><th class="text-right">Faturar agora</th></tr></thead>
                 <tbody>${linhas}</tbody></table></div>
                 <div class="ajuda mb-3">Para faturar em parte, diminua a quantidade; com zero, o item fica para a próxima nota.</div>`
                 : '<div class="alert alert-warning">Não há itens a faturar com esta transação.</div>'}
             ${estado.varios && (d.vendedores || []).length ? `<div class="ajuda mb-3" id="fp_vendedores"><i class="fas fa-user-tag mr-1"></i>Vendedores na nota: ${d.vendedores.map((v) => escapar(v.nome || v.codigo)).join(", ")}. A comissão de cada item segue o vendedor do pedido dele.</div>` : ""}
             ${tr && tr.gera_financeiro && estado.varios ? financeiroVarios(d, estado) : ""}
             ${tr && tr.gera_financeiro && !estado.varios ? `
-            <h6>Parcelas do pedido</h6>
+            <h6>Parcelas do ${estado.variante ? "contrato" : "pedido"}</h6>
             <div class="table-responsive"><table class="table table-sm grid-padrao mb-1"><thead><tr><th>Parcela</th><th>Vencimento</th><th class="text-right">Valor</th></tr></thead><tbody>${parcelas}</tbody></table></div>
             <div class="ajuda mb-3">Se o total da nota for diferente (faturamento parcial ou impostos recalculados), os valores são refeitos nas mesmas parcelas e vencimentos.</div>` : ""}
+            ${estado.variante && estado.variante.motivo ? `<div class="form-group">
+                <label class="obrigatorio" for="fp_motivo">${escapar(estado.variante.motivo)}</label>
+                <textarea id="fp_motivo" class="form-control" rows="2" maxlength="500">${escapar(estado.motivo || "")}</textarea>
+            </div>` : ""}
             <div class="form-group mb-0">
                 <label for="fp_observacoes">Observações da nota</label>
                 <textarea id="fp_observacoes" class="form-control" rows="2" maxlength="2000"></textarea>
@@ -312,7 +319,7 @@ function desenhar($m, estado, listaSetores) {
     if (estado.varios) previaForma($m, d);
 }
 
-const rotuloBotao = (estado) => (estado.varios ? `Faturar ${estado.codigos.length} pedidos` : "Faturar");
+const rotuloBotao = (estado) => (estado.variante ? estado.variante.botao || "Faturar" : estado.varios ? `Faturar ${estado.codigos.length} pedidos` : "Faturar");
 
 function serieEscolhida($m, estado) {
     return estado.dados.series.find((s) => String(s.codigo) === String($m.find("#fp_serie").val())) || null;
@@ -339,6 +346,7 @@ function ligar($m, estado, aoConcluir) {
     $m.on("change.faturar", "#fp_serie", () => mostrarNumero($m, estado));
     $m.on("change.faturar", "#fp_forma", function () { estado.forma = this.value; previaForma($m, estado.dados); });
     $m.on("change.faturar", "#fp_tipo", function () { estado.tipo = this.value; });
+    $m.on("change.faturar", "#fp_motivo", function () { estado.motivo = this.value.trim(); });
     $m.on("click.faturar", "#fp_plano_buscar", () => abrirBusca({
         ...configBuscaPlanoFinanceiro({ titulo: "Plano financeiro dos títulos" }),
         aoSelecionar: (r) => { estado.plano = { codigo: r.codigo, nome: r.nome ?? r.titulo }; $m.find("#fp_plano").val(textoPlanoFinanceiro(estado.plano)); },
@@ -385,6 +393,8 @@ function montarCorpo($m, estado) {
         if (q < 0 || q > i.maximo + 1e-7) pendencias.push({ campo: $(this).find(".fp-qtd"), texto: `${rotulo}: a quantidade passa do que falta faturar (${qtdBr(i.maximo)}).` });
         itens.push({ ...(estado.varios ? { pedido: i.pedido } : {}), tipo: i.tipo, sequencia: i.sequencia, quantidade: q });
     });
+    const $motivo = $m.find("#fp_motivo");
+    if ($motivo.length && !$motivo.val().trim()) pendencias.push({ campo: "#fp_motivo", texto: `Informe: ${estado.variante.motivo.toLowerCase()}.` });
     const $forma = $m.find("#fp_forma");
     if (estado.varios && $forma.length) {
         if (d.formas_diferentes && !$forma.val()) pendencias.push({ campo: "#fp_forma", texto: "Os pedidos têm formas de pagamento diferentes: escolha a forma de pagamento da nota." });
@@ -406,6 +416,7 @@ function montarCorpo($m, estado) {
         observacoes: String($m.find("#fp_observacoes").val() || "").trim(),
     };
     if (s && s.numero_editavel && numero) corpo.numero_nf = Number(numero);
+    if ($motivo.length) corpo.motivo = $motivo.val().trim();
     if ($setor.length) corpo.setor = Number($setor.val()) || 0;
     if (estado.plano) corpo.plano = estado.plano.codigo;
     const $sit = $m.find("#fp_atualizar_situacao");
@@ -438,13 +449,13 @@ async function enviar($m, estado, aoConcluir, liberarCredito) {
     if (estado.confirmacoes && estado.confirmacoes.size) corpo.confirmacoes = [...estado.confirmacoes];
     estado.enviando = true;
     const $b = $m.find("#fp_faturar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Faturando…');
-    const r = await api_requisicao("POST", `/pedidos_venda/${estado.codigo}/faturar`, corpo);
+    const r = await api_requisicao("POST", estado.rota, corpo);
     estado.enviando = false;
     $b.prop("disabled", false).html(`<i class="fas fa-file-invoice mr-1"></i> ${rotuloBotao(estado)}`);
     if (r.ok) {
         // Primeiro o resumo da nota (e a transmissão); a tela de origem recarrega depois (a visualização recarrega a página)
         $m.modal("hide");
-        const destino = await concluido(r.dados || {});
+        const destino = await concluido(r.dados || {}, estado.variante);
         if (destino !== "navegou") aoConcluir();
         return;
     }
@@ -457,7 +468,7 @@ async function enviar($m, estado, aoConcluir, liberarCredito) {
     if ((r.status === 422 || r.status === 409) && erros.length) {
         return Swal.fire({ icon: "warning", title: r.status === 409 ? "Não foi possível faturar" : "Corrija antes de faturar", html: `<ul class="text-left mb-0">${erros.map((e) => `<li>${escapar(e)}</li>`).join("")}</ul>` });
     }
-    return avisarErroApi(r, estado.varios ? "Não foi possível faturar os pedidos" : "Não foi possível faturar o pedido");
+    return avisarErroApi(r, estado.variante ? "Não foi possível gravar a nota" : estado.varios ? "Não foi possível faturar os pedidos" : "Não foi possível faturar o pedido");
 }
 
 /** Confirmações pedidas pela API (viagens acima do previsto com a 031.11, FOB sem frete): pergunta e reenvia. */
@@ -499,7 +510,7 @@ async function bloqueioCredito($m, estado, aoConcluir, dados) {
     const resposta = await Swal.fire({
         icon: "warning",
         title: "Venda bloqueada para este cliente",
-        html: `<ul class="text-left mb-0">${motivos}</ul>${dados.pode_liberar ? `<p class="small text-left mt-3 mb-0">Você pode liberar a venda ${estado.varios ? "destes pedidos" : "deste pedido"}: a liberação fica registrada no histórico.</p>` : caminho}`,
+        html: `<ul class="text-left mb-0">${motivos}</ul>${dados.pode_liberar ? `<p class="small text-left mt-3 mb-0">Você pode liberar a venda ${estado.varios ? "destes pedidos" : estado.variante ? "deste contrato" : "deste pedido"}: a liberação fica registrada no histórico.</p>` : caminho}`,
         showCancelButton: !!dados.pode_liberar,
         confirmButtonText: dados.pode_liberar ? "Liberar e faturar" : "Entendi",
         confirmButtonColor: dados.pode_liberar ? "#d97706" : "#758da6",
@@ -510,7 +521,7 @@ async function bloqueioCredito($m, estado, aoConcluir, dados) {
 }
 
 /** Nota gravada: resumo, avisos e "Transmitir agora" (automático quando a transação manda). */
-async function concluido(d) {
+async function concluido(d, variante) {
     const nota = d.nota;
     const titulos = Array.isArray(d.titulos) ? d.titulos : [];
     const avisos = Array.isArray(d.avisos) ? d.avisos : [];
@@ -518,7 +529,7 @@ async function concluido(d) {
     const varios = Array.isArray(d.pedidos) && d.pedidos.length > 1;
     // Antecipação do pedido ainda sem a nota de débito (Reforma Tributária): a API avisa e a tela leva às notas de débito
     const antecipacaoSemNota = avisos.some((a) => /sem a nota de débito/i.test(String(a)));
-    const titulo = varios ? `${d.pedidos.length} pedidos faturados` : "Pedido faturado";
+    const titulo = variante ? variante.concluido : varios ? `${d.pedidos.length} pedidos faturados` : "Pedido faturado";
     const html = `
         <p class="mb-2">Nota <b>${escapar(d.serie ? d.serie.nome : "")}-${escapar(d.numero)}</b> gravada, total <b>${moeda(d.total)}</b>.</p>
         ${varios ? `<p class="small text-left mb-2">Pedidos: ${d.pedidos.map((x) => `${escapar(x.pedido)} (${x.situacao === "FI" ? "faturado" : x.situacao === "FP" ? "faturado em parte" : escapar(x.situacao)})`).join(", ")}.</p>` : ""}

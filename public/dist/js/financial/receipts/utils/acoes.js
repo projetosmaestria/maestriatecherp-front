@@ -5,6 +5,7 @@ import { abrirBaixa, estornarBaixa } from "../../baixa/baixa_titulos.js";
 import { abrirAgrupamento, cancelarAgrupamento } from "../../title_grouping/acoes.js";
 import { abrirRateio } from "../../rateio/rateio.js";
 import { itensSituacao, ehSituacao, abrirSituacao } from "../../titulos_situacoes.js";
+import { itensCorrecao, ehCorrecao, abrirCorrecao } from "../../titulos_correcao.js";
 import { abrirAnexosRegistro } from "../../../helpers/anexos_registro.js";
 import { cancelarDesconto, estornarCancelamento } from "../../bill_discounts/acoes_titulo.js";
 import { integracaoAtiva as projurisAtiva } from "../../../helpers/projuris_campo.js";
@@ -19,6 +20,7 @@ import { itensCobranca, ehCobranca, executarAcaoCobranca } from "./cobranca.js";
  * o aviso (data-aviso-<ação> da .tela); a API confere de novo.
  * Grupo "Cobrança" (boleto, envio, duplicata, comprovante e recibo personalizado): ./cobranca.js.
  * Grupo "Situação de cobrança" (cartório, protesto, caução e perdido): ../../titulos_situacoes.js.
+ * Grupo "Juros e atualização" (juros, índice financeiro e atualização monetária): ../../titulos_correcao.js.
  * Grupo "Boleto no banco" (cobrança registrada pelo SAX Web, ../../cobranca_bancaria/boleto_banco.js): só aparece
  * quando a empresa usa a cobrança registrada (a listagem e a prévia devolvem cobranca_registrada) ou o título já tem
  * boleto do SAX Web, como os itens de integração.
@@ -64,9 +66,14 @@ let cobrancaRegistrada = false;
 export function definirCobrancaRegistrada(usa) {
     if (usa !== undefined) cobrancaRegistrada = !!usa;
 }
+let usaIndice = false;
+/** Atualização dos títulos pelo índice financeiro ligada (parâmetro do sistema; usa_indice da listagem e da prévia). */
+export function definirUsaIndice(usa) {
+    if (usa !== undefined) usaIndice = !!usa;
+}
 function gruposDoTitulo(t) {
     const [consultar, acoes, ...outros] = gruposVisiveis();
-    const grupos = [["Cobrança", itensCobranca(t)], consultar, acoes, ["Situação de cobrança", itensSituacao("R", t)], ...outros];
+    const grupos = [["Cobrança", itensCobranca(t)], consultar, acoes, ["Juros e atualização", itensCorrecao("R", t, { usaIndice })], ["Situação de cobrança", itensSituacao("R", t)], ...outros];
     return cobrancaRegistrada || t.boleto_banco ? [["Boleto no banco", itensBoletoBanco(t)], ...grupos] : grupos;
 }
 
@@ -338,6 +345,7 @@ export function ligarAcoesReceber({ aoAlterar } = {}) {
             default:
                 if (ehCobranca(acao)) executarAcaoCobranca(acao, t, { subtitulo: titulo(t), aoAlterar });
                 else if (ehSituacao(acao)) abrirSituacao({ tipo: "R", acao, codigos: [t.codigo], aoConcluir: aoAlterar });
+                else if (ehCorrecao(acao)) abrirCorrecao({ tipo: "R", acao, titulo: t, aoConcluir: aoAlterar });
                 else executarAcaoBanco(acao, t, aoAlterar);
                 break;
         }
