@@ -22,6 +22,7 @@ $versaoJs = @filemtime(FCPATH . 'dist/js/pages/modulos_novo.js');
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <?= view('includes/tamanho_fonte_head') ?>
     <?= view('includes/tema_escuro') ?>
+    <?= view('includes/inatividade') ?>
     <link rel="icon" href="<?= base_url('xkey-05.png') ?>">
     <title>Início · SAX Web</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:400,500,600&display=swap">
