@@ -404,6 +404,10 @@ if (!function_exists('permissoes_grupos')) {
                 '01' => ['consultar os débitos de CBS', 'Consultar'], '02' => ['buscar os débitos na Receita', 'Buscar na Receita'], '03' => ['justificar divergências dos débitos', 'Justificar divergência'],
                 '04' => ['exportar os débitos de CBS', 'Relatórios'], '05' => ['gerar o DARF do saldo do período', 'Gerar DARF do período'],
             ]],
+            '1063' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Relatórios &gt; 1063 - Pagamentos de CBS', 'objeto' => 'os pagamentos de CBS', 'funcoes' => [
+                '01' => ['consultar os pagamentos de CBS', 'Consultar'], '02' => ['buscar os pagamentos na Receita', 'Buscar na Receita'], '03' => ['ligar e desligar o título ou o DARF do pagamento', 'Ligar e desligar título'],
+                '04' => ['exportar os pagamentos de CBS', 'Relatórios'],
+            ]],
             // Contábil e Escrita > SPED > Espelho fiscal (a tela única que substitui Sincronizar notas e Auditar notas do desktop)
             '381' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 381 - Sincronizar Notas', 'objeto' => 'o espelho fiscal', 'funcoes' => [
                 '01' => ['sincronizar as notas no espelho fiscal', 'Acessar'],

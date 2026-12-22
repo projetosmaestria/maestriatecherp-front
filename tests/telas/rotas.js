@@ -315,6 +315,7 @@ const ROTAS = [
     semBusca: 'o desktop não tem busca por texto nesta apuração; transações e séries são escolhidas em listas (a caixa de digitação do select2 só filtra as opções)' },
   { rota: 'accounting/ibs_cbs_credits', modulo: 4, nome: 'Créditos de CBS/IBS' },
   { rota: 'accounting/cbs_debits', modulo: 4, nome: 'Débitos de CBS' },
+  { rota: 'accounting/cbs_payments', modulo: 4, nome: 'Pagamentos de CBS' },
   { rota: 'accounting/fiscal_book/entradas', modulo: 4, nome: 'Registros de entrada',
     semSelecao: 'livro calculado (uma linha por nota, CFOP, CST e alíquota), sem registro gravado nem ação em lote',
     semColunas: 'livro com as colunas fixas do registro de entradas do desktop (nota, pessoa, CFOP/CST e os valores fiscais)',

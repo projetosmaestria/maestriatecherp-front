@@ -2,6 +2,7 @@ import { api_requisicao } from "../../../helpers/api/requisicao.js";
 import { criarPainelDetalhe } from "../../../helpers/painel_detalhe.js";
 import { escapar, base, moeda, dataBr } from "../../../helpers/acoes_registro.js";
 import { menuAcoes } from "./acoes.js";
+import { htmlRecolhimentos } from "../../cbs_payments/utils/recolhimentos.js";
 import { registros, seloSituacao, numeroDocumento, chaveFormatada, periodoBr } from "./listagem.js";
 
 /* Prévia do documento (GET /credito_ibscbs/:id): avisos, conta do crédito, o que o fisco informou e itens do XML. */
@@ -53,6 +54,7 @@ function desenhar(d) {
             d.avisos.map((a) => `<div class="alert alert-light border small mb-2"><i class="fas fa-info-circle mr-1"></i>${escapar(a)}</div>`).join(""),
             bloco("Cálculo do crédito", htmlConta(d)),
             bloco(d.tributo === "IBS" ? "Informado pelo Comitê Gestor" : "Informado pela Receita", htmlOficial(d)),
+            bloco("Recolhimentos", htmlRecolhimentos(d.recolhimentos, d.chave)),
             bloco("Devoluções e notas de crédito", d.estornos.map((e) => linha(`${escapar(e.finalidade || "Nota")} ${escapar(numeroDocumento(e))}<br><small class="text-muted">${dataBr(e.emissao)}</small>`, moeda(e.valor))).join("")),
             bloco("Documento", [
                 linha("Número", escapar(`${d.modelo_rotulo} ${numeroDocumento(d)}`)), linha("Emissão", dataBr(d.emissao)), d.entrada ? linha("Entrada", dataBr(d.entrada)) : "", linha("Valor", moeda(d.valor)),
