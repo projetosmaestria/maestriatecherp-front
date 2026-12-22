@@ -994,6 +994,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('payslips', 'Payslips::index');
         $routes->get('payslips/exportar/(:alpha)', 'Payslips::exportar/$1');
         $routes->get('payslips/imprimir/(:segment)', 'Payslips::imprimir/$1');
+        $routes->get('payslips_import', 'Payslips_import::index');
+        $routes->post('payslips_import/exportar/(:alpha)', 'Payslips_import::exportar/$1');
 
         // Financeiro > Pagamentos > Solicitação de viagem
         $routes->get('travel_requests', 'Travel_requests::index');
@@ -1680,6 +1682,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('shopping_billing_orders/view/(:alphanum)', 'Shopping_billing_orders::view/$1');
         $routes->get('shopping_billing_orders/exportar/(:alpha)', 'Shopping_billing_orders::exportar/$1');
         $routes->get('shopping_billing_orders/relatorio/(:alphanum)', 'Shopping_billing_orders::relatorio/$1');
+        $routes->get('shopping_capital_calls', 'Shopping_capital_calls::index');
+        $routes->get('shopping_capital_calls/create', 'Shopping_capital_calls::create');
+        $routes->get('shopping_capital_calls/edit/(:alphanum)', 'Shopping_capital_calls::edit/$1');
+        $routes->get('shopping_capital_calls/view/(:alphanum)', 'Shopping_capital_calls::view/$1');
+        $routes->get('shopping_capital_calls/exportar/(:alpha)', 'Shopping_capital_calls::exportar/$1');
+        $routes->get('shopping_capital_calls/relatorio/(:alphanum)', 'Shopping_capital_calls::relatorio/$1');
         $routes->get('box_history', 'Box_history::index');
         $routes->get('box_history/exportar/(:alpha)', 'Box_history::exportar/$1');
         $routes->get('store_billings', 'Store_billings::index');

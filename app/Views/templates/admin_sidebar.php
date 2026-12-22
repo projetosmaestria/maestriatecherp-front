@@ -1022,6 +1022,7 @@
 				"\App\Controllers\Financial\Cash_flow",
 				"\App\Controllers\Financial\Account_transfers",
 				"\App\Controllers\Financial\Plan_transfer",
+				"\App\Controllers\Financial\Payslips_import",
 				"\App\Controllers\Financial\Account_entries",
 				"\App\Controllers\Financial\Conciliations",
 				"\App\Controllers\Financial\Card_reconciliation",
@@ -1150,6 +1151,12 @@
 						<a <?= bloqueio_permissao('138.01') ?> href="<?= base_url('financial/payslips') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payslips") ? 'active' : '' ?>">
 							<i class="fas fa-money-check nav-icon"></i>
 							<p>Holerites</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('138.02') ?> href="<?= base_url('financial/payslips_import') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payslips_import") ? 'active' : '' ?>">
+							<i class="fas fa-file-import nav-icon"></i>
+							<p>Importar holerites</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -2284,7 +2291,7 @@
 				['Faturamento', 'fa-file-invoice-dollar', [
 					['Extras', 'fa-plus-circle', 'realty/shopping_extras', '179.01', '\App\Controllers\Realty\Shopping_extras'],
 					['Ordens de faturamento', 'fa-file-invoice', 'realty/shopping_billing_orders', '707.01', '\App\Controllers\Realty\Shopping_billing_orders'],
-					['Ordens de chamada de capital', 'fa-hand-holding-usd'],
+					['Ordens de chamada de capital', 'fa-hand-holding-usd', 'realty/shopping_capital_calls', '719.01', '\App\Controllers\Realty\Shopping_capital_calls'],
 				]],
 				['Previsto e realizado', 'fa-chart-line', [
 					['Cenários', 'fa-layer-group', 'financial/scenarios', '168.01', '\App\Controllers\Financial\Scenarios'],

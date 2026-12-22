@@ -255,6 +255,7 @@ const ROTAS = [
   { rota: 'realty/shopping_leases', modulo: 13, nome: 'Locações do Shopping' },
   { rota: 'realty/shopping_extras', modulo: 13, nome: 'Extras do Shopping' },
   { rota: 'realty/shopping_billing_orders', modulo: 13, nome: 'Ordens de faturamento do Shopping' },
+  { rota: 'realty/shopping_capital_calls', modulo: 13, nome: 'Ordens de chamada de capital do Shopping' },
   { rota: 'realty/box_history', modulo: 13, nome: 'Histórico de boxes' },
 
   // ---- Módulo 4 · Contábil e Escrita ----
@@ -420,6 +421,7 @@ const FORA_DO_TESTE = [
   { rota: 'financial/check_books', modulo: 3, nome: 'Talões de Cheques', motivo: 'cadastro em tela única; a grid é a dos talões dentro do formulário' },
   { rota: 'financial/dre', modulo: 3, nome: 'DRE Gerencial', motivo: 'relatório (DRE Gerencial)' },
   { rota: 'financial/payables_import', modulo: 3, nome: 'Importar contas a pagar', motivo: 'utilitário de importação (a grid é a conferência do arquivo)' },
+  { rota: 'financial/payslips_import', modulo: 3, nome: 'Importar holerites', motivo: 'utilitário de importação (a grid é a prévia do arquivo da folha)' },
   { rota: 'financial/recalculations/accounts', modulo: 3, nome: 'Recalcular saldo das contas', motivo: 'utilitário de recálculo' },
   { rota: 'financial/recalculations/clients', modulo: 3, nome: 'Recalcular crédito dos clientes', motivo: 'utilitário de recálculo' },
   { rota: 'financial/recalculations/providers', modulo: 3, nome: 'Recalcular crédito de fornecedores', motivo: 'utilitário de recálculo' },

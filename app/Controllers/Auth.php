@@ -522,14 +522,14 @@ class Auth extends BaseController
         return $this->response->setStatusCode($status)->setJSON($corpo);
     }
 
-    /* GET auth/restrito/monitor_cbs/exportar/(xlsx|csv)?texto=&situacao=: o arquivo da API, repassado ao navegador */
+    /* GET auth/restrito/monitor_cbs/exportar/(xlsx|csv)?texto=&situacao=&contratada=: o arquivo da API, repassado ao navegador */
     public function monitorCbsExportar(string $formato = '')
     {
         if (!in_array($formato, ['xlsx', 'csv'], true)) {
             return $this->response->setStatusCode(404)->setJSON(['message' => 'Formato de exportação inválido.']);
         }
         $query = [];
-        foreach (['texto', 'situacao'] as $campo) {
+        foreach (['texto', 'situacao', 'contratada'] as $campo) {
             $valor = trim((string) $this->request->getGet($campo));
             if ($valor !== '') {
                 $query[$campo] = $valor;

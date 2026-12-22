@@ -285,6 +285,22 @@ function exibirFuncoes(no) {
   });
 }
 
+// Marca as permissões de um grupo de usuários (Aplicar permissões de um grupo): soma às já marcadas, sem gravar;
+// devolve quantas eram novas. O painel aberto é atualizado; os demais leem _permissoesConcedidas ao abrir.
+function adicionar_permissoes(lista) {
+  let novas = 0;
+  (lista || []).map((p) => String(p).trim()).filter(Boolean).forEach((p) => {
+    if (!_permissoesConcedidas.has(p)) {
+      _permissoesConcedidas.add(p);
+      novas++;
+    }
+  });
+  $("#painel-detalhe .chk_opcoes").each(function () {
+    $(this).prop("checked", _permissoesConcedidas.has(String($(this).val())));
+  });
+  return novas;
+}
+
 // Retorna o array com os códigos das permissões atualmente concedidas
 function get_permissoes_selecionadas() {
   return Array.from(_permissoesConcedidas);
@@ -400,6 +416,7 @@ function initBusca() {
 
 export {
   render_permissoes,
+  adicionar_permissoes,
   get_permissoes_selecionadas,
   get_permissoes_iniciais,
   get_diferenca_permissoes,
