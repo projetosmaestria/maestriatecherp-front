@@ -22,7 +22,7 @@ const listas = { tipos: [], formas: [], setores: [], tabelas: [], tiposPedido: [
 const SWITCHES = ["importar_pagos", "importar_pendentes", "importar_fulfillment", "remover_full_sem_endereco", "cancelar_no_sax", "cancelar_aprovados",
     "transportadora_por_estado", "separar_produtos", "estoque_ao_importar", "confirmar_feed", "nome_cobranca", "endereco_cobranca", "calcular_ipi",
     "integrar_estoque", "integrar_preco", "integrar_produto", "enviado_ao_faturar", "atualizar_conemb", "atualizar_ocoren", "estoque_por_local",
-    "faturar_full", "avisar_faturamento_full", "whatsapp_faturamento"];
+    "faturar_full", "avisar_faturamento_full"];
 const MEDIDAS = ["largura", "altura", "comprimento"];
 const TIPOS_ANUNCIO = [["TODOS", "Todos"], ["MERCADOLIVRE_CLASSICO", "Mercado Livre clássico"], ["MERCADOLIVRE_PREMIUM", "Mercado Livre premium"]];
 let logOffset = 0;
@@ -338,6 +338,70 @@ async function carregar() {
         return avisarErroApi(c, "Não foi possível carregar a integração");
     }
     preencher(c.dados);
+    carregarWebhook();
+}
+
+// ------------------------------------------------------------------------------------------- notificações em tempo real
+
+let webhook = null;
+
+async function carregarWebhook() {
+    $("#am_webhook_estado").html('<span class="badge badge-light">Consultando...</span>');
+    const r = await api_requisicao("GET", `/integracao/anymarket/empresa/${empresa}/webhook`);
+    if (!r.ok) { $("#am_webhook_estado").html(""); return; }
+    mostrarWebhook(r.dados);
+}
+
+function mostrarWebhook(w) {
+    webhook = w;
+    const pelaWeb = !!(atual && atual.ativo === "S" && atual.processado_por === "WEB");
+    let selo = '<span class="badge badge-secondary">Desativadas</span>';
+    let aviso = "";
+    if (w.ativo && w.na_anymarket === false) {
+        selo = '<span class="badge badge-danger">Regra apagada na AnyMarket</span>';
+        aviso = 'A regra das notificações não existe mais na AnyMarket. Use "Ativar" para cadastrá-la de novo; enquanto isso, os pedidos entram pela leitura a cada 5 minutos.';
+    } else if (w.ativo) {
+        selo = '<span class="badge badge-success">Ativas</span>';
+        if (w.erro) aviso = `Não foi possível conferir a regra na AnyMarket agora (${escapar(w.erro)}).`;
+    }
+    if (w.ativo && !pelaWeb) aviso = 'A integração está desligada ou com o SAX desktop: as notificações chegam e são ignoradas. Desative-as.';
+    if (!w.ativo && !pelaWeb) aviso = 'Para ativar, ligue a integração, escolha "SAX Web" em "Quem processa", informe o token e salve.';
+    if (!w.disponivel) aviso = escapar(w.motivo);
+    $("#am_webhook_estado").html(selo);
+    $("#am_webhook_aviso").toggleClass("d-none", !aviso).html(aviso);
+    $("#am_webhook_url_grupo").toggleClass("d-none", !(w.ativo && w.url));
+    $("#am_webhook_url").val(w.url || "");
+    $("#btn_webhook_ativar").html(`<i class="fas fa-bolt mr-1"></i> ${w.ativo ? "Ativar de novo" : "Ativar"}`).prop("disabled", !w.disponivel || !pelaWeb);
+    $("#btn_webhook_desativar").toggleClass("d-none", !w.ativo);
+}
+
+async function ativarWebhook() {
+    if (bloqueado("#btn_webhook_ativar")) return;
+    if (alterado) return Swal.fire({ icon: "info", title: "Salve antes", text: "Há alterações não salvas. Salve a integração antes de ativar as notificações." });
+    const $b = $("#btn_webhook_ativar").prop("disabled", true);
+    const r = await api_requisicao("POST", `/integracao/anymarket/empresa/${empresa}/webhook`, {});
+    $b.prop("disabled", false);
+    if (!r.ok) return avisarErroApi(r, "Não foi possível ativar as notificações");
+    toastr.success(r.dados.message);
+    mostrarWebhook(r.dados.data);
+}
+
+async function desativarWebhook({ perguntar = true } = {}) {
+    if (bloqueado("#btn_webhook_desativar")) return false;
+    if (perguntar) {
+        const c = await Swal.fire({
+            icon: "question", title: "Desativar as notificações?", showCancelButton: true, confirmButtonText: "Desativar", cancelButtonText: "Voltar",
+            text: "A regra é apagada na AnyMarket e os pedidos voltam a entrar só pela leitura a cada 5 minutos.",
+        });
+        if (!c.isConfirmed) return false;
+    }
+    const $b = $("#btn_webhook_desativar").prop("disabled", true);
+    const r = await api_requisicao("DELETE", `/integracao/anymarket/empresa/${empresa}/webhook`);
+    $b.prop("disabled", false);
+    if (!r.ok) { avisarErroApi(r, "Não foi possível desativar as notificações"); return false; }
+    toastr.success(r.dados.message);
+    mostrarWebhook(r.dados.data);
+    return true;
 }
 
 async function salvar() {
@@ -351,11 +415,22 @@ async function salvar() {
         });
         if (!c.isConfirmed) return;
     }
+    // Notificações ativas e a integração passando para o desktop (ou desligada): elas seriam recebidas e ignoradas
+    let desativarDepois = false;
+    if (webhook && webhook.ativo && (d.processado_por !== "WEB" || d.ativo !== "S") && !bloqueado("#btn_webhook_desativar")) {
+        const c = await Swal.fire({
+            icon: "question", title: "Desativar as notificações em tempo real?", showCancelButton: true, confirmButtonText: "Sim, desativar", cancelButtonText: "Manter",
+            text: "Com a integração desligada ou feita pelo SAX desktop, as notificações da AnyMarket chegam ao SAX Web e são ignoradas. Recomendamos desativá-las.",
+        });
+        desativarDepois = c.isConfirmed;
+    }
     const $b = $("#btn_am_salvar").prop("disabled", true);
     const r = await api_requisicao("PUT", `/integracao/anymarket/empresa/${empresa}`, d);
     $b.prop("disabled", false);
     if (!r.ok) return avisarErroApi(r, "Não foi possível salvar a integração");
-    toastr.success("Integração AnyMarket salva.");
+    if (r.dados && r.dados.message && r.dados.message !== "Integração AnyMarket salva.") toastr.warning(r.dados.message, "", { timeOut: 12000 });
+    else toastr.success("Integração AnyMarket salva.");
+    if (desativarDepois) await desativarWebhook({ perguntar: false });
     await carregar();
     carregarFila(true);
     fetch(`${base()}/param/integracoes/menu/renovar`, { method: "POST", credentials: "same-origin" }).catch(() => null);
@@ -467,6 +542,14 @@ async function iniciar() {
     $("#am_setores_estoque, #am_formula_partes").on("change", "input", () => { alterado = true; });
     $("#btn_am_testar").on("click", testar);
     $("#btn_am_salvar").on("click", salvar);
+    $("#btn_webhook_ativar").on("click", ativarWebhook);
+    $("#btn_webhook_desativar").on("click", () => desativarWebhook());
+    $("#btn_webhook_copiar").on("click", () => {
+        const url = $("#am_webhook_url").val();
+        if (!url) return;
+        (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => toastr.success("Endereço copiado."))
+            .catch(() => { $("#am_webhook_url").trigger("select"); toastr.info("Selecione e copie o endereço."); });
+    });
     $("#btn_sincronizar").on("click", sincronizar);
     $("#am_fila_situacao, #am_fila_objeto").on("change", () => carregarFila(true));
     $("#btn_fila_mais").on("click", () => carregarFila(false));

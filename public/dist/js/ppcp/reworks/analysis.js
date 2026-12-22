@@ -102,6 +102,7 @@ function desenharKpis(d) {
         kpi("fa-boxes", "Material", moeda(c.material)),
         kpi("fa-user-clock", "Mão de obra", moeda(c.mao_obra), `${qtd(c.horas, 2)} h apontadas`),
         kpi("fa-receipt", "Despesas", moeda(c.despesas ?? c.outros), "frete, viagem, diárias (sem as recusadas)"),
+        kpi("fa-link", "Outros gastos vinculados", moeda(c.gastos_vinculados), "contas a pagar ligadas ao retrabalho"),
     ].join(""));
 }
 

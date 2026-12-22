@@ -237,9 +237,9 @@ class Exportacao
 
     /**
      * PDF com HTML próprio (documentos com layout que não é o de listagem, ex.: recibos), com a numeração de páginas
-     * do modelo padrão (texto à esquerda em $rodape, opcional). Respeita gravarEm().
+     * do modelo padrão (texto à esquerda em $rodape, opcional; $numerar = false tira a numeração, ex.: certificados). Respeita gravarEm().
      */
-    public function pdfHtml(string $arquivo, string $html, string $orientacao = 'portrait', string $rodape = '')
+    public function pdfHtml(string $arquivo, string $html, string $orientacao = 'portrait', string $rodape = '', bool $numerar = true)
     {
         $opcoes = new Options();
         $opcoes->set('defaultFont', 'DejaVu Sans');
@@ -255,7 +255,9 @@ class Exportacao
         if ($rodape !== '') {
             $canvas->page_text(28, $canvas->get_height() - 24, $rodape, $fonte, 7, $cor);
         }
-        $canvas->page_text($canvas->get_width() - 120, $canvas->get_height() - 24, 'Página {PAGE_NUM} de {PAGE_COUNT}', $fonte, 7, $cor);
+        if ($numerar) {
+            $canvas->page_text($canvas->get_width() - 120, $canvas->get_height() - 24, 'Página {PAGE_NUM} de {PAGE_COUNT}', $fonte, 7, $cor);
+        }
 
         return $this->entregar($arquivo . '.pdf', $pdf->output(), 'application/pdf', true);
     }

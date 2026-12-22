@@ -126,6 +126,7 @@ const ROTAS = [
     semColunas: 'tela de processamento (como o Gerador do desktop): a grid é a lista fixa dos faturamentos a gerar',
     semFiltroAvancado: 'tela de processamento: os filtros são os do Gerador do desktop (período, vendedor, empresa)' },
   { rota: 'sales/mdfe', modulo: 1, nome: 'MDF-e' },
+  { rota: 'general/cte_consultation', modulo: 1, nome: 'CT-e' },
   { rota: 'sales/received_documents', modulo: 1, nome: 'Documentos fiscais recebidos' },
   { rota: 'sales/nota_debito_antecipacao', modulo: 1, nome: 'Notas de débito de antecipações' },
   { rota: 'sales/separation_occurrences', modulo: 1, nome: 'Ocorrências da separação' },
@@ -339,6 +340,12 @@ const ROTAS = [
   { rota: 'pedagogia/cadastros/salas', modulo: 5, nome: 'Salas de aula' },
   { rota: 'pedagogia/cadastros/turmas', modulo: 5, nome: 'Turmas' },
   { rota: 'pedagogia/cadastros/pautas', modulo: 5, nome: 'Pautas de chamada' },
+  { rota: 'pedagogia/cadastros/reposicoes', modulo: 5, nome: 'Reposições' },
+  { rota: 'pedagogia/cadastros/presencas', modulo: 5, nome: 'Aluno x presença' },
+  { rota: 'pedagogia/cadastros/avaliacoes', modulo: 5, nome: 'Avaliações' },
+  { rota: 'pedagogia/cadastros/transferencias', modulo: 5, nome: 'Transferências' },
+  { rota: 'pedagogia/cadastros/extra_classes', modulo: 5, nome: 'Atividades extra classe' },
+  { rota: 'pedagogia/cadastros/extra_matriculas', modulo: 5, nome: 'Matrículas em atividades extra classe' },
 
   // ---- Módulo 9 · PPCP ----
   { rota: 'ppcp/cadastros/celulas', modulo: 9, nome: 'Células de trabalho' },

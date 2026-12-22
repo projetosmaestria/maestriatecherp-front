@@ -88,6 +88,7 @@ export function desenharResumo(t) {
             ${linha("Empresa", escapar(t.empresa || String(t.filial)))}
             ${linha("Plano financeiro", escapar(t.plano))}
             ${linha("Centro de custo", escapar(t.centro_custo))}
+            ${t.retrabalho ? linha("Retrabalho", `<a href="${base()}/ppcp/reworks/view/${escapar(t.retrabalho.codigo)}">${escapar(t.retrabalho.texto)}</a>`) : ""}
             ${linha("Tipo de pagamento", escapar(t.tipo_pagamento))}
             ${linha("Competência", escapar(t.competencia))}
             ${linha("Lançamento", dataBr(t.lancamento))}
