@@ -189,6 +189,7 @@ const ROTAS = [
   { rota: 'financial/issued_checks', modulo: 3, nome: 'Cheques emitidos' },
   { rota: 'financial/receipts_report', modulo: 3, nome: 'Relatório de recebimentos' },
   { rota: 'financial/payments_report', modulo: 3, nome: 'Relatório de pagamentos' },
+  { rota: 'financial/apportionment_report', modulo: 3, nome: 'Relatório de rateios' },
   { rota: 'financial/received_checks', modulo: 3, nome: 'Cheques recebidos' },
   { rota: 'financial/check_deposits', modulo: 3, nome: 'Depósitos de cheques' },
   { rota: 'financial/scenarios', modulo: 3, nome: 'Cenários' },
@@ -242,6 +243,10 @@ const ROTAS = [
   { rota: 'realty/property_receipts', modulo: 8, nome: 'Recebimentos por imóvel' },
   { rota: 'realty/rent_movement', modulo: 8, nome: 'Movimento de aluguel por período' },
   { rota: 'realty/income_tax_orders', modulo: 8, nome: 'Consulta imposto de renda' },
+
+  // ---- Módulo 13 · Shopping ----
+  { rota: 'realty/shopping_leases', modulo: 13, nome: 'Locações do Shopping' },
+  { rota: 'realty/box_history', modulo: 13, nome: 'Histórico de boxes' },
 
   // ---- Módulo 4 · Contábil e Escrita ----
   { rota: 'accounting/accounting_plan', modulo: 4, nome: 'Plano contábil' },

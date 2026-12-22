@@ -23,6 +23,10 @@ class Integracoes extends BaseController
 
     private const CACHE_MENU = 'integracoes_menu';
     private const VALIDADE_MENU = 600;
+    private const FALHA_MENU = 'integracoes_menu_falha';
+
+    /** Chaves das integrações ativas, lidas uma vez por página (false = ainda não lidas; null = a API não informou). */
+    private static $chavesAtivas = false;
 
     public function __construct()
     {
@@ -97,8 +101,33 @@ class Integracoes extends BaseController
             log_message('error', 'Menu Integrações: ' . $e->getMessage());
             return [];
         }
-        $sessao->set(self::CACHE_MENU, ['em' => time(), 'itens' => $itens]);
+        $chaves = isset($dados['chaves']) && is_array($dados['chaves']) ? array_values(array_filter($dados['chaves'], 'is_string')) : null;
+        $sessao->set(self::CACHE_MENU, ['em' => time(), 'itens' => $itens, 'chaves' => $chaves]);
         return $itens;
+    }
+
+    /**
+     * A tela da integração aparece no menu (ex.: Vendas > Integrações > Notas Fiscais Qive)? Só com a integração ativa em
+     * alguma empresa liberada ao usuário, inclusive as que ainda são ligadas no SAX desktop (Qive, Precode, Correios).
+     * Sem a resposta da API (fora do ar ou versão sem "chaves"), a tela aparece: melhor sobrar que faltar.
+     */
+    public static function ativaNoMenu(string $chave): bool
+    {
+        if ($chave === '') {
+            return true;
+        }
+        if (self::$chavesAtivas === false) {
+            $sessao = session();
+            // Falha recente: não consulta de novo por 1 minuto, para o menu não esperar a API em toda página
+            if (time() - (int) $sessao->get(self::FALHA_MENU) >= 60) {
+                self::itensMenu();
+                if (!is_array($sessao->get(self::CACHE_MENU))) {
+                    $sessao->set(self::FALHA_MENU, time());
+                }
+            }
+            self::$chavesAtivas = $sessao->get(self::CACHE_MENU)['chaves'] ?? null;
+        }
+        return self::$chavesAtivas === null || in_array($chave, self::$chavesAtivas, true);
     }
 
     /** Atributo de bloqueio do item do menu (sem nenhuma das permissões da tela). */

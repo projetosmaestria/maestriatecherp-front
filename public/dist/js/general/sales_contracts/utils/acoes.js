@@ -8,13 +8,16 @@ import { frequenciaContrato } from "../../../pedagogia/presencas/frequencia.js";
 
 /*
  * "Mais ações" de Vendas > Contratos (linha da grid e rodapé da prévia), a partir do menu da consulta de contratos do
- * SAX desktop (u_consultacontrato.pas), sem os itens pedagógicos. Cada item tem a permissão própria (data-aviso-* da
+ * SAX desktop (u_consultacontrato.pas). Cada item tem a permissão própria (data-aviso-* da
  * .tela; sem ela o item aparece e o clique mostra o aviso) e a API confere de novo:
  *
  *   Situação   Editar (017.06), Aprovar (017.26), Reprovar (017.10), Finalizar - converter em pedido (017.11),
  *              Cancelar contrato (019.25), Alterar status (017.56)
+ *              Só com o módulo Pedagógico, inclusive no contrato que é só consulta: Autorizar pedido de faturamento (017.11,
+ *              gera os títulos) e Estornar pedido de faturamento (019.06, exclui os títulos em aberto)
  *   Contrato   Adicionar adendo e Duplicar (017.12), Reajustar (017.84), Renovar (017.85), Assinatura eletrônica (017.86),
- *              Imprimir o contrato em PDF (017.08 / 019.07)
+ *              Imprimir o contrato em PDF (017.08 / 019.07), Separar produtos (019.18, contrato já convertido em pedido)
+ *              e, com o módulo Pedagógico, Carnê de pagamento (017.08 / 019.07)
  *   Consultar  Observações (017.20 / 019.15), Histórico de status, Títulos do contrato (Contas a receber filtrado, 102.01),
  *              Histórico do cliente (001.10), Frequência nas aulas (Pedagógico, 1059.01: contrato de curso com aulas lançadas)
  */
@@ -22,6 +25,10 @@ import { frequenciaContrato } from "../../../pedagogia/presencas/frequencia.js";
 const PERIODOS = { Q: "Quinzenal", M: "Mensal", B: "Bimestral", T: "Trimestral", S: "Semestral", A: "Anual" };
 const hoje = () => new Date().toISOString().slice(0, 10);
 const numeroBr = (t) => { const s = String(t ?? "").trim(); return Number(s.includes(",") ? s.replace(/\./g, "").replace(",", ".") : s); };
+
+// Módulo Pedagógico ativo (GET /pedidos_venda/contratos/parametros): a listagem informa antes de desenhar os menus
+let pedagogico = false;
+export const definirPedagogico = (ativo) => { pedagogico = !!ativo; };
 
 function item(acao, permissao, icone, texto, r, classe = "") {
     const aviso = avisoPermissao(permissao);
@@ -58,6 +65,8 @@ export function menuContrato(r) {
         if (podeCancelar(r)) situacao.push(item("cancelar", "cancelar", "fa-ban", "Cancelar contrato", r, "text-danger"));
         if (s !== "CA") situacao.push(item("status", "status", "fa-tag", "Alterar status", r));
     }
+    if (pedagogico && s === "EA") situacao.unshift(item("autorizar", "finalizar", "fa-file-signature", "Autorizar pedido de faturamento", r, "text-success"));
+    if (pedagogico && ["AI", "AP"].includes(s)) situacao.unshift(item("estornar", "estornar", "fa-undo", "Estornar pedido de faturamento", r, "text-danger"));
     const ativo = !["CA", "RE"].includes(s);
     const contrato = [];
     if (!somenteConsulta) {
@@ -67,6 +76,8 @@ export function menuContrato(r) {
         if (ativo && !r.renovado_para && r.renovacao !== "RENOVADO") contrato.push(["renovar", "fa-redo", "Renovar"]);
         if (ativo) contrato.push(["assinatura", "fa-signature", "Assinatura eletrônica"]);
     }
+    if (["AI", "AP"].includes(s)) contrato.push(["separar", "fa-boxes", "Separar produtos"]);
+    if (pedagogico && ativo) contrato.push(["carne", "fa-money-check", "Carnê de pagamento (PDF)"]);
     contrato.push(["imprimir", "fa-file-pdf", "Imprimir contrato (PDF)"]);
     contrato.push(["imprimir-modelo", "fa-file-alt", "Imprimir com modelo (PDF)"]);
     const grupos = [
@@ -81,11 +92,13 @@ export function menuContrato(r) {
         ]],
     ];
     // Permissões dos itens do grupo (data-aviso-<chave>): as chaves dos itens que têm aviso próprio
-    const mapa = { adendo: "duplicar", duplicar: "duplicar", reajustar: "reajustar", renovar: "renovar", assinatura: "assinatura", imprimir: "imprimir", "imprimir-modelo": "imprimir",
+    const mapa = { adendo: "duplicar", duplicar: "duplicar", reajustar: "reajustar", renovar: "renovar", assinatura: "assinatura", separar: "separar", carne: "imprimir", imprimir: "imprimir", "imprimir-modelo": "imprimir",
         observacoes: "observacoes", "historico-status": "", titulos: "titulos", "historico-cliente": "historico-cliente", frequencia: "frequencia", transferir: "transferir" };
     const extras = grupos.map(([titulo, itens], g) => `${g ? '<div class="dropdown-divider"></div>' : ""}<h6 class="dropdown-header">${titulo}</h6>${itens.map(([acao, icone, texto]) => {
         const aviso = mapa[acao] ? avisoPermissao(mapa[acao]) : "";
-        const atributos = aviso ? `data-sem-permissao="${escapar(aviso)}"` : `data-acao-contrato="${acao}" data-codigo="${escapar(r.codigo)}"`;
+        // Separar produtos: a mesma janela de Pedidos (general/sales/utils/separacao.js), aberta pelo data-target
+        const atributos = aviso ? `data-sem-permissao="${escapar(aviso)}"`
+            : acao === "separar" ? `data-toggle="modal" data-target="#modalSepProdutos" data-id="${escapar(r.codigo)}"` : `data-acao-contrato="${acao}" data-codigo="${escapar(r.codigo)}"`;
         return `<a class="dropdown-item" href="#" ${atributos}><i class="fas ${icone} fa-fw mr-2 text-muted"></i>${texto}</a>`;
     }).join("")}`).join("");
     const aviso = somenteConsulta ? `<div class="dropdown-item-text small text-muted" style="max-width:280px;white-space:normal">${escapar(somenteConsulta)}</div><div class="dropdown-divider"></div>` : "";
@@ -130,12 +143,13 @@ async function carregarPlanos(seletor) {
 }
 
 async function aprovar(codigo, regras, aoConcluir) {
-    const titulos = regras && regras.criar_titulos_ao_aprovar;
+    const titulos = regras && regras.criar_titulos_ao_aprovar && !regras.pedagogico;
     const r = await Swal.fire({
         icon: "question", title: "Aprovar contrato",
         html: `<p>Aprovar o contrato <b>${escapar(codigo)}</b>? Ele continua em aberto (para virar pedido, use Finalizar).</p>
             ${titulos ? '<div class="alert alert-info text-left small mb-2">A empresa está com "Criar os títulos a receber ao aprovar": cada parcela gera um título (as que já têm título não geram outro).</div>'
-        : '<div class="alert alert-light border text-left small mb-2">A empresa não gera títulos ao aprovar (Empresas &gt; Parâmetros da empresa &gt; Regras das telas &gt; Contratos).</div>'}
+        : regras && regras.pedagogico ? '<div class="alert alert-info text-left small mb-2">Os títulos a receber são gerados depois, em "Autorizar pedido de faturamento".</div>'
+            : '<div class="alert alert-light border text-left small mb-2">A empresa não gera títulos ao aprovar (Empresas &gt; Parâmetros da empresa &gt; Regras das telas &gt; Contratos).</div>'}
             ${titulos ? '<div class="form-group text-left mb-0"><label class="mb-1" for="ap_plano">Plano financeiro dos títulos (opcional)</label><select id="ap_plano" class="form-control"><option value="">Nenhum</option></select></div>' : ""}`,
         showCancelButton: true, confirmButtonText: "Aprovar", confirmButtonColor: "#16a34a", cancelButtonText: "Voltar",
         didOpen: () => { if (titulos) carregarPlanos("#ap_plano"); },
@@ -145,10 +159,42 @@ async function aprovar(codigo, regras, aoConcluir) {
     concluir(await api_requisicao("POST", `/pedidos_venda/${codigo}/contrato/aprovar`, r.value), aoConcluir, "Não foi possível aprovar");
 }
 
+/** Autorizar pedido de faturamento (Pedagógico): o contrato em aberto vira pedido e cada parcela gera o seu título. */
+async function autorizar(codigo, regras, aoConcluir) {
+    const titulos = regras && regras.criar_titulos_ao_aprovar;
+    const r = await Swal.fire({
+        icon: "question", title: "Autorizar pedido de faturamento",
+        html: `<p>Autorizar o faturamento do contrato <b>${escapar(codigo)}</b>? Ele sai de "Em aberto" e passa a ser um pedido.</p>
+            ${titulos ? `<div class="alert alert-info text-left small mb-2">Cada parcela gera um título a receber, com o plano financeiro e o centro de custo da condição de parcelamento dela. As que já têm título não geram outro.</div>
+            <div class="form-group text-left mb-0"><label class="mb-1" for="au_plano">Plano financeiro das parcelas sem condição (opcional)</label><select id="au_plano" class="form-control"><option value="">Nenhum</option></select></div>`
+        : '<div class="alert alert-warning text-left small mb-0">Os títulos a receber não serão gerados: a empresa está com "Criar os títulos a receber ao aprovar o contrato" em Não (Empresas &gt; Parâmetros da empresa &gt; Regras das telas &gt; Contratos).</div>'}`,
+        showCancelButton: true, confirmButtonText: "Autorizar", confirmButtonColor: "#16a34a", cancelButtonText: "Voltar",
+        didOpen: () => { if (titulos) carregarPlanos("#au_plano"); },
+        preConfirm: () => ({ plano: $("#au_plano").val() || 0 }),
+    });
+    if (!r.isConfirmed) return;
+    concluir(await api_requisicao("POST", `/pedidos_venda/${codigo}/contrato/autorizar`, r.value), aoConcluir, "Não foi possível autorizar");
+}
+
+/** Carnê de pagamento (PDF) de um ou mais contratos: a API confere antes, para o aviso aparecer nesta tela. */
+export async function carne(ids) {
+    if (!ids.length) return;
+    if (ids.length > 10) return Swal.fire({ icon: "info", title: "Até 10 contratos por vez", text: `Foram marcados ${ids.length} contratos. Desmarque alguns e imprima o carnê em partes.` });
+    const r = await api_requisicao("GET", `/pedidos_venda/contratos/carne?ids=${ids.join(",")}`);
+    if (!r.ok) return avisarErroApi(r, "Não foi possível montar o carnê");
+    const url = `${base()}/general/sales_contracts/carne?ids=${ids.join(",")}`;
+    const semParcelas = (r.dados && r.dados.sem_parcelas) || [];
+    if (semParcelas.length) toastr["warning"](`Sem parcelas em aberto com título, ficaram fora do carnê: ${semParcelas.join(", ")}.`, "Atenção");
+    if (!window.open(url, "_blank")) {
+        Swal.fire({ icon: "success", title: "Carnê pronto", html: `<a class="btn btn-primary" href="${escapar(url)}" target="_blank" rel="noopener"><i class="fas fa-file-pdf mr-1"></i> Abrir o carnê</a>`, showConfirmButton: false, showCloseButton: true });
+    }
+}
+
 async function situacaoSimples(acao, codigo, aoConcluir, regras) {
     const def = {
         reprovar: { titulo: "Reprovar contrato", texto: `Reprovar o contrato <b>${escapar(codigo)}</b>?`, botao: "Reprovar", cor: "#dc2626", motivo: true, minimo: regras && regras.motivo_exclusao_reprovacao ? 10 : 1 },
         finalizar: { titulo: "Finalizar (converter em pedido)", texto: `Converter o contrato <b>${escapar(codigo)}</b> em pedido? Ele sai de "Em aberto" e passa a ser faturável.`, botao: "Finalizar", cor: "#1e1d3f" },
+        estornar: { titulo: "Estornar pedido de faturamento", texto: `Voltar o contrato <b>${escapar(codigo)}</b> para "Em aberto"? Os títulos a receber em aberto dele são excluídos. Nada é gravado se algum título estiver pago, em remessa, com boleto registrado no banco ou agrupado, ou se o contrato já tiver sido faturado, mesmo em parte.`, botao: "Estornar", cor: "#dc2626", motivo: true },
     }[acao];
     const r = await confirmarComMotivo(def);
     if (!r.isConfirmed) return;
@@ -335,7 +381,9 @@ export function ligarAcoesContrato({ regras, registro, listaStatus, aoConcluir }
         const r = registro(codigo) || { codigo };
         switch (acao) {
             case "aprovar": aprovar(codigo, regras(), aoConcluir); break;
-            case "reprovar": case "finalizar": situacaoSimples(acao, codigo, aoConcluir, regras()); break;
+            case "autorizar": autorizar(codigo, regras(), aoConcluir); break;
+            case "carne": carne([codigo]); break;
+            case "reprovar": case "finalizar": case "estornar": situacaoSimples(acao, codigo, aoConcluir, regras()); break;
             case "cancelar": cancelar(codigo, aoConcluir); break;
             case "status": alterarStatus(codigo, listaStatus(), aoConcluir); break;
             case "adendo": adendo(codigo, aoConcluir); break;

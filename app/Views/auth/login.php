@@ -130,6 +130,11 @@ $whatsapp = 'https://api.whatsapp.com/send?phone=5543996696667';
                         <i class="fas fa-download" aria-hidden="true"></i><span>Backup de banco de dados</span>
                     </button>
 
+                    <!-- Monitor interno da CBS: página própria com a saúde da integração em todas as empresas (Auth::monitorCbs) -->
+                    <a class="botao botao-secundario" id="btnMonitorCbs" href="<?= base_url('auth/restrito/monitor_cbs') ?>">
+                        <i class="fas fa-heartbeat" aria-hidden="true"></i><span>Monitor da CBS</span>
+                    </a>
+
                     <a class="botao botao-secundario" href="<?= base_url('auth/restrito/sair') ?>" data-efeito-restrito="fechar" data-modelo="modeloCnpj">
                         <i class="fas fa-arrow-left" aria-hidden="true"></i><span>Sair do acesso restrito</span>
                     </a>

@@ -285,17 +285,28 @@ function atualizarTotais() {
 // ---------------------------------------------------------------- carga, validação e gravação
 
 function desenharLocacao() {
-    const l = registro && registro.locacao;
-    if (!l) {
+    const lista = (registro && registro.locacoes) || [];
+    const outras = Number(registro && registro.locacoes_outras_empresas) || 0;
+    const avisoOutras = outras ? `<p class="ajuda mb-0 mt-2">Há ${outras} contrato${outras === 1 ? "" : "s"} de locação ativo${outras === 1 ? "" : "s"} em empresa não liberada para você.</p>` : "";
+    if (!lista.length && outras) {
+        $("#bloco_locacao").html(`${avisoOutras}<p class="ajuda mb-0">Enquanto houver contrato ativo, o imóvel não pode ser inativado.</p>`);
+        return;
+    }
+    if (!lista.length) {
         $("#bloco_locacao").html('<p class="mb-0"><span class="badge badge-light border">Disponível</span> <span class="text-muted">sem contrato de locação ativo.</span></p>');
         return;
     }
-    const vigencia = [dataBr(l.inicio), dataBr(l.fim)].filter(Boolean).join(" a ");
-    $("#bloco_locacao").html(`
+    // No Shopping o box pode ter uma locação ativa em cada empresa (ex.: condomínio e publicidade)
+    $("#bloco_locacao").html(lista.map((l, i) => {
+        const vigencia = l.inicio && !l.fim ? `desde ${dataBr(l.inicio)}` : [dataBr(l.inicio), dataBr(l.fim)].filter(Boolean).join(" a ");
+        const numero = l.shopping ? `<a href="${window.base_url || ""}/realty/shopping_leases/view/${encodeURIComponent(l.codigo)}" class="grid-numero">${escapar(l.codigo)}</a>` : `<span class="grid-numero">${escapar(l.codigo)}</span>`;
+        return `<div class="${i ? "border-top pt-2 mt-2" : ""}">
         <div class="grid-titulo">${escapar(l.locatario_nome || `Locatário ${l.locatario}`)}</div>
         ${l.locatario_fantasia ? `<div class="grid-subtitulo">${escapar(l.locatario_fantasia)}</div>` : ""}
-        <div class="mt-2">Contrato de locação <span class="grid-numero">${escapar(l.codigo)}</span>${vigencia ? ` · ${vigencia}` : ""}${l.valor ? ` · ${moeda(l.valor)}` : ""}</div>
-        <p class="ajuda mb-0 mt-2">Enquanto o contrato estiver ativo, o imóvel não pode ser inativado.</p>`);
+        <div class="mt-2">Contrato de locação ${numero}${vigencia ? ` · ${vigencia}` : ""}${l.valor ? ` · ${moeda(l.valor)}` : ""}</div>
+        ${l.shopping && l.empresa_nome ? `<div class="grid-subtitulo">Empresa: ${escapar(l.empresa_nome)}</div>` : ""}</div>`;
+    }).join("") + `${avisoOutras}
+        <p class="ajuda mb-0 mt-2">${lista.length > 1 ? "Enquanto houver contrato ativo" : "Enquanto o contrato estiver ativo"}, o imóvel não pode ser inativado.</p>`);
 }
 
 async function carregar() {
@@ -434,7 +445,11 @@ export function iniciarFormulario(modoTela) {
             desenharAnexos();
         });
         if (modo === "create") $("#prop_quota").val(100);
-        if (registro && registro.locacao) $("#ativo").closest(".form-group").find(".ajuda").text(`Contrato de locação ${registro.locacao.codigo} ativo: o imóvel não pode ser inativado.`);
+        const ativas = ((registro && registro.locacoes) || []).map((l) => l.codigo);
+        if (ativas.length || (registro && registro.locacoes_outras_empresas)) {
+            const texto = ativas.length > 1 ? `Contratos de locação ${ativas.join(" e ")} ativos` : ativas.length ? `Contrato de locação ${ativas[0]} ativo` : "Contrato de locação ativo em outra empresa";
+            $("#ativo").closest(".form-group").find(".ajuda").text(`${texto}: o imóvel não pode ser inativado.`);
+        }
         conferirRepetido();
 
         $("#form-imovel").on("input change", marcarAlterado);

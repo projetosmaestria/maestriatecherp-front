@@ -18,12 +18,13 @@ class Properties extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    // Parâmetros > Colaboradores > Configurar Permissões > Imobiliária > Cadastros > 445 - Box/Imóvel
-    private const PERMISSAO_CONSULTAR = '445.01';
-    private const PERMISSAO_NOVO = '445.02';
-    private const PERMISSAO_ALTERAR = '445.03';
-    private const PERMISSAO_EXCLUIR = '445.04';
-    private const PERMISSAO_RELATORIOS = '445.05';
+    // Parâmetros > Colaboradores > Configurar Permissões > Imobiliária > Cadastros > 445 - Box/Imóvel, ou Shopping > Cadastros >
+    // 704 - Box/Imóvel (o mesmo cadastro nos dois módulos: basta uma das duas)
+    private const PERMISSAO_CONSULTAR = '445.01|704.01';
+    private const PERMISSAO_NOVO = '445.02|704.02';
+    private const PERMISSAO_ALTERAR = '445.03|704.03';
+    private const PERMISSAO_EXCLUIR = '445.04|704.04';
+    private const PERMISSAO_RELATORIOS = '445.05|704.05';
 
     private const ORDENACOES = ['codigo', 'identificacao', 'filial', 'tipo_admin', 'proprietario', 'locatario', 'valor_locacao', 'ativo',
         'qtd_proprietarios', 'area_interna', 'area_frontal'];
@@ -154,6 +155,10 @@ class Properties extends BaseController
         $tipoNome = fn($r) => self::TIPOS[$r->tipo_admin] ?? 'Sem tipo';
         $situacao = fn($r) => ($r->ativo ?? 'S') === 'N' ? 'Inativo' : 'Ativo';
         $locacao = fn($r) => trim((string) ($r->locatario_nome ?? '')) !== '' ? $r->locatario_nome : 'Disponível';
+        // Shopping: o box pode ter uma locação ativa em cada empresa (os números saem juntos na mesma célula)
+        $contratos = fn($r) => count($r->locacoes ?? []) > 1
+            ? implode(', ', array_map(fn($l) => $l->codigo . ' (' . ($l->empresa_nome !== '' ? $l->empresa_nome : 'empresa ' . $l->filial) . ')', $r->locacoes))
+            : ($r->locacao_codigo ? (int) $r->locacao_codigo : '');
         $proprietario = fn($r) => trim((string) ($r->proprietario_nome ?? '')) . ((int) ($r->qtd_proprietarios ?? 0) > 1 ? ' (+' . ((int) $r->qtd_proprietarios - 1) . ')' : '');
         $moeda = fn($v) => number_format((float) $v, 2, ',', '.');
 
@@ -182,7 +187,7 @@ class Properties extends BaseController
                 'tipo_admin'   => fn($c) => [[$c->rotulo, $tipoNome, false]],
                 'proprietario' => fn($c) => [['Cód. proprietário', fn($r) => $r->proprietario_codigo ? (int) $r->proprietario_codigo : '', false],
                     [$c->rotulo, fn($r) => (string) ($r->proprietario_nome ?? ''), false], ['Proprietários', fn($r) => (int) ($r->qtd_proprietarios ?? 0), false]],
-                'locacao'      => fn($c) => [['Contrato de locação', fn($r) => $r->locacao_codigo ? (int) $r->locacao_codigo : '', false], ['Locatário', $locacao, false]],
+                'locacao'      => fn($c) => [['Contrato de locação', $contratos, false], ['Locatário', $locacao, false]],
                 'codigo'       => fn($c) => [['Código', fn($r) => (int) $r->codigo, false]],
                 'contagem'     => fn($c) => [[$c->rotulo, fn($r) => (int) ($r->{$c->dado} ?? 0), false]],
                 'coeficiente'  => fn($c) => [[$c->rotulo, fn($r) => isset($r->{$c->dado}) ? (float) $r->{$c->dado} : '', false]],
@@ -198,7 +203,7 @@ class Properties extends BaseController
             'Contrato de locação', 'Locatário', 'Valor sugerido', 'Área interna (m²)', 'Área frontal (m²)', 'Situação']];
         foreach ($dados->data as $r) {
             $linhas[] = [$r->codigo, $r->identificacao, $r->filial, $r->empresa_nome, $tipoNome($r), $r->proprietario_codigo ?: '', $r->proprietario_nome ?? '',
-                $r->qtd_proprietarios ?? 0, $r->locacao_codigo ?: '', $locacao($r), (float) ($r->valor_locacao_sugerido ?? 0), (float) ($r->area_interna ?? 0),
+                $r->qtd_proprietarios ?? 0, $contratos($r), $locacao($r), (float) ($r->valor_locacao_sugerido ?? 0), (float) ($r->area_interna ?? 0),
                 (float) ($r->area_frontal ?? 0), $situacao($r)];
         }
 

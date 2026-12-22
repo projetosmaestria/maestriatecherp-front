@@ -41,8 +41,14 @@ class Modulos extends BaseController
             elseif($id == 9) {
                 return redirect()->to('/ppcp/home');
             }
-            //PARAMETROS, IMOBILIÁRIA, CONTÁBIL e EDITORA: sem painel próprio, abrem a primeira tela do menu que o usuário pode abrir
-            elseif($id == 11 || $id == 8 || $id == 4 || $id == 10) {
+            //SHOPPING: só na empresa com o módulo liberado
+            elseif($id == \App\Libraries\MapaTelas::SHOPPING && !modulo_shopping()) {
+                session()->remove('modulo');
+                session()->setFlashdata('error_permissao', 'O módulo Shopping não está disponível para a licença desta empresa.<br><br><b>Fale com a MaestriaTech para contratar.</b>');
+                return redirect()->to(base_url('modulos'));
+            }
+            //PARAMETROS, IMOBILIÁRIA, CONTÁBIL, EDITORA e SHOPPING: sem painel próprio, abrem a primeira tela do menu que o usuário pode abrir
+            elseif($id == 11 || $id == 8 || $id == 4 || $id == 10 || $id == \App\Libraries\MapaTelas::SHOPPING) {
                 $inicio = tela_inicial_modulo($id);
                 if ($inicio === '') {
                     $nome = \App\Libraries\MapaTelas::MODULOS[$id][0];

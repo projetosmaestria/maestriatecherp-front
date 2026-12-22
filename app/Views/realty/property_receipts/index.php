@@ -28,7 +28,7 @@
 </div>
 
 <div class="content tela" <?= bloqueio_permissao('102.01', 'data-aviso-titulo') ?> <?= bloqueio_permissao('001.01', 'data-aviso-locatario') ?>
-    <?= bloqueio_permissao('002.01', 'data-aviso-proprietario') ?> <?= bloqueio_permissao('445.01', 'data-aviso-imovel') ?>
+    <?= bloqueio_permissao('002.01', 'data-aviso-proprietario') ?> <?= bloqueio_permissao('445.01|704.01', 'data-aviso-imovel') ?>
     <?= bloqueio_permissao('456.01', 'data-aviso-ordem') ?>>
     <div class="container-fluid">
         <div class="card tn-card-filtros">

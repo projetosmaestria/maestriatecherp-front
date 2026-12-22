@@ -19,6 +19,7 @@ import { criarContingencia } from "./utils/contingencia.js";
  * Enviar por e-mail e recuperar o XML autorizado (033.20): utils/documento.js.
  * Transmitir na SEFAZ de contingência (033.20): utils/contingencia.js.
  * Transmitir, consultar e recuperar o XML dos CT-e marcados (471): utils/lote.js.
+ * Novo, editar e abrir o cadastro (1065): form/principal.js.
  */
 
 const CHAVE_FILTROS = "consulta_cte_filtros";
@@ -129,6 +130,8 @@ function desenhar(d) {
             ${podeEmail ? `<button type="button" class="btn btn-light border btn-email-cte" data-id="${d.id}"><i class="fas fa-envelope mr-1"></i>Enviar por e-mail</button>` : ""}
             ${autorizado ? `<button type="button" class="btn btn-light border btn-carta-cte" data-id="${d.id}"><i class="fas fa-file-signature mr-1"></i>Carta de correção</button>
             <button type="button" class="btn btn-outline-danger btn-cancelar-cte" data-id="${d.id}"><i class="fas fa-ban mr-1"></i>Cancelar CT-e</button>` : ""}
+            <a href="${base()}/general/cte_consultation/view/${d.id}" class="btn btn-light border"><i class="fas fa-eye mr-1"></i>Abrir cadastro</a>
+            ${["N", "R"].includes(d.situacao) && !cancelado ? `<a ${linkPermitido(`${base()}/general/cte_consultation/edit/${d.id}`, "alterar")} class="btn btn-light border"><i class="fas fa-pen mr-1"></i>Editar</a>` : ""}
             ${!d.bloqueios_exclusao.length ? `<button type="button" class="btn btn-outline-danger btn-excluir-cte" data-id="${d.id}" data-numero="${escapar(d.numero)}"><i class="fas fa-trash-alt mr-1"></i>Excluir</button>` : ""}`,
     };
 }
