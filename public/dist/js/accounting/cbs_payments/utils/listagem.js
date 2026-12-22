@@ -57,7 +57,7 @@ const DESENHOS = {
     empresa: (r) => (r.empresa_nome ? escapar(r.empresa_nome) : '<span class="grid-subtitulo">Raiz do CNPJ</span>'),
 };
 const DIREITA = new Set(["moeda", "numero"]);
-const PRIORIDADE = { nome: 1, total: 4, situacao: 5, arrecadacao: 6, numero_darf: 7 };
+const PRIORIDADE = { nome: 1, total: 4, situacao: 5, titulo: 6, arrecadacao: 7, numero_darf: 8 };
 
 const desenharCelula = (c, r) => (DESENHOS[c.coluna] ? DESENHOS[c.coluna](r, c) : formatarValor(c, c.dado ? r[c.dado] : r[`col_${c.coluna}`]));
 const colunaAcoes = (r) => `<div class="btn-group"><button type="button" class="btn btn-sm btn-light border btn-ver-previa" data-codigo="${r.id}">Ver</button>${botaoMaisAcoes(menuAcoes(r))}</div>`;
