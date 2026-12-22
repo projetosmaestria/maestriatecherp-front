@@ -95,6 +95,19 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
                                 <input type="date" id="data" class="form-control" disabled>
                             </div>
                         </div>
+                        <div class="col-12 col-md-9 col-xl-9">
+                            <div class="form-group">
+                                <label for="retrabalho-texto">Retrabalho</label>
+                                <div class="input-group">
+                                    <input type="hidden" id="retrabalho_id">
+                                    <span id="retrabalho-texto" class="form-control<?= $leitura ? ' bg-light' : '' ?>" tabindex="0" role="button" aria-label="Retrabalho"></span>
+                                    <?php if (! $leitura): ?>
+                                        <div class="input-group-append"><button type="button" id="retrabalho-buscar" class="btn btn-default" title="Buscar"><i class="fa fa-search"></i></button></div>
+                                    <?php endif ?>
+                                </div>
+                                <div class="ajuda">Opcional: o retrabalho que precisa desta compra<?= $method == 'create' ? ' (vale para todos os itens)' : '' ?>. Passa para o orçamento gerado.</div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

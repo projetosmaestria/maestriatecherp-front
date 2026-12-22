@@ -7,6 +7,7 @@ import { buscarOrdemProducao, textoOrdemProducao } from "../../../helpers/buscas
 import { menuAcoes, ligarAcoes, avisarRecusa, gerarOp, htmlCustos } from "../utils/acoes.js";
 import { novaClassificacao } from "../utils/classificacoes.js";
 import { iniciarDespesas } from "../utils/despesas.js";
+import { carregarVinculados } from "../utils/vinculados.js";
 import { seloSituacao, nomeCliente, cidadeUf, htmlAnexos, carregarMiniaturas, estilosAnexos, tamanho } from "../utils/comum.js";
 
 /*
@@ -435,6 +436,7 @@ export function iniciarFormulario(m) {
             carregarCustos();
             // Despesas: gravadas na hora (lançar, alterar, aprovar), à parte do Salvar do retrabalho; mudam o custo
             despesas = iniciarDespesas({ retrabalho: registro.codigo, aoMudar: carregarCustos });
+            carregarVinculados(registro.codigo);
             iniciarHistorico({ tabela: "retrabalho", registroId: registro.codigo });
         }
 
