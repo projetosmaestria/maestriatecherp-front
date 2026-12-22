@@ -15,7 +15,7 @@ use CodeIgniter\Exceptions\PageNotFoundException;
  *
  * Permissões (033 - Faturamento - Consultas): 033.01 para a tela e o XML; 033.04 + 033.09 para excluir; 033.20 para
  * transmitir, consultar na SEFAZ, enviar carta de correção e e-mail e recuperar o XML; 033.03 para cancelar; 033.02 para o DACTE e o PDF da carta.
- * Cadastro do CT-e normal rodoviário (1065 - Cadastro de CT-e): 1065.01 para incluir e 1065.02 para alterar; visualizar segue a 033.01.
+ * Cadastro do CT-e rodoviário, com complemento, substituição, subcontratação e redespacho (1065 - Cadastro de CT-e): 1065.01 para incluir (também em lote, a partir das notas) e 1065.02 para alterar; visualizar segue a 033.01.
  * Operações em lote com os CT-e marcados (471 - Transmissão de NF em Lote): 471.01 para abrir, 471.02 para transmitir e 471.03 para a relação de divergências.
  */
 class Cte_consultation extends BaseController
@@ -81,6 +81,19 @@ class Cte_consultation extends BaseController
     {
         $this->context['id'] = (int) $id;
         return sem_permissao(self::PERMISSAO, self::TELA) ?? $this->formulario('view', 'Visualizar CT-e');
+    }
+
+    /** Gerar vários CT-e das notas de saída (não existe no desktop). A API confere a permissão de novo ao gerar. */
+    public function lote_notas()
+    {
+        if ($negado = sem_permissao(self::PERMISSAO_INCLUIR, self::TELA)) {
+            return $negado;
+        }
+        $this->context['styles'] = $this->styles;
+        $this->context['scripts'] = $this->scripts;
+        $this->context['scripts_m'] = ['/dist/js/general/cte_consultation/lote_notas/principal.js'];
+        $this->context['pagetitle'] = 'Gerar CT-e das notas';
+        return view('general/cte_consultation/lote_notas', $this->context);
     }
 
     private function formulario(string $metodo, string $titulo)

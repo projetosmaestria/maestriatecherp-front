@@ -28,7 +28,7 @@ const SITUACOES = {
 export function desenharResumo(t) {
     const c = t.cliente || {};
     definirCobrancaRegistrada(t.cobranca_registrada);
-    lembrar({ boleto_banco: t.boleto_banco, codigo: t.codigo, documento: t.documento, valor: t.valor, acrescimo: t.acrescimo, valor_pago: t.valor_pago, data_pagamento: t.data_pagamento, vencimento: t.vencimento,
+    lembrar({ cartorio: (t.cobranca || {}).cartorio, protesto: (t.cobranca || {}).protesto, caucao: (t.cobranca || {}).caucao, perdido: (t.cobranca || {}).perdido, boleto_banco: t.boleto_banco, codigo: t.codigo, documento: t.documento, valor: t.valor, acrescimo: t.acrescimo, valor_pago: t.valor_pago, data_pagamento: t.data_pagamento, vencimento: t.vencimento,
         situacao: t.situacao, linha_digitavel: t.linha_digitavel, cad_nf: t.nota ? t.nota.codigo : null, cliente: { codigo: c.codigo, nome: c.nome, apelido: c.apelido, celular: c.celular, telefone: c.telefone } });
     // Nome em destaque conforme o parâmetro do sistema EXIBIR_NOME_CLI_FOR (R = razão social, F = fantasia)
     const [principal, outro] = t.nome_exibido === "F" ? [c.apelido, c.nome] : [c.nome, c.apelido];
@@ -78,8 +78,10 @@ export function desenharResumo(t) {
             ${linha("Boleto no banco", seloBoletoBanco(t.boleto_banco))}
             ${linha("Remessa", cobranca.em_remessa ? "enviado em remessa de cobrança" : "")}
             ${linha("Cartório", cobranca.cartorio ? `desde ${dataBr(cobranca.cartorio)}` : "")}
+            ${linha("Protesto", cobranca.protesto ? `desde ${dataBr(cobranca.protesto)}` : "")}
             ${linha("Caução", cobranca.caucao ? `desde ${dataBr(cobranca.caucao)}` : "")}
             ${linha("Perdido", cobranca.perdido ? `desde ${dataBr(cobranca.perdido)}` : "")}
+            ${linha("Motivo do perdido", escapar(cobranca.motivo_perdido))}
             ${linha("Descontado", cobranca.descontado ? `em ${dataBr(cobranca.descontado.data)}${cobranca.descontado.conta ? ` · ${escapar(cobranca.descontado.conta)}` : ""}` : "")}
             ${linha("Históricos de cobrança", t.historicos_cobranca ? `${t.historicos_cobranca}${t.ultimo_historico ? ` (último em ${dataBr(t.ultimo_historico)})` : ""}` : "")}
             ${t.nota ? linha("Faturamento", `<a href="${base()}/financial/billings/view/${t.nota.codigo}">NF ${escapar(t.nota.numero)}${t.nota.serie ? ` ${escapar(t.nota.serie)}` : ""} · ${dataBr(t.nota.data)}</a>`) : linha("Origem", "lançado manualmente")}
@@ -92,7 +94,7 @@ export function desenharResumo(t) {
         abrir: `${base()}/financial/receipts/view/${encodeURIComponent(t.codigo)}`,
         rotuloAbrir: "Abrir título",
         editar: linkPermitido(`${base()}/financial/receipts/edit/${encodeURIComponent(t.codigo)}`, "alterar"),
-        menu: itensMenu({ boleto_banco: t.boleto_banco, codigo: t.codigo, documento: t.documento, valor: t.valor, acrescimo: t.acrescimo, valor_pago: t.valor_pago, data_pagamento: t.data_pagamento,
+        menu: itensMenu({ cartorio: cobranca.cartorio, protesto: cobranca.protesto, caucao: cobranca.caucao, perdido: cobranca.perdido, boleto_banco: t.boleto_banco, codigo: t.codigo, documento: t.documento, valor: t.valor, acrescimo: t.acrescimo, valor_pago: t.valor_pago, data_pagamento: t.data_pagamento,
             vencimento: t.vencimento, situacao: t.situacao, linha_digitavel: t.linha_digitavel, cad_nf: t.nota ? t.nota.codigo : null,
             cliente: { codigo: c.codigo, nome: c.nome, apelido: c.apelido, celular: c.celular, telefone: c.telefone } }),
     });

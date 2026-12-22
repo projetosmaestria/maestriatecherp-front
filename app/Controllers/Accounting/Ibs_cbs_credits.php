@@ -86,11 +86,13 @@ class Ibs_cbs_credits extends BaseController
             return $negado;
         }
         $base = (string) $this->request->getGet('base');
-        // Validar integração: o botão aparece para todos; só o supervisor (ou acesso restrito) roda — a API confere de novo
+        // Validar integração: o botão aparece para todos; só o supervisor (ou acesso restrito) roda — a API confere de novo.
+        // Na Produção, a validação é só de leitura e só pelo Acesso restrito (equipe da Xkey)
         $acesso = acesso_usuario();
         return $this->tela('configuracao', 'Credencial da Receita', 'configuracao.js', [
             'base' => preg_match('/^\d{8}$/', $base) ? $base : '',
             'supervisor' => eh_supervisor($acesso['supervisor'] ?? 'N') || !empty($acesso['restrito']),
+            'restrito' => !empty($acesso['restrito']),
         ]);
     }
 

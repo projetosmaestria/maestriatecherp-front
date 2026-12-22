@@ -4,6 +4,8 @@ import { avisoPermissao } from "../../../helpers/permissao.js";
 import { abrirBaixa, estornarBaixa } from "../../baixa/baixa_titulos.js";
 import { abrirAgrupamento, cancelarAgrupamento } from "../../title_grouping/acoes.js";
 import { abrirRateio } from "../../rateio/rateio.js";
+import { itensSituacao, ehSituacao, abrirSituacao } from "../../titulos_situacoes.js";
+import { abrirAnexosRegistro } from "../../../helpers/anexos_registro.js";
 import { cancelarDesconto, estornarCancelamento } from "../../bill_discounts/acoes_titulo.js";
 import { integracaoAtiva as projurisAtiva } from "../../../helpers/projuris_campo.js";
 import { itensBoletoBanco, executarAcaoBanco } from "../../cobranca_bancaria/boleto_banco.js";
@@ -14,6 +16,7 @@ import { itensBoletoBanco, executarAcaoBanco } from "../../cobranca_bancaria/bol
  * cobrança, copiar a linha digitável, detalhes da baixa, agrupamento (origem e destino), rateio, histórico de
  * cobrança, faturamento de origem, histórico do cliente e duplicar. Sem a permissão o item aparece e o clique mostra
  * o aviso (data-aviso-<ação> da .tela); a API confere de novo.
+ * Grupo "Situação de cobrança" (cartório, protesto, caução e perdido): ../../titulos_situacoes.js.
  * Grupo "Boleto no banco" (cobrança registrada pelo SAX Web, ../../cobranca_bancaria/boleto_banco.js): só aparece
  * quando a empresa usa a cobrança registrada (a listagem e a prévia devolvem cobranca_registrada) ou o título já tem
  * boleto do SAX Web, como os itens de integração.
@@ -35,6 +38,7 @@ const GRUPOS = [
     ]],
     ["Ações", [
         ["ratear", "fa-chart-pie", "Ratear"],
+        ["anexos", "fa-paperclip", "Anexos"],
         ["duplicar", "fa-clone", "Duplicar título"],
         ["agrupar", "fa-object-group", "Agrupar/desmembrar a partir deste título"],
         ["cancelar-agrupamento", "fa-object-ungroup", "Cancelar agrupamento/desmembramento"],
@@ -57,9 +61,11 @@ let cobrancaRegistrada = false;
 export function definirCobrancaRegistrada(usa) {
     if (usa !== undefined) cobrancaRegistrada = !!usa;
 }
-const gruposDoTitulo = (t) => (cobrancaRegistrada || t.boleto_banco
-    ? [["Boleto no banco", itensBoletoBanco(t)], ...gruposVisiveis()]
-    : gruposVisiveis());
+function gruposDoTitulo(t) {
+    const [consultar, acoes, ...outros] = gruposVisiveis();
+    const grupos = [consultar, acoes, ["Situação de cobrança", itensSituacao("R", t)], ...outros];
+    return cobrancaRegistrada || t.boleto_banco ? [["Boleto no banco", itensBoletoBanco(t)], ...grupos] : grupos;
+}
 
 const recebido = (t) => t.situacao === "recebido" || Number(t.valor_pago) > 0 || (/^\d{4}-\d{2}-\d{2}/.test(String(t.data_pagamento || "")) && String(t.data_pagamento) > "1900-01-01");
 const digitos = (t) => String(t || "").replace(/\D/g, "");
@@ -305,6 +311,7 @@ export function ligarAcoesReceber({ aoAlterar } = {}) {
                 baixa(t); break;
             case "agrupamento": agrupamento(t); break;
             case "ratear": abrirRateio({ tipo: "R", codigo: t.codigo, subtitulo: titulo(t), aoGravar: aoAlterar }); break;
+            case "anexos": abrirAnexosRegistro({ url: `/contas_receber/${encodeURIComponent(t.codigo)}/anexos`, subtitulo: titulo(t) }); break;
             case "cobranca": cobranca(t, aoAlterar); break;
             case "faturamento":
                 if (!t.cad_nf && !(t.nota && t.nota.codigo)) return toastr["info"]("Este título foi lançado manualmente; não tem faturamento de origem.");
@@ -323,7 +330,10 @@ export function ligarAcoesReceber({ aoAlterar } = {}) {
             case "cancelar-desconto": cancelarDesconto(t, aoAlterar); break;
             case "estornar-cancelamento-desconto": estornarCancelamento(t, aoAlterar); break;
             case "projuris": vinculoProjuris(t, aoAlterar); break;
-            default: executarAcaoBanco(acao, t, aoAlterar); break;
+            default:
+                if (ehSituacao(acao)) abrirSituacao({ tipo: "R", acao, codigos: [t.codigo], aoConcluir: aoAlterar });
+                else executarAcaoBanco(acao, t, aoAlterar);
+                break;
         }
     });
 }

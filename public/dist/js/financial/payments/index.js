@@ -11,6 +11,7 @@ import { ligarAcoesPagar } from "./utils/acoes.js";
 import { avisarSeNoBanco } from "./utils/banco.js";
 import { abrirBaixa } from "../baixa/baixa_titulos.js";
 import { ligarAlteracao } from "../../helpers/alteracao_dinamica.js";
+import { ligarSituacoesLote, atualizarBotaoSituacoes } from "../titulos_situacoes.js";
 
 const CHAVE_FILTROS = "pagamentos_filtros";
 const CHAVE_VISAO = "pagamentos_visao";
@@ -108,6 +109,7 @@ function atualizarBotaoRemover() {
     totais.desenhar(ids, { selecao: visao === "grade" });
     $("#btnAbrirRemover").prop("disabled", qtd === 0).html(`<i class="fas fa-trash-alt mr-1"></i> Remover${qtd ? ` (${qtd})` : " selecionados"}`);
     $("#btnBaixarSelecionados").prop("disabled", qtd === 0).html(`<i class="fas fa-hand-holding-usd mr-1"></i> Baixar${qtd ? ` (${qtd})` : " selecionados"}`);
+    atualizarBotaoSituacoes(qtd);
     $("#btnAlterarSelecionados").html(`<i class="fas fa-random mr-1"></i> Alterar${qtd ? ` (${qtd})` : ""}`);
     if (alteracao && alteracao.aberto()) alteracao.atualizarAlcance();
 }
@@ -275,6 +277,9 @@ $(async function () {
         if (await avisarSeNoBanco(ids)) return;
         abrirBaixa({ tipo: "P", codigos: ids, aoConcluir: aposBaixa });
     });
+
+    // Aceite e perdido dos marcados, tudo ou nada
+    ligarSituacoesLote({ tipo: "P", marcados: () => tabela.column(0).checkboxes.selected().toArray().map(String), aoConcluir: aposBaixa });
 
     // Exclusão em lote, tudo ou nada: 409 lista os títulos baixados, com lançamento ou gerados por faturamento
     $("#btnAbrirRemover").on("click", async () => {

@@ -3,7 +3,7 @@
 <?= $this->section('content') ?>
 <?php
 /*
- * Cadastro de CT-e normal rodoviário (SAX desktop: VENDAS/form_cadastro/u_cadastroCTE.pas): incluir, alterar e visualizar.
+ * Cadastro de CT-e rodoviário: normal, complemento e substituição, com serviço normal, subcontratação ou redespacho (SAX desktop: VENDAS/form_cadastro/u_cadastroCTE.pas). Incluir, alterar e visualizar.
  * Página única: os dados essenciais em cards e os complementares em seções recolhíveis. Os dados vêm da API
  * (/consulta_cte/cadastro/*, /consulta_cte/:id/edicao) e a gravação é POST/PUT /consulta_cte. Não transmite: a transmissão é na Consulta CT-e.
  */
@@ -32,7 +32,7 @@ $secao = fn(string $id, string $nome, string $resumo) =>
         <div class="tela-cabecalho">
             <div>
                 <h1><?= $titulo ?><?= $method === 'create' ? '' : ' <small class="text-muted">nº <span id="titulo_numero"></span></small>' ?></h1>
-                <small class="text-muted">CT-e normal, transporte rodoviário. Depois de gravar, transmita pela Consulta CT-e.</small>
+                <small class="text-muted">Transporte rodoviário. Depois de gravar, transmita pela Consulta CT-e.</small>
             </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-cadastro-de-ct-e', 'o cadastro de CT-e') ?>
@@ -55,6 +55,11 @@ $secao = fn(string $id, string $nome, string $resumo) =>
                 <div class="card-header"><h2 class="card-title">Emissão</h2></div>
                 <div class="card-body pb-1">
                     <div class="row">
+                        <?= $select('tipo', 'Tipo do CT-e', 'col-12 col-md-6 col-xl-4', true) ?>
+                        <?= $select('servico', 'Tipo de serviço', 'col-12 col-md-6 col-xl-4', true) ?>
+                        <div class="col-12 col-xl-4 d-flex align-items-center"><p class="ajuda mb-3" id="ajuda_tipo" aria-live="polite"></p></div>
+                    </div>
+                    <div class="row">
                         <?= $select('empresa', 'Empresa (transportadora)', 'col-12 col-md-6 col-xl-4', true) ?>
                         <?= $select('transacao', 'Transação', 'col-12 col-md-6 col-xl-4', true) ?>
                         <?= $select('serie', 'Série', 'col-6 col-md-3 col-xl-2', true) ?>
@@ -69,32 +74,52 @@ $secao = fn(string $id, string $nome, string $resumo) =>
                         <?= $campo('data_saida', 'Saída', 'col-6 col-md-3 col-xl-2', '', true, 'date') ?>
                         <?= $campo('data_previsao', 'Previsão de entrega', 'col-12 col-md-4 col-xl-2', '', false, 'date') ?>
                         <?= $busca('vendedor', 'Vendedor', 'col-12 col-md-8 col-xl-4', true) ?>
-                        <?= $campo('rntrc', 'RNTRC', 'col-12 col-md-4 col-xl-2', 'inputmode="numeric" maxlength="8"', true) ?>
+                        <?= $campo('rntrc', 'RNTRC', 'col-12 col-md-4 col-xl-2 so-transporte', 'inputmode="numeric" maxlength="8"', true) ?>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CT-e complementado ou substituído -->
+            <div class="card d-none" id="card_referencia">
+                <div class="card-header"><h2 class="card-title" id="titulo_referencia">CT-e de origem</h2></div>
+                <div class="card-body pb-1">
+                    <div id="avisos_referencia" aria-live="polite"></div>
+                    <div class="row">
+                        <?= $busca('referencia', 'CT-e', 'col-12 col-xl-6', true) ?>
+                        <div class="col-12 col-xl-6 d-none" id="grupo_observacao_substituicao">
+                            <div class="form-group">
+                                <label for="observacao_substituicao" class="obrigatorio">Observação da substituição</label>
+                                <textarea id="observacao_substituicao" class="form-control" rows="4" maxlength="500"></textarea>
+                                <small class="ajuda">Sai no CT-e. Complete o fim do texto com o motivo do erro.</small>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <!-- Documentos -->
-            <div class="card">
+            <div class="card" id="card_documentos">
                 <div class="card-header d-flex flex-wrap align-items-center justify-content-between" style="gap:.5rem">
                     <h2 class="card-title mb-0">Documentos transportados</h2>
                     <?php if (!$ver): ?>
-                        <div class="d-flex flex-wrap ml-auto" style="gap:.5rem">
+                        <div class="ml-auto" id="acoes_documentos"><div class="d-flex flex-wrap" style="gap:.5rem">
+                            <button type="button" class="btn btn-outline-primary btn-sm d-none" id="btn_doc_cte"><i class="fas fa-truck mr-1"></i> XML do CT-e anterior</button>
                             <button type="button" class="btn btn-outline-primary btn-sm" id="btn_doc_nota"><i class="fas fa-file-invoice mr-1"></i> Nota do SAX</button>
                             <button type="button" class="btn btn-outline-primary btn-sm" id="btn_doc_xml"><i class="fas fa-file-code mr-1"></i> XML da NF-e</button>
                             <button type="button" class="btn btn-outline-secondary btn-sm" id="btn_doc_outro" data-toggle="collapse" data-target="#grupo_doc_outro" aria-expanded="false" aria-controls="grupo_doc_outro"><i class="fas fa-keyboard mr-1"></i> Digitar</button>
-                            <input type="file" id="arquivo_xml" accept=".xml,text/xml,application/xml" multiple class="d-none" aria-label="Arquivos XML da NF-e">
-                        </div>
+                            <input type="file" id="arquivo_xml" accept=".xml,text/xml,application/xml" multiple class="d-none" aria-label="Arquivos XML da NF-e ou do CT-e anterior">
+                        </div></div>
                     <?php endif ?>
                 </div>
                 <?php if (!$ver): ?>
                     <div class="card-body pb-0">
-                        <p class="ajuda mb-2">Comece pela nota do SAX ou pelo XML da NF-e: as partes, o percurso e a carga são preenchidos com os dados dela. Pode incluir várias.</p>
+                        <p class="ajuda mb-2" id="ajuda_documentos"></p>
                         <div class="collapse" id="grupo_doc_outro">
                             <div class="row align-items-end">
                                 <?= $select('doc_tipo', 'Documento', 'col-12 col-md-4 col-xl-2') ?>
-                                <?= $campo('doc_chave', 'Chave de acesso', 'col-12 col-md-8 col-xl-4 doc-nfe', 'inputmode="numeric" maxlength="54" placeholder="44 dígitos"') ?>
+                                <?= $campo('doc_chave', 'Chave de acesso', 'col-12 col-md-8 col-xl-4 doc-chave', 'inputmode="numeric" maxlength="54" placeholder="44 dígitos"') ?>
                                 <?= $campo('doc_numero', 'Número', 'col-6 col-md-4 col-xl-2 doc-outro', 'maxlength="10"') ?>
+                                <?= $campo('doc_emissor', 'Transportadora que emitiu', 'col-12 col-md-6 col-xl-4 doc-cte', 'maxlength="60" placeholder="Pelo cadastro, se vazio"') ?>
                                 <?= $campo('doc_data', 'Emissão', 'col-6 col-md-4 col-xl-2', '', false, 'date') ?>
                                 <?= $campo('doc_total', 'Valor (R$)', 'col-6 col-md-4 col-xl-2', 'inputmode="decimal"') ?>
                                 <div class="col-6 col-md-4 col-xl-2"><div class="form-group"><button type="button" class="btn btn-outline-primary btn-block" id="btn_doc_adicionar"><i class="fas fa-plus mr-1"></i> Adicionar</button></div></div>
@@ -159,7 +184,7 @@ $secao = fn(string $id, string $nome, string $resumo) =>
             </div>
 
             <!-- Carga -->
-            <div class="card">
+            <div class="card" id="card_carga">
                 <div class="card-header d-flex flex-wrap align-items-center justify-content-between" style="gap:.5rem">
                     <h2 class="card-title mb-0">Carga</h2>
                     <?php if (!$ver): ?>

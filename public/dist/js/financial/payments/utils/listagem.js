@@ -260,6 +260,10 @@ function card(t) {
             <div class="pc-acoes">
                 <a href="${window.base_url || ""}/financial/payments/view/${t.codigo}" class="btn btn-sm btn-light border"><i class="fas fa-external-link-alt mr-1"></i>Abrir título</a>
                 ${linkFaturamento(t, "btn btn-sm btn-light border")}
+                <div class="btn-group">
+                    <button type="button" class="btn btn-sm btn-light border dropdown-toggle" data-toggle="dropdown" data-boundary="window" aria-expanded="false">Mais ações</button>
+                    <div class="dropdown-menu dropdown-menu-right menu-acoes-registro">${itensMenu(t)}</div>
+                </div>
             </div>
         </article>`;
 }
