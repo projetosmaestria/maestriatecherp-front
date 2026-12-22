@@ -2351,7 +2351,7 @@
 					['Pautas de chamada', 'fa-clipboard-list', 'pedagogia/cadastros/pautas', '1059.01', 'pautas'],
 					['Transferências', 'fa-exchange-alt'],
 					['Avaliações', 'fa-star-half-alt'],
-					['Aluno x presença', 'fa-user-check'],
+					['Aluno x presença', 'fa-user-check', 'pedagogia/cadastros/presencas', '1059.01', 'presencas'],
 				]],
 				['Atividade extra classe', 'fa-running', [
 					['Atividades', 'fa-running'],
@@ -2359,7 +2359,7 @@
 				]],
 				['Agendamentos', 'fa-calendar-alt', [
 					['Feriados', 'fa-calendar-day', 'financial/holidays', '1026.01', null, '\App\Controllers\Financial\Holidays'],
-					['Reposições', 'fa-redo'],
+					['Reposições', 'fa-redo', 'pedagogia/cadastros/reposicoes', '1059.01', 'reposicoes'],
 				]],
 			];
 			// Cadastro aberto: o segmento da rota (pedagogia/cadastros/<cadastro>) marca o item ativo

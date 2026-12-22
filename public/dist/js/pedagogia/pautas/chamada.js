@@ -2,6 +2,7 @@ import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { avisoPermissao } from "../../helpers/permissao.js";
 import { buscarColaborador, nomeColaborador } from "../../helpers/buscas/colaborador.js";
 import { janela, consultar, falhou, tabela } from "../../helpers/acoes_registro.js";
+import { abrirFormReposicao, rotaGuia, historicoObservacao } from "../reposicoes/modal.js";
 import { iniciarHistorico } from "../../helpers/historico.js";
 import { seloSituacao, pautaDaTurma, excluirChamada, finalizarDisciplina, rotaChamada, duracao } from "../cadastros/pauta.js";
 
@@ -303,12 +304,14 @@ function menuAluno(a) {
         if (a.justificada !== "S") item("agendar-reposicao", "fa-calendar-plus", "Agendar reposição", "reposicao");
     }
     if (a.reposicao) {
+        item("alterar-reposicao", "fa-calendar-alt", "Alterar reposição", "reposicao");
         item("presenca-reposicao", "fa-user-check", "Presença na reposição", "reposicao");
-        item("guia", "fa-print", "Guia de reposição", "");
+        item("guia", "fa-print", "Guia de reposição", "relatorios");
         item("excluir-reposicao", "fa-calendar-times", "Excluir reposição", "reposicao");
     }
     if (itens.length) itens.push('<div class="dropdown-divider"></div>');
     item("observacao", "fa-comment-medical", "Observação no histórico do aluno", "obs-incluir");
+    item("historico-observacao", "fa-comments", "Histórico de observação do aluno", "obs-ver");
     item("status-contrato", "fa-history", "Histórico de status do contrato", "");
     return `<div class="btn-group"><button type="button" class="btn btn-sm btn-light border dropdown-toggle" data-toggle="dropdown" data-boundary="window" aria-expanded="false" title="Ações do aluno"><i class="fas fa-ellipsis-h"></i><span class="sr-only">Ações do aluno</span></button>
         <div class="dropdown-menu dropdown-menu-right">${itens.join("")}</div></div>`;
@@ -339,94 +342,13 @@ async function justificar(a) {
 }
 
 async function agendarReposicao(a) {
-    const $m = janela("Agendar reposição", esc(`${a.nome} · aula de ${dataBr(estado.dados.aula.data)} (${estado.dados.aula.nome_disciplina})`), "");
-    let onde;
-    try {
-        onde = await consultar(`/pauta/${ID}/turmas_reposicao`);
-    } catch (e) {
-        falhou($m, e);
-        return;
-    }
-    const turmas = onde.turmas || [];
-    const salas = onde.salas || [];
-    let professor = null;
-    $m.find(".modal-body").html(`
-        <div class="form-group">
-            <label class="obrigatorio">Onde repor</label>
-            <select id="rep_tipo" class="form-control" data-segmentos>
-                <option value="OUTRA_TURMA">Em outra turma</option>
-                <option value="DIA_ESPECIAL">Em um dia especial</option>
-            </select>
-        </div>
-        <div class="form-group" id="rep_grupo_turma">
-            <label for="rep_turma" class="obrigatorio">Turma</label>
-            <select id="rep_turma" class="form-control"><option value="">Escolha</option>${turmas.map((t) => `<option value="${t.valor}" data-proxima="${t.proxima_aula || ""}">${esc(t.texto)}${t.dias ? ` · ${esc(t.dias.toLowerCase())}` : ""}${t.proxima_aula ? ` · próxima aula da disciplina ${dataBr(t.proxima_aula)}` : ""}</option>`).join("")}</select>
-            <small class="ajuda">Turmas do mesmo curso. Professor, sala e horário vêm do horário da turma no dia, se você não escolher.</small>
-        </div>
-        <div class="form-row">
-            <div class="form-group col-12 col-sm-4"><label for="rep_data" class="obrigatorio">Data</label><input type="date" id="rep_data" class="form-control"></div>
-            <div class="form-group col-6 col-sm-4"><label for="rep_inicio" class="rep-hora-obrig">Início</label><input type="time" id="rep_inicio" class="form-control"></div>
-            <div class="form-group col-6 col-sm-4"><label for="rep_fim" class="rep-hora-obrig">Fim</label><input type="time" id="rep_fim" class="form-control"></div>
-        </div>
-        <div class="form-row">
-            <div class="form-group col-12 col-sm-6"><label class="rep-hora-obrig">Professor</label>
-                <div class="input-group"><input type="text" id="rep_professor" class="form-control" readonly placeholder="Do horário da turma">
-                <div class="input-group-append"><button type="button" class="btn btn-outline-secondary" id="rep_btn_professor"><i class="fas fa-search"></i></button></div></div></div>
-            <div class="form-group col-12 col-sm-6"><label for="rep_sala" class="rep-hora-obrig">Sala</label>
-                <select id="rep_sala" class="form-control"><option value="">Do horário da turma</option>${salas.map((s) => `<option value="${s.valor}">${esc(s.texto)}</option>`).join("")}</select></div>
-        </div>
-        <div class="form-group"><label for="rep_justificativa">Observação</label><textarea id="rep_justificativa" class="form-control" rows="2" maxlength="5000"></textarea></div>`);
-    if (window.iniciarSegmentos) window.iniciarSegmentos($m[0]);
-    const ajustarTipo = () => {
-        const especial = $m.find("#rep_tipo").val() === "DIA_ESPECIAL";
-        $m.find("#rep_grupo_turma").toggleClass("d-none", especial);
-        $m.find(".rep-hora-obrig").toggleClass("obrigatorio", especial);
-        $m.find("#rep_professor").attr("placeholder", especial ? "Escolha" : "Do horário da turma");
-        $m.find("#rep_sala option:first").text(especial ? "Escolha" : "Do horário da turma");
-    };
-    $m.find("#rep_tipo").on("change", ajustarTipo);
-    ajustarTipo();
-    $m.find("#rep_turma").on("change", function () {
-        const proxima = $(this).find("option:selected").data("proxima");
-        if (proxima && !$m.find("#rep_data").val()) $m.find("#rep_data").val(proxima);
-    });
-    $m.find("#rep_btn_professor").on("click", () => buscarColaborador({
-        titulo: "Professor da reposição",
-        aoSelecionar: (c) => { professor = Number(c.codigo); $m.find("#rep_professor").val(nomeColaborador(c)); },
-    }));
-    $m.find(".modal-footer").html(`<button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancelar</button>
-        <button type="button" class="btn btn-primary" id="rep_salvar"><i class="fas fa-save mr-1"></i> Agendar</button>`);
-    $m.find("#rep_salvar").on("click", async () => {
-        const tipo = $m.find("#rep_tipo").val();
-        const corpo = {
-            tipo, turma: tipo === "OUTRA_TURMA" ? $m.find("#rep_turma").val() : null, data: $m.find("#rep_data").val(),
-            hora_inicio: $m.find("#rep_inicio").val(), hora_fim: $m.find("#rep_fim").val(), professor, sala: $m.find("#rep_sala").val() || null,
-            justificativa: $m.find("#rep_justificativa").val().trim(),
-        };
-        const faltam = [];
-        if (tipo === "OUTRA_TURMA" && !corpo.turma) faltam.push("Turma");
-        if (!corpo.data) faltam.push("Data");
-        if (tipo === "DIA_ESPECIAL") {
-            if (!corpo.hora_inicio || !corpo.hora_fim) faltam.push("Início e fim");
-            if (!professor) faltam.push("Professor");
-            if (!corpo.sala) faltam.push("Sala");
-        }
-        if (faltam.length) {
-            Swal.fire({ icon: "warning", title: "Falta preencher", html: `<ul class="text-left mb-0">${faltam.map((f) => `<li>${f}</li>`).join("")}</ul>` });
-            return;
-        }
-        const r = await api_requisicao("POST", `/pauta/${ID}/chamada/${a.controle}/reposicao`, corpo);
-        if (!r.ok) {
-            avisarErroApi(r, "Não foi possível agendar a reposição");
-            return;
-        }
-        $m.modal("hide");
-        const { isConfirmed } = await Swal.fire({ icon: "success", title: "Reposição agendada", text: "Quer imprimir a guia de reposição para o aluno?", showCancelButton: true, confirmButtonText: "Imprimir guia", cancelButtonText: "Agora não" });
-        if (isConfirmed && r.dados && r.dados.reposicao) window.open(`${base()}/pedagogia/pautas/guia/${r.dados.reposicao}`, "_blank");
-        await recarregar();
+    await abrirFormReposicao({
+        pauta: ID, controle: a.controle, aluno: a.nome, aula: { data: estado.dados.aula.data, nome_disciplina: estado.dados.aula.nome_disciplina },
+        aoGravar: recarregar,
     });
 }
 
+/** Históricos do aluno (observações, inclusive as automáticas de reposição), os mesmos do cadastro de clientes. */
 async function presencaReposicao(a) {
     const { isConfirmed, isDenied, dismiss } = await Swal.fire({
         title: "Presença na reposição", html: `${esc(a.nome)} · ${esc(detalheReposicao(a))}<p class="small text-muted mt-2 mb-0">A reposição com presença vale como presença na aula perdida.</p>`,
@@ -512,7 +434,9 @@ $(async function () {
         else if (acao === "agendar-reposicao") agendarReposicao(a);
         else if (acao === "presenca-reposicao") presencaReposicao(a);
         else if (acao === "excluir-reposicao") excluirReposicao(a);
-        else if (acao === "guia") window.open(`${base()}/pedagogia/pautas/guia/${a.reposicao}`, "_blank");
+        else if (acao === "alterar-reposicao") abrirFormReposicao({ reposicao: a.reposicao, aoGravar: recarregar });
+        else if (acao === "guia") window.open(rotaGuia(a.reposicao), "_blank");
+        else if (acao === "historico-observacao") historicoObservacao(a);
         else if (acao === "observacao") observacao(a);
         else if (acao === "status-contrato") statusContrato(a);
     });

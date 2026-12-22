@@ -4,6 +4,7 @@ import { escapar, moeda, dataBr, base, janela, consultar, cartao, abrirTelaFiltr
 import { observacoes, historicoStatus } from "../../sales/utils/mais_acoes_vendas.js";
 import { imprimirComModelo } from "../../../helpers/documentos.js";
 import { abrirAssinatura } from "../../../helpers/assinatura_eletronica.js";
+import { frequenciaContrato } from "../../../pedagogia/presencas/frequencia.js";
 
 /*
  * "Mais ações" de Vendas > Contratos (linha da grid e rodapé da prévia), a partir do menu da consulta de contratos do
@@ -15,7 +16,7 @@ import { abrirAssinatura } from "../../../helpers/assinatura_eletronica.js";
  *   Contrato   Adicionar adendo e Duplicar (017.12), Reajustar (017.84), Renovar (017.85), Assinatura eletrônica (017.86),
  *              Imprimir o contrato em PDF (017.08 / 019.07)
  *   Consultar  Observações (017.20 / 019.15), Histórico de status, Títulos do contrato (Contas a receber filtrado, 102.01),
- *              Histórico do cliente (001.10)
+ *              Histórico do cliente (001.10), Frequência nas aulas (Pedagógico, 1059.01: contrato de curso com aulas lançadas)
  */
 
 const PERIODOS = { Q: "Quinzenal", M: "Mensal", B: "Bimestral", T: "Trimestral", S: "Semestral", A: "Anual" };
@@ -75,11 +76,12 @@ export function menuContrato(r) {
             ["historico-status", "fa-history", "Histórico de status"],
             ["titulos", "fa-file-invoice-dollar", "Títulos do contrato"],
             ["historico-cliente", "fa-user-clock", "Histórico do cliente"],
+            ["frequencia", "fa-user-check", "Frequência nas aulas (Pedagógico)"],
         ]],
     ];
     // Permissões dos itens do grupo (data-aviso-<chave>): as chaves dos itens que têm aviso próprio
     const mapa = { adendo: "duplicar", duplicar: "duplicar", reajustar: "reajustar", renovar: "renovar", assinatura: "assinatura", imprimir: "imprimir", "imprimir-modelo": "imprimir",
-        observacoes: "observacoes", "historico-status": "", titulos: "titulos", "historico-cliente": "historico-cliente" };
+        observacoes: "observacoes", "historico-status": "", titulos: "titulos", "historico-cliente": "historico-cliente", frequencia: "frequencia" };
     const extras = grupos.map(([titulo, itens], g) => `${g ? '<div class="dropdown-divider"></div>' : ""}<h6 class="dropdown-header">${titulo}</h6>${itens.map(([acao, icone, texto]) => {
         const aviso = mapa[acao] ? avisoPermissao(mapa[acao]) : "";
         const atributos = aviso ? `data-sem-permissao="${escapar(aviso)}"` : `data-acao-contrato="${acao}" data-codigo="${escapar(r.codigo)}"`;
@@ -346,6 +348,7 @@ export function ligarAcoesContrato({ regras, registro, listaStatus, aoConcluir }
             case "historico-status": historicoStatus(codigo); break;
             case "titulos": titulos(r); break;
             case "historico-cliente": historicoCliente(r); break;
+            case "frequencia": frequenciaContrato(codigo); break;
             default: break;
         }
     });
