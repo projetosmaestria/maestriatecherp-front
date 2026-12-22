@@ -44,7 +44,7 @@ $naTurma = ['TRANSFERIDO' => 'transferido', 'REMOVIDO' => 'removido da turma', '
                     <?php endforeach ?>
                     <td class="nt-num <?= $al->media !== null && $minMedia > 0 && (float) $al->media < $minMedia ? 'nt-baixo' : '' ?>"><b><?= $al->media === null ? '—' : $nota($al->media) ?></b></td>
                     <td class="nt-num <?= $al->frequencia !== null && $minFreq > 0 && (float) $al->frequencia < $minFreq ? 'nt-baixo' : '' ?>"><?= $al->frequencia === null ? '—' : $peso($al->frequencia) . '%' ?>
-                        <div class="nt-sub"><?= (int) $al->presentes ?> de <?= (int) $al->aulas ?> aulas</div></td>
+                        <div class="nt-sub"><?= (int) $al->presentes ?> de <?= (int) $al->aulas ?> <?= (int) $al->aulas === 1 ? 'aula' : 'aulas' ?></div></td>
                     <td class="nt-<?= esc($al->situacao, 'attr') ?>"><?= esc($situacoes[$al->situacao] ?? $al->situacao) ?></td>
                 </tr>
             <?php endforeach ?>
