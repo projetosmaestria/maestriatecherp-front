@@ -47,7 +47,7 @@ async function salvar() {
 
     if (!url) {
         const c = await Swal.fire({
-            icon: "warning", title: "Desligar o SysNF desta empresa?", text: "Sem o endereço, a empresa deixa de emitir NFS-e, NFC-e e NF-e pelo SysNF.",
+            icon: "warning", title: "Desligar o SysNF desta empresa?", text: "Sem o endereço, a empresa deixa de emitir NFS-e, NFC-e, NF-e e CT-e pelo SysNF.",
             showCancelButton: true, confirmButtonText: "Desligar", cancelButtonText: "Cancelar",
         });
         if (!c.isConfirmed) return;

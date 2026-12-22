@@ -595,6 +595,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Vendas > Consulta CTE (TFRM_ConsultaCTE do desktop)
         $routes->get('cte_consultation', 'Cte_consultation::index');
         $routes->get('cte_consultation/xml/(:num)', 'Cte_consultation::xml/$1');
+        $routes->get('cte_consultation/dacte/(:num)', 'Cte_consultation::dacte/$1');
         $routes->get('cte_consultation/exportar/(:alpha)', 'Cte_consultation::exportar/$1');
         // Vendas > Utilitários > Agenda, Importação Planilha de Serviços e Importação de Produtos
         $routes->get('agenda', 'Agenda::index');
