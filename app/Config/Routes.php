@@ -947,6 +947,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Transferência entre contas (125.01): tela e recibo em PDF
         $routes->get('account_transfers', 'Account_transfers::index');
         $routes->get('account_transfers/recibo', 'Account_transfers::recibo');
+        $routes->get('plan_transfer', 'Plan_transfer::index');
+        $routes->get('plan_transfer/exportar/(:alpha)', 'Plan_transfer::exportar/$1');
         // Novo lançamento em conta movimento (120.02, CADMOVCONTAS.pas); gravação na API (/lancamento_conta)
         $routes->get('account_entries', 'Account_entries::index');
 
@@ -1650,6 +1652,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('shopping_extras/edit/(:alphanum)', 'Shopping_extras::edit/$1');
         $routes->get('shopping_extras/view/(:alphanum)', 'Shopping_extras::view/$1');
         $routes->get('shopping_extras/exportar/(:alpha)', 'Shopping_extras::exportar/$1');
+        $routes->get('shopping_billing_orders', 'Shopping_billing_orders::index');
+        $routes->get('shopping_billing_orders/create', 'Shopping_billing_orders::create');
+        $routes->get('shopping_billing_orders/edit/(:alphanum)', 'Shopping_billing_orders::edit/$1');
+        $routes->get('shopping_billing_orders/view/(:alphanum)', 'Shopping_billing_orders::view/$1');
+        $routes->get('shopping_billing_orders/exportar/(:alpha)', 'Shopping_billing_orders::exportar/$1');
+        $routes->get('shopping_billing_orders/relatorio/(:alphanum)', 'Shopping_billing_orders::relatorio/$1');
         $routes->get('box_history', 'Box_history::index');
         $routes->get('box_history/exportar/(:alpha)', 'Box_history::exportar/$1');
         $routes->get('store_billings', 'Store_billings::index');

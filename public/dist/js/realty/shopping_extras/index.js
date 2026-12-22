@@ -215,6 +215,10 @@ $(async function () {
             tabela.column(0).checkboxes.deselectAll();
             recarregar();
         },
+        depoisDeFaturar: (codigo) => {
+            if (painel.aberto()) painel.abrir(codigo);
+            recarregar();
+        },
     });
     ligarAcoesExtra();
 
