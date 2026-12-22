@@ -45,8 +45,8 @@ export async function carregarVinculados(codigo) {
     }));
     const htmlTitulos = titulos.map((t) => cartao({
         href: `${base()}/financial/payments/view/${t.codigo}`,
-        titulo: `Título ${escapar(t.documento || t.codigo)}${t.parcela ? `/${t.parcela}` : ""}`, selo: t.de_despesa ? "Gerado pelas despesas" : "",
-        detalhe: juntar([t.fornecedor, `vence ${dataBr(t.vencimento)}`, t.data_pagamento ? `pago em ${dataBr(t.data_pagamento)}` : "em aberto"]), valor: moeda(t.valor),
+        titulo: `Título ${escapar(t.documento || t.codigo)}`, selo: t.de_despesa ? "Gerado pelas despesas" : "",
+        detalhe: juntar([t.fornecedor, t.parcela ? `parcela ${t.parcela}` : "", `vence ${dataBr(t.vencimento)}`, t.data_pagamento ? `pago em ${dataBr(t.data_pagamento)}` : "em aberto"]), valor: moeda(t.valor),
     }));
     $corpo.html(`<p class="ajuda">Para vincular, escolha este retrabalho no campo "Retrabalho" da solicitação de compra, do orçamento de compra ou do pagamento.
             Só as contas a pagar entram no custo (${moeda(gastos)} em outros gastos vinculados); as geradas pelas despesas já são contadas em Despesas.</p>
