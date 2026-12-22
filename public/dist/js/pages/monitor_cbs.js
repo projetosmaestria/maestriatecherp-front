@@ -46,6 +46,12 @@ const CREDENCIAIS = {
     SEM: ["Sem credencial", "neutro"], ACEITA: ["Aceita", "ok"], RECUSADA: ["Recusada", "erro"],
     SEM_RESPOSTA: ["Sem resposta", "aviso"], NAO_TESTADA: ["Não testada", "neutro"],
 };
+// Situação da última validação da integração (credencial_cbs/validacao na API); outra situação aparece por extenso
+const VALIDACOES = {
+    CONCLUIDA: ["Concluída", "ok"], OK: ["Concluída", "ok"], FALHOU: ["Falhou", "erro"], ERRO: ["Falhou", "erro"],
+    EM_ANDAMENTO: ["Em andamento", "neutro"], PENDENTE: ["Pendente", "neutro"], CANCELADA: ["Cancelada", "neutro"],
+};
+const textoEnum = (v) => { const t = String(v || "").replace(/_/g, " ").toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); };
 const APIS = { CREDITOS: "Créditos", DEBITOS: "Débitos", PAGAMENTOS: "Pagamentos", RECOLHIMENTOS: "Recolhimentos" };
 const CHAVE_FILTROS = "monitor_cbs_filtros";
 
@@ -299,7 +305,7 @@ function raiz(r) {
             <div><dt>Ambiente</dt><dd>${esc(ambiente)}</dd></div>
             <div><dt>Produção confirmada em</dt><dd>${vazio(dataHora(r.producao_confirmada_em))}</dd></div>
             <div><dt>Busca diária</dt><dd>${r.agendado === null || r.agendado === undefined ? "—" : (r.agendado ? selo("Ligada", "ok") : selo("Desligada", "aviso"))}</dd></div>
-            <div><dt>Última validação</dt><dd>${v.situacao || v.concluida_em ? `${esc(v.situacao || "")}${v.concluida_em ? ` <span class="mcb-pequeno">${esc(dataHora(v.concluida_em))}</span>` : ""}` : "—"}</dd></div>
+            <div><dt>Última validação</dt><dd>${v.situacao || v.concluida_em ? `${v.situacao ? selo(...(VALIDACOES[v.situacao] || [textoEnum(v.situacao), "neutro"])) : ""}${v.concluida_em ? ` <span class="mcb-pequeno">${esc(dataHora(v.concluida_em))}</span>` : ""}` : "—"}</dd></div>
         </dl>
         ${apis ? `<table class="table grid-padrao mcb-tabela mcb-apis">
             <thead><tr><th>API</th><th>Última busca</th><th>Dias sem busca</th><th>Última falha</th><th>Cota hoje</th></tr></thead>
