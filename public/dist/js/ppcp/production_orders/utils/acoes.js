@@ -2,6 +2,7 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { escapar, qtd, base, itensMenu as montarItens, janela, consultar, falhou, tabela, listaPaginada } from "../../../helpers/acoes_registro.js";
 import { avisoPermissao, linkPermitido } from "../../../helpers/permissao.js";
 import { textoRoteiroOrigem } from "./detalhe.js";
+import { separarEstoque } from "./separar_estoque.js";
 import { distribuirLotes, informarLotesPendentes, resumoLotes } from "../../../helpers/buscas/lote_serie.js";
 
 /*
@@ -13,7 +14,8 @@ import { distribuirLotes, informarLotesPendentes, resumoLotes } from "../../../h
  *   Encerrar (424.06), Estornar encerramento (424.07), Excluir (424.11), Relatório da ordem (424.04), Etiquetas (400.08;
  *   acima da quantidade da OP exige 703.01) e o atalho para o Painel de operações filtrado pela OP.
  *   Ajuste de empenho (1038.01): abre a tela ppcp/production_orders/:id/empenho (também pelo botão da janela Encerrar).
- *   Encerramento parcial (424.08), Estornar encerramento parcial (424.09) e Separar estoque (424.05) continuam no SAX desktop.
+ *   Encerramento parcial (424.08) e Estornar encerramento parcial (424.09) continuam no SAX desktop.
+ *   Separar estoque (424.05): reserva os lotes dos componentes da ordem aberta (utils/separar_estoque.js).
  */
 
 const ordens = new Map();
@@ -88,9 +90,10 @@ async function componentes(op) {
         <td>${escapar(c.setor_nome || (c.setor ? `Setor ${c.setor}` : "—"))}</td>
         <td class="text-right grid-numero">${qtd(c.previsto)} ${escapar(c.unidade || "")}</td><td class="text-right grid-numero">${qtd(c.utilizado)}</td>
         <td class="text-right grid-numero">${c.perdido ? `<span class="text-danger">${qtd(c.perdido)}</span>` : "0"}</td>
+        <td class="text-right grid-numero">${c.lote_serie ? qtd(c.separado) : "—"}</td>
         <td>${c.produto_substituto ? `${qtd(c.substituido)} por ${escapar(c.substituto_descricao || `produto ${c.produto_substituto}`)}` : "—"}</td></tr>`);
-    $m.find(".modal-body").html(`<p class="ajuda mt-0">Previsto: quantidade da estrutura para a quantidade da ordem. Utilizado e perdido: o informado no ajuste de empenho, que sai do estoque no encerramento.</p>
-        ${tabela([["Componente"], ["Setor"], ["Previsto", 1], ["Utilizado", 1], ["Perdido", 1], ["Substituição"]], linhas, "Esta ordem não tem componentes.")}`);
+    $m.find(".modal-body").html(`<p class="ajuda mt-0">Previsto: quantidade da estrutura para a quantidade da ordem. Utilizado e perdido: o informado no ajuste de empenho, que sai do estoque no encerramento. Separado: lotes/séries reservados para a ordem em Separar estoque.</p>
+        ${tabela([["Componente"], ["Setor"], ["Previsto", 1], ["Utilizado", 1], ["Perdido", 1], ["Separado", 1], ["Substituição"]], linhas, "Esta ordem não tem componentes.")}`);
 }
 
 function apontamentos(op) {
@@ -214,7 +217,7 @@ async function encerrar(op) {
     // Lotes escolhidos na tela (null = a API decide: ajuste de empenho do desktop ou escolha automática FIFO)
     const lotesComp = d.componentes.map(() => null);
     let lotesAcabado = null;
-    const ORIGEM_LOTES = { empenho: "separados no ajuste de empenho", automatico: "escolha automática (FIFO, ordem de cadastro dos lotes)", pendente: "sem saldo suficiente nos lotes do setor: escolha os lotes" };
+    const ORIGEM_LOTES = { empenho: "escolhidos no ajuste de empenho", separado: "separados para a ordem", separado_automatico: "separados para a ordem, completados pelos mais antigos (FIFO)", automatico: "escolha automática (FIFO, ordem de cadastro dos lotes)", pendente: "sem saldo suficiente nos lotes do setor: escolha os lotes" };
     const entrada = d.entrada.origem === "parcial"
         ? `${qtd(d.entrada.quantidade)} ${escapar(d.produto.unidade || "")} <small class="text-muted">(a quantidade da ordem menos ${qtd(d.entrada.parcial)} já encerrado parcialmente)</small>`
         : d.entrada.origem === "produzido"
@@ -267,7 +270,7 @@ async function encerrar(op) {
         const quantidade = quantidadeComp(i);
         if (!setor || !(quantidade > 0)) return Swal.fire({ icon: "info", title: "Lotes do componente", text: "Informe o utilizado e o setor do componente antes de escolher os lotes.", confirmButtonColor: "#3d5170" });
         const atuais = lotesComp[i] || (Number(c.setor) === setor ? (c.lotes_sugeridos || []) : []);
-        const r = await distribuirLotes({ produto: { codigo: c.produto, descricao: c.descricao }, quantidade, unidade: c.unidade || "", setor, entSai: "S", lotes: atuais });
+        const r = await distribuirLotes({ produto: { codigo: c.produto, descricao: c.descricao }, quantidade, unidade: c.unidade || "", setor, entSai: "S", lotes: atuais, ordem: { producao: op.codigo, item: c.item } });
         if (r) { lotesComp[i] = r; desenharLotes(); }
     });
     const pedirLotesAcabado = async () => {
@@ -377,7 +380,6 @@ export async function excluirOrdens(codigos) {
 const DESKTOP = {
     parcial: ["Encerramento parcial", "dá entrada no estoque do que a última operação já produziu (sem baixar os componentes) e marca esses apontamentos como encerrados parcialmente", "Encerramento Parcial"],
     estornar_parcial: ["Estornar encerramento parcial", "desfaz o último encerramento parcial da ordem (estoque do produto acabado e lotes/séries)", "Estornar Encerramento Parcial"],
-    separar: ["Separar estoque", "reserva os lotes/séries dos componentes que controlam lote para esta ordem", "Separar Estoque"],
 };
 
 function soNoDesktop(acao, op) {
@@ -412,7 +414,8 @@ export function ligarAcoesOrdem({ depoisDeAlterar = () => {}, depoisDeExcluir = 
             case "excluir": if (await excluirOrdens([op.codigo])) depoisDeExcluir([op.codigo]); break;
             case "editar": location.href = `${base()}/ppcp/production_orders/edit/${encodeURIComponent(op.codigo)}`; break;
             case "duplicar": location.href = `${base()}/ppcp/production_orders/duplicate/${encodeURIComponent(op.codigo)}`; break;
-            case "parcial": case "estornar_parcial": case "separar": soNoDesktop(acao, op); break;
+            case "parcial": case "estornar_parcial": soNoDesktop(acao, op); break;
+            case "separar": separarEstoque(op, { titulo: titulo(op), depois: () => aoAlterar(op.codigo) }); break;
             default: break;
         }
     });
