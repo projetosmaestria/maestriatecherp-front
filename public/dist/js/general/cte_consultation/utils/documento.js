@@ -44,12 +44,12 @@ export function criarDocumento({ avisar, atualizar }) {
             <div class="form-group">
                 <label for="email_cte_para" class="obrigatorio">Para</label>
                 <input type="text" id="email_cte_para" class="form-control" autocomplete="off" value="${escapar(d.para)}" placeholder="email@empresa.com.br">
-                <div class="ajuda">${origem} Separe vários e-mails com ponto e vírgula (até ${d.limites.destinatarios}).</div>
+                <div class="small text-muted mt-1">${origem} Separe vários e-mails com ponto e vírgula (até ${d.limites.destinatarios}).</div>
             </div>
             <div class="form-group mb-0">
                 <label for="email_cte_mensagem">Mensagem (opcional)</label>
                 <textarea id="email_cte_mensagem" class="form-control" rows="3" maxlength="${d.limites.mensagem}"></textarea>
-                <div class="ajuda">${d.dacte ? "Vão em anexo o XML e o DACTE." : "Vai em anexo só o XML."} Sai de ${escapar(d.remetente)}.</div>
+                <div class="small text-muted mt-1">${d.dacte ? "Vão em anexo o XML e o DACTE." : "Vai em anexo só o XML."} Sai de ${escapar(d.remetente)}.</div>
             </div>`);
         $m.find(".modal-footer").append('<button type="button" class="btn btn-primary email-enviar"><i class="fas fa-paper-plane mr-1"></i>Enviar</button>');
         $m.on("shown.bs.modal", () => $m.find("#email_cte_para").trigger("focus"));
