@@ -444,6 +444,22 @@ if (!function_exists('permissoes_grupos')) {
                 '01' => ['gerar e consultar o SPED Fiscal', 'Acessar'],
                 '03' => ['marcar o SPED Fiscal como transmitido', '"Marcar como transmitida"'],
             ]],
+            // Contábil e Escrita > SPED > CIAP: 398 para os bens e 399 para as parcelas e a baixa
+            '398' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 398 - CIAP', 'objeto' => 'o CIAP', 'funcoes' => [
+                '01' => ['consultar o CIAP', 'Consultar'],
+                '02' => ['incluir bens no CIAP', 'Nova'],
+                '03' => ['alterar bens do CIAP', 'Alterar'],
+                '04' => ['excluir bens do CIAP', 'Excluir'],
+                '05' => ['exportar o CIAP', 'Relatórios'],
+            ]],
+            '399' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 399 - CIAP movimentacao', 'objeto' => 'as parcelas do CIAP', 'funcoes' => [
+                '01' => ['consultar as parcelas do CIAP', 'Consultar'],
+                '02' => ['incluir movimentos do CIAP', 'Nova'],
+                '03' => ['alterar as parcelas do CIAP', 'Alterar'],
+                '04' => ['excluir movimentos do CIAP', 'Excluir'],
+                '05' => ['gerar as parcelas do CIAP', 'Gerar parcelas de um produto'],
+                '06' => ['gerar as parcelas de vários bens do CIAP', 'Gerar parcelas de TODOS os produtos'],
+            ]],
             // Contábil e Escrita > SPED > Créditos de ICMS, ICMS ST e IPI e Indicador de benefício (o desktop não tem permissão própria para o indicador)
             '692' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 692 - Creditos ICMS/ICMSST/IPI', 'objeto' => 'as regras de crédito e o indicador de benefício do SPED Fiscal', 'funcoes' => [
                 '01' => ['consultar as regras de crédito e o indicador de benefício do SPED Fiscal', 'Consultar'],

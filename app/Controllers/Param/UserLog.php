@@ -219,6 +219,7 @@ class UserLog extends BaseController
         'cad_nf_espelho' => ['nome' => 'Espelho fiscal (Contábil e Escrita)', 'tela' => ''],
         // SPED Fiscal: a geração abre na listagem (prévia lateral), sem tela de registro
         'sped_geracao' => ['nome' => 'SPED Fiscal (Contábil e Escrita)', 'tela' => ''],
+        'prod_ciap' => ['nome' => 'Bem do CIAP (Contábil e Escrita)', 'tela' => 'accounting/ciap/view/'],
         'sped_fiscal_creditos' => ['nome' => 'Regra de crédito do SPED Fiscal (Contábil e Escrita)', 'tela' => 'accounting/sped_credits/view/'],
         'sped_ajuste_beneficio' => ['nome' => 'Indicador de benefício do SPED Fiscal (Contábil e Escrita)', 'tela' => 'accounting/sped_benefits/view/'],
         'tabela_irpf' => ['nome' => 'Tabela do imposto de renda - pessoa física (Imobiliária)', 'tela' => 'realty/income_tax_tables/view/'],

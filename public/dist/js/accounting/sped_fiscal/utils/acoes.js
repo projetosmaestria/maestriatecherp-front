@@ -2,6 +2,7 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { itensMenu as montarItens, escapar } from "../../../helpers/acoes_registro.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
+import { abrirPeriodo } from "../../ciap/utils/periodo.js";
 import { seloSituacao, seloFinalidade, dataHora, tamanho } from "./formato.js";
 
 /*
@@ -25,6 +26,7 @@ export function itensMenu(r) {
         ]],
         ["Período", [
             ["substituto", "fa-redo", "Gerar substituto", podeBaixar(r) ? {} : { indisponivel: "O substituto retifica um arquivo concluído ou transmitido do período." }],
+            ["ciap", "fa-industry", "CIAP parcelas do período"],
             ["ver", "fa-eye", "Ver detalhes"],
         ]],
     ], { atributo: "acao-sped", codigo: r.id });
@@ -121,6 +123,7 @@ export function ligarAcoes(container, { registro, aoGravar, aoSubstituto, aoVer 
         if (acao === "baixar") baixar(r);
         if (acao === "transmitida" && await marcarTransmitida(r)) aoGravar();
         if (acao === "substituto") aoSubstituto(r);
+        if (acao === "ciap") abrirPeriodo({ filial: r.filial, ano: r.ano, mes: r.mes });
         if (acao === "ver") aoVer(r.id);
     });
 }

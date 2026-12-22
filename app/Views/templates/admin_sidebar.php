@@ -2010,7 +2010,7 @@
 					['Espelho fiscal', 'fa-clone', 'accounting/tax_mirror', '382.01', '\App\Controllers\Accounting\Tax_mirror'],
 					['Créditos de ICMS, ICMS ST e IPI', 'fa-hand-holding-usd', 'accounting/sped_credits', '692.01', '\App\Controllers\Accounting\Sped_credits'],
 					['Indicador de benefício', 'fa-tags', 'accounting/sped_benefits', '692.01', '\App\Controllers\Accounting\Sped_benefits'],
-					['Consulta CIAP', 'fa-search'],
+					['CIAP', 'fa-industry', 'accounting/ciap', '398.01', '\App\Controllers\Accounting\Ciap'],
 					['Consulta DIME', 'fa-search'],
 				]],
 				['Exportação', 'fa-file-export', [
