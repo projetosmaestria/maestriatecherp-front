@@ -2,6 +2,7 @@ import { api_requisicao } from "../../../helpers/api/requisicao.js";
 import { criarPainelDetalhe } from "../../../helpers/painel_detalhe.js";
 import { escapar, base, moeda, dataBr } from "../../../helpers/acoes_registro.js";
 import { menuAcoes } from "./acoes.js";
+import { htmlRecolhidoCliente, htmlRecolhimentos } from "../../cbs_payments/utils/recolhimentos.js";
 import { registros, seloSituacao, selosValores, numeroDocumento, chaveFormatada, periodoBr, nomeDestinatario } from "./listagem.js";
 
 /* Prévia do documento (GET /debito_cbs/:id): avisos, a conferência, o que a Receita informou e o histórico das mudanças. */
@@ -45,6 +46,7 @@ function desenhar(d) {
         corpo: [
             d.avisos.map((a) => `<div class="alert alert-light border small mb-2"><i class="fas fa-info-circle mr-1"></i>${escapar(a)}</div>`).join(""),
             bloco("Conferência", htmlConferencia(d)),
+            bloco("Recolhido pelo cliente", htmlRecolhidoCliente(registros.get(String(d.id)), d.chave) || htmlRecolhimentos(d.recolhimentos, d.chave)),
             bloco("Informado pela Receita", htmlReceita(d)),
             bloco("Mudanças informadas pela Receita", htmlHistorico(d)),
             bloco("Documento", [

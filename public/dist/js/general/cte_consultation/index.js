@@ -6,6 +6,7 @@ import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalh
 import { avisoPermissao, linkPermitido } from "../../helpers/permissao.js";
 import { escapar, moeda, dataBr, base } from "../../helpers/acoes_registro.js";
 import { criarEventos } from "./utils/eventos.js";
+import { criarDocumento } from "./utils/documento.js";
 
 /*
  * Consulta CTE (GET /consulta_cte), como o TFRM_ConsultaCTE do desktop: filtros (busca, empresa, período de saída,
@@ -13,6 +14,7 @@ import { criarEventos } from "./utils/eventos.js";
  * (transmissão, partes, serviços, documentos, carga, eventos e parcelas), o XML/carta e a exclusão (033.04 + 033.09).
  * Com a empresa habilitada para CT-e no SysNF: transmitir, consultar na SEFAZ e carta de correção (033.20),
  * cancelar (033.03) e os PDF do DACTE e da carta (033.02). Cancelamento e carta: utils/eventos.js.
+ * Enviar por e-mail e recuperar o XML autorizado (033.20): utils/documento.js.
  */
 
 const CHAVE_FILTROS = "consulta_cte_filtros";
@@ -72,6 +74,9 @@ function desenhar(d) {
         <a href="${xml}?tipo=carta" class="btn btn-sm btn-light border"><i class="fas fa-file-code mr-1"></i>XML da carta</a></div>` : "";
     const xmlCancelamento = d.usa_sysnf && cancelado && d.chave
         ? `<div class="mt-2"><a href="${xml}?tipo=cancelamento" target="_blank" rel="noopener" class="btn btn-sm btn-light border"><i class="fas fa-file-code mr-1"></i>XML do cancelamento</a></div>` : "";
+    // E-mail e XML valem também para o CT-e transmitido pelo desktop, mesmo sem o SysNF na empresa
+    const podeEmail = d.situacao === "A" && !cancelado;
+    const semXmlAutorizado = ["A", "C", "D"].includes(d.situacao) && Boolean(d.chave) && !d.arquivos.xml_completo;
     const podeDacte = d.usa_sysnf && Boolean(d.chave) && ["A", "C", "D", "P"].includes(d.situacao);
     const semSysnf = !d.usa_sysnf && ["N", "R"].includes(d.situacao) && !cancelado
         ? '<div class="small text-muted mt-2">A empresa deste CT-e não está habilitada para emitir CT-e pelo SysNF (Empresas &gt; Parâmetros da empresa): transmita pelo SAX desktop.</div>' : "";
@@ -114,6 +119,8 @@ function desenhar(d) {
             ${podeConsultar ? `<button type="button" class="btn btn-light border btn-consultar-sefaz" data-id="${d.id}"><i class="fas fa-sync-alt mr-1"></i>Consultar na SEFAZ</button>` : ""}
             ${podeDacte ? `<a ${linkPermitido(dacte, "dacte")} target="_blank" rel="noopener" class="btn btn-light border"><i class="fas fa-file-pdf mr-1"></i>DACTE</a>` : ""}
             ${d.arquivos.xml ? `<a href="${xml}" class="btn btn-primary"><i class="fas fa-file-code mr-1"></i>XML</a>` : ""}
+            ${semXmlAutorizado ? `<button type="button" class="btn btn-light border btn-recuperar-xml" data-id="${d.id}"><i class="fas fa-file-download mr-1"></i>Recuperar XML</button>` : ""}
+            ${podeEmail ? `<button type="button" class="btn btn-light border btn-email-cte" data-id="${d.id}"><i class="fas fa-envelope mr-1"></i>Enviar por e-mail</button>` : ""}
             ${autorizado ? `<button type="button" class="btn btn-light border btn-carta-cte" data-id="${d.id}"><i class="fas fa-file-signature mr-1"></i>Carta de correção</button>
             <button type="button" class="btn btn-outline-danger btn-cancelar-cte" data-id="${d.id}"><i class="fas fa-ban mr-1"></i>Cancelar CT-e</button>` : ""}
             ${!d.bloqueios_exclusao.length ? `<button type="button" class="btn btn-outline-danger btn-excluir-cte" data-id="${d.id}" data-numero="${escapar(d.numero)}"><i class="fas fa-trash-alt mr-1"></i>Excluir</button>` : ""}`,
@@ -172,8 +179,11 @@ async function transmitir(id, numero) {
     const r = await api_requisicao("POST", `/consulta_cte/${id}/transmitir`, {});
     atualizarTela(id);
     if (!r.ok) { avisarSysnf(r, "CT-e não autorizado"); return; }
-    Swal.fire({ icon: "success", title: "CT-e autorizado", html: `Chave de acesso:<br><span class="small chave-acesso">${escapar(chaveFormatada(r.dados.chave_acesso))}</span>${r.dados.protocolo ? `<br>Protocolo ${escapar(r.dados.protocolo)}` : ""}` });
+    Swal.fire({ icon: "success", title: "CT-e autorizado", html: `Chave de acesso:<br><span class="small chave-acesso">${escapar(chaveFormatada(r.dados.chave_acesso))}</span>${r.dados.protocolo ? `<br>Protocolo ${escapar(r.dados.protocolo)}` : ""}${emailAutomatico(r.dados.email)}` });
 }
+
+/** Resultado do e-mail automático (null: a empresa não usa ou o CT-e é de homologação). */
+const emailAutomatico = (e) => (!e ? "" : `<p class="small mt-2 mb-0">${escapar(e.erro || `E-mail enviado para ${e.enviado_para.join(", ")}.${e.aviso ? ` ${e.aviso}` : ""}`)}</p>`);
 
 /** Cancelamento descoberto na consulta: os títulos que saíram e os que ficaram para resolver no financeiro. */
 const titulosDaConsulta = (d) => [
@@ -182,6 +192,7 @@ const titulosDaConsulta = (d) => [
 ].join("");
 
 const eventos = criarEventos({ avisar: avisarSysnf, atualizar: atualizarTela });
+const documento = criarDocumento({ avisar: avisarSysnf, atualizar: atualizarTela });
 
 async function consultarSefaz(id) {
     if (avisoPermissao("transmitir")) { Swal.fire({ icon: "error", title: "Acesso Negado", html: avisoPermissao("transmitir") }); return; }
@@ -298,6 +309,8 @@ $(async function () {
     $(document).on("click", ".btn-transmitir-cte", function () { transmitir(this.dataset.id, this.dataset.numero); });
     $(document).on("click", ".btn-cancelar-cte", function () { eventos.cancelar(this.dataset.id); });
     $(document).on("click", ".btn-carta-cte", function () { eventos.carta(this.dataset.id); });
+    $(document).on("click", ".btn-email-cte", function () { documento.email(this.dataset.id); });
+    $(document).on("click", ".btn-recuperar-xml", function () { documento.recuperarXml(this.dataset.id); });
     $(document).on("click", ".btn-consultar-sefaz", function () { consultarSefaz(this.dataset.id); });
     $(".btn-exportar").on("click", function (e) {
         e.preventDefault();

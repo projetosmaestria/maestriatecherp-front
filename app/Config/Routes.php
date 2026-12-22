@@ -1252,6 +1252,16 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('mailing_clients/exportar/(:alpha)', 'Mailing_clients::exportar/$1');
         $routes->get('mailing_products', 'Mailing_products::index');
         $routes->get('mailing_products/exportar/(:alpha)', 'Mailing_products::exportar/$1');
+        $routes->get('mailing_invoices', 'Mailing_invoices::index');
+        $routes->get('mailing_invoices/exportar/(:alpha)', 'Mailing_invoices::exportar/$1');
+        $routes->get('mailing_grids', 'Mailing_grids::index');
+        $routes->get('mailing_grids/exportar/(:alpha)', 'Mailing_grids::exportar/$1');
+        $routes->get('mailing_vehicles', 'Mailing_vehicles::index');
+        $routes->get('mailing_vehicles/exportar/(:alpha)', 'Mailing_vehicles::exportar/$1');
+        $routes->get('mailing_orders', 'Mailing_orders::index');
+        $routes->get('mailing_orders/exportar/(:alpha)', 'Mailing_orders::exportar/$1');
+        $routes->get('mailing_lots', 'Mailing_lots::index');
+        $routes->get('mailing_lots/exportar/(:alpha)', 'Mailing_lots::exportar/$1');
         // Parâmetros > Modelos de documentos (editor de orçamento, pedido e contrato de venda; 1034)
         // Parâmetros da API (470 - API Maestria ERP)
         $routes->get('api_parameters', 'Api_parameters::index');
@@ -1326,6 +1336,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
 
     // Pedagogia > Cursos: cursos, pacotes e sub-pacotes (App\Controllers\Pedagogia\Cadastros)
     $routes->group('pedagogia', ["namespace" => "App\Controllers\Pedagogia"], function($routes) {
+        // Dashboard, a tela inicial do módulo (App\Controllers\Pedagogia\Dashboard)
+        $routes->get('home', 'Dashboard::index');
         $routes->get('cadastros/(:segment)', 'Cadastros::index/$1');
         $routes->get('cadastros/(:segment)/create', 'Cadastros::create/$1');
         $routes->get('cadastros/(:segment)/edit/(:num)', 'Cadastros::edit/$1/$2');
@@ -1793,6 +1805,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('cbs_debits', 'Cbs_debits::index');
         $routes->get('cbs_debits/exportar/(:alpha)', 'Cbs_debits::exportar/$1');
         $routes->get('cbs_darf/exportar/(:alpha)', 'Cbs_darf::exportar/$1');
+        $routes->get('cbs_payments', 'Cbs_payments::index');
+        $routes->get('cbs_payments/exportar/(:alpha)', 'Cbs_payments::exportar/$1');
         // Livro fiscal: registros de entrada (069) e de saída (097) e o termo de abertura/encerramento (067)
         $routes->get('fiscal_book/entradas', 'Fiscal_book::entradas');
         $routes->get('fiscal_book/saidas', 'Fiscal_book::saidas');

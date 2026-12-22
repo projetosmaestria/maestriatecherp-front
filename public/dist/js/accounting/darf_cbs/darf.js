@@ -19,6 +19,10 @@ const negado = (acao) => {
 };
 const numero = (v) => Number(String(v ?? "").replace(/\./g, "").replace(",", ".")) || 0;
 const decimal = (v) => (Number(v) || 0).toFixed(2).replace(".", ",");
+/** Número do DARF na Receita (17 dígitos) e a data do pagamento ligado (Pagamentos de CBS), quando vierem. */
+const numeroReceita = (d) => (d.numero_darf ? String(d.numero_darf).replace(/^(\d{2})(\d{2})(\d{5})(\d{7})(\d)$/, "$1.$2.$3.$4-$5") : "");
+const pagoEm = (d) => d.pago_em || d.pago_receita_em || "";
+const infoReceita = (d) => [numeroReceita(d) ? `Nº ${escapar(numeroReceita(d))}` : "", pagoEm(d) ? `Pago em ${dataBr(pagoEm(d)).slice(0, 10)} (Receita)` : ""].filter(Boolean).join(" · ");
 const raiz = (b) => String(b || "").replace(/^(\d{2})(\d{3})(\d{3})$/, "$1.$2.$3");
 
 /** Selos da situação do DARF (situação, teste, pago segundo a Receita). */
@@ -80,7 +84,8 @@ function cartaoDarf(d) {
     return `<div class="border rounded p-3 mb-2">
         <div class="d-flex flex-wrap justify-content-between align-items-start" style="gap:.5rem">
             <div><div class="grid-titulo">DARF nº ${d.id} · ${escapar(d.tipo === "CONTRIBUINTE" ? `Apuração ${d.periodo}` : `${d.notas} nota${d.notas === 1 ? "" : "s"} do fornecedor`)}</div>
-            <div class="grid-subtitulo">Pedido em ${dataBr(d.solicitado_em)}${d.usuario ? ` por ${escapar(d.usuario)}` : ""}${d.opcao === "PAGAMENTO_PARCIAL" ? " · pagamento parcial" : ""}</div></div>
+            <div class="grid-subtitulo">Pedido em ${dataBr(d.solicitado_em)}${d.usuario ? ` por ${escapar(d.usuario)}` : ""}${d.opcao === "PAGAMENTO_PARCIAL" ? " · pagamento parcial" : ""}</div>
+            ${infoReceita(d) ? `<div class="grid-subtitulo text-success">${infoReceita(d)}</div>` : ""}</div>
             <div>${selos(d)}</div>
         </div>
         ${d.situacao === "SOLICITADO" ? '<p class="mt-2 mb-0 text-muted"><span class="spinner-border spinner-border-sm mr-2"></span>A Receita está gerando o DARF.</p>' : ""}
@@ -353,7 +358,8 @@ export function abrirDarfs({ tipo, periodo = "", chave = "", gerarDeNovo = null 
         return `<div class="border rounded p-2 mb-2 darf-item" data-darf="${d.id}" role="button" tabindex="0" style="cursor:pointer">
             <div class="d-flex flex-wrap justify-content-between align-items-start" style="gap:.5rem">
                 <div><div class="grid-titulo">${contribuinte ? `Apuração ${escapar(d.periodo)}` : `${d.notas} nota${d.notas === 1 ? "" : "s"} do fornecedor`} <span class="text-muted small">nº ${d.id}</span></div>
-                <div class="grid-subtitulo">${dataBr(d.solicitado_em)}${d.usuario ? ` · ${escapar(d.usuario)}` : ""}${d.opcao === "PAGAMENTO_PARCIAL" ? " · parcial" : ""}</div></div>
+                <div class="grid-subtitulo">${dataBr(d.solicitado_em)}${d.usuario ? ` · ${escapar(d.usuario)}` : ""}${d.opcao === "PAGAMENTO_PARCIAL" ? " · parcial" : ""}</div>
+                ${infoReceita(d) ? `<div class="grid-subtitulo text-success">${infoReceita(d)}</div>` : ""}</div>
                 <div>${selos(d)}</div>
             </div>
             <div class="d-flex flex-wrap justify-content-between align-items-center mt-1" style="gap:.5rem">

@@ -632,13 +632,24 @@ function corpoPrevia(extra = {}) {
     return { nome: $("#nome").val().trim() || "Prévia", origem: m.origem, unidade: m.unidade, gabarito: m.gabarito || undefined, midia: m.midia, layout: m.layout, ajuste_x: num($("#ajuste_x").val()), ajuste_y: num($("#ajuste_y").val()), volumes_produto: $("#volumes_produto").is(":checked") ? "S" : "N", ...extra };
 }
 
+// Prévia com um registro real: o que pedir e o nome dele no título, por origem
+const REGISTRO_PREVIA = {
+    PEDIDO: ["Número do pedido", "pedido"],
+    FATURAMENTO: ["Código da nota (o código interno que aparece em Faturamentos > Ver)", "nota"],
+    ENDERECO: ["Código do endereço (coluna Cód. em Compras > Estoque > Endereços)", "endereço"],
+    CLIENTE: ["Código do cliente (endereço principal)", "cliente"],
+    PRODUTO: ["Código do produto (tabela de preços padrão)", "produto"],
+    GRADE: ["Código da grade", "grade"],
+    SERIE_LOTE: ["Código interno da série/lote", "série/lote"],
+    VEICULO: ["Código do veículo", "veículo"],
+};
+
 async function previaDocumento() {
-    const origem = estado.modelo.origem;
-    const rotulo = origem === "FATURAMENTO" ? "Código da nota (o código interno que aparece em Faturamentos > Ver)" : origem === "ENDERECO" ? "Código do endereço (coluna Cód. em Compras > Estoque > Endereços)" : origem === "CLIENTE" ? "Código do cliente (endereço principal)" : origem === "PRODUTO" ? "Código do produto (tabela de preços padrão)" : "Número do pedido";
+    const [rotulo, nome] = REGISTRO_PREVIA[estado.modelo.origem] || REGISTRO_PREVIA.PEDIDO;
     const r = await Swal.fire({ title: "Prévia com um documento real", input: "number", inputLabel: rotulo, inputAttributes: { min: 1 }, showCancelButton: true, confirmButtonText: "Gerar prévia", cancelButtonText: "Cancelar", confirmButtonColor: "#1e1d3f", inputValidator: (v) => (!(Number(v) > 0) ? "Informe o código" : undefined) });
     if (!r.isConfirmed) return;
     // Volume: sem volumes no documento, a prévia usa 1
-    previaModelo(corpoPrevia({ registro: Number(r.value) }), `Prévia · ${{ FATURAMENTO: "nota", ENDERECO: "endereço", CLIENTE: "cliente", PRODUTO: "produto" }[origem] || "pedido"} ${r.value}`, midiaAtual());
+    previaModelo(corpoPrevia({ registro: Number(r.value) }), `Prévia · ${nome} ${r.value}`, midiaAtual());
 }
 
 /* ------------------------------------------------------------------ início */
