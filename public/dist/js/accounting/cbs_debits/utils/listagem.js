@@ -22,6 +22,9 @@ export const selosValores = (r) => [
     r.inexigivel ? '<span class="badge badge-light border ml-1">Inexigível</span>' : "",
     r.pgto_antecipado ? '<span class="badge badge-light border ml-1">Pago antecipado</span>' : "",
     r.ajustes && r.ajustes.length && r.situacao !== "AJUSTE_RECEITA" ? `<span class="badge badge-info ml-1" title="${escapar(r.ajustes_rotulo)}">Ajuste da Receita</span>` : "",
+    // Pagamentos de CBS: o cliente recolheu a CBS desta nota (RAD)
+    r.recolhido_cliente ? '<span class="badge badge-success ml-1" title="O cliente recolheu a CBS desta nota (segundo a Receita)">Recolhido pelo cliente</span>' : "",
+    r.recolhido_cliente && (r.recolhido_cliente.receber_aberto || r.receber_aberto) ? '<span class="badge badge-warning ml-1" title="O título a receber da nota está em aberto sem o desconto da CBS recolhida">Título a receber em aberto</span>' : "",
 ].join("");
 export const numeroDocumento = (r) => `${r.numero}${r.serie ? `/${r.serie}` : ""}`;
 export const chaveFormatada = (c) => String(c || "").replace(/(\d{4})(?=\d)/g, "$1 ");
