@@ -98,8 +98,13 @@ body.mcb-pagina .container-fluid { max-width: 1400px; margin: 0 auto; }
     .mcb-tabela thead { display: none; }
     .mcb-tabela, .mcb-tabela tbody, .mcb-tabela tr, .mcb-tabela td { display: block; width: 100%; }
     .mcb-tabela tr { border: 1px solid var(--tn-borda); border-radius: 8px; margin-bottom: 8px; padding: 4px 0; background: var(--tn-cartao); }
-    .mcb-tabela td { display: flex; justify-content: space-between; gap: 12px; border: 0 !important; padding: 4px 10px !important; text-align: right !important; }
-    .mcb-tabela td::before { content: attr(data-rotulo); color: var(--tn-texto-3); text-align: left; flex: 0 0 auto; }
-    .mcb-tabela td > * { min-width: 0; }
+    /* grade com a coluna do valor em minmax(0, 1fr): o texto longo (caminho) quebra em vez de alargar a página */
+    .mcb-tabela td { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; border: 0 !important; padding: 4px 10px !important; text-align: right !important; white-space: normal !important; overflow-wrap: anywhere; word-break: break-word; }
+    .mcb-tabela td::before { content: attr(data-rotulo); color: var(--tn-texto-3); text-align: left; }
     .mcb-tabela-rolagem { overflow-x: visible; }
+}
+
+/* A tela de login usa transição entre páginas (login.css): a página do monitor também aceita, para a ida e a volta */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
 }
