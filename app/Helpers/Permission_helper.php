@@ -575,6 +575,7 @@ if (!function_exists('permissoes_grupos')) {
             // Shopping > Cadastros > Box/Imóvel: o mesmo cadastro de Imobiliária > Imóveis (445); vale qualquer um dos dois
             '704' => ['caminho' => 'Aba Shopping &gt; Cadastros &gt; 704 - Box/Imóvel', 'objeto' => 'boxes'],
             '705' => ['caminho' => 'Aba Shopping &gt; Cadastros &gt; 705 - Histórico Box', 'objeto' => 'histórico do box'],
+            '706' => ['caminho' => 'Aba Shopping &gt; Locações &gt; 706 - Consulta Locação', 'objeto' => 'locações do Shopping'],
             // Compras / Estoque > Custos e preços (o desktop confere a 005 nos níveis; o SAX Web usa a 372)
             '372' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 372 - Níveis', 'objeto' => 'níveis de margem'],
             '024' => [

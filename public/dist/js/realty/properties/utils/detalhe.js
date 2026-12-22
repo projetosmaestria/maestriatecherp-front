@@ -19,7 +19,7 @@ export async function carregarResumo(codigo) {
 const linha = (rotulo, valor) => (valor ? `<div class="pd-linha"><span>${rotulo}</span><span>${valor}</span></div>` : "");
 const bloqueado = (texto, mensagem) => `<a href="#" class="pd-bloqueado" data-sem-permissao="${escapar(mensagem || "")}"><i class="fas fa-lock mr-1"></i>${texto}</a>`;
 const num = (v, casas = 2) => Number(v || 0).toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
-const periodo = (i, f) => [dataBr(i), dataBr(f)].filter(Boolean).join(" a ");
+const periodo = (i, f) => (i && !f ? `desde ${dataBr(i)}` : [dataBr(i), dataBr(f)].filter(Boolean).join(" a "));
 
 function proprietarios(r) {
     if (!r.proprietarios.length) return '<p class="text-muted mb-0">Nenhum proprietário cadastrado.</p>';
@@ -45,7 +45,9 @@ function locacao(r) {
         <div class="grid-titulo">${escapar(a.locatario_nome || `Locatário ${a.locatario}`)}</div>
         ${a.locatario_fantasia ? `<div class="grid-subtitulo">${escapar(a.locatario_fantasia)}</div>` : ""}
         ${a.shopping && a.empresa_nome ? linha("Empresa", escapar(a.empresa_nome)) : ""}
-        ${linha("Contrato", `<span class="grid-numero">${escapar(a.codigo)}</span>`)}
+        ${linha("Contrato", a.shopping
+            ? `<a href="${base()}/realty/shopping_leases/view/${encodeURIComponent(a.codigo)}" class="grid-numero">${escapar(a.codigo)}</a>`
+            : `<span class="grid-numero">${escapar(a.codigo)}</span>`)}
         ${linha("Vigência", periodo(a.inicio, a.fim))}
         ${a.valor ? linha("Valor da locação", moeda(a.valor)) : ""}</div>`).join("") + outras;
 }

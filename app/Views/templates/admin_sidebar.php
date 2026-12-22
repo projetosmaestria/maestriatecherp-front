@@ -3142,10 +3142,10 @@
 				]],
 				['Boxes', 'fa-store', [
 					['Boxes', 'fa-store-alt', 'realty/properties', '445.01|704.01', '\App\Controllers\Realty\Properties'],
-					['Histórico de boxes', 'fa-history'],
+					['Histórico de boxes', 'fa-history', 'realty/box_history', '705.01', '\App\Controllers\Realty\Box_history'],
 				]],
 				['Locações', 'fa-file-contract', [
-					['Lista de locações', 'fa-list'],
+					['Lista de locações', 'fa-list', 'realty/shopping_leases', '706.01', '\App\Controllers\Realty\Shopping_leases'],
 				]],
 				['Faturamento', 'fa-file-invoice-dollar', [
 					['Extras', 'fa-plus-circle'],
