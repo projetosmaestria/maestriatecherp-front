@@ -2,19 +2,20 @@ import { api_requisicao } from "./api/requisicao.js";
 import { pdfEtiquetas, mostrarPdf, avisarErroEtiquetas, htmlPosicoes } from "./etiquetas.js";
 
 /*
- * Impressão das malas diretas (clientes, produtos): modelo de etiqueta da origem (o padrão já marcado), etiqueta inicial
+ * Impressão das malas diretas (clientes, produtos, faturamentos, grades, veículos, pedidos, séries/lotes): modelo de etiqueta da origem (o padrão já marcado), etiqueta inicial
  * na folha e os textos digitados quando o modelo usa. A contagem sai antes (simulação) e o PDF abre no modal das
  * etiquetas (helpers/etiquetas.js). Cópias e os dados de cada linha vêm da grid da tela.
  * POST /etiquetas/gerar com a origem da tela (a API confere a permissão dela; sem ela, 403 com o caminho).
  *
- *   abrirEtiquetasMala({ origem, titulo, nomes, registros, corpoExtra, descricao, ajudaLinhas, limite })
- *     origem       "CLIENTE" | "PRODUTO"
+ *   abrirEtiquetasMala({ origem, titulo, nomes, registros, corpoExtra, descricao, ajudaLinhas, limite, aoGerar })
+ *     origem       "CLIENTE" | "PRODUTO" | "FATURAMENTO" | "GRADE" | "VEICULO" | "PEDIDO" | "SERIE_LOTE"
  *     titulo       título do modal ("Imprimir …") e do PDF: "Etiquetas da mala direta", "Etiquetas de produtos"
  *     nomes        { um, varios, modelo } para as mensagens ("cliente", "clientes", "clientes (mala direta)")
  *     registros    os marcados da grid, no formato de POST /etiquetas/gerar
  *     corpoExtra   o que mais vai no corpo (mala_direta, setor…)
  *     descricao    o que vai ser impresso (subtítulo do modal)
  *     ajudaLinhas  texto de ajuda sobre o que sai de cada linha
+ *     aoGerar      (modelo) => chamado depois do PDF gerado (opcional)
  */
 
 export const LIMITE_MALA = 2000;
@@ -46,10 +47,10 @@ function htmlModal(titulo, subtitulo) {
         </div>`;
 }
 
-export async function abrirEtiquetasMala({ origem, titulo, nomes, registros, corpoExtra = {}, descricao, ajudaLinhas, limite = LIMITE_MALA }) {
-    if (!registros.length) return toastr["info"](`Marque ao menos um ${nomes.um}.`);
+export async function abrirEtiquetasMala({ origem, titulo, nomes, registros, corpoExtra = {}, descricao, ajudaLinhas, limite = LIMITE_MALA, aoGerar = null }) {
+    if (!registros.length) return toastr["info"]("Marque ao menos uma linha da lista.");
     if (registros.length > limite) {
-        return Swal.fire({ icon: "warning", title: `Muitos ${nomes.varios}`, text: `Marque no máximo ${qtd(limite)} por vez (${qtd(registros.length)} marcados).`, confirmButtonColor: "#375265" });
+        return Swal.fire({ icon: "warning", title: "Muitas linhas marcadas", text: `Marque no máximo ${qtd(limite)} ${nomes.varios} por vez (a lista tem ${qtd(registros.length)} na seleção).`, confirmButtonColor: "#375265" });
     }
     $("#modal-etiquetas-mala").remove();
     $("body").append(htmlModal(titulo, descricao));
@@ -142,6 +143,7 @@ export async function abrirEtiquetasMala({ origem, titulo, nomes, registros, cor
         const g = await pdfEtiquetas("/etiquetas/gerar", corpo(false));
         $b.prop("disabled", false).html('<i class="fas fa-file-pdf mr-1"></i>Gerar PDF');
         if (!g.ok) return avisarErroEtiquetas(g, "Não foi possível gerar as etiquetas");
+        if (aoGerar) aoGerar(modelo);
         const midia = modelo.midia;
         $m.one("hidden.bs.modal", () => mostrarPdf({ blob: g.blob, titulo: `${titulo} · ${modelo.nome}`, avisos: g.avisos, total: g.total, paginas: g.paginas, midia }));
         $m.modal("hide");

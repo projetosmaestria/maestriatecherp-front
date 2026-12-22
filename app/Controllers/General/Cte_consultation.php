@@ -11,10 +11,10 @@ use CodeIgniter\Exceptions\PageNotFoundException;
  * desktop, a prévia com as abas (transmissão, partes, serviços, documentos, carga, eventos e parcelas), o XML, a carta
  * de correção e a exclusão do CT-e não transmitido/rejeitado. Os dados e as regras ficam na API /consulta_cte.
  * Com a empresa habilitada para CT-e no SysNF: transmitir, consultar na SEFAZ, DACTE, cancelar e carta de
- * correção (chamadas da tela à API). O e-mail continua no SAX desktop.
+ * correção; para todo CT-e autorizado, enviar por e-mail e recuperar o XML (chamadas da tela à API).
  *
  * Permissões (033 - Faturamento - Consultas): 033.01 para a tela e o XML; 033.04 + 033.09 para excluir; 033.20 para
- * transmitir, consultar na SEFAZ e enviar carta de correção; 033.03 para cancelar; 033.02 para o DACTE e o PDF da carta.
+ * transmitir, consultar na SEFAZ, enviar carta de correção e e-mail e recuperar o XML; 033.03 para cancelar; 033.02 para o DACTE e o PDF da carta.
  */
 class Cte_consultation extends BaseController
 {
