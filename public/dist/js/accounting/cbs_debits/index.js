@@ -10,6 +10,7 @@ import { ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
 import { avisoPermissao } from "../../helpers/permissao.js";
 import { escapar, dataBr, moeda, base } from "../../helpers/acoes_registro.js";
 import { gerarDarfPeriodo, abrirDarfs } from "../darf_cbs/darf.js";
+import { avisarContratoCbs } from "../../helpers/cbs_licenca.js";
 
 /*
  * Contábil e Escrita > Débitos de CBS. Ao abrir (e ao mudar o período), a API lê em lotes o XML dos documentos emitidos
@@ -159,6 +160,7 @@ async function lerXmlDoPeriodo() {
 }
 
 $(async function () {
+    avisarContratoCbs();
     let tabela = null;
     let ordenacao = {};
     const recarregar = () => { guardarFiltros(); if (tabela) tabela.ajax.reload(); };

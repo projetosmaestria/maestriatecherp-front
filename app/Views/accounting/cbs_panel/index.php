@@ -19,6 +19,7 @@
 
 <div class="content tela" <?= bloqueio_permissao('1052.01', 'data-aviso-creditos') ?> <?= bloqueio_permissao('1052.06', 'data-aviso-configurar') ?> <?= bloqueio_permissao('1060.01', 'data-aviso-debitos') ?> <?= bloqueio_permissao('1063.01', 'data-aviso-pagamentos') ?> <?= bloqueio_permissao('115.01', 'data-aviso-titulo_pagar') ?>>
     <div class="container-fluid">
+        <p class="ajuda mb-2"><i class="fas fa-info-circle mr-1" aria-hidden="true"></i>A conferência cobre a CBS; o IBS entra quando o Comitê Gestor publicar a API.</p>
         <div id="avisos_tela" aria-live="polite"></div>
         <div class="painel-indicadores cbs-indicadores" id="indicadores"></div>
         <div class="card tn-card-filtros">
