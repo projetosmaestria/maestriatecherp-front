@@ -1,4 +1,5 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
+import { janelaFaturarExtras } from "../../shopping_extras/utils/faturar.js";
 import { escapar, moeda, dataBr, itensMenu as montarItens, janela, consultar, falhou, tabela } from "../../../helpers/acoes_registro.js";
 
 /*
@@ -6,7 +7,7 @@ import { escapar, moeda, dataBr, itensMenu as montarItens, janela, consultar, fa
  * do SAX desktop (u_consultaboxes.pas) que fazem sentido na web:
  *   - Histórico de reajustes (454.01) e Histórico do box (705.01, só com o módulo Shopping), em janela;
  *   - Ativar/Inativar (445.03; a API não inativa imóvel com contrato de locação ativo).
- * "Gerar faturamento de extras" (shopping) continua só no desktop.
+ *   - Faturar extras do box (707.07, só com o módulo Shopping): os extras individuais em aberto, numa nota só.
  * Sem a permissão o item aparece e o clique mostra o aviso (data-aviso-<ação> da .tela).
  */
 
@@ -31,7 +32,7 @@ export function itensMenu(r) {
     if (shopping) consultas.push(["historico", "fa-history", "Histórico do box"]);
     const grupos = [
         ["Consultar", consultas],
-        ["Ações", [r.ativo === "N" ? ["situacao", "fa-toggle-on", "Ativar imóvel"] : ["situacao", "fa-toggle-off", "Inativar imóvel"]]],
+        ["Ações", [...(shopping ? [["faturar-extras", "fa-file-invoice-dollar", "Faturar extras do box"]] : []), r.ativo === "N" ? ["situacao", "fa-toggle-on", "Ativar imóvel"] : ["situacao", "fa-toggle-off", "Inativar imóvel"]]],
     ];
     return montarItens(grupos, { atributo: "acao-imovel", codigo: r.codigo });
 }
@@ -87,6 +88,7 @@ export function ligarAcoesImovel() {
         switch (acao) {
             case "reajustes": reajustes(r); break;
             case "historico": historico(r); break;
+            case "faturar-extras": janelaFaturarExtras({ box: r.codigo }); break;
             case "situacao": mudarSituacao(r); break;
             default: break;
         }

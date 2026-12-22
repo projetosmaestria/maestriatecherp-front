@@ -247,6 +247,7 @@ const ROTAS = [
   // ---- Módulo 13 · Shopping ----
   { rota: 'realty/shopping_leases', modulo: 13, nome: 'Locações do Shopping' },
   { rota: 'realty/shopping_extras', modulo: 13, nome: 'Extras do Shopping' },
+  { rota: 'realty/shopping_billing_orders', modulo: 13, nome: 'Ordens de faturamento do Shopping' },
   { rota: 'realty/box_history', modulo: 13, nome: 'Histórico de boxes' },
 
   // ---- Módulo 4 · Contábil e Escrita ----

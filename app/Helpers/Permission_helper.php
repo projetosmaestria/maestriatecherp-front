@@ -588,6 +588,18 @@ if (!function_exists('permissoes_grupos')) {
                     '05' => ['excluir extras do Shopping', 'Excluir'],
                 ],
             ],
+            '707' => [
+                'caminho' => 'Aba Shopping &gt; Faturamento &gt; 707 - Ordem de Faturamento',
+                'objeto' => 'ordens de faturamento do Shopping',
+                'funcoes' => [
+                    '02' => ['criar ordens de faturamento do Shopping', 'Novo'],
+                    '04' => ['excluir ordens de faturamento do Shopping', 'Excluir'],
+                    '05' => ['emitir relatórios de ordens de faturamento do Shopping', 'Relatório'],
+                    '06' => ['gerar a prévia de ordens de faturamento do Shopping', 'Gerar Prévia'],
+                    '07' => ['faturar ordens e extras do Shopping', 'Gerar Definitivo'],
+                    '08' => ['estornar ordens e extras faturados do Shopping', 'Estornar'],
+                ],
+            ],
             // Compras / Estoque > Custos e preços (o desktop confere a 005 nos níveis; o SAX Web usa a 372)
             '372' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 372 - Níveis', 'objeto' => 'níveis de margem'],
             '024' => [
@@ -1129,7 +1141,7 @@ if (!function_exists('permissoes_grupos')) {
             ],
             '125' => [
                 'caminho' => 'Aba Financeiro &gt; Movimentação &gt; Movimento de contas &gt; 125 - Transferências',
-                'funcoes' => ['01' => ['fazer transferências entre contas', 'Acessar']],
+                'funcoes' => ['01' => ['fazer transferências entre contas e transferir o plano financeiro', 'Acessar']],
             ],
             '347' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Clientes &gt; 347 - Regiões', 'objeto' => 'regiões'],
             '348' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Clientes &gt; 348 - Subregiões', 'objeto' => 'sub-regiões'],

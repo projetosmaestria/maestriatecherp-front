@@ -22,7 +22,7 @@ const AJUDA_TIPO = {
     "": "Define em qual ordem de faturamento o extra entra.",
     C: "Entra na ordem de faturamento do condomínio.",
     P: "Entra na ordem de faturamento da publicidade.",
-    M: "Não entra nas ordens de faturamento: é faturado à parte.",
+    M: "Não entra nas ordens de faturamento: é faturado à parte, em Mais ações > Faturar extras do box.",
 };
 const AJUDA_DEB_CRE = { D: "Soma na cobrança do locatário.", C: "Abate da cobrança do locatário." };
 
