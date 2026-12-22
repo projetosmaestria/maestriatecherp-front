@@ -947,6 +947,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Transferência entre contas (125.01): tela e recibo em PDF
         $routes->get('account_transfers', 'Account_transfers::index');
         $routes->get('account_transfers/recibo', 'Account_transfers::recibo');
+        $routes->get('plan_transfer', 'Plan_transfer::index');
+        $routes->get('plan_transfer/exportar/(:alpha)', 'Plan_transfer::exportar/$1');
         // Novo lançamento em conta movimento (120.02, CADMOVCONTAS.pas); gravação na API (/lancamento_conta)
         $routes->get('account_entries', 'Account_entries::index');
 
@@ -991,6 +993,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Financeiro > Pagamentos > Holerites
         $routes->get('payslips', 'Payslips::index');
         $routes->get('payslips/exportar/(:alpha)', 'Payslips::exportar/$1');
+        $routes->get('payslips/imprimir/(:segment)', 'Payslips::imprimir/$1');
 
         // Financeiro > Pagamentos > Solicitação de viagem
         $routes->get('travel_requests', 'Travel_requests::index');
@@ -1256,6 +1259,13 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('label_models/edit/(:num)', 'Label_models::edit/$1');
         $routes->get('label_models/view/(:num)', 'Label_models::view/$1');
         $routes->get('label_models/exportar/(:alpha)', 'Label_models::exportar/$1');
+        // Parâmetros > textos dos documentos de cada empresa, índice dos produtos indexados e notificação de tarefas
+        $routes->get('declaration_text', 'Declaration_text::index');
+        $routes->get('receipt_text', 'Receipt_text::index');
+        $routes->get('fiscal_term_text', 'Fiscal_term_text::index');
+        $routes->get('payslip_text', 'Payslip_text::index');
+        $routes->get('product_index', 'Product_index::index');
+        $routes->get('task_notifications', 'Task_notifications::index');
         // Parâmetros > Mala direta de clientes (etiquetas de clientes, 086)
         $routes->get('mailing_clients', 'Mailing_clients::index');
         $routes->get('mailing_clients/exportar/(:alpha)', 'Mailing_clients::exportar/$1');

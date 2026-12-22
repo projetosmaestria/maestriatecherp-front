@@ -180,6 +180,12 @@ class UserLog extends BaseController
         'empresas' => ['nome' => 'Empresas', 'tela' => 'param/companies/view/'],
         // O código do registro é a empresa
         'empresas_grupos' => ['nome' => 'Grupos de produtos por empresa', 'tela' => 'param/company_groups?filial='],
+        'empresas_declaracao' => ['nome' => 'Declaração de CSLL e PIS/Pasep', 'tela' => 'param/declaration_text?filial='],
+        'empresas_recibo' => ['nome' => 'Configuração do recibo', 'tela' => 'param/receipt_text?filial='],
+        'empresas_termo' => ['nome' => 'Termo dos livros fiscais', 'tela' => 'param/fiscal_term_text?filial='],
+        'empresas_holerite' => ['nome' => 'Configuração do holerite', 'tela' => 'param/payslip_text?filial='],
+        'parametros_indice' => ['nome' => 'Índice dos produtos indexados', 'tela' => 'param/product_index#'],
+        'configuracao_notificacao_tarefa' => ['nome' => 'Notificação de tarefas', 'tela' => 'param/task_notifications?abrir='],
         // Ações do supervisor (o código do registro é 0 e é ignorado)
         'empresa_acesso' => ['nome' => 'Usuários logados: acessos limpos', 'tela' => 'param/logged_users#'],
         'conexoes_banco' => ['nome' => 'Usuários logados: conexões encerradas', 'tela' => 'param/logged_users#'],

@@ -224,7 +224,7 @@ function cartaoPagamento(h) {
 function desenharAcoes(h) {
     if (!h) return $("#hl_mais_acoes").html("");
     const item = (acao, icone, texto, classe = "") => `<a class="dropdown-item ${classe}" href="#" data-acao="${acao}"><i class="fas ${icone} fa-fw mr-2"></i>${texto}</a>`;
-    const lista = [];
+    const lista = [item("imprimir", "fa-print", "Imprimir o holerite")];
     if (!h.titulo && h.liquido > 0) lista.push(item("gerar", "fa-file-invoice-dollar", "Gerar o pagamento"));
     if (h.titulo) lista.push(item("estornar", "fa-undo", "Estornar o pagamento"));
     if (h.planilha === "S") lista.push(item("importacao", "fa-file-excel", "Estornar a importação da planilha"));
@@ -361,6 +361,27 @@ export async function estornarImportacao(h, { aoEstornar } = {}) {
     if (aoEstornar) aoEstornar();
 }
 
+/** Recibo de pagamento em PDF com o texto da empresa escolhida (o holerite não guarda a empresa). */
+async function imprimirHolerite(h) {
+    const { empresas } = await opcoesDaTela();
+    let empresa = empresas.length ? String(empresas[0].codigo) : "";
+    if (empresas.length > 1) {
+        const doTitulo = empresas.some((e) => e.codigo === h.empresa) ? String(h.empresa) : empresa;
+        const r = await Swal.fire({
+            title: "Imprimir o holerite", input: "select", inputLabel: "Empresa do recibo de pagamento", inputValue: doTitulo,
+            inputOptions: new Map(empresas.map((e) => [String(e.codigo), `${e.codigo} - ${e.nome}`])),
+            showCancelButton: true, confirmButtonText: "Imprimir", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+        });
+        if (!r.isConfirmed) return;
+        empresa = r.value;
+    }
+    if (!empresa) {
+        toastr["warning"]("Nenhuma empresa liberada para você.");
+        return;
+    }
+    window.open(`${window.base_url || ""}/financial/payslips/imprimir/${encodeURIComponent(h.codigo)}?empresa=${encodeURIComponent(empresa)}`, "_blank");
+}
+
 /** Executa uma ação de um holerite (da grid ou do modal). */
 export async function executarAcao(acao, h, { aoMudar = () => {} } = {}) {
     const fecharEAtualizar = () => { $("#modalHolerite").modal("hide"); aoMudar(); };
@@ -369,6 +390,7 @@ export async function executarAcao(acao, h, { aoMudar = () => {} } = {}) {
         if ($("#modalHolerite").hasClass("show") && atual && atual.codigo === h.codigo) await carregar(h.codigo);
     };
     switch (acao) {
+        case "imprimir": return imprimirHolerite(h);
         case "gerar": return abrirPagamento(h.codigo, { aoGerar: recarregar });
         case "estornar": return estornarPagamento(h, { aoEstornar: recarregar });
         case "excluir": return excluirHolerite(h, { aoExcluir: fecharEAtualizar });

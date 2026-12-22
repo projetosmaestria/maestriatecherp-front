@@ -1027,7 +1027,7 @@ if (!function_exists('permissoes_grupos')) {
             '066' => [
                 'caminho' => 'Aba Financeiro &gt; Cadastros &gt; 066 - Índice financeiro',
                 'objeto' => 'índices financeiros',
-                'funcoes' => ['01' => ['acessar o cadastro de índices financeiros', 'Acessar']],
+                'funcoes' => ['01' => ['acessar o cadastro de índices financeiros e o índice dos produtos indexados', 'Acessar']],
             ],
             // Financeiro > Cadastros > Despesas de viagem (desktop: só .01 Cadastra, .02 Altera, .03 Exclui; a consulta é livre)
             // Holerites > Vencimentos/descontos; na web também vale para o cadastro de sistemas de folha (o desktop não confere permissão nele)
@@ -1153,7 +1153,7 @@ if (!function_exists('permissoes_grupos')) {
             ],
             '125' => [
                 'caminho' => 'Aba Financeiro &gt; Movimentação &gt; Movimento de contas &gt; 125 - Transferências',
-                'funcoes' => ['01' => ['fazer transferências entre contas', 'Acessar']],
+                'funcoes' => ['01' => ['fazer transferências entre contas e transferir o plano financeiro', 'Acessar']],
             ],
             '347' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Clientes &gt; 347 - Regiões', 'objeto' => 'regiões'],
             '348' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Clientes &gt; 348 - Subregiões', 'objeto' => 'sub-regiões'],
@@ -1348,6 +1348,27 @@ if (!function_exists('permissoes_grupos')) {
             '085' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Configurações &gt; 085 - Configurações de etiquetas',
                 'objeto' => 'modelos de etiqueta',
+            ],
+            // Parâmetros > textos dos documentos de cada empresa e notificação de tarefas (o desktop só tem Acessar)
+            '099' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Configurações &gt; 099 - Configurar Declaração (CSLL, PIS/Pasep)',
+                'funcoes' => ['01' => ['configurar a declaração de CSLL e PIS/Pasep', 'Acessar']],
+            ],
+            '326' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Configurações &gt; 326 - Configurar Recibo',
+                'funcoes' => ['01' => ['configurar o recibo', 'Acessar']],
+            ],
+            '334' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Configurações &gt; 334 - Configurar Termo de Abertura/Encerramento dos Livros Fiscais',
+                'funcoes' => ['01' => ['configurar o termo dos livros fiscais', 'Acessar']],
+            ],
+            '140' => [
+                'caminho' => 'Aba Financeiro &gt; Configurações &gt; 140 - Configurar impressão de holerite',
+                'funcoes' => ['01' => ['configurar o holerite', 'Acessar']],
+            ],
+            '412' => [
+                'caminho' => 'Aba Financeiro &gt; Configurações &gt; 412 - Configurar Notificação de Tarefas',
+                'funcoes' => ['01' => ['configurar as notificações de tarefas', 'Acessar']],
             ],
             // Parâmetros > Modelos de documentos (orçamento, pedido e contrato de venda; SAX Web, ao lado da 080 no desktop)
             '1034' => [

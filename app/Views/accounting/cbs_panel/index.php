@@ -45,6 +45,23 @@
             </div>
         </div>
         <div id="empresas" class="cbs-empresas" aria-live="polite"></div>
+        <div class="card cbs-email" id="cartao_email" hidden>
+            <div class="card-body">
+                <div class="cbs-email-topo">
+                    <div class="cbs-email-texto">
+                        <h2 class="cbs-email-titulo"><i class="fas fa-envelope mr-1" aria-hidden="true"></i>Alertas por e-mail</h2>
+                        <div class="custom-control custom-switch">
+                            <input type="checkbox" class="custom-control-input" id="receber_email" aria-describedby="ajuda_email">
+                            <label class="custom-control-label" for="receber_email">Receber os alertas por e-mail</label>
+                        </div>
+                        <div class="ajuda mt-1" id="ajuda_email"></div>
+                    </div>
+                    <div class="cbs-email-acoes">
+                        <button type="button" class="btn btn-light border" id="btnTesteEmail"><i class="fas fa-paper-plane mr-1" aria-hidden="true"></i> Enviar um e-mail de teste para mim</button>
+                    </div>
+                </div>
+            </div>
+        </div>
         <p class="text-muted small mt-2 mb-5"><i class="fas fa-info-circle mr-1"></i>Valores segundo a Receita: confira com o contador. O painel não consulta a Receita: mostra o que as buscas já trouxeram.</p>
     </div>
 </div>
