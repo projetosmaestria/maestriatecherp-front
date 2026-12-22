@@ -1,6 +1,7 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { itensMenu, escapar, base } from "../../../helpers/acoes_registro.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
+import { abrirDarfs } from "../../darf_cbs/darf.js";
 
 /*
  * "Mais ações" da linha e da prévia: o documento no SAX, o XML autorizado, os créditos do mesmo período e a justificativa
@@ -19,6 +20,7 @@ export function menuAcoes(r) {
             ["nota", "fa-file-invoice", r.cte ? "Abrir o CT-e no SAX" : "Abrir a nota no SAX", { indisponivel: semSax }],
             ["xml", "fa-file-code", "Baixar o XML", { indisponivel: semSax || (r.origem_xml === "SEM_XML" ? "O XML autorizado deste documento não está no SAX." : "") }],
             ["creditos", "fa-percentage", "Ver os créditos do período", { permissao: "creditos", indisponivel: periodoDo(r) ? "" : "Documento sem data de emissão." }],
+            ["darfs", "fa-file-invoice-dollar", "DARFs do período", { indisponivel: periodoDo(r) ? "" : "Documento sem data de emissão." }],
         ]],
         ["Divergência", [r.justificado
             ? ["desfazer", "fa-undo", "Desfazer a justificativa", { permissao: "justificar" }]
@@ -114,6 +116,7 @@ export function ligarAcoes({ registro, abrirPrevia, aoConcluir }) {
             case "nota": abrirNoSax(d); return;
             case "xml": baixarXml(d); return;
             case "creditos": abrirCreditos(periodoDo(d)); return;
+            case "darfs": abrirDarfs({ tipo: "CONTRIBUINTE", periodo: periodoDo(d) }); return;
             case "justificar": if (await justificar([d])) aoConcluir(); return;
             case "desfazer": if (await desfazer(d)) aoConcluir(); return;
             default:

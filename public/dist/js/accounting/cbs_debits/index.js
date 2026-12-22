@@ -9,6 +9,7 @@ import { abrirExportacao } from "../../helpers/exportacao.js";
 import { ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
 import { avisoPermissao } from "../../helpers/permissao.js";
 import { escapar, dataBr, moeda, base } from "../../helpers/acoes_registro.js";
+import { gerarDarfPeriodo, abrirDarfs } from "../darf_cbs/darf.js";
 
 /*
  * Contábil e Escrita > Débitos de CBS. Ao abrir (e ao mudar o período), a API lê em lotes o XML dos documentos emitidos
@@ -93,9 +94,13 @@ function desenharPeriodos() {
         <div class="d-flex flex-wrap align-items-center py-1" style="gap:.25rem">
             <span class="mr-3"><i class="far fa-calendar-alt mr-1 text-muted"></i><strong>Apuração ${periodoBr(p.periodo)}</strong> <span class="text-muted small">· ${documentos(p.documentos)}</span></span>
             ${valor("Apurado", p.apurado, true)}${valor("Extinto", p.extinto, true)}${valor("Suspenso", p.suspenso)}${valor("Inexigível", p.inexigivel)}${valor("Pago antecipado", p.pgto_antecipado)}${valor("Saldo devedor", p.saldo, true)}
-            <a href="#" class="ml-auto small text-primary font-weight-bold" data-creditos="${escapar(p.periodo)}"><i class="fas fa-percentage mr-1"></i>Ver os créditos do período</a>
+            <span class="ml-auto d-flex flex-wrap align-items-center" style="gap:.5rem">
+                <a href="#" class="small text-primary font-weight-bold" data-creditos="${escapar(p.periodo)}"><i class="fas fa-percentage mr-1"></i>Ver os créditos do período</a>
+                <a href="#" class="small text-primary font-weight-bold" data-darfs="${escapar(p.periodo)}"><i class="fas fa-list mr-1"></i>DARFs</a>
+                ${p.saldo > 0 ? `<button type="button" class="btn btn-sm btn-primary" data-gerar-darf="${escapar(p.periodo)}"><i class="fas fa-file-invoice-dollar mr-1"></i>Gerar DARF</button>` : ""}
+            </span>
         </div>`).join("")}
-        <p class="small text-muted mb-0 mt-1">Valores segundo a Receita. O DARF não é gerado por esta tela.</p></div></div>`);
+        <p class="small text-muted mb-0 mt-1">Valores segundo a Receita: confira com o contador antes de gerar o DARF.</p></div></div>`);
 }
 
 function desenharAvisos() {
@@ -248,6 +253,27 @@ $(async function () {
         $("#filtro_texto").trigger("focus");
     });
     $("#btnBuscas").on("click", abrirHistorico);
+    $("#btnDarfs").on("click", () => abrirDarfs({ tipo: "CONTRIBUINTE", gerarDeNovo: (d) => gerarDarf(d.periodo.split("/").reverse().join("-")) }));
+    $("#resumo_periodos").on("click", "[data-darfs]", function (e) {
+        e.preventDefault();
+        abrirDarfs({ tipo: "CONTRIBUINTE", periodo: String($(this).data("darfs")), gerarDeNovo: (d) => gerarDarf(d.periodo.split("/").reverse().join("-")) });
+    });
+    // O DARF é da raiz do CNPJ: com mais de uma raiz com credencial, pergunta qual
+    async function gerarDarf(periodo) {
+        const bases = estado.bases.filter((b) => b.possui_credencial);
+        let b = bases[0] || estado.bases[0];
+        if (bases.length > 1) {
+            const r = await Swal.fire({
+                title: "Gerar DARF", input: "select", inputLabel: "Empresa (raiz do CNPJ)", inputOptions: Object.fromEntries(bases.map((x) => [`b${x.base}`, x.nome])),
+                showCancelButton: true, confirmButtonText: "Continuar", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+            });
+            if (!r.isConfirmed) return;
+            b = bases.find((x) => `b${x.base}` === r.value);
+        }
+        if (!b) { toastr["info"]("Nenhuma empresa com a credencial da Receita."); return; }
+        gerarDarfPeriodo({ base: b.base, periodo, aoConcluir: () => carregarResumo() });
+    }
+    $("#resumo_periodos").on("click", "[data-gerar-darf]", function () { gerarDarf(String($(this).data("gerar-darf"))); });
     $("#btnBuscarReceita").on("click", async (e) => { if (!$(e.currentTarget).is("[data-sem-permissao]") && await buscarNaReceita(estado)) atualizarEstado(); });
     $(".btn-exportar").on("click", function (e) {
         e.preventDefault();

@@ -26,13 +26,14 @@
                     <i class="fas fa-key mr-1"></i> Credencial
                 </a>
                 <button type="button" class="btn btn-outline-secondary" id="btnBuscas"><i class="fas fa-history mr-1"></i> Buscas</button>
+                <button type="button" class="btn btn-outline-secondary" id="btnDarfs" title="DARFs do saldo do período gerados pela Receita"><i class="fas fa-file-invoice-dollar mr-1"></i> DARFs</button>
                 <button <?= bloqueio_permissao('1060.02') ?> type="button" class="btn btn-primary" id="btnBuscarReceita"><i class="fas fa-cloud-download-alt mr-1"></i> Buscar na Receita</button>
             </div>
         </div>
     </div>
 </div>
 
-<div class="content tela" <?= bloqueio_permissao('1060.03', 'data-aviso-justificar') ?> <?= bloqueio_permissao('1052.06', 'data-aviso-configurar') ?> <?= bloqueio_permissao('1052.01', 'data-aviso-creditos') ?>>
+<div class="content tela" <?= bloqueio_permissao('1060.03', 'data-aviso-justificar') ?> <?= bloqueio_permissao('1052.06', 'data-aviso-configurar') ?> <?= bloqueio_permissao('1052.01', 'data-aviso-creditos') ?> <?= bloqueio_permissao('1060.05', 'data-aviso-gerar_darf') ?> <?= bloqueio_permissao('1060.04', 'data-aviso-exportar_darf') ?> <?= bloqueio_permissao('115.01', 'data-aviso-titulo_pagar') ?>>
     <div class="container-fluid">
         <div id="avisos_tela" aria-live="polite"></div>
         <div class="painel-indicadores" id="indicadores"></div>

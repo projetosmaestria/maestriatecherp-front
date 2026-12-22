@@ -1783,6 +1783,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('ibs_cbs_credits/exportar/(:alpha)', 'Ibs_cbs_credits::exportar/$1');
         $routes->get('cbs_debits', 'Cbs_debits::index');
         $routes->get('cbs_debits/exportar/(:alpha)', 'Cbs_debits::exportar/$1');
+        $routes->get('cbs_darf/exportar/(:alpha)', 'Cbs_darf::exportar/$1');
         // Livro fiscal: registros de entrada (069) e de saída (097) e o termo de abertura/encerramento (067)
         $routes->get('fiscal_book/entradas', 'Fiscal_book::entradas');
         $routes->get('fiscal_book/saidas', 'Fiscal_book::saidas');
