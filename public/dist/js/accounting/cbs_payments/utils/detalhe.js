@@ -32,7 +32,8 @@ function htmlValores(d) {
 
 function htmlLigacao(d) {
     if (!d.ligacao && !d.ligado_em) return "";
-    const como = d.ligacao_rotulo || LIGACAO[d.ligacao] || "";
+    const rotulo = d.ligacao_rotulo || LIGACAO[d.ligacao] || "";
+    const como = rotulo.charAt(0).toLowerCase() + rotulo.slice(1);
     return `<p class="small text-muted mb-0">Ligado ${escapar(como)}${d.ligado_por ? ` por ${escapar(d.ligado_por)}` : ""}${d.ligado_em ? ` em ${dataBr(d.ligado_em)}` : ""}.</p>`;
 }
 
@@ -41,7 +42,7 @@ function htmlDarf(d) {
     if (!d.darf) return `<p class="small text-muted mb-0">${d.situacao === "A_CONFERIR" ? "Mais de um DARF do SAX pode ser este pagamento: escolha em \"Ligar título ou DARF…\"." : "Nenhum DARF gerado pelo SAX ligado a este pagamento."}</p>`;
     const x = d.darf;
     return [
-        linha("DARF do SAX", `nº ${escapar(x.id)}${x.situacao_rotulo || x.situacao ? ` <span class="badge badge-light border">${escapar(x.situacao_rotulo || x.situacao)}</span>` : ""}`),
+        linha("Número no SAX", `nº ${escapar(x.id)}${x.situacao_rotulo || x.situacao ? ` <span class="badge badge-light border">${escapar(x.situacao_rotulo || x.situacao)}</span>` : ""}`),
         x.tipo === "CONTRIBUINTE" && x.periodo ? linha("Apuração", escapar(x.periodo)) : "",
         x.vencimento ? linha("Vencimento", dataBr(x.vencimento)) : "",
         linha("Total do DARF", moeda(x.total)),
@@ -60,7 +61,7 @@ function htmlTitulo(d) {
         linha("Título", `${escapar(t.codigo)}${t.documento ? ` · ${escapar(t.documento)}` : ""}`),
         linha("Valor", moeda(t.valor)), t.vencimento ? linha("Vencimento", dataBr(t.vencimento)) : "",
         linha("Situação", t.pago ? `<span class="badge badge-success">Baixado${t.data_pgto ? ` em ${dataBr(t.data_pgto)}` : ""}</span>${t.valor_pago ? ` ${moeda(t.valor_pago)}` : ""}` : '<span class="badge badge-warning">Em aberto</span>'),
-        t.filial ? linha("Empresa", escapar(t.filial)) : "",
+        t.filial ? linha("Empresa", escapar(Number(t.filial) === Number(d.empresa) && d.empresa_nome ? d.empresa_nome : String(t.filial).padStart(2, "0"))) : "",
         `<button type="button" class="btn btn-sm btn-outline-secondary mt-1" data-pd-titulo="${escapar(t.codigo)}"><i class="fas fa-file-invoice mr-1"></i>Abrir o título</button>`,
         d.darf ? "" : htmlLigacao(d),
     ].join("");
