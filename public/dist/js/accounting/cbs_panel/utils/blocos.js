@@ -83,7 +83,10 @@ export function criarDesenho(atalhos) {
         if (!lista.length) return `<p class="cbs-sem-motivos"><i class="fas fa-check mr-1" aria-hidden="true"></i>Nenhum ponto pendente.</p>`;
         return `<ul class="cbs-motivos">${lista.map((m) => {
             const critico = m.nivel === "CRITICO";
-            const texto = `<span class="cbs-motivo-bloco">${escapar(BLOCO[m.bloco] || m.bloco || "")}</span> ${escapar(m.texto || "")}`;
+            // o texto da API já pode vir com o nome do bloco ("Débitos: …", o mesmo do resumo no sino): não repete
+            const rotulo = BLOCO[m.bloco] || m.bloco || "";
+            const prefixo = new RegExp(`^${rotulo.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}:?\\s*`, "i");
+            const texto = `<span class="cbs-motivo-bloco">${escapar(rotulo)}</span> ${escapar(String(m.texto || "").replace(prefixo, ""))}`;
             const icone = `<i class="fas ${critico ? "fa-times-circle" : "fa-exclamation-triangle"} mr-2" aria-hidden="true"></i>`;
             const nivel = `<span class="sr-only">${critico ? "Crítico: " : "Atenção: "}</span>`;
             return `<li class="${critico ? "cbs-motivo-critico" : "cbs-motivo-atencao"}">${m.link
