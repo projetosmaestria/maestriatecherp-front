@@ -87,10 +87,11 @@ function cartaoDarf(d) {
         ${d.total ? `<div class="mt-2 d-flex flex-wrap align-items-center" style="gap:.25rem">
             <span class="mr-3"><span class="text-muted">Pagar até</span> <strong>${dataBr(d.vencimento)}</strong></span>${valores}
             <span class="mr-3 text-nowrap"><span class="text-muted">Total</span> <strong class="grid-numero" style="font-size:1.1rem">${moeda(d.total)}</strong></span></div>` : ""}
-        ${d.linha_formatada ? `<div class="mt-2"><div class="text-muted small">Linha digitável</div>
+        ${["SUBSTITUIDO", "VENCIDO"].includes(d.situacao) ? `<div class="alert alert-warning small mt-2 mb-0"><i class="fas fa-ban mr-1"></i>${d.situacao === "VENCIDO" ? "Passou da data máxima de pagamento: gere de novo para a Receita recalcular a multa e os juros." : `Este DARF foi substituído${d.substituido_por ? ` pelo nº ${d.substituido_por}` : ""}: não pague.`}</div>` : ""}
+        ${d.linha_formatada && ["GERADO", "PAGO"].includes(d.situacao) ? `<div class="mt-2"><div class="text-muted small">Linha digitável</div>
             <div class="d-flex flex-wrap align-items-center" style="gap:.5rem"><code class="grid-numero text-body" style="word-break:break-all">${escapar(d.linha_formatada)}</code>
             <button type="button" class="btn btn-sm btn-light border" data-darf-copiar="linha"><i class="far fa-copy mr-1"></i>Copiar</button></div></div>` : ""}
-        ${d.pix ? `<div class="mt-2"><div class="text-muted small">PIX copia e cola</div>
+        ${d.pix && ["GERADO", "PAGO"].includes(d.situacao) ? `<div class="mt-2"><div class="text-muted small">PIX copia e cola</div>
             <div class="d-flex align-items-center" style="gap:.5rem"><code class="text-body small text-truncate d-block" style="min-width:0;flex:1">${escapar(d.pix)}</code>
             <button type="button" class="btn btn-sm btn-light border" data-darf-copiar="pix"><i class="far fa-copy mr-1"></i>Copiar</button></div></div>` : ""}
         ${d.total ? `<div class="mt-2 d-flex flex-wrap align-items-center" style="gap:.5rem">${d.tem_pdf ? `<button type="button" class="btn btn-sm btn-outline-secondary" data-darf-pdf="${d.id}"><i class="fas fa-file-pdf mr-1"></i>Baixar o PDF</button>` : ""}<span>${titulo}</span></div>
