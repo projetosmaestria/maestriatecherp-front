@@ -4,7 +4,8 @@ import { escapar, moeda, dataBr, janela } from "../../../helpers/acoes_registro.
 
 /*
  * Cancelamento e carta de correção do CT-e (API /consulta_cte/:id/cancelamento, /cancelar e /carta_correcao), como o
- * "Cancelar" e o "Enviar carta de correção" do desktop. As regras e os impedimentos vêm da API.
+ * "Cancelar" e o "Enviar carta de correção" do desktop, e os títulos em aberto do CT-e substituído. As regras e os
+ * impedimentos vêm da API.
  */
 
 const lista = (itens) => `<ul class="text-left small mb-2">${itens.map((t) => `<li>${escapar(t)}</li>`).join("")}</ul>`;
@@ -51,6 +52,44 @@ export function criarEventos({ avisar, atualizar }) {
                 c.fora_do_prazo ? "<br>A SEFAZ registrou o cancelamento como fora do prazo." : "",
                 c.titulos_excluidos.length ? `<p class="small mt-2 mb-0">Títulos excluídos: ${c.titulos_excluidos.join(", ")}.</p>` : "",
                 c.titulos_mantidos.length ? `<p class="small mt-2 mb-1">Resolva no financeiro os títulos que não puderam ser excluídos:</p>${lista(c.titulos_mantidos.map((t) => `${t.codigo}: ${t.motivo}`))}` : "",
+            ].join(""),
+        });
+    }
+
+    /**
+     * Títulos em aberto do CT-e que este substituiu. Depois de autorizar (`aposAutorizar`), só aparece se houver o que cancelar
+     * ou resolver; pelo botão da prévia, sempre responde.
+     */
+    async function titulosSubstituido(id, { aposAutorizar = false } = {}) {
+        const titulo = "Títulos do CT-e substituído";
+        if (aposAutorizar ? avisoPermissao("cancelar") : semPermissao("cancelar")) return;
+        const p = await api_requisicao("GET", `/consulta_cte/${id}/titulos_substituido`);
+        if (!p.ok) { avisar(p, titulo); return; }
+        const d = p.dados;
+        const ficam = d.titulos_mantidos.length
+            ? `<p class="small mb-1">Resolva no financeiro os que não podem ser cancelados aqui:</p>${lista(d.titulos_mantidos.map((t) => `${t.codigo}: ${t.motivo}`))}` : "";
+        if (!d.pode) {
+            if (aposAutorizar && !ficam) return;
+            if (d.impedimentos.length) { impedido(titulo, d); return; }
+            await Swal.fire({ icon: "info", title: titulo, html: ficam || `O CT-e ${numeroCte(d.original)} não tem recebimento em aberto.` });
+            return;
+        }
+        const r = await Swal.fire({
+            icon: "warning", title: titulo,
+            html: `<p class="mb-2">O CT-e <b>${numeroCte(d.original)}</b> foi substituído pelo <b>${numeroCte(d)}</b> e ainda tem recebimento em aberto. Sem cancelar, o frete é cobrado duas vezes.</p>
+                <p class="small mb-1">Títulos que serão excluídos:</p>${lista(d.titulos.map((t) => `${t.codigo}: parcela ${t.parcela}, ${moeda(t.valor)}, vence em ${dataBr(t.vencimento)}`))}${ficam}`,
+            showCancelButton: true, confirmButtonText: "Cancelar os títulos", cancelButtonText: aposAutorizar ? "Agora não" : "Voltar", confirmButtonColor: "#d33",
+        });
+        if (!r.isConfirmed) return;
+        const envio = await api_requisicao("POST", `/consulta_cte/${id}/titulos_substituido`, { titulos: d.titulos.map((t) => t.codigo) });
+        atualizar(id);
+        if (!envio.ok) { avisar(envio, "Títulos não cancelados"); return; }
+        const c = envio.dados;
+        Swal.fire({
+            icon: c.titulos_mantidos.length ? "warning" : "success", title: c.titulos_excluidos.length ? "Títulos cancelados" : "Nenhum título cancelado",
+            html: [
+                c.titulos_excluidos.length ? `<p class="small mb-1">Excluídos: ${c.titulos_excluidos.join(", ")}.</p>` : "",
+                c.titulos_mantidos.length ? `<p class="small mb-1">Resolva no financeiro os que ficaram:</p>${lista(c.titulos_mantidos.map((t) => `${t.codigo}: ${t.motivo}`))}` : "",
             ].join(""),
         });
     }
@@ -130,5 +169,5 @@ export function criarEventos({ avisar, atualizar }) {
         });
     }
 
-    return { cancelar, carta };
+    return { cancelar, carta, titulosSubstituido };
 }
