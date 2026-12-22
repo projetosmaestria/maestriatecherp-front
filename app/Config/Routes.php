@@ -669,6 +669,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('sales_contracts', 'Sales_contracts::index');
         $routes->get('sales_contracts/exportar/(:alpha)', 'Sales_contracts::exportar/$1');
         $routes->get('sales_contracts/pdf/(:num)', 'Sales_contracts::pdf/$1');
+        $routes->get('sales_contracts/carne', 'Sales_contracts::carne');
         $routes->post('sales_contracts/assinatura/(:num)', 'Sales_contracts::assinatura/$1');
         // Orçamentos e pedidos: o mesmo envio (PDF pelo modelo de documento escolhido)
         $routes->post('sales/assinatura/(:num)', 'Sales_contracts::assinatura/$1');
@@ -1285,6 +1286,16 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('novidades/exportar/(:alpha)', 'Novidades::exportar/$1');
         $routes->get('user_log', 'UserLog::index');
         $routes->get('user_log/exportar/(:alpha)', 'UserLog::exportar/$1');
+        // Telas de Configurações > Supervisor do SAX desktop
+        $routes->get('print_events', 'Print_events::index');
+        $routes->get('print_events/exportar/(:alpha)', 'Print_events::exportar/$1');
+        $routes->get('cost_events', 'Cost_events::index');
+        $routes->get('cost_events/exportar/(:alpha)', 'Cost_events::exportar/$1');
+        $routes->get('logged_users', 'Logged_users::index');
+        $routes->get('sales_ranking_settings', 'Sales_ranking_settings::index');
+        $routes->get('company_groups', 'Company_groups::index');
+        $routes->get('company_activation', 'Company_activation::index');
+        $routes->get('mirror_tables', 'Mirror_tables::index');
         // Integrações > ProJuris e Pendências de integração
         $routes->get('integracoes/projuris', 'Integracoes::projuris');
         $routes->get('integracoes/projuris/(:num)', 'Integracoes::projuris/$1');

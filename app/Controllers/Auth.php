@@ -1124,7 +1124,7 @@ class Auth extends BaseController
             $acessadoPor = isset($body->acessado_por) ? (array) $body->acessado_por : null;
 
             // Desloga a sessão anterior e monta a sessão limpa do colaborador alvo (mantendo a empresa atual)
-            session()->remove(['logged_in', 'user_data', 'token', 'modulo', 'tamanho_fonte', 'empresa_livraria', 'modulos_licenciados']);
+            session()->remove(['logged_in', 'user_data', 'token', 'modulo', 'tamanho_fonte', 'empresa_livraria', 'empresa_shopping', 'modulos_licenciados']);
             session()->set([
                 'logged_in' => true,
                 'user_data' => [
