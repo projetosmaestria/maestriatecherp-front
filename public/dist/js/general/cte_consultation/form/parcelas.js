@@ -108,7 +108,7 @@ export function criarParcelas({ total, emissao, tipos, somenteLeitura = false, a
         pendencias() {
             if (!ativo) return [];
             const itens = linhas.itens();
-            if (!itens.length) return ["Parcelas do frete"];
+            if (!itens.length) return total() > 0 ? ["Parcelas do frete"] : []; // sem frete: complemento só de imposto
             const p = [];
             if (linhas.marcarInvalidos((x) => [["vencimento", !x.vencimento || x.vencimento < emissao()], ["valor", !(x.valor > 0)], ["tipo", !Number(x.tipo)]].filter(([, ruim]) => ruim).map(([c]) => c))) {
                 p.push("Vencimento (a partir da emissão), valor e tipo de recebimento de cada parcela");
