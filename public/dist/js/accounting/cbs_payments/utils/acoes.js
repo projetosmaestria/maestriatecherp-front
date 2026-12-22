@@ -2,6 +2,7 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { itensMenu, escapar, base, moeda, dataBr, janela, falhou } from "../../../helpers/acoes_registro.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { verDarf } from "../../darf_cbs/darf.js";
+import { numeroDarf } from "./listagem.js";
 
 /*
  * "Mais ações" da linha e da prévia: o DARF do SAX, o título a pagar, a ligação manual (1063.03, conferida de novo na
@@ -93,7 +94,7 @@ async function abrirNota(r) {
     const notas = (d.itens || []).filter((i) => i.chave);
     if (!notas.length) { toastr["info"]("O pagamento não traz a chave de acesso da nota."); return; }
     if (notas.length === 1) { abrirNotaItem(d, notas[0]); return; }
-    const $m = janela("Notas do pagamento", `DARF nº ${escapar(d.numero_darf || "")}`, "modal-lg");
+    const $m = janela("Notas do pagamento", `DARF nº ${escapar(numeroDarf(d.numero_darf) || "")}`, "modal-lg");
     $m.find(".modal-body").html(notas.map((i, n) => `<button type="button" class="btn btn-light border btn-block text-left mb-2" data-nota-item="${n}">
         <div class="grid-titulo">${escapar(i.numero_nota ? `Nota ${i.numero_nota}` : i.chave)}</div>
         <div class="grid-subtitulo">${escapar(i.nome || "")}${i.ni ? ` · ${escapar(i.ni)}` : ""} · ${moeda(i.total)}</div></button>`).join(""));
@@ -125,7 +126,7 @@ async function ligar(r) {
     if (negado("ligar")) return false;
     const d = await detalhe(r);
     if (!d) return false;
-    const $m = janela("Ligar o pagamento", `DARF nº ${escapar(d.numero_darf || "")} · arrecadado em ${dataBr(d.data_arrecadacao) || "—"} · ${moeda(d.total)}`, "modal-lg");
+    const $m = janela("Ligar o pagamento", `DARF nº ${escapar(numeroDarf(d.numero_darf) || "")} · arrecadado em ${dataBr(d.data_arrecadacao) || "—"} · ${moeda(d.total)}`, "modal-lg");
     const titulos = await api_requisicao("GET", `/pagamento_cbs/${d.id}/titulos`);
     if (!titulos.ok) { falhou($m, titulos); return false; }
     const listaTitulos = Array.isArray(titulos.dados) ? titulos.dados : (titulos.dados && titulos.dados.data) || [];
@@ -145,7 +146,7 @@ async function ligar(r) {
             const titulo = $(this).data("ligar-titulo");
             const alvo = darf !== undefined ? `o DARF do SAX nº ${darf}` : `o título ${titulo}`;
             const c = await Swal.fire({
-                icon: "question", title: "Ligar o pagamento?", html: `O pagamento do DARF nº ${escapar(d.numero_darf || "")} será ligado a ${escapar(alvo)}.${darf !== undefined ? '<p class="small text-muted mt-2 mb-0">O DARF do SAX passa a "Pago", com a data de arrecadação e o número da Receita.</p>' : ""}`,
+                icon: "question", title: "Ligar o pagamento?", html: `O pagamento do DARF nº ${escapar(numeroDarf(d.numero_darf) || "")} será ligado a ${escapar(alvo)}.${darf !== undefined ? '<p class="small text-muted mt-2 mb-0">O DARF do SAX passa a "Pago", com a data de arrecadação e o número da Receita.</p>' : ""}`,
                 showCancelButton: true, confirmButtonText: "Ligar", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
             });
             if (!c.isConfirmed) return;
@@ -162,7 +163,7 @@ async function desligar(r) {
     if (negado("ligar")) return false;
     const alvo = [r.darf_id ? `do DARF do SAX nº ${r.darf_id}` : "", r.pagar_id ? `do título ${r.pagar_id}` : ""].filter(Boolean).join(" e ");
     const c = await Swal.fire({
-        icon: "warning", title: "Desligar o pagamento?", html: `O pagamento do DARF nº ${escapar(r.numero_darf || "")} deixa de estar ligado ${escapar(alvo)}.<p class="small text-muted mt-2 mb-0">O DARF do SAX volta a "Gerado" ou "Vencido", se não houver outro pagamento ligado a ele, e não é ligado sozinho de novo a este pagamento. O título não muda.</p>`,
+        icon: "warning", title: "Desligar o pagamento?", html: `O pagamento do DARF nº ${escapar(numeroDarf(r.numero_darf) || "")} deixa de estar ligado ${escapar(alvo)}.<p class="small text-muted mt-2 mb-0">O DARF do SAX volta a "Gerado" ou "Vencido", se não houver outro pagamento ligado a ele, e não é ligado sozinho de novo a este pagamento. O título não muda.</p>`,
         showCancelButton: true, confirmButtonText: "Desligar", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
     });
     if (!c.isConfirmed) return false;
