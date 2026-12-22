@@ -20,7 +20,7 @@ $avisos = [
     'salas' => ['duplicar' => '1058.02'],
     'turmas' => ['recalcular' => '434.06', 'justificar' => '434.06', 'pre-pauta' => '434.10', 'alunos' => '434.07',
         'professor-sala' => '434.09', 'copia' => '434.08', 'pauta-turma' => '1059.03', 'pautas' => '1059.01',
-        'notas-turma' => '1061.05', 'avaliacoes' => '1061.01'],
+        'notas-turma' => '1061.05', 'avaliacoes' => '1061.01', 'transferencias' => '1062.01', 'transferir' => '1062.02'],
     'pautas' => ['lancar' => '1059.02', 'excluir-chamada' => '180.01', 'finalizar' => '1059.04', 'pauta-turma' => '1059.03',
         'evasao' => '1059.03', 'turma' => '434.01'],
     'reposicoes' => ['alterar' => '1059.06', 'presenca' => '1059.06', 'excluir' => '1059.06', 'guia' => '1059.03',
@@ -28,6 +28,8 @@ $avisos = [
     'presencas' => ['contato' => '1059.05', 'justificar' => '1059.05', 'retirar-justificativa' => '1059.05', 'reposicao' => '1059.06',
         'mensagem' => '1032.03', 'obs-ver' => '001.10', 'obs-nova' => '001.19', 'aluno' => '001.01', 'pauta' => '1059.01', 'historico' => '065.01'],
     'avaliacoes' => ['turma' => '434.01', 'pautas' => '1059.01', 'outras' => '1061.01', 'notas-turma' => '1061.05', 'nova' => '1061.02'],
+    'transferencias' => ['termo' => '1062.05', 'desfazer' => '1062.04', 'contrato' => '017.01', 'turma-origem' => '434.01', 'turma-destino' => '434.01',
+        'frequencia' => '1059.01'],
 ][$c['chave']] ?? [];
 ?>
 
@@ -62,9 +64,19 @@ $avisos = [
                         </div>
                     </div>
                 <?php endif ?>
+                <?php if ($c['chave'] === 'transferencias'): ?>
+                    <button <?= bloqueio_permissao('1062.05') ?> type="button" class="btn btn-outline-secondary" id="btnTermoSelecionadas" title="Termo de transferência das selecionadas (até 10)">
+                        <i class="fas fa-file-pdf mr-1"></i> Termos<span class="qtd-selecionadas"></span>
+                    </button>
+                <?php endif ?>
                 <?php if (empty($c['sem_remover'])): ?>
-                    <button type="button" class="btn btn-outline-danger tn-remover" <?= $pode_excluir ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao($c['perm_excluir'] ?? ($item . '.04')) ?>>
-                        <i class="fas fa-trash-alt mr-1"></i> Remover selecionados
+                    <?php
+                    // Texto do botão (Transferências: "Desfazer selecionadas"): [rótulo, complemento sem seleção, ícone]
+                    [$rotuloRemover, $vazioRemover, $iconeRemover] = $c['remover_botao'] ?? ['Remover', 'selecionados', 'fa-trash-alt'];
+                    ?>
+                    <button type="button" class="btn btn-outline-danger tn-remover" <?= $pode_excluir ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao($c['perm_excluir'] ?? ($item . '.04')) ?>
+                        <?= isset($c['remover_botao']) ? 'data-rotulo="' . esc($rotuloRemover, 'attr') . '" data-vazio="' . esc($vazioRemover, 'attr') . '" data-icone="' . esc($iconeRemover, 'attr') . '"' : '' ?>>
+                        <i class="fas <?= esc($iconeRemover, 'attr') ?> mr-1"></i> <?= esc($rotuloRemover . ' ' . $vazioRemover) ?>
                     </button>
                 <?php endif ?>
                 <?php if (!empty($c['lote_presenca'])): ?>
@@ -160,9 +172,9 @@ $avisos = [
 <?php if ($pode_excluir): ?>
     <?= $this->section('delete_content') ?>
     <div class="row col-sm-12">
-        <p class="mb-2">Remover definitivamente o(s) registro(s) selecionado(s)?</p>
+        <p class="mb-2"><?= esc($c['remover_pergunta'] ?? 'Remover definitivamente o(s) registro(s) selecionado(s)?') ?></p>
         <p class="mb-2 font-weight-bold d-none" id="remover_detalhe"></p>
-        <p class="text-muted small mb-0"><?= esc($c['remover']) ?> Se algum selecionado estiver em uso, nenhum é removido.</p>
+        <p class="text-muted small mb-0"><?= esc($c['remover']) ?> <?= esc($c['remover_regra'] ?? 'Se algum selecionado estiver em uso, nenhum é removido.') ?></p>
     </div>
     <?= $this->endSection() ?>
     <?= $this->include('includes/modals/delete') ?>

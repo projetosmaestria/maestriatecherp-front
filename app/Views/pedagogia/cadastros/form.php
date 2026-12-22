@@ -30,7 +30,7 @@ $titulo = ['create' => $c['novo'], 'edit' => 'Editar ' . $c['singular'], 'view' 
 </div>
 
 <div class="content tela" id="tela_cadastro" data-cadastro="<?= esc($c['chave'], 'attr') ?>" data-modo="<?= esc($modo, 'attr') ?>"
-    data-tabela="<?= esc($c['tabela'], 'attr') ?>"<?= $c['chave'] === 'turmas' ? ' ' . bloqueio_permissao('434.07', 'data-aviso-alunos') : '' ?><?= isset($pacote) ? ' data-pacote="' . (int) $pacote . '"' : '' ?><?= isset($duplicar) ? ' data-duplicar="' . (int) $duplicar . '"' : '' ?>>
+    data-tabela="<?= esc($c['tabela'], 'attr') ?>"<?= $c['chave'] === 'turmas' ? ' ' . bloqueio_permissao('434.07', 'data-aviso-alunos') . ' ' . bloqueio_permissao('1062.02', 'data-aviso-transferir') : '' ?><?= isset($pacote) ? ' data-pacote="' . (int) $pacote . '"' : '' ?><?= isset($duplicar) ? ' data-duplicar="' . (int) $duplicar . '"' : '' ?>>
     <div class="container-fluid">
         <form id="form-cadastro" novalidate onsubmit="return false">
             <?php if (isset($id)): ?>

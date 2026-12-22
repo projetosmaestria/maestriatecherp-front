@@ -488,6 +488,11 @@ export async function janelaAlunos(r) {
     const botao = (classe, html, extra = "") => (aviso
         ? `<button type="button" class="btn ${classe}" data-sem-permissao="${esc(aviso)}">${html}</button>`
         : `<button type="button" class="btn ${classe}" ${extra}>${html}</button>`);
+    // Transferir (1062.02): abre Transferências > Transferir aluno com o contrato e esta turma como origem
+    const avisoTransferir = avisoPermissao("transferir");
+    const botaoTransferir = (a) => (avisoTransferir
+        ? `<button type="button" class="btn btn-sm btn-light border" data-sem-permissao="${esc(avisoTransferir)}"><i class="fas fa-exchange-alt mr-1"></i>Transferir</button>`
+        : `<a class="btn btn-sm btn-light border" href="${base()}/pedagogia/cadastros/transferencias/create?contrato=${encodeURIComponent(a.contrato)}&turma=${encodeURIComponent(r.codigo)}"><i class="fas fa-exchange-alt mr-1"></i>Transferir</a>`);
     const carregar = async () => {
         try {
             const d = await consultar(`/turma/${encodeURIComponent(r.codigo)}/alunos`);
@@ -496,7 +501,7 @@ export async function janelaAlunos(r) {
                 <td>${esc(a.celular)}${a.email ? `<div class="grid-subtitulo">${esc(a.email)}</div>` : ""}</td>
                 <td class="text-nowrap">${dataBr(a.data_entrada) || "—"}${a.data_saida ? `<div class="grid-subtitulo">saída ${dataBr(a.data_saida)}</div>` : ""}</td>
                 <td>${SITUACAO_ALUNO[a.situacao] || ""}${a.situacao === "TRANSFERIDO" && a.nome_turma_destino ? `<div class="grid-subtitulo">para ${esc(a.nome_turma_destino)}</div>` : ""}${a.situacao === "REMOVIDO" && a.obs ? `<div class="grid-subtitulo">${esc(a.obs)}</div>` : ""}</td>
-                <td class="text-right">${a.situacao === "ATIVO" ? botao("btn-sm btn-light border text-danger", '<i class="fas fa-user-minus mr-1"></i>Remover', `data-remover-aluno="${esc(a.contrato)}" data-nome="${esc(a.nome)}"`) : ""}</td></tr>`);
+                <td class="text-right" style="min-width:14rem">${a.situacao === "ATIVO" ? `<div class="d-inline-flex flex-wrap justify-content-end" style="gap:.25rem">${botaoTransferir(a)}${botao("btn-sm btn-light border text-danger", '<i class="fas fa-user-minus mr-1"></i>Remover', `data-remover-aluno="${esc(a.contrato)}" data-nome="${esc(a.nome)}"`)}</div>` : ""}</td></tr>`);
             $m.find(".modal-body").html(`
                 <div class="d-flex flex-wrap justify-content-between align-items-center mb-2" style="gap:.5rem">
                     <span class="text-muted">${d.ativos} aluno(s) ativo(s)${Number(d.capacidade) ? ` de ${d.capacidade} vagas` : " (sem limite de vagas)"}</span>
@@ -634,7 +639,8 @@ function copia(r) {
 
 export const MAIS_ACOES_TURMA = () => [
     ["Consultar", [["ver-aulas", "fa-calendar-alt", "Aulas da turma (pré-pauta)"], ["ver-alunos", "fa-user-graduate", "Alunos da turma"],
-        ["pautas", "fa-clipboard-list", "Pautas de chamada da turma"], ["avaliacoes", "fa-star-half-alt", "Avaliações da turma"]]],
+        ["pautas", "fa-clipboard-list", "Pautas de chamada da turma"], ["avaliacoes", "fa-star-half-alt", "Avaliações da turma"],
+        ["transferencias", "fa-exchange-alt", "Transferências da turma"]]],
     ["Relatórios", [["pauta-turma", "fa-table", "Pauta da turma (para imprimir)"], ["notas-turma", "fa-file-pdf", "Notas da turma (PDF)"]]],
     ["Pré-pauta", [
         ["recalcular", "fa-sync-alt", "Recalcular pré-pauta"],
@@ -658,6 +664,12 @@ export function acaoTurma(acao, r) {
     else if (acao === "copia") copia(r);
     else if (acao === "pauta-turma") pautaDaTurma({ turma: r.codigo, nomeTurma: r.descricao });
     else if (acao === "notas-turma") notasDaTurma(r.codigo);
+    else if (acao === "transferencias") {
+        abrirTelaFiltrada({
+            chave: "pedagogia_transferencias", rota: "pedagogia/cadastros/transferencias", condicao: null,
+            filtros: { texto: "", empresa: "", curso: "", turma: String(r.codigo), data_de: "", data_ate: "" },
+        });
+    }
     else if (acao === "avaliacoes") {
         abrirTelaFiltrada({
             chave: "pedagogia_avaliacoes", rota: "pedagogia/cadastros/avaliacoes", condicao: null,

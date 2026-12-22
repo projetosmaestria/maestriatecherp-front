@@ -18,6 +18,7 @@
  *   rotaVer/rotaEditar(codigo), colunaAcoes(r, menu), rodapePrevia(d, menu), aoIniciar({ lerFiltros, tabela })  telas sem
  *              formulário de cadastro (Pautas: a aula abre na tela da chamada)
  *   textoRemocao(registros)  linha a mais na confirmação de remover os selecionados (Avaliações: as notas que saem junto)
+ *   mensagemDaApi  ao incluir, mostra a mensagem da API em vez de "Cadastro nº N incluído" (Transferências)
  */
 import { abrirTelaFiltrada, condicaoEm, janela, falhou, consultar, tabela, dataBr } from "../../helpers/acoes_registro.js";
 import { horasMinutos } from "../../helpers/buscas/disciplina.js";
@@ -29,6 +30,7 @@ import { DESENHOS_REPOSICAO, colunaAcoesReposicao, carregarResumoReposicao, dese
 import { DESENHOS_PRESENCA, colunaAcoesPresenca, carregarResumoPresenca, desenharResumoPresenca, rodapePreviaPresenca, MAIS_ACOES_PRESENCA, acaoPresenca, iniciarPresencas } from "./presenca.js";
 import { DESENHOS_PAUTA, colunaAcoesPauta, carregarResumoPauta, desenharResumoPauta, rodapePreviaPauta, MAIS_ACOES_PAUTA, acaoPauta, iniciarRelatoriosPauta, rotaChamada } from "./pauta.js";
 import { extrasAvaliacao, DESENHOS_AVALIACAO, carregarResumoAvaliacao, desenharResumoAvaliacao, MAIS_ACOES_AVALIACAO, acaoAvaliacao, textoRemocaoAvaliacao, iniciarAvaliacoes } from "./avaliacao.js";
+import { extrasTransferencia, DESENHOS_TRANSFERENCIA, carregarResumoTransferencia, desenharResumoTransferencia, rodapePreviaTransferencia, MAIS_ACOES_TRANSFERENCIA, acaoTransferencia, textoRemocaoTransferencia, iniciarTransferencias } from "./transferencia.js";
 
 export function escapar(texto) {
     return String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -256,6 +258,22 @@ export const CADASTROS = {
         textoRemocao: textoRemocaoAvaliacao,
         aoIniciar: iniciarAvaliacoes,
     },
+    transferencias: {
+        api: "/turma_transferencia", tela: "pedagogia_transferencias", singular: "transferência", plural: "transferências", genero: "a", foco: "obs",
+        subtitulo: (r) => `Contrato ${r.contrato}`,
+        prioridade: { data: 1, nome_aluno: 1, turmas: 2, nome_curso: 3, obs: 4, codigo: 6 },
+        ordemInicial: { coluna: "data", direcao: "desc" },
+        campos: { obs: "texto" },
+        padrao: { obs: "" },
+        mensagemDaApi: true, // "Transferência feita: … passou para a turma …"
+        extras: extrasTransferencia,
+        previa: { carregar: carregarResumoTransferencia, desenhar: desenharResumoTransferencia },
+        rodapePrevia: rodapePreviaTransferencia,
+        maisAcoes: MAIS_ACOES_TRANSFERENCIA,
+        acao: acaoTransferencia,
+        textoRemocao: textoRemocaoTransferencia,
+        aoIniciar: iniciarTransferencias,
+    },
 };
 
 // Desenho das colunas próprias dos cadastros na grid
@@ -281,6 +299,7 @@ export const DESENHOS = {
     ...DESENHOS_REPOSICAO,
     ...DESENHOS_PRESENCA,
     ...DESENHOS_AVALIACAO,
+    ...DESENHOS_TRANSFERENCIA,
     situacao: (c, r, def) => {
         const a = def && def.genero === "a" ? "a" : "o";
         return r[c.dado] === "N" ? `<span class="badge badge-secondary">Inativ${a}</span>` : `<span class="badge badge-success">Ativ${a}</span>`;

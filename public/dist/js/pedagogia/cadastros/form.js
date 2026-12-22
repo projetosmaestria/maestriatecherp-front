@@ -65,10 +65,20 @@ function validar() {
 async function salvar() {
     if (!validar()) return;
     const $botao = $("#btn_salvar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Salvando...');
-    const resultado = modo === "edit"
-        ? await api_requisicao("PUT", `${def.api}/${$("#id").val()}`, coletar())
-        : await api_requisicao("POST", `${def.api}/`, coletar());
+    const gravar = (extra = {}) => (modo === "edit"
+        ? api_requisicao("PUT", `${def.api}/${$("#id").val()}`, { ...coletar(), ...extra })
+        : api_requisicao("POST", `${def.api}/`, { ...coletar(), ...extra }));
+    let resultado = await gravar();
+    // A API pede confirmação (Transferências: turma de destino lotada): pergunta e grava de novo com confirmar
+    if (!resultado.ok && resultado.status === 409 && resultado.dados && resultado.dados.precisa_confirmar) {
+        const r = await Swal.fire({
+            icon: "question", title: "Confirme", text: resultado.mensagem,
+            showCancelButton: true, confirmButtonText: "Sim, continuar", cancelButtonText: "Voltar", focusCancel: true,
+        });
+        resultado = r.isConfirmed ? await gravar({ confirmar: true }) : { ok: false, cancelado: true };
+    }
     $botao.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
+    if (resultado.cancelado) return;
     // Erro: os dados continuam na tela (422 lista todos os problemas)
     if (!resultado.ok) {
         avisarErroApi(resultado, "Não foi possível salvar");
@@ -76,7 +86,7 @@ async function salvar() {
     }
     alterado = false;
     const id = resultado.dados.codigo;
-    toastr["success"](modo === "edit" ? "Alterações salvas." : `Cadastro nº ${id} incluído.`, "Sucesso");
+    toastr["success"](modo === "edit" ? "Alterações salvas." : (def.mensagemDaApi && resultado.mensagem) || `Cadastro nº ${id} incluído.`, "Sucesso");
     // Turmas: mostra a pré-pauta gerada e os avisos antes de sair
     if (def.extras && def.extras.aposSalvar) {
         await def.extras.aposSalvar(resultado.dados);

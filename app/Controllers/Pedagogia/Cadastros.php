@@ -211,7 +211,30 @@ class Cadastros extends BaseController
                 ['Menor', 'menor_nota', '8%', 'nota'], ['Maior', 'maior_nota', '9%', 'nota']],
             'pdf_orientacao' => 'landscape',
         ],
+        // Turmas > Transferências (1062): uma linha por transferência; desfazer (1062.04) no lugar de remover
+        'transferencias' => [
+            'titulo' => 'Transferências', 'singular' => 'transferência', 'novo' => 'Transferir aluno', 'artigo' => 'a', 'sem_ativo' => true,
+            'datas' => ['Transferências de', false],
+            'subtitulo' => 'Alunos que passaram de uma turma para outra do mesmo curso, com o motivo e o termo de transferência',
+            'api' => 'turma_transferencia', 'tela' => 'pedagogia_transferencias', 'tabela' => 'contrato_turma', 'item' => '1062', 'relatorios' => '05',
+            'busca' => 'Aluno, turma, curso, observação ou número do contrato', 'ordem' => 'data_desc', 'ajuda' => 'saxweb-transferencias-entre-turmas',
+            'filtros' => [
+                'empresa' => ['Empresa', ['' => 'Todas'], 'empresas'],
+                'curso' => ['Curso', ['' => 'Todos'], 'cursos'],
+                'turma' => ['Turma (origem ou destino)', ['' => 'Todas'], 'turmas'],
+            ],
+            'remover_botao' => ['Desfazer', 'selecionadas', 'fa-undo'],
+            'remover_pergunta' => 'Desfazer as transferências selecionadas?',
+            'remover' => 'Cada aluno volta para a turma de origem e sai da turma de destino (fica registrado no histórico).',
+            'remover_regra' => 'Só dá para desfazer enquanto o aluno não tem chamada, nota nem reposição na turma de destino; se alguma selecionada não puder, nenhuma é desfeita.',
+            'pdf_titulo' => 'Transferências entre turmas',
+            'pdf' => [['Data', 'data', '9%', 'data'], ['Aluno', 'nome_aluno', '20%'], ['Contrato', 'contrato', '8%', 'num'], ['Turma de origem', 'nome_turma_origem', '17%'],
+                ['Turma de destino', 'nome_turma_destino', '17%'], ['Curso', 'nome_curso', '12%'], ['Observação', 'obs', '17%', 'resumo']],
+            'pdf_orientacao' => 'landscape',
+        ],
     ];
+
+    private const SITUACOES_DESTINO = ['ATIVO' => 'Na turma', 'TRANSFERIDO' => 'Transferido de novo', 'REMOVIDO' => 'Removido da turma', 'FORA' => 'Fora da turma'];
 
     private const TIPOS_REPOSICAO = ['OUTRA_TURMA' => 'Outra turma', 'DIA_ESPECIAL' => 'Dia especial'];
     private const PRESENCAS_REPOSICAO = ['AGUARDANDO' => 'Aguardando', 'COMPARECEU' => 'Compareceu', 'FALTOU' => 'Faltou'];
@@ -496,6 +519,8 @@ class Cadastros extends BaseController
                             return self::nota($valor);
                         case 'notas':
                             return (int) $valor . ' de ' . (int) ($r->qtd_alunos ?? 0);
+                        case 'resumo':
+                            return mb_strimwidth(trim((string) $valor), 0, 160, '…');
                         default:
                             return trim((string) $valor);
                     }
@@ -550,6 +575,11 @@ class Cadastros extends BaseController
             'avaliacao_media' => fn($col) => [['Média da turma', fn($r) => self::numero($r->media_turma ?? null), false], ['Menor nota', fn($r) => self::numero($r->menor_nota ?? null), false],
                 ['Maior nota', fn($r) => self::numero($r->maior_nota ?? null), false]],
             'avaliacao_soma' => fn($col) => [[$col->rotulo, fn($r) => self::numero($r->{$col->dado} ?? null), false]],
+            // Transferências
+            'transferencia_aluno' => fn($col) => [['Aluno', fn($r) => (string) ($r->nome_aluno ?? ''), false], ['Contrato', fn($r) => (int) ($r->contrato ?? 0), false]],
+            'transferencia_turmas' => fn($col) => [['Turma de origem', fn($r) => (string) ($r->nome_turma_origem ?? ''), false], ['Turma de destino', fn($r) => (string) ($r->nome_turma_destino ?? ''), false]],
+            'transferencia_obs' => fn($col) => [[$col->rotulo, fn($r) => trim((string) ($r->obs ?? '')), false]],
+            'transferencia_situacao' => fn($col) => [[$col->rotulo, fn($r) => self::SITUACOES_DESTINO[$r->{$col->dado} ?? ''] ?? '', false]],
         ]);
         if (!$linhas) {
             return $this->response->setStatusCode(502)->setBody('Não foi possível carregar as colunas da listagem agora. Volte e tente novamente.');

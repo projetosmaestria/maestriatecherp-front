@@ -20,7 +20,7 @@ const peso = (v) => Number(v).toLocaleString("pt-BR", { maximumFractionDigits: 2
 // Abaixo do mínimo do curso em vermelho; sem mínimo, a régua de 75% (frequência) e 6 (média)
 const corPerc = (v, min) => (v === null || v === undefined ? "" : v >= (min || 75) ? "text-success" : v >= (min || 75) * 0.67 ? "text-warning" : "text-danger");
 const corMedia = (v, min) => (v === null || v === undefined ? "" : v >= (min || 6) ? "text-success" : "text-danger");
-const SITUACAO_COR = { APROVADO: "badge-success", REPROVADO_NOTA: "badge-danger", REPROVADO_FREQUENCIA: "badge-danger", NOTAS_PENDENTES: "badge-warning", EM_ANDAMENTO: "badge-light border" };
+const SITUACAO_COR = { APROVADO: "badge-success", REPROVADO_NOTA: "badge-danger", REPROVADO_FREQUENCIA: "badge-danger", NOTAS_PENDENTES: "badge-warning", EM_ANDAMENTO: "badge-light border", TRANSFERIDO: "badge-info" };
 
 export async function frequenciaContrato(contrato, nome = "") {
     const $m = janela("Frequência e notas", escapar(`Contrato ${contrato}${nome ? ` · ${nome}` : ""}`), "modal-xl");
@@ -36,8 +36,11 @@ export async function frequenciaContrato(contrato, nome = "") {
                 ? `<div class="grid-subtitulo">${x.avaliacoes.map((a) => `${escapar(a.nome_tipo)} ${a.nota === null || a.nota === undefined ? '<span class="text-warning">sem nota</span>' : `<b>${nota(a.nota)}</b>`} <small>(peso ${peso(a.peso)})</small>`).join(" · ")}</div>`
                 : comNotas ? '<div class="grid-subtitulo">Nenhuma avaliação lançada.</div>' : "";
             return `<tr>
-            <td><div class="grid-titulo">${escapar(x.nome_disciplina)}${x.finalizada === "S" ? ' <span class="badge badge-light border">Encerrada</span>' : ""}</div>
-                <div class="grid-subtitulo">${escapar(x.nome_turma)} · ${dataBr(x.primeira)}${x.ultima !== x.primeira ? ` a ${dataBr(x.ultima)}` : ""}${x.previstas ? ` · ${x.previstas} prevista${x.previstas === 1 ? "" : "s"}` : ""}</div>${notas}</td>
+            <td><div class="grid-titulo">${escapar(x.nome_disciplina)}${x.finalizada === "S" ? ' <span class="badge badge-light border">Encerrada</span>' : ""}${x.transferido_em !== undefined
+        ? ` <span class="badge badge-info">Transferido${x.transferido_em ? ` em ${dataBr(x.transferido_em).slice(0, 5)}` : ""}</span>` : ""}</div>
+                <div class="grid-subtitulo">${escapar(x.nome_turma)} · ${dataBr(x.primeira)}${x.ultima !== x.primeira ? ` a ${dataBr(x.ultima)}` : ""}${x.previstas ? ` · ${x.previstas} prevista${x.previstas === 1 ? "" : "s"}` : ""}</div>${x.transferido_em !== undefined && x.nome_turma_destino
+        ? `<div class="grid-subtitulo">Passou para a turma ${escapar(x.nome_turma_destino)}${x.transferido_em ? ` em ${dataBr(x.transferido_em)}` : ""}</div>` : ""}${(x.frequencia_somada || []).length
+        ? `<div class="grid-subtitulo">Frequência somada com ${x.frequencia_somada.map((f) => `${escapar(f.nome_turma)} (${f.aulas} aula${Number(f.aulas) === 1 ? "" : "s"})`).join(", ")}; só nesta turma: ${perc(x.frequencia_turma)}</div>` : ""}${notas}</td>
             <td class="text-right">${x.aulas}</td><td class="text-right">${x.presencas}</td><td class="text-right">${x.repostas || "—"}</td>
             <td class="text-right">${x.justificadas || "—"}</td><td class="text-right">${x.faltas}</td>
             <td class="text-right"><span class="font-weight-bold ${corPerc(x.frequencia, min.frequencia)}">${perc(x.frequencia)}</span>${min.frequencia ? `<div class="grid-subtitulo">mín. ${perc(min.frequencia)}</div>` : ""}</td>
@@ -54,7 +57,8 @@ export async function frequenciaContrato(contrato, nome = "") {
             ${comNotas ? "" : `<div class="alert alert-light border small"><i class="fas fa-lock mr-1"></i> As notas não aparecem: ${d.notas_bloqueado}</div>`}
             ${tabela(colunas, linhas, "Nenhuma aula lançada.")}
             <p class="ajuda mt-2 mb-0">Só as aulas com chamada lançada. A falta reposta (reposição com presença) conta como presença; a justificada continua sendo falta na frequência, mas não conta para as faltas seguidas nem para o status do contrato.${comNotas
-        ? " Média ponderada pelos pesos das avaliações em que o aluno tem nota; avaliação sem nota não entra na média. Mínimos do cadastro do curso; a situação final sai quando a disciplina é encerrada nas Pautas de chamada." : ""}</p>`);
+        ? " Média ponderada pelos pesos das avaliações em que o aluno tem nota; avaliação sem nota não entra na média. Mínimos do cadastro do curso; a situação final sai quando a disciplina é encerrada nas Pautas de chamada." : ""}${d.disciplinas.some((x) => x.transferido_em !== undefined)
+        ? " Aluno transferido: na disciplina que existe nas duas turmas, a frequência da turma nova soma as aulas da turma anterior, e a situação segue as notas da turma nova." : ""}</p>`);
     } catch (e) {
         falhou($m, e);
     }

@@ -634,6 +634,17 @@ if (!function_exists('permissoes_grupos')) {
                     '05' => ['emitir os relatórios de avaliações e notas', 'Relatórios'],
                 ],
             ],
+            // Pedagogia > Turmas > Transferências (1062 do SAX Web)
+            '1062' => [
+                'caminho' => 'Aba Pedagógico &gt; Turmas &gt; 1062 - Transferências', 'objeto' => 'transferências',
+                'funcoes' => [
+                    '01' => ['consultar as transferências de alunos entre turmas', 'Consultar'],
+                    '02' => ['transferir alunos de uma turma para outra', 'Transferir aluno'],
+                    '03' => ['alterar a observação das transferências', 'Alterar observação'],
+                    '04' => ['desfazer transferências', 'Desfazer transferência'],
+                    '05' => ['emitir o termo e os relatórios de transferências', 'Relatórios'],
+                ],
+            ],
             '182' => ['caminho' => 'Aba Pedagógico &gt; Status &gt; 182 - Alterar Status da Turma', 'funcoes' => ['01' => ['trocar o status da turma', 'Permitir']]],
             // Pedagogia > Pautas de chamada (1059 do SAX Web; 180, 181 e 183 do desktop)
             '1059' => [
