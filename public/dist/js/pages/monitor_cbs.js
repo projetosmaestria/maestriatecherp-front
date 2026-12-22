@@ -83,6 +83,7 @@ const vazio = (v) => (v === null || v === undefined || v === "" ? "—" : esc(v)
 
 let dados = null;
 let carregando = false;
+let continuar = null; // nova consulta enquanto a API ainda lê as empresas (em_andamento)
 const filtros = { texto: "", mostrar: "", situacao: "" };
 const abertas = new Set();
 
@@ -107,16 +108,19 @@ function mostrarErro(mensagem, entrarDeNovo) {
     caixa.hidden = false;
 }
 
-async function carregar(atualizar = false) {
+async function carregar(atualizar = false, seguindo = false) {
     if (carregando) return;
+    if (continuar) { clearTimeout(continuar); continuar = null; }
     carregando = true;
     const botao = $("mcbAtualizar");
     botao.disabled = true;
     botao.setAttribute("aria-busy", "true");
     botao.querySelector("i").classList.add("fa-spin");
-    $("mcbGerado").textContent = atualizar
-        ? "Lendo todas as empresas de novo… pode levar alguns minutos."
-        : "Carregando a situação das empresas…";
+    if (!seguindo) {
+        $("mcbGerado").textContent = atualizar
+            ? "Lendo todas as empresas de novo… pode levar alguns minutos."
+            : "Carregando a situação das empresas…";
+    }
     mostrarErro("");
     try {
         if (!temChave) {
@@ -137,8 +141,14 @@ async function carregar(atualizar = false) {
             return;
         }
         dados = r.corpo;
-        $("mcbExportar").disabled = false;
         desenhar();
+        if (dados.em_andamento) {
+            // A API devolve as empresas já lidas e segue lendo as outras: consulta de novo, sem "atualizar", até terminar
+            $("mcbExportar").disabled = true;
+            continuar = setTimeout(() => carregar(false, true), 2000);
+        } else {
+            $("mcbExportar").disabled = false;
+        }
     } catch (e) {
         mostrarErro("Não foi possível conectar ao servidor. Tente novamente em instantes.");
         $("mcbGerado").textContent = dados ? textoGerado() : "";
@@ -153,6 +163,10 @@ async function carregar(atualizar = false) {
 /* ---------- Desenho ---------- */
 
 function textoGerado() {
+    if (dados && dados.em_andamento) {
+        const p = dados.progresso || {};
+        return `Lendo as empresas… ${Number(p.lidas || 0)} de ${Number(p.total || 0)}. A lista se completa sozinha.`;
+    }
     if (!dados || !dados.gerado_em) return "";
     return `Gerado em ${dataHora(dados.gerado_em)}${dados.em_cache ? " (do cache; “Atualizar” lê de novo)" : ""}`;
 }
