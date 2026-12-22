@@ -10,11 +10,11 @@ use CodeIgniter\Exceptions\PageNotFoundException;
  * Venda e Faturamento > Vendas > Consulta CTE (TFRM_ConsultaCTE do desktop): os CT-e emitidos com os filtros do
  * desktop, a prévia com as abas (transmissão, partes, serviços, documentos, carga, eventos e parcelas), o XML, a carta
  * de correção e a exclusão do CT-e não transmitido/rejeitado. Os dados e as regras ficam na API /consulta_cte.
- * Com a empresa habilitada para CT-e no SysNF: transmitir, consultar na SEFAZ e DACTE (chamadas da tela à API).
- * Cancelar, carta de correção e e-mail continuam no SAX desktop.
+ * Com a empresa habilitada para CT-e no SysNF: transmitir, consultar na SEFAZ, DACTE, cancelar e carta de
+ * correção (chamadas da tela à API). O e-mail continua no SAX desktop.
  *
  * Permissões (033 - Faturamento - Consultas): 033.01 para a tela e o XML; 033.04 + 033.09 para excluir; 033.20 para
- * transmitir e consultar na SEFAZ; 033.02 para o DACTE.
+ * transmitir, consultar na SEFAZ e enviar carta de correção; 033.03 para cancelar; 033.02 para o DACTE e o PDF da carta.
  */
 class Cte_consultation extends BaseController
 {
@@ -57,13 +57,14 @@ class Cte_consultation extends BaseController
         return view('general/cte_consultation/index', $this->context);
     }
 
-    /** XML guardado do CT-e (ou da carta de correção com ?tipo=carta). GET general/cte_consultation/xml/{id} */
+    /** XML do CT-e (?tipo=carta: o da carta de correção; ?tipo=cancelamento: o do cancelamento). GET general/cte_consultation/xml/{id} */
     public function xml($id)
     {
         if ($negado = sem_permissao(self::PERMISSAO)) {
             return $negado;
         }
-        $query = $this->request->getGet('tipo') === 'carta' ? ['tipo' => 'carta'] : [];
+        $tipo = (string) $this->request->getGet('tipo');
+        $query = in_array($tipo, ['carta', 'cancelamento'], true) ? ['tipo' => $tipo] : [];
         $resposta = $this->curl->request('GET', 'consulta_cte/' . (int) $id . '/xml', ['http_errors' => false, 'query' => $query, 'timeout' => 120]);
         if ($resposta->getStatusCode() !== 200) {
             $dados = json_decode((string) $resposta->getBody());
@@ -78,18 +79,30 @@ class Cte_consultation extends BaseController
     /** DACTE em PDF (gerado pelo SysNF), aberto no navegador. GET general/cte_consultation/dacte/{id} */
     public function dacte($id)
     {
+        return $this->pdfDaApi((int) $id, 'dacte', 'dacte.pdf', 'Não foi possível gerar o DACTE agora.');
+    }
+
+    /** Carta de correção mais recente em PDF. GET general/cte_consultation/carta/{id} */
+    public function carta($id)
+    {
+        return $this->pdfDaApi((int) $id, 'carta_correcao/pdf', 'carta-correcao.pdf', 'Não foi possível gerar a carta de correção agora.');
+    }
+
+    /** PDF gerado pela API para o CT-e, aberto no navegador; o erro sai em texto. */
+    private function pdfDaApi(int $id, string $recurso, string $nomePadrao, string $falha)
+    {
         if ($negado = sem_permissao(self::PERMISSAO)) {
             return $negado;
         }
-        $resposta = $this->curl->request('GET', 'consulta_cte/' . (int) $id . '/dacte', ['http_errors' => false, 'timeout' => 120]);
+        $resposta = $this->curl->request('GET', 'consulta_cte/' . $id . '/' . $recurso, ['http_errors' => false, 'timeout' => 120]);
         if ($resposta->getStatusCode() !== 200) {
             $dados = json_decode((string) $resposta->getBody());
             return $this->response->setStatusCode(in_array($resposta->getStatusCode(), [403, 404, 409, 422], true) ? $resposta->getStatusCode() : 502)
-                ->setContentType('text/plain; charset=utf-8')->setBody(strip_tags(str_replace('<br>', "\n", $dados->message ?? 'Não foi possível gerar o DACTE agora.')));
+                ->setContentType('text/plain; charset=utf-8')->setBody(strip_tags(str_replace('<br>', "\n", $dados->message ?? $falha)));
         }
         preg_match('/filename="([\w.-]+)"/', $resposta->getHeaderLine('Content-Disposition'), $nome);
         return $this->response->setHeader('Content-Type', 'application/pdf')
-            ->setHeader('Content-Disposition', 'inline; filename="' . ($nome[1] ?? 'dacte.pdf') . '"')->setBody($resposta->getBody());
+            ->setHeader('Content-Disposition', 'inline; filename="' . ($nome[1] ?? $nomePadrao) . '"')->setBody($resposta->getBody());
     }
 
     /** Exporta a lista com os filtros da tela. GET general/cte_consultation/exportar/{csv|xlsx|pdf}?<filtros>&ordem=&direcao=&descricao_filtros= */
