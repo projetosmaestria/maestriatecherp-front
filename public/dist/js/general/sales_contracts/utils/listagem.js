@@ -8,7 +8,7 @@ import { botaoMaisAcoes, escapar, moeda, dataBr, base } from "../../../helpers/a
 import { criarPainelDetalhe, ligarPreviaGrid } from "../../../helpers/painel_detalhe.js";
 import { buscarCliente, textoCliente } from "../../../helpers/buscas/cliente.js";
 import { carregarResumo, desenharResumo, seloVigencia } from "./detalhe.js";
-import { menuContrato, ligarAcoesContrato, reajustar, avisarBloqueados } from "./acoes.js";
+import { menuContrato, ligarAcoesContrato, reajustar, avisarBloqueados, carne, definirPedagogico } from "./acoes.js";
 
 /*
  * Vendas > Contratos (cad_orca TIPO 4): listagem no padrão de telas sobre a API /pedidos_venda?tela=contratos.
@@ -142,7 +142,12 @@ export function iniciarListagemContratos() {
         const registros = new Map();
         let regras = { criar_titulos_ao_aprovar: false };
         let regrasVenda = { motivo_exclusao_reprovacao: false, duplicar_desabilitado: false };
-        api_requisicao("GET", "/pedidos_venda/contratos/parametros").then((r) => { if (r.ok && r.dados) regras = r.dados; });
+        // Esperada antes da grid: os menus mudam com o módulo Pedagógico (autorizar, estornar e carnê)
+        const lerRegras = api_requisicao("GET", "/pedidos_venda/contratos/parametros").then((r) => {
+            if (r.ok && r.dados) regras = r.dados;
+            definirPedagogico(regras.pedagogico);
+            $("#btnCarne").toggleClass("d-none", !regras.pedagogico);
+        }).catch(() => {});
         api_requisicao("GET", "/pedidos_venda/parametros").then((r) => { if (r.ok && r.dados) regrasVenda = r.dados; });
 
         const lerSessao = (k) => { try { return JSON.parse(sessionStorage.getItem(k) || "null"); } catch (e) { return null; } };
@@ -162,7 +167,7 @@ export function iniciarListagemContratos() {
             aoAplicar: recarregar,
         });
 
-        const [listaStatus, , colunasGrid] = await Promise.all([carregarOpcoes(), filtroAvancado.restaurar(lerSessao(CHAVE_AVANCADO)), carregarColunasGrid(TELA_GRID)]);
+        const [listaStatus, , colunasGrid] = await Promise.all([carregarOpcoes(), filtroAvancado.restaurar(lerSessao(CHAVE_AVANCADO)), carregarColunasGrid(TELA_GRID), lerRegras]);
         const salvos = lerSessao(CHAVE_FILTROS);
         if (salvos) aplicar(salvos, padrao);
 
@@ -172,6 +177,8 @@ export function iniciarListagemContratos() {
             $("#btnRemover:not([data-sem-permissao])").prop("disabled", n === 0);
             $("#btnRemover").html(`<i class="fas fa-trash-alt mr-1"></i> Remover${n ? ` (${n})` : " selecionados"}`);
             $("#btnReajustar").html(`<i class="fas fa-percentage mr-1"></i> Reajustar${n ? ` (${n})` : ""}`);
+            $("#btnCarne:not([data-sem-permissao])").prop("disabled", n === 0);
+            $("#btnCarne").html(`<i class="fas fa-money-check mr-1"></i> Carnê${n ? ` (${n})` : ""}`);
         };
 
         const montarGrid = () => {
@@ -222,6 +229,8 @@ export function iniciarListagemContratos() {
                     });
                 },
             });
+            // A separação de produtos recarrega a grid global "table" ao salvar
+            window.table = tabela;
             tabela.on("draw", () => resumo(tabela.page.info().recordsDisplay, valorTotal));
             tabela.on("select deselect draw", atualizarBotoes);
         };
@@ -251,6 +260,9 @@ export function iniciarListagemContratos() {
         $("#btnReajustar").on("click", function () {
             if ($(this).is("[data-sem-permissao]")) return;
             reajustar(selecionados(), () => { tabela.column(0).checkboxes.deselectAll(); aposAcao(); });
+        });
+        $("#btnCarne").on("click", function () {
+            if (!$(this).is("[data-sem-permissao]")) carne(selecionados());
         });
         $("#btnRemover").on("click", async function () {
             if ($(this).is("[data-sem-permissao]")) return;
