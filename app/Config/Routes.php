@@ -1284,6 +1284,16 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('novidades/exportar/(:alpha)', 'Novidades::exportar/$1');
         $routes->get('user_log', 'UserLog::index');
         $routes->get('user_log/exportar/(:alpha)', 'UserLog::exportar/$1');
+        // Telas de Configurações > Supervisor do SAX desktop
+        $routes->get('print_events', 'Print_events::index');
+        $routes->get('print_events/exportar/(:alpha)', 'Print_events::exportar/$1');
+        $routes->get('cost_events', 'Cost_events::index');
+        $routes->get('cost_events/exportar/(:alpha)', 'Cost_events::exportar/$1');
+        $routes->get('logged_users', 'Logged_users::index');
+        $routes->get('sales_ranking_settings', 'Sales_ranking_settings::index');
+        $routes->get('company_groups', 'Company_groups::index');
+        $routes->get('company_activation', 'Company_activation::index');
+        $routes->get('mirror_tables', 'Mirror_tables::index');
         // Integrações > ProJuris e Pendências de integração
         $routes->get('integracoes/projuris', 'Integracoes::projuris');
         $routes->get('integracoes/projuris/(:num)', 'Integracoes::projuris/$1');
