@@ -190,10 +190,18 @@ function colunasDoTipo() {
     return COLUNAS_SINTETICO.map((c) => (c.coluna === "nome" && campo("agrupar").val() !== "nenhum" ? { ...c, rotulo: opcao("agrupar") } : c));
 }
 
+/** A linha do grupo ocupa todas as colunas que estão aparecendo no cabeçalho. */
+function ajustarGrupos() {
+    const visiveis = $("#rat_tabela thead th:visible").length;
+    // Troca a célula em vez de só mudar o colspan: o Chrome não recalcula a largura da célula já desenhada
+    $("#rat_tabela tr.rat-grupo td").each(function () {
+        if (this.colSpan !== visiveis) $(this).replaceWith($(this).clone().attr("colspan", visiveis));
+    });
+}
+
 /** Linha que abre cada grupo da página: "Recebimentos · Energia" com o subtotal; no sintético, só a natureza com o total. */
 function desenharGrupos(d) {
     if (!d) return;
-    const visiveis = tabela.columns(":visible").count();
     let anterior = null;
     tabela.rows({ page: "current" }).every(function (indice, t, posicao) {
         const l = d.data[posicao];
@@ -203,9 +211,12 @@ function desenharGrupos(d) {
         anterior = chave;
         const s = d.tipo === "analitico" ? d.subtotais[chave] : d.resumo[l.natureza];
         const nome = d.tipo === "analitico" && d.agrupar !== "nenhum" ? `${NATUREZA[l.natureza]} · ${l.grupo_nome}` : NATUREZA[l.natureza];
-        $(this.node()).before(`<tr class="dtrg-group rat-grupo"><td colspan="${visiveis}"><div>${escapar(nome)}${d.tipo === "analitico" && s.sub ? ` <span class="grid-subtitulo">${escapar(s.sub)}</span>` : ""}</div>`
+        $(this.node()).before(`<tr class="dtrg-group rat-grupo"><td><div>${escapar(nome)}${d.tipo === "analitico" && s.sub ? ` <span class="grid-subtitulo">${escapar(s.sub)}</span>` : ""}</div>`
             + `<div class="rat-grupo-totais">${qtd(s.titulos, "título", "títulos")} · ${qtd(s.linhas, "linha", "linhas")} · <b>valor rateado ${brl(s.valor)}</b></div></td></tr>`);
     });
+    ajustarGrupos();
+    // O modo responsivo decide as colunas visíveis depois do desenho
+    setTimeout(ajustarGrupos, 0);
 }
 
 async function consultar(params) {
@@ -294,7 +305,7 @@ function montarGrid() {
         },
     });
     // O modo responsivo esconde/mostra colunas: a linha do grupo acompanha a quantidade de colunas visíveis
-    tabela.on("responsive-resize", () => $("#rat_tabela tr.rat-grupo td").attr("colspan", tabela.columns(":visible").count()));
+    tabela.on("responsive-resize", ajustarGrupos);
 }
 
 const selecionadas = () => (tabela ? tabela.column(0).checkboxes.selected().toArray().map(String) : []);
