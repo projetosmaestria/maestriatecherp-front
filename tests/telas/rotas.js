@@ -332,6 +332,7 @@ const ROTAS = [
   { rota: 'general/periodicals', modulo: 10, nome: 'Periódicos' },
   { rota: 'general/periodical_media', modulo: 10, nome: 'Mídias da Editora' },
   // ---- Módulo 5 · Pedagogia ----
+  { rota: 'pedagogia/home', modulo: 5, nome: 'Dashboard da Pedagogia', telaInicial: 'tela inicial do módulo: sem grid; confere abertura, cabeçalho com Ajuda, erros e o celular' },
   { rota: 'pedagogia/cadastros/cursos', modulo: 5, nome: 'Cursos' },
   { rota: 'pedagogia/cadastros/pacotes', modulo: 5, nome: 'Pacotes' },
   { rota: 'pedagogia/cadastros/sub_pacotes', modulo: 5, nome: 'Sub-pacotes' },
