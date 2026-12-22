@@ -23,7 +23,7 @@ class Ressarcimento_st extends BaseController
     private const ORDENACOES = ['periodo', 'empresa', 'itens', 'pendentes', 'valor_icms', 'valor_st', 'valor_total', 'valor_fcp_st', 'situacao', 'uf', 'metodo',
         'protocolo', 'data_apuracao', 'apurado_por', 'data_fechamento', 'fechado_por'];
     private const SITUACOES = ['DESATUALIZADA' => 'Apurar de novo', 'PENDENTE' => 'Com pendências', 'PRONTA' => 'Pronta para fechar', 'FECHADA' => 'Fechada'];
-    private const SITUACOES_ITEM = ['CALCULADO' => 'Calculados', 'PENDENTE' => 'Com pendência'];
+    private const SITUACOES_ITEM = ['CALCULADO' => 'Calculados', 'PENDENTE' => 'Com pendência', 'SEM_ICMS_DESTACADO' => 'Venda sem ICMS destacado'];
     private const MOTIVOS = ['SAIDA_OUTRA_UF' => 'Venda para outra UF', 'EXPORTACAO' => 'Exportação', 'SAIDA_INTERNA_NOVA_ST' => 'Saída interna com nova ST'];
     private const TELA = 'accounting/ressarcimento_st';
 
@@ -202,6 +202,7 @@ class Ressarcimento_st extends BaseController
         $moeda = fn($v) => number_format((float) $v, 2, ',', '.');
         $qtd = fn($v) => rtrim(rtrim(number_format((float) $v, 4, ',', '.'), '0'), ',');
         $dataBr = fn($v) => $v ? date('d/m/Y', strtotime($v)) : '';
+        $devolvida = fn($i) => (float) ($i->quantidade_devolvida ?? 0);
         $mes = sprintf('%02d/%d', $a->mes, $a->ano);
         $arquivo = sprintf('ressarcimento-st-%d-%02d-empresa-%d', $a->ano, $a->mes, $a->filial);
         $partes = [$a->empresa, 'Mês ' . $mes, $a->metodo_nome, 'Situação: ' . $a->situacao_nome];
@@ -224,23 +225,23 @@ class Ressarcimento_st extends BaseController
                 ['titulo' => 'ICMS ST', 'largura' => '9%', 'classe' => 'num'],
                 ['titulo' => 'Total', 'largura' => '9%', 'classe' => 'num'],
             ];
-            $linhas = array_map(function ($i) use ($moeda, $qtd, $dataBr) {
+            $linhas = array_map(function ($i) use ($moeda, $qtd, $dataBr, $devolvida) {
                 $compras = implode(', ', array_map(fn($c) => 'NF ' . $c->numero_nf . ($c->quantidade > 0 ? ' (' . $qtd($c->quantidade) . ')' : ' (sem o valor)'), $i->compras));
                 return [
                     ['texto' => 'NF ' . $i->numero_nf, 'sub' => $dataBr($i->data)],
                     ['texto' => (string) $i->produto_nome, 'sub' => 'Código ' . $i->produto . ' · CFOP ' . $i->cfop],
                     ['texto' => (string) $i->motivo_nome, 'sub' => $i->situacao === 'CALCULADO' ? (string) $i->uf_destino : (string) $i->situacao_nome],
-                    $qtd($i->quantidade), $compras, $moeda($i->valor_icms), $moeda($i->valor_st), $moeda($i->valor_total),
+                    $devolvida($i) > 0 ? ['texto' => $qtd($i->quantidade), 'sub' => 'Devolvida: ' . $qtd($devolvida($i))] : $qtd($i->quantidade), $compras, $moeda($i->valor_icms), $moeda($i->valor_st), $moeda($i->valor_total),
                 ];
             }, $dados->data);
             return $exportacao->pdf($arquivo, $titulo, $colunasPdf, $linhas, $descricao, 'landscape');
         }
 
-        $linhas = [['Nota de saída', 'Data', 'UF de destino', 'Item', 'Código do produto', 'Produto', 'CFOP', 'Motivo', 'Situação', 'Quantidade vendida',
+        $linhas = [['Nota de saída', 'Data', 'UF de destino', 'Item', 'Código do produto', 'Produto', 'CFOP', 'Motivo', 'Situação', 'Quantidade vendida', 'Quantidade devolvida',
             'Nota de compra', 'Data da compra', 'Item da compra', 'Origem do valor', 'Quantidade usada', 'ICMS próprio', 'ICMS ST', 'Total']];
         foreach ($dados->data as $i) {
             $saida = [(int) $i->numero_nf, $dataBr($i->data), (string) $i->uf_destino, (int) $i->item, (int) $i->produto, (string) $i->produto_nome, (string) $i->cfop,
-                (string) $i->motivo_nome, (string) $i->situacao_nome, (float) $i->quantidade];
+                (string) $i->motivo_nome, (string) $i->situacao_nome, (float) $i->quantidade, $devolvida($i)];
             // Item sem compra (falta quantidade) também sai, com o lado da compra vazio
             foreach ($i->compras ?: [null] as $c) {
                 $linhas[] = $c
