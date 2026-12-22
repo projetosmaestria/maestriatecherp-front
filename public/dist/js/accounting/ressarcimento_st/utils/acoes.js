@@ -129,13 +129,14 @@ export function informarValor({ compra, fila = [], aoConcluir }) {
             ${atual.so_aliquota ? `<div class="form-group"><label>ICMS ST da compra</label><div class="form-control-plaintext py-0">Já conhecido (destacado na nota ou pago em guia). Falta só a alíquota.</div></div>`
         : `<div class="form-group"><label for="compra_base" class="obrigatorio">Base de cálculo do ST retido</label><input id="compra_base" class="form-control text-right" inputmode="decimal" autocomplete="off" value="${v("base_st")}"><div class="ajuda">Total do item, não por unidade. Costuma estar nas informações complementares da nota.</div></div>`}
             <div class="form-group${atual.so_aliquota ? " mb-0" : ""}"><label for="compra_aliquota" class="obrigatorio">Alíquota interna do produto (%)</label><input id="compra_aliquota" class="form-control text-right" inputmode="decimal" autocomplete="off" value="${v("aliquota_st")}"></div>
-            ${atual.so_aliquota ? "" : `<div class="form-group mb-0"><label for="compra_fcp">FCP retido por ST</label><input id="compra_fcp" class="form-control text-right" inputmode="decimal" autocomplete="off" value="${v("valor_fcp_st")}"><div class="ajuda">Só para conferência: não entra no total a recuperar.</div></div>`}`);
+            ${atual.so_aliquota ? "" : `<div class="form-group mb-0"><label for="compra_fcp">FCP retido por ST</label><input id="compra_fcp" class="form-control text-right" inputmode="decimal" autocomplete="off" value="${v("valor_fcp_st")}"><div class="ajuda">No PR e em SC, só para conferência: fica fora do total. No RS, soma ao ICMS ST.</div></div>`}`);
         $m.find(".modal-footer").html(`<button type="button" class="btn btn-outline-secondary" data-dismiss="modal">${gravou ? "Fechar" : "Cancelar"}</button>
             ${restantes.length ? `<button type="button" class="btn btn-outline-primary compra-gravar" data-proxima="1">Salvar e próxima (${restantes.length})</button>` : ""}
             <button type="button" class="btn btn-primary compra-gravar">Salvar</button>`);
         $m.find("input").first().trigger("focus");
     };
     $m.one("shown.bs.modal", () => $m.find("input").first().trigger("focus"));
+    $m.on("input", "input.is-invalid", function () { $(this).removeClass("is-invalid"); });
     $m.on("click", ".compra-gravar", async function () {
         const ler = (id) => lerNumero($m.find(id).val());
         const corpo = { base_st: ler("#compra_base"), aliquota_st: ler("#compra_aliquota"), valor_fcp_st: ler("#compra_fcp") };
