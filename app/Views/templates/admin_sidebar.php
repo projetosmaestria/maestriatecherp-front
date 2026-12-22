@@ -2332,7 +2332,7 @@
 					['Dashboard', 'fa-tachometer-alt'],
 				]],
 				['Vendas', 'fa-file-signature', [
-					['Contratos', 'fa-file-contract'],
+					['Contratos', 'fa-file-contract', 'general/sales_contracts', has_permission('019.01') ? [] : '017.01', null, '\App\Controllers\General\Sales_contracts'],
 				]],
 				['Cursos', 'fa-graduation-cap', [
 					['Cursos', 'fa-graduation-cap', 'pedagogia/cadastros/cursos', '1055.01', 'cursos'],
@@ -2360,6 +2360,9 @@
 				['Agendamentos', 'fa-calendar-alt', [
 					['Feriados', 'fa-calendar-day', 'financial/holidays', '1026.01', null, '\App\Controllers\Financial\Holidays'],
 					['Reposições', 'fa-redo', 'pedagogia/cadastros/reposicoes', '1059.01', 'reposicoes'],
+				]],
+				['Parâmetros gerais', 'fa-sliders-h', [
+					['Parâmetros gerais', 'fa-sliders-h', 'pedagogia/parametros_gerais', '315.01', null, '\App\Controllers\Param\Companies'],
 				]],
 			];
 			// Cadastro aberto: o segmento da rota (pedagogia/cadastros/<cadastro>) marca o item ativo
