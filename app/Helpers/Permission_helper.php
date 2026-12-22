@@ -600,6 +600,18 @@ if (!function_exists('permissoes_grupos')) {
                     '08' => ['estornar ordens e extras faturados do Shopping', 'Estornar'],
                 ],
             ],
+            '719' => [
+                'caminho' => 'Aba Shopping &gt; Faturamento &gt; 719 - Ordem Chamada de Capital',
+                'objeto' => 'ordens de chamada de capital do Shopping',
+                'funcoes' => [
+                    '02' => ['criar ordens de chamada de capital do Shopping', 'Novo'],
+                    '04' => ['excluir ordens de chamada de capital do Shopping', 'Excluir'],
+                    '05' => ['emitir relatórios de chamada de capital do Shopping', 'Relatório'],
+                    '06' => ['gerar a prévia da chamada de capital do Shopping', 'Gerar Prévia'],
+                    '07' => ['gerar os títulos da chamada de capital do Shopping', 'Gerar Definitivo'],
+                    '08' => ['estornar a chamada de capital do Shopping', 'Estornar'],
+                ],
+            ],
             // Compras / Estoque > Custos e preços (o desktop confere a 005 nos níveis; o SAX Web usa a 372)
             '372' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; Produtos &gt; 372 - Níveis', 'objeto' => 'níveis de margem'],
             '024' => [

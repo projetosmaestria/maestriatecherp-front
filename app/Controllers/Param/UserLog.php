@@ -226,6 +226,7 @@ class UserLog extends BaseController
         'shp_locacoes' => ['nome' => 'Locações (Shopping)', 'tela' => 'realty/shopping_leases/view/'],
         'shp_extras' => ['nome' => 'Extras (Shopping)', 'tela' => 'realty/shopping_extras/view/'],
         'shp_ordens_fatur' => ['nome' => 'Ordens de faturamento (Shopping)', 'tela' => 'realty/shopping_billing_orders/view/'],
+        'shp_ordens_chamadacap' => ['nome' => 'Ordens de chamada de capital (Shopping)', 'tela' => 'realty/shopping_capital_calls/view/'],
         'locacao_faturloja' => ['nome' => 'Faturamento de loja (Imobiliária)', 'tela' => 'realty/store_billings/view/'],
         // Código do registro = a empresa (filial); a tela abre na empresa escolhida
         'contabil_param_imobiliaria' => ['nome' => 'Parâmetros gerais da Imobiliária (por empresa)', 'tela' => 'realty/general_parameters?filial='],
