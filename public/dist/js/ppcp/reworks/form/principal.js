@@ -4,7 +4,8 @@ import { escapar, base, dataBr, moeda } from "../../../helpers/acoes_registro.js
 import { linkPermitido, avisoPermissao } from "../../../helpers/permissao.js";
 import { buscarVenda } from "../../../helpers/buscas/venda.js";
 import { buscarOrdemProducao, textoOrdemProducao } from "../../../helpers/buscas/ordem_producao.js";
-import { menuAcoes, ligarAcoes, avisarRecusa, gerarOp, htmlCustos } from "../utils/acoes.js";
+import { menuAcoes, ligarAcoes, avisarRecusa, htmlCustos } from "../utils/acoes.js";
+import { gerarOp } from "../utils/gerar_op.js";
 import { novaClassificacao } from "../utils/classificacoes.js";
 import { iniciarDespesas } from "../utils/despesas.js";
 import { carregarVinculados } from "../utils/vinculados.js";

@@ -5,6 +5,7 @@
 <?php
 /*
  * Consulta CTE (TFRM_ConsultaCTE do desktop): filtros, lista dos CT-e emitidos e a prévia com as abas do desktop.
+ * As operações em lote (471) agem nos CT-e marcados.
  * Montado por index.js; transmitir, consultar na SEFAZ, DACTE, cancelar e carta de correção pelo SysNF (empresa habilitada); e-mail e recuperação do XML para qualquer CT-e autorizado.
  */
 ?>
@@ -18,6 +19,9 @@
     .situacoes-cte { display: flex; flex-wrap: wrap; gap: .25rem .9rem; padding-top: .35rem; }
     .chave-acesso { font-variant-numeric: tabular-nums; word-break: break-all; }
     #datatable-cte tbody tr { cursor: pointer; }
+    .lote-cte .progress { height: .5rem; }
+    #modal-acao-registro.lote-cte .grid-padrao td { white-space: normal; overflow-wrap: anywhere; vertical-align: top; }
+    #modal-acao-registro.lote-cte .grid-padrao td:first-child { width: 38%; }
 </style>
 
 <div class="content-header">
@@ -26,6 +30,19 @@
             <h1>Consulta CT-e</h1>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-consulta-de-ct-e', 'a consulta de CT-e') ?>
+                <div class="btn-group">
+                    <button type="button" id="btnLote" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-layer-group mr-1"></i> Em lote<span id="qtd_lote"></span>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-right">
+                        <h6 class="dropdown-header">Com os CT-e marcados na lista</h6>
+                        <a class="dropdown-item btn-lote" href="#" data-operacao="transmitir"><i class="fas fa-paper-plane mr-2"></i>Transmitir</a>
+                        <a class="dropdown-item btn-lote" href="#" data-operacao="consultar"><i class="fas fa-sync-alt mr-2"></i>Consultar na SEFAZ</a>
+                        <a class="dropdown-item btn-lote" href="#" data-operacao="recuperar_xml"><i class="fas fa-file-download mr-2"></i>Recuperar XML</a>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item btn-lote" href="#" data-operacao="divergencias"><i class="fas fa-file-pdf text-danger mr-2"></i>Relação de divergências</a>
+                    </div>
+                </div>
                 <div class="btn-group">
                     <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
                         <i class="fas fa-file-export mr-1"></i> Exportar
@@ -42,7 +59,8 @@
     </div>
 </div>
 
-<div class="content tela" <?= bloqueio_permissao(['033.04', '033.09'], 'data-aviso-excluir') ?> <?= bloqueio_permissao('033.20', 'data-aviso-transmitir') ?> <?= bloqueio_permissao('033.02', 'data-aviso-dacte') ?> <?= bloqueio_permissao('033.03', 'data-aviso-cancelar') ?>>
+<div class="content tela" <?= bloqueio_permissao(['033.04', '033.09'], 'data-aviso-excluir') ?> <?= bloqueio_permissao('033.20', 'data-aviso-transmitir') ?> <?= bloqueio_permissao('033.02', 'data-aviso-dacte') ?> <?= bloqueio_permissao('033.03', 'data-aviso-cancelar') ?>
+    <?= bloqueio_permissao(['471.01', '033.20'], 'data-aviso-lote') ?> <?= bloqueio_permissao(['471.01', '471.02', '033.20'], 'data-aviso-lote-transmitir') ?> <?= bloqueio_permissao(['471.01', '471.03'], 'data-aviso-lote-divergencias') ?>>
     <div class="container-fluid">
         <div class="card">
             <div class="card-body pb-2">
@@ -89,7 +107,8 @@
                 </form>
                 <p class="ajuda mb-0 mt-1">Os CT-e emitidos pelo Maestria ERP. Pendentes e transmitidos aguardando retorno sempre aparecem. Clique num CT-e para ver os dados, baixar o XML e,
                     se ainda não foi transmitido ou foi rejeitado, excluir. Se a empresa emite CT-e pelo SysNF (Empresas &gt; Parâmetros da empresa), dá para transmitir, consultar na SEFAZ,
-                    abrir o DACTE, enviar carta de correção e cancelar (só modal rodoviário). O CT-e autorizado pode ser enviado por e-mail ao tomador.</p>
+                    abrir o DACTE, enviar carta de correção e cancelar (só modal rodoviário). O CT-e autorizado pode ser enviado por e-mail ao tomador.
+                    Marque vários CT-e e use "Em lote" para transmitir, consultar ou recuperar o XML de todos.</p>
             </div>
             <div class="card-body pt-0">
                 <div id="grid-lista"></div>

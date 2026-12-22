@@ -27,6 +27,17 @@
 .campo-busca-icone > .fa-search { position: absolute; left: .8rem; top: 50%; transform: translateY(-50%); color: #9ca3af; pointer-events: none; }
 .campo-busca-icone > input { padding-left: 2.2rem; }
 
+/* ---------- Engenharia do produto na janela "Gerar OP de retrabalho" (ppcp/reworks/utils/gerar_op.js) ---------- */
+.rt-engenharia { border: 1px solid var(--tn-borda, #dee2e6); border-radius: 8px; max-height: 46vh; overflow-y: auto; }
+.rt-engenharia > .rt-eng-item { display: flex; align-items: center; gap: 10px; margin: 0 !important; padding: 8px 12px 8px calc(12px + var(--nivel, 0) * 22px); border-bottom: 1px solid var(--tn-borda, #eef0f2); cursor: pointer; font-weight: 400; }
+.rt-eng-item:hover { background: rgba(30, 29, 63, .05); }
+.rt-eng-item.rt-eng-marcado { background: rgba(30, 29, 63, .12); }
+.rt-eng-item > input { flex: 0 0 auto; }
+.rt-eng-texto { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.rt-eng-indisponivel { cursor: not-allowed; }
+.rt-eng-indisponivel .rt-eng-texto { opacity: .65; }
+@media (max-width: 575.98px) { .rt-engenharia > .rt-eng-item { padding-left: calc(10px + var(--nivel, 0) * 12px); } }
+
 /* ---------- Grid de listagem ---------- */
 .grid-padrao { width: 100% !important; border-collapse: separate; border-spacing: 0; }
 .grid-padrao thead th {
