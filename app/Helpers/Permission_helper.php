@@ -398,6 +398,11 @@ if (!function_exists('permissoes_grupos')) {
             '1052' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Relatórios &gt; 1052 - Créditos de CBS/IBS', 'objeto' => 'os créditos de CBS/IBS', 'funcoes' => [
                 '01' => ['consultar os créditos de CBS/IBS', 'Consultar'], '02' => ['buscar os créditos na Receita', 'Buscar na Receita'], '03' => ['importar o arquivo do IBS', 'Importar arquivo'],
                 '04' => ['marcar documentos sem direito a crédito', 'Marcar sem direito a crédito'], '05' => ['exportar os créditos de CBS/IBS', 'Relatórios'], '06' => ['configurar a credencial da Receita', 'Configurar credencial da Receita'],
+                '07' => ['gerar o DARF das notas do fornecedor', 'Gerar DARF das notas do fornecedor'],
+            ]],
+            '1060' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Relatórios &gt; 1060 - Débitos de CBS', 'objeto' => 'os débitos de CBS', 'funcoes' => [
+                '01' => ['consultar os débitos de CBS', 'Consultar'], '02' => ['buscar os débitos na Receita', 'Buscar na Receita'], '03' => ['justificar divergências dos débitos', 'Justificar divergência'],
+                '04' => ['exportar os débitos de CBS', 'Relatórios'], '05' => ['gerar o DARF do saldo do período', 'Gerar DARF do período'],
             ]],
             // Contábil e Escrita > SPED > Espelho fiscal (a tela única que substitui Sincronizar notas e Auditar notas do desktop)
             '381' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 381 - Sincronizar Notas', 'objeto' => 'o espelho fiscal', 'funcoes' => [
