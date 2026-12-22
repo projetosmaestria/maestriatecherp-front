@@ -34,8 +34,9 @@ export async function avisarContratoCbs(container = ".content.tela > .container-
     const alvo = typeof container === "string" ? document.querySelector(container) : container;
     if (!alvo) return null;
     const r = await api_requisicao("GET", "/painel_cbs/licenca", null, { silencioso: true });
-    if (!r.ok || !r.dados || typeof r.dados.contratada !== "boolean") return null;
-    const licenca = r.dados;
+    // A API devolve { data: { contratada, raizes, mensagem } }
+    const licenca = r.ok && r.dados ? (r.dados.data || r.dados) : null;
+    if (!licenca || typeof licenca.contratada !== "boolean") return null;
     const semContrato = (Array.isArray(licenca.raizes) ? licenca.raizes : [])
         .filter((x) => x && x.contratada === false)
         .map((x) => raizFormatada(x.raiz));

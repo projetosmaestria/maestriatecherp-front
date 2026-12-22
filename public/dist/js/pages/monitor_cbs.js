@@ -52,13 +52,15 @@ const MOSTRAR = {
  * (ex.: r.documentos_mes = [{ mes: "2026-11", creditos: 10, debitos: 4, pagamentos: 1 }]).
  * Sem o campo na resposta, a tabela não aparece.
  */
+// API: documentos: { mes_anterior, mes_atual: { periodo: "AAAA-MM", creditos, debitos, quantidade } } (só contagens)
 const DOCUMENTOS_MES = {
-    campo: "documentos_mes",
-    mes: "mes",
+    campo: "documentos",
+    meses: ["mes_anterior", "mes_atual"],
+    mes: "periodo",
     colunas: [
         { chave: "creditos", rotulo: "Créditos" },
         { chave: "debitos", rotulo: "Débitos" },
-        { chave: "pagamentos", rotulo: "Pagamentos" },
+        { chave: "quantidade", rotulo: "Total" },
     ],
 };
 const CREDENCIAIS = {
@@ -357,8 +359,9 @@ function raiz(r) {
 }
 
 function documentosMes(r) {
-    const meses = r[DOCUMENTOS_MES.campo];
-    if (!Array.isArray(meses) || !meses.length) return "";
+    const docs = r[DOCUMENTOS_MES.campo];
+    const meses = docs ? DOCUMENTOS_MES.meses.map((k) => docs[k]).filter((m) => m && m[DOCUMENTOS_MES.mes]) : [];
+    if (!meses.length) return "";
     const cols = DOCUMENTOS_MES.colunas;
     return `<table class="table grid-padrao mcb-tabela mcb-documentos">
             <caption class="mcb-pequeno">Documentos por mês</caption>
