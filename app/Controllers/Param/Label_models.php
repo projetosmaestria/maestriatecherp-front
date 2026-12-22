@@ -26,7 +26,8 @@ class Label_models extends BaseController
     private const PERMISSAO_RELATORIOS = '085.05';
 
     private const ORDENACOES = ['nome', 'origem', 'unidade', 'gabarito', 'data_alteracao', 'id'];
-    private const ORIGENS = ['PEDIDO' => 'Pedido', 'FATURAMENTO' => 'Faturamento', 'CAIXA' => 'Caixa da separação', 'ENDERECO' => 'Endereço do estoque', 'CLIENTE' => 'Cliente (mala direta)', 'PRODUTO' => 'Produto (mala direta)'];
+    private const ORIGENS = ['PEDIDO' => 'Pedido', 'FATURAMENTO' => 'Faturamento', 'CAIXA' => 'Caixa da separação', 'ENDERECO' => 'Endereço do estoque', 'CLIENTE' => 'Cliente (mala direta)', 'PRODUTO' => 'Produto (mala direta)',
+        'GRADE' => 'Grade (mala direta)', 'SERIE_LOTE' => 'Série/lote (mala direta)', 'VEICULO' => 'Veículo (mala direta)'];
     private const UNIDADES = ['DOCUMENTO' => 'Uma por documento', 'VOLUME' => 'Uma por volume', 'ITEM' => 'Uma por item', 'QUANTIDADE' => 'Uma por unidade'];
 
     public function __construct()

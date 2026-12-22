@@ -355,6 +355,11 @@ const ROTAS = [
   // ---- Módulo 11 · Parâmetros e Configurações ----
   { rota: 'param/companies', modulo: 11, nome: 'Empresas' },
   { rota: 'param/label_models', modulo: 11, nome: 'Configurações de etiquetas' },
+  { rota: 'param/mailing_invoices', modulo: 11, nome: 'Mala direta de faturamentos' },
+  { rota: 'param/mailing_grids', modulo: 11, nome: 'Mala direta de grades' },
+  { rota: 'param/mailing_vehicles', modulo: 11, nome: 'Mala direta de veículos' },
+  { rota: 'param/mailing_orders', modulo: 11, nome: 'Mala direta de pedidos' },
+  { rota: 'param/mailing_lots', modulo: 11, nome: 'Mala direta de séries/lotes' },
   { rota: 'param/document_models', modulo: 11, nome: 'Modelos de documentos' },
   { rota: 'param/api_parameters', modulo: 11, nome: 'Parâmetros da API' },
   { rota: 'param/novidades', modulo: 11, nome: 'Novidades' },

@@ -1272,6 +1272,21 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Utilitários &gt; Etiquetas &gt; 112 - Faturamentos',
                 'funcoes' => ['01' => ['imprimir etiquetas de faturamentos', 'Acessar']],
             ],
+            // Parâmetros > Mala direta de grades (TForm_EtiqGrades do desktop)
+            '018' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Utilitários &gt; Etiquetas &gt; 018 - Grades',
+                'funcoes' => ['01' => ['imprimir etiquetas de grades (mala direta)', 'Acessar']],
+            ],
+            // Parâmetros > Mala direta de veículos (TForm_EtiqVeiculos do desktop)
+            '318' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Utilitários &gt; Etiquetas &gt; 318 - Veículos',
+                'funcoes' => ['01' => ['imprimir etiquetas de veículos (mala direta)', 'Acessar']],
+            ],
+            // Parâmetros > Mala direta de séries/lotes (TForm_EtiqSeriesLotes do desktop)
+            '349' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Utilitários &gt; Etiquetas &gt; 349 - Série/Lotes',
+                'funcoes' => ['01' => ['imprimir etiquetas de séries/lotes (mala direta)', 'Acessar']],
+            ],
             // Pagamentos (contas a pagar)
             '115' => [
                 'caminho' => 'Aba Financeiro &gt; Pagamentos &gt; Lançamentos/baixas &gt; 115 - Geral',
