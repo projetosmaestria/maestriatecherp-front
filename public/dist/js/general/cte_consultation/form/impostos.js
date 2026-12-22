@@ -86,7 +86,7 @@ export function criarImpostos({ corpo, cstsComValor, somenteLeitura = false }) {
 
     async function calcular() {
         const c = corpo();
-        const chave = JSON.stringify([c.filial, c.destinatario, c.inicio.uf, c.fim.uf, c.servicos.map((s) => s.valor), c.impostos]);
+        const chave = JSON.stringify([c.tipo, c.filial, c.destinatario, c.inicio.uf, c.fim.uf, c.servicos.map((s) => s.valor), c.impostos]);
         if (chave === ultimaChave) return;
         ultimaChave = chave;
         const meu = ++pedido;

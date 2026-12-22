@@ -4,13 +4,15 @@ import { avisoPermissao } from "../../../helpers/permissao.js";
 import { abrirBaixa, estornarBaixa } from "../../baixa/baixa_titulos.js";
 import { abrirAgrupamento, cancelarAgrupamento } from "../../title_grouping/acoes.js";
 import { abrirRateio } from "../../rateio/rateio.js";
+import { itensSituacao, ehSituacao, abrirSituacao } from "../../titulos_situacoes.js";
+import { abrirAnexosRegistro } from "../../../helpers/anexos_registro.js";
 import { abrirAlcada } from "./alcada.js";
 import { abrirEnviosBanco, avisarSeNoBanco } from "./banco.js";
 
 /*
  * Menu "Mais ações" do título a pagar (linha da grid e prévia), com as ações do menu da consulta de pagamentos do
  * SAX desktop: detalhes da baixa, agrupamento (origem/destino), rateio, históricos, faturamento de origem, aprovar,
- * duplicar e recibo. Sem a permissão o item aparece e o clique mostra o aviso (data-aviso-<ação> da .tela).
+ * duplicar, recibo, anexos, aceite e perdido (../../titulos_situacoes.js). Sem a permissão o item aparece e o clique mostra o aviso (data-aviso-<ação> da .tela).
  */
 
 const titulos = new Map();
@@ -30,6 +32,7 @@ const GRUPOS = [
     ]],
     ["Ações", [
         ["ratear", "fa-chart-pie", "Ratear"],
+        ["anexos", "fa-paperclip", "Anexos"],
         ["duplicar", "fa-clone", "Duplicar título"],
         ["recibo", "fa-print", "Recibo do pagamento"],
         ["agrupar", "fa-object-group", "Agrupar/desmembrar a partir deste título"],
@@ -39,9 +42,10 @@ const GRUPOS = [
 
 export function itensMenu(t) {
     lembrar(t);
+    const situacao = ["Aceite e perdido", itensSituacao("P", titulos.get(String(t.codigo)) || t)];
     // Título na aprovação por alçada: "Aprovação por alçada" em Consultar e sem o Aprovar/Retirar antigo (a liberação é da cadeia)
     if (t.alcada) {
-        const grupos = [["Consultar", [["alcada", "fa-sitemap", "Aprovação por alçada"], ...GRUPOS[0][1]]], GRUPOS[1]];
+        const grupos = [["Consultar", [["alcada", "fa-sitemap", "Aprovação por alçada"], ...GRUPOS[0][1]]], GRUPOS[1], situacao];
         return montarItens(grupos, { atributo: "acao-pagar", codigo: t.codigo }).replace('<h6 class="dropdown-header">Ações</h6>', `<h6 class="dropdown-header">Ações</h6>${itemBaixa(t)}`);
     }
     // Aprovar / retirar aprovação usa o mesmo tratamento do botão da grid (index.js, .btn-aprovacao)
@@ -49,7 +53,7 @@ export function itensMenu(t) {
     const aprovar = avisoAprovar
         ? `<a class="dropdown-item" href="#" data-sem-permissao="${escapar(avisoAprovar)}"><i class="fas fa-check fa-fw mr-2 text-muted"></i>${t.aprovado ? "Retirar aprovação" : "Aprovar pagamento"}</a>`
         : `<a class="dropdown-item btn-aprovacao" href="#" data-codigo="${escapar(t.codigo)}" data-aprovar="${t.aprovado ? 0 : 1}"><i class="fas fa-check fa-fw mr-2 text-muted"></i>${t.aprovado ? "Retirar aprovação" : "Aprovar pagamento"}</a>`;
-    return montarItens(GRUPOS, { atributo: "acao-pagar", codigo: t.codigo }).replace('<h6 class="dropdown-header">Ações</h6>', `<h6 class="dropdown-header">Ações</h6>${itemBaixa(t)}${aprovar}`);
+    return montarItens([...GRUPOS, situacao], { atributo: "acao-pagar", codigo: t.codigo }).replace('<h6 class="dropdown-header">Ações</h6>', `<h6 class="dropdown-header">Ações</h6>${itemBaixa(t)}${aprovar}`);
 }
 
 // Baixar (título em aberto) ou Estornar baixa (título pago), pelo serviço único de baixa da API
@@ -229,6 +233,7 @@ export function ligarAcoesPagar({ aoAlterar, aoAlterarAlcada } = {}) {
             case "envio-banco": abrirEnviosBanco(t.codigo, titulo(t)); break;
             case "comissoes": comissoes(t); break;
             case "ratear": abrirRateio({ tipo: "P", codigo: t.codigo, subtitulo: titulo(t), aoGravar: aoAlterar }); break;
+            case "anexos": abrirAnexosRegistro({ url: `/contas_pagar/${encodeURIComponent(t.codigo)}/anexos`, subtitulo: titulo(t) }); break;
             case "historicos": historicos(t); break;
             case "faturamento":
                 if (!t.cad_nf && !(t.nota && t.nota.codigo)) return toastr["info"]("Este pagamento não foi gerado a partir de um faturamento.");
@@ -245,7 +250,9 @@ export function ligarAcoesPagar({ aoAlterar, aoAlterarAlcada } = {}) {
                 if (Number(t.valor_pago) > 0 || t.situacao === "agrupado" || t.situacao === "pago") return toastr["info"]("Só títulos em aberto e ainda não agrupados podem ser agrupados ou desmembrados.");
                 abrirAgrupamento("P", t); break;
             case "cancelar-agrupamento": cancelarAgrupamento("P", t, aoAlterar); break;
-            default: break;
+            default:
+                if (ehSituacao(acao)) abrirSituacao({ tipo: "P", acao, codigos: [t.codigo], aoConcluir: aoAlterar });
+                break;
         }
     });
 }

@@ -15,7 +15,7 @@ use CodeIgniter\Exceptions\PageNotFoundException;
  *
  * Permissões (033 - Faturamento - Consultas): 033.01 para a tela e o XML; 033.04 + 033.09 para excluir; 033.20 para
  * transmitir, consultar na SEFAZ, enviar carta de correção e e-mail e recuperar o XML; 033.03 para cancelar; 033.02 para o DACTE e o PDF da carta.
- * Cadastro do CT-e normal rodoviário (1065 - Cadastro de CT-e): 1065.01 para incluir e 1065.02 para alterar; visualizar segue a 033.01.
+ * Cadastro do CT-e rodoviário, com complemento, substituição, subcontratação e redespacho (1065 - Cadastro de CT-e): 1065.01 para incluir e 1065.02 para alterar; visualizar segue a 033.01.
  * Operações em lote com os CT-e marcados (471 - Transmissão de NF em Lote): 471.01 para abrir, 471.02 para transmitir e 471.03 para a relação de divergências.
  */
 class Cte_consultation extends BaseController

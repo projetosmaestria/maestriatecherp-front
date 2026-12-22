@@ -97,8 +97,8 @@
 }
 
 /* ---------- Formulário ---------- */
-.tela .obrigatorio::after { content: " *"; color: #dc3545; }
-.tela .ajuda { font-size: .78rem; color: #6b7280; margin-top: .2rem; }
+.tela .obrigatorio::after, #modal-acao-registro .obrigatorio::after { content: " *"; color: #dc3545; }
+.tela .ajuda, #modal-acao-registro .ajuda { font-size: .78rem; color: #6b7280; margin-top: .2rem; }
 .tela .campo-alerta { font-size: .82rem; margin-top: .3rem; }
 
 /* Campo de seleção por busca (texto + lupa): texto não empurra o botão */
