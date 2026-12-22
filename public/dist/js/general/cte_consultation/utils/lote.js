@@ -2,6 +2,7 @@ import { consultarApi } from "../../../helpers/api/consulta.js";
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { avisoPermissao, linkPermitido } from "../../../helpers/permissao.js";
 import { base, escapar, janela, tabela } from "../../../helpers/acoes_registro.js";
+import { LIMITES_JUSTIFICATIVA, erroJustificativa } from "./contingencia.js";
 
 /*
  * Operações em lote da Consulta CT-e (471 - Transmissão de NF em Lote, uFrmTransmissaoLoteCTe do desktop), com os CT-e
@@ -9,6 +10,7 @@ import { base, escapar, janela, tabela } from "../../../helpers/acoes_registro.j
  * A API confere tudo antes (GET /consulta_cte/lote/conferir) e a tela executa um CT-e por vez, pela mesma rota da ação
  * individual, mostrando o resultado de cada um. Dá para parar entre um e outro. O lote para sozinho sem permissão ou
  * depois de três CT-e seguidos sem resposta (para não deixar o restante pendente).
+ * A transmissão pode ser em contingência, com uma justificativa para todos; se a SEFAZ de contingência não está ativa, o lote para.
  */
 
 const LIMITE = 100;
@@ -19,8 +21,11 @@ const SITUACAO_SEFAZ = { autorizada: ["success", "Autorizado"], cancelada: ["sec
 const OPERACOES = {
     transmitir: {
         titulo: "Transmitir CT-e em lote", botao: "Transmitir", icone: "fa-paper-plane", aviso: "lote-transmitir",
-        rota: (id) => `/consulta_cte/${id}/transmitir`, corpo: ($m) => ({ lote: true, email: $m.find("#lote_email").is(":checked") }),
-        sucesso: (d) => ({ cor: "success", texto: "Autorizado", detalhe: [d.protocolo ? `Protocolo ${d.protocolo}` : "", d.email ? d.email.erro || `E-mail enviado para ${d.email.enviado_para.join(", ")}` : ""].filter(Boolean).join(" · ") }),
+        rota: (id) => `/consulta_cte/${id}/transmitir`, corpo: ($m) => ({
+            lote: true, email: $m.find("#lote_email").is(":checked"),
+            ...($m.find("#lote_contingencia").is(":checked") ? { contingencia: { justificativa: $m.find("#lote_justificativa").val() } } : {}),
+        }),
+        sucesso: (d) => ({ cor: "success", texto: "Autorizado", detalhe: [d.contingencia ? `Contingência ${d.contingencia}` : "", d.protocolo ? `Protocolo ${d.protocolo}` : "", d.email ? d.email.erro || `E-mail enviado para ${d.email.enviado_para.join(", ")}` : ""].filter(Boolean).join(" · ") }),
     },
     consultar: {
         titulo: "Consultar CT-e na SEFAZ em lote", botao: "Consultar", icone: "fa-sync-alt", aviso: "lote",
@@ -98,13 +103,26 @@ export function criarLote({ marcados, aoTerminar }) {
         const email = operacao === "transmitir" && d.producao ? `<div class="custom-control custom-checkbox mb-2">
             <input type="checkbox" class="custom-control-input" id="lote_email" checked><label class="custom-control-label" for="lote_email">Enviar o CT-e por e-mail ao tomador depois de autorizar</label>
             <div class="small text-muted">Só nas empresas com o envio automático ligado em Parâmetros da empresa.</div></div>` : "";
+        const contingencia = operacao === "transmitir" && prontos.length ? `<div class="custom-control custom-checkbox mb-2">
+            <input type="checkbox" class="custom-control-input" id="lote_contingencia"><label class="custom-control-label" for="lote_contingencia">Transmitir em contingência</label>
+            <div class="small text-muted">Só com a SEFAZ do estado parada e a contingência ativada por ela.</div></div>
+            <div class="form-group d-none" id="lote_justificativa_grupo"><label for="lote_justificativa" class="obrigatorio">Justificativa da contingência</label>
+            <textarea class="form-control" id="lote_justificativa" rows="2" maxlength="${LIMITES_JUSTIFICATIVA.max}" placeholder="A mesma para todos (${LIMITES_JUSTIFICATIVA.min} a ${LIMITES_JUSTIFICATIVA.max} caracteres)"></textarea>
+            <div class="invalid-feedback"></div></div>` : "";
         $m.find(".modal-body").html(`
             <p class="mb-2">${prontos.length ? `<b>${prontos.length}</b> ${prontos.length === 1 ? "CT-e pronto" : "CT-e prontos"}${pendentes.length ? ` e <b>${pendentes.length}</b> que ${pendentes.length === 1 ? "fica" : "ficam"} de fora` : ""}.` : "Nenhum dos CT-e marcados pode entrar nesta operação."}</p>
-            ${ambiente}${email}
+            ${ambiente}${email}${contingencia}
             ${pendentes.length ? `<h6 class="mt-3">Ficam de fora</h6>${tabela([["CT-e"], ["Motivo"]], pendentes.map((x) => `<tr>${celulaCte(x)}<td class="small">${lista(x.pendencias)}</td></tr>`), "")}` : ""}`);
         if (!prontos.length) return;
+        const $just = $m.find("#lote_justificativa");
+        $m.find("#lote_contingencia").on("change", function () { $m.find("#lote_justificativa_grupo").toggleClass("d-none", !this.checked); if (this.checked) $just.trigger("focus"); });
+        $just.on("input", () => $just.removeClass("is-invalid"));
         $(`<button type="button" class="btn btn-primary btn-executar-lote"><i class="fas ${op.icone} mr-1"></i>${op.botao} ${prontos.length} CT-e</button>`)
-            .appendTo($m.find(".modal-footer")).one("click", () => executar($m, operacao, prontos));
+            .appendTo($m.find(".modal-footer")).on("click", () => {
+                const erro = $m.find("#lote_contingencia").is(":checked") ? erroJustificativa($just.val()) : undefined;
+                if (erro) { $just.addClass("is-invalid").trigger("focus").next(".invalid-feedback").text(erro); return; }
+                executar($m, operacao, prontos);
+            });
     }
 
     async function executar($m, operacao, itens) {
@@ -144,6 +162,7 @@ export function criarLote({ marcados, aoTerminar }) {
                 const r = await api_requisicao("POST", op.rota(item.id), corpo, { silencioso: true });
                 if (r.status === 401) { motivoParada = "Sua sessão expirou: entre de novo para continuar."; break; }
                 if (r.status === 403) { motivoParada = "A permissão para esta operação foi retirada."; break; }
+                if ((r.dados || {}).codigo === "svc_indisponivel") { motivoParada = r.dados.message; break; }
                 const resultado = r.ok ? op.sucesso(r.dados || {}) : falha(r, operacao);
                 resultados.push({ item, r: resultado, dacte: r.ok && operacao === "transmitir" });
                 seguidas = resultado.semResposta ? seguidas + 1 : 0;

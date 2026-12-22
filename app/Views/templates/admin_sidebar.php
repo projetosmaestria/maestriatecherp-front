@@ -2341,7 +2341,7 @@
 				]],
 				['Disciplinas', 'fa-book', [
 					['Disciplinas', 'fa-book', 'pedagogia/cadastros/disciplinas', '1057.01', 'disciplinas'],
-					['Aulas / conteúdos', 'fa-chalkboard'],
+					['Aulas / conteúdos', 'fa-chalkboard', 'pedagogia/cadastros/disciplinas', '1057.01', 'aulas_conteudos'],
 				]],
 				['Salas de aula', 'fa-door-open', [
 					['Salas', 'fa-door-open', 'pedagogia/cadastros/salas', '1058.01', 'salas'],
@@ -2905,6 +2905,7 @@
 					['Créditos de CBS/IBS', 'fa-percentage', 'accounting/ibs_cbs_credits', '1052.01', '\App\Controllers\Accounting\Ibs_cbs_credits'],
 					['Débitos de CBS', 'fa-file-invoice-dollar', 'accounting/cbs_debits', '1060.01', '\App\Controllers\Accounting\Cbs_debits'],
 					['Pagamentos de CBS', 'fa-receipt', 'accounting/cbs_payments', '1063.01', '\App\Controllers\Accounting\Cbs_payments'],
+					['Painel da CBS', 'fa-traffic-light', 'accounting/cbs_panel', '1064.01', '\App\Controllers\Accounting\Cbs_panel'],
 					['Posição do estoque inventariado', 'fa-file-alt', 'accounting/inventory_position', '096.05', '\App\Controllers\Accounting\Inventory_position'],
 					['Movimentação de produtos do inventário', 'fa-file-alt', 'accounting/inventory_movement', '096.05', '\App\Controllers\Accounting\Inventory_movement'],
 				]],
@@ -3350,6 +3351,13 @@
 			$menu_open = in_array($controller, [
 				"\App\Controllers\Param\Companies",
 				"\App\Controllers\Param\UserLog",
+				"\App\Controllers\Param\Print_events",
+				"\App\Controllers\Param\Cost_events",
+				"\App\Controllers\Param\Logged_users",
+				"\App\Controllers\Param\Sales_ranking_settings",
+				"\App\Controllers\Param\Company_groups",
+				"\App\Controllers\Param\Company_activation",
+				"\App\Controllers\Param\Mirror_tables",
 				"\App\Controllers\Param\Label_models",
 				"\App\Controllers\Param\Mailing_clients",
 				"\App\Controllers\Param\Mailing_products",
@@ -3379,9 +3387,27 @@
 						</a>
 					</li>
 					<li class="nav-item">
+						<a <?= bloqueio_permissao('315.01') ?> href="<?= base_url('param/company_activation') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Company_activation") ? 'active' : '' ?>">
+							<i class="fas fa-sync-alt nav-icon"></i>
+							<p>Ativar ou atualizar empresa</p>
+						</a>
+					</li>
+					<li class="nav-item">
 						<a href="<?= base_url('param/parameters') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Parameters") ? 'active' : '' ?>">
 							<i class="fas fa-sliders-h nav-icon"></i>
 							<p>Parâmetros do sistema</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('076.01') ?> href="<?= base_url('param/sales_ranking_settings') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Sales_ranking_settings") ? 'active' : '' ?>">
+							<i class="fas fa-trophy nav-icon"></i>
+							<p>Parâmetros de ranque de vendas</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('076.01') ?> href="<?= base_url('param/company_groups') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Company_groups") ? 'active' : '' ?>">
+							<i class="fas fa-object-group nav-icon"></i>
+							<p>Grupos de produtos por empresa</p>
 						</a>
 					</li>
 					<li class="nav-item">
@@ -3454,6 +3480,30 @@
 						<a <?= bloqueio_permissao('065.01') ?> href="<?= base_url('param/user_log') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\UserLog") ? 'active' : '' ?>">
 							<i class="fas fa-history nav-icon"></i>
 							<p>Log de usuário</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('065.01') ?> href="<?= base_url('param/print_events') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Print_events") ? 'active' : '' ?>">
+							<i class="fas fa-print nav-icon"></i>
+							<p>Eventos de impressão</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('338.01') ?> href="<?= base_url('param/cost_events') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Cost_events") ? 'active' : '' ?>">
+							<i class="fas fa-chart-line nav-icon"></i>
+							<p>Eventos de custos e preços</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('065.01') ?> href="<?= base_url('param/logged_users') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Logged_users") ? 'active' : '' ?>">
+							<i class="fas fa-users nav-icon"></i>
+							<p>Usuários logados</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('715.01') ?> href="<?= base_url('param/mirror_tables') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Mirror_tables") ? 'active' : '' ?>">
+							<i class="fas fa-clone nav-icon"></i>
+							<p>Atualizar tabelas espelho</p>
 						</a>
 					</li>
 					<li class="nav-item">
