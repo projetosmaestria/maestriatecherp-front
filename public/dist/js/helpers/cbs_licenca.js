@@ -46,13 +46,13 @@ export async function avisarContratoCbs(container = ".content.tela > .container-
         html = `<div class="alert alert-warning mb-3" role="status">
             <h2 class="alert-heading h6 font-weight-bold mb-1"><i class="fas fa-lock mr-1" aria-hidden="true"></i>Apuração assistida da CBS não contratada</h2>
             <p class="mb-2">A Apuração assistida busca na Receita os créditos, os débitos e os pagamentos da CBS e confere com as notas do SAX, avisando as divergências e os prazos. Até a contratação, as buscas na Receita ficam bloqueadas; os dados já importados continuam disponíveis para consulta.</p>
-            <a class="btn btn-primary btn-sm" href="${escapar(linkContato(semContrato))}" target="_blank" rel="noopener" title="Abre o WhatsApp da Xkey em outra aba"><i class="fab fa-whatsapp mr-1" aria-hidden="true"></i>Falar com a Xkey</a>
+            <a class="btn btn-primary btn-sm text-decoration-none" href="${escapar(linkContato(semContrato))}" target="_blank" rel="noopener" title="Abre o WhatsApp da Xkey em outra aba"><i class="fab fa-whatsapp mr-1" aria-hidden="true"></i>Falar com a Xkey</a>
         </div>`;
     } else if (semContrato.length) {
         const plural = semContrato.length > 1;
         html = `<div class="alert alert-light border mb-2 small" role="status">
             <i class="fas fa-lock mr-1" aria-hidden="true"></i>Apuração assistida da CBS não contratada para ${plural ? "os CNPJs" : "o CNPJ"} ${escapar(listar(semContrato))}: as buscas na Receita ${plural ? "desses CNPJs" : "desse CNPJ"} ficam bloqueadas.
-            <a href="${escapar(linkContato(semContrato))}" target="_blank" rel="noopener" class="font-weight-bold">Falar com a Xkey</a>
+            <a href="${escapar(linkContato(semContrato))}" target="_blank" rel="noopener" class="text-primary font-weight-bold">Falar com a Xkey</a>
         </div>`;
     }
     if (!html) { if (caixa) caixa.remove(); return licenca; }
