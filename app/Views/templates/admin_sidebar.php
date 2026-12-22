@@ -2492,6 +2492,13 @@
 				"\App\Controllers\Param\Company_activation",
 				"\App\Controllers\Param\Mirror_tables",
 				"\App\Controllers\Param\Label_models",
+				"\App\Controllers\Param\Declaration_text",
+				"\App\Controllers\Param\Receipt_text",
+				"\App\Controllers\Param\Fiscal_term_text",
+				"\App\Controllers\Param\Payslip_text",
+				"\App\Controllers\Param\Product_index",
+				"\App\Controllers\Param\Task_notifications",
+				"\App\Controllers\General\Sales_management",
 				"\App\Controllers\Param\Mailing_clients",
 				"\App\Controllers\Param\Mailing_products",
 				"\App\Controllers\Param\Mailing_invoices",
@@ -2553,6 +2560,48 @@
 						<a <?= bloqueio_permissao('085.01') ?> href="<?= base_url('param/label_models') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Label_models") ? 'active' : '' ?>">
 							<i class="fas fa-tags nav-icon"></i>
 							<p>Configurações de etiquetas</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('099.01') ?> href="<?= base_url('param/declaration_text') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Declaration_text") ? 'active' : '' ?>">
+							<i class="fas fa-file-signature nav-icon"></i>
+							<p>Declaração de CSLL e PIS/Pasep</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('326.01') ?> href="<?= base_url('param/receipt_text') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Receipt_text") ? 'active' : '' ?>">
+							<i class="fas fa-receipt nav-icon"></i>
+							<p>Configuração do recibo</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('334.01') ?> href="<?= base_url('param/fiscal_term_text') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Fiscal_term_text") ? 'active' : '' ?>">
+							<i class="fas fa-book nav-icon"></i>
+							<p>Termo dos livros fiscais</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('140.01') ?> href="<?= base_url('param/payslip_text') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Payslip_text") ? 'active' : '' ?>">
+							<i class="fas fa-money-check-alt nav-icon"></i>
+							<p>Configuração do holerite</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('066.01') ?> href="<?= base_url('param/product_index') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Product_index") ? 'active' : '' ?>">
+							<i class="fas fa-percentage nav-icon"></i>
+							<p>Índice dos produtos indexados</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('412.01') ?> href="<?= base_url('param/task_notifications') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Task_notifications") ? 'active' : '' ?>">
+							<i class="fas fa-bell nav-icon"></i>
+							<p>Notificação de tarefas</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('484.01') ?> href="<?= base_url('general/sales_management/modelos') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales_management") ? 'active' : '' ?>">
+							<i class="fas fa-envelope-open-text nav-icon"></i>
+							<p>Configuração de e-mail</p>
 						</a>
 					</li>
 					<li class="nav-item">

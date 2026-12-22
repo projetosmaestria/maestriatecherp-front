@@ -97,8 +97,13 @@ $pessoa = function (string $p, string $titulo, string $ajuda) {
             <div class="card">
                 <div class="card-header"><h2 class="card-title">Impressão</h2></div>
                 <div class="card-body pb-1">
+                    <div class="custom-control custom-checkbox mb-3 d-none" id="grupo_configurado">
+                        <input type="checkbox" class="custom-control-input" id="configurado">
+                        <label class="custom-control-label" for="configurado">Usar o recibo configurado</label>
+                        <div class="ajuda">O texto desta empresa em Parâmetros e Configurações &gt; Configuração do recibo. Desmarcado, o recibo sai no modelo padrão.</div>
+                    </div>
                     <div class="row">
-                        <div class="col-12 col-md-4">
+                        <div class="col-12 col-md-4" id="grupo_logo">
                             <div class="form-group">
                                 <label for="logo">Logomarca da empresa</label>
                                 <select id="logo" class="form-control" data-segmentos>

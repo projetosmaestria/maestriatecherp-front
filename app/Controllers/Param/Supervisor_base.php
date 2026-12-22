@@ -5,12 +5,13 @@ namespace App\Controllers\Param;
 use App\Controllers\BaseController;
 
 /**
- * Base das telas que no SAX desktop ficam em Configurações > Supervisor: confere a permissão e abre a página. Os dados
- * são carregados e gravados pelo JS na API, que confere a permissão de novo. Cada tela declara as constantes.
+ * Base das telas que no SAX desktop ficam em Configurações > Supervisor e em Configurações > Configurações: confere a
+ * permissão e abre a página. Os dados são carregados e gravados pelo JS na API, que confere a permissão de novo. Cada
+ * tela declara as constantes.
  */
 abstract class Supervisor_base extends BaseController
 {
-    /** Permissão para abrir a tela (Aba Venda e Faturamento > Supervisor). */
+    /** Permissão para abrir a tela. */
     protected const PERMISSAO = '';
     protected const TITULO = '';
     /** Pasta da view e do JS: param/<PAGINA>. */
