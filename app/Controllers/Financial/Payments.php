@@ -3,6 +3,7 @@
 namespace App\Controllers\Financial;
 use App\Controllers\BaseController;
 use App\Libraries\Exportacao;
+use App\Libraries\TitulosPlanilha;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
@@ -130,6 +131,7 @@ class Payments extends BaseController
 
     /**
      * Exporta os títulos com os mesmos filtros e ordem da listagem.
+     * planilha=rateios (uma linha por parte do rateio) ou cheques (uma linha por cheque usado no pagamento): XLSX e CSV.
      * GET financial/payments/exportar/{csv|xlsx|pdf}?texto=&situacao=&aprovado=&filial=&data_inicial=&data_final=&ordem=&direcao=
      */
     public function exportar($formato = 'xlsx')
@@ -154,6 +156,12 @@ class Payments extends BaseController
         if ($colunas !== '') $query['colunas'] = $colunas;
         if ($filtros['data_inicial'] !== '' || $filtros['data_final'] !== '') {
             $query['tipo_data'] = 'vencimento';
+        }
+        $planilha = (string) $this->request->getGet('planilha');
+        if ($formato !== 'pdf' && in_array($planilha, ['rateios', 'cheques'], true)) {
+            unset($query['colunas']);
+            $query['ordem'] = json_encode([['campo' => $ordem, 'ordem' => $direcao]]);
+            return TitulosPlanilha::gerar($this->curl, $this->response, 'P', $planilha, $formato, $query, $this->descreverFiltros($filtros));
         }
         $resposta = $this->curl->request('GET', 'contas_pagar/', [
             'http_errors' => false,
@@ -267,6 +275,45 @@ class Payments extends BaseController
         return $formato === 'csv'
             ? $exportacao->csv($arquivo, $linhas)
             : $exportacao->xlsx($arquivo, 'Pagamentos', $linhas, $descricaoFiltros, [5, 6], 'D2');
+    }
+
+    /** Detalhes da baixa em PDF (Mais ações > Detalhes da baixa > Imprimir). A API confere a 120.08 e a visibilidade. */
+    public function baixa($id)
+    {
+        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
+            return $negado;
+        }
+        $resposta = $this->curl->request('GET', 'contas_pagar/' . (int) $id . '/baixa', ['http_errors' => false, 'timeout' => 60]);
+        $d = json_decode((string) $resposta->getBody());
+        if ($resposta->getStatusCode() !== 200 || !isset($d->titulos)) {
+            return $this->erroTexto($resposta->getStatusCode(), $d->message ?? 'Não foi possível montar os detalhes da baixa agora.');
+        }
+        $corpo = view('financial/payments/relatorio_baixa', ['d' => $d, 'moeda' => fn($v) => self::moeda($v), 'data' => fn($v) => self::data($v)]);
+        $titulo = $d->titulos[0];
+        $descricao = 'Título ' . $titulo->codigo . ($titulo->documento !== '' ? ' · documento ' . $titulo->documento : '') . ' · pago em ' . self::data($d->data_pagamento);
+        return (new Exportacao($this->curl))->pdf('detalhes-baixa-' . (int) $id, 'Detalhes da baixa', [], [], $descricao, 'landscape', [
+            'corpo' => $corpo, 'estilos' => Cash_summary::ESTILOS_RELATORIO, 'total' => count($d->titulos),
+        ]);
+    }
+
+    /** Cheques de terceiros do pagamento, no CSV do SAX desktop (115.20): repassa o arquivo da API. */
+    public function chequesCsv($id)
+    {
+        $resposta = $this->curl->request('GET', 'contas_pagar/' . (int) $id . '/cheques_csv', ['http_errors' => false, 'timeout' => 60]);
+        if ($resposta->getStatusCode() !== 200) {
+            $d = json_decode((string) $resposta->getBody());
+            return $this->erroTexto($resposta->getStatusCode(), $d->message ?? 'Não foi possível exportar os cheques agora.');
+        }
+        $nome = preg_match('/filename="(CHEQUES_SAX_\d{6}\.csv)"/', $resposta->getHeaderLine('Content-Disposition'), $m) ? $m[1] : 'CHEQUES_SAX_' . date('dmy') . '.csv';
+        return $this->response->setContentType('text/csv; charset=windows-1252')
+            ->setHeader('Content-Disposition', 'attachment; filename="' . $nome . '"')
+            ->setBody((string) $resposta->getBody());
+    }
+
+    private function erroTexto(int $status, string $mensagem)
+    {
+        return $this->response->setStatusCode($status === 200 ? 502 : $status)->setContentType('text/plain; charset=UTF-8')
+            ->setBody(html_entity_decode(strip_tags(str_replace('<br>', ' ', $mensagem)), ENT_QUOTES, 'UTF-8'));
     }
 
     private function filtros(): array

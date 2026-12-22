@@ -766,6 +766,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('issued_checks/view/(:num)', 'Issued_checks::view/$1');
         $routes->get('issued_checks/exportar/(:alpha)', 'Issued_checks::exportar/$1');
         $routes->get('issued_checks/relatorio', 'Issued_checks::relatorio');
+        $routes->get('issued_checks/imprimir/(:num)', 'Issued_checks::imprimir/$1');
         $routes->get('received_checks', 'Received_checks::index');
         $routes->get('received_checks/create', 'Received_checks::create');
         $routes->get('received_checks/edit/(:num)', 'Received_checks::edit/$1');
@@ -879,6 +880,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('receipts/recibo/(:num)', 'Receipts::recibo/$1');
         $routes->get('receipts/comprovante/(:num)', 'Receipts::comprovante/$1');
         $routes->get('receipts/recibo_documento/(:num)', 'Receipts::reciboDocumento/$1');
+        $routes->get('receipts/demonstrativo/(:num)', 'Receipts::demonstrativo/$1');
+        $routes->get('receipts/selecionados', 'Receipts::selecionados');
+        $routes->post('receipts/exportar_rgbsys', 'Receipts::exportarRgbsys');
         // Contas a receber > Alteração dinâmica (153): a listagem com o painel da alteração aberto
         $routes->get('receipts/alteracao_dinamica', 'Receipts::alteracaoDinamica');
         // Relatórios gerenciais > Relatório de recebimentos (375)
@@ -927,6 +931,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('payments/edit/(:num)', 'Payments::edit/$1');
         $routes->get('payments/view/(:num)', 'Payments::view/$1');
         $routes->get('payments/exportar/(:alpha)', 'Payments::exportar/$1');
+        $routes->get('payments/baixa/(:num)', 'Payments::baixa/$1');
+        $routes->get('payments/cheques_csv/(:num)', 'Payments::chequesCsv/$1');
         // Pagamentos > Alteração dinâmica (152): a listagem com o painel da alteração aberto
         $routes->get('payments/alteracao_dinamica', 'Payments::alteracaoDinamica');
 

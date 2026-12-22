@@ -5,6 +5,8 @@ namespace App\Controllers\Financial;
 use App\Controllers\BaseController;
 use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
+use Dompdf\Dompdf;
+use Dompdf\Options;
 
 /**
  * Financeiro > Cheques emitidos (TForm_ChequesEmitidos do desktop, permissão 117): listagem com os filtros do desktop,
@@ -259,6 +261,33 @@ class Issued_checks extends BaseController
         return (new Exportacao($this->curl))->pdf('relatorio-cheques-emitidos-' . date('Ymd-Hi'), 'Relatório de cheques emitidos', [], [], $descricao, 'landscape', [
             'corpo' => $corpo, 'estilos' => Cash_summary::ESTILOS_RELATORIO, 'total' => count($dados->data),
         ]);
+    }
+
+    /**
+     * Cheque em PDF para imprimir na folha (Mais ações > Imprimir): letra de largura fixa na posição do texto configurado
+     * em Contas movimento, 10 letras por polegada (17 na condensada) e 6 ou 8 linhas por polegada, sem margem.
+     * GET financial/issued_checks/imprimir/{id}?topo=&esquerda= (ajuste em milímetros, -50 a 200). A API confere a 117.08.
+     */
+    public function imprimir($id)
+    {
+        $resposta = $this->curl->request('GET', 'cheque_emitido/' . (int) $id . '/impressao', ['http_errors' => false, 'timeout' => 60]);
+        $d = json_decode((string) $resposta->getBody());
+        if ($resposta->getStatusCode() !== 200 || !isset($d->linhas)) {
+            return $this->response->setStatusCode($resposta->getStatusCode() === 200 ? 502 : $resposta->getStatusCode())->setContentType('text/plain; charset=UTF-8')
+                ->setBody(html_entity_decode(strip_tags(str_replace('<br>', ' ', $d->message ?? 'Não foi possível montar o cheque agora.')), ENT_QUOTES, 'UTF-8'));
+        }
+        $milimetros = fn($nome) => max(-50, min(200, (float) str_replace(',', '.', (string) $this->request->getGet($nome)))) * 72 / 25.4;
+        $html = view('financial/issued_checks/cheque', ['d' => $d, 'topo' => $milimetros('topo'), 'esquerda' => $milimetros('esquerda')]);
+        $opcoes = new Options();
+        $opcoes->set('defaultFont', 'Courier');
+        $opcoes->set('isRemoteEnabled', false);
+        $pdf = new Dompdf($opcoes);
+        $pdf->loadHtml($html, 'UTF-8');
+        $pdf->setPaper('A4', 'portrait');
+        $pdf->render();
+        return $this->response->setContentType('application/pdf')
+            ->setHeader('Content-Disposition', 'inline; filename="cheque-' . (int) $id . '.pdf"')
+            ->setBody($pdf->output());
     }
 
     /** GET na API; devolve os dados ou a resposta de erro pronta para o navegador. */
