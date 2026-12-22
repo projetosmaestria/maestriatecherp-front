@@ -264,7 +264,7 @@ $busca = function (string $id, string $rotulo, bool $obrigatorio = false) use ($
                 <div class="card">
                     <div class="card-header">
                         <a data-toggle="collapse" href="#secao_projeto" role="button" aria-expanded="false" aria-controls="secao_projeto">
-                            <span>Projeto <small class="d-none d-md-inline">· projeto e atividade do gasto</small></span>
+                            <span>Projeto e retrabalho <small class="d-none d-md-inline">· projeto e atividade do gasto, retrabalho que gerou a conta</small></span>
                             <i class="fas fa-angle-down"></i>
                         </a>
                     </div>
@@ -273,6 +273,10 @@ $busca = function (string $id, string $rotulo, bool $obrigatorio = false) use ($
                             <div class="row">
                                 <div class="col-12 col-md-6"><?= $busca('projeto', 'Projeto') ?></div>
                                 <div class="col-12 col-md-6"><?= $busca('atividade', 'Atividade do projeto') ?></div>
+                                <div class="col-12 col-md-6">
+                                    <?= $busca('retrabalho', 'Retrabalho') ?>
+                                    <div class="ajuda mt-n2 mb-2">O valor do título entra no custo do retrabalho.</div>
+                                </div>
                             </div>
                         </div>
                     </div>

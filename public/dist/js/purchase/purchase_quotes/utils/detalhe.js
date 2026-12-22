@@ -152,6 +152,7 @@ export function desenharResumo(o) {
             ${linha("Empresa", escapar(o.empresa || ""))}
             ${linha("Comprador", o.comprador ? escapar(o.comprador.nome) : "")}
             ${linha("Solicitante", o.solicitante ? escapar(o.solicitante.nome) : "")}
+            ${o.retrabalho ? linha("Retrabalho", `<a href="${base()}/ppcp/reworks/view/${escapar(o.retrabalho.codigo)}">${escapar(o.retrabalho.texto)}</a>`) : ""}
         </section>
         <section class="pd-secao"><h3>Parcelas</h3>${parcelas(o)}</section>
         <section class="pd-secao"><h3>Observações</h3>${observacoes(o)}</section>
