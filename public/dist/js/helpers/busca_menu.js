@@ -37,6 +37,13 @@
         return { li, nome, filhos };
     });
 
+    // Títulos de seção (ex.: "Cadastros" no menu de Vendas) e os menus de cada uma: a seção sem resultado some na busca
+    const secoes = Array.from(menu.querySelectorAll(":scope > .nav-header")).map((titulo) => {
+        const menus = [];
+        for (let li = titulo.nextElementSibling; li && !li.classList.contains("nav-header"); li = li.nextElementSibling) menus.push(li);
+        return { titulo, menus };
+    });
+
     const casa = (texto, termos) => termos.every((termo) => texto.includes(termo));
 
     function filtrar() {
@@ -66,6 +73,10 @@
             li.classList.toggle("menu-busca-oculto", !mostrarPai);
             li.classList.toggle("menu-busca-aberto", filhos.length > 0 && filhosVisiveis > 0);
             if (mostrarPai) encontrados++;
+        });
+
+        secoes.forEach(({ titulo, menus }) => {
+            titulo.classList.toggle("menu-busca-oculto", menus.every((li) => li.classList.contains("menu-busca-oculto")));
         });
 
         avisoVazio.hidden = !buscando || encontrados > 0;

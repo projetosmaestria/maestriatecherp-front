@@ -10,7 +10,7 @@
 
 <!-- Sidebar Menu -->
 <nav class="mt-2">
-	<ul class="nav nav-pills nav-sidebar flex-column nav-child-indent" data-widget="treeview" role="menu" data-accordion="false">
+	<ul class="nav nav-pills nav-sidebar flex-column nav-child-indent" data-widget="treeview" role="menu" data-accordion="<?= session()->get('modulo') == 1 ? 'true' : 'false' ?>">
 		<!-- Módulo principal -->
 		<li class="nav-item <?= ($controller == "\App\Controllers\Modulos") ? 'menu-open' : '' ?>">
 			<a href="<?= base_url('modulos') ?>" class="nav-link <?= ($controller == "\App\Controllers\Modulos") ? 'active' : '' ?>">
@@ -19,1152 +19,272 @@
 			</a>
 		</li>
 
-		<?php if (session()->get('modulo') == 1): // VENDA 
+		<?php if (session()->get('modulo') == 1): // VENDA
 		?>
-			<!-- Tela Inicial -->
-			<li class="nav-item <?= in_array($controller, ["\App\Controllers\Sales\Dashboard", "\App\Controllers\Sales\Home"]) ? 'menu-open' : '' ?>">
-				<a href="<?= base_url('sales/home') ?>" class="nav-link <?= in_array($controller, ["\App\Controllers\Sales\Dashboard", "\App\Controllers\Sales\Home"]) ? 'active' : '' ?>">
+			<!-- Tela Inicial (sem "menu-open": ele atrapalharia fechar o grupo anterior ao abrir outro) -->
+			<?php $tela_inicial = in_array($controller, ["\App\Controllers\Sales\Dashboard", "\App\Controllers\Sales\Home"], true); ?>
+			<li class="nav-item">
+				<a href="<?= base_url('sales/home') ?>" class="nav-link <?= $tela_inicial ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-home"></i>
 					<p>Tela Inicial</p>
 				</a>
 			</li>
 
-			<!-- Dashboards Vendas -->
-			<?php 
-			$menu_open = in_array($controller, [
-				"\App\Controllers\Sales\Dashboard_sellers",
-			]);
-			?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="<?= base_url('dashboard') ?>" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-tachometer-alt"></i>
-					<p>
-						Dashboards
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<li class="nav-item">
-						<a href="<?= base_url('sales/dashboard_sellers') ?>" <?= bloqueio_permissao('721.01') ?> class="nav-link <?= ($controller == "\App\Controllers\Sales\Dashboard_sellers") ? 'active' : '' ?>">
-							<i class="fas fa-users nav-icon"></i>
-							<p>Dashboard Vendedores</p>
-						</a>
-					</li>
-				</ul>
-			</li>
-
-			<!-- Cadastros -->
 			<?php
-			$menu_open = in_array($controller, [
-				"\App\Controllers\General\Collaborators",
-				"\App\Controllers\General\Order_types",
-				"\App\Controllers\General\Os_types",
-				"\App\Controllers\General\User_groups",
-				"\App\Controllers\General\Providers",
-				"\App\Controllers\General\Devices",
-				"\App\Controllers\General\Device_model",
-				"\App\Controllers\General\Status",
-				"\App\Controllers\General\Drivers",
-				"\App\Controllers\General\Vehicles_brands",
-				"\App\Controllers\General\Vehicle_types",
-				"\App\Controllers\General\Vehicles_models",
-				"\App\Controllers\General\Vehicles",
-				"\App\Controllers\General\Transactions",
-				"\App\Controllers\General\Series",
-				"\App\Controllers\General\Insurers",
-				"\App\Controllers\General\Distribution_centers",
-				"\App\Controllers\General\Boxes",
-				"\App\Controllers\General\Commission_rules",
-				"\App\Controllers\General\Discount_rules",
-				"\App\Controllers\General\Sale_block_exceptions",
-				"\App\Controllers\General\Sale_block_parameters",
-				"\App\Controllers\General\Other_expenses",
-				"\App\Controllers\General\Sales_goals",
-				"\App\Controllers\General\Localities",
-			]) && !($controller == "\App\Controllers\General\Sales_goals" && ($method ?? '') == 'dashboard');
-			?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-book-open"></i>
-					<p>
-						Cadastros
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('003.01') ?> href="<?= base_url('general/collaborators') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Collaborators") ? 'active' : '' ?>">
-							<i class="fas fa-user-tie nav-icon"></i>
-							<p>Colaboradores</p>
-						</a>
-					</li>
-					<!-- Fornecedores e Dispositivos -->
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('002.01') ?> href="<?= base_url('general/providers') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Providers") ? 'active' : '' ?>">
-							<i class="fas fa-id-card-alt nav-icon"></i>
-							<p>Fornecedores</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a href="<?= base_url('general/devices') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Devices") ? 'active' : '' ?>">
-							<i class="fas fa-mobile-alt nav-icon"></i>
-							<p>Dispositivos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a href="<?= base_url('general/device_model/') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Device_model") ? 'active' : '' ?>">
-							<i class="fas fa-mobile nav-icon"></i>
-							<p>Modelo de Dispositivos</p>
-						</a>
-					</li>
-
-					<!-- Configurações -->
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1004.01') ?> href="<?= base_url('general/status') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Status") ? 'active' : '' ?>">
-							<i class="nav-icon fas fa-grip-horizontal"></i>
-							<p>Status</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('488.01') ?> href="<?= base_url('general/os_status_flow') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Os_status_flow") ? 'active' : '' ?>">
-							<i class="nav-icon fas fa-project-diagram"></i>
-							<p>Status da ordem de serviço</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('432.01') ?> href="<?= base_url('general/order_types') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Order_types") ? 'active' : '' ?>">
-							<i class="fa fa-clipboard nav-icon"></i>
-							<p>Tipos de pedido</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('058.01') ?> href="<?= base_url('general/os_types') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Os_types") ? 'active' : '' ?>">
-							<i class="fas fa-tools nav-icon"></i>
-							<p>Tipos de OS</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('360.01') ?> href="<?= base_url('general/commission_rules') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Commission_rules") ? 'active' : '' ?>">
-							<i class="fas fa-percent nav-icon"></i>
-							<p>Regras de comissão</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('487.01') ?> href="<?= base_url('general/discount_rules') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Discount_rules") ? 'active' : '' ?>">
-							<i class="fas fa-tags nav-icon"></i>
-							<p>Regras de desconto</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('361.01') ?> href="<?= base_url('general/sale_block_exceptions') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sale_block_exceptions") ? 'active' : '' ?>">
-							<i class="fas fa-unlock-alt nav-icon"></i>
-							<p>Exceções de bloqueio de vendas</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('362.01') ?> href="<?= base_url('general/sale_block_parameters') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sale_block_parameters") ? 'active' : '' ?>">
-							<i class="fas fa-user-lock nav-icon"></i>
-							<p>Parâmetros de bloqueio de vendas</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('353.01') ?> href="<?= base_url('general/other_expenses') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Other_expenses") ? 'active' : '' ?>">
-							<i class="fas fa-file-invoice-dollar nav-icon"></i>
-							<p>Composição de outras despesas</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('393.01') ?> href="<?= base_url('general/sales_goals') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales_goals" && ($method ?? '') != 'dashboard') ? 'active' : '' ?>">
-							<i class="fas fa-bullseye nav-icon"></i>
-							<p>Metas de vendas</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('369.01') ?> href="<?= base_url('general/localities') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Localities") ? 'active' : '' ?>">
-							<i class="fas fa-map-marker-alt nav-icon"></i>
-							<p>Localidades</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('407.01') ?> href="<?= base_url('general/user_groups') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\User_groups") ? 'active' : '' ?>">
-							<i class="fas fa-user-friends nav-icon"></i>
-							<p>Grupos de usuários</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1001.01') ?> href="<?= base_url('general/boxes') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Boxes") ? 'active' : '' ?>">
-							<i class="fas fa-boxes nav-icon"></i>
-							<p>Caixas / carrinhos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1036.01') ?> href="<?= base_url('general/standard_boxes') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Standard_boxes") ? 'active' : '' ?>">
-							<i class="fas fa-box nav-icon"></i>
-							<p>Caixas padronizadas</p>
-						</a>
-					</li>
-
-					<!-- Veículos -->
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1000.01') ?> href="<?= base_url('general/drivers') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Drivers") ? 'active' : '' ?>">
-							<i class="fas fa-user-tie nav-icon"></i>
-							<p>Motoristas</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('007.01') ?> href="<?= base_url('general/vehicles_brands') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Vehicles_brands") ? 'active' : '' ?>">
-							<i class="fas fa-car-alt nav-icon"></i>
-							<p>Marcas de veículos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('008.01') ?> href="<?= base_url('general/vehicles_models') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Vehicles_models") ? 'active' : '' ?>">
-							<i class="fas fa-car-side nav-icon"></i>
-							<p>Modelos de veículos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a href="<?= base_url('general/vehicle_types') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Vehicle_types") ? 'active' : '' ?>">
-							<i class="fas fa-truck-moving nav-icon"></i>
-							<p>Tipos de veículo</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('006.01') ?> href="<?= base_url('general/vehicles') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Vehicles") ? 'active' : '' ?>">
-							<i class="fas fa-car nav-icon"></i>
-							<p>Veículos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('035.01') ?> href="<?= base_url('general/transactions') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Transactions") ? 'active' : '' ?>">
-							<i class="fa fa-exchange-alt nav-icon"></i>
-							<p>Transações</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('037.01') ?> href="<?= base_url('general/series') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Series") ? 'active' : '' ?>">
-							<i class="fas fa-list-ol nav-icon"></i>
-							<p>Séries</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1018.01') ?> href="<?= base_url('general/insurers') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Insurers") ? 'active' : '' ?>">
-							<i class="fas fa-file-contract nav-icon"></i>
-							<p>Seguradoras</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1019.01') ?> href="<?= base_url('general/distribution_centers') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Distribution_centers") ? 'active' : '' ?>">
-							<i class="fas fa-warehouse nav-icon"></i>
-							<p>Centros de distribuição</p>
-						</a>
-					</li>
-				</ul>
-			</li>
-
-			<!-- Clientes -->
-			<?php
-				$menu_open = in_array($controller, [
-					"\App\Controllers\General\Clients",
-					"\App\Controllers\General\Clients_bulk",
-					"\App\Controllers\General\Group_mesh",
-					"\App\Controllers\General\Activities",
-					"\App\Controllers\General\Birthdays",
-					"\App\Controllers\General\Subregions",
-					"\App\Controllers\General\Regions"
-				]);
-				?>
-				<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-					<a href="<?= base_url('clientes') ?>" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-						<i class="nav-icon fas fa-address-book"></i>
-						<p>
-							Clientes
-							<i class="right fas fa-angle-left"></i>
-						</p>
-					</a>
-					<ul class="nav nav-treeview">
-						<li class="nav-item">
-							<a <?= bloqueio_permissao('001.01') ?> href="<?= base_url('general/clients') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Clients") ? 'active' : '' ?>">
-								<i class="fas fa-user-plus nav-icon"></i>
-								<p>Clientes</p>
-							</a>
-						</li>
-						<li class="nav-item">
-							<a <?= bloqueio_permissao('351.01') ?> href="<?= base_url('general/group_mesh') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Group_mesh") ? 'active' : '' ?>">
-								<i class="fas fa-network-wired nav-icon"></i>
-								<p>Rede e Grupos</p>
-							</a>
-						</li>
-						<li class="nav-item">
-							<a <?= bloqueio_permissao('1012.01') ?> href="<?= base_url('general/clients_bulk') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Clients_bulk") ? 'active' : '' ?>">
-								<i class="fas fa-users-cog nav-icon"></i>
-								<p>Alterações dinâmicas</p>
-							</a>
-						</li>
-						<li class="nav-item">
-							<a <?= bloqueio_permissao('005.01') ?> href="<?= base_url('general/activities') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Activities") ? 'active' : '' ?>">
-								<i class="fas fa-briefcase nav-icon"></i>
-								<p>Atividades e profissões</p>
-							</a>
-						</li>
-						<li class="nav-item">
-							<a <?= bloqueio_permissao('070.01') ?> href="<?= base_url('general/birthdays') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Birthdays") ? 'active' : '' ?>">
-								<i class="fas fa-birthday-cake nav-icon"></i>
-								<p>Aniversariantes</p>
-							</a>
-						</li>
-						<li class="nav-item">
-							<a <?= bloqueio_permissao('348.01') ?> href="<?= base_url('general/subregions') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Subregions") ? 'active' : '' ?>">
-								<i class="fas fa-map-marker-alt nav-icon"></i>
-								<p>Sub-regiões</p>
-							</a>
-						</li>
-						<li class="nav-item">
-							<a <?= bloqueio_permissao('347.01') ?> href="<?= base_url('general/regions') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Regions") ? 'active' : '' ?>">
-								<i class="fas fa-globe-americas nav-icon"></i>
-								<p>Regiões</p>
-							</a>
-						</li>
-					</ul>
-				</li>
-
-			<!-- Produtos -->
-			<?php
-			$menu_open = in_array($controller, [
-				"\App\Controllers\General\Groups",
-				"\App\Controllers\General\Subgroups",
-				"\App\Controllers\General\Categories",
-				"\App\Controllers\General\Unit_measurement",
-				"\App\Controllers\General\Environments",
-				"\App\Controllers\General\Warranties",
-				"\App\Controllers\General\Brands",
-				"\App\Controllers\General\Products",
-				"\App\Controllers\General\Characteristics",
-				"\App\Controllers\General\Product_classifications",
-				"\App\Controllers\General\Product_labels",
-				"\App\Controllers\General\Product_models",
-				"\App\Controllers\General\Products_bulk",
-				"\App\Controllers\General\Standard_kits",
-				"\App\Controllers\General\Grades",
-				"\App\Controllers\General\Grade_characteristics"
-			]);
-			?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-cubes"></i>
-					<p>
-						Produtos
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('009.01') ?> href="<?= base_url('general/products') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Products") ? 'active' : '' ?>">
-							<i class="fas fa-box nav-icon"></i>
-							<p>Produtos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('015.01') ?> href="<?= base_url('general/standard_kits') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Standard_kits") ? 'active' : '' ?>">
-							<i class="fas fa-cubes nav-icon"></i>
-							<p>Padronizados</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('300.01') ?> href="<?= base_url('general/grades') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Grades") ? 'active' : '' ?>">
-							<i class="fas fa-boxes nav-icon"></i>
-							<p>Grades</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('057.01') ?> href="<?= base_url('general/grade_characteristics') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Grade_characteristics") ? 'active' : '' ?>">
-							<i class="fas fa-swatchbook nav-icon"></i>
-							<p>Características de grade</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('079.01') ?> href="<?= base_url('general/characteristics') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Characteristics") ? 'active' : '' ?>">
-							<i class="fas fa-ruler-combined nav-icon"></i>
-							<p>Características</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('009.41') ?> href="<?= base_url('general/product_classifications') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Product_classifications") ? 'active' : '' ?>">
-							<i class="fas fa-sitemap nav-icon"></i>
-							<p>Classificação de produtos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('009.01') ?> href="<?= base_url('general/product_labels') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Product_labels") ? 'active' : '' ?>">
-							<i class="fas fa-tags nav-icon"></i>
-							<p>Etiquetas do produto</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('009.01') ?> href="<?= base_url('general/product_models') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Product_models") ? 'active' : '' ?>">
-							<i class="fas fa-shapes nav-icon"></i>
-							<p>Modelos de produto</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('363.01') ?> href="<?= base_url('general/products_bulk') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Products_bulk") ? 'active' : '' ?>">
-							<i class="fas fa-layer-group nav-icon"></i>
-							<p>Alteração dinâmica de produtos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('010.01') ?> href="<?= base_url('general/brands') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Brands") ? 'active' : '' ?>">
-							<i class="far fa-copyright nav-icon"></i>
-							<p><?= nome_tela_marcas() ?></p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('011.01') ?> href="<?= base_url('general/groups') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Groups") ? 'active' : '' ?>">
-							<i class="fas fa-object-group nav-icon"></i>
-							<p>Grupos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('012.01') ?> href="<?= base_url('general/subgroups') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Subgroups") ? 'active' : '' ?>">
-							<i class="fas fa-object-ungroup nav-icon"></i>
-							<p>Subgrupos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1002.01') ?> href="<?= base_url('general/categories') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Categories") ? 'active' : '' ?>">
-							<i class="fas fa-tags nav-icon"></i>
-							<p>Categorias</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1003.01') ?> href="<?= base_url('general/unit_measurement') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Unit_measurement") ? 'active' : '' ?>">
-							<i class="fas fa-ruler-combined nav-icon"></i>
-							<p>Unidades de medida</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1015.01') ?> href="<?= base_url('general/environments') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Environments") ? 'active' : '' ?>">
-							<i class="fas fa-couch nav-icon"></i>
-							<p>Ambientes</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1016.01') ?> href="<?= base_url('general/warranties') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Warranties") ? 'active' : '' ?>">
-							<i class="fas fa-shield-alt nav-icon"></i>
-							<p>Garantias</p>
-						</a>
-					</li>
-				</ul>
-			</li>
-
-			<!-- Serviços -->
-			<?php
-			$menu_open = in_array($controller, [
-				"\App\Controllers\General\Services",
-				"\App\Controllers\General\Service_kits",
-				"\App\Controllers\General\Service_groups",
-				"\App\Controllers\General\Service_types"
-			]);
-			?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-tools"></i>
-					<p>
-						Serviços
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('013.01') ?> href="<?= base_url('general/services') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Services") ? 'active' : '' ?>">
-							<i class="fas fa-wrench nav-icon"></i>
-							<p>Serviços</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('015.01') ?> href="<?= base_url('general/service_kits') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Service_kits") ? 'active' : '' ?>">
-							<i class="fas fa-toolbox nav-icon"></i>
-							<p>Serviços padronizados</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('014.01') ?> href="<?= base_url('general/service_groups') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Service_groups") ? 'active' : '' ?>">
-							<i class="fas fa-layer-group nav-icon"></i>
-							<p>Grupos de serviços</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('054.01') ?> href="<?= base_url('general/service_types') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Service_types") ? 'active' : '' ?>">
-							<i class="fas fa-list-ol nav-icon"></i>
-							<p>Tipos de serviços</p>
-						</a>
-					</li>
-				</ul>
-			</li>
-
-			<!-- Tributações -->
-			<?php $menu_tributacoes_open = in_array($controller, ["\App\Controllers\General\Tax_class", "\App\Controllers\General\Camex", "\App\Controllers\General\Gnre_revenues", "\App\Controllers\General\Gnre_products", "\App\Controllers\General\Gnre_details", "\App\Controllers\General\Gnre_extra_fields", "\App\Controllers\General\Gnre_documents","\App\Controllers\General\Cfop_rules", "\App\Controllers\General\Social_security_rules", "\App\Controllers\General\Icms_rules", "\App\Controllers\General\Cte_icms_rules", "\App\Controllers\General\Service_list_items", "\App\Controllers\General\Nbs_items", "\App\Controllers\General\Cte_pis_cofins_rules", "\App\Controllers\General\Iss_rules", "\App\Controllers\General\Fcp_rules", "\App\Controllers\General\Ipi_rules", "\App\Controllers\General\Cofins_rules", "\App\Controllers\General\Ibs_cbs_rules", "\App\Controllers\General\Anp_table", "\App\Controllers\General\Cest_table"]); ?>
-			<li class="nav-item <?= $menu_tributacoes_open ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= $menu_tributacoes_open ? 'active' : '' ?>">
-					<i class="fas fa-balance-scale nav-icon"></i>
-					<p>
-						Tributações
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('087.01') ?> href="<?= base_url('general/tax_class') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Tax_class") ? 'active' : '' ?>">
-							<i class="fas fa-file-invoice-dollar nav-icon"></i>
-							<p>Classificações Fiscais</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('473.01') ?> href="<?= base_url('general/camex') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Camex") ? 'active' : '' ?>">
-							<i class="fas fa-globe-americas nav-icon"></i>
-							<p>Tabela Camex</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('473.01') ?> href="<?= base_url('general/cest_table') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Cest_table") ? 'active' : '' ?>">
-							<i class="fas fa-barcode nav-icon"></i>
-							<p>Tabela CEST</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('472.01') ?> href="<?= base_url('general/anp_table') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Anp_table") ? 'active' : '' ?>">
-							<i class="fas fa-gas-pump nav-icon"></i>
-							<p>Tabela ANP</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('699.01') ?> href="<?= base_url('general/gnre_revenues') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Gnre_revenues") ? 'active' : '' ?>">
-							<i class="fas fa-receipt nav-icon"></i>
-							<p>Receitas GNRe</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('700.01') ?> href="<?= base_url('general/gnre_products') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Gnre_products") ? 'active' : '' ?>">
-							<i class="fas fa-box nav-icon"></i>
-							<p>Produtos GNRe</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('711.01') ?> href="<?= base_url('general/gnre_details') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Gnre_details") ? 'active' : '' ?>">
-							<i class="fas fa-file-invoice-dollar nav-icon"></i>
-							<p>Detalhamentos GNRe</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('702.01') ?> href="<?= base_url('general/gnre_extra_fields') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Gnre_extra_fields") ? 'active' : '' ?>">
-							<i class="fas fa-list-alt nav-icon"></i>
-							<p>Campos extras GNRe</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('701.01') ?> href="<?= base_url('general/gnre_documents') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Gnre_documents") ? 'active' : '' ?>">
-							<i class="fas fa-file-invoice nav-icon"></i>
-							<p>Documentos GNRe</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('036.01') ?> href="<?= base_url('general/cfop_rules') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Cfop_rules") ? 'active' : '' ?>">
-							<i class="fas fa-list-ol nav-icon"></i>
-							<p>Regras de CFOP</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('378.01') ?> href="<?= base_url('general/social_security_rules') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Social_security_rules") ? 'active' : '' ?>">
-							<i class="fas fa-landmark nav-icon"></i>
-							<p>Regras de previdência</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('034.01') ?> href="<?= base_url('general/icms_rules') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Icms_rules") ? 'active' : '' ?>">
-							<i class="fas fa-file-invoice-dollar nav-icon"></i>
-							<p>Regras de ICMS</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('712.01') ?> href="<?= base_url('general/cte_icms_rules') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Cte_icms_rules") ? 'active' : '' ?>">
-							<i class="fas fa-truck nav-icon"></i>
-							<p>Regras de ICMS do CT-e</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('713.01') ?> href="<?= base_url('general/cte_pis_cofins_rules') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Cte_pis_cofins_rules") ? 'active' : '' ?>">
-							<i class="fas fa-truck-loading nav-icon"></i>
-							<p>Regras de PIS/COFINS do CT-e</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('380.01') ?> href="<?= base_url('general/service_list_items') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Service_list_items") ? 'active' : '' ?>">
-							<i class="fas fa-list-alt nav-icon"></i>
-							<p>Itens da lista de serviços</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('380.01') ?> href="<?= base_url('general/nbs_items') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Nbs_items") ? 'active' : '' ?>">
-							<i class="fas fa-sitemap nav-icon"></i>
-							<p>Itens da NBS</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1020.01') ?> href="<?= base_url('general/iss_rules') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Iss_rules") ? 'active' : '' ?>">
-							<i class="fas fa-percent nav-icon"></i>
-							<p>Regras de ISS</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('391.01') ?> href="<?= base_url('general/fcp_rules') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Fcp_rules") ? 'active' : '' ?>">
-							<i class="fas fa-hand-holding-usd nav-icon"></i>
-							<p>Regras de FCP</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('357.01') ?> href="<?= base_url('general/ipi_rules') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Ipi_rules") ? 'active' : '' ?>">
-							<i class="fas fa-industry nav-icon"></i>
-							<p>Regras de IPI e II</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('355.01') ?> href="<?= base_url('general/cofins_rules') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Cofins_rules") ? 'active' : '' ?>">
-							<i class="fas fa-percent nav-icon"></i>
-							<p>Regras de Cofins, PIS/Pasep e CSLL</p>
-						</a>
-					</li>
-<li class="nav-item">
-						<a <?= bloqueio_permissao('716.01') ?> href="<?= base_url('general/ibs_cbs_rules') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Ibs_cbs_rules") ? 'active' : '' ?>">
-							<i class="fas fa-balance-scale nav-icon"></i>
-							<p>Regras de IBS e CBS</p>
-						</a>
-					</li>
-				</ul>
-			</li>
-
-			<!-- Operações -->
-			<?php
-			$menu_vendas_controllers = [
-				"\App\Controllers\General\Sales",
-				"\App\Controllers\General\Mercos",
-				"\App\Controllers\General\Precode",
-				"\App\Controllers\General\Mailing_prelist",
-				"\App\Controllers\General\Quotes",
-				"\App\Controllers\General\Work_orders",
-				"\App\Controllers\General\Pending_separation",
-				"\App\Controllers\General\Order_control",
-				"\App\Controllers\General\Order_lots",
-				"\App\Controllers\General\Billing_orders",
-				"\App\Controllers\General\Order_batch_print",
-				"\App\Controllers\General\Billing_batch_print",
-				"\App\Controllers\General\Batch_export",
-				"\App\Controllers\General\Billing_separation",
-				"\App\Controllers\General\Marketplace_commission_types",
-				"\App\Controllers\General\Marketplace_commission_rules",
-				"\App\Controllers\General\Marketplace_commissions",
-				"\App\Controllers\General\Sales_cleanup",
-				"\App\Controllers\General\Agenda",
-				"\App\Controllers\General\Service_sheets",
-				"\App\Controllers\General\Product_import",
-				"\App\Controllers\General\Weighing"
+			// Menu de Vendas: seção => grupos [título, ícone, telas]. O grupo da tela aberta abre sozinho.
+			// Tela: [título, ícone, rota, permissão, controller, método, integração]
+			//  - permissão: com "|" basta uma delas (o aviso mostra a primeira); vazia = só o login
+			//  - método: "x" só no método x, "!x" em todos menos o x, "?a=b" pelo parâmetro da URL, "url" pelo começo da rota
+			//  - integração: a tela só aparece com ela ativa em alguma empresa liberada ao usuário (Integracoes::ativaNoMenu)
+			// Tela nova: no grupo do assunto (até umas 12 por grupo), nunca solta no primeiro nível.
+			$menu_vendas = [
+				'Vender e entregar' => [
+					['Vendas', 'fa-shopping-cart', [
+						['Orçamentos', 'fa-file-invoice-dollar', 'general/quotes', '017.03', 'General\Quotes'],
+						['Pedidos', 'fa-shopping-cart', 'general/sales', '019.03|019.04', 'General\Sales'],
+						['Contratos', 'fa-file-contract', 'general/sales_contracts', '017.01|019.01', 'General\Sales_contracts'],
+						['Ordens de serviço', 'fa-clipboard-list', 'general/work_orders', '017.04', 'General\Work_orders'],
+						['Controle de pedidos', 'fa-shopping-basket', 'general/order_control', '019.03|019.04', 'General\Order_control'],
+						['Agenda', 'fa-calendar-alt', 'general/agenda', '578.01', 'General\Agenda'],
+						['Acerto de venda ambulante', 'fa-shuttle-van', 'general/street_sale_settlements', '', 'General\Street_sale_settlements'],
+						['Controle de sucata', 'fa-recycle', 'general/scrap_control', '718.01', 'General\Scrap_control'],
+						['Impressão de pedidos em lote', 'fa-print', 'general/order_batch_print', '017.09|019.08', 'General\Order_batch_print'],
+					]],
+					['Separação e entrega', 'fa-dolly', [
+						['Formar lote de pedidos', 'fa-layer-group', 'general/order_lots', '331.01', 'General\Order_lots'],
+						['Separações pendentes', 'fa-boxes', 'general/pending_separation', '', 'General\Pending_separation'],
+						['Separação de faturamento', 'fa-dolly', 'general/billing_separation', '370.01', 'General\Billing_separation'],
+						['Pesagem (balança)', 'fa-weight', 'general/weighing', '203.01', 'General\Weighing'],
+						['Mapa de carga', 'fa-truck-loading', 'general/load_maps', '356.01', 'General\Load_maps'],
+						['Expedição', 'fa-truck', 'general/expeditions', '356.01', 'General\Expeditions'],
+						['Minhas entregas', 'fa-shipping-fast', 'general/expedition', '', 'General\Expedition'],
+						['Ocorrências de entrega', 'fa-route', 'sales/delivery_occurrences', '486.02|486.01', 'Sales\Delivery_occurrences'],
+					]],
+					['Faturamento', 'fa-file-invoice-dollar', [
+						['Ordem de faturamento', 'fa-file-invoice-dollar', 'general/billing_orders', '330.01', 'General\Billing_orders'],
+						['Faturamentos', 'fa-receipt', 'financial/billings', '033.01', 'Financial\Billings', '!type_note'],
+						['Nova nota', 'fa-file-invoice', 'financial/billings/type_note', '', 'Financial\Billings', 'type_note'],
+						['CT-e', 'fa-shipping-fast', 'general/cte_consultation', '033.01', 'General\Cte_consultation'],
+						['MDF-e', 'fa-truck-moving', 'sales/mdfe', '033.01', 'Sales\Mdfe'],
+						['Documentos recebidos', 'fa-inbox', 'sales/received_documents', '1043.01|033.20|485.01', 'Sales\Received_documents'],
+						['Notas de débito de antecipações', 'fa-file-invoice-dollar', 'sales/nota_debito_antecipacao', '1053.01', 'Sales\Nota_debito_antecipacao'],
+						['Guia ICMS-ST', 'fa-file-invoice-dollar', 'general/icms_st_guide', '', 'General\Icms_st_guide'],
+						['Impressão de notas em lote', 'fa-file-invoice', 'general/billing_batch_print', '073.01', 'General\Billing_batch_print'],
+						['Exportação de XML e PDF em lote', 'fa-file-archive', 'general/batch_export', '368.01', 'General\Batch_export'],
+					]],
+				],
+				'Acompanhar' => [
+					['Metas e comissões', 'fa-bullseye', [
+						['Dashboard de vendedores', 'fa-users', 'sales/dashboard_sellers', '721.01', 'Sales\Dashboard_sellers'],
+						['Dashboard de metas', 'fa-chart-line', 'general/sales_goals/dashboard', '393.06', 'General\Sales_goals', 'dashboard'],
+						['Metas de vendas', 'fa-bullseye', 'general/sales_goals', '393.01', 'General\Sales_goals', '!dashboard'],
+						['Ranqueamento de vendas', 'fa-trophy', 'general/sales_ranking', '394.01', 'General\Sales_ranking', '!tempo_real'],
+						['Ranqueamento em tempo real', 'fa-tv', 'general/sales_ranking/tempo_real', '394.01', 'General\Sales_ranking', 'tempo_real'],
+						['Gerenciador de comissões', 'fa-hand-holding-usd', 'sales/commissions', '072.01', 'Sales\Commissions'],
+						['Gerador de comissões', 'fa-calculator', 'sales/commission_generator', '344.01', 'Sales\Commission_generator'],
+						['Regras de comissão', 'fa-percent', 'general/commission_rules', '360.01', 'General\Commission_rules'],
+						['Conta corrente do vendedor', 'fa-wallet', 'general/seller_current_account', '464.01', 'General\Seller_current_account'],
+					]],
+					['Gestão de Vendas', 'fa-chart-line', [
+						['Dashboard', 'fa-tachometer-alt', 'general/sales_management/dashboard', '483.01', 'General\Sales_management', 'dashboard'],
+						['Catálogos', 'fa-book-open', 'general/sales_management/catalogos', '479.01', 'General\Sales_management', 'catalogos'],
+						['Lotes de catálogos', 'fa-boxes', 'general/sales_management/lotes', '480.01', 'General\Sales_management', 'lotes'],
+						['Frotas', 'fa-truck', 'general/sales_management/frotas', '481.01', 'General\Sales_management', 'frotas'],
+						['Enviar e-mail personalizado', 'fa-paper-plane', 'general/sales_management/email', '477.03', 'General\Sales_management', 'email'],
+						['Relatório de contatos efetuados', 'fa-headset', 'general/sales_management/contatos_efetuados', '482.05', 'General\Sales_management', 'contatos_efetuados'],
+						['Configuração de e-mail', 'fa-envelope-open-text', 'general/sales_management/modelos', '484.01', 'General\Sales_management', 'modelos'],
+						['Parâmetros', 'fa-sliders-h', 'general/sales_management/parametros', '709.01', 'General\Sales_management', 'parametros'],
+					]],
+					['Relatórios gerenciais', 'fa-chart-bar', [
+						['Relatório de CT-e', 'fa-file-invoice', 'general/cte_report', '', 'General\Cte_report'],
+						['Movimentação de saldo/R.M.A.', 'fa-exchange-alt', 'purchase/mpt_adjustments?relatorio=1', '325.01', 'Purchase\Mpt_adjustments', '?relatorio=1'],
+						['Gerenciador de faturamento', 'fa-file-invoice-dollar', 'general/billing_report', '033.05', 'General\Billing_report'],
+						['Relatórios MDF-e', 'fa-truck-loading', 'general/mdfe_report', '033.01', 'General\Mdfe_report'],
+						['Ocorrências da separação', 'fa-barcode', 'sales/separation_occurrences', '1017.01', 'Sales\Separation_occurrences'],
+						['Pedidos por produto', 'fa-boxes', 'sales/orders_by_product', '026.01', 'Sales\Orders_by_product'],
+						['Produtos locados', 'fa-people-carry', 'sales/rented_products', '1042.01', 'Sales\Rented_products'],
+						['Produtos pendentes', 'fa-hourglass-half', 'sales/pending_products', '025.01', 'Sales\Pending_products'],
+						['Produtos sem movimentação', 'fa-archive', 'sales/products_without_movement', '1044.01', 'Sales\Products_without_movement'],
+						['Resumo de faturamentos', 'fa-file-invoice-dollar', 'sales/billing_summary', '342.01', 'Sales\Billing_summary'],
+						['Vendas, custos e lucros', 'fa-balance-scale', 'sales/sales_cost_profit', '321.01|337.01', 'Sales\Sales_cost_profit'],
+						['Comissões', 'fa-percentage', 'sales/commission_report', '365.01', 'Sales\Commission_report'],
+					]],
+				],
+				'Cadastros' => [
+					['Clientes', 'fa-address-book', [
+						['Clientes', 'fa-user-plus', 'general/clients', '001.01', 'General\Clients'],
+						['Redes e grupos', 'fa-network-wired', 'general/group_mesh', '351.01', 'General\Group_mesh'],
+						['Regiões', 'fa-globe-americas', 'general/regions', '347.01', 'General\Regions'],
+						['Sub-regiões', 'fa-map-marker-alt', 'general/subregions', '348.01', 'General\Subregions'],
+						['Localidades', 'fa-map-marker-alt', 'general/localities', '369.01', 'General\Localities'],
+						['Atividades e profissões', 'fa-briefcase', 'general/activities', '005.01', 'General\Activities'],
+						['Aniversariantes', 'fa-birthday-cake', 'general/birthdays', '070.01', 'General\Birthdays'],
+						['Alterações dinâmicas', 'fa-users-cog', 'general/clients_bulk', '1012.01', 'General\Clients_bulk'],
+					]],
+					['Produtos', 'fa-cubes', [
+						['Produtos', 'fa-box', 'general/products', '009.01', 'General\Products'],
+						['Produtos padronizados', 'fa-cubes', 'general/standard_kits', '015.01', 'General\Standard_kits'],
+						['Grades', 'fa-boxes', 'general/grades', '300.01', 'General\Grades'],
+						['Características de grade', 'fa-swatchbook', 'general/grade_characteristics', '057.01', 'General\Grade_characteristics'],
+						['Modelos de produto', 'fa-shapes', 'general/product_models', '009.01', 'General\Product_models'],
+						['Etiquetas do produto', 'fa-tags', 'general/product_labels', '009.01', 'General\Product_labels'],
+						['Alteração dinâmica de produtos', 'fa-layer-group', 'general/products_bulk', '363.01', 'General\Products_bulk'],
+					]],
+					['Classificação de produtos', 'fa-sitemap', [
+						[nome_tela_marcas(), 'far fa-copyright', 'general/brands', '010.01', 'General\Brands'],
+						['Grupos', 'fa-object-group', 'general/groups', '011.01', 'General\Groups'],
+						['Subgrupos', 'fa-object-ungroup', 'general/subgroups', '012.01', 'General\Subgroups'],
+						['Categorias', 'fa-tags', 'general/categories', '1002.01', 'General\Categories'],
+						['Classificação de produtos', 'fa-sitemap', 'general/product_classifications', '009.41', 'General\Product_classifications'],
+						['Características', 'fa-ruler-combined', 'general/characteristics', '079.01', 'General\Characteristics'],
+						['Unidades de medida', 'fa-ruler-combined', 'general/unit_measurement', '1003.01', 'General\Unit_measurement'],
+						['Ambientes', 'fa-couch', 'general/environments', '1015.01', 'General\Environments'],
+						['Garantias', 'fa-shield-alt', 'general/warranties', '1016.01', 'General\Warranties'],
+					]],
+					['Serviços', 'fa-tools', [
+						['Serviços', 'fa-wrench', 'general/services', '013.01', 'General\Services'],
+						['Serviços padronizados', 'fa-toolbox', 'general/service_kits', '015.01', 'General\Service_kits'],
+						['Grupos de serviços', 'fa-layer-group', 'general/service_groups', '014.01', 'General\Service_groups'],
+						['Tipos de serviços', 'fa-list-ol', 'general/service_types', '054.01', 'General\Service_types'],
+						['Tipos de OS', 'fa-tools', 'general/os_types', '058.01', 'General\Os_types'],
+						['Status da ordem de serviço', 'fa-project-diagram', 'general/os_status_flow', '488.01', 'General\Os_status_flow'],
+					]],
+					['Transporte e logística', 'fa-truck', [
+						['Veículos', 'fa-car', 'general/vehicles', '006.01', 'General\Vehicles'],
+						['Marcas de veículos', 'fa-car-alt', 'general/vehicles_brands', '007.01', 'General\Vehicles_brands'],
+						['Modelos de veículos', 'fa-car-side', 'general/vehicles_models', '008.01', 'General\Vehicles_models'],
+						['Tipos de veículo', 'fa-truck-moving', 'general/vehicle_types', '', 'General\Vehicle_types'],
+						['Motoristas', 'fa-user-tie', 'general/drivers', '1000.01', 'General\Drivers'],
+						['Seguradoras', 'fa-file-contract', 'general/insurers', '1018.01', 'General\Insurers'],
+						['Centros de distribuição', 'fa-warehouse', 'general/distribution_centers', '1019.01', 'General\Distribution_centers'],
+						['Caixas / carrinhos', 'fa-boxes', 'general/boxes', '1001.01', 'General\Boxes'],
+						['Caixas padronizadas', 'fa-box', 'general/standard_boxes', '1036.01', 'General\Standard_boxes'],
+					]],
+					['Cadastros gerais', 'fa-book-open', [
+						['Colaboradores', 'fa-user-tie', 'general/collaborators', '003.01', 'General\Collaborators'],
+						['Fornecedores', 'fa-id-card-alt', 'general/providers', '002.01', 'General\Providers'],
+						['Grupos de usuários', 'fa-user-friends', 'general/user_groups', '407.01', 'General\User_groups'],
+						['Tipos de pedido', 'fa fa-clipboard', 'general/order_types', '432.01', 'General\Order_types'],
+						['Status', 'fa-grip-horizontal', 'general/status', '1004.01', 'General\Status'],
+						['Regras de desconto', 'fa-tags', 'general/discount_rules', '487.01', 'General\Discount_rules'],
+						['Parâmetros de bloqueio de vendas', 'fa-user-lock', 'general/sale_block_parameters', '362.01', 'General\Sale_block_parameters'],
+						['Exceções de bloqueio de vendas', 'fa-unlock-alt', 'general/sale_block_exceptions', '361.01', 'General\Sale_block_exceptions'],
+						['Composição de outras despesas', 'fa-file-invoice-dollar', 'general/other_expenses', '353.01', 'General\Other_expenses'],
+						['Dispositivos', 'fa-mobile-alt', 'general/devices', '', 'General\Devices'],
+						['Modelos de dispositivos', 'fa-mobile', 'general/device_model', '', 'General\Device_model'],
+					]],
+				],
+				'Fiscal e integrações' => [
+					['Regras de tributação', 'fa-balance-scale', [
+						['Transações', 'fa fa-exchange-alt', 'general/transactions', '035.01', 'General\Transactions'],
+						['Séries', 'fa-list-ol', 'general/series', '037.01', 'General\Series'],
+						['Regras de CFOP', 'fa-list-ol', 'general/cfop_rules', '036.01', 'General\Cfop_rules'],
+						['Regras de ICMS', 'fa-file-invoice-dollar', 'general/icms_rules', '034.01', 'General\Icms_rules'],
+						['Regras de IPI e II', 'fa-industry', 'general/ipi_rules', '357.01', 'General\Ipi_rules'],
+						['Regras de Cofins, PIS/Pasep e CSLL', 'fa-percent', 'general/cofins_rules', '355.01', 'General\Cofins_rules'],
+						['Regras de IBS e CBS', 'fa-balance-scale', 'general/ibs_cbs_rules', '716.01', 'General\Ibs_cbs_rules'],
+						['Regras de FCP', 'fa-hand-holding-usd', 'general/fcp_rules', '391.01', 'General\Fcp_rules'],
+						['Regras de ISS', 'fa-percent', 'general/iss_rules', '1020.01', 'General\Iss_rules'],
+						['Regras de previdência', 'fa-landmark', 'general/social_security_rules', '378.01', 'General\Social_security_rules'],
+						['Regras de ICMS do CT-e', 'fa-truck', 'general/cte_icms_rules', '712.01', 'General\Cte_icms_rules'],
+						['Regras de PIS/COFINS do CT-e', 'fa-truck-loading', 'general/cte_pis_cofins_rules', '713.01', 'General\Cte_pis_cofins_rules'],
+					]],
+					['Tabelas fiscais e GNRe', 'fa-table', [
+						['Classificações fiscais', 'fa-file-invoice-dollar', 'general/tax_class', '087.01', 'General\Tax_class'],
+						['Tabela Camex', 'fa-globe-americas', 'general/camex', '473.01', 'General\Camex'],
+						['Tabela CEST', 'fa-barcode', 'general/cest_table', '473.01', 'General\Cest_table'],
+						['Tabela ANP', 'fa-gas-pump', 'general/anp_table', '472.01', 'General\Anp_table'],
+						['Itens da lista de serviços', 'fa-list-alt', 'general/service_list_items', '380.01', 'General\Service_list_items'],
+						['Itens da NBS', 'fa-sitemap', 'general/nbs_items', '380.01', 'General\Nbs_items'],
+						['Receitas GNRe', 'fa-receipt', 'general/gnre_revenues', '699.01', 'General\Gnre_revenues'],
+						['Produtos GNRe', 'fa-box', 'general/gnre_products', '700.01', 'General\Gnre_products'],
+						['Detalhamentos GNRe', 'fa-file-invoice-dollar', 'general/gnre_details', '711.01', 'General\Gnre_details'],
+						['Campos extras GNRe', 'fa-list-alt', 'general/gnre_extra_fields', '702.01', 'General\Gnre_extra_fields'],
+						['Documentos GNRe', 'fa-file-invoice', 'general/gnre_documents', '701.01', 'General\Gnre_documents'],
+					]],
+					['Marketplace', 'fa-store', [
+						['Canais de venda', 'fa-store', 'general/xkey_marketplace/canais', '489.01', 'General\Xkey_marketplace', 'url', 'plug4market'],
+						['Categorias do marketplace', 'fa-sitemap', 'general/xkey_marketplace/categorias', '', 'General\Xkey_marketplace', 'url', 'plug4market'],
+						['Subcategorias do marketplace', 'fa-stream', 'general/xkey_marketplace/subcategorias', '', 'General\Xkey_marketplace', 'url', 'plug4market'],
+						['Gerenciador de comissões', 'fa-coins', 'general/marketplace_commissions', '696.01', 'General\Marketplace_commissions'],
+						['Regras de comissão do marketplace', 'fa-hand-holding-usd', 'general/marketplace_commission_rules', '695.01', 'General\Marketplace_commission_rules'],
+						['Tipos de lançamento de comissão', 'fa-percentage', 'general/marketplace_commission_types', '697.01', 'General\Marketplace_commission_types'],
+					]],
+					['Integrações', 'fa-plug', [
+						['Notas Fiscais Qive', 'fa-cloud-download-alt', 'general/qive_invoices', '433.109', 'General\Qive_invoices', '', 'qive'],
+						['Notas Fiscais de Serviço Qive', 'fa-file-invoice', 'general/qive_service_invoices', '433.116', 'General\Qive_service_invoices', '', 'qive'],
+						['Conhecimentos de Transporte Qive', 'fa-truck-moving', 'general/qive_transport_documents', '433.115', 'General\Qive_transport_documents', '', 'qive'],
+						['Correios: Pré-Lista de Postagem', 'fa-shipping-fast', 'general/mailing_prelist', '433.20', 'General\Mailing_prelist', '', 'correios'],
+						['Mercos: Produtos', 'fa-boxes', 'general/mercos/produtos', '433.11', 'General\Mercos', 'produtos', 'mercos'],
+						['Precode: Produtos', 'fa-boxes', 'general/precode/produtos', '433.01', 'General\Precode', 'produtos', 'precode'],
+						['Precode: Exportar Produtos', 'fa-file-export', 'general/precode/exportar_produtos', '009.01', 'General\Precode', 'exportar_produtos', 'precode'],
+						['Precode: Importar Produtos/Grades', 'fa-file-import', 'general/precode/importar', '009.02', 'General\Precode', 'importar', 'precode'],
+						['Precode: Transportadoras', 'fa-shipping-fast', 'general/precode/transportadoras', '433.01', 'General\Precode', 'transportadoras', 'precode'],
+						['Precode: Meios de Pagamento', 'fa-money-check-alt', 'general/precode/meios_pagamento', '433.01', 'General\Precode', 'meios_pagamento', 'precode'],
+					]],
+					['Utilitários', 'fa-wrench', [
+						['Importação de produtos', 'fa-file-upload', 'general/product_import', '009.02', 'General\Product_import'],
+						['Importação de planilha de serviços', 'fa-file-import', 'general/service_sheets', '019.04', 'General\Service_sheets'],
+						['Otimizar orçamentos', 'fa-broom', 'general/sales_cleanup/quotes', '316.01', 'General\Sales_cleanup', 'quotes'],
+						['Otimizar pedidos de venda', 'fa-broom', 'general/sales_cleanup/orders', '317.01', 'General\Sales_cleanup', 'orders'],
+						['Otimizar faturamentos', 'fa-broom', 'general/sales_cleanup/invoices', '384.01', 'General\Sales_cleanup', 'invoices'],
+					]],
+				],
 			];
-			$menu_vendas_open = in_array($controller, $menu_vendas_controllers)
-				|| ($controller == "\App\Controllers\General\Sales_goals" && ($method ?? '') == 'dashboard'); // Dashboard de metas fica em Vendas
+			$metodo = $method ?? '';
+			$tela_aberta = static function (array $item) use ($controller, $metodo): bool {
+				$quando = $item[5] ?? '';
+				if ($controller !== '\App\Controllers\\' . $item[4]) {
+					return false;
+				}
+				if ($quando === '') {
+					return true;
+				}
+				if ($quando === 'url') {
+					return url_is($item[2] . '*');
+				}
+				if ($quando[0] === '?') {
+					[$parametro, $valor] = explode('=', substr($quando, 1));
+					return service('request')->getGet($parametro) === $valor;
+				}
+				return $quando[0] === '!' ? $metodo !== substr($quando, 1) : $metodo === $quando;
+			};
+			foreach ($menu_vendas as $secao => $grupos):
 			?>
-			<li class="nav-item <?= $menu_vendas_open ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= $menu_vendas_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-shopping-cart"></i>
+			<li class="nav-header menu-secao"><?= $secao ?></li>
+			<?php
+				foreach ($grupos as [$grupo, $icone_grupo, $itens]):
+					$itens = array_filter($itens, static fn (array $item): bool => \App\Controllers\Param\Integracoes::ativaNoMenu($item[6] ?? ''));
+					if (!$itens) {
+						continue;
+					}
+					$menu_open = (bool) array_filter($itens, $tela_aberta);
+			?>
+			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas <?= $icone_grupo ?>"></i>
 					<p>
-						Vendas
+						<?= $grupo ?>
 						<i class="right fas fa-angle-left"></i>
 					</p>
 				</a>
 				<ul class="nav nav-treeview">
-					<li class="nav-item">
-						<a <?= has_permission('019.03') || has_permission('019.04') ? '' : bloqueio_permissao('019.03') ?> href="<?= base_url('general/sales') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales") ? 'active' : '' ?>">
-							<i class="fas fa-shopping-cart nav-icon"></i>
-							<p>Pedidos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('017.03') ?> href="<?= base_url('general/quotes') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Quotes") ? 'active' : '' ?>">
-							<i class="fas fa-file-invoice-dollar nav-icon"></i>
-							<p>Orçamentos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('017.04') ?> href="<?= base_url('general/work_orders') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Work_orders") ? 'active' : '' ?>">
-							<i class="fas fa-clipboard-list nav-icon"></i>
-							<p>Ordens de serviço</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= has_permission('017.01') || has_permission('019.01') ? '' : bloqueio_permissao('017.01') ?> href="<?= base_url('general/sales_contracts') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales_contracts") ? 'active' : '' ?>">
-							<i class="fas fa-file-contract nav-icon"></i>
-							<p>Contratos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a href="<?= base_url('general/pending_separation') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Pending_separation") ? 'active' : '' ?>">
-							<i class="fas fa-boxes nav-icon"></i>
-							<p>Separação Pendentes</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= has_permission('019.03') || has_permission('019.04') ? '' : bloqueio_permissao('019.03') ?> href="<?= base_url('general/order_control') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Order_control") ? 'active' : '' ?>">
-							<i class="fas fa-shopping-basket nav-icon"></i>
-							<p>Controle de pedidos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('331.01') ?> href="<?= base_url('general/order_lots') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Order_lots") ? 'active' : '' ?>">
-							<i class="fas fa-layer-group nav-icon"></i>
-							<p>Formar lote</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('330.01') ?> href="<?= base_url('general/billing_orders') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Billing_orders") ? 'active' : '' ?>">
-							<i class="fas fa-file-invoice-dollar nav-icon"></i>
-							<p>Ordem de faturamento</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= has_permission('017.09') || has_permission('019.08') ? '' : bloqueio_permissao('017.09') ?> href="<?= base_url('general/order_batch_print') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Order_batch_print") ? 'active' : '' ?>">
-							<i class="fas fa-print nav-icon"></i>
-							<p>Impressão de pedidos em lote</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('073.01') ?> href="<?= base_url('general/billing_batch_print') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Billing_batch_print") ? 'active' : '' ?>">
-							<i class="fas fa-file-invoice nav-icon"></i>
-							<p>Impressão em lote</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('368.01') ?> href="<?= base_url('general/batch_export') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Batch_export") ? 'active' : '' ?>">
-							<i class="fas fa-file-archive nav-icon"></i>
-							<p>Exportação em lote</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('370.01') ?> href="<?= base_url('general/billing_separation') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Billing_separation") ? 'active' : '' ?>">
-							<i class="fas fa-dolly nav-icon"></i>
-							<p>Separação de Faturamento</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('356.01') ?> href="<?= base_url('general/load_maps') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Load_maps") ? 'active' : '' ?>">
-							<i class="fas fa-truck-loading nav-icon"></i>
-							<p>Mapa de carga</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('433.109') ?> href="<?= base_url('general/qive_invoices') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Qive_invoices") ? 'active' : '' ?>">
-							<i class="fas fa-cloud-download-alt nav-icon"></i>
-							<p>Notas Fiscais Qive</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('433.116') ?> href="<?= base_url('general/qive_service_invoices') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Qive_service_invoices") ? 'active' : '' ?>">
-							<i class="fas fa-file-invoice nav-icon"></i>
-							<p>Notas Fiscais de Serviço Qive</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('433.115') ?> href="<?= base_url('general/qive_transport_documents') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Qive_transport_documents") ? 'active' : '' ?>">
-							<i class="fas fa-truck-moving nav-icon"></i>
-							<p>Conhecimentos de Transporte Qive</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('433.11') ?> href="<?= base_url('general/mercos/produtos') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Mercos" && $method == 'produtos') ? 'active' : '' ?>">
-							<i class="fas fa-boxes nav-icon"></i>
-							<p>Mercos: Produtos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('433.01') ?> href="<?= base_url('general/precode/transportadoras') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Precode" && $method == 'transportadoras') ? 'active' : '' ?>">
-							<i class="fas fa-shipping-fast nav-icon"></i>
-							<p>Precode: Transportadoras</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('433.01') ?> href="<?= base_url('general/precode/meios_pagamento') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Precode" && $method == 'meios_pagamento') ? 'active' : '' ?>">
-							<i class="fas fa-money-check-alt nav-icon"></i>
-							<p>Precode: Meios de Pagamento</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('433.01') ?> href="<?= base_url('general/precode/produtos') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Precode" && $method == 'produtos') ? 'active' : '' ?>">
-							<i class="fas fa-boxes nav-icon"></i>
-							<p>Precode: Produtos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('009.01') ?> href="<?= base_url('general/precode/exportar_produtos') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Precode" && $method == 'exportar_produtos') ? 'active' : '' ?>">
-							<i class="fas fa-file-export nav-icon"></i>
-							<p>Precode: Exportar Produtos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('009.02') ?> href="<?= base_url('general/precode/importar') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Precode" && $method == 'importar') ? 'active' : '' ?>">
-							<i class="fas fa-file-import nav-icon"></i>
-							<p>Precode: Importar Produtos/Grades</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('433.20') ?> href="<?= base_url('general/mailing_prelist') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Mailing_prelist") ? 'active' : '' ?>">
-							<i class="fas fa-shipping-fast nav-icon"></i>
-							<p>Correios: Pré-Lista de Postagem</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a href="<?= base_url('general/icms_st_guide') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Icms_st_guide") ? 'active' : '' ?>">
-							<i class="fas fa-file-invoice-dollar nav-icon"></i>
-							<p>Guia ICMS-ST</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('464.01') ?> href="<?= base_url('general/seller_current_account') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Seller_current_account") ? 'active' : '' ?>">
-							<i class="fas fa-wallet nav-icon"></i>
-							<p>Conta Corrente do Vendedor</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('394.01') ?> href="<?= base_url('general/sales_ranking') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales_ranking" && ($method ?? '') != 'tempo_real') ? 'active' : '' ?>">
-							<i class="fas fa-trophy nav-icon"></i>
-							<p>Ranqueamento de Vendas</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('394.01') ?> href="<?= base_url('general/sales_ranking/tempo_real') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales_ranking" && ($method ?? '') == 'tempo_real') ? 'active' : '' ?>">
-							<i class="fas fa-tv nav-icon"></i>
-							<p>Ranqueamento em Tempo Real</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('393.06') ?> href="<?= base_url('general/sales_goals/dashboard') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales_goals" && ($method ?? '') == 'dashboard') ? 'active' : '' ?>">
-							<i class="fas fa-chart-line nav-icon"></i>
-							<p>Dashboard de metas</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('718.01') ?> href="<?= base_url('general/scrap_control') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Scrap_control") ? 'active' : '' ?>">
-							<i class="fas fa-recycle nav-icon"></i>
-							<p>Controle de Sucata</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a href="<?= base_url('general/street_sale_settlements') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Street_sale_settlements") ? 'active' : '' ?>">
-							<i class="fas fa-shuttle-van nav-icon"></i>
-							<p>Acerto de Venda Ambulante</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a href="<?= base_url('general/xkey_marketplace/categorias') ?>" class="nav-link <?= url_is('general/xkey_marketplace/categorias*') ? 'active' : '' ?>">
-							<i class="fas fa-sitemap nav-icon"></i>
-							<p>Categorias Xkey Marketplace</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a href="<?= base_url('general/xkey_marketplace/subcategorias') ?>" class="nav-link <?= url_is('general/xkey_marketplace/subcategorias*') ? 'active' : '' ?>">
-							<i class="fas fa-stream nav-icon"></i>
-							<p>SubCategorias Xkey Marketplace</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('489.01') ?> href="<?= base_url('general/xkey_marketplace/canais') ?>" class="nav-link <?= url_is('general/xkey_marketplace/canais*') ? 'active' : '' ?>">
-							<i class="fas fa-store nav-icon"></i>
-							<p>Canais Vendas Xkey Marketplace</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('697.01') ?> href="<?= base_url('general/marketplace_commission_types') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Marketplace_commission_types") ? 'active' : '' ?>">
-							<i class="fas fa-percentage nav-icon"></i>
-							<p>Tipos Lançamentos Comissão Marketplace</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('695.01') ?> href="<?= base_url('general/marketplace_commission_rules') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Marketplace_commission_rules") ? 'active' : '' ?>">
-							<i class="fas fa-hand-holding-usd nav-icon"></i>
-							<p>Regras Comissão Marketplace</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('696.01') ?> href="<?= base_url('general/marketplace_commissions') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Marketplace_commissions") ? 'active' : '' ?>">
-							<i class="fas fa-coins nav-icon"></i>
-							<p>Gerenciador de Comissão Marketplace</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('316.01') ?> href="<?= base_url('general/sales_cleanup/quotes') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales_cleanup" && $method == 'quotes') ? 'active' : '' ?>">
-							<i class="fas fa-broom nav-icon"></i>
-							<p>Otimiza Orçamento</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('317.01') ?> href="<?= base_url('general/sales_cleanup/orders') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales_cleanup" && $method == 'orders') ? 'active' : '' ?>">
-							<i class="fas fa-broom nav-icon"></i>
-							<p>Otimiza Pedido de Venda</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('384.01') ?> href="<?= base_url('general/sales_cleanup/invoices') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales_cleanup" && $method == 'invoices') ? 'active' : '' ?>">
-							<i class="fas fa-broom nav-icon"></i>
-							<p>Otimiza Faturamento</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('578.01') ?> href="<?= base_url('general/agenda') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Agenda") ? 'active' : '' ?>">
-							<i class="fas fa-calendar-alt nav-icon"></i>
-							<p>Agenda</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('019.04') ?> href="<?= base_url('general/service_sheets') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Service_sheets") ? 'active' : '' ?>">
-							<i class="fas fa-file-import nav-icon"></i>
-							<p>Importação Planilha de Serviços</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('009.02') ?> href="<?= base_url('general/product_import') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Product_import") ? 'active' : '' ?>">
-							<i class="fas fa-file-upload nav-icon"></i>
-							<p>Importação de Produtos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('203.01') ?> href="<?= base_url('general/weighing') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Weighing") ? 'active' : '' ?>">
-							<i class="fas fa-weight nav-icon"></i>
-							<p>Pesagem (Balança)</p>
-						</a>
-					</li>
+					<?php foreach ($itens as $item):
+						$permissoes = array_filter(explode('|', $item[3]));
+					?>
+						<li class="nav-item">
+							<a <?= $permissoes ? \App\Controllers\Param\Integracoes::bloqueioAlguma($permissoes) : '' ?> href="<?= base_url($item[2]) ?>" class="nav-link <?= $tela_aberta($item) ? 'active' : '' ?>">
+								<i class="<?= strpos($item[1], ' ') ? $item[1] : 'fas ' . $item[1] ?> nav-icon"></i>
+								<p><?= $item[0] ?></p>
+							</a>
+						</li>
+					<?php endforeach; ?>
 				</ul>
 			</li>
-			<li class="nav-item <?= ($controller == "\App\Controllers\Financial\Billings") ? 'menu-open' : '' ?>">
-				<a <?= bloqueio_permissao('033.01') ?> href="<?= base_url('financial/billings') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Billings") ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-receipt"></i>
-					<p>Faturamentos</p>
-				</a>
-			</li>
-			<li class="nav-item">
-				<a href="<?= base_url('financial/billings/type_note') ?>" class="nav-link">
-					<i class="nav-icon fas fa-file-invoice"></i>
-					<p>Nova nota</p>
-				</a>
-			</li>
-			<li class="nav-item">
-				<a <?= bloqueio_permissao('1053.01') ?> href="<?= base_url('sales/nota_debito_antecipacao') ?>" class="nav-link <?= ($controller == "\App\Controllers\Sales\Nota_debito_antecipacao") ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-file-invoice-dollar"></i>
-					<p>Notas de débito de antecipações</p>
-				</a>
-			</li>
-			<li class="nav-item">
-				<a <?= (has_permission('1043.01') || has_permission('033.20') || has_permission('485.01')) ? '' : bloqueio_permissao('1043.01') ?> href="<?= base_url('sales/received_documents') ?>" class="nav-link <?= ($controller == "\App\Controllers\Sales\Received_documents") ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-inbox"></i>
-					<p>Documentos recebidos</p>
-				</a>
-			</li>
-			<li class="nav-item">
-				<a <?= bloqueio_permissao('033.01') ?> href="<?= base_url('sales/mdfe') ?>" class="nav-link <?= ($controller == "\App\Controllers\Sales\Mdfe") ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-truck-moving"></i>
-					<p>MDF-e</p>
-				</a>
-			</li>
-			<li class="nav-item">
-				<a <?= bloqueio_permissao('033.01') ?> href="<?= base_url('general/cte_consultation') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Cte_consultation") ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-shipping-fast"></i>
-					<p>CT-e</p>
-				</a>
-			</li>
-			<li class="nav-item">
-				<a <?= bloqueio_permissao('356.01') ?> href="<?= base_url('general/expeditions') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Expeditions") ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-truck"></i>
-					<p>Expedição</p>
-				</a>
-			</li>
-			<?php /* Entregas do responsável (tela antiga general/expedition: as expedições em que o usuário é o responsável) */ ?>
-			<li class="nav-item">
-				<a href="<?= base_url('general/expedition') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Expedition") ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-shipping-fast"></i>
-					<p>Minhas entregas</p>
-				</a>
-			</li>
-			<?php $menu_comissoes_open = in_array($controller, ["\App\Controllers\Sales\Commissions", "\App\Controllers\Sales\Commission_generator"], true); ?>
-			<li class="nav-item <?= $menu_comissoes_open ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= $menu_comissoes_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-percentage"></i>
-					<p>
-						Comissões
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('072.01') ?> href="<?= base_url('sales/commissions') ?>" class="nav-link <?= $controller == "\App\Controllers\Sales\Commissions" ? 'active' : '' ?>">
-							<i class="fas fa-hand-holding-usd nav-icon"></i>
-							<p>Gerenciador de comissões</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('344.01') ?> href="<?= base_url('sales/commission_generator') ?>" class="nav-link <?= $controller == "\App\Controllers\Sales\Commission_generator" ? 'active' : '' ?>">
-							<i class="fas fa-calculator nav-icon"></i>
-							<p>Gerador de comissões</p>
-						</a>
-					</li>
-				</ul>
-			</li>
-			<?php $menu_gestao_vendas_open = $controller == "\App\Controllers\General\Sales_management"; ?>
-			<li class="nav-item <?= $menu_gestao_vendas_open ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= $menu_gestao_vendas_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-briefcase"></i>
-					<p>
-						Gestão de Vendas
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('483.01') ?> href="<?= base_url('general/sales_management/dashboard') ?>" class="nav-link <?= ($menu_gestao_vendas_open && $method == 'dashboard') ? 'active' : '' ?>">
-							<i class="fas fa-tachometer-alt nav-icon"></i>
-							<p>Dashboard</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('479.01') ?> href="<?= base_url('general/sales_management/catalogos') ?>" class="nav-link <?= ($menu_gestao_vendas_open && $method == 'catalogos') ? 'active' : '' ?>">
-							<i class="fas fa-book-open nav-icon"></i>
-							<p>Catálogos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('480.01') ?> href="<?= base_url('general/sales_management/lotes') ?>" class="nav-link <?= ($menu_gestao_vendas_open && $method == 'lotes') ? 'active' : '' ?>">
-							<i class="fas fa-boxes nav-icon"></i>
-							<p>Catálogos - Lotes</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('481.01') ?> href="<?= base_url('general/sales_management/frotas') ?>" class="nav-link <?= ($menu_gestao_vendas_open && $method == 'frotas') ? 'active' : '' ?>">
-							<i class="fas fa-truck nav-icon"></i>
-							<p>Frotas</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('484.01') ?> href="<?= base_url('general/sales_management/modelos') ?>" class="nav-link <?= ($menu_gestao_vendas_open && $method == 'modelos') ? 'active' : '' ?>">
-							<i class="fas fa-envelope-open-text nav-icon"></i>
-							<p>Configuração de Email</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('477.03') ?> href="<?= base_url('general/sales_management/email') ?>" class="nav-link <?= ($menu_gestao_vendas_open && $method == 'email') ? 'active' : '' ?>">
-							<i class="fas fa-paper-plane nav-icon"></i>
-							<p>Enviar Email Personalizado</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('482.05') ?> href="<?= base_url('general/sales_management/contatos_efetuados') ?>" class="nav-link <?= ($menu_gestao_vendas_open && $method == 'contatos_efetuados') ? 'active' : '' ?>">
-							<i class="fas fa-headset nav-icon"></i>
-							<p>Relatório Contatos Efetuados</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('709.01') ?> href="<?= base_url('general/sales_management/parametros') ?>" class="nav-link <?= ($menu_gestao_vendas_open && $method == 'parametros') ? 'active' : '' ?>">
-							<i class="fas fa-sliders-h nav-icon"></i>
-							<p>Parâmetros</p>
-						</a>
-					</li>
-				</ul>
-			</li>
-			<!-- Ocorrências de entrega (arquivo OCOREN das transportadoras; no desktop, Compra > Arquivos Transportadora > 486) -->
-			<li class="nav-item">
-				<a <?= has_permission('486.01') || has_permission('486.02') ? '' : bloqueio_permissao('486.02') ?> href="<?= base_url('sales/delivery_occurrences') ?>" class="nav-link <?= ($controller == "\App\Controllers\Sales\Delivery_occurrences") ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-route"></i>
-					<p>Ocorrências de entrega</p>
-				</a>
-			</li>
-			<?php $menu_relatorios_vendas_open = in_array($controller, ["\App\Controllers\Sales\Separation_occurrences", "\App\Controllers\General\Cte_report", "\App\Controllers\General\Billing_report", "\App\Controllers\General\Mdfe_report", "\App\Controllers\Sales\Orders_by_product", "\App\Controllers\Sales\Rented_products", "\App\Controllers\Sales\Pending_products", "\App\Controllers\Sales\Products_without_movement", "\App\Controllers\Sales\Billing_summary", "\App\Controllers\Sales\Sales_cost_profit", "\App\Controllers\Sales\Commission_report"], true) || ($controller == "\App\Controllers\Purchase\Mpt_adjustments" && service('request')->getGet('relatorio') === '1'); ?>
-			<li class="nav-item <?= $menu_relatorios_vendas_open ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= $menu_relatorios_vendas_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-chart-bar"></i>
-					<p>
-						Relatórios gerenciais
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<li class="nav-item">
-						<a href="<?= base_url('general/cte_report') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Cte_report") ? 'active' : '' ?>">
-							<i class="fas fa-file-invoice nav-icon"></i>
-							<p>Relatório de CT-e</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('325.01') ?> href="<?= base_url('purchase/mpt_adjustments?relatorio=1') ?>" class="nav-link <?= ($controller == "\App\Controllers\Purchase\Mpt_adjustments" && service('request')->getGet('relatorio') === '1') ? 'active' : '' ?>">
-							<i class="fas fa-exchange-alt nav-icon"></i>
-							<p>Movimentação de saldo/R.M.A.</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('033.05') ?> href="<?= base_url('general/billing_report') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Billing_report") ? 'active' : '' ?>">
-							<i class="fas fa-file-invoice-dollar nav-icon"></i>
-							<p>Gerenciador de faturamento</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('033.01') ?> href="<?= base_url('general/mdfe_report') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Mdfe_report") ? 'active' : '' ?>">
-							<i class="fas fa-truck-loading nav-icon"></i>
-							<p>Relatórios MDF-e</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1017.01') ?> href="<?= base_url('sales/separation_occurrences') ?>" class="nav-link <?= ($controller == "\App\Controllers\Sales\Separation_occurrences") ? 'active' : '' ?>">
-							<i class="fas fa-barcode nav-icon"></i>
-							<p>Ocorrências da separação</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('026.01') ?> href="<?= base_url('sales/orders_by_product') ?>" class="nav-link <?= ($controller == "\App\Controllers\Sales\Orders_by_product") ? 'active' : '' ?>">
-							<i class="fas fa-boxes nav-icon"></i>
-							<p>Pedidos por produto</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1042.01') ?> href="<?= base_url('sales/rented_products') ?>" class="nav-link <?= ($controller == "\App\Controllers\Sales\Rented_products") ? 'active' : '' ?>">
-							<i class="fas fa-people-carry nav-icon"></i>
-							<p>Produtos locados</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('025.01') ?> href="<?= base_url('sales/pending_products') ?>" class="nav-link <?= $controller == "\App\Controllers\Sales\Pending_products" ? 'active' : '' ?>">
-							<i class="fas fa-hourglass-half nav-icon"></i>
-							<p>Produtos pendentes</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1044.01') ?> href="<?= base_url('sales/products_without_movement') ?>" class="nav-link <?= $controller == "\App\Controllers\Sales\Products_without_movement" ? 'active' : '' ?>">
-							<i class="fas fa-archive nav-icon"></i>
-							<p>Produtos sem movimentação</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('342.01') ?> href="<?= base_url('sales/billing_summary') ?>" class="nav-link <?= $controller == "\App\Controllers\Sales\Billing_summary" ? 'active' : '' ?>">
-							<i class="fas fa-file-invoice-dollar nav-icon"></i>
-							<p>Resumo de faturamentos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= has_permission('321.01') || has_permission('337.01') ? '' : bloqueio_permissao('321.01') ?> href="<?= base_url('sales/sales_cost_profit') ?>" class="nav-link <?= ($controller == "\App\Controllers\Sales\Sales_cost_profit") ? 'active' : '' ?>">
-							<i class="fas fa-balance-scale nav-icon"></i>
-							<p>Vendas, custos e lucros</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('365.01') ?> href="<?= base_url('sales/commission_report') ?>" class="nav-link <?= ($controller == "\App\Controllers\Sales\Commission_report") ? 'active' : '' ?>">
-							<i class="fas fa-percentage nav-icon"></i>
-							<p>Comissões</p>
-						</a>
-					</li>
-				</ul>
-			</li>
-
+			<?php
+				endforeach;
+			endforeach;
+			?>
 		<?php elseif (session()->get('modulo') == 2): // COMPRA 
 		?>
 
@@ -2258,7 +1378,7 @@
 			</li>
 
 			<!-- Relatórios gerenciais (Financeiro > Relatório Gerencial do desktop) -->
-			<?php $menu_open = in_array($controller, ["\App\Controllers\Financial\Receipts_report", "\App\Controllers\Financial\Payments_report", "\App\Controllers\Financial\Cost_center_analysis"]); ?>
+			<?php $menu_open = in_array($controller, ["\App\Controllers\Financial\Receipts_report", "\App\Controllers\Financial\Payments_report", "\App\Controllers\Financial\Apportionment_report", "\App\Controllers\Financial\Cost_center_analysis"]); ?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-chart-bar"></i>
@@ -2278,6 +1398,12 @@
 						<a <?= bloqueio_permissao('386.01') ?> href="<?= base_url('financial/payments_report') ?>" class="nav-link <?= $controller == "\App\Controllers\Financial\Payments_report" ? 'active' : '' ?>">
 							<i class="fas fa-file-invoice nav-icon"></i>
 							<p>Relatório de pagamentos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= \App\Controllers\Financial\Apportionment_report::liberada() ? '' : bloqueio_permissao('102.33') ?> href="<?= base_url('financial/apportionment_report') ?>" class="nav-link <?= $controller == "\App\Controllers\Financial\Apportionment_report" ? 'active' : '' ?>">
+							<i class="fas fa-percentage nav-icon"></i>
+							<p>Relatório de rateios</p>
 						</a>
 					</li>
 					<li class="nav-item">
