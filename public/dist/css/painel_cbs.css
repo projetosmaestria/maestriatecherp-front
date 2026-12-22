@@ -1,0 +1,95 @@
+/* Contábil e Escrita > Painel da CBS (accounting/cbs_panel): semáforo por empresa e os blocos de cada tela da CBS.
+   Cabeçalho, filtros e indicadores usam as classes comuns de telas.css/telas_nova.css; aqui só o que é do painel. */
+
+.cbs-indicadores { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cbs-indicador .indicador-rotulo i { font-size: .9rem; }
+.cbs-indicador.cbs-critico .indicador-rotulo i { color: #c62828; }
+.cbs-indicador.cbs-atencao .indicador-rotulo i { color: #b26a00; }
+.cbs-indicador.cbs-em-dia .indicador-rotulo i { color: #2e7d32; }
+
+/* ---------- Card da empresa ---------- */
+.cbs-empresas { display: flex; flex-direction: column; gap: 1rem; }
+.cbs-empresa { margin: 0; padding: 1rem 1.1rem; border-left: 5px solid #9ca3af; }
+.cbs-empresa.cbs-critico { border-left-color: #c62828; }
+.cbs-empresa.cbs-atencao { border-left-color: #e0a100; }
+.cbs-empresa.cbs-em-dia { border-left-color: #2e7d32; }
+.cbs-empresa-topo { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .85rem; margin-bottom: .6rem; }
+.cbs-empresa-nome { min-width: 0; flex: 1 1 14rem; }
+.cbs-empresa-nome h2 { font-size: 1.05rem; font-weight: 600; margin: 0; color: #111827; overflow-wrap: anywhere; }
+
+/* Selo do semáforo (cor e texto, nunca só a cor) */
+.cbs-selo { display: inline-flex; align-items: center; padding: .2rem .6rem; border-radius: 999px; font-size: .78rem; font-weight: 600; white-space: nowrap; border: 1px solid transparent; }
+.cbs-selo.cbs-critico, .cbs-selo.cbs-selo-critico { background: #fdecea; color: #b71c1c; border-color: #f5c2c0; }
+.cbs-selo.cbs-atencao { background: #fff4e0; color: #8a5300; border-color: #f3d39a; }
+.cbs-selo.cbs-em-dia, .cbs-selo.cbs-selo-ok { background: #e8f5e9; color: #1b5e20; border-color: #b9dfbb; }
+.cbs-selo.cbs-selo-neutro { background: #f3f4f6; color: #4b5563; border-color: #e5e7eb; }
+.cbs-empresa-topo .cbs-selo { font-size: .85rem; padding: .3rem .75rem; }
+
+/* Motivos */
+.cbs-motivos { list-style: none; padding: 0; margin: 0 0 .85rem; display: flex; flex-direction: column; gap: .35rem; }
+.cbs-motivo { display: flex; align-items: flex-start; width: 100%; text-align: left; font: inherit; font-size: .88rem; padding: .45rem .65rem; border-radius: .5rem; border: 1px solid transparent; background: none; color: inherit; }
+button.cbs-motivo { cursor: pointer; }
+.cbs-motivo > i:first-child { margin-top: .2rem; }
+.cbs-motivo-critico .cbs-motivo { background: #fdf2f2; border-color: #f5c2c0; }
+.cbs-motivo-critico .cbs-motivo > i:first-child { color: #c62828; }
+.cbs-motivo-atencao .cbs-motivo { background: #fffaf0; border-color: #f3d39a; }
+.cbs-motivo-atencao .cbs-motivo > i:first-child { color: #b26a00; }
+button.cbs-motivo:hover { filter: brightness(.97); text-decoration: underline; }
+.cbs-motivo-bloco { font-weight: 600; margin-right: .25rem; }
+.cbs-motivo-bloco::after { content: ":"; }
+.cbs-sem-motivos { font-size: .88rem; color: #1b5e20; margin: 0 0 .85rem; }
+
+/* ---------- Blocos: 1 coluna no celular, 2 no tablet, Buscas em cima e 4 lado a lado no desktop ---------- */
+.cbs-blocos { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+.cbs-bloco { display: flex; flex-direction: column; min-width: 0; border: 1px solid #e5e7eb; border-radius: .6rem; padding: .7rem .8rem; background: #fff; }
+.cbs-bloco-titulo { font-size: .92rem; font-weight: 600; margin: 0 0 .5rem; color: #1e1d3f; }
+.cbs-bloco-corpo { flex: 1 1 auto; font-size: .86rem; }
+.cbs-bloco-rodape { margin-top: .4rem; border-top: 1px solid #f0f1f3; padding-top: .3rem; text-align: right; }
+.cbs-abrir { padding-left: 0; padding-right: 0; font-weight: 600; }
+.cbs-bloco-bloqueado { background: #fafafa; }
+.cbs-bloqueado { color: #6b7280; font-size: .86rem; }
+.cbs-bloqueado:hover { color: #1e1d3f; }
+
+.cbs-linha { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; padding: .15rem 0; }
+.cbs-linha > span { color: #6b7280; }
+.cbs-linha > strong { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.cbs-destaque > strong { font-size: 1.05rem; }
+.cbs-sub { font-size: .76rem; font-weight: 600; text-transform: none; color: #4b5563; margin: .55rem 0 .2rem; }
+.cbs-vazio { color: #6b7280; margin: .5rem 0 0; }
+.cbs-texto-critico { color: #b71c1c !important; }
+.cbs-texto-atencao > strong { color: #8a5300; }
+
+/* Item clicável dentro do bloco (situação, fornecedor, DARF) */
+.cbs-item { display: flex; justify-content: space-between; align-items: center; gap: .6rem; width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; border-top: 1px solid #f0f1f3; padding: .35rem .15rem; cursor: pointer; }
+.cbs-item:hover { background: #f8fbff; }
+.cbs-item > strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cbs-item-nome { display: flex; flex-direction: column; min-width: 0; }
+.cbs-item-nome > span, .cbs-item-nome > small { overflow-wrap: anywhere; }
+.cbs-travado { margin-top: .2rem; }
+
+/* Buscas: credencial e as quatro APIs */
+.cbs-credencial { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; margin-bottom: .5rem; }
+.cbs-extras { margin-bottom: .5rem; }
+.cbs-apis { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+.cbs-api { display: flex; flex-direction: column; text-align: left; font: inherit; font-size: .84rem; color: inherit; background: #f9fafb; border: 1px solid #eef0f2; border-radius: .5rem; padding: .5rem .6rem; cursor: pointer; min-width: 0; }
+.cbs-api:hover { border-color: #93c5fd; background: #f8fbff; }
+.cbs-api-topo { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .2rem; }
+.cbs-api .cbs-linha { padding: .05rem 0; }
+.cbs-falha { margin-top: .3rem; color: #b71c1c; font-size: .8rem; overflow-wrap: anywhere; }
+
+@media (min-width: 576px) {
+    .cbs-apis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 768px) {
+    .cbs-blocos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cbs-bloco-buscas { grid-column: 1 / -1; }
+}
+@media (min-width: 1200px) {
+    .cbs-blocos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .cbs-apis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 575.98px) {
+    .cbs-indicadores { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .cbs-indicador .indicador-detalhe { display: none; }
+    .cbs-empresa { padding: .8rem .75rem; }
+}

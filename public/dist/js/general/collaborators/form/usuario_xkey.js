@@ -7,8 +7,9 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
  * - Sincronizar: consulta a MaestriaTech de novo sem recarregar a tela e mantém o usuário escolhido.
  * - O usuário já vinculado a outro colaborador fica desabilitado; a API recusa de novo ao gravar (409, índice único).
  * - Inclusão: vai no POST /colaborador (xkey_usuario_id), obrigatório com "Acesso ao sistema". Edição: gravado depois do
- *   cadastro por PUT /colaborador/:id/xkey_usuario, só se mudou (o mesmo de Mais ações > Usuário MaestriaTech).
- * Sem a coluna na base, sem o CNPJ no login ou sem permissão (003.02, supervisor ou acesso restrito) o campo não aparece.
+ *   cadastro por PUT /colaborador/:id/xkey_usuario, só se mudou (o mesmo de Mais ações > Usuário MaestriaTech) e só
+ *   por supervisor ou acesso restrito: para os demais o campo aparece travado.
+ * Sem a coluna na base, sem o CNPJ no login ou sem permissão de consulta (003.02) o campo não aparece.
  */
 
 const $campo = () => $("#xkey_usuario_id");
@@ -16,6 +17,9 @@ let modo = "create";
 let disponivel = false; // lista carregada: só então o valor vale (falha na MaestriaTech não pode tirar o vínculo ao salvar)
 let atual = 0; // vínculo gravado (edição)
 let aoAlterarLista = () => {};
+
+// Cadastro que já existe: só supervisor ou acesso restrito altera o vínculo (a API confere de novo)
+const podeAlterar = () => modo === "create" || (modo === "edit" && Number($(".tela").data("supervisor")) === 1);
 
 const id = () => encodeURIComponent($("#id").val());
 const rotulo = (u) => `${u.nome || "(sem nome)"}${u.email ? ` <${u.email}>` : ""}`;
@@ -83,9 +87,10 @@ export async function iniciarUsuarioXkey(modoTela, aoAlterar) {
     const res = await carregar();
     if (!res.ok) return false;
     $("#linha_xkey_usuario").removeClass("d-none");
-    if (modo === "view") {
+    if (!podeAlterar()) {
         $campo().prop("disabled", true);
         $("#btn_sincronizar_xkey").addClass("d-none");
+        if (modo === "edit") $("#ajuda_xkey_usuario").text("Somente um supervisor altera o usuário MaestriaTech de um colaborador já cadastrado.");
     } else {
         $("#btn_sincronizar_xkey").on("click", sincronizar);
     }
@@ -99,7 +104,7 @@ export const valorUsuarioXkey = () => Number($campo().val()) || 0;
 
 /** Edição: grava o vínculo se mudou (PUT /colaborador/:id/xkey_usuario). Devolve false quando a API recusou. */
 export async function salvarUsuarioXkey() {
-    if (modo !== "edit" || !disponivel) return true;
+    if (modo !== "edit" || !disponivel || !podeAlterar()) return true;
     const novo = valorUsuarioXkey();
     if (novo === atual) return true;
     const r = await api_requisicao("PUT", `/colaborador/${id()}/xkey_usuario`, { xkey_usuario_id: novo || null });

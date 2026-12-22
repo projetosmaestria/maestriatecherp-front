@@ -26,7 +26,7 @@ const GRUPOS = [
         ["impressao", "fa-print", "Configurações de impressão", "supervisor"],
         ["bloquear", "fa-ban", "Bloquear / desbloquear", "supervisor"],
         ["desbloquear-senha", "fa-unlock", "Desbloquear senha incorreta", "supervisor"],
-        ["usuario-xkey", "fa-envelope", "Usuário MaestriaTech (login com e-mail)", "usuario-xkey"],
+        ["usuario-xkey", "fa-envelope", "Usuário MaestriaTech (login com e-mail)", "supervisor"],
     ]],
     ["Vendas e financeiro", [
         ["setores", "fa-warehouse", "Setores", "supervisor"],
@@ -160,7 +160,7 @@ async function desbloquearSenha(c, aoAlterar) {
 /*
  * Vínculo do colaborador com o usuário da MaestriaTech (GET/PUT /colaborador/:id/xkey_usuario): com ele, o colaborador entra no
  * Maestria ERP e no aplicativo pelo e-mail e senha da MaestriaTech. A lista vem da MaestriaTech (usuários ligados ao CNPJ da empresa); o
- * usuário já vinculado a outro colaborador aparece desabilitado.
+ * usuário já vinculado a outro colaborador aparece desabilitado. Só supervisor ou acesso restrito altera (a API recusa: 403).
  */
 async function usuarioXkey(c, aoAlterar) {
     const r = await api_requisicao("GET", `/colaborador/${encodeURIComponent(c.codigo)}/xkey_usuario`);

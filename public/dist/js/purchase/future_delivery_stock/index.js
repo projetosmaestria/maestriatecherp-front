@@ -273,6 +273,25 @@ function montarGrid() {
     tabela.on("responsive-resize", () => { $("#datatable-entrega-futura tr.ef-grupo, #datatable-entrega-futura tr.ef-subtotal, #datatable-entrega-futura tr.ef-pedidos").remove(); decorarLinhas(); });
 }
 
+/* ---------------------------------------------------------------- grupos da empresa */
+
+/**
+ * Como o desktop: a empresa com grupos parametrizados (Parâmetros > Grupos de produtos por empresa) oferece marcar esses
+ * grupos no filtro. Sem parâmetros, ou se a consulta falhar, o filtro fica como está.
+ */
+async function oferecerGruposDaEmpresa(filial) {
+    if (!filial) return;
+    const r = await api_get(`/empresas_grupos/${encodeURIComponent(filial)}`, {}).catch(() => null);
+    const existentes = new Set(opcoes.grupos.map((g) => String(g.codigo)));
+    const grupos = (respostaValida(r) && Array.isArray(r.grupos) ? r.grupos : []).filter((g) => existentes.has(String(g.codigo)));
+    if (!grupos.length || $("#filtro_filial").val() !== filial) return;
+    const confirmacao = await Swal.fire({
+        icon: "question", title: "Marcar os grupos desta empresa?", html: `Grupos parametrizados: <b>${grupos.map((g) => escapar(g.nome)).join(", ")}</b>.`,
+        showCancelButton: true, confirmButtonText: "Marcar", cancelButtonText: "Não", confirmButtonColor: "#1e1d3f",
+    });
+    if (confirmacao.isConfirmed) $("#filtro_grupos").val(grupos.map((g) => String(g.codigo))).trigger("change");
+}
+
 /* ---------------------------------------------------------------- opções */
 
 const opcoesDe = (objeto) => Object.entries(objeto || {}).map(([valor, nome]) => `<option value="${valor}">${escapar(nome)}</option>`).join("");
@@ -311,7 +330,12 @@ $(async function () {
 
     let temporizador = null;
     $("#filtro_texto").on("input", () => { clearTimeout(temporizador); temporizador = setTimeout(recarregar, 450); });
-    $("#filtro_filial").on("change", () => { preencherSetores($("#filtro_filial").val(), $("#filtro_setor").val()); recarregar(); });
+    $("#filtro_filial").on("change", () => {
+        const filial = $("#filtro_filial").val();
+        preencherSetores(filial, $("#filtro_setor").val());
+        recarregar();
+        oferecerGruposDaEmpresa(filial);
+    });
     $("#filtro_setor, #filtro_data, #filtro_exibir, #filtro_grupos, #filtro_tipo_pedido, #filtro_unidade, #filtro_detalhes").on("change", recarregar);
     $("#filtro_custo, #filtro_agrupar").on("change", remontar);
 
