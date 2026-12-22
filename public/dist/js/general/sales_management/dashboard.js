@@ -250,7 +250,7 @@ function desenharGrafico() {
     const v = resumo.vendas;
     $("#gv_nota_grafico").text(v.meta > 0
         ? `Meta do mês: ${valor(v.meta)} (${inteiro(v.metas)} meta(s) ativa(s) do vendedor), distribuída igualmente pelos dias do mês. Calculado na hora, sem gravar nada.`
-        : "O vendedor não tem meta ativa no mês (Vendas > Metas): só o realizado aparece.");
+        : "O vendedor não tem meta ativa no mês (Metas e comissões > Metas de vendas): só o realizado aparece.");
 }
 
 // ---------- Carteira ----------
