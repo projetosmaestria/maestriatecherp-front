@@ -128,6 +128,7 @@ function desenhar(d) {
             ${d.arquivos.xml ? `<a href="${xml}" class="btn btn-primary"><i class="fas fa-file-code mr-1"></i>XML</a>` : ""}
             ${semXmlAutorizado ? `<button type="button" class="btn btn-light border btn-recuperar-xml" data-id="${d.id}"><i class="fas fa-file-download mr-1"></i>Recuperar XML</button>` : ""}
             ${podeEmail ? `<button type="button" class="btn btn-light border btn-email-cte" data-id="${d.id}"><i class="fas fa-envelope mr-1"></i>Enviar por e-mail</button>` : ""}
+            ${d.titulos_substituido ? `<button type="button" class="btn btn-outline-danger btn-titulos-substituido" data-id="${d.id}"><i class="fas fa-file-invoice-dollar mr-1"></i>Cancelar títulos do CT-e substituído</button>` : ""}
             ${autorizado ? `<button type="button" class="btn btn-light border btn-carta-cte" data-id="${d.id}"><i class="fas fa-file-signature mr-1"></i>Carta de correção</button>
             <button type="button" class="btn btn-outline-danger btn-cancelar-cte" data-id="${d.id}"><i class="fas fa-ban mr-1"></i>Cancelar CT-e</button>` : ""}
             <a href="${base()}/general/cte_consultation/view/${d.id}" class="btn btn-light border"><i class="fas fa-eye mr-1"></i>Abrir cadastro</a>
@@ -177,7 +178,10 @@ function atualizarTela(id) {
 const avisarPendencias = (numero, pendencias) => Swal.fire({ icon: "warning", title: "Antes de transmitir", html: `Acerte no cadastro do CT-e <b>${escapar(numero)}</b>:${listaHtml(pendencias)}` });
 
 /** CT-e autorizado, em emissão normal ou em contingência. */
-const avisarAutorizado = (d) => Swal.fire({ icon: "success", title: d.contingencia ? `CT-e autorizado em contingência (${escapar(d.contingencia)})` : "CT-e autorizado", html: `Chave de acesso:<br><span class="small chave-acesso">${escapar(chaveFormatada(d.chave_acesso))}</span>${d.protocolo ? `<br>Protocolo ${escapar(d.protocolo)}` : ""}${emailAutomatico(d.email)}` });
+const avisarAutorizado = async (d, id) => {
+    await Swal.fire({ icon: "success", title: d.contingencia ? `CT-e autorizado em contingência (${escapar(d.contingencia)})` : "CT-e autorizado", html: `Chave de acesso:<br><span class="small chave-acesso">${escapar(chaveFormatada(d.chave_acesso))}</span>${d.protocolo ? `<br>Protocolo ${escapar(d.protocolo)}` : ""}${emailAutomatico(d.email)}` });
+    if (d.substituicao) eventos.titulosSubstituido(id, { aposAutorizar: true });
+};
 
 async function transmitir(id, numero) {
     if (avisoPermissao("transmitir")) { Swal.fire({ icon: "error", title: "Acesso Negado", html: avisoPermissao("transmitir") }); return; }
@@ -193,7 +197,7 @@ async function transmitir(id, numero) {
     const r = await api_requisicao("POST", `/consulta_cte/${id}/transmitir`, {});
     atualizarTela(id);
     if (!r.ok) { avisarSysnf(r, "CT-e não autorizado"); return; }
-    avisarAutorizado(r.dados);
+    avisarAutorizado(r.dados, id);
 }
 
 /** Resultado do e-mail automático (null: a empresa não usa ou o CT-e é de homologação). */
@@ -228,11 +232,12 @@ async function consultarSefaz(id) {
     if (!r.ok) { avisarSysnf(r, "Consultar na SEFAZ"); return; }
     const d = r.dados;
     const icone = { autorizada: "success", cancelada: "info", denegada: "error", nao_consta: "warning" }[d.situacao_sefaz] || "info";
-    Swal.fire({
+    const aviso = Swal.fire({
         icon: icone, title: "Situação na SEFAZ",
         html: `${escapar(d.mensagem)}${d.motivo ? `<br><span class="small text-muted">${escapar(`${d.cstat ? `${d.cstat} - ` : ""}${d.motivo}`)}</span>` : ""}${d.atualizado ? '<p class="small mt-2 mb-0">O CT-e foi atualizado no SAX.</p>' : ""}${titulosDaConsulta(d)}`,
     });
     if (d.atualizado) atualizarTela(id);
+    if (d.atualizado && d.substituicao && d.situacao === "A") { await aviso; eventos.titulosSubstituido(id, { aposAutorizar: true }); }
 }
 
 // ---------------------------------------------------------------- tela
@@ -341,6 +346,7 @@ $(async function () {
     $(document).on("click", ".btn-excluir-cte", function () { excluir(this.dataset.id, this.dataset.numero); });
     $(document).on("click", ".btn-transmitir-cte", function () { transmitir(this.dataset.id, this.dataset.numero); });
     $(document).on("click", ".btn-contingencia-cte", function () { contingencia.transmitir(this.dataset.id, this.dataset.numero); });
+    $(document).on("click", ".btn-titulos-substituido", function () { eventos.titulosSubstituido(this.dataset.id); });
     $(document).on("click", ".btn-cancelar-cte", function () { eventos.cancelar(this.dataset.id); });
     $(document).on("click", ".btn-carta-cte", function () { eventos.carta(this.dataset.id); });
     $(document).on("click", ".btn-email-cte", function () { documento.email(this.dataset.id); });

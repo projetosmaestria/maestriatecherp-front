@@ -9,6 +9,7 @@ import { abrirExportacao } from "../../helpers/exportacao.js";
 import { ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
 import { avisoPermissao } from "../../helpers/permissao.js";
 import { escapar, dataBr, moeda, base } from "../../helpers/acoes_registro.js";
+import { avisarContratoCbs } from "../../helpers/cbs_licenca.js";
 
 /*
  * Contábil e Escrita > Pagamentos de CBS. Um registro por número de DARF, segundo a Receita: o que a empresa pagou
@@ -89,6 +90,7 @@ function desenharAvisos() {
 }
 
 $(async function () {
+    avisarContratoCbs();
     let tabela = null;
     let ordenacao = {};
     const recarregar = () => { guardarFiltros(); if (tabela) tabela.ajax.reload(); };

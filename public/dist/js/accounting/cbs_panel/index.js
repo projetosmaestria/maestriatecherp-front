@@ -3,6 +3,7 @@ import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { avisoPermissao } from "../../helpers/permissao.js";
 import { escapar, dataBr, base } from "../../helpers/acoes_registro.js";
 import { verDarf } from "../darf_cbs/darf.js";
+import { avisarContratoCbs } from "../../helpers/cbs_licenca.js";
 
 /*
  * Contábil e Escrita > Painel da CBS (1064.01). Semáforo por empresa (filial liberada ao usuário) com os motivos e os
@@ -162,6 +163,7 @@ async function carregar() {
 }
 
 $(function () {
+    avisarContratoCbs();
     const salvo = { ...PADRAO, ...(lerSalvo() || {}) };
     $("#filtro_semaforo").val(salvo.semaforo);
     desenharIndicadores();
