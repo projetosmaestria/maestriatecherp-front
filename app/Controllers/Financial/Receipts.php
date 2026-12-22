@@ -2,8 +2,11 @@
 
 namespace App\Controllers\Financial;
 use App\Controllers\BaseController;
+use App\Libraries\DocumentoPdf;
 use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
+use Dompdf\Dompdf;
+use Dompdf\Options;
 
 /**
  * Financeiro > Contas a receber (recebimentos): listagem no padrão novo (filtros na tela, situação segmentada,
@@ -170,6 +173,107 @@ class Receipts extends BaseController
             . '.recibo-assinatura{margin-top:70px;text-align:center}.recibo-assinatura div{border-top:1px solid #333;width:60%;margin:0 auto;padding-top:4px;font-size:11px}';
 
         return (new Exportacao($this->curl))->pdf('recibo-' . (int) $r->codigo, 'Recibo', [], [], 'Título ' . $r->codigo, 'portrait', ['corpo' => $corpo, 'estilos' => $estilos, 'total' => 1]);
+    }
+
+    /** GET na API para os PDFs do título: [dados, null] ou [null, resposta com a mensagem do erro]. */
+    private function dadosDocumento(string $rota, string $campo, string $padrao): array
+    {
+        $resposta = $this->curl->request('GET', $rota, ['http_errors' => false, 'timeout' => 60]);
+        $r = json_decode((string) $resposta->getBody());
+        if ($resposta->getStatusCode() === 200 && isset($r->$campo)) {
+            return [$r, null];
+        }
+        $mensagem = html_entity_decode(strip_tags(str_replace(['<br>', '<br/>'], ' ', $r->message ?? $padrao)), ENT_QUOTES, 'UTF-8');
+        return [null, $this->response->setStatusCode($resposta->getStatusCode() === 200 ? 502 : $resposta->getStatusCode())->setContentType('text/plain; charset=UTF-8')->setBody($mensagem)];
+    }
+
+    /**
+     * Comprovante de pagamento (Mais ações > Cobrança): títulos do cliente recebidos na mesma baixa, formas de pagamento,
+     * troco e parcelas em aberto. papel=80 (bobina de 80 mm) ou a4. A API confere a 142.02 e a visibilidade.
+     */
+    public function comprovante($id)
+    {
+        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
+            return $negado;
+        }
+        [$d, $erro] = $this->dadosDocumento('contas_receber/' . (int) $id . '/comprovante', 'titulos', 'Não foi possível emitir o comprovante agora.');
+        if ($erro) {
+            return $erro;
+        }
+        $formatos = ['moeda' => fn($v) => self::moeda($v), 'data' => fn($v) => self::data($v)];
+        if ($this->request->getGet('papel') === 'a4') {
+            return $this->comprovanteA4($d);
+        }
+        $html = view('financial/receipts/comprovante_80', $formatos + ['d' => $d, 'usuario' => session()->get('user_data')['nome'] ?? '']);
+        $opcoes = new Options();
+        $opcoes->set('defaultFont', 'DejaVu Sans Mono');
+        $opcoes->set('isRemoteEnabled', false);
+        // Largura de 80 mm (226,77 pt); a altura acompanha o conteúdo (bobina contínua)
+        $linhas = 32 + 6 * count($d->titulos) + 2 * count($d->formas) + count($d->em_aberto->titulos) * 2;
+        $pdf = new Dompdf($opcoes);
+        $pdf->loadHtml($html, 'UTF-8');
+        $pdf->setPaper([0, 0, 226.77, max(330, $linhas * 11)]);
+        $pdf->render();
+        return $this->response->setContentType('application/pdf')
+            ->setHeader('Content-Disposition', 'inline; filename="comprovante-' . (int) $d->codigo . '.pdf"')
+            ->setBody($pdf->output());
+    }
+
+    private function comprovanteA4($d)
+    {
+        $esc = fn($t) => esc((string) $t);
+        $c = $d->cliente ?? (object) [];
+        $nome = fn($t) => $esc($t->documento !== '' ? $t->documento : $t->codigo);
+        $titulos = '';
+        foreach ($d->titulos as $t) {
+            $titulos .= '<tr><td>' . $nome($t) . '</td><td class="c">' . ((int) $t->parcela ?: '') . '</td><td class="c">' . self::data($t->vencimento) . '</td><td class="v">' . self::moeda($t->valor)
+                . '</td><td class="v">' . self::moeda((float) $t->juros + (float) $t->multa + (float) $t->acrescimo) . '</td><td class="v">' . self::moeda($t->desconto) . '</td><td class="v"><strong>' . self::moeda($t->valor_pago) . '</strong></td></tr>';
+        }
+        $formas = '';
+        foreach ($d->formas as $f) {
+            $formas .= '<tr><td>' . $esc($f->forma) . ($f->detalhe !== '' ? ' <small>(' . $esc($f->detalhe) . ')</small>' : '') . '</td><td class="v">' . ($f->valor === null ? '' : self::moeda($f->valor)) . '</td></tr>';
+        }
+        if ((float) $d->troco > 0) {
+            $formas .= '<tr><td>Troco</td><td class="v">' . self::moeda($d->troco) . '</td></tr>';
+        }
+        if ((float) $d->credito_gerado > 0) {
+            $formas .= '<tr><td>Crédito para o cliente</td><td class="v">' . self::moeda($d->credito_gerado) . '</td></tr>';
+        }
+        $abertas = '';
+        foreach ($d->em_aberto->titulos as $t) {
+            $abertas .= '<tr><td>' . $nome($t) . '</td><td class="c">' . ((int) $t->parcela ?: '') . '</td><td class="c">' . self::data($t->vencimento) . '</td><td class="v">' . self::moeda($t->valor) . '</td></tr>';
+        }
+        $resto = (int) $d->em_aberto->quantidade - count($d->em_aberto->titulos);
+        $cliente = implode(' · ', array_filter([
+            !empty($c->documento) ? 'CPF/CNPJ ' . $esc($c->documento) : '', $esc($c->endereco ?? ''), $esc($c->bairro ?? ''), $esc($c->cidade_uf ?? ''),
+        ]));
+        $corpo = '<div class="cp"><p class="cp-cli"><strong>' . $esc(($c->codigo ?? '') . ' - ' . ($c->nome ?? '')) . '</strong><br><small>' . $cliente . '</small></p>'
+            . '<p>Recebido em <strong>' . self::data($d->data) . '</strong>' . (!empty($d->caixa) ? ' no caixa ' . $esc($d->caixa) : '') . ': <strong>' . self::moeda($d->totais->pago) . '</strong> (' . $esc($d->extenso ?? '') . ').</p>'
+            . '<table><thead><tr><th>Documento</th><th class="c">Parcela</th><th class="c">Vencimento</th><th class="v">Valor</th><th class="v">Juros e multa</th><th class="v">Desconto</th><th class="v">Valor pago</th></tr></thead><tbody>' . $titulos
+            . '<tr class="cp-total"><td colspan="3">Total</td><td class="v">' . self::moeda($d->totais->valor) . '</td><td class="v">' . self::moeda($d->totais->juros) . '</td><td class="v">' . self::moeda($d->totais->desconto) . '</td><td class="v">' . self::moeda($d->totais->pago) . '</td></tr></tbody></table>'
+            . ($formas !== '' ? '<h3>Formas de pagamento</h3><table class="cp-meia"><tbody>' . $formas . '</tbody></table>' : '')
+            . ($abertas !== '' ? '<h3>Em aberto: ' . (int) $d->em_aberto->quantidade . ' (' . self::moeda($d->em_aberto->valor) . ')</h3><table><thead><tr><th>Documento</th><th class="c">Parcela</th><th class="c">Vencimento</th><th class="v">Valor</th></tr></thead><tbody>' . $abertas . '</tbody></table>' . ($resto > 0 ? '<p><small>e mais ' . $resto . '</small></p>' : '') : '')
+            . (!empty($d->parcial) ? '<p><small>Comprovante parcial: há outros títulos nesta baixa que não aparecem aqui.</small></p>' : '')
+            . '<p class="cp-data">' . $esc($d->local_data ?? '') . '.</p><div class="cp-ass"><div>' . $esc($d->empresa->razao_social ?? '') . '</div></div></div>';
+        $estilos = '.cp{font-size:11px}.cp table{width:100%;border-collapse:collapse;margin:6px 0 10px}.cp th,.cp td{border-bottom:1px solid #d5dce4;padding:4px 5px;text-align:left}.cp th{background:#f0f3f6}.cp .v{text-align:right}.cp .c{text-align:center}'
+            . '.cp h3{font-size:12px;margin:12px 0 2px}.cp .cp-meia{width:55%}.cp-total td{font-weight:bold}.cp-data{margin-top:22px}.cp-ass{margin-top:55px;text-align:center}.cp-ass div{border-top:1px solid #333;width:60%;margin:0 auto;padding-top:4px}';
+        return (new Exportacao($this->curl))->pdf('comprovante-' . (int) $d->codigo, 'Comprovante de pagamento', [], [], '', 'portrait', ['corpo' => $corpo, 'estilos' => $estilos, 'total' => false]);
+    }
+
+    /** Recibo personalizado (Parâmetros > Modelos de documentos, tipo Recibo de recebimento). A API confere a 142.02. */
+    public function reciboDocumento($id)
+    {
+        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
+            return $negado;
+        }
+        $modelo = (string) $this->request->getGet('modelo');
+        [$d, $erro] = $this->dadosDocumento('contas_receber/' . (int) $id . '/recibo/documento' . (ctype_digit($modelo) ? '?modelo=' . $modelo : ''), 'html', 'Não foi possível emitir o recibo agora.');
+        if ($erro) {
+            return $erro;
+        }
+        return $this->response->setContentType('application/pdf')
+            ->setHeader('Content-Disposition', 'inline; filename="' . preg_replace('/[^a-z0-9\-]/i', '', (string) ($d->nome_arquivo ?? 'recibo')) . '.pdf"')
+            ->setBody(DocumentoPdf::gerar($d->html, $d->orientacao ?? 'retrato'));
     }
 
     /**

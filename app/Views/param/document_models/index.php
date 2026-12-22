@@ -65,6 +65,7 @@
                             <option value="ordem_servico">Ordem de serviço</option>
                             <option value="devolucao_venda">Devolução de venda</option>
                             <option value="termo_livro_fiscal">Termo do livro fiscal</option>
+                            <option value="recibo_recebimento">Recibo de recebimento</option>
                         </select>
                     </div>
                     <div class="form-group">

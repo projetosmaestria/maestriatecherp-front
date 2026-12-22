@@ -231,7 +231,6 @@ const ROTAS = [
   { rota: 'editora/copyright_commissions', modulo: 10, nome: 'Comissão de direitos autorais' },
   { rota: 'editora/contract_reports', modulo: 10, nome: 'Relatórios de contrato' },
   { rota: 'editora/contract_export', modulo: 10, nome: 'Exportar contratos' },
-  { rota: 'editora/financial_overview', modulo: 10, nome: 'Panorama financeiro da Editora' },
   { rota: 'editora/parameters', modulo: 10, nome: 'Parâmetros gerais da Editora' },
   { rota: 'realty/administration_contracts', modulo: 8, nome: 'Lista de contratos de administração' },
   { rota: 'realty/administration_extras', modulo: 8, nome: 'Lançamentos extras do proprietário' },

@@ -97,7 +97,9 @@ $total = $totalRegistros ?? count($linhas);
         </tr>
     </table>
 
+    <?php if ($total !== false || $filtros): // documento de um registro só: sem filtros, a linha não sai ?>
     <div class="filtros"><strong>Filtros:</strong> <?= esc($filtros ?: 'Nenhum') ?></div>
+    <?php endif ?>
 
     <?php if (!empty($corpo)): ?>
         <?= $corpo ?>

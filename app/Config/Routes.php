@@ -877,6 +877,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('receipts/view/(:num)', 'Receipts::view/$1');
         $routes->get('receipts/exportar/(:alpha)', 'Receipts::exportar/$1');
         $routes->get('receipts/recibo/(:num)', 'Receipts::recibo/$1');
+        $routes->get('receipts/comprovante/(:num)', 'Receipts::comprovante/$1');
+        $routes->get('receipts/recibo_documento/(:num)', 'Receipts::reciboDocumento/$1');
         // Contas a receber > Alteração dinâmica (153): a listagem com o painel da alteração aberto
         $routes->get('receipts/alteracao_dinamica', 'Receipts::alteracaoDinamica');
         // Relatórios gerenciais > Relatório de recebimentos (375)
@@ -1621,8 +1623,6 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('contract_reports/exportar/(:alpha)', 'Contract_reports::exportar/$1');
         $routes->get('contract_export', 'Contract_export::index');
         $routes->get('contract_export/exportar/(:alpha)', 'Contract_export::exportar/$1');
-        $routes->get('financial_overview', 'Financial_overview::index');
-        $routes->get('financial_overview/exportar/(:alpha)', 'Financial_overview::exportar/$1');
         $routes->get('parameters', 'Parameters::index');
     });
 
@@ -1911,6 +1911,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
 $routes->get('auth/retomada', 'Auth::retomada');
 $routes->post('auth/atividade', 'Auth::atividade');
 $routes->post('auth/inatividade', 'Auth::inatividade');
+
+// Troca de empresa pelo cabeçalho, com login (Helpers/Empresa_troca_helper.php)
+$routes->get('auth/empresas', 'Auth::empresas');
+$routes->post('auth/mudar_empresa', 'Auth::mudarEmpresa');
 
 $routes->group('', ['filter'=>'logged'], function($routes) {
     $routes->get('auth', 'Auth::index');

@@ -34,6 +34,7 @@ class Document_models extends BaseController
         'orcamento_venda' => 'Orçamento de venda', 'pedido_venda' => 'Pedido de venda', 'contrato_venda' => 'Contrato de venda',
         'ordem_servico' => 'Ordem de serviço', 'devolucao_venda' => 'Devolução de venda',
         'termo_livro_fiscal' => 'Termo de abertura/encerramento do livro fiscal',
+        'recibo_recebimento' => 'Recibo de recebimento',
     ];
     private const SITUACOES = ['A' => 'Ativos', 'I' => 'Inativos'];
     // Editor visual (licença MIT), versão exata publicada em 28/10/2026

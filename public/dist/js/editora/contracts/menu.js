@@ -3,14 +3,13 @@ import { escapar, base, itensMenu } from "../../helpers/acoes_registro.js";
 
 /*
  * "Mais ações" do contrato da Editora (menu da grade do SAX desktop: EDITORA/untPlanoContrato.pas). Dois tipos de item:
- *   data-acao-editora   ações próprias da Editora (acoes.js): faturar, enviar edição, trocar edições, cobrança
+ *   data-acao-editora   ações próprias da Editora (acoes.js): autorizar, faturar, cobrança
  *   data-acao-contrato  as mesmas de Vendas > Contratos (general/sales_contracts/utils/acoes.js)
  * Pela situação, a ação que não vale aparece esmaecida e o clique explica o motivo.
  */
 
 const FATURAVEIS = ["AI", "AP", "FP"];
 const CANCELAVEIS = ["AI", "AP", "FP"];
-const COM_EDICOES = ["AI", "AP", "FP", "FI"];
 
 function itemEditar(r) {
     const aberto = r.situacao === "EA";
@@ -28,17 +27,11 @@ function itemSeparar(r) {
 
 export function menuContratoEditora(r) {
     const { codigo, situacao: s } = r;
-    const semEdicoes = Number(r.edicoes) ? "" : "O contrato não tem edições.";
     const autorizado = s === "EA" ? "Autorize o pedido de faturamento antes." : ["CA", "RE"].includes(s) ? "O contrato foi cancelado ou reprovado." : "";
     const proprias = itensMenu([
         ["Faturamento", [
             ["autorizar", "fa-file-signature", "Autorizar pedido de faturamento", { indisponivel: s === "EA" ? "" : "Só o contrato em aberto pode ser autorizado." }],
             ["faturar", "fa-file-invoice", "Faturar pedido autorizado", { indisponivel: FATURAVEIS.includes(s) ? "" : autorizado || "O contrato já foi todo faturado." }],
-        ]],
-        ["Edições", [
-            ["enviar", "fa-paper-plane", "Enviar edição", { indisponivel: semEdicoes || (COM_EDICOES.includes(s) ? "" : autorizado || "A situação do contrato não permite o envio.") }],
-            ["reenviar", "fa-redo", "Reenviar edição", { permissao: "enviar", indisponivel: semEdicoes || (Number(r.enviadas) ? "" : "Nenhuma edição foi enviada ainda.") }],
-            ["edicoes", "fa-exchange-alt", "Inserir ou trocar edições", { indisponivel: semEdicoes || (["CA", "RE"].includes(s) ? "O contrato foi cancelado ou reprovado." : "") }],
         ]],
         ["Cobrança", [
             ["boleto", "fa-barcode", "Boleto", { permissao: "cobranca" }],

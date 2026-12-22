@@ -25,8 +25,8 @@ import { buscarFornecedor, nomeFornecedor } from "../../../helpers/buscas/fornec
  * do frete" mostra o título que a nota vai gerar (fornecedor, valor da viagem do tipo e vencimento) ou por que não gera;
  * com a 1054.01 dá para trocar esses dados ou não gerar (vai em `frete_pagar` no POST); sem ela, o quadro fica só leitura
  * e o clique mostra "Acesso Negado".
- * Contratos da Editora (editora/contracts): a mesma janela fatura o contrato ou envia uma edição por outra rota da API, com
- * o mesmo formato de prévia e gravação (opção `variante`).
+ * Contratos da Editora (editora/contracts): a mesma janela fatura o contrato por outra rota da API, com o mesmo
+ * formato de prévia e gravação (opção `variante`).
  */
 
 const num = (v) => Number(v) || 0;
@@ -50,7 +50,7 @@ async function setores(filial) {
 /**
  * Abre a janela de faturar; aoConcluir() roda depois de gravar a nota. `codigo` é o pedido ou, para faturar vários pedidos
  * numa nota só, a lista dos códigos. `variante` (opcional, um registro só) troca a rota e os textos:
- *   { rota, titulo, subtitulo, botao, concluido, motivo: "Motivo do reenvio" (campo obrigatório) }
+ *   { rota, titulo, subtitulo, botao, concluido }
  */
 export async function abrirFaturamento(codigo, aoConcluir = () => {}, variante = null) {
     const lista = (Array.isArray(codigo) ? codigo : [codigo]).map((c) => String(c)).filter(Boolean);
@@ -302,10 +302,6 @@ function desenhar($m, estado, listaSetores) {
             <h6>Parcelas do ${estado.variante ? "contrato" : "pedido"}</h6>
             <div class="table-responsive"><table class="table table-sm grid-padrao mb-1"><thead><tr><th>Parcela</th><th>Vencimento</th><th class="text-right">Valor</th></tr></thead><tbody>${parcelas}</tbody></table></div>
             <div class="ajuda mb-3">Se o total da nota for diferente (faturamento parcial ou impostos recalculados), os valores são refeitos nas mesmas parcelas e vencimentos.</div>` : ""}
-            ${estado.variante && estado.variante.motivo ? `<div class="form-group">
-                <label class="obrigatorio" for="fp_motivo">${escapar(estado.variante.motivo)}</label>
-                <textarea id="fp_motivo" class="form-control" rows="2" maxlength="500">${escapar(estado.motivo || "")}</textarea>
-            </div>` : ""}
             <div class="form-group mb-0">
                 <label for="fp_observacoes">Observações da nota</label>
                 <textarea id="fp_observacoes" class="form-control" rows="2" maxlength="2000"></textarea>
@@ -346,7 +342,6 @@ function ligar($m, estado, aoConcluir) {
     $m.on("change.faturar", "#fp_serie", () => mostrarNumero($m, estado));
     $m.on("change.faturar", "#fp_forma", function () { estado.forma = this.value; previaForma($m, estado.dados); });
     $m.on("change.faturar", "#fp_tipo", function () { estado.tipo = this.value; });
-    $m.on("change.faturar", "#fp_motivo", function () { estado.motivo = this.value.trim(); });
     $m.on("click.faturar", "#fp_plano_buscar", () => abrirBusca({
         ...configBuscaPlanoFinanceiro({ titulo: "Plano financeiro dos títulos" }),
         aoSelecionar: (r) => { estado.plano = { codigo: r.codigo, nome: r.nome ?? r.titulo }; $m.find("#fp_plano").val(textoPlanoFinanceiro(estado.plano)); },
@@ -393,8 +388,6 @@ function montarCorpo($m, estado) {
         if (q < 0 || q > i.maximo + 1e-7) pendencias.push({ campo: $(this).find(".fp-qtd"), texto: `${rotulo}: a quantidade passa do que falta faturar (${qtdBr(i.maximo)}).` });
         itens.push({ ...(estado.varios ? { pedido: i.pedido } : {}), tipo: i.tipo, sequencia: i.sequencia, quantidade: q });
     });
-    const $motivo = $m.find("#fp_motivo");
-    if ($motivo.length && !$motivo.val().trim()) pendencias.push({ campo: "#fp_motivo", texto: `Informe: ${estado.variante.motivo.toLowerCase()}.` });
     const $forma = $m.find("#fp_forma");
     if (estado.varios && $forma.length) {
         if (d.formas_diferentes && !$forma.val()) pendencias.push({ campo: "#fp_forma", texto: "Os pedidos têm formas de pagamento diferentes: escolha a forma de pagamento da nota." });
@@ -416,7 +409,6 @@ function montarCorpo($m, estado) {
         observacoes: String($m.find("#fp_observacoes").val() || "").trim(),
     };
     if (s && s.numero_editavel && numero) corpo.numero_nf = Number(numero);
-    if ($motivo.length) corpo.motivo = $motivo.val().trim();
     if ($setor.length) corpo.setor = Number($setor.val()) || 0;
     if (estado.plano) corpo.plano = estado.plano.codigo;
     const $sit = $m.find("#fp_atualizar_situacao");

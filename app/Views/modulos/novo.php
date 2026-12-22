@@ -66,7 +66,7 @@ $versaoJs = @filemtime(FCPATH . 'dist/js/pages/modulos_novo.js');
             <img src="<?= base_url('imgs/xkey-01.png') ?>" alt="XKEY">
         </a>
         <?php if ($empresa_nome !== ''): ?>
-            <span class="topo-empresa" title="Empresa do login"><i class="fas fa-building" aria-hidden="true"></i><?= esc($empresa_nome) ?></span>
+            <div class="topo-empresa"><?= view('includes/empresa_troca') ?></div>
         <?php endif ?>
         <nav class="topo-acoes" aria-label="Atalhos">
             <a class="topo-botao" href="https://www.xkeysti.com.br/wiki/" target="_blank" rel="noopener" title="Ajuda / Wiki (abre em outra aba)">

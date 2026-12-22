@@ -2224,7 +2224,6 @@
 				['Relatórios', 'fa-chart-bar', [
 					['Relatórios de contrato', 'fa-file-alt', 'editora/contract_reports', '017.08', '\App\Controllers\Editora\Contract_reports'],
 					['Exportar contratos', 'fa-file-export', 'editora/contract_export', '017.64', '\App\Controllers\Editora\Contract_export'],
-					['Panorama financeiro', 'fa-chart-line', 'editora/financial_overview', '017.08', '\App\Controllers\Editora\Financial_overview'],
 				]],
 				['Parâmetros', 'fa-sliders-h', [
 					['Parâmetros gerais', 'fa-cog', 'editora/parameters', '460.01', '\App\Controllers\Editora\Parameters'],
