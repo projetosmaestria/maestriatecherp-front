@@ -40,7 +40,7 @@ function desenharCelula(c, h) {
 /** Itens do menu Mais ações da linha, conforme a situação do holerite. */
 function menuAcoes(h) {
     const item = (acao, icone, texto, classe = "") => `<a class="dropdown-item ${classe}" href="#" data-acao="${acao}" data-id="${escapar(h.codigo)}"><i class="fas ${icone} fa-fw mr-2"></i>${texto}</a>`;
-    const itens = [];
+    const itens = [item("imprimir", "fa-print", "Imprimir o holerite")];
     if (!h.titulo) {
         itens.push(item("editar", "fa-pen", "Alterar"));
         if (h.liquido > 0) itens.push(item("gerar", "fa-file-invoice-dollar", "Gerar o pagamento"));

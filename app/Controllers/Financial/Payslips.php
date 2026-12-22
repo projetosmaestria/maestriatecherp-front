@@ -3,6 +3,7 @@
 namespace App\Controllers\Financial;
 use App\Controllers\BaseController;
 use App\Libraries\Exportacao;
+use App\Libraries\TextoConfigurado;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
@@ -11,7 +12,7 @@ use CodeIgniter\Exceptions\PageNotFoundException;
  * Monta a página e a exportação; a listagem, o cadastro, o pagamento e os estornos são feitos pelo JS na API
  * (/holerite), que confere as permissões de novo. Como o desktop: a tela exige a 138.01; Novo 138.02, Alterar 138.03,
  * Excluir 138.04 (também o estorno da importação da planilha), Gerar o pagamento 138.07 e Estornar pagamento 138.08.
- * A exportação (o relatório de holerites do desktop) fica com a consulta.
+ * A exportação (o relatório de holerites do desktop) e a impressão do holerite ficam com a consulta.
  */
 class Payslips extends BaseController
 {
@@ -166,6 +167,31 @@ class Payslips extends BaseController
         return $formato === 'csv'
             ? $exportacao->csv($arquivo, $linhas)
             : $exportacao->xlsx($arquivo, 'Holerites', $linhas, $descricao, [2, 3, 7, 11], 'C2');
+    }
+
+    /**
+     * Recibo de pagamento do funcionário em PDF, com o texto configurado na empresa (Parâmetros > Configuração do holerite).
+     * GET financial/payslips/imprimir/{codigo}?empresa=
+     */
+    public function imprimir($codigo)
+    {
+        if (!has_permission(self::PERMISSAO_CONSULTAR)) {
+            return $this->response->setStatusCode(403)->setBody(strip_tags(str_replace(['<br>', '&gt;'], ["\n", '>'], aviso_permissao(self::PERMISSAO_CONSULTAR))));
+        }
+        $resposta = $this->curl->request('GET', 'holerite/' . rawurlencode((string) $codigo) . '/impressao', [
+            'http_errors' => false,
+            'query' => ['empresa' => (int) $this->request->getGet('empresa')],
+        ]);
+        $dados = json_decode((string) $resposta->getBody());
+        $status = $resposta->getStatusCode();
+        if ($status !== 200 || !isset($dados->texto)) {
+            $conhecido = in_array($status, [403, 404, 409, 422], true);
+            return $this->response->setStatusCode($conhecido ? $status : 502)
+                ->setBody($conhecido ? strip_tags(str_replace(['<br>', '&gt;'], ["\n", '>'], $dados->message ?? '')) : 'Não foi possível imprimir o holerite agora. Feche esta aba e tente novamente.');
+        }
+        return $this->response->setContentType('application/pdf')
+            ->setHeader('Content-Disposition', 'inline; filename="holerite-' . (int) $dados->numero . '.pdf"')
+            ->setBody(TextoConfigurado::pdf($dados->texto, $dados->forma, 'Holerite ' . (int) $dados->numero));
     }
 
     private function data($iso): string
