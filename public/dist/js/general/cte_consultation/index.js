@@ -8,6 +8,7 @@ import { escapar, moeda, dataBr, base } from "../../helpers/acoes_registro.js";
 import { criarEventos } from "./utils/eventos.js";
 import { criarDocumento } from "./utils/documento.js";
 import { criarLote } from "./utils/lote.js";
+import { criarContingencia } from "./utils/contingencia.js";
 
 /*
  * Consulta CTE (GET /consulta_cte), como o TFRM_ConsultaCTE do desktop: filtros (busca, empresa, período de saída,
@@ -16,6 +17,7 @@ import { criarLote } from "./utils/lote.js";
  * Com a empresa habilitada para CT-e no SysNF: transmitir, consultar na SEFAZ e carta de correção (033.20),
  * cancelar (033.03) e os PDF do DACTE e da carta (033.02). Cancelamento e carta: utils/eventos.js.
  * Enviar por e-mail e recuperar o XML autorizado (033.20): utils/documento.js.
+ * Transmitir na SEFAZ de contingência (033.20): utils/contingencia.js.
  * Transmitir, consultar e recuperar o XML dos CT-e marcados (471): utils/lote.js.
  * Novo, editar e abrir o cadastro (1065): form/principal.js.
  */
@@ -95,6 +97,7 @@ function desenhar(d) {
             ].join("")),
             bloco("Transmissão", [
                 linha("Situação", escapar(d.situacao_nome)), linha("Ambiente", escapar(d.ambiente_nome)), linha("Forma de emissão", escapar(d.forma_emissao_nome)),
+                linha("Justificativa da contingência", escapar(d.justificativa_contingencia)),
                 linha(cancelado ? "Protocolo do cancelamento" : "Protocolo", escapar(d.protocolo)), linha("Lote / recibo", d.lote ? escapar(`${d.lote}${d.recibo ? ` / ${d.recibo}` : ""}`) : ""),
                 linha("Último retorno", escapar(d.ultimo_motivo)), linha("E-mail enviado em", escapar(dataBr(d.envio_email))),
                 d.chave ? `<div class="small text-muted mt-1">Chave de acesso</div><div class="small chave-acesso">${escapar(chaveFormatada(d.chave))}</div>` : "",
@@ -118,7 +121,8 @@ function desenhar(d) {
             exclusao,
         ].join(""),
         rodape: `
-            ${podeTransmitir ? `<button type="button" class="btn btn-primary btn-transmitir-cte" data-id="${d.id}" data-numero="${escapar(d.numero)}"><i class="fas fa-paper-plane mr-1"></i>Transmitir</button>` : ""}
+            ${podeTransmitir ? `<button type="button" class="btn btn-primary btn-transmitir-cte" data-id="${d.id}" data-numero="${escapar(d.numero)}"><i class="fas fa-paper-plane mr-1"></i>Transmitir</button>
+            <button type="button" class="btn btn-light border btn-contingencia-cte" data-id="${d.id}" data-numero="${escapar(d.numero)}"><i class="fas fa-life-ring mr-1"></i>Contingência</button>` : ""}
             ${podeConsultar ? `<button type="button" class="btn btn-light border btn-consultar-sefaz" data-id="${d.id}"><i class="fas fa-sync-alt mr-1"></i>Consultar na SEFAZ</button>` : ""}
             ${podeDacte ? `<a ${linkPermitido(dacte, "dacte")} target="_blank" rel="noopener" class="btn btn-light border"><i class="fas fa-file-pdf mr-1"></i>DACTE</a>` : ""}
             ${d.arquivos.xml ? `<a href="${xml}" class="btn btn-primary"><i class="fas fa-file-code mr-1"></i>XML</a>` : ""}
@@ -167,14 +171,17 @@ function atualizarTela(id) {
     if (previa && String(previa.atual()) === String(id)) previa.abrir(id);
 }
 
+/** O que falta no cadastro antes de transmitir. */
+const avisarPendencias = (numero, pendencias) => Swal.fire({ icon: "warning", title: "Antes de transmitir", html: `Acerte no cadastro do CT-e <b>${escapar(numero)}</b>:${listaHtml(pendencias)}` });
+
+/** CT-e autorizado, em emissão normal ou em contingência. */
+const avisarAutorizado = (d) => Swal.fire({ icon: "success", title: d.contingencia ? `CT-e autorizado em contingência (${escapar(d.contingencia)})` : "CT-e autorizado", html: `Chave de acesso:<br><span class="small chave-acesso">${escapar(chaveFormatada(d.chave_acesso))}</span>${d.protocolo ? `<br>Protocolo ${escapar(d.protocolo)}` : ""}${emailAutomatico(d.email)}` });
+
 async function transmitir(id, numero) {
     if (avisoPermissao("transmitir")) { Swal.fire({ icon: "error", title: "Acesso Negado", html: avisoPermissao("transmitir") }); return; }
     const p = await api_requisicao("GET", `/consulta_cte/${id}/previa_emissao`);
     if (!p.ok) { avisarSysnf(p, "Transmitir CT-e"); return; }
-    if (!p.dados.pronto) {
-        Swal.fire({ icon: "warning", title: "Antes de transmitir", html: `Acerte no cadastro do CT-e <b>${escapar(numero)}</b>:${listaHtml(p.dados.pendencias)}` });
-        return;
-    }
+    if (!p.dados.pronto) { avisarPendencias(numero, p.dados.pendencias); return; }
     const ambiente = p.dados.ambiente === "producao" ? "produção" : "homologação (sem valor fiscal)";
     const ok = await Swal.fire({
         icon: "question", title: "Transmitir CT-e", html: `Transmitir o CT-e <b>${escapar(p.dados.serie ? `${p.dados.serie}-` : "")}${escapar(p.dados.numero)}</b> à SEFAZ em <b>${ambiente}</b>?`,
@@ -184,7 +191,7 @@ async function transmitir(id, numero) {
     const r = await api_requisicao("POST", `/consulta_cte/${id}/transmitir`, {});
     atualizarTela(id);
     if (!r.ok) { avisarSysnf(r, "CT-e não autorizado"); return; }
-    Swal.fire({ icon: "success", title: "CT-e autorizado", html: `Chave de acesso:<br><span class="small chave-acesso">${escapar(chaveFormatada(r.dados.chave_acesso))}</span>${r.dados.protocolo ? `<br>Protocolo ${escapar(r.dados.protocolo)}` : ""}${emailAutomatico(r.dados.email)}` });
+    avisarAutorizado(r.dados);
 }
 
 /** Resultado do e-mail automático (null: a empresa não usa ou o CT-e é de homologação). */
@@ -198,6 +205,7 @@ const titulosDaConsulta = (d) => [
 
 const eventos = criarEventos({ avisar: avisarSysnf, atualizar: atualizarTela });
 const documento = criarDocumento({ avisar: avisarSysnf, atualizar: atualizarTela });
+const contingencia = criarContingencia({ avisar: avisarSysnf, atualizar: atualizarTela, autorizado: avisarAutorizado, pendencias: avisarPendencias });
 
 const marcados = () => tabela.column(0).checkboxes.selected().toArray();
 const mostrarMarcados = () => $("#qtd_lote").text(marcados().length ? ` (${marcados().length})` : "");
@@ -330,6 +338,7 @@ $(async function () {
     $(".btn-lote").on("click", function (e) { e.preventDefault(); lote.abrir(this.dataset.operacao); });
     $(document).on("click", ".btn-excluir-cte", function () { excluir(this.dataset.id, this.dataset.numero); });
     $(document).on("click", ".btn-transmitir-cte", function () { transmitir(this.dataset.id, this.dataset.numero); });
+    $(document).on("click", ".btn-contingencia-cte", function () { contingencia.transmitir(this.dataset.id, this.dataset.numero); });
     $(document).on("click", ".btn-cancelar-cte", function () { eventos.cancelar(this.dataset.id); });
     $(document).on("click", ".btn-carta-cte", function () { eventos.carta(this.dataset.id); });
     $(document).on("click", ".btn-email-cte", function () { documento.email(this.dataset.id); });

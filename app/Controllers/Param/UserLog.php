@@ -178,6 +178,12 @@ class UserLog extends BaseController
         // Parâmetros > Parâmetros do sistema (o código do registro é ignorado: a tela é uma só)
         'parametros' => ['nome' => 'Parâmetros do sistema', 'tela' => 'param/parameters#'],
         'empresas' => ['nome' => 'Empresas', 'tela' => 'param/companies/view/'],
+        // O código do registro é a empresa
+        'empresas_grupos' => ['nome' => 'Grupos de produtos por empresa', 'tela' => 'param/company_groups?filial='],
+        // Ações do supervisor (o código do registro é 0 e é ignorado)
+        'empresa_acesso' => ['nome' => 'Usuários logados: acessos limpos', 'tela' => 'param/logged_users#'],
+        'conexoes_banco' => ['nome' => 'Usuários logados: conexões encerradas', 'tela' => 'param/logged_users#'],
+        'tabelas_espelho' => ['nome' => 'Tabelas espelho', 'tela' => 'param/mirror_tables#'],
         'redes_grupos' => ['nome' => 'Redes e grupos', 'tela' => 'general/group_mesh/view/'],
         'cad_ativ' => ['nome' => 'Atividades e profissões', 'tela' => 'general/activities/view/'],
         'regioes' => ['nome' => 'Regiões', 'tela' => 'general/regions/view/'],

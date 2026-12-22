@@ -1288,6 +1288,16 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('novidades/exportar/(:alpha)', 'Novidades::exportar/$1');
         $routes->get('user_log', 'UserLog::index');
         $routes->get('user_log/exportar/(:alpha)', 'UserLog::exportar/$1');
+        // Telas de Configurações > Supervisor do SAX desktop
+        $routes->get('print_events', 'Print_events::index');
+        $routes->get('print_events/exportar/(:alpha)', 'Print_events::exportar/$1');
+        $routes->get('cost_events', 'Cost_events::index');
+        $routes->get('cost_events/exportar/(:alpha)', 'Cost_events::exportar/$1');
+        $routes->get('logged_users', 'Logged_users::index');
+        $routes->get('sales_ranking_settings', 'Sales_ranking_settings::index');
+        $routes->get('company_groups', 'Company_groups::index');
+        $routes->get('company_activation', 'Company_activation::index');
+        $routes->get('mirror_tables', 'Mirror_tables::index');
         // Integrações > ProJuris e Pendências de integração
         $routes->get('integracoes/projuris', 'Integracoes::projuris');
         $routes->get('integracoes/projuris/(:num)', 'Integracoes::projuris/$1');
@@ -1813,6 +1823,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('cbs_darf/exportar/(:alpha)', 'Cbs_darf::exportar/$1');
         $routes->get('cbs_payments', 'Cbs_payments::index');
         $routes->get('cbs_payments/exportar/(:alpha)', 'Cbs_payments::exportar/$1');
+        // Painel da CBS (1064): semáforo por empresa com os motivos e os atalhos para as telas da CBS
+        $routes->get('cbs_panel', 'Cbs_panel::index');
         // Livro fiscal: registros de entrada (069) e de saída (097) e o termo de abertura/encerramento (067)
         $routes->get('fiscal_book/entradas', 'Fiscal_book::entradas');
         $routes->get('fiscal_book/saidas', 'Fiscal_book::saidas');

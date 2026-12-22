@@ -408,6 +408,9 @@ if (!function_exists('permissoes_grupos')) {
                 '01' => ['consultar os pagamentos de CBS', 'Consultar'], '02' => ['buscar os pagamentos na Receita', 'Buscar na Receita'], '03' => ['ligar e desligar o título ou o DARF do pagamento', 'Ligar e desligar título'],
                 '04' => ['exportar os pagamentos de CBS', 'Relatórios'],
             ]],
+            '1064' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Relatórios &gt; 1064 - Painel da CBS', 'objeto' => 'o painel da CBS', 'funcoes' => [
+                '01' => ['consultar o painel da CBS', 'Consultar'],
+            ]],
             // Contábil e Escrita > SPED > Espelho fiscal (a tela única que substitui Sincronizar notas e Auditar notas do desktop)
             '381' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 381 - Sincronizar Notas', 'objeto' => 'o espelho fiscal', 'funcoes' => [
                 '01' => ['sincronizar as notas no espelho fiscal', 'Acessar'],
@@ -1795,8 +1798,8 @@ if (!function_exists('permissoes_grupos')) {
             '065' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Supervisor &gt; 065 - Monitoramento de usuários (LOG)',
                 'funcoes' => [
-                    '01' => ['consultar o log de usuários', 'Acessar'],
-                    '03' => ['emitir relatórios do log de usuários', 'Relatórios'],
+                    '01' => ['consultar o log, os eventos de impressão e os usuários logados', 'Acessar'],
+                    '03' => ['emitir relatórios do log e dos eventos de impressão', 'Relatórios'],
                 ],
             ],
             // Vendas > Utilitários > Agenda; 578.06 (link de agendamento) é do SAX Web (script_agenda_link.sql)
@@ -1983,6 +1986,15 @@ if (!function_exists('permissoes_grupos')) {
             '076' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Supervisor &gt; 076 - Parâmetros do sistema',
                 'funcoes' => ['01' => ['alterar os parâmetros do sistema', 'Acessar']],
+            ],
+            '338' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Supervisor &gt; 338 - Alterações de custos, preços e lucros dos produtos (LOG)',
+                'funcoes' => ['01' => ['consultar os eventos de custos e preços', 'Acessar']],
+            ],
+            // Conferida pelo desktop, mas fora da árvore de permissões: na prática, só o supervisor passa
+            '715' => [
+                'caminho' => '715 - Atualizar tabelas espelho (não aparece na árvore de permissões: peça a um supervisor)',
+                'funcoes' => ['01' => ['atualizar as tabelas espelho', 'Acessar']],
             ],
             '315' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Supervisor &gt; 315 - Cadastro/parâmetros de empresas',
