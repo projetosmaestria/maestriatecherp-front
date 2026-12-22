@@ -594,6 +594,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('billing_report/exportar/(:alpha)/(:alpha)', 'Billing_report::exportar/$1/$2');
         // Vendas > Consulta CTE (TFRM_ConsultaCTE do desktop)
         $routes->get('cte_consultation', 'Cte_consultation::index');
+        $routes->get('cte_consultation/create', 'Cte_consultation::create');
+        $routes->get('cte_consultation/edit/(:num)', 'Cte_consultation::edit/$1');
+        $routes->get('cte_consultation/view/(:num)', 'Cte_consultation::view/$1');
         $routes->get('cte_consultation/xml/(:num)', 'Cte_consultation::xml/$1');
         $routes->get('cte_consultation/dacte/(:num)', 'Cte_consultation::dacte/$1');
         $routes->get('cte_consultation/carta/(:num)', 'Cte_consultation::carta/$1');
@@ -669,6 +672,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('sales_contracts', 'Sales_contracts::index');
         $routes->get('sales_contracts/exportar/(:alpha)', 'Sales_contracts::exportar/$1');
         $routes->get('sales_contracts/pdf/(:num)', 'Sales_contracts::pdf/$1');
+        $routes->get('sales_contracts/carne', 'Sales_contracts::carne');
         $routes->post('sales_contracts/assinatura/(:num)', 'Sales_contracts::assinatura/$1');
         // Orçamentos e pedidos: o mesmo envio (PDF pelo modelo de documento escolhido)
         $routes->post('sales/assinatura/(:num)', 'Sales_contracts::assinatura/$1');
@@ -880,6 +884,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Relatórios gerenciais > Relatório de pagamentos (386)
         $routes->get('payments_report', 'Payments_report::index');
         $routes->get('payments_report/exportar/(:alpha)', 'Payments_report::exportar/$1');
+        // Relatórios gerenciais > Relatório de rateios (recebimentos 102.33, pagamentos 115.21)
+        $routes->get('apportionment_report', 'Apportionment_report::index');
+        $routes->get('apportionment_report/exportar/(:alpha)', 'Apportionment_report::exportar/$1');
         // Relatórios gerenciais > Análise por centro de custo (recebimentos 375.01, pagamentos 386.01)
         $routes->get('cost_center_analysis', 'Cost_center_analysis::index');
         $routes->get('cost_center_analysis/exportar/(:alpha)', 'Cost_center_analysis::exportar/$1');
@@ -1632,6 +1639,13 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('lease_history/view/(:alphanum)', 'Lease_history::view/$1');
         $routes->get('lease_history/exportar/(:alpha)', 'Lease_history::exportar/$1');
         $routes->get('lease_history/relatorio/(:num)', 'Lease_history::relatorio/$1');
+        $routes->get('shopping_leases', 'Shopping_leases::index');
+        $routes->get('shopping_leases/create', 'Shopping_leases::create');
+        $routes->get('shopping_leases/edit/(:alphanum)', 'Shopping_leases::edit/$1');
+        $routes->get('shopping_leases/view/(:alphanum)', 'Shopping_leases::view/$1');
+        $routes->get('shopping_leases/exportar/(:alpha)', 'Shopping_leases::exportar/$1');
+        $routes->get('box_history', 'Box_history::index');
+        $routes->get('box_history/exportar/(:alpha)', 'Box_history::exportar/$1');
         $routes->get('store_billings', 'Store_billings::index');
         $routes->get('store_billings/create', 'Store_billings::create');
         $routes->get('store_billings/edit/(:num)', 'Store_billings::edit/$1');
@@ -1869,6 +1883,11 @@ $routes->group('', ['filter'=>'logged'], function($routes) {
     $routes->post('auth/restrito/backup_banco/iniciar', 'Auth::backupBancoIniciar');
     $routes->get('auth/restrito/backup_banco/situacao', 'Auth::backupBancoSituacao');
     $routes->post('auth/restrito/backup_banco/cancelar', 'Auth::backupBancoCancelar');
+    // Monitor interno da CBS: saúde da integração com a Receita em todas as empresas (botão abaixo do Backup)
+    $routes->get('auth/restrito/monitor_cbs', 'Auth::monitorCbs');
+    $routes->post('auth/restrito/monitor_cbs/entrar', 'Auth::monitorCbsEntrar');
+    $routes->get('auth/restrito/monitor_cbs/carregar', 'Auth::monitorCbsCarregar');
+    $routes->get('auth/restrito/monitor_cbs/exportar/(:segment)', 'Auth::monitorCbsExportar/$1');
     // Troca obrigatória da senha vencida ou em branco (primeiro acesso), antes de entrar
     $routes->post('auth/trocar_senha', 'Auth::trocarSenha');
 });

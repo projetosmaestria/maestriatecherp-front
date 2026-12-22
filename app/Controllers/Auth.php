@@ -186,6 +186,8 @@ class Auth extends BaseController
     public function restritoSair()
     {
         $this->limparRestrito();
+        // Saiu do Acesso restrito: o Monitor da CBS pede o login de novo
+        session()->remove([self::MONITOR_CBS_SESSAO, self::MONITOR_CBS_USUARIO]);
         return redirect()->to(base_url('auth'));
     }
 
@@ -468,6 +470,164 @@ class Auth extends BaseController
         }
         [$status, $corpo] = $this->apiAtualizarBanco('POST', 'atualizar_banco/backup/cancelar', [], self::BACKUP_BANCO_SESSAO);
         return $this->response->setStatusCode($status)->setJSON($corpo);
+    }
+
+    /*
+     * Monitor interno da CBS (botão na escolha da empresa do Acesso restrito, página própria auth/restrito/monitor_cbs): a
+     * saúde da integração com a Apuração Assistida da CBS em todas as empresas atendidas pela API central (/monitor_cbs),
+     * só com dados técnicos (sem valores). Entrar usa o e-mail e a senha do Acesso restrito guardados na escolha da
+     * empresa; a API devolve uma chave (12 horas), guardada na sessão, com que a página carrega e exporta mesmo depois do
+     * tempo da escolha. "Entrar na empresa" é o POST auth/restrito/empresa de sempre (vale enquanto a escolha não vence).
+     * Decisões e contrato: api/docs/fiscal/monitor_cbs.md.
+     */
+    private const MONITOR_CBS_SESSAO = 'monitor_cbs_chave';
+    private const MONITOR_CBS_USUARIO = 'monitor_cbs_usuario';
+
+    /* GET auth/restrito/monitor_cbs: a página do monitor (os dados vêm depois, por monitor_cbs/carregar) */
+    public function monitorCbs()
+    {
+        if (!multi_empresa()) {
+            return redirect()->to(base_url('auth'));
+        }
+        $estado = $this->restritoAtual();
+        $escolhaAtiva = $estado && $estado['etapa'] === 'empresa';
+        if (!$escolhaAtiva && !session()->get(self::MONITOR_CBS_SESSAO)) {
+            // Sem a chave do monitor e sem o login do Acesso restrito: volta ao login restrito com o aviso
+            session()->set(self::RESTRITO_SESSAO, ['etapa' => 'login']);
+            session()->setFlashdata('error', 'Entre pelo Acesso restrito para abrir o Monitor da CBS.');
+            return redirect()->to(base_url('auth'));
+        }
+        return view('auth/monitor_cbs', [
+            'usuario' => $escolhaAtiva ? (string) $estado['usuario'] : (string) session()->get(self::MONITOR_CBS_USUARIO),
+            'tem_chave' => (bool) session()->get(self::MONITOR_CBS_SESSAO),
+            'escolha_ativa' => $escolhaAtiva,
+            'empresas_escolha' => $escolhaAtiva ? array_column($estado['empresas'], 'cnpj') : [],
+        ]);
+    }
+
+    /* POST auth/restrito/monitor_cbs/entrar: confere o Acesso restrito na API e guarda a chave do monitor (12 horas) */
+    public function monitorCbsEntrar()
+    {
+        [$status, $corpo] = $this->monitorCbsChave(true);
+        return $this->response->setStatusCode($status)->setJSON($corpo);
+    }
+
+    /* GET auth/restrito/monitor_cbs/carregar[?atualizar=1]: a situação de todas as empresas (cache de 10 min na API) */
+    public function monitorCbsCarregar()
+    {
+        $query = $this->request->getGet('atualizar') ? ['atualizar' => 1] : [];
+        [$status, $corpo] = $this->monitorCbsChamar('monitor_cbs', $query);
+        $estado = $this->restritoAtual();
+        $corpo['escolha_ativa'] = $estado && $estado['etapa'] === 'empresa';
+        return $this->response->setStatusCode($status)->setJSON($corpo);
+    }
+
+    /* GET auth/restrito/monitor_cbs/exportar/(xlsx|csv)?texto=&situacao=: o arquivo da API, repassado ao navegador */
+    public function monitorCbsExportar(string $formato = '')
+    {
+        if (!in_array($formato, ['xlsx', 'csv'], true)) {
+            return $this->response->setStatusCode(404)->setJSON(['message' => 'Formato de exportação inválido.']);
+        }
+        $query = [];
+        foreach (['texto', 'situacao'] as $campo) {
+            $valor = trim((string) $this->request->getGet($campo));
+            if ($valor !== '') {
+                $query[$campo] = $valor;
+            }
+        }
+        [$status, $corpo, $resposta] = $this->monitorCbsChamar('monitor_cbs/exportar/' . $formato, $query, true);
+        if ($status !== 200 || $resposta === null) {
+            return $this->response->setStatusCode($status)->setJSON($corpo);
+        }
+        $nome = 'monitor_cbs_' . date('Y-m-d_His') . '.' . $formato;
+        if (preg_match('/filename="?([^";]+)"?/i', $resposta->getHeaderLine('Content-Disposition'), $m)) {
+            $nome = basename($m[1]);
+        }
+        $tipo = $resposta->getHeaderLine('Content-Type') ?: ($formato === 'csv' ? 'text/csv; charset=utf-8' : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        return $this->response
+            ->setHeader('Content-Type', $tipo)
+            ->setHeader('Content-Disposition', 'attachment; filename="' . $nome . '"')
+            ->setHeader('Cache-Control', 'no-store')
+            ->setBody((string) $resposta->getBody());
+    }
+
+    /**
+     * Chave do monitor na sessão ou, sem ela (ou com $nova), conferida agora com o e-mail e a senha do Acesso restrito
+     * (POST /monitor_cbs/entrar); devolve [status, corpo] — 200 com a chave guardada, ou o erro para a tela.
+     */
+    private function monitorCbsChave(bool $nova = false): array
+    {
+        if (!$nova && session()->get(self::MONITOR_CBS_SESSAO)) {
+            return [200, ['ok' => true]];
+        }
+        $estado = $this->restritoAtual();
+        if (!$estado || $estado['etapa'] !== 'empresa') {
+            return [401, ['codigo' => 'entrar', 'message' => 'O acesso ao monitor venceu. Entre de novo pelo Acesso restrito para abrir o Monitor da CBS.']];
+        }
+        $senha = $this->decifrarSenha((string) $estado['senha']);
+        if ($senha === null) {
+            return [401, ['codigo' => 'entrar', 'message' => 'Por segurança, entre de novo pelo Acesso restrito com o seu e-mail e senha.']];
+        }
+        [$status, $corpo] = $this->apiMonitorCbs('POST', 'monitor_cbs/entrar', [], ['email' => $estado['usuario'], 'senha' => $senha]);
+        if ($status === 200 && !empty($corpo['chave'])) {
+            session()->set(self::MONITOR_CBS_SESSAO, $corpo['chave']);
+            session()->set(self::MONITOR_CBS_USUARIO, (string) $estado['usuario']);
+            return [200, ['ok' => true]];
+        }
+        unset($corpo['chave']);
+        return [$status === 200 ? 502 : $status, $corpo];
+    }
+
+    /** GET na API com a chave do monitor; a chave vencida é refeita uma vez (enquanto a escolha da empresa vale) */
+    private function monitorCbsChamar(string $rota, array $query, bool $arquivo = false): array
+    {
+        for ($tentativa = 0; $tentativa < 2; $tentativa++) {
+            [$status, $corpo] = $this->monitorCbsChave();
+            if ($status !== 200) {
+                return [$status, $corpo, null];
+            }
+            [$status, $corpo, $resposta] = $this->apiMonitorCbs('GET', $rota, $query, null, $arquivo);
+            if ($status !== 401) {
+                return [$status, $corpo, $resposta];
+            }
+            session()->remove(self::MONITOR_CBS_SESSAO);
+        }
+        $corpo['codigo'] = 'entrar';
+        return [401, $corpo, null];
+    }
+
+    /** Chamada à API central (API_URL) com a chave do monitor; devolve [status, corpo JSON, resposta (só com $arquivo e 200)]. */
+    private function apiMonitorCbs(string $metodo, string $rota, array $query = [], ?array $corpo = null, bool $arquivo = false): array
+    {
+        try {
+            $client = \Config\Services::curlrequest([
+                'baseURI' => rtrim((string) getenv('API_URL'), '/') . '/',
+                // A leitura na hora passa por todas as empresas (4 por vez, até 10 s cada)
+                'timeout' => 300,
+                'connect_timeout' => 5,
+                'verify' => false,
+            ], null, null, false);
+            $opcoes = [
+                'headers' => ['Accept' => $arquivo ? '*/*' : 'application/json', 'x-chave-monitor' => (string) session()->get(self::MONITOR_CBS_SESSAO)],
+                'http_errors' => false,
+            ];
+            if ($query) {
+                $opcoes['query'] = $query;
+            }
+            if ($corpo !== null) {
+                $opcoes['json'] = $corpo;
+            }
+            $resposta = $client->request($metodo, $rota, $opcoes);
+            $status = $resposta->getStatusCode();
+            if ($arquivo && $status === 200) {
+                return [200, [], $resposta];
+            }
+            $dados = json_decode((string) $resposta->getBody(), true);
+            return [$status, is_array($dados) ? $dados : ['message' => 'Resposta inesperada da API.'], null];
+        } catch (\Exception $e) {
+            log_message('error', 'Monitor da CBS: falha ao chamar a API: ' . $e->getMessage());
+            return [503, ['message' => 'Não foi possível conectar à API. Tente novamente em instantes.'], null];
+        }
     }
 
     /** Estado do Acesso restrito; a escolha da empresa vencida volta ao login da Xkey */

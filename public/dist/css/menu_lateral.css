@@ -126,6 +126,12 @@
     border-style: solid; border-color: var(--ml-marcador); background: var(--ml-hover); color: #fff;
 }
 
+/* Título de seção (menu de Vendas): só separa os grupos, não é clicável */
+.main-sidebar.sidebar-dark-primary .nav-sidebar > .nav-header.menu-secao {
+    padding: .9rem 1rem .3rem; background: transparent; color: var(--ml-marcador);
+    font-family: var(--ml-fonte); font-size: 0.75rem; font-weight: 500; line-height: 1.3; white-space: nowrap; overflow: hidden;
+}
+
 /* Submenus */
 .main-sidebar.sidebar-dark-primary .nav-sidebar > .nav-item > .nav-treeview { background: transparent; padding-top: 2px; padding-bottom: 6px; }
 .main-sidebar.sidebar-dark-primary .nav-treeview > .nav-item > .nav-link {
@@ -138,6 +144,10 @@
 .main-sidebar.sidebar-dark-primary .nav-treeview > .nav-item > .nav-link:focus {
     background: var(--ml-hover); color: #fff;
 }
+/* Título em duas linhas alinhado depois do ícone (menu com seções; no recolhido fica só o ícone) */
+body:not(.sidebar-collapse) .main-sidebar .menu-secao ~ .nav-item > .nav-treeview > .nav-item > .nav-link,
+.sidebar-collapse .main-sidebar:hover .menu-secao ~ .nav-item > .nav-treeview > .nav-item > .nav-link { display: flex; align-items: baseline; }
+.main-sidebar .menu-secao ~ .nav-item > .nav-treeview > .nav-item > .nav-link > .nav-icon { flex: none; }
 /* Tela aberta: fundo suave + marcador à esquerda */
 .main-sidebar.sidebar-dark-primary .nav-treeview > .nav-item > .nav-link.active,
 .main-sidebar.sidebar-dark-primary .nav-treeview > .nav-item > .nav-link.active:hover,

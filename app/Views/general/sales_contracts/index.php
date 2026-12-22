@@ -21,6 +21,10 @@
                 <button type="button" class="btn btn-outline-secondary" id="btnReajustar" <?= bloqueio_permissao('017.84') ?> title="Reajustar os contratos marcados na grid">
                     <i class="fas fa-percentage mr-1"></i> Reajustar
                 </button>
+                <?php $semImprimir = has_permission('017.08') || has_permission('019.07') ? '' : bloqueio_permissao('017.08'); ?>
+                <button type="button" class="btn btn-outline-secondary d-none" id="btnCarne" <?= $semImprimir ?: 'disabled' ?> title="Carnê de pagamento dos contratos marcados na grid (até 10)">
+                    <i class="fas fa-money-check mr-1"></i> Carnê
+                </button>
                 <button type="button" class="btn btn-outline-danger" id="btnRemover" disabled <?= bloqueio_permissao('017.07') ?>>
                     <i class="fas fa-trash-alt mr-1"></i> Remover selecionados
                 </button>
@@ -50,6 +54,8 @@
     <?= bloqueio_permissao('017.11', 'data-aviso-finalizar') ?>
     <?= bloqueio_permissao('017.10', 'data-aviso-reprovar') ?>
     <?= bloqueio_permissao('019.25', 'data-aviso-cancelar') ?>
+    <?= bloqueio_permissao('019.06', 'data-aviso-estornar') ?>
+    <?= bloqueio_permissao('019.18', 'data-aviso-separar') ?>
     <?= bloqueio_permissao('017.56', 'data-aviso-status') ?>
     <?= bloqueio_permissao('017.12', 'data-aviso-duplicar') ?>
     <?= bloqueio_permissao('017.84', 'data-aviso-reajustar') ?>
@@ -155,5 +161,7 @@
         </div>
     </div>
 </div>
+
+<?= $this->include('includes/modals/separacao_pedido') ?>
 
 <?= $this->endSection() ?>
