@@ -2902,6 +2902,7 @@
 					['Créditos de CBS/IBS', 'fa-percentage', 'accounting/ibs_cbs_credits', '1052.01', '\App\Controllers\Accounting\Ibs_cbs_credits'],
 					['Débitos de CBS', 'fa-file-invoice-dollar', 'accounting/cbs_debits', '1060.01', '\App\Controllers\Accounting\Cbs_debits'],
 					['Pagamentos de CBS', 'fa-receipt', 'accounting/cbs_payments', '1063.01', '\App\Controllers\Accounting\Cbs_payments'],
+					['Painel da CBS', 'fa-traffic-light', 'accounting/cbs_panel', '1064.01', '\App\Controllers\Accounting\Cbs_panel'],
 					['Posição do estoque inventariado', 'fa-file-alt', 'accounting/inventory_position', '096.05', '\App\Controllers\Accounting\Inventory_position'],
 					['Movimentação de produtos do inventário', 'fa-file-alt', 'accounting/inventory_movement', '096.05', '\App\Controllers\Accounting\Inventory_movement'],
 				]],

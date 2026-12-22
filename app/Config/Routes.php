@@ -1795,6 +1795,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('cbs_darf/exportar/(:alpha)', 'Cbs_darf::exportar/$1');
         $routes->get('cbs_payments', 'Cbs_payments::index');
         $routes->get('cbs_payments/exportar/(:alpha)', 'Cbs_payments::exportar/$1');
+        // Painel da CBS (1064): semáforo por empresa com os motivos e os atalhos para as telas da CBS
+        $routes->get('cbs_panel', 'Cbs_panel::index');
         // Livro fiscal: registros de entrada (069) e de saída (097) e o termo de abertura/encerramento (067)
         $routes->get('fiscal_book/entradas', 'Fiscal_book::entradas');
         $routes->get('fiscal_book/saidas', 'Fiscal_book::saidas');
