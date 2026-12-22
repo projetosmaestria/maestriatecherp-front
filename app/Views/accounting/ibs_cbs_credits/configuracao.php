@@ -69,7 +69,7 @@
                             <ol class="pl-3 mb-2">
                                 <li class="mb-1">Entre em <a href="https://consumo.tributos.gov.br" target="_blank" rel="noopener">consumo.tributos.gov.br</a> com a conta gov.br do responsável pelo CNPJ ou do procurador.</li>
                                 <li class="mb-1">Escolha "Gerar Credencial" e o ambiente: <strong>Produção restrita</strong> para testar (a Receita devolve dados de teste) ou <strong>Produção</strong> para os dados reais da empresa.</li>
-                                <li class="mb-1">Copie o <strong>ClientId</strong> e o <strong>ClientSecret</strong> mostrados pelo portal e cole nos campos acima. O ClientSecret aparece uma vez só: guarde-o antes de fechar a página.</li>
+                                <li class="mb-1">Copie o <strong>ClientId</strong> e o <strong>ClientSecret</strong> mostrados pelo portal e cole nos campos acima. Guarde o ClientSecret em lugar seguro: no SAX ele é gravado cifrado e não volta para a tela.</li>
                                 <li class="mb-1">Aqui, escolha em "Ambiente" o mesmo ambiente da credencial, clique em "Testar credencial" e depois em "Salvar".</li>
                             </ol>
                             <p class="ajuda mb-2">Cada CNPJ (raiz, os 8 primeiros dígitos) tem a sua credencial: as filiais da mesma raiz usam a mesma; outra raiz precisa de outra credencial.</p>
