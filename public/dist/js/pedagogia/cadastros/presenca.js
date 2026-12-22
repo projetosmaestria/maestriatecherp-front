@@ -186,7 +186,7 @@ export const MAIS_ACOES_PRESENCA = (r) => {
             ...(r.situacao !== "JUSTIFICADA" ? [temReposicao ? ["reposicao", "fa-redo", "Alterar a reposição"] : ["reposicao", "fa-redo", "Agendar reposição"]] : []),
         ]]] : []),
         ["Aluno", [
-            ["frequencia", "fa-percentage", "Frequência do contrato"],
+            ["frequencia", "fa-percentage", "Frequência e notas do contrato"],
             ["obs-ver", "fa-comment-dots", "Histórico de observação"],
             ["obs-nova", "fa-comment-medical", "Nova observação"],
             ["aluno", "fa-user", "Cadastro do aluno"],

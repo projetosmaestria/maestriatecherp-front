@@ -1335,6 +1335,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('pautas/relatorio/evasao', 'Pautas::relatorioEvasao');
         $routes->get('pautas/relatorio/pauta/(:num)', 'Pautas::relatorioPauta/$1');
         $routes->get('pautas/guia/(:num)', 'Pautas::guiaReposicao/$1');
+        // Avaliações: relatório "Notas da turma" (App\Controllers\Pedagogia\Avaliacoes)
+        $routes->get('avaliacoes/relatorio/notas/(:num)', 'Avaliacoes::relatorioNotas/$1');
     });
 
     $routes->group('ppcp', ["namespace" => "App\Controllers\Ppcp"], function($routes) {
