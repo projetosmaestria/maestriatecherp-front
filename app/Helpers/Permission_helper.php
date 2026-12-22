@@ -1018,6 +1018,21 @@ if (!function_exists('permissoes_grupos')) {
                 'funcoes' => ['01' => ['acessar o cadastro de índices financeiros', 'Acessar']],
             ],
             // Financeiro > Cadastros > Despesas de viagem (desktop: só .01 Cadastra, .02 Altera, .03 Exclui; a consulta é livre)
+            // Financeiro > Pagamentos > Holerites (TFRM_ConsultaHolerite do desktop) e Importar holerites
+            '138' => [
+                'caminho' => 'Aba Financeiro &gt; Pagamentos &gt; Holerites &gt; 138 - Cadastro',
+                'objeto' => 'holerites',
+                'funcoes' => [
+                    '01' => ['consultar os holerites', 'Acessar'],
+                    '02' => ['cadastrar e importar holerites', 'Novo'],
+                    '03' => ['alterar holerites', 'Alterar'],
+                    '04' => ['excluir holerites', 'Excluir'],
+                    '05' => ['emitir os relatórios de holerites', 'Relatórios'],
+                    '06' => ['imprimir ou visualizar holerites', 'Imprimir/visualizar holerite'],
+                    '07' => ['gerar o pagamento de holerites', 'Gerar o pagamento'],
+                    '08' => ['estornar o pagamento de holerites', 'Estornar pagamento'],
+                ],
+            ],
             // Holerites > Vencimentos/descontos; na web também vale para o cadastro de sistemas de folha (o desktop não confere permissão nele)
             '139' => [
                 'caminho' => 'Aba Financeiro &gt; Pagamentos &gt; Holerites &gt; 139 - Vencimentos/descontos',

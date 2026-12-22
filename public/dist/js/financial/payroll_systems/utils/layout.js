@@ -1,5 +1,5 @@
 /*
- * Layout da importação da planilha de holerites do SAX desktop (PlanilhaVencDesc.pas), escolhido pela descrição
+ * Layout da importação de holerites (no desktop, PlanilhaVencDesc.pas), escolhido pela descrição
  * do sistema em maiúsculas: o UpperCase do Delphi só troca a-z, então "Domínio" (com acento) não é reconhecido.
  * A API usa a mesma regra (services/financeiro/sistema_folha.js) e devolve o campo "layout".
  */

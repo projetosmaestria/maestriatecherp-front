@@ -1022,6 +1022,7 @@
 				"\App\Controllers\Financial\Cash_flow",
 				"\App\Controllers\Financial\Account_transfers",
 				"\App\Controllers\Financial\Plan_transfer",
+				"\App\Controllers\Financial\Payslips_import",
 				"\App\Controllers\Financial\Account_entries",
 				"\App\Controllers\Financial\Conciliations",
 				"\App\Controllers\Financial\Card_reconciliation",
@@ -1150,6 +1151,12 @@
 						<a <?= bloqueio_permissao('138.01') ?> href="<?= base_url('financial/payslips') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payslips") ? 'active' : '' ?>">
 							<i class="fas fa-money-check nav-icon"></i>
 							<p>Holerites</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= bloqueio_permissao('138.02') ?> href="<?= base_url('financial/payslips_import') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Payslips_import") ? 'active' : '' ?>">
+							<i class="fas fa-file-import nav-icon"></i>
+							<p>Importar holerites</p>
 						</a>
 					</li>
 					<li class="nav-item">

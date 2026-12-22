@@ -993,6 +993,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Financeiro > Pagamentos > Holerites
         $routes->get('payslips', 'Payslips::index');
         $routes->get('payslips/exportar/(:alpha)', 'Payslips::exportar/$1');
+        $routes->get('payslips_import', 'Payslips_import::index');
+        $routes->post('payslips_import/exportar/(:alpha)', 'Payslips_import::exportar/$1');
 
         // Financeiro > Pagamentos > Solicitação de viagem
         $routes->get('travel_requests', 'Travel_requests::index');

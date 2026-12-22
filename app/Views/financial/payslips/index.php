@@ -23,6 +23,9 @@
                         <a class="dropdown-item btn-exportar" href="#" data-formato="pdf" data-itens="1"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF com os vencimentos/descontos</a>
                     </div>
                 </div>
+                <a class="btn btn-outline-secondary" href="<?= base_url('financial/payslips_import') ?>" <?= has_permission('138.02') ? '' : bloqueio_permissao('138.02') ?>>
+                    <i class="fas fa-file-import mr-1"></i> Importar da folha
+                </a>
                 <button type="button" id="btnPagamentoLote" class="btn btn-outline-primary" <?= has_permission('138.07') ? '' : bloqueio_permissao('138.07') ?>>
                     <i class="fas fa-layer-group mr-1"></i> Pagamento em lote
                 </button>
