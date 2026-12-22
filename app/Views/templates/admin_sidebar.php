@@ -2275,7 +2275,7 @@
 					['Lista de locações', 'fa-list', 'realty/shopping_leases', '706.01', '\App\Controllers\Realty\Shopping_leases'],
 				]],
 				['Faturamento', 'fa-file-invoice-dollar', [
-					['Extras', 'fa-plus-circle'],
+					['Extras', 'fa-plus-circle', 'realty/shopping_extras', '179.01', '\App\Controllers\Realty\Shopping_extras'],
 					['Ordens de faturamento', 'fa-file-invoice'],
 					['Ordens de chamada de capital', 'fa-hand-holding-usd'],
 				]],
