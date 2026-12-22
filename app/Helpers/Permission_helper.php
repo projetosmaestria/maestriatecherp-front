@@ -1308,7 +1308,10 @@ if (!function_exists('permissoes_grupos')) {
             ],
             '032' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; 032 - Entradas',
-                'funcoes' => ['01' => ['lançar notas de entrada e incluir ou remover as fotos delas', 'Acessar']],
+                'funcoes' => [
+                    '01' => ['lançar notas de entrada e incluir ou remover as fotos delas', 'Acessar'],
+                    '02' => ['alterar a data de emissão da nota de entrada', 'Alterar Data de Emissão'],
+                ],
             ],
             // Cadastro de CT-e pela Consulta CT-e (o desktop não confere permissão; visualizar é a 033.01)
             '1065' => [

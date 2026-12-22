@@ -12,7 +12,7 @@ const moeda = (v) => (Number(v) || 0).toLocaleString("pt-BR", { minimumFractionD
 const escapar = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 /** Corpo do POST /fiscal/impostos a partir dos dados da tela. Devolve null quando ainda falta algo para calcular. */
-function montarEntrada({ filial, fornecedor, transacao, presenca, frete, outras, itens }) {
+function montarEntrada({ filial, fornecedor, transacao, presenca, frete, outras, itens, emissao }) {
   if (!filial || !fornecedor || !transacao || !itens || !itens.length) return null;
   const entrada = {
     empresa_id: Number(filial),
@@ -29,6 +29,7 @@ function montarEntrada({ filial, fornecedor, transacao, presenca, frete, outras,
     })),
   };
   if (presenca !== undefined && presenca !== null && presenca !== "") entrada.presenca = Number(presenca);
+  if (emissao) entrada.data_emissao = emissao;
   if (FRETE_NFE[frete] !== undefined) entrada.frete = FRETE_NFE[frete];
   return entrada;
 }

@@ -46,6 +46,7 @@ function recalcularImpostos() {
     const entrada = montarEntrada({
       filial: $("#filial_id").val(), fornecedor: $("#fornecedor_id").val(), transacao: $("#transacao").val(),
       presenca: $("#indicador_presenca").val(), frete: $("#frete").val(), outras: valorOutrasDespesas(), itens: itensParaApi(),
+      emissao: $("#data_emissao").val(),
     });
     const numero = ++pedidoImpostos;
     if (!entrada) {
@@ -893,6 +894,7 @@ function GetTransacao() {
                      data-atividade='${JSON.stringify(dataAttributes.atividade_id)}'
                      data-tipos_prod='${dataAttributes.tipos_prod}'
                      data-gera_financeiro='${dataAttributes.gera_financeiro}'
+                     data-pergunta_custo='${item.tipo === "C" && ["A", "E", "I", "P"].includes(item.custo) && item.perguntar_atualizar_custo_medio === "S" ? "S" : "N"}'
                      data-transf_impostos='${item.transf_impostos === "S" ? "S" : "N"}'>
                      ${item.nome}</option>`;
           });
@@ -953,6 +955,11 @@ function aplicarNumeroSerie() {
   const serie = numeracaoSeries.get(String($("#serie").val() || ""));
   const $campo = $("#campo_numero_nf");
   const $n = $("#numero_nf");
+  // Chave da NF-e: só na nota do fornecedor (série de terceiros); na série própria ela sai na transmissão
+  const deTerceiros = !!serie && String(serie.origem || "").trim().toUpperCase() === "T";
+  $("#campo_chave_nfe").toggleClass("d-none", !deTerceiros);
+  if (!deTerceiros) $("#chave_nfe").val("");
+  $("#chave_nfe_p").text("");
   if (!serie) {
     $campo.addClass("d-none");
     $n.val("");
@@ -976,6 +983,24 @@ $(document).off("change.numero_nf", "#serie").on("change.numero_nf", "#serie", a
 $(document).off("input.numero_nf", "#numero_nf").on("input.numero_nf", "#numero_nf", function () {
   const limpo = this.value.replace(/\D/g, "");
   if (limpo !== this.value) this.value = limpo;
+});
+
+/** Chave de acesso com 44 dígitos e o dígito verificador certo (módulo 11); a API confere de novo. */
+function chaveValida(chave) {
+  if (!/^\d{44}$/.test(chave)) return false;
+  let soma = 0;
+  for (let i = 42, peso = 2; i >= 0; i--, peso = peso === 9 ? 2 : peso + 1) soma += Number(chave[i]) * peso;
+  const resto = soma % 11;
+  return (resto < 2 ? 0 : 11 - resto) === Number(chave[43]);
+}
+
+$(document).off("input.chave_nfe", "#chave_nfe").on("input.chave_nfe", "#chave_nfe", function () {
+  const chave = this.value.replace(/\D/g, "").slice(0, 44);
+  if (chave !== this.value) this.value = chave;
+  const completa = chave.length === 44;
+  $("#chave_nfe_p").text(completa && !chaveValida(chave) ? "Chave inválida: confira os números." : "");
+  // O número da nota está na chave (posições 26 a 34)
+  if (completa && chaveValida(chave) && !$("#numero_nf").prop("readonly")) $("#numero_nf").val(Number(chave.slice(25, 34)));
 });
 
 async function carregarSeries(transacaoId) {
@@ -1336,7 +1361,8 @@ function resetFormFornecedor() {
 
 $("#novoFornecedor_btn").off("click").on("click", SalvarFornecedor);
 
-function SalvarEntryNote() {
+async function SalvarEntryNote() {
+  if ($("#salvar_nota").prop("disabled")) return;
   if (!$("#filial_id").val()) {
     toastr.error("Selecione uma empresa");
     return;
@@ -1413,6 +1439,31 @@ function SalvarEntryNote() {
     return;
   }
 
+  if (!$("#data_emissao").val()) {
+    toastr.error("Informe a data de emissão");
+    $("#data_emissao").trigger("focus");
+    return;
+  }
+
+  const chaveNfe = $("#chave_nfe").val();
+  if (chaveNfe && !chaveValida(chaveNfe)) {
+    toastr.error("Chave da NF-e inválida: confira os 44 dígitos");
+    $("#chave_nfe").trigger("focus");
+    return;
+  }
+
+  // Transação com "Perguntar se atualiza o custo médio": a resposta vai com a nota
+  let atualizarCusto;
+  if ($("#transacao option:selected").data("pergunta_custo") === "S") {
+    const r = await Swal.fire({
+      icon: "question", title: "Atualizar o custo médio?",
+      text: "O custo médio dos produtos desta nota, e dos produtos que os usam na composição, será recalculado.",
+      showDenyButton: true, showCancelButton: true, confirmButtonText: "Atualizar", denyButtonText: "Não atualizar", cancelButtonText: "Voltar",
+    });
+    if (!r.isConfirmed && !r.isDenied) return;
+    atualizarCusto = r.isConfirmed ? "S" : "N";
+  }
+
   // Aplica o prefixo aos CFOPs dos produtos antes de salvar (garantia)
   aplicarPrefixoCFOPaProdutos();
 
@@ -1482,6 +1533,9 @@ function SalvarEntryNote() {
     cli_for: "F",
     codigo_cli_for: $("#fornecedor_id").val(),
     dt_saida_entrada: hojeFormatado,
+    data_emissao: $("#data_emissao").val(),
+    chave_nfe: chaveNfe || undefined,
+    atualizar_custo_medio: atualizarCusto,
     depart: $("#centro_custo_id").val() || null,
     centro_custo: $("#plano_financeiro_id").val(),
     setor_id: $("#setor_id").val(),
@@ -1535,7 +1589,9 @@ function SalvarEntryNote() {
     .then((resultado) => {
       // 403 com o caminho da permissão (032.01); 422 com a lista do que corrigir. Os dados continuam na tela.
       if (!resultado.ok || !resultado.dados || !resultado.dados.codigo) {
-        if (resultado.status === 409 && numeracao && numeracao.numero_editavel) {
+        if (resultado.status === 409 && resultado.dados && resultado.dados.campo === "chave_nfe") {
+          Swal.fire({ icon: "warning", title: "Nota já lançada", text: resultado.dados.message }).then(() => $("#chave_nfe").trigger("focus").trigger("select"));
+        } else if (resultado.status === 409 && numeracao && numeracao.numero_editavel) {
           const d = resultado.dados || {};
           const lista = Array.isArray(d.erros) && d.erros.length ? `<ul class="text-left mb-0">${d.erros.map((e) => `<li>${escaparHtml(e)}</li>`).join("")}</ul>` : escaparHtml(d.message || resultado.mensagem || "");
           Swal.fire({ icon: "warning", title: "Número já usado", html: lista || "Este número já existe na série." })
@@ -1574,7 +1630,7 @@ function SalvarEntryNote() {
 $("#salvar_nota").off("click").on("click", SalvarEntryNote);
 
 // Dados que mudam o cálculo dos impostos
-$(document).on("change", "#filial_id, #transacao, #indicador_presenca, #frete", recalcularImpostos);
+$(document).on("change", "#filial_id, #transacao, #indicador_presenca, #frete, #data_emissao", recalcularImpostos);
 
 $("#transmitirButton").off("click").on("click", function () {
   Transmitir($("#nota_id").val());

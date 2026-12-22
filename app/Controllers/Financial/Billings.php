@@ -128,6 +128,7 @@ class Billings extends BaseController
         $this->context['scripts'] = $this->scripts;
         $this->context['estados'] = get_uf();
         $this->context['baseURI'] = api_url_empresa(true);
+        $this->context['bloqueio_emissao'] = bloqueio_permissao('032.02');
 
         if (session()->get('mobile')) {
             return view('financial/billings/m_entry_note', $this->context);

@@ -121,6 +121,20 @@
                                     <small class="form-text text-muted" id="ajuda_numero_nf"></small>
                                 </div>
                             </div>
+                            <!-- Emissão e chave da nota do fornecedor -->
+                            <div class="col-sm-2">
+                                <div class="form-group">
+                                    <label for="data_emissao">Data de emissão <span class="text-danger font-weight-bold">*</span></label>
+                                    <input type="date" class="form-control" id="data_emissao" value="<?= date('Y-m-d') ?>" max="<?= date('Y-m-d') ?>" <?= $bloqueio_emissao ? 'readonly ' . $bloqueio_emissao : '' ?>>
+                                </div>
+                            </div>
+                            <div class="col-sm-4 d-none" id="campo_chave_nfe">
+                                <div class="form-group">
+                                    <label for="chave_nfe">Chave da NF-e</label>
+                                    <input type="text" class="form-control" id="chave_nfe" inputmode="numeric" maxlength="60" autocomplete="off" placeholder="44 dígitos da nota do fornecedor">
+                                    <small id="chave_nfe_p" class="text-danger"></small>
+                                </div>
+                            </div>
                         </div>
 
                         <!-- Segunda linha de campos -->

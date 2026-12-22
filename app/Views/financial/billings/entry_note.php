@@ -176,6 +176,21 @@ $campoBusca = function (string $nome, string $rotulo, $codigo = '', $texto = '',
                                         <div class="ajuda" id="ajuda_numero_nf"></div>
                                     </div>
                                 </div>
+                                <div class="col-12 col-md-4 col-xl-3">
+                                    <div class="form-group">
+                                        <label for="data_emissao" class="obrigatorio">Data de emissão</label>
+                                        <input type="date" class="form-control" id="data_emissao" value="<?= date('Y-m-d') ?>" max="<?= date('Y-m-d') ?>" <?= $bloqueio_emissao ? 'readonly ' . $bloqueio_emissao : '' ?>>
+                                        <div class="ajuda">A data da nota do fornecedor.</div>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-8 col-xl-6 d-none" id="campo_chave_nfe">
+                                    <div class="form-group">
+                                        <label for="chave_nfe">Chave da NF-e</label>
+                                        <input type="text" class="form-control" id="chave_nfe" inputmode="numeric" maxlength="60" autocomplete="off" placeholder="44 dígitos da nota do fornecedor">
+                                        <div class="ajuda">Preenche o número da nota e impede lançar a mesma nota duas vezes.</div>
+                                        <small id="chave_nfe_p" class="text-danger campo-alerta"></small>
+                                    </div>
+                                </div>
 
                                 <div class="col-12 col-md-8 col-xl-6">
                                     <?php $campoBusca('fornecedor', 'Fornecedor', '', '', [
