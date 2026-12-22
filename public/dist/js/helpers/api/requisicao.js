@@ -3,10 +3,11 @@ import { showSpinner, hideSpinner } from "../form.js";
 /*
  * Requisição à API que devolve o status e a mensagem da própria API, para a tela exibir o motivo
  * (403 com o caminho da permissão, 409 com os vínculos que impedem a exclusão, 422 com os campos a corrigir).
+ * Com { silencioso: true } não mostra o "carregando" da tela toda (ações em sequência com progresso próprio).
  * Os helpers post/put/delete devolvem só "HTTP error: <status>" e continuam valendo para as telas antigas.
  */
-async function api_requisicao(metodo, endpoint, corpo = null) {
-    showSpinner();
+async function api_requisicao(metodo, endpoint, corpo = null, { silencioso = false } = {}) {
+    if (!silencioso) showSpinner();
     try {
         const resposta = await fetch(api_url + endpoint, {
             method: metodo,
@@ -20,7 +21,7 @@ async function api_requisicao(metodo, endpoint, corpo = null) {
         console.error(erro);
         return { ok: false, status: 0, dados: null, mensagem: "" };
     } finally {
-        hideSpinner();
+        if (!silencioso) hideSpinner();
     }
 }
 
