@@ -36,6 +36,12 @@
                 <button type="button" class="btn btn-outline-primary" <?= $pode_alterar_lote ? 'id="btnAlterarSelecionados"' : bloqueio_permissao('153.01') ?> title="Alteração dinâmica: trocar tipo, plano, centro de custo, vendedor, projeto ou vencimento dos marcados ou de todos os filtrados">
                     <i class="fas fa-random mr-1"></i> Alterar
                 </button>
+                <div class="btn-group">
+                    <button type="button" id="btnSituacoes" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false" disabled title="Cartório, protesto, caução e perdido dos títulos selecionados">
+                        <i class="fas fa-gavel mr-1"></i> Situação
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-right" id="menuSituacoes"></div>
+                </div>
                 <button type="button" class="btn btn-outline-danger" <?= $pode_excluir ? 'id="btnAbrirRemover" disabled' : bloqueio_permissao('102.04') ?>>
                     <i class="fas fa-trash-alt mr-1"></i> Remover selecionados
                 </button>
@@ -62,7 +68,7 @@
      <?= bloqueio_permissao('102.03', 'data-aviso-alterar') ?>
      <?php // Mais ações (linha e prévia): sem a permissão o item aparece e o clique mostra o aviso
      foreach (['baixa' => '120.08', 'agrupamento' => '102.07', 'cobranca' => '102.06', 'faturamento' => '102.19', 'duplicar' => '102.02',
-         'baixar' => '102.08', 'estornar-baixa' => '102.09', 'historico-cliente' => '001.01', 'agrupar' => '135.01', 'cancelar-agrupamento' => '102.12', 'cancelar-desconto' => '102.10', 'estornar-cancelamento-desconto' => '102.10'] as $acao => $codigo) echo bloqueio_permissao($codigo, 'data-aviso-' . $acao) . ' '; ?>
+         'baixar' => '102.08', 'estornar-baixa' => '102.09', 'historico-cliente' => '001.01', 'agrupar' => '135.01', 'cancelar-agrupamento' => '102.12', 'cancelar-desconto' => '102.10', 'estornar-cancelamento-desconto' => '102.10', 'cartorio' => '102.16', 'caucao' => '102.18', 'perdido' => '102.11', 'anexos' => '102.26'] as $acao => $codigo) echo bloqueio_permissao($codigo, 'data-aviso-' . $acao) . ' '; ?>
      <?= bloqueio_permissao('102.38', 'data-aviso-projuris-alterar') ?>
      <?php // Boleto no banco (cobrança registrada pelo Maestria ERP): itens do "Mais ações" do título
      foreach (['registrar-banco' => '113.03', 'historico-banco' => '113.01', 'segunda-via-banco' => '113.01', 'prorrogar-banco' => '113.04', 'baixar-banco' => '102.34'] as $acao => $codigo) echo bloqueio_permissao($codigo, 'data-aviso-' . $acao) . ' '; ?>

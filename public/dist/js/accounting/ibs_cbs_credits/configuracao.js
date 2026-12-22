@@ -5,7 +5,8 @@ import { iniciarHistorico } from "../../helpers/historico.js";
 /*
  * Créditos de CBS/IBS > Credencial da Receita (1052.06), por raiz de CNPJ. O ClientSecret nunca volta para a tela.
  * Testar credencial (só pede o token à Receita), confirmação da Produção e Validar integração (só supervisor, só
- * produção restrita): contrato em api/docs/fiscal/credencial_cbs.md.
+ * produção restrita; na Produção, "somente leitura" e só pelo Acesso restrito, sem DARF): contrato em
+ * api/docs/fiscal/credencial_cbs.md.
  */
 
 let atual = null;
@@ -13,6 +14,13 @@ let alterado = false;
 const formatarBase = (b) => b.replace(/^(\d{2})(\d{3})(\d{3})$/, "$1.$2.$3");
 const rota = (sufixo = "") => `/credito_ibscbs/configuracoes/${atual.base}${sufixo}`;
 const SUPERVISOR = () => $("#tela_configuracao").data("supervisor") === "S";
+const RESTRITO = () => $("#tela_configuracao").data("restrito") === "S";
+const SO_RESTRITO = "Na Produção, a validação é só de leitura (a chave de acesso e as quatro buscas, sem DARF) e só o Acesso restrito (equipe da MaestriaTech) roda. "
+    + "Para validar aqui, peça ao suporte da MaestriaTech ou use a Produção restrita.";
+// Aviso do "só supervisor" que veio da página (data-sem-permissao do botão), para voltar quando sair da Produção
+let avisoSupervisor = null;
+/** Na Produção, a validação é a de somente leitura (só Acesso restrito). */
+const modoLeitura = () => atual && atual.ambiente === "PRODUCAO";
 const ATUALIZAR_A_CADA = 15000;
 
 const TESTE = {
@@ -59,18 +67,27 @@ function desenharTeste(t, validade, digitada = false) {
 
 function desenharValidacao() {
     const v = atual.validacao;
+    const leitura = modoLeitura();
+    // Na Produção, quem não é do Acesso restrito vê o botão e o clique explica (como o "só supervisor")
+    const semAcesso = leitura && !RESTRITO() ? SO_RESTRITO : avisoSupervisor;
     const motivo = !atual.possui_credencial ? "Grave a credencial antes de validar a integração."
-        : atual.ambiente !== "PRODUCAO_RESTRITA" ? "A validação roda só na produção restrita. Troque o ambiente para Produção restrita e salve para validar."
-            : v && v.situacao === "EM_ANDAMENTO" ? "Há uma validação em andamento. Abra os detalhes para acompanhar." : "";
-    $("#btnValidar").prop("disabled", !!motivo).attr("title", motivo || "Pede à Receita cada tipo de consulta e grava o relatório");
-    $("#motivo_validacao").toggleClass("d-none", !motivo).text(motivo);
+        : v && v.situacao === "EM_ANDAMENTO" ? "Há uma validação em andamento. Abra os detalhes para acompanhar." : "";
+    const $b = $("#btnValidar");
+    if (semAcesso) $b.attr("data-sem-permissao", semAcesso); else $b.removeAttr("data-sem-permissao");
+    $b.html(`<i class="fas fa-clipboard-check mr-1"></i> ${leitura && RESTRITO() ? "Validar integração (somente leitura)" : "Validar integração"}`);
+    $b.prop("disabled", !!motivo).attr("title", motivo || (leitura ? "Pede à Receita (Produção) a chave de acesso e as quatro buscas, sem DARF" : "Pede à Receita cada tipo de consulta e grava o relatório"));
+    const explicacao = motivo || (leitura ? (RESTRITO()
+        ? "Na Produção, a validação é só de leitura: a chave de acesso e as quatro buscas, sem DARF. Exige uma validação concluída na produção restrita deste CNPJ."
+        : SO_RESTRITO) : "");
+    $("#motivo_validacao").toggleClass("d-none", !explicacao).text(explicacao);
     $("#btnVerValidacao").toggleClass("d-none", !v);
     $("#btnBaixarRelatorio").toggleClass("d-none", !v || v.situacao === "EM_ANDAMENTO");
     if (!v) { $("#ultima_validacao").html('<span class="text-muted">Nenhuma validação feita nesta empresa.</span>'); return; }
     const cfg = VALIDACAO[v.situacao] || ["badge-light border", v.situacao];
     const quando = v.situacao === "EM_ANDAMENTO" ? (v.iniciada_em ? `desde ${dataBr(v.iniciada_em)}` : "iniciada agora")
         : `em ${dataBr(v.concluida_em || v.iniciada_em)}`;
-    $("#ultima_validacao").html(`<span class="text-muted">Última validação:</span> ${selo(cfg)} <span class="text-muted">${escapar(quando)}</span>`);
+    const modo = v.modo === "PRODUCAO_LEITURA" ? ' <span class="badge badge-light border">Produção (somente leitura)</span>' : "";
+    $("#ultima_validacao").html(`<span class="text-muted">Última validação:</span> ${selo(cfg)}${modo} <span class="text-muted">${escapar(quando)}</span>`);
 }
 
 function preencher(b) {
@@ -158,12 +175,16 @@ let temporizador = null;
 
 function desenharPassos($m, v) {
     const cfg = VALIDACAO[v.situacao] || ["badge-light border", v.situacao];
-    const topo = `<div class="d-flex flex-wrap align-items-center mb-2" style="gap:.4rem">${selo(cfg)}
+    const modo = v.modo === "PRODUCAO_LEITURA" ? '<span class="badge badge-light border">Produção (somente leitura)</span>' : "";
+    const topo = `<div class="d-flex flex-wrap align-items-center mb-2" style="gap:.4rem">${selo(cfg)}${modo}
         <span class="small text-muted">Iniciada em ${escapar(dataBr(v.iniciada_em))}${v.iniciada_por ? ` por ${escapar(v.iniciada_por)}` : ""}${v.concluida_em ? ` · concluída em ${escapar(dataBr(v.concluida_em))}` : ""}</span></div>
         ${v.situacao === "EM_ANDAMENTO" ? '<p class="ajuda mt-0">A janela atualiza sozinha a cada 15 segundos enquanto a validação está em andamento.</p>' : ""}`;
     const passos = (v.passos || []).map((p) => {
         const [icone, classe, rotulo] = PASSO[p.situacao] || ["fa-circle text-muted", "badge-light border", p.situacao];
-        const detalhes = [segundos(p.segundos), p.http ? `HTTP ${escapar(p.http)}` : "", tamanho(p.tamanho)].filter(Boolean).join(" · ");
+        // Estimativa: média das validações anteriores (ou o tempo informado pela Receita), enquanto o passo não terminou
+        const estimativa = ["PENDENTE", "EM_ANDAMENTO"].includes(p.situacao) && p.estimado_segundos
+            ? `estimativa ${segundos(p.estimado_segundos)}${p.estimado_origem === "HISTORICO" ? " (média das validações anteriores)" : " (informada pela Receita)"}` : "";
+        const detalhes = [segundos(p.segundos), estimativa, p.http ? `HTTP ${escapar(p.http)}` : "", tamanho(p.tamanho)].filter(Boolean).join(" · ");
         return cartao(
             `<strong><i class="fas ${icone} mr-2" aria-hidden="true"></i>${escapar(p.rotulo || p.passo)}</strong><span class="badge ${classe}">${escapar(rotulo)}</span>`,
             `${detalhes ? `<div class="small text-muted">${detalhes}</div>` : ""}${p.mensagem ? `<div class="small text-break">${escapar(p.mensagem)}</div>` : ""}`,
@@ -190,7 +211,7 @@ async function abrirValidacao() {
         if (!v || !v.id) { $m.find(".modal-body").html('<p class="text-muted mb-0">Nenhuma validação feita nesta empresa.</p>'); return; }
         desenharPassos($m, v);
         $m.find("#btnBaixarRelatorioJanela").off("click").on("click", () => baixarRelatorio(v.id));
-        atual.validacao = { id: v.id, situacao: v.situacao, iniciada_em: v.iniciada_em, concluida_em: v.concluida_em };
+        atual.validacao = { id: v.id, situacao: v.situacao, modo: v.modo, iniciada_em: v.iniciada_em, concluida_em: v.concluida_em };
         desenharValidacao();
         if (v.situacao === "EM_ANDAMENTO") temporizador = setTimeout(atualizar, ATUALIZAR_A_CADA);
     };
@@ -198,14 +219,18 @@ async function abrirValidacao() {
 }
 
 async function validar() {
-    if (!SUPERVISOR()) return; // o clique já mostra o "Acesso Negado" (data-sem-permissao)
-    const ok = await confirmar("Validar a integração?",
-        "O Maestria ERP pede à Receita créditos, débitos, pagamentos, recolhimentos e um DARF de cada tipo, usando parte da cota do dia. Leva alguns minutos e você pode acompanhar pela janela.",
+    if ($("#btnValidar").is("[data-sem-permissao]")) return; // o clique já mostra o "Acesso Negado"
+    if (!SUPERVISOR()) return;
+    const leitura = modoLeitura();
+    const ok = await confirmar(leitura ? "Validar a integração na Produção (somente leitura)?" : "Validar a integração?",
+        leitura
+            ? "O Maestria ERP pede à Receita, na Produção, a chave de acesso e as buscas de créditos, débitos, pagamentos e recolhimentos, usando parte da cota do dia. Nenhum DARF é pedido. O que vier fica gravado como numa busca normal."
+            : "O Maestria ERP pede à Receita créditos, débitos, pagamentos, recolhimentos e um DARF de cada tipo, usando parte da cota do dia. Leva alguns minutos e você pode acompanhar pela janela.",
         "Validar");
     if (!ok) return;
-    const r = await api_requisicao("POST", rota("/validacao"));
+    const r = await api_requisicao("POST", rota("/validacao"), leitura ? { modo: "PRODUCAO_LEITURA" } : undefined);
     if (!r.ok) { avisarErroApi(r, "Não foi possível iniciar a validação"); return; }
-    atual.validacao = { id: r.dados.id, situacao: "EM_ANDAMENTO", iniciada_em: null, concluida_em: null };
+    atual.validacao = { id: r.dados.id, situacao: "EM_ANDAMENTO", modo: r.dados.modo, iniciada_em: null, concluida_em: null };
     desenharValidacao();
     abrirValidacao();
 }
@@ -233,6 +258,7 @@ $(async function () {
     const r = await api_requisicao("GET", "/credito_ibscbs/configuracoes");
     const avisar = (texto) => $("#aviso_servidor").removeClass("d-none").text(texto);
     if (!r.ok) { avisarErroApi(r, "Não foi possível carregar a configuração"); return; }
+    avisoSupervisor = $("#btnValidar").attr("data-sem-permissao") || null;
     const bases = r.dados.bases;
     if (!bases.length) { avisar("Nenhuma empresa com CNPJ liberada para você."); return; }
     const pedida = String($("#tela_configuracao").data("base") || "").padStart(8, "0");

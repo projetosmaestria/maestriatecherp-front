@@ -132,6 +132,8 @@ function desenhar(d) {
             <button type="button" class="btn btn-outline-danger btn-cancelar-cte" data-id="${d.id}"><i class="fas fa-ban mr-1"></i>Cancelar CT-e</button>` : ""}
             <a href="${base()}/general/cte_consultation/view/${d.id}" class="btn btn-light border"><i class="fas fa-eye mr-1"></i>Abrir cadastro</a>
             ${["N", "R"].includes(d.situacao) && !cancelado ? `<a ${linkPermitido(`${base()}/general/cte_consultation/edit/${d.id}`, "alterar")} class="btn btn-light border"><i class="fas fa-pen mr-1"></i>Editar</a>` : ""}
+            ${d.situacao === "A" && !cancelado && ["0", "3"].includes(String(d.tipo)) ? `<a ${linkPermitido(`${base()}/general/cte_consultation/create?tipo=1&origem=${d.id}`, "incluir")} class="btn btn-light border"><i class="fas fa-plus-circle mr-1"></i>Complementar</a>
+            <a ${linkPermitido(`${base()}/general/cte_consultation/create?tipo=3&origem=${d.id}`, "incluir")} class="btn btn-light border"><i class="fas fa-exchange-alt mr-1"></i>Substituir</a>` : ""}
             ${!d.bloqueios_exclusao.length ? `<button type="button" class="btn btn-outline-danger btn-excluir-cte" data-id="${d.id}" data-numero="${escapar(d.numero)}"><i class="fas fa-trash-alt mr-1"></i>Excluir</button>` : ""}`,
     };
 }

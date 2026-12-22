@@ -54,7 +54,7 @@ const digitos = (t) => String(t || "").replace(/\D/g, "");
 const SITUACOES = { pago: ["Pago", "success"], vencido: ["Vencido", "danger"], aberto: ["A vencer", "warning"], agrupado: ["Agrupado", "secondary"], perdido: ["Perdido", "dark"] };
 
 export function desenharResumo(t) {
-    lembrar({ codigo: t.codigo, documento: t.documento, valor_pago: t.valor_pago, aprovado: t.aprovado, nota: t.nota, cad_nf: t.nota ? t.nota.codigo : null, alcada: t.alcada });
+    lembrar({ perdido: t.perdido, aceite: t.aceite, situacao: t.situacao, codigo: t.codigo, documento: t.documento, valor_pago: t.valor_pago, aprovado: t.aprovado, nota: t.nota, cad_nf: t.nota ? t.nota.codigo : null, alcada: t.alcada });
     const f = t.fornecedor || {};
     // Nome em destaque conforme o parâmetro do sistema EXIBIR_NOME_CLI_FOR (R = razão social, F = fantasia)
     const [principal, outro] = t.nome_exibido === "F" ? [f.nome_fantasia, f.razao_social] : [f.razao_social, f.nome_fantasia];
@@ -98,6 +98,8 @@ export function desenharResumo(t) {
             <h3>Aprovação e origem</h3>
             ${linhasAprovacao(t)}
             ${linhasBanco(t.banco)}
+            ${linha("Aceite", t.aceite ? "sim" : "")}
+            ${linha("Perdido", t.perdido ? `desde ${dataBr(t.perdido)}` : "")}
             ${t.nota ? linha("Faturamento", `<a href="${base()}/financial/billings/view/${t.nota.codigo}">NF ${escapar(t.nota.numero)} · ${dataBr(t.nota.data)}</a>`) : ""}
             ${t.agrupamento.origem ? linha("Agrupamento", "gerado a partir de outros títulos") : ""}
             ${t.agrupamento.destino ? linha("Agrupamento", "agrupado/desmembrado em outros títulos") : ""}
@@ -108,7 +110,7 @@ export function desenharResumo(t) {
         abrir: `${base()}/financial/payments/view/${encodeURIComponent(t.codigo)}`,
         rotuloAbrir: "Abrir título",
         editar: linkPermitido(`${base()}/financial/payments/edit/${encodeURIComponent(t.codigo)}`, "alterar"),
-        menu: itensMenu({ codigo: t.codigo, aprovado: t.aprovado, valor_pago: t.valor_pago, documento: t.documento, cad_nf: t.nota ? t.nota.codigo : null, alcada: t.alcada }),
+        menu: itensMenu({ perdido: t.perdido, aceite: t.aceite, situacao: t.situacao, data_pagamento: t.data_pagamento, codigo: t.codigo, aprovado: t.aprovado, valor_pago: t.valor_pago, documento: t.documento, cad_nf: t.nota ? t.nota.codigo : null, alcada: t.alcada }),
     });
     return { titulo, subtitulo, corpo, rodape };
 }
