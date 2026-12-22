@@ -102,13 +102,13 @@ $secao = fn(string $id, string $nome, string $resumo) =>
                 <div class="card-header d-flex flex-wrap align-items-center justify-content-between" style="gap:.5rem">
                     <h2 class="card-title mb-0">Documentos transportados</h2>
                     <?php if (!$ver): ?>
-                        <div class="d-flex flex-wrap ml-auto" style="gap:.5rem" id="acoes_documentos">
+                        <div class="ml-auto" id="acoes_documentos"><div class="d-flex flex-wrap" style="gap:.5rem">
                             <button type="button" class="btn btn-outline-primary btn-sm d-none" id="btn_doc_cte"><i class="fas fa-truck mr-1"></i> XML do CT-e anterior</button>
                             <button type="button" class="btn btn-outline-primary btn-sm" id="btn_doc_nota"><i class="fas fa-file-invoice mr-1"></i> Nota do SAX</button>
                             <button type="button" class="btn btn-outline-primary btn-sm" id="btn_doc_xml"><i class="fas fa-file-code mr-1"></i> XML da NF-e</button>
                             <button type="button" class="btn btn-outline-secondary btn-sm" id="btn_doc_outro" data-toggle="collapse" data-target="#grupo_doc_outro" aria-expanded="false" aria-controls="grupo_doc_outro"><i class="fas fa-keyboard mr-1"></i> Digitar</button>
                             <input type="file" id="arquivo_xml" accept=".xml,text/xml,application/xml" multiple class="d-none" aria-label="Arquivos XML da NF-e ou do CT-e anterior">
-                        </div>
+                        </div></div>
                     <?php endif ?>
                 </div>
                 <?php if (!$ver): ?>

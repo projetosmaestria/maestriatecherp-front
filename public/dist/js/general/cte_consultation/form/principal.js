@@ -85,7 +85,7 @@ function ajustarTipo() {
     $("#grupo_observacao_substituicao").toggleClass("d-none", tipo !== SUBSTITUICAO);
     $("#card_documentos, #card_carga, .so-transporte").toggleClass("d-none", complemento());
     $("#ajuda_tipo").text(AJUDA_TIPO[tipo] || AJUDA_SERVICO[servico] || "");
-    $("#ajuda_documentos").text(comAnterior()
+    $("#ajuda_documentos").text(substituto ? "São os documentos do CT-e substituído: a SEFAZ não aceita outros." : comAnterior()
         ? "Comece pelo XML do CT-e anterior: as partes, o percurso, a carga e as notas são preenchidos com os dados dele, e o tomador é a transportadora que o emitiu."
         : "Comece pela nota do SAX ou pelo XML da NF-e: as partes, o percurso e a carga são preenchidos com os dados dela. Pode incluir várias.");
     documentos.servicoMudou(comAnterior(), servico === "3");
