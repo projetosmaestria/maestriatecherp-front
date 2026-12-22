@@ -11,7 +11,10 @@
  *   nenhum valor em R$ (decisão 5 de api/docs/fiscal/monitor_cbs.md).
  * - "Entrar na empresa": o POST auth/restrito/empresa da escolha da empresa (vale enquanto a escolha não vence, 10 min
  *   depois do login restrito; depois disso a página leva ao login restrito).
- * - Exportar: XLSX/CSV da API, com os mesmos filtros (texto e a lista de situações visíveis).
+ * - Exportar: XLSX/CSV da API, com os mesmos filtros (texto, a lista de situações visíveis e contratada=N no
+ *   "Sem contrato").
+ * - Contrato (fase 3): cada raiz traz contratada "S"/"N"; a empresa com alguma raiz sem contrato ganha o selo
+ *   "Sem contrato" e o "Mostrar" tem a opção "Sem contrato". Documentos por mês de cada raiz: ver DOCUMENTOS_MES.
  */
 
 const tela = document.getElementById("mcbTela");
@@ -41,6 +44,22 @@ const MOSTRAR = {
     "": ["ACAO_XKEY", "ERRO", "ACAO_CLIENTE", "OK", "NAO_MONITORADA"],
     ACAO: ["ACAO_XKEY", "ERRO", "ACAO_CLIENTE"],
     TODAS: Object.keys(SITUACOES),
+    SEM_CONTRATO: Object.keys(SITUACOES), // todas as situações, só as empresas com alguma raiz sem contrato
+};
+/*
+ * Documentos por mês de cada raiz (fase 3): campo da raiz com a lista por mês e as colunas mostradas.
+ * PONTO DE AJUSTE: troque `campo`, `mes` e as `chave` das colunas pelos nomes que a API devolver
+ * (ex.: r.documentos_mes = [{ mes: "2026-11", creditos: 10, debitos: 4, pagamentos: 1 }]).
+ * Sem o campo na resposta, a tabela não aparece.
+ */
+const DOCUMENTOS_MES = {
+    campo: "documentos_mes",
+    mes: "mes",
+    colunas: [
+        { chave: "creditos", rotulo: "Créditos" },
+        { chave: "debitos", rotulo: "Débitos" },
+        { chave: "pagamentos", rotulo: "Pagamentos" },
+    ],
 };
 const CREDENCIAIS = {
     SEM: ["Sem credencial", "neutro"], ACEITA: ["Aceita", "ok"], RECUSADA: ["Recusada", "erro"],
@@ -80,6 +99,9 @@ const dataHora = (v) => {
     return Number.isNaN(d.getTime()) ? s : d.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
 };
 const simNao = (v) => (v === null || v === undefined || v === "" ? "—" : (v === true || v === "S" || v === 1 ? "Sim" : "Não"));
+const contratada = (v) => (v === "S" || v === true ? true : (v === "N" || v === false ? false : null));
+const semContrato = (e) => (e.raizes || []).some((r) => contratada(r.contratada) === false);
+const mesAno = (v) => { const m = /^(\d{4})-(\d{2})/.exec(String(v || "")); return m ? `${m[2]}/${m[1]}` : String(v || ""); };
 const selo = (texto, tipo) => `<span class="mcb-selo mcb-selo-${tipo}">${esc(texto)}</span>`;
 const vazio = (v) => (v === null || v === undefined || v === "" ? "—" : esc(v));
 
@@ -214,6 +236,7 @@ function filtradas() {
     const digitos = soDigitos(filtros.texto);
     return lista.filter((e) => {
         if (!visiveis.includes(e.situacao)) return false;
+        if (!filtros.situacao && filtros.mostrar === "SEM_CONTRATO" && !semContrato(e)) return false;
         if (!t) return true;
         return semAcento(e.nome).includes(t) || semAcento(e.prefixo).includes(t) || (digitos !== "" && soDigitos(e.cnpj).includes(digitos));
     });
@@ -226,6 +249,7 @@ function desenharLista() {
     if (filtros.situacao) partes.push(`situação: ${esc(SITUACOES[filtros.situacao].rotulo)}`);
     else if (filtros.mostrar === "") partes.push("sem as que não usam");
     else if (filtros.mostrar === "ACAO") partes.push("só as que pedem ação");
+    else if (filtros.mostrar === "SEM_CONTRATO") partes.push("só as sem contrato");
     if (filtros.texto.trim()) partes.push(`busca: “${esc(filtros.texto.trim())}”`);
     $("mcbContagem").innerHTML = partes.join(" · ");
 
@@ -251,7 +275,7 @@ function cartaoEmpresa(e) {
                 <strong>${esc(e.nome || "(sem nome)")}</strong>
                 <span class="grid-subtitulo grid-numero">CNPJ ${esc(cnpjFormatado(e.cnpj))}${e.prefixo ? ` · ${esc(e.prefixo)}` : ""}${e.servidor_proprio ? " · servidor próprio" : ""}</span>
             </div>
-            <span class="mcb-selo mcb-selo-sit-${sit.classe}">${esc(e.situacao_rotulo || sit.rotulo)}</span>
+            <span class="mcb-selos-topo">${semContrato(e) ? selo("Sem contrato", "aviso") : ""}<span class="mcb-selo mcb-selo-sit-${sit.classe}">${esc(e.situacao_rotulo || sit.rotulo)}</span></span>
         </div>
         ${motivos}
         <div class="mcb-empresa-acoes">
@@ -315,6 +339,7 @@ function raiz(r) {
     return `<div class="mcb-raiz">
         <h3>Raiz ${esc(r.base || "—")}</h3>
         <dl class="mcb-dados">
+            <div><dt>Contratada</dt><dd>${contratada(r.contratada) === null ? "—" : (contratada(r.contratada) ? selo("Sim", "ok") : selo("Não", "aviso"))}</dd></div>
             <div><dt>Credencial</dt><dd>${selo(credTexto, credTipo)}</dd></div>
             <div><dt>Testada em</dt><dd>${vazio(dataHora(r.testada_em))}</dd></div>
             <div><dt>Validade</dt><dd>${vazio(data(r.validade))}</dd></div>
@@ -327,7 +352,22 @@ function raiz(r) {
             <thead><tr><th>API</th><th>Última busca</th><th>Dias sem busca</th><th>Última falha</th><th>Cota hoje</th></tr></thead>
             <tbody>${apis}</tbody>
         </table>` : ""}
+        ${documentosMes(r)}
     </div>`;
+}
+
+function documentosMes(r) {
+    const meses = r[DOCUMENTOS_MES.campo];
+    if (!Array.isArray(meses) || !meses.length) return "";
+    const cols = DOCUMENTOS_MES.colunas;
+    return `<table class="table grid-padrao mcb-tabela mcb-documentos">
+            <caption class="mcb-pequeno">Documentos por mês</caption>
+            <thead><tr><th>Mês</th>${cols.map((c) => `<th class="text-right">${esc(c.rotulo)}</th>`).join("")}</tr></thead>
+            <tbody>${meses.map((m) => `<tr>
+                <td data-rotulo="Mês"><strong>${esc(mesAno(m[DOCUMENTOS_MES.mes]))}</strong></td>
+                ${cols.map((c) => `<td data-rotulo="${esc(c.rotulo)}" class="text-right grid-numero">${m[c.chave] === null || m[c.chave] === undefined ? "—" : Number(m[c.chave]).toLocaleString("pt-BR")}</td>`).join("")}
+            </tr>`).join("")}</tbody>
+        </table>`;
 }
 
 function desenharFormatos() {
@@ -438,7 +478,8 @@ document.querySelectorAll(".mcb-exportar").forEach((link) => link.addEventListen
     const formato = link.dataset.formato;
     const params = new URLSearchParams();
     if (filtros.texto.trim()) params.set("texto", filtros.texto.trim());
-    if (filtros.situacao || filtros.mostrar !== "TODAS") params.set("situacao", situacoesVisiveis().join(","));
+    if (filtros.situacao || (filtros.mostrar !== "TODAS" && filtros.mostrar !== "SEM_CONTRATO")) params.set("situacao", situacoesVisiveis().join(","));
+    if (!filtros.situacao && filtros.mostrar === "SEM_CONTRATO") params.set("contratada", "N");
     const botao = $("mcbExportar");
     botao.disabled = true;
     try {
