@@ -1573,11 +1573,15 @@ if (!function_exists('permissoes_grupos')) {
                     '14' => ['vender abaixo do preço mínimo (ou liberar o desconto como supervisor)', 'Preço abaixo do mínimo'],
                     '36' => ['usar outra tabela de preços no item do orçamento', 'Alterar Tabela de Preços'],
                     '61' => ['alterar o valor unitário do produto no orçamento', 'Alterar Valor Unitário do Produto'],
+                    '65' => ['trocar a unidade de medida do produto no orçamento', 'Alterar Unidade de Medida do Produto'],
                     // Frete do orçamento por tipo de veículo (card "Previsão de viagem")
                     '80' => ['lançar a previsão de viagem do orçamento', 'Previsão de Viagem'],
                     // Travas comerciais do orçamento (validade)
                     '66' => ['alterar a validade do orçamento', 'Alterar Data de Vencimento'],
                     '67' => ['finalizar orçamentos vencidos', 'Converter Orçamento Vencido Para Pedido'],
+                    '71' => ['lançar orçamentos para clientes com orçamento vencido', 'Lançar novos orçamentos p/clientes com prazo expirado'],
+                    '38' => ['finalizar orçamentos com a margem abaixo do mínimo', 'Finalizar com Margem Bruta abaixo do mínimo'],
+                    '32' => ['alterar o endereço de entrega do orçamento', 'Alterar Endereço de Entrega'],
                     '11' => ['aprovar orçamentos e ordens de serviço (transformar em pedido)', 'Finalizar'],
                     '21' => ['liberar a venda para cliente bloqueado (crédito, atraso ou bloqueio manual)', 'Liberar venda'],
                     '53' => ['alterar o status de orçamentos, ordens de serviço e pedidos', 'Alterar status do orçamento'],
@@ -1633,6 +1637,7 @@ if (!function_exists('permissoes_grupos')) {
                     '03' => ['consultar pedidos de venda', 'Consultar Pedidos (orig. de Orçamentos)'],
                     '04' => ['consultar pedidos originados de ordens de serviço', 'Consultar Pedidos (orig. de Ordens de Serviços)'],
                     '05' => ['alterar pedidos de venda', 'Alterar'],
+                    '29' => ['alterar o endereço de entrega do pedido', 'Alterar Endereço de Entrega do Pedido'],
                     '06' => ['estornar pedidos de venda', 'Estornar'],
                     '07' => ['emitir relatórios de pedidos de venda', 'Relatórios'],
                     '08' => ['imprimir ou enviar por e-mail pedidos de venda', 'Visualizar'],
