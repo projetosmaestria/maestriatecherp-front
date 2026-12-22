@@ -46,7 +46,7 @@ function htmlDarf(d) {
         x.tipo === "CONTRIBUINTE" && x.periodo ? linha("Apuração", escapar(x.periodo)) : "",
         x.vencimento ? linha("Vencimento", dataBr(x.vencimento)) : "",
         linha("Total do DARF", moeda(x.total)),
-        x.numero ? linha("Número", `<span class="grid-numero">${escapar(numeroDarf(x.numero))}</span>`) : "",
+        x.numero && String(x.numero) !== String(d.numero_darf) ? linha("Número do DARF", `<span class="grid-numero">${escapar(numeroDarf(x.numero))}</span>`) : "",
         x.substituido ? '<div class="alert alert-warning small mb-1 mt-1"><i class="fas fa-ban mr-1"></i>Foi pago um DARF que já tinha sido substituído.</div>' : "",
         `<button type="button" class="btn btn-sm btn-outline-secondary mt-1" data-pd-darf="${escapar(x.id)}"><i class="fas fa-file-invoice-dollar mr-1"></i>Abrir o DARF</button>`,
         htmlLigacao(d),
