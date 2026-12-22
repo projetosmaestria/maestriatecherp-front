@@ -76,7 +76,7 @@ export function menuContrato(r) {
             ["historico-status", "fa-history", "Histórico de status"],
             ["titulos", "fa-file-invoice-dollar", "Títulos do contrato"],
             ["historico-cliente", "fa-user-clock", "Histórico do cliente"],
-            ["frequencia", "fa-user-check", "Frequência nas aulas (Pedagógico)"],
+            ["frequencia", "fa-user-check", "Frequência e notas (Pedagógico)"],
         ]],
     ];
     // Permissões dos itens do grupo (data-aviso-<chave>): as chaves dos itens que têm aviso próprio

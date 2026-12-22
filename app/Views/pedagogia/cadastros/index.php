@@ -19,13 +19,15 @@ $avisos = [
     'disciplinas' => ['cursos' => '1055.01', 'duplicar' => '1057.02'],
     'salas' => ['duplicar' => '1058.02'],
     'turmas' => ['recalcular' => '434.06', 'justificar' => '434.06', 'pre-pauta' => '434.10', 'alunos' => '434.07',
-        'professor-sala' => '434.09', 'copia' => '434.08', 'pauta-turma' => '1059.03', 'pautas' => '1059.01'],
+        'professor-sala' => '434.09', 'copia' => '434.08', 'pauta-turma' => '1059.03', 'pautas' => '1059.01',
+        'notas-turma' => '1061.05', 'avaliacoes' => '1061.01'],
     'pautas' => ['lancar' => '1059.02', 'excluir-chamada' => '180.01', 'finalizar' => '1059.04', 'pauta-turma' => '1059.03',
         'evasao' => '1059.03', 'turma' => '434.01'],
     'reposicoes' => ['alterar' => '1059.06', 'presenca' => '1059.06', 'excluir' => '1059.06', 'guia' => '1059.03',
         'obs-ver' => '001.10', 'aluno' => '001.01', 'pauta' => '1059.01', 'historico' => '065.01'],
     'presencas' => ['contato' => '1059.05', 'justificar' => '1059.05', 'retirar-justificativa' => '1059.05', 'reposicao' => '1059.06',
         'mensagem' => '1032.03', 'obs-ver' => '001.10', 'obs-nova' => '001.19', 'aluno' => '001.01', 'pauta' => '1059.01', 'historico' => '065.01'],
+    'avaliacoes' => ['turma' => '434.01', 'pautas' => '1059.01', 'outras' => '1061.01', 'notas-turma' => '1061.05', 'nova' => '1061.02'],
 ][$c['chave']] ?? [];
 ?>
 
@@ -159,6 +161,7 @@ $avisos = [
     <?= $this->section('delete_content') ?>
     <div class="row col-sm-12">
         <p class="mb-2">Remover definitivamente o(s) registro(s) selecionado(s)?</p>
+        <p class="mb-2 font-weight-bold d-none" id="remover_detalhe"></p>
         <p class="text-muted small mb-0"><?= esc($c['remover']) ?> Se algum selecionado estiver em uso, nenhum é removido.</p>
     </div>
     <?= $this->endSection() ?>

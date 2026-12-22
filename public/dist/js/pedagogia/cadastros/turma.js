@@ -4,6 +4,7 @@ import { horasMinutos } from "../../helpers/buscas/disciplina.js";
 import { avisoPermissao } from "../../helpers/permissao.js";
 import { janela, consultar, falhou, tabela, abrirTelaFiltrada } from "../../helpers/acoes_registro.js";
 import { pautaDaTurma } from "./pauta.js";
+import { notasDaTurma } from "./avaliacao.js";
 
 /*
  * Turmas (434 do desktop, u_cadastroturma): formulário (app/Views/pedagogia/cadastros/campos/turmas.php), prévia da
@@ -633,8 +634,8 @@ function copia(r) {
 
 export const MAIS_ACOES_TURMA = () => [
     ["Consultar", [["ver-aulas", "fa-calendar-alt", "Aulas da turma (pré-pauta)"], ["ver-alunos", "fa-user-graduate", "Alunos da turma"],
-        ["pautas", "fa-clipboard-list", "Pautas de chamada da turma"]]],
-    ["Relatórios", [["pauta-turma", "fa-table", "Pauta da turma (para imprimir)"]]],
+        ["pautas", "fa-clipboard-list", "Pautas de chamada da turma"], ["avaliacoes", "fa-star-half-alt", "Avaliações da turma"]]],
+    ["Relatórios", [["pauta-turma", "fa-table", "Pauta da turma (para imprimir)"], ["notas-turma", "fa-file-pdf", "Notas da turma (PDF)"]]],
     ["Pré-pauta", [
         ["recalcular", "fa-sync-alt", "Recalcular pré-pauta"],
         ["justificar", "fa-calendar-times", "Justificar aula (dia sem aula)"],
@@ -656,6 +657,13 @@ export function acaoTurma(acao, r) {
     else if (acao === "professor-sala") trocarProfessorSala(r);
     else if (acao === "copia") copia(r);
     else if (acao === "pauta-turma") pautaDaTurma({ turma: r.codigo, nomeTurma: r.descricao });
+    else if (acao === "notas-turma") notasDaTurma(r.codigo);
+    else if (acao === "avaliacoes") {
+        abrirTelaFiltrada({
+            chave: "pedagogia_avaliacoes", rota: "pedagogia/cadastros/avaliacoes", condicao: null,
+            filtros: { texto: "", pendentes: "", empresa: "", curso: "", turma: String(r.codigo), disciplina: "", tipo: "", data_de: "", data_ate: "" },
+        });
+    }
     else if (acao === "pautas") {
         abrirTelaFiltrada({
             chave: "pedagogia_pautas", rota: "pedagogia/cadastros/pautas", condicao: null,

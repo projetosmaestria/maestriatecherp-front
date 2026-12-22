@@ -2350,7 +2350,7 @@
 					['Turmas', 'fa-users', 'pedagogia/cadastros/turmas', '434.01', 'turmas'],
 					['Pautas de chamada', 'fa-clipboard-list', 'pedagogia/cadastros/pautas', '1059.01', 'pautas'],
 					['Transferências', 'fa-exchange-alt'],
-					['Avaliações', 'fa-star-half-alt'],
+					['Avaliações', 'fa-star-half-alt', 'pedagogia/cadastros/avaliacoes', '1061.01', 'avaliacoes'],
 					['Aluno x presença', 'fa-user-check', 'pedagogia/cadastros/presencas', '1059.01', 'presencas'],
 				]],
 				['Atividade extra classe', 'fa-running', [

@@ -258,6 +258,12 @@ $(async function () {
         if (r && def.acao) def.acao($(this).data("acao-cadastro"), r, { recarregar: recarregarGrid });
     });
 
+    // Detalhe da remoção na confirmação (Avaliações: quantas notas saem junto)
+    $("#modalDelete").on("show.bs.modal", () => {
+        const texto = def.textoRemocao ? def.textoRemocao(tabela.column(0).checkboxes.selected().toArray().map((id) => registros.get(String(id))).filter(Boolean)) : "";
+        $("#remover_detalhe").text(texto).toggleClass("d-none", !texto);
+    });
+
     // Remoção dos selecionados: tudo ou nada (a API responde 409 com os que estão em uso)
     $("#btnRemover").on("click", async () => {
         const ids = tabela.column(0).checkboxes.selected().toArray();

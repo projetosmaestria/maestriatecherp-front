@@ -623,6 +623,17 @@ if (!function_exists('permissoes_grupos')) {
                     '10' => ['incluir pré-pauta manual na turma', 'Adicionar pré-pauta'],
                 ],
             ],
+            // Pedagogia > Turmas > Avaliações (1061 do SAX Web)
+            '1061' => [
+                'caminho' => 'Aba Pedagógico &gt; Turmas &gt; 1061 - Avaliações', 'objeto' => 'avaliações',
+                'funcoes' => [
+                    '01' => ['consultar as avaliações e as notas dos alunos', 'Consultar'],
+                    '02' => ['lançar avaliações e as notas dos alunos', 'Lançar avaliação'],
+                    '03' => ['alterar as avaliações e as notas dos alunos', 'Alterar notas'],
+                    '04' => ['excluir avaliações', 'Excluir'],
+                    '05' => ['emitir os relatórios de avaliações e notas', 'Relatórios'],
+                ],
+            ],
             '182' => ['caminho' => 'Aba Pedagógico &gt; Status &gt; 182 - Alterar Status da Turma', 'funcoes' => ['01' => ['trocar o status da turma', 'Permitir']]],
             // Pedagogia > Pautas de chamada (1059 do SAX Web; 180, 181 e 183 do desktop)
             '1059' => [

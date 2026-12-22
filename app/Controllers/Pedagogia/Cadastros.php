@@ -7,7 +7,7 @@ use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
- * Pedagogia > Cursos, Disciplinas, Salas de Aula, Turmas e Pautas de chamada: cursos, pacotes, sub-pacotes, disciplinas, salas,
+ * Pedagogia > Cursos, Disciplinas, Salas de Aula, Turmas, Pautas de chamada e Avaliações: cursos, pacotes, sub-pacotes, disciplinas, salas,
  * turmas e a listagem das aulas (pautas; a chamada de cada aula fica em App\Controllers\Pedagogia\Pautas)
  * (menus Cursos, Disciplinas, Salas de Aula e Turmas do SAX desktop, u_menupedagogico). Uma tela de
  * listagem e um formulário (create/edit/view) comuns, configurados por CADASTROS; os campos de cada formulário ficam
@@ -186,6 +186,30 @@ class Cadastros extends BaseController
                 'status' => ['Status atual', ['' => 'Todos'], 'status'],
             ],
             'pdf_titulo' => 'Faltas para contato', 'pdf_corpo' => 'pedagogia/presencas/pdf_contato',
+        ],
+        // Avaliações (1061 do SAX Web; desktop u_consultaavaliacao, u_cadastroavaliacao): uma linha por avaliação de
+        // uma disciplina da turma, com as notas dos alunos no formulário (cadastros/avaliacao.js). "Notas da turma"
+        // (PDF) fica em App\Controllers\Pedagogia\Avaliacoes
+        'avaliacoes' => [
+            'titulo' => 'Avaliações', 'singular' => 'avaliação', 'novo' => 'Lançar avaliação', 'artigo' => 'a', 'sem_ativo' => true,
+            'datas' => ['Avaliações de', false],
+            'subtitulo' => 'Provas, trabalhos e outras avaliações das disciplinas de cada turma, com as notas dos alunos e a média',
+            'api' => 'avaliacao', 'tela' => 'pedagogia_avaliacoes', 'tabela' => 'avaliacoes', 'item' => '1061', 'relatorios' => '05',
+            'busca' => 'Turma, curso, disciplina, tipo ou número da avaliação', 'ordem' => 'data_desc', 'ajuda' => 'saxweb-avaliacoes',
+            'filtros' => [
+                'pendentes' => ['Notas', ['' => 'Todas', 'S' => 'Com aluno sem nota', 'N' => 'Completas']],
+                'empresa' => ['Empresa', ['' => 'Todas'], 'empresas'],
+                'curso' => ['Curso', ['' => 'Todos'], 'cursos'],
+                'turma' => ['Turma', ['' => 'Todas'], 'turmas'],
+                'disciplina' => ['Disciplina', ['' => 'Todas'], 'disciplinas'],
+                'tipo' => ['Tipo', ['' => 'Todos'], 'tipos'],
+            ],
+            'remover' => 'As notas lançadas na avaliação são removidas junto (ficam registradas no histórico de alterações).',
+            'pdf_titulo' => 'Avaliações',
+            'pdf' => [['Data', 'data', '9%', 'data'], ['Avaliação', 'nome_tipo', '13%'], ['Turma', 'nome_turma', '22%'], ['Disciplina', 'nome_disciplina', '16%'],
+                ['Peso', 'peso', '6%', 'nota'], ['Notas', 'qtd_notas', '9%', 'notas'], ['Média', 'media_turma', '8%', 'nota'],
+                ['Menor', 'menor_nota', '8%', 'nota'], ['Maior', 'maior_nota', '9%', 'nota']],
+            'pdf_orientacao' => 'landscape',
         ],
     ];
 
@@ -468,6 +492,10 @@ class Cadastros extends BaseController
                             return self::horas($valor);
                         case 'num':
                             return is_numeric($valor) ? number_format((float) $valor, 0, ',', '.') : $valor;
+                        case 'nota':
+                            return self::nota($valor);
+                        case 'notas':
+                            return (int) $valor . ' de ' . (int) ($r->qtd_alunos ?? 0);
                         default:
                             return trim((string) $valor);
                     }
@@ -513,6 +541,15 @@ class Cadastros extends BaseController
             'contato_efetuado' => fn($col) => [['Contato efetuado', fn($r) => ($r->situacao ?? '') === 'PRESENTE' ? '' : (($r->contato ?? '') === 'S' ? 'Sim' : 'Não'), false]],
             'responsavel' => fn($col) => [['Responsável financeiro', fn($r) => (string) ($r->nome_responsavel ?? ''), false],
                 ['Telefone do responsável', fn($r) => (string) ($r->telefone_responsavel ?? ''), false]],
+            // Avaliações
+            'avaliacao_titulo' => fn($col) => [[$col->rotulo, fn($r) => trim((string) ($r->{$col->dado} ?? '')), false], ['Disciplina', fn($r) => (string) ($r->nome_disciplina ?? ''), false]],
+            'avaliacao_turma' => fn($col) => [['Turma', fn($r) => (string) ($r->nome_turma ?? ''), false], ['Curso', fn($r) => (string) ($r->nome_curso ?? ''), false]],
+            'avaliacao_peso' => fn($col) => [[$col->rotulo, fn($r) => self::numero($r->{$col->dado} ?? null), false]],
+            'avaliacao_notas' => fn($col) => [['Notas lançadas', fn($r) => (int) ($r->qtd_notas ?? 0), false], ['Alunos', fn($r) => (int) ($r->qtd_alunos ?? 0), false],
+                ['Alunos sem nota', fn($r) => (int) ($r->pendentes ?? 0), false]],
+            'avaliacao_media' => fn($col) => [['Média da turma', fn($r) => self::numero($r->media_turma ?? null), false], ['Menor nota', fn($r) => self::numero($r->menor_nota ?? null), false],
+                ['Maior nota', fn($r) => self::numero($r->maior_nota ?? null), false]],
+            'avaliacao_soma' => fn($col) => [[$col->rotulo, fn($r) => self::numero($r->{$col->dado} ?? null), false]],
         ]);
         if (!$linhas) {
             return $this->response->setStatusCode(502)->setBody('Não foi possível carregar as colunas da listagem agora. Volte e tente novamente.');
@@ -533,6 +570,18 @@ class Cadastros extends BaseController
     private static function dataBr($valor): string
     {
         return $valor ? implode('/', array_reverse(explode('-', substr((string) $valor, 0, 10)))) : '';
+    }
+
+    // Nota, peso e média: uma casa decimal com vírgula no PDF (traço sem valor)
+    private static function nota($valor): string
+    {
+        return $valor === null || $valor === '' ? '—' : number_format((float) $valor, 1, ',', '.');
+    }
+
+    // Planilha: número (com as casas que tiver) ou vazio
+    private static function numero($valor)
+    {
+        return $valor === null || $valor === '' ? '' : round((float) $valor, 2);
     }
 
     // Minutos -> 'HH:MM' (carga horária do curso: soma da duração das aulas das disciplinas)

@@ -1,7 +1,7 @@
 /*
  * Pedagogia > Cursos, Disciplinas, Salas de Aula, Turmas e Pautas (App\Controllers\Pedagogia\Cadastros): o que muda de um
  * cadastro para outro na listagem (index.js) e no formulário (form.js). API: controllers/pedagogia/cadastros (/curso,
- * /pacote, /pacote_sub, /disciplina, /sala, /turma, /pauta, /reposicao, /presenca).
+ * /pacote, /pacote_sub, /disciplina, /sala, /turma, /pauta, /reposicao, /presenca, /avaliacao).
  *
  *   api        recurso da API
  *   tela       chave dos filtros salvos e das colunas da grid (TELAS da API)
@@ -17,6 +17,7 @@
  *   acao(acao, r, { recarregar }) o que cada item do menu faz
  *   rotaVer/rotaEditar(codigo), colunaAcoes(r, menu), rodapePrevia(d, menu), aoIniciar({ lerFiltros, tabela })  telas sem
  *              formulário de cadastro (Pautas: a aula abre na tela da chamada)
+ *   textoRemocao(registros)  linha a mais na confirmação de remover os selecionados (Avaliações: as notas que saem junto)
  */
 import { abrirTelaFiltrada, condicaoEm, janela, falhou, consultar, tabela, dataBr } from "../../helpers/acoes_registro.js";
 import { horasMinutos } from "../../helpers/buscas/disciplina.js";
@@ -27,6 +28,7 @@ import { extrasTurma, carregarResumoTurma, desenharResumoTurma, MAIS_ACOES_TURMA
 import { DESENHOS_REPOSICAO, colunaAcoesReposicao, carregarResumoReposicao, desenharResumoReposicao, rodapePreviaReposicao, MAIS_ACOES_REPOSICAO, acaoReposicao, alterarReposicao, iniciarReposicoes } from "./reposicao.js";
 import { DESENHOS_PRESENCA, colunaAcoesPresenca, carregarResumoPresenca, desenharResumoPresenca, rodapePreviaPresenca, MAIS_ACOES_PRESENCA, acaoPresenca, iniciarPresencas } from "./presenca.js";
 import { DESENHOS_PAUTA, colunaAcoesPauta, carregarResumoPauta, desenharResumoPauta, rodapePreviaPauta, MAIS_ACOES_PAUTA, acaoPauta, iniciarRelatoriosPauta, rotaChamada } from "./pauta.js";
+import { extrasAvaliacao, DESENHOS_AVALIACAO, carregarResumoAvaliacao, desenharResumoAvaliacao, MAIS_ACOES_AVALIACAO, acaoAvaliacao, textoRemocaoAvaliacao, iniciarAvaliacoes } from "./avaliacao.js";
 
 export function escapar(texto) {
     return String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -237,6 +239,23 @@ export const CADASTROS = {
         abrir: (codigo, r) => acaoPresenca("pauta", r || { pauta: 0 }),
         aoIniciar: iniciarPresencas,
     },
+    // Avaliações: uma por tipo em cada disciplina da turma, com as notas dos alunos no formulário (avaliacao.js)
+    avaliacoes: {
+        api: "/avaliacao", tela: "pedagogia_avaliacoes", singular: "avaliação", plural: "avaliações", genero: "a", foco: "turma",
+        subtitulo: (r) => r.nome_disciplina || "",
+        prioridade: { data: 1, nome_tipo: 1, nome_turma: 2, media_turma: 2, qtd_notas: 3, peso: 4, codigo: 6 },
+        ordemInicial: { coluna: "data", direcao: "desc" },
+        campos: { peso: "texto", data: "texto", obs: "texto" },
+        opcoes: { tipo: "tipos" },
+        inativos: { tipo: true },
+        padrao: { obs: "" },
+        extras: extrasAvaliacao,
+        previa: { carregar: carregarResumoAvaliacao, desenhar: desenharResumoAvaliacao },
+        maisAcoes: MAIS_ACOES_AVALIACAO,
+        acao: acaoAvaliacao,
+        textoRemocao: textoRemocaoAvaliacao,
+        aoIniciar: iniciarAvaliacoes,
+    },
 };
 
 // Desenho das colunas próprias dos cadastros na grid
@@ -261,6 +280,7 @@ export const DESENHOS = {
     ...DESENHOS_PAUTA,
     ...DESENHOS_REPOSICAO,
     ...DESENHOS_PRESENCA,
+    ...DESENHOS_AVALIACAO,
     situacao: (c, r, def) => {
         const a = def && def.genero === "a" ? "a" : "o";
         return r[c.dado] === "N" ? `<span class="badge badge-secondary">Inativ${a}</span>` : `<span class="badge badge-success">Ativ${a}</span>`;
