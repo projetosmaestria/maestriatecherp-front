@@ -54,7 +54,7 @@ const digitos = (t) => String(t || "").replace(/\D/g, "");
 const SITUACOES = { pago: ["Pago", "success"], vencido: ["Vencido", "danger"], aberto: ["A vencer", "warning"], agrupado: ["Agrupado", "secondary"], perdido: ["Perdido", "dark"] };
 
 export function desenharResumo(t) {
-    lembrar({ perdido: t.perdido, aceite: t.aceite, situacao: t.situacao, codigo: t.codigo, documento: t.documento, valor_pago: t.valor_pago, aprovado: t.aprovado, nota: t.nota, cad_nf: t.nota ? t.nota.codigo : null, alcada: t.alcada });
+    lembrar({ tem_moeda: t.tem_moeda, perdido: t.perdido, aceite: t.aceite, situacao: t.situacao, codigo: t.codigo, documento: t.documento, valor_pago: t.valor_pago, aprovado: t.aprovado, nota: t.nota, cad_nf: t.nota ? t.nota.codigo : null, alcada: t.alcada });
     const f = t.fornecedor || {};
     // Nome em destaque conforme o parâmetro do sistema EXIBIR_NOME_CLI_FOR (R = razão social, F = fantasia)
     const [principal, outro] = t.nome_exibido === "F" ? [f.nome_fantasia, f.razao_social] : [f.razao_social, f.nome_fantasia];

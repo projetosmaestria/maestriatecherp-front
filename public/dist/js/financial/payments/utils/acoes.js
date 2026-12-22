@@ -5,6 +5,7 @@ import { abrirBaixa, estornarBaixa } from "../../baixa/baixa_titulos.js";
 import { abrirAgrupamento, cancelarAgrupamento } from "../../title_grouping/acoes.js";
 import { abrirRateio } from "../../rateio/rateio.js";
 import { itensSituacao, ehSituacao, abrirSituacao } from "../../titulos_situacoes.js";
+import { itensCorrecao, ehCorrecao, abrirCorrecao } from "../../titulos_correcao.js";
 import { abrirAnexosRegistro } from "../../../helpers/anexos_registro.js";
 import { abrirAlcada } from "./alcada.js";
 import { abrirEnviosBanco, avisarSeNoBanco } from "./banco.js";
@@ -42,10 +43,11 @@ const GRUPOS = [
 
 export function itensMenu(t) {
     lembrar(t);
+    const correcao = ["Juros e atualização", itensCorrecao("P", titulos.get(String(t.codigo)) || t)];
     const situacao = ["Aceite e perdido", itensSituacao("P", titulos.get(String(t.codigo)) || t)];
     // Título na aprovação por alçada: "Aprovação por alçada" em Consultar e sem o Aprovar/Retirar antigo (a liberação é da cadeia)
     if (t.alcada) {
-        const grupos = [["Consultar", [["alcada", "fa-sitemap", "Aprovação por alçada"], ...GRUPOS[0][1]]], GRUPOS[1], situacao];
+        const grupos = [["Consultar", [["alcada", "fa-sitemap", "Aprovação por alçada"], ...GRUPOS[0][1]]], GRUPOS[1], correcao, situacao];
         return montarItens(grupos, { atributo: "acao-pagar", codigo: t.codigo }).replace('<h6 class="dropdown-header">Ações</h6>', `<h6 class="dropdown-header">Ações</h6>${itemBaixa(t)}`);
     }
     // Aprovar / retirar aprovação usa o mesmo tratamento do botão da grid (index.js, .btn-aprovacao)
@@ -53,7 +55,7 @@ export function itensMenu(t) {
     const aprovar = avisoAprovar
         ? `<a class="dropdown-item" href="#" data-sem-permissao="${escapar(avisoAprovar)}"><i class="fas fa-check fa-fw mr-2 text-muted"></i>${t.aprovado ? "Retirar aprovação" : "Aprovar pagamento"}</a>`
         : `<a class="dropdown-item btn-aprovacao" href="#" data-codigo="${escapar(t.codigo)}" data-aprovar="${t.aprovado ? 0 : 1}"><i class="fas fa-check fa-fw mr-2 text-muted"></i>${t.aprovado ? "Retirar aprovação" : "Aprovar pagamento"}</a>`;
-    return montarItens([...GRUPOS, situacao], { atributo: "acao-pagar", codigo: t.codigo }).replace('<h6 class="dropdown-header">Ações</h6>', `<h6 class="dropdown-header">Ações</h6>${itemBaixa(t)}${aprovar}`);
+    return montarItens([...GRUPOS, correcao, situacao], { atributo: "acao-pagar", codigo: t.codigo }).replace('<h6 class="dropdown-header">Ações</h6>', `<h6 class="dropdown-header">Ações</h6>${itemBaixa(t)}${aprovar}`);
 }
 
 // Baixar (título em aberto) ou Estornar baixa (título pago), pelo serviço único de baixa da API
@@ -252,6 +254,7 @@ export function ligarAcoesPagar({ aoAlterar, aoAlterarAlcada } = {}) {
             case "cancelar-agrupamento": cancelarAgrupamento("P", t, aoAlterar); break;
             default:
                 if (ehSituacao(acao)) abrirSituacao({ tipo: "P", acao, codigos: [t.codigo], aoConcluir: aoAlterar });
+                else if (ehCorrecao(acao)) abrirCorrecao({ tipo: "P", acao, titulo: t, aoConcluir: aoAlterar });
                 break;
         }
     });

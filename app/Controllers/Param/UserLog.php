@@ -143,6 +143,11 @@ class UserLog extends BaseController
         'editora_periodicidade' => ['nome' => 'Periodicidades', 'tela' => 'general/periodicities/view/'],
         'editora_periodico' => ['nome' => 'Periódicos', 'tela' => 'general/periodicals/view/'],
         'editora_midias' => ['nome' => 'Mídias', 'tela' => 'general/periodical_media/view/'],
+        // Editora > Direitos autorais e Parâmetros
+        'direitosautorais_ordem' => ['nome' => 'Apurações de direitos autorais', 'tela' => 'editora/copyright_calculations?abrir='],
+        'direitosautorais_comissao' => ['nome' => 'Comissões de direitos autorais', 'tela' => 'editora/copyright_commissions?abrir='],
+        'direitosautorais_lotecomissao' => ['nome' => 'Lotes de comissões de direitos autorais', 'tela' => 'editora/copyright_commissions?lote='],
+        'editora_parametros' => ['nome' => 'Parâmetros gerais da Editora', 'tela' => 'editora/parameters?filial='],
         'regras_liberacao' => ['nome' => 'Exceções de bloqueio de vendas', 'tela' => 'general/sale_block_exceptions/view/'],
         // Parâmetros de bloqueio de vendas (um registro só: o código é ignorado)
         'bloq_venda' => ['nome' => 'Parâmetros de bloqueio de vendas', 'tela' => 'general/sale_block_parameters#'],
@@ -219,6 +224,7 @@ class UserLog extends BaseController
         'cad_nf_espelho' => ['nome' => 'Espelho fiscal (Contábil e Escrita)', 'tela' => ''],
         // SPED Fiscal: a geração abre na listagem (prévia lateral), sem tela de registro
         'sped_geracao' => ['nome' => 'SPED Fiscal (Contábil e Escrita)', 'tela' => ''],
+        'prod_ciap' => ['nome' => 'Bem do CIAP (Contábil e Escrita)', 'tela' => 'accounting/ciap/view/'],
         'sped_fiscal_creditos' => ['nome' => 'Regra de crédito do SPED Fiscal (Contábil e Escrita)', 'tela' => 'accounting/sped_credits/view/'],
         'sped_ajuste_beneficio' => ['nome' => 'Indicador de benefício do SPED Fiscal (Contábil e Escrita)', 'tela' => 'accounting/sped_benefits/view/'],
         'tabela_irpf' => ['nome' => 'Tabela do imposto de renda - pessoa física (Imobiliária)', 'tela' => 'realty/income_tax_tables/view/'],

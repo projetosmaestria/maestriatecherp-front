@@ -21,14 +21,14 @@ const SITUACOES = { A: ["Autorizada", "success"], C: ["Cancelada", "danger"], D:
 export const serieNota = (r) => textoValido(r && r.serie && typeof r.serie === "object" ? (r.serie.serie ?? r.serie.nome) : r && r.serie);
 export const textoNota = (r) => `NF ${r.numero_nf}${serieNota(r) ? `/${serieNota(r)}` : ""}${textoValido(r.cli_for_nome) ? ` - ${textoValido(r.cli_for_nome)}` : ""}`;
 
-export function itemNota(r) {
+export function itemNota(r, entrada = false) {
     const situacao = SITUACOES[r.situacao_nfe];
     return {
         codigo: r.codigo,
         titulo: `NF ${r.numero_nf}${serieNota(r) ? ` · série ${serieNota(r)}` : ""}`,
         subtitulo: textoValido(r.cli_for_nome) || "",
         detalhes: [
-            { icone: "fa-calendar-alt", texto: dataBr(r.dt_saida_entrada) ? `saída em ${dataBr(r.dt_saida_entrada)}` : "" },
+            { icone: "fa-calendar-alt", texto: dataBr(r.dt_saida_entrada) ? `${entrada ? "entrada" : "saída"} em ${dataBr(r.dt_saida_entrada)}` : "" },
             { icone: "fa-dollar-sign", texto: Number(r.total_nf) ? moeda(r.total_nf) : "" },
             { icone: "fa-shopping-cart", texto: Number(r.pedido) ? `pedido ${r.pedido}` : "" },
             { icone: "fa-building", texto: r.filial ? `empresa ${r.filial}` : "" },
@@ -42,9 +42,9 @@ export function configBuscaNota({ titulo = "Selecionar nota fiscal", params = {}
         titulo,
         endpoint: "/faturamentos",
         params: { cli_for: "C", ent_sai: "S", ...params },
-        placeholder: "Número da nota, cliente ou data (AAAA-MM-DD)",
+        placeholder: `Número da nota, ${params.cli_for === "F" ? "fornecedor" : "cliente"} ou data (AAAA-MM-DD)`,
         ordem: { campo: "codigo", ordem: "desc" },
-        item: itemNota,
+        item: (r) => itemNota(r, params.ent_sai === "E"),
     };
 }
 
