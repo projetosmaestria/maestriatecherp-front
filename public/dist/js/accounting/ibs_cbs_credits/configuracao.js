@@ -68,8 +68,8 @@ function desenharValidacao() {
     $("#btnBaixarRelatorio").toggleClass("d-none", !v || v.situacao === "EM_ANDAMENTO");
     if (!v) { $("#ultima_validacao").html('<span class="text-muted">Nenhuma validação feita nesta empresa.</span>'); return; }
     const cfg = VALIDACAO[v.situacao] || ["badge-light border", v.situacao];
-    const quando = v.situacao === "EM_ANDAMENTO" ? (v.iniciada_em ? `iniciada em ${dataBr(v.iniciada_em)}` : "iniciada agora")
-        : `${v.situacao === "COM_FALHAS" ? "concluída com falhas" : "concluída"} em ${dataBr(v.concluida_em || v.iniciada_em)}`;
+    const quando = v.situacao === "EM_ANDAMENTO" ? (v.iniciada_em ? `desde ${dataBr(v.iniciada_em)}` : "iniciada agora")
+        : `em ${dataBr(v.concluida_em || v.iniciada_em)}`;
     $("#ultima_validacao").html(`<span class="text-muted">Última validação:</span> ${selo(cfg)} <span class="text-muted">${escapar(quando)}</span>`);
 }
 
