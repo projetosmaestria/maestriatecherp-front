@@ -17,6 +17,22 @@ const CHAVE_AVANCADO = "ordens_producao_filtro_avancado";
 const FILTROS = { situacao: "abertas", filial: "", data_inicial: "", data_final: "" };
 let filtroAvancado = null;
 
+// Menu "Relatório de ordens" (?periodo=mes): abre com o mês atual e todas as situações, sem os filtros guardados. O
+// parâmetro sai do endereço para que recarregar ou voltar mantenha os filtros que o usuário ajustar.
+function periodoDoMenu() {
+    const endereco = new URL(location.href);
+    if (endereco.searchParams.get("periodo") !== "mes") return null;
+    endereco.searchParams.delete("periodo");
+    history.replaceState(history.state, "", endereco);
+    const hoje = new Date();
+    const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    return {
+        ...FILTROS, texto: "", situacao: "",
+        data_inicial: iso(new Date(hoje.getFullYear(), hoje.getMonth(), 1)),
+        data_final: iso(new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0)),
+    };
+}
+
 function lerFiltrosRapidos() {
     const filtros = { texto: $("#filtro_texto").val().trim() };
     Object.keys(FILTROS).forEach((campo) => (filtros[campo] = $("#filtro_" + campo).val() ?? ""));
@@ -92,7 +108,8 @@ $(async function () {
         aoAplicar: recarregar,
     });
 
-    const [, , colunasGrid] = await Promise.all([carregarEmpresas(lerSessao(CHAVE_FILTROS)), filtroAvancado.restaurar(lerSessao(CHAVE_AVANCADO)), carregarColunasGrid("ordens_producao")]);
+    const doMenu = periodoDoMenu();
+    const [, , colunasGrid] = await Promise.all([carregarEmpresas(doMenu || lerSessao(CHAVE_FILTROS)), filtroAvancado.restaurar(doMenu ? null : lerSessao(CHAVE_AVANCADO)), carregarColunasGrid("ordens_producao")]);
 
     const podeExcluir = $(".tela").data("pode-excluir") === 1;
     const atualizarBotaoExcluir = () => {
@@ -107,6 +124,10 @@ $(async function () {
         tabela.on("select deselect draw", atualizarBotaoExcluir);
     };
     montarGrid();
+    if (doMenu) {
+        guardarFiltros();
+        toastr["info"]("Ajuste o período e os filtros e use Exportar > Relatório por período (PDF).", "Relatório de ordens");
+    }
     $("#btnColunasGrid").on("click", () => abrirSeletorColunas({ tela: "ordens_producao", estado: colunasGrid, aoAplicar: montarGrid }));
     $("#grid-lista").on("change", "#datatable-ordens-producao input[type=checkbox]", () => setTimeout(atualizarBotaoExcluir));
 
@@ -167,13 +188,15 @@ $(async function () {
     $(".btn-exportar").on("click", function (e) {
         e.preventDefault();
         const formato = $(this).data("formato");
+        const porPeriodo = $(this).data("relatorio") === "periodo";
         const [coluna, direcao] = tabela.order()[0] || [1, "desc"];
         const filtros = lerFiltros();
         const extras = { colunas: colunasGrid.atuais.join(",") };
+        if (porPeriodo) extras.relatorio = "periodo";
         if (filtros.filial) extras.filial_nome = $("#filtro_filial option:selected").text();
         if (filtros.avancado) extras.avancado_texto = filtroAvancado.descricao();
         const params = new URLSearchParams({ ...filtros, ...extras, ordem: ordenacao[coluna] || "codigo", direcao });
-        abrirExportacao({ url: `${window.base_url || ""}/ppcp/production_orders/exportar/${formato}?${params}`, formato, tabela, titulo: "Ordens de produção" });
+        abrirExportacao({ url: `${window.base_url || ""}/ppcp/production_orders/exportar/${formato}?${params}`, formato, tabela, titulo: porPeriodo ? "Ordens de produção por período" : "Ordens de produção" });
     });
 
     $("#filtro_texto").trigger("focus");
