@@ -645,6 +645,20 @@ if (!function_exists('permissoes_grupos')) {
                     '05' => ['emitir o termo e os relatórios de transferências', 'Relatórios'],
                 ],
             ],
+            // Pedagogia > Atividade extra classe (463 do desktop): atividades e matrículas
+            '463' => [
+                'caminho' => 'Aba Pedagógico &gt; Extra Classe &gt; 463 - Lista de Extra-Classe', 'objeto' => 'atividades extra classe',
+                'funcoes' => [
+                    '01' => ['consultar as atividades extra classe e as matrículas', 'Consultar'],
+                    '02' => ['cadastrar atividades extra classe', 'Novo'],
+                    '03' => ['alterar atividades extra classe', 'Alterar'],
+                    '04' => ['excluir atividades extra classe', 'Excluir'],
+                    '05' => ['matricular, alterar ou remover matrículas em atividades extra classe', 'Matricular'],
+                    '06' => ['fazer a chamada das atividades extra classe', 'Pauta/Chamada'],
+                    '07' => ['emitir os relatórios, a pauta e os certificados das atividades extra classe', 'Imprimir'],
+                    '08' => ['matricular acima da capacidade da atividade extra classe', 'Matricular Acima da Capacidade'],
+                ],
+            ],
             '182' => ['caminho' => 'Aba Pedagógico &gt; Status &gt; 182 - Alterar Status da Turma', 'funcoes' => ['01' => ['trocar o status da turma', 'Permitir']]],
             // Pedagogia > Pautas de chamada (1059 do SAX Web; 180, 181 e 183 do desktop)
             '1059' => [

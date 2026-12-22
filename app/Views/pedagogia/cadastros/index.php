@@ -5,6 +5,8 @@
 /** @var array $cadastro configuração de App\Controllers\Pedagogia\Cadastros::CADASTROS */
 $c = $cadastro;
 $item = $c['item'];
+// Código da função na tela ('permissoes' do cadastro: função que usa outro código)
+$perm = static fn (string $funcao): string => $c['permissoes'][$funcao] ?? $item . '.' . $funcao;
 $base = 'pedagogia/cadastros/' . $c['chave'];
 // Período: true = aulas (de … até hoje, o padrão das Pautas); [rótulo, até hoje?] nas outras telas
 $datas = $c['datas'] ?? false;
@@ -30,6 +32,8 @@ $avisos = [
     'avaliacoes' => ['turma' => '434.01', 'pautas' => '1059.01', 'outras' => '1061.01', 'notas-turma' => '1061.05', 'nova' => '1061.02'],
     'transferencias' => ['termo' => '1062.05', 'desfazer' => '1062.04', 'contrato' => '017.01', 'turma-origem' => '434.01', 'turma-destino' => '434.01',
         'frequencia' => '1059.01'],
+    'extra_classes' => ['matricular' => '463.05', 'chamada' => '463.06', 'pauta' => '463.07', 'certificados' => '463.07', 'matriculas' => '463.01'],
+    'extra_matriculas' => ['certificado' => '463.07', 'atividade' => '463.01', 'remover' => '463.05'],
 ][$c['chave']] ?? [];
 ?>
 
@@ -69,12 +73,17 @@ $avisos = [
                         <i class="fas fa-file-pdf mr-1"></i> Termos<span class="qtd-selecionadas"></span>
                     </button>
                 <?php endif ?>
+                <?php if ($c['chave'] === 'extra_matriculas'): ?>
+                    <button <?= bloqueio_permissao('463.07') ?> type="button" class="btn btn-outline-secondary" id="btnCertificadosSelecionados" title="Certificado das matrículas selecionadas (até 10)">
+                        <i class="fas fa-award mr-1"></i> Certificados<span class="qtd-selecionadas"></span>
+                    </button>
+                <?php endif ?>
                 <?php if (empty($c['sem_remover'])): ?>
                     <?php
                     // Texto do botão (Transferências: "Desfazer selecionadas"): [rótulo, complemento sem seleção, ícone]
                     [$rotuloRemover, $vazioRemover, $iconeRemover] = $c['remover_botao'] ?? ['Remover', 'selecionados', 'fa-trash-alt'];
                     ?>
-                    <button type="button" class="btn btn-outline-danger tn-remover" <?= $pode_excluir ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao($c['perm_excluir'] ?? ($item . '.04')) ?>
+                    <button type="button" class="btn btn-outline-danger tn-remover" <?= $pode_excluir ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao($c['perm_excluir'] ?? $perm('04')) ?>
                         <?= isset($c['remover_botao']) ? 'data-rotulo="' . esc($rotuloRemover, 'attr') . '" data-vazio="' . esc($vazioRemover, 'attr') . '" data-icone="' . esc($iconeRemover, 'attr') . '"' : '' ?>>
                         <i class="fas <?= esc($iconeRemover, 'attr') ?> mr-1"></i> <?= esc($rotuloRemover . ' ' . $vazioRemover) ?>
                     </button>
@@ -94,7 +103,7 @@ $avisos = [
                         <i class="fas fa-plus mr-1"></i> <?= esc($c['novo']) ?>
                     </button>
                 <?php elseif (empty($c['sem_novo'])): ?>
-                    <a <?= bloqueio_permissao($item . '.02') ?> href="<?= base_url($base . '/create') ?>" class="btn btn-primary tn-novo">
+                    <a <?= bloqueio_permissao($perm('02')) ?> href="<?= base_url($base . '/create') ?>" class="btn btn-primary tn-novo">
                         <i class="fas fa-plus mr-1"></i> <?= esc($c['novo']) ?>
                     </a>
                 <?php endif ?>
@@ -104,7 +113,7 @@ $avisos = [
 </div>
 
 <div class="content tela" id="tela_cadastro" data-cadastro="<?= esc($c['chave'], 'attr') ?>" data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>"
-    <?= bloqueio_permissao($c['aviso_alterar'] ?? ($item . '.03'), 'data-aviso-alterar') ?><?php foreach ($avisos as $acao => $codigo): ?> <?= bloqueio_permissao($codigo, 'data-aviso-' . $acao) ?><?php endforeach ?>>
+    <?= bloqueio_permissao($c['aviso_alterar'] ?? $perm('03'), 'data-aviso-alterar') ?><?php foreach ($avisos as $acao => $codigo): ?> <?= bloqueio_permissao($codigo, 'data-aviso-' . $acao) ?><?php endforeach ?>>
     <div class="container-fluid">
         <section class="card tn-card-filtros" aria-label="Filtros">
             <div class="card-body">

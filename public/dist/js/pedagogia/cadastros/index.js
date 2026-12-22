@@ -201,7 +201,7 @@ $(async function () {
     const atualizarBotaoRemover = () => {
         const qtd = tabela.column(0).checkboxes.selected().count();
         $remover.prop("disabled", qtd === 0).html(`<i class="fas ${$remover.data("icone") || "fa-trash-alt"} mr-1"></i> ${rotuloRemover}${qtd ? ` (${qtd})` : ` ${$remover.data("vazio") || "selecionados"}`}`);
-        $("#btnTermoSelecionadas .qtd-selecionadas").text(qtd ? ` (${qtd})` : "");
+        $(".tela-acoes .qtd-selecionadas").text(qtd ? ` (${qtd})` : "");
     };
     if ($remover.data("rotulo")) {
         $("#modalDelete .modal-title").text(`Confirme para ${String(rotuloRemover).toLowerCase()}`);

@@ -2354,8 +2354,8 @@
 					['Aluno x presença', 'fa-user-check', 'pedagogia/cadastros/presencas', '1059.01', 'presencas'],
 				]],
 				['Atividade extra classe', 'fa-running', [
-					['Atividades', 'fa-running'],
-					['Matrículas', 'fa-id-card'],
+					['Atividades', 'fa-running', 'pedagogia/cadastros/extra_classes', '463.01', 'extra_classes'],
+					['Matrículas', 'fa-id-card', 'pedagogia/cadastros/extra_matriculas', '463.01', 'extra_matriculas'],
 				]],
 				['Agendamentos', 'fa-calendar-alt', [
 					['Feriados', 'fa-calendar-day', 'financial/holidays', '1026.01', null, '\App\Controllers\Financial\Holidays'],

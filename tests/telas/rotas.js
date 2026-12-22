@@ -341,6 +341,8 @@ const ROTAS = [
   { rota: 'pedagogia/cadastros/presencas', modulo: 5, nome: 'Aluno x presença' },
   { rota: 'pedagogia/cadastros/avaliacoes', modulo: 5, nome: 'Avaliações' },
   { rota: 'pedagogia/cadastros/transferencias', modulo: 5, nome: 'Transferências' },
+  { rota: 'pedagogia/cadastros/extra_classes', modulo: 5, nome: 'Atividades extra classe' },
+  { rota: 'pedagogia/cadastros/extra_matriculas', modulo: 5, nome: 'Matrículas em atividades extra classe' },
 
   // ---- Módulo 9 · PPCP ----
   { rota: 'ppcp/cadastros/celulas', modulo: 9, nome: 'Células de trabalho' },
