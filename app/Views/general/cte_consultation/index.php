@@ -54,6 +54,7 @@
                         <a class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Lista em PDF</a>
                     </div>
                 </div>
+                <a <?= bloqueio_permissao('1065.01') ?> href="<?= base_url('general/cte_consultation/lote_notas') ?>" class="btn btn-outline-secondary"><i class="fas fa-file-invoice mr-1"></i> Gerar das notas</a>
                 <a <?= bloqueio_permissao('1065.01') ?> href="<?= base_url('general/cte_consultation/create') ?>" class="btn btn-primary"><i class="fas fa-plus mr-1"></i> Novo CT-e</a>
             </div>
         </div>
