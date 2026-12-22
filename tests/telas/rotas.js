@@ -247,6 +247,7 @@ const ROTAS = [
   // ---- Módulo 13 · Shopping ----
   { rota: 'realty/shopping_leases', modulo: 13, nome: 'Locações do Shopping' },
   { rota: 'realty/shopping_extras', modulo: 13, nome: 'Extras do Shopping' },
+  { rota: 'realty/shopping_billing_orders', modulo: 13, nome: 'Ordens de faturamento do Shopping' },
   { rota: 'realty/box_history', modulo: 13, nome: 'Histórico de boxes' },
 
   // ---- Módulo 4 · Contábil e Escrita ----
@@ -373,6 +374,7 @@ const ROTAS = [
   // ---- Módulo 11 · Parâmetros e Configurações ----
   { rota: 'param/companies', modulo: 11, nome: 'Empresas' },
   { rota: 'param/label_models', modulo: 11, nome: 'Configurações de etiquetas' },
+  { rota: 'param/task_notifications', modulo: 11, nome: 'Notificação de tarefas', semColunas: 'cadastro com só três colunas', semFiltroAvancado: 'a busca por descrição ou código basta (poucos modelos)', semExportar: 'são textos de e-mail, sem dados a exportar', semSelecao: 'não há ação em lote' },
   { rota: 'param/mailing_invoices', modulo: 11, nome: 'Mala direta de faturamentos' },
   { rota: 'param/mailing_grids', modulo: 11, nome: 'Mala direta de grades' },
   { rota: 'param/mailing_vehicles', modulo: 11, nome: 'Mala direta de veículos' },

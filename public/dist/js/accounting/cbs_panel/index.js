@@ -7,7 +7,8 @@ import { verDarf } from "../darf_cbs/darf.js";
 /*
  * Contábil e Escrita > Painel da CBS (1064.01). Semáforo por empresa (filial liberada ao usuário) com os motivos e os
  * blocos de cada tela da CBS, segundo o que as buscas já trouxeram da Receita (o painel não consulta a Receita).
- * Dados em GET /painel_cbs (API, docs/fiscal/painel_cbs.md). Os atalhos gravam o filtro da tela de destino no
+ * Dados em GET /painel_cbs (API, docs/fiscal/painel_cbs.md); alertas por e-mail em PUT /painel_cbs/email e
+ * POST /painel_cbs/email/teste. Os atalhos gravam o filtro da tela de destino no
  * sessionStorage (mesma chave e formato que a própria tela usa) e a abrem.
  */
 
@@ -88,6 +89,59 @@ function desenharEmpresas() {
     $("#resumo_filtros").html(`${empresas.length === total ? `${total} empresa${total === 1 ? "" : "s"}` : `${empresas.length} de ${total} empresas`}${partes.length ? `<span class="text-muted"> · ${escapar(partes.join(" · "))}</span>` : ""}`);
 }
 
+const CAMINHO_PARAMETRO = "Parâmetros > Empresas > Parâmetros da empresa > Contábil: alertas da CBS";
+const CAMINHO_MEU_EMAIL = "Cadastros > Colaboradores > editar o seu cadastro > E-mail";
+
+/**
+ * Cartão "Alertas por e-mail" (docs/fiscal/email_alertas_cbs.md da API, decisões 4 e 11): o interruptor pessoal e o
+ * e-mail de teste. Desabilitado, com a explicação, quando a empresa não ligou o envio ou o cadastro não tem e-mail.
+ */
+function desenharEmail() {
+    const e = dados && dados.email;
+    if (!e) { $("#cartao_email").prop("hidden", true); return; }
+    let ajuda;
+    let habilitado = false;
+    if (e.sem_script) ajuda = "O envio dos alertas por e-mail ainda não está disponível nesta empresa (falta a atualização do banco). Fale com o suporte da MaestriaTech.";
+    else if (!e.meu_email) ajuda = `O seu cadastro não tem e-mail. Preencha em ${CAMINHO_MEU_EMAIL} para receber os alertas por e-mail.`;
+    else if (!e.empresa_ligado) ajuda = `A empresa ainda não ligou o envio dos alertas da CBS por e-mail. Quem configura liga em ${CAMINHO_PARAMETRO}. Os alertas continuam no sino.`;
+    else {
+        habilitado = true;
+        ajuda = e.receber
+            ? `Os alertas chegam em ${e.meu_email}: os críticos na hora, o resumo diário das 08:00 quando houver novidade, o crédito travado das segundas-feiras e o fechamento do período. Eles continuam no sino.`
+            : `Desligado: os alertas ficam só no sino. Ligue para recebê-los também em ${e.meu_email}.`;
+    }
+    $("#receber_email").prop("checked", habilitado && !!e.receber).prop("disabled", !habilitado);
+    $("#ajuda_email").text(ajuda);
+    $("#btnTesteEmail").prop("disabled", !!e.sem_script || !e.meu_email)
+        .attr("title", e.meu_email ? `Envia um e-mail de teste para ${e.meu_email}` : "O seu cadastro não tem e-mail");
+    $("#cartao_email").prop("hidden", false);
+}
+
+async function gravarEmail() {
+    const receber = $("#receber_email").is(":checked");
+    const r = await api_requisicao("PUT", "/painel_cbs/email", { receber });
+    if (!r.ok) {
+        $("#receber_email").prop("checked", !receber);
+        avisarErroApi(r, "Alertas por e-mail");
+        return;
+    }
+    dados.email = (r.dados && r.dados.data) || { ...dados.email, receber };
+    desenharEmail();
+    toastr.success(receber ? "Você passa a receber os alertas da CBS por e-mail." : "Os alertas da CBS ficam só no sino para você.");
+}
+
+async function testarEmail() {
+    const r = await api_requisicao("POST", "/painel_cbs/email/teste", {});
+    if (!r.ok) {
+        if (r.status === 422 || r.status === 502) {
+            Swal.fire({ icon: "warning", title: "O e-mail de teste não saiu", text: r.mensagem || "Não foi possível enviar o e-mail de teste.", confirmButtonColor: "#06afa8" });
+        } else avisarErroApi(r, "E-mail de teste");
+        return;
+    }
+    const d = (r.dados && r.dados.data) || {};
+    Swal.fire({ icon: "success", title: "E-mail de teste enviado", text: `Enviado para ${d.enviado_para || "o seu e-mail"} pela conta de ${d.conta || "e-mail"} da empresa. Se não chegar em alguns minutos, confira a caixa de spam.`, confirmButtonColor: "#1e1d3f" });
+}
+
 async function carregar() {
     const r = await api_requisicao("GET", "/painel_cbs");
     if (!r.ok) {
@@ -104,6 +158,7 @@ async function carregar() {
     $("#filtro_empresa").val($(`#filtro_empresa option[value="${CSS.escape(String(atual))}"]`).length ? atual : "");
     desenharIndicadores();
     desenharEmpresas();
+    desenharEmail();
 }
 
 $(function () {
@@ -117,6 +172,8 @@ $(function () {
     $("#filtro_empresa, #filtro_semaforo").on("change", aplicar);
     $("#btnLimparFiltros").on("click", () => { $("#filtro_empresa").val(PADRAO.empresa); $("#filtro_semaforo").val(PADRAO.semaforo); aplicar(); });
     $("#btnAtualizar").on("click", carregar);
+    $("#receber_email").on("change", gravarEmail);
+    $("#btnTesteEmail").on("click", testarEmail);
     $("#indicadores").on("click", "[data-semaforo]", function () {
         const s = String($(this).data("semaforo"));
         $("#filtro_semaforo").val($("#filtro_semaforo").val() === s ? "" : s);

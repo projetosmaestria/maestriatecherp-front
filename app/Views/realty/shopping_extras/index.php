@@ -35,7 +35,8 @@
 <div class="content tela" <?= bloqueio_permissao('179.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('179.04', 'data-aviso-relatorio') ?>
     <?= bloqueio_permissao('179.02', 'data-aviso-copiar') ?> <?= bloqueio_permissao('179.05', 'data-aviso-excluir-lote') ?>
     <?= bloqueio_permissao('001.01', 'data-aviso-locatario') ?> <?= bloqueio_permissao('445.01|704.01', 'data-aviso-box') ?>
-    <?= bloqueio_permissao('705.01', 'data-aviso-historico') ?> <?= bloqueio_permissao('033.01', 'data-aviso-nota') ?> data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>">
+    <?= bloqueio_permissao('705.01', 'data-aviso-historico') ?> <?= bloqueio_permissao('033.01', 'data-aviso-nota') ?>
+    <?= bloqueio_permissao('707.07', 'data-aviso-faturar') ?> <?= bloqueio_permissao('707.08', 'data-aviso-estornar') ?> data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>">
     <div class="container-fluid">
         <div class="card tn-card-filtros">
             <div class="card-body pb-2">

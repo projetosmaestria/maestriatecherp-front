@@ -87,11 +87,25 @@ function gerar() {
     const dados = {
         empresa: parseInt($("#empresa").val(), 10) || 0, valor: numeroDigitado($("#valor").val()), extenso: $("#extenso").val().trim(),
         referente: $("#referente").val().trim(), data: $("#data").val().split("-").reverse().join("/"), data_extenso: $("#data_extenso").val().trim(),
-        pagador: lerPessoa("pagador"), recebedor: lerPessoa("recebedor"), logo: $("#logo").val(), vias: Number($("#vias").val()),
+        pagador: lerPessoa("pagador"), recebedor: lerPessoa("recebedor"), logo: $("#logo").val(), vias: Number($("#vias").val()), configurado: $("#configurado").is(":checked"),
     };
     $("#dados_pdf").val(JSON.stringify(dados));
     $("#form-pdf").trigger("submit");
     alterado = false;
+}
+
+/** A logomarca é do modelo padrão: o recibo configurado traz o próprio texto. */
+const mostrarLogo = () => $("#grupo_logo").toggleClass("d-none", $("#configurado").is(":checked"));
+
+/** Empresa com o recibo configurado: a opção aparece marcada; sem ele, vale o modelo padrão. */
+async function conferirModelo() {
+    const empresa = $("#empresa").val();
+    const r = empresa ? await api_requisicao("GET", `/recibo_avulso/modelo?empresa=${encodeURIComponent(empresa)}`) : null;
+    if ($("#empresa").val() !== empresa) return; // trocou de empresa enquanto consultava
+    const configurado = !!(r && r.ok && r.dados.configurado);
+    $("#grupo_configurado").toggleClass("d-none", !configurado);
+    $("#configurado").prop("checked", configurado);
+    mostrarLogo();
 }
 
 async function iniciar() {
@@ -100,7 +114,7 @@ async function iniciar() {
     $("#empresa").html(`<option value="">Selecione</option>${empresas.map((e) => `<option value="${escapar(e.codigo)}">${escapar(`${e.codigo} - ${e.nome_fantasia || e.razao_social}`)}</option>`).join("")}`);
     if (empresas.length) {
         $("#empresa").val(empresas[0].codigo);
-        await carregarPessoa("recebedor", "empresa", empresas[0].codigo);
+        await Promise.all([carregarPessoa("recebedor", "empresa", empresas[0].codigo), conferirModelo()]);
     }
     $("#data").val(hoje());
     $("#data_extenso").val(dataPorExtenso(hoje()));
@@ -110,6 +124,8 @@ async function iniciar() {
 $(function () {
     $(".btn-preencher").on("click", function () { escolher($(this).data("pessoa"), $(this).data("origem")); });
     $("#empresa").on("change", function () { if ($(this).val() && !$("#recebedor_nome").val().trim()) carregarPessoa("recebedor", "empresa", $(this).val()); });
+    $("#empresa").on("change", conferirModelo);
+    $("#configurado").on("change", mostrarLogo);
     $("#valor").on("input", atualizarExtenso);
     $("#valor").on("blur", function () { if ($(this).val().trim()) $(this).val(valorTexto(numeroDigitado($(this).val()))); });
     $("#data").on("change", function () { $("#data_extenso").val(dataPorExtenso($(this).val())); });
