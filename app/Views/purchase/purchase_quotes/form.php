@@ -289,6 +289,9 @@ $busca = function (string $id, string $rotulo, bool $obrigatorio = false, string
                                     <?= $busca('centro_custo', 'Centro de custo') ?>
                                 </div>
                                 <div class="col-12 col-md-6">
+                                    <?= $busca('retrabalho', 'Retrabalho', false, 'Quando a compra é para refazer ou consertar uma venda. Aparece na tela do retrabalho.') ?>
+                                </div>
+                                <div class="col-12 col-md-6">
                                     <div class="form-group">
                                         <label for="contato">Contato no fornecedor</label>
                                         <input type="text" id="contato" class="form-control" maxlength="20" autocomplete="off" <?= $bloqueio ?>>

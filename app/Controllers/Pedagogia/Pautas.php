@@ -151,7 +151,8 @@ class Pautas extends BaseController
     /** Guia de reposição (PDF) para entregar ao aluno. */
     public function guiaReposicao($id)
     {
-        if ($negado = $this->semPermissao('1059.01')) {
+        // Guia de reposição: relatório das Pautas (1059.03), como o desktop
+        if ($negado = $this->semPermissao('1059.03')) {
             return $negado;
         }
         [$r, $erro] = $this->consultarApi('pauta/reposicao/' . (int) $id);

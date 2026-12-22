@@ -30,7 +30,7 @@ $titulo = ['create' => $c['novo'], 'edit' => 'Editar ' . $c['singular'], 'view' 
 </div>
 
 <div class="content tela" id="tela_cadastro" data-cadastro="<?= esc($c['chave'], 'attr') ?>" data-modo="<?= esc($modo, 'attr') ?>"
-    data-tabela="<?= esc($c['tabela'], 'attr') ?>"<?= $c['chave'] === 'turmas' ? ' ' . bloqueio_permissao('434.07', 'data-aviso-alunos') : '' ?><?= isset($pacote) ? ' data-pacote="' . (int) $pacote . '"' : '' ?><?= isset($duplicar) ? ' data-duplicar="' . (int) $duplicar . '"' : '' ?>>
+    data-tabela="<?= esc($c['tabela'], 'attr') ?>"<?= $c['chave'] === 'turmas' ? ' ' . bloqueio_permissao('434.07', 'data-aviso-alunos') . ' ' . bloqueio_permissao('1062.02', 'data-aviso-transferir') : '' ?><?= isset($pacote) ? ' data-pacote="' . (int) $pacote . '"' : '' ?><?= isset($duplicar) ? ' data-duplicar="' . (int) $duplicar . '"' : '' ?>>
     <div class="container-fluid">
         <form id="form-cadastro" novalidate onsubmit="return false">
             <?php if (isset($id)): ?>
@@ -48,7 +48,7 @@ $titulo = ['create' => $c['novo'], 'edit' => 'Editar ' . $c['singular'], 'view' 
             <div class="barra-acoes">
                 <?php if ($leitura): ?>
                     <a href="<?= base_url($base) ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i> Voltar</a>
-                    <a <?= bloqueio_permissao($c['item'] . '.03') ?> href="<?= base_url($base . '/edit/' . $id) ?>" class="btn btn-primary"><i class="fas fa-pen mr-1"></i> Editar</a>
+                    <a <?= bloqueio_permissao($c['permissoes']['03'] ?? $c['item'] . '.03') ?> href="<?= base_url($base . '/edit/' . $id) ?>" class="btn btn-primary"><i class="fas fa-pen mr-1"></i> Editar</a>
                 <?php else: ?>
                     <a href="<?= base_url($base) ?>" class="btn btn-outline-secondary">Cancelar</a>
                     <button type="button" id="btn_salvar" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Salvar</button>

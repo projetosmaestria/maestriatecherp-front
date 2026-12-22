@@ -179,6 +179,21 @@ $mudaSituacao = has_permission('1048.08');
                         </div>
                     </div>
                 </div>
+                <?php if (!$novo): ?>
+                    <div class="card" id="card_vinculados">
+                        <div class="card-header">
+                            <a data-toggle="collapse" href="#secao_vinculados" role="button" aria-expanded="false" aria-controls="secao_vinculados">
+                                <span>Compras e pagamentos vinculados <small class="d-none d-md-inline">· solicitações, orçamentos, pedidos e contas a pagar <span id="resumo_vinculados"></span></small></span>
+                                <i class="fas fa-angle-down"></i>
+                            </a>
+                        </div>
+                        <div id="secao_vinculados" class="collapse">
+                            <div class="card-body" id="vinculados_corpo">
+                                <div class="text-muted"><span class="spinner-border spinner-border-sm mr-2"></span>Carregando…</div>
+                            </div>
+                        </div>
+                    </div>
+                <?php endif ?>
                 <div class="card">
                     <div class="card-header">
                         <a data-toggle="collapse" href="#secao_registro" role="button" aria-expanded="false" aria-controls="secao_registro">

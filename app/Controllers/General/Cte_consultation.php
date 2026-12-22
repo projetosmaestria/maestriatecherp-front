@@ -10,9 +10,11 @@ use CodeIgniter\Exceptions\PageNotFoundException;
  * Venda e Faturamento > Vendas > Consulta CTE (TFRM_ConsultaCTE do desktop): os CT-e emitidos com os filtros do
  * desktop, a prévia com as abas (transmissão, partes, serviços, documentos, carga, eventos e parcelas), o XML, a carta
  * de correção e a exclusão do CT-e não transmitido/rejeitado. Os dados e as regras ficam na API /consulta_cte.
- * Transmitir, cancelar, consultar na SEFAZ, carta de correção, DACTE e e-mail continuam no SAX desktop.
+ * Com a empresa habilitada para CT-e no SysNF: transmitir, consultar na SEFAZ e DACTE (chamadas da tela à API).
+ * Cancelar, carta de correção e e-mail continuam no SAX desktop.
  *
- * Permissões (033 - Faturamento - Consultas): 033.01 para a tela e o XML; 033.04 + 033.09 para excluir.
+ * Permissões (033 - Faturamento - Consultas): 033.01 para a tela e o XML; 033.04 + 033.09 para excluir; 033.20 para
+ * transmitir e consultar na SEFAZ; 033.02 para o DACTE.
  */
 class Cte_consultation extends BaseController
 {
@@ -71,6 +73,23 @@ class Cte_consultation extends BaseController
         preg_match('/filename="([\w.-]+)"/', $resposta->getHeaderLine('Content-Disposition'), $nome);
         return $this->response->setHeader('Content-Type', 'application/xml; charset=utf-8')
             ->setHeader('Content-Disposition', 'attachment; filename="' . ($nome[1] ?? 'cte.xml') . '"')->setBody($resposta->getBody());
+    }
+
+    /** DACTE em PDF (gerado pelo SysNF), aberto no navegador. GET general/cte_consultation/dacte/{id} */
+    public function dacte($id)
+    {
+        if ($negado = sem_permissao(self::PERMISSAO)) {
+            return $negado;
+        }
+        $resposta = $this->curl->request('GET', 'consulta_cte/' . (int) $id . '/dacte', ['http_errors' => false, 'timeout' => 120]);
+        if ($resposta->getStatusCode() !== 200) {
+            $dados = json_decode((string) $resposta->getBody());
+            return $this->response->setStatusCode(in_array($resposta->getStatusCode(), [403, 404, 409, 422], true) ? $resposta->getStatusCode() : 502)
+                ->setContentType('text/plain; charset=utf-8')->setBody(strip_tags(str_replace('<br>', "\n", $dados->message ?? 'Não foi possível gerar o DACTE agora.')));
+        }
+        preg_match('/filename="([\w.-]+)"/', $resposta->getHeaderLine('Content-Disposition'), $nome);
+        return $this->response->setHeader('Content-Type', 'application/pdf')
+            ->setHeader('Content-Disposition', 'inline; filename="' . ($nome[1] ?? 'dacte.pdf') . '"')->setBody($resposta->getBody());
     }
 
     /** Exporta a lista com os filtros da tela. GET general/cte_consultation/exportar/{csv|xlsx|pdf}?<filtros>&ordem=&direcao=&descricao_filtros= */

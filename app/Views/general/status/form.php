@@ -105,7 +105,30 @@ $opcao = function (string $campo, string $rotulo, string $ajuda, string $valorMa
                                 <?= $opcao('encerra_estrategia', 'CRM: encerra a estratégia', 'A fase encerra a estratégia.', 'True') ?>
                                 <?= $opcao('mostrar_historico_obs', 'CRM: tipo de nota', 'Tipo das notas das oportunidades (ligação, visita…).', 'True') ?>
                             </div>
-                            <p class="ajuda mb-2">Os usos do módulo pedagógico e da editora continuam sendo configurados no SAX desktop e não são alterados por esta tela.</p>
+                            <p class="ajuda mb-2">Os usos da editora continuam sendo configurados no SAX desktop e não são alterados por esta tela.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <a data-toggle="collapse" href="#secao_pedagogico" role="button" aria-expanded="false" aria-controls="secao_pedagogico">
+                            <span>Pedagógico <small class="d-none d-md-inline">· contratos de aluno, turmas, chamada, avaliações e cursos</small></span>
+                            <i class="fas fa-angle-down"></i>
+                        </a>
+                    </div>
+                    <div id="secao_pedagogico" class="collapse">
+                        <div class="card-body pb-1">
+                            <div class="row">
+                                <?= $opcao('mostrar_contrato', 'Contratos de aluno', 'Status dos contratos de matrícula (movimentações de contrato).', 'True') ?>
+                                <?= $opcao('mostrar_pauta', 'Aluno aparece na chamada', 'O aluno com este status entra na pauta de chamada das aulas.', 'True') ?>
+                                <?= $opcao('frequencia_aluno_turma', 'Aluno frequente', 'Conta como aluno frequente na evasão por turma.', 'True') ?>
+                                <?= $opcao('contar_aluno_turma', 'Conta o aluno na turma', 'O aluno com este status ocupa vaga na turma.', 'True') ?>
+                                <?= $opcao('mostrar_turma', 'Turmas', 'Status das turmas (em andamento, concluída…).', 'True') ?>
+                                <?= $opcao('nao_exibir_turma_consulta', 'Oculta a turma na consulta', 'A turma com este status sai da consulta de turmas (no Maestria ERP, fica no filtro "Status ocultos").', 'True') ?>
+                                <?= $opcao('mostrar_avaliacao', 'Tipo de avaliação', 'Tipo usado nas avaliações das turmas (prova, trabalho, participação…).', 'True') ?>
+                                <?= $opcao('mostrar_curso', 'Categoria de curso', 'Categoria usada no cadastro de cursos.', 'True') ?>
+                                <?= $opcao('mostrar_extra_classe', 'Atividade extra classe', 'Status das atividades extra classe.', 'True') ?>
+                            </div>
                         </div>
                     </div>
                 </div>

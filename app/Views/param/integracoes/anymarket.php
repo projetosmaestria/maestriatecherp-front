@@ -116,6 +116,29 @@ $switch = function (string $id, string $rotulo, string $ajuda = '', string $col 
                 </div>
             </div>
 
+            <div class="card" id="am_card_webhook">
+                <div class="card-header d-flex flex-wrap align-items-center" style="gap:.5rem">
+                    <h3 class="card-title mb-0">Notificações em tempo real</h3>
+                    <span id="am_webhook_estado" class="ml-auto"></span>
+                </div>
+                <div class="card-body">
+                    <p class="ajuda mt-0">Com as notificações ativas, a AnyMarket avisa o Maestria ERP assim que um pedido é criado ou muda de situação, e o pedido entra na hora, sem esperar a leitura a cada 5 minutos (que continua funcionando como segurança). Valem só com a integração ligada e processada pelo Maestria ERP.</p>
+                    <div class="alert alert-warning small py-2 d-none" id="am_webhook_aviso" role="status"></div>
+                    <div class="form-group d-none" id="am_webhook_url_grupo">
+                        <label for="am_webhook_url">Endereço cadastrado na AnyMarket</label>
+                        <div class="input-group">
+                            <input type="text" id="am_webhook_url" class="form-control" readonly>
+                            <div class="input-group-append"><button type="button" class="btn btn-outline-secondary" id="btn_webhook_copiar" title="Copiar o endereço" aria-label="Copiar o endereço"><i class="fas fa-copy"></i></button></div>
+                        </div>
+                        <p class="ajuda mb-0">O código que identifica o Maestria ERP vai no cabeçalho de cada notificação, guardado cifrado, e não é mostrado.</p>
+                    </div>
+                    <div class="d-flex flex-wrap" style="gap:.5rem">
+                        <button type="button" class="btn btn-outline-primary" id="btn_webhook_ativar" <?= $bloqueio_alterar ?>><i class="fas fa-bolt mr-1"></i> Ativar</button>
+                        <button type="button" class="btn btn-outline-secondary d-none" id="btn_webhook_desativar" <?= $bloqueio_alterar ?>><i class="fas fa-power-off mr-1"></i> Desativar</button>
+                    </div>
+                </div>
+            </div>
+
             <div class="card">
                 <div class="card-header"><h3 class="card-title mb-0">Pedidos dos marketplaces</h3></div>
                 <div class="card-body">
@@ -204,7 +227,7 @@ $switch = function (string $id, string $rotulo, string $ajuda = '', string $col 
             <div class="card" id="am_card_full">
                 <div class="card-header"><h3 class="card-title mb-0">Faturamento do Full</h3></div>
                 <div class="card-body">
-                    <p class="ajuda mt-0">Pedido do Full da Magalu e do Mercado Livre já chega faturado pelo marketplace. Com esta opção, o Maestria ERP fatura o pedido logo depois de importar: com a nota do marketplace (chave, número e XML, sem transmitir de novo) ou, quando o marketplace não manda a chave, emitindo e transmitindo a nota pela série escolhida.</p>
+                    <p class="ajuda mt-0">Pedido do Full da Magalu e do Mercado Livre já chega faturado pelo marketplace. Com esta opção, o Maestria ERP fatura o pedido logo depois de importar: com a nota do marketplace (chave, número e XML, sem transmitir de novo) ou, quando o marketplace não manda a chave, emitindo e transmitindo a nota pela série escolhida. A nota do Full não é enviada ao cliente pelo WhatsApp: o marketplace nem sempre manda o telefone dele.</p>
                     <div class="row">
                         <?= $switch('faturar_full', 'Faturar o Full automaticamente', 'Precisa de "Importar os pedidos do Full" ligado.') ?>
                         <div class="col-lg-4 col-md-6 col-12 form-group">
@@ -222,7 +245,6 @@ $switch = function (string $id, string $rotulo, string $ajuda = '', string $col 
                             <select id="am_plano_full" class="form-control campo-am"><option value="">O da transação</option></select>
                         </div>
                         <?= $switch('avisar_faturamento_full', 'Avisar no sino quando o faturamento falhar', 'Avisa quem tem a permissão de sincronizar os pedidos da AnyMarket.') ?>
-                        <?= $switch('whatsapp_faturamento', 'Enviar a nota pelo WhatsApp', 'Só no SAX desktop: o Maestria ERP ainda não envia a nota do Full pelo WhatsApp.') ?>
                     </div>
                 </div>
             </div>

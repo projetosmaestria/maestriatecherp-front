@@ -26,6 +26,7 @@
                     <i class="fas fa-key mr-1"></i> Credencial
                 </a>
                 <button type="button" class="btn btn-outline-secondary" id="btnBuscas"><i class="fas fa-history mr-1"></i> Buscas</button>
+                <button type="button" class="btn btn-outline-secondary so-cbs" id="btnDarfs" title="DARFs das notas do fornecedor gerados pela Receita"><i class="fas fa-file-invoice-dollar mr-1"></i> DARFs</button>
                 <button <?= bloqueio_permissao('1052.02') ?> type="button" class="btn btn-primary so-cbs" id="btnBuscarReceita"><i class="fas fa-cloud-download-alt mr-1"></i> Buscar na Receita</button>
                 <button <?= bloqueio_permissao('1052.03') ?> type="button" class="btn btn-primary so-ibs d-none" id="btnImportarIbs"><i class="fas fa-file-upload mr-1"></i> Importar arquivo do IBS</button>
             </div>
@@ -33,7 +34,7 @@
     </div>
 </div>
 
-<div class="content tela" <?= bloqueio_permissao('1052.04', 'data-aviso-marcar') ?> <?= bloqueio_permissao('1052.06', 'data-aviso-configurar') ?>>
+<div class="content tela" <?= bloqueio_permissao('1052.04', 'data-aviso-marcar') ?> <?= bloqueio_permissao('1052.06', 'data-aviso-configurar') ?> <?= bloqueio_permissao('1052.07', 'data-aviso-gerar_darf') ?> <?= bloqueio_permissao('1052.05', 'data-aviso-exportar_darf') ?> <?= bloqueio_permissao('115.01', 'data-aviso-titulo_pagar') ?>>
     <div class="container-fluid">
         <div id="avisos_tela" aria-live="polite"></div>
         <div class="painel-indicadores" id="indicadores"></div>
@@ -102,6 +103,7 @@
             <div class="card-body">
                 <div class="d-flex flex-wrap align-items-center px-3 pt-2 mb-2" style="gap:.5rem">
                     <button type="button" class="btn btn-outline-secondary" id="btnMarcarSelecionados" disabled><i class="fas fa-ban mr-1"></i> <span>Marcar sem direito</span></button>
+                    <button type="button" class="btn btn-outline-primary so-cbs" id="btnGerarDarf" disabled title="DARF da CBS das notas marcadas em &quot;Aguardando o fornecedor&quot;"><i class="fas fa-file-invoice-dollar mr-1"></i> <span>Gerar DARF</span></button>
                 </div>
                 <div id="grid-lista"></div>
             </div>

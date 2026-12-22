@@ -8,6 +8,7 @@ import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
 import { ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
 import { escapar, dataBr, moeda, base } from "../../helpers/acoes_registro.js";
+import { abrirDarfs, gerarDarfNotas } from "../darf_cbs/darf.js";
 
 /*
  * Contábil e Escrita > Créditos de CBS/IBS. Ao abrir (e ao mudar o período), a API lê em lotes o XML das notas novas;
@@ -166,6 +167,7 @@ $(async function () {
     const atualizarSelecionados = () => {
         const n = selecionados().length;
         $("#btnMarcarSelecionados").prop("disabled", n === 0).find("span").text(n ? `Marcar sem direito (${n})` : "Marcar sem direito");
+        $("#btnGerarDarf").prop("disabled", n === 0).find("span").text(n ? `Gerar DARF (${n})` : "Gerar DARF");
     };
     const montarGrid = () => {
         if (tabela) tabela.destroy();
@@ -192,6 +194,8 @@ $(async function () {
         const docs = selecionados().map((id) => registros.get(id) || { id: Number(id), numero: "", emitente: "" });
         if (docs.length && await marcarSemDireito(docs)) aposAcao();
     });
+    $("#btnGerarDarf").on("click", () => gerarDarfNotas({ ids: selecionados().map(Number), aoConcluir: aposAcao }));
+    $("#btnDarfs").on("click", () => abrirDarfs({ tipo: "ADQUIRENTE" }));
 
     const lerEAtualizar = () => lerXmlDoPeriodo().then((n) => { if (n) tabela.ajax.reload(null, false); });
     const acompanhar = criarAcompanhamento(async (r) => {

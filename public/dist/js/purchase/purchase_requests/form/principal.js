@@ -5,6 +5,7 @@ import { avisoPermissao } from "../../../helpers/permissao.js";
 import { escapar, dataBr, base } from "../../../helpers/acoes_registro.js";
 import { buscarProduto } from "../../../helpers/buscas/produto.js";
 import { buscarServico, textoServico } from "../../../helpers/buscas/servico.js";
+import { buscarRetrabalho, textoRetrabalho } from "../../../helpers/buscas/retrabalho.js";
 import { buscarColaborador, textoColaborador } from "../../../helpers/buscas/colaborador.js";
 import { buscarGrupoProduto, textoGrupo } from "../../../helpers/buscas/grupo.js";
 import { SITUACOES, situacaoDe } from "../utils/listagem.js";
@@ -86,6 +87,22 @@ function escolherSolicitante() {
     buscarColaborador({
         titulo: "Solicitante",
         aoSelecionar: (r) => { definirSolicitante(r.codigo, textoColaborador(r)); alterado = true; },
+    });
+}
+
+// ---------- Retrabalho (opcional) ----------
+
+function definirRetrabalho(codigo, texto) {
+    $("#retrabalho_id").val(codigo || "");
+    $("#retrabalho-texto").text(texto || "").removeClass("is-invalid");
+}
+
+function escolherRetrabalho() {
+    buscarRetrabalho({
+        titulo: "Retrabalho",
+        aoSelecionar: (r) => { definirRetrabalho(r.codigo, textoRetrabalho(r)); alterado = true; },
+        aoLimpar: () => { definirRetrabalho("", ""); alterado = true; },
+        temValor: () => !!$("#retrabalho_id").val(),
     });
 }
 
@@ -537,7 +554,7 @@ async function salvar() {
     lerItensDaTela();
     if (!validar()) return;
     if (!(await confirmarRepetidas())) return;
-    const cabecalho = { filial: Number($("#filial").val()), solicitante: Number($("#solicitante_id").val()) };
+    const cabecalho = { filial: Number($("#filial").val()), solicitante: Number($("#solicitante_id").val()), retrabalho_id: Number($("#retrabalho_id").val()) || null };
     let r;
     if (modo === "create") {
         r = await api_requisicao("POST", "/solicitacoes_compra/", { ...cabecalho, itens: itens.map((i) => (i.tipo === "S" ? corpoServico(i) : (i.sem_cadastro ? corpoSemCadastro(i) : corpoProduto(i)))) });
@@ -665,6 +682,7 @@ async function carregarRegistro() {
         $("#filial").append($("<option>").val(registro.filial).text(`${registro.filial} - ${registro.empresa || ""}`));
     }
     $("#filial").val(registro.filial);
+    definirRetrabalho(registro.retrabalho_id, registro.retrabalho_texto);
     definirSolicitante(registro.solicitante, `${registro.solicitante} - ${registro.solicitante_nome || ""}`);
     $("#data").val(registro.data);
     if (tipoRegistro === "S") {
@@ -767,6 +785,8 @@ export async function iniciarFormulario(modoTela) {
             desenharItens();
         });
         $("#solicitante-buscar, #solicitante-texto").on("click", escolherSolicitante);
+        $("#retrabalho-buscar, #retrabalho-texto").on("click", escolherRetrabalho);
+        $("#retrabalho-texto").on("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); escolherRetrabalho(); } });
         $("#solicitante-texto").on("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); escolherSolicitante(); } });
         const $l = $("#lista_itens");
         $l.on("click", ".item-buscar, .item-produto", function () { escolherProduto(indiceDe(this)); });

@@ -168,6 +168,12 @@ class UserLog extends BaseController
         'sala' => ['nome' => 'Salas de aula', 'tela' => 'pedagogia/cadastros/salas/view/'],
         'turma' => ['nome' => 'Turmas', 'tela' => 'pedagogia/cadastros/turmas/view/'],
         'pauta' => ['nome' => 'Pautas de chamada', 'tela' => 'pedagogia/pautas/chamada/'],
+        'pauta_aula' => ['nome' => 'Aluno x presença', 'tela' => 'pedagogia/cadastros/presencas/view/'],
+        'pauta_aula_reposicao' => ['nome' => 'Reposições de aulas', 'tela' => 'pedagogia/cadastros/reposicoes/view/'],
+        'avaliacoes' => ['nome' => 'Avaliações', 'tela' => 'pedagogia/cadastros/avaliacoes/view/'],
+        'contrato_turma' => ['nome' => 'Transferências entre turmas', 'tela' => 'pedagogia/cadastros/transferencias/view/'],
+        'extra_classe' => ['nome' => 'Atividades extra classe', 'tela' => 'pedagogia/cadastros/extra_classes/view/'],
+        'extra_classe_matricula' => ['nome' => 'Matrículas em atividades extra classe', 'tela' => 'pedagogia/cadastros/extra_matriculas/view/'],
         // Parâmetros > Parâmetros do sistema (o código do registro é ignorado: a tela é uma só)
         'parametros' => ['nome' => 'Parâmetros do sistema', 'tela' => 'param/parameters#'],
         'empresas' => ['nome' => 'Empresas', 'tela' => 'param/companies/view/'],
@@ -239,6 +245,8 @@ class UserLog extends BaseController
         // Créditos de CBS/IBS: marcação "sem direito" (registro = ID do documento) e a credencial da Receita por raiz de CNPJ
         'credito_ibscbs_documento' => ['nome' => 'Créditos de CBS/IBS', 'tela' => 'accounting/ibs_cbs_credits#'],
         'credito_ibscbs_configuracao' => ['nome' => 'Credencial da Receita (CBS)', 'tela' => 'accounting/ibs_cbs_credits/configuracao?base='],
+        'debito_cbs_documento' => ['nome' => 'Débitos de CBS', 'tela' => 'accounting/cbs_debits#'],
+        'cbs_darf' => ['nome' => 'DARF da CBS', 'tela' => 'accounting/cbs_debits#'],
         'regras_comis' => ['nome' => 'Regras de comissão', 'tela' => 'general/commission_rules/view/'],
         'regras_desconto' => ['nome' => 'Regras de desconto', 'tela' => 'general/discount_rules/view/'],
         'obs_prod' => ['nome' => 'Histórico (observações) do produto', 'tela' => 'general/products/view/'],

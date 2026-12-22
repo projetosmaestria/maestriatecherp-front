@@ -180,6 +180,7 @@ function desenharServico(o) {
             ${linha("Serviço", o.servico ? `<span class="grid-numero">${escapar(o.servico)}</span>${o.grupo ? `<div class="grid-subtitulo">${escapar(o.grupo)}</div>` : ""}` : `<span class="grid-subtitulo">descrição livre: ${escapar(o.descricao_livre || "")}</span>`)}
             ${o.servico && o.descricao_livre ? linha("Pedido original", escapar(o.descricao_livre)) : ""}
             ${linha("Solicitante", escapar(o.solicitante_nome || ""))}
+            ${o.retrabalho_id ? linha("Retrabalho", `<a href="${base()}/ppcp/reworks/view/${escapar(o.retrabalho_id)}">${escapar(o.retrabalho_texto || o.retrabalho_id)}</a>`) : ""}
             ${linha("Empresa", escapar(o.empresa || `Empresa ${o.filial}`))}
             ${linha("Solicitada em", dataBr(o.data))}
             ${linha("Data desejada", o.data_desejada ? dataBr(o.data_desejada) : '<span class="grid-subtitulo">não informada</span>')}
@@ -230,6 +231,7 @@ function desenharSemCadastro(o) {
             ${linha("Grupo", o.grupo ? escapar(`${o.grupo} - ${o.grupo_nome || ""}`) : '<span class="grid-subtitulo">não informado</span>')}
             ${link ? linha("Referência", `<a href="${escapar(link)}" target="_blank" rel="noopener noreferrer" class="text-break">${escapar(link)}</a>`) : ""}
             ${linha("Solicitante", escapar(o.solicitante_nome || ""))}
+            ${o.retrabalho_id ? linha("Retrabalho", `<a href="${base()}/ppcp/reworks/view/${escapar(o.retrabalho_id)}">${escapar(o.retrabalho_texto || o.retrabalho_id)}</a>`) : ""}
             ${linha("Empresa", escapar(o.empresa || `Empresa ${o.filial}`))}
             ${linha("Solicitada em", dataBr(o.data))}
             ${linha("Data esperada", o.data_expec_receb ? dataBr(o.data_expec_receb) : '<span class="grid-subtitulo">não informada</span>')}
@@ -262,6 +264,7 @@ export function desenharResumo(o) {
         <section class="pd-secao">
             ${linha("Produto", `<span class="grid-numero">${escapar(o.produto)}</span>${o.referencia ? ` · ref. ${escapar(o.referencia)}` : ""}${o.produto_info && o.produto_info.grupo ? `<div class="grid-subtitulo">${escapar(o.produto_info.grupo)}${o.produto_info.marca ? ` · ${escapar(o.produto_info.marca)}` : ""}</div>` : ""}`)}
             ${linha("Solicitante", escapar(o.solicitante_nome || ""))}
+            ${o.retrabalho_id ? linha("Retrabalho", `<a href="${base()}/ppcp/reworks/view/${escapar(o.retrabalho_id)}">${escapar(o.retrabalho_texto || o.retrabalho_id)}</a>`) : ""}
             ${linha("Empresa", escapar(o.empresa || `Empresa ${o.filial}`))}
             ${linha("Solicitada em", dataBr(o.data))}
             ${linha("Data esperada", o.data_expec_receb ? dataBr(o.data_expec_receb) : '<span class="grid-subtitulo">não informada</span>')}

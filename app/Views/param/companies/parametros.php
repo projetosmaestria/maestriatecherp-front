@@ -135,10 +135,10 @@
                                     </div>
                                 </div>
 
-                                <!-- ABA: DOCUMENTOS FISCAIS (SysNF): NFS-e, NFC-e e NF-e. Grava na hora, com os próprios botões (public/dist/js/param/companies/sysnf.js) -->
+                                <!-- ABA: DOCUMENTOS FISCAIS (SysNF): NFS-e, NFC-e, NF-e e CT-e. Grava na hora, com os próprios botões (public/dist/js/param/companies/sysnf.js) -->
                                 <div class="tab-pane fade" id="tab-sysnf" role="tabpanel" aria-labelledby="tab-sysnf-tab">
                                     <p class="ajuda mt-0">
-                                        Emissão de <b>NFS-e, NFC-e e NF-e</b> pelo SysNF (<span id="sysnf_url_ajuda">sysnf.com.br</span>). Esta aba <b>grava na hora</b>, com os botões de cada bloco (o botão "Salvar Parâmetros" do rodapé não vale aqui).
+                                        Emissão de <b>NFS-e, NFC-e, NF-e e CT-e</b> pelo SysNF (<span id="sysnf_url_ajuda">sysnf.com.br</span>). Esta aba <b>grava na hora</b>, com os botões de cada bloco (o botão "Salvar Parâmetros" do rodapé não vale aqui).
                                         Só o <b>supervisor</b> configura: os tokens e o certificado digital nunca voltam para a tela, que mostra apenas se estão cadastrados.
                                     </p>
 
@@ -160,6 +160,7 @@
                                                         <div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input sysnf-tipo" id="sysnf_tipo_nfse" value="nfse"><label class="custom-control-label" for="sysnf_tipo_nfse">NFS-e (serviços)</label></div>
                                                         <div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input sysnf-tipo" id="sysnf_tipo_nfce" value="nfce"><label class="custom-control-label" for="sysnf_tipo_nfce">NFC-e (consumidor)</label></div>
                                                         <div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input sysnf-tipo" id="sysnf_tipo_nfe" value="nfe"><label class="custom-control-label" for="sysnf_tipo_nfe">NF-e (produtos)</label></div>
+                                                        <div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input sysnf-tipo" id="sysnf_tipo_cte" value="cte"><label class="custom-control-label" for="sysnf_tipo_cte">CT-e (transporte)</label></div>
                                                     </div>
                                                     <small class="ajuda d-block">Só os marcados podem ser emitidos pelo Maestria ERP.</small>
                                                 </div>
@@ -175,7 +176,7 @@
                                                         <input type="password" class="form-control" id="sysnf_token_emitente" placeholder="Gerado ao cadastrar o certificado" autocomplete="new-password" maxlength="255">
                                                         <div class="input-group-append"><button type="button" class="btn btn-outline-danger" id="btn_sysnf_remover_token_emitente" title="Apagar o token do emitente"><i class="fas fa-trash-alt"></i></button></div>
                                                     </div>
-                                                    <small class="ajuda d-block">Um só para NFS-e, NFC-e e NF-e. Normalmente é gravado sozinho no cadastro do emitente (abaixo).</small>
+                                                    <small class="ajuda d-block">Um só para NFS-e, NFC-e, NF-e e CT-e. Normalmente é gravado sozinho no cadastro do emitente (abaixo).</small>
                                                 </div>
                                             </div>
                                             <div class="text-right">

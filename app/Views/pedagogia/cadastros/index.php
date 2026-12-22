@@ -5,7 +5,14 @@
 /** @var array $cadastro configuração de App\Controllers\Pedagogia\Cadastros::CADASTROS */
 $c = $cadastro;
 $item = $c['item'];
+// Código da função na tela ('permissoes' do cadastro: função que usa outro código)
+$perm = static fn (string $funcao): string => $c['permissoes'][$funcao] ?? $item . '.' . $funcao;
 $base = 'pedagogia/cadastros/' . $c['chave'];
+// Período: true = aulas (de … até hoje, o padrão das Pautas); [rótulo, até hoje?] nas outras telas
+$datas = $c['datas'] ?? false;
+[$rotuloDatas, $ateHoje, $diasAntes] = (is_array($datas) ? $datas : ['Aulas de', true]) + [2 => 0];
+// Início do período ao abrir (e no Limpar): Aluno x presença mostra os últimos 30 dias
+$dataDe = $diasAntes ? date('Y-m-d', strtotime('-' . (int) $diasAntes . ' days')) : '';
 // Itens do menu Mais ações (sem a permissão, o clique mostra o aviso): ação => código
 $avisos = [
     'cursos' => ['turmas' => '1055.01', 'duplicar' => '1055.02'],
@@ -14,9 +21,19 @@ $avisos = [
     'disciplinas' => ['cursos' => '1055.01', 'duplicar' => '1057.02'],
     'salas' => ['duplicar' => '1058.02'],
     'turmas' => ['recalcular' => '434.06', 'justificar' => '434.06', 'pre-pauta' => '434.10', 'alunos' => '434.07',
-        'professor-sala' => '434.09', 'copia' => '434.08', 'pauta-turma' => '1059.03', 'pautas' => '1059.01'],
+        'professor-sala' => '434.09', 'copia' => '434.08', 'pauta-turma' => '1059.03', 'pautas' => '1059.01',
+        'notas-turma' => '1061.05', 'avaliacoes' => '1061.01', 'transferencias' => '1062.01', 'transferir' => '1062.02'],
     'pautas' => ['lancar' => '1059.02', 'excluir-chamada' => '180.01', 'finalizar' => '1059.04', 'pauta-turma' => '1059.03',
         'evasao' => '1059.03', 'turma' => '434.01'],
+    'reposicoes' => ['alterar' => '1059.06', 'presenca' => '1059.06', 'excluir' => '1059.06', 'guia' => '1059.03',
+        'obs-ver' => '001.10', 'aluno' => '001.01', 'pauta' => '1059.01', 'historico' => '065.01'],
+    'presencas' => ['contato' => '1059.05', 'justificar' => '1059.05', 'retirar-justificativa' => '1059.05', 'reposicao' => '1059.06',
+        'mensagem' => '1032.03', 'obs-ver' => '001.10', 'obs-nova' => '001.19', 'aluno' => '001.01', 'pauta' => '1059.01', 'historico' => '065.01'],
+    'avaliacoes' => ['turma' => '434.01', 'pautas' => '1059.01', 'outras' => '1061.01', 'notas-turma' => '1061.05', 'nova' => '1061.02'],
+    'transferencias' => ['termo' => '1062.05', 'desfazer' => '1062.04', 'contrato' => '017.01', 'turma-origem' => '434.01', 'turma-destino' => '434.01',
+        'frequencia' => '1059.01'],
+    'extra_classes' => ['matricular' => '463.05', 'chamada' => '463.06', 'pauta' => '463.07', 'certificados' => '463.07', 'matriculas' => '463.01'],
+    'extra_matriculas' => ['certificado' => '463.07', 'atividade' => '463.01', 'remover' => '463.05'],
 ][$c['chave']] ?? [];
 ?>
 
@@ -51,13 +68,42 @@ $avisos = [
                         </div>
                     </div>
                 <?php endif ?>
-                <?php if (empty($c['sem_remover'])): ?>
-                    <button type="button" class="btn btn-outline-danger tn-remover" <?= $pode_excluir ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao($item . '.04') ?>>
-                        <i class="fas fa-trash-alt mr-1"></i> Remover selecionados
+                <?php if ($c['chave'] === 'transferencias'): ?>
+                    <button <?= bloqueio_permissao('1062.05') ?> type="button" class="btn btn-outline-secondary" id="btnTermoSelecionadas" title="Termo de transferência das selecionadas (até 10)">
+                        <i class="fas fa-file-pdf mr-1"></i> Termos<span class="qtd-selecionadas"></span>
                     </button>
                 <?php endif ?>
-                <?php if (empty($c['sem_novo'])): ?>
-                    <a <?= bloqueio_permissao($item . '.02') ?> href="<?= base_url($base . '/create') ?>" class="btn btn-primary tn-novo">
+                <?php if ($c['chave'] === 'extra_matriculas'): ?>
+                    <button <?= bloqueio_permissao('463.07') ?> type="button" class="btn btn-outline-secondary" id="btnCertificadosSelecionados" title="Certificado das matrículas selecionadas (até 10)">
+                        <i class="fas fa-award mr-1"></i> Certificados<span class="qtd-selecionadas"></span>
+                    </button>
+                <?php endif ?>
+                <?php if (empty($c['sem_remover'])): ?>
+                    <?php
+                    // Texto do botão (Transferências: "Desfazer selecionadas"): [rótulo, complemento sem seleção, ícone]
+                    [$rotuloRemover, $vazioRemover, $iconeRemover] = $c['remover_botao'] ?? ['Remover', 'selecionados', 'fa-trash-alt'];
+                    ?>
+                    <button type="button" class="btn btn-outline-danger tn-remover" <?= $pode_excluir ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao($c['perm_excluir'] ?? $perm('04')) ?>
+                        <?= isset($c['remover_botao']) ? 'data-rotulo="' . esc($rotuloRemover, 'attr') . '" data-vazio="' . esc($vazioRemover, 'attr') . '" data-icone="' . esc($iconeRemover, 'attr') . '"' : '' ?>>
+                        <i class="fas <?= esc($iconeRemover, 'attr') ?> mr-1"></i> <?= esc($rotuloRemover . ' ' . $vazioRemover) ?>
+                    </button>
+                <?php endif ?>
+                <?php if (!empty($c['lote_presenca'])): ?>
+                    <?php // Aluno x presença: ações nos selecionados da grid (o JS liga o clique e mostra a quantidade) ?>
+                    <button type="button" id="btnMensagemLote" class="btn btn-outline-secondary" <?= has_permission('1032.03') ? 'disabled' : bloqueio_permissao('1032.03') ?> title="Mensagem pelo WhatsApp (MaestriaTech Chat) para os alunos das faltas selecionadas">
+                        <i class="fab fa-whatsapp mr-1"></i> Mensagem<span class="qtd-lote"></span>
+                    </button>
+                    <button type="button" id="btnContatoLote" class="btn btn-primary" <?= has_permission('1059.05') ? 'disabled' : bloqueio_permissao('1059.05') ?> title="Marcar o contato efetuado das faltas selecionadas">
+                        <i class="fas fa-phone-alt mr-1"></i> Contato efetuado<span class="qtd-lote"></span>
+                    </button>
+                <?php endif ?>
+                <?php if (!empty($c['novo_modal'])): ?>
+                    <?php // O cadastro abre numa janela da própria listagem (o JS da tela liga o clique) ?>
+                    <button type="button" id="btnNovoRegistro" <?= bloqueio_permissao($c['perm_novo'] ?? ($item . '.02')) ?> class="btn btn-primary tn-novo">
+                        <i class="fas fa-plus mr-1"></i> <?= esc($c['novo']) ?>
+                    </button>
+                <?php elseif (empty($c['sem_novo'])): ?>
+                    <a <?= bloqueio_permissao($perm('02')) ?> href="<?= base_url($base . '/create') ?>" class="btn btn-primary tn-novo">
                         <i class="fas fa-plus mr-1"></i> <?= esc($c['novo']) ?>
                     </a>
                 <?php endif ?>
@@ -67,7 +113,7 @@ $avisos = [
 </div>
 
 <div class="content tela" id="tela_cadastro" data-cadastro="<?= esc($c['chave'], 'attr') ?>" data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>"
-    <?= bloqueio_permissao($c['aviso_alterar'] ?? ($item . '.03'), 'data-aviso-alterar') ?><?php foreach ($avisos as $acao => $codigo): ?> <?= bloqueio_permissao($codigo, 'data-aviso-' . $acao) ?><?php endforeach ?>>
+    <?= bloqueio_permissao($c['aviso_alterar'] ?? $perm('03'), 'data-aviso-alterar') ?><?php foreach ($avisos as $acao => $codigo): ?> <?= bloqueio_permissao($codigo, 'data-aviso-' . $acao) ?><?php endforeach ?>>
     <div class="container-fluid">
         <section class="card tn-card-filtros" aria-label="Filtros">
             <div class="card-body">
@@ -91,13 +137,13 @@ $avisos = [
                     <?php endforeach ?>
                     <?php if (!empty($c['datas'])): ?>
                         <div class="form-group">
-                            <label for="filtro_data_de">Aulas de</label>
-                            <input type="date" id="filtro_data_de" class="form-control filtro-rapido" data-campo="data_de" data-padrao="">
+                            <label for="filtro_data_de"><?= esc($rotuloDatas) ?></label>
+                            <input type="date" id="filtro_data_de" class="form-control filtro-rapido" data-campo="data_de" data-padrao="<?= $dataDe ?>"<?= $dataDe ? ' value="' . $dataDe . '"' : '' ?>>
                         </div>
                         <div class="form-group">
                             <label for="filtro_data_ate">Até</label>
-                            <?php // Ao abrir (e no Limpar): aulas até hoje, as mais recentes primeiro ?>
-                            <input type="date" id="filtro_data_ate" class="form-control filtro-rapido" data-campo="data_ate" data-padrao="<?= date('Y-m-d') ?>" value="<?= date('Y-m-d') ?>">
+                            <?php // Pautas, ao abrir (e no Limpar): aulas até hoje, as mais recentes primeiro ?>
+                            <input type="date" id="filtro_data_ate" class="form-control filtro-rapido" data-campo="data_ate" data-padrao="<?= $ateHoje ? date('Y-m-d') : '' ?>"<?= $ateHoje ? ' value="' . date('Y-m-d') . '"' : '' ?>>
                         </div>
                     <?php endif ?>
                     <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
@@ -135,8 +181,9 @@ $avisos = [
 <?php if ($pode_excluir): ?>
     <?= $this->section('delete_content') ?>
     <div class="row col-sm-12">
-        <p class="mb-2">Remover definitivamente o(s) registro(s) selecionado(s)?</p>
-        <p class="text-muted small mb-0"><?= esc($c['remover']) ?> Se algum selecionado estiver em uso, nenhum é removido.</p>
+        <p class="mb-2"><?= esc($c['remover_pergunta'] ?? 'Remover definitivamente o(s) registro(s) selecionado(s)?') ?></p>
+        <p class="mb-2 font-weight-bold d-none" id="remover_detalhe"></p>
+        <p class="text-muted small mb-0"><?= esc($c['remover']) ?> <?= esc($c['remover_regra'] ?? 'Se algum selecionado estiver em uso, nenhum é removido.') ?></p>
     </div>
     <?= $this->endSection() ?>
     <?= $this->include('includes/modals/delete') ?>

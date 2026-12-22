@@ -5,7 +5,7 @@
 <?php
 /*
  * Consulta CTE (TFRM_ConsultaCTE do desktop): filtros, lista dos CT-e emitidos e a prévia com as abas do desktop.
- * Montado por index.js; as ações com a SEFAZ continuam no SAX desktop.
+ * Montado por index.js; transmitir, consultar na SEFAZ e DACTE pelo SysNF (empresa habilitada); cancelar, carta e e-mail no desktop.
  */
 ?>
 
@@ -42,7 +42,7 @@
     </div>
 </div>
 
-<div class="content tela" <?= bloqueio_permissao(['033.04', '033.09'], 'data-aviso-excluir') ?>>
+<div class="content tela" <?= bloqueio_permissao(['033.04', '033.09'], 'data-aviso-excluir') ?> <?= bloqueio_permissao('033.20', 'data-aviso-transmitir') ?> <?= bloqueio_permissao('033.02', 'data-aviso-dacte') ?>>
     <div class="container-fluid">
         <div class="card">
             <div class="card-body pb-2">
@@ -88,7 +88,8 @@
                     </div>
                 </form>
                 <p class="ajuda mb-0 mt-1">Os CT-e emitidos pelo Maestria ERP. Pendentes e transmitidos aguardando retorno sempre aparecem. Clique num CT-e para ver os dados, baixar o XML e,
-                    se ainda não foi transmitido ou foi rejeitado, excluir. Transmitir, cancelar, consultar na SEFAZ, carta de correção, DACTE e e-mail ficam no SAX desktop.</p>
+                    se ainda não foi transmitido ou foi rejeitado, excluir. Se a empresa emite CT-e pelo SysNF (Empresas &gt; Parâmetros da empresa), dá para transmitir, consultar na SEFAZ
+                    e abrir o DACTE (só modal rodoviário). Cancelar, carta de correção e e-mail ficam no SAX desktop.</p>
             </div>
             <div class="card-body pt-0">
                 <div id="grid-lista"></div>
