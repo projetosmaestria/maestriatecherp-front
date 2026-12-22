@@ -10,7 +10,8 @@ import { abrirBusca } from "../modal_busca.js";
  *                      administração e locação atual)
  *   textoImovel(r)     "código - identificação", o texto gravado no campo da tela
  * params: filtros do /imovel/ ({ ativo: "S" } por padrão; { filial } para uma empresa; { tipo_admin: "A" } só os
- * administrados). Pode ser uma função, lida a cada busca (ex.: a empresa escolhida no formulário).
+ * administrados). `multiplo` ({ rotulo, resumo, aoConfirmar }, ver modal_busca.js) marca vários imóveis e confirma juntos,
+ * no lugar de aoSelecionar. Os params podem ser uma função, lida a cada busca (ex.: a empresa escolhida no formulário).
  */
 
 const textoValido = (t) => (/[\p{L}\p{N}]/u.test(String(t ?? "")) ? String(t).trim() : "");
@@ -48,6 +49,6 @@ export function configBuscaImovel({ titulo = "Selecionar imóvel", params = { at
 }
 
 /** Abre o modal de busca de imóvel. */
-export function buscarImovel({ titulo, params, aoSelecionar, aoLimpar, temValor } = {}) {
-    return abrirBusca({ ...configBuscaImovel({ titulo, params }), aoSelecionar, aoLimpar, temValor });
+export function buscarImovel({ titulo, params, aoSelecionar, aoLimpar, temValor, multiplo } = {}) {
+    return abrirBusca({ ...configBuscaImovel({ titulo, params }), aoSelecionar, aoLimpar, temValor, multiplo });
 }

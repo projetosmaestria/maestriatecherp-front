@@ -3,6 +3,7 @@ import { iniciarHistorico } from "../../../helpers/historico.js";
 import { buscarLocacao, nomeLocatario } from "../../../helpers/buscas/locacao.js";
 import { buscarServico, textoServico } from "../../../helpers/buscas/servico.js";
 import { escapar, dataBr, moeda } from "../../../helpers/acoes_registro.js";
+import { datasDasParcelas } from "../../../helpers/parcelas.js";
 
 /*
  * Cadastro do lançamento extra da locação (criar, editar e visualizar), como u_cadastroExtraLocacao.pas:
@@ -38,19 +39,6 @@ const marcarAlterado = () => { if (!leitura()) alterado = true; };
 const hoje = () => new Date().toLocaleDateString("sv-SE");
 const inteiro = (seletor) => Number.parseInt($(seletor).val(), 10);
 const lerValor = () => Number(String($("#valor").val() || "").replace(",", "."));
-
-/** Datas das parcelas: a 1ª na data informada; as seguintes no mês seguinte, no dia escolhido (até o último dia do mês). */
-function datasDasParcelas(primeira, quantidade, dia) {
-    const [ano, mes] = primeira.split("-").map(Number);
-    const datas = [primeira];
-    for (let i = 1; i < quantidade; i++) {
-        const alvo = new Date(Date.UTC(ano, mes - 1 + i, 1));
-        const ultimo = new Date(Date.UTC(alvo.getUTCFullYear(), alvo.getUTCMonth() + 1, 0)).getUTCDate();
-        alvo.setUTCDate(Math.min(dia, ultimo));
-        datas.push(alvo.toISOString().slice(0, 10));
-    }
-    return datas;
-}
 
 /** Prévia das parcelas (só na inclusão). */
 function desenharPrevia() {

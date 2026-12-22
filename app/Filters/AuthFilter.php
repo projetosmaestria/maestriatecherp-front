@@ -12,7 +12,19 @@ class AuthFilter implements FilterInterface
     {
         //exit("<pre>".print_r(session()->get('user_data'),true)."</pre>");
         if(!session()->has('logged_in')) {
+            $this->guardarRetorno($request);
             return redirect()->to(base_url('auth'));
+        }
+
+        // Sem uso além do tempo (Inatividade_helper.php): encerra ao abrir uma página e volta a ela depois do login.
+        // As consultas automáticas das telas não passam por aqui nem contam como uso
+        if ($this->abrindoPagina($request)) {
+            if (sessao_inativa(INATIVIDADE_TOLERANCIA)) {
+                $this->guardarRetorno($request);
+                sessao_encerrar_por_inatividade();
+                return redirect()->to(base_url('auth'))->with('error', sessao_aviso_inatividade());
+            }
+            sessao_registrar_atividade();
         }
 
         // Com várias empresas, a sessão precisa saber a empresa (sessões de antes da mudança fazem login de novo)
@@ -26,6 +38,13 @@ class AuthFilter implements FilterInterface
         if (multi_empresa() && $this->abrindoPagina($request) && empresa_conferir_sessao()) {
             session()->remove(['logged_in', 'user_data', 'token', 'empresa', 'modulo']);
             return redirect()->to(base_url('auth'))->with('error', 'O servidor da sua empresa foi atualizado. Entre novamente com o seu usuário e senha.');
+        }
+    }
+
+    private function guardarRetorno(RequestInterface $request): void
+    {
+        if ($this->abrindoPagina($request)) {
+            sessao_guardar_retorno(uri_string(), $request->getUri()->getQuery());
         }
     }
 
