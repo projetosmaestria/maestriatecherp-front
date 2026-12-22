@@ -1621,8 +1621,6 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('contract_reports/exportar/(:alpha)', 'Contract_reports::exportar/$1');
         $routes->get('contract_export', 'Contract_export::index');
         $routes->get('contract_export/exportar/(:alpha)', 'Contract_export::exportar/$1');
-        $routes->get('financial_overview', 'Financial_overview::index');
-        $routes->get('financial_overview/exportar/(:alpha)', 'Financial_overview::exportar/$1');
         $routes->get('parameters', 'Parameters::index');
     });
 

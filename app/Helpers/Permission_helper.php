@@ -1573,7 +1573,6 @@ if (!function_exists('permissoes_grupos')) {
                     '85' => ['renovar contratos', 'Renovar contratos'],
                     '86' => ['enviar contratos, orçamentos e pedidos para assinatura eletrônica', 'Enviar contrato para assinatura eletrônica'],
                     '49' => ['imprimir o contrato com um modelo de documento', 'Visualizar HTML'],
-                    '63' => ['inserir ou trocar as edições da assinatura', 'Trocar Edições'],
                     // Janela de produtos e laudo técnico (menu "Mais ações" das listagens)
                     '17' => ['consultar os produtos de orçamentos e ordens de serviço', 'Produtos do Contrato/Orçamento/O.S.'],
                     '44' => ['ver o laudo técnico de ordens de serviço', 'Ver Laudo Técnico'],
