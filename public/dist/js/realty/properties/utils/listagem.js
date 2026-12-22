@@ -29,6 +29,16 @@ function colunaAcoes(r) {
 }
 
 // Desenho das colunas próprias da tela (pelo tipo do catálogo de GET /grid_preferencia/imoveis); as demais usam formatarValor()
+// Shopping: box com uma locação ativa em cada empresa; o locatário aparece uma vez, com as locações dele abaixo
+function locacoesPorLocatario(locacoes) {
+    const grupos = new Map();
+    locacoes.forEach((l) => {
+        const nome = l.locatario_nome || "Locatário não encontrado";
+        grupos.set(nome, [...(grupos.get(nome) || []), l]);
+    });
+    return [...grupos].map(([nome, lista]) => `<div>${escapar(nome)}</div>${lista.map((l) => `<div class="grid-subtitulo">Locação ${escapar(l.codigo)} · ${escapar(l.empresa_nome || `Empresa ${l.filial}`)}</div>`).join("")}`).join("");
+}
+
 const DESENHOS = {
     imovel: (r) => `<div class="grid-titulo">${escapar(r.identificacao || "(sem identificação)")}</div><div class="grid-subtitulo">Cód. ${escapar(r.codigo)}</div>`,
     codigo: (r) => `<span class="grid-numero">${escapar(r.codigo)}</span>`,
@@ -37,9 +47,12 @@ const DESENHOS = {
     proprietario: (r) => (r.proprietario_nome
         ? `<div>${escapar(r.proprietario_nome)}</div>${r.qtd_proprietarios > 1 ? `<div class="grid-subtitulo">+ ${r.qtd_proprietarios - 1} proprietário${r.qtd_proprietarios > 2 ? "s" : ""}</div>` : ""}`
         : '<span class="grid-subtitulo">Sem proprietário</span>'),
-    locacao: (r) => (r.locatario_nome
-        ? `<div>${escapar(r.locatario_nome)}</div><div class="grid-subtitulo">Locação ${escapar(r.locacao_codigo)}</div>`
-        : '<span class="badge badge-light border">Disponível</span>'),
+    locacao: (r) => {
+        if ((r.locacoes || []).length > 1) return locacoesPorLocatario(r.locacoes);
+        return r.locatario_nome
+            ? `<div>${escapar(r.locatario_nome)}</div><div class="grid-subtitulo">Locação ${escapar(r.locacao_codigo)}</div>`
+            : '<span class="badge badge-light border">Disponível</span>';
+    },
     situacao: (r) => (r.ativo === "N" ? '<span class="badge badge-secondary">Inativo</span>' : '<span class="badge badge-success">Ativo</span>'),
     contagem: (r, c) => quantidade(r[c.dado]),
     coeficiente: (r, c) => coeficiente(r[c.dado]),
