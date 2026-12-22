@@ -23,8 +23,10 @@ function preencher(s) {
     $(".campo-uso").each(function () {
         $(this).prop("checked", s[this.name] === $(this).data("marcado"));
     });
-    // Abre "Outros módulos" quando algum uso de lá estiver marcado
-    if ($("#secao_outros .campo-uso:checked").length) $("#secao_outros").addClass("show");
+    // Abre "Outros módulos" e "Pedagógico" quando algum uso de lá estiver marcado
+    ["#secao_outros", "#secao_pedagogico"].forEach((secao) => {
+        if ($(`${secao} .campo-uso:checked`).length) $(secao).addClass("show");
+    });
     atualizarPrevia();
 }
 

@@ -176,6 +176,8 @@ $(async function () {
         guardarFiltros();
         if (tabela) tabela.ajax.reload();
     };
+    // Depois de uma ação (menu, prévia, janela): a grid volta na mesma página
+    const recarregarGrid = () => tabela && tabela.ajax.reload(null, false);
 
     // Filtro avançado: qualquer campo do cadastro (inclusive fora da grid), salvo por usuário ou para todos
     filtroAvancado = criarFiltroAvancado({
@@ -193,10 +195,18 @@ $(async function () {
     });
     const [, colunasGrid] = await Promise.all([filtroAvancado.restaurar(lerAvancadoSalvo()), carregarColunasGrid(def.tela)]);
 
+    // Texto do botão: "Remover (3)" (Transferências: "Desfazer (3)", data-rotulo/-vazio/-icone do botão)
+    const $remover = $("#btnAbrirRemover");
+    const rotuloRemover = $remover.data("rotulo") || "Remover";
     const atualizarBotaoRemover = () => {
         const qtd = tabela.column(0).checkboxes.selected().count();
-        $("#btnAbrirRemover").prop("disabled", qtd === 0).html(`<i class="fas fa-trash-alt mr-1"></i> Remover${qtd ? ` (${qtd})` : " selecionados"}`);
+        $remover.prop("disabled", qtd === 0).html(`<i class="fas ${$remover.data("icone") || "fa-trash-alt"} mr-1"></i> ${rotuloRemover}${qtd ? ` (${qtd})` : ` ${$remover.data("vazio") || "selecionados"}`}`);
+        $(".tela-acoes .qtd-selecionadas").text(qtd ? ` (${qtd})` : "");
     };
+    if ($remover.data("rotulo")) {
+        $("#modalDelete .modal-title").text(`Confirme para ${String(rotuloRemover).toLowerCase()}`);
+        $("#btnRemover").text(rotuloRemover);
+    }
 
     // Grid com as colunas do usuário; recriada quando ele muda as colunas
     const montarGrid = () => {
@@ -222,9 +232,10 @@ $(async function () {
         $("#filtro_texto").trigger("focus");
     });
 
+    let painel = null;
     if (def.previa) {
         // Cursos: o clique na linha abre a prévia; duplo clique, Enter ou "Abrir cadastro" abre o registro
-        const painel = criarPainelDetalhe({
+        painel = criarPainelDetalhe({
             chave: def.tela,
             carregar: def.previa.carregar,
             desenhar: (d) => ({
@@ -235,7 +246,8 @@ $(async function () {
         });
         ligarPreviaGrid({
             painel, container: "#grid-lista", grid: "#datatable-cadastro-pedagogia", tabela: () => tabela,
-            abrir: (codigo) => (location.href = rotaVer(codigo)),
+            // Reposições: o registro abre numa janela da própria listagem (def.abrir)
+            abrir: (codigo) => (def.abrir ? def.abrir(codigo, registros.get(String(codigo)), recarregarGrid) : (location.href = rotaVer(codigo))),
         });
     } else {
         // Clique na linha abre o registro; caixa de seleção e botões mantêm o próprio comportamento
@@ -251,7 +263,13 @@ $(async function () {
     $(document).on("click", "[data-acao-cadastro]", function (e) {
         e.preventDefault();
         const r = registros.get(String($(this).data("codigo")));
-        if (r && def.acao) def.acao($(this).data("acao-cadastro"), r, { recarregar: () => tabela && tabela.ajax.reload(null, false) });
+        if (r && def.acao) def.acao($(this).data("acao-cadastro"), r, { recarregar: recarregarGrid });
+    });
+
+    // Detalhe da remoção na confirmação (Avaliações: quantas notas saem junto)
+    $("#modalDelete").on("show.bs.modal", () => {
+        const texto = def.textoRemocao ? def.textoRemocao(tabela.column(0).checkboxes.selected().toArray().map((id) => registros.get(String(id))).filter(Boolean)) : "";
+        $("#remover_detalhe").text(texto).toggleClass("d-none", !texto);
     });
 
     // Remoção dos selecionados: tudo ou nada (a API responde 409 com os que estão em uso)
@@ -260,7 +278,7 @@ $(async function () {
         if (!ids.length) return;
         const resultado = await api_requisicao("DELETE", `${def.api}/${ids.join(",")}`);
         if (!resultado.ok) {
-            avisarErroApi(resultado, "Não foi possível remover");
+            avisarErroApi(resultado, `Não foi possível ${String(rotuloRemover).toLowerCase()}`);
             return;
         }
         toastr["success"](resultado.mensagem || "Registro(s) removido(s).", "Sucesso");
@@ -280,8 +298,8 @@ $(async function () {
         abrirExportacao({ url: `${rota}/exportar/${formato}?${params}`, formato, tabela, titulo: $(".tela-cabecalho h1").first().text().trim() });
     });
 
-    // Botões próprios da tela (Pautas: relatórios do cabeçalho com os filtros atuais)
-    if (def.aoIniciar) def.aoIniciar({ lerFiltros, tabela: () => tabela });
+    // Botões próprios da tela (Pautas: relatórios do cabeçalho com os filtros atuais; Reposições: Nova reposição)
+    if (def.aoIniciar) def.aoIniciar({ lerFiltros, tabela: () => tabela, painel, recarregar: recarregarGrid });
 
     $("#filtro_texto").trigger("focus");
 });

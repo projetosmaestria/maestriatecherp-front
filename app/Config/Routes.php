@@ -595,6 +595,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Vendas > Consulta CTE (TFRM_ConsultaCTE do desktop)
         $routes->get('cte_consultation', 'Cte_consultation::index');
         $routes->get('cte_consultation/xml/(:num)', 'Cte_consultation::xml/$1');
+        $routes->get('cte_consultation/dacte/(:num)', 'Cte_consultation::dacte/$1');
+        $routes->get('cte_consultation/carta/(:num)', 'Cte_consultation::carta/$1');
         $routes->get('cte_consultation/exportar/(:alpha)', 'Cte_consultation::exportar/$1');
         // Vendas > Utilitários > Agenda, Importação Planilha de Serviços e Importação de Produtos
         $routes->get('agenda', 'Agenda::index');
@@ -1344,6 +1346,13 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('pautas/relatorio/evasao', 'Pautas::relatorioEvasao');
         $routes->get('pautas/relatorio/pauta/(:num)', 'Pautas::relatorioPauta/$1');
         $routes->get('pautas/guia/(:num)', 'Pautas::guiaReposicao/$1');
+        // Avaliações: relatório "Notas da turma" (App\Controllers\Pedagogia\Avaliacoes)
+        $routes->get('avaliacoes/relatorio/notas/(:num)', 'Avaliacoes::relatorioNotas/$1');
+        // Transferências: termo aditivo de transferência (App\Controllers\Pedagogia\Transferencias)
+        $routes->get('transferencias/termo/([0-9-]+)', 'Transferencias::termo/$1');
+        // Atividade extra classe: pauta em branco e certificados (App\Controllers\Pedagogia\ExtraClasse)
+        $routes->get('extra_classe/pauta/(:num)', 'ExtraClasse::pauta/$1');
+        $routes->get('extra_classe/certificados/([0-9-]+)', 'ExtraClasse::certificados/$1');
     });
 
     $routes->group('ppcp', ["namespace" => "App\Controllers\Ppcp"], function($routes) {
@@ -1791,6 +1800,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('ibs_cbs_credits', 'Ibs_cbs_credits::index');
         $routes->get('ibs_cbs_credits/configuracao', 'Ibs_cbs_credits::configuracao');
         $routes->get('ibs_cbs_credits/exportar/(:alpha)', 'Ibs_cbs_credits::exportar/$1');
+        $routes->get('cbs_debits', 'Cbs_debits::index');
+        $routes->get('cbs_debits/exportar/(:alpha)', 'Cbs_debits::exportar/$1');
+        $routes->get('cbs_darf/exportar/(:alpha)', 'Cbs_darf::exportar/$1');
         // Livro fiscal: registros de entrada (069) e de saída (097) e o termo de abertura/encerramento (067)
         $routes->get('fiscal_book/entradas', 'Fiscal_book::entradas');
         $routes->get('fiscal_book/saidas', 'Fiscal_book::saidas');

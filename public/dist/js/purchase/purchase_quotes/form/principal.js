@@ -2,6 +2,7 @@ import { api_get } from "../../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { configBuscaFornecedor, nomeFornecedor, textoFornecedor } from "../../../helpers/buscas/fornecedor.js";
+import { configBuscaRetrabalho, textoRetrabalho } from "../../../helpers/buscas/retrabalho.js";
 import { buscarServico, textoServico } from "../../../helpers/buscas/servico.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
@@ -122,6 +123,11 @@ const BUSCAS = {
         ordem: { campo: "nome", ordem: "asc" },
         item: itemColaborador,
         ...configCampo("solicitante", (r) => ({ valor: r.codigo, texto: `${r.codigo} - ${r.nome}` }), resumirMais),
+    }),
+    // Retrabalho (PPCP) que gerou o gasto: busca única em helpers/buscas/retrabalho.js
+    retrabalho: () => abrirBusca({
+        ...configBuscaRetrabalho({ titulo: "Retrabalho" }),
+        ...configCampo("retrabalho", (r) => ({ valor: r.codigo, texto: textoRetrabalho(r) }), resumirMais),
     }),
     centro_custo: () => abrirBusca({
         titulo: "Centro de custo",
@@ -527,6 +533,7 @@ function resumirMais() {
     const partes = [
         $("#solicitante-texto").text() ? "solicitante" : "",
         $("#centro_custo-texto").text() ? "centro de custo" : "",
+        $("#retrabalho-texto").text() ? "retrabalho" : "",
         $("#contato").val().trim() ? "contato" : "",
         $("#numero_pedido_fornecedor").val().trim() ? "pedido do fornecedor" : "",
         $("#observacoes").val().trim() ? "observações" : "",
@@ -692,6 +699,7 @@ function preencher(o) {
     campoBusca("comprador", { valor: o.comprador_codigo || "", texto: o.comprador_codigo ? `${o.comprador_codigo} - ${o.comprador_nome || ""}` : "" });
     campoBusca("solicitante", { valor: o.solicitante_codigo || "", texto: o.solicitante_nome ? `${o.solicitante_codigo} - ${o.solicitante_nome}` : "" });
     campoBusca("centro_custo", { valor: o.centro_custo_nome ? o.centro_custo_codigo : "", texto: o.centro_custo_nome ? `${o.centro_custo_codigo} - ${o.centro_custo_nome}` : "" });
+    campoBusca("retrabalho", { valor: o.retrabalho_id || "", texto: o.retrabalho_id ? o.retrabalho_texto || String(o.retrabalho_id) : "" });
     preencherSetores(o.setor_codigo ? String(o.setor_codigo) : "");
     $("#data_recebimento").val(dataIso(o.data_recebimento));
     if (o.status_codigo && !$(`#status option[value="${o.status_codigo}"]`).length) {
@@ -828,6 +836,7 @@ function coletar() {
         solicitante: $("#solicitante_id").val() || 0,
         setor: $("#setor").val(),
         centro_custo: $("#centro_custo_id").val() || 0,
+        retrabalho_id: $("#retrabalho_id").val() || null,
         status: $("#status").val() || null,
         data_recebimento: $("#data_recebimento").val(),
         contato: $("#contato").val().trim(),

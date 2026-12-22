@@ -398,6 +398,11 @@ if (!function_exists('permissoes_grupos')) {
             '1052' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Relatórios &gt; 1052 - Créditos de CBS/IBS', 'objeto' => 'os créditos de CBS/IBS', 'funcoes' => [
                 '01' => ['consultar os créditos de CBS/IBS', 'Consultar'], '02' => ['buscar os créditos na Receita', 'Buscar na Receita'], '03' => ['importar o arquivo do IBS', 'Importar arquivo'],
                 '04' => ['marcar documentos sem direito a crédito', 'Marcar sem direito a crédito'], '05' => ['exportar os créditos de CBS/IBS', 'Relatórios'], '06' => ['configurar a credencial da Receita', 'Configurar credencial da Receita'],
+                '07' => ['gerar o DARF das notas do fornecedor', 'Gerar DARF das notas do fornecedor'],
+            ]],
+            '1060' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Relatórios &gt; 1060 - Débitos de CBS', 'objeto' => 'os débitos de CBS', 'funcoes' => [
+                '01' => ['consultar os débitos de CBS', 'Consultar'], '02' => ['buscar os débitos na Receita', 'Buscar na Receita'], '03' => ['justificar divergências dos débitos', 'Justificar divergência'],
+                '04' => ['exportar os débitos de CBS', 'Relatórios'], '05' => ['gerar o DARF do saldo do período', 'Gerar DARF do período'],
             ]],
             // Contábil e Escrita > SPED > Espelho fiscal (a tela única que substitui Sincronizar notas e Auditar notas do desktop)
             '381' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 381 - Sincronizar Notas', 'objeto' => 'o espelho fiscal', 'funcoes' => [
@@ -623,6 +628,42 @@ if (!function_exists('permissoes_grupos')) {
                     '10' => ['incluir pré-pauta manual na turma', 'Adicionar pré-pauta'],
                 ],
             ],
+            // Pedagogia > Turmas > Avaliações (1061 do SAX Web)
+            '1061' => [
+                'caminho' => 'Aba Pedagógico &gt; Turmas &gt; 1061 - Avaliações', 'objeto' => 'avaliações',
+                'funcoes' => [
+                    '01' => ['consultar as avaliações e as notas dos alunos', 'Consultar'],
+                    '02' => ['lançar avaliações e as notas dos alunos', 'Lançar avaliação'],
+                    '03' => ['alterar as avaliações e as notas dos alunos', 'Alterar notas'],
+                    '04' => ['excluir avaliações', 'Excluir'],
+                    '05' => ['emitir os relatórios de avaliações e notas', 'Relatórios'],
+                ],
+            ],
+            // Pedagogia > Turmas > Transferências (1062 do SAX Web)
+            '1062' => [
+                'caminho' => 'Aba Pedagógico &gt; Turmas &gt; 1062 - Transferências', 'objeto' => 'transferências',
+                'funcoes' => [
+                    '01' => ['consultar as transferências de alunos entre turmas', 'Consultar'],
+                    '02' => ['transferir alunos de uma turma para outra', 'Transferir aluno'],
+                    '03' => ['alterar a observação das transferências', 'Alterar observação'],
+                    '04' => ['desfazer transferências', 'Desfazer transferência'],
+                    '05' => ['emitir o termo e os relatórios de transferências', 'Relatórios'],
+                ],
+            ],
+            // Pedagogia > Atividade extra classe (463 do desktop): atividades e matrículas
+            '463' => [
+                'caminho' => 'Aba Pedagógico &gt; Extra Classe &gt; 463 - Lista de Extra-Classe', 'objeto' => 'atividades extra classe',
+                'funcoes' => [
+                    '01' => ['consultar as atividades extra classe e as matrículas', 'Consultar'],
+                    '02' => ['cadastrar atividades extra classe', 'Novo'],
+                    '03' => ['alterar atividades extra classe', 'Alterar'],
+                    '04' => ['excluir atividades extra classe', 'Excluir'],
+                    '05' => ['matricular, alterar ou remover matrículas em atividades extra classe', 'Matricular'],
+                    '06' => ['fazer a chamada das atividades extra classe', 'Pauta/Chamada'],
+                    '07' => ['emitir os relatórios, a pauta e os certificados das atividades extra classe', 'Imprimir'],
+                    '08' => ['matricular acima da capacidade da atividade extra classe', 'Matricular Acima da Capacidade'],
+                ],
+            ],
             '182' => ['caminho' => 'Aba Pedagógico &gt; Status &gt; 182 - Alterar Status da Turma', 'funcoes' => ['01' => ['trocar o status da turma', 'Permitir']]],
             // Pedagogia > Pautas de chamada (1059 do SAX Web; 180, 181 e 183 do desktop)
             '1059' => [
@@ -632,8 +673,8 @@ if (!function_exists('permissoes_grupos')) {
                     '02' => ['lançar a chamada das aulas', 'Lançar chamada'],
                     '03' => ['emitir os relatórios das pautas de chamada', 'Relatórios'],
                     '04' => ['finalizar ou estornar a finalização da disciplina na turma', 'Finalizar/estornar disciplina'],
-                    '05' => ['justificar faltas dos alunos', 'Justificar falta'],
-                    '06' => ['agendar ou excluir reposições de aula', 'Agendar/excluir reposição'],
+                    '05' => ['justificar faltas dos alunos e marcar o contato efetuado sobre a falta', 'Justificar falta'],
+                    '06' => ['agendar, alterar ou excluir reposições de aula e registrar a presença nelas', 'Agendar/excluir reposição'],
                 ],
             ],
             '180' => ['caminho' => 'Aba Pedagógico &gt; Pautas de chamada &gt; 180 - Excluir Chamadas', 'funcoes' => ['01' => ['excluir a chamada de uma aula', 'Excluir Chamadas']]],

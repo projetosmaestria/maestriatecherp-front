@@ -3,13 +3,16 @@ import { consultarApi } from "../../helpers/api/consulta.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
 import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
-import { avisoPermissao } from "../../helpers/permissao.js";
+import { avisoPermissao, linkPermitido } from "../../helpers/permissao.js";
 import { escapar, moeda, dataBr, base } from "../../helpers/acoes_registro.js";
+import { criarEventos } from "./utils/eventos.js";
 
 /*
  * Consulta CTE (GET /consulta_cte), como o TFRM_ConsultaCTE do desktop: filtros (busca, empresa, período de saída,
  * transação, série, cancelamento e situações), a lista dos CT-e emitidos e a prévia com as abas do desktop
  * (transmissão, partes, serviços, documentos, carga, eventos e parcelas), o XML/carta e a exclusão (033.04 + 033.09).
+ * Com a empresa habilitada para CT-e no SysNF: transmitir, consultar na SEFAZ e carta de correção (033.20),
+ * cancelar (033.03) e os PDF do DACTE e da carta (033.02). Cancelamento e carta: utils/eventos.js.
  */
 
 const CHAVE_FILTROS = "consulta_cte_filtros";
@@ -59,6 +62,19 @@ function desenhar(d) {
     const exclusao = d.bloqueios_exclusao.length
         ? `<div class="small text-muted mt-2">Não pode ser excluído: ${d.bloqueios_exclusao.map(escapar).join("; ")}.</div>` : "";
     const xml = `${base()}/general/cte_consultation/xml/${d.id}`;
+    const dacte = `${base()}/general/cte_consultation/dacte/${d.id}`;
+    const cancelado = d.situacao === "C" || d.cancelada;
+    const podeTransmitir = d.usa_sysnf && ["N", "R"].includes(d.situacao) && !cancelado;
+    const podeConsultar = d.usa_sysnf && Boolean(d.chave);
+    const autorizado = d.usa_sysnf && d.situacao === "A" && !cancelado;
+    const botoesCarta = d.arquivos.carta ? `<div class="mt-2">
+        ${d.usa_sysnf ? `<a ${linkPermitido(`${base()}/general/cte_consultation/carta/${d.id}`, "dacte")} target="_blank" rel="noopener" class="btn btn-sm btn-light border"><i class="fas fa-file-pdf mr-1"></i>Carta em PDF</a>` : ""}
+        <a href="${xml}?tipo=carta" class="btn btn-sm btn-light border"><i class="fas fa-file-code mr-1"></i>XML da carta</a></div>` : "";
+    const xmlCancelamento = d.usa_sysnf && cancelado && d.chave
+        ? `<div class="mt-2"><a href="${xml}?tipo=cancelamento" target="_blank" rel="noopener" class="btn btn-sm btn-light border"><i class="fas fa-file-code mr-1"></i>XML do cancelamento</a></div>` : "";
+    const podeDacte = d.usa_sysnf && Boolean(d.chave) && ["A", "C", "D", "P"].includes(d.situacao);
+    const semSysnf = !d.usa_sysnf && ["N", "R"].includes(d.situacao) && !cancelado
+        ? '<div class="small text-muted mt-2">A empresa deste CT-e não está habilitada para emitir CT-e pelo SysNF (Empresas &gt; Parâmetros da empresa): transmita pelo SAX desktop.</div>' : "";
     return {
         titulo: `CT-e ${escapar(d.serie ? `${d.serie}-` : "")}${escapar(d.numero)} ${selo(d)}`,
         subtitulo: escapar(d.tomador_nome || ""),
@@ -71,12 +87,13 @@ function desenhar(d) {
             ].join("")),
             bloco("Transmissão", [
                 linha("Situação", escapar(d.situacao_nome)), linha("Ambiente", escapar(d.ambiente_nome)), linha("Forma de emissão", escapar(d.forma_emissao_nome)),
-                linha("Protocolo", escapar(d.protocolo)), linha("Lote / recibo", d.lote ? escapar(`${d.lote}${d.recibo ? ` / ${d.recibo}` : ""}`) : ""),
+                linha(cancelado ? "Protocolo do cancelamento" : "Protocolo", escapar(d.protocolo)), linha("Lote / recibo", d.lote ? escapar(`${d.lote}${d.recibo ? ` / ${d.recibo}` : ""}`) : ""),
                 linha("Último retorno", escapar(d.ultimo_motivo)), linha("E-mail enviado em", escapar(dataBr(d.envio_email))),
                 d.chave ? `<div class="small text-muted mt-1">Chave de acesso</div><div class="small chave-acesso">${escapar(chaveFormatada(d.chave))}</div>` : "",
+                semSysnf, xmlCancelamento,
             ].join("")),
             bloco("Tomador e partes", [
-                linha("Tomador", `${escapar(d.tomador_papel_nome)}: ${escapar(d.tomador_nome || "")}`), linha("Indicador IE", escapar(d.ind_ie_tomador_nome)),
+                linha("Tomador", d.tomador_nome ? `${escapar(d.tomador_papel_nome)}: ${escapar(d.tomador_nome)}` : escapar(d.tomador_papel_nome)), linha("Indicador IE", escapar(d.ind_ie_tomador_nome)),
                 linha("Emitente", escapar(d.emitente_nome || "")), linha("Remetente", escapar(d.remetente_nome || "")), linha("Destinatário", escapar(d.destinatario_nome || "")),
             ].join("")),
             bloco("Transporte", [
@@ -87,14 +104,18 @@ function desenhar(d) {
             bloco("Serviços", tabelaMini(["Serviço", "Valor"], d.servicos.map((s) => `<tr><td>${escapar(s.nome)}</td><td>${moeda(s.valor)}</td></tr>`))),
             bloco("Documentos", tabelaMini(["Tipo", "Número", "Chave"], d.documentos.map((x) => `<tr><td>${escapar(x.tipo)}</td><td>${escapar(x.numero)}</td><td class="chave-acesso">${escapar(x.chave)}</td></tr>`))),
             bloco("Itens da carga", tabelaMini(["Quantidade", "Unidade", "Medida"], d.itens.map((i) => `<tr><td>${i.quantidade.toLocaleString("pt-BR")}</td><td>${escapar(i.unidade)}</td><td>${escapar(i.tipo_medida)}</td></tr>`))),
-            bloco("Eventos", tabelaMini(["Data", "Tipo", "Protocolo", "Correção"], d.eventos.map((e) => `<tr><td>${escapar(dataBr(e.data))}</td><td>${escapar(e.tipo)}</td><td>${escapar(e.protocolo || "")}</td><td>${escapar([e.grupo, e.campo, e.correcao].filter(Boolean).join(" · "))}</td></tr>`))),
+            bloco("Cartas de correção", tabelaMini(["Data", "Carta", "Protocolo", "Correção"], d.eventos.map((e) => `<tr><td>${escapar(dataBr(e.data))}</td><td>${escapar(e.tipo === "C" ? e.sequencia : e.tipo)}</td><td>${escapar(e.protocolo || "")}</td><td>${escapar([e.campo_nome, e.correcao].filter(Boolean).join(" → "))}</td></tr>`)) + botoesCarta),
             bloco("Parcelas", parcelas),
             d.observacao ? bloco("Observações", `<div class="small" style="white-space:pre-line">${escapar(d.observacao)}</div>`) : "",
             exclusao,
         ].join(""),
         rodape: `
+            ${podeTransmitir ? `<button type="button" class="btn btn-primary btn-transmitir-cte" data-id="${d.id}" data-numero="${escapar(d.numero)}"><i class="fas fa-paper-plane mr-1"></i>Transmitir</button>` : ""}
+            ${podeConsultar ? `<button type="button" class="btn btn-light border btn-consultar-sefaz" data-id="${d.id}"><i class="fas fa-sync-alt mr-1"></i>Consultar na SEFAZ</button>` : ""}
+            ${podeDacte ? `<a ${linkPermitido(dacte, "dacte")} target="_blank" rel="noopener" class="btn btn-light border"><i class="fas fa-file-pdf mr-1"></i>DACTE</a>` : ""}
             ${d.arquivos.xml ? `<a href="${xml}" class="btn btn-primary"><i class="fas fa-file-code mr-1"></i>XML</a>` : ""}
-            ${d.arquivos.carta ? `<a href="${xml}?tipo=carta" class="btn btn-light border"><i class="fas fa-file-signature mr-1"></i>Carta de correção</a>` : ""}
+            ${autorizado ? `<button type="button" class="btn btn-light border btn-carta-cte" data-id="${d.id}"><i class="fas fa-file-signature mr-1"></i>Carta de correção</button>
+            <button type="button" class="btn btn-outline-danger btn-cancelar-cte" data-id="${d.id}"><i class="fas fa-ban mr-1"></i>Cancelar CT-e</button>` : ""}
             ${!d.bloqueios_exclusao.length ? `<button type="button" class="btn btn-outline-danger btn-excluir-cte" data-id="${d.id}" data-numero="${escapar(d.numero)}"><i class="fas fa-trash-alt mr-1"></i>Excluir</button>` : ""}`,
     };
 }
@@ -111,6 +132,68 @@ async function excluir(id, numero) {
     toastr["success"](r.dados.message);
     previa.fechar();
     tabela.ajax.reload(null, false);
+}
+
+// ---------------------------------------------------------------- SysNF: transmitir e consultar na SEFAZ
+
+const listaHtml = (itens) => `<ul class="text-left small mb-0 mt-2">${itens.map((t) => `<li>${escapar(t)}</li>`).join("")}</ul>`;
+
+/** Erro das ações do SysNF: a API já escreve a mensagem para o usuário (rejeição, pendente, cadastro incompleto). */
+function avisarSysnf(r, titulo) {
+    const d = r.dados || {};
+    if (r.status === 403 || !d.message || ![404, 409, 422, 500, 502, 503, 504].includes(r.status)) return avisarErroApi(r, titulo);
+    const erros = (Array.isArray(d.erros) ? d.erros : []).filter((e) => typeof e === "string" && e !== d.message);
+    const pendente = d.situacao === "P";
+    return Swal.fire({
+        icon: pendente ? "warning" : "error", title: pendente ? "CT-e pendente" : titulo,
+        html: `${escapar(d.message)}${erros.length ? listaHtml(erros) : ""}${pendente ? '<p class="small text-muted mt-2 mb-0">Não transmita de novo: use "Consultar na SEFAZ" para saber se ele foi autorizado.</p>' : ""}`,
+    });
+}
+
+function atualizarTela(id) {
+    tabela.ajax.reload(null, false);
+    if (previa && String(previa.atual()) === String(id)) previa.abrir(id);
+}
+
+async function transmitir(id, numero) {
+    if (avisoPermissao("transmitir")) { Swal.fire({ icon: "error", title: "Acesso Negado", html: avisoPermissao("transmitir") }); return; }
+    const p = await api_requisicao("GET", `/consulta_cte/${id}/previa_emissao`);
+    if (!p.ok) { avisarSysnf(p, "Transmitir CT-e"); return; }
+    if (!p.dados.pronto) {
+        Swal.fire({ icon: "warning", title: "Antes de transmitir", html: `Acerte no cadastro do CT-e <b>${escapar(numero)}</b>:${listaHtml(p.dados.pendencias)}` });
+        return;
+    }
+    const ambiente = p.dados.ambiente === "producao" ? "produção" : "homologação (sem valor fiscal)";
+    const ok = await Swal.fire({
+        icon: "question", title: "Transmitir CT-e", html: `Transmitir o CT-e <b>${escapar(p.dados.serie ? `${p.dados.serie}-` : "")}${escapar(p.dados.numero)}</b> à SEFAZ em <b>${ambiente}</b>?`,
+        showCancelButton: true, confirmButtonText: "Transmitir", cancelButtonText: "Voltar",
+    });
+    if (!ok.isConfirmed) return;
+    const r = await api_requisicao("POST", `/consulta_cte/${id}/transmitir`, {});
+    atualizarTela(id);
+    if (!r.ok) { avisarSysnf(r, "CT-e não autorizado"); return; }
+    Swal.fire({ icon: "success", title: "CT-e autorizado", html: `Chave de acesso:<br><span class="small chave-acesso">${escapar(chaveFormatada(r.dados.chave_acesso))}</span>${r.dados.protocolo ? `<br>Protocolo ${escapar(r.dados.protocolo)}` : ""}` });
+}
+
+/** Cancelamento descoberto na consulta: os títulos que saíram e os que ficaram para resolver no financeiro. */
+const titulosDaConsulta = (d) => [
+    (d.titulos_excluidos || []).length ? `<p class="small mt-2 mb-0">Títulos excluídos: ${d.titulos_excluidos.join(", ")}.</p>` : "",
+    (d.titulos_mantidos || []).length ? `<p class="small mt-2 mb-0">Resolva no financeiro os títulos que não puderam ser excluídos:</p>${listaHtml(d.titulos_mantidos.map((t) => `${t.codigo}: ${t.motivo}`))}` : "",
+].join("");
+
+const eventos = criarEventos({ avisar: avisarSysnf, atualizar: atualizarTela });
+
+async function consultarSefaz(id) {
+    if (avisoPermissao("transmitir")) { Swal.fire({ icon: "error", title: "Acesso Negado", html: avisoPermissao("transmitir") }); return; }
+    const r = await api_requisicao("POST", `/consulta_cte/${id}/consultar_sefaz`, {});
+    if (!r.ok) { avisarSysnf(r, "Consultar na SEFAZ"); return; }
+    const d = r.dados;
+    const icone = { autorizada: "success", cancelada: "info", denegada: "error", nao_consta: "warning" }[d.situacao_sefaz] || "info";
+    Swal.fire({
+        icon: icone, title: "Situação na SEFAZ",
+        html: `${escapar(d.mensagem)}${d.motivo ? `<br><span class="small text-muted">${escapar(`${d.cstat ? `${d.cstat} - ` : ""}${d.motivo}`)}</span>` : ""}${d.atualizado ? '<p class="small mt-2 mb-0">O CT-e foi atualizado no SAX.</p>' : ""}${titulosDaConsulta(d)}`,
+    });
+    if (d.atualizado) atualizarTela(id);
 }
 
 // ---------------------------------------------------------------- tela
@@ -212,6 +295,10 @@ $(async function () {
         recarregar();
     });
     $(document).on("click", ".btn-excluir-cte", function () { excluir(this.dataset.id, this.dataset.numero); });
+    $(document).on("click", ".btn-transmitir-cte", function () { transmitir(this.dataset.id, this.dataset.numero); });
+    $(document).on("click", ".btn-cancelar-cte", function () { eventos.cancelar(this.dataset.id); });
+    $(document).on("click", ".btn-carta-cte", function () { eventos.carta(this.dataset.id); });
+    $(document).on("click", ".btn-consultar-sefaz", function () { consultarSefaz(this.dataset.id); });
     $(".btn-exportar").on("click", function (e) {
         e.preventDefault();
         const formato = $(this).data("formato");

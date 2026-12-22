@@ -1,7 +1,7 @@
 /*
  * Pedagogia > Cursos, Disciplinas, Salas de Aula, Turmas e Pautas (App\Controllers\Pedagogia\Cadastros): o que muda de um
  * cadastro para outro na listagem (index.js) e no formulário (form.js). API: controllers/pedagogia/cadastros (/curso,
- * /pacote, /pacote_sub, /disciplina, /sala, /turma).
+ * /pacote, /pacote_sub, /disciplina, /sala, /turma, /pauta, /reposicao, /presenca, /avaliacao, /extra_classe...).
  *
  *   api        recurso da API
  *   tela       chave dos filtros salvos e das colunas da grid (TELAS da API)
@@ -17,6 +17,8 @@
  *   acao(acao, r, { recarregar }) o que cada item do menu faz
  *   rotaVer/rotaEditar(codigo), colunaAcoes(r, menu), rodapePrevia(d, menu), aoIniciar({ lerFiltros, tabela })  telas sem
  *              formulário de cadastro (Pautas: a aula abre na tela da chamada)
+ *   textoRemocao(registros)  linha a mais na confirmação de remover os selecionados (Avaliações: as notas que saem junto)
+ *   mensagemDaApi  ao incluir, mostra a mensagem da API em vez de "Cadastro nº N incluído" (Transferências)
  */
 import { abrirTelaFiltrada, condicaoEm, janela, falhou, consultar, tabela, dataBr } from "../../helpers/acoes_registro.js";
 import { horasMinutos } from "../../helpers/buscas/disciplina.js";
@@ -24,7 +26,13 @@ import { extrasCurso, carregarResumoCurso, desenharResumoCurso } from "./curso.j
 import { extrasDisciplina, carregarResumoDisciplina, desenharResumoDisciplina } from "./disciplina.js";
 import { extrasSala, carregarResumoSala, desenharResumoSala } from "./sala.js";
 import { extrasTurma, carregarResumoTurma, desenharResumoTurma, MAIS_ACOES_TURMA, acaoTurma, seloAndamento } from "./turma.js";
+import { DESENHOS_REPOSICAO, colunaAcoesReposicao, carregarResumoReposicao, desenharResumoReposicao, rodapePreviaReposicao, MAIS_ACOES_REPOSICAO, acaoReposicao, alterarReposicao, iniciarReposicoes } from "./reposicao.js";
+import { DESENHOS_PRESENCA, colunaAcoesPresenca, carregarResumoPresenca, desenharResumoPresenca, rodapePreviaPresenca, MAIS_ACOES_PRESENCA, acaoPresenca, iniciarPresencas } from "./presenca.js";
 import { DESENHOS_PAUTA, colunaAcoesPauta, carregarResumoPauta, desenharResumoPauta, rodapePreviaPauta, MAIS_ACOES_PAUTA, acaoPauta, iniciarRelatoriosPauta, rotaChamada } from "./pauta.js";
+import { extrasAvaliacao, DESENHOS_AVALIACAO, carregarResumoAvaliacao, desenharResumoAvaliacao, MAIS_ACOES_AVALIACAO, acaoAvaliacao, textoRemocaoAvaliacao, iniciarAvaliacoes } from "./avaliacao.js";
+import { extrasTransferencia, DESENHOS_TRANSFERENCIA, carregarResumoTransferencia, desenharResumoTransferencia, rodapePreviaTransferencia, MAIS_ACOES_TRANSFERENCIA, acaoTransferencia, textoRemocaoTransferencia, iniciarTransferencias } from "./transferencia.js";
+import { extrasAtividade, DESENHOS_ATIVIDADE, carregarResumoAtividade, desenharResumoAtividade, MAIS_ACOES_ATIVIDADE, acaoAtividade } from "./extra_classe.js";
+import { extrasMatricula, carregarResumoMatricula, desenharResumoMatricula, MAIS_ACOES_MATRICULA, acaoMatricula, iniciarMatriculas } from "./extra_matricula.js";
 
 export function escapar(texto) {
     return String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -206,6 +214,104 @@ export const CADASTROS = {
         acao: acaoPauta,
         aoIniciar: iniciarRelatoriosPauta,
     },
+    // Reposições: sem formulário; agendar e alterar numa janela da listagem (reposicao.js e ../reposicoes/modal.js)
+    reposicoes: {
+        api: "/reposicao", tela: "pedagogia_reposicoes", singular: "reposição", plural: "reposições", genero: "a",
+        subtitulo: (r) => `Contrato ${r.contrato}`,
+        prioridade: { data: 1, nome_aluno: 1, presenca: 2, data_aula: 2, tipo: 3, nome_professor: 4, nome_sala: 5, codigo: 6 },
+        ordemInicial: { coluna: "data", direcao: "asc" },
+        colunaAcoes: colunaAcoesReposicao,
+        previa: { carregar: carregarResumoReposicao, desenhar: desenharResumoReposicao },
+        rodapePrevia: rodapePreviaReposicao,
+        maisAcoes: MAIS_ACOES_REPOSICAO,
+        acao: acaoReposicao,
+        abrir: (codigo, r, recarregar) => alterarReposicao(codigo, recarregar),
+        aoIniciar: iniciarReposicoes,
+    },
+    // Aluno x presença: cada aluno em cada aula lançada; sem formulário (as ações são as da chamada, presenca.js)
+    presencas: {
+        api: "/presenca", tela: "pedagogia_presencas", singular: "aluno na aula", plural: "alunos nas aulas", genero: "o",
+        subtitulo: (r) => `Contrato ${r.contrato}`,
+        ordemInicial: { coluna: "data", direcao: "desc" },
+        prioridade: { data: 1, nome_aluno: 1, situacao: 2, contato: 2, faltas_consecutivas: 3, nome_disciplina: 4, nome_turma: 5, status_contrato: 5, nome_professor: 6 },
+        colunaAcoes: colunaAcoesPresenca,
+        previa: { carregar: carregarResumoPresenca, desenhar: desenharResumoPresenca },
+        rodapePrevia: rodapePreviaPresenca,
+        maisAcoes: MAIS_ACOES_PRESENCA,
+        acao: acaoPresenca,
+        // Duplo clique ou Enter: a chamada da aula
+        abrir: (codigo, r) => acaoPresenca("pauta", r || { pauta: 0 }),
+        aoIniciar: iniciarPresencas,
+    },
+    // Avaliações: uma por tipo em cada disciplina da turma, com as notas dos alunos no formulário (avaliacao.js)
+    avaliacoes: {
+        api: "/avaliacao", tela: "pedagogia_avaliacoes", singular: "avaliação", plural: "avaliações", genero: "a", foco: "turma",
+        subtitulo: (r) => r.nome_disciplina || "",
+        prioridade: { data: 1, nome_tipo: 1, nome_turma: 2, media_turma: 2, qtd_notas: 3, peso: 4, codigo: 6 },
+        ordemInicial: { coluna: "data", direcao: "desc" },
+        campos: { peso: "texto", data: "texto", obs: "texto" },
+        opcoes: { tipo: "tipos" },
+        inativos: { tipo: true },
+        padrao: { obs: "" },
+        extras: extrasAvaliacao,
+        previa: { carregar: carregarResumoAvaliacao, desenhar: desenharResumoAvaliacao },
+        maisAcoes: MAIS_ACOES_AVALIACAO,
+        acao: acaoAvaliacao,
+        textoRemocao: textoRemocaoAvaliacao,
+        aoIniciar: iniciarAvaliacoes,
+    },
+    transferencias: {
+        api: "/turma_transferencia", tela: "pedagogia_transferencias", singular: "transferência", plural: "transferências", genero: "a", foco: "obs",
+        subtitulo: (r) => `Contrato ${r.contrato}`,
+        prioridade: { data: 1, nome_aluno: 1, turmas: 2, nome_curso: 3, obs: 4, codigo: 6 },
+        ordemInicial: { coluna: "data", direcao: "desc" },
+        campos: { obs: "texto" },
+        padrao: { obs: "" },
+        mensagemDaApi: true, // "Transferência feita: … passou para a turma …"
+        extras: extrasTransferencia,
+        previa: { carregar: carregarResumoTransferencia, desenhar: desenharResumoTransferencia },
+        rodapePrevia: rodapePreviaTransferencia,
+        maisAcoes: MAIS_ACOES_TRANSFERENCIA,
+        acao: acaoTransferencia,
+        textoRemocao: textoRemocaoTransferencia,
+        aoIniciar: iniciarTransferencias,
+    },
+    // Atividade extra classe (463): atividades com as aulas (extra_classe.js) e matrículas (extra_matricula.js)
+    extra_classes: {
+        api: "/extra_classe", tela: "pedagogia_extra_classes", singular: "atividade", plural: "atividades", genero: "a", foco: "descricao",
+        subtitulo: (r) => (Number(r.qtd_aulas) ? `${qtd(r.qtd_aulas, "aula", "aulas")} · ${horasMinutos(r.carga_minutos)}` : "Sem aulas"),
+        prioridade: { descricao: 1, andamento: 2, qtd_matriculas: 3, primeira_aula: 4, codigo: 6, ativo: 7 },
+        campos: { descricao: "texto", tipo: "texto", capacidade: "inteiro", valor: "texto", concluido: "sn", permite_aluno: "sn", obs: "texto" },
+        opcoes: { tipo: "tipos" },
+        inativos: { tipo: true },
+        padrao: { capacidade: "", valor: "", concluido: "N", permite_aluno: "S", obs: "" },
+        obrigatorios: [
+            ["#descricao", "Descrição", (d) => d.descricao],
+            ["#tipo", "Tipo de atividade", (d) => d.tipo],
+            ["#responsavel_texto", "Responsável", (d) => d.responsavel],
+            ["#capacidade", "Capacidade (número inteiro, 0 = sem limite)", (d) => /^\d+$/.test(String(d.capacidade)) && Number(d.capacidade) <= 99999],
+        ],
+        extras: extrasAtividade,
+        previa: { carregar: carregarResumoAtividade, desenhar: desenharResumoAtividade },
+        maisAcoes: MAIS_ACOES_ATIVIDADE,
+        acao: acaoAtividade,
+    },
+    extra_matriculas: {
+        api: "/extra_classe_matricula", tela: "pedagogia_extra_matriculas", singular: "matrícula", plural: "matrículas", genero: "a", foco: "btn_buscar_atividade",
+        subtitulo: (r) => [r.cidade, r.uf].filter(Boolean).join(" - "),
+        prioridade: { nome_pessoa: 1, nome_atividade: 2, perc_presenca: 4, codigo: 6, ativo: 5 },
+        campos: { obs: "texto" },
+        padrao: { obs: "" },
+        obrigatorios: [
+            ["#atividade_texto", "Atividade", (d) => d.atividade],
+            ["#pessoa_texto", "Aluno", (d) => d.pessoa],
+        ],
+        extras: extrasMatricula,
+        previa: { carregar: carregarResumoMatricula, desenhar: desenharResumoMatricula },
+        maisAcoes: MAIS_ACOES_MATRICULA,
+        acao: acaoMatricula,
+        aoIniciar: iniciarMatriculas,
+    },
 };
 
 // Desenho das colunas próprias dos cadastros na grid
@@ -228,6 +334,11 @@ export const DESENHOS = {
         return `<span class="badge badge-light border">${hex ? `<i class="fas fa-circle mr-1" style="color:${hex};font-size:.6em;vertical-align:middle"></i>` : ""}${escapar(r[c.dado])}</span>${r.status_oculto === "S" ? ' <i class="fas fa-eye-slash text-muted" title="Status oculto na consulta de turmas"></i>' : ""}`;
     },
     ...DESENHOS_PAUTA,
+    ...DESENHOS_REPOSICAO,
+    ...DESENHOS_PRESENCA,
+    ...DESENHOS_AVALIACAO,
+    ...DESENHOS_TRANSFERENCIA,
+    ...DESENHOS_ATIVIDADE,
     situacao: (c, r, def) => {
         const a = def && def.genero === "a" ? "a" : "o";
         return r[c.dado] === "N" ? `<span class="badge badge-secondary">Inativ${a}</span>` : `<span class="badge badge-success">Ativ${a}</span>`;

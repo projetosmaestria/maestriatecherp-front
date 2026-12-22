@@ -160,13 +160,14 @@ export function htmlCustos(c, { aviso = true } = {}) {
         ${linha("Material (empenho da OP de retrabalho)", moeda(c.material))}
         ${linha(`Mão de obra (${qtd(c.horas, 2)} h × ${moeda(c.custo_hora)})`, moeda(c.mao_obra))}
         ${linha(`Despesas${textoDespesas(c) ? ` <span class="grid-subtitulo">· ${textoDespesas(c)}</span>` : ""}`, moeda(c.despesas ?? c.outros))}
+        ${linha('Outros gastos vinculados <span class="grid-subtitulo">· contas a pagar ligadas ao retrabalho</span>', moeda(c.gastos_vinculados))}
         ${linha("Total", moeda(c.total), true)}</tbody></table>`;
     const semHora = aviso && c.sem_custo_hora
         ? `<div class="alert alert-warning py-2 small"><i class="fas fa-exclamation-triangle mr-1"></i>O custo da hora de retrabalho da empresa está zerado: as horas apontadas não entram no custo.
             Informe o valor em <b>Parâmetros e Configurações &gt; Empresas &gt; Parâmetros da empresa &gt; Regras das telas</b> (assunto "PPCP: retrabalhos").</div>` : "";
     const op = c.op_retrabalho
         ? `<p class="mb-2"><b>OP de retrabalho ${escapar(c.op_retrabalho.codigo)}</b> · ${escapar(c.op_retrabalho.descricao || "")} · ${qtd(c.op_retrabalho.quantidade)} · ${escapar(c.op_retrabalho.situacao_nome)}</p>`
-        : '<p class="text-muted mb-2">Sem OP de retrabalho: o custo é só o das despesas.</p>';
+        : '<p class="text-muted mb-2">Sem OP de retrabalho: o custo é só o das despesas e o das contas a pagar vinculadas.</p>';
     const componentes = c.componentes && c.componentes.length ? `<h6 class="mt-3">Material</h6>${tabela([["Componente"], ["Quantidade", true], ["Custo", true], ["Total", true]],
         c.componentes.map((m) => `<tr><td>${escapar(`${m.produto} - ${m.descricao}`)}${m.base === "previsto" ? ' <span class="badge badge-light border">previsto</span>' : ""}</td>
             <td class="text-right grid-numero">${qtd(m.base === "utilizado" ? m.utilizado : m.previsto)}</td><td class="text-right grid-numero">${moeda(m.custo)}</td><td class="text-right grid-numero">${moeda(m.total)}</td></tr>`), "")}` : "";

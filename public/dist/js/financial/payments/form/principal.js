@@ -4,6 +4,7 @@ import { avisoPermissao } from "../../../helpers/permissao.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
 import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { configBuscaFornecedor, nomeFornecedor, textoFornecedor } from "../../../helpers/buscas/fornecedor.js";
+import { configBuscaRetrabalho, textoRetrabalho } from "../../../helpers/buscas/retrabalho.js";
 import { abrirAlcada, seloAlcada, subtituloAlcada, alcadaDaSituacao } from "../utils/alcada.js";
 import { iniciarBoleto } from "./boleto.js";
 import * as parcelamento from "../../../helpers/parcelamento.js";
@@ -131,6 +132,11 @@ const BUSCAS = {
         ordem: { campo: "nome", ordem: "asc" },
         item: (r) => ({ codigo: r.codigo, titulo: r.nome, subtitulo: r.apelido || "", detalhes: [{ icone: "fa-envelope", texto: r.email }] }),
         ...configCampo("comprador", (r) => ({ valor: r.codigo, texto: `${r.codigo} - ${r.nome}` })),
+    }),
+    // Retrabalho (PPCP) que gerou o gasto: busca única em helpers/buscas/retrabalho.js
+    retrabalho: () => abrirBusca({
+        ...configBuscaRetrabalho({ titulo: "Retrabalho" }),
+        ...configCampo("retrabalho", (r) => ({ valor: r.codigo, texto: textoRetrabalho(r) })),
     }),
     projeto: () => abrirBusca({
         titulo: "Projeto",
@@ -279,7 +285,8 @@ function preencher(t, modo) {
     const projeto = t.id_projeto && typeof t.id_projeto === "object" ? t.id_projeto : null;
     campoBusca("projeto", projeto ? { valor: projeto.id_projeto, texto: `${projeto.id_projeto} - ${projeto.descricao}` } : { valor: "", texto: "" });
     campoBusca("atividade", t.id_atividade ? { valor: t.id_atividade, texto: `${t.id_atividade}` } : { valor: "", texto: "" });
-    if (projeto) $("#secao_projeto").addClass("show");
+    campoBusca("retrabalho", { valor: t.retrabalho_id || "", texto: t.retrabalho_id ? t.retrabalho_texto || String(t.retrabalho_id) : "" });
+    if (projeto || t.retrabalho_id) $("#secao_projeto").addClass("show");
 
     $("#pagamento_subtitulo").text(`${f ? nomeFornecedor(f) : ""}${t.documento ? " · doc. " + t.documento : ""}`);
 
@@ -315,6 +322,7 @@ function coletar() {
         comprador: inteiro("#comprador_id"),
         id_projeto: inteiro("#projeto_id") || null,
         id_atividade: inteiro("#atividade_id") || null,
+        retrabalho_id: inteiro("#retrabalho_id") || null,
         historico: $("#historico").val(),
     };
     if (titulo && titulo.cad_nf) {
