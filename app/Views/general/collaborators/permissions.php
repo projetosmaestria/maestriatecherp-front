@@ -99,6 +99,9 @@
             <h3 class="card-title">Colaborador: <span id="nome-colaborador">carregando...</span></h3>
             <?php if (!empty($id)): ?>
               <div class="card-tools">
+                <button type="button" class="btn btn-outline-secondary btn-sm mr-1" id="btn-aplicar-grupo" title="Marca na árvore as permissões de um grupo de usuários (ex.: Contador (CBS)); nada é gravado antes de Salvar">
+                  <i class="fas fa-users-cog mr-1"></i> Aplicar permissões de um grupo
+                </button>
                 <div class="btn-group tn-exportar">
                   <button type="button" class="btn btn-outline-secondary btn-sm dropdown-toggle" data-toggle="dropdown" aria-expanded="false" title="Todas as permissões liberadas para o colaborador, para auditoria">
                     <i class="fas fa-clipboard-list mr-1"></i> Relatório de permissões

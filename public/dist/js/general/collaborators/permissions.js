@@ -1,8 +1,10 @@
 import { api_get_id } from "../../helpers/api/get_id.js";
 import { api_post } from "../../helpers/api/post.js";
 import { api_delete } from "../../helpers/api/delete.js";
+import { buscarGrupoUsuario } from "../../helpers/buscas/grupo_usuario.js";
 import {
   render_permissoes,
+  adicionar_permissoes,
   get_permissoes_selecionadas,
   get_diferenca_permissoes,
   atualizar_permissoes_iniciais,
@@ -18,6 +20,34 @@ $(function () {
     if (adicionar.length || remover.length) {
       toastr["warning"]("O relatório mostra as permissões gravadas: salve antes para incluir as alterações feitas na tela.");
     }
+  });
+
+  // Aplicar permissões de um grupo (ex.: o grupo pronto "Contador (CBS)"): marca na árvore as permissões do grupo,
+  // somadas às que já estão marcadas; nada é gravado antes de Salvar (que registra o log de sempre)
+  $("#btn-aplicar-grupo").on("click", function () {
+    buscarGrupoUsuario({
+      titulo: "Aplicar permissões de um grupo",
+      aoSelecionar: async (grupo) => {
+        try {
+          const g = await api_get_id("/grupo_usuario/", grupo.codigo);
+          const lista = Array.isArray(g && g.permissoes) ? g.permissoes : [];
+          if (!lista.length) {
+            Swal.fire({ icon: "info", title: "Grupo sem permissões", text: "Este grupo não tem permissões cadastradas." });
+            return;
+          }
+          const novas = adicionar_permissoes(lista);
+          Swal.fire({
+            icon: "success",
+            title: "Permissões marcadas",
+            text: novas
+              ? `${novas} ${novas === 1 ? "permissão do grupo foi marcada" : "permissões do grupo foram marcadas"}. Confira e clique em Salvar para gravar.`
+              : "O colaborador já tinha todas as permissões deste grupo.",
+          });
+        } catch (erro) {
+          Swal.fire({ icon: "error", title: "Não foi possível ler o grupo", text: "Tente novamente em instantes." });
+        }
+      },
+    });
   });
 
   // Carrega os dados e permissões do colaborador

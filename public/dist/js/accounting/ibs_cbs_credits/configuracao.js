@@ -1,6 +1,7 @@
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { escapar, dataBr, base, janela, cartao } from "../../helpers/acoes_registro.js";
 import { iniciarHistorico } from "../../helpers/historico.js";
+import { avisarContratoCbs } from "../../helpers/cbs_licenca.js";
 
 /*
  * Créditos de CBS/IBS > Credencial da Receita (1052.06), por raiz de CNPJ. O ClientSecret nunca volta para a tela.
@@ -255,6 +256,7 @@ async function baixarRelatorio(id) {
 }
 
 $(async function () {
+    avisarContratoCbs();
     const r = await api_requisicao("GET", "/credito_ibscbs/configuracoes");
     const avisar = (texto) => $("#aviso_servidor").removeClass("d-none").text(texto);
     if (!r.ok) { avisarErroApi(r, "Não foi possível carregar a configuração"); return; }

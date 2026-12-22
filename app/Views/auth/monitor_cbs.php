@@ -107,6 +107,7 @@ $situacoes = [
                             <option value="" selected>Em uso</option>
                             <option value="ACAO" title="Ação da MaestriaTech, ação do cliente e erro">Com ação</option>
                             <option value="TODAS">Todas</option>
+                            <option value="SEM_CONTRATO" title="Empresas com alguma raiz de CNPJ sem contrato da Apuração assistida">Sem contrato</option>
                         </select>
                     </div>
                     <div class="tela-resumo tn-resumo" id="mcbContagem" aria-live="polite"></div>

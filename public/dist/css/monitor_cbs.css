@@ -53,6 +53,7 @@ body.mcb-pagina .container-fluid { max-width: 1400px; margin: 0 auto; }
 .mcb-lista { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .mcb-empresa { background: var(--tn-cartao); border: 1px solid var(--tn-borda); border-left: 4px solid var(--mcb-cor, var(--tn-borda-forte)); border-radius: var(--tn-raio); padding: 12px 14px; min-width: 0; }
 .mcb-empresa-topo { display: flex; align-items: flex-start; gap: 10px; }
+.mcb-selos-topo { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
 .mcb-empresa-nome { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
 .mcb-empresa-nome strong { font-weight: 600; overflow-wrap: anywhere; }
 .mcb-empresa-nome .grid-subtitulo { font-size: 0.8125rem; color: var(--tn-texto-2); overflow-wrap: anywhere; }
@@ -78,6 +79,8 @@ body.mcb-pagina .container-fluid { max-width: 1400px; margin: 0 auto; }
 .mcb-raiz h3 { font-size: 0.875rem; font-weight: 600; margin: 0 0 8px; }
 .mcb-tabela { margin: 0; font-size: 0.8125rem; }
 .mcb-tabela th { font-weight: 500; white-space: nowrap; }
+.mcb-documentos { margin-top: 8px; }
+.mcb-documentos caption { caption-side: top; padding: 0 0 4px; color: var(--tn-texto-2); }
 .mcb-falha-texto { display: block; font-size: 0.75rem; color: var(--tn-erro); overflow-wrap: anywhere; }
 .mcb-caminho { font-family: SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.75rem; overflow-wrap: anywhere; }
 .mcb-tabela-rolagem { overflow-x: auto; }

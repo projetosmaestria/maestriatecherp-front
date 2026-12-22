@@ -60,6 +60,16 @@ function avisarErroApi(resultado, titulo) {
             if (r.isConfirmed) location.href = (window.base_url || "") + "/auth/logout";
         });
     }
+    if (resultado.status === 403 && resultado.dados && resultado.dados.licenca === false) {
+        // Recurso não contratado (ex.: Apuração assistida da CBS): não é falta de permissão do usuário
+        return Swal.fire({
+            icon: "info",
+            title: "Recurso não contratado",
+            text: resultado.mensagem || "Este recurso não está contratado para a sua empresa. Fale com a MaestriaTech para contratar.",
+            confirmButtonColor: "#1e1d3f",
+            confirmButtonText: "Entendi",
+        });
+    }
     if (resultado.status === 403) {
         return Swal.fire({
             icon: "error",

@@ -51,7 +51,7 @@ export function criarContingencia({ avisar, atualizar, autorizado, pendencias })
         const envio = await api_requisicao("POST", `/consulta_cte/${id}/transmitir`, { contingencia: { justificativa: limpa(r.value) } });
         atualizar(id);
         if (!envio.ok) { avisar(envio, "CT-e não autorizado"); return; }
-        autorizado(envio.dados);
+        autorizado(envio.dados, id);
     }
 
     return { transmitir };

@@ -18,6 +18,9 @@ const FALHAS_SEGUIDAS = 3;
 
 const SITUACAO_SEFAZ = { autorizada: ["success", "Autorizado"], cancelada: ["secondary", "Cancelado"], denegada: ["danger", "Denegado"], nao_consta: ["warning", "Não consta"] };
 
+/** No lote não há confirmação por CT-e: os títulos do original são cancelados depois, pela prévia do substituto. */
+const AVISO_SUBSTITUICAO = "Substituição: confira na prévia os títulos do CT-e original";
+
 const OPERACOES = {
     transmitir: {
         titulo: "Transmitir CT-e em lote", botao: "Transmitir", icone: "fa-paper-plane", aviso: "lote-transmitir",
@@ -25,7 +28,7 @@ const OPERACOES = {
             lote: true, email: $m.find("#lote_email").is(":checked"),
             ...($m.find("#lote_contingencia").is(":checked") ? { contingencia: { justificativa: $m.find("#lote_justificativa").val() } } : {}),
         }),
-        sucesso: (d) => ({ cor: "success", texto: "Autorizado", detalhe: [d.contingencia ? `Contingência ${d.contingencia}` : "", d.protocolo ? `Protocolo ${d.protocolo}` : "", d.email ? d.email.erro || `E-mail enviado para ${d.email.enviado_para.join(", ")}` : ""].filter(Boolean).join(" · ") }),
+        sucesso: (d) => ({ cor: "success", texto: "Autorizado", detalhe: [d.contingencia ? `Contingência ${d.contingencia}` : "", d.protocolo ? `Protocolo ${d.protocolo}` : "", d.email ? d.email.erro || `E-mail enviado para ${d.email.enviado_para.join(", ")}` : "", d.substituicao ? AVISO_SUBSTITUICAO : ""].filter(Boolean).join(" · ") }),
     },
     consultar: {
         titulo: "Consultar CT-e na SEFAZ em lote", botao: "Consultar", icone: "fa-sync-alt", aviso: "lote",
@@ -34,7 +37,7 @@ const OPERACOES = {
             const [cor, texto] = SITUACAO_SEFAZ[d.situacao_sefaz] || ["secondary", "Sem confirmação"];
             const mantidos = (d.titulos_mantidos || []).map((t) => t.codigo);
             return { cor, texto, detalhe: [
-                d.motivo || "", d.atualizado ? "Atualizado no Maestria ERP" : "",
+                d.motivo || "", d.atualizado ? "Atualizado no Maestria ERP" : "", d.atualizado && d.substituicao && d.situacao === "A" ? AVISO_SUBSTITUICAO : "",
                 (d.titulos_excluidos || []).length ? `Títulos excluídos: ${d.titulos_excluidos.join(", ")}` : "",
                 mantidos.length ? `Resolva no financeiro os títulos ${mantidos.join(", ")}` : "",
             ].filter(Boolean).join(" · ") };

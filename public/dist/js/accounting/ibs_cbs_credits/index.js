@@ -9,6 +9,7 @@ import { abrirExportacao } from "../../helpers/exportacao.js";
 import { ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
 import { escapar, dataBr, moeda, base } from "../../helpers/acoes_registro.js";
 import { abrirDarfs, gerarDarfNotas } from "../darf_cbs/darf.js";
+import { avisarContratoCbs } from "../../helpers/cbs_licenca.js";
 
 /*
  * Contábil e Escrita > Créditos de CBS/IBS. Ao abrir (e ao mudar o período), a API lê em lotes o XML das notas novas;
@@ -145,6 +146,7 @@ async function lerXmlDoPeriodo() {
 }
 
 $(async function () {
+    avisarContratoCbs();
     let tabela = null;
     let ordenacao = {};
     const recarregar = () => { guardarFiltros(); if (tabela) tabela.ajax.reload(); };

@@ -39,7 +39,7 @@ $titulo = ['create' => 'Novo sistema de folha', 'edit' => 'Editar sistema de fol
                             <div class="form-group">
                                 <span class="d-block font-weight-bold mb-2">Layout de importação</span>
                                 <div id="layout_importacao" aria-live="polite"></div>
-                                <div class="ajuda">A importação da planilha de holerites (SAX desktop) escolhe o layout pela descrição: só <b>DOMINIO</b>, <b>PHOLHA</b> e <b>QUESTOR</b>, sem acento, são reconhecidos.</div>
+                                <div class="ajuda">A importação de holerites (Financeiro &gt; Importar holerites) escolhe o layout pela descrição: só <b>DOMINIO</b>, <b>PHOLHA</b> e <b>QUESTOR</b>, sem acento, são reconhecidos.</div>
                             </div>
                         </div>
                     </div>
