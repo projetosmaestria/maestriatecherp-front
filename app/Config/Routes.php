@@ -1839,6 +1839,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
     });
 });
 
+// Sessão encerrada por inatividade (Helpers/Inatividade_helper.php): com ou sem login, nas exceções de app/Config/Filters.php
+$routes->get('auth/retomada', 'Auth::retomada');
+$routes->post('auth/atividade', 'Auth::atividade');
+$routes->post('auth/inatividade', 'Auth::inatividade');
+
 $routes->group('', ['filter'=>'logged'], function($routes) {
     $routes->get('auth', 'Auth::index');
     // Login com várias empresas: CNPJ primeiro, guardado no navegador (Empresa_helper.php)

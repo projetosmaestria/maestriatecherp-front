@@ -125,4 +125,12 @@ class Session extends BaseConfig
      * seconds.
      */
     public int $lockMaxRetries = 300;
+
+    public function __construct()
+    {
+        parent::__construct();
+
+        // A sessão guardada no servidor dura mais que o tempo de inatividade (Inatividade_helper.php), que é quem a encerra
+        $this->expiration = max($this->expiration, (inatividade_minutos() + 10) * 60);
+    }
 }
