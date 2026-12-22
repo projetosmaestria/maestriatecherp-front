@@ -34,7 +34,7 @@
     </div>
 </div>
 
-<div class="content tela" <?= bloqueio_permissao('1052.04', 'data-aviso-marcar') ?> <?= bloqueio_permissao('1052.06', 'data-aviso-configurar') ?> <?= bloqueio_permissao('1052.07', 'data-aviso-gerar_darf') ?> <?= bloqueio_permissao('1052.05', 'data-aviso-exportar_darf') ?> <?= bloqueio_permissao('115.01', 'data-aviso-titulo_pagar') ?>>
+<div class="content tela" <?= bloqueio_permissao('1052.04', 'data-aviso-marcar') ?> <?= bloqueio_permissao('1052.06', 'data-aviso-configurar') ?> <?= bloqueio_permissao('1052.07', 'data-aviso-gerar_darf') ?> <?= bloqueio_permissao('1052.05', 'data-aviso-exportar_darf') ?> <?= bloqueio_permissao('115.01', 'data-aviso-titulo_pagar') ?> <?= bloqueio_permissao('1063.01', 'data-aviso-pagamentos') ?>>
     <div class="container-fluid">
         <div id="avisos_tela" aria-live="polite"></div>
         <div class="painel-indicadores" id="indicadores"></div>
