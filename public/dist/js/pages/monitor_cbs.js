@@ -53,6 +53,8 @@ const VALIDACOES = {
 };
 const textoEnum = (v) => { const t = String(v || "").replace(/_/g, " ").toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); };
 const APIS = { CREDITOS: "Créditos", DEBITOS: "Débitos", PAGAMENTOS: "Pagamentos", RECOLHIMENTOS: "Recolhimentos" };
+// Onde o formato novo apareceu: as buscas, a situação do pedido e a recusa do token (api/services/fiscal/credito_ibscbs/recusa_token.js)
+const APIS_FORMATO = { ...APIS, SITUACAO: "Situação das buscas", TOKEN: "Chave de acesso (token)" };
 const CHAVE_FILTROS = "monitor_cbs_filtros";
 
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -332,7 +334,7 @@ function desenharFormatos() {
     const lista = (dados && dados.formatos_novos) || [];
     $("mcbFormatos").hidden = !lista.length;
     $("mcbFormatosCorpo").innerHTML = lista.map((f) => `<tr>
-        <td data-rotulo="API"><strong>${esc(APIS[f.api] || f.api)}</strong></td>
+        <td data-rotulo="API"><strong>${esc(APIS_FORMATO[f.api] || f.api)}</strong></td>
         <td data-rotulo="Caminho" class="mcb-caminho">${esc(f.caminho)}</td>
         <td data-rotulo="Empresas" class="text-right grid-numero">${Number(f.empresas || 0)}</td>
         <td data-rotulo="Primeira vez">${vazio(dataHora(f.primeira_vez))}</td>

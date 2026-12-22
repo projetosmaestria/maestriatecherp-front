@@ -10,6 +10,7 @@ import { carregarResumo, desenharResumo } from "./utils/detalhe.js";
 import { ligarAcoesReceber } from "./utils/acoes.js";
 import { abrirBaixa } from "../baixa/baixa_titulos.js";
 import { ligarAlteracao } from "../../helpers/alteracao_dinamica.js";
+import { ligarSituacoesLote, atualizarBotaoSituacoes } from "../titulos_situacoes.js";
 
 /*
  * Financeiro > Contas a receber: listagem no padrão novo (situação em destaque, filtros na tela, filtro avançado,
@@ -112,6 +113,7 @@ function atualizarSelecao() {
     const qtd = ids.length;
     $("#btnAbrirRemover").prop("disabled", qtd === 0).html(`<i class="fas fa-trash-alt mr-1"></i> Remover${qtd ? ` (${qtd})` : " selecionados"}`);
     $("#btnBaixarSelecionados").prop("disabled", qtd === 0).html(`<i class="fas fa-hand-holding-usd mr-1"></i> Baixar${qtd ? ` (${qtd})` : " selecionados"}`);
+    atualizarBotaoSituacoes(qtd);
     $("#btnAlterarSelecionados").html(`<i class="fas fa-random mr-1"></i> Alterar${qtd ? ` (${qtd})` : ""}`);
     if (alteracao && alteracao.aberto()) alteracao.atualizarAlcance();
     totais.desenhar(ids, { selecao: visao === "grade" });
@@ -197,6 +199,9 @@ $(async function () {
         if (!ids.length) return toastr["info"]("Marque na primeira coluna os títulos a baixar.");
         abrirBaixa({ tipo: "R", codigos: ids, aoConcluir: aposAlterar });
     });
+
+    // Cartório, protesto, caução e perdido dos marcados, tudo ou nada
+    ligarSituacoesLote({ tipo: "R", marcados: () => tabela.column(0).checkboxes.selected().toArray().map(String), aoConcluir: aposAlterar });
 
     // Exclusão em lote, tudo ou nada: 409 lista os títulos recebidos, agrupados, de faturamento ou com vínculo
     $("#btnAbrirRemover").on("click", async () => {

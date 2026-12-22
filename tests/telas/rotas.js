@@ -416,6 +416,7 @@ const FORA_DO_TESTE = [
   { rota: 'financial/recalculations/providers', modulo: 3, nome: 'Recalcular crédito de fornecedores', motivo: 'utilitário de recálculo' },
   { rota: 'financial/title_grouping/payments', modulo: 3, nome: 'Agrupar pagamentos', motivo: 'tela de operação (agrupar títulos), com duas grids' },
   { rota: 'financial/title_grouping/receipts', modulo: 3, nome: 'Agrupar recebimentos', motivo: 'tela de operação (agrupar títulos), com duas grids' },
+  { rota: 'general/cte_consultation/lote_notas', modulo: 1, nome: 'Gerar CT-e das notas', motivo: 'tela de operação (configuração, notas marcadas e conferência dos CT-e a gerar)' },
   { rota: 'ppcp/loading_forecast', modulo: 9, nome: 'Previsão de carregamento', motivo: 'relatório agrupado por data, com uma grid para cada grupo' },
   { rota: 'ppcp/reworks/analysis', modulo: 9, nome: 'Análise de retrabalhos', motivo: 'painel de análise (indicadores e gráficos; as tabelas são o detalhe do painel)' },
   { rota: 'crm/cards', modulo: 6, nome: 'Cartões', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },

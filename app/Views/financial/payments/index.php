@@ -37,6 +37,12 @@
                 <button type="button" class="btn btn-outline-primary" <?= $pode_alterar_lote ? 'id="btnAlterarSelecionados"' : bloqueio_permissao('152.01') ?> title="Alteração dinâmica: trocar tipo de pagamento, plano, centro de custo, projeto ou vencimento dos marcados ou de todos os filtrados">
                     <i class="fas fa-random mr-1"></i> Alterar
                 </button>
+                <div class="btn-group">
+                    <button type="button" id="btnSituacoes" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false" disabled title="Aceite e perdido dos títulos selecionados">
+                        <i class="fas fa-gavel mr-1"></i> Situação
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-right" id="menuSituacoes"></div>
+                </div>
                 <button type="button" class="btn btn-outline-danger" <?= $pode_excluir ? 'id="btnAbrirRemover" disabled' : bloqueio_permissao('115.04') ?>>
                     <i class="fas fa-trash-alt mr-1"></i> Remover selecionados
                 </button>
@@ -64,7 +70,7 @@
      <?= bloqueio_permissao('115.16', 'data-aviso-aprovar') ?>
      <?= bloqueio_permissao('1022.02', 'data-aviso-reenviar') ?>
      <?php // Mais ações (linha e prévia): sem a permissão o item aparece e o clique mostra o aviso
-     foreach (['baixa' => '120.08', 'agrupamento' => '115.06', 'faturamento' => '102.19', 'duplicar' => '115.02', 'recibo' => '115.12', 'baixar' => '115.07', 'estornar-baixa' => '115.08', 'agrupar' => '136.01', 'cancelar-agrupamento' => '115.10', 'comissoes' => '072.01'] as $acao => $codigo) echo bloqueio_permissao($codigo, 'data-aviso-' . $acao) . ' '; ?>
+     foreach (['baixa' => '120.08', 'agrupamento' => '115.06', 'faturamento' => '102.19', 'duplicar' => '115.02', 'recibo' => '115.12', 'baixar' => '115.07', 'estornar-baixa' => '115.08', 'agrupar' => '136.01', 'cancelar-agrupamento' => '115.10', 'comissoes' => '072.01', 'aceite' => '115.09', 'perdido' => '102.11', 'anexos' => '115.17'] as $acao => $codigo) echo bloqueio_permissao($codigo, 'data-aviso-' . $acao) . ' '; ?>
      data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>"
      data-abrir-alteracao="<?= !empty($abrir_alteracao) ? 1 : 0 ?>">
     <div class="container-fluid">
