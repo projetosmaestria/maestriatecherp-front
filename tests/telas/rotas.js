@@ -244,6 +244,10 @@ const ROTAS = [
   { rota: 'realty/rent_movement', modulo: 8, nome: 'Movimento de aluguel por período' },
   { rota: 'realty/income_tax_orders', modulo: 8, nome: 'Consulta imposto de renda' },
 
+  // ---- Módulo 13 · Shopping ----
+  { rota: 'realty/shopping_leases', modulo: 13, nome: 'Locações do Shopping' },
+  { rota: 'realty/box_history', modulo: 13, nome: 'Histórico de boxes' },
+
   // ---- Módulo 4 · Contábil e Escrita ----
   { rota: 'accounting/accounting_plan', modulo: 4, nome: 'Plano contábil' },
   { rota: 'accounting/referential_plan', modulo: 4, nome: 'Plano contábil Receita Federal' },
