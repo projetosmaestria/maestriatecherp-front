@@ -47,7 +47,7 @@
         <span class="ml-auto text-muted small" id="resumo_carga"></span>
     </div>
     <div class="card-body pb-1">
-        <p class="ajuda mt-0">As aulas são dadas na ordem da lista. A carga horária da disciplina (e a dos cursos que a usam) é a soma da duração das aulas.</p>
+        <p class="ajuda mt-0">As aulas são dadas na ordem da lista. A carga horária da disciplina (e a dos cursos que a usam) é a soma da duração das aulas. Em <b>Conteúdos</b> ficam os conteúdos programáticos da aula, que o professor marca na chamada.</p>
         <div id="lista_aulas"></div>
         <?php if (!$leitura): ?>
             <div class="row align-items-end mt-2" id="nova_aula">
@@ -67,7 +67,7 @@
                     <button type="button" class="btn btn-sm btn-outline-primary btn-block mb-2" id="btn_add_aula"><i class="fas fa-plus mr-1"></i> Adicionar aula</button>
                 </div>
             </div>
-            <p class="ajuda">Duração em horas e minutos (ex.: 01:30). Os conteúdos programáticos de cada aula são cadastrados no SAX desktop (Disciplinas &gt; Aulas / conteúdos); ao retirar uma aula, os conteúdos dela saem junto.</p>
+            <p class="ajuda">Duração em horas e minutos (ex.: 01:30). Ao retirar uma aula, os conteúdos dela saem junto; aula com conteúdo já dado em uma chamada não pode ser retirada.</p>
         <?php endif ?>
     </div>
 </div>
