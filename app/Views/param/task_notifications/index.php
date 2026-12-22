@@ -37,7 +37,7 @@
             <div class="card-body pt-0">
                 <div class="table-responsive">
                     <table class="table grid-padrao mb-0" id="tabela_modelos">
-                        <thead><tr><th>Código</th><th>Descrição</th><th>Formato</th><th class="text-right">Ações</th></tr></thead>
+                        <thead><tr><th>Código</th><th>Descrição</th><th class="d-none d-sm-table-cell">Formato</th><th class="text-right">Ações</th></tr></thead>
                         <tbody></tbody>
                     </table>
                 </div>

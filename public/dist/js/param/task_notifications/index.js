@@ -33,7 +33,7 @@ async function listar() {
         <tr data-id="${m.id}">
             <td>${m.id}</td>
             <td>${escapar(m.descricao)}</td>
-            <td class="text-nowrap">${FORMAS[m.forma]}</td>
+            <td class="text-nowrap d-none d-sm-table-cell">${FORMAS[m.forma]}</td>
             <td class="text-right text-nowrap">
                 <button type="button" class="btn btn-sm btn-light border" data-acao="alterar" aria-label="Alterar ${escapar(m.descricao)}">Alterar</button>
                 <button type="button" class="btn btn-sm btn-light border text-danger" data-acao="excluir" title="Excluir" aria-label="Excluir ${escapar(m.descricao)}"><i class="fas fa-trash-alt"></i></button>
