@@ -2258,7 +2258,7 @@
 			</li>
 
 			<!-- Relatórios gerenciais (Financeiro > Relatório Gerencial do desktop) -->
-			<?php $menu_open = in_array($controller, ["\App\Controllers\Financial\Receipts_report", "\App\Controllers\Financial\Payments_report", "\App\Controllers\Financial\Cost_center_analysis"]); ?>
+			<?php $menu_open = in_array($controller, ["\App\Controllers\Financial\Receipts_report", "\App\Controllers\Financial\Payments_report", "\App\Controllers\Financial\Apportionment_report", "\App\Controllers\Financial\Cost_center_analysis"]); ?>
 			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
 				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-chart-bar"></i>
@@ -2278,6 +2278,12 @@
 						<a <?= bloqueio_permissao('386.01') ?> href="<?= base_url('financial/payments_report') ?>" class="nav-link <?= $controller == "\App\Controllers\Financial\Payments_report" ? 'active' : '' ?>">
 							<i class="fas fa-file-invoice nav-icon"></i>
 							<p>Relatório de pagamentos</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a <?= \App\Controllers\Financial\Apportionment_report::liberada() ? '' : bloqueio_permissao('102.33') ?> href="<?= base_url('financial/apportionment_report') ?>" class="nav-link <?= $controller == "\App\Controllers\Financial\Apportionment_report" ? 'active' : '' ?>">
+							<i class="fas fa-percentage nav-icon"></i>
+							<p>Relatório de rateios</p>
 						</a>
 					</li>
 					<li class="nav-item">

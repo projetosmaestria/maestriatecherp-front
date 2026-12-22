@@ -880,6 +880,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Relatórios gerenciais > Relatório de pagamentos (386)
         $routes->get('payments_report', 'Payments_report::index');
         $routes->get('payments_report/exportar/(:alpha)', 'Payments_report::exportar/$1');
+        // Relatórios gerenciais > Relatório de rateios (recebimentos 102.33, pagamentos 115.21)
+        $routes->get('apportionment_report', 'Apportionment_report::index');
+        $routes->get('apportionment_report/exportar/(:alpha)', 'Apportionment_report::exportar/$1');
         // Relatórios gerenciais > Análise por centro de custo (recebimentos 375.01, pagamentos 386.01)
         $routes->get('cost_center_analysis', 'Cost_center_analysis::index');
         $routes->get('cost_center_analysis/exportar/(:alpha)', 'Cost_center_analysis::exportar/$1');
