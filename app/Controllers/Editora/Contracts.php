@@ -22,7 +22,7 @@ class Contracts extends Listagem_base
 
     /** Permissão de cada ação da tela: sem ela o item aparece e o clique mostra o aviso (a API confere de novo). */
     private const ACOES = [
-        'alterar' => '017.06', 'autorizar' => '017.11', 'faturar' => '019.16', 'enviar' => '019.16', 'edicoes' => '017.63', 'separar' => '019.18', 'status' => '017.56',
+        'alterar' => '017.06', 'autorizar' => '017.11', 'faturar' => '019.16', 'separar' => '019.18', 'status' => '017.56',
         'estornar' => '019.06', 'cancelar' => '019.25', 'excluir' => '017.07', 'imprimir' => '017.08|019.07', 'modelo' => '017.49', 'observacoes' => '017.20|019.15',
         'titulos' => '102.01', 'cobranca' => '113.01', 'email-boleto' => '033.20', 'historico-cliente' => '001.10',
     ];

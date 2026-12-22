@@ -1,10 +1,9 @@
 import { avisarBloqueados } from "../../general/sales_contracts/utils/acoes.js";
 import { abrirFaturamento } from "../../general/sales/utils/faturar_pedido.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
-import { escapar, dataBr } from "../../helpers/acoes_registro.js";
+import { escapar } from "../../helpers/acoes_registro.js";
 import { confirmarEGravar, COR_PERIGO } from "../comum.js";
 import { carregarContrato, verDetalhes } from "./detalhe.js";
-import { trocarEdicoes } from "./edicoes.js";
 import { emitirCobranca } from "./cobranca.js";
 
 /* Ações próprias do contrato da Editora: os itens data-acao-editora do menu (menu.js). */
@@ -17,22 +16,6 @@ const autorizar = ({ codigo, cliente_nome: cliente }, aoConcluir) => confirmarEG
 }).then((feito) => { if (feito) aoConcluir(); });
 
 const faturar = ({ codigo, cliente_nome: cliente }, aoConcluir) => abrirFaturamento(codigo, aoConcluir, { rota: `${ROTA}/${codigo}/faturar`, titulo: `Faturar o contrato ${codigo}`, subtitulo: cliente, botao: "Faturar", concluido: "Contrato faturado" });
-
-/** Enviar ou reenviar: escolhe a edição e abre a nota dela na mesma janela do faturamento. */
-async function enviarEdicao(contrato, aoConcluir, reenvio) {
-    const edicoes = contrato.lista_edicoes.filter((e) => e.envio === (reenvio ? "ENVIADA" : "PENDENTE"));
-    if (!edicoes.length) return Swal.fire({ icon: "info", title: reenvio ? "Nenhuma edição enviada" : "Tudo enviado", text: reenvio ? "Só a edição que já foi enviada pode ser reenviada." : "Todas as edições deste contrato já foram enviadas." });
-    const r = await Swal.fire({
-        title: reenvio ? "Reenviar qual edição?" : "Enviar qual edição?", input: "select", inputOptions: new Map(edicoes.map((e) => [String(e.sequencia), `${e.nome}${e.lancamento ? ` (${dataBr(e.lancamento)})` : ""}`])),
-        inputValue: String(edicoes[0].sequencia), showCancelButton: true, confirmButtonText: "Continuar", cancelButtonText: "Voltar",
-    });
-    if (!r.isConfirmed) return;
-    const edicao = edicoes.find((e) => String(e.sequencia) === String(r.value));
-    abrirFaturamento(contrato.codigo, aoConcluir, {
-        rota: `${ROTA}/${contrato.codigo}/edicao/${edicao.sequencia}/${reenvio ? "reenviar" : "enviar"}`, titulo: `${reenvio ? "Reenviar" : "Enviar"} ${edicao.nome}`, subtitulo: `Contrato ${contrato.codigo} · ${contrato.cliente_nome}`,
-        botao: reenvio ? "Reenviar" : "Enviar", concluido: reenvio ? "Edição reenviada" : "Edição enviada", motivo: reenvio ? "Motivo do reenvio" : "",
-    });
-}
 
 async function excluir({ codigo }, aoExcluir, exigeMotivo) {
     const r = await Swal.fire({
@@ -53,9 +36,6 @@ export function ligarAcoesEditora({ regras, aoConcluir, aoExcluir }) {
     const acoes = {
         autorizar: (c) => autorizar(c, aoConcluir),
         faturar: (c) => faturar(c, aoConcluir),
-        enviar: (c) => enviarEdicao(c, aoConcluir, false),
-        reenviar: (c) => enviarEdicao(c, aoConcluir, true),
-        edicoes: (c) => trocarEdicoes(c, aoConcluir),
         excluir: (c) => excluir(c, aoExcluir, regras().motivo_exclusao_reprovacao),
         ...Object.fromEntries(["boleto", "enviar-boleto", "duplicata", "recibo"].map((acao) => [acao, (c) => emitirCobranca(acao, c, aoConcluir)])),
     };

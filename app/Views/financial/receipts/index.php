@@ -42,6 +42,12 @@
                     </button>
                     <div class="dropdown-menu dropdown-menu-right" id="menuSituacoes"></div>
                 </div>
+                <div class="btn-group">
+                    <button type="button" id="btnCobranca" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false" disabled title="Boleto (2ª via), envio por e-mail ou WhatsApp e duplicata dos títulos selecionados">
+                        <i class="fas fa-barcode mr-1"></i> Cobrança
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-right" id="menuCobranca"></div>
+                </div>
                 <button type="button" class="btn btn-outline-danger" <?= $pode_excluir ? 'id="btnAbrirRemover" disabled' : bloqueio_permissao('102.04') ?>>
                     <i class="fas fa-trash-alt mr-1"></i> Remover selecionados
                 </button>
@@ -72,6 +78,11 @@
      <?= bloqueio_permissao('102.38', 'data-aviso-projuris-alterar') ?>
      <?php // Boleto no banco (cobrança registrada pelo Maestria ERP): itens do "Mais ações" do título
      foreach (['registrar-banco' => '113.03', 'historico-banco' => '113.01', 'segunda-via-banco' => '113.01', 'prorrogar-banco' => '113.04', 'baixar-banco' => '102.34'] as $acao => $codigo) echo bloqueio_permissao($codigo, 'data-aviso-' . $acao) . ' '; ?>
+     <?php // Cobrança (../utils/cobranca.js): boleto e duplicata com a 102.20 ou a 113.01 (tela de Cobranças); e-mail com a 033.20
+     $documento_cobranca = has_permission('113.01') || has_permission('102.20');
+     echo $documento_cobranca ? '' : bloqueio_permissao('102.20', 'data-aviso-cobranca-documento') . ' ';
+     echo $documento_cobranca || has_permission('033.20') ? '' : bloqueio_permissao('102.20', 'data-aviso-cobranca-enviar') . ' ';
+     echo bloqueio_permissao('033.20', 'data-aviso-email-boleto') . ' ' . bloqueio_permissao('142.02', 'data-aviso-comprovante'); ?>
      data-recibo-baixado="<?= has_permission('142.02') ? '' : esc(aviso_permissao('142.02'), 'attr') ?>"
      data-recibo-aberto="<?= has_permission('102.15') ? '' : esc(aviso_permissao('102.15'), 'attr') ?>"
      data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>"

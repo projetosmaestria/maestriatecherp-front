@@ -170,8 +170,8 @@ function previa(registro = null) {
     previaPdf({ tipo: d.tipo, conteudo: d.conteudo, cabecalho: d.cabecalho, rodape: d.rodape, pagina: d.pagina, filial: d.filial, registro });
 }
 
-// Tipos sem registro (o termo do livro fiscal é montado com os dados digitados na tela dele): só a prévia fictícia
-const SEM_REGISTRO = ["termo_livro_fiscal"];
+// Tipos sem registro (o termo do livro fiscal sai com os dados digitados na tela dele; o recibo, em Recebimentos): só a prévia fictícia
+const SEM_REGISTRO = ["termo_livro_fiscal", "recibo_recebimento"];
 
 function ajustarPrevias() {
     const sem = SEM_REGISTRO.includes(tipo());

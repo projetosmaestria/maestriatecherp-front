@@ -151,7 +151,7 @@ async function enviarBoleto(titulos, aoConcluir) {
         width: 640,
         html: `${htmlCanal(c.whatsapp)}
             <div class="form-group text-left"><label for="boleto_modelo">Texto da mensagem</label><select id="boleto_modelo" class="form-control"></select>
-            <p class="ajuda small mt-1 mb-0">Vai a 2ª via do boleto em PDF (boleto já gerado pelo SAX desktop), um envio por título. Sem modelo, a mensagem leva documento, valor, vencimento e a linha digitável.</p></div>`,
+            <p class="ajuda small mt-1 mb-0">Vai a 2ª via do boleto em PDF, um envio por título. Sem modelo, a mensagem leva documento, valor, vencimento e a linha digitável.</p></div>`,
         showCancelButton: true, confirmButtonText: "Enviar", cancelButtonText: "Cancelar",
         didOpen: () => {
             const montar = () => $("#boleto_modelo").html(opcoesCartas(c.data, $("input[name=canal_envio]:checked").val(), { opcional: true }));

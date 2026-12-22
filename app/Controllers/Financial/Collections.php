@@ -24,6 +24,8 @@ class Collections extends BaseController
 
     // Cadastros > Colaboradores > Configurar Permissões > Financeiro > Recebimentos > Cobrança > 113
     private const PERMISSAO_ACESSAR = '113.01';
+    // Recebimentos > 102 - Geral > (Re)Imprimir documento de cobrança: boleto e duplicata pedidos pela tela de Recebimentos
+    private const PERMISSAO_IMPRIMIR = '102.20';
 
     private const SITUACOES = ['pendentes' => 'Pendentes', 'recebidos' => 'Recebidos', 'perdidos' => 'Perdidos', 'caucao' => 'Caução', 'cartorio' => 'Cartório'];
     private const TIPOS_DATA = ['vencimento' => 'Vencimento', 'lancamento' => 'Lançamento'];
@@ -208,7 +210,7 @@ class Collections extends BaseController
     /** 2ª via dos boletos em PDF (a API redesenha a partir da linha digitável gravada pelo desktop). */
     public function boleto()
     {
-        if ($negado = $this->semPermissao()) {
+        if (!has_permission(self::PERMISSAO_IMPRIMIR) && ($negado = $this->semPermissao())) {
             return $negado;
         }
         $resposta = $this->curl->request('POST', 'cobranca/boleto/pdf', ['http_errors' => false, 'timeout' => 120, 'json' => ['codigos' => $this->codigosPost()]]);
@@ -223,7 +225,7 @@ class Collections extends BaseController
     /** Duplicatas (uma por título, duas por página; ou duas vias; ou uma agrupada). A API marca os títulos. */
     public function duplicata()
     {
-        if ($negado = $this->semPermissao()) {
+        if (!has_permission(self::PERMISSAO_IMPRIMIR) && ($negado = $this->semPermissao())) {
             return $negado;
         }
         $agrupar = $this->request->getPost('agrupar') === 'S';

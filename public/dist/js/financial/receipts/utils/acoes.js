@@ -10,6 +10,7 @@ import { abrirAnexosRegistro } from "../../../helpers/anexos_registro.js";
 import { cancelarDesconto, estornarCancelamento } from "../../bill_discounts/acoes_titulo.js";
 import { integracaoAtiva as projurisAtiva } from "../../../helpers/projuris_campo.js";
 import { itensBoletoBanco, executarAcaoBanco } from "../../cobranca_bancaria/boleto_banco.js";
+import { itensCobranca, ehCobranca, executarAcaoCobranca } from "./cobranca.js";
 
 /*
  * Menu "Mais ações" do título a receber (linha da grid, card e prévia), com as ações do menu da consulta de
@@ -17,6 +18,7 @@ import { itensBoletoBanco, executarAcaoBanco } from "../../cobranca_bancaria/bol
  * cobrança, copiar a linha digitável, detalhes da baixa, agrupamento (origem e destino), rateio, histórico de
  * cobrança, faturamento de origem, histórico do cliente e duplicar. Sem a permissão o item aparece e o clique mostra
  * o aviso (data-aviso-<ação> da .tela); a API confere de novo.
+ * Grupo "Cobrança" (boleto, envio, duplicata, comprovante e recibo personalizado): ./cobranca.js.
  * Grupo "Situação de cobrança" (cartório, protesto, caução e perdido): ../../titulos_situacoes.js.
  * Grupo "Juros e atualização" (juros, índice financeiro e atualização monetária): ../../titulos_correcao.js.
  * Grupo "Boleto no banco" (cobrança registrada pelo Maestria ERP, ../../cobranca_bancaria/boleto_banco.js): só aparece
@@ -25,6 +27,7 @@ import { itensBoletoBanco, executarAcaoBanco } from "../../cobranca_bancaria/bol
  */
 
 const titulos = new Map();
+export const lembrado = (codigo) => titulos.get(String(codigo));
 export function lembrar(t) {
     if (!t || t.codigo === undefined) return;
     titulos.set(String(t.codigo), { ...(titulos.get(String(t.codigo)) || {}), ...t });
@@ -70,7 +73,7 @@ export function definirUsaIndice(usa) {
 }
 function gruposDoTitulo(t) {
     const [consultar, acoes, ...outros] = gruposVisiveis();
-    const grupos = [consultar, acoes, ["Juros e atualização", itensCorrecao("R", t, { usaIndice })], ["Situação de cobrança", itensSituacao("R", t)], ...outros];
+    const grupos = [["Cobrança", itensCobranca(t)], consultar, acoes, ["Juros e atualização", itensCorrecao("R", t, { usaIndice })], ["Situação de cobrança", itensSituacao("R", t)], ...outros];
     return cobrancaRegistrada || t.boleto_banco ? [["Boleto no banco", itensBoletoBanco(t)], ...grupos] : grupos;
 }
 
@@ -111,6 +114,8 @@ const linhaTitulo = (x) => `<tr><td><a href="${base()}/financial/receipts/view/$
     <td class="text-nowrap">${dataBr(x.vencimento)}</td><td class="text-right grid-numero">${moeda(x.valor)}</td>
     <td>${x.data_pagamento ? `<span class="badge badge-success">Recebido em ${dataBr(x.data_pagamento)}</span>` : '<span class="badge badge-warning">Em aberto</span>'}</td></tr>`;
 
+const ESPECIES_CAIXA = { X: "Pix", D: "Dinheiro", R: "Cheque", C: "Cartão", T: "Crédito do cliente", S: "Troco" };
+
 async function baixa(t) {
     const $m = janela("Detalhes da baixa", titulo(t), "modal-lg");
     let d;
@@ -118,7 +123,7 @@ async function baixa(t) {
     const contas = d.contas.map((c) => `<tr><td class="text-nowrap">${dataBr(c.data)}</td><td>${escapar(c.conta)}${c.conciliado ? ' <span class="badge badge-light border">Conciliado</span>' : ""}</td>
         <td class="small" style="white-space:pre-line">${escapar(c.historico)}</td><td class="text-right grid-numero">${moeda(c.valor)}</td></tr>`);
     const caixa = d.lancamentos_caixa.map((c) => `<tr><td class="text-nowrap">${dataBr(c.data)}</td><td>Caixa ${escapar(c.caixa)} (sessão ${escapar(c.sessao)})</td>
-        <td class="small">${c.especie === "X" ? "Pix" : c.especie === "D" ? "Dinheiro" : escapar(c.especie)}</td><td class="text-right grid-numero">${moeda(c.valor)}</td></tr>`);
+        <td class="small">${escapar(ESPECIES_CAIXA[c.especie] || c.especie)}</td><td class="text-right grid-numero">${moeda(c.valor)}</td></tr>`);
     const extras = [
         d.cheques.length ? `<h6 class="font-weight-bold mt-3">Cheques recebidos</h6>${tabela([["Número"], ["Emitente"], ["Vencimento"], ["Valor", 1]], d.cheques.map((c) => `<tr><td>${escapar(c.numero)}</td><td>${escapar(c.emitente)}</td><td>${dataBr(c.vencimento)}</td><td class="text-right grid-numero">${moeda(c.valor)}</td></tr>`), "")}` : "",
         d.cartoes.length ? `<h6 class="font-weight-bold mt-3">Cartões</h6>${tabela([["Data"], ["Valor", 1]], d.cartoes.map((c) => `<tr><td>${dataBr(c.data)}</td><td class="text-right grid-numero">${moeda(c.valor)}</td></tr>`), "")}` : "",
@@ -338,7 +343,8 @@ export function ligarAcoesReceber({ aoAlterar } = {}) {
             case "estornar-cancelamento-desconto": estornarCancelamento(t, aoAlterar); break;
             case "projuris": vinculoProjuris(t, aoAlterar); break;
             default:
-                if (ehSituacao(acao)) abrirSituacao({ tipo: "R", acao, codigos: [t.codigo], aoConcluir: aoAlterar });
+                if (ehCobranca(acao)) executarAcaoCobranca(acao, t, { subtitulo: titulo(t), aoAlterar });
+                else if (ehSituacao(acao)) abrirSituacao({ tipo: "R", acao, codigos: [t.codigo], aoConcluir: aoAlterar });
                 else if (ehCorrecao(acao)) abrirCorrecao({ tipo: "R", acao, titulo: t, aoConcluir: aoAlterar });
                 else executarAcaoBanco(acao, t, aoAlterar);
                 break;
