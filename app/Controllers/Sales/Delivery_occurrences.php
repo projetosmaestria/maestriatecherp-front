@@ -352,7 +352,7 @@ class Delivery_occurrences extends BaseController
         $html .= '<p class="aviso">Este relatório lê o histórico do rastreio das notas, como o do SAX desktop: ocorrências do arquivo que ainda não foram ligadas a uma nota '
             . '(pendentes de vínculo) não aparecem. '
             . ($pendentes > 0
-                ? 'Com estes filtros, ' . self::plural($pendentes, 'ocorrência está pendente', 'ocorrências estão pendentes') . ': veja em Vendas > Ocorrências de entrega, filtro Situação = Pendentes.'
+                ? 'Com estes filtros, ' . self::plural($pendentes, 'ocorrência está pendente', 'ocorrências estão pendentes') . ': veja em Separação e entrega > Ocorrências de entrega, filtro Situação = Pendentes.'
                 : 'Para vê-las, use o filtro Situação = Pendentes da tela.')
             . '</p>';
         $estilos = 'h3{font-size:10px;margin:12px 0 3px;color:#2b3a4a;page-break-after:avoid}'

@@ -1878,6 +1878,11 @@ $routes->group('', ['filter'=>'logged'], function($routes) {
     $routes->post('auth/restrito/backup_banco/iniciar', 'Auth::backupBancoIniciar');
     $routes->get('auth/restrito/backup_banco/situacao', 'Auth::backupBancoSituacao');
     $routes->post('auth/restrito/backup_banco/cancelar', 'Auth::backupBancoCancelar');
+    // Monitor interno da CBS: saúde da integração com a Receita em todas as empresas (botão abaixo do Backup)
+    $routes->get('auth/restrito/monitor_cbs', 'Auth::monitorCbs');
+    $routes->post('auth/restrito/monitor_cbs/entrar', 'Auth::monitorCbsEntrar');
+    $routes->get('auth/restrito/monitor_cbs/carregar', 'Auth::monitorCbsCarregar');
+    $routes->get('auth/restrito/monitor_cbs/exportar/(:segment)', 'Auth::monitorCbsExportar/$1');
     // Troca obrigatória da senha vencida ou em branco (primeiro acesso), antes de entrar
     $routes->post('auth/trocar_senha', 'Auth::trocarSenha');
 });
