@@ -171,6 +171,9 @@ class UserLog extends BaseController
         'pauta_aula' => ['nome' => 'Aluno x presença', 'tela' => 'pedagogia/cadastros/presencas/view/'],
         'pauta_aula_reposicao' => ['nome' => 'Reposições de aulas', 'tela' => 'pedagogia/cadastros/reposicoes/view/'],
         'avaliacoes' => ['nome' => 'Avaliações', 'tela' => 'pedagogia/cadastros/avaliacoes/view/'],
+        'contrato_turma' => ['nome' => 'Transferências entre turmas', 'tela' => 'pedagogia/cadastros/transferencias/view/'],
+        'extra_classe' => ['nome' => 'Atividades extra classe', 'tela' => 'pedagogia/cadastros/extra_classes/view/'],
+        'extra_classe_matricula' => ['nome' => 'Matrículas em atividades extra classe', 'tela' => 'pedagogia/cadastros/extra_matriculas/view/'],
         // Parâmetros > Parâmetros do sistema (o código do registro é ignorado: a tela é uma só)
         'parametros' => ['nome' => 'Parâmetros do sistema', 'tela' => 'param/parameters#'],
         'empresas' => ['nome' => 'Empresas', 'tela' => 'param/companies/view/'],

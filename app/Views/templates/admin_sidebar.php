@@ -2349,13 +2349,13 @@
 				['Turmas', 'fa-users', [
 					['Turmas', 'fa-users', 'pedagogia/cadastros/turmas', '434.01', 'turmas'],
 					['Pautas de chamada', 'fa-clipboard-list', 'pedagogia/cadastros/pautas', '1059.01', 'pautas'],
-					['Transferências', 'fa-exchange-alt'],
+					['Transferências', 'fa-exchange-alt', 'pedagogia/cadastros/transferencias', '1062.01', 'transferencias'],
 					['Avaliações', 'fa-star-half-alt', 'pedagogia/cadastros/avaliacoes', '1061.01', 'avaliacoes'],
 					['Aluno x presença', 'fa-user-check', 'pedagogia/cadastros/presencas', '1059.01', 'presencas'],
 				]],
 				['Atividade extra classe', 'fa-running', [
-					['Atividades', 'fa-running'],
-					['Matrículas', 'fa-id-card'],
+					['Atividades', 'fa-running', 'pedagogia/cadastros/extra_classes', '463.01', 'extra_classes'],
+					['Matrículas', 'fa-id-card', 'pedagogia/cadastros/extra_matriculas', '463.01', 'extra_matriculas'],
 				]],
 				['Agendamentos', 'fa-calendar-alt', [
 					['Feriados', 'fa-calendar-day', 'financial/holidays', '1026.01', null, '\App\Controllers\Financial\Holidays'],

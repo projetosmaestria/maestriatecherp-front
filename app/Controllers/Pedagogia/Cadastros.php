@@ -211,7 +211,71 @@ class Cadastros extends BaseController
                 ['Menor', 'menor_nota', '8%', 'nota'], ['Maior', 'maior_nota', '9%', 'nota']],
             'pdf_orientacao' => 'landscape',
         ],
+        // Turmas > Transferências (1062): uma linha por transferência; desfazer (1062.04) no lugar de remover
+        'transferencias' => [
+            'titulo' => 'Transferências', 'singular' => 'transferência', 'novo' => 'Transferir aluno', 'artigo' => 'a', 'sem_ativo' => true,
+            'datas' => ['Transferências de', false],
+            'subtitulo' => 'Alunos que passaram de uma turma para outra do mesmo curso, com o motivo e o termo de transferência',
+            'api' => 'turma_transferencia', 'tela' => 'pedagogia_transferencias', 'tabela' => 'contrato_turma', 'item' => '1062', 'relatorios' => '05',
+            'busca' => 'Aluno, turma, curso, observação ou número do contrato', 'ordem' => 'data_desc', 'ajuda' => 'saxweb-transferencias-entre-turmas',
+            'filtros' => [
+                'empresa' => ['Empresa', ['' => 'Todas'], 'empresas'],
+                'curso' => ['Curso', ['' => 'Todos'], 'cursos'],
+                'turma' => ['Turma (origem ou destino)', ['' => 'Todas'], 'turmas'],
+            ],
+            'remover_botao' => ['Desfazer', 'selecionadas', 'fa-undo'],
+            'remover_pergunta' => 'Desfazer as transferências selecionadas?',
+            'remover' => 'Cada aluno volta para a turma de origem e sai da turma de destino (fica registrado no histórico).',
+            'remover_regra' => 'Só dá para desfazer enquanto o aluno não tem chamada, nota nem reposição na turma de destino; se alguma selecionada não puder, nenhuma é desfeita.',
+            'pdf_titulo' => 'Transferências entre turmas',
+            'pdf' => [['Data', 'data', '9%', 'data'], ['Aluno', 'nome_aluno', '20%'], ['Contrato', 'contrato', '8%', 'num'], ['Turma de origem', 'nome_turma_origem', '17%'],
+                ['Turma de destino', 'nome_turma_destino', '17%'], ['Curso', 'nome_curso', '12%'], ['Observação', 'obs', '17%', 'resumo']],
+            'pdf_orientacao' => 'landscape',
+        ],
+        // Atividade extra classe (463 do desktop, u_consultaextraclasse): atividades com as aulas e matrículas
+        'extra_classes' => [
+            'titulo' => 'Atividades extra classe', 'singular' => 'atividade', 'novo' => 'Nova atividade', 'artigo' => 'a',
+            'subtitulo' => 'Palestras, oficinas, cursos livres e outras atividades fora das turmas, com as aulas e as matrículas',
+            'api' => 'extra_classe', 'tela' => 'pedagogia_extra_classes', 'tabela' => 'extra_classe', 'item' => '463', 'relatorios' => '07',
+            'busca' => 'Atividade, tipo, responsável ou código', 'ordem' => 'descricao', 'ajuda' => 'saxweb-atividades-extra-classe',
+            'filtros' => [
+                'concluido' => ['Conclusão', ['N' => 'Não concluídas', 'S' => 'Concluídas', '' => 'Todas']],
+                'empresa' => ['Empresa', ['' => 'Todas'], 'empresas'],
+                'tipo' => ['Tipo', ['' => 'Todos'], 'tipos'],
+                'responsavel' => ['Responsável', ['' => 'Todos'], 'responsaveis'],
+                'ativo' => ['Situação', ['S' => 'Ativas', 'N' => 'Inativas', '' => 'Todas']],
+            ],
+            'pdf_titulo' => 'Atividades extra classe',
+            'pdf' => [['Cód.', 'codigo', '6%', 'num'], ['Atividade', 'descricao', '24%'], ['Tipo', 'nome_tipo', '12%'], ['Responsável', 'nome_responsavel', '17%'],
+                ['Primeira aula', 'primeira_aula', '9%', 'data'], ['Última aula', 'ultima_aula', '9%', 'data'], ['Carga', 'carga_minutos', '7%', 'horas'],
+                ['Matrículas', 'qtd_matriculas', '7%', 'ocupacao'], ['Andamento', 'andamento', '9%', 'andamento_extra']],
+            'pdf_orientacao' => 'landscape',
+            'remover' => 'Atividades com matrícula ou chamada não podem ser removidas; nesse caso, inative ou marque como concluída.',
+        ],
+        // Matrículas: incluir, alterar e remover usam a mesma permissão (463.05 - Matricular)
+        'extra_matriculas' => [
+            'titulo' => 'Matrículas em atividades extra classe', 'singular' => 'matrícula', 'novo' => 'Nova matrícula', 'artigo' => 'a',
+            'subtitulo' => 'Quem participa de cada atividade extra classe, com a presença e o certificado',
+            'api' => 'extra_classe_matricula', 'tela' => 'pedagogia_extra_matriculas', 'tabela' => 'extra_classe_matricula', 'item' => '463', 'relatorios' => '07',
+            'permissoes' => ['02' => '463.05', '03' => '463.05', '04' => '463.05'],
+            'busca' => 'Aluno, CPF, atividade ou número da matrícula', 'ordem' => 'nome_pessoa', 'ajuda' => 'saxweb-atividades-extra-classe',
+            'filtros' => [
+                'atividade' => ['Atividade', ['' => 'Todas'], 'atividades'],
+                'tipo' => ['Tipo', ['' => 'Todos'], 'tipos'],
+                'concluido' => ['Conclusão da atividade', ['' => 'Todas', 'N' => 'Não concluídas', 'S' => 'Concluídas']],
+                'ativo' => ['Situação', ['S' => 'Ativas', 'N' => 'Inativas', '' => 'Todas']],
+            ],
+            'pdf_titulo' => 'Matrículas em atividades extra classe',
+            'pdf' => [['Matrícula', 'codigo', '8%', 'num'], ['Aluno', 'nome_pessoa', '27%'], ['Telefone', 'telefone', '12%'], ['Atividade', 'nome_atividade', '25%'],
+                ['Presenças', 'presencas', '8%', 'num'], ['Faltas', 'faltas', '7%', 'num'], ['Matriculado', 'data_cadastro', '13%', 'data']],
+            'remover' => 'Matrículas com chamada lançada não podem ser removidas; nesse caso, inative a matrícula.',
+        ],
     ];
+
+    private const ANDAMENTOS_EXTRA = ['SEM_AULAS' => 'Sem aulas', 'A_INICIAR' => 'A iniciar', 'EM_ANDAMENTO' => 'Em andamento',
+        'AULAS_ENCERRADAS' => 'Aulas encerradas', 'CONCLUIDA' => 'Concluída'];
+
+    private const SITUACOES_DESTINO = ['ATIVO' => 'Na turma', 'TRANSFERIDO' => 'Transferido de novo', 'REMOVIDO' => 'Removido da turma', 'FORA' => 'Fora da turma'];
 
     private const TIPOS_REPOSICAO = ['OUTRA_TURMA' => 'Outra turma', 'DIA_ESPECIAL' => 'Dia especial'];
     private const PRESENCAS_REPOSICAO = ['AGUARDANDO' => 'Aguardando', 'COMPARECEU' => 'Compareceu', 'FALTOU' => 'Faltou'];
@@ -243,7 +307,8 @@ class Cadastros extends BaseController
 
     private static function permissao(array $c, string $funcao): string
     {
-        return $c['item'] . '.' . $funcao;
+        // 'permissoes' da tela: função que usa outro código (Matrículas: incluir, alterar e remover pela 463.05)
+        return $c['permissoes'][$funcao] ?? $c['item'] . '.' . $funcao;
     }
 
     // Sem a permissão: aviso e volta para a listagem (se puder consultar) ou para a tela anterior
@@ -466,7 +531,7 @@ class Cadastros extends BaseController
         if ($formato === 'pdf') {
             $cabecalho = [];
             foreach ($c['pdf'] as $col) {
-                $cabecalho[] = ['titulo' => $col[0], 'largura' => $col[2]] + (in_array($col[3] ?? '', ['num', 'horas', 'moeda'], true) ? ['classe' => 'num'] : []);
+                $cabecalho[] = ['titulo' => $col[0], 'largura' => $col[2]] + (in_array($col[3] ?? '', ['num', 'horas', 'moeda', 'ocupacao'], true) ? ['classe' => 'num'] : []);
             }
             $linhas = array_map(function ($r) use ($c) {
                 return array_map(function ($col) use ($r) {
@@ -480,6 +545,10 @@ class Cadastros extends BaseController
                             return 'R$ ' . number_format((float) $valor, 2, ',', '.');
                         case 'formato':
                             return self::FORMATOS[$valor] ?? '';
+                        case 'andamento_extra':
+                            return self::ANDAMENTOS_EXTRA[$valor] ?? '';
+                        case 'ocupacao':
+                            return (int) $valor . ((int) ($r->capacidade ?? 0) ? ' de ' . (int) $r->capacidade : '');
                         case 'andamento':
                             return self::ANDAMENTOS[$valor] ?? '';
                         case 'situacao_pauta':
@@ -496,6 +565,8 @@ class Cadastros extends BaseController
                             return self::nota($valor);
                         case 'notas':
                             return (int) $valor . ' de ' . (int) ($r->qtd_alunos ?? 0);
+                        case 'resumo':
+                            return mb_strimwidth(trim((string) $valor), 0, 160, '…');
                         default:
                             return trim((string) $valor);
                     }
@@ -550,6 +621,15 @@ class Cadastros extends BaseController
             'avaliacao_media' => fn($col) => [['Média da turma', fn($r) => self::numero($r->media_turma ?? null), false], ['Menor nota', fn($r) => self::numero($r->menor_nota ?? null), false],
                 ['Maior nota', fn($r) => self::numero($r->maior_nota ?? null), false]],
             'avaliacao_soma' => fn($col) => [[$col->rotulo, fn($r) => self::numero($r->{$col->dado} ?? null), false]],
+            // Transferências
+            'transferencia_aluno' => fn($col) => [['Aluno', fn($r) => (string) ($r->nome_aluno ?? ''), false], ['Contrato', fn($r) => (int) ($r->contrato ?? 0), false]],
+            'transferencia_turmas' => fn($col) => [['Turma de origem', fn($r) => (string) ($r->nome_turma_origem ?? ''), false], ['Turma de destino', fn($r) => (string) ($r->nome_turma_destino ?? ''), false]],
+            'transferencia_obs' => fn($col) => [[$col->rotulo, fn($r) => trim((string) ($r->obs ?? '')), false]],
+            'transferencia_situacao' => fn($col) => [[$col->rotulo, fn($r) => self::SITUACOES_DESTINO[$r->{$col->dado} ?? ''] ?? '', false]],
+            // Atividade extra classe
+            'andamento_extra' => fn($col) => [[$col->rotulo, fn($r) => self::ANDAMENTOS_EXTRA[$r->{$col->dado} ?? ''] ?? '', false]],
+            'ocupacao' => fn($col) => [['Matrículas ativas', fn($r) => (int) ($r->qtd_matriculas ?? 0), false], ['Capacidade', fn($r) => (int) ($r->capacidade ?? 0) ?: '', false]],
+            'percentual' => fn($col) => [[$col->rotulo, fn($r) => self::numero($r->{$col->dado} ?? null), false]],
         ]);
         if (!$linhas) {
             return $this->response->setStatusCode(502)->setBody('Não foi possível carregar as colunas da listagem agora. Volte e tente novamente.');

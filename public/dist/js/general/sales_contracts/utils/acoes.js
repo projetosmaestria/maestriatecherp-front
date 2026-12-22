@@ -77,11 +77,12 @@ export function menuContrato(r) {
             ["titulos", "fa-file-invoice-dollar", "Títulos do contrato"],
             ["historico-cliente", "fa-user-clock", "Histórico do cliente"],
             ["frequencia", "fa-user-check", "Frequência e notas (Pedagógico)"],
+            ["transferir", "fa-exchange-alt", "Transferir de turma (Pedagógico)"],
         ]],
     ];
     // Permissões dos itens do grupo (data-aviso-<chave>): as chaves dos itens que têm aviso próprio
     const mapa = { adendo: "duplicar", duplicar: "duplicar", reajustar: "reajustar", renovar: "renovar", assinatura: "assinatura", imprimir: "imprimir", "imprimir-modelo": "imprimir",
-        observacoes: "observacoes", "historico-status": "", titulos: "titulos", "historico-cliente": "historico-cliente", frequencia: "frequencia" };
+        observacoes: "observacoes", "historico-status": "", titulos: "titulos", "historico-cliente": "historico-cliente", frequencia: "frequencia", transferir: "transferir" };
     const extras = grupos.map(([titulo, itens], g) => `${g ? '<div class="dropdown-divider"></div>' : ""}<h6 class="dropdown-header">${titulo}</h6>${itens.map(([acao, icone, texto]) => {
         const aviso = mapa[acao] ? avisoPermissao(mapa[acao]) : "";
         const atributos = aviso ? `data-sem-permissao="${escapar(aviso)}"` : `data-acao-contrato="${acao}" data-codigo="${escapar(r.codigo)}"`;
@@ -349,6 +350,7 @@ export function ligarAcoesContrato({ regras, registro, listaStatus, aoConcluir }
             case "titulos": titulos(r); break;
             case "historico-cliente": historicoCliente(r); break;
             case "frequencia": frequenciaContrato(codigo); break;
+            case "transferir": location.href = `${base()}/pedagogia/cadastros/transferencias/create?contrato=${encodeURIComponent(codigo)}`; break;
             default: break;
         }
     });

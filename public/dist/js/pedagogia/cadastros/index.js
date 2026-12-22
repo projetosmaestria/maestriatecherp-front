@@ -195,10 +195,18 @@ $(async function () {
     });
     const [, colunasGrid] = await Promise.all([filtroAvancado.restaurar(lerAvancadoSalvo()), carregarColunasGrid(def.tela)]);
 
+    // Texto do botão: "Remover (3)" (Transferências: "Desfazer (3)", data-rotulo/-vazio/-icone do botão)
+    const $remover = $("#btnAbrirRemover");
+    const rotuloRemover = $remover.data("rotulo") || "Remover";
     const atualizarBotaoRemover = () => {
         const qtd = tabela.column(0).checkboxes.selected().count();
-        $("#btnAbrirRemover").prop("disabled", qtd === 0).html(`<i class="fas fa-trash-alt mr-1"></i> Remover${qtd ? ` (${qtd})` : " selecionados"}`);
+        $remover.prop("disabled", qtd === 0).html(`<i class="fas ${$remover.data("icone") || "fa-trash-alt"} mr-1"></i> ${rotuloRemover}${qtd ? ` (${qtd})` : ` ${$remover.data("vazio") || "selecionados"}`}`);
+        $(".tela-acoes .qtd-selecionadas").text(qtd ? ` (${qtd})` : "");
     };
+    if ($remover.data("rotulo")) {
+        $("#modalDelete .modal-title").text(`Confirme para ${String(rotuloRemover).toLowerCase()}`);
+        $("#btnRemover").text(rotuloRemover);
+    }
 
     // Grid com as colunas do usuário; recriada quando ele muda as colunas
     const montarGrid = () => {
@@ -270,7 +278,7 @@ $(async function () {
         if (!ids.length) return;
         const resultado = await api_requisicao("DELETE", `${def.api}/${ids.join(",")}`);
         if (!resultado.ok) {
-            avisarErroApi(resultado, "Não foi possível remover");
+            avisarErroApi(resultado, `Não foi possível ${String(rotuloRemover).toLowerCase()}`);
             return;
         }
         toastr["success"](resultado.mensagem || "Registro(s) removido(s).", "Sucesso");
