@@ -30,9 +30,6 @@ class MapaTelas
         11 => ['Parâmetros e Configurações', 'fa-sliders-h', 'Colaboradores, empresas, parâmetros e integrações'],
     ];
 
-    /** Módulos que ainda só existem no SAX desktop (aparecem na tela, sem link) */
-    public const SO_DESKTOP = [];
-
     private static ?array $cache = null;
 
     /**

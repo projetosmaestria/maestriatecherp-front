@@ -1247,13 +1247,14 @@ if (!function_exists('permissoes_grupos')) {
                     '44' => ['atualizar os impostos do faturamento pelo XML', 'Atualizar Impostos via XML'],
                 ],
             ],
-            // Transmissão de NF-e/NFS-e em lote (no SAX Web, pela seleção na grid do Gerenciador de faturamentos)
+            // Transmissão de NF-e/NFS-e e de CT-e em lote (no SAX Web, pela seleção na grid do Gerenciador de faturamentos e da Consulta CT-e)
             '471' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; 471 - Transmissão de NF em Lote',
                 'objeto' => 'a transmissão em lote',
                 'funcoes' => [
                     '01' => ['consultar a transmissão em lote', 'Consultar'],
-                    '02' => ['transmitir notas em lote', 'Transmitir'],
+                    '02' => ['transmitir notas e CT-e em lote', 'Transmitir'],
+                    '03' => ['emitir a relação de divergências', 'Relatórios'],
                 ],
             ],
             // Documentos fiscais recebidos (MD-e e Distribuição DF-e de NF-e e CT-e; SAX Web, ao lado da 033 no desktop)
