@@ -11,11 +11,13 @@ import { criarLinhas } from "./linhas.js";
 import { criarDocumentos } from "./documentos.js";
 import { criarImpostos } from "./impostos.js";
 import { criarParcelas } from "./parcelas.js";
+import { criarOrigem, COMPLEMENTO, SUBSTITUICAO } from "./origem.js";
 
 /*
- * Cadastro de CT-e normal rodoviário (SAX desktop: VENDAS/form_cadastro/u_cadastroCTE.pas), para incluir, alterar e
+ * Cadastro de CT-e rodoviário (SAX desktop: VENDAS/form_cadastro/u_cadastroCTE.pas), para incluir, alterar e
  * visualizar. A nota do SAX ou o XML preenche o que estiver vazio; os impostos e as parcelas são calculados pela API, que
  * confere tudo de novo ao gravar e devolve todos os problemas numa lista (422). Gravar não transmite.
+ *   origem.js      CT-e complementado ou substituído
  *   documentos.js  notas, XML e documentos digitados      linhas.js    linhas editáveis (serviços, carga, parcelas)
  *   impostos.js    ICMS, PIS/COFINS e IBS/CBS             parcelas.js  recebimento do frete
  */
@@ -39,6 +41,7 @@ let servicos = null;
 let carga = null;
 let impostos = null;
 let parcelas = null;
+let origem = null;
 let pedidoCfop = 0;
 let pedidoTomador = 0;
 
@@ -55,6 +58,86 @@ function mudou() {
     limparMarcas();
     alterado = true;
     impostos.agendar();
+}
+
+// ------------------------------------------------------------------ tipo do CT-e, serviço e CT-e de origem
+const tipoCte = () => $("#tipo").val() || "0";
+const complemento = () => tipoCte() === COMPLEMENTO;
+const comAnterior = () => opcoes.servicos_com_anterior.includes($("#servico").val());
+const AJUDA_TIPO = {
+    [COMPLEMENTO]: "Soma um valor de frete ou de imposto ao CT-e já autorizado. A carga e os documentos são os dele.",
+    [SUBSTITUICAO]: "Corrige um CT-e autorizado que não pode mais ser cancelado. As partes, as UFs e as notas são as dele.",
+};
+const AJUDA_SERVICO = {
+    1: "Outra transportadora contratou você para o transporte: quem paga é ela, a emissora do CT-e anterior.",
+    2: "Você assume a carga no meio do caminho e entrega ao destinatário. Quem paga é a transportadora do CT-e anterior.",
+    3: "Você faz só um trecho do meio, entre duas transportadoras. O CT-e leva apenas os CT-e anteriores.",
+};
+
+/** Mostra e trava os campos conforme o tipo, o serviço e o CT-e de origem. */
+function ajustarTipo() {
+    const tipo = tipoCte();
+    const servico = $("#servico").val();
+    const copia = tipo !== "0" && !!origem.atual();
+    const substituto = tipo === SUBSTITUICAO && copia;
+    $("#card_referencia").toggleClass("d-none", tipo === "0");
+    $("#titulo_referencia").text(complemento() ? "CT-e complementado" : "CT-e substituído");
+    $("#grupo_observacao_substituicao").toggleClass("d-none", tipo !== SUBSTITUICAO);
+    $("#card_documentos, #card_carga, .so-transporte").toggleClass("d-none", complemento());
+    $("#ajuda_tipo").text(AJUDA_TIPO[tipo] || AJUDA_SERVICO[servico] || "");
+    $("#ajuda_documentos").text(substituto ? "São os documentos do CT-e substituído: a SEFAZ não aceita outros." : comAnterior()
+        ? "Comece pelo XML do CT-e anterior: as partes, o percurso, a carga e as notas são preenchidos com os dados dele, e o tomador é a transportadora que o emitiu."
+        : "Comece pela nota do SAX ou pelo XML da NF-e: as partes, o percurso e a carga são preenchidos com os dados dela. Pode incluir várias.");
+    documentos.servicoMudou(comAnterior(), servico === "3");
+    if (ver()) return;
+    documentos.travar(substituto);
+    $("#servico").prop("disabled", tipo !== "0");
+    $("#inicio_uf, #fim_uf").prop("disabled", substituto);
+    for (const campo of ["remetente", "destinatario", "expedidor", "recebedor"]) $(`#btn_${campo}, #btn_${campo}_limpar`).prop("disabled", substituto);
+}
+
+function tipoMudou() {
+    origem.limpar();
+    ajustarTipo();
+}
+
+/** Copia o CT-e de origem: no substituto, tudo; no complemento, sem os valores, a carga e os documentos. */
+async function copiarOrigem(c) {
+    $("#servico").val(c.servico);
+    if (modo === "create" && $("#empresa").val() !== String(c.filial)) {
+        $("#empresa").val(String(c.filial));
+        await empresaMudou();
+    }
+    if ($(`#transacao option[value="${c.transacao}"]`).length && $("#transacao").val() !== String(c.transacao)) {
+        $("#transacao").val(String(c.transacao));
+        transacaoMudou();
+    }
+    if (c.vendedor) definirEscolha("vendedor", { codigo: c.vendedor, texto: `${c.vendedor} - ${c.vendedor_nome}` });
+    for (const lado of ["envio", "inicio", "fim"]) await definirLocal(lado, c[lado]);
+    for (const campo of ["remetente", "destinatario", "expedidor", "recebedor"]) { partes[campo] = c[campo]; mostrarParte(campo); }
+    partes.tomador = c.tomador.cliente;
+    mostrarParte("tomador");
+    $("#tomador_papel").val(c.tomador.papel);
+    $("#frete").val(c.modalidade_frete);
+    $("#retira").prop("checked", c.retira);
+    if (tipoCte() === SUBSTITUICAO) {
+        if (c.rntrc) $("#rntrc").val(c.rntrc);
+        documentos.definir(c.documentos);
+        servicos.definir(c.servicos);
+        $("#carga_valor").val(numeroBr(c.carga.valor));
+        $("#carga_produto").val(c.carga.produto);
+        $("#carga_outras").val(c.carga.outras);
+        carga.definir(c.carga.itens);
+        $("#observacoes").val(c.observacoes);
+        definirEscolha("motorista", c.motorista ? { codigo: c.motorista, texto: `${c.motorista} - ${c.motorista_nome}` } : null);
+        definirEscolha("veiculo", c.veiculo ? { codigo: c.veiculo, texto: c.veiculo_placa || `Veículo ${c.veiculo}` } : null);
+    }
+    await carregarCfops(c.cfop);
+    await tomadorMudou();
+    $("#tomador_contribuinte").val(c.tomador.contribuinte);
+    if (c.expedidor || c.recebedor) $("#secao_partes").collapse("show");
+    totalMudou();
+    ajustarTipo();
 }
 
 // ------------------------------------------------------------------ cidades (select2)
@@ -241,6 +324,13 @@ function somarCarga(c, sinal) {
 function aplicarOrigem(o, primeiro) {
     const avisos = [];
     if (o.importou_xml) importouXml = true;
+    const cteAnterior = o.documento.tipo === "CTE";
+    if (cteAnterior && !comAnterior()) {
+        $("#servico").val(o.servico);
+        ajustarTipo();
+        avisos.push(`O XML é de um CT-e: o tipo de serviço mudou para ${$("#servico option:selected").text().toLowerCase()}. Troque se for redespacho.`);
+    }
+    if (cteAnterior) $("#tomador_papel").val("4").removeClass("is-invalid");
     for (const [campo, nome] of [["remetente", "remetente"], ["destinatario", "destinatário"]]) {
         if (o[campo] && partes[campo] && Number(o[campo].codigo) !== Number(partes[campo].codigo)) avisos.push(`O ${nome} do documento ${o.documento.numero} (${o[campo].nome}) é diferente do ${nome} do CT-e.`);
     }
@@ -261,7 +351,9 @@ function preencherDaOrigem(o) {
     fila = fila.then(async () => {
         if (o.inicio && o.inicio.municipio && semLocal("inicio")) await definirLocal("inicio", o.inicio);
         if (o.fim && o.fim.municipio && semLocal("fim")) await definirLocal("fim", o.fim);
-        for (const campo of ["remetente", "destinatario"]) if (o[campo] && !partes[campo]) await definirParte(campo, o[campo]);
+        for (const campo of ["remetente", "destinatario", "expedidor", "recebedor"]) if (o[campo] && !partes[campo]) await definirParte(campo, o[campo]);
+        if (o.tomador_cliente && !partes.tomador) await definirParte("tomador", o.tomador_cliente);
+        if (o.expedidor || o.recebedor) $("#secao_partes").collapse("show");
         await tomadorMudou();
         await carregarCfops();
         mudou();
@@ -271,6 +363,8 @@ function preencherDaOrigem(o) {
 // ------------------------------------------------------------------ montar, carregar e coletar
 function montar() {
     $("select[data-ufs]").html(opcoesHtml(opcoes.ufs.map((u) => ({ valor: u, texto: u })), "UF"));
+    $("#tipo").html(opcoesHtml(opcoes.tipos));
+    $("#servico").html(opcoesHtml(opcoes.servicos));
     $("#tomador_papel").html(opcoesHtml(opcoes.tomadores, "Selecione"));
     $("#tomador_contribuinte").html(opcoesHtml(opcoes.contribuintes, "Selecione"));
     $("#frete").html(opcoesHtml(opcoes.fretes));
@@ -299,8 +393,9 @@ function montar() {
         aoMudar: mudou,
     });
     documentos = criarDocumentos({
-        tipos: opcoes.documentos, limite: opcoes.limites.documentos, somenteLeitura: ver(), aoMudar: mudou, aoOrigem: aplicarOrigem, aoRemover: (c) => somarCarga(c, -1),
+        tipos: opcoes.documentos, limite: opcoes.limites.documentos, servico: () => $("#servico").val(), somenteLeitura: ver(), aoMudar: mudou, aoOrigem: aplicarOrigem, aoRemover: (c) => somarCarga(c, -1),
     });
+    origem = criarOrigem({ tipo: tipoCte, empresa: () => $("#empresa").val(), cteAtual: () => $("#id").val(), aoCopiar: copiarOrigem, aoMudar: () => { ajustarTipo(); mudou(); } });
     impostos = criarImpostos({ corpo: coletar, cstsComValor: opcoes.csts_com_valor, somenteLeitura: ver() });
     parcelas = criarParcelas({ total, emissao: () => $("#data_emissao").val(), tipos: () => tipos, somenteLeitura: ver(), aoMudar: mudou });
 }
@@ -316,9 +411,21 @@ async function padroesNovo() {
     if (opcoes.vendedor_padrao) definirEscolha("vendedor", { codigo: opcoes.vendedor_padrao.codigo, texto: textoColaborador(opcoes.vendedor_padrao) });
     if (opcoes.empresas.length === 1) await empresaMudou();
     else transacaoMudou();
+    // Aberta pela Consulta CT-e: ?tipo=1&origem=123 complementa e ?tipo=3&origem=123 substitui
+    const q = new URLSearchParams(location.search);
+    if (![COMPLEMENTO, SUBSTITUICAO].includes(q.get("tipo"))) return;
+    $("#tipo").val(q.get("tipo"));
+    if (/^\d+$/.test(q.get("origem") || "")) await origem.escolher(q.get("origem"));
 }
 
 async function preencher(c) {
+    // CT-e de anulação ou multimodal, do desktop: só na visualização
+    if (!$(`#tipo option[value="${c.tipo}"]`).length) $("#tipo").append(new Option("Anulação", c.tipo));
+    if (!$(`#servico option[value="${c.servico}"]`).length) $("#servico").append(new Option("Vinculado a multimodal", c.servico));
+    $("#tipo").val(c.tipo);
+    $("#servico").val(c.servico);
+    origem.mostrar(c.referencia);
+    $("#observacao_substituicao").val(c.observacao_substituicao);
     $("#titulo_numero").text(c.numero);
     if (!$(`#empresa option[value="${c.filial}"]`).length) $("#empresa").append(new Option(c.empresa_texto, c.filial));
     $("#empresa").val(String(c.filial)).prop("disabled", true);
@@ -362,6 +469,7 @@ async function preencher(c) {
     if (ver() && !c.parcelas.length) $("#sem_financeiro").text("Sem parcelas.");
     await tomadorMudou({ sugerir: false });
     totalMudou();
+    ajustarTipo();
     if (c.expedidor || c.recebedor) $("#secao_partes").collapse("show");
     if (c.motorista || c.veiculo) $("#secao_veiculo").collapse("show");
     if (c.observacoes) $("#secao_observacoes").collapse("show");
@@ -371,6 +479,7 @@ function coletar() {
     const local = (l) => ({ uf: $(`#${l}_uf`).val(), municipio: $(`#${l}_municipio`).val() });
     const codigo = (x) => (x ? x.codigo : 0);
     return {
+        tipo: tipoCte(), servico: $("#servico").val(), referencia: codigo(origem.atual()), observacao_substituicao: $("#observacao_substituicao").val(),
         filial: $("#empresa").val(), transacao: $("#transacao").val(), serie: $("#serie").val(), numero: $("#numero").prop("disabled") ? "" : digitos($("#numero").val()),
         data_emissao: $("#data_emissao").val(), data_saida: $("#data_saida").val(), data_previsao: $("#data_previsao").val(),
         vendedor: codigo(escolhas.vendedor), motorista: codigo(escolhas.motorista), veiculo: codigo(escolhas.veiculo), cfop: $("#cfop").val(), rntrc: digitos($("#rntrc").val()),
@@ -385,6 +494,14 @@ function coletar() {
 }
 
 // ------------------------------------------------------------------ validar e salvar
+/** Carga: o complemento não a leva. */
+function validarCarga(exigir, pendencias) {
+    exigir("#carga_valor", "Valor da carga", lerNumero($("#carga_valor").val()) > 0);
+    exigir("#carga_produto", "Produto predominante");
+    if (!carga.itens().length) pendencias.push("Ao menos uma quantidade da carga");
+    else if (carga.marcarInvalidos((x) => [["quantidade", !(x.quantidade > 0)], ["unidade", !x.unidade]].filter(([, ruim]) => ruim).map(([c]) => c))) pendencias.push("Quantidade e unidade de cada linha da carga");
+}
+
 function validar() {
     const pendencias = [];
     $(".is-invalid").removeClass("is-invalid");
@@ -393,6 +510,8 @@ function validar() {
         $(seletor).addClass("is-invalid");
         pendencias.push(texto);
     };
+    if (tipoCte() !== "0") exigir("#referencia_texto", complemento() ? "CT-e que está sendo complementado" : "CT-e que está sendo substituído");
+    if (tipoCte() === SUBSTITUICAO) exigir("#observacao_substituicao", "Motivo da substituição, no fim da observação", !/(^|em virtude de|\.\.\.)$/i.test($("#observacao_substituicao").val().trim()));
     exigir("#empresa", "Empresa");
     exigir("#transacao", "Transação");
     exigir("#serie", "Série");
@@ -401,8 +520,11 @@ function validar() {
     exigir("#data_saida", "Data de saída");
     if ($("#data_previsao").val()) exigir("#data_previsao", "Previsão de entrega a partir da emissão", $("#data_previsao").val() >= $("#data_emissao").val());
     exigir("#vendedor_texto", "Vendedor");
-    exigir("#rntrc", "RNTRC com 8 dígitos", digitos($("#rntrc").val()).length === 8);
-    if (!documentos.itens().length) pendencias.push("Ao menos um documento transportado");
+    if (!complemento()) {
+        exigir("#rntrc", "RNTRC com 8 dígitos", digitos($("#rntrc").val()).length === 8);
+        if (comAnterior() && !documentos.itens().some((d) => d.tipo === "CTE")) pendencias.push("O CT-e anterior, nos documentos transportados");
+        else if (!documentos.itens().length) pendencias.push("Ao menos um documento transportado");
+    }
     exigir("#remetente_texto", "Remetente");
     exigir("#destinatario_texto", "Destinatário");
     exigir("#tomador_papel", "Quem paga o frete (tomador)");
@@ -417,12 +539,13 @@ function validar() {
     exigir("#fim_uf", "UF de término");
     exigir("#fim_municipio", "Cidade de término da prestação");
     exigir("#cfop", "CFOP");
-    if (!servicos.itens().length) pendencias.push("Ao menos um serviço no valor do frete");
+    if (!servicos.itens().length && complemento()) {
+        // Complemento só de imposto: sem frete, com a base digitada
+        const i = impostos.coletar();
+        if (i.calcular || !(i.icms.base > 0 || i.pis_cofins.base > 0)) pendencias.push("Valor do frete a complementar ou, só para imposto, desligue as regras de imposto e digite a base");
+    } else if (!servicos.itens().length) pendencias.push("Ao menos um serviço no valor do frete");
     else if (servicos.marcarInvalidos((s) => [["descricao", !String(s.descricao || "").trim() && !s.servico], ["valor", !(s.valor > 0)]].filter(([, ruim]) => ruim).map(([c]) => c))) pendencias.push("Descrição e valor de cada serviço");
-    exigir("#carga_valor", "Valor da carga", lerNumero($("#carga_valor").val()) > 0);
-    exigir("#carga_produto", "Produto predominante");
-    if (!carga.itens().length) pendencias.push("Ao menos uma quantidade da carga");
-    else if (carga.marcarInvalidos((x) => [["quantidade", !(x.quantidade > 0)], ["unidade", !x.unidade]].filter(([, ruim]) => ruim).map(([c]) => c))) pendencias.push("Quantidade e unidade de cada linha da carga");
+    if (!complemento()) validarCarga(exigir, pendencias);
     if (impostos.precisaDeCst()) exigir("#icms_cst", "Situação tributária (CST) do ICMS", false);
     pendencias.push(...parcelas.pendencias());
     if (["#envio_uf", "#envio_municipio"].some((s) => !$(s).val())) {
@@ -464,6 +587,8 @@ async function salvar() {
 
 function ligarEventos() {
     ligarBuscas();
+    $("#tipo").on("change", tipoMudou);
+    $("#servico").on("change", ajustarTipo);
     $("#empresa").on("change", empresaMudou);
     $("#transacao").on("change", transacaoMudou);
     $("#serie").on("change", serieMudou);
@@ -522,6 +647,7 @@ export function iniciarFormulario(modoTela) {
             $("#aviso_cte").toggleClass("d-none", !aviso).text(aviso);
             $("#btn_editar").toggleClass("d-none", !c.dados.editavel);
         }
+        ajustarTipo();
         carregando = false;
         alterado = false;
         if (!ver()) impostos.agendar();
