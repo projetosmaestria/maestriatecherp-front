@@ -169,7 +169,7 @@ function desenharReposicoes() {
 function desenharConteudos() {
     const conteudos = estado.dados.conteudos || [];
     if (!conteudos.length) {
-        $("#lista_conteudos").html('<p class="text-muted mb-0">A disciplina não tem aulas e conteúdos cadastrados: use o diário de classe.</p>');
+        $("#lista_conteudos").html('<p class="text-muted mb-0">A disciplina não tem conteúdos cadastrados (Pedagogia &gt; Disciplinas, em cada aula): use o diário de classe.</p>');
         $("#contagem_conteudos").text("");
         return;
     }

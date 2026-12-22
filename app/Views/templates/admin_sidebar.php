@@ -2341,7 +2341,7 @@
 				]],
 				['Disciplinas', 'fa-book', [
 					['Disciplinas', 'fa-book', 'pedagogia/cadastros/disciplinas', '1057.01', 'disciplinas'],
-					['Aulas / conteúdos', 'fa-chalkboard'],
+					['Aulas / conteúdos', 'fa-chalkboard', 'pedagogia/cadastros/disciplinas', '1057.01', 'aulas_conteudos'],
 				]],
 				['Salas de aula', 'fa-door-open', [
 					['Salas', 'fa-door-open', 'pedagogia/cadastros/salas', '1058.01', 'salas'],
