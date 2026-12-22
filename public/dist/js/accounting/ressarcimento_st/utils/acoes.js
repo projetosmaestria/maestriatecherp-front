@@ -79,11 +79,19 @@ export function abrirApurar({ empresas, filial }) {
     });
 }
 
+// Número pedido ao fechar: no PR e em SC ele vai para o SPED Fiscal junto com o crédito
+const VAI_PARA_O_SPED = "Obrigatório para o SPED Fiscal lançar o crédito com o cálculo do SAX Web.";
+const NUMERO_DO_PEDIDO = {
+    PR: { rotulo: "Protocolo do ADRC-ST", ajuda: VAI_PARA_O_SPED },
+    SC: { rotulo: "Número da AUC (autorização de utilização de crédito)", ajuda: VAI_PARA_O_SPED },
+};
+
 export async function fechar(r) {
+    const numero = NUMERO_DO_PEDIDO[r.uf] || { rotulo: "Protocolo do pedido (se houver)" };
     const d = await Swal.fire({
         title: `Fechar ${mesBr(r.periodo)}?`,
         html: `<p>O valor de <b>${moeda(r.valor_total)}</b> fica travado: as compras usadas não mudam mais. Dá para reabrir enquanto o SPED Fiscal do mês não for transmitido.</p>
-            <div class="form-group text-left mb-0"><label for="fechar_protocolo">Protocolo do pedido (se houver)</label><input id="fechar_protocolo" class="form-control" maxlength="60" autocomplete="off"></div>`,
+            <div class="form-group text-left mb-0"><label for="fechar_protocolo">${numero.rotulo}</label><input id="fechar_protocolo" class="form-control" maxlength="60" autocomplete="off">${numero.ajuda ? `<small class="ajuda">${numero.ajuda}</small>` : ""}</div>`,
         showCancelButton: true, confirmButtonText: "Fechar o mês", cancelButtonText: "Cancelar", confirmButtonColor: COR, focusConfirm: false,
         preConfirm: () => ({ protocolo: document.getElementById("fechar_protocolo").value.trim() }),
     });
