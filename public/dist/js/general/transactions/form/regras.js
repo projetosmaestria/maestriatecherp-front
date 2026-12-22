@@ -4,7 +4,7 @@
  * OnChange dos combos). Trabalha com os valores da tela por campo em minúsculas ({ tipo: "V", produtos: "S", ... }).
  *
  *   const { valores, travados } = aplicarRegras(valores, contexto, { anterior, mudou })
- *     contexto: { regime: "N"|"S"|"SE", faturar_automatico: "S"|"N", editora, nota_debito }
+ *     contexto: { regime: "N"|"S"|"SE", faturar_automatico: "S"|"N", editora, nota_debito, nota_credito }
  *     anterior: valores carregados (o que fica quando o desktop só trava o campo, sem trocar o valor)
  *     mudou: campo que o usuário acabou de mudar (preenchimentos do desktop ao trocar o tipo, o recálculo...)
  */
@@ -139,8 +139,9 @@ export function aplicarRegras(entrada, contexto = {}, { anterior = {}, mudou = n
     if (v.movimentar_produto_origem !== "S") trava("moviment_estoque_produto_origem", "N");
 
     // 9) Nota de débito de pagamento antecipado (Reforma Tributária, finalidade 6): sem estoque, financeiro, crédito
-    // nem comissão; a API confere que é saída para cliente, de venda ou outras saídas, e que aceita produtos
-    if (v.tipo_nota_debito) {
+    // nem comissão; a API confere que é saída para cliente, de venda ou outras saídas, e que aceita produtos. Os demais
+    // tipos de nota de débito e os de crédito não travam nada: ficam como o usuário configurar
+    if (v.tipo_nota_debito === "PAGAMENTO_ANTECIPADO") {
         trava("gera_financeiro", "N");
         trava("total_nf", "A");
         trava("gera_credito", "NAO_GERAR");

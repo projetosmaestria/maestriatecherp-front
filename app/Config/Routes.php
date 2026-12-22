@@ -669,6 +669,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('sales_contracts', 'Sales_contracts::index');
         $routes->get('sales_contracts/exportar/(:alpha)', 'Sales_contracts::exportar/$1');
         $routes->get('sales_contracts/pdf/(:num)', 'Sales_contracts::pdf/$1');
+        $routes->get('sales_contracts/carne', 'Sales_contracts::carne');
         $routes->post('sales_contracts/assinatura/(:num)', 'Sales_contracts::assinatura/$1');
         // Orçamentos e pedidos: o mesmo envio (PDF pelo modelo de documento escolhido)
         $routes->post('sales/assinatura/(:num)', 'Sales_contracts::assinatura/$1');

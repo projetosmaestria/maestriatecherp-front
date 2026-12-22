@@ -24,6 +24,8 @@ const SITUACAO_API = {
     OK: ["cbs-selo-ok", "Em dia"], ATRASADA: ["cbs-selo-critico", "Atrasada"], NUNCA: ["cbs-selo-neutro", "Nunca buscou"], FALHOU: ["cbs-selo-critico", "Falhou"],
 };
 
+const TESTE_CREDENCIAL = { ACEITA: ["cbs-selo-ok", "Teste: aceita pela Receita"], RECUSADA: ["cbs-selo-critico", "Teste: recusada"], SEM_RESPOSTA: ["cbs-atencao", "Teste: sem resposta"] };
+
 export const cnpj = (v) => {
     const d = String(v || "").replace(/\D/g, "");
     if (d.length === 14) return d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5");
@@ -100,10 +102,16 @@ export function criarDesenho(atalhos) {
         if (b.bloqueado) return bloqueado("fa-cloud-download-alt", "Buscas", b);
         const c = b.credencial || {};
         const configurar = `accounting/ibs_cbs_credits/configuracao?base=${encodeURIComponent(e.base || "")}`;
+        // Último "Testar credencial" (Configurar): data e, quando difere do estado da credencial, o selo do resultado
+        const testada = c.testada_em || (c.teste && c.teste.em);
+        const resultado = c.teste_resultado || (c.teste && c.teste.resultado);
+        const difere = resultado && !((resultado === "ACEITA" && c.situacao === "OK") || (resultado === "RECUSADA" && c.situacao === "RECUSADA"));
+        const teste = testada ? `<span class="text-muted small">Testada em ${escapar(dataBr(testada))}</span>${difere && TESTE_CREDENCIAL[resultado]
+            ? ` <span class="cbs-selo ${TESTE_CREDENCIAL[resultado][0]}">${escapar(TESTE_CREDENCIAL[resultado][1])}</span>` : ""}` : "";
         const credencial = c.situacao === "OK"
-            ? `<div class="cbs-credencial"><span class="cbs-selo cbs-selo-ok"><i class="fas fa-key mr-1" aria-hidden="true"></i>${escapar(c.rotulo || "Credencial válida")}</span></div>`
+            ? `<div class="cbs-credencial"><span class="cbs-selo cbs-selo-ok"><i class="fas fa-key mr-1" aria-hidden="true"></i>${escapar(c.rotulo || "Credencial válida")}</span>${teste}</div>`
             : `<div class="cbs-credencial"><span class="cbs-selo cbs-selo-critico"><i class="fas fa-key mr-1" aria-hidden="true"></i>${escapar(c.rotulo || (c.situacao === "RECUSADA" ? "Credencial recusada" : "Sem credencial"))}</span>
-                ${c.recusada_em ? `<span class="text-muted small">em ${escapar(dataBr(c.recusada_em))}</span>` : ""}
+                ${c.recusada_em ? `<span class="text-muted small">em ${escapar(dataBr(c.recusada_em))}</span>` : ""}${teste}
                 ${c.mensagem ? `<div class="small text-muted w-100">${escapar(c.mensagem)}</div>` : ""}
                 <button type="button" class="btn btn-outline-secondary btn-sm" ${atalho(configurar)}>${c.situacao === "RECUSADA" ? "Gerar nova credencial" : "Cadastrar a credencial"}</button></div>`;
         const extras = [
