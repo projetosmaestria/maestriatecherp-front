@@ -2202,7 +2202,7 @@
 					['Projetos', 'fa-project-diagram', 'financial/projects', '1023.01', '\App\Controllers\Financial\Projects'],
 				]],
 				['Vendas', 'fa-shopping-cart', [
-					['Contrato', 'fa-file-signature'],
+					['Contrato', 'fa-file-signature', 'editora/contracts', '017.01|019.01', '\App\Controllers\Editora\Contracts'],
 					['Orçamento', 'fa-file-alt', 'general/quotes', '017.03', '\App\Controllers\General\Quotes'],
 					['Pedido', 'fa-file-invoice', 'general/sales', '019.03', '\App\Controllers\General\Sales'],
 				]],
@@ -2210,16 +2210,16 @@
 					['Tabelas de preços', 'fa-table', 'purchase/price_tables', '024.01', '\App\Controllers\Purchase\Price_tables'],
 				]],
 				['Direitos autorais', 'fa-copyright', [
-					['Apuração de direitos autorais', 'fa-calculator'],
-					['Comissão de direitos autorais', 'fa-percent'],
+					['Apuração de direitos autorais', 'fa-calculator', 'editora/copyright_calculations', '475.01', '\App\Controllers\Editora\Copyright_calculations'],
+					['Comissão de direitos autorais', 'fa-percent', 'editora/copyright_commissions', '476.01', '\App\Controllers\Editora\Copyright_commissions'],
 				]],
 				['Relatórios', 'fa-chart-bar', [
-					['Relatórios de contrato', 'fa-file-alt'],
-					['Exportar contratos', 'fa-file-export'],
-					['Panorama financeiro', 'fa-chart-line'],
+					['Relatórios de contrato', 'fa-file-alt', 'editora/contract_reports', '017.08', '\App\Controllers\Editora\Contract_reports'],
+					['Exportar contratos', 'fa-file-export', 'editora/contract_export', '017.64', '\App\Controllers\Editora\Contract_export'],
+					['Panorama financeiro', 'fa-chart-line', 'editora/financial_overview', '017.08', '\App\Controllers\Editora\Financial_overview'],
 				]],
 				['Parâmetros', 'fa-sliders-h', [
-					['Parâmetros gerais', 'fa-cog'],
+					['Parâmetros gerais', 'fa-cog', 'editora/parameters', '460.01', '\App\Controllers\Editora\Parameters'],
 				]],
 			];
 			$item_ativo = static fn (array $item): bool => isset($item[4]) && $controller == $item[4] && (!isset($item[5]) || $method == $item[5]);

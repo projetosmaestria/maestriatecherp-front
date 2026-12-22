@@ -11,6 +11,8 @@
  *       aplicar    () => ajusta a tela quando o valor muda (ex.: subgrupos do grupo escolhido)
  *     aoMudar  chamado a cada mudança
  *
+ *     Lista de escolha múltipla (select multiple): o valor são os códigos separados por vírgula.
+ *
  *   campoDeBusca({ nome, buscar, texto, titulo, params })
  *     campo escolhido num modal de busca: #filtro_<nome> (código, escondido) e #filtro_<nome>_texto (o que aparece)
  */
@@ -23,13 +25,14 @@ const vale = (c) => !c.ativo || c.ativo();
 /** Texto do valor escolhido: a opção do select, o texto do campo de busca ou o que foi digitado. */
 function textoDe(c) {
     const $c = $campo(c.nome);
-    if ($c.is("select")) return $c.find("option:selected").text().trim();
+    if ($c.is("select")) return $c.find("option:selected").toArray().map((o) => o.text.trim()).join(", ");
     const $texto = $campo(`${c.nome}_texto`);
     return $texto.length ? String($texto.val()).trim() : valorDe(c);
 }
 
 function gravar(c, valor, texto = "") {
-    $campo(c.nome).val(valor).trigger("change.select2");
+    const $c = $campo(c.nome);
+    $c.val($c.is("select[multiple]") ? String(valor).split(",").filter(Boolean) : valor).trigger("change.select2");
     $campo(`${c.nome}_texto`).val(texto);
     $(`#btnLimpar_${c.nome}`).toggleClass("d-none", !valor);
     if (c.aplicar) c.aplicar();

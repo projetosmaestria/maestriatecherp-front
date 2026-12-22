@@ -463,6 +463,17 @@ if (!function_exists('permissoes_grupos')) {
             '403' => ['caminho' => 'Aba Editora &gt; Cadastro &gt; 403 - Periódico', 'objeto' => 'periódicos'],
             '404' => ['caminho' => 'Aba Editora &gt; Cadastro &gt; 404 - Mídias', 'objeto' => 'mídias'],
             '423' => ['caminho' => 'Aba Editora &gt; Cadastro &gt; 423 - Especialidades', 'objeto' => 'especialidades'],
+            // Editora > Direitos autorais
+            '475' => [
+                'caminho' => 'Aba Editora &gt; Direitos Autorais &gt; 475 - Apuração',
+                'objeto' => 'apurações de direitos autorais',
+                'funcoes' => ['03' => ['refazer apurações de direitos autorais', 'Alterar']],
+            ],
+            '476' => [
+                'caminho' => 'Aba Editora &gt; Direitos Autorais &gt; 476 - Comissão',
+                'objeto' => 'comissões de direitos autorais',
+                'funcoes' => ['04' => ['excluir ou estornar comissões de direitos autorais', 'Excluir'], '06' => ['finalizar as comissões e gerar os pagamentos', 'Finalizar']],
+            ],
             // Imobiliária > Cadastros > Tipos de administração (no desktop: 444 - Tipo de Loja/Box)
             '444' => ['caminho' => 'Aba Imobiliária &gt; Cadastros &gt; 444 - Tipo de Loja/Box', 'objeto' => 'tipos de administração'],
             // Imobiliária > Cadastros > Imóveis (no desktop: 445 - Box/Imóvel) e as consultas do menu Mais ações
@@ -537,11 +548,11 @@ if (!function_exists('permissoes_grupos')) {
                 'objeto' => 'o histórico de locações',
                 'funcoes' => ['01' => ['consultar o histórico de locações e registrar, alterar e excluir observações', 'Acessar']],
             ],
-            // Imobiliária > Parâmetros gerais (no desktop: Parâmetros Gerais > 460 - Parâmetros): consultar e gravar
+            // Imobiliária e Editora > Parâmetros gerais (no desktop, o mesmo item 460 nas duas abas): consultar e gravar
             '460' => [
-                'caminho' => 'Aba Imobiliária &gt; Parâmetros Gerais &gt; 460 - Parâmetros',
-                'objeto' => 'os parâmetros gerais da imobiliária',
-                'funcoes' => ['01' => ['consultar e alterar os parâmetros gerais da imobiliária', 'Acessar']],
+                'caminho' => 'Aba Imobiliária ou Editora &gt; Parâmetros Gerais &gt; 460 - Parâmetros',
+                'objeto' => 'os parâmetros gerais da imobiliária e da Editora',
+                'funcoes' => ['01' => ['consultar e alterar os parâmetros gerais', 'Acessar']],
             ],
             // Imobiliária > Imposto de renda > Informe de rendimentos (no desktop: Imposto de Renda > 462 - Informe de Rendimentos)
             '462' => [
@@ -1509,7 +1520,7 @@ if (!function_exists('permissoes_grupos')) {
                     '25' => ['excluir observações de orçamentos e ordens de serviço', 'Excluir observações'],
                     '19' => ['marcar orçamentos e ordens de serviço como pronta-entrega', 'Pronta-entrega'],
                     '43' => ['destacar orçamentos e ordens de serviço', 'Destacar'],
-                    '64' => ['exportar orçamentos para planilha (XLSX e CSV)', 'Exportação Excel'],
+                    '64' => ['exportar orçamentos e contratos para planilha (XLSX e CSV)', 'Exportação Excel'],
                     '70' => ['atualizar os custos e valores de orçamentos e ordens de serviço', 'Atualizar Custos e Valores do Orçamento'],
                     '77' => ['incluir ou remover anexos de orçamentos, ordens de serviço e contratos em aberto', 'Altera Anexo em Contratos em Aberto'],
                     '42' => ['ver custos e margens no relatório de orçamentos', 'Visualizar Custos e Margens no Relatório'],
@@ -1534,6 +1545,8 @@ if (!function_exists('permissoes_grupos')) {
                     '84' => ['reajustar contratos', 'Reajustar contratos'],
                     '85' => ['renovar contratos', 'Renovar contratos'],
                     '86' => ['enviar contratos, orçamentos e pedidos para assinatura eletrônica', 'Enviar contrato para assinatura eletrônica'],
+                    '49' => ['imprimir o contrato com um modelo de documento', 'Visualizar HTML'],
+                    '63' => ['inserir ou trocar as edições da assinatura', 'Trocar Edições'],
                     // Janela de produtos e laudo técnico (menu "Mais ações" das listagens)
                     '17' => ['consultar os produtos de orçamentos e ordens de serviço', 'Produtos do Contrato/Orçamento/O.S.'],
                     '44' => ['ver o laudo técnico de ordens de serviço', 'Ver Laudo Técnico'],

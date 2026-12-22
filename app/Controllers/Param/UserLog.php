@@ -143,6 +143,11 @@ class UserLog extends BaseController
         'editora_periodicidade' => ['nome' => 'Periodicidades', 'tela' => 'general/periodicities/view/'],
         'editora_periodico' => ['nome' => 'Periódicos', 'tela' => 'general/periodicals/view/'],
         'editora_midias' => ['nome' => 'Mídias', 'tela' => 'general/periodical_media/view/'],
+        // Editora > Direitos autorais e Parâmetros
+        'direitosautorais_ordem' => ['nome' => 'Apurações de direitos autorais', 'tela' => 'editora/copyright_calculations?abrir='],
+        'direitosautorais_comissao' => ['nome' => 'Comissões de direitos autorais', 'tela' => 'editora/copyright_commissions?abrir='],
+        'direitosautorais_lotecomissao' => ['nome' => 'Lotes de comissões de direitos autorais', 'tela' => 'editora/copyright_commissions?lote='],
+        'editora_parametros' => ['nome' => 'Parâmetros gerais da Editora', 'tela' => 'editora/parameters?filial='],
         'regras_liberacao' => ['nome' => 'Exceções de bloqueio de vendas', 'tela' => 'general/sale_block_exceptions/view/'],
         // Parâmetros de bloqueio de vendas (um registro só: o código é ignorado)
         'bloq_venda' => ['nome' => 'Parâmetros de bloqueio de vendas', 'tela' => 'general/sale_block_parameters#'],

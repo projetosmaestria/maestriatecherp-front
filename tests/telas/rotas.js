@@ -226,6 +226,13 @@ const ROTAS = [
   // ---- Módulo 8 · Imobiliária ----
   { rota: 'realty/activity_branches', modulo: 8, nome: 'Ramos de atividade' },
   { rota: 'editora/specialties', modulo: 10, nome: 'Especialidades' },
+  { rota: 'editora/contracts', modulo: 10, nome: 'Contratos da Editora' },
+  { rota: 'editora/copyright_calculations', modulo: 10, nome: 'Apuração de direitos autorais' },
+  { rota: 'editora/copyright_commissions', modulo: 10, nome: 'Comissão de direitos autorais' },
+  { rota: 'editora/contract_reports', modulo: 10, nome: 'Relatórios de contrato' },
+  { rota: 'editora/contract_export', modulo: 10, nome: 'Exportar contratos' },
+  { rota: 'editora/financial_overview', modulo: 10, nome: 'Panorama financeiro da Editora' },
+  { rota: 'editora/parameters', modulo: 10, nome: 'Parâmetros gerais da Editora' },
   { rota: 'realty/administration_contracts', modulo: 8, nome: 'Lista de contratos de administração' },
   { rota: 'realty/administration_extras', modulo: 8, nome: 'Lançamentos extras do proprietário' },
   { rota: 'realty/administration_types', modulo: 8, nome: 'Tipos de administração' },
