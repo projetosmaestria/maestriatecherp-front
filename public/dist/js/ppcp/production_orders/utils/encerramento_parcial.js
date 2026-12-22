@@ -43,7 +43,7 @@ export async function encerrarParcial(op, { titulo, encerrarOrdem, depois }) {
     $m.find(".modal-body").html(`
         <p class="small">O que já foi produzido na última operação <strong>entra no estoque agora</strong>, e a ordem continua aberta. Os componentes só saem do estoque no encerramento da ordem.</p>
         ${tabela([["Apontado em"], ["Produzido", 1], ...(d.produto.lote_serie ? [["Lotes/séries"]] : [])], linhas, "")}
-        <div class="pd-linha"><span>Quantidade da ordem</span><span>${qtd(d.quantidade)} ${un}</span></div>
+        <div class="pd-linha mt-3"><span>Quantidade da ordem</span><span>${qtd(d.quantidade)} ${un}</span></div>
         ${d.encerrado_parcial > 0 ? `<div class="pd-linha"><span>Já encerrado parcialmente</span><span>${qtd(d.encerrado_parcial)} ${un}</span></div>` : ""}
         <div class="pd-linha"><span>Entra no estoque agora</span><span><strong>${qtd(d.a_encerrar)} ${un}</strong></span></div>
         <div class="pd-linha"><span>Setor do produto acabado</span><span>${setorHtml}</span></div>
