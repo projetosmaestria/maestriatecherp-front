@@ -27,6 +27,9 @@ import { htmlCompra, htmlFaturamento } from "../utils/detalhe.js"; // também ab
  *     referência e anexos (até 5 de 5 MB) opcionais. O comprador cota e, na cotação, cadastra ou associa o produto; fora
  *     de cotação, "Associar a um produto" (Mais ações) liga a um produto que já existe. Depois disso a tela abre a
  *     solicitação de produto criada no lugar (registro.convertida).
+ * Data esperada dos produtos: vem preenchida com hoje + os dias para compra do produto, do grupo ou do parâmetro da empresa
+ * (GET /solicitacoes_compra/previsao); a que o usuário digitou não é trocada. Antes da prevista é urgência: fica em vermelho
+ * e pede a justificativa. Na alteração vale a prevista gravada, até trocar o produto (ou o grupo do sem cadastro).
  * Antes de gravar avisa (sem bloquear) se já há solicitação aguardando do mesmo produto ou serviço.
  * Editar: só aguardando e sem cotação; o tipo é fixo pela rota (purchase_requests/edit|view ou servico/edit|view).
  * Visualizar: andamento (situação, motivo, cotação, associação), Compra (orçamento/pedido, fornecedor, previsão de entrega,
@@ -37,6 +40,7 @@ import { htmlCompra, htmlFaturamento } from "../utils/detalhe.js"; // também ab
 const LIMITE_ANEXOS = 5;
 const MAX_ANEXO = 5 * 1024 * 1024;
 const MIN_ESCOPO = 20;
+const MAX_JUSTIFICATIVA = 500;
 const ACEITOS = ".pdf,.jpg,.jpeg,.png,.gif,.webp,.doc,.docx,.xls,.xlsx,.txt,.csv,.dwg,.zip";
 // Produto sem cadastro: os tipos que a API aceita (PDF, imagem, Word, Excel e texto)
 const ACEITOS_SC = ".pdf,.jpg,.jpeg,.png,.gif,.webp,.doc,.docx,.xls,.xlsx,.txt";
@@ -51,6 +55,7 @@ let empresas = [];
 let setores = [];
 let centros = [];
 let hoje = "";
+const previsoes = new Map();  // "empresa|P:produto" ou "empresa|G:grupo" -> { dias, texto, data } da API
 
 const qtdTexto = (v, c = casas) => (parseFloat(v) || 0).toLocaleString("pt-BR", { maximumFractionDigits: c });
 // "3.000" (milhar, como qtdTexto formata ao sair do campo) vale 3000; "3,5" e "3.5" valem 3,5.
@@ -64,6 +69,8 @@ const tamanho = (b) => (b >= 1048576 ? `${(b / 1048576).toLocaleString("pt-BR", 
 
 const itemVazio = (tipo = "P") => ({
     tipo, produto: 0, nome: "", unidade: "", referencia: "", quantidade: 0, data_expec_receb: "", observacao: "",
+    // Data prevista (tempo de compra): previsao = { dias, texto, data }; data_manual = o usuário digitou ou apagou a data
+    previsao: null, data_manual: false, justificativa_urgencia: "",
     servico: 0, servico_nome: "", livre: false, descricao_livre: "", escopo: "", local_execucao: "", setor: "", centro_custo: "",
     data_desejada: "", anexos: [], anexos_novos: [], anexos_remover: [], anexos_enviar: {},
     // Produto sem cadastro (tipo P com sem_cadastro = true)
@@ -104,6 +111,75 @@ function escolherRetrabalho() {
         aoLimpar: () => { definirRetrabalho("", ""); alterado = true; },
         temValor: () => !!$("#retrabalho_id").val(),
     });
+}
+
+// ---------- Data esperada e urgência ----------
+
+/** O que define a previsão da linha: o produto ou, no sem cadastro, o grupo (0 = sem grupo). Serviço não tem. */
+function chavePrevisao(i) {
+    if (i.tipo !== "P") return "";
+    if (i.sem_cadastro) return `G:${Number(i.grupo) || 0}`;
+    return i.produto ? `P:${i.produto}` : "";
+}
+
+/** Chave e previsão gravadas na solicitação aberta (edit/view): mudar o cadastro depois não muda a previsão dela. */
+let gravada = { chave: "", previsao: null };
+
+const itemUrgente = (i) => !!(i.tipo === "P" && i.data_expec_receb && i.previsao && i.previsao.data && i.data_expec_receb < i.previsao.data);
+
+function textoPrevisao(i) {
+    const p = i.previsao;
+    if (!p || !p.data) return "";
+    if (itemUrgente(i)) return `<span class="text-danger font-weight-bold">Urgente:</span> <span class="text-danger">o prazo normal de compra é ${p.texto ? `${escapar(p.texto)} (${dataBr(p.data)})` : dataBr(p.data)}.</span>`;
+    return p.texto ? `Prazo de compra: ${escapar(p.texto)}.` : `Prevista pelo prazo de compra: ${dataBr(p.data)}.`;
+}
+
+/** Atualiza a dica, o vermelho e a justificativa da linha sem redesenhar (o usuário pode estar digitando nela). */
+function pintarPrevisao(i, n) {
+    if (i.tipo !== "P") return;
+    const urgente = itemUrgente(i);
+    const usar = modo !== "view" && i.previsao && i.previsao.data && i.data_expec_receb !== i.previsao.data
+        ? ` <a href="#" class="item-usar-prevista">Usar ${dataBr(i.previsao.data)}</a>` : "";
+    $(`#item_data_${n}`).toggleClass("item-data-urgente", urgente);
+    $(`#item_previsao_${n}`).html(`${textoPrevisao(i)}${usar}`);
+    $(`#item_urgencia_${n}`).toggleClass("d-none", !urgente);
+}
+
+/** Busca na API as previsões que faltam e aplica nas linhas; a data só muda onde o usuário não digitou. */
+async function atualizarPrevisoes() {
+    if (modo === "view") { itens.forEach(pintarPrevisao); return; }
+    const filial = String($("#filial").val() || "");
+    const daSolicitacao = (i) => !!registro && chavePrevisao(i) === gravada.chave;
+    const faltam = [...new Set(itens.filter((i) => chavePrevisao(i) && !daSolicitacao(i)).map(chavePrevisao))].filter((c) => !previsoes.has(`${filial}|${c}`));
+    if (faltam.length && filial) {
+        const codigos = (tipo) => faltam.filter((c) => c.startsWith(tipo)).map((c) => c.slice(2)).join(",");
+        const r = await api_get("/solicitacoes_compra/previsao", { filial, produtos: codigos("P:"), grupos: codigos("G:") }).catch(() => null);
+        if (r && r.produtos && r.grupos) faltam.forEach((c) => previsoes.set(`${filial}|${c}`, (c.startsWith("P:") ? r.produtos : r.grupos)[c.slice(2)] || null));
+        // A empresa mudou durante a consulta: vale a atualização disparada pela troca
+        if (filial !== String($("#filial").val() || "")) return;
+    }
+    itens.forEach((i, n) => {
+        const chave = chavePrevisao(i);
+        i.previsao = daSolicitacao(i) ? gravada.previsao : ((chave && previsoes.get(`${filial}|${chave}`)) || null);
+        if (i.tipo === "P" && !i.data_manual) {
+            i.data_expec_receb = (i.previsao && i.previsao.data) || "";
+            $(`#item_data_${n}`).val(i.data_expec_receb);
+        }
+        pintarPrevisao(i, n);
+    });
+}
+
+/** Campo da justificativa: só aparece quando a data esperada é anterior à prevista. */
+function campoUrgencia(i, n) {
+    const leitura = modo === "view";
+    return `<div class="col-12${itemUrgente(i) ? "" : " d-none"}" id="item_urgencia_${n}">
+                    <div class="form-group">
+                        <label for="item_justificativa_${n}" class="obrigatorio text-danger">Justificativa da urgência</label>
+                        <textarea id="item_justificativa_${n}" class="form-control item-justificativa" rows="2" maxlength="${MAX_JUSTIFICATIVA}" ${leitura ? "disabled" : ""}
+                            placeholder="${leitura ? "Não informada" : "Por que a compra não pode esperar o prazo normal"}">${escapar(i.justificativa_urgencia || "")}</textarea>
+                        ${leitura ? "" : '<div class="ajuda">A data é anterior ao prazo normal de compra: o comprador recebe a solicitação como urgente, com esta justificativa.</div>'}
+                    </div>
+                </div>`;
 }
 
 // ---------- Linhas ----------
@@ -152,8 +228,10 @@ function linhaProduto(i, n) {
                     <div class="form-group">
                         <label for="item_data_${n}">Data esperada</label>
                         <input type="date" id="item_data_${n}" class="form-control item-data" min="${escapar(hoje)}" value="${escapar(i.data_expec_receb || "")}" ${leitura ? "disabled" : ""}>
+                        <div class="ajuda" id="item_previsao_${n}" aria-live="polite"></div>
                     </div>
                 </div>
+                ${campoUrgencia(i, n)}
                 <div class="col-12">
                     <div class="form-group">
                         <label for="item_observacao_${n}" class="obrigatorio">Observação</label>
@@ -196,6 +274,7 @@ function linhaSemCadastro(i, n) {
                     <div class="form-group">
                         <label for="item_data_${n}">Data esperada</label>
                         <input type="date" id="item_data_${n}" class="form-control item-data" min="${escapar(hoje)}" value="${escapar(i.data_expec_receb || "")}" ${leitura ? "disabled" : ""}>
+                        <div class="ajuda" id="item_previsao_${n}" aria-live="polite"></div>
                     </div>
                 </div>
                 <div class="col-12 col-md-6">
@@ -224,6 +303,7 @@ function linhaSemCadastro(i, n) {
                         ${leitura ? "" : '<div class="ajuda">O fornecedor vê a descrição e a especificação no link da cotação.</div>'}
                     </div>
                 </div>
+                ${campoUrgencia(i, n)}
                 <div class="col-12">
                     <div class="form-group">
                         <label for="item_observacao_${n}" class="obrigatorio">Observação</label>
@@ -376,6 +456,8 @@ function desenharItens() {
             <div class="is-solicitacao-aviso text-warning d-none" id="item_aviso_${n}"></div>
         </div>`).join(""));
     if (window.iniciarSegmentos) window.iniciarSegmentos(document.getElementById("lista_itens"));
+    itens.forEach(pintarPrevisao);
+    atualizarPrevisoes();
 }
 
 const indiceDe = (el) => Number($(el).closest(".item-solicitacao").data("indice"));
@@ -426,6 +508,7 @@ function lerItensDaTela() {
         i.observacao = String($(`#item_observacao_${n}`).val() || "");
         if (i.tipo === "P") {
             i.data_expec_receb = $(`#item_data_${n}`).val() || "";
+            i.justificativa_urgencia = String($(`#item_justificativa_${n}`).val() || "");
             if (i.sem_cadastro) {
                 i.sc_descricao = String($(`#item_sc_descricao_${n}`).val() || "");
                 i.unidade = String($(`#item_unidade_${n}`).val() || "").trim();
@@ -478,6 +561,7 @@ function validar() {
     let foco = null;
     const marcar = (seletor, texto) => { pendentes.push(texto); $(seletor).addClass("is-invalid"); if (!foco) foco = seletor; };
     $(".is-invalid").removeClass("is-invalid");
+    const conferirUrgencia = (i, n, r) => { if (itemUrgente(i) && !i.justificativa_urgencia.trim()) marcar(`#item_justificativa_${n}`, `${r}justificativa da urgência (data anterior a ${dataBr(i.previsao.data)})`); };
     if (!$("#filial").val()) marcar("#filial", "Empresa");
     if (!$("#solicitante_id").val()) marcar("#solicitante-texto", "Solicitante");
     itens.forEach((i, n) => {
@@ -487,6 +571,7 @@ function validar() {
             if (!(i.quantidade > 0)) marcar(`#item_quantidade_${n}`, `${r}quantidade maior que zero`);
             if (!String(i.unidade || "").trim()) marcar(`#item_unidade_${n}`, `${r}unidade`);
             if (i.data_expec_receb && hoje && i.data_expec_receb < hoje && !(registro && registro.data_expec_receb === i.data_expec_receb)) marcar(`#item_data_${n}`, `${r}data esperada a partir de hoje`);
+            conferirUrgencia(i, n, r);
             if (i.link_referencia && !/^(https?:\/\/)?[^\s/]+\.[^\s]+$/i.test(i.link_referencia)) marcar(`#item_link_${n}`, `${r}link de referência válido (ex.: https://loja.com.br/produto)`);
             if (!String(i.observacao || "").trim()) marcar(`#item_observacao_${n}`, `${r}observação`);
             return;
@@ -495,6 +580,7 @@ function validar() {
             if (!i.produto) marcar(`#item_produto_${n}`, `${r}produto (ou "Não achei o produto no cadastro")`);
             if (!(i.quantidade > 0)) marcar(`#item_quantidade_${n}`, `${r}quantidade maior que zero`);
             if (i.data_expec_receb && hoje && i.data_expec_receb < hoje && !(registro && registro.data_expec_receb === i.data_expec_receb)) marcar(`#item_data_${n}`, `${r}data esperada a partir de hoje`);
+            conferirUrgencia(i, n, r);
             if (!String(i.observacao || "").trim()) marcar(`#item_observacao_${n}`, `${r}observação`);
             return;
         }
@@ -536,11 +622,16 @@ async function confirmarRepetidas() {
     return resp.isConfirmed;
 }
 
-const corpoProduto = (i) => ({ tipo: "P", produto: i.produto, quantidade: i.quantidade, data_expec_receb: i.data_expec_receb || "", observacao: i.observacao });
+// data_automatica: sem a previsão na tela (consulta falhou), a API preenche a data que o usuário não mexeu
+const corpoData = (i) => ({
+    data_expec_receb: i.data_expec_receb || "", justificativa_urgencia: itemUrgente(i) ? i.justificativa_urgencia.trim() : "",
+    data_automatica: !i.data_manual && !i.data_expec_receb,
+});
+const corpoProduto = (i) => ({ tipo: "P", produto: i.produto, quantidade: i.quantidade, ...corpoData(i), observacao: i.observacao });
 const corpoSemCadastro = (i) => ({
     tipo: "N",
     sem_cadastro: { descricao: String(i.sc_descricao || "").trim(), unidade: String(i.unidade || "").trim(), grupo: Number(i.grupo) || 0, especificacao: i.especificacao || "", link_referencia: i.link_referencia || "" },
-    quantidade: i.quantidade, data_expec_receb: i.data_expec_receb || "", observacao: i.observacao,
+    quantidade: i.quantidade, ...corpoData(i), observacao: i.observacao,
     anexos_novos: i.anexos_novos.map((a) => ({ nome: a.nome, conteudo: a.conteudo, enviar_fornecedor: a.enviar_fornecedor })),
 });
 const corpoServico = (i) => ({
@@ -552,6 +643,7 @@ const corpoServico = (i) => ({
 
 async function salvar() {
     lerItensDaTela();
+    await atualizarPrevisoes();
     if (!validar()) return;
     if (!(await confirmarRepetidas())) return;
     const cabecalho = { filial: Number($("#filial").val()), solicitante: Number($("#solicitante_id").val()), retrabalho_id: Number($("#retrabalho_id").val()) || null };
@@ -628,6 +720,7 @@ function desenharAndamento() {
     if (s.tipo === "S") selos.unshift('<span class="badge badge-info p-2">Serviço</span>');
     if (s.tipo === "N") selos.unshift('<span class="badge badge-warning p-2">Sem cadastro</span>');
     if (s.tipo === "S" && s.nao_cadastrado) selos.push('<span class="badge badge-warning p-2">Serviço não cadastrado</span>');
+    if (s.urgente) selos.push('<span class="badge badge-danger p-2">Urgente</span>');
     if (s.geracao === "A") selos.push('<span class="badge badge-info p-2">Automática</span>');
     $("#selos_solicitacao").html(selos.join(" "));
     $("#solicitacao_subtitulo").text(`${s.descricao || ""} · solicitada em ${dataBr(s.data)}${s.solicitante_nome ? ` por ${s.solicitante_nome}` : ""}`);
@@ -685,6 +778,11 @@ async function carregarRegistro() {
     definirRetrabalho(registro.retrabalho_id, registro.retrabalho_texto);
     definirSolicitante(registro.solicitante, `${registro.solicitante} - ${registro.solicitante_nome || ""}`);
     $("#data").val(registro.data);
+    const prevista = registro.data_prevista || "";
+    const daData = {
+        data_expec_receb: registro.data_expec_receb || "", justificativa_urgencia: registro.justificativa_urgencia || "",
+        previsao: prevista ? { data: prevista, texto: "" } : null, data_manual: !prevista || registro.data_expec_receb !== prevista,
+    };
     if (tipoRegistro === "S") {
         itens = [{
             ...itemVazio("S"), servico: Number(registro.servico) || 0, servico_nome: registro.servico_descricao || "",
@@ -697,15 +795,16 @@ async function carregarRegistro() {
         itens = [{
             ...itemVazio("P"), sem_cadastro: true, sc_descricao: registro.descricao || "", unidade: registro.unidade || "", grupo: Number(registro.grupo) || 0,
             grupo_nome: registro.grupo ? `${registro.grupo} - ${registro.grupo_nome || ""}` : "", especificacao: registro.especificacao || "",
-            link_referencia: registro.link_referencia || "", quantidade: registro.quantidade, data_expec_receb: registro.data_expec_receb || "",
+            link_referencia: registro.link_referencia || "", quantidade: registro.quantidade, ...daData,
             observacao: registro.observacao || "", anexos: registro.anexos || [],
         }];
     } else {
         itens = [{
             ...itemVazio("P"), produto: registro.produto, nome: registro.descricao || "", unidade: registro.unidade, referencia: registro.referencia || "",
-            quantidade: registro.quantidade, data_expec_receb: registro.data_expec_receb || "", observacao: registro.observacao || "",
+            quantidade: registro.quantidade, ...daData, observacao: registro.observacao || "",
         }];
     }
+    gravada = { chave: chavePrevisao(itens[0]), previsao: itens[0].previsao };
     return true;
 }
 
@@ -812,7 +911,8 @@ export async function iniciarFormulario(modoTela) {
             lerItensDaTela();
             const atual = itens[n];
             const sem = !atual.sem_cadastro;
-            itens[n] = { ...itemVazio("P"), sem_cadastro: sem, quantidade: atual.quantidade, observacao: atual.observacao, data_expec_receb: atual.data_expec_receb };
+            itens[n] = { ...itemVazio("P"), sem_cadastro: sem, quantidade: atual.quantidade, observacao: atual.observacao };
+            if (atual.data_manual) Object.assign(itens[n], { data_manual: true, data_expec_receb: atual.data_expec_receb, justificativa_urgencia: atual.justificativa_urgencia });
             alterado = true;
             desenharItens();
             if (sem) $(`#item_sc_descricao_${n}`).trigger("focus"); else escolherProduto(n);
@@ -841,6 +941,20 @@ export async function iniciarFormulario(modoTela) {
             itens.splice(indiceDe(this), 1);
             alterado = true;
             desenharItens();
+        });
+        $l.on("input change", ".item-data", function () {
+            const n = indiceDe(this);
+            itens[n].data_expec_receb = $(this).val() || "";
+            itens[n].data_manual = true;
+            pintarPrevisao(itens[n], n);
+        });
+        $l.on("click", ".item-usar-prevista", function (e) {
+            e.preventDefault();
+            const n = indiceDe(this);
+            itens[n].data_manual = false;
+            alterado = true;
+            atualizarPrevisoes();
+            $(`#item_data_${n}`).removeClass("is-invalid").trigger("focus");
         });
         $l.on("change", ".item-quantidade", function () {
             const c = Number($(this).data("casas")) || casas;
@@ -878,10 +992,10 @@ export async function iniciarFormulario(modoTela) {
         $l.on("input change", "input, textarea, select", () => { alterado = true; });
         const adicionar = (tipo) => {
             lerItensDaTela();
-            // A nova linha já vem com a data e a observação da anterior do mesmo tipo (o mais comum é a mesma finalidade)
+            // A nova linha já vem com a observação da anterior do mesmo tipo (o mais comum é a mesma finalidade); a data é a do prazo de cada produto
             const ultimo = [...itens].reverse().find((i) => i.tipo === tipo);
             const novo = itemVazio(tipo);
-            if (ultimo && tipo === "P") Object.assign(novo, { observacao: ultimo.observacao, data_expec_receb: ultimo.data_expec_receb });
+            if (ultimo && tipo === "P") Object.assign(novo, { observacao: ultimo.observacao });
             if (ultimo && tipo === "S") Object.assign(novo, { local_execucao: ultimo.local_execucao, data_desejada: ultimo.data_desejada, setor: ultimo.setor, centro_custo: ultimo.centro_custo });
             itens.push(novo);
             desenharItens();

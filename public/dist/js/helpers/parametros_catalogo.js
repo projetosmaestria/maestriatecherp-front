@@ -124,7 +124,7 @@ function controle(nivel, c, valor, valores) {
     const decimal = c.tipo === "moeda" || c.tipo === "percentual";
     const campo = decimal
         ? `<input type="text" class="form-control campo-parametro campo-decimal text-right" ${attrs} inputmode="decimal" data-min="${escapar(c.min ?? "")}" data-max="${escapar(c.max ?? "")}" value="${escapar(formatarDecimal(valor))}" placeholder="0,00" aria-label="${escapar(c.rotulo)}">`
-        : `<input type="number" class="form-control campo-parametro" ${attrs} min="${c.min}" max="${c.max}" step="1" inputmode="numeric" value="${escapar(valor)}" aria-label="${escapar(c.rotulo)}">`;
+        : `<input type="number" class="form-control campo-parametro" ${attrs} min="${c.min}" max="${c.max}" step="1" inputmode="numeric" value="${escapar(valor)}"${c.vazio ? ' placeholder="Em branco"' : ""} aria-label="${escapar(c.rotulo)}">`;
     return `<div class="input-group">
         ${c.tipo === "moeda" ? '<div class="input-group-prepend"><span class="input-group-text">R$</span></div>' : ""}
         ${campo}

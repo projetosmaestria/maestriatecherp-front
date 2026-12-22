@@ -28,6 +28,7 @@ const extensoesProduto = () => (window.SAX_EXTENSOES && window.SAX_EXTENSOES.pro
 // Campos simples da tela (id = nome na API)
 const TEXTOS = ["descricao", "descr_reduz", "num_fabricante", "num_original", "outro_cod", "msg_produto", "observacoes", "observacoes2", "observacoes3", "aplicacao", "descricao_ecommerce", "informacao_html", "url_video"];
 // Casas decimais: as de quantidade seguem o parâmetro da empresa (DECIMAL_PROD_QTDE), ajustadas em aplicarRegras()
+// tempo_compra_dias fica fora de NUMEROS: em branco (usa o do grupo) é diferente de 0 (no mesmo dia)
 const NUMEROS = { estoque_min: 3, estoque_max: 3, lote_economico: 3, peso: 4, cm_cubico: 3, volumes: 2, garantia: 0, valor_unidade_produzida: 4, prazo_dias_lote_mont: 0 };
 const SELECTS = ["tipo", "subgrupo", "categoria", "origem", "nivel", "cest", "local_produto"];
 const CHAVES = { ativo: "S", mov_saldo: "N", contr_lote_serie: "N", produto_sem_gtin: "N", usar_desc: "N", uso_consumo_pessoal: "N" };
@@ -212,6 +213,7 @@ function aplicarLote(lc, produto, leitura) {
 function preencher(p) {
     TEXTOS.forEach((campo) => $("#" + campo).val(p[campo] ?? ""));
     Object.entries(NUMEROS).forEach(([campo, casas]) => $("#" + campo).val(Number(p[campo]) ? formatarNumero(p[campo], casas, 0) : ""));
+    $("#tempo_compra_dias").val(p.tempo_compra_dias ?? "");
     Object.entries(CHAVES).forEach(([campo, padrao]) => $("#" + campo).prop("checked", (p[campo] || padrao) === "S"));
     $("#tipo").val(String(p.tipo ?? ""));
     $("#nivel").val(String(p.nivel || ""));
@@ -254,6 +256,9 @@ function coletar(pendencias) {
         dados[campo] = lerNumero($("#" + campo).val());
         if (Number.isNaN(dados[campo]) || dados[campo] < 0) pendencias.push({ campo: "#" + campo, texto: $(`label[for=${campo}]`).text() + ": valor inválido" });
     });
+    const tempoCompra = String($("#tempo_compra_dias").val() ?? "").trim();
+    dados.tempo_compra_dias = tempoCompra === "" ? null : Number(tempoCompra);
+    if (tempoCompra && !/^\d{1,3}$/.test(tempoCompra)) pendencias.push({ campo: "#tempo_compra_dias", texto: "Tempo de compra (dias): informe um número inteiro de 0 a 999 ou deixe em branco" });
     Object.keys(CHAVES).forEach((campo) => (dados[campo] = $("#" + campo).is(":checked") ? "S" : "N"));
     SELECTS.forEach((campo) => (dados[campo] = $("#" + campo).val()));
     dados.grupo = Number($("#grupo").val()) || 0;

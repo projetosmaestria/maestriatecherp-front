@@ -30,6 +30,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
     .item-solicitacao .form-group { margin-bottom: .5rem; }
     .item-solicitacao .is-solicitacao-aviso { font-size: .8rem; }
     .item-solicitacao .item-tipo { margin-bottom: .5rem; }
+    .item-solicitacao .item-data-urgente { border-color: #dc3545; color: #b02a37; font-weight: 600; }
     .item-solicitacao .anexos-servico { border-top: 1px dashed var(--tn-borda); padding-top: .5rem; margin-bottom: .5rem; }
 </style>
 
@@ -117,7 +118,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
                 <div class="card-body pb-2">
                     <div id="lista_itens"></div>
                     <?php if ($method == 'create'): ?>
-                        <p class="ajuda mb-2">Cada linha vira uma solicitação. Produto: a observação é obrigatória (para que é a compra); se o produto ainda não está no cadastro, use "Não achei o produto" e descreva o que precisa (o comprador cota e cadastra). Serviço: descreva o escopo (o que deve ser feito); se não achar o serviço no cadastro, descreva-o e o comprador associa ao cadastro.</p>
+                        <p class="ajuda mb-2">Cada linha vira uma solicitação. Produto: a data esperada já vem com o prazo de compra (do produto, do grupo ou da empresa) e, antes dele, a compra é urgente e pede a justificativa; a observação é obrigatória (para que é a compra); se o produto ainda não está no cadastro, use "Não achei o produto" e descreva o que precisa (o comprador cota e cadastra). Serviço: descreva o escopo (o que deve ser feito); se não achar o serviço no cadastro, descreva-o e o comprador associa ao cadastro.</p>
                         <button type="button" class="btn btn-light border" id="btn_adicionar_item"><i class="fas fa-plus mr-1"></i> Adicionar produto</button>
                         <button type="button" class="btn btn-light border" id="btn_adicionar_servico"><i class="fas fa-tools mr-1"></i> Adicionar serviço</button>
                     <?php endif ?>

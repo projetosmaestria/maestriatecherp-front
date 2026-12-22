@@ -303,6 +303,7 @@ $secao = function (string $id, string $titulo, string $resumo, string $corpo) {
                         <div class="col-4 col-md-2">' . $numero('estoque_min', 'Estoque mínimo', '', 3) . '</div>
                         <div class="col-4 col-md-2">' . $numero('estoque_max', 'Estoque máximo', '', 3) . '</div>
                         <div class="col-4 col-md-2">' . $numero('lote_economico', 'Lote econômico', '', 3) . '</div>
+                        <div class="col-6 col-md-3">' . $numero('tempo_compra_dias', 'Tempo de compra (dias)', 'Dias corridos entre pedir e receber: preenche a data esperada das solicitações de compra. Em branco, vale o do grupo ou o padrão da empresa.', 0) . '</div>
                         <div class="col-6 col-md-3">' . $numero('prazo_dias_lote_mont', 'Prazo de validade do lote (dias)', 'Usado pelo lote de montagem para calcular a validade. Só com o controle de lote/série ligado.', 0) . '</div>
                     </div>
                     <div id="lote_resumo" class="d-none mb-3">
