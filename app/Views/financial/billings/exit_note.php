@@ -189,6 +189,7 @@ $ufs = $estados ?? [];
                                     <a class="dropdown-item" href="#" data-lote="ipi"><i class="fas fa-balance-scale fa-fw mr-2 text-muted"></i>IPI</a>
                                     <a class="dropdown-item" href="#" data-lote="pis_cofins"><i class="fas fa-balance-scale fa-fw mr-2 text-muted"></i>PIS/COFINS</a>
                                     <a class="dropdown-item" href="#" data-lote="regra"><i class="fas fa-undo fa-fw mr-2 text-muted"></i>Voltar à regra fiscal</a>
+                                    <a class="dropdown-item" href="#" data-lote="credito_presumido"><i class="fas fa-hand-holding-usd fa-fw mr-2 text-muted"></i>Crédito presumido</a>
                                     <div class="dropdown-divider"></div>
                                     <a class="dropdown-item" href="#" data-lote="ordem_compra"><i class="fas fa-file-signature fa-fw mr-2 text-muted"></i>Ordem de compra do cliente</a>
                                     <a class="dropdown-item" href="#" data-lote="drawback" id="ns_lote_drawback"><i class="fas fa-ship fa-fw mr-2 text-muted"></i>Drawback</a>
