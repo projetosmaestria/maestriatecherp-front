@@ -25,6 +25,8 @@
         .tabela-dre { --dre-recuo: .35rem; }
         .tabela-dre .col-linha { width: 40vw; min-width: 40vw; max-width: 40vw; overflow-wrap: break-word; }
         .tabela-dre .btn-arvore-vazio { width: 14px; }
+        /* Só o nome da variável: com o identificador ao lado, a palavra quebrava no meio */
+        .tabela-dre tr.linha-variavel .col-linha .grid-numero { display: none; }
     }
     /* Árvore das contas do plano financeiro dentro dos blocos */
     .tabela-dre .btn-arvore, .tabela-dre .btn-arvore-vazio { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; margin-right: 4px; vertical-align: middle; }
