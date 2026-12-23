@@ -114,6 +114,13 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
                         </select>
                     </div>
                     <div class="form-group">
+                        <label for="filtro_urgente" title="Data esperada anterior ao prazo normal de compra">Urgência</label>
+                        <select id="filtro_urgente" class="form-control" data-segmentos>
+                            <option value="" selected>Todas</option>
+                            <option value="S" data-rotulo="Urgentes">Somente urgentes</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
                         <label for="filtro_data_inicio">Solicitadas de</label>
                         <input type="date" id="filtro_data_inicio" class="form-control">
                     </div>

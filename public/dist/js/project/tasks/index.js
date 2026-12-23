@@ -2,7 +2,7 @@ import { criarListagem } from "./utils/listagem.js";
 import { criarQuadro } from "./utils/quadro.js";
 import { criarCalendario } from "./utils/calendario.js";
 import { carregarResumo, desenharResumo } from "./utils/detalhe.js";
-import { ligarMenuTarefa } from "./utils/comum.js";
+import { ligarMenuTarefa, DONOS } from "./utils/comum.js";
 import { api_get } from "../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
@@ -20,7 +20,7 @@ import { configBuscaColaborador, textoColaborador } from "../../helpers/buscas/c
  * Visões Lista | Quadro | Calendário (etapa 5) com os mesmos filtros: utils/quadro.js e utils/calendario.js; a visão
  * e as opções dela (canceladas, só principais, raias) ficam no sessionStorage com os filtros e o "Limpar" volta
  * para a lista.
- * Minhas tarefas traz também as tarefas do CRM (oportunidades; leads na etapa 4), com o filtro "Origem"; Tarefas dos
+ * Minhas tarefas traz também as tarefas do CRM (oportunidades e leads) e as dos títulos (recebimentos e pagamentos), com o filtro "Origem"; Tarefas dos
  * projetos pede só as de projeto (origem=P).
  */
 
@@ -36,7 +36,7 @@ const VISOES = ["lista", "quadro", "calendario"];
 const NOMES_SITUACAO = { abertas: "abertas", A: "a fazer", E: "em andamento", I: "impedidas", R: "em revisão", C: "concluídas", X: "canceladas" };
 const NOMES_PRAZO = { vencidas: "vencidas", hoje: "vencem hoje", semana: "próximos 7 dias", sem_prazo: "sem prazo" };
 const NOMES_PAPEL = { R: "sou o responsável", A: "sou auxiliar", I: "acompanho" };
-const NOMES_ORIGEM = { P: "só projetos", O: "só oportunidades", L: "só leads" };
+const NOMES_ORIGEM = { P: "só projetos", ...Object.fromEntries(Object.entries(DONOS).map(([tipo, d]) => [tipo, d.so])) };
 const NOMES_PRIORIDADE = { 1: "prioridade baixa", 2: "prioridade normal", 3: "prioridade alta", 4: "urgentes" };
 let filtroAvancado = null;
 
@@ -244,8 +244,8 @@ $(async function () {
         painel, container: "#grid-lista", grid: "#datatable-tarefas", tabela: () => tabela,
         abrir: (codigo) => { location.href = `${window.base_url || ""}/project/tasks/view/${codigo}`; },
     });
-    // Link da oportunidade na grid: abre a oportunidade, sem abrir a prévia da linha
-    $("#grid-lista").on("click", "#datatable-tarefas a[href*='/crm/']", (e) => e.stopPropagation());
+    // Link do dono na grid (oportunidade, lead ou título): abre o registro, sem abrir a prévia da linha
+    $("#grid-lista").on("click", "#datatable-tarefas a[href*='/crm/'], #datatable-tarefas a[href*='/financial/']", (e) => e.stopPropagation());
     ligarMenuTarefa({
         // Primeiro a tarefa da visão aberta (recarregada a cada mudança), depois a da prévia e a da grid
         buscar: (id) => {

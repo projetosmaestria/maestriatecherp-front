@@ -512,8 +512,8 @@ async function bloqueioCredito($m, estado, aoConcluir, dados) {
     if (resposta.isConfirmed && dados.pode_liberar) return enviar($m, estado, aoConcluir, true);
 }
 
-/** Nota gravada: resumo, avisos e "Transmitir agora" (automático quando a transação manda). */
-async function concluido(d, variante) {
+/** Nota gravada: resumo, avisos e "Transmitir agora" (automático quando a transação manda). Também em financial/receipts/utils/faturar.js. */
+export async function concluido(d, variante) {
     const nota = d.nota;
     const titulos = Array.isArray(d.titulos) ? d.titulos : [];
     const avisos = Array.isArray(d.avisos) ? d.avisos : [];

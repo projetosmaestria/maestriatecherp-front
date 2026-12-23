@@ -245,6 +245,7 @@ function montarCorpo() {
         consumidor_final: $("#ns_consumidor_final").val() || undefined,
         presenca: $("#ns_presenca").val() === "" ? undefined : Number($("#ns_presenca").val()),
         ...corpoItens(),
+        subtrair_iss_retido: estado.servicos.length && $("#ns_subtrair_iss").is(":checked") ? "S" : undefined,
         desconto_geral: valorCampo("#ns_desconto_geral") || undefined,
         nota_devolvida: t && t.tipo === "D" && estado.notaDevolvida ? estado.notaDevolvida.codigo : undefined,
         referenciadas: estado.referenciadas.map((r) => r.codigo),
@@ -325,7 +326,8 @@ async function nomesVendedores(codigos) {
 async function aplicarPrevia(p) {
     estado.previa = p;
     const t = p.totais || {};
-    const pares = { produtos: t.produtos, servicos: t.servicos, desconto: t.desconto, acessorias: (t.frete || 0) + (t.seguro || 0) + (t.outras_despesas || 0), icms: t.icms, st: t.st, ipi: t.ipi, adicional_financeiro: t.adicional_financeiro };
+    const pares = { produtos: t.produtos, servicos: t.servicos, desconto: t.desconto, acessorias: (t.frete || 0) + (t.seguro || 0) + (t.outras_despesas || 0), icms: t.icms, st: t.st, ipi: t.ipi, iss: t.iss, iss_retido: t.iss_retido, retencoes: t.retencoes, adicional_financeiro: t.adicional_financeiro };
+    $("#ns_totais [data-so-servico]").toggleClass("d-none", !estado.servicos.length);
     Object.entries(pares).forEach(([k, v]) => $(`#ns_totais [data-total="${k}"]`).text(reais(v)));
     $("#ns_total").text(reais(t.total));
     // Padrões do destinatário (forma, exportação) e vendedores
@@ -517,6 +519,7 @@ async function trocarEmpresa() {
 
 function ligar() {
     $("#ns_filial").on("change", trocarEmpresa);
+    $("#ns_subtrair_iss").on("change", () => mudou());
     $("#ns_transacao").on("change", function () {
         estado.transacao = estado.opcoes ? estado.opcoes.transacoes.find((t) => t.codigo === Number(this.value)) || null : null;
         estado.parcelas = null;

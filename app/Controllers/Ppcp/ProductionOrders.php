@@ -127,6 +127,7 @@ class ProductionOrders extends BaseController
     /**
      * Exporta as ordens com os filtros e a ordem da listagem.
      * GET ppcp/production_orders/exportar/{csv|xlsx|pdf}?texto=&situacao=&filial=&data_inicial=&data_final=&avancado=&colunas=&ordem=&direcao=
+     * Com relatorio=periodo, o PDF é o "Produções por período" do desktop (u_relOrdemProducao): ver relatorioPeriodo().
      * Com relatorio=planilha (PDF e XLSX), a "Planilha diária de controle" do desktop: ver planilhaDiaria().
      */
     public function exportar($formato = 'xlsx')
@@ -154,7 +155,12 @@ class ProductionOrders extends BaseController
         foreach (['filial', 'data_inicial', 'data_final', 'avancado'] as $campo) {
             if ($g($campo) !== '') $query[$campo] = $g($campo);
         }
-        if ($colunasGrid) $query['colunas'] = implode(',', $colunasGrid);
+        $porPeriodo = $formato === 'pdf' && $g('relatorio') === 'periodo';
+        if ($porPeriodo) {
+            $query['colunas'] = 'pedidos,clientes,vendedores';
+        } elseif ($colunasGrid) {
+            $query['colunas'] = implode(',', $colunasGrid);
+        }
 
         $resposta = $this->curl->request('GET', 'ordens_producao/lista', ['http_errors' => false, 'timeout' => 120, 'query' => $query]);
         $dados = json_decode((string) $resposta->getBody());
@@ -185,6 +191,10 @@ class ProductionOrders extends BaseController
         $quantidadeCurta = fn($v) => rtrim(rtrim(number_format((float) $v, 3, ',', '.'), '0'), ',');
         $dataHora = fn($v) => !empty($v) ? date('d/m/Y H:i', strtotime($v)) : '';
         $situacaoTexto = fn($r) => (self::SITUACOES[$r->situacao_calc ?? ''] ?? '') . (($r->atrasada ?? 'N') === 'S' ? ' (atrasada)' : '');
+
+        if ($porPeriodo) {
+            return $this->relatorioPeriodo($exportacao, $dados->data, $descricaoFiltros, $situacaoTexto, $quantidadeCurta, $dataHora);
+        }
 
         if ($formato === 'pdf') {
             $cores = ['A' => '#6c757d', 'N' => '#0069d9', 'P' => '#d39e00', 'E' => '#28a745'];
@@ -246,6 +256,29 @@ class ProductionOrders extends BaseController
         return $formato === 'csv'
             ? $exportacao->csv($arquivo, $linhas)
             : $exportacao->xlsx($arquivo, 'Ordens de produção', $linhas, $descricaoFiltros, [2], 'B2');
+    }
+
+    /**
+     * Relatório por período em PDF, como o "Produções por período" do desktop: uma linha por ordem, com os pedidos,
+     * clientes e vendedores de origem juntos, e os totais no fim (ordens abertas e encerradas e a quantidade a
+     * produzir por unidade; unidades diferentes não são somadas).
+     */
+    private function relatorioPeriodo(Exportacao $exportacao, array $ordens, string $filtros, callable $situacao, callable $quantidade, callable $dataHora)
+    {
+        $encerradas = 0;
+        $porUnidade = [];
+        foreach ($ordens as $r) {
+            $encerradas += ($r->situacao ?? 'A') === 'E' ? 1 : 0;
+            $unidade = trim((string) ($r->unidade ?? '')) ?: 'sem unidade';
+            $porUnidade[$unidade] = ($porUnidade[$unidade] ?? 0) + (float) $r->quantidade;
+        }
+        ksort($porUnidade);
+
+        $corpo = view('ppcp/production_orders/relatorio_periodo_pdf', [
+            'ordens' => $ordens, 'encerradas' => $encerradas, 'porUnidade' => $porUnidade,
+            'situacao' => $situacao, 'quantidade' => $quantidade, 'dataHora' => $dataHora,
+        ]);
+        return $exportacao->pdf('ordens-de-producao-por-periodo-' . date('Ymd-Hi'), 'Ordens de produção por período', [], $ordens, $filtros, 'landscape', ['corpo' => $corpo]);
     }
 
     /**

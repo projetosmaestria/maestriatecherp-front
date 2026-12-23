@@ -1,9 +1,9 @@
 import { escapar, moeda, dataBr, base, itensMenu as montarItens, janela, consultar, falhou, tabela, listaPaginada, abrirTelaFiltrada, condicaoEm } from "../../../helpers/acoes_registro.js";
 
 /*
- * Menu "Mais ações" da empresa (linha da listagem e prévia). As integrações do desktop (~50 telas de parâmetro) e o
- * SPED ficam no SAX desktop; aqui só o que faz sentido na web:
- *   - Parâmetros da empresa, Conciliadora (menu Integrações) e WhatsApp/XKEYchat (aba Aplicativo);
+ * Menu "Mais ações" da empresa (linha da listagem e prévia). As integrações do desktop (~50 telas de parâmetro) que
+ * ainda não foram refeitas ficam no SAX desktop; aqui só o que faz sentido na web:
+ *   - Parâmetros da empresa, Receitas SPED Fiscal (o assunto do SPED nos parâmetros), Conciliadora (menu Integrações) e WhatsApp/XKEYchat (aba Aplicativo);
  *   - Integrações ativas (janela só leitura, sem nenhum dado de acesso);
  *   - atalhos já filtrados pela empresa: faturamentos (033.01) e contas a pagar (115.01);
  *   - janelas de consulta: contas a receber em aberto (102.01), usuários liberados e séries/transações.
@@ -18,6 +18,7 @@ export function lembrar(e) {
 const GRUPOS = [
     ["Configurar", [
         ["ver_parametros", "fa-sliders-h", "Parâmetros da empresa"],
+        ["receitas_sped", "fa-file-code", "Receitas SPED Fiscal"],
         ["ver_conciliadora", "fa-credit-card", "Conciliadora (cartões)"],
         ["ver_whatsapp", "fab fa-whatsapp", "XKEYchat (WhatsApp)"],
         ["integracoes", "fa-plug", "Integrações ativas"],
@@ -94,6 +95,7 @@ export function executar(acao, e) {
     const rotulo = nomeDe(e);
     switch (acao) {
         case "ver_parametros": return abrir(`param/companies/parameters/${e.codigo}`);
+        case "receitas_sped": return abrir(`param/companies/parameters/${e.codigo}?assunto=sped_fiscal`);
         case "ver_conciliadora": return abrir(`param/integracoes/conciliadora/${e.codigo}`);
         case "ver_whatsapp": return abrir(`param/companies/parameters/${e.codigo}#tab-aplicativo`);
         case "integracoes": return integracoes(e);

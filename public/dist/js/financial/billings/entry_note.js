@@ -14,6 +14,7 @@ import { datatable_html_projects, datatable_projects } from "../../general/proje
 import { datatable_html_activities, datatable_activities } from "../../general/projects_ativities/utils/datatable.js";
 import { TotalGeral, ProdutoTotais, ServicoTotais, CalculaValorParcelas, SetParcelas,} from "../../pages/sales_modules/helper_form_sale.js";
 import { GetTransacao, SetEmpresaDecimal, atualizarEstadoFornecedor } from "./entry_note_helper.js";
+import { ehCliente, escolherCliente } from "./utils/cliente_nota.js";
 
 function SelectIndicadorPresenca(id) {
   if (!$("#indicador_presenca").val() || !$("#fornecedor_id").val()) {
@@ -77,6 +78,7 @@ function getEmpresa() {
 }
 
 function GetFornecedorId() {
+  if (ehCliente()) return;
   $("#fornecedor_spin").show();
   api_get("/fornecedor/" + $("#fornecedor_id").val(), { ativo: "S" }).then(
     (response) => {
@@ -460,6 +462,7 @@ $(document).ready(function () {
   });
 
   $("#fornecedor_btn").on("click", () => {
+    if (ehCliente()) { escolherCliente(); return; }
     getFornecedor();
   });
 

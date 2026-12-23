@@ -8,13 +8,13 @@
             <div class="tn-titulo">
                 <h1><?= $minhas ? 'Minhas tarefas' : 'Tarefas dos projetos' ?></h1>
                 <p><?= $minhas
-                    ? 'Tarefas em que você é o responsável ou auxiliar, dos projetos e das oportunidades do CRM, com prazo, situação e prioridade.'
+                    ? 'Tarefas em que você é o responsável ou auxiliar, dos projetos, do CRM, dos recebimentos e dos pagamentos, com prazo, situação e prioridade.'
                     : 'Tarefas, subtarefas e marcos dos projetos de que você participa, com responsável, auxiliares, prazos e situação.' ?></p>
             </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-tarefas-de-projeto', 'as tarefas de projeto') ?>
                 <div class="btn-group tn-exportar">
-                    <button <?= bloqueio_permissao('1045.05') ?> type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
+                    <button <?= $pode_exportar ? '' : bloqueio_permissao('1045.05') ?> type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
                         <i class="fas fa-file-export mr-1"></i> Exportar
                     </button>
                     <div class="dropdown-menu dropdown-menu-right">
@@ -73,7 +73,7 @@
                     <?php if ($minhas): ?>
                         <div class="form-group">
                             <label for="filtro_origem">Origem</label>
-                            <select id="filtro_origem" class="form-control" data-segmentos>
+                            <select id="filtro_origem" class="form-control">
                                 <option value="" selected>Todas</option>
                                 <?php foreach ($origens as $valor => $texto): ?>
                                     <option value="<?= $valor ?>"><?= esc($texto) ?></option>

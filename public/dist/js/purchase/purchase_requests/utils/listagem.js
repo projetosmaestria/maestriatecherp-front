@@ -69,7 +69,10 @@ function colunaRecebido(o) {
     return `<span class="grid-numero text-nowrap">${qtd(c.quantidade_recebida)} de ${qtd(c.quantidade_pedida)}</span>${c.unidade ? ` <span class="grid-subtitulo">${escapar(c.unidade)}</span>` : ""}`;
 }
 
-const colunaNumero = (o) => `<div class="grid-titulo grid-numero">${escapar(o.numero || o.codigo)}</div><div class="grid-subtitulo text-nowrap">${dataBr(o.data)}</div>`;
+/** Selo da urgência (data esperada anterior ao prazo normal de compra), com a justificativa ao passar o mouse. */
+export const seloUrgente = (o) => (o.urgente ? `<span class="badge badge-danger" title="${escapar(o.justificativa_urgencia ? `Justificativa: ${o.justificativa_urgencia}` : "Sem justificativa")}">Urgente</span>` : "");
+
+const colunaNumero = (o) => `<div class="grid-titulo grid-numero">${escapar(o.numero || o.codigo)}</div><div class="grid-subtitulo text-nowrap">${dataBr(o.data)}</div>${seloUrgente(o)}`;
 
 const colunaTipo = (o) => (o.tipo === "S" ? `<span class="badge badge-info">Serviço</span>${o.nao_cadastrado ? '<div class="grid-subtitulo">sem cadastro</div>' : ""}`
     : `<span class="badge badge-light border">Produto</span>${o.tipo === "N" ? '<div class="grid-subtitulo">sem cadastro</div>' : ""}`);
@@ -106,7 +109,8 @@ const colunaQuantidade = (o) => `<span class="grid-numero text-nowrap">${qtd(o.q
 
 function colunaDataEsperada(o) {
     if (!o.data_expec_receb) return '<span class="grid-subtitulo">—</span>';
-    return `<span class="text-nowrap">${dataBr(o.data_expec_receb)}</span>${o.data_vencida ? '<div class="grid-subtitulo text-danger"><i class="fas fa-exclamation-circle mr-1"></i>vencida</div>' : ""}`;
+    const prazo = o.urgente ? `<div class="grid-subtitulo text-nowrap">prazo normal ${dataBr(o.data_prevista)}</div>` : "";
+    return `<span class="text-nowrap${o.urgente ? " text-danger font-weight-bold" : ""}">${dataBr(o.data_expec_receb)}</span>${prazo}${o.data_vencida ? '<div class="grid-subtitulo text-danger"><i class="fas fa-exclamation-circle mr-1"></i>vencida</div>' : ""}`;
 }
 
 function colunaCotacao(o) {
@@ -151,6 +155,8 @@ function desenharCelula(c, o) {
     if (c.coluna === "solicitante") return escapar(o.solicitante_nome || "");
     if (c.coluna === "empresa") return escapar(o.empresa || (o.filial ? `Empresa ${o.filial}` : ""));
     if (c.coluna === "escopo" || c.coluna === "local_execucao") return `<span class="grid-quebra small">${escapar(o[c.dado] || "")}</span>`;
+    if (c.coluna === "urgente") return seloUrgente(o) || '<span class="grid-subtitulo">Não</span>';
+    if (c.coluna === "justificativa_urgencia") return `<span class="grid-quebra small">${escapar(o.justificativa_urgencia || "")}</span>`;
     if (c.coluna === "observacao") return `<span class="grid-quebra small">${escapar(o.observacao || "")}</span>`;
     return formatarValor(c, o[c.dado]);
 }
@@ -214,7 +220,7 @@ export function criarListagem({ getFiltros, aoCarregar, colunas }) {
                 situacao: filtros.situacao || "todas",
                 colunas: colunas.map((c) => c.coluna).join(","),
             };
-            ["texto", "tipo", "filial", "solicitante", "em_cotacao", "data_inicio", "data_fim", "avancado"].forEach((k) => { if (filtros[k]) params[k] = filtros[k]; });
+            ["texto", "tipo", "filial", "solicitante", "em_cotacao", "urgente", "data_inicio", "data_fim", "avancado"].forEach((k) => { if (filtros[k]) params[k] = filtros[k]; });
 
             api_get("/solicitacoes_compra/", params)
                 .then((response) => {
