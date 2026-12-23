@@ -1,11 +1,12 @@
 import { escapar, dataBr, moeda, itensMenu as montarItens, listaPaginada, abrirTelaFiltrada, condicaoEm } from "../../../helpers/acoes_registro.js";
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
+import { atualizarPelaBase, atualizarDependentes, copiarPara } from "./entre_tabelas.js";
 
 /*
  * Menu "Mais ações" da tabela de preços (linha da listagem, prévia e visualização), com as ações do menu de contexto
  * da consulta do SAX desktop (TabPrecos.pas): marcar como padrão (024.06), consulta 1 e consulta 2 (024.07) e duplicar
  * (024.02); e os atalhos: preços dos produtos (janela), clientes e colaboradores com a tabela (telas já filtradas).
- * "Copiar para", "Atualizar pela base" e "Atualizar dependentes" ficam para a etapa 3.
+ * "Copiar para", "Atualizar pela tabela base" e "Atualizar as dependentes" (024.03) ficam em entre_tabelas.js.
  * Depois de uma ação, dispara o evento "tabela-preco-alterada" no document (a tela recarrega a grid ou o registro).
  */
 
@@ -15,13 +16,20 @@ export function lembrar(t) {
     tabelas.set(String(t.codigo), { ...(tabelas.get(String(t.codigo)) || {}), ...t });
 }
 
-const GRUPOS = [
+const ALTERAR = { permissao: "alterar" };
+const semVinculo = (valor, motivo) => (valor !== undefined && (!valor || String(valor) === "0") ? motivo : "");
+const grupos = (t) => [
     ["Marcar", [
         ["padrao", "fa-star", "Marcar como padrão"],
         ["consulta1", "fa-search-dollar", "Marcar como tabela de consulta 1"],
         ["consulta2", "fa-search", "Marcar/desmarcar como consulta 2"],
     ]],
     ["Cadastro", [["duplicar", "fa-copy", "Duplicar tabela (com os preços)"]]],
+    ["Preços", [
+        ["copiar", "fa-share-square", "Copiar para outras tabelas", ALTERAR],
+        ["atualizar_base", "fa-sync-alt", "Atualizar pela tabela base", { ...ALTERAR, indisponivel: semVinculo(t.tabela_base_id, "Esta tabela não tem tabela base. Informe a tabela base no cadastro antes de atualizar.") }],
+        ["atualizar_dependentes", "fa-project-diagram", "Atualizar as tabelas dependentes", { ...ALTERAR, indisponivel: semVinculo(t.dependentes, "Nenhuma tabela usa esta como tabela base.") }],
+    ]],
     ["Consultar", [
         ["precos", "fa-tags", "Preços dos produtos"],
         ["clientes", "fa-users", "Clientes com esta tabela"],
@@ -31,7 +39,7 @@ const GRUPOS = [
 
 export function itensMenu(t) {
     lembrar(t);
-    return montarItens(GRUPOS, { atributo: "acao-tabela-preco", codigo: t.codigo });
+    return montarItens(grupos(tabelas.get(String(t.codigo))), { atributo: "acao-tabela-preco", codigo: t.codigo });
 }
 
 const numero = (v, casas = 3) => (Number(v) || 0).toLocaleString("pt-BR", { maximumFractionDigits: casas });
@@ -104,6 +112,9 @@ export function ligarAcoesTabela() {
         const acao = $(this).data("acao-tabela-preco");
         if (["padrao", "consulta1", "consulta2"].includes(acao)) return marcar(t, acao);
         if (acao === "duplicar") return duplicar(t);
+        if (acao === "copiar") return copiarPara(t, avisarAlteracao);
+        if (acao === "atualizar_base") return atualizarPelaBase(t, avisarAlteracao);
+        if (acao === "atualizar_dependentes") return atualizarDependentes(t, avisarAlteracao);
         if (acao === "precos") return janelaPrecos(t);
         // Atalhos: outras listagens já filtradas pela tabela (filtro avançado gravado no sessionStorage)
         if (acao === "clientes") return abrirTelaFiltrada({ chave: "clientes", rota: "general/clients", condicao: condicaoEm("tabelas_preco", t.codigo, t.descricao) });
