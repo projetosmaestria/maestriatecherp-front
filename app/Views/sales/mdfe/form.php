@@ -47,7 +47,7 @@ $proprietario = fn(string $p) =>
             <?php endif ?>
             <div class="alert alert-light border small" role="note">
                 <i class="fas fa-info-circle text-info mr-1"></i>
-                Depois de gravar, transmita e imprima o DAMDFE na tela do MDF-e. Encerrar e cancelar continuam no SAX desktop. Só é possível alterar MDF-e não transmitido ou rejeitado.
+                Depois de gravar, transmita, imprima o DAMDFE, encerre e cancele na tela do MDF-e. Só é possível alterar MDF-e não transmitido ou rejeitado.
             </div>
 
             <!-- Emissão -->
@@ -325,6 +325,23 @@ $proprietario = fn(string $p) =>
                                 <?= $select('veiculo_eixos', 'Categoria (eixos)', 'col-12 col-md-4 col-xl-2') ?>
                             </div>
                             <p class="ajuda mb-2">O vale-pedágio só vai para a SEFAZ com o CNPJ do fornecedor; a categoria de eixos vai junto com ele.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Só aparece quando a API informa que o pagamento está disponível (form/pagamento.js) -->
+                <div class="card d-none" id="cartao_pagamento">
+                    <div class="card-header">
+                        <a data-toggle="collapse" href="#secao_pagamento" role="button" aria-expanded="false" aria-controls="secao_pagamento">
+                            <span>Pagamento do frete <small class="d-none d-md-inline">· responsável, valor, parcelas e onde o frete é recebido</small></span>
+                            <i class="fas fa-angle-down"></i>
+                        </a>
+                    </div>
+                    <div id="secao_pagamento" class="collapse">
+                        <div class="card-body pb-1">
+                            <p class="ajuda mb-3">Sem pagamento aqui, vale o das parcelas do CT-e. Com algum informado, só ele vai para a SEFAZ.</p>
+                            <div id="lista_pagamentos"></div>
+                            <button type="button" class="btn btn-outline-primary mb-3" id="btn_pagamento_adicionar"><i class="fas fa-plus mr-1"></i> Adicionar pagamento</button>
                         </div>
                     </div>
                 </div>

@@ -9,7 +9,8 @@ import { criarAcoes } from "./utils/acoes.js";
 /*
  * Consulta de MDF-e (SAX desktop: _Shared/uConsMDFe.pas). Os filtros rápidos são os do desktop; a busca por
  * número, chave ou placa vale junto com os demais (no desktop ela os anulava).
- * "Mais ações" de cada linha: transmitir e consultar na SEFAZ, DAMDFE e XML (utils/acoes.js).
+ * "Mais ações" de cada linha: transmitir, consultar na SEFAZ, encerrar, cancelar, DAMDFE e XML (utils/acoes.js); no
+ * cabeçalho, "Encerrar por XML", que não depende de registro da lista.
  */
 
 const TELA = "mdfe";
@@ -128,7 +129,8 @@ $(async function () {
         tabela.on("select deselect draw", atualizarBotaoRemover);
     };
     montarGrid();
-    criarAcoes({ atualizar: () => tabela.ajax.reload(null, false) });
+    const acoes = criarAcoes({ atualizar: () => tabela.ajax.reload(null, false) });
+    $("#btnEncerrarXml").on("click", acoes.encerrarXml);
     $("#btnColunasGrid").on("click", () => abrirSeletorColunas({ tela: TELA, estado: colunasGrid, aoAplicar: montarGrid }));
 
     $("#filtro_filial, #filtro_serie, #filtro_transacao, #filtro_cancelada, #filtro_situacoes, #filtro_data_inicial, #filtro_data_final").on("change", recarregar);
