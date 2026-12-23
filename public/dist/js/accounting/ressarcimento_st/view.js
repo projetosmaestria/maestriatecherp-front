@@ -54,7 +54,7 @@ async function carregarAvisos() {
 /* ---------------- itens de saída */
 const filtrosItens = () => Object.fromEntries(Object.entries({ texto: $("#item_texto").val().trim(), situacao: $("#item_situacao").val(), motivo: $("#item_motivo").val() }).filter(([, v]) => v));
 
-const compraUsada = (c) => `<div class="text-nowrap">NF ${escapar(c.numero_nf)} <span class="grid-subtitulo d-inline">${dataBr(c.data)} · ${c.quantidade > 0 ? `${qtd(c.quantidade, 4)} un.` : '<span class="text-danger">sem o valor</span>'}</span></div>`;
+const compraUsada = (c) => `<div class="text-nowrap">NF ${escapar(c.numero_nf)}<div class="grid-subtitulo">${dataBr(c.data)} · ${c.quantidade > 0 ? `${qtd(c.quantidade, 4)} un.` : '<span class="text-danger">sem o valor</span>'}</div></div>`;
 const linhaItem = (i) => `
     <tr><td><div class="grid-numero text-nowrap">NF ${escapar(i.numero_nf)}</div><div class="grid-subtitulo">${dataBr(i.data)}</div></td>
     <td><div class="grid-titulo">${escapar(i.produto_nome)}</div><div class="grid-subtitulo">${i.produto} · CFOP ${escapar(i.cfop)}</div></td>
