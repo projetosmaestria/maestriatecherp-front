@@ -4,6 +4,7 @@ namespace App\Controllers\Financial;
 use App\Controllers\BaseController;
 use App\Libraries\DocumentoPdf;
 use App\Libraries\Exportacao;
+use App\Libraries\TitulosPlanilha;
 use CodeIgniter\Exceptions\PageNotFoundException;
 use Dompdf\Dompdf;
 use Dompdf\Options;
@@ -28,6 +29,7 @@ class Receipts extends BaseController
     private const PERMISSAO_ALTERAR = '102.03';
     private const PERMISSAO_EXCLUIR = '102.04';
     private const PERMISSAO_RELATORIOS = '102.05';
+    private const LIMITE_MARCADOS = 500;
     // Aba Financeiro > Recebimentos > 153 - Efetuar Alteração Dinâmica (.02: vendedor de títulos de nota fiscal, conferida na API)
     private const PERMISSAO_ALTERACAO_DINAMICA = '153.01';
 
@@ -300,6 +302,12 @@ class Receipts extends BaseController
         $query['situacao'] = $filtros['situacao'];
         if ($filtros['agrupamento'] !== 'todos') $query['agrupamento'] = $filtros['agrupamento'];
         if ($colunas !== '') $query['colunas'] = $colunas;
+        // planilha=rateios: uma linha por parte do rateio (XLSX e CSV)
+        if ($formato !== 'pdf' && $this->request->getGet('planilha') === 'rateios') {
+            unset($query['colunas']);
+            $query['ordem'] = json_encode([['campo' => $ordem, 'ordem' => $direcao]]);
+            return TitulosPlanilha::gerar($this->curl, $this->response, 'R', 'rateios', $formato, $query, $this->descreverFiltros($filtros));
+        }
         $resposta = $this->curl->request('GET', 'contas_receber/', [
             'http_errors' => false,
             'timeout' => 120,
@@ -407,6 +415,84 @@ class Receipts extends BaseController
         return $formato === 'csv'
             ? $exportacao->csv($arquivo, $linhas)
             : $exportacao->xlsx($arquivo, 'Contas a receber', $linhas, $descricaoFiltros, [4, 5, 7, 8], 'D2');
+    }
+
+    /**
+     * Títulos marcados na tela em PDF (Ver marcados > Gerar PDF), com a quantidade e o total.
+     * GET financial/receipts/selecionados?codigos=1,2,3 (até 500)
+     */
+    public function selecionados()
+    {
+        if ($negado = $this->semPermissao(self::PERMISSAO_RELATORIOS)) {
+            return $negado;
+        }
+        $codigos = array_values(array_unique(array_filter(explode(',', (string) $this->request->getGet('codigos')), 'ctype_digit')));
+        if (!$codigos || count($codigos) > self::LIMITE_MARCADOS) {
+            return $this->response->setStatusCode(422)->setContentType('text/plain; charset=UTF-8')
+                ->setBody($codigos ? 'O PDF aceita até ' . self::LIMITE_MARCADOS . ' títulos marcados.' : 'Marque os títulos que vão no PDF.');
+        }
+        [$dados, $erro] = $this->dadosDocumento('contas_receber/?' . http_build_query([
+            'situacao' => 'todos', 'limit' => -1, 'codigos' => implode(',', $codigos), 'ordem' => json_encode([['campo' => 'vencimento', 'ordem' => 'asc']]),
+        ]), 'data', 'Não foi possível montar a lista dos títulos agora.');
+        if ($erro) {
+            return $erro;
+        }
+        $nomeExibido = ($dados->nome_exibido ?? 'R') === 'F' ? 'F' : 'R';
+        $total = 0;
+        $linhas = array_map(function ($t) use (&$total, $nomeExibido) {
+            $total += (float) ($t->valor ?? 0);
+            [$nome, $outro] = $this->cliente($t, $nomeExibido);
+            return [$t->codigo, (string) ($t->num_bloqueto ?? ''), (string) ($t->documento ?? ''), ['texto' => $nome, 'sub' => $outro], self::data($t->data_lancamento ?? null),
+                self::data($t->vencimento ?? null), self::data($t->data_pagamento ?? null), self::moeda($t->valor ?? 0)];
+        }, $dados->data);
+        $colunas = [
+            ['titulo' => 'Cód.', 'largura' => '7%', 'classe' => 'num'], ['titulo' => 'Nosso número', 'largura' => '12%'], ['titulo' => 'Documento', 'largura' => '14%'], ['titulo' => 'Cliente', 'largura' => '28%'],
+            ['titulo' => 'Lançamento', 'largura' => '9%'], ['titulo' => 'Vencimento', 'largura' => '9%'], ['titulo' => 'Recebimento', 'largura' => '10%'], ['titulo' => 'Valor', 'largura' => '11%', 'classe' => 'num'],
+        ];
+        return (new Exportacao($this->curl))->pdf('titulos-marcados-' . date('Ymd-Hi'), 'Títulos marcados', $colunas, $linhas, count($linhas) . ' título(s) marcado(s) · Total: ' . self::moeda($total), 'landscape');
+    }
+
+    /** Demonstrativo da atualização em PDF (Mais ações > Juros e atualização). A API confere 102.29/102.30 e o índice. */
+    public function demonstrativo($id)
+    {
+        if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
+            return $negado;
+        }
+        [$d, $erro] = $this->dadosDocumento('contas_receber/' . (int) $id . '/demonstrativo', 'valores', 'Não foi possível montar o demonstrativo agora.');
+        if ($erro) {
+            return $erro;
+        }
+        $corpo = view('financial/receipts/demonstrativo', ['d' => $d, 'moeda' => fn($v) => self::moeda($v), 'data' => fn($v) => self::data($v)]);
+        $descricao = 'Título ' . $d->titulo->codigo . ($d->recebido ? ' · recebido em ' : ' · calculado até ') . self::data($d->data);
+        return (new Exportacao($this->curl))->pdf('demonstrativo-' . (int) $id, 'Demonstrativo da atualização', [], [], $descricao, 'portrait', [
+            'corpo' => $corpo, 'estilos' => Cash_summary::ESTILOS_RELATORIO, 'total' => false,
+        ]);
+    }
+
+    /**
+     * Títulos marcados no layout RGBsys (102.27): repassa os códigos à API e devolve o DP<ddmmaa>.txt (Windows-1252).
+     * POST JSON { codigos: [...] }. Erro: texto com a mensagem da API.
+     */
+    public function exportarRgbsys()
+    {
+        $texto = fn(int $status, string $mensagem) => $this->response->setStatusCode($status)->setContentType('text/plain; charset=UTF-8')
+            ->setBody(html_entity_decode(strip_tags(str_replace('<br>', ' ', $mensagem)), ENT_QUOTES, 'UTF-8'));
+        if (!has_permission('102.27')) {
+            return $texto(403, aviso_permissao('102.27'));
+        }
+        $pedido = $this->request->getJSON(true) ?: [];
+        $codigos = array_values(array_filter((array) ($pedido['codigos'] ?? []), fn($c) => is_scalar($c) && ctype_digit((string) $c)));
+        $resposta = $this->curl->request('POST', 'contas_receber/exportar_rgbsys', ['http_errors' => false, 'timeout' => 120, 'json' => ['codigos' => $codigos]]);
+        if ($resposta->getStatusCode() !== 200 || stripos($resposta->getHeaderLine('Content-Type'), 'text/plain') === false) {
+            $r = json_decode((string) $resposta->getBody());
+            $status = $resposta->getStatusCode();
+            return $texto($status >= 400 ? $status : 502, $r->message ?? 'Não foi possível gerar o arquivo do RGBsys agora. Tente novamente.');
+        }
+        $nome = preg_match('/filename="(DP\d{6}\.txt)"/', $resposta->getHeaderLine('Content-Disposition'), $m) ? $m[1] : 'DP' . date('dmy') . '.txt';
+        return $this->response->setContentType('text/plain; charset=windows-1252')
+            ->setHeader('Content-Disposition', 'attachment; filename="' . $nome . '"')
+            ->setHeader('X-Quantidade-Titulos', $resposta->getHeaderLine('X-Quantidade-Titulos'))
+            ->setBody((string) $resposta->getBody());
     }
 
     private function filtros(): array

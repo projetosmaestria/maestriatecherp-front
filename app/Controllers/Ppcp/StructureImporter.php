@@ -4,35 +4,27 @@ namespace App\Controllers\Ppcp;
 
 use App\Controllers\BaseController;
 
-
+/**
+ * PPCP > Importador de estruturas (424.02): produtos, estrutura e roteiro a partir da planilha da engenharia, para um
+ * produto do pedido de venda. A API confere e grava (POST /prod_engenharia/importar/analisar e /importar), exigindo
+ * também 009.02 para criar produtos e 009.03 para mudar os que já existem.
+ */
 class StructureImporter extends BaseController
 {
-    protected $scripts_m = [];
-
-
     public function index()
     {
         if ($negado = sem_permissao('424.02', 'ppcp/home')) {
             return $negado;
         }
-        helper(['url', 'Form', 'Curl', 'Params']);
+        helper('url');
 
-        $data = [
-            'pagetitle' => 'Importador de Estruturas',
+        return view('ppcp/structure_importer', [
+            'pagetitle' => 'Importador de estruturas',
             'controller' => '\App\Controllers\Ppcp\StructureImporter',
             'method' => 'index',
-            'situacoes' => get_situacoes_pedido(),
-            'tipos' => get_tipos_pedido(),
-            'scripts' => [
-                base_url('plugins/moment/moment.min.js'),
-                base_url('plugins/select2/js/select2.full.min.js')
-            ],
-            'scripts_m' => [
-                base_url('dist/js/ppcp/structure_importer.js')
-            ]
-        ];
-
-        // Carrega a view correspondente
-        return view('ppcp/structure_importer', $data);
+            'situacoes' => ['EA' => 'Em andamento'] + OpGenerator::SITUACOES,
+            'scripts' => [...OpGenerator::scriptsGrid(), 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'],
+            'scripts_m' => ['/dist/js/ppcp/structure_importer/index.js'],
+        ]);
     }
 }

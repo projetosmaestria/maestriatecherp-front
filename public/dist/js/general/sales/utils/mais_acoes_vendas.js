@@ -12,10 +12,15 @@ import { abrirLinkOnline, podeTerLink, enviarEmailVenda } from "./link_online_ve
 import { abrirAssinatura, assinaturaAtiva, assinaturaLigada } from "../../../helpers/assinatura_eletronica.js";
 import { abrirCotacaoVolumes } from "./cotacao_volumes.js";
 import { datafreteAtiva } from "../../../helpers/datafrete.js";
+import { abrirGerarLink, linkDePagamentoAtivo } from "../../../financial/payment_links/gerar.js";
 
 // "Cotação de frete (volumes)" só aparece com a Datafrete ligada em alguma empresa (campos de integração só com ela ativa)
 let datafreteLigada = false;
 datafreteAtiva().then((s) => { datafreteLigada = !!(s && s.ativa); });
+
+// "Link de pagamento" só com o XKEY Pagamentos ligado e o tipo de recebimento do crédito de orçamento configurado em alguma empresa
+let linkLigado = false;
+linkDePagamentoAtivo().then((s) => { linkLigado = s.vendas.length > 0; });
 
 /*
  * Menu "Mais ações" de Vendas > Orçamentos, Ordens de serviço e Pedidos (linha da grid e rodapé da prévia).
@@ -125,6 +130,8 @@ function grupos(r, tela) {
             ["email","fa-envelope", "Enviar por e-mail"],
             // Orçamento online para o cliente (orcamento/<código>, sem login): orçamento e pedido, não OS/contrato
             ...(tela !== "os" && podeTerLink(r) ? [["link-online", "fa-link", tela === "pedidos" ? "Link do pedido (ver online)" : "Link do orçamento (ver online)"]] : []),
+            // Link de pagamento (ORC.pas, XKEY Pagamentos / PIX Sicredi): orçamento e pedido
+            ...(linkLigado && tela !== "os" && podeTerLink(r) ? [["link-pagamento", "fa-hand-holding-usd", "Link de pagamento"]] : []),
             ["whatsapp", "fab fa-whatsapp", "Enviar por WhatsApp"],
             // Assinatura eletrônica (ORCAMENTOS.pas popAssinaturaEletronica): orçamento e pedido, só com a XKEY Assinatura
             // ou a D4Sign ligada em alguma empresa liberada (017.86; a API confere a empresa do registro)
@@ -509,6 +516,7 @@ export function ligarAcoesVenda({ tela, regras, registro, aoConcluir }) {
             case "relatorio-ambiente": relatorioAmbiente(codigo); break;
             case "email": email(codigo, r); break;
             case "link-online": abrirLinkOnline(codigo, tela, aoConcluir); break;
+            case "link-pagamento": abrirGerarLink({ origem: "ORCAMENTO", codigo, subtitulo: `${nomeDo(tela, r) === "pedido" ? "Pedido" : "Orçamento"} ${escapar(codigo)}`, aoAlterar: aoConcluir }); break;
             case "whatsapp": whatsapp(codigo, tela); break;
             case "etiquetas": abrirGeracaoEtiquetas({ origem: "PEDIDO", ids: [codigo] }); break;
             case "etiquetas-despacho": abrirGeracaoEtiquetas({ origem: "PEDIDO", ids: [codigo], titulo: "Etiquetas de despacho", chaveSistema: "DESPACHO_ITEM_100X50" }); break;

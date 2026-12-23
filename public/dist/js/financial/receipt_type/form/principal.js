@@ -4,6 +4,8 @@ import { escapar } from "../utils/listagem.js";
 import { abrirBuscaCampo, codigoNome } from "./buscas.js";
 import { iniciarCampoProjuris, preencherProjuris, valorProjuris } from "../../../helpers/projuris_campo.js";
 import { iniciarCobrancaRegistrada, cobrancaPendente } from "./cobranca_registrada.js";
+import { iniciarLink, preencherLink, valorLink, pendentesLink } from "./link_pagamento.js";
+import { iniciarBbpay, preencherBbpay, valorBbpay, pendentesBbpay } from "./bbpay.js";
 
 let alterado = false;
 
@@ -65,6 +67,12 @@ function coletar() {
     if (projuris !== undefined) dados.projuris_id = projuris;
     // Sem a Nextop o campo fica oculto e não vai (a API mantém o que está gravado)
     if (!$("#card_nextop").prop("hidden")) dados.especie_nextop = $("#especie_nextop").val() || "99";
+    // Link de pagamento (XKEY Pagamentos): idem
+    const link = valorLink();
+    if (link) dados.link_pagamento = link;
+    // BB Pay: idem
+    const bbpay = valorBbpay();
+    if (bbpay) dados.bbpay = bbpay;
     return dados;
 }
 
@@ -84,6 +92,7 @@ function validar() {
     exigir(!Number.isNaN(d.tarifa_bancaria) && d.tarifa_bancaria >= 0, "#tarifa_bancaria", "Tarifa bancária (R$)");
     exigir(/^\d{0,3}$/.test(d.dias_multa), "#dias_multa", "Dias para multa (número inteiro)");
     exigir(/^\d{0,4}$/.test(d.dias_para_compensacao), "#dias_para_compensacao", "Dias para compensação (número inteiro)");
+    pendentes.push(...pendentesLink(), ...pendentesBbpay());
     if (!pendentes.length) return true;
 
     pendentes.forEach((p) => $(p.campo).addClass("is-invalid"));
@@ -151,6 +160,8 @@ function preencher(r) {
     $("#ativo").prop("checked", r.ativo !== "N");
     preencherProjuris(r.projuris_id);
     $("#especie_nextop").val(String(Number(r.especie_nextop) || 99));
+    preencherLink(r.link_pagamento);
+    preencherBbpay(r.bbpay);
     atualizarEspecies();
 }
 
@@ -182,6 +193,8 @@ export function iniciarFormulario(modo) {
         }
         iniciarCampoProjuris({ lista: "tipos_pagamento", modo });
         iniciarNextop();
+        iniciarLink();
+        iniciarBbpay();
         iniciarCobrancaRegistrada($("#id").val());
         if (modo === "view") return;
 

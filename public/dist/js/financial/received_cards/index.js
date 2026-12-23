@@ -1,10 +1,12 @@
-import { criarListagem, registros } from "./utils/listagem.js";
+import { criarListagem, registros, codigoDaLinha } from "./utils/listagem.js";
 import { ligarAcoes } from "./utils/acoes.js";
+import { criarPrevia } from "./utils/detalhe.js";
 import { criarSelecao } from "./utils/selecao.js";
 import { abrirConciliacao } from "./utils/conciliacao.js";
 import { abrirNovo } from "./utils/novo.js";
 import { api_get } from "../../helpers/api/get.js";
 import { moeda, escapar } from "../../helpers/acoes_registro.js";
+import { ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
 import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
@@ -15,7 +17,8 @@ import { abrirExportacao } from "../../helpers/exportacao.js";
  *     período por lançamento/crédito/conciliação e valor), o filtro avançado, as colunas, os totais e a exportação;
  *   - Conciliar (158): a mesma grid só com os lançamentos em aberto, a seleção entre as páginas, os totais dos
  *     selecionados e a janela de conciliação.
- * Nas duas: Novo lançamento à mão e o menu de cada lançamento (detalhes, estorno, NSU, autorização, cartão, excluir).
+ * Nas duas: Novo lançamento à mão, a prévia (clique na linha: dados, títulos de origem e histórico) e o menu de cada
+ * lançamento (estorno, NSU, autorização, cartão, excluir).
  */
 
 const MODO = $(".tela").data("modo") === "conciliar" ? "conciliar" : "movimento";
@@ -168,10 +171,26 @@ $(async function () {
     montarGrid();
     $("#btnColunasGrid").on("click", () => abrirSeletorColunas({ tela: "cartoes_recebidos", estado: colunasGrid, aoAplicar: montarGrid }));
 
-    const aposAcao = () => tabela.ajax.reload(null, false);
-    ligarAcoes({ opcoes: () => opcoes, aoConcluir: aposAcao });
+    // Prévia: na conciliação, a caixa de seleção continua marcando e o resto da linha abre a prévia
+    const previa = criarPrevia(MODO);
+    const { mostrar } = ligarPreviaGrid({
+        painel: previa, container: "#grid-lista", grid: "#datatable-cartoes-lista", tabela: () => tabela,
+        chaveLinha: codigoDaLinha, abrir: () => {}, // o lançamento não tem tela de cadastro: a prévia já mostra tudo
+    });
+    // Lançamento pedido no endereço (Log de usuário e XKEY Conciliação)
+    const pedido = new URLSearchParams(location.search).get("lancamento");
+    if (/^\d+$/.test(pedido || "")) mostrar(pedido);
+    const aposAcao = ({ excluido = "" } = {}) => {
+        tabela.ajax.reload(null, false);
+        if (!previa.aberto()) return;
+        if (String(excluido) === previa.atual()) previa.fechar();
+        else previa.abrir(previa.atual());
+    };
+    ligarAcoes({ opcoes: () => opcoes, verDetalhes: mostrar, aoConcluir: aposAcao });
 
     if (selecao) {
+        // Marcar a caixa não pode chegar ao "+" do responsivo, que fica na mesma célula e abriria as colunas escondidas
+        document.getElementById("grid-lista").addEventListener("click", (e) => { if (e.target.matches(".marcar-cartao")) e.stopPropagation(); }, true);
         $("#grid-lista").on("change", ".marcar-cartao", function () {
             const r = registros.get(String($(this).data("codigo")));
             if (r) selecao.definir(r, this.checked);
@@ -205,7 +224,7 @@ $(async function () {
 
     $("#btnNovo").on("click", (e) => {
         if ($(e.currentTarget).is("[data-sem-permissao]")) return;
-        abrirNovo({ opcoes, aoConcluir: aposAcao });
+        abrirNovo({ opcoes, aoConcluir: () => aposAcao() });
     });
 
     // Filtros

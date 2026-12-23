@@ -411,6 +411,8 @@ $presencaSel = fn($codigo) => ($presencaAtual !== null && (int) $presencaAtual =
                                 </div>
                                 <?php endif ?>
 
+                                <?= view('sales/includes/endereco_entrega', ['registro' => $registro ?? null, 'tipoVenda' => $tipoVenda ?? '1', 'edicao' => $edicao ?? 'completo', 'ver' => false]) ?>
+
                                 <!-- Dados complementares -->
                                 <div class="parametro_campo" id="campo_complemento">
                                     <div class="form-group has-error">
@@ -469,6 +471,7 @@ $presencaSel = fn($codigo) => ($presencaAtual !== null && (int) $presencaAtual =
                                             <li class="list-group-item p-3 mb-2 shadow-sm rounded border produto_tr" id="<?= $codProduto ?>" data-marca="<?= htmlspecialchars((string)$marcaProduto) ?>" data-estoque="<?= htmlspecialchars((string)$estoqueProduto) ?>" style="background: #fff;">
                                                 <input type="hidden" class="produtos_id" value="<?= $codProduto ?>">
                                                 <input type="hidden" class="produtos_seq" value="<?= $produto->sequencia ?>">
+                                                <input type="hidden" class="produtos_item_unid" value="<?= (int) ($produto->item_unid ?? 0) ?: '' ?>" data-gravada="1">
 
                                                 <!-- Topo: Foto, Info Principal e Ações -->
                                                 <div class="d-flex align-items-start justify-content-between">
@@ -517,7 +520,7 @@ $presencaSel = fn($codigo) => ($presencaAtual !== null && (int) $presencaAtual =
                                                 <!-- Grade de Valores Financeiros -->
                                                 <div class="row text-center no-gutters pt-1">
                                                     <div class="col-3 border-right pr-1">
-                                                        <span class="text-muted d-block small" style="font-size: 0.75rem;">Qtd</span>
+                                                        <span class="text-muted d-block small" style="font-size: 0.75rem;">Qtd <span class="produtos_unidade"><?= esc($produto->unidade ?? '') ?></span></span>
                                                         <span class="font-weight-bold text-dark produtos_qtd" style="font-size: 0.85rem;"><?= number_format($qtde, isset($venda->filial) ? $venda->filial->decimal_prod_qtde_vendas : 2, ",", ".") ?></span>
                                                     </div>
                                                     <div class="col-3 border-right px-1">
@@ -1509,7 +1512,7 @@ $presencaSel = fn($codigo) => ($presencaAtual !== null && (int) $presencaAtual =
 </div>
 
 <!-- Produto -->
-<div class="modal fade" id="modal-produto" tabindex="0" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true" data-aviso-unitario="<?= esc(aviso_permissao('017.61'), 'attr') ?>" data-aviso-tabela="<?= esc(aviso_permissao('017.36'), 'attr') ?>">
+<div class="modal fade" id="modal-produto" tabindex="0" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true" data-aviso-unitario="<?= esc(aviso_permissao('017.61'), 'attr') ?>" data-aviso-tabela="<?= esc(aviso_permissao('017.36'), 'attr') ?>" data-aviso-unidade="<?= esc(aviso_permissao('017.65'), 'attr') ?>">
     <div class="modal-dialog modal-xl" role="document">
 
         <div class="modal-content">
@@ -1578,6 +1581,13 @@ $presencaSel = fn($codigo) => ($presencaAtual !== null && (int) $presencaAtual =
                         <div class="form-group">
                             <label for="m_quantidade">Quantidade</label>
                             <input type="text" class="form-control modalProdutoInput" id="m_quantidade" name="m_quantidade" placeholder="Quantidade" min="1">
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <label for="m_unidade">Unidade</label>
+                            <select class="form-control" id="m_unidade" disabled></select>
+                            <small class="ajuda d-block" id="m_unidade_ajuda"></small>
                         </div>
                     </div>
                 </div>
