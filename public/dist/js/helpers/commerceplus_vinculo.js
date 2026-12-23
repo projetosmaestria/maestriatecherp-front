@@ -181,7 +181,9 @@ export async function abrirVinculoCommerceplus(tipo, codigo, descricao = "") {
     $m.on("click", ".cp-salvar", async function () { if (!$(this).is("[data-sem-permissao]") && await salvar()) $m.modal("hide"); });
     $m.on("click", ".cp-enviar", async function () {
         if ($(this).is("[data-sem-permissao]")) return;
-        if (alterado) {
+        // Código digitado e ainda não confirmado também é alteração: sem isto o envio sairia sem ele
+        const digitado = $m.find(".cp-codigo-novo").get().some((c) => c.value.trim());
+        if (alterado || digitado) {
             const c = await Swal.fire({ icon: "question", title: "Salvar antes de enviar?", text: "Há alterações não salvas no vínculo. Elas precisam ser gravadas antes de enviar.", showCancelButton: true, confirmButtonText: "Salvar e enviar", cancelButtonText: "Voltar" });
             if (!c.isConfirmed || !await salvar()) return;
         }
