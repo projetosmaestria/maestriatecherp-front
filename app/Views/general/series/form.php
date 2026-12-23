@@ -137,6 +137,11 @@ $marca = fn(string $id, string $rotulo, string $ajuda = '') => '
                             <?= $numero('ult_nf', 'Último número', 0, 999999999, 'Último número usado. Só é gravado se você o alterar, e não volta abaixo de uma nota já emitida.', '0') ?>
                         </div>
                     </div>
+                    <?php if ($leitura): ?>
+                        <button type="button" class="btn btn-outline-secondary mb-3" <?= bloqueio_permissao('037.07') ?> data-acao-serie="inutilizar" data-codigo="<?= esc($id) ?>">
+                            <i class="fas fa-ban mr-1"></i> Inutilizar numeração
+                        </button>
+                    <?php endif ?>
                 </div>
             </div>
 
