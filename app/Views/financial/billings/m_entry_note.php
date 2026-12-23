@@ -81,7 +81,7 @@
                                 <div class="form-group has-error">
                                     <label for="filial">Empresa <span class="text-danger font-weight-bold">*</span></label>
                                     <!-- Input hidden sem limitar o espaço -->
-                                    <input type="text" id="filial_id" class="form-control d-none" name="filial_id" value="<?= (isset($venda->filial)) ? $venda->filial->codigo : '' ?>" required>
+                                    <input type="text" id="filial_id" class="form-control d-none" name="filial_id" value="<?= (isset($venda->filial)) ? $venda->filial->codigo : esc($empresa_inicial) ?>" required>
                                     <div id="filial_spin" class="input-group-append d-none" style="display:none">
                                         <div class="spinner-border spinner-border-sm mt-2 ml-2" role="status"></div>
                                     </div>

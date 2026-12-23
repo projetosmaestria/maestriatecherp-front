@@ -155,7 +155,7 @@ $campoBusca = function (string $nome, string $rotulo, $codigo = '', $texto = '',
                         <div class="card-body pb-1">
                             <div class="row">
                                 <div class="col-12 col-md-6 col-xl-4">
-                                    <?php $campoBusca('filial', 'Empresa', '', '', ['obrigatorio' => true, 'abre_busca' => true, 'aviso_id' => 'empresa_p']) ?>
+                                    <?php $campoBusca('filial', 'Empresa', $empresa_inicial, '', ['obrigatorio' => true, 'abre_busca' => true, 'aviso_id' => 'empresa_p']) ?>
                                 </div>
                                 <div class="col-12 col-md-6 col-xl-5" id="campo_transacao">
                                     <div class="form-group">

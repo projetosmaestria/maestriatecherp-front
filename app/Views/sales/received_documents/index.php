@@ -33,7 +33,7 @@
     </div>
 </div>
 
-<div class="content tela" <?= bloqueio_permissao('1043.03', 'data-aviso-manifestar') ?> <?= bloqueio_permissao('1043.02', 'data-aviso-buscar') ?> <?= bloqueio_permissao('1043.05', 'data-aviso-relatorios') ?>>
+<div class="content tela" <?= bloqueio_permissao('1043.03', 'data-aviso-manifestar') ?> <?= bloqueio_permissao('1043.02', 'data-aviso-buscar') ?> <?= bloqueio_permissao('1043.05', 'data-aviso-relatorios') ?> <?= bloqueio_permissao($permissao_lancar, 'data-aviso-lancar') ?>>
     <div class="container-fluid">
         <div id="aviso_empresas" class="alert alert-light border d-none" role="status"></div>
         <div class="card tn-card-filtros">
@@ -107,7 +107,10 @@
                         </button>
                         <div class="dropdown-menu" id="menu_manifestar_lote"></div>
                     </div>
-                    <small class="text-muted">Marque os documentos na primeira coluna para manifestar vários de uma vez (uma empresa por vez).</small>
+                    <button <?= bloqueio_permissao($permissao_lancar) ?> type="button" class="btn btn-outline-primary" id="btnLancarCte" disabled title="Lançar o frete dos CT-e selecionados">
+                        <i class="fas fa-file-import mr-1"></i> <span>Lançar CT-e</span>
+                    </button>
+                    <small class="text-muted">Marque os documentos na primeira coluna para manifestar vários ou lançar vários CT-e de uma vez (uma empresa por vez).</small>
                 </div>
                 <div id="grid-lista"></div>
             </div>

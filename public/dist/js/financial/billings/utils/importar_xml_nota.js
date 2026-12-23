@@ -24,6 +24,7 @@ const LIMITE_ARQUIVO = 10 * 1024 * 1024;
 let opcoes = {};      // funções da tela (iniciarImportarXml)
 let conferindo = null; // { xml, filial, transacao, itens, pedidos, confirmado, r } enquanto a janela está aberta
 let nota = null;      // XML que está na nota: { xml, filial, transacao, fornecedor, dados, confirmado, parcelas, forma }
+let recebido = null;  // NF-e aberta por Documentos fiscais recebidos (?documento=), até entrar na nota
 let ultima = 0;       // só vale a resposta da última conferência
 
 export const temXml = () => !!nota;
@@ -48,9 +49,15 @@ async function lerArquivo(arquivo) {
 async function escolherArquivo(arquivo) {
     if (!arquivo) return;
     if (arquivo.size > LIMITE_ARQUIVO) { toastr.error("O arquivo passa de 10 MB: escolha o XML de uma nota só"); return; }
-    const xml = await lerArquivo(arquivo);
+    await conferirXml(await lerArquivo(arquivo));
+}
+
+/** Confere o XML com a empresa e a transação da tela e abre a janela. */
+async function conferirXml(xml) {
     conferindo = { xml, filial: $("#filial_id").val(), transacao: $("#transacao").val(), itens: {}, pedidos: null, confirmado: false, r: null };
+    const c = conferindo;
     if (await conferir()) abrirJanela();
+    else if (conferindo === c) conferindo = null;
 }
 
 /** Manda o XML e as escolhas para a API. false = erro já mostrado. */
@@ -331,6 +338,7 @@ async function preencher() {
         parcelas: r.parcelas.length && r.parcelas.every((p) => p.vencimento) && soma === centavos(r.nota.total) ? r.parcelas : [], forma: "",
     };
     conferindo = null;
+    soltarRecebido();
     $("#modal-importar-xml").modal("hide");
 
     await opcoes.definirFornecedor(r.fornecedor.codigo);
@@ -503,6 +511,25 @@ function aplicarParcelas() {
     $tb.empty().append(novas);
 }
 
+/** NF-e de Documentos fiscais recebidos: busca o XML gravado e confere assim que a transação é escolhida. */
+async function abrirRecebido(id) {
+    const r = await api_requisicao("GET", `/dfe/documentos/${id}/entrada`);
+    if (!r.ok) { avisarErroApi(r, "Não foi possível abrir a NF-e recebida"); return; }
+    recebido = r.dados;
+    $(".content > .container-fluid").first().prepend(`<div class="alert alert-light border d-flex flex-wrap align-items-center" id="aviso_recebido" role="status" style="gap:.5rem">
+        <span class="mr-auto"><i class="fas fa-file-import mr-1" aria-hidden="true"></i>Lançando a <b>NF-e nº ${escapar(recebido.numero)}</b> de ${escapar(recebido.emitente)} (${reais(recebido.valor)}). Escolha a transação para conferir o XML.</span>
+        <button type="button" class="btn btn-sm btn-link p-0" id="btn-soltar-recebido">Não usar este XML</button></div>`);
+    $("#btn-soltar-recebido").on("click", soltarRecebido);
+    const conferirSePuder = () => { if (recebido && !conferindo && $("#filial_id").val() && $("#transacao").val()) conferirXml(recebido.xml); };
+    $(document).on("change.recebido", "#transacao", () => setTimeout(conferirSePuder));
+    conferirSePuder();
+}
+function soltarRecebido() {
+    recebido = null;
+    $(document).off("change.recebido");
+    $("#aviso_recebido").remove();
+}
+
 /**
  * Liga o botão "Importar XML".
  * @param {object} o funções da tela: definirFornecedor(codigo), escolherSerie(), definirOutras(valor), aoMudar(),
@@ -513,6 +540,7 @@ export function iniciarImportarXml(o) {
     const $arquivo = $('<input type="file" accept=".xml,text/xml,application/xml" class="d-none" id="arquivo_xml_nota" aria-label="Arquivo XML da NF-e">').appendTo("body");
     $("#btn-importar-xml").off("click").on("click", () => {
         if (!$("#filial_id").val() || !$("#transacao").val()) { toastr.error("Escolha a empresa e a transação antes de importar o XML"); return; }
+        if (recebido) { conferirXml(recebido.xml); return; }
         $arquivo.val("").trigger("click");
     });
     $arquivo.on("change", function () { escolherArquivo(this.files[0]); });
@@ -521,4 +549,6 @@ export function iniciarImportarXml(o) {
     $(document).on("change.xml_nota", "#serie", () => { if (nota) documento(); });
     const parcelas = document.getElementById("tb_parcelas");
     if (parcelas) new MutationObserver(aplicarParcelas).observe(parcelas, { childList: true });
+    const documento_recebido = new URLSearchParams(location.search).get("documento");
+    if (/^\d+$/.test(documento_recebido || "")) abrirRecebido(documento_recebido);
 }
