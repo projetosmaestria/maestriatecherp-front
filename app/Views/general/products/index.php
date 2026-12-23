@@ -42,7 +42,7 @@ $avisosAcoes = [
 // Atalhos e consultas a partir do estoque (decisões de 28/11/2026): permissão da tela de destino ou da consulta
 $avisosAcoes += [
     'comprado' => '028.01', 'montando' => '063.01', 'ncm' => '363.01', 'estatisticas' => '394.01',
-    'unidades' => '009.26', 'precos_cliente' => '009.22',
+    'unidades' => '009.26', 'precos_cliente' => '009.22', 'inventariado' => '009.14',
 ];
 $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bloqueio_permissao($codigos, 'data-aviso-' . $acao), array_keys($avisosAcoes), $avisosAcoes)));
 // Pedidos de venda (019.03 ou 019.04) e contratos (017.01 ou 019.01): basta uma das consultas, como as telas de vendas

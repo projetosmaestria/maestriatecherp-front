@@ -11,6 +11,7 @@ import { laudoTecnico, itensVenda } from "./laudo_vendas.js";
 import { abrirLinkOnline, podeTerLink, enviarEmailVenda } from "./link_online_venda.js";
 import { abrirAssinatura, assinaturaAtiva, assinaturaLigada } from "../../../helpers/assinatura_eletronica.js";
 import { abrirCotacaoVolumes } from "./cotacao_volumes.js";
+import { informarEntrega, reabrirPedido, lotesSeries, gerarLoteMontagem } from "./entrega_venda.js";
 import { datafreteAtiva } from "../../../helpers/datafrete.js";
 import { abrirGerarLink, linkDePagamentoAtivo } from "../../../financial/payment_links/gerar.js";
 
@@ -99,6 +100,10 @@ function grupos(r, tela) {
     // "Atualizar custos e valores" (017.70): orçamento/OS em aberto
     if (!pedido && r.situacao === "EA" && String(r.tipo) !== "4") acoes.push(["atualizar-valores", "fa-sync-alt", "Atualizar custos e valores"]);
     if (pedido && ["AI", "AP", "FP"].includes(r.situacao)) acoes.push(["baixar", "fa-check-double", "Baixar pedido"]);
+    // Entregue (019.17), Reabrir (019.14) e montagem dos itens do pedido (063.02): entrega_venda.js
+    if (pedido && r.situacao !== "CA") acoes.push(["entrega", "fa-people-carry", "Informar entrega"]);
+    if (pedido && ["FI", "FP", "BM"].includes(r.situacao) && String(r.tipo) !== "4") acoes.push(["reabrir", "fa-lock-open", "Reabrir pedido"]);
+    if (pedido && ["AI", "AP", "FP"].includes(r.situacao)) acoes.push(["montagem", "fa-dolly-flatbed", "Gerar lote de montagem"]);
     // Cotação DataFrete do desktop (433.111): volumes e cotação pela Datafrete ou manual
     if (datafreteLigada) acoes.push(["cotacao-volumes", "fa-truck", "Cotação de frete (volumes)"]);
     return [
@@ -108,6 +113,7 @@ function grupos(r, tela) {
             ...(pedido || tela === "os" ? [["servicos", "fa-tools", String(r.tipo) === "3" && !pedido ? "Serviços da OS" : "Serviços"]] : []),
             // Laudo técnico (LaudoTecnico.pas): nas ordens de serviço e nos pedidos que vieram de OS
             ...(String(r.tipo) === "3" ? [["laudo", "fa-clipboard-check", "Laudo técnico e fotos"]] : []),
+            ["lotes-series", "fa-barcode", "Lotes e séries"],
             ["observacoes", "fa-comment-dots", "Observações e históricos"],
             ["historico-status", "fa-history", "Histórico de status"],
             // Anexos (anexo_pedido do desktop): consultar é livre; incluir/remover pede 017.77 (em aberto) ou 019.38 (pedido)
@@ -505,6 +511,10 @@ export function ligarAcoesVenda({ tela, regras, registro, aoConcluir }) {
             case "aprovacao-cliente": aprovacaoCliente(codigo, true, tela, r, aoConcluir); break;
             case "retirar-aprovacao-cliente": aprovacaoCliente(codigo, false, tela, r, aoConcluir); break;
             case "baixar": baixar(codigo, aoConcluir, r); break;
+            case "entrega": informarEntrega(codigo, aoConcluir); break;
+            case "reabrir": reabrirPedido(codigo, aoConcluir); break;
+            case "lotes-series": lotesSeries(codigo); break;
+            case "montagem": gerarLoteMontagem(codigo); break;
             case "cotacao-volumes": abrirCotacaoVolumes(codigo, { aoGravar: () => aoConcluir() }); break;
             // Modelos de documentos do SAX Web (Parâmetros > Modelos de documentos); o do desktop continua ao lado
             case "imprimir-modelo": imprimirComModelo(codigo); break;
