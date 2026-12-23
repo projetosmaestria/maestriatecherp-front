@@ -1867,6 +1867,15 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Contábil e Escrita > SPED > Gerar SPED Fiscal (histórico das gerações) e os cadastros que o arquivo usa
         $routes->get('sped_fiscal', 'Sped_fiscal::index');
         $routes->get('sped_fiscal/exportar/(:alpha)', 'Sped_fiscal::exportar/$1');
+        // Contábil e Escrita > SPED > Gerar SPED PIS/COFINS: gerações, contas/naturezas/saldo e os lançamentos digitados
+        $routes->get('sped_contributions', 'Sped_contributions::index');
+        $routes->get('sped_contributions/settings', 'Sped_contributions::settings');
+        $routes->get('sped_contributions/exportar/(:alpha)', 'Sped_contributions::exportar/$1');
+        $routes->get('sped_contributions_entries', 'Sped_contributions_entries::index');
+        $routes->get('sped_contributions_entries/create', 'Sped_contributions_entries::create');
+        $routes->get('sped_contributions_entries/edit/(:num)', 'Sped_contributions_entries::edit/$1');
+        $routes->get('sped_contributions_entries/view/(:num)', 'Sped_contributions_entries::view/$1');
+        $routes->get('sped_contributions_entries/exportar/(:alpha)', 'Sped_contributions_entries::exportar/$1');
         // Contábil e Escrita > SPED > CIAP (crédito do ICMS do ativo imobilizado)
         $routes->get('ciap', 'Ciap::index');
         $routes->get('ciap/create', 'Ciap::create');
