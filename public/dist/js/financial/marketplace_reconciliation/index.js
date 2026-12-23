@@ -4,13 +4,14 @@ import { abrirExportacao } from "../../helpers/exportacao.js";
 import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
 import { avisoPermissao } from "../../helpers/permissao.js";
 import { abrirContas } from "./utils/contas.js";
-import { importarArquivo, buscarShopee, baixar, conciliarDevolucao, lancarAvulso, ignorar, voltar, aceitarDiferenca, vincular, abrirLotes, estornarVenda } from "./utils/acoes.js";
-import { escapar, moeda, valor, dataBr, dataHoraBr, SITUACOES, seloSituacao } from "./utils/comum.js";
+import { importarArquivo, buscarNaApi, baixar, conciliarDevolucao, lancarAvulso, ignorar, voltar, aceitarDiferenca, vincular, abrirLotes, estornarVenda } from "./utils/acoes.js";
+import { escapar, moeda, valor, dataBr, dataHoraBr, SITUACOES, seloSituacao, plataforma, temBusca, textoParcelas } from "./utils/comum.js";
 
 /*
- * Financeiro > Conciliação marketplace: Mercado Livre (arquivo do painel do Mercado Pago) e Shopee (repasses buscados
- * na loja conectada, chamado 52493: botão "Buscar na Shopee" no lugar de "Importar arquivo").
- * A API agrupa os movimentos por venda (pedido do Mercado Livre) e calcula a situação de cada uma
+ * Financeiro > Conciliação marketplace: Mercado Livre (arquivo do painel do Mercado Pago), Shopee (repasses buscados na
+ * loja conectada, chamado 52493), Pagar.me (recebíveis pagos, pela API) e Mercado Pago (relatório de liberações, pela API
+ * ou pelo arquivo). O que cada um tem está em PLATAFORMAS (utils/comum.js).
+ * A API agrupa os movimentos por venda (pedido do marketplace) e calcula a situação de cada uma
  * (GET /conciliacao_marketplace/contas/:id/vendas); a grid filtra por situação e busca na própria tela.
  * Ações: importar o arquivo, baixar as conciliáveis (lote), conciliar a devolução (linhas do extrato), lançar avulso, vincular a títulos, aceitar a diferença,
  * ignorar, lotes e estorno (utils/acoes.js); cadastro da conta e dos parâmetros por tipo (utils/contas.js).
@@ -21,14 +22,15 @@ const hojeISO = () => new Date(Date.now() - new Date().getTimezoneOffset() * 600
 const inicioDoMesISO = () => `${hojeISO().slice(0, 8)}01`;
 const base = () => window.base_url || "";
 
-const estado = { contas: [], conexaoShopee: false, dados: null, situacao: "", tabela: null, porChave: new Map() };
-const ehShopee = (c) => !!c && c.plataforma === "SHOPEE";
+const estado = { contas: [], dados: null, situacao: "", tabela: null, porChave: new Map() };
 
-/** Loja da Shopee: busca pela API; conta do Mercado Livre: importa o arquivo. */
+/** Só os botões da conta escolhida: buscar pela API, importar o arquivo ou os dois (Mercado Pago). */
 function ajustarBotoes() {
-    const shopee = ehShopee(ctx.conta());
-    $("#btnBuscarShopee").toggleClass("d-none", !shopee);
-    $("#btnImportar").toggleClass("d-none", shopee);
+    const conta = ctx.conta();
+    const p = plataforma(conta);
+    const busca = temBusca(conta);
+    $("#btnBuscar").toggleClass("d-none", !busca).find("span").text(`Buscar ${p.em || ""}`);
+    $("#btnImportar").toggleClass("d-none", !p.arquivo).toggleClass("btn-primary", !busca).toggleClass("btn-outline-secondary", busca);
 }
 
 const ctx = {
@@ -63,18 +65,17 @@ async function carregarContas() {
     const r = await api_requisicao("GET", "/conciliacao_marketplace/contas");
     const lista = r.ok && r.dados && Array.isArray(r.dados.data) ? r.dados.data : [];
     estado.contas = lista;
-    estado.conexaoShopee = !!(r.ok && r.dados && r.dados.conexao_shopee);
     const atual = $("#filtro_conta").val() || (filtrosSalvos() || {}).conta;
     if (!lista.length) {
         $("#filtro_conta").html('<option value="">Nenhuma conta cadastrada</option>');
         $("#aviso_conta").removeClass("d-none").html(r.ok
-            ? 'Cadastre a conta do Mercado Livre ou conecte a loja da Shopee em <a href="#" id="lnkCadastrarConta">Contas e parâmetros</a> antes de conciliar.'
+            ? 'Cadastre ou conecte a conta (Mercado Livre, Shopee, Pagar.me ou Mercado Pago) em <a href="#" id="lnkCadastrarConta">Contas e parâmetros</a> antes de conciliar.'
             : escapar(r.mensagem || "Não foi possível consultar as contas agora."));
         ajustarBotoes();
         return;
     }
     $("#aviso_conta").addClass("d-none").html("");
-    $("#filtro_conta").html(lista.map((c) => `<option value="${c.id}">${ehShopee(c) ? "Shopee · " : ""}${escapar(c.apelido || c.nome_externo || c.usuario_externo_id)} · ${escapar(c.usuario_externo_id)} · empresa ${c.empresa_id}</option>`).join(""));
+    $("#filtro_conta").html(lista.map((c) => `<option value="${c.id}">${c.plataforma === "MERCADO_LIVRE" ? "" : `${plataforma(c).nome} · `}${escapar(c.apelido || c.nome_externo || c.usuario_externo_id)} · ${escapar(c.usuario_externo_id)} · empresa ${c.empresa_id}</option>`).join(""));
     if (atual && lista.some((c) => String(c.id) === String(atual))) $("#filtro_conta").val(atual);
     ajustarBotoes();
 }
@@ -121,7 +122,19 @@ function desenharResumo() {
         $("#resumo_filtros").html("");
         return;
     }
-    if (!arquivos.length) {
+    const conta = ctx.conta();
+    if (!arquivos.length && temBusca(conta)) {
+        const movs = d.vendas.flatMap((v) => v.movimentos || []);
+        const creditos = movs.reduce((s, m) => s + Number(m.credito || 0), 0);
+        const debitos = movs.reduce((s, m) => s + Number(m.debito || 0), 0);
+        $("#conferencia").html([
+            kpi("Créditos", moeda(creditos), "", "Soma dos créditos trazidos no período"),
+            kpi("Débitos", moeda(debitos), "", "Soma dos débitos trazidos no período"),
+            kpi("Líquido", moeda(creditos - debitos), "", `Compare com o painel ${plataforma(conta).do} no mesmo período`),
+            kpi("Última busca", conta.ultima_sincronizacao ? dataBr(conta.ultima_sincronizacao) : "Ainda não buscada", "", dataHoraBr(conta.ultima_sincronizacao)),
+        ].join(""));
+        $("#avisos_arquivos").toggleClass("d-none", !conta.ultimo_erro).html(conta.ultimo_erro ? `<strong><i class="fas fa-exclamation-triangle mr-1"></i>Última busca:</strong> ${escapar(conta.ultimo_erro)}` : "");
+    } else if (!arquivos.length) {
         $("#conferencia").html(`<div class="mkt-kpi" style="grid-column: 1 / -1"><small>Conferência do arquivo</small><strong class="text-muted" style="font-size:.9rem;white-space:normal">Nenhum relatório importado com liberações neste período. Use "Importar arquivo".</strong></div>`);
         $("#avisos_arquivos").addClass("d-none").html("");
     } else {
@@ -188,7 +201,8 @@ function filtrarGrid() {
 function colunaVenda(v) {
     if (v.numero) {
         const cliente = v.pedido && v.pedido.cliente_nome ? ` · ${escapar(v.pedido.cliente_nome)}` : "";
-        return `<div class="grid-titulo grid-numero">${escapar(v.numero)}</div><div class="grid-subtitulo">${dataBr(v.data)}${cliente}</div>`;
+        const parcela = v.parcelas ? ` · ${textoParcelas(v.parcelas)}` : "";
+        return `<div class="grid-titulo grid-numero">${escapar(v.numero)}</div><div class="grid-subtitulo">${dataBr(v.data)}${parcela}${cliente}</div>`;
     }
     return `<div class="grid-titulo">${escapar(v.tipo_texto)}</div><div class="grid-subtitulo">${dataBr(v.data)}${v.referencia ? ` · ${escapar(v.referencia)}` : ""}</div>`;
 }
@@ -277,17 +291,19 @@ const botaoAcao = (acao, rotulo, icone, permissao, classe = "btn-outline-seconda
 };
 
 function desenharPrevia(v) {
+    const conta = ctx.conta();
+    const pagarme = !!conta && conta.plataforma === "PAGAR.ME";
     const sec = (titulo, corpo) => `<div class="pd-secao"><h3>${titulo}</h3>${corpo}</div>`;
     const linha = (rotulo, texto) => `<div class="pd-linha"><span>${rotulo}</span><span>${texto}</span></div>`;
     const indicadores = `<div class="pd-indicadores">
-        <div class="pd-indicador"><small>${v.desconto_como_despesa ? "Título (preço cheio)" : "Título (bruto + desconto)"}</small><strong>${moeda(v.valor_titulo)}</strong></div>
-        <div class="pd-indicador ${v.liquido < 0 ? "alerta" : ""}"><small>Líquido no Mercado Pago</small><strong>${moeda(v.liquido)}</strong></div></div>`;
+        <div class="pd-indicador"><small>${v.desconto_como_despesa ? "Título (preço cheio)" : pagarme ? "Título (bruto)" : "Título (bruto + desconto)"}</small><strong>${moeda(v.valor_titulo)}</strong></div>
+        <div class="pd-indicador ${v.liquido < 0 ? "alerta" : ""}"><small>Líquido ${plataforma(conta).no}</small><strong>${moeda(v.liquido)}</strong></div></div>`;
     const despesas = v.numero ? sec("Valores da venda", [
         linha("Valor bruto", moeda(v.valor_bruto)),
         v.desconto && !v.despesas.cupom ? linha("Desconto oferecido", moeda(v.desconto)) : "",
-        linha("Tarifa de venda", v.despesas.comissao ? `−${moeda(v.despesas.comissao)}` : "—"),
-        linha("Custo de envio", v.despesas.frete ? `−${moeda(v.despesas.frete)}` : "—"),
-        v.despesas.parcelamento ? linha("Parcelamento sem juros", `−${moeda(v.despesas.parcelamento)}`) : "",
+        linha(pagarme ? "Tarifa do Pagar.me" : "Tarifa de venda", v.despesas.comissao ? `−${moeda(v.despesas.comissao)}` : "—"),
+        pagarme ? "" : linha("Custo de envio", v.despesas.frete ? `−${moeda(v.despesas.frete)}` : "—"),
+        v.despesas.parcelamento ? linha(pagarme ? "Taxa de antecipação" : "Parcelamento sem juros", `−${moeda(v.despesas.parcelamento)}`) : "",
         v.despesas.impostos ? linha("Impostos", `−${moeda(v.despesas.impostos)}`) : "",
         v.despesas.cupom ? linha("Custo de oferecer desconto", `−${moeda(v.despesas.cupom)}`) : "",
     ].join("")) : "";
@@ -301,8 +317,8 @@ function desenharPrevia(v) {
         const extra = b ? ` · baixa ${moeda(b.valor + (b.acrescimo || 0))}${b.desconto ? ` (desconto ${moeda(b.desconto)})` : ""}${b.acrescimo ? ` (acréscimo ${moeda(b.acrescimo)})` : ""}` : "";
         return `<div class="pd-linha pd-linha-item"><span>${escapar(t.documento || t.id)} · parcela ${t.parcela || 1} · vence ${dataBr(t.vencimento)}${extra}</span><span>${t.baixado ? '<span class="badge badge-secondary">baixado</span>' : moeda(t.saldo)}</span></div>`;
     }).join("")) : "";
-    const movs = sec(`Linhas do relatório (${v.movimentos.length})`, `<div class="table-responsive"><table class="mkt-movimentos"><tbody>${v.movimentos.map((m) => `
-        <tr><td>${dataHoraBr(m.data)}<br><small class="text-muted">${escapar(m.descricao || m.tipo_texto)}${m.situacao === "C" ? ` · lote ${m.lote}` : m.situacao === "I" ? " · ignorado" : ""}</small></td>
+    const movs = sec(`${arquivoOuApi(conta)} (${v.movimentos.length})`, `<div class="table-responsive"><table class="mkt-movimentos"><tbody>${v.movimentos.map((m) => `
+        <tr><td>${pagarme ? dataBr(m.data) : dataHoraBr(m.data)}<br><small class="text-muted">${escapar(m.descricao || m.tipo_texto)}${m.situacao === "C" ? ` · lote ${m.lote}` : m.situacao === "I" ? " · ignorado" : ""}</small></td>
         <td class="num">${valor(m.valor_bruto)}${m.desconto ? `<br><small>desc. ${valor(m.desconto)}</small>` : ""}</td>
         <td class="num ${m.credito - m.debito < 0 ? "mkt-negativo" : ""}">${valor(m.credito - m.debito)}</td></tr>`).join("")}</tbody></table></div>`);
     const pend = (v.pendencias || []).length ? `<div class="alert alert-warning small py-2 mb-0 mt-2">Falta nos parâmetros: ${v.pendencias.map(escapar).join("; ")}.</div>` : "";
@@ -323,11 +339,13 @@ function desenharPrevia(v) {
     if (v.acoes.includes("estornar")) v.lotes.forEach((l) => botoes.push(botaoAcao(`estornar:${l}`, `Estornar (lote ${l})`, "fa-history", "estornar", "btn-outline-danger")));
     return {
         titulo: v.numero ? `Pedido ${escapar(v.numero)}` : escapar(v.tipo_texto),
-        subtitulo: `${dataBr(v.data)}${v.referencia && !v.numero ? ` · ${escapar(v.referencia)}` : ""}`,
+        subtitulo: `${dataBr(v.data)}${v.parcelas ? ` · ${textoParcelas(v.parcelas)}` : ""}${v.referencia && !v.numero ? ` · ${escapar(v.referencia)}` : ""}`,
         corpo,
         rodape: `<div class="d-flex flex-wrap" style="gap:.4rem">${botoes.join("")}</div>`,
     };
 }
+
+const arquivoOuApi = (conta) => (plataforma(conta).arquivo ? "Linhas do relatório" : "Movimentos");
 
 const painel = criarPainelDetalhe({
     chave: "conciliacao_marketplace",
@@ -360,7 +378,7 @@ painel.elemento.on("click", ".pd-acao", async function () {
 
 function exportar(formato) {
     const conta = ctx.conta();
-    if (!conta) return Swal.fire({ icon: "info", title: "Escolha a conta", text: "Cadastre e escolha a conta do Mercado Livre antes de exportar." });
+    if (!conta) return Swal.fire({ icon: "info", title: "Escolha a conta", text: "Cadastre e escolha a conta antes de exportar." });
     const f = lerFiltros();
     const selecionados = ctx.selecionadas();
     const q = new URLSearchParams({ conta: conta.id, data_inicial: f.data_inicial, data_final: f.data_final, situacao: estado.situacao, texto: f.texto, selecionados: selecionados.join(",") });
@@ -396,7 +414,7 @@ $(async () => {
     });
     $(".btn-exportar").on("click", function (e) { e.preventDefault(); exportar($(this).data("formato")); });
     $("#btnImportar").on("click", () => importarArquivo(ctx));
-    $("#btnBuscarShopee").on("click", () => buscarShopee(ctx));
+    $("#btnBuscar").on("click", () => buscarNaApi(ctx));
     $("#btnContas").on("click", () => abrirContas(ctx));
     $(document).on("click", "#lnkCadastrarConta", (e) => { e.preventDefault(); $("#btnContas").trigger("click"); });
     $("#btnLotes").on("click", () => abrirLotes(ctx));
@@ -407,6 +425,8 @@ $(async () => {
     // Volta da importação ou da prévia aberta antes
     const p = new URLSearchParams(location.search);
     if (p.get("importar") === "1") importarArquivo(ctx);
+    // Cartões da Loja de integrações (Pagar.me e Mercado Pago): abre direto em Contas e parâmetros
+    if (p.get("contas") === "1") $("#btnContas").trigger("click");
     // Volta da autorização da loja na Shopee (a API redireciona com marketplace_conexao=ok|erro e a mensagem)
     if (p.get("marketplace_conexao")) {
         const ok = p.get("marketplace_conexao") === "ok";
