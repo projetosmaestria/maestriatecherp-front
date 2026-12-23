@@ -1,11 +1,12 @@
 import { escapar, dataBr, moeda, itensMenu as montarItens, listaPaginada, abrirTelaFiltrada, condicaoEm } from "../../../helpers/acoes_registro.js";
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
+import { abrirRecalculo, copiarPara } from "./recalculo.js";
 
 /*
  * Menu "Mais ações" da tabela de preços (linha da listagem, prévia e visualização), com as ações do menu de contexto
  * da consulta do SAX desktop (TabPrecos.pas): marcar como padrão (024.06), consulta 1 e consulta 2 (024.07) e duplicar
  * (024.02); e os atalhos: preços dos produtos (janela), clientes e colaboradores com a tabela (telas já filtradas).
- * "Copiar para", "Atualizar pela base" e "Atualizar dependentes" ficam para a etapa 3.
+ * "Copiar para", "Atualizar pela tabela base" e "Atualizar dependentes" (024.03 e 009.22) abrem a prévia de recalculo.js.
  * Depois de uma ação, dispara o evento "tabela-preco-alterada" no document (a tela recarrega a grid ou o registro).
  */
 
@@ -15,13 +16,18 @@ export function lembrar(t) {
     tabelas.set(String(t.codigo), { ...(tabelas.get(String(t.codigo)) || {}), ...t });
 }
 
-const GRUPOS = [
+const grupos = (t) => [
     ["Marcar", [
         ["padrao", "fa-star", "Marcar como padrão"],
         ["consulta1", "fa-search-dollar", "Marcar como tabela de consulta 1"],
         ["consulta2", "fa-search", "Marcar/desmarcar como consulta 2"],
     ]],
     ["Cadastro", [["duplicar", "fa-copy", "Duplicar tabela (com os preços)"]]],
+    ["Preços", [
+        ["copiar", "fa-share-square", "Copiar para outra tabela", { permissao: "recalculo" }],
+        ["base", "fa-sync-alt", "Atualizar pela tabela base", { permissao: "recalculo", indisponivel: Number(t.tabela_base_id) ? "" : "Esta tabela não tem tabela base. Informe a tabela base e o reajuste no cadastro." }],
+        ["dependentes", "fa-sitemap", "Atualizar dependentes", { permissao: "recalculo", indisponivel: Number(t.dependentes) ? "" : "Nenhuma tabela tem esta como base." }],
+    ]],
     ["Consultar", [
         ["precos", "fa-tags", "Preços dos produtos"],
         ["clientes", "fa-users", "Clientes com esta tabela"],
@@ -31,7 +37,7 @@ const GRUPOS = [
 
 export function itensMenu(t) {
     lembrar(t);
-    return montarItens(GRUPOS, { atributo: "acao-tabela-preco", codigo: t.codigo });
+    return montarItens(grupos(t), { atributo: "acao-tabela-preco", codigo: t.codigo });
 }
 
 const numero = (v, casas = 3) => (Number(v) || 0).toLocaleString("pt-BR", { maximumFractionDigits: casas });
@@ -104,6 +110,8 @@ export function ligarAcoesTabela() {
         const acao = $(this).data("acao-tabela-preco");
         if (["padrao", "consulta1", "consulta2"].includes(acao)) return marcar(t, acao);
         if (acao === "duplicar") return duplicar(t);
+        if (acao === "copiar") return copiarPara(t);
+        if (acao === "base" || acao === "dependentes") return abrirRecalculo(t, acao);
         if (acao === "precos") return janelaPrecos(t);
         // Atalhos: outras listagens já filtradas pela tabela (filtro avançado gravado no sessionStorage)
         if (acao === "clientes") return abrirTelaFiltrada({ chave: "clientes", rota: "general/clients", condicao: condicaoEm("tabelas_preco", t.codigo, t.descricao) });
