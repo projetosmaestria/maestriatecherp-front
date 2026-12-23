@@ -16,7 +16,9 @@ import {
  *       o "Salvar" mostra o aviso "Acesso Negado"; título baixado, parcial ou agrupado fica só leitura com o motivo.
  *   criarEditorRateio($alvo, { total, linhas, somenteLeitura, projetos })   editor (também no título novo da conciliação bancária)
  *       linhas: [{ plano, plano_nome | plano_texto, centro, centro_nome | centro_texto, projeto…, atividade…, valor, percentual? }]
- *       .linhas() → [{ plano, centro, projeto, atividade, valor }]  .total(v)  .pendencia() → texto do problema ou ""
+ *       textos: { valor: "valor do título", vazio, vazioLeitura } troca os textos quando o rateio não é de um título (parcela do pedido de compra)
+ *       .linhas() → [{ plano, centro, projeto, atividade, valor }]  .completas() → também os textos e o percentual, para reabrir o editor
+ *       .total(v)  .pendencia() → texto do problema ou ""
  */
 
 const r2 = (v) => Math.round((Number(v) || 0) * 100) / 100;
@@ -38,7 +40,11 @@ let sequencia = 0;
  * Editor das linhas do rateio dentro de $alvo. linhas: [{ plano, plano_nome, centro, centro_nome, projeto, projeto_nome,
  * atividade, atividade_nome, valor, percentual }]. projetos: false esconde projeto/atividade (cliente sem o módulo).
  */
-export function criarEditorRateio($alvo, { total = 0, linhas = [], somenteLeitura = false, projetos = true } = {}) {
+export function criarEditorRateio($alvo, { total = 0, linhas = [], somenteLeitura = false, projetos = true, textos = {} } = {}) {
+    const nomeValor = textos.valor || "valor do título";
+    const semLinhas = somenteLeitura
+        ? textos.vazioLeitura || "Este título não tem rateio: vale o plano financeiro e o centro de custo do título."
+        : textos.vazio || "Sem rateio: vale o plano financeiro e o centro de custo do título. Adicione linhas para ratear.";
     const id = `rateio${++sequencia}`;
     let valorTotal = r2(total);
     const estado = linhas.map((l) => ({
@@ -86,16 +92,16 @@ export function criarEditorRateio($alvo, { total = 0, linhas = [], somenteLeitur
         const fecha = Math.abs(dif) < 0.005;
         $alvo.find(`#${id}_totais`).html(`
             <div class="pd-indicador"><small>Soma do rateio</small><strong>${moeda(s)}</strong></div>
-            <div class="pd-indicador"><small>Valor do título</small><strong>${moeda(valorTotal)}</strong></div>
+            <div class="pd-indicador"><small>${nomeValor.charAt(0).toUpperCase()}${nomeValor.slice(1)}</small><strong>${moeda(valorTotal)}</strong></div>
             <div class="pd-indicador"><small>Diferença</small><strong class="${fecha ? "text-success" : "text-danger"}">${fecha ? '<i class="fas fa-check-circle mr-1"></i>R$ 0,00' : `${dif > 0 ? "Faltam" : "Sobram"} ${moeda(Math.abs(dif))}`}</strong></div>`);
         $alvo.find(`#${id}_distribuir`).prop("disabled", somenteLeitura || fecha || !estado.length);
     }
     function desenhar() {
         $alvo.html(`
-            <div id="${id}_linhas">${estado.length ? estado.map(linhaHtml).join("") : `<p class="text-muted">${somenteLeitura ? "Este título não tem rateio: vale o plano financeiro e o centro de custo do título." : "Sem rateio: vale o plano financeiro e o centro de custo do título. Adicione linhas para ratear."}</p>`}</div>
+            <div id="${id}_linhas">${estado.length ? estado.map(linhaHtml).join("") : `<p class="text-muted">${semLinhas}</p>`}</div>
             ${somenteLeitura ? "" : `<div class="d-flex flex-wrap mb-2" style="gap:.5rem">
                 <button type="button" class="btn btn-outline-primary btn-sm" id="${id}_adicionar"><i class="fas fa-plus mr-1"></i> Adicionar linha</button>
-                <button type="button" class="btn btn-outline-secondary btn-sm" id="${id}_distribuir" title="Lança na última linha o que falta (ou tira o que sobra) para a soma fechar com o valor do título"><i class="fas fa-balance-scale mr-1"></i> Distribuir a diferença</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="${id}_distribuir" title="Lança na última linha o que falta (ou tira o que sobra) para a soma fechar com o ${nomeValor}"><i class="fas fa-balance-scale mr-1"></i> Distribuir a diferença</button>
             </div>`}
             <div class="pd-indicadores" id="${id}_totais" ${somenteLeitura && !estado.length ? "hidden" : ""}></div>`);
         totais();
@@ -180,6 +186,7 @@ export function criarEditorRateio($alvo, { total = 0, linhas = [], somenteLeitur
     desenhar();
     return {
         linhas: () => estado.map((l) => ({ plano: l.plano, centro: l.centro, projeto: l.projeto, atividade: l.atividade, valor: l.valor })),
+        completas: () => estado.map((l) => ({ ...l })),
         quantidade: () => estado.length,
         total(v) { if (v !== undefined) { valorTotal = r2(v); estado.forEach((l) => { l.percentual = valorTotal ? r3((l.valor * 100) / valorTotal) : 0; }); desenhar(); } return valorTotal; },
         /** Texto com tudo o que impede gravar (vazio quando está tudo certo). Lista vazia não tem pendência (remove o rateio). */
@@ -196,7 +203,7 @@ export function criarEditorRateio($alvo, { total = 0, linhas = [], somenteLeitur
                 else vistos.set(chave, i);
             });
             const dif = r2(valorTotal - soma());
-            if (estado.length && Math.abs(dif) >= 0.005) erros.push(`A soma (${moeda(soma())}) tem de ser igual ao valor do título (${moeda(valorTotal)}): ${dif > 0 ? "faltam" : "sobram"} ${moeda(Math.abs(dif))}. Use "Distribuir a diferença" ou ajuste os valores.`);
+            if (estado.length && Math.abs(dif) >= 0.005) erros.push(`A soma (${moeda(soma())}) tem de ser igual ao ${nomeValor} (${moeda(valorTotal)}): ${dif > 0 ? "faltam" : "sobram"} ${moeda(Math.abs(dif))}. Use "Distribuir a diferença" ou ajuste os valores.`);
             return erros.join("\n");
         },
     };

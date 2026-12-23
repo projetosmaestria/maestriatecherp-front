@@ -229,7 +229,7 @@ function linhasDaArvore(l) {
         const acumulado = varios ? `<td class="valor${no.acumulado < 0 ? " valor-negativo" : ""}">${formatar(no.acumulado)}</td>` : "";
         const porcAcum = pctSobre(no.acumulado, base ? base.acumulado : 0);
         html.push(`<tr class="linha-conta" data-no="${chave}" data-cadeia="${cadeia.join(" ")}">
-            <td class="col-linha conta-titulos" style="padding-left:${0.75 + nivel * 1.1}rem" data-ordem="${l.ordem}" data-plano="${no.codigo}" tabindex="0" role="button" title="Ver os títulos desta conta">
+            <td class="col-linha conta-titulos" style="padding-left:calc(.75rem + ${nivel} * var(--dre-recuo, 1.1rem))" data-ordem="${l.ordem}" data-plano="${no.codigo}" tabindex="0" role="button" title="Ver os títulos desta conta">
                 ${seta}<span class="grid-numero mr-1">${escapar(no.cod_contabil)}</span><span class="nome-conta">${escapar(no.nome)}</span>${selo}</td>
             ${celulas}
             ${acumulado}
@@ -361,6 +361,13 @@ function atualizarValores() {
     });
 }
 
+/** Faturamento com a composição (produtos e serviços), quando a API a devolve. */
+function textoFaturamento(totais) {
+    const total = `faturamento ${moeda(totais.faturamento)}`;
+    if (totais.faturamento_servicos === undefined) return total;
+    return `${total} (produtos ${moeda(totais.faturamento_produtos)} + serviços ${moeda(totais.faturamento_servicos)})`;
+}
+
 function desenharNotas() {
     const notas = [];
     const base = dre.linhas.find((l) => l.ordem === dre.base);
@@ -369,13 +376,13 @@ function desenharNotas() {
         const c = Object.values(dre.cmv.periodos).reduce((s, p) => ({ notas: s.notas + p.notas, itens: s.itens + p.itens, devolucoes: s.devolucoes + p.devolucoes, nd: s.nd + p.notas_devolucao }), { notas: 0, itens: 0, devolucoes: 0, nd: 0 });
         notas.push(`CMV (${dre.filtros.custo === "ultimo" ? "último custo" : "custo médio"}): ${c.notas.toLocaleString("pt-BR")} nota(s) de venda e ${c.itens.toLocaleString("pt-BR")} item(ns) pela data de saída, de ${dre.cmv.transacoes.length} transação(ões)`
             + (dre.filtros.descontarDevolucoes ? `; devoluções abatidas: ${moeda(c.devolucoes)} (${c.nd} nota(s))` : "; devoluções não abatidas")
-            + (dre.cmv.totais ? `. Das mesmas notas: faturamento ${moeda(dre.cmv.totais.faturamento)} e frete ${moeda(dre.cmv.totais.frete)}` : "")
+            + (dre.cmv.totais ? `. Das notas das mesmas transações: ${textoFaturamento(dre.cmv.totais)} e frete ${moeda(dre.cmv.totais.frete)}` : "")
             + ". Só transações com \"Gerar BI\". CMV, faturamento e frete não são filtrados por centro de custo nem projeto.");
     }
     // Variáveis calculadas com lista própria de transações (o filtro de transações da tela não vale para elas)
     (dre.cmv_listas || []).forEach((v) => {
         notas.push(`<strong>${escapar(v.nome)}</strong>: lista própria de ${v.transacoes.length} transação(ões), com ou sem "Gerar BI" (o filtro de transações de "Opções do CMV" não muda esta variável)`
-            + (v.totais ? `; CMV ${moeda(v.totais.cmv)}, faturamento ${moeda(v.totais.faturamento)} e frete ${moeda(v.totais.frete)}` : "")
+            + (v.totais ? `; CMV ${moeda(v.totais.cmv)}, ${textoFaturamento(v.totais)} e frete ${moeda(v.totais.frete)}` : "")
             + (dre.filtros.descontarDevolucoes ? "; devoluções abatidas só as feitas a partir de uma nota de venda das transações da lista" : "") + ".");
     });
     if (dre.linhas.some((l) => l.editavel)) {

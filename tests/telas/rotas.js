@@ -312,6 +312,7 @@ const ROTAS = [
   { rota: 'accounting/ciap', modulo: 4, nome: 'CIAP' },
   { rota: 'accounting/estoque_sped', modulo: 4, nome: 'Estoque do bloco K' },
   { rota: 'accounting/ressarcimento_st', modulo: 4, nome: 'Ressarcimento de ST' },
+  { rota: 'accounting/icms_rs', modulo: 4, nome: 'Importação e antecipação (RS)' },
   { rota: 'accounting/sped_credits', modulo: 4, nome: 'Créditos de ICMS, ICMS ST e IPI' },
   { rota: 'accounting/sped_benefits', modulo: 4, nome: 'Indicador de benefício' },
   { rota: 'accounting/inventory_position', modulo: 4, nome: 'Posição do estoque inventariado',
