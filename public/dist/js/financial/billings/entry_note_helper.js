@@ -20,7 +20,9 @@ import {
   iniciarCliente, conferirParceiro, ehCliente, rotuloParceiro, notaDeOrigem, exigeOrigem, linhaOrigem, geraParcelas, avisoSemParcelas, clienteParaSalvar,
 } from "./utils/cliente_nota.js";
 import { iniciarServicos, conferirServicos, aceitaServicos, totaisServicos, servicosParaCalculo, servicosParaSalvar, problemaServicos, mostrarCalculo } from "./utils/servicos_nota.js";
-import { iniciarAcoesLote, atualizarLote, caixaItem, linhaOrdem, podeDigitarTributos, rateioDaParcela, limparRateio, lerValor } from "./utils/acoes_lote_nota.js";
+import { linhaIbsCbs } from "./utils/ibscbs_nota.js";
+import { iniciarTextos, linhaTextos, abrirTextosItem, historicoDaParcela } from "./utils/textos_nota.js";
+import { iniciarAcoesLote, digitarIbsCbs, atualizarLote, caixaItem, linhaOrdem, podeDigitarTributos, rateioDaParcela, limparRateio, lerValor } from "./utils/acoes_lote_nota.js";
 
 /*
  * Total da nota = o do cálculo de impostos da API (produtos − descontos + outras despesas + IPI, ST, FCP...), o mesmo
@@ -49,9 +51,17 @@ function itensParaApi() {
   return window.produtosSelecionados.map((p) => ({
     produto_id: p.id, quantidade: p.quantidade, valor_unitario: p.preco, valor_desconto: descontoDoItem(p),
     tributos: p.tributos || tributosDoXml(p, descontoDoItem(p)),
-    item_origem: p.origem ? p.origem.item : undefined,
+    item_origem: p.origem ? p.origem.item : undefined, ibscbs: p.ibscbs,
   }));
 }
+
+/** Corpo do cálculo dos impostos com o que está na tela; null quando ainda falta algo. */
+const entradaDoCalculo = () => montarEntrada({
+  filial: $("#filial_id").val(), fornecedor: $("#fornecedor_id").val(), cliente: ehCliente(), nota_origem: notaDeOrigem(), transacao: $("#transacao").val(),
+  presenca: $("#indicador_presenca").val(), frete: $("#frete").val(), outras: valorOutrasDespesas(),
+  valor_frete: freteSeguroXml().frete, valor_seguro: freteSeguroXml().seguro, itens: itensParaApi(), servicos: servicosParaCalculo(),
+  emissao: $("#data_emissao").val(),
+});
 
 /** Total mudou: refaz as parcelas já sugeridas (as do XML ficam enquanto somarem o total da nota). */
 function refazerParcelas() {
@@ -66,12 +76,7 @@ function recalcularImpostos() {
   clearTimeout(esperaImpostos);
   esperaImpostos = setTimeout(async () => {
     const chaves = window.produtosSelecionados.map((p) => p.uniqueKey);
-    const entrada = montarEntrada({
-      filial: $("#filial_id").val(), fornecedor: $("#fornecedor_id").val(), cliente: ehCliente(), nota_origem: notaDeOrigem(), transacao: $("#transacao").val(),
-      presenca: $("#indicador_presenca").val(), frete: $("#frete").val(), outras: valorOutrasDespesas(),
-      valor_frete: freteSeguroXml().frete, valor_seguro: freteSeguroXml().seguro, itens: itensParaApi(), servicos: servicosParaCalculo(),
-      emissao: $("#data_emissao").val(),
-    });
+    const entrada = entradaDoCalculo();
     const numero = ++pedidoImpostos;
     if (!entrada) {
       totalComImpostos = null;
@@ -351,12 +356,14 @@ $(document).ready(function () {
     iniciarCliente({ cfop: cfopPadrao, aoMudar: atualizarTabelaProdutos, aoTrocarEstado: (uf) => { limparRateio(); atualizarEstadoFornecedor(uf); } });
     iniciarAcoesLote({
       aoMudar: atualizarTabelaProdutos, cliente: ehCliente, calculo: (p) => calculoPorItem.get(p.uniqueKey),
-      cfops,
+      cfops, geraParcelas,
     });
+    iniciarTextos({ cliente: ehCliente });
     iniciarPedidoCompra({ cfop: cfopPadrao, aoMudar: atualizarTabelaProdutos, SetParcelas });
     iniciarImportarXml({
       definirFornecedor, escolherSerie: escolherSerieDeTerceiros, definirOutras: definirOutrasDespesas, aoMudar: atualizarTabelaProdutos, SetParcelas,
       ligarPedido: (cabecalho, contexto) => ligarPedidoDoXml(cabecalho, contexto, SetParcelas),
+      entrada: entradaDoCalculo,
     });
     // Outras despesas (digitadas ou pela composição): refaz o total e, com a forma de pagamento escolhida, as parcelas
     let espera = null;
@@ -703,7 +710,7 @@ $(document).ready(function () {
           produto.xml = anterior.xml;
           produto.cfop = anterior.cfop;
         }
-        for (const campo of ["tributos", "ordem_compra", "item_ordem_compra", "marcado"]) if (anterior[campo] !== undefined) produto[campo] = anterior[campo];
+        for (const campo of ["tributos", "ordem_compra", "item_ordem_compra", "marcado", "complemento", "observacoes", "ibscbs"]) if (anterior[campo] !== undefined) produto[campo] = anterior[campo];
         if (anterior.pedido || anterior.origem) {
           if (anterior.pedido) produto.pedido = anterior.pedido;
           if (anterior.origem) {
@@ -793,7 +800,7 @@ $(document).ready(function () {
       }
 
       tr.append(`<td class="grid-numero">${caixaItem(produto, index)}${produto.codigo}</td>`);
-      const tdDescricao = $("<td>").text(produto.descricao).append(linhaXml(produto)).append(linhaPedido(produto)).append(linhaOrigem(produto)).append(linhaOrdem(produto));
+      const tdDescricao = $("<td>").text(produto.descricao).append(linhaTextos(produto)).append(linhaXml(produto)).append(linhaPedido(produto)).append(linhaOrigem(produto)).append(linhaOrdem(produto));
       if (produto.contr_lote_serie) {
         const ok = lotesConferem(produto.lotes, produto.quantidade);
         $("<div>").addClass("mt-1").append(
@@ -811,6 +818,7 @@ $(document).ready(function () {
           $("<span>").text(resumoDigitado(produto.tributos)),
         ).appendTo(tdDescricao);
       }
+      if (produto.ibscbs) $("<div>").html(linhaIbsCbs(produto.ibscbs)).appendTo(tdDescricao);
       tr.append(tdDescricao);
       tr.append(`<td class="text-center">${cfopCell}</td>`);
       const base = unidadeBase(produto.unidades);
@@ -848,7 +856,15 @@ $(document).ready(function () {
         .html('<i class="fas fa-trash text-danger"></i>')
         .click(() => removerProduto(index));
 
-      tr.append($("<td>").addClass("text-right text-nowrap").append(btnEditar).append(btnTributos).append(btnRemover));
+      const maisAcoes = $(`<div class="btn-group"><button type="button" class="btn btn-sm btn-light dropdown-toggle" data-toggle="dropdown" data-boundary="window" aria-haspopup="true" aria-expanded="false" title="Mais ações" aria-label="Mais ações do item"></button>
+        <div class="dropdown-menu dropdown-menu-right"><a class="dropdown-item" href="#" data-item-acao="textos">Complemento e observações</a><a class="dropdown-item" href="#" data-item-acao="ibscbs">IBS/CBS</a></div></div>`)
+        .on("click", "[data-item-acao]", function (e) {
+          e.preventDefault();
+          if (this.dataset.itemAcao === "textos") abrirTextosItem(produto, atualizarTabelaProdutos);
+          else digitarIbsCbs([produto], { titulo: "IBS/CBS do item", descricao: `${produto.codigo} - ${produto.descricao}` });
+        });
+
+      tr.append($("<td>").addClass("text-right text-nowrap").append(btnEditar).append(btnTributos).append(btnRemover).append(maisAcoes));
       tbody.append(tr);
     });
 
@@ -1683,7 +1699,7 @@ async function SalvarEntryNote() {
       parcela: parcelas_seq[i].value,
       data_lancamento: hojeFormatado,
       tipo_pagamento: parcelas_tipo_recebimento[i].value,
-      historico: $(".container-fluid").find("#chave_pix").val(),
+      historico: historicoDaParcela(parcelas_seq[i].value),
       competencia: competencia,
       id_projeto: $("#projeto_id").val() || null,
     });
@@ -1744,6 +1760,9 @@ async function SalvarEntryNote() {
       item_ordem_compra: produto.item_ordem_compra || undefined,
       // Impostos digitados (033.19 ou transação de impostos digitados); sem eles, a API calcula pela regra
       tributos: produto.tributos || undefined,
+      ibscbs: produto.ibscbs || undefined,
+      complemento: produto.complemento || undefined,
+      observacoes: produto.observacoes || undefined,
       // Unidade escolhida (a API confere se é do produto, o fracionável e as casas decimais)
       unidade_id: produto.unidade_id === "nova" ? undefined : produto.unidade_id || undefined,
       unidade: produto.unidade || undefined,

@@ -2,6 +2,7 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { abrirBusca, escapar } from "../../../helpers/modal_busca.js";
 import { configBuscaPedidoFornecedor } from "../../../helpers/buscas/orcamento_compra.js";
 import { aceitaServicos, servicosDePedido, incluirServicos, soltarPedidos } from "./servicos_nota.js";
+import { sugerirRateio, soltarRateioSugerido } from "./acoes_lote_nota.js";
 
 /*
  * Pedido de compra na nota de entrada (computador e celular; api/docs/nota_entrada/02_pedido_de_compra.md): escolhe um
@@ -48,6 +49,7 @@ export function conferirContexto(aoMudar) {
     if (!mudou && (!transacao().val() || aceitaPedido())) return;
     ligados().forEach((p) => { delete p.pedido; });
     soltarPedidos();
+    soltarRateioSugerido();
     contexto = null;
     vencimentos = [];
     aoMudar();
@@ -109,7 +111,7 @@ async function trazer(pedidos, { cfop, aoMudar, SetParcelas }) {
         window.produtosSelecionados.push({
             uniqueKey: `${Date.now()}_${Math.random()}`, id: String(i.produto), codigo: String(i.produto), descricao: i.descricao,
             unidades: i.unidades, unidade_id: i.unidade_id, unidade: i.unidade, fator_qtde: i.fator_qtde, quantidade: i.disponivel, preco: i.unitario,
-            descontoTipo: "valor", descontoValor: i.desconto, cfop: cfop(), contr_lote_serie: i.contr_lote_serie, lotes: i.lotes,
+            descontoTipo: "valor", descontoValor: i.desconto, cfop: cfop(), contr_lote_serie: i.contr_lote_serie, lotes: i.lotes, complemento: i.complemento || undefined,
             pedido: { codigo: i.pedido, item: i.item, unidade: i.unidade, fator_qtde: i.fator_qtde, unitario: i.unitario, disponivel: i.disponivel },
         });
         trazidos += 1;
@@ -130,6 +132,7 @@ async function trazer(pedidos, { cfop, aoMudar, SetParcelas }) {
         contexto = { fornecedor: String(params.fornecedor), filial: String(params.filial) };
         preencherCabecalho(r.dados.cabecalho, SetParcelas);
         aoMudar();
+        sugerirRateio(r.dados.rateio);
         toastr.success(`${trazidos} ${trazidos === 1 ? "item trazido" : "itens trazidos"} do pedido de compra.`);
     }
     if (fora.length || r.dados.avisos.length || !trazidos) {
@@ -144,9 +147,10 @@ async function trazer(pedidos, { cfop, aoMudar, SetParcelas }) {
 }
 
 /** Itens que já vieram ligados aos pedidos pela importação do XML (os vencimentos são os do XML ou da forma). */
-export function ligarPedidoDoXml(cabecalho, { filial, fornecedor }, SetParcelas) {
+export function ligarPedidoDoXml(cabecalho, { filial, fornecedor, rateio }, SetParcelas) {
     contexto = { filial, fornecedor };
     if (cabecalho) preencherCabecalho({ ...cabecalho, frete: "", vencimentos: [] }, SetParcelas);
+    sugerirRateio(rateio);
 }
 
 const contextoAtual = () => ({ filial: $("#filial_id").val(), fornecedor: $("#fornecedor_id").val(), transacao: $("#transacao").val() });

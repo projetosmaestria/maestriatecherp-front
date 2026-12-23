@@ -3,10 +3,11 @@ import { janela } from "../../../helpers/acoes_registro.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { criarEditorRateio } from "../../rateio/rateio.js";
 import { abrirTributosItem } from "./tributos_nota.js";
+import { abrirIbsCbs, digitadoDoCalculo } from "./ibscbs_nota.js";
 
 /*
  * Ações em lote da nota de entrada (computador e celular; api/docs/nota_entrada/05_cliente_e_lote.md): CFOP, origem do CST,
- * impostos e ordem de compra nos itens marcados (sem nenhum marcado, em todos), e o rateio das parcelas.
+ * impostos, IBS/CBS e ordem de compra nos itens marcados (sem nenhum marcado, em todos), e o rateio das parcelas.
  * O item marcado fica com produto.marcado = true; a ordem de compra em produto.ordem_compra e produto.item_ordem_compra.
  */
 
@@ -114,7 +115,7 @@ function impostosEmLote() {
     const calculado = digitadosDoCalculo(opcoes.calculo(lista[0]));
     abrirTributosItem({
         titulo: "Impostos dos itens", descricao: `Vale ${textoAlvo()}.`,
-        ajuda: "Os valores digitados substituem as regras fiscais nestes itens (o IBS/CBS continua pela regra). O item que já tem CST digitado mantém a própria origem.",
+        ajuda: "Os valores digitados substituem as regras fiscais nestes itens (o IBS/CBS tem uma ação própria). O item que já tem CST digitado mantém a própria origem.",
         produto: { tributos: lista[0].tributos || calculado }, permiteRegra: lista.some((p) => p.tributos),
         aoSalvar: (t) => {
             lista.forEach((p) => {
@@ -125,6 +126,17 @@ function impostosEmLote() {
         },
     });
 }
+
+/** IBS/CBS digitado em uma lista de itens da nota. */
+export function digitarIbsCbs(lista, { titulo, descricao }) {
+    if (!podeDigitarTributos()) return;
+    abrirIbsCbs({
+        titulo, descricao, valor: lista[0].ibscbs || digitadoDoCalculo((opcoes.calculo(lista[0]) || {}).ibscbs),
+        voltar: lista.some((p) => p.ibscbs) ? (lista.some((p) => p.xml) ? "Voltar ao cálculo automático" : "Voltar à regra fiscal") : "",
+        aoAplicar: (v) => { lista.forEach((p) => { p.ibscbs = v || undefined; }); opcoes.aoMudar(); },
+    });
+}
+const ibscbsEmLote = () => digitarIbsCbs(alvo(), { titulo: "IBS/CBS dos itens", descricao: `Vale ${textoAlvo()}.` });
 
 async function ordemEmLote() {
     const lista = alvo();
@@ -148,6 +160,7 @@ async function ordemEmLote() {
 
 /* Rateio das parcelas: as partes (plano, centro, projeto, atividade) valem para todas, na mesma proporção. */
 let partes = []; // [{ plano, plano_texto, ..., fracao }]
+let sugerido = null; // rateio do pedido de compra em uso: { pedidos, sem_rateio, media }
 const valoresParcelas = () => $(".parcelas_valor").map((_, el) => lerValor(el.value)).get();
 /** "1.234,56" ou "1234.56" (como as parcelas são geradas) → número. */
 export function lerValor(texto) {
@@ -169,8 +182,25 @@ export const rateioDaParcela = (valor) => (partes.length ? ratearValor(partes, v
 
 function desenharRateio() {
     $("#resumo_rateio").html(partes.length
-        ? `<i class="fas fa-sitemap mr-1"></i>Todas as parcelas: ${partes.map((p) => `${escapar(p.plano_texto || p.plano)} (${(p.fracao * 100).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%)`).join(" · ")}` : "");
+        ? `<i class="fas fa-sitemap mr-1"></i>Todas as parcelas: ${partes.map((p) => `${escapar(p.plano_texto || p.plano)} (${(p.fracao * 100).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%)`).join(" · ")}${sugerido ? `<div>Sugerido pelo rateio do pedido ${sugerido.pedidos.join(", ")}${sugerido.media ? " (média, porque as parcelas ou os pedidos têm divisões diferentes)" : ""}${sugerido.sem_rateio.length ? `. Sem rateio: pedido ${sugerido.sem_rateio.join(", ")}` : ""}. Confira em Ratear parcelas.</div>` : ""}` : "");
 }
+
+/** Rateio dos pedidos trazidos para a nota: entra quando ainda não há rateio e o usuário pode ratear. */
+export function sugerirRateio(r) {
+    if (!r || !r.partes.length || !opcoes.geraParcelas()) return;
+    const pedidos = `${r.pedidos.length === 1 ? "O pedido" : "Os pedidos"} ${r.pedidos.join(", ")} ${r.pedidos.length === 1 ? "tem" : "têm"} rateio`;
+    if (avisoPermissao(opcoes.cliente() ? "ratear-receber" : "ratear-pagar")) { toastr.info(`${pedidos}, mas o seu usuário não tem permissão para ratear: as parcelas ficam sem rateio.`); return; }
+    if (partes.length) { toastr.info(`${pedidos}. O rateio que já está na nota foi mantido: confira em Ratear parcelas.`); return; }
+    const nome = (codigo, n) => (codigo ? `${codigo}${n ? ` - ${n}` : ""}` : "");
+    partes = r.partes.map((p) => ({
+        plano: p.plano, plano_texto: nome(p.plano, p.plano_nome), centro: p.centro, centro_texto: nome(p.centro, p.centro_nome), projeto: p.projeto, projeto_texto: nome(p.projeto, p.projeto_nome),
+        atividade: p.atividade, atividade_texto: nome(p.atividade, p.atividade_nome), fracao: p.fracao,
+    }));
+    sugerido = { pedidos: r.pedidos, sem_rateio: r.sem_rateio, media: r.media };
+    desenharRateio();
+}
+/** Itens desligados do pedido: o rateio que veio dele sai junto; o digitado fica. */
+export const soltarRateioSugerido = () => { if (sugerido) limparRateio(); };
 
 function ratear() {
     const aviso = avisoPermissao(opcoes.cliente() ? "ratear-receber" : "ratear-pagar");
@@ -186,13 +216,14 @@ function ratear() {
     const editor = criarEditorRateio($corpo.find("#rateio_nota"), { total, linhas: iniciais });
     $m.find(".modal-footer").html(`${partes.length ? '<button type="button" class="btn btn-light border mr-auto" id="rateio_tirar">Tirar o rateio</button>' : ""}
         <button type="button" class="btn btn-light border" data-dismiss="modal">Cancelar</button><button type="button" class="btn btn-primary" id="rateio_aplicar">Aplicar</button>`);
-    $m.find("#rateio_tirar").on("click", () => { partes = []; desenharRateio(); $m.modal("hide"); });
+    $m.find("#rateio_tirar").on("click", () => { limparRateio(); $m.modal("hide"); });
     $m.find("#rateio_aplicar").on("click", () => {
         const pendencia = editor.quantidade() ? editor.pendencia() : "Inclua ao menos uma linha.";
         $m.find("#rateio_nota_erro").text(pendencia);
         if (pendencia) return;
         const textos = $corpo.find("[data-rateio-buscar=plano]").map((_, el) => $(el).closest(".input-group").find("input").val()).get();
         partes = editor.linhas().map((l, i) => ({ ...l, plano_texto: textos[i], fracao: l.valor / total }));
+        sugerido = null;
         desenharRateio();
         $m.modal("hide");
     });
@@ -201,14 +232,16 @@ function ratear() {
 /** Sem parcelas (transação sem financeiro) ou troca de cliente/fornecedor: o rateio deixa de valer. */
 export function limparRateio() {
     partes = [];
+    sugerido = null;
     desenharRateio();
 }
 
-/** opcoes: aoMudar() redesenha os itens, cfops() → [{ valor, texto }], calculo(item) → impostos calculados, cliente() → nota de cliente. */
+/** opcoes: aoMudar() redesenha os itens, cfops() → [{ valor, texto }], calculo(item) → impostos calculados, cliente() → nota de cliente, geraParcelas(). */
 export function iniciarAcoesLote(config) {
     opcoes = config;
     partes = [];
-    const acoes = { cfop: cfopEmLote, origem: origemEmLote, impostos: impostosEmLote, ordem: ordemEmLote };
+    sugerido = null;
+    const acoes = { cfop: cfopEmLote, origem: origemEmLote, impostos: impostosEmLote, ibscbs: ibscbsEmLote, ordem: ordemEmLote };
     $(document).off(".lote")
         .on("click.lote", "[data-lote]", function (e) { e.preventDefault(); if (itens().length) acoes[$(this).data("lote")](); })
         .on("change.lote", ".item-marcado", function () { const p = itens()[$(this).data("index")]; if (p) p.marcado = this.checked; atualizarLote(); })

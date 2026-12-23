@@ -503,7 +503,9 @@
                             </div>
                             <div class="card-footer">
                                 <button type="button" class="btn btn-outline-primary" id="btn-ratear"><i class="fas fa-sitemap mr-1"></i> Ratear parcelas</button>
+                                <button type="button" class="btn btn-outline-primary" id="btn-historico-parcelas"><i class="far fa-comment mr-1"></i> Histórico</button>
                                 <div class="ajuda mt-2" id="resumo_rateio"></div>
+                                <div class="ajuda" id="resumo_historico"></div>
                             </div>
                         </div>
                     </div>
