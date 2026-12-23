@@ -5,7 +5,7 @@ import { avisoPermissao } from "../../../helpers/permissao.js";
 import { configBuscaPlanoFinanceiro, textoPlanoFinanceiro, configBuscaCentroCusto, textoCentroCusto } from "../../../helpers/buscas/financeiro.js";
 import { configBuscaFornecedor, textoFornecedor } from "../../../helpers/buscas/fornecedor.js";
 import { blocoHistorico } from "../../../helpers/historico.js";
-import { escapar, moeda, valor, dataBr, dataHoraBr, avisarErro, comissaoDifere } from "./comum.js";
+import { escapar, moeda, valor, dataBr, dataHoraBr, avisarErro, comissaoDifere, plataforma, temBusca, textoParcelas } from "./comum.js";
 
 /*
  * Conciliação marketplace: importação do arquivo, baixa, conciliação da devolução, lançamento avulso, vínculo manual, diferença aceita, ignorar,
@@ -20,11 +20,11 @@ const semPermissao = (acao) => {
 };
 const contaOuAviso = (ctx) => {
     const c = ctx.conta();
-    if (!c) Swal.fire({ icon: "info", title: "Escolha a conta", text: "Cadastre a conta do Mercado Livre ou conecte a loja da Shopee em \"Contas e parâmetros\" e escolha-a no filtro." });
+    if (!c) Swal.fire({ icon: "info", title: "Escolha a conta", text: "Cadastre ou conecte a conta em \"Contas e parâmetros\" e escolha-a no filtro." });
     return c;
 };
 const url = (c, rota) => `/conciliacao_marketplace/contas/${c.id}${rota}`;
-const nomeVenda = (v) => (v.numero ? `pedido ${v.numero}` : `${v.tipo_texto}${v.referencia ? ` (${v.referencia})` : ""}`);
+const nomeVenda = (v) => (v.numero ? `pedido ${v.numero}${v.parcelas ? ` (${textoParcelas(v.parcelas)})` : ""}` : `${v.tipo_texto}${v.referencia ? ` (${v.referencia})` : ""}`);
 
 // ---------------------------------------------------------------- importação
 
@@ -90,49 +90,76 @@ export function importarArquivo(ctx) {
     });
 }
 
-// ---------------------------------------------------------------- Shopee: busca dos repasses
+// ---------------------------------------------------------------- busca pela API (Shopee, Pagar.me e Mercado Pago)
+
+const O_QUE_VEM = {
+    SHOPEE: "Repasses liberados na loja: pedidos com comissão, taxas, desconto Pix e devoluções, e os saques e ajustes da carteira.",
+    "PAGAR.ME": "Recebimentos pagos na conta: cada parcela com a tarifa e a taxa de antecipação, e os estornos e chargebacks. Os saques do Pagar.me não vêm na busca.",
+    MERCADO_PAGO: "Relatório de liberações da conta: vendas com as tarifas, devoluções, saques e outros movimentos. O Mercado Pago leva alguns minutos para gerar o relatório.",
+};
 
 /**
- * Busca na Shopee os repasses da loja no período (POST /contas/:id/sincronizar, 465.02). O mesmo período de novo não
- * duplica nada: só entra o que ainda não foi trazido. Padrão: o período dos filtros, até 92 dias.
+ * Busca no marketplace os recebimentos da conta no período (POST /contas/:id/sincronizar, 465.02). O mesmo período de
+ * novo não duplica nada: só entra o que ainda não foi trazido. Padrão: o período dos filtros, até o limite da plataforma.
+ * Pagar.me e Mercado Pago respondem em etapas (incompleto + continuar): a tela pede a próxima até terminar.
  */
-export async function buscarShopee(ctx) {
+export async function buscarNaApi(ctx) {
     if (semPermissao("processar")) return;
     const c = contaOuAviso(ctx);
-    if (!c) return;
+    if (!c || !temBusca(c)) return;
+    const p = plataforma(c);
     const hoje = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
     const ini = $("#filtro_data_inicial").val() || hoje;
     const fim = ($("#filtro_data_final").val() || hoje) > hoje ? hoje : ($("#filtro_data_final").val() || hoje);
     const r0 = await Swal.fire({
-        title: "Buscar na Shopee",
-        html: `<div class="text-left small mb-2">Repasses liberados na loja <strong>${escapar(c.apelido || c.nome_externo || c.usuario_externo_id)}</strong>: pedidos com comissão, taxas, desconto Pix e devoluções, e os saques e ajustes da carteira. Buscar o mesmo período de novo não duplica nada.</div>
+        title: `Buscar ${p.em}`,
+        html: `<div class="text-left small mb-2"><strong>${escapar(c.apelido || c.nome_externo || c.usuario_externo_id)}</strong>. ${O_QUE_VEM[c.plataforma]} Buscar o mesmo período de novo não duplica nada.</div>
             <div class="form-row text-left">
-                <div class="col"><label for="shopee_ini" class="small mb-1">Liberação de</label><input type="date" id="shopee_ini" class="form-control" value="${ini}" max="${hoje}"></div>
-                <div class="col"><label for="shopee_fim" class="small mb-1">até</label><input type="date" id="shopee_fim" class="form-control" value="${fim}" max="${hoje}"></div>
-            </div><p class="ajuda text-left mb-0 mt-1">No máximo 92 dias por vez. A rotina automática busca todo dia os últimos 7 dias.</p>`,
+                <div class="col"><label for="busca_ini" class="small mb-1">Liberação de</label><input type="date" id="busca_ini" class="form-control" value="${ini > fim ? fim : ini}" max="${hoje}"></div>
+                <div class="col"><label for="busca_fim" class="small mb-1">até</label><input type="date" id="busca_fim" class="form-control" value="${fim}" max="${hoje}"></div>
+            </div><p class="ajuda text-left mb-0 mt-1">No máximo ${p.dias} dias por vez.</p>`,
         showCancelButton: true, confirmButtonText: '<i class="fas fa-sync-alt mr-1"></i>Buscar', cancelButtonText: "Cancelar", confirmButtonColor: "#758da6",
         preConfirm: () => {
-            const de = $("#shopee_ini").val();
-            const ate = $("#shopee_fim").val();
+            const de = $("#busca_ini").val();
+            const ate = $("#busca_fim").val();
             if (!de || !ate) return Swal.showValidationMessage("Informe as duas datas.");
             if (ate < de) return Swal.showValidationMessage("A data final é anterior à inicial.");
+            if ((Date.parse(ate) - Date.parse(de)) / 86400000 + 1 > p.dias) return Swal.showValidationMessage(`O período é de no máximo ${p.dias} dias.`);
             return { data_inicial: de, data_final: ate };
         },
     });
     if (!r0.isConfirmed) return;
-    Swal.fire({ title: "Buscando na Shopee...", text: "Pode levar alguns minutos em períodos longos.", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-    const r = await api_requisicao("POST", url(c, "/sincronizar"), r0.value);
+    Swal.fire({ title: `Buscando ${p.em}...`, html: '<span id="busca_andamento">Pode levar alguns minutos em períodos longos.</span>', allowOutsideClick: false, allowEscapeKey: false, didOpen: () => Swal.showLoading() });
+    const soma = { novos: 0, existentes: 0, avisos: [] };
+    let r;
+    let continuar = "";
+    let etapas = 0;
+    do {
+        r = await api_requisicao("POST", url(c, "/sincronizar"), { ...r0.value, continuar });
+        if (!r.ok) break;
+        soma.novos += Number(r.dados.novos || 0);
+        soma.existentes += Number(r.dados.existentes || 0);
+        soma.avisos.push(...(r.dados.avisos || []));
+        continuar = r.dados.incompleto ? String(r.dados.continuar || "") : "";
+        etapas += 1;
+        if (continuar) $("#busca_andamento").text(soma.novos || soma.existentes ? `${soma.novos + soma.existentes} movimento(s) até agora. Continuando...` : `Aguardando ${p.carteira} preparar os dados...`);
+    } while (continuar && etapas < 60);
     if (!r.ok) {
         Swal.close();
-        return avisarErro(r, "Não foi possível buscar na Shopee");
+        await avisarErro(r, `Não foi possível buscar ${p.em}`);
+    } else {
+        const avisos = [...new Set(soma.avisos)];
+        if (continuar) avisos.unshift("A busca ainda não terminou. Busque o mesmo período de novo para completar: nada fica duplicado.");
+        const mensagem = etapas > 1 ? `${soma.novos} movimento(s) novo(s), ${soma.existentes} já trazido(s) antes.` : r.dados.message;
+        await Swal.fire({
+            icon: avisos.length ? "warning" : "success", title: `Recebimentos ${p.do}`,
+            html: `<div class="text-left small">${escapar(mensagem)}${avisos.length ? `<ul class="mb-0 mt-2">${avisos.slice(0, 20).map((a) => `<li>${escapar(a)}</li>`).join("")}</ul>` : ""}</div>`,
+            confirmButtonColor: "#758da6", confirmButtonText: "Entendi",
+        });
+        $("#filtro_data_inicial").val(r0.value.data_inicial);
+        $("#filtro_data_final").val(r0.value.data_final);
     }
-    const avisos = r.dados.avisos || [];
-    await Swal.fire({
-        icon: avisos.length ? "warning" : "success", title: "Repasses da Shopee",
-        html: `<div class="text-left small">${escapar(r.dados.message)}${avisos.length ? `<ul class="mb-0 mt-2">${avisos.slice(0, 20).map((a) => `<li>${escapar(a)}</li>`).join("")}</ul>` : ""}</div>`,
-        confirmButtonColor: "#758da6", confirmButtonText: "Entendi",
-    });
-    ctx.recarregarContas();
+    await ctx.recarregarContas();
     ctx.recarregar(false);
 }
 
@@ -171,7 +198,7 @@ export async function baixar(ctx, chaves) {
 // ---------------------------------------------------------------- devolução com líquido zero
 
 /**
- * Conciliar devolução: lança na conta do Mercado Pago as linhas do extrato da venda devolvida (venda, reembolso das
+ * Conciliar devolução: lança na conta movimento as linhas do extrato da venda devolvida (venda, reembolso das
  * tarifas e devolução ao comprador, que se anulam) e liga os movimentos ao pedido do SAX, sem baixar título.
  */
 export async function conciliarDevolucao(ctx, chaves) {
@@ -197,7 +224,7 @@ export async function conciliarDevolucao(ctx, chaves) {
         confirmButtonText: "Conciliar", cancelButtonText: "Cancelar", showCancelButton: true, confirmButtonColor: "#375265",
         html: `<div class="text-left small">${linhas}
             <div class="d-flex justify-content-between border-top mt-1 pt-1"><span>Efeito no saldo da conta ${escapar(conta.apelido || "")}</span><strong>${moeda(creditos - debitos)}</strong></div>
-            <p class="text-muted mt-2 mb-0">Os lançamentos entram na data de liberação, como no extrato do Mercado Pago, e a venda fica ligada ao pedido do SAX. Nenhum título é baixado.</p>
+            <p class="text-muted mt-2 mb-0">Os lançamentos entram na data de liberação, como no extrato ${plataforma(conta).do === "do Mercado Livre" ? "do Mercado Pago" : plataforma(conta).do}, e a venda fica ligada ao pedido do SAX. Nenhum título é baixado.</p>
             ${avisos.length ? `<div class="alert alert-warning py-2 mt-2 mb-0">${avisos.map(escapar).join("<br>")}</div>` : ""}</div>`,
     });
     if (!ok.isConfirmed) return;
@@ -278,7 +305,7 @@ export async function lancarAvulso(ctx, chaves) {
     const $m = janela("Lançamento avulso", `${vendas.length} movimento(s) · conta ${escapar(conta.apelido || conta.usuario_externo_id)}`, "modal-lg");
     $m.find(".modal-body").html(`<form onsubmit="return false">
         <div class="mb-3">${lista}</div>
-        <p class="ajuda">${creditos.length ? `<strong>Crédito</strong>: entra na conta do Mercado Pago com o plano e o centro de custo escolhidos. ` : ""}${debitos.length ? `<strong>Débito</strong>: vira título a pagar já pago ao fornecedor${saque ? " (ou, no saque, transferência para a conta do banco)" : ""}. ` : ""}A data é a da liberação no relatório.</p>
+        <p class="ajuda">${creditos.length ? `<strong>Crédito</strong>: entra na conta movimento com o plano e o centro de custo escolhidos. ` : ""}${debitos.length ? `<strong>Débito</strong>: vira título a pagar já pago ao fornecedor${saque ? " (ou, no saque, transferência para a conta do banco)" : ""}. ` : ""}A data é a da liberação.</p>
         ${misto ? `<div class="alert alert-info small py-2">Créditos e débitos juntos: cada movimento usa o plano, o centro de custo, o fornecedor e o tipo de pagamento dos <strong>parâmetros do seu tipo</strong> (Contas e parâmetros). Para escolher à mão, lance os créditos e os débitos separados.</div>` : ""}
         <div class="row ${misto ? "d-none" : ""}">
             <div class="col-md-6">${campo("av_plano", "Plano financeiro", true, textoCodigo("plano", p.plano), p.plano || "")}</div>
@@ -362,7 +389,7 @@ export async function aceitarDiferenca(ctx, v, aceitar) {
     if (aceitar) {
         const ok = await Swal.fire({
             icon: "question", title: "Aceitar a diferença?", showCancelButton: true, confirmButtonText: "Aceitar", cancelButtonText: "Cancelar", confirmButtonColor: "#375265",
-            html: `<p class="small text-left mb-0">O título do ${escapar(nomeVenda(v))} será baixado pelo valor do Mercado Livre (${moeda(v.valor_titulo)}): a diferença de <strong>${moeda(Math.abs(v.diferenca))}</strong> entra como <strong>${v.diferenca > 0 ? "acréscimo" : "desconto"}</strong> no título. Depois, baixe a venda.</p>`,
+            html: `<p class="small text-left mb-0">O título do ${escapar(nomeVenda(v))} será baixado pelo valor ${plataforma(conta).do} (${moeda(v.valor_titulo)}): a diferença de <strong>${moeda(Math.abs(v.diferenca))}</strong> entra como <strong>${v.diferenca > 0 ? "acréscimo" : "desconto"}</strong> no título. Depois, baixe a venda.</p>`,
         });
         if (!ok.isConfirmed) return;
     }

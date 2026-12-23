@@ -12,7 +12,7 @@ use CodeIgniter\Exceptions\PageNotFoundException;
  * (services/fiscal/dfe): busca na SEFAZ, manifestação, XML, DANFE e o certificado digital A1 de cada empresa.
  *
  * Permissão 1043 - Documentos fiscais recebidos (MD-e): .01 Consultar, .02 Buscar na SEFAZ, .03 Manifestar,
- * .04 Lançar entrada (etapa 6), .05 Relatórios, .06 Certificado e configuração. Para consultar também valem as do desktop:
+ * .04 Lançar entrada (com a 032.01), .05 Relatórios, .06 Certificado e configuração. Para consultar também valem as do desktop:
  * 033.20 (NF-e) e 485.01 (CT-e); a API filtra o tipo de documento de cada uma.
  */
 class Received_documents extends BaseController
@@ -26,6 +26,7 @@ class Received_documents extends BaseController
     private const CONSULTAR = ['1043.01', '033.20', '485.01'];
     private const RELATORIOS = '1043.05';
     private const CONFIGURAR = '1043.06';
+    private const LANCAR = ['1043.04', '032.01']; // lançar também exige a permissão da nota de entrada
     private const FILTROS = ['empresa', 'tipo', 'manifesto', 'de', 'ate', 'texto', 'avancado'];
     private const ORDENACOES = ['emissao', 'tipo', 'emitente', 'valor', 'situacao_doc', 'manifesto', 'autorizacao', 'empresa', 'chave', 'nsu'];
     private const MANIFESTACAO = [
@@ -90,6 +91,7 @@ class Received_documents extends BaseController
         );
         $this->scripts_m[] = '/dist/js/sales/received_documents/index.js';
         $this->context['manifestacoes'] = self::MANIFESTACAO;
+        $this->context['permissao_lancar'] = self::LANCAR;
         return $this->tela('sales/received_documents/index');
     }
 

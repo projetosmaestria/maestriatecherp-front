@@ -38,7 +38,7 @@
         <div class="tela-cabecalho">
             <div class="tn-titulo">
                 <h1>Conciliação marketplace</h1>
-                <p>Mercado Livre (relatório de liberações do Mercado Pago) e Shopee (repasses buscados na loja): confira, baixe as vendas e lance tarifas e outros movimentos.</p>
+                <p>Mercado Livre, Shopee, Pagar.me e Mercado Pago: confira o que foi recebido, baixe as vendas e lance tarifas e outros movimentos.</p>
             </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-conciliacao-marketplace', 'a conciliação marketplace') ?>
@@ -56,11 +56,11 @@
                 <button type="button" id="btnLotes" class="btn btn-outline-secondary" title="Lotes gravados (estorno)">
                     <i class="fas fa-history mr-1"></i> Lotes
                 </button>
-                <button type="button" id="btnContas" class="btn btn-outline-secondary" <?= bloqueio_permissao('465.04') ?> title="Contas do Mercado Livre, lojas da Shopee e parâmetros por tipo">
+                <button type="button" id="btnContas" class="btn btn-outline-secondary" <?= bloqueio_permissao('465.04') ?> title="Contas do Mercado Livre, da Shopee, do Pagar.me e do Mercado Pago e parâmetros por tipo">
                     <i class="fas fa-store mr-1"></i> Contas e parâmetros
                 </button>
-                <button type="button" id="btnBuscarShopee" class="btn btn-primary d-none" <?= bloqueio_permissao('465.02') ?> title="Busca na Shopee os repasses liberados no período (pedidos, taxas, devoluções, saques)">
-                    <i class="fas fa-sync-alt mr-1"></i> Buscar na Shopee
+                <button type="button" id="btnBuscar" class="btn btn-primary d-none" <?= bloqueio_permissao('465.02') ?> title="Busca pela API os recebimentos da conta no período">
+                    <i class="fas fa-sync-alt mr-1"></i> <span>Buscar</span>
                 </button>
                 <button type="button" id="btnImportar" class="btn btn-primary" <?= bloqueio_permissao('465.02') ?>>
                     <i class="fas fa-file-upload mr-1"></i> Importar arquivo
@@ -114,7 +114,7 @@
                 <div class="mkt-barra-selecao d-none" id="barra_selecao" role="region" aria-label="Ações nas vendas selecionadas">
                     <span class="resumo" id="resumo_selecao"></span>
                     <button type="button" class="btn btn-outline-secondary" id="btnIgnorarSel" <?= bloqueio_permissao('465.02') ?>><i class="fas fa-eye-slash mr-1"></i> <span>Ignorar</span></button>
-                    <button type="button" class="btn btn-outline-secondary" id="btnDevolucaoSel" <?= bloqueio_permissao('465.02') ?> title="Lança na conta do Mercado Pago a venda, o reembolso das tarifas e a devolução ao comprador (líquido zero), como no extrato, e liga ao pedido do SAX"><i class="fas fa-undo-alt mr-1"></i> <span>Conciliar devolução</span></button>
+                    <button type="button" class="btn btn-outline-secondary" id="btnDevolucaoSel" <?= bloqueio_permissao('465.02') ?> title="Lança na conta movimento a venda, o reembolso das tarifas e a devolução ao comprador (líquido zero), como no extrato, e liga ao pedido do SAX"><i class="fas fa-undo-alt mr-1"></i> <span>Conciliar devolução</span></button>
                     <button type="button" class="btn btn-outline-secondary" id="btnAvulsoSel" <?= bloqueio_permissao('465.02') ?>><i class="fas fa-receipt mr-1"></i> <span>Lançar avulso</span></button>
                     <button type="button" class="btn btn-primary" id="btnBaixarSel" <?= bloqueio_permissao('465.02') ?>><i class="fas fa-check-double mr-1"></i> <span>Baixar selecionadas</span></button>
                 </div>

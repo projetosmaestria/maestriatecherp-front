@@ -59,6 +59,12 @@ function mudar(novo) {
     aoMudar(valorOutrasDespesas());
 }
 
+/** Valor vindo de fora (XML do fornecedor): substitui o digitado e a composição. */
+export function definirOutrasDespesas(novo) {
+    composicao = null;
+    mudar(Number(novo) || 0);
+}
+
 /**
  * Liga o campo #outras_despesas e o link #btn_composicao_despesas da tela.
  * @param {{ aoMudar: (valor: number) => void }} opcoes chamado quando o valor muda (refazer o total e as parcelas)
