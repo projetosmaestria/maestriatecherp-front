@@ -4,6 +4,7 @@ import { buscarProduto } from "../../../helpers/buscas/produto.js";
 import { buscarGrupoProduto, textoGrupo } from "../../../helpers/buscas/grupo.js";
 import { buscarClassificacaoFiscal } from "../../../helpers/buscas/classificacao_fiscal.js";
 import { configBuscaPedidoFornecedor } from "../../../helpers/buscas/orcamento_compra.js";
+import { abrirDiferencas } from "./diferencas_xml_nota.js";
 
 /*
  * Importar o XML da NF-e do fornecedor na nota de entrada (computador e celular; api/docs/nota_entrada/03_importar_xml.md).
@@ -351,7 +352,7 @@ async function preencher() {
     const obs = String($("#observacoes").val() || "");
     if (c.observacoes && !obs.includes(c.observacoes)) $("#observacoes").val(obs ? `${obs}\n${c.observacoes}` : c.observacoes);
     window.produtosSelecionados = linhas;
-    if (linhas.some((l) => l.pedido)) opcoes.ligarPedido(r.pedido_cabecalho, { filial: nota.filial, fornecedor: nota.fornecedor });
+    if (linhas.some((l) => l.pedido)) opcoes.ligarPedido(r.pedido_cabecalho, { filial: nota.filial, fornecedor: nota.fornecedor, rateio: r.pedido_rateio });
     documento();
     desenharFaixa();
     opcoes.aoMudar();
@@ -376,7 +377,7 @@ function desenharFaixa() {
     const semParcelas = nota.parcelas.length ? "As parcelas são as do XML; escolha a forma de pagamento para vê-las." : "O XML não traz parcelas que somem o total: valem as da forma de pagamento.";
     $("#campo_bloco_produtos .card-body").first().prepend(`<div id="xml_na_nota" class="alert alert-light border small m-2 d-flex flex-wrap justify-content-between align-items-center" style="gap:.25rem 1rem">
         <span><i class="fas fa-file-code mr-1" aria-hidden="true"></i><b>XML da NF-e nº ${escapar(nota.dados.numero)}</b> · ${escapar(nota.dados.emitente)} · ${reais(nota.dados.total)}. ${semParcelas}</span>
-        <button type="button" class="btn btn-sm btn-outline-danger" id="btn-remover-xml">Remover XML</button></div>`);
+        <span><button type="button" class="btn btn-sm btn-outline-primary mr-1" id="btn-diferencas-xml">Comparar com a regra fiscal</button><button type="button" class="btn btn-sm btn-outline-danger" id="btn-remover-xml">Remover XML</button></span></div>`);
 }
 
 /** Tira o XML da nota. Os itens ficam, menos os que só existem por causa dele (produto ou unidade a cadastrar). */
@@ -393,6 +394,16 @@ function remover() {
     opcoes.aoMudar();
     if ($("#forma_pagamento_id").val()) opcoes.SetParcelas();
     return antes - window.produtosSelecionados.length;
+}
+
+/** Impostos do XML × regra fiscal nos itens que já têm produto cadastrado. */
+function comparar() {
+    const entrada = opcoes.entrada();
+    const linhas = window.produtosSelecionados || [];
+    if (!nota || !entrada) return;
+    const produtos = entrada.produtos.map((p, i) => ({ ...p, xml_item: linhas[i].xml ? linhas[i].xml.item : undefined, cfop: linhas[i].cfop })).filter((p, i) => p.xml_item && !linhas[i].xml.produto_novo);
+    if (!produtos.length) { toastr.warning("Os itens deste XML são produtos novos: a comparação só é feita com produto já cadastrado."); return; }
+    abrirDiferencas({ ...entrada, produtos, xml: nota.xml });
 }
 
 async function perguntarRemover(texto) {
@@ -533,7 +544,7 @@ function soltarRecebido() {
 /**
  * Liga o botão "Importar XML".
  * @param {object} o funções da tela: definirFornecedor(codigo), escolherSerie(), definirOutras(valor), aoMudar(),
- *   SetParcelas(), ligarPedido(cabecalho, contexto)
+ *   SetParcelas(), ligarPedido(cabecalho, contexto), entrada() → corpo do cálculo dos impostos
  */
 export function iniciarImportarXml(o) {
     opcoes = o;
@@ -545,6 +556,7 @@ export function iniciarImportarXml(o) {
     });
     $arquivo.on("change", function () { escolherArquivo(this.files[0]); });
     $(document).on("click", "#btn-remover-xml", () => perguntarRemover("Os itens continuam na nota, menos os produtos e as unidades que seriam cadastrados. Os impostos passam a ser os da regra fiscal."));
+    $(document).off("click.diferencas").on("click.diferencas", "#btn-diferencas-xml", comparar);
     // Depois do tratamento da série (que limpa o número): volta o documento do XML
     $(document).on("change.xml_nota", "#serie", () => { if (nota) documento(); });
     const parcelas = document.getElementById("tb_parcelas");

@@ -28,6 +28,7 @@ function montarEntrada({ filial, fornecedor, cliente, nota_origem, transacao, pr
       valor_unitario: Number(it.valor_unitario) || 0,
       desconto: Number(it.valor_desconto) || 0,
       ...(it.tributos ? { tributos: it.tributos } : {}),
+      ...(it.ibscbs ? { ibscbs: it.ibscbs } : {}),
       ...(nota_origem && it.item_origem ? { origem: { nota: Number(nota_origem), item: Number(it.item_origem) } } : {}),
     })),
     ...servicos,
@@ -59,11 +60,12 @@ function desenharResumo(alvo, resultado) {
   const t = (resultado.produtos && resultado.produtos.totais) || {};
   const s = (resultado.servicos && resultado.servicos.totais) || {};
   const valor = (x) => Number(x) || 0;
+  const ibsCbs = (resultado.total && resultado.total.ibscbs) || {};
   const retido = valor(resultado.total && resultado.total.retencoes && resultado.total.retencoes.total);
   const linhas = [
     ["ICMS", t.icms], ["ICMS-ST", t.icmsSt], ["IPI", t.ipi], ["FCP", t.fcp], ["FCP-ST", t.fcpSt], ["DIFAL", t.difal],
     ["II", t.ii], ["PIS", valor(t.pis) + valor(s.pis)], ["COFINS", valor(t.cofins) + valor(s.cofins)],
-    ["CSLL", s.csll], ["ISS", s.iss], ["INSS", s.inss && s.inss.valor], ["IRRF", s.irrf && s.irrf.valor],
+    ["CSLL", s.csll], ["ISS", s.iss], ["INSS", s.inss && s.inss.valor], ["IRRF", s.irrf && s.irrf.valor], ["IBS", ibsCbs.ibs], ["CBS", ibsCbs.cbs],
   ].filter(([, v]) => Number(v) > 0);
   const avisos = (resultado.avisos || []).map((a) => `<li>${escapar(a)}</li>`).join("");
   $alvo.html(
@@ -71,7 +73,7 @@ function desenharResumo(alvo, resultado) {
       ? `<dl class="mb-1">${linhas.map(([r, v]) => `<dt>${r}</dt><dd>R$ ${moeda(v)}</dd>`).join("")}</dl>`
       : '<div class="ajuda mb-1">Sem impostos destacados nesta nota.</div>')
     + (retido > 0 ? `<dl class="mb-1"><dt>Retenções descontadas</dt><dd>- R$ ${moeda(retido)}</dd></dl>` : "")
-    + '<div class="ajuda">PIS e COFINS não somam no total. ' + (resultado.doXml ? "Impostos do XML do fornecedor; ao salvar, são conferidos de novo." : "Calculado pelas regras fiscais; ao salvar, a API calcula de novo.") + '</div>'
+    + '<div class="ajuda">PIS, COFINS, IBS e CBS não somam no total. ' + (resultado.doXml ? "Impostos do XML do fornecedor; ao salvar, são conferidos de novo." : "Calculado pelas regras fiscais; ao salvar, a API calcula de novo.") + '</div>'
     + (avisos ? `<ul class="ajuda pl-3 mb-0 mt-1">${avisos}</ul>` : ""),
   );
 }
@@ -108,7 +110,7 @@ async function abrirTributosItem({ produto, aoSalvar, titulo = "Impostos digitad
     width: 760,
     html: `
       <p class="text-left mb-2"><b>${escapar(descricao || `${produto.codigo} - ${produto.descricao}`)}</b></p>
-      <p class="text-left ajuda mb-3">${escapar(ajuda || "Os valores digitados substituem as regras fiscais neste item (o IBS/CBS continua pela regra).")} Deixe em branco o que não se aplica.</p>
+      <p class="text-left ajuda mb-3">${escapar(ajuda || "Os valores digitados substituem as regras fiscais neste item (o IBS/CBS tem uma janela própria).")} Deixe em branco o que não se aplica.</p>
       <div class="row">
         ${campo("trib_cst", "CST do ICMS (com a origem)", t.cst, "Ex.: 000, 010, 090 ou 0102 no Simples", true)}
         ${campo("trib_aliq_icms", "Alíquota do ICMS (%)", t.aliquota_icms)}
