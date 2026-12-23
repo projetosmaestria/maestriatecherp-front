@@ -401,6 +401,16 @@ $presencaSel = fn($codigo) => ($presencaAtual !== null && (int) $presencaAtual =
                                     <input type="date" class="form-control" id="previsao_entrega" name="previsao_entrega" value="<?= (isset($venda)) ? $venda->previsao_entrega : '' ?>">
                                 </div>
 
+                                <?php /* Validade só do orçamento: vazia no novo = a padrão da empresa; mudar exige 017.66 */ ?>
+                                <?php if ((string) ($tipoVenda ?? '1') !== '3'): ?>
+                                <?php $semValidade = bloqueio_permissao('017.66') ?>
+                                <div class="form-group has-error">
+                                    <label for="data_validade">Validade</label>
+                                    <input type="date" class="form-control" id="data_validade" name="data_validade" onchange="this.setAttribute('data-alterada', 'S')" value="<?= isset($venda) && ($venda->data_validade ?? '') > '1900-01-01' ? esc($venda->data_validade) : '' ?>" <?= $semValidade ? 'readonly ' . $semValidade : '' ?>>
+                                    <?php if (!isset($venda)): ?><small class="ajuda d-block">Em branco, vale a validade padrão da empresa.</small><?php endif ?>
+                                </div>
+                                <?php endif ?>
+
                                 <!-- Dados complementares -->
                                 <div class="parametro_campo" id="campo_complemento">
                                     <div class="form-group has-error">
