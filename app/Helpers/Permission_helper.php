@@ -195,6 +195,9 @@ if (!function_exists('permissoes_grupos')) {
                     '12' => ['alterar os descontos especiais de produtos do cliente', 'Descontos especiais para produtos'],
                     '23' => ['alterar os avalistas de clientes', 'Avalistas'],
                     '10' => ['consultar os históricos do cliente', 'Consultar observações'],
+                    '30' => ['ver as promessas de pagamento do cliente', 'Visualizar/Consultar Promessas'],
+                    '31' => ['incluir promessas de pagamento do cliente', 'Inserir Promessas'],
+                    '32' => ['excluir promessas de pagamento do cliente', 'Excluir Promessas'],
                     '11' => ['ver os produtos comprados pelo cliente', 'Produtos comprados por este cliente'],
                     '16' => ['ver os serviços comprados pelo cliente', 'Serviços comprados por este cliente'],
                     '17' => ['ver os movimentos de saldo/R.M.A. do cliente', 'Movimentos de R.M.A./Saldo de produtos deste cliente'],
@@ -1331,7 +1334,10 @@ if (!function_exists('permissoes_grupos')) {
             ],
             '032' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; 032 - Entradas',
-                'funcoes' => ['01' => ['lançar notas de entrada e incluir ou remover as fotos delas', 'Acessar']],
+                'funcoes' => [
+                    '01' => ['lançar notas de entrada e incluir ou remover as fotos delas', 'Acessar'],
+                    '02' => ['alterar a data de emissão da nota de entrada', 'Alterar Data de Emissão'],
+                ],
             ],
             // Cadastro de CT-e pela Consulta CT-e (o desktop não confere permissão; visualizar é a 033.01)
             '1065' => [
@@ -1495,6 +1501,7 @@ if (!function_exists('permissoes_grupos')) {
                     '07' => ['baixar pagamentos', 'Baixar'],
                     '08' => ['estornar baixas de pagamentos', 'Estornar'],
                     '09' => ['dar ou retirar o aceite de pagamentos', 'Aceite'],
+                    '19' => ['criar, alterar e excluir tarefas dos títulos a pagar', 'Adicionar Tarefa(CRM)'],
                     '17' => ['usar os anexos dos títulos a pagar', 'Anexos'],
                     '15' => ['baixar pagamentos ainda não aprovados', 'Baixar pagamento sem aprovação'],
                     '10' => ['cancelar agrupamentos/desmembramentos de pagamentos', 'Cancelar agrup./desmemb.'],
@@ -2229,6 +2236,7 @@ if (!function_exists('permissoes_grupos')) {
                     '18' => ['enviar ou retirar títulos de caução', 'Em Caução'],
                     '19' => ['ver os detalhes do faturamento de origem', 'Detalhes do Faturamento'],
                     '20' => ['imprimir ou enviar boletos e imprimir duplicatas', '(Re)Imprimir documento de cobrança'],
+                    '28' => ['criar, alterar e excluir tarefas dos títulos a receber', 'Adicionar Tarefa(CRM)'],
                     '26' => ['usar os anexos dos títulos a receber', 'Anexos'],
                     '27' => ['exportar títulos para o RGBsys', 'Exportar Layout RGBsys'],
                     '23' => ['excluir históricos de cobrança', 'Excluir Histórico de Cobrança'],

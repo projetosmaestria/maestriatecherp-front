@@ -333,6 +333,30 @@ $recolhivel = function (string $id, string $titulo, string $resumo) {
                                             </div>
                                         </div>
                                     </div>
+                                    <?php if ($sufixo === '_finan'): ?>
+                                        <div class="col-6 col-md-4">
+                                            <div class="form-group">
+                                                <label class="d-block">Conexão segura</label>
+                                                <div class="custom-control custom-switch mt-2">
+                                                    <input type="checkbox" class="custom-control-input" id="tls_financeiro" <?= $bloqueio ?>>
+                                                    <label class="custom-control-label" for="tls_financeiro">Usar TLS/SSL</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-12 col-md-4">
+                                            <div class="form-group">
+                                                <label for="tls_financeiro_tipo">Tipo de conexão segura</label>
+                                                <select class="form-control" id="tls_financeiro_tipo" <?= $bloqueio ?>>
+                                                    <option value="">Padrão (SSL/TLS direto)</option>
+                                                    <option value="utUseImplicitTLS">SSL/TLS direto (porta 465)</option>
+                                                    <option value="utUseExplicitTLS">STARTTLS (porta 587)</option>
+                                                    <option value="utUseRequireTLS">STARTTLS obrigatório</option>
+                                                    <option value="utNoTLSSupport">Sem conexão segura</option>
+                                                </select>
+                                                <div class="ajuda">Só vale com "Usar TLS/SSL" ligado e porta diferente de 25.</div>
+                                            </div>
+                                        </div>
+                                    <?php endif ?>
                                     <?php if ($sufixo === ''): ?>
                                         <div class="col-12 col-md-4 d-flex align-items-end">
                                             <div class="form-group"><button type="button" class="btn btn-light border btn-testar-email" data-conta="nfe" <?= $bloqueio ?>><i class="fas fa-paper-plane mr-1"></i>Testar envio</button></div>

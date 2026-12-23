@@ -6,6 +6,22 @@ export const moeda = (v) => `R$ ${valor(v)}`;
 export const dataBr = (v) => (v ? String(v).slice(0, 10).split("-").reverse().join("/") : "");
 export const dataHoraBr = (v) => (v ? `${dataBr(v)} ${String(v).slice(11, 16)}`.trim() : "");
 
+/*
+ * O que muda de um marketplace para outro. arquivo: importa o relatório de liberações; dias: período máximo de cada busca
+ * pela API (sem ele, não há busca); chave: ligada pela chave da API da própria empresa (services/marketplace/gateways da API).
+ */
+export const PLATAFORMAS = {
+    MERCADO_LIVRE: { nome: "Mercado Livre", carteira: "Mercado Pago", no: "no Mercado Pago", do: "do Mercado Livre", arquivo: true },
+    SHOPEE: { nome: "Shopee", carteira: "carteira da Shopee", no: "na carteira da Shopee", do: "da Shopee", em: "na Shopee", dias: 92 },
+    "PAGAR.ME": { nome: "Pagar.me", carteira: "Pagar.me", no: "no Pagar.me", do: "do Pagar.me", em: "no Pagar.me", dias: 92, chave: true },
+    MERCADO_PAGO: { nome: "Mercado Pago", carteira: "Mercado Pago", no: "no Mercado Pago", do: "do Mercado Pago", em: "no Mercado Pago", dias: 31, chave: true, arquivo: true },
+};
+export const plataforma = (conta) => PLATAFORMAS[conta && conta.plataforma] || PLATAFORMAS.MERCADO_LIVRE;
+/** A conta busca os recebimentos pela API? A do Mercado Pago cadastrada à mão só importa o arquivo. */
+export const temBusca = (conta) => !!conta && !!plataforma(conta).dias && conta.manual !== "S";
+/** "parcela 2 de 6" / "parcelas 1 a 6 de 6", quando a venda foi recebida em partes. */
+export const textoParcelas = (p) => (!p ? "" : p.inicio === p.fim ? `parcela ${p.inicio} de ${p.total}` : `parcelas ${p.inicio} a ${p.fim} de ${p.total}`);
+
 export const SITUACOES = {
     CONCILIAVEL: { rotulo: "Conciliável", cor: "#16a34a" },
     DIFERENCA: { rotulo: "Diferença de valor", cor: "#d97706" },

@@ -12,6 +12,8 @@ import { estado, novoUid, lerNum, arred, fmt, fmtQtd, reais, escapar, mudou, sem
  * IBS/CBS (consulta), tabela de preços (031.13), complemento, lote e série (rastreabilidade), ordem de compra do
  * cliente, custo (031.15), setor e drawback (exportação, CFOPs 7.127 e 7.211). Na devolução, os itens vêm da nota de
  * origem com o saldo que ainda pode ser devolvido (GET /faturamentos/saida/devolucao/:nota).
+ * No serviço: desconto, CFOP, ISS e PIS/COFINS/CSLL digitados (033.19, cada grupo no lugar da regra fiscal), IBS/CBS
+ * (consulta), custo (031.15) e complemento; CFOP, ISS e PIS/COFINS podem ir para todos os serviços da nota de uma vez.
  */
 
 const CFOPS_DRAWBACK = ["7127", "7211"];
@@ -36,6 +38,31 @@ export function definirListas({ setores: s = [], tabelas: t = [] }) {
 function previaDoItem(indice) {
     const p = estado.previa && Array.isArray(estado.previa.itens) ? estado.previa.itens[indice] : null;
     return p || null;
+}
+
+/** Prévia do produto ou do serviço (a API devolve as listas na ordem da tela). */
+function previaDe(i, tipo) {
+    if (tipo !== "S") return previaDoItem(estado.produtos.indexOf(i));
+    const lista = estado.previa && Array.isArray(estado.previa.servicos) ? estado.previa.servicos : [];
+    const p = lista[estado.servicos.indexOf(i)];
+    return p && Number(p.servico) === Number(i.servico) ? p : null;
+}
+
+const perc = (v) => `${(Number(v) || 0).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%`;
+
+function seloServico(i) {
+    const p = previaDe(i, "S");
+    const partes = [`Serviço ${escapar(i.servico)}`];
+    const cfop = i.cfop || (p && p.cfop) || "";
+    if (cfop) partes.push(`CFOP ${escapar(cfop)}${i.cfop ? " (informado)" : ""}`);
+    if (p && p.iss) partes.push(p.iss.valor ? `ISS ${fmt(p.iss.valor)} (${perc(p.iss.aliquota)}${p.iss.reter ? ", retido" : ""})` : "Sem ISS");
+    if (p && p.pis && (p.pis.valor || p.cofins.valor)) partes.push(`PIS ${fmt(p.pis.valor)} · COFINS ${fmt(p.cofins.valor)}${p.csll && p.csll.valor ? ` · CSLL ${fmt(p.csll.valor)}` : ""}${p.reter_pis_cofins ? " (retidos)" : ""}`);
+    const selos = [];
+    if (i.tributos && i.tributos.iss) selos.push('<span class="badge badge-info">ISS digitado</span>');
+    if (i.tributos && i.tributos.pis_cofins) selos.push('<span class="badge badge-info">PIS/COFINS digitados</span>');
+    if (i.custo_unitario !== null && i.custo_unitario !== undefined) selos.push(`<span class="badge badge-light border">Custo ${fmt(i.custo_unitario)}</span>`);
+    if (i.complemento) selos.push(`<span class="badge badge-light border" title="${escapar(i.complemento)}">Complemento</span>`);
+    return `<div class="grid-subtitulo">${partes.join(" · ")}</div>${selos.length ? `<div class="d-flex flex-wrap mt-1" style="gap:.25rem">${selos.join("")}</div>` : ""}`;
 }
 
 function seloProduto(i, indice) {
@@ -90,6 +117,12 @@ function menuServico() {
     const item = (acao, icone, texto) => `<a class="dropdown-item" href="#" data-acao="${acao}"><i class="fas ${icone} fa-fw mr-2 text-muted"></i>${texto}</a>`;
     return [
         item("desconto", "fa-percent", "Desconto do item"),
+        item("cfop", "fa-hashtag", "CFOP"),
+        item("iss", "fa-balance-scale", "ISS"),
+        item("pis_cofins", "fa-balance-scale", "PIS/COFINS/CSLL"),
+        item("ibscbs", "fa-landmark", "IBS/CBS"),
+        '<div class="dropdown-divider"></div>',
+        item("custo", "fa-coins", "Custo"),
         item("complemento", "fa-comment-alt", "Complemento / observação"),
         '<div class="dropdown-divider"></div>',
         item("remover", "fa-trash-alt", '<span class="text-danger">Remover o item</span>'),
@@ -98,8 +131,7 @@ function menuServico() {
 
 function linha(i, indice, tipo) {
     const titulo = `${escapar(i.descricao || (tipo === "P" ? `Produto ${i.produto}` : `Serviço ${i.servico}`))}`;
-    const sub = tipo === "P" ? seloProduto(i, indice)
-        : `<div class="grid-subtitulo">Serviço ${escapar(i.servico)}</div>${i.complemento ? '<span class="badge badge-light border mt-1">Complemento</span>' : ""}`;
+    const sub = tipo === "P" ? seloProduto(i, indice) : seloServico(i);
     return `
         <tr data-uid="${i.uid}" data-tipo="${tipo}">
             <td><div class="grid-titulo">${titulo}</div>${sub}</td>
@@ -130,7 +162,11 @@ export function atualizarSubtitulos() {
         $tr.find("td:first").html(`<div class="grid-titulo">${escapar(i.descricao || `Produto ${i.produto}`)}</div>${seloProduto(i, n)}`);
         $tr.find(".ns-total").text(fmt(totalItem(i)));
     });
-    estado.servicos.forEach((i) => $(`#ns_tabela_servicos tr[data-uid="${i.uid}"] .ns-total`).text(fmt(totalItem(i))));
+    estado.servicos.forEach((i) => {
+        const $tr = $(`#ns_tabela_servicos tr[data-uid="${i.uid}"]`);
+        $tr.find("td:first").html(`<div class="grid-titulo">${escapar(i.descricao || `Serviço ${i.servico}`)}</div>${seloServico(i)}`);
+        $tr.find(".ns-total").text(fmt(totalItem(i)));
+    });
 }
 
 const acharItem = (uid, tipo) => (tipo === "P" ? estado.produtos : estado.servicos).find((i) => i.uid === Number(uid));
@@ -203,7 +239,7 @@ function incluirServico() {
     buscarServico({
         titulo: "Incluir serviço",
         aoSelecionar: (s) => {
-            const i = { uid: novoUid(), servico: Number(s.codigo), descricao: String(s.descricao || "").trim(), quantidade: 1, valor_unitario: Number(s.valor || s.preco) || 0, desconto: 0 };
+            const i = { uid: novoUid(), servico: Number(s.codigo), descricao: String(s.descricao || "").trim(), quantidade: 1, valor_unitario: Number(s.valor || s.preco) || 0, desconto: 0, tributos: null, custo_unitario: null };
             estado.servicos.push(i);
             desenharItens();
             mudou();
@@ -265,6 +301,49 @@ function campo(id, rotulo, valor = "", extra = "") {
     return `<div class="form-group"><label for="${id}">${rotulo}</label><input type="text" class="form-control" id="${id}" value="${escapar(valor)}" ${extra}></div>`;
 }
 
+/** Caixa "Aplicar a todos os serviços da nota" das janelas do serviço (só com mais de um serviço). */
+function caixaTodos() {
+    if (estado.servicos.length < 2) return "";
+    return `<div class="custom-control custom-checkbox mt-3"><input type="checkbox" class="custom-control-input" id="ns_s_todos">
+        <label class="custom-control-label" for="ns_s_todos">Aplicar a todos os ${estado.servicos.length} serviços da nota</label></div>`;
+}
+
+/** Aplica a mudança no serviço da janela ou, com a caixa marcada, em todos. */
+function aplicarNosServicos($m, i, fn) {
+    const todos = $m.find("#ns_s_todos").is(":checked");
+    (todos ? estado.servicos : [i]).forEach(fn);
+    if (todos) { desenharItens(); mudou(); }
+}
+
+/** Troca um grupo de tributos do serviço (iss ou pis_cofins); null volta à regra fiscal. */
+function definirTributo(s, grupo, valor) {
+    const t = { ...(s.tributos || {}) };
+    if (valor) t[grupo] = { ...valor }; else delete t[grupo];
+    s.tributos = Object.keys(t).length ? t : null;
+}
+
+const campoPerc = (id, rotulo, v, col = "col-6 col-md-4") => `<div class="form-group ${col}"><label for="${id}">${rotulo}</label><input type="text" inputmode="decimal" class="form-control text-right" id="${id}" value="${v === undefined || v === null || v === "" ? "" : fmt(v)}"></div>`;
+const campoSn = (id, rotulo, v, col = "col-6 col-md-4") => `<div class="form-group ${col}"><label for="${id}">${rotulo}</label><select id="${id}" class="form-control"><option value="N">Não</option><option value="S" ${v ? "selected" : ""}>Sim</option></select></div>`;
+
+/** Percentual digitado: 0 a 100 com até 2 casas. Devolve null (com o aviso e o foco no campo) quando inválido. */
+function lerPerc($m, id, nome) {
+    const v = lerNum($m.find(id).val());
+    if (Number.isFinite(v) && v >= 0 && v <= 100 && Math.abs(v * 100 - Math.round(v * 100)) < 1e-6) return v;
+    toastr.warning(`${nome}: informe de 0 a 100, com até 2 casas decimais.`);
+    $m.find(id).trigger("focus");
+    return null;
+}
+
+/** Botão "Voltar à regra fiscal" (respeita a caixa "todos"), só quando o grupo foi digitado neste serviço. */
+function voltarARegra(i, grupo) {
+    if (!(i.tributos && i.tributos[grupo])) return null;
+    return { rotulo: "Voltar à regra fiscal", acao: ($m) => {
+        ($m.find("#ns_s_todos").is(":checked") ? estado.servicos : [i]).forEach((s) => definirTributo(s, grupo, null));
+        desenharItens();
+        mudou();
+    } };
+}
+
 const ACOES = {
     desconto(i) {
         const bruto = arred(i.quantidade * i.valor_unitario);
@@ -286,16 +365,20 @@ const ACOES = {
             },
         });
     },
-    cfop(i) {
-        const calculado = (previaDoItem(estado.produtos.indexOf(i)) || {}).cfop || "";
+    cfop(i, tipo) {
+        const servico = tipo === "S";
+        const calculado = i.cfop ? "" : (previaDe(i, tipo) || {}).cfop || "";
         editar({
             titulo: "CFOP do item", subtitulo: escapar(i.descricao),
-            corpo: `${campo("ns_cfop", "CFOP", i.cfop || "", 'inputmode="numeric" maxlength="5" placeholder="Ex.: 5.102"')}
-                <div class="ajuda">Em branco, vale o CFOP da regra fiscal${calculado ? ` (hoje ${escapar(calculado)})` : ""}. Na exportação, use um CFOP 7.xxx.</div>`,
+            corpo: `${campo("ns_cfop", "CFOP", i.cfop || "", `inputmode="numeric" maxlength="5" placeholder="Ex.: ${servico ? "5.933" : "5.102"}"`)}
+                <div class="ajuda">Em branco, vale o CFOP da regra fiscal${calculado ? ` (hoje ${escapar(calculado)})` : ""}. Na exportação, use um CFOP 7.xxx.</div>${servico ? caixaTodos() : ""}`,
             aoConfirmar: ($m) => {
                 const d = digitos($m.find("#ns_cfop").val());
                 if (d && !/^[1-7]\d{3}$/.test(d)) { toastr.warning("Informe o CFOP com 4 dígitos (ex.: 5102 ou 5.102)."); return false; }
-                i.cfop = d ? `${d[0]}.${d.slice(1)}` : "";
+                if (servico && d && !/^[567]/.test(d)) { toastr.warning("Na saída, o CFOP começa com 5, 6 ou 7."); return false; }
+                const cfop = d ? `${d[0]}.${d.slice(1)}` : "";
+                if (servico) aplicarNosServicos($m, i, (s) => { s.cfop = cfop; });
+                else i.cfop = cfop;
                 return true;
             },
         });
@@ -349,8 +432,70 @@ const ACOES = {
         });
     },
     origem(i) { ACOES.tributos(i, { foco: "#ns_t_origem" }); },
-    ibscbs(i) {
-        const p = previaDoItem(estado.produtos.indexOf(i));
+    iss(i) {
+        if (semPermissao("tributos")) return;
+        const p = (previaDe(i, "S") || {}).iss || {};
+        const t = (i.tributos && i.tributos.iss) || { aliquota: p.aliquota, reter: p.reter ? "S" : "N", percentual_base: p.percentual_base || "" };
+        editar({
+            titulo: "ISS do serviço", subtitulo: `${escapar(i.descricao)} · digitado no lugar da regra fiscal`,
+            corpo: `<div class="form-row">
+                    ${campoPerc("ns_s_aliq_iss", "Alíquota (%)", t.aliquota)}
+                    ${campoPerc("ns_s_base_iss", "Base (% do serviço)", t.percentual_base)}
+                    ${campoSn("ns_s_reter_iss", "Retido pelo tomador", t.reter === "S", "col-12 col-md-4")}
+                </div>
+                <div class="ajuda">Base em branco: vale o percentual do cadastro do cliente ou, sem ele, o valor inteiro do serviço. O item da lista de serviço e a tributação do município continuam pela regra de ISS. Alterar os tributos exige a permissão 033.19.</div>${caixaTodos()}`,
+            remover: voltarARegra(i, "iss"),
+            aoConfirmar: ($m) => {
+                const aliquota = lerPerc($m, "#ns_s_aliq_iss", "Alíquota do ISS");
+                if (aliquota === null) return false;
+                const base = lerPerc($m, "#ns_s_base_iss", "Base do ISS");
+                if (base === null) return false;
+                const reter = $m.find("#ns_s_reter_iss").val();
+                if (reter === "S" && !aliquota) { toastr.warning("Para reter o ISS, informe a alíquota."); $m.find("#ns_s_aliq_iss").trigger("focus"); return false; }
+                aplicarNosServicos($m, i, (s) => definirTributo(s, "iss", { aliquota, reter, percentual_base: base || undefined }));
+                return true;
+            },
+        });
+    },
+    pis_cofins(i) {
+        if (semPermissao("tributos")) return;
+        const p = previaDe(i, "S") || {};
+        const t = (i.tributos && i.tributos.pis_cofins) || {
+            cst_pis: p.pis && p.pis.cst, aliquota_pis: p.pis && p.pis.aliquota, cst_cofins: p.cofins && p.cofins.cst, aliquota_cofins: p.cofins && p.cofins.aliquota,
+            aliquota_csll: p.csll && p.csll.aliquota, reter: p.reter_pis_cofins ? "S" : "N", totaliza_em_csll: p.totaliza_em_csll ? "S" : "N",
+        };
+        const cst = (id, rotulo, v) => `<div class="form-group col-6"><label for="${id}">${rotulo}</label><input type="text" inputmode="numeric" maxlength="2" class="form-control" id="${id}" value="${escapar(v || "")}"></div>`;
+        editar({
+            titulo: "PIS/COFINS/CSLL do serviço", subtitulo: `${escapar(i.descricao)} · digitados no lugar da regra fiscal`,
+            corpo: `<div class="form-row">
+                    ${cst("ns_s_cst_pis", "CST do PIS", t.cst_pis)}${campoPerc("ns_s_aliq_pis", "PIS (%)", t.aliquota_pis, "col-6")}
+                    ${cst("ns_s_cst_cofins", "CST da COFINS", t.cst_cofins)}${campoPerc("ns_s_aliq_cofins", "COFINS (%)", t.aliquota_cofins, "col-6")}
+                    ${campoPerc("ns_s_aliq_csll", "CSLL (%)", t.aliquota_csll, "col-12 col-md-4")}
+                    ${campoSn("ns_s_reter_pc", "Reter os valores", t.reter === "S")}
+                    ${campoSn("ns_s_totaliza", "Totalizar em CSLL", t.totaliza_em_csll === "S")}
+                </div>
+                <div class="ajuda">Retidos, saem do total da nota e das parcelas; se a regra fiscal tiver valor mínimo de retenção, ele continua valendo. CST em branco vale 99. Alterar os tributos exige a permissão 033.19.</div>${caixaTodos()}`,
+            remover: voltarARegra(i, "pis_cofins"),
+            aoConfirmar: ($m) => {
+                const v = {};
+                for (const [campoCst, id, nome] of [["cst_pis", "#ns_s_cst_pis", "CST do PIS"], ["cst_cofins", "#ns_s_cst_cofins", "CST da COFINS"]]) {
+                    const c = String($m.find(id).val() || "").trim() || "99";
+                    if (!/^\d{2}$/.test(c)) { toastr.warning(`${nome}: informe 2 dígitos.`); $m.find(id).trigger("focus"); return false; }
+                    v[campoCst] = c;
+                }
+                for (const [k, id, nome] of [["aliquota_pis", "#ns_s_aliq_pis", "PIS"], ["aliquota_cofins", "#ns_s_aliq_cofins", "COFINS"], ["aliquota_csll", "#ns_s_aliq_csll", "CSLL"]]) {
+                    v[k] = lerPerc($m, id, nome);
+                    if (v[k] === null) return false;
+                }
+                v.reter = $m.find("#ns_s_reter_pc").val();
+                v.totaliza_em_csll = $m.find("#ns_s_totaliza").val();
+                aplicarNosServicos($m, i, (s) => definirTributo(s, "pis_cofins", v));
+                return true;
+            },
+        });
+    },
+    ibscbs(i, tipo) {
+        const p = previaDe(i, tipo);
         const x = p && p.ibscbs;
         const linhaT = (rotulo, t) => `<tr><td>${rotulo}</td><td class="text-right grid-numero">${fmt(t.aliquota, 4)}%</td><td class="text-right grid-numero">${reais(t.valor)}</td></tr>`;
         editar({
@@ -358,7 +503,7 @@ const ACOES = {
             corpo: x ? `<p class="mb-2">CST <b>${escapar(x.cst || "-")}</b> · classificação tributária <b>${escapar(x.classificacao || "-")}</b> · base ${reais(x.base)}</p>
                 <table class="table table-sm grid-padrao mb-2"><thead><tr><th>Tributo</th><th class="text-right">Alíquota</th><th class="text-right">Valor</th></tr></thead>
                 <tbody>${linhaT("IBS estadual", x.ibs_estadual)}${linhaT("IBS municipal", x.ibs_municipal)}${linhaT("CBS", x.cbs)}</tbody></table>
-                <div class="ajuda">Calculado pela regra de IBS/CBS do produto (Cadastros fiscais). Para mudar, ajuste a regra.</div>`
+                <div class="ajuda">Calculado pela regra de IBS/CBS do ${tipo === "S" ? "serviço" : "produto"} (Cadastros fiscais). Para mudar, ajuste a regra.</div>`
                 : '<p class="mb-0">Sem IBS/CBS calculado para este item (sem regra para a transação, ou a prévia ainda não foi feita).</p>',
         });
     },
@@ -376,18 +521,18 @@ const ACOES = {
             },
         });
     },
-    custo(i) {
+    custo(i, tipo) {
         if (semPermissao("custo")) return;
         editar({
             titulo: "Custo do item", subtitulo: `${escapar(i.descricao)} · na unidade do item`,
-            corpo: `<div class="form-group"><label for="ns_i_custo">Custo unitário (R$)</label><input type="text" inputmode="decimal" class="form-control text-right" id="ns_i_custo" value="${i.custo_unitario === null || i.custo_unitario === undefined ? "" : fmt(i.custo_unitario, 4)}"></div>
-                <div class="ajuda">Em branco, vale o custo médio do produto. Alterar o custo exige a permissão 031.15.</div>`,
+            corpo: `<div class="form-group"><label for="ns_i_custo">Custo unitário (R$)</label><input type="text" inputmode="decimal" class="form-control text-right" id="ns_i_custo" value="${i.custo_unitario === null || i.custo_unitario === undefined ? "" : fmt(i.custo_unitario, tipo === "S" ? 2 : 4)}"></div>
+                <div class="ajuda">Em branco, vale o custo ${tipo === "S" ? "do cadastro do serviço" : "médio do produto"}. Alterar o custo exige a permissão 031.15.</div>`,
             aoConfirmar: ($m) => {
                 const t = String($m.find("#ns_i_custo").val() || "").trim();
                 if (!t) { i.custo_unitario = null; return true; }
                 const v = lerNum(t);
                 if (!Number.isFinite(v) || v < 0) { toastr.warning("Informe um custo válido."); return false; }
-                i.custo_unitario = v;
+                i.custo_unitario = tipo === "S" ? arred(v) : v;
                 return true;
             },
         });
@@ -509,6 +654,8 @@ export function corpoItens() {
         })),
         servicos: estado.servicos.map((i) => ({
             servico: i.servico, quantidade: i.quantidade, valor_unitario: i.valor_unitario, desconto: i.desconto || 0, complemento: i.complemento || undefined,
+            cfop: i.cfop || undefined, tributos: i.tributos || undefined,
+            custo_unitario: i.custo_unitario === null || i.custo_unitario === undefined ? undefined : i.custo_unitario,
         })),
     };
 }

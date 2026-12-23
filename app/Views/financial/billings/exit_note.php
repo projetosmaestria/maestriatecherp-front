@@ -213,6 +213,12 @@ $ufs = $estados ?? [];
                                 <tbody></tbody>
                             </table>
                             <div class="ajuda px-3 py-2 ns-vazio" id="ns_servicos_vazio">Nenhum serviço. Use "Incluir serviço".</div>
+                            <div class="px-3 py-2 border-top">
+                                <div class="custom-control custom-checkbox">
+                                    <input type="checkbox" class="custom-control-input" id="ns_subtrair_iss">
+                                    <label class="custom-control-label" for="ns_subtrair_iss">Descontar o ISS retido do total da nota e das parcelas</label>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -469,6 +475,9 @@ $ufs = $estados ?? [];
                                 <dt class="col-7 font-weight-normal">ICMS</dt><dd class="col-5 text-right mb-1" data-total="icms">R$ 0,00</dd>
                                 <dt class="col-7 font-weight-normal">ICMS ST</dt><dd class="col-5 text-right mb-1" data-total="st">R$ 0,00</dd>
                                 <dt class="col-7 font-weight-normal">IPI</dt><dd class="col-5 text-right mb-1" data-total="ipi">R$ 0,00</dd>
+                                <dt class="col-7 font-weight-normal d-none" data-so-servico>ISS</dt><dd class="col-5 text-right mb-1 d-none" data-so-servico data-total="iss">R$ 0,00</dd>
+                                <dt class="col-7 font-weight-normal d-none" data-so-servico>ISS retido</dt><dd class="col-5 text-right mb-1 d-none" data-so-servico data-total="iss_retido">R$ 0,00</dd>
+                                <dt class="col-7 font-weight-normal d-none" data-so-servico>Retenções descontadas</dt><dd class="col-5 text-right mb-1 d-none" data-so-servico data-total="retencoes">R$ 0,00</dd>
                                 <dt class="col-7 font-weight-normal">Adicional financeiro</dt><dd class="col-5 text-right mb-1" data-total="adicional_financeiro">R$ 0,00</dd>
                             </dl>
                             <div class="d-flex justify-content-between align-items-baseline border-top pt-2">

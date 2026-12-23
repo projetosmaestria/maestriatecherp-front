@@ -310,14 +310,14 @@ async function escolherLotes(c) {
     }
     let atuais = agrupar(lotesEfetivos(c));
     if (!atuais.length) {
-        // Sem escolha: começa pela sugestão do desktop (lotes mais antigos com saldo no setor)
+        // Sem escolha: começa pela sugestão da API (os separados para a ordem e depois os mais antigos com saldo no setor)
         const r = await api_requisicao("GET", url(`/componentes/${encodeURIComponent(c.item)}/lotes?${new URLSearchParams({ setor: v.setor })}`));
         if (!r.ok) { avisarErroApi(r, "Lotes do componente"); return; }
         const nomes = new Map((r.dados.lotes || []).map((l) => [Number(l.lote_serie_id), l]));
         atuais = (r.dados.sugestao || []).map((s) => ({ ...s, lote: (nomes.get(Number(s.lote_serie_id)) || {}).lote || "", serie: (nomes.get(Number(s.lote_serie_id)) || {}).serie || "" }));
         if (num(r.dados.falta) > 0) toastr["warning"](`Os lotes com saldo no setor não cobrem a quantidade: faltam ${qtd(r.dados.falta, 4)}.`, "Lotes do componente");
     }
-    const escolhidos = await distribuirLotes({ produto: { codigo: c.produto, descricao: c.descricao }, quantidade: total, unidade: c.unidade || "", setor: v.setor, entSai: "S", lotes: atuais });
+    const escolhidos = await distribuirLotes({ produto: { codigo: c.produto, descricao: c.descricao }, quantidade: total, unidade: c.unidade || "", setor: v.setor, entSai: "S", lotes: atuais, ordem: { producao: dados.codigo, item: c.item } });
     if (!escolhidos) return;
     editar(c, "lotes", dividir(escolhidos, v.utilizado));
     atualizarLinha(c);

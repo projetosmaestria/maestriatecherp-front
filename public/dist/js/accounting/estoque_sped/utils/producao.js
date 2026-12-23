@@ -108,7 +108,7 @@ export function iniciarProducao({ consultar, registro, url, aoMudar }) {
                 escolhidos[id] = p ? p.codigo : null;
                 $m.find(`#${id}_texto`).text(p ? textoProduto(p) : "Selecionar produto").toggleClass("text-muted", !p).removeClass("is-invalid");
             };
-            buscarProduto({ titulo: id === "origem" ? "Produto que saiu" : "Produto que entrou", aoSelecionar: mostrar, aoLimpar: () => mostrar(null), temValor: !!escolhidos[id] });
+            buscarProduto({ titulo: id === "origem" ? "Produto que saiu" : "Produto que entrou", aoSelecionar: mostrar, aoLimpar: () => mostrar(null), temValor: () => !!escolhidos[id] });
         });
         $m.on("input", "input", function () { $(this).removeClass("is-invalid"); });
         $m.on("click", "#reclassificacao_gravar", async function () {

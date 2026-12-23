@@ -8,11 +8,13 @@ import { abrirExportacao } from "../../helpers/exportacao.js";
 import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
 import { carregarResumo, desenharResumo } from "./utils/detalhe.js";
 import { ligarAcoesReceber, lembrado } from "./utils/acoes.js";
+import { recursosProntos } from "../baixa/recursos.js";
 import { ligarCobrancaLote, atualizarBotaoCobranca } from "./utils/cobranca.js";
 import { verMarcados, exportarRgbsys } from "./utils/marcados.js";
 import { abrirBaixa } from "../baixa/baixa_titulos.js";
 import { ligarAlteracao } from "../../helpers/alteracao_dinamica.js";
 import { ligarSituacoesLote, atualizarBotaoSituacoes } from "../titulos_situacoes.js";
+import { ligarTarefasLote, atualizarBotaoTarefas, confirmarTarefas, pedeTarefas } from "../titulos_tarefas.js";
 
 /*
  * Financeiro > Contas a receber: listagem no padrão novo (situação em destaque, filtros na tela, filtro avançado,
@@ -117,6 +119,7 @@ function atualizarSelecao() {
     $("#btnBaixarSelecionados").prop("disabled", qtd === 0).html(`<i class="fas fa-hand-holding-usd mr-1"></i> Baixar${qtd ? ` (${qtd})` : " selecionados"}`);
     $("#btnVerMarcados").prop("disabled", qtd === 0).html(`<i class="fas fa-tasks mr-1"></i> Ver marcados${qtd ? ` (${qtd})` : ""}`);
     atualizarBotaoSituacoes(qtd);
+    atualizarBotaoTarefas(qtd);
     atualizarBotaoCobranca(qtd);
     $("#btnAlterarSelecionados").html(`<i class="fas fa-random mr-1"></i> Alterar${qtd ? ` (${qtd})` : ""}`);
     if (alteracao && alteracao.aberto()) alteracao.atualizarAlcance();
@@ -163,7 +166,7 @@ $(async function () {
     });
     let avancadoSalvo = null;
     try { avancadoSalvo = JSON.parse(ler(CHAVE_AVANCADO) || "null"); } catch (e) { avancadoSalvo = null; }
-    [, , colunasGrid] = await Promise.all([carregarEmpresas(salvos.filial), filtroAvancado.restaurar(avancadoSalvo), carregarColunasGrid("contas_receber")]);
+    [, , colunasGrid] = await Promise.all([carregarEmpresas(salvos.filial), filtroAvancado.restaurar(avancadoSalvo), carregarColunasGrid("contas_receber"), recursosProntos()]);
 
     // Grade com as colunas escolhidas pelo usuário; recriada quando ele muda as colunas
     const montarGrade = () => {
@@ -224,6 +227,9 @@ $(async function () {
     // Cartório, protesto, caução e perdido dos marcados, tudo ou nada
     ligarSituacoesLote({ tipo: "R", marcados: () => tabela.column(0).checkboxes.selected().toArray().map(String), aoConcluir: aposAlterar });
 
+    // Uma tarefa para cada título marcado
+    ligarTarefasLote({ tipo: "R", marcados: () => tabela.column(0).checkboxes.selected().toArray().map(String), aoConcluir: aposAlterar });
+
     // Boleto, envio e duplicata dos marcados
     ligarCobrancaLote({ marcados: () => tabela.column(0).checkboxes.selected().toArray().map(String), titulo: lembrado, aoAlterar: aposAlterar });
 
@@ -239,7 +245,15 @@ $(async function () {
         });
         if (!confirmacao.isConfirmed) return;
 
-        let resultado = await api_requisicao("DELETE", "/contas_receber/" + ids.join(","));
+        const url = "/contas_receber/" + ids.join(",");
+        let tarefas = "";
+        let resultado = await api_requisicao("DELETE", url);
+        // Títulos com tarefas: elas saem junto, depois de confirmado
+        if (pedeTarefas(resultado)) {
+            if (!(await confirmarTarefas(resultado))) return;
+            tarefas = "tarefas=1";
+            resultado = await api_requisicao("DELETE", `${url}?${tarefas}`);
+        }
         // Boleto registrado no banco: como o desktop, a remoção pede a baixa do boleto ao banco (102.34) depois de confirmada
         if (!resultado.ok && resultado.status === 409 && resultado.dados && resultado.dados.confirmar_boleto) {
             const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -253,7 +267,7 @@ $(async function () {
                 showCancelButton: true, confirmButtonText: "Baixar no banco e remover", cancelButtonText: "Cancelar", confirmButtonColor: "#d33",
             });
             if (!baixar.isConfirmed) return;
-            resultado = await api_requisicao("DELETE", "/contas_receber/" + ids.join(",") + "?baixar_boleto=S");
+            resultado = await api_requisicao("DELETE", `${url}?baixar_boleto=S${tarefas ? `&${tarefas}` : ""}`);
         }
         if (!resultado.ok) {
             if (resultado.status === 409) Swal.fire({ icon: "warning", title: "Nenhum título foi removido", html: String(resultado.mensagem || "").replace(/^Nenhum título foi excluído\.\s*/, "") + '<div class="small text-muted mt-2">Desmarque esses títulos e remova os demais. Para um título recebido, estorne a baixa antes.</div>' });

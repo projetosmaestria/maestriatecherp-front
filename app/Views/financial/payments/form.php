@@ -282,6 +282,7 @@ $busca = function (string $id, string $rotulo, bool $obrigatorio = false) use ($
                     </div>
                 </div>
                 <?php if ($method != 'create'): ?>
+                    <?= view('includes/tarefas_titulo', ['permissao_tarefa' => '115.19']) ?>
                     <?= $this->include('includes/historico_alteracoes') ?>
                 <?php endif ?>
             </div>

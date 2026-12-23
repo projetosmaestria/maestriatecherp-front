@@ -27,6 +27,9 @@ function coletar() {
     });
     dados.ativo = $("#ativo").is(":checked") ? "S" : "N";
     dados.categoria_produto_id = Number($("#categoria_produto_id").val()) || 0;
+    // Em branco usa o padrão da empresa; 0 = no mesmo dia
+    const tempo = String($("#tempo_compra_dias").val() ?? "").trim();
+    dados.tempo_compra_dias = tempo === "" ? null : tempo;
     dados.no_site = $("#no_site").is(":checked") ? "S" : "N";
     dados.gerar_loteproducao = $("#gerar_loteproducao").is(":checked") ? "S" : "N";
     if (integracoes.plug4market) dados.plug4market_id = String($("#plug4market_id").val() ?? "").trim();
@@ -47,6 +50,7 @@ function validar() {
     $(".is-invalid").removeClass("is-invalid");
     const d = coletar();
     const pendentes = Object.entries(CAMPOS).filter(([campo, c]) => c.obrigatorio && !d[campo]).map(([campo, c]) => ({ campo: "#" + campo, texto: c.rotulo }));
+    if (d.tempo_compra_dias !== null && !/^\d{1,3}$/.test(d.tempo_compra_dias)) pendentes.push({ campo: "#tempo_compra_dias", texto: "Tempo de compra (dias): número inteiro de 0 a 999 ou em branco" });
     if (!pendentes.length) return true;
 
     pendentes.forEach((p) => $(p.campo).addClass("is-invalid"));
@@ -111,6 +115,7 @@ async function carregar() {
     }
     const r = resultado.dados;
     Object.keys(CAMPOS).forEach((campo) => $("#" + campo).val(r[campo] ?? ""));
+    $("#tempo_compra_dias").val(r.tempo_compra_dias ?? "");
     $("#ativo").prop("checked", r.ativo !== "N");
     $("#no_site").prop("checked", r.no_site === "S");
     $("#gerar_loteproducao").prop("checked", r.gerar_loteproducao === "S");

@@ -11,6 +11,7 @@ use App\Controllers\BaseController;
  *   (integracao_empresa) e faz a integração aparecer no menu Integrações. Permissão 1013 (.01 consultar, .02 ativar).
  * - Integrações > Conciliadora: configuração da Conciliadora (antes, card da aba Integrações do Parâm. da Empresa).
  * - Integrações > Datafrete: cotação de frete (antes, menu Datafrete da tela Empresas do desktop). Mesmas permissões.
+ * - Integrações > Qive: captura de notas (antes, menu Qive da tela Empresas do desktop). Mesmas permissões.
  *   Permissão 1014 (.01 consultar, .03 alterar, .06 testar) ou, na transição, 315 (.01 / .03).
  * - Menu "Integrações": itensMenu(), com cache na sessão (renovado ao ativar/desativar na loja e a cada 10 minutos).
  */
@@ -233,6 +234,20 @@ class Integracoes extends BaseController
         $this->context['bloqueio_testar'] = self::bloqueioAlguma(['1014.06', '315.03']);
         $this->scripts_m[] = '/dist/js/param/integracoes/bb_pay.js';
         return $this->tela('param/integracoes/bb_pay');
+    }
+
+    /** GET param/integracoes/qive[/empresa] — Qive (captura de notas fiscais): situação, ambiente e acesso da API. */
+    public function qive($empresa = null)
+    {
+        if (!self::algumaPermissao(['1014.01', '315.01'])) {
+            return sem_permissao('1014.01', 'modulos');
+        }
+        $this->context['pagetitle'] = 'Qive';
+        $this->context['empresa'] = $empresa !== null && ctype_digit((string) $empresa) ? (int) $empresa : null;
+        $this->context['bloqueio_alterar'] = self::bloqueioAlguma(['1014.03', '315.03']);
+        $this->context['bloqueio_testar'] = self::bloqueioAlguma(['1014.06', '315.03']);
+        $this->scripts_m[] = '/dist/js/param/integracoes/qive.js';
+        return $this->tela('param/integracoes/qive');
     }
 
     /** GET param/integracoes/nextop[/empresa] — Nextop (monitoramento do caixa): servidor, porta e caixa dos pedidos. */

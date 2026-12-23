@@ -8,7 +8,7 @@ import { configBuscaColaborador, textoColaborador } from "../../../helpers/busca
 import { iniciarLinhaTempo } from "./linha_tempo.js";
 import { iniciarHorasTarefa } from "./horas.js";
 import {
-    escapar, textoValido, horas, seloSituacao, seloPrioridade, selosAlerta, barraPercentual, itensMenuTarefa, ligarMenuTarefa, TIPOS_DEPENDENCIA, gravarComEncerramento,
+    escapar, textoValido, horas, seloSituacao, seloPrioridade, selosAlerta, barraPercentual, itensMenuTarefa, ligarMenuTarefa, TIPOS_DEPENDENCIA, gravarComEncerramento, donoDe, caminhoDeVolta,
 } from "../utils/comum.js";
 
 /*
@@ -16,9 +16,10 @@ import {
  * tarefa-mãe, responsável, auxiliares, interessados e predecessoras usam a busca padrão; o texto do campo tem o mesmo
  * formato ao escolher e ao carregar ("código - nome"). A versão lida vai junto na gravação (409 se outra pessoa
  * gravou antes). A API confere tudo de novo (422 com a lista).
- * Tarefa da oportunidade ou do lead do CRM (create?oportunidade=N ou create?lead=N, ou subtarefa de uma tarefa dela): o dono aparece no lugar do
+ * Tarefa da oportunidade ou do lead do CRM (create?oportunidade=N ou create?lead=N) ou de um título do Financeiro
+ * (create?recebimento=N ou create?pagamento=N, com o título e a descrição sugeridos), ou subtarefa de uma tarefa dela): o dono aparece no lugar do
  * projeto, travado, e os blocos só de projeto (.so-projeto: tipo, projeto, atividade, portal, dependências e horas)
- * somem; ao salvar volta para a oportunidade quando veio de lá (data-voltar).
+ * somem; ao salvar volta para o registro dono quando veio de lá (data-voltar).
  */
 
 let alterado = false;
@@ -27,7 +28,7 @@ let auxiliares = []; // [{ codigo, nome, horas_alocadas, ativo }]
 let interessados = []; // [{ codigo, nome, ativo }]
 let predecessoras = []; // [{ codigo, titulo, situacao, tipo, defasagem_dias }]
 let modoAtual = "create";
-let crm = null; // dono no CRM: { tipo, id, rotulo, link } (tarefa de oportunidade)
+let crm = null; // dono que não é projeto: { tipo, id, rotulo, link } (oportunidade, lead, recebimento ou pagamento)
 
 const DATAS = ["inicio_previsto", "fim_previsto", "inicio_real", "fim_real"];
 const ROTULOS = { inicio_previsto: "Início previsto", fim_previsto: "Fim previsto", inicio_real: "Início real", fim_real: "Fim real" };
@@ -161,34 +162,32 @@ function incluirPessoa(lista, titulo) {
     });
 }
 
-/* ---------------------------------------------------------------- dono no CRM */
+/* ---------------------------------------------------------------- dono (CRM ou título do Financeiro) */
 
-/** Para onde voltar depois de salvar ou cancelar (só caminhos internos do CRM, conferidos também no controller). */
-const voltarPara = () => {
-    const v = String($("#form-cadastro").data("voltar") || "");
-    return /^crm\/[a-z_]+\/view\/\d+$/.test(v) ? v : "";
-};
+const voltarPara = () => caminhoDeVolta($("#form-cadastro").data("voltar"));
 
-/** Tarefa do CRM: mostra a oportunidade no lugar do projeto e esconde o que é só de projeto. */
+/** Tarefa do CRM ou de título: mostra o dono no lugar do projeto e esconde o que é só de projeto. */
 function aplicarCrm(dono) {
     crm = dono && dono.tipo ? dono : null;
     $(".so-projeto").toggleClass("d-none", !!crm);
     $("#grupo_horas_previstas").toggleClass("d-none", !!crm || $("#tipo").val() === "M");
     $("#grupo_oportunidade").toggleClass("d-none", !crm);
     if (!crm) return;
-    $("#grupo_oportunidade label").text(crm.tipo === "L" ? "Lead" : "Oportunidade");
-    $("#oportunidade_texto").val(crm.rotulo || `${crm.tipo === "L" ? "Lead" : "Oportunidade"} nº ${crm.id}`);
-    $("#link_oportunidade").attr("href", crm.link ? `${base()}/${crm.link}` : "#").toggleClass("d-none", !crm.link);
+    const nomes = donoDe(crm.tipo);
+    $("#grupo_oportunidade label").text(nomes.nome);
+    $("#oportunidade_texto").val(crm.rotulo || `${nomes.nome} nº ${crm.id}`);
+    $("#ajuda_oportunidade").text(["R", "G"].includes(crm.tipo)
+        ? `Tarefa ${nomes.daDo}: criar, alterar e excluir pedem a permissão Adicionar Tarefa (${crm.tipo === "R" ? "102.28" : "115.19"}); o responsável pode mudar a situação e concluir sem ela.`
+        : "Tarefa do CRM: quem pode alterar a oportunidade ou o lead cria e altera as tarefas dele. Sem atividade, predecessoras, horas e portal do cliente (só nas tarefas de projeto).");
+    $("#link_oportunidade").attr({ title: nomes.abrir, "aria-label": nomes.abrir }).attr("href", crm.link ? `${base()}/${crm.link}` : "#").toggleClass("d-none", !crm.link);
     $("#tipo").val("T");
-    // Permissões da oportunidade (190.03, conferidas pela API em pode_alterar), não as da 1045
+    // Permissões do dono (conferidas pela API em pode_alterar), não as da 1045
     const editar = $("#btnEditar");
     if (tarefa && tarefa.pode_alterar) editar.removeAttr("data-sem-permissao").attr("href", urlTarefa(tarefa.id, "edit"));
     else if (tarefa) {
         editar.attr({
             href: "#",
-            "data-sem-permissao": crm.tipo === "L"
-                ? "Para alterar as tarefas do lead, solicite a um supervisor a liberação de Alterar Registro (191.03) em CRM Lista de Leads."
-                : "Para alterar as tarefas da oportunidade, solicite a um supervisor a liberação de Alterar Registro (190.03) em CRM Lista de Oportunidades.",
+            "data-sem-permissao": `Para alterar as tarefas ${nomes.daDo}, solicite a um supervisor a liberação de ${nomes.liberar}.`,
         });
     }
     if (tarefa) {
@@ -437,7 +436,7 @@ async function salvar() {
     alterado = false;
     const id = resultado.dados.id;
     toastr["success"](editar ? "Tarefa atualizada." : `Tarefa ${id} cadastrada.`, "Sucesso");
-    // Veio da oportunidade: volta para ela; senão, abre a tarefa
+    // Veio do registro dono (oportunidade, lead ou título): volta para ele; senão, abre a tarefa
     setTimeout(() => (location.href = voltarPara() ? `${base()}/${voltarPara()}` : urlTarefa(id)), 600);
 }
 
@@ -531,9 +530,7 @@ async function carregar() {
             icon: "info",
             title: "Somente consulta",
             text: tarefa.crm_tipo
-                ? (tarefa.crm_tipo === "L"
-                    ? "Para alterar as tarefas do lead é preciso poder alterar o lead (191.03). A tarefa será aberta para consulta."
-                    : "Para alterar as tarefas da oportunidade é preciso poder alterar a oportunidade (190.03). A tarefa será aberta para consulta.")
+                ? `Para alterar as tarefas ${donoDe(tarefa.crm_tipo).daDo} ${donoDe(tarefa.crm_tipo).regra}. A tarefa será aberta para consulta.`
                 : "Você só altera tarefas em que é o responsável, auxiliar ou quem criou, ou dos projetos de que é o responsável. A tarefa será aberta para consulta.",
         });
         location.href = urlTarefa(tarefa.id);
@@ -548,18 +545,24 @@ async function carregar() {
 async function valoresIniciais() {
     const pai = Number($("#form-cadastro").data("pai")) || 0;
     const projeto = Number($("#form-cadastro").data("projeto")) || 0;
-    const oportunidade = Number($("#form-cadastro").data("oportunidade")) || 0;
-    const lead = Number($("#form-cadastro").data("lead")) || 0;
-    if ((oportunidade || lead) && !pai) {
-        // Nova tarefa da oportunidade ou do lead: o dono vem travado (resumo das tarefas do registro, com 190.01 / 191.01)
-        const [tipo, codigo, nome] = oportunidade ? ["O", oportunidade, "Oportunidade"] : ["L", lead, "Lead"];
+    const [tipo, codigo] = [["O", "oportunidade"], ["L", "lead"], ["R", "recebimento"], ["G", "pagamento"]]
+        .map(([t, campo]) => [t, Number($("#form-cadastro").data(campo)) || 0]).find(([, c]) => c) || [];
+    if (codigo && !pai) {
+        // Nova tarefa do registro dono: ele vem travado (resumo das tarefas do registro, com a permissão de consulta dele)
+        const { nome } = donoDe(tipo);
         const r = await api_requisicao("GET", `/projeto_tarefa/crm/${tipo}/${encodeURIComponent(codigo)}/resumo`);
         if (!r.ok || !r.dados || !r.dados.registro) {
             await avisarErroApi(r.ok ? { status: 404, mensagem: `${nome} não encontrad${tipo === "O" ? "a" : "o"}.` } : r, `${nome} não disponível`);
             location.href = voltarPara() ? `${base()}/${voltarPara()}` : `${base()}/project/my_tasks`;
             return;
         }
-        aplicarCrm(r.dados.registro);
+        const registro = r.dados.registro;
+        aplicarCrm(registro);
+        // Título do Financeiro: título e descrição sugeridos ("Recebimento <documento>" e o histórico do lançamento)
+        if (registro.padrao) {
+            $("#titulo").val(registro.padrao.titulo || "");
+            $("#descricao").val(registro.padrao.descricao || "");
+        }
     } else if (pai) {
         const r = await api_requisicao("GET", "/projeto_tarefa/" + pai);
         if (r.ok && r.dados) {

@@ -14,8 +14,10 @@ import {
   SetParcelas,
 } from "../../pages/sales_modules/helper_form_sale.js";
 import { GetTransacao, SetEmpresaDecimal, atualizarEstadoFornecedor } from "./entry_note_helper.js";
+import { ehCliente, escolherCliente } from "./utils/cliente_nota.js";
 
 function GetFornecedorId() {
+  if (ehCliente()) return;
   const fornecedorId = $("#fornecedor_id").val();
   if (!fornecedorId) return;
 
@@ -374,6 +376,7 @@ $(document).ready(() => {
   });
 
   $("#fornecedor_btn").on("click", () => {
+    if (ehCliente()) { escolherCliente(); return; }
     GetFornecedorMobile();
   });
 

@@ -36,7 +36,7 @@
 // Ações do menu "Mais ações" (linha e prévia): sem a permissão o item aparece e o clique mostra o aviso
 $avisosAcoes = [
     'alterar' => '001.03', 'posicao' => '001.27', 'produtos' => '001.11', 'servicos' => '001.16', 'saldos' => '001.17',
-    'historicos' => '001.10', 'vendedor' => '001.36', 'conta-corrente' => '001.05', 'credito' => '364.01', 'novo-fornecedor' => ['001.28', '002.02'],
+    'historicos' => '001.10', 'promessas' => '001.30', 'vendedor' => '001.36', 'conta-corrente' => '001.05', 'credito' => '364.01', 'novo-fornecedor' => ['001.28', '002.02'],
     'orcamentos' => '017.03', 'os' => '017.04', 'veiculos' => '006.01',
     'catalogos' => '479.06', 'catalogos-lote' => '480.01', 'catalogos-vincular' => '479.07', 'catalogos-etiqueta' => '480.06',
     // Efetuar contato (Gestão de Vendas > Contatos efetuados): consultar, novo, excluir e clientes de outros vendedores
