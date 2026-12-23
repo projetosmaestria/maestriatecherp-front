@@ -39,7 +39,7 @@ $proprietario = fn(string $p) =>
     </div>
 </div>
 
-<div class="content tela">
+<div class="content tela" <?= bloqueio_permissao('033.20', 'data-aviso-transmitir') ?>>
     <div class="container-fluid">
         <form id="form-mdfe" novalidate onsubmit="return false">
             <?php if ($editar): ?>
@@ -200,6 +200,7 @@ $proprietario = fn(string $p) =>
                         <label class="custom-control-label" for="veiculo_proprio">Veículo pertence ao emitente</label>
                     </div>
                     <div class="row d-none" id="grupo_veiculo_prop"><?= $proprietario('veiculo') ?></div>
+                    <div id="aviso_abertos" aria-live="polite"></div>
                 </div>
             </div>
 

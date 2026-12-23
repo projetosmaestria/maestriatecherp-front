@@ -4,13 +4,17 @@ import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
 import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
+import { ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
 import { criarAcoes } from "./utils/acoes.js";
+import { criarPrevia } from "./utils/detalhe.js";
+import { abrirAbertosSefaz } from "./utils/abertos_sefaz.js";
 
 /*
  * Consulta de MDF-e (SAX desktop: _Shared/uConsMDFe.pas). Os filtros rápidos são os do desktop; a busca por
  * número, chave ou placa vale junto com os demais (no desktop ela os anulava).
  * "Mais ações" de cada linha: transmitir, consultar na SEFAZ, encerrar, cancelar, DAMDFE e XML (utils/acoes.js); no
- * cabeçalho, "Encerrar por XML", que não depende de registro da lista.
+ * cabeçalho, "Encerrar por XML" e "MDF-e em aberto na SEFAZ", que não dependem de registro da lista. O clique na linha abre a
+ * prévia (utils/detalhe.js); duplo clique ou Enter, o registro.
  */
 
 const TELA = "mdfe";
@@ -129,8 +133,19 @@ $(async function () {
         tabela.on("select deselect draw", atualizarBotaoRemover);
     };
     montarGrid();
-    const acoes = criarAcoes({ atualizar: () => tabela.ajax.reload(null, false) });
-    $("#btnEncerrarXml").on("click", acoes.encerrarXml);
+    const previa = criarPrevia();
+    // A situação pode ter mudado: recarrega a lista e a prévia aberta
+    const acoes = criarAcoes({
+        atualizar: () => {
+            tabela.ajax.reload(null, false);
+            if (previa.aberto()) previa.abrir(previa.atual());
+        },
+    });
+    $("#btnEncerrarXml").on("click", () => acoes.encerrarXml());
+    $("#btnAbertosSefaz").on("click", () => {
+        if (!opcoes || !Array.isArray(opcoes.empresas)) { toastr["error"]("As empresas não foram carregadas. Recarregue a página."); return; }
+        abrirAbertosSefaz({ empresas: opcoes.empresas, filial: $("#filtro_filial").val() || "", acoes });
+    });
     $("#btnColunasGrid").on("click", () => abrirSeletorColunas({ tela: TELA, estado: colunasGrid, aoAplicar: montarGrid }));
 
     $("#filtro_filial, #filtro_serie, #filtro_transacao, #filtro_cancelada, #filtro_situacoes, #filtro_data_inicial, #filtro_data_final").on("change", recarregar);
@@ -150,12 +165,25 @@ $(async function () {
         $("#filtro_texto").trigger("focus");
     });
 
-    // Clique na linha abre o MDF-e; caixa de seleção e botões mantêm o próprio comportamento
-    $("#datatable-list-mdfe").on("click", "#datatable-mdfe-lista tbody tr", function (e) {
-        if ($(e.target).closest("td.dt-checkboxes-cell, a, button, input, .dropdown-menu, .dtr-control").length) return;
-        const dados = tabela.row(this).data();
-        if (dados) location.href = (window.base_url || "") + "/sales/mdfe/view/" + dados[0];
-    });
+    // Clique na linha abre a prévia; duplo clique ou Enter abre o MDF-e
+    const abrirMdfe = (codigo) => { location.href = `${window.base_url || ""}/sales/mdfe/view/${encodeURIComponent(codigo)}`; };
+    ligarPreviaGrid({ painel: previa, container: "#datatable-list-mdfe", grid: "#datatable-mdfe-lista", tabela: () => tabela, abrir: abrirMdfe });
+    // Ao abrir, a prévia estreita a tela e a lista desce: o segundo clique pode cair fora da linha. Vale a linha do primeiro
+    let primeiroClique = null;
+    document.addEventListener("click", (e) => {
+        if (e.detail !== 1) return;
+        primeiroClique = null;
+        const linha = e.target.closest("#datatable-mdfe-lista tbody tr");
+        const td = e.target.closest("td");
+        if (!linha || !td || td.querySelector("input[type=checkbox]") || e.target.closest("a, button, input, .dropdown-menu")) return;
+        const dados = tabela.row(linha).data();
+        if (dados) primeiroClique = dados[0];
+    }, true);
+    document.addEventListener("dblclick", (e) => {
+        if (primeiroClique === null) return;
+        e.stopPropagation();
+        abrirMdfe(primeiroClique);
+    }, true);
 
     $("#datatable-list-mdfe").on("change", "#datatable-mdfe-lista input[type=checkbox]", () => setTimeout(atualizarBotaoRemover));
 

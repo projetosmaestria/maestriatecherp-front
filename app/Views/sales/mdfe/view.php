@@ -30,7 +30,7 @@
     </div>
 </div>
 
-<div class="content tela" <?= bloqueio_permissao('033.20', 'data-aviso-transmitir') ?> <?= bloqueio_permissao('033.03', 'data-aviso-cancelar') ?> <?= bloqueio_permissao('033.02', 'data-aviso-damdfe') ?>>
+<div class="content tela" <?= bloqueio_permissao('033.20', 'data-aviso-transmitir') ?> <?= bloqueio_permissao('033.03', 'data-aviso-cancelar') ?> <?= bloqueio_permissao('033.02', 'data-aviso-damdfe') ?> <?= bloqueio_permissao('033.01', 'data-aviso-alterar') ?>>
     <div class="container-fluid">
         <input type="hidden" id="id" value="<?= esc($id) ?>">
         <div class="alert alert-warning d-none" id="aviso_erro_gravacao" role="alert">
@@ -39,7 +39,7 @@
         <div class="alert alert-warning d-none" id="aviso_transmissao" role="status"></div>
         <div class="alert alert-light border small" role="note">
             <i class="fas fa-info-circle text-info mr-1"></i>
-            Encerrar e cancelar ficam em "Mais ações". Recuperar o XML continua no SAX desktop (Gerenciador de Documentos Fiscais - MDF-e). Só dá para alterar o MDF-e não transmitido ou rejeitado.
+            Encerrar, cancelar e recuperar o XML ficam em "Mais ações". Só dá para alterar o MDF-e não transmitido ou rejeitado.
         </div>
 
         <div class="row">
