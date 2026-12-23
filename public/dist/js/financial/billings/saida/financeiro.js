@@ -24,6 +24,41 @@ function parcelasDaTela() {
     return (estado.previa && Array.isArray(estado.previa.parcelas)) ? estado.previa.parcelas : [];
 }
 
+const historicoDe = (n) => estado.historicos[n] || estado.historicos.todas || "";
+
+/** Ações da parcela (▾): histórico sempre; rateio e remover só com as parcelas digitadas. */
+function menuParcela(p, n, { editando, fornecedor }) {
+    const item = (classe, icone, texto) => `<a class="dropdown-item ${classe}" href="#"><i class="fas ${icone} fa-fw mr-2 text-muted"></i>${texto}</a>`;
+    return `<div class="btn-group">
+            <button type="button" class="btn btn-sm btn-light border dropdown-toggle" data-toggle="dropdown" aria-expanded="false" title="Ações da parcela"><span class="sr-only">Ações da parcela ${n + 1}</span></button>
+            <div class="dropdown-menu dropdown-menu-right">
+                ${item("ns-p-historico", "fa-comment-alt", "Histórico desta parcela")}${item("ns-p-historico-todas", "fa-comments", "Histórico de todas as parcelas")}
+                ${editando && fornecedor ? item("ns-p-ratear", "fa-sitemap", `Ratear em planos financeiros${p.rateio && p.rateio.length ? ` (${p.rateio.length})` : ""}`) : ""}
+                ${editando ? `<div class="dropdown-divider"></div>${item("ns-p-remover", "fa-trash-alt", '<span class="text-danger">Remover a parcela</span>')}` : ""}
+            </div>
+        </div>`;
+}
+const linhaHistorico = (n) => (historicoDe(n + 1) ? `<div class="grid-subtitulo text-truncate" title="${escapar(historicoDe(n + 1))}">${escapar(historicoDe(n + 1))}</div>` : "");
+
+/** Histórico do título: de uma parcela ou de todas (NF.pas l. 54738 e 54757). */
+function editarHistorico(n) {
+    const todas = n === null;
+    editar({
+        titulo: todas ? "Histórico de todas as parcelas" : `Histórico da parcela ${n + 1}`,
+        corpo: `<div class="form-group"><label for="ns_p_historico">Histórico</label><textarea id="ns_p_historico" class="form-control" rows="4" maxlength="500">${escapar(todas ? estado.historicos.todas || "" : historicoDe(n + 1))}</textarea></div>
+            <div class="ajuda">Vai para o título no ${estado.destinatario && estado.destinatario.tipo === "F" ? "contas a pagar. Em branco, o título fica sem histórico." : "contas a receber. Em branco, o título leva as observações da nota."}${todas ? " Troca também o histórico das parcelas que já tinham um próprio." : ""}</div>`,
+        aoConfirmar: ($m) => {
+            const v = String($m.find("#ns_p_historico").val() || "").trim();
+            if (todas) estado.historicos = v ? { todas: v } : {};
+            else if (v && v !== estado.historicos.todas) estado.historicos[n + 1] = v;
+            else delete estado.historicos[n + 1];
+            desenharParcelas();
+            mudou();
+            return true;
+        },
+    });
+}
+
 export function desenharParcelas() {
     const editando = Array.isArray(estado.parcelas);
     const fornecedor = estado.destinatario && estado.destinatario.tipo === "F";
@@ -32,17 +67,16 @@ export function desenharParcelas() {
     if (!lista.length && !editando) {
         $tb.html(`<tr><td colspan="5" class="text-muted">${estado.previa ? "Sem parcelas: confira o total da nota e a forma de pagamento." : "As parcelas aparecem com o total da nota."}</td></tr>`);
     } else if (!editando) {
-        $tb.html(lista.map((p) => `<tr><td>${escapar(p.parcela)}</td><td>${dataBr(p.vencimento)}</td><td class="text-right grid-numero">${fmt(p.valor)}</td><td class="d-none d-md-table-cell">${escapar(nomeTipo(p.tipo))}</td><td></td></tr>`).join(""));
+        $tb.html(lista.map((p, n) => `<tr data-indice="${n}"><td>${escapar(p.parcela)}</td><td>${dataBr(p.vencimento)}${linhaHistorico(n)}</td><td class="text-right grid-numero">${fmt(p.valor)}</td><td class="d-none d-md-table-cell">${escapar(nomeTipo(p.tipo))}</td><td class="ns-col-acoes">${menuParcela(p, n, { editando, fornecedor })}</td></tr>`).join(""));
     } else {
         $tb.html(lista.map((p, n) => `
             <tr data-indice="${n}">
                 <td>${n + 1}</td>
-                <td><input type="date" class="form-control form-control-sm ns-p-venc" value="${escapar(p.vencimento || "")}" aria-label="Vencimento da parcela ${n + 1}"></td>
+                <td><input type="date" class="form-control form-control-sm ns-p-venc" value="${escapar(p.vencimento || "")}" aria-label="Vencimento da parcela ${n + 1}">${linhaHistorico(n)}</td>
                 <td class="text-right"><input type="text" inputmode="decimal" class="form-control form-control-sm text-right ns-p-valor" value="${fmt(p.valor)}" aria-label="Valor da parcela ${n + 1}"></td>
                 <td class="d-none d-md-table-cell"><select class="form-control form-control-sm ns-p-tipo" aria-label="Tipo da parcela ${n + 1}"><option value="">-</option>${tipos.map((t) => `<option value="${t.codigo}" ${Number(t.codigo) === Number(p.tipo) ? "selected" : ""}>${escapar(t.nome)}</option>`).join("")}</select></td>
                 <td class="ns-col-acoes">
-                    ${fornecedor ? `<button type="button" class="btn btn-sm btn-light border ns-p-ratear" title="Ratear em planos financeiros"><i class="fas fa-sitemap"></i>${p.rateio && p.rateio.length ? '<span class="badge badge-info ml-1">' + p.rateio.length + "</span>" : ""}<span class="sr-only">Ratear</span></button>` : ""}
-                    <button type="button" class="btn btn-sm btn-light border ns-p-remover" title="Remover a parcela"><i class="fas fa-times"></i><span class="sr-only">Remover a parcela</span></button>
+                    ${menuParcela(p, n, { editando, fornecedor })}
                 </td>
             </tr>`).join("") + `<tr><td colspan="5"><button type="button" class="btn btn-sm btn-outline-secondary" id="ns_parcela_incluir"><i class="fas fa-plus mr-1"></i> Incluir parcela</button></td></tr>`);
     }
@@ -188,13 +222,19 @@ export function iniciarFinanceiro() {
             else p.tipo = Number($(this).val()) || 0;
             mudou();
         })
-        .on("click", ".ns-p-remover", function () {
-            estado.parcelas.splice(Number($(this).closest("tr").data("indice")), 1);
+        .on("click", ".ns-p-historico", function (e) { e.preventDefault(); editarHistorico(Number($(this).closest("tr").data("indice"))); })
+        .on("click", ".ns-p-historico-todas", (e) => { e.preventDefault(); editarHistorico(null); })
+        .on("click", ".ns-p-remover", function (e) {
+            e.preventDefault();
+            const indice = Number($(this).closest("tr").data("indice"));
+            estado.parcelas.splice(indice, 1);
+            // O histórico próprio acompanha a parcela: as seguintes sobem uma posição
+            estado.historicos = Object.fromEntries(Object.entries(estado.historicos).filter(([k]) => Number(k) !== indice + 1).map(([k, v]) => [Number(k) > indice + 1 ? Number(k) - 1 : k, v]));
             estado.parcelas.forEach((p, n) => { p.parcela = n + 1; });
             desenharParcelas();
             mudou();
         })
-        .on("click", ".ns-p-ratear", function () { ratear(Number($(this).closest("tr").data("indice"))); })
+        .on("click", ".ns-p-ratear", function (e) { e.preventDefault(); ratear(Number($(this).closest("tr").data("indice"))); })
         .on("click", "#ns_parcela_incluir", () => {
             const ultima = estado.parcelas[estado.parcelas.length - 1];
             const base = ultima && ultima.vencimento ? new Date(`${ultima.vencimento}T12:00:00`) : new Date();
@@ -235,6 +275,13 @@ export function corpoParcelas() {
         [fornecedor ? "tipo_pagamento" : "tipo_recebimento"]: p.tipo || undefined,
         rateio: fornecedor && p.rateio && p.rateio.length ? p.rateio.map((l) => ({ plano: l.plano, centro: l.centro || undefined, percentual: l.percentual })) : undefined,
     }));
+}
+
+/** Histórico das parcelas que existem na tela ({ todas, "1", ... }); sem nenhum, undefined. */
+export function corpoHistoricos() {
+    const total = parcelasDaTela().length;
+    const h = Object.fromEntries(Object.entries(estado.historicos).filter(([k]) => k === "todas" || !total || Number(k) <= total));
+    return Object.keys(h).length ? h : undefined;
 }
 
 export function pendenciasParcelas() {

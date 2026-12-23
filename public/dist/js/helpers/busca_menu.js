@@ -40,7 +40,9 @@
     // Títulos de seção (ex.: "Cadastros" no menu de Vendas) e os menus de cada uma: a seção sem resultado some na busca
     const secoes = Array.from(menu.querySelectorAll(":scope > .nav-header")).map((titulo) => {
         const menus = [];
-        for (let li = titulo.nextElementSibling; li && !li.classList.contains("nav-header"); li = li.nextElementSibling) menus.push(li);
+        for (let li = titulo.nextElementSibling; li && !li.classList.contains("nav-header"); li = li.nextElementSibling) {
+            if (li.classList.contains("nav-item")) menus.push(li); // o menu também tem <script> entre os itens
+        }
         return { titulo, menus };
     });
 

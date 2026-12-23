@@ -96,7 +96,7 @@ function addVariavelRow($card, data) {
   fillVariavelSelect($row.find(".bloco-variavel"), data && data.variavel_id);
   if (!readonlyMode) {
     $row.find(".bloco-variavel").on("change", function () { explicarVariavel($(this)); });
-    $row.find(".btn-remover-variavel").on("click", () => { $row.remove(); atualizarRemoverVariavel($card); aoAlterar(); });
+    $row.find(".btn-remover-variavel").on("click", () => { $row.remove(); $card.find(".bloco-variavel").removeClass("is-invalid"); atualizarRemoverVariavel($card); aoAlterar(); });
   }
   atualizarRemoverVariavel($card);
   return $row;
@@ -144,7 +144,7 @@ function addFormulaRefRow($card, data) {
     if (data._refKey) $row.find(".formula-ref-bloco").data("ref", data._refKey);
   }
   if (!readonlyMode) {
-    $row.find(".btn-remover-formula-ref").on("click", () => { $row.remove(); aoAlterar(); });
+    $row.find(".btn-remover-formula-ref").on("click", () => { $row.remove(); $card.find(".formula-ref-bloco").removeClass("is-invalid"); aoAlterar(); });
     $row.find(".formula-ref-bloco").on("change", function () { $(this).data("ref", $(this).val()); });
   }
   refreshFormulaRefs();
@@ -202,7 +202,7 @@ function addBlockCard(data) {
       refreshFormulaRefs();
       aoAlterar();
     });
-    $card.find(".btn-add-formula-ref").on("click", () => { addFormulaRefRow($card, null); aoAlterar(); });
+    $card.find(".btn-add-formula-ref").on("click", function () { $(this).removeClass("is-invalid"); addFormulaRefRow($card, null); aoAlterar(); });
   }
 
   renumberBlocks();

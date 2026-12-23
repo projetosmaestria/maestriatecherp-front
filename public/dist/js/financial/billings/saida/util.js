@@ -22,6 +22,7 @@ export const estado = {
     notaDevolvida: null,    // { codigo, texto, cli_for, codigo_cli_for }
     referenciadas: [],      // [{ codigo, texto }]
     parcelas: null,         // null = as da forma (prévia); [{ parcela, valor, vencimento, tipo, rateio }] quando digitadas
+    historicos: {},         // { todas: texto, 1: texto, ... } (também nas parcelas da forma)
     previa: null,
     alterado: false,
     gravando: false,
@@ -82,7 +83,7 @@ export function editar({ titulo, subtitulo = "", corpo, aoConfirmar, rotulo = "A
                     <div class="modal-body">${corpo}</div>
                     <div class="modal-footer">
                         ${remover ? `<button type="button" class="btn btn-outline-danger mr-auto" id="ns_janela_remover">${remover.rotulo}</button>` : ""}
-                        <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">${aoConfirmar ? "Cancelar" : "Fechar"}</button>
                         ${aoConfirmar ? `<button type="button" class="btn btn-primary" id="ns_janela_ok">${rotulo}</button>` : ""}
                     </div>
                 </div>
