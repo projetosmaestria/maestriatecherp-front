@@ -13,6 +13,7 @@ import { SetParcelas } from "../../pages/sales_modules/helper_form_sale.js";
 import { iniciarOutrasDespesas, valorOutrasDespesas, dadosOutrasDespesas } from "./utils/composicao_nota.js";
 import { montarEntrada, calcular as calcularImpostos, desenharResumo, resumoDigitado, abrirTributosItem } from "./utils/tributos_nota.js";
 import { avisoPermissao } from "../../helpers/permissao.js";
+import { iniciarPedidoCompra, conferirContexto, linhaPedido, exigePedido, temPedido, perguntarSituacao } from "./utils/pedido_compra_nota.js";
 
 /*
  * Total da nota = o do cálculo de impostos da API (produtos − descontos + outras despesas + IPI, ST, FCP...), o mesmo
@@ -191,12 +192,16 @@ let estadoFornecedor = null;
 export function atualizarEstadoFornecedor(estado) {
   estadoFornecedor = estado;
   recalcularImpostos();
+  conferirPedidoCompra();
   
   // Quando o fornecedor é atualizado, reaplica os prefixos nos produtos existentes
   if (window.produtosSelecionados && window.produtosSelecionados.length > 0) {
     aplicarPrefixoCFOPaProdutos();
   }
 }
+
+/** Fornecedor, empresa ou transação mudou: confere se os itens continuam ligados ao pedido de compra. */
+const conferirPedidoCompra = () => conferirContexto(() => window.atualizarTabelaProdutosHelper());
 
 // Função para buscar o estado da empresa
 async function buscarEstadoEmpresa(filialId) {
@@ -279,6 +284,7 @@ $(document).ready(function () {
   function init() {
     window.produtosSelecionados = [];
     configurarEventos();
+    iniciarPedidoCompra({ cfop: cfopPadrao, aoMudar: atualizarTabelaProdutos, SetParcelas });
     // Outras despesas (digitadas ou pela composição): refaz o total e, com a forma de pagamento escolhida, as parcelas
     let espera = null;
     iniciarOutrasDespesas({
@@ -543,6 +549,12 @@ $(document).ready(function () {
     $("#produto-total").val(formatarMoeda(total));
   }
 
+  /** CFOP do item novo: o primeiro da transação (campo "cfop", ex.: "101"), com o prefixo dos estados. */
+  function cfopPadrao() {
+    const [primeiro] = cfopsTransacao;
+    return getCfopComPrefixo(primeiro && typeof primeiro === "object" ? primeiro.cfop : primeiro || "");
+  }
+
   function adicionarProduto() {
     // Unidade não fracionável só aceita quantidade inteira (a API confere também as casas decimais da transação/empresa)
     const unidadeItem = unidadeEscolhida();
@@ -551,16 +563,7 @@ $(document).ready(function () {
       Swal.fire("Quantidade inválida", `A unidade ${escaparHtml(unidadeItem.sigla)} não é fracionável: informe uma quantidade inteira.`, "warning");
       return false;
     }
-    // Determina o CFOP base (campo 'cfop' do objeto, não o 'codigo')
-    let cfopBase = "";
-    if (cfopsTransacao.length > 0) {
-      cfopBase = typeof cfopsTransacao[0] === "object"
-        ? cfopsTransacao[0].cfop  // Usando o campo 'cfop' (ex: "101") em vez de 'codigo'
-        : cfopsTransacao[0];
-    }
-    
-    // Aplica o prefixo baseado nos estados
-    const cfopComPrefixo = getCfopComPrefixo(cfopBase);
+    const cfopComPrefixo = cfopPadrao();
 
     const produto = {
       uniqueKey: Date.now() + '_' + Math.random(), // Chave única para cada linha
@@ -620,6 +623,15 @@ $(document).ready(function () {
       if (anterior.id == produto.id) {
         produto.contr_lote_serie = produto.contr_lote_serie || !!anterior.contr_lote_serie;
         produto.lotes = anterior.lotes || [];
+        // Preço com mais de duas casas (o do pedido, por exemplo) só muda se o campo foi alterado
+        if (produto.unidade_id === anterior.unidade_id && produto.preco === Number(Number(anterior.preco).toFixed(2))) produto.preco = anterior.preco;
+        if (anterior.pedido) {
+          produto.pedido = anterior.pedido;
+          // Desconto do pedido acompanha a quantidade, se não foi alterado
+          if (produto.descontoTipo === "valor" && anterior.descontoTipo === "valor" && produto.descontoValor === anterior.descontoValor && anterior.quantidade > 0) {
+            produto.descontoValor = Math.round((anterior.descontoValor / anterior.quantidade) * produto.quantidade * 100) / 100;
+          }
+        }
       }
       window.produtosSelecionados[indexEdicao] = produto;
       $("#btn-confirmar-produto").removeData("editando-index");
@@ -693,7 +705,7 @@ $(document).ready(function () {
       }
 
       tr.append(`<td class="grid-numero">${produto.codigo}</td>`);
-      const tdDescricao = $("<td>").text(produto.descricao);
+      const tdDescricao = $("<td>").text(produto.descricao).append(linhaPedido(produto));
       if (produto.contr_lote_serie) {
         const ok = lotesConferem(produto.lotes, produto.quantidade);
         $("<div>").addClass("mt-1").append(
@@ -784,7 +796,7 @@ $(document).ready(function () {
     $("#produto-quantidade").val(produto.quantidade);
     $("#produto-preco").val(formatarMoeda(produto.preco));
     $("#produto-desconto-tipo").val(produto.descontoTipo);
-    $("#produto-desconto-valor").val(produto.descontoValor);
+    $("#produto-desconto-valor").val(String(produto.descontoValor).replace(".", ","));
 
     // Armazena o índice de edição para que adicionarProduto saiba que é uma edição
     $("#btn-confirmar-produto").data("editando-index", index);
@@ -894,6 +906,9 @@ function GetTransacao() {
                      data-atividade='${JSON.stringify(dataAttributes.atividade_id)}'
                      data-tipos_prod='${dataAttributes.tipos_prod}'
                      data-gera_financeiro='${dataAttributes.gera_financeiro}'
+                     data-integracao='${item.integracao || "P"}'
+                     data-tipo='${item.tipo || ""}'
+                     data-situacao_pedido='${item.situacao_pedio || ""}'
                      data-pergunta_custo='${item.tipo === "C" && ["A", "E", "I", "P"].includes(item.custo) && item.perguntar_atualizar_custo_medio === "S" ? "S" : "N"}'
                      data-transf_impostos='${item.transf_impostos === "S" ? "S" : "N"}'>
                      ${item.nome}</option>`;
@@ -1073,6 +1088,7 @@ $("#transacao").off("change.carregar_dados").on("change.carregar_dados", functio
   carregarSeries(transacaoId);
   carregarCfopsTransacao(transacaoId);
   atualizarCamposTransacao(transacaoId);
+  conferirPedidoCompra();
 });
 
 $(document).off("change.configurar_bloco", "#transacao").on("change.configurar_bloco", "#transacao", function () {
@@ -1418,6 +1434,12 @@ async function SalvarEntryNote() {
     return;
   }
 
+  conferirPedidoCompra();
+  if (exigePedido() && !temPedido()) {
+    toastr.error("Esta transação exige um pedido de compra: use Pedido de compra para trazer os itens");
+    return;
+  }
+
   // Verifica se os estados foram carregados
   if (!estadoEmpresa) {
     toastr.error("Erro ao carregar estado da empresa. Tente novamente.");
@@ -1463,6 +1485,9 @@ async function SalvarEntryNote() {
     if (!r.isConfirmed && !r.isDenied) return;
     atualizarCusto = r.isConfirmed ? "S" : "N";
   }
+
+  const atualizarPedido = await perguntarSituacao();
+  if (atualizarPedido === null) return;
 
   // Aplica o prefixo aos CFOPs dos produtos antes de salvar (garantia)
   aplicarPrefixoCFOPaProdutos();
@@ -1536,6 +1561,7 @@ async function SalvarEntryNote() {
     data_emissao: $("#data_emissao").val(),
     chave_nfe: chaveNfe || undefined,
     atualizar_custo_medio: atualizarCusto,
+    atualizar_situacao_pedido: atualizarPedido,
     depart: $("#centro_custo_id").val() || null,
     centro_custo: $("#plano_financeiro_id").val(),
     setor_id: $("#setor_id").val(),
@@ -1567,6 +1593,8 @@ async function SalvarEntryNote() {
       valor_desconto: desconto || 0,
       total: produto.preco * produto.quantidade - (desconto || 0),
       cfop: produto.cfop, // CFOP completo com prefixo (ex: "1.101")
+      // Item do pedido de compra: a API confere o saldo e dá baixa
+      pedido: produto.pedido ? { codigo: produto.pedido.codigo, item: produto.pedido.item } : undefined,
       // Impostos digitados (033.19 ou transação de impostos digitados); sem eles, a API calcula pela regra
       tributos: produto.tributos || undefined,
       // Unidade escolhida (a API confere se é do produto, o fracionável e as casas decimais)

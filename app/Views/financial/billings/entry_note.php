@@ -225,6 +225,9 @@ $campoBusca = function (string $nome, string $rotulo, $codigo = '', $texto = '',
                     <div class="card itens-card parametro_campo disabled-section" id="campo_bloco_produtos">
                         <div class="card-header">
                             <h2 class="card-title">Produtos <span class="badge badge-light border ml-1" id="itens_count">0</span></h2>
+                            <button type="button" class="btn btn-sm btn-outline-primary d-none" id="btn-pedido-compra" title="Trazer os itens de um ou mais pedidos de compra do fornecedor">
+                                <i class="fas fa-file-import mr-1"></i> Pedido de compra
+                            </button>
                             <button type="button" class="btn btn-sm btn-primary" id="btn-adicionar-produto" disabled>
                                 <i class="fas fa-plus mr-1"></i> Adicionar produto
                             </button>

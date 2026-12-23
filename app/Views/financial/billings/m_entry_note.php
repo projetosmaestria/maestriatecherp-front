@@ -387,6 +387,9 @@
                         <button type="button" class="btn btn-primary mt-3" id="btn-adicionar-produto">
                             <i class="fas fa-plus"></i> Adicionar Produto
                         </button>
+                        <button type="button" class="btn btn-outline-primary mt-3 d-none" id="btn-pedido-compra">
+                            <i class="fas fa-file-import"></i> Pedido de compra
+                        </button>
                     </div>
                 </div>
 
