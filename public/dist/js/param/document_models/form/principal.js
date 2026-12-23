@@ -3,6 +3,7 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { iniciarHistorico } from "../../../helpers/historico.js";
 import { buscarColaborador, nomeColaborador } from "../../../helpers/buscas/colaborador.js";
 import { buscarVenda, TELA_DO_TIPO } from "../../../helpers/buscas/venda.js";
+import { buscarOrdemProducao } from "../../../helpers/buscas/ordem_producao.js";
 import { previaPdf, baixarArquivoModelo, CHAVE_ARQUIVO } from "../../../helpers/documentos.js";
 import { criarEditores, definirCatalogo, AREAS } from "./editor.js";
 
@@ -180,6 +181,10 @@ function ajustarPrevias() {
 
 async function previaRegistro() {
     if (SEM_REGISTRO.includes(tipo())) return previa();
+    if (tipo() === "ordem_producao") {
+        buscarOrdemProducao({ titulo: "Prévia com uma ordem de produção", situacao: "", aoSelecionar: (o) => previa(o.codigo) });
+        return;
+    }
     // Devolução de venda não tem listagem no Maestria ERP: o número é digitado (a API confere a visibilidade e o tipo)
     if (!TELA_DO_TIPO[tipo()]) {
         const r = await Swal.fire({

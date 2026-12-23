@@ -2,6 +2,8 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { escapar, moeda, dataBr, base, itensMenu as montarItens, janela, consultar, falhou, tabela, cartao } from "../../../helpers/acoes_registro.js";
 import { imprimirOrcamentos } from "./impressao.js";
+import { abrirAnexosRegistro } from "../../../helpers/anexos_registro.js";
+import { enviarPorEmail } from "./email.js";
 import { pedirNota, avaliarPedido } from "../../../helpers/nota_fornecedor.js";
 
 /*
@@ -67,6 +69,8 @@ function grupos(o) {
         return [
             ["Consultar", [
                 ["imprimir-pedido", "fa-print", "Imprimir pedido (PDF)"],
+                ["email-pedido", "fa-envelope", "Enviar por e-mail"],
+                ["anexos", "fa-paperclip", "Anexos"],
                 ["observacoes-pedido", "fa-comments", "Observações"],
                 ["dados-pedido", "fa-truck", "Dados do pedido"],
                 ["custos", "fa-coins", "Custos do pedido"],
@@ -90,6 +94,8 @@ function grupos(o) {
     return [
         ["Consultar", [
             ["imprimir", "fa-print", "Imprimir orçamento (PDF)"],
+            ["email", "fa-envelope", "Enviar por e-mail"],
+            ["anexos", "fa-paperclip", "Anexos"],
             ["observacoes", "fa-comments", "Observações"],
             ["dados", "fa-truck", "Dados do orçamento"],
         ]],
@@ -420,6 +426,8 @@ export function ligarAcoesCompra({ alterou } = {}) {
         switch (acao) {
             case "conferir": location.href = urlConferencia(o); break;
             case "imprimir": case "imprimir-pedido": imprimirOrcamentos([{ ...o, tipo: acao === "imprimir-pedido" ? "pedido" : "orcamento" }]); break;
+            case "email": case "email-pedido": enviarPorEmail(o, { titulo: titulo(o), url: URL(o.codigo, "/email"), aoEnviar: () => aoAlterar(o.codigo) }); break;
+            case "anexos": abrirAnexosRegistro({ url: URL(o.codigo, "/anexos"), subtitulo: titulo(o), exemplo: "Proposta do fornecedor", aoConcluir: () => aoAlterar(o.codigo) }); break;
             case "observacoes": case "observacoes-pedido": observacoes(o, acao.endsWith("-pedido")); break;
             case "dados": case "dados-pedido": dados(o, acao.endsWith("-pedido")); break;
             case "custos": custos(o); break;

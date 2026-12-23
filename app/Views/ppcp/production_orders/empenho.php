@@ -140,7 +140,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
                     </div>
                     <div id="secao_perdas" class="collapse">
                         <div class="card-body">
-                            <p class="ajuda mt-0">Registra o motivo de cada perda, para os relatórios de perdas. Só registra: não baixa estoque. As perdas apontadas nas operações já baixaram o componente e só saem excluindo o apontamento.</p>
+                            <p class="ajuda mt-0">Registra o motivo de cada perda, para os relatórios de perdas. Registrar não baixa o estoque. Com um produto destino diferente do componente, a quantidade entra no estoque desse produto ao encerrar a ordem. As perdas apontadas nas operações já baixaram o componente e só saem excluindo o apontamento.</p>
                             <div id="form_perda" class="painel-incluir edicao-empenho">
                                 <div class="row">
                                     <div class="col-12 col-lg-4">
@@ -181,7 +181,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
                                                     <button type="button" class="btn btn-outline-secondary" id="btn_limpar_destino" title="Remover seleção"><i class="fas fa-times"></i></button>
                                                 </div>
                                             </div>
-                                            <div class="ajuda">Sucata, retalho ou o produto em que a perda se transformou. Em branco, o próprio componente.</div>
+                                            <div class="ajuda">Sucata, retalho ou o produto em que a perda se transformou: entra no estoque ao encerrar a ordem. Em branco, o próprio componente. Se o destino controla lote, informe o lote.</div>
                                         </div>
                                     </div>
                                     <div class="col-12 col-lg-6 d-flex flex-column justify-content-end">

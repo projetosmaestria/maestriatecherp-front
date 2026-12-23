@@ -162,7 +162,7 @@ body.tela-nova .content-wrapper .input-group-prepend .btn { box-shadow: none; }
 body.tela-nova .tela label,
 body.tela-nova .tn-rotulo,
 body.tela-nova .modal label:not(.custom-control-label) { font-size: 0.7812rem; font-weight: 500; color: var(--tn-texto-2); margin-bottom: 4px; }
-body.tela-nova .tela .obrigatorio::after, body.tela-nova #modal-acao-registro .obrigatorio::after { color: var(--tn-erro); }
+body.tela-nova .tela .obrigatorio::after, body.tela-nova #modal-acao-registro .obrigatorio::after, body.tela-nova #modal-gerar-sped .obrigatorio::after { color: var(--tn-erro); }
 body.tela-nova .tela .ajuda, body.tela-nova #modal-acao-registro .ajuda { font-size: 0.75rem; color: var(--tn-texto-3); }
 
 /* Chaves e caixas de seleção na cor da marca */
@@ -646,4 +646,96 @@ body.tela-nova .ad-aviso { color: #92400e; }
     body.tela-nova.ad-painel-aberto { overflow: hidden; }
     body.tela-nova .ad-previa { grid-template-columns: 1fr; }
     body.tela-nova #painel_alteracao .barra-acoes-painel .btn, body.tela-nova #ad_ver_previa { flex: 1 1 100%; padding: .65rem; }
+}
+
+/* ---------- Ferramentas em passos (PPCP > Gerador de OPs e Importador de estruturas) ---------- */
+/* Indicação das etapas (Views/ppcp/includes/etapas.php + js/ppcp/utils/etapas.js) */
+body.tela-nova .tn-etapas { display: flex; gap: 24px; list-style: none; margin: 0 0 14px; padding: 0; }
+body.tela-nova .tn-etapa { display: flex; align-items: center; gap: 8px; color: var(--tn-texto-2); font-size: 0.8438rem; }
+body.tela-nova .tn-etapa-numero { width: 1.625rem; height: 1.625rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--tn-borda-forte); background: var(--tn-cartao); font-size: 0.75rem; font-weight: 600; flex: none; }
+body.tela-nova .tn-etapa.atual { color: var(--tn-escuro); font-weight: 600; }
+body.tela-nova .tn-etapa.atual .tn-etapa-numero { background: var(--tn-principal); border-color: var(--tn-principal); color: #fff; }
+body.tela-nova .tn-etapa.feita .tn-etapa-numero { background: var(--tn-claro); border-color: var(--tn-claro); color: var(--tn-principal); }
+
+/* O que foi escolhido no passo anterior, com as ações */
+body.tela-nova .tn-escolhido { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 8px; }
+body.tela-nova .tn-escolhido-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Árvore da estrutura: uma linha por produto, recuo pelo nível (--nivel) */
+body.tela-nova .tn-arvore, body.tela-nova .tn-ops, body.tela-nova .tn-resultados { list-style: none; margin: 0; padding: 0; }
+body.tela-nova .tn-no { padding: 10px 0 10px calc(var(--nivel, 0) * 24px); border-top: 1px solid var(--tn-borda-suave); }
+body.tela-nova .tn-no-raiz { border-top-color: var(--tn-borda-forte); }
+body.tela-nova .tn-arvore > .tn-no:first-child { border-top: 0; }
+body.tela-nova .tn-no-linha { display: flex; align-items: center; gap: 8px; }
+body.tela-nova .tn-no-linha .custom-control { flex: none; padding-left: 1.5rem; }
+body.tela-nova .tn-no-abrir { flex: none; width: 1.75rem; height: 1.75rem; border: 0; border-radius: 8px; background: transparent; color: var(--tn-texto-2); padding: 0; }
+body.tela-nova button.tn-no-abrir:hover { background: var(--tn-claro); }
+body.tela-nova .tn-no-abrir[aria-expanded="true"] i { transform: rotate(90deg); }
+body.tela-nova .tn-no-texto { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+body.tela-nova .tn-no-avisos { margin-top: 4px; }
+body.tela-nova .tn-no-campos { display: flex; gap: 8px; flex: none; }
+body.tela-nova .tn-no-campos .form-group, body.tela-nova .tn-op-campos .form-group { margin: 0; }
+body.tela-nova .tn-no-campos label, body.tela-nova .tn-op-campos label { font-size: 0.75rem; font-weight: 500; color: var(--tn-texto-2); margin-bottom: 2px; }
+body.tela-nova .tn-no-campos .form-group { width: 12.5rem; }
+body.tela-nova .tn-no-campos .form-group:first-child { width: 8.5rem; }
+body.tela-nova .tn-no-campos .form-group:only-child { margin-right: calc(25rem + 16px); }
+body.tela-nova .tn-no-ops { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding-left: 4.25rem; margin-top: 4px; }
+body.tela-nova .tn-no-ops .btn-link { padding-left: 0; padding-right: 0; }
+body.tela-nova .tn-ops { margin: 6px 0 0 4.25rem; background: #f8fafb; border-radius: var(--tn-raio-campo); padding: 4px 12px; }
+body.tela-nova .tn-op { padding: 8px 0; }
+body.tela-nova .tn-op + .tn-op { border-top: 1px solid var(--tn-borda); }
+body.tela-nova .tn-op-linha { display: flex; align-items: center; gap: 12px; }
+body.tela-nova .tn-op-seq { flex: none; min-width: 1.75rem; color: var(--tn-texto-2); }
+body.tela-nova .tn-op-texto { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+body.tela-nova .tn-op-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 8px 12px; padding: 10px 0 4px; }
+body.tela-nova .tn-opcao { display: flex; gap: 10px; align-items: flex-start; text-align: left; font-weight: 400; border: 1px solid var(--tn-borda-forte); border-radius: var(--tn-raio-campo); padding: 10px 12px; margin-bottom: 8px; cursor: pointer; }
+body.tela-nova .tn-opcao input { margin-top: 4px; }
+
+/* Resultado */
+body.tela-nova .tn-resultado-titulo { font-size: 1.125rem; font-weight: 600; color: var(--tn-escuro); margin: 0 0 4px; }
+body.tela-nova .tn-resultado { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--tn-borda-suave); }
+body.tela-nova .tn-resultado .btn { flex: none; }
+
+/* Importador: envio da planilha e comparação do cadastro atual com o da planilha */
+body.tela-nova .tn-legenda { font-size: 0.875rem; font-weight: 600; color: var(--tn-escuro); margin: 8px 0; }
+body.tela-nova .tn-area-arquivo { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 12px 0 0; padding: 28px 16px; border: 1px dashed var(--tn-borda-forte); border-radius: var(--tn-raio); color: var(--tn-texto-2); text-align: center; font-weight: 500; cursor: pointer; }
+body.tela-nova .tn-area-arquivo i { font-size: 1.5rem; color: var(--tn-principal); }
+body.tela-nova .tn-area-arquivo input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+body.tela-nova .tn-area-arquivo:hover, body.tela-nova .tn-area-arquivo.sobre { border-color: var(--tn-principal); background: var(--tn-claro); }
+body.tela-nova .tn-area-arquivo:focus-within { box-shadow: var(--tn-foco); }
+body.tela-nova .tn-area-arquivo.desativada, body.tela-nova .tn-area-arquivo.desativada input { cursor: not-allowed; background: var(--tn-fundo); }
+body.tela-nova .tn-compara { padding: 10px 0; border-top: 1px solid var(--tn-borda-suave); }
+body.tela-nova .tn-compara:first-child { border-top: 0; padding-top: 0; }
+body.tela-nova .tn-compara-colunas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 24px; margin-top: 6px; font-size: 0.8125rem; overflow-wrap: anywhere; }
+body.tela-nova .tn-compara-titulo { font-size: 0.75rem; font-weight: 500; color: var(--tn-texto-2); }
+
+@media (max-width: 1199.98px) {
+    body.tela-nova .tn-no-linha { flex-wrap: wrap; }
+    body.tela-nova .tn-no-texto { flex-basis: 60%; }
+    body.tela-nova .tn-no-campos { flex: 1 1 100%; padding-left: 4.25rem; }
+    body.tela-nova .tn-no-campos .form-group:only-child { margin-right: 0; }
+    /* Insumo: só a quantidade, na mesma linha do nome */
+    body.tela-nova .tn-no-insumo .tn-no-linha { flex-wrap: nowrap; }
+    body.tela-nova .tn-no-insumo .tn-no-texto { flex-basis: auto; }
+    body.tela-nova .tn-no-insumo .tn-no-campos { flex: none; padding-left: 0; }
+}
+@media (max-width: 575.98px) {
+    body.tela-nova .tn-etapas { gap: 14px; }
+    body.tela-nova .tn-compara-colunas { grid-template-columns: 1fr; }
+    body.tela-nova .tn-etapa:not(.atual) .tn-etapa-nome { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+    /* Cada produto vira um cartão, com um recuo pequeno por nível */
+    body.tela-nova .tn-arvore > .tn-no { border: 1px solid var(--tn-borda); border-radius: var(--tn-raio-campo); padding: 10px; margin: 0 0 8px min(calc(var(--nivel, 0) * 10px), 40px); }
+    body.tela-nova .tn-arvore > .tn-no-raiz { border-color: var(--tn-borda-forte); }
+    body.tela-nova .tn-no-campos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding-left: 0; }
+    body.tela-nova .tn-no-campos .form-group, body.tela-nova .tn-no-campos .form-group:first-child { width: auto; }
+    body.tela-nova .tn-no-campos .form-group:first-child { grid-column: 1 / -1; }
+    body.tela-nova .tn-no-insumo .tn-no-abrir { display: none; }
+    body.tela-nova .tn-no-insumo .tn-no-campos { display: block; width: 7rem; }
+    body.tela-nova .tn-no-ops { padding-left: 0; }
+    body.tela-nova .tn-ops { margin-left: 0; padding: 4px 10px; }
+    body.tela-nova .tn-op-linha { gap: 8px; }
+    body.tela-nova .tn-op-campos { grid-template-columns: 1fr; }
+    body.tela-nova .tn-escolhido-acoes { width: 100%; }
+    body.tela-nova .tn-escolhido-acoes .btn, body.tela-nova .tn-resultado .btn { min-height: 44px; }
+    body.tela-nova .tn-escolhido-acoes .btn { flex: 1 1 auto; }
 }

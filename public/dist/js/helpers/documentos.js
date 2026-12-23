@@ -4,9 +4,10 @@ import { api_requisicao, avisarErroApi } from "./api/requisicao.js";
  * Modelos de documentos (Parâmetros > Modelos de documentos): peças usadas pela tela dos modelos e pelas telas que
  * imprimem com eles (Vendas > Orçamentos e Pedidos; Contratos pode usar o mesmo).
  *
- *   imprimirComModelo(codigo)   escolhe o modelo liberado ao usuário (o padrão vem marcado) e, com previsão de viagem, o
+ *   imprimirComModelo(codigo, { tipo })   escolhe o modelo liberado ao usuário (o padrão vem marcado) e, com previsão de viagem, o
  *                               frete junto (CIF) ou separado (FOB); abre o PDF em outra aba
- *                               (GET param/document_models/imprimir → POST /documento_modelo/render + Dompdf)
+ *                               (GET param/document_models/imprimir → POST /documento_modelo/render + Dompdf).
+ *                               tipo: "ordem_producao" quando o código é de uma ordem de produção
  *   previaPdf(modelo)           PDF do modelo em edição (POST param/document_models/pdf → POST /documento_modelo/previa)
  *   baixarArquivoModelo(m)      arquivo .json do modelo (para levar a outra base: "Importar > Arquivo do modelo")
  *   lerArquivoModelo(arquivo)   lê e confere o .json; devolve o modelo ou lança Error com a mensagem
@@ -24,8 +25,9 @@ function abrirAba(url) {
 }
 
 /** Escolhe o modelo e abre o PDF do orçamento/pedido/contrato em outra aba. */
-export async function imprimirComModelo(codigo) {
-    const r = await api_requisicao("GET", `/documento_modelo/disponiveis?registro=${encodeURIComponent(codigo)}`);
+export async function imprimirComModelo(codigo, { tipo = "" } = {}) {
+    const doTipo = tipo ? `&tipo=${encodeURIComponent(tipo)}` : "";
+    const r = await api_requisicao("GET", `/documento_modelo/disponiveis?registro=${encodeURIComponent(codigo)}${doTipo}`);
     if (!r.ok) return avisarErroApi(r, "Não foi possível imprimir");
     const lista = (r.dados && r.dados.data) || [];
     if (!r.dados.tipo) return Swal.fire({ icon: "info", title: "Sem modelo para este registro", text: r.dados.message || "" });
@@ -62,7 +64,7 @@ export async function imprimirComModelo(codigo) {
         modelo = escolha.value.modelo;
         frete = escolha.value.frete;
     }
-    abrirAba(`${base()}/param/document_models/imprimir?registro=${encodeURIComponent(codigo)}&modelo=${encodeURIComponent(modelo)}${frete ? `&frete=${frete}` : ""}`);
+    abrirAba(`${base()}/param/document_models/imprimir?registro=${encodeURIComponent(codigo)}&modelo=${encodeURIComponent(modelo)}${frete ? `&frete=${frete}` : ""}${doTipo}`);
     return modelo;
 }
 

@@ -162,7 +162,7 @@ class Sales extends BaseController
             $unitario = isset($i->unitario_sem_frete) ? (float) $i->unitario_sem_frete : round((float) $i->unitario - $frete, 7);
             return (object) [
                 'sequencia' => $i->sequencia, 'codigo' => $i->produto_codigo, 'quantidade' => $i->quantidade, 'unitario' => $unitario,
-                'desconto' => $i->desconto, 'unidade' => $i->unidade, 'complemento' => $i->complemento ?? '',
+                'desconto' => $i->desconto, 'unidade' => $i->unidade, 'item_unid' => $i->item_unid ?? 0, 'complemento' => $i->complemento ?? '',
                 'total_liq' => round($unitario * (float) $i->quantidade - (float) $i->desconto, 2),
                 'produto' => (object) ['codigo' => $i->produto_codigo, 'descricao' => $i->descricao],
             ];

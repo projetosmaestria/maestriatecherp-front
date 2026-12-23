@@ -23,6 +23,7 @@
     .mkt-negativo { color: var(--tn-erro, #b42318); }
     .mkt-movimentos { width: 100%; font-size: .8rem; }
     .mkt-movimentos td { padding: .2rem .25rem; border-top: 1px solid #eef1f5; vertical-align: top; }
+    .mkt-movimentos th { padding: .2rem .25rem; font-size: .75rem; font-weight: 500; color: var(--tn-texto-3, #8796a5); }
     .mkt-movimentos td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .mkt-barra-selecao { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .6rem .75rem; margin-top: .5rem; background: var(--tn-cartao, #fff); border: 1px solid var(--tn-borda, #e3e8ee); border-radius: var(--tn-raio-campo, 10px); box-shadow: 0 -4px 12px rgba(15, 23, 42, .06); }
     .mkt-barra-selecao .resumo { flex: 1 1 200px; font-size: .85rem; }
@@ -69,7 +70,7 @@
     </div>
 </div>
 
-<div class="content tela" <?= bloqueio_permissao('465.02', 'data-aviso-processar') ?> <?= bloqueio_permissao('465.03', 'data-aviso-estornar') ?> <?= bloqueio_permissao('465.04', 'data-aviso-conectar') ?>>
+<div class="content tela" <?= bloqueio_permissao('465.02', 'data-aviso-processar') ?> <?= bloqueio_permissao('465.03', 'data-aviso-estornar') ?> <?= bloqueio_permissao('465.04', 'data-aviso-conectar') ?> <?= bloqueio_permissao('102.01', 'data-aviso-receber') ?>>
     <div class="container-fluid">
         <div class="card tn-card-filtros">
             <div class="card-body pb-2">
@@ -122,9 +123,7 @@
     </div>
 </div>
 
-<!-- Histórico das contas (aparece dentro do modal de contas; segue a permissão 065.01 do Log de usuário) -->
-<template id="modelo_historico_conta">
-    <div class="secoes-recolhiveis mt-3"><?= $this->include('includes/historico_alteracoes') ?></div>
-</template>
+<!-- Histórico das contas, das vendas e dos lotes (permissão 065.01 do Log de usuário) -->
+<?= $this->include('includes/modelo_historico') ?>
 
 <?= $this->endSection() ?>

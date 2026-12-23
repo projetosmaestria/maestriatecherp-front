@@ -127,6 +127,7 @@ class ProductionOrders extends BaseController
     /**
      * Exporta as ordens com os filtros e a ordem da listagem.
      * GET ppcp/production_orders/exportar/{csv|xlsx|pdf}?texto=&situacao=&filial=&data_inicial=&data_final=&avancado=&colunas=&ordem=&direcao=
+     * Com relatorio=planilha (PDF e XLSX), a "Planilha diária de controle" do desktop: ver planilhaDiaria().
      */
     public function exportar($formato = 'xlsx')
     {
@@ -139,6 +140,9 @@ class ProductionOrders extends BaseController
         }
 
         $g = fn($c) => trim((string) $this->request->getGet($c));
+        if ($g('relatorio') === 'planilha') {
+            return $this->planilhaDiaria($formato, $g);
+        }
         $colunasGrid = preg_match('/^[a-z_,]+$/', $g('colunas')) ? explode(',', $g('colunas')) : [];
         $ordem = in_array($g('ordem'), self::ORDENACOES, true) || in_array($g('ordem'), $colunasGrid, true) ? $g('ordem') : 'codigo';
         $direcao = $g('direcao') === 'asc' ? 'asc' : 'desc';
@@ -242,6 +246,73 @@ class ProductionOrders extends BaseController
         return $formato === 'csv'
             ? $exportacao->csv($arquivo, $linhas)
             : $exportacao->xlsx($arquivo, 'Ordens de produção', $linhas, $descricaoFiltros, [2], 'B2');
+    }
+
+    /**
+     * Planilha diária de controle (relatorioPlanilhaDiariaPCP do desktop), com os dados da janela da listagem:
+     * tipo_data (previsao, inicio, termino), data_inicial, data_final e celula, mais a busca, a empresa e o filtro
+     * avançado da tela. Uma linha por pedido da ordem; os totais contam cada ordem uma vez.
+     */
+    private function planilhaDiaria(string $formato, callable $g)
+    {
+        if ($formato === 'csv') {
+            throw PageNotFoundException::forPageNotFound();
+        }
+        $query = [];
+        foreach (['tipo_data', 'data_inicial', 'data_final', 'celula', 'texto', 'filial', 'avancado'] as $campo) {
+            if ($g($campo) !== '') $query[$campo] = $g($campo);
+        }
+        $resposta = $this->curl->request('GET', 'ordens_producao/planilha_diaria', ['http_errors' => false, 'timeout' => 120, 'query' => $query]);
+        $dados = json_decode((string) $resposta->getBody());
+        $status = $resposta->getStatusCode();
+        if ($status === 422 || $status === 403) {
+            return $this->response->setStatusCode($status)->setBody(esc(strip_tags($dados->message ?? 'Não foi possível gerar a planilha com esses dados.')));
+        }
+        if ($status !== 200 || !isset($dados->data)) {
+            return $this->response->setStatusCode(502)->setBody('Não foi possível gerar a planilha diária agora. Volte e tente novamente.');
+        }
+
+        $dia = fn($v) => !empty($v) ? date('d/m/Y', strtotime($v)) : '';
+        $tipos = ['previsao' => 'Previsão', 'inicio' => 'Início', 'termino' => 'Término'];
+        $partes = [($tipos[$g('tipo_data')] ?? 'Previsão') . ' de ' . $dia($g('data_inicial')) . ' a ' . $dia($g('data_final'))];
+        if ($g('celula') !== '') $partes[] = 'Célula: ' . ($g('celula_nome') !== '' ? $g('celula_nome') : $g('celula'));
+        if ($g('filial') !== '') $partes[] = 'Empresa: ' . ($g('filial_nome') !== '' ? $g('filial_nome') : $g('filial'));
+        if ($g('texto') !== '') $partes[] = 'Busca: "' . $g('texto') . '"';
+        if ($g('avancado') !== '') $partes[] = 'Filtro avançado: ' . mb_strimwidth($g('avancado_texto') !== '' ? $g('avancado_texto') : 'sim', 0, 400, '…');
+        $filtros = implode(' · ', $partes);
+
+        $exportacao = new Exportacao($this->curl);
+        $arquivo = 'planilha-diaria-de-controle-' . date('Ymd-Hi');
+        $titulo = 'Planilha diária de controle';
+        if ($formato === 'pdf') {
+            $corpo = view('ppcp/production_orders/planilha_diaria_pdf', [
+                'linhas' => $dados->data, 'ordens' => (int) $dados->ordens, 'unidades' => $dados->unidades, 'data' => $dia,
+                'outraData' => ['previsao' => ['campo' => 'previsao', 'rotulo' => 'Prev.'], 'termino' => ['campo' => 'termino', 'rotulo' => 'Térm.']][$g('tipo_data') ?: 'previsao'] ?? null,
+                'quantidade' => fn($v) => rtrim(rtrim(number_format((float) $v, 3, ',', '.'), '0'), ','),
+            ]);
+            return $exportacao->pdf($arquivo, $titulo, [], [], $filtros, 'landscape', [
+                'corpo' => $corpo, 'total' => false,
+                'estilos' => 'table.lista td { padding: 3px 5px; font-size: 7pt; } table.lista th { padding: 4px 5px; font-size: 6.5pt; } .sub { font-size: 6pt; }',
+            ]);
+        }
+
+        $linhas = [['Cliente', 'Marca', 'Pedido', 'Id. interna', 'Ordem', 'Cód. produto', 'Produto', 'Referência', 'Unidade', 'Quantidade', 'Célula de trabalho', 'Início', 'Previsão', 'Término']];
+        foreach ($dados->data as $r) {
+            $linhas[] = [
+                $r->cliente ?? '', $r->marca ?? '', isset($r->pedido) ? (int) $r->pedido : '', isset($r->id_interna) ? (int) $r->id_interna : '', (int) $r->codigo,
+                (int) $r->produto, $r->produto_descricao ?? '', $r->referencia ?? '', $r->unidade ?? '', (float) $r->quantidade,
+                $r->celula ?? '', $dia($r->inicio ?? ''), $dia($r->previsao ?? ''), $dia($r->termino ?? ''),
+            ];
+        }
+        // Os totais ficam em outra aba: ordem com mais de um pedido repete na lista e conta uma vez aqui
+        $totais = [['Totais', 'Quantidade'], ['Total de produções', (int) $dados->ordens]];
+        foreach ($dados->unidades as $u) {
+            $totais[] = ['A produzir (' . ($u->unidade ?: 'sem unidade') . ')', (float) $u->quantidade];
+        }
+        return $exportacao->xlsxAbas($arquivo, $titulo, [
+            'Planilha diária' => ['linhas' => $linhas, 'texto' => [1, 2, 7, 8, 9, 11], 'congelar' => 'A2'],
+            'Totais' => ['linhas' => $totais, 'texto' => [1], 'congelar' => 'A2'],
+        ], $filtros);
     }
 
     /**

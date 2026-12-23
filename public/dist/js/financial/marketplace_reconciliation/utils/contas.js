@@ -2,7 +2,7 @@ import { api_requisicao } from "../../../helpers/api/requisicao.js";
 import { api_get } from "../../../helpers/api/get.js";
 import { janela } from "../../../helpers/acoes_registro.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
-import { iniciarHistorico } from "../../../helpers/historico.js";
+import { blocoHistorico } from "../../../helpers/historico.js";
 import { campo, ligarBuscas, textoCodigo, usarNomes } from "./acoes.js";
 import { escapar, avisarErro } from "./comum.js";
 
@@ -138,11 +138,7 @@ export async function abrirContas(ctx, contaInicial = null) {
             <div id="historico_conta"></div>
         </form>`);
         if (conta) {
-            const modelo = document.getElementById("modelo_historico_conta");
-            if (modelo) {
-                $m.find("#historico_conta").html(modelo.innerHTML);
-                iniciarHistorico({ tabela: "marketplace_conta", registroId: conta.id, secao: "#historico_conta #secao_historico" });
-            }
+            $m.find("#historico_conta").html(blocoHistorico({ endpoint: "/log_alteracao/", parametros: { tabela: "marketplace_conta", registro_id: conta.id } }));
         }
         // A empresa da conta não aparece entre as "outras" empresas que faturam por ela
         const ajustarEmpresasFaturamento = () => {

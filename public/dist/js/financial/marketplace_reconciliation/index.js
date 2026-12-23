@@ -2,10 +2,12 @@ import { api_requisicao } from "../../helpers/api/requisicao.js";
 import { IDIOMA_DATATABLE } from "../../helpers/datatable_idioma.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
 import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
-import { avisoPermissao } from "../../helpers/permissao.js";
+import { avisoPermissao, linkPermitido } from "../../helpers/permissao.js";
+import { itensMenu, botaoMaisAcoes } from "../../helpers/acoes_registro.js";
+import { blocoHistorico } from "../../helpers/historico.js";
 import { abrirContas } from "./utils/contas.js";
 import { importarArquivo, buscarShopee, baixar, conciliarDevolucao, lancarAvulso, ignorar, voltar, aceitarDiferenca, vincular, abrirLotes, estornarVenda } from "./utils/acoes.js";
-import { escapar, moeda, valor, dataBr, dataHoraBr, SITUACOES, seloSituacao } from "./utils/comum.js";
+import { escapar, moeda, valor, dataBr, dataHoraBr, SITUACOES, seloSituacao, FILTRO_COMISSAO, comissaoDifere, rotuloSituacao } from "./utils/comum.js";
 
 /*
  * Financeiro > Conciliação marketplace: Mercado Livre (arquivo do painel do Mercado Pago) e Shopee (repasses buscados
@@ -13,7 +15,7 @@ import { escapar, moeda, valor, dataBr, dataHoraBr, SITUACOES, seloSituacao } fr
  * A API agrupa os movimentos por venda (pedido do Mercado Livre) e calcula a situação de cada uma
  * (GET /conciliacao_marketplace/contas/:id/vendas); a grid filtra por situação e busca na própria tela.
  * Ações: importar o arquivo, baixar as conciliáveis (lote), conciliar a devolução (linhas do extrato), lançar avulso, vincular a títulos, aceitar a diferença,
- * ignorar, lotes e estorno (utils/acoes.js); cadastro da conta e dos parâmetros por tipo (utils/contas.js).
+ * ignorar, lotes e estorno (utils/acoes.js), no menu "Mais ações" da linha e no rodapé da prévia; cadastro da conta e dos parâmetros por tipo (utils/contas.js).
  */
 
 const CHAVE_FILTROS = "conciliacao_marketplace_filtros";
@@ -103,6 +105,7 @@ async function carregar(manterPrevia = true) {
     }
     $("#aviso_conta").addClass("d-none");
     estado.dados = r.dados;
+    if (estado.situacao === FILTRO_COMISSAO && !r.dados.conferir_comissoes) estado.situacao = ""; // parâmetro desligado
     estado.porChave = new Map(r.dados.vendas.map((v) => [String(v.chave), v]));
     desenharResumo();
     filtrarGrid();
@@ -156,6 +159,12 @@ function desenharResumo() {
             <span class="mkt-situacao-titulo">${SITUACOES[s].rotulo}</span><span class="mkt-situacao-qtd">${t.quantidade}</span>
             <span class="mkt-situacao-valor">líquido ${moeda(t.liquido)}</span></button>`;
     });
+    if (d.conferir_comissoes) {
+        const comDiferenca = d.vendas.filter(comissaoDifere);
+        cartoes.push(`<button type="button" class="mkt-situacao ${estado.situacao === FILTRO_COMISSAO ? "ativo" : ""}" data-situacao="${FILTRO_COMISSAO}" style="--cor:#eab308" title="Tarifas do relatório diferentes da comissão calculada para o pedido (já contadas na situação de cada venda)">
+            <span class="mkt-situacao-titulo">Comissão difere</span><span class="mkt-situacao-qtd">${comDiferenca.length}</span>
+            <span class="mkt-situacao-valor">líquido ${moeda(comDiferenca.reduce((s, v) => s + Number(v.liquido || 0), 0))}</span></button>`);
+    }
     const total = d.vendas.length;
     const liquido = d.vendas.reduce((s, v) => s + Number(v.liquido || 0), 0);
     cartoes.push(`<button type="button" class="mkt-situacao ${estado.situacao === "" ? "ativo" : ""}" data-situacao="" style="--cor:#1e1d3f">
@@ -171,14 +180,14 @@ function textoBusca(v) {
 function filtrarGrid() {
     const d = estado.dados;
     const texto = $("#filtro_texto").val().trim().toLowerCase();
-    const lista = d ? d.vendas.filter((v) => (!estado.situacao || v.situacao === estado.situacao) && (!texto || textoBusca(v).includes(texto))) : [];
+    const lista = d ? d.vendas.filter((v) => (!estado.situacao || (estado.situacao === FILTRO_COMISSAO ? comissaoDifere(v) : v.situacao === estado.situacao)) && (!texto || textoBusca(v).includes(texto))) : [];
     preencherGrid(lista);
     const f = lerFiltros();
     const conta = ctx.conta();
     const partes = [`<strong>${lista.length}</strong> ${lista.length === 1 ? "venda/movimento" : "vendas/movimentos"}`];
     if (conta) partes.push(escapar(conta.apelido || conta.usuario_externo_id));
     if (f.data_inicial || f.data_final) partes.push(`liberação de ${dataBr(f.data_inicial)} a ${dataBr(f.data_final)}`);
-    if (estado.situacao) partes.push(SITUACOES[estado.situacao].rotulo);
+    if (estado.situacao) partes.push(rotuloSituacao(estado.situacao));
     if (texto) partes.push(`busca "${escapar(texto)}"`);
     $("#resumo_filtros").html(partes.join(" · "));
 }
@@ -237,15 +246,16 @@ function preencherGrid(lista) {
             { data: 0, orderable: false, render: (d, tipo, linha) => (tipo === "display" ? colunaSax(v(linha)) : "") },
             { data: 5, responsivePriority: 3, render: (d, tipo, linha) => (tipo === "display" ? seloSituacao(v(linha)) : d) },
             {
-                data: 0, orderable: false, className: "text-right text-nowrap",
-                render: (d) => `<button type="button" class="btn btn-sm btn-outline-secondary btn-ver" data-chave="${escapar(d)}" title="Ver a venda"><i class="fas fa-eye"></i> Ver</button>`,
+                data: 0, orderable: false, className: "text-right text-nowrap", responsivePriority: 2,
+                render: (d, tipo, linha) => (tipo !== "display" ? "" : `<div class="btn-group">
+                    <button type="button" class="btn btn-sm btn-light border" data-acao-mkt="ver" data-codigo="${escapar(d)}" title="Ver a venda"><i class="fas fa-eye mr-1"></i>Ver</button>
+                    ${botaoMaisAcoes(menuAcoes(v(linha)))}</div>`),
             },
         ],
     });
     estado.tabela.on("select deselect draw", () => setTimeout(atualizarSelecao, 0));
     $("#tabela-marketplace").on("change", "input[type=checkbox]", () => setTimeout(atualizarSelecao, 0));
-    ligarPreviaGrid({ painel, container: "#grid-marketplace", grid: "#tabela-marketplace", tabela: () => estado.tabela, abrir: (chave) => painel.abrir(chave) });
-    $("#grid-marketplace").on("click", ".btn-ver", function (e) { e.stopPropagation(); painel.abrir($(this).data("chave")); });
+    mostrarNaGrid = ligarPreviaGrid({ painel, container: "#grid-marketplace", grid: "#tabela-marketplace", tabela: () => estado.tabela, abrir: () => {} }).mostrar;
 }
 
 function atualizarSelecao() {
@@ -271,10 +281,50 @@ function atualizarSelecao() {
 
 // ---------------------------------------------------------------- prévia da venda
 
-const botaoAcao = (acao, rotulo, icone, permissao, classe = "btn-outline-secondary") => {
+/** Ações que valem para a venda (as da API e as do vínculo): [ação, ícone, rótulo, { permissao, principal }]. */
+function acoesDaVenda(v) {
+    const pode = (a) => (v.acoes || []).includes(a);
+    const processar = { permissao: "processar" };
+    const principal = { permissao: "processar", principal: true };
+    const lista = [];
+    if (pode("baixar")) lista.push(["baixar", "fa-check", "Baixar", principal]);
+    if (pode("conciliar_devolucao")) lista.push(["devolucao", "fa-undo-alt", "Conciliar devolução", principal]);
+    if (pode("aceitar_diferenca")) lista.push(["diferenca", "fa-balance-scale", v.diferenca > 0 ? "Aceitar como acréscimo" : "Aceitar como desconto", principal]);
+    if (pode("vincular")) lista.push(["vincular", "fa-link", v.vinculo_manual ? "Trocar vínculo" : "Vincular a títulos", processar]);
+    if (v.vinculo_manual && v.situacao !== "CONCILIADA") lista.push(["desvincular", "fa-unlink", "Remover vínculo", processar]);
+    if (v.aceitar_diferenca && v.situacao === "CONCILIAVEL") lista.push(["desfazer_diferenca", "fa-undo", "Desfazer diferença aceita", processar]);
+    if (pode("avulso") && v.liquido) lista.push(["avulso", "fa-receipt", v.liquido > 0 ? "Lançar crédito" : (v.tipo === "saque" ? "Lançar saque" : "Lançar débito"), processar]);
+    if (pode("ignorar")) lista.push(["ignorar", "fa-eye-slash", ["DEVOLVIDA", "JA_BAIXADA"].includes(v.situacao) ? "Marcar como tratada" : "Ignorar", processar]);
+    if (pode("voltar")) lista.push(["voltar", "fa-undo", "Voltar a considerar", processar]);
+    if (pode("estornar")) (v.lotes || []).forEach((l) => lista.push([`estornar:${l}`, "fa-history", `Estornar (lote ${l})`, { permissao: "estornar" }]));
+    return lista;
+}
+
+/** Menu "Mais ações": na linha, todas; no rodapé da prévia, sem as que já têm botão próprio. */
+function menuAcoes(v, { previaAberta = false } = {}) {
+    if (!v.chave) return "";
+    const semTitulo = (v.titulos || []).length ? "" : "A venda não tem título a receber no Maestria ERP.";
+    return itensMenu([
+        ["Venda", previaAberta ? [] : [["ver", "fa-eye", "Ver detalhes e histórico"]]],
+        ["Ações", acoesDaVenda(v).filter(([, , , o]) => !previaAberta || !o.principal)],
+        ["Abrir", [["titulo", "fa-file-invoice", (v.titulos || []).length > 1 ? "Primeiro título a receber" : "Título a receber", { permissao: "receber", indisponivel: semTitulo }]]],
+    ], { atributo: "acao-mkt", codigo: v.chave });
+}
+
+const botaoPrincipal = ([acao, icone, rotulo, { permissao }], v) => {
     const aviso = avisoPermissao(permissao);
-    return `<button type="button" class="btn btn-sm ${classe} pd-acao" data-acao="${acao}" ${aviso ? `data-sem-permissao="${escapar(aviso)}"` : ""}><i class="fas ${icone} mr-1"></i>${rotulo}</button>`;
+    return `<button type="button" class="btn btn-primary" ${aviso ? `data-sem-permissao="${escapar(aviso)}"` : `data-acao-mkt="${acao}" data-codigo="${escapar(v.chave)}"`}><i class="fas ${icone} mr-1"></i>${rotulo}</button>`;
 };
+
+/** Tarifas do relatório × comissão calculada para o pedido (parâmetro REGRAS_COMISSAO_MARKETPLACE). */
+function secaoComissoes(v) {
+    if (!v.comissoes) return "";
+    const linhas = v.comissoes.itens.map((i) => `<tr><td>${escapar(i.rotulo)}</td><td class="num">${valor(i.relatorio)}</td><td class="num">${i.sem_lancamento ? '<small class="text-muted">sem comissão</small>' : valor(i.calculado)}</td>
+        <td class="num ${i.difere ? "mkt-negativo" : ""}">${i.diferenca ? `${i.diferenca > 0 ? "+" : "−"}${valor(Math.abs(i.diferenca))}` : "—"}</td></tr>`).join("");
+    return `<div class="pd-secao"><h3>Conferência da comissão</h3>
+        <table class="mkt-movimentos"><thead><tr><th></th><th class="text-right">Relatório</th><th class="text-right">Pedido</th><th class="text-right">Diferença</th></tr></thead><tbody>${linhas}</tbody></table>
+        ${v.comissoes.difere ? '<div class="alert alert-warning small py-2 mb-0 mt-2">As tarifas do relatório diferem da comissão calculada para o pedido. É só um aviso: a baixa usa os valores do relatório.</div>' : ""}</div>`;
+}
 
 function desenharPrevia(v) {
     const sec = (titulo, corpo) => `<div class="pd-secao"><h3>${titulo}</h3>${corpo}</div>`;
@@ -299,7 +349,7 @@ function desenharPrevia(v) {
     const titulos = (v.titulos || []).length ? sec(v.vinculo_manual ? "Títulos vinculados à mão" : "Títulos a receber", (v.titulos || []).map((t) => {
         const b = (v.baixas || []).find((x) => String(x.tituloId) === String(t.id));
         const extra = b ? ` · baixa ${moeda(b.valor + (b.acrescimo || 0))}${b.desconto ? ` (desconto ${moeda(b.desconto)})` : ""}${b.acrescimo ? ` (acréscimo ${moeda(b.acrescimo)})` : ""}` : "";
-        return `<div class="pd-linha pd-linha-item"><span>${escapar(t.documento || t.id)} · parcela ${t.parcela || 1} · vence ${dataBr(t.vencimento)}${extra}</span><span>${t.baixado ? '<span class="badge badge-secondary">baixado</span>' : moeda(t.saldo)}</span></div>`;
+        return `<div class="pd-linha pd-linha-item"><span><a ${linkPermitido(`${base()}/financial/receipts/view/${encodeURIComponent(t.id)}`, "receber")} title="Abrir o título">${escapar(t.documento || t.id)}</a> · parcela ${t.parcela || 1} · vence ${dataBr(t.vencimento)}${extra}</span><span>${t.baixado ? '<span class="badge badge-secondary">baixado</span>' : moeda(t.saldo)}</span></div>`;
     }).join("")) : "";
     const movs = sec(`Linhas do relatório (${v.movimentos.length})`, `<div class="table-responsive"><table class="mkt-movimentos"><tbody>${v.movimentos.map((m) => `
         <tr><td>${dataHoraBr(m.data)}<br><small class="text-muted">${escapar(m.descricao || m.tipo_texto)}${m.situacao === "C" ? ` · lote ${m.lote}` : m.situacao === "I" ? " · ignorado" : ""}</small></td>
@@ -308,24 +358,18 @@ function desenharPrevia(v) {
     const pend = (v.pendencias || []).length ? `<div class="alert alert-warning small py-2 mb-0 mt-2">Falta nos parâmetros: ${v.pendencias.map(escapar).join("; ")}.</div>` : "";
     const devolucao = (v.lancamentos_devolucao || []).length ? sec("Lançamentos na conta (conciliar devolução)", v.lancamentos_devolucao.map((x) =>
         `<div class="pd-linha pd-linha-item"><span>${dataBr(x.data)} · ${escapar(x.texto)}</span><span class="${x.natureza === "D" ? "mkt-negativo" : ""}">${x.natureza === "D" ? "−" : ""}${moeda(x.valor)}</span></div>`).join("")) : "";
-    const corpo = `${sec("Situação", `<div class="mb-2">${seloSituacao(v, false)}</div><div class="small">${escapar(v.motivo)}</div>${pend}`)}${sec("Resumo", indicadores)}${despesas}${pedido}${titulos}${devolucao}${movs}`;
+    const corpo = `${sec("Situação", `<div class="mb-2">${seloSituacao(v, false)}</div><div class="small">${escapar(v.motivo)}</div>${pend}`)}${sec("Resumo", indicadores)}${despesas}${secaoComissoes(v)}${pedido}${titulos}${devolucao}${movs}${blocoHistorico({ endpoint: `/conciliacao_marketplace/contas/${ctx.conta().id}/vendas/${encodeURIComponent(v.chave)}/historico` })}`;
 
-    const botoes = [];
-    if (v.acoes.includes("baixar")) botoes.push(botaoAcao("baixar", "Baixar", "fa-check", "processar", "btn-primary"));
-    if (v.acoes.includes("conciliar_devolucao")) botoes.push(botaoAcao("devolucao", "Conciliar devolução", "fa-undo-alt", "processar", "btn-primary"));
-    if (v.acoes.includes("aceitar_diferenca")) botoes.push(botaoAcao("diferenca", v.diferenca > 0 ? "Aceitar como acréscimo" : "Aceitar como desconto", "fa-balance-scale", "processar", "btn-primary"));
-    if (v.acoes.includes("vincular")) botoes.push(botaoAcao("vincular", v.vinculo_manual ? "Trocar vínculo" : "Vincular a títulos", "fa-link", "processar"));
-    if (v.vinculo_manual && v.situacao !== "CONCILIADA") botoes.push(botaoAcao("desvincular", "Remover vínculo", "fa-unlink", "processar"));
-    if (v.aceitar_diferenca && v.situacao === "CONCILIAVEL") botoes.push(botaoAcao("desfazer_diferenca", "Desfazer diferença aceita", "fa-undo", "processar"));
-    if (v.acoes.includes("avulso") && v.liquido) botoes.push(botaoAcao("avulso", v.liquido > 0 ? "Lançar crédito" : (v.tipo === "saque" ? "Lançar saque" : "Lançar débito"), "fa-receipt", "processar"));
-    if (v.acoes.includes("ignorar")) botoes.push(botaoAcao("ignorar", ["DEVOLVIDA", "JA_BAIXADA"].includes(v.situacao) ? "Marcar como tratada" : "Ignorar", "fa-eye-slash", "processar"));
-    if (v.acoes.includes("voltar")) botoes.push(botaoAcao("voltar", "Voltar a considerar", "fa-undo", "processar"));
-    if (v.acoes.includes("estornar")) v.lotes.forEach((l) => botoes.push(botaoAcao(`estornar:${l}`, `Estornar (lote ${l})`, "fa-history", "estornar", "btn-outline-danger")));
+    const principais = acoesDaVenda(v).filter(([, , , o]) => o.principal);
     return {
         titulo: v.numero ? `Pedido ${escapar(v.numero)}` : escapar(v.tipo_texto),
         subtitulo: `${dataBr(v.data)}${v.referencia && !v.numero ? ` · ${escapar(v.referencia)}` : ""}`,
         corpo,
-        rodape: `<div class="d-flex flex-wrap" style="gap:.4rem">${botoes.join("")}</div>`,
+        rodape: `${principais.map((a) => botaoPrincipal(a, v)).join("")}
+            <div class="btn-group dropup w-100">
+                <button type="button" class="btn btn-light border dropdown-toggle w-100" data-toggle="dropdown" aria-expanded="false"><i class="fas fa-ellipsis-h mr-1"></i>Mais ações</button>
+                <div class="dropdown-menu w-100 menu-acoes-registro">${menuAcoes(v, { previaAberta: true })}</div>
+            </div>`,
     };
 }
 
@@ -339,10 +383,15 @@ const painel = criarPainelDetalhe({
     desenhar: desenharPrevia,
 });
 
-painel.elemento.on("click", ".pd-acao", async function () {
-    const acao = String($(this).data("acao"));
-    const v = estado.porChave.get(String(painel.atual()));
-    if (!v) return;
+let mostrarNaGrid = (chave) => painel.abrir(chave);
+
+$(document).on("click", "[data-acao-mkt]", function (e) {
+    e.preventDefault();
+    const acao = $(this).attr("data-acao-mkt");
+    const v = estado.porChave.get($(this).attr("data-codigo"));
+    if (!v) return null;
+    if (acao === "ver") return mostrarNaGrid(v.chave);
+    if (acao === "titulo") { location.href = `${base()}/financial/receipts/view/${encodeURIComponent(v.titulos[0].id)}`; return null; }
     if (acao === "baixar") return baixar(ctx, [v.chave]);
     if (acao === "devolucao") return conciliarDevolucao(ctx, [v.chave]);
     if (acao === "diferenca") return aceitarDiferenca(ctx, v, true);

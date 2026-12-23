@@ -1,8 +1,8 @@
 <?php
 /**
  * Corpo do relatório da ordem de produção (dentro do modelo includes/relatorio_pdf.php), como o
- * relatorioModeloOrdemDeProducao do SAX desktop: dados da ordem, componentes, roteiro de operações com o código de
- * barras de cada uma e o quadro de fechamento para preencher à mão.
+ * relatorioModeloOrdemDeProducao do SAX desktop: dados da ordem, componentes, características, roteiro de operações com o
+ * código de barras de cada uma, imagens (o PDF anexado é só citado) e o quadro de fechamento para preencher à mão.
  * Variáveis: $op (GET /ordens_producao/:id/relatorio), $situacoes, $barras (fn(texto) => HTML do código de barras).
  */
 $q = fn($v) => rtrim(rtrim(number_format((float) $v, 3, ',', '.'), '0'), ',');
@@ -67,6 +67,24 @@ $situacao = ($situacoes[$op->situacao_calc ?? 'A'] ?? '') . (($op->atrasada ?? '
     <?php endif ?>
 </div>
 
+<?php if (!empty($op->caracteristicas)): ?>
+<div class="op-bloco">
+    <h3>Características</h3>
+    <table class="op-tabela">
+        <tbody>
+            <?php foreach (array_chunk($op->caracteristicas, 3) as $grupo): ?>
+                <tr>
+                    <?php foreach (array_pad($grupo, 3, null) as $c): ?>
+                        <?php $valor = $c === null ? '' : (($c->tipo ?? '') === 'TEXTO' ? (string) $c->valor : rtrim(rtrim(number_format((float) $c->valor, 7, ',', '.'), '0'), ',')); ?>
+                        <td style="width:33%"><?php if ($c !== null): ?><span style="color:#6c757d"><?= esc($c->descricao) ?>:</span> <strong><?= esc(trim($valor . ' ' . ($c->unidade ?? ''))) ?></strong><?php endif ?></td>
+                    <?php endforeach ?>
+                </tr>
+            <?php endforeach ?>
+        </tbody>
+    </table>
+</div>
+<?php endif ?>
+
 <div class="op-bloco">
     <h3>Roteiro de operações</h3>
     <?php if (empty($op->operacoes)): ?>
@@ -89,6 +107,32 @@ $situacao = ($situacoes[$op->situacao_calc ?? 'A'] ?? '') . (($op->atrasada ?? '
         </table>
     <?php endif ?>
 </div>
+
+<?php
+$imagens = array_values(array_filter($op->imagens ?? [], fn($i) => !empty($i->imagem)));
+$soCitadas = array_values(array_filter($op->imagens ?? [], fn($i) => empty($i->imagem)));
+?>
+<?php if ($imagens || $soCitadas): ?>
+<div class="op-bloco">
+    <h3>Imagens</h3>
+    <?php foreach (array_chunk($imagens, 2) as $par): ?>
+        <table style="width:100%;page-break-inside:avoid"><tr>
+            <?php foreach (array_pad($par, 2, null) as $i): ?>
+                <td style="width:50%;text-align:center;vertical-align:top;padding:4px">
+                    <?php if ($i !== null): ?>
+                        <img src="<?= esc($i->imagem, 'attr') ?>" alt="" style="max-width:250pt;max-height:200pt">
+                        <div style="font-size:7pt;color:#6c757d"><?= esc($i->descricao ?: 'Imagem ' . $i->seq) ?></div>
+                    <?php endif ?>
+                </td>
+            <?php endforeach ?>
+        </tr></table>
+    <?php endforeach ?>
+    <?php if ($soCitadas): ?>
+        <p style="margin:4px 0 0;font-size:7.5pt"><strong>Arquivos anexados na ordem (ver no Maestria ERP):</strong>
+            <?= esc(implode('; ', array_map(fn($i) => ($i->descricao ?: 'Item ' . $i->seq) . ($i->tipo === 'PDF' ? ' (PDF)' : ''), $soCitadas))) ?></p>
+    <?php endif ?>
+</div>
+<?php endif ?>
 
 <div class="op-bloco" style="page-break-inside:avoid">
     <h3>Fechamento da produção</h3>

@@ -1,4 +1,5 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
+import { baixarDaApi } from "../../../helpers/api/baixar.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { itensMenu as montarItens, escapar } from "../../../helpers/acoes_registro.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
@@ -33,31 +34,7 @@ export function itensMenu(r) {
 }
 
 /** Baixa o TXT da geração (Latin-1, como a SEFAZ recebe). */
-export async function baixar(r) {
-    let resposta;
-    try {
-        resposta = await fetch(`${api_url}/contabil_sped_fiscal/${encodeURIComponent(r.id)}/arquivo`, { headers });
-    } catch (e) {
-        avisarErroApi({ ok: false, status: 0, dados: null, mensagem: "" }, "Não foi possível baixar o arquivo");
-        return;
-    }
-    if (!resposta.ok) {
-        const dados = await resposta.json().catch(() => null);
-        avisarErroApi({ ok: false, status: resposta.status, dados, mensagem: (dados && dados.message) || "" }, "Não foi possível baixar o arquivo");
-        return;
-    }
-    const disposicao = resposta.headers.get("Content-Disposition") || "";
-    const nome = (disposicao.match(/filename="?([^";]+)"?/) || [])[1] || r.nome_arquivo || `SPED_FISCAL_${r.id}.txt`;
-    const url = URL.createObjectURL(await resposta.blob());
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = nome;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
-    toastr["success"](`Arquivo ${nome} baixado.`);
-}
+export const baixar = (r) => baixarDaApi(`/contabil_sped_fiscal/${encodeURIComponent(r.id)}/arquivo`, r.nome_arquivo || `SPED_FISCAL_${r.id}.txt`);
 
 /** Aviso "Acesso Negado" da ação (data-aviso-* da .tela); true quando o usuário não pode. */
 function semPermissao(acao) {

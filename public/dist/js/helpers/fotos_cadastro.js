@@ -14,7 +14,12 @@ import { escapar } from "./acoes_registro.js";
  *   ids: { lista, qtd, situacao, aviso, botao, arquivo },   // seletores dos elementos da seção
  *   avisoPermissao: () => "",                   // aviso de "Acesso Negado" para gravar ("" quando pode)
  *   texto: "Foto da marca",                     // texto alternativo padrão
+ *   nome: "imagem",                             // como a tela chama cada item (padrão "foto")
+ *   leitura: false,                             // true: só a galeria, sem alterar a descrição nem remover
+ *   aceitaPdf: false,                           // true: também PDF (item com tipo "PDF" abre em outra aba)
+ *   aoMudar: (itens) => {},                     // depois de carregar e de cada gravação
  * })
+ * Usada também nas imagens da ordem de produção (/ordens_producao/:id/imagens, services/ppcp/imagens_producao.js).
  */
 
 const headersArquivo = () => ({ "token-api-sax": window.headers["token-api-sax"], "x-access-token": window.headers["x-access-token"], ...(window.headers["x-empresa"] ? { "x-empresa": window.headers["x-empresa"] } : {}) });
@@ -47,7 +52,8 @@ export async function baixarBlob(caminho) {
     }
 }
 
-export function iniciarFotosCadastro({ caminho, ids, avisoPermissao = () => "", texto = "Foto" }) {
+export function iniciarFotosCadastro({ caminho, ids, avisoPermissao = () => "", texto = "Foto", nome = "foto", leitura = false, aceitaPdf = false, aoMudar = () => {} }) {
+    const Nome = nome.charAt(0).toUpperCase() + nome.slice(1);
     let fotos = [];
     const urls = new Map();
     const semPermissao = () => {
@@ -67,19 +73,21 @@ export function iniciarFotosCadastro({ caminho, ids, avisoPermissao = () => "", 
     function desenhar() {
         $(ids.qtd).text(fotos.length).toggleClass("d-none", !fotos.length);
         if (!fotos.length) {
-            $(ids.lista).html('<p class="text-muted mb-0">Nenhuma foto.</p>');
+            $(ids.lista).html(`<p class="text-muted mb-0">Nenhuma ${nome}.</p>`);
             return;
         }
         $(ids.lista).html(fotos.map((f) => `
             <figure class="foto-produto" data-codigo="${f.codigo}">
-                <a href="#" class="foto-ampliar" title="Ampliar"><div class="foto-miniatura text-muted small py-4" style="min-height:120px">Carregando...</div></a>
+                <a href="#" class="foto-ampliar" title="${f.tipo === "PDF" ? "Abrir o PDF" : "Ampliar"}">${f.tipo === "PDF"
+                    ? '<div class="d-flex flex-column align-items-center justify-content-center" style="height:120px"><i class="fas fa-file-pdf fa-3x text-danger"></i><span class="small mt-2">PDF</span></div>'
+                    : '<div class="foto-miniatura text-muted small py-4" style="min-height:120px">Carregando...</div>'}</a>
                 <figcaption>
                     <div class="text-truncate" title="${escapar(f.descricao)}">${escapar(f.descricao) || '<span class="text-muted">Sem descrição</span>'}</div>
-                    <button type="button" class="btn btn-link btn-sm p-0 foto-editar" title="Alterar descrição"${semPermissao()}><i class="fas fa-pen"></i></button>
-                    <button type="button" class="btn btn-link btn-sm text-danger p-0 ml-2 foto-remover" title="Remover foto"${semPermissao()}><i class="fas fa-trash-alt"></i></button>
+                    ${leitura ? "" : `<button type="button" class="btn btn-link btn-sm p-0 foto-editar" title="Alterar descrição"${semPermissao()}><i class="fas fa-pen"></i></button>
+                    <button type="button" class="btn btn-link btn-sm text-danger p-0 ml-2 foto-remover" title="Remover ${nome}"${semPermissao()}><i class="fas fa-trash-alt"></i></button>`}
                 </figcaption>
             </figure>`).join(""));
-        fotos.forEach(async (f) => {
+        fotos.filter((f) => f.tipo !== "PDF").forEach(async (f) => {
             const url = await urlFoto(f, 300);
             const alvo = $(`${ids.lista} .foto-produto[data-codigo="${f.codigo}"] .foto-miniatura`);
             alvo.replaceWith(url
@@ -91,7 +99,7 @@ export function iniciarFotosCadastro({ caminho, ids, avisoPermissao = () => "", 
     async function carregar() {
         const r = await api_requisicao("GET", caminho);
         if (!r.ok) {
-            $(ids.lista).html(`<p class="text-muted mb-0">${escapar(r.status === 403 ? "Sem permissão para consultar as fotos." : "Não foi possível carregar as fotos.")}</p>`);
+            $(ids.lista).html(`<p class="text-muted mb-0">${escapar(r.status === 403 ? `Sem permissão para consultar as ${nome === "foto" ? "fotos" : "imagens"}.` : `Não foi possível carregar as ${nome === "foto" ? "fotos" : "imagens"}.`)}</p>`);
             return;
         }
         fotos = r.dados.itens || [];
@@ -99,6 +107,7 @@ export function iniciarFotosCadastro({ caminho, ids, avisoPermissao = () => "", 
         $(ids.situacao).text(s.texto || "").toggleClass("d-none", !s.texto);
         $(ids.aviso).text(s.aviso || "").toggleClass("d-none", !s.aviso);
         desenhar();
+        aoMudar(fotos);
     }
 
     function aplicar(r, titulo) {
@@ -106,12 +115,13 @@ export function iniciarFotosCadastro({ caminho, ids, avisoPermissao = () => "", 
         fotos = (r.dados && r.dados.itens) || fotos;
         toastr["success"](r.dados.message || "Gravado.");
         desenhar();
+        aoMudar(fotos);
     }
 
     async function incluir(arquivo) {
-        if (arquivo.size > 5 * 1024 * 1024) return Swal.fire({ icon: "warning", title: "Foto grande demais", text: "A foto deve ter até 5 MB." });
+        if (arquivo.size > 5 * 1024 * 1024) return Swal.fire({ icon: "warning", title: aceitaPdf ? "Arquivo grande demais" : "Foto grande demais", text: `${aceitaPdf ? "O arquivo" : "A foto"} deve ter até 5 MB.` });
         const { value: descricao, isConfirmed } = await Swal.fire({
-            title: "Incluir foto",
+            title: aceitaPdf ? "Incluir imagem ou PDF" : "Incluir foto",
             input: "text",
             inputLabel: "Descrição",
             inputValue: arquivo.name.replace(/\.[^.]+$/, "").slice(0, 50),
@@ -122,7 +132,7 @@ export function iniciarFotosCadastro({ caminho, ids, avisoPermissao = () => "", 
         const form = new FormData();
         form.append("descricao", String(descricao || "").trim());
         form.append("foto", arquivo);
-        aplicar(await enviarArquivo(caminho, form), "Não foi possível incluir a foto");
+        aplicar(await enviarArquivo(caminho, form), `Não foi possível incluir a ${nome}`);
     }
 
     const daLinha = (el) => fotos.find((x) => x.codigo === Number($(el).closest(".foto-produto").data("codigo")));
@@ -140,21 +150,31 @@ export function iniciarFotosCadastro({ caminho, ids, avisoPermissao = () => "", 
         e.preventDefault();
         const f = daLinha(this);
         if (!f) return;
+        // PDF: a aba abre no clique (depois da espera o navegador bloquearia) e recebe o arquivo quando ele chega
+        const aba = f.tipo === "PDF" ? window.open("", "_blank") : null;
         const url = await urlFoto(f, 0);
-        if (!url) return Swal.fire({ icon: "warning", title: "Foto", text: "Imagem não encontrada." });
-        Swal.fire({ title: escapar(f.descricao || `Foto ${f.seq}`), imageUrl: url, imageAlt: f.descricao || texto, width: "min(900px, 96vw)", confirmButtonText: "Fechar", confirmButtonColor: "#06afa8" });
+        if (f.tipo === "PDF") {
+            if (url && aba) aba.location.href = url;
+            else {
+                if (aba) aba.close();
+                Swal.fire({ icon: "warning", title: "PDF", text: url ? "O navegador bloqueou a nova aba. Libere os pop-ups deste site e tente de novo." : "Não foi possível abrir o PDF." });
+            }
+            return;
+        }
+        if (!url) return Swal.fire({ icon: "warning", title: Nome, text: "Imagem não encontrada." });
+        Swal.fire({ title: escapar(f.descricao || `${Nome} ${f.seq}`), imageUrl: url, imageAlt: f.descricao || texto, width: "min(900px, 96vw)", confirmButtonText: "Fechar", confirmButtonColor: "#06afa8" });
     });
     $(ids.lista).on("click", ".foto-editar", async function () {
         const f = daLinha(this);
-        const { value, isConfirmed } = await Swal.fire({ title: "Descrição da foto", input: "text", inputValue: f.descricao, inputAttributes: { maxlength: 50 }, showCancelButton: true, confirmButtonText: "Gravar", cancelButtonText: "Cancelar" });
+        const { value, isConfirmed } = await Swal.fire({ title: `Descrição da ${nome}`, input: "text", inputValue: f.descricao, inputAttributes: { maxlength: 50 }, showCancelButton: true, confirmButtonText: "Gravar", cancelButtonText: "Cancelar" });
         if (!isConfirmed) return;
-        aplicar(await api_requisicao("PUT", `${caminho}/${f.codigo}`, { descricao: String(value || "").trim() }), "Não foi possível alterar a foto");
+        aplicar(await api_requisicao("PUT", `${caminho}/${f.codigo}`, { descricao: String(value || "").trim() }), `Não foi possível alterar a ${nome}`);
     });
     $(ids.lista).on("click", ".foto-remover", async function () {
         const f = daLinha(this);
-        const r = await Swal.fire({ icon: "question", title: "Remover a foto?", text: f.descricao || "", showCancelButton: true, confirmButtonText: "Remover", cancelButtonText: "Cancelar", confirmButtonColor: "#d33" });
+        const r = await Swal.fire({ icon: "question", title: f.tipo === "PDF" ? "Remover o PDF?" : `Remover a ${nome}?`, text: f.descricao || "", showCancelButton: true, confirmButtonText: "Remover", cancelButtonText: "Cancelar", confirmButtonColor: "#d33" });
         if (!(r.isConfirmed || r.value)) return;
-        aplicar(await api_requisicao("DELETE", `${caminho}/${f.codigo}`), "Não foi possível remover a foto");
+        aplicar(await api_requisicao("DELETE", `${caminho}/${f.codigo}`), `Não foi possível remover a ${nome}`);
     });
 
     carregar();

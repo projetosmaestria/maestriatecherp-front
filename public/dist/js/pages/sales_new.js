@@ -43,7 +43,9 @@ import {
   conferirParcelasAntesDeGravar,
 } from "./sales_modules/helper_form_sale.js";
 // Preço de venda do item: tabela do item, liberação do supervisor e aviso de itens abaixo do mínimo
-import { extrasDoItem, conferirAntesDeGravar, pedirAutorizacaoDesconto } from "./sales_modules/preco_venda.js";
+import { extrasDoItem, conferirAntesDeGravar } from "./sales_modules/preco_venda.js";
+import { gravarComConfirmacoes, conferirClienteEscolhido } from "../general/sales/utils/travas_orcamento.js";
+import { corpoEntrega } from "../general/sales/utils/endereco_entrega.js";
 
 // Impostos pela API (POST /fiscal/impostos) nesta tela
 ativarCalculo();
@@ -293,7 +295,9 @@ function NomeCliente(cliente) {
   return fantasia && fantasia !== cliente.nome ? fantasia + " / " + cliente.nome : cliente.nome;
 }
 
-function SelecionarCliente(cliente) {
+async function SelecionarCliente(cliente) {
+  // Carteira do vendedor (001.18) e avisos de bloqueio antes de trocar o cliente da tela; contrato não tem essas travas
+  if ($("#tipo_venda").val() !== "4" && !(await conferirClienteEscolhido(cliente.codigo, $("#filial_id").val()))) return;
   const nome = NomeCliente(cliente);
   $("#cliente_id").val(cliente.codigo);
   $("#cliente").text(cliente.codigo + " / " + nome);
@@ -1036,6 +1040,10 @@ async function Salvar(situacao = "EA", { faturar = false } = {}) {
       cliente_id: $("#cliente_id").val(),
       vendedor_id: $("#vendedor_id").val(),
       previsao_entrega: $("#previsao_entrega").val(),
+      // Validade só quando o usuário mudou (017.66); sem ela, a API usa a padrão da empresa ou mantém a gravada
+      ...($("#data_validade").attr("data-alterada") ? { data_validade: $("#data_validade").val() } : {}),
+      // Endereço de entrega só quando o usuário mudou (017.32)
+      ...corpoEntrega(),
       contato: $("#contato").val(),
       setor_id: $("#setor_id").val(),
       centro_custo_id: $("#centro_custo_id").val(),
@@ -1133,18 +1141,13 @@ async function Salvar(situacao = "EA", { faturar = false } = {}) {
       pedido.tecnico_orcamento_os_id = $("#tecnico_id").val();
 
     // Gravação pela API /pedidos_venda (transação, permissões, auditoria e totais conferidos na API)
-    const enviar = () => (pedido.codigo == ""
-      ? api_requisicao("POST", "/pedidos_venda", pedido)
-      : api_requisicao("PUT", "/pedidos_venda/" + pedido.codigo, pedido));
-    let resposta = await enviar();
-    // Finalizar acima do desconto máximo do vendedor (parâmetro da empresa): pede a autorização e grava de novo
-    const autorizacao = await pedirAutorizacaoDesconto(resposta);
-    if (autorizacao === null) { RestaurarBotoesSalvar(); return; }
-    if (autorizacao) {
-      pedido.autorizacao_desconto = autorizacao;
-      resposta = await enviar();
-    }
+    // Autorização do desconto e confirmações das travas (cliente bloqueado, vencido, sem estoque): pergunta e grava de novo
+    const resposta = await gravarComConfirmacoes((extras) => (pedido.codigo == ""
+      ? api_requisicao("POST", "/pedidos_venda", { ...pedido, ...extras })
+      : api_requisicao("PUT", "/pedidos_venda/" + pedido.codigo, { ...pedido, ...extras })),
+    { filial: $("#filial_id").val() || 0, orcamento: pedido.codigo || 0 });
     RestaurarBotoesSalvar();
+    if (!resposta) return;
 
     if (!resposta.ok) {
       if (await tratarConflitoVenda(resposta)) return;
@@ -1175,6 +1178,8 @@ async function Salvar(situacao = "EA", { faturar = false } = {}) {
         html: "<p>" + escapar(resposta.mensagem || "Salvo.") + "</p><ul class='text-left mb-0'>" + avisos.map((e) => "<li>" + escapar(e) + "</li>").join("") + "</ul>",
         confirmButtonText: "Entendido",
       });
+    } else if (/Atenção ao cliente:/.test(resposta.mensagem)) {
+      await Swal.fire({ icon: "warning", title: "Gravado", text: resposta.mensagem, confirmButtonText: "Entendido" });
     } else {
       toastr["success"](resposta.mensagem || "Salvo.", "Sucesso");
     }

@@ -1,13 +1,13 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
-import { pedirAutorizacaoDesconto } from "./autorizacao_desconto.js";
+import { gravarComConfirmacoes } from "./travas_orcamento.js";
 
 /*
  * Ações de Vendas > Pedidos, Orçamentos e OS pela API /pedidos_venda (finalizar, reprovar, estornar, cancelar e
  * alterar status), usadas pela listagem (utils/listagem_vendas.js) e pela visualização (visualizar.js).
  * "Finalizar (virar pedido)" (POST /:id/aprovar, como o "Finalizar (converter em Pedido)" do desktop) passa pelas mesmas
  * conferências do "Salvar e finalizar": a API responde 422 com o que corrigir ou pede a autorização do desconto do
- * vendedor (autorizacao_desconto.js), e a tela grava de novo com ela.
+ * vendedor ou a confirmação das travas (travas_orcamento.js), e a tela grava de novo com ela.
  * tela: pedidos | orcamentos | os (muda o texto das perguntas); aoConcluir: recarrega a grid ou a página.
  */
 
@@ -74,10 +74,8 @@ export async function executarAcao(acao, codigo, tela, aoConcluir, regras = null
  * acima do máximo do vendedor pede a autorização e finaliza de novo com ela; os avisos dos impostos aparecem no fim.
  */
 async function finalizar(codigo, filial, aoConcluir) {
-    let resultado = await api_requisicao("POST", `/pedidos_venda/${codigo}/aprovar`, {});
-    const autorizacao = await pedirAutorizacaoDesconto(resultado, { filial, orcamento: codigo });
-    if (autorizacao === null) return;
-    if (autorizacao) resultado = await api_requisicao("POST", `/pedidos_venda/${codigo}/aprovar`, { autorizacao_desconto: autorizacao });
+    const resultado = await gravarComConfirmacoes((extras) => api_requisicao("POST", `/pedidos_venda/${codigo}/aprovar`, extras), { filial, orcamento: codigo });
+    if (!resultado) return;
     if (!resultado.ok) {
         const erros = resultado.dados && Array.isArray(resultado.dados.erros) ? resultado.dados.erros : null;
         if (resultado.status === 422 && erros && erros.length) {
@@ -95,6 +93,8 @@ async function finalizar(codigo, filial, aoConcluir) {
             html: `<p>${escapar(resultado.mensagem)}</p><ul class="text-left mb-0">${avisos.map((e) => `<li>${escapar(e)}</li>`).join("")}</ul>`,
             confirmButtonText: "Entendido",
         });
+    } else if (/Atenção ao cliente:/.test(resultado.mensagem)) {
+        await Swal.fire({ icon: "warning", title: "Finalizado", text: resultado.mensagem, confirmButtonText: "Entendido" });
     } else {
         toastr["success"](resultado.mensagem || "Finalizado.", "Sucesso");
     }

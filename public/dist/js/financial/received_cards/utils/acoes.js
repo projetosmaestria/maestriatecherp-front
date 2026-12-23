@@ -1,6 +1,5 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
-import { seloSituacao } from "./situacao.js";
-import { itensMenu, janela, tabela as tabelaHtml, moeda, dataBr, escapar } from "../../../helpers/acoes_registro.js";
+import { itensMenu, janela, moeda, dataBr, escapar } from "../../../helpers/acoes_registro.js";
 
 /*
  * Menu "Mais ações" dos cartões recebidos (menu de botão direito do Cartoes.pas): Detalhes, Estornar conciliação,
@@ -17,11 +16,11 @@ const ACOES = [
     ["excluir", "fa-trash-alt", "Excluir lançamento"],
 ];
 
-/** HTML dos itens do menu para um lançamento (linha da API). */
-export function menuAcoes(r) {
+/** HTML dos itens do menu para um lançamento (linha da API); no rodapé da prévia, sem o item que a abre. */
+export function menuAcoes(r, { previa = false } = {}) {
     const motivo = (acao) => (r.acoes && r.acoes[acao] && !r.acoes[acao].pode ? r.acoes[acao].motivo : "");
     return itensMenu([
-        ["Lançamento", [["detalhes", "fa-list-ul", "Detalhes (títulos de origem)", { permissao: "detalhes" }]]],
+        ["Lançamento", previa ? [] : [["detalhes", "fa-eye", "Ver detalhes, títulos e histórico"]]],
         ["Ações", ACOES.map(([acao, icone, texto]) => [acao, icone, texto, { indisponivel: motivo(acao) }])],
     ], { atributo: "acao-cartao", codigo: r.codigo });
 }
@@ -64,37 +63,6 @@ async function gravar(metodo, url, corpo, titulo) {
     return r.dados;
 }
 
-// ---------------------------------------------------------------- detalhes
-
-const LINHAS_DETALHE = (c) => [
-    ["Conta", `${c.conta} - ${escapar(c.conta_nome)}`],
-    ["Cartão", `${escapar(c.cartao_nome)} (${escapar(c.tipo_cartao_texto)}${c.parcela ? `, parcela ${c.parcela}` : ""})`],
-    ["Valor bruto", moeda(c.bruto)],
-    ["Taxa", `${c.taxa.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}% = ${moeda(c.valor_taxa)}`],
-    ["Valor líquido", `<b>${moeda(c.liquido)}</b>`],
-    ["Lançamento / crédito", `${dataBr(c.lancamento) || "—"} / ${dataBr(c.credito) || "—"}`],
-    ["Conciliação", c.conciliacao ? `${dataBr(c.conciliacao)} · lançamento na conta ${c.mvto_din}${c.mvto_jur ? ` · título da taxa ${c.mvto_jur}` : ""}` : "—"],
-    ["NSU / autorização", `${escapar(c.nsu) || "—"} / ${escapar(c.autorizacao) || "—"}`],
-    ["Controle", escapar(c.controle) || "—"],
-    ["Antecipação", c.antecipacao ? `nº ${c.antecipacao}` : "—"],
-    ["Histórico", escapar(c.historico) || "—"],
-];
-
-async function detalhes(codigo) {
-    const $m = janela("Detalhes do lançamento de cartão", `Lançamento ${escapar(codigo)}`, "modal-lg");
-    const c = await lerLancamento(codigo);
-    if (!c) { $m.modal("hide"); return; }
-    const titulos = (c.lista_titulos || []).map((t) => `<tr><td>${t.titulo}</td><td>${escapar(t.documento) || "—"}</td>
-        <td>${t.cliente ? `${t.cliente} - ${escapar(t.cliente_nome)}` : "—"}</td><td>${t.filial || ""}</td>
-        <td class="text-nowrap">${dataBr(t.vencimento)}</td><td class="text-nowrap">${dataBr(t.data_pgto)}</td><td class="text-right">${moeda(t.valor)}</td></tr>`);
-    $m.find(".modal-body").html(`
-        <div class="mb-2">${seloSituacao(c)}${c.conciliado_xkey ? ' <span class="badge badge-light border">Conciliado pela MaestriaTech Conciliação</span>' : ""}</div>
-        <dl class="row small mb-3">${LINHAS_DETALHE(c).map(([k, v]) => `<dt class="col-sm-4 text-muted font-weight-normal">${k}</dt><dd class="col-sm-8 mb-1">${v}</dd>`).join("")}</dl>
-        <h6 class="mb-2">Títulos a receber de origem</h6>
-        ${tabelaHtml([["Título"], ["Documento"], ["Cliente"], ["Empresa"], ["Vencimento"], ["Pagamento"], ["Valor", true]], titulos,
-            c.manual ? "Lançamento feito à mão: não tem título a receber." : "Nenhum título encontrado.")}`);
-}
-
 // ---------------------------------------------------------------- ações simples
 
 async function estornar(codigo, aoConcluir) {
@@ -128,7 +96,7 @@ async function excluir(codigo, aoConcluir) {
         icon: "warning", title: "Excluir o lançamento?", html: `${resumoLancamento(c)}<br><br>O lançamento feito à mão é excluído definitivamente.`,
         showCancelButton: true, confirmButtonText: "Excluir", cancelButtonText: "Voltar", confirmButtonColor: "#d33",
     });
-    if (ok.isConfirmed && (await gravar("DELETE", `/cartoes_recebidos/${codigo}`, null, "Não foi possível excluir"))) aoConcluir();
+    if (ok.isConfirmed && (await gravar("DELETE", `/cartoes_recebidos/${codigo}`, null, "Não foi possível excluir"))) aoConcluir({ excluido: codigo });
 }
 
 // ---------------------------------------------------------------- trocar cartão
@@ -162,15 +130,16 @@ async function trocarCartao(codigo, opcoes, aoConcluir) {
 }
 
 /**
- * Liga os cliques do menu. opcoes() devolve as opções da tela (contas e cartões); aoConcluir() roda depois de gravar.
+ * Liga os cliques do menu. opcoes() devolve as opções da tela (contas e cartões); verDetalhes(codigo) abre a prévia;
+ * aoConcluir({ excluido }) roda depois de gravar.
  */
-export function ligarAcoes({ opcoes, aoConcluir }) {
+export function ligarAcoes({ opcoes, verDetalhes, aoConcluir }) {
     $(document).on("click", "[data-acao-cartao]", function (e) {
         e.preventDefault();
         const acao = $(this).data("acao-cartao");
         const codigo = String($(this).data("codigo"));
         switch (acao) {
-            case "detalhes": return detalhes(codigo);
+            case "detalhes": return verDetalhes(codigo);
             case "estornar": return estornar(codigo, aoConcluir);
             case "nsu":
             case "autorizacao": return alterarIdentificacao(codigo, acao, aoConcluir);

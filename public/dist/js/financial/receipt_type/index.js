@@ -4,6 +4,7 @@ import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
 import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
+import { ligarAcoesTipoRecebimento } from "./utils/impressao_cobranca.js";
 
 const CHAVE_FILTROS = "tipos_recebimento_filtros";
 const CHAVE_AVANCADO = "tipos_recebimento_filtro_avancado";
@@ -119,9 +120,11 @@ $(async function () {
         $("#filtro_texto").trigger("focus");
     });
 
+    ligarAcoesTipoRecebimento();
+
     // Clique na linha abre o registro; caixa de seleção e botões mantêm o próprio comportamento
     $("#grid-lista").on("click", "#datatable-tipos-recebimento-lista tbody tr", function (e) {
-        if ($(e.target).closest("td.dt-checkboxes-cell, a, button, input, .dtr-control").length) return;
+        if ($(e.target).closest("td.dt-checkboxes-cell, a, button, input, .dtr-control, .dropdown-menu").length) return;
         const dados = tabela.row(this).data();
         if (dados) location.href = (window.base_url || "") + "/financial/receipt_type/view/" + dados[0];
     });

@@ -207,6 +207,34 @@ class Integracoes extends BaseController
         return $this->tela('param/integracoes/datafrete');
     }
 
+    /** GET param/integracoes/xkey-pagamentos[/empresa] — MaestriaTech Pagamentos (link de pagamento): conexão, carta do WhatsApp e crédito do orçamento. */
+    public function xkeyPagamentos($empresa = null)
+    {
+        if (!self::algumaPermissao(['1014.01', '315.01'])) {
+            return sem_permissao('1014.01', 'modulos');
+        }
+        $this->context['pagetitle'] = 'MaestriaTech Pagamentos';
+        $this->context['empresa'] = $empresa !== null && ctype_digit((string) $empresa) ? (int) $empresa : null;
+        $this->context['bloqueio_alterar'] = self::bloqueioAlguma(['1014.03', '315.03']);
+        $this->context['bloqueio_testar'] = self::bloqueioAlguma(['1014.06', '315.03']);
+        $this->scripts_m[] = '/dist/js/param/integracoes/xkey_pagamentos.js';
+        return $this->tela('param/integracoes/xkey_pagamentos');
+    }
+
+    /** GET param/integracoes/bb-pay[/empresa] — BB Pay (link de pagamento do Banco do Brasil): credenciais, certificado e carta do WhatsApp. */
+    public function bbPay($empresa = null)
+    {
+        if (!self::algumaPermissao(['1014.01', '315.01'])) {
+            return sem_permissao('1014.01', 'modulos');
+        }
+        $this->context['pagetitle'] = 'BB Pay';
+        $this->context['empresa'] = $empresa !== null && ctype_digit((string) $empresa) ? (int) $empresa : null;
+        $this->context['bloqueio_alterar'] = self::bloqueioAlguma(['1014.03', '315.03']);
+        $this->context['bloqueio_testar'] = self::bloqueioAlguma(['1014.06', '315.03']);
+        $this->scripts_m[] = '/dist/js/param/integracoes/bb_pay.js';
+        return $this->tela('param/integracoes/bb_pay');
+    }
+
     /** GET param/integracoes/nextop[/empresa] — Nextop (monitoramento do caixa): servidor, porta e caixa dos pedidos. */
     public function nextop($empresa = null)
     {

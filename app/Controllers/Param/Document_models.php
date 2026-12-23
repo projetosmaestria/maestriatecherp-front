@@ -33,6 +33,7 @@ class Document_models extends BaseController
     private const TIPOS = [
         'orcamento_venda' => 'Orçamento de venda', 'pedido_venda' => 'Pedido de venda', 'contrato_venda' => 'Contrato de venda',
         'ordem_servico' => 'Ordem de serviço', 'devolucao_venda' => 'Devolução de venda',
+        'ordem_producao' => 'Ordem de produção',
         'termo_livro_fiscal' => 'Termo de abertura/encerramento do livro fiscal',
         'recibo_recebimento' => 'Recibo de recebimento',
     ];
@@ -265,6 +266,10 @@ class Document_models extends BaseController
             return $this->erroPdf(422, 'Informe o registro a imprimir.');
         }
         $corpo = ['registro' => (int) $registro];
+        // Ordem de produção: o código é da tabela de ordens, não do registro de venda
+        if ($this->request->getGet('tipo') === 'ordem_producao') {
+            $corpo['tipo'] = 'ordem_producao';
+        }
         if (ctype_digit($modelo)) {
             $corpo['modelo'] = (int) $modelo;
         }
@@ -292,7 +297,7 @@ class Document_models extends BaseController
 
     private function erroPdf(int $status, string $mensagem)
     {
-        $texto = trim(strip_tags(str_replace(['<br>', '<br/>', '<br />'], "\n", $mensagem)));
+        $texto = trim(html_entity_decode(strip_tags(str_replace(['<br>', '<br/>', '<br />'], "\n", $mensagem)), ENT_QUOTES, 'UTF-8'));
         $html = '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
             . '<title>Documento</title><style>body{font-family:Arial,sans-serif;background:#f4f6f8;color:#1f2a37;margin:0;padding:24px}'
             . '.c{max-width:640px;margin:40px auto;background:#fff;border-radius:12px;padding:24px;box-shadow:0 1px 3px rgba(0,0,0,.1)}h1{font-size:20px;color:#1e1d3f}p{white-space:pre-line;line-height:1.5}</style></head>'

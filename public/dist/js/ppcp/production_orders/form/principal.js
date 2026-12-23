@@ -6,6 +6,8 @@ import { buscarProduto, buscarSetor, buscarResponsavel, textos } from "./buscas.
 import { definirComponentes, reescalar, trocarSetorPadrao, ligarComponentes, componentesParaEnvio, desenharComponentes } from "./componentes.js";
 import { definirOperacoes, desenharOperacoes, ligarOperacoes, operacoesParaEnvio } from "./operacoes.js";
 import { definirPedidos, ligarPedidos, pedidosParaEnvio, somaPedidos } from "./pedidos.js";
+import { definirCaracteristicas, desenharCaracteristicas, ligarCaracteristicas, caracteristicasParaEnvio, pendenciasCaracteristicas } from "./caracteristicas.js";
+import { galeriaImagens, iniciarImagensPendentes, enviarPendentes } from "./imagens.js";
 
 /*
  * PPCP > Ordens de produção > Nova ordem / Editar / Duplicar — a primeira forma de criar a ordem, nos moldes do cadastro
@@ -90,6 +92,7 @@ async function escolherProduto(p) {
     if (!(qtd > 0)) $("#quantidade").val("1");
     definirOperacoes(prep.etapas, { daEtapa: true });
     definirComponentes(prep.componentes, qtd > 0 ? qtd : 1);
+    definirCaracteristicas(prep.caracteristicas);
     marcarAlterado();
     $("#quantidade").trigger("focus").trigger("select");
 }
@@ -142,12 +145,13 @@ async function carregarOrdem(id, { copia }) {
     } else {
         $("#filial").val(String(op.filial));
         if (op.setor_acabado) definir("setor_acabado", op.setor_acabado, textos.simples({ codigo: op.setor_acabado, nome: op.setor_acabado_nome }));
-        $("#aviso_copia").removeClass("d-none").html(`<i class="fas fa-copy mr-1"></i>Cópia da ordem <b>${escapar(op.codigo)}</b>: mesmo produto, quantidade, roteiro, componentes e operações, com início agora. Os pedidos de venda não são copiados. Revise e salve.`);
+        $("#aviso_copia").removeClass("d-none").html(`<i class="fas fa-copy mr-1"></i>Cópia da ordem <b>${escapar(op.codigo)}</b>: mesmo produto, quantidade, roteiro, componentes, operações e características, com início agora. Os pedidos de venda e as imagens não são copiados. Revise e salve.`);
     }
     $("#lote").val(op.lote || "");
     $("#observacoes").val(op.observacoes || "");
     $("#urgente").val(op.urgente === "S" ? "S" : "N").trigger("change");
     definirComponentes(op.componentes, op.quantidade);
+    definirCaracteristicas(op.caracteristicas);
     definirOperacoes(op.operacoes, { semIds: copia });
     if (!copia) desenharOperacoes(); // na edição a previsão gravada é mantida até recalcular
     else desenharOperacoes({ previsao: true });
@@ -162,6 +166,8 @@ async function carregarOrdem(id, { copia }) {
             $("#aviso_travas").removeClass("d-none").html(`<i class="fas fa-lock mr-1"></i>Esta ordem ${escapar(estado.travas.join(", "))}: a quantidade e os componentes não mudam, e as operações já apontadas ficam travadas. Lote, observações, datas, responsável e as operações ainda não apontadas podem ser alterados.`);
             $("#quantidade").prop("disabled", true);
         }
+        if (estado.encerrada) desenharCaracteristicas();
+        galeriaImagens(id, { leitura: estado.encerrada });
     }
     estado.alterado = false;
 }
@@ -184,6 +190,7 @@ function coletar() {
         componentes: componentesParaEnvio(),
         operacoes: operacoesParaEnvio(),
         pedidos: pedidosParaEnvio(),
+        caracteristicas: caracteristicasParaEnvio(),
     };
     if ($("#previsao").val()) dados.previsao = $("#previsao").val();
     if (estado.modo === "duplicate") dados.duplicada_de = estado.id;
@@ -219,6 +226,7 @@ function validar() {
         if (normalizarTempo(o.setup) === null) pendentes.push({ campo: `#op_${i}_setup`, texto: `Operação ${i + 1}: setup (horas:minutos:segundos)` });
     });
     if (d.quantidade > 0 && somaPedidos() > d.quantidade) pendentes.push({ campo: "#btn_incluir_pedido", texto: `Pedidos: a soma (${fmtQtd(somaPedidos())}) passa da quantidade a produzir` });
+    pendentes.push(...pendenciasCaracteristicas());
     if (!pendentes.length) return d;
     pendentes.forEach((p) => $(p.campo).addClass("is-invalid"));
     const abrirSecao = (campo) => { const $s = $(campo).closest(".collapse"); if ($s.length) $s.collapse("show"); };
@@ -247,13 +255,16 @@ async function salvar() {
     const r = estado.modo === "edit"
         ? await api_requisicao("PUT", `/ordens_producao/${encodeURIComponent(estado.id)}`, dados)
         : await api_requisicao("POST", "/ordens_producao", dados);
-    $botao.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
-    if (!r.ok) { avisarRecusa(r); return; }
-    estado.alterado = false;
+    const restaurar = () => $botao.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
+    if (!r.ok) { restaurar(); avisarRecusa(r); return; }
     const codigo = r.dados.codigo;
+    const falhas = await enviarPendentes(codigo);
+    restaurar();
+    estado.alterado = false;
     const resposta = await Swal.fire({
         icon: "success", title: `Ordem de produção ${escapar(codigo)} ${ROTULO_MODO[estado.modo]}`,
-        html: `Código da produção <b>${escapar(r.dados.cod_producao || "")}</b>. Criar ou alterar a ordem não mexe no estoque: os componentes saem no encerramento.`,
+        html: `Código da produção <b>${escapar(r.dados.cod_producao || "")}</b>. Criar ou alterar a ordem não mexe no estoque: os componentes saem no encerramento.${falhas.length
+            ? `<div class="alert alert-warning text-left small mt-3 mb-0">Imagens que não foram incluídas (inclua de novo em Editar):<ul class="mb-0 pl-3">${falhas.map((f) => `<li>${escapar(f.nome)}: ${escapar(f.motivo)}</li>`).join("")}</ul></div>` : ""}`,
         showDenyButton: true, showCancelButton: estado.modo !== "edit",
         confirmButtonText: '<i class="fas fa-eye mr-1"></i> Abrir a ordem', denyButtonText: '<i class="fas fa-file-pdf mr-1"></i> Imprimir relatório', cancelButtonText: '<i class="fas fa-plus mr-1"></i> Nova ordem',
         confirmButtonColor: "#1e1d3f", denyButtonColor: "#6c757d", allowOutsideClick: false,
@@ -275,8 +286,8 @@ function ligarEventos() {
         if (campo === "produto") {
             if (estado.modo === "edit") return;
             buscarProduto(async (p) => {
-                if (estado.produto && (estado.operacoes.length || estado.componentes.length)) {
-                    const ok = await Swal.fire({ icon: "question", title: "Trocar o produto?", text: "Os componentes, as operações e os pedidos serão trocados pelos do produto escolhido.", showCancelButton: true, confirmButtonText: "Trocar", cancelButtonText: "Cancelar" });
+                if (estado.produto && (estado.operacoes.length || estado.componentes.length || estado.caracteristicasEditadas)) {
+                    const ok = await Swal.fire({ icon: "question", title: "Trocar o produto?", text: `Os componentes, as operações, as características e os pedidos serão trocados pelos do produto escolhido.${estado.caracteristicasEditadas ? " O que foi editado nas características se perde." : ""}`, showCancelButton: true, confirmButtonText: "Trocar", cancelButtonText: "Cancelar" });
                     if (!ok.isConfirmed) return;
                     definirPedidos([]);
                 }
@@ -328,6 +339,7 @@ function ligarEventos() {
     });
     ligarComponentes();
     ligarOperacoes();
+    ligarCaracteristicas();
     ligarPedidos({
         filialAtual: () => $("#filial").val(),
         aoAumentar: (total) => { $("#quantidade").val(fmtQtd(total, 7)); reescalar(total); },
@@ -341,6 +353,8 @@ export function iniciarFormulario(modo) {
         ligarEventos();
         definirPedidos([]);
         desenharComponentes();
+        desenharCaracteristicas();
+        if (modo !== "edit") iniciarImagensPendentes();
         if (modo === "edit") {
             iniciarHistorico({ tabela: "producoes", registroId: estado.id });
             await carregarOrdem(estado.id, { copia: false });

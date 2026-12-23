@@ -3,7 +3,7 @@ import { lerItens, totalCalculado, agendarImpostos, Impostos } from "./impostos.
 import { CalculaValorParcelas } from "./forma_pagamento.js";
 import { api_get } from "../../helpers/api/get.js";
 // Preço de venda do item para o cliente (POST /pedidos_venda/precos): o mesmo do computador (preco_venda.js)
-import { precoNoModal, conferirModal, dadosDaLinha } from "./preco_venda.js";
+import { limparUnidade, gravarUnidadeNaLinha, precoNoModal, conferirModal, dadosDaLinha } from "./preco_venda.js";
 
 // Linha do item aberto no modal (null = item novo): tabela do item e liberação do supervisor
 let linhaEmEdicao = null;
@@ -471,7 +471,8 @@ function ModalProduto(id = null, posicao = null){
         $('#m_total').val(prod_total);
 
         $('#position').val(pos);
-        linhaEmEdicao = { tabela: elTr.find('.produtos_tabela').val() || '', liberacao: elTr.find('.produtos_liberacao').val() || '', liberado: elTr.find('.produtos_liberado').val() || '' };
+        limparUnidade();
+        linhaEmEdicao = { tabela: elTr.find('.produtos_tabela').val() || '', itemUnid: elTr.find('.produtos_item_unid').val() || '', liberacao: elTr.find('.produtos_liberacao').val() || '', liberado: elTr.find('.produtos_liberado').val() || '' };
         $('#preco_origem').empty(); $('#preco_alerta').hide().empty();
 
         // Exibe a foto imediatamente ao abrir para edição
@@ -512,7 +513,7 @@ function ModalProduto(id = null, posicao = null){
         $('#m_desconto').val(0);
         $('#m_total').val(0);
         $('#position').val('');
-        linhaEmEdicao = null;
+        limparUnidade(); linhaEmEdicao = null;
         $('#preco_origem').empty(); $('#preco_alerta').hide().empty();
         
         $('#produto_img').removeAttr('src').hide();
@@ -592,6 +593,7 @@ async function ProdutoSalvar(item){
                     html += "    <input type='hidden' class='produtos_tabela' value='" + String(item.tabela || '').replace(/'/g, '') + "'>";
                     html += "    <input type='hidden' class='produtos_liberacao' value='" + String(item.liberacao || '').replace(/'/g, '') + "'>";
                     html += "    <input type='hidden' class='produtos_liberado' value='" + String(item.liberado || '').replace(/'/g, '') + "'>";
+                    html += "    <input type='hidden' class='produtos_item_unid' value='" + String(item.item_unid || '').replace(/'/g, '') + "'>";
 
                     html += "    <div class='d-flex align-items-start justify-content-between'>";
                     html += "        <div class='d-flex align-items-start' style='gap: 12px; flex: 1; min-width: 0; margin-right: 8px;'>";
@@ -627,7 +629,7 @@ async function ProdutoSalvar(item){
 
                     html += "    <div class='row text-center no-gutters pt-1'>";
                     html += "        <div class='col-3 border-right pr-1'>";
-                    html += "            <span class='text-muted d-block small' style='font-size: 0.75rem;'>Qtd</span>";
+                    html += "            <span class='text-muted d-block small' style='font-size: 0.75rem;'>Qtd <span class='produtos_unidade'>" + $('<i>').text(item.unidade || '').html() + "</span></span>";
                     html += "            <span class='font-weight-bold text-dark produtos_qtd' style='font-size: 0.85rem;'>" + item.quantidade + "</span>";
                     html += "        </div>";
                     html += "        <div class='col-3 border-right px-1'>";
@@ -660,6 +662,7 @@ async function ProdutoSalvar(item){
                     if (elTr.find('.produto_img').length) {
                         elTr.find('.produto_img').attr('src', apiBase + "/produto/foto/" + response.codigo);
                     }
+                    item.produto_anterior = elTr.find('.produtos_id').val() // a unidade gravada só vale para o mesmo produto
                     elTr.find('.produtos_id').val(response.codigo);
                     elTr.find('.prod_cod_span').text(response.codigo);
                     elTr.find('.prod_desc_span').removeClass('text-truncate').css({ 'word-break': 'break-word', 'overflow-wrap': 'break-word', 'white-space': 'normal' }).text(response.descricao || response.nome);
@@ -695,6 +698,7 @@ async function ProdutoSalvar(item){
                     elTr.find('.produtos_p_desc').text(item.per_desc);
                     elTr.find('.produtos_desc').text(item.desconto);
                     elTr.find('.produtos_total').text(item.total);
+                    gravarUnidadeNaLinha(elTr, item)
                     for (const [classe, valor] of [['produtos_tabela', item.tabela], ['produtos_liberacao', item.liberacao], ['produtos_liberado', item.liberado]]) {
                         if (!elTr.find('.' + classe).length) elTr.prepend($("<input type='hidden'>").addClass(classe));
                         elTr.find('.' + classe).val(valor || '');

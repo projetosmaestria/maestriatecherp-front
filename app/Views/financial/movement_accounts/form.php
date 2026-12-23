@@ -356,6 +356,45 @@ $titulo = ['create' => 'Nova conta movimento', 'edit' => 'Editar conta movimento
                 </div>
 
                 <?php if ($method != 'create'): ?>
+                    <!-- Impressão de cheques: texto da folha com as marcas (o mesmo do SAX desktop) -->
+                    <div class="card" id="card_cheque">
+                        <div class="card-header">
+                            <a data-toggle="collapse" href="#secao_cheque" role="button" aria-expanded="false" aria-controls="secao_cheque">
+                                <span>Impressão de cheques <small class="d-none d-md-inline">· posição de cada campo na folha <span id="cheque_resumo"></span></small></span>
+                                <i class="fas fa-angle-down"></i>
+                            </a>
+                        </div>
+                        <div id="secao_cheque" class="collapse">
+                            <div class="card-body pb-1">
+                                <p class="ajuda mb-3">Cada linha do texto é uma linha do papel. No lugar dos dados, use os campos abaixo: »A3[040], por exemplo, é o favorecido em 40 letras. O SAX desktop usa esta mesma configuração.</p>
+                                <div class="row">
+                                    <div class="col-12 col-md-5 form-group">
+                                        <label for="cheque_espacamento">Linhas por polegada</label>
+                                        <select id="cheque_espacamento" class="form-control"><option value="6">6 linhas (espaçamento comum)</option><option value="8">8 linhas (mais juntas)</option></select>
+                                    </div>
+                                    <div class="col-6 col-md-3 form-group d-flex align-items-end">
+                                        <div class="custom-control custom-switch mb-2"><input type="checkbox" class="custom-control-input" id="cheque_condensado"><label class="custom-control-label" for="cheque_condensado">Letra condensada</label></div>
+                                    </div>
+                                    <div class="col-6 col-md-3 form-group d-flex align-items-end">
+                                        <div class="custom-control custom-switch mb-2"><input type="checkbox" class="custom-control-input" id="cheque_negrito"><label class="custom-control-label" for="cheque_negrito">Negrito</label></div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="d-flex justify-content-between align-items-end flex-wrap">
+                                        <label for="cheque_configuracao">Texto do cheque</label>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary mb-1" id="cheque_modelo"><i class="fas fa-magic mr-1"></i>Começar pelo modelo</button>
+                                    </div>
+                                    <div id="cheque_campos" class="mb-1" role="group" aria-label="Inserir campo no texto"></div>
+                                    <textarea id="cheque_configuracao" class="form-control text-monospace small" rows="12" wrap="off" maxlength="8000" spellcheck="false" autocomplete="off"></textarea>
+                                </div>
+                                <div id="cheque_avisos" aria-live="polite"></div>
+                                <h3 class="h6">Prévia com dados de exemplo</h3>
+                                <p id="cheque_vazio" class="text-muted">Sem texto: os cheques desta conta não podem ser impressos.</p>
+                                <pre id="cheque_previa" class="border rounded bg-light p-2 small d-none" style="overflow-x:auto"></pre>
+                            </div>
+                        </div>
+                    </div>
+
                     <?= $this->include('includes/historico_alteracoes') ?>
                 <?php endif ?>
             </div>
