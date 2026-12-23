@@ -90,6 +90,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
 
         $routes->get('mdfe', 'Mdfe::index');
         $routes->get('mdfe/view/(:num)', 'Mdfe::view/$1');
+        $routes->get('mdfe/damdfe/(:num)', 'Mdfe::damdfe/$1');
         $routes->get('mdfe/create', 'Mdfe::create');
         $routes->get('mdfe/edit/(:num)', 'Mdfe::edit/$1');
         $routes->get('mdfe/exportar/(:alpha)', 'Mdfe::exportar/$1');
