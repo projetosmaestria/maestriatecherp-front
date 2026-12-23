@@ -51,6 +51,10 @@
         .dre-titulos .modal-footer { display: grid; grid-template-columns: 1fr 1fr; padding: 10px 12px; }
         .dre-titulos .modal-footer .btn { width: 100%; padding-left: 8px; padding-right: 8px; white-space: nowrap; }
     }
+    /* No computador, colunas mais juntas: valores de milhão com juros e desconto cabem sem rolar */
+    @media (min-width: 1200px) {
+        body.tela-nova .dre-titulos table thead th, body.tela-nova .dre-titulos table tbody td { padding-left: 10px !important; padding-right: 10px !important; }
+    }
     /* Árvore das contas do plano financeiro dentro dos blocos */
     .tabela-dre .btn-arvore, .tabela-dre .btn-arvore-vazio { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; margin-right: 4px; vertical-align: middle; }
     .tabela-dre .btn-arvore { border: 0; background: transparent; color: var(--tn-texto-2, #5b6b7c); border-radius: 4px; padding: 0; cursor: pointer; font-size: 0.6875rem; }
