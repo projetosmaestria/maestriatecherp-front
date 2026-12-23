@@ -228,6 +228,7 @@ class UserLog extends BaseController
         'sped_estoque_apuracao' => ['nome' => 'Estoque do bloco K (Contábil e Escrita)', 'tela' => 'accounting/estoque_sped/view/'],
         'ressarcimento_st_apuracao' => ['nome' => 'Ressarcimento de ST (Contábil e Escrita)', 'tela' => 'accounting/ressarcimento_st/view/'],
         'ressarcimento_st_entrada' => ['nome' => 'Compra com ST do ressarcimento (Contábil e Escrita)', 'tela' => ''],
+        'sped_icms_rs' => ['nome' => 'Importação e antecipação do RS (Contábil e Escrita)', 'tela' => 'accounting/icms_rs/view/'],
         'sped_fiscal_creditos' => ['nome' => 'Regra de crédito do SPED Fiscal (Contábil e Escrita)', 'tela' => 'accounting/sped_credits/view/'],
         'sped_ajuste_beneficio' => ['nome' => 'Indicador de benefício do SPED Fiscal (Contábil e Escrita)', 'tela' => 'accounting/sped_benefits/view/'],
         'tabela_irpf' => ['nome' => 'Tabela do imposto de renda - pessoa física (Imobiliária)', 'tela' => 'realty/income_tax_tables/view/'],

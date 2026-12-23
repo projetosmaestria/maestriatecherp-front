@@ -1864,6 +1864,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('ressarcimento_st', 'Ressarcimento_st::index');
         $routes->get('ressarcimento_st/view/(:num)', 'Ressarcimento_st::view/$1');
         $routes->get('ressarcimento_st/exportar/(:alpha)', 'Ressarcimento_st::exportar/$1');
+        // Contábil e Escrita > SPED > Importação e antecipação (RS) (ajustes da apuração do ICMS, um lançamento por nota)
+        $routes->get('icms_rs', 'Icms_rs::index');
+        $routes->get('icms_rs/view/(:num)', 'Icms_rs::view/$1');
+        $routes->get('icms_rs/edit/(:num)', 'Icms_rs::edit/$1');
+        $routes->get('icms_rs/exportar/(:alpha)', 'Icms_rs::exportar/$1');
         $routes->get('sped_credits', 'Sped_credits::index');
         $routes->get('sped_credits/create', 'Sped_credits::create');
         $routes->get('sped_credits/edit/(:num)', 'Sped_credits::edit/$1');
