@@ -2,14 +2,15 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { escapar, moeda, dataBr, base, itensMenu as montarItens, janela, tabela, abrirTelaFiltrada } from "../../../helpers/acoes_registro.js";
 import { abrirGeracaoEtiquetas } from "../../../helpers/etiquetas.js";
 import { abrirVendedores, abrirDados, abrirRastreamento, abrirAvaliacao, abrirChave, cancelarFaturamento } from "./alteracoes.js";
+import { documentoDa, baixarXml, recuperarXml, enviarEmail } from "./nota_fiscal.js";
 import { abrirTributos, imprimirFaturamento, imprimirDeclaracao, imprimirRemessa, imprimirDeclaracaoEnvio, enviarFaturamentoEmail } from "./documentos.js";
 
 /*
  * Menu "Mais ações" do faturamento (linha da listagem e rodapé da prévia), com as ações do menu de contexto da
- * consulta de faturamentos do SAX desktop que fazem sentido na web: pedido de origem, títulos gerados, XML da NF-e
- * e envio por e-mail. Sem a permissão o item aparece e o clique mostra o aviso (data-aviso-<ação> da .tela); a API
- * confere de novo (GET /faturamentos/:id/xml e POST /faturamentos/:id/email exigem 033.20).
- * O DANFE não tem gerador no SAX Web: continua sendo impresso pelo SAX desktop.
+ * consulta de faturamentos do SAX desktop que fazem sentido na web: pedido de origem, títulos gerados, XML da nota
+ * e envio por e-mail (./nota_fiscal.js, conforme o documento: NF-e, NFC-e ou NFS-e). Sem a permissão o item aparece e o
+ * clique mostra o aviso (data-aviso-<ação> da .tela); a API confere de novo (as rotas do XML e do e-mail exigem 033.20).
+ * O DANFE é impresso no card "Documento fiscal" da visualização, quando a empresa emite pelo SysNF; senão, no SAX desktop.
  * Alterações (./alteracoes.js): vendedores, outros dados, rastreamento, avaliação e chave da NF-e. Depois de gravar, o
  * evento "faturamento-alterado" (no document) avisa a tela para recarregar a grid ou a visualização.
  */
@@ -23,20 +24,24 @@ export function lembrar(f) {
 // Entrada ou saída: da prévia (tipo) ou da linha da grid (transacao_info.ent_sai)
 const tipoDa = (f) => f.tipo || (f.transacao_info && f.transacao_info.ent_sai) || "";
 const situacaoDa = (f) => (f.nfe ? f.nfe.situacao : f.situacao_nfe) || "N";
+const indisponivelTerceiros = (f, nome) => (f.serie && f.serie.propria === false ? `Esta ${nome} é de série de terceiros: o XML e o e-mail ficam com quem a emitiu.` : "");
 
 export function itensMenu(f) {
     lembrar(f);
     const entrada = tipoDa(f) === "E";
+    const doc = documentoDa(f);
+    const fora = { indisponivel: indisponivelTerceiros(f, doc.nome) };
     const grupos = [
         ["Origem e financeiro", [
             ["pedido", "fa-shopping-cart", "Pedido de origem"],
             entrada ? ["pagar", "fa-file-invoice-dollar", "Títulos em Contas a pagar"] : ["titulos", "fa-file-invoice-dollar", "Títulos gerados (contas a receber)"],
         ]],
-        ["NF-e", [
-            ["xml", "fa-file-code", "Baixar o XML da NF-e"],
-            ...(situacaoDa(f) === "C" ? [["xml-cancelamento", "fa-file-excel", "Baixar o XML do cancelamento"]] : []),
-            ["email", "fa-envelope", "Enviar a NF-e por e-mail"],
-            ...(entrada ? [] : [["whatsapp", "fab fa-whatsapp", "Enviar o XML pelo WhatsApp (XKEYchat)"]]),
+        [doc.nome, [
+            ["xml", "fa-file-code", `Baixar o XML da ${doc.nome}`, fora],
+            ...(doc.situacao === "C" ? [["xml-cancelamento", "fa-file-excel", "Baixar o XML do cancelamento"]] : []),
+            ["recuperar-xml", "fa-file-import", "Recuperar XML", { ...fora, permissao: "xml" }],
+            ["email", "fa-envelope", `Enviar a ${doc.nome} por e-mail`, fora],
+            ...(entrada || doc.tipo === "nfse" ? [] : [["whatsapp", "fab fa-whatsapp", "Enviar o XML pelo WhatsApp (XKEYchat)"]]),
         ]],
         // Impressos gerados pelo SAX Web (./documentos.js); o DANFE continua no SAX desktop
         ["Impressos", [
@@ -118,74 +123,6 @@ async function contasPagar(codigo) {
     abrirTelaFiltrada({ chave: "pagamentos", rota: "financial/payments", condicao, filtros: { texto: "", situacao: "todos", aprovado: "", filial: "", data_inicial: "", data_final: "" } });
 }
 
-// Headers da API para download (sem o Content-Type)
-function headersDownload() {
-    const h = { ...window.headers };
-    delete h["Content-Type"];
-    delete h["Access-Control-Allow-Origin"];
-    delete h["Access-Control-Allow-Headers"];
-    return h;
-}
-
-async function baixarXml(codigo, cancelamento) {
-    try {
-        const resposta = await fetch(`${window.api_url}/faturamentos/${encodeURIComponent(codigo)}/xml${cancelamento ? "?tipo=cancelamento" : ""}`, { headers: headersDownload() });
-        if (!resposta.ok) {
-            const dados = await resposta.json().catch(() => null);
-            const mensagem = (dados && dados.message) || "";
-            return avisarErroApi({ ok: false, status: resposta.status, dados, mensagem }, "Não foi possível baixar o XML");
-        }
-        const nome = ((resposta.headers.get("Content-Disposition") || "").match(/filename="([^"]+)"/) || [])[1] || `nfe-${codigo}.xml`;
-        const url = URL.createObjectURL(await resposta.blob());
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = nome;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 2000);
-    } catch (e) {
-        toastr["error"]("Não foi possível baixar o XML agora. Tente novamente.");
-    }
-}
-
-/** Envio do XML da NF-e autorizada por e-mail (destinatário sugerido: e-mail fiscal do cliente ou e-mail do fornecedor). */
-async function enviarEmail(codigo) {
-    const f = await resumo(codigo);
-    if (!f) return;
-    if (!f.email.pode) {
-        return Swal.fire({ icon: "info", title: "Envio por e-mail indisponível", text: f.email.motivo, confirmButtonColor: "#758da6", confirmButtonText: "Entendi" });
-    }
-    const $m = janela("Enviar a NF-e por e-mail", titulo(f), "");
-    $m.find(".modal-body").html(`
-        <div class="form-group">
-            <label for="email_para" class="obrigatorio">Para</label>
-            <input type="text" id="email_para" class="form-control" autocomplete="off" value="${escapar(f.email.destinatario)}" placeholder="email@empresa.com.br">
-            <div class="ajuda">${f.email.destinatario ? `Sugerido: ${f.participante.tipo === "C" ? "e-mail fiscal" : "e-mail"} do cadastro. ` : `O ${f.participante.tipo === "C" ? "cliente não tem e-mail fiscal" : "fornecedor não tem e-mail"} no cadastro. `}Separe vários e-mails com ponto e vírgula.</div>
-        </div>
-        <div class="form-group mb-0">
-            <label for="email_mensagem">Mensagem (opcional)</label>
-            <textarea id="email_mensagem" class="form-control" rows="3" maxlength="2000"></textarea>
-            <div class="ajuda">Vai junto com o XML da NF-e em anexo, enviado pelo e-mail da empresa da nota. O DANFE em PDF continua sendo enviado pelo SAX desktop.</div>
-        </div>`);
-    $m.find(".modal-footer").prepend('<button type="button" class="btn btn-primary" id="btn_enviar_email"><i class="fas fa-paper-plane mr-1"></i>Enviar</button>');
-    $m.on("shown.bs.modal", () => $m.find("#email_para").trigger("focus"));
-    $m.on("click", "#btn_enviar_email", async function () {
-        const para = String($m.find("#email_para").val() || "").trim();
-        if (!para) {
-            toastr["warning"]("Informe o e-mail do destinatário.");
-            return $m.find("#email_para").trigger("focus");
-        }
-        $(this).prop("disabled", true);
-        const r = await api_requisicao("POST", `/faturamentos/${encodeURIComponent(codigo)}/email`, { para, mensagem: $m.find("#email_mensagem").val() || "" });
-        $(this).prop("disabled", false);
-        if (!r.ok) return avisarErroApi(r, "Não foi possível enviar o e-mail");
-        f.nfe.envio_email = r.dados && r.dados.data_envio;
-        $m.modal("hide");
-        toastr["success"](r.mensagem || "E-mail enviado.", "Sucesso");
-    });
-}
-
 /** XML da NF-e autorizada para o celular do cliente pelo XKEYchat (fila de envios). */
 async function enviarWhatsapp(codigo) {
     const { value, isConfirmed } = await Swal.fire({
@@ -216,6 +153,7 @@ export function ligarAcoesFaturamento() {
             case "pagar": contasPagar(codigo); break;
             case "xml": baixarXml(codigo, false); break;
             case "xml-cancelamento": baixarXml(codigo, true); break;
+            case "recuperar-xml": recuperarXml(codigo); break;
             case "email": enviarEmail(codigo); break;
             case "whatsapp": enviarWhatsapp(codigo); break;
             case "etiquetas": abrirGeracaoEtiquetas({ origem: "FATURAMENTO", ids: [codigo] }); break;

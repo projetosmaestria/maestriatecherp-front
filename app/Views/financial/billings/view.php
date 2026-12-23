@@ -176,6 +176,7 @@ if (!(has_permission('112.01') || has_permission('033.11'))) $atributosAvisos .=
                         <button type="button" class="btn btn-sm btn-outline-secondary" data-sysnf="consultar" <?= bloqueio_permissao('033.20') ?>><i class="fas fa-sync-alt mr-1"></i> Consultar na SEFAZ</button>
                         <button type="button" class="btn btn-sm btn-outline-secondary" data-sysnf="pdf" <?= bloqueio_permissao('033.20') ?>><i class="fas fa-print mr-1"></i> <span id="sysnf_rotulo_pdf">Imprimir</span></button>
                         <button type="button" class="btn btn-sm btn-outline-secondary" data-sysnf="xml" <?= bloqueio_permissao('033.20') ?>><i class="fas fa-file-code mr-1"></i> Baixar XML</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-sysnf="email" <?= bloqueio_permissao('033.20') ?>><i class="fas fa-envelope mr-1"></i> Enviar por e-mail</button>
                         <button type="button" class="btn btn-sm btn-outline-secondary" data-sysnf="cce" <?= bloqueio_permissao('033.20') ?>><i class="fas fa-edit mr-1"></i> Carta de correção</button>
                         <button type="button" class="btn btn-sm btn-outline-danger" data-sysnf="cancelar" <?= bloqueio_permissao('033.03') ?>><i class="fas fa-ban mr-1"></i> Cancelar</button>
                     </div>
