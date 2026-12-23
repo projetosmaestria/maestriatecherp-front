@@ -4,14 +4,14 @@ import { iniciarHistorico } from "../../../helpers/historico.js";
 
 /*
  * Cadastro de variável de DRE (criar, editar e visualizar). Na origem "Calculada pelo sistema" a variável escolhe o
- * cálculo (CMV, faturamento ou frete; pode haver várias do mesmo cálculo, cada uma com o seu identificador) e de onde
- * vêm as transações: as marcadas com "Gerar BI" ou uma lista própria (seleção múltipla). A calculada não passa a ser
- * digitada; a API confere de novo (422 com a lista dos problemas).
+ * cálculo (CMV, faturamento, frete, juros, multas ou descontos; pode haver várias do mesmo cálculo, cada uma com o seu identificador) e de onde
+ * vêm as transações: as marcadas com "Gerar BI" ou uma lista própria (seleção múltipla). Os cálculos dos títulos
+ * (juros, multas e descontos) não têm transações: os campos somem. A calculada não passa a ser digitada; a API confere de novo (422 com a lista dos problemas).
  */
 
 let alterado = false;
 let salvando = false;
-// Catálogo da API (GET /dre_variavel/calculaveis): { calculo, nome, como_calcula, variaveis }
+// Catálogo da API (GET /dre_variavel/calculaveis): { calculo, nome, como_calcula, usa_transacoes, variaveis }
 let catalogo = [];
 let calculadaGravada = false;
 
@@ -20,7 +20,9 @@ const voltar = () => (location.href = urlBase() + "/financial/dre_variables");
 const dataBr = (iso) => (/^\d{4}-\d{2}-\d{2}/.test(iso || "") ? String(iso).slice(0, 10).split("-").reverse().join("/") : "—");
 const escapar = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const calculada = () => $("#origem").val() === "C";
-const porLista = () => calculada() && $("#transacoes_modo").val() === "L";
+const calculoEscolhido = () => catalogo.find((c) => c.calculo === $("#calculo").val());
+const usaTransacoes = () => (calculoEscolhido() || {}).usa_transacoes !== false;
+const porLista = () => calculada() && usaTransacoes() && $("#transacoes_modo").val() === "L";
 
 async function carregarCatalogo() {
     const r = await api_requisicao("GET", "/dre_variavel/calculaveis").catch(() => null);
@@ -76,9 +78,10 @@ function explicar() {
     const ehCalculada = calculada();
     $("#bloco_calculo").toggleClass("d-none", !ehCalculada);
     $("#bloco_transacoes").toggleClass("d-none", !porLista());
-    const escolhido = catalogo.find((c) => c.calculo === $("#calculo").val());
+    $("#bloco_transacoes_modo").toggleClass("d-none", !usaTransacoes());
+    const escolhido = calculoEscolhido();
     $("#ajuda_origem").text(ehCalculada
-        ? "Calculada: o DRE Gerencial calcula o valor sozinho, pelas notas de venda do período, menos as devoluções."
+        ? "Calculada: o DRE Gerencial calcula o valor sozinho, pelas notas de venda ou pelos títulos do período, conforme o cálculo escolhido."
         : "Digitada: o valor é informado no DRE Gerencial, por mês e empresa, e fica gravado para o DRE e a exportação repetirem o número.");
     let ajuda = escolhido && escolhido.como_calcula ? escolhido.como_calcula : "O que o DRE Gerencial calcula nesta variável.";
     if (escolhido) {
@@ -91,16 +94,19 @@ function explicar() {
         : "As notas das transações de saída marcadas com \"Gerar BI\" no cadastro de transações (as mesmas dos painéis de vendas). No DRE Gerencial vale também o filtro de transações de \"Opções do CMV\". Devoluções: todas as de venda, menos as feitas a partir de uma nota de venda que não entra (ex.: venda entre lojas sem \"Gerar BI\").");
 }
 
-/** Ao escolher o cálculo: sugere nome e identificador quando estão vazios (o identificador é único). */
+let sugerido = { nome: "", identificador: "" };
+
+/** Ao escolher o cálculo: sugere nome e identificador (único) quando estão vazios ou ainda com a sugestão do cálculo anterior. */
 function sugerir() {
     const c = catalogo.find((x) => x.calculo === $("#calculo").val());
     if (!c) return;
-    if (!$("#nome").val().trim()) $("#nome").val(c.nome);
-    if (!$("#identificador").val().trim()) {
+    const livre = (campo) => ["", sugerido[campo]].includes($(`#${campo}`).val().trim());
+    if (livre("nome")) $("#nome").val((sugerido.nome = c.nome));
+    if (livre("identificador")) {
         const usados = new Set(catalogo.flatMap((x) => (x.variaveis || []).map((v) => String(v.identificador || "").toLowerCase())));
         let sugestao = c.calculo;
         for (let n = 2; usados.has(sugestao); n++) sugestao = `${c.calculo}_${n}`;
-        $("#identificador").val(sugestao);
+        $("#identificador").val((sugerido.identificador = sugestao));
     }
 }
 
@@ -152,7 +158,7 @@ async function salvar(modo) {
     };
     if (calculada()) {
         dados.calculo = $("#calculo").val();
-        dados.transacoes_modo = $("#transacoes_modo").val() === "L" ? "L" : "B";
+        dados.transacoes_modo = porLista() ? "L" : "B";
         if (dados.transacoes_modo === "L") dados.transacoes = $("#transacoes").val() || [];
     }
     // A API devolve o motivo (403 com o caminho da permissão, 422 com os campos); os dados ficam na tela
