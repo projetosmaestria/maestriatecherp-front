@@ -25,17 +25,20 @@
                         <a class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
                     </div>
                 </div>
+                <button <?= bloqueio_permissao('033.20') ?> type="button" class="btn btn-outline-secondary" id="btnEncerrarXml" title="Encerrar um MDF-e a partir do arquivo XML autorizado">
+                    <i class="fas fa-flag-checkered mr-1"></i> Encerrar por XML
+                </button>
                 <a <?= bloqueio_permissao('033.01') ?> href="<?= base_url('sales/mdfe/create') ?>" class="btn btn-primary"><i class="fas fa-plus mr-1"></i> Novo MDF-e</a>
             </div>
         </div>
     </div>
 </div>
 
-<div class="content tela" data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>">
+<div class="content tela" data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>" <?= bloqueio_permissao('033.20', 'data-aviso-transmitir') ?> <?= bloqueio_permissao('033.03', 'data-aviso-cancelar') ?> <?= bloqueio_permissao('033.02', 'data-aviso-damdfe') ?>>
     <div class="container-fluid">
         <div class="alert alert-light border small mb-3" role="note">
             <i class="fas fa-info-circle text-info mr-1"></i>
-            Transmitir, consultar a situação, cancelar, encerrar e imprimir o DAMDFE continuam no SAX desktop (Gerenciador de Documentos Fiscais - MDF-e).
+            Em "Mais ações" de cada MDF-e: transmitir, consultar na SEFAZ, encerrar, cancelar, imprimir o DAMDFE e baixar o XML. Recuperar o XML continua no SAX desktop (Gerenciador de Documentos Fiscais - MDF-e).
         </div>
         <div class="card tn-card-filtros">
             <div class="card-body pb-2">
