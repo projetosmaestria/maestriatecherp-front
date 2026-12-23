@@ -56,7 +56,7 @@ async function carregarSaldos(offset = 0) {
     mostrarLista("#lista_saldos", {
         cabecalho: [["Produto"], ["Onde está"], ["Quantidade", true]], offset,
         linhas: data.map((l) => `<tr><td>${produto(l)}</td><td>${local(l)}</td><td class="text-right">${quantidade(l.quantidade, l.unidade)}${l.no_arquivo ? "" : `<div>${fora}</div>`}</td></tr>`),
-        cartoes: data.map((l) => cartao(`<div>${produto(l)}</div><div>${quantidade(l.quantidade, l.unidade)}</div>`, `<div class="small">${local(l)}</div>${l.no_arquivo ? "" : fora}`)),
+        cartoes: data.map((l) => cartao(`<div style="flex:1 1 0;min-width:0">${produto(l)}</div><div>${quantidade(l.quantidade, l.unidade)}</div>`, `<div class="small">${local(l)}</div>${l.no_arquivo ? "" : fora}`)),
         vazio: Object.keys(filtrosSaldos()).length ? "Nenhum saldo com estes filtros." : "Nenhum produto do bloco K com estoque no fim do mês.",
     });
     $("#resumo_saldos").text(`${total.toLocaleString("pt-BR")} ${total === 1 ? "saldo" : "saldos"}`);
@@ -67,7 +67,7 @@ async function carregarSaldos(offset = 0) {
 function escolha(l, sufixo) {
     const aviso = avisoPermissao("apurar");
     const id = `correcao_${sufixo}_${l.codigo}`;
-    return `<div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input correcao" id="${id}" data-codigo="${l.codigo}"${l.incluir === "S" ? " checked" : ""}${registro.situacao === "FECHADA" ? " disabled" : ""}${aviso ? ` data-sem-permissao="${escapar(aviso)}"` : ""}><label class="custom-control-label" for="${id}">No arquivo</label></div>`;
+    return `<div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input correcao" id="${id}" data-codigo="${l.codigo}"${l.incluir === "S" ? " checked" : ""}${registro.situacao === "FECHADA" ? " disabled" : ""}${aviso ? ` data-sem-permissao="${escapar(aviso)}"` : ""}><label class="custom-control-label" for="${id}">${sufixo === "t" ? '&nbsp;<span class="sr-only">No arquivo</span>' : "No arquivo"}</label></div>`;
 }
 
 async function carregarCorrecoes(offset = 0) {
@@ -80,9 +80,9 @@ async function carregarCorrecoes(offset = 0) {
     const { total, data } = r.dados;
     const diferenca = (l) => `<b class="text-nowrap grid-numero">${l.diferenca > 0 ? "+" : ""}${qtd(l.diferenca, 3)} ${escapar(l.unidade)}</b>`;
     mostrarLista("#lista_correcoes", {
-        cabecalho: [["Estoque de"], ["Produto"], ["Onde está"], ["Informado", true], ["Agora", true], ["Correção", true], [""]], offset, vazio: "",
-        linhas: data.map((l) => `<tr><td class="text-nowrap">${dataBr(l.data)}</td><td>${produto(l)}</td><td>${local(l)}</td><td class="text-right grid-numero">${qtd(l.informada, 3)}</td><td class="text-right grid-numero">${qtd(l.atual, 3)}</td><td class="text-right">${diferenca(l)}</td><td class="text-nowrap">${escolha(l, "t")}</td></tr>`),
-        cartoes: data.map((l) => cartao(`<div>${produto(l)}</div><div>${diferenca(l)}</div>`, `<div class="small">${dataBr(l.data)} · informado ${qtd(l.informada, 3)}, agora ${qtd(l.atual, 3)}</div><div class="small mb-1">${local(l)}</div>${escolha(l, "c")}`)),
+        cabecalho: [["Estoque de"], ["Produto"], ["Informado", true], ["Agora", true], ["Correção", true], ["No arquivo"]], offset, vazio: "",
+        linhas: data.map((l) => `<tr><td class="text-nowrap">${dataBr(l.data)}</td><td>${produto(l)}<div class="small">${local(l)}</div></td><td class="text-right grid-numero">${qtd(l.informada, 3)}</td><td class="text-right grid-numero">${qtd(l.atual, 3)}</td><td class="text-right">${diferenca(l)}</td><td class="text-nowrap">${escolha(l, "t")}</td></tr>`),
+        cartoes: data.map((l) => cartao(`<div style="flex:1 1 0;min-width:0">${produto(l)}</div><div>${diferenca(l)}</div>`, `<div class="small">${dataBr(l.data)} · informado ${qtd(l.informada, 3)}, agora ${qtd(l.atual, 3)}</div><div class="small mb-1">${local(l)}</div>${escolha(l, "c")}`)),
     });
     $("#btnMaisCorrecoes").toggleClass("d-none", offset + data.length >= total).data("offset", offset + data.length);
 }

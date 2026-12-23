@@ -50,6 +50,14 @@ $avisos = [bloqueio_permissao('1067.02', 'data-aviso-apurar'), bloqueio_permissa
                         </div>
                     </div>
                     <div class="form-group">
+                        <label for="filtro_mes_inicial">Mês de</label>
+                        <input type="month" id="filtro_mes_inicial" class="form-control" min="2009-01" max="2099-12">
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_mes_final">Até</label>
+                        <input type="month" id="filtro_mes_final" class="form-control" min="2009-01" max="2099-12">
+                    </div>
+                    <div class="form-group">
                         <label for="filtro_filial">Empresa</label>
                         <select id="filtro_filial" class="form-control">
                             <option value="">Todas</option>
@@ -62,14 +70,6 @@ $avisos = [bloqueio_permissao('1067.02', 'data-aviso-apurar'), bloqueio_permissa
                             <option value="ABERTA">Abertas</option>
                             <option value="FECHADA">Fechadas</option>
                         </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="filtro_mes_inicial">Mês de</label>
-                        <input type="month" id="filtro_mes_inicial" class="form-control" min="2009-01" max="2099-12">
-                    </div>
-                    <div class="form-group">
-                        <label for="filtro_mes_final">Até</label>
-                        <input type="month" id="filtro_mes_final" class="form-control" min="2009-01" max="2099-12">
                     </div>
                     <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
                     <div class="form-group filtro-botoes">

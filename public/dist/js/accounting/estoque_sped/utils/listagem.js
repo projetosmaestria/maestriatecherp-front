@@ -14,7 +14,7 @@ export const seloSituacao = (r) => `<span class="badge badge-${CORES[r.situacao]
 
 // Desenho das colunas próprias da tela (tipos do catálogo da API); as demais usam formatarValor()
 const DESENHOS = {
-    periodo: (r) => `<div class="grid-titulo">${escapar(mesBr(r.periodo))}</div><div class="grid-subtitulo d-md-none">${escapar(r.situacao_nome)}</div>`,
+    periodo: (r) => `<div class="grid-titulo">${escapar(mesBr(r.periodo))}</div><div class="grid-subtitulo d-md-none">${(Number(r.itens) || 0).toLocaleString("pt-BR")} ${Number(r.itens) === 1 ? "saldo" : "saldos"}</div>`,
     situacao: seloSituacao,
     contagem: (r, c) => `<span class="grid-numero">${(Number(r[c.dado]) || 0).toLocaleString("pt-BR")}</span>`,
 };
