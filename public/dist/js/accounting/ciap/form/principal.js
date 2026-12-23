@@ -181,7 +181,7 @@ export function iniciarFormulario(modo) {
             BUSCAS[campo]({
                 aoSelecionar: (r, texto) => { escolher(campo, r.codigo, texto); alterado = true; },
                 aoLimpar: () => { escolher(campo, 0); alterado = true; },
-                temValor: codigos[campo] > 0,
+                temValor: () => codigos[campo] > 0,
             });
         });
         $("#valor_icms, #valor_difal, #total_parcelas").on("input", mostrarParcela);

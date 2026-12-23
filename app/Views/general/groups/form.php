@@ -53,6 +53,13 @@ $titulo = ['create' => 'Novo grupo', 'edit' => 'Editar grupo', 'view' => 'Grupo 
                                 <div class="ajuda">Categoria de produtos ligada ao grupo.</div>
                             </div>
                         </div>
+                        <div class="col-12 col-md-4">
+                            <div class="form-group">
+                                <label for="tempo_compra_dias">Tempo de compra (dias)</label>
+                                <input type="text" inputmode="numeric" class="form-control text-right" id="tempo_compra_dias" name="tempo_compra_dias" maxlength="3" autocomplete="off" <?= $bloqueio ?>>
+                                <div class="ajuda">Dias corridos entre pedir e receber: preenche a data esperada das solicitações de compra dos produtos sem tempo próprio. Em branco, vale o padrão da empresa.</div>
+                            </div>
+                        </div>
                         <?php if ($method != 'create'): ?>
                             <div class="col-12 col-md-4">
                                 <div class="form-group">

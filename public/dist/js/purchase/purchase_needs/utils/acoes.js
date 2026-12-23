@@ -161,15 +161,44 @@ export async function gerarSolicitacoes(todos) {
         const corpo = `
             <div class="row">
                 ${campo("nc_sol_filial", "Empresa", `<select id="nc_sol_filial" class="form-control">${opcoesSelect(lista, filialPadrao, (e) => `${e.codigo} - ${e.nome}`)}</select>`, { obrigatorio: true })}
-                ${campo("nc_sol_data", "Data esperada", `<input type="date" id="nc_sol_data" class="form-control" min="${amanha(0)}">`, { ajuda: "Opcional." })}
+                ${campo("nc_sol_data", "Data esperada", `<input type="date" id="nc_sol_data" class="form-control" min="${amanha(0)}">`, { ajuda: "Em branco, cada produto fica com o prazo de compra dele." })}
+                <div class="col-12 d-none" id="nc_sol_urgencia" aria-live="polite">
+                    <div class="text-danger small mb-1" id="nc_sol_urgentes"></div>
+                    <div class="form-group"><label for="nc_sol_justificativa" class="obrigatorio text-danger">Justificativa da urgência</label>
+                    <textarea id="nc_sol_justificativa" class="form-control" rows="2" maxlength="500" placeholder="Por que a compra não pode esperar o prazo normal"></textarea></div>
+                </div>
                 ${campo("nc_sol_obs", "Observação", `<textarea id="nc_sol_obs" class="form-control" rows="2" maxlength="1500" placeholder="Para que é a compra (opcional)"></textarea>`, { classe: "col-12", ajuda: "A origem (Necessidade de compra, data e seu nome) entra sozinha." })}
             </div>
             <p class="small text-muted mb-2">Uma solicitação aguardando por produto, na unidade base do produto (a quantidade abaixo é convertida).</p>
             ${tabelaItens(itens)}`;
         let feito = false;
+        // Data antes do prazo de compra de algum produto = urgência: mostra quais e pede uma justificativa para eles
+        let previsao = { filial: "", produtos: {} };
+        let urgentes = [];
+        const conferirUrgencia = async () => {
+            const filial = String($("#nc_sol_filial").val() || "");
+            if (previsao.filial !== filial) {
+                const p = await api_requisicao("GET", `/solicitacoes_compra/previsao?filial=${encodeURIComponent(filial)}&produtos=${itens.map((i) => i.produto).join(",")}`);
+                if (filial !== String($("#nc_sol_filial").val() || "")) return;
+                previsao = { filial: p.ok ? filial : "", produtos: (p.ok && p.dados && p.dados.produtos) || {} };
+            }
+            const data = $("#nc_sol_data").val();
+            urgentes = data ? itens.filter((i) => { const x = previsao.produtos[i.produto]; return x && x.data && data < x.data; }) : [];
+            $("#nc_sol_data").toggleClass("text-danger border-danger", !!urgentes.length);
+            $("#nc_sol_urgencia").toggleClass("d-none", !urgentes.length);
+            $("#nc_sol_urgentes").html(urgentes.length ? `<b>Urgente</b> para ${plural(urgentes.length, "produto", "produtos")}: ${urgentes.slice(0, 5).map((i) => `${escapar(i.descricao || `produto ${i.produto}`)} (prazo normal ${dataBr(previsao.produtos[i.produto].data)})`).join("; ")}${urgentes.length > 5 ? ` e mais ${urgentes.length - 5}` : ""}.` : "");
+        };
         const $m = janelaAcao("Gerar solicitações de compra", plural(itens.length, "produto", "produtos"), corpo, "Gerar solicitações", async () => {
+            await conferirUrgencia();
+            const justificativa = String($("#nc_sol_justificativa").val() || "").trim();
+            $("#nc_sol_justificativa").toggleClass("is-invalid", !!urgentes.length && !justificativa);
+            if (urgentes.length && !justificativa) {
+                toastr["warning"]("Informe a justificativa da urgência.");
+                $("#nc_sol_justificativa").trigger("focus");
+                return false;
+            }
             const r = await api_requisicao("POST", "/necessidade_compra/solicitacoes", {
-                filial: $("#nc_sol_filial").val(), data_expec_receb: $("#nc_sol_data").val(), observacao: $("#nc_sol_obs").val(),
+                filial: $("#nc_sol_filial").val(), data_expec_receb: $("#nc_sol_data").val(), justificativa_urgencia: justificativa, observacao: $("#nc_sol_obs").val(),
                 itens: itens.map((i) => ({ produto: i.produto, quantidade: i.quantidade })),
             });
             if (!r.ok) { await avisar(r, "Não foi possível gerar as solicitações"); return false; }
@@ -177,6 +206,7 @@ export async function gerarSolicitacoes(todos) {
             feito = true;
             return true;
         });
+        $m.on("change input", "#nc_sol_data, #nc_sol_filial", conferirUrgencia);
         $m.on("hidden.bs.modal", () => resolve(feito));
     });
 }

@@ -19,7 +19,7 @@ const CHAVE_FILTROS = "solicitacoes_compra_filtros";
 const CHAVE_AVANCADO = "solicitacoes_compra_filtro_avancado";
 let filtroAvancado = null;
 // Ao abrir: "Pendentes" = aguardando + em compra (situação calculada pela API; o "W" guardado antes continua valendo)
-const PADRAO = { visao: "lista", texto: "", tipo: "", situacao: "W,C", filial: "", solicitante: "", solicitante_nome: "", em_cotacao: "", data_inicio: "", data_fim: "" };
+const PADRAO = { visao: "lista", texto: "", tipo: "", situacao: "W,C", filial: "", solicitante: "", solicitante_nome: "", em_cotacao: "", urgente: "", data_inicio: "", data_fim: "" };
 const NOMES_SITUACAO = { "W,C": "pendentes (aguardando e em compra)", W: "aguardando", C: "em compra", A: "atendidas", R: "rejeitadas", todas: "todas as situações" };
 const prefixo = (chave) => ({ S: "servico/", N: "sem_cadastro/" })[String(chave).charAt(0).toUpperCase()] || "";
 const codigoDa = (chave) => String(chave).replace(/^[PSN]-/i, "");
@@ -36,6 +36,7 @@ function lerFiltrosRapidos() {
         solicitante: $("#filtro_solicitante").val() || "",
         solicitante_nome: $("#filtro_solicitante").val() ? $("#filtro_solicitante_texto").text() : "",
         em_cotacao: $("#filtro_em_cotacao").val() || "",
+        urgente: $("#filtro_urgente").val() || "",
         data_inicio: $("#filtro_data_inicio").val(),
         data_fim: $("#filtro_data_fim").val(),
     };
@@ -62,6 +63,7 @@ function aplicarFiltros(f) {
     $("#filtro_filial").val(f.filial || "");
     definirSolicitante(f.solicitante, f.solicitante_nome);
     $("#filtro_em_cotacao").val(f.em_cotacao || "");
+    $("#filtro_urgente").val(f.urgente || "");
     $("#filtro_data_inicio").val(f.data_inicio || "");
     $("#filtro_data_fim").val(f.data_fim || "");
 }
@@ -83,6 +85,7 @@ function descreverFiltros(total, grupos = null) {
     if (f.filial) partes.push($("#filtro_filial option:selected").text());
     if (f.solicitante) partes.push(`de ${f.solicitante_nome}`);
     if (f.em_cotacao) partes.push(f.em_cotacao === "S" ? "em cotação" : "fora de cotação");
+    if (f.urgente) partes.push("só urgentes");
     if (f.data_inicio || f.data_fim) {
         partes.push(`solicitadas ${f.data_inicio ? "de " + dataBr(f.data_inicio) : ""}${f.data_inicio && f.data_fim ? " " : ""}${f.data_fim ? "até " + dataBr(f.data_fim) : ""}`);
     }
@@ -133,7 +136,7 @@ $(async function () {
         contar: (definicao) => {
             const f = lerFiltros();
             const params = { situacao: f.situacao || "todas", avancado: JSON.stringify(definicao), somente_total: 1 };
-            ["texto", "tipo", "filial", "solicitante", "em_cotacao", "data_inicio", "data_fim"].forEach((k) => { if (f[k]) params[k] = f[k]; });
+            ["texto", "tipo", "filial", "solicitante", "em_cotacao", "urgente", "data_inicio", "data_fim"].forEach((k) => { if (f[k]) params[k] = f[k]; });
             return api_get("/solicitacoes_compra/", params).then((r) => (r && r.total !== undefined ? Number(r.total) : null));
         },
         aoAplicar: recarregar,
@@ -174,7 +177,7 @@ $(async function () {
         clearTimeout(temporizador);
         temporizador = setTimeout(recarregar, 350);
     });
-    $("#filtro_tipo, #filtro_situacao, #filtro_filial, #filtro_em_cotacao, #filtro_data_inicio, #filtro_data_fim").on("change", recarregar);
+    $("#filtro_tipo, #filtro_situacao, #filtro_filial, #filtro_em_cotacao, #filtro_urgente, #filtro_data_inicio, #filtro_data_fim").on("change", recarregar);
     const escolherSolicitante = () => buscarColaborador({
         titulo: "Filtrar pelo solicitante",
         params: {},

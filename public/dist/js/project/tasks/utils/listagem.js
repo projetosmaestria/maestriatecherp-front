@@ -3,26 +3,27 @@ import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
 import { formatarValor, prioridadeColuna } from "../../../helpers/colunas_grid.js";
 import { botaoMaisAcoes } from "../../../helpers/acoes_registro.js";
-import { escapar, textoValido, seloSituacao, seloPrioridade, barraPercentual, selosAlerta, itensMenuTarefa, horas } from "./comum.js";
+import { escapar, textoValido, seloSituacao, seloPrioridade, barraPercentual, selosAlerta, itensMenuTarefa, horas, donoDe } from "./comum.js";
 
 /*
  * Grid de Projetos > Tarefas e Minhas tarefas, com as colunas escolhidas pelo usuário
  * (GET /grid_preferencia/projeto_tarefas). Na ordem "Tarefa" (estrutura), as subtarefas aparecem abaixo da mãe, com
- * recuo; o nome do projeto e da atividade (ou a oportunidade, nas tarefas do CRM) ficam abaixo do título.
+ * recuo; o nome do projeto e da atividade (ou o dono, nas tarefas do CRM e dos títulos) ficam abaixo do título.
  */
 
 const base = () => window.base_url || "";
 
-/** Oportunidade (ou lead) dona da tarefa do CRM, com o link para o registro. */
+/** Dono da tarefa (oportunidade, lead, recebimento ou pagamento), com o link para o registro. */
 export function origemCrm(r) {
     if (!r.crm_tipo) return "";
-    const texto = escapar(textoValido(r.origem_texto) || `${r.crm_tipo === "L" ? "Lead" : "Oportunidade"} nº ${r.crm_id}`);
-    return r.crm_link ? `<a href="${base()}/${r.crm_link}" title="${r.crm_tipo === "L" ? "Abrir o lead" : "Abrir a oportunidade"}"><i class="fas fa-handshake mr-1" aria-hidden="true"></i>${texto}</a>` : texto;
+    const dono = donoDe(r.crm_tipo);
+    const texto = escapar(textoValido(r.origem_texto) || `${dono.nome} nº ${r.crm_id}`);
+    return r.crm_link ? `<a href="${base()}/${r.crm_link}" title="${dono.abrir}"><i class="fas ${dono.icone} mr-1" aria-hidden="true"></i>${texto}</a>` : texto;
 }
 
 function colunaAcoes(r) {
-    // Sem a permissão Alterar (1045.03) o clique mostra o aviso em vez de abrir a tela; nas tarefas do CRM vale a
-    // permissão da oportunidade (pode_alterar da API)
+    // Sem a permissão Alterar (1045.03) o clique mostra o aviso em vez de abrir a tela; nas tarefas do CRM e dos
+    // títulos vale a permissão do dono (pode_alterar da API)
     const editar = r.crm_tipo ? `href="${base()}/project/tasks/edit/${r.id}"` : linkPermitido(`${base()}/project/tasks/edit/${r.id}`, "alterar");
     return `
         <div class="btn-group">
@@ -54,7 +55,7 @@ const DESENHOS = {
             ${selosAlerta(r) ? `<div class="mt-1">${selosAlerta(r)}</div>` : ""}
         </div>`;
     },
-    // Origem: o projeto ou a oportunidade (link)
+    // Origem: o projeto ou o dono (link)
     origem: (r) => (r.crm_tipo ? origemCrm(r) : textoValido(r.origem_texto) ? escapar(textoValido(r.origem_texto)) : '<span class="grid-subtitulo">—</span>'),
     pessoa: (r, c) => (textoValido(r[c.dado]) ? escapar(textoValido(r[c.dado])) : '<span class="grid-subtitulo">Sem responsável</span>'),
     situacao: (r) => seloSituacao(r.situacao),

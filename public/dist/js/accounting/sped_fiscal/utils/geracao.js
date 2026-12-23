@@ -255,7 +255,7 @@ function buscarNaLinha($linha, tipo) {
         $linha.find(`[data-campo="${campo}Texto"]`).val(texto);
         $botao.text(texto || $botao.attr("data-vazio")).toggleClass("text-muted", !texto);
     };
-    const comum = { aoLimpar: () => gravar("", ""), temValor: !!$linha.find(`[data-campo="${campo}"]`).val() };
+    const comum = { aoLimpar: () => gravar("", ""), temValor: () => !!$linha.find(`[data-campo="${campo}"]`).val() };
     if (tipo === "produto") buscarProduto({ ...comum, titulo: "Produto do valor agregado", params: {}, aoSelecionar: (p) => gravar(String(p.codigo), textoProduto(p)) });
     else buscarLocalidade({ ...comum, titulo: "Município do valor agregado", params: estado.dados.uf ? { uf: estado.dados.uf } : {}, aoSelecionar: (l) => gravar(String(l.ibge), textoLocalidade(l)) });
 }

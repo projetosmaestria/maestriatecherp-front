@@ -121,13 +121,13 @@ class Dre extends BaseController
                 count($periodos) > 1 ? [round((float) $l->acumulado, 2)] : [],
                 [$l->percentual_acumulado === null ? '' : round((float) $l->percentual_acumulado, 2)]
             );
-            // Variável do bloco e contas do plano financeiro, recuadas pelo nível da árvore
-            if ($l->tipo === 'variavel') {
-                $brutos = array_map(fn($p) => round((float) ($l->brutos->$p ?? 0), 2), $periodos);
+            // Variáveis do bloco e contas do plano financeiro, recuadas pelo nível da árvore
+            foreach (self::variaveisDoBloco($l) as $v) {
+                $daVariavel = array_map(fn($p) => round((float) ($v->valores->$p ?? 0), 2), $periodos);
                 $linhas[] = array_merge(
-                    ['    ' . self::nomeVariavel($l), 'Variável'],
-                    $brutos,
-                    count($periodos) > 1 ? [round(array_sum($brutos), 2)] : [],
+                    ['    ' . self::nomeVariavel($l, $v), 'Variável'],
+                    $daVariavel,
+                    count($periodos) > 1 ? [round(array_sum($daVariavel), 2)] : [],
                     ['']
                 );
             }
@@ -278,12 +278,12 @@ class Dre extends BaseController
             if ($varios) $tr .= '<td class="num">' . self::moeda((float) $l->acumulado) . '</td>';
             $tr .= '<td class="num">' . ($l->percentual_acumulado === null ? '—' : number_format((float) $l->percentual_acumulado, 2, ',', '.') . '%') . '</td>';
             $corpo .= "<tr{$classe}>{$tr}</tr>";
-            if ($l->tipo === 'variavel') {
-                $tr = '<td class="linha" style="padding-left:15px">' . esc(self::nomeVariavel($l)) . '</td>';
+            foreach (self::variaveisDoBloco($l) as $v) {
+                $tr = '<td class="linha" style="padding-left:15px">' . esc(self::nomeVariavel($l, $v)) . '</td>';
                 $soma = 0.0;
                 foreach ($periodos as $p) {
-                    $soma += (float) ($l->brutos->$p ?? 0);
-                    $tr .= '<td class="num">' . self::moeda((float) ($l->brutos->$p ?? 0)) . '</td>';
+                    $soma += (float) ($v->valores->$p ?? 0);
+                    $tr .= '<td class="num">' . self::moeda((float) ($v->valores->$p ?? 0)) . '</td>';
                 }
                 if ($varios) $tr .= '<td class="num">' . self::moeda($soma) . '</td>';
                 $corpo .= '<tr class="conta">' . $tr . '<td class="num">—</td></tr>';
@@ -310,12 +310,21 @@ class Dre extends BaseController
         return '<table class="dre"><thead><tr>' . $cab . '</tr></thead><tbody>' . $corpo . '</tbody></table>' . $cmv . $avisos;
     }
 
-    /** Nome da variável do bloco no item da árvore (identificador - nome, e a origem). */
-    private static function nomeVariavel($linha): string
+    /** Variáveis de um bloco, cada uma com os valores por mês (a API antiga devolvia só uma, em "variavel"). */
+    private static function variaveisDoBloco($linha): array
     {
+        if ($linha->tipo !== 'variavel') return [];
+        if (isset($linha->variaveis)) return (array) $linha->variaveis;
         $v = $linha->variavel ?? null;
-        $nome = $v ? trim(($v->identificador ? $v->identificador . ' - ' : '') . ($v->nome ?: $linha->nome)) : $linha->nome;
-        return $nome . (!empty($linha->editavel) ? ' (digitada)' : ' (calculada)');
+        return $v ? [(object) array_merge((array) $v, ['operador' => '+', 'editavel' => !empty($linha->editavel), 'valores' => $linha->brutos ?? null])] : [];
+    }
+
+    /** Nome da variável do bloco no item da árvore (identificador - nome, a origem e a operação). */
+    private static function nomeVariavel($linha, $v): string
+    {
+        $nome = trim((!empty($v->identificador) ? $v->identificador . ' - ' : '') . ($v->nome ?: $linha->nome));
+        $operacao = $v->operador === '-' ? ', subtrai' : (count(self::variaveisDoBloco($linha)) > 1 ? ', soma' : '');
+        return $nome . ' (' . (!empty($v->editavel) ? 'digitada' : 'calculada') . $operacao . ')';
     }
 
     /** Contas da árvore do bloco (pai antes dos filhos): lista de [nível, nó], com nível 1 para as contas raiz. */

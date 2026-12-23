@@ -6,13 +6,18 @@ import { api_get } from "../api/get.js";
  * a nota de saída e o acerto usam o mesmo quando tiverem tela no Maestria ERP), para a regra e o visual serem iguais em todo
  * lugar. A API confere tudo de novo ao gravar (rotina única de estoque).
  *
- *   distribuirLotes({ produto: { codigo, descricao }, quantidade, unidade, setor, entSai: "E" | "S", lotes, somenteCadastrados })
+ *   distribuirLotes({ produto: { codigo, descricao }, quantidade, unidade, setor, entSai: "E" | "S", lotes, somenteCadastrados, ordem, parcial })
  *       → Promise com a lista [{ lote_serie_id, lote, serie, validade, fabricacao, quantidade }] ou null (cancelado)
  *     somenteCadastrados (entrada): só aceita lote/série já cadastrado do produto e devolve o lote_serie_id dele
  *       (Corretor de lotes/séries, que liga lotes a um movimento já gravado e não cria lote novo).
  *     Entrada: digita lote/série (ou escolhe um já cadastrado do produto), validade e fabricação.
  *     Saída:   escolhe entre os lotes com saldo no setor, com a sugestão FEFO (validade mais próxima primeiro);
  *              vencido aparece em vermelho com aviso e não é bloqueado.
+ *     ordem (saída): { producao, item } da ordem de produção que vai usar os lotes. O saldo mostrado desconta o separado
+ *              para outras ordens e a sugestão começa pelos separados para ela (Separar estoque).
+ *     parcial (saída): a soma pode ficar abaixo da quantidade, e nenhum lote devolve [] (retira a separação); com
+ *              parcial: { acima: true } também pode passar dela. Usado pela janela Separar estoque, que ainda desconta
+ *              o separado em pedidos de venda.
  *   lotesConferem(lotes, quantidade)   true quando a soma dos lotes é igual à quantidade
  *   resumoLotes(lotes)                 texto curto ("L1 (6), L2 (4)") para a linha da grid
  *   informarLotesPendentes(pendencias) abre a distribuição de cada item que a API pediu (422 com lotes_necessarios:
@@ -47,10 +52,15 @@ function seloValidade(l) {
 function sugerir(lotes, quantidade) {
     let falta = num(quantidade);
     const mapa = new Map();
+    // Lotes já separados para a ordem de produção vêm primeiro
+    for (const l of lotes) {
+        const usar = Math.min(num(l.saldo), num(l.separado), falta);
+        if (usar > 0) { mapa.set(l.id, arred(usar)); falta = arred(falta - usar); }
+    }
     for (const l of lotes) {
         if (falta <= 0.0000001) break;
-        const usar = Math.min(num(l.saldo), falta);
-        if (usar > 0) { mapa.set(l.id, arred(usar)); falta = arred(falta - usar); }
+        const usar = Math.min(arred(num(l.saldo) - num(mapa.get(l.id))), falta);
+        if (usar > 0) { mapa.set(l.id, arred(num(mapa.get(l.id)) + usar)); falta = arred(falta - usar); }
     }
     return mapa;
 }
@@ -87,10 +97,13 @@ function criarModal() {
     return $(`#${ID}`);
 }
 
-export async function distribuirLotes({ produto, quantidade, unidade = "", setor = 0, entSai = "E", lotes = [], somenteCadastrados = false } = {}) {
+export async function distribuirLotes({ produto, quantidade, unidade = "", setor = 0, entSai = "E", lotes = [], somenteCadastrados = false, ordem = null, parcial = null } = {}) {
     let dados;
     try {
-        dados = await api_get("/lotes_series/saldos", { produto: produto.codigo, setor: setor || 0 });
+        dados = await api_get("/lotes_series/saldos", {
+            produto: produto.codigo, setor: setor || 0,
+            ...(ordem ? { producao: ordem.producao, item: ordem.item, ...(parcial ? { separacao: 1 } : {}) } : {}),
+        });
     } catch (e) {
         dados = null;
     }
@@ -105,6 +118,7 @@ export async function distribuirLotes({ produto, quantidade, unidade = "", setor
     const existentes = dados.lotes || [];
     const $m = criarModal();
     const total = arred(quantidade);
+    if (parcial) $m.find(`#${ID}-total`).parent().contents().first().replaceWith("Previsto: ");
     $m.find(`#${ID}-titulo`).text(entSai === "S" ? "Escolher lotes e séries" : "Distribuir em lotes e séries");
     $m.find(`#${ID}-produto`).text(`${produto.codigo} - ${produto.descricao || ""}`);
     $m.find(`#${ID}-total`).text(`${qtd(total)} ${unidade}`.trim());
@@ -166,15 +180,17 @@ export async function distribuirLotes({ produto, quantidade, unidade = "", setor
     const comSaldo = existentes.filter((l) => num(l.saldo) > 0);
     function desenharSaida(mapa) {
         $m.find(`#${ID}-ajuda`).html(comSaldo.length
-            ? "Lotes com saldo neste setor, da validade mais próxima para a mais distante (lotes sem validade no fim). A sugestão segue essa ordem; você pode mudar."
-            : "Nenhum lote deste produto tem saldo no setor escolhido.");
+            ? `${ordem ? "Lotes disponíveis neste setor (o separado para outras ordens não entra)" : "Lotes com saldo neste setor"}, da validade mais próxima para a mais distante (lotes sem validade no fim). ${ordem && !parcial && existentes.some((l) => num(l.separado) > 0) ? "A sugestão começa pelos separados para a ordem e segue essa sequência" : "A sugestão segue essa ordem"}; você pode mudar.${parcial ? " A separação pode ser parcial; sem nenhuma quantidade, a separação do componente é retirada." : ""}`
+            : existentes.some((l) => num(l.reservado_outros) > 0)
+                ? "Nenhum lote disponível no setor: o saldo já está separado para outras ordens ou pedidos."
+                : "Nenhum lote deste produto tem saldo no setor escolhido.");
         $m.find(`#${ID}-acoes`).html(comSaldo.length ? '<button type="button" class="btn btn-sm btn-outline-secondary" data-acao="sugerir"><i class="fas fa-magic mr-1"></i>Sugerir pela validade</button>' : "");
         corpo.html(comSaldo.map((l) => `
             <div class="border rounded p-2 mb-2 lote-saida ${l.vencido ? "border-danger" : ""}" data-id="${l.id}">
               <div class="form-row align-items-center">
                 <div class="col-12 col-md-7">
                   <div class="grid-titulo">${esc([l.lote && `Lote ${l.lote}`, l.serie && `Série ${l.serie}`].filter(Boolean).join(" · ") || `Lote ${l.id}`)}</div>
-                  <div class="grid-subtitulo">${seloValidade(l)} · saldo no setor <b>${qtd(l.saldo)}</b>${l.fornecedor_nome ? ` · ${esc(l.fornecedor_nome)}` : ""}</div>
+                  <div class="grid-subtitulo">${seloValidade(l)} · ${ordem ? "disponível" : "saldo no setor"} <b>${qtd(l.saldo)}</b>${ordem && num(l.reservado_outros) > 0 ? ` (saldo ${qtd(l.saldo_setor)}, ${qtd(l.reservado_outros)} já separado)` : ""}${ordem && !parcial && num(l.separado) > 0 ? ` · <span class="badge badge-info">Separado para a ordem: ${qtd(l.separado)}</span>` : ""}${l.fornecedor_nome ? ` · ${esc(l.fornecedor_nome)}` : ""}</div>
                 </div>
                 <div class="col-8 col-md-4 mt-1 mt-md-0">
                   <input type="number" step="any" min="0" max="${num(l.saldo)}" class="form-control form-control-sm text-right" data-campo="quantidade" value="${mapa.has(l.id) ? mapa.get(l.id) : ""}" placeholder="0" aria-label="Quantidade do lote">
@@ -204,14 +220,15 @@ export async function distribuirLotes({ produto, quantidade, unidade = "", setor
         const falta = arred(total - soma);
         const $s = $m.find(`#${ID}-situacao`);
         $s.removeClass("badge-success badge-warning badge-danger");
-        if (Math.abs(falta) <= 0.000001) $s.addClass("badge-success").text(`Distribuído: ${qtd(soma)}`);
+        if (parcial) $s.addClass(falta < -0.000001 && !parcial.acima ? "badge-danger" : Math.abs(falta) <= 0.000001 ? "badge-success" : "badge-warning").text(`Separado: ${qtd(soma)}${falta > 0.000001 ? ` · falta ${qtd(falta)}` : falta < -0.000001 ? ` · passou ${qtd(-falta)}` : ""}`);
+        else if (Math.abs(falta) <= 0.000001) $s.addClass("badge-success").text(`Distribuído: ${qtd(soma)}`);
         else if (falta > 0) $s.addClass("badge-warning").text(`Distribuído: ${qtd(soma)} · falta ${qtd(falta)}`);
         else $s.addClass("badge-danger").text(`Distribuído: ${qtd(soma)} · passou ${qtd(-falta)}`);
     }
 
     function problemas(lista) {
         const p = [];
-        if (!lista.length) p.push(entSai === "S" ? "Informe a quantidade de pelo menos um lote." : `Informe ${tipo === "S" ? "as séries" : "os lotes"}.`);
+        if (!lista.length && !parcial) p.push(entSai === "S" ? "Informe a quantidade de pelo menos um lote." : `Informe ${tipo === "S" ? "as séries" : "os lotes"}.`);
         const vistos = new Set();
         lista.forEach((l, i) => {
             const n = entSai === "S" ? `${[l.lote, l.serie].filter(Boolean).join(" / ")}` : `Linha ${i + 1}`;
@@ -234,7 +251,9 @@ export async function distribuirLotes({ produto, quantidade, unidade = "", setor
             if (l.serie && tipo !== "L" && Math.abs(num(l.quantidade) - 1) > 0.0000001) p.push(`${n}: cada série vale 1.`);
         });
         const soma = arred(lista.reduce((s, l) => s + num(l.quantidade), 0));
-        if (lista.length && Math.abs(soma - total) > 0.000001) p.push(`A soma dos lotes (${qtd(soma)}) tem de ser igual à quantidade do item (${qtd(total)}).`);
+        if (parcial) {
+            if (!parcial.acima && soma - total > 0.000001) p.push(`A separação (${qtd(soma)}) passa do previsto (${qtd(total)}). Para separar a mais, o parâmetro "Separar acima da quantidade vendida" precisa estar em "Sim" (Parâmetros > Parâmetros do sistema).`);
+        } else if (lista.length && Math.abs(soma - total) > 0.000001) p.push(`A soma dos lotes (${qtd(soma)}) tem de ser igual à quantidade do item (${qtd(total)}).`);
         return p;
     }
 

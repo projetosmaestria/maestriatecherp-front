@@ -124,7 +124,7 @@ function controle(nivel, c, valor, valores) {
     const decimal = c.tipo === "moeda" || c.tipo === "percentual";
     const campo = decimal
         ? `<input type="text" class="form-control campo-parametro campo-decimal text-right" ${attrs} inputmode="decimal" data-min="${escapar(c.min ?? "")}" data-max="${escapar(c.max ?? "")}" value="${escapar(formatarDecimal(valor))}" placeholder="0,00" aria-label="${escapar(c.rotulo)}">`
-        : `<input type="number" class="form-control campo-parametro" ${attrs} min="${c.min}" max="${c.max}" step="1" inputmode="numeric" value="${escapar(valor)}" aria-label="${escapar(c.rotulo)}">`;
+        : `<input type="number" class="form-control campo-parametro" ${attrs} min="${c.min}" max="${c.max}" step="1" inputmode="numeric" value="${escapar(valor)}"${c.vazio ? ' placeholder="Em branco"' : ""} aria-label="${escapar(c.rotulo)}">`;
     return `<div class="input-group">
         ${c.tipo === "moeda" ? '<div class="input-group-prepend"><span class="input-group-text">R$</span></div>' : ""}
         ${campo}
@@ -165,7 +165,8 @@ export function criarEditorParametros({ container, nivel, busca = null, vazio = 
             if (ok) visiveis++;
         });
         $c.find(".bloco-parametros").each(function () {
-            $(this).toggle(!termo || $(this).find(".parametro:visible").length > 0);
+            // Pelo estilo de cada parâmetro, e não por ":visible": num bloco escondido pela busca anterior nada é visível
+            $(this).toggle(!termo || $(this).find(".parametro").toArray().some((x) => x.style.display !== "none"));
         });
         if (vazio) $(vazio).toggleClass("d-none", !termo || visiveis > 0);
     }

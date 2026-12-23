@@ -83,10 +83,33 @@ function fillVariavelSelect($select, escolhida) {
 
 function explicarVariavel($select) {
   const v = variaveis.find((x) => String(x.codigo) === String($select.val()));
-  const $ajuda = $select.closest(".bloco-tipo-variavel").find(".bloco-variavel-ajuda");
+  const $ajuda = $select.closest(".bloco-variavel-row").find(".bloco-variavel-ajuda");
   if (!v) return $ajuda.text("");
   $ajuda.html(`${v.origem === "C" ? "O DRE calcula o valor sozinho." : "O valor é digitado no DRE Gerencial, por mês e empresa."}${v.ativo === "N" ? SELO : ""}`);
 }
+
+/** Linha de variável do bloco: operação (soma ou subtrai) e a variável. */
+function addVariavelRow($card, data) {
+  const $row = $(getTemplate("template-bloco-variavel", readonlyMode).trim());
+  $card.find(".bloco-variaveis").append($row);
+  $row.find(".bloco-variavel-operador").val((data && data.operador) || "+");
+  fillVariavelSelect($row.find(".bloco-variavel"), data && data.variavel_id);
+  if (!readonlyMode) {
+    $row.find(".bloco-variavel").on("change", function () { explicarVariavel($(this)); });
+    $row.find(".btn-remover-variavel").on("click", () => { $row.remove(); atualizarRemoverVariavel($card); aoAlterar(); });
+  }
+  atualizarRemoverVariavel($card);
+  return $row;
+}
+
+/** O bloco precisa de ao menos uma variável: com uma só linha, o botão de remover fica desligado. */
+function atualizarRemoverVariavel($card) {
+  const $botoes = $card.find(".btn-remover-variavel");
+  $botoes.prop("disabled", readonlyMode || $botoes.length < 2);
+}
+
+/** Variáveis do bloco vindas da API ("variaveis"; antes, só "variavel_id"). */
+const variaveisDe = (data) => (Array.isArray(data.variaveis) && data.variaveis.length ? data.variaveis : [{ variavel_id: data.variavel_id, operador: "+" }]);
 
 /** Opções de cada referência de fórmula: só os blocos anteriores ao bloco da fórmula. */
 function refreshFormulaRefs() {
@@ -147,13 +170,13 @@ function addBlockCard(data) {
   $card.find(".bloco-destaque").prop("checked", !!data.destaque);
   $card.find(".bloco-base").prop("checked", !!data.base_percentual);
   fillContasSelect($card.find(".select2-contas"), data.contas || []);
-  fillVariavelSelect($card.find(".bloco-variavel"), data.variavel_id);
+  variaveisDe(data).forEach((v) => addVariavelRow($card, v));
   toggleTipoFields($card);
 
   if (!readonlyMode) {
     $card.find(".bloco-tipo").on("change", () => toggleTipoFields($card));
     $card.find(".bloco-nome").on("input", refreshFormulaRefs);
-    $card.find(".bloco-variavel").on("change", function () { explicarVariavel($(this)); });
+    $card.find(".btn-add-variavel").on("click", () => { addVariavelRow($card, null).find(".bloco-variavel").trigger("focus"); aoAlterar(); });
     // Só um bloco é a base do %
     $card.find(".bloco-base").on("change", function () {
       if ($(this).is(":checked")) allCards().find(".bloco-base").not(this).prop("checked", false);
@@ -227,7 +250,15 @@ function problemasBlocos() {
     if (!nome) problemas.push({ texto: `Bloco ${ordem}: informe o nome`, $campo: $card.find(".bloco-nome") });
     const tipo = $card.find(".bloco-tipo").val();
     if (tipo === "contas" && !($card.find(".select2-contas").val() || []).length) problemas.push({ texto: `${rotulo}: escolha ao menos uma conta`, $campo: $card.find(".select2-contas") });
-    if (tipo === "variavel" && !$card.find(".bloco-variavel").val()) problemas.push({ texto: `${rotulo}: selecione a variável`, $campo: $card.find(".bloco-variavel") });
+    if (tipo === "variavel") {
+      const vistas = new Set();
+      $card.find(".bloco-variavel").each(function () {
+        const v = $(this).val();
+        if (!v) problemas.push({ texto: `${rotulo}: selecione a variável${$card.find(".bloco-variavel").length > 1 ? " de cada linha" : ""}`, $campo: $(this) });
+        else if (vistas.has(v)) problemas.push({ texto: `${rotulo}: a mesma variável aparece mais de uma vez`, $campo: $(this) });
+        vistas.add(v);
+      });
+    }
     if (tipo === "formula") {
       const refs = $card.find(".formula-ref-bloco").map(function () { return $(this).val(); }).get();
       if (!refs.length) problemas.push({ texto: `${rotulo}: adicione ao menos um bloco à fórmula`, $campo: $card.find(".btn-add-formula-ref") });
@@ -257,7 +288,9 @@ function serializeBlocks() {
       destaque: $card.find(".bloco-destaque").is(":checked"),
       base_percentual: $card.find(".bloco-base").is(":checked"),
       contas: tipo === "contas" ? ($card.find(".select2-contas").val() || []).map(Number) : [],
-      variavel_id: tipo === "variavel" ? $card.find(".bloco-variavel").val() || null : null,
+      variaveis: tipo === "variavel" ? $card.find(".bloco-variavel-row").map(function () {
+        return { variavel_id: Number($(this).find(".bloco-variavel").val()) || null, operador: $(this).find(".bloco-variavel-operador").val() };
+      }).get() : [],
       formula: tipo === "formula" ? $card.find(".formula-ref-row").map(function () {
         return { bloco_ordem: posicao[$(this).find(".formula-ref-bloco").val()] || null, operador: $(this).find(".formula-ref-operador").val() };
       }).get() : [],
