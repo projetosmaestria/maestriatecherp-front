@@ -121,7 +121,7 @@ class Dre extends BaseController
                 count($periodos) > 1 ? [round((float) $l->acumulado, 2)] : [],
                 [$l->percentual_acumulado === null ? '' : round((float) $l->percentual_acumulado, 2)]
             );
-            // Composição do bloco (partes do misto, variáveis, contas e blocos da fórmula), recuada pelo nível da árvore
+            // Composição do bloco (contas, variáveis e blocos da fórmula), recuada pelo nível da árvore
             foreach (self::composicaoDaLinha($l) as $item) {
                 $doMes = array_map(fn($p) => round((float) ($item['valores']->$p ?? 0), 2), $periodos);
                 $linhas[] = array_merge(
@@ -296,7 +296,7 @@ class Dre extends BaseController
 
     /**
      * O que compõe uma linha do DRE, na ordem da tela: [nivel, nome, tipo, valores por mês, percentual (mostra o % s/ base)].
-     * No bloco misto, cada parte (contas, variáveis e fórmula) vem com o valor dela e o conteúdo um nível abaixo.
+     * No bloco misto, as contas e as variáveis vêm direto abaixo do bloco; a fórmula tem uma linha própria, com os blocos dela um nível abaixo.
      */
     private static function composicaoDaLinha($linha): array
     {
@@ -305,17 +305,12 @@ class Dre extends BaseController
         if ($linha->tipo !== 'misto' || empty($linha->composicao)) return array_merge($variaveis, $contas);
 
         $c = $linha->composicao;
-        $referencias = array_map(fn($r) => ['nivel' => 1, 'nome' => $r->nome . ' (bloco ' . $r->ordem . ', ' . ($r->operador === '-' ? 'abate' : 'soma') . ')', 'tipo' => 'Bloco', 'valores' => $r->valores, 'percentual' => true], (array) ($c->referencias ?? []));
-        $itens = [];
-        $partes = [
-            ['Contas do plano financeiro', $c->contas ?? null, $contas, !empty($linha->contas)],
-            ['Variáveis', $c->variaveis ?? null, $variaveis, $variaveis !== []],
-            ['Fórmula', $c->formula ?? null, $referencias, $referencias !== []],
-        ];
-        foreach ($partes as [$nome, $valores, $conteudo, $usa]) {
-            if (!$usa) continue;
-            $itens[] = ['nivel' => 1, 'nome' => $nome, 'tipo' => 'Parte do bloco', 'valores' => $valores, 'percentual' => true];
-            foreach ($conteudo as $item) $itens[] = ['nivel' => $item['nivel'] + 1] + $item;
+        $itens = array_merge($contas, $variaveis);
+        $referencias = (array) ($c->referencias ?? []);
+        if ($referencias === []) return $itens;
+        $itens[] = ['nivel' => 1, 'nome' => 'Fórmula', 'tipo' => 'Fórmula', 'valores' => $c->formula ?? null, 'percentual' => true];
+        foreach ($referencias as $r) {
+            $itens[] = ['nivel' => 2, 'nome' => $r->nome . ' (bloco ' . $r->ordem . ', ' . ($r->operador === '-' ? 'abate' : 'soma') . ')', 'tipo' => 'Bloco', 'valores' => $r->valores, 'percentual' => true];
         }
         return $itens;
     }
