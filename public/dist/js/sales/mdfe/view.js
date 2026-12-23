@@ -1,9 +1,13 @@
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { seloSituacao } from "./utils/listagem.js";
+import { criarAcoes, baixarXml, menuEventos, motivoSemTransmitir } from "./utils/acoes.js";
+import { chaveFormatada } from "./utils/transmissao.js";
+import { cartaoPagamento } from "./utils/pagamento.js";
 
 /*
  * Detalhe do MDF-e (SAX desktop: abas de _Shared/uConsMDFe.pas, com veículo, reboque, carga e percurso que no
- * desktop só se viam no cadastro). Baixar o XML exige a 033.20 e excluir, a 033.04 e a 033.09 (a API confere).
+ * desktop só se viam no cadastro). Transmitir, consultar na SEFAZ, encerrar e baixar o XML exigem a 033.20; cancelar,
+ * a 033.03; o DAMDFE, a 033.02; e excluir, a 033.04 e a 033.09 (a API confere). As ações são as mesmas da lista (utils/acoes.js).
  */
 
 const urlBase = () => window.base_url || "";
@@ -11,8 +15,6 @@ const id = () => $("#id").val();
 const escapar = (texto) => String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const dataBr = (iso) => (/^\d{4}-\d{2}-\d{2}/.test(iso || "") ? iso.slice(0, 10).split("-").reverse().join("/") : "");
 const numero = (v, casas = 2) => Number(v || 0).toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
-// Chave de acesso em grupos de 4 dígitos, como no DAMDFE
-const chaveFormatada = (chave) => (chave || "").replace(/(\d{4})(?=\d)/g, "$1 ");
 
 /** Lista de pares rótulo/valor; itens vazios ficam de fora. */
 function pares(itens) {
@@ -42,6 +44,13 @@ function preencher(m) {
     $("#btn_xml").toggleClass("d-none", !m.xml.autorizado);
     $("#btn_xml_cancelamento").toggleClass("d-none", !m.xml.cancelamento);
     $("#btn_excluir").toggleClass("d-none", !m.pode_excluir);
+    $("#btn_transmitir").toggleClass("d-none", !m.pode_transmitir);
+    $("#btn_consultar").toggleClass("d-none", !m.pode_consultar_sefaz);
+    $("#btn_damdfe").toggleClass("d-none", !m.pode_damdfe);
+    $("#menu_mais_acoes").html(menuEventos(m, id()));
+    // Por que não dá para transmitir (pendente, em transmissão, empresa sem o SysNF); os já autorizados não precisam do aviso
+    const semTransmitir = ["N", "R", "P", "T"].includes(m.situacao) ? motivoSemTransmitir(m) : "";
+    $("#aviso_transmissao").toggleClass("d-none", !semTransmitir).text(semTransmitir);
     // Alterar: não transmitido ou rejeitado, sem protocolo (a mesma regra da exclusão)
     $("#btn_alterar").toggleClass("d-none", !m.pode_excluir);
 
@@ -95,37 +104,10 @@ function preencher(m) {
             ? `<a href="${urlBase()}/financial/billings/view/${encodeURIComponent(n.faturamento)}">${escapar(n.faturamento)}</a>` : escapar(n.faturamento || "");
         return [modelo === "57" ? "CT-e" : "NF-e", `<span class="text-monospace small">${escapar(chaveFormatada(n.chave))}</span>`, faturamento];
     }), "Nenhuma nota referenciada."));
+    const pagamento = cartaoPagamento(m);
+    $("#cartao_pagamento").toggleClass("d-none", !pagamento);
+    $("#secao_pagamento").html(pagamento);
     $("#secao_observacoes").html(m.observacoes.length ? m.observacoes.map((o) => `<p class="mb-1">${escapar(o)}</p>`).join("") : '<p class="text-muted mb-0">Nenhuma observação.</p>');
-}
-
-// Headers da API para download (sem o Content-Type)
-function headersDownload() {
-    const h = { ...window.headers };
-    delete h["Content-Type"];
-    delete h["Access-Control-Allow-Origin"];
-    delete h["Access-Control-Allow-Headers"];
-    return h;
-}
-
-async function baixarXml(cancelamento) {
-    try {
-        const resposta = await fetch(`${window.api_url}/mdfe/${encodeURIComponent(id())}/xml${cancelamento ? "?tipo=cancelamento" : ""}`, { headers: headersDownload() });
-        if (!resposta.ok) {
-            const dados = await resposta.json().catch(() => null);
-            return avisarErroApi({ ok: false, status: resposta.status, dados, mensagem: (dados && dados.message) || "" }, "Não foi possível baixar o XML");
-        }
-        const nome = ((resposta.headers.get("Content-Disposition") || "").match(/filename="([^"]+)"/) || [])[1] || `mdfe-${id()}.xml`;
-        const url = URL.createObjectURL(await resposta.blob());
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = nome;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 2000);
-    } catch (e) {
-        toastr["error"]("Não foi possível baixar o XML agora. Tente novamente.");
-    }
 }
 
 async function excluir() {
@@ -141,6 +123,12 @@ async function excluir() {
     setTimeout(() => (location.href = urlBase() + "/sales/mdfe"), 600);
 }
 
+async function atualizar() {
+    const r = await api_requisicao("GET", "/mdfe/" + id());
+    if (r.ok) preencher(r.dados);
+    else toastr["warning"]("Não foi possível atualizar os dados da tela. Recarregue a página.");
+}
+
 $(async function () {
     const resultado = await api_requisicao("GET", "/mdfe/" + id());
     if (!resultado.ok) {
@@ -149,7 +137,11 @@ $(async function () {
         return;
     }
     preencher(resultado.dados);
-    $("#btn_xml").on("click", () => baixarXml(false));
-    $("#btn_xml_cancelamento").on("click", () => baixarXml(true));
+    const acoes = criarAcoes({ atualizar });
+    $("#btn_transmitir").on("click", () => acoes.transmitir(id()));
+    $("#btn_consultar").on("click", () => acoes.consultarSefaz(id()));
+    $("#btn_damdfe").on("click", () => acoes.damdfe(id()));
+    $("#btn_xml").on("click", () => baixarXml(id()));
+    $("#btn_xml_cancelamento").on("click", () => baixarXml(id(), true));
     $("#btn_excluir").on("click", excluir);
 });

@@ -225,6 +225,9 @@ class UserLog extends BaseController
         // SPED Fiscal: a geração abre na listagem (prévia lateral), sem tela de registro
         'sped_geracao' => ['nome' => 'SPED Fiscal (Contábil e Escrita)', 'tela' => ''],
         'prod_ciap' => ['nome' => 'Bem do CIAP (Contábil e Escrita)', 'tela' => 'accounting/ciap/view/'],
+        'sped_estoque_apuracao' => ['nome' => 'Estoque do bloco K (Contábil e Escrita)', 'tela' => 'accounting/estoque_sped/view/'],
+        'ressarcimento_st_apuracao' => ['nome' => 'Ressarcimento de ST (Contábil e Escrita)', 'tela' => 'accounting/ressarcimento_st/view/'],
+        'ressarcimento_st_entrada' => ['nome' => 'Compra com ST do ressarcimento (Contábil e Escrita)', 'tela' => ''],
         'sped_fiscal_creditos' => ['nome' => 'Regra de crédito do SPED Fiscal (Contábil e Escrita)', 'tela' => 'accounting/sped_credits/view/'],
         'sped_ajuste_beneficio' => ['nome' => 'Indicador de benefício do SPED Fiscal (Contábil e Escrita)', 'tela' => 'accounting/sped_benefits/view/'],
         'tabela_irpf' => ['nome' => 'Tabela do imposto de renda - pessoa física (Imobiliária)', 'tela' => 'realty/income_tax_tables/view/'],
@@ -356,6 +359,8 @@ class UserLog extends BaseController
         // Integração com a Conciliadora (registro = código da empresa; aba Integrações do Parâm. da Empresa)
         'integracao_conciliadora' => ['nome' => 'Integração Conciliadora', 'tela' => 'param/integracoes/conciliadora/'],
         'integracao_datafrete' => ['nome' => 'Integração Datafrete', 'tela' => 'param/integracoes/datafrete/'],
+        'integracao_increazy' => ['nome' => 'Integração XKEY Pagamentos', 'tela' => 'param/integracoes/xkey-pagamentos/'],
+        'integracao_bbpay' => ['nome' => 'Integração BB Pay', 'tela' => 'param/integracoes/bb-pay/'],
         'integracao_nextop' => ['nome' => 'Integração Nextop', 'tela' => 'param/integracoes/nextop/'],
         'integracao_empresa' => ['nome' => 'Loja de integrações', 'tela' => 'param/integracoes/loja/'],
         // ProJuris: integração da empresa (registro = empresa), vínculo do título, diferenças confirmadas e pendências excluídas
@@ -391,6 +396,9 @@ class UserLog extends BaseController
         'ct_receb_projuris' => ['nome' => 'Vínculo ProJuris do título', 'tela' => 'financial/receipts/view/'],
         'projuris_diferenca' => ['nome' => 'Diferença ProJuris', 'tela' => 'param/integracoes/projuris?diferenca='],
         'pendencias_integracao' => ['nome' => 'Pendência de integração', 'tela' => 'param/integracoes/pendencias?pendencia='],
+        // Movimento e conciliação dos cartões: a prévia abre pelo código na própria listagem
+        'cartao_mvtos' => ['nome' => 'Cartões recebidos', 'tela' => 'financial/received_cards?lancamento='],
+        'conciliacao_conciliadora' => ['nome' => 'Conciliação de cartões: lotes', 'tela' => 'financial/card_reconciliation?lote='],
         // Cartões da conta movimento (dados da Conciliadora; o cartão não tem tela própria no SAX Web)
         'ct_cartao' => ['nome' => 'Cartões das contas movimento', 'tela' => null],
         'conciliacao_manual_conciliadora' => ['nome' => 'Vínculos manuais da Conciliadora', 'tela' => null],

@@ -7,7 +7,7 @@
         <div class="tela-cabecalho">
             <div class="tn-titulo">
                 <h1>Links de pagamento</h1>
-                <p>Links do XKEY Pagamentos e PIX Sicredi gerados pelo contas a receber ou por orçamento/pedido</p>
+                <p>Links do XKEY Pagamentos, PIX Sicredi e BB Pay gerados pelo contas a receber ou por orçamento/pedido</p>
             </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-links-de-pagamento', 'os links de pagamento') ?>
@@ -75,6 +75,7 @@
                             <option value="">Todos</option>
                             <option value="pix" data-rotulo="PIX">PIX Sicredi</option>
                             <option value="gateway" data-rotulo="Link">Link de pagamento</option>
+                            <option value="bbpay">BB Pay</option>
                         </select>
                     </div>
                     <div class="form-group filtro-largo">

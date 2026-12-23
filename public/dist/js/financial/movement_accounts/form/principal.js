@@ -4,6 +4,7 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { iniciarHistorico } from "../../../helpers/historico.js";
 import { ModalFilial, ModalBancos, ModalConciliadora, ModalVinculo } from "./buscas.js";
 import { preencherConciliadora, dadosConciliadora, carregarCartoes, pendenciasCartoes, salvarCartoes } from "./conciliadora.js";
+import { carregarCheque, salvarCheque } from "./cheque.js";
 import { iniciarCampoProjuris, preencherProjuris, valorProjuris, problemaProjuris } from "../../../helpers/projuris_campo.js";
 
 const urlBase = () => window.base_url || "";
@@ -265,7 +266,7 @@ async function salvar(modo, id) {
         return;
     }
 
-    if (modo !== "create" && !(await salvarCartoes(id))) {
+    if (modo !== "create" && !((await salvarCartoes(id)) && (await salvarCheque(id)))) {
         $btnSalvar.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
         return;
     }
@@ -321,6 +322,12 @@ function iniciarFormulario(modo) {
             setTimeout(() => document.getElementById("card_conciliadora").scrollIntoView({ behavior: "smooth" }), 300);
         }
 
+        // Link do aviso "Impressão não configurada" de Cheques emitidos
+        if (location.hash === "#cheque" && $("#card_cheque").length) {
+            $("#secao_cheque").collapse("show");
+            setTimeout(() => document.getElementById("card_cheque").scrollIntoView({ behavior: "smooth" }), 300);
+        }
+
         iniciarCampoProjuris({ lista: "contas", modo });
 
         if (modo === "create") {
@@ -328,6 +335,7 @@ function iniciarFormulario(modo) {
             atualizarVisibilidadeBancaria();
         } else {
             carregarDados(id, modo);
+            carregarCheque(id, modo);
             iniciarHistorico({ tabela: "ct_mvto", registroId: id });
         }
 

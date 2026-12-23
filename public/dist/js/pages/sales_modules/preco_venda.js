@@ -55,6 +55,88 @@ function travarUnitario() {
     else tabela.removeAttr("data-sem-permissao");
 }
 
+/* ---------- Unidade do produto (017.65) ---------- */
+
+const celularVendas = () => $("#lista-produtos").length > 0; // no celular a linha guarda o desconto do item inteiro
+/** Unidade da linha para consultar o preço (ITEM de unid_prod; 0 = a padrão de venda). */
+const unidadeDaLinha = (tr) => Number($(tr).find(".produtos_item_unid").val()) || 0;
+/** Unidade escolhida no modal, se ainda é a do produto aberto. */
+const unidadeDoModal = (produto) => (String($("#m_unidade").attr("data-produto") || "") === String(produto) ? Number($("#m_unidade").val()) || 0 : 0);
+
+/** Modal aberto para outro item: a unidade do anterior não vale. */
+function limparUnidade() {
+    $("#m_unidade").empty().removeAttr("data-produto").prop("disabled", true);
+    $("#m_unidade_ajuda").text("");
+}
+
+/** Unidades do produto com a do item marcada. Sem a 017.65 a lista não abre e o clique mostra o "Acesso Negado". */
+function mostrarUnidades(p) {
+    const $u = $("#m_unidade");
+    if (!$u.length) return;
+    const unidades = p.unidades || [];
+    const atual = p.unidade || {};
+    $u.html(unidades.map((u) => `<option value="${u.item}">${esc(u.sigla)}${unidades.length > 1 && u.fator_qtde > 0 ? ` (${esc(String(u.fator_qtde).replace(".", ","))} na unidade base)` : ""}</option>`).join(""))
+        .attr("data-produto", p.produto).val(String(atual.item)).prop("disabled", unidades.length < 2);
+    const aviso = $("#modal-produto").attr("data-aviso-unidade") || "";
+    if (unidades.length > 1 && permissoes && !permissoes.alterar_unidade && aviso) $u.attr("data-sem-permissao", aviso);
+    else $u.removeAttr("data-sem-permissao");
+    $("#m_unidade_ajuda").text("");
+}
+
+/**
+ * Unidade trocada no modal, como o desktop: a quantidade é convertida (× fator antigo ÷ novo), o unitário passa ao da
+ * unidade nova e o % de desconto fica. O preço do cliente vem da API; o digitado é convertido pelo fator do preço.
+ */
+async function trocarUnidade() {
+    const antes = estado;
+    if (!antes) return;
+    const achar = (item) => (antes.unidades || []).find((u) => Number(u.item) === Number(item));
+    const de = achar(antes.unidade.item);
+    const para = achar($("#m_unidade").val());
+    if (!de || !para || de.item === para.item) return;
+    const quantidade = DecimalToFloat($("#m_quantidade").val()) || 0;
+    const preco = DecimalToFloat($("#m_preco").val()) || 0;
+    const perc = DecimalToFloat($("#m_per_desc").val()) || 0;
+    const eraDoCliente = Math.abs(preco - antes.unitario) <= 0.5 * 10 ** -casas() + 1e-9;
+    // Consulta sem override: preço e desconto digitados são tratados aqui. A liberação valia para a unidade antiga
+    if (!(await precoNoModal({ override: false }))) {
+        $("#m_unidade").val(String(de.item));
+        return;
+    }
+    const convertida = (quantidade * de.fator_qtde) / para.fator_qtde;
+    const inteira = Math.ceil(convertida - 1e-6);
+    const nova = para.fracionavel ? convertida : inteira;
+    const casasQtd = para.fracionavel ? parseInt($("#decimal_prod_qtde_vendas").val(), 10) || 2 : 0;
+    const unitario = eraDoCliente ? Number(estado.unitario) : (preco / de.fator_val) * para.fator_val;
+    const descUnit = unitario * (perc / 100);
+    $("#m_quantidade").val(casasQtd ? moeda(nova, casasQtd) : String(nova));
+    $("#m_preco").val(moeda(unitario, casas()));
+    $("#m_per_desc").val(moeda(perc, 2));
+    $("#m_desconto").val(moeda(celularVendas() ? descUnit * nova : descUnit, casas()));
+    $("#m_total").val(moeda((unitario - descUnit) * nova, casas()));
+    $("#m_unidade_ajuda").text(!para.fracionavel && Math.abs(inteira - convertida) > 1e-6
+        ? `${moeda(quantidade, 2)} ${de.sigla} não fecham em ${para.sigla} inteira: a quantidade foi arredondada para ${nova}. Confira.`
+        : `Quantidade e preço convertidos de ${de.sigla} para ${para.sigla}.`);
+    conferirModal();
+}
+$(document).on("mousedown keydown", "#m_unidade[data-sem-permissao]", (e) => { if (e.key !== "Tab") e.preventDefault(); });
+$(document).on("change", "#m_unidade", trocarUnidade);
+
+/** Linha editada: a unidade escolhida; se a consulta falhou, fica a da linha (menos quando o produto mudou). */
+function gravarUnidadeNaLinha(tr, item) {
+    const $tr = $(tr);
+    let $campo = $tr.find(".produtos_item_unid");
+    if (!$campo.length) {
+        $campo = $("<input type='hidden' class='produtos_item_unid'>");
+        $tr.find(".produtos_id").first().after($campo);
+    }
+    const mesmoProduto = String(item.produto_anterior || item.id) === String(item.id);
+    if (!item.item_unid && mesmoProduto) return;
+    if (String($campo.val()) !== String(item.item_unid || "") || !mesmoProduto) $campo.removeAttr("data-gravada");
+    $campo.val(item.item_unid || "");
+    $tr.find(".produtos_unidade").text(item.unidade || "");
+}
+
 /** "De onde veio o preço", o mínimo e o desconto máximo, abaixo do produto. */
 function mostrarOrigem() {
     const alvo = $("#preco_origem");
@@ -93,8 +175,11 @@ async function precoNoModal({ override = true, linha = null, aoAplicar = null } 
     const tabela = $("#m_tabela").val() || $("#tabela_id").val() || 0;
     const numero = ++consultaModal;
     const inicio = Date.now();
+    // A unidade da linha só vale enquanto o produto é o dela (o produto pode ser trocado na janela)
+    const produtoDaLinha = $("#position").val() === "" ? "" : $(".produtos_id").eq(Number($("#position").val())).val();
+    const itemUnid = unidadeDoModal(produto) || (linha && String(produtoDaLinha) === String(produto) && Number(linha.itemUnid)) || 0;
     try {
-        const dados = await consultarPrecos([{ produto, tabela, sequencia: 1 }]);
+        const dados = await consultarPrecos([{ produto, tabela, sequencia: 1, item_unid: itemUnid }]);
         const p = dados.produtos && dados.produtos[0];
         // Outra consulta mais nova ou outro produto escolhido enquanto buscava: esta resposta não vale
         if (numero !== consultaModal || !p || String(p.produto) !== String($("#produto_id").val())) return null;
@@ -104,6 +189,7 @@ async function precoNoModal({ override = true, linha = null, aoAplicar = null } 
             $("#m_per_desc").val(moeda(p.desconto_perc, 2));
         }
         travarUnitario();
+        mostrarUnidades(p);
         mostrarOrigem();
         if (typeof aoAplicar === "function") aoAplicar(override ? null : "desconto");
         conferirModal();
@@ -189,6 +275,9 @@ function dadosDaLinha() {
         tabela: $("#m_tabela").val() || $("#tabela_id").val() || "",
         liberacao: estado && estado.liberacao ? estado.liberacao : "",
         liberado: estado && estado.liberacao && estado.liberado !== null ? estado.liberado : "",
+        // Unidade do item (ITEM de unid_prod e a sigla mostrada na linha)
+        item_unid: estado && estado.unidade && (estado.unidades || []).length ? estado.unidade.item : "",
+        unidade: estado && estado.unidade ? estado.unidade.sigla : "",
     };
 }
 
@@ -223,7 +312,7 @@ async function reprecificarItens(motivo = "") {
     let dados;
     try {
         dados = await consultarPrecos(linhas.map((tr, i) => ({
-            produto: $(tr).find(".produtos_id").val(), sequencia: i + 1,
+            produto: $(tr).find(".produtos_id").val(), sequencia: i + 1, item_unid: unidadeDaLinha(tr),
             tabela: $(tr).find(".produtos_tabela").val() || $("#tabela_id").val() || 0,
         })));
     } catch (erro) {
@@ -297,7 +386,7 @@ async function itensAbaixoDoMinimo() {
     const linhas = $(".produto_tr").toArray().filter((tr) => $(tr).find(".produtos_id").val());
     if (!linhas.length) return [];
     const dados = await consultarPrecos(linhas.map((tr, i) => ({
-        produto: $(tr).find(".produtos_id").val(), sequencia: i + 1, tabela: $(tr).find(".produtos_tabela").val() || $("#tabela_id").val() || 0,
+        produto: $(tr).find(".produtos_id").val(), sequencia: i + 1, item_unid: unidadeDaLinha(tr), tabela: $(tr).find(".produtos_tabela").val() || $("#tabela_id").val() || 0,
     })));
     if (permissoes && permissoes.abaixo_minimo) return [];
     const fora = [];
@@ -314,12 +403,15 @@ async function itensAbaixoDoMinimo() {
     return fora;
 }
 
-/** Tabela do item e liberação do supervisor de cada linha, por sequência (vão no corpo da gravação). */
+/** Tabela do item, unidade e liberação do supervisor de cada linha, por sequência (vão no corpo da gravação). */
 function extrasDoItem(sequencia) {
     const tr = $(".produtos_seq").filter((_, el) => String(el.value) === String(sequencia)).closest(".produto_tr");
     const tabela = tr.find(".produtos_tabela").val() || $("#tabela_id").val() || 0;
     const liberacao = tr.find(".produtos_liberacao").val() || "";
-    return { tabela_preco: tabela, ...(liberacao ? { liberacao } : {}) };
+    // Unidade: só a do item novo ou trocada na tela; a gravada fica como está na API
+    const unid = tr.find(".produtos_item_unid");
+    const itemUnid = unid.length && !unid.attr("data-gravada") ? Number(unid.val()) || 0 : 0;
+    return { tabela_preco: tabela, ...(liberacao ? { liberacao } : {}), ...(itemUnid ? { item_unid: itemUnid } : {}) };
 }
 
 /**
@@ -377,4 +469,4 @@ function ligarReprecificacao() {
     }, 700);
 }
 
-export { novoDesconto, precoNoModal, conferirModal, dadosDaLinha, reprecificarItens, itensAbaixoDoMinimo, liberarComSupervisor, extrasDoItem, conferirAntesDeGravar, ligarReprecificacao, pedirAutorizacaoDesconto };
+export { limparUnidade, gravarUnidadeNaLinha, novoDesconto, precoNoModal, conferirModal, dadosDaLinha, reprecificarItens, itensAbaixoDoMinimo, liberarComSupervisor, extrasDoItem, conferirAntesDeGravar, ligarReprecificacao, pedirAutorizacaoDesconto };

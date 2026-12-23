@@ -21,6 +21,8 @@
                         <a class="dropdown-item btn-exportar" href="#" data-formato="csv"><i class="fas fa-file-csv text-secondary mr-2"></i>CSV</a>
                         <a class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
                         <a class="dropdown-item btn-exportar" href="#" data-formato="pdf" data-relatorio="periodo" title="Ordens do período com pedido, cliente, vendedor e os totais por unidade"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório por período (PDF)</a>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item" href="#" id="btnPlanilhaDiaria" title="Ordens de um período com cliente, marca, pedido, célula de trabalho e os totais por unidade"><i class="fas fa-calendar-day text-info mr-2"></i>Planilha diária de controle…</a>
                     </div>
                 </div>
                 <a <?= bloqueio_permissao('424.02') ?> href="<?= base_url('ppcp/op_generator') ?>" class="btn btn-outline-primary" title="Gerador de OPs: gera as ordens a partir de um pedido de venda, pela árvore da estrutura">
@@ -38,7 +40,7 @@
 // Ações do menu "Mais ações" (linha e prévia): sem a permissão o item aparece e o clique mostra o aviso
 $avisosAcoes = [
     'encerrar' => '424.06', 'parcial' => '424.08', 'estornar_parcial' => '424.09', 'estornar' => '424.07', 'separar' => '424.05',
-    'relatorio' => '424.04', 'etiquetas' => '400.08', 'etiquetas_operacao' => '400.08', 'operacoes' => '400.01', 'apontamentos' => '400.01', 'painel' => '400.01', 'excluir' => '424.11',
+    'relatorio' => '424.04', 'imprimir_modelo' => '424.04', 'etiquetas' => '400.08', 'etiquetas_operacao' => '400.08', 'operacoes' => '400.01', 'apontamentos' => '400.01', 'painel' => '400.01', 'excluir' => '424.11',
     'etiquetas_acima' => '703.01', 'saldo' => '424.02', 'editar' => '424.03', 'duplicar' => '424.02', 'ajuste_empenho' => '1038.01',
 ];
 $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => bloqueio_permissao($codigo, 'data-aviso-' . $acao), array_keys($avisosAcoes), $avisosAcoes)));

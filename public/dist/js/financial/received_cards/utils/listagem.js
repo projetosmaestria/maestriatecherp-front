@@ -13,6 +13,8 @@ import { seloSituacao } from "./situacao.js";
  */
 
 export const registros = new Map();
+/** Código do lançamento a partir das células da linha (a última é a das ações). */
+export const codigoDaLinha = (celulas) => (String(celulas[celulas.length - 1]).match(/data-codigo="(\d+)"/) || [])[1] || "";
 const vazio = '<span class="grid-subtitulo">—</span>';
 const numero = (v, casas = 2) => (Number(v) || 0).toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
 
@@ -45,7 +47,7 @@ function desenharCelula(c, r) {
 
 const colunaAcoes = (r) => `
     <div class="btn-group">
-        <button type="button" class="btn btn-sm btn-light border" data-acao-cartao="detalhes" data-codigo="${r.codigo}">Detalhes</button>
+        <button type="button" class="btn btn-sm btn-light border" data-acao-cartao="detalhes" data-codigo="${r.codigo}" title="Ver os detalhes, os títulos de origem e o histórico"><i class="fas fa-eye mr-1"></i>Ver</button>
         ${botaoMaisAcoes(menuAcoes(r))}
     </div>`;
 

@@ -42,7 +42,7 @@
     <?= bloqueio_permissao('117.04', 'data-aviso-excluir') ?> <?= bloqueio_permissao('117.06', 'data-aviso-descontar') ?>
     <?= bloqueio_permissao('117.07', 'data-aviso-cancelar') ?> <?= bloqueio_permissao('117.09', 'data-aviso-destino') ?>
     <?= bloqueio_permissao('117.10', 'data-aviso-devolver') ?> <?= bloqueio_permissao('117.10', 'data-aviso-reapresentar') ?>
-    <?= bloqueio_permissao('002.01', 'data-aviso-fornecedor') ?>>
+    <?= bloqueio_permissao('002.01', 'data-aviso-fornecedor') ?> <?= bloqueio_permissao('117.08', 'data-aviso-imprimir') ?>>
     <div class="container-fluid">
         <div class="card">
             <div class="card-body pb-2">

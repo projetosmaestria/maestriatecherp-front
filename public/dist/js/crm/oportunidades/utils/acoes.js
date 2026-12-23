@@ -1,3 +1,4 @@
+import { gravarComConfirmacoes } from "../../../general/sales/utils/travas_orcamento.js";
 import { escapar, dataBr, base, itensMenu as montarItens, janela, consultar, falhou, cartao } from "../../../helpers/acoes_registro.js";
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { seloCor, nomeCliente, resumoTexto, rota } from "./comum.js";
@@ -204,7 +205,9 @@ async function gerarPedido(o, tipo) {
     });
     if (!confirma.isConfirmed) return;
     Swal.fire({ title: `Gerando ${t.artigo} ${t.nome}...`, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-    const r = await api_requisicao("POST", `/crm_oportunidade/${encodeURIComponent(o.codigo)}/gerar`, { tipo: Number(tipo) });
+    // Itens sem estoque: o supervisor confirma e a API gera (travas do orçamento)
+    const r = await gravarComConfirmacoes((extras) => api_requisicao("POST", `/crm_oportunidade/${encodeURIComponent(o.codigo)}/gerar`, { tipo: Number(tipo), ...extras }));
+    if (!r) return;
     if (!r.ok) {
         Swal.close();
         avisarErroApi(r, `Não foi possível gerar ${t.artigo} ${t.nome}`);
