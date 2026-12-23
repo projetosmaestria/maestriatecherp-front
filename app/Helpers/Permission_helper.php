@@ -444,7 +444,7 @@ if (!function_exists('permissoes_grupos')) {
             ]],
             // Contábil e Escrita > SPED > Gerar SPED Fiscal (383.02 "Excuir" do desktop não é usada: o histórico das gerações não é apagado)
             '383' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 383 - Sped Fiscal e Sped Pis/Cofins', 'objeto' => 'o SPED Fiscal e o SPED PIS/COFINS', 'funcoes' => [
-                '01' => ['gerar e consultar o SPED Fiscal e o SPED PIS/COFINS', 'Acessar'],
+                '01' => ['gerar e consultar o SPED Fiscal e o SPED PIS/COFINS e conferir o estoque de abertura da CBS', 'Acessar'],
                 '03' => ['marcar o arquivo do SPED como transmitido', '"Marcar como transmitida"'],
             ]],
             // Contábil e Escrita > SPED > CIAP: 398 para os bens e 399 para as parcelas e a baixa
