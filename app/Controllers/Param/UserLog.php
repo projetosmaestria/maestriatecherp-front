@@ -398,6 +398,9 @@ class UserLog extends BaseController
         'integracao_sisecommerce' => ['nome' => 'Integração SIS eCommerce', 'tela' => 'param/integracoes/sisecommerce/'],
         'integracao_sisecommerce_pagamento' => ['nome' => 'SIS eCommerce: formas de pagamento', 'tela' => 'param/integracoes/sisecommerce#'],
         'pedido_sisecommerce' => ['nome' => 'SIS eCommerce: pedidos da loja', 'tela' => 'param/integracoes/sisecommerce/pedidos#'],
+        'integracao_tray' => ['nome' => 'Integração Tray', 'tela' => 'param/integracoes/tray/'],
+        'integracao_tray_pagamento' => ['nome' => 'Tray: formas de pagamento', 'tela' => 'param/integracoes/tray#'],
+        'pedido_tray' => ['nome' => 'Tray: pedidos da loja', 'tela' => 'param/integracoes/tray/pedidos#'],
         'integracao_mercos' => ['nome' => 'Integração Mercos', 'tela' => 'param/integracoes/mercos/'],
         'pedido_mercos_importacao' => ['nome' => 'Mercos: pedidos da Mercos', 'tela' => 'param/integracoes/mercos/pedidos#'],
         // MaestriaTech Marketplace (Plug4Market): configuração por empresa (registro = empresa) e canais de venda (489)
