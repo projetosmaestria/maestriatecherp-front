@@ -516,16 +516,15 @@ function abrirTitulos(ordem, periodo, plano) {
         subtitulo: `${conta ? `Linha ${escapar(linha.nome)} · ` : ""}${quando} · ${escapar($("#regime option:selected").text())} · receitas positivas, despesas negativas`,
         url: `/dre_modelo/${dre.modelo.codigo}/titulos?${params}`,
         vazio: "Nenhum título nesta linha com os filtros do DRE.",
-        cabecalho: [["Título"], ["Cliente / fornecedor"], ["Plano"], ["Vencimento"], ["Pagamento"], ["Valor", true], ["Pago", true], ["No DRE", true]],
+        cabecalho: [["Título"], ["Cliente / fornecedor e plano"], ["Vencimento"], ["Pagamento"], ["Valor", true], ["Pago", true], ["No DRE", true]],
         resumo: (d) => {
             ultimo = d;
-            return `${Number(d.total).toLocaleString("pt-BR")} título(s) · total no DRE ${moeda(d.soma)}<div class="d-md-none">${AVISO_RATEIO}</div>`;
+            return `${Number(d.total).toLocaleString("pt-BR")} título(s) · total no DRE ${moeda(d.soma)}<div class="d-xl-none">${AVISO_RATEIO}</div>`;
         },
         desenhar: (t) => `<tr>
             <td class="tit-codigo"><span class="badge ${t.origem === "R" ? "badge-success" : "badge-warning"}">${t.origem === "R" ? "Receber" : "Pagar"}</span> <span class="grid-numero">${t.codigo}</span>
                 <div class="grid-subtitulo">${escapar(t.documento)}${t.parcela ? ` · parc. ${escapar(t.parcela)}` : ""} · emp. ${t.filial}${t.rateio ? " · rateio" : ""}</div></td>
-            <td class="tit-pessoa">${escapar(t.pessoa) || "—"}</td>
-            <td class="grid-subtitulo tit-plano">${escapar(t.plano)}</td>
+            <td class="tit-pessoa"><div class="tit-nome">${escapar(t.pessoa) || "—"}</div><div class="grid-subtitulo tit-plano">${escapar(t.plano)}</div></td>
             <td data-rotulo="Vencimento">${dataBr(t.vencimento) || "—"}<div class="grid-subtitulo">comp. ${escapar(t.competencia) || "—"}</div></td>
             <td data-rotulo="Pagamento">${dataBr(t.data_pagamento) || "—"}</td>
             <td class="text-right" data-rotulo="Valor">${moeda(t.valor)}</td>
@@ -533,11 +532,11 @@ function abrirTitulos(ordem, periodo, plano) {
             <td class="tit-dre text-right${t.considerado < 0 ? " text-danger" : ""}" data-rotulo="No DRE">${moeda(t.considerado)}</td>
         </tr>`,
     });
-    // No celular, cada título vira um cartão e o rodapé fica em duas linhas (CSS em app/Views/financial/dre/index.php)
+    // No celular e no tablet, cada título vira um cartão (CSS em app/Views/financial/dre/index.php)
     $m.addClass("dre-titulos");
     // Atalhos: Contas a receber / Pagamentos já filtrados pelas contas da linha, pelo período e pela empresa
     $m.find(".modal-footer").prepend(`
-        <span class="grid-subtitulo mr-auto d-none d-md-inline">${AVISO_RATEIO}</span>
+        <span class="grid-subtitulo mr-auto d-none d-xl-inline">${AVISO_RATEIO}</span>
         <button type="button" class="btn btn-outline-secondary ac-abrir" data-tela="recebimentos" aria-label="Abrir em Contas a receber"><i class="fas fa-hand-holding-usd mr-1"></i> <span class="d-none d-md-inline">Abrir em </span>Contas a receber</button>
         <button type="button" class="btn btn-outline-secondary ac-abrir" data-tela="pagamentos" aria-label="Abrir em Pagamentos"><i class="fas fa-file-invoice-dollar mr-1"></i> <span class="d-none d-md-inline">Abrir em </span>Pagamentos</button>
         <div class="btn-group dropup tn-exportar">
