@@ -98,20 +98,29 @@
                         </div>
                     </div>
                     <div class="form-group">
-                        <label for="filtro_data_pedido_inicial">Pedido de</label>
-                        <input type="date" id="filtro_data_pedido_inicial" class="form-control">
-                    </div>
-                    <div class="form-group">
-                        <label for="filtro_data_pedido_final">Pedido até</label>
-                        <input type="date" id="filtro_data_pedido_final" class="form-control">
-                    </div>
-                    <div class="form-group">
                         <label for="filtro_data_cadastro_inicial">Cadastro de</label>
                         <input type="date" id="filtro_data_cadastro_inicial" class="form-control">
                     </div>
                     <div class="form-group">
                         <label for="filtro_data_cadastro_final">Cadastro até</label>
                         <input type="date" id="filtro_data_cadastro_final" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_periodo">Período dos pedidos</label>
+                        <select id="filtro_periodo" class="form-control" data-segmentos>
+                            <option value="" selected>Todos</option>
+                            <option value="90" data-rotulo="90 dias">Últimos 90 dias</option>
+                            <option value="365" data-rotulo="1 ano">Último ano</option>
+                            <option value="datas" data-rotulo="Datas">Pelas datas ao lado</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_data_pedido_inicial">Pedido de</label>
+                        <input type="date" id="filtro_data_pedido_inicial" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_data_pedido_final">Pedido até</label>
+                        <input type="date" id="filtro_data_pedido_final" class="form-control">
                     </div>
                     <div class="form-group">
                         <label class="d-block">Opções</label>
@@ -130,11 +139,27 @@
                     </div>
                     <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
                     <div class="form-group filtro-botoes">
+                        <div class="btn-group">
+                            <button type="button" id="btnFiltroAvancado" class="btn btn-outline-primary" aria-expanded="false" aria-controls="painel_filtro_avancado"
+                                title="Combine condições com campos do pedido, do cliente, do produto e números da conta">
+                                <i class="fas fa-sliders-h mr-1"></i> Filtro avançado <span class="badge badge-primary fa-qtd d-none"></span>
+                            </button>
+                            <button type="button" class="btn btn-outline-primary dropdown-toggle dropdown-toggle-split" data-toggle="dropdown" aria-expanded="false" title="Filtros salvos e prontos">
+                                <span class="sr-only">Filtros salvos</span>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-right" id="menu_filtros_salvos"></div>
+                        </div>
+                        <button type="button" id="btnColunasGrid" class="btn btn-outline-secondary" title="Escolher as colunas da grid (vale só para você)">
+                            <i class="fas fa-columns mr-1"></i> Colunas
+                        </button>
                         <button type="button" id="btnLimparFiltros" class="btn btn-light border" title="Limpar os filtros e as quantidades editadas">
                             <i class="fas fa-eraser mr-1"></i> Limpar
                         </button>
                     </div>
                 </form>
+
+                <div id="painel_filtro_avancado" class="filtro-avancado"></div>
+                <div id="etiquetas_filtro_avancado" class="fa-etiquetas d-none"></div>
             </div>
         </section>
 

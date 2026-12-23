@@ -25,7 +25,12 @@ class Assembly_needs extends BaseController
     private const PERMISSAO_RELATORIOS = '063.05';
     private const ROTA = 'purchase/assembly_needs';
     private const SITUACOES = ['aberto' => 'Em aberto', 'parcial' => 'Faturado parcial', 'orcamento' => 'Orçamentos'];
-    private const ORDENS = ['previsao', 'pedido', 'data_pedido', 'cliente', 'produto', 'nao_faturado', 'estoque_real', 'montando', 'em_lote', 'necessidade', 'montar'];
+    // ORDENS de api/controllers/compra/necessidade_montagem_filtros.js
+    private const ORDENS = [
+        'previsao', 'pedido', 'data_pedido', 'data_cadastro', 'id_interna', 'empresa', 'setor', 'vendedor', 'transportadora', 'pronta_entrega', 'cliente', 'cidade_uf',
+        'produto', 'codigo', 'referencia', 'descr_reduz', 'complemento', 'grupo', 'subgrupo', 'marca', 'tipo', 'nao_faturado', 'estoque_real', 'montando', 'minimo',
+        'em_lote', 'falta', 'disponivel', 'necessidade', 'montar',
+    ];
 
     public function __construct() {
         $this->styles = ['/plugins/toastr/toastr.min.css'];
@@ -57,12 +62,16 @@ class Assembly_needs extends BaseController
             return $negado;
         }
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
+        $this->styles[] = '/plugins/select2/css/select2.min.css';
+        $this->styles[] = '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css';
         array_unshift($this->scripts,
             '/plugins/datatables/jquery.dataTables.min.js',
             '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
             '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
             '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
-            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js'
+            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js',
+            '/plugins/select2/js/select2.full.min.js',
+            '/plugins/select2/js/i18n/pt-BR.js'
         );
         $this->scripts_m[] = '/dist/js/purchase/assembly_needs/index.js';
         return $this->tela('purchase/assembly_needs/index');
@@ -72,7 +81,8 @@ class Assembly_needs extends BaseController
      * Exporta as necessidades com os filtros e a ordem da tela (ou só as linhas marcadas) e as quantidades "Montar" da
      * grid. GET purchase/assembly_needs/exportar/{csv|xlsx|pdf}?setor=&empresa=&cliente=&vendedor=&data_pedido_inicial=
      *     &data_pedido_final=&data_cadastro_inicial=&data_cadastro_final=&situacao=&destacados=&acabados=&considerar=&texto=
-     *     &linhas=&montar=&ordem=&direcao=&modelo=(pedido|produto)
+     *     &avancado=&avancado_texto=&colunas=&linhas=&montar=&ordem=&direcao=&modelo=(pedido|produto)
+     * A planilha segue as colunas da grid (sempre com "Montar"); sem elas, sai com todos os campos.
      */
     public function exportar($formato = 'xlsx')
     {
@@ -109,6 +119,14 @@ class Assembly_needs extends BaseController
         if ($formato === 'pdf') {
             return $this->pdf($exportacao, $arquivo, $dados, $descricao);
         }
+        if ($filtros['colunas'] !== '') {
+            $linhas = $this->linhasDaGrid($exportacao, explode(',', $filtros['colunas']), $dados->data, $colunasTexto);
+            if ($linhas) {
+                return $formato === 'csv'
+                    ? $exportacao->csv($arquivo, $linhas)
+                    : $exportacao->xlsx($arquivo, 'Necessidades de montagem', $linhas, $descricao, $colunasTexto, 'C2');
+            }
+        }
         $linhas = [[
             'Pedido', 'Item', 'ID interna', 'Situação', 'Cliente', 'Vendedor', 'Transportadora', 'Data do pedido', 'Previsão', 'Setor',
             'Código', 'Produto', 'Referência', 'Complemento', 'Unidade', 'Não faturado', 'Já em lote', 'Estoque real', 'Montando', 'Mínimo',
@@ -130,6 +148,40 @@ class Assembly_needs extends BaseController
     }
 
     /**
+     * Linhas da planilha pelas colunas da grid. As colunas que reúnem dados (pedido, produto, previsão, necessidade) viram
+     * uma por dado, sem repetir o que o usuário já escolheu como coluna própria.
+     */
+    private function linhasDaGrid(Exportacao $exportacao, array $colunas, array $registros, ?array &$colunasTexto): array
+    {
+        if (!in_array('montar', $colunas, true)) $colunas[] = 'montar';
+        $sem = fn(array $porColuna) => array_values(array_diff_key($porColuna, array_flip($colunas)));
+        $texto = fn($rotulo, $campo) => [$rotulo, fn($o) => (string) ($o->$campo ?? ''), true];
+        return $exportacao->linhasDasColunas('necessidade_montagem', $colunas, $registros, $colunasTexto, [
+            'pedido_montagem' => fn($c) => array_merge([
+                ['Pedido', fn($o) => (int) $o->pedido, false],
+                ['Item', fn($o) => (int) $o->sequencia, false],
+                $texto('Situação', 'situacao_texto'),
+            ], $sem(['id_interna' => $texto('ID interna', 'id_interna'), 'cliente' => $texto('Cliente', 'cliente_nome')])),
+            'previsao_montagem' => fn($c) => array_merge([['Previsão', fn($o) => self::data($o->previsao ?? null), true]],
+                $sem(['data_pedido' => ['Data do pedido', fn($o) => self::data($o->data_pedido ?? null), true]])),
+            'produto_montagem' => fn($c) => array_merge(
+                $sem(['codigo' => ['Código', fn($o) => (int) $o->produto, false]]),
+                [$texto('Produto', 'descricao')],
+                $sem(['referencia' => $texto('Referência', 'referencia'), 'complemento' => $texto('Complemento', 'complemento'), 'setor' => $texto('Setor', 'setor_nome')]),
+                [['Composição', fn($o) => ($o->tem_composicao ?? 'S') === 'N' ? 'Sem composição' : (($o->composicao_personalizada ?? 'N') === 'S' ? 'Do pedido' : 'Da engenharia'), true]]
+            ),
+            'necessidade_montagem' => fn($c) => array_merge(
+                $sem(['disponivel' => ['Disponível', fn($o) => isset($o->disponivel) ? (float) $o->disponivel : '', false]]),
+                [['Necessidade', fn($o) => (float) $o->necessidade, false]]
+            ),
+            'montar_editavel' => fn($c) => [
+                ['Montar', fn($o) => (float) $o->montar, false],
+                ['Sugerido', fn($o) => (float) $o->montar_sugerido, false],
+            ],
+        ]);
+    }
+
+    /**
      * Relatório em PDF nos dois modelos do desktop: por pedido (cabeçalho do pedido com cliente, transportadora e previsão
      * e os itens) ou por produto (os pedidos de cada produto e o total).
      */
@@ -148,7 +200,7 @@ class Assembly_needs extends BaseController
             $p = $itens[0];
             if ($modelo === 'pedido') {
                 $titulo = 'Pedido ' . $e($p->pedido) . ($p->id_interna ? ' · ' . $e($p->id_interna) : '') . ' · ' . $e($p->cliente_nome ?: 'Cliente ' . $p->cliente)
-                    . '<small> · ' . $e($p->situacao_texto) . ' · previsão ' . $e(self::data($p->previsao) ?: 'sem previsão')
+                    . '<small>' . (!empty($p->cidade_uf) ? ' · ' . $e($p->cidade_uf) : '') . ' · ' . $e($p->situacao_texto) . ' · ' . $e($p->previsao ? 'previsão ' . self::data($p->previsao) : 'sem previsão')
                     . ($p->transportadora_nome ? ' · transportadora ' . $e($p->transportadora_nome) : '') . ($p->setor_nome ? ' · ' . $e($p->setor_nome) : '') . '</small>';
                 $cab = '<tr><th style="width:38%">Produto</th><th>Un.</th><th class="num">Não faturado</th><th class="num">Disponível</th><th class="num">Necessidade</th><th class="num">Montar</th></tr>';
                 $linhas = '';
@@ -200,6 +252,8 @@ class Assembly_needs extends BaseController
             'acabados'              => $g('acabados') === 'N' ? 'N' : 'S',
             'considerar'            => $g('considerar') === 'N' ? 'N' : 'S',
             'texto'                 => mb_substr($g('texto'), 0, 100),
+            'avancado'              => mb_substr($g('avancado'), 0, 20000),
+            'colunas'               => preg_match('/^[a-z0-9_,]+$/', $g('colunas')) ? $g('colunas') : '',
             'linhas'                => preg_match('/^[\d:,]+$/', $g('linhas')) ? $g('linhas') : '',
             'ordem'                 => in_array($g('ordem'), self::ORDENS, true) ? $g('ordem') : 'previsao',
             'direcao'               => $g('direcao') === 'desc' ? 'desc' : 'asc',
@@ -238,6 +292,10 @@ class Assembly_needs extends BaseController
         $partes[] = $f['acabados'] === 'S' ? 'Só produtos acabados' : 'Todos os tipos de produto';
         $partes[] = $f['considerar'] === 'S' ? 'Considerando estoque e montagens' : 'Sem considerar o estoque';
         if ($f['texto'] !== '') $partes[] = 'Busca: "' . $f['texto'] . '"';
+        if ($f['avancado'] !== '') {
+            $texto = trim((string) $this->request->getGet('avancado_texto'));
+            $partes[] = 'Filtro avançado: ' . mb_strimwidth($texto !== '' ? $texto : 'sim', 0, 400, '…');
+        }
         if ($f['linhas'] !== '') $partes[] = 'Itens marcados: ' . count(explode(',', $f['linhas']));
         return implode(' · ', array_filter($partes));
     }
