@@ -225,6 +225,10 @@ $campoBusca = function (string $nome, string $rotulo, $codigo = '', $texto = '',
                     <div class="card itens-card parametro_campo disabled-section" id="campo_bloco_produtos">
                         <div class="card-header">
                             <h2 class="card-title">Produtos <span class="badge badge-light border ml-1" id="itens_count">0</span></h2>
+                            <button type="button" class="btn btn-sm btn-outline-primary" id="btn-importar-xml" title="Preencher a nota com o XML da NF-e do fornecedor"
+                                <?= bloqueio_permissao('009.02', 'data-aviso-produto-novo') ?> <?= bloqueio_permissao('009.03', 'data-aviso-produto-alterar') ?> <?= bloqueio_permissao('002.02', 'data-aviso-fornecedor-novo') ?>>
+                                <i class="fas fa-file-code mr-1"></i> Importar XML
+                            </button>
                             <button type="button" class="btn btn-sm btn-outline-primary d-none" id="btn-pedido-compra" title="Trazer os itens de um ou mais pedidos de compra do fornecedor">
                                 <i class="fas fa-file-import mr-1"></i> Pedido de compra
                             </button>

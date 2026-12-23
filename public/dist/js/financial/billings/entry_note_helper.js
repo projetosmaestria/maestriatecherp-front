@@ -10,10 +10,13 @@ import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { Transmitir } from "./transmitir.js";
 import { distribuirLotes, lotesConferem, resumoLotes } from "../../helpers/buscas/lote_serie.js";
 import { SetParcelas } from "../../pages/sales_modules/helper_form_sale.js";
-import { iniciarOutrasDespesas, valorOutrasDespesas, dadosOutrasDespesas } from "./utils/composicao_nota.js";
+import { iniciarOutrasDespesas, valorOutrasDespesas, dadosOutrasDespesas, definirOutrasDespesas } from "./utils/composicao_nota.js";
 import { montarEntrada, calcular as calcularImpostos, desenharResumo, resumoDigitado, abrirTributosItem } from "./utils/tributos_nota.js";
 import { avisoPermissao } from "../../helpers/permissao.js";
-import { iniciarPedidoCompra, conferirContexto, linhaPedido, exigePedido, temPedido, perguntarSituacao } from "./utils/pedido_compra_nota.js";
+import { iniciarPedidoCompra, conferirContexto, linhaPedido, exigePedido, temPedido, perguntarSituacao, ligarPedidoDoXml } from "./utils/pedido_compra_nota.js";
+import {
+  iniciarImportarXml, conferirContextoXml, impedirRemocao, tributosDoXml, linhaXml, freteSeguroXml, previaSemCalculo, itemParaSalvar, notaParaSalvar, manterParcelas, temXml,
+} from "./utils/importar_xml_nota.js";
 
 /*
  * Total da nota = o do cálculo de impostos da API (produtos − descontos + outras despesas + IPI, ST, FCP...), o mesmo
@@ -23,7 +26,8 @@ import { iniciarPedidoCompra, conferirContexto, linhaPedido, exigePedido, temPed
 let totalItensNota = 0;
 let totalComImpostos = null;
 function atualizarTotalNota() {
-  const total = totalComImpostos !== null ? totalComImpostos : totalItensNota + valorOutrasDespesas();
+  const { frete = 0, seguro = 0 } = freteSeguroXml();
+  const total = totalComImpostos !== null ? totalComImpostos : totalItensNota + valorOutrasDespesas() + frete + seguro;
   $("#total_geral").val(getDecimal(total));
   $("#total_geral_barra").text(DecimalInterno(total, 2));
 }
@@ -34,8 +38,13 @@ const descontoDoItem = (p) => (p.descontoTipo === "porcentagem" ? p.preco * p.qu
 function itensParaApi() {
   return window.produtosSelecionados.map((p) => ({
     produto_id: p.id, quantidade: p.quantidade, valor_unitario: p.preco, valor_desconto: descontoDoItem(p),
-    tributos: p.tributos || undefined,
+    tributos: p.tributos || tributosDoXml(p, descontoDoItem(p)),
   }));
+}
+
+/** Total mudou: refaz as parcelas já sugeridas (as do XML ficam enquanto somarem o total da nota). */
+function refazerParcelas() {
+  if ($("#forma_pagamento_id").val() && $(".parcelas_valor").length && !manterParcelas()) SetParcelas();
 }
 
 /* Cálculo dos impostos (POST /fiscal/impostos) a cada alteração, com espera; só vale a resposta do último pedido. */
@@ -46,7 +55,8 @@ function recalcularImpostos() {
   esperaImpostos = setTimeout(async () => {
     const entrada = montarEntrada({
       filial: $("#filial_id").val(), fornecedor: $("#fornecedor_id").val(), transacao: $("#transacao").val(),
-      presenca: $("#indicador_presenca").val(), frete: $("#frete").val(), outras: valorOutrasDespesas(), itens: itensParaApi(),
+      presenca: $("#indicador_presenca").val(), frete: $("#frete").val(), outras: valorOutrasDespesas(),
+      valor_frete: freteSeguroXml().frete, valor_seguro: freteSeguroXml().seguro, itens: itensParaApi(),
       emissao: $("#data_emissao").val(),
     });
     const numero = ++pedidoImpostos;
@@ -56,19 +66,27 @@ function recalcularImpostos() {
       atualizarTotalNota();
       return;
     }
+    const previa = previaSemCalculo(itensParaApi(), valorOutrasDespesas());
+    if (previa) {
+      totalComImpostos = previa.total.total;
+      desenharResumo("#resumo_impostos", { ...previa, doXml: true });
+      atualizarTotalNota();
+      refazerParcelas();
+      return;
+    }
     desenharResumo("#resumo_impostos", { carregando: true });
     const r = await calcularImpostos(entrada);
     if (numero !== pedidoImpostos) return;
     if (r.ok && r.dados && r.dados.total) {
       totalComImpostos = Number(r.dados.total.total) || 0;
-      desenharResumo("#resumo_impostos", r.dados);
+      desenharResumo("#resumo_impostos", { ...r.dados, doXml: temXml() });
     } else {
       totalComImpostos = null;
       const erros = (r.dados && Array.isArray(r.dados.erros) && r.dados.erros.length) ? r.dados.erros : [r.mensagem || "Não foi possível calcular os impostos agora."];
       desenharResumo("#resumo_impostos", { erro: erros.map((e) => $("<div>").text(e).html()).join("<br>") });
     }
     atualizarTotalNota();
-    if ($("#forma_pagamento_id").val() && $(".parcelas_valor").length) SetParcelas();
+    refazerParcelas();
   }, 500);
 }
 
@@ -131,7 +149,7 @@ function rotuloUnidade(u, unidades) {
 function unidadeEscolhida() {
   const opcao = $("#produto-unidade option:selected");
   if (!opcao.length || !opcao.val()) return null;
-  return { id: Number(opcao.val()), sigla: String(opcao.data("sigla") || ""), fator_qtde: Number(opcao.data("fator")) || 1, fracionavel: String(opcao.data("fracionavel") || "S") };
+  return { id: opcao.val() === "nova" ? "nova" : Number(opcao.val()), sigla: String(opcao.data("sigla") || ""), fator_qtde: Number(opcao.data("fator")) || 1, fracionavel: String(opcao.data("fracionavel") || "S") };
 }
 
 /** Preenche o seletor de unidade do modal (padrão de entrada marcada, ou a gravada no item ao editar). */
@@ -200,8 +218,34 @@ export function atualizarEstadoFornecedor(estado) {
   }
 }
 
-/** Fornecedor, empresa ou transação mudou: confere se os itens continuam ligados ao pedido de compra. */
-const conferirPedidoCompra = () => conferirContexto(() => window.atualizarTabelaProdutosHelper());
+/** Fornecedor, empresa ou transação mudou: confere se o XML e o pedido de compra continuam valendo para os itens. */
+const conferirPedidoCompra = () => {
+  conferirContextoXml();
+  conferirContexto(() => window.atualizarTabelaProdutosHelper());
+};
+
+/** Fornecedor do XML: nome, chave Pix e estado, como na escolha pela busca. */
+async function definirFornecedor(codigo) {
+  const f = await api_get("/fornecedor/" + codigo, {});
+  $("#fornecedor_id").val(codigo);
+  $("#fornecedor").text(`${codigo} / ${f ? f.nome_fantasia || f.razao_social : ""}`);
+  $("#fornecedor_p").text("");
+  if (f) {
+    $("#chave_pix").val(f.chave_pix);
+    atualizarEstadoFornecedor(f.estado);
+  }
+}
+
+/** Nota do fornecedor: a primeira série de terceiros (modelo 55, se houver), quando a escolhida não é uma delas. */
+function escolherSerieDeTerceiros() {
+  const daTela = $("#serie option").map((_, o) => o.value).get().map((c) => numeracaoSeries.get(c)).filter(Boolean);
+  const deTerceiros = (s) => String(s.origem || "").trim().toUpperCase() === "T";
+  const atual = numeracaoSeries.get(String($("#serie").val() || ""));
+  if (atual && deTerceiros(atual)) return;
+  const serie = daTela.find((s) => deTerceiros(s) && String(s.modelo) === "55") || daTela.find(deTerceiros);
+  if (serie) $("#serie").val(String(serie.codigo)).trigger("change");
+  else toastr.warning("A transação não tem série de terceiros: confira a série da nota.");
+}
 
 // Função para buscar o estado da empresa
 async function buscarEstadoEmpresa(filialId) {
@@ -285,6 +329,10 @@ $(document).ready(function () {
     window.produtosSelecionados = [];
     configurarEventos();
     iniciarPedidoCompra({ cfop: cfopPadrao, aoMudar: atualizarTabelaProdutos, SetParcelas });
+    iniciarImportarXml({
+      definirFornecedor, escolherSerie: escolherSerieDeTerceiros, definirOutras: definirOutrasDespesas, aoMudar: atualizarTabelaProdutos, SetParcelas,
+      ligarPedido: (cabecalho, contexto) => ligarPedidoDoXml(cabecalho, contexto, SetParcelas),
+    });
     // Outras despesas (digitadas ou pela composição): refaz o total e, com a forma de pagamento escolhida, as parcelas
     let espera = null;
     iniciarOutrasDespesas({
@@ -293,7 +341,7 @@ $(document).ready(function () {
         recalcularImpostos();
         clearTimeout(espera);
         espera = setTimeout(() => {
-          if ($("#forma_pagamento_id").val() && $(".parcelas_valor").length) SetParcelas();
+          refazerParcelas();
         }, 600);
       },
     });
@@ -625,6 +673,10 @@ $(document).ready(function () {
         produto.lotes = anterior.lotes || [];
         // Preço com mais de duas casas (o do pedido, por exemplo) só muda se o campo foi alterado
         if (produto.unidade_id === anterior.unidade_id && produto.preco === Number(Number(anterior.preco).toFixed(2))) produto.preco = anterior.preco;
+        if (anterior.xml) {
+          produto.xml = anterior.xml;
+          produto.cfop = anterior.cfop;
+        }
         if (anterior.pedido) {
           produto.pedido = anterior.pedido;
           // Desconto do pedido acompanha a quantidade, se não foi alterado
@@ -682,6 +734,11 @@ $(document).ready(function () {
       let cfopCell;
       if (cfopsTransacao.length > 1) {
         let selectHtml = `<select class="form-control form-control-sm cfop-select" data-index="${index}">`;
+        // CFOP do XML fora da lista da transação (ou deixado para a regra fiscal): aparece como está no item
+        const cfopDoItem = String(produto.cfop || "").replace(/^[123]\./, "");
+        if (produto.xml && !cfopsTransacao.some((c) => String(c.cfop) === cfopDoItem)) {
+          selectHtml += `<option value="${escaparHtml(produto.cfop || "")}" selected>${escaparHtml(produto.cfop || "Pela regra")}</option>`;
+        }
         cfopsTransacao.forEach((cfopObj) => {
           const cfopNumero = cfopObj.cfop; // Valor do CFOP (ex: "101")
           
@@ -699,13 +756,13 @@ $(document).ready(function () {
       } else if (cfopsTransacao.length === 1) {
         const cfopObj = cfopsTransacao[0];
         // Mostra o CFOP com o prefixo aplicado
-        cfopCell = produto.cfop || getCfopComPrefixo(cfopObj.cfop);
+        cfopCell = produto.cfop || (produto.xml ? "Pela regra" : getCfopComPrefixo(cfopObj.cfop));
       } else {
-        cfopCell = "-";
+        cfopCell = (produto.xml && escaparHtml(produto.cfop)) || "-";
       }
 
       tr.append(`<td class="grid-numero">${produto.codigo}</td>`);
-      const tdDescricao = $("<td>").text(produto.descricao).append(linhaPedido(produto));
+      const tdDescricao = $("<td>").text(produto.descricao).append(linhaXml(produto)).append(linhaPedido(produto));
       if (produto.contr_lote_serie) {
         const ok = lotesConferem(produto.lotes, produto.quantidade);
         $("<div>").addClass("mt-1").append(
@@ -807,6 +864,7 @@ $(document).ready(function () {
   }
 
   function removerProduto(index) {
+    if (impedirRemocao(window.produtosSelecionados[index])) return;
     window.produtosSelecionados.splice(index, 1);
     atualizarTabelaProdutos();
   }
@@ -1276,7 +1334,7 @@ function SalvarFornecedor() {
   }
 
   var body = {
-    fis_jur: $("#modal-novo_fornecedor").find('input[name="tipo"]').val(),
+    fis_jur: $("#modal-novo_fornecedor").find('input[name="tipo"]:checked').val(),
     razao_social: $("#modal-novo_fornecedor")
       .find('input[name="razao_social"]')
       .val(),
@@ -1395,6 +1453,10 @@ async function SalvarEntryNote() {
   }
 
   const numeracao = numeracaoSeries.get(String($("#serie").val() || ""));
+  if (temXml() && numeracao && String(numeracao.origem || "").trim().toUpperCase() !== "T") {
+    toastr.error("A nota veio do XML do fornecedor: escolha uma série de terceiros");
+    return;
+  }
   if (numeracao && numeracao.numero_obrigatorio && !(Number($("#numero_nf").val()) > 0)) {
     toastr.error("Informe o número da nota (a série é de numeração digitada)");
     $("#numero_nf").trigger("focus");
@@ -1516,6 +1578,8 @@ async function SalvarEntryNote() {
   // Outras despesas somam no total da nota (a API reparte entre os itens e grava a composição)
   const outrasDespesas = dadosOutrasDespesas();
   totalNF += outrasDespesas.valor_outras_despesas;
+  const { frete: freteXml = 0, seguro: seguroXml = 0 } = freteSeguroXml();
+  totalNF += freteXml + seguroXml;
 
   let parcelas_seq = $(".parcelas_seq");
   let parcelas_valor = $(".parcelas_valor");
@@ -1575,6 +1639,7 @@ async function SalvarEntryNote() {
     contas_pagar: parcelas,
     val_prod_manip: totalProdutos - totalDescontos,
     ...outrasDespesas,
+    ...notaParaSalvar(),
   };
   // Número da nota: só quando a série deixa digitar (NUM_AUTO 2 ou 3); no automático a API numera
   if (numeracao && numeracao.numero_editavel && Number($("#numero_nf").val()) > 0) notaData.numero_nf = Number($("#numero_nf").val());
@@ -1587,7 +1652,9 @@ async function SalvarEntryNote() {
         ? produto.preco * produto.quantidade * (produto.descontoValor / 100)
         : produto.descontoValor;
     return {
-      produto_id: produto.id,
+      produto_id: String(produto.id).startsWith("novo:") ? undefined : produto.id,
+      // Item do XML do fornecedor: a API tira dele os impostos e cadastra o produto ou a unidade nova
+      ...itemParaSalvar(produto),
       quantidade: produto.quantidade,
       valor_unitario: produto.preco,
       valor_desconto: desconto || 0,
@@ -1598,7 +1665,7 @@ async function SalvarEntryNote() {
       // Impostos digitados (033.19 ou transação de impostos digitados); sem eles, a API calcula pela regra
       tributos: produto.tributos || undefined,
       // Unidade escolhida (a API confere se é do produto, o fracionável e as casas decimais)
-      unidade_id: produto.unidade_id || undefined,
+      unidade_id: produto.unidade_id === "nova" ? undefined : produto.unidade_id || undefined,
       unidade: produto.unidade || undefined,
       // Lotes/séries (produto com controle): a rotina de estoque da API valida, cria o lote novo e grava
       lotes: produto.contr_lote_serie ? (produto.lotes || []).map((l) => ({
@@ -1633,8 +1700,10 @@ async function SalvarEntryNote() {
       }
       const response = resultado.dados;
       const semFinanceiro = response.financeiro_gerado === false ? " A transação não gera financeiro: nenhuma parcela foi lançada." : "";
+      const criados = (response.produtos_criados || []).length;
+      const cadastrados = criados ? ` ${criados} ${criados === 1 ? "produto cadastrado" : "produtos cadastrados"}.` : "";
       toastr.success(
-        `Nota de entrada #${response.numero_nf} salva com sucesso!${semFinanceiro}`,
+        `Nota de entrada #${response.numero_nf} salva com sucesso!${cadastrados}${semFinanceiro}`,
         "Sucesso",
       );
       $("#nota_id").val(response.codigo);

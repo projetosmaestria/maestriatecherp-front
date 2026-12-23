@@ -387,6 +387,10 @@
                         <button type="button" class="btn btn-primary mt-3" id="btn-adicionar-produto">
                             <i class="fas fa-plus"></i> Adicionar Produto
                         </button>
+                        <button type="button" class="btn btn-outline-primary mt-3" id="btn-importar-xml" title="Preencher a nota com o XML da NF-e do fornecedor"
+                                <?= bloqueio_permissao('009.02', 'data-aviso-produto-novo') ?> <?= bloqueio_permissao('009.03', 'data-aviso-produto-alterar') ?> <?= bloqueio_permissao('002.02', 'data-aviso-fornecedor-novo') ?>>
+                                <i class="fas fa-file-code"></i> Importar XML
+                            </button>
                         <button type="button" class="btn btn-outline-primary mt-3 d-none" id="btn-pedido-compra">
                             <i class="fas fa-file-import"></i> Pedido de compra
                         </button>

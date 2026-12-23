@@ -12,13 +12,13 @@ const moeda = (v) => (Number(v) || 0).toLocaleString("pt-BR", { minimumFractionD
 const escapar = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 /** Corpo do POST /fiscal/impostos a partir dos dados da tela. Devolve null quando ainda falta algo para calcular. */
-function montarEntrada({ filial, fornecedor, transacao, presenca, frete, outras, itens, emissao }) {
+function montarEntrada({ filial, fornecedor, transacao, presenca, frete, outras, valor_frete, valor_seguro, itens, emissao }) {
   if (!filial || !fornecedor || !transacao || !itens || !itens.length) return null;
   const entrada = {
     empresa_id: Number(filial),
     fornecedor_id: Number(fornecedor),
     transacao: Number(transacao),
-    cabecalho: { outras: Number(outras) || 0 },
+    cabecalho: { outras: Number(outras) || 0, ...(Number(valor_frete) ? { frete: Number(valor_frete) } : {}), ...(Number(valor_seguro) ? { seguro: Number(valor_seguro) } : {}) },
     produtos: itens.map((it, i) => ({
       sequencia: i + 1,
       produto: Number(it.produto_id),
@@ -62,7 +62,7 @@ function desenharResumo(alvo, resultado) {
     (linhas.length
       ? `<dl class="mb-1">${linhas.map(([r, v]) => `<dt>${r}</dt><dd>R$ ${moeda(v)}</dd>`).join("")}</dl>`
       : '<div class="ajuda mb-1">Sem impostos destacados nesta nota.</div>')
-    + '<div class="ajuda">PIS e COFINS não somam no total. Calculado pelas regras fiscais; ao salvar, a API calcula de novo.</div>'
+    + '<div class="ajuda">PIS e COFINS não somam no total. ' + (resultado.doXml ? "Impostos do XML do fornecedor; ao salvar, são conferidos de novo." : "Calculado pelas regras fiscais; ao salvar, a API calcula de novo.") + '</div>'
     + (avisos ? `<ul class="ajuda pl-3 mb-0 mt-1">${avisos}</ul>` : ""),
   );
 }

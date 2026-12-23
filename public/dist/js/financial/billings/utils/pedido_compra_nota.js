@@ -127,6 +127,12 @@ async function trazer(pedidos, { cfop, aoMudar, SetParcelas }) {
     return true;
 }
 
+/** Itens que já vieram ligados aos pedidos pela importação do XML (os vencimentos são os do XML ou da forma). */
+export function ligarPedidoDoXml(cabecalho, { filial, fornecedor }, SetParcelas) {
+    contexto = { filial, fornecedor };
+    if (cabecalho) preencherCabecalho({ ...cabecalho, frete: "", vencimentos: [] }, SetParcelas);
+}
+
 const contextoAtual = () => ({ filial: $("#filial_id").val(), fornecedor: $("#fornecedor_id").val(), transacao: $("#transacao").val() });
 
 /** Liga o botão "Pedido de compra". opcoes: cfop() do item novo, aoMudar() redesenha os itens, SetParcelas. */
