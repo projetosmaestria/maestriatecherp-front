@@ -8,6 +8,7 @@ import { abrirExportacao } from "../../helpers/exportacao.js";
 import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
 import { carregarResumo, desenharResumo } from "./utils/detalhe.js";
 import { ligarAcoesReceber, lembrado } from "./utils/acoes.js";
+import { recursosProntos } from "../baixa/recursos.js";
 import { ligarCobrancaLote, atualizarBotaoCobranca } from "./utils/cobranca.js";
 import { abrirBaixa } from "../baixa/baixa_titulos.js";
 import { ligarAlteracao } from "../../helpers/alteracao_dinamica.js";
@@ -153,7 +154,7 @@ $(async function () {
     });
     let avancadoSalvo = null;
     try { avancadoSalvo = JSON.parse(ler(CHAVE_AVANCADO) || "null"); } catch (e) { avancadoSalvo = null; }
-    [, , colunasGrid] = await Promise.all([carregarEmpresas(salvos.filial), filtroAvancado.restaurar(avancadoSalvo), carregarColunasGrid("contas_receber")]);
+    [, , colunasGrid] = await Promise.all([carregarEmpresas(salvos.filial), filtroAvancado.restaurar(avancadoSalvo), carregarColunasGrid("contas_receber"), recursosProntos()]);
 
     // Grade com as colunas escolhidas pelo usuário; recriada quando ele muda as colunas
     const montarGrade = () => {

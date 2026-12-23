@@ -7,6 +7,7 @@ import { abrirExportacao } from "../../helpers/exportacao.js";
 import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
 import { carregarResumo, desenharResumo } from "../receipts/utils/detalhe.js";
 import { ligarAcoesReceber } from "../receipts/utils/acoes.js";
+import { recursosProntos } from "../baixa/recursos.js";
 import { registrarNoBanco } from "../cobranca_bancaria/boleto_banco.js";
 
 /*
@@ -121,7 +122,7 @@ $(async function () {
     });
     let avancadoSalvo = null;
     try { avancadoSalvo = JSON.parse(ler(CHAVE_AVANCADO) || "null"); } catch (e) { avancadoSalvo = null; }
-    [, , colunasGrid] = await Promise.all([carregarEmpresas(salvos.filial), filtroAvancado.restaurar(avancadoSalvo), carregarColunasGrid("cobranca")]);
+    [, , colunasGrid] = await Promise.all([carregarEmpresas(salvos.filial), filtroAvancado.restaurar(avancadoSalvo), carregarColunasGrid("cobranca"), recursosProntos()]);
     await carregarTipos(salvos.tipo_recebimento);
 
     const montarGrade = () => {

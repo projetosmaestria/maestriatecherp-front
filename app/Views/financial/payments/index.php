@@ -43,6 +43,9 @@
                     </button>
                     <div class="dropdown-menu dropdown-menu-right" id="menuSituacoes"></div>
                 </div>
+                <button type="button" class="btn btn-outline-secondary" <?= has_permission('115.21') ? 'id="btnRecalcularRateios"' : bloqueio_permissao('115.21') ?> title="Títulos em que a soma do rateio não bate com o valor">
+                    <i class="fas fa-calculator mr-1"></i> Recalcular rateios
+                </button>
                 <button type="button" class="btn btn-outline-danger" <?= $pode_excluir ? 'id="btnAbrirRemover" disabled' : bloqueio_permissao('115.04') ?>>
                     <i class="fas fa-trash-alt mr-1"></i> Remover selecionados
                 </button>
@@ -70,7 +73,7 @@
      <?= bloqueio_permissao('115.16', 'data-aviso-aprovar') ?>
      <?= bloqueio_permissao('1022.02', 'data-aviso-reenviar') ?>
      <?php // Mais ações (linha e prévia): sem a permissão o item aparece e o clique mostra o aviso
-     foreach (['baixa' => '120.08', 'agrupamento' => '115.06', 'faturamento' => '102.19', 'duplicar' => '115.02', 'recibo' => '115.12', 'baixar' => '115.07', 'estornar-baixa' => '115.08', 'agrupar' => '136.01', 'cancelar-agrupamento' => '115.10', 'comissoes' => '072.01', 'aceite' => '115.09', 'perdido' => '102.11', 'anexos' => '115.17', 'atualizacao-monetaria' => '143.08'] as $acao => $codigo) echo bloqueio_permissao($codigo, 'data-aviso-' . $acao) . ' '; ?>
+     foreach (['baixa' => '120.08', 'agrupamento' => '115.06', 'faturamento' => '102.19', 'duplicar' => '115.02', 'recibo' => '115.12', 'baixar' => '115.07', 'estornar-baixa' => '115.08', 'agrupar' => '136.01', 'cancelar-agrupamento' => '115.10', 'comissoes' => '072.01', 'aceite' => '115.09', 'perdido' => '102.11', 'anexos' => '115.17', 'recalcular-rateio' => '115.21', 'contabilidade' => '115.07', 'atualizacao-monetaria' => '143.08'] as $acao => $codigo) echo bloqueio_permissao($codigo, 'data-aviso-' . $acao) . ' '; ?>
      data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>"
      data-abrir-alteracao="<?= !empty($abrir_alteracao) ? 1 : 0 ?>">
     <div class="container-fluid">

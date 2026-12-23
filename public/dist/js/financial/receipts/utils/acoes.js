@@ -11,6 +11,9 @@ import { cancelarDesconto, estornarCancelamento } from "../../bill_discounts/aco
 import { integracaoAtiva as projurisAtiva } from "../../../helpers/projuris_campo.js";
 import { itensBoletoBanco, executarAcaoBanco } from "../../cobranca_bancaria/boleto_banco.js";
 import { itensCobranca, ehCobranca, executarAcaoCobranca } from "./cobranca.js";
+import { abrirFaturarRecebimento, abrirContratoOrigem } from "./faturar.js";
+import { gerarContabilidade } from "../../baixa/lote_contabil.js";
+import { recursos } from "../../baixa/recursos.js";
 
 /*
  * Menu "Mais ações" do título a receber (linha da grid, card e prévia), com as ações do menu da consulta de
@@ -21,6 +24,8 @@ import { itensCobranca, ehCobranca, executarAcaoCobranca } from "./cobranca.js";
  * Grupo "Cobrança" (boleto, envio, duplicata, comprovante e recibo personalizado): ./cobranca.js.
  * Grupo "Situação de cobrança" (cartório, protesto, caução e perdido): ../../titulos_situacoes.js.
  * Grupo "Juros e atualização" (juros, índice financeiro e atualização monetária): ../../titulos_correcao.js.
+ * "Gerar faturamento" e "Contrato de origem": ./faturar.js. "Gerar contabilidade": ../../baixa/lote_contabil.js. Os que
+ * dependem da empresa seguem ../../baixa/recursos.js.
  * Grupo "Boleto no banco" (cobrança registrada pelo SAX Web, ../../cobranca_bancaria/boleto_banco.js): só aparece
  * quando a empresa usa a cobrança registrada (a listagem e a prévia devolvem cobranca_registrada) ou o título já tem
  * boleto do SAX Web, como os itens de integração.
@@ -39,10 +44,13 @@ const GRUPOS = [
         ["agrupamento", "fa-object-group", "Agrupamento (origem e destino)"],
         ["cobranca", "fa-comment-dollar", "Histórico de cobrança"],
         ["faturamento", "fa-file-invoice", "Faturamento de origem"],
+        ["contrato-origem", "fa-file-contract", "Contrato de origem"],
         ["historico-cliente", "fa-user-clock", "Histórico do cliente"],
     ]],
     ["Ações", [
         ["ratear", "fa-chart-pie", "Ratear"],
+        ["gerar-faturamento", "fa-file-invoice-dollar", "Gerar faturamento"],
+        ["contabilidade", "fa-book", "Gerar contabilidade"],
         ["anexos", "fa-paperclip", "Anexos"],
         ["duplicar", "fa-clone", "Duplicar título"],
         ["agrupar", "fa-object-group", "Agrupar/desmembrar a partir deste título"],
@@ -59,7 +67,16 @@ const GRUPOS = [
 // alguma empresa liberada ao usuário ter o ProJuris ligado (GET /projuris/ativa, consultada uma vez ao abrir a tela).
 let projurisLigado = false;
 projurisAtiva().then((ativa) => { projurisLigado = ativa; });
-const gruposVisiveis = () => (projurisLigado ? GRUPOS : GRUPOS.map(([nome, itens]) => [nome, itens.filter(([acao]) => acao !== "projuris")]));
+// "Gerar contabilidade" (módulo Contábil) e "Gerar faturamento" (empresa que fatura ao receber a parcela) seguem os
+// recursos da empresa; em título não recebido o item explica.
+const CONDICAO = { projuris: () => projurisLigado, contabilidade: () => recursos.contabil, "gerar-faturamento": () => recursos.faturar_parcela };
+const SO_RECEBIDO = { contabilidade: "Só títulos recebidos são contabilizados.", "gerar-faturamento": "Só títulos já recebidos são faturados pelo recebimento." };
+function gruposVisiveis(t) {
+    return GRUPOS.map(([nome, itens]) => [nome, itens.filter(([acao]) => !CONDICAO[acao] || CONDICAO[acao]()).map(([acao, icone, texto]) => {
+        const rotulo = acao === "contrato-origem" && recursos.escola ? "Contrato pedagógico" : texto;
+        return [acao, icone, rotulo, SO_RECEBIDO[acao] && !recebido(t) ? { indisponivel: SO_RECEBIDO[acao] } : {}];
+    })]);
+}
 
 let cobrancaRegistrada = false;
 /** A empresa usa a cobrança registrada pelo SAX Web (GET /cobranca, GET /contas_receber e o resumo devolvem cobranca_registrada). */
@@ -72,7 +89,7 @@ export function definirUsaIndice(usa) {
     if (usa !== undefined) usaIndice = !!usa;
 }
 function gruposDoTitulo(t) {
-    const [consultar, acoes, ...outros] = gruposVisiveis();
+    const [consultar, acoes, ...outros] = gruposVisiveis(t);
     const grupos = [["Cobrança", itensCobranca(t)], consultar, acoes, ["Juros e atualização", itensCorrecao("R", t, { usaIndice })], ["Situação de cobrança", itensSituacao("R", t)], ...outros];
     return cobrancaRegistrada || t.boleto_banco ? [["Boleto no banco", itensBoletoBanco(t)], ...grupos] : grupos;
 }
@@ -157,7 +174,7 @@ async function agrupamento(t) {
     if (!d.origem.length && !d.destino.length) return $m.find(".modal-body").html('<p class="text-muted mb-0">Este título não faz parte de um agrupamento ou desmembramento.</p>');
     const cab = [["Título"], ["Vencimento"], ["Valor", 1], ["Situação"]];
     $m.find(".modal-body").html(`
-        ${d.origem.length ? `<h6 class="font-weight-bold">Títulos de origem</h6><p class="ajuda mt-0">Este título foi gerado ao agrupar ou desmembrar os títulos abaixo. A baixa dele é feita no SAX desktop, que baixa junto os de origem.</p>${tabela(cab, d.origem.map(linhaTitulo), "")}` : ""}
+        ${d.origem.length ? `<h6 class="font-weight-bold">Títulos de origem</h6><p class="ajuda mt-0">Este título foi gerado ao agrupar ou desmembrar os títulos abaixo. A baixa dele baixa junto os de origem.</p>${tabela(cab, d.origem.map(linhaTitulo), "")}` : ""}
         ${d.destino.length ? `<h6 class="font-weight-bold mt-3">Títulos de destino</h6><p class="ajuda mt-0">Este título foi agrupado ou desmembrado nos títulos abaixo; ele não é recebido diretamente.</p>${tabela(cab, d.destino.map(linhaTitulo), "")}` : ""}`);
 }
 
@@ -323,6 +340,9 @@ export function ligarAcoesReceber({ aoAlterar } = {}) {
                 baixa(t); break;
             case "agrupamento": agrupamento(t); break;
             case "ratear": abrirRateio({ tipo: "R", codigo: t.codigo, subtitulo: titulo(t), aoGravar: aoAlterar }); break;
+            case "contabilidade": gerarContabilidade({ tipo: "R", codigo: t.codigo, aoConcluir: aoAlterar }); break;
+            case "gerar-faturamento": abrirFaturarRecebimento(t.codigo, { aoConcluir: aoAlterar }); break;
+            case "contrato-origem": abrirContratoOrigem(t.codigo); break;
             case "anexos": abrirAnexosRegistro({ url: `/contas_receber/${encodeURIComponent(t.codigo)}/anexos`, subtitulo: titulo(t) }); break;
             case "cobranca": cobranca(t, aoAlterar); break;
             case "faturamento":

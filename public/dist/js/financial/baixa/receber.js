@@ -1,5 +1,8 @@
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { buscarVenda, textoVenda } from "../../helpers/buscas/venda.js";
+import { avisoPermissao } from "../../helpers/permissao.js";
+import { perguntarLoteContabil } from "./lote_contabil.js";
+import { oferecerFaturamento } from "../receipts/utils/faturar.js";
 
 /*
  * Baixa de títulos a receber com todas as espécies, como o SAX desktop (BAIXAR_RECEBER.pas): dinheiro, Pix (só com o
@@ -583,12 +586,16 @@ export async function abrirBaixaReceber({ codigos, aoConcluir }) {
         if (originais) detalhes.push(`${originais} título(s) original(is) do agrupamento baixado(s)`);
         if (d.recebiveis && d.recebiveis.length) detalhes.push(`${d.recebiveis.length} recebível(is) de cartão`);
         const nd = d.nota_debito;
-        Swal.fire({
+        if (aoConcluir) aoConcluir(d);
+        const x = await Swal.fire({
             icon: "success", title: d.parcial ? "Baixa parcial feita" : "Baixa feita",
             html: `${esc(d.message)}${detalhes.length ? `<br><small class="text-muted">${detalhes.join(" · ")}</small>` : ""}${avisoNotaDebito(nd)}`,
             confirmButtonColor: "#3d5170", showDenyButton: !!nd, denyButtonText: "Abrir notas de débito", denyButtonColor: "#6c757d",
-        }).then((x) => { if (x.isDenied) window.open(`${window.base_url || ""}/sales/nota_debito_antecipacao?id=${encodeURIComponent(nd.id)}`, "_blank"); });
-        if (aoConcluir) aoConcluir(d);
+        });
+        if (x.isDenied) window.open(`${window.base_url || ""}/sales/nota_debito_antecipacao?id=${encodeURIComponent(nd.id)}`, "_blank");
+        // Integração contábil, como nos pagamentos; depois, a nota da parcela em empresa que fatura ao receber
+        if (d.contabil && d.contabil.integrar) await perguntarLoteContabil(d.contabil);
+        if (d.faturar && !avisoPermissao("gerar-faturamento")) await oferecerFaturamento(d.faturar, { aoConcluir: () => { if (aoConcluir) aoConcluir(d); } });
     });
 
     $m.on("hidden.bs.modal", () => $m.remove());
@@ -612,6 +619,8 @@ export async function estornarBaixaReceber({ codigo, documento, aoConcluir }) {
     if (p.creditos.length) itens.push(`<li>Crédito do cliente desfeito: ${p.creditos.map((c) => `${c.tipo === "C" ? "gerado" : "usado"} ${moeda(c.valor)}`).join(", ")}</li>`);
     if (p.antecipados.length) itens.push("<li>O crédito do pagamento antecipado é estornado do cliente.</li>");
     if (p.originadores && p.originadores.length) itens.push(`<li>${p.originadores.length === 1 ? "O título original" : `Os ${p.originadores.length} títulos originais`} do agrupamento/desmembramento também voltam a ficar em aberto: ${p.originadores.map((o) => `${esc(o.documento || o.codigo)} (${moeda(o.valor)})`).join(", ")}</li>`);
+    const lotes = p.lotes_contabeis || [];
+    if (lotes.length) itens.push(`<li>${lotes.length === 1 ? "O lote contábil" : "Os lotes contábeis"} ${lotes.map((l) => `${esc(l.id)} (${moeda(l.total)})`).join(", ")} da baixa ${lotes.length === 1 ? "é excluído" : "são excluídos"}.</li>`);
     const c = await Swal.fire({
         icon: "warning", title: "Estornar a baixa?",
         html: `<p class="mb-2">Título ${esc(codigo)}${documento ? ` · doc. ${esc(documento)}` : ""}</p>

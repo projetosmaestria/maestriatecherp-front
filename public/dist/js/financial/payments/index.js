@@ -8,6 +8,8 @@ import { abrirExportacao } from "../../helpers/exportacao.js";
 import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
 import { carregarResumo, desenharResumo } from "./utils/detalhe.js";
 import { ligarAcoesPagar } from "./utils/acoes.js";
+import { abrirRateiosDivergentes } from "./utils/rateio_recalculo.js";
+import { recursosProntos } from "../baixa/recursos.js";
 import { avisarSeNoBanco } from "./utils/banco.js";
 import { abrirBaixa } from "../baixa/baixa_titulos.js";
 import { ligarAlteracao } from "../../helpers/alteracao_dinamica.js";
@@ -215,7 +217,7 @@ $(async function () {
     let avancadoSalvo = null;
     try { avancadoSalvo = JSON.parse(ler(CHAVE_AVANCADO) || "null"); } catch (e) { avancadoSalvo = null; }
     if (filtroLink) avancadoSalvo = filtroLink;
-    [, , colunasGrid] = await Promise.all([carregarEmpresas(salvos.filial), filtroAvancado.restaurar(avancadoSalvo), carregarColunasGrid("contas_pagar")]);
+    [, , colunasGrid] = await Promise.all([carregarEmpresas(salvos.filial), filtroAvancado.restaurar(avancadoSalvo), carregarColunasGrid("contas_pagar"), recursosProntos()]);
 
     // Grade com as colunas escolhidas pelo usuário; recriada quando ele muda as colunas
     const montarGrade = () => {
@@ -270,6 +272,8 @@ $(async function () {
     $("#lista_cards").on("click", ".btn-copiar-pix", function () { copiarPix(String($(this).data("pix")), $(this)); });
 
     $("#datatable-list-pagamentos").on("change", "#datatable-pagamentos-lista input[type=checkbox]", () => setTimeout(atualizarBotaoRemover));
+
+    $("#btnRecalcularRateios").on("click", () => abrirRateiosDivergentes({ aoConcluir: aposBaixa }));
 
     // Baixa dos selecionados (dinheiro; no caixa aberto ou na conta), sem parcial
     $("#btnBaixarSelecionados").on("click", async () => {
