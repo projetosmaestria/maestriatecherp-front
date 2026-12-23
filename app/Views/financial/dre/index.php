@@ -27,6 +27,17 @@
         .tabela-dre .btn-arvore-vazio { width: 14px; }
         /* Só o nome da variável: com o identificador ao lado, a palavra quebrava no meio */
         .tabela-dre tr.linha-variavel .col-linha .grid-numero { display: none; }
+        /* Janela de títulos: um cartão por título, com o cliente e o valor no DRE em destaque, sem rolar para o lado */
+        .dre-titulos table, .dre-titulos tbody { display: block; width: 100%; }
+        .dre-titulos thead { display: none; }
+        .dre-titulos tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 12px; padding: 12px; margin-bottom: 8px; border: 1px solid var(--tn-borda, #dde4ea); border-radius: var(--tn-raio, 12px); }
+        body.tela-nova .dre-titulos table tbody tr td { display: block; padding: 0 !important; border: 0; min-width: 0; white-space: normal; overflow-wrap: break-word; text-align: left !important; }
+        body.tela-nova .dre-titulos table tbody tr td.tit-pessoa { grid-row: 1; grid-column: 1; font-weight: 600; }
+        body.tela-nova .dre-titulos table tbody tr td.tit-dre { grid-row: 1; grid-column: 2; font-weight: 600; text-align: right !important; }
+        .dre-titulos td.tit-codigo, .dre-titulos td.tit-plano { grid-column: 1 / -1; }
+        .dre-titulos td[data-rotulo]::before { content: attr(data-rotulo); display: block; font-size: 0.6875rem; font-weight: 400; color: var(--tn-texto-2, #5b6b7c); }
+        .dre-titulos .modal-footer { display: grid; grid-template-columns: 1fr 1fr; padding: 10px 12px; }
+        .dre-titulos .modal-footer .btn { width: 100%; padding-left: 8px; padding-right: 8px; white-space: nowrap; }
     }
     /* Árvore das contas do plano financeiro dentro dos blocos */
     .tabela-dre .btn-arvore, .tabela-dre .btn-arvore-vazio { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; margin-right: 4px; vertical-align: middle; }
