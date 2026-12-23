@@ -227,9 +227,20 @@ async function encerrar(op) {
         ? `<div class="alert alert-${d.operacoes.permite_abertas ? "warning" : "danger"} py-1 px-2 small mb-2">${d.operacoes.abertas} de ${d.operacoes.total} operações não finalizadas. ${d.operacoes.permite_abertas ? "Elas serão finalizadas no encerramento." : 'O encerramento será recusado: finalize as operações ou ligue o parâmetro "Encerrar a ordem com operações em aberto".'}</div>`
         : "";
 
+    // Perdas do ajuste de empenho com produto destino (sucata, retalho...): entram no estoque ao encerrar
+    const perdas = d.perdas_destino || [];
+    const entradaPerdas = perdas.length
+        ? `<div class="mt-2" id="enc_perdas"><div class="small font-weight-bold mb-1">Entrada das perdas com produto destino</div>
+            ${perdas.map((x) => `<div class="pd-linha"><span>${escapar(x.produto)} - ${escapar(x.descricao)}<br><small class="text-muted">Perda de ${escapar(x.componente_descricao || x.componente)}${x.lote ? ` · lote ${escapar(x.lote)}` : ""}</small></span><span>${qtd(x.quantidade)} ${escapar(x.unidade || "")}</span></div>`).join("")}
+            <p class="small text-muted mb-0">Entram no setor do produto acabado, sem custo.</p></div>`
+        : "";
+    const problemasPerdas = (d.perdas_problemas || []).length
+        ? `<div class="alert alert-danger py-1 px-2 small mb-2">${d.perdas_problemas.map(escapar).join("<br>")}</div>`
+        : "";
+
     const $m = janela("Encerrar ordem de produção", `${titulo({ ...op, produto_descricao: d.produto.descricao })} · ${qtd(d.quantidade)} ${escapar(d.produto.unidade || "")}`, "modal-lg");
     $m.find(".modal-body").html(`
-        ${abertas}
+        ${abertas}${problemasPerdas}
         <div class="d-flex flex-wrap align-items-start justify-content-between mb-2" style="gap:.5rem">
             <p class="small mb-0 flex-fill" style="min-width:14rem">Confira o <strong>ajuste de empenho</strong>: o utilizado mais o perdido de cada componente sai do estoque do setor do componente. ${d.informa_utilizado_todos ? "Informe o utilizado de todos os componentes." : "Informe o utilizado de pelo menos um componente."}</p>
             <a class="btn btn-outline-secondary btn-sm" ${linkPermitido(`${base()}/ppcp/production_orders/${encodeURIComponent(op.codigo)}/empenho`, "ajuste_empenho")} title="Abre a tela do ajuste de empenho (incluir, trocar e excluir componente, lotes e motivos de perda) sem encerrar"><i class="fas fa-balance-scale mr-1"></i>Ajustar empenho</a>
@@ -239,6 +250,7 @@ async function encerrar(op) {
         <div class="pd-linha"><span>Setor do produto acabado</span><span>${setorAcabado}</span></div>
         ${d.produto.lote_serie ? `<div class="pd-linha"><span>Lotes/séries do produto acabado <span class="text-danger">*</span></span><span><span id="enc_lotes_acabado" class="text-muted small mr-2">não informados</span><button type="button" class="btn btn-outline-secondary btn-sm" id="enc_lotes_acabado_btn"><i class="fas fa-layer-group mr-1"></i>Informar lotes</button></span></div>` : ""}
         <div class="pd-linha"><span>Custo médio do produto</span><span>${{ ALTERAR_AUTOMATICAMENTE: "será recalculado", NAO_ALTERAR: "não será alterado", PERGUNTAR: "a tela pergunta ao encerrar" }[d.custo_medio] || ""}</span></div>
+        ${entradaPerdas}
         <p class="small text-muted mt-2 mb-0">As operações em aberto são finalizadas e a ordem passa para Encerrada. O estorno (Mais ações &gt; Estornar encerramento) desfaz o movimento de estoque.</p>`);
     $m.find(".modal-footer").prepend('<button type="button" class="btn btn-primary" id="btn_confirmar_encerrar"><i class="fas fa-flag-checkered mr-1"></i>Encerrar</button>');
     const quantidadeComp = (i) => {
@@ -331,7 +343,7 @@ async function encerrar(op) {
 async function estornar(op) {
     const confirmacao = await Swal.fire({
         icon: "warning", title: "Estornar o encerramento?",
-        html: `<p class="mb-2">${titulo(op)}</p><p class="small text-left mb-0">A ordem volta para <strong>Aberta</strong>, o custo médio do produto volta ao valor de antes do encerramento e o movimento de estoque feito no encerramento é desfeito (os componentes voltam ao estoque de cada setor e a entrada do produto acabado sai). As operações que o encerramento finalizou voltam a ficar em aberto; os apontamentos e o ajuste de empenho continuam como estão.</p>`,
+        html: `<p class="mb-2">${titulo(op)}</p><p class="small text-left mb-0">A ordem volta para <strong>Aberta</strong>, o custo médio do produto volta ao valor de antes do encerramento e o movimento de estoque feito no encerramento é desfeito (os componentes voltam ao estoque de cada setor e as entradas do produto acabado e das perdas com produto destino saem). As operações que o encerramento finalizou voltam a ficar em aberto; os apontamentos e o ajuste de empenho continuam como estão.</p>`,
         showCancelButton: true, confirmButtonText: "Estornar", cancelButtonText: "Cancelar", confirmButtonColor: "#c82333",
     });
     if (!confirmacao.isConfirmed) return;
