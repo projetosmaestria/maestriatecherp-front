@@ -226,7 +226,7 @@ function avisarFormas() {
     listas.formasVistas.forEach((f) => { if (!noSax.has(String(f)) && !vistas.has(String(f))) vistas.set(String(f), 0); });
     const faltam = [...vistas].filter(([f]) => !usadas.has(f));
     $("#ds_sem_ligacao").toggleClass("d-none", !faltam.length).html(faltam.length
-        ? `<i class="fas fa-exclamation-triangle mr-1"></i><b>Formas do distribuidor que o SAX não reconhece</b>: ${faltam.map(([f, q]) => `<a href="#" class="f-adicionar" data-forma="${escapar(f)}">${escapar(f)}</a>${q ? ` (${q} pedido(s))` : ""}`).join(", ")}. Clique para ligar.`
+        ? `<i class="fas fa-exclamation-triangle mr-1"></i><b>Formas do distribuidor que o SAX não reconhece</b>: ${faltam.map(([f, q]) => `<a href="#" class="f-adicionar text-dark font-weight-bold" data-forma="${escapar(f)}">${escapar(f)}</a>${q ? ` (${q} pedido(s))` : ""}`).join(", ")}. Clique para ligar.`
         : "");
 }
 
