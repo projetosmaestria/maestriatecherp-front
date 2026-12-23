@@ -4,7 +4,7 @@ import { lembrar, itensDe, gerarLote } from "../../../purchase/assembly_needs/ut
 
 /*
  * "Mais ações" do pedido de venda depois de aprovado, do menu de contexto de VENDAS/ORCAMENTOS.pas (API
- * controllers/vendas/pedido_venda_entrega.js):
+ * controllers/vendas/pedido_venda_reabertura.js):
  *   informarEntrega   "Entregue" (019.17): data, hora e quem recebeu; sem o nome, desfaz a entrega
  *   reabrirPedido     "Reabrir pedido" (019.14)
  *   lotesSeries       "Lotes/Séries" separados e movimentados
