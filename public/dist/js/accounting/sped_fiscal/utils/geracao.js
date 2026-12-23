@@ -105,7 +105,7 @@ function campoOpcao(o, padroes, dados) {
     const id = idCampo(o.chave);
     const valor = padroes[o.chave];
     const ajuda = o.explicacao ? `<div class="ajuda">${escapar(o.explicacao)}</div>` : "";
-    const depende = o.depende ? ` data-depende="${escapar(o.depende)}"` : "";
+    const depende = o.depende ? ` data-depende="${escapar([].concat(o.depende).join(" "))}"` : "";
     const abre = `<div class="gs-opcao col-12${["sn", "lista", "numero", "texto", "inventario"].includes(o.tipo) ? " col-lg-6" : ""}" data-chave="${escapar(o.chave)}" data-tipo="${escapar(o.tipo)}"${depende}><div class="form-group">`;
     const fecha = "</div></div>";
     switch (o.tipo) {
@@ -124,7 +124,7 @@ function campoOpcao(o, padroes, dados) {
             const inventarios = Array.isArray(dados.inventarios) ? dados.inventarios : [];
             const dataBr = (v) => (v ? String(v).slice(0, 10).split("-").reverse().join("/") : "");
             return `${abre}<label for="${id}">${escapar(o.rotulo)}</label><select id="${id}" class="form-control">
-                <option value="">Não informar inventário (sem bloco H)</option>
+                <option value="">${escapar(o.vazio || "Não informar inventário (sem bloco H)")}</option>
                 ${inventarios.map((i) => `<option value="${escapar(i.codigo)}" ${String(valor) === String(i.codigo) ? "selected" : ""}>Inventário ${escapar(i.codigo)} · até ${dataBr(i.data_final)} · ${Number(i.itens).toLocaleString("pt-BR")} itens · ${moeda(i.valor)}</option>`).join("")}
                 </select>${inventarios.length ? "" : '<div class="ajuda">A empresa não tem inventário encerrado.</div>'}${ajuda}${fecha}`;
         }
@@ -174,11 +174,13 @@ function desenharOpcoes(dados) {
     aplicarDependencias();
 }
 
-/** Opção com `depende` só aparece quando a opção de que depende está marcada (sn) ou escolhida (inventário). */
+/** Opção com `depende` só aparece quando uma das opções de que depende está marcada (sn) ou escolhida (inventário). */
 function aplicarDependencias() {
     $("#gs_opcoes .gs-opcao[data-depende]").each(function () {
-        const pai = $(`#gs_opcoes .gs-opcao[data-chave="${$(this).attr("data-depende")}"]`);
-        const ativo = pai.attr("data-tipo") === "sn" ? pai.find("input[type=checkbox]").is(":checked") : !!pai.find("select, input").first().val();
+        const ativo = $(this).attr("data-depende").split(" ").some((chave) => {
+            const pai = $(`#gs_opcoes .gs-opcao[data-chave="${chave}"]`);
+            return pai.attr("data-tipo") === "sn" ? pai.find("input[type=checkbox]").is(":checked") : !!pai.find("select, input").first().val();
+        });
         $(this).toggleClass("d-none", !ativo).attr("data-inativo", ativo ? null : "S");
     });
 }

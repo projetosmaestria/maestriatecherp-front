@@ -9,11 +9,11 @@ import { abrirExportacao } from "../../../helpers/exportacao.js";
  */
 
 const COR = "#375265";
-const API = "/contabil_ressarcimento_st";
+export const API = "/contabil_ressarcimento_st";
 export const mesBr = (periodo) => String(periodo || "").split("-").reverse().join("/");
 
 /** Envia e avisa; devolve os dados ou null quando a API recusou (o aviso já apareceu). */
-async function enviar(metodo, url, corpo, falha) {
+export async function enviar(metodo, url, corpo, falha) {
     const r = await api_requisicao(metodo, url, corpo);
     if (!r.ok) { await avisarErroApi(r, falha); return null; }
     return r.dados || {};
@@ -79,13 +79,40 @@ export function abrirApurar({ empresas, filial }) {
     });
 }
 
+// Número pedido ao fechar: em SC ele vai para o SPED Fiscal junto com o crédito
+const NUMERO_DO_PEDIDO = {
+    SC: { rotulo: "Número da AUC (autorização de utilização de crédito)", ajuda: "Obrigatório para o SPED Fiscal lançar o crédito com o cálculo do SAX Web." },
+};
+/** PR: o protocolo vem do arquivo ADRC-ST. Sem ele, só fecha quem confirma que não vai pedir a recuperação. */
+function camposDoParana(r) {
+    if (!(Number(r.valor_total) > 0)) return { html: "", ler: () => ({}) };
+    if (r.protocolo) return { html: `<p class="mb-0">Protocolo do ADRC-ST: <b>${escapar(r.protocolo)}</b></p>`, ler: () => ({}) };
+    return {
+        html: `<p class="text-left">Falta o protocolo do ADRC-ST. Para recuperar o valor, gere o arquivo na apuração, envie no portal da Receita e informe o protocolo antes de fechar.</p>
+            <div class="custom-control custom-checkbox text-left"><input type="checkbox" class="custom-control-input" id="fechar_sem_protocolo"><label class="custom-control-label" for="fechar_sem_protocolo">Fechar sem pedir a recuperação deste mês (o SPED Fiscal não lança o crédito)</label></div>`,
+        ler: () => {
+            if (document.getElementById("fechar_sem_protocolo").checked) return { sem_protocolo: true };
+            Swal.showValidationMessage("Informe antes o protocolo do arquivo ou marque a opção acima.");
+            return false;
+        },
+    };
+}
+function campoDoNumero(r) {
+    const numero = NUMERO_DO_PEDIDO[r.uf] || { rotulo: "Protocolo do pedido (se houver)" };
+    return {
+        html: `<div class="form-group text-left mb-0"><label for="fechar_protocolo">${numero.rotulo}</label><input id="fechar_protocolo" class="form-control" maxlength="60" autocomplete="off">${numero.ajuda ? `<small class="ajuda">${numero.ajuda}</small>` : ""}</div>`,
+        ler: () => ({ protocolo: document.getElementById("fechar_protocolo").value.trim() }),
+    };
+}
+
 export async function fechar(r) {
+    const campos = r.uf === "PR" ? camposDoParana(r) : campoDoNumero(r);
     const d = await Swal.fire({
         title: `Fechar ${mesBr(r.periodo)}?`,
         html: `<p>O valor de <b>${moeda(r.valor_total)}</b> fica travado: as compras usadas não mudam mais. Dá para reabrir enquanto o SPED Fiscal do mês não for transmitido.</p>
-            <div class="form-group text-left mb-0"><label for="fechar_protocolo">Protocolo do pedido (se houver)</label><input id="fechar_protocolo" class="form-control" maxlength="60" autocomplete="off"></div>`,
+            ${campos.html}`,
         showCancelButton: true, confirmButtonText: "Fechar o mês", cancelButtonText: "Cancelar", confirmButtonColor: COR, focusConfirm: false,
-        preConfirm: () => ({ protocolo: document.getElementById("fechar_protocolo").value.trim() }),
+        preConfirm: campos.ler,
     });
     if (!d.isConfirmed) return null;
     const feito = await enviar("POST", `${API}/${encodeURIComponent(r.codigo)}/fechar`, d.value, "Não foi possível fechar o mês");
@@ -116,22 +143,36 @@ export function informarValor({ compra, fila = [], aoConcluir }) {
     const desenhar = () => {
         $m.find(".modal-header .grid-subtitulo").text(`NF ${atual.numero_nf} de ${dataBr(atual.data)} · ${atual.fornecedor}`);
         const v = (campo) => (atual[campo] ? formatarNumero(atual[campo]) : "");
+        const pelaCompra = atual.origem === "VALOR_COMPRA";
         $m.find(".modal-body").html(`
             <div class="mb-3"><div class="grid-titulo">${escapar(atual.produto_nome)}</div><div class="grid-subtitulo">Item ${atual.item} · ${qtd(atual.quantidade, 4)} na unidade base · ${moeda(atual.total)}</div></div>
             ${atual.so_aliquota ? `<div class="form-group"><label>ICMS ST da compra</label><div class="form-control-plaintext py-0">Já conhecido (destacado na nota ou pago em guia). Falta só a alíquota.</div></div>`
-        : `<div class="form-group"><label for="compra_base" class="obrigatorio">Base de cálculo do ST retido</label><input id="compra_base" class="form-control text-right" inputmode="decimal" autocomplete="off" value="${v("base_st")}"><div class="ajuda">Total do item, não por unidade. Costuma estar nas informações complementares da nota.</div></div>`}
+        : `${atual.aceita_valor_compra ? `<div class="form-group"><div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input" id="compra_pelo_valor"${pelaCompra ? " checked" : ""}><label class="custom-control-label" for="compra_pelo_valor">A nota do fornecedor não informa a base: usar o valor da compra</label></div></div>` : ""}
+            <div class="form-group"><label for="compra_base"></label><input id="compra_base" class="form-control text-right" inputmode="decimal" autocomplete="off" value="${pelaCompra && atual.base_st >= atual.total ? "" : v("base_st")}"><div class="ajuda" id="ajuda_base"></div></div>`}
             <div class="form-group${atual.so_aliquota ? " mb-0" : ""}"><label for="compra_aliquota" class="obrigatorio">Alíquota interna do produto (%)</label><input id="compra_aliquota" class="form-control text-right" inputmode="decimal" autocomplete="off" value="${v("aliquota_st")}"></div>
-            ${atual.so_aliquota ? "" : `<div class="form-group mb-0"><label for="compra_fcp">FCP retido por ST</label><input id="compra_fcp" class="form-control text-right" inputmode="decimal" autocomplete="off" value="${v("valor_fcp_st")}"><div class="ajuda">Só para conferência: não entra no total a recuperar.</div></div>`}`);
+            ${atual.so_aliquota ? "" : `<div class="form-group mb-0"><label for="compra_fcp">FCP retido por ST</label><input id="compra_fcp" class="form-control text-right" inputmode="decimal" autocomplete="off" value="${v("valor_fcp_st")}"><div class="ajuda">No PR, vai no arquivo ADRC-ST como Fecop, fora do total. Em SC, só para conferência. No RS, soma ao ICMS ST.</div></div>`}`);
         $m.find(".modal-footer").html(`<button type="button" class="btn btn-outline-secondary" data-dismiss="modal">${gravou ? "Fechar" : "Cancelar"}</button>
             ${restantes.length ? `<button type="button" class="btn btn-outline-primary compra-gravar" data-proxima="1">Salvar e próxima (${restantes.length})</button>` : ""}
             <button type="button" class="btn btn-primary compra-gravar">Salvar</button>`);
-        $m.find("input").first().trigger("focus");
+        ajustarBase();
+        focar();
     };
-    $m.one("shown.bs.modal", () => $m.find("input").first().trigger("focus"));
+    const focar = () => $m.find(".modal-body input:text").first().trigger("focus");
+    const usarCompra = () => $m.find("#compra_pelo_valor").is(":checked");
+    /** Com o valor da compra, a base só é pedida se for reduzida. */
+    const ajustarBase = () => {
+        const compraToda = usarCompra();
+        $m.find('label[for="compra_base"]').text(compraToda ? "Base reduzida, se houver" : "Base de cálculo do ST retido").toggleClass("obrigatorio", !compraToda);
+        $m.find("#ajuda_base").text(compraToda ? `Em branco, a alíquota é aplicada sobre ${moeda(atual.total)}, o valor do item. A Receita só aceita este cálculo quando a base do ST não está na nota.` : "Total do item, não por unidade. Costuma estar nas informações complementares da nota.");
+        $m.find("#compra_base").removeClass("is-invalid");
+    };
+    $m.on("change", "#compra_pelo_valor", ajustarBase);
+    $m.one("shown.bs.modal", focar);
+    $m.on("input", "input.is-invalid", function () { $(this).removeClass("is-invalid"); });
     $m.on("click", ".compra-gravar", async function () {
         const ler = (id) => lerNumero($m.find(id).val());
-        const corpo = { base_st: ler("#compra_base"), aliquota_st: ler("#compra_aliquota"), valor_fcp_st: ler("#compra_fcp") };
-        const invalidos = { "#compra_base": !atual.so_aliquota && !(corpo.base_st > 0), "#compra_aliquota": !(corpo.aliquota_st > 0 && corpo.aliquota_st < 100), "#compra_fcp": !(corpo.valor_fcp_st >= 0) };
+        const corpo = { base_st: ler("#compra_base"), aliquota_st: ler("#compra_aliquota"), valor_fcp_st: ler("#compra_fcp"), ...(usarCompra() ? { usar_valor_compra: true } : {}) };
+        const invalidos = { "#compra_base": !atual.so_aliquota && !(usarCompra() ? corpo.base_st === 0 || (corpo.base_st > 0 && corpo.base_st <= atual.total) : corpo.base_st > 0), "#compra_aliquota": !(corpo.aliquota_st > 0 && corpo.aliquota_st < 100), "#compra_fcp": !(corpo.valor_fcp_st >= 0) };
         Object.entries(invalidos).forEach(([id, ruim]) => $m.find(id).toggleClass("is-invalid", ruim));
         const primeiro = Object.keys(invalidos).find((id) => invalidos[id]);
         if (primeiro) { $m.find(primeiro).trigger("focus"); return; }
@@ -145,6 +186,41 @@ export function informarValor({ compra, fila = [], aoConcluir }) {
     });
     $m.on("hidden.bs.modal", () => { if (gravou && aoConcluir) aoConcluir(); });
     desenhar();
+}
+
+const GUIAS = [["GNRE", "GNRE"], ["GR_PR", "GR-PR"]];
+
+/** PR: guia de recolhimento do ST pago pela própria empresa. Vai no arquivo ADRC-ST e não muda o cálculo. */
+export function informarGuia({ compra, aoConcluir }) {
+    const g = compra.guia || {};
+    const $m = janela("Guia de recolhimento do ST", `NF ${escapar(compra.numero_nf)} de ${dataBr(compra.data)} · ${escapar(compra.fornecedor)}`, "");
+    const campo = (id, rotulo, atributos, coluna = "col-12 col-sm-6") => `<div class="form-group ${coluna}"><label for="guia_${id}" class="obrigatorio">${rotulo}</label><input id="guia_${id}" class="form-control" autocomplete="off" ${atributos}></div>`;
+    $m.find(".modal-body").html(`
+        <p class="ajuda mt-0">O arquivo ADRC-ST pede a guia quando a própria empresa pagou o ST na entrada da mercadoria.</p>
+        <div class="form-row">
+            <div class="form-group col-12 col-sm-4"><label for="guia_tipo" class="obrigatorio">Tipo</label><select id="guia_tipo" class="form-control">${GUIAS.map(([v, t]) => `<option value="${v}"${g.tipo === v ? " selected" : ""}>${t}</option>`).join("")}</select></div>
+            ${campo("numero", "Número da guia", `inputmode="numeric" maxlength="24" value="${escapar(g.numero)}"`, "col-12 col-sm-8")}
+            ${campo("emissao", "Emissão", `type="date" value="${escapar(g.emissao || compra.data)}"`)}
+            ${campo("pagamento", "Pagamento", `type="date" value="${escapar(g.pagamento)}"`)}
+            ${campo("codigo", "Código de arrecadação", `inputmode="numeric" maxlength="10" value="${escapar(g.codigo)}"`)}
+            ${campo("valor", "Valor da guia", `inputmode="decimal" value="${g.valor ? formatarNumero(g.valor) : ""}"`)}
+        </div>`);
+    $m.find(".modal-footer").html('<button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancelar</button><button type="button" class="btn btn-primary" id="guia_gravar">Salvar</button>');
+    $m.on("input change", ".is-invalid", function () { $(this).removeClass("is-invalid"); });
+    $m.on("click", "#guia_gravar", async function () {
+        const ler = (id) => String($m.find(`#guia_${id}`).val() || "").trim();
+        const corpo = { tipo: ler("tipo"), numero: ler("numero"), emissao: ler("emissao"), pagamento: ler("pagamento"), codigo: ler("codigo"), valor: lerNumero(ler("valor")) };
+        const faltam = Object.keys(corpo).filter((c) => (c === "valor" ? !(corpo.valor > 0) : !corpo[c]));
+        Object.keys(corpo).forEach((c) => $m.find(`#guia_${c}`).toggleClass("is-invalid", faltam.includes(c)));
+        if (faltam.length) { $m.find(`#guia_${faltam[0]}`).trigger("focus"); return; }
+        $(this).prop("disabled", true);
+        const r = await enviar("PUT", `${API}/compras/${encodeURIComponent(compra.codigo)}/guia`, corpo, "Não foi possível gravar a guia");
+        $(this).prop("disabled", false);
+        if (!r) return;
+        $m.modal("hide");
+        toastr["success"]("Guia gravada. Gere o arquivo ADRC-ST de novo se ele já tinha sido gerado.");
+        if (aoConcluir) aoConcluir();
+    });
 }
 
 export function exportarItens(r, formato, { filtros = {}, total = null } = {}) {
@@ -169,6 +245,7 @@ export function itensMenu(r) {
             ["apurar", "fa-sync-alt", "Apurar de novo", { indisponivel: fechada ? "O mês está fechado. Reabra para apurar de novo." : "" }],
             fechada ? ["reabrir", "fa-lock-open", "Reabrir o mês", { permissao: "fechar" }] : ["fechar", "fa-lock", "Fechar o mês", { indisponivel: impedeFechar(r) }],
         ]],
+        ...(r.uf === "PR" ? [["Receita Estadual", [["arquivo", "fa-file-alt", "Arquivo ADRC-ST", { permissao: "consultar" }]]]] : []),
         ["Itens da apuração", [
             ["xlsx", "fa-file-excel", "Exportar para Excel", { permissao: "exportar" }],
             ["csv", "fa-file-csv", "Exportar para CSV", { permissao: "exportar" }],
@@ -184,6 +261,7 @@ export function ligarAcoes(raiz, { registro, aoConcluir }) {
         const r = registro(String($(this).attr("data-codigo")));
         if (!r) return;
         const acao = $(this).attr("data-acao-ressarcimento");
+        if (acao === "arquivo") { location.href = `${base()}/accounting/ressarcimento_st/view/${encodeURIComponent(r.codigo)}#card_arquivo`; return; }
         if (["xlsx", "csv", "pdf"].includes(acao)) { exportarItens(r, acao); return; }
         const feito = await { apurar, fechar, reabrir }[acao](r);
         if (feito) aoConcluir();

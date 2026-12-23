@@ -44,8 +44,19 @@
         <div class="card d-none" id="card_compras">
             <div class="card-header"><h2 class="card-title">Compras sem o valor do ST <small class="text-muted" id="resumo_compras"></small></h2></div>
             <div class="card-body">
-                <p class="ajuda mt-0">A nota de compra não traz o ST destacado e o XML não foi encontrado. Informe a base e a alíquota que estão na nota do fornecedor e apure de novo.</p>
+                <p class="ajuda mt-0" id="ajuda_compras">A nota de compra não traz o ST destacado e o XML não foi encontrado. Informe a base e a alíquota que estão na nota do fornecedor e apure de novo.</p>
                 <div id="lista_compras"></div>
+            </div>
+        </div>
+
+        <?php // Só empresas do Paraná: o JS mostra o card (utils/arquivo.js) ?>
+        <div class="card d-none" id="card_arquivo">
+            <div class="card-header d-flex flex-wrap align-items-center justify-content-between" style="gap:.5rem">
+                <h2 class="card-title mb-0">Arquivo ADRC-ST</h2><div id="arquivo_acoes" class="ml-auto"></div>
+            </div>
+            <div class="card-body">
+                <p class="ajuda mt-0">Gere o arquivo, envie no portal da Receita Estadual do Paraná e informe aqui o protocolo. Só depois feche o mês.</p>
+                <div id="lista_arquivos"></div>
             </div>
         </div>
 
@@ -66,6 +77,7 @@
                             <option value="">Todos</option>
                             <option value="CALCULADO">Calculados</option>
                             <option value="PENDENTE" data-rotulo="Pendentes">Com pendência</option>
+                            <option value="SEM_ICMS_DESTACADO" data-rotulo="Sem ICMS">Venda sem ICMS destacado</option>
                         </select>
                     </div>
                     <div class="form-group">

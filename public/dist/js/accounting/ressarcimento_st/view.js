@@ -2,7 +2,8 @@ import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { iniciarHistorico } from "../../helpers/historico.js";
 import { avisoPermissao } from "../../helpers/permissao.js";
 import { escapar, moeda, qtd, dataBr, tabela, cartao } from "../../helpers/acoes_registro.js";
-import { apurar, fechar, reabrir, informarValor, exportarItens, impedeFechar, mesBr } from "./utils/acoes.js";
+import { apurar, fechar, reabrir, informarValor, informarGuia, exportarItens, impedeFechar, mesBr } from "./utils/acoes.js";
+import { carregarArquivos } from "./utils/arquivo.js";
 import { blocosResumo, bloco } from "./utils/detalhe.js";
 import { seloSituacao } from "./utils/listagem.js";
 
@@ -54,18 +55,18 @@ async function carregarAvisos() {
 /* ---------------- itens de saída */
 const filtrosItens = () => Object.fromEntries(Object.entries({ texto: $("#item_texto").val().trim(), situacao: $("#item_situacao").val(), motivo: $("#item_motivo").val() }).filter(([, v]) => v));
 
-const compraUsada = (c) => `<div class="text-nowrap">NF ${escapar(c.numero_nf)} <span class="grid-subtitulo d-inline">${dataBr(c.data)} · ${c.quantidade > 0 ? `${qtd(c.quantidade, 4)} un.` : '<span class="text-danger">sem o valor</span>'}</span></div>`;
+const compraUsada = (c) => `<div class="text-nowrap">NF ${escapar(c.numero_nf)}<div class="grid-subtitulo">${dataBr(c.data)} · ${c.quantidade > 0 ? `${qtd(c.quantidade, 4)} un.` : '<span class="text-danger">sem o valor</span>'}</div></div>`;
 const linhaItem = (i) => `
     <tr><td><div class="grid-numero text-nowrap">NF ${escapar(i.numero_nf)}</div><div class="grid-subtitulo">${dataBr(i.data)}</div></td>
     <td><div class="grid-titulo">${escapar(i.produto_nome)}</div><div class="grid-subtitulo">${i.produto} · CFOP ${escapar(i.cfop)}</div></td>
     <td><div>${escapar(i.motivo_nome)}${i.uf_destino ? ` (${escapar(i.uf_destino)})` : ""}</div>${i.situacao === "CALCULADO" ? "" : `<span class="badge badge-warning">${escapar(i.situacao_nome)}</span>`}</td>
-    <td class="text-right text-nowrap grid-numero">${qtd(i.quantidade, 4)}</td>
+    <td class="text-right text-nowrap grid-numero">${qtd(i.quantidade, 4)}${i.quantidade_devolvida ? `<div class="grid-subtitulo">${qtd(i.quantidade_devolvida, 4)} devolvida</div>` : ""}</td>
     <td>${i.compras.map(compraUsada).join("") || '<span class="text-muted">Nenhuma</span>'}</td>
     <td class="text-right text-nowrap grid-numero">${moeda(i.valor_icms)}</td><td class="text-right text-nowrap grid-numero">${moeda(i.valor_st)}</td>
     <td class="text-right text-nowrap grid-numero"><b>${moeda(i.valor_total)}</b></td></tr>`;
 
 const cartaoItem = (i) => cartao(
-    `<div><div class="grid-titulo">${escapar(i.produto_nome)}</div><div class="grid-subtitulo">NF ${escapar(i.numero_nf)} de ${dataBr(i.data)} · ${qtd(i.quantidade, 4)} un.</div></div><div class="grid-numero"><b>${moeda(i.valor_total)}</b></div>`,
+    `<div><div class="grid-titulo">${escapar(i.produto_nome)}</div><div class="grid-subtitulo">NF ${escapar(i.numero_nf)} de ${dataBr(i.data)} · ${qtd(i.quantidade, 4)} un.${i.quantidade_devolvida ? ` (${qtd(i.quantidade_devolvida, 4)} devolvida)` : ""}</div></div><div class="grid-numero"><b>${moeda(i.valor_total)}</b></div>`,
     `<div class="small">${escapar(i.motivo_nome)}${i.uf_destino ? ` (${escapar(i.uf_destino)})` : ""}${i.situacao === "CALCULADO" ? ` · ICMS próprio ${moeda(i.valor_icms)}, ST ${moeda(i.valor_st)}` : ""}</div>
     ${i.situacao === "CALCULADO" ? "" : `<span class="badge badge-warning">${escapar(i.situacao_nome)}</span>`}<div class="small">${i.compras.map(compraUsada).join("")}</div>`);
 
@@ -86,9 +87,9 @@ async function carregarItens(offset = 0) {
 }
 
 /* ---------------- compras */
-function botaoInformar(c, texto, classe) {
+function botaoInformar(c, texto, classe, acao = "informar") {
     const aviso = avisoPermissao("apurar");
-    return `<button type="button" class="btn btn-sm ${classe} text-nowrap" ${aviso ? `data-sem-permissao="${escapar(aviso)}"` : `data-informar="${c.codigo}"`}>${texto}</button>`;
+    return `<button type="button" class="btn btn-sm ${classe} text-nowrap" ${aviso ? `data-sem-permissao="${escapar(aviso)}"` : `data-${acao}="${c.codigo}"`}>${texto}</button>`;
 }
 const compras = new Map();
 const compraNota = (c) => `<td><div class="grid-numero text-nowrap">NF ${escapar(c.numero_nf)}</div><div class="grid-subtitulo">${dataBr(c.data)}</div></td>
@@ -119,7 +120,9 @@ async function carregarCompras(offset = 0) {
     const r = await consultar("/compras", { offset, limit: LIMITE });
     if (!r.ok) { $("#lista_compras_usadas").text("Não foi possível carregar as compras."); return; }
     r.dados.data.forEach((c) => compras.set(String(c.codigo), c));
-    const alterar = (c) => (c.origem === "INFORMADA" && registro.situacao !== "FECHADA" ? `<div>${botaoInformar(c, "Alterar", "btn-light border")}</div>` : "");
+    const aberta = registro.situacao !== "FECHADA";
+    const guia = (c) => (c.pede_guia ? `<div class="small mt-1">${c.guia ? `Guia ${escapar(c.guia.numero)}` : '<span class="text-danger">Falta a guia de recolhimento</span>'}</div>${aberta ? botaoInformar(c, c.guia ? "Alterar guia" : "Informar guia", "btn-light border", "guia") : ""}` : "");
+    const alterar = (c) => (["INFORMADA", "VALOR_COMPRA"].includes(c.origem) && aberta ? `<div>${botaoInformar(c, "Alterar", "btn-light border")}</div>` : "") + guia(c);
     const linhas = r.dados.data.map((c) => `<tr>${compraNota(c)}<td class="text-right text-nowrap grid-numero">${qtd(c.usada, 4)} de ${qtd(c.quantidade, 4)}</td>
             <td>${escapar(c.origem_nome)}${alterar(c)}</td>
             <td class="text-right text-nowrap grid-numero">${moeda(c.base_st)}</td><td class="text-right text-nowrap grid-numero">${c.aliquota_st ? `${qtd(c.aliquota_st, 2)}%` : ""}</td>
@@ -155,7 +158,8 @@ async function carregar() {
     desenharResumo();
     carregarAvisos();
     prepararHistorico();
-    await Promise.all([carregarPendentes(), carregarItens()]);
+    $("#ajuda_compras").text(`A nota de compra não traz o ST destacado e o XML não foi encontrado. Informe a base e a alíquota que estão na nota do fornecedor e apure de novo.${registro.uf === "PR" ? " Se a nota não informa a base, dá para usar o valor da compra." : ""}`);
+    await Promise.all([carregarPendentes(), carregarItens(), carregarArquivos(registro, { aoMudar: carregar })]);
     if ($("#secao_compras_usadas").hasClass("show")) carregarCompras();
     else $("#secao_compras_usadas").off("show.bs.collapse").one("show.bs.collapse", () => carregarCompras());
 }
@@ -172,6 +176,7 @@ async function aposInformar() {
 
 $(async function () {
     await carregar();
+    if (location.hash === "#card_arquivo") document.getElementById("card_arquivo").scrollIntoView({ block: "center" });
     let temporizador = null;
     $("#item_texto").on("input", () => { clearTimeout(temporizador); temporizador = setTimeout(() => carregarItens(), 350); });
     $("#item_situacao, #item_motivo").on("change", () => carregarItens());
@@ -179,6 +184,9 @@ $(async function () {
     $("#btnMaisCompras").on("click", function () { carregarCompras($(this).data("offset")); });
     $(document).on("click", "[data-informar]", function () {
         informarValor({ compra: compras.get($(this).attr("data-informar")), fila: pendentes, aoConcluir: aposInformar });
+    });
+    $(document).on("click", "[data-guia]", function () {
+        informarGuia({ compra: compras.get($(this).attr("data-guia")), aoConcluir: carregar });
     });
     $("#btnApurarDeNovo").on("click", async function () {
         if (!semPermissao(this) && await apurar(registro)) carregar();
