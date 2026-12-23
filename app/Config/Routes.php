@@ -1372,6 +1372,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('integracoes/tray/pedidos', 'Tray::pedidos');
         $routes->get('integracoes/tray/pedidos/exportar/(:alpha)', 'Tray::exportar/$1');
         $routes->get('integracoes/tray/(:num)', 'Tray::index/$1');
+        // Integrações > Wapstore (configuração por empresa, fila de envio e pedidos da loja)
+        $routes->get('integracoes/wapstore', 'Wapstore::index');
+        $routes->get('integracoes/wapstore/pedidos', 'Wapstore::pedidos');
+        $routes->get('integracoes/wapstore/pedidos/exportar/(:alpha)', 'Wapstore::exportar/$1');
+        $routes->get('integracoes/wapstore/(:num)', 'Wapstore::index/$1');
         // Integrações > Mercos (parâmetros por empresa; vínculos no Mais ações dos cadastros)
         $routes->get('integracoes/mercos', 'Mercos::index');
         $routes->get('integracoes/mercos/pedidos', 'Mercos::pedidos');
