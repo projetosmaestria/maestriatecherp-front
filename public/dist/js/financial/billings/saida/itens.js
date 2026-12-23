@@ -4,6 +4,7 @@ import { buscarProduto } from "../../../helpers/buscas/produto.js";
 import { buscarServico } from "../../../helpers/buscas/servico.js";
 import { distribuirLotes, resumoLotes, lotesConferem } from "../../../helpers/buscas/lote_serie.js";
 import { estado, novoUid, lerNum, arred, fmt, fmtQtd, reais, escapar, mudou, semPermissao, editar } from "./util.js";
+import { cobra, tiraEstoque, definirSituacao, seloSituacao, corpoSituacao, situacaoEscolhida } from "./situacao.js";
 
 /*
  * Produtos e serviços da nota de saída manual: inclusão pelas buscas compartilhadas, preço pelo mesmo cálculo do
@@ -13,7 +14,7 @@ import { estado, novoUid, lerNum, arred, fmt, fmtQtd, reais, escapar, mudou, sem
  * cliente, custo (031.15), setor e drawback (exportação, CFOPs 7.127 e 7.211). Na devolução, os itens vêm da nota de
  * origem com o saldo que ainda pode ser devolvido (GET /faturamentos/saida/devolucao/:nota).
  * No serviço: desconto, CFOP, ISS e PIS/COFINS/CSLL digitados (033.19, cada grupo no lugar da regra fiscal), IBS/CBS
- * (consulta), custo (031.15) e complemento; CFOP, ISS e PIS/COFINS podem ir para todos os serviços da nota de uma vez.
+ * (consulta), custo (031.15), situação e complemento; CFOP, ISS, PIS/COFINS e situação podem ir para todos os serviços da nota de uma vez.
  */
 
 export const CFOPS_DRAWBACK = ["7127", "7211"];
@@ -76,7 +77,7 @@ function seloServico(i) {
     if (cfop) partes.push(`CFOP ${escapar(cfop)}${i.cfop ? " (informado)" : ""}`);
     if (p && p.iss) partes.push(p.iss.valor ? `ISS ${fmt(p.iss.valor)} (${perc(p.iss.aliquota)}${p.iss.reter ? ", retido" : ""})` : "Sem ISS");
     if (p && p.pis && (p.pis.valor || p.cofins.valor)) partes.push(`PIS ${fmt(p.pis.valor)} · COFINS ${fmt(p.cofins.valor)}${p.csll && p.csll.valor ? ` · CSLL ${fmt(p.csll.valor)}` : ""}${p.reter_pis_cofins ? " (retidos)" : ""}`);
-    const selos = [];
+    const selos = [seloSituacao(i, "S")].filter(Boolean);
     if (i.tributos && i.tributos.iss) selos.push('<span class="badge badge-info">ISS digitado</span>');
     if (i.tributos && i.tributos.pis_cofins) selos.push('<span class="badge badge-info">PIS/COFINS digitados</span>');
     if (i.custo_unitario !== null && i.custo_unitario !== undefined) selos.push(`<span class="badge badge-light border">Custo ${fmt(i.custo_unitario)}</span>`);
@@ -91,15 +92,15 @@ function seloProduto(i, indice) {
     const cfop = i.cfop || (p && p.cfop) || "";
     if (cfop) partes.push(`CFOP ${escapar(cfop)}${i.cfop ? " (informado)" : ""}`);
     if (p && (p.icms || p.st || p.ipi)) partes.push(`ICMS ${fmt(p.icms)}${p.st ? ` · ST ${fmt(p.st)}` : ""}${p.ipi ? ` · IPI ${fmt(p.ipi)}` : ""}`);
-    const selos = [];
-    if (i.semPreco) selos.push('<span class="badge badge-warning">Sem preço na tabela</span>');
+    const selos = [seloSituacao(i, "P")].filter(Boolean);
+    if (i.semPreco && cobra(i, "P")) selos.push('<span class="badge badge-warning">Sem preço na tabela</span>');
     if (i.tributos) selos.push(`<span class="badge badge-info">${escapar(textoTributos(i.tributos))}</span>`);
     if (i.tabela) selos.push(`<span class="badge badge-light border">Tabela ${escapar(i.tabela)}</span>`);
     if (i.custo_unitario !== null && i.custo_unitario !== undefined) selos.push(`<span class="badge badge-light border">Custo ${fmt(i.custo_unitario)}</span>`);
     if (i.drawback) selos.push(`<span class="badge badge-light border">Drawback ${escapar(i.drawback)}</span>`);
     if (i.ordem_compra) selos.push(`<span class="badge badge-light border">OC ${escapar(i.ordem_compra)}</span>`);
     if (i.setor) selos.push(`<span class="badge badge-light border">Setor ${escapar(i.setor)}</span>`);
-    if (i.controla) {
+    if (i.controla && tiraEstoque(i)) {
         selos.push(lotesConferem(i.lotes, i.quantidade)
             ? `<span class="badge badge-light border">Lotes: ${escapar(resumoLotes(i.lotes))}</span>`
             : '<span class="badge badge-warning">Distribua os lotes</span>');
@@ -113,6 +114,7 @@ function menuProduto(i) {
     const exportacao = !!(estado.destinatario && estado.destinatario.uf === "EX");
     const item = (acao, icone, texto, extra = "") => `<a class="dropdown-item" href="#" data-acao="${acao}" ${extra}><i class="fas ${icone} fa-fw mr-2 text-muted"></i>${texto}</a>`;
     return [
+        item("situacao", "fa-gift", "Situação do item"),
         item("desconto", "fa-percent", "Desconto do item"),
         item("cfop", "fa-hashtag", "CFOP"),
         item("tributos", "fa-balance-scale", "Tributos"),
@@ -137,6 +139,7 @@ function menuProduto(i) {
 function menuServico() {
     const item = (acao, icone, texto) => `<a class="dropdown-item" href="#" data-acao="${acao}"><i class="fas ${icone} fa-fw mr-2 text-muted"></i>${texto}</a>`;
     return [
+        item("situacao", "fa-gift", "Situação do item"),
         item("desconto", "fa-percent", "Desconto do item"),
         item("cfop", "fa-hashtag", "CFOP"),
         item("iss", "fa-balance-scale", "ISS"),
@@ -153,12 +156,13 @@ function menuServico() {
 function linha(i, indice, tipo) {
     const titulo = `${escapar(i.descricao || (tipo === "P" ? `Produto ${i.produto}` : `Serviço ${i.servico}`))}`;
     const sub = tipo === "P" ? seloProduto(i, indice) : seloServico(i);
+    const travado = cobra(i, tipo) ? "" : 'readonly title="A transação não cobra o item nesta situação"';
     return `
         <tr data-uid="${i.uid}" data-tipo="${tipo}">
             <td><div class="grid-titulo">${titulo}</div>${sub}</td>
             <td class="text-right"><input type="text" inputmode="decimal" class="form-control form-control-sm text-right ns-qtd" value="${fmtQtd(i.quantidade)}" aria-label="Quantidade"></td>
-            <td class="text-right"><input type="text" inputmode="decimal" class="form-control form-control-sm text-right ns-unit" value="${fmt(i.valor_unitario, casasUnit(i.valor_unitario))}" aria-label="Valor unitário"></td>
-            <td class="text-right d-none d-md-table-cell"><input type="text" inputmode="decimal" class="form-control form-control-sm text-right ns-desc" value="${fmt(i.desconto)}" aria-label="Desconto em reais"></td>
+            <td class="text-right"><input type="text" inputmode="decimal" class="form-control form-control-sm text-right ns-unit" value="${fmt(i.valor_unitario, casasUnit(i.valor_unitario))}" aria-label="Valor unitário" ${travado}></td>
+            <td class="text-right d-none d-md-table-cell"><input type="text" inputmode="decimal" class="form-control form-control-sm text-right ns-desc" value="${fmt(i.desconto)}" aria-label="Desconto em reais" ${travado}></td>
             <td class="text-right grid-numero d-none d-sm-table-cell ns-total">${fmt(totalItem(i))}</td>
             <td class="ns-col-acoes">
                 <div class="btn-group">
@@ -215,8 +219,12 @@ export async function precificar(itens) {
         i.unidades = p.unidades || [];
         i.semPreco = !!p.sem_preco;
         if (!i.precoAuto) continue;
-        i.valor_unitario = Number(p.unitario) || 0;
-        i.desconto = arred(i.quantidade * i.valor_unitario * (Number(p.desconto_perc) || 0) / 100);
+        // Item sem cobrança (situação): o preço novo fica guardado para quando ele for aprovado
+        if (i.guardado) i.guardado = { valor_unitario: Number(p.unitario) || 0, desconto: (Number(p.desconto_perc) || 0) / 100 };
+        else {
+            i.valor_unitario = Number(p.unitario) || 0;
+            i.desconto = arred(i.quantidade * i.valor_unitario * (Number(p.desconto_perc) || 0) / 100);
+        }
         // Sem unidade escolhida, vale a do preço (a padrão de saída)
         if (p.unidade && p.unidade.sigla && !i.item_unid) i.unidade = p.unidade.sigla;
     }
@@ -370,7 +378,20 @@ function voltarARegra(i, grupo) {
 }
 
 const ACOES = {
-    desconto(i) {
+    situacao(i, tipo) {
+        editar({
+            titulo: "Situação do item", subtitulo: escapar(i.descricao),
+            corpo: `${corpoSituacao(i.situacao, tipo)}${tipo === "S" ? caixaTodos() : ""}`,
+            aoConfirmar: ($m) => {
+                const s = situacaoEscolhida($m);
+                if (tipo === "S") aplicarNosServicos($m, i, (x) => definirSituacao(x, "S", s));
+                else definirSituacao(i, "P", s);
+                return true;
+            },
+        });
+    },
+    desconto(i, tipo) {
+        if (!cobra(i, tipo)) return toastr.info("Este item sai com valor zero pela situação dele, sem desconto.");
         const bruto = arred(i.quantidade * i.valor_unitario);
         editar({
             titulo: "Desconto do item", subtitulo: `${escapar(i.descricao)} · bruto ${reais(bruto)}`,
@@ -577,6 +598,7 @@ const ACOES = {
         if (!i.controla) {
             return Swal.fire({ icon: "info", title: "Lote e série", html: "Este produto não controla lote/série (Cadastros &gt; Produtos). A rastreabilidade da NF-e sai dos lotes, quando o produto controla e o parâmetro de rastreabilidade nas vendas está ligado." });
         }
+        if (!tiraEstoque(i)) return toastr.info("Este item não sai do estoque pela situação dele: não precisa de lote.");
         if (!(i.quantidade > 0)) return toastr.warning("Informe a quantidade antes de distribuir os lotes.");
         const setor = i.setor || Number($("#ns_setor").val()) || (estado.transacao && estado.transacao.setor ? estado.transacao.setor.codigo : 0);
         const lotes = await distribuirLotes({ produto: { codigo: i.produto, descricao: i.descricao }, quantidade: i.quantidade, unidade: i.unidade, setor, entSai: "S", lotes: i.lotes || [] });
@@ -677,15 +699,15 @@ export function corpoItens() {
         produtos: estado.produtos.map((i) => ({
             produto: i.produto, quantidade: i.quantidade, valor_unitario: i.valor_unitario, desconto: i.desconto || 0,
             unidade: i.unidade || undefined, unidade_id: i.unidade_id || undefined, cfop: i.cfop || undefined, tributos: i.tributos || undefined, tabela: i.tabela || undefined,
-            complemento: i.complemento || undefined, setor: i.setor || undefined, drawback: i.drawback || undefined,
+            complemento: i.complemento || undefined, setor: i.setor || undefined, drawback: i.drawback || undefined, situacao: i.situacao || undefined,
             ordem_compra: i.ordem_compra || undefined, cod_prod_clie: i.cod_prod_clie || undefined,
             custo_unitario: i.custo_unitario === null || i.custo_unitario === undefined ? undefined : i.custo_unitario,
-            lotes: i.controla && Array.isArray(i.lotes) && i.lotes.length ? i.lotes.map((l) => ({ lote_serie_id: l.lote_serie_id, quantidade: l.quantidade })) : undefined,
+            lotes: i.controla && tiraEstoque(i) && Array.isArray(i.lotes) && i.lotes.length ? i.lotes.map((l) => ({ lote_serie_id: l.lote_serie_id, quantidade: l.quantidade })) : undefined,
             origem: i.origem || undefined,
         })),
         servicos: estado.servicos.map((i) => ({
             servico: i.servico, quantidade: i.quantidade, valor_unitario: i.valor_unitario, desconto: i.desconto || 0, complemento: i.complemento || undefined,
-            cfop: i.cfop || undefined, tributos: i.tributos || undefined,
+            cfop: i.cfop || undefined, tributos: i.tributos || undefined, situacao: i.situacao || undefined,
             custo_unitario: i.custo_unitario === null || i.custo_unitario === undefined ? undefined : i.custo_unitario,
         })),
     };
@@ -699,7 +721,7 @@ export function pendenciasItens() {
         if (!(i.quantidade > 0) && !(estado.transacao && estado.transacao.tipo === "L")) p.push({ texto: `${rot}: informe a quantidade.`, campo: `#ns_tabela_produtos tr[data-uid="${i.uid}"] .ns-qtd` });
         if (i.desconto > arred(i.quantidade * i.valor_unitario) + 0.004) p.push({ texto: `${rot}: o desconto é maior que o valor do item.` });
         if (i.origem && i.saldo !== undefined && i.quantidade > i.saldo + 1e-7) p.push({ texto: `${rot}: a quantidade passa do saldo que ainda pode ser devolvido (${fmtQtd(i.saldo)}).`, campo: `#ns_tabela_produtos tr[data-uid="${i.uid}"] .ns-qtd` });
-        if (i.controla && !lotesConferem(i.lotes, i.quantidade)) p.push({ texto: `${rot}: distribua a quantidade nos lotes (ação "Lote e série").` });
+        if (i.controla && tiraEstoque(i) && !lotesConferem(i.lotes, i.quantidade)) p.push({ texto: `${rot}: distribua a quantidade nos lotes (ação "Lote e série").` });
     });
     estado.servicos.forEach((i, n) => {
         if (!(i.quantidade > 0)) p.push({ texto: `Serviço ${n + 1} (${i.descricao || i.servico}): informe a quantidade.`, campo: `#ns_tabela_servicos tr[data-uid="${i.uid}"] .ns-qtd` });

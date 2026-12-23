@@ -180,6 +180,7 @@ $ufs = $estados ?? [];
                                 <div class="btn-group">
                                     <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false"><i class="fas fa-layer-group mr-1"></i> <span id="ns_lote_rotulo">Aplicar a todos</span></button>
                                     <div class="dropdown-menu dropdown-menu-right">
+                                    <a class="dropdown-item" href="#" data-lote="situacao"><i class="fas fa-gift fa-fw mr-2 text-muted"></i>Situação do item</a>
                                     <a class="dropdown-item" href="#" data-lote="unidade"><i class="fas fa-ruler fa-fw mr-2 text-muted"></i>Unidade de medida</a>
                                     <a class="dropdown-item" href="#" data-lote="cfop"><i class="fas fa-hashtag fa-fw mr-2 text-muted"></i>CFOP</a>
                                     <div class="dropdown-divider"></div>
