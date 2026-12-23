@@ -13,6 +13,7 @@ import { ORIGENS, CFOPS_DRAWBACK, digitos, campo, previaDoItem, precificar, dese
  *  - CFOP, ordem de compra e drawback (só nos CFOPs 7.127 e 7.211);
  *  - origem, ICMS, IPI e PIS/COFINS (033.19): cada grupo no lugar da regra fiscal, só nele (tributos.grupos da API); o
  *    resto do item continua pela regra. "Voltar à regra fiscal" desfaz;
+ *  - crédito presumido do ICMS (código do benefício, percentual e valor), no item ou em lote: vai à NF-e e ao SPED;
  *  - cálculo do DIFAL do item (consulta, com a conta da prévia).
  */
 
@@ -404,16 +405,46 @@ function difalDoItem(i) {
     });
 }
 
+/* ---------- crédito presumido ---------- */
+
+function creditoPresumido(lista) {
+    const c = lista[0].credito_presumido || {};
+    const p = previaDe(lista[0]);
+    const varios = lista.length > 1;
+    editar({
+        titulo: "Crédito presumido", subtitulo: descreverAlvos(lista),
+        corpo: `<div class="form-row"><div class="col-12 col-md-5">${campo("ns_l_cp_codigo", "Código do benefício fiscal", c.codigo || "", 'maxlength="10" autocomplete="off"')}</div>
+            ${n2("ns_l_cp_percentual", "Percentual (%)", c.percentual, "col-6 col-md-3")}${n2("ns_l_cp_valor", "Valor (R$)", c.valor, "col-6 col-md-4")}</div>
+            <div class="ajuda">O código é o da tabela do seu estado, com 8 ou 10 letras e números. O valor não é calculado: confirme com a contabilidade. ${varios ? "<strong>Cada produto recebe este mesmo valor.</strong>" : `ICMS deste item: ${reais(p.icms || 0)}.`} Vai para a NF-e e o SPED Fiscal e não muda o total da nota.</div>`,
+        remover: lista.some((i) => i.credito_presumido) ? { rotulo: "Tirar o crédito presumido", acao: () => { lista.forEach((i) => { i.credito_presumido = null; }); redesenhar(); } } : null,
+        aoConfirmar: ($m) => {
+            const codigo = String($m.find("#ns_l_cp_codigo").val() || "").trim().toUpperCase();
+            if (!/^([A-Z0-9]{8}|[A-Z0-9]{10})$/.test(codigo)) {
+                toastr.warning("Informe o código do benefício com 8 ou 10 letras e números, sem espaço.");
+                $m.find("#ns_l_cp_codigo").trigger("focus");
+                return false;
+            }
+            const percentual = lerAliquota($m, "#ns_l_cp_percentual", "Percentual");
+            if (percentual === null) return false;
+            const valor = arred(lerNum($m.find("#ns_l_cp_valor").val()));
+            if (!(valor > 0)) { toastr.warning("Informe o valor do crédito presumido."); $m.find("#ns_l_cp_valor").trigger("focus"); return false; }
+            lista.forEach((i) => { i.credito_presumido = { codigo, percentual: arred(percentual), valor }; });
+            redesenhar();
+            return true;
+        },
+    });
+}
+
 /* ---------- ligação ---------- */
 
 const ACOES_LOTE = {
-    situacao: situacaoEmLote, unidade: unidadeEmLote, cfop: cfopEmLote, ordem_compra: ordemEmLote, drawback: drawbackEmLote, regra: voltarARegra,
+    credito_presumido: creditoPresumido, situacao: situacaoEmLote, unidade: unidadeEmLote, cfop: cfopEmLote, ordem_compra: ordemEmLote, drawback: drawbackEmLote, regra: voltarARegra,
     origem: (l) => grupoEmLote("origem", l), icms: (l) => grupoEmLote("icms", l), ipi: (l) => grupoEmLote("ipi", l), pis_cofins: (l) => grupoEmLote("pis_cofins", l),
 };
 
 export function iniciarLote() {
     ganchos.aposDesenhar = desenharSelecao;
-    registrarAcoes({ unidade: unidadeDoItem, difal: difalDoItem });
+    registrarAcoes({ unidade: unidadeDoItem, difal: difalDoItem, credito_presumido: (i) => creditoPresumido([i]) });
     $("#ns_tabela_produtos").on("change", ".ns-marca", function () {
         const i = estado.produtos.find((x) => x.uid === Number($(this).closest("tr").data("uid")));
         if (i) i.marcado = this.checked;
