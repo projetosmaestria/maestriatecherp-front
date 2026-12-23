@@ -2,6 +2,7 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { escapar, qtd, base, itensMenu as montarItens, janela, consultar, falhou, tabela, listaPaginada } from "../../../helpers/acoes_registro.js";
 import { avisoPermissao, linkPermitido } from "../../../helpers/permissao.js";
 import { textoRoteiroOrigem } from "./detalhe.js";
+import { imprimirComModelo } from "../../../helpers/documentos.js";
 import { distribuirLotes, informarLotesPendentes, resumoLotes } from "../../../helpers/buscas/lote_serie.js";
 
 /*
@@ -10,7 +11,8 @@ import { distribuirLotes, informarLotesPendentes, resumoLotes } from "../../../h
  * aviso (data-aviso-<ação> da .tela); a API confere de novo.
  *   Consultas em janela: operações, componentes/empenho, apontamentos e pedidos de origem.
  *   Editar (424.03, ordem aberta) e Duplicar (424.02), pelo formulário da ordem (ppcp/production_orders/edit|duplicate).
- *   Encerrar (424.06), Estornar encerramento (424.07), Excluir (424.11), Relatório da ordem (424.04), Etiquetas (400.08;
+ *   Encerrar (424.06), Estornar encerramento (424.07), Excluir (424.11), Relatório da ordem e Imprimir com modelo (424.04; o modelo é o de
+ *   Parâmetros > Modelos de documentos, reimpressão exige 424.10), Etiquetas (400.08;
  *   acima da quantidade da OP exige 703.01) e o atalho para o Painel de operações filtrado pela OP.
  *   Ajuste de empenho (1038.01): abre a tela ppcp/production_orders/:id/empenho (também pelo botão da janela Encerrar).
  *   Encerramento parcial (424.08), Estornar encerramento parcial (424.09) e Separar estoque (424.05) continuam no SAX desktop.
@@ -54,7 +56,7 @@ export function itensMenu(op) {
             ["pedidos", "fa-file-invoice", "Pedidos de origem"],
         ]],
         ["Ver desta ordem", [["painel", "fa-th-large", "Ver em Operações/Apontamentos"]]],
-        ["Imprimir", [["relatorio", "fa-file-pdf", "Relatório da ordem (PDF)"], ["etiquetas", "fa-tags", "Etiquetas do produto"], ["etiquetas_operacao", "fa-barcode", "Etiquetas das operações"]]],
+        ["Imprimir", [["relatorio", "fa-file-pdf", "Relatório da ordem (PDF)"], ["imprimir_modelo", "fa-print", "Imprimir com modelo (PDF)"], ["etiquetas", "fa-tags", "Etiquetas do produto"], ["etiquetas_operacao", "fa-barcode", "Etiquetas das operações"]]],
         ["Produção", producao],
     ];
     if (!encerrada) grupos.push(["Excluir", [["excluir", "fa-trash-alt", "Excluir ordem"]]]);
@@ -404,6 +406,7 @@ export function ligarAcoesOrdem({ depoisDeAlterar = () => {}, depoisDeExcluir = 
             case "pedidos": pedidos(op); break;
             case "painel": painel(op); break;
             case "relatorio": relatorio(op); break;
+            case "imprimir_modelo": imprimirComModelo(op.codigo, { tipo: "ordem_producao" }); break;
             case "etiquetas": etiquetas(op); break;
             case "etiquetas_operacao": location.href = `${base()}/ppcp/operation_labels?op=${encodeURIComponent(op.codigo)}`; break;
             case "encerrar": encerrar(op); break;
