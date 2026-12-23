@@ -402,6 +402,8 @@ class UserLog extends BaseController
         'integracao_tray' => ['nome' => 'Integração Tray', 'tela' => 'param/integracoes/tray/'],
         'integracao_tray_pagamento' => ['nome' => 'Tray: formas de pagamento', 'tela' => 'param/integracoes/tray#'],
         'pedido_tray' => ['nome' => 'Tray: pedidos da loja', 'tela' => 'param/integracoes/tray/pedidos#'],
+        'integracao_wapstore' => ['nome' => 'Integração Wapstore', 'tela' => 'param/integracoes/wapstore/'],
+        'pedido_wapstore' => ['nome' => 'Wapstore: pedidos da loja', 'tela' => 'param/integracoes/wapstore/pedidos#'],
         'integracao_mercos' => ['nome' => 'Integração Mercos', 'tela' => 'param/integracoes/mercos/'],
         'pedido_mercos_importacao' => ['nome' => 'Mercos: pedidos da Mercos', 'tela' => 'param/integracoes/mercos/pedidos#'],
         // MaestriaTech Marketplace (Plug4Market): configuração por empresa (registro = empresa) e canais de venda (489)
