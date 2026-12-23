@@ -33,7 +33,7 @@ export function menuAcoes(r) {
     return itensMenu([["Link", link], ["Título", titulo], ["Remover", remover]].filter(([, itens]) => itens.length), { atributo: "link-acao", codigo: r.id });
 }
 
-async function copiar(texto) {
+export async function copiar(texto) {
     try {
         await navigator.clipboard.writeText(texto);
     } catch (e) {
@@ -64,7 +64,7 @@ async function tratarEfetivacao(r, efetivacao, aoConcluir) {
     return false;
 }
 
-/** Atualiza a situação (e efetiva quando pago). */
+/** Atualiza a situação (e efetiva quando pago). Devolve a resposta da API ({ situacao, efetivacao }) ou undefined no erro. */
 async function atualizar(r, aoConcluir) {
     const resp = await api_requisicao("POST", `/link_pagamento/${r.id}/atualizar`, {});
     if (!resp.ok) { avisarErroApi(resp, "Atualizar situação"); return; }
@@ -74,6 +74,7 @@ async function atualizar(r, aoConcluir) {
     else if (situacao && !efetivacao) toastr["info"]("O link continua aguardando o pagamento.");
     await tratarEfetivacao(r, efetivacao, aoConcluir);
     aoConcluir();
+    return resp.dados;
 }
 
 async function efetivar(r, corpo, aoConcluir) {
@@ -86,7 +87,7 @@ async function efetivar(r, corpo, aoConcluir) {
 
 /** O sistema não decidiu o cartão sozinho: o usuário escolhe (TFrmEscolhaCartaoLink do desktop). */
 function escolherCartao(r, dados, aoConcluir) {
-    const aviso = avisoPermissao("cartao");
+    const aviso = avisoPermissao("cartao-link") || avisoPermissao("cartao");
     if (aviso) {
         Swal.fire({ icon: "info", title: "Informe o cartão do pagamento", html: `O link foi pago com cartão e o sistema não conseguiu definir sozinho qual cartão usar.<br><br>${aviso}`, confirmButtonColor: "#375265" });
         return false;
@@ -238,6 +239,9 @@ export async function excluir(ids, descricao) {
     toastr["success"](resp.dados.message);
     return true;
 }
+
+// Usadas também pela janela "Gerar link de pagamento" (../gerar.js)
+export { atualizar as atualizarLink, enviar as enviarLink };
 
 /** Liga o menu "Mais ações" (linha, prévia e botões do QR code). `registro(id)` devolve a linha; aoConcluir(recarregar = true). */
 export function ligarAcoes({ registro, aoConcluir }) {

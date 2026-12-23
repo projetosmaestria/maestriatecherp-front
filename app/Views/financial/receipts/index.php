@@ -76,6 +76,7 @@
      foreach (['baixa' => '120.08', 'agrupamento' => '102.07', 'cobranca' => '102.06', 'faturamento' => '102.19', 'duplicar' => '102.02',
          'baixar' => '102.08', 'estornar-baixa' => '102.09', 'historico-cliente' => '001.01', 'agrupar' => '135.01', 'cancelar-agrupamento' => '102.12', 'cancelar-desconto' => '102.10', 'estornar-cancelamento-desconto' => '102.10', 'cartorio' => '102.16', 'caucao' => '102.18', 'perdido' => '102.11', 'anexos' => '102.26', 'simular-indice' => '102.29', 'ver-indice' => '102.30', 'atualizacao-monetaria' => '102.32'] as $acao => $codigo) echo bloqueio_permissao($codigo, 'data-aviso-' . $acao) . ' '; ?>
      <?= bloqueio_permissao('102.38', 'data-aviso-projuris-alterar') ?>
+     <?= bloqueio_permissao('1027.07', 'data-aviso-link-pagamento') ?> <?= bloqueio_permissao('1027.06', 'data-aviso-cartao-link') ?>
      <?php // Boleto no banco (cobrança registrada pelo SAX Web): itens do "Mais ações" do título
      foreach (['registrar-banco' => '113.03', 'historico-banco' => '113.01', 'segunda-via-banco' => '113.01', 'prorrogar-banco' => '113.04', 'baixar-banco' => '102.34'] as $acao => $codigo) echo bloqueio_permissao($codigo, 'data-aviso-' . $acao) . ' '; ?>
      <?php // Cobrança (../utils/cobranca.js): boleto e duplicata com a 102.20 ou a 113.01 (tela de Cobranças); e-mail com a 033.20

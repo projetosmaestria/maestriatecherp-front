@@ -1173,6 +1173,7 @@ if (!function_exists('permissoes_grupos')) {
                     '04' => ['excluir links de pagamento', 'Excluir'],
                     '05' => ['exportar os links de pagamento', 'Relatórios'],
                     '06' => ['informar o cartão do pagamento de links de pagamento', 'Informar cartão do pagamento'],
+                    '07' => ['gerar links de pagamento', 'Gerar link'],
                 ],
             ],
             // Função "DRE" do desktop, no item 149 - Análise financeira

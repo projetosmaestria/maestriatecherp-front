@@ -187,6 +187,9 @@ $momentos = ['juros' => 'Juros', 'multa' => 'Multa', 'desconto' => 'Desconto'];
                 </div>
             </div>
 
+            <?php // Link de pagamento (XKEY Pagamentos): usa $busca e $bloqueio daqui ?>
+            <?php include APPPATH . 'Views/financial/receipt_type/link_pagamento.php' ?>
+
             <?= $this->include('includes/campo_projuris') ?>
 
             <?php // Espécie na Nextop: só aparece com a Nextop ligada em alguma empresa liberada (public/dist/js/financial/receipt_type/form/principal.js) ?>
