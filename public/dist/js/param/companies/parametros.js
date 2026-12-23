@@ -58,7 +58,7 @@ let camposOriginais = [];
 // Aba Regras das telas: parâmetros por empresa do desktop (catálogo em GET /parametros_sistema/empresa/:filial)
 const regras = criarEditorParametros({ container: "#regras_assuntos", nivel: "empresa", busca: "#busca_regra", vazio: "#regras_busca_vazia" });
 
-const ASSUNTOS_ATALHO = { pedagogico: "Pedagógico" };
+const ASSUNTOS_ATALHO = { pedagogico: "Pedagógico", sped_fiscal: "Contábil: SPED Fiscal" };
 
 async function carregarRegras(id) {
     const r = await api_requisicao("GET", `/parametros_sistema/empresa/${id}`);
