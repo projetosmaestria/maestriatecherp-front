@@ -162,7 +162,7 @@ body.tela-nova .content-wrapper .input-group-prepend .btn { box-shadow: none; }
 body.tela-nova .tela label,
 body.tela-nova .tn-rotulo,
 body.tela-nova .modal label:not(.custom-control-label) { font-size: 0.7812rem; font-weight: 500; color: var(--tn-texto-2); margin-bottom: 4px; }
-body.tela-nova .tela .obrigatorio::after, body.tela-nova #modal-acao-registro .obrigatorio::after { color: var(--tn-erro); }
+body.tela-nova .tela .obrigatorio::after, body.tela-nova #modal-acao-registro .obrigatorio::after, body.tela-nova #modal-gerar-sped .obrigatorio::after { color: var(--tn-erro); }
 body.tela-nova .tela .ajuda, body.tela-nova #modal-acao-registro .ajuda { font-size: 0.75rem; color: var(--tn-texto-3); }
 
 /* Chaves e caixas de seleção na cor da marca */
