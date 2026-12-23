@@ -369,6 +369,16 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                                         <input type="date" class="form-control" id="previsao_entrega" name="previsao_entrega" value="<?= !$novo && ($venda->previsao_entrega ?? '') > '1900-01-01' ? esc($venda->previsao_entrega) : '' ?>">
                                     </div>
                                 </div>
+                                <?php /* Validade só do orçamento: a padrão é cadastro + dias da empresa (formulario_venda.js); mudar exige 017.66 */ ?>
+                                <?php if (!in_array((string) ($tipoVenda ?? '1'), ['3', '4'], true)): ?>
+                                <?php $semValidade = $ver ? '' : bloqueio_permissao('017.66') ?>
+                                <div class="col-6 col-md-6 col-xl-4">
+                                    <div class="form-group">
+                                        <label for="data_validade">Validade</label>
+                                        <input type="date" class="form-control" id="data_validade" name="data_validade" value="<?= !$novo && ($venda->data_validade ?? '') > '1900-01-01' ? esc($venda->data_validade) : '' ?>" <?= $semValidade ? 'readonly ' . $semValidade : '' ?>>
+                                    </div>
+                                </div>
+                                <?php endif ?>
                                 <div class="col-6 col-md-6 col-xl-4">
                                     <div class="form-group">
                                         <label for="id_interna">Id. interna</label>
