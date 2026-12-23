@@ -1,4 +1,5 @@
 import { criarListagem } from "./utils/listagem.js";
+import { ligarAcoes } from "./utils/inutilizar.js";
 import { api_get } from "../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
@@ -97,6 +98,8 @@ $(async function () {
     };
     montarGrid();
     $("#btnColunasGrid").on("click", () => abrirSeletorColunas({ tela: TELA, estado: colunasGrid, aoAplicar: montarGrid }));
+
+    ligarAcoes({ aoInutilizar: () => tabela.ajax.reload(null, false) });
 
     $("#filtro_filial").on("change", recarregar);
 

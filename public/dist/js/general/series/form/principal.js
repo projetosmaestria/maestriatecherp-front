@@ -1,5 +1,6 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
+import { ligarAcoes } from "../utils/inutilizar.js";
 
 /*
  * Cadastro de série (criar, editar e visualizar), como o SAX desktop (VENDAS/CadSerie.pas): o modelo do
@@ -205,7 +206,10 @@ export function iniciarFormulario(modo) {
             await carregar();
             iniciarHistorico({ tabela: "series", registroId: $("#id").val() });
         }
-        if (modo === "view") return;
+        if (modo === "view") {
+            ligarAcoes();
+            return;
+        }
 
         $("#mod_sintegra").on("change", () => aplicarModelo(true));
         $("#form-serie").on("input change", () => (alterado = true));

@@ -1544,7 +1544,9 @@ if (!function_exists('permissoes_grupos')) {
                 ],
             ],
             '035' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 035 - Transações', 'objeto' => 'transações'],
-            '037' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 037 - Séries', 'objeto' => 'séries'],
+            '037' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 037 - Séries', 'objeto' => 'séries', 'funcoes' => [
+                '07' => ['inutilizar a numeração das séries', 'Inutilizar numeração'],
+            ]],
             '1018' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 1018 - Seguradoras', 'objeto' => 'seguradoras'],
             '353' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 353 - Composição de Outras Despesas Acessórias',
