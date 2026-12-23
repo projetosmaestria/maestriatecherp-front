@@ -73,7 +73,7 @@ export function abrirApurar({ empresas, filial }) {
     const ajustar = () => {
         const e = escolhida();
         const inventario = e.inventarios.find((i) => i.data.startsWith($m.find("#apurar_mes").val() || "-"));
-        $m.find("#apurar_leiaute").text(e.sugestao ? `Bloco K nos parâmetros: ${e.leiaute_nome}. ${e.sugestao.texto}` : "");
+        $m.find("#apurar_leiaute").text(e.sugestao ? `Bloco K nos parâmetros: ${e.leiaute_nome}. ${["SIMPLIFICADO", "COMPLETO"].includes(e.leiaute) ? "As ordens de produção do mês também são lidas. " : ""}${e.sugestao.texto}` : "");
         $origem.find('option[value="INVENTARIO"]').prop("disabled", !inventario).text(inventario ? `Inventário ${inventario.codigo}, encerrado no fim do mês` : "Inventário encerrado (nenhum com a data final do mês)");
         if (!inventario) $origem.val("MOVIMENTOS");
         $m.find("#ajuda_origem").text($origem.val() === "INVENTARIO" ? "Usa as quantidades contadas no inventário." : "Parte do estoque de hoje e desfaz os movimentos posteriores ao fim do mês.");
@@ -96,6 +96,7 @@ export function abrirApurar({ empresas, filial }) {
 export async function fechar(r) {
     const pontos = [
         r.negativos ? `${inteiro(r.negativos)} ${r.negativos === 1 ? "saldo negativo não vai" : "saldos negativos não vão"} no arquivo.` : "",
+        r.producoes_fora ? `${inteiro(r.producoes_fora)} ${r.producoes_fora === 1 ? "ordem de produção não vai" : "ordens de produção não vão"} no arquivo: veja o motivo na apuração.` : "",
         r.correcoes ? `${inteiro(r.correcoes)} ${r.correcoes === 1 ? "diferença" : "diferenças"} em meses já transmitidos: confira na apuração quais vão no arquivo.` : "",
     ].filter(Boolean);
     const d = await Swal.fire({
@@ -126,6 +127,12 @@ export function exportarSaldos(r, formato, { filtros = {}, total = null } = {}) 
         url: `${base()}/accounting/estoque_sped/exportar/${formato}?${params}`, formato, titulo: `Estoque do bloco K ${mesBr(r.periodo)}`,
         total: total === null ? Number(r.itens) + Number(r.negativos) : total,
     });
+}
+
+/** Ordens do mês com o consumo de cada uma (leiautes simplificado e completo). */
+export function exportarProducao(r, formato, { filtros = {}, total = 0 } = {}) {
+    const params = new URLSearchParams({ apuracao: r.codigo, dados: "producao", ...filtros });
+    abrirExportacao({ url: `${base()}/accounting/estoque_sped/exportar/${formato}?${params}`, formato, titulo: `Produção do bloco K ${mesBr(r.periodo)}`, total });
 }
 
 /** Itens do menu "Mais ações" de uma apuração. */

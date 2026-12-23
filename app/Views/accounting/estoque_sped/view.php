@@ -20,6 +20,10 @@
                         <a class="dropdown-item btn-exportar" href="#" data-formato="xlsx" <?= bloqueio_permissao('1067.04') ?>><i class="fas fa-file-excel text-success mr-2"></i>Planilha Excel (XLSX)</a>
                         <a class="dropdown-item btn-exportar" href="#" data-formato="csv" <?= bloqueio_permissao('1067.04') ?>><i class="fas fa-file-csv text-secondary mr-2"></i>CSV</a>
                         <a class="dropdown-item btn-exportar" href="#" data-formato="pdf" <?= bloqueio_permissao('1067.04') ?>><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
+                        <h6 class="dropdown-header exportar-producao d-none">Produção do mês</h6>
+                        <a class="dropdown-item btn-exportar exportar-producao d-none" href="#" data-dados="producao" data-formato="xlsx" <?= bloqueio_permissao('1067.04') ?>><i class="fas fa-file-excel text-success mr-2"></i>Planilha Excel (XLSX)</a>
+                        <a class="dropdown-item btn-exportar exportar-producao d-none" href="#" data-dados="producao" data-formato="csv" <?= bloqueio_permissao('1067.04') ?>><i class="fas fa-file-csv text-secondary mr-2"></i>CSV</a>
+                        <a class="dropdown-item btn-exportar exportar-producao d-none" href="#" data-dados="producao" data-formato="pdf" <?= bloqueio_permissao('1067.04') ?>><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
                     </div>
                 </div>
                 <button type="button" class="btn btn-outline-secondary" id="btnApurarDeNovo" disabled <?= bloqueio_permissao('1067.02') ?>>
@@ -97,6 +101,44 @@
                 </form>
                 <div id="lista_saldos"></div>
                 <div class="text-center mt-2"><button type="button" class="btn btn-light border d-none" id="btnMaisSaldos">Carregar mais</button></div>
+            </div>
+        </div>
+
+        <div class="card d-none" id="card_producao">
+            <div class="card-header"><h2 class="card-title">Produção do mês</h2></div>
+            <div class="card-body">
+                <p class="ajuda mt-0">Ordens de produção e lotes de montagem com movimento no mês. A quantidade é a que entrou no estoque.</p>
+                <form class="tela-filtros" onsubmit="return false" role="search">
+                    <div class="form-group filtro-largo">
+                        <label for="producao_texto">Buscar</label>
+                        <div class="campo-busca-icone">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                            <input type="search" id="producao_texto" class="form-control" autocomplete="off" placeholder="Número da ordem, código ou descrição do produto">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="producao_situacao">Ordens</label>
+                        <select id="producao_situacao" class="form-control" data-segmentos>
+                            <option value="">Todas</option>
+                            <option value="ARQUIVO">No arquivo</option>
+                            <option value="FORA">De fora</option>
+                        </select>
+                    </div>
+                    <div class="tela-resumo tn-resumo" id="resumo_producao" aria-live="polite"></div>
+                </form>
+                <div id="lista_producao"></div>
+                <div class="text-center mt-2"><button type="button" class="btn btn-light border d-none" id="btnMaisProducao">Carregar mais</button></div>
+            </div>
+        </div>
+
+        <div class="card d-none" id="card_reclassificacoes">
+            <div class="card-header d-flex flex-wrap align-items-center justify-content-between" style="gap:.5rem">
+                <h2 class="card-title mb-0">Reclassificações</h2>
+                <div class="ml-auto"><button type="button" class="btn btn-sm btn-outline-secondary" id="btnReclassificar" <?= bloqueio_permissao('1067.02') ?>><i class="fas fa-plus mr-1"></i> Incluir reclassificação</button></div>
+            </div>
+            <div class="card-body">
+                <p class="ajuda mt-0">Quando parte do estoque de um código passou para outro no mês, como um produto com defeito vendido com outro código. Informe aqui para ir no arquivo.</p>
+                <div id="lista_reclassificacoes"></div>
             </div>
         </div>
 

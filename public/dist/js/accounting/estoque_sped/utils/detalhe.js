@@ -19,9 +19,15 @@ export function blocosResumo(d) {
             d.negativos ? linha("Negativos (ficam de fora)", `<span class="text-danger">${inteiro(d.negativos)}</span>`) : "",
             d.correcoes ? linha("Correções de meses transmitidos", `${inteiro(d.correcoes_incluidas)} de ${inteiro(d.correcoes)}`) : "",
         ].join("")],
+        ["Produção do mês", d.leiaute === "SALDOS" ? "" : [
+            linha("Ordens no arquivo", `<b>${inteiro(d.producoes)}</b>`),
+            d.producoes_fora ? linha("Ordens que ficam de fora", `<span class="text-danger">${inteiro(d.producoes_fora)}</span>`) : "",
+            linha("Reclassificações", inteiro(d.reclassificacoes)),
+        ].join("")],
         ["Por tipo do item", d.tipos_item.map((g) => linha(`${escapar(g.valor)} ${escapar(g.nome)}`, quantidade(g))).join("")],
         ["Onde está o estoque", d.tipos_estoque.map((g) => linha(escapar(g.nome), quantidade(g))).join("")],
         ["Apuração", [
+            linha("Leiaute do bloco K", escapar(d.leiaute_nome)),
             linha("Estoque do dia", dataBr(d.data_estoque)),
             linha("Origem", `${escapar(d.origem_nome)}${d.inventario ? ` (${d.inventario})` : ""}`),
             linha("Apurada", `${dataBr(d.data_apuracao)}${d.apurado_por ? `, ${escapar(d.apurado_por)}` : ""}`),

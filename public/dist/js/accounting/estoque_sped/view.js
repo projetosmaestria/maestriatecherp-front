@@ -1,32 +1,23 @@
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { iniciarHistorico } from "../../helpers/historico.js";
 import { avisoPermissao } from "../../helpers/permissao.js";
-import { escapar, qtd, dataBr, tabela, cartao, base } from "../../helpers/acoes_registro.js";
-import { API, apurar, fechar, reabrir, enviar, exportarSaldos, mesBr } from "./utils/acoes.js";
+import { escapar, qtd, dataBr, cartao, base } from "../../helpers/acoes_registro.js";
+import { API, apurar, fechar, reabrir, enviar, exportarSaldos, exportarProducao, mesBr } from "./utils/acoes.js";
 import { blocosResumo, bloco } from "./utils/detalhe.js";
 import { seloSituacao } from "./utils/listagem.js";
+import { LIMITE, mostrarLista, quantidade, produto } from "./utils/lista.js";
+import { iniciarProducao } from "./utils/producao.js";
 
-/* Uma apuração do estoque do bloco K: resumo, avisos, correções de meses já transmitidos, saldos e o histórico. */
+/* Uma apuração do estoque do bloco K: resumo, avisos, correções de meses já transmitidos, saldos, produção do mês e o histórico. */
 
 const URL_API = () => `${API}/${encodeURIComponent($("#id").val())}`;
-const LIMITE = 50;
 const semPermissao = (el) => el.hasAttribute("data-sem-permissao");
 let registro = null;
 let totalSaldos = 0;
 let pedidoSaldos = 0;
+let producao = null;
 
-/** Lista em tabela e, no celular, em cartões (sem rolagem lateral). Com offset, acrescenta ao fim. */
-function mostrarLista(sel, { cabecalho, linhas, cartoes, vazio, offset = 0 }) {
-    if (offset) {
-        $(sel).find("tbody").append(linhas.join(""));
-        $(sel).find(".lista-cartoes").append(cartoes.join(""));
-        return;
-    }
-    $(sel).html(linhas.length ? `<div class="d-none d-md-block">${tabela(cabecalho, linhas, vazio)}</div><div class="lista-cartoes d-md-none">${cartoes.join("")}</div>` : tabela(cabecalho, [], vazio));
-}
 const consultar = (url, parametros = {}) => api_requisicao("GET", `${URL_API()}${url}?${new URLSearchParams(parametros)}`, null, { silencioso: true });
-const quantidade = (v, unidade) => `<span class="text-nowrap grid-numero${v < 0 ? " text-danger" : ""}">${qtd(v, 3)} ${escapar(unidade)}</span>`;
-const produto = (l) => `<div class="grid-titulo"><a href="${base()}/general/products/view/${l.produto}" target="_blank" rel="noopener">${escapar(l.produto_nome)}</a></div><div class="grid-subtitulo">Código ${l.produto} · ${escapar(l.tipo_item)} ${escapar(l.tipo_item_nome)}</div>`;
 const local = (l) => `${escapar(l.tipo_estoque_nome)}${l.participante ? `<div class="grid-subtitulo">${escapar(l.participante_nome || l.participante)}</div>` : ""}`;
 
 /* ---------------- resumo */
@@ -117,10 +108,11 @@ async function carregarResumo() {
 }
 
 async function carregar() {
-    if (await carregarResumo()) await Promise.all([carregarCorrecoes(), carregarSaldos()]);
+    if (await carregarResumo()) await Promise.all([carregarCorrecoes(), carregarSaldos(), producao.carregar()]);
 }
 
 $(async function () {
+    producao = iniciarProducao({ consultar, registro: () => registro, url: URL_API, aoMudar: carregarResumo });
     await carregar();
     let temporizador = null;
     $("#saldo_texto").on("input", () => { clearTimeout(temporizador); temporizador = setTimeout(() => carregarSaldos(), 350); });
@@ -150,6 +142,8 @@ $(async function () {
     });
     $(".btn-exportar").on("click", function (e) {
         e.preventDefault();
-        if (!semPermissao(this)) exportarSaldos(registro, $(this).data("formato"), { filtros: filtrosSaldos(), total: totalSaldos });
+        if (semPermissao(this)) return;
+        if ($(this).data("dados") === "producao") exportarProducao(registro, $(this).data("formato"), { filtros: producao.filtros(), total: producao.total() });
+        else exportarSaldos(registro, $(this).data("formato"), { filtros: filtrosSaldos(), total: totalSaldos });
     });
 });

@@ -20,9 +20,10 @@ class Estoque_sped extends BaseController
     protected $scripts_m = [];
     protected $curl;
 
-    private const ORDENACOES = ['periodo', 'empresa', 'origem', 'itens', 'negativos', 'terceiros', 'correcoes', 'situacao', 'data_apuracao', 'apurado_por', 'data_fechamento', 'fechado_por'];
+    private const ORDENACOES = ['periodo', 'empresa', 'origem', 'itens', 'negativos', 'terceiros', 'correcoes', 'situacao', 'leiaute', 'producoes', 'producoes_fora', 'data_apuracao', 'apurado_por', 'data_fechamento', 'fechado_por'];
     private const SITUACOES = ['ABERTA' => 'Aberta', 'FECHADA' => 'Fechada'];
     private const SITUACOES_SALDO = ['ARQUIVO' => 'No arquivo', 'NEGATIVO' => 'Negativos'];
+    private const SITUACOES_PRODUCAO = ['ARQUIVO' => 'No arquivo', 'FORA' => 'Fora do arquivo'];
     private const TIPOS_ESTOQUE = ['PROPRIO' => 'Próprio, na empresa', 'PROPRIO_COM_TERCEIROS' => 'Próprio, com terceiros', 'DE_TERCEIROS' => 'De terceiros, na empresa'];
     private const TIPOS_ITEM = ['00' => 'Mercadoria para revenda', '01' => 'Matéria-prima', '02' => 'Embalagem', '03' => 'Produto em processo', '04' => 'Produto acabado',
         '05' => 'Subproduto', '06' => 'Produto intermediário', '10' => 'Outros insumos'];
@@ -82,9 +83,10 @@ class Estoque_sped extends BaseController
     }
 
     /**
-     * Exporta as apurações da listagem ou, com ?apuracao=, os saldos de uma delas.
+     * Exporta as apurações da listagem ou, com ?apuracao=, os saldos ou a produção de uma delas.
      * GET accounting/estoque_sped/exportar/{csv|xlsx|pdf}?texto=&filial=&situacao=&mes_inicial=&mes_final=&avancado=&colunas=&ordem=&direcao=
      * GET accounting/estoque_sped/exportar/{csv|xlsx|pdf}?apuracao=&texto=&situacao=&tipo_estoque=&tipo_item=
+     * GET accounting/estoque_sped/exportar/{csv|xlsx|pdf}?apuracao=&dados=producao&texto=&situacao=
      */
     public function exportar($formato = 'xlsx')
     {
@@ -96,7 +98,10 @@ class Estoque_sped extends BaseController
             return $negado;
         }
         $apuracao = (string) $this->request->getGet('apuracao');
-        return preg_match('/^\d+$/', $apuracao) ? $this->exportarSaldos($formato, (int) $apuracao) : $this->exportarListagem($formato);
+        if (!preg_match('/^\d+$/', $apuracao)) {
+            return $this->exportarListagem($formato);
+        }
+        return $this->parametro('dados') === 'producao' ? $this->exportarProducao($formato, (int) $apuracao) : $this->exportarSaldos($formato, (int) $apuracao);
     }
 
     private function parametro(string $nome): string
@@ -234,6 +239,58 @@ class Estoque_sped extends BaseController
         return $formato === 'csv'
             ? $exportacao->csv($arquivo, $linhas)
             : $exportacao->xlsx($arquivo, $titulo, $linhas, $descricao, [3], 'B2');
+    }
+
+    /** Produção de uma apuração: no PDF, uma linha por ordem; na planilha e no CSV, uma por componente consumido. */
+    private function exportarProducao(string $formato, int $id)
+    {
+        $texto = $this->parametro('texto');
+        $situacao = isset(self::SITUACOES_PRODUCAO[$this->parametro('situacao')]) ? $this->parametro('situacao') : '';
+        [$dados, $erro] = $this->buscar('contabil_estoque_sped/' . $id . '/producao', array_filter(['texto' => $texto, 'situacao' => $situacao], fn($v) => $v !== ''));
+        if ($erro) {
+            return $erro;
+        }
+
+        $a = $dados->apuracao;
+        $exportacao = new Exportacao($this->curl);
+        $dataBr = fn($v) => $v ? date('d/m/Y', strtotime($v)) : '';
+        $arquivo = sprintf('producao-bloco-k-%d-%02d-empresa-%d', $a->ano, $a->mes, $a->filial);
+        $titulo = 'Produção do bloco K ' . sprintf('%02d/%d', $a->mes, $a->ano);
+        $partes = [$a->empresa, 'Leiaute: ' . $a->leiaute_nome, 'Situação: ' . $a->situacao_nome];
+        if ($texto !== '') $partes[] = 'Busca: "' . $texto . '"';
+        if ($situacao !== '') $partes[] = 'Ordens: ' . self::SITUACOES_PRODUCAO[$situacao];
+        $descricao = implode(' · ', $partes);
+        $origem = fn($o) => $o->origem === 'MONTAGEM' ? 'Lote de montagem' : 'Ordem de produção';
+        $numero = fn($o) => preg_replace('/^LM/', '', (string) $o->documento);
+
+        if ($formato === 'pdf') {
+            $qtd = fn($v) => rtrim(rtrim(number_format((float) $v, 6, ',', '.'), '0'), ',');
+            $colunasPdf = [
+                ['titulo' => 'Ordem', 'largura' => '15%'],
+                ['titulo' => 'Produto', 'largura' => '33%'],
+                ['titulo' => 'Início', 'largura' => '10%'],
+                ['titulo' => 'Conclusão', 'largura' => '10%'],
+                ['titulo' => 'Produzido', 'largura' => '12%', 'classe' => 'num'],
+                ['titulo' => 'No arquivo', 'largura' => '20%'],
+            ];
+            $linhas = array_map(fn($o) => [
+                ['texto' => $numero($o), 'sub' => $origem($o)], ['texto' => (string) $o->produto_nome, 'sub' => 'Código ' . $o->produto],
+                $dataBr($o->inicio), $o->conclusao ? $dataBr($o->conclusao) : 'Em andamento', $qtd($o->quantidade) . ' ' . $o->unidade, $o->no_arquivo ? 'Sim' : 'Não: ' . $o->motivo_nome,
+            ], $dados->data);
+            return $exportacao->pdf($arquivo, $titulo, $colunasPdf, $linhas, $descricao);
+        }
+
+        $linhas = [['Origem', 'Número', 'Código', 'Produto', 'Início', 'Conclusão', 'Produzido no mês', 'Unidade', 'No arquivo', 'Motivo', 'Data do consumo', 'Código do componente', 'Componente', 'Quantidade consumida', 'Unidade do componente']];
+        foreach ($dados->data as $o) {
+            $ordem = [$origem($o), $numero($o), (int) $o->produto, (string) $o->produto_nome, $dataBr($o->inicio), $dataBr($o->conclusao), (float) $o->quantidade, (string) $o->unidade,
+                $o->no_arquivo ? 'Sim' : 'Não', (string) $o->motivo_nome];
+            foreach ($o->consumos ?: [null] as $c) {
+                $linhas[] = array_merge($ordem, $c ? [$dataBr($c->data), (int) $c->produto, (string) $c->produto_nome, (float) $c->quantidade, (string) $c->unidade] : ['', '', '', '', '']);
+            }
+        }
+        return $formato === 'csv'
+            ? $exportacao->csv($arquivo, $linhas)
+            : $exportacao->xlsx($arquivo, $titulo, $linhas, $descricao, [2], 'C2');
     }
 
     private function descreverFiltros(array $f): string
