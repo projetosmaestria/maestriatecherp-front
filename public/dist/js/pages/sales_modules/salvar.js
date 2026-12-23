@@ -3,7 +3,8 @@ import { lerItens, Impostos, totalCalculado, calculoAtivo } from "./impostos.js"
 import { DecimalToFloat, getSalesRedirectUrl } from "./helper.js";
 import { camposFiscaisGravacao, faltaTransacaoParaFinalizar } from "./campos_fiscais.js";
 import { tratarConflitoVenda, versaoDoFormulario } from "../../helpers/conflito_venda.js";
-import { extrasDoItem, conferirAntesDeGravar, pedirAutorizacaoDesconto } from "./preco_venda.js";
+import { extrasDoItem, conferirAntesDeGravar } from "./preco_venda.js";
+import { gravarComConfirmacoes } from "../../general/sales/utils/travas_orcamento.js";
 import { camposProjeto } from "./projeto.js";
 
 /*
@@ -81,6 +82,8 @@ async function Salvar(situacao = "EA"){
         cliente_id: $('#cliente_id').val(),
         vendedor_id: $('#vendedor_id').val(),
         previsao_entrega: $('#previsao_entrega').val(),
+        // Validade só quando o usuário mudou (017.66); sem ela, a API usa a padrão da empresa ou mantém a gravada
+        ...($('#data_validade').attr('data-alterada') ? { data_validade: $('#data_validade').val() } : {}),
         contato: $('#contato').val(),
         setor_id: $('#setor_id').val(),
         centro_custo_id: $('#centro_custo_id').val() || 0,
@@ -139,18 +142,12 @@ async function Salvar(situacao = "EA"){
     if ($("#status").val() != undefined) pedido.status = $("#status").val();
     if ($("#tecnico_id").val() != undefined) pedido.tecnico_orcamento_os_id = $("#tecnico_id").val();
 
-    const enviar = () => (codigo
-        ? api_requisicao('PUT', '/pedidos_venda/' + codigo, pedido)
-        : api_requisicao('POST', '/pedidos_venda', pedido));
-    let resposta = await enviar();
-    // Finalizar acima do desconto máximo do vendedor (parâmetro da empresa): pede a autorização e grava de novo
-    const autorizacao = await pedirAutorizacaoDesconto(resposta);
-    if (autorizacao === null) { restaurarBotoes(); return; }
-    if (autorizacao) {
-        pedido.autorizacao_desconto = autorizacao;
-        resposta = await enviar();
-    }
+    // Autorização do desconto e confirmações das travas (cliente bloqueado, vencido, sem estoque): pergunta e grava de novo
+    const resposta = await gravarComConfirmacoes((extras) => (codigo
+        ? api_requisicao('PUT', '/pedidos_venda/' + codigo, { ...pedido, ...extras })
+        : api_requisicao('POST', '/pedidos_venda', { ...pedido, ...extras })), { filial: $('#filial_id').val() || 0, orcamento: codigo || 0 });
     restaurarBotoes();
+    if (!resposta) return;
 
     if (!resposta.ok) {
         if (await tratarConflitoVenda(resposta)) return;
