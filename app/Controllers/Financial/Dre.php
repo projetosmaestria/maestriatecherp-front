@@ -116,27 +116,19 @@ class Dre extends BaseController
         foreach ($dre->linhas as $l) {
             $valores = array_map(fn($p) => round((float) ($l->valores->$p ?? 0), 2), $periodos);
             $linhas[] = array_merge(
-                [$l->nome, ['contas' => 'Contas', 'variavel' => 'Variável', 'formula' => 'Fórmula'][$l->tipo] ?? $l->tipo],
+                [$l->nome, ['contas' => 'Contas', 'variavel' => 'Variável', 'formula' => 'Fórmula', 'misto' => 'Misto'][$l->tipo] ?? $l->tipo],
                 $valores,
                 count($periodos) > 1 ? [round((float) $l->acumulado, 2)] : [],
                 [$l->percentual_acumulado === null ? '' : round((float) $l->percentual_acumulado, 2)]
             );
-            // Variáveis do bloco e contas do plano financeiro, recuadas pelo nível da árvore
-            foreach (self::variaveisDoBloco($l) as $v) {
-                $daVariavel = array_map(fn($p) => round((float) ($v->valores->$p ?? 0), 2), $periodos);
+            // Composição do bloco (partes do misto, variáveis, contas e blocos da fórmula), recuada pelo nível da árvore
+            foreach (self::composicaoDaLinha($l) as $item) {
+                $doMes = array_map(fn($p) => round((float) ($item['valores']->$p ?? 0), 2), $periodos);
                 $linhas[] = array_merge(
-                    ['    ' . self::nomeVariavel($l, $v), 'Variável'],
-                    $daVariavel,
-                    count($periodos) > 1 ? [round(array_sum($daVariavel), 2)] : [],
-                    ['']
-                );
-            }
-            foreach (self::contasDaArvore($l) as [$nivel, $no]) {
-                $linhas[] = array_merge(
-                    [str_repeat('    ', $nivel) . $no->cod_contabil . ' - ' . $no->nome, 'Conta'],
-                    array_map(fn($p) => round((float) ($no->valores->$p ?? 0), 2), $periodos),
-                    count($periodos) > 1 ? [round((float) $no->acumulado, 2)] : [],
-                    [$acumBase ? round((float) $no->acumulado / $acumBase * 100, 2) : '']
+                    [str_repeat('    ', $item['nivel']) . $item['nome'], $item['tipo']],
+                    $doMes,
+                    count($periodos) > 1 ? [round(array_sum($doMes), 2)] : [],
+                    [$item['percentual'] && $acumBase ? round(array_sum($doMes) / $acumBase * 100, 2) : '']
                 );
             }
         }
@@ -212,7 +204,7 @@ class Dre extends BaseController
             !empty($f->empresas) ? (count((array) $f->empresas) > 1 ? 'Empresas: ' : 'Empresa: ') . implode(', ', (array) $f->empresas) : 'Empresas: liberadas',
             !empty($f->projetos) ? 'Projetos: ' . implode(', ', (array) $f->projetos) : null,
             !empty($query['centro_custo']) ? 'Centros de custo: ' . $query['centro_custo'] : null,
-            'Total no DRE: R$ ' . self::moeda((float) $dados->soma),
+            ($dados->bloco->tipo ?? '') === 'misto' ? 'Total das contas no DRE (sem as variáveis e a fórmula do bloco): R$ ' . self::moeda((float) $dados->soma) : 'Total no DRE: R$ ' . self::moeda((float) $dados->soma),
             'Receitas positivas, despesas negativas',
         ]);
         $filtros = implode(' · ', $partes);
@@ -278,23 +270,15 @@ class Dre extends BaseController
             if ($varios) $tr .= '<td class="num">' . self::moeda((float) $l->acumulado) . '</td>';
             $tr .= '<td class="num">' . ($l->percentual_acumulado === null ? '—' : number_format((float) $l->percentual_acumulado, 2, ',', '.') . '%') . '</td>';
             $corpo .= "<tr{$classe}>{$tr}</tr>";
-            foreach (self::variaveisDoBloco($l) as $v) {
-                $tr = '<td class="linha" style="padding-left:15px">' . esc(self::nomeVariavel($l, $v)) . '</td>';
+            foreach (self::composicaoDaLinha($l) as $item) {
+                $tr = '<td class="linha" style="padding-left:' . (5 + $item['nivel'] * 10) . 'px">' . esc($item['nome']) . '</td>';
                 $soma = 0.0;
                 foreach ($periodos as $p) {
-                    $soma += (float) ($v->valores->$p ?? 0);
-                    $tr .= '<td class="num">' . self::moeda((float) ($v->valores->$p ?? 0)) . '</td>';
+                    $soma += (float) ($item['valores']->$p ?? 0);
+                    $tr .= '<td class="num">' . self::moeda((float) ($item['valores']->$p ?? 0)) . '</td>';
                 }
                 if ($varios) $tr .= '<td class="num">' . self::moeda($soma) . '</td>';
-                $corpo .= '<tr class="conta">' . $tr . '<td class="num">—</td></tr>';
-            }
-            foreach (self::contasDaArvore($l) as [$nivel, $no]) {
-                $tr = '<td class="linha" style="padding-left:' . (5 + $nivel * 10) . 'px">' . esc($no->cod_contabil . ' - ' . $no->nome) . '</td>';
-                foreach ($periodos as $p) {
-                    $tr .= '<td class="num">' . self::moeda((float) ($no->valores->$p ?? 0)) . '</td>';
-                }
-                if ($varios) $tr .= '<td class="num">' . self::moeda((float) $no->acumulado) . '</td>';
-                $tr .= '<td class="num">' . ($acumBase ? number_format((float) $no->acumulado / $acumBase * 100, 2, ',', '.') . '%' : '—') . '</td>';
+                $tr .= '<td class="num">' . ($item['percentual'] && $acumBase ? number_format($soma / $acumBase * 100, 2, ',', '.') . '%' : '—') . '</td>';
                 $corpo .= '<tr class="conta">' . $tr . '</tr>';
             }
         }
@@ -310,10 +294,36 @@ class Dre extends BaseController
         return '<table class="dre"><thead><tr>' . $cab . '</tr></thead><tbody>' . $corpo . '</tbody></table>' . $cmv . $avisos;
     }
 
+    /**
+     * O que compõe uma linha do DRE, na ordem da tela: [nivel, nome, tipo, valores por mês, percentual (mostra o % s/ base)].
+     * No bloco misto, cada parte (contas, variáveis e fórmula) vem com o valor dela e o conteúdo um nível abaixo.
+     */
+    private static function composicaoDaLinha($linha): array
+    {
+        $variaveis = array_map(fn($v) => ['nivel' => 1, 'nome' => self::nomeVariavel($linha, $v), 'tipo' => 'Variável', 'valores' => $v->valores ?? null, 'percentual' => false], array_values(self::variaveisDoBloco($linha)));
+        $contas = array_map(fn($c) => ['nivel' => $c[0], 'nome' => $c[1]->cod_contabil . ' - ' . $c[1]->nome, 'tipo' => 'Conta', 'valores' => $c[1]->valores ?? null, 'percentual' => true], self::contasDaArvore($linha));
+        if ($linha->tipo !== 'misto' || empty($linha->composicao)) return array_merge($variaveis, $contas);
+
+        $c = $linha->composicao;
+        $referencias = array_map(fn($r) => ['nivel' => 1, 'nome' => $r->nome . ' (bloco ' . $r->ordem . ', ' . ($r->operador === '-' ? 'abate' : 'soma') . ')', 'tipo' => 'Bloco', 'valores' => $r->valores, 'percentual' => true], (array) ($c->referencias ?? []));
+        $itens = [];
+        $partes = [
+            ['Contas do plano financeiro', $c->contas ?? null, $contas, !empty($linha->contas)],
+            ['Variáveis', $c->variaveis ?? null, $variaveis, $variaveis !== []],
+            ['Fórmula', $c->formula ?? null, $referencias, $referencias !== []],
+        ];
+        foreach ($partes as [$nome, $valores, $conteudo, $usa]) {
+            if (!$usa) continue;
+            $itens[] = ['nivel' => 1, 'nome' => $nome, 'tipo' => 'Parte do bloco', 'valores' => $valores, 'percentual' => true];
+            foreach ($conteudo as $item) $itens[] = ['nivel' => $item['nivel'] + 1] + $item;
+        }
+        return $itens;
+    }
+
     /** Variáveis de um bloco, cada uma com os valores por mês (a API antiga devolvia só uma, em "variavel"). */
     private static function variaveisDoBloco($linha): array
     {
-        if ($linha->tipo !== 'variavel') return [];
+        if (!in_array($linha->tipo, ['variavel', 'misto'], true)) return [];
         if (isset($linha->variaveis)) return (array) $linha->variaveis;
         $v = $linha->variavel ?? null;
         return $v ? [(object) array_merge((array) $v, ['operador' => '+', 'editavel' => !empty($linha->editavel), 'valores' => $linha->brutos ?? null])] : [];
@@ -323,7 +333,7 @@ class Dre extends BaseController
     private static function nomeVariavel($linha, $v): string
     {
         $nome = trim((!empty($v->identificador) ? $v->identificador . ' - ' : '') . ($v->nome ?: $linha->nome));
-        $operacao = $v->operador === '-' ? ', subtrai' : (count(self::variaveisDoBloco($linha)) > 1 ? ', soma' : '');
+        $operacao = $v->operador === '-' ? ', subtrai' : ($linha->tipo === 'misto' || count(self::variaveisDoBloco($linha)) > 1 ? ', soma' : '');
         return $nome . ' (' . (!empty($v->editavel) ? 'digitada' : 'calculada') . $operacao . ')';
     }
 
