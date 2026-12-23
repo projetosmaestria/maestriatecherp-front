@@ -175,9 +175,29 @@ $ufs = $estados ?? [];
                             <button type="button" class="btn btn-sm btn-outline-secondary" id="ns_produto_incluir"><i class="fas fa-plus mr-1"></i> Incluir produto</button>
                         </div>
                         <div class="card-body p-0">
+                            <div class="d-none" id="ns_lote"><div class="px-3 py-2 border-bottom d-flex flex-wrap align-items-center justify-content-between" style="gap:.5rem">
+                                <span class="ajuda mb-0" id="ns_lote_texto" aria-live="polite"></span>
+                                <div class="btn-group">
+                                    <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false"><i class="fas fa-layer-group mr-1"></i> <span id="ns_lote_rotulo">Aplicar a todos</span></button>
+                                    <div class="dropdown-menu dropdown-menu-right">
+                                    <a class="dropdown-item" href="#" data-lote="unidade"><i class="fas fa-ruler fa-fw mr-2 text-muted"></i>Unidade de medida</a>
+                                    <a class="dropdown-item" href="#" data-lote="cfop"><i class="fas fa-hashtag fa-fw mr-2 text-muted"></i>CFOP</a>
+                                    <div class="dropdown-divider"></div>
+                                    <a class="dropdown-item" href="#" data-lote="origem"><i class="fas fa-globe-americas fa-fw mr-2 text-muted"></i>Origem da mercadoria</a>
+                                    <a class="dropdown-item" href="#" data-lote="icms"><i class="fas fa-balance-scale fa-fw mr-2 text-muted"></i>ICMS</a>
+                                    <a class="dropdown-item" href="#" data-lote="ipi"><i class="fas fa-balance-scale fa-fw mr-2 text-muted"></i>IPI</a>
+                                    <a class="dropdown-item" href="#" data-lote="pis_cofins"><i class="fas fa-balance-scale fa-fw mr-2 text-muted"></i>PIS/COFINS</a>
+                                    <a class="dropdown-item" href="#" data-lote="regra"><i class="fas fa-undo fa-fw mr-2 text-muted"></i>Voltar à regra fiscal</a>
+                                    <div class="dropdown-divider"></div>
+                                    <a class="dropdown-item" href="#" data-lote="ordem_compra"><i class="fas fa-file-signature fa-fw mr-2 text-muted"></i>Ordem de compra do cliente</a>
+                                    <a class="dropdown-item" href="#" data-lote="drawback" id="ns_lote_drawback"><i class="fas fa-ship fa-fw mr-2 text-muted"></i>Drawback</a>
+                                    </div>
+                                </div>
+                            </div></div>
                             <table class="table grid-padrao mb-0 ns-itens" id="ns_tabela_produtos">
                                 <thead>
                                     <tr>
+                                        <th class="ns-col-marca"><input type="checkbox" id="ns_marcar_todos" aria-label="Marcar todos os produtos"></th>
                                         <th>Produto</th>
                                         <th class="text-right ns-col-qtd">Qtde</th>
                                         <th class="text-right ns-col-valor">Unitário</th>
@@ -284,7 +304,7 @@ $ufs = $estados ?? [];
                                     </div>
                                 </div>
                             </div>
-                            <div class="table-responsive-sm">
+                            <div>
                                 <table class="table table-sm grid-padrao mb-1" id="ns_tabela_parcelas">
                                     <thead><tr><th class="ns-col-parcela">Parcela</th><th>Vencimento</th><th class="text-right">Valor</th><th class="d-none d-md-table-cell">Tipo</th><th class="ns-col-acoes"><span class="sr-only">Ações</span></th></tr></thead>
                                     <tbody></tbody>
@@ -493,6 +513,8 @@ $ufs = $estados ?? [];
 <style>
     /* Exclusivo da nota de saída: colunas de digitação dos itens (sem rolagem lateral até 390 px) */
     .nota-saida .ns-itens td { vertical-align: middle; }
+    #ns_janela .table td:first-child { white-space: normal; overflow-wrap: anywhere; }
+    .nota-saida .ns-col-marca { width: 36px; text-align: center; }
     .nota-saida .ns-col-qtd { width: 90px; }
     .nota-saida .ns-col-valor { width: 120px; }
     .nota-saida .ns-col-acoes { width: 76px; white-space: nowrap; text-align: right; }
@@ -502,6 +524,8 @@ $ufs = $estados ?? [];
     @media (max-width: 575.98px) {
         .nota-saida .ns-col-qtd { width: 64px; }
         .nota-saida .ns-col-valor { width: 84px; }
+        .nota-saida .ns-col-marca { width: 26px; }
+        .nota-saida .ns-itens .grid-titulo, .nota-saida .ns-itens .grid-subtitulo { overflow-wrap: anywhere; }
         .nota-saida .ns-col-acoes { width: 60px; }
         .nota-saida .ns-itens td, .nota-saida .ns-itens th { padding-left: .3rem; padding-right: .3rem; }
         .nota-saida .ns-itens, .nota-saida #ns_tabela_parcelas { table-layout: fixed; width: 100%; }

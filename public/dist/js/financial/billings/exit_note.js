@@ -11,8 +11,9 @@ import {
 import { iniciarOutrasDespesas, dadosOutrasDespesas } from "./utils/composicao_nota.js";
 import { estado, lerNum, fmt, reais, escapar, aoMudar, mudou, semPermissao, listarPendencias, guardarNome, nomeDe } from "./saida/util.js";
 import { iniciarItens, desenharItens, atualizarSubtitulos, corpoItens, pendenciasItens, reprecificar, definirListas, trazerItensDevolucao } from "./saida/itens.js";
+import { iniciarLote } from "./saida/itens_lote.js";
 import {
-    iniciarFinanceiro, desenharParcelas, desenharVendedores, desenharReferenciadas, corpoParcelas, pendenciasParcelas, definirTipos,
+    iniciarFinanceiro, desenharParcelas, desenharVendedores, desenharReferenciadas, corpoParcelas, corpoHistoricos, pendenciasParcelas, definirTipos,
 } from "./saida/financeiro.js";
 
 /*
@@ -269,6 +270,7 @@ function montarCorpo() {
         const forma = Number($("#ns_forma").val()) || 0;
         if (formaTocada || forma) corpo.forma_pagamento = forma;
         corpo.parcelas = corpoParcelas();
+        corpo.historico_parcelas = corpoHistoricos();
         if (d && d.tipo === "C") {
             if (estado.responsavel) corpo.responsavel_financeiro = estado.responsavel.codigo;
             if (valorCampo("#ns_adicional")) corpo.adicional_financeiro = valorCampo("#ns_adicional");
@@ -334,6 +336,11 @@ async function aplicarPrevia(p) {
             $("#ns_forma").val(p.forma_pagamento || "").data("anterior", p.forma_pagamento || 0);
         }
         if (!tabelaInicial) tabelaInicial = String(p.tabela || "");
+        // Tabela "A do cliente": a do cadastro dele vem na prévia; os itens com o preço calculado são refeitos com ela
+        if (!$("#ns_tabela").val() && (estado.destinatario.tabela || 0) !== (Number(p.tabela) || 0)) {
+            estado.destinatario.tabela = Number(p.tabela) || 0;
+            if (estado.produtos.some((i) => i.precoAuto && !i.origem)) reprecificar();
+        }
     }
     $("#ns_card_exportacao").toggleClass("d-none", !p.exportacao);
     estado.vendedoresPadrao = Array.isArray(p.vendedores) ? p.vendedores : [];
@@ -564,6 +571,7 @@ function ligar() {
 async function iniciar() {
     aoMudar(agendarPrevia);
     iniciarItens();
+    iniciarLote();
     iniciarFinanceiro();
     iniciarOutrasDespesas({ aoMudar: () => mudou() });
     ligar();

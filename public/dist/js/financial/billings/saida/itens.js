@@ -14,15 +14,17 @@ import { estado, novoUid, lerNum, arred, fmt, fmtQtd, reais, escapar, mudou, sem
  * origem com o saldo que ainda pode ser devolvido (GET /faturamentos/saida/devolucao/:nota).
  */
 
-const CFOPS_DRAWBACK = ["7127", "7211"];
-const ORIGENS = {
+export const CFOPS_DRAWBACK = ["7127", "7211"];
+export const ORIGENS = {
     0: "0 - Nacional", 1: "1 - Estrangeira, importação direta", 2: "2 - Estrangeira, adquirida no mercado interno",
     3: "3 - Nacional, conteúdo de importação acima de 40%", 4: "4 - Nacional, produção por processos básicos",
     5: "5 - Nacional, conteúdo de importação até 40%", 6: "6 - Estrangeira, importação direta sem similar (CAMEX)",
     7: "7 - Estrangeira, mercado interno sem similar (CAMEX)", 8: "8 - Nacional, conteúdo de importação acima de 70%",
 };
-const digitos = (t) => String(t || "").replace(/\D/g, "");
+export const digitos = (t) => String(t || "").replace(/\D/g, "");
 const totalItem = (i) => arred(arred(i.quantidade * i.valor_unitario) - (i.desconto || 0));
+/** A grade foi redesenhada: itens_lote.js põe a coluna de seleção. */
+export const ganchos = { aposDesenhar: () => {} };
 let setores = [];
 let tabelas = [];
 
@@ -33,9 +35,16 @@ export function definirListas({ setores: s = [], tabelas: t = [] }) {
 
 /* ---------- desenho ---------- */
 
-function previaDoItem(indice) {
+export function previaDoItem(indice) {
     const p = estado.previa && Array.isArray(estado.previa.itens) ? estado.previa.itens[indice] : null;
     return p || null;
+}
+
+/** "Tributos digitados" (item inteiro) ou só os grupos trocados: "ICMS e IPI digitados". */
+function textoTributos(t) {
+    if (!t.grupos) return "Tributos digitados";
+    const nomes = Object.entries({ origem: "Origem", icms: "ICMS", ipi: "IPI", pis_cofins: "PIS/COFINS" }).filter(([k]) => t.grupos[k] !== undefined).map(([, v]) => v);
+    return `${nomes.join(", ").replace(/, ([^,]*)$/, " e $1")} ${nomes.length > 1 ? "digitados" : nomes[0] === "Origem" ? "digitada" : "digitado"}`;
 }
 
 function seloProduto(i, indice) {
@@ -47,7 +56,7 @@ function seloProduto(i, indice) {
     if (p && (p.icms || p.st || p.ipi)) partes.push(`ICMS ${fmt(p.icms)}${p.st ? ` · ST ${fmt(p.st)}` : ""}${p.ipi ? ` · IPI ${fmt(p.ipi)}` : ""}`);
     const selos = [];
     if (i.semPreco) selos.push('<span class="badge badge-warning">Sem preço na tabela</span>');
-    if (i.tributos) selos.push('<span class="badge badge-info">Tributos digitados</span>');
+    if (i.tributos) selos.push(`<span class="badge badge-info">${escapar(textoTributos(i.tributos))}</span>`);
     if (i.tabela) selos.push(`<span class="badge badge-light border">Tabela ${escapar(i.tabela)}</span>`);
     if (i.custo_unitario !== null && i.custo_unitario !== undefined) selos.push(`<span class="badge badge-light border">Custo ${fmt(i.custo_unitario)}</span>`);
     if (i.drawback) selos.push(`<span class="badge badge-light border">Drawback ${escapar(i.drawback)}</span>`);
@@ -72,7 +81,9 @@ function menuProduto(i) {
         item("tributos", "fa-balance-scale", "Tributos"),
         item("origem", "fa-globe-americas", "Origem da mercadoria"),
         item("ibscbs", "fa-landmark", "IBS/CBS"),
+        item("difal", "fa-calculator", "Cálculo do DIFAL"),
         '<div class="dropdown-divider"></div>',
+        item("unidade", "fa-ruler", "Unidade de medida"),
         item("tabela", "fa-tags", "Tabela de preços"),
         item("custo", "fa-coins", "Custo"),
         item("setor", "fa-warehouse", "Setor de estoque"),
@@ -121,13 +132,14 @@ export function desenharItens() {
     $("#ns_tabela_servicos tbody").html(estado.servicos.map((i, n) => linha(i, n, "S")).join(""));
     $("#ns_produtos_vazio").toggleClass("d-none", estado.produtos.length > 0);
     $("#ns_servicos_vazio").toggleClass("d-none", estado.servicos.length > 0);
+    ganchos.aposDesenhar();
 }
 
 /** Atualiza só as linhas de informação (CFOP, impostos) depois da prévia, sem redesenhar os campos digitados. */
 export function atualizarSubtitulos() {
     estado.produtos.forEach((i, n) => {
         const $tr = $(`#ns_tabela_produtos tr[data-uid="${i.uid}"]`);
-        $tr.find("td:first").html(`<div class="grid-titulo">${escapar(i.descricao || `Produto ${i.produto}`)}</div>${seloProduto(i, n)}`);
+        $tr.find(".grid-titulo").parent().html(`<div class="grid-titulo">${escapar(i.descricao || `Produto ${i.produto}`)}</div>${seloProduto(i, n)}`);
         $tr.find(".ns-total").text(fmt(totalItem(i)));
     });
     estado.servicos.forEach((i) => $(`#ns_tabela_servicos tr[data-uid="${i.uid}"] .ns-total`).text(fmt(totalItem(i))));
@@ -145,19 +157,22 @@ export async function precificar(itens) {
         filial: estado.filial,
         cliente: estado.destinatario && estado.destinatario.tipo === "C" ? estado.destinatario.codigo : 0,
         forma_pagamento: Number($("#ns_forma").val()) || 0,
-        tabela: Number($("#ns_tabela").val()) || 0,
-        produtos: lista.map((i) => ({ produto: i.produto, sequencia: i.uid, tabela: i.tabela || undefined })),
+        // "A do cliente": a tabela do cadastro dele, a mesma que a gravação usa
+        tabela: Number($("#ns_tabela").val()) || Number(estado.destinatario && estado.destinatario.tabela) || 0,
+        produtos: lista.map((i) => ({ produto: i.produto, sequencia: i.uid, tabela: i.tabela || undefined, item_unid: i.item_unid || undefined })),
     };
     const r = await api_requisicao("POST", "/pedidos_venda/precos", corpo);
     if (!r.ok || !r.dados) return;
     for (const p of r.dados.produtos || []) {
         const i = lista.find((x) => x.uid === Number(p.sequencia));
         if (!i) continue;
+        i.unidades = p.unidades || [];
         i.semPreco = !!p.sem_preco;
         if (!i.precoAuto) continue;
         i.valor_unitario = Number(p.unitario) || 0;
         i.desconto = arred(i.quantidade * i.valor_unitario * (Number(p.desconto_perc) || 0) / 100);
-        if (p.unidade && p.unidade.sigla && !i.unidade) i.unidade = p.unidade.sigla;
+        // Sem unidade escolhida, vale a do preço (a padrão de saída)
+        if (p.unidade && p.unidade.sigla && !i.item_unid) i.unidade = p.unidade.sigla;
     }
 }
 
@@ -261,8 +276,18 @@ function digitou($input) {
 
 /* ---------- ações por item ---------- */
 
-function campo(id, rotulo, valor = "", extra = "") {
+export function campo(id, rotulo, valor = "", extra = "") {
     return `<div class="form-group"><label for="${id}">${rotulo}</label><input type="text" class="form-control" id="${id}" value="${escapar(valor)}" ${extra}></div>`;
+}
+
+/** Impostos calculados pela prévia no formato da janela "Tributos". */
+function tributosDaPrevia(p) {
+    const t = p && p.tributos;
+    if (!t) return {};
+    return {
+        aliquota_icms: t.icms.aliquota, incidencia_icms: t.icms.incidencia, aliquota_fcp: t.aliquota_fcp, aliquota_st: t.icms.aliquota_st, margem_st: t.icms.margem_st, incidencia_st: t.icms.incidencia_st,
+        cst_ipi: t.ipi.cst, aliquota_ipi: t.ipi.aliquota, tipo_ipi: t.ipi.tipo, ...t.pis_cofins,
+    };
 }
 
 const ACOES = {
@@ -302,7 +327,8 @@ const ACOES = {
     },
     tributos(i, { foco = "" } = {}) {
         if (semPermissao("tributos")) return;
-        const t = i.tributos || {};
+        // Abre com o que está valendo (o digitado inteiro ou o calculado): os campos em branco zerariam os impostos da regra
+        const t = i.tributos && !i.tributos.grupos ? i.tributos : tributosDaPrevia(previaDoItem(estado.produtos.indexOf(i)));
         const cstAtual = digitos(t.cst || (previaDoItem(estado.produtos.indexOf(i)) || {}).cst || "");
         const origem = cstAtual ? cstAtual[0] : "0";
         const situacao = cstAtual ? cstAtual.slice(1) : "";
@@ -344,6 +370,8 @@ const ACOES = {
                     cst_pis: digitos(v("#ns_t_cst_pis")) || "99", aliquota_pis: numero("#ns_t_aliq_pis"),
                     cst_cofins: digitos(v("#ns_t_cst_cofins")) || "99", aliquota_cofins: numero("#ns_t_aliq_cofins"),
                 };
+                // O item digitado por inteiro não usa o CFOP da regra: fica com o que ela dava
+                if (!i.cfop) i.cfop = (previaDoItem(estado.produtos.indexOf(i)) || {}).cfop || "";
                 return true;
             },
         });
@@ -449,6 +477,9 @@ const ACOES = {
     },
 };
 
+/** Ações do item que ficam em outro módulo (itens_lote.js). */
+export const registrarAcoes = (acoes) => Object.assign(ACOES, acoes);
+
 function acao(nome, uid, tipo) {
     const i = acharItem(uid, tipo);
     if (!i) return;
@@ -500,7 +531,7 @@ export function corpoItens() {
     return {
         produtos: estado.produtos.map((i) => ({
             produto: i.produto, quantidade: i.quantidade, valor_unitario: i.valor_unitario, desconto: i.desconto || 0,
-            unidade: i.unidade || undefined, cfop: i.cfop || undefined, tributos: i.tributos || undefined, tabela: i.tabela || undefined,
+            unidade: i.unidade || undefined, unidade_id: i.unidade_id || undefined, cfop: i.cfop || undefined, tributos: i.tributos || undefined, tabela: i.tabela || undefined,
             complemento: i.complemento || undefined, setor: i.setor || undefined, drawback: i.drawback || undefined,
             ordem_compra: i.ordem_compra || undefined, cod_prod_clie: i.cod_prod_clie || undefined,
             custo_unitario: i.custo_unitario === null || i.custo_unitario === undefined ? undefined : i.custo_unitario,
