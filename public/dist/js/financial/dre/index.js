@@ -528,7 +528,7 @@ function abrirTitulos(ordem, periodo, plano) {
             <td data-rotulo="Vencimento">${dataBr(t.vencimento) || "—"}<div class="grid-subtitulo">comp. ${escapar(t.competencia) || "—"}</div></td>
             <td data-rotulo="Pagamento">${dataBr(t.data_pagamento) || "—"}</td>
             <td class="text-right" data-rotulo="Valor">${moeda(t.valor)}</td>
-            <td class="text-right" data-rotulo="Pago">${t.valor_pago ? moeda(t.valor_pago) : "—"}${t.juros || t.desconto ? `<div class="grid-subtitulo">juros ${moeda(t.juros)} · desc. ${moeda(t.desconto)}</div>` : ""}</td>
+            <td class="text-right" data-rotulo="Pago">${t.valor_pago ? moeda(t.valor_pago) : "—"}${t.juros ? `<div class="grid-subtitulo">juros ${moeda(t.juros)}</div>` : ""}${t.desconto ? `<div class="grid-subtitulo">desc. ${moeda(t.desconto)}</div>` : ""}</td>
             <td class="tit-dre text-right${t.considerado < 0 ? " text-danger" : ""}" data-rotulo="No DRE">${moeda(t.considerado)}</td>
         </tr>`,
     });
