@@ -253,6 +253,17 @@ async function carregarRegras(filial = $("#filial_id").val()) {
     if (!r.ok || !r.dados) return;
     window.regrasFormularioVenda = r.dados;
     aplicarRegrasProjeto(r.dados);
+    validadePadrao(r.dados.dias_validade);
+}
+
+/** Orçamento novo: mostra a validade que a API vai gravar (hoje + dias da empresa), até o usuário mudar a data. */
+function validadePadrao(dias) {
+    const $data = $("#data_validade");
+    if (!$data.length || $("#codigo").val() || $data.attr("data-alterada")) return;
+    const d = new Date();
+    d.setDate(d.getDate() + (Number(dias) || 0));
+    const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    $data.val(Number(dias) > 0 ? iso : "");
 }
 
 /** Chamado por pages/sales_new.js ao escolher a empresa: a obrigatoriedade de projeto/atividade é da empresa. */
@@ -303,6 +314,7 @@ $(function () {
         $(`#${nome}_btn`).on("click", abrir);
         $(`#${nome}`).on("click", abrir);
     }
+    $("#data_validade").on("change", function () { $(this).attr("data-alterada", "S"); });
     carregarRegras();
     if (soDadosGerais()) prepararDadosGerais();
 
