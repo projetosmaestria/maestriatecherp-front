@@ -224,6 +224,11 @@ class UserLog extends BaseController
         'cad_nf_espelho' => ['nome' => 'Espelho fiscal (Contábil e Escrita)', 'tela' => ''],
         // SPED Fiscal: a geração abre na listagem (prévia lateral), sem tela de registro
         'sped_geracao' => ['nome' => 'SPED Fiscal (Contábil e Escrita)', 'tela' => ''],
+        'sped_contrib_geracao' => ['nome' => 'SPED PIS/COFINS (Contábil e Escrita)', 'tela' => ''],
+        'sped_contrib_lancamento' => ['nome' => 'Lançamento do SPED PIS/COFINS (Contábil e Escrita)', 'tela' => 'accounting/sped_contributions_entries/view/'],
+        'sped_contrib_conta' => ['nome' => 'Contas do SPED PIS/COFINS (Contábil e Escrita)', 'tela' => ''],
+        'sped_contrib_natureza_receita' => ['nome' => 'Naturezas da receita do SPED PIS/COFINS (Contábil e Escrita)', 'tela' => ''],
+        'sped_contrib_credito' => ['nome' => 'Saldo inicial do SPED PIS/COFINS (Contábil e Escrita)', 'tela' => ''],
         'prod_ciap' => ['nome' => 'Bem do CIAP (Contábil e Escrita)', 'tela' => 'accounting/ciap/view/'],
         'sped_estoque_apuracao' => ['nome' => 'Estoque do bloco K (Contábil e Escrita)', 'tela' => 'accounting/estoque_sped/view/'],
         'ressarcimento_st_apuracao' => ['nome' => 'Ressarcimento de ST (Contábil e Escrita)', 'tela' => 'accounting/ressarcimento_st/view/'],

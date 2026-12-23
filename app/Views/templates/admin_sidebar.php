@@ -726,7 +726,7 @@
 				'SPED e arquivos' => [
 					['Gerar e conferir SPED', 'fa-file-code', [
 						['Gerar SPED Fiscal', 'fa-file-export', 'accounting/sped_fiscal', '383.01', 'Accounting\Sped_fiscal'],
-						['Gerar SPED Contribuições', 'fa-file-export', null, 'Contábil e Escrita > SPED > Gerar SPED Contribuições'],
+						['Gerar SPED PIS/COFINS', 'fa-file-export', 'accounting/sped_contributions', '383.01', 'Accounting\Sped_contributions'],
 						['Espelho fiscal', 'fa-clone', 'accounting/tax_mirror', '382.01', 'Accounting\Tax_mirror'],
 						['Consulta DIME', 'fa-search', null, 'Contábil e Escrita > SPED > Consulta DIME'],
 					]],
