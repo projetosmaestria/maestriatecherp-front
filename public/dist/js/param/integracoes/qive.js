@@ -18,7 +18,7 @@ function estado(c) {
     let selo;
     if (!c.configurado) selo = '<span class="badge badge-secondary">Não configurada</span>';
     else if (c.ativo !== "S") selo = '<span class="badge badge-secondary">Desligada</span>';
-    else if (!c.api_id_configurado || !c.api_key_configurada) selo = '<span class="badge badge-warning">Ligada, falta configurar</span>';
+    else if (!c.api_id_configurado || !c.chave_configurada) selo = '<span class="badge badge-warning">Ligada, falta configurar</span>';
     else if (c.homologacao === "S") selo = '<span class="badge badge-warning"><i class="fas fa-flask mr-1"></i>Ligada em homologação</span>';
     else selo = '<span class="badge badge-success"><i class="fas fa-check mr-1"></i>Ligada</span>';
     $("#qive_estado").html(selo);
@@ -28,7 +28,7 @@ function preencher(c) {
     atual = c;
     $("#qive_ativo").prop("checked", c.ativo === "S");
     $("#qive_homologacao").val(c.homologacao).trigger("change");
-    [["qive_api_id", c.api_id_configurado, "o API ID atual"], ["qive_api_key", c.api_key_configurada, "a API KEY atual"]].forEach(([id, configurado, nome]) => {
+    [["qive_api_id", c.api_id_configurado, "o API ID atual"], ["qive_api_key", c.chave_configurada, "a API KEY atual"]].forEach(([id, configurado, nome]) => {
         $(`#${id}`).val("").attr("placeholder", configurado ? "•••••• configurado" : "Não configurado");
         $(`#${id}_ajuda`).text(configurado ? `Em branco, mantém ${nome}.` : "Fornecido pela Qive.");
     });
@@ -50,7 +50,7 @@ function validar(d) {
     const pendencias = [];
     if (d.ativo === "S") {
         if (!d.api_id && !(atual && atual.api_id_configurado)) pendencias.push(["qive_api_id", "Para ligar, informe o API ID"]);
-        if (!d.api_key && !(atual && atual.api_key_configurada)) pendencias.push(["qive_api_key", "Para ligar, informe a API KEY"]);
+        if (!d.api_key && !(atual && atual.chave_configurada)) pendencias.push(["qive_api_key", "Para ligar, informe a API KEY"]);
     }
     $("#form_qive .is-invalid").removeClass("is-invalid");
     if (!pendencias.length) return true;
