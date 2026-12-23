@@ -460,6 +460,13 @@ if (!function_exists('permissoes_grupos')) {
                 '05' => ['gerar as parcelas do CIAP', 'Gerar parcelas de um produto'],
                 '06' => ['gerar as parcelas de vários bens do CIAP', 'Gerar parcelas de TODOS os produtos'],
             ]],
+            // Contábil e Escrita > SPED > Estoque do bloco K
+            '1067' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 1067 - Estoque do bloco K', 'objeto' => 'o estoque do bloco K', 'funcoes' => [
+                '01' => ['consultar o estoque do bloco K', 'Consultar'],
+                '02' => ['apurar o estoque do bloco K', 'Apurar'],
+                '03' => ['fechar ou reabrir o mês do estoque do bloco K', 'Fechar e reabrir o mês'],
+                '04' => ['exportar o estoque do bloco K', 'Relatórios'],
+            ]],
             // Contábil e Escrita > SPED > Ressarcimento de ST
             '1066' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 1066 - Ressarcimento de ST', 'objeto' => 'o ressarcimento de ST', 'funcoes' => [
                 '01' => ['consultar o ressarcimento de ST', 'Consultar'],

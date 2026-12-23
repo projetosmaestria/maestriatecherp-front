@@ -1855,6 +1855,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('ciap/edit/(:num)', 'Ciap::edit/$1');
         $routes->get('ciap/view/(:num)', 'Ciap::view/$1');
         $routes->get('ciap/exportar/(:alpha)', 'Ciap::exportar/$1');
+        // Contábil e Escrita > SPED > Estoque do bloco K (saldo dos produtos no fim do mês, por empresa)
+        $routes->get('estoque_sped', 'Estoque_sped::index');
+        $routes->get('estoque_sped/view/(:num)', 'Estoque_sped::view/$1');
+        $routes->get('estoque_sped/exportar/(:alpha)', 'Estoque_sped::exportar/$1');
         // Contábil e Escrita > SPED > Ressarcimento de ST (ICMS ST recuperado nas vendas, por empresa e mês)
         $routes->get('ressarcimento_st', 'Ressarcimento_st::index');
         $routes->get('ressarcimento_st/view/(:num)', 'Ressarcimento_st::view/$1');

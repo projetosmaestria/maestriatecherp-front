@@ -269,6 +269,26 @@ $secao = function (string $id, string $titulo, string $resumo, string $corpo) {
                                 </div>
                             </div>
                         </div>
+                        <div class="col-12 col-md-6">
+                            <div class="form-group">
+                                <label for="tipo_item_sped">Tipo no SPED</label>
+                                <select class="form-control" id="tipo_item_sped" name="tipo_item_sped" <?= $bloqueio ?>>
+                                    <option value="">Pelo tipo do produto</option>
+                                    <option value="MERCADORIA_PARA_REVENDA">00 Mercadoria para revenda</option>
+                                    <option value="MATERIA_PRIMA">01 Matéria-prima</option>
+                                    <option value="EMBALAGEM">02 Embalagem</option>
+                                    <option value="PRODUTO_EM_PROCESSO">03 Produto em processo</option>
+                                    <option value="PRODUTO_ACABADO">04 Produto acabado</option>
+                                    <option value="SUBPRODUTO">05 Subproduto</option>
+                                    <option value="PRODUTO_INTERMEDIARIO">06 Produto intermediário</option>
+                                    <option value="USO_E_CONSUMO">07 Material de uso e consumo</option>
+                                    <option value="ATIVO_IMOBILIZADO">08 Ativo imobilizado</option>
+                                    <option value="OUTROS_INSUMOS">10 Outros insumos</option>
+                                    <option value="OUTRAS">99 Outras</option>
+                                </select>
+                                <div class="ajuda">Preencha só se o SPED Fiscal precisar de um tipo diferente do tipo do produto. Vale também para o estoque do bloco K.</div>
+                            </div>
+                        </div>
                         <!-- Reforma tributária: some sem o script na base (regras.tem_uso_consumo_pessoal) -->
                         <div class="col-12 col-md-6 d-none" id="grupo_uso_consumo_pessoal">
                             <div class="form-group">

@@ -307,6 +307,7 @@ const ROTAS = [
   { rota: 'accounting/tax_mirror', modulo: 4, nome: 'Espelho fiscal' },
   { rota: 'accounting/sped_fiscal', modulo: 4, nome: 'Gerar SPED Fiscal' },
   { rota: 'accounting/ciap', modulo: 4, nome: 'CIAP' },
+  { rota: 'accounting/estoque_sped', modulo: 4, nome: 'Estoque do bloco K' },
   { rota: 'accounting/ressarcimento_st', modulo: 4, nome: 'Ressarcimento de ST' },
   { rota: 'accounting/sped_credits', modulo: 4, nome: 'Créditos de ICMS, ICMS ST e IPI' },
   { rota: 'accounting/sped_benefits', modulo: 4, nome: 'Indicador de benefício' },

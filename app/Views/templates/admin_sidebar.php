@@ -2018,6 +2018,7 @@
 					['Créditos de ICMS, ICMS ST e IPI', 'fa-hand-holding-usd', 'accounting/sped_credits', '692.01', '\App\Controllers\Accounting\Sped_credits'],
 					['Indicador de benefício', 'fa-tags', 'accounting/sped_benefits', '692.01', '\App\Controllers\Accounting\Sped_benefits'],
 					['CIAP', 'fa-industry', 'accounting/ciap', '398.01', '\App\Controllers\Accounting\Ciap'],
+					['Estoque do bloco K', 'fa-boxes', 'accounting/estoque_sped', '1067.01', '\App\Controllers\Accounting\Estoque_sped'],
 					['Ressarcimento de ST', 'fa-undo-alt', 'accounting/ressarcimento_st', '1066.01', '\App\Controllers\Accounting\Ressarcimento_st'],
 					['Consulta DIME', 'fa-search'],
 				]],
