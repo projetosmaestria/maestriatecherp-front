@@ -5,7 +5,8 @@
 /*
  * Cadastro de MDF-e (SAX desktop: VENDAS/form_cadastro/u_cadastroMDFE.pas, "MDF-e Manifesto de Documentos Fiscais").
  * Página única: os dados essenciais em cards e os complementares em seções recolhíveis. Os dados vêm da API
- * (/mdfe/cadastro/*, /mdfe/:id/edicao) e a gravação é POST/PUT /mdfe. Não transmite: a transmissão continua no desktop.
+ * (/mdfe/cadastro/*, /mdfe/:id/edicao) e a gravação é POST/PUT /mdfe. Não transmite: a transmissão é
+ * na tela do MDF-e ou na lista, depois de gravar.
  */
 $editar = $method === 'edit';
 $titulo = $editar ? 'Alterar MDF-e' : 'Novo MDF-e';
@@ -29,7 +30,7 @@ $proprietario = fn(string $p) =>
         <div class="tela-cabecalho">
             <div>
                 <h1 id="titulo_mdfe"><?= $titulo ?><?= $editar ? ' <small class="text-muted">nº <span id="titulo_numero"></span></small>' : '' ?></h1>
-                <small class="text-muted">Grava o manifesto para transmitir pelo SAX desktop (Gerenciador de Documentos Fiscais - MDF-e).</small>
+                <small class="text-muted">Grava o manifesto. Depois, transmita para a SEFAZ na tela do MDF-e.</small>
             </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-cadastro-de-mdf-e', 'o cadastro de MDF-e') ?>
@@ -46,7 +47,7 @@ $proprietario = fn(string $p) =>
             <?php endif ?>
             <div class="alert alert-light border small" role="note">
                 <i class="fas fa-info-circle text-info mr-1"></i>
-                Depois de gravar, transmita, imprima o DAMDFE, encerre ou cancele pelo SAX desktop. Só é possível alterar MDF-e não transmitido ou rejeitado.
+                Depois de gravar, transmita e imprima o DAMDFE na tela do MDF-e. Encerrar e cancelar continuam no SAX desktop. Só é possível alterar MDF-e não transmitido ou rejeitado.
             </div>
 
             <!-- Emissão -->
@@ -217,6 +218,9 @@ $proprietario = fn(string $p) =>
                 </div>
                 <div class="card-body p-0" id="lista_condutores"></div>
             </div>
+
+            <!-- Dicas do que a SEFAZ costuma exigir neste MDF-e (form/dicas.js); quem confere é a API -->
+            <div class="alert alert-info d-none" id="dicas_sefaz" role="status"></div>
 
             <!-- Seções complementares -->
             <div class="secoes-recolhiveis" id="secoes_mdfe">

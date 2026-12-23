@@ -1,6 +1,8 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { formatarValor, prioridadeColuna } from "../../../helpers/colunas_grid.js";
+import { botaoMaisAcoes } from "../../../helpers/acoes_registro.js";
+import { menuAcoes } from "./acoes.js";
 
 // 409 na listagem: banco da empresa sem o MDF-e
 const AVISO_SEM_TABELA = "O banco desta empresa não tem o MDF-e. Atualize o banco pelo SAX desktop e tente de novo.";
@@ -16,10 +18,10 @@ function escapar(texto) {
 function colunaAcoes(m) {
     const base = window.base_url || "";
     const ver = `<a href="${base}/sales/mdfe/view/${m.codigo}" class="btn btn-sm btn-light border">Ver</a>`;
-    // Alterar: só o MDF-e não transmitido ou rejeitado, sem protocolo (a mesma regra da exclusão)
-    return m.pode_excluir
-        ? `<div class="btn-group">${ver}<a href="${base}/sales/mdfe/edit/${m.codigo}" class="btn btn-sm btn-light border" title="Alterar" aria-label="Alterar o MDF-e ${escapar(m.numero)}"><i class="fas fa-pen"></i></a></div>`
-        : ver;
+    // Alterar: só o MDF-e não transmitido ou rejeitado, sem protocolo (a mesma regra da exclusão); no celular fica no "Mais ações"
+    const alterar = m.pode_excluir
+        ? `<a href="${base}/sales/mdfe/edit/${m.codigo}" class="btn btn-sm btn-light border d-none d-md-inline-flex" title="Alterar" aria-label="Alterar o MDF-e ${escapar(m.numero)}"><i class="fas fa-pen"></i></a>` : "";
+    return `<div class="btn-group">${ver}${alterar}${botaoMaisAcoes(menuAcoes(m))}</div>`;
 }
 
 /** Selo da situação; MDF-e encerrado e depois cancelado mostra os dois. */
@@ -32,7 +34,7 @@ export function seloSituacao(situacao, nome, cancelada) {
 const DESENHOS = {
     codigo: (m) => `<span class="grid-numero">${escapar(m.codigo)}</span>`,
     mdfe: (m) => `<div class="grid-titulo">${escapar(m.serie_nome || "")} ${escapar(m.serie ? `série ${m.serie}` : "")} nº ${escapar(m.numero)}</div>
-        ${m.erro_gravacao === "S" ? '<div class="text-danger small">Erro na gravação: exclua e refaça no SAX desktop</div>' : ""}`,
+        ${m.erro_gravacao === "S" ? '<div class="text-danger small">Erro na gravação: exclua e refaça o MDF-e</div>' : ""}`,
     situacao: (m) => seloSituacao(m.situacao, m.situacao_nome, m.cancelada === "S"),
     chave: (m, c) => `<span class="text-monospace small">${escapar(m[c.dado])}</span>`,
 };

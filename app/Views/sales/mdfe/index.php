@@ -31,11 +31,11 @@
     </div>
 </div>
 
-<div class="content tela" data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>">
+<div class="content tela" data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>" <?= bloqueio_permissao('033.20', 'data-aviso-transmitir') ?> <?= bloqueio_permissao('033.02', 'data-aviso-damdfe') ?>>
     <div class="container-fluid">
         <div class="alert alert-light border small mb-3" role="note">
             <i class="fas fa-info-circle text-info mr-1"></i>
-            Transmitir, consultar a situação, cancelar, encerrar e imprimir o DAMDFE continuam no SAX desktop (Gerenciador de Documentos Fiscais - MDF-e).
+            Em "Mais ações" de cada MDF-e: transmitir, consultar na SEFAZ, imprimir o DAMDFE e baixar o XML. Cancelar, encerrar e recuperar o XML continuam no SAX desktop (Gerenciador de Documentos Fiscais - MDF-e).
         </div>
         <div class="card tn-card-filtros">
             <div class="card-body pb-2">
