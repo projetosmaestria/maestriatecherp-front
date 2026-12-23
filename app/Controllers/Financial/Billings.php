@@ -155,7 +155,7 @@ class Billings extends BaseController
         $avisos = [
             'forma' => '031.02', 'vendedor' => '031.03', 'data' => '031.07', 'liberar' => '031.08', 'personalizada' => '031.11',
             'tabela' => '031.13', 'responsavel' => '031.14', 'custo' => '031.15', 'adicional' => '031.21', 'tributos' => '033.19',
-            'ratear' => '115.21', 'transmitir' => '033.20',
+            'ratear' => '115.21', 'transmitir' => '033.20', 'comissoes' => '072.01',
         ];
         $atributos = [];
         foreach ($avisos as $acao => $codigo) {
