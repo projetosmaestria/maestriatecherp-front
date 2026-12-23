@@ -10,6 +10,8 @@ import { criarDocumentos } from "./documentos.js";
 import { mostrarDicas } from "./dicas.js";
 import { criarPagamentos } from "./pagamento.js";
 import { iniciarSelect2, preencherMunicipios } from "../utils/municipios.js";
+import { acompanharAbertos } from "../utils/abertos.js";
+import { criarAcoes } from "../utils/acoes.js";
 
 /*
  * Cadastro de MDF-e (SAX desktop: VENDAS/form_cadastro/u_cadastroMDFE.pas). Um módulo para incluir e alterar:
@@ -64,11 +66,14 @@ let trajeto = null;
 let fracionada = null;
 /** null quando o banco não tem as tabelas do pagamento: a seção não aparece e a gravação não envia o campo. */
 let pagamentos = null;
+/** Aviso de MDF-e em aberto para o veículo (não impede gravar). */
+let abertos = null;
 
 const marcar = () => {
     if (carregando) return;
     alterado = true;
     atualizarDicas();
+    abertos.conferir();
 };
 /** Dicas de CIOT, NCM e pagamento conforme o que está na tela. */
 const atualizarDicas = () => mostrarDicas({
@@ -275,6 +280,23 @@ function adicionarCondutor(c) {
     if (!condutores.adicionar({ codigo: c.codigo || 0, nome: c.nome, cpf: documento(cpf) })) return toastr["info"]("Este condutor já está na lista.");
     $("#condutor_nome, #condutor_cpf").val("");
     return true;
+}
+
+// ------------------------------------------------------------------ MDF-e em aberto
+function criarAvisoAbertos() {
+    const acoes = criarAcoes({ atualizar: () => abertos.conferir(true) });
+    abertos = acompanharAbertos({
+        $alvo: $("#aviso_abertos"), encerrar: acoes.encerrar,
+        parametros: () => {
+            const filial = $("#empresa").val();
+            const placa = placaFormatada($("#veiculo_placa").val());
+            if (!filial || !/^[A-Z]{3}-\d[A-Z0-9]\d{2}$/.test(placa)) return null;
+            return {
+                filial, placa, tipo_emitente: $("#emitente").val() || "", uf_carregamento: $("#carregamento_uf").val() || "", uf_descarregamento: $("#descarregamento_uf").val() || "",
+                ...(modo === "edit" ? { ignorar: $("#id").val() } : {}),
+            };
+        },
+    });
 }
 
 // ------------------------------------------------------------------ carregar e coletar
@@ -504,6 +526,7 @@ function ligarEventos() {
         await carregarEmpresa($("#empresa").val(), { padroes: true });
         transacaoMudou(true);
         if (pagamentos) pagamentos.empresaMudou();
+        abertos.conferir();
     });
     $("#transacao").on("change", () => transacaoMudou(true));
     $("#serie").on("change", () => serieMudou(true));
@@ -618,6 +641,7 @@ export function iniciarFormulario(modoTela) {
         opcoes = r.dados;
         preencherSelectsFixos();
         criarListas();
+        criarAvisoAbertos();
         iniciarSelect2("#carregamento_municipio, #descarregamento_municipio, #fracionada_municipio");
         ligarEventos();
 
@@ -649,5 +673,6 @@ export function iniciarFormulario(modoTela) {
         carregando = false;
         alterado = false;
         atualizarDicas();
+        abertos.conferir();
     });
 }
