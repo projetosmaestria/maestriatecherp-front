@@ -158,12 +158,25 @@ $c = $d->contagens ?? (object) [];
         </table>
     <?php endif ?>
 
-    <?php if (!empty($d->cartoes->por_cartao)): ?>
+    <?php if (!empty($d->cheques_usados)): ?>
+        <h2 class="secao">Cheques recebidos usados em pagamentos</h2>
+        <table class="lista">
+            <thead><tr><th style="width:12%">Número</th><th>Emitente</th><th style="width:22%">Fornecedor pago</th><th style="width:16%">Banco / agência</th><th style="width:11%">Vencimento</th><th class="direita" style="width:12%">Valor</th></tr></thead>
+            <tbody>
+                <?php $tu = 0; foreach ($d->cheques_usados as $ch): $tu += $ch->valor; ?>
+                    <tr><td><?= esc($ch->numero) ?></td><td><?= esc($ch->emitente) ?></td><td><?= esc($ch->fornecedor) ?></td><td><?= esc(trim($ch->banco . ' / ' . $ch->agencia, ' /')) ?></td><td class="num"><?= $data($ch->vencimento) ?></td><td class="direita num"><?= $m($ch->valor) ?></td></tr>
+                <?php endforeach ?>
+                <tr class="total"><td colspan="5">Total em cheques usados</td><td class="direita num"><?= $m($tu) ?></td></tr>
+            </tbody>
+        </table>
+    <?php endif ?>
+
+    <?php if (!empty($d->cartoes->por_cartao) || (float) ($d->cartoes->debito ?? 0) + (float) ($d->cartoes->credito_loja ?? 0) + (float) ($d->cartoes->credito_adm ?? 0) > 0): ?>
         <h2 class="secao">Cartões</h2>
         <table class="lista">
             <thead><tr><th>Conta</th><th>Cartão</th><th class="direita" style="width:12%">Parcelas</th><th class="direita" style="width:14%">Total</th></tr></thead>
             <tbody>
-                <?php foreach ($d->cartoes->por_cartao as $ct): ?>
+                <?php foreach ($d->cartoes->por_cartao ?? [] as $ct): ?>
                     <tr><td><?= esc($ct->conta) ?></td><td><?= esc($ct->cartao) ?></td><td class="direita num"><?= (int) $ct->parcelas ?></td><td class="direita num"><?= $m($ct->total) ?></td></tr>
                 <?php endforeach ?>
                 <tr class="total"><td colspan="4">Débito <?= $m($d->cartoes->debito) ?> · Crédito loja <?= $m($d->cartoes->credito_loja) ?> · Crédito administradora <?= $m($d->cartoes->credito_adm) ?></td></tr>

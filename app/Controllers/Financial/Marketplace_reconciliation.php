@@ -35,6 +35,8 @@ class Marketplace_reconciliation extends BaseController
         'CONCILIADA' => 'Conciliada',
         'IGNORADA' => 'Ignorada',
     ];
+    /** Filtro à parte das situações: tarifa do relatório diferente da comissão do pedido (só com o parâmetro ligado). */
+    private const COMISSAO_DIFERE = 'COMISSAO_DIFERE';
 
     public function __construct() {
         $this->styles = [
@@ -107,6 +109,9 @@ class Marketplace_reconciliation extends BaseController
             if ($selecionados) {
                 return in_array((string) $v->chave, $selecionados, true);
             }
+            if ($situacao === self::COMISSAO_DIFERE && empty($v->comissoes->difere)) {
+                return false;
+            }
             if ($situacao !== '' && isset(self::SITUACOES[$situacao]) && $v->situacao !== $situacao) {
                 return false;
             }
@@ -114,6 +119,7 @@ class Marketplace_reconciliation extends BaseController
         }));
         usort($vendas, fn($a, $b) => [$a->data, $a->chave] <=> [$b->data, $b->chave]);
 
+        $conferir = !empty($dados->conferir_comissoes);
         $exportacao = new Exportacao($this->curl);
         $arquivo = 'conciliacao-marketplace-' . date('Ymd-Hi');
         $filtros = $this->descreverFiltros($dados, $situacao, $texto, count($selecionados));
@@ -134,7 +140,7 @@ class Marketplace_reconciliation extends BaseController
                 self::data($v->data),
                 ['texto' => $v->numero !== '' ? 'Pedido ' . $v->numero : $v->tipo_texto, 'sub' => $v->numero !== '' ? $v->tipo_texto : ($v->referencia ?: '')],
                 self::moeda($v->valor_titulo),
-                self::moeda($v->total_despesas),
+                ['texto' => self::moeda($v->total_despesas), 'sub' => empty($v->comissoes->difere) ? '' : 'Comissão difere'],
                 self::moeda($v->liquido),
                 isset($v->pedido) && $v->pedido ? ['texto' => 'Pedido ' . $v->pedido->id, 'sub' => (string) ($v->pedido->cliente_nome ?? '')] : '—',
                 ['texto' => self::SITUACOES[$v->situacao] ?? $v->situacao, 'cor' => $cores[$v->situacao] ?? '#6b7280'],
@@ -146,6 +152,9 @@ class Marketplace_reconciliation extends BaseController
             'Data de liberação', 'Pedido do Mercado Livre', 'Tipo', 'Referência', 'Valor bruto', 'Desconto', 'Valor do título',
             'Tarifa de venda', 'Frete', 'Parcelamento', 'Impostos', 'Custo de desconto (despesa)', 'Líquido', 'Situação', 'Motivo', 'Pedido no SAX', 'Cliente', 'Títulos', 'Lotes',
         ]];
+        if ($conferir) {
+            array_push($linhas[0], 'Comissão calculada (pedido)', 'Diferença da comissão');
+        }
         foreach ($vendas as $v) {
             $titulos = implode(', ', array_map(fn($t) => ($t->documento ?: $t->id), (array) ($v->titulos ?? [])));
             $linhas[] = [
@@ -154,6 +163,12 @@ class Marketplace_reconciliation extends BaseController
                 self::SITUACOES[$v->situacao] ?? $v->situacao, strip_tags($v->motivo), isset($v->pedido) && $v->pedido ? $v->pedido->id : '',
                 isset($v->pedido) && $v->pedido ? ($v->pedido->cliente_nome ?? '') : '', $titulos, implode(', ', (array) ($v->lotes ?? [])),
             ];
+            if ($conferir) {
+                $itens = (array) ($v->comissoes->itens ?? []);
+                array_push($linhas[count($linhas) - 1],
+                    $itens ? round(array_sum(array_column($itens, 'calculado')), 2) : '',
+                    $itens ? round(array_sum(array_column($itens, 'diferenca')), 2) : '');
+            }
         }
         return $formato === 'csv'
             ? $exportacao->csv($arquivo, $linhas)
@@ -171,7 +186,7 @@ class Marketplace_reconciliation extends BaseController
         if ($selecionados) {
             $partes[] = $selecionados . ' venda(s) selecionada(s)';
         } else {
-            $partes[] = self::SITUACOES[$situacao] ?? 'Todas as situações';
+            $partes[] = $situacao === self::COMISSAO_DIFERE ? 'Comissão difere' : (self::SITUACOES[$situacao] ?? 'Todas as situações');
             if ($texto !== '') {
                 $partes[] = 'Busca: "' . $texto . '"';
             }

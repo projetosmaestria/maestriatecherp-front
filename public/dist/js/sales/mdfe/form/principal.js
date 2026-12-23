@@ -7,12 +7,17 @@ import { iniciarHistorico } from "../../../helpers/historico.js";
 import { escapar } from "../../../helpers/acoes_registro.js";
 import { criarLista, criarEtiquetas } from "./listas.js";
 import { criarDocumentos } from "./documentos.js";
+import { mostrarDicas } from "./dicas.js";
+import { criarPagamentos } from "./pagamento.js";
+import { iniciarSelect2, preencherMunicipios } from "../utils/municipios.js";
+import { acompanharAbertos } from "../utils/abertos.js";
+import { criarAcoes } from "../utils/acoes.js";
 
 /*
  * Cadastro de MDF-e (SAX desktop: VENDAS/form_cadastro/u_cadastroMDFE.pas). Um módulo para incluir e alterar:
  * empresa → transações de MDF-e → séries (numeração), percurso com as cidades por UF, documentos, carga, veículo,
- * condutores e as seções complementares (reboque, seguros, CIOT, vale-pedágio, contratante, observações).
- * A API confere tudo de novo e devolve todos os problemas numa lista (422); a gravação não transmite.
+ * condutores e as seções complementares (reboque, seguros, CIOT, vale-pedágio, pagamento do frete, contratante, observações).
+ * A API confere tudo de novo e devolve todos os problemas numa lista (422); a gravação não transmite (é na tela do MDF-e).
  */
 
 const urlBase = () => window.base_url || "";
@@ -53,41 +58,31 @@ let empresa = null;
 let modo = "create";
 let alterado = false;
 let carregando = false;
-const municipiosPorUf = new Map();
 let documentos = null;
 let condutores = null;
 let ciots = null;
 let seguros = null;
 let trajeto = null;
 let fracionada = null;
+/** null quando o banco não tem as tabelas do pagamento: a seção não aparece e a gravação não envia o campo. */
+let pagamentos = null;
+/** Aviso de MDF-e em aberto para o veículo (não impede gravar). */
+let abertos = null;
 
 const marcar = () => {
-    if (!carregando) alterado = true;
+    if (carregando) return;
+    alterado = true;
+    atualizarDicas();
+    abertos.conferir();
 };
+/** Dicas de CIOT, NCM e pagamento conforme o que está na tela. */
+const atualizarDicas = () => mostrarDicas({
+    emitente: $("#emitente").val(), modal: $("#modal").val(), veiculoProprio: $("#veiculo_proprio").is(":checked"),
+    documentos: documentos.itens().length, ciots: ciots.itens().length, ncm: digitos($("#carga_ncm").val()),
+    pagamentos: pagamentos ? pagamentos.quantidade() : null,
+});
 const opcoesHtml = (lista, primeiro) => (primeiro !== undefined ? `<option value="">${escapar(primeiro)}</option>` : "")
     + lista.map((o) => `<option value="${escapar(o.valor)}">${escapar(o.texto)}</option>`).join("");
-
-// ------------------------------------------------------------------ municípios por UF (select2)
-async function municipios(uf) {
-    if (!uf) return [];
-    if (!municipiosPorUf.has(uf)) {
-        const r = await api_requisicao("GET", `/mdfe/cadastro/municipios?uf=${encodeURIComponent(uf)}`);
-        municipiosPorUf.set(uf, r.ok ? r.dados : []);
-    }
-    return municipiosPorUf.get(uf);
-}
-
-async function preencherMunicipios(seletor, uf, valor = "") {
-    const lista = await municipios(uf);
-    const $s = $(seletor);
-    $s.html(`<option value="">${uf ? "Selecione a cidade" : "Escolha a UF"}</option>${lista.map((m) => `<option value="${m.ibge}">${escapar(m.nome)}</option>`).join("")}`);
-    $s.val(valor ? String(valor) : "").trigger("change.select2");
-}
-
-function iniciarSelect2(seletor) {
-    if (!$.fn.select2) return;
-    $(seletor).select2({ theme: "bootstrap4", width: "100%", language: "pt-BR", placeholder: "Selecione a cidade" });
-}
 
 // ------------------------------------------------------------------ empresa, transação e série
 const transacaoAtual = () => (empresa ? empresa.transacoes.find((t) => String(t.codigo) === String($("#transacao").val())) : null);
@@ -266,6 +261,16 @@ function criarListas() {
     });
     trajeto = criarEtiquetas({ container: "#lista_trajeto", texto: (uf) => uf, vazio: "Nenhuma UF no meio do caminho.", aoMudar: marcar, chave: (uf) => uf });
     fracionada = criarEtiquetas({ container: "#lista_fracionada", texto: (m) => m.nome, vazio: "Só a cidade de descarregamento.", aoMudar: marcar, chave: (m) => String(m.ibge) });
+    if (opcoes.pagamento && opcoes.pagamento.disponivel) {
+        pagamentos = criarPagamentos({ opcoes: opcoes.pagamento, empresa: empresaPagadora, sugerirEmpresa: () => !$("#veiculo_proprio").is(":checked"), aoMudar: marcar });
+        $("#cartao_pagamento").removeClass("d-none");
+    }
+}
+
+/** Nome e CNPJ da empresa do MDF-e (o texto da lista é "001 - Nome"). */
+function empresaPagadora() {
+    const e = opcoes.empresas.find((x) => String(x.filial) === String($("#empresa").val()));
+    return e ? { nome: e.nome || String(e.texto || "").replace(/^\d+\s*-\s*/, ""), documento: e.cnpj } : null;
 }
 
 function adicionarCondutor(c) {
@@ -275,6 +280,23 @@ function adicionarCondutor(c) {
     if (!condutores.adicionar({ codigo: c.codigo || 0, nome: c.nome, cpf: documento(cpf) })) return toastr["info"]("Este condutor já está na lista.");
     $("#condutor_nome, #condutor_cpf").val("");
     return true;
+}
+
+// ------------------------------------------------------------------ MDF-e em aberto
+function criarAvisoAbertos() {
+    const acoes = criarAcoes({ atualizar: () => abertos.conferir(true) });
+    abertos = acompanharAbertos({
+        $alvo: $("#aviso_abertos"), encerrar: acoes.encerrar,
+        parametros: () => {
+            const filial = $("#empresa").val();
+            const placa = placaFormatada($("#veiculo_placa").val());
+            if (!filial || !/^[A-Z]{3}-\d[A-Z0-9]\d{2}$/.test(placa)) return null;
+            return {
+                filial, placa, tipo_emitente: $("#emitente").val() || "", uf_carregamento: $("#carregamento_uf").val() || "", uf_descarregamento: $("#descarregamento_uf").val() || "",
+                ...(modo === "edit" ? { ignorar: $("#id").val() } : {}),
+            };
+        },
+    });
 }
 
 // ------------------------------------------------------------------ carregar e coletar
@@ -352,12 +374,19 @@ async function preencher(m) {
     $("#contratante_documento").val(m.contratante.documento);
     $("#observacoes").val(m.observacoes);
     m.dados_adicionais.forEach((d, i) => $(`#dados_${i + 1}`).val(d));
+    if (pagamentos && Array.isArray(m.pagamentos)) pagamentos.definir(m.pagamentos);
+    else if (pagamentos) {
+        // Sem a lista gravada, enviar o campo apagaria o que existe
+        pagamentos = null;
+        $("#cartao_pagamento").addClass("d-none");
+    }
     documentos.emitenteMudou();
     // Abre as seções que têm algo preenchido
     if (m.reboque) $("#secao_reboque").collapse("show");
     if (m.seguros.length) $("#secao_seguros").collapse("show");
     if (m.ciots.length) $("#secao_ciot").collapse("show");
     if (m.pedagio.fornecedor) $("#secao_pedagio").collapse("show");
+    if (pagamentos && pagamentos.quantidade()) $("#secao_pagamento").collapse("show");
     if (m.contratante.nome) $("#secao_contratante").collapse("show");
 }
 
@@ -390,6 +419,7 @@ function coletar() {
         carga: { valor: lerNumero($("#carga_valor").val()), peso: lerNumero($("#carga_peso").val()), unidade: $("#carga_unidade").val(), tipo: $("#carga_tipo").val(), produto: $("#carga_produto").val(), ncm: $("#carga_ncm").val() },
         contratante: { nome: $("#contratante_nome").val(), documento: $("#contratante_documento").val() },
         observacoes: $("#observacoes").val(), dados_adicionais: [1, 2, 3, 4, 5].map((i) => $(`#dados_${i}`).val()),
+        ...(pagamentos ? { pagamentos: pagamentos.itens() } : {}),
     };
 }
 
@@ -448,6 +478,11 @@ function validar() {
         }
         if (pendencias.length > antes) $("#secao_reboque").collapse("show");
     }
+    const doPagamento = pagamentos ? pagamentos.validar() : [];
+    if (doPagamento.length) {
+        pendencias.push(...doPagamento);
+        $("#secao_pagamento").collapse("show");
+    }
     if (!condutores.itens().length) {
         pendencias.push("Ao menos um condutor");
         $("#condutor_nome").addClass("is-invalid");
@@ -472,7 +507,9 @@ async function salvar() {
     $botao.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
     if (!r.ok) return avisarErroApi(r, "Não foi possível gravar o MDF-e");
     alterado = false;
-    await Swal.fire({ icon: "success", title: editar ? "MDF-e alterado" : `MDF-e nº ${r.dados.numero} gravado`, text: "Transmita pelo SAX desktop (Gerenciador de Documentos Fiscais - MDF-e).", confirmButtonText: "Ver o MDF-e" });
+    const lista = Array.isArray(r.dados.avisos) ? r.dados.avisos : [];
+    const avisos = lista.length ? `<ul class="text-left small mt-2 mb-0">${lista.map((a) => `<li>${escapar(a)}</li>`).join("")}</ul>` : "";
+    await Swal.fire({ icon: "success", title: editar ? "MDF-e alterado" : `MDF-e nº ${r.dados.numero} gravado`, html: `Para autorizar na SEFAZ, use "Transmitir" na tela do MDF-e.${avisos}`, confirmButtonText: "Ver o MDF-e" });
     location.href = `${urlBase()}/sales/mdfe/view/${encodeURIComponent(r.dados.codigo)}`;
 }
 
@@ -488,6 +525,8 @@ function ligarEventos() {
     $("#empresa").on("change", async () => {
         await carregarEmpresa($("#empresa").val(), { padroes: true });
         transacaoMudou(true);
+        if (pagamentos) pagamentos.empresaMudou();
+        abertos.conferir();
     });
     $("#transacao").on("change", () => transacaoMudou(true));
     $("#serie").on("change", () => serieMudou(true));
@@ -602,6 +641,7 @@ export function iniciarFormulario(modoTela) {
         opcoes = r.dados;
         preencherSelectsFixos();
         criarListas();
+        criarAvisoAbertos();
         iniciarSelect2("#carregamento_municipio, #descarregamento_municipio, #fracionada_municipio");
         ligarEventos();
 
@@ -632,5 +672,7 @@ export function iniciarFormulario(modoTela) {
         }
         carregando = false;
         alterado = false;
+        atualizarDicas();
+        abertos.conferir();
     });
 }

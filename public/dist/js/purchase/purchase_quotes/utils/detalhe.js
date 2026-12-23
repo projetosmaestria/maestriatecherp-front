@@ -156,6 +156,8 @@ export function desenharResumo(o) {
         </section>
         <section class="pd-secao"><h3>Parcelas</h3>${parcelas(o)}</section>
         <section class="pd-secao"><h3>Observações</h3>${observacoes(o)}</section>
+        <section class="pd-secao"><h3>Anexos</h3>${o.anexos
+        ? `<a href="#" data-acao-compra="anexos" data-codigo="${escapar(o.codigo)}"><i class="fas fa-paperclip mr-1"></i>${o.anexos} arquivo${o.anexos === 1 ? "" : "s"}</a>` : '<p class="text-muted mb-0">Nenhum arquivo anexado.</p>'}</section>
         <section class="pd-secao"><h3>Notas de entrada</h3>${notas(o)}</section>`;
 
     const rodape = rodapePrevia({

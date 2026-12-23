@@ -11,13 +11,13 @@
                 <?= botao_ajuda('saxweb-cartoes-recebidos', 'os cartões recebidos') ?>
                 <div class="btn-group">
                     <button <?= bloqueio_permissao($permissoes['relatorios']) ?> type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
-                        <i class="fas fa-file-export mr-1"></i> Relatórios
+                        <i class="fas fa-file-export mr-1"></i> Exportar
                     </button>
                     <div class="dropdown-menu dropdown-menu-right">
                         <h6 class="dropdown-header">Com os filtros aplicados</h6>
                         <a class="dropdown-item btn-exportar" href="#" data-formato="xlsx"><i class="fas fa-file-excel text-success mr-2"></i>Planilha Excel (XLSX)</a>
                         <a class="dropdown-item btn-exportar" href="#" data-formato="csv"><i class="fas fa-file-csv text-secondary mr-2"></i>CSV</a>
-                        <a class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Lista em PDF</a>
+                        <a class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
                     </div>
                 </div>
                 <button <?= bloqueio_permissao('158.05') ?> type="button" class="btn <?= $conciliando ? 'btn-outline-primary' : 'btn-primary' ?>" id="btnNovo">
@@ -37,7 +37,7 @@
     <?= bloqueio_permissao('158.02', 'data-aviso-conciliar') ?> <?= bloqueio_permissao('158.03', 'data-aviso-estornar') ?>
     <?= bloqueio_permissao('158.05', 'data-aviso-novo') ?> <?= bloqueio_permissao('158.06', 'data-aviso-trocar_cartao') ?>
     <?= bloqueio_permissao('158.07', 'data-aviso-excluir') ?> <?= bloqueio_permissao('158.08', 'data-aviso-nsu') ?>
-    <?= bloqueio_permissao('158.09', 'data-aviso-autorizacao') ?>>
+    <?= bloqueio_permissao('158.09', 'data-aviso-autorizacao') ?> <?= bloqueio_permissao('102.01', 'data-aviso-receber') ?>>
     <div class="container-fluid">
         <!-- Totais: os do filtro e, na conciliação, os dos selecionados -->
         <div class="row" id="totais">
@@ -173,6 +173,9 @@
         </div>
     </div>
 </div>
+
+<!-- Histórico na prévia do lançamento (permissão 065.01 do Log de usuário) -->
+<?= $this->include('includes/modelo_historico') ?>
 
 <style>
     .card-totais .titulo-totais { font-size: .8rem; font-weight: 600; color: #6c757d; text-transform: uppercase; letter-spacing: .02em; margin-bottom: .2rem; }

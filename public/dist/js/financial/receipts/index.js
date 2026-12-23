@@ -9,6 +9,7 @@ import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalh
 import { carregarResumo, desenharResumo } from "./utils/detalhe.js";
 import { ligarAcoesReceber, lembrado } from "./utils/acoes.js";
 import { ligarCobrancaLote, atualizarBotaoCobranca } from "./utils/cobranca.js";
+import { verMarcados, exportarRgbsys } from "./utils/marcados.js";
 import { abrirBaixa } from "../baixa/baixa_titulos.js";
 import { ligarAlteracao } from "../../helpers/alteracao_dinamica.js";
 import { ligarSituacoesLote, atualizarBotaoSituacoes } from "../titulos_situacoes.js";
@@ -114,11 +115,20 @@ function atualizarSelecao() {
     const qtd = ids.length;
     $("#btnAbrirRemover").prop("disabled", qtd === 0).html(`<i class="fas fa-trash-alt mr-1"></i> Remover${qtd ? ` (${qtd})` : " selecionados"}`);
     $("#btnBaixarSelecionados").prop("disabled", qtd === 0).html(`<i class="fas fa-hand-holding-usd mr-1"></i> Baixar${qtd ? ` (${qtd})` : " selecionados"}`);
+    $("#btnVerMarcados").prop("disabled", qtd === 0).html(`<i class="fas fa-tasks mr-1"></i> Ver marcados${qtd ? ` (${qtd})` : ""}`);
     atualizarBotaoSituacoes(qtd);
     atualizarBotaoCobranca(qtd);
     $("#btnAlterarSelecionados").html(`<i class="fas fa-random mr-1"></i> Alterar${qtd ? ` (${qtd})` : ""}`);
     if (alteracao && alteracao.aberto()) alteracao.atualizarAlcance();
     totais.desenhar(ids, { selecao: visao === "grade" });
+}
+
+/** Desmarca um título, mesmo que ele esteja em outra página (o plugin guarda os marcados por código). */
+function desmarcar(codigo) {
+    const linha = tabela.rows((i, d) => String(d.codigo) === String(codigo));
+    if (linha.any()) tabela.cells(linha.indexes(), 0).checkboxes.deselect();
+    else delete tabela.settings()[0].checkboxes.s.data[0][codigo];
+    atualizarSelecao();
 }
 
 /** Depois de baixar, estornar ou mudar o título: recarrega a lista (mantém a página) e a prévia aberta. */
@@ -202,6 +212,15 @@ $(async function () {
         abrirBaixa({ tipo: "R", codigos: ids, aoConcluir: aposAlterar });
     });
 
+    // Conferência dos marcados (inclusive os de outras páginas) e layout RGBsys
+    const marcados = () => tabela.column(0).checkboxes.selected().toArray().map(String);
+    $("#btnVerMarcados").on("click", () => verMarcados({
+        codigos: marcados(), desmarcar,
+        semRelatorio: $(".tela").attr("data-aviso-relatorio") || "", semBaixa: $(".tela").attr("data-aviso-baixar") || "",
+        aoBaixar: (ids) => abrirBaixa({ tipo: "R", codigos: ids, aoConcluir: aposAlterar }),
+    }));
+    $("#btnRgbsys").on("click", (e) => { e.preventDefault(); exportarRgbsys(marcados()); });
+
     // Cartório, protesto, caução e perdido dos marcados, tudo ou nada
     ligarSituacoesLote({ tipo: "R", marcados: () => tabela.column(0).checkboxes.selected().toArray().map(String), aoConcluir: aposAlterar });
 
@@ -261,14 +280,17 @@ $(async function () {
     $(".btn-exportar").on("click", function (e) {
         e.preventDefault();
         const formato = $(this).data("formato");
+        const planilha = $(this).data("planilha") || "";
         const [coluna, direcao] = visao === "grade" ? tabela.order()[0] || [0, "asc"] : [0, "asc"];
         const filtros = lerFiltros();
         // Planilha e CSV saem com as colunas e a ordem da grade do usuário; o PDF mantém o layout do relatório
         const extras = { colunas: colunasGrid.atuais.join(",") };
         if (filtros.avancado) extras.avancado_texto = filtroAvancado.descricao();
+        // Com rateios ou de cheques: colunas próprias, uma linha por parte ou por cheque
+        if (planilha) extras.planilha = planilha;
         const params = new URLSearchParams({ ...filtros, ...extras, ordem: ordenacao[coluna] || "vencimento", direcao });
         const url = `${window.base_url || ""}/financial/receipts/exportar/${formato}?${params}`;
-        abrirExportacao({ url, formato, tabela, titulo: $(".tela-cabecalho h1").first().text().trim() });
+        abrirExportacao({ url, formato, tabela, titulo: $(".tela-cabecalho h1").first().text().trim() + (planilha ? " com rateios" : "") });
     });
 
     if (window.innerWidth >= 768) $("#filtro_texto").trigger("focus");
