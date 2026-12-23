@@ -1544,7 +1544,9 @@ if (!function_exists('permissoes_grupos')) {
                 ],
             ],
             '035' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 035 - Transações', 'objeto' => 'transações'],
-            '037' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 037 - Séries', 'objeto' => 'séries'],
+            '037' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 037 - Séries', 'objeto' => 'séries', 'funcoes' => [
+                '07' => ['inutilizar a numeração das séries', 'Inutilizar numeração'],
+            ]],
             '1018' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 1018 - Seguradoras', 'objeto' => 'seguradoras'],
             '353' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 353 - Composição de Outras Despesas Acessórias',
@@ -2406,6 +2408,9 @@ if (!function_exists('permissoes_grupos')) {
                     '94' => ['sincronizar, reprocessar e descartar os pedidos da Demander', 'Sincronizar Pedidos Demander'],
                     '75' => ['sincronizar os pedidos da Xkey Marketplace', 'Sincronizar Pedidos Plug4Market'],
                     '76' => ['excluir pendências da integração Xkey Marketplace', 'Excluir Pendências Plug4Market'],
+                    '77' => ['enviar os dados (produtos, fotos, estoque, preços, nota e rastreio) para a Tray', 'Integrar Objetos Tray'],
+                    '78' => ['sincronizar, reprocessar e ligar os pedidos da Tray', 'Sincronizar Pedidos Tray'],
+                    '79' => ['descartar pendências da integração Tray', 'Excluir Pendências Tray'],
                 ],
             ],
             '146' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 146 - Centros de custo', 'objeto' => 'centros de custo'],

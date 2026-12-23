@@ -3,6 +3,7 @@ import { escapar, qtd, base, itensMenu as montarItens, janela, consultar, falhou
 import { abrirVinculoLojaIntegrada, marcarItemMenu } from "../../../helpers/lojaintegrada_vinculo.js";
 import { abrirVinculoCommerceplus, marcarItemMenuCommerceplus } from "../../../helpers/commerceplus_vinculo.js";
 import { abrirVinculoSisEcommerce, marcarItemMenuSis } from "../../../helpers/sisecommerce_vinculo.js";
+import { abrirVinculoTray, marcarItemMenuTray } from "../../../helpers/tray_vinculo.js";
 import { abrirAnunciosXkey, marcarItemMenu as marcarXkey } from "../../../helpers/xkeymarketplace_catalogo.js";
 import { abrirVinculoAnyMarket, marcarItemMenuAnyMarket } from "../../../helpers/anymarket_vinculo.js";
 
@@ -21,6 +22,8 @@ import { abrirVinculoAnyMarket, marcarItemMenuAnyMarket } from "../../../helpers
  *                                         aplicar aos produtos da grade (helpers/commerceplus_vinculo.js)
  *   SIS eCommerce                1014/315  o mesmo para a SIS eCommerce (433.71), com a opção de aplicar aos produtos da
  *                                         grade (helpers/sisecommerce_vinculo.js)
+ *   Tray                         1014/315  o mesmo para a Tray (433.77), com o tipo do código, o saldo fixo e a margem de
+ *                                         segurança (helpers/tray_vinculo.js)
  *   Xkey Marketplace             1014/315  anúncios da grade por empresa e "Enviar agora" (433.74); só com a integração ligada
  *                                         em alguma empresa liberada (helpers/xkeymarketplace_catalogo.js)
  *   AnyMarket                    1014/315  vínculo da grade com a AnyMarket por empresa e "Enviar agora" (433.50); só aparece
@@ -47,6 +50,7 @@ const GRUPOS = [
         ["lojaintegrada", "fa-shopping-bag", "Loja Integrada"],
         ["commerceplus", "fa-shopping-bag", "Commerceplus"],
         ["sisecommerce", "fa-shopping-basket", "SIS eCommerce"],
+        ["tray", "fa-shopping-cart", "Tray"],
         ["xkeymarketplace", "fa-store", "Xkey Marketplace"],
         ["anymarket", "fa-store-alt", "AnyMarket"],
     ]],
@@ -54,7 +58,7 @@ const GRUPOS = [
 
 export function itensMenu(g) {
     lembrar(g);
-    return marcarItemMenuAnyMarket(marcarXkey(marcarItemMenuSis(marcarItemMenuCommerceplus(marcarItemMenu(montarItens(GRUPOS, { atributo: "acao-grade", codigo: g.codigo }))))));
+    return marcarItemMenuAnyMarket(marcarXkey(marcarItemMenuTray(marcarItemMenuSis(marcarItemMenuCommerceplus(marcarItemMenu(montarItens(GRUPOS, { atributo: "acao-grade", codigo: g.codigo })))))));
 }
 
 const titulo = (g) => `Cód. ${escapar(g.codigo)}${g.descricao ? ` · ${escapar(g.descricao)}` : ""}`;
@@ -124,6 +128,7 @@ export function ligarAcoesGrade() {
             case "lojaintegrada": abrirVinculoLojaIntegrada("grade", g.codigo, g.descricao); break;
             case "commerceplus": abrirVinculoCommerceplus("grade", g.codigo, g.descricao); break;
             case "sisecommerce": abrirVinculoSisEcommerce("grade", g.codigo, g.descricao); break;
+            case "tray": abrirVinculoTray("grade", g.codigo, g.descricao); break;
             case "xkeymarketplace": abrirAnunciosXkey("grade", g.codigo, g.descricao); break;
             case "anymarket": abrirVinculoAnyMarket("grade", g.codigo, g.descricao); break;
             default: break;

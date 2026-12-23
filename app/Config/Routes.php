@@ -1367,6 +1367,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('integracoes/sisecommerce/pedidos', 'SisEcommerce::pedidos');
         $routes->get('integracoes/sisecommerce/pedidos/exportar/(:alpha)', 'SisEcommerce::exportar/$1');
         $routes->get('integracoes/sisecommerce/(:num)', 'SisEcommerce::index/$1');
+        // Integrações > Tray (configuração por empresa, fila de envio e pedidos da loja)
+        $routes->get('integracoes/tray', 'Tray::index');
+        $routes->get('integracoes/tray/pedidos', 'Tray::pedidos');
+        $routes->get('integracoes/tray/pedidos/exportar/(:alpha)', 'Tray::exportar/$1');
+        $routes->get('integracoes/tray/(:num)', 'Tray::index/$1');
         // Integrações > Mercos (parâmetros por empresa; vínculos no Mais ações dos cadastros)
         $routes->get('integracoes/mercos', 'Mercos::index');
         $routes->get('integracoes/mercos/pedidos', 'Mercos::pedidos');
