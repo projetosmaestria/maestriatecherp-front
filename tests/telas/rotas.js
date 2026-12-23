@@ -309,6 +309,8 @@ const ROTAS = [
   { rota: 'accounting/inventory_corrections', modulo: 4, nome: 'Correção inventário SPED' },
   { rota: 'accounting/tax_mirror', modulo: 4, nome: 'Espelho fiscal' },
   { rota: 'accounting/sped_fiscal', modulo: 4, nome: 'Gerar SPED Fiscal' },
+  { rota: 'accounting/sped_contributions', modulo: 4, nome: 'Gerar SPED PIS/COFINS' },
+  { rota: 'accounting/sped_contributions_entries', modulo: 4, nome: 'Lançamentos do PIS/COFINS' },
   { rota: 'accounting/ciap', modulo: 4, nome: 'CIAP' },
   { rota: 'accounting/estoque_sped', modulo: 4, nome: 'Estoque do bloco K' },
   { rota: 'accounting/ressarcimento_st', modulo: 4, nome: 'Ressarcimento de ST' },
