@@ -91,7 +91,7 @@ $opcao = function (string $campo, string $rotulo, string $ajuda, string $valorMa
                 <div class="card">
                     <div class="card-header">
                         <a data-toggle="collapse" href="#secao_outros" role="button" aria-expanded="false" aria-controls="secao_outros">
-                            <span>Outros módulos <small class="d-none d-md-inline">· projetos, financeiro e CRM</small></span>
+                            <span>Outros módulos <small class="d-none d-md-inline">· projetos, financeiro, CRM e PPCP</small></span>
                             <i class="fas fa-angle-down"></i>
                         </a>
                     </div>
@@ -104,6 +104,7 @@ $opcao = function (string $campo, string $rotulo, string $ajuda, string $valorMa
                                 <?= $opcao('mostrar_lead', 'CRM: situação do lead', 'Situação dos leads.', 'True') ?>
                                 <?= $opcao('encerra_estrategia', 'CRM: encerra a estratégia', 'A fase encerra a estratégia.', 'True') ?>
                                 <?= $opcao('mostrar_historico_obs', 'CRM: tipo de nota', 'Tipo das notas das oportunidades (ligação, visita…).', 'True') ?>
+                                <?= $opcao('mostrar_motivo_pausa', 'PPCP: motivo de pausa', 'Aparece na lista de motivos ao pausar uma operação de produção.', 'True') ?>
                             </div>
                             <p class="ajuda mb-2">Os usos da editora continuam sendo configurados no SAX desktop e não são alterados por esta tela.</p>
                         </div>

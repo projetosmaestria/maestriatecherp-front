@@ -580,7 +580,7 @@ async function pausar() {
         if (!r.ok) return falhou(r, "Não foi possível carregar os motivos de pausa");
     }
     if (!motivos.length) {
-        return Swal.fire({ icon: "info", title: "Nenhum motivo de pausa", text: "Cadastre os motivos em Cadastros > Status, marcando \"Mostrar como motivo de pausa\".", confirmButtonColor: COR_BOTAO });
+        return Swal.fire({ icon: "info", title: "Nenhum motivo de pausa", text: "Cadastre os motivos em Venda e Faturamento > Cadastros gerais > Status, marcando \"PPCP: motivo de pausa\" em Outros módulos.", confirmButtonColor: COR_BOTAO });
     }
     const opcoes = {};
     motivos.forEach((m) => { opcoes[m.id] = m.descricao; });
