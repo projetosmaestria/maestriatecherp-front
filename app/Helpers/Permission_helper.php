@@ -460,6 +460,13 @@ if (!function_exists('permissoes_grupos')) {
                 '05' => ['gerar as parcelas do CIAP', 'Gerar parcelas de um produto'],
                 '06' => ['gerar as parcelas de vários bens do CIAP', 'Gerar parcelas de TODOS os produtos'],
             ]],
+            // Contábil e Escrita > SPED > Ressarcimento de ST
+            '1066' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 1066 - Ressarcimento de ST', 'objeto' => 'o ressarcimento de ST', 'funcoes' => [
+                '01' => ['consultar o ressarcimento de ST', 'Consultar'],
+                '02' => ['apurar o ressarcimento de ST', 'Apurar'],
+                '03' => ['fechar ou reabrir o mês do ressarcimento de ST', 'Fechar e reabrir o mês'],
+                '04' => ['exportar o ressarcimento de ST', 'Relatórios'],
+            ]],
             // Contábil e Escrita > SPED > Créditos de ICMS, ICMS ST e IPI e Indicador de benefício (o desktop não tem permissão própria para o indicador)
             '692' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 692 - Creditos ICMS/ICMSST/IPI', 'objeto' => 'as regras de crédito e o indicador de benefício do SPED Fiscal', 'funcoes' => [
                 '01' => ['consultar as regras de crédito e o indicador de benefício do SPED Fiscal', 'Consultar'],
