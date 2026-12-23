@@ -229,7 +229,7 @@ function linhasDaArvore(l) {
         const acumulado = varios ? `<td class="valor${no.acumulado < 0 ? " valor-negativo" : ""}">${formatar(no.acumulado)}</td>` : "";
         const porcAcum = pctSobre(no.acumulado, base ? base.acumulado : 0);
         html.push(`<tr class="linha-conta" data-no="${chave}" data-cadeia="${cadeia.join(" ")}">
-            <td class="col-linha conta-titulos" style="padding-left:${0.75 + nivel * 1.1}rem" data-ordem="${l.ordem}" data-plano="${no.codigo}" tabindex="0" role="button" title="Ver os títulos desta conta">
+            <td class="col-linha conta-titulos" style="padding-left:calc(.75rem + ${nivel} * var(--dre-recuo, 1.1rem))" data-ordem="${l.ordem}" data-plano="${no.codigo}" tabindex="0" role="button" title="Ver os títulos desta conta">
                 ${seta}<span class="grid-numero mr-1">${escapar(no.cod_contabil)}</span><span class="nome-conta">${escapar(no.nome)}</span>${selo}</td>
             ${celulas}
             ${acumulado}

@@ -15,7 +15,17 @@
     .tabela-dre .celula-titulos:hover { background: var(--tn-fundo, #f4f6f8); }
     .tabela-dre input.variavel-input { width: 120px; text-align: right; display: inline-block; }
     .tabela-dre .col-linha { position: sticky; left: 0; background: var(--tn-cartao, #fff); z-index: 1; }
-    .tabela-dre tr.destaque .col-linha { background: var(--tn-claro, #e8eef4); }
+    /* Fundo sólido na coluna fixa e nos subtotais: telas_nova.css deixa as linhas pares da grid transparentes, e os
+       valores apareciam por trás do nome ao rolar para o lado */
+    body.tela-nova table.tabela-dre tbody tr > td.col-linha { white-space: normal; background: var(--tn-cartao, #fff); }
+    body.tela-nova table.tabela-dre tbody tr:hover > td.col-linha { background: #f6f9fb; }
+    body.tela-nova table.tabela-dre tbody tr.destaque > td, body.tela-nova table.tabela-dre tbody tr.destaque > td.col-linha { background: var(--tn-claro, #e8eef4); }
+    /* Celular: a coluna fixa ocupa 40% da tela, com o nome em mais de uma linha, para os valores aparecerem */
+    @media (max-width: 767.98px) {
+        .tabela-dre { --dre-recuo: .35rem; }
+        .tabela-dre .col-linha { width: 40vw; min-width: 40vw; max-width: 40vw; overflow-wrap: break-word; }
+        .tabela-dre .btn-arvore-vazio { width: 14px; }
+    }
     /* Árvore das contas do plano financeiro dentro dos blocos */
     .tabela-dre .btn-arvore, .tabela-dre .btn-arvore-vazio { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; margin-right: 4px; vertical-align: middle; }
     .tabela-dre .btn-arvore { border: 0; background: transparent; color: var(--tn-texto-2, #5b6b7c); border-radius: 4px; padding: 0; cursor: pointer; font-size: 0.6875rem; }
