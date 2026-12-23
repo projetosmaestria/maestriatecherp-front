@@ -61,7 +61,8 @@ function descreverFiltros(total, totais) {
     if (f.mes_final) partes.push(`até ${mesBr(f.mes_final)}`);
     if (f.avancado) partes.push("filtro avançado");
     const qtd = `${total.toLocaleString("pt-BR")} ${total === 1 ? "lançamento" : "lançamentos"}`;
-    const valores = total ? [`PIS ${moeda(totais.pis)}`, `COFINS ${moeda(totais.cofins)}`] : [];
+    // Somar tipos diferentes não diz nada (crédito, retenção, redução): o total aparece com um tipo só
+    const valores = total && f.tipo && !f.tipo.startsWith("AJUSTE_") ? [`PIS ${moeda(totais.pis)}`, `COFINS ${moeda(totais.cofins)}`] : [];
     $("#resumo_filtros").text([qtd, ...valores, ...partes].join(" · "));
 }
 
@@ -108,7 +109,7 @@ $(async function () {
     $("#datatable-list-lancamentos-pc").on("change", "#datatable-lancamentos-pc-lista input[type=checkbox]", () => setTimeout(atualizarSelecionados));
 
     // Prévia: clique na linha abre ao lado; duplo clique, Enter ou "Abrir lançamento" abre a página
-    const previa = criarPrevia();
+    const previa = criarPrevia(tabelas || {});
     ligarPreviaGrid({
         painel: previa, container: "#datatable-list-lancamentos-pc", grid: "#datatable-lancamentos-pc-lista", tabela: () => tabela,
         abrir: (codigo) => { location.href = `${window.base_url || ""}/${ROTA}/view/${encodeURIComponent(codigo)}`; },

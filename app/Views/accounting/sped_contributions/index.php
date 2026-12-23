@@ -64,11 +64,11 @@
                     </div>
                     <div class="form-group">
                         <label for="filtro_situacao">Situação</label>
-                        <select id="filtro_situacao" class="form-control" data-segmentos>
+                        <select id="filtro_situacao" class="form-control">
                             <option value="">Todos</option>
-                            <option value="CONCLUIDA" data-rotulo="Concluídos">Concluídos</option>
-                            <option value="TRANSMITIDA" data-rotulo="Transmitidos">Transmitidos</option>
-                            <option value="ERRO" data-rotulo="Erro">Com erro</option>
+                            <option value="CONCLUIDA">Concluídos</option>
+                            <option value="TRANSMITIDA">Transmitidos</option>
+                            <option value="ERRO">Com erro</option>
                         </select>
                     </div>
                     <div class="form-group">

@@ -51,6 +51,11 @@ const ajuste = (lista, exigido, ajuda) => [
     { chave: "codigo_ajuste", rotulo: "Motivo", tipo: "lista", lista: "ajustes", coluna: MEDIA, exigido: true },
     { chave: "codigo_apuracao", rotulo: lista === "codigos_credito" ? "Tipo do crédito" : "Tipo da contribuição", tipo: "lista", lista, coluna: LARGA, exigido, ajuda },
 ];
+const VALORES_AJUSTE = [
+    ...VALORES,
+    { chave: "aliquota_pis", rotulo: "Alíquota do PIS (%)", tipo: "taxa", coluna: PEQUENA, quando: (v) => v.sinal === "ACRESCIMO", ajuda: "Usada se o mês não tiver outro valor deste tipo. Vazia, vai a básica." },
+    { chave: "aliquota_cofins", rotulo: "Alíquota da COFINS (%)", tipo: "taxa", coluna: PEQUENA, quando: (v) => v.sinal === "ACRESCIMO" },
+];
 
 export const TIPOS = {
     OUTRA_OPERACAO: {
@@ -105,11 +110,11 @@ export const TIPOS = {
     },
     AJUSTE_CREDITO: {
         ajuda: "Aumenta ou reduz os créditos do mês. Ex.: estorno de crédito de mercadoria perdida.",
-        operacao: ajuste("codigos_credito", true, "Precisa ser um tipo de crédito que o mês tem."), valores: VALORES, periodo: [DATA], extras: [DOCUMENTO, CONTA],
+        operacao: ajuste("codigos_credito", true, "Para reduzir, o mês precisa ter crédito deste tipo."), valores: VALORES_AJUSTE, periodo: [DATA], extras: [DOCUMENTO, CONTA],
     },
     AJUSTE_CONTRIBUICAO: {
         ajuda: "Aumenta ou reduz a contribuição do mês.",
-        operacao: [...ajuste("contribuicoes", false, "Vazio, vai na contribuição de alíquota básica."), CUMULATIVO], valores: VALORES, periodo: [DATA], extras: [DOCUMENTO, CONTA],
+        operacao: [...ajuste("contribuicoes", false, "Vazio, vai na contribuição de alíquota básica."), CUMULATIVO], valores: VALORES_AJUSTE, periodo: [DATA], extras: [DOCUMENTO, CONTA],
     },
     USO_CREDITO: {
         ajuda: "Crédito de meses anteriores usado em pedido de ressarcimento ou declaração de compensação. Sai do saldo.",

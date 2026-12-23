@@ -11,7 +11,7 @@ export const registros = new Map(); // lançamentos já carregados, para o menu 
 
 // Desenho das colunas próprias da tela (tipos do catálogo da API); as demais usam formatarValor()
 const DESENHOS = {
-    lancamento: (r) => `<div class="grid-titulo">${escapar(r.descricao)}</div><div class="grid-subtitulo">${escapar(r.tipo_nome)}</div><div class="grid-subtitulo d-md-none">PIS ${moeda(r.valor_pis)} · COFINS ${moeda(r.valor_cofins)}</div>`,
+    lancamento: (r) => `<div class="grid-titulo">${escapar(r.descricao)}</div><div class="grid-subtitulo">${escapar(r.tipo_nome)}${r.sinal ? (r.sinal === "REDUCAO" ? ", redução" : ", acréscimo") : ""}</div><div class="grid-subtitulo d-md-none">PIS ${moeda(r.valor_pis)} · COFINS ${moeda(r.valor_cofins)}</div>`,
     mes: (r, c) => `<span class="grid-numero">${escapar(mesBr(r[c.dado]) || "—")}</span>${c.coluna === "competencia" && r.competencia_fim ? `<div class="grid-subtitulo">até ${escapar(mesBr(r.competencia_fim))}</div>` : ""}`,
     codigo: (r) => `<span class="grid-numero">${escapar(r.codigo)}</span>`,
 };

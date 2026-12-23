@@ -93,7 +93,7 @@ function calcular() {
 
 /* ------------------------------------------------------------------ mudanças */
 
-const DEPENDEM = new Set(["cst", "forma_uso", "origem_deducao", "competencia_fim"]); // mudam os campos que aparecem
+const DEPENDEM = new Set(["cst", "sinal", "forma_uso", "origem_deducao", "competencia_fim"]); // mudam os campos que aparecem
 /** Alíquotas básicas do regime da empresa, só para começar o preenchimento. */
 function sugerirAliquotas() {
     const pessoa = pessoas.find((p) => p.empresas.some((e) => String(e.valor) === String(valores.filial)));

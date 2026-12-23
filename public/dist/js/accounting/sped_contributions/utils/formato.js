@@ -29,8 +29,8 @@ export function listaProblemas(itens, cor, limite = 100) {
 }
 
 const LINHAS_APURACAO = [
-    ["contribuicaoNaoCumulativa", "Contribuição não cumulativa"], ["contribuicaoCumulativa", "Contribuição cumulativa"], ["creditosDoMes", "Créditos do mês"], ["creditosAnteriores", "Créditos de meses anteriores"],
-    ["creditosDescontados", "Créditos do mês descontados"], ["retencoes", "Retenções na fonte"], ["deducoes", "Deduções"], ["aPagar", "A pagar"], ["saldoCreditos", "Saldo de créditos para o mês seguinte"],
+    ["contribuicaoNaoCumulativa", "Contribuição não cumulativa"], ["contribuicaoCumulativa", "Contribuição cumulativa"], ["creditosDoMes", "Créditos do mês"], ["creditosDescontados", "Créditos do mês descontados"],
+    ["creditosAnteriores", "Créditos de meses anteriores descontados"], ["retencoes", "Retenções na fonte"], ["deducoes", "Deduções"], ["aPagar", "A pagar"], ["saldoCreditos", "Saldo de créditos para o mês seguinte"],
 ];
 const valor = (v) => (Number(v) || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 

@@ -56,7 +56,7 @@ function htmlJanela() {
                         <div class="form-group d-none" id="gs_grupo_recibo">
                             <label for="gs_recibo" class="obrigatorio">Recibo do arquivo anterior</label>
                             <input type="text" id="gs_recibo" class="form-control" maxlength="60" autocomplete="off">
-                            <div class="ajuda">São 41 letras e números, do recibo de entrega do arquivo que será trocado.</div>
+                            <div class="ajuda grid-subtitulo">São 41 letras e números, do recibo de entrega do arquivo que será trocado.</div>
                         </div>
                         <div id="gs_estado" aria-live="polite"></div>
                         <div id="gs_opcoes" class="secoes-recolhiveis"></div>
@@ -108,14 +108,14 @@ function desenharOpcoes(d) {
     const apuracao = `<div class="row">
         <div class="col-12 col-md-6"><div class="form-group"><label for="gs_regime">Regime</label>
             <select id="gs_regime" class="form-control">${opcao("", padrao ? `Pelo cadastro da empresa: ${padrao}` : "Pelo cadastro da empresa", s.regime)}${opcoesDe(tabelasFixas.regimes, s.regime)}</select>
-            <div class="ajuda">${escapar(pessoa().lucro_nome || "")}. Mude só se a empresa tiver receitas nos dois regimes.</div></div></div>
+            <div class="ajuda grid-subtitulo">${escapar(pessoa().lucro_nome || "")}. Mude só se a empresa tiver receitas nos dois regimes.</div></div></div>
         <div class="col-12 col-md-6"><div class="form-group"><label for="gs_apropriacao">Créditos comuns a mais de um tipo de receita</label>
             <select id="gs_apropriacao" class="form-control">${opcao("2", "Rateio pela receita bruta", s.apropriacao)}${opcao("1", "Apropriação direta, pelo CST do item", s.apropriacao)}</select>
-            <div class="ajuda">A escolha vale para o ano todo. Confirme com o contador.</div></div></div>
+            <div class="ajuda grid-subtitulo">A escolha vale para o ano todo. Confirme com o contador.</div></div></div>
         <div class="col-12 col-md-6"><div class="form-group"><label for="gs_atividade">Atividade principal</label>
             <select id="gs_atividade" class="form-control">${opcao("", "Pelo CNAE da empresa", s.atividade)}${opcoesDe(tabelasFixas.atividades, s.atividade)}</select></div></div>
         <div class="col-12 col-md-6"><div class="form-group pt-md-4"><div class="custom-control custom-switch"><input type="checkbox" class="custom-control-input" id="gs_dispensa_ecd"${s.dispensaEcd ? " checked" : ""}>
-            <label class="custom-control-label" for="gs_dispensa_ecd">Empresa dispensada da ECD</label></div><div class="ajuda">Só no lucro presumido sem escrituração contábil. O arquivo sai sem as contas.</div></div></div>
+            <label class="custom-control-label" for="gs_dispensa_ecd">Empresa dispensada da ECD</label></div><div class="ajuda grid-subtitulo">Só no lucro presumido sem escrituração contábil. O arquivo sai sem as contas.</div></div></div>
     </div>`;
     const contador = `<div class="mb-2"><span class="text-muted">Do cadastro da empresa:</span> ${resumo}</div>
         <div class="custom-control custom-switch mb-2"><input type="checkbox" class="custom-control-input" id="gs_outro_contador"${outro ? " checked" : ""}><label class="custom-control-label" for="gs_outro_contador">Informar outro contador</label></div>
@@ -225,9 +225,9 @@ function desenharResultado(v) {
     } else partes.push(`<div class="alert alert-success py-2 mb-2"><i class="fas fa-check-circle mr-1"></i>O arquivo pode ser gerado: ${plural(v.linhas, "linha", "linhas")}, ${plural(resumo.notas || 0, "nota", "notas")}.</div>`);
     partes.push(`<div class="card mb-2"><div class="card-header"><h4 class="card-title h6 mb-0">Apuração${bloqueios.length ? " (pode mudar depois das correções)" : ""}</h4></div><div class="card-body p-2">${quadroApuracao(resumo.apuracao)}</div></div>`);
     const recolhiveis = [];
-    if (avisos.length) recolhiveis.push(secao("gs_avisos", `<span class="text-warning"><i class="fas fa-exclamation-triangle mr-1"></i>${avisos.length === 1 ? "1 aviso" : `${avisos.length} avisos`}: não impedem gerar</span>`, listaProblemas(avisos, "warning"), !bloqueios.length));
-    if (fretes.length) recolhiveis.push(secao("gs_fretes", `Fretes sem PIS/COFINS na nota (${fretes.length})`, '<p class="ajuda mt-0">Só entram no arquivo os fretes marcados. O crédito é a alíquota básica sobre o total sem o ICMS.</p><div id="gs_lista_fretes"></div>', !bloqueios.length));
-    if (creditos.length) recolhiveis.push(secao("gs_creditos", `Natureza dos créditos de serviços, energia e transporte (${creditos.length})`, '<p class="ajuda mt-0">Confira o motivo de cada crédito e troque o que estiver errado. Nas mercadorias, a natureza sai do CFOP.</p><div id="gs_lista_creditos"></div>', false));
+    if (avisos.length) recolhiveis.push(secao("gs_avisos", `<span class="text-warning"><i class="fas fa-exclamation-triangle mr-1"></i>${avisos.length === 1 ? "1 aviso: não impede" : `${avisos.length} avisos: não impedem`} gerar</span>`, listaProblemas(avisos, "warning"), !bloqueios.length));
+    if (fretes.length) recolhiveis.push(secao("gs_fretes", `Fretes sem PIS/COFINS na nota (${fretes.length})`, '<p class="ajuda grid-subtitulo mt-0">Só entram no arquivo os fretes marcados. O crédito é a alíquota básica sobre o total sem o ICMS.</p><div id="gs_lista_fretes"></div>', !bloqueios.length));
+    if (creditos.length) recolhiveis.push(secao("gs_creditos", `Natureza dos créditos de serviços, energia e transporte (${creditos.length})`, '<p class="ajuda grid-subtitulo mt-0">Confira o motivo de cada crédito e troque o que estiver errado. Nas mercadorias, a natureza sai do CFOP.</p><div id="gs_lista_creditos"></div>', false));
     if (recolhiveis.length) partes.push(`<div class="secoes-recolhiveis">${recolhiveis.join("")}</div>`);
     $("#gs_resultado").html(`<h3 class="h6 mt-3">Conferência</h3><div id="gs_mudou" class="alert alert-info py-2 mb-2 d-none"><i class="fas fa-info-circle mr-1"></i>Você mudou alguma escolha. Clique em Conferir para ver os valores novos.</div>${partes.join("")}`);
     if (fretes.length) preencherLista("gs_lista_fretes", fretes, linhaFrete);
