@@ -4,10 +4,12 @@ import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
 import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
+import { criarAcoes } from "./utils/acoes.js";
 
 /*
  * Consulta de MDF-e (SAX desktop: _Shared/uConsMDFe.pas). Os filtros rápidos são os do desktop; a busca por
  * número, chave ou placa vale junto com os demais (no desktop ela os anulava).
+ * "Mais ações" de cada linha: transmitir e consultar na SEFAZ, DAMDFE e XML (utils/acoes.js).
  */
 
 const TELA = "mdfe";
@@ -126,6 +128,7 @@ $(async function () {
         tabela.on("select deselect draw", atualizarBotaoRemover);
     };
     montarGrid();
+    criarAcoes({ atualizar: () => tabela.ajax.reload(null, false) });
     $("#btnColunasGrid").on("click", () => abrirSeletorColunas({ tela: TELA, estado: colunasGrid, aoAplicar: montarGrid }));
 
     $("#filtro_filial, #filtro_serie, #filtro_transacao, #filtro_cancelada, #filtro_situacoes, #filtro_data_inicial, #filtro_data_final").on("change", recarregar);
@@ -147,7 +150,7 @@ $(async function () {
 
     // Clique na linha abre o MDF-e; caixa de seleção e botões mantêm o próprio comportamento
     $("#datatable-list-mdfe").on("click", "#datatable-mdfe-lista tbody tr", function (e) {
-        if ($(e.target).closest("td.dt-checkboxes-cell, a, button, input, .dtr-control").length) return;
+        if ($(e.target).closest("td.dt-checkboxes-cell, a, button, input, .dropdown-menu, .dtr-control").length) return;
         const dados = tabela.row(this).data();
         if (dados) location.href = (window.base_url || "") + "/sales/mdfe/view/" + dados[0];
     });
