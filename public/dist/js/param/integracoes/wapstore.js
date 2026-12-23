@@ -467,7 +467,7 @@ async function salvar() {
     if (d.processado_por === "WEB" && atual && atual.processado_por !== "WEB") {
         const c = await Swal.fire({
             icon: "warning", title: "Fazer a integração pelo SAX Web?", showCancelButton: true, confirmButtonText: "Sim, pelo SAX Web", cancelButtonText: "Voltar",
-            html: "A partir de agora o SAX Web importa os pedidos desta loja. <b>A integração automática do SAX desktop desta empresa será desligada</b>, porque os dois juntos repetiriam pedidos e envios..",
+            html: "A partir de agora o SAX Web importa os pedidos desta loja. <b>A integração automática do SAX desktop desta empresa será desligada</b>, porque os dois juntos repetiriam pedidos e envios.",
         });
         if (!c.isConfirmed) return;
     }
