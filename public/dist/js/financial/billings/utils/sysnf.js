@@ -1,13 +1,14 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { SITUACOES_NFE } from "./listagem.js";
 import { cancelarFaturamento } from "./alteracoes.js";
+import { abrirSituacaoSefaz } from "./situacao_sefaz.js";
 import { baixarXml, enviarEmail } from "./nota_fiscal.js";
 
 /*
  * Gerenciador de faturamentos > visualização > card "Documento fiscal" (NF-e, NFC-e e NFS-e pelo SysNF).
  * O card só aparece quando a empresa emite aquele documento pelo SysNF (GET /sysnf/faturamento/:id). A emissão é o botão
  * "Transmitir" da barra (POST /faturamentos/transmitir, que a API encaminha ao SysNF); aqui ficam conferir o cadastro, consultar
- * a SEFAZ, imprimir, baixar o XML, enviar por e-mail, cancelar (033.03, pelo cancelamento do faturamento) e carta de correção. API:
+ * a SEFAZ, ver se ela está no ar (./situacao_sefaz.js), imprimir, baixar o XML, enviar por e-mail, cancelar (033.03, pelo cancelamento do faturamento) e carta de correção. API:
  * api/docs/sysnf/nfe.md e nfse.md (permissão 033.20).
  */
 
@@ -19,6 +20,7 @@ const AMBIENTES = { 1: '<span class="badge badge-danger" title="Documento com va
 const ACOES = {
     previa: { situacoes: ["N", "R"], tipos: ["nfe", "nfce", "nfse"] },
     consultar: { situacoes: ["R", "T", "P", "A", "D", "C"], tipos: ["nfe", "nfce", "nfse"] },
+    sefaz: { situacoes: ["N", "R", "T", "P"], tipos: ["nfe", "nfce"] },
     pdf: { situacoes: ["A", "C"], tipos: ["nfe", "nfce", "nfse"] },
     xml: { situacoes: ["A", "C", "D"], tipos: ["nfe", "nfce", "nfse"] },
     email: { situacoes: ["A"], tipos: ["nfe", "nfce", "nfse"] },
@@ -168,6 +170,7 @@ export function ligarSysnf() {
         try {
             if (acao === "previa") await conferir();
             else if (acao === "consultar") await consultar();
+            else if (acao === "sefaz") await abrirSituacaoSefaz(doc.filial);
             else if (acao === "cancelar") await cancelar();
             else if (acao === "cce") await cartaDeCorrecao();
             else if (acao === "email") await enviarEmail(codigoAtual);
