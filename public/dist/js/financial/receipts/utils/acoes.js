@@ -10,6 +10,8 @@ import { abrirAnexosRegistro } from "../../../helpers/anexos_registro.js";
 import { cancelarDesconto, estornarCancelamento } from "../../bill_discounts/acoes_titulo.js";
 import { integracaoAtiva as projurisAtiva } from "../../../helpers/projuris_campo.js";
 import { itensBoletoBanco, executarAcaoBanco } from "../../cobranca_bancaria/boleto_banco.js";
+import { ITEM_TAREFA, abrirTarefa } from "../../titulos_tarefas.js";
+import { abrirPromessas } from "../../../helpers/promessas_cliente.js";
 import { itensCobranca, ehCobranca, executarAcaoCobranca } from "./cobranca.js";
 
 /*
@@ -19,6 +21,7 @@ import { itensCobranca, ehCobranca, executarAcaoCobranca } from "./cobranca.js";
  * cobrança, faturamento de origem, histórico do cliente e duplicar. Sem a permissão o item aparece e o clique mostra
  * o aviso (data-aviso-<ação> da .tela); a API confere de novo.
  * Grupo "Cobrança" (boleto, envio, duplicata, comprovante e recibo personalizado): ./cobranca.js.
+ * "Promessas do cliente": ../../../helpers/promessas_cliente.js; "Adicionar tarefa": ../../titulos_tarefas.js.
  * Grupo "Situação de cobrança" (cartório, protesto, caução e perdido): ../../titulos_situacoes.js.
  * Grupo "Juros e atualização" (juros, índice financeiro e atualização monetária): ../../titulos_correcao.js.
  * Grupo "Boleto no banco" (cobrança registrada pelo SAX Web, ../../cobranca_bancaria/boleto_banco.js): só aparece
@@ -38,12 +41,14 @@ const GRUPOS = [
         ["baixa", "fa-receipt", "Detalhes da baixa"],
         ["agrupamento", "fa-object-group", "Agrupamento (origem e destino)"],
         ["cobranca", "fa-comment-dollar", "Histórico de cobrança"],
+        ["promessas", "fa-calendar-check", "Promessas do cliente"],
         ["faturamento", "fa-file-invoice", "Faturamento de origem"],
         ["historico-cliente", "fa-user-clock", "Histórico do cliente"],
     ]],
     ["Ações", [
         ["ratear", "fa-chart-pie", "Ratear"],
         ["anexos", "fa-paperclip", "Anexos"],
+        ITEM_TAREFA,
         ["duplicar", "fa-clone", "Duplicar título"],
         ["agrupar", "fa-object-group", "Agrupar/desmembrar a partir deste título"],
         ["cancelar-agrupamento", "fa-object-ungroup", "Cancelar agrupamento/desmembramento"],
@@ -325,6 +330,9 @@ export function ligarAcoesReceber({ aoAlterar } = {}) {
             case "ratear": abrirRateio({ tipo: "R", codigo: t.codigo, subtitulo: titulo(t), aoGravar: aoAlterar }); break;
             case "anexos": abrirAnexosRegistro({ url: `/contas_receber/${encodeURIComponent(t.codigo)}/anexos`, subtitulo: titulo(t) }); break;
             case "cobranca": cobranca(t, aoAlterar); break;
+            case "promessas":
+                abrirPromessas({ codigo: t.cliente && typeof t.cliente === "object" ? t.cliente.codigo : t.cliente, nome: nomeCliente(t) }, aoAlterar); break;
+            case "tarefa": abrirTarefa({ tipo: "R", codigos: [t.codigo], subtitulo: titulo(t), aoConcluir: aoAlterar }); break;
             case "faturamento":
                 if (!t.cad_nf && !(t.nota && t.nota.codigo)) return toastr["info"]("Este título foi lançado manualmente; não tem faturamento de origem.");
                 location.href = `${base()}/financial/billings/view/${encodeURIComponent(t.cad_nf || t.nota.codigo)}`; break;

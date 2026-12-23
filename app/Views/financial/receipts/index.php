@@ -42,6 +42,9 @@
                     </button>
                     <div class="dropdown-menu dropdown-menu-right" id="menuSituacoes"></div>
                 </div>
+                <button type="button" class="btn btn-outline-secondary" <?= has_permission('102.28') ? 'id="btnTarefas" disabled' : bloqueio_permissao('102.28') ?> title="Criar uma tarefa para cada título selecionado, com responsável e prazo">
+                    <i class="fas fa-tasks mr-1"></i> Tarefa
+                </button>
                 <div class="btn-group">
                     <button type="button" id="btnCobranca" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false" disabled title="Boleto (2ª via), envio por e-mail ou WhatsApp e duplicata dos títulos selecionados">
                         <i class="fas fa-barcode mr-1"></i> Cobrança
@@ -74,7 +77,7 @@
      <?= bloqueio_permissao('102.03', 'data-aviso-alterar') ?>
      <?php // Mais ações (linha e prévia): sem a permissão o item aparece e o clique mostra o aviso
      foreach (['baixa' => '120.08', 'agrupamento' => '102.07', 'cobranca' => '102.06', 'faturamento' => '102.19', 'duplicar' => '102.02',
-         'baixar' => '102.08', 'estornar-baixa' => '102.09', 'historico-cliente' => '001.01', 'agrupar' => '135.01', 'cancelar-agrupamento' => '102.12', 'cancelar-desconto' => '102.10', 'estornar-cancelamento-desconto' => '102.10', 'cartorio' => '102.16', 'caucao' => '102.18', 'perdido' => '102.11', 'anexos' => '102.26', 'simular-indice' => '102.29', 'ver-indice' => '102.30', 'atualizacao-monetaria' => '102.32'] as $acao => $codigo) echo bloqueio_permissao($codigo, 'data-aviso-' . $acao) . ' '; ?>
+         'baixar' => '102.08', 'estornar-baixa' => '102.09', 'historico-cliente' => '001.01', 'promessas' => '001.30', 'tarefa' => '102.28', 'agrupar' => '135.01', 'cancelar-agrupamento' => '102.12', 'cancelar-desconto' => '102.10', 'estornar-cancelamento-desconto' => '102.10', 'cartorio' => '102.16', 'caucao' => '102.18', 'perdido' => '102.11', 'anexos' => '102.26', 'simular-indice' => '102.29', 'ver-indice' => '102.30', 'atualizacao-monetaria' => '102.32'] as $acao => $codigo) echo bloqueio_permissao($codigo, 'data-aviso-' . $acao) . ' '; ?>
      <?= bloqueio_permissao('102.38', 'data-aviso-projuris-alterar') ?>
      <?php // Boleto no banco (cobrança registrada pelo SAX Web): itens do "Mais ações" do título
      foreach (['registrar-banco' => '113.03', 'historico-banco' => '113.01', 'segunda-via-banco' => '113.01', 'prorrogar-banco' => '113.04', 'baixar-banco' => '102.34'] as $acao => $codigo) echo bloqueio_permissao($codigo, 'data-aviso-' . $acao) . ' '; ?>

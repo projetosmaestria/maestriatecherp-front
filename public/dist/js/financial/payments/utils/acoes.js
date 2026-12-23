@@ -7,13 +7,14 @@ import { abrirRateio } from "../../rateio/rateio.js";
 import { itensSituacao, ehSituacao, abrirSituacao } from "../../titulos_situacoes.js";
 import { itensCorrecao, ehCorrecao, abrirCorrecao } from "../../titulos_correcao.js";
 import { abrirAnexosRegistro } from "../../../helpers/anexos_registro.js";
+import { ITEM_TAREFA, abrirTarefa } from "../../titulos_tarefas.js";
 import { abrirAlcada } from "./alcada.js";
 import { abrirEnviosBanco, avisarSeNoBanco } from "./banco.js";
 
 /*
  * Menu "Mais ações" do título a pagar (linha da grid e prévia), com as ações do menu da consulta de pagamentos do
  * SAX desktop: detalhes da baixa, agrupamento (origem/destino), rateio, históricos, faturamento de origem, aprovar,
- * duplicar, recibo, anexos, aceite e perdido (../../titulos_situacoes.js). Sem a permissão o item aparece e o clique mostra o aviso (data-aviso-<ação> da .tela).
+ * duplicar, recibo, anexos, aceite e perdido (../../titulos_situacoes.js) e tarefa (../../titulos_tarefas.js). Sem a permissão o item aparece e o clique mostra o aviso (data-aviso-<ação> da .tela).
  */
 
 const titulos = new Map();
@@ -34,6 +35,7 @@ const GRUPOS = [
     ["Ações", [
         ["ratear", "fa-chart-pie", "Ratear"],
         ["anexos", "fa-paperclip", "Anexos"],
+        ITEM_TAREFA,
         ["duplicar", "fa-clone", "Duplicar título"],
         ["recibo", "fa-print", "Recibo do pagamento"],
         ["agrupar", "fa-object-group", "Agrupar/desmembrar a partir deste título"],
@@ -237,6 +239,7 @@ export function ligarAcoesPagar({ aoAlterar, aoAlterarAlcada } = {}) {
             case "ratear": abrirRateio({ tipo: "P", codigo: t.codigo, subtitulo: titulo(t), aoGravar: aoAlterar }); break;
             case "anexos": abrirAnexosRegistro({ url: `/contas_pagar/${encodeURIComponent(t.codigo)}/anexos`, subtitulo: titulo(t) }); break;
             case "historicos": historicos(t); break;
+            case "tarefa": abrirTarefa({ tipo: "G", codigos: [t.codigo], subtitulo: titulo(t), aoConcluir: aoAlterar }); break;
             case "faturamento":
                 if (!t.cad_nf && !(t.nota && t.nota.codigo)) return toastr["info"]("Este pagamento não foi gerado a partir de um faturamento.");
                 location.href = `${base()}/financial/billings/view/${encodeURIComponent(t.cad_nf || t.nota.codigo)}`; break;

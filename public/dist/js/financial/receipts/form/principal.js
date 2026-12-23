@@ -1,6 +1,7 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
+import { carregarTarefas } from "../../titulos_tarefas.js";
 import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { configBuscaCliente } from "../../../helpers/buscas/cliente.js";
 import {
@@ -421,6 +422,7 @@ export function iniciarFormulario(modo) {
         if (modo !== "create") {
             await carregar(modo);
             iniciarHistorico({ tabela: "ct_receb", registroId: $("#id").val() });
+            carregarTarefas("R", $("#id").val());
             if (modo === "view" && titulo && titulo.edicao && titulo.edicao.bloqueio) {
                 $("#aviso_bloqueio").removeClass("d-none").html(`<i class="fas fa-lock mr-1"></i>${escapar(titulo.edicao.bloqueio)}`);
             }

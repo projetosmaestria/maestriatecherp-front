@@ -27,6 +27,20 @@ export const TIPOS_DEPENDENCIA = {
     IT: "Início → término",
 };
 
+/*
+ * Donos da tarefa que não é de projeto (crm_tipo): oportunidade e lead do CRM, recebimento e pagamento do Financeiro.
+ * A permissão é a do dono (conferida pela API em pode_alterar), não a 1045.
+ */
+export const DONOS = {
+    O: { nome: "Oportunidade", daDo: "da oportunidade", abrir: "Abrir a oportunidade", so: "só oportunidades", icone: "fa-handshake", regra: "é preciso poder alterar a oportunidade (190.03)", liberar: "Alterar Registro (190.03) em CRM Lista de Oportunidades" },
+    L: { nome: "Lead", daDo: "do lead", abrir: "Abrir o lead", so: "só leads", icone: "fa-handshake", regra: "é preciso poder alterar o lead (191.03)", liberar: "Alterar Registro (191.03) em CRM Lista de Leads" },
+    R: { nome: "Recebimento", daDo: "do recebimento", abrir: "Abrir o recebimento", so: "só recebimentos", icone: "fa-hand-holding-usd", regra: "é preciso a permissão Adicionar Tarefa (102.28)", liberar: "Adicionar Tarefa (102.28) em Recebimentos" },
+    G: { nome: "Pagamento", daDo: "do pagamento", abrir: "Abrir o pagamento", so: "só pagamentos", icone: "fa-file-invoice-dollar", regra: "é preciso a permissão Adicionar Tarefa (115.19)", liberar: "Adicionar Tarefa (115.19) em Pagamentos" },
+};
+export const donoDe = (tipo) => DONOS[tipo] || DONOS.O;
+/** Para onde voltar depois de salvar ou cancelar: só o registro dono (conferido também no controller). */
+export const caminhoDeVolta = (v) => (/^(crm\/[a-z_]+|financial\/(receipts|payments))\/view\/\d+$/.test(String(v || "")) ? String(v) : "");
+
 export const textoValido = (t) => (/[\p{L}\p{N}]/u.test(String(t ?? "")) ? String(t).trim() : "");
 export const hojeIso = () => new Date().toLocaleDateString("sv-SE");
 export const horas = (v) => (v === null || v === undefined || v === "" ? "" : `${Number(v).toLocaleString("pt-BR", { maximumFractionDigits: 2 })} h`);
@@ -63,20 +77,23 @@ export function selosAlerta(t) {
  */
 export function itensMenuTarefa(t) {
     const s = t.situacao;
-    // Tarefa do CRM: a permissão é a da oportunidade (190.03, conferida pela API em pode_alterar), não a 1045
+    // Tarefa do CRM ou de título: a permissão é a do dono (conferida pela API em pode_alterar), não a 1045
     const crm = !!t.crm_tipo;
     const perm = (p) => (crm ? undefined : p);
     const podeConcluir = t.pode_concluir !== false && t.pode_concluir !== 0;
     const podeAlterar = t.pode_alterar !== false && t.pode_alterar !== 0;
     const semDireito = podeAlterar ? null : crm
-        ? "Para alterar as tarefas da oportunidade é preciso poder alterar a oportunidade (190.03)."
+        ? `Para alterar as tarefas ${donoDe(t.crm_tipo).daDo} ${donoDe(t.crm_tipo).regra}.`
         : "Você só altera tarefas em que é o responsável, auxiliar ou quem criou, ou dos projetos de que é o responsável.";
-    const naoConclui = podeConcluir ? semDireito : crm ? semDireito : "Só o responsável, quem criou a tarefa ou o responsável do projeto conclui ou cancela.";
+    // Título: o responsável muda a situação da tarefa mesmo sem poder alterá-la (pode_situacao da API)
+    const podeSituacao = t.pode_situacao === undefined ? podeAlterar : !!t.pode_situacao;
+    const naoMuda = podeSituacao ? null : semDireito;
+    const naoConclui = podeConcluir ? naoMuda : crm ? semDireito : "Só o responsável, quem criou a tarefa ou o responsável do projeto conclui ou cancela.";
     const abertasFilhas = Number(t.qtd_subtarefas_abertas) > 0 ? `Ainda há ${t.qtd_subtarefas_abertas} subtarefa(s) aberta(s).` : null;
     const situacao = [];
-    if (["A", "I", "R"].includes(s)) situacao.push(["situacao-E", "fa-play", s === "A" ? "Iniciar" : "Voltar para em andamento", { permissao: perm("alterar"), indisponivel: semDireito }]);
-    if (["A", "E"].includes(s)) situacao.push(["situacao-I", "fa-hand-paper", "Marcar como impedida", { permissao: perm("alterar"), indisponivel: semDireito }]);
-    if (s === "E") situacao.push(["situacao-R", "fa-search", "Enviar para revisão", { permissao: perm("alterar"), indisponivel: semDireito }]);
+    if (["A", "I", "R"].includes(s)) situacao.push(["situacao-E", "fa-play", s === "A" ? "Iniciar" : "Voltar para em andamento", { permissao: perm("alterar"), indisponivel: naoMuda }]);
+    if (["A", "E"].includes(s)) situacao.push(["situacao-I", "fa-hand-paper", "Marcar como impedida", { permissao: perm("alterar"), indisponivel: naoMuda }]);
+    if (s === "E") situacao.push(["situacao-R", "fa-search", "Enviar para revisão", { permissao: perm("alterar"), indisponivel: naoMuda }]);
     if (["A", "E", "I", "R"].includes(s)) situacao.push(["situacao-C", "fa-check", "Concluir", { permissao: perm("alterar"), indisponivel: naoConclui || abertasFilhas }]);
     if (["C", "X"].includes(s)) situacao.push(["situacao-A", "fa-undo", "Reabrir", { permissao: perm("alterar"), indisponivel: naoConclui }]);
     if (["A", "E", "I", "R"].includes(s)) situacao.push(["situacao-X", "fa-ban", "Cancelar a tarefa", { permissao: perm("alterar"), indisponivel: naoConclui }]);
@@ -97,8 +114,9 @@ export function itensMenuTarefa(t) {
         ["abrir-projeto", "fa-hard-hat", "Abrir o cadastro do projeto", { permissao: "projeto" }],
     ];
     if (crm) {
-        const origem = [["abrir-oportunidade", "fa-handshake", t.crm_tipo === "L" ? "Abrir o lead" : "Abrir a oportunidade"]];
-        return itensMenu([["Situação", situacao], ["Estrutura", estrutura], [t.crm_tipo === "L" ? "Lead" : "Oportunidade", origem]], { atributo: "acao-tarefa", codigo: t.id });
+        const dono = donoDe(t.crm_tipo);
+        const origem = [["abrir-oportunidade", dono.icone, dono.abrir]];
+        return itensMenu([["Situação", situacao], ["Estrutura", estrutura], [dono.nome, origem]], { atributo: "acao-tarefa", codigo: t.id });
     }
     return itensMenu([["Situação", situacao], ["Estrutura", estrutura], ["Projeto", projeto]], { atributo: "acao-tarefa", codigo: t.id });
 }

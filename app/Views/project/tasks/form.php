@@ -48,9 +48,9 @@ $numero = function (string $campo, string $rotulo, string $placeholder) use ($bl
     <?= bloqueio_permissao('1046.01', 'data-aviso-proprias') ?>
     <?= bloqueio_permissao('1046.04', 'data-aviso-custo') ?>>
     <div class="container-fluid">
-        <?php // Tarefa da oportunidade ou do lead (CRM): data-oportunidade / data-lead na inclusão; data-voltar leva de volta à oportunidade ao salvar ?>
+        <?php // Dono que não é projeto (oportunidade, lead, recebimento ou pagamento): data-<dono> na inclusão; data-voltar leva de volta a ele ao salvar ?>
         <form id="form-cadastro" novalidate onsubmit="return false" data-pai="<?= esc($pai ?? '') ?>" data-projeto="<?= esc($projeto ?? '') ?>"
-            data-oportunidade="<?= esc($oportunidade ?? '') ?>" data-lead="<?= esc($lead ?? '') ?>" data-voltar="<?= esc($voltar ?? '', 'attr') ?>">
+            data-oportunidade="<?= esc($oportunidade ?? '') ?>" data-lead="<?= esc($lead ?? '') ?>" data-recebimento="<?= esc($recebimento ?? '') ?>" data-pagamento="<?= esc($pagamento ?? '') ?>" data-voltar="<?= esc($voltar ?? '', 'attr') ?>">
             <?php if ($method == 'view' || $method == 'edit'): ?>
                 <input type="hidden" name="id" id="id" value="<?= esc($id) ?>">
                 <input type="hidden" id="versao">
@@ -92,7 +92,7 @@ $numero = function (string $campo, string $rotulo, string $placeholder) use ($bl
                                         <a class="btn btn-outline-secondary" id="link_oportunidade" href="#" title="Abrir a oportunidade" aria-label="Abrir a oportunidade"><i class="fas fa-external-link-alt"></i></a>
                                     </div>
                                 </div>
-                                <div class="ajuda">Tarefa da oportunidade do CRM: quem pode alterar a oportunidade cria e altera as tarefas dela. Sem atividade, predecessoras, horas e portal do cliente (só nas tarefas de projeto).</div>
+                                <div class="ajuda" id="ajuda_oportunidade">Tarefa da oportunidade do CRM: quem pode alterar a oportunidade cria e altera as tarefas dela. Sem atividade, predecessoras, horas e portal do cliente (só nas tarefas de projeto).</div>
                             </div>
                         </div>
                         <div class="col-12 col-md-4 so-projeto">

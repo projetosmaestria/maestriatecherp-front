@@ -788,6 +788,14 @@
 				</a>
 			</li>
 
+			<!-- Minhas tarefas: as de projeto, do CRM e as dos recebimentos e pagamentos -->
+			<li class="nav-item">
+				<a href="<?= base_url('project/my_tasks') ?>" class="nav-link <?= $controller == "\App\Controllers\Project\Tasks" ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-tasks"></i>
+					<p>Minhas tarefas</p>
+				</a>
+			</li>
+
 			<!-- Dashboards -->
 			<?php 
 			$menu_open = in_array($controller, [

@@ -12,6 +12,7 @@ import { avisarSeNoBanco } from "./utils/banco.js";
 import { abrirBaixa } from "../baixa/baixa_titulos.js";
 import { ligarAlteracao } from "../../helpers/alteracao_dinamica.js";
 import { ligarSituacoesLote, atualizarBotaoSituacoes } from "../titulos_situacoes.js";
+import { ligarTarefasLote, atualizarBotaoTarefas, confirmarTarefas, pedeTarefas } from "../titulos_tarefas.js";
 
 const CHAVE_FILTROS = "pagamentos_filtros";
 const CHAVE_VISAO = "pagamentos_visao";
@@ -110,6 +111,7 @@ function atualizarBotaoRemover() {
     $("#btnAbrirRemover").prop("disabled", qtd === 0).html(`<i class="fas fa-trash-alt mr-1"></i> Remover${qtd ? ` (${qtd})` : " selecionados"}`);
     $("#btnBaixarSelecionados").prop("disabled", qtd === 0).html(`<i class="fas fa-hand-holding-usd mr-1"></i> Baixar${qtd ? ` (${qtd})` : " selecionados"}`);
     atualizarBotaoSituacoes(qtd);
+    atualizarBotaoTarefas(qtd);
     $("#btnAlterarSelecionados").html(`<i class="fas fa-random mr-1"></i> Alterar${qtd ? ` (${qtd})` : ""}`);
     if (alteracao && alteracao.aberto()) alteracao.atualizarAlcance();
 }
@@ -281,6 +283,9 @@ $(async function () {
     // Aceite e perdido dos marcados, tudo ou nada
     ligarSituacoesLote({ tipo: "P", marcados: () => tabela.column(0).checkboxes.selected().toArray().map(String), aoConcluir: aposBaixa });
 
+    // Uma tarefa para cada título marcado
+    ligarTarefasLote({ tipo: "G", marcados: () => tabela.column(0).checkboxes.selected().toArray().map(String), aoConcluir: aposBaixa });
+
     // Exclusão em lote, tudo ou nada: 409 lista os títulos baixados, com lançamento ou gerados por faturamento
     $("#btnAbrirRemover").on("click", async () => {
         const ids = tabela.column(0).checkboxes.selected().toArray();
@@ -294,7 +299,13 @@ $(async function () {
         });
         if (!confirmacao.isConfirmed) return;
 
-        const resultado = await api_requisicao("DELETE", "/contas_pagar/" + ids.join(","));
+        const url = "/contas_pagar/" + ids.join(",");
+        let resultado = await api_requisicao("DELETE", url);
+        // Títulos com tarefas: elas saem junto, depois de confirmado
+        if (pedeTarefas(resultado)) {
+            if (!(await confirmarTarefas(resultado))) return;
+            resultado = await api_requisicao("DELETE", `${url}?tarefas=1`);
+        }
         if (!resultado.ok) {
             if (resultado.status === 409) {
                 Swal.fire({ icon: "warning", title: "Nenhum título foi removido", html: resultado.mensagem });

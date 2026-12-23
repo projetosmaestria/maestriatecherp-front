@@ -5,13 +5,14 @@ import { qtdUnidade } from "../../../helpers/acoes_registro.js";
 import { abrirSaldos } from "../../../helpers/janela_saldos.js";
 import { abrirCatalogos } from "./catalogos.js";
 import { abrirEfetuarContato } from "../../../helpers/contato_efetuado.js";
+import { abrirPromessas } from "../../../helpers/promessas_cliente.js";
 import { abrirVinculoMercos, marcarItemMercos } from "../../../helpers/mercos_vinculo.js";
 
 /*
  * Menu "Mais ações" do cliente (linha da listagem e prévia), com as ações do menu de contexto da consulta de clientes
  * do SAX desktop. Sem a permissão o item aparece e o clique mostra o aviso (data-aviso-<ação> da .tela). As consultas
  * abrem numa janela (API /cliente/:id/compras, /saldos, /historicos, /historico_vendedor, /conta_corrente); "Efetuar contato" usa o modal
- * de helpers/contato_efetuado.js (API /cliente/:id/contatos_efetuados, 482); os atalhos abrem as telas
+ * de helpers/contato_efetuado.js (API /cliente/:id/contatos_efetuados, 482); "Promessas do cliente", helpers/promessas_cliente.js; os atalhos abrem as telas
  * de Vendas e Veículos já com o filtro avançado do cliente; os catálogos do cliente (utils/catalogos.js) e um lote novo
  * de catálogos com o cliente (Gestão de Vendas > Catálogos - Lotes).
  */
@@ -36,6 +37,7 @@ const GRUPOS = [
         ["servicos", "fa-tools", "Serviços comprados"],
         ["saldos", "fa-exchange-alt", "Movimentos de saldo/R.M.A."],
         ["historicos", "fa-comment-dots", "Históricos"],
+        ["promessas", "fa-calendar-check", "Promessas do cliente"],
         ["vendedor", "fa-user-tie", "Histórico de vendedores"],
     ]],
     ["Relatórios", [
@@ -368,6 +370,7 @@ function ligarAcoesCliente({ aoAlterar } = {}) {
             case "produtos": case "servicos": compras(c, acao); break;
             case "saldos": saldos(c); break;
             case "historicos": historicos(c); break;
+            case "promessas": abrirPromessas({ codigo: c.codigo, nome: textoValido(c.apelido) || c.nome }, aoAlterar); break;
             case "vendedor": historicoVendedor(c); break;
             case "conta-corrente": contaCorrente(c); break;
             case "pedidos": case "orcamentos": case "os": case "veiculos": abrirFiltrado(c, acao); break;
