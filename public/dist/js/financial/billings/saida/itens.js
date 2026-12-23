@@ -97,6 +97,7 @@ function seloProduto(i, indice) {
     if (i.tributos) selos.push(`<span class="badge badge-info">${escapar(textoTributos(i.tributos))}</span>`);
     if (i.tabela) selos.push(`<span class="badge badge-light border">Tabela ${escapar(i.tabela)}</span>`);
     if (i.custo_unitario !== null && i.custo_unitario !== undefined) selos.push(`<span class="badge badge-light border">Custo ${fmt(i.custo_unitario)}</span>`);
+    if (i.credito_presumido) selos.push(`<span class="badge badge-light border" title="${escapar(i.credito_presumido.codigo)}, ${fmt(i.credito_presumido.percentual)}%">Crédito presumido ${fmt(i.credito_presumido.valor)}</span>`);
     if (i.drawback) selos.push(`<span class="badge badge-light border">Drawback ${escapar(i.drawback)}</span>`);
     if (i.ordem_compra) selos.push(`<span class="badge badge-light border">OC ${escapar(i.ordem_compra)}</span>`);
     if (i.setor) selos.push(`<span class="badge badge-light border">Setor ${escapar(i.setor)}</span>`);
@@ -121,6 +122,7 @@ function menuProduto(i) {
         item("origem", "fa-globe-americas", "Origem da mercadoria"),
         item("ibscbs", "fa-landmark", "IBS/CBS"),
         item("difal", "fa-calculator", "Cálculo do DIFAL"),
+        item("credito_presumido", "fa-hand-holding-usd", "Crédito presumido"),
         '<div class="dropdown-divider"></div>',
         item("unidade", "fa-ruler", "Unidade de medida"),
         item("tabela", "fa-tags", "Tabela de preços"),
@@ -699,7 +701,7 @@ export function corpoItens() {
         produtos: estado.produtos.map((i) => ({
             produto: i.produto, quantidade: i.quantidade, valor_unitario: i.valor_unitario, desconto: i.desconto || 0,
             unidade: i.unidade || undefined, unidade_id: i.unidade_id || undefined, cfop: i.cfop || undefined, tributos: i.tributos || undefined, tabela: i.tabela || undefined,
-            complemento: i.complemento || undefined, setor: i.setor || undefined, drawback: i.drawback || undefined, situacao: i.situacao || undefined,
+            complemento: i.complemento || undefined, setor: i.setor || undefined, drawback: i.drawback || undefined, credito_presumido: i.credito_presumido || undefined, situacao: i.situacao || undefined,
             ordem_compra: i.ordem_compra || undefined, cod_prod_clie: i.cod_prod_clie || undefined,
             custo_unitario: i.custo_unitario === null || i.custo_unitario === undefined ? undefined : i.custo_unitario,
             lotes: i.controla && tiraEstoque(i) && Array.isArray(i.lotes) && i.lotes.length ? i.lotes.map((l) => ({ lote_serie_id: l.lote_serie_id, quantidade: l.quantidade })) : undefined,
