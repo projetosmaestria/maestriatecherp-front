@@ -12,8 +12,8 @@ const moeda = (v) => (Number(v) || 0).toLocaleString("pt-BR", { minimumFractionD
 const escapar = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 /** Corpo do POST /fiscal/impostos a partir dos dados da tela. Devolve null quando ainda falta algo para calcular. */
-function montarEntrada({ filial, fornecedor, cliente, nota_origem, transacao, presenca, frete, outras, valor_frete, valor_seguro, itens, emissao }) {
-  if (!filial || !fornecedor || !transacao || !itens || !itens.length) return null;
+function montarEntrada({ filial, fornecedor, cliente, nota_origem, transacao, presenca, frete, outras, valor_frete, valor_seguro, itens, servicos = {}, emissao }) {
+  if (!filial || !fornecedor || !transacao || !((itens && itens.length) || (servicos.servicos && servicos.servicos.length))) return null;
   const entrada = {
     empresa_id: Number(filial),
     [cliente ? "cliente_id" : "fornecedor_id"]: Number(fornecedor),
@@ -30,6 +30,7 @@ function montarEntrada({ filial, fornecedor, cliente, nota_origem, transacao, pr
       ...(it.tributos ? { tributos: it.tributos } : {}),
       ...(nota_origem && it.item_origem ? { origem: { nota: Number(nota_origem), item: Number(it.item_origem) } } : {}),
     })),
+    ...servicos,
   };
   if (presenca !== undefined && presenca !== null && presenca !== "") entrada.presenca = Number(presenca);
   if (emissao) entrada.data_emissao = emissao;
@@ -52,19 +53,24 @@ async function calcular(entrada) {
 /** Linhas do quadro "Impostos" do resumo (só os impostos com valor; sem nenhum, uma linha dizendo isso). */
 function desenharResumo(alvo, resultado) {
   const $alvo = $(alvo);
-  if (!resultado) { $alvo.html('<div class="ajuda">Escolha a empresa, a transação, o fornecedor ou cliente e os produtos para calcular.</div>'); return; }
+  if (!resultado) { $alvo.html('<div class="ajuda">Escolha a empresa, a transação, o fornecedor ou cliente e os itens para calcular.</div>'); return; }
   if (resultado.carregando) { $alvo.html('<div class="ajuda"><span class="spinner-border spinner-border-sm mr-1"></span>Calculando os impostos...</div>'); return; }
   if (resultado.erro) { $alvo.html(`<div class="campo-alerta">${resultado.erro}</div>`); return; }
   const t = (resultado.produtos && resultado.produtos.totais) || {};
+  const s = (resultado.servicos && resultado.servicos.totais) || {};
+  const valor = (x) => Number(x) || 0;
+  const retido = valor(resultado.total && resultado.total.retencoes && resultado.total.retencoes.total);
   const linhas = [
     ["ICMS", t.icms], ["ICMS-ST", t.icmsSt], ["IPI", t.ipi], ["FCP", t.fcp], ["FCP-ST", t.fcpSt], ["DIFAL", t.difal],
-    ["II", t.ii], ["PIS", t.pis], ["COFINS", t.cofins],
+    ["II", t.ii], ["PIS", valor(t.pis) + valor(s.pis)], ["COFINS", valor(t.cofins) + valor(s.cofins)],
+    ["CSLL", s.csll], ["ISS", s.iss], ["INSS", s.inss && s.inss.valor], ["IRRF", s.irrf && s.irrf.valor],
   ].filter(([, v]) => Number(v) > 0);
   const avisos = (resultado.avisos || []).map((a) => `<li>${escapar(a)}</li>`).join("");
   $alvo.html(
     (linhas.length
       ? `<dl class="mb-1">${linhas.map(([r, v]) => `<dt>${r}</dt><dd>R$ ${moeda(v)}</dd>`).join("")}</dl>`
       : '<div class="ajuda mb-1">Sem impostos destacados nesta nota.</div>')
+    + (retido > 0 ? `<dl class="mb-1"><dt>Retenções descontadas</dt><dd>- R$ ${moeda(retido)}</dd></dl>` : "")
     + '<div class="ajuda">PIS e COFINS não somam no total. ' + (resultado.doXml ? "Impostos do XML do fornecedor; ao salvar, são conferidos de novo." : "Calculado pelas regras fiscais; ao salvar, a API calcula de novo.") + '</div>'
     + (avisos ? `<ul class="ajuda pl-3 mb-0 mt-1">${avisos}</ul>` : ""),
   );

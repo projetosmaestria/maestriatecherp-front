@@ -876,7 +876,7 @@ function CalculaValorParcelas(start = 0) {
         let intervalo = parseInt(formaPagamento.intervalo) || 30;
         let diasEntrada = parseInt(formaPagamento.dias_entrada) || 0;
 
-        let total = parseFloat($('#total_geral').val().replace(/\./g, '').replace(',', '.')) || 0;
+        let total = totalDasParcelas();
         let cobranca_frete = $('#cobranca_frete').val();
         let primeira_parcela = 0;
 
@@ -1802,6 +1802,13 @@ function FormatarData(data){
 // Agora cada resposta limpa a tabela antes de desenhar, e dentro da mesma cópia só a última chamada desenha.
 let geracaoParcelas = 0;
 
+/** Total a dividir nas parcelas: o da tela ou, na nota de entrada que parcela só os produtos ou só os serviços, o do atributo. */
+function totalDasParcelas() {
+    const parte = $('#total_geral').attr('data-total-parcelas');
+    if (parte) return Number(parte) || 0;
+    return parseFloat($('#total_geral').val().replace(/\./g, '').replace(',', '.')) || 0;
+}
+
 function SetParcelas() {
     const geracao = ++geracaoParcelas;
     var tabName = $('#tb_parcelas').prop("tagName");
@@ -1829,7 +1836,7 @@ function SetParcelas() {
 
         let valorTotal = 0;
         if ($('#total_geral').length && $('#total_geral').val()) {
-            valorTotal = parseFloat($('#total_geral').val().replace(/\./g, '').replace(',', '.')) || 0;
+            valorTotal = totalDasParcelas();
         } else {
             valorTotal = parseFloat($('#m_total').val()) || 0;
         }

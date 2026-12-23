@@ -30,6 +30,7 @@ export function itemOrcamentoCompra(k) {
             { icone: "fa-box", texto: k.quantidade !== null && k.quantidade !== undefined ? `${qtd(k.quantidade)} ${k.unidade || ""} do item`.trim() : "" },
             { icone: "fa-hashtag", texto: k.pedido_fornecedor ? `no fornecedor ${k.pedido_fornecedor}` : "" },
             { icone: "fa-boxes", texto: k.itens_a_receber ? `${k.itens_a_receber} ${k.itens_a_receber === 1 ? "item" : "itens"} a receber` : "" },
+            { icone: "fa-tools", texto: k.servicos_a_receber ? `${k.servicos_a_receber} ${k.servicos_a_receber === 1 ? "serviço" : "serviços"} a receber` : "" },
             { icone: "fa-coins", texto: k.valor_a_receber ? `R$ ${Number(k.valor_a_receber).toLocaleString("pt-BR", { minimumFractionDigits: 2 })} a receber` : "" },
             { icone: "fa-clipboard-check", texto: k.conferencia_nome ? k.conferencia_nome.toLowerCase() : "" },
             { icone: "fa-map-marker-alt", texto: k.cidade ? `${k.cidade}${k.uf ? `/${k.uf}` : ""}` : "" },
