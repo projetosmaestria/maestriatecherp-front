@@ -15,6 +15,23 @@ import { estado, novoUid, lerNum, arred, fmt, fmtQtd, reais, escapar, mudou, sem
  */
 
 export const CFOPS_DRAWBACK = ["7127", "7211"];
+
+/** "Tributos digitados" (item inteiro) ou só os grupos trocados: "ICMS e IPI digitados". */
+function textoTributos(t) {
+    if (!t.grupos) return "Tributos digitados";
+    const nomes = Object.entries({ origem: "Origem", icms: "ICMS", ipi: "IPI", pis_cofins: "PIS/COFINS" }).filter(([k]) => t.grupos[k] !== undefined).map(([, v]) => v);
+    return `${nomes.join(", ").replace(/, ([^,]*)$/, " e $1")} ${nomes.length > 1 ? "digitados" : nomes[0] === "Origem" ? "digitada" : "digitado"}`;
+}
+
+/** Impostos calculados pela prévia no formato da janela "Tributos". */
+function tributosDaPrevia(p) {
+    const t = p && p.tributos;
+    if (!t) return {};
+    return {
+        aliquota_icms: t.icms.aliquota, incidencia_icms: t.icms.incidencia, aliquota_fcp: t.aliquota_fcp, aliquota_st: t.icms.aliquota_st, margem_st: t.icms.margem_st, incidencia_st: t.icms.incidencia_st,
+        cst_ipi: t.ipi.cst, aliquota_ipi: t.ipi.aliquota, tipo_ipi: t.ipi.tipo, ...t.pis_cofins,
+    };
+}
 export const ORIGENS = {
     0: "0 - Nacional", 1: "1 - Estrangeira, importação direta", 2: "2 - Estrangeira, adquirida no mercado interno",
     3: "3 - Nacional, conteúdo de importação acima de 40%", 4: "4 - Nacional, produção por processos básicos",
@@ -38,13 +55,6 @@ export function definirListas({ setores: s = [], tabelas: t = [] }) {
 export function previaDoItem(indice) {
     const p = estado.previa && Array.isArray(estado.previa.itens) ? estado.previa.itens[indice] : null;
     return p || null;
-}
-
-/** "Tributos digitados" (item inteiro) ou só os grupos trocados: "ICMS e IPI digitados". */
-function textoTributos(t) {
-    if (!t.grupos) return "Tributos digitados";
-    const nomes = Object.entries({ origem: "Origem", icms: "ICMS", ipi: "IPI", pis_cofins: "PIS/COFINS" }).filter(([k]) => t.grupos[k] !== undefined).map(([, v]) => v);
-    return `${nomes.join(", ").replace(/, ([^,]*)$/, " e $1")} ${nomes.length > 1 ? "digitados" : nomes[0] === "Origem" ? "digitada" : "digitado"}`;
 }
 
 function seloProduto(i, indice) {
@@ -278,16 +288,6 @@ function digitou($input) {
 
 export function campo(id, rotulo, valor = "", extra = "") {
     return `<div class="form-group"><label for="${id}">${rotulo}</label><input type="text" class="form-control" id="${id}" value="${escapar(valor)}" ${extra}></div>`;
-}
-
-/** Impostos calculados pela prévia no formato da janela "Tributos". */
-function tributosDaPrevia(p) {
-    const t = p && p.tributos;
-    if (!t) return {};
-    return {
-        aliquota_icms: t.icms.aliquota, incidencia_icms: t.icms.incidencia, aliquota_fcp: t.aliquota_fcp, aliquota_st: t.icms.aliquota_st, margem_st: t.icms.margem_st, incidencia_st: t.icms.incidencia_st,
-        cst_ipi: t.ipi.cst, aliquota_ipi: t.ipi.aliquota, tipo_ipi: t.ipi.tipo, ...t.pis_cofins,
-    };
 }
 
 const ACOES = {
