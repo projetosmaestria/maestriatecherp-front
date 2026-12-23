@@ -2,6 +2,8 @@ import { api_get } from "../../../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
 import { formatarValor, prioridadeColuna } from "../../../helpers/colunas_grid.js";
+import { botaoMaisAcoes } from "../../../helpers/acoes_registro.js";
+import { itensMenu } from "./inutilizar.js";
 
 // 409 na listagem: banco da empresa desatualizado para o cadastro de séries
 const AVISO_BANCO = "O banco desta empresa está desatualizado para o cadastro de séries. Atualize o banco pelo SAX desktop e tente de novo.";
@@ -19,6 +21,7 @@ function colunaAcoes(s) {
         <div class="btn-group">
             <a href="${base}/general/series/view/${s.codigo}" class="btn btn-sm btn-light border">Ver</a>
             ${editar}
+            ${botaoMaisAcoes(itensMenu(s))}
         </div>`;
 }
 

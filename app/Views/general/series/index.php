@@ -33,7 +33,7 @@
     </div>
 </div>
 
-<div class="content tela" <?= bloqueio_permissao('037.03', 'data-aviso-alterar') ?> data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>">
+<div class="content tela" <?= bloqueio_permissao('037.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('037.07', 'data-aviso-inutilizar') ?> data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>">
     <div class="container-fluid">
         <div class="card tn-card-filtros">
             <div class="card-body pb-2">
