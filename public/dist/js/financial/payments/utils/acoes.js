@@ -4,16 +4,21 @@ import { avisoPermissao } from "../../../helpers/permissao.js";
 import { abrirBaixa, estornarBaixa } from "../../baixa/baixa_titulos.js";
 import { abrirAgrupamento, cancelarAgrupamento } from "../../title_grouping/acoes.js";
 import { abrirRateio } from "../../rateio/rateio.js";
+import { recalcularRateio } from "./rateio_recalculo.js";
+import { gerarContabilidade } from "../../baixa/lote_contabil.js";
+import { recursos } from "../../baixa/recursos.js";
 import { itensSituacao, ehSituacao, abrirSituacao } from "../../titulos_situacoes.js";
 import { itensCorrecao, ehCorrecao, abrirCorrecao } from "../../titulos_correcao.js";
 import { abrirAnexosRegistro } from "../../../helpers/anexos_registro.js";
+import { baixarArquivo } from "../../../helpers/baixar_arquivo.js";
+import { ITEM_TAREFA, abrirTarefa } from "../../titulos_tarefas.js";
 import { abrirAlcada } from "./alcada.js";
 import { abrirEnviosBanco, avisarSeNoBanco } from "./banco.js";
 
 /*
  * Menu "Mais ações" do título a pagar (linha da grid e prévia), com as ações do menu da consulta de pagamentos do
- * SAX desktop: detalhes da baixa, agrupamento (origem/destino), rateio, históricos, faturamento de origem, aprovar,
- * duplicar, recibo, anexos, aceite e perdido (../../titulos_situacoes.js). Sem a permissão o item aparece e o clique mostra o aviso (data-aviso-<ação> da .tela).
+ * SAX desktop: detalhes da baixa, agrupamento (origem/destino), rateio (e recálculo dele), contabilidade, históricos, faturamento de origem, aprovar,
+ * duplicar, recibo, anexos, aceite e perdido (../../titulos_situacoes.js) e tarefa (../../titulos_tarefas.js). Sem a permissão o item aparece e o clique mostra o aviso (data-aviso-<ação> da .tela).
  */
 
 const titulos = new Map();
@@ -33,21 +38,34 @@ const GRUPOS = [
     ]],
     ["Ações", [
         ["ratear", "fa-chart-pie", "Ratear"],
+        ["recalcular-rateio", "fa-calculator", "Recalcular rateio"],
+        ["contabilidade", "fa-book", "Gerar contabilidade"],
         ["anexos", "fa-paperclip", "Anexos"],
+        ITEM_TAREFA,
         ["duplicar", "fa-clone", "Duplicar título"],
         ["recibo", "fa-print", "Recibo do pagamento"],
+        ["exportar-cheques", "fa-money-check", "Exportar cheques (CSV)"],
         ["agrupar", "fa-object-group", "Agrupar/desmembrar a partir deste título"],
         ["cancelar-agrupamento", "fa-object-ungroup", "Cancelar agrupamento/desmembramento"],
     ]],
 ];
 
+const pago = (t) => Number(t.valor_pago) > 0 || (/^\d{4}-\d{2}-\d{2}/.test(String(t.data_pagamento || "")) && String(t.data_pagamento) > "1900-01-01");
+
+// "Gerar contabilidade" só com o módulo Contábil contratado; em título não pago o clique explica
+function gruposVisiveis(t) {
+    return GRUPOS.map(([nome, itens]) => [nome, itens.filter(([acao]) => acao !== "contabilidade" || recursos.contabil)
+        .map((i) => (i[0] === "contabilidade" && !pago(t) ? [...i, { indisponivel: "Só títulos pagos são contabilizados." }] : i))]);
+}
+
 export function itensMenu(t) {
     lembrar(t);
+    const visiveis = gruposVisiveis(titulos.get(String(t.codigo)) || t);
     const correcao = ["Juros e atualização", itensCorrecao("P", titulos.get(String(t.codigo)) || t)];
     const situacao = ["Aceite e perdido", itensSituacao("P", titulos.get(String(t.codigo)) || t)];
     // Título na aprovação por alçada: "Aprovação por alçada" em Consultar e sem o Aprovar/Retirar antigo (a liberação é da cadeia)
     if (t.alcada) {
-        const grupos = [["Consultar", [["alcada", "fa-sitemap", "Aprovação por alçada"], ...GRUPOS[0][1]]], GRUPOS[1], correcao, situacao];
+        const grupos = [["Consultar", [["alcada", "fa-sitemap", "Aprovação por alçada"], ...visiveis[0][1]]], visiveis[1], correcao, situacao];
         return montarItens(grupos, { atributo: "acao-pagar", codigo: t.codigo }).replace('<h6 class="dropdown-header">Ações</h6>', `<h6 class="dropdown-header">Ações</h6>${itemBaixa(t)}`);
     }
     // Aprovar / retirar aprovação usa o mesmo tratamento do botão da grid (index.js, .btn-aprovacao)
@@ -55,13 +73,12 @@ export function itensMenu(t) {
     const aprovar = avisoAprovar
         ? `<a class="dropdown-item" href="#" data-sem-permissao="${escapar(avisoAprovar)}"><i class="fas fa-check fa-fw mr-2 text-muted"></i>${t.aprovado ? "Retirar aprovação" : "Aprovar pagamento"}</a>`
         : `<a class="dropdown-item btn-aprovacao" href="#" data-codigo="${escapar(t.codigo)}" data-aprovar="${t.aprovado ? 0 : 1}"><i class="fas fa-check fa-fw mr-2 text-muted"></i>${t.aprovado ? "Retirar aprovação" : "Aprovar pagamento"}</a>`;
-    return montarItens([...GRUPOS, correcao, situacao], { atributo: "acao-pagar", codigo: t.codigo }).replace('<h6 class="dropdown-header">Ações</h6>', `<h6 class="dropdown-header">Ações</h6>${itemBaixa(t)}${aprovar}`);
+    return montarItens([...visiveis, correcao, situacao], { atributo: "acao-pagar", codigo: t.codigo }).replace('<h6 class="dropdown-header">Ações</h6>', `<h6 class="dropdown-header">Ações</h6>${itemBaixa(t)}${aprovar}`);
 }
 
 // Baixar (título em aberto) ou Estornar baixa (título pago), pelo serviço único de baixa da API
 function itemBaixa(t) {
-    const pago = Number(t.valor_pago) > 0 || /^\d{4}-\d{2}-\d{2}/.test(String(t.data_pagamento || "")) && String(t.data_pagamento) > "1900-01-01";
-    const [acaoBaixa, iconeBaixa, textoBaixa] = pago ? ["estornar-baixa", "fa-undo", "Estornar baixa"] : ["baixar", "fa-hand-holding-usd", "Baixar"];
+    const [acaoBaixa, iconeBaixa, textoBaixa] = pago(t) ? ["estornar-baixa", "fa-undo", "Estornar baixa"] : ["baixar", "fa-hand-holding-usd", "Baixar"];
     const avisoBaixa = avisoPermissao(acaoBaixa);
     return `<a class="dropdown-item" href="#" ${avisoBaixa ? `data-sem-permissao="${escapar(avisoBaixa)}"` : `data-acao-pagar="${acaoBaixa}" data-codigo="${escapar(t.codigo)}"`}><i class="fas ${iconeBaixa} fa-fw mr-2 text-muted"></i>${textoBaixa}</a>`;
 }
@@ -75,19 +92,29 @@ async function baixa(t) {
     const $m = janela("Detalhes da baixa", titulo(t), "modal-lg");
     let d;
     try { d = await consultar(`/contas_pagar/${encodeURIComponent(t.codigo)}/baixa`); } catch (r) { return falhou($m, r); }
-    const contas = tabela([["Data"], ["Conta"], ["Histórico"], ["Valor", 1]], d.contas.map((c) => `<tr><td class="text-nowrap">${dataBr(c.data)}</td><td>${escapar(c.conta)}${c.conciliado ? ' <span class="badge badge-light border">Conciliado</span>' : ""}</td>
-        <td class="small" style="white-space:pre-line">${escapar(c.historico)}</td><td class="text-right grid-numero">${moeda(c.valor)}</td></tr>`), d.caixa ? "Pago pelo caixa." : "Nenhum movimento de conta registrado.");
-    const extras = [
-        d.cheques.length ? `<h6 class="font-weight-bold mt-3">Cheques emitidos</h6>${tabela([["Número"], ["Conta"], ["Vencimento"], ["Valor", 1]], d.cheques.map((c) => `<tr><td>${escapar(c.numero)}</td><td>${escapar(c.conta)}</td><td>${dataBr(c.vencimento)}</td><td class="text-right grid-numero">${moeda(c.valor)}</td></tr>`), "")}` : "",
-        d.creditos.length ? `<h6 class="font-weight-bold mt-3">Créditos do fornecedor usados</h6>${tabela([["Data"], ["Histórico"], ["Valor", 1]], d.creditos.map((c) => `<tr><td>${dataBr(c.data)}</td><td class="small">${escapar(c.historico)}</td><td class="text-right grid-numero">${moeda(c.valor)}</td></tr>`), "")}` : "",
-    ].join("");
+    const valor = (v) => `<td class="text-right grid-numero">${moeda(v)}</td>`;
+    const secao = (nome, cabecalhos, linhas) => (linhas.length ? `<h6 class="font-weight-bold mt-3">${nome}</h6><div class="table-responsive">${tabela(cabecalhos, linhas, "")}</div>` : "");
+    const entrada = (c) => (c.tipo === "C" ? ' <span class="badge badge-light border">Entrada</span>' : "");
+    const secoes = [
+        secao("Movimentos de conta", [["Data"], ["Conta"], ["Histórico"], ["Valor", 1]], d.contas.map((c) => `<tr><td class="text-nowrap">${dataBr(c.data)}</td><td>${escapar(c.conta)}${c.conciliado ? ' <span class="badge badge-light border">Conciliado</span>' : ""}
+            <div class="grid-subtitulo">${escapar(c.plano_nome)}</div></td><td class="small" style="white-space:pre-line">${escapar(c.historico)}${entrada(c)}</td>${valor(c.valor)}</tr>`)),
+        secao("Movimentos do caixa", [["Caixa"], ["Histórico"], ["Valor", 1]], d.lancamentos_caixa.map((c) => `<tr><td>${escapar(c.caixa || "Caixa")}<div class="grid-subtitulo">sessão ${escapar(c.sessao)}</div></td><td class="small" style="white-space:pre-line">${escapar(c.historico)}${entrada(c)}</td>${valor(c.valor)}</tr>`)),
+        secao("Cheques emitidos", [["Número"], ["Conta"], ["Vencimento"], ["Valor", 1]], d.cheques.map((c) => `<tr><td>${escapar(c.numero)}</td><td>${escapar(c.conta)}</td><td>${dataBr(c.vencimento)}</td>${valor(c.valor)}</tr>`)),
+        secao("Cheques de terceiros", [["Número"], ["Emitente"], ["Vencimento"], ["Valor", 1]], d.cheques_terceiros.map((c) => `<tr><td>${escapar(c.numero)}</td><td>${escapar(c.emitente)}<div class="grid-subtitulo">${escapar(c.cliente)}</div></td><td>${dataBr(c.vencimento)}</td>${valor(c.valor)}</tr>`)),
+        secao("Créditos do fornecedor usados", [["Data"], ["Histórico"], ["Valor", 1]], d.creditos.map((c) => `<tr><td>${dataBr(c.data)}</td><td class="small">${escapar(c.historico)}</td>${valor(c.valor)}</tr>`)),
+    ].join("") || '<p class="text-muted">Nenhum lançamento ligado a esta baixa.</p>';
+    const juntos = d.titulos.length > 1 ? secao("Títulos pagos na mesma baixa", [["Título"], ["Fornecedor"], ["Vencimento"], ["Pago", 1]], [
+        ...d.titulos.map((x) => `<tr><td><a href="${base()}/financial/payments/view/${encodeURIComponent(x.codigo)}" target="_blank" rel="noopener">Título ${escapar(x.codigo)}</a><div class="grid-subtitulo">${escapar(x.documento)}</div></td><td>${escapar(x.fornecedor_nome)}</td><td>${dataBr(x.vencimento)}</td>${valor(x.valor_pago)}</tr>`),
+        `<tr class="font-weight-bold"><td colspan="3">Total da baixa</td>${valor(d.totais.valor_pago)}</tr>`]) : "";
+    const ocultos = d.titulos_ocultos ? `<p class="small text-muted">Mais ${d.titulos_ocultos} título(s) desta baixa não aparecem porque você não tem acesso a eles.</p>` : "";
     $m.find(".modal-body").html(`
         <div class="pd-indicadores mb-3">
             <div class="pd-indicador"><small>Pago em</small><strong>${dataBr(d.data_pagamento)}</strong></div>
             <div class="pd-indicador"><small>Valor pago</small><strong>${moeda(d.valor_pago)}</strong><small>título ${moeda(d.valor)}</small></div>
             <div class="pd-indicador"><small>Juros / multa</small><strong>${moeda(d.juros + d.multa)}</strong><small>desconto ${moeda(d.desconto)}</small></div>
         </div>
-        <h6 class="font-weight-bold">Movimentos de conta</h6>${contas}${extras}`);
+        ${juntos}${ocultos}${secoes}`);
+    $m.find(".modal-footer").prepend(`<a class="btn btn-outline-secondary" href="${base()}/financial/payments/baixa/${encodeURIComponent(t.codigo)}" target="_blank" rel="noopener"><i class="fas fa-print mr-1"></i>Imprimir</a>`);
 }
 
 async function agrupamento(t) {
@@ -235,8 +262,11 @@ export function ligarAcoesPagar({ aoAlterar, aoAlterarAlcada } = {}) {
             case "envio-banco": abrirEnviosBanco(t.codigo, titulo(t)); break;
             case "comissoes": comissoes(t); break;
             case "ratear": abrirRateio({ tipo: "P", codigo: t.codigo, subtitulo: titulo(t), aoGravar: aoAlterar }); break;
+            case "recalcular-rateio": recalcularRateio(t, { subtitulo: titulo(t), aoConcluir: aoAlterar }); break;
+            case "contabilidade": gerarContabilidade({ tipo: "P", codigo: t.codigo, aoConcluir: aoAlterar }); break;
             case "anexos": abrirAnexosRegistro({ url: `/contas_pagar/${encodeURIComponent(t.codigo)}/anexos`, subtitulo: titulo(t) }); break;
             case "historicos": historicos(t); break;
+            case "tarefa": abrirTarefa({ tipo: "G", codigos: [t.codigo], subtitulo: titulo(t), aoConcluir: aoAlterar }); break;
             case "faturamento":
                 if (!t.cad_nf && !(t.nota && t.nota.codigo)) return toastr["info"]("Este pagamento não foi gerado a partir de um faturamento.");
                 location.href = `${base()}/financial/billings/view/${encodeURIComponent(t.cad_nf || t.nota.codigo)}`; break;
@@ -248,6 +278,9 @@ export function ligarAcoesPagar({ aoAlterar, aoAlterarAlcada } = {}) {
             case "recibo":
                 if (!(Number(t.valor_pago) > 0)) return toastr["info"]("O recibo é emitido para títulos pagos.");
                 recibo(t); break;
+            case "exportar-cheques":
+                if (!(Number(t.valor_pago) > 0)) return toastr["info"]("Só um título pago com cheques de terceiros tem o que exportar.");
+                baixarArquivo(`${base()}/financial/payments/cheques_csv/${encodeURIComponent(t.codigo)}`, { titulo: "Exportar cheques" }); break;
             case "agrupar":
                 if (Number(t.valor_pago) > 0 || t.situacao === "agrupado" || t.situacao === "pago") return toastr["info"]("Só títulos em aberto e ainda não agrupados podem ser agrupados ou desmembrados.");
                 abrirAgrupamento("P", t); break;

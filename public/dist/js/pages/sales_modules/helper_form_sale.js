@@ -4,7 +4,7 @@ import { Impostos, totalCalculado, agendarImpostos, definirTotal, modalImpostosP
 import { datatable as dtFornecedor } from "../../general/providers/utils/datatable.js";
 import { datatable as dtFormaPagamento } from "../../financial/payment_form/utils/datatable.js";
 // Preço de venda do item para o cliente (POST /pedidos_venda/precos): unitário, desconto automático, mínimo e liberação
-import { precoNoModal, conferirModal, dadosDaLinha, ligarReprecificacao } from "./preco_venda.js";
+import { limparUnidade, gravarUnidadeNaLinha, precoNoModal, conferirModal, dadosDaLinha, ligarReprecificacao } from "./preco_venda.js";
 
 $('#btnModalProduto').on('click',()=>{ modalProduto() })
 $('#m_tabela').on('blur', ()=>{ GetTabelaPrecoModalId() })
@@ -183,8 +183,9 @@ function modalProduto(pos = null){
 
         $('#position').val(pos)
         // Tabela do item e liberação do supervisor guardadas na linha (preco_venda.js)
+        limparUnidade()
         const trEdicao = $($('.produto_tr')[pos])
-        linhaEmEdicao = { tabela: trEdicao.find('.produtos_tabela').val() || '', liberacao: trEdicao.find('.produtos_liberacao').val() || '', liberado: trEdicao.find('.produtos_liberado').val() || '' }
+        linhaEmEdicao = { tabela: trEdicao.find('.produtos_tabela').val() || '', itemUnid: trEdicao.find('.produtos_item_unid').val() || '', liberacao: trEdicao.find('.produtos_liberacao').val() || '', liberado: trEdicao.find('.produtos_liberado').val() || '' }
         produtoCarregadoNoModal = String(prod_id)
         $('#preco_origem').empty(); $('#preco_alerta').hide().empty()
         
@@ -205,7 +206,7 @@ function modalProduto(pos = null){
         $('#position').val('')
         
         $('#produto_img').removeAttr('src').hide()
-        linhaEmEdicao = null
+        limparUnidade(); linhaEmEdicao = null
         produtoCarregadoNoModal = ''
         $('#preco_origem').empty(); $('#preco_alerta').hide().empty()
         
@@ -707,6 +708,7 @@ async function ProdutoSalvar(item){
                     td.append($("<input type='hidden' class='produtos_tabela'>").val(item.tabela || ''))
                     td.append($("<input type='hidden' class='produtos_liberacao'>").val(item.liberacao || ''))
                     td.append($("<input type='hidden' class='produtos_liberado'>").val(item.liberado || ''))
+                    td.append($("<input type='hidden' class='produtos_item_unid'>").val(item.item_unid || ''))
                     //td.append($("<input type='hidden' class='produtos_qtd'>").val(quantidade.replace('.','').replace(',','.')))
                     //td.append($("<input type='hidden' class='produtos_preco'>").val(preco.replace('.','').replace(',','.')))
                     //td.append($("<input type='hidden' class='produtos_p_desc'>").val(per_desc.replace('.','').replace(',','.')))
@@ -727,7 +729,7 @@ async function ProdutoSalvar(item){
                     tr.append(td)
                     tr.append($('<td>').text(response.descricao))
                     tr.append('<td><span class="produtos_qtd">'+item.quantidade+'</span>')
-                    tr.append($('<td>').text('UNID'))
+                    tr.append($('<td>').append($("<span class='produtos_unidade'>").text(item.unidade || '')))
                     tr.append('<td><span class="produtos_preco">'+item.preco+'</span>')
                     tr.append('<td><span class="produtos_p_desc">'+item.per_desc+'</span>')
                     tr.append('<td><span class="produtos_desc">'+item.desconto+'</span>')
@@ -740,6 +742,7 @@ async function ProdutoSalvar(item){
                     $('.produto_tr')[pos].id = response.codigo
                     $('.produto_img')[pos].src = api_url+"/produto/foto/" + response.codigo
                     $('.produto_span')[pos].innerText = response.codigo
+                    item.produto_anterior = $('.produtos_id')[pos].value // a unidade gravada só vale para o mesmo produto
                     $('.produtos_id')[pos].value = response.codigo
                     $('.produtos_qtd')[pos].innerText = item.quantidade
                     $('.produtos_preco')[pos].innerText = item.preco
@@ -748,6 +751,8 @@ async function ProdutoSalvar(item){
                     $('.produtos_total')[pos].innerText = DecimalInterno(DecimalToFloat(item.total) || 0, 2)
                     // Tabela do item e liberação do supervisor (linhas carregadas de um orçamento gravado não tinham os campos)
                     const celula = $($('.produtos_id')[pos]).parent()
+                    celula.next().text(response.descricao) // produto trocado na janela: a linha mostrava a descrição do anterior
+                    gravarUnidadeNaLinha($($('.produto_tr')[pos]), item)
                     for (const [classe, valor] of [['produtos_tabela', item.tabela], ['produtos_liberacao', item.liberacao], ['produtos_liberado', item.liberado]]) {
                         if (!celula.find('.' + classe).length) celula.append($("<input type='hidden'>").addClass(classe))
                         celula.find('.' + classe).val(valor || '')
@@ -966,8 +971,9 @@ function modalPadronizado(id = null){
 
         $('#position').val(pos)
         // Tabela do item e liberação do supervisor guardadas na linha (preco_venda.js)
+        limparUnidade()
         const trEdicao = $($('.produto_tr')[pos])
-        linhaEmEdicao = { tabela: trEdicao.find('.produtos_tabela').val() || '', liberacao: trEdicao.find('.produtos_liberacao').val() || '', liberado: trEdicao.find('.produtos_liberado').val() || '' }
+        linhaEmEdicao = { tabela: trEdicao.find('.produtos_tabela').val() || '', itemUnid: trEdicao.find('.produtos_item_unid').val() || '', liberacao: trEdicao.find('.produtos_liberacao').val() || '', liberado: trEdicao.find('.produtos_liberado').val() || '' }
         produtoCarregadoNoModal = String(prod_id)
         $('#preco_origem').empty(); $('#preco_alerta').hide().empty()
         

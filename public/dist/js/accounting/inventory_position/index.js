@@ -321,7 +321,7 @@ $(async function () {
     $("#filtro_produto_texto, #filtro_produto_buscar").on("click", () => buscarProduto({
         titulo: "Posição de um produto",
         params: {},
-        temValor: !!$("#filtro_produto").val(),
+        temValor: () => !!$("#filtro_produto").val(),
         aoSelecionar: (p) => {
             mostrarProduto(p.codigo, textoProduto(p));
             recarregar();

@@ -60,7 +60,8 @@
     </div>
 </div>
 
-<div class="content tela" <?= bloqueio_permissao(['433.88', '158.03'], 'data-aviso-estornar') ?> <?= bloqueio_permissao('433.87', 'data-aviso-lancar') ?>>
+<div class="content tela" <?= bloqueio_permissao(['433.88', '158.03'], 'data-aviso-estornar') ?> <?= bloqueio_permissao('433.87', 'data-aviso-lancar') ?>
+    <?= bloqueio_permissao('102.01', 'data-aviso-receber') ?> <?= bloqueio_permissao('159.01', 'data-aviso-cartoes') ?> <?= bloqueio_permissao('115.01', 'data-aviso-pagar') ?>>
     <div class="container-fluid">
         <div class="card">
             <div class="card-body pb-2">
@@ -129,5 +130,8 @@
         </div>
     </div>
 </div>
+
+<!-- Histórico na prévia do pagamento e nos lotes (permissão 065.01 do Log de usuário) -->
+<?= $this->include('includes/modelo_historico') ?>
 
 <?= $this->endSection() ?>

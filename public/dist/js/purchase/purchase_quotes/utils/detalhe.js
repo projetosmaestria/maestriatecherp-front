@@ -92,7 +92,8 @@ function itens(o) {
 function parcelas(o) {
     if (!o.parcelas.length) return '<p class="text-muted mb-0">Sem parcelas.</p>';
     const mostradas = o.parcelas.slice(0, 6).map((p) => linha(`${p.parcela}ª · ${dataBr(p.vencimento)}`, `<span class="grid-numero">${moeda(p.valor)}</span>`)).join("");
-    return mostradas + (o.parcelas.length > 6 ? `<div class="grid-subtitulo">e mais ${o.parcelas.length - 6} parcela${o.parcelas.length - 6 === 1 ? "" : "s"}</div>` : "");
+    const rateio = o.rateado ? `<a href="#" class="d-inline-block mt-1" data-acao-compra="ratear" data-codigo="${escapar(o.codigo)}"><i class="fas fa-percentage mr-1"></i>Rateado: ver o rateio</a>` : "";
+    return mostradas + (o.parcelas.length > 6 ? `<div class="grid-subtitulo">e mais ${o.parcelas.length - 6} parcela${o.parcelas.length - 6 === 1 ? "" : "s"}</div>` : "") + rateio;
 }
 
 function andamento(o) {
@@ -156,6 +157,8 @@ export function desenharResumo(o) {
         </section>
         <section class="pd-secao"><h3>Parcelas</h3>${parcelas(o)}</section>
         <section class="pd-secao"><h3>Observações</h3>${observacoes(o)}</section>
+        <section class="pd-secao"><h3>Anexos</h3>${o.anexos
+        ? `<a href="#" data-acao-compra="anexos" data-codigo="${escapar(o.codigo)}"><i class="fas fa-paperclip mr-1"></i>${o.anexos} arquivo${o.anexos === 1 ? "" : "s"}</a>` : '<p class="text-muted mb-0">Nenhum arquivo anexado.</p>'}</section>
         <section class="pd-secao"><h3>Notas de entrada</h3>${notas(o)}</section>`;
 
     const rodape = rodapePrevia({

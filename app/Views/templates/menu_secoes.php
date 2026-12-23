@@ -1,0 +1,66 @@
+<?php
+/**
+ * Menu lateral em seções (Vendas, Compra e Estoque e Financeiro): $secoes_menu = seção => grupos [título, ícone, telas].
+ * O grupo da tela aberta abre sozinho. Recebe também $controller e $metodo da página.
+ * Tela: [título, ícone, rota, permissão, controller, método, integração]
+ *  - permissão: com "|" basta uma delas (o aviso mostra a primeira); vazia = só o login
+ *  - método: "x" só no método x, "!x" em todos menos o x, "?a=b" pelo parâmetro da URL, "url" pelo começo da rota,
+ *    true/false quando o menu já calculou se é a tela aberta
+ *  - integração: a tela só aparece com ela ativa em alguma empresa liberada ao usuário (Integracoes::ativaNoMenu)
+ */
+$tela_aberta = static function (array $item) use ($controller, $metodo): bool {
+	$quando = $item[5] ?? '';
+	if ($controller !== '\App\Controllers\\' . $item[4]) {
+		return false;
+	}
+	if (is_bool($quando)) {
+		return $quando;
+	}
+	if ($quando === '') {
+		return true;
+	}
+	if ($quando === 'url') {
+		return url_is($item[2] . '*');
+	}
+	if ($quando[0] === '?') {
+		[$parametro, $valor] = explode('=', substr($quando, 1));
+		return service('request')->getGet($parametro) === $valor;
+	}
+	return $quando[0] === '!' ? $metodo !== substr($quando, 1) : $metodo === $quando;
+};
+foreach ($secoes_menu as $secao => $grupos):
+?>
+<li class="nav-header menu-secao"><?= $secao ?></li>
+<?php
+	foreach ($grupos as [$grupo, $icone_grupo, $itens]):
+		$itens = array_filter($itens, static fn (array $item): bool => \App\Controllers\Param\Integracoes::ativaNoMenu($item[6] ?? ''));
+		if (!$itens) {
+			continue;
+		}
+		$menu_open = (bool) array_filter($itens, $tela_aberta);
+?>
+<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
+	<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+		<i class="nav-icon fas <?= $icone_grupo ?>"></i>
+		<p>
+			<?= $grupo ?>
+			<i class="right fas fa-angle-left"></i>
+		</p>
+	</a>
+	<ul class="nav nav-treeview">
+		<?php foreach ($itens as $item):
+			$permissoes = array_filter(explode('|', $item[3]));
+		?>
+			<li class="nav-item">
+				<a <?= $permissoes ? \App\Controllers\Param\Integracoes::bloqueioAlguma($permissoes) : '' ?> href="<?= base_url($item[2]) ?>" class="nav-link <?= $tela_aberta($item) ? 'active' : '' ?>">
+					<i class="<?= strpos($item[1], ' ') ? $item[1] : 'fas ' . $item[1] ?> nav-icon"></i>
+					<p><?= $item[0] ?></p>
+				</a>
+			</li>
+		<?php endforeach; ?>
+	</ul>
+</li>
+<?php
+	endforeach;
+endforeach;
+?>

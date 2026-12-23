@@ -4,10 +4,11 @@ import { iniciarHistorico } from "../../helpers/historico.js";
 import { carregarResumo, blocoDatas, blocoOperacoes, blocoApontamentos, blocoConsumo, blocoPedidos, bloqueado, textoRoteiroOrigem } from "./utils/detalhe.js";
 import { itensMenu, ligarAcoesOrdem, seloOperacao } from "./utils/acoes.js";
 import { selosSituacao } from "./utils/listagem.js";
+import { iniciarFotosCadastro } from "../../helpers/fotos_cadastro.js";
 
 /*
  * PPCP > Ordens de produção > visualização da OP: dados, datas e andamento, operações (400.01), componentes e
- * empenho, pedidos de origem, apontamentos, o menu "Mais ações" e o Histórico de alterações (tabela producoes).
+ * empenho, pedidos de origem, apontamentos, características, imagens, o menu "Mais ações" e o Histórico de alterações (tabela producoes).
  */
 
 const id = $(".tela").data("id");
@@ -40,6 +41,17 @@ async function componentes() {
     $("#op_componentes").html(tabela([["Componente"], ["Previsto", 1], ["Utilizado", 1], ["Perdido", 1]], linhas, "Esta ordem não tem componentes."));
 }
 
+async function caracteristicas() {
+    const r = await api_requisicao("GET", `/ordens_producao/${id}/caracteristicas`);
+    if (!r.ok) { $("#op_caracteristicas").html(`<div class="alert alert-warning mb-0">${escapar(r.mensagem || "Não foi possível carregar as características.")}</div>`); return; }
+    const lista = r.dados.data;
+    $("#resumo_caracteristicas").text(lista.length ? `(${lista.length})` : "");
+    const linhas = lista.map((c) => `
+        <tr><td class="grid-titulo">${escapar(c.descricao)}</td>
+        <td class="text-right">${c.tipo === "TEXTO" ? texto(c.valor) : `<span class="grid-numero">${Number(c.valor).toLocaleString("pt-BR", { maximumFractionDigits: 7 })}</span>`} ${escapar(c.unidade)}</td></tr>`);
+    $("#op_caracteristicas").html(tabela([["Característica"], ["Valor", 1]], linhas, "Esta ordem não tem características."));
+}
+
 function desenhar(op) {
     document.title = `OP ${op.codigo} · Ordens de produção`;
     $("#subtitulo_op").text(`${op.produto_descricao || ""}`);
@@ -70,7 +82,7 @@ async function carregar() {
         desenhar(op);
         $("#carregando_op").addClass("d-none");
         $("#conteudo_op").removeClass("d-none");
-        await Promise.all([operacoes(op), componentes()]);
+        await Promise.all([operacoes(op), componentes(), caracteristicas()]);
     } catch (e) {
         $("#carregando_op").addClass("d-none");
         $("#erro_op").removeClass("d-none").text(e && e.mensagem ? e.mensagem.replace(/<[^>]+>/g, " ") : "Não foi possível carregar a ordem de produção.");
@@ -83,5 +95,9 @@ $(function () {
         depoisDeExcluir: () => { location.href = `${window.base_url || ""}/ppcp/production_orders`; },
     });
     carregar();
+    iniciarFotosCadastro({
+        caminho: `/ordens_producao/${id}/imagens`, ids: { lista: "#lista_imagens" }, texto: "Imagem da ordem de produção", nome: "imagem", leitura: true, aceitaPdf: true,
+        aoMudar: (itens) => $("#resumo_imagens").text(itens.length ? `(${itens.length})` : ""),
+    });
     iniciarHistorico({ tabela: "producoes", registroId: id });
 });

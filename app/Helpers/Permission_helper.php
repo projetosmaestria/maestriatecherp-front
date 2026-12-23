@@ -195,6 +195,9 @@ if (!function_exists('permissoes_grupos')) {
                     '12' => ['alterar os descontos especiais de produtos do cliente', 'Descontos especiais para produtos'],
                     '23' => ['alterar os avalistas de clientes', 'Avalistas'],
                     '10' => ['consultar os históricos do cliente', 'Consultar observações'],
+                    '30' => ['ver as promessas de pagamento do cliente', 'Visualizar/Consultar Promessas'],
+                    '31' => ['incluir promessas de pagamento do cliente', 'Inserir Promessas'],
+                    '32' => ['excluir promessas de pagamento do cliente', 'Excluir Promessas'],
                     '11' => ['ver os produtos comprados pelo cliente', 'Produtos comprados por este cliente'],
                     '16' => ['ver os serviços comprados pelo cliente', 'Serviços comprados por este cliente'],
                     '17' => ['ver os movimentos de saldo/R.M.A. do cliente', 'Movimentos de R.M.A./Saldo de produtos deste cliente'],
@@ -459,6 +462,21 @@ if (!function_exists('permissoes_grupos')) {
                 '04' => ['excluir movimentos do CIAP', 'Excluir'],
                 '05' => ['gerar as parcelas do CIAP', 'Gerar parcelas de um produto'],
                 '06' => ['gerar as parcelas de vários bens do CIAP', 'Gerar parcelas de TODOS os produtos'],
+            ]],
+            // Contábil e Escrita > SPED > Estoque do bloco K
+            '1067' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 1067 - Estoque do bloco K', 'objeto' => 'o estoque do bloco K', 'funcoes' => [
+                '01' => ['consultar o estoque do bloco K', 'Consultar'],
+                '02' => ['apurar o estoque do bloco K', 'Apurar'],
+                '03' => ['fechar ou reabrir o mês do estoque do bloco K', 'Fechar e reabrir o mês'],
+                '04' => ['exportar o estoque do bloco K', 'Relatórios'],
+            ]],
+            // Contábil e Escrita > SPED > Importação e antecipação (RS)
+            '1068' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 1068 - Importação e antecipação do RS', 'objeto' => 'a importação e a antecipação do RS', 'funcoes' => [
+                '01' => ['consultar a importação e a antecipação do RS', 'Consultar'],
+                '02' => ['incluir notas na importação e na antecipação do RS', 'Incluir'],
+                '03' => ['alterar lançamentos da importação e da antecipação do RS', 'Alterar'],
+                '04' => ['excluir lançamentos da importação e da antecipação do RS', 'Excluir'],
+                '05' => ['exportar a importação e a antecipação do RS', 'Relatórios'],
             ]],
             // Contábil e Escrita > SPED > Ressarcimento de ST
             '1066' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 1066 - Ressarcimento de ST', 'objeto' => 'o ressarcimento de ST', 'funcoes' => [
@@ -1173,6 +1191,7 @@ if (!function_exists('permissoes_grupos')) {
                     '04' => ['excluir links de pagamento', 'Excluir'],
                     '05' => ['exportar os links de pagamento', 'Relatórios'],
                     '06' => ['informar o cartão do pagamento de links de pagamento', 'Informar cartão do pagamento'],
+                    '07' => ['gerar links de pagamento', 'Gerar link'],
                 ],
             ],
             // Função "DRE" do desktop, no item 149 - Análise financeira
@@ -1479,10 +1498,12 @@ if (!function_exists('permissoes_grupos')) {
                     '07' => ['baixar pagamentos', 'Baixar'],
                     '08' => ['estornar baixas de pagamentos', 'Estornar'],
                     '09' => ['dar ou retirar o aceite de pagamentos', 'Aceite'],
+                    '19' => ['criar, alterar e excluir tarefas dos títulos a pagar', 'Adicionar Tarefa(CRM)'],
                     '17' => ['usar os anexos dos títulos a pagar', 'Anexos'],
                     '15' => ['baixar pagamentos ainda não aprovados', 'Baixar pagamento sem aprovação'],
                     '10' => ['cancelar agrupamentos/desmembramentos de pagamentos', 'Cancelar agrup./desmemb.'],
                     '18' => ['importar contas a pagar', 'Importar contas a pagar'],
+                    '20' => ['exportar os cheques de um pagamento', 'Exportar Cheques'],
                     '22' => ['lançar pagamentos acima do teto de gastos', 'Lançamentos acima do teto de gastos'],
                 ],
             ],
@@ -1580,11 +1601,15 @@ if (!function_exists('permissoes_grupos')) {
                     '14' => ['vender abaixo do preço mínimo (ou liberar o desconto como supervisor)', 'Preço abaixo do mínimo'],
                     '36' => ['usar outra tabela de preços no item do orçamento', 'Alterar Tabela de Preços'],
                     '61' => ['alterar o valor unitário do produto no orçamento', 'Alterar Valor Unitário do Produto'],
+                    '65' => ['trocar a unidade de medida do produto no orçamento', 'Alterar Unidade de Medida do Produto'],
                     // Frete do orçamento por tipo de veículo (card "Previsão de viagem")
                     '80' => ['lançar a previsão de viagem do orçamento', 'Previsão de Viagem'],
                     // Travas comerciais do orçamento (validade)
                     '66' => ['alterar a validade do orçamento', 'Alterar Data de Vencimento'],
                     '67' => ['finalizar orçamentos vencidos', 'Converter Orçamento Vencido Para Pedido'],
+                    '71' => ['lançar orçamentos para clientes com orçamento vencido', 'Lançar novos orçamentos p/clientes com prazo expirado'],
+                    '38' => ['finalizar orçamentos com a margem abaixo do mínimo', 'Finalizar com Margem Bruta abaixo do mínimo'],
+                    '32' => ['alterar o endereço de entrega do orçamento', 'Alterar Endereço de Entrega'],
                     '11' => ['aprovar orçamentos e ordens de serviço (transformar em pedido)', 'Finalizar'],
                     '21' => ['liberar a venda para cliente bloqueado (crédito, atraso ou bloqueio manual)', 'Liberar venda'],
                     '53' => ['alterar o status de orçamentos, ordens de serviço e pedidos', 'Alterar status do orçamento'],
@@ -1640,6 +1665,7 @@ if (!function_exists('permissoes_grupos')) {
                     '03' => ['consultar pedidos de venda', 'Consultar Pedidos (orig. de Orçamentos)'],
                     '04' => ['consultar pedidos originados de ordens de serviço', 'Consultar Pedidos (orig. de Ordens de Serviços)'],
                     '05' => ['alterar pedidos de venda', 'Alterar'],
+                    '29' => ['alterar o endereço de entrega do pedido', 'Alterar Endereço de Entrega do Pedido'],
                     '06' => ['estornar pedidos de venda', 'Estornar'],
                     '07' => ['emitir relatórios de pedidos de venda', 'Relatórios'],
                     '08' => ['imprimir ou enviar por e-mail pedidos de venda', 'Visualizar'],
@@ -1677,7 +1703,7 @@ if (!function_exists('permissoes_grupos')) {
                     '12' => ['incluir observações e destacar pedidos de compra', 'Inserir observações adicionais'],
                     '13' => ['excluir observações de pedidos de compra', 'Excluir observações adicionais'],
                     '14' => ['editar os dados e o status de pedidos de compra', 'Editar dados do pedido'],
-                    '04' => ['imprimir pedidos de compra', 'Visualizar'],
+                    '04' => ['imprimir e enviar por e-mail pedidos de compra', 'Visualizar'],
                 ],
             ],
             '698' => [
@@ -1788,7 +1814,7 @@ if (!function_exists('permissoes_grupos')) {
                     '13' => ['excluir observações de orçamentos de compra', 'Excluir observações adicionais'],
                     '14' => ['editar os dados de orçamentos de compra', 'Editar observações'],
                     '16' => ['cancelar orçamentos e pedidos de compra', 'Cancelar'],
-                    '06' => ['imprimir orçamentos de compra', 'Visualizar'],
+                    '06' => ['imprimir e enviar por e-mail orçamentos de compra', 'Visualizar'],
                 ],
             ],
             // 049 não tem Alterar nem Excluir (como no desktop): o estorno é um novo acerto e usa o Novo (02)
@@ -2207,7 +2233,9 @@ if (!function_exists('permissoes_grupos')) {
                     '18' => ['enviar ou retirar títulos de caução', 'Em Caução'],
                     '19' => ['ver os detalhes do faturamento de origem', 'Detalhes do Faturamento'],
                     '20' => ['imprimir ou enviar boletos e imprimir duplicatas', '(Re)Imprimir documento de cobrança'],
+                    '28' => ['criar, alterar e excluir tarefas dos títulos a receber', 'Adicionar Tarefa(CRM)'],
                     '26' => ['usar os anexos dos títulos a receber', 'Anexos'],
+                    '27' => ['exportar títulos para o RGBsys', 'Exportar Layout RGBsys'],
                     '23' => ['excluir históricos de cobrança', 'Excluir Histórico de Cobrança'],
                     '29' => ['simular a atualização de títulos pelo índice financeiro', 'Simular atualização com índice financeiro'],
                     '30' => ['ver a atualização de títulos pelo índice financeiro', 'Atualização do índice financeiro'],
@@ -2378,7 +2406,11 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Financeiro &gt; Utilitários &gt; 133 - Recalcular créditos dos fornecedores',
                 'funcoes' => ['01' => ['recalcular o crédito dos fornecedores', 'Acessar']],
             ],
-            '101' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 101 - Tipos de pagamento/recebimento', 'objeto' => 'tipos de pagamento/recebimento'],
+            '101' => [
+                'caminho' => 'Aba Financeiro &gt; Cadastros &gt; 101 - Tipos de pagamento/recebimento',
+                'objeto' => 'tipos de pagamento/recebimento',
+                'funcoes' => ['06' => ['configurar a impressão de cobrança', 'Configurar documento']],
+            ],
             '050' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 050 - Setores',
                 'objeto' => 'setores de estoque',

@@ -24,7 +24,7 @@ class Purchase_requests extends BaseController
     private const PERMISSAO_ALTERAR = '343.03';
     private const PERMISSAO_RELATORIOS = '343.05';
 
-    private const ORDENACOES = ['codigo', 'data', 'produto', 'produto_codigo', 'quantidade', 'solicitante', 'data_expec_receb', 'empresa', 'cotacao', 'situacao', 'geracao', 'tipo',
+    private const ORDENACOES = ['codigo', 'data', 'produto', 'produto_codigo', 'quantidade', 'solicitante', 'data_expec_receb', 'data_prevista', 'empresa', 'cotacao', 'situacao', 'geracao', 'tipo',
         'compra_numero', 'compra_tipo', 'compra_situacao', 'compra_fornecedor', 'previsao_entrega', 'nota_entrada', 'data_atendimento', 'qtde_recebida'];
 
     public const TIPOS = ['P' => 'Produto', 'S' => 'Serviço', 'N' => 'Produto sem cadastro'];
@@ -161,7 +161,7 @@ class Purchase_requests extends BaseController
 
     /**
      * Exporta as solicitações com os mesmos filtros e ordem da listagem.
-     * GET purchase/purchase_requests/exportar/{csv|xlsx|pdf}?tipo=P|S&texto=&situacao=&filial=&solicitante=&em_cotacao=&data_inicio=&data_fim=&avancado=&colunas=&ordem=&direcao=
+     * GET purchase/purchase_requests/exportar/{csv|xlsx|pdf}?tipo=P|S&texto=&situacao=&filial=&solicitante=&em_cotacao=&urgente=S&data_inicio=&data_fim=&avancado=&colunas=&ordem=&direcao=
      */
     public function exportar($formato = 'xlsx')
     {
@@ -203,7 +203,9 @@ class Purchase_requests extends BaseController
                 ['texto' => self::item($s), 'sub' => self::observacaoCurta($s)],
                 self::quantidade($s->quantidade ?? 0) . ' ' . ($s->unidade ?? ''),
                 ['texto' => $s->solicitante_nome ?? '', 'sub' => $s->empresa ?: ('Empresa ' . $s->filial)],
-                self::data($s->data_expec_receb ?? null),
+                !empty($s->urgente)
+                    ? ['texto' => self::data($s->data_expec_receb ?? null), 'sub' => 'Urgente', 'cor' => self::SITUACOES['R'][1] ?? '#b91c1c']
+                    : self::data($s->data_expec_receb ?? null),
                 $s->cotacao ?? '',
                 ['texto' => self::SITUACOES[self::sc($s)][0] ?? self::sc($s), 'sub' => self::linhaSituacao($s), 'cor' => self::SITUACOES[self::sc($s)][1] ?? '#6b7280'],
             ], $dados->data);
@@ -246,6 +248,7 @@ class Purchase_requests extends BaseController
             'Número', 'Data', 'Empresa', 'Solicitante', 'Tipo do item', 'Código do item', 'Item', 'Referência', 'Quantidade', 'Unidade',
             'Data esperada', 'Cotação', 'Situação', 'Orçamento/pedido', 'Orçamento ou pedido', 'Fornecedor da compra', 'Previsão de entrega',
             'Quantidade recebida', 'Nota de entrada', 'Atendida em', 'Motivo da rejeição', 'Origem', 'Observação', 'Escopo do serviço', 'Local de execução',
+            'Data prevista', 'Urgente', 'Justificativa da urgência',
         ]];
         foreach ($dados->data as $s) {
             $servico = ($s->tipo ?? 'P') === 'S';
@@ -275,11 +278,14 @@ class Purchase_requests extends BaseController
                 $s->observacao ?? '',
                 $s->escopo ?? '',
                 $s->local_execucao ?? '',
+                self::data($s->data_prevista ?? null),
+                !empty($s->urgente) ? 'Sim' : 'Não',
+                $s->justificativa_urgencia ?? '',
             ];
         }
         return $formato === 'csv'
             ? $exportacao->csv($arquivo, $linhas)
-            : $exportacao->xlsx($arquivo, 'Solicitações de compra', $linhas, $descricaoFiltros, [7, 8, 16, 23, 24, 25], 'B2');
+            : $exportacao->xlsx($arquivo, 'Solicitações de compra', $linhas, $descricaoFiltros, [7, 8, 16, 23, 24, 25, 28], 'B2');
     }
 
     /** Filtros e ordem da listagem vindos da URL. */
@@ -297,6 +303,7 @@ class Purchase_requests extends BaseController
             'filial'      => ctype_digit($g('filial')) ? $g('filial') : '',
             'solicitante' => ctype_digit($g('solicitante')) ? $g('solicitante') : '',
             'em_cotacao'  => in_array($g('em_cotacao'), ['S', 'N'], true) ? $g('em_cotacao') : '',
+            'urgente'     => $g('urgente') === 'S' ? 'S' : '',
             'data_inicio' => $data('data_inicio'),
             'data_fim'    => $data('data_fim'),
             'avancado'    => $g('avancado'),
@@ -335,6 +342,7 @@ class Purchase_requests extends BaseController
         }
         if ($f['em_cotacao'] === 'S') $partes[] = 'em cotação';
         if ($f['em_cotacao'] === 'N') $partes[] = 'fora de cotação';
+        if ($f['urgente'] === 'S') $partes[] = 'Somente urgentes';
         if ($f['data_inicio'] !== '' || $f['data_fim'] !== '') {
             $partes[] = 'Solicitadas ' . ($f['data_inicio'] !== '' ? 'de ' . self::data($f['data_inicio']) : '')
                 . ($f['data_inicio'] !== '' && $f['data_fim'] !== '' ? ' ' : '')

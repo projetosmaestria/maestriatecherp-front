@@ -10,9 +10,10 @@ use CodeIgniter\Exceptions\PageNotFoundException;
  * Projetos > Tarefas: tarefas, subtarefas e marcos dos projetos, com responsável, auxiliares, interessados,
  * prazos, situação e predecessoras (API /projeto_tarefa, tabelas do SAX Web publico.projeto_tarefa*).
  * "Minhas tarefas" é a mesma listagem já filtrada pelo usuário (responsável ou auxiliar), com as tarefas de projeto e
- * as do CRM (oportunidades; leads na etapa 4) e o filtro "Origem". A tarefa do CRM é a mesma tarefa, com o dono na
- * oportunidade: as permissões são as da oportunidade (190.01 ver, 190.03 criar e alterar) e o formulário esconde o
- * que é só de projeto (project/tasks/create?oportunidade=N&voltar=crm/oportunidades/view/N).
+ * as do CRM (oportunidades e leads), as dos títulos do Financeiro (recebimentos e pagamentos) e o filtro "Origem". A
+ * tarefa do CRM ou do título é a mesma tarefa, com outro dono: as permissões são as do dono (oportunidade: 190.01 ver,
+ * 190.03 criar e alterar; recebimento: 102.01 e 102.28; pagamento: 115.01 e 115.19) e o formulário esconde o que é só
+ * de projeto (project/tasks/create?oportunidade=N&voltar=crm/oportunidades/view/N).
  * Decisões: ../api/docs/projetos/gestao_projetos_decisoes.md e saxweb-ia decisoes/vendas/crm_oportunidades_leads.md (8 a 14).
  */
 class Tasks extends BaseController
@@ -36,7 +37,24 @@ class Tasks extends BaseController
     // CRM e BI > Leads (191): tarefas dos leads
     private const PERMISSAO_LEAD_CONSULTAR = '191.01';
     private const PERMISSAO_LEAD_ALTERAR = '191.03';
-    private const ORIGENS = ['P' => 'Projeto', 'O' => 'Oportunidade', 'L' => 'Lead'];
+    // Financeiro > Lançamentos/Baixas: Recebimentos (102) e Pagamentos (115), item "Adicionar Tarefa"
+    private const PERMISSAO_RECEBER_CONSULTAR = '102.01';
+    private const PERMISSAO_RECEBER_TAREFA = '102.28';
+    private const PERMISSAO_RECEBER_RELATORIOS = '102.05';
+    private const PERMISSAO_PAGAR_CONSULTAR = '115.01';
+    private const PERMISSAO_PAGAR_TAREFA = '115.19';
+    private const PERMISSAO_PAGAR_RELATORIOS = '115.05';
+    // Exportar Minhas tarefas
+    private const RELATORIOS_MINHAS = [self::PERMISSAO_RELATORIOS, self::PERMISSAO_CRM_RELATORIOS, self::PERMISSAO_RECEBER_RELATORIOS, self::PERMISSAO_PAGAR_RELATORIOS];
+    // Consultar ou alterar tarefas de qualquer origem
+    private const CONSULTAR_TODAS = [self::PERMISSAO_CONSULTAR, self::PERMISSAO_CRM_CONSULTAR, self::PERMISSAO_LEAD_CONSULTAR, self::PERMISSAO_RECEBER_CONSULTAR, self::PERMISSAO_PAGAR_CONSULTAR];
+    private const ALTERAR_TODAS = [self::PERMISSAO_ALTERAR, self::PERMISSAO_CRM_ALTERAR, self::PERMISSAO_LEAD_ALTERAR, self::PERMISSAO_RECEBER_TAREFA, self::PERMISSAO_PAGAR_TAREFA];
+    // Dono da tarefa nova (?oportunidade=N, ?lead=N, ?recebimento=N ou ?pagamento=N) => permissão para criar
+    private const DONOS = [
+        'oportunidade' => self::PERMISSAO_CRM_ALTERAR, 'lead' => self::PERMISSAO_LEAD_ALTERAR,
+        'recebimento' => self::PERMISSAO_RECEBER_TAREFA, 'pagamento' => self::PERMISSAO_PAGAR_TAREFA,
+    ];
+    private const ORIGENS = ['P' => 'Projeto', 'O' => 'Oportunidade', 'L' => 'Lead', 'R' => 'Recebimento', 'G' => 'Pagamento'];
 
     private const ORDENACOES = [
         'estrutura', 'id', 'titulo', 'nome_projeto', 'nome_atividade', 'nome_responsavel', 'situacao', 'prioridade',
@@ -74,7 +92,7 @@ class Tasks extends BaseController
     }
 
     /**
-     * Basta uma das permissões (tarefa de projeto ou da oportunidade); sem nenhuma, o aviso é o da primeira.
+     * Basta uma das permissões (tarefa de projeto, do CRM ou dos títulos); sem nenhuma, o aviso é o da primeira.
      */
     private function semAlgumaPermissao(array $codigos)
     {
@@ -86,17 +104,17 @@ class Tasks extends BaseController
         return $this->semPermissao($codigos[0]);
     }
 
-    /** Volta para a tela que chamou o formulário (só caminhos internos do CRM, ex.: crm/oportunidades/view/15). */
+    /** Volta para a tela que chamou o formulário (só o registro dono, ex.: crm/oportunidades/view/15 ou financial/receipts/view/20). */
     private function voltar(): string
     {
         $voltar = trim((string) $this->request->getGet('voltar'), '/ ');
-        return preg_match('#^crm/[a-z_]+/view/\d+$#', $voltar) ? $voltar : '';
+        return preg_match('#^(crm/[a-z_]+|financial/(receipts|payments))/view/\d+$#', $voltar) ? $voltar : '';
     }
 
     private function listagem(bool $minhas)
     {
-        // Minhas tarefas também traz as tarefas das oportunidades (190.01)
-        if ($negado = $minhas ? $this->semAlgumaPermissao([self::PERMISSAO_CONSULTAR, self::PERMISSAO_CRM_CONSULTAR, self::PERMISSAO_LEAD_CONSULTAR]) : $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
+        // Minhas tarefas também traz as tarefas do CRM e dos títulos
+        if ($negado = $minhas ? $this->semAlgumaPermissao(self::CONSULTAR_TODAS) : $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
             return $negado;
         }
         $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
@@ -122,7 +140,10 @@ class Tasks extends BaseController
         $this->scripts_m[] = $versao('/dist/js/project/tasks/index.js');
         $this->context['pagetitle'] = $minhas ? 'Minhas tarefas' : 'Tarefas dos projetos';
         $this->context['minhas'] = $minhas;
-        $this->context['pode_excluir'] = has_permission(self::PERMISSAO_EXCLUIR);
+        // Em Minhas tarefas há tarefas de outros donos: basta a permissão de um deles (a API confere tarefa a tarefa)
+        $alguma = fn(array $codigos) => (bool) array_filter($codigos, 'has_permission');
+        $this->context['pode_excluir'] = $alguma(array_merge([self::PERMISSAO_EXCLUIR], $minhas ? array_values(self::DONOS) : []));
+        $this->context['pode_exportar'] = $alguma($minhas ? self::RELATORIOS_MINHAS : [self::PERMISSAO_RELATORIOS]);
         $this->context['situacoes'] = self::SITUACOES;
         $this->context['prioridades'] = self::PRIORIDADES;
         $this->context['origens'] = self::ORIGENS;
@@ -141,31 +162,32 @@ class Tasks extends BaseController
 
     public function create()
     {
-        // Tarefa da oportunidade (?oportunidade=N): 190.03; do lead (?lead=N): 191.03; subtarefa (?pai=ID): a da tarefa-mãe
-        // (a API confere)
-        $oportunidade = max(0, (int) $this->request->getGet('oportunidade'));
-        $lead = $oportunidade > 0 ? 0 : max(0, (int) $this->request->getGet('lead'));
+        // Tarefa de um registro do CRM ou do Financeiro: a permissão do dono; subtarefa (?pai=ID): a da tarefa-mãe (a API
+        // confere). Vale um dono só, o primeiro informado
+        $dono = '';
+        foreach (array_keys(self::DONOS) as $campo) {
+            $codigo = $dono === '' ? max(0, (int) $this->request->getGet($campo)) : 0;
+            $this->context[$campo] = $codigo;
+            $dono = $codigo > 0 ? $campo : $dono;
+        }
         $pai = max(0, (int) $this->request->getGet('pai'));
-        $negado = $oportunidade > 0 ? $this->semPermissao(self::PERMISSAO_CRM_ALTERAR)
-            : ($lead > 0 ? $this->semPermissao(self::PERMISSAO_LEAD_ALTERAR)
-            : ($pai > 0 ? $this->semAlgumaPermissao([self::PERMISSAO_NOVO, self::PERMISSAO_CRM_ALTERAR, self::PERMISSAO_LEAD_ALTERAR]) : $this->semPermissao(self::PERMISSAO_NOVO)));
+        $negado = $dono !== '' ? $this->semPermissao(self::DONOS[$dono])
+            : ($pai > 0 ? $this->semAlgumaPermissao(array_merge([self::PERMISSAO_NOVO], array_values(self::DONOS))) : $this->semPermissao(self::PERMISSAO_NOVO));
         if ($negado) {
             return $negado;
         }
         $this->scripts_m[] = '/dist/js/project/tasks/create.js';
         $this->context['pagetitle'] = 'Nova tarefa';
-        // Atalhos: nova subtarefa (?pai=ID), tarefa num projeto (?projeto=ID) ou numa oportunidade (?oportunidade=ID)
+        // Atalhos: nova subtarefa (?pai=ID), tarefa num projeto (?projeto=ID) ou num dono (acima)
         $this->context['pai'] = $pai;
         $this->context['projeto'] = max(0, (int) $this->request->getGet('projeto'));
-        $this->context['oportunidade'] = $oportunidade;
-        $this->context['lead'] = $lead;
         return $this->formulario();
     }
 
     public function edit($id)
     {
-        // Tarefa de projeto (1045.03) ou da oportunidade (190.03): a API confere qual vale para a tarefa
-        if ($negado = $this->semAlgumaPermissao([self::PERMISSAO_ALTERAR, self::PERMISSAO_CRM_ALTERAR, self::PERMISSAO_LEAD_ALTERAR])) {
+        // Tarefa de projeto (1045.03), do CRM ou de título: a API confere qual vale para a tarefa
+        if ($negado = $this->semAlgumaPermissao(self::ALTERAR_TODAS)) {
             return $negado;
         }
         $this->scripts_m[] = '/dist/js/project/tasks/edit.js';
@@ -175,8 +197,8 @@ class Tasks extends BaseController
 
     public function view($id)
     {
-        // Tarefa de projeto (1045.01), da oportunidade (190.01) ou de que o usuário participa (a API responde 200)
-        if (!has_permission(self::PERMISSAO_CONSULTAR) && !has_permission(self::PERMISSAO_CRM_CONSULTAR) && !has_permission(self::PERMISSAO_LEAD_CONSULTAR)) {
+        // Tarefa de projeto (1045.01), do CRM, de título ou de que o usuário participa (a API responde 200)
+        if (!array_filter(self::CONSULTAR_TODAS, 'has_permission')) {
             $resposta = $this->curl->request('GET', 'projeto_tarefa/' . (int) $id, ['http_errors' => false]);
             if ($resposta->getStatusCode() !== 200 && ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR))) {
                 return $negado;
@@ -210,8 +232,8 @@ class Tasks extends BaseController
         }
         $g = fn($c) => trim((string) $this->request->getGet($c));
         $minhas = $g('minhas') === '1';
-        // Minhas tarefas: relatórios das tarefas (1045.05) ou das oportunidades (190.11)
-        if ($negado = $minhas ? $this->semAlgumaPermissao([self::PERMISSAO_RELATORIOS, self::PERMISSAO_CRM_RELATORIOS]) : $this->semPermissao(self::PERMISSAO_RELATORIOS)) {
+        // Minhas tarefas: relatórios das tarefas (1045.05), das oportunidades (190.11), dos recebimentos (102.05) ou dos pagamentos (115.05)
+        if ($negado = $minhas ? $this->semAlgumaPermissao(self::RELATORIOS_MINHAS) : $this->semPermissao(self::PERMISSAO_RELATORIOS)) {
             return $negado;
         }
         // Tarefas dos projetos: só as de projeto; Minhas tarefas: o filtro Origem

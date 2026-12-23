@@ -23,9 +23,9 @@ const SELECOES = [
     "ativ_empr", "situacao", "regime_tribut", "regime_tribut_servico", "lucro", "estado", "est_con",
     "decimal_prod_unit", "decimal_prod_qtde", "decimal_prod_unit_vendas", "decimal_prod_qtde_vendas",
     "decimal_prod_unit_compras", "decimal_prod_qtde_compras", "decimal_prod_unit_servico", "decimal_prod_qtde_servico",
-    "tls_orcamento_tipo", "tipo_config_email_orcamento",
+    "tls_financeiro_tipo", "tls_orcamento_tipo", "tipo_config_email_orcamento",
 ];
-const MARCACOES = ["contrib", "avisa_vencimento_certificado", "autent_email", "autent_email_finan", "autenticacao_email_orcamento", "tls_orcamento"];
+const MARCACOES = ["contrib", "avisa_vencimento_certificado", "autent_email", "autent_email_finan", "tls_financeiro", "autenticacao_email_orcamento", "tls_orcamento"];
 const SENHAS = ["senha_email", "senha_email_finan", "senha_email_orcamento"];
 const MODELOS = { 55: "NF-e", 65: "NFC-e", 57: "CT-e", 58: "MDF-e", 99: "NFS-e" };
 

@@ -229,7 +229,7 @@ function linhasDaArvore(l) {
         const acumulado = varios ? `<td class="valor${no.acumulado < 0 ? " valor-negativo" : ""}">${formatar(no.acumulado)}</td>` : "";
         const porcAcum = pctSobre(no.acumulado, base ? base.acumulado : 0);
         html.push(`<tr class="linha-conta" data-no="${chave}" data-cadeia="${cadeia.join(" ")}">
-            <td class="col-linha conta-titulos" style="padding-left:${0.75 + nivel * 1.1}rem" data-ordem="${l.ordem}" data-plano="${no.codigo}" tabindex="0" role="button" title="Ver os títulos desta conta">
+            <td class="col-linha conta-titulos" style="padding-left:calc(.75rem + ${nivel} * var(--dre-recuo, 1.1rem))" data-ordem="${l.ordem}" data-plano="${no.codigo}" tabindex="0" role="button" title="Ver os títulos desta conta">
                 ${seta}<span class="grid-numero mr-1">${escapar(no.cod_contabil)}</span><span class="nome-conta">${escapar(no.nome)}</span>${selo}</td>
             ${celulas}
             ${acumulado}
@@ -242,28 +242,42 @@ function linhasDaArvore(l) {
 }
 
 /** Valor da variável no item da árvore: campo para digitar (variável digitada) ou o valor calculado pelo sistema. */
-function celulaVariavel(l, p) {
-    if (l.editavel) {
-        const chave = `${l.variavel.codigo}|${p}`;
-        const bruto = digitados.has(chave) ? digitados.get(chave) : l.brutos[p];
-        return `<td class="valor"><input type="text" inputmode="decimal" class="form-control form-control-sm variavel-input" data-variavel="${l.variavel.codigo}" data-periodo="${p}"
-            aria-label="${escapar(l.variavel.nome || l.nome)} em ${rotuloMes(p)}" value="${formatar(bruto)}"></td>`;
+function celulaVariavel(l, item, p) {
+    if (item.editavel) {
+        const chave = `${item.codigo}|${p}`;
+        const digitado = digitados.has(chave) ? digitados.get(chave) : item.valores[p];
+        return `<td class="valor"><input type="text" inputmode="decimal" class="form-control form-control-sm variavel-input" data-variavel="${item.codigo}" data-periodo="${p}"
+            aria-label="${escapar(item.nome || l.nome)} em ${rotuloMes(p)}" value="${formatar(digitado)}"></td>`;
     }
-    const v = Number(l.brutos[p]) || 0;
+    const v = Number(item.valores[p]) || 0;
     return `<td class="valor${v < 0 ? " valor-negativo" : ""}"><span class="valor-var" data-periodo="${p}">${formatar(v)}</span></td>`;
 }
 
-/** Item da árvore de um bloco de variável: a variável usada, com o valor dela (antes do sinal do bloco). */
-function linhaDaVariavel(l) {
+/** Variáveis de cada bloco (a API de antes de 23/12/2026 devolvia só uma, em "variavel"). */
+function prepararVariaveis() {
+    dre.linhas.filter((l) => l.tipo === "variavel" && !Array.isArray(l.variaveis)).forEach((l) => {
+        l.variaveis = l.variavel ? [{ ...l.variavel, operador: "+", editavel: l.editavel, valores: { ...l.brutos } }] : [];
+    });
+}
+
+const acumuladoDaVariavel = (item) => dre.periodos.reduce((s, p) => s + (Number(item.valores[p]) || 0), 0);
+
+/** Total das variáveis do bloco no mês, cada uma somando ou subtraindo (igual à apuração da API). */
+const brutoDoBloco = (l, p) => Math.round(l.variaveis.reduce((s, v) => s + (v.operador === "-" ? -1 : 1) * (Number(v.valores[p]) || 0), 0) * 100) / 100;
+
+/** Itens da árvore de um bloco de variáveis: cada variável com o valor dela (antes da operação e do sinal do bloco). */
+const linhasDasVariaveis = (l) => l.variaveis.map((v) => linhaDaVariavel(l, v)).join("");
+
+function linhaDaVariavel(l, v) {
     const varios = dre.periodos.length > 1;
-    const v = l.variavel || {};
     const selo = v.ativo === "N" ? ' <span class="badge badge-secondary">inativa</span>' : "";
-    const origem = l.editavel ? "digitada no DRE" : "calculada pelo sistema";
-    const acumulado = dre.periodos.reduce((s, p) => s + (Number(l.brutos[p]) || 0), 0);
-    return `<tr class="linha-conta linha-variavel" data-no="v${l.ordem}" data-bloco="${l.ordem}" data-cadeia="b${l.ordem}">
+    const origem = v.editavel ? "digitada no DRE" : "calculada pelo sistema";
+    const operacao = v.operador === "-" ? " · subtrai" : (l.variaveis.length > 1 ? " · soma" : "");
+    const acumulado = acumuladoDaVariavel(v);
+    return `<tr class="linha-conta linha-variavel" data-no="v${l.ordem}-${v.codigo}" data-bloco="${l.ordem}" data-variavel="${v.codigo}" data-cadeia="b${l.ordem}">
         <td class="col-linha" style="padding-left:1.85rem"><span class="btn-arvore-vazio"><i class="fas fa-square-root-alt"></i></span>${v.identificador ? `<span class="grid-numero mr-1">${escapar(v.identificador)}</span>` : ""}<span class="nome-conta">${escapar(v.nome || l.nome)}</span>${selo}
-            <div class="grid-subtitulo">Variável · ${origem}${l.sinal === "-" ? " · entra negativa no bloco" : ""}</div></td>
-        ${dre.periodos.map((p) => celulaVariavel(l, p)).join("")}
+            <div class="grid-subtitulo">Variável · ${origem}${operacao}${l.sinal === "-" && l.variaveis.length === 1 ? " · entra negativa no bloco" : ""}</div></td>
+        ${dre.periodos.map((p) => celulaVariavel(l, v, p)).join("")}
         ${varios ? `<td class="valor valor-var-acum${acumulado < 0 ? " valor-negativo" : ""}">${formatar(acumulado)}</td>` : ""}
         <td class="valor">—</td>
     </tr>`;
@@ -306,21 +320,23 @@ function desenhar() {
         <th class="valor" title="Percentual do acumulado sobre ${escapar(base ? base.nome : "a base")}">% s/ base</th>
     </tr>`);
     const linhas = dre.linhas.map((l) => {
-        const selo = l.variavel && l.variavel.ativo === "N" ? ' <span class="badge badge-secondary">inativa</span>' : "";
-        const origem = l.tipo === "variavel" ? (l.editavel ? " · digitada" : " · calculada pelo sistema") : "";
+        const selo = (l.variaveis || []).length === 1 && l.variaveis[0].ativo === "N" ? ' <span class="badge badge-secondary">inativa</span>' : "";
+        const quantas = (l.variaveis || []).length;
+        const origem = l.tipo !== "variavel" ? "" : (quantas > 1 ? ` · ${quantas} no bloco` : (l.editavel ? " · digitada" : " · calculada pelo sistema"));
+        const tipo = quantas > 1 ? "Variáveis" : TIPOS[l.tipo] || l.tipo;
         const clicavel = l.tipo === "contas";
         const seta = (l.arvore && l.arvore.length) || l.tipo === "variavel"
-            ? `<button type="button" class="btn-arvore" data-no="b${l.ordem}" aria-label="Mostrar ou ocultar ${l.tipo === "variavel" ? "a variável" : "as contas"} de ${escapar(l.nome)}"><i class="fas fa-chevron-right"></i></button>`
+            ? `<button type="button" class="btn-arvore" data-no="b${l.ordem}" aria-label="Mostrar ou ocultar ${l.tipo === "variavel" ? "as variáveis" : "as contas"} de ${escapar(l.nome)}"><i class="fas fa-chevron-right"></i></button>`
             : '<span class="btn-arvore-vazio"></span>';
         const nome = `${seta}<span class="nome-linha">${escapar(l.nome)}</span>${selo}
-            <div class="grid-subtitulo">${TIPOS[l.tipo] || l.tipo}${origem}${clicavel ? ' · <i class="fas fa-search-dollar"></i> títulos' : ""}</div>`;
+            <div class="grid-subtitulo">${tipo}${origem}${clicavel ? ' · <i class="fas fa-search-dollar"></i> títulos' : ""}</div>`;
         const acumulado = varios ? `<td class="valor${l.acumulado < 0 ? " valor-negativo" : ""}">${formatar(l.acumulado)}</td>` : "";
         return `<tr class="${l.destaque ? "destaque" : ""}" data-ordem="${l.ordem}">
             <td class="col-linha${clicavel ? " linha-titulos" : ""}" data-ordem="${l.ordem}" ${clicavel ? 'title="Ver os títulos que compõem esta linha" tabindex="0" role="button"' : ""}>${nome}</td>
             ${dre.periodos.map((p) => celulaValor(l, p)).join("")}
             ${acumulado}
             <td class="valor">${pct(l.percentual_acumulado) || "—"}</td>
-        </tr>${l.tipo === "contas" ? linhasDaArvore(l) : ""}${l.tipo === "variavel" ? linhaDaVariavel(l) : ""}`;
+        </tr>${l.tipo === "contas" ? linhasDaArvore(l) : ""}${l.tipo === "variavel" ? linhasDasVariaveis(l) : ""}`;
     });
     $("#tabela-dre-body").html(linhas.join("") || `<tr><td colspan="${dre.periodos.length + 3}" class="text-center text-muted py-4">Este modelo não tem blocos.</td></tr>`);
     if (!abertos) abrirArvore(false);
@@ -345,8 +361,10 @@ function atualizarValores() {
     });
     // Acumulado da variável no item da árvore (o valor digitado muda)
     dre.linhas.filter((l) => l.tipo === "variavel").forEach((l) => {
-        const acumulado = dre.periodos.reduce((s, p) => s + (Number(l.brutos[p]) || 0), 0);
-        $(`#tabela-dre-body tr.linha-variavel[data-bloco="${l.ordem}"] .valor-var-acum`).text(formatar(acumulado)).toggleClass("valor-negativo", acumulado < 0);
+        l.variaveis.forEach((v) => {
+            const acumulado = acumuladoDaVariavel(v);
+            $(`#tabela-dre-body tr.linha-variavel[data-bloco="${l.ordem}"][data-variavel="${v.codigo}"] .valor-var-acum`).text(formatar(acumulado)).toggleClass("valor-negativo", acumulado < 0);
+        });
     });
     // Percentuais das contas (a base pode ser uma variável digitada)
     const base = linhaBase();
@@ -361,6 +379,13 @@ function atualizarValores() {
     });
 }
 
+/** Faturamento com a composição (produtos e serviços), quando a API a devolve. */
+function textoFaturamento(totais) {
+    const total = `faturamento ${moeda(totais.faturamento)}`;
+    if (totais.faturamento_servicos === undefined) return total;
+    return `${total} (produtos ${moeda(totais.faturamento_produtos)} + serviços ${moeda(totais.faturamento_servicos)})`;
+}
+
 function desenharNotas() {
     const notas = [];
     const base = dre.linhas.find((l) => l.ordem === dre.base);
@@ -369,13 +394,13 @@ function desenharNotas() {
         const c = Object.values(dre.cmv.periodos).reduce((s, p) => ({ notas: s.notas + p.notas, itens: s.itens + p.itens, devolucoes: s.devolucoes + p.devolucoes, nd: s.nd + p.notas_devolucao }), { notas: 0, itens: 0, devolucoes: 0, nd: 0 });
         notas.push(`CMV (${dre.filtros.custo === "ultimo" ? "último custo" : "custo médio"}): ${c.notas.toLocaleString("pt-BR")} nota(s) de venda e ${c.itens.toLocaleString("pt-BR")} item(ns) pela data de saída, de ${dre.cmv.transacoes.length} transação(ões)`
             + (dre.filtros.descontarDevolucoes ? `; devoluções abatidas: ${moeda(c.devolucoes)} (${c.nd} nota(s))` : "; devoluções não abatidas")
-            + (dre.cmv.totais ? `. Das mesmas notas: faturamento ${moeda(dre.cmv.totais.faturamento)} e frete ${moeda(dre.cmv.totais.frete)}` : "")
+            + (dre.cmv.totais ? `. Das notas das mesmas transações: ${textoFaturamento(dre.cmv.totais)} e frete ${moeda(dre.cmv.totais.frete)}` : "")
             + ". Só transações com \"Gerar BI\". CMV, faturamento e frete não são filtrados por centro de custo nem projeto.");
     }
     // Variáveis calculadas com lista própria de transações (o filtro de transações da tela não vale para elas)
     (dre.cmv_listas || []).forEach((v) => {
         notas.push(`<strong>${escapar(v.nome)}</strong>: lista própria de ${v.transacoes.length} transação(ões), com ou sem "Gerar BI" (o filtro de transações de "Opções do CMV" não muda esta variável)`
-            + (v.totais ? `; CMV ${moeda(v.totais.cmv)}, faturamento ${moeda(v.totais.faturamento)} e frete ${moeda(v.totais.frete)}` : "")
+            + (v.totais ? `; CMV ${moeda(v.totais.cmv)}, ${textoFaturamento(v.totais)} e frete ${moeda(v.totais.frete)}` : "")
             + (dre.filtros.descontarDevolucoes ? "; devoluções abatidas só as feitas a partir de uma nota de venda das transações da lista" : "") + ".");
     });
     if (dre.linhas.some((l) => l.editavel)) {
@@ -421,6 +446,7 @@ async function gerar() {
         return;
     }
     dre = resp.dados;
+    prepararVariaveis();
     digitados = new Map();
     $("#btn-salvar-valores").addClass("d-none");
     desenhar();
@@ -464,7 +490,11 @@ function aoDigitar(input) {
     const valor = lerNumero(input.value);
     $(input).toggleClass("is-invalid", Number.isNaN(valor));
     digitados.set(`${variavel}|${periodo}`, valor);
-    dre.linhas.filter((l) => l.editavel && Number(l.variavel.codigo) === variavel).forEach((l) => { l.brutos[periodo] = Number.isNaN(valor) ? 0 : valor; });
+    // A mesma variável pode estar em mais de um bloco
+    dre.linhas.filter((l) => l.tipo === "variavel" && l.variaveis.some((v) => v.editavel && Number(v.codigo) === variavel)).forEach((l) => {
+        l.variaveis.filter((v) => Number(v.codigo) === variavel).forEach((v) => { v.valores[periodo] = Number.isNaN(valor) ? 0 : valor; });
+        l.brutos[periodo] = brutoDoBloco(l, periodo);
+    });
     $("#btn-salvar-valores").removeClass("d-none");
     atualizarValores();
 }

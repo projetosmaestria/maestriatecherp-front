@@ -3,12 +3,16 @@ import { IDIOMA_DATATABLE } from "../../helpers/datatable_idioma.js";
 import { abrirBusca } from "../../helpers/modal_busca.js";
 import { configBuscaPlanoFinanceiro, textoPlanoFinanceiro, configBuscaCentroCusto, textoCentroCusto } from "../../helpers/buscas/financeiro.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
+import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
+import { itensMenu, botaoMaisAcoes } from "../../helpers/acoes_registro.js";
+import { blocoHistorico } from "../../helpers/historico.js";
 import { abrirImportacaoIugu } from "./importar_iugu.js";
 
 /*
  * Financeiro > Movimentação > Conciliação de cartões (Conciliadora).
  * A API consulta a Conciliadora e localiza cada pagamento nos lançamentos de cartão (GET /conciliacao_cartao/previa);
- * a grid filtra por grupo e busca na própria tela, sem nova consulta. Fase 3: no detalhe do pagamento, o vínculo
+ * a grid filtra por grupo e busca na própria tela, sem nova consulta. O clique na linha abre a prévia (painel lateral)
+ * com a comparação, o histórico e o menu "Mais ações" (também na linha). Fase 3: na prévia, o vínculo
  * manual a um lançamento (candidato ou buscado) e a remoção do vínculo (POST/DELETE /conciliacao_cartao/vinculo).
  * Fase 4: "Conciliar selecionados" (só os prontos sem pendência; POST /conciliacao_cartao/conciliar) e
  * "Conciliações feitas" (lotes, itens e estorno: /conciliacao_cartao/conciliacoes).
@@ -19,6 +23,7 @@ import { abrirImportacaoIugu } from "./importar_iugu.js";
  */
 
 const CHAVE_FILTROS = "conciliacao_cartoes_filtros";
+const CHAVE_PAINEL = "conciliacao_cartoes";
 const GRUPOS = {
     prontos: { rotulo: "Pronto para conciliar", cor: "#16a34a" },
     atencao: { rotulo: "Atenção", cor: "#d97706" },
@@ -59,6 +64,8 @@ let previa = null;
 let grupoAtual = "prontos";
 let tabela = null;
 let empresas = [];
+let painelSalvo = null;
+let mostrarNoPainel = () => {};
 let importacao = null; // { empresa, conta, nome, conteudo } da planilha da Iugu aberta na tela
 
 const daIugu = () => !!previa && previa.origem === "iugu";
@@ -142,6 +149,7 @@ function htmlTabela() {
                     <th class="text-right">Líquido</th>
                     <th>Lançamento no SAX</th>
                     <th>Situação</th>
+                    <th></th>
                 </tr>
             </thead>
             <tbody></tbody>
@@ -193,15 +201,22 @@ function criarTabela() {
             { data: "valor_liquido", className: "text-right grid-numero", render: (v, tipo) => (tipo === "display" ? moeda(v) : v), responsivePriority: 6 },
             { data: (i) => (i.lancamento ? documento(i.lancamento) : ""), render: (v, tipo, i) => (tipo !== "display" ? v : colunaLancamento(i)), responsivePriority: 8 },
             { data: "grupo", render: (v, tipo, i) => (tipo !== "display" ? v : seloSituacao(i)), responsivePriority: 3 },
+            {
+                data: null, orderable: false, className: "text-right text-nowrap", responsivePriority: 2,
+                render: (v, tipo, i) => (tipo !== "display" ? "" : `<div class="btn-group">
+                    <button type="button" class="btn btn-sm btn-light border" data-acao-conc="ver" data-codigo="${escapar(i.id)}" title="Ver a comparação com o lançamento"><i class="fas fa-eye mr-1"></i>Ver</button>
+                    ${botaoMaisAcoes(menuAcoes(i))}</div>`),
+            },
         ],
     });
 
-    // Clique na linha mostra a comparação; a caixa de seleção mantém o próprio comportamento
-    $("#tabela-conciliacao tbody").on("click", "tr", function (e) {
-        if ($(e.target).closest("td:first-child, a, button, input, .dtr-control").length) return;
-        const item = tabela.row(this).data();
-        if (item) mostrarDetalhe(item);
-    });
+    // Clique na linha abre a prévia; a caixa de seleção mantém o próprio comportamento. A prévia aberta antes volta
+    // quando os pagamentos chegarem (mostrarPrevia): aqui ainda não há nada para mostrar
+    painelSalvo = painel.salvo();
+    try { sessionStorage.removeItem(`painel_detalhe_${CHAVE_PAINEL}`); } catch (e) { /* armazenamento indisponível */ }
+    mostrarNoPainel = ligarPreviaGrid({
+        painel, container: "#grid-conciliacao", grid: "#tabela-conciliacao", tabela: () => tabela, chaveLinha: (i) => i.id, abrir: () => {},
+    }).mostrar;
 }
 
 function linhaComparacao(rotulo, conciliadora, sax, difere = false) {
@@ -228,8 +243,55 @@ function tabelaComparacao(i, l) {
 
 const botaoVincular = (l) => (l.baixado ? "" : `<button type="button" class="btn btn-sm btn-outline-primary ml-2 conc-vincular" data-mov="${l.id}"><i class="fas fa-link mr-1"></i>Vincular a este lançamento</button>`);
 
-function mostrarDetalhe(i) {
-    const g = GRUPOS[i.grupo];
+const itemDaPrevia = (id) => (previa ? previa.itens.find((i) => String(i.id) === String(id)) : null);
+const mostrarDetalhe = (i) => mostrarNoPainel(i.id);
+
+/** Menu "Mais ações" do pagamento (linha da grid e rodapé da prévia). O que não vale para ele aparece com o motivo. */
+function menuAcoes(i, { previaAberta = false } = {}) {
+    const abertos = i.lancamento ? [] : (i.candidatos || []).filter((l) => !l.baixado);
+    const l = i.lancamento;
+    const baixado = i.ja_baixado || i.grupo === "baixados";
+    let semVinculo = "";
+    if (i.despesa) semVinculo = `O ajuste já foi lançado como despesa no lote ${i.despesa.lote}. Para desfazer, estorne o lote em "Conciliações feitas".`;
+    else if (baixado) semVinculo = 'O pagamento já está baixado. Para desfazer, estorne o lote em "Conciliações feitas".';
+    else if (l && !i.vinculo_manual) semVinculo = "O lançamento já foi localizado pelas regras automáticas.";
+    const vinculo = [];
+    if (abertos.length === 1 && !semVinculo) vinculo.push(["vincular", "fa-link", i.motivo === "diferenca_valor" ? "Aceitar a diferença e vincular" : "Vincular ao lançamento encontrado"]);
+    vinculo.push(["buscar", "fa-search", i.vinculo_manual ? "Trocar lançamento..." : "Buscar outro lançamento...", { indisponivel: semVinculo }]);
+    vinculo.push(["desvincular", "fa-unlink", "Remover vínculo manual...", { indisponivel: i.vinculo_manual ? semVinculo : "O pagamento não tem vínculo manual." }]);
+    const lote = i.conciliacao_id || (i.despesa && i.despesa.lote);
+    return itensMenu([
+        ["Pagamento", previaAberta ? [] : [["ver", "fa-eye", "Ver comparação e histórico"]]],
+        ["Vínculo", vinculo],
+        ["Ajuste da adquirente", i.ajuste || i.grupo === "ajustes" ? [["lancar", "fa-file-invoice-dollar", "Lançar como despesa...", { indisponivel: podeLancarAjuste(i) ? "" : semVinculo || "O pagamento está vinculado a um lançamento de cartão." }]] : []],
+        ["Abrir", [
+            ["titulo", "fa-file-invoice", "Título a receber", { permissao: "receber", indisponivel: l && l.conta_receber_id ? "" : "O pagamento não tem título a receber ligado a ele." }],
+            ["cartao", "fa-credit-card", "Cartão recebido", { permissao: "cartoes", indisponivel: l ? "" : "Nenhum lançamento de cartão ligado a este pagamento." }],
+            ...(i.despesa ? [["pagar", "fa-file-invoice-dollar", "Conta a pagar da despesa", { permissao: "pagar" }]] : []),
+            ...(lote ? [["lote", "fa-history", `Itens do lote ${lote}`]] : []),
+        ]],
+    ], { atributo: "acao-conc", codigo: i.id });
+}
+
+function executarAcao(acao, i) {
+    const abrir = (rota) => window.open(`${base()}/${rota}`, "_blank"); // outra aba: a planilha da Iugu aberta aqui não se perde
+    switch (acao) {
+        case "ver": return mostrarDetalhe(i);
+        case "vincular": return vincular(i, i.candidatos.find((l) => !l.baixado).id);
+        case "buscar": return buscarLancamento(i);
+        case "desvincular": return desvincular(i);
+        case "lancar": return lancarAjustes([i]);
+        case "titulo": return abrir(`financial/receipts/view/${i.lancamento.conta_receber_id}`);
+        case "cartao": return abrir(`financial/received_cards?lancamento=${i.lancamento.id}`);
+        case "pagar": return abrir(`financial/payments/view/${i.despesa.ct_pagar}`);
+        case "lote": return verItensLote(i.conciliacao_id || i.despesa.lote, false);
+        default: return null;
+    }
+}
+
+/** Conteúdo da prévia do pagamento: totais, comparação com o lançamento, o que falta e o histórico. */
+function desenharDetalhe(i) {
+    const g = GRUPOS[i.grupo] || GRUPOS.nao_localizados;
     const partes = [];
     const totais = `<p class="small text-left mb-2">Taxa ${moeda(i.taxa)}% = <b>${reais(i.valor_taxa)}</b>${i.outras_despesas ? ` · outras despesas ${reais(i.outras_despesas)}` : ""}${i.valor_antecipacao ? ` · antecipação ${reais(i.valor_antecipacao)}` : ""} · líquido <b>${reais(i.valor_liquido)}</b></p>`;
     const acoes = [];
@@ -245,8 +307,8 @@ function mostrarDetalhe(i) {
             partes.push(`<div class="alert alert-warning small text-left py-2"><b>Para conciliar este pagamento:</b><ul class="mb-0 pl-3">${itens.join("")}</ul></div>`);
         }
         if (i.vinculo_manual && !i.ja_baixado) {
-            acoes.push('<button type="button" class="btn btn-sm btn-outline-secondary conc-buscar"><i class="fas fa-search mr-1"></i>Trocar lançamento</button>');
-            acoes.push('<button type="button" class="btn btn-sm btn-outline-danger conc-desvincular"><i class="fas fa-unlink mr-1"></i>Remover vínculo manual</button>');
+            acoes.push(`<button type="button" class="btn btn-sm btn-outline-secondary" data-acao-conc="buscar" data-codigo="${escapar(i.id)}"><i class="fas fa-search mr-1"></i>Trocar lançamento</button>`);
+            acoes.push(`<button type="button" class="btn btn-sm btn-outline-danger" data-acao-conc="desvincular" data-codigo="${escapar(i.id)}"><i class="fas fa-unlink mr-1"></i>Remover vínculo manual</button>`);
         }
     } else if (i.despesa) {
         const d = i.despesa;
@@ -258,7 +320,7 @@ function mostrarDetalhe(i) {
         if (i.motivo === "ajuste_adquirente") {
             partes.push(`<p class="text-left small">Ajuste lançado pela adquirente${textoAjuste(i) ? ` (<b>${escapar(textoAjuste(i))}</b>)` : ""}, sem venda nem NSU: não há lançamento de cartão para conciliar. Costuma ser uma cobrança mensal por maquininha (cada cobrança é um registro diferente). Lance-o como despesa na conta de cartão (conta a pagar já baixada e conciliada) ou, se ele corresponde a um lançamento do SAX, busque-o e faça o vínculo.</p>`);
             partes.push(tabelaComparacao(i, null));
-            acoes.push('<button type="button" class="btn btn-sm btn-primary conc-lancar-ajuste"><i class="fas fa-file-invoice-dollar mr-1"></i>Lançar como despesa</button>');
+            acoes.push(`<button type="button" class="btn btn-sm btn-primary" data-acao-conc="lancar" data-codigo="${escapar(i.id)}"><i class="fas fa-file-invoice-dollar mr-1"></i>Lançar como despesa</button>`);
         } else if (i.motivo === "sem_lancamento" && i.pix) {
             partes.push('<p class="text-left small">Nenhum lançamento de cartão desta empresa tem este valor bruto na data da venda nem na do pagamento do PIX (quando a Conciliadora informa o terminal, ele também precisa ser igual à autorização do lançamento; lançamentos já conciliados com outro pagamento não entram). Confira se a venda foi lançada no SAX, ou busque o lançamento e faça o vínculo.</p>');
             partes.push(tabelaComparacao(i, null));
@@ -285,25 +347,42 @@ function mostrarDetalhe(i) {
             partes.push(`<p class="text-left small">${porque} ${todosBaixados ? "Todos já estão baixados, então nenhum pode receber este pagamento: se a venda foi lançada com outro NSU, use \"Buscar outro lançamento\"." : "Escolha o certo:"}</p>`);
             partes.push(`<ul class="list-unstyled text-left small mb-2">${(i.candidatos || []).map((l) => `<li class="d-flex flex-wrap align-items-center justify-content-between border-bottom py-1"><span>${escapar(documento(l))} · ${escapar(l.conta)} · ${escapar(l.cartao)} · aut. ${escapar(l.autorizacao || "—")} · parcela ${l.parcela} · <b>${reais(l.valor_bruto)}</b> · lançado em ${data(l.data_lancamento)}${l.baixado ? " · baixado" : ""}</span>${botaoVincular(l)}</li>`).join("")}</ul>`);
         }
-        acoes.push('<button type="button" class="btn btn-sm btn-outline-secondary conc-buscar"><i class="fas fa-search mr-1"></i>Buscar outro lançamento</button>');
+        acoes.push(`<button type="button" class="btn btn-sm btn-outline-secondary" data-acao-conc="buscar" data-codigo="${escapar(i.id)}"><i class="fas fa-search mr-1"></i>Buscar outro lançamento</button>`);
     }
-    const blocoAcoes = acoes.length ? `<div class="d-flex flex-wrap justify-content-end mb-2" style="gap:.5rem">${acoes.join("")}</div>` : "";
-    Swal.fire({
-        title: `<span class="conc-selo" style="background:${g.cor};font-size:.9rem">${g.rotulo}</span>`,
-        html: totais + partes.join("") + blocoAcoes + `<p class="text-muted small text-left mb-0">${daIugu() ? "Referência na Iugu" : "ID na Conciliadora"}: ${escapar(daIugu() ? i.id.replace("IUGU:", "") : i.id)}${i.id_pagamento ? ` · pagamento ${escapar(i.id_pagamento)}` : ""}${i.resumo_venda ? ` · resumo de venda ${escapar(i.resumo_venda)}` : ""}</p>`,
-        width: 760,
-        confirmButtonColor: "#758da6",
-        confirmButtonText: "Fechar",
-        didOpen: (janela) => {
-            $(janela).on("click", ".conc-vincular", function () { vincular(i, Number($(this).data("mov"))); });
-            $(janela).on("click", ".conc-buscar", () => buscarLancamento(i));
-            $(janela).on("click", ".conc-desvincular", () => desvincular(i));
-            $(janela).on("click", ".conc-lancar-ajuste", () => lancarAjustes([i]));
-        },
-    });
+    return {
+        titulo: `<span class="conc-selo" style="background:${g.cor}">${g.rotulo}</span> <span class="grid-numero">${reais(i.valor_bruto)}</span>`,
+        subtitulo: [`Pagamento de ${data(i.data_pagamento)}`, escapar(i.produto || i.modalidade || ""), i.nsu ? `NSU ${escapar(i.nsu)}` : ""].filter(Boolean).join(" · "),
+        corpo: `<div class="pt-2">${totais}${partes.join("")}</div>
+            <p class="text-muted small mb-0">${daIugu() ? "Referência na Iugu" : "ID na Conciliadora"}: ${escapar(daIugu() ? i.id.replace("IUGU:", "") : i.id)}${i.id_pagamento ? ` · pagamento ${escapar(i.id_pagamento)}` : ""}${i.resumo_venda ? ` · resumo de venda ${escapar(i.resumo_venda)}` : ""}</p>
+            ${blocoHistorico({ endpoint: "/conciliacao_cartao/historico", parametros: { empresa: previa.empresa, id: i.id } })}`,
+        rodape: `${acoes.join("")}
+            <div class="btn-group dropup w-100">
+                <button type="button" class="btn btn-light border dropdown-toggle w-100" data-toggle="dropdown" aria-expanded="false"><i class="fas fa-ellipsis-h mr-1"></i>Mais ações</button>
+                <div class="dropdown-menu w-100 menu-acoes-registro">${menuAcoes(i, { previaAberta: true })}</div>
+            </div>`,
+    };
 }
 
-/** Troca o item na prévia da tela pelo devolvido pela API, atualiza grupos e grid e reabre o detalhe. */
+const painel = criarPainelDetalhe({
+    chave: CHAVE_PAINEL,
+    carregar: async (id) => {
+        const i = itemDaPrevia(id);
+        if (!i) throw { status: 404, mensagem: "Este pagamento não está na consulta atual." };
+        return i;
+    },
+    desenhar: desenharDetalhe,
+});
+painel.elemento.on("click", ".conc-vincular", function () {
+    const i = itemDaPrevia(painel.atual());
+    if (i) vincular(i, Number($(this).data("mov")));
+});
+$(document).on("click", "[data-acao-conc]", function (e) {
+    e.preventDefault();
+    const i = itemDaPrevia($(this).attr("data-codigo"));
+    if (i) executarAcao($(this).attr("data-acao-conc"), i);
+});
+
+/** Troca o item na prévia da tela pelo devolvido pela API, atualiza grupos e grid e reabre a prévia dele. */
 function aplicarItem(r, mensagem) {
     const pos = previa.itens.findIndex((x) => x.id === r.dados.item.id);
     if (pos >= 0) previa.itens[pos] = r.dados.item;
@@ -326,14 +405,13 @@ async function desvincular(i) {
         text: `O pagamento volta a ser localizado pelas regras automáticas (${daIugu() ? "código da fatura e parcela" : "NSU, autorização, parcela e valor"}).`,
         showCancelButton: true, confirmButtonText: "Remover vínculo", cancelButtonText: "Voltar", confirmButtonColor: "#dc3545",
     });
-    if (!ok.isConfirmed) return mostrarDetalhe(i);
+    if (!ok.isConfirmed) return;
     const r = await api_requisicao("DELETE", `/conciliacao_cartao/vinculo?${new URLSearchParams({ empresa: previa.empresa, id: i.id })}`);
     if (!r.ok) return avisarErroApi(r, "Não foi possível remover o vínculo");
     aplicarItem(r, "Vínculo removido.");
 }
 
 function buscarLancamento(i) {
-    Swal.close();
     abrirBusca({
         titulo: `Lançamento do pagamento de ${reais(i.valor_bruto)} (NSU ${i.nsu || "—"}, parcela ${parcela(i)})`,
         endpoint: "/conciliacao_cartao/candidatos",
@@ -464,7 +542,6 @@ async function lancarAjustes(lista) {
     }
     const total = aptos.reduce((t, i) => t + Math.abs(Number(i.valor_bruto) || 0), 0);
     const porId = new Map(contas.map((c) => [String(c.id), c]));
-    if (Swal.isVisible()) Swal.close(); // aberto pelo detalhe do pagamento
 
     $("#modal-lancar-ajustes").remove();
     $("body").append(`
@@ -599,7 +676,9 @@ async function abrirConciliacoes() {
     });
 }
 
-async function verItensLote(lote) {
+/** Itens e histórico do lote; voltarLista: reabre "Conciliações feitas" ao fechar. */
+async function verItensLote(lote, voltarLista = true) {
+    const historico = `<div class="text-left">${blocoHistorico({ endpoint: `/conciliacao_cartao/conciliacoes/${lote}/historico` })}</div>`;
     const r = await api_requisicao("GET", `/conciliacao_cartao/conciliacoes/${lote}`);
     if (!r.ok) return avisarErroApi(r, "Não foi possível listar os itens");
     const itens = r.dados.data || [];
@@ -609,24 +688,24 @@ async function verItensLote(lote) {
             html: `<ul class="list-unstyled text-left small mb-0" style="max-height:60vh;overflow:auto">${itens.map((i) => `<li class="border-bottom py-1">
                 <b>${escapar(i.documento || `Ajuste ${i.registro}`)}</b> · ${escapar([i.tipo_transacao, i.observacao].filter(Boolean).join(" · ") || "Ajuste")}<br>
                 Despesa ${reais(i.valor_despesa)} em ${data(i.data_pagamento)} · conta ${i.conta_id} - ${escapar(i.conta)} · conta a pagar ${i.ct_pagar}
-                ${i.titulo_existe ? "" : ' <span class="badge badge-secondary">excluída</span>'} <span class="text-muted">· ${/^IUGU:/.test(i.registro) ? escapar(i.registro.replace("IUGU:", "Iugu ")) : `Conciliadora ${escapar(i.registro)}`}</span></li>`).join("")}</ul>`,
+                ${i.titulo_existe ? "" : ' <span class="badge badge-secondary">excluída</span>'} <span class="text-muted">· ${/^IUGU:/.test(i.registro) ? escapar(i.registro.replace("IUGU:", "Iugu ")) : `Conciliadora ${escapar(i.registro)}`}</span></li>`).join("")}</ul>${historico}`,
             width: 760,
             confirmButtonColor: "#758da6",
-            confirmButtonText: "Voltar",
+            confirmButtonText: voltarLista ? "Voltar" : "Fechar",
         });
-        return abrirConciliacoes();
+        return voltarLista ? abrirConciliacoes() : null;
     }
     await Swal.fire({
         title: `Lote ${lote}`,
         html: `<ul class="list-unstyled text-left small mb-0" style="max-height:60vh;overflow:auto">${itens.map((i) => `<li class="border-bottom py-1">
             <b>${escapar(i.documento || `Lançamento ${i.movimento_cartao_id}`)}</b> · ${escapar(i.conta)} · ${escapar(i.cartao)} · parcela ${i.parcela}<br>
             Bruto ${reais(i.valor_bruto)} · líquido ${reais(i.valor_liquido)} · taxa ${moeda(i.taxa)}%${i.valor_antecipacao ? ` · antecipação ${reais(i.valor_antecipacao)}` : ""}
-            ${i.baixado ? "" : ' <span class="badge badge-secondary">não baixado</span>'} <span class="text-muted">· ${/^IUGU:/.test(i.registro) ? escapar(i.registro.replace("IUGU:", "Iugu ")) : `Conciliadora ${escapar(i.registro)}`}</span></li>`).join("")}</ul>`,
+            ${i.baixado ? "" : ' <span class="badge badge-secondary">não baixado</span>'} <span class="text-muted">· ${/^IUGU:/.test(i.registro) ? escapar(i.registro.replace("IUGU:", "Iugu ")) : `Conciliadora ${escapar(i.registro)}`}</span></li>`).join("")}</ul>${historico}`,
         width: 760,
         confirmButtonColor: "#758da6",
-        confirmButtonText: "Voltar",
+        confirmButtonText: voltarLista ? "Voltar" : "Fechar",
     });
-    abrirConciliacoes();
+    return voltarLista ? abrirConciliacoes() : null;
 }
 
 async function estornarLote(lote, tipo) {
@@ -700,6 +779,7 @@ function mostrarGrupos() {
 
 function limparPrevia(mensagem) {
     previa = null;
+    if (painel.aberto()) painel.fechar();
     tabela.clear().draw();
     $(".conc-grupo-qtd").text("–");
     $(".conc-grupo-valor").html("&nbsp;");
@@ -732,6 +812,11 @@ function mostrarPrevia(dados) {
     atualizarBotaoConciliar();
     mostrarGrupos();
     filtrarGrid();
+    // A prévia do pagamento segue aberta com os dados novos; se ele saiu da consulta, fecha
+    const aberto = painel.aberto() ? painel.atual() : painelSalvo;
+    painelSalvo = null;
+    if (aberto !== null && itemDaPrevia(aberto)) mostrarNoPainel(aberto);
+    else if (painel.aberto()) painel.fechar();
 }
 
 /** Abre a planilha da Iugu; `dados` = { empresa, conta, nome, conteudo }. Devolve true se a prévia foi montada. */
@@ -877,5 +962,8 @@ $(async function () {
         abrirExportacao({ url, formato, tabela, titulo: $(".tela-cabecalho h1").first().text().trim() });
     });
 
+    // Lote pedido no endereço (Log de usuário)
+    const lote = Number(new URLSearchParams(location.search).get("lote")) || 0;
     if (await carregarEmpresas(salvos)) consultar(false);
+    if (lote) verItensLote(lote, false);
 });

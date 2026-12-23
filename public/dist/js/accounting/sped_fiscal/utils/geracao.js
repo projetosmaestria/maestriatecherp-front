@@ -1,6 +1,8 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { escapar, moeda } from "../../../helpers/acoes_registro.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
+import { buscarLocalidade, textoLocalidade } from "../../../helpers/buscas/localidade.js";
+import { buscarProduto, textoProduto } from "../../../helpers/buscas/produto.js";
 import { dataHora } from "./formato.js";
 
 /*
@@ -26,7 +28,13 @@ const DISPOSITIVOS = [
 // Grupos abertos ao abrir a janela; os demais ficam recolhidos
 const GRUPOS_ABERTOS = new Set(["Arquivo", "Documentos"]);
 
+// Listas digitadas para o mês (bloco 1): o grupo abre quando já vem preenchido do último arquivo do período
+const LISTAS_DO_MES = new Set(["exportacoes", "valores_agregados"]);
+
+const EXEMPLO_DUE = "Ex.: 26BR0001234567";
+
 let estado = null;
+let sequencia = 0;
 
 const mesBr = (ano, mes) => `${String(mes).padStart(2, "0")}/${ano}`;
 const idCampo = (chave) => `gs_${chave}`;
@@ -72,7 +80,63 @@ function htmlJanela() {
 
 /* ------------------------------------------------------------------ campos das opções */
 
+const dataBr = (v) => (v ? String(v).slice(0, 10).split("-").reverse().join("/") : "");
+const opcao = (valor, texto, escolhido) => `<option value="${escapar(valor)}" ${String(valor) === String(escolhido ?? "") ? "selected" : ""}>${escapar(texto)}</option>`;
+const catalogoDe = (chave) => (estado.dados.opcoes_geracao || []).find((o) => o.chave === chave) || {};
+
+/** Exportação averbada (1100) com as notas dela (1105). O registro de exportação (RE) só existe na DE. */
+function linhaExportacao(item) {
+    const n = ++sequencia;
+    const o = catalogoDe("exportacoes");
+    const documento = item.documento ?? "2";
+    const escolhidas = new Set((item.notas || []).map(Number));
+    const notas = estado.dados.notas_exportacao || [];
+    const campo = (chave, rotulo, colunas, html, obrigatorio = true) => `<div class="${colunas} mb-2"><label class="small mb-0${obrigatorio ? " obrigatorio" : ""}" for="gs_exp_${n}_${chave}">${rotulo}</label>${html(`id="gs_exp_${n}_${chave}" data-campo="${chave}"`)}</div>`;
+    const entrada = (chave, extra) => (attr) => `<input class="form-control form-control-sm" ${attr} ${extra} value="${escapar(item[chave] ?? "")}">`;
+    const selecao = (opcoes) => (attr) => `<select class="form-control form-control-sm" ${attr}>${opcoes}</select>`;
+    const re = documento === "0" ? "" : " d-none";
+    return `<div class="gs-linha gs-exportacao border rounded p-2 mb-2"><div class="form-row">
+        ${campo("documento", "Declaração", "col-12 col-lg-4", selecao((o.documentos || []).map((d) => opcao(d.valor, d.texto, documento)).join("")))}
+        ${campo("numero", "Número da declaração", "col-12 col-sm-6 col-lg-3", entrada("numero", `maxlength="20" spellcheck="false" placeholder="${documento === "2" ? EXEMPLO_DUE : ""}"`))}
+        ${campo("data", "Data da declaração", "col-6 col-sm-6 col-lg-2", entrada("data", 'type="date"'))}
+        ${campo("natureza", "Exportação", "col-6 col-lg-3", selecao(opcao("0", "Direta", item.natureza ?? "0") + opcao("1", "Indireta", item.natureza)))}
+        ${campo("numeroRe", "Registro de exportação (RE)", `col-6 col-lg-4 gs-re${re}`, entrada("numeroRe", 'maxlength="15" inputmode="numeric"'))}
+        ${campo("dataRe", "Data do RE", `col-6 col-lg-3 gs-re${re}`, entrada("dataRe", 'type="date"'))}
+        ${campo("dataAverbacao", "Data da averbação", "col-6 col-lg-3", entrada("dataAverbacao", 'type="date"'))}
+        ${campo("tipoConhecimento", "Tipo do conhecimento", "col-6 col-lg-3", selecao(opcao("", "Selecione", item.tipoConhecimento) + (o.conhecimentos || []).map((c) => opcao(c.valor, c.texto, item.tipoConhecimento)).join("")))}
+        ${campo("conhecimento", "Nº do conhecimento", "col-6 col-lg-3", entrada("conhecimento", 'maxlength="18"'), false)}
+        ${campo("dataConhecimento", "Data do conhecimento", "col-6 col-lg-3", entrada("dataConhecimento", 'type="date"'), false)}
+        ${campo("notas", "Notas de exportação", "col-12 col-lg-8", (attr) => `<select class="form-control form-control-sm gs-notas" multiple ${attr}>
+            ${notas.map((x) => `<option value="${x.codigo}" data-pais="${escapar(x.pais)}" ${escolhidas.has(x.codigo) ? "selected" : ""}>${escapar(`NF ${x.numero}/${x.serie} · ${dataBr(x.emissao)} · ${x.cliente} · ${moeda(x.valor)}`)}</option>`).join("")}</select>`)}
+        ${campo("pais", "País (SISCOMEX)", "col-6 col-lg-2", entrada("pais", 'maxlength="3" inputmode="numeric" placeholder="Ex.: 249" title="Código do país com 3 algarismos, na tabela do SISCOMEX"'))}
+        <div class="col-6 col-lg-2 mb-2 d-flex align-items-end justify-content-end"><button type="button" class="btn btn-sm btn-light border gs-remover-linha" title="Remover a exportação"><i class="fas fa-trash-alt mr-1"></i>Remover</button></div>
+    </div></div>`;
+}
+
+/** Valor agregado por município (1400): item da tabela do estado ou produto. */
+function linhaValorAgregado(item) {
+    const n = ++sequencia;
+    const doProduto = item.origem === "PRODUTO";
+    const busca = (tipo, campo, valor, texto, vazio) => `<div class="input-group input-group-sm">
+        <button type="button" class="form-control form-control-sm h-auto text-left text-truncate gs-busca${valor ? "" : " text-muted"}" id="gs_va_${n}_${tipo}" data-busca="${tipo}" data-vazio="${vazio}">${escapar(texto || valor || vazio)}</button>
+        <div class="input-group-append"><button type="button" class="btn btn-default gs-busca" data-busca="${tipo}" title="Buscar" aria-label="${vazio}"><i class="fa fa-search"></i></button></div></div>
+        <input type="hidden" data-campo="${campo}" value="${escapar(valor ?? "")}"><input type="hidden" data-campo="${campo}Texto" value="${escapar(texto ?? "")}">`;
+    // Santa Catarina só aceita o código da tabela do estado (Guia Prático, registro 1400)
+    const origens = opcao("TABELA", "Tabela do estado", item.origem) + (estado.dados.uf !== "SC" || doProduto ? opcao("PRODUTO", "Produto", item.origem) : "");
+    return `<div class="gs-linha gs-valor-agregado border rounded p-2 mb-2"><div class="form-row align-items-end">
+        <div class="col-12 col-lg-2 mb-2"><label class="small mb-0" for="gs_va_${n}_origem">Origem do item</label><select class="form-control form-control-sm" id="gs_va_${n}_origem" data-campo="origem">${origens}</select></div>
+        <div class="col-12 col-lg-4 mb-2"><label class="small mb-0 obrigatorio" for="gs_va_${n}_${doProduto ? "produto" : "codigo"}">Item</label>
+            <div class="gs-item-tabela${doProduto ? " d-none" : ""}"><input class="form-control form-control-sm" id="gs_va_${n}_codigo" data-campo="itemTabela" maxlength="60" spellcheck="false" placeholder="Código da tabela do estado" value="${doProduto ? "" : escapar(item.item ?? "")}"></div>
+            <div class="gs-item-produto${doProduto ? "" : " d-none"}">${busca("produto", "itemProduto", doProduto ? item.item : "", doProduto ? item.itemTexto : "", "Selecionar produto")}</div></div>
+        <div class="col-12 col-lg-3 mb-2"><label class="small mb-0 obrigatorio" for="gs_va_${n}_municipio">Município</label>${busca("municipio", "municipio", item.municipio, item.municipioTexto, "Selecionar cidade")}</div>
+        <div class="col-8 col-lg-2 mb-2"><label class="small mb-0 obrigatorio" for="gs_va_${n}_valor">Valor</label><input class="form-control form-control-sm text-right" id="gs_va_${n}_valor" data-campo="valor" type="number" min="0" step="0.01" value="${escapar(item.valor ?? "")}"></div>
+        <div class="col-4 col-lg-1 mb-2 text-right"><button type="button" class="btn btn-sm btn-light border gs-remover-linha" title="Remover"><i class="fas fa-trash-alt"></i></button></div>
+    </div></div>`;
+}
+
 function linhaLista(tipo, chave, item = {}) {
+    if (tipo === "exportacoes") return linhaExportacao(item);
+    if (tipo === "valores_agregados") return linhaValorAgregado(item);
     const v = (k) => escapar(item[k] ?? "");
     const remover = `<button type="button" class="btn btn-sm btn-light border gs-remover-linha" title="Remover"><i class="fas fa-trash-alt"></i></button>`;
     if (tipo === "ajustes_ipi") {
@@ -122,7 +186,6 @@ function campoOpcao(o, padroes, dados) {
             return `${abre}<label for="${id}">${escapar(o.rotulo)}</label><input type="text" id="${id}" class="form-control" maxlength="4" value="${escapar(valor ?? "")}">${ajuda}${fecha}`;
         case "inventario": {
             const inventarios = Array.isArray(dados.inventarios) ? dados.inventarios : [];
-            const dataBr = (v) => (v ? String(v).slice(0, 10).split("-").reverse().join("/") : "");
             return `${abre}<label for="${id}">${escapar(o.rotulo)}</label><select id="${id}" class="form-control">
                 <option value="">${escapar(o.vazio || "Não informar inventário (sem bloco H)")}</option>
                 ${inventarios.map((i) => `<option value="${escapar(i.codigo)}" ${String(valor) === String(i.codigo) ? "selected" : ""}>Inventário ${escapar(i.codigo)} · até ${dataBr(i.data_final)} · ${Number(i.itens).toLocaleString("pt-BR")} itens · ${moeda(i.valor)}</option>`).join("")}
@@ -134,6 +197,8 @@ function campoOpcao(o, padroes, dados) {
         case "ajustes":
         case "ajustes_ipi":
         case "documentos_papel":
+        case "exportacoes":
+        case "valores_agregados":
             return `${abre}<label>${escapar(o.rotulo)}</label>${ajuda}<div class="gs-lista mt-2" id="${id}">${(valor || []).map((x) => linhaLista(o.tipo, o.chave, x)).join("")}</div>
                 <button type="button" class="btn btn-sm btn-outline-secondary gs-incluir-linha" data-tipo="${escapar(o.tipo)}" data-chave="${escapar(o.chave)}"><i class="fas fa-plus mr-1"></i>Incluir</button>${fecha}`;
         case "contador": {
@@ -161,7 +226,7 @@ function desenharOpcoes(dados) {
         g.itens.push(o);
     });
     $("#gs_opcoes").html(grupos.map((g, i) => {
-        const aberto = GRUPOS_ABERTOS.has(g.nome);
+        const aberto = GRUPOS_ABERTOS.has(g.nome) || g.itens.some((o) => LISTAS_DO_MES.has(o.tipo) && (padroes[o.chave] || []).length);
         const id = `gs_grupo_${i}`;
         return `<div class="card mb-2">
             <div class="card-header"><a data-toggle="collapse" href="#${id}" role="button" aria-expanded="${aberto}" aria-controls="${id}" class="${aberto ? "" : "collapsed"}">
@@ -171,7 +236,28 @@ function desenharOpcoes(dados) {
     }).join(""));
     const $ufs = $("#gs_opcoes .gs-ufs");
     if ($.fn.select2 && $ufs.length) $ufs.select2({ theme: "bootstrap4", width: "100%", language: "pt-BR", placeholder: "Nenhuma UF", dropdownParent: $("#modal-gerar-sped") });
+    prepararNotas($("#gs_opcoes"));
     aplicarDependencias();
+}
+
+function prepararNotas($escopo) {
+    if (!$.fn.select2) return;
+    const vazio = (estado.dados.notas_exportacao || []).length ? "Escolha as notas" : "Nenhuma nota de exportação nos últimos 12 meses";
+    $escopo.find(".gs-notas").select2({ theme: "bootstrap4", width: "100%", language: "pt-BR", placeholder: vazio, dropdownParent: $("#modal-gerar-sped") });
+}
+
+/** Busca do município (do estado da empresa) ou do produto numa linha do valor agregado. */
+function buscarNaLinha($linha, tipo) {
+    const campo = tipo === "produto" ? "itemProduto" : "municipio";
+    const gravar = (valor, texto) => {
+        const $botao = $linha.find(`button.form-control[data-busca="${tipo}"]`);
+        $linha.find(`[data-campo="${campo}"]`).val(valor);
+        $linha.find(`[data-campo="${campo}Texto"]`).val(texto);
+        $botao.text(texto || $botao.attr("data-vazio")).toggleClass("text-muted", !texto);
+    };
+    const comum = { aoLimpar: () => gravar("", ""), temValor: () => !!$linha.find(`[data-campo="${campo}"]`).val() };
+    if (tipo === "produto") buscarProduto({ ...comum, titulo: "Produto do valor agregado", params: {}, aoSelecionar: (p) => gravar(String(p.codigo), textoProduto(p)) });
+    else buscarLocalidade({ ...comum, titulo: "Município do valor agregado", params: estado.dados.uf ? { uf: estado.dados.uf } : {}, aoSelecionar: (l) => gravar(String(l.ibge), textoLocalidade(l)) });
 }
 
 /** Opção com `depende` só aparece quando uma das opções de que depende está marcada (sn) ou escolhida (inventário). */
@@ -185,6 +271,21 @@ function aplicarDependencias() {
     });
 }
 
+/** Declaração digitada; a linha que ficou só com as escolhas iniciais é ignorada. */
+function lerExportacao(item, notas) {
+    const { documento, natureza, ...digitados } = item;
+    digitados.notas = (notas || []).map(Number);
+    if (documento !== "0") digitados.numeroRe = digitados.dataRe = "";
+    digitados.numero = digitados.numero.toUpperCase();
+    return Object.values(digitados).some((v) => v.length) ? { documento, natureza, ...digitados } : null;
+}
+
+function lerValorAgregado({ origem, itemTabela, itemProduto, itemProdutoTexto, municipio, municipioTexto, valor }) {
+    const doProduto = origem === "PRODUTO";
+    const item = doProduto ? itemProduto : itemTabela.toUpperCase();
+    return item || municipio || valor !== "" ? { origem, item, itemTexto: doProduto ? itemProdutoTexto : "", municipio, municipioTexto, valor } : null;
+}
+
 function lerLista($lista) {
     return $lista.find(".gs-linha").map(function () {
         const item = {};
@@ -194,6 +295,8 @@ function lerLista($lista) {
             if (campo === "codigo") v = v.replace(/\s+/g, "").toUpperCase();
             item[campo] = campo === "valor" ? (v === "" ? "" : Number(v)) : v;
         });
+        if ($(this).hasClass("gs-exportacao")) return lerExportacao(item, $(this).find(".gs-notas").val());
+        if ($(this).hasClass("gs-valor-agregado")) return lerValorAgregado(item);
         return Object.values(item).some((v) => v !== "" && v !== "0" && v !== "00") ? item : null;
     }).get().filter(Boolean);
 }
@@ -212,7 +315,7 @@ function lerOpcoes() {
             case "numero": if ($campo.val() !== "") opcoes[chave] = Number($campo.val()); break;
             case "inventario": if ($campo.val()) opcoes[chave] = Number($campo.val()); break;
             case "ufs": opcoes[chave] = $campo.val() || []; break;
-            case "ajustes": case "ajustes_ipi": case "documentos_papel": opcoes[chave] = lerLista($campo); break;
+            case "ajustes": case "ajustes_ipi": case "documentos_papel": case "exportacoes": case "valores_agregados": opcoes[chave] = lerLista($campo); break;
             case "contador":
                 if ($("#gs_outro_contador").is(":checked")) {
                     opcoes.contador = {};
@@ -401,8 +504,26 @@ export async function abrirGeracao({ empresas, filial, ano, mes, finalidade = "0
     $m.on("click", ".gs-incluir-linha", function () {
         const $lista = $(`#${idCampo($(this).attr("data-chave"))}`);
         $lista.append(linhaLista($(this).attr("data-tipo"), $(this).attr("data-chave")));
-        $lista.find(".gs-linha:last [data-campo]").first().trigger("focus");
+        const $nova = $lista.find(".gs-linha:last");
+        prepararNotas($nova);
+        $nova.find("[data-campo]").first().trigger("focus");
     });
+    $m.on("change", ".gs-exportacao [data-campo=documento]", function () {
+        const $linha = $(this).closest(".gs-linha");
+        $linha.find(".gs-re").toggleClass("d-none", this.value !== "0");
+        $linha.find("[data-campo=numero]").attr("placeholder", this.value === "2" ? EXEMPLO_DUE : "");
+    });
+    // O país vem do cadastro do cliente da primeira nota, quando ainda não foi digitado
+    $m.on("change", ".gs-notas", function () {
+        const $pais = $(this).closest(".gs-linha").find("[data-campo=pais]");
+        if (!$pais.val()) $pais.val($(this).find("option:selected").first().attr("data-pais") || "");
+    });
+    $m.on("change", ".gs-valor-agregado [data-campo=origem]", function () {
+        const $linha = $(this).closest(".gs-linha");
+        $linha.find(".gs-item-produto").toggleClass("d-none", this.value !== "PRODUTO");
+        $linha.find(".gs-item-tabela").toggleClass("d-none", this.value === "PRODUTO");
+    });
+    $m.on("click", ".gs-busca", function () { buscarNaLinha($(this).closest(".gs-linha"), $(this).attr("data-busca")); });
     $m.on("click", ".gs-remover-linha", function () { $(this).closest(".gs-linha").remove(); });
     $m.on("input", ".gs-codigo", function () { this.value = this.value.replace(/\s+/g, "").toUpperCase(); });
     $m.on("click", "#gs_validar", validar);

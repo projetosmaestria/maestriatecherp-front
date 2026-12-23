@@ -2,7 +2,10 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { escapar, qtd, base, itensMenu as montarItens, janela, consultar, falhou, tabela, listaPaginada } from "../../../helpers/acoes_registro.js";
 import { avisoPermissao, linkPermitido } from "../../../helpers/permissao.js";
 import { textoRoteiroOrigem } from "./detalhe.js";
+import { separarEstoque } from "./separar_estoque.js";
+import { imprimirComModelo } from "../../../helpers/documentos.js";
 import { distribuirLotes, informarLotesPendentes, resumoLotes } from "../../../helpers/buscas/lote_serie.js";
+import { encerrarParcial, estornarParcial } from "./encerramento_parcial.js";
 
 /*
  * Menu "Mais ações" da ordem de produção (linha da listagem, prévia e visualização), com as ações da consulta de
@@ -10,10 +13,12 @@ import { distribuirLotes, informarLotesPendentes, resumoLotes } from "../../../h
  * aviso (data-aviso-<ação> da .tela); a API confere de novo.
  *   Consultas em janela: operações, componentes/empenho, apontamentos e pedidos de origem.
  *   Editar (424.03, ordem aberta) e Duplicar (424.02), pelo formulário da ordem (ppcp/production_orders/edit|duplicate).
- *   Encerrar (424.06), Estornar encerramento (424.07), Excluir (424.11), Relatório da ordem (424.04), Etiquetas (400.08;
+ *   Encerrar (424.06), Estornar encerramento (424.07), Excluir (424.11), Relatório da ordem e Imprimir com modelo (424.04; o modelo é o de
+ *   Parâmetros > Modelos de documentos, reimpressão exige 424.10), Etiquetas (400.08;
  *   acima da quantidade da OP exige 703.01) e o atalho para o Painel de operações filtrado pela OP.
  *   Ajuste de empenho (1038.01): abre a tela ppcp/production_orders/:id/empenho (também pelo botão da janela Encerrar).
- *   Encerramento parcial (424.08), Estornar encerramento parcial (424.09) e Separar estoque (424.05) continuam no SAX desktop.
+ *   Encerramento parcial (424.08) e Estornar encerramento parcial (424.09): janelas em utils/encerramento_parcial.js.
+ *   Separar estoque (424.05): reserva os lotes dos componentes da ordem aberta (utils/separar_estoque.js).
  */
 
 const ordens = new Map();
@@ -54,7 +59,7 @@ export function itensMenu(op) {
             ["pedidos", "fa-file-invoice", "Pedidos de origem"],
         ]],
         ["Ver desta ordem", [["painel", "fa-th-large", "Ver em Operações/Apontamentos"]]],
-        ["Imprimir", [["relatorio", "fa-file-pdf", "Relatório da ordem (PDF)"], ["etiquetas", "fa-tags", "Etiquetas do produto"], ["etiquetas_operacao", "fa-barcode", "Etiquetas das operações"]]],
+        ["Imprimir", [["relatorio", "fa-file-pdf", "Relatório da ordem (PDF)"], ["imprimir_modelo", "fa-print", "Imprimir com modelo (PDF)"], ["etiquetas", "fa-tags", "Etiquetas do produto"], ["etiquetas_operacao", "fa-barcode", "Etiquetas das operações"]]],
         ["Produção", producao],
     ];
     if (!encerrada) grupos.push(["Excluir", [["excluir", "fa-trash-alt", "Excluir ordem"]]]);
@@ -88,9 +93,10 @@ async function componentes(op) {
         <td>${escapar(c.setor_nome || (c.setor ? `Setor ${c.setor}` : "—"))}</td>
         <td class="text-right grid-numero">${qtd(c.previsto)} ${escapar(c.unidade || "")}</td><td class="text-right grid-numero">${qtd(c.utilizado)}</td>
         <td class="text-right grid-numero">${c.perdido ? `<span class="text-danger">${qtd(c.perdido)}</span>` : "0"}</td>
+        <td class="text-right grid-numero">${c.lote_serie ? qtd(c.separado) : "—"}</td>
         <td>${c.produto_substituto ? `${qtd(c.substituido)} por ${escapar(c.substituto_descricao || `produto ${c.produto_substituto}`)}` : "—"}</td></tr>`);
-    $m.find(".modal-body").html(`<p class="ajuda mt-0">Previsto: quantidade da estrutura para a quantidade da ordem. Utilizado e perdido: o informado no ajuste de empenho, que sai do estoque no encerramento.</p>
-        ${tabela([["Componente"], ["Setor"], ["Previsto", 1], ["Utilizado", 1], ["Perdido", 1], ["Substituição"]], linhas, "Esta ordem não tem componentes.")}`);
+    $m.find(".modal-body").html(`<p class="ajuda mt-0">Previsto: quantidade da estrutura para a quantidade da ordem. Utilizado e perdido: o informado no ajuste de empenho, que sai do estoque no encerramento. Separado: lotes/séries reservados para a ordem em Separar estoque.</p>
+        ${tabela([["Componente"], ["Setor"], ["Previsto", 1], ["Utilizado", 1], ["Perdido", 1], ["Separado", 1], ["Substituição"]], linhas, "Esta ordem não tem componentes.")}`);
 }
 
 function apontamentos(op) {
@@ -175,7 +181,7 @@ async function etiquetas(op) {
 async function oferecerSaldo(op, restante, d) {
     const resp = await Swal.fire({
         icon: "question", title: "Criar uma ordem com o restante?",
-        html: `<p class="small text-left mb-0">Esta ordem foi encerrada com ${qtd(d.entrada.quantidade)} de ${qtd(d.quantidade)} ${escapar(d.produto.unidade || "")} produzidos. Deseja criar uma nova ordem de produção do mesmo produto com o restante que falta (<strong>${qtd(restante)}</strong>)?</p>`,
+        html: `<p class="small text-left mb-0">Esta ordem foi encerrada com ${qtd(Number(d.entrada.quantidade) + Number(d.entrada.parcial || 0))} de ${qtd(d.quantidade)} ${escapar(d.produto.unidade || "")} produzidos. Deseja criar uma nova ordem de produção do mesmo produto com o restante que falta (<strong>${qtd(restante)}</strong>)?</p>`,
         showCancelButton: true, confirmButtonText: "Criar ordem", cancelButtonText: "Não", confirmButtonColor: "#3d5170", allowOutsideClick: false,
     });
     if (!resp.isConfirmed) return;
@@ -214,9 +220,9 @@ async function encerrar(op) {
     // Lotes escolhidos na tela (null = a API decide: ajuste de empenho do desktop ou escolha automática FIFO)
     const lotesComp = d.componentes.map(() => null);
     let lotesAcabado = null;
-    const ORIGEM_LOTES = { empenho: "separados no ajuste de empenho", automatico: "escolha automática (FIFO, ordem de cadastro dos lotes)", pendente: "sem saldo suficiente nos lotes do setor: escolha os lotes" };
+    const ORIGEM_LOTES = { empenho: "escolhidos no ajuste de empenho", separado: "separados para a ordem", separado_automatico: "separados para a ordem, completados pelos mais antigos (FIFO)", automatico: "escolha automática (FIFO, ordem de cadastro dos lotes)", pendente: "sem saldo suficiente nos lotes do setor: escolha os lotes" };
     const entrada = d.entrada.origem === "parcial"
-        ? `${qtd(d.entrada.quantidade)} ${escapar(d.produto.unidade || "")} <small class="text-muted">(a quantidade da ordem menos ${qtd(d.entrada.parcial)} já encerrado parcialmente)</small>`
+        ? `${qtd(d.entrada.quantidade)} ${escapar(d.produto.unidade || "")} <small class="text-muted">(o produzido na última operação menos ${qtd(d.entrada.parcial)} já encerrado parcialmente)</small>`
         : d.entrada.origem === "produzido"
             ? `${qtd(d.entrada.quantidade)} ${escapar(d.produto.unidade || "")} <small class="text-muted">(o produzido na última operação)</small>`
             : `${qtd(d.entrada.quantidade)} ${escapar(d.produto.unidade || "")} <small class="text-muted">(a quantidade da ordem)</small>`;
@@ -227,9 +233,20 @@ async function encerrar(op) {
         ? `<div class="alert alert-${d.operacoes.permite_abertas ? "warning" : "danger"} py-1 px-2 small mb-2">${d.operacoes.abertas} de ${d.operacoes.total} operações não finalizadas. ${d.operacoes.permite_abertas ? "Elas serão finalizadas no encerramento." : 'O encerramento será recusado: finalize as operações ou ligue o parâmetro "Encerrar a ordem com operações em aberto".'}</div>`
         : "";
 
+    // Perdas do ajuste de empenho com produto destino (sucata, retalho...): entram no estoque ao encerrar
+    const perdas = d.perdas_destino || [];
+    const entradaPerdas = perdas.length
+        ? `<div class="mt-2" id="enc_perdas"><div class="small font-weight-bold mb-1">Entrada das perdas com produto destino</div>
+            ${perdas.map((x) => `<div class="pd-linha"><span>${escapar(x.produto)} - ${escapar(x.descricao)}<br><small class="text-muted">Perda de ${escapar(x.componente_descricao || x.componente)}${x.lote ? ` · lote ${escapar(x.lote)}` : ""}</small></span><span>${qtd(x.quantidade)} ${escapar(x.unidade || "")}</span></div>`).join("")}
+            <p class="small text-muted mb-0">Entram no setor do produto acabado, sem custo.</p></div>`
+        : "";
+    const problemasPerdas = (d.perdas_problemas || []).length
+        ? `<div class="alert alert-danger py-1 px-2 small mb-2">${d.perdas_problemas.map(escapar).join("<br>")}</div>`
+        : "";
+
     const $m = janela("Encerrar ordem de produção", `${titulo({ ...op, produto_descricao: d.produto.descricao })} · ${qtd(d.quantidade)} ${escapar(d.produto.unidade || "")}`, "modal-lg");
     $m.find(".modal-body").html(`
-        ${abertas}
+        ${abertas}${problemasPerdas}
         <div class="d-flex flex-wrap align-items-start justify-content-between mb-2" style="gap:.5rem">
             <p class="small mb-0 flex-fill" style="min-width:14rem">Confira o <strong>ajuste de empenho</strong>: o utilizado mais o perdido de cada componente sai do estoque do setor do componente. ${d.informa_utilizado_todos ? "Informe o utilizado de todos os componentes." : "Informe o utilizado de pelo menos um componente."}</p>
             <a class="btn btn-outline-secondary btn-sm" ${linkPermitido(`${base()}/ppcp/production_orders/${encodeURIComponent(op.codigo)}/empenho`, "ajuste_empenho")} title="Abre a tela do ajuste de empenho (incluir, trocar e excluir componente, lotes e motivos de perda) sem encerrar"><i class="fas fa-balance-scale mr-1"></i>Ajustar empenho</a>
@@ -239,6 +256,7 @@ async function encerrar(op) {
         <div class="pd-linha"><span>Setor do produto acabado</span><span>${setorAcabado}</span></div>
         ${d.produto.lote_serie ? `<div class="pd-linha"><span>Lotes/séries do produto acabado <span class="text-danger">*</span></span><span><span id="enc_lotes_acabado" class="text-muted small mr-2">não informados</span><button type="button" class="btn btn-outline-secondary btn-sm" id="enc_lotes_acabado_btn"><i class="fas fa-layer-group mr-1"></i>Informar lotes</button></span></div>` : ""}
         <div class="pd-linha"><span>Custo médio do produto</span><span>${{ ALTERAR_AUTOMATICAMENTE: "será recalculado", NAO_ALTERAR: "não será alterado", PERGUNTAR: "a tela pergunta ao encerrar" }[d.custo_medio] || ""}</span></div>
+        ${entradaPerdas}
         <p class="small text-muted mt-2 mb-0">As operações em aberto são finalizadas e a ordem passa para Encerrada. O estorno (Mais ações &gt; Estornar encerramento) desfaz o movimento de estoque.</p>`);
     $m.find(".modal-footer").prepend('<button type="button" class="btn btn-primary" id="btn_confirmar_encerrar"><i class="fas fa-flag-checkered mr-1"></i>Encerrar</button>');
     const quantidadeComp = (i) => {
@@ -267,7 +285,7 @@ async function encerrar(op) {
         const quantidade = quantidadeComp(i);
         if (!setor || !(quantidade > 0)) return Swal.fire({ icon: "info", title: "Lotes do componente", text: "Informe o utilizado e o setor do componente antes de escolher os lotes.", confirmButtonColor: "#3d5170" });
         const atuais = lotesComp[i] || (Number(c.setor) === setor ? (c.lotes_sugeridos || []) : []);
-        const r = await distribuirLotes({ produto: { codigo: c.produto, descricao: c.descricao }, quantidade, unidade: c.unidade || "", setor, entSai: "S", lotes: atuais });
+        const r = await distribuirLotes({ produto: { codigo: c.produto, descricao: c.descricao }, quantidade, unidade: c.unidade || "", setor, entSai: "S", lotes: atuais, ordem: { producao: op.codigo, item: c.item } });
         if (r) { lotesComp[i] = r; desenharLotes(); }
     });
     const pedirLotesAcabado = async () => {
@@ -323,15 +341,16 @@ async function encerrar(op) {
         toastr["success"](`${e.mensagem || `Ordem ${op.codigo} encerrada.`}${e.dados && e.dados.custo_medio_alterado ? " Custo médio do produto atualizado." : ""}`, "Encerrada");
         aoAlterar(op.codigo);
         // Produziu menos que a quantidade da ordem: oferece criar uma ordem nova com o restante, como o desktop
-        const restante = Math.round((Number(d.quantidade) - Number(d.entrada.quantidade)) * 100000) / 100000;
-        if (d.entrada.origem === "produzido" && restante > 0) await oferecerSaldo(op, restante, d);
+        const produzido = Number(d.entrada.quantidade) + Number(d.entrada.parcial || 0);
+        const restante = Math.round((Number(d.quantidade) - produzido) * 100000) / 100000;
+        if (d.entrada.origem !== "ordem" && restante > 0) await oferecerSaldo(op, restante, d);
     });
 }
 
 async function estornar(op) {
     const confirmacao = await Swal.fire({
         icon: "warning", title: "Estornar o encerramento?",
-        html: `<p class="mb-2">${titulo(op)}</p><p class="small text-left mb-0">A ordem volta para <strong>Aberta</strong>, o custo médio do produto volta ao valor de antes do encerramento e o movimento de estoque feito no encerramento é desfeito (os componentes voltam ao estoque de cada setor e a entrada do produto acabado sai). As operações que o encerramento finalizou voltam a ficar em aberto; os apontamentos e o ajuste de empenho continuam como estão.</p>`,
+        html: `<p class="mb-2">${titulo(op)}</p><p class="small text-left mb-0">A ordem volta para <strong>Aberta</strong>, o custo médio do produto volta ao valor de antes do encerramento e o movimento de estoque feito no encerramento é desfeito (os componentes voltam ao estoque de cada setor e as entradas do produto acabado e das perdas com produto destino saem). As operações que o encerramento finalizou voltam a ficar em aberto; os apontamentos e o ajuste de empenho continuam como estão.</p>`,
         showCancelButton: true, confirmButtonText: "Estornar", cancelButtonText: "Cancelar", confirmButtonColor: "#c82333",
     });
     if (!confirmacao.isConfirmed) return;
@@ -374,22 +393,6 @@ export async function excluirOrdens(codigos) {
     return true;
 }
 
-const DESKTOP = {
-    parcial: ["Encerramento parcial", "dá entrada no estoque do que a última operação já produziu (sem baixar os componentes) e marca esses apontamentos como encerrados parcialmente", "Encerramento Parcial"],
-    estornar_parcial: ["Estornar encerramento parcial", "desfaz o último encerramento parcial da ordem (estoque do produto acabado e lotes/séries)", "Estornar Encerramento Parcial"],
-    separar: ["Separar estoque", "reserva os lotes/séries dos componentes que controlam lote para esta ordem", "Separar Estoque"],
-};
-
-function soNoDesktop(acao, op) {
-    const [nome, oQueFaz, menu] = DESKTOP[acao];
-    Swal.fire({
-        icon: "info", title: nome,
-        html: `<p class="small text-left mb-2">${titulo(op)}</p><p class="small text-left mb-2">Esta ação ${oQueFaz}. Por envolver custo médio e lotes/séries, ela ainda é feita no SAX desktop.</p>
-            <p class="small text-left text-muted mb-0">No SAX desktop: PPCP &gt; Ordem de Produção &gt; clique com o botão direito na ordem &gt; ${menu}.</p>`,
-        confirmButtonColor: "#3d5170",
-    });
-}
-
 /** Liga o menu (uma vez por página). aoAlterar(codigo) recarrega a grid/prévia ou a visualização depois de uma ação. */
 export function ligarAcoesOrdem({ depoisDeAlterar = () => {}, depoisDeExcluir = () => {} } = {}) {
     aoAlterar = depoisDeAlterar;
@@ -404,6 +407,7 @@ export function ligarAcoesOrdem({ depoisDeAlterar = () => {}, depoisDeExcluir = 
             case "pedidos": pedidos(op); break;
             case "painel": painel(op); break;
             case "relatorio": relatorio(op); break;
+            case "imprimir_modelo": imprimirComModelo(op.codigo, { tipo: "ordem_producao" }); break;
             case "etiquetas": etiquetas(op); break;
             case "etiquetas_operacao": location.href = `${base()}/ppcp/operation_labels?op=${encodeURIComponent(op.codigo)}`; break;
             case "encerrar": encerrar(op); break;
@@ -412,7 +416,9 @@ export function ligarAcoesOrdem({ depoisDeAlterar = () => {}, depoisDeExcluir = 
             case "excluir": if (await excluirOrdens([op.codigo])) depoisDeExcluir([op.codigo]); break;
             case "editar": location.href = `${base()}/ppcp/production_orders/edit/${encodeURIComponent(op.codigo)}`; break;
             case "duplicar": location.href = `${base()}/ppcp/production_orders/duplicate/${encodeURIComponent(op.codigo)}`; break;
-            case "parcial": case "estornar_parcial": case "separar": soNoDesktop(acao, op); break;
+            case "parcial": encerrarParcial(op, { titulo: titulo(op), encerrarOrdem: () => encerrar(op), depois: () => aoAlterar(op.codigo) }); break;
+            case "estornar_parcial": estornarParcial(op, { titulo: titulo(op), depois: () => aoAlterar(op.codigo) }); break;
+            case "separar": separarEstoque(op, { titulo: titulo(op), depois: () => aoAlterar(op.codigo) }); break;
             default: break;
         }
     });

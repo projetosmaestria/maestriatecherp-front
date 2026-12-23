@@ -208,6 +208,15 @@ function desenharServico(o) {
 }
 const bloqueado_ = (m) => bloqueado(m);
 
+/** Data esperada; na urgência, em vermelho, com o prazo normal de compra e a justificativa do solicitante. */
+function linhasData(o) {
+    const data = o.data_expec_receb ? dataBr(o.data_expec_receb) : '<span class="grid-subtitulo">não informada</span>';
+    if (!o.urgente) return linha("Data esperada", data);
+    return linha("Data esperada", `<span class="text-danger font-weight-bold">${data}</span><div class="grid-subtitulo">prazo normal ${dataBr(o.data_prevista)}</div>`)
+        + linha("Justificativa da urgência", o.justificativa_urgencia ? `<span style="white-space:pre-line">${escapar(o.justificativa_urgencia)}</span>` : '<span class="grid-subtitulo">não informada</span>');
+}
+const seloUrgencia = (o) => (o.urgente ? ' <span class="badge badge-danger">Urgente</span>' : "");
+
 /* ---------- Produto sem cadastro ---------- */
 
 function desenharSemCadastro(o) {
@@ -215,7 +224,7 @@ function desenharSemCadastro(o) {
     const casas = o.decimais_quantidade ?? 3;
     const titulo = escapar(o.descricao || "Produto sem cadastro");
     const subtitulo = `Solicitação ${escapar(o.numero)} · ${qtd(o.quantidade, casas)} ${escapar(o.unidade || "")}<br>
-        <span class="badge badge-warning">Sem cadastro</span> <span class="badge badge-${cor}">${escapar(nomeSituacao)}</span>${o.data_vencida ? ' <span class="badge badge-danger">data esperada vencida</span>' : ""}`;
+        <span class="badge badge-warning">Sem cadastro</span> <span class="badge badge-${cor}">${escapar(nomeSituacao)}</span>${seloUrgencia(o)}${o.data_vencida ? ' <span class="badge badge-danger">data esperada vencida</span>' : ""}`;
     const link = /^https?:\/\//i.test(String(o.link_referencia || "")) ? o.link_referencia : "";
     // Sem cotação ligada a API pode mandar um objeto vazio: só vale com o número da cotação
     const k = o.cotacao_info && o.cotacao_info.codigo ? o.cotacao_info : null;
@@ -234,7 +243,7 @@ function desenharSemCadastro(o) {
             ${o.retrabalho_id ? linha("Retrabalho", `<a href="${base()}/ppcp/reworks/view/${escapar(o.retrabalho_id)}">${escapar(o.retrabalho_texto || o.retrabalho_id)}</a>`) : ""}
             ${linha("Empresa", escapar(o.empresa || `Empresa ${o.filial}`))}
             ${linha("Solicitada em", dataBr(o.data))}
-            ${linha("Data esperada", o.data_expec_receb ? dataBr(o.data_expec_receb) : '<span class="grid-subtitulo">não informada</span>')}
+            ${linhasData(o)}
         </section>
         ${textoValido(o.especificacao) ? `<section class="pd-secao"><h3>Especificação</h3><div class="small" style="white-space:pre-line">${escapar(o.especificacao)}</div></section>` : ""}
         ${textoValido(o.observacao) ? `<section class="pd-secao"><h3>Observação</h3><div class="small" style="white-space:pre-line">${escapar(o.observacao)}</div></section>` : ""}
@@ -259,7 +268,7 @@ export function desenharResumo(o) {
     const casas = o.decimais_quantidade ?? 3;
     const titulo = escapar(o.descricao || `Produto ${o.produto}`);
     const subtitulo = `Solicitação ${escapar(o.codigo)} · ${qtd(o.quantidade, casas)} ${escapar(o.unidade)}<br>
-        <span class="badge badge-${cor}">${escapar(nomeSituacao)}</span>${o.geracao === "A" ? ' <span class="badge badge-info">Automática</span>' : ""}${o.data_vencida ? ' <span class="badge badge-danger">data esperada vencida</span>' : ""}`;
+        <span class="badge badge-${cor}">${escapar(nomeSituacao)}</span>${seloUrgencia(o)}${o.geracao === "A" ? ' <span class="badge badge-info">Automática</span>' : ""}${o.data_vencida ? ' <span class="badge badge-danger">data esperada vencida</span>' : ""}`;
     const corpo = `
         <section class="pd-secao">
             ${linha("Produto", `<span class="grid-numero">${escapar(o.produto)}</span>${o.referencia ? ` · ref. ${escapar(o.referencia)}` : ""}${o.produto_info && o.produto_info.grupo ? `<div class="grid-subtitulo">${escapar(o.produto_info.grupo)}${o.produto_info.marca ? ` · ${escapar(o.produto_info.marca)}` : ""}</div>` : ""}`)}
@@ -267,7 +276,7 @@ export function desenharResumo(o) {
             ${o.retrabalho_id ? linha("Retrabalho", `<a href="${base()}/ppcp/reworks/view/${escapar(o.retrabalho_id)}">${escapar(o.retrabalho_texto || o.retrabalho_id)}</a>`) : ""}
             ${linha("Empresa", escapar(o.empresa || `Empresa ${o.filial}`))}
             ${linha("Solicitada em", dataBr(o.data))}
-            ${linha("Data esperada", o.data_expec_receb ? dataBr(o.data_expec_receb) : '<span class="grid-subtitulo">não informada</span>')}
+            ${linhasData(o)}
         </section>
         ${textoValido(o.observacao) ? `<section class="pd-secao"><h3>Observação</h3><div class="small" style="white-space:pre-line">${escapar(o.observacao)}</div></section>` : ""}
         ${o.situacao === "R" && o.motivo_rejeicao ? `<section class="pd-secao"><h3>Motivo da rejeição</h3><div class="small text-danger" style="white-space:pre-line">${escapar(o.motivo_rejeicao)}</div></section>` : ""}
