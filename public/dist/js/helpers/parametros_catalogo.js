@@ -165,7 +165,8 @@ export function criarEditorParametros({ container, nivel, busca = null, vazio = 
             if (ok) visiveis++;
         });
         $c.find(".bloco-parametros").each(function () {
-            $(this).toggle(!termo || $(this).find(".parametro:visible").length > 0);
+            // Pelo estilo de cada parâmetro, e não por ":visible": num bloco escondido pela busca anterior nada é visível
+            $(this).toggle(!termo || $(this).find(".parametro").toArray().some((x) => x.style.display !== "none"));
         });
         if (vazio) $(vazio).toggleClass("d-none", !termo || visiveis > 0);
     }
