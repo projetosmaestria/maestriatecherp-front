@@ -34,7 +34,7 @@ async function carregarCatalogo() {
     if (atual) $s.val(atual);
 }
 
-/** Transações de saída de venda, prestação e outra das empresas liberadas (GET /dre_variavel/transacoes). */
+/** Transações de saída de venda, prestação, devolução de compra e outra das empresas liberadas (GET /dre_variavel/transacoes). */
 async function carregarTransacoes() {
     const r = await api_requisicao("GET", "/dre_variavel/transacoes").catch(() => null);
     const lista = r && r.ok && Array.isArray(r.dados) ? r.dados : [];
