@@ -5,6 +5,7 @@ import { camposFiscaisGravacao, faltaTransacaoParaFinalizar } from "./campos_fis
 import { tratarConflitoVenda, versaoDoFormulario } from "../../helpers/conflito_venda.js";
 import { extrasDoItem, conferirAntesDeGravar } from "./preco_venda.js";
 import { gravarComConfirmacoes } from "../../general/sales/utils/travas_orcamento.js";
+import { corpoEntrega } from "../../general/sales/utils/endereco_entrega.js";
 import { camposProjeto } from "./projeto.js";
 
 /*
@@ -84,6 +85,8 @@ async function Salvar(situacao = "EA"){
         previsao_entrega: $('#previsao_entrega').val(),
         // Validade só quando o usuário mudou (017.66); sem ela, a API usa a padrão da empresa ou mantém a gravada
         ...($('#data_validade').attr('data-alterada') ? { data_validade: $('#data_validade').val() } : {}),
+        // Endereço de entrega só quando o usuário mudou (017.32; 019.29 no pedido aprovado)
+        ...corpoEntrega(),
         contato: $('#contato').val(),
         setor_id: $('#setor_id').val(),
         centro_custo_id: $('#centro_custo_id').val() || 0,

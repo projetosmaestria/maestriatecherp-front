@@ -45,6 +45,7 @@ import {
 // Preço de venda do item: tabela do item, liberação do supervisor e aviso de itens abaixo do mínimo
 import { extrasDoItem, conferirAntesDeGravar } from "./sales_modules/preco_venda.js";
 import { gravarComConfirmacoes, conferirClienteEscolhido } from "../general/sales/utils/travas_orcamento.js";
+import { corpoEntrega } from "../general/sales/utils/endereco_entrega.js";
 
 // Impostos pela API (POST /fiscal/impostos) nesta tela
 ativarCalculo();
@@ -1041,6 +1042,8 @@ async function Salvar(situacao = "EA", { faturar = false } = {}) {
       previsao_entrega: $("#previsao_entrega").val(),
       // Validade só quando o usuário mudou (017.66); sem ela, a API usa a padrão da empresa ou mantém a gravada
       ...($("#data_validade").attr("data-alterada") ? { data_validade: $("#data_validade").val() } : {}),
+      // Endereço de entrega só quando o usuário mudou (017.32)
+      ...corpoEntrega(),
       contato: $("#contato").val(),
       setor_id: $("#setor_id").val(),
       centro_custo_id: $("#centro_custo_id").val(),

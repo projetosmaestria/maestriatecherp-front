@@ -323,15 +323,18 @@ $(async function () {
     $(".btn-exportar").on("click", function (e) {
         e.preventDefault();
         const formato = $(this).data("formato");
+        const planilha = $(this).data("planilha") || "";
         const [coluna, direcao] = visao === "grade" ? tabela.order()[0] || [0, "asc"] : [0, "asc"];
         const filtros = lerFiltros();
         // Planilha e CSV saem com as colunas e a ordem da grade do usuário; o PDF mantém o layout do relatório
         const extras = { colunas: colunasGrid.atuais.join(",") };
         if (filtros.avancado) extras.avancado_texto = filtroAvancado.descricao();
+        // Com rateios ou de cheques: colunas próprias, uma linha por parte ou por cheque
+        if (planilha) extras.planilha = planilha;
         const params = new URLSearchParams({ ...filtros, ...extras, ordem: ordenacao[coluna] || "vencimento", direcao });
         const url = `${window.base_url || ""}/financial/payments/exportar/${formato}?${params}`;
 
-        abrirExportacao({ url, formato, tabela, titulo: $(".tela-cabecalho h1").first().text().trim() });
+        abrirExportacao({ url, formato, tabela, titulo: $(".tela-cabecalho h1").first().text().trim() + ({ rateios: " com rateios", cheques: " com cheques" }[planilha] || "") });
     });
 
     $("#filtro_texto").trigger("focus");

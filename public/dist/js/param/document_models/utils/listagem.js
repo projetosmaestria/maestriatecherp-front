@@ -18,6 +18,7 @@ export const TIPOS = {
     contrato_venda: { cor: "badge-secondary", icone: "fas fa-file-contract" },
     ordem_servico: { cor: "badge-warning", icone: "fas fa-tools" },
     devolucao_venda: { cor: "badge-danger", icone: "fas fa-undo" },
+    ordem_producao: { cor: "badge-info", icone: "fas fa-industry" },
     termo_livro_fiscal: { cor: "badge-dark", icone: "fas fa-book" },
     recibo_recebimento: { cor: "badge-success", icone: "fas fa-receipt" },
 };

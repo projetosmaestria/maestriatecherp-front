@@ -29,7 +29,7 @@ const extensoesProduto = () => (window.SAX_EXTENSOES && window.SAX_EXTENSOES.pro
 const TEXTOS = ["descricao", "descr_reduz", "num_fabricante", "num_original", "outro_cod", "msg_produto", "observacoes", "observacoes2", "observacoes3", "aplicacao", "descricao_ecommerce", "informacao_html", "url_video"];
 // Casas decimais: as de quantidade seguem o parâmetro da empresa (DECIMAL_PROD_QTDE), ajustadas em aplicarRegras()
 const NUMEROS = { estoque_min: 3, estoque_max: 3, lote_economico: 3, peso: 4, cm_cubico: 3, volumes: 2, garantia: 0, valor_unidade_produzida: 4, prazo_dias_lote_mont: 0 };
-const SELECTS = ["tipo", "subgrupo", "categoria", "origem", "nivel", "cest", "local_produto"];
+const SELECTS = ["tipo", "subgrupo", "categoria", "origem", "nivel", "cest", "local_produto", "tipo_item_sped"];
 const CHAVES = { ativo: "S", mov_saldo: "N", contr_lote_serie: "N", produto_sem_gtin: "N", usar_desc: "N", uso_consumo_pessoal: "N" };
 
 // Parâmetros do cadastro (vêm da API com o produto): nível, M.P.T., casas decimais, rótulos, peso
@@ -216,6 +216,7 @@ function preencher(p) {
     $("#tipo").val(String(p.tipo ?? ""));
     $("#nivel").val(String(p.nivel || ""));
     $("#origem").val(String(p.origem || "0"));
+    $("#tipo_item_sped").val(p.tipo_item_sped || "");
     definir("grupo", p.grupo, `${p.grupo} - ${p.grupo_nome || ""}`);
     definir("marca", p.marca, `${p.marca} - ${p.marca_nome || ""}`);
     definir("class_fiscal", p.class_fiscal, `${p.ncm || p.class_fiscal} - ${ultimoTrecho(p.class_fiscal_descricao)}`);

@@ -5,8 +5,8 @@ import { pedirAutorizacaoDesconto } from "./autorizacao_desconto.js";
  * Travas comerciais do orçamento e da OS (API controllers/vendas/pedido_venda_travas.js), as mesmas no formulário do
  * computador e do celular, no "Finalizar" da grid e da visualização e no "Gerar orçamento" do CRM:
  *   gravarComConfirmacoes(enviar, opcoes)   grava; se a API pedir a autorização do desconto ou uma confirmação (cliente
- *                                           bloqueado, orçamento vencido, itens sem estoque), pergunta e grava de novo
- *   conferirClienteEscolhido(cliente, filial)  carteira do vendedor e avisos do cliente; false = não pode usar
+ *                                           bloqueado, orçamento vencido, itens sem estoque, custo zerado, margem), pergunta e grava de novo
+ *   conferirClienteEscolhido(cliente, filial)  carteira do vendedor, orçamento vencido e avisos do cliente; false = não pode usar
  */
 
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -59,11 +59,11 @@ export async function gravarComConfirmacoes(enviar, { filial = 0, orcamento = 0 
 }
 
 export async function conferirClienteEscolhido(cliente, filial) {
-    const r = await api_requisicao("GET", `/pedidos_venda/situacao_cliente?cliente=${encodeURIComponent(cliente)}&filial=${encodeURIComponent(filial || "")}`, null, { silencioso: true });
+    const r = await api_requisicao("GET", `/pedidos_venda/situacao_cliente?cliente=${encodeURIComponent(cliente)}&filial=${encodeURIComponent(filial || "")}&tipo=${encodeURIComponent($("#tipo_venda").val() || "1")}&orcamento=${encodeURIComponent($("#codigo").val() || "")}`, null, { silencioso: true });
     // Falha na consulta não impede a escolha: a API confere de novo ao gravar
     if (!r.ok || !r.dados) return true;
     if (!r.dados.permitido) {
-        await Swal.fire({ icon: "error", title: "Cliente de outro vendedor", text: r.dados.message, confirmButtonText: "Entendi", confirmButtonColor: "#758da6" });
+        await Swal.fire({ icon: "error", title: r.dados.titulo || "Cliente de outro vendedor", text: r.dados.message, confirmButtonText: "Entendi", confirmButtonColor: "#758da6" });
         return false;
     }
     if ((r.dados.avisos || []).length) {

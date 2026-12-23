@@ -17,7 +17,7 @@
 <?php
 $avisosAcoes = [
     'encerrar' => '424.06', 'parcial' => '424.08', 'estornar_parcial' => '424.09', 'estornar' => '424.07', 'separar' => '424.05',
-    'relatorio' => '424.04', 'etiquetas' => '400.08', 'etiquetas_operacao' => '400.08', 'operacoes' => '400.01', 'apontamentos' => '400.01', 'painel' => '400.01', 'excluir' => '424.11',
+    'relatorio' => '424.04', 'imprimir_modelo' => '424.04', 'etiquetas' => '400.08', 'etiquetas_operacao' => '400.08', 'operacoes' => '400.01', 'apontamentos' => '400.01', 'painel' => '400.01', 'excluir' => '424.11',
     'etiquetas_acima' => '703.01', 'saldo' => '424.02', 'editar' => '424.03', 'duplicar' => '424.02', 'ajuste_empenho' => '1038.01',
 ];
 $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => bloqueio_permissao($codigo, 'data-aviso-' . $acao), array_keys($avisosAcoes), $avisosAcoes)));
@@ -80,6 +80,24 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
             </div>
 
             <div class="secoes-recolhiveis mt-1">
+                <div class="card">
+                    <div class="card-header">
+                        <a data-toggle="collapse" href="#secao_caracteristicas" role="button" aria-expanded="false" aria-controls="secao_caracteristicas">
+                            <span>Características <small><span id="resumo_caracteristicas"></span></small></span>
+                            <i class="fas fa-angle-down"></i>
+                        </a>
+                    </div>
+                    <div id="secao_caracteristicas" class="collapse"><div class="card-body" id="op_caracteristicas"><div class="text-muted">Carregando…</div></div></div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <a data-toggle="collapse" href="#secao_imagens" role="button" aria-expanded="false" aria-controls="secao_imagens">
+                            <span>Imagens <small><span id="resumo_imagens"></span></small> <small class="d-none d-md-inline">· para incluir ou remover, use Editar</small></span>
+                            <i class="fas fa-angle-down"></i>
+                        </a>
+                    </div>
+                    <div id="secao_imagens" class="collapse"><div class="card-body"><div class="fotos-produto" id="lista_imagens"><p class="text-muted mb-0">Carregando...</p></div></div></div>
+                </div>
                 <?= $this->include('includes/historico_alteracoes') ?>
             </div>
         </div>

@@ -11,6 +11,7 @@ import { cancelarDesconto, estornarCancelamento } from "../../bill_discounts/aco
 import { integracaoAtiva as projurisAtiva } from "../../../helpers/projuris_campo.js";
 import { itensBoletoBanco, executarAcaoBanco } from "../../cobranca_bancaria/boleto_banco.js";
 import { itensCobranca, ehCobranca, executarAcaoCobranca } from "./cobranca.js";
+import { abrirGerarLink, linkDePagamentoAtivo } from "../../payment_links/gerar.js";
 
 /*
  * Menu "Mais ações" do título a receber (linha da grid, card e prévia), com as ações do menu da consulta de
@@ -59,6 +60,9 @@ const GRUPOS = [
 // alguma empresa liberada ao usuário ter o ProJuris ligado (GET /projuris/ativa, consultada uma vez ao abrir a tela).
 let projurisLigado = false;
 projurisAtiva().then((ativa) => { projurisLigado = ativa; });
+// "Link de pagamento" só com o XKEY Pagamentos ou o PIX Sicredi ligado em alguma empresa liberada (GET /link_pagamento/ativa)
+let linkLigado = false;
+linkDePagamentoAtivo().then((s) => { linkLigado = s.titulos.length > 0; });
 const gruposVisiveis = () => (projurisLigado ? GRUPOS : GRUPOS.map(([nome, itens]) => [nome, itens.filter(([acao]) => acao !== "projuris")]));
 
 let cobrancaRegistrada = false;
@@ -103,6 +107,7 @@ export function itensMenu(t) {
         t.situacao === "agrupado" ? "" : item(acaoBaixa, iconeBaixa, textoBaixa, avisoPermissao(acaoBaixa), t.codigo),
         item("recibo", "fa-print", pago ? "Recibo (PDF)" : "Recibo antes da baixa (PDF)", avisoRecibo, t.codigo),
         pago ? "" : item("whatsapp", "fab fa-whatsapp", "Cobrar pelo WhatsApp", "", t.codigo),
+        pago || t.situacao === "agrupado" || !linkLigado ? "" : item("link-pagamento", "fa-link", "Link de pagamento", avisoPermissao("link-pagamento"), t.codigo),
         t.linha_digitavel ? item("linha", "fa-barcode", "Copiar linha digitável", "", t.codigo) : "",
     ].join("");
     const completo = titulos.get(String(t.codigo)) || t;
@@ -317,6 +322,7 @@ export function ligarAcoesReceber({ aoAlterar } = {}) {
             case "estornar-baixa": estornarBaixa({ tipo: "R", codigo: t.codigo, documento: t.documento, aoConcluir: aoAlterar }); break;
             case "recibo": window.open(`${base()}/financial/receipts/recibo/${encodeURIComponent(t.codigo)}`, "_blank"); break;
             case "whatsapp": whatsapp(t); break;
+            case "link-pagamento": abrirGerarLink({ origem: "RECEBER", codigo: t.codigo, subtitulo: titulo(t), aoAlterar }); break;
             case "linha": copiar(String(t.linha_digitavel || ""), "Linha digitável"); break;
             case "baixa":
                 if (!recebido(t)) return toastr["info"]("Este título ainda não foi recebido.");

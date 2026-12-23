@@ -6,6 +6,7 @@ import { abrirExportacao } from "../../helpers/exportacao.js";
 import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
 import { carregarResumo, desenharResumo } from "./utils/detalhe.js";
 import { ligarAcoesOrdem, excluirOrdens } from "./utils/acoes.js";
+import { abrirPlanilhaDiaria } from "./utils/planilha_diaria.js";
 
 /*
  * PPCP > Ordens de produção: listagem com filtros rápidos (busca, situação, empresa, período de início), filtro
@@ -174,6 +175,21 @@ $(async function () {
         if (filtros.avancado) extras.avancado_texto = filtroAvancado.descricao();
         const params = new URLSearchParams({ ...filtros, ...extras, ordem: ordenacao[coluna] || "codigo", direcao });
         abrirExportacao({ url: `${window.base_url || ""}/ppcp/production_orders/exportar/${formato}?${params}`, formato, tabela, titulo: "Ordens de produção" });
+    });
+
+    // Planilha diária de controle: a janela tem o próprio período; busca, empresa e filtro avançado da tela também valem
+    $("#btnPlanilhaDiaria").on("click", (e) => {
+        e.preventDefault();
+        const filtros = lerFiltros();
+        const extras = {};
+        const resumo = [];
+        if (filtros.filial) resumo.push((extras.filial_nome = $("#filtro_filial option:selected").text()));
+        if (filtros.texto) resumo.push(`busca "${filtros.texto}"`);
+        if (filtros.avancado) {
+            extras.avancado_texto = filtroAvancado.descricao();
+            resumo.push("filtro avançado");
+        }
+        abrirPlanilhaDiaria({ filtros, extras, resumo });
     });
 
     $("#filtro_texto").trigger("focus");

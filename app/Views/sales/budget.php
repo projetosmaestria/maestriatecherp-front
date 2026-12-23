@@ -408,6 +408,7 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                                         <input type="hidden" id="serie_selecionada" value="<?= $novo ? '' : esc($venda->serie_id ?? '') ?>">
                                     </div>
                                 </div>
+                                <?php if (!$ehContrato): ?><div class="col-12"><?= view('sales/includes/endereco_entrega', ['registro' => $registro ?? null, 'tipoVenda' => $tipoVenda ?? '1', 'edicao' => $edicao ?? 'completo', 'ver' => $ver]) ?></div><?php endif ?>
                                 <div class="col-12 col-xl-8 parametro_campo" id="campo_complemento">
                                     <div class="form-group">
                                         <label for="complemento">Dados complementares</label>
@@ -575,11 +576,12 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                                             <td>
                                                 <input type="hidden" class="produtos_id" value="<?= esc($codigoProduto) ?>">
                                                 <input type="hidden" class="produtos_seq" value="<?= esc($produto->sequencia) ?>">
+                                                <input type="hidden" class="produtos_item_unid" value="<?= (int) ($produto->item_unid ?? 0) ?: '' ?>" data-gravada="1">
                                                 <span class="produto_span"><?= esc($codigoProduto) ?></span>
                                             </td>
                                             <td><?= esc($produto->produto->descricao ?? '') ?></td>
                                             <td><span class="produtos_qtd"><?= $qtde($produto->quantidade) ?></span></td>
-                                            <td><?= esc($produto->unidade) ?></td>
+                                            <td><span class="produtos_unidade"><?= esc($produto->unidade) ?></span></td>
                                             <td><span class="produtos_preco"><?= $valor($produto->unitario) ?></span></td>
                                             <td><span class="produtos_p_desc"><?= number_format($percentualDesconto, 2, ',', '.') ?></span></td>
                                             <td><span class="produtos_desc"><?= $valor($descontoUnitario) ?></span></td>
@@ -1700,7 +1702,7 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
 </div>
 
 <!-- Produto -->
-<div class="modal fade" id="modal-produto" tabindex="0" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true" data-aviso-unitario="<?= esc(aviso_permissao('017.61'), 'attr') ?>" data-aviso-tabela="<?= esc(aviso_permissao('017.36'), 'attr') ?>">
+<div class="modal fade" id="modal-produto" tabindex="0" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true" data-aviso-unitario="<?= esc(aviso_permissao('017.61'), 'attr') ?>" data-aviso-tabela="<?= esc(aviso_permissao('017.36'), 'attr') ?>" data-aviso-unidade="<?= esc(aviso_permissao('017.65'), 'attr') ?>">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -1764,6 +1766,13 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                         <div class="form-group">
                             <label for="m_quantidade">Quantidade</label>
                             <input type="text" class="form-control modalProdutoInput" id="m_quantidade" name="m_quantidade" placeholder="Quantidade" min="1">
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <label for="m_unidade">Unidade</label>
+                            <select class="form-control" id="m_unidade" disabled></select>
+                            <small class="ajuda d-block" id="m_unidade_ajuda"></small>
                         </div>
                     </div>
                 </div>
