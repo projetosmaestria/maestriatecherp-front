@@ -129,7 +129,7 @@
                         <div class="form-group filtro-largo">
                             <label for="transacoes">Transações de venda (CMV, faturamento e frete)</label>
                             <select class="form-control" id="transacoes" multiple></select>
-                            <div class="ajuda">Notas destas transações entram no CMV, no faturamento e no frete. Só aparecem as transações de saída marcadas com "Gerar BI" (cadastro de transações), as mesmas dos painéis de vendas.</div>
+                            <div class="ajuda">Notas destas transações entram no CMV, no faturamento (produtos e serviços) e no frete. Só aparecem as transações de saída marcadas com "Gerar BI" (cadastro de transações), as mesmas dos painéis de vendas.</div>
                         </div>
                         <div class="form-group">
                             <label for="custo">Custo do CMV</label>
