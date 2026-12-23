@@ -5,7 +5,6 @@
     /* Tabela do DRE: exclusiva desta tela (meses em colunas, subtotais em destaque, valores digitados) */
     .tabela-dre th, .tabela-dre td { white-space: nowrap; vertical-align: middle; }
     .tabela-dre .col-linha { min-width: 220px; white-space: normal; }
-    .tabela-dre tr.destaque td { font-weight: 600; background: var(--tn-claro, #e3f5f4); border-top: 1px solid var(--tn-borda-forte, #cfd8e2); }
     .tabela-dre .valor { text-align: right; font-variant-numeric: tabular-nums; }
     .tabela-dre .valor-negativo { color: var(--tn-erro, #b42318); }
     .tabela-dre .pct { display: block; font-size: 0.6875rem; font-weight: 400; color: var(--tn-texto-2, #5b6b7c); }
@@ -19,12 +18,26 @@
        valores apareciam por trás do nome ao rolar para o lado */
     body.tela-nova table.tabela-dre tbody tr > td.col-linha { white-space: normal; background: var(--tn-cartao, #fff); }
     body.tela-nova table.tabela-dre tbody tr:hover > td.col-linha { background: #f6f9fb; }
-    body.tela-nova table.tabela-dre tbody tr.destaque > td, body.tela-nova table.tabela-dre tbody tr.destaque > td.col-linha { background: var(--tn-claro, #e3f5f4); }
+    /* Níveis: bloco (pai) em faixa com barra lateral e negrito; subtotal do modelo com faixa mais forte; conta com subcontas
+       em seminegrito; contas e variáveis (filhos) menores e recuadas, em fundo branco */
+    body.tela-nova table.tabela-dre { --dre-faixa: #eef3f7; --dre-faixa-hover: #e4ecf2; }
+    body.tela-nova table.tabela-dre tbody tr.destaque { --dre-faixa: #d6e1ea; --dre-faixa-hover: #cbd9e4; }
+    body.tela-nova table.tabela-dre tbody tr.linha-bloco > td, body.tela-nova table.tabela-dre tbody tr.linha-bloco > td.col-linha { background: var(--dre-faixa); border-top: 1px solid var(--tn-borda-forte, #cfd8e2); font-weight: 600; }
+    body.tela-nova table.tabela-dre tbody tr.linha-bloco:hover > td, body.tela-nova table.tabela-dre tbody tr.linha-bloco:hover > td.col-linha { background: var(--dre-faixa-hover); }
+    body.tela-nova table.tabela-dre tbody tr.linha-bloco > td.col-linha { box-shadow: inset 4px 0 0 var(--tn-principal, #1e1d3f); }
+    body.tela-nova table.tabela-dre tbody tr.linha-bloco .nome-linha { font-size: 0.9375rem; font-weight: 700; color: var(--tn-escuro, #1e1d3f); }
+    body.tela-nova table.tabela-dre tbody tr.linha-bloco .grid-subtitulo { font-weight: 400; }
+    .tabela-dre .linha-bloco .btn-arvore { color: var(--tn-principal, #1e1d3f); font-size: 0.8125rem; }
+    /* Nome em mais de uma linha continua alinhado ao texto, e não embaixo da seta (--dre-seta: largura da seta) */
+    body.tela-nova table.tabela-dre tbody td.col-linha { text-indent: calc(-1 * var(--dre-seta, 26px)); }
+    body.tela-nova table.tabela-dre tbody tr.linha-bloco > td.col-linha { padding-left: calc(1rem + var(--dre-seta, 26px)); }
+    .tabela-dre .col-linha .grid-subtitulo, .tabela-dre .btn-arvore, .tabela-dre .btn-arvore-vazio, .tabela-dre .col-linha .badge { text-indent: 0; }
+    body.tela-nova table.tabela-dre tbody td.valor-negativo { color: var(--tn-erro, #b42318); }
     /* Celular: a coluna fixa ocupa 40% da tela, com o nome em mais de uma linha, para os valores aparecerem */
     @media (max-width: 767.98px) {
-        .tabela-dre { --dre-recuo: .35rem; }
+        body.tela-nova table.tabela-dre { --dre-recuo: .5rem; --dre-seta: 22px; }
         .tabela-dre .col-linha { width: 40vw; min-width: 40vw; max-width: 40vw; overflow-wrap: break-word; }
-        .tabela-dre .btn-arvore-vazio { width: 14px; }
+        body.tela-nova table.tabela-dre tbody tr.linha-bloco > td.col-linha { padding-left: calc(.625rem + var(--dre-seta)); }
     }
     /* Janela de títulos no celular e no tablet: um cartão por título (dois por linha no tablet), com o cliente e o valor no
        DRE em destaque, sem rolar para o lado */
@@ -54,12 +67,13 @@
         body.tela-nova .dre-titulos table thead th, body.tela-nova .dre-titulos table tbody td { padding-left: 10px !important; padding-right: 10px !important; }
     }
     /* Árvore das contas do plano financeiro dentro dos blocos */
-    .tabela-dre .btn-arvore, .tabela-dre .btn-arvore-vazio { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; margin-right: 4px; vertical-align: middle; }
+    .tabela-dre .btn-arvore, .tabela-dre .btn-arvore-vazio { display: inline-flex; align-items: center; justify-content: center; width: calc(var(--dre-seta, 26px) - 4px); height: 22px; margin-right: 4px; vertical-align: middle; }
     .tabela-dre .btn-arvore { border: 0; background: transparent; color: var(--tn-texto-2, #5b6b7c); border-radius: 4px; padding: 0; cursor: pointer; font-size: 0.6875rem; }
     .tabela-dre .btn-arvore:hover { background: var(--tn-fundo, #f4f6f8); color: var(--tn-primaria, #1e1d3f); }
-    .tabela-dre tr.linha-conta td { font-size: 0.8125rem; color: var(--tn-texto-2, #5b6b7c); padding-top: .3rem; padding-bottom: .3rem; }
-    .tabela-dre tr.linha-parte td { font-weight: 600; }
-    .tabela-dre tr.linha-conta td.valor-negativo { color: var(--tn-erro, #b42318); }
+    body.tela-nova table.tabela-dre tbody tr.linha-conta > td { font-size: 0.8125rem; padding-top: .4rem; padding-bottom: .4rem; }
+    body.tela-nova table.tabela-dre tbody tr.linha-conta > td:not(.valor-negativo) { color: var(--tn-texto-2, #5b6b7c); }
+    body.tela-nova table.tabela-dre tbody tr.linha-pai > td { font-weight: 600; }
+    body.tela-nova table.tabela-dre tbody tr.linha-pai > td:not(.valor-negativo) { color: var(--tn-texto, #1f2a37); }
     .tabela-dre tr.linha-conta .conta-titulos, .tabela-dre tr.linha-conta .celula-conta { cursor: pointer; }
     .tabela-dre tr.linha-conta .conta-titulos:hover .nome-conta { text-decoration: underline; }
     .tabela-dre tr.linha-conta .celula-conta:hover { background: var(--tn-fundo, #f4f6f8); }
