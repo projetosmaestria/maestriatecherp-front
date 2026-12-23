@@ -59,7 +59,7 @@ const campos = (opcoes) => [
     { nome: "agrupar", padrao: "nenhum", descrever: (t, v) => (v === "nenhum" ? "" : `por ${t.toLowerCase()}`) },
     { nome: "ordenar", padrao: "codigo" },
     { nome: "periodico", descrever: (t) => t },
-    { nome: "empresa", descrever: (t) => t },
+    { nome: "empresa", padrao: opcoes.filial_inicial ? String(opcoes.filial_inicial) : "", descrever: (t) => t },
     { nome: "exibir", mais: true, ativo: analitico },
     { nome: "situacoes", mais: true, descrever: (t) => t },
     { nome: "status", mais: true, descrever: (t) => t },

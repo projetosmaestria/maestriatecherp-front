@@ -37,12 +37,39 @@ export function itensMenu(o) {
     ], { atributo: "acao-necessidade", codigo: o.chave });
 }
 
+/** Selos do pedido e do produto, iguais na grid e na prévia. */
+export function selosPedido(o) {
+    const selos = [];
+    if (o.destacar === "S") selos.push('<span class="badge badge-danger" title="Pedido destacado">destacado</span>');
+    if (o.pronta_entrega === "S") selos.push('<span class="badge badge-success" title="Pedido de pronta entrega">pronta entrega</span>');
+    return selos;
+}
+export function selosProduto(o) {
+    if (o.tem_composicao === "N") return ['<span class="badge badge-warning" title="Sem composição na engenharia nem no pedido: ao finalizar o lote, nenhum componente sai do estoque">sem composição</span>'];
+    if (o.composicao_personalizada === "S") return ['<span class="badge badge-light border" title="O item do pedido tem composição própria, diferente da engenharia do produto">composição do pedido</span>'];
+    return [];
+}
+
 /** Itens para o lote: os marcados com "Montar" > 0. */
 export function itensDe(chaves) {
     return chaves.map(registro).filter(Boolean).map((o) => ({
         chave: o.chave, pedido: o.pedido, sequencia: o.sequencia, produto: o.produto, descricao: o.descricao, unidade: o.unidade,
-        setor: o.setor, setor_nome: o.setor_nome, cliente: o.cliente_nome, quantidade: quantidadeMontar(o),
+        setor: o.setor, setor_nome: o.setor_nome, cliente: o.cliente_nome, tem_composicao: o.tem_composicao, quantidade: quantidadeMontar(o),
     }));
+}
+
+/** Produto sem composição entra no lote, mas nenhum componente sai do estoque: avisa e deixa seguir. */
+async function confirmarSemComposicao(itens) {
+    const nomes = [...new Map(itens.filter((i) => i.tem_composicao === "N").map((i) => [i.produto, `${i.produto} - ${i.descricao}`])).values()];
+    if (!nomes.length) return true;
+    const r = await Swal.fire({
+        icon: "warning",
+        title: nomes.length === 1 ? "Produto sem composição" : `${nomes.length} produtos sem composição`,
+        html: `<ul class="text-left mb-2">${nomes.slice(0, 8).map((n) => `<li>${escapar(n)}</li>`).join("")}${nomes.length > 8 ? `<li>e mais ${nomes.length - 8}</li>` : ""}</ul>
+            <p class="small text-muted mb-0">Ao finalizar o lote, o produto montado entra no estoque e nenhum componente sai. Você pode informar a composição no formulário do lote ou no cadastro do produto.</p>`,
+        showCancelButton: true, confirmButtonText: "Continuar", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+    });
+    return r.isConfirmed;
 }
 
 /** Confere os itens antes de levar ao lote: setor escolhido, todos do mesmo setor e quantidade > 0. */
@@ -68,7 +95,7 @@ async function conferir(itens, setor) {
         return null;
     }
     if (zerados) toastr["info"](`${zerados} ${zerados === 1 ? "item com Montar zerado ficou de fora" : "itens com Montar zerado ficaram de fora"}.`);
-    return validos;
+    return (await confirmarSemComposicao(validos)) ? validos : null;
 }
 
 function levar(destino, setor, itens, lote = 0) {
@@ -129,7 +156,7 @@ export async function abrirTrazerNecessidades({ setor, setorNome = "", aoTrazer 
     const linhas = lista.map((o, i) => `<tr data-i="${i}">
         <td><input type="checkbox" class="nm-trazer" aria-label="Trazer o item ${escapar(o.sequencia)} do pedido ${escapar(o.pedido)}" ${o.necessidade > 0 ? "checked" : ""}></td>
         <td><b class="grid-numero">${escapar(o.pedido)}</b><span class="grid-subtitulo"> · item ${escapar(o.sequencia)}</span><div class="grid-subtitulo">${escapar(o.cliente_nome)}${o.previsao ? ` · prev. ${dataBr(o.previsao)}` : ""}</div></td>
-        <td>${escapar(o.descricao)}${o.complemento ? `<div class="small">${escapar(o.complemento)}</div>` : ""}<div class="grid-subtitulo">${escapar(o.produto)}</div></td>
+        <td>${escapar(o.descricao)}${o.complemento ? `<div class="small">${escapar(o.complemento)}</div>` : ""}<div class="grid-subtitulo">${escapar(o.produto)}</div>${selosProduto(o).join(" ")}</td>
         <td class="text-right">${qtd(o.nao_faturado, 4)}</td>
         <td class="text-right">${qtd(o.em_lote, 4)}</td>
         <td class="text-right font-weight-bold">${qtd(o.necessidade, 4)}</td>

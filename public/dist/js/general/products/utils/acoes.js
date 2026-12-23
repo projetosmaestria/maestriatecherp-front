@@ -11,6 +11,7 @@ import { abrirVinculoAnyMarket, marcarItemMenuAnyMarket } from "../../../helpers
 import { abrirEstruturaProduto, abrirOndeUsado } from "./estrutura.js";
 import { abrirTrocaComponente } from "./troca_componente.js";
 import { executarAcaoEstoque, apagarItensEstoque } from "./acoes_estoque.js";
+import { executarAcaoComposicao } from "./composicao_inventario.js";
 
 /*
  * Menu "Mais ações" do produto (linha da listagem e prévia), com as ações do menu de contexto da consulta de
@@ -37,6 +38,7 @@ import { executarAcaoEstoque, apagarItensEstoque } from "./acoes_estoque.js";
  * Endereços do produto (1039.01): endereços do estoque com o principal destacado (ver enderecos() abaixo).
  * Atalhos a partir do estoque (comprado, vendido, montando), NCM, estatísticas, copiar descrição, distribuição por
  * unidade (009.26) e preços por cliente (009.22): utils/acoes_estoque.js.
+ * Compondo outros produtos (em lotes e em pedidos), estoque inventariado (009.14) e volumes: utils/composicao_inventario.js.
  * Anexar documentos: abre o cadastro na seção Anexos (form/anexos.js). Destacar (009.44): ver destacar() abaixo.
  * Outras telas que mostram este menu (ex.: Compras > Movimentação de estoque) podem trocar o rótulo e o que um item
  * faz, sem copiar o menu: ligarAcoesProduto({ rotulos: { movimentacao: "..." }, acoes: { movimentacao: (p) => ... } }).
@@ -62,6 +64,8 @@ const GRUPOS = [
         ["enderecos", "fa-map-marked-alt", "Endereços do produto"],
         ["unidades", "fa-balance-scale-left", "Distribuição por unidade"],
         ["precos_cliente", "fa-tags", "Preços por cliente"],
+        ["inventariado", "fa-clipboard-list", "Estoque inventariado"],
+        ["volumes", "fa-boxes", "Volumes"],
     ]],
     ["Ver deste produto", [
         ["movimentacao", "fa-exchange-alt", "Movimentação de estoque"],
@@ -69,6 +73,8 @@ const GRUPOS = [
         ["vendido_pedidos", "fa-shopping-cart", "Vendido (pedidos de venda)"],
         ["vendido_contratos", "fa-file-signature", "Vendido (contratos)"],
         ["montando", "fa-tools", "Montando (lotes de montagem)"],
+        ["compondo_lotes", "fa-puzzle-piece", "Compondo outros produtos (lotes de montagem)"],
+        ["compondo_pedidos", "fa-puzzle-piece", "Compondo outros produtos (pedidos de venda)"],
         ["estatisticas", "fa-chart-bar", "Estatísticas do produto"],
     ]],
     ["Ações", [
@@ -375,7 +381,7 @@ export function ligarAcoesProduto({ rotulos = {}, acoes = {} } = {}) {
             case "anymarket": abrirVinculoAnyMarket("produto", p.codigo, p.descricao); break;
             case "anexos": location.href = `${base()}/general/products/view/${encodeURIComponent(p.codigo)}#anexos`; break;
             case "destacar": destacar(p); break;
-            default: executarAcaoEstoque(acao, p); break;
+            default: if (!executarAcaoEstoque(acao, p)) executarAcaoComposicao(acao, p); break;
         }
     });
 }
