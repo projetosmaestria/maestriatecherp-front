@@ -245,7 +245,7 @@ $campoBusca = function (string $nome, string $rotulo, $codigo = '', $texto = '',
                             </div>
                             <div class="aviso-bloqueado itens-vazio">
                                 <i class="fas fa-lock fa-2x mb-2 d-block"></i>
-                                Selecione uma transação que movimente produtos para liberar os itens e as parcelas.
+                                Selecione uma transação para liberar os itens e as parcelas.
                             </div>
                             <div class="table-responsive">
                                 <table class="table table-sm table-hover tabela-itens" id="tabela-produtos">
@@ -267,6 +267,8 @@ $campoBusca = function (string $nome, string $rotulo, $codigo = '', $texto = '',
                             </div>
                         </div>
                     </div>
+
+                    <?= view('financial/billings/includes/servicos_nota') ?>
 
                     <!-- Pagamento -->
                     <div class="card itens-card parametro_campo disabled-section" id="campo_bloco_parcelas">
@@ -392,7 +394,7 @@ $campoBusca = function (string $nome, string $rotulo, $codigo = '', $texto = '',
                                 </div>
                                 <div class="mb-3">
                                     <div class="font-weight-bold mb-1">Impostos</div>
-                                    <div id="resumo_impostos"><div class="ajuda">Escolha a empresa, a transação, o fornecedor e os produtos para calcular.</div></div>
+                                    <div id="resumo_impostos"><div class="ajuda">Escolha a empresa, a transação, o fornecedor e os itens para calcular.</div></div>
                                 </div>
                                 <div class="form-group total-geral mb-0">
                                     <label for="total_geral">Total da nota</label>

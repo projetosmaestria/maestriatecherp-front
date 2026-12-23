@@ -402,6 +402,8 @@
                     </div>
                 </div>
 
+                <?= view('financial/billings/includes/servicos_nota') ?>
+
                 <!-- Tabela Parcelas -->
                 <div class="card card-default parametro_campo disabled-section" id="campo_bloco_parcelas">
                     <div class="card-header">
