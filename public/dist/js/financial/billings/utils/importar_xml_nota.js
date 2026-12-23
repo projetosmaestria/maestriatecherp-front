@@ -5,11 +5,13 @@ import { buscarGrupoProduto, textoGrupo } from "../../../helpers/buscas/grupo.js
 import { buscarClassificacaoFiscal } from "../../../helpers/buscas/classificacao_fiscal.js";
 import { configBuscaPedidoFornecedor } from "../../../helpers/buscas/orcamento_compra.js";
 import { abrirDiferencas } from "./diferencas_xml_nota.js";
+import { ehNfse, abrirNfse, iniciarNfse, remover as removerNfse, conferirContextoNfse, nfseParaSalvar } from "./importar_nfse_nota.js";
 
 /*
  * Importar o XML da NF-e do fornecedor na nota de entrada (computador e celular; api/docs/nota_entrada/03_importar_xml.md).
  * O arquivo vai para a API (POST /faturamentos/entrada/xml), que devolve a conferência: fornecedor, destinatário, produto
  * e unidade de cada item, pedidos e avisos. A janela mostra o que falta resolver e chama a API de novo a cada escolha.
+ * O XML de uma nota de serviço (NFS-e) segue para importar_nfse_nota.js.
  * Com tudo resolvido, preenche a nota; ao salvar, a API lê o XML outra vez e grava produtos novos e nota juntos.
  */
 
@@ -55,6 +57,7 @@ async function escolherArquivo(arquivo) {
 
 /** Confere o XML com a empresa e a transação da tela e abre a janela. */
 async function conferirXml(xml) {
+    if (ehNfse(xml)) { await abrirNfse(xml); return; }
     conferindo = { xml, filial: $("#filial_id").val(), transacao: $("#transacao").val(), itens: {}, pedidos: null, confirmado: false, r: null };
     const c = conferindo;
     if (await conferir()) abrirJanela();
@@ -286,8 +289,19 @@ function mudar(campo, numero, el) {
 
 /** Fornecedor do XML: abre o cadastro da tela preenchido e volta para a conferência ao fechar. */
 function cadastrarFornecedor() {
+    abrirCadastroFornecedor(conferindo.r.fornecedor_xml, "#modal-importar-xml", {
+        antes: () => { conferindo.cadastrando = true; },
+        depois: async () => {
+            if (!conferindo) return;
+            await conferir();
+            conferindo.cadastrando = false;
+            desenhar();
+            $("#modal-importar-xml").modal("show");
+        },
+    });
+}
+function abrirCadastroFornecedor(f, janela, { antes, depois }) {
     if (negado("fornecedor-novo")) return;
-    const f = conferindo.r.fornecedor_xml;
     const $f = $("#modal-novo_fornecedor");
     const por = (nome, valor) => $f.find(`[name="${nome}"]`).val(valor || "").trigger("change");
     $f.find(f.tipo === "F" ? "#tipo_f" : "#tipo_j").trigger("click");
@@ -295,15 +309,9 @@ function cadastrarFornecedor() {
         doc: f.documento, razao_social: f.razao_social, nome_fantasia: f.nome_fantasia, inscricao: f.inscricao, telefone: f.telefone, email: f.email, cep: f.cep,
         logradouro: f.logradouro, numero: f.numero, complemento: f.complemento, bairro: f.bairro, cidade: f.cidade, estado: f.estado, codibge: f.codigo_ibge,
     }).forEach(([campo, valor]) => por(campo, valor));
-    conferindo.cadastrando = true;
-    $("#modal-importar-xml").one("hidden.bs.modal", () => $f.modal("show")).modal("hide");
-    $f.one("hidden.bs.modal", async () => {
-        if (!conferindo) return;
-        await conferir();
-        conferindo.cadastrando = false;
-        desenhar();
-        $("#modal-importar-xml").modal("show");
-    });
+    antes();
+    $(janela).one("hidden.bs.modal", () => $f.modal("show")).modal("hide");
+    $f.one("hidden.bs.modal", depois);
 }
 
 /* ------------------------------------------------------------------ preencher a nota */
@@ -317,6 +325,7 @@ async function preencher() {
         });
         if (!s.isConfirmed) return;
     }
+    removerNfse();
     if (nota) remover();
     const linhas = r.itens.flatMap((i) => i.linhas.map((l) => {
         const escolha = escolhas[i.item] || {};
@@ -417,6 +426,7 @@ async function perguntarRemover(texto) {
 
 /** Empresa, transação ou fornecedor trocados: o XML foi conferido para os de antes. */
 export function conferirContextoXml() {
+    conferirContextoNfse();
     if (!nota) return;
     const mudou = String($("#filial_id").val() || "") !== nota.filial || String($("#fornecedor_id").val() || "") !== nota.fornecedor
         || ($("#transacao").val() && String($("#transacao").val()) !== nota.transacao);
@@ -482,7 +492,7 @@ export const itemParaSalvar = (p) => (nota && p.xml ? {
 export const notaParaSalvar = () => (nota ? {
     importacao_xml: { xml: nota.xml, confirmar_destinatario: nota.confirmado || undefined },
     valor_frete: nota.cabecalho.valor_frete, valor_seguro: nota.cabecalho.valor_seguro,
-} : {});
+} : nfseParaSalvar());
 
 /* ------------------------------------------------------------------ parcelas do XML */
 
@@ -548,8 +558,9 @@ function soltarRecebido() {
  */
 export function iniciarImportarXml(o) {
     opcoes = o;
-    const $arquivo = $('<input type="file" accept=".xml,text/xml,application/xml" class="d-none" id="arquivo_xml_nota" aria-label="Arquivo XML da NF-e">').appendTo("body");
-    $("#btn-importar-xml").off("click").on("click", () => {
+    iniciarNfse({ ...o, cadastrarFornecedor: abrirCadastroFornecedor, removerNfe: remover });
+    const $arquivo = $('<input type="file" accept=".xml,text/xml,application/xml" class="d-none" id="arquivo_xml_nota" aria-label="Arquivo XML da NF-e ou da NFS-e">').appendTo("body");
+    $("#btn-importar-xml, #btn-importar-nfse").off("click").on("click", () => {
         if (!$("#filial_id").val() || !$("#transacao").val()) { toastr.error("Escolha a empresa e a transação antes de importar o XML"); return; }
         if (recebido) { conferirXml(recebido.xml); return; }
         $arquivo.val("").trigger("click");
