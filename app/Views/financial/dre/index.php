@@ -25,8 +25,6 @@
         .tabela-dre { --dre-recuo: .35rem; }
         .tabela-dre .col-linha { width: 40vw; min-width: 40vw; max-width: 40vw; overflow-wrap: break-word; }
         .tabela-dre .btn-arvore-vazio { width: 14px; }
-        /* Só o nome da variável: com o identificador ao lado, a palavra quebrava no meio */
-        .tabela-dre tr.linha-variavel .col-linha .grid-numero { display: none; }
     }
     /* Janela de títulos no celular e no tablet: um cartão por título (dois por linha no tablet), com o cliente e o valor no
        DRE em destaque, sem rolar para o lado */
@@ -60,6 +58,7 @@
     .tabela-dre .btn-arvore { border: 0; background: transparent; color: var(--tn-texto-2, #5b6b7c); border-radius: 4px; padding: 0; cursor: pointer; font-size: 0.6875rem; }
     .tabela-dre .btn-arvore:hover { background: var(--tn-fundo, #f4f6f8); color: var(--tn-primaria, #375265); }
     .tabela-dre tr.linha-conta td { font-size: 0.8125rem; color: var(--tn-texto-2, #5b6b7c); padding-top: .3rem; padding-bottom: .3rem; }
+    .tabela-dre tr.linha-parte td { font-weight: 600; }
     .tabela-dre tr.linha-conta td.valor-negativo { color: var(--tn-erro, #b42318); }
     .tabela-dre tr.linha-conta .conta-titulos, .tabela-dre tr.linha-conta .celula-conta { cursor: pointer; }
     .tabela-dre tr.linha-conta .conta-titulos:hover .nome-conta { text-decoration: underline; }

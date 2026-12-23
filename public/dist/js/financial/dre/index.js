@@ -14,14 +14,18 @@ import { configBuscaProjeto, configBuscaCentroCusto, selecaoMultipla, marcarSele
 
 const CHAVE_FILTROS = "dre_gerencial_filtros";
 const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
-const TIPOS = { contas: "Contas", variavel: "Variável", formula: "Fórmula" };
+const TIPOS = { contas: "Contas", variavel: "Variável", formula: "Fórmula", misto: "Misto" };
 
 let opcoes = null;
 let dre = null; // última apuração (com os valores digitados ainda não gravados)
 let digitados = new Map(); // "variavel|periodo" -> valor
 let gerando = false;
 let salvandoValores = false;
-let abertos = null; // nós da árvore abertos: "b<ordem>" (bloco) e "c<ordem>-<conta>" (conta com subcontas)
+let abertos = null; // nós da árvore abertos: "b<ordem>" (bloco), "p<ordem>-<parte>" (parte do bloco misto) e "c<ordem>-<conta>" (conta com subcontas)
+
+// O bloco misto junta contas, variáveis e fórmula
+const temContas = (l) => l.tipo === "contas" || (l.tipo === "misto" && (l.contas || []).length > 0);
+const temVariaveis = (l) => l.tipo === "variavel" || (l.tipo === "misto" && (l.variaveis || []).length > 0);
 
 const rotuloMes = (p) => `${MESES[Number(p.slice(5, 7)) - 1]}/${p.slice(0, 4)}`;
 const hojeMes = () => new Date().toISOString().slice(0, 7);
@@ -198,17 +202,17 @@ function celulaValor(l, p) {
     const v = l.valores[p];
     const classe = v < 0 ? " valor-negativo" : "";
     const porc = l.percentuais[p] === null || l.percentuais[p] === undefined ? "" : `<span class="pct">${pct(l.percentuais[p])}</span>`;
-    const titulos = l.tipo === "contas" ? ` celula-titulos" data-ordem="${l.ordem}" data-periodo="${p}" title="Ver os títulos de ${rotuloMes(p)}` : "";
+    const titulos = temContas(l) ? ` celula-titulos" data-ordem="${l.ordem}" data-periodo="${p}" title="Ver os títulos de ${rotuloMes(p)}` : "";
     return `<td class="valor${classe}${titulos}"><span class="valor-dre" data-ordem="${l.ordem}" data-periodo="${p}">${formatar(v)}</span>${porc}</td>`;
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Árvore das contas do plano financeiro dentro de cada bloco de contas
+// Árvore das contas do plano financeiro dentro de cada bloco com contas
 
 const pctSobre = (valor, base) => (base ? Math.round((valor / base) * 10000) / 100 : null);
 const linhaBase = () => dre.linhas.find((l) => l.ordem === dre.base);
 
-/** Linhas <tr> das contas de um bloco (com as subcontas), na ordem da árvore. */
+/** Linhas <tr> das contas de um bloco (com as subcontas), na ordem da árvore. No bloco misto, ficam dentro da parte "Contas". */
 function linhasDaArvore(l) {
     const base = linhaBase();
     const varios = dre.periodos.length > 1;
@@ -237,7 +241,8 @@ function linhasDaArvore(l) {
         </tr>`);
         (no.filhos || []).forEach((f) => visitar(f, nivel + 1, [...cadeia, chave]));
     };
-    (l.arvore || []).forEach((no) => visitar(no, 1, [`b${l.ordem}`]));
+    const misto = l.tipo === "misto";
+    (l.arvore || []).forEach((no) => visitar(no, misto ? 2 : 1, misto ? [`b${l.ordem}`, `p${l.ordem}-contas`] : [`b${l.ordem}`]));
     return html.join("");
 }
 
@@ -262,8 +267,8 @@ function prepararVariaveis() {
 
 const acumuladoDaVariavel = (item) => dre.periodos.reduce((s, p) => s + (Number(item.valores[p]) || 0), 0);
 
-/** Total das variáveis do bloco no mês, cada uma somando ou subtraindo (igual à apuração da API). */
-const brutoDoBloco = (l, p) => Math.round(l.variaveis.reduce((s, v) => s + (v.operador === "-" ? -1 : 1) * (Number(v.valores[p]) || 0), 0) * 100) / 100;
+/** Total das variáveis do bloco no mês (no misto, mais as contas), cada uma somando ou subtraindo (igual à apuração da API). */
+const brutoDoBloco = (l, p) => Math.round(l.variaveis.reduce((s, v) => s + (v.operador === "-" ? -1 : 1) * (Number(v.valores[p]) || 0), l.composicao ? Number(l.composicao.contas_brutas[p]) || 0 : 0) * 100) / 100;
 
 /** Itens da árvore de um bloco de variáveis: cada variável com o valor dela (antes da operação e do sinal do bloco). */
 const linhasDasVariaveis = (l) => l.variaveis.map((v) => linhaDaVariavel(l, v)).join("");
@@ -272,15 +277,83 @@ function linhaDaVariavel(l, v) {
     const varios = dre.periodos.length > 1;
     const selo = v.ativo === "N" ? ' <span class="badge badge-secondary">inativa</span>' : "";
     const origem = v.editavel ? "digitada no DRE" : "calculada pelo sistema";
-    const operacao = v.operador === "-" ? " · subtrai" : (l.variaveis.length > 1 ? " · soma" : "");
+    const operacao = v.operador === "-" ? " · subtrai" : (l.variaveis.length > 1 || l.tipo === "misto" ? " · soma" : "");
     const acumulado = acumuladoDaVariavel(v);
-    return `<tr class="linha-conta linha-variavel" data-no="v${l.ordem}-${v.codigo}" data-bloco="${l.ordem}" data-variavel="${v.codigo}" data-cadeia="b${l.ordem}">
-        <td class="col-linha" style="padding-left:1.85rem"><span class="btn-arvore-vazio"><i class="fas fa-square-root-alt"></i></span>${v.identificador ? `<span class="grid-numero mr-1">${escapar(v.identificador)}</span>` : ""}<span class="nome-conta">${escapar(v.nome || l.nome)}</span>${selo}
-            <div class="grid-subtitulo">Variável · ${origem}${operacao}${l.sinal === "-" && l.variaveis.length === 1 ? " · entra negativa no bloco" : ""}</div></td>
+    return `<tr class="linha-conta linha-variavel" data-no="v${l.ordem}-${v.codigo}" data-bloco="${l.ordem}" data-variavel="${v.codigo}" data-cadeia="b${l.ordem}${l.tipo === "misto" ? ` p${l.ordem}-variaveis` : ""}">
+        <td class="col-linha" style="padding-left:${l.tipo === "misto" ? "calc(.75rem + 2 * var(--dre-recuo, 1.1rem))" : "1.85rem"}"><span class="btn-arvore-vazio"><i class="fas fa-square-root-alt"></i></span><span class="nome-conta">${escapar(v.nome || l.nome)}</span>${selo}
+            <div class="grid-subtitulo">Variável · ${origem}${operacao}${l.tipo !== "misto" && l.sinal === "-" && l.variaveis.length === 1 ? " · entra negativa no bloco" : ""}</div></td>
         ${dre.periodos.map((p) => celulaVariavel(l, v, p)).join("")}
         ${varios ? `<td class="valor valor-var-acum${acumulado < 0 ? " valor-negativo" : ""}">${formatar(acumulado)}</td>` : ""}
         <td class="valor">—</td>
     </tr>`;
+}
+
+const PARTES = { contas: "Contas do plano financeiro", variaveis: "Variáveis", formula: "Fórmula" };
+const somaPeriodos = (valores) => Math.round(dre.periodos.reduce((s, p) => s + (Number(valores[p]) || 0), 0) * 100) / 100;
+
+/** Células de valor (meses, acumulado e %) de uma parte do bloco misto ou de um bloco da fórmula. */
+function celulasDaParte(valores, l, titulos) {
+    const base = linhaBase();
+    const acumulado = somaPeriodos(valores);
+    const porc = pctSobre(acumulado, base ? base.acumulado : 0);
+    return dre.periodos.map((p) => `<td class="valor${valores[p] < 0 ? " valor-negativo" : ""}${titulos ? ` celula-titulos" data-ordem="${l.ordem}" data-periodo="${p}" title="Ver os títulos de ${rotuloMes(p)}` : ""}">${formatar(valores[p])}</td>`).join("")
+        + (dre.periodos.length > 1 ? `<td class="valor${acumulado < 0 ? " valor-negativo" : ""}">${formatar(acumulado)}</td>` : "")
+        + `<td class="valor">${porc === null ? "—" : pct(porc)}</td>`;
+}
+
+/** Bloco misto: uma linha por parte (contas, variáveis e fórmula), com o que compõe cada uma. A soma das partes é o valor do bloco. */
+function linhasDoMisto(l) {
+    const parte = (chave, valores, conteudo) => {
+        const no = `p${l.ordem}-${chave}`;
+        const titulos = chave === "contas";
+        const seta = conteudo
+            ? `<button type="button" class="btn-arvore" data-no="${no}" aria-label="Mostrar ou ocultar ${PARTES[chave]} de ${escapar(l.nome)}"><i class="fas fa-chevron-right"></i></button>`
+            : '<span class="btn-arvore-vazio"></span>';
+        return `<tr class="linha-conta linha-parte" data-bloco="${l.ordem}" data-parte="${chave}" data-cadeia="b${l.ordem}">
+            <td class="col-linha${titulos ? " linha-titulos" : ""}" style="padding-left:calc(.75rem + var(--dre-recuo, 1.1rem))" ${titulos ? `data-ordem="${l.ordem}" title="Ver os títulos das contas" tabindex="0" role="button"` : ""}>${seta}<span class="nome-linha">${PARTES[chave]}</span></td>
+            ${celulasDaParte(valores, l, titulos)}
+        </tr>${conteudo}`;
+    };
+    const c = l.composicao;
+    const referencias = c.referencias.map((r) => `<tr class="linha-conta linha-referencia" data-bloco="${l.ordem}" data-referencia="${r.ordem}" data-cadeia="b${l.ordem} p${l.ordem}-formula">
+            <td class="col-linha" style="padding-left:calc(.75rem + 2 * var(--dre-recuo, 1.1rem))"><span class="btn-arvore-vazio"></span><span class="nome-conta">${escapar(r.nome)}</span>
+                <div class="grid-subtitulo">Bloco ${r.ordem} · ${r.operador === "-" ? "abate" : "soma"}</div></td>
+            ${celulasDaParte(r.valores, l, false)}
+        </tr>`).join("");
+    return (temContas(l) ? parte("contas", c.contas, linhasDaArvore(l)) : "")
+        + (temVariaveis(l) ? parte("variaveis", c.variaveis, linhasDasVariaveis(l)) : "")
+        + (c.referencias.length ? parte("formula", c.formula, referencias) : "");
+}
+
+/** Atualiza os números das partes, dos blocos da fórmula e das contas de um bloco misto (sem redesenhar os campos). */
+function atualizarMisto(l) {
+    const $linhas = $(`#tabela-dre-body tr[data-bloco="${l.ordem}"]`);
+    const escrever = ($tr, valores) => {
+        const numeros = [...dre.periodos.map((p) => valores[p]), ...(dre.periodos.length > 1 ? [somaPeriodos(valores)] : [])];
+        numeros.forEach((v, i) => $tr.children("td").eq(i + 1).text(formatar(v)).toggleClass("valor-negativo", v < 0));
+        const base = linhaBase();
+        const porc = pctSobre(somaPeriodos(valores), base ? base.acumulado : 0);
+        $tr.children("td").last().text(porc === null ? "—" : pct(porc));
+    };
+    Object.keys(PARTES).forEach((chave) => {
+        const $tr = $linhas.filter(`[data-parte="${chave}"]`);
+        if ($tr.length) escrever($tr, l.composicao[chave]);
+    });
+    l.composicao.referencias.forEach((r) => escrever($linhas.filter(`[data-referencia="${r.ordem}"]`), r.valores));
+    // As contas trocam de sinal quando o total do bloco "sempre negativo" muda de lado
+    const visitar = (no) => {
+        const $celulas = $(`#tabela-dre-body .celula-conta[data-ordem="${l.ordem}"][data-plano="${no.codigo}"]`);
+        $celulas.each(function () {
+            const v = no.valores[$(this).data("periodo")] || 0;
+            const $pct = $(this).find(".pct-conta").data("valor", v).detach();
+            $(this).text(formatar(v)).append($pct).toggleClass("valor-negativo", v < 0);
+        });
+        const $tr = $celulas.first().closest("tr");
+        $tr.find(".pct-conta-acum").data("valor", no.acumulado);
+        if (dre.periodos.length > 1) $tr.children("td").eq(dre.periodos.length + 1).text(formatar(no.acumulado)).toggleClass("valor-negativo", no.acumulado < 0);
+        (no.filhos || []).forEach(visitar);
+    };
+    if (l.sinal === "-") (l.arvore || []).forEach(visitar);
 }
 
 /** Mostra só as contas cujos "pais" (bloco e contas acima) estão abertos. */
@@ -293,7 +366,7 @@ function aplicarArvore() {
         const aberto = abertos.has(String($(this).data("no")));
         $(this).attr("aria-expanded", aberto ? "true" : "false").find("i").toggleClass("fa-chevron-right", !aberto).toggleClass("fa-chevron-down", aberto);
     });
-    const temArvore = dre && dre.linhas.some((l) => (l.arvore && l.arvore.length) || l.tipo === "variavel");
+    const temArvore = dre && dre.linhas.some((l) => (l.arvore && l.arvore.length) || l.tipo === "variavel" || l.tipo === "misto");
     $("#acoes-arvore").toggleClass("d-none", !temArvore);
 }
 
@@ -302,11 +375,12 @@ function abrirArvore(tudo) {
     abertos = new Set();
     dre.linhas.forEach((l) => {
         if (l.tipo === "variavel") { abertos.add(`b${l.ordem}`); return; }
-        if (!l.arvore || !l.arvore.length) return;
+        if (l.tipo === "misto") Object.keys(PARTES).forEach((parte) => abertos.add(`p${l.ordem}-${parte}`));
+        else if (!l.arvore || !l.arvore.length) return;
         abertos.add(`b${l.ordem}`);
         if (!tudo) return;
         const visitar = (no) => { if (no.filhos && no.filhos.length) { abertos.add(`c${l.ordem}-${no.codigo}`); no.filhos.forEach(visitar); } };
-        l.arvore.forEach(visitar);
+        (l.arvore || []).forEach(visitar);
     });
 }
 
@@ -320,13 +394,15 @@ function desenhar() {
         <th class="valor" title="Percentual do acumulado sobre ${escapar(base ? base.nome : "a base")}">% s/ base</th>
     </tr>`);
     const linhas = dre.linhas.map((l) => {
-        const selo = (l.variaveis || []).length === 1 && l.variaveis[0].ativo === "N" ? ' <span class="badge badge-secondary">inativa</span>' : "";
+        const misto = l.tipo === "misto";
+        const selo = !misto && (l.variaveis || []).length === 1 && l.variaveis[0].ativo === "N" ? ' <span class="badge badge-secondary">inativa</span>' : "";
         const quantas = (l.variaveis || []).length;
         const origem = l.tipo !== "variavel" ? "" : (quantas > 1 ? ` · ${quantas} no bloco` : (l.editavel ? " · digitada" : " · calculada pelo sistema"));
-        const tipo = quantas > 1 ? "Variáveis" : TIPOS[l.tipo] || l.tipo;
-        const clicavel = l.tipo === "contas";
-        const seta = (l.arvore && l.arvore.length) || l.tipo === "variavel"
-            ? `<button type="button" class="btn-arvore" data-no="b${l.ordem}" aria-label="Mostrar ou ocultar ${l.tipo === "variavel" ? "as variáveis" : "as contas"} de ${escapar(l.nome)}"><i class="fas fa-chevron-right"></i></button>`
+        const partes = [temContas(l) && "contas", temVariaveis(l) && "variáveis", (l.formula || []).length > 0 && "fórmula"].filter(Boolean).join(" + ");
+        const tipo = misto ? partes.charAt(0).toUpperCase() + partes.slice(1) : quantas > 1 ? "Variáveis" : TIPOS[l.tipo] || l.tipo;
+        const clicavel = temContas(l);
+        const seta = (l.arvore && l.arvore.length) || l.tipo === "variavel" || misto
+            ? `<button type="button" class="btn-arvore" data-no="b${l.ordem}" aria-label="Mostrar ou ocultar ${misto ? "a composição" : l.tipo === "variavel" ? "as variáveis" : "as contas"} de ${escapar(l.nome)}"><i class="fas fa-chevron-right"></i></button>`
             : '<span class="btn-arvore-vazio"></span>';
         const nome = `${seta}<span class="nome-linha">${escapar(l.nome)}</span>${selo}
             <div class="grid-subtitulo">${tipo}${origem}${clicavel ? ' · <i class="fas fa-search-dollar"></i> títulos' : ""}</div>`;
@@ -336,7 +412,7 @@ function desenhar() {
             ${dre.periodos.map((p) => celulaValor(l, p)).join("")}
             ${acumulado}
             <td class="valor">${pct(l.percentual_acumulado) || "—"}</td>
-        </tr>${l.tipo === "contas" ? linhasDaArvore(l) : ""}${l.tipo === "variavel" ? linhasDasVariaveis(l) : ""}`;
+        </tr>${misto ? linhasDoMisto(l) : ""}${l.tipo === "contas" ? linhasDaArvore(l) : ""}${l.tipo === "variavel" ? linhasDasVariaveis(l) : ""}`;
     });
     $("#tabela-dre-body").html(linhas.join("") || `<tr><td colspan="${dre.periodos.length + 3}" class="text-center text-muted py-4">Este modelo não tem blocos.</td></tr>`);
     if (!abertos) abrirArvore(false);
@@ -360,7 +436,8 @@ function atualizarValores() {
         $tr.children("td").last().text(pct(l.percentual_acumulado) || "—");
     });
     // Acumulado da variável no item da árvore (o valor digitado muda)
-    dre.linhas.filter((l) => l.tipo === "variavel").forEach((l) => {
+    dre.linhas.filter((l) => l.composicao).forEach(atualizarMisto);
+    dre.linhas.filter(temVariaveis).forEach((l) => {
         l.variaveis.forEach((v) => {
             const acumulado = acumuladoDaVariavel(v);
             $(`#tabela-dre-body tr.linha-variavel[data-bloco="${l.ordem}"][data-variavel="${v.codigo}"] .valor-var-acum`).text(formatar(acumulado)).toggleClass("valor-negativo", acumulado < 0);
@@ -491,7 +568,7 @@ function aoDigitar(input) {
     $(input).toggleClass("is-invalid", Number.isNaN(valor));
     digitados.set(`${variavel}|${periodo}`, valor);
     // A mesma variável pode estar em mais de um bloco
-    dre.linhas.filter((l) => l.tipo === "variavel" && l.variaveis.some((v) => v.editavel && Number(v.codigo) === variavel)).forEach((l) => {
+    dre.linhas.filter((l) => temVariaveis(l) && l.variaveis.some((v) => v.editavel && Number(v.codigo) === variavel)).forEach((l) => {
         l.variaveis.filter((v) => Number(v.codigo) === variavel).forEach((v) => { v.valores[periodo] = Number.isNaN(valor) ? 0 : valor; });
         l.brutos[periodo] = brutoDoBloco(l, periodo);
     });
@@ -499,6 +576,7 @@ function aoDigitar(input) {
     atualizarValores();
 }
 
+const AVISO_MISTO = "as variáveis e a fórmula do bloco não têm títulos, por isso o total aqui é diferente do valor da linha.";
 const AVISO_RATEIO = "Títulos com rateio aparecem nas telas de contas pelo plano do próprio título.";
 
 /** Títulos de contas a pagar/receber que compõem a linha (no período inteiro ou num mês). */
@@ -513,7 +591,7 @@ function abrirTitulos(ordem, periodo, plano) {
     let ultimo = null;
     const { $m } = listaPaginada({
         titulo: conta ? `Títulos de "${escapar(conta.cod_contabil)} - ${escapar(conta.nome)}"` : `Títulos de "${escapar(linha.nome)}"`,
-        subtitulo: `${conta ? `Linha ${escapar(linha.nome)} · ` : ""}${quando} · ${escapar($("#regime option:selected").text())} · receitas positivas, despesas negativas`,
+        subtitulo: `${conta ? `Linha ${escapar(linha.nome)} · ` : ""}${quando} · ${escapar($("#regime option:selected").text())} · receitas positivas, despesas negativas${linha.tipo === "misto" && !conta ? `. Só os títulos das contas: ${AVISO_MISTO}` : ""}`,
         url: `/dre_modelo/${dre.modelo.codigo}/titulos?${params}`,
         vazio: "Nenhum título nesta linha com os filtros do DRE.",
         cabecalho: [["Título"], ["Cliente / fornecedor e plano"], ["Vencimento"], ["Pagamento"], ["Valor", true], ["Pago", true], ["No DRE", true]],
