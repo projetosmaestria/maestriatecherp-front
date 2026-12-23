@@ -1,7 +1,8 @@
 import { api_requisicao } from "../../../helpers/api/requisicao.js";
 import { criarPainelDetalhe } from "../../../helpers/painel_detalhe.js";
+import { avisoPermissao } from "../../../helpers/permissao.js";
 import { escapar, base, moeda, dataBr, qtd } from "../../../helpers/acoes_registro.js";
-import { menuAcoes, motivoSemDanfe, motivoSemXml } from "./acoes.js";
+import { menuAcoes, motivoSemDanfe, motivoSemXml, motivoSemLancar } from "./acoes.js";
 import { registros, seloTipo, seloSituacao, seloManifesto, chaveFormatada, htmlPrazo } from "./listagem.js";
 
 /*
@@ -76,9 +77,13 @@ function desenhar(d) {
         ? `<a href="#" class="btn ${classe}" style="opacity:.6" aria-disabled="true" data-indisponivel="${escapar(motivo)}" title="${escapar(motivo)}"><i class="fas ${icone} mr-1"></i>${texto}</a>`
         : `<a href="${href}" target="_blank" rel="noopener" class="btn ${classe}"><i class="fas ${icone} mr-1"></i>${texto}</a>`);
     const pedirCompleto = d.tipo === "NFE" && !d.danfe_disponivel && d.empresa_web;
+    // Lançar a entrada aparece quando o documento está pronto; o motivo de não estar fica no menu "Mais ações"
+    const avisoLancar = avisoPermissao("lancar");
+    const lancar = motivoSemLancar(d) ? "" : `<a href="#" ${avisoLancar ? `data-sem-permissao="${escapar(avisoLancar)}"` : `data-acao-dfe="lancar" data-codigo="${d.id}"`} class="btn btn-primary"><i class="fas fa-file-import mr-1"></i>${d.tipo === "CTE" ? "Lançar o frete" : "Lançar a entrada"}</a>`;
     const botoes = [
+        lancar,
         pedirCompleto ? `<a href="#" data-acao-dfe="xml_completo" data-codigo="${d.id}" class="btn btn-primary"><i class="fas fa-cloud-download-alt mr-1"></i>Baixar XML completo</a>` : "",
-        d.tipo === "NFE" && !pedirCompleto ? botao(motivoSemDanfe(d), `${base()}/sales/received_documents/danfe/${d.id}`, "btn-primary", "fa-file-pdf", "Ver DANFE") : "",
+        d.tipo === "NFE" && !pedirCompleto ? botao(motivoSemDanfe(d), `${base()}/sales/received_documents/danfe/${d.id}`, lancar ? "btn-light border" : "btn-primary", "fa-file-pdf", "Ver DANFE") : "",
         botao(motivoSemXml(d), `${base()}/sales/received_documents/xml/${d.id}`, "btn-light border", "fa-file-code", "Baixar XML"),
     ].join("");
     return {

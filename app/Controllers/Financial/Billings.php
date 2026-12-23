@@ -128,6 +128,9 @@ class Billings extends BaseController
         $this->context['scripts'] = $this->scripts;
         $this->context['estados'] = get_uf();
         $this->context['baseURI'] = api_url_empresa(true);
+        $this->context['bloqueio_emissao'] = bloqueio_permissao('032.02');
+        // Aberta por Documentos fiscais recebidos (?documento=&empresa=): começa na empresa do documento
+        $this->context['empresa_inicial'] = (int) $this->request->getGet('empresa') ?: '';
 
         if (session()->get('mobile')) {
             return view('financial/billings/m_entry_note', $this->context);

@@ -8,6 +8,7 @@ import { abrirBusca } from "../modal_busca.js";
  *
  *   buscarOrcamentoCompra({ titulo, endpoint, params, aoSelecionar, aoLimpar, temValor })   abre o modal
  *   configBuscaOrcamentoCompra({ titulo, endpoint, params })   só a configuração
+ *   configBuscaPedidoFornecedor({ params })   pedidos do fornecedor com saldo, para a nota de entrada (seleção múltipla)
  *   itemOrcamentoCompra(k)   cartão: "Pedido 1234" / "Orçamento 1234", fornecedor, situação, data, previsão e quantidade do item
  *   textoOrcamentoCompra(k)  "Pedido 1234 - Fornecedor", o texto gravado no campo da tela
  */
@@ -27,6 +28,10 @@ export function itemOrcamentoCompra(k) {
             { icone: "fa-calendar-alt", texto: k.data_pedido ? `pedido em ${dataBr(k.data_pedido)}` : (k.data ? `cadastrado em ${dataBr(k.data)}` : "") },
             { icone: "fa-truck", texto: k.previsao_entrega ? `entrega ${dataBr(k.previsao_entrega)}` : "" },
             { icone: "fa-box", texto: k.quantidade !== null && k.quantidade !== undefined ? `${qtd(k.quantidade)} ${k.unidade || ""} do item`.trim() : "" },
+            { icone: "fa-hashtag", texto: k.pedido_fornecedor ? `no fornecedor ${k.pedido_fornecedor}` : "" },
+            { icone: "fa-boxes", texto: k.itens_a_receber ? `${k.itens_a_receber} ${k.itens_a_receber === 1 ? "item" : "itens"} a receber` : "" },
+            { icone: "fa-coins", texto: k.valor_a_receber ? `R$ ${Number(k.valor_a_receber).toLocaleString("pt-BR", { minimumFractionDigits: 2 })} a receber` : "" },
+            { icone: "fa-clipboard-check", texto: k.conferencia_nome ? k.conferencia_nome.toLowerCase() : "" },
             { icone: "fa-map-marker-alt", texto: k.cidade ? `${k.cidade}${k.uf ? `/${k.uf}` : ""}` : "" },
             { icone: "fa-link", texto: k.vinculadas ? `${k.vinculadas} ${k.vinculadas === 1 ? "solicitação vinculada" : "solicitações vinculadas"}` : "" },
         ],
@@ -43,6 +48,14 @@ export function configBuscaOrcamentoCompra({ titulo = "Selecionar orçamento ou 
         // Mais recentes primeiro, com ou sem busca (lista pequena: os em aberto da empresa com o item)
         ordem: { campo: "codigo", ordem: "desc" },
         item: itemOrcamentoCompra,
+    };
+}
+
+/** Pedidos aprovados do fornecedor com item a receber (GET /faturamentos/entrada/pedidos). params: filial, fornecedor e transacao. */
+export function configBuscaPedidoFornecedor({ titulo = "Pedidos de compra do fornecedor", params = {} } = {}) {
+    return {
+        ...configBuscaOrcamentoCompra({ titulo, endpoint: "/faturamentos/entrada/pedidos", params }),
+        placeholder: "Número do pedido, nº no fornecedor ou identificação",
     };
 }
 

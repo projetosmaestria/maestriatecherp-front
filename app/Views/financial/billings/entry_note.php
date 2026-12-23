@@ -82,7 +82,7 @@ $campoBusca = function (string $nome, string $rotulo, $codigo = '', $texto = '',
             display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: .5rem; row-gap: .35rem;
             padding: .75rem 1rem; border-bottom: 1px solid var(--tn-borda-suave, #eef1f4);
         }
-        .tabela-itens tbody td { border: 0; padding: 0; text-align: left !important; }
+        .tabela-itens tbody td { border: 0; padding: 0 !important; text-align: left !important; }
         .tabela-itens tbody td::before { display: block; font-size: 0.6875rem; color: var(--tn-texto-3, #8796a5); }
         #tabela-produtos tbody td:nth-child(2) { grid-column: 1 / 10; grid-row: 1; font-weight: 600; }
         #tabela-produtos tbody td:nth-child(1) { grid-column: 1 / 10; grid-row: 2; font-size: 0.75rem; color: var(--tn-texto-3, #8796a5); }
@@ -129,7 +129,7 @@ $campoBusca = function (string $nome, string $rotulo, $codigo = '', $texto = '',
     </div>
 </div>
 
-<div class="content tela nota-entrada" <?= bloqueio_permissao('033.19', 'data-aviso-tributos') ?>>
+<div class="content tela nota-entrada" <?= bloqueio_permissao('033.19', 'data-aviso-tributos') ?> <?= bloqueio_permissao('115.21', 'data-aviso-ratear-pagar') ?> <?= bloqueio_permissao('102.33', 'data-aviso-ratear-receber') ?>>
     <div class="container-fluid">
         <form id="form-nota-entrada" novalidate onsubmit="return false">
             <input type="hidden" id="decimal_prod_unit" value="2">
@@ -155,7 +155,7 @@ $campoBusca = function (string $nome, string $rotulo, $codigo = '', $texto = '',
                         <div class="card-body pb-1">
                             <div class="row">
                                 <div class="col-12 col-md-6 col-xl-4">
-                                    <?php $campoBusca('filial', 'Empresa', '', '', ['obrigatorio' => true, 'abre_busca' => true, 'aviso_id' => 'empresa_p']) ?>
+                                    <?php $campoBusca('filial', 'Empresa', $empresa_inicial, '', ['obrigatorio' => true, 'abre_busca' => true, 'aviso_id' => 'empresa_p']) ?>
                                 </div>
                                 <div class="col-12 col-md-6 col-xl-5" id="campo_transacao">
                                     <div class="form-group">
@@ -176,6 +176,21 @@ $campoBusca = function (string $nome, string $rotulo, $codigo = '', $texto = '',
                                         <div class="ajuda" id="ajuda_numero_nf"></div>
                                     </div>
                                 </div>
+                                <div class="col-12 col-md-4 col-xl-3">
+                                    <div class="form-group">
+                                        <label for="data_emissao" class="obrigatorio">Data de emissão</label>
+                                        <input type="date" class="form-control" id="data_emissao" value="<?= date('Y-m-d') ?>" max="<?= date('Y-m-d') ?>" <?= $bloqueio_emissao ? 'readonly ' . $bloqueio_emissao : '' ?>>
+                                        <div class="ajuda" id="ajuda_data_emissao">A data da nota do fornecedor.</div>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-8 col-xl-6 d-none" id="campo_chave_nfe">
+                                    <div class="form-group">
+                                        <label for="chave_nfe">Chave da NF-e</label>
+                                        <input type="text" class="form-control" id="chave_nfe" inputmode="numeric" maxlength="60" autocomplete="off" placeholder="44 dígitos da nota do fornecedor">
+                                        <div class="ajuda">Preenche o número da nota e impede lançar a mesma nota duas vezes.</div>
+                                        <small id="chave_nfe_p" class="text-danger campo-alerta"></small>
+                                    </div>
+                                </div>
 
                                 <div class="col-12 col-md-8 col-xl-6">
                                     <?php $campoBusca('fornecedor', 'Fornecedor', '', '', [
@@ -184,6 +199,7 @@ $campoBusca = function (string $nome, string $rotulo, $codigo = '', $texto = '',
                                         'extra' => '<button type="button" class="btn btn-outline-success" id="novoClie" data-toggle="modal" data-target="#modal-novo_fornecedor" title="Cadastrar novo fornecedor"><i class="fas fa-plus"></i></button>',
                                     ]) ?>
                                 </div>
+                                <?= $this->include('financial/billings/includes/nota_origem') ?>
                                 <div class="col-12 col-md-6 col-xl-6">
                                     <?php $campoBusca('plano_financeiro', 'Plano financeiro', '', '', ['obrigatorio' => true, 'abre_busca' => true]) ?>
                                 </div>
@@ -210,6 +226,14 @@ $campoBusca = function (string $nome, string $rotulo, $codigo = '', $texto = '',
                     <div class="card itens-card parametro_campo disabled-section" id="campo_bloco_produtos">
                         <div class="card-header">
                             <h2 class="card-title">Produtos <span class="badge badge-light border ml-1" id="itens_count">0</span></h2>
+                            <button type="button" class="btn btn-sm btn-outline-primary" id="btn-importar-xml" title="Preencher a nota com o XML da NF-e do fornecedor"
+                                <?= bloqueio_permissao('009.02', 'data-aviso-produto-novo') ?> <?= bloqueio_permissao('009.03', 'data-aviso-produto-alterar') ?> <?= bloqueio_permissao('002.02', 'data-aviso-fornecedor-novo') ?>>
+                                <i class="fas fa-file-code mr-1"></i> Importar XML
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-primary d-none" id="btn-pedido-compra" title="Trazer os itens de um ou mais pedidos de compra do fornecedor">
+                                <i class="fas fa-file-import mr-1"></i> Pedido de compra
+                            </button>
+                            <?= view('financial/billings/includes/acoes_lote', ['tamanho' => 'btn-sm']) ?>
                             <button type="button" class="btn btn-sm btn-primary" id="btn-adicionar-produto" disabled>
                                 <i class="fas fa-plus mr-1"></i> Adicionar produto
                             </button>
@@ -227,7 +251,7 @@ $campoBusca = function (string $nome, string $rotulo, $codigo = '', $texto = '',
                                 <table class="table table-sm table-hover tabela-itens" id="tabela-produtos">
                                     <thead>
                                         <tr>
-                                            <th>Código</th>
+                                            <th><input type="checkbox" id="marcar_todos" class="mr-1" aria-label="Marcar todos os itens">Código</th>
                                             <th>Descrição</th>
                                             <th class="text-center">CFOP</th>
                                             <th class="text-right">Qtd.</th>
@@ -245,9 +269,10 @@ $campoBusca = function (string $nome, string $rotulo, $codigo = '', $texto = '',
                     </div>
 
                     <!-- Pagamento -->
-                    <div class="card parametro_campo disabled-section" id="campo_bloco_parcelas">
+                    <div class="card itens-card parametro_campo disabled-section" id="campo_bloco_parcelas">
                         <div class="card-header">
                             <h2 class="card-title">Pagamento</h2>
+                            <button type="button" class="btn btn-sm btn-outline-primary ml-auto" id="btn-ratear" title="Dividir as parcelas entre planos financeiros e centros de custo"><i class="fas fa-sitemap mr-1"></i> Ratear parcelas</button>
                         </div>
                         <div class="card-body">
                             <div class="row">
@@ -284,6 +309,7 @@ $campoBusca = function (string $nome, string $rotulo, $codigo = '', $texto = '',
                                     <tbody id="tb_parcelas"></tbody>
                                 </table>
                             </div>
+                            <div class="ajuda mt-2" id="resumo_rateio"></div>
                         </div>
                     </div>
 

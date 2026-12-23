@@ -10,9 +10,16 @@ import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { Transmitir } from "./transmitir.js";
 import { distribuirLotes, lotesConferem, resumoLotes } from "../../helpers/buscas/lote_serie.js";
 import { SetParcelas } from "../../pages/sales_modules/helper_form_sale.js";
-import { iniciarOutrasDespesas, valorOutrasDespesas, dadosOutrasDespesas } from "./utils/composicao_nota.js";
+import { iniciarOutrasDespesas, valorOutrasDespesas, dadosOutrasDespesas, definirOutrasDespesas } from "./utils/composicao_nota.js";
 import { montarEntrada, calcular as calcularImpostos, desenharResumo, resumoDigitado, abrirTributosItem } from "./utils/tributos_nota.js";
-import { avisoPermissao } from "../../helpers/permissao.js";
+import { iniciarPedidoCompra, conferirContexto, linhaPedido, exigePedido, temPedido, perguntarSituacao, ligarPedidoDoXml } from "./utils/pedido_compra_nota.js";
+import {
+  iniciarImportarXml, conferirContextoXml, impedirRemocao, tributosDoXml, linhaXml, freteSeguroXml, previaSemCalculo, itemParaSalvar, notaParaSalvar, manterParcelas, temXml,
+} from "./utils/importar_xml_nota.js";
+import {
+  iniciarCliente, conferirParceiro, ehCliente, rotuloParceiro, notaDeOrigem, exigeOrigem, linhaOrigem, geraParcelas, avisoSemParcelas, clienteParaSalvar,
+} from "./utils/cliente_nota.js";
+import { iniciarAcoesLote, atualizarLote, caixaItem, linhaOrdem, podeDigitarTributos, rateioDaParcela, limparRateio, lerValor } from "./utils/acoes_lote_nota.js";
 
 /*
  * Total da nota = o do cálculo de impostos da API (produtos − descontos + outras despesas + IPI, ST, FCP...), o mesmo
@@ -22,7 +29,8 @@ import { avisoPermissao } from "../../helpers/permissao.js";
 let totalItensNota = 0;
 let totalComImpostos = null;
 function atualizarTotalNota() {
-  const total = totalComImpostos !== null ? totalComImpostos : totalItensNota + valorOutrasDespesas();
+  const { frete = 0, seguro = 0 } = freteSeguroXml();
+  const total = totalComImpostos !== null ? totalComImpostos : totalItensNota + valorOutrasDespesas() + frete + seguro;
   $("#total_geral").val(getDecimal(total));
   $("#total_geral_barra").text(DecimalInterno(total, 2));
 }
@@ -33,19 +41,29 @@ const descontoDoItem = (p) => (p.descontoTipo === "porcentagem" ? p.preco * p.qu
 function itensParaApi() {
   return window.produtosSelecionados.map((p) => ({
     produto_id: p.id, quantidade: p.quantidade, valor_unitario: p.preco, valor_desconto: descontoDoItem(p),
-    tributos: p.tributos || undefined,
+    tributos: p.tributos || tributosDoXml(p, descontoDoItem(p)),
+    item_origem: p.origem ? p.origem.item : undefined,
   }));
+}
+
+/** Total mudou: refaz as parcelas já sugeridas (as do XML ficam enquanto somarem o total da nota). */
+function refazerParcelas() {
+  if ($("#forma_pagamento_id").val() && $(".parcelas_valor").length && !manterParcelas()) SetParcelas();
 }
 
 /* Cálculo dos impostos (POST /fiscal/impostos) a cada alteração, com espera; só vale a resposta do último pedido. */
 let esperaImpostos = null;
 let pedidoImpostos = 0;
+let calculoPorItem = new Map(); // uniqueKey do item -> impostos do último cálculo (ações em lote)
 function recalcularImpostos() {
   clearTimeout(esperaImpostos);
   esperaImpostos = setTimeout(async () => {
+    const chaves = window.produtosSelecionados.map((p) => p.uniqueKey);
     const entrada = montarEntrada({
-      filial: $("#filial_id").val(), fornecedor: $("#fornecedor_id").val(), transacao: $("#transacao").val(),
-      presenca: $("#indicador_presenca").val(), frete: $("#frete").val(), outras: valorOutrasDespesas(), itens: itensParaApi(),
+      filial: $("#filial_id").val(), fornecedor: $("#fornecedor_id").val(), cliente: ehCliente(), nota_origem: notaDeOrigem(), transacao: $("#transacao").val(),
+      presenca: $("#indicador_presenca").val(), frete: $("#frete").val(), outras: valorOutrasDespesas(),
+      valor_frete: freteSeguroXml().frete, valor_seguro: freteSeguroXml().seguro, itens: itensParaApi(),
+      emissao: $("#data_emissao").val(),
     });
     const numero = ++pedidoImpostos;
     if (!entrada) {
@@ -54,19 +72,28 @@ function recalcularImpostos() {
       atualizarTotalNota();
       return;
     }
+    const previa = previaSemCalculo(itensParaApi(), valorOutrasDespesas());
+    if (previa) {
+      totalComImpostos = previa.total.total;
+      desenharResumo("#resumo_impostos", { ...previa, doXml: true });
+      atualizarTotalNota();
+      refazerParcelas();
+      return;
+    }
     desenharResumo("#resumo_impostos", { carregando: true });
     const r = await calcularImpostos(entrada);
     if (numero !== pedidoImpostos) return;
     if (r.ok && r.dados && r.dados.total) {
       totalComImpostos = Number(r.dados.total.total) || 0;
-      desenharResumo("#resumo_impostos", r.dados);
+      calculoPorItem = new Map(((r.dados.produtos && r.dados.produtos.itens) || []).map((i) => [chaves[i.sequencia - 1], i]));
+      desenharResumo("#resumo_impostos", { ...r.dados, doXml: temXml() });
     } else {
       totalComImpostos = null;
       const erros = (r.dados && Array.isArray(r.dados.erros) && r.dados.erros.length) ? r.dados.erros : [r.mensagem || "Não foi possível calcular os impostos agora."];
       desenharResumo("#resumo_impostos", { erro: erros.map((e) => $("<div>").text(e).html()).join("<br>") });
     }
     atualizarTotalNota();
-    if ($("#forma_pagamento_id").val() && $(".parcelas_valor").length) SetParcelas();
+    refazerParcelas();
   }, 500);
 }
 
@@ -74,12 +101,7 @@ function recalcularImpostos() {
 function editarTributosDoItem(index, aoMudar) {
   const produto = window.produtosSelecionados[index];
   if (!produto) return;
-  const transacaoDigitada = String($("#transacao option:selected").data("transf_impostos") || "").toUpperCase() === "S";
-  const aviso = avisoPermissao("tributos");
-  if (aviso && !transacaoDigitada) {
-    Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
-    return;
-  }
+  if (!podeDigitarTributos()) return;
   abrirTributosItem({ produto, aoSalvar: (tributos) => { produto.tributos = tributos || undefined; aoMudar(); } });
 }
 
@@ -129,7 +151,7 @@ function rotuloUnidade(u, unidades) {
 function unidadeEscolhida() {
   const opcao = $("#produto-unidade option:selected");
   if (!opcao.length || !opcao.val()) return null;
-  return { id: Number(opcao.val()), sigla: String(opcao.data("sigla") || ""), fator_qtde: Number(opcao.data("fator")) || 1, fracionavel: String(opcao.data("fracionavel") || "S") };
+  return { id: opcao.val() === "nova" ? "nova" : Number(opcao.val()), sigla: String(opcao.data("sigla") || ""), fator_qtde: Number(opcao.data("fator")) || 1, fracionavel: String(opcao.data("fracionavel") || "S") };
 }
 
 /** Preenche o seletor de unidade do modal (padrão de entrada marcada, ou a gravada no item ao editar). */
@@ -190,11 +212,42 @@ let estadoFornecedor = null;
 export function atualizarEstadoFornecedor(estado) {
   estadoFornecedor = estado;
   recalcularImpostos();
+  conferirPedidoCompra();
   
   // Quando o fornecedor é atualizado, reaplica os prefixos nos produtos existentes
   if (window.produtosSelecionados && window.produtosSelecionados.length > 0) {
     aplicarPrefixoCFOPaProdutos();
   }
+}
+
+/** Fornecedor, empresa ou transação mudou: confere se o XML e o pedido de compra continuam valendo para os itens. */
+const conferirPedidoCompra = () => {
+  conferirParceiro();
+  conferirContextoXml();
+  conferirContexto(() => window.atualizarTabelaProdutosHelper());
+};
+
+/** Fornecedor do XML: nome, chave Pix e estado, como na escolha pela busca. */
+async function definirFornecedor(codigo) {
+  const f = await api_get("/fornecedor/" + codigo, {});
+  $("#fornecedor_id").val(codigo);
+  $("#fornecedor").text(`${codigo} / ${f ? f.nome_fantasia || f.razao_social : ""}`);
+  $("#fornecedor_p").text("");
+  if (f) {
+    $("#chave_pix").val(f.chave_pix);
+    atualizarEstadoFornecedor(f.estado);
+  }
+}
+
+/** Nota do fornecedor: a primeira série de terceiros (modelo 55, se houver), quando a escolhida não é uma delas. */
+function escolherSerieDeTerceiros() {
+  const daTela = $("#serie option").map((_, o) => o.value).get().map((c) => numeracaoSeries.get(c)).filter(Boolean);
+  const deTerceiros = (s) => String(s.origem || "").trim().toUpperCase() === "T";
+  const atual = numeracaoSeries.get(String($("#serie").val() || ""));
+  if (atual && deTerceiros(atual)) return;
+  const serie = daTela.find((s) => deTerceiros(s) && String(s.modelo) === "55") || daTela.find(deTerceiros);
+  if (serie) $("#serie").val(String(serie.codigo)).trigger("change");
+  else toastr.warning("A transação não tem série de terceiros: confira a série da nota.");
 }
 
 // Função para buscar o estado da empresa
@@ -278,6 +331,16 @@ $(document).ready(function () {
   function init() {
     window.produtosSelecionados = [];
     configurarEventos();
+    iniciarCliente({ cfop: cfopPadrao, aoMudar: atualizarTabelaProdutos, aoTrocarEstado: (uf) => { limparRateio(); atualizarEstadoFornecedor(uf); } });
+    iniciarAcoesLote({
+      aoMudar: atualizarTabelaProdutos, cliente: ehCliente, calculo: (p) => calculoPorItem.get(p.uniqueKey),
+      cfops: () => cfopsTransacao.map((c) => ({ valor: getCfopComPrefixo(c.cfop), texto: [getCfopComPrefixo(c.cfop), c.descricao || c.nome].filter(Boolean).join(" - ") })),
+    });
+    iniciarPedidoCompra({ cfop: cfopPadrao, aoMudar: atualizarTabelaProdutos, SetParcelas });
+    iniciarImportarXml({
+      definirFornecedor, escolherSerie: escolherSerieDeTerceiros, definirOutras: definirOutrasDespesas, aoMudar: atualizarTabelaProdutos, SetParcelas,
+      ligarPedido: (cabecalho, contexto) => ligarPedidoDoXml(cabecalho, contexto, SetParcelas),
+    });
     // Outras despesas (digitadas ou pela composição): refaz o total e, com a forma de pagamento escolhida, as parcelas
     let espera = null;
     iniciarOutrasDespesas({
@@ -286,7 +349,7 @@ $(document).ready(function () {
         recalcularImpostos();
         clearTimeout(espera);
         espera = setTimeout(() => {
-          if ($("#forma_pagamento_id").val() && $(".parcelas_valor").length) SetParcelas();
+          refazerParcelas();
         }, 600);
       },
     });
@@ -496,6 +559,7 @@ $(document).ready(function () {
     $("#produto-codigo").val(produto.codigo);
     $("#produto-descricao").val(produto.descricao);
     prepararUnidades(produto.unidades, null);
+    $("#produto-preco, #produto-unidade").prop("readonly", false);
     // Custo da listagem por unidade base; o preço sugerido é na unidade escolhida (× fator)
     $("#produto-preco-base").val(precoTabela);
     const unidade = unidadeEscolhida();
@@ -542,6 +606,12 @@ $(document).ready(function () {
     $("#produto-total").val(formatarMoeda(total));
   }
 
+  /** CFOP do item novo: o primeiro da transação (campo "cfop", ex.: "101"), com o prefixo dos estados. */
+  function cfopPadrao() {
+    const [primeiro] = cfopsTransacao;
+    return getCfopComPrefixo(primeiro && typeof primeiro === "object" ? primeiro.cfop : primeiro || "");
+  }
+
   function adicionarProduto() {
     // Unidade não fracionável só aceita quantidade inteira (a API confere também as casas decimais da transação/empresa)
     const unidadeItem = unidadeEscolhida();
@@ -550,16 +620,7 @@ $(document).ready(function () {
       Swal.fire("Quantidade inválida", `A unidade ${escaparHtml(unidadeItem.sigla)} não é fracionável: informe uma quantidade inteira.`, "warning");
       return false;
     }
-    // Determina o CFOP base (campo 'cfop' do objeto, não o 'codigo')
-    let cfopBase = "";
-    if (cfopsTransacao.length > 0) {
-      cfopBase = typeof cfopsTransacao[0] === "object"
-        ? cfopsTransacao[0].cfop  // Usando o campo 'cfop' (ex: "101") em vez de 'codigo'
-        : cfopsTransacao[0];
-    }
-    
-    // Aplica o prefixo baseado nos estados
-    const cfopComPrefixo = getCfopComPrefixo(cfopBase);
+    const cfopComPrefixo = cfopPadrao();
 
     const produto = {
       uniqueKey: Date.now() + '_' + Math.random(), // Chave única para cada linha
@@ -619,6 +680,24 @@ $(document).ready(function () {
       if (anterior.id == produto.id) {
         produto.contr_lote_serie = produto.contr_lote_serie || !!anterior.contr_lote_serie;
         produto.lotes = anterior.lotes || [];
+        // Preço com mais de duas casas (o do pedido, por exemplo) só muda se o campo foi alterado
+        if (produto.unidade_id === anterior.unidade_id && produto.preco === Number(Number(anterior.preco).toFixed(2))) produto.preco = anterior.preco;
+        if (anterior.xml) {
+          produto.xml = anterior.xml;
+          produto.cfop = anterior.cfop;
+        }
+        for (const campo of ["tributos", "ordem_compra", "item_ordem_compra", "marcado"]) if (anterior[campo] !== undefined) produto[campo] = anterior[campo];
+        if (anterior.pedido || anterior.origem) {
+          if (anterior.pedido) produto.pedido = anterior.pedido;
+          if (anterior.origem) {
+            produto.origem = anterior.origem;
+            produto.cfop = anterior.cfop;
+          }
+          // Desconto do pedido ou da nota de origem acompanha a quantidade, se não foi alterado
+          if (produto.descontoTipo === "valor" && anterior.descontoTipo === "valor" && produto.descontoValor === anterior.descontoValor && anterior.quantidade > 0) {
+            produto.descontoValor = Math.round((anterior.descontoValor / anterior.quantidade) * produto.quantidade * 100) / 100;
+          }
+        }
       }
       window.produtosSelecionados[indexEdicao] = produto;
       $("#btn-confirmar-produto").removeData("editando-index");
@@ -669,6 +748,11 @@ $(document).ready(function () {
       let cfopCell;
       if (cfopsTransacao.length > 1) {
         let selectHtml = `<select class="form-control form-control-sm cfop-select" data-index="${index}">`;
+        // CFOP do XML fora da lista da transação (ou deixado para a regra fiscal): aparece como está no item
+        const cfopDoItem = String(produto.cfop || "").replace(/^[123]\./, "");
+        if (produto.xml && !cfopsTransacao.some((c) => String(c.cfop) === cfopDoItem)) {
+          selectHtml += `<option value="${escaparHtml(produto.cfop || "")}" selected>${escaparHtml(produto.cfop || "Pela regra")}</option>`;
+        }
         cfopsTransacao.forEach((cfopObj) => {
           const cfopNumero = cfopObj.cfop; // Valor do CFOP (ex: "101")
           
@@ -686,13 +770,13 @@ $(document).ready(function () {
       } else if (cfopsTransacao.length === 1) {
         const cfopObj = cfopsTransacao[0];
         // Mostra o CFOP com o prefixo aplicado
-        cfopCell = produto.cfop || getCfopComPrefixo(cfopObj.cfop);
+        cfopCell = produto.cfop || (produto.xml ? "Pela regra" : getCfopComPrefixo(cfopObj.cfop));
       } else {
-        cfopCell = "-";
+        cfopCell = (produto.xml && escaparHtml(produto.cfop)) || "-";
       }
 
-      tr.append(`<td class="grid-numero">${produto.codigo}</td>`);
-      const tdDescricao = $("<td>").text(produto.descricao);
+      tr.append(`<td class="grid-numero">${caixaItem(produto, index)}${produto.codigo}</td>`);
+      const tdDescricao = $("<td>").text(produto.descricao).append(linhaXml(produto)).append(linhaPedido(produto)).append(linhaOrigem(produto)).append(linhaOrdem(produto));
       if (produto.contr_lote_serie) {
         const ok = lotesConferem(produto.lotes, produto.quantidade);
         $("<div>").addClass("mt-1").append(
@@ -760,6 +844,7 @@ $(document).ready(function () {
       }
     });
 
+    atualizarLote();
     totalItensNota = totalGeral;
     atualizarTotalNota();
     recalcularImpostos();
@@ -783,7 +868,12 @@ $(document).ready(function () {
     $("#produto-quantidade").val(produto.quantidade);
     $("#produto-preco").val(formatarMoeda(produto.preco));
     $("#produto-desconto-tipo").val(produto.descontoTipo);
-    $("#produto-desconto-valor").val(produto.descontoValor);
+    $("#produto-desconto-valor").val(String(produto.descontoValor).replace(".", ","));
+
+    // Devolução em que a transação não deixa mudar o preço: a API recusa outro valor
+    const travado = !!(produto.origem && produto.origem.travado);
+    $("#produto-preco").prop("readonly", travado).attr("title", travado ? "A transação não permite mudar o preço na devolução" : "");
+    if (travado) $("#produto-unidade").prop("disabled", true);
 
     // Armazena o índice de edição para que adicionarProduto saiba que é uma edição
     $("#btn-confirmar-produto").data("editando-index", index);
@@ -794,6 +884,7 @@ $(document).ready(function () {
   }
 
   function removerProduto(index) {
+    if (impedirRemocao(window.produtosSelecionados[index])) return;
     window.produtosSelecionados.splice(index, 1);
     atualizarTabelaProdutos();
   }
@@ -893,6 +984,14 @@ function GetTransacao() {
                      data-atividade='${JSON.stringify(dataAttributes.atividade_id)}'
                      data-tipos_prod='${dataAttributes.tipos_prod}'
                      data-gera_financeiro='${dataAttributes.gera_financeiro}'
+                     data-integracao='${item.integracao || "P"}'
+                     data-tipo='${item.tipo || ""}'
+                     data-cli_for='${item.cli_for || "F"}'
+                     data-referenciar='${item.referenciar === "S" ? "S" : "N"}'
+                     data-digitar_chave_nf='${item.digitar_chave_nf === "S" ? "S" : "N"}'
+                     data-gera_credito='${item.gera_credito || "NAO_GERAR"}'
+                     data-situacao_pedido='${item.situacao_pedio || ""}'
+                     data-pergunta_custo='${item.tipo === "C" && ["A", "E", "I", "P"].includes(item.custo) && item.perguntar_atualizar_custo_medio === "S" ? "S" : "N"}'
                      data-transf_impostos='${item.transf_impostos === "S" ? "S" : "N"}'>
                      ${item.nome}</option>`;
           });
@@ -953,6 +1052,11 @@ function aplicarNumeroSerie() {
   const serie = numeracaoSeries.get(String($("#serie").val() || ""));
   const $campo = $("#campo_numero_nf");
   const $n = $("#numero_nf");
+  // Chave da NF-e: só na nota do fornecedor (série de terceiros); na série própria ela sai na transmissão
+  const deTerceiros = !!serie && String(serie.origem || "").trim().toUpperCase() === "T";
+  $("#campo_chave_nfe").toggleClass("d-none", !deTerceiros);
+  if (!deTerceiros) $("#chave_nfe").val("");
+  $("#chave_nfe_p").text("");
   if (!serie) {
     $campo.addClass("d-none");
     $n.val("");
@@ -964,7 +1068,7 @@ function aplicarNumeroSerie() {
     $n.prop("readonly", true).val("").attr("placeholder", "Automático ao salvar");
     $("#ajuda_numero_nf").text("A série numera sozinha: o número sai ao salvar.");
   } else if (serie.numero_obrigatorio) {
-    $n.prop("readonly", false).val("").attr("placeholder", "Número da nota do fornecedor");
+    $n.prop("readonly", false).val("").attr("placeholder", `Número da nota do ${rotuloParceiro()}`);
     $("#ajuda_numero_nf").text("Série de numeração digitada: informe o número da nota.");
   } else {
     $n.prop("readonly", false).val(serie.numero || "").attr("placeholder", "");
@@ -976,6 +1080,24 @@ $(document).off("change.numero_nf", "#serie").on("change.numero_nf", "#serie", a
 $(document).off("input.numero_nf", "#numero_nf").on("input.numero_nf", "#numero_nf", function () {
   const limpo = this.value.replace(/\D/g, "");
   if (limpo !== this.value) this.value = limpo;
+});
+
+/** Chave de acesso com 44 dígitos e o dígito verificador certo (módulo 11); a API confere de novo. */
+function chaveValida(chave) {
+  if (!/^\d{44}$/.test(chave)) return false;
+  let soma = 0;
+  for (let i = 42, peso = 2; i >= 0; i--, peso = peso === 9 ? 2 : peso + 1) soma += Number(chave[i]) * peso;
+  const resto = soma % 11;
+  return (resto < 2 ? 0 : 11 - resto) === Number(chave[43]);
+}
+
+$(document).off("input.chave_nfe", "#chave_nfe").on("input.chave_nfe", "#chave_nfe", function () {
+  const chave = this.value.replace(/\D/g, "").slice(0, 44);
+  if (chave !== this.value) this.value = chave;
+  const completa = chave.length === 44;
+  $("#chave_nfe_p").text(completa && !chaveValida(chave) ? "Chave inválida: confira os números." : "");
+  // O número da nota está na chave (posições 26 a 34)
+  if (completa && chaveValida(chave) && !$("#numero_nf").prop("readonly")) $("#numero_nf").val(Number(chave.slice(25, 34)));
 });
 
 async function carregarSeries(transacaoId) {
@@ -1048,6 +1170,7 @@ $("#transacao").off("change.carregar_dados").on("change.carregar_dados", functio
   carregarSeries(transacaoId);
   carregarCfopsTransacao(transacaoId);
   atualizarCamposTransacao(transacaoId);
+  conferirPedidoCompra();
 });
 
 $(document).off("change.configurar_bloco", "#transacao").on("change.configurar_bloco", "#transacao", function () {
@@ -1055,7 +1178,8 @@ $(document).off("change.configurar_bloco", "#transacao").on("change.configurar_b
   const seriesData = selectedOption.data("series");
   const permiteProdutos = selectedOption.data("produtos") === "S";
   // Parcelas (contas a pagar) só quando a transação gera financeiro (transacoes.GERA_FINANCEIRO)
-  const geraFinanceiro = selectedOption.val() ? selectedOption.data("gera_financeiro") !== "N" : false;
+  conferirParceiro();
+  const geraFinanceiro = geraParcelas();
 
   const produtosSection = $("#campo_bloco_produtos");
   const parcelasSection = $("#campo_bloco_parcelas");
@@ -1072,7 +1196,7 @@ $(document).off("change.configurar_bloco", "#transacao").on("change.configurar_b
   parcelasSection.find(".aviso-sem-financeiro").remove();
   if (selectedOption.val() && !geraFinanceiro) {
     parcelasSection.find(".card-body").prepend(
-      '<div class="alert alert-light border aviso-sem-financeiro" style="pointer-events:auto;opacity:1"><i class="fas fa-info-circle mr-1"></i>Esta transação não gera financeiro: a nota é gravada sem parcelas a pagar.</div>',
+      `<div class="alert alert-light border aviso-sem-financeiro" style="pointer-events:auto;opacity:1"><i class="fas fa-info-circle mr-1"></i>${avisoSemParcelas()}</div>`,
     );
   }
 
@@ -1235,7 +1359,7 @@ function SalvarFornecedor() {
   }
 
   var body = {
-    fis_jur: $("#modal-novo_fornecedor").find('input[name="tipo"]').val(),
+    fis_jur: $("#modal-novo_fornecedor").find('input[name="tipo"]:checked').val(),
     razao_social: $("#modal-novo_fornecedor")
       .find('input[name="razao_social"]')
       .val(),
@@ -1336,7 +1460,8 @@ function resetFormFornecedor() {
 
 $("#novoFornecedor_btn").off("click").on("click", SalvarFornecedor);
 
-function SalvarEntryNote() {
+async function SalvarEntryNote() {
+  if ($("#salvar_nota").prop("disabled")) return;
   if (!$("#filial_id").val()) {
     toastr.error("Selecione uma empresa");
     return;
@@ -1353,6 +1478,10 @@ function SalvarEntryNote() {
   }
 
   const numeracao = numeracaoSeries.get(String($("#serie").val() || ""));
+  if (temXml() && numeracao && String(numeracao.origem || "").trim().toUpperCase() !== "T") {
+    toastr.error("A nota veio do XML do fornecedor: escolha uma série de terceiros");
+    return;
+  }
   if (numeracao && numeracao.numero_obrigatorio && !(Number($("#numero_nf").val()) > 0)) {
     toastr.error("Informe o número da nota (a série é de numeração digitada)");
     $("#numero_nf").trigger("focus");
@@ -1360,7 +1489,12 @@ function SalvarEntryNote() {
   }
 
   if (!$("#fornecedor_id").val()) {
-    toastr.error("Selecione um fornecedor");
+    toastr.error(`Selecione um ${rotuloParceiro()}`);
+    return;
+  }
+
+  if (exigeOrigem() && !notaDeOrigem()) {
+    toastr.error("Esta transação exige a nota de origem: busque a nota que está sendo devolvida");
     return;
   }
 
@@ -1379,7 +1513,7 @@ function SalvarEntryNote() {
     return;
   }
 
-  const geraFinanceiro = $("#transacao option:selected").data("gera_financeiro") !== "N";
+  const geraFinanceiro = geraParcelas();
   if (geraFinanceiro && !$("#forma_pagamento_id").val()) {
     toastr.error("Selecione uma forma de pagamento");
     return;
@@ -1392,6 +1526,12 @@ function SalvarEntryNote() {
     return;
   }
 
+  conferirPedidoCompra();
+  if (exigePedido() && !temPedido()) {
+    toastr.error("Esta transação exige um pedido de compra: use Pedido de compra para trazer os itens");
+    return;
+  }
+
   // Verifica se os estados foram carregados
   if (!estadoEmpresa) {
     toastr.error("Erro ao carregar estado da empresa. Tente novamente.");
@@ -1399,7 +1539,7 @@ function SalvarEntryNote() {
   }
 
   if (!estadoFornecedor) {
-    toastr.error("Erro ao carregar estado do fornecedor. Tente novamente.");
+    toastr.error(`Erro ao carregar o estado do ${rotuloParceiro()}: confira a UF no cadastro e tente novamente.`);
     return;
   }
 
@@ -1412,6 +1552,34 @@ function SalvarEntryNote() {
     });
     return;
   }
+
+  if (!$("#data_emissao").val()) {
+    toastr.error("Informe a data de emissão");
+    $("#data_emissao").trigger("focus");
+    return;
+  }
+
+  const chaveNfe = $("#chave_nfe").val();
+  if (chaveNfe && !chaveValida(chaveNfe)) {
+    toastr.error("Chave da NF-e inválida: confira os 44 dígitos");
+    $("#chave_nfe").trigger("focus");
+    return;
+  }
+
+  // Transação com "Perguntar se atualiza o custo médio": a resposta vai com a nota
+  let atualizarCusto;
+  if ($("#transacao option:selected").data("pergunta_custo") === "S") {
+    const r = await Swal.fire({
+      icon: "question", title: "Atualizar o custo médio?",
+      text: "O custo médio dos produtos desta nota, e dos produtos que os usam na composição, será recalculado.",
+      showDenyButton: true, showCancelButton: true, confirmButtonText: "Atualizar", denyButtonText: "Não atualizar", cancelButtonText: "Voltar",
+    });
+    if (!r.isConfirmed && !r.isDenied) return;
+    atualizarCusto = r.isConfirmed ? "S" : "N";
+  }
+
+  const atualizarPedido = await perguntarSituacao();
+  if (atualizarPedido === null) return;
 
   // Aplica o prefixo aos CFOPs dos produtos antes de salvar (garantia)
   aplicarPrefixoCFOPaProdutos();
@@ -1440,6 +1608,8 @@ function SalvarEntryNote() {
   // Outras despesas somam no total da nota (a API reparte entre os itens e grava a composição)
   const outrasDespesas = dadosOutrasDespesas();
   totalNF += outrasDespesas.valor_outras_despesas;
+  const { frete: freteXml = 0, seguro: seguroXml = 0 } = freteSeguroXml();
+  totalNF += freteXml + seguroXml;
 
   let parcelas_seq = $(".parcelas_seq");
   let parcelas_valor = $(".parcelas_valor");
@@ -1460,7 +1630,8 @@ function SalvarEntryNote() {
       documento: $("#serie option:selected").text() + "-",
       fornecedor: $("#fornecedor_id").val(),
       comprador: $("#vendedor_id").val(),
-      valor: parcelas_valor[i].value.replace(".", "").replace(",", "."),
+      valor: lerValor(parcelas_valor[i].value),
+      rateio: rateioDaParcela(lerValor(parcelas_valor[i].value)),
       vencimento: parcelas_vencimento[i].value,
       centro_custo: $("#plano_financeiro_id").val(),
       serie: $("#serie").val(),
@@ -1479,9 +1650,13 @@ function SalvarEntryNote() {
     filial: $("#filial_id").val(),
     serie: $("#serie").val(),
     transacao: $("#transacao").val(),
-    cli_for: "F",
+    ...clienteParaSalvar(),
     codigo_cli_for: $("#fornecedor_id").val(),
     dt_saida_entrada: hojeFormatado,
+    data_emissao: $("#data_emissao").val(),
+    chave_nfe: chaveNfe || undefined,
+    atualizar_custo_medio: atualizarCusto,
+    atualizar_situacao_pedido: atualizarPedido,
     depart: $("#centro_custo_id").val() || null,
     centro_custo: $("#plano_financeiro_id").val(),
     setor_id: $("#setor_id").val(),
@@ -1495,6 +1670,7 @@ function SalvarEntryNote() {
     contas_pagar: parcelas,
     val_prod_manip: totalProdutos - totalDescontos,
     ...outrasDespesas,
+    ...notaParaSalvar(),
   };
   // Número da nota: só quando a série deixa digitar (NUM_AUTO 2 ou 3); no automático a API numera
   if (numeracao && numeracao.numero_editavel && Number($("#numero_nf").val()) > 0) notaData.numero_nf = Number($("#numero_nf").val());
@@ -1507,16 +1683,24 @@ function SalvarEntryNote() {
         ? produto.preco * produto.quantidade * (produto.descontoValor / 100)
         : produto.descontoValor;
     return {
-      produto_id: produto.id,
+      produto_id: String(produto.id).startsWith("novo:") ? undefined : produto.id,
+      // Item do XML do fornecedor: a API tira dele os impostos e cadastra o produto ou a unidade nova
+      ...itemParaSalvar(produto),
       quantidade: produto.quantidade,
       valor_unitario: produto.preco,
       valor_desconto: desconto || 0,
       total: produto.preco * produto.quantidade - (desconto || 0),
       cfop: produto.cfop, // CFOP completo com prefixo (ex: "1.101")
+      // Item do pedido de compra: a API confere o saldo e dá baixa
+      pedido: produto.pedido ? { codigo: produto.pedido.codigo, item: produto.pedido.item } : undefined,
+      // Nota de origem (cliente) e ordem de compra do item
+      item_origem: produto.origem ? produto.origem.item : undefined,
+      ordem_compra: produto.ordem_compra || undefined,
+      item_ordem_compra: produto.item_ordem_compra || undefined,
       // Impostos digitados (033.19 ou transação de impostos digitados); sem eles, a API calcula pela regra
       tributos: produto.tributos || undefined,
       // Unidade escolhida (a API confere se é do produto, o fracionável e as casas decimais)
-      unidade_id: produto.unidade_id || undefined,
+      unidade_id: produto.unidade_id === "nova" ? undefined : produto.unidade_id || undefined,
       unidade: produto.unidade || undefined,
       // Lotes/séries (produto com controle): a rotina de estoque da API valida, cria o lote novo e grava
       lotes: produto.contr_lote_serie ? (produto.lotes || []).map((l) => ({
@@ -1535,7 +1719,9 @@ function SalvarEntryNote() {
     .then((resultado) => {
       // 403 com o caminho da permissão (032.01); 422 com a lista do que corrigir. Os dados continuam na tela.
       if (!resultado.ok || !resultado.dados || !resultado.dados.codigo) {
-        if (resultado.status === 409 && numeracao && numeracao.numero_editavel) {
+        if (resultado.status === 409 && resultado.dados && resultado.dados.campo === "chave_nfe") {
+          Swal.fire({ icon: "warning", title: "Nota já lançada", text: resultado.dados.message }).then(() => $("#chave_nfe").trigger("focus").trigger("select"));
+        } else if (resultado.status === 409 && numeracao && numeracao.numero_editavel) {
           const d = resultado.dados || {};
           const lista = Array.isArray(d.erros) && d.erros.length ? `<ul class="text-left mb-0">${d.erros.map((e) => `<li>${escaparHtml(e)}</li>`).join("")}</ul>` : escaparHtml(d.message || resultado.mensagem || "");
           Swal.fire({ icon: "warning", title: "Número já usado", html: lista || "Este número já existe na série." })
@@ -1548,9 +1734,14 @@ function SalvarEntryNote() {
         return;
       }
       const response = resultado.dados;
-      const semFinanceiro = response.financeiro_gerado === false ? " A transação não gera financeiro: nenhuma parcela foi lançada." : "";
+      const credito = response.credito_cliente;
+      const semFinanceiro = credito
+        ? ` ${credito.tipo === "C" ? "Crédito" : "Débito"} de R$ ${getDecimal(credito.valor)} lançado para o cliente.`
+        : response.financeiro_gerado === false ? " A transação não gera financeiro: nenhuma parcela foi lançada." : "";
+      const criados = (response.produtos_criados || []).length;
+      const cadastrados = criados ? ` ${criados} ${criados === 1 ? "produto cadastrado" : "produtos cadastrados"}.` : "";
       toastr.success(
-        `Nota de entrada #${response.numero_nf} salva com sucesso!${semFinanceiro}`,
+        `Nota de entrada #${response.numero_nf} salva com sucesso!${cadastrados}${semFinanceiro}`,
         "Sucesso",
       );
       $("#nota_id").val(response.codigo);
@@ -1574,7 +1765,7 @@ function SalvarEntryNote() {
 $("#salvar_nota").off("click").on("click", SalvarEntryNote);
 
 // Dados que mudam o cálculo dos impostos
-$(document).on("change", "#filial_id, #transacao, #indicador_presenca, #frete", recalcularImpostos);
+$(document).on("change", "#filial_id, #transacao, #indicador_presenca, #frete, #data_emissao", recalcularImpostos);
 
 $("#transmitirButton").off("click").on("click", function () {
   Transmitir($("#nota_id").val());

@@ -1,14 +1,15 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { itensMenu, escapar, base } from "../../../helpers/acoes_registro.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
+import { lancarCte } from "./lancar_cte.js";
 
 /*
  * Ações dos documentos fiscais recebidos (menu "Mais ações" da linha, da prévia e manifestação em lote):
  *   NF-e: ciência, confirmação, desconhecimento, operação não realizada (justificativa 15 a 255);
  *   CT-e: prestação do serviço em desacordo (justificativa 15 a 255);
  *   XML completo (pede a ciência antes, quando a nota ainda não tem: a ciência obriga a uma manifestação conclusiva),
- *   baixar XML, DANFE, abrir a nota lançada e "lançar pelo SAX desktop" (o lançamento da entrada na web é a etapa 6).
- * Sem a permissão (data-aviso-manifestar na .tela) o item aparece e o clique mostra o aviso; a API confere de novo.
+ *   baixar XML, DANFE, abrir a nota lançada e "Lançar a entrada" (NF-e: tela da nota de entrada; CT-e: lancar_cte.js).
+ * Sem a permissão (data-aviso-manifestar e data-aviso-lancar na .tela) o item aparece e o clique mostra o aviso; a API confere de novo.
  */
 
 export const EVENTOS = {
@@ -44,6 +45,9 @@ export function motivoIndisponivel(r, evento) {
 export const motivoSemDanfe = (r) => (r.tipo !== "NFE" ? "" : r.motivo_sem_danfe || "");
 export const motivoSemXml = (r) => r.motivo_sem_xml || "";
 
+/** Motivo de o documento não poder ser lançado ('' = pode). Calculado pela API (cancelado, já lançado, sem o XML completo...). */
+export const motivoSemLancar = (r) => r.motivo_sem_lancar || "";
+
 export function menuAcoes(r) {
     const eventos = Object.entries(EVENTOS).filter(([, d]) => d.tipo === r.tipo)
         .map(([chave, d]) => [chave, d.icone, d.rotulo, { permissao: "manifestar", indisponivel: motivoIndisponivel(r, chave) }]);
@@ -52,7 +56,7 @@ export function menuAcoes(r) {
         ...(r.tipo === "NFE" ? [["xml_completo", "fa-cloud-download-alt", "Baixar o XML completo da SEFAZ", { indisponivel: daWeb(r) ? "" : MOTIVO_DESKTOP }], ["danfe", "fa-file-pdf", "DANFE", { indisponivel: motivoSemDanfe(r) }]] : []),
         ["xml", "fa-file-code", "Baixar XML", { indisponivel: motivoSemXml(r) }],
     ];
-    const lancamento = r.nota_lancada ? [["nota", "fa-file-invoice", "Abrir a nota lançada"]] : [["lancar", "fa-desktop", "Lançar a entrada pelo SAX desktop"]];
+    const lancamento = r.nota_lancada ? [["nota", "fa-file-invoice", "Abrir a nota lançada"]] : [["lancar", "fa-file-import", r.tipo === "CTE" ? "Lançar o frete" : "Lançar a entrada", { indisponivel: motivoSemLancar(r) }]];
     return itensMenu([["Manifestação", eventos], ["Documento", documento], ["Lançamento", lancamento]], { atributo: "acao-dfe", codigo: r.id });
 }
 
@@ -148,14 +152,30 @@ export async function xmlCompleto(d) {
     return true;
 }
 
-function lancarPeloDesktop(d) {
-    const caminho = d.tipo === "CTE" ? "Vendas &gt; Consulta Manifestos CTe &gt; aba Faturar" : "Vendas &gt; Manifestos NFe &gt; aba Faturar (ou, na nota fiscal, \"Importar do Manifesto do Destinatário\")";
-    Swal.fire({
-        icon: "info", title: "Lançar a entrada pelo SAX desktop",
-        html: `O lançamento da nota de entrada a partir do ${d.tipo === "CTE" ? "CT-e" : "XML da NF-e"} ainda é feito no SAX desktop:<br><b>${caminho}</b>.
-            ${d.tipo === "NFE" ? '<p class="small text-muted mt-2 mb-0">O desktop precisa da nota manifestada e do XML completo: baixe o XML completo aqui antes. Confira na prévia se o fornecedor e os produtos estão cadastrados.</p>' : ""}`,
-        confirmButtonColor: "#1e1d3f", confirmButtonText: "Entendi",
-    });
+/** NF-e: abre a nota de entrada com o XML do documento. CT-e: janela "Lançar o frete" (um ou vários). */
+export async function lancarEntrada(docs, aoConcluir) {
+    const aviso = avisoPermissao("lancar");
+    if (aviso) { Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8" }); return; }
+    const aptos = docs.filter((d) => !motivoSemLancar(d));
+    if (!aptos.length) {
+        Swal.fire({ icon: "info", title: "Lançar a entrada", text: docs.length === 1 ? motivoSemLancar(docs[0]) : "Nenhum dos documentos selecionados pode ser lançado.", confirmButtonText: "Entendi" });
+        return;
+    }
+    if (docs.length === 1 && aptos[0].tipo === "NFE") {
+        location.href = `${base()}/financial/billings/entry_note?${new URLSearchParams({ documento: aptos[0].id, empresa: aptos[0].empresa })}`;
+        return;
+    }
+    const ctes = aptos.filter((d) => d.tipo === "CTE");
+    if (!ctes.length) {
+        Swal.fire({ icon: "info", title: "Lançar CT-e", text: "O lançamento de vários de uma vez vale só para CT-e. A NF-e é lançada uma por vez, em Mais ações > Lançar a entrada.", confirmButtonText: "Entendi" });
+        return;
+    }
+    if (new Set(ctes.map((d) => Number(d.empresa))).size > 1) {
+        Swal.fire({ icon: "warning", title: "Lançar CT-e", text: "Selecione CT-e de uma empresa só por vez.", confirmButtonText: "Entendi" });
+        return;
+    }
+    if (ctes.length < docs.length) toastr["info"](`${docs.length - ctes.length} selecionado(s) ficam de fora: NF-e, já lançados, cancelados ou sem XML.`);
+    await lancarCte(ctes, aoConcluir);
 }
 
 /** Liga os cliques do menu. registro(id) devolve a linha; abrirPrevia(id); aoConcluir() depois de gravar. */
@@ -173,7 +193,7 @@ export function ligarAcoes({ registro = () => null, abrirPrevia = () => {}, aoCo
             case "xml": window.open(`${base()}/sales/received_documents/xml/${id}`, "_blank"); return;
             case "danfe": window.open(`${base()}/sales/received_documents/danfe/${id}`, "_blank"); return;
             case "nota": location.href = `${base()}/financial/billings/view/${d.nota_lancada}`; return;
-            case "lancar": lancarPeloDesktop(d); return;
+            case "lancar": lancarEntrada([d], aoConcluir); return;
             default:
         }
     });

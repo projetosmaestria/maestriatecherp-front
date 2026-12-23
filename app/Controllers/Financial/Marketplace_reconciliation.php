@@ -6,8 +6,8 @@ use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
- * Financeiro > Conciliação marketplace (Mercado Livre), etapa 2: relatório de liberações importado do painel do
- * Mercado Pago, vendas agrupadas pelo pedido com a situação, baixa em lote, lançamentos avulsos, vínculo manual,
+ * Financeiro > Conciliação marketplace (Mercado Livre, Shopee, Pagar.me e Mercado Pago): recebimentos do arquivo
+ * ou da API, vendas agrupadas pelo pedido com a situação, baixa em lote, lançamentos avulsos, vínculo manual,
  * lotes e estorno. As regras e gravações ficam na API (/conciliacao_marketplace, services/marketplace/mercado_livre).
  *
  * Permissão 465 - Conciliação de Arquivos MarketPlace (Aba Financeiro > Recebimentos): .01 Acessar, .02 Processar,
@@ -138,7 +138,7 @@ class Marketplace_reconciliation extends BaseController
             ];
             $linhas = array_map(fn($v) => [
                 self::data($v->data),
-                ['texto' => $v->numero !== '' ? 'Pedido ' . $v->numero : $v->tipo_texto, 'sub' => $v->numero !== '' ? $v->tipo_texto : ($v->referencia ?: '')],
+                ['texto' => $v->numero !== '' ? 'Pedido ' . $v->numero : $v->tipo_texto, 'sub' => $v->numero !== '' ? $v->tipo_texto . (self::parcelas($v) !== '' ? ' · parcela ' . self::parcelas($v) : '') : ($v->referencia ?: '')],
                 self::moeda($v->valor_titulo),
                 ['texto' => self::moeda($v->total_despesas), 'sub' => empty($v->comissoes->difere) ? '' : 'Comissão difere'],
                 self::moeda($v->liquido),
@@ -149,7 +149,7 @@ class Marketplace_reconciliation extends BaseController
         }
 
         $linhas = [[
-            'Data de liberação', 'Pedido do Mercado Livre', 'Tipo', 'Referência', 'Valor bruto', 'Desconto', 'Valor do título',
+            'Data de liberação', 'Pedido do marketplace', 'Parcela', 'Tipo', 'Referência', 'Valor bruto', 'Desconto', 'Valor do título',
             'Tarifa de venda', 'Frete', 'Parcelamento', 'Impostos', 'Custo de desconto (despesa)', 'Líquido', 'Situação', 'Motivo', 'Pedido no Maestria ERP', 'Cliente', 'Títulos', 'Lotes',
         ]];
         if ($conferir) {
@@ -158,7 +158,7 @@ class Marketplace_reconciliation extends BaseController
         foreach ($vendas as $v) {
             $titulos = implode(', ', array_map(fn($t) => ($t->documento ?: $t->id), (array) ($v->titulos ?? [])));
             $linhas[] = [
-                self::data($v->data), $v->numero, $v->tipo_texto, $v->referencia, $v->valor_bruto, $v->desconto, $v->valor_titulo,
+                self::data($v->data), $v->numero, self::parcelas($v), $v->tipo_texto, $v->referencia, $v->valor_bruto, $v->desconto, $v->valor_titulo,
                 $v->despesas->comissao ?? 0, $v->despesas->frete ?? 0, $v->despesas->parcelamento ?? 0, $v->despesas->impostos ?? 0, $v->despesas->cupom ?? 0, $v->liquido,
                 self::SITUACOES[$v->situacao] ?? $v->situacao, strip_tags($v->motivo), isset($v->pedido) && $v->pedido ? $v->pedido->id : '',
                 isset($v->pedido) && $v->pedido ? ($v->pedido->cliente_nome ?? '') : '', $titulos, implode(', ', (array) ($v->lotes ?? [])),
@@ -172,7 +172,7 @@ class Marketplace_reconciliation extends BaseController
         }
         return $formato === 'csv'
             ? $exportacao->csv($arquivo, $linhas)
-            : $exportacao->xlsx($arquivo, 'Conciliação marketplace', $linhas, $filtros, [2]);
+            : $exportacao->xlsx($arquivo, 'Conciliação marketplace', $linhas, $filtros, [2, 3]);
     }
 
     private function descreverFiltros($dados, string $situacao, string $texto, int $selecionados): string
@@ -192,6 +192,13 @@ class Marketplace_reconciliation extends BaseController
             }
         }
         return implode(' · ', $partes);
+    }
+
+    /** "2/6" ou "1 a 6/6", quando a venda foi recebida em parcelas (Pagar.me). */
+    private static function parcelas($v): string
+    {
+        $p = $v->parcelas ?? null;
+        return $p ? $p->inicio . ($p->fim > $p->inicio ? ' a ' . $p->fim : '') . '/' . $p->total : '';
     }
 
     private static function textoBusca($v): string

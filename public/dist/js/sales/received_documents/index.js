@@ -1,6 +1,6 @@
 import { criarListagem, registros } from "./utils/listagem.js";
 import { criarPrevia } from "./utils/detalhe.js";
-import { ligarAcoes, manifestar, EVENTOS, definirEmpresasWeb } from "./utils/acoes.js";
+import { ligarAcoes, manifestar, lancarEntrada, EVENTOS, definirEmpresasWeb } from "./utils/acoes.js";
 import { api_get } from "../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
@@ -13,7 +13,7 @@ import { escapar, dataBr } from "../../helpers/acoes_registro.js";
 /*
  * Venda e Faturamento > Documentos fiscais recebidos (NF-e e CT-e destinados às empresas, pela Distribuição DF-e):
  * filtros na tela (empresa, tipo, manifestação, período), filtro avançado, colunas, prévia com a conferência,
- * manifestação (linha, prévia e em lote), XML, DANFE, exportação e "Buscar na SEFAZ" (só fora da espera da SEFAZ).
+ * manifestação (linha, prévia e em lote), lançamento da entrada (NF-e) e do frete (CT-e, um ou vários), XML, DANFE, exportação e "Buscar na SEFAZ" (só fora da espera da SEFAZ).
  */
 
 const CHAVE_FILTROS = "documentos_recebidos_filtros";
@@ -153,6 +153,7 @@ $(async function () {
     const atualizarSelecionados = () => {
         const n = selecionados().length;
         $("#btnManifestarSelecionados").prop("disabled", n === 0).find("span").text(n ? `Manifestar (${n})` : "Manifestar selecionados");
+        $("#btnLancarCte").prop("disabled", n === 0).find("span").text(n ? `Lançar CT-e (${n})` : "Lançar CT-e");
     };
     const montarGrid = () => {
         if (tabela) tabela.destroy();
@@ -188,6 +189,14 @@ $(async function () {
         const docs = selecionados().map((id) => registros.get(id)).filter(Boolean);
         if (docs.length < selecionados().length) toastr["info"]("Só os selecionados desta página entram na manifestação.");
         if (docs.length && await manifestar(docs, $(this).data("lote"))) aposAcao();
+    });
+
+    // Vários CT-e de uma vez viram notas de frete; a NF-e selecionada fica de fora (é lançada uma por vez)
+    $("#btnLancarCte").on("click", async function () {
+        if ($(this).is("[data-sem-permissao]")) return;
+        const docs = selecionados().map((id) => registros.get(id)).filter(Boolean);
+        if (docs.length < selecionados().length) toastr["info"]("Só os selecionados desta página entram no lançamento.");
+        if (docs.length) await lancarEntrada(docs, aposAcao);
     });
 
     let temporizador = null;
