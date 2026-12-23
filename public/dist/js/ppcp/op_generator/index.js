@@ -48,8 +48,9 @@ async function abrirPedido(escolhido) {
         if (!r.isConfirmed) return;
     }
     Swal.fire({ title: "Carregando o pedido", text: "Buscando a estrutura e o roteiro de cada produto.", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-    const [r] = await Promise.all([api_requisicao("GET", `/pedido/${encodeURIComponent(escolhido.codigo)}`, null, { silencioso: true }), carregarCadastros()]);
+    const [r] = await Promise.all([api_requisicao("GET", `/pedido/${encodeURIComponent(escolhido.codigo)}?tela=ppcp`, null, { silencioso: true }), carregarCadastros()]);
     if (!r.ok) { avisarErroApi(r, "Não foi possível abrir o pedido"); return; }
+    if (!r.dados || !r.dados.codigo) { Swal.fire({ icon: "warning", title: "Pedido não encontrado", text: "O pedido foi excluído ou é de outro vendedor. Atualize a lista e escolha de novo.", confirmButtonColor: AZUL }); return; }
     const itens = (r.dados && r.dados.produtos) || [];
     if (!itens.length) { Swal.fire({ icon: "warning", title: "Pedido sem produtos", text: "Este pedido não tem produtos para gerar ordem de produção.", confirmButtonColor: AZUL }); return; }
     pedido = escolhido;

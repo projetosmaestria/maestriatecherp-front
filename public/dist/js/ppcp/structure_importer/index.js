@@ -22,8 +22,9 @@ const erroPlanilha = (texto) => { $("#erro_planilha").toggleClass("d-none", !tex
 const corpo = () => ({ pedido_id: pedido.codigo, produto_pai_id: produto.codigo, itens: leitura.linhas });
 
 async function abrirPedido(escolhido) {
-    const r = await api_requisicao("GET", `/pedido/${encodeURIComponent(escolhido.codigo)}`);
+    const r = await api_requisicao("GET", `/pedido/${encodeURIComponent(escolhido.codigo)}?tela=ppcp`);
     if (!r.ok) { avisarErroApi(r, "Não foi possível abrir o pedido"); return; }
+    if (!r.dados || !r.dados.codigo) { Swal.fire({ icon: "warning", title: "Pedido não encontrado", text: "O pedido foi excluído ou é de outro vendedor. Atualize a lista e escolha de novo.", confirmButtonColor: AZUL }); return; }
     produtos = ((r.dados && r.dados.produtos) || []).map((i) => ({ codigo: (i.produto || {}).codigo ?? i.produto_id, descricao: (i.produto || {}).descricao || "Item sem descrição", ref: (i.produto || {}).num_original || "", quantidade: i.quantidade, unidade: i.unidade || "UN" }));
     if (!produtos.length) { Swal.fire({ icon: "warning", title: "Pedido sem produtos", text: "Este pedido não tem produtos para receber a estrutura.", confirmButtonColor: AZUL }); return; }
     pedido = escolhido;

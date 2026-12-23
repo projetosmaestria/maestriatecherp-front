@@ -430,6 +430,8 @@ const FORA_DO_TESTE = [
   { rota: 'financial/title_grouping/receipts', modulo: 3, nome: 'Agrupar recebimentos', motivo: 'tela de operação (agrupar títulos), com duas grids' },
   { rota: 'general/cte_consultation/lote_notas', modulo: 1, nome: 'Gerar CT-e das notas', motivo: 'tela de operação (configuração, notas marcadas e conferência dos CT-e a gerar)' },
   { rota: 'ppcp/loading_forecast', modulo: 9, nome: 'Previsão de carregamento', motivo: 'relatório agrupado por data, com uma grid para cada grupo' },
+  { rota: 'ppcp/op_generator', modulo: 9, nome: 'Gerador de OPs', motivo: 'tela de operação em etapas; a grid só escolhe o pedido' },
+  { rota: 'ppcp/structure_importer', modulo: 9, nome: 'Importador de estruturas', motivo: 'utilitário de importação em etapas; a grid só escolhe o pedido' },
   { rota: 'ppcp/reworks/analysis', modulo: 9, nome: 'Análise de retrabalhos', motivo: 'painel de análise (indicadores e gráficos; as tabelas são o detalhe do painel)' },
   { rota: 'crm/cards', modulo: 6, nome: 'Cartões', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
   { rota: 'crm/cash_flow', modulo: 6, nome: 'Fluxo de caixa realizado', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
