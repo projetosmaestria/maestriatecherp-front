@@ -44,9 +44,13 @@ function participante(f) {
         </section>`;
 }
 
+/** NF-e, NFC-e ou NFS-e da nota, com a situação dela. */
+const documentoDa = (f) => f.documento || { tipo: "nfe", nome: "NF-e", ...f.nfe };
+
 function nota(f) {
     const n = f.nfe;
-    const situacao = `<span class="badge badge-${SELO_NFE[n.situacao] || "light border"}">${escapar(n.situacao_texto)}</span>`;
+    const d = documentoDa(f);
+    const situacao = `<span class="badge badge-${SELO_NFE[d.situacao] || "light border"}">${escapar(d.situacao_texto)}</span>`;
     return `
         <section class="pd-secao">
             <h3>Nota</h3>
@@ -56,13 +60,14 @@ function nota(f) {
             ${linha("Emissão", dataBr(f.data_emissao))}
             ${linha(f.tipo === "E" ? "Entrada" : "Saída", dataBr(f.data_saida_entrada))}
             ${linha(f.tipo === "E" ? "Comprador" : "Vendedor", escapar(f.vendedor))}
-            ${linha("NF-e", situacao)}
+            ${linha(escapar(d.nome), situacao)}
+            ${d.tipo === "nfse" && d.numero ? linha("Número da NFS-e", `<span class="grid-numero">${escapar(d.numero)}</span>`) : ""}
             ${n.chave ? `<div class="pd-linha"><span>Chave de acesso</span><span><button type="button" class="btn btn-sm btn-light border py-0 btn-copiar-chave" data-chave="${escapar(n.chave)}" title="Copiar a chave"><i class="far fa-copy mr-1"></i>Copiar</button></span></div>
                 <div class="grid-numero small mb-1" style="word-break:break-word">${escapar(chaveFormatada(n.chave))}</div>` : ""}
             ${linha("Protocolo", n.protocolo ? `<span class="grid-numero">${escapar(n.protocolo)}</span>` : "")}
             ${n.motivo && n.situacao !== "A" ? `<div class="grid-subtitulo mt-1">${escapar(n.motivo)}</div>` : ""}
             ${linha("Cancelada em", f.cancelada ? dataBr(f.data_cancelamento) || "sim" : "")}
-            ${linha("Enviada por e-mail", dataBr(n.envio_email))}
+            ${linha("Enviada por e-mail", dataBr(d.envio_email))}
         </section>`;
 }
 
@@ -123,9 +128,10 @@ function pedidos(f) {
 
 export function desenharResumo(f) {
     const tipo = f.tipo === "E" ? '<span class="badge badge-primary">Entrada</span>' : '<span class="badge badge-danger">Saída</span>';
-    const situacao = `<span class="badge badge-${SELO_NFE[f.nfe.situacao] || "light border"}">${escapar(f.nfe.situacao_texto)}</span>`;
+    const d = documentoDa(f);
+    const situacao = `<span class="badge badge-${SELO_NFE[d.situacao] || "light border"}">${escapar(d.situacao_texto)}</span>`;
     const titulo = `NF ${escapar(f.numero)} · ${escapar(f.participante.nome || "")}`;
-    const subtitulo = `Série ${escapar(f.serie.nome || f.serie.codigo)} · Empresa ${escapar(f.filial)} · ${tipo} ${situacao}${f.cancelada && f.nfe.situacao !== "C" ? ' <span class="badge badge-danger">Cancelada</span>' : ""}`;
+    const subtitulo = `Série ${escapar(f.serie.nome || f.serie.codigo)} · Empresa ${escapar(f.filial)} · ${tipo} ${situacao}${f.cancelada && d.situacao !== "C" ? ' <span class="badge badge-danger">Cancelada</span>' : ""}`;
     const corpo = participante(f) + nota(f) + valores(f) + itens(f) + titulos(f) + pedidos(f);
     const rodape = rodapePrevia({
         abrir: `${base()}/financial/billings/view/${encodeURIComponent(f.codigo)}`,

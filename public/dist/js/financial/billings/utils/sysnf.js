@@ -1,12 +1,13 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { SITUACOES_NFE } from "./listagem.js";
 import { cancelarFaturamento } from "./alteracoes.js";
+import { baixarXml, enviarEmail } from "./nota_fiscal.js";
 
 /*
  * Gerenciador de faturamentos > visualização > card "Documento fiscal" (NF-e, NFC-e e NFS-e pelo SysNF).
  * O card só aparece quando a empresa emite aquele documento pelo SysNF (GET /sysnf/faturamento/:id). A emissão é o botão
  * "Transmitir" da barra (POST /faturamentos/transmitir, que a API encaminha ao SysNF); aqui ficam conferir o cadastro, consultar
- * a SEFAZ, imprimir, baixar o XML, cancelar (033.03, pelo cancelamento do faturamento) e carta de correção. API:
+ * a SEFAZ, imprimir, baixar o XML, enviar por e-mail, cancelar (033.03, pelo cancelamento do faturamento) e carta de correção. API:
  * api/docs/sysnf/nfe.md e nfse.md (permissão 033.20).
  */
 
@@ -19,7 +20,8 @@ const ACOES = {
     previa: { situacoes: ["N", "R"], tipos: ["nfe", "nfce", "nfse"] },
     consultar: { situacoes: ["R", "T", "P", "A", "D", "C"], tipos: ["nfe", "nfce", "nfse"] },
     pdf: { situacoes: ["A", "C"], tipos: ["nfe", "nfce", "nfse"] },
-    xml: { situacoes: ["A", "C", "D"], tipos: ["nfe", "nfce"] },
+    xml: { situacoes: ["A", "C", "D"], tipos: ["nfe", "nfce", "nfse"] },
+    email: { situacoes: ["A"], tipos: ["nfe", "nfce", "nfse"] },
     cce: { situacoes: ["A"], tipos: ["nfe"] },
     cancelar: { situacoes: ["A"], tipos: ["nfe", "nfce", "nfse"] },
 };
@@ -168,6 +170,8 @@ export function ligarSysnf() {
             else if (acao === "consultar") await consultar();
             else if (acao === "cancelar") await cancelar();
             else if (acao === "cce") await cartaDeCorrecao();
+            else if (acao === "email") await enviarEmail(codigoAtual);
+            else if (acao === "xml" && doc.tipo === "nfse") await baixarXml(codigoAtual);
             else await arquivo(acao);
         } finally {
             botao.prop("disabled", false);

@@ -85,7 +85,7 @@ $titulo = ['create' => 'Nova variável de DRE', 'edit' => 'Editar variável de D
                             <div class="form-group">
                                 <label for="transacoes" class="obrigatorio">Transações da variável</label>
                                 <select class="form-control" id="transacoes" name="transacoes" multiple <?= $bloqueio ?>></select>
-                                <div class="ajuda">Só as notas destas transações entram nesta variável, com ou sem "Gerar BI", e o filtro de transações do DRE Gerencial não muda o valor dela. As devoluções só são abatidas quando foram feitas a partir de uma nota de venda destas transações (a devolução sem a nota de origem não entra). Aparecem as transações de saída de venda, prestação ou outra das empresas liberadas para você.</div>
+                                <div class="ajuda">Só as notas destas transações entram nesta variável, com ou sem "Gerar BI", e o filtro de transações do DRE Gerencial não muda o valor dela. As devoluções só são abatidas quando foram feitas a partir de uma nota de venda destas transações (a devolução sem a nota de origem não entra). Aparecem as transações de saída de venda, prestação, devolução de compra ou outra das empresas liberadas para você. A devolução de compra soma o valor das notas dela: para abater, coloque a variável subtraindo no bloco do modelo.</div>
                                 <div class="campo-alerta d-none" id="alerta_transacoes"></div>
                             </div>
                         </div>
