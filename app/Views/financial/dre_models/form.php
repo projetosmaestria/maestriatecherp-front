@@ -129,7 +129,7 @@ $titulo = ['create' => 'Novo modelo de DRE', 'edit' => 'Editar modelo de DRE', '
                 <div class="card-body">
                     <p class="ajuda mb-3">
                         <i class="fas fa-info-circle mr-1"></i> Monte o DRE de cima para baixo (Receita bruta, Deduções, Receita líquida, CMV, Lucro bruto...).
-                        Cada bloco soma contas do plano financeiro (receitas menos despesas, com as subcontas), usa uma variável (calculada pelo sistema, como o CMV, ou digitada no DRE)
+                        Cada bloco soma contas do plano financeiro (receitas menos despesas, com as subcontas), usa uma ou mais variáveis (calculadas pelo sistema, como o CMV, ou digitadas no DRE)
                         ou faz uma fórmula com os blocos <b>anteriores</b>. Sinal "−" deixa o bloco sempre negativo. Marque um bloco como base do % (normalmente a Receita líquida).
                     </p>
 
@@ -280,12 +280,12 @@ $titulo = ['create' => 'Novo modelo de DRE', 'edit' => 'Editar modelo de DRE', '
 <!-- Template da Linha de Variável do Bloco -->
 <script id="template-bloco-variavel" type="text/template">
     <div class="bloco-variavel-row mb-2">
-        <div class="formula-ref-row mb-0">
-            <select class="form-control bloco-variavel-operador" style="max-width: 130px;" aria-label="Operação da variável" __DISABLED__>
+        <div class="formula-ref-row flex-wrap mb-0">
+            <select class="form-control bloco-variavel-operador" style="flex: 0 0 116px;" aria-label="Operação da variável" __DISABLED__>
                 <option value="+">+ Soma</option>
                 <option value="-">− Subtrai</option>
             </select>
-            <select class="form-control bloco-variavel" aria-label="Variável" __DISABLED__></select>
+            <select class="form-control bloco-variavel" style="flex: 1 1 220px; min-width: 0;" aria-label="Variável" __DISABLED__></select>
             <button type="button" class="btn btn-sm btn-outline-danger btn-remover-variavel" title="Remover variável" aria-label="Remover variável" __DISABLED__><i class="fas fa-times"></i></button>
         </div>
         <div class="ajuda bloco-variavel-ajuda"></div>
