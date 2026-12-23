@@ -76,7 +76,7 @@ const itemProduto = (p) => ({
 const itemColaborador = (r) => ({ codigo: r.codigo, titulo: r.nome, subtitulo: r.apelido || "", detalhes: [{ icone: "fa-envelope", texto: r.email }] });
 
 const BUSCA_FERRAMENTA = {
-    titulo: "Ferramenta", endpoint: "/ferramenta/", params: { ativo: "S" }, placeholder: "Produto, referência ou código",
+    titulo: "Ferramenta", endpoint: "/ferramenta/", params: { ativo: "S" }, placeholder: "Produto, referência, código de barras ou código",
     ordem: { campo: "descricao_produto", ordem: "asc" }, item: itemFerramenta,
 };
 

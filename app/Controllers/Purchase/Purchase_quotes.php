@@ -132,6 +132,8 @@ class Purchase_quotes extends BaseController
             'conferir' => '028.09',
             // Imprimir (Visualizar no desktop): orçamento 027.06, pedido 028.04
             'imprimir' => '027.06', 'imprimir-pedido' => '028.04',
+            // Enviar por e-mail ao fornecedor: a mesma permissão de imprimir, como no desktop
+            'email' => '027.06', 'email-pedido' => '028.04',
         ];
         return implode(' ', array_filter(array_map(fn($acao, $codigo) => bloqueio_permissao($codigo, 'data-aviso-' . $acao), array_keys($avisos), $avisos)));
     }
@@ -414,6 +416,50 @@ class Purchase_quotes extends BaseController
             return $this->paginaErro($status, $dados->message ?? 'Não foi possível gerar a impressão agora. Feche esta aba e tente novamente.');
         }
 
+        [$arquivo, $nome] = $this->pdfImpressao($dados, $comPrecos);
+        return $this->response->setContentType('application/pdf')
+            ->setHeader('Content-Disposition', 'inline; filename="' . $nome . '.pdf"')
+            ->setBody($arquivo);
+    }
+
+    /**
+     * "Enviar por e-mail" ao fornecedor (Mais ações): gera o mesmo PDF da impressão e entrega à API
+     * (POST /orcamentos_compra/:id/email), que confere a permissão (027.06 / 028.04), junta os anexos escolhidos e envia
+     * pela conta de e-mail da empresa.
+     * POST purchase/purchase_quotes/email/{id}  { para, cc, mensagem, precos, anexos: [códigos] }
+     */
+    public function email($id)
+    {
+        $id = (int) $id;
+        $corpo = json_decode((string) $this->request->getBody(), true) ?: [];
+        $resposta = $this->curl->request('GET', 'orcamentos_compra/impressao', ['http_errors' => false, 'timeout' => 120, 'query' => ['codigos' => $id]]);
+        $dados = json_decode((string) $resposta->getBody());
+        if ($resposta->getStatusCode() !== 200 || empty($dados->data)) {
+            $status = in_array($resposta->getStatusCode(), [401, 403, 404, 422], true) ? $resposta->getStatusCode() : 502;
+            return $this->response->setStatusCode($status)->setJSON(['message' => $dados->message ?? 'Não foi possível gerar o PDF agora. Tente novamente.']);
+        }
+        try {
+            [$arquivo, $nome] = $this->pdfImpressao($dados, !array_key_exists('precos', $corpo) || !empty($corpo['precos']));
+        } catch (\Throwable $e) {
+            log_message('error', 'PDF do e-mail da compra {id}: {erro}', ['id' => $id, 'erro' => $e->getMessage()]);
+            return $this->response->setStatusCode(500)->setJSON(['message' => 'O PDF não pôde ser gerado; o e-mail não foi enviado.']);
+        }
+        $envio = $this->curl->request('POST', 'orcamentos_compra/' . $id . '/email', [
+            'http_errors' => false,
+            'timeout' => 150,
+            'json' => [
+                'para' => (string) ($corpo['para'] ?? ''), 'cc' => (string) ($corpo['cc'] ?? ''), 'mensagem' => (string) ($corpo['mensagem'] ?? ''),
+                'anexos' => array_values(array_filter(array_map('intval', (array) ($corpo['anexos'] ?? [])))),
+                'pdf' => ['nome' => $nome, 'conteudo' => base64_encode($arquivo)],
+            ],
+        ]);
+        $retorno = json_decode((string) $envio->getBody(), true) ?: ['message' => 'O servidor não respondeu. Confira nas observações se o e-mail saiu antes de enviar de novo.'];
+        return $this->response->setStatusCode($envio->getStatusCode())->setJSON($retorno);
+    }
+
+    /** PDF da impressão (dados de GET /orcamentos_compra/impressao). Devolve [conteúdo, nome sem extensão]. */
+    private function pdfImpressao($dados, bool $comPrecos): array
+    {
         $logos = [];
         foreach ((array) ($dados->logos ?? []) as $filial => $logo) {
             $logos[$filial] = $logo ? Exportacao::logoDataUri($logo->mime ?? '', $logo->base64 ?? '') : null;
@@ -443,9 +489,7 @@ class Purchase_quotes extends BaseController
         $nome = count($dados->data) === 1
             ? ($primeiro->tipo === 'pedido' ? 'pedido-de-compra-' : ($comPrecos ? 'orcamento-de-compra-' : 'cotacao-de-compra-')) . $primeiro->codigo
             : 'orcamentos-de-compra-' . date('Ymd-Hi');
-        return $this->response->setContentType('application/pdf')
-            ->setHeader('Content-Disposition', 'inline; filename="' . $nome . '.pdf"')
-            ->setBody($pdf->output());
+        return [$pdf->output(), $nome];
     }
 
     /** Página simples de erro na aba aberta para o PDF (a mensagem da API pode trazer <br>, <b> e <small>). */
