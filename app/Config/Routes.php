@@ -1355,6 +1355,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('integracoes/lojaintegrada/pedidos/exportar/(:alpha)', 'LojaIntegrada::exportar/$1');
         $routes->get('integracoes/lojaintegrada/(:num)', 'LojaIntegrada::index/$1');
         // Integrações > SIS eCommerce (configuração por empresa, canais de venda e pedidos lidos da loja)
+        $routes->get('integracoes/distribuidor', 'Distribuidor::index');
+        $routes->get('integracoes/distribuidor/pedidos', 'Distribuidor::pedidos');
+        $routes->get('integracoes/distribuidor/pedidos/exportar/(:alpha)', 'Distribuidor::exportar/$1');
+        $routes->get('integracoes/distribuidor/(:num)', 'Distribuidor::index/$1');
         $routes->get('integracoes/commerceplus', 'Commerceplus::index');
         $routes->get('integracoes/commerceplus/pedidos', 'Commerceplus::pedidos');
         $routes->get('integracoes/commerceplus/pedidos/exportar/(:alpha)', 'Commerceplus::exportar/$1');
