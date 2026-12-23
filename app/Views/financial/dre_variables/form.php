@@ -71,7 +71,7 @@ $titulo = ['create' => 'Nova variável de DRE', 'edit' => 'Editar variável de D
                                 <div class="ajuda" id="ajuda_calculo">O que o DRE Gerencial calcula nesta variável.</div>
                             </div>
                         </div>
-                        <div class="col-12 col-md-6 col-lg-8">
+                        <div class="col-12 col-md-6 col-lg-8" id="bloco_transacoes_modo">
                             <div class="form-group">
                                 <label for="transacoes_modo" class="obrigatorio">Transações consideradas</label>
                                 <select class="form-control" id="transacoes_modo" name="transacoes_modo" data-segmentos <?= $bloqueio ?>>
