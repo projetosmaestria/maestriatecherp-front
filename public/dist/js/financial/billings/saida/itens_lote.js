@@ -1,5 +1,6 @@
 import { api_requisicao } from "../../../helpers/api/requisicao.js";
 import { estado, lerNum, arred, fmt, fmtQtd, reais, escapar, mudou, semPermissao, editar } from "./util.js";
+import { definirSituacao, corpoSituacao, situacaoEscolhida } from "./situacao.js";
 import { ORIGENS, CFOPS_DRAWBACK, digitos, campo, previaDoItem, precificar, desenharItens, registrarAcoes, ganchos } from "./itens.js";
 
 /*
@@ -8,6 +9,7 @@ import { ORIGENS, CFOPS_DRAWBACK, digitos, campo, previaDoItem, precificar, dese
  *  - unidade de medida: escolhida no item ou, em lote, menor número de itens, número de itens igual a 1, padrão de entrada
  *    ou padrão de saída (AltUnidades, l. 8663). Converte quantidade, preço, desconto e custo; o preço calculado é refeito
  *    na unidade nova. O item sem a unidade pedida fica como está e aparece no aviso (o desktop apagava a unidade dele);
+ *  - situação do item (situacao.js): aprovado, cortesia, garantia ou repasse direto, com o efeito que a transação dá;
  *  - CFOP, ordem de compra e drawback (só nos CFOPs 7.127 e 7.211);
  *  - origem, ICMS, IPI e PIS/COFINS (033.19): cada grupo no lugar da regra fiscal, só nele (tributos.grupos da API); o
  *    resto do item continua pela regra. "Voltar à regra fiscal" desfaz;
@@ -83,6 +85,7 @@ function converter(i, nova) {
     i.quantidade = quantidade;
     i.valor_unitario = arred((i.valor_unitario / atual.fator_val) * nova.fator_val, 6);
     i.desconto = arred(quantidade * i.valor_unitario * perc);
+    if (i.guardado) i.guardado.valor_unitario = arred((i.guardado.valor_unitario / atual.fator_val) * nova.fator_val, 6);
     if (i.custo_unitario !== null && i.custo_unitario !== undefined) i.custo_unitario = arred((i.custo_unitario * nova.fator_qtde) / atual.fator_qtde, 6);
     if (i.saldo !== undefined) i.saldo = arred((i.saldo * atual.fator_qtde) / nova.fator_qtde, 7);
     // A distribuição nos lotes é na unidade do item: refaz
@@ -182,6 +185,19 @@ function redesenhar() { desenharItens(); mudou(); }
 function avisarFora(fora, texto) {
     if (!fora.length) return toastr.success(texto);
     Swal.fire({ icon: "warning", title: "Alguns produtos ficaram como estavam", html: `<ul class="text-left mb-0">${fora.map((x) => `<li>${x}</li>`).join("")}</ul>` });
+}
+
+function situacaoEmLote(lista) {
+    editar({
+        titulo: "Situação do item", subtitulo: descreverAlvos(lista),
+        corpo: corpoSituacao(lista[0].situacao, "P"),
+        aoConfirmar: ($m) => {
+            const s = situacaoEscolhida($m);
+            lista.forEach((i) => definirSituacao(i, "P", s));
+            redesenhar();
+            return true;
+        },
+    });
 }
 
 function cfopEmLote(lista) {
@@ -391,7 +407,7 @@ function difalDoItem(i) {
 /* ---------- ligação ---------- */
 
 const ACOES_LOTE = {
-    unidade: unidadeEmLote, cfop: cfopEmLote, ordem_compra: ordemEmLote, drawback: drawbackEmLote, regra: voltarARegra,
+    situacao: situacaoEmLote, unidade: unidadeEmLote, cfop: cfopEmLote, ordem_compra: ordemEmLote, drawback: drawbackEmLote, regra: voltarARegra,
     origem: (l) => grupoEmLote("origem", l), icms: (l) => grupoEmLote("icms", l), ipi: (l) => grupoEmLote("ipi", l), pis_cofins: (l) => grupoEmLote("pis_cofins", l),
 };
 

@@ -1326,6 +1326,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('company_activation', 'Company_activation::index');
         $routes->get('mirror_tables', 'Mirror_tables::index');
         // Integrações > ProJuris e Pendências de integração
+        $routes->post('integracoes/menu/renovar', 'Integracoes::renovarMenu');
         $routes->get('integracoes/projuris', 'Integracoes::projuris');
         $routes->get('integracoes/projuris/(:num)', 'Integracoes::projuris/$1');
         $routes->get('integracoes/balanca', 'Integracoes::balanca');
@@ -1354,6 +1355,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('integracoes/lojaintegrada/pedidos/exportar/(:alpha)', 'LojaIntegrada::exportar/$1');
         $routes->get('integracoes/lojaintegrada/(:num)', 'LojaIntegrada::index/$1');
         // Integrações > SIS eCommerce (configuração por empresa, canais de venda e pedidos lidos da loja)
+        $routes->get('integracoes/commerceplus', 'Commerceplus::index');
+        $routes->get('integracoes/commerceplus/pedidos', 'Commerceplus::pedidos');
+        $routes->get('integracoes/commerceplus/pedidos/exportar/(:alpha)', 'Commerceplus::exportar/$1');
+        $routes->get('integracoes/commerceplus/(:num)', 'Commerceplus::index/$1');
         $routes->get('integracoes/sisecommerce', 'SisEcommerce::index');
         $routes->get('integracoes/sisecommerce/pedidos', 'SisEcommerce::pedidos');
         $routes->get('integracoes/sisecommerce/pedidos/exportar/(:alpha)', 'SisEcommerce::exportar/$1');
@@ -1422,7 +1427,6 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('integracoes/qive/(:num)', 'Integracoes::qive/$1');
         $routes->get('integracoes/nextop', 'Integracoes::nextop');
         $routes->get('integracoes/nextop/(:num)', 'Integracoes::nextop/$1');
-        $routes->post('integracoes/menu/renovar', 'Integracoes::renovarMenu');
 
         $routes->get('cadastros/(:segment)', 'Cadastros::index/$1');
         $routes->get('cadastros/(:segment)/create', 'Cadastros::create/$1');
