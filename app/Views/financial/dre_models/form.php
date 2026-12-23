@@ -50,6 +50,7 @@ $titulo = ['create' => 'Novo modelo de DRE', 'edit' => 'Editar modelo de DRE', '
     }
     .formula-ref-row .form-control {
         flex: 1;
+        min-width: 0;
     }
     .bloco-tipo-contas, .bloco-tipo-variavel, .bloco-tipo-formula {
         display: none;
@@ -219,7 +220,7 @@ $titulo = ['create' => 'Novo modelo de DRE', 'edit' => 'Editar modelo de DRE', '
                         <label class="obrigatorio">Tipo do bloco</label>
                         <select class="form-control bloco-tipo" __DISABLED__>
                             <option value="contas">Contas do plano financeiro</option>
-                            <option value="variavel">Variável do DRE</option>
+                            <option value="variavel">Variáveis do DRE</option>
                             <option value="formula">Fórmula (blocos anteriores)</option>
                         </select>
                     </div>
@@ -257,11 +258,12 @@ $titulo = ['create' => 'Novo modelo de DRE', 'edit' => 'Editar modelo de DRE', '
             </div>
 
             <div class="bloco-tipo-variavel">
-                <div class="form-group mb-0">
-                    <label class="obrigatorio">Variável</label>
-                    <select class="form-control bloco-variavel" __DISABLED__></select>
-                    <div class="ajuda bloco-variavel-ajuda"></div>
-                </div>
+                <label class="obrigatorio">Variáveis do bloco</label>
+                <div class="bloco-variaveis"></div>
+                <button type="button" class="btn btn-sm btn-outline-secondary btn-add-variavel" __DISABLED__>
+                    <i class="fas fa-plus mr-1"></i> Adicionar variável
+                </button>
+                <div class="ajuda">O valor do bloco é o total das variáveis, cada uma somando ou subtraindo. Depois vale o sinal na apuração do bloco.</div>
             </div>
 
             <div class="bloco-tipo-formula">
@@ -272,6 +274,21 @@ $titulo = ['create' => 'Novo modelo de DRE', 'edit' => 'Editar modelo de DRE', '
                 </button>
             </div>
         </div>
+    </div>
+</script>
+
+<!-- Template da Linha de Variável do Bloco -->
+<script id="template-bloco-variavel" type="text/template">
+    <div class="bloco-variavel-row mb-2">
+        <div class="formula-ref-row mb-0">
+            <select class="form-control bloco-variavel-operador" style="max-width: 130px;" aria-label="Operação da variável" __DISABLED__>
+                <option value="+">+ Soma</option>
+                <option value="-">− Subtrai</option>
+            </select>
+            <select class="form-control bloco-variavel" aria-label="Variável" __DISABLED__></select>
+            <button type="button" class="btn btn-sm btn-outline-danger btn-remover-variavel" title="Remover variável" aria-label="Remover variável" __DISABLED__><i class="fas fa-times"></i></button>
+        </div>
+        <div class="ajuda bloco-variavel-ajuda"></div>
     </div>
 </script>
 
