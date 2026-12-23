@@ -12,6 +12,9 @@ import { iniciarOutrasDespesas, dadosOutrasDespesas } from "./utils/composicao_n
 import { estado, lerNum, fmt, reais, escapar, aoMudar, mudou, semPermissao, listarPendencias, guardarNome, nomeDe } from "./saida/util.js";
 import { iniciarItens, desenharItens, atualizarSubtitulos, corpoItens, pendenciasItens, reprecificar, definirListas, trazerItensDevolucao } from "./saida/itens.js";
 import { iniciarLote } from "./saida/itens_lote.js";
+import { reaplicarSituacoes } from "./saida/situacao.js";
+import { avisoPermissao } from "../../helpers/permissao.js";
+import { condicaoEm } from "../../helpers/acoes_registro.js";
 import {
     iniciarFinanceiro, desenharParcelas, desenharVendedores, desenharReferenciadas, corpoParcelas, corpoHistoricos, pendenciasParcelas, definirTipos,
 } from "./saida/financeiro.js";
@@ -116,6 +119,7 @@ function aplicarTransacao() {
     if (t && !t.produtos && estado.produtos.length) estado.produtos = [];
     if (t && !t.servicos && estado.servicos.length) estado.servicos = [];
     if (!(t && t.tipo === "D")) estado.produtos.forEach((i) => { delete i.origem; delete i.saldo; });
+    reaplicarSituacoes();
     const series = t ? t.series : [];
     $("#ns_serie").html(series.length
         ? series.map((s) => `<option value="${s.codigo}">${escapar(s.nome)} - série ${escapar(s.serie)} (${escapar(s.modelo_nome || `modelo ${s.modelo}`)})</option>`).join("")
@@ -452,21 +456,41 @@ async function bloqueioCredito(d) {
 
 const abrirNota = (nota) => { window.location.href = `${window.base_url}/financial/billings/view/${encodeURIComponent(nota)}`; };
 
-/** Nota gravada: resumo, avisos e "Transmitir agora" (automático quando a transação manda). */
+/**
+ * Atalho para as comissões da nota: o Gerenciador de comissões (que edita por item) em outra aba, já filtrado pela nota. O
+ * número só filtra com os dados restritos (072.04); o cliente vale sempre. Sem a 072.01, o aviso aparece na própria janela.
+ */
+function abrirComissoes(d) {
+    const aviso = avisoPermissao("comissoes");
+    if (aviso) return $("#ns_comissoes_aviso").html(aviso).removeClass("d-none");
+    const cliente = estado.destinatario;
+    try {
+        sessionStorage.setItem("comissoes_filtros", JSON.stringify({ filial: String(estado.filial), faturamento: String(d.numero), data_inicial: "", data_final: "" }));
+        sessionStorage.setItem("comissoes_filtro_avancado", JSON.stringify({ aplicado: condicaoEm("cliente", cliente.codigo, cliente.texto), carregado: null }));
+    } catch (e) { /* armazenamento indisponível: abre sem o filtro */ }
+    // Sem noopener: a aba nova recebe uma cópia do sessionStorage, com o filtro
+    window.open(`${window.base_url}/sales/commissions`, "_blank");
+}
+
+/** Nota gravada: resumo, avisos, atalho às comissões e "Transmitir agora" (automático quando a transação manda). */
 async function concluido(d) {
     const titulos = Array.isArray(d.titulos) ? d.titulos : [];
     const avisos = Array.isArray(d.avisos) ? d.avisos : [];
     const fiscal = d.serie && ["55", "99"].includes(String(d.serie.modelo));
+    const comissoes = Number(d.comissoes) || 0;
+    const didOpen = () => $("#ns_ver_comissoes").on("click", () => abrirComissoes(d));
     const html = `
         <p class="mb-2">Nota <b>${escapar(d.serie ? d.serie.nome : "")}-${escapar(d.numero)}</b> gravada, total <b>${reais(d.total)}</b>.</p>
         ${titulos.length ? `<p class="small text-left mb-2">${titulos.length} título(s): ${titulos.map((t) => `${escapar(t.documento || "")} ${reais(t.valor)}${t.responsavel ? " (responsável)" : ""}`).join("; ")}.</p>` : ""}
+        ${comissoes ? `<p class="mb-2"><button type="button" class="btn btn-sm btn-outline-secondary" id="ns_ver_comissoes"><i class="fas fa-percentage mr-1"></i> ${comissoes === 1 ? "Ver a comissão gerada" : `Ver as ${comissoes} comissões geradas`}</button></p>
+            <div class="alert alert-warning small text-left d-none" id="ns_comissoes_aviso"></div>` : ""}
         ${avisos.length ? `<div class="text-left small"><b>Confira:</b><ul class="mb-0">${avisos.map((a) => `<li>${escapar(a)}</li>`).join("")}</ul></div>` : ""}`;
     if (fiscal && d.transmitir_automatico) {
-        await Swal.fire({ icon: "success", title: "Nota gravada", html, confirmButtonText: "Transmitir", allowOutsideClick: false });
+        await Swal.fire({ icon: "success", title: "Nota gravada", html, didOpen, confirmButtonText: "Transmitir", allowOutsideClick: false });
         return transmitir(d.nota);
     }
     const r = await Swal.fire({
-        icon: avisos.length ? "warning" : "success", title: "Nota gravada", html,
+        icon: avisos.length ? "warning" : "success", title: "Nota gravada", html, didOpen,
         showDenyButton: true, showCancelButton: !!fiscal, allowOutsideClick: false,
         confirmButtonText: fiscal ? "Transmitir agora" : "Abrir a nota",
         denyButtonText: fiscal ? "Abrir a nota" : "Nova nota",

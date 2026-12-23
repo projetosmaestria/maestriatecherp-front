@@ -10,7 +10,7 @@
 
 <!-- Sidebar Menu -->
 <nav class="mt-2">
-	<ul class="nav nav-pills nav-sidebar flex-column nav-child-indent" data-widget="treeview" role="menu" data-accordion="<?= in_array((int) session()->get('modulo'), [1, 2, 3, 4, 5, 6, 7], true) ? 'true' : 'false' ?>">
+	<ul class="nav nav-pills nav-sidebar flex-column nav-child-indent" data-widget="treeview" role="menu" data-accordion="<?= in_array((int) session()->get('modulo'), [...range(1, 11), \App\Libraries\MapaTelas::SHOPPING], true) ? 'true' : 'false' ?>">
 		<!-- Módulo principal -->
 		<li class="nav-item <?= ($controller == "\App\Controllers\Modulos") ? 'menu-open' : '' ?>">
 			<a href="<?= base_url('modulos') ?>" class="nav-link <?= ($controller == "\App\Controllers\Modulos") ? 'active' : '' ?>">
@@ -783,685 +783,314 @@
 		<?php elseif (session()->get('modulo') == 8): // IMOBILIÁRIA
 		?>
 			<?php
-			// Menu do desktop (u_menuimobiliaria), na mesma ordem. Item com rota abre a tela do Maestria ERP;
-			// sem rota ainda só existe no desktop: aparece com a marca "desktop" e o clique avisa onde fica.
-			// Itens ocultos no desktop (Sub-box, Valores dos índices, Provisão de aluguéis, Corretor de arquivos) ficam de fora.
-			// Item: [título, ícone, rota, permissão, controller, método]
+			// Menu da Imobiliária: seção => grupos [título, ícone, telas]. Formato das telas em templates/menu_secoes.php.
+			// Tela que só existe no desktop: sem rota, com o caminho de lá (u_menuimobiliaria); ao migrar, troque o caminho pela rota.
+			// O módulo abre na primeira tela permitida (tela_inicial_modulo). Itens ocultos no desktop (Sub-box, Valores dos índices,
+			// Provisão de aluguéis, Corretor de arquivos) ficam de fora.
+			// Tela nova: no grupo do assunto (até umas 12 por grupo), nunca solta no primeiro nível.
 			$menu_imobiliaria = [
-				['Movimentações de clientes', 'fa-user-friends', [
-					['Locatários (clientes)', 'fa-users', 'general/clients', '001.01', '\App\Controllers\General\Clients', 'index'],
-				]],
-				['Movimentações de fornecedores', 'fa-truck', [
-					['Proprietários (fornecedores)', 'fa-user-tie', 'general/providers', '002.01', '\App\Controllers\General\Providers'],
-				]],
-				['Cadastros', 'fa-book-open', [
-					['Tipos de administração', 'fa-key', 'realty/administration_types', '444.01', '\App\Controllers\Realty\Administration_types'],
-					['Imóveis', 'fa-building', 'realty/properties', '445.01|704.01', '\App\Controllers\Realty\Properties'],
-					['Ramos de atividade', 'fa-tags', 'realty/activity_branches', '446.01', '\App\Controllers\Realty\Activity_branches'],
-					['Tabela do imposto de renda - pessoa física', 'fa-table', 'realty/income_tax_tables', '447.01', '\App\Controllers\Realty\Income_tax_tables'],
-					['Índice financeiro', 'fa-percent'],
-					['Tabela de isenção e redução do IR', 'fa-table', 'realty/income_tax_reductions', '447.01', '\App\Controllers\Realty\Income_tax_reductions'],
-				]],
-				['Contratos de administração', 'fa-file-signature', [
-					['Lista de contratos de administração', 'fa-list', 'realty/administration_contracts', '448.01', '\App\Controllers\Realty\Administration_contracts'],
-					['Lançamentos extras do proprietário', 'fa-plus-circle', 'realty/administration_extras', '450.01', '\App\Controllers\Realty\Administration_extras'],
-				]],
-				['Contratos de locação', 'fa-file-contract', [
-					['Lista de locações', 'fa-list', 'realty/leases', '449.01', '\App\Controllers\Realty\Leases'],
-					['Lançamentos extras da locação', 'fa-plus-circle', 'realty/lease_extras', '451.01', '\App\Controllers\Realty\Lease_extras'],
-					['Faturamento de loja', 'fa-store', 'realty/store_billings', '452.01', '\App\Controllers\Realty\Store_billings'],
-					['Contratos de locação vencidos', 'fa-calendar-times', 'realty/expired_leases', '453.01', '\App\Controllers\Realty\Expired_leases'],
-					['Reajuste anual de aluguel', 'fa-chart-line', 'realty/rent_adjustments', '454.01', '\App\Controllers\Realty\Rent_adjustments'],
-				]],
-				['Ordens de faturamento', 'fa-file-invoice-dollar', [
-					['Aluguéis', 'fa-home', 'realty/lease_orders', '455.01', '\App\Controllers\Realty\Lease_orders'],
-					['Repasse', 'fa-exchange-alt', 'realty/transfer_orders', '456.01', '\App\Controllers\Realty\Transfer_orders'],
-				]],
-				['Recibos', 'fa-receipt', [
-					['Consulta recibos do proprietário', 'fa-search', 'realty/owner_receipts', '457.01', '\App\Controllers\Realty\Owner_receipts'],
-					['Relatório recibo do proprietário', 'fa-print', 'realty/owner_receipt_report', '457.01', '\App\Controllers\Realty\Owner_receipt_report'],
-				]],
-				['Relatórios gerenciais', 'fa-chart-bar', [
-					['Recebimentos por imóvel', 'fa-file-alt', 'realty/property_receipts', '457.01', '\App\Controllers\Realty\Property_receipts'],
-					['Movimento de aluguel por período', 'fa-file-alt', 'realty/rent_movement', '457.01', '\App\Controllers\Realty\Rent_movement'],
-					['Repasse personalizado', 'fa-file-invoice-dollar', 'realty/custom_transfers', '457.01', '\App\Controllers\Realty\Custom_transfers'],
-				]],
-				['Imposto de renda', 'fa-landmark', [
-					['Consulta imposto de renda', 'fa-search-dollar', 'realty/income_tax_orders', '458.01', '\App\Controllers\Realty\Income_tax_orders'],
-					['Consulta Dimob', 'fa-search', 'realty/dimob', '461.01', '\App\Controllers\Realty\Dimob'],
-					['Dimob', 'fa-file-export', 'realty/dimob_file', '461.01', '\App\Controllers\Realty\Dimob_file'],
-					['Informe de rendimentos', 'fa-file-invoice', 'realty/income_reports', '462.01', '\App\Controllers\Realty\Income_reports'],
-				]],
-				['Parâmetros gerais', 'fa-sliders-h', [
-					['Parâmetros gerais', 'fa-cog', 'realty/general_parameters', '460.01', '\App\Controllers\Realty\General_parameters'],
-				]],
-				['Auditoria', 'fa-clipboard-check', [
-					['Histórico de locações', 'fa-user-check', 'realty/lease_history', '459.01', '\App\Controllers\Realty\Lease_history'],
-				]],
+				'Contratos' => [
+					['Locação', 'fa-file-contract', [
+						['Lista de locações', 'fa-list', 'realty/leases', '449.01', 'Realty\Leases'],
+						['Lançamentos extras da locação', 'fa-plus-circle', 'realty/lease_extras', '451.01', 'Realty\Lease_extras'],
+						['Faturamento de loja', 'fa-store', 'realty/store_billings', '452.01', 'Realty\Store_billings'],
+						['Contratos de locação vencidos', 'fa-calendar-times', 'realty/expired_leases', '453.01', 'Realty\Expired_leases'],
+						['Reajuste anual de aluguel', 'fa-chart-line', 'realty/rent_adjustments', '454.01', 'Realty\Rent_adjustments'],
+						['Histórico de locações', 'fa-user-check', 'realty/lease_history', '459.01', 'Realty\Lease_history'],
+					]],
+					['Administração', 'fa-file-signature', [
+						['Lista de contratos de administração', 'fa-list', 'realty/administration_contracts', '448.01', 'Realty\Administration_contracts'],
+						['Lançamentos extras do proprietário', 'fa-plus-circle', 'realty/administration_extras', '450.01', 'Realty\Administration_extras'],
+					]],
+				],
+				'Faturar e repassar' => [
+					['Ordens de faturamento', 'fa-file-invoice-dollar', [
+						['Aluguéis', 'fa-home', 'realty/lease_orders', '455.01', 'Realty\Lease_orders'],
+						['Repasse', 'fa-exchange-alt', 'realty/transfer_orders', '456.01', 'Realty\Transfer_orders'],
+					]],
+					['Recibos do proprietário', 'fa-receipt', [
+						['Consulta recibos do proprietário', 'fa-search', 'realty/owner_receipts', '457.01', 'Realty\Owner_receipts'],
+						['Relatório recibo do proprietário', 'fa-print', 'realty/owner_receipt_report', '457.01', 'Realty\Owner_receipt_report'],
+					]],
+					['Imposto de renda', 'fa-landmark', [
+						['Consulta imposto de renda', 'fa-search-dollar', 'realty/income_tax_orders', '458.01', 'Realty\Income_tax_orders'],
+						['Informe de rendimentos', 'fa-file-invoice', 'realty/income_reports', '462.01', 'Realty\Income_reports'],
+						['Consulta Dimob', 'fa-search', 'realty/dimob', '461.01', 'Realty\Dimob'],
+						['Dimob', 'fa-file-export', 'realty/dimob_file', '461.01', 'Realty\Dimob_file'],
+					]],
+					['Relatórios gerenciais', 'fa-chart-bar', [
+						['Recebimentos por imóvel', 'fa-file-alt', 'realty/property_receipts', '457.01', 'Realty\Property_receipts'],
+						['Movimento de aluguel por período', 'fa-file-alt', 'realty/rent_movement', '457.01', 'Realty\Rent_movement'],
+						['Repasse personalizado', 'fa-file-invoice-dollar', 'realty/custom_transfers', '457.01', 'Realty\Custom_transfers'],
+					]],
+				],
+				'Cadastros' => [
+					['Imóveis e pessoas', 'fa-building', [
+						['Imóveis', 'fa-building', 'realty/properties', '445.01|704.01', 'Realty\Properties'],
+						['Locatários (clientes)', 'fa-users', 'general/clients', '001.01', 'General\Clients'],
+						['Proprietários (fornecedores)', 'fa-user-tie', 'general/providers', '002.01', 'General\Providers'],
+						['Tipos de administração', 'fa-key', 'realty/administration_types', '444.01', 'Realty\Administration_types'],
+						['Ramos de atividade', 'fa-tags', 'realty/activity_branches', '446.01', 'Realty\Activity_branches'],
+					]],
+					['Tabelas e parâmetros', 'fa-sliders-h', [
+						['Tabela do imposto de renda - pessoa física', 'fa-table', 'realty/income_tax_tables', '447.01', 'Realty\Income_tax_tables'],
+						['Tabela de isenção e redução do IR', 'fa-table', 'realty/income_tax_reductions', '447.01', 'Realty\Income_tax_reductions'],
+						['Índice financeiro', 'fa-percent', null, 'Imobiliária > Cadastros > Índice financeiro'],
+						['Parâmetros gerais', 'fa-cog', 'realty/general_parameters', '460.01', 'Realty\General_parameters'],
+					]],
+				],
 			];
-			$item_ativo = static fn (array $item): bool => isset($item[4]) && $controller == $item[4] && (!isset($item[5]) || $method == $item[5]);
-			foreach ($menu_imobiliaria as [$grupo, $icone_grupo, $itens]):
-				$menu_open = (bool) array_filter($itens, $item_ativo);
+			echo view('templates/menu_secoes', ['secoes_menu' => $menu_imobiliaria, 'controller' => $controller, 'metodo' => $method ?? '']);
 			?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas <?= $icone_grupo ?>"></i>
-					<p>
-						<?= $grupo ?>
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<?php foreach ($itens as $item): ?>
-						<li class="nav-item">
-							<?php if (isset($item[2])): ?>
-								<a <?= bloqueio_permissao($item[3]) ?> href="<?= base_url($item[2]) ?>" class="nav-link <?= $item_ativo($item) ? 'active' : '' ?>">
-									<i class="fas <?= $item[1] ?> nav-icon"></i>
-									<p><?= $item[0] ?></p>
-								</a>
-							<?php else: ?>
-								<a href="#" class="nav-link so-desktop" data-so-desktop="<?= esc('Imobiliária > ' . $grupo . ' > ' . $item[0], 'attr') ?>">
-									<i class="fas <?= $item[1] ?> nav-icon"></i>
-									<p><?= $item[0] ?> <span class="badge badge-secondary right">desktop</span></p>
-								</a>
-							<?php endif; ?>
-						</li>
-					<?php endforeach; ?>
-				</ul>
-			</li>
-			<?php endforeach; ?>
 
 		<?php elseif (session()->get('modulo') == 10): // EDITORA
 		?>
 			<?php
-			// Menu do desktop (u_menueditora), na mesma ordem. Item com rota abre a tela do Maestria ERP (as de outros módulos
-			// abrem a mesma tela); sem rota ainda só existe no desktop: aparece com a marca "desktop" e o clique avisa onde fica.
-			// Itens ocultos no desktop (Dashboard gerencial, Planos de assinatura) ficam de fora.
-			// Item: [título, ícone, rota, permissão, controller, método]
+			// Menu da Editora: seção => grupos [título, ícone, telas]. Formato das telas em templates/menu_secoes.php.
+			// Tela que só existe no desktop: sem rota, com o caminho de lá (u_menueditora); ao migrar, troque o caminho pela rota.
+			// O módulo abre na primeira tela permitida (tela_inicial_modulo). Itens ocultos no desktop (Dashboard gerencial, Planos de assinatura) ficam de fora.
+			// Tela nova: no grupo do assunto (até umas 12 por grupo), nunca solta no primeiro nível.
 			$menu_editora = [
-				['Clientes', 'fa-user-friends', [
-					['Clientes', 'fa-users', 'general/clients', '001.01', '\App\Controllers\General\Clients', 'index'],
-					['Redes e grupos', 'fa-sitemap', 'general/group_mesh', '351.01', '\App\Controllers\General\Group_mesh'],
-					['Regiões', 'fa-map', 'general/regions', '347.01', '\App\Controllers\General\Regions'],
-					['Sub-regiões', 'fa-map-marked', 'general/subregions', '348.01', '\App\Controllers\General\Subregions'],
-					['Atividades e profissões', 'fa-briefcase', 'general/activities', '005.01', '\App\Controllers\General\Activities'],
-					['Aniversariantes', 'fa-birthday-cake', 'general/birthdays', '070.01', '\App\Controllers\General\Birthdays'],
-					['Alterações dinâmicas', 'fa-edit', 'general/clients_bulk', '1012.01', '\App\Controllers\General\Clients_bulk'],
-				]],
-				['Cadastro', 'fa-book-open', [
-					['Produtos', 'fa-box', 'general/products', '009.01', '\App\Controllers\General\Products'],
-					['Tipos de periódico', 'fa-tags', 'general/periodical_types', '401.01', '\App\Controllers\General\Periodical_types'],
-					['Periodicidades', 'fa-calendar-alt', 'general/periodicities', '402.01', '\App\Controllers\General\Periodicities'],
-					['Periódicos', 'fa-newspaper', 'general/periodicals', '403.01', '\App\Controllers\General\Periodicals'],
-					['Edições', 'fa-layer-group'],
-					['Mídias', 'fa-photo-video', 'general/periodical_media', '404.01', '\App\Controllers\General\Periodical_media'],
-					['Condição de parcelamento', 'fa-money-check'],
-					['Lotes de envio', 'fa-shipping-fast'],
-					['Pendências de envio e faturamento', 'fa-tasks'],
-					['Especialidades', 'fa-graduation-cap', 'editora/specialties', '423.01', '\App\Controllers\Editora\Specialties'],
-					['Projetos', 'fa-project-diagram', 'financial/projects', '1023.01', '\App\Controllers\Financial\Projects'],
-				]],
-				['Vendas', 'fa-shopping-cart', [
-					['Contrato', 'fa-file-signature', 'editora/contracts', '017.01|019.01', '\App\Controllers\Editora\Contracts'],
-					['Orçamento', 'fa-file-alt', 'general/quotes', '017.03', '\App\Controllers\General\Quotes'],
-					['Pedido', 'fa-file-invoice', 'general/sales', '019.03', '\App\Controllers\General\Sales'],
-				]],
-				['Custos e preços', 'fa-dollar-sign', [
-					['Tabelas de preços', 'fa-table', 'purchase/price_tables', '024.01', '\App\Controllers\Purchase\Price_tables'],
-				]],
-				['Direitos autorais', 'fa-copyright', [
-					['Apuração de direitos autorais', 'fa-calculator', 'editora/copyright_calculations', '475.01', '\App\Controllers\Editora\Copyright_calculations'],
-					['Comissão de direitos autorais', 'fa-percent', 'editora/copyright_commissions', '476.01', '\App\Controllers\Editora\Copyright_commissions'],
-				]],
-				['Relatórios', 'fa-chart-bar', [
-					['Relatórios de contrato', 'fa-file-alt', 'editora/contract_reports', '017.08', '\App\Controllers\Editora\Contract_reports'],
-					['Exportar contratos', 'fa-file-export', 'editora/contract_export', '017.64', '\App\Controllers\Editora\Contract_export'],
-				]],
-				['Parâmetros', 'fa-sliders-h', [
-					['Parâmetros gerais', 'fa-cog', 'editora/parameters', '460.01', '\App\Controllers\Editora\Parameters'],
-				]],
+				'Contratos e vendas' => [
+					['Vendas', 'fa-shopping-cart', [
+						['Contrato', 'fa-file-signature', 'editora/contracts', '017.01|019.01', 'Editora\Contracts'],
+						['Orçamento', 'fa-file-alt', 'general/quotes', '017.03', 'General\Quotes'],
+						['Pedido', 'fa-file-invoice', 'general/sales', '019.03', 'General\Sales'],
+					]],
+					['Direitos autorais', 'fa-copyright', [
+						['Apuração de direitos autorais', 'fa-calculator', 'editora/copyright_calculations', '475.01', 'Editora\Copyright_calculations'],
+						['Comissão de direitos autorais', 'fa-percent', 'editora/copyright_commissions', '476.01', 'Editora\Copyright_commissions'],
+					]],
+					['Relatórios', 'fa-chart-bar', [
+						['Relatórios de contrato', 'fa-file-alt', 'editora/contract_reports', '017.08', 'Editora\Contract_reports'],
+						['Exportar contratos', 'fa-file-export', 'editora/contract_export', '017.64', 'Editora\Contract_export'],
+					]],
+				],
+				'Publicações' => [
+					['Periódicos', 'fa-newspaper', [
+						['Periódicos', 'fa-newspaper', 'general/periodicals', '403.01', 'General\Periodicals'],
+						['Edições', 'fa-layer-group', null, 'Editora > Cadastro > Edições'],
+						['Mídias', 'fa-photo-video', 'general/periodical_media', '404.01', 'General\Periodical_media'],
+						['Tipos de periódico', 'fa-tags', 'general/periodical_types', '401.01', 'General\Periodical_types'],
+						['Periodicidades', 'fa-calendar-alt', 'general/periodicities', '402.01', 'General\Periodicities'],
+					]],
+					['Envios', 'fa-shipping-fast', [
+						['Lotes de envio', 'fa-shipping-fast', null, 'Editora > Cadastro > Lotes de envio'],
+						['Pendências de envio e faturamento', 'fa-tasks', null, 'Editora > Cadastro > Pendências de envio e faturamento'],
+					]],
+				],
+				'Cadastros' => [
+					['Clientes', 'fa-users', [
+						['Clientes', 'fa-users', 'general/clients', '001.01', 'General\Clients'],
+						['Redes e grupos', 'fa-sitemap', 'general/group_mesh', '351.01', 'General\Group_mesh'],
+						['Regiões', 'fa-map', 'general/regions', '347.01', 'General\Regions'],
+						['Sub-regiões', 'fa-map-marked', 'general/subregions', '348.01', 'General\Subregions'],
+						['Atividades e profissões', 'fa-briefcase', 'general/activities', '005.01', 'General\Activities'],
+						['Aniversariantes', 'fa-birthday-cake', 'general/birthdays', '070.01', 'General\Birthdays'],
+						['Alterações dinâmicas', 'fa-edit', 'general/clients_bulk', '1012.01', 'General\Clients_bulk'],
+					]],
+					['Produtos e preços', 'fa-box', [
+						['Produtos', 'fa-box', 'general/products', '009.01', 'General\Products'],
+						['Tabelas de preços', 'fa-table', 'purchase/price_tables', '024.01', 'Purchase\Price_tables'],
+						['Condição de parcelamento', 'fa-money-check', null, 'Editora > Cadastro > Condição de parcelamento'],
+					]],
+					['Cadastros gerais', 'fa-book-open', [
+						['Especialidades', 'fa-graduation-cap', 'editora/specialties', '423.01', 'Editora\Specialties'],
+						['Projetos', 'fa-project-diagram', 'financial/projects', '1023.01', 'Financial\Projects'],
+						['Parâmetros gerais', 'fa-cog', 'editora/parameters', '460.01', 'Editora\Parameters'],
+					]],
+				],
 			];
-			$item_ativo = static fn (array $item): bool => isset($item[4]) && $controller == $item[4] && (!isset($item[5]) || $method == $item[5]);
-			foreach ($menu_editora as [$grupo, $icone_grupo, $itens]):
-				$menu_open = (bool) array_filter($itens, $item_ativo);
+			echo view('templates/menu_secoes', ['secoes_menu' => $menu_editora, 'controller' => $controller, 'metodo' => $method ?? '']);
 			?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas <?= $icone_grupo ?>"></i>
-					<p>
-						<?= $grupo ?>
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<?php foreach ($itens as $item): ?>
-						<li class="nav-item">
-							<?php if (isset($item[2])): ?>
-								<a <?= bloqueio_permissao($item[3]) ?> href="<?= base_url($item[2]) ?>" class="nav-link <?= $item_ativo($item) ? 'active' : '' ?>">
-									<i class="fas <?= $item[1] ?> nav-icon"></i>
-									<p><?= $item[0] ?></p>
-								</a>
-							<?php else: ?>
-								<a href="#" class="nav-link so-desktop" data-so-desktop="<?= esc('Editora > ' . $grupo . ' > ' . $item[0], 'attr') ?>">
-									<i class="fas <?= $item[1] ?> nav-icon"></i>
-									<p><?= $item[0] ?> <span class="badge badge-secondary right">desktop</span></p>
-								</a>
-							<?php endif; ?>
-						</li>
-					<?php endforeach; ?>
-				</ul>
-			</li>
-			<?php endforeach; ?>
 
 		<?php elseif (session()->get('modulo') == \App\Libraries\MapaTelas::SHOPPING): // SHOPPING (só com o módulo liberado: modulo_shopping())
 		?>
 			<?php
-			// Menu do desktop (u_menushopping), na mesma ordem. Item com rota abre a tela do Maestria ERP (as de outros módulos
-			// abrem a mesma tela); sem rota ainda só existe no desktop: aparece com a marca "desktop" e o clique avisa onde fica.
-			// Item: [título, ícone, rota, permissão, controller, método]
+			// Menu do Shopping: seção => grupos [título, ícone, telas]. Formato das telas em templates/menu_secoes.php.
+			// O módulo abre na primeira tela permitida (tela_inicial_modulo).
+			// Tela nova: no grupo do assunto (até umas 12 por grupo), nunca solta no primeiro nível.
 			$menu_shopping = [
-				['Movimentações de clientes', 'fa-user-friends', [
-					['Clientes', 'fa-users', 'general/clients', '001.01', '\App\Controllers\General\Clients', 'index'],
-					['Redes e grupos', 'fa-sitemap', 'general/group_mesh', '351.01', '\App\Controllers\General\Group_mesh'],
-					['Regiões', 'fa-map', 'general/regions', '347.01', '\App\Controllers\General\Regions'],
-					['Sub-regiões', 'fa-map-marked', 'general/subregions', '348.01', '\App\Controllers\General\Subregions'],
-					['Atividades e profissões', 'fa-briefcase', 'general/activities', '005.01', '\App\Controllers\General\Activities'],
-					['Aniversariantes', 'fa-birthday-cake', 'general/birthdays', '070.01', '\App\Controllers\General\Birthdays'],
-					['Alterações dinâmicas', 'fa-edit', 'general/clients_bulk', '1012.01', '\App\Controllers\General\Clients_bulk'],
-				]],
-				['Cadastros', 'fa-book-open', [
-					['Proprietários (fornecedores)', 'fa-user-tie', 'general/providers', '002.01', '\App\Controllers\General\Providers'],
-					['Plano financeiro', 'fa-list-alt', 'financial/financial_plan', '064.01', '\App\Controllers\Financial\Financial_plan'],
-				]],
-				['Boxes', 'fa-store', [
-					['Boxes', 'fa-store-alt', 'realty/properties', '445.01|704.01', '\App\Controllers\Realty\Properties'],
-					['Histórico de boxes', 'fa-history', 'realty/box_history', '705.01', '\App\Controllers\Realty\Box_history'],
-				]],
-				['Locações', 'fa-file-contract', [
-					['Lista de locações', 'fa-list', 'realty/shopping_leases', '706.01', '\App\Controllers\Realty\Shopping_leases'],
-				]],
-				['Faturamento', 'fa-file-invoice-dollar', [
-					['Extras', 'fa-plus-circle', 'realty/shopping_extras', '179.01', '\App\Controllers\Realty\Shopping_extras'],
-					['Ordens de faturamento', 'fa-file-invoice', 'realty/shopping_billing_orders', '707.01', '\App\Controllers\Realty\Shopping_billing_orders'],
-					['Ordens de chamada de capital', 'fa-hand-holding-usd', 'realty/shopping_capital_calls', '719.01', '\App\Controllers\Realty\Shopping_capital_calls'],
-				]],
-				['Previsto e realizado', 'fa-chart-line', [
-					['Cenários', 'fa-layer-group', 'financial/scenarios', '168.01', '\App\Controllers\Financial\Scenarios'],
-					['Previsto x realizado', 'fa-balance-scale', 'financial/planned_actual', '169.02|170.01', '\App\Controllers\Financial\Planned_actual'],
-				]],
+				'Locar e faturar' => [
+					['Boxes e locações', 'fa-store', [
+						['Lista de locações', 'fa-list', 'realty/shopping_leases', '706.01', 'Realty\Shopping_leases'],
+						['Boxes', 'fa-store-alt', 'realty/properties', '445.01|704.01', 'Realty\Properties'],
+						['Histórico de boxes', 'fa-history', 'realty/box_history', '705.01', 'Realty\Box_history'],
+					]],
+					['Faturamento', 'fa-file-invoice-dollar', [
+						['Ordens de faturamento', 'fa-file-invoice', 'realty/shopping_billing_orders', '707.01', 'Realty\Shopping_billing_orders'],
+						['Extras', 'fa-plus-circle', 'realty/shopping_extras', '179.01', 'Realty\Shopping_extras'],
+						['Ordens de chamada de capital', 'fa-hand-holding-usd', 'realty/shopping_capital_calls', '719.01', 'Realty\Shopping_capital_calls'],
+					]],
+				],
+				'Acompanhar' => [
+					['Previsto e realizado', 'fa-chart-line', [
+						['Previsto x realizado', 'fa-balance-scale', 'financial/planned_actual', '169.02|170.01', 'Financial\Planned_actual'],
+						['Cenários', 'fa-layer-group', 'financial/scenarios', '168.01', 'Financial\Scenarios'],
+					]],
+				],
+				'Cadastros' => [
+					['Clientes', 'fa-users', [
+						['Clientes', 'fa-users', 'general/clients', '001.01', 'General\Clients'],
+						['Redes e grupos', 'fa-sitemap', 'general/group_mesh', '351.01', 'General\Group_mesh'],
+						['Regiões', 'fa-map', 'general/regions', '347.01', 'General\Regions'],
+						['Sub-regiões', 'fa-map-marked', 'general/subregions', '348.01', 'General\Subregions'],
+						['Atividades e profissões', 'fa-briefcase', 'general/activities', '005.01', 'General\Activities'],
+						['Aniversariantes', 'fa-birthday-cake', 'general/birthdays', '070.01', 'General\Birthdays'],
+						['Alterações dinâmicas', 'fa-edit', 'general/clients_bulk', '1012.01', 'General\Clients_bulk'],
+					]],
+					['Cadastros gerais', 'fa-book-open', [
+						['Proprietários (fornecedores)', 'fa-user-tie', 'general/providers', '002.01', 'General\Providers'],
+						['Plano financeiro', 'fa-list-alt', 'financial/financial_plan', '064.01', 'Financial\Financial_plan'],
+					]],
+				],
 			];
-			$item_ativo = static fn (array $item): bool => isset($item[4]) && $controller == $item[4] && (!isset($item[5]) || $method == $item[5]);
-			foreach ($menu_shopping as [$grupo, $icone_grupo, $itens]):
-				$menu_open = (bool) array_filter($itens, $item_ativo);
+			echo view('templates/menu_secoes', ['secoes_menu' => $menu_shopping, 'controller' => $controller, 'metodo' => $method ?? '']);
 			?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas <?= $icone_grupo ?>"></i>
-					<p>
-						<?= $grupo ?>
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<?php foreach ($itens as $item): ?>
-						<li class="nav-item">
-							<?php if (isset($item[2])): ?>
-								<a <?= bloqueio_permissao($item[3]) ?> href="<?= base_url($item[2]) ?>" class="nav-link <?= $item_ativo($item) ? 'active' : '' ?>">
-									<i class="fas <?= $item[1] ?> nav-icon"></i>
-									<p><?= $item[0] ?></p>
-								</a>
-							<?php else: ?>
-								<a href="#" class="nav-link so-desktop" data-so-desktop="<?= esc('Shopping > ' . $grupo . ' > ' . $item[0], 'attr') ?>">
-									<i class="fas <?= $item[1] ?> nav-icon"></i>
-									<p><?= $item[0] ?> <span class="badge badge-secondary right">desktop</span></p>
-								</a>
-							<?php endif; ?>
-						</li>
-					<?php endforeach; ?>
-				</ul>
-			</li>
-			<?php endforeach; ?>
 
 		<?php elseif (session()->get('modulo') == 9): // PPCP
 		?>
-			<!-- Tela Inicial -->
-			<li class="nav-item <?= ($controller == "\App\Controllers\Ppcp\Dashboard") ? 'menu-open' : '' ?>">
-				<a href="<?= base_url('ppcp/home') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\Dashboard") ? 'active' : '' ?>">
+			<!-- Tela Inicial (sem "menu-open", como em Vendas) -->
+			<?php $tela_inicial = in_array($controller, ["\App\Controllers\Ppcp\Dashboard"], true); ?>
+			<li class="nav-item">
+				<a href="<?= base_url('ppcp/home') ?>" class="nav-link <?= $tela_inicial ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-home"></i>
 					<p>Tela Inicial</p>
 				</a>
 			</li>
 
-			<!-- Ordens de produção -->
-			<?php $relatorio_ordens = $controller == "\App\Controllers\Ppcp\ProductionOrders" && service('request')->getGet('periodo') === 'mes'; ?>
-			<li class="nav-item <?= ($controller == "\App\Controllers\Ppcp\ProductionOrders") ? 'menu-open' : '' ?>">
-				<a <?= bloqueio_permissao('424.01') ?> href="<?= base_url('ppcp/production_orders') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\ProductionOrders" && !$relatorio_ordens) ? 'active' : '' ?>">
-					<i class="fas fa-clipboard-list nav-icon"></i>
-					<p>Ordens de produção</p>
-				</a>
-			</li>
-
-			<!-- Relatório de ordens: a listagem no mês atual, com todas as situações (Exportar > Relatório por período) -->
-			<li class="nav-item">
-				<a <?= bloqueio_permissao('424.04') ?> href="<?= base_url('ppcp/production_orders') ?>?periodo=mes" class="nav-link <?= $relatorio_ordens ? 'active' : '' ?>">
-					<i class="fas fa-file-alt nav-icon"></i>
-					<p>Relatório de ordens</p>
-				</a>
-			</li>
-
-			<!-- Ajuste de empenho (1038): abre a busca de OP e a tela do empenho da ordem escolhida -->
-			<li class="nav-item">
-				<a <?= bloqueio_permissao('1038.01') ?> href="<?= base_url('ppcp/production_orders/empenho') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\AllocationAdjustment") ? 'active' : '' ?>">
-					<i class="fas fa-balance-scale nav-icon"></i>
-					<p>Ajuste de empenho</p>
-				</a>
-			</li>
-
-			<!-- Operações/Apontamentos (visões Lista e Kanban) -->
-			<li class="nav-item <?= ($controller == "\App\Controllers\Ppcp\OperationsPanel") ? 'menu-open' : '' ?>">
-				<a <?= bloqueio_permissao('400.01') ?> href="<?= base_url('ppcp/operations_panel') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\OperationsPanel") ? 'active' : '' ?>">
-					<i class="fas fa-th-large nav-icon"></i>
-					<p>Operações/Apontamentos</p>
-				</a>
-			</li>
-
-			<!-- Apontamento direto -->
-			<li class="nav-item <?= ($controller == "\App\Controllers\Ppcp\OperationAppointment") ? 'menu-open' : '' ?>">
-				<a <?= bloqueio_permissao('400.01') ?> href="<?= base_url('ppcp/operation_appointment') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\OperationAppointment") ? 'active' : '' ?>">
-					<i class="fas fa-stopwatch nav-icon"></i>
-					<p>Apontamento direto</p>
-				</a>
-			</li>
-
-			<!-- Etiquetas das operações -->
-			<li class="nav-item <?= ($controller == "\App\Controllers\Ppcp\OperationLabels") ? 'menu-open' : '' ?>">
-				<a <?= bloqueio_permissao('400.08') ?> href="<?= base_url('ppcp/operation_labels') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\OperationLabels") ? 'active' : '' ?>">
-					<i class="fas fa-tags nav-icon"></i>
-					<p>Etiquetas</p>
-				</a>
-			</li>
-			<?php if (empresa_recurso('previsao_carregamento')): ?>
-			<li class="nav-item">
-				<a <?= bloqueio_permissao('1028.01') ?> href="<?= base_url('ppcp/loading_forecast') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\LoadingForecast") ? 'active' : '' ?>">
-					<i class="fas fa-truck-loading nav-icon"></i>
-					<p>Previsão de carregamento</p>
-				</a>
-			</li>
-			<?php endif ?>
-
-			<!-- Retrabalhos (1048): registro, custos e análise -->
-			<?php $menu_retrabalhos_open = $controller == "\App\Controllers\Ppcp\Reworks"; ?>
-			<li class="nav-item <?= $menu_retrabalhos_open ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= $menu_retrabalhos_open ? 'active' : '' ?>">
-					<i class="fas fa-redo-alt nav-icon"></i>
-					<p>
-						Retrabalhos
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1048.01') ?> href="<?= base_url('ppcp/reworks') ?>" class="nav-link <?= $menu_retrabalhos_open && $method != 'analysis' ? 'active' : '' ?>">
-							<i class="far fa-circle nav-icon"></i>
-							<p>Registros</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1048.05') ?> href="<?= base_url('ppcp/reworks/analysis') ?>" class="nav-link <?= $menu_retrabalhos_open && $method == 'analysis' ? 'active' : '' ?>">
-							<i class="far fa-circle nav-icon"></i>
-							<p>Análise</p>
-						</a>
-					</li>
-				</ul>
-			</li>
-
-			<!-- Cadastros -->
 			<?php
-			$menu_open = in_array($controller, [
-				"\App\Controllers\General\Collaborators",
-				"\App\Controllers\Ppcp\StructureImporter",
-				"\App\Controllers\Ppcp\OpGenerator",
-				"\App\Controllers\Ppcp\Routings",
-				"\App\Controllers\Ppcp\Cadastros",
-				"\App\Controllers\General\Grades",
-				"\App\Controllers\General\Grade_characteristics",
-			]);
+			// Relatório de ordens: a listagem no mês atual, com todas as situações (Exportar > Relatório por período)
+			$relatorio_ordens = $controller == '\App\Controllers\Ppcp\ProductionOrders' && service('request')->getGet('periodo') === 'mes';
+			// Cadastros auxiliares (App\Controllers\Ppcp\Cadastros::CADASTROS); um cadastro novo entra em "Máquinas e recursos"
+			$cadastros_ppcp = ['maquinas' => [], 'equipe' => []];
+			$cadastro_aberto = $controller == '\App\Controllers\Ppcp\Cadastros' ? (service('router')->params()[0] ?? '') : '';
+			foreach (\App\Controllers\Ppcp\Cadastros::CADASTROS as $chave => $cad) {
+				$cadastros_ppcp[in_array($chave, ['operadores', 'horarios', 'motivos_perda'], true) ? 'equipe' : 'maquinas'][] =
+					[esc($cad['titulo']), $cad['icone'], 'ppcp/cadastros/' . $chave, $cad['item'] . '.01', 'Ppcp\Cadastros', $cadastro_aberto === $chave];
+			}
+
+			// Menu do PPCP: seção => grupos [título, ícone, telas]. Formato das telas em templates/menu_secoes.php.
+			// Tela nova: no grupo do assunto (até umas 12 por grupo), nunca solta no primeiro nível.
+			$menu_ppcp = [
+				'Produção' => [
+					['Ordens de produção', 'fa-clipboard-list', [
+						['Ordens de produção', 'fa-clipboard-list', 'ppcp/production_orders', '424.01', 'Ppcp\ProductionOrders', !$relatorio_ordens],
+						['Relatório de ordens', 'fa-file-alt', 'ppcp/production_orders?periodo=mes', '424.04', 'Ppcp\ProductionOrders', $relatorio_ordens],
+						['Ajuste de empenho', 'fa-balance-scale', 'ppcp/production_orders/empenho', '1038.01', 'Ppcp\AllocationAdjustment'],
+						['Gerador de OPs', 'fa-industry', 'ppcp/op_generator', '424.02', 'Ppcp\OpGenerator'],
+						...(empresa_recurso('previsao_carregamento') ? [['Previsão de carregamento', 'fa-truck-loading', 'ppcp/loading_forecast', '1028.01', 'Ppcp\LoadingForecast']] : []),
+					]],
+					['Apontamentos', 'fa-stopwatch', [
+						['Operações/Apontamentos', 'fa-th-large', 'ppcp/operations_panel', '400.01', 'Ppcp\OperationsPanel'],
+						['Apontamento direto', 'fa-stopwatch', 'ppcp/operation_appointment', '400.01', 'Ppcp\OperationAppointment'],
+						['Etiquetas', 'fa-tags', 'ppcp/operation_labels', '400.08', 'Ppcp\OperationLabels'],
+					]],
+					['Retrabalhos', 'fa-redo-alt', [
+						['Registros', 'fa-redo-alt', 'ppcp/reworks', '1048.01', 'Ppcp\Reworks', '!analysis'],
+						['Análise', 'fa-chart-bar', 'ppcp/reworks/analysis', '1048.05', 'Ppcp\Reworks', 'analysis'],
+					]],
+				],
+				'Cadastros' => [
+					['Roteiros e estruturas', 'fa-route', [
+						['Roteiros de produção', 'fa-route', 'ppcp/routings', '1007.01', 'Ppcp\Routings'],
+						['Importador de Estruturas', 'fa-file-import', 'ppcp/structure_importer', '424.02', 'Ppcp\StructureImporter'],
+						['Grades', 'fa-boxes', 'general/grades', '300.01', 'General\Grades'],
+						['Características de grade', 'fa-swatchbook', 'general/grade_characteristics', '057.01', 'General\Grade_characteristics'],
+					]],
+					['Máquinas e recursos', 'fa-cogs', [
+						...$cadastros_ppcp['maquinas'],
+					]],
+					['Equipe e motivos', 'fa-user-tie', [
+						['Colaboradores', 'fa-user-tie', 'general/collaborators', '003.01', 'General\Collaborators'],
+						...$cadastros_ppcp['equipe'],
+					]],
+				],
+			];
+			echo view('templates/menu_secoes', ['secoes_menu' => $menu_ppcp, 'controller' => $controller, 'metodo' => $method ?? '']);
 			?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-book-open"></i>
-					<p>
-						Cadastros
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('003.01') ?> href="<?= base_url('general/collaborators') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Collaborators") ? 'active' : '' ?>">
-							<i class="fas fa-user-tie nav-icon"></i>
-							<p>Colaboradores</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('424.02') ?> href="<?= base_url('ppcp/structure_importer') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\StructureImporter") ? 'active' : '' ?>">
-							<i class="fas fa-file-import nav-icon"></i>
-							<p>Importador de Estruturas</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('424.02') ?> href="<?= base_url('ppcp/op_generator') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\OpGenerator") ? 'active' : '' ?>">
-							<i class="fas fa-industry nav-icon"></i>
-							<p>Gerador de OPs</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1007.01') ?> href="<?= base_url('ppcp/routings') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\Routings") ? 'active' : '' ?>">
-							<i class="fas fa-route nav-icon"></i>
-							<p>Roteiros de produção</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('300.01') ?> href="<?= base_url('general/grades') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Grades") ? 'active' : '' ?>">
-							<i class="fas fa-boxes nav-icon"></i>
-							<p>Grades</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('057.01') ?> href="<?= base_url('general/grade_characteristics') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Grade_characteristics") ? 'active' : '' ?>">
-							<i class="fas fa-swatchbook nav-icon"></i>
-							<p>Características de grade</p>
-						</a>
-					</li>
-					<?php // Cadastros auxiliares (App\Controllers\Ppcp\Cadastros::CADASTROS)
-					foreach (\App\Controllers\Ppcp\Cadastros::CADASTROS as $chaveCadastro => $cad):
-						$cadAtivo = $controller == "\App\Controllers\Ppcp\Cadastros" && (service('router')->params()[0] ?? '') === $chaveCadastro; ?>
-						<li class="nav-item">
-							<a <?= bloqueio_permissao($cad['item'] . '.01') ?> href="<?= base_url('ppcp/cadastros/' . $chaveCadastro) ?>" class="nav-link <?= $cadAtivo ? 'active' : '' ?>">
-								<i class="fas <?= $cad['icone'] ?> nav-icon"></i>
-								<p><?= esc($cad['titulo']) ?></p>
-							</a>
-						</li>
-					<?php endforeach ?>
-				</ul>
-			</li>
 
 		<?php elseif (session()->get('modulo') == 11): // PARAMETROS 
 		?>
-			<!-- Parâmetros -->
 			<?php
-			$menu_open = in_array($controller, [
-				"\App\Controllers\Param\Companies",
-				"\App\Controllers\Param\UserLog",
-				"\App\Controllers\Param\Print_events",
-				"\App\Controllers\Param\Cost_events",
-				"\App\Controllers\Param\Logged_users",
-				"\App\Controllers\Param\Sales_ranking_settings",
-				"\App\Controllers\Param\Company_groups",
-				"\App\Controllers\Param\Company_activation",
-				"\App\Controllers\Param\Mirror_tables",
-				"\App\Controllers\Param\Label_models",
-				"\App\Controllers\Param\Declaration_text",
-				"\App\Controllers\Param\Receipt_text",
-				"\App\Controllers\Param\Fiscal_term_text",
-				"\App\Controllers\Param\Payslip_text",
-				"\App\Controllers\Param\Product_index",
-				"\App\Controllers\Param\Task_notifications",
-				"\App\Controllers\General\Sales_management",
-				"\App\Controllers\Param\Mailing_clients",
-				"\App\Controllers\Param\Mailing_products",
-				"\App\Controllers\Param\Mailing_invoices",
-				"\App\Controllers\Param\Mailing_grids",
-				"\App\Controllers\Param\Mailing_vehicles",
-				"\App\Controllers\Param\Mailing_orders",
-				"\App\Controllers\Param\Mailing_lots",
-				"\App\Controllers\Param\Document_models",
-				"\App\Controllers\Param\Api_parameters",
-				"\App\Controllers\Param\Novidades"
-			]) || ($controller == "\App\Controllers\Param\Integracoes" && ($method ?? '') == 'loja');
-			?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="<?= base_url('parametros') ?>" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-tools"></i>
-					<p>
-						Parâmetros
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('315.01') ?> href="<?= base_url('param/companies') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Companies") ? 'active' : '' ?>">
-							<i class="fas fa-building nav-icon"></i>
-							<p>Empresas</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('315.01') ?> href="<?= base_url('param/company_activation') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Company_activation") ? 'active' : '' ?>">
-							<i class="fas fa-sync-alt nav-icon"></i>
-							<p>Ativar ou atualizar empresa</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a href="<?= base_url('param/parameters') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Parameters") ? 'active' : '' ?>">
-							<i class="fas fa-sliders-h nav-icon"></i>
-							<p>Parâmetros do sistema</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('076.01') ?> href="<?= base_url('param/sales_ranking_settings') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Sales_ranking_settings") ? 'active' : '' ?>">
-							<i class="fas fa-trophy nav-icon"></i>
-							<p>Parâmetros de ranque de vendas</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('076.01') ?> href="<?= base_url('param/company_groups') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Company_groups") ? 'active' : '' ?>">
-							<i class="fas fa-object-group nav-icon"></i>
-							<p>Grupos de produtos por empresa</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('470.01') ?> href="<?= base_url('param/api_parameters') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Api_parameters") ? 'active' : '' ?>">
-							<i class="fas fa-key nav-icon"></i>
-							<p>Parâmetros da API</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('085.01') ?> href="<?= base_url('param/label_models') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Label_models") ? 'active' : '' ?>">
-							<i class="fas fa-tags nav-icon"></i>
-							<p>Configurações de etiquetas</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('099.01') ?> href="<?= base_url('param/declaration_text') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Declaration_text") ? 'active' : '' ?>">
-							<i class="fas fa-file-signature nav-icon"></i>
-							<p>Declaração de CSLL e PIS/Pasep</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('326.01') ?> href="<?= base_url('param/receipt_text') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Receipt_text") ? 'active' : '' ?>">
-							<i class="fas fa-receipt nav-icon"></i>
-							<p>Configuração do recibo</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('334.01') ?> href="<?= base_url('param/fiscal_term_text') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Fiscal_term_text") ? 'active' : '' ?>">
-							<i class="fas fa-book nav-icon"></i>
-							<p>Termo dos livros fiscais</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('140.01') ?> href="<?= base_url('param/payslip_text') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Payslip_text") ? 'active' : '' ?>">
-							<i class="fas fa-money-check-alt nav-icon"></i>
-							<p>Configuração do holerite</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('066.01') ?> href="<?= base_url('param/product_index') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Product_index") ? 'active' : '' ?>">
-							<i class="fas fa-percentage nav-icon"></i>
-							<p>Índice dos produtos indexados</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('412.01') ?> href="<?= base_url('param/task_notifications') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Task_notifications") ? 'active' : '' ?>">
-							<i class="fas fa-bell nav-icon"></i>
-							<p>Notificação de tarefas</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('484.01') ?> href="<?= base_url('general/sales_management/modelos') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Sales_management") ? 'active' : '' ?>">
-							<i class="fas fa-envelope-open-text nav-icon"></i>
-							<p>Configuração de e-mail</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('086.01') ?> href="<?= base_url('param/mailing_clients') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Mailing_clients") ? 'active' : '' ?>">
-							<i class="fas fa-address-card nav-icon"></i>
-							<p>Mala direta de clientes</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('023.01') ?> href="<?= base_url('param/mailing_products') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Mailing_products") ? 'active' : '' ?>">
-							<i class="fas fa-barcode nav-icon"></i>
-							<p>Mala direta de produtos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('112.01') ?> href="<?= base_url('param/mailing_invoices') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Mailing_invoices") ? 'active' : '' ?>">
-							<i class="fas fa-file-invoice nav-icon"></i>
-							<p>Mala direta de faturamentos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('018.01') ?> href="<?= base_url('param/mailing_grids') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Mailing_grids") ? 'active' : '' ?>">
-							<i class="fas fa-th nav-icon"></i>
-							<p>Mala direta de grades</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('318.01') ?> href="<?= base_url('param/mailing_vehicles') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Mailing_vehicles") ? 'active' : '' ?>">
-							<i class="fas fa-car nav-icon"></i>
-							<p>Mala direta de veículos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('322.01') ?> href="<?= base_url('param/mailing_orders') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Mailing_orders") ? 'active' : '' ?>">
-							<i class="fas fa-shopping-cart nav-icon"></i>
-							<p>Mala direta de pedidos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('349.01') ?> href="<?= base_url('param/mailing_lots') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Mailing_lots") ? 'active' : '' ?>">
-							<i class="fas fa-boxes nav-icon"></i>
-							<p>Mala direta de séries/lotes</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1034.01') ?> href="<?= base_url('param/document_models') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Document_models") ? 'active' : '' ?>">
-							<i class="fas fa-file-signature nav-icon"></i>
-							<p>Modelos de documentos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= \App\Controllers\Param\Novidades::bloqueio() ?> href="<?= base_url('param/novidades') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Novidades") ? 'active' : '' ?>">
-							<i class="fas fa-gift nav-icon"></i>
-							<p>Novidades</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('065.01') ?> href="<?= base_url('param/user_log') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\UserLog") ? 'active' : '' ?>">
-							<i class="fas fa-history nav-icon"></i>
-							<p>Log de usuário</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('065.01') ?> href="<?= base_url('param/print_events') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Print_events") ? 'active' : '' ?>">
-							<i class="fas fa-print nav-icon"></i>
-							<p>Eventos de impressão</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('338.01') ?> href="<?= base_url('param/cost_events') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Cost_events") ? 'active' : '' ?>">
-							<i class="fas fa-chart-line nav-icon"></i>
-							<p>Eventos de custos e preços</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('065.01') ?> href="<?= base_url('param/logged_users') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Logged_users") ? 'active' : '' ?>">
-							<i class="fas fa-users nav-icon"></i>
-							<p>Usuários logados</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('715.01') ?> href="<?= base_url('param/mirror_tables') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Mirror_tables") ? 'active' : '' ?>">
-							<i class="fas fa-clone nav-icon"></i>
-							<p>Atualizar tabelas espelho</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1013.01') ?> href="<?= base_url('param/integracoes/loja') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Integracoes" && ($method ?? '') == 'loja') ? 'active' : '' ?>">
-							<i class="fas fa-store nav-icon"></i>
-							<p>Loja de integrações</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= \App\Controllers\Param\Integracoes::bloqueioAlguma(['433.108', '433.112', '1014.01']) ?> href="<?= base_url('param/integracoes/pendencias') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Integracoes" && ($method ?? '') == 'pendencias') ? 'active' : '' ?>">
-							<i class="fas fa-stream nav-icon"></i>
-							<p>Pendências de integração</p>
-						</a>
-					</li>
-				</ul>
-			</li>
+			// Integrações ativas: só as refeitas no Maestria ERP e ligadas em alguma empresa liberada ao usuário (cache na sessão).
+			// Sem nenhuma, o grupo não aparece. As telas são de vários controllers: a aberta sai do endereço da página.
+			$integracoes_ativas = [];
+			$controller_atual = str_replace('\App\Controllers\\', '', (string) $controller);
+			$paginas_integracao = [
+				'plug4market' => ['Pedidos do MaestriaTech Marketplace', 'fa-shopping-bag', 'param/integracoes/xkey-marketplace/pedidos', '1014.01'],
+				'xkeychat' => ['Envios do MaestriaTech Chat', 'fa-paper-plane', 'param/integracoes/xkeychat/envios', '1032.01'],
+			];
+			$no_endereco = static fn (string $rota): bool => strpos('/' . trim(uri_string(), '/') . '/', '/' . $rota . '/') !== false;
+			foreach (\App\Controllers\Param\Integracoes::itensMenu() as $integracao) {
+				$pagina = $paginas_integracao[$integracao['chave']] ?? null;
+				$na_pagina = $pagina !== null && $no_endereco($pagina[2]);
+				$integracoes_ativas[] = [esc($integracao['nome']), $integracao['icone'], $integracao['tela'], implode('|', $integracao['permissoes']), $controller_atual, !$na_pagina && $no_endereco($integracao['tela'])];
+				if ($pagina !== null) {
+					$integracoes_ativas[] = [...$pagina, $controller_atual, $na_pagina];
+				}
+			}
 
-			<?php
-			// Integrações: só as refeitas no Maestria ERP e ativadas em alguma empresa liberada ao usuário (cache na sessão)
-			$integracoesMenu = \App\Controllers\Param\Integracoes::itensMenu();
+			// Menu de Parâmetros e Configurações: seção => grupos [título, ícone, telas]. Formato das telas em templates/menu_secoes.php.
+			// Tela nova: no grupo do assunto (até umas 12 por grupo), nunca solta no primeiro nível.
+			$menu_parametros = [
+				'Empresa e sistema' => [
+					['Empresas', 'fa-building', [
+						['Empresas', 'fa-building', 'param/companies', '315.01', 'Param\Companies'],
+						['Ativar ou atualizar empresa', 'fa-sync-alt', 'param/company_activation', '315.01', 'Param\Company_activation'],
+					]],
+					['Parâmetros', 'fa-sliders-h', [
+						['Parâmetros do sistema', 'fa-sliders-h', 'param/parameters', '', 'Param\Parameters'],
+						['Parâmetros de ranque de vendas', 'fa-trophy', 'param/sales_ranking_settings', '076.01', 'Param\Sales_ranking_settings'],
+						['Parâmetros da API', 'fa-key', 'param/api_parameters', '470.01', 'Param\Api_parameters'],
+						['Grupos de produtos por empresa', 'fa-object-group', 'param/company_groups', '076.01', 'Param\Company_groups'],
+						['Índice dos produtos indexados', 'fa-percentage', 'param/product_index', '066.01', 'Param\Product_index'],
+						['Notificação de tarefas', 'fa-bell', 'param/task_notifications', '412.01', 'Param\Task_notifications'],
+					]],
+					['Usuários e eventos', 'fa-history', [
+						['Log de usuário', 'fa-history', 'param/user_log', '065.01', 'Param\UserLog'],
+						['Usuários logados', 'fa-users', 'param/logged_users', '065.01', 'Param\Logged_users'],
+						['Eventos de impressão', 'fa-print', 'param/print_events', '065.01', 'Param\Print_events'],
+						['Eventos de custos e preços', 'fa-chart-line', 'param/cost_events', '338.01', 'Param\Cost_events'],
+					]],
+					['Manutenção', 'fa-tools', [
+						['Novidades', 'fa-gift', 'param/novidades', \App\Controllers\Param\Novidades::bloqueio(), 'Param\Novidades'],
+						['Atualizar tabelas espelho', 'fa-clone', 'param/mirror_tables', '715.01', 'Param\Mirror_tables'],
+					]],
+				],
+				'Documentos e mensagens' => [
+					['Modelos e textos', 'fa-file-signature', [
+						['Modelos de documentos', 'fa-file-signature', 'param/document_models', '1034.01', 'Param\Document_models'],
+						['Configurações de etiquetas', 'fa-tags', 'param/label_models', '085.01', 'Param\Label_models'],
+						['Configuração do recibo', 'fa-receipt', 'param/receipt_text', '326.01', 'Param\Receipt_text'],
+						['Configuração do holerite', 'fa-money-check-alt', 'param/payslip_text', '140.01', 'Param\Payslip_text'],
+						['Declaração de CSLL e PIS/Pasep', 'fa-file-signature', 'param/declaration_text', '099.01', 'Param\Declaration_text'],
+						['Termo dos livros fiscais', 'fa-book', 'param/fiscal_term_text', '334.01', 'Param\Fiscal_term_text'],
+					]],
+					['E-mail e mala direta', 'fa-envelope-open-text', [
+						['Configuração de e-mail', 'fa-envelope-open-text', 'general/sales_management/modelos', '484.01', 'General\Sales_management'],
+						['Mala direta de clientes', 'fa-address-card', 'param/mailing_clients', '086.01', 'Param\Mailing_clients'],
+						['Mala direta de produtos', 'fa-barcode', 'param/mailing_products', '023.01', 'Param\Mailing_products'],
+						['Mala direta de faturamentos', 'fa-file-invoice', 'param/mailing_invoices', '112.01', 'Param\Mailing_invoices'],
+						['Mala direta de grades', 'fa-th', 'param/mailing_grids', '018.01', 'Param\Mailing_grids'],
+						['Mala direta de veículos', 'fa-car', 'param/mailing_vehicles', '318.01', 'Param\Mailing_vehicles'],
+						['Mala direta de pedidos', 'fa-shopping-cart', 'param/mailing_orders', '322.01', 'Param\Mailing_orders'],
+						['Mala direta de séries/lotes', 'fa-boxes', 'param/mailing_lots', '349.01', 'Param\Mailing_lots'],
+					]],
+				],
+				'Integrações' => [
+					['Loja e pendências', 'fa-store', [
+						['Loja de integrações', 'fa-store', 'param/integracoes/loja', '1013.01', 'Param\Integracoes', 'loja'],
+						['Pendências de integração', 'fa-stream', 'param/integracoes/pendencias', '433.108|433.112|1014.01', 'Param\Integracoes', 'pendencias'],
+					]],
+					['Integrações ativas', 'fa-plug', [
+						...$integracoes_ativas,
+					]],
+				],
+			];
+			echo view('templates/menu_secoes', ['secoes_menu' => $menu_parametros, 'controller' => $controller, 'metodo' => $method ?? '']);
 			?>
-			<?php if ($integracoesMenu): ?>
-				<?php $menu_open = ($controller == "\App\Controllers\Param\Integracoes" && !in_array($method ?? '', ['loja', 'pendencias'], true)) || $controller == "\App\Controllers\Param\Xkeychat" || $controller == "\App\Controllers\Param\XkeyMarketplace"; ?>
-				<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>" id="menu_integracoes">
-					<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-						<i class="nav-icon fas fa-plug"></i>
-						<p>
-							Integrações
-							<i class="right fas fa-angle-left"></i>
-						</p>
-					</a>
-					<ul class="nav nav-treeview">
-						<?php foreach ($integracoesMenu as $item): ?>
-							<li class="nav-item">
-								<a <?= \App\Controllers\Param\Integracoes::bloqueioItem($item) ?> href="<?= base_url($item['tela']) ?>" class="nav-link <?= ($menu_open && strpos(current_url(), $item['tela']) !== false && !in_array($method ?? '', ['envios', 'pedidos'], true)) ? 'active' : '' ?>">
-									<i class="fas <?= esc($item['icone'], 'attr') ?> nav-icon"></i>
-									<p><?= esc($item['nome']) ?></p>
-								</a>
-							</li>
-							<?php if ($item['chave'] === 'plug4market'): ?>
-								<!-- MaestriaTech Marketplace: pedidos lidos do marketplace (1014.01) -->
-								<li class="nav-item">
-									<a <?= bloqueio_permissao('1014.01') ?> href="<?= base_url('param/integracoes/xkey-marketplace/pedidos') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\XkeyMarketplace" && ($method ?? '') == 'pedidos') ? 'active' : '' ?>">
-										<i class="fas fa-shopping-bag nav-icon"></i>
-										<p>Pedidos do MaestriaTech Marketplace</p>
-									</a>
-								</li>
-							<?php endif ?>
-							<?php if ($item['chave'] === 'xkeychat'): ?>
-								<!-- MaestriaTech Chat: fila e histórico dos envios de WhatsApp (1032.01) -->
-								<li class="nav-item">
-									<a <?= bloqueio_permissao('1032.01') ?> href="<?= base_url('param/integracoes/xkeychat/envios') ?>" class="nav-link <?= ($controller == "\App\Controllers\Param\Xkeychat" && ($method ?? '') == 'envios') ? 'active' : '' ?>">
-										<i class="fas fa-paper-plane nav-icon"></i>
-										<p>Envios do MaestriaTech Chat</p>
-									</a>
-								</li>
-							<?php endif ?>
-						<?php endforeach ?>
-						<!-- Pendências de todas as integrações (também em Parâmetros) -->
-						<li class="nav-item">
-							<a <?= \App\Controllers\Param\Integracoes::bloqueioAlguma(['433.108', '433.112', '1014.01']) ?> href="<?= base_url('param/integracoes/pendencias') ?>" class="nav-link">
-								<i class="fas fa-stream nav-icon"></i>
-								<p>Pendências de integração</p>
-							</a>
-						</li>
-					</ul>
-				</li>
-			<?php endif ?>
+
 		<?php elseif (($moduloInstalado = modulo_instalado_por_id(session()->get('modulo'))) !== null): // MÓDULO CONTRATADO À PARTE (saxweb-modulos)
 		?>
 			<?= !empty($moduloInstalado['menu']) ? view($moduloInstalado['menu'], ['controller' => $controller ?? '', 'modulo' => $moduloInstalado], ['saveData' => false]) : '' ?>

@@ -1,7 +1,8 @@
 import { api_get } from "../../../helpers/api/get.js";
 
 /*
- * Editor dos blocos do modelo de DRE. As contas são guardadas pelo código interno do plano financeiro; conta ou
+ * Editor dos blocos do modelo de DRE. Cada bloco pode juntar contas do plano financeiro, variáveis e uma fórmula com os
+ * blocos anteriores; o tipo gravado sai do que foi preenchido ("misto" quando há mais de uma parte). As contas são guardadas pelo código interno do plano financeiro; conta ou
  * variável inativa já usada no bloco continua na lista com o selo "inativa" e é mantida ao salvar. A fórmula só
  * usa blocos anteriores (a API confere de novo).
  */
@@ -90,26 +91,41 @@ function explicarVariavel($select) {
 
 /** Linha de variável do bloco: operação (soma ou subtrai) e a variável. */
 function addVariavelRow($card, data) {
+  $card.find(".select2-contas").removeClass("is-invalid"); // erro de bloco sem nenhuma parte
   const $row = $(getTemplate("template-bloco-variavel", readonlyMode).trim());
   $card.find(".bloco-variaveis").append($row);
   $row.find(".bloco-variavel-operador").val((data && data.operador) || "+");
   fillVariavelSelect($row.find(".bloco-variavel"), data && data.variavel_id);
   if (!readonlyMode) {
     $row.find(".bloco-variavel").on("change", function () { explicarVariavel($(this)); });
-    $row.find(".btn-remover-variavel").on("click", () => { $row.remove(); $card.find(".bloco-variavel").removeClass("is-invalid"); atualizarRemoverVariavel($card); aoAlterar(); });
+    $row.find(".btn-remover-variavel").on("click", () => { $row.remove(); $card.find(".bloco-variavel").removeClass("is-invalid"); explicarSinal($card); aoAlterar(); });
   }
-  atualizarRemoverVariavel($card);
+  explicarSinal($card);
   return $row;
 }
 
-/** O bloco precisa de ao menos uma variável: com uma só linha, o botão de remover fica desligado. */
-function atualizarRemoverVariavel($card) {
-  const $botoes = $card.find(".btn-remover-variavel");
-  $botoes.prop("disabled", readonlyMode || $botoes.length < 2);
+/** Variáveis do bloco vindas da API ("variaveis"; antes, só "variavel_id"). */
+function variaveisDe(data) {
+  if (Array.isArray(data.variaveis) && data.variaveis.length) return data.variaveis;
+  return data.variavel_id ? [{ variavel_id: data.variavel_id, operador: "+" }] : [];
 }
 
-/** Variáveis do bloco vindas da API ("variaveis"; antes, só "variavel_id"). */
-const variaveisDe = (data) => (Array.isArray(data.variaveis) && data.variaveis.length ? data.variaveis : [{ variavel_id: data.variavel_id, operador: "+" }]);
+/** Partes preenchidas do bloco: contas, variavel e formula. */
+function partesDoBloco($card) {
+  return [
+    ($card.find(".select2-contas").val() || []).length && "contas",
+    $card.find(".bloco-variavel-row").length && "variavel",
+    $card.find(".formula-refs .formula-ref-row").length && "formula",
+  ].filter(Boolean);
+}
+
+/** Onde o sinal age: no total do bloco; o bloco só de fórmula não usa o sinal. */
+function explicarSinal($card) {
+  const partes = partesDoBloco($card);
+  const texto = partes.length === 1 && partes[0] === "formula" ? "Bloco só de fórmula não usa o sinal: vale o resultado da conta."
+    : partes.length > 1 ? "O sinal vale sobre o total das partes do bloco." : "";
+  $card.find(".bloco-sinal-ajuda").text(texto);
+}
 
 /** Opções de cada referência de fórmula: só os blocos anteriores ao bloco da fórmula. */
 function refreshFormulaRefs() {
@@ -137,6 +153,7 @@ function refreshFormulaRefs() {
 }
 
 function addFormulaRefRow($card, data) {
+  $card.find(".select2-contas").removeClass("is-invalid");
   const $row = $(getTemplate("template-formula-ref", readonlyMode).trim());
   $card.find(".formula-refs").append($row);
   if (data) {
@@ -144,17 +161,22 @@ function addFormulaRefRow($card, data) {
     if (data._refKey) $row.find(".formula-ref-bloco").data("ref", data._refKey);
   }
   if (!readonlyMode) {
-    $row.find(".btn-remover-formula-ref").on("click", () => { $row.remove(); $card.find(".formula-ref-bloco").removeClass("is-invalid"); aoAlterar(); });
+    $row.find(".btn-remover-formula-ref").on("click", () => { $row.remove(); $card.find(".formula-ref-bloco").removeClass("is-invalid"); explicarSinal($card); aoAlterar(); });
     $row.find(".formula-ref-bloco").on("change", function () { $(this).data("ref", $(this).val()); });
   }
   refreshFormulaRefs();
+  explicarSinal($card);
   return $row;
 }
 
-function toggleTipoFields($card) {
-  const tipo = $card.find(".bloco-tipo").val();
-  $card.find(".bloco-tipo-contas, .bloco-tipo-variavel, .bloco-tipo-formula").hide();
-  $card.find(".bloco-tipo-" + tipo).show();
+/** Na visualização, só as partes que o bloco usa. */
+function ocultarPartesVazias($card) {
+  const usadas = partesDoBloco($card);
+  $card.find(".bloco-parte").each(function () {
+    const parte = { contas: "contas", variaveis: "variavel", formula: "formula" }[$(this).data("parte")];
+    $(this).toggleClass("d-none", !usadas.includes(parte));
+  });
+  $card.find(".btn-add-variavel, .btn-add-formula-ref, .bloco-composicao-ajuda").addClass("d-none");
 }
 
 function addBlockCard(data) {
@@ -165,16 +187,15 @@ function addBlockCard(data) {
   $("#blocos-container").append($card);
 
   $card.find(".bloco-nome").val(data.nome || "");
-  $card.find(".bloco-tipo").val(data.tipo || "contas");
   $card.find(".bloco-sinal").val(data.sinal || "+");
   $card.find(".bloco-destaque").prop("checked", !!data.destaque);
   $card.find(".bloco-base").prop("checked", !!data.base_percentual);
   fillContasSelect($card.find(".select2-contas"), data.contas || []);
   variaveisDe(data).forEach((v) => addVariavelRow($card, v));
-  toggleTipoFields($card);
+  explicarSinal($card);
 
   if (!readonlyMode) {
-    $card.find(".bloco-tipo").on("change", () => toggleTipoFields($card));
+    $card.find(".select2-contas").on("change", () => explicarSinal($card));
     $card.find(".bloco-nome").on("input", refreshFormulaRefs);
     $card.find(".btn-add-variavel").on("click", () => { addVariavelRow($card, null).find(".bloco-variavel").trigger("focus"); aoAlterar(); });
     // Só um bloco é a base do %
@@ -202,7 +223,7 @@ function addBlockCard(data) {
       refreshFormulaRefs();
       aoAlterar();
     });
-    $card.find(".btn-add-formula-ref").on("click", function () { $(this).removeClass("is-invalid"); addFormulaRefRow($card, null); aoAlterar(); });
+    $card.find(".btn-add-formula-ref").on("click", function () { addFormulaRefRow($card, null); aoAlterar(); });
   }
 
   renumberBlocks();
@@ -220,13 +241,14 @@ function renderBlocks(blocos, options) {
   const cartoes = {};
   ordenados.forEach((b) => { cartoes[b.ordem] = addBlockCard(b); });
   ordenados.forEach((b) => {
-    if (b.tipo !== "formula" || !Array.isArray(b.formula)) return;
+    if (!Array.isArray(b.formula)) return;
     b.formula.forEach((ref) => {
       const $ref = cartoes[ref.bloco_ordem];
       addFormulaRefRow(cartoes[b.ordem], { operador: ref.operador, _refKey: $ref ? $ref.attr("data-block-key") : null });
     });
   });
   refreshFormulaRefs();
+  if (readonlyMode) allCards().each(function () { ocultarPartesVazias($(this)); });
   updateEmptyState();
 }
 
@@ -248,9 +270,9 @@ function problemasBlocos() {
     const nome = $card.find(".bloco-nome").val().trim();
     const rotulo = `Bloco ${ordem}${nome ? ` (${nome})` : ""}`;
     if (!nome) problemas.push({ texto: `Bloco ${ordem}: informe o nome`, $campo: $card.find(".bloco-nome") });
-    const tipo = $card.find(".bloco-tipo").val();
-    if (tipo === "contas" && !($card.find(".select2-contas").val() || []).length) problemas.push({ texto: `${rotulo}: escolha ao menos uma conta`, $campo: $card.find(".select2-contas") });
-    if (tipo === "variavel") {
+    const partes = partesDoBloco($card);
+    if (!partes.length) problemas.push({ texto: `${rotulo}: escolha ao menos uma conta, uma variável ou um bloco da fórmula`, $campo: $card.find(".select2-contas") });
+    if (partes.includes("variavel")) {
       const vistas = new Set();
       $card.find(".bloco-variavel").each(function () {
         const v = $(this).val();
@@ -259,9 +281,8 @@ function problemasBlocos() {
         vistas.add(v);
       });
     }
-    if (tipo === "formula") {
+    if (partes.includes("formula")) {
       const refs = $card.find(".formula-ref-bloco").map(function () { return $(this).val(); }).get();
-      if (!refs.length) problemas.push({ texto: `${rotulo}: adicione ao menos um bloco à fórmula`, $campo: $card.find(".btn-add-formula-ref") });
       const vistos = new Set();
       refs.forEach((r) => {
         if (!r) problemas.push({ texto: `${rotulo}: escolha o bloco de cada linha da fórmula`, $campo: $card.find(".formula-ref-bloco") });
@@ -279,21 +300,21 @@ function serializeBlocks() {
   allCards().each(function (i) { posicao[$(this).attr("data-block-key")] = i + 1; });
   return allCards().map(function (i) {
     const $card = $(this);
-    const tipo = $card.find(".bloco-tipo").val();
+    const partes = partesDoBloco($card);
     return {
       ordem: i + 1,
       nome: $card.find(".bloco-nome").val().trim(),
-      tipo,
+      tipo: partes.length === 1 ? partes[0] : "misto",
       sinal: $card.find(".bloco-sinal").val(),
       destaque: $card.find(".bloco-destaque").is(":checked"),
       base_percentual: $card.find(".bloco-base").is(":checked"),
-      contas: tipo === "contas" ? ($card.find(".select2-contas").val() || []).map(Number) : [],
-      variaveis: tipo === "variavel" ? $card.find(".bloco-variavel-row").map(function () {
+      contas: ($card.find(".select2-contas").val() || []).map(Number),
+      variaveis: $card.find(".bloco-variavel-row").map(function () {
         return { variavel_id: Number($(this).find(".bloco-variavel").val()) || null, operador: $(this).find(".bloco-variavel-operador").val() };
-      }).get() : [],
-      formula: tipo === "formula" ? $card.find(".formula-ref-row").map(function () {
+      }).get(),
+      formula: $card.find(".formula-refs .formula-ref-row").map(function () {
         return { bloco_ordem: posicao[$(this).find(".formula-ref-bloco").val()] || null, operador: $(this).find(".formula-ref-operador").val() };
-      }).get() : [],
+      }).get(),
     };
   }).get();
 }

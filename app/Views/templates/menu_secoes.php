@@ -1,9 +1,10 @@
 <?php
 /**
- * Menu lateral em seções (módulos 1 a 7): $secoes_menu = seção => grupos [título, ícone, telas].
+ * Menu lateral em seções (todos os módulos do Maestria ERP): $secoes_menu = seção => grupos [título, ícone, telas].
  * O grupo da tela aberta abre sozinho. Recebe também $controller e $metodo da página.
  * Tela: [título, ícone, rota, permissão, controller, método, integração]
- *  - permissão: com "|" basta uma delas (o aviso mostra a primeira); vazia = só o login
+ *  - permissão: com "|" basta uma delas (o aviso mostra a primeira); vazia = só o login;
+ *    regra própria da tela: o atributo de bloqueio já pronto (data-sem-permissao="...")
  *  - método: "x" só no método x, "!x" em todos menos o x, "?a=b" pelo parâmetro da URL, "url" pelo começo da rota,
  *    true/false quando o menu já calculou se é a tela aberta
  *  - integração: a tela só aparece com ela ativa em alguma empresa liberada ao usuário (Integracoes::ativaNoMenu)
@@ -61,10 +62,14 @@ foreach ($secoes_menu as $secao => $grupos):
 				</a>
 			</li>
 		<?php continue; endif;
-			$permissoes = array_filter(explode('|', $item[3]));
+			$bloqueio = $item[3];
+			if (strpos($bloqueio, 'data-') !== 0) {
+				$permissoes = array_filter(explode('|', $bloqueio));
+				$bloqueio = $permissoes ? \App\Controllers\Param\Integracoes::bloqueioAlguma($permissoes) : '';
+			}
 		?>
 			<li class="nav-item">
-				<a <?= $permissoes ? \App\Controllers\Param\Integracoes::bloqueioAlguma($permissoes) : '' ?> href="<?= base_url($item[2]) ?>" class="nav-link <?= $tela_aberta($item) ? 'active' : '' ?>">
+				<a <?= $bloqueio ?> href="<?= base_url($item[2]) ?>" class="nav-link <?= $tela_aberta($item) ? 'active' : '' ?>">
 					<i class="<?= strpos($item[1], ' ') ? $item[1] : 'fas ' . $item[1] ?> nav-icon"></i>
 					<p><?= $item[0] ?></p>
 				</a>

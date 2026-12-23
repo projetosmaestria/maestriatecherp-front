@@ -2,6 +2,7 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { escapar, moeda, qtd, qtdUnidade, dataBr, base, itensMenu as montarItens, janela, consultar, falhou, tabela, listaPaginada, abrirTelaFiltrada, condicaoEm } from "../../../helpers/acoes_registro.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { abrirVinculoLojaIntegrada, marcarItemMenu } from "../../../helpers/lojaintegrada_vinculo.js";
+import { abrirVinculoCommerceplus, marcarItemMenuCommerceplus } from "../../../helpers/commerceplus_vinculo.js";
 import { abrirVinculoSisEcommerce, marcarItemMenuSis } from "../../../helpers/sisecommerce_vinculo.js";
 import { abrirBalancasProduto, marcarItemBalanca } from "../../../helpers/balanca_vinculo.js";
 import { abrirAnunciosXkey, marcarItemMenu as marcarXkey } from "../../../helpers/xkeymarketplace_catalogo.js";
@@ -26,6 +27,7 @@ import { executarAcaoComposicao } from "./composicao_inventario.js";
  * integração (API POST /integracao/magento2/produto/:id/enviar); a marcação para a loja continua no SAX desktop.
  * Loja Integrada: vínculo do produto com a loja por empresa (integrar, prazo adicional, códigos) e "Enviar agora"
  * (helpers/lojaintegrada_vinculo.js); o item só aparece com a integração ligada em alguma empresa liberada.
+ * Commerceplus: vínculo por empresa (integrar, ativo na loja, SKU) e "Enviar agora" (helpers/commerceplus_vinculo.js), idem.
  * SIS eCommerce: o mesmo vínculo para a SIS eCommerce (helpers/sisecommerce_vinculo.js), com a mesma regra de exibição.
  * Balanças: em quais balanças etiquetadoras o produto vai e a tabela do preço, por empresa (helpers/balanca_vinculo.js,
  * Produtos > Integrações > Balanças do desktop); o item só aparece com a integração com balanças ligada.
@@ -82,6 +84,7 @@ const GRUPOS = [
         ["troca_componente", "fa-exchange-alt", "Alterar item na engenharia"],
         ["magento2", "fa-store", "Enviar à loja Magento 2"],
         ["lojaintegrada", "fa-shopping-bag", "Loja Integrada"],
+        ["commerceplus", "fa-shopping-bag", "Commerceplus"],
         ["sisecommerce", "fa-shopping-basket", "SIS eCommerce"],
         ["balancas", "fa-weight", "Balanças"],
         ["xkeymarketplace", "fa-store", "MaestriaTech Marketplace"],
@@ -98,7 +101,7 @@ const ajustes = { rotulos: {}, acoes: {} };
 export function itensMenu(p) {
     lembrar(p);
     const grupos = GRUPOS.map(([nome, itens]) => [nome, itens.map(([acao, icone, texto]) => [acao, icone, ajustes.rotulos[acao] || (acao === "destacar" && p.destacar_grid === "S" ? "Remover destaque" : texto)])]);
-    const html = marcarItemMenuAnyMarket(marcarItemMercos(marcarXkey(marcarItemBalanca(marcarItemMenuSis(marcarItemMenu(apagarItensEstoque(montarItens(grupos, { atributo: "acao-produto", codigo: p.codigo }), p)))))));
+    const html = marcarItemMenuAnyMarket(marcarItemMercos(marcarXkey(marcarItemBalanca(marcarItemMenuSis(marcarItemMenuCommerceplus(marcarItemMenu(apagarItensEstoque(montarItens(grupos, { atributo: "acao-produto", codigo: p.codigo }), p))))))));
     // Produto sem controle de lote/série (quando já se sabe, ex.: na prévia): item apagado; o clique explica, como o desktop
     return p.lote_serie === "N" ? html.replace('class="dropdown-item" href="#" data-acao-produto="lotes"', `class="dropdown-item text-muted" href="#" title="${SEM_LOTE}" data-acao-produto="lotes"`) : html;
 }
@@ -370,6 +373,7 @@ export function ligarAcoesProduto({ rotulos = {}, acoes = {} } = {}) {
             case "enderecos": enderecos(p); break;
             case "magento2": enviarMagento2(p); break;
             case "lojaintegrada": abrirVinculoLojaIntegrada("produto", p.codigo, p.descricao); break;
+            case "commerceplus": abrirVinculoCommerceplus("produto", p.codigo, p.descricao); break;
             case "sisecommerce": abrirVinculoSisEcommerce("produto", p.codigo, p.descricao); break;
             case "balancas": abrirBalancasProduto(p.codigo, p.descricao, avisoPermissao("alterar")); break;
             case "xkeymarketplace": abrirAnunciosXkey("produto", p.codigo, p.descricao); break;

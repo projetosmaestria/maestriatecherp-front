@@ -52,8 +52,24 @@ $titulo = ['create' => 'Novo modelo de DRE', 'edit' => 'Editar modelo de DRE', '
         flex: 1;
         min-width: 0;
     }
-    .bloco-tipo-contas, .bloco-tipo-variavel, .bloco-tipo-formula {
-        display: none;
+    .bloco-parte {
+        border: 1px solid var(--tn-borda-suave, #eef1f4);
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 8px;
+    }
+    .bloco-parte:last-child {
+        margin-bottom: 0;
+    }
+    .bloco-parte-titulo {
+        font-weight: 600;
+        font-size: 0.875rem;
+        margin-bottom: 8px;
+    }
+    .bloco-parte-titulo i {
+        color: var(--tn-principal, #1e1d3f);
+        width: 18px;
+        margin-right: 4px;
     }
     .selo-inativa {
         font-size: 0.6875rem;
@@ -129,8 +145,8 @@ $titulo = ['create' => 'Novo modelo de DRE', 'edit' => 'Editar modelo de DRE', '
                 <div class="card-body">
                     <p class="ajuda mb-3">
                         <i class="fas fa-info-circle mr-1"></i> Monte o DRE de cima para baixo (Receita bruta, Deduções, Receita líquida, CMV, Lucro bruto...).
-                        Cada bloco soma contas do plano financeiro (receitas menos despesas, com as subcontas), usa uma ou mais variáveis (calculadas pelo sistema, como o CMV, ou digitadas no DRE)
-                        ou faz uma fórmula com os blocos <b>anteriores</b>. Sinal "−" deixa o bloco sempre negativo. Marque um bloco como base do % (normalmente a Receita líquida).
+                        Cada bloco pode juntar contas do plano financeiro (receitas menos despesas, com as subcontas), variáveis (calculadas pelo sistema, como o CMV, ou digitadas no DRE)
+                        e uma fórmula com os blocos <b>anteriores</b>. Sinal "−" deixa o bloco sempre negativo. Marque um bloco como base do % (normalmente a Receita líquida).
                     </p>
 
                     <div id="blocos-container"></div>
@@ -215,28 +231,19 @@ $titulo = ['create' => 'Novo modelo de DRE', 'edit' => 'Editar modelo de DRE', '
         </div>
         <div class="card-body">
             <div class="row">
-                <div class="col-12 col-md-4">
-                    <div class="form-group">
-                        <label class="obrigatorio">Tipo do bloco</label>
-                        <select class="form-control bloco-tipo" __DISABLED__>
-                            <option value="contas">Contas do plano financeiro</option>
-                            <option value="variavel">Variáveis do DRE</option>
-                            <option value="formula">Fórmula (blocos anteriores)</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="col-12 col-md-4">
+                <div class="col-12 col-md-6">
                     <div class="form-group">
                         <label class="obrigatorio">Sinal na apuração</label>
                         <select class="form-control bloco-sinal" __DISABLED__>
                             <option value="+">+ Como apurado (receita positiva, despesa negativa)</option>
                             <option value="-">− Sempre negativo (custo, despesa, dedução)</option>
                         </select>
+                        <div class="ajuda bloco-sinal-ajuda"></div>
                     </div>
                 </div>
-                <div class="col-12 col-md-4">
+                <div class="col-12 col-md-6">
                     <div class="form-group">
-                        <label>&nbsp;</label>
+                        <label class="d-none d-md-block">&nbsp;</label>
                         <div class="custom-control custom-switch mt-2">
                             <input type="checkbox" class="custom-control-input bloco-destaque" id="destaque___KEY__" __DISABLED__>
                             <label class="custom-control-label font-weight-normal" for="destaque___KEY__">Exibir como subtotal/destaque</label>
@@ -249,29 +256,31 @@ $titulo = ['create' => 'Novo modelo de DRE', 'edit' => 'Editar modelo de DRE', '
                 </div>
             </div>
 
-            <div class="bloco-tipo-contas">
-                <div class="form-group mb-0">
-                    <label class="obrigatorio">Contas do plano financeiro</label>
-                    <select class="form-control select2-contas" multiple style="width: 100%;" __DISABLED__></select>
-                    <div class="ajuda">As subcontas da conta escolhida entram na soma (sem contar duas vezes). Conta inativa já escolhida continua somando e aparece com o selo "inativa".</div>
+            <div class="bloco-composicao">
+                <label class="obrigatorio mb-1">Composição do bloco</label>
+                <div class="ajuda mt-0 mb-2 bloco-composicao-ajuda">Preencha uma ou mais partes. O valor do bloco é o total delas.</div>
+
+                <div class="bloco-parte" data-parte="contas">
+                    <div class="bloco-parte-titulo"><i class="fas fa-sitemap"></i> Contas do plano financeiro</div>
+                    <select class="form-control select2-contas" multiple style="width: 100%;" aria-label="Contas do plano financeiro" __DISABLED__></select>
+                    <div class="ajuda">Entram como receitas menos despesas, com as subcontas (sem contar duas vezes). Conta inativa já escolhida continua somando e aparece com o selo "inativa".</div>
                 </div>
-            </div>
 
-            <div class="bloco-tipo-variavel">
-                <label class="obrigatorio">Variáveis do bloco</label>
-                <div class="bloco-variaveis"></div>
-                <button type="button" class="btn btn-sm btn-outline-secondary btn-add-variavel" __DISABLED__>
-                    <i class="fas fa-plus mr-1"></i> Adicionar variável
-                </button>
-                <div class="ajuda">O valor do bloco é o total das variáveis, cada uma somando ou subtraindo. Depois vale o sinal na apuração do bloco.</div>
-            </div>
+                <div class="bloco-parte" data-parte="variaveis">
+                    <div class="bloco-parte-titulo"><i class="fas fa-square-root-alt"></i> Variáveis</div>
+                    <div class="bloco-variaveis"></div>
+                    <button type="button" class="btn btn-sm btn-outline-secondary btn-add-variavel" __DISABLED__>
+                        <i class="fas fa-plus mr-1"></i> Adicionar variável
+                    </button>
+                </div>
 
-            <div class="bloco-tipo-formula">
-                <label class="obrigatorio">Combinação de blocos anteriores</label>
-                <div class="formula-refs"></div>
-                <button type="button" class="btn btn-sm btn-outline-secondary btn-add-formula-ref" __DISABLED__>
-                    <i class="fas fa-plus mr-1"></i> Adicionar referência
-                </button>
+                <div class="bloco-parte" data-parte="formula">
+                    <div class="bloco-parte-titulo"><i class="fas fa-calculator"></i> Fórmula com blocos anteriores</div>
+                    <div class="formula-refs"></div>
+                    <button type="button" class="btn btn-sm btn-outline-secondary btn-add-formula-ref" __DISABLED__>
+                        <i class="fas fa-plus mr-1"></i> Adicionar bloco
+                    </button>
+                </div>
             </div>
         </div>
     </div>
