@@ -29,7 +29,7 @@ export function resumoOperacao(op, cadastros) {
 function edicaoOperacao(no, op, i, cadastros) {
     const id = `op_${no.code.replace(/\./g, "_")}_${i}`;
     const maquinas = cadastros.maquinas.filter((m) => String(m.CELULA_TRAB) === String(op.cod_celula_ter));
-    const recursos = cadastros.recursos.filter((r) => String(r.COD_TIPO) === String(op.cod_maquina));
+    const recursos = cadastros.recursos.filter((r) => String(r.CODIGO) === String(op.resource) || (r.TIPO !== "O" && String(r.COD_TIPO) === String(op.cod_maquina)));
     const campo = (rotulo, nome, html) => `<div class="form-group"><label for="${id}_${nome}">${rotulo}</label>${html.replace("<@", `<`).replace("@>", ` id="${id}_${nome}" data-campo="${nome}">`)}</div>`;
     return `<div class="tn-op-campos">
         ${campo("Tempo (hh:mm:ss)", "time", `<@input type="text" inputmode="numeric" maxlength="8" class="form-control campo-op" value="${escapar(op.time || "00:00:00")}"@>`)}

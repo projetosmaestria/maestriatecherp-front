@@ -116,7 +116,7 @@ function mudarVinculo(op, campo, valor) {
     op[campo] = parseInt(valor, 10) || null;
     const primeiro = (lista, chave, codigo) => { const x = codigo ? lista.find((i) => String(i[chave]) === String(codigo) && i.ATIVO !== "N") : null; return x ? x.CODIGO : null; };
     if (campo === "cod_celula_ter") op.cod_maquina = primeiro(cadastros.maquinas, "CELULA_TRAB", op.cod_celula_ter);
-    if (campo !== "resource") op.resource = primeiro(cadastros.recursos, "COD_TIPO", op.cod_maquina);
+    if (campo !== "resource") op.resource = primeiro(cadastros.recursos.filter((r) => r.TIPO !== "O"), "COD_TIPO", op.cod_maquina); // no tipo operador (O), COD_TIPO é o código do operador
 }
 
 function conferir(produtos) {
