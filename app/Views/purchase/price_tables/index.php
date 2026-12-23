@@ -31,7 +31,7 @@
 </div>
 
 <div class="content tela" <?= bloqueio_permissao('024.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('024.06', 'data-aviso-padrao') ?>
-    <?= bloqueio_permissao('024.07', 'data-aviso-consulta1') ?> <?= bloqueio_permissao('024.07', 'data-aviso-consulta2') ?> <?= bloqueio_permissao('024.02', 'data-aviso-duplicar') ?>
+    <?= bloqueio_permissao('024.07', 'data-aviso-consulta1') ?> <?= bloqueio_permissao('024.07', 'data-aviso-consulta2') ?> <?= bloqueio_permissao('024.02', 'data-aviso-duplicar') ?> <?= bloqueio_permissao(['024.03', '009.22'], 'data-aviso-recalculo') ?>
     data-pode-excluir="<?= $permissoes['pode_excluir'] ? 1 : 0 ?>">
     <div class="container-fluid">
         <div class="card">
