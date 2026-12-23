@@ -2,12 +2,14 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { escapar, itensMenu } from "../../../helpers/acoes_registro.js";
 import { abrirTransmissao, urlAlterar, urlDamdfe } from "./transmissao.js";
+import { abrirCancelamento, abrirEncerramento, abrirEncerramentoXml } from "./eventos.js";
 
 /*
- * Ações do MDF-e na lista ("Mais ações") e na tela do registro: transmitir e consultar na SEFAZ (033.20), DAMDFE (033.02)
- * e baixar o XML (033.20), como o menu do Gerenciador de MDF-e do desktop. O que cada MDF-e aceita vem da API
- * (pode_transmitir, pode_consultar_sefaz, pode_damdfe). Sem a permissão a ação aparece e o clique mostra o caminho
- * (data-aviso-transmitir e data-aviso-damdfe na .tela). A janela de transmissão fica em transmissao.js.
+ * Ações do MDF-e na lista ("Mais ações") e na tela do registro: transmitir, consultar na SEFAZ, encerrar e baixar o XML
+ * (033.20), cancelar (033.03) e DAMDFE (033.02), como o menu do Gerenciador de MDF-e do desktop. O que cada MDF-e aceita
+ * vem da API (pode_transmitir, pode_consultar_sefaz, pode_encerrar, pode_cancelar, pode_damdfe). Sem a permissão a ação
+ * aparece e o clique mostra o caminho (data-aviso-transmitir, data-aviso-cancelar e data-aviso-damdfe na .tela). A janela
+ * de transmissão fica em transmissao.js; as de encerrar e cancelar, em eventos.js.
  */
 
 /** `cancelada` vem 'S'/'N' na lista e booleano no detalhe. */
@@ -24,18 +26,38 @@ export function motivoSemTransmitir(m) {
     return "Este MDF-e não pode ser transmitido pelo SAX Web. Confira se a empresa emite MDF-e pelo SysNF (Empresas > Parâmetros da empresa > Documentos fiscais) e se o tipo de transporte é o rodoviário.";
 }
 
+/** Por que o MDF-e não pode ser encerrado ou cancelado agora (`verbo`); vazio quando pode. */
+function motivoSemEvento(m, pode, verbo) {
+    if (pode) return "";
+    if (cancelado(m)) return "Este MDF-e está cancelado.";
+    if (m.situacao === "E") return `Este MDF-e já foi encerrado${verbo === "cancelado" ? " e não pode mais ser cancelado" : ""}.`;
+    if (m.situacao === "P" || m.situacao === "T") return 'Este MDF-e ainda não tem a autorização confirmada. Use "Consultar na SEFAZ" antes.';
+    if (m.situacao !== "A") return `Só o MDF-e autorizado pode ser ${verbo}.`;
+    return `Este MDF-e não pode ser ${verbo} pelo SAX Web. Confira se ele tem a chave de acesso e se a empresa emite MDF-e pelo SysNF (Empresas > Parâmetros da empresa > Documentos fiscais).`;
+}
+
+const itemPermitido = (pode, motivo) => (pode ? {} : { indisponivel: motivo });
+const itensEventos = (m) => [
+    ["encerrar", "fa-flag-checkered", "Encerrar MDF-e", { permissao: "transmitir", ...itemPermitido(m.pode_encerrar, motivoSemEvento(m, m.pode_encerrar, "encerrado")) }],
+    ["cancelar", "fa-ban", "Cancelar MDF-e", itemPermitido(m.pode_cancelar, motivoSemEvento(m, m.pode_cancelar, "cancelado"))],
+];
+
+/** "Mais ações" da tela do MDF-e: o que não tem botão próprio no cabeçalho. */
+export const menuEventos = (m, codigo) => itensMenu([["SEFAZ", itensEventos(m)]], { atributo: "acao-mdfe", codigo });
+
 /** Itens do "Mais ações" da linha. */
 export function menuAcoes(m) {
     const temXml = m.pode_baixar_xml ?? ["A", "E", "C", "D"].includes(m.situacao);
     const semChave = "Este MDF-e ainda não tem chave de acesso para consultar, ou a empresa não emite MDF-e pelo SysNF.";
     const semDamdfe = "O DAMDFE só pode ser impresso depois que o MDF-e é autorizado.";
     const semXml = "Só há XML depois que o MDF-e é autorizado.";
-    const se = (pode, motivo) => (pode ? {} : { indisponivel: motivo });
+    const se = itemPermitido;
     return itensMenu([
         ["Cadastro", m.pode_excluir ? [["alterar", "fa-pen", "Alterar"]] : []],
         ["SEFAZ", [
             ["transmitir", "fa-paper-plane", "Transmitir para a SEFAZ", se(m.pode_transmitir, motivoSemTransmitir(m))],
             ["consultar", "fa-sync-alt", "Consultar na SEFAZ", { permissao: "transmitir", ...se(m.pode_consultar_sefaz, semChave) }],
+            ...itensEventos(m),
         ]],
         ["Documento", [
             ["damdfe", "fa-file-pdf", "Imprimir DAMDFE", se(m.pode_damdfe, semDamdfe)],
@@ -122,10 +144,22 @@ export function criarAcoes({ atualizar }) {
         window.open(urlDamdfe(id), "_blank", "noopener");
     }
 
-    const porNome = { alterar: (id) => { location.href = urlAlterar(id); }, transmitir, consultar: consultarSefaz, damdfe, xml: (id) => baixarXml(id) };
+    function encerrar(id) {
+        if (!semPermissao("transmitir")) abrirEncerramento(id, { atualizar, consultarSefaz });
+    }
+
+    function cancelar(id) {
+        if (!semPermissao("cancelar")) abrirCancelamento(id, { atualizar, consultarSefaz });
+    }
+
+    function encerrarXml() {
+        if (!semPermissao("transmitir")) abrirEncerramentoXml({ atualizar, consultarSefaz });
+    }
+
+    const porNome = { alterar: (id) => { location.href = urlAlterar(id); }, transmitir, consultar: consultarSefaz, encerrar, cancelar, damdfe, xml: (id) => baixarXml(id) };
     $(document).on("click", "[data-acao-mdfe]", function (e) {
         e.preventDefault();
         porNome[$(this).attr("data-acao-mdfe")]?.($(this).attr("data-codigo"));
     });
-    return { transmitir, consultarSefaz, damdfe };
+    return { transmitir, consultarSefaz, damdfe, encerrarXml };
 }

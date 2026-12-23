@@ -18,6 +18,10 @@
                     <button <?= bloqueio_permissao('033.20') ?> type="button" class="btn btn-outline-secondary d-none" id="btn_xml_cancelamento"><i class="fas fa-file-excel mr-1"></i> XML do cancelamento</button>
                 </div>
                 <a <?= bloqueio_permissao('033.01') ?> href="<?= base_url('sales/mdfe/edit/' . $id) ?>" class="btn btn-outline-primary d-none" id="btn_alterar"><i class="fas fa-pen mr-1"></i> Alterar</a>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false"><i class="fas fa-ellipsis-h mr-1"></i> Mais ações</button>
+                    <div class="dropdown-menu dropdown-menu-right menu-acoes-registro" id="menu_mais_acoes"></div>
+                </div>
                 <?php if ($pode_excluir): ?>
                     <button type="button" class="btn btn-outline-danger d-none" id="btn_excluir"><i class="fas fa-trash-alt mr-1"></i> Excluir</button>
                 <?php endif ?>
@@ -26,7 +30,7 @@
     </div>
 </div>
 
-<div class="content tela" <?= bloqueio_permissao('033.20', 'data-aviso-transmitir') ?> <?= bloqueio_permissao('033.02', 'data-aviso-damdfe') ?>>
+<div class="content tela" <?= bloqueio_permissao('033.20', 'data-aviso-transmitir') ?> <?= bloqueio_permissao('033.03', 'data-aviso-cancelar') ?> <?= bloqueio_permissao('033.02', 'data-aviso-damdfe') ?>>
     <div class="container-fluid">
         <input type="hidden" id="id" value="<?= esc($id) ?>">
         <div class="alert alert-warning d-none" id="aviso_erro_gravacao" role="alert">
@@ -35,7 +39,7 @@
         <div class="alert alert-warning d-none" id="aviso_transmissao" role="status"></div>
         <div class="alert alert-light border small" role="note">
             <i class="fas fa-info-circle text-info mr-1"></i>
-            Cancelar, encerrar e recuperar o XML continuam no SAX desktop (Gerenciador de Documentos Fiscais - MDF-e). Só dá para alterar o MDF-e não transmitido ou rejeitado.
+            Encerrar e cancelar ficam em "Mais ações". Recuperar o XML continua no SAX desktop (Gerenciador de Documentos Fiscais - MDF-e). Só dá para alterar o MDF-e não transmitido ou rejeitado.
         </div>
 
         <div class="row">

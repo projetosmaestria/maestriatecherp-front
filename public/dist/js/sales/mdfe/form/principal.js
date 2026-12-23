@@ -8,6 +8,7 @@ import { escapar } from "../../../helpers/acoes_registro.js";
 import { criarLista, criarEtiquetas } from "./listas.js";
 import { criarDocumentos } from "./documentos.js";
 import { mostrarDicas } from "./dicas.js";
+import { iniciarSelect2, preencherMunicipios } from "../utils/municipios.js";
 
 /*
  * Cadastro de MDF-e (SAX desktop: VENDAS/form_cadastro/u_cadastroMDFE.pas). Um módulo para incluir e alterar:
@@ -54,7 +55,6 @@ let empresa = null;
 let modo = "create";
 let alterado = false;
 let carregando = false;
-const municipiosPorUf = new Map();
 let documentos = null;
 let condutores = null;
 let ciots = null;
@@ -74,28 +74,6 @@ const atualizarDicas = () => mostrarDicas({
 });
 const opcoesHtml = (lista, primeiro) => (primeiro !== undefined ? `<option value="">${escapar(primeiro)}</option>` : "")
     + lista.map((o) => `<option value="${escapar(o.valor)}">${escapar(o.texto)}</option>`).join("");
-
-// ------------------------------------------------------------------ municípios por UF (select2)
-async function municipios(uf) {
-    if (!uf) return [];
-    if (!municipiosPorUf.has(uf)) {
-        const r = await api_requisicao("GET", `/mdfe/cadastro/municipios?uf=${encodeURIComponent(uf)}`);
-        municipiosPorUf.set(uf, r.ok ? r.dados : []);
-    }
-    return municipiosPorUf.get(uf);
-}
-
-async function preencherMunicipios(seletor, uf, valor = "") {
-    const lista = await municipios(uf);
-    const $s = $(seletor);
-    $s.html(`<option value="">${uf ? "Selecione a cidade" : "Escolha a UF"}</option>${lista.map((m) => `<option value="${m.ibge}">${escapar(m.nome)}</option>`).join("")}`);
-    $s.val(valor ? String(valor) : "").trigger("change.select2");
-}
-
-function iniciarSelect2(seletor) {
-    if (!$.fn.select2) return;
-    $(seletor).select2({ theme: "bootstrap4", width: "100%", language: "pt-BR", placeholder: "Selecione a cidade" });
-}
 
 // ------------------------------------------------------------------ empresa, transação e série
 const transacaoAtual = () => (empresa ? empresa.transacoes.find((t) => String(t.codigo) === String($("#transacao").val())) : null);

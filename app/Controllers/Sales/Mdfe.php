@@ -8,10 +8,10 @@ use CodeIgniter\Exceptions\PageNotFoundException;
 /**
  * Consulta de MDF-e (SAX desktop: _Shared/uConsMDFe.pas, "Gerenciador de Documentos Fiscais - (MDF-e)") e o cadastro
  * (VENDAS/form_cadastro/u_cadastroMDFE.pas, novo e alterar).
- * Monta as páginas, a exportação e o DAMDFE; a listagem, o detalhe, o cadastro, a transmissão e a consulta na SEFAZ (pelo
- * SysNF), o XML e a exclusão são feitos pelo JS na API (/mdfe), que confere as permissões e as empresas liberadas ao
- * usuário de novo. Cancelar, encerrar e recuperar o XML continuam no desktop.
- * Permissões: 033.20 para transmitir, consultar na SEFAZ e baixar o XML; 033.02 para o DAMDFE.
+ * Monta as páginas, a exportação e o DAMDFE; a listagem, o detalhe, o cadastro, a transmissão, a consulta na SEFAZ, o
+ * encerramento (também pelo XML) e o cancelamento (pelo SysNF), o XML e a exclusão são feitos pelo JS na API (/mdfe), que
+ * confere as permissões e as empresas liberadas ao usuário de novo. Recuperar o XML continua no desktop.
+ * Permissões: 033.20 para transmitir, consultar na SEFAZ, encerrar e baixar o XML; 033.03 para cancelar; 033.02 para o DAMDFE.
  */
 class Mdfe extends BaseController
 {
@@ -98,6 +98,11 @@ class Mdfe extends BaseController
         if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
             return $negado;
         }
+        // Cidade do encerramento com busca (select2)
+        $this->styles[] = '/plugins/select2/css/select2.min.css';
+        $this->styles[] = '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css';
+        $this->scripts[] = '/plugins/select2/js/select2.full.min.js';
+        $this->scripts[] = '/plugins/select2/js/i18n/pt-BR.js';
         $this->scripts_m[] = '/dist/js/sales/mdfe/view.js';
         $this->context['id'] = $id;
         $this->context['pode_excluir'] = $this->podeExcluir();

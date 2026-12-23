@@ -19,12 +19,12 @@ const AMBIENTES = {
     homologacao: ["alert-info", "fa-flask", "Homologação", "Ambiente de teste da SEFAZ: o MDF-e não tem valor fiscal."],
 };
 
-const lista = (itens) => `<ul class="mb-0 pl-3">${itens.map((t) => `<li>${escapar(t)}</li>`).join("")}</ul>`;
-const aviso = (classe, icone, titulo, html) => `<div class="alert ${classe} mb-3" role="alert"><div class="font-weight-bold"><i class="fas ${icone} mr-1"></i>${escapar(titulo)}</div>${html}</div>`;
+export const lista = (itens) => `<ul class="mb-0 pl-3">${itens.map((t) => `<li>${escapar(t)}</li>`).join("")}</ul>`;
+export const aviso = (classe, icone, titulo, html) => `<div class="alert ${classe} mb-3" role="alert"><div class="font-weight-bold"><i class="fas ${icone} mr-1"></i>${escapar(titulo)}</div>${html}</div>`;
 const local = (l) => (l ? [l.municipio, l.uf].filter(Boolean).join("/") : "");
-const textos = (v) => (Array.isArray(v) ? v.filter((t) => typeof t === "string" && t) : []);
+export const textos = (v) => (Array.isArray(v) ? v.filter((t) => typeof t === "string" && t) : []);
 
-function ambienteHtml(ambiente) {
+export function ambienteHtml(ambiente) {
     const [classe, icone, nome, texto] = AMBIENTES[ambiente] || ["alert-secondary", "fa-question-circle", ambiente || "não informado", ""];
     return aviso(classe, icone, `Ambiente: ${nome}`, escapar(texto));
 }
@@ -64,7 +64,7 @@ function resultadoHtml(res, id) {
             ${d.protocolo ? `<div class="mt-1">Protocolo ${escapar(d.protocolo)}</div>` : ""}
             ${d.ambiente === "homologacao" ? '<div class="small mt-1">Homologação: sem valor fiscal.</div>' : ""}
             ${d.aviso ? `<div class="small mt-1">${escapar(d.aviso)}</div>` : ""}`)
-            + '<p class="small text-muted mb-0">Ao terminar a viagem, encerre o MDF-e. O encerramento e o cancelamento continuam no SAX desktop.</p>';
+            + '<p class="small text-muted mb-0">Ao terminar a viagem, encerre o MDF-e em "Mais ações".</p>';
     }
     if (res.tipo === "pendente") {
         return aviso("alert-warning", "fa-hourglass-half", res.titulo || "MDF-e pendente", `${escapar(res.mensagem)}
@@ -77,18 +77,41 @@ function resultadoHtml(res, id) {
 
 let aberta = false;
 
-export async function abrirTransmissao(id, { atualizar, consultarSefaz, baixarXml }) {
-    if (aberta) return;
+/**
+ * Janela dos envios para a SEFAZ (transmitir, encerrar, cancelar): uma por vez (null se já há uma aberta).
+ * enviar(botao, texto, requisicao) trava os campos, os botões e o fechamento até a resposta.
+ */
+export function janelaEnvio(titulo) {
+    if (aberta) return null;
     aberta = true;
     let enviando = false;
-    const $m = janela("Transmitir MDF-e", "", "modal-lg");
+    const $m = janela(titulo, "", "modal-lg");
     const $corpo = $m.find(".modal-body");
     const $rodape = $m.find(".modal-footer");
     const travar = (e) => { if (enviando) { e.preventDefault(); e.stopImmediatePropagation(); } };
     const aoSair = (e) => { if (enviando) { e.preventDefault(); e.returnValue = ""; } };
     window.addEventListener("beforeunload", aoSair);
     $m.on("hide.bs.modal", travar).on("hidden.bs.modal", () => { aberta = false; window.removeEventListener("beforeunload", aoSair); });
-    const acao = (html) => $rodape.append(html);
+    async function enviar(botao, texto, requisicao) {
+        if (enviando) return null;
+        enviando = true;
+        const $botao = $(botao);
+        const rotulo = $botao.html();
+        const $travados = $m.find("button, input, select, textarea").not(":disabled").prop("disabled", true);
+        $botao.html(`<span class="spinner-border spinner-border-sm mr-1"></span>${texto}`);
+        try { return await requisicao(); } finally {
+            enviando = false;
+            $travados.prop("disabled", false);
+            $botao.html(rotulo);
+        }
+    }
+    return { $m, $corpo, $rodape, enviar, acao: (html) => $rodape.append(html), subtitulo: (texto) => $m.find(".modal-title").next(".grid-subtitulo").text(texto) };
+}
+
+export async function abrirTransmissao(id, { atualizar, consultarSefaz, baixarXml }) {
+    const j = janelaEnvio("Transmitir MDF-e");
+    if (!j) return;
+    const { $m, $corpo, acao } = j;
     const botaoConsultar = () => acao('<button type="button" class="btn btn-primary tm-consultar"><i class="fas fa-sync-alt mr-1"></i>Consultar na SEFAZ</button>');
     $m.on("click", ".tm-consultar", () => { $m.one("hidden.bs.modal", () => consultarSefaz(id)).modal("hide"); });
     $m.on("click", ".tm-xml", () => baixarXml(id));
@@ -98,7 +121,7 @@ export async function abrirTransmissao(id, { atualizar, consultarSefaz, baixarXm
     if (!p.ok || !det.ok) { falhou($m, p.ok ? det : p); return; }
     const m = det.dados;
     const previa = p.dados;
-    $m.find(".modal-title").next(".grid-subtitulo").text(`${m.serie_nome || "MDF-e"} ${m.serie ? `série ${m.serie} ` : ""}nº ${previa.numero || m.numero}${previa.serie && String(previa.serie) !== String(m.serie || "") ? ` · na SEFAZ, série ${previa.serie}` : ""}`);
+    j.subtitulo(`${m.serie_nome || "MDF-e"} ${m.serie ? `série ${m.serie} ` : ""}nº ${previa.numero || m.numero}${previa.serie && String(previa.serie) !== String(m.serie || "") ? ` · na SEFAZ, série ${previa.serie}` : ""}`);
 
     const pendencias = textos(previa.pendencias);
     // Avisos orientam e não impedem (ex.: exigências da ANTT para transportador autônomo)
@@ -115,13 +138,8 @@ export async function abrirTransmissao(id, { atualizar, consultarSefaz, baixarXm
     acao('<button type="button" class="btn btn-primary tm-transmitir"><i class="fas fa-paper-plane mr-1"></i>Transmitir</button>');
 
     $m.on("click", ".tm-transmitir", async function () {
-        if (enviando) return;
-        enviando = true;
-        const $botoes = $m.find(".modal-header .close, .modal-footer .btn").prop("disabled", true);
-        $(this).html('<span class="spinner-border spinner-border-sm mr-1"></span>Transmitindo…');
-        const r = await api_requisicao("POST", `/mdfe/${encodeURIComponent(id)}/transmitir`, {}, { silencioso: true });
-        enviando = false;
-        $botoes.prop("disabled", false);
+        const r = await j.enviar(this, "Transmitindo…", () => api_requisicao("POST", `/mdfe/${encodeURIComponent(id)}/transmitir`, {}, { silencioso: true }));
+        if (!r) return;
         $(this).remove();
         atualizar(id);
         if (r.status === 401 || r.status === 403) { $m.modal("hide"); avisarErroApi(r, "Transmitir MDF-e"); return; }
