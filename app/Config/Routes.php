@@ -1885,6 +1885,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('sped_contributions_entries/edit/(:num)', 'Sped_contributions_entries::edit/$1');
         $routes->get('sped_contributions_entries/view/(:num)', 'Sped_contributions_entries::view/$1');
         $routes->get('sped_contributions_entries/exportar/(:alpha)', 'Sped_contributions_entries::exportar/$1');
+        $routes->get('sped_opening_stock', 'Sped_opening_stock::index');
+        $routes->get('sped_opening_stock/exportar/(:alpha)', 'Sped_opening_stock::exportar/$1');
         // Contábil e Escrita > SPED > CIAP (crédito do ICMS do ativo imobilizado)
         $routes->get('ciap', 'Ciap::index');
         $routes->get('ciap/create', 'Ciap::create');

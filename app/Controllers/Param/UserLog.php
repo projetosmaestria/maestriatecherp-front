@@ -229,6 +229,7 @@ class UserLog extends BaseController
         'sped_contrib_conta' => ['nome' => 'Contas do SPED PIS/COFINS (Contábil e Escrita)', 'tela' => ''],
         'sped_contrib_natureza_receita' => ['nome' => 'Naturezas da receita do SPED PIS/COFINS (Contábil e Escrita)', 'tela' => ''],
         'sped_contrib_credito' => ['nome' => 'Saldo inicial do SPED PIS/COFINS (Contábil e Escrita)', 'tela' => ''],
+        'sped_contrib_estoque' => ['nome' => 'Estoque de abertura da CBS (Contábil e Escrita)', 'tela' => ''],
         'prod_ciap' => ['nome' => 'Bem do CIAP (Contábil e Escrita)', 'tela' => 'accounting/ciap/view/'],
         'sped_estoque_apuracao' => ['nome' => 'Estoque do bloco K (Contábil e Escrita)', 'tela' => 'accounting/estoque_sped/view/'],
         'ressarcimento_st_apuracao' => ['nome' => 'Ressarcimento de ST (Contábil e Escrita)', 'tela' => 'accounting/ressarcimento_st/view/'],
