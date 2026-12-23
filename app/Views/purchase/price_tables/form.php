@@ -33,7 +33,7 @@ $opcoes = function (array $lista) {
 </div>
 
 <div class="content tela" <?= bloqueio_permissao('024.06', 'data-aviso-padrao') ?> <?= bloqueio_permissao('024.07', 'data-aviso-consulta1') ?>
-    <?= bloqueio_permissao('024.07', 'data-aviso-consulta2') ?> <?= bloqueio_permissao('024.02', 'data-aviso-duplicar') ?>>
+    <?= bloqueio_permissao('024.07', 'data-aviso-consulta2') ?> <?= bloqueio_permissao('024.02', 'data-aviso-duplicar') ?> <?= bloqueio_permissao(['024.03', '009.22'], 'data-aviso-recalculo') ?>>
     <div class="container-fluid">
         <form id="form-tabela-preco" novalidate onsubmit="return false">
             <?php if ($method == 'view' || $method == 'edit'): ?>

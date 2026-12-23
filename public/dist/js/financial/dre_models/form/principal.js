@@ -129,6 +129,11 @@ export function iniciarFormulario(modo) {
         if (leitura) return;
 
         $("#formDreModelo").on("input change", marcarAlterado);
+        // A marca de erro da validação sai quando o usuário corrige o campo (na lista de variáveis ou da fórmula, em todas as linhas do bloco)
+        $("#formDreModelo").on("input change", ".is-invalid, .bloco-variavel, .formula-ref-bloco", function () {
+            const linhas = [".bloco-variavel", ".formula-ref-bloco"].find((c) => $(this).is(c));
+            (linhas ? $(this).closest(".bloco-card").find(linhas) : $(this)).removeClass("is-invalid");
+        });
         $("#btnSalvar").on("click", () => salvar(modo));
         $("#formDreModelo").on("keydown", "input", (e) => {
             if (e.key !== "Enter") return;
