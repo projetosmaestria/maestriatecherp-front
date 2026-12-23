@@ -16,16 +16,15 @@ export function desenharCaracteristicas() {
         $("#lista_caracteristicas").html(`<p class="text-muted mb-0">Nenhuma característica${estado.produto ? "" : ". Escolha o produto: as características dele entram aqui"}.</p>`);
         return;
     }
-    $("#lista_caracteristicas").html(`<div class="table-responsive"><table class="table table-sm grid-padrao mb-0"><thead><tr>
-        <th>Característica</th><th style="width:45%">Valor nesta ordem</th><th></th></tr></thead><tbody>
-        ${lista.map((c, i) => `<tr>
-            <td class="align-middle"><div class="grid-titulo">${escapar(c.descricao)}</div></td>
-            <td><div class="input-group input-group-sm">
-                <input type="text" class="form-control carac-valor${c.tipo === "TEXTO" ? "" : " text-right"}" id="carac_${i}_valor" data-indice="${i}" aria-label="Valor de ${escapar(c.descricao)}" autocomplete="off"
+    $("#lista_caracteristicas").html(lista.map((c, i) => `
+        <div class="row no-gutters align-items-center py-2 border-top">
+            <label class="col-12 col-md-5 mb-1 mb-md-0 grid-titulo" for="carac_${i}_valor">${escapar(c.descricao)}</label>
+            <div class="col col-md-5"><div class="input-group input-group-sm">
+                <input type="text" class="form-control carac-valor${c.tipo === "TEXTO" ? "" : " text-right"}" id="carac_${i}_valor" data-indice="${i}" autocomplete="off"
                     ${c.tipo === "TEXTO" ? `maxlength="${LIMITE_TEXTO}"` : 'inputmode="decimal"'} value="${escapar(c.tipo === "TEXTO" || typeof c.valor === "string" ? c.valor : fmtQtd(c.valor, 7))}"${so}>
-                ${c.unidade ? `<div class="input-group-append"><span class="input-group-text">${escapar(c.unidade)}</span></div>` : ""}</div></td>
-            <td class="text-right">${estado.encerrada ? "" : `<button type="button" class="btn btn-sm btn-outline-danger btn-remover-carac" data-indice="${i}" title="Remover ${escapar(c.descricao)}"><i class="fas fa-trash-alt"></i></button>`}</td>
-        </tr>`).join("")}</tbody></table></div>`);
+                ${c.unidade ? `<div class="input-group-append"><span class="input-group-text">${escapar(c.unidade)}</span></div>` : ""}</div></div>
+            <div class="col-auto col-md-2 pl-2 text-right">${estado.encerrada ? "" : `<button type="button" class="btn btn-sm btn-outline-danger btn-remover-carac" data-indice="${i}" title="Remover ${escapar(c.descricao)}"><i class="fas fa-trash-alt"></i></button>`}</div>
+        </div>`).join(""));
 }
 
 export function definirCaracteristicas(lista) {

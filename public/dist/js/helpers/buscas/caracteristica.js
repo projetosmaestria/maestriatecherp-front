@@ -13,7 +13,6 @@ export function configBuscaCaracteristica({ titulo = "Selecionar característica
         item: (c) => ({
             codigo: c.codigo,
             titulo: c.descricao,
-            subtitulo: `Cód. ${c.codigo}`,
             detalhes: [{ icone: "fa-ruler", texto: c.unidade ? `Unidade ${c.unidade}` : "" }, { icone: "fa-tag", texto: c.tipo === "TEXTO" ? "Valor em texto" : "Valor numérico" }],
         }),
     };
