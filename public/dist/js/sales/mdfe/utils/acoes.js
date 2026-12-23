@@ -125,13 +125,17 @@ export function criarAcoes({ atualizar }) {
         consultando = false;
         if (!r.ok) { avisarSysnf(r, "Consultar na SEFAZ"); return; }
         const d = r.dados || {};
-        const icone = { autorizada: "success", encerrada: "success", cancelada: "info", denegada: "error", nao_consta: "warning" }[d.situacao_sefaz] || "info";
+        // Constava encerrado no SAX, mas continua aberto na SEFAZ: a mensagem é da API e a janela leva ao encerramento
+        const reaberto = d.reaberto === true;
+        const icone = reaberto ? "warning" : { autorizada: "success", encerrada: "success", cancelada: "info", denegada: "error", nao_consta: "warning" }[d.situacao_sefaz] || "info";
         const liberado = d.atualizado && d.situacao === "R";
-        Swal.fire({
+        const resposta = Swal.fire({
             icon: icone, title: "Situação na SEFAZ",
+            ...(reaberto ? { showCancelButton: true, confirmButtonText: "Encerrar MDF-e", cancelButtonText: "Fechar", returnFocus: false } : {}),
             html: `${escapar(d.mensagem)}${d.motivo ? `<br><span class="small text-muted">${escapar(`${d.cstat ? `${d.cstat} - ` : ""}${d.motivo}`)}</span>` : ""}${d.atualizado ? `<p class="small mt-2 mb-0">O MDF-e foi atualizado no SAX.${liberado ? " Ele já pode ser transmitido de novo." : ""}</p>` : ""}`,
         });
         if (d.atualizado) atualizar(id);
+        if (reaberto && (await resposta).isConfirmed) encerrar(id);
     }
 
     function transmitir(id) {

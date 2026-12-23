@@ -1,5 +1,6 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
+import { textoOrigem } from "./pagamento.js";
 import { escapar, moeda, qtd, janela, falhou, base } from "../../../helpers/acoes_registro.js";
 
 /*
@@ -29,7 +30,7 @@ export function ambienteHtml(ambiente) {
     return aviso(classe, icone, `Ambiente: ${nome}`, escapar(texto));
 }
 
-function dadosHtml(m) {
+function dadosHtml(m, previa) {
     const c = m.carga || {};
     const v = m.veiculo || {};
     const p = m.percurso || {};
@@ -41,6 +42,7 @@ function dadosHtml(m) {
         ["Condutores", (m.condutores || []).map((x) => x.nome).join(", ")],
         ["Documentos", documentos],
         ["Carga", [c.produto, c.valor ? moeda(c.valor) : "", c.peso_bruto ? `${qtd(c.peso_bruto)} ${c.unidade_peso || ""}`.trim() : ""].filter(Boolean).join(" · ")],
+        ["Pagamento do frete", previa.pagamento_origem === undefined ? "" : textoOrigem(previa.pagamento_origem)],
     ].filter(([, valor]) => valor).map(([rotulo, valor]) => `<dt class="col-sm-3 text-muted font-weight-normal">${rotulo}</dt><dd class="col-sm-9 text-break">${escapar(valor)}</dd>`).join("")}</dl>`;
 }
 
@@ -126,7 +128,7 @@ export async function abrirTransmissao(id, { atualizar, consultarSefaz, baixarXm
     const pendencias = textos(previa.pendencias);
     // Avisos orientam e não impedem (ex.: exigências da ANTT para transportador autônomo)
     const avisos = textos(previa.avisos);
-    const resumo = ambienteHtml(previa.ambiente) + (avisos.length ? aviso("alert-light border", "fa-info-circle", "Atenção", lista(avisos)) : "") + dadosHtml(m);
+    const resumo = ambienteHtml(previa.ambiente) + (avisos.length ? aviso("alert-light border", "fa-info-circle", "Atenção", lista(avisos)) : "") + dadosHtml(m, previa);
     if (!previa.pronto) {
         const doCadastro = !Array.isArray(previa.erros) || previa.erros.length > 0;
         $corpo.html(aviso("alert-danger", "fa-clipboard-list", "Antes de transmitir, acerte:", lista(pendencias.length ? pendencias : ["O MDF-e não pode ser transmitido agora."])) + resumo);

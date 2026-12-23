@@ -64,6 +64,7 @@
                 <div class="card"><div class="card-header"><h2 class="card-title">Seguros</h2></div><div class="card-body p-0" id="secao_seguros"></div></div>
             </div>
         </div>
+        <div class="card d-none" id="cartao_pagamento"><div class="card-header"><h2 class="card-title">Pagamento do frete</h2></div><div class="card-body" id="secao_pagamento"></div></div>
         <div class="card"><div class="card-header"><h2 class="card-title">Observações</h2></div><div class="card-body" id="secao_observacoes"></div></div>
 
         <div class="barra-acoes">

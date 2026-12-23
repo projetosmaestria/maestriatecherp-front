@@ -2,6 +2,7 @@ import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { seloSituacao } from "./utils/listagem.js";
 import { criarAcoes, baixarXml, menuEventos, motivoSemTransmitir } from "./utils/acoes.js";
 import { chaveFormatada } from "./utils/transmissao.js";
+import { cartaoPagamento } from "./utils/pagamento.js";
 
 /*
  * Detalhe do MDF-e (SAX desktop: abas de _Shared/uConsMDFe.pas, com veículo, reboque, carga e percurso que no
@@ -103,6 +104,9 @@ function preencher(m) {
             ? `<a href="${urlBase()}/financial/billings/view/${encodeURIComponent(n.faturamento)}">${escapar(n.faturamento)}</a>` : escapar(n.faturamento || "");
         return [modelo === "57" ? "CT-e" : "NF-e", `<span class="text-monospace small">${escapar(chaveFormatada(n.chave))}</span>`, faturamento];
     }), "Nenhuma nota referenciada."));
+    const pagamento = cartaoPagamento(m);
+    $("#cartao_pagamento").toggleClass("d-none", !pagamento);
+    $("#secao_pagamento").html(pagamento);
     $("#secao_observacoes").html(m.observacoes.length ? m.observacoes.map((o) => `<p class="mb-1">${escapar(o)}</p>`).join("") : '<p class="text-muted mb-0">Nenhuma observação.</p>');
 }
 
