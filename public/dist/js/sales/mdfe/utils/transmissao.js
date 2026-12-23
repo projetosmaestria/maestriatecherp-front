@@ -98,7 +98,7 @@ export async function abrirTransmissao(id, { atualizar, consultarSefaz, baixarXm
     if (!p.ok || !det.ok) { falhou($m, p.ok ? det : p); return; }
     const m = det.dados;
     const previa = p.dados;
-    $m.find(".modal-title").next(".grid-subtitulo").text(`MDF-e ${previa.serie ? `série ${previa.serie} ` : ""}nº ${previa.numero || m.numero}`);
+    $m.find(".modal-title").next(".grid-subtitulo").text(`${m.serie_nome || "MDF-e"} ${m.serie ? `série ${m.serie} ` : ""}nº ${previa.numero || m.numero}${previa.serie && String(previa.serie) !== String(m.serie || "") ? ` · na SEFAZ, série ${previa.serie}` : ""}`);
 
     const pendencias = textos(previa.pendencias);
     // Avisos orientam e não impedem (ex.: exigências da ANTT para transportador autônomo)
