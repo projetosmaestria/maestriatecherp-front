@@ -19,6 +19,7 @@ import {
 import {
   iniciarCliente, conferirParceiro, ehCliente, rotuloParceiro, notaDeOrigem, exigeOrigem, linhaOrigem, geraParcelas, avisoSemParcelas, clienteParaSalvar,
 } from "./utils/cliente_nota.js";
+import { iniciarServicos, conferirServicos, aceitaServicos, totaisServicos, servicosParaCalculo, servicosParaSalvar, problemaServicos, mostrarCalculo } from "./utils/servicos_nota.js";
 import { iniciarAcoesLote, atualizarLote, caixaItem, linhaOrdem, podeDigitarTributos, rateioDaParcela, limparRateio, lerValor } from "./utils/acoes_lote_nota.js";
 
 /*
@@ -30,9 +31,15 @@ let totalItensNota = 0;
 let totalComImpostos = null;
 function atualizarTotalNota() {
   const { frete = 0, seguro = 0 } = freteSeguroXml();
-  const total = totalComImpostos !== null ? totalComImpostos : totalItensNota + valorOutrasDespesas() + frete + seguro;
+  const servicos = totaisServicos();
+  const total = totalComImpostos !== null ? totalComImpostos : totalItensNota + servicos.liquido + valorOutrasDespesas() + frete + seguro;
   $("#total_geral").val(getDecimal(total));
   $("#total_geral_barra").text(DecimalInterno(total, 2));
+  // "Total da nota" da transação: as parcelas podem levar só os produtos (P) ou só os serviços (S)
+  const parte = servicos.quantidade ? $("#transacao option:selected").attr("data-total_nf") : "";
+  const daParcela = parte === "P" ? total - servicos.liquido : parte === "S" ? total - totalItensNota : null;
+  if (daParcela === null) $("#total_geral").removeAttr("data-total-parcelas");
+  else $("#total_geral").attr("data-total-parcelas", Math.max(0, daParcela).toFixed(2));
 }
 
 const descontoDoItem = (p) => (p.descontoTipo === "porcentagem" ? p.preco * p.quantidade * (p.descontoValor / 100) : p.descontoValor) || 0;
@@ -62,20 +69,26 @@ function recalcularImpostos() {
     const entrada = montarEntrada({
       filial: $("#filial_id").val(), fornecedor: $("#fornecedor_id").val(), cliente: ehCliente(), nota_origem: notaDeOrigem(), transacao: $("#transacao").val(),
       presenca: $("#indicador_presenca").val(), frete: $("#frete").val(), outras: valorOutrasDespesas(),
-      valor_frete: freteSeguroXml().frete, valor_seguro: freteSeguroXml().seguro, itens: itensParaApi(),
+      valor_frete: freteSeguroXml().frete, valor_seguro: freteSeguroXml().seguro, itens: itensParaApi(), servicos: servicosParaCalculo(),
       emissao: $("#data_emissao").val(),
     });
     const numero = ++pedidoImpostos;
     if (!entrada) {
       totalComImpostos = null;
+      mostrarCalculo(null);
       desenharResumo("#resumo_impostos", null);
       atualizarTotalNota();
       return;
     }
     const previa = previaSemCalculo(itensParaApi(), valorOutrasDespesas());
     if (previa) {
-      totalComImpostos = previa.total.total;
-      desenharResumo("#resumo_impostos", { ...previa, doXml: true });
+      // Produto novo do XML ainda não tem código para calcular: os serviços são calculados à parte e somados
+      const s = entrada.servicos ? await calcularImpostos({ ...entrada, produtos: [], cabecalho: {} }) : null;
+      if (numero !== pedidoImpostos) return;
+      const doServico = s && s.ok && s.dados && s.dados.total ? s.dados : null;
+      totalComImpostos = previa.total.total + (doServico ? Number(doServico.total.total) || 0 : totaisServicos().liquido);
+      mostrarCalculo(doServico && doServico.servicos);
+      desenharResumo("#resumo_impostos", { ...previa, ...(doServico ? { servicos: doServico.servicos, total: doServico.total } : {}), doXml: true });
       atualizarTotalNota();
       refazerParcelas();
       return;
@@ -86,9 +99,11 @@ function recalcularImpostos() {
     if (r.ok && r.dados && r.dados.total) {
       totalComImpostos = Number(r.dados.total.total) || 0;
       calculoPorItem = new Map(((r.dados.produtos && r.dados.produtos.itens) || []).map((i) => [chaves[i.sequencia - 1], i]));
+      mostrarCalculo(r.dados.servicos);
       desenharResumo("#resumo_impostos", { ...r.dados, doXml: temXml() });
     } else {
       totalComImpostos = null;
+      mostrarCalculo(null);
       const erros = (r.dados && Array.isArray(r.dados.erros) && r.dados.erros.length) ? r.dados.erros : [r.mensagem || "Não foi possível calcular os impostos agora."];
       desenharResumo("#resumo_impostos", { erro: erros.map((e) => $("<div>").text(e).html()).join("<br>") });
     }
@@ -331,10 +346,12 @@ $(document).ready(function () {
   function init() {
     window.produtosSelecionados = [];
     configurarEventos();
+    const cfops = () => cfopsTransacao.map((c) => ({ valor: getCfopComPrefixo(c.cfop), texto: [getCfopComPrefixo(c.cfop), c.descricao || c.nome].filter(Boolean).join(" - ") }));
+    iniciarServicos({ aoMudar: atualizarTabelaProdutos, cfops });
     iniciarCliente({ cfop: cfopPadrao, aoMudar: atualizarTabelaProdutos, aoTrocarEstado: (uf) => { limparRateio(); atualizarEstadoFornecedor(uf); } });
     iniciarAcoesLote({
       aoMudar: atualizarTabelaProdutos, cliente: ehCliente, calculo: (p) => calculoPorItem.get(p.uniqueKey),
-      cfops: () => cfopsTransacao.map((c) => ({ valor: getCfopComPrefixo(c.cfop), texto: [getCfopComPrefixo(c.cfop), c.descricao || c.nome].filter(Boolean).join(" - ") })),
+      cfops,
     });
     iniciarPedidoCompra({ cfop: cfopPadrao, aoMudar: atualizarTabelaProdutos, SetParcelas });
     iniciarImportarXml({
@@ -850,9 +867,11 @@ $(document).ready(function () {
     recalcularImpostos();
 
     // Resumo lateral e barra de ações
-    $("#itens_count, #resumo_itens").text(window.produtosSelecionados.length);
-    $("#resumo_bruto").text(DecimalInterno(totalBruto, 2));
-    $("#resumo_desconto").text(DecimalInterno(totalDesconto, 2));
+    const servicos = totaisServicos();
+    $("#itens_count").text(window.produtosSelecionados.length);
+    $("#resumo_itens").text(window.produtosSelecionados.length + servicos.quantidade);
+    $("#resumo_bruto").text(DecimalInterno(totalBruto + servicos.bruto, 2));
+    $("#resumo_desconto").text(DecimalInterno(totalDesconto + servicos.desconto, 2));
   }
 
   function editarProduto(index) {
@@ -977,6 +996,10 @@ function GetTransacao() {
             html += `<option value="${item.codigo}" 
                      data-series='${JSON.stringify(series)}'
                      data-produtos='${dataAttributes.produtos}'
+                     data-servicos='${item.servicos === "S" ? "S" : "N"}'
+                     data-total_nf='${item.total_nf || "A"}'
+                     data-informar_natureza='${item.informar_natu_base_credito_sped === "S" ? "S" : "N"}'
+                     data-natureza='${item.natureza_base_credito_sped || ""}'
                      data-centro_custo='${JSON.stringify(dataAttributes.centro_custo)}'
                      data-depart='${JSON.stringify(dataAttributes.depart)}'
                      data-setor='${JSON.stringify(dataAttributes.setor)}'
@@ -1179,6 +1202,7 @@ $(document).off("change.configurar_bloco", "#transacao").on("change.configurar_b
   const permiteProdutos = selectedOption.data("produtos") === "S";
   // Parcelas (contas a pagar) só quando a transação gera financeiro (transacoes.GERA_FINANCEIRO)
   conferirParceiro();
+  conferirServicos();
   const geraFinanceiro = geraParcelas();
 
   const produtosSection = $("#campo_bloco_produtos");
@@ -1191,8 +1215,15 @@ $(document).off("change.configurar_bloco", "#transacao").on("change.configurar_b
   } else {
     produtosSection.addClass("disabled-section");
     btnAddProduto.prop("disabled", true);
+    // Transação só de serviços: os produtos que estavam na nota saem (com XML, o quadro fica à mostra e a nota não salva)
+    if (aceitaServicos() && window.produtosSelecionados.length && !temXml()) {
+      window.produtosSelecionados = [];
+      window.atualizarTabelaProdutosHelper();
+      toastr.warning("Os produtos saíram da nota porque a transação escolhida só aceita serviços.");
+    }
   }
-  parcelasSection.toggleClass("disabled-section", !(permiteProdutos && geraFinanceiro));
+  produtosSection.toggleClass("d-none", !permiteProdutos && aceitaServicos() && !window.produtosSelecionados.length);
+  parcelasSection.toggleClass("disabled-section", !((permiteProdutos || aceitaServicos()) && geraFinanceiro));
   parcelasSection.find(".aviso-sem-financeiro").remove();
   if (selectedOption.val() && !geraFinanceiro) {
     parcelasSection.find(".card-body").prepend(
@@ -1503,7 +1534,7 @@ async function SalvarEntryNote() {
     return;
   }
 
-  if (!$("#setor_id").val()) {
+  if (!$("#setor_id").val() && (window.produtosSelecionados.length || !aceitaServicos())) {
     toastr.error("Selecione um setor de estoque");
     return;
   }
@@ -1521,8 +1552,21 @@ async function SalvarEntryNote() {
 
   const transacaoPermiteProdutos =
     $("#transacao option:selected").data("produtos") === "S";
-  if (transacaoPermiteProdutos && window.produtosSelecionados.length === 0) {
-    toastr.error("Adicione pelo menos um produto");
+  const quantosServicos = totaisServicos().quantidade;
+  if (aceitaServicos() && !transacaoPermiteProdutos && window.produtosSelecionados.length) {
+    toastr.error("Esta transação só aceita serviços: escolha outra transação para lançar os produtos");
+    return;
+  }
+  if (transacaoPermiteProdutos && window.produtosSelecionados.length === 0 && !quantosServicos) {
+    toastr.error(aceitaServicos() ? "Adicione pelo menos um produto ou serviço" : "Adicione pelo menos um produto");
+    return;
+  }
+  if (!transacaoPermiteProdutos && aceitaServicos() && !quantosServicos) {
+    toastr.error("Adicione pelo menos um serviço");
+    return;
+  }
+  if (problemaServicos()) {
+    toastr.error(problemaServicos());
     return;
   }
 
@@ -1609,7 +1653,7 @@ async function SalvarEntryNote() {
   const outrasDespesas = dadosOutrasDespesas();
   totalNF += outrasDespesas.valor_outras_despesas;
   const { frete: freteXml = 0, seguro: seguroXml = 0 } = freteSeguroXml();
-  totalNF += freteXml + seguroXml;
+  totalNF += freteXml + seguroXml + totaisServicos().liquido;
 
   let parcelas_seq = $(".parcelas_seq");
   let parcelas_valor = $(".parcelas_valor");
@@ -1671,6 +1715,7 @@ async function SalvarEntryNote() {
     val_prod_manip: totalProdutos - totalDescontos,
     ...outrasDespesas,
     ...notaParaSalvar(),
+    ...servicosParaSalvar(),
   };
   // Número da nota: só quando a série deixa digitar (NUM_AUTO 2 ou 3); no automático a API numera
   if (numeracao && numeracao.numero_editavel && Number($("#numero_nf").val()) > 0) notaData.numero_nf = Number($("#numero_nf").val());

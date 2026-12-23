@@ -1,11 +1,13 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { abrirBusca, escapar } from "../../../helpers/modal_busca.js";
 import { configBuscaPedidoFornecedor } from "../../../helpers/buscas/orcamento_compra.js";
+import { aceitaServicos, servicosDePedido, incluirServicos, soltarPedidos } from "./servicos_nota.js";
 
 /*
  * Pedido de compra na nota de entrada (computador e celular; api/docs/nota_entrada/02_pedido_de_compra.md): escolhe um
  * ou mais pedidos do fornecedor, traz o que falta receber (ou o conferido, quando a transação confere a separação) e
  * liga cada item da nota ao item do pedido em produto.pedido = { codigo, item, unidade, fator_qtde, unitario, disponivel }.
+ * Os serviços do pedido vão para o quadro Serviços (servicos_nota.js), quando a transação aceita serviço.
  * A API confere tudo de novo e dá baixa no pedido ao salvar.
  */
 
@@ -15,9 +17,9 @@ const reais = (v) => `R$ ${num(v).toLocaleString("pt-BR", { minimumFractionDigit
 const transacao = () => $("#transacao option:selected");
 const ligados = () => (window.produtosSelecionados || []).filter((p) => p.pedido);
 
-export const aceitaPedido = () => !!transacao().val() && transacao().data("integracao") !== "S" && transacao().data("cli_for") !== "C" && transacao().data("produtos") === "S";
+export const aceitaPedido = () => !!transacao().val() && transacao().data("integracao") !== "S" && transacao().data("cli_for") !== "C" && (transacao().data("produtos") === "S" || aceitaServicos());
 export const exigePedido = () => aceitaPedido() && transacao().data("integracao") === "O" && transacao().data("tipo") === "C";
-export const temPedido = () => ligados().length > 0;
+export const temPedido = () => ligados().length + servicosDePedido().length > 0;
 
 /** Preço do item da nota na unidade do pedido. */
 const precoNoPedido = (p) => (p.preco * (num(p.pedido.fator_qtde) || 1)) / (num(p.fator_qtde) || 1);
@@ -39,11 +41,13 @@ export function linhaPedido(p) {
 let contexto = null;
 export function conferirContexto(aoMudar) {
     $("#btn-pedido-compra").toggleClass("d-none", !aceitaPedido());
+    $("#btn-pedido-servicos").toggleClass("d-none", !aceitaPedido() || transacao().data("produtos") === "S");
     if (!contexto || !temPedido()) return;
     // Transações recarregando depois da troca de empresa: confere quando a lista voltar
     const mudou = String($("#fornecedor_id").val() || "") !== contexto.fornecedor || String($("#filial_id").val() || "") !== contexto.filial;
     if (!mudou && (!transacao().val() || aceitaPedido())) return;
     ligados().forEach((p) => { delete p.pedido; });
+    soltarPedidos();
     contexto = null;
     vencimentos = [];
     aoMudar();
@@ -110,6 +114,18 @@ async function trazer(pedidos, { cfop, aoMudar, SetParcelas }) {
         });
         trazidos += 1;
     });
+    const servicosNaNota = new Set(servicosDePedido().map((s) => `${s.pedido.codigo}:${s.pedido.item}`));
+    const servicos = [];
+    (aceitaServicos() ? r.dados.servicos || [] : []).forEach((s) => {
+        if (servicosNaNota.has(`${s.pedido}:${s.item}`)) return;
+        if (s.motivo) { fora.push({ ...s, produto: s.servico }); return; }
+        servicos.push({
+            servico: s.servico, descricao: s.descricao, quantidade: s.disponivel, valor_unitario: s.unitario, desconto: s.desconto,
+            pedido: { codigo: s.pedido, item: s.item, unitario: s.unitario, disponivel: s.disponivel },
+        });
+    });
+    if (servicos.length) incluirServicos(servicos);
+    trazidos += servicos.length;
     if (trazidos) {
         contexto = { fornecedor: String(params.fornecedor), filial: String(params.filial) };
         preencherCabecalho(r.dados.cabecalho, SetParcelas);
@@ -137,7 +153,7 @@ const contextoAtual = () => ({ filial: $("#filial_id").val(), fornecedor: $("#fo
 
 /** Liga o botão "Pedido de compra". opcoes: cfop() do item novo, aoMudar() redesenha os itens, SetParcelas. */
 export function iniciarPedidoCompra(opcoes) {
-    $("#btn-pedido-compra").off("click").on("click", () => {
+    $("#btn-pedido-compra, #btn-pedido-servicos").off("click").on("click", () => {
         if (!$("#fornecedor_id").val()) { toastr.error("Selecione o fornecedor para ver os pedidos de compra dele"); return; }
         abrirBusca({
             ...configBuscaPedidoFornecedor({ params: contextoAtual() }),
