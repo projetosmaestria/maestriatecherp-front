@@ -3,13 +3,14 @@ import { avisoPermissao } from "../../../helpers/permissao.js";
 import { escapar, itensMenu } from "../../../helpers/acoes_registro.js";
 import { abrirTransmissao, urlAlterar, urlDamdfe } from "./transmissao.js";
 import { abrirCancelamento, abrirEncerramento, abrirEncerramentoXml } from "./eventos.js";
+import { recuperarXml } from "./recuperar_xml.js";
 
 /*
  * Ações do MDF-e na lista ("Mais ações") e na tela do registro: transmitir, consultar na SEFAZ, encerrar e baixar o XML
  * (033.20), cancelar (033.03) e DAMDFE (033.02), como o menu do Gerenciador de MDF-e do desktop. O que cada MDF-e aceita
  * vem da API (pode_transmitir, pode_consultar_sefaz, pode_encerrar, pode_cancelar, pode_damdfe). Sem a permissão a ação
  * aparece e o clique mostra o caminho (data-aviso-transmitir, data-aviso-cancelar e data-aviso-damdfe na .tela). A janela
- * de transmissão fica em transmissao.js; as de encerrar e cancelar, em eventos.js.
+ * de transmissão fica em transmissao.js; as de encerrar e cancelar, em eventos.js; a de recuperar o XML, em recuperar_xml.js.
  */
 
 /** `cancelada` vem 'S'/'N' na lista e booleano no detalhe. */
@@ -42,15 +43,19 @@ const itensEventos = (m) => [
     ["cancelar", "fa-ban", "Cancelar MDF-e", itemPermitido(m.pode_cancelar, motivoSemEvento(m, m.pode_cancelar, "cancelado"))],
 ];
 
-/** "Mais ações" da tela do MDF-e: o que não tem botão próprio no cabeçalho. */
-export const menuEventos = (m, codigo) => itensMenu([["SEFAZ", itensEventos(m)]], { atributo: "acao-mdfe", codigo });
+const itemRecuperar = (m) => ["recuperar_xml", "fa-file-import", "Recuperar XML", { permissao: "transmitir",
+    ...itemPermitido(m.pode_recuperar_xml ?? ["A", "E", "C", "D"].includes(m.situacao), "Só há XML autorizado depois da resposta da SEFAZ.") }];
 
-/** Itens do "Mais ações" da linha. */
+/** "Mais ações" da tela do MDF-e: o que não tem botão próprio no cabeçalho. */
+export const menuEventos = (m, codigo) => itensMenu([["SEFAZ", itensEventos(m)], ["Documento", [itemRecuperar(m)]]], { atributo: "acao-mdfe", codigo });
+
+/** Itens do "Mais ações" da linha e da prévia (que diz em `xml` o que está guardado). */
 export function menuAcoes(m) {
-    const temXml = m.pode_baixar_xml ?? ["A", "E", "C", "D"].includes(m.situacao);
+    const autorizado = m.pode_baixar_xml ?? ["A", "E", "C", "D"].includes(m.situacao);
+    const temXml = m.xml ? m.xml.autorizado : autorizado;
     const semChave = "Este MDF-e ainda não tem chave de acesso para consultar, ou a empresa não emite MDF-e pelo SysNF.";
     const semDamdfe = "O DAMDFE só pode ser impresso depois que o MDF-e é autorizado.";
-    const semXml = "Só há XML depois que o MDF-e é autorizado.";
+    const semXml = m.xml && autorizado ? 'O XML não está guardado no SAX. Use "Recuperar XML".' : "Só há XML depois que o MDF-e é autorizado.";
     const se = itemPermitido;
     return itensMenu([
         ["Cadastro", m.pode_excluir ? [["alterar", "fa-pen", "Alterar"]] : []],
@@ -62,6 +67,7 @@ export function menuAcoes(m) {
         ["Documento", [
             ["damdfe", "fa-file-pdf", "Imprimir DAMDFE", se(m.pode_damdfe, semDamdfe)],
             ["xml", "fa-file-code", "Baixar XML", { permissao: "transmitir", ...se(temXml, semXml) }],
+            itemRecuperar(m),
         ]],
     ], { atributo: "acao-mdfe", codigo: m.codigo });
 }
@@ -117,13 +123,18 @@ export async function baixarXml(id, cancelamento = false) {
 export function criarAcoes({ atualizar }) {
     let consultando = false;
 
-    async function consultarSefaz(id) {
+    /** `aoFechar`: a janela de onde a consulta foi aberta volta depois do resultado (ou do encerramento que ele oferece). */
+    async function consultarSefaz(id, { aoFechar } = {}) {
         if (consultando || semPermissao("transmitir")) return;
         consultando = true;
         Swal.fire({ title: "Consultando na SEFAZ…", allowOutsideClick: false, allowEscapeKey: false, showConfirmButton: false, didOpen: () => Swal.showLoading() });
         const r = await api_requisicao("POST", `/mdfe/${encodeURIComponent(id)}/consultar_sefaz`, {}, { silencioso: true });
         consultando = false;
-        if (!r.ok) { avisarSysnf(r, "Consultar na SEFAZ"); return; }
+        if (!r.ok) {
+            await avisarSysnf(r, "Consultar na SEFAZ");
+            if (aoFechar) aoFechar();
+            return;
+        }
         const d = r.dados || {};
         // Constava encerrado no SAX, mas continua aberto na SEFAZ: a mensagem é da API e a janela leva ao encerramento
         const reaberto = d.reaberto === true;
@@ -135,12 +146,14 @@ export function criarAcoes({ atualizar }) {
             html: `${escapar(d.mensagem)}${d.motivo ? `<br><span class="small text-muted">${escapar(`${d.cstat ? `${d.cstat} - ` : ""}${d.motivo}`)}</span>` : ""}${d.atualizado ? `<p class="small mt-2 mb-0">O MDF-e foi atualizado no SAX.${liberado ? " Ele já pode ser transmitido de novo." : ""}</p>` : ""}`,
         });
         if (d.atualizado) atualizar(id);
-        if (reaberto && (await resposta).isConfirmed) encerrar(id);
+        const { isConfirmed } = await resposta;
+        if (reaberto && isConfirmed) encerrar(id, { aoFechar });
+        else if (aoFechar) aoFechar();
     }
 
     function transmitir(id) {
         if (semPermissao("transmitir")) return;
-        abrirTransmissao(id, { atualizar, consultarSefaz, baixarXml });
+        abrirTransmissao(id, { atualizar, consultarSefaz, baixarXml, encerrar });
     }
 
     function damdfe(id) {
@@ -148,22 +161,26 @@ export function criarAcoes({ atualizar }) {
         window.open(urlDamdfe(id), "_blank", "noopener");
     }
 
-    function encerrar(id) {
-        if (!semPermissao("transmitir")) abrirEncerramento(id, { atualizar, consultarSefaz });
+    function encerrar(id, { aoFechar } = {}) {
+        if (!semPermissao("transmitir")) abrirEncerramento(id, { atualizar, consultarSefaz, aoFechar });
     }
 
     function cancelar(id) {
         if (!semPermissao("cancelar")) abrirCancelamento(id, { atualizar, consultarSefaz });
     }
 
-    function encerrarXml() {
-        if (!semPermissao("transmitir")) abrirEncerramentoXml({ atualizar, consultarSefaz });
+    function encerrarXml({ aoFechar } = {}) {
+        if (!semPermissao("transmitir")) abrirEncerramentoXml({ atualizar, consultarSefaz, aoFechar });
     }
 
-    const porNome = { alterar: (id) => { location.href = urlAlterar(id); }, transmitir, consultar: consultarSefaz, encerrar, cancelar, damdfe, xml: (id) => baixarXml(id) };
+    function recuperar(id) {
+        if (!semPermissao("transmitir")) recuperarXml(id, { atualizar, baixarXml });
+    }
+
+    const porNome = { alterar: (id) => { location.href = urlAlterar(id); }, transmitir, consultar: consultarSefaz, encerrar, cancelar, damdfe, xml: (id) => baixarXml(id), recuperar_xml: recuperar };
     $(document).on("click", "[data-acao-mdfe]", function (e) {
         e.preventDefault();
         porNome[$(this).attr("data-acao-mdfe")]?.($(this).attr("data-codigo"));
     });
-    return { transmitir, consultarSefaz, damdfe, encerrarXml };
+    return { transmitir, consultarSefaz, damdfe, encerrar, encerrarXml };
 }

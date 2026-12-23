@@ -25,12 +25,12 @@ const impedimentosHtml = (d) => {
     return aviso("alert-warning", "fa-exclamation-triangle", "Não é possível agora:", lista(itens.length ? itens : ["A situação deste MDF-e não permite."]));
 };
 /** O 403 da API vem em HTML (caminho da permissão): fica só o texto. As demais mensagens são texto. */
-const mensagemApi = (r) => (r.status === 403
+export const mensagemApi = (r) => (r.status === 403
     ? new DOMParser().parseFromString(String(r.mensagem).replace(/<br\s*\/?>/gi, " "), "text/html").body.textContent.replace(/\s+/g, " ").trim()
     : r.mensagem);
 
 /** Mensagem no campo; vazia limpa. */
-function marcarCampo($campo, mensagem = "") {
+export function marcarCampo($campo, mensagem = "") {
     $campo.toggleClass("is-invalid", Boolean(mensagem)).attr("aria-invalid", mensagem ? "true" : null)
         .closest(".form-group").find(".campo-alerta").text(mensagem);
 }
@@ -75,7 +75,7 @@ function mostrarRetorno(j, r, tipo, { id, consultarSefaz }) {
     j.$rodape.find(".ev-enviar").remove();
     if (consultar && id) {
         j.acao('<button type="button" class="btn btn-primary ev-consultar"><i class="fas fa-sync-alt mr-1"></i>Consultar na SEFAZ</button>');
-        j.$m.on("click", ".ev-consultar", () => { j.$m.one("hidden.bs.modal", () => consultarSefaz(id)).modal("hide"); });
+        j.$m.on("click", ".ev-consultar", () => j.seguir(() => consultarSefaz(id, { aoFechar: j.aoFechar })));
     }
     return false;
 }
@@ -150,8 +150,8 @@ async function camposEncerramento(j, $alvo, d) {
 const botaoEncerrar = '<button type="button" class="btn btn-primary ev-enviar"><i class="fas fa-flag-checkered mr-1"></i>Encerrar MDF-e</button>';
 
 /** Abre a janela com a prévia da API; devolve { j, d } ou null quando não dá para seguir (o motivo fica na janela). */
-async function abrirComPrevia(titulo, url) {
-    const j = janelaEnvio(titulo);
+async function abrirComPrevia(titulo, url, aoFechar) {
+    const j = janelaEnvio(titulo, { aoFechar });
     if (!j) return null;
     const p = await api_requisicao("GET", url, null, { silencioso: true });
     if (!p.ok) { falhou(j.$m, p); return null; }
@@ -161,9 +161,9 @@ async function abrirComPrevia(titulo, url) {
     return d.pode ? { j, d } : null;
 }
 
-export async function abrirEncerramento(id, { atualizar, consultarSefaz }) {
+export async function abrirEncerramento(id, { atualizar, consultarSefaz, aoFechar }) {
     const url = `/mdfe/${encodeURIComponent(id)}`;
-    const aberta = await abrirComPrevia("Encerrar MDF-e", `${url}/previa_encerramento`);
+    const aberta = await abrirComPrevia("Encerrar MDF-e", `${url}/previa_encerramento`, aoFechar);
     if (!aberta) return;
     const { j, d } = aberta;
     const ler = await camposEncerramento(j, j.$corpo.find(".ev-formulario"), d);
@@ -210,29 +210,38 @@ export async function abrirCancelamento(id, { atualizar, consultarSefaz }) {
     });
 }
 
-// ------------------------------------------------------------------ encerrar por XML
+// ------------------------------------------------------------------ arquivo XML (encerrar por XML e recuperar XML)
+/** Campo de escolha do XML do MDF-e. */
+export const campoArquivo = (id, ajuda) => `
+            <div class="form-group">
+                <label for="${id}" class="obrigatorio">XML do MDF-e autorizado</label>
+                <div class="custom-file">
+                    <input type="file" class="custom-file-input" id="${id}" accept=".xml,text/xml,application/xml">
+                    <label class="custom-file-label text-truncate" for="${id}" data-browse="Escolher">Escolha o arquivo</label>
+                </div>
+                <div class="campo-alerta small text-danger" role="alert"></div>
+                <small class="ajuda d-block">${ajuda}</small>
+            </div>`;
+
+/** Por que o arquivo escolhido não serve; vazio quando serve (ou quando nada foi escolhido). */
+export const erroDoArquivo = (arquivo) => (arquivo && !/\.xml$/i.test(arquivo.name) ? "Escolha um arquivo .xml." : arquivo && arquivo.size > TAMANHO_XML ? "O arquivo passa de 2 MB."
+    : arquivo && !arquivo.size ? "O arquivo está vazio." : "");
+
 /** Texto do arquivo em UTF-8; o que não for UTF-8 é lido como ISO-8859-1. */
-async function lerArquivo(arquivo) {
+export async function lerArquivo(arquivo) {
     const bytes = await arquivo.arrayBuffer();
     try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); } catch (e) { return new TextDecoder("iso-8859-1").decode(bytes); }
 }
 
-export function abrirEncerramentoXml({ atualizar, consultarSefaz }) {
-    const j = janelaEnvio("Encerrar por XML");
+// ------------------------------------------------------------------ encerrar por XML
+export function abrirEncerramentoXml({ atualizar, consultarSefaz, aoFechar }) {
+    const j = janelaEnvio("Encerrar por XML", { aoFechar });
     if (!j) return;
     j.subtitulo("Para o MDF-e autorizado que não está no SAX ou que foi emitido em outro sistema");
     j.$corpo.html(`
         <div class="ev-retorno" aria-live="polite"></div>
         <div class="ev-formulario">
-            <div class="form-group">
-                <label for="ev_arquivo" class="obrigatorio">XML do MDF-e autorizado</label>
-                <div class="custom-file">
-                    <input type="file" class="custom-file-input" id="ev_arquivo" accept=".xml,text/xml,application/xml">
-                    <label class="custom-file-label text-truncate" for="ev_arquivo" data-browse="Escolher">Escolha o arquivo</label>
-                </div>
-                <div class="campo-alerta small text-danger" role="alert"></div>
-                <small class="ajuda d-block">Arquivo com o protocolo de autorização, de até 2 MB. Nada é enviado agora: primeiro aparecem os dados para conferir.</small>
-            </div>
+            ${campoArquivo("ev_arquivo", "Arquivo com o protocolo de autorização, de até 2 MB. Nada é enviado agora: primeiro aparecem os dados para conferir.")}
             <div class="ev-previa"></div>
         </div>`);
     const $arquivo = j.$corpo.find("#ev_arquivo");
@@ -249,8 +258,7 @@ export function abrirEncerramentoXml({ atualizar, consultarSefaz }) {
         j.$corpo.find(".ev-retorno").empty();
         $previa.empty();
         j.$corpo.find(".custom-file-label").text(arquivo ? arquivo.name : "Escolha o arquivo");
-        marcarCampo($arquivo, arquivo && !/\.xml$/i.test(arquivo.name) ? "Escolha um arquivo .xml." : arquivo && arquivo.size > TAMANHO_XML ? "O arquivo passa de 2 MB."
-            : arquivo && !arquivo.size ? "O arquivo está vazio." : "");
+        marcarCampo($arquivo, erroDoArquivo(arquivo));
         if (!arquivo || $arquivo.hasClass("is-invalid")) return;
 
         $previa.html('<div class="text-muted"><span class="spinner-border spinner-border-sm mr-2"></span>Conferindo o XML…</div>');
