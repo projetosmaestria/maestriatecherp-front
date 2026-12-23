@@ -10,6 +10,9 @@
                 <div id="situacao_mdfe" class="mt-1"></div>
             </div>
             <div class="tela-acoes">
+                <button <?= bloqueio_permissao('033.20') ?> type="button" class="btn btn-primary d-none" id="btn_transmitir"><i class="fas fa-paper-plane mr-1"></i> Transmitir</button>
+                <button <?= bloqueio_permissao('033.20') ?> type="button" class="btn btn-outline-secondary d-none" id="btn_consultar"><i class="fas fa-sync-alt mr-1"></i> Consultar na SEFAZ</button>
+                <button <?= bloqueio_permissao('033.02') ?> type="button" class="btn btn-outline-secondary d-none" id="btn_damdfe"><i class="fas fa-file-pdf mr-1"></i> Imprimir DAMDFE</button>
                 <div class="btn-group d-none" id="grupo_xml">
                     <button <?= bloqueio_permissao('033.20') ?> type="button" class="btn btn-outline-secondary" id="btn_xml"><i class="fas fa-file-code mr-1"></i> Baixar XML</button>
                     <button <?= bloqueio_permissao('033.20') ?> type="button" class="btn btn-outline-secondary d-none" id="btn_xml_cancelamento"><i class="fas fa-file-excel mr-1"></i> XML do cancelamento</button>
@@ -23,15 +26,16 @@
     </div>
 </div>
 
-<div class="content tela">
+<div class="content tela" <?= bloqueio_permissao('033.20', 'data-aviso-transmitir') ?> <?= bloqueio_permissao('033.02', 'data-aviso-damdfe') ?>>
     <div class="container-fluid">
         <input type="hidden" id="id" value="<?= esc($id) ?>">
         <div class="alert alert-warning d-none" id="aviso_erro_gravacao" role="alert">
-            <i class="fas fa-exclamation-triangle mr-1"></i> Houve erro na gravação deste MDF-e. Exclua e refaça pelo SAX desktop.
+            <i class="fas fa-exclamation-triangle mr-1"></i> Houve erro na gravação deste MDF-e. Exclua e refaça o MDF-e.
         </div>
+        <div class="alert alert-warning d-none" id="aviso_transmissao" role="status"></div>
         <div class="alert alert-light border small" role="note">
             <i class="fas fa-info-circle text-info mr-1"></i>
-            Transmitir, consultar a situação, cancelar, encerrar e imprimir o DAMDFE continuam no SAX desktop (Gerenciador de Documentos Fiscais - MDF-e). Alterar só o MDF-e não transmitido ou rejeitado.
+            Cancelar, encerrar e recuperar o XML continuam no SAX desktop (Gerenciador de Documentos Fiscais - MDF-e). Só dá para alterar o MDF-e não transmitido ou rejeitado.
         </div>
 
         <div class="row">

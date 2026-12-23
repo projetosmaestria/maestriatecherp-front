@@ -7,12 +7,13 @@ import { iniciarHistorico } from "../../../helpers/historico.js";
 import { escapar } from "../../../helpers/acoes_registro.js";
 import { criarLista, criarEtiquetas } from "./listas.js";
 import { criarDocumentos } from "./documentos.js";
+import { mostrarDicas } from "./dicas.js";
 
 /*
  * Cadastro de MDF-e (SAX desktop: VENDAS/form_cadastro/u_cadastroMDFE.pas). Um módulo para incluir e alterar:
  * empresa → transações de MDF-e → séries (numeração), percurso com as cidades por UF, documentos, carga, veículo,
  * condutores e as seções complementares (reboque, seguros, CIOT, vale-pedágio, contratante, observações).
- * A API confere tudo de novo e devolve todos os problemas numa lista (422); a gravação não transmite.
+ * A API confere tudo de novo e devolve todos os problemas numa lista (422); a gravação não transmite (é na tela do MDF-e).
  */
 
 const urlBase = () => window.base_url || "";
@@ -62,8 +63,15 @@ let trajeto = null;
 let fracionada = null;
 
 const marcar = () => {
-    if (!carregando) alterado = true;
+    if (carregando) return;
+    alterado = true;
+    atualizarDicas();
 };
+/** Dicas de CIOT, NCM e pagamento conforme o que está na tela. */
+const atualizarDicas = () => mostrarDicas({
+    emitente: $("#emitente").val(), modal: $("#modal").val(), veiculoProprio: $("#veiculo_proprio").is(":checked"),
+    documentos: documentos.itens().length, ciots: ciots.itens().length, ncm: digitos($("#carga_ncm").val()),
+});
 const opcoesHtml = (lista, primeiro) => (primeiro !== undefined ? `<option value="">${escapar(primeiro)}</option>` : "")
     + lista.map((o) => `<option value="${escapar(o.valor)}">${escapar(o.texto)}</option>`).join("");
 
@@ -472,7 +480,9 @@ async function salvar() {
     $botao.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
     if (!r.ok) return avisarErroApi(r, "Não foi possível gravar o MDF-e");
     alterado = false;
-    await Swal.fire({ icon: "success", title: editar ? "MDF-e alterado" : `MDF-e nº ${r.dados.numero} gravado`, text: "Transmita pelo SAX desktop (Gerenciador de Documentos Fiscais - MDF-e).", confirmButtonText: "Ver o MDF-e" });
+    const lista = Array.isArray(r.dados.avisos) ? r.dados.avisos : [];
+    const avisos = lista.length ? `<ul class="text-left small mt-2 mb-0">${lista.map((a) => `<li>${escapar(a)}</li>`).join("")}</ul>` : "";
+    await Swal.fire({ icon: "success", title: editar ? "MDF-e alterado" : `MDF-e nº ${r.dados.numero} gravado`, html: `Para autorizar na SEFAZ, use "Transmitir" na tela do MDF-e.${avisos}`, confirmButtonText: "Ver o MDF-e" });
     location.href = `${urlBase()}/sales/mdfe/view/${encodeURIComponent(r.dados.codigo)}`;
 }
 
@@ -632,5 +642,6 @@ export function iniciarFormulario(modoTela) {
         }
         carregando = false;
         alterado = false;
+        atualizarDicas();
     });
 }
