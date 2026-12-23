@@ -467,6 +467,14 @@ if (!function_exists('permissoes_grupos')) {
                 '03' => ['fechar ou reabrir o mês do estoque do bloco K', 'Fechar e reabrir o mês'],
                 '04' => ['exportar o estoque do bloco K', 'Relatórios'],
             ]],
+            // Contábil e Escrita > SPED > Importação e antecipação (RS)
+            '1068' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 1068 - Importação e antecipação do RS', 'objeto' => 'a importação e a antecipação do RS', 'funcoes' => [
+                '01' => ['consultar a importação e a antecipação do RS', 'Consultar'],
+                '02' => ['incluir notas na importação e na antecipação do RS', 'Incluir'],
+                '03' => ['alterar lançamentos da importação e da antecipação do RS', 'Alterar'],
+                '04' => ['excluir lançamentos da importação e da antecipação do RS', 'Excluir'],
+                '05' => ['exportar a importação e a antecipação do RS', 'Relatórios'],
+            ]],
             // Contábil e Escrita > SPED > Ressarcimento de ST
             '1066' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 1066 - Ressarcimento de ST', 'objeto' => 'o ressarcimento de ST', 'funcoes' => [
                 '01' => ['consultar o ressarcimento de ST', 'Consultar'],

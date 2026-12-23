@@ -5,6 +5,7 @@ import { imprimirOrcamentos } from "./impressao.js";
 import { abrirAnexosRegistro } from "../../../helpers/anexos_registro.js";
 import { enviarPorEmail } from "./email.js";
 import { pedirNota, avaliarPedido } from "../../../helpers/nota_fornecedor.js";
+import { abrirRateioCompra } from "./rateio.js";
 
 /*
  * Menu "Mais ações" do orçamento/pedido de compra (linha da listagem, prévia e tela do registro), com as ações do menu de contexto da
@@ -86,6 +87,7 @@ function grupos(o) {
             ]],
             ["Outras", [
                 ["duplicar", "fa-copy", "Duplicar"],
+                ["ratear", "fa-percentage", "Ratear"],
                 ["status-pedido", "fa-tag", "Alterar status"],
                 ["destacar-pedido", "fa-star", destacado ? "Tirar o destaque" : "Destacar"],
             ]],
@@ -107,6 +109,7 @@ function grupos(o) {
         ]],
         ["Outras", [
             ["duplicar", "fa-copy", "Duplicar"],
+            ["ratear", "fa-percentage", "Ratear"],
             ["status", "fa-tag", "Alterar status"],
             ["destacar", "fa-star", destacado ? "Tirar o destaque" : "Destacar"],
         ]],
@@ -439,6 +442,7 @@ export function ligarAcoesCompra({ alterou } = {}) {
             case "baixar": baixar(o); break;
             case "reabrir": reabrir(o); break;
             case "duplicar": duplicar(o); break;
+            case "ratear": abrirRateioCompra({ url: URL(o.codigo, "/rateios"), subtitulo: titulo(o), aoGravar: () => aoAlterar(o.codigo) }); break;
             case "status": case "status-pedido": status(o); break;
             case "destacar": case "destacar-pedido": destacar(o); break;
             default: break;

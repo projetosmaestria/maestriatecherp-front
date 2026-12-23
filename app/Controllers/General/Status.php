@@ -28,6 +28,7 @@ class Status extends BaseController
         'mostrar_fase'       => 'CRM: fase',
         'mostrar_lead'       => 'CRM: lead',
         'encerra_estrategia' => 'CRM: encerra estratégia',
+        'mostrar_motivo_pausa' => 'PPCP: motivo de pausa',
     ];
     // Campos de ordenação da listagem (as colunas calculadas escolhidas na grid também ordenam; a API confere pelo catálogo)
     private const ORDENACOES = ['codigo', 'descricao', 'ordem', 'situacao', 'cor', 'data_cadastro', 'data_alteracao',

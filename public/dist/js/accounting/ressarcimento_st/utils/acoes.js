@@ -231,6 +231,12 @@ export function exportarItens(r, formato, { filtros = {}, total = null } = {}) {
     });
 }
 
+/** Planilha da conta gráfica: vendas de CFOP 6.403 e CST 10 do mês, com o ICMS da compra a recuperar em cada item. */
+export function exportarContaGrafica(r) {
+    const params = new URLSearchParams({ apuracao: r.codigo, dados: "conta_grafica" });
+    abrirExportacao({ url: `${base()}/accounting/ressarcimento_st/exportar/xlsx?${params}`, formato: "xlsx", titulo: `Conta gráfica ${mesBr(r.periodo)}`, total: Number(r.itens) + Number(r.pendentes) });
+}
+
 /** Por que o mês não pode ser fechado agora; vazio quando pode. */
 export const impedeFechar = (r) => ({
     PENDENTE: `Há ${r.pendentes} ${Number(r.pendentes) === 1 ? "item" : "itens"} com pendência. Resolva e apure de novo antes de fechar.`,
@@ -250,6 +256,7 @@ export function itensMenu(r) {
             ["xlsx", "fa-file-excel", "Exportar para Excel", { permissao: "exportar" }],
             ["csv", "fa-file-csv", "Exportar para CSV", { permissao: "exportar" }],
             ["pdf", "fa-file-pdf", "Relatório em PDF", { permissao: "exportar" }],
+            ["conta_grafica", "fa-table", "Planilha da conta gráfica", { permissao: "exportar" }],
         ]],
     ], { atributo: "acao-ressarcimento", codigo: r.codigo });
 }
@@ -263,6 +270,7 @@ export function ligarAcoes(raiz, { registro, aoConcluir }) {
         const acao = $(this).attr("data-acao-ressarcimento");
         if (acao === "arquivo") { location.href = `${base()}/accounting/ressarcimento_st/view/${encodeURIComponent(r.codigo)}#card_arquivo`; return; }
         if (["xlsx", "csv", "pdf"].includes(acao)) { exportarItens(r, acao); return; }
+        if (acao === "conta_grafica") { exportarContaGrafica(r); return; }
         const feito = await { apurar, fechar, reabrir }[acao](r);
         if (feito) aoConcluir();
     });

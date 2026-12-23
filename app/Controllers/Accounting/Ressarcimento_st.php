@@ -82,6 +82,7 @@ class Ressarcimento_st extends BaseController
      * Exporta as apurações da listagem ou, com ?apuracao=, os itens de uma delas com as compras usadas.
      * GET accounting/ressarcimento_st/exportar/{csv|xlsx|pdf}?texto=&filial=&situacao=&mes_inicial=&mes_final=&avancado=&colunas=&ordem=&direcao=
      * GET accounting/ressarcimento_st/exportar/{csv|xlsx|pdf}?apuracao=&texto=&situacao=&motivo=
+     * GET accounting/ressarcimento_st/exportar/{csv|xlsx}?apuracao=&dados=conta_grafica
      */
     public function exportar($formato = 'xlsx')
     {
@@ -93,6 +94,9 @@ class Ressarcimento_st extends BaseController
             return $negado;
         }
         $apuracao = (string) $this->request->getGet('apuracao');
+        if (preg_match('/^\d+$/', $apuracao) && $formato !== 'pdf' && $this->parametro('dados') === 'conta_grafica') {
+            return $this->exportarContaGrafica($formato, (int) $apuracao);
+        }
         return preg_match('/^\d+$/', $apuracao) ? $this->exportarItens($formato, (int) $apuracao) : $this->exportarListagem($formato);
     }
 
@@ -252,6 +256,30 @@ class Ressarcimento_st extends BaseController
         return $formato === 'csv'
             ? $exportacao->csv($arquivo, $linhas)
             : $exportacao->xlsx($arquivo, $titulo, $linhas, $descricao, [7], 'B2');
+    }
+
+    /** Planilha da conta gráfica (Anexo I do desktop): vendas do mês com CFOP 6.403 e CST 10 e o ICMS da compra a recuperar. */
+    private function exportarContaGrafica(string $formato, int $id)
+    {
+        [$dados, $erro] = $this->buscar('contabil_ressarcimento_st/' . $id . '/conta_grafica', []);
+        if ($erro) {
+            return $erro;
+        }
+        $a = $dados->apuracao;
+        $exportacao = new Exportacao($this->curl);
+        $dataBr = fn($v) => $v ? date('d/m/Y', strtotime($v)) : '';
+        $mes = sprintf('%02d/%d', $a->mes, $a->ano);
+        $descricao = implode(' · ', [$a->empresa, 'Mês ' . $mes, 'Situação: ' . $a->situacao_nome, 'Vendas com CFOP 6.403 e CST 10', 'ICMS a recuperar: R$ ' . number_format((float) $dados->totais->icms_recuperar, 2, ',', '.')]);
+        $linhas = [['Chave NF-e', 'Nº da NF-e', 'Data NF-e', 'Destinatário', 'CNPJ/CPF', 'UF destinatário', 'Nº do item', 'Código de barras', 'Código do produto', 'Descrição do produto', 'CFOP', 'Quantidade', 'Unidade',
+            'Base de cálculo da operação própria', 'ICMS da operação própria', 'Alíquota do ICMS', 'ICMS a recuperar', 'Situação']];
+        foreach ($dados->data as $i) {
+            $linhas[] = [(string) $i->chave, (int) $i->numero_nf, $dataBr($i->emissao), (string) $i->destinatario, (string) $i->documento, (string) $i->uf, (int) $i->item, (string) $i->codigo_barras, (string) $i->produto,
+                (string) $i->produto_nome, (string) $i->cfop, (float) $i->quantidade, (string) $i->unidade, (float) $i->base_icms, (float) $i->icms, (float) $i->aliquota, (float) $i->icms_recuperar, (string) $i->situacao_nome];
+        }
+        $arquivo = sprintf('conta-grafica-%d-%02d-empresa-%d', $a->ano, $a->mes, $a->filial);
+        return $formato === 'csv'
+            ? $exportacao->csv($arquivo, $linhas)
+            : $exportacao->xlsx($arquivo, 'Conta gráfica ' . $mes, $linhas, $descricao, [1, 5, 8, 9, 11], 'C2');
     }
 
     private function descreverFiltros(array $f): string

@@ -932,8 +932,16 @@ async function salvar() {
 
     alterado = false;
     const codigo = (resultado.dados && resultado.dados.codigo) || $("#id").val();
+    const abrirRegistro = () => (location.href = `${urlBase()}/purchase/purchase_quotes/view/${codigo}`);
+    // Valor ou parcelas mudaram num orçamento rateado: a API refez o rateio e o usuário precisa saber
+    const avisoRateio = resultado.dados && resultado.dados.aviso_rateio;
+    if (avisoRateio) {
+        await Swal.fire({ icon: "info", title: "Orçamento salvo e rateio atualizado", text: avisoRateio, confirmButtonText: "Entendi" });
+        abrirRegistro();
+        return;
+    }
     toastr["success"](resultado.mensagem || "Orçamento salvo.", "Sucesso");
-    setTimeout(() => (location.href = `${urlBase()}/purchase/purchase_quotes/view/${codigo}`), 600);
+    setTimeout(abrirRegistro, 600);
 }
 
 function ligarEventos() {
