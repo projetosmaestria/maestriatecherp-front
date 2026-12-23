@@ -2208,6 +2208,17 @@ if (!function_exists('permissoes_grupos')) {
                     '06' => ['configurar a cobrança automática pelo XKEYchat', 'Configurar a cobrança automática'],
                 ],
             ],
+            // API Distribuidor: pedidos lidos do distribuidor e fila de produtos (a configuração segue a 1014; a API confere de novo)
+            '1069' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Configurações &gt; 1069 - API Distribuidor',
+                'objeto' => 'a API Distribuidor',
+                'funcoes' => [
+                    '01' => ['consultar os pedidos da API Distribuidor', 'Consultar pedidos'],
+                    '02' => ['sincronizar, reprocessar e atualizar os pedidos da API Distribuidor', 'Sincronizar pedidos'],
+                    '03' => ['enviar produtos para a API Distribuidor', 'Enviar produtos'],
+                    '04' => ['excluir pendências da API Distribuidor', 'Excluir pendências'],
+                ],
+            ],
             '1014' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Supervisor &gt; 1014 - Parâmetros das integrações',
                 'objeto' => 'os parâmetros das integrações',
