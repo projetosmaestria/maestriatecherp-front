@@ -2378,7 +2378,11 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Financeiro &gt; Utilitários &gt; 133 - Recalcular créditos dos fornecedores',
                 'funcoes' => ['01' => ['recalcular o crédito dos fornecedores', 'Acessar']],
             ],
-            '101' => ['caminho' => 'Aba Financeiro &gt; Cadastros &gt; 101 - Tipos de pagamento/recebimento', 'objeto' => 'tipos de pagamento/recebimento'],
+            '101' => [
+                'caminho' => 'Aba Financeiro &gt; Cadastros &gt; 101 - Tipos de pagamento/recebimento',
+                'objeto' => 'tipos de pagamento/recebimento',
+                'funcoes' => ['06' => ['configurar a impressão de cobrança', 'Configurar documento']],
+            ],
             '050' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 050 - Setores',
                 'objeto' => 'setores de estoque',
