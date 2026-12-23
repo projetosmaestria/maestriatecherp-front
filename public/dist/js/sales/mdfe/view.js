@@ -1,12 +1,13 @@
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { seloSituacao } from "./utils/listagem.js";
-import { criarAcoes, baixarXml, motivoSemTransmitir } from "./utils/acoes.js";
+import { criarAcoes, baixarXml, menuEventos, motivoSemTransmitir } from "./utils/acoes.js";
 import { chaveFormatada } from "./utils/transmissao.js";
+import { cartaoPagamento } from "./utils/pagamento.js";
 
 /*
  * Detalhe do MDF-e (SAX desktop: abas de _Shared/uConsMDFe.pas, com veículo, reboque, carga e percurso que no
- * desktop só se viam no cadastro). Transmitir, consultar na SEFAZ e baixar o XML exigem a 033.20; o DAMDFE, a 033.02;
- * e excluir, a 033.04 e a 033.09 (a API confere). As ações são as mesmas da lista (utils/acoes.js).
+ * desktop só se viam no cadastro). Transmitir, consultar na SEFAZ, encerrar e baixar o XML exigem a 033.20; cancelar,
+ * a 033.03; o DAMDFE, a 033.02; e excluir, a 033.04 e a 033.09 (a API confere). As ações são as mesmas da lista (utils/acoes.js).
  */
 
 const urlBase = () => window.base_url || "";
@@ -46,6 +47,7 @@ function preencher(m) {
     $("#btn_transmitir").toggleClass("d-none", !m.pode_transmitir);
     $("#btn_consultar").toggleClass("d-none", !m.pode_consultar_sefaz);
     $("#btn_damdfe").toggleClass("d-none", !m.pode_damdfe);
+    $("#menu_mais_acoes").html(menuEventos(m, id()));
     // Por que não dá para transmitir (pendente, em transmissão, empresa sem o SysNF); os já autorizados não precisam do aviso
     const semTransmitir = ["N", "R", "P", "T"].includes(m.situacao) ? motivoSemTransmitir(m) : "";
     $("#aviso_transmissao").toggleClass("d-none", !semTransmitir).text(semTransmitir);
@@ -102,6 +104,9 @@ function preencher(m) {
             ? `<a href="${urlBase()}/financial/billings/view/${encodeURIComponent(n.faturamento)}">${escapar(n.faturamento)}</a>` : escapar(n.faturamento || "");
         return [modelo === "57" ? "CT-e" : "NF-e", `<span class="text-monospace small">${escapar(chaveFormatada(n.chave))}</span>`, faturamento];
     }), "Nenhuma nota referenciada."));
+    const pagamento = cartaoPagamento(m);
+    $("#cartao_pagamento").toggleClass("d-none", !pagamento);
+    $("#secao_pagamento").html(pagamento);
     $("#secao_observacoes").html(m.observacoes.length ? m.observacoes.map((o) => `<p class="mb-1">${escapar(o)}</p>`).join("") : '<p class="text-muted mb-0">Nenhuma observação.</p>');
 }
 
