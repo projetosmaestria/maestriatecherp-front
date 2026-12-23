@@ -98,8 +98,8 @@ export function desenharPrevia(d) {
     const bloqueios = erro && Array.isArray(erro.bloqueios) ? erro.bloqueios : [];
     const blocos = [
         `<div class="mb-3">${seloSituacao(d)} ${seloFinalidade(d)}</div>`,
-        d.regerar ? `<div class="alert alert-warning py-2">O saldo de créditos deste mês mudou depois que ${escapar(mesBr(d.regerar))} já estava pronto.
-            <button type="button" class="btn btn-link alert-link p-0 align-baseline" data-acao-sped-pc="gerar_mes" data-mes="${escapar(d.regerar)}" data-codigo="${escapar(d.id)}">Gerar ${escapar(mesBr(d.regerar))} de novo</button></div>` : "",
+        d.regerar ? `<div class="alert alert-warning py-2">O arquivo de ${escapar(mesBr(d.regerar))} foi gerado antes deste e partiu do saldo de créditos antigo. Se o saldo mudou, gere de novo.
+            <button type="button" class="btn btn-link alert-link p-0 align-baseline" data-acao-sped-pc="gerar_mes" data-mes="${escapar(d.regerar)}" data-codigo="${escapar(d.id)}">Gerar ${escapar(mesBr(d.regerar))}</button></div>` : "",
         d.situacao === "ERRO" ? secao('<i class="fas fa-times-circle mr-1"></i>Por que não foi gerado', bloqueios.length ? listaProblemas(bloqueios, "danger", 15) : `<p class="mb-0 small">${escapar((erro && erro.mensagem) || "Erro na geração.")}</p>`, "text-danger") : "",
         resumo ? secao("Apuração", quadroApuracao(resumo.apuracao)) : "",
         avisos.length ? secao(`<i class="fas fa-exclamation-triangle mr-1"></i>${avisos.length === 1 ? "1 aviso" : `${avisos.length} avisos`} para conferir`, listaProblemas(avisos, "warning", 15), "text-warning") : "",
