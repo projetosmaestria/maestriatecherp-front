@@ -84,10 +84,11 @@ $campoBusca = function (string $nome, string $rotulo, $codigo = '', $texto = '',
         }
         .tabela-itens tbody td { border: 0; padding: 0 !important; text-align: left !important; }
         .tabela-itens tbody td::before { display: block; font-size: 0.6875rem; color: var(--tn-texto-3, #8796a5); }
-        #tabela-produtos tbody td:nth-child(2) { grid-column: 1 / 10; grid-row: 1; font-weight: 600; }
-        #tabela-produtos tbody td:nth-child(1) { grid-column: 1 / 10; grid-row: 2; font-size: 0.75rem; color: var(--tn-texto-3, #8796a5); }
+        #tabela-produtos tbody td:nth-child(2) { grid-column: 1 / 13; grid-row: 1; font-weight: 600; }
+        #tabela-produtos tbody td:nth-child(2) .grid-subtitulo { font-weight: 400; }
+        #tabela-produtos tbody td:nth-child(1) { grid-column: 1 / 5; grid-row: 2; align-self: center; font-size: 0.75rem; color: var(--tn-texto-3, #8796a5); }
         #tabela-produtos tbody td:nth-child(1)::before { content: "Cód. "; display: inline; font-size: inherit; }
-        #tabela-produtos tbody td:nth-child(9) { grid-column: 10 / 13; grid-row: 1 / 3; justify-self: end; }
+        #tabela-produtos tbody td:nth-child(9) { grid-column: 5 / 13; grid-row: 2; justify-self: end; }
         #tabela-produtos tbody td:nth-child(3) { grid-column: 1 / 5; grid-row: 3; }
         #tabela-produtos tbody td:nth-child(4) { grid-column: 5 / 9; grid-row: 3; }
         #tabela-produtos tbody td:nth-child(5) { grid-column: 9 / 13; grid-row: 3; }
@@ -274,7 +275,8 @@ $campoBusca = function (string $nome, string $rotulo, $codigo = '', $texto = '',
                     <div class="card itens-card parametro_campo disabled-section" id="campo_bloco_parcelas">
                         <div class="card-header">
                             <h2 class="card-title">Pagamento</h2>
-                            <button type="button" class="btn btn-sm btn-outline-primary ml-auto" id="btn-ratear" title="Dividir as parcelas entre planos financeiros e centros de custo"><i class="fas fa-sitemap mr-1"></i> Ratear parcelas</button>
+                            <button type="button" class="btn btn-sm btn-outline-primary ml-auto mr-2" id="btn-historico-parcelas" title="Texto do histórico de cada parcela ou de todas"><i class="far fa-comment mr-1"></i> Histórico</button>
+                            <button type="button" class="btn btn-sm btn-outline-primary" id="btn-ratear" title="Dividir as parcelas entre planos financeiros e centros de custo"><i class="fas fa-sitemap mr-1"></i> Ratear parcelas</button>
                         </div>
                         <div class="card-body">
                             <div class="row">
@@ -291,7 +293,7 @@ $campoBusca = function (string $nome, string $rotulo, $codigo = '', $texto = '',
                                     <div class="form-group">
                                         <label for="chave_pix">Chave Pix</label>
                                         <input type="text" class="form-control" id="chave_pix" name="chave_pix">
-                                        <div class="ajuda">Preenchida com a chave do fornecedor e gravada no histórico das contas a pagar.</div>
+                                        <div class="ajuda">Preenchida com a chave do fornecedor e gravada no histórico das contas a pagar. Para outro texto, use Histórico.</div>
                                     </div>
                                 </div>
                             </div>
@@ -312,6 +314,7 @@ $campoBusca = function (string $nome, string $rotulo, $codigo = '', $texto = '',
                                 </table>
                             </div>
                             <div class="ajuda mt-2" id="resumo_rateio"></div>
+                            <div class="ajuda" id="resumo_historico"></div>
                         </div>
                     </div>
 

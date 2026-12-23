@@ -7,6 +7,7 @@
         <a class="dropdown-item" href="#" data-lote="cfop">CFOP</a>
         <a class="dropdown-item" href="#" data-lote="origem">Origem do CST</a>
         <a class="dropdown-item" href="#" data-lote="impostos">Impostos</a>
+        <a class="dropdown-item" href="#" data-lote="ibscbs">IBS/CBS</a>
         <a class="dropdown-item" href="#" data-lote="ordem">Ordem de compra</a>
     </div>
 </div>

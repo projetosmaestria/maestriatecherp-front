@@ -2,6 +2,7 @@ import { escapar } from "../../../helpers/modal_busca.js";
 import { janela } from "../../../helpers/acoes_registro.js";
 import { buscarServico } from "../../../helpers/buscas/servico.js";
 import { podeDigitarTributos } from "./acoes_lote_nota.js";
+import { abrirIbsCbs, digitadoDoCalculo, linhaIbsCbs } from "./ibscbs_nota.js";
 
 /*
  * Serviços na nota de entrada (computador e celular; api/docs/nota_entrada/06_servicos.md; quadro em
@@ -126,7 +127,7 @@ function linha(s, i) {
             <div class="row flex-grow-1 mr-1" style="min-width:0">
                 <div class="col-12 col-md-6 mb-1 mb-md-0">
                     <div class="grid-titulo">${escapar(`${s.servico} - ${s.descricao}`)}</div>${subtitulos}
-                    <div>${linhaPedido(s)}${s.tributos ? '<span class="badge badge-light border">Impostos digitados</span>' : ""}</div>
+                    <div>${linhaPedido(s)}${s.tributos && (s.tributos.iss || s.tributos.pis_cofins) ? '<span class="badge badge-light border mr-1">Impostos digitados</span>' : ""}${linhaIbsCbs(s.tributos && s.tributos.ibscbs)}</div>
                 </div>
                 ${valor("Qtd.", fmt(s.quantidade, 0, 2))}${valor("Unitário", `${fmt(s.valor_unitario)}${num(s.desconto) ? `<div class="grid-subtitulo">desc. ${fmt(s.desconto)}</div>` : ""}`)}${valor("Total", fmt(bruto(s) - num(s.desconto)), "font-weight-bold")}
             </div>
@@ -213,7 +214,6 @@ function editar(s, { titulo, corpo, confirmar, regra, tamanho = "" }) {
     if (regra && s.tributos && s.tributos[regra]) {
         $('<button type="button" class="btn btn-outline-secondary mr-auto">Voltar à regra fiscal</button>').on("click", () => aplicar((x) => definirTributo(x, regra, null))).prependTo($m.find(".modal-footer"));
     }
-    if (!confirmar) return;
     const enviar = () => { const fn = confirmar($m); if (fn) aplicar(fn); };
     $m.find(".modal-footer [data-dismiss]").text("Cancelar");
     $('<button type="button" class="btn btn-primary">Aplicar</button>').on("click", enviar).appendTo($m.find(".modal-footer"));
@@ -328,14 +328,15 @@ const ACOES = {
         });
     },
     ibscbs(s) {
+        if (!podeDigitarTributos()) return;
         const x = (calculado(s) || {}).ibscbs;
-        const l = (rotulo, t) => `<tr><td>${rotulo}</td><td class="text-right grid-numero">${fmt(t.aliquotaEfetiva ?? t.aliquota, 2, 4)}%</td><td class="text-right grid-numero">${reais(t.valor)}</td></tr>`;
-        editar(s, {
-            titulo: "IBS/CBS do serviço",
-            corpo: x && x.cst ? `<p class="mb-2">CST <b>${escapar(x.cst)}</b> · classificação tributária <b>${escapar(x.classificacaoTributaria || "-")}</b> · base ${reais(x.base)}</p>
-                <table class="table table-sm mb-2"><thead><tr><th>Tributo</th><th class="text-right">Alíquota</th><th class="text-right">Valor</th></tr></thead>
-                <tbody>${l("IBS estadual", x.ibsEstadual)}${l("IBS municipal", x.ibsMunicipal)}${l("CBS", x.cbs)}</tbody></table><div class="ajuda">Calculado pela regra de IBS/CBS do serviço.</div>`
-                : '<p class="mb-0">Sem IBS/CBS neste serviço: não há regra para a transação, ou o cálculo ainda não terminou.</p>',
+        const atual = s.tributos && s.tributos.ibscbs;
+        const l = (rotulo, t) => `${rotulo} ${fmt(t.aliquotaEfetiva ?? t.aliquota, 2, 4)}%: ${reais(t.valor)}`;
+        const agora = x && x.cst ? `<div class="ajuda">No cálculo atual: ${l("IBS estadual", x.ibsEstadual)} · ${l("IBS municipal", x.ibsMunicipal)} · ${l("CBS", x.cbs)}, sobre ${reais(x.base)}.</div>`
+            : '<div class="ajuda">O cálculo atual não tem IBS/CBS neste serviço.</div>';
+        abrirIbsCbs({
+            titulo: "IBS/CBS do serviço", descricao: s.descricao, valor: atual || digitadoDoCalculo(x), extra: agora + caixaTodos(), voltar: atual ? "Voltar à regra fiscal" : "",
+            aoAplicar: (v, $m) => { ($m.find("#sn_todos").is(":checked") ? servicos : [s]).forEach((y) => definirTributo(y, "ibscbs", v)); mudou(); },
         });
     },
     natureza(s) {
