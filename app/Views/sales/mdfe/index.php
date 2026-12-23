@@ -25,6 +25,9 @@
                         <a class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
                     </div>
                 </div>
+                <button <?= bloqueio_permissao('033.20') ?> type="button" class="btn btn-outline-secondary" id="btnAbertosSefaz" title="Ver o que a SEFAZ tem autorizado e ainda não encerrado, inclusive de outro sistema">
+                    <i class="fas fa-truck-loading mr-1"></i> MDF-e em aberto na SEFAZ
+                </button>
                 <button <?= bloqueio_permissao('033.20') ?> type="button" class="btn btn-outline-secondary" id="btnEncerrarXml" title="Encerrar um MDF-e a partir do arquivo XML autorizado">
                     <i class="fas fa-flag-checkered mr-1"></i> Encerrar por XML
                 </button>
@@ -34,11 +37,11 @@
     </div>
 </div>
 
-<div class="content tela" data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>" <?= bloqueio_permissao('033.20', 'data-aviso-transmitir') ?> <?= bloqueio_permissao('033.03', 'data-aviso-cancelar') ?> <?= bloqueio_permissao('033.02', 'data-aviso-damdfe') ?>>
+<div class="content tela" data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>" <?= bloqueio_permissao('033.20', 'data-aviso-transmitir') ?> <?= bloqueio_permissao('033.03', 'data-aviso-cancelar') ?> <?= bloqueio_permissao('033.02', 'data-aviso-damdfe') ?> <?= bloqueio_permissao('033.01', 'data-aviso-alterar') ?>>
     <div class="container-fluid">
         <div class="alert alert-light border small mb-3" role="note">
             <i class="fas fa-info-circle text-info mr-1"></i>
-            Em "Mais ações" de cada MDF-e: transmitir, consultar na SEFAZ, encerrar, cancelar, imprimir o DAMDFE e baixar o XML. Recuperar o XML continua no SAX desktop (Gerenciador de Documentos Fiscais - MDF-e).
+            Clique em um MDF-e para ver a prévia. Em "Mais ações": transmitir, consultar na SEFAZ, encerrar, cancelar, imprimir o DAMDFE, baixar e recuperar o XML.
         </div>
         <div class="card tn-card-filtros">
             <div class="card-body pb-2">

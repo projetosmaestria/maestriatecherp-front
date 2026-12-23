@@ -1,6 +1,7 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
 import { textoOrigem } from "./pagamento.js";
+import { abertosHtml } from "./abertos.js";
 import { escapar, moeda, qtd, janela, falhou, base } from "../../../helpers/acoes_registro.js";
 
 /*
@@ -81,19 +82,22 @@ let aberta = false;
 
 /**
  * Janela dos envios para a SEFAZ (transmitir, encerrar, cancelar): uma por vez (null se já há uma aberta).
- * enviar(botao, texto, requisicao) trava os campos, os botões e o fechamento até a resposta.
+ * enviar(botao, texto, requisicao) trava os campos, os botões e o fechamento até a resposta. seguir(acao) fecha a janela e abre a
+ * próxima etapa; `aoFechar` roda quando o usuário fecha sem seguir (volta para a janela de onde ele veio).
  */
-export function janelaEnvio(titulo) {
+export function janelaEnvio(titulo, { aoFechar } = {}) {
     if (aberta) return null;
     aberta = true;
     let enviando = false;
+    let proxima = aoFechar;
     const $m = janela(titulo, "", "modal-lg");
     const $corpo = $m.find(".modal-body");
     const $rodape = $m.find(".modal-footer");
     const travar = (e) => { if (enviando) { e.preventDefault(); e.stopImmediatePropagation(); } };
     const aoSair = (e) => { if (enviando) { e.preventDefault(); e.returnValue = ""; } };
     window.addEventListener("beforeunload", aoSair);
-    $m.on("hide.bs.modal", travar).on("hidden.bs.modal", () => { aberta = false; window.removeEventListener("beforeunload", aoSair); });
+    $m.on("hide.bs.modal", travar).on("hidden.bs.modal", () => { aberta = false; window.removeEventListener("beforeunload", aoSair); if (proxima) setTimeout(proxima); });
+    const seguir = (acao) => { proxima = acao; $m.modal("hide"); };
     async function enviar(botao, texto, requisicao) {
         if (enviando) return null;
         enviando = true;
@@ -107,15 +111,21 @@ export function janelaEnvio(titulo) {
             $botao.html(rotulo);
         }
     }
-    return { $m, $corpo, $rodape, enviar, acao: (html) => $rodape.append(html), subtitulo: (texto) => $m.find(".modal-title").next(".grid-subtitulo").text(texto) };
+    return { $m, $corpo, $rodape, enviar, seguir, aoFechar, acao: (html) => $rodape.append(html), subtitulo: (texto) => $m.find(".modal-title").next(".grid-subtitulo").text(texto) };
 }
 
-export async function abrirTransmissao(id, { atualizar, consultarSefaz, baixarXml }) {
+export async function abrirTransmissao(id, opcoes) {
+    const { atualizar, consultarSefaz, baixarXml, encerrar } = opcoes;
     const j = janelaEnvio("Transmitir MDF-e");
     if (!j) return;
     const { $m, $corpo, acao } = j;
     const botaoConsultar = () => acao('<button type="button" class="btn btn-primary tm-consultar"><i class="fas fa-sync-alt mr-1"></i>Consultar na SEFAZ</button>');
-    $m.on("click", ".tm-consultar", () => { $m.one("hidden.bs.modal", () => consultarSefaz(id)).modal("hide"); });
+    $m.on("click", ".tm-consultar", () => j.seguir(() => consultarSefaz(id)));
+    // Encerra o outro MDF-e e volta para esta janela, com a prévia conferida de novo
+    $m.on("click", ".ab-encerrar", function () {
+        const outro = $(this).attr("data-codigo");
+        j.seguir(() => encerrar(outro, { aoFechar: () => abrirTransmissao(id, opcoes) }));
+    });
     $m.on("click", ".tm-xml", () => baixarXml(id));
 
     const ler = (url) => api_requisicao("GET", `/mdfe/${encodeURIComponent(id)}${url}`, null, { silencioso: true });
@@ -128,7 +138,7 @@ export async function abrirTransmissao(id, { atualizar, consultarSefaz, baixarXm
     const pendencias = textos(previa.pendencias);
     // Avisos orientam e não impedem (ex.: exigências da ANTT para transportador autônomo)
     const avisos = textos(previa.avisos);
-    const resumo = ambienteHtml(previa.ambiente) + (avisos.length ? aviso("alert-light border", "fa-info-circle", "Atenção", lista(avisos)) : "") + dadosHtml(m, previa);
+    const resumo = ambienteHtml(previa.ambiente) + abertosHtml(previa.abertos) + (avisos.length ? aviso("alert-light border", "fa-info-circle", "Atenção", lista(avisos)) : "") + dadosHtml(m, previa);
     if (!previa.pronto) {
         const doCadastro = !Array.isArray(previa.erros) || previa.erros.length > 0;
         $corpo.html(aviso("alert-danger", "fa-clipboard-list", "Antes de transmitir, acerte:", lista(pendencias.length ? pendencias : ["O MDF-e não pode ser transmitido agora."])) + resumo);
