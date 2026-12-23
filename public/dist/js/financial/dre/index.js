@@ -232,8 +232,8 @@ function linhasDaArvore(l) {
         }).join("");
         const acumulado = varios ? `<td class="valor${no.acumulado < 0 ? " valor-negativo" : ""}">${formatar(no.acumulado)}</td>` : "";
         const porcAcum = pctSobre(no.acumulado, base ? base.acumulado : 0);
-        html.push(`<tr class="linha-conta" data-no="${chave}" data-cadeia="${cadeia.join(" ")}">
-            <td class="col-linha conta-titulos" style="padding-left:calc(.75rem + ${nivel} * var(--dre-recuo, 1.1rem))" data-ordem="${l.ordem}" data-plano="${no.codigo}" tabindex="0" role="button" title="Ver os títulos desta conta">
+        html.push(`<tr class="linha-conta${temFilhos ? " linha-pai" : ""}" data-no="${chave}" data-cadeia="${cadeia.join(" ")}">
+            <td class="col-linha conta-titulos" style="padding-left:calc(.75rem + var(--dre-seta, 26px) + ${nivel} * var(--dre-recuo, 1.5rem))" data-ordem="${l.ordem}" data-plano="${no.codigo}" tabindex="0" role="button" title="Ver os títulos desta conta">
                 ${seta}<span class="grid-numero mr-1">${escapar(no.cod_contabil)}</span><wbr><span class="nome-conta">${escapar(no.nome)}</span>${selo}</td>
             ${celulas}
             ${acumulado}
@@ -280,7 +280,7 @@ function linhaDaVariavel(l, v) {
     const operacao = v.operador === "-" ? " · subtrai" : (l.variaveis.length > 1 || l.tipo === "misto" ? " · soma" : "");
     const acumulado = acumuladoDaVariavel(v);
     return `<tr class="linha-conta linha-variavel" data-no="v${l.ordem}-${v.codigo}" data-bloco="${l.ordem}" data-variavel="${v.codigo}" data-cadeia="b${l.ordem}${l.tipo === "misto" ? ` p${l.ordem}-variaveis` : ""}">
-        <td class="col-linha" style="padding-left:${l.tipo === "misto" ? "calc(.75rem + 2 * var(--dre-recuo, 1.1rem))" : "1.85rem"}"><span class="btn-arvore-vazio"><i class="fas fa-square-root-alt"></i></span><span class="nome-conta">${escapar(v.nome || l.nome)}</span>${selo}
+        <td class="col-linha" style="padding-left:${l.tipo === "misto" ? "calc(.75rem + var(--dre-seta, 26px) + 2 * var(--dre-recuo, 1.5rem))" : "calc(.75rem + var(--dre-seta, 26px) + var(--dre-recuo, 1.5rem))"}"><span class="btn-arvore-vazio"><i class="fas fa-square-root-alt"></i></span><span class="nome-conta">${escapar(v.nome || l.nome)}</span>${selo}
             <div class="grid-subtitulo">Variável · ${origem}${operacao}${l.tipo !== "misto" && l.sinal === "-" && l.variaveis.length === 1 ? " · entra negativa no bloco" : ""}</div></td>
         ${dre.periodos.map((p) => celulaVariavel(l, v, p)).join("")}
         ${varios ? `<td class="valor valor-var-acum${acumulado < 0 ? " valor-negativo" : ""}">${formatar(acumulado)}</td>` : ""}
@@ -309,14 +309,14 @@ function linhasDoMisto(l) {
         const seta = conteudo
             ? `<button type="button" class="btn-arvore" data-no="${no}" aria-label="Mostrar ou ocultar ${PARTES[chave]} de ${escapar(l.nome)}"><i class="fas fa-chevron-right"></i></button>`
             : '<span class="btn-arvore-vazio"></span>';
-        return `<tr class="linha-conta linha-parte" data-bloco="${l.ordem}" data-parte="${chave}" data-cadeia="b${l.ordem}">
-            <td class="col-linha${titulos ? " linha-titulos" : ""}" style="padding-left:calc(.75rem + var(--dre-recuo, 1.1rem))" ${titulos ? `data-ordem="${l.ordem}" title="Ver os títulos das contas" tabindex="0" role="button"` : ""}>${seta}<span class="nome-linha">${PARTES[chave]}</span></td>
+        return `<tr class="linha-conta linha-parte linha-pai" data-bloco="${l.ordem}" data-parte="${chave}" data-cadeia="b${l.ordem}">
+            <td class="col-linha${titulos ? " linha-titulos" : ""}" style="padding-left:calc(.75rem + var(--dre-seta, 26px) + var(--dre-recuo, 1.5rem))" ${titulos ? `data-ordem="${l.ordem}" title="Ver os títulos das contas" tabindex="0" role="button"` : ""}>${seta}<span class="nome-linha">${PARTES[chave]}</span></td>
             ${celulasDaParte(valores, l, titulos)}
         </tr>${conteudo}`;
     };
     const c = l.composicao;
     const referencias = c.referencias.map((r) => `<tr class="linha-conta linha-referencia" data-bloco="${l.ordem}" data-referencia="${r.ordem}" data-cadeia="b${l.ordem} p${l.ordem}-formula">
-            <td class="col-linha" style="padding-left:calc(.75rem + 2 * var(--dre-recuo, 1.1rem))"><span class="btn-arvore-vazio"></span><span class="nome-conta">${escapar(r.nome)}</span>
+            <td class="col-linha" style="padding-left:calc(.75rem + var(--dre-seta, 26px) + 2 * var(--dre-recuo, 1.5rem))"><span class="btn-arvore-vazio"></span><span class="nome-conta">${escapar(r.nome)}</span>
                 <div class="grid-subtitulo">Bloco ${r.ordem} · ${r.operador === "-" ? "abate" : "soma"}</div></td>
             ${celulasDaParte(r.valores, l, false)}
         </tr>`).join("");
@@ -407,7 +407,7 @@ function desenhar() {
         const nome = `${seta}<span class="nome-linha">${escapar(l.nome)}</span>${selo}
             <div class="grid-subtitulo">${tipo}${origem}${clicavel ? ' · <i class="fas fa-search-dollar"></i> títulos' : ""}</div>`;
         const acumulado = varios ? `<td class="valor${l.acumulado < 0 ? " valor-negativo" : ""}">${formatar(l.acumulado)}</td>` : "";
-        return `<tr class="${l.destaque ? "destaque" : ""}" data-ordem="${l.ordem}">
+        return `<tr class="linha-bloco${l.destaque ? " destaque" : ""}" data-ordem="${l.ordem}">
             <td class="col-linha${clicavel ? " linha-titulos" : ""}" data-ordem="${l.ordem}" ${clicavel ? 'title="Ver os títulos que compõem esta linha" tabindex="0" role="button"' : ""}>${nome}</td>
             ${dre.periodos.map((p) => celulaValor(l, p)).join("")}
             ${acumulado}
