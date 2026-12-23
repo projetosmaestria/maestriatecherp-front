@@ -20,6 +20,8 @@
                         <a class="dropdown-item btn-exportar" href="#" data-formato="xlsx"><i class="fas fa-file-excel text-success mr-2"></i>Planilha Excel (XLSX)</a>
                         <a class="dropdown-item btn-exportar" href="#" data-formato="csv"><i class="fas fa-file-csv text-secondary mr-2"></i>CSV</a>
                         <a class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Relatório em PDF</a>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item" href="#" id="btnPlanilhaDiaria" title="Ordens de um período com cliente, marca, pedido, célula de trabalho e os totais por unidade"><i class="fas fa-calendar-day text-info mr-2"></i>Planilha diária de controle…</a>
                     </div>
                 </div>
                 <a <?= bloqueio_permissao('424.02') ?> href="<?= base_url('ppcp/op_generator') ?>" class="btn btn-outline-primary" title="Gerador de OPs: gera as ordens a partir de um pedido de venda, pela árvore da estrutura">
