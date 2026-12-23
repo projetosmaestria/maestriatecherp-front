@@ -41,14 +41,16 @@ function blocoLink(d) {
     const acoes = [
         d.pode.atualizar ? botao(d, "atualizar", pendente ? "fa-check-double" : "fa-sync-alt", pendente ? "Efetivar o pagamento" : "Atualizar situação", "btn-primary") : "",
         d.pode.copiar ? botao(d, "copiar", "fa-copy", "Copiar") : "",
+        d.bbpay && d.status === "WAITING" && d.texto_qrcode ? botao(d, "copiar_pix", "fa-qrcode", "Copiar o Pix") : "",
+        d.bbpay && d.status === "WAITING" && d.linha_digitavel ? botao(d, "copiar_boleto", "fa-barcode", "Copiar a linha digitável") : "",
         d.pode.abrir ? botao(d, "abrir", "fa-external-link-alt", "Abrir") : "",
         d.pode.enviar ? botao(d, "enviar", "fab fa-whatsapp", "Enviar") : "",
     ].join("");
-    const qr = d.status === "WAITING" ? qrCode(d.texto_link) : "";
+    const qr = d.status === "WAITING" ? qrCode((d.bbpay && d.texto_qrcode) || d.texto_link) : "";
     const semCelular = d.status === "WAITING" && !d.cliente_celular ? '<div class="grid-subtitulo mt-1">Cliente sem celular no cadastro: o envio pelo WhatsApp não está disponível.</div>' : "";
     return `
         <div class="lp-qr mb-2">
-            ${qr ? `<div class="lp-qr-imagem" role="img" aria-label="QR code do link">${qr}</div>` : ""}
+            ${qr ? `<div class="lp-qr-imagem" role="img" aria-label="QR code ${d.bbpay && d.texto_qrcode ? "do Pix" : "do link"}">${qr}</div>` : ""}
             <div class="lp-qr-texto">
                 <div class="mb-1">${seloSituacao(d)} ${seloLiquidacao(d)}</div>
                 ${d.texto_link ? `<code title="${escapar(d.texto_link)}">${escapar(d.texto_link)}</code>` : d.status === "WAITING" ? '<span class="grid-subtitulo">Link sem endereço.</span>' : ""}
@@ -79,6 +81,8 @@ export function blocosLink(d) {
         bloco("Link", [
             linha("Tipo", escapar(d.tipo)),
             linha("Identificador", escapar(d.slug)),
+            d.bbpay ? linha("Solicitação no BB Pay", escapar(d.solicitacao_id || "")) : "",
+            d.linha_digitavel ? linha("Linha digitável", `<span class="text-break">${escapar(d.linha_digitavel)}</span>`) : "",
             linha("Descrição", escapar(d.nome_link)),
             linha("Criado em", dataBr(d.criado_em)),
             linha("Origem", d.origem === "ORCAMENTO" ? "Orçamento/pedido" : d.agrupamento ? "Contas a receber (agrupa vários títulos)" : "Contas a receber"),

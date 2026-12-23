@@ -8,8 +8,10 @@ use CodeIgniter\Exceptions\PageNotFoundException;
 /**
  * Consulta de MDF-e (SAX desktop: _Shared/uConsMDFe.pas, "Gerenciador de Documentos Fiscais - (MDF-e)") e o cadastro
  * (VENDAS/form_cadastro/u_cadastroMDFE.pas, novo e alterar).
- * Monta as páginas e a exportação; a listagem, o detalhe, o cadastro, o XML e a exclusão são feitos pelo JS na API (/mdfe),
- * que confere as permissões e as empresas liberadas ao usuário de novo.
+ * Monta as páginas, a exportação e o DAMDFE; a listagem, o detalhe, o cadastro, a transmissão, a consulta na SEFAZ, o
+ * encerramento (também pelo XML) e o cancelamento (pelo SysNF), o XML e a exclusão são feitos pelo JS na API (/mdfe), que
+ * confere as permissões e as empresas liberadas ao usuário de novo. Recuperar o XML continua no desktop.
+ * Permissões: 033.20 para transmitir, consultar na SEFAZ, encerrar e baixar o XML; 033.03 para cancelar; 033.02 para o DAMDFE.
  */
 class Mdfe extends BaseController
 {
@@ -21,6 +23,7 @@ class Mdfe extends BaseController
 
     // Parâmetros > Colaboradores > Configurar Permissões > Faturamento > 033 - Gerenciador de faturamentos (como o desktop)
     private const PERMISSAO_CONSULTAR = '033.01';
+    private const PERMISSAO_IMPRIMIR = '033.02';
     private const PERMISSAO_RELATORIOS = '033.05';
     private const PERMISSOES_EXCLUIR = ['033.04', '033.09'];
 
@@ -95,15 +98,40 @@ class Mdfe extends BaseController
         if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {
             return $negado;
         }
+        // Cidade do encerramento com busca (select2)
+        $this->styles[] = '/plugins/select2/css/select2.min.css';
+        $this->styles[] = '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css';
+        $this->scripts[] = '/plugins/select2/js/select2.full.min.js';
+        $this->scripts[] = '/plugins/select2/js/i18n/pt-BR.js';
         $this->scripts_m[] = '/dist/js/sales/mdfe/view.js';
         $this->context['id'] = $id;
         $this->context['pode_excluir'] = $this->podeExcluir();
         return $this->tela('sales/mdfe/view');
     }
 
+    /** DAMDFE em PDF (gerado pelo SysNF), aberto no navegador; o erro sai em texto. GET sales/mdfe/damdfe/{id} */
+    public function damdfe($id) {
+        foreach ([self::PERMISSAO_CONSULTAR, self::PERMISSAO_IMPRIMIR] as $permissao) {
+            if ($negado = $this->semPermissao($permissao)) {
+                return $negado;
+            }
+        }
+        $resposta = $this->curl->request('GET', 'mdfe/' . (int) $id . '/damdfe', ['http_errors' => false, 'timeout' => 120]);
+        $status = $resposta->getStatusCode();
+        if ($status !== 200) {
+            $dados = json_decode((string) $resposta->getBody());
+            return $this->response->setStatusCode(in_array($status, [403, 404, 409, 422], true) ? $status : 502)
+                ->setContentType('text/plain; charset=utf-8')
+                ->setBody(strip_tags(str_replace('<br>', "\n", $dados->message ?? 'Não foi possível gerar o DAMDFE agora.')));
+        }
+        preg_match('/filename="([\w.-]+)"/', $resposta->getHeaderLine('Content-Disposition'), $nome);
+        return $this->response->setHeader('Content-Type', 'application/pdf')
+            ->setHeader('Content-Disposition', 'inline; filename="' . ($nome[1] ?? 'damdfe.pdf') . '"')->setBody($resposta->getBody());
+    }
+
     /**
      * Novo MDF-e (SAX desktop: u_cadastroMDFE.pas). O desktop não confere permissão no cadastro; aqui vale a do
-     * Gerenciador (033.01), conferida de novo pela API ao gravar. Não transmite: a transmissão continua no desktop.
+     * Gerenciador (033.01), conferida de novo pela API ao gravar. Não transmite: a transmissão é na tela do MDF-e.
      */
     public function create() {
         if ($negado = $this->semPermissao(self::PERMISSAO_CONSULTAR)) {

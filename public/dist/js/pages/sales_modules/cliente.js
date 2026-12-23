@@ -3,6 +3,7 @@ import { api_get } from "../../helpers/api/get.js";
 import { configurarListagemModalMobile } from "./helper_modal_paginacao.js";
 import { definirPresenca, consumidorDoCliente } from "./campos_fiscais.js";
 import { Impostos } from "./impostos.js";
+import { conferirClienteEscolhido } from "../../general/sales/utils/travas_orcamento.js";
 
 function GetClienteId(idInformado = null){
     let rawId = idInformado || $('#cliente_id').val();
@@ -134,7 +135,9 @@ const clienteModalController = configurarListagemModalMobile({
                 <i class="fas fa-edit"></i>
             </button>
         </li>`,
-    onSelectItem: (r) => {
+    onSelectItem: async (r) => {
+        // Carteira do vendedor (001.18) e avisos de bloqueio antes de trocar o cliente da tela
+        if (!(await conferirClienteEscolhido(r.codigo, $('#filial_id').val()))) return;
         $("#cliente_id").val(r.codigo);
         const docFormatado = r.doc || r.cpf || r.cnpj || '';
         $("#cliente").text(`${r.nome} ${docFormatado ? '/ ' + docFormatado : ''}`);

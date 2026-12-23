@@ -4,7 +4,8 @@ import { janela } from "../../../helpers/acoes_registro.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { configBuscaPlanoFinanceiro, textoPlanoFinanceiro, configBuscaCentroCusto, textoCentroCusto } from "../../../helpers/buscas/financeiro.js";
 import { configBuscaFornecedor, textoFornecedor } from "../../../helpers/buscas/fornecedor.js";
-import { escapar, moeda, valor, dataBr, dataHoraBr, avisarErro } from "./comum.js";
+import { blocoHistorico } from "../../../helpers/historico.js";
+import { escapar, moeda, valor, dataBr, dataHoraBr, avisarErro, comissaoDifere } from "./comum.js";
 
 /*
  * Conciliação marketplace: importação do arquivo, baixa, conciliação da devolução, lançamento avulso, vínculo manual, diferença aceita, ignorar,
@@ -149,13 +150,15 @@ export async function baixar(ctx, chaves) {
     const total = vendas.reduce((s, v) => s + v.valor_titulo, 0);
     const despesas = vendas.reduce((s, v) => s + v.total_despesas, 0);
     const liquido = vendas.reduce((s, v) => s + v.liquido, 0);
+    const difere = vendas.filter(comissaoDifere);
     const ok = await Swal.fire({
         icon: "question", title: `Baixar ${vendas.length} venda(s)?`, confirmButtonText: "Baixar", cancelButtonText: "Cancelar", showCancelButton: true, confirmButtonColor: "#375265",
         html: `<div class="text-left small">
             <div class="d-flex justify-content-between"><span>Títulos a receber baixados</span><strong>${moeda(total)}</strong></div>
             <div class="d-flex justify-content-between"><span>Tarifas, frete, parcelamento e custo de desconto (títulos a pagar já pagos)</span><strong>−${moeda(despesas)}</strong></div>
             <div class="d-flex justify-content-between border-top mt-1 pt-1"><span>Líquido na conta ${escapar(conta.apelido || "")}</span><strong>${moeda(liquido)}</strong></div>
-            <p class="text-muted mt-2 mb-0">Cada título é baixado na data de liberação do dinheiro. Tudo num lote só: se uma venda tiver problema, nenhuma é baixada.</p></div>`,
+            <p class="text-muted mt-2 mb-0">Cada título é baixado na data de liberação do dinheiro. Tudo num lote só: se uma venda tiver problema, nenhuma é baixada.</p>
+            ${difere.length ? `<div class="alert alert-warning py-2 mt-2 mb-0"><i class="fas fa-percentage mr-1"></i>${difere.length === 1 ? `A comissão do ${escapar(nomeVenda(difere[0]))} difere` : `Em ${difere.length} vendas a comissão difere`} da calculada para o pedido. A baixa usa os valores do relatório.</div>` : ""}</div>`,
     });
     if (!ok.isConfirmed) return;
     const r = await api_requisicao("POST", url(conta, "/baixar"), { vendas: vendas.map((v) => v.chave) });
@@ -460,7 +463,7 @@ export async function abrirLotes(ctx) {
             <th>Venda / movimento</th><th>Lançamento</th><th>Título</th><th>Lançamento na conta</th><th class="text-right">Valor</th><th>Situação</th></tr></thead><tbody>
             ${itens.map((x) => `<tr><td class="grid-numero">${escapar(/^M\d+$/.test(x.grupo) ? `movimento ${x.grupo.slice(1)}` : x.grupo)}</td><td>${TIPOS_LANC[x.tipo] || x.tipo}${x.despesa_tipo ? ` <small class="text-muted">(${escapar(x.despesa_tipo)})</small>` : ""}</td>
                 <td>${x.receber ? `a receber ${x.receber}` : x.pagar ? `a pagar ${x.pagar}` : "—"}</td><td>${x.mv || "—"}</td><td class="text-right grid-numero">${valor(x.valor)}</td>
-                <td>${x.estornado_em ? `estornado ${dataBr(x.estornado_em)}` : "ativo"}</td></tr>`).join("")}</tbody></table></div>`);
+                <td>${x.estornado_em ? `estornado ${dataBr(x.estornado_em)}` : "ativo"}</td></tr>`).join("")}</tbody></table></div>${blocoHistorico({ endpoint: url(conta, `/lotes/${lote}/historico`) })}`);
         return null;
     });
     await carregarLista();

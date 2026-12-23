@@ -58,7 +58,7 @@ class Cadastros extends BaseController
         'ferramentas' => [
             'titulo' => 'Ferramentas', 'singular' => 'ferramenta', 'novo' => 'Nova ferramenta', 'artigo' => 'a',
             'api' => 'ferramenta', 'tela' => 'ppcp_ferramentas', 'tabela' => 'ferramentas', 'item' => '428', 'relatorios' => '06',
-            'icone' => 'fa-tools', 'busca' => 'Produto, referência ou código', 'ordem' => 'descricao_produto', 'ancora' => 'ferramentas',
+            'icone' => 'fa-tools', 'busca' => 'Produto, códigos ou referências', 'ordem' => 'descricao_produto', 'ancora' => 'ferramentas',
             'filtros' => ['tipo_vida' => ['Vida útil em', ['' => 'Todas', 'Minutos' => 'Minutos', 'Horas' => 'Horas', 'Dias' => 'Dias', 'Meses' => 'Meses', 'Anos' => 'Anos']], 'ativo' => ['Situação', ['S' => 'Ativas', 'N' => 'Inativas', '' => 'Todas']]],
             'pdf' => [['Cód.', 'codigo', '7%', 'num'], ['Ferramenta (produto)', 'descricao_produto', '33%'], ['Referência', 'referencia', '13%'], ['Qtde.', 'quantidade', '8%', 'num'],
                 ['Vida útil', 'vida', '12%'], ['Aquisição', 'dt_aquisicao', '11%', 'data'], ['Custo/hora', 'custo_hora', '12%', 'moeda'], ['Situação', 'ativo', '9%', 'situacao']],

@@ -4,8 +4,8 @@
 <?php
 /*
  * PPCP > Ordens de produção > Nova ordem / Editar / Duplicar, nos moldes do cadastro de produção do desktop (CadProducao):
- * produto e quantidade, programação, componentes (empenho), operações e, recolhidos, pedidos de venda, lote e observações e
- * o histórico. JS em public/dist/js/ppcp/production_orders/form/ (principal.js e os módulos de cada bloco); grava pela API
+ * produto e quantidade, programação, componentes (empenho), operações e, recolhidos, pedidos de venda, características,
+ * imagens, lote e observações e o histórico. JS em public/dist/js/ppcp/production_orders/form/ (principal.js e os módulos de cada bloco); grava pela API
  * (POST/PUT /ordens_producao), o mesmo serviço do Gerador de OPs.
  */
 $titulo = ['create' => 'Nova ordem de produção', 'edit' => 'Editar ordem de produção', 'duplicate' => 'Duplicar ordem de produção'][$modo] ?? 'Ordem de produção';
@@ -39,7 +39,7 @@ $busca = function (string $campo, string $rotulo, string $placeholder, bool $obr
     </div>
 </div>
 
-<div class="content tela" data-modo="<?= esc($modo, 'attr') ?>" data-id="<?= esc($id, 'attr') ?>" <?= bloqueio_permissao('424.04', 'data-aviso-relatorio') ?> <?= bloqueio_permissao('400.12', 'data-aviso-responsavel') ?>>
+<div class="content tela" data-modo="<?= esc($modo, 'attr') ?>" data-id="<?= esc($id, 'attr') ?>" <?= bloqueio_permissao('424.04', 'data-aviso-relatorio') ?> <?= bloqueio_permissao('400.12', 'data-aviso-responsavel') ?> <?= bloqueio_permissao('424.03', 'data-aviso-imagens') ?>>
     <div class="container-fluid">
         <form id="form-op" novalidate onsubmit="return false">
             <div id="aviso_travas" class="alert alert-warning d-none" role="status"></div>
@@ -171,6 +171,42 @@ $busca = function (string $campo, string $rotulo, string $placeholder, bool $obr
                                 <button type="button" id="btn_incluir_pedido" class="btn btn-sm btn-primary"><i class="fas fa-plus mr-1"></i> Incluir pedido</button>
                             </div>
                             <div id="lista_pedidos"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <a data-toggle="collapse" href="#secao_caracteristicas" role="button" aria-expanded="false" aria-controls="secao_caracteristicas">
+                            <span>Características <small><span id="resumo_caracteristicas"></span></small> <small class="d-none d-md-inline">· medidas, cor, material e outros valores desta ordem</small></span>
+                            <i class="fas fa-angle-down"></i>
+                        </a>
+                    </div>
+                    <div id="secao_caracteristicas" class="collapse">
+                        <div class="card-body">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center mb-2" style="gap:.5rem">
+                                <p class="ajuda m-0">A ordem nova começa com as características do produto. O que mudar aqui vale só para esta ordem.</p>
+                                <button type="button" id="btn_incluir_caracteristica" class="btn btn-sm btn-primary"><i class="fas fa-plus mr-1"></i> Incluir característica</button>
+                            </div>
+                            <div id="lista_caracteristicas"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <a data-toggle="collapse" href="#secao_imagens" role="button" aria-expanded="false" aria-controls="secao_imagens">
+                            <span>Imagens <small><span id="resumo_imagens"></span></small> <small class="d-none d-md-inline">· desenhos, fotos e PDF para a produção</small></span>
+                            <i class="fas fa-angle-down"></i>
+                        </a>
+                    </div>
+                    <div id="secao_imagens" class="collapse">
+                        <div class="card-body">
+                            <p class="ajuda mb-2"><?= $modo === 'edit' ? 'Incluir, alterar ou remover imagens grava na hora, sem precisar do botão Salvar.' : 'As imagens são enviadas quando a ordem é salva.' ?></p>
+                            <p class="ajuda mb-2 d-none" id="imagens_situacao"></p>
+                            <div class="alert alert-warning py-2 small d-none" id="imagens_aviso"></div>
+                            <div class="fotos-produto mb-3" id="lista_imagens"><p class="text-muted mb-0">Carregando...</p></div>
+                            <button type="button" class="btn btn-sm btn-outline-primary" id="btn_incluir_imagem"<?= $modo === 'edit' ? ' ' . bloqueio_permissao('424.03') : '' ?>><i class="fas fa-image mr-1"></i> Incluir imagem</button>
+                            <input type="file" id="imagem_arquivo" accept="image/jpeg,image/png,application/pdf" class="d-none" aria-label="Arquivo da imagem">
+                            <div class="ajuda mt-1">JPG, PNG ou PDF até 5 MB, no máximo 10 por ordem.</div>
                         </div>
                     </div>
                 </div>

@@ -90,6 +90,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
 
         $routes->get('mdfe', 'Mdfe::index');
         $routes->get('mdfe/view/(:num)', 'Mdfe::view/$1');
+        $routes->get('mdfe/damdfe/(:num)', 'Mdfe::damdfe/$1');
         $routes->get('mdfe/create', 'Mdfe::create');
         $routes->get('mdfe/edit/(:num)', 'Mdfe::edit/$1');
         $routes->get('mdfe/exportar/(:alpha)', 'Mdfe::exportar/$1');
@@ -766,6 +767,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('issued_checks/view/(:num)', 'Issued_checks::view/$1');
         $routes->get('issued_checks/exportar/(:alpha)', 'Issued_checks::exportar/$1');
         $routes->get('issued_checks/relatorio', 'Issued_checks::relatorio');
+        $routes->get('issued_checks/imprimir/(:num)', 'Issued_checks::imprimir/$1');
         $routes->get('received_checks', 'Received_checks::index');
         $routes->get('received_checks/create', 'Received_checks::create');
         $routes->get('received_checks/edit/(:num)', 'Received_checks::edit/$1');
@@ -879,6 +881,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('receipts/recibo/(:num)', 'Receipts::recibo/$1');
         $routes->get('receipts/comprovante/(:num)', 'Receipts::comprovante/$1');
         $routes->get('receipts/recibo_documento/(:num)', 'Receipts::reciboDocumento/$1');
+        $routes->get('receipts/demonstrativo/(:num)', 'Receipts::demonstrativo/$1');
+        $routes->get('receipts/selecionados', 'Receipts::selecionados');
+        $routes->post('receipts/exportar_rgbsys', 'Receipts::exportarRgbsys');
         // Contas a receber > Alteração dinâmica (153): a listagem com o painel da alteração aberto
         $routes->get('receipts/alteracao_dinamica', 'Receipts::alteracaoDinamica');
         // Relatórios gerenciais > Relatório de recebimentos (375)
@@ -927,6 +932,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('payments/edit/(:num)', 'Payments::edit/$1');
         $routes->get('payments/view/(:num)', 'Payments::view/$1');
         $routes->get('payments/exportar/(:alpha)', 'Payments::exportar/$1');
+        $routes->get('payments/baixa/(:num)', 'Payments::baixa/$1');
+        $routes->get('payments/cheques_csv/(:num)', 'Payments::chequesCsv/$1');
         // Pagamentos > Alteração dinâmica (152): a listagem com o painel da alteração aberto
         $routes->get('payments/alteracao_dinamica', 'Payments::alteracaoDinamica');
 
@@ -1147,6 +1154,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('purchase_quotes/exportar/(:alpha)', 'Purchase_quotes::exportar/$1');
         $routes->get('purchase_quotes/analise', 'Purchase_quotes::analise');
         $routes->get('purchase_quotes/imprimir', 'Purchase_quotes::imprimir');
+        $routes->post('purchase_quotes/email/(:num)', 'Purchase_quotes::email/$1');
 
         $routes->get('stock_movement', 'Stock_movement::index');
         $routes->get('stock_movement/exportar/(:alpha)/(:alpha)', 'Stock_movement::exportar/$1/$2');
@@ -1361,6 +1369,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('integracoes/anymarket/pedidos/exportar/(:alpha)', 'AnyMarket::exportar/$1');
         $routes->get('integracoes/anymarket/(:num)', 'AnyMarket::index/$1');
         // Integrações > Xkey Marketplace (hub Plug4Market): configuração por empresa, canais de venda e log
+        $routes->get('integracoes/xkey-pagamentos', 'Integracoes::xkeyPagamentos');
+        $routes->get('integracoes/xkey-pagamentos/(:num)', 'Integracoes::xkeyPagamentos/$1');
+        $routes->get('integracoes/bb-pay', 'Integracoes::bbPay');
+        $routes->get('integracoes/bb-pay/(:num)', 'Integracoes::bbPay/$1');
         $routes->get('integracoes/xkey-marketplace', 'XkeyMarketplace::index');
         $routes->get('integracoes/xkey-marketplace/pedidos', 'XkeyMarketplace::pedidos');
         $routes->get('integracoes/xkey-marketplace/pedidos/exportar/(:alpha)', 'XkeyMarketplace::exportar/$1');
@@ -1855,6 +1867,14 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('ciap/edit/(:num)', 'Ciap::edit/$1');
         $routes->get('ciap/view/(:num)', 'Ciap::view/$1');
         $routes->get('ciap/exportar/(:alpha)', 'Ciap::exportar/$1');
+        // Contábil e Escrita > SPED > Estoque do bloco K (saldo dos produtos no fim do mês, por empresa)
+        $routes->get('estoque_sped', 'Estoque_sped::index');
+        $routes->get('estoque_sped/view/(:num)', 'Estoque_sped::view/$1');
+        $routes->get('estoque_sped/exportar/(:alpha)', 'Estoque_sped::exportar/$1');
+        // Contábil e Escrita > SPED > Ressarcimento de ST (ICMS ST recuperado nas vendas, por empresa e mês)
+        $routes->get('ressarcimento_st', 'Ressarcimento_st::index');
+        $routes->get('ressarcimento_st/view/(:num)', 'Ressarcimento_st::view/$1');
+        $routes->get('ressarcimento_st/exportar/(:alpha)', 'Ressarcimento_st::exportar/$1');
         $routes->get('sped_credits', 'Sped_credits::index');
         $routes->get('sped_credits/create', 'Sped_credits::create');
         $routes->get('sped_credits/edit/(:num)', 'Sped_credits::edit/$1');
