@@ -408,6 +408,8 @@ const ROTAS = [
   { rota: 'param/integracoes/anymarket/pedidos', modulo: 11, nome: 'Pedidos da AnyMarket' },
   { rota: 'param/integracoes/lojaintegrada', modulo: 11, nome: 'Loja Integrada' },
   { rota: 'param/integracoes/lojaintegrada/pedidos', modulo: 11, nome: 'Pedidos da Loja Integrada' },
+  { rota: 'param/integracoes/commerceplus', modulo: 11, nome: 'Commerceplus' },
+  { rota: 'param/integracoes/commerceplus/pedidos', modulo: 11, nome: 'Pedidos da Commerceplus' },
   { rota: 'param/integracoes/sisecommerce', modulo: 11, nome: 'SIS eCommerce' },
   { rota: 'param/integracoes/sisecommerce/pedidos', modulo: 11, nome: 'Pedidos da SIS eCommerce' },
   { rota: 'param/integracoes/mercos', modulo: 11, nome: 'Mercos' },
