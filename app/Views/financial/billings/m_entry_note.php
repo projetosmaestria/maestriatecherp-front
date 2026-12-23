@@ -2,6 +2,9 @@
 
 <?= $this->section('content') ?>
 
+<?php /* Avisos de permissão lidos por helpers/permissao.js (sem a permissão, o clique mostra o "Acesso Negado") */ ?>
+<div class="tela d-none" <?= bloqueio_permissao('033.19', 'data-aviso-tributos') ?> <?= bloqueio_permissao('115.21', 'data-aviso-ratear-pagar') ?> <?= bloqueio_permissao('102.33', 'data-aviso-ratear-receber') ?>></div>
+
 <style>
     .disabled-section {
         opacity: 0.5;
@@ -172,6 +175,7 @@
                                     <div class="invalid-feedback">Por favor preencha o campo!</div>
                                 </div>
                             </div>
+                            <?= $this->include('financial/billings/includes/nota_origem') ?>
 
                             <!-- Plano de Contas -->
                             <div class="col-sm-6">
@@ -354,7 +358,7 @@
                             <table class="table table-sm table-bordered table-striped" id="tabela-produtos">
                                 <thead>
                                     <tr>
-                                        <th width="5%" class="text-center">Código</th>
+                                        <th width="5%" class="text-center text-nowrap"><input type="checkbox" id="marcar_todos" class="mr-1" aria-label="Marcar todos os itens">Código</th>
                                         <th width="30%" class="text-center">Descrição</th>
                                         <th width="10%" class="text-center">CFOP</th>
                                         <th width="10%" class="text-center">Quantidade</th>
@@ -394,6 +398,7 @@
                         <button type="button" class="btn btn-outline-primary mt-3 d-none" id="btn-pedido-compra">
                             <i class="fas fa-file-import"></i> Pedido de compra
                         </button>
+                        <?= view('financial/billings/includes/acoes_lote', ['classe' => 'mt-3']) ?>
                     </div>
                 </div>
 
@@ -493,6 +498,10 @@
                             <div class="card-body p-0">
                                 <ul class="list-group list-group-flush" id="tb_parcelas">
                                 </ul>
+                            </div>
+                            <div class="card-footer">
+                                <button type="button" class="btn btn-outline-primary" id="btn-ratear"><i class="fas fa-sitemap mr-1"></i> Ratear parcelas</button>
+                                <div class="ajuda mt-2" id="resumo_rateio"></div>
                             </div>
                         </div>
                     </div>

@@ -15,7 +15,7 @@ const reais = (v) => `R$ ${num(v).toLocaleString("pt-BR", { minimumFractionDigit
 const transacao = () => $("#transacao option:selected");
 const ligados = () => (window.produtosSelecionados || []).filter((p) => p.pedido);
 
-export const aceitaPedido = () => !!transacao().val() && transacao().data("integracao") !== "S" && transacao().data("produtos") === "S";
+export const aceitaPedido = () => !!transacao().val() && transacao().data("integracao") !== "S" && transacao().data("cli_for") !== "C" && transacao().data("produtos") === "S";
 export const exigePedido = () => aceitaPedido() && transacao().data("integracao") === "O" && transacao().data("tipo") === "C";
 export const temPedido = () => ligados().length > 0;
 

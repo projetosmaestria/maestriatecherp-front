@@ -12,11 +12,13 @@ const moeda = (v) => (Number(v) || 0).toLocaleString("pt-BR", { minimumFractionD
 const escapar = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 /** Corpo do POST /fiscal/impostos a partir dos dados da tela. Devolve null quando ainda falta algo para calcular. */
-function montarEntrada({ filial, fornecedor, transacao, presenca, frete, outras, valor_frete, valor_seguro, itens, emissao }) {
+function montarEntrada({ filial, fornecedor, cliente, nota_origem, transacao, presenca, frete, outras, valor_frete, valor_seguro, itens, emissao }) {
   if (!filial || !fornecedor || !transacao || !itens || !itens.length) return null;
   const entrada = {
     empresa_id: Number(filial),
-    fornecedor_id: Number(fornecedor),
+    [cliente ? "cliente_id" : "fornecedor_id"]: Number(fornecedor),
+    // Devolução ou retorno de cliente: os impostos são os da nota de origem
+    ...(nota_origem ? { devolucao: { nota_origem: Number(nota_origem) } } : {}),
     transacao: Number(transacao),
     cabecalho: { outras: Number(outras) || 0, ...(Number(valor_frete) ? { frete: Number(valor_frete) } : {}), ...(Number(valor_seguro) ? { seguro: Number(valor_seguro) } : {}) },
     produtos: itens.map((it, i) => ({
@@ -26,6 +28,7 @@ function montarEntrada({ filial, fornecedor, transacao, presenca, frete, outras,
       valor_unitario: Number(it.valor_unitario) || 0,
       desconto: Number(it.valor_desconto) || 0,
       ...(it.tributos ? { tributos: it.tributos } : {}),
+      ...(nota_origem && it.item_origem ? { origem: { nota: Number(nota_origem), item: Number(it.item_origem) } } : {}),
     })),
   };
   if (presenca !== undefined && presenca !== null && presenca !== "") entrada.presenca = Number(presenca);
@@ -49,7 +52,7 @@ async function calcular(entrada) {
 /** Linhas do quadro "Impostos" do resumo (só os impostos com valor; sem nenhum, uma linha dizendo isso). */
 function desenharResumo(alvo, resultado) {
   const $alvo = $(alvo);
-  if (!resultado) { $alvo.html('<div class="ajuda">Escolha a empresa, a transação, o fornecedor e os produtos para calcular.</div>'); return; }
+  if (!resultado) { $alvo.html('<div class="ajuda">Escolha a empresa, a transação, o fornecedor ou cliente e os produtos para calcular.</div>'); return; }
   if (resultado.carregando) { $alvo.html('<div class="ajuda"><span class="spinner-border spinner-border-sm mr-1"></span>Calculando os impostos...</div>'); return; }
   if (resultado.erro) { $alvo.html(`<div class="campo-alerta">${resultado.erro}</div>`); return; }
   const t = (resultado.produtos && resultado.produtos.totais) || {};
@@ -83,9 +86,10 @@ const numeroCampo = (id) => {
 
 /**
  * Modal dos impostos digitados do item. aoSalvar(tributos | null): null = voltar a calcular pela regra.
+ * Nas ações em lote (acoes_lote_nota.js): titulo, descricao, ajuda e permiteRegra trocam os textos do item.
  * Valida os campos obrigatórios e lista todos os pendentes numa mensagem só (a API valida de novo).
  */
-async function abrirTributosItem({ produto, aoSalvar }) {
+async function abrirTributosItem({ produto, aoSalvar, titulo = "Impostos digitados do item", descricao, ajuda, permiteRegra }) {
   const t = produto.tributos || {};
   const campo = (id, rotulo, valor, ajuda = "", obrigatorio = false) => `
     <div class="col-6 col-md-4 form-group text-left">
@@ -94,11 +98,11 @@ async function abrirTributosItem({ produto, aoSalvar }) {
       ${ajuda ? `<div class="ajuda">${ajuda}</div>` : ""}
     </div>`;
   const r = await Swal.fire({
-    title: "Impostos digitados do item",
+    title: titulo,
     width: 760,
     html: `
-      <p class="text-left mb-2"><b>${escapar(produto.codigo)} - ${escapar(produto.descricao)}</b></p>
-      <p class="text-left ajuda mb-3">Os valores digitados substituem as regras fiscais neste item (o IBS/CBS continua pela regra). Deixe em branco o que não se aplica.</p>
+      <p class="text-left mb-2"><b>${escapar(descricao || `${produto.codigo} - ${produto.descricao}`)}</b></p>
+      <p class="text-left ajuda mb-3">${escapar(ajuda || "Os valores digitados substituem as regras fiscais neste item (o IBS/CBS continua pela regra).")} Deixe em branco o que não se aplica.</p>
       <div class="row">
         ${campo("trib_cst", "CST do ICMS (com a origem)", t.cst, "Ex.: 000, 010, 090 ou 0102 no Simples", true)}
         ${campo("trib_aliq_icms", "Alíquota do ICMS (%)", t.aliquota_icms)}
@@ -121,7 +125,7 @@ async function abrirTributosItem({ produto, aoSalvar }) {
         ${campo("trib_aliq_cofins", "Alíquota da COFINS (%)", t.aliquota_cofins)}
       </div>`,
     showCancelButton: true,
-    showDenyButton: !!produto.tributos,
+    showDenyButton: permiteRegra ?? !!produto.tributos,
     confirmButtonText: "Aplicar",
     denyButtonText: "Calcular pela regra",
     cancelButtonText: "Cancelar",
