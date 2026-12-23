@@ -1,6 +1,7 @@
 import { api_get } from "../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { iniciarHistorico } from "../../helpers/historico.js";
+import { abrirTelaFiltrada } from "../../helpers/acoes_registro.js";
 import { buscarColaborador, textoColaborador } from "../../helpers/buscas/colaborador.js";
 import { buscarProduto, textoProduto } from "../../helpers/buscas/produto.js";
 
@@ -407,7 +408,10 @@ async function iniciar() {
     $("#btn_voltar").attr("href", `${base()}/param/integracoes/loja/${encodeURIComponent(empresa)}`);
     $("#btn_pedidos").attr("href", `${base()}/param/integracoes/distribuidor/pedidos?empresa=${encodeURIComponent(empresa)}`);
     $("#ds_link_erros").attr("href", `${base()}/param/integracoes/distribuidor/pedidos?situacao=E&empresa=${encodeURIComponent(empresa)}`);
-    $("#ds_link_alterados").attr("href", `${base()}/param/integracoes/distribuidor/pedidos?empresa=${encodeURIComponent(empresa)}`);
+    $("#ds_link_alterados").on("click", (e) => {
+        e.preventDefault();
+        abrirTelaFiltrada({ chave: "distribuidor_pedidos", rota: `param/integracoes/distribuidor/pedidos?empresa=${encodeURIComponent(empresa)}`, condicao: { op: "E", itens: [{ campo: "alterado", operador: "sim" }] } });
+    });
     $("#ds_link_pendencia").attr("href", `${base()}/param/integracoes/distribuidor/pedidos?pendencia=1&empresa=${encodeURIComponent(empresa)}`);
     try { history.replaceState(null, "", `${base()}/param/integracoes/distribuidor/${empresa}`); } catch (e) { /* endereço de outra origem (ex.: acesso por IP) */ }
     $("#form_distribuidor").removeClass("d-none");

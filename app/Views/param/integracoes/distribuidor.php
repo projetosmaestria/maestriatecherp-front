@@ -65,7 +65,7 @@
                         </div>
                     </div>
                     <div class="row text-center" id="ds_contagens">
-                        <div class="col-md col-6 mb-2"><a class="d-block border rounded p-2" href="<?= base_url('param/integracoes/distribuidor/pedidos?situacao=E') ?>" id="ds_link_erros"><div class="h4 mb-0" data-cont="pedidos_pendentes">–</div><small class="text-muted">pedidos com erro ou aguardando</small></a></div>
+                        <div class="col-md col-6 mb-2"><a class="d-block border rounded p-2" href="<?= base_url('param/integracoes/distribuidor/pedidos?situacao=E') ?>" id="ds_link_erros"><div class="h4 mb-0" data-cont="pedidos_pendentes">–</div><small class="text-muted">pedidos com erro</small></a></div>
                         <div class="col-md col-6 mb-2"><a class="d-block border rounded p-2" href="<?= base_url('param/integracoes/distribuidor/pedidos?pendencia=1') ?>" id="ds_link_pendencia"><div class="h4 mb-0" data-cont="pedidos_com_pendencia">–</div><small class="text-muted">com aviso</small></a></div>
                         <div class="col-md col-6 mb-2"><a class="d-block border rounded p-2" href="<?= base_url('param/integracoes/distribuidor/pedidos') ?>" id="ds_link_alterados"><div class="h4 mb-0" data-cont="pedidos_alterados">–</div><small class="text-muted">alterados no distribuidor</small></a></div>
                         <div class="col-md col-6 mb-2"><a class="d-block border rounded p-2" href="#secao_log" data-toggle="collapse"><div class="h4 mb-0" data-cont="chamadas_com_erro_24h">–</div><small class="text-muted">chamadas com erro (24 h)</small></a></div>
@@ -187,7 +187,7 @@
                     <p class="ajuda">O distribuidor informa em cada pedido o código da forma de pagamento. Sem ligação, vale a forma do SAX com o mesmo código. Ligue aqui os códigos que forem diferentes. As parcelas seguem a forma do SAX e fecham com o total do pedido.</p>
                     <div class="alert alert-warning small py-2 d-none" id="ds_sem_ligacao" role="status"></div>
                     <div class="table-responsive">
-                        <table class="table table-sm grid-padrao mb-0">
+                        <table class="table table-sm grid-padrao mb-0" style="min-width:640px">
                             <thead><tr><th style="width:130px">Código no distribuidor</th><th>Descrição</th><th>Forma de pagamento no SAX</th><th>Tipo de recebimento</th><th style="width:50px"></th></tr></thead>
                             <tbody id="ds_formas"><tr><td colspan="5" class="text-muted">Carregando...</td></tr></tbody>
                         </table>
