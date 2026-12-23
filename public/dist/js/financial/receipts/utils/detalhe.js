@@ -1,5 +1,6 @@
 import { api_requisicao } from "../../../helpers/api/requisicao.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
+import { resumoTarefas, secaoTarefas } from "../../titulos_tarefas.js";
 import { escapar, moeda, dataBr, base, rodapePrevia } from "../../../helpers/acoes_registro.js";
 import { itensMenu, lembrar, definirCobrancaRegistrada, definirUsaIndice } from "./acoes.js";
 import { seloBoletoBanco } from "../../cobranca_bancaria/boleto_banco.js";
@@ -12,9 +13,9 @@ import { seloBoletoBanco } from "../../cobranca_bancaria/boleto_banco.js";
  */
 
 export async function carregarResumo(codigo) {
-    const r = await api_requisicao("GET", `/contas_receber/${encodeURIComponent(codigo)}/resumo`);
+    const [r, tarefas] = await Promise.all([api_requisicao("GET", `/contas_receber/${encodeURIComponent(codigo)}/resumo`), resumoTarefas("R", codigo)]);
     if (!r.ok) throw { status: r.status, mensagem: r.mensagem || "Não foi possível carregar a prévia agora. Tente novamente; se continuar, avise o suporte." };
-    return r.dados;
+    return { ...r.dados, tarefas };
 }
 
 const linha = (rotulo, valor) => (valor ? `<div class="pd-linha"><span>${rotulo}</span><span>${valor}</span></div>` : "");
@@ -52,7 +53,8 @@ export function desenharResumo(t) {
                     : `<div class="pd-indicador"><small>A receber</small><strong>${moeda(total)}</strong><small>${t.acrescimo || t.juros || t.desconto ? "com acréscimos e descontos" : "em aberto"}</small></div>`}
             </div>
             ${t.baixa && t.baixa.conta ? linha("Recebido na conta", escapar(t.baixa.conta)) : ""}
-            ${linha("Promessa de pagamento", t.promessa ? dataBr(t.promessa) : "")}
+            ${linha("Promessa do título", t.promessa ? dataBr(t.promessa) : "")}
+            ${linha("Promessa do cliente", t.promessa_cliente ? dataBr(t.promessa_cliente) : "")}
         </section>
         <section class="pd-secao">
             <h3>Cliente</h3>
@@ -90,6 +92,7 @@ export function desenharResumo(t) {
             ${t.agrupamento.destino ? linha("Agrupamento", "agrupado/desmembrado em outro título") : ""}
             ${t.rateio.linhas ? linha("Rateio", `${t.rateio.linhas} parte${t.rateio.linhas === 1 ? "" : "s"}`) : ""}
         </section>
+        ${secaoTarefas(t.codigo, t.tarefas, "acao-receber")}
         ${t.historico ? `<section class="pd-secao"><h3>Histórico do lançamento</h3><div style="white-space:pre-line">${escapar(t.historico)}</div></section>` : ""}`;
     const rodape = rodapePrevia({
         abrir: `${base()}/financial/receipts/view/${encodeURIComponent(t.codigo)}`,

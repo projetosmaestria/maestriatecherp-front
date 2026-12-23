@@ -41,7 +41,7 @@
         <div class="card d-none" id="sem_integracao">
             <div class="card-body">
                 <h2 class="h5"><i class="fas fa-plug text-muted mr-2"></i>A integração Qive não está ativa</h2>
-                <p class="mb-0">Nenhuma empresa tem a integração Qive ativa neste banco. Ative no SAX desktop em <b>Supervisor &gt; Cadastro/parâmetros de empresas</b>, clicando com o botão direito na empresa &gt; <b>Integrações &gt; Qive</b>, informando o API ID e a API KEY da Qive.</p>
+                <p class="mb-0">Nenhuma empresa tem a integração Qive ligada. Ative-a na <a href="<?= base_url('param/integracoes/loja') ?>">Loja de integrações</a> e informe o API ID e a API KEY em <a href="<?= base_url('param/integracoes/qive') ?>">Integrações &gt; Qive</a>.</p>
             </div>
         </div>
 

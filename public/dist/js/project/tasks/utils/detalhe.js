@@ -1,7 +1,7 @@
 import { api_requisicao } from "../../../helpers/api/requisicao.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
 import { dataBr, base, rodapePrevia } from "../../../helpers/acoes_registro.js";
-import { escapar, textoValido, seloSituacao, seloPrioridade, barraPercentual, selosAlerta, itensMenuTarefa, horas, SITUACOES, TIPOS_DEPENDENCIA } from "./comum.js";
+import { escapar, textoValido, seloSituacao, seloPrioridade, barraPercentual, selosAlerta, itensMenuTarefa, horas, SITUACOES, TIPOS_DEPENDENCIA, donoDe } from "./comum.js";
 
 /*
  * Prévia da tarefa na listagem (painel lateral, helpers/painel_detalhe.js), com GET /projeto_tarefa/:id/resumo:
@@ -62,7 +62,7 @@ function eventos(t) {
 
 /** Botões rápidos: Iniciar (a fazer/impedida) e Concluir (em andamento/revisão), quando o usuário pode. */
 function botoesSituacao(t) {
-    if (!t.pode_alterar) return "";
+    if (t.pode_situacao === undefined ? !t.pode_alterar : !t.pode_situacao) return "";
     const botoes = [];
     if (["A", "I"].includes(t.situacao)) botoes.push(`<button type="button" class="btn btn-light border" data-acao-tarefa="situacao-E" data-codigo="${t.id}"><i class="fas fa-play mr-1"></i>Iniciar</button>`);
     if (["E", "R"].includes(t.situacao) && t.pode_concluir && !(t.subtarefas || []).some((s) => !["C", "X"].includes(s.situacao))) {
@@ -78,7 +78,7 @@ export function desenharResumo(t) {
         <section class="pd-secao">
             <h3>Onde fica</h3>
             ${t.crm_tipo
-                ? linha(t.crm_tipo === "L" ? "Lead" : "Oportunidade", t.crm_link ? `<a href="${base()}/${t.crm_link}">${escapar(t.crm_rotulo || "")}</a>` : escapar(t.crm_rotulo || ""))
+                ? linha(donoDe(t.crm_tipo).nome, t.crm_link ? `<a href="${base()}/${t.crm_link}">${escapar(t.crm_rotulo || "")}</a>` : escapar(t.crm_rotulo || ""))
                 : linha("Projeto", escapar(`${t.projeto_id} - ${textoValido(t.nome_projeto)}`))}
             ${linha("Atividade", t.atividade_id ? escapar(`${t.atividade_id} - ${textoValido(t.nome_atividade)}`) : "")}
             ${linha("Tarefa-mãe", t.pai_id ? `<a href="${base()}/project/tasks/view/${t.pai_id}">${escapar(`${t.pai_id} - ${t.titulo_pai || ""}`)}</a>` : "")}

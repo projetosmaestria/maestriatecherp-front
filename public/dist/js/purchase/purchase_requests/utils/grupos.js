@@ -14,7 +14,7 @@ const dataBr = (d) => (d ? String(d).slice(0, 10).split("-").reverse().join("/")
 /** Parâmetros da API a partir dos filtros da tela (os mesmos da grid). */
 function paramsDe(filtros) {
     const p = { situacao: filtros.situacao || "todas" };
-    ["texto", "tipo", "filial", "solicitante", "em_cotacao", "data_inicio", "data_fim", "avancado"].forEach((k) => { if (filtros[k]) p[k] = filtros[k]; });
+    ["texto", "tipo", "filial", "solicitante", "em_cotacao", "urgente", "data_inicio", "data_fim", "avancado"].forEach((k) => { if (filtros[k]) p[k] = filtros[k]; });
     return p;
 }
 
@@ -24,6 +24,9 @@ function seloContagem(sc, qtd) {
     return `<span class="badge badge-${cor} mr-1" title="${escapar(nome)}">${escapar(nome)} ${qtd.toLocaleString("pt-BR")}</span>`;
 }
 
+/** Urgentes aguardando ou em compra. */
+const seloUrgentes = (qtd) => (qtd ? `<span class="badge badge-danger mr-1" title="Aguardando ou em compra com a data esperada antes do prazo normal de compra">${qtd.toLocaleString("pt-BR")} ${qtd === 1 ? "urgente" : "urgentes"}</span>` : "");
+
 function desenharGrupo(g) {
     const sub = [
         `${g.solicitacoes.toLocaleString("pt-BR")} ${g.solicitacoes === 1 ? "solicitação" : "solicitações"}`,
@@ -31,6 +34,7 @@ function desenharGrupo(g) {
         g.mais_antiga ? `mais antiga de ${dataBr(g.mais_antiga)}` : "",
     ].filter(Boolean).join(" · ");
     const selos = ["W", "C", "A", "R"].map((sc) => seloContagem(sc, g.situacoes[sc])).join("")
+        + seloUrgentes(g.urgentes)
         + (g.vencidas ? `<span class="badge badge-danger" title="Aguardando ou em compra com a data esperada vencida"><i class="fas fa-exclamation-circle mr-1"></i>${g.vencidas} vencida(s)</span>` : "");
     return `<div class="sg-grupo" data-chave="${escapar(g.chave)}" data-total="${g.solicitacoes}">
         <button type="button" class="sg-cabecalho" aria-expanded="false">
@@ -67,7 +71,7 @@ function desenharTotalizador(lista) {
     return `<div class="sg-totalizador" aria-live="polite">
         <span class="sg-total"><strong>${grupos.toLocaleString("pt-BR")}</strong> ${grupos === 1 ? "grupo" : "grupos"}
             <span class="grid-subtitulo">· ${solicitacoes.toLocaleString("pt-BR")} ${solicitacoes === 1 ? "solicitação" : "solicitações"}</span></span>
-        <span class="sg-selos">${situacoes}${vencidas ? `<span class="badge badge-danger"><i class="fas fa-exclamation-circle mr-1"></i>${vencidas} vencida(s)</span>` : ""}</span>
+        <span class="sg-selos">${situacoes}${seloUrgentes(soma((g) => g.urgentes || 0))}${vencidas ? `<span class="badge badge-danger"><i class="fas fa-exclamation-circle mr-1"></i>${vencidas} vencida(s)</span>` : ""}</span>
         <span class="sg-acoes">
             <button type="button" class="btn btn-link btn-sm sg-expandir-todos">Expandir todos</button>
             <button type="button" class="btn btn-link btn-sm sg-recolher-todos">Recolher todos</button>

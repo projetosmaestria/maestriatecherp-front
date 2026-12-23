@@ -482,6 +482,7 @@
 						['Despesas de viagem', 'fa-suitcase-rolling', 'financial/travel_expenses', '', 'Financial\Travel_expenses'],
 					]],
 					['Utilitários', 'fa-tools', [
+						['Minhas tarefas', 'fa-tasks', 'project/my_tasks', '', 'Project\Tasks', 'minhas'],
 						['Recalcular crédito dos clientes', 'fa-user-check', 'financial/recalculations/clients', '132.01', 'Financial\Recalculations', 'clients'],
 						['Recalcular crédito de fornecedores', 'fa-truck-loading', 'financial/recalculations/providers', '133.01', 'Financial\Recalculations', 'providers'],
 						['Recalcular saldo das contas', 'fa-balance-scale', 'financial/recalculations/accounts', '131.01', 'Financial\Recalculations', 'accounts'],
@@ -1377,10 +1378,19 @@
 			</li>
 
 			<!-- Ordens de produção -->
+			<?php $relatorio_ordens = $controller == "\App\Controllers\Ppcp\ProductionOrders" && service('request')->getGet('periodo') === 'mes'; ?>
 			<li class="nav-item <?= ($controller == "\App\Controllers\Ppcp\ProductionOrders") ? 'menu-open' : '' ?>">
-				<a <?= bloqueio_permissao('424.01') ?> href="<?= base_url('ppcp/production_orders') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\ProductionOrders") ? 'active' : '' ?>">
+				<a <?= bloqueio_permissao('424.01') ?> href="<?= base_url('ppcp/production_orders') ?>" class="nav-link <?= ($controller == "\App\Controllers\Ppcp\ProductionOrders" && !$relatorio_ordens) ? 'active' : '' ?>">
 					<i class="fas fa-clipboard-list nav-icon"></i>
 					<p>Ordens de produção</p>
+				</a>
+			</li>
+
+			<!-- Relatório de ordens: a listagem no mês atual, com todas as situações (Exportar > Relatório por período) -->
+			<li class="nav-item">
+				<a <?= bloqueio_permissao('424.04') ?> href="<?= base_url('ppcp/production_orders') ?>?periodo=mes" class="nav-link <?= $relatorio_ordens ? 'active' : '' ?>">
+					<i class="fas fa-file-alt nav-icon"></i>
+					<p>Relatório de ordens</p>
 				</a>
 			</li>
 

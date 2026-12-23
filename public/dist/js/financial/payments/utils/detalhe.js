@@ -1,5 +1,6 @@
 import { api_requisicao } from "../../../helpers/api/requisicao.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
+import { resumoTarefas, secaoTarefas } from "../../titulos_tarefas.js";
 import { escapar, moeda, dataBr, base, rodapePrevia } from "../../../helpers/acoes_registro.js";
 import { itensMenu, lembrar } from "./acoes.js";
 import { alcadaDaSituacao, seloAlcada } from "./alcada.js";
@@ -13,10 +14,11 @@ import { situacoesBanco, linhasBanco } from "./banco.js";
 
 export async function carregarResumo(codigo) {
     const id = encodeURIComponent(codigo);
-    const [r, s, banco] = await Promise.all([
+    const [r, s, banco, tarefas] = await Promise.all([
         api_requisicao("GET", `/contas_pagar/${id}/resumo`),
         api_requisicao("GET", `/alcadas/situacoes?codigos=${id}`),
         situacoesBanco([codigo]).catch(() => ({})),
+        resumoTarefas("G", codigo),
     ]);
     if (!r.ok) throw { status: r.status, mensagem: r.mensagem || "Não foi possível carregar a prévia agora. Tente novamente; se continuar, avise o suporte." };
     // Aprovação por alçada (título fora da alçada não vem); com dúvida em aberto, os detalhes dela (quem pode ver o título)
@@ -25,7 +27,7 @@ export async function carregarResumo(codigo) {
         const d = await api_requisicao("GET", `/alcadas/titulos/${id}`);
         alcada.pendencia = d.ok && d.dados ? d.dados.pendencia : null;
     }
-    return { ...r.dados, alcada, banco: banco[String(codigo)] || null };
+    return { ...r.dados, tarefas, alcada, banco: banco[String(codigo)] || null };
 }
 
 // dataBr já acrescenta a hora quando o texto tem (AAAA-MM-DD HH:MM)
@@ -105,6 +107,7 @@ export function desenharResumo(t) {
             ${t.agrupamento.destino ? linha("Agrupamento", "agrupado/desmembrado em outros títulos") : ""}
             ${linha("Históricos", t.historicos ? String(t.historicos) : "")}
         </section>
+        ${secaoTarefas(t.codigo, t.tarefas, "acao-pagar")}
         ${t.historico ? `<section class="pd-secao"><h3>Histórico do lançamento</h3><div style="white-space:pre-line">${escapar(t.historico)}</div></section>` : ""}`;
     const rodape = rodapePrevia({
         abrir: `${base()}/financial/payments/view/${encodeURIComponent(t.codigo)}`,
