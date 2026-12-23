@@ -359,6 +359,7 @@ class UserLog extends BaseController
         'integracao_conciliadora' => ['nome' => 'Integração Conciliadora', 'tela' => 'param/integracoes/conciliadora/'],
         'integracao_datafrete' => ['nome' => 'Integração Datafrete', 'tela' => 'param/integracoes/datafrete/'],
         'integracao_increazy' => ['nome' => 'Integração XKEY Pagamentos', 'tela' => 'param/integracoes/xkey-pagamentos/'],
+        'integracao_bbpay' => ['nome' => 'Integração BB Pay', 'tela' => 'param/integracoes/bb-pay/'],
         'integracao_nextop' => ['nome' => 'Integração Nextop', 'tela' => 'param/integracoes/nextop/'],
         'integracao_empresa' => ['nome' => 'Loja de integrações', 'tela' => 'param/integracoes/loja/'],
         // ProJuris: integração da empresa (registro = empresa), vínculo do título, diferenças confirmadas e pendências excluídas

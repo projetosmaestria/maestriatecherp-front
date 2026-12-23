@@ -3,12 +3,13 @@ import { escapar, moeda, dataBr, janela, consultar, falhou } from "../../helpers
 import { atualizarLink, enviarLink, copiar } from "./utils/acoes.js";
 
 /*
- * Janela "Gerar link de pagamento" (XKEY Pagamentos ou PIX Sicredi), usada em Recebimentos/Cobranças (título, com a opção de
+ * Janela "Gerar link de pagamento" (XKEY Pagamentos, PIX Sicredi ou BB Pay), usada em Recebimentos/Cobranças (título, com a opção de
  * juntar outros títulos do cliente) e em Orçamentos/Pedidos (Mais ações).
  *
  *   linkDePagamentoAtivo()                      { ativa, titulos: [empresas], vendas: [empresas] } (GET /link_pagamento/ativa, uma vez por página)
  *   abrirGerarLink({ origem: "RECEBER" | "ORCAMENTO", codigo, subtitulo, aoAlterar })
  *
+ * O BB Pay só cobra um título por link: não aparece em Orçamentos/Pedidos e esconde a opção de juntar títulos.
  * Com um link já aguardando (ou pago e ainda não efetivado), a janela mostra esse link. As contas (juros, parcelas, vencimentos)
  * são sempre da API: a tela só mostra o resultado de .../link_pagamento/simular. Permissão: 1027.07 (a API confere de novo).
  */
@@ -46,6 +47,9 @@ function desenharLink($m, l, { origem, codigo, xkeychat, cliente, aoAlterar, rea
     const r = { id: l.id, slug: l.slug, pix: l.pix, texto_link: l.texto, url: l.url, status: l.status, cliente_nome: cliente || "", ct_receb_id: origem === "RECEBER" ? codigo : 0 };
     const semPermissao = (funcao) => `data-sem-permissao="${escapar(`Você não tem permissão para esta ação.<br><br><b>Solicite a um supervisor a liberação no caminho:</b><br><small>Cadastros &gt; Colaboradores &gt; Busque o Vendedor &gt; Coluna de Ações &gt; Permissões de Acesso &gt; Aba Financeiro &gt; Recebimentos &gt; 1027 - Links de pagamento &gt; Marcar ${funcao}</small>`)}"`;
     const rotulo = l.pix ? "Pix Copia e Cola" : "Endereço do link";
+    const qrDoPix = l.pix || !!l.copia_cola;
+    // BB Pay: além do endereço, o Pix Copia e Cola e a linha digitável do boleto, quando o banco devolve
+    const extras = [["pix", "Pix Copia e Cola", l.copia_cola], ["boleto", "Linha digitável do boleto", l.linha_digitavel]].filter(([, , t]) => t);
     $m.find(".modal-body").html(`
         <div class="d-flex flex-wrap align-items-center mb-3" style="gap:.5rem">
             <span class="badge badge-${cor}">${escapar(nome)}</span>
@@ -53,7 +57,7 @@ function desenharLink($m, l, { origem, codigo, xkeychat, cliente, aoAlterar, rea
             <span class="grid-subtitulo">${escapar(l.slug)}${l.criado_em ? ` · gerado em ${dataBr(l.criado_em)}` : ""}${l.expira_em ? ` · vale até ${dataBr(l.expira_em)}` : ""}</span>
         </div>
         ${aguardando ? `<div class="row">
-            ${l.qr ? `<div class="col-md-4 text-center mb-3"><img src="${escapar(l.qr)}" alt="QR Code do ${l.pix ? "Pix" : "link de pagamento"}" class="img-fluid border rounded p-2 bg-white" style="max-width:210px"></div>` : ""}
+            ${l.qr ? `<div class="col-md-4 text-center mb-3"><img src="${escapar(l.qr)}" alt="QR Code do ${qrDoPix ? "Pix" : "link de pagamento"}" class="img-fluid border rounded p-2 bg-white" style="max-width:210px">${extras.length && qrDoPix ? '<div class="ajuda mt-1">QR Code do Pix</div>' : ""}</div>` : ""}
             <div class="${l.qr ? "col-md-8" : "col-12"}">
                 <label for="gl_texto">${rotulo}</label>
                 <textarea id="gl_texto" class="form-control mb-2" rows="${l.pix ? 4 : 2}" readonly>${escapar(l.texto)}</textarea>
@@ -63,6 +67,9 @@ function desenharLink($m, l, { origem, codigo, xkeychat, cliente, aoAlterar, rea
                     <button type="button" class="btn btn-outline-secondary" id="gl_enviar" ${l.permissoes.enviar ? "" : semPermissao("Enviar ao cliente (1027.03)")}><i class="fab fa-whatsapp mr-1"></i>Enviar</button>
                     <button type="button" class="btn btn-outline-secondary" id="gl_atualizar" ${l.permissoes.atualizar ? "" : semPermissao("Atualizar situação e efetivar (1027.02)")}><i class="fas fa-sync-alt mr-1"></i>Atualizar situação</button>
                 </div>
+                ${extras.map(([id, nome2, t]) => `<div class="mt-3"><label for="gl_x_${id}">${nome2}</label><div class="input-group">
+                    <input type="text" id="gl_x_${id}" class="form-control" readonly value="${escapar(t)}">
+                    <div class="input-group-append"><button type="button" class="btn btn-outline-secondary gl-copiar-extra" data-de="gl_x_${id}" title="Copiar" aria-label="Copiar: ${nome2}"><i class="fas fa-copy"></i></button></div></div></div>`).join("")}
                 <p class="ajuda mt-2 mb-0">${xkeychat ? `O envio sai pelo XKEYchat para o celular do cadastro do cliente${l.celular ? ` (${escapar(l.celular)})` : ""}.` : "O XKEYchat não está ligado nesta empresa: o envio abre o WhatsApp Web com o texto."}</p>
             </div>
         </div>` : `<p>${l.status === "SUCCESS" ? "O pagamento foi confirmado. Atualize a situação para efetivar a baixa." : "Este link não vale mais."}</p>
@@ -70,6 +77,7 @@ function desenharLink($m, l, { origem, codigo, xkeychat, cliente, aoAlterar, rea
         ${l.agrupamento ? `<p class="ajuda mt-3 mb-0"><i class="fas fa-object-group mr-1"></i>Este link cobra vários títulos juntos. Depois do pagamento, os títulos são baixados ou desmembrados como foi definido ao gerar.</p>` : ""}`);
     $m.find(".modal-footer").html('<button type="button" class="btn btn-light border" data-dismiss="modal">Fechar</button>');
     $m.find("#gl_copiar").on("click", () => copiar(l.texto));
+    $m.find(".gl-copiar-extra").on("click", function () { copiar($m.find(`#${$(this).data("de")}`).val()); });
     $m.find("#gl_enviar").on("click", function () {
         if (this.hasAttribute("data-sem-permissao")) return;
         if (!xkeychat) { window.open(`https://wa.me/${/^\d{10,11}$/.test(String(l.celular || "").replace(/\D/g, "")) ? `55${String(l.celular).replace(/\D/g, "")}` : ""}?text=${encodeURIComponent(l.texto)}`, "_blank", "noopener"); return; }
@@ -87,26 +95,33 @@ function desenharLink($m, l, { origem, codigo, xkeychat, cliente, aoAlterar, rea
 
 // ----------------------------------------------------------------------------------------------- formulário
 
+/** Serviços ligados na empresa, na ordem em que aparecem: [chave, nome, dados do contexto]. */
+const servicosDe = (c) => [["gateway", "XKEY Pagamentos", c.gateway], ["pix", "PIX Sicredi", c.pix], ["bbpay", "BB Pay", c.bbpay]].filter(([, , s]) => s && s.ativo);
+const validadeDe = (s) => `${s.tipo ? `Tipo de recebimento ${escapar(s.tipo.codigo)} - ${escapar(s.tipo.nome)}. ` : ""}O link vale por ${s.validade} ${s.unidade === "MINUTO" ? "minuto(s)" : "dia(s)"}.`;
+const caixaMetodo = (classe, prefixo, m) => `<div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input ${classe}" id="${prefixo}${m.codigo}" value="${m.codigo}" checked>
+                    <label class="custom-control-label" for="${prefixo}${m.codigo}">${escapar(m.nome)}</label></div>`;
+
 function formulario(c, origem) {
     const orcamento = origem === "ORCAMENTO";
     const p = c.cliente || {};
     const g = c.gateway;
-    const escolha = g.ativo && c.pix.ativo;
+    const servicos = servicosDe(c);
+    const prontos = servicos.filter(([, , s]) => s.disponivel);
+    const bb = c.bbpay && c.bbpay.disponivel ? c.bbpay : null;
     const cartao = g.metodos.some((m) => m.codigo === "CREDITO");
-    const avisos = [g.ativo && !g.disponivel ? ["XKEY Pagamentos", g.motivo] : null, c.pix.ativo && !c.pix.disponivel ? ["PIX Sicredi", c.pix.motivo] : null].filter(Boolean);
+    const avisos = servicos.filter(([, , s]) => !s.disponivel).map(([, nome, s]) => [nome, s.motivo]);
     return `
         ${avisos.map(([n, m]) => `<div class="alert alert-warning py-2 small"><b>${n}:</b> ${escapar(m)}</div>`).join("")}
-        ${escolha ? `<div class="form-group"><label for="gl_forma">Gerar por</label>
-            <select id="gl_forma" class="form-control" data-segmentos ${g.disponivel && c.pix.disponivel ? "" : "disabled"}>
-                <option value="gateway" ${g.disponivel ? "selected" : ""}>XKEY Pagamentos</option><option value="pix" ${g.disponivel ? "" : "selected"}>PIX Sicredi</option>
-            </select></div>` : `<input type="hidden" id="gl_forma" value="${g.disponivel ? "gateway" : "pix"}">`}
+        ${prontos.length > 1 ? `<div class="form-group"><label for="gl_forma">Gerar por</label>
+            <select id="gl_forma" class="form-control" data-segmentos>${prontos.map(([chave, nome], i) => `<option value="${chave}" ${i ? "" : "selected"}>${nome}</option>`).join("")}</select></div>`
+        : `<input type="hidden" id="gl_forma" value="${prontos[0][0]}">${servicos.length > 1 ? `<p class="mb-3">Gerar por <b>${prontos[0][1]}</b></p>` : ""}`}
 
         <h6 class="font-weight-bold">Cliente</h6>
         <div class="form-row">
             <div class="form-group col-md-7"><label for="gl_nome" class="obrigatorio">Nome</label><input type="text" id="gl_nome" class="form-control" maxlength="100" value="${escapar(p.nome)}"></div>
             <div class="form-group col-md-5"><label for="gl_documento" class="obrigatorio">CPF/CNPJ</label><input type="text" id="gl_documento" class="form-control" maxlength="18" inputmode="numeric" value="${escapar(p.documento)}"></div>
-            <div class="form-group col-md-5 gl-so-gateway"><label for="gl_email" class="obrigatorio">E-mail</label><input type="email" id="gl_email" class="form-control" maxlength="100" value="${escapar(p.email)}"></div>
-            <div class="form-group col-6 col-md-4 gl-so-gateway"><label for="gl_celular" class="obrigatorio">Celular</label><input type="tel" id="gl_celular" class="form-control" maxlength="16" value="${escapar(p.celular)}"></div>
+            <div class="form-group col-md-5 gl-contato"><label for="gl_email" class="obrigatorio">E-mail</label><input type="email" id="gl_email" class="form-control" maxlength="100" value="${escapar(p.email)}"></div>
+            <div class="form-group col-6 col-md-4 gl-contato"><label for="gl_celular" class="obrigatorio">Celular</label><input type="tel" id="gl_celular" class="form-control" maxlength="16" value="${escapar(p.celular)}"></div>
             <div class="form-group col-6 col-md-3 gl-so-gateway" id="gl_grupo_nascimento"><label for="gl_nascimento" class="obrigatorio">Nascimento</label><input type="date" id="gl_nascimento" class="form-control" value="${escapar(p.nascimento)}"></div>
         </div>
         <p class="ajuda mt-0">Os dados digitados aqui valem só para este link; o cadastro do cliente não é alterado.</p>
@@ -114,20 +129,25 @@ function formulario(c, origem) {
         <div class="gl-so-gateway">
             <h6 class="font-weight-bold">Formas de pagamento</h6>
             <div class="d-flex flex-wrap align-items-end mb-2" style="gap:.5rem 1.25rem">
-                ${g.metodos.map((m) => `<div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input gl-metodo" id="gl_m_${m.codigo}" value="${m.codigo}" checked>
-                    <label class="custom-control-label" for="gl_m_${m.codigo}">${escapar(m.nome)}</label></div>`).join("")}
+                ${g.metodos.map((m) => caixaMetodo("gl-metodo", "gl_m_", m)).join("")}
             </div>
             <div class="form-row">
                 ${cartao ? `<div class="form-group col-6 col-md-4" id="gl_grupo_parcelas"><label for="gl_parcelas">Parcelas no cartão, até</label>
                     <select id="gl_parcelas" class="form-control">${Array.from({ length: Math.max(g.parcelas, 1) }, (_, i) => `<option value="${i + 1}" ${i + 1 === g.parcelas ? "selected" : ""}>${i + 1}x</option>`).join("")}</select></div>` : ""}
             </div>
-            <p class="ajuda mt-0">${g.tipo ? `Tipo de recebimento ${escapar(g.tipo.codigo)} - ${escapar(g.tipo.nome)}. ` : ""}O link vale por ${g.validade} ${g.unidade === "MINUTO" ? "minuto(s)" : "dia(s)"}.</p>
+            <p class="ajuda mt-0">${validadeDe(g)}</p>
         </div>
+        ${bb ? `<div class="gl-so-bbpay">
+            <h6 class="font-weight-bold">Formas de pagamento</h6>
+            <div class="d-flex flex-wrap align-items-end mb-2" style="gap:.5rem 1.25rem">${bb.metodos.map((m) => caixaMetodo("gl-metodo-bb", "gl_b_", m)).join("")}</div>
+            <p class="ajuda mt-0">${validadeDe(bb)}</p>
+            ${bb.sem_endereco ? '<div class="alert alert-warning py-2 small">O cadastro do cliente está sem endereço. O banco pode recusar o boleto sem ele.</div>' : ""}
+        </div>` : ""}
 
         <h6 class="font-weight-bold">Valor</h6>
         ${orcamento ? `<div class="form-row"><div class="form-group col-6 col-md-4">${campoValor("gl_total", "Valor a cobrar", br(c.valor))}</div></div>
             <p class="ajuda mt-0">Total do ${escapar(c.documento.toLowerCase().replace("orcamento", "registro"))}: ${moeda(c.valor)}. Informe menos para cobrar só uma parte (sinal).</p>` : `
-        <div class="custom-control custom-switch mb-2"><input type="checkbox" class="custom-control-input" id="gl_varios"><label class="custom-control-label" for="gl_varios">Juntar outros títulos deste cliente no mesmo link</label></div>
+        <div class="custom-control custom-switch mb-2" id="gl_grupo_varios"><input type="checkbox" class="custom-control-input" id="gl_varios"><label class="custom-control-label" for="gl_varios">Juntar outros títulos deste cliente no mesmo link</label></div>
         <div id="gl_avulso"><div class="form-row">
             <div class="form-group col-6 col-md-3">${campoValor("gl_titulo", "Título", br(c.valor), "readonly tabindex='-1'")}</div>
             <div class="form-group col-6 col-md-3">${campoValor("gl_juros", "Juros", br(0))}</div>
@@ -170,6 +190,12 @@ function ligarFormulario($m, c, { origem, codigo, aoGerar }) {
 
     function mostrar() {
         const gateway = forma() === "gateway";
+        const bbpay = forma() === "bbpay";
+        if (bbpay) $m.find("#gl_varios").prop("checked", false);
+        $m.find("#gl_grupo_varios").toggleClass("d-none", bbpay);
+        $m.find(".gl-so-bbpay").toggleClass("d-none", !bbpay);
+        // O BB Pay aceita o link sem e-mail e celular; o XKEY Pagamentos exige os dois
+        $m.find(".gl-contato").toggleClass("d-none", !gateway && !bbpay).find("label").toggleClass("obrigatorio", gateway);
         $m.find(".gl-so-gateway").toggleClass("d-none", !gateway);
         $m.find("#gl_grupo_nascimento").toggleClass("d-none", !gateway || documentoCnpj());
         $m.find("#gl_grupo_parcelas").toggleClass("d-none", !$m.find("#gl_m_CREDITO").is(":checked"));
@@ -276,6 +302,12 @@ function ligarFormulario($m, c, { origem, codigo, aoGerar }) {
             if (!documentoCnpj()) exigir(v("gl_nascimento"), "gl_nascimento", "Data de nascimento (o XKEY Pagamentos exige para pessoa física)");
             exigir($m.find(".gl-metodo:checked").length, "gl_m_" + (c.gateway.metodos[0] || {}).codigo, "Ao menos uma forma de pagamento");
         }
+        if (forma() === "bbpay") {
+            const email = String(v("gl_email")).trim();
+            exigir(!email || /^\S+@\S+\.\S+$/.test(email), "gl_email", "E-mail válido, ou deixe em branco");
+            exigir(!digitos("gl_celular") || digitos("gl_celular").length >= 10, "gl_celular", "Celular com DDD, ou deixe em branco");
+            exigir($m.find(".gl-metodo-bb:checked").length, "gl_b_" + (c.bbpay.metodos[0] || {}).codigo, "Ao menos uma forma de pagamento");
+        }
         if (varios()) exigir(conta, v("gl_modo") === "desmembrar" ? "gl_valor_link" : "gl_cobrado", "Confira os valores dos títulos (veja o aviso abaixo dos campos)");
         else {
             exigir(numero(v("gl_total")) > 0, "gl_total", "Valor a cobrar maior que zero");
@@ -296,6 +328,7 @@ function ligarFormulario($m, c, { origem, codigo, aoGerar }) {
             corpo.metodos = $m.find(".gl-metodo:checked").map((_, x) => x.value).get();
             if (corpo.metodos.includes("CREDITO")) corpo.parcelas_cartao = Number(v("gl_parcelas"));
         }
+        if (corpo.forma === "bbpay") corpo.metodos = $m.find(".gl-metodo-bb:checked").map((_, x) => x.value).get();
         if (varios()) corpo.agrupamento = agrupamento();
         else {
             corpo.valor = numero(v("gl_total"));
@@ -326,8 +359,9 @@ export async function abrirGerarLink({ origem, codigo, subtitulo, aoAlterar }) {
     const doLink = { origem, codigo, xkeychat: c.xkeychat, aoAlterar, reabrir: () => abrirGerarLink({ origem, codigo, subtitulo, aoAlterar }) };
     if (c.link) return desenharLink($m, c.link, { ...doLink, cliente: c.cliente && c.cliente.nome });
     if (c.bloqueio) return $m.find(".modal-body").html(`<div class="alert alert-warning mb-0">${escapar(c.bloqueio)}</div>`);
-    if (!c.gateway.disponivel && !c.pix.disponivel) {
-        const motivos = [c.gateway.motivo, c.pix.ativo ? `PIX Sicredi: ${c.pix.motivo}` : ""].filter(Boolean);
+    const ligados = servicosDe(c);
+    if (!ligados.some(([, , s]) => s.disponivel)) {
+        const motivos = ligados.length ? ligados.map(([, nome, s]) => `${nome}: ${s.motivo}`) : [c.gateway.motivo].filter(Boolean);
         return $m.find(".modal-body").html(`<div class="alert alert-warning mb-0"><b>O link não pode ser gerado agora.</b>${motivos.map((m) => `<div class="mt-1">${escapar(m)}</div>`).join("")}</div>`);
     }
     $m.find(".modal-body").html(formulario(c, origem));

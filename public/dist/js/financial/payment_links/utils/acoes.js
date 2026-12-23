@@ -9,7 +9,7 @@ import {
 } from "../../../helpers/buscas/financeiro.js";
 
 /*
- * Ações do link de pagamento (botões do desktop): atualizar a situação no XKEY Pagamentos / PIX Sicredi (e efetivar o
+ * Ações do link de pagamento (botões do desktop): atualizar a situação no XKEY Pagamentos / PIX Sicredi / BB Pay (e efetivar o
  * pagamento quando pago), copiar o link, abrir no navegador, enviar ao cliente pelo WhatsApp, abrir o título e excluir.
  * A efetivação pode pedir uma escolha: o cartão do pagamento (quando o sistema não decide sozinho) ou os dados dos títulos
  * novos do agrupamento. Permissões: data-aviso-* da .tela (o clique sem permissão mostra o caminho) e a API confere de novo.
@@ -25,6 +25,8 @@ export function menuAcoes(r) {
     if (aguardando(r)) link.push(["atualizar", "fa-sync-alt", "Atualizar situação"]);
     if (pendente(r)) link.push(["atualizar", "fa-check-double", "Efetivar o pagamento"]);
     if (aguardando(r) && r.texto_link) link.push(["copiar", "fa-copy", r.pix ? "Copiar o Pix Copia e Cola" : "Copiar o link"]);
+    if (aguardando(r) && r.bbpay && r.texto_qrcode) link.push(["copiar_pix", "fa-qrcode", "Copiar o Pix Copia e Cola"]);
+    if (aguardando(r) && r.bbpay && r.linha_digitavel) link.push(["copiar_boleto", "fa-barcode", "Copiar a linha digitável do boleto"]);
     if (aguardando(r) && !r.pix && r.texto_link) link.push(["abrir", "fa-external-link-alt", "Abrir no navegador"]);
     if (aguardando(r)) link.push(["enviar", "fab fa-whatsapp", "Enviar ao cliente pelo WhatsApp"]);
     const titulo = [];
@@ -251,6 +253,8 @@ export function ligarAcoes({ registro, aoConcluir }) {
         const r = registro($(this).data("codigo"));
         if (!r) return;
         if (acao === "copiar") return copiar(r.texto_link);
+        if (acao === "copiar_pix") return copiar(r.texto_qrcode);
+        if (acao === "copiar_boleto") return copiar(r.linha_digitavel);
         if (acao === "abrir") return window.open(r.url || r.texto_link, "_blank", "noopener");
         if (acao === "titulo") { location.href = `${base()}/financial/receipts/view/${r.ct_receb_id}`; return; }
         if (acao === "atualizar") return atualizar(r, aoConcluir);

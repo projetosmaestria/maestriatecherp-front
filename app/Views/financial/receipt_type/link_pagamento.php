@@ -55,7 +55,7 @@
                     <?= $busca('conta_link_pix', 'Conta que recebe o PIX e o boleto', true) ?>
                 </div>
             </div>
-            <p class="ajuda">A baixa do título lança o pagamento nestas contas. Escolha contas correntes ou de caixa, não uma conta de cartão.</p>
+            <p class="ajuda">Estas contas não podem ser do tipo Caixa. A baixa do título lança o pagamento na conta movimento deste tipo de recebimento.</p>
         </div>
     </div>
 </div>

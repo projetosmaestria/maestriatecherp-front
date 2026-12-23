@@ -189,6 +189,7 @@ $momentos = ['juros' => 'Juros', 'multa' => 'Multa', 'desconto' => 'Desconto'];
 
             <?php // Link de pagamento (XKEY Pagamentos): usa $busca e $bloqueio daqui ?>
             <?php include APPPATH . 'Views/financial/receipt_type/link_pagamento.php' ?>
+            <?php include APPPATH . 'Views/financial/receipt_type/bbpay.php' ?>
 
             <?= $this->include('includes/campo_projuris') ?>
 
