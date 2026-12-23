@@ -10,7 +10,7 @@
 
 <!-- Sidebar Menu -->
 <nav class="mt-2">
-	<ul class="nav nav-pills nav-sidebar flex-column nav-child-indent" data-widget="treeview" role="menu" data-accordion="<?= in_array((int) session()->get('modulo'), [1, 2, 3], true) ? 'true' : 'false' ?>">
+	<ul class="nav nav-pills nav-sidebar flex-column nav-child-indent" data-widget="treeview" role="menu" data-accordion="<?= in_array((int) session()->get('modulo'), [1, 2, 3, 4], true) ? 'true' : 'false' ?>">
 		<!-- Módulo principal -->
 		<li class="nav-item <?= ($controller == "\App\Controllers\Modulos") ? 'menu-open' : '' ?>">
 			<a href="<?= base_url('modulos') ?>" class="nav-link <?= ($controller == "\App\Controllers\Modulos") ? 'active' : '' ?>">
@@ -996,134 +996,117 @@
 		<?php elseif (session()->get('modulo') == 4): // CONTÁBIL E ESCRITA
 		?>
 			<?php
-			// Menu do desktop (u_menucontabil), na mesma ordem. Item com rota abre a tela do SAX Web (as de outros módulos
-			// abrem a mesma tela); sem rota ainda só existe no desktop: aparece com a marca "desktop" e o clique avisa onde fica.
-			// Itens ocultos no desktop (Dashboard gerencial, Parâmetros para integração, Recalcular saldos, EBS, Ledger,
-			// Multifiltros, Domínio) e o "Novo cadastro de cliente" (é o botão Novo de Clientes) ficam de fora.
-			// Item: [título, ícone, rota, permissão, controller, método]
+			// Menu Contábil e Escrita: seção => grupos [título, ícone, telas]. Formato das telas em templates/menu_secoes.php.
+			// Tela nova: no grupo do assunto (até umas 12 por grupo), nunca solta no primeiro nível. A primeira tela permitida
+			// é a que abre ao entrar no módulo (tela_inicial_modulo). Tela que só existe no desktop: sem rota, com o caminho de lá
+			// (u_menucontabil); ao migrar, troque o caminho pela rota. Itens ocultos no desktop (Dashboard gerencial, Parâmetros para
+			// integração, Recalcular saldos, EBS, Ledger, Multifiltros, Domínio) ficam de fora.
 			$menu_contabil = [
-				['Movimentações de clientes', 'fa-user-friends', [
-					['Clientes', 'fa-users', 'general/clients', '001.01', '\App\Controllers\General\Clients', 'index'],
-					['Redes e grupos', 'fa-sitemap', 'general/group_mesh', '351.01', '\App\Controllers\General\Group_mesh'],
-					['Regiões', 'fa-map', 'general/regions', '347.01', '\App\Controllers\General\Regions'],
-					['Sub-regiões', 'fa-map-marked', 'general/subregions', '348.01', '\App\Controllers\General\Subregions'],
-					['Atividades e profissões', 'fa-briefcase', 'general/activities', '005.01', '\App\Controllers\General\Activities'],
-					['Aniversariantes', 'fa-birthday-cake', 'general/birthdays', '070.01', '\App\Controllers\General\Birthdays'],
-					['Alterações dinâmicas', 'fa-random', 'general/clients_bulk', '1012.01', '\App\Controllers\General\Clients_bulk'],
-				]],
-				['Cadastros', 'fa-book-open', [
-					['Colaboradores', 'fa-user-tie', 'general/collaborators', '003.01', '\App\Controllers\General\Collaborators'],
-					['Plano contábil', 'fa-list-ol', 'accounting/accounting_plan', '064.01', '\App\Controllers\Accounting\Accounting_plan'],
-					['Centros de custo', 'fa-project-diagram', 'financial/costs_center', '146.01', '\App\Controllers\Financial\Costs_center'],
-					['Transações', 'fa-exchange-alt', 'general/transactions', '035.01', '\App\Controllers\General\Transactions'],
-					['Séries', 'fa-hashtag', 'general/series', '037.01', '\App\Controllers\General\Series'],
-					['Plano contábil Receita Federal', 'fa-list-ol', 'accounting/referential_plan', '064.01', '\App\Controllers\Accounting\Referential_plan'],
-				]],
-				['Inventário', 'fa-boxes', [
-					['Inventários', 'fa-clipboard-list', 'accounting/inventories', '096.01', '\App\Controllers\Accounting\Inventories'],
-					['Correção inventário SPED', 'fa-tools', 'accounting/inventory_corrections', '096.01', '\App\Controllers\Accounting\Inventory_corrections'],
-				]],
-				['Contabilidade', 'fa-calculator', [
-					['Competências', 'fa-calendar-alt', 'accounting/competences', '163.01', '\App\Controllers\Accounting\Competences'],
-					['Lote de lançamentos', 'fa-layer-group', 'accounting/lots', '164.01', '\App\Controllers\Accounting\Lots'],
-					['Lançamentos contábeis', 'fa-search-dollar', 'accounting/entries', '164.01', '\App\Controllers\Accounting\Entries'],
-					['Histórico contábil', 'fa-comment-alt', 'accounting/histories', '172.01', '\App\Controllers\Accounting\Histories'],
-					['Relatório razão', 'fa-file-alt', 'accounting/ledger', '166.01', '\App\Controllers\Accounting\Ledger'],
-					['Relatório diário', 'fa-file-alt', 'accounting/journal', '165.01', '\App\Controllers\Accounting\Journal'],
-					['Balancete', 'fa-balance-scale', 'accounting/trial_balance', '167.01', '\App\Controllers\Accounting\Trial_balance'],
-					['Previsão e realização', 'fa-chart-line', 'accounting/forecast_actual', '169.02', '\App\Controllers\Accounting\Forecast_actual'],
-					['Previsão e realização trimestral', 'fa-calendar-alt', 'accounting/forecast_actual_quarterly', '169.02', '\App\Controllers\Accounting\Forecast_actual_quarterly'],
-					['Linhas do demonstrativo anual', 'fa-stream', 'accounting/annual_statement_lines', '169.03', '\App\Controllers\Accounting\Annual_statement_lines'],
-					['Demonstrativo anual', 'fa-file-alt', 'accounting/annual_statement', '169.02', '\App\Controllers\Accounting\Annual_statement'],
-					['Planejamento e realização em publicidade', 'fa-bullhorn', 'accounting/advertising_fund', '169.02', '\App\Controllers\Accounting\Advertising_fund'],
-					['Taxa de inadimplência', 'fa-percent', 'accounting/delinquency_rate', '169.02', '\App\Controllers\Accounting\Delinquency_rate'],
-					['Blocos do resumo do balancete', 'fa-list', 'accounting/trial_balance_blocks', '167.03', '\App\Controllers\Accounting\Trial_balance_blocks'],
-					['Resumo do balancete', 'fa-file-alt', 'accounting/trial_balance_summary', '167.02', '\App\Controllers\Accounting\Trial_balance_summary'],
-					['Condomínio e publicidade a receber', 'fa-file-invoice-dollar'],
-				]],
-				['Livro fiscal', 'fa-book', [
-					['Termos abertura/encerramento', 'fa-file-signature', 'accounting/fiscal_book_term', '067.01', '\App\Controllers\Accounting\Fiscal_book_term'],
-					['Registros de entrada', 'fa-sign-in-alt', 'accounting/fiscal_book/entradas', '069.01', '\App\Controllers\Accounting\Fiscal_book', 'entradas'],
-					['Registros de saída', 'fa-sign-out-alt', 'accounting/fiscal_book/saidas', '097.01', '\App\Controllers\Accounting\Fiscal_book', 'saidas'],
-				]],
-				['SPED', 'fa-file-code', [
-					['Gerar SPED Fiscal', 'fa-file-export', 'accounting/sped_fiscal', '383.01', '\App\Controllers\Accounting\Sped_fiscal'],
-					['Gerar SPED Contribuições', 'fa-file-export'],
-					['Espelho fiscal', 'fa-clone', 'accounting/tax_mirror', '382.01', '\App\Controllers\Accounting\Tax_mirror'],
-					['Créditos de ICMS, ICMS ST e IPI', 'fa-hand-holding-usd', 'accounting/sped_credits', '692.01', '\App\Controllers\Accounting\Sped_credits'],
-					['Indicador de benefício', 'fa-tags', 'accounting/sped_benefits', '692.01', '\App\Controllers\Accounting\Sped_benefits'],
-					['CIAP', 'fa-industry', 'accounting/ciap', '398.01', '\App\Controllers\Accounting\Ciap'],
-					['Estoque do bloco K', 'fa-boxes', 'accounting/estoque_sped', '1067.01', '\App\Controllers\Accounting\Estoque_sped'],
-					['Ressarcimento de ST', 'fa-undo-alt', 'accounting/ressarcimento_st', '1066.01', '\App\Controllers\Accounting\Ressarcimento_st'],
-					['Importação e antecipação (RS)', 'fa-ship', 'accounting/icms_rs', '1068.01', '\App\Controllers\Accounting\Icms_rs'],
-					['Consulta DIME', 'fa-search'],
-				]],
-				['Exportação', 'fa-file-export', [
-					['ADE COFIS 25/2010', 'fa-file-export'],
-					['ISS Fácil', 'fa-file-export'],
-					['Gerar Sintegra', 'fa-file-export'],
-					['NF-S 21/22 (Comunicação e Telecomunicação)', 'fa-file-export'],
-					['Cordilheira', 'fa-file-export'],
-					['Notas de produtor rural', 'fa-tractor'],
-				]],
-				['Documentos', 'fa-file-alt', [
-					['Declaração simples', 'fa-file-alt'],
-				]],
-				['ECF', 'fa-cash-register', [
-					['Testes ECF', 'fa-vial'],
-				]],
-				['Utilitários', 'fa-tools', [
-					['Renumerar plano financeiro', 'fa-sort-numeric-down'],
-				]],
-				['Relatórios gerenciais', 'fa-chart-bar', [
-					['Faturamento detalhado', 'fa-file-alt'],
-					['Apuração do ICMS', 'fa-file-alt', 'accounting/icms_assessment', '313.01', '\App\Controllers\Accounting\Icms_assessment'],
-					['Apuração do NCM', 'fa-file-alt', 'accounting/ncm_assessment', '1050.01', '\App\Controllers\Accounting\Ncm_assessment'],
-					['Apuração do PIS/PASEP e da COFINS', 'fa-file-alt', 'accounting/pis_cofins_assessment', '1051.01', '\App\Controllers\Accounting\Pis_cofins_assessment'],
-					['Créditos de CBS/IBS', 'fa-percentage', 'accounting/ibs_cbs_credits', '1052.01', '\App\Controllers\Accounting\Ibs_cbs_credits'],
-					['Débitos de CBS', 'fa-file-invoice-dollar', 'accounting/cbs_debits', '1060.01', '\App\Controllers\Accounting\Cbs_debits'],
-					['Pagamentos de CBS', 'fa-receipt', 'accounting/cbs_payments', '1063.01', '\App\Controllers\Accounting\Cbs_payments'],
-					['Painel da CBS', 'fa-traffic-light', 'accounting/cbs_panel', '1064.01', '\App\Controllers\Accounting\Cbs_panel'],
-					['Posição do estoque inventariado', 'fa-file-alt', 'accounting/inventory_position', '096.05', '\App\Controllers\Accounting\Inventory_position'],
-					['Movimentação de produtos do inventário', 'fa-file-alt', 'accounting/inventory_movement', '096.05', '\App\Controllers\Accounting\Inventory_movement'],
-				]],
-				['Parâmetros gerais', 'fa-sliders-h', [
-					['Relatório previsão contábil', 'fa-file-alt'],
-					['Configurar declaração simples', 'fa-cog'],
-					['Configurar cores do sistema', 'fa-palette'],
-				]],
+				'Contabilidade' => [
+					['Lançamentos', 'fa-calculator', [
+						['Competências', 'fa-calendar-alt', 'accounting/competences', '163.01', 'Accounting\Competences'],
+						['Lote de lançamentos', 'fa-layer-group', 'accounting/lots', '164.01', 'Accounting\Lots'],
+						['Lançamentos contábeis', 'fa-search-dollar', 'accounting/entries', '164.01', 'Accounting\Entries'],
+						['Histórico contábil', 'fa-comment-alt', 'accounting/histories', '172.01', 'Accounting\Histories'],
+					]],
+					['Razão, diário e balancete', 'fa-balance-scale', [
+						['Relatório razão', 'fa-file-alt', 'accounting/ledger', '166.01', 'Accounting\Ledger'],
+						['Relatório diário', 'fa-file-alt', 'accounting/journal', '165.01', 'Accounting\Journal'],
+						['Balancete', 'fa-balance-scale', 'accounting/trial_balance', '167.01', 'Accounting\Trial_balance'],
+						['Resumo do balancete', 'fa-file-alt', 'accounting/trial_balance_summary', '167.02', 'Accounting\Trial_balance_summary'],
+						['Blocos do resumo do balancete', 'fa-list', 'accounting/trial_balance_blocks', '167.03', 'Accounting\Trial_balance_blocks'],
+					]],
+					['Previsto e realizado', 'fa-chart-line', [
+						['Previsão e realização', 'fa-chart-line', 'accounting/forecast_actual', '169.02', 'Accounting\Forecast_actual'],
+						['Previsão e realização trimestral', 'fa-calendar-alt', 'accounting/forecast_actual_quarterly', '169.02', 'Accounting\Forecast_actual_quarterly'],
+						['Demonstrativo anual', 'fa-file-alt', 'accounting/annual_statement', '169.02', 'Accounting\Annual_statement'],
+						['Linhas do demonstrativo anual', 'fa-stream', 'accounting/annual_statement_lines', '169.03', 'Accounting\Annual_statement_lines'],
+						['Planejamento e realização em publicidade', 'fa-bullhorn', 'accounting/advertising_fund', '169.02', 'Accounting\Advertising_fund'],
+						['Taxa de inadimplência', 'fa-percent', 'accounting/delinquency_rate', '169.02', 'Accounting\Delinquency_rate'],
+						['Condomínio e publicidade a receber', 'fa-file-invoice-dollar', null, 'Contábil e Escrita > Contabilidade > Condomínio e publicidade a receber'],
+					]],
+				],
+				'Escrita fiscal' => [
+					['Livros fiscais', 'fa-book', [
+						['Registros de entrada', 'fa-sign-in-alt', 'accounting/fiscal_book/entradas', '069.01', 'Accounting\Fiscal_book', 'entradas'],
+						['Registros de saída', 'fa-sign-out-alt', 'accounting/fiscal_book/saidas', '097.01', 'Accounting\Fiscal_book', 'saidas'],
+						['Termos abertura/encerramento', 'fa-file-signature', 'accounting/fiscal_book_term', '067.01', 'Accounting\Fiscal_book_term'],
+					]],
+					['Apurações', 'fa-percentage', [
+						['Apuração do ICMS', 'fa-file-alt', 'accounting/icms_assessment', '313.01', 'Accounting\Icms_assessment'],
+						['Apuração do NCM', 'fa-file-alt', 'accounting/ncm_assessment', '1050.01', 'Accounting\Ncm_assessment'],
+						['Apuração do PIS/PASEP e da COFINS', 'fa-file-alt', 'accounting/pis_cofins_assessment', '1051.01', 'Accounting\Pis_cofins_assessment'],
+						['Faturamento detalhado', 'fa-file-alt', null, 'Contábil e Escrita > Relatórios gerenciais > Faturamento detalhado'],
+					]],
+					['CBS e IBS', 'fa-traffic-light', [
+						['Painel da CBS', 'fa-traffic-light', 'accounting/cbs_panel', '1064.01', 'Accounting\Cbs_panel'],
+						['Créditos de CBS/IBS', 'fa-percentage', 'accounting/ibs_cbs_credits', '1052.01', 'Accounting\Ibs_cbs_credits'],
+						['Débitos de CBS', 'fa-file-invoice-dollar', 'accounting/cbs_debits', '1060.01', 'Accounting\Cbs_debits'],
+						['Pagamentos de CBS', 'fa-receipt', 'accounting/cbs_payments', '1063.01', 'Accounting\Cbs_payments'],
+					]],
+					['Inventário', 'fa-boxes', [
+						['Inventários', 'fa-clipboard-list', 'accounting/inventories', '096.01', 'Accounting\Inventories'],
+						['Correção inventário SPED', 'fa-tools', 'accounting/inventory_corrections', '096.01', 'Accounting\Inventory_corrections'],
+						['Posição do estoque inventariado', 'fa-file-alt', 'accounting/inventory_position', '096.05', 'Accounting\Inventory_position'],
+						['Movimentação de produtos do inventário', 'fa-file-alt', 'accounting/inventory_movement', '096.05', 'Accounting\Inventory_movement'],
+					]],
+				],
+				'SPED e arquivos' => [
+					['Gerar e conferir SPED', 'fa-file-code', [
+						['Gerar SPED Fiscal', 'fa-file-export', 'accounting/sped_fiscal', '383.01', 'Accounting\Sped_fiscal'],
+						['Gerar SPED Contribuições', 'fa-file-export', null, 'Contábil e Escrita > SPED > Gerar SPED Contribuições'],
+						['Espelho fiscal', 'fa-clone', 'accounting/tax_mirror', '382.01', 'Accounting\Tax_mirror'],
+						['Consulta DIME', 'fa-search', null, 'Contábil e Escrita > SPED > Consulta DIME'],
+					]],
+					['Créditos e ajustes', 'fa-hand-holding-usd', [
+						['Créditos de ICMS, ICMS ST e IPI', 'fa-hand-holding-usd', 'accounting/sped_credits', '692.01', 'Accounting\Sped_credits'],
+						['Indicador de benefício', 'fa-tags', 'accounting/sped_benefits', '692.01', 'Accounting\Sped_benefits'],
+						['CIAP', 'fa-industry', 'accounting/ciap', '398.01', 'Accounting\Ciap'],
+						['Estoque do bloco K', 'fa-boxes', 'accounting/estoque_sped', '1067.01', 'Accounting\Estoque_sped'],
+						['Ressarcimento de ST', 'fa-undo-alt', 'accounting/ressarcimento_st', '1066.01', 'Accounting\Ressarcimento_st'],
+						['Importação e antecipação (RS)', 'fa-ship', 'accounting/icms_rs', '1068.01', 'Accounting\Icms_rs'],
+					]],
+					['Outros arquivos', 'fa-file-export', [
+						['ADE COFIS 25/2010', 'fa-file-export', null, 'Contábil e Escrita > Exportação > ADE COFIS 25/2010'],
+						['ISS Fácil', 'fa-file-export', null, 'Contábil e Escrita > Exportação > ISS Fácil'],
+						['Gerar Sintegra', 'fa-file-export', null, 'Contábil e Escrita > Exportação > Gerar Sintegra'],
+						['NF-S 21/22 (Comunicação e Telecomunicação)', 'fa-file-export', null, 'Contábil e Escrita > Exportação > NF-S 21/22 (Comunicação e Telecomunicação)'],
+						['Cordilheira', 'fa-file-export', null, 'Contábil e Escrita > Exportação > Cordilheira'],
+						['Notas de produtor rural', 'fa-tractor', null, 'Contábil e Escrita > Exportação > Notas de produtor rural'],
+						['Declaração simples', 'fa-file-alt', null, 'Contábil e Escrita > Documentos > Declaração simples'],
+					]],
+				],
+				'Cadastros' => [
+					['Clientes', 'fa-users', [
+						['Clientes', 'fa-users', 'general/clients', '001.01', 'General\Clients'],
+						['Redes e grupos', 'fa-sitemap', 'general/group_mesh', '351.01', 'General\Group_mesh'],
+						['Regiões', 'fa-map', 'general/regions', '347.01', 'General\Regions'],
+						['Sub-regiões', 'fa-map-marked', 'general/subregions', '348.01', 'General\Subregions'],
+						['Atividades e profissões', 'fa-briefcase', 'general/activities', '005.01', 'General\Activities'],
+						['Aniversariantes', 'fa-birthday-cake', 'general/birthdays', '070.01', 'General\Birthdays'],
+						['Alterações dinâmicas', 'fa-random', 'general/clients_bulk', '1012.01', 'General\Clients_bulk'],
+					]],
+					['Plano e centros de custo', 'fa-sitemap', [
+						['Plano contábil', 'fa-list-ol', 'accounting/accounting_plan', '064.01', 'Accounting\Accounting_plan'],
+						['Plano contábil Receita Federal', 'fa-list-ol', 'accounting/referential_plan', '064.01', 'Accounting\Referential_plan'],
+						['Centros de custo', 'fa-project-diagram', 'financial/costs_center', '146.01', 'Financial\Costs_center'],
+					]],
+					['Cadastros gerais', 'fa-book-open', [
+						['Colaboradores', 'fa-user-tie', 'general/collaborators', '003.01', 'General\Collaborators'],
+						['Transações', 'fa-exchange-alt', 'general/transactions', '035.01', 'General\Transactions'],
+						['Séries', 'fa-hashtag', 'general/series', '037.01', 'General\Series'],
+					]],
+					['Parâmetros e utilitários', 'fa-sliders-h', [
+						['Relatório previsão contábil', 'fa-file-alt', null, 'Contábil e Escrita > Parâmetros gerais > Relatório previsão contábil'],
+						['Configurar declaração simples', 'fa-cog', null, 'Contábil e Escrita > Parâmetros gerais > Configurar declaração simples'],
+						['Configurar cores do sistema', 'fa-palette', null, 'Contábil e Escrita > Parâmetros gerais > Configurar cores do sistema'],
+						['Renumerar plano financeiro', 'fa-sort-numeric-down', null, 'Contábil e Escrita > Utilitários > Renumerar plano financeiro'],
+						['Testes ECF', 'fa-vial', null, 'Contábil e Escrita > ECF > Testes ECF'],
+					]],
+				],
 			];
-			$item_ativo_contabil = static fn (array $item): bool => isset($item[4]) && $controller == $item[4] && (!isset($item[5]) || $method == $item[5]);
-			foreach ($menu_contabil as [$grupo, $icone_grupo, $itens]):
-				$menu_open = (bool) array_filter($itens, $item_ativo_contabil);
+			echo view('templates/menu_secoes', ['secoes_menu' => $menu_contabil, 'controller' => $controller, 'metodo' => $method ?? '']);
 			?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas <?= $icone_grupo ?>"></i>
-					<p>
-						<?= $grupo ?>
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<?php foreach ($itens as $item): ?>
-						<li class="nav-item">
-							<?php if (isset($item[2])): ?>
-								<a <?= bloqueio_permissao($item[3]) ?> href="<?= base_url($item[2]) ?>" class="nav-link <?= $item_ativo_contabil($item) ? 'active' : '' ?>">
-									<i class="fas <?= $item[1] ?> nav-icon"></i>
-									<p><?= $item[0] ?></p>
-								</a>
-							<?php else: ?>
-								<a href="#" class="nav-link so-desktop" data-so-desktop="<?= esc('Contábil e Escrita > ' . $grupo . ' > ' . $item[0], 'attr') ?>">
-									<i class="fas <?= $item[1] ?> nav-icon"></i>
-									<p><?= $item[0] ?> <span class="badge badge-secondary right">desktop</span></p>
-								</a>
-							<?php endif; ?>
-						</li>
-					<?php endforeach; ?>
-				</ul>
-			</li>
-			<?php endforeach; ?>
 
 		<?php elseif (session()->get('modulo') == 8): // IMOBILIÁRIA
 		?>

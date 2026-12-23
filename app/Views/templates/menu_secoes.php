@@ -1,14 +1,18 @@
 <?php
 /**
- * Menu lateral em seções (Vendas, Compra e Estoque e Financeiro): $secoes_menu = seção => grupos [título, ícone, telas].
+ * Menu lateral em seções (Vendas, Compra e Estoque, Financeiro e Contábil e Escrita): $secoes_menu = seção => grupos [título, ícone, telas].
  * O grupo da tela aberta abre sozinho. Recebe também $controller e $metodo da página.
  * Tela: [título, ícone, rota, permissão, controller, método, integração]
  *  - permissão: com "|" basta uma delas (o aviso mostra a primeira); vazia = só o login
  *  - método: "x" só no método x, "!x" em todos menos o x, "?a=b" pelo parâmetro da URL, "url" pelo começo da rota,
  *    true/false quando o menu já calculou se é a tela aberta
  *  - integração: a tela só aparece com ela ativa em alguma empresa liberada ao usuário (Integracoes::ativaNoMenu)
+ * Tela que ainda só existe no SAX desktop: [título, ícone, null, caminho no menu do desktop] (o clique avisa onde fica)
  */
 $tela_aberta = static function (array $item) use ($controller, $metodo): bool {
+	if ($item[2] === null) {
+		return false;
+	}
 	$quando = $item[5] ?? '';
 	if ($controller !== '\App\Controllers\\' . $item[4]) {
 		return false;
@@ -49,6 +53,14 @@ foreach ($secoes_menu as $secao => $grupos):
 	</a>
 	<ul class="nav nav-treeview">
 		<?php foreach ($itens as $item):
+			if ($item[2] === null): ?>
+			<li class="nav-item">
+				<a href="#" class="nav-link so-desktop" data-so-desktop="<?= esc($item[3], 'attr') ?>">
+					<i class="fas <?= $item[1] ?> nav-icon"></i>
+					<p><?= $item[0] ?> <span class="badge badge-secondary right">desktop</span></p>
+				</a>
+			</li>
+		<?php continue; endif;
 			$permissoes = array_filter(explode('|', $item[3]));
 		?>
 			<li class="nav-item">
