@@ -5,6 +5,7 @@ import { abrirVinculoLojaIntegrada, marcarItemMenu } from "../../../helpers/loja
 import { abrirVinculoDistribuidor, marcarItemMenuDistribuidor } from "../../../helpers/distribuidor_vinculo.js";
 import { abrirVinculoCommerceplus, marcarItemMenuCommerceplus } from "../../../helpers/commerceplus_vinculo.js";
 import { abrirVinculoSisEcommerce, marcarItemMenuSis } from "../../../helpers/sisecommerce_vinculo.js";
+import { abrirVinculoTray, marcarItemMenuTray } from "../../../helpers/tray_vinculo.js";
 import { abrirBalancasProduto, marcarItemBalanca } from "../../../helpers/balanca_vinculo.js";
 import { abrirAnunciosXkey, marcarItemMenu as marcarXkey } from "../../../helpers/xkeymarketplace_catalogo.js";
 import { abrirVinculoMercos, marcarItemMercos } from "../../../helpers/mercos_vinculo.js";
@@ -31,6 +32,7 @@ import { executarAcaoComposicao } from "./composicao_inventario.js";
  * API Distribuidor: situação do produto no distribuidor por empresa e "Enviar agora" (helpers/distribuidor_vinculo.js), idem.
  * Commerceplus: vínculo por empresa (integrar, ativo na loja, SKU) e "Enviar agora" (helpers/commerceplus_vinculo.js), idem.
  * SIS eCommerce: o mesmo vínculo para a SIS eCommerce (helpers/sisecommerce_vinculo.js), com a mesma regra de exibição.
+ * Tray: vínculo por empresa (integrar, disponível, códigos, saldo fixo e margem) e "Enviar agora" (helpers/tray_vinculo.js), idem.
  * Balanças: em quais balanças etiquetadoras o produto vai e a tabela do preço, por empresa (helpers/balanca_vinculo.js,
  * Produtos > Integrações > Balanças do desktop); o item só aparece com a integração com balanças ligada.
  * Xkey Marketplace: anúncios do produto por empresa (SKU, canais, fotos) e "Enviar agora" (helpers/xkeymarketplace_catalogo.js);
@@ -89,6 +91,7 @@ const GRUPOS = [
         ["distribuidor", "fa-truck-loading", "API Distribuidor"],
         ["commerceplus", "fa-shopping-bag", "Commerceplus"],
         ["sisecommerce", "fa-shopping-basket", "SIS eCommerce"],
+        ["tray", "fa-shopping-cart", "Tray"],
         ["balancas", "fa-weight", "Balanças"],
         ["xkeymarketplace", "fa-store", "Xkey Marketplace"],
         ["mercos", "fa-handshake", "Mercos"],
@@ -104,7 +107,7 @@ const ajustes = { rotulos: {}, acoes: {} };
 export function itensMenu(p) {
     lembrar(p);
     const grupos = GRUPOS.map(([nome, itens]) => [nome, itens.map(([acao, icone, texto]) => [acao, icone, ajustes.rotulos[acao] || (acao === "destacar" && p.destacar_grid === "S" ? "Remover destaque" : texto)])]);
-    const html = marcarItemMenuAnyMarket(marcarItemMercos(marcarXkey(marcarItemBalanca(marcarItemMenuSis(marcarItemMenuDistribuidor(marcarItemMenuCommerceplus(marcarItemMenu(apagarItensEstoque(montarItens(grupos, { atributo: "acao-produto", codigo: p.codigo }), p)))))))));
+    const html = marcarItemMenuAnyMarket(marcarItemMercos(marcarXkey(marcarItemBalanca(marcarItemMenuTray(marcarItemMenuSis(marcarItemMenuDistribuidor(marcarItemMenuCommerceplus(marcarItemMenu(apagarItensEstoque(montarItens(grupos, { atributo: "acao-produto", codigo: p.codigo }), p))))))))));
     // Produto sem controle de lote/série (quando já se sabe, ex.: na prévia): item apagado; o clique explica, como o desktop
     return p.lote_serie === "N" ? html.replace('class="dropdown-item" href="#" data-acao-produto="lotes"', `class="dropdown-item text-muted" href="#" title="${SEM_LOTE}" data-acao-produto="lotes"`) : html;
 }
@@ -379,6 +382,7 @@ export function ligarAcoesProduto({ rotulos = {}, acoes = {} } = {}) {
             case "distribuidor": abrirVinculoDistribuidor(p.codigo, p.descricao); break;
             case "commerceplus": abrirVinculoCommerceplus("produto", p.codigo, p.descricao); break;
             case "sisecommerce": abrirVinculoSisEcommerce("produto", p.codigo, p.descricao); break;
+            case "tray": abrirVinculoTray("produto", p.codigo, p.descricao); break;
             case "balancas": abrirBalancasProduto(p.codigo, p.descricao, avisoPermissao("alterar")); break;
             case "xkeymarketplace": abrirAnunciosXkey("produto", p.codigo, p.descricao); break;
             case "mercos": abrirVinculoMercos("produto", p.codigo, p.descricao); break;
