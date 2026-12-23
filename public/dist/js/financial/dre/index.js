@@ -275,7 +275,7 @@ function linhaDaVariavel(l, v) {
     const operacao = v.operador === "-" ? " · subtrai" : (l.variaveis.length > 1 ? " · soma" : "");
     const acumulado = acumuladoDaVariavel(v);
     return `<tr class="linha-conta linha-variavel" data-no="v${l.ordem}-${v.codigo}" data-bloco="${l.ordem}" data-variavel="${v.codigo}" data-cadeia="b${l.ordem}">
-        <td class="col-linha" style="padding-left:1.85rem"><span class="btn-arvore-vazio"><i class="fas fa-square-root-alt"></i></span>${v.identificador ? `<span class="grid-numero mr-1">${escapar(v.identificador)}</span>` : ""}<span class="nome-conta">${escapar(v.nome || l.nome)}</span>${selo}
+        <td class="col-linha" style="padding-left:1.85rem"><span class="btn-arvore-vazio"><i class="fas fa-square-root-alt"></i></span><span class="nome-conta">${escapar(v.nome || l.nome)}</span>${selo}
             <div class="grid-subtitulo">Variável · ${origem}${operacao}${l.sinal === "-" && l.variaveis.length === 1 ? " · entra negativa no bloco" : ""}</div></td>
         ${dre.periodos.map((p) => celulaVariavel(l, v, p)).join("")}
         ${varios ? `<td class="valor valor-var-acum${acumulado < 0 ? " valor-negativo" : ""}">${formatar(acumulado)}</td>` : ""}

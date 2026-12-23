@@ -25,8 +25,6 @@
         .tabela-dre { --dre-recuo: .35rem; }
         .tabela-dre .col-linha { width: 40vw; min-width: 40vw; max-width: 40vw; overflow-wrap: break-word; }
         .tabela-dre .btn-arvore-vazio { width: 14px; }
-        /* Só o nome da variável: com o identificador ao lado, a palavra quebrava no meio */
-        .tabela-dre tr.linha-variavel .col-linha .grid-numero { display: none; }
     }
     /* Janela de títulos no celular e no tablet: um cartão por título (dois por linha no tablet), com o cliente e o valor no
        DRE em destaque, sem rolar para o lado */

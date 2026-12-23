@@ -319,10 +319,10 @@ class Dre extends BaseController
         return $v ? [(object) array_merge((array) $v, ['operador' => '+', 'editavel' => !empty($linha->editavel), 'valores' => $linha->brutos ?? null])] : [];
     }
 
-    /** Nome da variável do bloco no item da árvore (identificador - nome, a origem e a operação). */
+    /** Nome da variável do bloco no item da árvore (nome, a origem e a operação). */
     private static function nomeVariavel($linha, $v): string
     {
-        $nome = trim((!empty($v->identificador) ? $v->identificador . ' - ' : '') . ($v->nome ?: $linha->nome));
+        $nome = trim((string) ($v->nome ?: $linha->nome));
         $operacao = $v->operador === '-' ? ', subtrai' : (count(self::variaveisDoBloco($linha)) > 1 ? ', soma' : '');
         return $nome . ' (' . (!empty($v->editavel) ? 'digitada' : 'calculada') . $operacao . ')';
     }
