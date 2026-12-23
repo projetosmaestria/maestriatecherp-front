@@ -4,6 +4,7 @@ import { tratarConflitoVenda, versaoDoFormulario } from "../../helpers/conflito_
 import { configBuscaProjeto, textoProjeto, configBuscaAtividade, textoAtividade } from "../../helpers/buscas/financeiro.js";
 // "Cotar frete" na Datafrete (só com a integração ativa)
 import "./utils/cotacao_datafrete.js";
+import { corpoEntrega } from "./utils/endereco_entrega.js";
 
 /*
  * Complementos do formulário único de Vendas (sales/budget, gravado por pages/sales_new.js em /pedidos_venda):
@@ -282,7 +283,7 @@ function prepararDadosGerais() {
 
     $("#salvar_btn").on("click", async function () {
         if (window.formularioVendaConflito) return;
-        const corpo = {};
+        const corpo = { ...corpoEntrega() };
         if (versaoDoFormulario()) corpo.versao = versaoDoFormulario();
         for (const c of DADOS_GERAIS) {
             const $c = $("#" + c);

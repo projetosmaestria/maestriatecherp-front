@@ -15,6 +15,8 @@ export const estado = {
     quantidadeBase: 0, // quantidade da ordem quando os componentes foram calculados (para reescalar)
     operacoes: [],
     pedidos: [],
+    caracteristicas: [], // [{ caracteristica, descricao, unidade, tipo: NUMERO|TEXTO, valor }]
+    caracteristicasEditadas: false,
     travas: [], // motivos que travam quantidade e componentes (apontamento, separação, encerramento parcial)
     encerrada: false,
 };

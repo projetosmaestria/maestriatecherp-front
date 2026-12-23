@@ -1,5 +1,5 @@
 /*
- * Aviso no menu Financeiro > Movimentação > Conciliação de cartões: quantos pagamentos da Conciliadora estão
+ * Aviso no menu Financeiro > Cartões e marketplace > Conciliação de cartões: quantos pagamentos da Conciliadora estão
  * prontos para conciliar (do dia 1 até hoje, nas empresas liberadas). Os números vêm da rotina agendada da API
  * (GET /conciliacao_cartao/avisos); sem resumo ainda, a API consulta em segundo plano e o menu tenta de novo.
  */

@@ -7,6 +7,7 @@ import { configBuscaPlanoFinanceiro, textoPlanoFinanceiro } from "../helpers/bus
 /*
  * Juros, índice financeiro e atualização monetária do título ("Mais ações" de Recebimentos, Cobranças e Pagamentos):
  *
+ * Demonstrativo: PDF do valor original ao total, com o índice mês a mês (mesmas permissões do índice).
  *   itensCorrecao("R" | "P", t, { usaIndice })   itens do menu que valem para o título
  *   abrirCorrecao({ tipo, acao, titulo, aoConcluir })   janela da ação
  *
@@ -17,7 +18,7 @@ import { configBuscaPlanoFinanceiro, textoPlanoFinanceiro } from "../helpers/bus
  */
 
 const ROTA = { R: "contas_receber", P: "contas_pagar" };
-const ACOES = { juros: 1, "simular-indice": 1, "ver-indice": 1, "atualizacao-monetaria": 1 };
+const ACOES = { juros: 1, demonstrativo: 1, "simular-indice": 1, "ver-indice": 1, "atualizacao-monetaria": 1 };
 export const ehCorrecao = (acao) => Object.prototype.hasOwnProperty.call(ACOES, acao);
 
 const comData = (d) => /^\d{4}-\d{2}-\d{2}/.test(String(d || "")) && String(d) > "1900-01-01";
@@ -43,6 +44,10 @@ export function itensCorrecao(tipo, t, { usaIndice = false } = {}) {
         itens.push(["juros", "fa-calculator", "Calcular juros", { indisponivel: fechado }]);
         if (usaIndice && pago) itens.push(["ver-indice", "fa-chart-line", "Ver atualização pelo índice"]);
         else if (usaIndice) itens.push(["simular-indice", "fa-chart-line", "Simular atualização pelo índice", { indisponivel: fechado || (t.tem_indice ? "" : "Este título não tem índice financeiro.") }]);
+        if (usaIndice) {
+            const semIndice = t.tem_indice ? "" : "Este título não tem índice financeiro.";
+            itens.push(["demonstrativo", "fa-file-pdf", "Demonstrativo da atualização (PDF)", { permissao: pago ? "ver-indice" : "simular-indice", indisponivel: pago ? "" : fechado || semIndice }]);
+        }
     }
     if (t.tem_moeda) itens.push(["atualizacao-monetaria", "fa-coins", "Atualização monetária", { indisponivel: fechado }]);
     return itens;
@@ -50,6 +55,7 @@ export function itensCorrecao(tipo, t, { usaIndice = false } = {}) {
 
 export function abrirCorrecao({ tipo, acao, titulo, aoConcluir = () => {} }) {
     if (acao === "juros") return calculadora(titulo);
+    if (acao === "demonstrativo") return window.open(`${base()}/financial/receipts/demonstrativo/${encodeURIComponent(titulo.codigo)}`, "_blank");
     if (acao === "simular-indice") return simularIndice(titulo);
     if (acao === "ver-indice") return verIndice(titulo);
     return atualizacaoMonetaria(tipo, titulo, aoConcluir);

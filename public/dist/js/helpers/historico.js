@@ -11,6 +11,9 @@ import { api_get } from "./api/get.js";
  * Histórico agrupado (registro + partes ligadas a ele, numa lista só): informe o endpoint da API que monta
  * a lista, no lugar de tabela/registroId. Cada item traz `parte` (ex.: "Entrada"), exibida ao lado da ação:
  *   iniciarHistorico({ endpoint: `/apontamento/${cod}/historico` });
+ *
+ * Prévia (painel lateral) ou janela montada no JS: inclua na view 'includes/modelo_historico' e ponha no HTML
+ *   blocoHistorico({ endpoint, parametros })   // "" sem a permissão; a lista é buscada ao abrir a seção
  */
 
 const POR_PAGINA = 20;
@@ -102,3 +105,23 @@ export function iniciarHistorico({ tabela, registroId, endpoint = "", parametros
     });
     $mais.on("click", carregar);
 }
+
+let sequencia = 0;
+
+/** HTML da seção de histórico para prévias e janelas, com id próprio (pode haver mais de uma aberta na tela). */
+export function blocoHistorico({ endpoint, parametros = {} }) {
+    const modelo = document.getElementById("modelo_historico_registro");
+    if (!modelo) return "";
+    const id = `historico_registro_${++sequencia}`;
+    return modelo.innerHTML.replace(/secao_historico/g, id)
+        .replace(`id="${id}"`, `id="${id}" data-historico="${escapar(JSON.stringify({ endpoint, parametros }))}"`);
+}
+
+// Um ouvinte só para todos os blocos: na primeira abertura, liga a seção e busca a lista
+$(document).on("show.bs.collapse", "[data-historico]", function () {
+    const $secao = $(this);
+    const dados = JSON.parse($secao.attr("data-historico"));
+    $secao.removeAttr("data-historico");
+    iniciarHistorico({ ...dados, secao: $secao });
+    $secao.triggerHandler("show.bs.collapse");
+});

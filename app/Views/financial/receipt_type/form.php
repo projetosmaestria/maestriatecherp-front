@@ -46,7 +46,7 @@ $momentos = ['juros' => 'Juros', 'multa' => 'Multa', 'desconto' => 'Desconto'];
     </div>
 </div>
 
-<div class="content tela">
+<div class="content tela" <?= bloqueio_permissao('101.06', 'data-aviso-impressao-cobranca') ?>>
     <div class="container-fluid">
         <form id="form-cadastro" novalidate onsubmit="return false">
             <?php if ($method == 'view' || $method == 'edit'): ?>
@@ -186,6 +186,10 @@ $momentos = ['juros' => 'Juros', 'multa' => 'Multa', 'desconto' => 'Desconto'];
                     </div>
                 </div>
             </div>
+
+            <?php // Link de pagamento (XKEY Pagamentos): usa $busca e $bloqueio daqui ?>
+            <?php include APPPATH . 'Views/financial/receipt_type/link_pagamento.php' ?>
+            <?php include APPPATH . 'Views/financial/receipt_type/bbpay.php' ?>
 
             <?= $this->include('includes/campo_projuris') ?>
 
@@ -626,6 +630,10 @@ $momentos = ['juros' => 'Juros', 'multa' => 'Multa', 'desconto' => 'Desconto'];
             <div class="barra-acoes">
                 <?php if ($leitura): ?>
                     <a href="<?= base_url('financial/receipt_type') ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i> Voltar</a>
+                    <div class="btn-group dropup">
+                        <button type="button" class="btn btn-light border dropdown-toggle" data-toggle="dropdown" aria-expanded="false"><i class="fas fa-ellipsis-h mr-1"></i> Mais ações</button>
+                        <div class="dropdown-menu dropdown-menu-right menu-acoes-registro" id="menu_mais_acoes"></div>
+                    </div>
                     <a <?= bloqueio_permissao('101.03') ?> href="<?= base_url('financial/receipt_type/edit/' . $id) ?>" class="btn btn-primary"><i class="fas fa-pen mr-1"></i> Editar</a>
                 <?php else: ?>
                     <a href="<?= base_url('financial/receipt_type') ?>" class="btn btn-outline-secondary">Cancelar</a>

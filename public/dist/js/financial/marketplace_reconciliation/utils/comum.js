@@ -35,6 +35,11 @@ export const SITUACOES = {
     IGNORADA: { rotulo: "Ignorada", cor: "#94a3b8" },
 };
 
+// Filtro à parte das situações: vendas com tarifa diferente da comissão do pedido (parâmetro REGRAS_COMISSAO_MARKETPLACE)
+export const FILTRO_COMISSAO = "COMISSAO_DIFERE";
+export const comissaoDifere = (v) => !!(v && v.comissoes && v.comissoes.difere);
+export const rotuloSituacao = (s) => (s === FILTRO_COMISSAO ? "Comissão difere" : (SITUACOES[s] || { rotulo: s }).rotulo);
+
 /** Selo da situação e, na grid, uma linha curta com o motivo. */
 export function seloSituacao(v, comDetalhe = true) {
     const s = SITUACOES[v.situacao] || { rotulo: v.situacao, cor: "#6b7280" };
@@ -48,6 +53,7 @@ export function seloSituacao(v, comDetalhe = true) {
         else if (v.situacao === "OUTROS") detalhe = `<div class="grid-subtitulo">${escapar(v.tipo_texto)}</div>`;
         else if (v.vinculo_manual) detalhe = '<div class="grid-subtitulo"><i class="fas fa-link mr-1"></i>Vínculo manual</div>';
     }
+    if (comDetalhe && comissaoDifere(v)) detalhe += '<div class="grid-subtitulo text-warning" title="As tarifas do relatório são diferentes da comissão calculada para o pedido. A baixa continua permitida."><i class="fas fa-percentage mr-1"></i>Comissão difere</div>';
     return `<span class="mkt-selo" style="background:${s.cor}">${s.rotulo}</span>${detalhe}`;
 }
 

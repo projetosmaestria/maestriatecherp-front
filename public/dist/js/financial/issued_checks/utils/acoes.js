@@ -1,5 +1,6 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { itensMenu, janela, tabela as tabelaHtml, moeda, dataBr, escapar, base } from "../../../helpers/acoes_registro.js";
+import { imprimirCheque } from "./imprimir.js";
 import { campoBusca, ligarBuscas, valorCampo, BUSCAS } from "./campos.js";
 
 /*
@@ -373,7 +374,7 @@ export function ligarAcoes({ registro = () => null, aoConcluir }) {
             case "devolver": return devolver(codigo, aoConcluir);
             case "reapresentar": return reapresentar(codigo, aoConcluir);
             case "imprimir":
-                return Swal.fire({ icon: "info", title: "Imprimir cheque", text: "A impressão de cheques usa o formulário e a impressora matricial configurados na conta (Contas movimento no SAX desktop). Imprima pelo SAX desktop.", confirmButtonColor: "#3d5170" });
+                return imprimirCheque(codigo);
             case "cancelar": {
                 const c = await chequePara(codigo, "cancelar", "Cancelar cheque");
                 if (c && (await cancelar([codigo], rotulo))) aoConcluir();
