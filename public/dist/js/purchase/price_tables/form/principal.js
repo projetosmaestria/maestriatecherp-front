@@ -1,9 +1,11 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
-import { abrirBusca } from "../../../helpers/modal_busca.js";
+import { buscarTabelaPreco } from "../../../helpers/buscas/tabela_preco.js";
+import { avisoPermissao } from "../../../helpers/permissao.js";
 import { escapar, moeda, dataBr, listaPaginada, abrirTelaFiltrada, condicaoEm } from "../../../helpers/acoes_registro.js";
 import { itensMenu, ligarAcoesTabela } from "../utils/acoes.js";
+import { abrirRecalculo } from "../utils/recalculo.js";
 import { selos } from "../utils/listagem.js";
 
 /*
@@ -160,6 +162,13 @@ function validar() {
     return false;
 }
 
+// A tabela base ou o reajuste mudou: os preços gravados ainda são os antigos até atualizar pela base
+function regraDaBaseMudou(salva) {
+    if (!Number(salva.tabela_base_id)) return false;
+    if (!registro) return true;
+    return ["tabela_base_id", "tipo_reajuste", "reajuste"].some((c) => String(salva[c]) !== String(registro[c]));
+}
+
 async function salvar() {
     if (!validar()) return;
     const $botao = $("#btn_salvar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Salvando...');
@@ -174,26 +183,26 @@ async function salvar() {
     }
     alterado = false;
     toastr["success"](modo === "edit" ? "Tabela de preços atualizada." : "Tabela de preços cadastrada com todos os produtos (preço zerado).", "Sucesso");
-    setTimeout(() => (location.href = urlBase() + "/purchase/price_tables"), 700);
+    const voltar = () => (location.href = urlBase() + "/purchase/price_tables");
+    const salva = resultado.dados || {};
+    if (regraDaBaseMudou(salva) && !avisoPermissao("recalculo")) {
+        const resposta = await Swal.fire({
+            icon: "question", title: "Atualizar os preços agora?", showCancelButton: true, confirmButtonText: "Ver a prévia", cancelButtonText: "Agora não",
+            text: `${registro ? "A tabela base ou o reajuste mudou, mas os preços gravados continuam os mesmos." : "Os produtos entraram na tabela com o preço zerado."} Os preços podem ser calculados agora pela tabela ${salva.tabela_base}. Você vê a prévia antes de gravar.`,
+        });
+        if (resposta.isConfirmed) return abrirRecalculo(salva, "base", { aoFechar: voltar });
+        return voltar();
+    }
+    setTimeout(voltar, 700);
 }
 
 // ---------- Busca da tabela base ----------
 
 function buscarBase() {
-    abrirBusca({
+    buscarTabelaPreco({
         titulo: "Tabela base",
-        endpoint: "/tabela_preco_cadastro/",
         // Esconde a própria tabela e as que já têm base (só um nível de dependência)
         params: () => ({ sem_base: 1, ...($("#id").val() ? { excluir: $("#id").val() } : {}) }),
-        placeholder: "Descrição, código externo ou código",
-        ordem: { campo: "descricao", ordem: "asc" },
-        item: (t) => ({
-            codigo: t.codigo,
-            titulo: t.descricao,
-            subtitulo: `${(Number(t.produtos) || 0).toLocaleString("pt-BR")} produto(s) com preço`,
-            detalhes: [{ icone: "fa-calculator", texto: t.ajuste_custo === "L" ? "Ajuste pelo lucro bruto" : "Ajuste pelos preços de venda" }],
-            selo: t.ativo === "N" ? { texto: "Inativa", cor: "secondary" } : t.padrao === "S" ? { texto: "Padrão", cor: "primary" } : null,
-        }),
         aoSelecionar: (t) => {
             definirBase(t.codigo, `${t.codigo} - ${t.descricao}`);
             $("#ajuste_custo").val(t.ajuste_custo);
