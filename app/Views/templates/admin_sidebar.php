@@ -10,7 +10,7 @@
 
 <!-- Sidebar Menu -->
 <nav class="mt-2">
-	<ul class="nav nav-pills nav-sidebar flex-column nav-child-indent" data-widget="treeview" role="menu" data-accordion="<?= in_array((int) session()->get('modulo'), [1, 2, 3, 4], true) ? 'true' : 'false' ?>">
+	<ul class="nav nav-pills nav-sidebar flex-column nav-child-indent" data-widget="treeview" role="menu" data-accordion="<?= in_array((int) session()->get('modulo'), [1, 2, 3, 4, 5, 6, 7], true) ? 'true' : 'false' ?>">
 		<!-- Módulo principal -->
 		<li class="nav-item <?= ($controller == "\App\Controllers\Modulos") ? 'menu-open' : '' ?>">
 			<a href="<?= base_url('modulos') ?>" class="nav-link <?= ($controller == "\App\Controllers\Modulos") ? 'active' : '' ?>">
@@ -497,501 +497,173 @@
 
 		<?php elseif (session()->get('modulo') == 5): // PEDAGOGIA
 		?>
-			<?php
-			// Menu do desktop (u_menupedagogico), na mesma ordem. Item com rota abre a tela do SAX Web; sem rota ainda só
-			// existe no desktop: aparece com a marca "desktop" e o clique avisa onde fica.
-			// "Novo pacote", "Novo sub-pacote", "Novo cadastro de disciplina" e "Novo cadastro de sala" do desktop são o botão Novo das listagens.
-			// Item: [título, ícone, rota, permissão, cadastro, controller] (permissão [] = sem permissão própria)
-			$menu_pedagogia = [
-				['Tela inicial', 'fa-home', [
-					['Dashboard', 'fa-tachometer-alt', 'pedagogia/home', [], null, '\App\Controllers\Pedagogia\Dashboard'],
-				]],
-				['Vendas', 'fa-file-signature', [
-					['Contratos', 'fa-file-contract', 'general/sales_contracts', has_permission('019.01') ? [] : '017.01', null, '\App\Controllers\General\Sales_contracts'],
-				]],
-				['Cursos', 'fa-graduation-cap', [
-					['Cursos', 'fa-graduation-cap', 'pedagogia/cadastros/cursos', '1055.01', 'cursos'],
-					['Pacotes', 'fa-box-open', 'pedagogia/cadastros/pacotes', '1056.01', 'pacotes'],
-					['Sub-pacotes', 'fa-layer-group', 'pedagogia/cadastros/sub_pacotes', '1056.01', 'sub_pacotes'],
-				]],
-				['Disciplinas', 'fa-book', [
-					['Disciplinas', 'fa-book', 'pedagogia/cadastros/disciplinas', '1057.01', 'disciplinas'],
-					['Aulas / conteúdos', 'fa-chalkboard', 'pedagogia/cadastros/disciplinas', '1057.01', 'aulas_conteudos'],
-				]],
-				['Salas de aula', 'fa-door-open', [
-					['Salas', 'fa-door-open', 'pedagogia/cadastros/salas', '1058.01', 'salas'],
-				]],
-				['Turmas', 'fa-users', [
-					['Turmas', 'fa-users', 'pedagogia/cadastros/turmas', '434.01', 'turmas'],
-					['Pautas de chamada', 'fa-clipboard-list', 'pedagogia/cadastros/pautas', '1059.01', 'pautas'],
-					['Transferências', 'fa-exchange-alt', 'pedagogia/cadastros/transferencias', '1062.01', 'transferencias'],
-					['Avaliações', 'fa-star-half-alt', 'pedagogia/cadastros/avaliacoes', '1061.01', 'avaliacoes'],
-					['Aluno x presença', 'fa-user-check', 'pedagogia/cadastros/presencas', '1059.01', 'presencas'],
-				]],
-				['Atividade extra classe', 'fa-running', [
-					['Atividades', 'fa-running', 'pedagogia/cadastros/extra_classes', '463.01', 'extra_classes'],
-					['Matrículas', 'fa-id-card', 'pedagogia/cadastros/extra_matriculas', '463.01', 'extra_matriculas'],
-				]],
-				['Agendamentos', 'fa-calendar-alt', [
-					['Feriados', 'fa-calendar-day', 'financial/holidays', '1026.01', null, '\App\Controllers\Financial\Holidays'],
-					['Reposições', 'fa-redo', 'pedagogia/cadastros/reposicoes', '1059.01', 'reposicoes'],
-				]],
-				['Parâmetros gerais', 'fa-sliders-h', [
-					['Parâmetros gerais', 'fa-sliders-h', 'pedagogia/parametros_gerais', '315.01', null, '\App\Controllers\Param\Companies'],
-				]],
-			];
-			// Cadastro aberto: o segmento da rota (pedagogia/cadastros/<cadastro>) marca o item ativo
-			// (a chamada da aula, em Pedagogia\Pautas, marca "Pautas de chamada")
-			$cadastro_pedagogia = $controller == '\App\Controllers\Pedagogia\Cadastros' ? (string) service('uri')->getSegment(3)
-				: ($controller == '\App\Controllers\Pedagogia\Pautas' ? 'pautas' : '');
-			$item_ativo = static fn (array $item): bool => (isset($item[4]) && $item[4] !== null && $cadastro_pedagogia === $item[4]) || (isset($item[5]) && $controller == $item[5]);
-			foreach ($menu_pedagogia as [$grupo, $icone_grupo, $itens]):
-				$menu_open = (bool) array_filter($itens, $item_ativo);
-			?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas <?= $icone_grupo ?>"></i>
-					<p>
-						<?= $grupo ?>
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<?php foreach ($itens as $item): ?>
-						<li class="nav-item">
-							<?php if (isset($item[2])): ?>
-								<a <?= bloqueio_permissao($item[3]) ?> href="<?= base_url($item[2]) ?>" class="nav-link <?= $item_ativo($item) ? 'active' : '' ?>">
-									<i class="fas <?= $item[1] ?> nav-icon"></i>
-									<p><?= $item[0] ?></p>
-								</a>
-							<?php else: ?>
-								<a href="#" class="nav-link so-desktop" data-so-desktop="<?= esc('Pedagogia > ' . $grupo . ' > ' . $item[0], 'attr') ?>">
-									<i class="fas <?= $item[1] ?> nav-icon"></i>
-									<p><?= $item[0] ?> <span class="badge badge-secondary right">desktop</span></p>
-								</a>
-							<?php endif; ?>
-						</li>
-					<?php endforeach; ?>
-				</ul>
-			</li>
-			<?php endforeach; ?>
-
-		<?php elseif (session()->get('modulo') == 6): // CRM E BI
-		?>
-			<!-- Vendas e Faturamento -->
-			<?php $menu_open = in_array($controller, ["\App\Controllers\Crm\Sales_dashboard", "\App\Controllers\Crm\Sellers_dashboard", "\App\Controllers\Crm\Profitability", "\App\Controllers\Crm\Customers", "\App\Controllers\Crm\Reactivation", "\App\Controllers\Crm\Products", "\App\Controllers\Crm\Regions", "\App\Controllers\Crm\Cross_sell", "\App\Controllers\Crm\Services"]); ?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-chart-line"></i>
-					<p>
-						Vendas e Faturamento
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('394.01') ?> href="<?= base_url('crm/sales_dashboard') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Sales_dashboard") ? 'active' : '' ?>">
-							<i class="fas fa-tachometer-alt nav-icon"></i>
-							<p>Dashboard de vendas</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('721.01') ?> href="<?= base_url('crm/sellers_dashboard') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Sellers_dashboard") ? 'active' : '' ?>">
-							<i class="fas fa-users nav-icon"></i>
-							<p>Dashboard de vendedores</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao(['394.01', '394.04']) ?> href="<?= base_url('crm/profitability') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Profitability") ? 'active' : '' ?>">
-							<i class="fas fa-percentage nav-icon"></i>
-							<p>Lucratividade de pedidos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('394.01') ?> href="<?= base_url('crm/customers') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Customers") ? 'active' : '' ?>">
-							<i class="fas fa-user-tag nav-icon"></i>
-							<p>Segmentação de clientes</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('394.01') ?> href="<?= base_url('crm/reactivation') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Reactivation") ? 'active' : '' ?>">
-							<i class="fas fa-user-clock nav-icon"></i>
-							<p>Reativação de clientes</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('394.01') ?> href="<?= base_url('crm/products') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Products") ? 'active' : '' ?>">
-							<i class="fas fa-boxes nav-icon"></i>
-							<p>Segmentação de produtos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('394.01') ?> href="<?= base_url('crm/grades') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Grades") ? 'active' : '' ?>">
-							<i class="fas fa-th nav-icon"></i>
-							<p>Segmentação de grade</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('394.01') ?> href="<?= base_url('crm/regions') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Regions") ? 'active' : '' ?>">
-							<i class="fas fa-map-marked-alt nav-icon"></i>
-							<p>Vendas por região</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('394.01') ?> href="<?= base_url('crm/cross_sell') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Cross_sell") ? 'active' : '' ?>">
-							<i class="fas fa-shopping-basket nav-icon"></i>
-							<p>Cross-sell</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('394.01') ?> href="<?= base_url('crm/services') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Services") ? 'active' : '' ?>">
-							<i class="fas fa-tools nav-icon"></i>
-							<p>Serviços</p>
-						</a>
-					</li>
-				</ul>
-			</li>
-
-			<!-- Compras e Estoque -->
-			<?php $menu_open = in_array($controller, ["\App\Controllers\Crm\Stock_evolution", "\App\Controllers\Crm\Purchase_orders"]); ?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-warehouse"></i>
-					<p>
-						Compras e Estoque
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('051.01') ?> href="<?= base_url('crm/stock_evolution') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Stock_evolution") ? 'active' : '' ?>">
-							<i class="fas fa-chart-area nav-icon"></i>
-							<p>Evolução do estoque</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('027.01') ?> href="<?= base_url('crm/purchase_orders') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Purchase_orders") ? 'active' : '' ?>">
-							<i class="fas fa-file-invoice-dollar nav-icon"></i>
-							<p>Pedidos de compra</p>
-						</a>
-					</li>
-				</ul>
-			</li>
-
-			<!-- Financeiro -->
-			<?php $menu_open = in_array($controller, ["\App\Controllers\Crm\Cash_flow", "\App\Controllers\Crm\Receivables", "\App\Controllers\Crm\Payables", "\App\Controllers\Crm\Cards"]); ?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-coins"></i>
-					<p>
-						Financeiro
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('150.01') ?> href="<?= base_url('crm/cash_flow') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Cash_flow") ? 'active' : '' ?>">
-							<i class="fas fa-exchange-alt nav-icon"></i>
-							<p>Fluxo de caixa realizado</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('102.01') ?> href="<?= base_url('crm/receivables') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Receivables") ? 'active' : '' ?>">
-							<i class="fas fa-file-invoice-dollar nav-icon"></i>
-							<p>Contas a receber</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('115.01') ?> href="<?= base_url('crm/payables') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Payables") ? 'active' : '' ?>">
-							<i class="fas fa-file-invoice nav-icon"></i>
-							<p>Contas a pagar</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('158.01') ?> href="<?= base_url('crm/cards') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Cards") ? 'active' : '' ?>">
-							<i class="fas fa-credit-card nav-icon"></i>
-							<p>Cartões</p>
-						</a>
-					</li>
-				</ul>
-			</li>
-
-			<!-- PPCP -->
-			<?php $menu_open = in_array($controller, ["\App\Controllers\Crm\Production_orders"]); ?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-industry"></i>
-					<p>
-						PPCP
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('424.01') ?> href="<?= base_url('crm/production_orders') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Production_orders") ? 'active' : '' ?>">
-							<i class="fas fa-clipboard-list nav-icon"></i>
-							<p>Ordens de produção</p>
-						</a>
-					</li>
-				</ul>
-			</li>
-
-			<!-- Leads (191), Funil de leads (191.01), Oportunidades (190), Funil de vendas (190.07) e Minhas tarefas (tarefas de projeto e do CRM) -->
-			<?php $crm_funil = strpos(current_url(), '/crm/oportunidades/funil') !== false; ?>
-			<?php $crm_funil_leads = strpos(current_url(), '/crm/leads/funil') !== false; ?>
+			<!-- Tela Inicial (sem "menu-open", como em Vendas) -->
+			<?php $tela_inicial = in_array($controller, ["\App\Controllers\Pedagogia\Dashboard"], true); ?>
 			<li class="nav-item">
-				<a <?= bloqueio_permissao('191.01') ?> href="<?= base_url('crm/leads') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Leads" && !$crm_funil_leads) ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-user-plus"></i>
-					<p>Leads</p>
-				</a>
-			</li>
-			<li class="nav-item">
-				<a <?= bloqueio_permissao('443.01') ?> href="<?= base_url('crm/leads_historico') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\LeadsHistorico") ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-history"></i>
-					<p>Histórico de leads</p>
-				</a>
-			</li>
-			<li class="nav-item">
-				<a <?= bloqueio_permissao('191.01') ?> href="<?= base_url('crm/leads/funil') ?>" class="nav-link <?= $crm_funil_leads ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-funnel-dollar"></i>
-					<p>Funil de leads</p>
-				</a>
-			</li>
-			<li class="nav-item">
-				<a <?= bloqueio_permissao('190.01') ?> href="<?= base_url('crm/oportunidades') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Oportunidades" && !$crm_funil) ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-handshake"></i>
-					<p>Oportunidades</p>
-				</a>
-			</li>
-			<li class="nav-item">
-				<a <?= bloqueio_permissao('190.07') ?> href="<?= base_url('crm/oportunidades/funil') ?>" class="nav-link <?= $crm_funil ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-filter"></i>
-					<p>Funil de vendas</p>
-				</a>
-			</li>
-			<li class="nav-item">
-				<a href="<?= base_url('project/my_tasks') ?>" class="nav-link">
-					<i class="nav-icon fas fa-tasks"></i>
-					<p>Minhas tarefas</p>
-				</a>
-			</li>
-
-			<!-- Cadastros -->
-			<?php $menu_open = in_array($controller, [
-				"\App\Controllers\General\Collaborators",
-				"\App\Controllers\Crm\Midias",
-				"\App\Controllers\Crm\Campanhas",
-				"\App\Controllers\Crm\Eventos",
-				"\App\Controllers\Crm\Estrategias",
-			]); ?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-book-open"></i>
-					<p>
-						Cadastros
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('003.01') ?> href="<?= base_url('general/collaborators') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Collaborators") ? 'active' : '' ?>">
-							<i class="fas fa-user-tie nav-icon"></i>
-							<p>Colaboradores</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('197.01') ?> href="<?= base_url('crm/midias') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Midias") ? 'active' : '' ?>">
-							<i class="fas fa-bullhorn nav-icon"></i>
-							<p>Mídias</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('196.01') ?> href="<?= base_url('crm/campanhas') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Campanhas") ? 'active' : '' ?>">
-							<i class="fas fa-flag nav-icon"></i>
-							<p>Campanhas</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('195.01') ?> href="<?= base_url('crm/eventos') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Eventos") ? 'active' : '' ?>">
-							<i class="fas fa-calendar-check nav-icon"></i>
-							<p>Eventos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('194.01') ?> href="<?= base_url('crm/estrategias') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\Estrategias") ? 'active' : '' ?>">
-							<i class="fas fa-route nav-icon"></i>
-							<p>Estratégias</p>
-						</a>
-					</li>
-				</ul>
-			</li>
-
-			<!-- Configurações do CRM -->
-			<?php $menu_open = in_array($controller, ["\App\Controllers\Crm\StatusOportunidades"]); ?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-cogs"></i>
-					<p>
-						Configurações
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1049.01') ?> href="<?= base_url('crm/status_oportunidades') ?>" class="nav-link <?= ($controller == "\App\Controllers\Crm\StatusOportunidades") ? 'active' : '' ?>">
-							<i class="fas fa-tags nav-icon"></i>
-							<p>Status de oportunidades</p>
-						</a>
-					</li>
-				</ul>
-			</li>
-
-		<?php elseif (session()->get('modulo') == 7): // Gerenciamento de Projetos
-		?>
-			<!-- Tela Inicial -->
-			<li class="nav-item <?= in_array($controller, ["\App\Controllers\Project\ProjectDashboard", "\App\Controllers\Project\Home"]) ? 'menu-open' : '' ?>">
-				<a href="<?= base_url('project/home') ?>" class="nav-link <?= in_array($controller, ["\App\Controllers\Project\ProjectDashboard", "\App\Controllers\Project\Home"]) ? 'active' : '' ?>">
+				<a href="<?= base_url('pedagogia/home') ?>" class="nav-link <?= $tela_inicial ? 'active' : '' ?>">
 					<i class="nav-icon fas fa-home"></i>
 					<p>Tela Inicial</p>
 				</a>
 			</li>
 
-			<!-- Tarefas (1045): minhas, as dos projetos de que participo e o cronograma (Gantt) do projeto -->
-			<?php $menu_open = in_array($controller, ["\App\Controllers\Project\Tasks", "\App\Controllers\Project\Schedule"]); ?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-tasks"></i>
-					<p>
-						Tarefas
-						<i class="right fas fa-angle-left"></i>
-					</p>
+			<?php
+			// Cadastro aberto: o segmento da rota (pedagogia/cadastros/<cadastro>); a chamada da aula marca "Pautas de chamada"
+			$chamada_aula = $controller == '\App\Controllers\Pedagogia\Pautas';
+			$cadastro_pedagogia = $controller == '\App\Controllers\Pedagogia\Cadastros' ? (string) service('uri')->getSegment(3) : '';
+
+			// Menu da Pedagogia: seção => grupos [título, ícone, telas]. Formato das telas em templates/menu_secoes.php.
+			// Tela nova: no grupo do assunto (até umas 12 por grupo), nunca solta no primeiro nível.
+			$menu_pedagogia = [
+				'Turmas e aulas' => [
+					['Turmas e contratos', 'fa-users', [
+						['Turmas', 'fa-users', 'pedagogia/cadastros/turmas', '434.01', 'Pedagogia\Cadastros', $cadastro_pedagogia === 'turmas'],
+						['Contratos', 'fa-file-contract', 'general/sales_contracts', '017.01|019.01', 'General\Sales_contracts'],
+						['Transferências', 'fa-exchange-alt', 'pedagogia/cadastros/transferencias', '1062.01', 'Pedagogia\Cadastros', $cadastro_pedagogia === 'transferencias'],
+					]],
+					['Aulas e avaliações', 'fa-clipboard-list', [
+						['Pautas de chamada', 'fa-clipboard-list', 'pedagogia/cadastros/pautas', '1059.01', $chamada_aula ? 'Pedagogia\Pautas' : 'Pedagogia\Cadastros', $chamada_aula || $cadastro_pedagogia === 'pautas'],
+						['Aluno x presença', 'fa-user-check', 'pedagogia/cadastros/presencas', '1059.01', 'Pedagogia\Cadastros', $cadastro_pedagogia === 'presencas'],
+						['Avaliações', 'fa-star-half-alt', 'pedagogia/cadastros/avaliacoes', '1061.01', 'Pedagogia\Cadastros', $cadastro_pedagogia === 'avaliacoes'],
+						['Reposições', 'fa-redo', 'pedagogia/cadastros/reposicoes', '1059.01', 'Pedagogia\Cadastros', $cadastro_pedagogia === 'reposicoes'],
+					]],
+					['Atividade extra classe', 'fa-running', [
+						['Atividades', 'fa-running', 'pedagogia/cadastros/extra_classes', '463.01', 'Pedagogia\Cadastros', $cadastro_pedagogia === 'extra_classes'],
+						['Matrículas', 'fa-id-card', 'pedagogia/cadastros/extra_matriculas', '463.01', 'Pedagogia\Cadastros', $cadastro_pedagogia === 'extra_matriculas'],
+					]],
+				],
+				'Cadastros' => [
+					['Cursos e pacotes', 'fa-graduation-cap', [
+						['Cursos', 'fa-graduation-cap', 'pedagogia/cadastros/cursos', '1055.01', 'Pedagogia\Cadastros', $cadastro_pedagogia === 'cursos'],
+						['Pacotes', 'fa-box-open', 'pedagogia/cadastros/pacotes', '1056.01', 'Pedagogia\Cadastros', $cadastro_pedagogia === 'pacotes'],
+						['Sub-pacotes', 'fa-layer-group', 'pedagogia/cadastros/sub_pacotes', '1056.01', 'Pedagogia\Cadastros', $cadastro_pedagogia === 'sub_pacotes'],
+					]],
+					['Disciplinas e salas', 'fa-book', [
+						['Disciplinas', 'fa-book', 'pedagogia/cadastros/disciplinas', '1057.01', 'Pedagogia\Cadastros', $cadastro_pedagogia === 'disciplinas'],
+						['Aulas / conteúdos', 'fa-chalkboard', 'pedagogia/cadastros/disciplinas', '1057.01', 'Pedagogia\Cadastros', $cadastro_pedagogia === 'aulas_conteudos'],
+						['Salas', 'fa-door-open', 'pedagogia/cadastros/salas', '1058.01', 'Pedagogia\Cadastros', $cadastro_pedagogia === 'salas'],
+					]],
+					['Feriados e parâmetros', 'fa-sliders-h', [
+						['Feriados', 'fa-calendar-day', 'financial/holidays', '1026.01', 'Financial\Holidays'],
+						['Parâmetros gerais', 'fa-sliders-h', 'pedagogia/parametros_gerais', '315.01', 'Param\Companies'],
+					]],
+				],
+			];
+			echo view('templates/menu_secoes', ['secoes_menu' => $menu_pedagogia, 'controller' => $controller, 'metodo' => $method ?? '']);
+			?>
+
+		<?php elseif (session()->get('modulo') == 6): // CRM E BI
+		?>
+			<?php
+			// Lucratividade exige as duas permissões: o aviso mostra a primeira que falta
+			$lucratividade_falta = current(array_filter(['394.01', '394.04'], static fn (string $codigo): bool => !has_permission($codigo))) ?: '';
+
+			// Menu do CRM e BI: seção => grupos [título, ícone, telas]. Formato das telas em templates/menu_secoes.php.
+			// O módulo abre no Dashboard de vendas (crm/home).
+			// Tela nova: no grupo do assunto (até umas 12 por grupo), nunca solta no primeiro nível.
+			$menu_crm = [
+				'Painéis' => [
+					['Vendas', 'fa-chart-line', [
+						['Dashboard de vendas', 'fa-tachometer-alt', 'crm/sales_dashboard', '394.01', 'Crm\Sales_dashboard'],
+						['Dashboard de vendedores', 'fa-users', 'crm/sellers_dashboard', '721.01', 'Crm\Sellers_dashboard'],
+						['Lucratividade de pedidos', 'fa-percentage', 'crm/profitability', $lucratividade_falta, 'Crm\Profitability'],
+						['Vendas por região', 'fa-map-marked-alt', 'crm/regions', '394.01', 'Crm\Regions'],
+						['Serviços', 'fa-tools', 'crm/services', '394.01', 'Crm\Services'],
+					]],
+					['Clientes e produtos', 'fa-user-tag', [
+						['Segmentação de clientes', 'fa-user-tag', 'crm/customers', '394.01', 'Crm\Customers'],
+						['Reativação de clientes', 'fa-user-clock', 'crm/reactivation', '394.01', 'Crm\Reactivation'],
+						['Segmentação de produtos', 'fa-boxes', 'crm/products', '394.01', 'Crm\Products'],
+						['Segmentação de grade', 'fa-th', 'crm/grades', '394.01', 'Crm\Grades'],
+						['Cross-sell', 'fa-shopping-basket', 'crm/cross_sell', '394.01', 'Crm\Cross_sell'],
+					]],
+					['Estoque e produção', 'fa-warehouse', [
+						['Evolução do estoque', 'fa-chart-area', 'crm/stock_evolution', '051.01', 'Crm\Stock_evolution'],
+						['Pedidos de compra', 'fa-file-invoice-dollar', 'crm/purchase_orders', '027.01', 'Crm\Purchase_orders'],
+						['Ordens de produção', 'fa-clipboard-list', 'crm/production_orders', '424.01', 'Crm\Production_orders'],
+					]],
+					['Financeiro', 'fa-coins', [
+						['Fluxo de caixa realizado', 'fa-exchange-alt', 'crm/cash_flow', '150.01', 'Crm\Cash_flow'],
+						['Contas a receber', 'fa-file-invoice-dollar', 'crm/receivables', '102.01', 'Crm\Receivables'],
+						['Contas a pagar', 'fa-file-invoice', 'crm/payables', '115.01', 'Crm\Payables'],
+						['Cartões', 'fa-credit-card', 'crm/cards', '158.01', 'Crm\Cards'],
+					]],
+				],
+				'Relacionamento' => [
+					['Leads', 'fa-user-plus', [
+						['Leads', 'fa-user-plus', 'crm/leads', '191.01', 'Crm\Leads', '!funil'],
+						['Funil de leads', 'fa-funnel-dollar', 'crm/leads/funil', '191.01', 'Crm\Leads', 'funil'],
+						['Histórico de leads', 'fa-history', 'crm/leads_historico', '443.01', 'Crm\LeadsHistorico'],
+					]],
+					['Oportunidades', 'fa-handshake', [
+						['Oportunidades', 'fa-handshake', 'crm/oportunidades', '190.01', 'Crm\Oportunidades', '!funil'],
+						['Funil de vendas', 'fa-filter', 'crm/oportunidades/funil', '190.07', 'Crm\Oportunidades', 'funil'],
+						['Minhas tarefas', 'fa-tasks', 'project/my_tasks', '', 'Project\Tasks', 'minhas'],
+					]],
+				],
+				'Cadastros' => [
+					['Marketing', 'fa-bullhorn', [
+						['Mídias', 'fa-bullhorn', 'crm/midias', '197.01', 'Crm\Midias'],
+						['Campanhas', 'fa-flag', 'crm/campanhas', '196.01', 'Crm\Campanhas'],
+						['Eventos', 'fa-calendar-check', 'crm/eventos', '195.01', 'Crm\Eventos'],
+						['Estratégias', 'fa-route', 'crm/estrategias', '194.01', 'Crm\Estrategias'],
+					]],
+					['Cadastros gerais', 'fa-book-open', [
+						['Colaboradores', 'fa-user-tie', 'general/collaborators', '003.01', 'General\Collaborators'],
+						['Status de oportunidades', 'fa-tags', 'crm/status_oportunidades', '1049.01', 'Crm\StatusOportunidades'],
+					]],
+				],
+			];
+			echo view('templates/menu_secoes', ['secoes_menu' => $menu_crm, 'controller' => $controller, 'metodo' => $method ?? '']);
+			?>
+
+		<?php elseif (session()->get('modulo') == 7): // Gerenciamento de Projetos
+		?>
+			<!-- Tela Inicial (sem "menu-open", como em Vendas) -->
+			<?php $tela_inicial = in_array($controller, ["\App\Controllers\Project\ProjectDashboard", "\App\Controllers\Project\Home"], true); ?>
+			<li class="nav-item">
+				<a href="<?= base_url('project/home') ?>" class="nav-link <?= $tela_inicial ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-home"></i>
+					<p>Tela Inicial</p>
 				</a>
-				<ul class="nav nav-treeview">
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1045.01') ?> href="<?= base_url('project/my_tasks') ?>" class="nav-link <?= $menu_open && service('router')->methodName() == 'minhas' ? 'active' : '' ?>">
-							<i class="fas fa-user-check nav-icon"></i>
-							<p>Minhas tarefas</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1045.01') ?> href="<?= base_url('project/tasks') ?>" class="nav-link <?= $controller == "\App\Controllers\Project\Tasks" && service('router')->methodName() != 'minhas' ? 'active' : '' ?>">
-							<i class="fas fa-stream nav-icon"></i>
-							<p>Tarefas dos projetos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1045.01') ?> href="<?= base_url('project/schedule') ?>" class="nav-link <?= $controller == "\App\Controllers\Project\Schedule" ? 'active' : '' ?>">
-							<i class="fas fa-project-diagram nav-icon"></i>
-							<p>Cronograma</p>
-						</a>
-					</li>
-				</ul>
 			</li>
 
-			<!-- Horas (1046 e 1047): apontamentos, minhas horas, custo/hora, capacidade e carga de trabalho da equipe -->
-			<?php $menu_open = in_array($controller, ["\App\Controllers\Project\Timesheet", "\App\Controllers\Project\HourlyCost", "\App\Controllers\Project\Capacity", "\App\Controllers\Project\Workload"]); ?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-stopwatch"></i>
-					<p>
-						Horas
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1046.01') ?> href="<?= base_url('project/timesheet/week') ?>" class="nav-link <?= $controller == "\App\Controllers\Project\Timesheet" && service('router')->methodName() == 'semana' ? 'active' : '' ?>">
-							<i class="fas fa-calendar-week nav-icon"></i>
-							<p>Minhas horas</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= has_permission('1046.01') || has_permission('1046.02') || has_permission('1046.03') || has_permission('1046.04') ? '' : bloqueio_permissao('1046.01') ?> href="<?= base_url('project/timesheet') ?>" class="nav-link <?= $controller == "\App\Controllers\Project\Timesheet" && service('router')->methodName() != 'semana' ? 'active' : '' ?>">
-							<i class="fas fa-list-alt nav-icon"></i>
-							<p>Apontamentos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1047.01') ?> href="<?= base_url('project/hourly_cost') ?>" class="nav-link <?= $controller == "\App\Controllers\Project\HourlyCost" ? 'active' : '' ?>">
-							<i class="fas fa-hand-holding-usd nav-icon"></i>
-							<p>Custo/hora da equipe</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1047.01') ?> href="<?= base_url('project/capacity') ?>" class="nav-link <?= $controller == "\App\Controllers\Project\Capacity" ? 'active' : '' ?>">
-							<i class="fas fa-user-clock nav-icon"></i>
-							<p>Capacidade da equipe</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1047.01') ?> href="<?= base_url('project/workload') ?>" class="nav-link <?= $controller == "\App\Controllers\Project\Workload" ? 'active' : '' ?>">
-							<i class="fas fa-th nav-icon"></i>
-							<p>Carga de trabalho</p>
-						</a>
-					</li>
-				</ul>
-			</li>
-
-			<!-- Cadastros -->
-			<?php $menu_open = in_array($controller, [
-				"\App\Controllers\General\Collaborators",
-			]); ?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-book-open"></i>
-					<p>
-						Cadastros
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('003.01') ?> href="<?= base_url('general/collaborators') ?>" class="nav-link <?= ($controller == "\App\Controllers\General\Collaborators") ? 'active' : '' ?>">
-							<i class="fas fa-user-tie nav-icon"></i>
-							<p>Colaboradores</p>
-						</a>
-					</li>
-					<!-- Mesmas telas de Financeiro > Cadastros, pelas rotas project/* (o menu do módulo fica marcado) -->
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1023.01') ?> href="<?= base_url('project/projects') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\Projects") ? 'active' : '' ?>">
-							<i class="fas fa-hard-hat nav-icon"></i>
-							<p>Projetos</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1033.01') ?> href="<?= base_url('project/project_activities') ?>" class="nav-link <?= ($controller == "\App\Controllers\Financial\ProjectActivities") ? 'active' : '' ?>">
-							<i class="fas fa-tasks nav-icon"></i>
-							<p>Atividades</p>
-						</a>
-					</li>
-				</ul>
-			</li>
-
-			<!-- Consultas (no desktop, menu Projetos > Resumo dos Projetos) -->
-			<?php $menu_open = $controller == "\App\Controllers\Project\ProjectsSummary"; ?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="#" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon fas fa-search"></i>
-					<p>
-						Consultas
-						<i class="right fas fa-angle-left"></i>
-					</p>
-				</a>
-				<ul class="nav nav-treeview">
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1023.01') ?> href="<?= base_url('project/projects_summary') ?>" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-							<i class="fas fa-table nav-icon"></i>
-							<p>Resumo dos projetos (portfólio)</p>
-						</a>
-					</li>
-					<li class="nav-item">
-						<a <?= bloqueio_permissao('1023.01') ?> href="<?= base_url('project/project_panel') ?>" class="nav-link <?= ($controller == "\App\Controllers\Project\ProjectPanel") ? 'active' : '' ?>">
-							<i class="fas fa-chart-line nav-icon"></i>
-							<p>Painel do projeto</p>
-						</a>
-					</li>
-				</ul>
-			</li>
+			<?php
+			// Menu do Gerenciamento de Projetos: seção => grupos [título, ícone, telas]. Formato das telas em templates/menu_secoes.php.
+			// Projetos e Atividades são as mesmas telas do Financeiro, pelas rotas project/* (o menu deste módulo fica marcado).
+			// Tela nova: no grupo do assunto (até umas 12 por grupo), nunca solta no primeiro nível.
+			$menu_projetos = [
+				'Planejar e executar' => [
+					['Tarefas', 'fa-tasks', [
+						['Minhas tarefas', 'fa-user-check', 'project/my_tasks', '1045.01', 'Project\Tasks', 'minhas'],
+						['Tarefas dos projetos', 'fa-stream', 'project/tasks', '1045.01', 'Project\Tasks', '!minhas'],
+						['Cronograma', 'fa-project-diagram', 'project/schedule', '1045.01', 'Project\Schedule'],
+					]],
+					['Horas', 'fa-stopwatch', [
+						['Minhas horas', 'fa-calendar-week', 'project/timesheet/week', '1046.01', 'Project\Timesheet', 'semana'],
+						['Apontamentos', 'fa-list-alt', 'project/timesheet', '1046.01|1046.02|1046.03|1046.04', 'Project\Timesheet', '!semana'],
+					]],
+				],
+				'Acompanhar' => [
+					['Projetos', 'fa-chart-line', [
+						['Resumo dos projetos (portfólio)', 'fa-table', 'project/projects_summary', '1023.01', 'Project\ProjectsSummary'],
+						['Painel do projeto', 'fa-chart-line', 'project/project_panel', '1023.01', 'Project\ProjectPanel'],
+					]],
+					['Equipe', 'fa-users', [
+						['Carga de trabalho', 'fa-th', 'project/workload', '1047.01', 'Project\Workload'],
+						['Capacidade da equipe', 'fa-user-clock', 'project/capacity', '1047.01', 'Project\Capacity'],
+						['Custo/hora da equipe', 'fa-hand-holding-usd', 'project/hourly_cost', '1047.01', 'Project\HourlyCost'],
+					]],
+				],
+				'Cadastros' => [
+					['Cadastros gerais', 'fa-book-open', [
+						['Projetos', 'fa-hard-hat', 'project/projects', '1023.01', 'Financial\Projects'],
+						['Atividades', 'fa-tasks', 'project/project_activities', '1033.01', 'Financial\ProjectActivities'],
+						['Colaboradores', 'fa-user-tie', 'general/collaborators', '003.01', 'General\Collaborators'],
+					]],
+				],
+			];
+			echo view('templates/menu_secoes', ['secoes_menu' => $menu_projetos, 'controller' => $controller, 'metodo' => $method ?? '']);
+			?>
 
 		<?php elseif (session()->get('modulo') == 4): // CONTÁBIL E ESCRITA
 		?>

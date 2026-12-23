@@ -1,6 +1,6 @@
 <?php
 /**
- * Menu lateral em seções (Vendas, Compra e Estoque, Financeiro e Contábil e Escrita): $secoes_menu = seção => grupos [título, ícone, telas].
+ * Menu lateral em seções (módulos 1 a 7): $secoes_menu = seção => grupos [título, ícone, telas].
  * O grupo da tela aberta abre sozinho. Recebe também $controller e $metodo da página.
  * Tela: [título, ícone, rota, permissão, controller, método, integração]
  *  - permissão: com "|" basta uma delas (o aviso mostra a primeira); vazia = só o login
