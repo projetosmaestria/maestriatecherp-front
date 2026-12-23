@@ -1,6 +1,8 @@
 import { criarListagem, colunaMontar } from "./utils/listagem.js";
 import { api_get } from "../../helpers/api/get.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
+import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
+import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
 import { buscarCliente, textoCliente } from "../../helpers/buscas/cliente.js";
 import { buscarColaborador, textoColaborador } from "../../helpers/buscas/colaborador.js";
@@ -11,17 +13,19 @@ import * as montar from "./utils/montar.js";
 
 /*
  * Compras e Estoque > Montagem > Necessidades de montagem (desktop NecProducao.pas, permissão 335): listagem no padrão
- * das telas (filtros na tela salvos na aba, seleção, prévia, Mais ações e exportação). A conta é feita na API
+ * das telas (filtros na tela salvos na aba, filtro avançado, colunas, seleção, prévia, Mais ações e exportação). A conta é feita na API
  * (/necessidade_montagem); "Montar" é editável na grid e fica no sessionStorage (utils/montar.js). Com os marcados:
  * gerar um lote novo ou acrescentar a um lote aberto do setor (utils/lote.js), pelo formulário do lote.
  */
 
 const CHAVE_FILTROS = "necessidade_montagem_filtros";
+const CHAVE_AVANCADO = "necessidade_montagem_filtro_avancado";
 const PADRAO = {
     texto: "", setor: null, situacao: "aberto,parcial", empresa: "", cliente: "", cliente_nome: "", vendedor: "", vendedor_nome: "",
     data_pedido_inicial: "", data_pedido_final: "", data_cadastro_inicial: "", data_cadastro_final: "", considerar: true, acabados: true, destacados: false,
 };
 let opcoes = null;
+let filtroAvancado = null;
 
 function lerFiltrosTela() {
     return {
@@ -44,12 +48,24 @@ function lerFiltrosTela() {
 }
 
 /** Parâmetros da API (opções viram S/N). */
-function parametros(f = lerFiltrosTela()) {
+function parametros(f = lerFiltrosTela(), comAvancado = true) {
+    const avancado = comAvancado && filtroAvancado && filtroAvancado.definicao();
     return {
         texto: f.texto, setor: f.setor, situacao: f.situacao, empresa: f.empresa, cliente: f.cliente, vendedor: f.vendedor,
         data_pedido_inicial: f.data_pedido_inicial, data_pedido_final: f.data_pedido_final, data_cadastro_inicial: f.data_cadastro_inicial, data_cadastro_final: f.data_cadastro_final,
         considerar: f.considerar ? "S" : "N", acabados: f.acabados ? "S" : "N", destacados: f.destacados ? "S" : "",
+        avancado: avancado ? JSON.stringify(avancado) : "",
     };
+}
+
+const diasAtras = (dias) => { const d = new Date(); d.setDate(d.getDate() - dias); return d.toLocaleDateString("sv-SE"); };
+
+/** Marca o atalho de período que corresponde às datas do pedido (Todos, 90 dias, 1 ano ou Datas). */
+function sincronizarPeriodo() {
+    const inicio = $("#filtro_data_pedido_inicial").val();
+    const fim = $("#filtro_data_pedido_final").val();
+    const atalho = ["90", "365"].find((d) => !fim && inicio === diasAtras(Number(d)));
+    $("#filtro_periodo").val(!inicio && !fim ? "" : atalho || "datas");
 }
 
 const definirBusca = (campo, codigo, texto) => {
@@ -70,12 +86,16 @@ function aplicarFiltros(f) {
     $("#filtro_acabados").prop("checked", f.acabados !== false);
     $("#filtro_destacados").prop("checked", !!f.destacados);
     $("#filtro_situacao").trigger("change.segmentos");
+    sincronizarPeriodo();
 }
 
 function guardarFiltros() {
-    try { sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify(lerFiltrosTela())); } catch (e) { /* armazenamento indisponível */ }
+    try {
+        sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify(lerFiltrosTela()));
+        sessionStorage.setItem(CHAVE_AVANCADO, JSON.stringify(filtroAvancado ? filtroAvancado.estado() : null));
+    } catch (e) { /* armazenamento indisponível */ }
 }
-const lerSalvo = () => { try { return JSON.parse(sessionStorage.getItem(CHAVE_FILTROS) || "null"); } catch (e) { return null; } };
+const lerSalvo = (chave) => { try { return JSON.parse(sessionStorage.getItem(chave) || "null"); } catch (e) { return null; } };
 
 function descreverFiltros(r) {
     const f = lerFiltrosTela();
@@ -92,6 +112,7 @@ function descreverFiltros(r) {
     if (!f.acabados) partes.push("todos os tipos de produto");
     if (!f.considerar) partes.push("sem considerar o estoque");
     if (f.texto) partes.push(`"${f.texto}"`);
+    if (filtroAvancado && filtroAvancado.definicao()) partes.push("filtro avançado");
     $("#resumo_filtros").text(`${total.toLocaleString("pt-BR")} ${total === 1 ? "item" : "itens"}${t.com_necessidade !== undefined ? ` (${t.com_necessidade} com necessidade)` : ""} · ${partes.join(" · ")}`);
     const n = montar.quantos();
     const avisos = [];
@@ -114,14 +135,28 @@ async function carregarOpcoes() {
 $(async function () {
     let tabela = null;
     let ordenacao = {};
-    await carregarOpcoes();
-    aplicarFiltros({ ...PADRAO, ...(lerSalvo() || {}) });
-    definirFiltrosPrevia(() => parametros());
-
     const recarregar = () => {
         guardarFiltros();
         if (tabela) tabela.ajax.reload();
     };
+    const desmarcar = () => { if (tabela) tabela.column(0).checkboxes.deselectAll(); };
+
+    filtroAvancado = criarFiltroAvancado({
+        tela: "necessidade_montagem",
+        catalogo: "/necessidade_montagem/filtros",
+        nomeSingular: "item",
+        nomePlural: "itens",
+        painel: "#painel_filtro_avancado",
+        botao: "#btnFiltroAvancado",
+        menuSalvos: "#menu_filtros_salvos",
+        etiquetas: "#etiquetas_filtro_avancado",
+        contar: (definicao) => api_get("/necessidade_montagem/", { ...parametros(lerFiltrosTela(), false), avancado: JSON.stringify(definicao), somente_total: 1 })
+            .then((r) => (r && r.total !== undefined ? Number(r.total) : null)),
+        aoAplicar: () => { desmarcar(); recarregar(); },
+    });
+    const [, , colunasGrid] = await Promise.all([carregarOpcoes(), filtroAvancado.restaurar(lerSalvo(CHAVE_AVANCADO)), carregarColunasGrid("necessidade_montagem")]);
+    aplicarFiltros({ ...PADRAO, ...(lerSalvo(CHAVE_FILTROS) || {}) });
+    definirFiltrosPrevia(() => parametros());
 
     const selecionados = () => (tabela ? tabela.column(0).checkboxes.selected().toArray().map(String) : []);
     const atualizarSelecao = () => {
@@ -131,15 +166,29 @@ $(async function () {
     };
 
     let listagem = null;
-    ({ tabela, ordenacao } = listagem = criarListagem({ getFiltros: () => parametros(), aoCarregar: descreverFiltros }));
-    tabela.on("select deselect draw", atualizarSelecao);
+    const montarGrid = () => {
+        if (tabela) tabela.destroy();
+        ({ tabela, ordenacao } = listagem = criarListagem({ getFiltros: () => parametros(), aoCarregar: descreverFiltros, colunas: colunasEscolhidas(colunasGrid) }));
+        tabela.on("select deselect draw", atualizarSelecao);
+    };
+    montarGrid();
+    $("#btnColunasGrid").on("click", () => abrirSeletorColunas({ tela: "necessidade_montagem", estado: colunasGrid, aoAplicar: montarGrid }));
     $("#datatable-list-necessidade-montagem").on("change", "#datatable-necessidade-montagem input[type=checkbox]", () => setTimeout(atualizarSelecao));
 
     let temporizador = null;
     const comPausa = () => { clearTimeout(temporizador); temporizador = setTimeout(recarregar, 400); };
     $("#filtro_texto").on("input", comPausa);
     $("#filtro_setor, #filtro_situacao, #filtro_empresa, #filtro_considerar, #filtro_acabados, #filtro_destacados, #filtro_data_pedido_inicial, #filtro_data_pedido_final, #filtro_data_cadastro_inicial, #filtro_data_cadastro_final")
-        .on("change", () => { if (tabela) tabela.column(0).checkboxes.deselectAll(); recarregar(); });
+        .on("change", () => { desmarcar(); recarregar(); });
+    $("#filtro_data_pedido_inicial, #filtro_data_pedido_final").on("change", sincronizarPeriodo);
+    $("#filtro_periodo").on("change", function () {
+        const valor = $(this).val();
+        if (valor === "datas") { $("#filtro_data_pedido_inicial").trigger("focus"); return; }
+        $("#filtro_data_pedido_inicial").val(valor ? diasAtras(Number(valor)) : "");
+        $("#filtro_data_pedido_final").val("");
+        desmarcar();
+        recarregar();
+    });
 
     const escolher = (campo, buscar, texto, titulo) => buscar({
         titulo,
@@ -155,6 +204,7 @@ $(async function () {
     ligarBusca("vendedor", () => escolher("vendedor", buscarColaborador, textoColaborador, "Filtrar pelo vendedor"));
 
     $("#btnLimparFiltros").on("click", () => {
+        filtroAvancado.limpar();
         montar.limpar();
         listagem.recalcularNaProxima();
         aplicarFiltros({ ...PADRAO });
@@ -240,10 +290,11 @@ $(async function () {
     $(".btn-exportar").on("click", function (e) {
         e.preventDefault();
         const formato = $(this).data("formato");
-        const [coluna, direcao] = tabela.order()[0] || [2, "asc"];
+        const [coluna, direcao] = tabela.order()[0] || [0, "asc"];
         const f = lerFiltrosTela();
         const marcados = selecionados();
         const extras = {
+            colunas: colunasGrid.atuais.join(","), avancado_texto: filtroAvancado.definicao() ? filtroAvancado.descricao() : "",
             montar: JSON.stringify(montar.editados()), modelo: $(this).data("modelo") || "", linhas: marcados.join(","),
             cliente_nome: f.cliente ? f.cliente_nome : "", vendedor_nome: f.vendedor ? f.vendedor_nome : "",
             empresa_nome: f.empresa && f.empresa !== "qualquer" ? $("#filtro_empresa option:selected").text() : "",

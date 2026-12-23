@@ -1,7 +1,7 @@
 import { api_requisicao } from "../../../helpers/api/requisicao.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
 import { escapar, qtd, dataBr, base } from "../../../helpers/acoes_registro.js";
-import { itensMenu, lembrar } from "./lote.js";
+import { itensMenu, lembrar, selosPedido, selosProduto } from "./lote.js";
 import { quantidadeMontar } from "./montar.js";
 
 /*
@@ -34,13 +34,14 @@ export function desenharResumo(o) {
     const casas = Math.min(o.casas ?? 4, 4);
     const q = (v) => (v === null || v === undefined ? "—" : `${qtd(v, casas)} ${escapar(o.unidade)}`);
     const selos = [`<span class="badge badge-info">${escapar(o.situacao_texto)}</span>`];
-    if (o.destacar === "S") selos.push('<span class="badge badge-danger">destacado</span>');
+    selos.push(...selosPedido(o), ...selosProduto(o));
     if (o.necessidade > 0) selos.push(`<span class="badge badge-warning">montar ${qtd(o.necessidade, casas)}</span>`);
     else selos.push('<span class="badge badge-success">atendido pelo estoque</span>');
 
     const pedido = `<section class="pd-secao"><h3>Pedido</h3>
         ${linha("Pedido", `<b class="grid-numero">${escapar(o.pedido)}</b> · item ${escapar(o.sequencia)}${o.id_interna ? ` (${escapar(o.id_interna)})` : ""}`)}
         ${linha("Cliente", escapar(o.cliente_razao || o.cliente_nome))}
+        ${linha("Cidade/UF", escapar(o.cidade_uf))}
         ${linha("Vendedor", escapar(o.vendedor_nome))}
         ${linha("Transportadora", escapar(o.transportadora_nome))}
         ${linha("Data do pedido", dataBr(o.data_pedido))}
@@ -56,7 +57,7 @@ export function desenharResumo(o) {
 
     const comp = (o.composicao || []);
     const composicao = `<section class="pd-secao"><h3>Composição para montar ${qtd(o.montar_previa, casas)} ${escapar(o.unidade)}</h3>
-        <p class="grid-subtitulo mb-1">${o.composicao_origem === "pedido" ? "Composição personalizada do item do pedido." : "Composição da engenharia do produto."} Estoque atual no setor do pedido.</p>
+        ${comp.length ? `<p class="grid-subtitulo mb-1">${o.composicao_origem === "pedido" ? "Composição personalizada do item do pedido." : "Composição da engenharia do produto."} Estoque atual no setor do pedido.</p>` : ""}
         ${comp.length ? `<div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Componente</th><th class="text-right">Precisa</th><th class="text-right">Estoque</th></tr></thead><tbody>
             ${comp.map((c) => `<tr><td>${escapar(c.subproduto)} - ${escapar(c.descricao)}${c.controla_lote === "S" ? ' <span class="badge badge-light border">lote/série</span>' : ""}</td>
                 <td class="text-right text-nowrap">${qtd(c.quantidade, 4)} ${escapar(c.unidade)}</td>
